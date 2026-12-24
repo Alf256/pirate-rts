@@ -11,15 +11,15 @@
 | **Plateforme** | PC Windows, jeu installé |
 | **Vue** | 3D isométrique |
 | **Moteur** | Godot 4 |
-| **État** | Conception terminée, code pas encore commencé |
+| **État** | Règles de la première version fixées, code pas encore commencé |
 
 L'univers est original : navires, ports, îles et personnages sont créés pour ce jeu.
 
-> Les points marqués **(proposé)** sont des réglages de départ. Ils attendent la validation d'Alf et changeront après les premiers essais.
+> Les règles détaillées et les chiffres sont dans [docs/SPEC.md](docs/SPEC.md), qui fait référence. Ils ont été décidés avec Nurtal le 24/12/2026, restent **à confirmer par Alf** et changeront après les premiers essais.
 
 ## Le but du jeu
 
-Le premier joueur qui atteint le score fixé avant la partie gagne. Score de départ : 1 000 points **(proposé)**.
+Le premier joueur qui atteint le score fixé avant la partie gagne. Score de départ : 1 000 points.
 
 ## Les quatre civilisations
 
@@ -44,9 +44,9 @@ Le premier joueur qui atteint le score fixé avant la partie gagne. Score de dé
 ## Comment se déroule une partie
 
 1. **Départ.** Chaque joueur a un port, un navire et un explorateur.
-2. **Production.** Chaque port prépare une cargaison toutes les 4 minutes.
-3. **Export.** Un navire charge la cargaison et part vers l'Europe, située au bord de la carte. Les points sont marqués à l'arrivée.
-4. **Retour.** Le navire revient après un certain temps, avec un nouvel explorateur à bord.
+2. **Production.** Chaque port marchand prépare une cargaison toutes les 4 minutes. Le port de départ en a déjà une.
+3. **Export.** Un navire charge la cargaison et part vers l'Europe, située au bord de la carte. Les points sont marqués à la sortie de la carte.
+4. **Retour.** Le navire revient après 60 secondes, à l'endroit choisi par le joueur, avec un nouvel explorateur à bord.
 5. **Expansion.** L'explorateur fonde un nouveau port, qui produit à son tour et construit des navires.
 6. **Affrontement.** Les navires de civilisations différentes peuvent se battre. Il faut donc choisir entre escorter ses convois, attaquer ceux des autres et s'étendre.
 
@@ -56,7 +56,7 @@ Le premier joueur qui atteint le score fixé avant la partie gagne. Score de dé
 
 Les points servent à gagner, mais aussi à grandir : plus on en a, plus on peut avoir de navires et de ports.
 
-**Les points ne se dépensent pas (proposé).** Atteindre un palier augmente les limites, et le score ne redescend jamais.
+**Les points ne se dépensent pas.** Atteindre un palier augmente les limites, et le score ne redescend jamais.
 
 | Score atteint | Navires maximum | Ports maximum |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ Les points servent à gagner, mais aussi à grandir : plus on en a, plus on peut
 | 600 | 8 | 5 |
 | 800 | 10 | 6 |
 
-| Action | Points (proposé) |
+| Action | Points |
 | --- | --- |
 | Cargaison livrée en Europe | 50 |
 | Navire abordé par les pirates | 50 |
@@ -80,14 +80,14 @@ Avec ces valeurs, une partie sans attaque durerait environ 30 minutes. C'est un 
 - **Canons.** Un navire tire par ses flancs. Sa position compte donc autant que sa puissance.
 - **Navire coulé.** Un navire sans points de coque coule, et sa cargaison est perdue.
 - **Abordage.** Réservé aux pirates. Ils n'ont pas intérêt à couler leur cible : ils la capturent et l'ajoutent à leur flotte.
-- **Réussir un abordage (proposé).** Affaiblir la cible sous la moitié de sa coque, puis rester collé à elle pendant 5 secondes.
-- **Flotte pirate pleine (proposé).** Les points sont marqués, mais le navire capturé est sabordé.
+- **Réussir un abordage.** Affaiblir la cible sous la moitié de sa coque, puis rester collé à elle pendant 5 secondes.
+- **Flotte pirate pleine.** Les points sont marqués, mais le navire capturé est sabordé.
 
 ## Jouer les pirates
 
 - Ils ont des ports, où ils construisent leurs navires.
-- Leurs ports ne produisent pas de cargaison **(proposé)** : tous leurs points viennent des abordages.
-- Capturer un navire qui revient d'Europe donne aussi l'explorateur à bord **(proposé)**. C'est ainsi que les pirates s'étendent.
+- Leurs ports ne produisent pas de cargaison : tous leurs points viennent des abordages.
+- Capturer un navire qui revient d'Europe donne aussi l'explorateur à bord. C'est ainsi que les pirates s'étendent.
 
 ## Style visuel
 
@@ -99,7 +99,7 @@ Ces images sont des références. Les modèles 3D du jeu restent à créer.
 
 ## Première version jouable
 
-**3 joueurs en ligne, une seule carte : Français, Espagnols et Pirates (proposé).** Deux civilisations marchandes et un pirate suffisent pour tester toutes les règles.
+**3 joueurs en ligne, une seule carte : Français, Espagnols et Pirates.** Deux civilisations marchandes et un pirate suffisent pour tester toutes les règles.
 
 **Dedans**
 
@@ -115,22 +115,19 @@ Ces images sont des références. Les modèles 3D du jeu restent à créer.
 - Les Anglais, puis les parties jusqu'à 8 joueurs
 - Plusieurs types de navires et plusieurs cartes
 - L'attaque des ports
+- Le vent
 - Des adversaires contrôlés par l'ordinateur
 - La musique et les sons définitifs
 
 ### Étapes
 
-1. La carte, la caméra et un navire qu'on déplace
-2. Les ports, les cargaisons, l'Europe et le score, sur un seul PC
-3. Les canons et l'abordage
-4. La partie en ligne à 3 joueurs
-5. Les modèles 3D dans le style final et l'interface
+Le travail est découpé en [issues GitHub](https://github.com/Alf256/pirate-rts/issues). Le jeu en ligne est présent dès le début, et les modèles 3D dans le style final attendent que le prototype soit amusant.
 
 ## Technique
 
 - **Moteur** : Godot 4, gratuit et open source.
 - **En ligne** : un joueur héberge la partie et les autres le rejoignent, sans serveur payant. Si l'hôte quitte, la partie s'arrête.
-- **Connexion entre joueurs** : méthode à choisir à l'étape 4.
+- **Connexion entre joueurs** : par adresse IP, avec Tailscale (gratuit, à installer par chaque joueur).
 - **Distribution** : un fichier `.exe` pour Windows.
 
 ## Équipe

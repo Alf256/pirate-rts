@@ -1,0 +1,127 @@
+# Spécification de la première version
+
+**Statut : décidé avec Nurtal le 24/12/2026, à confirmer par Alf.** Le travail commence sans attendre.
+
+Ce document fait référence pour les règles et les chiffres de la première version. S'il contredit un autre document, c'est lui qui compte. Les mots du domaine sont définis dans [GLOSSARY.md](../GLOSSARY.md).
+
+## But
+
+Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueurs en ligne, une carte : Français, Espagnols et Pirates. Formes 3D provisoires, avec une couleur par civilisation. Le style final attend que les parties soient amusantes.
+
+## Règles
+
+### Départ et victoire
+
+- Chaque joueur a un port, un navire et un explorateur à bord de ce navire.
+- Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
+- Le score ne se dépense pas et ne baisse jamais.
+- Chacun pour soi, sans alliance officielle.
+
+### Paliers
+
+| Score | Navires max | Ports max |
+| --- | --- | --- |
+| 0 | 2 | 2 |
+| 100 | 3 | 2 |
+| 200 | 4 | 3 |
+| 400 | 6 | 4 |
+| 600 | 8 | 5 |
+| 800 | 10 | 6 |
+
+### Points
+
+| Action | Points |
+| --- | --- |
+| Cargaison exportée (marchands) | 50 |
+| Navire abordé (pirates) | 50 |
+| Cargaison à bord du navire abordé (pirates) | 50 de plus |
+| Navire coulé | 0 |
+
+### Ports
+
+- Un port marchand produit une cargaison toutes les 4 minutes. Le stock est limité à 3 ; plein, la production s'arrête.
+- Le port de départ d'un marchand commence avec 1 cargaison. Un port fondé ensuite commence à 0.
+- Les ports pirates ne produisent pas de cargaison.
+- Tout port construit des navires : 90 secondes chacun, sans autre coût, dans la limite de flotte.
+- Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
+- Les ports ne sont pas attaquables.
+
+### Navires
+
+- Un seul type, avec les mêmes statistiques pour tous.
+- Ordres de RTS : clic pour se déplacer ou attaquer.
+- Un navire porte au plus une cargaison et un explorateur.
+- Une cargaison à bord réduit la vitesse de 25 %.
+
+### Europe
+
+- Un navire marchand chargé qui franchit le bord Europe marque ses points à la sortie de la carte.
+- Il disparaît 60 secondes, intouchable, et compte toujours dans la flotte.
+- Le joueur choisit son point de retour sur le bord Europe, trop long pour être surveillé par un seul navire.
+- Il revient avec un explorateur, sauf s'il en avait déjà un.
+
+### Explorateurs
+
+- Fonder un port prend 10 secondes sur un emplacement libre. Le premier qui commence le réserve.
+- Limite de ports atteinte : l'explorateur reste à bord.
+- Navire coulé : l'explorateur et la cargaison sont perdus.
+
+### Combat
+
+- Coque : 100. Bordée : 10 dégâts, toutes les 5 secondes, séparément pour chaque flanc.
+- Un navire tire seul dès qu'un ennemi est à portée d'un de ses flancs. Rien devant ni derrière.
+
+### Abordage
+
+- Réservé aux pirates : cible sous 50 % de coque, puis 5 secondes de contact. Une séparation remet le compte à zéro.
+- Le navire capturé rejoint la flotte pirate avec sa coque actuelle et son explorateur. La cargaison est convertie en points.
+- Flotte pirate pleine : les points sont marqués et le navire est sabordé.
+
+### Navire de secours
+
+- Un joueur sans aucun navire en reçoit un d'Europe, avec un explorateur.
+- Jusqu'à son arrivée dans un port allié, il est invulnérable et ne peut pas attaquer.
+- Il ne rapporte jamais de point s'il est capturé.
+
+### Brouillard de guerre
+
+- Les îles et emplacements de ports sont visibles dès le départ.
+- Les navires ennemis ne sont visibles qu'à portée de vue d'un navire ou d'un port allié.
+
+### Déconnexion
+
+- Joueur invité : la partie continue, ses navires s'arrêtent et se défendent. Il peut revenir et reprendre sa civilisation.
+- Hôte : la partie s'arrête pour tous, avec un message clair.
+
+## Technique
+
+- **Godot 4**, version stable fixée par le socle, code en GDScript typé.
+- **L'hôte fait autorité.** Il calcule la partie ; les clients envoient des `Order` et affichent leur `PlayerView`. Une partie seul passe par le même chemin.
+- **Simulation séparée de l'affichage.** Elle tourne sans écran, à pas fixe, et ne dépend ni des scènes ni du réseau.
+- **Un seul point d'entrée**, qui sert aussi de point de test : soumettre un `Order`, avancer le temps, lire la `PlayerView` et les événements.
+- **Le brouillard se calcule chez l'hôte** : un client ne reçoit jamais la position d'un navire caché.
+- **Un seul fichier de réglages**, `Balance`, pour toutes les valeurs de ce document.
+- **Connexion** par adresse IP, avec Tailscale.
+- **Distribution** : un `.exe` Windows.
+
+## Tests
+
+- GdUnit4, sans écran, lancés par GitHub Actions sur chaque PR.
+- Un bon test joue une situation par le point d'entrée de la simulation et vérifie ce qu'un joueur verrait, pas les détails internes.
+- Les tests lisent les valeurs dans `Balance`, pour qu'un réglage changé ne casse rien.
+
+## Hors périmètre
+
+Anglais, parties à plus de 3 joueurs, vent, plusieurs types de navires ou de cartes, attaque des ports, alliances, adversaires contrôlés par l'ordinateur, relais internet, modèles 3D finaux, musique et sons définitifs.
+
+## Précisions ajoutées à la rédaction
+
+Ces points n'ont pas été discutés. Ce sont des choix par défaut, faciles à changer :
+
+- Charger une cargaison demande un ordre explicite vers le port, pour qu'une escorte ne charge pas par erreur.
+- Un navire marchand vide ne peut pas partir en Europe.
+- Un navire en construction ne compte pas comme un navire pour l'arrivée du secours, mais il réserve une place dans la limite de flotte.
+- Un port construit un navire à la fois.
+- Un joueur dont le navire de fondation s'éloigne ou coule libère l'emplacement réservé.
+- Vitesse, portées, vision, réparation et tir des ports n'ont pas de valeur décidée. Repères : 60 à 90 secondes d'un port de départ au bord Europe, vision plus longue que la portée des canons.
+- Deux joueurs qui atteignent le score au même instant : le score le plus élevé gagne, sinon égalité.

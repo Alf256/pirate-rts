@@ -71,18 +71,24 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 
 - **Première version** : 3 joueurs en ligne, une carte (validé par Alf).
 
-## Questions ouvertes
+## Décidé avec Nurtal (24/12/2026), à confirmer par Alf
 
-Les réglages marqués « (proposé) » dans le [README](../README.md) attendent la validation d'Alf.
+Les règles, les chiffres et l'architecture de la première version, dans [SPEC.md](SPEC.md). Les principaux choix :
+
+- **Prototype entre amis** d'abord ; le style 3D final attend que le jeu soit amusant.
+- **Construction** limitée par le temps et la flotte, sans monnaie.
+- **Combat entre marchands** possible, mais sans point.
+- **Réseau dès le début** : l'hôte calcule la partie.
+- **Plusieurs agents en parallèle**, une issue et une PR chacun ; seuls Nurtal ou Alf fusionnent.
 
 ## Technique
 
 - Dépôt GitHub : github.com/Alf256/pirate-rts (privé).
 - Moteur : **Godot 4** (validé par Alf) (gratuit, open source, export Windows, 3D et multijoueur intégrés).
-- Multijoueur : un joueur héberge la partie, les autres le rejoignent (gratuit, sans serveur payant). Façon de se connecter à préciser (Tailscale, redirection de port ou relais gratuit).
+- Multijoueur : un joueur héberge la partie, les autres le rejoignent (gratuit, sans serveur payant). Connexion par adresse IP avec Tailscale.
 - Distribution : un .exe Windows (par exemple via GitHub Releases ou itch.io, gratuits).
 
 ## Prochaines étapes
 
-1. Alf valide les réglages proposés dans le README.
-2. Création du projet Godot, étape 1 : la carte, la caméra et un navire qu'on déplace.
+1. Alf confirme la spécification et définit `main` comme branche par défaut sur GitHub.
+2. Un agent réalise l'issue du socle ; les autres issues s'ouvrent ensuite.

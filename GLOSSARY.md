@@ -1,0 +1,32 @@
+# Glossaire
+
+Documents en français, code en anglais. Un concept a un seul nom dans le code : celui de ce tableau. Un nouveau concept s'ajoute ici dans la même PR que son code.
+
+| Français | Code | Définition |
+| --- | --- | --- |
+| Partie | `Match` | Une session de jeu, du départ à la victoire |
+| Joueur | `Player` | Un participant ; contrôle une seule civilisation |
+| Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE` |
+| Marchand | `Merchant` | Toute civilisation sauf les pirates |
+| Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
+| Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
+| Coque | `Hull` | Points de vie d'un navire |
+| Port | `Port` | Produit, construit, répare et tire |
+| Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
+| Cargaison | `Cargo` | Marchandise à exporter ; une par navire au maximum |
+| Stock | `Stockpile` | Cargaisons en attente dans un port |
+| Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
+| Europe | `Europe` | Bord de carte où partent les cargaisons |
+| Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
+| Bordée | `Broadside` | Tir de canons d'un flanc |
+| Abordage | `Boarding` | Capture d'un navire par un pirate |
+| Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
+| Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
+| Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
+| Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
+| Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue |
+| Hôte | `Host` | Machine du joueur qui calcule la partie |
+| Ordre | `Order` | Demande d'un joueur, validée par l'hôte |
+| Simulation | `Simulation` | Les règles et l'état de la partie, sans affichage |
+| Vue d'un joueur | `PlayerView` | Ce que l'hôte envoie à un joueur, filtré par le brouillard |
+| Réglages | `Balance` | Fichier unique de toutes les valeurs chiffrées |
