@@ -19,6 +19,10 @@ void vertex() {
 
 void fragment() {
 	float depth = texture(depth_texture, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// OpenGL, utilisé sans Vulkan, attend une profondeur de -1 à 1.
+	depth = depth * 2.0 - 1.0;
+#endif
 	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
 	vec2 point = (INV_VIEW_MATRIX * vec4(view.xyz / view.w, 1.0)).xz;
 	float hidden = 1.0;
