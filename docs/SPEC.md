@@ -1,6 +1,6 @@
 # Spécification de la première version
 
-**Statut : décidé avec Nurtal le 24/12/2026, à confirmer par Alf.** Le travail commence sans attendre.
+**Statut : décidé avec Nurtal et confirmé par Alf le 24/12/2026.**
 
 Ce document fait référence pour les règles et les chiffres de la première version. S'il contredit un autre document, c'est lui qui compte. Les mots du domaine sont définis dans [GLOSSARY.md](../GLOSSARY.md).
 

@@ -27,9 +27,9 @@ Ajouter une règle : un `GameSystem` dans `sim/systems/`, une ligne dans `System
 
 ## Prendre une issue
 
-1. Liste les issues attribuées à la personne pour qui tu travailles : `gh issue list --assignee @me --label ready-for-agent`. Les autres issues appartiennent à quelqu'un d'autre.
-2. Garde la première dont chaque issue de la section « Bloquée par » a sa PR fusionnée dans `main`. S'il n'y en a aucune, dis laquelle on attend et arrête-toi.
-3. Réserve-la en poussant sa branche. Une même personne peut lancer plusieurs agents : c'est la branche qui dit si le travail est commencé.
+1. Chaque issue est assignée à la personne qui en est responsable : `Alf256`, `Nurtal` ou `TF22559`. Liste celles de la personne pour qui tu travailles : `gh issue list --label ready-for-agent --assignee <compte>`. Ne prends celle d'un autre que si ton responsable te le demande.
+2. Garde la première dont chaque issue de la section « Bloquée par » a sa PR fusionnée dans `main`.
+3. Réserve-la en poussant sa branche. Tous les agents peuvent partager le même compte GitHub : c'est la branche qui indique qu'un agent y travaille ; l'assignation indique seulement le responsable.
 
    ```sh
    git fetch origin
