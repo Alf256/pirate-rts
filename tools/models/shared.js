@@ -78,3 +78,12 @@ export function painted(parts) {
     }),
   );
 }
+
+/** Prisme à deux pans, faîte selon X, posé à zéro. */
+export function gable(width, rise, depth) {
+  const outline = new THREE.Shape([
+    new THREE.Vector2(-depth / 2, 0), new THREE.Vector2(depth / 2, 0), new THREE.Vector2(0, rise),
+  ]);
+  return new THREE.ExtrudeGeometry(outline, { depth: width, bevelEnabled: false })
+    .translate(0, 0, -width / 2).rotateY(Math.PI / 2);
+}

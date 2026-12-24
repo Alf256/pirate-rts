@@ -1,26 +1,44 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ATLAS_COLUMNS, FACTIONS, SWATCHES, TILES } from './textures.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { bakeOcclusion } from './occlusion.js';
+import { random } from './shared.js';
+import { PICTURES } from './pictures.js';
+import {
+  ATLAS_COLUMNS, ATLAS_ROWS, FACTIONS, SWATCHES, SWATCH_COLUMNS, TILES,
+} from './textures.js';
 
 const MARGIN = 0.01;
 
 /** Rectangle [x, y, largeur, hauteur] d'une matière, origine en haut à gauche. */
 function region(name) {
-  const cell = 1 / ATLAS_COLUMNS;
+  const [width, height] = [1 / ATLAS_COLUMNS, 1 / ATLAS_ROWS];
   const swatch = Object.keys(SWATCHES).indexOf(name);
   if (swatch >= 0) {
     const [x, y] = region('swatches');
-    return [x + ((swatch % 4) + 0.4) * cell / 4, y + (Math.floor(swatch / 4) + 0.4) * cell / 4,
-      cell / 40, cell / 40];
+    const [w, h] = [width / SWATCH_COLUMNS, height / SWATCH_COLUMNS];
+    return [x + ((swatch % SWATCH_COLUMNS) + 0.4) * w,
+      y + (Math.floor(swatch / SWATCH_COLUMNS) + 0.4) * h, w / 10, h / 10];
   }
   const index = TILES.indexOf(name);
   if (index < 0) throw new Error(`Matière inconnue : ${name}`);
-  return [(index % ATLAS_COLUMNS) * cell, Math.floor(index / ATLAS_COLUMNS) * cell, cell, cell];
+  return [(index % ATLAS_COLUMNS) * width, Math.floor(index / ATLAS_COLUMNS) * height, width, height];
+}
+
+/** Porte, fenêtre ou bannière d'une civilisation. */
+function pictureRegion(name, faction) {
+  const [x, y, w, h] = PICTURES[name].map((value) => value / 512);
+  const [width, height] = [1 / ATLAS_COLUMNS, 1 / ATLAS_ROWS];
+  return [(FACTIONS.indexOf(faction) + x) * width, (ATLAS_ROWS - 1 + y) * height, w * width, h * height];
 }
 
 export function clothRegion(faction, row) {
   const column = FACTIONS.indexOf(faction);
   return [column / 4, row / 3, 1 / 4, row === 2 ? 0.65 / 3 : 1 / 3];
+}
+
+/** Longue flamme de tête de mât, peinte sous le pavillon. */
+export function pennantRegion(faction) {
+  return [FACTIONS.indexOf(faction) / 4, 2.7 / 3, 1 / 4, 0.14 / 3];
 }
 
 export function hullRegion(faction) {
@@ -39,8 +57,14 @@ export function fitUv(geometry, [x, y, width, height]) {
   return geometry;
 }
 
-/** Plaque une matière face par face. `size` : longueur couverte par une image. */
-function project(source, size) {
+/** Longueur du modèle couverte par une image, et taille des carreaux d'une face. */
+const TILE_LENGTH = 3.2;
+const PANE = 1.1;
+/** Matières dont le dessin suit la longueur de la pièce. */
+const hasGrain = (tile) => /planks/i.test(tile);
+
+/** Plaque une matière face par face sur une forme quelconque. */
+function project(source, isGrained) {
   const geometry = source.index ? source.toNonIndexed() : source;
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
@@ -56,11 +80,11 @@ function project(source, size) {
     // Axe horizontal puis vertical de l'image ; le grain suit la plus grande longueur.
     let [across, down] = y >= x && y >= z ? ['x', 'z'] : x >= z ? ['z', 'y'] : ['x', 'y'];
     const length = (axis) => max[axis] - min[axis];
-    if (size.grain && length(down) > length(across)) [across, down] = [down, across];
+    if (isGrained && length(down) > length(across)) [across, down] = [down, across];
     for (const corner of corners) {
       uv.push(
-        (corner[across] - min[across]) / Math.max(size.length, length(across)),
-        (max[down] - corner[down]) / Math.max(size.length, length(down)),
+        (corner[across] - min[across]) / Math.max(TILE_LENGTH, length(across)),
+        (max[down] - corner[down]) / Math.max(TILE_LENGTH, length(down)),
       );
     }
   }
@@ -68,11 +92,49 @@ function project(source, size) {
   return geometry;
 }
 
+/** Découpe une longueur : nombre de carreaux et place de chaque bord dans l'image. */
+function measure(length, offset) {
+  if (length <= TILE_LENGTH) {
+    const start = offset * (TILE_LENGTH - length);
+    return {
+      count: Math.max(1, Math.ceil(length / PANE - 0.01)),
+      place: (share) => (start + share * length) / TILE_LENGTH,
+    };
+  }
+  // L'image se répète en miroir, sans couture.
+  const repeats = Math.round(length / TILE_LENGTH);
+  return {
+    count: repeats * Math.ceil(length / repeats / PANE - 0.01),
+    place: (share) => {
+      const turn = (share * repeats) % 2;
+      return turn > 1 ? 2 - turn : turn;
+    },
+  };
+}
+
+/** Garde la part d'un polygone convexe comprise entre deux valeurs d'un axe. */
+function slice(points, axis, low, high) {
+  for (const [limit, side] of [[low, 1], [high, -1]]) {
+    const kept = [];
+    points.forEach((point, i) => {
+      const other = points[(i + 1) % points.length];
+      const [a, b] = [point, other].map((p) => (p[axis] - limit) * side);
+      if (a >= 0) kept.push(point);
+      if (a * b < 0) kept.push(point.map((value, k) => value + ((other[k] - value) * a) / (a - b)));
+    });
+    points = kept;
+  }
+  return points;
+}
+
 /** Assemble des pièces, réunies par matériau dans le modèle exporté. */
 export class Builder {
-  constructor() {
+  constructor(seed = 11) {
     this.parts = {};
     this.matrix = new THREE.Matrix4();
+    this.random = random(seed);
+    // Membre animé auquel appartiennent les pièces suivantes (voir people.js).
+    this.limb = 0;
   }
 
   /** Ajoute une pièce dont les coordonnées de texture sont déjà faites. */
@@ -80,27 +142,140 @@ export class Builder {
     const plain = geometry.index ? geometry.toNonIndexed() : geometry.clone();
     if (!plain.attributes.normal) plain.computeVertexNormals();
     plain.applyMatrix4(this.matrix);
+    plain.userData.limb = this.limb;
     (this.parts[material] ??= []).push(plain);
   }
 
   add(tile, geometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
-    const grain = /planks/i.test(tile);
-    const mapped = fitUv(project(geometry, { length: 3.2, grain }), region(tile));
-    mapped.applyMatrix4(
-      new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z),
-    );
+    const mapped = fitUv(project(geometry, hasGrain(tile)), region(tile));
+    mapped.applyMatrix4(placed(x, y, z, rx, ry, rz));
     this.raw('atlas', mapped);
   }
 
-  box(tile, [w, h, d], x, y, z, rx, ry, rz) {
-    this.add(tile, new THREE.BoxGeometry(w, h, d), x, y, z, rx, ry, rz);
+  /**
+   * Face plane vue de l'extérieur : `corner` en haut à gauche, `across` vers la
+   * droite et `down` vers le bas. Les tuiles descendent donc toujours le toit.
+   */
+  panel(tile, corner, across, down) {
+    this.raw('atlas', fitUv(this.#face(tile, corner, across, down), region(tile)));
   }
 
-  cylinder(tile, [top, bottom, height, sides = 8], x, y, z, rx, ry, rz) {
-    this.add(tile, new THREE.CylinderGeometry(top, bottom, height, sides), x, y, z, rx, ry, rz);
+  /**
+   * Face plane quelconque : sommets donnés dans le sens inverse des aiguilles
+   * d'une montre, vus de l'extérieur. `isUpright` : planches posées debout.
+   */
+  sheet(tile, corners, isUpright = false) {
+    const points = corners.map((corner) => new THREE.Vector3(...corner));
+    const [origin] = points;
+    const normal = points[1].clone().sub(origin).cross(points[2].clone().sub(origin)).normalize();
+    const down = Math.abs(normal.y) > 0.99 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, -1, 0);
+    down.addScaledVector(normal, -down.dot(normal)).normalize();
+    const across = normal.clone().cross(down);
+    const flat = points.map((point) => {
+      const gap = point.clone().sub(origin);
+      return [gap.dot(across), gap.dot(down)];
+    });
+    // L'image commence ailleurs à chaque face, et se répète en miroir.
+    const shift = [0, 1].map((axis) => Math.min(...flat.map((point) => point[axis]))
+      - this.random.next() * TILE_LENGTH);
+    const shifted = flat.map((point) => point.map((value, axis) => value - shift[axis]));
+    const step = TILE_LENGTH / 3;
+    const cells = [0, 1].map((axis) => Math.ceil(Math.max(...shifted.map((p) => p[axis])) / step));
+    const mirrored = (value) => {
+      const turn = (value / TILE_LENGTH) % 2;
+      return turn > 1 ? 2 - turn : turn;
+    };
+    const [position, uv] = [[], []];
+    for (let i = 0; i < cells[0]; i++) {
+      const column = slice(shifted, 0, i * step, (i + 1) * step);
+      for (let j = 0; column.length > 2 && j < cells[1]; j++) {
+        const piece = slice(column, 1, j * step, (j + 1) * step);
+        for (let k = 1; k + 1 < piece.length; k++) {
+          for (const [x, y] of [piece[0], piece[k], piece[k + 1]]) {
+            position.push(...origin.clone().addScaledVector(across, x + shift[0])
+              .addScaledVector(down, y + shift[1]).toArray());
+            uv.push(...(isUpright ? [mirrored(y), mirrored(x)] : [mirrored(x), mirrored(y)]));
+          }
+        }
+      }
+    }
+    this.raw('atlas', fitUv(flatGeometry(position, uv, normal), region(tile)));
   }
 
-  line(from, to, radius = 0.015) {
+  /** Image d'une civilisation, centrée sur le point donné et tournée vers +Z. */
+  picture(name, faction, width, height, x = 0, y = 0, z = 0) {
+    const geometry = new THREE.PlaneGeometry(width, height).translate(x, y, z);
+    this.raw('atlas', fitUv(flipV(geometry), pictureRegion(name, faction)));
+  }
+
+  #face(tile, corner, across, down) {
+    const [origin, right, low] = [corner, across, down].map((v) => new THREE.Vector3(...v));
+    const [width, height] = [right.length(), low.length()];
+    const columns = measure(width, this.random.next());
+    const rows = measure(height, this.random.next());
+    const isTurned = hasGrain(tile) && height > width;
+    const normal = new THREE.Vector3().crossVectors(low, right).normalize();
+    const position = [];
+    const uv = [];
+    for (let i = 0; i < columns.count; i++) {
+      for (let j = 0; j < rows.count; j++) {
+        for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) {
+          const [s, t] = [(i + a) / columns.count, (j + b) / rows.count];
+          position.push(...origin.clone().addScaledVector(right, s).addScaledVector(low, t).toArray());
+          const place = [columns.place(s), rows.place(t)];
+          uv.push(...(isTurned ? place.reverse() : place));
+        }
+      }
+    }
+    return flatGeometry(position, uv, normal);
+  }
+
+  box(tile, [w, h, d], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+    const [a, b, c] = [w / 2, h / 2, d / 2];
+    const faces = [
+      [[-a, b, c], [w, 0, 0], [0, -h, 0]], [[a, b, -c], [-w, 0, 0], [0, -h, 0]],
+      [[a, b, c], [0, 0, -d], [0, -h, 0]], [[-a, b, -c], [0, 0, d], [0, -h, 0]],
+      [[-a, b, -c], [w, 0, 0], [0, 0, d]], [[-a, -b, c], [w, 0, 0], [0, 0, -d]],
+    ].map(([corner, across, down]) => this.#face(tile, corner, across, down));
+    const geometry = fitUv(mergeGeometries(faces), region(tile));
+    this.raw('atlas', geometry.applyMatrix4(placed(x, y, z, rx, ry, rz)));
+  }
+
+  cylinder(tile, [top, bottom, height, sides = 8], x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+    const geometry = new THREE.CylinderGeometry(
+      top, bottom, height, sides, Math.max(1, Math.ceil(height / 1.6)),
+    );
+    const uv = geometry.attributes.uv;
+    const position = geometry.attributes.position;
+    const normal = geometry.attributes.normal;
+    const around = Math.min(1, (Math.PI * 2 * Math.max(top, bottom)) / TILE_LENGTH);
+    const along = Math.min(1, height / TILE_LENGTH);
+    const [u, v] = [this.random.next() * (1 - along), this.random.next() * (1 - around)];
+    for (let i = 0; i < uv.count; i++) {
+      if (Math.abs(normal.getY(i)) > 0.99) {
+        uv.setXY(i, 0.5 + position.getX(i) / TILE_LENGTH, 0.5 + position.getZ(i) / TILE_LENGTH);
+      } else {
+        const place = [v + uv.getX(i) * around, u + (1 - uv.getY(i)) * along];
+        uv.setXY(i, ...(hasGrain(tile) ? place.reverse() : place));
+      }
+    }
+    this.raw('atlas', fitUv(geometry, region(tile)).applyMatrix4(placed(x, y, z, rx, ry, rz)));
+  }
+
+  /** Poutre carrée d'un point à un autre. */
+  beam(tile, from, to, width, depth = width) {
+    const start = new THREE.Vector3(...from);
+    const step = new THREE.Vector3(...to).sub(start);
+    const middle = start.clone().addScaledVector(step, 0.5);
+    const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion()
+      .setFromUnitVectors(new THREE.Vector3(1, 0, 0), step.clone().normalize()));
+    const saved = this.matrix.clone();
+    this.matrix.multiply(turn.setPosition(middle));
+    this.box(tile, [step.length(), depth, width]);
+    this.matrix.copy(saved);
+  }
+
+  line(from, to, radius = 0.015, tile = 'rope') {
     const start = new THREE.Vector3(...from);
     const step = new THREE.Vector3(...to).sub(start);
     const geometry = new THREE.CylinderGeometry(radius, radius, step.length(), 3, 1, true);
@@ -108,7 +283,7 @@ export class Builder {
       new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), step.clone().normalize()),
     );
     const middle = start.addScaledVector(step, 0.5);
-    this.add('rope', geometry, middle.x, middle.y, middle.z);
+    this.add(tile, geometry, middle.x, middle.y, middle.z);
   }
 
   /** Pavillon tenu par son bord gauche, à partir du point donné. */
@@ -122,17 +297,24 @@ export class Builder {
 
   /** Exécute `draw` dans un repère déplacé et tourné. */
   at(x, y, z, turn, draw) {
+    this.tilted([x, y, z], [0, turn, 0], draw);
+  }
+
+  tilted([x, y, z], [rx, ry, rz], draw) {
     const saved = this.matrix.clone();
-    this.matrix.multiply(new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z));
+    this.matrix.multiply(placed(x, y, z, rx, ry, rz));
     draw();
     this.matrix.copy(saved);
   }
 
   build(scale = 1) {
     const model = new THREE.Group();
+    const solids = Object.entries(this.parts)
+      .filter(([name]) => name !== 'cloth').flatMap(([, geometries]) => geometries);
+    if (solids.length) bakeOcclusion(solids, solids);
     for (const [name, geometries] of Object.entries(this.parts)) {
       const mesh = new THREE.Mesh(
-        mergeGeometries(geometries).scale(scale, scale, scale),
+        mergeVertices(mergeGeometries(geometries).scale(scale, scale, scale)),
         new THREE.MeshStandardMaterial({ name }),
       );
       mesh.name = name;
@@ -140,6 +322,45 @@ export class Builder {
     }
     return model;
   }
+}
+
+function flatGeometry(position, uv, normal) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(
+    Array.from({ length: position.length / 3 }, () => normal.toArray()).flat(), 3,
+  ));
+  return geometry;
+}
+
+/** Surface définie par une grille de points et de coordonnées de texture. */
+export function grid(columns, rows, place) {
+  const position = [];
+  const uv = [];
+  const index = [];
+  for (let i = 0; i <= columns; i++) {
+    for (let j = 0; j <= rows; j++) {
+      const [point, texture] = place(i / columns, j / rows);
+      position.push(...point);
+      uv.push(...texture);
+      if (i < columns && j < rows) {
+        const a = i * (rows + 1) + j;
+        const b = a + rows + 1;
+        index.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function placed(x, y, z, rx, ry, rz) {
+  return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
 }
 
 /** three.js compte les images depuis le bas, Godot depuis le haut. */

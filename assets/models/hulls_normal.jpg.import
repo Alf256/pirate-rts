@@ -2,32 +2,30 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwegq0ul2i8sx"
-path="res://.godot/imported/deposit_gold_0.png-2f7fc87b23d80dbe300a5a5dcb58de4a.ctex"
+uid="uid://djanf3rkv7es6"
+path.s3tc="res://.godot/imported/hulls_normal.jpg-1515027271758f6f68794ff7cd5cbaf6.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "e24581aa3e8d147d0b990a37d0476a57"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/models/deposit_gold_0.png"
-dest_files=["res://.godot/imported/deposit_gold_0.png-2f7fc87b23d80dbe300a5a5dcb58de4a.ctex"]
+source_file="res://assets/models/hulls_normal.jpg"
+dest_files=["res://.godot/imported/hulls_normal.jpg-1515027271758f6f68794ff7cd5cbaf6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -43,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

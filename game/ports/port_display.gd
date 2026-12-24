@@ -42,16 +42,27 @@ func show_view(view: PlayerView) -> void:
 				_own_ids.append(port.id)
 		_nodes[port.id].show_level(port.level)
 		_nodes[port.id].show_buildings(port.buildings)
+		_nodes[port.id].show_worksites(view.settlers_of(port.id))
 		_nodes[port.id].show_free_plots(port.cleared_plots - port.buildings.size())
 		if port.cleared_plots > _cleared_plots.get(port.id, 0):
 			_cleared_plots[port.id] = port.cleared_plots
-			ground_taken.emit(
-				port.position, Vegetation.CLEARING + PLOT_WIDTH * port.cleared_plots
-			)
+			ground_taken.emit(port.position, clearing_radius(port.cleared_plots))
 		if port.owner_id == view.player_id and not port.harvestable.is_empty():
 			_nodes[port.id].show_stockpile(port, view.settlers_of(port.id))
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_construction(port)
+
+
+## Distance du port à la lisière de la forêt.
+static func clearing_radius(cleared_plots: int) -> float:
+	return Vegetation.CLEARING + PLOT_WIDTH * cleared_plots
+
+
+## Où des colons occupés travaillent, tournés vers leur ouvrage.
+func worksite(settlers: Settlers) -> Transform3D:
+	return _nodes[settlers.port_id].worksite(
+		settlers, clearing_radius(_cleared_plots.get(settlers.port_id, 0) as int)
+	)
 
 
 ## 0 : aucun port sélectionné.

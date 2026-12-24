@@ -41,7 +41,7 @@ func _ready() -> void:
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
-	_settlers.setup(_map_display.ground_height)
+	_settlers.setup(_map_display.ground_height, _ports.worksite)
 	_wildlife.show_wildlife(_map, _map_display.ground_height)
 	_ports.setup(_map, _map_display.ground_height)
 	_ports.ground_taken.connect(_map_display.clear_ground)

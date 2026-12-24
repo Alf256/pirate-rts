@@ -7,27 +7,27 @@ const TOLERANCE: float = 0.15
 const DEER_MODEL: PackedScene = preload("res://assets/models/deer.glb")
 const SHEEP_MODEL: PackedScene = preload("res://assets/models/sheep.glb")
 const BADGER_MODEL: PackedScene = preload("res://assets/models/badger.glb")
-const SETTLER_MODEL: PackedScene = preload("res://game/settlers/settler.tscn")
+const SETTLERS_MODEL: PackedScene = preload("res://assets/models/settlers_english.glb")
 
 
 func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	for faction: int in FactionModels.SHIPS:
 		_assert_size(_length(FactionModels.SHIPS[faction], ModelScale.SHIP), 4.2)
 		_assert_size(_length(FactionModels.PORTS[faction], ModelScale.PORT), 7.4)
-		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.HOUSE), 1.8)
-		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.HOUSE), 2.1)
+		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.HOUSE), 2.2)
+		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.HOUSE), 2.2)
 	_assert_size(_height(Vegetation.MODELS[&"palm"], 1.0), 2.0)
 	_assert_size(_height(Vegetation.MODELS[&"jungle_tree"], 1.0), 2.4)
 	_assert_size(_height(Vegetation.MODELS[&"kapok"], 1.0), 3.7)
 	_assert_size(_height(DEER_MODEL, ModelScale.DEER), 0.7)
-	_assert_size(_height(SETTLER_MODEL, ModelScale.SETTLER), 0.5)
+	_assert_size(_height(SETTLERS_MODEL, ModelScale.SETTLER), 0.5)
 	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.3)
 	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.12)
 
 
 func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() -> void:
 	var sizes: Array[float] = [
-		_height(SETTLER_MODEL, ModelScale.SETTLER),
+		_height(SETTLERS_MODEL, ModelScale.SETTLER),
 		_height(DEER_MODEL, ModelScale.DEER),
 		_height(FactionModels.HOUSES[Faction.FRENCH][0], ModelScale.HOUSE),
 		_height(Vegetation.MODELS[&"jungle_tree"], 1.0),
@@ -78,8 +78,9 @@ func _length(model: PackedScene, scale: float) -> float:
 	return maxf(size.x, size.z)
 
 
+## Au-dessus du sol : les fondations et les racines ne comptent pas.
 func _height(model: PackedScene, scale: float) -> float:
-	return _box(model).size.y * scale
+	return _box(model).end.y * scale
 
 
 func _box(model: PackedScene) -> AABB:

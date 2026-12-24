@@ -33,7 +33,10 @@ page.on('pageerror', (error) => console.error(error.message));
 await page.goto(`http://localhost:${server.address().port}/`);
 await page.waitForFunction(() => window.models, null, { timeout: 30000 });
 // Les voiles et les feuillages ont besoin de transparence.
-for (const [name, extension] of [['atlas', 'jpg'], ['hulls', 'jpg'], ['cloth', 'png'], ['foliage', 'png']]) {
+for (const [name, extension] of [
+  ['atlas', 'jpg'], ['atlas_normal', 'jpg'], ['hulls', 'jpg'], ['hulls_normal', 'jpg'],
+  ['cloth', 'png'], ['foliage', 'png'],
+]) {
   const type = extension === 'jpg' ? 'image/jpeg' : 'image/png';
   const data = await page.evaluate(([n, t]) => window.exportTexture(n, t), [name, type]);
   fs.writeFileSync(path.join(output, `${name}.${extension}`), Buffer.from(data, 'base64'));

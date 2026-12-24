@@ -74,3 +74,29 @@ func test_houses_and_free_plots_never_share_a_place() -> void:
 	assert_float(
 		port._models[1].global_position.distance_to(port._models[2].global_position)
 	).is_greater(3.0)
+
+
+func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> void:
+	var port: PortNode = auto_free(PortDisplay.PORT_SCENE.instantiate())
+	add_child(port)
+	port.set_faction(Faction.SPANISH)
+	port.face(Vector2.RIGHT, func(_point: Vector2) -> float: return 1.0)
+	var unit := Settlers.new()
+	unit.id = 5
+	unit.building = Building.HOUSE
+	var units: Array[Settlers] = [unit]
+	port.show_worksites(units)
+	port.show_free_plots(2)
+	var scaffold: Node3D = port._sites[unit.id]
+	var workers: Transform3D = port.worksite(unit, 6.0)
+	assert_float(workers.origin.distance_to(scaffold.global_position)).is_between(0.5, 3.0)
+	assert_float(workers.basis.x.dot(scaffold.global_position - workers.origin)).is_greater(0.0)
+	# Il occupe un des deux terrains : une seule souche reste visible.
+	assert_int(port._stumps.filter(func(stump: Node3D) -> bool: return stump.visible).size()).is_equal(1)
+
+	unit.building = Building.NONE
+	var buildings: Array[int] = [Building.HOUSE]
+	port.show_buildings(buildings)
+	port.show_worksites(units)
+	assert_bool(port._sites.is_empty()).is_true()
+	assert_vector(port.building_model(Building.HOUSE).position).is_equal(scaffold.position)
