@@ -1,0 +1,46 @@
+class_name BarAction
+extends RefCounted
+## Une action proposée dans la barre de commande : ce que montre son bouton et
+## l'ordre qu'il donne. Ajouter une action ne demande que d'en créer une de plus.
+
+var key: StringName
+var title: String
+var icon: Texture2D
+var effect: String
+var price: Dictionary[int, int] = {}
+## Ce qui manque pour payer.
+var lacking: Dictionary[int, int] = {}
+## Remplace le prix, par exemple « construit ».
+var note: String = ""
+## Raison pour laquelle l'action n'est pas possible, ou vide.
+var refusal: String = ""
+var order: Order
+
+
+static func create(
+	p_key: StringName, p_title: String, p_icon: Texture2D, p_effect: String, p_order: Order
+) -> BarAction:
+	var action := BarAction.new()
+	action.key = p_key
+	action.title = p_title
+	action.icon = p_icon
+	action.effect = p_effect
+	action.order = p_order
+	return action
+
+
+## Fixe le prix, et refuse l'action si les ports du joueur ne peuvent pas payer.
+func ask_price(cost: Dictionary[int, int], view: PlayerView) -> void:
+	price = Cost.for_faction(cost, view.players[view.player_id].faction)
+	lacking = Cost.missing(view.own_ports(), price)
+	if not lacking.is_empty():
+		refusal = "Il manque %s" % Cost.text(lacking)
+
+
+func description() -> String:
+	var lines: PackedStringArray = [title, effect]
+	if not price.is_empty():
+		lines.append("Prix : %s" % Cost.text(price))
+	if not refusal.is_empty():
+		lines.append(refusal)
+	return "\n".join(lines)

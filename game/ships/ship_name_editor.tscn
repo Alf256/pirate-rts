@@ -1,17 +1,12 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://game/ships/ship_name_editor.gd" id="1"]
 
+[sub_resource type="StyleBoxEmpty" id="none"]
+
 [node name="ShipNameEditor" type="PanelContainer"]
 visible = false
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = -92.0
-offset_right = 280.0
-offset_bottom = -52.0
-grow_vertical = 0
+theme_override_styles/panel = SubResource("none")
 script = ExtResource("1")
 
 [node name="Content" type="HBoxContainer" parent="."]

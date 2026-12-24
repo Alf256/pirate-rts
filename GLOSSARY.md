@@ -50,6 +50,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
+| Barre de commande | `ControlBar` | Bas de l'écran : les actions, la sélection et la minimap |
+| Action | `BarAction` | Bouton de la barre de commande qui donne un ordre |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |
 | Ordre | `Order` | Demande d'un joueur, validée par l'hôte |

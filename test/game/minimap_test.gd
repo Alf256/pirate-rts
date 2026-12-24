@@ -30,8 +30,9 @@ func before_test() -> void:
 	_scene.setup(_client, CaribbeanMap.create())
 	add_child(auto_free(_scene))
 	_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))
+	await await_idle_frame()
 	_camera = _scene.get_node("MatchCamera")
-	_minimap = _scene.get_node("Interface/Minimap")
+	_minimap = _scene.get_node("Interface/ControlBar/%Minimap")
 
 
 func test_the_whole_map_fits_in_the_minimap() -> void:

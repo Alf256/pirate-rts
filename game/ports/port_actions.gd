@@ -1,0 +1,128 @@
+class_name PortActions
+extends VBoxContainer
+## Ce que le port sélectionné peut construire : un navire, et les bâtiments que
+## bâtit l'unité de colons choisie.
+
+signal order_given(order: Order)
+
+const SHIP: StringName = ConstructionSystem.BUILD
+const CANCEL: StringName = ConstructionSystem.CANCEL
+const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
+
+var _balance := Balance.new()
+var _view: PlayerView
+var _port_id: int = 0
+var _builder_id: int = 0
+
+@onready var _actions: ActionGrid = %Actions
+@onready var _status: Label = %Status
+@onready var _progress: ProgressBar = %Progress
+
+
+func _ready() -> void:
+	_actions.order_given.connect(order_given.emit)
+
+
+func show_view(view: PlayerView) -> void:
+	_view = view
+	_refresh()
+
+
+## 0 : aucun port sélectionné.
+func show_selected(port_id: int) -> void:
+	_port_id = port_id
+	_refresh()
+
+
+## Unité de colons qui bâtira, ou 0 si toutes sont prises.
+func set_builder(settlers_id: int) -> void:
+	_builder_id = settlers_id
+	_refresh()
+
+
+func button_for(key: StringName) -> ActionButton:
+	return _actions.button_for(key)
+
+
+func _refresh() -> void:
+	var port: Port = _view.ports.get(_port_id) if _view != null else null
+	visible = port != null
+	if port == null:
+		return
+	var actions: Array[BarAction] = [
+		_cancel_action(port) if port.is_building() else _ship_action(port)
+	]
+	for building: int in Building.ALL:
+		actions.append(_building_action(building, port))
+	_actions.show_actions(actions)
+	_status.text = _describe(port, actions[0])
+	_progress.visible = port.is_building()
+	_progress.value = 1.0 - port.build_time_left / port.ship_build_time(_balance)
+
+
+func _ship_action(port: Port) -> BarAction:
+	var action := BarAction.create(
+		SHIP, "Navire", SHIP_ICON,
+		"Un navire de plus, en %s" % Countdown.text(port.ship_build_time(_balance)),
+		ConstructionSystem.build_order(port.id)
+	)
+	action.ask_price(_balance.ship_cost, _view)
+	if not _view.has_fleet_room():
+		action.refusal = (
+			"Flotte pleine : %d navires au maximum" % _view.players[_view.player_id].max_ships
+		)
+	return action
+
+
+func _cancel_action(port: Port) -> BarAction:
+	var action := BarAction.create(
+		CANCEL, "Navire", SHIP_ICON, "Annuler la construction rend les ressources",
+		ConstructionSystem.cancel_order(port.id)
+	)
+	action.note = "Annuler"
+	return action
+
+
+func _building_action(building: int, port: Port) -> BarAction:
+	var action := BarAction.create(
+		BuildingSystem.ORDERS[building],
+		Building.NAMES[building],
+		Portraits.BUILDINGS[building][_view.players[port.owner_id].faction],
+		_describe_effect(building),
+		BuildingSystem.build_order(_builder_id, building)
+	)
+	if port.has_building(building):
+		action.note = "construit"
+		action.refusal = "Ce port l'a déjà"
+		return action
+	for unit: Settlers in _view.settlers_of(port.id):
+		if unit.building == building:
+			action.note = "en chantier"
+			action.refusal = "Des colons y travaillent"
+			return action
+	action.ask_price(_balance.building_cost(building), _view)
+	if _builder_id == 0:
+		action.refusal = "Tous les colons de ce port bâtissent déjà"
+	return action
+
+
+func _describe_effect(building: int) -> String:
+	match building:
+		Building.WAREHOUSE:
+			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile
+		Building.SHIPYARD:
+			return "Un navire en %s au lieu de %s" % [
+				Countdown.text(_balance.shipyard_build_time),
+				Countdown.text(_balance.ship_build_time),
+			]
+	return "Un canon de plus pour défendre le port"
+
+
+func _describe(port: Port, ship_action: BarAction) -> String:
+	if port.is_building():
+		return "Navire prêt dans %s" % Countdown.text(port.build_time_left)
+	if not ship_action.refusal.is_empty():
+		return ship_action.refusal
+	return "Flotte : %d/%d navires" % [
+		_view.fleet_places_used(), _view.players[_view.player_id].max_ships
+	]

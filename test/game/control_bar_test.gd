@@ -1,0 +1,152 @@
+extends GdUnitTestSuite
+## La barre de commande dans la scène de partie, à la souris.
+
+const PLAYER_ID: int = 1
+const PORT_PLACE: Vector2 = Vector2(40, 0)
+
+var _state: Match
+var _client: RecordingClient
+var _scene: MatchScene
+var _camera: MatchCamera
+var _bar: ControlBar
+var _ships: Array[int] = []
+var _port_id: int
+
+
+class RecordingClient:
+	extends MatchClient
+	var orders: Array[Order] = []
+
+	func send_order(order: Order) -> void:
+		orders.append(order)
+
+
+func before_test() -> void:
+	_state = Match.new(Balance.new(), 1000)
+	_state.add_player(PLAYER_ID, Faction.FRENCH)
+	_ships = []
+	for index: int in 3:
+		_ships.append(_state.add_ship(PLAYER_ID, Vector2(-14 * index, 14 * index)).id)
+	_port_id = _state.add_port(PLAYER_ID, PORT_PLACE).id
+	_client = auto_free(RecordingClient.new())
+	_scene = preload("res://game/match_scene.tscn").instantiate()
+	_scene.setup(_client, SeaMap.open_sea())
+	add_child(auto_free(_scene))
+	_show()
+	await await_idle_frame()
+	_camera = _scene.get_node("MatchCamera")
+	_bar = _scene.get_node("Interface/ControlBar")
+
+
+func test_the_bar_shows_a_port_or_ships_but_never_both() -> void:
+	assert_bool(_is_shown("Hint")).is_true()
+	_click(PORT_PLACE)
+	assert_bool(_is_shown("PortPanel")).is_true()
+	assert_bool(_is_shown("PortActions")).is_true()
+	assert_bool(_is_shown("Hint")).is_false()
+	_click(Vector2.ZERO)
+	assert_bool(_is_shown("PortPanel")).is_false()
+	assert_bool(_is_shown("PortActions")).is_false()
+	assert_bool(_is_shown("ShipPanel")).is_true()
+	assert_bool(_is_shown("ShipHelp")).is_true()
+	_click(PORT_PLACE)
+	assert_bool(_is_shown("PortPanel")).is_true()
+	assert_bool(_is_shown("ShipPanel")).is_false()
+
+
+func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
+	_state.ships[_ships[0]].hull = 60.0
+	_state.ships[_ships[0]].cargo = Goods.RUM
+	_state.ships[_ships[0]].has_explorer = true
+	_show()
+	_select([_ships[0]])
+	var panel: ShipPanel = _bar.get_node("%ShipPanel")
+	assert_str((panel.get_node("%HullText") as Label).text).is_equal("Coque 60/100")
+	assert_str((panel.get_node("%Hold") as GoodsCounts).text_for(Goods.RUM)).is_equal("Rhum")
+	assert_str((panel.get_node("%HoldText") as Label).text).contains("Explorateur")
+	_select(_ships)
+	assert_bool((panel.get_node("%Details") as Control).visible).is_false()
+	var names: Array = _shown_cards(panel).map(
+		func(card: ShipCard) -> String: return (card.get_node("%Name") as Label).text
+	)
+	assert_array(names).contains_exactly(
+		_ships.map(func(id: int) -> String: return _state.ships[id].ship_name)
+	)
+	_state.ships.erase(_ships[2])
+	_show()
+	assert_int(_shown_cards(panel).size()).is_equal(2)
+
+
+func test_clicking_the_bar_neither_orders_nor_selects() -> void:
+	_select(_ships)
+	for button: MouseButton in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]:
+		for x: int in [60, 500, 940]:
+			_push(Vector2(x, _bar.global_position.y + 100), button)
+		_push(Vector2(500, 20), button)
+	assert_array(_client.orders).is_empty()
+	assert_array((_scene.get_node("Interface/Selection") as Selection).selected_ids()).has_size(3)
+
+
+func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
+	_state.ports[_port_id].stockpile = {Goods.WOOD: 9, Goods.GOLD: 9, Goods.FURS: 9}
+	var second := Settlers.new()
+	second.id = 90
+	second.owner_id = PLAYER_ID
+	second.port_id = _port_id
+	_state.settlers[second.id] = second
+	var units: Array[int] = _state.settlers.keys()
+	_show()
+	_click(PORT_PLACE)
+	var tower: ActionButton = (_bar.get_node("%PortActions") as PortActions).button_for(
+		BuildingSystem.ORDERS[Building.TOWER]
+	)
+	tower.pressed.emit()
+	assert_int(_client.orders[-1].target_id).is_equal(units[0])
+	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
+	(settlers.row_for(units[1]).get_node("Name") as Button).pressed.emit()
+	tower.pressed.emit()
+	assert_int(_client.orders[-1].target_id).is_equal(units[1])
+	for unit_id: int in units:
+		_state.settlers[unit_id].building = Building.WAREHOUSE
+	_show()
+	assert_bool(tower.disabled).is_true()
+	assert_str(tower.tooltip_text).contains("bâtissent déjà")
+
+
+func test_the_view_is_centered_between_the_bars() -> void:
+	_camera.look_at_map(PORT_PLACE)
+	var top: float = (_scene.get_node("Interface/ScorePanel") as ScorePanel).bar_height()
+	assert_float(_camera.unproject_position(MapSpace.to_scene(PORT_PLACE)).y).is_equal_approx(
+		(top + _bar.global_position.y) / 2.0, 1.5
+	)
+
+
+func _show() -> void:
+	_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))
+
+
+func _is_shown(part: String) -> bool:
+	return (_bar.get_node("%" + part) as Control).is_visible_in_tree()
+
+
+func _shown_cards(panel: ShipPanel) -> Array[Node]:
+	return panel.get_node("%Cards").get_children().filter(
+		func(card: ShipCard) -> bool: return card.visible
+	)
+
+
+func _select(ship_ids: Array[int]) -> void:
+	(_scene.get_node("Interface/Selection") as Selection)._select(ship_ids)
+
+
+func _click(point: Vector2) -> void:
+	_push(_camera.unproject_position(MapSpace.to_scene(point)), MOUSE_BUTTON_LEFT)
+
+
+func _push(at: Vector2, button: MouseButton) -> void:
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = button
+		click.pressed = pressed
+		click.position = at
+		get_viewport().push_input(click, true)

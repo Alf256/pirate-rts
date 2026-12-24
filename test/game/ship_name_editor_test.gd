@@ -24,7 +24,7 @@ func before_test() -> void:
 	await await_millis(200)
 	_camera = _scene.get_node("MatchCamera")
 	_ship = (_scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
-	_editor = _scene.get_node("Interface/ShipNameEditor")
+	_editor = _scene.get_node("Interface/ControlBar/%ShipPanel").get_node("%ShipNameEditor")
 	_field = _editor.get_node("Content/Name")
 
 

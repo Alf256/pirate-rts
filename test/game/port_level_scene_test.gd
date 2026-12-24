@@ -39,9 +39,9 @@ func test_the_panel_tells_what_is_missing_for_the_next_level() -> void:
 	view.player_id = 1
 	view.players[1] = Player.new()
 	view.ports[5] = port
-	panel._port_id = 5
 	panel.show_view(view)
-	var level: Label = panel.get_node("Content/Level")
+	panel.select(5)
+	var level: Label = panel.get_node("%Level")
 	assert_str(level.text).contains("1/%d" % _balance.port_level_experience[0])
 	while port.level < 3:
 		port.gain_experience(_balance)

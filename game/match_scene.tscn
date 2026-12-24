@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
@@ -11,9 +11,6 @@
 [ext_resource type="Script" path="res://game/ports/port_display.gd" id="9"]
 [ext_resource type="PackedScene" path="res://game/voyages/voyage_panel.tscn" id="10"]
 [ext_resource type="Script" path="res://game/voyages/voyage_markers.gd" id="11"]
-[ext_resource type="PackedScene" path="res://game/ports/port_panel.tscn" id="port_panel"]
-[ext_resource type="PackedScene" path="res://game/ships/ship_panel.tscn" id="ship_panel"]
-[ext_resource type="PackedScene" path="res://game/ships/ship_name_editor.tscn" id="ship_name"]
 [ext_resource type="PackedScene" path="res://game/fog/fog_display.tscn" id="14"]
 [ext_resource type="Script" path="res://game/storms/storm_display.gd" id="storms"]
 [ext_resource type="PackedScene" path="res://game/score/score_panel.tscn" id="12"]
@@ -21,9 +18,8 @@
 [ext_resource type="Script" path="res://game/deposits/deposit_display.gd" id="deposit_display"]
 [ext_resource type="Script" path="res://game/wildlife/wildlife.gd" id="wildlife"]
 [ext_resource type="PackedScene" path="res://game/orders/loading_menu.tscn" id="loading_menu"]
+[ext_resource type="PackedScene" path="res://game/control_bar/control_bar.tscn" id="control_bar"]
 [ext_resource type="Script" path="res://game/settlers/settlers_display.gd" id="settlers_display"]
-[ext_resource type="PackedScene" path="res://game/settlers/settlers_panel.tscn" id="settlers_panel"]
-[ext_resource type="PackedScene" path="res://game/minimap/minimap.tscn" id="minimap"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -92,17 +88,9 @@ script = ExtResource("storms")
 
 [node name="Selection" parent="Interface" instance=ExtResource("7")]
 
-[node name="Minimap" parent="Interface" instance=ExtResource("minimap")]
-
-[node name="PortPanel" parent="Interface" instance=ExtResource("port_panel")]
-
-[node name="ShipPanel" parent="Interface" instance=ExtResource("ship_panel")]
-
-[node name="SettlersPanel" parent="Interface" instance=ExtResource("settlers_panel")]
+[node name="ControlBar" parent="Interface" instance=ExtResource("control_bar")]
 
 [node name="LoadingMenu" parent="Interface" instance=ExtResource("loading_menu")]
-
-[node name="ShipNameEditor" parent="Interface" instance=ExtResource("ship_name")]
 
 [node name="VoyagePanel" parent="Interface" instance=ExtResource("10")]
 

@@ -17,6 +17,9 @@ const DOWN_KEYS: Array[Key] = [KEY_S, KEY_DOWN]
 
 var _bounds: Rect2 = SeaMap.open_sea().bounds
 var _center: Vector2 = Vector2.ZERO
+## Part de la hauteur de l'écran cachée par les barres du haut et du bas.
+var _covered_top: float = 0.0
+var _covered_bottom: float = 0.0
 ## Faux tant que la souris n'est pas entrée dans la fenêtre.
 var _pointer_inside: bool = false
 
@@ -26,8 +29,17 @@ func limit_to(bounds: Rect2) -> void:
 	look_at_map(_center)
 
 
+## Centre la vue entre les deux barres de l'interface, dont voici les hauteurs.
+func fit_between(top: float, bottom: float) -> void:
+	var height: float = get_viewport().get_visible_rect().size.y
+	_covered_top = top / height
+	_covered_bottom = bottom / height
+	look_at_map(_center)
+
+
 func look_at_map(point: Vector2) -> void:
 	_center = point.clamp(_bounds.position, _bounds.end)
+	_place_between_bars()
 	var center: Vector3 = MapSpace.to_scene(_center)
 	look_at_from_position(center + OFFSET, center)
 
@@ -48,7 +60,8 @@ static func screen_from_map() -> Transform2D:
 ## Partie de la mer affichée, dans le plan de l'écran.
 func visible_area() -> Rect2:
 	var screen: Vector2 = get_viewport().get_visible_rect().size
-	var area := Vector2(size * screen.x / screen.y, size)
+	var visible_height: float = size * (1.0 - _covered_top - _covered_bottom)
+	var area := Vector2(size * screen.x / screen.y, visible_height)
 	return Rect2(screen_from_map() * _center - area / 2.0, area)
 
 
@@ -86,9 +99,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _zoom(factor: float, pointer: Vector2) -> void:
 	var before: Variant = MapSpace.under_pointer(self, pointer)
 	size = clampf(size * factor, MIN_SIZE, MAX_SIZE)
+	_place_between_bars()
 	var after: Variant = MapSpace.under_pointer(self, pointer)
 	if before != null and after != null:
 		look_at_map(_center + (before as Vector2) - (after as Vector2))
+
+
+func _place_between_bars() -> void:
+	v_offset = (_covered_top - _covered_bottom) / 2.0 * size
 
 
 ## Déplacement exprimé dans le plan de l'écran, en unités de carte.
