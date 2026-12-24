@@ -45,3 +45,4 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
 | Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |
 | Jeton de retour | `RejoinTokens` | Secret donné à un invité au départ, qui seul rend sa place |
+| Témoin | `witnesses` | Joueur qui voit un événement, ou qu'il concerne |
