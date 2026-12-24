@@ -1,7 +1,8 @@
 class_name OrderInput
 extends Node3D
 ## Clic droit : les navires sélectionnés attaquent l'ennemi visé, chargent au port
-## visé, fondent un port sur l'emplacement visé, ou se rendent à cet endroit.
+## visé, fondent un port sur l'emplacement visé, ou se rendent à cet endroit. Un
+## pirate aborde l'ennemi ; avec Ctrl, il l'attaque pour le couler.
 
 signal order_given(order: Order)
 
@@ -36,7 +37,9 @@ func show_view(view: PlayerView) -> void:
 			_marker.visible = true
 			# Pendant une attaque, la destination change sans cesse : on montre la cible.
 			_marker.position = MapSpace.to_scene(
-				_enemy_positions.get(ship.attack_target_id, ship.destination) as Vector2
+				_enemy_positions.get(
+					maxi(ship.attack_target_id, ship.boarding_target_id), ship.destination
+				) as Vector2
 			)
 			return
 
@@ -50,7 +53,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var enemy_id: int = _enemy_under_pointer(camera, click.position)
 	if enemy_id != 0:
-		order_given.emit(AttackSystem.attack_order(_selected_ids, enemy_id))
+		if _is_pirate() and not click.ctrl_pressed:
+			order_given.emit(BoardingSystem.board_order(_selected_ids, enemy_id))
+		else:
+			order_given.emit(AttackSystem.attack_order(_selected_ids, enemy_id))
 		return
 	var point: Variant = MapSpace.under_pointer(camera, click.position)
 	if point == null:
@@ -64,6 +70,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		order_given.emit(FoundingSystem.found_order(_selected_ids, site_id))
 	else:
 		order_given.emit(MovementSystem.move_order(_selected_ids, point as Vector2))
+
+
+func _is_pirate() -> bool:
+	return not Faction.is_merchant(_view.players[_view.player_id].faction)
 
 
 ## Emplacement sous le pointeur si la sélection porte un explorateur, ou 0.
@@ -81,7 +91,7 @@ func _founding_site_at(point: Vector2) -> int:
 
 ## Port du joueur sous le pointeur où la sélection peut charger, ou 0.
 func _loading_port_at(point: Vector2) -> int:
-	if not Faction.is_merchant(_view.players[_view.player_id].faction):
+	if _is_pirate():
 		return 0
 	var can_load: bool = _selected_ids.any(
 		func(id: int) -> bool: return _view.ships.has(id) and not _view.ships[id].has_cargo

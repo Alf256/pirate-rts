@@ -51,7 +51,9 @@ func _target_for(state: Match, ship: Ship, flank: Vector2) -> Ship:
 			continue
 		if absf(flank.angle_to(to_other)) > state.balance.broadside_arc / 2.0:
 			continue
-		if other.id == ship.attack_target_id:
+		if BoardingSystem.is_spared_by(state, ship.owner_id, other):
+			continue
+		if other.id == ship.attack_target_id or other.id == ship.boarding_target_id:
 			return other
 		if distance < nearest_distance:
 			nearest = other
