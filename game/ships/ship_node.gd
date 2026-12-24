@@ -1,13 +1,17 @@
 class_name ShipNode
 extends Node3D
-## Navire provisoire. Il glisse d'une vue à la suivante, car l'hôte envoie moins
-## de vues que l'écran n'affiche d'images.
+## Navire provisoire. Il se place entre les deux vues qui entourent l'heure
+## affichée, car l'hôte envoie moins de vues que l'écran n'affiche d'images.
 
-var _from_position: Vector2
-var _from_heading: float
-var _to_position: Vector2
-var _to_heading: float
-var _progress: float = 1.0
+
+class Sample:
+	extends RefCounted
+	var time: float
+	var position: Vector2
+	var heading: float
+
+
+var _samples: Array[Sample] = []
 
 @onready var _hull: MeshInstance3D = $Hull
 @onready var _bow: MeshInstance3D = $Bow
@@ -29,38 +33,24 @@ func show_hull(hull: float) -> void:
 	_hull_bar.show_hull(hull)
 
 
-func place(ship: Ship) -> void:
-	show_hull(ship.hull)
-	_to_position = ship.position
-	_to_heading = ship.heading
-	_from_position = _to_position
-	_from_heading = _to_heading
-	_progress = 1.0
-	_show(_to_position, _to_heading)
+func add_sample(time: float, ship: Ship) -> void:
+	var sample := Sample.new()
+	sample.time = time
+	sample.position = ship.position
+	sample.heading = ship.heading
+	_samples.append(sample)
 
 
-func follow(ship: Ship) -> void:
-	show_hull(ship.hull)
-	_from_position = _shown_position()
-	_from_heading = _shown_heading()
-	_to_position = ship.position
-	_to_heading = ship.heading
-	_progress = 0.0
-
-
-func _process(delta: float) -> void:
-	if _progress >= 1.0:
+func show_at(time: float) -> void:
+	while _samples.size() > 1 and _samples[1].time <= time:
+		_samples.pop_front()
+	var from: Sample = _samples[0]
+	if _samples.size() == 1 or time <= from.time:
+		_show(from.position, from.heading)
 		return
-	_progress = minf(_progress + delta / Simulation.STEP, 1.0)
-	_show(_shown_position(), _shown_heading())
-
-
-func _shown_position() -> Vector2:
-	return _from_position.lerp(_to_position, _progress)
-
-
-func _shown_heading() -> float:
-	return lerp_angle(_from_heading, _to_heading, _progress)
+	var to: Sample = _samples[1]
+	var weight: float = inverse_lerp(from.time, to.time, time)
+	_show(from.position.lerp(to.position, weight), lerp_angle(from.heading, to.heading, weight))
 
 
 func _show(map_position: Vector2, heading: float) -> void:

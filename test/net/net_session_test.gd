@@ -1,0 +1,193 @@
+extends GdUnitTestSuite
+## Trois joueurs dans le même processus, reliés par de vraies connexions locales.
+
+const PORT: int = 24917
+const FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
+
+
+class Seat:
+	extends RefCounted
+	var branch: Node
+	var session: NetSession
+	var lobby: Lobby
+	var client: MatchClient
+	var view: PlayerView
+	var rejections: Array[String] = []
+	var endings: Array[String] = []
+
+
+var _seats: Array[Seat] = []
+
+
+func after_test() -> void:
+	for seat: Seat in _seats:
+		var path: NodePath = seat.branch.get_path()
+		seat.branch.free()
+		get_tree().set_multiplayer(null, path)
+	_seats.clear()
+
+
+func test_three_players_share_the_lobby_and_the_match() -> void:
+	await _start_match_of_three()
+	for index: int in 3:
+		var view: PlayerView = _seats[index].view
+		assert_int(view.player_id).is_equal(index + 1)
+		assert_int(view.players[view.player_id].faction).is_equal(FACTIONS[index])
+		assert_int(view.target_score).is_equal(500)
+		assert_int(view.ships.size()).is_equal(3)
+
+
+func test_everyone_sees_a_guest_move() -> void:
+	await _start_match_of_three()
+	var guest: Seat = _seats[2]
+	var ship: Ship = guest.view.own_ships()[0]
+	guest.client.send_order(MovementSystem.move_order([ship.id], ship.position + Vector2(40, 0)))
+	for seat: Seat in _seats:
+		await _wait_until(
+			func() -> bool: return seat.view.ships[ship.id].position.x > ship.position.x + 1.0
+		)
+
+
+func test_everyone_sees_a_guest_fight() -> void:
+	await _start_match_of_three()
+	var witnesses: Array[int] = []
+	for seat: Seat in _seats:
+		seat.client.event_received.connect(
+			func(event: MatchEvent) -> void:
+				if event.type == BroadsideSystem.FIRED:
+					witnesses.append(seat.view.player_id)
+		)
+	var guest: Seat = _seats[2]
+	var target: Ship = _seats[0].view.own_ships()[0]
+	guest.client.send_order(
+		AttackSystem.attack_order([guest.view.own_ships()[0].id], target.id)
+	)
+	for seat: Seat in _seats:
+		await _wait_until(
+			func() -> bool: return seat.view.ships[target.id].hull < target.hull, 12.0
+		)
+	for player_id: int in [1, 2, 3]:
+		assert_array(witnesses).contains([player_id])
+
+
+func test_host_rejects_a_guest_order_for_another_players_ship() -> void:
+	await _start_match_of_three()
+	var guest: Seat = _seats[1]
+	var target: Ship = _seats[0].view.own_ships()[0]
+	guest.client.send_order(MovementSystem.move_order([target.id], Vector2(300, 300)))
+	await _wait_until(func() -> bool: return not guest.rejections.is_empty())
+	var time: float = _seats[0].view.time
+	await _wait_until(func() -> bool: return _seats[0].view.time > time + 0.3)
+	assert_vector(_seats[0].view.ships[target.id].position).is_equal(target.position)
+
+
+func test_two_guests_cannot_take_the_same_faction() -> void:
+	await _open_lobby_of_three()
+	for seat: Seat in _seats:
+		seat.session.choose_faction(Faction.PIRATE)
+	await _wait_until(func() -> bool: return Faction.PIRATE in _seats[2].lobby.factions.values())
+	await await_millis(200)
+	for seat: Seat in _seats:
+		assert_int(seat.lobby.factions.values().count(Faction.PIRATE)).is_equal(1)
+
+
+func test_guest_leaving_the_lobby_frees_the_place() -> void:
+	await _open_lobby_of_three()
+	_seats[1].session.leave()
+	await _wait_until(func() -> bool: return _seats[2].lobby.factions.size() == 2)
+	assert_int(_seats[0].lobby.factions.size()).is_equal(2)
+
+
+func test_fourth_player_is_told_the_lobby_is_full() -> void:
+	await _open_lobby_of_three()
+	var fourth: Seat = _add_seat()
+	fourth.session.join("127.0.0.1", PORT)
+	await _wait_until(func() -> bool: return not fourth.endings.is_empty())
+	assert_str(fourth.endings[0]).contains("complet")
+
+
+func test_late_player_is_told_the_match_has_started() -> void:
+	await _start_match_of_three()
+	var late: Seat = _add_seat()
+	late.session.join("127.0.0.1", PORT)
+	await _wait_until(func() -> bool: return not late.endings.is_empty())
+	assert_str(late.endings[0]).contains("commencé")
+
+
+func test_guests_are_told_when_the_host_leaves() -> void:
+	await _start_match_of_three()
+	_seats[0].session.leave()
+	for seat: Seat in [_seats[1], _seats[2]]:
+		await _wait_until(func() -> bool: return not seat.endings.is_empty())
+		assert_str(seat.endings[0]).contains("L'hôte a quitté")
+
+
+func test_match_continues_when_a_guest_leaves() -> void:
+	await _start_match_of_three()
+	_seats[1].session.leave()
+	var time: float = _seats[2].view.time
+	await _wait_until(func() -> bool: return _seats[2].view.time > time + 0.3)
+	assert_int(_seats[2].view.ships.size()).is_equal(3)
+
+
+func test_unreachable_address_ends_with_a_message() -> void:
+	var seat: Seat = _add_seat()
+	assert_str(seat.session.join("127.0.0.1", PORT + 1, 0.3)).is_empty()
+	await _wait_until(func() -> bool: return not seat.endings.is_empty())
+	assert_str(seat.endings[0]).contains("Aucune partie")
+
+
+func test_invalid_address_and_busy_port_are_reported() -> void:
+	assert_str(_add_seat().session.join("pas une adresse", PORT)).is_not_empty()
+	assert_str(_add_seat().session.host(PORT)).is_empty()
+	assert_str(_add_seat().session.host(PORT)).contains("déjà utilisé")
+
+
+func _open_lobby_of_three() -> void:
+	assert_str(_add_seat().session.host(PORT)).is_empty()
+	for _guest: int in 2:
+		var seat: Seat = _add_seat()
+		assert_str(seat.session.join("127.0.0.1", PORT)).is_empty()
+		# Un par un, pour que l'ordre d'arrivée soit connu.
+		await _wait_until(func() -> bool: return seat.lobby != null)
+	await _wait_until(func() -> bool: return _seats[1].lobby.factions.size() == 3)
+
+
+func _start_match_of_three() -> void:
+	await _open_lobby_of_three()
+	_seats[0].session.set_target_score(500)
+	for index: int in 3:
+		_seats[index].session.choose_faction(FACTIONS[index])
+	await _wait_until(func() -> bool: return _seats[0].lobby.can_start())
+	_seats[0].session.start_match()
+	for seat: Seat in _seats:
+		await _wait_until(func() -> bool: return seat.view != null)
+
+
+func _add_seat() -> Seat:
+	var seat := Seat.new()
+	seat.branch = Node.new()
+	add_child(seat.branch)
+	get_tree().set_multiplayer(SceneMultiplayer.new(), seat.branch.get_path())
+	seat.session = NetSession.new()
+	seat.session.name = "NetSession"
+	seat.session.lobby_changed.connect(func(lobby: Lobby) -> void: seat.lobby = lobby)
+	seat.session.session_ended.connect(func(why: String) -> void: seat.endings.append(why))
+	seat.session.match_started.connect(
+		func(client: MatchClient) -> void:
+			seat.client = client
+			client.view_received.connect(func(view: PlayerView) -> void: seat.view = view)
+			client.order_rejected.connect(func(why: String) -> void: seat.rejections.append(why))
+	)
+	seat.branch.add_child(seat.session)
+	_seats.append(seat)
+	return seat
+
+
+func _wait_until(condition: Callable, timeout: float = 3.0) -> void:
+	var deadline: int = Time.get_ticks_msec() + int(timeout * 1000.0)
+	while not condition.call():
+		if Time.get_ticks_msec() > deadline:
+			fail("Condition jamais remplie en %.1f s" % timeout)
+			return
+		await get_tree().process_frame

@@ -19,8 +19,9 @@ Version de Godot : `scripts/godot.sh`. GdUnit4 6.2.3 est copié dans `addons/gdU
 ## Architecture
 
 - `sim/` : les règles. Aucune dépendance vers les autres dossiers.
-- `net/` : l'hôte (`MatchHost`) et les clients (`MatchClient`). L'affichage ne connaît que `MatchClient`.
+- `net/` : l'hôte (`MatchHost`) et les clients (`MatchClient`). L'affichage ne connaît que `MatchClient`. `NetSession` les relie et porte tous les appels distants.
 - `game/` : l'affichage. Il lit des `PlayerView` et envoie des `Order`.
+- `ui/` : les écrans et menus. `game/main.gd` les enchaîne.
 - `test/` : même découpage.
 
 Ajouter une règle : un `GameSystem` dans `sim/systems/`, une ligne dans `SystemRegistry`, un test qui passe par `Simulation`. Un nouvel ordre est un nouveau type déclaré par son système : `Order` garde la même forme. Un nouveau champ de `Ship` ou `Player` s'ajoute aussi à `to_dict` et `from_dict`, sinon le client ne le reçoit pas.

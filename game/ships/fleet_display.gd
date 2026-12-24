@@ -6,22 +6,32 @@ const SHIP_SCENE: PackedScene = preload("res://game/ships/ship_node.tscn")
 
 var _nodes: Dictionary[int, ShipNode] = {}
 var _owners: Dictionary[int, int] = {}
+var _clock := ViewClock.new()
+
+
+func _process(delta: float) -> void:
+	_clock.advance(delta)
+	for node: ShipNode in _nodes.values():
+		node.show_at(_clock.now)
 
 
 func show_view(view: PlayerView) -> void:
+	_clock.receive(view.time)
 	for ship_id: int in _nodes.keys():
 		if not view.ships.has(ship_id):
 			_nodes[ship_id].queue_free()
 			_nodes.erase(ship_id)
 			_owners.erase(ship_id)
 	for ship: Ship in view.ships.values():
-		if _nodes.has(ship.id):
-			_nodes[ship.id].follow(ship)
-		else:
+		if not _nodes.has(ship.id):
 			var node: ShipNode = SHIP_SCENE.instantiate()
 			add_child(node)
-			node.place(ship)
 			_nodes[ship.id] = node
+			node.add_sample(view.time, ship)
+			node.show_at(view.time)
+		else:
+			_nodes[ship.id].add_sample(view.time, ship)
+		_nodes[ship.id].show_hull(ship.hull)
 		if _owners.get(ship.id) != ship.owner_id:
 			_owners[ship.id] = ship.owner_id
 			_nodes[ship.id].set_faction(view.players[ship.owner_id].faction)

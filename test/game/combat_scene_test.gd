@@ -3,16 +3,22 @@ extends GdUnitTestSuite
 
 
 func test_right_click_on_an_enemy_attacks_it() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://game/main.tscn")
-	await runner.simulate_frames(5)
+	var balance := Balance.new()
+	var host := MatchHost.new(Simulation.new(MatchConfig.create(
+		[Faction.FRENCH, Faction.PIRATE], [Vector2.ZERO, Vector2(15, -42)], balance.target_score
+	), balance))
+	var client := LocalMatchClient.new(host, 1)
 	var views: Array[PlayerView] = []
-	for child: Node in runner.scene().get_children():
-		if child is MatchClient:
-			(child as MatchClient).view_received.connect(
-				func(view: PlayerView) -> void: views.append(view)
-			)
-	var fleet: FleetDisplay = runner.find_child("FleetDisplay", true, false)
-	var enemy: ShipNode = fleet.node_for(2)
+	client.view_received.connect(func(view: PlayerView) -> void: views.append(view))
+	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	scene.setup(client)
+	var root: Node = auto_free(Node.new())
+	for node: Node in [client, scene, host]:
+		root.add_child(node)
+	add_child(root)
+	await await_millis(200)
+
+	var enemy: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(2)
 	var viewport: Viewport = enemy.get_viewport()
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_RIGHT
