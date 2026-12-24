@@ -36,6 +36,12 @@ func test_right_click_moves_the_selected_ship_towards_the_pointer() -> void:
 	assert_object(_runner.find_child("HostButton", true, false)).is_not_null()
 
 
+func test_home_shows_the_version() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://game/main.tscn")
+	var label: Label = runner.find_child("Version", true, false)
+	assert_str(label.text).contains(GameVersion.current())
+
+
 func test_invalid_address_shows_a_message() -> void:
 	(_runner.find_child("Address", true, false) as LineEdit).text = "bonjour"
 	_press("JoinButton")

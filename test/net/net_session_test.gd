@@ -140,6 +140,16 @@ func test_unreachable_address_ends_with_a_message() -> void:
 	assert_str(seat.endings[0]).contains("Aucune partie")
 
 
+func test_guest_with_another_version_is_refused_with_both_versions() -> void:
+	assert_str(_add_seat().session.host(PORT)).is_empty()
+	var guest: Seat = _add_seat()
+	guest.session.version = "autre"
+	guest.session.join("127.0.0.1", PORT)
+	await _wait_until(func() -> bool: return not guest.endings.is_empty())
+	assert_str(guest.endings[0]).contains("autre").contains(GameVersion.current())
+	assert_int(_seats[0].lobby.factions.size()).is_equal(1)
+
+
 func test_invalid_address_and_busy_port_are_reported() -> void:
 	assert_str(_add_seat().session.join("pas une adresse", PORT)).is_not_empty()
 	assert_str(_add_seat().session.host(PORT)).is_empty()

@@ -128,7 +128,7 @@ Le travail est découpé en [issues GitHub](https://github.com/Alf256/pirate-rts
 - **Moteur** : Godot 4, gratuit et open source.
 - **En ligne** : un joueur héberge la partie et les autres le rejoignent, sans serveur payant. Si l'hôte quitte, la partie s'arrête.
 - **Connexion entre joueurs** : par adresse IP, avec Tailscale (gratuit, à installer par chaque joueur).
-- **Distribution** : un fichier `.exe` pour Windows.
+- **Distribution** : un fichier `.exe` pour Windows. Voir [Jouer entre amis](docs/JOUER.md).
 
 ## Équipe
 
