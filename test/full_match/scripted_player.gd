@@ -1,0 +1,169 @@
+class_name ScriptedPlayer
+extends RefCounted
+## Joueur scripté pour les tests de partie entière. Comme un vrai joueur, il ne
+## connaît que sa vue et la carte, et n'agit que par des ordres.
+
+## Seul refus normal : le brouillard cache qu'un autre a réservé l'emplacement.
+const EXPECTED_REFUSAL: String = "déjà réservé"
+const REPAIR_BELOW: float = 0.4
+const REPAIR_UNTIL: float = 0.9
+const PATROL_X: float = 420.0
+const PATROL_HEIGHTS: Array[float] = [-60.0, 200.0, 60.0, -200.0]
+
+## Un marchand imprudent exporte avec son seul navire et ne construit rien avant
+## d'avoir reçu un navire de secours.
+var is_reckless: bool = false
+var unexpected_refusals: Array[String] = []
+
+var _simulation: Simulation
+var _player_id: int
+var _balance: Balance
+var _map: SeaMap
+var _patrol_index: int = 0
+## Vue gardée jusqu'au prochain ordre : la copier coûte cher.
+var _cached_view: PlayerView
+
+
+func _init(simulation: Simulation, player_id: int, balance: Balance, map: SeaMap) -> void:
+	_simulation = simulation
+	_player_id = player_id
+	_balance = balance
+	_map = map
+
+
+func play() -> void:
+	_cached_view = null
+	var view: PlayerView = _view()
+	if not is_reckless:
+		_build(view)
+	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
+	for ship: Ship in view.own_ships():
+		if ship.is_protected or ship.founding_site_id != 0:
+			continue
+		if is_merchant:
+			_play_merchant(ship)
+		else:
+			_play_pirate(ship)
+
+
+func _play_merchant(ship: Ship) -> void:
+	if ship.has_destination or ship.loading_port_id != 0:
+		return
+	if ship.has_cargo:
+		_submit(MovementSystem.move_order([ship.id], Vector2(_map.europe_edge_x(), ship.position.y)))
+	elif is_reckless or not _found(ship):
+		_submit(LoadingSystem.load_order([ship.id], _best_port_to_load(ship).id))
+
+
+func _play_pirate(ship: Ship) -> void:
+	if ship.boarding_target_id != 0:
+		return
+	if ship.is_repairing and ship.hull < _balance.max_hull * REPAIR_UNTIL:
+		return
+	if ship.hull < _balance.max_hull * REPAIR_BELOW:
+		if not ship.has_destination:
+			_submit(MovementSystem.move_order([ship.id], _nearest_port(ship).position))
+		return
+	var prey: Ship = _nearest_prey(ship)
+	if prey != null:
+		_submit(BoardingSystem.board_order([ship.id], prey.id))
+	elif not ship.has_destination and not _found(ship):
+		var height: float = PATROL_HEIGHTS[_patrol_index % PATROL_HEIGHTS.size()]
+		_patrol_index += 1
+		_submit(MovementSystem.move_order([ship.id], Vector2(PATROL_X, height)))
+
+
+func _build(view: PlayerView) -> void:
+	for port: Port in view.own_ports():
+		if not port.is_building() and _view().has_fleet_room():
+			_submit(ConstructionSystem.build_order(port.id))
+
+
+## Vrai si le navire part fonder un port.
+func _found(ship: Ship) -> bool:
+	var view: PlayerView = _view()
+	var taken: Array[int] = []
+	for other: Ship in view.own_ships():
+		if other.founding_site_id != 0:
+			taken.append(other.founding_site_id)
+	var ports: int = view.own_ports().size() + taken.size()
+	if not ship.has_explorer or ports >= view.players[_player_id].max_ports:
+		return false
+	var sites: Array[PortSite] = view.port_sites.values().filter(
+		func(site: PortSite) -> bool: return not site.is_reserved() and site.id not in taken
+	)
+	var detour: Callable = func(site: PortSite) -> float:
+		return ship.position.distance_to(site.position) + _map.europe_edge_x() - site.position.x
+	sites.sort_custom(func(a: PortSite, b: PortSite) -> bool: return detour.call(a) < detour.call(b))
+	for site: PortSite in sites:
+		if _submit(FoundingSystem.found_order([ship.id], site.id)):
+			return true
+	return false
+
+
+## Le port d'où une cargaison arriverait le plus tôt en Europe.
+func _best_port_to_load(ship: Ship) -> Port:
+	var view: PlayerView = _view()
+	var best: Port = null
+	var best_time: float = INF
+	for port: Port in view.own_ports():
+		var rank: int = -port.stockpile
+		for other: Ship in view.own_ships():
+			rank += int(other.loading_port_id == port.id)
+		var wait: float = 0.0
+		if rank >= 0:
+			wait = port.production_time_left + rank * _balance.cargo_production_time
+		var sailing: float = ship.position.distance_to(port.position) / _balance.ship_speed
+		var export: float = (_map.europe_edge_x() - port.position.x) / (
+			_balance.ship_speed * _balance.loaded_speed_factor
+		)
+		var time: float = maxf(wait, sailing) + export
+		if time < best_time:
+			best = port
+			best_time = time
+	return best
+
+
+## L'ennemi visible le plus proche, hors de portée des ports qui le défendent.
+func _nearest_prey(ship: Ship) -> Ship:
+	var view: PlayerView = _view()
+	var nearest: Ship = null
+	for other: Ship in view.ships.values():
+		if other.owner_id == _player_id or other.is_protected or _is_defended(view, other):
+			continue
+		if nearest == null or (
+			ship.position.distance_to(other.position) < ship.position.distance_to(nearest.position)
+		):
+			nearest = other
+	return nearest
+
+
+func _is_defended(view: PlayerView, ship: Ship) -> bool:
+	for port: Port in view.ports.values():
+		if port.owner_id == _player_id:
+			continue
+		if port.position.distance_to(ship.position) < _balance.port_cannon_range:
+			return true
+	return false
+
+
+func _nearest_port(ship: Ship) -> Port:
+	var ports: Array[Port] = _view().own_ports()
+	ports.sort_custom(func(a: Port, b: Port) -> bool:
+		return a.position.distance_to(ship.position) < b.position.distance_to(ship.position)
+	)
+	return ports[0]
+
+
+func _submit(order: Order) -> bool:
+	var refusal: String = _simulation.submit(_player_id, order)
+	if not refusal.is_empty() and not refusal.contains(EXPECTED_REFUSAL):
+		unexpected_refusals.append("%s : %s" % [order.type, refusal])
+	_cached_view = null
+	return refusal.is_empty()
+
+
+func _view() -> PlayerView:
+	if _cached_view == null:
+		_cached_view = _simulation.view_for(_player_id)
+	return _cached_view
