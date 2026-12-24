@@ -54,7 +54,7 @@ func _on_lobby_changed(lobby: Lobby) -> void:
 
 func _on_match_started(client: MatchClient) -> void:
 	var scene: MatchScene = MATCH_SCENE.instantiate()
-	scene.setup(client)
+	scene.setup(client, CaribbeanMap.create())
 	var menu: MatchMenu = MATCH_MENU_SCENE.instantiate()
 	menu.leave_requested.connect(_session.leave)
 	scene.add_child(menu)

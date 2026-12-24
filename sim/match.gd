@@ -4,6 +4,8 @@ extends RefCounted
 
 var balance: Balance
 var target_score: int
+var map: SeaMap
+var navigation: Navigation
 var time: float = 0.0
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
@@ -12,9 +14,13 @@ var _next_id: int = 1
 var _events: Dictionary[int, Array] = {}
 
 
-func _init(p_balance: Balance, p_target_score: int) -> void:
+func _init(
+	p_balance: Balance, p_target_score: int, p_map: SeaMap = SeaMap.open_sea()
+) -> void:
 	balance = p_balance
 	target_score = p_target_score
+	map = p_map
+	navigation = Navigation.new(map, balance.ship_coast_clearance)
 
 
 func add_player(id: int, faction: int) -> Player:

@@ -11,6 +11,10 @@ var has_cargo: bool = false
 var has_explorer: bool = false
 var has_destination: bool = false
 var destination: Vector2
+## Étapes restantes et destination pour laquelle elles ont été calculées.
+## Gérées par MovementSystem et connues de l'hôte seul.
+var route: Array[Vector2] = []
+var route_destination: Vector2
 ## Navire à attaquer, ou 0.
 var attack_target_id: int = 0
 ## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.

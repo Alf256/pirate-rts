@@ -9,9 +9,6 @@ const NO_FACTION: int = -1
 const MIN_TARGET_SCORE: int = 50
 const MAX_TARGET_SCORE: int = 10000
 
-## Départs provisoires, en attendant ceux de la carte.
-const START_POSITIONS: Array[Vector2] = [Vector2(-25, 0), Vector2(25, 0), Vector2(0, 35)]
-
 var target_score: int = Balance.new().target_score
 ## Civilisation de chaque connexion, dans l'ordre d'arrivée. L'hôte est le 1.
 var factions: Dictionary[int, int] = {}
@@ -57,9 +54,12 @@ func player_id_of(peer_id: int) -> int:
 
 
 func match_config() -> MatchConfig:
-	return MatchConfig.create(
-		factions.values(), START_POSITIONS.slice(0, factions.size()), target_score
-	)
+	var map: SeaMap = CaribbeanMap.create()
+	var starts: Array[Vector2] = []
+	for faction: int in factions.values():
+		# Les départs de la carte suivent le même ordre que FACTIONS.
+		starts.append(map.start_positions[FACTIONS.find(faction)])
+	return MatchConfig.create(factions.values(), starts, target_score, map)
 
 
 func to_dict() -> Dictionary:

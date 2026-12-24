@@ -11,7 +11,7 @@ func test_right_click_on_an_enemy_attacks_it() -> void:
 	var views: Array[PlayerView] = []
 	client.view_received.connect(func(view: PlayerView) -> void: views.append(view))
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
-	scene.setup(client)
+	scene.setup(client, SeaMap.open_sea())
 	var root: Node = auto_free(Node.new())
 	for node: Node in [client, scene, host]:
 		root.add_child(node)
@@ -20,6 +20,13 @@ func test_right_click_on_an_enemy_attacks_it() -> void:
 
 	var enemy: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(2)
 	var viewport: Viewport = enemy.get_viewport()
+	var own: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
+	for pressed: bool in [true, false]:
+		var select := InputEventMouseButton.new()
+		select.button_index = MOUSE_BUTTON_LEFT
+		select.pressed = pressed
+		select.position = viewport.get_camera_3d().unproject_position(own.position)
+		viewport.push_input(select, true)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_RIGHT
 	click.pressed = true

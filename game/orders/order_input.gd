@@ -1,7 +1,7 @@
 class_name OrderInput
 extends Node3D
-## Clic droit : tous les navires du joueur attaquent l'ennemi visé, ou se rendent
-## à cet endroit de la mer.
+## Clic droit : les navires sélectionnés attaquent l'ennemi visé, ou se rendent à
+## cet endroit de la carte.
 
 signal order_given(order: Order)
 
@@ -9,28 +9,32 @@ signal order_given(order: Order)
 const PICK_RADIUS: float = 5.0
 const SHIP_MIDDLE: Vector3 = Vector3(0.0, 2.5, 0.0)
 
-var _own_ship_ids: Array[int] = []
+var _selected_ids: Array[int] = []
 var _enemy_positions: Dictionary[int, Vector2] = {}
 
 @onready var _marker: MeshInstance3D = $Marker
 
 
+func set_selected(ship_ids: Array[int]) -> void:
+	_selected_ids = ship_ids
+
+
+## Le repère montre où va le premier navire sélectionné, au centre du groupe.
 func show_view(view: PlayerView) -> void:
-	_own_ship_ids.clear()
 	_enemy_positions.clear()
 	for ship: Ship in view.ships.values():
 		if ship.owner_id != view.player_id:
 			_enemy_positions[ship.id] = ship.position
-	var sailing: bool = false
-	for ship: Ship in view.own_ships():
-		_own_ship_ids.append(ship.id)
-		if ship.has_destination:
-			sailing = true
+	_marker.visible = false
+	for ship_id: int in _selected_ids:
+		var ship: Ship = view.ships.get(ship_id)
+		if ship != null and ship.has_destination:
+			_marker.visible = true
 			# Pendant une attaque, la destination change sans cesse : on montre la cible.
 			_marker.position = MapSpace.to_scene(
 				_enemy_positions.get(ship.attack_target_id, ship.destination) as Vector2
 			)
-	_marker.visible = sailing
+			return
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -38,15 +42,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null:
+	if camera == null or _selected_ids.is_empty():
 		return
 	var enemy_id: int = _enemy_under_pointer(camera, click.position)
 	if enemy_id != 0:
-		order_given.emit(AttackSystem.attack_order(_own_ship_ids, enemy_id))
+		order_given.emit(AttackSystem.attack_order(_selected_ids, enemy_id))
 		return
 	var point: Variant = MapSpace.under_pointer(camera, click.position)
 	if point != null:
-		order_given.emit(MovementSystem.move_order(_own_ship_ids, point as Vector2))
+		order_given.emit(MovementSystem.move_order(_selected_ids, point as Vector2))
 
 
 ## Navire ennemi le plus proche du pointeur, ou 0.

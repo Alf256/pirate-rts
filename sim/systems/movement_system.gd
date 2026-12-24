@@ -1,6 +1,8 @@
 class_name MovementSystem
 extends GameSystem
 ## Un navire avance toujours dans l'axe de sa coque et tourne à vitesse limitée.
+## Il contourne les îles. Pour déplacer un navire, un autre système n'a qu'à
+## changer sa destination : le chemin est recalculé ici.
 
 const MOVE: StringName = &"move"
 
@@ -8,6 +10,7 @@ const MOVE: StringName = &"move"
 ## ainsi plus petit que le rayon d'arrivée : un navire ne tourne pas sans fin
 ## autour de sa destination.
 const MIN_TURNING_SPEED: float = 0.1
+const MAX_FORMATION_RINGS: int = 8
 
 
 static func move_order(ship_ids: Array[int], target: Vector2) -> Order:
@@ -23,25 +26,68 @@ func rejection_for(_state: Match, _player_id: int, order: Order) -> String:
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
-	for ship_id: int in order.ship_ids:
-		var ship: Ship = state.ships[ship_id]
+	var places: Array[Vector2] = _formation(state, order.target, order.ship_ids.size())
+	for index: int in order.ship_ids.size():
+		var ship: Ship = state.ships[order.ship_ids[index]]
 		ship.attack_target_id = 0
 		ship.has_destination = true
-		ship.destination = order.target
+		ship.destination = places[index]
 
 
 func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
 		if ship.has_destination:
-			_sail(state.balance, ship, delta)
+			_sail(state, ship, delta)
 
 
-func _sail(balance: Balance, ship: Ship, delta: float) -> void:
-	var to_target: Vector2 = ship.destination - ship.position
-	if to_target.length() <= balance.ship_arrival_radius:
-		ship.has_destination = false
-		return
+func _sail(state: Match, ship: Ship, delta: float) -> void:
+	var balance: Balance = state.balance
+	if _needs_new_route(balance, ship):
+		_plan_route(state, ship)
+	while ship.position.distance_to(ship.route[0]) <= balance.ship_arrival_radius:
+		ship.route.pop_front()
+		if ship.route.is_empty():
+			ship.has_destination = false
+			return
+	var to_target: Vector2 = ship.route[0] - ship.position
 	ship.heading = rotate_toward(ship.heading, to_target.angle(), balance.ship_turn_rate * delta)
 	var alignment: float = ship.forward().dot(to_target.normalized())
 	var speed: float = balance.ship_speed * maxf(alignment, MIN_TURNING_SPEED)
-	ship.position += ship.forward() * minf(speed * delta, to_target.length())
+	var next: Vector2 = ship.position + ship.forward() * minf(speed * delta, to_target.length())
+	if state.navigation.is_navigable(next) or not state.navigation.is_navigable(ship.position):
+		ship.position = next
+	elif is_equal_approx(alignment, 1.0):
+		# La dérive du virage a placé un cap devant le navire.
+		_plan_route(state, ship)
+	# Sinon, il finit son virage sur place avant d'avancer.
+
+
+## Une destination mobile, comme une cible attaquée, change à chaque pas. Tant
+## qu'une île la masque, le détour n'est recalculé que si elle a vraiment bougé.
+func _needs_new_route(balance: Balance, ship: Ship) -> bool:
+	if ship.route.size() <= 1:
+		return ship.route.is_empty() or ship.route_destination != ship.destination
+	var shift: float = ship.route_destination.distance_to(ship.destination)
+	return shift > balance.ship_arrival_radius
+
+
+func _plan_route(state: Match, ship: Ship) -> void:
+	ship.route = state.navigation.find_route(ship.position, ship.destination)
+	ship.route_destination = ship.destination
+
+
+## Une place par navire, en anneaux autour du point visé et du même côté des îles.
+func _formation(state: Match, target: Vector2, count: int) -> Array[Vector2]:
+	var center: Vector2 = state.navigation.nearest_navigable(target)
+	var places: Array[Vector2] = [center]
+	for ring: int in range(1, MAX_FORMATION_RINGS + 1):
+		for index: int in ring * 6:
+			if places.size() >= count:
+				return places
+			var offset := Vector2.from_angle(TAU * index / (ring * 6))
+			var place: Vector2 = center + offset * ring * state.balance.formation_spacing
+			if state.navigation.is_clear(center, place):
+				places.append(place)
+	while places.size() < count:
+		places.append(center)
+	return places

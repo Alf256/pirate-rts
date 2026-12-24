@@ -1,0 +1,51 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.45, 0.3, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+shading_mode = 0
+albedo_color = Color(0.97, 0.95, 0.88, 1)
+
+[sub_resource type="StandardMaterial3D" id="mark"]
+shading_mode = 0
+albedo_color = Color(0.97, 0.95, 0.88, 1)
+
+[sub_resource type="CylinderMesh" id="dock"]
+material = SubResource("wood")
+top_radius = 5.0
+bottom_radius = 5.0
+height = 1.4
+
+[sub_resource type="CylinderMesh" id="pole"]
+material = SubResource("wood")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 12.0
+
+[sub_resource type="BoxMesh" id="flag"]
+material = SubResource("cloth")
+size = Vector3(5, 3, 0.2)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("mark")
+inner_radius = 5.4
+outer_radius = 6.2
+
+[node name="PortSiteNode" type="Node3D"]
+
+[node name="Dock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("dock")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("ring")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
+mesh = SubResource("pole")
+
+[node name="Flag" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707, 0, 0.707, 0, 1, 0, -0.707, 0, 0.707, 2, 11.2, -2)
+mesh = SubResource("flag")

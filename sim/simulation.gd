@@ -12,7 +12,7 @@ var _pending: float = 0.0
 
 
 func _init(config: MatchConfig, balance: Balance = Balance.new()) -> void:
-	_state = Match.new(balance, config.target_score)
+	_state = Match.new(balance, config.target_score, config.map)
 	_systems = SystemRegistry.create_all()
 	for system: GameSystem in _systems:
 		for type: StringName in system.order_types():

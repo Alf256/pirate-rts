@@ -37,3 +37,15 @@ func _lobby_of(peers: Array[int]) -> Lobby:
 	for peer_id: int in peers:
 		lobby.add_peer(peer_id)
 	return lobby
+
+
+func test_each_faction_starts_at_its_own_place_whatever_the_arrival_order() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	var lobby := Lobby.new()
+	lobby.add_peer(1)
+	lobby.add_peer(2)
+	lobby.choose_faction(1, Faction.PIRATE)
+	lobby.choose_faction(2, Faction.FRENCH)
+	assert_array(lobby.match_config().start_positions).contains_exactly(
+		[map.start_positions[2], map.start_positions[0]]
+	)
