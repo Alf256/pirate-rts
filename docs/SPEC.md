@@ -53,6 +53,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 ### Colons
 
 - 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 5 au maximum.
+- Le joueur choisit une unité d'un clic sur la carte ou dans la barre, puis l'envoie sur un gisement d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui défriche ou bâtit.
 - Le joueur choisit le gisement de chaque unité parmi ceux à portée du port, et peut en changer. Un trajet commencé se termine d'abord, pour ne rien perdre.
 - Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, le bois en dernier.
 - Un aller-retour rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance.

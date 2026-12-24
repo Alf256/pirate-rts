@@ -4,6 +4,8 @@ extends Control
 ## ou rectangle autour de plusieurs ; Maj ajoute à la sélection.
 
 signal changed(ship_ids: Array[int])
+## Clic qui ne vise aucun navire.
+signal missed(pointer: Vector2)
 
 const RING_SCENE: PackedScene = preload("res://game/selection/selection_ring.tscn")
 ## En dessous, un glissement de la souris reste un clic.
@@ -69,6 +71,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not hit.has(ship_id):
 					hit.append(ship_id)
 		_select(hit)
+		if hit.is_empty() and not _is_dragging():
+			missed.emit(_pointer)
 
 
 func _draw() -> void:
