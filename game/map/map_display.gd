@@ -6,6 +6,9 @@ extends Node3D
 const OUTSIDE_WIDTH: float = 1000.0
 const EUROPE_LABEL_SPACING: float = 200.0
 
+## Rempli par `show_map`.
+var shore: ShoreMap
+
 @onready var _islands: Node3D = $Islands
 @onready var _europe: Node3D = $Europe
 @onready var _europe_band: MeshInstance3D = $Europe/Band
@@ -14,10 +17,16 @@ const EUROPE_LABEL_SPACING: float = 200.0
 
 
 func show_map(map: SeaMap) -> void:
+	shore = ShoreMap.new(map.bounds)
+	var clearings: PackedVector2Array = map.port_sites + map.start_ports
 	for index: int in map.islands.size():
+		var relief := IslandMesh.new(map.islands[index], index, shore)
 		var island := MeshInstance3D.new()
-		island.mesh = IslandMesh.build(map.islands[index], index)
+		island.mesh = relief.mesh
 		_islands.add_child(island)
+		var vegetation := Vegetation.new()
+		vegetation.grow(relief, clearings, index)
+		_islands.add_child(vegetation)
 	_place_europe(map)
 	_place_outside(map.bounds)
 
