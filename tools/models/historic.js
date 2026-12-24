@@ -146,17 +146,21 @@ async function pixels({ model, part, resolution = '2k' }, map, [width, height]) 
   return { canvas, context };
 }
 
-/** Couleur d'une matière, assombrie dans les recoins. */
-async function colorOf(source, [width, height]) {
-  const [color, shade] = await Promise.all(['diff', 'arm'].map((map) => pixels(source, map, [width, height])));
-  const image = color.context.getImageData(0, 0, width, height);
-  const { data } = shade.context.getImageData(0, 0, width, height);
-  for (let i = 0; i < data.length; i += 4) {
-    const light = 0.25 + (0.75 * data[i]) / 255;
-    for (let k = 0; k < 3; k++) image.data[i + k] *= light;
+/** Couleur d'une matière, assombrie dans les recoins, multipliée par `gain` (une valeur, ou une par couleur), grisée de `grey` et découpée si c'est une feuille. */
+export async function colorOf(source, [width, height]) {
+  const { gain = 1, grey = 0, isCutOut = false, isShaded = true } = source;
+  const gains = Array.isArray(gain) ? gain : [gain, gain, gain];
+  const read = async (map) => (await pixels(source, map, [width, height])).context.getImageData(0, 0, width, height);
+  const [image, shade, cut] = await Promise.all([read('diff'), isShaded && read('arm'), isCutOut && read('alpha')]);
+  for (let i = 0; i < image.data.length; i += 4) {
+    const light = shade ? 0.25 + (0.75 * shade.data[i]) / 255 : 1;
+    const mean = (image.data[i] + image.data[i + 1] + image.data[i + 2]) / 3;
+    for (let k = 0; k < 3; k++) image.data[i + k] = (image.data[i + k] * (1 - grey) + mean * grey) * light * gains[k];
+    if (cut) image.data[i + 3] = cut.data[i];
   }
-  color.context.putImageData(image, 0, 0);
-  return color.canvas;
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  canvas.getContext('2d').putImageData(image, 0, 0);
+  return canvas;
 }
 
 /** Image commune à plusieurs matières { model, part, resolution, cell }, chacune dans sa case [x, y, largeur, hauteur]. */

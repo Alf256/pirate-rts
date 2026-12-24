@@ -1,6 +1,6 @@
 # Modèles et textures du jeu
 
-Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf les navires, les forts, les pontons et les objets des quais. Ils viennent de [Poly Haven](https://polyhaven.com), libres de droits ([CC0](https://polyhaven.com/license)) : aucune licence à suivre.
+Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf les navires, les forts, les pontons, les objets des quais, les falaises, les rochers, une partie des plantes et la boussole de l'accueil. Ils viennent de [Poly Haven](https://polyhaven.com), libres de droits ([CC0](https://polyhaven.com/license)) : aucune licence à suivre.
 
 | Civilisation | Modèle d'origine |
 |---|---|
@@ -22,11 +22,22 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | Caisses | [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01), [Wooden Crate 02](https://polyhaven.com/a/wooden_crate_02) | James Ray Cock, Jurita Burger |
 | Panier | [Wicker Basket 01](https://polyhaven.com/a/wicker_basket_01) | Kuutti Siitonen |
 
+| Décor des îles et de l'accueil | Modèle d'origine | Auteurs |
+|---|---|---|
+| Falaise | [Coastal Cliff 02](https://polyhaven.com/a/coastal_cliff_02) | Rob Tuytel |
+| Blocs des grèves | [Coast Rocks 05](https://polyhaven.com/a/coast_rocks_05) | Rob Tuytel |
+| Rochers et éperons | [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) | Kless Gyzen |
+| Bois flotté | [Dead Tree Trunk 02](https://polyhaven.com/a/dead_tree_trunk_02) | Jenelle van Heerden, Rico Cilliers |
+| Fougère, anthurium, calathéa, pachira | [Fern 02](https://polyhaven.com/a/fern_02), [Anthurium Botany 01](https://polyhaven.com/a/anthurium_botany_01), [Calathea Orbifolia 01](https://polyhaven.com/a/calathea_orbifolia_01), [Pachira Aquatica 01](https://polyhaven.com/a/pachira_aquatica_01) | Rob Tuytel, Rico Cilliers |
+| Arbre des îles | [Island Tree 02](https://polyhaven.com/a/island_tree_02) | Rob Tuytel, Rico Cilliers |
+| Boussole | [Seadogs Compass](https://polyhaven.com/a/seadogs_compass) | Benny Weimer |
+
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
 - **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `ships.js` y pose voiles, pavillons, canons et marins. `ship.gdshader` repeint les moulures rouges d'origine aux couleurs de chaque civilisation.
 - **Forts, pontons et objets des quais** (`fort.jpg`, `goods.jpg` et leurs reliefs) : `scans.js` allège les modèles d'origine et range leurs images dans deux images communes. Les matériaux `fort_*.tres` donnent à chaque civilisation sa couleur de pierre.
 - **Textures des ports et des étoffes** (`assets/models/atlas.jpg`, son relief `atlas_normal.jpg`, et `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
-- **Feuillages** (`assets/models/foliage.png`) : peints par `foliage.js` à chaque `npm run build`, partagés par toutes les plantes.
+- **Feuillages** (`assets/models/foliage.webp`) : peints par `foliage.js` à chaque `npm run build`, partagés par toutes les plantes. La moitié basse vient de Poly Haven : `wilds.js` y range la matière de chaque falaise, rocher et plante allégés, et photographie un rameau de l'arbre des îles pour en couvrir la couronne.
+- **Boussole de l'accueil** (`assets/models/compass.webp`) : photographiée par `compass.js` sur fond transparent.
 - **Sols** (`assets/world/ground.webp`) : `python3 tools/models/ground_textures.py`, six images empilées : sable, herbe, sous-bois, herbe sèche, roche, terre. L'ordre est celui de `island.gdshader`.
 - **Textures de la mer et de la fumée** (`assets/world/`, `assets/effects/`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy` et `pillow`.
 
@@ -34,6 +45,8 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 |---|---|
 | `foliage.js` | Feuilles, palmes, écorces et herbes peintes |
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
+| `wilds.js` | Falaises, rochers et plantes de Poly Haven, allégés, de près et de loin |
+| `compass.js` | Image de la boussole de l'accueil |
 | `deposits.js` | Gisements, et la souche qui marque un terrain libre |
 | `ships.js` | Un navire par civilisation ; l'avant regarde +X |
 | `sources.js` | Téléchargement des modèles de Poly Haven |

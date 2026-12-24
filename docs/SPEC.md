@@ -121,12 +121,12 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 | Paysage | Où | Ce qui y pousse |
 | --- | --- | --- |
-| Forêt vierge | terres humides, le plus courant | grands arbres à lianes, fromagers, bananiers, fougères |
+| Forêt vierge | terres humides, le plus courant | grands arbres à lianes, fromagers, bananiers, pachiras, fougères, anthuriums, calathéas |
 | Prairie | entre forêt et savane | bosquets, palmiers, fleurs |
 | Savane | terres sèches | acacias, herbes hautes, agaves |
 | Mangrove | rivages humides | palétuviers, jusque dans l'eau |
-| Falaise | côtes à pic et pentes raides | roche et buissons |
-| Plage | le reste du rivage | cocotiers |
+| Falaise | côtes à pic et pentes raides | pans de roche dressés contre la mer, blocs tombés, roche et buissons |
+| Plage | le reste du rivage | cocotiers, blocs de roche, bois flotté |
 
 - Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.
 - Les colons ouvrent un sentier dans la forêt en marchant et agrandissent la clairière du port en défrichant.

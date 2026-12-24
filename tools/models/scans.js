@@ -10,7 +10,7 @@ const SIZES = { SCALAR: 1, VEC2: 2, VEC3: 3 };
 const ARRAYS = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 
 /** Pièces d'un modèle, à leur place : { nom : { matière : sommets } }. */
-async function load(name) {
+export async function load(name) {
   const gltf = await (await fetch(`/sources/${name}/${name}.gltf`)).json();
   const data = await (await fetch(`/sources/${name}/${gltf.buffers[0].uri}`)).arrayBuffer();
   const read = (index) => {
@@ -38,7 +38,7 @@ async function load(name) {
   }));
 }
 
-function join(parts) {
+export function join(parts) {
   const total = (key) => parts.reduce((sum, part) => sum + part[key].length, 0);
   const joined = {
     position: new Float32Array(total('position')), normal: new Float32Array(total('normal')),
@@ -58,8 +58,8 @@ function join(parts) {
 }
 
 /** Réduit une pièce au nombre de triangles voulu. */
-const reduce = (part, triangles) => lighten(
-  part, Math.min(1, (triangles * 3) / part.index.length), 0.06, ['Prune', 'Permissive'],
+export const reduce = (part, triangles, error = 0.06, flags = ['Prune', 'Permissive']) => lighten(
+  part, Math.min(1, (triangles * 3) / part.index.length), error, flags,
 );
 
 /** Côté de l'image commune, partagée en cases de 512 pixels. */

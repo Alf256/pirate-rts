@@ -1,6 +1,6 @@
 class_name Vegetation
 extends Node3D
-## Arbres, plantes basses et rochers d'un carré de terre, selon son paysage. Un
+## Arbres, plantes basses, rochers et falaises d'un carré de terre, selon son paysage. Un
 ## carré hors de l'écran n'est pas dessiné. Les colons les coupent en défrichant
 ## et sur leur passage. Purement visuel.
 
@@ -14,6 +14,8 @@ const CLEARING: float = 4.5
 const DEPOSIT_CLEARING: float = 5.0
 ## Un troupeau tourne autour de son gisement.
 const HERD_CLEARING: float = Herd.OUTER_RADIUS + 1.0
+## Rien ne pousse au pied d'une falaise.
+const CLIFF_CLEARING: float = 2.5
 const LOWEST_GROUND: float = -0.6
 ## Les arbres s'éclaircissent sur cette part d'humidité à la lisière.
 const FOREST_EDGE: float = 0.05
@@ -29,6 +31,10 @@ const MODELS: Dictionary[StringName, PackedScene] = {
 	&"acacia": preload("res://assets/models/acacia.glb"),
 	&"banana": preload("res://assets/models/banana.glb"),
 	&"fern": preload("res://assets/models/fern.glb"),
+	&"anthurium": preload("res://assets/models/anthurium.glb"),
+	&"calathea": preload("res://assets/models/calathea.glb"),
+	&"pachira": preload("res://assets/models/pachira.glb"),
+	&"island_tree": preload("res://assets/models/island_tree.glb"),
 	&"bush": preload("res://assets/models/bush.glb"),
 	&"flower_bush": preload("res://assets/models/flower_bush.glb"),
 	&"dry_bush": preload("res://assets/models/dry_bush.glb"),
@@ -38,9 +44,17 @@ const MODELS: Dictionary[StringName, PackedScene] = {
 	&"rock": preload("res://assets/models/rock.glb"),
 	&"mossy_rock": preload("res://assets/models/mossy_rock.glb"),
 	&"crag": preload("res://assets/models/crag.glb"),
+	&"coast_rock": preload("res://assets/models/coast_rock.glb"),
+	&"driftwood": preload("res://assets/models/driftwood.glb"),
+	&"cliff_1": preload("res://assets/models/cliff_1.glb"),
+	&"cliff_2": preload("res://assets/models/cliff_2.glb"),
+	&"cliff_3": preload("res://assets/models/cliff_3.glb"),
+	&"cliff_4": preload("res://assets/models/cliff_4.glb"),
 }
 ## Trop basses pour que leur ombre se voie.
-const FLAT_PLANTS: Array[StringName] = [&"grass", &"dry_grass", &"fern", &"agave"]
+const FLAT_PLANTS: Array[StringName] = [
+	&"grass", &"dry_grass", &"fern", &"agave", &"anthurium", &"calathea",
+]
 ## Silhouettes simplifiées des espèces hautes, pour la vue de loin.
 const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 	&"palm": preload("res://assets/models/palm_far.glb"),
@@ -48,21 +62,32 @@ const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 	&"kapok": preload("res://assets/models/kapok_far.glb"),
 	&"jungle_tree": preload("res://assets/models/jungle_tree_far.glb"),
 	&"fig": preload("res://assets/models/fig_far.glb"),
+	&"island_tree": preload("res://assets/models/island_tree_far.glb"),
 	&"mangrove": preload("res://assets/models/mangrove_far.glb"),
 	&"acacia": preload("res://assets/models/acacia_far.glb"),
 	&"rock": preload("res://assets/models/rock_far.glb"),
 	&"mossy_rock": preload("res://assets/models/mossy_rock_far.glb"),
 	&"crag": preload("res://assets/models/crag_far.glb"),
+	&"coast_rock": preload("res://assets/models/coast_rock_far.glb"),
+	&"driftwood": preload("res://assets/models/driftwood_far.glb"),
+	&"cliff_1": preload("res://assets/models/cliff_1_far.glb"),
+	&"cliff_2": preload("res://assets/models/cliff_2_far.glb"),
+	&"cliff_3": preload("res://assets/models/cliff_3_far.glb"),
+	&"cliff_4": preload("res://assets/models/cliff_4_far.glb"),
 }
 ## Part des places occupées par chaque espèce ; le reste est vide.
 const TREES: Dictionary[int, Dictionary] = {
-	Landscape.Kind.BEACH: {&"palm": 0.16, &"palm_leaning": 0.07, &"bush": 0.05, &"rock": 0.012},
+	Landscape.Kind.BEACH: {
+		&"palm": 0.16, &"palm_leaning": 0.07, &"bush": 0.05, &"coast_rock": 0.012,
+		&"driftwood": 0.014,
+	},
 	Landscape.Kind.JUNGLE: {
-		&"jungle_tree": 0.4, &"fig": 0.27, &"kapok": 0.09, &"palm": 0.09, &"mossy_rock": 0.015,
+		&"jungle_tree": 0.29, &"fig": 0.2, &"island_tree": 0.18, &"kapok": 0.09, &"palm": 0.09,
+		&"mossy_rock": 0.018,
 	},
 	Landscape.Kind.MEADOW: {
-		&"jungle_tree": 0.18, &"palm": 0.11, &"fig": 0.08, &"flower_bush": 0.05, &"bush": 0.07,
-		&"rock": 0.008,
+		&"jungle_tree": 0.11, &"island_tree": 0.11, &"palm": 0.11, &"fig": 0.05,
+		&"flower_bush": 0.05, &"bush": 0.07, &"rock": 0.008,
 	},
 	Landscape.Kind.SAVANNA: {&"acacia": 0.3, &"dry_bush": 0.16, &"rock": 0.018, &"crag": 0.004},
 	Landscape.Kind.MANGROVE: {&"mangrove": 0.62},
@@ -71,7 +96,8 @@ const TREES: Dictionary[int, Dictionary] = {
 const PLANTS: Dictionary[int, Dictionary] = {
 	Landscape.Kind.BEACH: {&"grass": 0.16, &"bush": 0.05, &"agave": 0.02},
 	Landscape.Kind.JUNGLE: {
-		&"fern": 0.2, &"banana": 0.08, &"bush": 0.1, &"flower_bush": 0.05, &"grass": 0.1,
+		&"fern": 0.17, &"anthurium": 0.06, &"calathea": 0.05, &"pachira": 0.04, &"banana": 0.06,
+		&"bush": 0.06, &"flower_bush": 0.04, &"grass": 0.08,
 	},
 	Landscape.Kind.MEADOW: {&"grass": 0.45, &"fern": 0.02, &"flower_bush": 0.015},
 	Landscape.Kind.SAVANNA: {&"dry_grass": 0.42, &"dry_bush": 0.03, &"agave": 0.04},
@@ -128,6 +154,15 @@ func grow(island: IslandMesh, tile: Rect2, clearings: Dictionary[Vector2, float]
 	)
 	for model: StringName in plants:
 		_low_plants.append(_plant(model, plants[model]))
+	var cliffs: Dictionary[StringName, Array] = Cliffs.places(island, tile, random)
+	for places: Array in cliffs.values():
+		for place: Transform3D in places:
+			clear(Vector2(place.origin.x, place.origin.z), CLIFF_CLEARING)
+	for model: StringName in cliffs:
+		var rocks: MultiMeshInstance3D = _plant(model, cliffs[model])
+		_tall_plants[rocks] = model
+		# On ne défriche pas une falaise.
+		_places.erase(rocks)
 
 
 ## Coupe tout ce qui pousse dans ce rayon.

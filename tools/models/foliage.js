@@ -1,4 +1,5 @@
 import { random } from './shared.js';
+import { paintWilds } from './wilds.js';
 
 /** Place de chaque feuillage dans l'image commune : [x, y, largeur, hauteur] en pixels. */
 export const FOLIAGE = {
@@ -19,8 +20,20 @@ export const FOLIAGE = {
   mossyRock: [512, 1536, 512, 512],
   dryLeaves: [1024, 1536, 512, 512],
   succulent: [1536, 1536, 512, 512],
+  // Modèles libres, voir wilds.js.
+  cliff: [0, 2048, 1024, 1024],
+  coastRock: [1024, 2048, 512, 512],
+  driftwood: [1536, 2048, 512, 512],
+  islandClump: [1024, 2560, 512, 512],
+  islandBark: [1536, 2560, 512, 512],
+  fernLeaf: [0, 3072, 512, 512],
+  anthurium: [512, 3072, 512, 512],
+  calathea: [0, 3584, 512, 512],
+  pachira: [512, 3584, 512, 512],
+  mossStones: [1024, 3072, 768, 768],
+  pachiraBark: [1792, 3072, 256, 256],
 };
-export const FOLIAGE_SIZE = 2048;
+export const [FOLIAGE_WIDTH, FOLIAGE_HEIGHT] = [2048, 4096];
 
 const { next, range } = random(31);
 const pick = (list) => list[Math.floor(next() * list.length)];
@@ -297,19 +310,21 @@ const PAINTERS = {
   succulent,
 };
 
-export function foliage() {
+export async function foliage() {
   const image = document.createElement('canvas');
-  image.width = FOLIAGE_SIZE;
-  image.height = FOLIAGE_SIZE;
+  image.width = FOLIAGE_WIDTH;
+  image.height = FOLIAGE_HEIGHT;
   const context = image.getContext('2d');
-  for (const [name, [x, y, w, h]] of Object.entries(FOLIAGE)) {
+  for (const [name, paint] of Object.entries(PAINTERS)) {
+    const [x, y, w, h] = FOLIAGE[name];
     context.save();
     context.beginPath();
     context.rect(x, y, w, h);
     context.clip();
     context.translate(x, y);
-    PAINTERS[name](context, w, h);
+    paint(context, w, h);
     context.restore();
   }
+  await paintWilds(context, FOLIAGE);
   return image;
 }

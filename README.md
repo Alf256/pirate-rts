@@ -101,7 +101,7 @@ Un rendu un peu réaliste, avec des proportions de dessin animé : bois, tuiles 
 
 ![Bataille navale au coucher du soleil](docs/style/ambiance-bataille.jpg)
 
-Ces images sont des références. Les modèles 3D sont fabriqués pour le jeu, ou viennent de [Poly Haven](https://polyhaven.com), dans le domaine public : navires, forts, pontons et marchandises. Leur liste et leurs auteurs sont dans [`tools/models/README.md`](tools/models/README.md).
+Ces images sont des références. Les modèles 3D sont fabriqués pour le jeu, ou viennent de [Poly Haven](https://polyhaven.com), dans le domaine public : navires, forts, pontons, marchandises, falaises, rochers et une partie des plantes. Leur liste et leurs auteurs sont dans [`tools/models/README.md`](tools/models/README.md).
 
 ## Première version jouable
 
