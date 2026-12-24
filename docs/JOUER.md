@@ -54,6 +54,7 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 
 - **Clic gauche** sur un navire, ou rectangle autour de plusieurs : sélectionner. **Maj** ajoute à la sélection.
 - **Clic gauche** sur ton port : construire un navire, ou annuler.
+- Un port marchand monte de **niveau** en produisant, un port pirate en construisant : son stock grandit et ses canons tirent plus fort.
 - Un navire resté près d'un de tes ports se répare. Le **cercle rouge** autour d'un port ennemi montre la portée de ses canons.
 - Si tu perds tous tes navires, un **navire de secours** arrive d'Europe et rejoint ton port. Personne ne peut l'attaquer avant son arrivée.
 - Un navire gagne de l'expérience en exportant, en coulant ou en abordant. Chaque **niveau** le rend plus rapide ; sélectionne-le pour voir ce qui lui manque.

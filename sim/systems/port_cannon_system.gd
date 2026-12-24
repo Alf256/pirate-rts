@@ -17,7 +17,7 @@ func tick(state: Match, delta: float) -> void:
 		var target: Ship = _nearest_enemy(state, port)
 		if target == null:
 			continue
-		target.hull -= state.balance.port_cannon_damage
+		target.hull -= state.balance.port_cannon_damage_at(port.level)
 		port.cannon_reload = state.balance.port_cannon_reload_time
 		state.emit_event(MatchEvent.create(FIRED, {
 			"port_id": port.id,

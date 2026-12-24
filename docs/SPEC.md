@@ -39,12 +39,14 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 ### Ports
 
-- Un port marchand produit une cargaison toutes les 4 minutes. Le stock est limité à 3 ; plein, la production s'arrête.
+- Un port marchand produit une cargaison toutes les 4 minutes. Le stock est limité à 3 au niveau 1 ; plein, la production s'arrête.
 - Le port de départ d'un marchand commence avec 1 cargaison. Un port fondé ensuite commence à 0.
 - Les ports pirates ne produisent pas de cargaison.
 - Tout port construit des navires : 90 secondes chacun, sans autre coût, dans la limite de flotte.
 - Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
+- Un port marchand gagne 1 point d'expérience par cargaison produite, un port pirate 1 par navire construit. Niveau 2 à 3 points, niveau 3 à 8 points.
+- Chaque niveau ajoute 1 place au stock et la moitié des dégâts de départ aux canons. Tous voient le niveau d'un port, son propriétaire voit aussi son expérience.
 
 ### Gisements
 
