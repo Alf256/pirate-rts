@@ -26,12 +26,21 @@ func show_view(view: PlayerView) -> void:
 
 ## Suit les navires affichés, qui glissent entre deux vues.
 func _process(_delta: float) -> void:
-	var sources: PackedVector3Array = _port_sources.duplicate()
+	show_sources(material_override as ShaderMaterial, sources())
+
+
+## Position sur la carte et portée de vue de chaque navire et port du joueur.
+func sources() -> PackedVector3Array:
+	var found: PackedVector3Array = _port_sources.duplicate()
 	for ship_id: int in _own_ship_ids:
 		var shown: Vector3 = _fleet.node_for(ship_id).position
-		sources.append(Vector3(shown.x, shown.z, _balance.ship_vision))
-	var count: int = mini(sources.size(), MAX_SOURCES)
-	sources.resize(MAX_SOURCES)
-	var material: ShaderMaterial = material_override
-	material.set_shader_parameter(&"sources", sources)
-	material.set_shader_parameter(&"source_count", count)
+		found.append(Vector3(shown.x, shown.z, _balance.ship_vision))
+	return found
+
+
+## Donne à un shader de brouillard ce que le joueur voit.
+static func show_sources(material: ShaderMaterial, seen: PackedVector3Array) -> void:
+	var padded: PackedVector3Array = seen.duplicate()
+	padded.resize(MAX_SOURCES)
+	material.set_shader_parameter(&"sources", padded)
+	material.set_shader_parameter(&"source_count", mini(seen.size(), MAX_SOURCES))
