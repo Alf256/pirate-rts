@@ -58,6 +58,18 @@ func test_right_click_without_selection_gives_no_order() -> void:
 	assert_vector(_ship.position).is_equal(start)
 
 
+func test_victory_shows_the_ranking_until_the_player_leaves() -> void:
+	await _host_alone()
+	var session: NetSession = _runner.find_child("NetSession", true, false)
+	session._host._simulation._state.add_score(1, 1000)
+	await await_millis(300)
+	assert_str((_runner.find_child("Title", true, false) as Label).text).is_equal("Victoire !")
+	session.session_ended.emit("L'hôte a quitté la partie.")
+	assert_object(_runner.find_child("Ranking", true, false)).is_not_null()
+	_press("HomeButton")
+	assert_object(_runner.find_child("HostButton", true, false)).is_not_null()
+
+
 func test_camera_zooms_within_its_limits_and_stays_on_the_map() -> void:
 	await _host_alone()
 	for _step: int in 40:

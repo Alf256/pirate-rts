@@ -15,4 +15,6 @@ static func create_all() -> Array[GameSystem]:
 		BroadsideSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),
+		# Toujours en dernier, après tout ce qui rapporte des points.
+		VictorySystem.new(),
 	]

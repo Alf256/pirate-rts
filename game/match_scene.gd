@@ -15,6 +15,7 @@ var _camera_placed: bool = false
 @onready var _port_panel: PortPanel = $Interface/PortPanel
 @onready var _voyages: VoyagePanel = $Interface/VoyagePanel
 @onready var _voyage_markers: VoyageMarkers = $VoyageMarkers
+@onready var _score: ScorePanel = $Interface/ScorePanel
 @onready var _combat: CombatDisplay = $CombatDisplay
 
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_selection.changed.connect(_orders.set_selected)
 	_client.view_received.connect(_on_view_received)
 	_client.event_received.connect(_combat.show_event)
+	_client.event_received.connect(_score.show_event)
 	_orders.order_given.connect(_client.send_order)
 	_port_panel.order_given.connect(_client.send_order)
 	_port_panel.selected.connect(_ports.show_selected)
@@ -42,6 +44,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_fleet.show_view(view)
 	_ports.show_view(view)
 	_port_panel.show_view(view)
+	_score.show_view(view)
 	_voyages.show_view(view)
 	_voyage_markers.show_view(view)
 	_selection.show_view(view)
