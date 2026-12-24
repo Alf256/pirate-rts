@@ -22,7 +22,7 @@ const SPACING: float = 0.42
 ## Part d'un pan enfoncée dans la mer : le bas de la roche est irrégulier.
 const SUNK: float = 0.22
 ## Avancée de la paroi au-dessus de l'eau.
-const OVERHANG: float = -0.4
+const OVERHANG: float = 1.6
 const FALLEN_ROCK_SHARE: float = 0.8
 
 
