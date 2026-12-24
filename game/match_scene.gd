@@ -11,6 +11,7 @@ var _camera_placed: bool = false
 @onready var _orders: OrderInput = $OrderInput
 @onready var _map_display: MapDisplay = $MapDisplay
 @onready var _selection: Selection = $Interface/Selection
+@onready var _combat: CombatDisplay = $CombatDisplay
 
 
 ## À appeler avant d'ajouter la scène à l'arbre.
@@ -25,6 +26,7 @@ func _ready() -> void:
 	_selection.setup(_fleet)
 	_selection.changed.connect(_orders.set_selected)
 	_client.view_received.connect(_on_view_received)
+	_client.event_received.connect(_combat.show_event)
 	_orders.order_given.connect(_client.send_order)
 
 

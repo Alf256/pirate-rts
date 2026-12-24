@@ -29,6 +29,7 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var places: Array[Vector2] = _formation(state, order.target, order.ship_ids.size())
 	for index: int in order.ship_ids.size():
 		var ship: Ship = state.ships[order.ship_ids[index]]
+		ship.attack_target_id = 0
 		ship.has_destination = true
 		ship.destination = places[index]
 
@@ -41,7 +42,7 @@ func tick(state: Match, delta: float) -> void:
 
 func _sail(state: Match, ship: Ship, delta: float) -> void:
 	var balance: Balance = state.balance
-	if ship.route.is_empty() or ship.route_destination != ship.destination:
+	if _needs_new_route(balance, ship):
 		_plan_route(state, ship)
 	while ship.position.distance_to(ship.route[0]) <= balance.ship_arrival_radius:
 		ship.route.pop_front()
@@ -59,6 +60,15 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 		# La dérive du virage a placé un cap devant le navire.
 		_plan_route(state, ship)
 	# Sinon, il finit son virage sur place avant d'avancer.
+
+
+## Une destination mobile, comme une cible attaquée, change à chaque pas. Tant
+## qu'une île la masque, le détour n'est recalculé que si elle a vraiment bougé.
+func _needs_new_route(balance: Balance, ship: Ship) -> bool:
+	if ship.route.size() <= 1:
+		return ship.route.is_empty() or ship.route_destination != ship.destination
+	var shift: float = ship.route_destination.distance_to(ship.destination)
+	return shift > balance.ship_arrival_radius
 
 
 func _plan_route(state: Match, ship: Ship) -> void:

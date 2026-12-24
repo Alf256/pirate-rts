@@ -61,6 +61,8 @@ var ship_vision: float = 90.0  # Repère
 var broadside_damage: float = 10.0
 var broadside_reload_time: float = 5.0
 var broadside_range: float = 40.0  # Repère
+var broadside_arc: float = PI / 2.0  # Repère, angle total couvert par un flanc
+var attack_distance: float = 28.0  # Repère, distance gardée pendant une attaque
 
 # Abordage
 var boarding_hull_ratio: float = 0.5

@@ -100,6 +100,25 @@ func test_ship_never_crosses_land_when_orders_keep_changing() -> void:
 			_assert_at_sea(_ships(simulation)[0])
 
 
+func test_attacker_goes_around_the_island_hiding_its_target() -> void:
+	_map = _single_island()
+	var config: MatchConfig = MatchConfig.create(
+		[Faction.FRENCH, Faction.PIRATE],
+		[Vector2(-70, 0), Vector2(70, 0)],
+		_balance.target_score,
+		_map
+	)
+	var simulation := Simulation.new(config, _balance)
+	var target: Ship = simulation.view_for(2).own_ships()[0]
+	var attack: Order = AttackSystem.attack_order([_ships(simulation)[0].id], target.id)
+	assert_str(simulation.submit(PLAYER_ID, attack)).is_empty()
+	for _step: int in roundi(40.0 / Simulation.STEP):
+		simulation.advance(Simulation.STEP)
+		for ship: Ship in simulation.view_for(PLAYER_ID).ships.values():
+			_assert_at_sea(ship)
+	assert_float(simulation.view_for(2).own_ships()[0].hull).is_less(_balance.max_hull)
+
+
 func test_group_spreads_around_the_destination() -> void:
 	var simulation: Simulation = _simulation_from(
 		[Vector2(-100, 0)], SeaMap.open_sea(), 5

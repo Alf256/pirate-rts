@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://game/orders/order_input.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://game/map/map_display.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://game/selection/selection.tscn" id="7"]
+[ext_resource type="Script" path="res://game/combat/combat_display.gd" id="8"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -43,3 +44,6 @@ script = ExtResource("4")
 [node name="Interface" type="CanvasLayer" parent="."]
 
 [node name="Selection" parent="Interface" instance=ExtResource("7")]
+
+[node name="CombatDisplay" type="Node3D" parent="."]
+script = ExtResource("8")

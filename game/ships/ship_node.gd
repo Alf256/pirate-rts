@@ -16,6 +16,7 @@ var _samples: Array[Sample] = []
 @onready var _hull: MeshInstance3D = $Hull
 @onready var _bow: MeshInstance3D = $Bow
 @onready var _sail: MeshInstance3D = $Sail
+@onready var _hull_bar: HullBar = $HullBar
 
 
 func set_faction(faction: int) -> void:
@@ -26,6 +27,10 @@ func set_faction(faction: int) -> void:
 	var sail_material := StandardMaterial3D.new()
 	sail_material.albedo_color = FactionColors.SAIL[faction]
 	_sail.material_override = sail_material
+
+
+func show_hull(hull: float) -> void:
+	_hull_bar.show_hull(hull)
 
 
 func add_sample(time: float, ship: Ship) -> void:
