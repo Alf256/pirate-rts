@@ -1,0 +1,74 @@
+class_name VoyageSystem
+extends GameSystem
+## Un navire marchand chargé qui atteint le bord Europe vend sa cargaison, quitte
+## la carte, puis revient avec un explorateur au point choisi par le joueur. Sans
+## choix, il revient là où il est parti.
+
+const SET_RETURN_POINT: StringName = &"set_return_point"
+
+## Absorbe les arrondis du compte à rebours.
+const TIME_MARGIN: float = 0.001
+
+
+## Le navire est la cible de l'ordre : en voyage, il n'est plus commandable.
+static func return_point_order(ship_id: int, point: Vector2) -> Order:
+	return Order.create(SET_RETURN_POINT, [], point, ship_id)
+
+
+func order_types() -> Array[StringName]:
+	return [SET_RETURN_POINT]
+
+
+func rejection_for(state: Match, player_id: int, order: Order) -> String:
+	var voyage: Voyage = state.voyages.get(order.target_id)
+	if voyage == null or voyage.ship.owner_id != player_id:
+		return "Ce navire n'est pas en Europe"
+	return ""
+
+
+func apply_order(state: Match, _player_id: int, order: Order) -> void:
+	state.voyages[order.target_id].return_point = _on_europe_edge(state, order.target.y)
+
+
+func tick(state: Match, delta: float) -> void:
+	for voyage: Voyage in state.voyages.values():
+		voyage.time_left -= delta
+		if voyage.time_left <= TIME_MARGIN:
+			_return(state, voyage)
+	for ship: Ship in state.ships.values():
+		if _can_leave(state, ship):
+			_leave(state, ship)
+
+
+func _can_leave(state: Match, ship: Ship) -> bool:
+	if not ship.has_cargo or not Faction.is_merchant(state.players[ship.owner_id].faction):
+		return false
+	return ship.position.x >= state.map.europe_edge_x() - state.balance.europe_edge_width
+
+
+func _leave(state: Match, ship: Ship) -> void:
+	state.add_score(ship.owner_id, state.balance.export_points)
+	ship.has_cargo = false
+	ship.cancel_orders()
+	ship.route.clear()
+	var voyage := Voyage.new()
+	voyage.ship = ship
+	voyage.time_left = state.balance.voyage_time
+	voyage.return_point = _on_europe_edge(state, ship.position.y)
+	state.ships.erase(ship.id)
+	state.voyages[ship.id] = voyage
+
+
+func _return(state: Match, voyage: Voyage) -> void:
+	var ship: Ship = voyage.ship
+	state.voyages.erase(ship.id)
+	ship.position = voyage.return_point
+	ship.heading = PI
+	ship.has_explorer = true
+	state.ships[ship.id] = ship
+
+
+func _on_europe_edge(state: Match, y: float) -> Vector2:
+	return state.navigation.nearest_navigable(
+		Vector2(state.map.europe_edge_x() - state.balance.europe_edge_width / 2.0, y)
+	)
