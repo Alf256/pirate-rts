@@ -18,6 +18,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Port | `Port` | Produit, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Cargaison | `Cargo` | Marchandise à exporter ; une par navire au maximum |
+| Marchandise | `Goods` | Ce qu'exporte une civilisation : épices, fourrures ou or |
 | Stock | `Stockpile` | Cargaisons en attente dans un port |
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
