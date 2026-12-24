@@ -65,7 +65,12 @@ const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## gardent leur propre matériau.
 const MATERIALS: Dictionary[String, Material] = {
 	"atlas": preload("res://assets/models/atlas.tres"),
-	"hulls": preload("res://assets/models/hulls.tres"),
+	"pinnace_english": preload("res://assets/models/pinnace_english.tres"),
+	"pinnace_rigging": preload("res://assets/models/pinnace_rigging.tres"),
+	"galleon_french": preload("res://assets/models/galleon_french.tres"),
+	"galleon_spanish": preload("res://assets/models/galleon_spanish.tres"),
+	"galleon_pirate": preload("res://assets/models/galleon_pirate.tres"),
+	"galleon_rigging": preload("res://assets/models/galleon_rigging.tres"),
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
 	"people": preload("res://assets/models/people.tres"),

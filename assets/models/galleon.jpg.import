@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cx6kb477tpka2"
-path.s3tc="res://.godot/imported/hulls.jpg-610a0670581957e1b6781a177c71843c.s3tc.ctex"
+uid="uid://gotbkw8b584p"
+path.s3tc="res://.godot/imported/galleon.jpg-8bc7cbf5d5f2d98380aafaf2d5f439a0.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/hulls.jpg"
-dest_files=["res://.godot/imported/hulls.jpg-610a0670581957e1b6781a177c71843c.s3tc.ctex"]
+source_file="res://assets/models/galleon.jpg"
+dest_files=["res://.godot/imported/galleon.jpg-8bc7cbf5d5f2d98380aafaf2d5f439a0.s3tc.ctex"]
 
 [params]
 

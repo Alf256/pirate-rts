@@ -41,13 +41,13 @@ function speckle(context, w, h, count, strength) {
 }
 
 /** Planches le long de l'image, avec leurs joints, leurs clous et leurs fentes. */
-function boards(relief, color, rows, { from = 0, height = relief.height, wear = 0.2 } = {}) {
-  const { width: w } = relief;
+function boards(relief, color, rows, { wear = 0.2 } = {}) {
+  const { width: w, height } = relief;
   const size = height / rows;
-  relief.rect(shade(color, 0.16), 0.05, 0, from, w, height);
+  relief.rect(shade(color, 0.16), 0.05, 0, 0, w, height);
   for (let row = 0; row < rows; row++) {
     let x = -range(0, 260);
-    const y = from + row * size;
+    const y = row * size;
     while (x < w) {
       const length = range(230, 420);
       const tint = shade(color, range(0.78, 1.2), range(-0.012, 0.012));
@@ -266,40 +266,6 @@ const atlas = once(() => {
   ]);
 });
 
-const HULLS = {
-  english: { wood: '#8a5a30', band: '#23406f', trim: '#d9a74c' },
-  french: { wood: '#b8823f', band: '#2b57ac', trim: '#eec05a' },
-  spanish: { wood: '#80492a', band: '#6b2a1c', trim: '#f0bb42' },
-  pirate: { wood: '#463630', band: '#7c211c', trim: '#6b5743' },
-};
-
-/** Une bande par civilisation : la muraille du navire, de la poupe à la proue. */
-const hulls = once(() => {
-  const [w, h] = [2048, 512];
-  return assemble(w, h * FACTIONS.length, FACTIONS.map((faction, index) => {
-    const { wood, band, trim } = HULLS[faction];
-    const relief = new Relief(w, h);
-    boards(relief, wood, 15, { wear: 0.3 });
-    boards(relief, band, 2, { from: h * 0.13, height: h * 0.16 });
-    // Carène goudronnée, puis préceintes et moulures en relief.
-    boards(relief, shade(wood, 0.42), 4, { from: h * 0.74, height: h * 0.26 });
-    for (const [y, height] of [[0.42, 0.035], [0.56, 0.035]]) {
-      relief.slab(shade(wood, 0.62), 1, -5, h * y, w + 10, h * height, 2, 4);
-    }
-    for (const [y, height] of [[0, 0.03], [0.11, 0.022], [0.29, 0.022]]) {
-      relief.slab(trim, 1, -5, h * y, w + 10, h * height, 2, 3);
-    }
-    if (faction !== 'pirate') {
-      // Frise dorée sur la bande peinte.
-      for (let x = 14; x < w; x += 44) {
-        relief.fill(trim, 0.95, (context) => context.ellipse(x, h * 0.21, 5, 11, 0.5, 0, 7));
-      }
-    }
-    relief.finish({ grain: [90, 4], tone: 0.4, rough: 0.1, stain: 0.3, bump: 4 });
-    return { relief, x: 0, y: index * h };
-  }));
-});
-
 const SAIL_MARKS = {
   english: (context, s) => {
     context.save();
@@ -413,8 +379,6 @@ function cloth() {
 export const textures = {
   atlas: () => atlas().color,
   atlas_normal: () => atlas().bump,
-  hulls: () => hulls().color,
-  hulls_normal: () => hulls().bump,
   cloth,
   foliage,
 };

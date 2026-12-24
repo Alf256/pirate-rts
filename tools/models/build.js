@@ -3,14 +3,18 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fetchShips } from './sources.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = import.meta.dirname;
 const output = path.join(root, '../../assets/models');
 const page_html = `<script type="importmap">{"imports":{
   "three":"/node_modules/three/build/three.module.js",
-  "three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+  "three/addons/":"/node_modules/three/examples/jsm/",
+  "meshoptimizer":"/node_modules/meshoptimizer/index.js"}}</script>
   <script type="module" src="/export.js"></script>`;
+
+const wanted = process.argv.slice(2);
 
 const server = http.createServer((request, response) => {
   if (request.url === '/') {
@@ -22,26 +26,31 @@ const server = http.createServer((request, response) => {
     response.writeHead(404);
     return response.end();
   }
-  response.writeHead(200, { 'content-type': 'text/javascript' });
+  const isScript = /\.m?js$/.test(file);
+  response.writeHead(200, { 'content-type': isScript ? 'text/javascript' : 'application/octet-stream' });
   fs.createReadStream(file).pipe(response);
 }).listen(0);
 
 fs.mkdirSync(output, { recursive: true });
+await fetchShips(path.join(root, 'sources'));
 const browser = await chromium.launch();
 const page = await browser.newPage();
 page.on('pageerror', (error) => console.error(error.message));
+page.on('console', (message) => message.type() === 'error' && console.error(message.text()));
 await page.goto(`http://localhost:${server.address().port}/`);
-await page.waitForFunction(() => window.models, null, { timeout: 30000 });
+await page.waitForFunction(() => window.models, null, { timeout: 15000 });
 // Les voiles et les feuillages ont besoin de transparence.
 for (const [name, extension] of [
-  ['atlas', 'jpg'], ['atlas_normal', 'jpg'], ['hulls', 'jpg'], ['hulls_normal', 'jpg'],
-  ['cloth', 'png'], ['foliage', 'png'],
+  ['atlas', 'jpg'], ['atlas_normal', 'jpg'], ['cloth', 'png'], ['foliage', 'png'],
+  ...(wanted.length && !wanted.some((name) => name.startsWith('ship_')) ? [] : [
+    ['galleon', 'jpg'], ['galleon_normal', 'jpg'], ['galleon_rigging', 'jpg'],
+    ['pinnace', 'jpg'], ['pinnace_normal', 'jpg'], ['pinnace_rigging', 'jpg'],
+  ]),
 ]) {
   const type = extension === 'jpg' ? 'image/jpeg' : 'image/png';
   const data = await page.evaluate(([n, t]) => window.exportTexture(n, t), [name, type]);
   fs.writeFileSync(path.join(output, `${name}.${extension}`), Buffer.from(data, 'base64'));
 }
-const wanted = process.argv.slice(2);
 const names = await page.evaluate(() => Object.keys(window.models));
 for (const name of names.filter((n) => !wanted.length || wanted.includes(n))) {
   const { data, triangles } = await page.evaluate((n) => window.exportModel(n), name);
