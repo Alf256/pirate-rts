@@ -7,7 +7,7 @@ func test_the_islands_have_several_landscapes_and_mostly_virgin_forest() -> void
 	var map: SeaMap = CaribbeanMap.create()
 	var total: int = 0
 	for index: int in [3, 6, 9, 13]:
-		var island := IslandMesh.new(
+		var island := Relief.new(
 			map.islands[index], index, ShoreMap.new(map.bounds).area
 		)
 		var area: Rect2 = island.area()
@@ -44,7 +44,7 @@ func test_no_cliff_stands_next_to_a_port() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	var ports: PackedVector2Array = map.port_sites + map.start_ports
 	for index: int in [3, 6]:
-		var island := IslandMesh.new(
+		var island := Relief.new(
 			map.islands[index], index, ShoreMap.new(map.bounds).area, [], [], ports
 		)
 		for port: Vector2 in ports:

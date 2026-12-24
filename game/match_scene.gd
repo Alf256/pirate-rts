@@ -17,6 +17,7 @@ var _camera_placed: bool = false
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _settlers: SettlersDisplay = $SettlersDisplay
+@onready var _settlers_selection: SettlersSelection = $SettlersSelection
 @onready var _loading_menu: LoadingMenu = $Interface/LoadingMenu
 @onready var _port_sites: PortSiteDisplay = $PortSiteDisplay
 @onready var _voyages: VoyagePanel = $Interface/VoyagePanel
@@ -26,6 +27,7 @@ var _camera_placed: bool = false
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _fog: FogDisplay = $FogDisplay
 @onready var _control_bar: ControlBar = $Interface/ControlBar
+@onready var _placement: BuildingPlacement = $BuildingPlacement
 
 
 ## À appeler avant d'ajouter la scène à l'arbre.
@@ -41,23 +43,35 @@ func _ready() -> void:
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
-	_settlers.setup(_map_display.ground_height, _ports.worksite)
+	_settlers.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height)
 	_ports.setup(_map, _map_display.ground_height)
 	_ports.ground_taken.connect(_map_display.clear_ground)
 	_settlers.ground_taken.connect(_map_display.clear_ground)
 	_camera.limit_to(_map.bounds)
 	get_viewport().size_changed.connect(_fit_camera)
-	_control_bar.resized.connect(_fit_camera)
+	_score.resized.connect(_fit_camera)
 	_fit_camera()
 	_selection.setup(_fleet)
+	_settlers_selection.setup(_map, _map_display.felled, _settlers, _deposits)
+	_placement.setup(_map, _map_display.felled)
+	_placement.order_given.connect(_client.send_order)
+	_placement.refused.connect(_score.show_notice)
+	_control_bar.place_wanted.connect(_placement.start)
+	_control_bar.port_selected.connect(_placement.stop.unbind(1))
 	_fog.setup(_fleet)
 	_control_bar.minimap.setup(_map, _camera, _fog)
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)
 	_selection.changed.connect(_orders.set_selected)
 	_selection.changed.connect(_control_bar.set_selected)
+	_selection.missed.connect(_settlers_selection.pick)
+	_settlers_selection.picked.connect(_control_bar.select_settlers)
+	_settlers_selection.sent.connect(_score.show_notice)
+	_settlers_selection.order_given.connect(_client.send_order)
+	_control_bar.settlers_chosen.connect(_settlers_selection.show_chosen)
 	_client.view_received.connect(_on_view_received)
+	_client.event_received.connect(_map_display.show_event)
 	_client.event_received.connect(_combat.show_event)
 	_client.event_received.connect(_score.show_event)
 	_client.order_rejected.connect(_score.show_notice)
@@ -72,7 +86,7 @@ func _ready() -> void:
 
 
 func _fit_camera() -> void:
-	_camera.fit_between(_score.bar_height(), _control_bar.size.y)
+	_camera.fit_below(_score.bar_height())
 
 
 func _on_view_received(view: PlayerView) -> void:
@@ -87,6 +101,8 @@ func _on_view_received(view: PlayerView) -> void:
 	_voyage_markers.show_view(view)
 	_storms.show_view(view)
 	_fog.show_view(view)
+	_settlers_selection.show_view(view)
+	_placement.show_view(view)
 	_control_bar.show_view(view)
 	_selection.show_view(view)
 	_orders.show_view(view)

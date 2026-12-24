@@ -15,7 +15,6 @@ const PORTS: Dictionary[int, Texture2D] = {
 	Faction.SPANISH: preload("res://assets/hud/portraits/port_spanish.jpg"),
 	Faction.PIRATE: preload("res://assets/hud/portraits/port_pirate.jpg"),
 }
-const CLEARING: Texture2D = preload("res://assets/hud/actions/clearing.png")
 const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/hud/actions/warehouse_english.png"),

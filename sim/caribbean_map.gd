@@ -3,7 +3,17 @@ extends RefCounted
 ## Des Caraïbes simplifiées. Les îles gardent la place de récolter autour des ports.
 
 
+## Toujours la même : ses reliefs et sa forêt ne se calculent qu'une fois.
+static var _map: SeaMap
+
+
 static func create() -> SeaMap:
+	if _map == null:
+		_map = _draw()
+	return _map
+
+
+static func _draw() -> SeaMap:
 	var map := SeaMap.new()
 	map.bounds = Rect2(-600, -520, 1200, 1040)
 	map.has_storms = true
@@ -145,13 +155,8 @@ static func create() -> SeaMap:
 		Vector2(368, 211),
 		Vector2(299, 342),
 	])
-	# Chaque port en a deux ou trois à portée, dont aucun n'est à portée d'un autre port.
-	_add_deposits(map, Goods.WOOD, [
-		Vector2(-67, -108), Vector2(-15, 448), Vector2(98, 137), Vector2(-367, -410),
-		Vector2(-461, 235), Vector2(-180, -156), Vector2(-383, 5), Vector2(-94, 159),
-		Vector2(-204, -332), Vector2(-58, -323), Vector2(109, -137), Vector2(126, 424),
-		Vector2(413, -70), Vector2(426, 59), Vector2(331, 310),
-	])
+	# Chaque port en a un ou deux à portée, dont aucun n'est à portée d'un autre port.
+	# Le bois vient des arbres : voir `Forest`.
 	_add_deposits(map, Goods.RUM, [
 		Vector2(-95, -96), Vector2(53, 408), Vector2(70, 113), Vector2(-522, -72),
 		Vector2(-477, 203), Vector2(-440, -252), Vector2(-343, 9), Vector2(-194, 398),

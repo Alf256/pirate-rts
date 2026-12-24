@@ -39,6 +39,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 - **Feuillages** (`assets/models/foliage.webp`) : peints par `foliage.js` à chaque `npm run build`, partagés par toutes les plantes. La moitié basse vient de Poly Haven : `wilds.js` y range la matière de chaque falaise, rocher et plante allégés, et photographie un rameau de l'arbre des îles pour en couvrir la couronne.
 - **Boussole de l'accueil** (`assets/models/compass.webp`) : photographiée par `compass.js` sur fond transparent.
 - **Sols** (`assets/world/ground.webp`) : `python3 tools/models/ground_textures.py`, six images empilées : sable, herbe, sous-bois, herbe sèche, roche, terre. L'ordre est celui de `island.gdshader`.
+- **Vagues et écume** (`assets/world/waves.webp`, `foam.webp`) : calculées par `python3 tools/models/sea_textures.py`, avec `numpy` et `pillow`. Rien n'est téléchargé. Les vagues sont 32 images empilées d'une houle qui boucle en 8 secondes ; les constantes du début du script sont aussi dans `sea.gdshader`.
 - **Textures de la mer et de la fumée** (`assets/world/`, `assets/effects/`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy` et `pillow`.
 
 | Fichier | Contenu |
@@ -47,7 +48,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `wilds.js` | Falaises, rochers et plantes de Poly Haven, allégés, de près et de loin |
 | `compass.js` | Image de la boussole de l'accueil |
-| `deposits.js` | Gisements, et la souche qui marque un terrain libre |
+| `deposits.js` | Gisements : mine, gibier et plantation de canne |
 | `ships.js` | Un navire par civilisation ; l'avant regarde +X |
 | `sources.js` | Téléchargement des modèles de Poly Haven |
 | `historic.js` | Navires de Poly Haven : lecture et allègement, qui sert aussi aux autres modèles |

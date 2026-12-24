@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u6tpcadd1p4d"
-path="res://.godot/imported/clearing.png-0b0ec9cecae7c62218785639b05a0201.ctex"
+uid="uid://bu04244iacxqg"
+path="res://.godot/imported/fish_0.png-1a06e2a81d1839dd4701d1a67c109ecf.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "6d57fa6ff7c187f56dd0d633dfe4f126"
 }
 
 [deps]
 
-source_file="res://assets/hud/actions/clearing.png"
-dest_files=["res://.godot/imported/clearing.png-0b0ec9cecae7c62218785639b05a0201.ctex"]
+source_file="res://assets/models/fish_0.png"
+dest_files=["res://.godot/imported/fish_0.png-1a06e2a81d1839dd4701d1a67c109ecf.ctex"]
 
 [params]
 
@@ -24,7 +27,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

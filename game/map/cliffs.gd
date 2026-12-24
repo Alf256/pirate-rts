@@ -28,7 +28,7 @@ const FALLEN_ROCK_SHARE: float = 0.8
 
 ## Place de chaque pan et de chaque bloc dans ce carré de terre.
 static func places(
-	island: IslandMesh, tile: Rect2, random: RandomNumberGenerator
+	island: Relief, tile: Rect2, random: RandomNumberGenerator
 ) -> Dictionary[StringName, Array]:
 	var found: Dictionary[StringName, Array] = {}
 	var feet: PackedVector2Array = []
@@ -58,7 +58,7 @@ static func places(
 	return found
 
 
-static func _foot_of(island: IslandMesh, start: Vector2, seaward: Vector2) -> Vector2:
+static func _foot_of(island: Relief, start: Vector2, seaward: Vector2) -> Vector2:
 	var foot: Vector2 = start
 	var height: float = island.height_at(foot)
 	while height > 0.0:

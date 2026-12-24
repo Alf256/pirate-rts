@@ -3,6 +3,10 @@ extends RefCounted
 ## Géographie fixe d'une partie, connue de tous les joueurs dès le départ.
 ## X va vers l'est, Y vers le sud. Le bord est mène en Europe.
 
+## Distances où l'on cherche la mer autour d'un point de la côte.
+const SEA_PROBES: Array[float] = [8.0, 16.0, 24.0]
+const PROBE_DIRECTIONS: int = 24
+
 var bounds: Rect2
 ## Contours des îles et des côtes.
 var islands: Array[PackedVector2Array] = []
@@ -17,6 +21,12 @@ var start_positions: Array[Vector2] = []
 var deposits: Array[Deposit] = []
 ## Terrains plats et dégagés, au moins un par île.
 var plains: Array[Plain] = []
+## Arbres posés un à un sur une carte d'essai. Ceux des îles sont dans `forest`.
+var planted: PackedVector2Array = []
+
+## Calculés à la première demande : la carte ne doit plus changer ensuite.
+var _reliefs: Array[Relief] = []
+var _forest: Forest
 
 
 ## Mer sans île, pour jouer une règle sans la géographie.
@@ -47,6 +57,44 @@ func is_land(point: Vector2) -> bool:
 	return false
 
 
+## Ports de départ et emplacements libres.
+func all_ports() -> PackedVector2Array:
+	return PackedVector2Array(port_sites + start_ports)
+
+
+## Un relief par île.
+func reliefs() -> Array[Relief]:
+	if _reliefs.is_empty():
+		for index: int in islands.size():
+			_reliefs.append(_raise_island(index))
+	return _reliefs
+
+
+func forest() -> Forest:
+	if _forest == null:
+		_forest = Forest.new(self)
+	return _forest
+
+
+## Hauteur du sol, négative sous la mer.
+func height_at(point: Vector2) -> float:
+	var height: float = Relief.SEABED
+	for relief: Relief in reliefs():
+		height = maxf(height, relief.height_at(point))
+	return height
+
+
+## Direction moyenne de l'eau autour d'un point de la côte.
+func seaward(point: Vector2) -> Vector2:
+	var sum := Vector2.ZERO
+	for index: int in PROBE_DIRECTIONS:
+		var direction := Vector2.from_angle(TAU * index / PROBE_DIRECTIONS)
+		for distance: float in SEA_PROBES:
+			if not is_land(point + direction * distance):
+				sum += direction
+	return sum
+
+
 func deposits_within(center: Vector2, reach: float) -> Array[Deposit]:
 	return deposits.filter(
 		func(deposit: Deposit) -> bool: return deposit.position.distance_to(center) <= reach
@@ -70,3 +118,16 @@ func closest_coast_point(point: Vector2) -> Vector2:
 				closest = candidate
 				closest_distance = distance
 	return closest
+
+
+func _raise_island(index: int) -> Relief:
+	var outline: PackedVector2Array = islands[index]
+	var terraces: PackedVector2Array = []
+	for deposit: Deposit in deposits:
+		if is_inside(deposit.position, outline):
+			terraces.append(deposit.position)
+	return Relief.new(
+		outline, index, Relief.sea_around(bounds), terraces,
+		plains.filter(func(plain: Plain) -> bool: return is_inside(plain.position, outline)),
+		all_ports()
+	)

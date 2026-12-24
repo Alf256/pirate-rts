@@ -23,13 +23,12 @@ func _refresh() -> void:
 	visible = not ships.is_empty()
 	if not visible:
 		return
-	var lines: PackedStringArray = ["Clic droit :", "•  sur la mer, pour y aller"]
+	var targets: PackedStringArray = ["mer : y aller"]
 	if Faction.is_merchant(_view.players[_view.player_id].faction):
-		lines.append("•  sur ton port, pour charger")
-		lines.append("•  sur un ennemi, pour l'attaquer")
+		targets.append("ton port : charger")
+		targets.append("ennemi : attaquer")
 	else:
-		lines.append("•  sur un ennemi, pour l'aborder")
-		lines.append("•  avec Ctrl, pour le couler")
+		targets.append("ennemi : aborder, ou couler avec Ctrl")
 	if ships.any(func(id: int) -> bool: return _view.ships[id].has_explorer):
-		lines.append("•  sur un emplacement libre, pour y fonder un port")
-	text = "\n".join(lines)
+		targets.append("emplacement libre : fonder un port")
+	text = "Clic droit  —  %s" % "  ·  ".join(targets)

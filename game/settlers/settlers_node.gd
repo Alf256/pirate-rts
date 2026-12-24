@@ -50,14 +50,19 @@ func show_state(place: Vector3, carried: int, is_home: bool) -> void:
 	_set_all(&"carry", float(carried != Goods.NONE))
 
 
-## Ils bâtissent ou défrichent, tournés vers leur ouvrage : +X de `site`.
-func show_work(site: Transform3D) -> void:
-	_target = site.origin
+## Ils récoltent, abattent ou bâtissent, tournés vers leur ouvrage.
+func show_work(place: Vector3, direction: Vector2) -> void:
+	_target = place
 	_goods.hide()
 	_figures.show()
 	_is_working = true
-	_work_yaw = site.basis.get_euler().y
+	_work_yaw = MapSpace.to_yaw(direction.angle()) if direction != Vector2.ZERO else _figures.rotation.y
 	_set_all(&"carry", 0.0)
+
+
+## Faux à l'intérieur des bâtiments.
+func is_outside() -> bool:
+	return _figures.visible
 
 
 func is_working() -> bool:

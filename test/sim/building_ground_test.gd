@@ -1,0 +1,67 @@
+extends GdUnitTestSuite
+## Où l'on peut bâtir autour d'un port de la carte des Caraïbes.
+
+var _balance := Balance.new()
+var _map: SeaMap
+var _port: Vector2
+var _nothing: Dictionary[int, bool] = {}
+var _everything: Dictionary[int, bool] = {}
+
+
+func before() -> void:
+	_map = CaribbeanMap.create()
+	_port = _map.start_ports[0]
+	for tree: int in _map.forest().near(_port, 60.0):
+		_everything[tree] = true
+
+
+func test_every_port_has_room_for_all_its_buildings_once_the_trees_are_cut() -> void:
+	for port: Vector2 in _map.all_ports():
+		var felled: Dictionary[int, bool] = {}
+		for tree: int in _map.forest().near(port, 60.0):
+			felled[tree] = true
+		var taken: PackedVector2Array = []
+		for building: int in [
+			Building.SHIPYARD, Building.WAREHOUSE, Building.TOWER, Building.HOUSE, Building.HOUSE,
+		]:
+			var place: Variant = TestMaps.free_place(_balance, _map, felled, port, taken, building)
+			assert_object(place).override_failure_message(
+				"Pas de place pour %s au port %s" % [Building.NAMES[building], port]
+			).is_not_null()
+			if place != null:
+				taken.append(place as Vector2)
+
+
+func test_standing_trees_must_be_cut_first() -> void:
+	var place: Vector2 = _wooded_place()
+	assert_str(_refusal(_nothing, Building.HOUSE, place)).contains("à abattre")
+	assert_str(_refusal(_everything, Building.HOUSE, place)).is_empty()
+
+
+func test_the_sea_the_port_and_faraway_places_are_refused() -> void:
+	var seaward: Vector2 = _map.seaward(_port).normalized()
+	assert_str(_refusal(_everything, Building.HOUSE, _port + seaward * 15.0)).contains("terre")
+	assert_str(_refusal(_everything, Building.HOUSE, _port + Vector2.ONE)).contains("Le port")
+	assert_str(_refusal(_everything, Building.HOUSE, _port - seaward * 40.0)).contains("trop loin")
+
+
+func test_a_shipyard_needs_the_shore() -> void:
+	var inland: int = 0
+	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
+		if _refusal(_everything, Building.HOUSE, place).is_empty():
+			inland += int(not _refusal(_everything, Building.SHIPYARD, place).is_empty())
+	assert_int(inland).is_greater(0)
+
+
+func _refusal(felled: Dictionary[int, bool], building: int, place: Vector2) -> String:
+	return BuildingGround.rejection_for(_balance, _map, felled, _port, [], building, place)
+
+
+func _wooded_place() -> Vector2:
+	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
+		if (
+			BuildingGround.trees_on(_balance, _map, _nothing, place) > 1
+			and _refusal(_everything, Building.HOUSE, place).is_empty()
+		):
+			return place
+	return Vector2.ZERO

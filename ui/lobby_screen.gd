@@ -3,6 +3,7 @@ extends Control
 
 signal faction_chosen(faction: int)
 signal target_score_changed(score: int)
+signal trial_changed(is_trial: bool)
 signal start_requested
 signal leave_requested
 
@@ -14,6 +15,7 @@ var _faction_buttons: Dictionary[int, Button] = {}
 @onready var _factions: HBoxContainer = %Factions
 @onready var _players: Label = %Players
 @onready var _target_score: SpinBox = %TargetScore
+@onready var _trial: CheckBox = %Trial
 @onready var _start_button: Button = %StartButton
 @onready var _status: Label = %Status
 
@@ -39,6 +41,8 @@ func _ready() -> void:
 	_target_score.value_changed.connect(
 		func(value: float) -> void: target_score_changed.emit(int(value))
 	)
+	_trial.disabled = not _is_host
+	_trial.toggled.connect(trial_changed.emit)
 	_start_button.visible = _is_host
 	_start_button.pressed.connect(start_requested.emit)
 	%LeaveButton.pressed.connect(leave_requested.emit)
@@ -56,6 +60,7 @@ func show_lobby(lobby: Lobby) -> void:
 		lines.append(_describe(lobby, peer_id))
 	_players.text = "\n".join(lines)
 	_target_score.set_value_no_signal(lobby.target_score)
+	_trial.set_pressed_no_signal(lobby.is_trial)
 	_start_button.disabled = not lobby.can_start()
 	if not lobby.can_start():
 		_status.text = "Chaque joueur doit choisir sa civilisation."

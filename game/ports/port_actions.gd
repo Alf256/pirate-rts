@@ -1,9 +1,10 @@
 class_name PortActions
 extends VBoxContainer
 ## Ce que peut faire le port sélectionné : construire un navire, et confier à
-## l'unité de colons choisie un terrain à défricher ou un bâtiment.
+## l'unité de colons choisie un bâtiment, dont le joueur désigne ensuite la place.
 
 signal order_given(order: Order)
+signal place_wanted(building: int, settlers_id: int)
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
@@ -21,11 +22,12 @@ var _builder_id: int = 0
 
 
 func _ready() -> void:
-	_actions.order_given.connect(order_given.emit)
+	_actions.order_given.connect(_on_order_given)
 
 
 func show_view(view: PlayerView) -> void:
 	_view = view
+	_balance = view.balance()
 	_refresh()
 
 
@@ -45,6 +47,14 @@ func button_for(key: StringName) -> ActionButton:
 	return _actions.button_for(key)
 
 
+## Un bâtiment attend que le joueur choisisse sa place.
+func _on_order_given(order: Order) -> void:
+	if order.type in BuildingSystem.ORDERS.values():
+		place_wanted.emit(BuildingSystem.ORDERS.find_key(order.type), _builder_id)
+	else:
+		order_given.emit(order)
+
+
 func _refresh() -> void:
 	var port: Port = _view.ports.get(_port_id) if _view != null else null
 	visible = port != null
@@ -52,7 +62,6 @@ func _refresh() -> void:
 		return
 	var actions: Array[BarAction] = [
 		_cancel_action(port) if port.is_building() else _ship_action(port),
-		_clearing_action(port),
 	]
 	for building: int in Building.ALL:
 		actions.append(_building_action(building, port))
@@ -85,28 +94,13 @@ func _cancel_action(port: Port) -> BarAction:
 	return action
 
 
-func _clearing_action(port: Port) -> BarAction:
-	var action := BarAction.create(
-		ClearingSystem.CLEAR, "Défricher", Portraits.CLEARING,
-		"Couper les arbres autour du port : %d bois et un terrain à bâtir" % _balance.clearing_wood,
-		ClearingSystem.clear_order(_builder_id)
-	)
-	action.note = "+%d bois" % _balance.clearing_wood
-	if not port.has_land_to_clear(_view.settlers_of(port.id), _balance):
-		action.note = "terminé"
-		action.refusal = "Tout est déjà défriché autour de ce port"
-	elif _builder_id == 0:
-		action.refusal = NO_SETTLERS
-	return action
-
-
 func _building_action(building: int, port: Port) -> BarAction:
 	var action := BarAction.create(
 		BuildingSystem.ORDERS[building],
 		Building.NAMES[building],
 		Portraits.BUILDINGS[building][_view.players[port.owner_id].faction],
 		_describe_effect(building),
-		BuildingSystem.build_order(_builder_id, building)
+		BuildingSystem.build_order(_builder_id, building, Vector2.ZERO)
 	)
 	var limit: int = _balance.building_limit(building)
 	var count: int = port.buildings.count(building)
@@ -121,9 +115,7 @@ func _building_action(building: int, port: Port) -> BarAction:
 		action.refusal = "Des colons y travaillent"
 		return action
 	action.ask_price(_balance.building_cost(building), _view)
-	if port.free_plots(_view.settlers_of(port.id)) <= 0:
-		action.refusal = "Il faut d'abord défricher un terrain"
-	elif _builder_id == 0:
+	if _builder_id == 0:
 		action.refusal = NO_SETTLERS
 	return action
 

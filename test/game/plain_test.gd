@@ -43,7 +43,7 @@ func test_plains_are_free_of_sea_ports_and_deposits() -> void:
 			)).is_true()
 		for port: Vector2 in _map.port_sites + _map.start_ports:
 			assert_float(port.distance_to(plain.position)).is_greater(
-				plain.radius + IslandMesh.PORT_RADIUS
+				plain.radius + Relief.PORT_RADIUS
 			)
 		for deposit: Deposit in _map.deposits:
 			assert_float(deposit.position.distance_to(plain.position)).is_greater(
@@ -57,25 +57,30 @@ func test_plains_are_flat() -> void:
 		assert_float(level).is_greater(0.5)
 		for angle: int in 12:
 			# La grille du relief arrondit le bord.
-			var reach: float = plain.radius - IslandMesh.CELL_SIZE * 1.5
+			var reach: float = plain.radius - Relief.CELL_SIZE * 1.5
 			var point: Vector2 = plain.position + Vector2.from_angle(TAU * angle / 12.0) * reach
 			assert_float(_display.ground_height(point)).is_equal_approx(level, SLOPE)
 
 
 ## Alf : pas de grand espace vide, les colons coupent les arbres pour bâtir.
-func test_trees_cover_the_plains_until_someone_clears_them() -> void:
+func test_trees_cover_the_plains_until_someone_cuts_them() -> void:
 	for plain: Plain in _map.plains:
-		assert_int(_plants_within(plain.position, plain.radius)).is_greater(20)
+		assert_int(_trees_within(plain.position, plain.radius).size()).is_greater(20)
 	var cleared: Plain = _map.plains[0]
-	_display.clear_ground(cleared.position, 5.0)
-	assert_int(_plants_within(cleared.position, 5.0)).is_equal(0)
-	assert_int(_plants_within(cleared.position, cleared.radius)).is_greater(0)
+	var trees: PackedInt32Array = _map.forest().near(cleared.position, 5.0)
+	_display.show_event(MatchEvent.create(
+		WoodcuttingSystem.FELLED, {WoodcuttingSystem.TREES: trees}
+	))
+	assert_array(_trees_within(cleared.position, 5.0)).is_empty()
+	assert_array(_trees_within(cleared.position, cleared.radius)).is_not_empty()
 
 
-func _plants_within(center: Vector2, radius: float) -> int:
-	var count: int = 0
-	for forest: Vegetation in _display._forests:
-		for places: PackedVector2Array in forest._places.values():
-			for place: Vector2 in places:
-				count += int(place.distance_to(center) < radius)
-	return count
+## Arbres encore affichés.
+func _trees_within(center: Vector2, radius: float) -> Array[int]:
+	var found: Array[int] = []
+	for plants: Vegetation in _display._forests:
+		for ranks: PackedInt32Array in plants._trees.values():
+			for tree: int in ranks:
+				if _map.forest().position_of(tree).distance_to(center) <= radius:
+					found.append(tree)
+	return found

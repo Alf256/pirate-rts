@@ -116,12 +116,20 @@ func set_target_score(score: int) -> void:
 
 
 ## Réservé à l'hôte.
+func set_trial(is_trial: bool) -> void:
+	if is_host() and _host == null:
+		_lobby.is_trial = is_trial
+		_share_lobby()
+
+
+## Réservé à l'hôte.
 func start_match() -> void:
 	if not is_host() or _host != null or not _lobby.can_start():
 		return
 	for peer_id: int in _lobby.factions:
 		_player_ids[peer_id] = _lobby.player_id_of(peer_id)
-	_host = MatchHost.new(Simulation.new(_lobby.match_config(), balance))
+	var rules: Balance = Balance.trial() if _lobby.is_trial else balance
+	_host = MatchHost.new(Simulation.new(_lobby.match_config(), rules))
 	_host.view_ready.connect(_on_view_ready)
 	_host.event_ready.connect(_on_event_ready)
 	for peer_id: int in _remote_players():

@@ -5,10 +5,10 @@ extends Node3D
 const SITE_SCENE: PackedScene = preload("res://game/ports/port_site_node.tscn")
 
 var _nodes: Dictionary[int, Node3D] = {}
-var _founding_time: float = Balance.new().port_founding_time
 
 
 func show_view(view: PlayerView) -> void:
+	var founding_time: float = view.balance().port_founding_time
 	for site_id: int in _nodes.keys():
 		if not view.port_sites.has(site_id):
 			_nodes[site_id].queue_free()
@@ -28,7 +28,7 @@ func show_view(view: PlayerView) -> void:
 		if site.is_reserved():
 			label.text = "%s\nFondation %d %%" % [
 				FactionNames.PLURAL[view.players[site.founder_id].faction],
-				floori(100.0 * (1.0 - site.founding_time_left / _founding_time)),
+				floori(100.0 * (1.0 - site.founding_time_left / founding_time)),
 			]
 
 

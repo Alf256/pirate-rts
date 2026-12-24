@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking() -> void:
 	var map := SeaMap.open_sea()
 	map.deposits.append(Deposit.create(Goods.GOLD, Vector2(0, 40)))
-	map.deposits.append(Deposit.create(Goods.WOOD, Vector2(40, 0)))
+	TestMaps.plant(map, Vector2(40, 0))
 	var simulation := Simulation.new(
 		MatchConfig.create([Faction.FRENCH], [Vector2(-60, 0)], 1000, map, [Vector2.ZERO])
 	)
@@ -38,8 +38,9 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 	row.button_for(Goods.WOOD).pressed.emit()
 	await await_millis(200)
 	assert_bool(row.button_for(Goods.WOOD).button_pressed).is_true()
-	assert_str((row.get_node("Status") as Label).text).contains("Or dans").contains("puis bois")
-	assert_str((row.get_node("Name") as Button).text).contains("Niv. 1").contains(
+	assert_str((row.get_node("Status") as Label).text).contains("Bois dans")
+	assert_str((row.get_node("Name") as Button).text).contains("Niv. 1")
+	assert_str((row.get_node("Name") as Button).tooltip_text).contains(
 		"0/%d" % Balance.new().settlers_level_experience[0]
 	)
 	(scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(0)
@@ -63,11 +64,14 @@ func test_busy_settlers_are_shown_at_work_beside_their_building_site() -> void:
 	var shown: SettlersNode = (scene.get_node("SettlersDisplay") as SettlersDisplay).node_for(unit.id)
 	assert_bool(shown.is_working()).is_false()
 
-	client.send_order(ClearingSystem.clear_order(unit.id))
+	for goods: int in Goods.ALL:
+		simulation._state.ports[unit.port_id].stockpile[goods] = 9
+	client.send_order(BuildingSystem.build_order(unit.id, Building.TOWER, Vector2(6, 0)))
+	simulation.advance(6.0)
 	await await_millis(800)
 	assert_bool(shown.is_working()).is_true()
 	assert_bool((shown.get_node("Figures") as Node3D).visible).is_true()
 	assert_float(shown.position.length()).is_greater(3.0)
-	simulation.advance(Balance.new().clearing_time + 1.0)
+	simulation.advance(Balance.new().building_time + 1.0)
 	await await_millis(200)
 	assert_bool(shown.is_working()).is_false()
