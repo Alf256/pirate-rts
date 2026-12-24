@@ -46,11 +46,21 @@ func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
 	var ship := Ship.new()
 	ship.id = new_id()
 	ship.owner_id = owner_id
+	ship.ship_name = ShipNames.pick(players[owner_id].faction, _ship_names())
 	ship.position = position
 	ship.heading = heading
 	ship.hull = balance.max_hull
 	ships[ship.id] = ship
 	return ship
+
+
+func _ship_names() -> Array[String]:
+	var names: Array[String] = []
+	for ship: Ship in ships.values():
+		names.append(ship.ship_name)
+	for voyage: Voyage in voyages.values():
+		names.append(voyage.ship.ship_name)
+	return names
 
 
 func add_port(owner_id: int, position: Vector2) -> Port:
