@@ -20,6 +20,8 @@ var _time: float = 0.0
 func _ready() -> void:
 	add_child(_goods)
 	_goods.hide()
+	_figures.scale = Vector3.ONE * ModelScale.SETTLER
+	SignScale.follow(self, [_goods])
 
 
 func set_faction(faction: int) -> void:

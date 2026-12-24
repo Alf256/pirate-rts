@@ -9,7 +9,7 @@ const MODELS: Dictionary[int, PackedScene] = {
 	Goods.GOLD: preload("res://assets/models/deposit_gold.glb"),
 	Goods.FURS: preload("res://assets/models/deposit_furs.glb"),
 }
-const RING_RADIUS: float = 10.0
+const RING_RADIUS: float = 6.0
 const RING_COLOR: Color = Color(1.0, 0.86, 0.45, 0.9)
 
 @onready var _body: Node3D = $Body
@@ -18,6 +18,8 @@ const RING_COLOR: Color = Color(1.0, 0.86, 0.45, 0.9)
 
 
 func _ready() -> void:
+	_body.scale = Vector3.ONE * ModelScale.DEPOSIT
+	SignScale.follow(self, [_label])
 	_ring.show_range(RING_RADIUS, RING_COLOR)
 
 

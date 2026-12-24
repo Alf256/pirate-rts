@@ -169,6 +169,33 @@ static func create() -> SeaMap:
 		Vector2(37, -165), Vector2(174, 412), Vector2(366, -158), Vector2(454, 83),
 		Vector2(396, 231),
 	])
+	map.plains = [
+		Plain.create(Vector2(-419, -505), 30.0),
+		Plain.create(Vector2(-389, -436), 22.0),
+		Plain.create(Vector2(-510, 440), 60.0),
+		Plain.create(Vector2(-555, 158), 45.0),
+		Plain.create(Vector2(-210, 485), 50.0),
+		Plain.create(Vector2(100, 480), 45.0),
+		Plain.create(Vector2(300, 500), 45.0),
+		Plain.create(Vector2(-211, -170), 20.0),
+		Plain.create(Vector2(-322, -218), 18.0),
+		Plain.create(Vector2(-466, -239), 17.0),
+		Plain.create(Vector2(-8, -130), 40.0),
+		Plain.create(Vector2(88, -112), 20.0),
+		Plain.create(Vector2(-197, -7), 14.0),
+		Plain.create(Vector2(268, -82), 14.0),
+		Plain.create(Vector2(108, 110), 16.0),
+		Plain.create(Vector2(-363, -5), 12.0),
+		Plain.create(Vector2(-89, 187), 14.0),
+		Plain.create(Vector2(-253, -411), 24.0),
+		Plain.create(Vector2(-85, -339), 20.0),
+		Plain.create(Vector2(74, -280), 18.0),
+		Plain.create(Vector2(387, -168), 14.0),
+		Plain.create(Vector2(408, -47), 12.0),
+		Plain.create(Vector2(432, 87), 12.0),
+		Plain.create(Vector2(407, 211), 13.0),
+		Plain.create(Vector2(359, 362), 16.0),
+	]
 	return map
 
 

@@ -4,7 +4,7 @@ extends Camera3D
 ## ZQSD, les bords de l'écran ou le clic du milieu ; la molette zoome.
 
 const OFFSET: Vector3 = Vector3(400.0, 400.0, 400.0)
-const MIN_SIZE: float = 50.0
+const MIN_SIZE: float = 12.0
 const MAX_SIZE: float = 320.0
 const ZOOM_STEP: float = 1.15
 ## Part de la hauteur visible parcourue en une seconde.

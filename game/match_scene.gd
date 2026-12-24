@@ -47,7 +47,7 @@ func _ready() -> void:
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_settlers.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height)
-	_ports.setup(_map)
+	_ports.setup(_map, _map_display.ground_height)
 	_camera.limit_to(_map.bounds)
 	_selection.setup(_fleet)
 	_fog.setup(_fleet)

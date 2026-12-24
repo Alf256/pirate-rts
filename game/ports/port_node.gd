@@ -29,6 +29,8 @@ var _buildings: Dictionary[int, Node3D] = {}
 
 
 func _ready() -> void:
+	_body.scale = Vector3.ONE * ModelScale.PORT
+	SignScale.follow(self, [_label, _stock, _level_label, _build_label])
 	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 

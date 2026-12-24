@@ -8,14 +8,15 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/models/sheep.glb"),
 	preload("res://assets/models/badger.glb"),
 ]
+const SCALES: Array[float] = [ModelScale.DEER, ModelScale.SHEEP, ModelScale.BADGER]
 const LEG_HEIGHTS: Array[float] = [1.2, 0.7, 0.55]
 const SIZE: int = 5
 ## Les animaux tournent autour du camp, sans le traverser.
-const INNER_RADIUS: float = 8.5
-const OUTER_RADIUS: float = 12.5
+const INNER_RADIUS: float = 4.5
+const OUTER_RADIUS: float = 7.5
 const STEP_ANGLE: float = 0.45
 const STOPS: int = 3
-const SPEED: float = 1.3
+const SPEED: float = 0.4
 const LOWEST_GROUND: float = 0.8
 const ATTEMPTS: int = 30
 
@@ -29,6 +30,7 @@ class Walk:
 
 
 var _walks: Array[Walk] = []
+var _scale: float = 1.0
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
@@ -45,6 +47,7 @@ func settle(center: Vector2, ground: Callable, random_seed: int) -> void:
 		walk.offset = random.randf_range(0.0, 60.0)
 		_walks.append(walk)
 	var species: int = random_seed % MODELS.size()
+	_scale = SCALES[species]
 	gather(MODELS[species], _walks.size(), OUTER_RADIUS + 10.0, {
 		&"rate": 7.0, &"stride": 0.35, &"leg_height": LEG_HEIGHTS[species],
 	})
@@ -60,9 +63,13 @@ func pose(index: int, at: float) -> Transform3D:
 		var duration: float = from.distance_to(to) / SPEED
 		if left < duration + walk.rest:
 			var place: Vector3 = from.lerp(to, minf(left / duration, 1.0))
-			return facing(place, Vector3(to.x - from.x, 0.0, to.z - from.z))
+			return _sized(facing(place, Vector3(to.x - from.x, 0.0, to.z - from.z)))
 		left -= duration + walk.rest
-	return facing(walk.stops[0], Vector3.RIGHT)
+	return _sized(facing(walk.stops[0], Vector3.RIGHT))
+
+
+func _sized(place: Transform3D) -> Transform3D:
+	return place.scaled_local(Vector3.ONE * _scale)
 
 
 func pace(index: int, at: float) -> float:

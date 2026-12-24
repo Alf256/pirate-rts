@@ -15,6 +15,8 @@ var start_ports: Array[Vector2] = []
 var start_positions: Array[Vector2] = []
 ## Gisements, à l'intérieur des îles.
 var deposits: Array[Deposit] = []
+## Terrains plats et dégagés, au moins un par île.
+var plains: Array[Plain] = []
 
 
 ## Mer sans île, pour jouer une règle sans la géographie.
