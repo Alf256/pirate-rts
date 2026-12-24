@@ -1,14 +1,12 @@
 class_name MapDisplay
 extends Node3D
-## Affiche la géographie : îles, emplacements de ports, bord Europe et limites.
+## Affiche la géographie : îles, bord Europe et limites.
 
-const PORT_SITE_SCENE: PackedScene = preload("res://game/map/port_site_node.tscn")
 ## Largeur de la zone sombre au-delà de la carte.
 const OUTSIDE_WIDTH: float = 1000.0
 const EUROPE_LABEL_SPACING: float = 200.0
 
 @onready var _islands: Node3D = $Islands
-@onready var _port_sites: Node3D = $PortSites
 @onready var _europe: Node3D = $Europe
 @onready var _europe_band: MeshInstance3D = $Europe/Band
 @onready var _europe_label: Label3D = $Europe/Label
@@ -20,10 +18,6 @@ func show_map(map: SeaMap) -> void:
 		var island := MeshInstance3D.new()
 		island.mesh = IslandMesh.build(map.islands[index], index)
 		_islands.add_child(island)
-	for site: Vector2 in map.port_sites:
-		var node: Node3D = PORT_SITE_SCENE.instantiate()
-		node.position = MapSpace.to_scene(site)
-		_port_sites.add_child(node)
 	_place_europe(map)
 	_place_outside(map.bounds)
 

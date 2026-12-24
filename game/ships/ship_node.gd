@@ -17,6 +17,7 @@ var _samples: Array[Sample] = []
 @onready var _bow: MeshInstance3D = $Bow
 @onready var _sail: MeshInstance3D = $Sail
 @onready var _cargo: Node3D = $Cargo
+@onready var _explorer: Node3D = $Explorer
 @onready var _hull_bar: HullBar = $HullBar
 @onready var _boarding_bar: MeshInstance3D = $BoardingBar
 @onready var _repair_label: Label3D = $RepairLabel
@@ -47,6 +48,10 @@ func show_repair(is_repairing: bool) -> void:
 
 func show_cargo(has_cargo: bool) -> void:
 	_cargo.visible = has_cargo
+
+
+func show_explorer(has_explorer: bool) -> void:
+	_explorer.visible = has_explorer
 
 
 func add_sample(time: float, ship: Ship) -> void:
