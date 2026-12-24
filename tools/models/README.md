@@ -3,6 +3,14 @@
 Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`. Aucun élément extérieur, donc aucune licence à suivre.
 
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
+- **Textures des navires et des ports** (`assets/models/{atlas,hulls}.jpg`, `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces trois images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
 - **Textures de la mer et du sol** (`assets/world/`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy` et `pillow`.
+
+| Fichier | Contenu |
+|---|---|
+| `nature.js` | Palmier, arbre, buisson, rocher |
+| `ships.js` | Un navire par civilisation ; l'avant regarde +X |
+| `ports.js` | Un port par civilisation et l'emplacement libre ; le ponton regarde +X |
+| `builder.js` | Assemblage des pièces et coordonnées de texture |
 
 Les fichiers produits sont versionnés : il n'y a rien à lancer pour jouer.

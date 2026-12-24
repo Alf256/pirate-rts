@@ -17,6 +17,7 @@ func show_view(view: PlayerView) -> void:
 		if not _nodes.has(site.id):
 			var node: Node3D = SITE_SCENE.instantiate()
 			node.position = MapSpace.to_scene(site.position)
+			node.add_child(FactionModels.create(FactionModels.PORT_SITE))
 			add_child(node)
 			_nodes[site.id] = node
 		var label: Label3D = _nodes[site.id].get_node("Label")

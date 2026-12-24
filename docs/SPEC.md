@@ -6,7 +6,7 @@ Ce document fait référence pour les règles et les chiffres de la première ve
 
 ## But
 
-Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueurs en ligne, une carte : Français, Espagnols et Pirates. Formes 3D provisoires, avec une couleur par civilisation. Le style final attend que les parties soient amusantes.
+Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueurs en ligne, une carte : Français, Espagnols et Pirates. Formes 3D propres à chaque civilisation, d'après les planches de `docs/style/`.
 
 ## Règles
 
