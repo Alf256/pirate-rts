@@ -5,8 +5,8 @@ extends Sprite3D
 const TEXTURES: Dictionary[int, Texture2D] = {
 	Goods.GOLD: preload("res://assets/hud/gold.png"),
 	Goods.FURS: preload("res://assets/hud/furs.png"),
-	Goods.RUM: preload("res://assets/hud/rum.svg"),
-	Goods.WOOD: preload("res://assets/hud/wood.svg"),
+	Goods.RUM: preload("res://assets/hud/rum.png"),
+	Goods.WOOD: preload("res://assets/hud/wood.png"),
 }
 
 
