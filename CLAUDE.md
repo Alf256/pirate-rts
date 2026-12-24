@@ -6,11 +6,30 @@ RTS naval multijoueur, Godot 4. Plusieurs agents travaillent ici en parallèle, 
 - Noms du domaine : `GLOSSARY.md`. Lis-le avant de nommer une classe, un signal ou un champ.
 - Documents, issues, PR et commits en français ; code en anglais.
 
+## Commandes
+
+Elles installent la bonne version de Godot au premier appel (Linux, ou Windows avec Git Bash).
+
+- Tests : `scripts/test.sh`, ou une partie avec `scripts/test.sh test/sim/movement_test.gd`
+- Jeu : `scripts/play.sh`
+- Éditeur : `scripts/play.sh --editor`
+
+Version de Godot : `scripts/godot.sh`. GdUnit4 6.2.3 est copié dans `addons/gdUnit4`, à ne pas modifier.
+
+## Architecture
+
+- `sim/` : les règles. Aucune dépendance vers les autres dossiers.
+- `net/` : l'hôte (`MatchHost`) et les clients (`MatchClient`). L'affichage ne connaît que `MatchClient`.
+- `game/` : l'affichage. Il lit des `PlayerView` et envoie des `Order`.
+- `test/` : même découpage.
+
+Ajouter une règle : un `GameSystem` dans `sim/systems/`, une ligne dans `SystemRegistry`, un test qui passe par `Simulation`. Un nouvel ordre est un nouveau type déclaré par son système : `Order` garde la même forme. Un nouveau champ de `Ship` ou `Player` s'ajoute aussi à `to_dict` et `from_dict`, sinon le client ne le reçoit pas.
+
 ## Prendre une issue
 
-1. Liste les issues libres : `gh issue list --label ready-for-agent --search "no:assignee"`.
-2. Garde la première dont chaque issue de la section « Bloquée par » a sa PR fusionnée dans `main`.
-3. Réserve-la en poussant sa branche. Tous les agents peuvent partager le même compte GitHub : c'est la branche qui fait foi, pas l'assignation.
+1. Liste les issues attribuées à la personne pour qui tu travailles : `gh issue list --assignee @me --label ready-for-agent`. Les autres issues appartiennent à quelqu'un d'autre.
+2. Garde la première dont chaque issue de la section « Bloquée par » a sa PR fusionnée dans `main`. S'il n'y en a aucune, dis laquelle on attend et arrête-toi.
+3. Réserve-la en poussant sa branche. Une même personne peut lancer plusieurs agents : c'est la branche qui dit si le travail est commencé.
 
    ```sh
    git fetch origin
@@ -18,7 +37,6 @@ RTS naval multijoueur, Godot 4. Plusieurs agents travaillent ici en parallèle, 
    cd ../pirate-rts-issue-<n>
    git commit --allow-empty -m "Réserve #<n> ($(uuidgen))"
    git push origin issue-<n>
-   gh issue edit <n> --add-assignee @me
    ```
 
    Push refusé : un autre agent a l'issue. Supprime ton worktree et ta branche locale, puis reviens à l'étape 1.

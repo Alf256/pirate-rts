@@ -1,0 +1,72 @@
+class_name Match
+extends RefCounted
+## État complet de la partie, connu de l'hôte seul. Les systèmes le modifient.
+
+var balance: Balance
+var target_score: int
+var time: float = 0.0
+var players: Dictionary[int, Player] = {}
+var ships: Dictionary[int, Ship] = {}
+
+var _next_id: int = 1
+var _events: Dictionary[int, Array] = {}
+
+
+func _init(p_balance: Balance, p_target_score: int) -> void:
+	balance = p_balance
+	target_score = p_target_score
+
+
+func add_player(id: int, faction: int) -> Player:
+	var player := Player.new()
+	player.id = id
+	player.faction = faction
+	players[id] = player
+	_events[id] = []
+	_apply_tier(player)
+	return player
+
+
+func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
+	var ship := Ship.new()
+	ship.id = new_id()
+	ship.owner_id = owner_id
+	ship.position = position
+	ship.heading = heading
+	ship.hull = balance.max_hull
+	ships[ship.id] = ship
+	return ship
+
+
+## Identifiant unique dans la partie, commun aux navires, ports et emplacements.
+func new_id() -> int:
+	var id: int = _next_id
+	_next_id += 1
+	return id
+
+
+func add_score(player_id: int, points: int) -> void:
+	assert(points >= 0, "Le score ne baisse jamais")
+	var player: Player = players[player_id]
+	player.score += points
+	_apply_tier(player)
+
+
+## Sans destinataire précisé, tous les joueurs reçoivent l'événement.
+func emit_event(event: MatchEvent, audience: Array[int] = []) -> void:
+	var recipients: Array[int] = audience if not audience.is_empty() else players.keys()
+	for player_id: int in recipients:
+		_events[player_id].append(event)
+
+
+func take_events(player_id: int) -> Array[MatchEvent]:
+	var taken: Array[MatchEvent] = []
+	taken.assign(_events[player_id])
+	_events[player_id] = []
+	return taken
+
+
+func _apply_tier(player: Player) -> void:
+	var tier: Balance.Tier = balance.tier_for(player.score)
+	player.max_ships = tier.max_ships
+	player.max_ports = tier.max_ports

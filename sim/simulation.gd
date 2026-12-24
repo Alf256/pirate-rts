@@ -1,0 +1,64 @@
+class_name Simulation
+extends RefCounted
+## Point d'entrée unique des règles, pour l'hôte comme pour les tests :
+## soumettre un ordre, avancer le temps, lire la vue et les événements.
+
+const STEP: float = 1.0 / 20.0
+
+var _state: Match
+var _systems: Array[GameSystem]
+var _handlers: Dictionary[StringName, GameSystem] = {}
+var _pending: float = 0.0
+
+
+func _init(config: MatchConfig, balance: Balance = Balance.new()) -> void:
+	_state = Match.new(balance, config.target_score)
+	_systems = SystemRegistry.create_all()
+	for system: GameSystem in _systems:
+		for type: StringName in system.order_types():
+			assert(not _handlers.has(type), "Ordre déclaré deux fois : %s" % type)
+			_handlers[type] = system
+	for system: GameSystem in _systems:
+		system.setup(_state, config)
+
+
+## Renvoie "" si l'ordre est accepté, sinon la raison du refus.
+func submit(player_id: int, order: Order) -> String:
+	if order == null or not _handlers.has(order.type):
+		return "Ordre inconnu"
+	if not _state.players.has(player_id):
+		return "Joueur inconnu"
+	for ship_id: int in order.ship_ids:
+		if not _state.ships.has(ship_id) or _state.ships[ship_id].owner_id != player_id:
+			return "Ce navire n'est pas à vous"
+	var handler: GameSystem = _handlers[order.type]
+	var rejection: String = handler.rejection_for(_state, player_id, order)
+	if rejection.is_empty():
+		handler.apply_order(_state, player_id, order)
+	return rejection
+
+
+## Avance par pas fixes et garde le reste pour l'appel suivant.
+## Renvoie le nombre de pas effectués.
+func advance(seconds: float) -> int:
+	_pending += seconds
+	# La marge évite qu'un arrondi fasse perdre un pas.
+	var steps: int = floori(_pending / STEP + 0.0001)
+	_pending = maxf(_pending - steps * STEP, 0.0)
+	for _step: int in steps:
+		_state.time += STEP
+		for system: GameSystem in _systems:
+			system.tick(_state, STEP)
+	return steps
+
+
+func player_ids() -> Array[int]:
+	return _state.players.keys()
+
+
+func view_for(player_id: int) -> PlayerView:
+	return PlayerView.capture(_state, player_id)
+
+
+func take_events(player_id: int) -> Array[MatchEvent]:
+	return _state.take_events(player_id)

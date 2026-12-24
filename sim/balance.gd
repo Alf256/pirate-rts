@@ -1,0 +1,77 @@
+class_name Balance
+extends RefCounted
+## Toutes les valeurs chiffrées du jeu. Les distances sont en unités de carte,
+## les durées en secondes. Un navire mesure environ 8 unités.
+##
+## « Repère » signale une valeur de départ que la spécification ne fixe pas.
+
+
+class Tier:
+	extends RefCounted
+	var score: int
+	var max_ships: int
+	var max_ports: int
+
+	func _init(p_score: int, p_max_ships: int, p_max_ports: int) -> void:
+		score = p_score
+		max_ships = p_max_ships
+		max_ports = p_max_ports
+
+
+# Partie
+var target_score: int = 1000
+var tiers: Array[Tier] = [
+	Tier.new(0, 2, 2),
+	Tier.new(100, 3, 2),
+	Tier.new(200, 4, 3),
+	Tier.new(400, 6, 4),
+	Tier.new(600, 8, 5),
+	Tier.new(800, 10, 6),
+]
+
+# Points
+var export_points: int = 50
+var boarding_points: int = 50
+var stolen_cargo_points: int = 50
+
+# Ports
+var cargo_production_time: float = 240.0
+var max_stockpile: int = 3
+var starting_stockpile: int = 1
+var ship_build_time: float = 90.0
+var port_founding_time: float = 10.0
+var port_vision: float = 120.0  # Repère
+var port_repair_range: float = 40.0  # Repère
+var port_repair_per_second: float = 1.0  # Repère
+var port_cannon_range: float = 50.0  # Repère
+var port_cannon_damage: float = 5.0  # Repère
+var port_cannon_reload_time: float = 5.0  # Repère
+
+# Navires
+var max_hull: float = 100.0
+var ship_speed: float = 10.0  # Repère : 600 à 900 unités jusqu'à l'Europe
+var ship_turn_rate: float = 0.8  # Repère, en radians par seconde
+var ship_arrival_radius: float = 2.0  # Repère
+var loaded_speed_factor: float = 0.75
+var ship_vision: float = 90.0  # Repère
+
+# Combat
+var broadside_damage: float = 10.0
+var broadside_reload_time: float = 5.0
+var broadside_range: float = 40.0  # Repère
+
+# Abordage
+var boarding_hull_ratio: float = 0.5
+var boarding_time: float = 5.0
+var boarding_range: float = 8.0  # Repère
+
+# Europe
+var voyage_time: float = 60.0
+
+
+func tier_for(score: int) -> Tier:
+	var reached: Tier = tiers[0]
+	for tier: Tier in tiers:
+		if score >= tier.score:
+			reached = tier
+	return reached
