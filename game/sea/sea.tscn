@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://game/sea/sea.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("1")
+
+[sub_resource type="PlaneMesh" id="plane"]
+material = SubResource("material")
+size = Vector2(2000, 2000)
+
+[node name="Sea" type="MeshInstance3D"]
+mesh = SubResource("plane")

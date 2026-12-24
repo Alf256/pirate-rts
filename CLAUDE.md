@@ -6,6 +6,25 @@ RTS naval multijoueur, Godot 4. Plusieurs agents travaillent ici en parallèle, 
 - Noms du domaine : `GLOSSARY.md`. Lis-le avant de nommer une classe, un signal ou un champ.
 - Documents, issues, PR et commits en français ; code en anglais.
 
+## Commandes
+
+Elles installent la bonne version de Godot au premier appel (Linux, ou Windows avec Git Bash).
+
+- Tests : `scripts/test.sh`, ou une partie avec `scripts/test.sh test/sim/movement_test.gd`
+- Jeu : `scripts/play.sh`
+- Éditeur : `scripts/play.sh --editor`
+
+Version de Godot : `scripts/godot.sh`. GdUnit4 6.2.3 est copié dans `addons/gdUnit4`, à ne pas modifier.
+
+## Architecture
+
+- `sim/` : les règles. Aucune dépendance vers les autres dossiers.
+- `net/` : l'hôte (`MatchHost`) et les clients (`MatchClient`). L'affichage ne connaît que `MatchClient`.
+- `game/` : l'affichage. Il lit des `PlayerView` et envoie des `Order`.
+- `test/` : même découpage.
+
+Ajouter une règle : un `GameSystem` dans `sim/systems/`, une ligne dans `SystemRegistry`, un test qui passe par `Simulation`. Un nouvel ordre est un nouveau type déclaré par son système : `Order` garde la même forme. Un nouveau champ de `Ship` ou `Player` s'ajoute aussi à `to_dict` et `from_dict`, sinon le client ne le reçoit pas.
+
 ## Prendre une issue
 
 1. Chaque issue est assignée à la personne qui en est responsable : `Alf256`, `Nurtal` ou `TF22559`. Liste celles de la personne pour qui tu travailles : `gh issue list --label ready-for-agent --assignee <compte>`. Ne prends celle d'un autre que si ton responsable te le demande.

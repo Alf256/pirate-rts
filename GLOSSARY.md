@@ -30,3 +30,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Simulation | `Simulation` | Les règles et l'état de la partie, sans affichage |
 | Vue d'un joueur | `PlayerView` | Ce que l'hôte envoie à un joueur, filtré par le brouillard |
 | Réglages | `Balance` | Fichier unique de toutes les valeurs chiffrées |
+| Événement | `MatchEvent` | Fait ponctuel annoncé aux joueurs |
+| Système | `GameSystem` | Une règle du jeu, exécutée à chaque pas de la simulation |
+| Client | `MatchClient` | Lien entre l'affichage d'un joueur et l'hôte |
+| Configuration de partie | `MatchConfig` | Choix faits avant le départ : civilisations, départs, score à atteindre |
