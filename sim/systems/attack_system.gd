@@ -49,6 +49,10 @@ func tick(state: Match, _delta: float) -> void:
 			ship.attack_target_id = 0
 			ship.has_destination = false
 			continue
+		if not FogOfWar.sees_ship(state, ship.owner_id, target):
+			# Il va jusqu'au dernier endroit où il a vu sa cible.
+			ship.attack_target_id = 0
+			continue
 		ship.has_destination = true
 		ship.destination = fighting_destination(state.balance, ship, target)
 

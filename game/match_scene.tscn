@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://game/ports/port_display.gd" id="9"]
 [ext_resource type="PackedScene" path="res://game/voyages/voyage_panel.tscn" id="10"]
 [ext_resource type="Script" path="res://game/voyages/voyage_markers.gd" id="11"]
+[ext_resource type="PackedScene" path="res://game/fog/fog_display.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://game/score/score_panel.tscn" id="12"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -53,8 +55,12 @@ script = ExtResource("9")
 [node name="VoyageMarkers" type="Node3D" parent="."]
 script = ExtResource("11")
 
+[node name="FogDisplay" parent="." instance=ExtResource("14")]
+
 [node name="Interface" type="CanvasLayer" parent="."]
 
 [node name="Selection" parent="Interface" instance=ExtResource("7")]
 
 [node name="VoyagePanel" parent="Interface" instance=ExtResource("10")]
+
+[node name="ScorePanel" parent="Interface" instance=ExtResource("12")]

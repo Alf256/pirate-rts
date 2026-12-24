@@ -33,7 +33,8 @@ func forward() -> Vector2:
 	return Vector2.from_angle(heading)
 
 
-## À appeler avant de donner un nouvel ordre au navire.
+## À appeler avant de donner un nouvel ordre au navire. Sert aussi à arrêter les
+## navires d'un joueur absent : tout ordre ajouté au navire doit s'annuler ici.
 func cancel_orders() -> void:
 	has_destination = false
 	attack_target_id = 0

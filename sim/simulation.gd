@@ -24,6 +24,8 @@ func _init(config: MatchConfig, balance: Balance = Balance.new()) -> void:
 
 ## Renvoie "" si l'ordre est accepté, sinon la raison du refus.
 func submit(player_id: int, order: Order) -> String:
+	if _state.is_over:
+		return "La partie est terminée"
 	if order == null or not _handlers.has(order.type):
 		return "Ordre inconnu"
 	if not _state.players.has(player_id):
@@ -31,6 +33,10 @@ func submit(player_id: int, order: Order) -> String:
 	for ship_id: int in order.ship_ids:
 		if not _state.ships.has(ship_id) or _state.ships[ship_id].owner_id != player_id:
 			return "Ce navire n'est pas à vous"
+	# Même réponse que pour un navire disparu : un refus ne doit rien révéler.
+	var target: Ship = _state.ships.get(order.target_id)
+	if target != null and not FogOfWar.sees_ship(_state, player_id, target):
+		return "Cible introuvable"
 	var handler: GameSystem = _handlers[order.type]
 	var rejection: String = handler.rejection_for(_state, player_id, order)
 	if rejection.is_empty():
@@ -38,18 +44,33 @@ func submit(player_id: int, order: Order) -> String:
 	return rejection
 
 
+## Les navires d'un joueur absent s'arrêtent. Leurs canons tirent toujours seuls.
+func set_absent(player_id: int, absent: bool) -> void:
+	_state.players[player_id].is_absent = absent
+	if absent:
+		for ship: Ship in _state.ships.values():
+			if ship.owner_id == player_id:
+				ship.cancel_orders()
+
+
 ## Avance par pas fixes et garde le reste pour l'appel suivant.
-## Renvoie le nombre de pas effectués.
+## Renvoie le nombre de pas effectués, 0 une fois la partie terminée.
 func advance(seconds: float) -> int:
 	_pending += seconds
 	# La marge évite qu'un arrondi fasse perdre un pas.
 	var steps: int = floori(_pending / STEP + 0.0001)
 	_pending = maxf(_pending - steps * STEP, 0.0)
-	for _step: int in steps:
+	for step: int in steps:
+		if _state.is_over:
+			return step
 		_state.time += STEP
 		for system: GameSystem in _systems:
 			system.tick(_state, STEP)
 	return steps
+
+
+func is_over() -> bool:
+	return _state.is_over
 
 
 func player_ids() -> Array[int]:

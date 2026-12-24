@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/fog/fog_display.gd" id="1"]
+[ext_resource type="Shader" path="res://game/fog/fog.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+render_priority = -100
+shader = ExtResource("2")
+
+[sub_resource type="QuadMesh" id="screen"]
+size = Vector2(2, 2)
+
+[node name="FogDisplay" type="MeshInstance3D"]
+material_override = SubResource("material")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("screen")
+script = ExtResource("1")

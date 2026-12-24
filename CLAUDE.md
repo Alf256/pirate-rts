@@ -27,6 +27,8 @@ Version de Godot : `scripts/godot.sh`. GdUnit4 6.2.3 est copié dans `addons/gdU
 
 Ajouter une règle : un `GameSystem` dans `sim/systems/`, une ligne dans `SystemRegistry`, un test qui passe par `Simulation`. Un nouvel ordre est un nouveau type déclaré par son système : `Order` garde la même forme. Un nouveau champ de `Ship` ou `Player` s'ajoute aussi à `to_dict` et `from_dict`, sinon le client ne le reçoit pas.
 
+Un navire caché ne doit jamais se deviner. Un événement qui donne la position d'un navire s'envoie à `FogOfWar.witnesses`, et un système qui suit un ennemi vérifie `FogOfWar.sees_ship`.
+
 ## Prendre une issue
 
 1. Chaque issue est assignée à la personne qui en est responsable : `Alf256`, `Nurtal` ou `TF22559`. Liste celles de la personne pour qui tu travailles : `gh issue list --label ready-for-agent --assignee <compte>`. Ne prends celle d'un autre que si ton responsable te le demande.

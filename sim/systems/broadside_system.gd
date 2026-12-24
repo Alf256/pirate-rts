@@ -32,7 +32,9 @@ func _work_flank(state: Match, ship: Ship, flank: Vector2, reload: float) -> flo
 		"target_id": target.id,
 		"from": ship.position,
 		"to": target.position,
-	}))
+	}), FogOfWar.witnesses(
+		state, [ship.position, target.position], [ship.owner_id, target.owner_id]
+	))
 	return state.balance.broadside_reload_time
 
 

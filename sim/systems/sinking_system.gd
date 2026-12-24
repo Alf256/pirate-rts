@@ -7,14 +7,17 @@ const SUNK: StringName = &"ship_sunk"
 
 
 func tick(state: Match, _delta: float) -> void:
-	for ship: Ship in state.ships.values():
-		if ship.hull > 0.0:
-			continue
-		state.ships.erase(ship.id)
+	var sunk: Array[Ship] = state.ships.values().filter(
+		func(ship: Ship) -> bool: return ship.hull <= 0.0
+	)
+	# Annoncés avant d'être retirés : ils comptent encore comme témoins.
+	for ship: Ship in sunk:
 		state.emit_event(MatchEvent.create(SUNK, {
 			"ship_id": ship.id,
 			"owner_id": ship.owner_id,
 			"faction": state.players[ship.owner_id].faction,
 			"position": ship.position,
 			"heading": ship.heading,
-		}))
+		}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
+	for ship: Ship in sunk:
+		state.ships.erase(ship.id)
