@@ -8,9 +8,9 @@ RTS naval multijoueur, Godot 4. Plusieurs agents travaillent ici en parallèle, 
 
 ## Prendre une issue
 
-1. Liste les issues libres : `gh issue list --label ready-for-agent --search "no:assignee"`.
+1. Chaque issue est assignée à la personne qui en est responsable : `Alf256`, `Nurtal` ou `TF22559`. Liste celles de la personne pour qui tu travailles : `gh issue list --label ready-for-agent --assignee <compte>`. Ne prends celle d'un autre que si ton responsable te le demande.
 2. Garde la première dont chaque issue de la section « Bloquée par » a sa PR fusionnée dans `main`.
-3. Réserve-la en poussant sa branche. Tous les agents peuvent partager le même compte GitHub : c'est la branche qui fait foi, pas l'assignation.
+3. Réserve-la en poussant sa branche. Tous les agents peuvent partager le même compte GitHub : c'est la branche qui indique qu'un agent y travaille ; l'assignation indique seulement le responsable.
 
    ```sh
    git fetch origin
@@ -18,7 +18,6 @@ RTS naval multijoueur, Godot 4. Plusieurs agents travaillent ici en parallèle, 
    cd ../pirate-rts-issue-<n>
    git commit --allow-empty -m "Réserve #<n> ($(uuidgen))"
    git push origin issue-<n>
-   gh issue edit <n> --add-assignee @me
    ```
 
    Push refusé : un autre agent a l'issue. Supprime ton worktree et ta branche locale, puis reviens à l'étape 1.
