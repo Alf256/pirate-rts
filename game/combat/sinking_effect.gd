@@ -8,7 +8,7 @@ const SPLASH_SCENE: PackedScene = preload("res://game/combat/splash_burst.tscn")
 const DEBRIS_SCENE: PackedScene = preload("res://game/combat/debris_burst.tscn")
 const SMOKE_COLOR: Color = Color(0.32, 0.29, 0.27)
 const DURATION: float = 3.5
-const DEPTH: float = 10.0
+const DEPTH: float = 10.0 * ModelScale.SHIP
 const ROLL: float = 1.1
 ## Le long de la coque, de la poupe à la proue.
 const SPLASH_PLACES: Array[float] = [-3.0, 2.5, 0.0]
@@ -47,7 +47,8 @@ func _ready() -> void:
 
 func _burst(scene: PackedScene, place: Vector3) -> CPUParticles3D:
 	var burst: CPUParticles3D = scene.instantiate()
-	burst.position = place
+	burst.position = place * ModelScale.SHIP
+	burst.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(burst)
 	burst.emitting = true
 	return burst

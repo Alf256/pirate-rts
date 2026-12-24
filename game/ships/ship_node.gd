@@ -29,12 +29,19 @@ var _shown_time: float = 0.0
 
 func _ready() -> void:
 	_cargo.add_child(_goods)
+	for part: Node3D in [_wake, $Cargo/Crates, _explorer]:
+		part.transform = part.transform.scaled(Vector3.ONE * ModelScale.SHIP)
+	SignScale.follow(self, [
+		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
+	])
+	SignScale.follow(_cargo, [_goods])
 
 
 func set_faction(faction: int) -> void:
 	if _model != null:
 		_model.queue_free()
 	_model = FactionModels.create(FactionModels.SHIPS[faction])
+	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
 
 

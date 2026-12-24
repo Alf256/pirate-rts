@@ -78,10 +78,31 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 - Les îles portent quatre ressources : bois (forêt), rhum (plantation de canne), or (mine) et fourrures (gibier).
 - Les gisements sont fixes, inépuisables et connus de tous dès le départ.
-- Un port exploite les gisements à moins de 60 unités, environ sept longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents.
+- Un port exploite les gisements à moins de 60 unités, environ 14 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents.
 - Chaque port de départ a du bois, du rhum, et soit de l'or, soit des fourrures.
 - Sélectionner un port montre les gisements à sa portée.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines et dauphins sont du décor. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
+
+### Îles et échelles
+
+- Une unité de carte vaut environ 10 mètres pour un navire. Les personnages et les bâtiments sont un peu plus grands que nature, pour rester lisibles.
+- La carte mesure 1 200 × 1 040 unités, soit 285 longueurs de navire d'ouest en est. La grande île du centre en fait 70 de long.
+- Chaque île a au moins une plaine plate et dégagée, où deux groupes de 50 soldats tiendraient face à face. Les armées elles-mêmes ne sont pas encore décidées.
+- Un port est entouré d'un bourg d'une quinzaine de maisons. Il est purement décoratif.
+- La caméra va d'un groupe de colons à une île entière. Les textes et les icônes gardent leur taille à l'écran.
+
+| Modèle | Mesure | Unités |
+| --- | --- | --- |
+| Blaireau | hauteur | 0,12 |
+| Mouton | hauteur | 0,3 |
+| Colon | hauteur | 0,5 |
+| Cerf, bois compris | hauteur | 0,7 |
+| Arbre | hauteur moyenne | 1,6 |
+| Maison | hauteur | 1,8 ou 2,1 |
+| Navire | longueur | 4,2 |
+| Quai d'un port | longueur | 7,4 |
+| Bourg | diamètre | 25 |
+| Plus petite île | largeur | 65 |
 
 ### Navires
 

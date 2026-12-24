@@ -16,6 +16,7 @@ func show_view(view: PlayerView) -> void:
 		if not _markers.has(voyage.ship.id):
 			var created: Node3D = MARKER_SCENE.instantiate()
 			add_child(created)
+			SignScale.follow(created, [created.get_node("Buoy"), created.get_node("Ring"), created.get_node("Label")])
 			_markers[voyage.ship.id] = created
 		var marker: Node3D = _markers[voyage.ship.id]
 		marker.position = MapSpace.to_scene(voyage.return_point)

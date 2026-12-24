@@ -17,7 +17,10 @@ func show_view(view: PlayerView) -> void:
 		if not _nodes.has(site.id):
 			var node: Node3D = SITE_SCENE.instantiate()
 			node.position = MapSpace.to_scene(site.position)
-			node.add_child(FactionModels.create(FactionModels.PORT_SITE))
+			var camp: Node3D = FactionModels.create(FactionModels.PORT_SITE)
+			camp.scale = Vector3.ONE * ModelScale.PORT
+			node.add_child(camp)
+			SignScale.follow(node, [node.get_node("Ring"), node.get_node("Label")])
 			add_child(node)
 			_nodes[site.id] = node
 		var label: Label3D = _nodes[site.id].get_node("Label")

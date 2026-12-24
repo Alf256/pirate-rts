@@ -8,6 +8,8 @@ signal changed(ship_ids: Array[int])
 const RING_SCENE: PackedScene = preload("res://game/selection/selection_ring.tscn")
 ## En dessous, un glissement de la souris reste un clic.
 const DRAG_THRESHOLD: float = 6.0
+## Le cercle suit le zoom : il signale un navire même vu de loin.
+const RING_SCALE: float = 0.8
 const CLICK_RADIUS: float = 28.0
 const FILL_COLOR: Color = Color(1.0, 0.9, 0.6, 0.12)
 const BORDER_COLOR: Color = Color(1.0, 0.9, 0.6, 0.9)
@@ -82,9 +84,13 @@ func _select(ship_ids: Array[int]) -> void:
 			_rings.erase(ship_id)
 	for ship_id: int in ship_ids:
 		if not _rings.has(ship_id):
-			var ring: Node3D = RING_SCENE.instantiate()
+			var ring := Node3D.new()
+			var circle: Node3D = RING_SCENE.instantiate()
+			circle.scale = Vector3.ONE * RING_SCALE
+			ring.add_child(circle)
 			_fleet.add_child(ring)
 			ring.global_position = _fleet.node_for(ship_id).global_position
+			SignScale.follow(ring, [circle])
 			_rings[ship_id] = ring
 	changed.emit(selected_ids())
 

@@ -1,7 +1,7 @@
 class_name Balance
 extends RefCounted
 ## Toutes les valeurs chiffrées du jeu. Les distances sont en unités de carte,
-## les durées en secondes. Un navire mesure environ 8 unités.
+## les durées en secondes. Un navire mesure environ 4 unités.
 ##
 ## « Repère » signale une valeur de départ que la spécification ne fixe pas.
 

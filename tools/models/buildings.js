@@ -53,7 +53,17 @@ function watchtower(b, style, faction) {
   tower(b, faction, style, [0, 0], faction !== 'french');
 }
 
-const KINDS = { warehouse, shipyard, tower: watchtower };
+/** Maisons de la ville, posées à même le sol, qui commence à GROUND. */
+function townHouse(b, style, faction, size) {
+  b.at(0, -GROUND, 0, 0, () => {
+    house(b, style, [0, 0], size, { hipped: faction === 'french' || faction === 'spanish' });
+  });
+}
+
+const cottage = (b, style, faction) => townHouse(b, style, faction, { w: 3, h: 1.9, d: 2.1 });
+const manor = (b, style, faction) => townHouse(b, style, faction, { w: 4, h: 2.3, d: 2.4 });
+
+const KINDS = { warehouse, shipyard, tower: watchtower, cottage, manor };
 
 export const buildings = Object.fromEntries(
   Object.entries(KINDS).flatMap(([kind, draw]) => Object.keys(STYLES).map((faction) => [

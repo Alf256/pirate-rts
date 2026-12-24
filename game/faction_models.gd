@@ -34,6 +34,24 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.PIRATE: preload("res://assets/models/building_tower_pirate.glb"),
 	},
 }
+const HOUSES: Dictionary[int, Array] = {
+	Faction.ENGLISH: [
+		preload("res://assets/models/building_cottage_english.glb"),
+		preload("res://assets/models/building_manor_english.glb"),
+	],
+	Faction.FRENCH: [
+		preload("res://assets/models/building_cottage_french.glb"),
+		preload("res://assets/models/building_manor_french.glb"),
+	],
+	Faction.SPANISH: [
+		preload("res://assets/models/building_cottage_spanish.glb"),
+		preload("res://assets/models/building_manor_spanish.glb"),
+	],
+	Faction.PIRATE: [
+		preload("res://assets/models/building_cottage_pirate.glb"),
+		preload("res://assets/models/building_manor_pirate.glb"),
+	],
+}
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
 ## gardent leur propre matériau.

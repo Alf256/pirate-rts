@@ -26,6 +26,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines et dauphins ; sans effet sur les règles |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord ; une par navire au maximum |
 | Ressource | `Goods` | Ce que donnent les îles : `WOOD` (bois), `RUM` (rhum), `GOLD` (or) ou `FURS` (fourrures) |
+| Plaine | `Plain` | Terrain plat et dégagé d'une île, assez grand pour de futures armées |
+| Bourg | `Town` | Maisons autour d'un port ; un décor, sans effet sur les règles |
 | Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : forêt, plantation, mine ou gibier |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
