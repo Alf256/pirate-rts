@@ -16,7 +16,9 @@ permissions:
 
 concurrency:
   group: windows-${{ github.ref }}
-  cancel-in-progress: true
+  # Dans main, une publication interrompue pourrait laisser la page sans fichier.
+  # GitHub garde en attente la fusion la plus récente et saute les autres.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   export:
@@ -80,10 +82,10 @@ jobs:
       # remplace le fichier précédent.
       - run: |
           notes="Dernière version jouable, commit ${GITHUB_SHA::7}. Guide : https://github.com/$GH_REPO/blob/main/docs/JOUER.md"
-          if gh release view derniere-version >/dev/null 2>&1; then
-            gh release edit derniere-version --notes "$notes"
-          else
+          if ! gh release view derniere-version >/dev/null 2>&1; then
             gh release create derniere-version --prerelease --target "$GITHUB_SHA" \
               --title "Dernière version" --notes "$notes"
           fi
           gh release upload derniere-version LesFreresDeLaCote.exe --clobber
+          # Après l'envoi : la page n'annonce que ce qu'elle propose.
+          gh release edit derniere-version --notes "$notes"
