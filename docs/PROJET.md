@@ -1,4 +1,4 @@
-# Les Frères de la Côte (nom provisoire)
+# Les Frères de la Côte
 
 _Jeu RTS naval multijoueur._
 
@@ -53,24 +53,29 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 - Un joueur n'est jamais sans navire : s'il tombe à 0, un nouveau navire arrive d'Europe avec un explorateur.
 - **Victoire** : le premier qui atteint le score fixé avant la partie.
 
-## Questions ouvertes (à trancher avec Alf)
+### Réponses d'Alf (24/12/2026)
 
-1. Multijoueur en ligne (chacun chez soi) ou local (même écran / même réseau) ?
-2. Nombre de joueurs par partie : 2 à 4 (une civilisation chacun) ?
-3. Plateforme : navigateur PC, téléphone, les deux ?
-4. Vue : 2D vue du dessus, ou 3D cartoon ?
-5. Pirates : ont-ils des ports ? Comment obtiennent-ils de nouveaux navires ?
-6. L'Europe : un bord de la carte où les navires partent et reviennent après un temps ?
-7. Le titre « Les Frères de la Côte » est-il validé ?
+- **Multijoueur en ligne**, de **2 à 8 joueurs** par partie, façon Age of Empires.
+- **Jeu PC installé** (pas dans un navigateur).
+- **3D isométrique**, style cartoon.
+- **Pirates** : ils ont des ports. Ils ne coulent pas les navires : ils les **abordent** et les ajoutent à leur flotte.
+- **Europe** : un bord de la carte ; les navires y partent puis reviennent après un certain temps.
+- **Titre validé** : « Les Frères de la Côte ».
 
-## Technique (à décider après le cadrage)
+## Questions ouvertes
+
+1. Pirates : comment gagnent-ils des points, à chaque navire abordé ? Que deviennent la cargaison et l'équipage ?
+2. Moteur de jeu : Godot 4 recommandé (voir ci-dessous), à valider.
+
+## Technique
 
 - Dépôt GitHub : github.com/Alf256/pirate-rts (privé).
-- Hébergement : probablement Cloudflare Workers, comme ses autres projets (déploiement auto depuis `main`).
-- Moteur et serveur multijoueur : à choisir selon les réponses ci-dessus.
+- Moteur recommandé : **Godot 4** (gratuit, open source, export Windows, 3D et multijoueur intégrés).
+- Multijoueur : un joueur héberge la partie, les autres le rejoignent (gratuit, sans serveur payant). Façon de se connecter à préciser (Tailscale, redirection de port ou relais gratuit).
+- Distribution : un .exe Windows (par exemple via GitHub Releases ou itch.io, gratuits).
 
 ## Prochaines étapes
 
-1. Alf répond aux questions ouvertes (source : Google Doc « Dev RTS » sur son Drive, lié dans Notion page « DEV RTS »).
-2. Aperçus visuels de style à choisir.
+1. Aperçus visuels du style cartoon isométrique, à choisir par Alf.
+2. Valider le moteur et les points des pirates.
 3. Spécification détaillée du premier prototype jouable.
