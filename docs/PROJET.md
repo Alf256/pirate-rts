@@ -80,4 +80,3 @@ Aucune pour le cadrage. Les réglages (coûts, points, durée des parties) se d�
 ## Prochaines étapes
 
 1. Spécification du premier prototype jouable (skill to-spec), puis découpage en tâches (to-tickets).
-3. Spécification détaillée du premier prototype jouable.
