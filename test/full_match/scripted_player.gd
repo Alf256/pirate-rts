@@ -85,7 +85,9 @@ func _build(view: PlayerView) -> void:
 ## Les autres travaillent pour l'exportation.
 func _assign_settlers() -> void:
 	var view: PlayerView = _view()
-	var lacking: Dictionary[int, int] = _missing() if view.has_fleet_room() else {}
+	var lacking: Dictionary[int, int] = {}
+	if view.has_fleet_room():
+		lacking = _missing()
 	var index: int = 0
 	for unit: Settlers in view.settlers.values():
 		if unit.owner_id != _player_id:
