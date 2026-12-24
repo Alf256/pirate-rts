@@ -18,14 +18,20 @@ const REFUSAL_DELAY: float = 1.0
 const MAX_CONNECTIONS: int = 8
 const MAX_VIEW_BYTES: int = 1 << 20
 
-## Modifiable par les tests seulement.
+## Modifiables par les tests seulement.
 var version: String = GameVersion.current()
+var rejoin_tokens := RejoinTokens.new("user://rejoin_tokens.cfg")
+
+## Dernière adresse essayée, à proposer pour revenir.
+var last_address: String = ""
 
 var _lobby: Lobby
 var _host: MatchHost
 var _client: MatchClient
 ## Joueur de la partie associé à chaque connexion ; rempli chez l'hôte au départ.
 var _player_ids: Dictionary[int, int] = {}
+## Joueur que chaque jeton permet de reprendre ; rempli chez l'hôte au départ.
+var _tokens: Dictionary[String, int] = {}
 ## Distingue les sessions successives pour ignorer les minuteurs périmés.
 var _session: int = 0
 
@@ -34,6 +40,8 @@ func _ready() -> void:
 	# Les versions se comparent avant tout appel distant : entre deux versions
 	# différentes, ces appels pourraient échouer sans explication.
 	var api: SceneMultiplayer = multiplayer
+	# Les invités ne parlent qu'à l'hôte : il n'a rien à relayer entre eux.
+	api.server_relay = false
 	api.auth_callback = _on_version_received
 	api.peer_authenticating.connect(_on_peer_authenticating)
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -70,10 +78,11 @@ func join(address: String, port: int = PORT, timeout: float = CONNECT_TIMEOUT) -
 	if peer.create_client(address, port) != OK:
 		return "Impossible de se connecter à cette adresse."
 	multiplayer.multiplayer_peer = peer
+	last_address = address
 	var session: int = _session
 	get_tree().create_timer(timeout).timeout.connect(
 		func() -> void:
-			if session == _session and _lobby == null:
+			if session == _session and _lobby == null and _client == null:
 				_on_connection_failed()
 	)
 	return ""
@@ -115,7 +124,7 @@ func start_match() -> void:
 	_host.view_ready.connect(_on_view_ready)
 	_host.event_ready.connect(_on_event_ready)
 	for peer_id: int in _remote_players():
-		_receive_start.rpc_id(peer_id)
+		_receive_start.rpc_id(peer_id, _new_token(_player_ids[peer_id]))
 	_open_match(LocalMatchClient.new(_host, _player_ids[HOST_PEER]))
 	# L'hôte vient en dernier : il publie la première vue dès son arrivée.
 	add_child(_host)
@@ -136,6 +145,12 @@ func _on_version_received(peer_id: int, data: PackedByteArray) -> void:
 			"L'hôte a la version %s et vous la version %s. Prenez le même fichier."
 			% [other.left(40), version]
 		)
+
+
+## Une machine disparue sans prévenir est détectée en 5 à 10 secondes.
+func _detect_loss_quickly(peer_id: int) -> void:
+	var peer: ENetMultiplayerPeer = multiplayer.multiplayer_peer
+	peer.get_peer(peer_id).set_timeout(32, 5000, 10000)
 
 
 func _open_match(client: MatchClient) -> void:
@@ -161,21 +176,66 @@ func _close() -> void:
 	_client = null
 	_lobby = null
 	_player_ids.clear()
+	_tokens.clear()
 
 
 #region Chez l'hôte
 
 
 func _on_peer_connected(peer_id: int) -> void:
-	if not is_host():
+	if is_host():
+		_detect_loss_quickly(peer_id)
+
+
+## Premier message d'un invité. Ses jetons lui rendent sa place si la partie a
+## commencé.
+@rpc("any_peer", "call_remote", "reliable")
+func _request_entry(tokens: PackedStringArray) -> void:
+	var peer_id: int = multiplayer.get_remote_sender_id()
+	if not is_host() or _player_ids.has(peer_id) or _lobby.factions.has(peer_id):
 		return
 	if _host != null:
-		_refuse(peer_id, "La partie a déjà commencé.")
+		var token: String = _usable_token(tokens)
+		if token.is_empty():
+			_refuse(peer_id, "La partie a déjà commencé.")
+		else:
+			_give_place_back(peer_id, token)
 	elif _lobby.is_full():
 		_refuse(peer_id, "Le salon est complet.")
 	else:
 		_lobby.add_peer(peer_id)
 		_share_lobby()
+
+
+func _new_token(player_id: int) -> String:
+	var token: String = Crypto.new().generate_random_bytes(16).hex_encode()
+	_tokens[token] = player_id
+	return token
+
+
+## Préfère la place d'un absent. À défaut, celle d'un joueur encore connecté :
+## l'hôte met quelques secondes à remarquer une coupure.
+func _usable_token(tokens: PackedStringArray) -> String:
+	var fallback: String = ""
+	for token: String in tokens:
+		if not _tokens.has(token):
+			continue
+		if _tokens[token] not in _player_ids.values():
+			return token
+		if fallback.is_empty():
+			fallback = token
+	return fallback
+
+
+func _give_place_back(peer_id: int, token: String) -> void:
+	var player_id: int = _tokens[token]
+	var previous: Variant = _player_ids.find_key(player_id)
+	if previous != null:
+		_player_ids.erase(previous)
+		multiplayer.multiplayer_peer.disconnect_peer(previous)
+	_player_ids[peer_id] = player_id
+	_host.set_absent(player_id, false)
+	_receive_start.rpc_id(peer_id, token)
 
 
 ## L'invité se déconnecte en recevant la raison ; sinon l'hôte le fait.
@@ -192,8 +252,10 @@ func _refuse(peer_id: int, reason: String) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	if not is_host():
 		return
-	_player_ids.erase(peer_id)
-	if _host == null and _lobby.factions.has(peer_id):
+	if _host != null and _player_ids.has(peer_id):
+		_host.set_absent(_player_ids[peer_id], true)
+		_player_ids.erase(peer_id)
+	elif _host == null and _lobby.factions.has(peer_id):
 		_lobby.remove_peer(peer_id)
 		_share_lobby()
 
@@ -256,9 +318,8 @@ func _request_order(data: Dictionary) -> void:
 
 
 func _on_connected_to_server() -> void:
-	# Un hôte disparu sans prévenir est détecté en 5 à 10 secondes.
-	var peer: ENetMultiplayerPeer = multiplayer.multiplayer_peer
-	peer.get_peer(HOST_PEER).set_timeout(32, 5000, 10000)
+	_detect_loss_quickly(HOST_PEER)
+	_request_entry.rpc_id(HOST_PEER, rejoin_tokens.for_address(last_address))
 
 
 func _on_connection_failed() -> void:
@@ -266,7 +327,10 @@ func _on_connection_failed() -> void:
 
 
 func _on_server_disconnected() -> void:
-	_end.call_deferred("L'hôte a quitté la partie.")
+	var reason: String = "L'hôte a quitté la partie, ou la connexion est coupée."
+	if _client != null:
+		reason += " Rejoignez la même adresse pour reprendre votre place."
+	_end.call_deferred(reason)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -281,7 +345,8 @@ func _receive_lobby(data: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_start() -> void:
+func _receive_start(token: String) -> void:
+	rejoin_tokens.remember(last_address, token)
 	var client := RemoteMatchClient.new()
 	client.order_sent.connect(
 		func(data: Dictionary) -> void: _request_order.rpc_id(HOST_PEER, data)

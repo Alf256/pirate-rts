@@ -31,6 +31,13 @@ func larboard() -> Vector2:
 	return forward().orthogonal()
 
 
+## Annule tous les ordres en cours. Un ordre ajouté au navire s'annule aussi ici.
+func cancel_orders() -> void:
+	has_destination = false
+	route.clear()
+	attack_target_id = 0
+
+
 ## Un adversaire ne reçoit ni la destination ni la cible du navire.
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
