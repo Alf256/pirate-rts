@@ -53,6 +53,7 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 	ship.heading = rotate_toward(ship.heading, to_target.angle(), balance.ship_turn_rate * delta)
 	var alignment: float = ship.forward().dot(to_target.normalized())
 	var speed: float = balance.ship_speed * maxf(alignment, MIN_TURNING_SPEED)
+	speed *= 1.0 + balance.ship_speed_per_level * (ship.level - 1)
 	if ship.has_cargo:
 		speed *= balance.loaded_speed_factor
 	speed *= StormSystem.speed_factor(state, ship.position)

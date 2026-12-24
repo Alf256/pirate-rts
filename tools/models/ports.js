@@ -3,7 +3,7 @@ import { Builder, clothRegion, fitUv } from './builder.js';
 import { random } from './shared.js';
 
 /** +X regarde la mer. Les cotes sont en mètres de maquette, multipliées par SCALE. */
-const SCALE = 1.45;
+const SCALE = 1.2;
 const GROUND = 1.65;
 const PIER = 1;
 
