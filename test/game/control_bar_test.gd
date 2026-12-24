@@ -107,8 +107,8 @@ func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 	(settlers.row_for(units[1]).get_node("Name") as Button).pressed.emit()
 	tower.pressed.emit()
 	assert_int(_client.orders[-1].target_id).is_equal(units[1])
-	for unit_id: int in units:
-		_state.settlers[unit_id].building = Building.WAREHOUSE
+	_state.settlers[units[0]].building = Building.WAREHOUSE
+	_state.settlers[units[1]].building = Building.SHIPYARD
 	_show()
 	assert_bool(tower.disabled).is_true()
 	assert_str(tower.tooltip_text).contains("travaillent déjà")

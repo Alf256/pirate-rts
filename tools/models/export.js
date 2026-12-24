@@ -3,6 +3,7 @@ import { animals } from './animals.js';
 import { buildings } from './buildings.js';
 import { deposits } from './deposits.js';
 import { nature } from './nature.js';
+import { people } from './people.js';
 import { ports } from './ports.js';
 import { ships } from './ships.js';
 import { textures } from './textures.js';
@@ -25,4 +26,4 @@ window.exportModel = async (name) => {
   return { data: btoa(text), triangles };
 };
 window.exportTexture = (name, type) => textures[name]().toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...buildings, ...deposits, ...nature, ...ports, ...ships };
+window.models = { ...animals, ...buildings, ...deposits, ...nature, ...people, ...ports, ...ships };

@@ -15,11 +15,14 @@ var _nodes: Dictionary[int, SettlersNode] = {}
 ## Dernier point du sentier de chaque unité.
 var _trails: Dictionary[int, Vector2] = {}
 var _ground: Callable
+var _worksite: Callable
 
 
-## `ground` donne la hauteur du sol en un point de la carte.
-func setup(ground: Callable) -> void:
+## `ground` donne la hauteur du sol en un point de la carte, et `worksite` la place
+## où des colons occupés travaillent.
+func setup(ground: Callable, worksite: Callable) -> void:
 	_ground = ground
+	_worksite = worksite
 
 
 func show_view(view: PlayerView) -> void:
@@ -39,7 +42,10 @@ func show_view(view: PlayerView) -> void:
 			_nodes[settlers.id] = node
 			_trails[settlers.id] = settlers.position
 		var is_home: bool = settlers.position == view.ports[settlers.port_id].position
-		_nodes[settlers.id].show_state(place, settlers.carried, is_home)
+		if is_home and settlers.is_busy():
+			_nodes[settlers.id].show_work(_worksite.call(settlers) as Transform3D)
+		else:
+			_nodes[settlers.id].show_state(place, settlers.carried, is_home)
 		_clear_trail(settlers)
 
 

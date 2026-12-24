@@ -21,8 +21,11 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 
 	var unit: Settlers = simulation.view_for(1).settlers.values()[0]
 	var shown: SettlersNode = (scene.get_node("SettlersDisplay") as SettlersDisplay).node_for(unit.id)
-	assert_int(shown.get_node("Figures").get_child_count()).is_equal(4)
+	var figures: Array[Node] = shown.get_node("Figures").find_children("*", "MeshInstance3D", true, false)
+	assert_int(figures.size()).is_equal(4)
 	assert_bool((shown.get_node("Figures") as Node3D).visible).is_true()
+	var walk: float = (figures[0] as MeshInstance3D).get_instance_shader_parameter(&"walk")
+	assert_float(walk).is_greater(0.0)
 	assert_float(shown.position.z).is_greater(0.5)
 
 	var panel: SettlersPanel = scene.get_node("Interface/ControlBar/%SettlersPanel")
@@ -41,3 +44,30 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 	)
 	(scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(0)
 	assert_bool(panel.visible).is_false()
+
+
+func test_busy_settlers_are_shown_at_work_beside_their_building_site() -> void:
+	var simulation := Simulation.new(
+		MatchConfig.create([Faction.FRENCH], [Vector2(-60, 0)], 1000, SeaMap.open_sea(), [Vector2.ZERO])
+	)
+	var host := MatchHost.new(simulation)
+	var client := LocalMatchClient.new(host, 1)
+	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	scene.setup(client, SeaMap.open_sea())
+	var root: Node = auto_free(Node.new())
+	for node: Node in [client, scene, host]:
+		root.add_child(node)
+	add_child(root)
+	await await_millis(100)
+	var unit: Settlers = simulation.view_for(1).settlers.values()[0]
+	var shown: SettlersNode = (scene.get_node("SettlersDisplay") as SettlersDisplay).node_for(unit.id)
+	assert_bool(shown.is_working()).is_false()
+
+	client.send_order(ClearingSystem.clear_order(unit.id))
+	await await_millis(800)
+	assert_bool(shown.is_working()).is_true()
+	assert_bool((shown.get_node("Figures") as Node3D).visible).is_true()
+	assert_float(shown.position.length()).is_greater(3.0)
+	simulation.advance(Balance.new().clearing_time + 1.0)
+	await await_millis(200)
+	assert_bool(shown.is_working()).is_false()

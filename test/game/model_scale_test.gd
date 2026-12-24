@@ -7,27 +7,27 @@ const TOLERANCE: float = 0.15
 const DEER_MODEL: PackedScene = preload("res://assets/models/deer.glb")
 const SHEEP_MODEL: PackedScene = preload("res://assets/models/sheep.glb")
 const BADGER_MODEL: PackedScene = preload("res://assets/models/badger.glb")
-const SETTLER_MODEL: PackedScene = preload("res://game/settlers/settler.tscn")
+const SETTLERS_MODEL: PackedScene = preload("res://assets/models/settlers_english.glb")
 
 
 func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	for faction: int in FactionModels.SHIPS:
 		_assert_size(_length(FactionModels.SHIPS[faction], ModelScale.SHIP), 4.2)
 		_assert_size(_length(FactionModels.PORTS[faction], ModelScale.PORT), 7.4)
-		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.HOUSE), 1.8)
-		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.HOUSE), 2.1)
+		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.HOUSE), 2.2)
+		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.HOUSE), 2.2)
 	_assert_size(_height(Vegetation.MODELS[&"palm"], 1.0), 2.0)
 	_assert_size(_height(Vegetation.MODELS[&"jungle_tree"], 1.0), 2.4)
 	_assert_size(_height(Vegetation.MODELS[&"kapok"], 1.0), 3.7)
 	_assert_size(_height(DEER_MODEL, ModelScale.DEER), 0.7)
-	_assert_size(_height(SETTLER_MODEL, ModelScale.SETTLER), 0.5)
+	_assert_size(_height(SETTLERS_MODEL, ModelScale.SETTLER), 0.5)
 	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.3)
 	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.12)
 
 
 func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() -> void:
 	var sizes: Array[float] = [
-		_height(SETTLER_MODEL, ModelScale.SETTLER),
+		_height(SETTLERS_MODEL, ModelScale.SETTLER),
 		_height(DEER_MODEL, ModelScale.DEER),
 		_height(FactionModels.HOUSES[Faction.FRENCH][0], ModelScale.HOUSE),
 		_height(Vegetation.MODELS[&"jungle_tree"], 1.0),
@@ -59,6 +59,27 @@ func test_labels_keep_their_size_on_screen_when_zooming() -> void:
 	assert_float(label.position.y).is_equal_approx(10.0 / 3.0, 0.05)
 
 
+func test_signs_stay_above_the_model_when_zooming_in() -> void:
+	var viewport: SubViewport = auto_free(SubViewport.new())
+	var camera := Camera3D.new()
+	camera.size = SignScale.REFERENCE / 10.0
+	viewport.add_child(camera)
+	add_child(viewport)
+	var ship: ShipNode = load("res://game/ships/ship_node.tscn").instantiate()
+	viewport.add_child(ship)
+	ship.set_faction(Faction.FRENCH)
+	var port: PortNode = load("res://game/ports/port_node.tscn").instantiate()
+	viewport.add_child(port)
+	await await_millis(50)
+	var ship_top: float = _height(FactionModels.SHIPS[Faction.FRENCH], ModelScale.SHIP)
+	assert_float(ship.get_node("HullBar").position.y).is_greater(ship_top)
+	assert_float(ship.get_node("NameLabel").position.y).is_less(0.0)
+	for scene: PackedScene in FactionModels.PORTS.values():
+		assert_float(port.get_node("Label").position.y).is_greater(
+			_height(scene, ModelScale.PORT)
+		)
+
+
 func _assert_size(size: float, expected: float) -> void:
 	assert_float(size).is_between(expected * (1.0 - TOLERANCE), expected * (1.0 + TOLERANCE))
 
@@ -78,8 +99,9 @@ func _length(model: PackedScene, scale: float) -> float:
 	return maxf(size.x, size.z)
 
 
+## Au-dessus du sol : les fondations et les racines ne comptent pas.
 func _height(model: PackedScene, scale: float) -> float:
-	return _box(model).size.y * scale
+	return _box(model).end.y * scale
 
 
 func _box(model: PackedScene) -> AABB:

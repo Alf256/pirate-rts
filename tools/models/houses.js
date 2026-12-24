@@ -1,0 +1,375 @@
+import * as THREE from 'three';
+import { awning, banner, lantern, pot, sacks } from './props.js';
+import { chimney, dormer, gableRoof, hipRoof, mansardRoof } from './roofs.js';
+import { random } from './shared.js';
+
+/** Matières de chaque civilisation. */
+export const STYLES = {
+  english: {
+    faction: 'english', ground: 'stone', wall: 'plaster', roof: 'redRoof', trim: 'darkPlanks', frame: 'darkPlanks',
+    tower: 'stone', door: 'darkPlanks', grow: 0.13,
+  },
+  french: {
+    faction: 'french', ground: 'paleStone', wall: 'whitePlaster', roof: 'blueRoof', trim: 'pale', frame: 'pale',
+    tower: 'paleStone', door: 'paleStone', grow: 0,
+  },
+  spanish: {
+    faction: 'spanish', ground: 'paleStone', wall: 'ochrePlaster', roof: 'orangeRoof', trim: 'darkPlanks',
+    frame: 'paleStone', tower: 'paleStone', door: 'paleStone', grow: 0,
+  },
+  pirate: {
+    faction: 'pirate', ground: 'greyPlanks', wall: 'greyPlanks', roof: 'shingles', trim: 'darkPlanks',
+    frame: 'darkPlanks', tower: 'greyPlanks', door: 'darkPlanks', grow: 0, isBoarded: true,
+  },
+};
+
+const PLINTH = 0.16;
+const storeyHeight = (level) => (level ? 1.02 : 1.16);
+
+/** Dessine sur chaque mur : x vers la droite, y vers le haut, z vers le dehors. */
+export function onWalls(b, w, d, draw) {
+  const walls = [['front', 0, d / 2, 0, w], ['right', w / 2, 0, Math.PI / 2, d],
+    ['back', 0, -d / 2, Math.PI, w], ['left', -w / 2, 0, -Math.PI / 2, d]];
+  for (const [name, x, z, turn, length] of walls) b.at(x, 0, z, turn, () => draw(length, name));
+}
+
+/** Fenêtre centrée en (x, y), avec son cadre, son appui et ses volets ouverts. */
+export function windowAt(b, style, x, y, { w = 0.32, h = 0.46, hasShutters = true, flowers = 0 } = {}) {
+  b.picture('window', style.faction, w, h, x, y, 0.02);
+  for (const side of [-1, 1]) b.box(style.frame, [0.055, h + 0.06, 0.07], x + side * (w / 2 + 0.02), y, 0.02);
+  b.box(style.frame, [w + 0.14, 0.07, 0.09], x, y + h / 2 + 0.03, 0.03);
+  b.box(style.frame, [w + 0.2, 0.055, 0.15], x, y - h / 2 - 0.03, 0.06);
+  if (hasShutters) {
+    for (const side of [-1, 1]) {
+      b.at(x + side * (w / 2 + 0.05), y, 0.05, side * -0.28, () => {
+        b.box(style.trim === 'pale' ? 'blueShutter' : 'darkPlanks', [w * 0.52, h + 0.02, 0.025], side * w * 0.27, 0, 0);
+        b.picture('shutter', style.faction, w * 0.52, h + 0.02, side * w * 0.27, 0, 0.016);
+      });
+    }
+  }
+  if (flowers) {
+    b.box('darkPlanks', [w + 0.12, 0.1, 0.13], x, y - h / 2 - 0.02, 0.15);
+    const { range } = random(flowers * 53);
+    for (let i = 0; i < 6; i++) {
+      b.add(i % 3 ? 'flower' : 'leaf', new THREE.IcosahedronGeometry(0.055, 0),
+        x + (i / 5 - 0.5) * w * 1.1, y - h / 2 + range(0.05, 0.1), 0.15 + range(-0.03, 0.03));
+    }
+  }
+}
+
+/** Fenêtre ou porte au sommet arrondi : le cintre de pierre et son remplissage. */
+function archOver(b, tile, x, y, radius, fill) {
+  if (fill) {
+    b.add(fill, new THREE.CircleGeometry(radius, 8, 0, Math.PI), x, y, 0.025);
+  }
+  const stones = 7;
+  for (let i = 0; i < stones; i++) {
+    const angle = ((i + 0.5) / stones) * Math.PI;
+    b.box(tile, [0.09, (Math.PI * (radius + 0.05)) / stones - 0.012, i === 3 ? 0.13 : 0.09],
+      x + Math.cos(angle) * (radius + 0.04), y + Math.sin(angle) * (radius + 0.04), 0.03, 0, 0, angle);
+  }
+}
+
+export function doorAt(b, style, x, { w = 0.54, h = 1, hasLantern = true, isArched = false } = {}) {
+  b.picture('door', style.faction, w, h, x, h / 2 + 0.06, 0.025);
+  for (const side of [-1, 1]) b.box(style.door, [0.1, h + 0.06, 0.11], x + side * (w / 2 + 0.03), h / 2 + 0.05, 0.03);
+  if (isArched) archOver(b, style.door, x, h + 0.06, w / 2, 'darkPlanks');
+  else b.box(style.door, [w + 0.28, 0.12, 0.13], x, h + 0.12, 0.04);
+  b.box(style.ground === 'greyPlanks' ? 'planks' : 'paleStone', [w + 0.36, 0.1, 0.36], x, 0.03, 0.18);
+  if (hasLantern) {
+    b.box('iron', [0.03, 0.03, 0.18], x + w / 2 + 0.2, h + 0.02, 0.09);
+    lantern(b, x + w / 2 + 0.2, h - 0.12, 0.17);
+  }
+}
+
+/** Grande porte d'entrepôt, ses deux battants ouverts. */
+function barnDoorAt(b, style, x) {
+  const [w, h] = [0.88, 1];
+  b.box('shadow', [w, h, 0.03], x, h / 2 + 0.05, 0.02);
+  for (const side of [-1, 1]) {
+    b.box('darkPlanks', [0.1, h + 0.1, 0.12], x + side * (w / 2 + 0.04), h / 2 + 0.05, 0.04);
+    b.at(x + side * (w / 2 + 0.06), 0, 0.1, side * -0.5, () => {
+      b.sheet('planks', [0, 1, 2, 3].map((i) => [side * (i === 1 || i === 2 ? 1 : 0) * 0.42, 0.08 + (i > 1 ? h - 0.06 : 0), 0]), true);
+      b.box('planks', [0.42, h - 0.06, 0.04], side * 0.21, h / 2 + 0.05, -0.025);
+      for (const y of [0.2, h - 0.14]) b.box('darkPlanks', [0.42, 0.08, 0.03], side * 0.21, y, 0.01);
+      b.beam('darkPlanks', [side * 0.03, 0.24, 0.01], [side * 0.39, h - 0.18, 0.01], 0.07, 0.03);
+    });
+  }
+  b.box('darkPlanks', [w + 0.36, 0.13, 0.15], x, h + 0.12, 0.05);
+  sacks(b, x + 0.1, 0.05, 0.22, 0.6);
+}
+
+/** Milieu de chaque baie d'un mur. */
+function bays(length, spacing = 0.95) {
+  const count = Math.max(1, Math.round(length / spacing));
+  return Array.from({ length: count }, (_, i) => -length / 2 + ((i + 0.5) * length) / count);
+}
+
+/** Pans de bois : poteaux, sablières et écharpes. */
+function timbers(b, length, from, height, isUpper) {
+  const wood = 'darkPlanks';
+  for (const y of [0.05, height - 0.05]) b.box(wood, [length + 0.06, 0.1, 0.07], 0, from + y, 0.015);
+  const places = bays(length);
+  const gap = length / places.length;
+  for (let i = 0; i <= places.length; i++) {
+    b.box(wood, [i % places.length ? 0.075 : 0.12, height, 0.07], -length / 2 + i * gap, from + height / 2, 0.018);
+  }
+  if (!isUpper) return;
+  b.box(wood, [length, 0.065, 0.06], 0, from + 0.31, 0.015);
+  places.forEach((x, i) => {
+    const side = i < places.length / 2 ? 1 : -1;
+    const [a, c] = [x - side * gap * 0.46, x + side * gap * 0.46];
+    b.beam(wood, [a, from + 0.08, 0.012], [c, from + 0.3, 0.012], 0.05, 0.05);
+    if (i === 0 || i === places.length - 1) {
+      b.beam(wood, [a, from + height - 0.1, 0.012], [a + side * 0.17, from + 0.34, 0.012], 0.05, 0.05);
+    }
+  });
+}
+
+/** Chaînages d'angle, en pierres alternées. */
+function quoins(b, w, d, from, height) {
+  const count = Math.round(height / 0.21);
+  for (const x of [-1, 1]) {
+    for (const z of [-1, 1]) {
+      for (let i = 0; i < count; i++) {
+        const isLong = i % 2 === 0;
+        const [a, c] = isLong ? [0.3, 0.18] : [0.18, 0.3];
+        b.box('paleStone', [a, height / count - 0.018, c],
+          x * (w / 2 - a / 2 + 0.03), from + ((i + 0.5) * height) / count, z * (d / 2 - c / 2 + 0.03));
+      }
+    }
+  }
+}
+
+function band(b, tile, w, d, y, reach, height = 0.09) {
+  b.box(tile, [w + reach * 2, height, d + reach * 2], 0, y, 0);
+}
+
+const FLOORS = {
+  english(b, style, { w, d, from, height, level, hasDoor, door }) {
+    b.box(style.wall, [w, height, d], 0, from + height / 2, 0);
+    onWalls(b, w, d, (length, name) => {
+      timbers(b, length, from, height, level > 0);
+      bays(length).forEach((x, i, all) => {
+        if (hasDoor && name === 'front' && i === all.length >> 1) {
+          b.at(0, from - PLINTH, 0, 0, () => door(b, style, x));
+        } else {
+          windowAt(b, style, x, from + (level ? 0.63 : 0.66), { w: 0.3, h: level ? 0.44 : 0.46, hasShutters: !level, flowers: name === 'front' && level ? i + 1 : 0 });
+        }
+      });
+      if (level) {
+        // Bouts de solives sous l'encorbellement.
+        const count = Math.round(length / 0.36);
+        for (let i = 0; i <= count; i++) {
+          b.box('darkPlanks', [0.075, 0.1, 0.2], (i / count - 0.5) * (length - 0.1), from - 0.05, -0.04);
+        }
+      }
+    });
+  },
+  french(b, style, { w, d, from, height, level, hasDoor, door }) {
+    b.box(style.wall, [w, height, d], 0, from + height / 2, 0);
+    quoins(b, w, d, from, height);
+    if (level) band(b, 'paleStone', w, d, from, 0.05);
+    onWalls(b, w, d, (length, name) => bays(length).forEach((x, i, all) => {
+      if (hasDoor && name === 'front' && i === all.length >> 1) {
+        b.at(0, from - PLINTH, 0, 0, () => {
+          door(b, style, x, { w: 0.6, h: 1.02 });
+          if (door !== doorAt) return;
+          // Fronton.
+          b.sheet('paleStone', [[x - 0.46, 1.23, 0.1], [x + 0.46, 1.23, 0.1], [x, 1.42, 0.1]]);
+          for (const side of [-1, 1]) b.beam('pale', [x, 1.45, 0.07], [x + side * 0.5, 1.24, 0.07], 0.16, 0.05);
+        });
+      } else {
+        windowAt(b, style, x, from + height * 0.52, { w: 0.32, h: 0.6 });
+        b.box('paleStone', [0.09, 0.14, 0.12], x, from + height * 0.52 + 0.36, 0.04);
+      }
+    }));
+  },
+  spanish(b, style, { w, d, from, height, level, hasDoor, door }) {
+    b.box(style.wall, [w, height, d], 0, from + height / 2, 0);
+    if (level) band(b, 'paleStone', w, d, from, 0.035, 0.07);
+    onWalls(b, w, d, (length, name) => bays(length, 1.05).forEach((x, i, all) => {
+      const isMiddle = i === all.length >> 1;
+      if (hasDoor && name === 'front' && isMiddle) {
+        b.at(0, from - PLINTH, 0, 0, () => door(b, style, x, { w: 0.58, h: 0.88, isArched: true }));
+        return;
+      }
+      const isBalcony = level > 0 && name === 'front' && isMiddle;
+      const y = from + (isBalcony ? 0.44 : 0.52);
+      windowAt(b, style, x, y, { w: 0.34, h: isBalcony ? 0.74 : 0.44, hasShutters: level > 0 });
+      archOver(b, 'paleStone', x, y + (isBalcony ? 0.37 : 0.22), 0.17, 'glass');
+      if (isBalcony) balcony(b, x, from + 0.02);
+      else if (!level) {
+        // Grille de fer forgé.
+        for (const bar of [-0.1, 0, 0.1]) b.box('iron', [0.018, 0.5, 0.018], x + bar, y, 0.13);
+        for (const height_ of [-0.18, 0.16]) b.box('iron', [0.34, 0.018, 0.018], x, y + height_, 0.13);
+      }
+    }));
+  },
+  pirate(b, style, { w, d, from, height, level, hasDoor, door }) {
+    const { range } = random(Math.round(w * 100 + d * 10 + level));
+    onWalls(b, w, d, (length, name) => {
+      b.sheet(style.wall, [[-length / 2, from, 0], [length / 2, from, 0], [length / 2, from + height, 0], [-length / 2, from + height, 0]], true);
+      b.box('darkPlanks', [length + 0.2, 0.11, 0.09], 0, from + height - 0.05, 0.03, 0, 0, range(-0.012, 0.012));
+      if (level) b.box('darkPlanks', [length + 0.26, 0.11, 0.1], 0, from + 0.03, 0.03, 0, 0, range(-0.012, 0.012));
+      bays(length, 1.05).forEach((x, i, all) => {
+        if (hasDoor && name === 'front' && i === all.length >> 1) {
+          b.at(0, from - PLINTH, 0, 0, () => door(b, style, x));
+          return;
+        }
+        if (range(0, 1) < 0.72) {
+          const y = from + height * 0.55;
+          windowAt(b, style, x, y, { w: 0.34, h: 0.4, hasShutters: range(0, 1) < 0.5 });
+          if (range(0, 1) < 0.35) b.box('planks', [0.62, 0.1, 0.03], x, y, 0.08, 0, 0, range(-0.5, 0.5));
+        }
+        // Planches clouées par-dessus les trous.
+        for (let k = 0; k < 2; k++) {
+          b.box(k ? 'planks' : 'darkPlanks', [range(0.3, 0.6), 0.12, 0.03], x + range(-0.35, 0.35), from + range(0.12, height * 0.28), 0.02, 0, 0, range(-0.14, 0.14));
+        }
+      });
+    });
+    for (const x of [-1, 1]) {
+      for (const z of [-1, 1]) {
+        b.cylinder('darkPlanks', [0.075, 0.09, height + 0.16, 6], (x * w) / 2, from + height / 2, (z * d) / 2, range(-0.02, 0.02), 0, range(-0.02, 0.02));
+      }
+    }
+  },
+};
+
+/** Balcon de bois devant une porte-fenêtre. */
+function balcony(b, x, y, width = 1) {
+  b.box('darkPlanks', [width, 0.07, 0.46], x, y, 0.24);
+  for (const side of [-1, 1]) {
+    b.beam('darkPlanks', [x + side * width * 0.36, y - 0.3, 0.02], [x + side * width * 0.36, y - 0.03, 0.36], 0.06);
+    b.box('darkPlanks', [0.05, 0.4, 0.05], x + side * (width / 2 - 0.03), y + 0.22, 0.44);
+    b.box('darkPlanks', [0.05, 0.05, 0.44], x + side * (width / 2 - 0.03), y + 0.4, 0.24);
+  }
+  b.box('darkPlanks', [width, 0.05, 0.06], x, y + 0.4, 0.44);
+  for (let i = 0; i < 7; i++) b.box('darkPlanks', [0.03, 0.36, 0.03], x + (i / 6 - 0.5) * (width - 0.1), y + 0.2, 0.44);
+  b.box('redCloth', [0.34, 0.3, 0.02], x + 0.2, y + 0.24, 0.475);
+}
+
+const ROOFS = {
+  english(b, style, { w, d, y, options }) {
+    const roof = gableRoof(b, style, w, d, y, { pitch: 0.58 });
+    onWalls(b, w, d, (length, name) => {
+      if (name !== 'left' && name !== 'right') return;
+      const [top, half] = [y + roof.rise, length / 2];
+      b.box('darkPlanks', [0.08, roof.rise - 0.06, 0.06], 0, y + roof.rise / 2, 0.015);
+      b.box('darkPlanks', [length * 0.52, 0.07, 0.06], 0, y + roof.rise * 0.48, 0.015);
+      for (const side of [-1, 1]) {
+        b.beam('darkPlanks', [side * half * 0.62, y + 0.04, 0.012], [side * half * 0.2, y + roof.rise * 0.46, 0.012], 0.055, 0.05);
+      }
+      if (roof.rise > 0.9) windowAt(b, style, 0, y + roof.rise * 0.24, { w: 0.24, h: 0.26, hasShutters: false });
+      b.box('darkPlanks', [0.07, 0.4, 0.07], 0, top + 0.12, 0.26);
+    });
+    if (options.chimney) chimney(b, 'stone', -w * 0.27, y + 0.2, -d * 0.16, roof.ridge + 0.22);
+    if (options.dormers) {
+      for (const x of options.dormers) dormer(b, style, 'english', x, y + 0.14, d / 2 - 0.06);
+    }
+  },
+  french(b, style, { w, d, y, options }) {
+    for (const [reach, height, up] of [[0.08, 0.08, 0.03], [0.15, 0.07, 0.1]]) band(b, 'paleStone', w, d, y + up, reach, height);
+    if (options.isPlain) {
+      hipRoof(b, style, w, d, y + 0.12, { pitch: 0.44, over: 0.24 });
+      return;
+    }
+    const roof = mansardRoof(b, style, w, d, y + 0.16);
+    onWalls(b, w, d, (length, name) => {
+      const places = bays(length).filter((_, i, all) => name === 'front' || name === 'back' || all.length % 2 === 0 || i === all.length >> 1);
+      for (const x of places) dormer(b, style, 'french', x, y + 0.3, 0.02);
+    });
+    if (options.chimney) {
+      for (const side of [-1, 1]) chimney(b, 'paleStone', side * (w / 2 - 0.5), y + 0.7, -d * 0.1, roof.ridge + 0.22, 0.32);
+    }
+  },
+  spanish(b, style, { w, d, y, options }) {
+    onWalls(b, w, d, (length) => {
+      const count = Math.round(length / 0.4);
+      for (let i = 0; i < count; i++) {
+        b.cylinder('darkPlanks', [0.045, 0.045, 0.36, 5], ((i + 0.5) / count - 0.5) * length, y - 0.08, 0.12, Math.PI / 2);
+      }
+    });
+    const roof = hipRoof(b, style, w, d, y + 0.05, { pitch: 0.36, over: 0.34 });
+    if (options.chimney) chimney(b, 'whitePlaster', -w * 0.24, y + 0.1, -d * 0.14, roof.ridge + 0.26, 0.32);
+  },
+  pirate(b, style, { w, d, y, options }) {
+    const { range } = random(Math.round(w * 170 + d * 31));
+    const roof = gableRoof(b, style, w, d, y, { pitch: 0.56, over: 0.34 });
+    const lean = Math.atan2(roof.rise, d / 2);
+    // Morceaux de voile rouge et de planches cloués sur les bardeaux.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const z = range(0.2, 0.75) * (d / 2);
+        const [a, c] = [range(0.45, 0.85), range(0.4, 0.62)];
+        b.box(i ? 'greyPlanks' : 'wine', [a, 0.03, c],
+          range(-0.36, 0.36) * w, roof.heightAt(z) + 0.05 + i * 0.02, side * z, side * lean, range(-0.12, 0.12), 0);
+      }
+    }
+    // Perches croisées au bout du faîte.
+    for (const end of [-1, 1]) {
+      const x = end * (w / 2 + 0.34);
+      for (const side of [-1, 1]) {
+        b.beam('darkPlanks', [x, y + 0.1, side * (d / 2 + 0.2)], [x, roof.ridge + 0.34, -side * 0.2], 0.055);
+      }
+    }
+    if (options.chimney) chimney(b, 'stone', -w * 0.25, y + 0.2, -d * 0.16, roof.ridge + 0.2, 0.34);
+  },
+};
+
+/** Galerie d'arcades le long de +Z, son mur au point 0. */
+export function arcade(b, style, length, height, count) {
+  const outline = new THREE.Shape([[-length / 2, 0], [length / 2, 0], [length / 2, height], [-length / 2, height]]
+    .map((point) => new THREE.Vector2(...point)));
+  const gap = length / count;
+  const radius = gap / 2 - 0.13;
+  const spring = height - radius - 0.24;
+  for (let i = 0; i < count; i++) {
+    const x = -length / 2 + (i + 0.5) * gap;
+    const hole = new THREE.Path();
+    hole.moveTo(x - radius, 0.001);
+    hole.lineTo(x + radius, 0.001);
+    hole.lineTo(x + radius, spring);
+    hole.absarc(x, spring, radius, 0, Math.PI, false);
+    outline.holes.push(hole);
+    archOver(b, 'paleStone', x, spring, radius);
+  }
+  b.add(style.wall, new THREE.ExtrudeGeometry(outline, { depth: 0.16, bevelEnabled: false, curveSegments: 6 }), 0, 0, -0.14);
+  for (let i = 0; i <= count; i++) {
+    const x = -length / 2 + i * gap;
+    b.box('paleStone', [0.32, 0.16, 0.24], x, 0.08, -0.05);
+    b.box('paleStone', [0.32, 0.07, 0.24], x, spring - 0.02, -0.05);
+  }
+}
+
+/**
+ * Maison posée au niveau 0, sa porte vers +Z. `storeys` : nombre d'étages.
+ * `dress` ajoute auvent, pots et bannière devant la porte.
+ */
+export function house(b, style, { w, d, storeys = 2, hasDoor = true, isBarn = false, dress = 0, ...options }) {
+  const { faction } = style;
+  const tilt = faction === 'pirate' ? 0.022 : 0;
+  b.tilted([0, 0, 0], [tilt * 0.6, 0, tilt], () => {
+    b.box(faction === 'pirate' ? 'darkPlanks' : style.ground, [w + 0.12, 0.7, d + 0.12], 0, PLINTH - 0.35, 0);
+    let y = PLINTH;
+    let [width, depth] = [w, d];
+    for (let level = 0; level < storeys; level++) {
+      if (level) [width, depth] = [width + style.grow * 2, depth + style.grow * 2];
+      FLOORS[faction](b, style, {
+        w: width, d: depth, from: y, height: storeyHeight(level), level,
+        hasDoor: hasDoor && !level, door: isBarn ? barnDoorAt : doorAt,
+      });
+      y += storeyHeight(level);
+    }
+    ROOFS[faction](b, style, { w: width, d: depth, y, options });
+    if (!dress) return;
+    const door = bays(w, faction === 'spanish' || faction === 'pirate' ? 1.05 : 0.95);
+    const x = door[door.length >> 1];
+    const front = d / 2;
+    if (faction === 'english' || faction === 'pirate') awning(b, faction, x, 1.36, front + 0.02, 1.15, 0.62, 0.26);
+    if (faction !== 'pirate') {
+      for (const side of [-1, 1]) pot(b, x + side * 0.55, 0, front + 0.28, dress + side + 2);
+    }
+    if (dress > 1) b.at(0, 0, front + style.grow, 0, () => banner(b, faction, door[0] + 0.48, y - 0.12, 0.03, 0.4, 0.95));
+  });
+}

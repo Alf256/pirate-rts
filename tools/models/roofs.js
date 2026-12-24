@@ -1,0 +1,145 @@
+import * as THREE from 'three';
+
+/** Toits, cheminées et lucarnes. La pente suit toujours les tuiles. */
+
+const caps = (b, tile, from, to, radius = 0.075) => {
+  const [start, end] = [from, to].map((point) => new THREE.Vector3(...point));
+  const step = end.clone().sub(start);
+  const count = Math.max(2, Math.round(step.length() / 0.36));
+  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), step.clone().normalize());
+  for (let i = 0; i < count; i++) {
+    const piece = new THREE.CylinderGeometry(radius * 0.86, radius * 1.08, step.length() / count + 0.03, 6, 1, true)
+      .applyQuaternion(turn);
+    const middle = start.clone().addScaledVector(step, (i + 0.5) / count);
+    b.add(tile, piece, middle.x, middle.y, middle.z);
+  }
+};
+
+/**
+ * Toit à deux pans, faîte selon X, posé à la hauteur `y` d'un corps de `w` × `d`.
+ * Les pans s'adoucissent en bas, et l'avant-toit déborde de `over`.
+ */
+export function gableRoof(b, style, w, d, y, { pitch = 0.6, over = 0.26, wall = style.wall } = {}) {
+  const rise = d * pitch;
+  const slope = rise / (d / 2);
+  const half = w / 2 + over;
+  const line = (z) => y + rise + 0.09 - slope * z;
+  const out = d / 2 + over;
+  const profile = [[0, line(0)], [d * 0.34, line(d * 0.34)], [out, line(out) + over * slope * 0.5 + 0.03]];
+  const [, , [, eave]] = profile;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 2; i++) {
+      const [[z0, y0], [z1, y1]] = [profile[i], profile[i + 1]];
+      const at = (x, height, z) => [side * x, height, side * z];
+      b.sheet(style.roof, [at(-half, y1, z1), at(half, y1, z1), at(half, y0, z0), at(-half, y0, z0)]);
+      b.sheet('darkPlanks', [at(half, y1 - 0.07, z1), at(-half, y1 - 0.07, z1), at(-half, y0 - 0.07, z0), at(half, y0 - 0.07, z0)]);
+      for (const end of [-1, 1]) {
+        b.beam(style.trim, [end * half, y0 - 0.05, side * z0], [end * half, y1 - 0.05, side * z1], 0.07, 0.15);
+      }
+    }
+    b.box(style.trim, [half * 2, 0.08, 0.06], 0, eave - 0.05, side * out);
+    const count = Math.round((w + over) / 0.42);
+    for (let i = 0; i <= count; i++) {
+      b.box('darkPlanks', [0.06, 0.08, over + 0.1], (i / count - 0.5) * w, eave - 0.05, side * (d / 2 + over / 2 - 0.05), side * 0.3);
+    }
+    const end = side * (w / 2);
+    b.sheet(wall, [[end, y, side * (d / 2)], [end, y, -side * (d / 2)], [end, y + rise, 0]], style.isBoarded);
+  }
+  caps(b, style.roof, [-half - 0.02, line(0) + 0.01, 0], [half + 0.02, line(0) + 0.01, 0]);
+  return { rise, eave, ridge: line(0), heightAt: line };
+}
+
+/** Pans superposés : chaque étage est [demi-largeur, demi-profondeur, hauteur]. */
+export function tieredRoof(b, tile, levels, { cap = tile, soffit = 'darkPlanks' } = {}) {
+  const corner = ([x, z, y], [i, k]) => [i * x, y, k * z];
+  const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+  for (let level = 0; level + 1 < levels.length; level++) {
+    const [low, high] = [levels[level], levels[level + 1]];
+    corners.forEach((from, i) => {
+      const to = corners[(i + 1) % 4];
+      const face = [corner(low, from), corner(low, to), corner(high, to), corner(high, from)];
+      const [, , right, left] = face;
+      const isPoint = right.every((value, axis) => Math.abs(value - left[axis]) < 1e-4);
+      b.sheet(tile, isPoint ? face.slice(0, 3) : face);
+      caps(b, cap, corner(low, from), corner(high, from), 0.055);
+    });
+  }
+  const [x, z, y] = levels[0];
+  b.box(soffit, [x * 2 - 0.03, 0.07, z * 2 - 0.03], 0, y - 0.04, 0);
+  const [ridge, , top] = levels.at(-1);
+  if (ridge > 0.1) caps(b, cap, [-ridge, top + 0.02, 0], [ridge, top + 0.02, 0]);
+}
+
+/** Toit à quatre pans, faîte dans la longueur, avec un avant-toit adouci. */
+export function hipRoof(b, style, w, d, y, { pitch = 0.42, over = 0.3 } = {}) {
+  const rise = d * pitch;
+  const ridge = Math.max(0, (w - d) / 2);
+  const bend = 0.62;
+  tieredRoof(b, style.roof, [
+    [w / 2 + over, d / 2 + over, y - 0.02],
+    [ridge + (w / 2 - ridge) * bend, (d / 2) * bend, y + 0.02 + rise * (1 - bend) * 0.92],
+    [ridge, 0, y + rise],
+  ], { cap: style.ridge ?? style.roof });
+  return { rise, ridge: y + rise };
+}
+
+/** Comble à la française : brisis raide, terrasson presque plat. */
+export function mansardRoof(b, style, w, d, y, height = 0.92) {
+  const inner = [w / 2 - 0.2, d / 2 - 0.2];
+  tieredRoof(b, style.roof, [
+    [w / 2 + 0.2, d / 2 + 0.2, y],
+    [w / 2 + 0.02, d / 2 + 0.02, y + 0.22],
+    [...inner, y + height],
+    [Math.max(0, inner[0] - inner[1]), 0, y + height + d * 0.17],
+  ], { cap: style.ridge, soffit: 'paleStone' });
+  return { ridge: y + height + d * 0.17 };
+}
+
+/** Lucarne tournée vers +Z, dont le mur est au point donné. */
+export function dormer(b, style, faction, x, y, z, turn = 0) {
+  b.at(0, 0, 0, turn, () => {
+    const [w, h, depth] = [0.5, 0.5, 0.62];
+    b.box(style.wall, [w, h, depth], x, y + h / 2, z - depth / 2);
+    b.picture('window', faction, 0.26, 0.34, x, y + h * 0.5, z + 0.012);
+    for (const side of [-1, 1]) b.box(style.frame, [0.05, h, 0.05], x + side * 0.17, y + h / 2, z);
+    b.box(style.frame, [w, 0.05, 0.09], x, y + 0.04, z + 0.02);
+    const [top, half, front, back] = [y + h + 0.24, w / 2 + 0.09, z + 0.1, z - depth];
+    b.sheet(style.wall, [[x - w / 2, y + h, z], [x + w / 2, y + h, z], [x, y + h + 0.2, z]]);
+    b.sheet(style.roof, [[x + half, y + h - 0.04, front], [x + half, y + h - 0.04, back], [x, top, back], [x, top, front]]);
+    b.sheet(style.roof, [[x - half, y + h - 0.04, back], [x - half, y + h - 0.04, front], [x, top, front], [x, top, back]]);
+    for (const side of [-1, 1]) {
+      b.beam(style.trim, [x, top - 0.03, front], [x + side * half, y + h - 0.07, front], 0.04, 0.07);
+    }
+  });
+}
+
+/** Souche de cheminée, du point donné jusqu'à `top`. */
+export function chimney(b, tile, x, y, z, top, width = 0.36) {
+  b.box(tile, [width, top - y, width], x, (top + y) / 2, z);
+  b.box(tile, [width + 0.12, 0.09, width + 0.12], x, top - 0.12, z);
+  b.box('coal', [width * 0.75, 0.05, width * 0.75], x, top + 0.005, z);
+  for (const side of [-1, 1]) {
+    b.cylinder('terracotta', [0.055, 0.075, 0.2, 7], x + side * width * 0.22, top + 0.1, z);
+  }
+}
+
+/** Coupole sur son tambour, avec un épi doré. */
+export function dome(b, tile, x, y, z, radius) {
+  const profile = [[1.12, 0], [1, 0.12], [0.93, 0.42], [0.72, 0.72], [0.4, 0.94], [0.1, 1.04]];
+  const shell = new THREE.LatheGeometry(
+    profile.map(([r, h]) => new THREE.Vector2(r * radius, h * radius)), 12,
+  );
+  b.add(tile, shell, x, y, z);
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2;
+    for (let k = 1; k + 1 < profile.length; k++) {
+      const [from, to] = [profile[k], profile[k + 1]].map(([r, h]) => [
+        x + Math.cos(angle) * r * radius * 1.01, y + h * radius + 0.01, z + Math.sin(angle) * r * radius * 1.01,
+      ]);
+      b.beam(tile, from, to, 0.05, 0.05);
+    }
+  }
+  b.cylinder('gold', [0.07, 0.1, 0.12, 7], x, y + radius * 1.06, z);
+  b.cylinder('gold', [0.012, 0.03, 0.42, 5], x, y + radius * 1.06 + 0.25, z);
+  b.add('gold', new THREE.SphereGeometry(0.06, 6, 5), x, y + radius * 1.06 + 0.3, z);
+}

@@ -3,6 +3,8 @@ extends Node3D
 ## Port aux couleurs de sa civilisation. Son propriétaire y lit le
 ## stock et le temps avant la prochaine cargaison.
 
+## Du sol au sommet de la plus haute tour, dans le jeu.
+const MODEL_HEIGHT: float = 5.5
 const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
@@ -21,6 +23,9 @@ const STUMP_PLACES: Array[Vector3] = [
 	Vector3(-14.0, 0, 6.5), Vector3(-14.0, 0, -6.5),
 ]
 
+## Place de ceux qui bâtissent, côté terre du chantier.
+const WORKERS_PLACE: Vector3 = Vector3(-3.0, 0, 0)
+
 var _balance := Balance.new()
 var _faction: int
 ## Dans l'ordre où ils ont été bâtis.
@@ -28,6 +33,8 @@ var _buildings: Array[int] = []
 var _models: Array[Node3D] = []
 var _ground: Callable
 var _stumps: Array[Node3D] = []
+## Chantier de chaque unité de colons qui bâtit.
+var _sites: Dictionary[int, Node3D] = {}
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
@@ -42,7 +49,7 @@ var _stumps: Array[Node3D] = []
 
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.PORT
-	SignScale.follow(self, [_label, _stock, _level_label, _build_label])
+	SignScale.follow(self, [_label, _stock, _level_label, _build_label], MODEL_HEIGHT)
 	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 
@@ -93,11 +100,59 @@ func face(direction: Vector2, ground: Callable) -> void:
 		_stumps.append(stump)
 
 
-## Les maisons prennent les premières places, les souches se décalent.
+## Les maisons prennent les premières places, les souches se décalent. Un chantier
+## occupe déjà son terrain.
 func show_free_plots(count: int) -> void:
-	var houses: int = _buildings.count(Building.HOUSE)
+	count -= _sites.size()
+	var houses: int = _buildings.count(Building.HOUSE) + _planned(Building.HOUSE)
 	for index: int in _stumps.size():
 		_stumps[index].visible = index >= houses and index < houses + count
+
+
+## Un échafaudage à la place de chaque bâtiment en travaux.
+func show_worksites(settlers: Array[Settlers]) -> void:
+	var building: Array[int] = []
+	for unit: Settlers in settlers:
+		if not unit.is_building() or unit.is_travelling():
+			continue
+		building.append(unit.id)
+		if _sites.has(unit.id):
+			continue
+		var site: Node3D = FactionModels.create(FactionModels.BUILDING_SITE)
+		var copy: int = _buildings.count(unit.building) + _planned(unit.building)
+		site.position = BUILDING_PLACES[unit.building][copy]
+		site.set_meta(&"building", unit.building)
+		_body.add_child(site)
+		_stand_on_ground(site)
+		_sites[unit.id] = site
+	for settlers_id: int in _sites.keys():
+		if not building.has(settlers_id):
+			_sites[settlers_id].queue_free()
+			_sites.erase(settlers_id)
+
+
+## Place des colons au travail, leur axe +X vers l'ouvrage : le chantier, ou la
+## lisière de la forêt à la distance `edge` du port.
+func worksite(settlers: Settlers, edge: float) -> Transform3D:
+	var center: Vector3
+	var place: Vector3
+	if _sites.has(settlers.id):
+		center = _sites[settlers.id].global_position
+		place = _body.to_global(_sites[settlers.id].position + WORKERS_PLACE)
+	else:
+		# Chaque unité défriche de son côté.
+		var spot: Vector3 = STUMP_PLACES[settlers.id % STUMP_PLACES.size()]
+		center = _body.to_global(spot.normalized() * (edge + 1.0) / ModelScale.PORT)
+		place = center.move_toward(global_position, 1.2)
+	place.y = maxf(_ground.call(Vector2(place.x, place.z)) as float, 0.0)
+	var direction := Vector2(center.x - place.x, center.z - place.z)
+	return Transform3D(Basis(Vector3.UP, MapSpace.to_yaw(direction.angle())), place)
+
+
+func _planned(building: int) -> int:
+	return _sites.values().filter(
+		func(site: Node3D) -> bool: return site.get_meta(&"building") == building
+	).size()
 
 
 func _stand_on_ground(model: Node3D) -> void:

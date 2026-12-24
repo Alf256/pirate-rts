@@ -80,7 +80,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Maison, 2 par port au maximum | 2 bois, 1 rhum | Une unité de colons de plus dans ce port |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient que le bois. Un chantier ne s'annule pas.
-- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours.
+- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours : un échafaudage et ses colons au travail. Il les voit de même couper les arbres quand ils défrichent.
 
 ### Gisements
 
@@ -105,7 +105,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Mouton | hauteur | 0,3 |
 | Colon | hauteur | 0,5 |
 | Cerf, bois compris | hauteur | 0,7 |
-| Maison | hauteur | 1,8 ou 2,1 |
+| Maison | hauteur | 2,2 |
 | Palmier | hauteur moyenne | 2 |
 | Arbre de la forêt vierge | hauteur moyenne | 2,5 |
 | Fromager, le plus grand arbre | hauteur moyenne | 3,8 |

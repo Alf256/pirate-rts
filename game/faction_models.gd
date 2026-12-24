@@ -1,6 +1,6 @@
 class_name FactionModels
 extends RefCounted
-## Navires, ports et bâtiments de chaque civilisation, fabriqués par `tools/models`.
+## Navires, ports, bâtiments et colons de chaque civilisation, fabriqués par `tools/models`.
 
 const SHIPS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/ship_english.glb"),
@@ -53,6 +53,13 @@ const HOUSES: Dictionary[int, Array] = {
 		preload("res://assets/models/building_manor_pirate.glb"),
 	],
 }
+const SETTLERS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/settlers_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/settlers_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/settlers_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/settlers_pirate.glb"),
+}
+const BUILDING_SITE: PackedScene = preload("res://assets/models/building_site.glb")
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
 ## gardent leur propre matériau.
@@ -61,6 +68,7 @@ const MATERIALS: Dictionary[String, Material] = {
 	"hulls": preload("res://assets/models/hulls.tres"),
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
+	"people": preload("res://assets/models/people.tres"),
 }
 
 
