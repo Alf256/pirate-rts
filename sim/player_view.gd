@@ -9,6 +9,7 @@ var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
+var settlers: Dictionary[int, Settlers] = {}
 ## Visibles par tous, même à travers le brouillard.
 var storms: Dictionary[int, Storm] = {}
 ## Navires du joueur en Europe. Il ne voit pas ceux des autres.
@@ -32,6 +33,9 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 		if not FogOfWar.sees_founding(state, p_player_id, site):
 			copy.release()
 		view.port_sites[site.id] = copy
+	for unit: Settlers in state.settlers.values():
+		if unit.owner_id == p_player_id or FogOfWar.sees(state, p_player_id, unit.position):
+			view.settlers[unit.id] = Settlers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
 	for storm: Storm in state.storms.values():
 		view.storms[storm.id] = Storm.from_dict(storm.to_dict())
 	for voyage: Voyage in state.voyages.values():
@@ -53,6 +57,9 @@ func to_dict() -> Dictionary:
 	var port_sites_data: Array[Dictionary] = []
 	for site: PortSite in port_sites.values():
 		port_sites_data.append(site.to_dict())
+	var settlers_data: Array[Dictionary] = []
+	for unit: Settlers in settlers.values():
+		settlers_data.append(unit.to_dict(unit.owner_id == player_id))
 	var storms_data: Array[Dictionary] = []
 	for storm: Storm in storms.values():
 		storms_data.append(storm.to_dict())
@@ -67,6 +74,7 @@ func to_dict() -> Dictionary:
 		"ships": ships_data,
 		"ports": ports_data,
 		"port_sites": port_sites_data,
+		"settlers": settlers_data,
 		"storms": storms_data,
 		"voyages": voyages_data,
 	}
@@ -89,6 +97,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for site_data: Dictionary in data["port_sites"]:
 		var site: PortSite = PortSite.from_dict(site_data)
 		view.port_sites[site.id] = site
+	for settlers_data: Dictionary in data["settlers"]:
+		var unit: Settlers = Settlers.from_dict(settlers_data)
+		view.settlers[unit.id] = unit
 	for storm_data: Dictionary in data["storms"]:
 		var storm: Storm = Storm.from_dict(storm_data)
 		view.storms[storm.id] = storm
@@ -121,6 +132,12 @@ func fleet_places_used() -> int:
 
 func has_fleet_room() -> bool:
 	return fleet_places_used() < players[player_id].max_ships
+
+
+func settlers_of(port_id: int) -> Array[Settlers]:
+	return settlers.values().filter(
+		func(unit: Settlers) -> bool: return unit.port_id == port_id
+	)
 
 
 func own_ports() -> Array[Port]:

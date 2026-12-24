@@ -11,8 +11,8 @@ func test_every_goods_has_its_own_icon() -> void:
 		assert_int(GoodsIcon.TEXTURES.values().count(texture)).is_equal(1)
 
 
-func test_only_a_merchant_owner_sees_the_stock_of_each_goods(
-	faction: int, visible: bool,
+func test_a_port_shows_the_stock_of_what_its_settlers_can_harvest(
+	faction: int, sees_rum: bool,
 	_test_parameters := [
 		[Faction.ENGLISH, true], [Faction.FRENCH, true],
 		[Faction.SPANISH, true], [Faction.PIRATE, false],
@@ -27,8 +27,8 @@ func test_only_a_merchant_owner_sees_the_stock_of_each_goods(
 	var view: PlayerView = simulation.view_for(1)
 	display.show_view(view)
 	var stock: StockDisplay = display.node_for(view.own_ports()[0].id).get_node("Stock")
-	for goods: int in [Goods.WOOD, Goods.RUM]:
-		assert_bool(stock.icon_for(goods) != null).is_equal(visible)
+	assert_object(stock.icon_for(Goods.WOOD)).is_not_null()
+	assert_bool(stock.icon_for(Goods.RUM) != null).is_equal(sees_rum)
 	assert_object(stock.icon_for(Goods.GOLD)).is_null()
 
 

@@ -52,7 +52,7 @@ func test_absent_player_keeps_receiving_cargo_but_loads_nothing() -> void:
 		ABSENT_ID, LoadingSystem.load_order([_ship(simulation).id], port.id, Goods.FURS)
 	)).is_empty()
 	simulation.set_absent(ABSENT_ID, true)
-	simulation.advance(balance.cargo_production_time + 1.0)
+	simulation.advance(balance.harvest_time + 1.0)
 	assert_bool(_ship(simulation).has_cargo).is_false()
 	assert_int(simulation.view_for(ABSENT_ID).own_ports()[0].stock_of(Goods.FURS)).is_equal(
 		balance.starting_stockpile + 1

@@ -74,7 +74,10 @@ func _describe(port: Port, goods: int) -> String:
 		return "sert à construire"
 	if port.stock_of(goods) > 0:
 		return "%d en stock" % port.stock_of(goods)
-	return "attendre la prochaine"
+	for unit: Settlers in _view.settlers_of(port.id):
+		if goods in [unit.goods, unit.trip_goods]:
+			return "attendre la prochaine"
+	return "aucun colon n'en récolte"
 
 
 func _choose(goods: int) -> void:

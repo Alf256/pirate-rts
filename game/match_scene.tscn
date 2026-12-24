@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://game/deposits/deposit_display.gd" id="deposit_display"]
 [ext_resource type="Script" path="res://game/wildlife/wildlife.gd" id="wildlife"]
 [ext_resource type="PackedScene" path="res://game/orders/loading_menu.tscn" id="loading_menu"]
+[ext_resource type="Script" path="res://game/settlers/settlers_display.gd" id="settlers_display"]
+[ext_resource type="PackedScene" path="res://game/settlers/settlers_panel.tscn" id="settlers_panel"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -71,6 +73,9 @@ script = ExtResource("8")
 [node name="PortDisplay" type="Node3D" parent="."]
 script = ExtResource("9")
 
+[node name="SettlersDisplay" type="Node3D" parent="."]
+script = ExtResource("settlers_display")
+
 [node name="PortSiteDisplay" type="Node3D" parent="."]
 script = ExtResource("13")
 
@@ -89,6 +94,8 @@ script = ExtResource("storms")
 [node name="PortPanel" parent="Interface" instance=ExtResource("port_panel")]
 
 [node name="ShipPanel" parent="Interface" instance=ExtResource("ship_panel")]
+
+[node name="SettlersPanel" parent="Interface" instance=ExtResource("settlers_panel")]
 
 [node name="LoadingMenu" parent="Interface" instance=ExtResource("loading_menu")]
 

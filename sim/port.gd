@@ -8,12 +8,10 @@ var position: Vector2
 ## Connue du propriétaire seul. Le niveau, à partir de 1, est visible par tous.
 var experience: int = 0
 var level: int = 1
-## Ressources des gisements à portée, dans l'ordre de `Goods`.
+## Ressources que ses colons peuvent récolter, dans l'ordre de `Goods`.
 var harvestable: Array[int] = []
 ## Cargaisons en attente, par ressource.
 var stockpile: Dictionary[int, int] = {}
-## Secondes avant la prochaine cargaison. Ne bouge pas quand rien n'est produit.
-var production_time_left: float = 0.0
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
 
@@ -41,15 +39,6 @@ func offered_goods() -> Array[int]:
 	)
 
 
-## Ressource à portée la moins stockée, ou NONE quand toutes atteignent la limite.
-func next_goods(limit: int) -> int:
-	var next: int = Goods.NONE
-	for goods: int in harvestable:
-		if stock_of(goods) < limit and (next == Goods.NONE or stock_of(goods) < stock_of(next)):
-			next = goods
-	return next
-
-
 func is_building() -> bool:
 	return build_time_left > 0.0
 
@@ -68,7 +57,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["experience"] = experience
 		data["harvestable"] = PackedInt64Array(harvestable)
 		data["stockpile"] = stockpile.duplicate()
-		data["production_time_left"] = production_time_left
 		data["build_time_left"] = build_time_left
 	return data
 
@@ -82,6 +70,5 @@ static func from_dict(data: Dictionary) -> Port:
 	port.experience = data.get("experience", 0)
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
-	port.production_time_left = data.get("production_time_left", 0.0)
 	port.build_time_left = data.get("build_time_left", 0.0)
 	return port

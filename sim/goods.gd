@@ -1,7 +1,7 @@
 class_name Goods
 extends RefCounted
-## Ressources des îles. L'ordre départage la production d'un port : à stock égal,
-## ce qui s'exporte passe avant.
+## Ressources des îles. Sans consigne, les colons d'un port récoltent la première
+## de cette liste qu'ils ont à portée : ce qui s'exporte passe avant.
 
 enum { GOLD, FURS, RUM, WOOD }
 

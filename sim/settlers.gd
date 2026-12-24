@@ -1,0 +1,49 @@
+class_name Settlers
+extends RefCounted
+## Groupe de 4 colons, qui agit comme une seule unité. Rattaché pour toujours à
+## un port, il y rapporte la ressource choisie par le joueur.
+
+var id: int
+var owner_id: int
+var port_id: int
+var position: Vector2
+## Ressource rapportée en ce moment, une valeur de `Goods`. Visible par tous.
+var carried: int = Goods.NONE
+## Ressource choisie, récoltée dès le prochain départ.
+var goods: int = Goods.NONE
+## Ressource du trajet en cours, ou NONE au port.
+var trip_goods: int = Goods.NONE
+## Secondes avant de rapporter cette ressource.
+var time_left: float = 0.0
+## Gisement du trajet en cours. Reste chez l'hôte.
+var deposit_position: Vector2
+
+
+func is_travelling() -> bool:
+	return trip_goods != Goods.NONE
+
+
+## Un adversaire voit les colons et ce qu'ils portent, pas leurs consignes.
+func to_dict(for_owner: bool) -> Dictionary:
+	var data: Dictionary = {
+		"id": id, "owner_id": owner_id, "port_id": port_id,
+		"position": position, "carried": carried,
+	}
+	if for_owner:
+		data["goods"] = goods
+		data["trip_goods"] = trip_goods
+		data["time_left"] = time_left
+	return data
+
+
+static func from_dict(data: Dictionary) -> Settlers:
+	var settlers := Settlers.new()
+	settlers.id = data["id"]
+	settlers.owner_id = data["owner_id"]
+	settlers.port_id = data["port_id"]
+	settlers.position = data["position"]
+	settlers.carried = data["carried"]
+	settlers.goods = data.get("goods", Goods.NONE)
+	settlers.trip_goods = data.get("trip_goods", Goods.NONE)
+	settlers.time_left = data.get("time_left", 0.0)
+	return settlers

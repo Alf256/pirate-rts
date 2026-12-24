@@ -50,7 +50,7 @@ Un officier, un marin, un soldat et un porteur par civilisation, et un équipage
 ## Comment se déroule une partie
 
 1. **Départ.** Chaque joueur a un port, un navire et un explorateur.
-2. **Production.** Chaque port marchand prépare une cargaison toutes les 4 minutes, à partir des gisements proches : or, fourrures, rhum ou bois. Le port de départ en a déjà une.
+2. **Production.** Les colons de chaque port rapportent une cargaison toutes les 4 minutes depuis le gisement choisi : or, fourrures, rhum ou bois. Le port de départ en a déjà une.
 3. **Export.** Un navire charge de l'or, des fourrures ou du rhum et part vers l'Europe, située au bord de la carte. Les points sont marqués à la sortie de la carte.
 4. **Retour.** Le navire revient après 60 secondes, à l'endroit choisi par le joueur, avec un nouvel explorateur à bord.
 5. **Expansion.** L'explorateur fonde un nouveau port, qui produit à son tour et construit des navires.
@@ -79,7 +79,7 @@ Les points servent à gagner, mais aussi à grandir : plus on en a, plus on peut
 | Navire abordé par les pirates | 50 |
 | Cargaison volée à bord de ce navire | 50 de plus |
 
-Avec ces valeurs, une partie sans attaque dure environ 28 minutes entre joueurs simulés, pour 30 visées. Reste à le vérifier entre vrais joueurs.
+Avec ces valeurs, une partie sans attaque dure environ 25 minutes entre joueurs simulés, pour 30 visées. Reste à le vérifier entre vrais joueurs.
 
 ## Combat et abordage
 
@@ -110,7 +110,7 @@ Ces images sont des références. Les modèles 3D du jeu restent à créer.
 **Dedans**
 
 - Une carte avec des îles, des emplacements de ports et le bord « Europe »
-- Port, navire, explorateur, et la production toutes les 4 minutes
+- Port, navire, explorateur, et une cargaison toutes les 4 minutes
 - Export, retour avec explorateur, fondation de ports
 - Canons, abordage, navire de secours
 - Score, paliers et écran de victoire

@@ -49,7 +49,7 @@ func test_founded_merchant_port_produces_and_pirate_port_does_not(
 	_order_found(player_id)
 	_simulation.advance(30.0)
 	assert_int(_simulation.view_for(player_id).own_ports().size()).is_equal(2)
-	_simulation.advance(_balance.cargo_production_time)
+	_simulation.advance(_balance.harvest_time)
 	assert_int(_simulation.view_for(player_id).own_ports()[1].stock_of(Goods.GOLD)).is_equal(stock)
 
 

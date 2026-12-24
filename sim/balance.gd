@@ -35,7 +35,9 @@ var boarding_points: int = 50
 var stolen_cargo_points: int = 50
 
 # Ports
-var cargo_production_time: float = 240.0
+## Trajet complet des colons : aller, récolte et retour.
+var harvest_time: float = 240.0
+var settlers_speed: float = 2.0  # Repère : 30 secondes jusqu'au gisement le plus lointain
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1

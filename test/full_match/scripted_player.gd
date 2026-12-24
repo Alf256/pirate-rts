@@ -126,10 +126,10 @@ func _wait_for(view: PlayerView, port: Port, goods: int) -> float:
 		missing += int(other.loading_port_id == port.id and other.loading_goods == goods)
 	if missing <= 0:
 		return 0.0
-	# Le port sert d'abord ce qu'il a le moins : une autre ressource peut passer avant.
-	if port.next_goods(_balance.stockpile_limit(port.level)) != goods:
-		missing += 1
-	return port.production_time_left + (missing - 1) * _balance.cargo_production_time
+	for unit: Settlers in view.settlers_of(port.id):
+		if unit.goods == goods:
+			return unit.time_left + (missing - 1) * _balance.harvest_time
+	return INF
 
 
 ## L'ennemi visible le plus proche, hors de portée des ports qui le défendent.
