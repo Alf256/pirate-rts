@@ -37,6 +37,7 @@ var stolen_cargo_points: int = 50
 # Ports
 var cargo_production_time: float = 240.0
 var max_stockpile: int = 3
+var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
 var ship_build_time: float = 90.0
 var port_founding_time: float = 10.0
@@ -47,6 +48,7 @@ var port_repair_range: float = 40.0  # Repère
 var port_repair_per_second: float = 1.0  # Repère
 var port_cannon_range: float = 50.0  # Repère
 var port_cannon_damage: float = 5.0  # Repère
+var port_cannon_damage_per_level: float = 2.5  # Repère
 var port_cannon_reload_time: float = 5.0  # Repère
 
 # Navires
@@ -58,6 +60,10 @@ var ship_coast_clearance: float = 7.0  # Repère : distance gardée avec les cô
 var formation_spacing: float = 14.0  # Repère : écart entre navires d'un groupe
 var loaded_speed_factor: float = 0.75
 var ship_vision: float = 90.0  # Repère
+
+# Expérience des ports : un point par cargaison produite, ou par navire construit
+# chez les pirates. Points à atteindre pour les niveaux 2 et 3.
+var port_level_experience: Array[int] = [3, 8]  # Repère
 
 # Expérience des navires : un point par export, naufrage ou abordage réussi.
 ## Points à atteindre pour les niveaux 2 et 3.
@@ -87,6 +93,14 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 	for threshold: int in thresholds:
 		level += int(experience >= threshold)
 	return level
+
+
+func stockpile_limit(port_level: int) -> int:
+	return max_stockpile + stockpile_per_level * (port_level - 1)
+
+
+func port_cannon_damage_at(port_level: int) -> float:
+	return port_cannon_damage + port_cannon_damage_per_level * (port_level - 1)
 
 
 func tier_for(score: int) -> Tier:

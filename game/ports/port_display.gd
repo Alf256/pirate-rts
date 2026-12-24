@@ -30,6 +30,7 @@ func show_view(view: PlayerView) -> void:
 			_nodes[port.id] = node
 			if port.owner_id == view.player_id:
 				_own_ids.append(port.id)
+		_nodes[port.id].show_level(port.level)
 		if port.owner_id == view.player_id and Faction.is_merchant(faction):
 			_nodes[port.id].show_stockpile(port)
 		if port.owner_id == view.player_id:

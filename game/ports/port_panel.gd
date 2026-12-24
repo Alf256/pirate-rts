@@ -7,9 +7,11 @@ signal selected(port_id: int)
 
 const PICK_RADIUS: float = 10.0
 
+var _balance := Balance.new()
 var _view: PlayerView
 var _port_id: int = 0
 
+@onready var _level: Label = $Content/Level
 @onready var _status: Label = $Content/Status
 @onready var _build: Button = $Content/Build
 @onready var _cancel: Button = $Content/Cancel
@@ -54,6 +56,7 @@ func _refresh() -> void:
 	visible = port != null
 	if port == null:
 		return
+	_level.text = _describe_level(port)
 	var max_ships: int = _view.players[_view.player_id].max_ships
 	var has_room: bool = _view.has_fleet_room()
 	_build.visible = not port.is_building()
@@ -65,3 +68,11 @@ func _refresh() -> void:
 		_status.text = "Flotte : %d/%d navires" % [_view.fleet_places_used(), max_ships]
 	else:
 		_status.text = "Flotte pleine : %d navires au maximum" % max_ships
+
+
+func _describe_level(port: Port) -> String:
+	if port.level > _balance.port_level_experience.size():
+		return "Port niveau %d (maximum)" % port.level
+	return "Port niveau %d  ·  expérience %d/%d" % [
+		port.level, port.experience, _balance.port_level_experience[port.level - 1]
+	]
