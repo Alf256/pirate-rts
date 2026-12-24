@@ -237,6 +237,8 @@ func _add_seat(tokens: RejoinTokens = RejoinTokens.new()) -> Seat:
 	seat.session = NetSession.new()
 	seat.session.name = "NetSession"
 	seat.session.rejoin_tokens = tokens
+	# Les départs sont éloignés : sans brouillard, chacun voit les autres navires.
+	seat.session.balance.ship_vision = 5000.0
 	seat.session.lobby_changed.connect(func(lobby: Lobby) -> void: seat.lobby = lobby)
 	seat.session.session_ended.connect(func(why: String) -> void: seat.endings.append(why))
 	seat.session.match_started.connect(

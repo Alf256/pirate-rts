@@ -1,0 +1,31 @@
+shader_type spatial;
+render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+// Voile sur tout l'écran. Il retrouve le point de la carte derrière chaque pixel,
+// ce qui couvre aussi le relief des îles.
+
+const int MAX_SOURCES = 64;
+
+uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
+uniform vec4 fog_color : source_color = vec4(0.02, 0.05, 0.1, 0.62);
+uniform float edge = 5.0;
+// Position sur la carte et portée de vue de chaque navire et port du joueur.
+uniform vec3 sources[MAX_SOURCES];
+uniform int source_count = 0;
+
+void vertex() {
+	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+}
+
+void fragment() {
+	float depth = texture(depth_texture, SCREEN_UV).r;
+	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
+	vec2 point = (INV_VIEW_MATRIX * vec4(view.xyz / view.w, 1.0)).xz;
+	float hidden = 1.0;
+	for (int i = 0; i < source_count; i++) {
+		float outside = distance(point, sources[i].xy) - sources[i].z;
+		hidden = min(hidden, smoothstep(-edge, 0.0, outside));
+	}
+	ALBEDO = fog_color.rgb;
+	ALPHA = fog_color.a * hidden;
+}
