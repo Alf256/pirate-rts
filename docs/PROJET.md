@@ -64,10 +64,11 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 
 - **Pirates** : des points à chaque navire abordé, plus la cargaison volée.
 - **Moteur** : Godot 4 (validé).
+- **Style visuel (validé pour l'instant)** : « un peu plus réaliste mais cartoon », dans l'esprit d'Age of Empires 3, avec l'ambiance de Caribbean Legend. Matières détaillées (bois, tuiles, pierre), lumière dorée de fin de journée, mer sombre, voiles usées. Assets et univers originaux. Image : [style/reference.jpg](style/reference.jpg).
 
 ## Questions ouvertes
 
-1. Style visuel : direction donnée par Alf, « un peu plus réaliste mais cartoon », dans l'esprit d'Age of Empires 3, avec l'ambiance de Caribbean Legend. Proposition à valider : matières détaillées (bois, tuiles, pierre), lumière dorée de fin de journée, mer sombre, voiles usées. Assets et univers originaux. Image : [style/reference.jpg](style/reference.jpg).
+Aucune pour le cadrage. Les réglages (coûts, points, durée des parties) se décideront dans la spécification.
 
 ## Technique
 
@@ -78,6 +79,5 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 
 ## Prochaines étapes
 
-1. Alf choisit un style visuel.
-2. Spécification du premier prototype jouable (skill to-spec), puis découpage en tâches (to-tickets).
+1. Spécification du premier prototype jouable (skill to-spec), puis découpage en tâches (to-tickets).
 3. Spécification détaillée du premier prototype jouable.
