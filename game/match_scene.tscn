@@ -1,5 +1,6 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
+[ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/camera/match_camera.tscn" id="3"]
@@ -73,6 +74,9 @@ script = ExtResource("9")
 
 [node name="SettlersDisplay" type="Node3D" parent="."]
 script = ExtResource("settlers_display")
+
+[node name="SettlersSelection" type="Node3D" parent="."]
+script = ExtResource("settlers_selection")
 
 [node name="PortSiteDisplay" type="Node3D" parent="."]
 script = ExtResource("13")

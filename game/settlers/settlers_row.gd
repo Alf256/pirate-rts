@@ -36,12 +36,11 @@ func button_for(goods: int) -> Button:
 	return _buttons[goods]
 
 
-## `place` est son rang dans le port. L'unité enfoncée est celle qui bâtira.
-func show_name(place: int, settlers: Settlers, is_builder: bool) -> void:
+## `place` est son rang dans le port.
+func show_name(place: int, settlers: Settlers, is_chosen: bool) -> void:
 	_name.text = "Colons %d  ·  Niv. %d" % [place, settlers.level]
-	_name.tooltip_text = "%s\nClique pour choisir les colons qui bâtiront." % _describe_level(settlers)
-	_name.disabled = settlers.is_busy()
-	_name.set_pressed_no_signal(is_builder)
+	_name.tooltip_text = "%s\nClique pour choisir ces colons." % _describe_level(settlers)
+	_name.set_pressed_no_signal(is_chosen)
 
 
 func show_settlers(settlers: Settlers, port: Port) -> void:
