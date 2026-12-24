@@ -1,0 +1,48 @@
+# Jouer entre amis
+
+Il faut un PC Windows par joueur. L'un des joueurs est **l'hôte** : la partie tourne sur son PC et s'arrête s'il quitte.
+
+## 1. Tout le monde : récupérer le jeu
+
+1. Télécharge `LesFreresDeLaCote.exe` sur la page [Dernière version](https://github.com/Alf256/pirate-rts/releases/tag/derniere-version). Le dépôt est privé : si la page ne s'ouvre pas, demande le fichier à un membre de l'équipe.
+2. Lance-le. Il n'y a rien à installer.
+3. Windows peut afficher « Windows a protégé votre ordinateur », car le fichier n'est pas signé. Clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+
+La version s'affiche en bas à droite de l'accueil. **Elle doit être la même pour tous** : le plus simple est que l'hôte envoie son fichier aux autres.
+
+## 2. Tout le monde : installer Tailscale
+
+Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher à la box. Si vous êtes tous sur le même Wi-Fi, passez directement à l'étape 4.
+
+1. Télécharge Tailscale sur [tailscale.com/download](https://tailscale.com/download) et installe-le.
+2. Connecte-toi : son icône apparaît près de l'horloge.
+
+## 3. L'hôte : inviter ses amis dans Tailscale
+
+À faire une seule fois.
+
+1. Ouvre la page [Machines](https://login.tailscale.com/admin/machines) de Tailscale.
+2. À côté de ton PC, ouvre le menu **⋯**, puis **Share**.
+3. Copie un lien d'invitation et envoie-le **en privé** : il donne accès à ton PC par le réseau. Un lien simple sert une seule fois, donc fais-en un par ami.
+4. Chaque ami ouvre son lien et accepte.
+
+## 4. L'hôte : ouvrir la partie
+
+1. Clique sur **Héberger une partie**.
+2. La première fois, le pare-feu Windows demande une autorisation. **Accepte pour les réseaux privés et publics**, car Windows peut classer Tailscale dans l'un ou l'autre.
+3. Donne aux autres l'adresse affichée dans le salon. Celle de Tailscale commence par `100.`.
+4. Quand tout le monde a choisi sa civilisation, clique sur **Lancer la partie**.
+
+## 5. Les autres : rejoindre
+
+1. Entre l'adresse de l'hôte et clique sur **Rejoindre**.
+2. Choisis ta civilisation et attends le lancement.
+
+## Si ça ne marche pas
+
+| Problème | Solution |
+| --- | --- |
+| « Aucune partie trouvée à cette adresse » | Vérifie que l'hôte est dans le salon et que Tailscale est connecté chez vous deux. Regarde aussi l'adresse du PC de l'hôte dans **ton** Tailscale : elle peut être différente chez toi. |
+| Toujours rien | L'hôte a peut-être refusé le pare-feu. Dans Windows, ouvre **Autoriser une application via le pare-feu**, coche `LesFreresDeLaCote.exe` pour les réseaux privés et publics, puis relance le jeu. Le jeu utilise le port UDP 24816. |
+| « L'hôte a la version… » | Prenez tous le même fichier. |
+| « La partie a déjà commencé » | On ne peut pas rejoindre une partie en cours. |

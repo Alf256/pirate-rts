@@ -35,7 +35,12 @@ if [ ! -f "$dir/$binary" ]; then
     "https://github.com/godotengine/godot/releases/download/$VERSION/$archive"
   (cd "$tmp" && echo "$sha512  $archive" | sha512sum -c - >&2)
   mkdir "$tmp/godot"
-  unzip -q "$tmp/$archive" -d "$tmp/godot"
+  if command -v unzip >/dev/null; then
+    unzip -q "$tmp/$archive" -d "$tmp/godot"
+  else
+    # Git Bash n'a pas unzip, mais le tar de Windows ouvre les zip.
+    (cd "$tmp/godot" && "$SYSTEMROOT/System32/tar.exe" -xf "../$archive")
+  fi
   chmod +x "$tmp/godot/$binary"
   mv -T "$tmp/godot" "$dir" 2>/dev/null || [ -f "$dir/$binary" ]
   rm -rf "$tmp"

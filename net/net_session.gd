@@ -18,6 +18,9 @@ const REFUSAL_DELAY: float = 1.0
 const MAX_CONNECTIONS: int = 8
 const MAX_VIEW_BYTES: int = 1 << 20
 
+## Modifiable par les tests seulement.
+var version: String = GameVersion.current()
+
 var _lobby: Lobby
 var _host: MatchHost
 var _client: MatchClient
@@ -28,6 +31,11 @@ var _session: int = 0
 
 
 func _ready() -> void:
+	# Les versions se comparent avant tout appel distant : entre deux versions
+	# différentes, ces appels pourraient échouer sans explication.
+	var api: SceneMultiplayer = multiplayer
+	api.auth_callback = _on_version_received
+	api.peer_authenticating.connect(_on_peer_authenticating)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
@@ -111,6 +119,23 @@ func start_match() -> void:
 	_open_match(LocalMatchClient.new(_host, _player_ids[HOST_PEER]))
 	# L'hôte vient en dernier : il publie la première vue dès son arrivée.
 	add_child(_host)
+
+
+func _on_peer_authenticating(peer_id: int) -> void:
+	(multiplayer as SceneMultiplayer).send_auth(peer_id, version.to_utf8_buffer())
+
+
+## Sans accord des deux côtés, la connexion n'aboutit pas. L'invité, qui reçoit
+## aussi la version de l'hôte, explique le refus.
+func _on_version_received(peer_id: int, data: PackedByteArray) -> void:
+	var other: String = data.get_string_from_utf8()
+	if other == version:
+		(multiplayer as SceneMultiplayer).complete_auth(peer_id)
+	elif peer_id == HOST_PEER:
+		_end.call_deferred(
+			"L'hôte a la version %s et vous la version %s. Prenez le même fichier."
+			% [other.left(40), version]
+		)
 
 
 func _open_match(client: MatchClient) -> void:

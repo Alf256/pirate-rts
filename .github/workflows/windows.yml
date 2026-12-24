@@ -1,0 +1,89 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/windows.yml
+      - export_presets.cfg
+      - project.godot
+      - scripts/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pirate-rts
+            ~/.local/share/godot/export_templates
+          key: export-${{ runner.os }}-${{ hashFiles('scripts/godot.sh', 'scripts/export_windows.sh') }}
+      - run: scripts/export_windows.sh
+      # Sert seulement à passer le fichier aux tâches suivantes.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: build/LesFreresDeLaCote.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  essai:
+    needs: export
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: build
+      - name: Le jeu démarre et s'arrête sans erreur
+        shell: pwsh
+        run: |
+          $log = "$env:RUNNER_TEMP\jeu.log"
+          $jeu = Start-Process build\LesFreresDeLaCote.exe -PassThru -ArgumentList "--headless","--quit-after","120","--log-file",$log
+          if (-not $jeu.WaitForExit(60000)) { $jeu.Kill(); throw "Le jeu ne s'est pas arrêté." }
+          Get-Content $log
+          if ($jeu.ExitCode -ne 0) { throw "Code de sortie $($jeu.ExitCode)" }
+          if (Select-String -Path $log -Pattern "ERROR" -Quiet) { throw "Erreur dans le journal." }
+      - name: Tests sous Windows
+        shell: bash
+        run: scripts/test.sh
+
+  publication:
+    if: github.ref == 'refs/heads/main'
+    needs: [export, essai]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+      # Une seule page de téléchargement, toujours à jour : chaque fusion
+      # remplace le fichier précédent.
+      - run: |
+          notes="Dernière version jouable, commit ${GITHUB_SHA::7}. Guide : https://github.com/$GH_REPO/blob/main/docs/JOUER.md"
+          if gh release view derniere-version >/dev/null 2>&1; then
+            gh release edit derniere-version --notes "$notes"
+          else
+            gh release create derniere-version --prerelease --target "$GITHUB_SHA" \
+              --title "Dernière version" --notes "$notes"
+          fi
+          gh release upload derniere-version LesFreresDeLaCote.exe --clobber
