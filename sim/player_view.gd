@@ -8,6 +8,7 @@ var target_score: int
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
+var port_sites: Dictionary[int, PortSite] = {}
 ## Navires du joueur en Europe. Il ne voit pas ceux des autres.
 var voyages: Dictionary[int, Voyage] = {}
 
@@ -24,6 +25,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			view.ships[ship.id] = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))
 	for port: Port in state.ports.values():
 		view.ports[port.id] = Port.from_dict(port.to_dict(port.owner_id == p_player_id))
+	for site: PortSite in state.port_sites.values():
+		view.port_sites[site.id] = PortSite.from_dict(site.to_dict())
 	for voyage: Voyage in state.voyages.values():
 		if voyage.ship.owner_id == p_player_id:
 			view.voyages[voyage.ship.id] = Voyage.from_dict(voyage.to_dict())
@@ -40,6 +43,9 @@ func to_dict() -> Dictionary:
 	var ports_data: Array[Dictionary] = []
 	for port: Port in ports.values():
 		ports_data.append(port.to_dict(port.owner_id == player_id))
+	var port_sites_data: Array[Dictionary] = []
+	for site: PortSite in port_sites.values():
+		port_sites_data.append(site.to_dict())
 	var voyages_data: Array[Dictionary] = []
 	for voyage: Voyage in voyages.values():
 		voyages_data.append(voyage.to_dict())
@@ -50,6 +56,7 @@ func to_dict() -> Dictionary:
 		"players": players_data,
 		"ships": ships_data,
 		"ports": ports_data,
+		"port_sites": port_sites_data,
 		"voyages": voyages_data,
 	}
 
@@ -68,6 +75,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for port_data: Dictionary in data["ports"]:
 		var port: Port = Port.from_dict(port_data)
 		view.ports[port.id] = port
+	for site_data: Dictionary in data["port_sites"]:
+		var site: PortSite = PortSite.from_dict(site_data)
+		view.port_sites[site.id] = site
 	for voyage_data: Dictionary in data["voyages"]:
 		var voyage: Voyage = Voyage.from_dict(voyage_data)
 		view.voyages[voyage.ship.id] = voyage

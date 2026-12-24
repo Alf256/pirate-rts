@@ -15,6 +15,7 @@ var is_over: bool = false
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
+var port_sites: Dictionary[int, PortSite] = {}
 ## Voyages en cours, par identifiant de navire.
 var voyages: Dictionary[int, Voyage] = {}
 
@@ -60,6 +61,14 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.production_time_left = balance.cargo_production_time
 	ports[port.id] = port
 	return port
+
+
+func add_port_site(position: Vector2) -> PortSite:
+	var site := PortSite.new()
+	site.id = new_id()
+	site.position = position
+	port_sites[site.id] = site
+	return site
 
 
 ## Navires du joueur, y compris ceux en Europe.

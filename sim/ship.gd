@@ -24,6 +24,10 @@ var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
 ## Avancement de l'abordage que ce navire subit, de 0 à 1. Visible par tous.
 var boarding_progress: float = 0.0
+
+
+## Emplacement où fonder un port, ou 0.
+var founding_site_id: int = 0
 ## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
@@ -41,6 +45,7 @@ func cancel_orders() -> void:
 	boarding_target_id = 0
 	boarding_elapsed = 0.0
 	loading_port_id = 0
+	founding_site_id = 0
 
 
 ## Direction du flanc gauche. Le flanc droit est à l'opposé.
@@ -68,6 +73,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["boarding_target_id"] = boarding_target_id
 	if for_owner and loading_port_id != 0:
 		data["loading_port_id"] = loading_port_id
+	if for_owner and founding_site_id != 0:
+		data["founding_site_id"] = founding_site_id
 	return data
 
 
@@ -87,4 +94,5 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.attack_target_id = data.get("attack_target_id", 0)
 	ship.boarding_target_id = data.get("boarding_target_id", 0)
 	ship.loading_port_id = data.get("loading_port_id", 0)
+	ship.founding_site_id = data.get("founding_site_id", 0)
 	return ship

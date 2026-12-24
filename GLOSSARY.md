@@ -20,6 +20,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Cargaison | `Cargo` | Marchandise à exporter ; une par navire au maximum |
 | Stock | `Stockpile` | Cargaisons en attente dans un port |
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
+| Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de canons d'un flanc |
