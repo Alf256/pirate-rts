@@ -1,123 +1,148 @@
 class_name CaribbeanMap
 extends RefCounted
-## La carte de la première version : des Caraïbes simplifiées.
+## Des Caraïbes simplifiées. Les îles gardent la place de récolter autour des ports.
 
 
 static func create() -> SeaMap:
 	var map := SeaMap.new()
-	map.bounds = Rect2(-600, -400, 1200, 800)
+	map.bounds = Rect2(-600, -520, 1200, 1040)
 	map.islands = [
 		# Presqu'île du nord-ouest
 		PackedVector2Array([
-			Vector2(-520, -440), Vector2(-370, -440), Vector2(-362, -350), Vector2(-345, -290),
-			Vector2(-355, -248), Vector2(-385, -255), Vector2(-405, -310), Vector2(-440, -350),
-			Vector2(-515, -365),
+			Vector2(-520, -572), Vector2(-370, -572), Vector2(-367, -533), Vector2(-362, -494),
+			Vector2(-362, -455), Vector2(-350, -417), Vector2(-345, -377), Vector2(-354, -350),
+			Vector2(-355, -322), Vector2(-385, -332), Vector2(-387, -369), Vector2(-405, -403),
+			Vector2(-421, -430), Vector2(-440, -455), Vector2(-477, -468), Vector2(-515, -474),
+			Vector2(-521, -507), Vector2(-521, -539),
 		]),
 		# Côte ouest
 		PackedVector2Array([
-			Vector2(-640, -120), Vector2(-560, -128), Vector2(-505, -110), Vector2(-498, -60),
-			Vector2(-530, 10), Vector2(-520, 60), Vector2(-450, 85), Vector2(-425, 130),
-			Vector2(-440, 220), Vector2(-395, 290), Vector2(-320, 330), Vector2(-255, 318),
-			Vector2(-215, 290), Vector2(-150, 285), Vector2(-120, 300), Vector2(-95, 340),
-			Vector2(-50, 325), Vector2(20, 300), Vector2(110, 308), Vector2(200, 295),
-			Vector2(290, 325), Vector2(380, 340), Vector2(430, 375), Vector2(445, 440),
-			Vector2(-640, 440),
+			Vector2(-640, -156), Vector2(-600, -164), Vector2(-560, -166), Vector2(-532, -156),
+			Vector2(-505, -143), Vector2(-498, -111), Vector2(-498, -78), Vector2(-512, -49),
+			Vector2(-520, -17), Vector2(-530, 13), Vector2(-530, 46), Vector2(-520, 78),
+			Vector2(-482, 87), Vector2(-450, 110), Vector2(-443, 142), Vector2(-425, 169),
+			Vector2(-425, 209), Vector2(-440, 246), Vector2(-440, 286), Vector2(-423, 315),
+			Vector2(-411, 347), Vector2(-395, 377), Vector2(-358, 404), Vector2(-320, 429),
+			Vector2(-289, 415), Vector2(-255, 413), Vector2(-231, 399), Vector2(-215, 377),
+			Vector2(-182, 380), Vector2(-150, 370), Vector2(-120, 390), Vector2(-102, 413),
+			Vector2(-95, 442), Vector2(-73, 432), Vector2(-50, 422), Vector2(-12, 412),
+			Vector2(20, 390), Vector2(66, 384), Vector2(110, 400), Vector2(153, 381),
+			Vector2(200, 384), Vector2(228, 400), Vector2(260, 410), Vector2(290, 422),
+			Vector2(333, 439), Vector2(380, 442), Vector2(403, 466), Vector2(430, 488),
+			Vector2(441, 529), Vector2(445, 572), Vector2(-640, 572),
 		]),
 		# Grande île de l'ouest
 		PackedVector2Array([
-			Vector2(-430, -150), Vector2(-395, -185), Vector2(-330, -192), Vector2(-265, -170),
-			Vector2(-205, -140), Vector2(-150, -118), Vector2(-135, -92), Vector2(-175, -80),
-			Vector2(-225, -95), Vector2(-255, -125), Vector2(-320, -145), Vector2(-375, -150),
-			Vector2(-410, -132),
+			Vector2(-526, -217), Vector2(-500, -237), Vector2(-481, -263), Vector2(-439, -272),
+			Vector2(-396, -272), Vector2(-357, -249), Vector2(-312, -243), Vector2(-275, -218),
+			Vector2(-234, -204), Vector2(-195, -196), Vector2(-162, -175), Vector2(-143, -142),
+			Vector2(-169, -135), Vector2(-195, -126), Vector2(-227, -136), Vector2(-260, -146),
+			Vector2(-280, -164), Vector2(-299, -185), Vector2(-341, -197), Vector2(-383, -211),
+			Vector2(-419, -215), Vector2(-455, -217), Vector2(-480, -210), Vector2(-500, -194),
 		]),
 		# Grande île du centre
 		PackedVector2Array([
-			Vector2(-75, -102), Vector2(-30, -125), Vector2(40, -118), Vector2(95, -92),
-			Vector2(118, -65), Vector2(80, -48), Vector2(35, -45), Vector2(5, -22),
-			Vector2(-20, -42), Vector2(-85, -38), Vector2(-90, -55), Vector2(-45, -72),
+			Vector2(-101, -164), Vector2(-71, -184), Vector2(-38, -196), Vector2(-4, -199),
+			Vector2(28, -196), Vector2(60, -186), Vector2(101, -172), Vector2(137, -150),
+			Vector2(152, -130), Vector2(170, -112), Vector2(142, -101), Vector2(116, -88),
+			Vector2(85, -83), Vector2(53, -84), Vector2(34, -66), Vector2(11, -52),
+			Vector2(-24, -80), Vector2(-70, -85), Vector2(-115, -74), Vector2(-122, -98),
+			Vector2(-89, -107), Vector2(-59, -122), Vector2(-79, -144),
 		]),
 		# Île du sud-ouest
 		PackedVector2Array([
-			Vector2(-255, -5), Vector2(-215, -22), Vector2(-170, -12), Vector2(-155, 10),
-			Vector2(-195, 24), Vector2(-240, 18),
+			Vector2(-269, -3), Vector2(-241, -17), Vector2(-211, -28), Vector2(-178, -26),
+			Vector2(-146, -14), Vector2(-124, 18), Vector2(-153, 29), Vector2(-182, 39),
+			Vector2(-214, 27), Vector2(-248, 30),
 		]),
 		# Île de l'est
 		PackedVector2Array([
-			Vector2(180, -85), Vector2(215, -96), Vector2(255, -85), Vector2(260, -62),
-			Vector2(215, -52), Vector2(182, -60),
+			Vector2(217, -101), Vector2(242, -114), Vector2(269, -118), Vector2(299, -109),
+			Vector2(329, -101), Vector2(337, -67), Vector2(303, -58), Vector2(269, -52),
+			Vector2(245, -60), Vector2(220, -64),
 		]),
 		# Repaire du centre
 		PackedVector2Array([
-			Vector2(60, 90), Vector2(85, 68), Vector2(122, 72), Vector2(135, 100),
-			Vector2(112, 125), Vector2(75, 120),
+			Vector2(33, 115), Vector2(55, 96), Vector2(76, 77), Vector2(107, 82), Vector2(139, 84),
+			Vector2(153, 106), Vector2(161, 132), Vector2(138, 149), Vector2(122, 174),
+			Vector2(90, 171), Vector2(59, 166), Vector2(50, 138),
 		]),
 		# Îlots de l'ouest
 		PackedVector2Array([
-			Vector2(-375, 0), Vector2(-350, -15), Vector2(-325, 0), Vector2(-335, 22),
-			Vector2(-365, 24),
+			Vector2(-408, -2), Vector2(-387, -18), Vector2(-363, -29), Vector2(-343, -11),
+			Vector2(-318, -2), Vector2(-336, 37), Vector2(-363, 37), Vector2(-390, 41),
+			Vector2(-398, 19),
 		]),
 		PackedVector2Array([
-			Vector2(-120, 130), Vector2(-90, 118), Vector2(-68, 138), Vector2(-82, 162),
-			Vector2(-112, 158),
+			Vector2(-140, 164), Vector2(-114, 150), Vector2(-86, 142), Vector2(-70, 164),
+			Vector2(-47, 178), Vector2(-59, 200), Vector2(-72, 221), Vector2(-98, 214),
+			Vector2(-126, 214), Vector2(-131, 188),
 		]),
 		# Bancs du nord
 		PackedVector2Array([
-			Vector2(-250, -320), Vector2(-225, -335), Vector2(-195, -300), Vector2(-190, -262),
-			Vector2(-215, -258), Vector2(-240, -285),
+			Vector2(-286, -429), Vector2(-263, -443), Vector2(-239, -456), Vector2(-204, -431),
+			Vector2(-184, -392), Vector2(-179, -357), Vector2(-175, -321), Vector2(-197, -312),
+			Vector2(-221, -314), Vector2(-240, -342), Vector2(-267, -364), Vector2(-284, -394),
 		]),
 		PackedVector2Array([
-			Vector2(-110, -265), Vector2(-80, -275), Vector2(-45, -240), Vector2(-60, -215),
-			Vector2(-95, -230),
+			Vector2(-130, -356), Vector2(-102, -364), Vector2(-75, -375), Vector2(-47, -338),
+			Vector2(-10, -310), Vector2(-21, -285), Vector2(-38, -264), Vector2(-73, -271),
+			Vector2(-103, -292), Vector2(-109, -327),
 		]),
 		PackedVector2Array([
-			Vector2(60, -230), Vector2(95, -240), Vector2(120, -215), Vector2(98, -190),
-			Vector2(66, -200),
+			Vector2(38, -307), Vector2(71, -313), Vector2(103, -325), Vector2(129, -306),
+			Vector2(149, -279), Vector2(127, -257), Vector2(108, -233), Vector2(80, -245),
+			Vector2(49, -251), Vector2(50, -280),
 		]),
 		# Arc des petites îles, face à l'Europe
 		PackedVector2Array([
-			Vector2(345, -125), Vector2(368, -135), Vector2(388, -118), Vector2(375, -95),
-			Vector2(350, -100),
+			Vector2(333, -195), Vector2(357, -200), Vector2(376, -213), Vector2(396, -199),
+			Vector2(413, -182), Vector2(406, -158), Vector2(389, -139), Vector2(365, -138),
+			Vector2(343, -149), Vector2(338, -172),
 		]),
 		PackedVector2Array([
-			Vector2(385, -45), Vector2(408, -52), Vector2(425, -30), Vector2(412, -5),
-			Vector2(388, -12),
+			Vector2(384, -82), Vector2(426, -95), Vector2(438, -71), Vector2(458, -54),
+			Vector2(444, -32), Vector2(434, -8), Vector2(410, -11), Vector2(389, -21),
+			Vector2(381, -51),
 		]),
 		PackedVector2Array([
-			Vector2(400, 45), Vector2(422, 38), Vector2(436, 62), Vector2(424, 88),
-			Vector2(402, 80),
+			Vector2(405, 52), Vector2(446, 39), Vector2(461, 60), Vector2(472, 83),
+			Vector2(458, 106), Vector2(450, 131), Vector2(409, 116), Vector2(406, 84),
 		]),
 		PackedVector2Array([
-			Vector2(380, 140), Vector2(402, 132), Vector2(415, 155), Vector2(400, 180),
-			Vector2(380, 172),
+			Vector2(365, 181), Vector2(405, 166), Vector2(418, 188), Vector2(430, 209),
+			Vector2(418, 233), Vector2(402, 255), Vector2(365, 240), Vector2(368, 211),
 		]),
 		PackedVector2Array([
-			Vector2(330, 235), Vector2(365, 225), Vector2(385, 250), Vector2(368, 278),
-			Vector2(335, 270),
+			Vector2(301, 311), Vector2(331, 294), Vector2(366, 293), Vector2(389, 312),
+			Vector2(403, 339), Vector2(383, 363), Vector2(371, 391), Vector2(341, 381),
+			Vector2(310, 376), Vector2(299, 345),
 		]),
 	]
 	# Dans l'ordre : deux marchands, puis les pirates.
-	map.start_ports = _on_coast(map, [Vector2(-90, -47), Vector2(-150, 285), Vector2(98, 70)])
-	map.start_positions = [Vector2(-115, -48), Vector2(-150, 262), Vector2(98, 45)]
+	map.start_ports = _on_coast(map, [Vector2(-119, -88), Vector2(5, 396), Vector2(98, 81)])
+	map.start_positions = [Vector2(-142, -82), Vector2(-4, 372), Vector2(102, 57)]
 	map.port_sites = _on_coast(map, [
-		Vector2(-350, -275),
-		Vector2(-505, -85),
-		Vector2(-430, 150),
-		Vector2(-330, -192),
-		Vector2(-200, -90),
-		Vector2(-205, 24),
-		Vector2(-350, 24),
-		Vector2(-95, 162),
-		Vector2(-195, -285),
-		Vector2(-50, -230),
-		Vector2(90, -192),
-		Vector2(60, -118),
-		Vector2(215, -52),
-		Vector2(150, 302),
-		Vector2(350, -112),
-		Vector2(386, -28),
-		Vector2(401, 62),
-		Vector2(380, 156),
-		Vector2(332, 252),
+		Vector2(-351, -358),
+		Vector2(-498, -112),
+		Vector2(-425, 195),
+		Vector2(-396, -272),
+		Vector2(-228, -136),
+		Vector2(-195, 34),
+		Vector2(-363, 37),
+		Vector2(-94, 215),
+		Vector2(-150, 370),
+		Vector2(-180, -364),
+		Vector2(-18, -291),
+		Vector2(146, -282),
+		Vector2(85, -177),
+		Vector2(269, -52),
+		Vector2(146, 384),
+		Vector2(338, -170),
+		Vector2(381, -50),
+		Vector2(406, 83),
+		Vector2(368, 211),
+		Vector2(299, 342),
 	])
 	return map
 
