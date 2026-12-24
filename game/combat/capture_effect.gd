@@ -9,7 +9,7 @@ const RISE: float = 8.0
 
 static func create(map_position: Vector2, points: int) -> CaptureEffect:
 	var effect := CaptureEffect.new()
-	effect.text = "Abordé ! +%d" % points
+	effect.text = "Abordé ! +%d" % points if points > 0 else "Abordé !"
 	effect.position = MapSpace.to_scene(map_position) + Vector3.UP * START_HEIGHT
 	return effect
 

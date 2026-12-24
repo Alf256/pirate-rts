@@ -11,6 +11,8 @@ const RELOAD_MARGIN: float = 0.001
 
 func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
+		if ship.is_protected:
+			continue
 		ship.larboard_reload = _work_flank(
 			state, ship, ship.larboard(), ship.larboard_reload - delta
 		)
@@ -43,7 +45,7 @@ func _target_for(state: Match, ship: Ship, flank: Vector2) -> Ship:
 	var nearest: Ship = null
 	var nearest_distance: float = INF
 	for other: Ship in state.ships.values():
-		if other.owner_id == ship.owner_id:
+		if other.owner_id == ship.owner_id or other.is_protected:
 			continue
 		var to_other: Vector2 = other.position - ship.position
 		var distance: float = to_other.length()

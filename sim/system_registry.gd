@@ -19,6 +19,8 @@ static func create_all() -> Array[GameSystem]:
 		VoyageSystem.new(),
 		# Après les naufrages et les départs, qui libèrent un emplacement réservé.
 		FoundingSystem.new(),
+		# Après tout ce qui peut faire perdre un navire.
+		RescueSystem.new(),
 		# Toujours en dernier, après tout ce qui rapporte des points.
 		VictorySystem.new(),
 	]

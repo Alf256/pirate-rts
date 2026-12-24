@@ -125,7 +125,8 @@ func test_equal_duel_sinks_both_ships_without_points() -> void:
 	assert_int(simulation.view_for(FRENCH_ID).ships.size()).is_equal(2)
 	simulation.advance(2.0)
 	var view: PlayerView = simulation.view_for(FRENCH_ID)
-	assert_int(view.ships.size()).is_equal(0)
+	for ship: Ship in view.ships.values():
+		assert_bool(ship.is_rescue).is_true()
 	assert_int(_events(simulation, SinkingSystem.SUNK).size()).is_equal(2)
 	for player: Player in view.players.values():
 		assert_int(player.score).is_equal(0)
@@ -138,9 +139,9 @@ func test_attacker_stops_once_its_target_has_sunk() -> void:
 	_attack(simulation, PIRATE_ID)
 	for _second: int in 90:
 		simulation.advance(1.0)
-		if simulation.view_for(PIRATE_ID).own_ships().is_empty():
+		if not simulation.view_for(FRENCH_ID).ships.has(2):
 			break
-	assert_array(simulation.view_for(PIRATE_ID).own_ships()).is_empty()
+	assert_bool(simulation.view_for(FRENCH_ID).ships.has(2)).is_false()
 	simulation.advance(Simulation.STEP)
 	var ship: Ship = _ship(simulation, FRENCH_ID)
 	assert_int(ship.attack_target_id).is_equal(0)

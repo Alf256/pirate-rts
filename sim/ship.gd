@@ -26,6 +26,10 @@ var boarding_elapsed: float = 0.0
 var boarding_progress: float = 0.0
 ## Vrai pendant qu'un port répare ce navire. Visible par tous.
 var is_repairing: bool = false
+## Navire de secours : sa capture ne rapporte jamais de point. Protégé jusqu'à son
+## arrivée dans un port allié : ni tiré, ni abordé, et il ne tire pas. Visible par tous.
+var is_rescue: bool = false
+var is_protected: bool = false
 ## Emplacement où fonder un port, ou 0.
 var founding_site_id: int = 0
 ## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.
@@ -65,6 +69,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"has_explorer": has_explorer,
 		"boarding_progress": boarding_progress,
 		"is_repairing": is_repairing,
+		"is_rescue": is_rescue,
+		"is_protected": is_protected,
 	}
 	if for_owner and has_destination:
 		data["destination"] = destination
@@ -90,6 +96,8 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.has_explorer = data["has_explorer"]
 	ship.boarding_progress = data["boarding_progress"]
 	ship.is_repairing = data["is_repairing"]
+	ship.is_rescue = data["is_rescue"]
+	ship.is_protected = data["is_protected"]
 	ship.has_destination = data.has("destination")
 	if ship.has_destination:
 		ship.destination = data["destination"]

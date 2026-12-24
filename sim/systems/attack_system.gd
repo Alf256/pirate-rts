@@ -1,8 +1,8 @@
 class_name AttackSystem
 extends GameSystem
 ## Un navire qui attaque poursuit sa cible, puis tourne autour d'elle, ou navigue
-## bord à bord si elle avance, pour garder un flanc de son côté. Il ne fait que choisir une destination : le déplacement
-## et le tir restent à leurs systèmes.
+## bord à bord si elle avance, pour garder un flanc de son côté. Il ne fait que
+## choisir une destination : le déplacement et le tir restent à leurs systèmes.
 
 const ATTACK: StringName = &"attack"
 
@@ -30,12 +30,14 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Cible introuvable"
 	if state.ships[order.target_id].owner_id == player_id:
 		return "Ce navire est à vous"
-	return ""
+	return RescueSystem.combat_rejection(state, order)
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
+		if ship.is_protected:
+			continue
 		ship.cancel_orders()
 		ship.attack_target_id = order.target_id
 

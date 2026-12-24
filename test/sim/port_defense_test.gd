@@ -44,7 +44,7 @@ func test_port_can_sink_a_ship_without_points() -> void:
 	var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(45, 0))
 	simulation.advance(Simulation.STEP)
 	var view: PlayerView = simulation.view_for(FRENCH_ID)
-	assert_int(view.ships.size()).is_equal(1)
+	assert_bool(view.ships.has(2)).is_false()
 	assert_int(view.players[FRENCH_ID].score).is_equal(0)
 
 
@@ -81,6 +81,18 @@ func test_port_repairs_its_own_ships_up_to_full_hull() -> void:
 	simulation.advance(_balance.broadside_damage / _balance.port_repair_per_second)
 	assert_float(_hull(simulation, FRENCH_ID)).is_equal(_balance.max_hull)
 	assert_bool(_ship(simulation, FRENCH_ID).is_repairing).is_false()
+
+
+## Flotte pirate pleine : la prise est sabordée, même devant son propre port.
+func test_port_does_not_save_a_scuttled_ship() -> void:
+	_balance.boarding_hull_ratio = 1.1
+	_balance.broadside_damage = 0.0
+	_balance.port_cannon_damage = 0.0
+	_balance.tiers = [Balance.Tier.new(0, 1, 2)]
+	var simulation: Simulation = _simulation(Vector2(20, 0), Vector2(20, 4))
+	simulation.submit(PIRATE_ID, BoardingSystem.board_order([2], 1))
+	simulation.advance(_balance.boarding_time + 1.0)
+	assert_bool(simulation.view_for(FRENCH_ID).ships.has(1)).is_false()
 
 
 func test_port_does_not_repair_enemies() -> void:
