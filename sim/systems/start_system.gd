@@ -1,6 +1,7 @@
 class_name StartSystem
 extends GameSystem
-## Donne à chaque joueur son navire de départ, avec un explorateur à bord.
+## Donne à chaque joueur son navire de départ, avec un explorateur à bord, et son
+## port. Celui d'un marchand a déjà du stock.
 
 
 func setup(state: Match, config: MatchConfig) -> void:
@@ -8,3 +9,7 @@ func setup(state: Match, config: MatchConfig) -> void:
 		var player: Player = state.add_player(index + 1, config.factions[index])
 		var ship: Ship = state.add_ship(player.id, config.start_positions[index])
 		ship.has_explorer = true
+	for index: int in config.factions.size():
+		var port: Port = state.add_port(index + 1, config.start_ports[index])
+		if Faction.is_merchant(config.factions[index]):
+			port.stockpile = state.balance.starting_stockpile

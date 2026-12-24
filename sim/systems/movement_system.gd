@@ -29,7 +29,7 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var places: Array[Vector2] = _formation(state, order.target, order.ship_ids.size())
 	for index: int in order.ship_ids.size():
 		var ship: Ship = state.ships[order.ship_ids[index]]
-		ship.attack_target_id = 0
+		ship.cancel_orders()
 		ship.has_destination = true
 		ship.destination = places[index]
 
@@ -53,6 +53,8 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 	ship.heading = rotate_toward(ship.heading, to_target.angle(), balance.ship_turn_rate * delta)
 	var alignment: float = ship.forward().dot(to_target.normalized())
 	var speed: float = balance.ship_speed * maxf(alignment, MIN_TURNING_SPEED)
+	if ship.has_cargo:
+		speed *= balance.loaded_speed_factor
 	var next: Vector2 = ship.position + ship.forward() * minf(speed * delta, to_target.length())
 	if state.navigation.is_navigable(next) or not state.navigation.is_navigable(ship.position):
 		ship.position = next

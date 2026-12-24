@@ -7,6 +7,7 @@ var time: float
 var target_score: int
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
+var ports: Dictionary[int, Port] = {}
 
 
 static func capture(state: Match, p_player_id: int) -> PlayerView:
@@ -18,6 +19,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 		view.players[player.id] = Player.from_dict(player.to_dict())
 	for ship: Ship in state.ships.values():
 		view.ships[ship.id] = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))
+	for port: Port in state.ports.values():
+		view.ports[port.id] = Port.from_dict(port.to_dict(port.owner_id == p_player_id))
 	return view
 
 
@@ -28,12 +31,16 @@ func to_dict() -> Dictionary:
 	var ships_data: Array[Dictionary] = []
 	for ship: Ship in ships.values():
 		ships_data.append(ship.to_dict(ship.owner_id == player_id))
+	var ports_data: Array[Dictionary] = []
+	for port: Port in ports.values():
+		ports_data.append(port.to_dict(port.owner_id == player_id))
 	return {
 		"player_id": player_id,
 		"time": time,
 		"target_score": target_score,
 		"players": players_data,
 		"ships": ships_data,
+		"ports": ports_data,
 	}
 
 
@@ -48,6 +55,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for ship_data: Dictionary in data["ships"]:
 		var ship: Ship = Ship.from_dict(ship_data)
 		view.ships[ship.id] = ship
+	for port_data: Dictionary in data["ports"]:
+		var port: Port = Port.from_dict(port_data)
+		view.ports[port.id] = port
 	return view
 
 
@@ -56,4 +66,12 @@ func own_ships() -> Array[Ship]:
 	for ship: Ship in ships.values():
 		if ship.owner_id == player_id:
 			own.append(ship)
+	return own
+
+
+func own_ports() -> Array[Port]:
+	var own: Array[Port] = []
+	for port: Port in ports.values():
+		if port.owner_id == player_id:
+			own.append(port)
 	return own

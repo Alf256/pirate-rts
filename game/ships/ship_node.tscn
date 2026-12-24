@@ -1,7 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://game/ships/ship_node.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/ships/hull_bar.tscn" id="2"]
+
+[ext_resource type="PackedScene" path="res://game/ports/crates.tscn" id="3"]
 
 [sub_resource type="BoxMesh" id="hull"]
 size = Vector3(6, 1.6, 2.4)
@@ -35,6 +37,10 @@ mesh = SubResource("mast")
 [node name="Sail" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 4.6, 0)
 mesh = SubResource("sail")
+
+[node name="Cargo" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 1.4, 0)
+visible = false
 
 [node name="HullBar" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 0)

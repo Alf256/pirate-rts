@@ -9,6 +9,7 @@ var navigation: Navigation
 var time: float = 0.0
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
+var ports: Dictionary[int, Port] = {}
 
 var _next_id: int = 1
 var _events: Dictionary[int, Array] = {}
@@ -42,6 +43,16 @@ func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
 	ship.hull = balance.max_hull
 	ships[ship.id] = ship
 	return ship
+
+
+func add_port(owner_id: int, position: Vector2) -> Port:
+	var port := Port.new()
+	port.id = new_id()
+	port.owner_id = owner_id
+	port.position = position
+	port.production_time_left = balance.cargo_production_time
+	ports[port.id] = port
+	return port
 
 
 ## Identifiant unique dans la partie, commun aux navires, ports et emplacements.
