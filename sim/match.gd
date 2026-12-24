@@ -2,11 +2,16 @@ class_name Match
 extends RefCounted
 ## État complet de la partie, connu de l'hôte seul. Les systèmes le modifient.
 
+## Envoyé au joueur dont les limites de navires et de ports augmentent.
+const TIER_REACHED: StringName = &"tier_reached"
+
 var balance: Balance
 var target_score: int
 var map: SeaMap
 var navigation: Navigation
 var time: float = 0.0
+## Plus rien ne bouge et aucun ordre n'est accepté.
+var is_over: bool = false
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
@@ -77,8 +82,14 @@ func new_id() -> int:
 func add_score(player_id: int, points: int) -> void:
 	assert(points >= 0, "Le score ne baisse jamais")
 	var player: Player = players[player_id]
+	var previous: Balance.Tier = balance.tier_for(player.score)
 	player.score += points
 	_apply_tier(player)
+	if balance.tier_for(player.score) != previous:
+		emit_event(MatchEvent.create(TIER_REACHED, {
+			"max_ships": player.max_ships,
+			"max_ports": player.max_ports,
+		}), [player_id])
 
 
 ## Sans destinataire précisé, tous les joueurs reçoivent l'événement. S'il révèle

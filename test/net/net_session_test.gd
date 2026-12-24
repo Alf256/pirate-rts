@@ -185,6 +185,33 @@ func test_player_comes_back_before_the_host_notices_the_loss() -> void:
 	assert_bool(_seats[0].view.players[2].is_absent).is_false()
 
 
+func test_nobody_comes_back_once_the_match_is_over() -> void:
+	await _start_match_of_three()
+	var guest: Seat = _seats[1]
+	guest.session.leave()
+	await _wait_until(func() -> bool: return _seats[0].view.players[2].is_absent)
+	_seats[0].session._host._simulation._state.add_score(1, 500)
+	await _wait_until(func() -> bool: return _seats[0].session._host.is_over())
+	guest.endings.clear()
+	guest.session.join("127.0.0.1", PORT)
+	await _wait_until(func() -> bool: return not guest.endings.is_empty())
+	assert_str(guest.endings[0]).contains("terminée")
+
+
+func test_everyone_learns_the_result() -> void:
+	await _start_match_of_three()
+	var results: Array[int] = []
+	for seat: Seat in _seats:
+		seat.client.event_received.connect(
+			func(event: MatchEvent) -> void:
+				if event.type == VictorySystem.MATCH_OVER:
+					results.append(event.data["player_id"])
+		)
+	_seats[0].session._host._simulation._state.add_score(2, 500)
+	await _wait_until(func() -> bool: return results.size() == 3)
+	assert_array(results).contains_exactly_in_any_order([1, 2, 3])
+
+
 func test_unreachable_address_ends_with_a_message() -> void:
 	var seat: Seat = _add_seat()
 	assert_str(seat.session.join("127.0.0.1", PORT + 1, 0.3)).is_empty()

@@ -27,6 +27,10 @@ func receive_order(player_id: int, data: Dictionary) -> String:
 	return _simulation.submit(player_id, Order.from_dict(data))
 
 
+func is_over() -> bool:
+	return _simulation.is_over()
+
+
 func set_absent(player_id: int, absent: bool) -> void:
 	_simulation.set_absent(player_id, absent)
 

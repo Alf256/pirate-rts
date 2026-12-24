@@ -6,6 +6,10 @@ const HOME_SCENE: PackedScene = preload("res://ui/home_screen.tscn")
 const LOBBY_SCENE: PackedScene = preload("res://ui/lobby_screen.tscn")
 const MATCH_SCENE: PackedScene = preload("res://game/match_scene.tscn")
 const MATCH_MENU_SCENE: PackedScene = preload("res://ui/match_menu.tscn")
+const VICTORY_SCENE: PackedScene = preload("res://ui/victory_screen.tscn")
+
+## Présent une fois la partie terminée.
+var _victory: VictoryScreen
 
 @onready var _session: NetSession = $NetSession
 @onready var _screen: Node = $Screen
@@ -14,7 +18,7 @@ const MATCH_MENU_SCENE: PackedScene = preload("res://ui/match_menu.tscn")
 func _ready() -> void:
 	_session.lobby_changed.connect(_on_lobby_changed)
 	_session.match_started.connect(_on_match_started)
-	_session.session_ended.connect(_open_home)
+	_session.session_ended.connect(_on_session_ended)
 	_open_home("")
 
 
@@ -60,7 +64,26 @@ func _on_match_started(client: MatchClient) -> void:
 	menu.leave_requested.connect(_session.leave)
 	client.view_received.connect(menu.show_view)
 	scene.add_child(menu)
+	client.event_received.connect(
+		func(event: MatchEvent) -> void:
+			if event.type == VictorySystem.MATCH_OVER:
+				_open_victory(scene, event)
+	)
 	_open(scene)
+
+
+func _open_victory(scene: MatchScene, event: MatchEvent) -> void:
+	_victory = VICTORY_SCENE.instantiate()
+	_victory.leave_requested.connect(_session.leave)
+	scene.add_child(_victory)
+	_victory.show_result(event)
+
+
+## Si l'hôte part après la fin, chacun garde le classement jusqu'à ce qu'il parte.
+func _on_session_ended(reason: String) -> void:
+	if is_instance_valid(_victory) and not reason.is_empty():
+		return
+	_open_home(reason)
 
 
 func _open(screen: Node) -> void:
