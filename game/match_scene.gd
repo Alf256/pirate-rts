@@ -29,6 +29,7 @@ var _camera_placed: bool = false
 @onready var _combat: CombatDisplay = $CombatDisplay
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _fog: FogDisplay = $FogDisplay
+@onready var _minimap: Minimap = $Interface/Minimap
 
 
 ## À appeler avant d'ajouter la scène à l'arbre.
@@ -50,6 +51,9 @@ func _ready() -> void:
 	_camera.limit_to(_map.bounds)
 	_selection.setup(_fleet)
 	_fog.setup(_fleet)
+	_minimap.setup(_map, _camera, _fog)
+	_minimap.looked_at.connect(_camera.look_at_map)
+	_minimap.destination_chosen.connect(_orders.move_selected_to)
 	_selection.changed.connect(_orders.set_selected)
 	_selection.changed.connect(_ship_panel.set_selected)
 	_selection.changed.connect(_ship_name.set_selected)
@@ -86,6 +90,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_voyage_markers.show_view(view)
 	_storms.show_view(view)
 	_fog.show_view(view)
+	_minimap.show_view(view)
 	_selection.show_view(view)
 	_orders.show_view(view)
 	if not _camera_placed and not view.own_ships().is_empty():
