@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/ships/hull_bar.gd" id="1"]
+[ext_resource type="Shader" path="res://game/ships/hull_bar.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("2")
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("material")
+size = Vector2(7, 0.8)
+
+[node name="HullBar" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("quad")
+script = ExtResource("1")

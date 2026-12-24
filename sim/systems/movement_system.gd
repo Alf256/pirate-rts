@@ -25,6 +25,7 @@ func rejection_for(_state: Match, _player_id: int, order: Order) -> String:
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
+		ship.attack_target_id = 0
 		ship.has_destination = true
 		ship.destination = order.target
 

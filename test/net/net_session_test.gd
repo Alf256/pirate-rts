@@ -48,6 +48,28 @@ func test_everyone_sees_a_guest_move() -> void:
 		)
 
 
+func test_everyone_sees_a_guest_fight() -> void:
+	await _start_match_of_three()
+	var witnesses: Array[int] = []
+	for seat: Seat in _seats:
+		seat.client.event_received.connect(
+			func(event: MatchEvent) -> void:
+				if event.type == BroadsideSystem.FIRED:
+					witnesses.append(seat.view.player_id)
+		)
+	var guest: Seat = _seats[2]
+	var target: Ship = _seats[0].view.own_ships()[0]
+	guest.client.send_order(
+		AttackSystem.attack_order([guest.view.own_ships()[0].id], target.id)
+	)
+	for seat: Seat in _seats:
+		await _wait_until(
+			func() -> bool: return seat.view.ships[target.id].hull < target.hull, 12.0
+		)
+	for player_id: int in [1, 2, 3]:
+		assert_array(witnesses).contains([player_id])
+
+
 func test_host_rejects_a_guest_order_for_another_players_ship() -> void:
 	await _start_match_of_three()
 	var guest: Seat = _seats[1]

@@ -11,13 +11,23 @@ var has_cargo: bool = false
 var has_explorer: bool = false
 var has_destination: bool = false
 var destination: Vector2
+## Navire à attaquer, ou 0.
+var attack_target_id: int = 0
+## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.
+var larboard_reload: float = 0.0
+var starboard_reload: float = 0.0
 
 
 func forward() -> Vector2:
 	return Vector2.from_angle(heading)
 
 
-## Un adversaire ne reçoit pas la destination du navire.
+## Direction du flanc gauche. Le flanc droit est à l'opposé.
+func larboard() -> Vector2:
+	return forward().orthogonal()
+
+
+## Un adversaire ne reçoit ni la destination ni la cible du navire.
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id,
@@ -30,6 +40,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 	}
 	if for_owner and has_destination:
 		data["destination"] = destination
+	if for_owner and attack_target_id != 0:
+		data["attack_target_id"] = attack_target_id
 	return data
 
 
@@ -45,4 +57,5 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.has_destination = data.has("destination")
 	if ship.has_destination:
 		ship.destination = data["destination"]
+	ship.attack_target_id = data.get("attack_target_id", 0)
 	return ship

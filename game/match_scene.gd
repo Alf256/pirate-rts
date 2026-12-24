@@ -8,6 +8,7 @@ var _camera_placed: bool = false
 @onready var _camera: MatchCamera = $MatchCamera
 @onready var _fleet: FleetDisplay = $FleetDisplay
 @onready var _orders: OrderInput = $OrderInput
+@onready var _combat: CombatDisplay = $CombatDisplay
 
 
 ## À appeler avant d'ajouter la scène à l'arbre.
@@ -17,6 +18,7 @@ func setup(client: MatchClient) -> void:
 
 func _ready() -> void:
 	_client.view_received.connect(_on_view_received)
+	_client.event_received.connect(_combat.show_event)
 	_orders.order_given.connect(_client.send_order)
 
 
