@@ -2,24 +2,15 @@ class_name PortDisplay
 extends Node3D
 ## Affiche les ports de la vue reçue.
 
-## Des colons ont défriché jusqu'à cette distance du port.
+## Un bâtiment occupe maintenant cette place.
 signal ground_taken(center: Vector2, radius: float)
 
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
-
-## Distances où l'on cherche la mer autour d'un port.
-const SEA_PROBES: Array[float] = [8.0, 16.0, 24.0]
-const PROBE_DIRECTIONS: int = 24
-## La clairière s'élargit d'autant à chaque terrain défriché.
-const PLOT_WIDTH: float = 1.6
 
 var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
 var _nodes: Dictionary[int, PortNode] = {}
 var _own_ids: Array[int] = []
-## Terrains défrichés déjà montrés, par port.
-var _cleared_plots: Dictionary[int, int] = {}
-
 
 ## `ground` donne la hauteur du sol en un point de la carte.
 func setup(map: SeaMap, ground: Callable) -> void:
@@ -35,37 +26,45 @@ func show_view(view: PlayerView) -> void:
 			var node: PortNode = PORT_SCENE.instantiate()
 			node.position = MapSpace.to_scene(port.position)
 			add_child(node)
-			node.face(_seaward(port.position), _ground)
+			node.face(_map.seaward(port.position), _ground)
 			node.set_faction(faction)
 			node.set_enemy(port.owner_id != view.player_id)
 			_nodes[port.id] = node
 			if port.owner_id == view.player_id:
 				_own_ids.append(port.id)
 		_nodes[port.id].show_level(port.level)
-		_nodes[port.id].show_buildings(port.buildings)
-		_nodes[port.id].show_worksites(view.settlers_of(port.id))
-		_nodes[port.id].show_free_plots(port.cleared_plots - port.buildings.size())
-		if port.cleared_plots > _cleared_plots.get(port.id, 0):
-			_cleared_plots[port.id] = port.cleared_plots
-			ground_taken.emit(port.position, clearing_radius(port.cleared_plots))
+		var settlers: Array[Settlers] = view.settlers_of(port.id)
+		_show_buildings(port, settlers)
 		if port.owner_id == view.player_id and not port.harvestable.is_empty():
 			_nodes[port.id].show_stockpile(
-				port, view.settlers_of(port.id), port.stockpile_limit(balance)
+				port, settlers, port.stockpile_limit(balance)
 			)
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_construction(port)
 
 
-## Distance du port à la lisière de la forêt.
-static func clearing_radius(cleared_plots: int) -> float:
-	return Vegetation.CLEARING + PLOT_WIDTH * cleared_plots
+func _show_buildings(port: Port, settlers: Array[Settlers]) -> void:
+	var node: PortNode = _nodes[port.id]
+	for index: int in range(node.building_count(), port.buildings.size()):
+		var building: int = port.buildings[index]
+		var place: Vector2 = port.building_places[index]
+		node.add_building(building, place, building_yaw(_map, port.position, building, place))
+		ground_taken.emit(place, Balance.new().building_radius)
+	for unit: Settlers in settlers:
+		if unit.is_building() and not node.has_worksite(unit.id):
+			node.add_worksite(unit.id, unit.building_place, building_yaw(
+				_map, port.position, unit.building, unit.building_place
+			))
+			ground_taken.emit(unit.building_place, Balance.new().building_radius)
+		elif not unit.is_building():
+			node.remove_worksite(unit.id)
 
 
-## Où des colons occupés travaillent, tournés vers leur ouvrage.
-func worksite(settlers: Settlers) -> Transform3D:
-	return _nodes[settlers.port_id].worksite(
-		settlers, clearing_radius(_cleared_plots.get(settlers.port_id, 0) as int)
-	)
+## Orientation d'un bâtiment : celle de son port, sauf un chantier naval, tourné
+## vers l'eau la plus proche.
+static func building_yaw(map: SeaMap, port: Vector2, building: int, place: Vector2) -> float:
+	var direction: Vector2 = map.seaward(place if building == Building.SHIPYARD else port)
+	return MapSpace.to_yaw(direction.angle())
 
 
 ## 0 : aucun port sélectionné.
@@ -77,13 +76,3 @@ func show_selected(selected_id: int) -> void:
 func node_for(port_id: int) -> PortNode:
 	return _nodes.get(port_id)
 
-
-## Direction moyenne de l'eau autour du port.
-func _seaward(port_position: Vector2) -> Vector2:
-	var sum := Vector2.ZERO
-	for index: int in PROBE_DIRECTIONS:
-		var direction := Vector2.from_angle(TAU * index / PROBE_DIRECTIONS)
-		for distance: float in SEA_PROBES:
-			if not _map.is_land(port_position + direction * distance):
-				sum += direction
-	return sum

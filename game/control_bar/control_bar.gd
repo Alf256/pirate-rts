@@ -5,6 +5,8 @@ extends MarginContainer
 
 signal order_given(order: Order)
 signal port_selected(port_id: int)
+## Le joueur doit choisir où ces colons bâtiront.
+signal place_wanted(building: int, settlers_id: int)
 ## 0 : aucune unité de colons choisie.
 signal settlers_chosen(settlers_id: int)
 
@@ -27,6 +29,7 @@ func _ready() -> void:
 	_settlers_panel.builder_changed.connect(_port_actions.set_builder)
 	_settlers_panel.chosen_changed.connect(settlers_chosen.emit)
 	_port_actions.order_given.connect(order_given.emit)
+	_port_actions.place_wanted.connect(place_wanted.emit)
 	_settlers_panel.order_given.connect(order_given.emit)
 	_ship_panel.order_given.connect(order_given.emit)
 

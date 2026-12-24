@@ -1,7 +1,8 @@
 class_name SettlersSelection
 extends Node3D
-## Unité de colons choisie, entourée au sol. Un clic gauche sur une unité la
-## choisit, un clic droit sur un gisement l'envoie y récolter.
+## Unité de colons choisie, entourée au sol, comme les arbres qu'elle abat. Un clic
+## gauche sur une unité la choisit, un clic droit sur un gisement ou un arbre l'y
+## envoie.
 
 signal picked(settlers_id: int)
 signal order_given(order: Order)
@@ -17,24 +18,43 @@ const PICK_RADIUS: float = 1.2
 ## Distance à laquelle un clic désigne un gisement, puis part de la hauteur visible.
 const DEPOSIT_RADIUS: float = 6.0
 const DEPOSIT_SCREEN_SHARE: float = 0.03
+## De même pour un arbre, visé au milieu de son feuillage.
+const TREE_RADIUS: float = 1.6
+const TREE_SCREEN_SHARE: float = 0.02
+const TREE_MIDDLE: float = 1.2
+const TREE_RING_RADIUS: float = 0.9
+const TREE_COLOR: Color = Color(1.0, 0.86, 0.45, 0.9)
+const AIM_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
 
 var _view: PlayerView
 var _map: SeaMap
+## Arbres abattus, tenus à jour par la carte affichée.
+var _felled: Dictionary[int, bool]
 var _settlers: SettlersDisplay
 var _deposits: DepositDisplay
 var _chosen_id: int = 0
 var _ring: Node3D = RING_SCENE.instantiate()
+## Un cercle par arbre à abattre, et un pour celui que vise le pointeur.
+var _tree_rings: Array[RangeRing] = []
+var _aim_ring: RangeRing
 
 
-func setup(map: SeaMap, settlers: SettlersDisplay, deposits: DepositDisplay) -> void:
+func setup(
+	map: SeaMap, felled: Dictionary[int, bool], settlers: SettlersDisplay,
+	deposits: DepositDisplay
+) -> void:
 	_map = map
+	_felled = felled
 	_settlers = settlers
 	_deposits = deposits
 
 
 func _ready() -> void:
 	add_child(_ring)
-	hide()
+	_ring.top_level = true
+	for _index: int in Balance.new().trees_per_load:
+		_tree_rings.append(_create_tree_ring(TREE_COLOR))
+	_aim_ring = _create_tree_ring(AIM_COLOR)
 
 
 func show_view(view: PlayerView) -> void:
@@ -66,29 +86,89 @@ func pick(pointer: Vector2) -> void:
 
 func _process(_delta: float) -> void:
 	var node: SettlersNode = _settlers.node_for(_chosen_id) if _settlers != null else null
-	visible = node != null and node.is_outside()
-	if visible:
-		global_position = node.global_position
+	_ring.visible = node != null and node.is_outside()
+	if _ring.visible:
+		_ring.global_position = node.global_position
 		var zoom: float = get_viewport().get_camera_3d().size / SignScale.REFERENCE
-		_ring.scale = Vector3.ONE * clampf(RING_SCALE * zoom, MIN_RING_SCALE, RING_SCALE * SignScale.MAX_FACTOR)
+		_ring.scale = Vector3.ONE * clampf(
+			RING_SCALE * zoom, MIN_RING_SCALE, RING_SCALE * SignScale.MAX_FACTOR
+		)
+	_show_trees()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var unit: Settlers = _chosen()
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_show_on(_aim_ring, Forest.NO_TREE if unit == null else _tree_under(motion.position))
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if _view == null or not _view.settlers.has(_chosen_id):
+	if unit == null:
 		return
 	var deposit: Deposit = _deposit_under(click.position)
-	if deposit == null:
-		return
-	var goods: String = GoodsNames.NAMES[deposit.goods].to_lower()
-	if _view.settlers[_chosen_id].is_travelling():
-		sent.emit("Après ce trajet, tes colons iront chercher : %s" % goods)
-	else:
-		sent.emit("Tes colons vont chercher : %s" % goods)
-	# L'hôte refuse une ressource hors de portée, et dit pourquoi.
-	order_given.emit(HarvestSystem.assign_order(_chosen_id, deposit.goods))
+	var tree: int = _tree_under(click.position)
+	var sentence: String = "Tes colons vont %s"
+	if unit.is_travelling() and not unit.is_outbound:
+		sentence = "Après ce trajet, tes colons iront %s"
+	# L'hôte refuse ce qui est hors de portée, et dit pourquoi.
+	if deposit != null:
+		sent.emit(sentence % "chercher : %s" % GoodsNames.NAMES[deposit.goods].to_lower())
+		order_given.emit(HarvestSystem.assign_order(_chosen_id, deposit.goods))
+	elif tree != Forest.NO_TREE:
+		sent.emit(sentence % "abattre ces arbres")
+		order_given.emit(
+			WoodcuttingSystem.cut_order(_chosen_id, _map.forest().position_of(tree))
+		)
+
+
+func _chosen() -> Settlers:
+	return null if _view == null else _view.settlers.get(_chosen_id)
+
+
+## Entoure les arbres que l'unité choisie abat pendant ce trajet.
+func _show_trees() -> void:
+	var unit: Settlers = _chosen()
+	for index: int in _tree_rings.size():
+		var is_aimed: bool = unit != null and index < unit.trees.size()
+		_show_on(_tree_rings[index], unit.trees[index] if is_aimed else Forest.NO_TREE)
+	if unit == null:
+		_aim_ring.hide()
+
+
+func _show_on(ring: RangeRing, tree: int) -> void:
+	ring.visible = tree != Forest.NO_TREE and not _felled.has(tree)
+	if ring.visible:
+		ring.position = _map.forest().place_of(tree).origin + Vector3.UP * 0.15
+
+
+func _create_tree_ring(color: Color) -> RangeRing:
+	var ring := RangeRing.new()
+	ring.show_range(TREE_RING_RADIUS, color, 0.12)
+	ring.hide()
+	add_child(ring)
+	return ring
+
+
+## Arbre debout le plus proche du pointeur, ou `Forest.NO_TREE`.
+func _tree_under(pointer: Vector2) -> int:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var ground: Variant = MapSpace.ground_under_pointer(camera, pointer, _map.height_at)
+	if ground == null:
+		return Forest.NO_TREE
+	var origin: Vector3 = camera.project_ray_origin(pointer)
+	var direction: Vector3 = camera.project_ray_normal(pointer)
+	var closest: float = maxf(TREE_RADIUS, camera.size * TREE_SCREEN_SHARE)
+	var found: int = Forest.NO_TREE
+	for tree: int in _map.forest().near(ground as Vector2, closest * 3.0):
+		if _felled.has(tree):
+			continue
+		var middle: Vector3 = _map.forest().place_of(tree).origin + Vector3.UP * TREE_MIDDLE
+		var distance: float = (middle - origin).cross(direction).length()
+		if distance < closest:
+			closest = distance
+			found = tree
+	return found
 
 
 func _deposit_under(pointer: Vector2) -> Deposit:

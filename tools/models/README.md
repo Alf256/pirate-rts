@@ -47,7 +47,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `wilds.js` | Falaises, rochers et plantes de Poly Haven, allégés, de près et de loin |
 | `compass.js` | Image de la boussole de l'accueil |
-| `deposits.js` | Gisements, et la souche qui marque un terrain libre |
+| `deposits.js` | Gisements : mine, gibier et plantation de canne |
 | `ships.js` | Un navire par civilisation ; l'avant regarde +X |
 | `sources.js` | Téléchargement des modèles de Poly Haven |
 | `historic.js` | Navires de Poly Haven : lecture et allègement, qui sert aussi aux autres modèles |

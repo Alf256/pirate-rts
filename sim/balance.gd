@@ -22,6 +22,7 @@ class Tier:
 const TRIAL_SPEED: float = 3.0
 const TRIAL_RESERVE: int = 20
 const TRIAL_MAX_STOCKPILE: int = 30
+const TRIAL_CLEARING: float = 16.0
 
 # Partie
 var is_trial: bool = false
@@ -50,21 +51,29 @@ var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
 ## Départ du premier port : cargaisons de chaque ressource que son camp peut
-## récolter, et terrains déjà défrichés. Rien hors d'une partie d'essai.
+## récolter, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
 var starting_reserve: int = 0
-var starting_plots: int = 0
+var starting_clearing: float = 0.0
 var ship_build_time: float = 90.0
 ## Un camp ne paie que les ressources qu'il peut récolter : voir `Cost`.
 var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
-## Travail d'une unité de colons pour défricher un terrain, et bois gagné.
-var clearing_time: float = 45.0  # Repère
-var clearing_wood: int = 1  # Repère
+## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
+var trees_per_load: int = 4
+var felling_time: float = 25.0  # Repère
 ## Travail d'une unité de colons pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
 var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.GOLD: 1}  # Repère
 var tower_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.GOLD: 2}  # Repère
 var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
+## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
+## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
+var building_range: float = 26.0  # Repère
+var building_radius: float = 2.2  # Repère
+var port_radius: float = 5.5  # Repère
+var building_lowest_ground: float = 0.3  # Repère
+var building_steepest_ground: float = 1.2  # Repère
+var shipyard_shore_range: float = 7.0  # Repère
 ## Chaque maison loge une unité de colons de plus.
 var max_houses: int = 2
 var warehouse_stockpile: int = 2  # Repère : places de plus pour chaque ressource
@@ -131,19 +140,23 @@ static func trial() -> Balance:
 	balance.harvest_time /= TRIAL_SPEED
 	balance.ship_build_time /= TRIAL_SPEED
 	balance.shipyard_build_time /= TRIAL_SPEED
-	balance.clearing_time /= TRIAL_SPEED
+	balance.felling_time /= TRIAL_SPEED
 	balance.building_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
 	balance.max_stockpile = TRIAL_MAX_STOCKPILE
 	balance.starting_reserve = TRIAL_RESERVE
-	balance.starting_plots = balance.max_plots()
+	balance.starting_clearing = TRIAL_CLEARING
 	return balance
 
 
 func harvest_time_at(settlers_level: int) -> float:
-	return harvest_time / (1.0 + harvest_speed_per_level * (settlers_level - 1))
+	return harvest_time / _speed_at(settlers_level)
+
+
+func felling_time_at(settlers_level: int) -> float:
+	return felling_time / _speed_at(settlers_level)
 
 
 ## Niveau atteint, à partir de 1, avec un seuil par niveau suivant.
@@ -170,14 +183,6 @@ func building_limit(building: int) -> int:
 	return max_houses if building == Building.HOUSE else 1
 
 
-## Terrains qu'un port peut défricher : un par bâtiment possible.
-func max_plots() -> int:
-	var plots: int = 0
-	for building: int in Building.ALL:
-		plots += building_limit(building)
-	return plots
-
-
 ## Sans compter l'entrepôt : voir `Port.stockpile_limit`.
 func stockpile_limit(port_level: int) -> int:
 	return max_stockpile + stockpile_per_level * (port_level - 1)
@@ -193,3 +198,8 @@ func tier_for(score: int) -> Tier:
 		if score >= tier.score:
 			reached = tier
 	return reached
+
+
+## Part de vitesse gagnée avec l'expérience.
+func _speed_at(settlers_level: int) -> float:
+	return 1.0 + harvest_speed_per_level * (settlers_level - 1)

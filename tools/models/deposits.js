@@ -19,67 +19,6 @@ function assemble(b, parts, scale = 1) {
 /** Le constructeur suit la taille des ports ; le reste est en unités de carte. */
 const PROPS = 2.2;
 
-/** Pin des Caraïbes : un tronc droit et des étages de branches de plus en plus courtes. */
-function pine(plant, x, z, height) {
-  plant.tube('bark', [[x, -0.3, z], [x + 0.1, height * 0.5, z], [x, height * 0.95, z]], 0.26, 0.08, { sides: 6, steps: 3 });
-  for (let i = 0; i < 6; i++) {
-    const reach = height * (0.24 - i * 0.034);
-    plant.crown('needles', [x, height * (0.3 + i * 0.125), z], [reach, height * 0.07, reach], 9 - i, reach * 1.25,
-      { floor: 0, flat: 1.1 });
-  }
-}
-
-/** Grume couchée le long de X : l'écorce, et les cernes sur ses deux coupes. */
-function log(b, length, x, y, z, radius = 0.42) {
-  b.cylinder('darkPlanks', [radius, radius * 1.04, length, 10], x, y, z, 0, 0, Math.PI / 2);
-  for (const side of [-1, 1]) {
-    const face = (tile, share, out) => b.add(tile, new THREE.CircleGeometry(radius * share, 10),
-      x + side * (length / 2 + out), y, z, 0, (side * Math.PI) / 2);
-    face('straw', 0.9, 0.012);
-    face('strawBand', 0.62, 0.02);
-    face('straw', 0.54, 0.028);
-    face('strawBand', 0.22, 0.036);
-  }
-}
-
-/** Souche debout, son cœur clair. */
-function stub(b, x, z, radius, height) {
-  b.cylinder('darkPlanks', [radius, radius * 1.3, height, 10], x, height / 2, z);
-  [['straw', 0.92], ['strawBand', 0.64], ['straw', 0.56], ['strawBand', 0.24]].forEach(([tile, share], i) => {
-    b.cylinder(tile, [radius * share, radius * share, 0.02, 10], x, height + 0.004 + i * 0.012, z);
-  });
-  for (let i = 0; i < 5; i++) {
-    const angle = i * 1.26 + 0.3;
-    b.beam('darkPlanks', [x + Math.cos(angle) * radius, height * 0.3, z + Math.sin(angle) * radius],
-      [x + Math.cos(angle) * radius * 1.9, -0.05, z + Math.sin(angle) * radius * 1.9], radius * 0.4);
-  }
-}
-
-/** Grands pins et grumes empilées. */
-function wood() {
-  const { range } = random(41);
-  const b = new Builder();
-  const pines = new Plant(50);
-  for (const [x, z] of [[-5.5, -3.5], [-2.2, -5.6], [1.6, -4.6], [5.2, -4.4], [-7.4, 0.4], [7.2, -0.6], [-3.6, -1.2]]) {
-    pine(pines, x, z, range(7.2, 9.8));
-  }
-  // Tournées pour montrer leur coupe claire.
-  b.at(2.6, 0, 3.4, -0.9, () => {
-    for (const [row, count] of [[0, 4], [1, 3], [2, 2]]) {
-      for (let i = 0; i < count; i++) {
-        log(b, 5.2 + range(-0.3, 0.3), range(-0.1, 0.1), 0.42 + row * 0.72, (i + row / 2 - 1.5) * 0.86);
-      }
-    }
-    for (const side of [-1, 1]) {
-      for (const x of [-1.8, 1.8]) b.box('planks', [0.2, 1.5, 0.2], x, 0.75, side * 1.95);
-    }
-  });
-  for (const [x, z] of [[-3.2, 3.2], [-5, 4.6], [-1.8, 5.4], [-6.2, 2.4]]) stub(b, x, z, 0.42, range(0.6, 0.95));
-  const model = b.build();
-  model.add(pines.build());
-  return model;
-}
-
 /** Exécute `draw` à l'échelle des objets de port, dans un modèle en unités de carte. */
 function scaled(b, draw) {
   const saved = b.matrix.clone();
@@ -278,23 +217,6 @@ function rum() {
   return assemble(b, parts);
 }
 
-/** Souche, hache plantée et bûches : le bouton « Défricher ». */
-function stump() {
-  const b = new Builder();
-  b.at(0.15, 1.35, 0.1, 0.5, () => {
-    b.box('planks', [2.5, 0.17, 0.2], -1.15, 0.72, 0, 0, 0, -0.52);
-    b.box('iron', [0.24, 0.42, 0.2], 0.05, 0.1, 0, 0, 0, -0.52);
-    b.box('iron', [0.18, 0.75, 0.15], 0.07, -0.04, 0, 0, 0, -0.52);
-    b.box('steel', [0.1, 0.95, 0.08], 0.14, -0.16, 0, 0, 0, -0.52);
-  });
-  stub(b, 0, 0, 0.95, 1.25);
-  for (const [x, y, z] of [[0.2, 0.42, 1.75], [0.2, 0.42, 2.62], [0.2, 1.14, 2.18]]) {
-    b.at(x, 0, z, -0.5, () => log(b, 2.4, 0, y, 0));
-  }
-  return b.build(0.62);
-}
-
 export const deposits = {
-  stump,
-  deposit_wood: wood, deposit_gold: gold, deposit_furs: furs, deposit_rum: rum,
+  deposit_gold: gold, deposit_furs: furs, deposit_rum: rum,
 };

@@ -1,7 +1,7 @@
 class_name SettlersPanel
 extends VBoxContainer
 ## Colons du port sélectionné : une ligne par unité, avec un bouton par ressource
-## à portée. Le nom d'une unité la choisit, pour défricher, bâtir ou récolter.
+## à portée. Le nom d'une unité la choisit, pour bâtir, récolter ou abattre des arbres.
 
 signal order_given(order: Order)
 ## Unité choisie, ou 0 si aucun port n'est sélectionné.
@@ -71,7 +71,7 @@ func _choose(units: Array[Settlers]) -> void:
 	var free_ids: Array[int] = []
 	for unit: Settlers in units:
 		ids.append(unit.id)
-		if not unit.is_busy():
+		if not unit.is_building():
 			free_ids.append(unit.id)
 	var first_free: int = 0 if free_ids.is_empty() else free_ids[0]
 	var chosen_id: int = _chosen_id

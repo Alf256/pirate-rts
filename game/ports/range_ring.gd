@@ -5,9 +5,9 @@ extends MeshInstance3D
 const WIDTH: float = 0.5
 
 
-func show_range(radius: float, color: Color) -> void:
+func show_range(radius: float, color: Color, width: float = WIDTH) -> void:
 	var ring := TorusMesh.new()
-	ring.inner_radius = radius - WIDTH
+	ring.inner_radius = radius - width
 	ring.outer_radius = radius
 	ring.rings = 96
 	ring.ring_segments = 6

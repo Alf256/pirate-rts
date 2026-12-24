@@ -18,6 +18,8 @@ var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
 var storms: Dictionary[int, Storm] = {}
+## Arbres abattus, par leur rang dans la forêt de la carte.
+var felled: Dictionary[int, bool] = {}
 ## Voyages en cours, par identifiant de navire.
 var voyages: Dictionary[int, Voyage] = {}
 
@@ -75,6 +77,8 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 			players[owner_id].faction, deposit.goods
 		):
 			port.harvestable.append(deposit.goods)
+	if not map.forest().reachable(position, balance.harvest_range).is_empty():
+		port.harvestable.append(Goods.WOOD)
 	port.harvestable.sort()
 	ports[port.id] = port
 	add_settlers(port)
@@ -89,6 +93,7 @@ func add_settlers(port: Port) -> Settlers:
 	unit.owner_id = port.owner_id
 	unit.port_id = port.id
 	unit.position = port.position
+	unit.aim = port.position
 	var harvested: Array = settlers_of(port).map(func(other: Settlers) -> int: return other.goods)
 	for goods: int in port.harvestable:
 		if unit.goods == Goods.NONE and goods not in harvested:

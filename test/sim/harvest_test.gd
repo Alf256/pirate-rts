@@ -19,7 +19,7 @@ func before_test() -> void:
 	for port: Vector2 in [FRENCH_PORT, PIRATE_PORT]:
 		map.deposits.append(Deposit.create(Goods.GOLD, port + GOLD_PLACE))
 		map.deposits.append(Deposit.create(Goods.FURS, port + FURS_PLACE))
-		map.deposits.append(Deposit.create(Goods.WOOD, port + WOOD_PLACE))
+		TestMaps.plant(map, port + WOOD_PLACE)
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, 20), Vector2(1000, 20)],
 		_balance.target_score, map, [FRENCH_PORT, PIRATE_PORT]
@@ -43,24 +43,37 @@ func test_settlers_walk_to_the_deposit_and_the_goods_arrive_on_their_return() ->
 
 
 func test_every_deposit_takes_the_same_time() -> void:
-	for goods: int in [Goods.FURS, Goods.WOOD]:
+	for goods: int in [Goods.FURS, Goods.GOLD]:
 		_assign(FRENCH_ID, goods)
-		# Le trajet déjà commencé se termine d'abord.
-		_simulation.advance(_balance.harvest_time)
 		_port().stockpile.clear()
 		_simulation.advance(_balance.harvest_time)
 		assert_int(_port().stock_of(goods)).is_equal(1)
 
 
-func test_changing_deposit_finishes_the_trip_and_loses_nothing() -> void:
-	_simulation.advance(10.0)
+func test_changing_deposit_once_there_finishes_the_trip_and_loses_nothing() -> void:
+	_simulation.advance(GOLD_PLACE.length() / _balance.settlers_speed + 10.0)
 	assert_str(_assign(FRENCH_ID, Goods.WOOD)).is_empty()
 	assert_int(_unit().trip_goods).is_equal(Goods.GOLD)
-	_simulation.advance(_balance.harvest_time - 10.0)
+	_simulation.advance(_unit().time_left)
 	assert_int(_port().stock_of(Goods.GOLD)).is_equal(1)
 	_simulation.advance(_balance.harvest_time)
 	assert_int(_port().stock_of(Goods.WOOD)).is_equal(1)
 	assert_int(_port().stock_of(Goods.GOLD)).is_equal(1)
+
+
+## Rien n'est encore récolté : ils changent de route sans repasser par le port.
+func test_settlers_still_on_their_way_follow_a_new_order_at_once() -> void:
+	_simulation.advance(10.0)
+	var turn: Vector2 = _unit().position
+	_assign(FRENCH_ID, Goods.FURS)
+	_simulation.advance(1.0)
+	assert_int(_unit().trip_goods).is_equal(Goods.FURS)
+	assert_vector(_unit().position).is_equal_approx(
+		turn.move_toward(FURS_PLACE, _balance.settlers_speed), Vector2.ONE * 0.1
+	)
+	_simulation.advance(_unit().time_left + 1.0)
+	assert_int(_port().stock_of(Goods.FURS)).is_equal(1)
+	assert_int(_port().stock_of(Goods.GOLD)).is_equal(0)
 
 
 func test_settlers_wait_when_the_stock_is_full_then_leave_again() -> void:
@@ -154,7 +167,7 @@ func test_experienced_settlers_harvest_faster_whatever_the_goods() -> void:
 	var previous: float = INF
 	for level: int in [1, 2, 3]:
 		_reach_level(level)
-		for goods: int in [Goods.GOLD, Goods.WOOD]:
+		for goods: int in [Goods.GOLD, Goods.FURS]:
 			var time: float = _trip_time(goods)
 			assert_float(time).is_equal_approx(_balance.harvest_time_at(level), 0.1)
 			assert_float(time).is_less(previous)
@@ -213,7 +226,8 @@ func _reach_level(level: int) -> void:
 ## Durée d'un trajet complet, sans laisser l'unité ni le port changer de niveau.
 func _trip_time(goods: int) -> float:
 	var unit: Settlers = _simulation._state.settlers_of(_port())[0]
-	unit.trip_goods = Goods.NONE
+	unit.end_trip()
+	unit.position = _port().position
 	unit.goods = goods
 	_port().stockpile.clear()
 	_port().experience = 0
