@@ -50,6 +50,11 @@ func has_building(building: int) -> bool:
 	return building in buildings
 
 
+## Unités de colons que ce port peut loger : une par niveau et une par maison.
+func max_settlers() -> int:
+	return level + buildings.count(Building.HOUSE)
+
+
 ## Terrains défrichés où rien n'est bâti ni en chantier. `settlers` : ceux du port.
 func free_plots(settlers: Array[Settlers]) -> int:
 	var sites: int = 0
@@ -58,12 +63,11 @@ func free_plots(settlers: Array[Settlers]) -> int:
 	return cleared_plots - buildings.size() - sites
 
 
-## Un port n'a pas plus de terrains que de bâtiments possibles.
-func has_land_to_clear(settlers: Array[Settlers]) -> bool:
+func has_land_to_clear(settlers: Array[Settlers], balance: Balance) -> bool:
 	var plots: int = cleared_plots
 	for unit: Settlers in settlers:
 		plots += int(unit.is_clearing())
-	return plots < Building.ALL.size()
+	return plots < balance.max_plots()
 
 
 ## Places pour chaque ressource.

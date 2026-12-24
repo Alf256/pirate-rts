@@ -54,7 +54,7 @@ func test_pirates_only_pay_the_wood() -> void:
 			before - _balance.building_cost(building)[Goods.WOOD]
 		)
 		_finish(PIRATE_ID)
-	assert_int(_port(PIRATE_ID).buildings.size()).is_equal(3)
+	assert_array(_port(PIRATE_ID).buildings).is_equal(Building.ALL)
 
 
 func test_a_second_copy_or_a_busy_unit_is_refused() -> void:
@@ -83,6 +83,33 @@ func test_the_warehouse_enlarges_the_stock_once_finished() -> void:
 	_simulation.advance(_balance.harvest_time * 12.0)
 	port = _port(FRENCH_ID)
 	assert_int(port.stock_of(Goods.GOLD)).is_equal(port.stockpile_limit(_balance))
+
+
+func test_a_house_lodges_one_more_unit_as_soon_as_it_is_finished() -> void:
+	assert_int(_units(FRENCH_ID).size()).is_equal(1)
+	_build(FRENCH_ID, Building.HOUSE)
+	_simulation.advance(_unit(FRENCH_ID).time_left + _balance.building_time - 1.0)
+	assert_int(_units(FRENCH_ID).size()).is_equal(1)
+	_simulation.advance(2.0)
+	assert_int(_units(FRENCH_ID).size()).is_equal(2)
+
+
+func test_a_port_has_two_houses_at_most() -> void:
+	var state_port: Port = _simulation._state.ports[_port(FRENCH_ID).id]
+	state_port.experience = _balance.port_level_experience[-1]
+	state_port.level = _balance.port_level_experience.size() + 1
+	_simulation.advance(1.0)
+	var units: Array[Settlers] = _units(FRENCH_ID)
+	assert_int(units.size()).is_equal(3)
+	for unit: Settlers in units.slice(0, 2):
+		assert_str(_simulation.submit(
+			FRENCH_ID, BuildingSystem.build_order(unit.id, Building.HOUSE)
+		)).is_empty()
+	var third: Order = BuildingSystem.build_order(units[2].id, Building.HOUSE)
+	assert_str(_simulation.submit(FRENCH_ID, third)).contains("en chantier")
+	_simulation.advance(_balance.harvest_time + _balance.building_time)
+	assert_str(_simulation.submit(FRENCH_ID, third)).contains("2 maisons")
+	assert_int(_units(FRENCH_ID).size()).is_equal(5)
 
 
 func test_the_shipyard_builds_ships_faster() -> void:
@@ -132,7 +159,7 @@ func _create(pirate_ship: Vector2) -> void:
 			_simulation._state.ports[_port(FRENCH_ID).id].stockpile[goods] = EVERYTHING
 	# Le défrichage est testé à part.
 	for port: Port in _simulation._state.ports.values():
-		port.cleared_plots = Building.ALL.size()
+		port.cleared_plots = _balance.max_plots()
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = 0
 	_balance.starting_stockpile = 0
 
@@ -162,5 +189,9 @@ func _port(player_id: int) -> Port:
 	return _view(player_id).own_ports()[0]
 
 
+func _units(player_id: int) -> Array[Settlers]:
+	return _view(player_id).settlers_of(_port(player_id).id)
+
+
 func _unit(player_id: int) -> Settlers:
-	return _view(player_id).settlers_of(_port(player_id).id)[0]
+	return _units(player_id)[0]

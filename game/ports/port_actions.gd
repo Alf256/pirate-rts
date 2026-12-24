@@ -92,7 +92,7 @@ func _clearing_action(port: Port) -> BarAction:
 		ClearingSystem.clear_order(_builder_id)
 	)
 	action.note = "+%d bois" % _balance.clearing_wood
-	if not port.has_land_to_clear(_view.settlers_of(port.id)):
+	if not port.has_land_to_clear(_view.settlers_of(port.id), _balance):
 		action.note = "terminé"
 		action.refusal = "Tout est déjà défriché autour de ce port"
 	elif _builder_id == 0:
@@ -108,15 +108,18 @@ func _building_action(building: int, port: Port) -> BarAction:
 		_describe_effect(building),
 		BuildingSystem.build_order(_builder_id, building)
 	)
-	if port.has_building(building):
-		action.note = "construit"
-		action.refusal = "Ce port l'a déjà"
+	var limit: int = _balance.building_limit(building)
+	var count: int = port.buildings.count(building)
+	if count >= limit:
+		action.note = "construit" if limit == 1 else "%d/%d" % [count, limit]
+		action.refusal = "Ce port l'a déjà" if limit == 1 else "%d par port au maximum" % limit
 		return action
 	for unit: Settlers in _view.settlers_of(port.id):
-		if unit.building == building:
-			action.note = "en chantier"
-			action.refusal = "Des colons y travaillent"
-			return action
+		count += int(unit.building == building)
+	if count >= limit:
+		action.note = "en chantier"
+		action.refusal = "Des colons y travaillent"
+		return action
 	action.ask_price(_balance.building_cost(building), _view)
 	if port.free_plots(_view.settlers_of(port.id)) <= 0:
 		action.refusal = "Il faut d'abord défricher un terrain"
@@ -134,6 +137,8 @@ func _describe_effect(building: int) -> String:
 				Countdown.text(_balance.shipyard_build_time),
 				Countdown.text(_balance.ship_build_time),
 			]
+		Building.HOUSE:
+			return "Une unité de colons de plus dans ce port, %d maisons au maximum" % _balance.max_houses
 	return "Un canon de plus pour défendre le port"
 
 

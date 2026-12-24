@@ -52,7 +52,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 ### Colons
 
-- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau, donc 3 au maximum.
+- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 5 au maximum.
 - Le joueur choisit le gisement de chaque unité parmi ceux à portée du port, et peut en changer. Un trajet commencé se termine d'abord, pour ne rien perdre.
 - Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, le bois en dernier.
 - Un aller-retour rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance.
@@ -70,13 +70,14 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 ### Bâtiments
 
-- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port. Il lui faut un terrain défriché, que le bâtiment occupe. Elle finit d'abord son trajet, puis travaille 1 min 30 sans récolter.
+- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Il lui faut un terrain défriché, que le bâtiment occupe. Elle finit d'abord son trajet, puis travaille 1 min 30 sans récolter.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
 | Entrepôt | 2 bois, 1 fourrure | 2 places de plus pour chaque ressource |
 | Chantier naval | 3 bois, 1 or | Un navire se construit en 1 min au lieu de 1 min 30 |
 | Tour | 2 bois, 2 or | Un deuxième canon, qui tire en même temps que le premier |
+| Maison, 2 par port au maximum | 2 bois, 1 rhum | Une unité de colons de plus dans ce port |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient que le bois. Un chantier ne s'annule pas.
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours.

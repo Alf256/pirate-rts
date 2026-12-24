@@ -45,5 +45,32 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 
 
 func test_every_faction_has_its_own_buildings() -> void:
-	for building: int in Building.ALL:
-		assert_int(FactionModels.BUILDINGS[building].size()).is_equal(FactionModels.PORTS.size())
+	var balance := Balance.new()
+	var scenes: Array[PackedScene] = []
+	for faction: int in FactionModels.PORTS:
+		for building: int in Building.ALL:
+			for copy: int in balance.building_limit(building):
+				scenes.append(FactionModels.building_scene(building, faction, copy))
+				assert_int(PortNode.BUILDING_PLACES[building].size()).is_equal(
+					balance.building_limit(building)
+				)
+	assert_int(scenes.size()).is_equal(FactionModels.PORTS.size() * balance.max_plots())
+	for scene: PackedScene in scenes:
+		assert_int(scenes.count(scene)).is_equal(1)
+	assert_int(PortNode.STUMP_PLACES.size()).is_equal(balance.max_plots())
+
+
+func test_houses_and_free_plots_never_share_a_place() -> void:
+	var port: PortNode = auto_free(PortDisplay.PORT_SCENE.instantiate())
+	add_child(port)
+	port.set_faction(Faction.ENGLISH)
+	port.face(Vector2.RIGHT, func(_point: Vector2) -> float: return 1.0)
+	var buildings: Array[int] = [Building.TOWER, Building.HOUSE, Building.HOUSE]
+	port.show_buildings(buildings)
+	port.show_free_plots(2)
+	var shown: Array = port._stumps.map(func(stump: Node3D) -> bool: return stump.visible)
+	assert_array(shown).is_equal([false, false, true, true, false])
+	assert_float(port._models[1].global_position.y).is_equal_approx(1.0, 0.01)
+	assert_float(
+		port._models[1].global_position.distance_to(port._models[2].global_position)
+	).is_greater(3.0)

@@ -89,7 +89,7 @@ func test_clicking_the_bar_neither_orders_nor_selects() -> void:
 
 func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 	_state.ports[_port_id].stockpile = {Goods.WOOD: 9, Goods.GOLD: 9, Goods.FURS: 9}
-	_state.ports[_port_id].cleared_plots = Building.ALL.size()
+	_state.ports[_port_id].cleared_plots = Balance.new().max_plots()
 	var second := Settlers.new()
 	second.id = 90
 	second.owner_id = PLAYER_ID
@@ -112,6 +112,21 @@ func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 	_show()
 	assert_bool(tower.disabled).is_true()
 	assert_str(tower.tooltip_text).contains("travaillent déjà")
+
+
+func test_five_units_fit_in_the_bar() -> void:
+	for index: int in 4:
+		_state.add_settlers(_state.ports[_port_id])
+	_show()
+	_click(PORT_PLACE)
+	await await_millis(100)
+	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
+	assert_int(settlers.get_child_count()).is_equal(5)
+	var before: float = _bar.size.y
+	assert_float(settlers.get_combined_minimum_size().y).is_less_equal(settlers.size.y)
+	_click(Vector2(300, 300))
+	await await_millis(100)
+	assert_float(_bar.size.y).is_equal(before)
 
 
 func test_the_view_is_centered_between_the_bars() -> void:

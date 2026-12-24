@@ -34,6 +34,7 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.PIRATE: preload("res://assets/models/building_tower_pirate.glb"),
 	},
 }
+## La première maison d'un port, puis la deuxième.
 const HOUSES: Dictionary[int, Array] = {
 	Faction.ENGLISH: [
 		preload("res://assets/models/building_cottage_english.glb"),
@@ -61,6 +62,13 @@ const MATERIALS: Dictionary[String, Material] = {
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
 }
+
+
+## `copy` : 0 pour le premier exemplaire dans ce port.
+static func building_scene(building: int, faction: int, copy: int = 0) -> PackedScene:
+	if building == Building.HOUSE:
+		return HOUSES[faction][copy]
+	return BUILDINGS[building][faction]
 
 
 static func create(scene: PackedScene) -> Node3D:

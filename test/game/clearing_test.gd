@@ -57,9 +57,8 @@ func test_settlers_clear_land_from_the_bar_and_the_trees_fall() -> void:
 	var level: Label = _scene.get_node("Interface/ControlBar/%PortPanel").get_node("%Level")
 	assert_str(level.text).contains("Terrains libres : 1")
 	var shown: PortNode = (_scene.get_node("PortDisplay") as PortDisplay).node_for(port.id)
-	assert_array(shown._stumps.map(func(stump: Node3D) -> bool: return stump.visible)).is_equal(
-		[true, false, false]
-	)
+	var stumps: Array = shown._stumps.filter(func(stump: Node3D) -> bool: return stump.visible)
+	assert_array(stumps).has_size(1)
 
 
 func _plants_along_the_way() -> int:
