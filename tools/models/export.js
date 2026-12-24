@@ -1,6 +1,7 @@
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { animals } from './animals.js';
 import { buildings } from './buildings.js';
+import { compass } from './compass.js';
 import { deposits } from './deposits.js';
 import { nature } from './nature.js';
 import { people } from './people.js';
@@ -26,6 +27,6 @@ window.exportModel = async (name) => {
   }
   return { data: btoa(text), triangles };
 };
-const images = { ...textures, ...scanTextures, ...shipTextures };
+const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
 window.models = { ...animals, ...buildings, ...deposits, ...nature, ...people, ...ports, ...ships };

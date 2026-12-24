@@ -38,17 +38,17 @@ const page = await browser.newPage();
 page.on('pageerror', (error) => console.error(error.message));
 page.on('console', (message) => message.type() === 'error' && console.error(message.text()));
 await page.goto(`http://localhost:${server.address().port}/`);
-await page.waitForFunction(() => window.models, null, { timeout: 15000 });
-// Les voiles et les feuillages ont besoin de transparence.
+await page.waitForFunction(() => window.models, null, { timeout: 110000 });
+// Les voiles, les feuillages et la boussole ont besoin de transparence.
 for (const [name, extension] of [
-  ['atlas', 'jpg'], ['atlas_normal', 'jpg'], ['cloth', 'png'], ['foliage', 'png'],
+  ['atlas', 'jpg'], ['atlas_normal', 'jpg'], ['cloth', 'png'], ['foliage', 'webp'], ['compass', 'webp'],
   ['fort', 'jpg'], ['fort_normal', 'jpg'], ['goods', 'jpg'], ['goods_normal', 'jpg'],
   ...(wanted.length && !wanted.some((name) => name.startsWith('ship_')) ? [] : [
     ['galleon', 'jpg'], ['galleon_normal', 'jpg'], ['galleon_rigging', 'jpg'],
     ['pinnace', 'jpg'], ['pinnace_normal', 'jpg'], ['pinnace_rigging', 'jpg'],
   ]),
 ]) {
-  const type = extension === 'jpg' ? 'image/jpeg' : 'image/png';
+  const type = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[extension];
   const data = await page.evaluate(([n, t]) => window.exportTexture(n, t), [name, type]);
   fs.writeFileSync(path.join(output, `${name}.${extension}`), Buffer.from(data, 'base64'));
 }

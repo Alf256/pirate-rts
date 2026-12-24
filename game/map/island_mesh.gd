@@ -120,6 +120,16 @@ func slope_at(point: Vector2) -> float:
 	).length() / STEP
 
 
+## Direction de la descente, mesurée assez loin pour ignorer les bosses.
+func downhill_at(point: Vector2) -> Vector2:
+	var across := Vector2(CELL_SIZE, 0.0)
+	var along := Vector2(0.0, CELL_SIZE)
+	return Vector2(
+		height_at(point - across) - height_at(point + across),
+		height_at(point - along) - height_at(point + along)
+	).normalized()
+
+
 ## Faux si ce carré est entièrement sous l'eau.
 func has_land(tile: Rect2) -> bool:
 	var first := Vector2i(((tile.position - _origin) / STEP).floor()).maxi(0)

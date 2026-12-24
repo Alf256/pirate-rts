@@ -1,12 +1,13 @@
 import * as THREE from 'three';
-import { FOLIAGE, FOLIAGE_SIZE } from './foliage.js';
+import { FOLIAGE, FOLIAGE_HEIGHT, FOLIAGE_WIDTH } from './foliage.js';
 import { random } from './shared.js';
+import { CLIFF_PANELS, WILD_SHAPES } from './wilds.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 /** Marge en pixels, pour ne pas déborder sur le dessin voisin. */
 const INSET = 5;
 
-/** Plantes et rochers en unités de carte. Tout partage l'image `foliage.png`. */
+/** Plantes et rochers en unités de carte. Tout partage l'image `foliage.webp`. */
 export class Plant {
   /** `isFar` : silhouette simplifiée, pour la vue de loin. */
   constructor(seed, isFar = false) {
@@ -24,8 +25,8 @@ export class Plant {
     this.position.push(point.x, point.y, point.z);
     this.normal.push(normal.x, normal.y, normal.z);
     this.uv.push(
-      (x + INSET + u * (w - 2 * INSET)) / FOLIAGE_SIZE,
-      (y + INSET + v * (h - 2 * INSET)) / FOLIAGE_SIZE,
+      (x + INSET + u * (w - 2 * INSET)) / FOLIAGE_WIDTH,
+      (y + INSET + v * (h - 2 * INSET)) / FOLIAGE_HEIGHT,
     );
     this.traits.push(sway, light);
   }
@@ -75,23 +76,28 @@ export class Plant {
       const ring = Math.sqrt(1 - height * height);
       const outward = new THREE.Vector3(Math.cos(angle) * ring, height, Math.sin(angle) * ring);
       const at = middle.clone().add(outward.clone().multiply(radius).multiplyScalar(this.range(0.68, 0.95)));
-      const facing = outward.clone().addScaledVector(UP, flat).normalize();
-      const right = new THREE.Vector3().crossVectors(UP, facing).normalize();
-      if (!right.lengthSq()) right.set(1, 0, 0);
-      const up = facing.clone().cross(right);
-      const turn = this.range(0, Math.PI * 2);
-      const half = (size * this.range(0.8, 1.2)) / 2;
-      const corner = (x, y) => {
-        const spread = right.clone().multiplyScalar(Math.cos(turn) * x - Math.sin(turn) * y)
-          .addScaledVector(up, Math.sin(turn) * x + Math.cos(turn) * y);
-        const point = at.clone().addScaledVector(spread, half);
-        const normal = point.clone().sub(middle).divide(radius).normalize()
-          .addScaledVector(UP, 0.35).normalize();
-        const light = THREE.MathUtils.clamp(0.62 + 0.38 * (point.y - middle.y) / radius.y, 0.35, 1);
-        return { at: point, normal, uv: [(x + 1) / 2, (1 - y) / 2], sway, light };
-      };
-      this.grid(tile, [[corner(-1, 1), corner(1, 1)], [corner(-1, -1), corner(1, -1)]]);
+      this.bunch(tile, at, outward, { middle, radius, size, sway, flat });
     }
+  }
+
+  /** Bouquet plat tourné vers `outward`, éclairé comme un morceau de la boule de centre `middle`. */
+  bunch(tile, at, outward, { middle, radius, size, sway = 1, flat = 0.7 }) {
+    const facing = outward.clone().addScaledVector(UP, flat).normalize();
+    const right = new THREE.Vector3().crossVectors(UP, facing).normalize();
+    if (!right.lengthSq()) right.set(1, 0, 0);
+    const up = facing.clone().cross(right);
+    const turn = this.range(0, Math.PI * 2);
+    const half = (size * this.range(0.8, 1.2)) / 2;
+    const corner = (x, y) => {
+      const spread = right.clone().multiplyScalar(Math.cos(turn) * x - Math.sin(turn) * y)
+        .addScaledVector(up, Math.sin(turn) * x + Math.cos(turn) * y);
+      const point = at.clone().addScaledVector(spread, half);
+      const normal = point.clone().sub(middle).divide(radius).normalize()
+        .addScaledVector(UP, 0.35).normalize();
+      const light = THREE.MathUtils.clamp(0.62 + 0.38 * (point.y - middle.y) / radius.y, 0.35, 1);
+      return { at: point, normal, uv: [(x + 1) / 2, (1 - y) / 2], sway, light };
+    };
+    this.grid(tile, [[corner(-1, 1), corner(1, 1)], [corner(-1, -1), corner(1, -1)]]);
   }
 
   /** Longue feuille pliée le long de sa nervure, qui monte puis retombe. */
@@ -173,6 +179,25 @@ export class Plant {
           0.72 + 0.28 * THREE.MathUtils.clamp(point.y / radii[1], -1, 1),
         );
       }
+    }
+  }
+
+  /**
+   * Modèle libre en deux versions, de près et de loin. `sway` : balancement au
+   * sommet. Le pied d'une plante reste dans l'ombre.
+   */
+  scan(tile, versions, { size = 1, at = [0, 0, 0], turn = 0, sway = 0, low = 1 } = {}) {
+    const geometry = versions[Number(this.isFar)].clone().rotateY(turn);
+    geometry.scale(...(Array.isArray(size) ? size : [size, size, size])).computeBoundingBox();
+    const { max } = geometry.boundingBox;
+    const { position, normal, uv } = geometry.attributes;
+    const [x, y, w, h] = FOLIAGE[tile];
+    for (let i = 0; i < position.count; i++) {
+      const height = THREE.MathUtils.clamp(position.getY(i) / max.y, 0, 1);
+      this.position.push(position.getX(i) + at[0], position.getY(i) + at[1], position.getZ(i) + at[2]);
+      this.normal.push(normal.getX(i), normal.getY(i), normal.getZ(i));
+      this.uv.push((x + uv.getX(i) * w) / FOLIAGE_WIDTH, (y + uv.getY(i) * h) / FOLIAGE_HEIGHT);
+      this.traits.push(sway * height, low + (0.9 - low) * height);
     }
   }
 
@@ -280,10 +305,25 @@ const banana = plant(43, (p) => {
   }
 });
 
-const fern = plant(47, (p) => {
-  for (let i = 0; i < 9; i++) {
-    p.frond('fernFrond', [0, 0, 0], i * 0.7 + p.range(-0.15, 0.15), {
-      length: p.range(0.36, 0.48), width: 0.17, rise: p.range(0.7, 1.1), drop: p.range(0.7, 0.95), fold: 0.15, steps: 3,
+const fern = plant(47, (p) => p.scan('fernLeaf', WILD_SHAPES.fern, { size: 0.95, sway: 0.8, low: 0.45 }));
+const anthurium = plant(49, (p) => p.scan('anthurium', WILD_SHAPES.anthurium, { size: 0.95, sway: 0.6, low: 0.45 }));
+const calathea = plant(51, (p) => p.scan('calathea', WILD_SHAPES.calathea, { size: 1.05, sway: 0.6, low: 0.45 }));
+/** Jeune pachira, haut comme un colon. */
+const pachira = plant(53, (p) => {
+  const [leaves, bark] = WILD_SHAPES.pachira;
+  p.scan('pachira', leaves, { size: 0.85, sway: 0.9, low: 0.5 });
+  p.scan('pachiraBark', bark, { size: 0.85, sway: 0.9, low: 0.5 });
+});
+
+/** Arbre des îles : son vrai tronc, et ses rameaux photographiés. */
+const islandTree = plant(57, (p) => {
+  const size = 0.6;
+  const middle = new THREE.Vector3(0.1, 2.1, 0.9).multiplyScalar(size);
+  p.scan('islandBark', WILD_SHAPES.treeBark, { size, sway: 0.25, low: 0.6 });
+  for (const point of WILD_SHAPES.treeCrown.slice(0, p.isFar ? 16 : 60)) {
+    const at = point.clone().multiplyScalar(size);
+    p.bunch('islandClump', at, at.clone().sub(middle).normalize(), {
+      middle, radius: new THREE.Vector3(1.4, 0.9, 1.4), size: p.isFar ? 0.95 : 0.6,
     });
   }
 });
@@ -296,20 +336,30 @@ const agave = plant(59, (p) => p.tufts('succulent', 4, 0.42, 0.34, 0.03));
 const grass = plant(61, (p) => p.tufts('grass', 4, 0.3, 0.22, 0.4));
 const dryGrass = plant(67, (p) => p.tufts('dryGrass', 4, 0.36, 0.32, 0.4));
 
+const stone = (index, options) => (p) => p.scan('mossStones', WILD_SHAPES.stones[index], { low: 0.6, ...options });
 const rock = plant(71, (p) => {
-  p.boulder('rock', [0, 0.1, 0], [0.42, 0.34, 0.36], 11);
-  p.boulder('rock', [0.42, 0.02, 0.16], [0.2, 0.17, 0.18], 8, 1);
+  stone(2, { size: 0.42 })(p);
+  if (!p.isFar) stone(5, { size: 0.16, at: [0.5, -0.02, 0.22], turn: 1 })(p);
 });
 const mossyRock = plant(73, (p) => {
-  p.boulder('mossyRock', [0, 0.12, 0], [0.4, 0.38, 0.44], 11);
-  p.boulder('rock', [-0.36, 0, 0.22], [0.18, 0.14, 0.2], 8, 1);
+  stone(0, { size: [0.36, 0.42, 0.3], turn: 0.5 })(p);
+  if (!p.isFar) stone(3, { size: 0.17, at: [-0.5, 0, 0.3], turn: 2 })(p);
 });
 /** Éperon rocheux des hauteurs. */
 const crag = plant(79, (p) => {
-  p.boulder('rock', [0, 0.5, 0], [0.55, 1.05, 0.5], 14);
-  p.boulder('rock', [0.5, 0.2, 0.2], [0.42, 0.62, 0.38], 11);
-  p.boulder('mossyRock', [-0.35, 0.05, 0.4], [0.38, 0.32, 0.34], 9);
+  stone(3, { size: [0.5, 1.05, 0.5], at: [0, 0.2, 0] })(p);
+  stone(4, { size: [0.34, 0.6, 0.34], at: [0.5, 0.1, 0.15], turn: 1.2 })(p);
+  if (!p.isFar) stone(1, { size: 0.24, at: [-0.4, 0, 0.45], turn: 2.4 })(p);
 });
+/** Bloc posé sur la grève. */
+const coastRock = plant(81, (p) => p.scan('coastRock', WILD_SHAPES.coast, { size: 0.34, at: [0, -0.03, 0], low: 0.7 }));
+const driftwood = plant(85, (p) => p.scan('driftwood', WILD_SHAPES.trunk, { size: 0.3, at: [0, 0.05, 0], low: 0.6 }));
+/** Pan de falaise d'une unité de haut, la paroi vers +X. */
+const cliff = (index) => plant(87 + index, (p) => {
+  p.scan('cliff', WILD_SHAPES.cliffs[index], { low: 0.55 });
+});
+
+const CLIFFS = Array.from({ length: CLIFF_PANELS }, (_, index) => `cliff_${index + 1}`);
 
 const species = {
   palm: palm(11, 1.55, 0.35),
@@ -321,6 +371,10 @@ const species = {
   acacia,
   banana,
   fern,
+  anthurium,
+  calathea,
+  pachira,
+  island_tree: islandTree,
   bush: shrub(5, 'largeLeaves', [0.3, 0.24, 0.3], 10, 0.4),
   flower_bush: shrub(7, 'flowers', [0.32, 0.28, 0.32], 11, 0.42),
   dry_bush: shrub(9, 'dryLeaves', [0.32, 0.24, 0.32], 10, 0.4),
@@ -330,10 +384,16 @@ const species = {
   rock,
   mossy_rock: mossyRock,
   crag,
+  coast_rock: coastRock,
+  driftwood,
+  ...Object.fromEntries(CLIFFS.map((name, index) => [name, cliff(index)])),
 };
 
 /** Les espèces hautes existent aussi en version lointaine ; les autres ne se voient pas de loin. */
-const TALL = ['palm', 'palm_leaning', 'kapok', 'jungle_tree', 'fig', 'mangrove', 'acacia', 'rock', 'mossy_rock', 'crag'];
+const TALL = [
+  'palm', 'palm_leaning', 'kapok', 'jungle_tree', 'fig', 'island_tree', 'mangrove', 'acacia', 'rock', 'mossy_rock', 'crag',
+  'coast_rock', 'driftwood', ...CLIFFS,
+];
 
 export const nature = Object.fromEntries([
   ...Object.entries(species).map(([name, draw]) => [name, () => draw(false)]),
