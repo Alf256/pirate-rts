@@ -12,7 +12,9 @@ static func create_all() -> Array[GameSystem]:
 		BoardingSystem.new(),
 		LoadingSystem.new(),
 		MovementSystem.new(),
+		RepairSystem.new(),
 		BroadsideSystem.new(),
+		PortCannonSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),
 		# Après les naufrages et les départs, qui libèrent un emplacement réservé.

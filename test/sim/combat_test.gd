@@ -11,6 +11,9 @@ var _near: float
 
 func before_test() -> void:
 	_balance = Balance.new()
+	# Le port de départ est tout près : sans effet ici, il a ses propres tests.
+	_balance.port_cannon_damage = 0.0
+	_balance.port_repair_per_second = 0.0
 	_balance.ship_vision = 5000.0  # Le brouillard a ses propres tests.
 	_near = _balance.broadside_range * 0.75
 

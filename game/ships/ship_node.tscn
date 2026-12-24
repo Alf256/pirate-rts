@@ -53,3 +53,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 0)
 
 [node name="BoardingBar" parent="." instance=ExtResource("boarding_bar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+
+[node name="RepairLabel" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 0)
+pixel_size = 0.06
+billboard = 1
+no_depth_test = true
+modulate = Color(0.55, 1, 0.55, 1)
+text = "Réparation"
+font_size = 44
+outline_size = 12

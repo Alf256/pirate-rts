@@ -12,6 +12,9 @@ var production_time_left: float = 0.0
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
 
+## Recharge restante des canons, en secondes. Reste chez l'hôte.
+var cannon_reload: float = 0.0
+
 
 func is_building() -> bool:
 	return build_time_left > 0.0

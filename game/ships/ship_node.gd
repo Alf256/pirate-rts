@@ -21,6 +21,7 @@ var _goods := GoodsIcon.new(13.0, 6.0)
 @onready var _explorer: Node3D = $Explorer
 @onready var _hull_bar: HullBar = $HullBar
 @onready var _boarding_bar: MeshInstance3D = $BoardingBar
+@onready var _repair_label: Label3D = $RepairLabel
 
 
 func _ready() -> void:
@@ -45,6 +46,10 @@ func show_hull(hull: float) -> void:
 func show_boarding(progress: float) -> void:
 	_boarding_bar.visible = progress > 0.0
 	_boarding_bar.set_instance_shader_parameter(&"ratio", progress)
+
+
+func show_repair(is_repairing: bool) -> void:
+	_repair_label.visible = is_repairing
 
 
 func show_cargo(has_cargo: bool) -> void:
