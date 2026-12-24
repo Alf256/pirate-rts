@@ -31,6 +31,7 @@ func show_view(view: PlayerView) -> void:
 			if port.owner_id == view.player_id:
 				_own_ids.append(port.id)
 		_nodes[port.id].show_level(port.level)
+		_nodes[port.id].show_buildings(port.buildings)
 		if port.owner_id == view.player_id and not port.harvestable.is_empty():
 			_nodes[port.id].show_stockpile(port, view.settlers_of(port.id))
 		if port.owner_id == view.player_id:

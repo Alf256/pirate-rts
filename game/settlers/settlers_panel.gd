@@ -1,7 +1,7 @@
 class_name SettlersPanel
 extends PanelContainer
 ## Colons du port sélectionné : une ligne par unité, avec un bouton par ressource
-## à portée.
+## à portée et un menu de bâtiments.
 
 signal order_given(order: Order)
 
@@ -45,9 +45,14 @@ func _refresh() -> void:
 			var row: SettlersRow = ROW_SCENE.instantiate()
 			_content.add_child(row)
 			row.chosen.connect(_assign.bind(unit.id))
+			row.building_chosen.connect(_build.bind(unit.id))
 			_rows[unit.id] = row
-		_rows[unit.id].show_settlers(unit, _view.ports[_port_id])
+		_rows[unit.id].show_settlers(unit, _view)
 
 
 func _assign(goods: int, settlers_id: int) -> void:
 	order_given.emit(HarvestSystem.assign_order(settlers_id, goods))
+
+
+func _build(building: int, settlers_id: int) -> void:
+	order_given.emit(BuildingSystem.build_order(settlers_id, building))

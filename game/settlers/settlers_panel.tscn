@@ -22,5 +22,5 @@ layout_mode = 2
 
 [node name="Heading" type="Label" parent="Content"]
 layout_mode = 2
-text = "Colons : que récolter ?"
+text = "Colons : récolter ou bâtir"
 horizontal_alignment = 1
