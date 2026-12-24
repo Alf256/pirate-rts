@@ -1,7 +1,7 @@
 class_name OrderInput
 extends Node3D
 ## Clic droit : les navires sélectionnés attaquent l'ennemi visé, chargent au port
-## visé, ou se rendent à cet endroit de la carte.
+## visé, fondent un port sur l'emplacement visé, ou se rendent à cet endroit.
 
 signal order_given(order: Order)
 
@@ -58,8 +58,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	var port_id: int = _loading_port_at(point as Vector2)
 	if port_id != 0:
 		order_given.emit(LoadingSystem.load_order(_selected_ids, port_id))
+		return
+	var site_id: int = _founding_site_at(point as Vector2)
+	if site_id != 0:
+		order_given.emit(FoundingSystem.found_order(_selected_ids, site_id))
 	else:
 		order_given.emit(MovementSystem.move_order(_selected_ids, point as Vector2))
+
+
+## Emplacement sous le pointeur si la sélection porte un explorateur, ou 0.
+func _founding_site_at(point: Vector2) -> int:
+	var has_explorer: bool = _selected_ids.any(
+		func(id: int) -> bool: return _view.ships.has(id) and _view.ships[id].has_explorer
+	)
+	if not has_explorer:
+		return 0
+	for site: PortSite in _view.port_sites.values():
+		if site.position.distance_to(point) <= PORT_PICK_RADIUS:
+			return site.id
+	return 0
 
 
 ## Port du joueur sous le pointeur où la sélection peut charger, ou 0.
