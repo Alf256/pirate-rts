@@ -94,7 +94,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Un port exploite les gisements à moins de 60 unités, environ 14 longueurs de navire. Chaque emplacement en a 1 ou 2, de types différents, et au moins 200 arbres.
 - Chaque port de départ a du bois, du rhum, et soit de l'or, soit des fourrures.
 - Sélectionner un port montre les gisements à sa portée.
-- Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines et dauphins sont du décor. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
+- Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
 
@@ -116,7 +116,10 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Palmier | hauteur moyenne | 2 |
 | Arbre de la forêt vierge | hauteur moyenne | 2,5 |
 | Fromager, le plus grand arbre | hauteur moyenne | 3,8 |
+| Poisson | longueur | 1,8 |
+| Dauphin | longueur | 2,1 |
 | Navire | longueur | 4,2 |
+| Baleine | longueur | 6,4 |
 | Quai d'un port | longueur | 7,4 |
 | Plus petite île | largeur | 65 |
 

@@ -8,12 +8,17 @@ var _relief: MapDisplay
 var _wildlife: Wildlife
 
 
-func before_test() -> void:
+func before() -> void:
 	_map = CaribbeanMap.create()
-	_relief = auto_free((load("res://game/map/map_display.tscn") as PackedScene).instantiate())
+	_relief = (load("res://game/map/map_display.tscn") as PackedScene).instantiate()
 	add_child(_relief)
 	_relief.show_map(_map)
 	_wildlife = _create()
+
+
+func after() -> void:
+	_wildlife.free()
+	_relief.free()
 
 
 func test_every_furs_deposit_has_a_herd_that_moves_on_dry_land() -> void:
@@ -43,18 +48,64 @@ func test_deer_sheep_and_badgers_all_live_on_the_map() -> void:
 
 
 func test_whales_and_dolphins_stay_offshore_and_come_up_for_air() -> void:
-	var pods: Array[Node] = _groups(Pod)
-	assert_int(pods.size()).is_equal(Wildlife.WHALES + Wildlife.DOLPHIN_PODS)
-	for pod: Pod in pods:
+	assert_int(_groups(Whale).size()).is_equal(Wildlife.WHALES)
+	assert_int(_groups(Pod).size()).is_equal(Wildlife.DOLPHIN_PODS)
+	for pod: AnimalGroup in _groups(Whale) + _groups(Pod):
 		var highest: float = -INF
 		var lowest: float = INF
 		for second: int in 80:
-			var place: Vector3 = pod.position + pod.pose(0, second).origin
+			var place: Vector3 = pod.transform * pod.pose(0, second).origin
 			assert_bool(_map.is_land(Vector2(place.x, place.z))).is_false()
 			highest = maxf(highest, place.y)
 			lowest = minf(lowest, place.y)
-		assert_float(highest).is_greater(-1.0)
-		assert_float(lowest).is_less(-2.0)
+		assert_float(highest).is_greater(0.5)
+		assert_float(lowest).is_less(-1.0)
+
+
+func test_a_whale_blows_dives_then_leaps_out_of_the_water() -> void:
+	var whale: Whale = _groups(Whale)[0]
+	assert_int(whale.bursts(1.0).size()).is_equal(1)
+	assert_float(whale.bursts(1.0)[0].height).is_greater(whale.bursts(1.0)[0].radius)
+	assert_float(whale.pose(0, 16.0).origin.y).is_less(-8.0)
+	assert_array(whale.bursts(16.0)).is_empty()
+	assert_float(whale.pose(0, 20.5).origin.y).is_less(0.0)
+	assert_float(whale.pose(0, Whale.PERIOD + 20.5).origin.y).is_greater(3.0)
+	assert_array(whale.bursts(Whale.PERIOD + 21.5)).is_not_empty()
+
+
+func test_fish_leap_along_the_coasts_and_never_over_land() -> void:
+	var shoals: Array[Node] = _groups(Shoal)
+	assert_int(shoals.size()).is_greater(Wildlife.SHOALS / 2)
+	for shoal: Shoal in shoals:
+		var leaps: int = 0
+		for step: int in 120:
+			var at: float = step * 0.1
+			for index: int in Shoal.SIZE:
+				var place: Vector3 = shoal.transform * shoal.pose(index, at).origin
+				leaps += int(place.y > 0.0)
+				assert_bool(_map.is_land(Vector2(place.x, place.z))).is_false()
+		assert_int(leaps).is_greater(Shoal.SIZE)
+
+
+## Chaque éclaboussure est à l'endroit où l'animal perce la surface.
+func test_water_splashes_where_an_animal_breaks_the_surface() -> void:
+	for group: AnimalGroup in [_groups(Pod)[0], _groups(Shoal)[0]]:
+		var seen: int = 0
+		for step: int in 300:
+			var at: float = step * 0.05
+			for burst: SeaSpray.Burst in group.bursts(at):
+				assert_float(burst.age).is_between(0.0, 1.0)
+				if burst.age > 0.05:
+					continue
+				seen += 1
+				var nearest: float = INF
+				for index: int in group.multimesh.instance_count:
+					var place: Vector3 = group.pose(index, at).origin
+					nearest = minf(nearest, Vector3(
+						place.x - burst.place.x, place.y, place.z - burst.place.y
+					).length())
+				assert_float(nearest).is_less(1.5)
+		assert_int(seen).is_greater(3)
 
 
 func test_gulls_fly_above_the_ships() -> void:
@@ -67,7 +118,7 @@ func test_gulls_fly_above_the_ships() -> void:
 
 ## Rien de la partie n'entre dans le calcul : un navire caché ne change rien.
 func test_animals_depend_only_on_the_map_and_the_time() -> void:
-	var other: Wildlife = _create()
+	var other: Wildlife = auto_free(_create())
 	assert_int(other.get_child_count()).is_equal(_wildlife.get_child_count())
 	for index: int in other.get_child_count():
 		var first: AnimalGroup = _wildlife.get_child(index)
@@ -78,7 +129,7 @@ func test_animals_depend_only_on_the_map_and_the_time() -> void:
 
 
 func _create() -> Wildlife:
-	var wildlife: Wildlife = auto_free(Wildlife.new())
+	var wildlife := Wildlife.new()
 	add_child(wildlife)
 	wildlife.show_wildlife(_map, _relief.ground_height)
 	return wildlife

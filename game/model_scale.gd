@@ -11,3 +11,7 @@ const SETTLER: float = 0.18
 const DEER: float = 0.2
 const SHEEP: float = 0.13
 const BADGER: float = 0.09
+## Plus grands que nature, pour se voir au zoom de jeu.
+const WHALE: float = 0.52
+const DOLPHIN: float = 0.5
+const FISH: float = 0.6

@@ -26,7 +26,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`) ou maison (`HOUSE`), ajouté à un port par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
-| Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines et dauphins ; sans effet sur les règles |
+| Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines, dauphins et poissons ; sans effet sur les règles |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord ; une par navire au maximum |
 | Ressource | `Goods` | Ce que donnent les îles : `WOOD` (bois), `RUM` (rhum), `GOLD` (or) ou `FURS` (fourrures) |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |

@@ -23,6 +23,9 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	_assert_size(_height(SETTLERS_MODEL, ModelScale.SETTLER), 0.5)
 	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.3)
 	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.12)
+	_assert_size(_length(Shoal.MODEL, ModelScale.FISH), 1.8)
+	_assert_size(_length(Pod.MODEL, ModelScale.DOLPHIN), 2.1)
+	_assert_size(_length(Whale.MODEL, ModelScale.WHALE), 6.4)
 
 
 func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() -> void:

@@ -34,6 +34,22 @@ func test_ship_moves_smoothly_with_an_irregular_connection() -> void:
 		previous = shown
 
 
+## La houle berce la coque, sans déplacer le navire sur la carte.
+func test_a_ship_at_rest_rocks_on_the_waves() -> void:
+	var ship: ShipNode = auto_free(
+		(load("res://game/ships/ship_node.tscn") as PackedScene).instantiate()
+	)
+	add_child(ship)
+	ship.set_faction(Faction.FRENCH)
+	ship.add_sample(0.0, Ship.new())
+	var farthest: float = 0.0
+	for step: int in 60:
+		ship.show_at(step * 0.1)
+		farthest = maxf(farthest, absf(ship._model.rotation.x))
+		assert_vector(ship.position).is_equal(Vector3.ZERO)
+	assert_float(farthest).is_between(ShipNode.ROLL * 0.8, ShipNode.ROLL)
+
+
 func _view_at(time: float) -> PlayerView:
 	var view := PlayerView.new()
 	view.player_id = 1
