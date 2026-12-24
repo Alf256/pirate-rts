@@ -61,6 +61,7 @@ var ship_coast_clearance: float = 7.0  # Repère : distance gardée avec les cô
 var formation_spacing: float = 14.0  # Repère : écart entre navires d'un groupe
 var loaded_speed_factor: float = 0.75
 var ship_vision: float = 90.0  # Repère
+var ship_name_max_length: int = 20
 
 # Expérience des ports : un point par cargaison produite, ou par navire construit
 # chez les pirates. Points à atteindre pour les niveaux 2 et 3.

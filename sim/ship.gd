@@ -3,6 +3,8 @@ extends RefCounted
 
 var id: int
 var owner_id: int
+## Visible par tous ceux qui voient le navire.
+var ship_name: String = ""
 var position: Vector2
 ## Cap en radians : 0 vers +X, sens positif de +X vers +Y.
 var heading: float = 0.0
@@ -72,6 +74,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id,
 		"owner_id": owner_id,
+		"ship_name": ship_name,
 		"position": position,
 		"heading": heading,
 		"hull": hull,
@@ -102,6 +105,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	var ship := Ship.new()
 	ship.id = data["id"]
 	ship.owner_id = data["owner_id"]
+	ship.ship_name = data["ship_name"]
 	ship.position = data["position"]
 	ship.heading = data["heading"]
 	ship.hull = data["hull"]

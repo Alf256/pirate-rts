@@ -14,6 +14,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Navigation | `Navigation` | Dit où un navire peut aller et par quel chemin |
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
+| Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection` | Navires du joueur qui recevront le prochain ordre |
 | Coque | `Hull` | Points de vie d'un navire |
