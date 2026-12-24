@@ -6,6 +6,7 @@ extends RefCounted
 static func create() -> SeaMap:
 	var map := SeaMap.new()
 	map.bounds = Rect2(-600, -400, 1200, 800)
+	map.has_storms = true
 	map.islands = [
 		# Presqu'île du nord-ouest
 		PackedVector2Array([

@@ -11,6 +11,7 @@ static func create_all() -> Array[GameSystem]:
 		AttackSystem.new(),
 		BoardingSystem.new(),
 		LoadingSystem.new(),
+		StormSystem.new(),
 		MovementSystem.new(),
 		RepairSystem.new(),
 		BroadsideSystem.new(),

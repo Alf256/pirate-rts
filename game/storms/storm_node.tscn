@@ -1,0 +1,19 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/storms/storm_node.gd" id="1"]
+[ext_resource type="Shader" path="res://game/storms/storm.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/world/noise.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+render_priority = -50
+shader = ExtResource("2")
+shader_parameter/noise = ExtResource("3")
+
+[sub_resource type="PlaneMesh" id="disc"]
+material = SubResource("material")
+size = Vector2(2, 2)
+
+[node name="StormNode" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("disc")
+script = ExtResource("1")

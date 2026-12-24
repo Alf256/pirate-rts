@@ -16,6 +16,7 @@ var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
+var storms: Dictionary[int, Storm] = {}
 ## Voyages en cours, par identifiant de navire.
 var voyages: Dictionary[int, Voyage] = {}
 

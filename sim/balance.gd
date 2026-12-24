@@ -75,6 +75,13 @@ var boarding_range: float = 8.0  # Repère
 var voyage_time: float = 60.0
 var europe_edge_width: float = 24.0  # Repère : largeur de la bande de départ
 
+# Tempêtes
+var storm_count: int = 2  # Repère
+var storm_radius: float = 60.0  # Repère
+var storm_speed_factor: float = 0.5  # Repère
+var storm_speed: float = 4.0  # Repère : plus lente qu'un navire, qui peut l'éviter
+var storm_duration: float = 90.0  # Repère
+
 
 func tier_for(score: int) -> Tier:
 	var reached: Tier = tiers[0]

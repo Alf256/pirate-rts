@@ -88,6 +88,12 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Les îles et emplacements de ports sont visibles dès le départ.
 - Les navires ennemis ne sont visibles qu'à portée de vue d'un navire ou d'un port allié.
 
+### Tempêtes
+
+- 2 tempêtes à la fois, de rayon 60, traversent la carte tout droit. Tout navire pris dedans va deux fois moins vite.
+- Une tempête se dissipe après 90 secondes ou en sortant de la carte. Une autre se forme aussitôt ailleurs, en mer et jamais sur un port. Elle peut ensuite passer sur un port.
+- Tous les joueurs voient les tempêtes, même à travers le brouillard de guerre.
+
 ### Déconnexion
 
 - Joueur invité : la partie continue, ses navires s'arrêtent et se défendent. Il peut revenir et reprendre sa civilisation.
