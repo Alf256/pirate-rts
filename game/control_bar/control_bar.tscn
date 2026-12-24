@@ -43,9 +43,22 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SettlersPanel" parent="Panel/Zones" instance=ExtResource("settlers_panel")]
+[node name="Settlers" type="VBoxContainer" parent="Panel/Zones"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="SettlersPanel" parent="Panel/Zones/Settlers" instance=ExtResource("settlers_panel")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="SettlersHelp" type="Label" parent="Panel/Zones/Settlers"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0.86, 0.776, 0.596, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "Clic droit sur une ressource : y envoyer ces colons"
 
 [node name="Ships" type="VBoxContainer" parent="Panel/Zones"]
 layout_mode = 2

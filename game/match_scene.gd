@@ -17,6 +17,7 @@ var _camera_placed: bool = false
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _settlers: SettlersDisplay = $SettlersDisplay
+@onready var _settlers_selection: SettlersSelection = $SettlersSelection
 @onready var _loading_menu: LoadingMenu = $Interface/LoadingMenu
 @onready var _port_sites: PortSiteDisplay = $PortSiteDisplay
 @onready var _voyages: VoyagePanel = $Interface/VoyagePanel
@@ -51,12 +52,18 @@ func _ready() -> void:
 	_score.resized.connect(_fit_camera)
 	_fit_camera()
 	_selection.setup(_fleet)
+	_settlers_selection.setup(_map, _settlers, _deposits)
 	_fog.setup(_fleet)
 	_control_bar.minimap.setup(_map, _camera, _fog)
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)
 	_selection.changed.connect(_orders.set_selected)
 	_selection.changed.connect(_control_bar.set_selected)
+	_selection.missed.connect(_settlers_selection.pick)
+	_settlers_selection.picked.connect(_control_bar.select_settlers)
+	_settlers_selection.sent.connect(_score.show_notice)
+	_settlers_selection.order_given.connect(_client.send_order)
+	_control_bar.settlers_chosen.connect(_settlers_selection.show_chosen)
 	_client.view_received.connect(_on_view_received)
 	_client.event_received.connect(_combat.show_event)
 	_client.event_received.connect(_score.show_event)
@@ -87,6 +94,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_voyage_markers.show_view(view)
 	_storms.show_view(view)
 	_fog.show_view(view)
+	_settlers_selection.show_view(view)
 	_control_bar.show_view(view)
 	_selection.show_view(view)
 	_orders.show_view(view)

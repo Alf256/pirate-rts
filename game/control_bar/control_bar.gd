@@ -5,13 +5,18 @@ extends MarginContainer
 
 signal order_given(order: Order)
 signal port_selected(port_id: int)
+## 0 : aucune unité de colons choisie.
+signal settlers_chosen(settlers_id: int)
 
 const FADE_TIME: float = 0.2
+
+var _view: PlayerView
 
 @onready var minimap: Minimap = %Minimap
 @onready var _port_panel: PortPanel = %PortPanel
 @onready var _port_actions: PortActions = %PortActions
 @onready var _settlers_panel: SettlersPanel = %SettlersPanel
+@onready var _settlers_help: Label = %SettlersHelp
 @onready var _ship_panel: ShipPanel = %ShipPanel
 @onready var _ship_help: ShipHelp = %ShipHelp
 @onready var _panel: PanelContainer = %Panel
@@ -20,12 +25,14 @@ const FADE_TIME: float = 0.2
 func _ready() -> void:
 	_port_panel.selected.connect(_on_port_selected)
 	_settlers_panel.builder_changed.connect(_port_actions.set_builder)
+	_settlers_panel.chosen_changed.connect(settlers_chosen.emit)
 	_port_actions.order_given.connect(order_given.emit)
 	_settlers_panel.order_given.connect(order_given.emit)
 	_ship_panel.order_given.connect(order_given.emit)
 
 
 func show_view(view: PlayerView) -> void:
+	_view = view
 	_port_panel.show_view(view)
 	_settlers_panel.show_view(view)
 	_port_actions.show_view(view)
@@ -43,6 +50,12 @@ func set_selected(ship_ids: Array[int]) -> void:
 	_refresh_panel()
 
 
+## Montre le port de cette unité, et la choisit.
+func select_settlers(settlers_id: int) -> void:
+	_port_panel.select(_view.settlers[settlers_id].port_id)
+	_settlers_panel.choose(settlers_id)
+
+
 func _on_port_selected(port_id: int) -> void:
 	_settlers_panel.show_selected(port_id)
 	_port_actions.show_selected(port_id)
@@ -57,3 +70,4 @@ func _refresh_panel() -> void:
 		_panel.modulate.a = 0.0
 		_panel.create_tween().tween_property(_panel, ^"modulate:a", 1.0, FADE_TIME)
 	_panel.visible = is_wanted
+	_settlers_help.visible = _settlers_panel.visible

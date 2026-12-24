@@ -60,6 +60,11 @@ func show_work(site: Transform3D) -> void:
 	_set_all(&"carry", 0.0)
 
 
+## Faux à l'intérieur des bâtiments.
+func is_outside() -> bool:
+	return _figures.visible
+
+
 func is_working() -> bool:
 	return _is_working
 
