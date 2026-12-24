@@ -41,6 +41,12 @@ Le premier joueur qui atteint le score fixé avant la partie gagne. Score de dé
 - **Espagnols** : arcades, crépi clair, toits de tuiles orangées, clocher.
 - **Pirates** : cabanes de bois rafistolées, palissade et tour de guet.
 
+### Leurs hommes
+
+![Officier, marin, soldat et porteur de chaque civilisation](docs/style/planche-personnages.jpg)
+
+Un officier, un marin, un soldat et un porteur par civilisation, et un équipage armé pour les pirates. Ces personnages donnent l'ambiance : le navire reste la seule unité du jeu.
+
 ## Comment se déroule une partie
 
 1. **Départ.** Chaque joueur a un port, un navire et un explorateur.
