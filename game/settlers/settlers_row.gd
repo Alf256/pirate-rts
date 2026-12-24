@@ -37,7 +37,7 @@ func button_for(goods: int) -> Button:
 ## `place` est son rang dans le port. L'unité enfoncée est celle qui bâtira.
 func show_name(place: int, settlers: Settlers, is_builder: bool) -> void:
 	_name.text = "Colons %d\n%s" % [place, _describe_level(settlers)]
-	_name.disabled = settlers.is_building()
+	_name.disabled = settlers.is_busy()
 	_name.set_pressed_no_signal(is_builder)
 
 
@@ -64,6 +64,8 @@ func _describe(settlers: Settlers) -> String:
 		return "%s dans %s" % [
 			Building.NAMES[settlers.building], Countdown.text(settlers.building_time_left)
 		]
+	if settlers.is_clearing() and not settlers.is_travelling():
+		return "Terrain défriché dans %s" % Countdown.text(settlers.clearing_time_left)
 	if settlers.goods == Goods.NONE:
 		return "Rien à récolter ici"
 	if not settlers.is_travelling():
@@ -73,6 +75,8 @@ func _describe(settlers: Settlers) -> String:
 	]
 	if settlers.is_building():
 		text += ", puis %s" % Building.NAMES[settlers.building].to_lower()
+	elif settlers.is_clearing():
+		text += ", puis défrichage"
 	elif settlers.goods != settlers.trip_goods:
 		text += ", puis %s" % GoodsNames.NAMES[settlers.goods].to_lower()
 	return text

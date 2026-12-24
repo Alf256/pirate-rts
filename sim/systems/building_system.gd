@@ -1,7 +1,7 @@
 class_name BuildingSystem
 extends GameSystem
 ## Une unité de colons construit un bâtiment dans son port, au lieu de récolter.
-## Elle termine d'abord son trajet. L'effet commence à la fin du chantier.
+## Il lui faut un terrain défriché. Elle termine d'abord son trajet. L'effet commence à la fin du chantier.
 
 ## Un type d'ordre par bâtiment. La cible est l'unité de colons.
 const ORDERS: Dictionary[int, StringName] = {
@@ -26,8 +26,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var settlers: Settlers = state.settlers.get(order.target_id)
 	if settlers == null or settlers.owner_id != player_id:
 		return "Ces colons ne sont pas à vous"
-	if settlers.is_building():
-		return "Ces colons construisent déjà un bâtiment"
+	if settlers.is_busy():
+		return "Ces colons travaillent déjà"
 	var building: int = ORDERS.find_key(order.type)
 	var port: Port = state.ports[settlers.port_id]
 	if port.has_building(building):
@@ -35,6 +35,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	for other: Settlers in state.settlers_of(port):
 		if other.building == building:
 			return "Ce bâtiment est déjà en chantier"
+	if port.free_plots(state.settlers_of(port)) <= 0:
+		return "Il faut d'abord défricher un terrain"
 	var lacking: Dictionary[int, int] = Cost.missing(
 		state.ports_of(player_id), _cost(state, player_id, building)
 	)

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Les colons ouvrent un sentier dans la forêt et font place à leurs bâtiments.
+## Les colons ouvrent un sentier dans la forêt et défrichent autour de leur port.
 
 const PORT: Vector2 = Vector2.ZERO
 const DEPOSIT: Vector2 = Vector2(0, 45)
@@ -34,14 +34,32 @@ func test_walking_settlers_open_a_trail_to_their_deposit() -> void:
 	assert_int(_plants_along_the_way()).is_equal(0)
 
 
-func test_a_finished_building_stands_on_clear_ground() -> void:
+## Du bouton jusqu'à la clairière agrandie.
+func test_settlers_clear_land_from_the_bar_and_the_trees_fall() -> void:
 	await await_millis(150)
 	var port: Port = _simulation.view_for(1).own_ports()[0]
-	_simulation._state.ports[port.id].buildings.append(Building.TOWER)
-	await await_millis(150)
-	var ports: PortDisplay = _scene.get_node("PortDisplay")
-	var tower: Vector3 = ports.node_for(port.id).building_model(Building.TOWER).global_position
-	assert_int(_plants_within(Vector2(tower.x, tower.z), PortDisplay.BUILDING_RADIUS)).is_equal(0)
+	var before: int = _plants_within(PORT, Vegetation.CLEARING + PortDisplay.PLOT_WIDTH)
+	assert_int(before).is_greater(0)
+	(_scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(port.id)
+	var actions: PortActions = _scene.get_node("Interface/ControlBar/%PortActions")
+	var button: ActionButton = actions.button_for(ClearingSystem.CLEAR)
+	var tower: ActionButton = actions.button_for(BuildingSystem.ORDERS[Building.TOWER])
+	assert_str(tower.tooltip_text).contains("défricher")
+	button.pressed.emit()
+	await await_millis(200)
+	var unit: Settlers = _simulation.view_for(1).settlers_of(port.id)[0]
+	assert_bool(unit.is_clearing()).is_true()
+	_simulation.advance(unit.time_left + unit.clearing_time_left + 1.0)
+	await await_millis(200)
+	assert_int(_plants_within(PORT, Vegetation.CLEARING + PortDisplay.PLOT_WIDTH)).is_equal(0)
+	assert_int(_plants_within(PORT, 15.0)).is_greater(0)
+	assert_str(tower.tooltip_text).not_contains("défricher")
+	var level: Label = _scene.get_node("Interface/ControlBar/%PortPanel").get_node("%Level")
+	assert_str(level.text).contains("Terrains libres : 1")
+	var shown: PortNode = (_scene.get_node("PortDisplay") as PortDisplay).node_for(port.id)
+	assert_array(shown._stumps.map(func(stump: Node3D) -> bool: return stump.visible)).is_equal(
+		[true, false, false]
+	)
 
 
 func _plants_along_the_way() -> int:

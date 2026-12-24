@@ -24,6 +24,7 @@ func test_a_port_shows_the_stock_of_what_its_settlers_can_harvest(
 	)
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
+	display.setup(map, func(_point: Vector2) -> float: return 1.0)
 	var view: PlayerView = simulation.view_for(1)
 	display.show_view(view)
 	var stock: StockDisplay = display.node_for(view.own_ports()[0].id).get_node("Stock")

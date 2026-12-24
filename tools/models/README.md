@@ -12,6 +12,7 @@ Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`. Aucu
 |---|---|
 | `foliage.js` | Feuilles, palmes, écorces et herbes peintes |
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
+| `deposits.js` | Gisements, et la souche qui marque un terrain libre |
 | `ships.js` | Un navire par civilisation ; l'avant regarde +X |
 | `ports.js` | Un port par civilisation et l'emplacement libre ; le ponton regarde +X |
 | `buildings.js` | Entrepôt, chantier naval et tour de chaque civilisation ; +X regarde la mer |

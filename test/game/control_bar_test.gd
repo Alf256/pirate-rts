@@ -89,6 +89,7 @@ func test_clicking_the_bar_neither_orders_nor_selects() -> void:
 
 func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 	_state.ports[_port_id].stockpile = {Goods.WOOD: 9, Goods.GOLD: 9, Goods.FURS: 9}
+	_state.ports[_port_id].cleared_plots = Building.ALL.size()
 	var second := Settlers.new()
 	second.id = 90
 	second.owner_id = PLAYER_ID
@@ -110,7 +111,7 @@ func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 		_state.settlers[unit_id].building = Building.WAREHOUSE
 	_show()
 	assert_bool(tower.disabled).is_true()
-	assert_str(tower.tooltip_text).contains("bâtissent déjà")
+	assert_str(tower.tooltip_text).contains("travaillent déjà")
 
 
 func test_the_view_is_centered_between_the_bars() -> void:

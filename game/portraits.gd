@@ -1,7 +1,7 @@
 class_name Portraits
 extends RefCounted
 ## Images de la barre de commande : portraits tirés des planches de `docs/style`, et
-## bâtiments photographiés d'après leurs modèles.
+## actions photographiées d'après leurs modèles.
 
 const SHIPS: Dictionary[int, Texture2D] = {
 	Faction.ENGLISH: preload("res://assets/hud/portraits/ship_english.jpg"),
@@ -15,6 +15,7 @@ const PORTS: Dictionary[int, Texture2D] = {
 	Faction.SPANISH: preload("res://assets/hud/portraits/port_spanish.jpg"),
 	Faction.PIRATE: preload("res://assets/hud/portraits/port_pirate.jpg"),
 }
+const CLEARING: Texture2D = preload("res://assets/hud/actions/clearing.png")
 const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/hud/actions/warehouse_english.png"),

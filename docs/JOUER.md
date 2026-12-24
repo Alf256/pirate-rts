@@ -57,7 +57,8 @@ La **barre de commande**, en bas de l'écran, montre à gauche ce que tu peux fa
 - **Molette** : zoomer vers la souris, jusqu'à voir les colons de près. **ZQSD**, **flèches** ou clic molette : déplacer la carte.
 - **Clic gauche** sur un navire, ou rectangle autour de plusieurs : sélectionner. **Maj** ajoute à la sélection.
 - **Clic gauche** sur ton port, puis sur **Navire** : construire un navire, ou annuler. Un navire coûte **2 bois et 1 rhum** (2 bois pour les Pirates), pris dans tous tes ports. Au milieu de la barre, choisis ce que récoltent ses **colons**. Chaque niveau du port ajoute une unité de colons, et chaque unité récolte plus vite avec l'expérience.
-- **Entrepôt**, **Chantier naval** et **Tour** : les colons choisis, encadrés dans la barre, construisent un entrepôt (stock plus grand), un chantier naval (navires plus rapides à construire) ou une tour (un canon de plus). Ils ne récoltent pas pendant ce temps.
+- **Défricher** : les colons choisis, encadrés dans la barre, coupent les arbres autour du port. Tu gagnes 1 bois et un **terrain libre**, marqué par une souche. Il en faut un par bâtiment.
+- **Entrepôt**, **Chantier naval** et **Tour** : les colons choisis construisent, sur un terrain libre, un entrepôt (stock plus grand), un chantier naval (navires plus rapides à construire) ou une tour (un canon de plus). Ils ne récoltent pas pendant ce temps.
 - Un port marchand monte de **niveau** quand ses colons rapportent une cargaison, un port pirate en construisant : son stock grandit et ses canons tirent plus fort.
 - Un navire resté près d'un de tes ports se répare. Le **cercle rouge** autour d'un port ennemi montre la portée de ses canons.
 - Si tu perds tous tes navires, un **navire de secours** arrive d'Europe et rejoint ton port. Personne ne peut l'attaquer avant son arrivée.

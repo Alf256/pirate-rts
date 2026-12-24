@@ -43,7 +43,7 @@ func _ready() -> void:
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_settlers.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height)
-	_ports.setup(_map)
+	_ports.setup(_map, _map_display.ground_height)
 	_ports.ground_taken.connect(_map_display.clear_ground)
 	_settlers.ground_taken.connect(_map_display.clear_ground)
 	_camera.limit_to(_map.bounds)
