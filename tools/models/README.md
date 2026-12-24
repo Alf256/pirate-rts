@@ -4,7 +4,7 @@ Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`. Aucu
 
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
 - **Textures des navires et des ports** (`assets/models/{atlas,hulls}.jpg`, `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces trois images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
-- **Textures de la mer et du sol** (`assets/world/`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy` et `pillow`.
+- **Textures de la mer, du sol et de la fumée** (`assets/world/`, `assets/effects/`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy` et `pillow`.
 
 | Fichier | Contenu |
 |---|---|

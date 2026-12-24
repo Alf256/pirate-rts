@@ -14,7 +14,9 @@ class Sample:
 var _samples: Array[Sample] = []
 var _goods := GoodsIcon.new(17.0, 6.0)
 var _model: Node3D
+var _shown_time: float = 0.0
 
+@onready var _wake: Wake = $Wake
 @onready var _cargo: Node3D = $Cargo
 @onready var _explorer: Node3D = $Explorer
 @onready var _hull_bar: HullBar = $HullBar
@@ -74,11 +76,20 @@ func add_sample(time: float, ship: Ship) -> void:
 func show_at(time: float) -> void:
 	while _samples.size() > 1 and _samples[1].time <= time:
 		_samples.pop_front()
+	var elapsed: float = maxf(time - _shown_time, 0.0)
+	_shown_time = time
 	var from: Sample = _samples[0]
 	if _samples.size() == 1 or time <= from.time:
 		_show(from.position, from.heading)
+		_wake.follow(0.0, 0.0, elapsed)
 		return
 	var to: Sample = _samples[1]
+	var span: float = to.time - from.time
+	_wake.follow(
+		from.position.distance_to(to.position) / span,
+		angle_difference(from.heading, to.heading) / span,
+		elapsed
+	)
 	var weight: float = inverse_lerp(from.time, to.time, time)
 	_show(from.position.lerp(to.position, weight), lerp_angle(from.heading, to.heading, weight))
 

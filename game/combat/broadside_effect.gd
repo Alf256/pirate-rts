@@ -1,43 +1,61 @@
 class_name BroadsideEffect
 extends Node3D
-## Une volée de boulets et la fumée du tir, puis plus rien.
+## Une volée de boulets : éclair et fumée au départ, éclats de bois et gerbes
+## d'eau à l'arrivée, puis plus rien.
+
+const SMOKE_SCENE: PackedScene = preload("res://game/combat/smoke_burst.tscn")
+const FLASH_SCENE: PackedScene = preload("res://game/combat/flash_burst.tscn")
+const SPLASH_SCENE: PackedScene = preload("res://game/combat/splash_burst.tscn")
+const DEBRIS_SCENE: PackedScene = preload("res://game/combat/debris_burst.tscn")
 
 const FLIGHT_TIME: float = 0.6
-const SMOKE_TIME: float = 1.6
+## Du tir à la fin des dernières particules.
+const DURATION: float = 2.4
 const BALL_COUNT: int = 4
 const BALL_SPACING: float = 1.4
 const ARC_HEIGHT: float = 4.0
-const DECK_HEIGHT: float = 1.8
+const SHIP_GUNS_HEIGHT: float = 1.4
+const PORT_GUNS_HEIGHT: float = 7.0
+const HULL_HEIGHT: float = 1.4
+## Du centre du navire à la bouche des canons.
+const MUZZLE: float = 1.6
+## Endroits où l'eau jaillit, de part et d'autre de la coque touchée.
+const SPLASH_OFFSETS: Array[float] = [-3.2, 2.4]
 
 var _from: Vector3
 var _to: Vector3
 var _balls: Array[MeshInstance3D] = []
 
 
-static func create(from: Vector2, to: Vector2) -> BroadsideEffect:
+static func create(from: Vector2, to: Vector2, guns_height: float) -> BroadsideEffect:
 	var effect := BroadsideEffect.new()
-	effect._from = MapSpace.to_scene(from) + Vector3.UP * DECK_HEIGHT
-	effect._to = MapSpace.to_scene(to) + Vector3.UP * DECK_HEIGHT
+	effect._from = MapSpace.to_scene(from) + Vector3.UP * guns_height
+	effect._to = MapSpace.to_scene(to) + Vector3.UP * HULL_HEIGHT
 	return effect
 
 
 func _ready() -> void:
-	var direction: Vector3 = _from.direction_to(_to)
+	var direction: Vector3 = _direction()
 	var along_deck: Vector3 = direction.cross(Vector3.UP)
-	var smoke := _material(Color(0.95, 0.93, 0.9, 0.85))
-	var tween: Tween = create_tween().set_parallel()
+	var ball_material := StandardMaterial3D.new()
+	ball_material.albedo_color = Color(0.08, 0.08, 0.1)
 	for index: int in BALL_COUNT:
 		var offset: Vector3 = along_deck * (index - (BALL_COUNT - 1) / 2.0) * BALL_SPACING
-		var ball: MeshInstance3D = _sphere(0.4, _material(Color(0.08, 0.08, 0.1)))
+		var ball: MeshInstance3D = _sphere(0.3, ball_material)
 		ball.set_meta(&"offset", offset)
 		_balls.append(ball)
-		var puff: MeshInstance3D = _sphere(0.8, smoke)
-		puff.position = _from + offset + direction * 2.0
-		tween.tween_property(puff, "scale", Vector3.ONE * 2.2, SMOKE_TIME)
+	_burst(FLASH_SCENE, _from + direction * MUZZLE)
+	_burst(SMOKE_SCENE, _from + direction * MUZZLE)
 	_fly(0.0)
+	var tween: Tween = create_tween()
 	tween.tween_method(_fly, 0.0, 1.0, FLIGHT_TIME)
-	tween.tween_property(smoke, "albedo_color:a", 0.0, SMOKE_TIME)
-	tween.chain().tween_callback(queue_free)
+	tween.tween_callback(_hit)
+	tween.tween_interval(DURATION - FLIGHT_TIME)
+	tween.tween_callback(queue_free)
+
+
+func _direction() -> Vector3:
+	return Vector3(_to.x - _from.x, 0.0, _to.z - _from.z).normalized()
 
 
 func _fly(progress: float) -> void:
@@ -48,21 +66,33 @@ func _fly(progress: float) -> void:
 		ball.visible = progress < 1.0
 
 
+func _hit() -> void:
+	_burst(DEBRIS_SCENE, _to)
+	var direction: Vector3 = _direction()
+	var along_deck: Vector3 = direction.cross(Vector3.UP)
+	for offset: float in SPLASH_OFFSETS:
+		var place: Vector3 = _to + along_deck * offset - direction * 2.0
+		_burst(SPLASH_SCENE, Vector3(place.x, 0.0, place.z))
+
+
+## Les scènes de particules partent vers +X.
+func _burst(scene: PackedScene, place: Vector3) -> void:
+	var burst: CPUParticles3D = scene.instantiate()
+	burst.position = place
+	burst.rotation.y = MapSpace.to_yaw(Vector2(_to.x - _from.x, _to.z - _from.z).angle())
+	add_child(burst)
+	burst.emitting = true
+
+
 func _sphere(radius: float, material: StandardMaterial3D) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
 	mesh.height = radius * 2.0
+	mesh.radial_segments = 12
+	mesh.rings = 6
 	mesh.material = material
 	var sphere := MeshInstance3D.new()
 	sphere.mesh = mesh
 	sphere.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sphere)
 	return sphere
-
-
-func _material(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	if color.a < 1.0:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return material

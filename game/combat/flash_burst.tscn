@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/puff.png" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+blend_mode = 1
+albedo_color = Color(1, 0.5, 0.12, 1)
+
+[sub_resource type="QuadMesh" id="mesh"]
+material = SubResource("material")
+size = Vector2(1, 1)
+
+[sub_resource type="Curve" id="curve"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="ramp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.4)
+
+[node name="FlashBurst" type="CPUParticles3D"]
+cast_shadow = 0
+sorting_offset = 8.0
+emitting = false
+one_shot = true
+mesh = SubResource("mesh")
+amount = 12
+lifetime = 0.28
+explosiveness = 0.7
+emission_shape = 3
+emission_box_extents = Vector3(0.1, 0.1, 2.2)
+direction = Vector3(1, 0, 0)
+spread = 6.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 16.0
+angle_min = 0.0
+angle_max = 360.0
+scale_amount_min = 1.6
+scale_amount_max = 3.0
+scale_amount_curve = SubResource("curve")
+color_ramp = SubResource("ramp")
