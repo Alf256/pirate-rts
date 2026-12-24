@@ -5,8 +5,9 @@ extends Node3D
 
 const TILE: float = 120.0
 const SPACING: float = 5.5
-## Laissé libre autour des ports et des emplacements.
+## Laissé libre autour des ports et des emplacements, puis des gisements.
 const CLEARING: float = 14.5
+const DEPOSIT_CLEARING: float = 10.0
 
 const MODELS: Dictionary[StringName, PackedScene] = {
 	&"palm": preload("res://assets/models/palm.glb"),
@@ -16,7 +17,8 @@ const MODELS: Dictionary[StringName, PackedScene] = {
 }
 
 
-func grow(island: IslandMesh, clearings: PackedVector2Array, random_seed: int) -> void:
+## `clearings` donne le rayon à laisser libre autour de chaque point.
+func grow(island: IslandMesh, clearings: Dictionary[Vector2, float], random_seed: int) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = random_seed
 	var area: Rect2 = island.area()
@@ -27,7 +29,7 @@ func grow(island: IslandMesh, clearings: PackedVector2Array, random_seed: int) -
 
 
 func _grow_tile(
-	island: IslandMesh, tile: Rect2, clearings: PackedVector2Array,
+	island: IslandMesh, tile: Rect2, clearings: Dictionary[Vector2, float],
 	random: RandomNumberGenerator
 ) -> void:
 	var places: Dictionary[StringName, Array] = {}
@@ -57,9 +59,9 @@ static func _model_for(height: float, draw: float) -> StringName:
 	return &"tree" if draw < 0.6 else (&"bush" if draw < 0.85 else &"palm")
 
 
-static func _is_cleared(point: Vector2, clearings: PackedVector2Array) -> bool:
+static func _is_cleared(point: Vector2, clearings: Dictionary[Vector2, float]) -> bool:
 	for clearing: Vector2 in clearings:
-		if point.distance_to(clearing) < CLEARING:
+		if point.distance_to(clearing) < clearings[clearing]:
 			return true
 	return false
 

@@ -46,6 +46,14 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
 
+### Gisements
+
+- Les îles portent quatre ressources : bois (forêt), rhum (plantation de canne), or (mine) et fourrures (gibier).
+- Les gisements sont fixes, inépuisables et connus de tous dès le départ.
+- Un port exploite les gisements à moins de 60 unités, environ sept longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents.
+- Chaque port de départ a du bois, du rhum, et soit de l'or, soit des fourrures.
+- Sélectionner un port montre les gisements à sa portée.
+
 ### Navires
 
 - Un seul type. Seul le niveau change la vitesse.
@@ -88,7 +96,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 ### Brouillard de guerre
 
-- Les îles et emplacements de ports sont visibles dès le départ.
+- Les îles, gisements et emplacements de ports sont visibles dès le départ.
 - Les navires ennemis ne sont visibles qu'à portée de vue d'un navire ou d'un port allié.
 
 ### Déconnexion

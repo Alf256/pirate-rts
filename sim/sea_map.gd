@@ -11,6 +11,8 @@ var port_sites: Array[Vector2] = []
 ## Ports de départ, posés sur la côte, et navires de départ, au large de chacun.
 var start_ports: Array[Vector2] = []
 var start_positions: Array[Vector2] = []
+## Gisements, à l'intérieur des îles.
+var deposits: Array[Deposit] = []
 
 
 ## Mer sans île, pour jouer une règle sans la géographie.
@@ -39,6 +41,12 @@ func is_land(point: Vector2) -> bool:
 		if is_inside(point, island):
 			return true
 	return false
+
+
+func deposits_within(center: Vector2, reach: float) -> Array[Deposit]:
+	return deposits.filter(
+		func(deposit: Deposit) -> bool: return deposit.position.distance_to(center) <= reach
+	)
 
 
 func europe_edge_x() -> float:

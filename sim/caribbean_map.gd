@@ -144,6 +144,30 @@ static func create() -> SeaMap:
 		Vector2(368, 211),
 		Vector2(299, 342),
 	])
+	# Chaque port en a deux ou trois à portée, dont aucun n'est à portée d'un autre port.
+	_add_deposits(map, Goods.WOOD, [
+		Vector2(-67, -108), Vector2(-15, 448), Vector2(98, 137), Vector2(-367, -410),
+		Vector2(-461, 235), Vector2(-180, -156), Vector2(-383, 5), Vector2(-94, 159),
+		Vector2(-204, -332), Vector2(-58, -323), Vector2(109, -137), Vector2(126, 424),
+		Vector2(413, -70), Vector2(426, 59), Vector2(331, 310),
+	])
+	_add_deposits(map, Goods.RUM, [
+		Vector2(-95, -96), Vector2(53, 408), Vector2(70, 113), Vector2(-522, -72),
+		Vector2(-477, 203), Vector2(-440, -252), Vector2(-343, 9), Vector2(-194, 398),
+		Vector2(-216, -404), Vector2(94, -302), Vector2(65, -137), Vector2(249, -96),
+		Vector2(425, -34), Vector2(396, 191), Vector2(351, 338),
+	])
+	_add_deposits(map, Goods.GOLD, [
+		Vector2(17, 428), Vector2(134, 121), Vector2(-379, -378), Vector2(-388, -236),
+		Vector2(-219, 2), Vector2(-114, 191), Vector2(-220, -368), Vector2(-58, -287),
+		Vector2(293, -88), Vector2(378, -190), Vector2(430, 111), Vector2(323, 362),
+	])
+	_add_deposits(map, Goods.FURS, [
+		Vector2(-75, -92), Vector2(-554, -112), Vector2(-461, 159), Vector2(-260, -180),
+		Vector2(-175, 2), Vector2(-66, 183), Vector2(-130, 414), Vector2(98, -266),
+		Vector2(37, -165), Vector2(174, 412), Vector2(366, -158), Vector2(454, 83),
+		Vector2(396, 231),
+	])
 	return map
 
 
@@ -152,3 +176,8 @@ static func _on_coast(map: SeaMap, points: Array[Vector2]) -> Array[Vector2]:
 	for point: Vector2 in points:
 		placed.append(map.closest_coast_point(point))
 	return placed
+
+
+static func _add_deposits(map: SeaMap, goods: int, points: Array[Vector2]) -> void:
+	for point: Vector2 in points:
+		map.deposits.append(Deposit.create(goods, point))

@@ -8,6 +8,7 @@ const EUROPE_LABEL_SPACING: float = 200.0
 
 ## Rempli par `show_map`.
 var shore: ShoreMap
+var _reliefs: Array[IslandMesh] = []
 
 @onready var _islands: Node3D = $Islands
 @onready var _europe: Node3D = $Europe
@@ -18,9 +19,18 @@ var shore: ShoreMap
 
 func show_map(map: SeaMap) -> void:
 	shore = ShoreMap.new(map.bounds)
-	var clearings: PackedVector2Array = map.port_sites + map.start_ports
+	var clearings: Dictionary[Vector2, float] = {}
+	for port: Vector2 in map.port_sites + map.start_ports:
+		clearings[port] = Vegetation.CLEARING
+	for deposit: Deposit in map.deposits:
+		clearings[deposit.position] = Vegetation.DEPOSIT_CLEARING
 	for index: int in map.islands.size():
-		var relief := IslandMesh.new(map.islands[index], index, shore)
+		var terraces: PackedVector2Array = []
+		for deposit: Deposit in map.deposits:
+			if SeaMap.is_inside(deposit.position, map.islands[index]):
+				terraces.append(deposit.position)
+		var relief := IslandMesh.new(map.islands[index], index, shore, terraces)
+		_reliefs.append(relief)
 		var island := MeshInstance3D.new()
 		island.mesh = relief.mesh
 		_islands.add_child(island)
@@ -29,6 +39,14 @@ func show_map(map: SeaMap) -> void:
 		_islands.add_child(vegetation)
 	_place_europe(map)
 	_place_outside(map.bounds)
+
+
+## Hauteur affichée du sol, à appeler après `show_map`.
+func ground_height(point: Vector2) -> float:
+	var height: float = IslandMesh.SEABED
+	for relief: IslandMesh in _reliefs:
+		height = maxf(height, relief.height_at(point))
+	return height
 
 
 func _place_europe(map: SeaMap) -> void:

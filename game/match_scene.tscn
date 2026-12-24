@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://game/fog/fog_display.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://game/score/score_panel.tscn" id="12"]
 [ext_resource type="Script" path="res://game/ports/port_site_display.gd" id="13"]
+[ext_resource type="Script" path="res://game/deposits/deposit_display.gd" id="deposit_display"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -46,6 +47,9 @@ directional_shadow_max_distance = 1200.0
 [node name="Sea" parent="." instance=ExtResource("2")]
 
 [node name="MapDisplay" parent="." instance=ExtResource("6")]
+
+[node name="DepositDisplay" type="Node3D" parent="."]
+script = ExtResource("deposit_display")
 
 [node name="MatchCamera" parent="." instance=ExtResource("3")]
 

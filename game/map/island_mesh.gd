@@ -10,6 +10,10 @@ const HILL_START: float = 12.0
 const HILL_SLOPE: float = 0.55
 const MAX_HEIGHT: float = 26.0
 const SEABED: float = -4.0
+## Sol aplani autour d'un gisement, puis raccordé au relief.
+const TERRACE_RADIUS: float = 9.0
+const TERRACE_EDGE: float = 8.0
+const MAX_TERRACE_HEIGHT: float = 9.0
 const MATERIAL: ShaderMaterial = preload("res://game/map/island.tres")
 
 var mesh: ArrayMesh
@@ -20,7 +24,10 @@ var _rows: int
 var _heights: PackedFloat32Array = []
 
 
-func _init(outline: PackedVector2Array, noise_seed: int, shore: ShoreMap) -> void:
+func _init(
+	outline: PackedVector2Array, noise_seed: int, shore: ShoreMap,
+	terraces: PackedVector2Array = []
+) -> void:
 	var noise := FastNoiseLite.new()
 	noise.seed = noise_seed
 	noise.frequency = 0.03
@@ -45,6 +52,8 @@ func _init(outline: PackedVector2Array, noise_seed: int, shore: ShoreMap) -> voi
 			)
 			shore.add(point, distance)
 			_heights.append(_height_for(distance, roughness))
+	for terrace: Vector2 in terraces:
+		_level_ground(terrace)
 	mesh = _build_mesh()
 
 
@@ -71,6 +80,23 @@ func _height(column: int, row: int) -> float:
 	return _heights[
 		clampi(row, 0, _rows - 1) * _columns + clampi(column, 0, _columns - 1)
 	]
+
+
+func _level_ground(center: Vector2) -> void:
+	var level: float = clampf(height_at(center), 1.0, MAX_TERRACE_HEIGHT)
+	var reach: float = TERRACE_RADIUS + TERRACE_EDGE
+	var first := Vector2i(((center - _origin - Vector2.ONE * reach) / CELL_SIZE).floor())
+	var last := Vector2i(((center - _origin + Vector2.ONE * reach) / CELL_SIZE).ceil())
+	for row: int in range(maxi(first.y, 0), mini(last.y, _rows - 1) + 1):
+		for column: int in range(maxi(first.x, 0), mini(last.x, _columns - 1) + 1):
+			var point: Vector2 = _origin + Vector2(column, row) * CELL_SIZE
+			var index: int = row * _columns + column
+			# La plage garde sa pente jusqu'à l'eau.
+			if _heights[index] > 0.0:
+				_heights[index] = lerpf(
+					level, _heights[index],
+					smoothstep(TERRACE_RADIUS, reach, point.distance_to(center))
+				)
 
 
 func _build_mesh() -> ArrayMesh:

@@ -15,7 +15,8 @@ const PORTS: Dictionary[int, PackedScene] = {
 	Faction.PIRATE: preload("res://assets/models/port_pirate.glb"),
 }
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
-## Partagés par tous les modèles, qui ne contiennent que les noms.
+## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
+## gardent leur propre matériau.
 const MATERIALS: Dictionary[String, Material] = {
 	"atlas": preload("res://assets/models/atlas.tres"),
 	"hulls": preload("res://assets/models/hulls.tres"),
@@ -26,5 +27,5 @@ const MATERIALS: Dictionary[String, Material] = {
 static func create(scene: PackedScene) -> Node3D:
 	var model: Node3D = scene.instantiate()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		part.material_override = MATERIALS[part.mesh.surface_get_material(0).resource_name]
+		part.material_override = MATERIALS.get(part.mesh.surface_get_material(0).resource_name)
 	return model

@@ -7,7 +7,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Partie | `Match` | Une session de jeu, du départ à la victoire |
 | Joueur | `Player` | Un participant ; contrôle une seule civilisation |
 | Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE` |
-| Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, emplacements et départs |
+| Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, gisements, emplacements et départs |
 | Île | `Island` | Terre que les navires contournent ; les côtes du continent en font partie |
 | Carte des côtes | `ShoreMap` | Distance à la côte lue par l'affichage de la mer ; sans effet sur les règles |
 | Sillage | `Wake` | Écume autour et derrière un navire ; sans effet sur les règles |
@@ -20,7 +20,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Port | `Port` | Produit, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Cargaison | `Cargo` | Marchandise à exporter ; une par navire au maximum |
-| Marchandise | `Goods` | Ce qu'exporte une civilisation : épices, fourrures ou or |
+| Ressource | `Goods` | Ce que donnent les îles : `WOOD` (bois), `RUM` (rhum), `GOLD` (or) ou `FURS` (fourrures) |
+| Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : forêt, plantation, mine ou gibier |
 | Stock | `Stockpile` | Cargaisons en attente dans un port |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
