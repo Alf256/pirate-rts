@@ -62,20 +62,22 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 - **Europe** : un bord de la carte ; les navires y partent puis reviennent après un certain temps.
 - **Titre validé** : « Les Frères de la Côte ».
 
+- **Pirates** : des points à chaque navire abordé, plus la cargaison volée.
+- **Moteur** : Godot 4 (validé).
+
 ## Questions ouvertes
 
-1. Pirates : comment gagnent-ils des points, à chaque navire abordé ? Que deviennent la cargaison et l'équipage ?
-2. Moteur de jeu : Godot 4 recommandé (voir ci-dessous), à valider.
+1. Style visuel : à choisir parmi 3 aperçus (https://claude.ai/artifact/6erUGKMnuabQ8LJCdmzdum).
 
 ## Technique
 
 - Dépôt GitHub : github.com/Alf256/pirate-rts (privé).
-- Moteur recommandé : **Godot 4** (gratuit, open source, export Windows, 3D et multijoueur intégrés).
+- Moteur : **Godot 4** (validé par Alf) (gratuit, open source, export Windows, 3D et multijoueur intégrés).
 - Multijoueur : un joueur héberge la partie, les autres le rejoignent (gratuit, sans serveur payant). Façon de se connecter à préciser (Tailscale, redirection de port ou relais gratuit).
 - Distribution : un .exe Windows (par exemple via GitHub Releases ou itch.io, gratuits).
 
 ## Prochaines étapes
 
-1. Aperçus visuels du style cartoon isométrique, à choisir par Alf.
-2. Valider le moteur et les points des pirates.
+1. Alf choisit un style visuel.
+2. Spécification du premier prototype jouable (skill to-spec), puis découpage en tâches (to-tickets).
 3. Spécification détaillée du premier prototype jouable.
