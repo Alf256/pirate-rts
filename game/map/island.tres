@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://game/map/island.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/noise.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/noise = ExtResource("2")
+shader_parameter/wet_sand = Color(0.62, 0.5, 0.32, 1)
+shader_parameter/sand = Color(0.89, 0.77, 0.54, 1)
+shader_parameter/grass = Color(0.47, 0.52, 0.23, 1)
+shader_parameter/forest = Color(0.28, 0.38, 0.17, 1)
+shader_parameter/rock = Color(0.54, 0.49, 0.41, 1)

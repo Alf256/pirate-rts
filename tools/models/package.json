@@ -1,0 +1,7 @@
+{
+  "name": "pirate-rts-models",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "playwright": "*", "three": "0.180.0" }
+}

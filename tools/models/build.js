@@ -1,0 +1,44 @@
+// Fabrique les modèles de assets/models. Usage : node build.js [nom...]
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = import.meta.dirname;
+const output = path.join(root, '../../assets/models');
+const page_html = `<script type="importmap">{"imports":{
+  "three":"/node_modules/three/build/three.module.js",
+  "three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+  <script type="module" src="/export.js"></script>`;
+
+const server = http.createServer((request, response) => {
+  if (request.url === '/') {
+    response.writeHead(200, { 'content-type': 'text/html' });
+    return response.end(page_html);
+  }
+  const file = path.join(root, path.normalize(request.url));
+  if (!fs.existsSync(file)) {
+    response.writeHead(404);
+    return response.end();
+  }
+  response.writeHead(200, { 'content-type': 'text/javascript' });
+  fs.createReadStream(file).pipe(response);
+}).listen(0);
+
+const browser = await chromium.launch();
+const page = await browser.newPage();
+page.on('pageerror', (error) => console.error(error.message));
+await page.goto(`http://localhost:${server.address().port}/`);
+await page.waitForFunction(() => window.models, null, { timeout: 30000 });
+const wanted = process.argv.slice(2);
+const names = await page.evaluate(() => Object.keys(window.models));
+fs.mkdirSync(output, { recursive: true });
+for (const name of names.filter((n) => !wanted.length || wanted.includes(n))) {
+  const { data, triangles } = await page.evaluate((n) => window.exportModel(n), name);
+  const bytes = Buffer.from(data, 'base64');
+  fs.writeFileSync(path.join(output, `${name}.glb`), bytes);
+  console.log(`${name}.glb : ${triangles} triangles, ${Math.round(bytes.length / 1024)} Ko`);
+}
+await browser.close();
+server.close();

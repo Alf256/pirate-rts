@@ -1,87 +1,128 @@
 class_name IslandMesh
 extends RefCounted
-## Relief provisoire d'une île : plage, herbe puis collines, selon la distance à
-## la côte. Purement visuel, seul le contour compte pour la navigation.
+## Relief d'une île : plage, plaine puis collines, selon la distance à la côte.
+## Purement visuel, seul le contour compte pour la navigation.
 
-const CELL_SIZE: float = 5.0
-const SHORE_SLOPE: float = 0.3
-const HILL_START: float = 10.0
-const HILL_SLOPE: float = 0.45
-const MAX_HEIGHT: float = 24.0
-const SEABED: float = -3.0
-const SAND_HEIGHT: float = 1.6
-const ROCK_HEIGHT: float = 15.0
-const SAND: Color = Color("b0945c")
-const GRASS: Color = Color("4f6e30")
-const FOREST: Color = Color("2c4d20")
-const ROCK: Color = Color("6b6354")
+const CELL_SIZE: float = 4.0
+const SHORE_SLOPE: float = 0.22
+const SHORE_WOBBLE: float = 7.0
+const HILL_START: float = 12.0
+const HILL_SLOPE: float = 0.55
+const MAX_HEIGHT: float = 26.0
+const SEABED: float = -4.0
+const MATERIAL: ShaderMaterial = preload("res://game/map/island.tres")
+
+var mesh: ArrayMesh
+
+var _origin: Vector2
+var _columns: int
+var _rows: int
+var _heights: PackedFloat32Array = []
 
 
-static func build(outline: PackedVector2Array, noise_seed: int) -> ArrayMesh:
+func _init(outline: PackedVector2Array, noise_seed: int, shore: ShoreMap) -> void:
 	var noise := FastNoiseLite.new()
 	noise.seed = noise_seed
 	noise.frequency = 0.03
 	var box := Rect2(outline[0], Vector2.ZERO)
 	for point: Vector2 in outline:
 		box = box.expand(point)
-	box = box.grow(CELL_SIZE * 2.0)
-	var columns: int = ceili(box.size.x / CELL_SIZE) + 1
-	var rows: int = ceili(box.size.y / CELL_SIZE) + 1
+	# Rien n'est visible hors de la mer représentée.
+	box = box.grow(ShoreMap.REACH).intersection(shore.area)
+	# Même grille pour toutes les îles et pour la carte des côtes.
+	_origin = shore.area.position + (
+		((box.position - shore.area.position) / CELL_SIZE).floor() * CELL_SIZE
+	)
+	_columns = ceili(box.size.x / CELL_SIZE) + 1
+	_rows = ceili(box.size.y / CELL_SIZE) + 1
+	for row: int in _rows:
+		for column: int in _columns:
+			var point: Vector2 = _origin + Vector2(column, row) * CELL_SIZE
+			var roughness: float = noise.get_noise_2dv(point)
+			# Des criques et des pointes, sans s'écarter vraiment du contour.
+			var distance: float = _distance_to_shore(point, outline) + (
+				noise.get_noise_2dv(point * 2.3) * SHORE_WOBBLE
+			)
+			shore.add(point, distance)
+			_heights.append(_height_for(distance, roughness))
+	mesh = _build_mesh()
+
+
+## Hauteur du sol, entre les points de la grille.
+func height_at(point: Vector2) -> float:
+	var cell: Vector2 = (point - _origin) / CELL_SIZE
+	var column: int = floori(cell.x)
+	var row: int = floori(cell.y)
+	if column < 0 or row < 0 or column >= _columns - 1 or row >= _rows - 1:
+		return SEABED
+	var weight: Vector2 = cell - Vector2(column, row)
+	return lerpf(
+		lerpf(_height(column, row), _height(column + 1, row), weight.x),
+		lerpf(_height(column, row + 1), _height(column + 1, row + 1), weight.x),
+		weight.y
+	)
+
+
+func area() -> Rect2:
+	return Rect2(_origin, Vector2(_columns - 1, _rows - 1) * CELL_SIZE)
+
+
+func _height(column: int, row: int) -> float:
+	return _heights[
+		clampi(row, 0, _rows - 1) * _columns + clampi(column, 0, _columns - 1)
+	]
+
+
+func _build_mesh() -> ArrayMesh:
 	var vertices: PackedVector3Array = []
-	for row: int in rows:
-		for column: int in columns:
-			var point: Vector2 = box.position + Vector2(column, row) * CELL_SIZE
-			vertices.append(Vector3(point.x, _height_at(point, outline, noise), point.y))
-
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Une normale par face, pour un relief à facettes.
-	surface.set_smooth_group(-1)
-	for row: int in rows - 1:
-		for column: int in columns - 1:
-			var corner: int = row * columns + column
-			_add_face(surface, vertices, corner, corner + 1, corner + columns)
-			_add_face(surface, vertices, corner + 1, corner + columns + 1, corner + columns)
-	surface.generate_normals()
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 1.0
-	surface.set_material(material)
-	return surface.commit()
-
-
-static func _add_face(
-	surface: SurfaceTool, vertices: PackedVector3Array, a: int, b: int, c: int
-) -> void:
-	var highest: float = maxf(vertices[a].y, maxf(vertices[b].y, vertices[c].y))
-	if highest <= SEABED:
-		return
-	var color: Color = _color_at((vertices[a].y + vertices[b].y + vertices[c].y) / 3.0)
-	for index: int in [a, b, c]:
-		surface.set_color(color)
-		surface.add_vertex(vertices[index])
+	var normals: PackedVector3Array = []
+	var indices: PackedInt32Array = []
+	for row: int in _rows:
+		for column: int in _columns:
+			var point: Vector2 = _origin + Vector2(column, row) * CELL_SIZE
+			vertices.append(Vector3(point.x, _height(column, row), point.y))
+			normals.append(Vector3(
+				_height(column - 1, row) - _height(column + 1, row),
+				2.0 * CELL_SIZE,
+				_height(column, row - 1) - _height(column, row + 1)
+			).normalized())
+	for row: int in _rows - 1:
+		for column: int in _columns - 1:
+			var corner: int = row * _columns + column
+			var square: Array[int] = [corner, corner + 1, corner + _columns, corner + _columns + 1]
+			if square.any(func(index: int) -> bool: return _heights[index] > SEABED):
+				indices.append_array([
+					square[0], square[1], square[2], square[1], square[3], square[2],
+				])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var built := ArrayMesh.new()
+	built.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	built.surface_set_material(0, MATERIAL)
+	return built
 
 
-static func _height_at(
-	point: Vector2, outline: PackedVector2Array, noise: FastNoiseLite
-) -> float:
-	var distance: float = INF
+## Positive en mer, négative sur terre.
+static func _distance_to_shore(point: Vector2, outline: PackedVector2Array) -> float:
+	var nearest: float = INF
 	for index: int in outline.size():
 		var closest: Vector2 = Geometry2D.get_closest_point_to_segment(
 			point, outline[index], outline[(index + 1) % outline.size()]
 		)
-		distance = minf(distance, point.distance_to(closest))
-	if not SeaMap.is_inside(point, outline):
+		nearest = minf(nearest, point.distance_squared_to(closest))
+	return sqrt(nearest) * (-1.0 if SeaMap.is_inside(point, outline) else 1.0)
+
+
+static func _height_for(distance: float, noise: float) -> float:
+	if distance >= 0.0:
 		return maxf(-distance * SHORE_SLOPE, SEABED)
-	var hills: float = maxf(distance - HILL_START, 0.0) * HILL_SLOPE
-	var relief: float = 0.75 + noise.get_noise_2dv(point)
-	return minf(distance * SHORE_SLOPE + hills * relief, MAX_HEIGHT * relief)
-
-
-static func _color_at(height: float) -> Color:
-	if height < SAND_HEIGHT:
-		return SAND
-	if height < ROCK_HEIGHT:
-		return GRASS.lerp(FOREST, (height - SAND_HEIGHT) / (ROCK_HEIGHT - SAND_HEIGHT))
-	return ROCK
+	var inland: float = -distance
+	var relief: float = 0.75 + noise
+	var hills: float = maxf(inland - HILL_START, 0.0) * HILL_SLOPE * relief
+	# Le sommet s'arrondit au lieu d'être coupé net.
+	return inland * SHORE_SLOPE * (1.0 if inland < HILL_START else HILL_START / inland) + (
+		MAX_HEIGHT * relief * (1.0 - exp(-hills / (MAX_HEIGHT * relief)))
+	)
