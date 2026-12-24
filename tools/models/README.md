@@ -40,6 +40,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 - **Boussole de l'accueil** (`assets/models/compass.webp`) : photographiée par `compass.js` sur fond transparent.
 - **Sols** (`assets/world/ground.webp`) : `python3 tools/models/ground_textures.py`, six images empilées : sable, herbe, sous-bois, herbe sèche, roche, terre. L'ordre est celui de `island.gdshader`.
 - **Vagues et écume** (`assets/world/waves.webp`, `foam.webp`) : calculées par `python3 tools/models/sea_textures.py`, avec `numpy` et `pillow`. Rien n'est téléchargé. Les vagues sont 32 images empilées d'une houle qui boucle en 8 secondes ; les constantes du début du script sont aussi dans `sea.gdshader`.
+- **Nuages et pluie des tempêtes** (`assets/world/storm_clouds.webp`, `rain.webp`) : dessinés par `python3 tools/models/storm_textures.py`, avec `numpy` et `pillow`. Rien n'est téléchargé. La mer démontée reprend les vagues et l'écume ci-dessus.
 - **Textures de la mer et de la fumée** (`assets/world/`, `assets/effects/`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy` et `pillow`.
 
 | Fichier | Contenu |
