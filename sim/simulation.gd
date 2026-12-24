@@ -47,7 +47,9 @@ func submit(player_id: int, order: Order) -> String:
 ## Les navires d'un joueur absent s'arrêtent. Leurs canons tirent toujours seuls.
 func set_absent(player_id: int, absent: bool) -> void:
 	_state.players[player_id].is_absent = absent
-	if absent:
+	if not absent:
+		WoodcuttingSystem.tell_felled(_state, player_id)
+	else:
 		for ship: Ship in _state.ships.values():
 			if ship.owner_id == player_id:
 				ship.cancel_orders()

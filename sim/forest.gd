@@ -1,0 +1,269 @@
+class_name Forest
+extends RefCounted
+## Arbres de la carte, semés selon le paysage : les mêmes chez tous les joueurs.
+## Un arbre est désigné par son rang. Cette liste ne change jamais : chaque partie
+## retient de son côté ceux qui sont abattus.
+
+const NO_TREE: int = -1
+## Côté d'un carré de terre semé d'un coup.
+const TILE: float = 60.0
+## Écart moyen entre deux arbres de la forêt vierge.
+const SPACING: float = 1.75
+## Laissé libre au départ : juste la place du port, puis du gisement. Les colons
+## abattent le reste.
+const PORT_CLEARING: float = 4.5
+const DEPOSIT_CLEARING: float = 5.0
+## Un troupeau tourne autour de son gisement.
+const HERD_CLEARING: float = 8.5
+## Une clairière est irrégulière : jusqu'à cette part de plus que son rayon.
+const CLEARING_EDGE: float = 1.45
+const LOWEST_GROUND: float = -0.6
+## Les arbres s'éclaircissent sur cette part d'humidité à la lisière.
+const FOREST_EDGE: float = 0.05
+## Rien ne pousse contre la paroi d'une falaise de cette raideur.
+const SHEER: float = 0.5
+const CLIFF_TOP: float = 4.0
+## Côté d'une case où chercher les arbres proches d'un point.
+const BUCKET: float = 12.0
+## Distance entre deux points d'un trajet à pied, et eau que l'on passe à gué.
+const PATH_STEP: float = 3.0
+const FORD_DEPTH: float = -0.5
+
+## Part des places occupées par chaque espèce ; le reste est vide.
+const SHARES: Dictionary[int, Dictionary] = {
+	Landscape.Kind.BEACH: {
+		&"palm": 0.16, &"palm_leaning": 0.07, &"bush": 0.05, &"coast_rock": 0.012,
+		&"driftwood": 0.014,
+	},
+	Landscape.Kind.JUNGLE: {
+		&"jungle_tree": 0.29, &"fig": 0.2, &"island_tree": 0.18, &"kapok": 0.09, &"palm": 0.09,
+		&"mossy_rock": 0.018,
+	},
+	Landscape.Kind.MEADOW: {
+		&"jungle_tree": 0.11, &"island_tree": 0.11, &"palm": 0.11, &"fig": 0.05,
+		&"flower_bush": 0.05, &"bush": 0.07, &"rock": 0.008,
+	},
+	Landscape.Kind.SAVANNA: {&"acacia": 0.3, &"dry_bush": 0.16, &"rock": 0.018, &"crag": 0.004},
+	Landscape.Kind.MANGROVE: {&"mangrove": 0.62},
+	Landscape.Kind.CLIFF: {&"crag": 0.09, &"rock": 0.12, &"bush": 0.1},
+}
+## Celles qui donnent du bois. Les autres sont du décor.
+const TREES: Array[StringName] = [
+	&"palm", &"palm_leaning", &"jungle_tree", &"fig", &"island_tree", &"kapok", &"mangrove",
+	&"acacia",
+]
+
+
+class Grove:
+	extends RefCounted
+	## Carré de terre et ce qui y pousse.
+	var area: Rect2
+	var relief: Relief
+	## Clairières qui le touchent.
+	var clearings: Dictionary[Vector2, float] = {}
+	## Rangs des arbres de chaque espèce.
+	var trees: Dictionary[StringName, PackedInt32Array] = {}
+	## Places des buissons et des rochers.
+	var decor: Dictionary[StringName, Array] = {}
+
+
+var groves: Array[Grove] = []
+## Place, taille et orientation de chaque arbre.
+var _places: Array[Transform3D] = []
+var _positions: PackedVector2Array = []
+var _reliefs: Array[Relief] = []
+var _buckets: Dictionary[Vector2i, PackedInt32Array] = {}
+## Arbres accessibles à pied depuis un point, déjà cherchés.
+var _reachable: Dictionary[Vector3, PackedInt32Array] = {}
+
+
+func _init(map: SeaMap) -> void:
+	_reliefs = map.reliefs()
+	var clearings: Dictionary[Vector2, float] = _clearings_of(map)
+	for relief: Relief in _reliefs:
+		for tile: Rect2 in tiles(relief):
+			groves.append(_sow_grove(relief, tile, clearings))
+	for point: Vector2 in map.planted:
+		_add_tree(Transform3D(Basis.IDENTITY, Vector3(point.x, 0.0, point.y)))
+
+
+func size() -> int:
+	return _positions.size()
+
+
+func position_of(tree: int) -> Vector2:
+	return _positions[tree]
+
+
+## Vecteur (x, hauteur, y de la carte), et taille de l'arbre.
+func place_of(tree: int) -> Transform3D:
+	return _places[tree]
+
+
+## Arbres à moins de `reach` d'un point.
+func near(center: Vector2, reach: float) -> PackedInt32Array:
+	var found: PackedInt32Array = []
+	var first: Vector2i = _bucket_of(center - Vector2.ONE * reach)
+	var last: Vector2i = _bucket_of(center + Vector2.ONE * reach)
+	for column: int in range(first.x, last.x + 1):
+		for row: int in range(first.y, last.y + 1):
+			for tree: int in _buckets.get(Vector2i(column, row), PackedInt32Array()):
+				if _positions[tree].distance_squared_to(center) <= reach * reach:
+					found.append(tree)
+	return found
+
+
+## Arbres que des colons partis de ce port atteignent en ligne droite, sans nager.
+func reachable(port: Vector2, reach: float) -> PackedInt32Array:
+	var key := Vector3(port.x, port.y, reach)
+	if not _reachable.has(key):
+		var relief: Relief = _relief_at(port)
+		var found: PackedInt32Array = []
+		for tree: int in near(port, reach):
+			if relief == null or _is_dry(relief, port, _positions[tree]):
+				found.append(tree)
+		_reachable[key] = found
+	return _reachable[key]
+
+
+## Carrés de terre d'une île.
+static func tiles(relief: Relief) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	var area: Rect2 = relief.area()
+	for column: int in ceili(area.size.x / TILE):
+		for row: int in ceili(area.size.y / TILE):
+			var tile := Rect2(
+				area.position + Vector2(column, row) * TILE, Vector2.ONE * TILE
+			).intersection(area)
+			if relief.has_land(tile):
+				found.append(tile)
+	return found
+
+
+## Place de chaque plante de ce carré : une par case de côté `spacing` au plus.
+static func sow(
+	grove: Grove, random: RandomNumberGenerator, shares: Dictionary[int, Dictionary], spacing: float
+) -> Dictionary[StringName, Array]:
+	var places: Dictionary[StringName, Array] = {}
+	var most_crowded: float = 0.0
+	for species: Dictionary in shares.values():
+		most_crowded = maxf(most_crowded, species.values().reduce(
+			func(sum: float, share: float) -> float: return sum + share
+		))
+	for column: int in floori(grove.area.size.x / spacing):
+		for row: int in floori(grove.area.size.y / spacing):
+			var draw: float = random.randf()
+			if draw > most_crowded:
+				continue
+			# À un endroit au hasard de la case : ni rangées, ni paquets.
+			var point: Vector2 = grove.area.position + spacing * Vector2(
+				column + random.randf(), row + random.randf()
+			)
+			var height: float = grove.relief.height_at(point)
+			if height < LOWEST_GROUND:
+				continue
+			var kind: Landscape.Kind = Landscape.kind_at(
+				point, height, grove.relief.slope_at(point)
+			)
+			if kind == Landscape.Kind.JUNGLE:
+				draw /= smoothstep(
+					-0.2, 1.0,
+					(Landscape.moisture(point) - Landscape.JUNGLE_MOISTURE) / FOREST_EDGE
+				)
+			var model: StringName = _pick(shares[kind], draw)
+			if model.is_empty() or _is_inside(point, grove.clearings):
+				continue
+			if height < CLIFF_TOP and Landscape.cliff(point) >= SHEER:
+				continue
+			var turn := Basis(Vector3.UP, random.randf() * TAU).scaled(
+				Vector3.ONE * random.randf_range(0.8, 1.25)
+			)
+			places.get_or_add(model, []).append(
+				Transform3D(turn, Vector3(point.x, height, point.y))
+			)
+	return places
+
+
+func _sow_grove(relief: Relief, tile: Rect2, clearings: Dictionary[Vector2, float]) -> Grove:
+	var grove := Grove.new()
+	grove.area = tile
+	grove.relief = relief
+	for clearing: Vector2 in clearings:
+		if tile.grow(clearings[clearing] * CLEARING_EDGE).has_point(clearing):
+			grove.clearings[clearing] = clearings[clearing]
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(tile.position)
+	var sown: Dictionary[StringName, Array] = sow(grove, random, SHARES, SPACING)
+	for model: StringName in sown:
+		if model not in TREES:
+			grove.decor[model] = sown[model]
+			continue
+		var ranks: PackedInt32Array = []
+		for place: Transform3D in sown[model]:
+			ranks.append(_add_tree(place))
+		grove.trees[model] = ranks
+	return grove
+
+
+func _add_tree(place: Transform3D) -> int:
+	var tree: int = _places.size()
+	_places.append(place)
+	_positions.append(Vector2(place.origin.x, place.origin.z))
+	var bucket: Vector2i = _bucket_of(_positions[tree])
+	if not _buckets.has(bucket):
+		_buckets[bucket] = PackedInt32Array()
+	_buckets[bucket].append(tree)
+	return tree
+
+
+static func _bucket_of(point: Vector2) -> Vector2i:
+	return Vector2i((point / BUCKET).floor())
+
+
+## Rayon laissé libre autour de chaque port et de chaque gisement.
+static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
+	var clearings: Dictionary[Vector2, float] = {}
+	for port: Vector2 in map.all_ports():
+		clearings[port] = PORT_CLEARING
+	for deposit: Deposit in map.deposits:
+		clearings[deposit.position] = (
+			HERD_CLEARING if deposit.goods == Goods.FURS else DEPOSIT_CLEARING
+		)
+	return clearings
+
+
+## Île où se trouve ce point, ou null sur une mer sans île.
+func _relief_at(point: Vector2) -> Relief:
+	var highest: Relief = null
+	for relief: Relief in _reliefs:
+		if highest == null or relief.height_at(point) > highest.height_at(point):
+			highest = relief
+	return highest
+
+
+static func _is_dry(relief: Relief, from: Vector2, to: Vector2) -> bool:
+	var length: float = from.distance_to(to)
+	var walked: float = PORT_CLEARING
+	while walked < length - PATH_STEP / 2.0:
+		if relief.height_at(from.lerp(to, walked / length)) < FORD_DEPTH:
+			return false
+		walked += PATH_STEP
+	return relief.height_at(to) >= LOWEST_GROUND
+
+
+static func _pick(shares: Dictionary, draw: float) -> StringName:
+	for model: StringName in shares:
+		draw -= shares[model]
+		if draw < 0.0:
+			return model
+	return &""
+
+
+## La lisière est irrégulière, mais jamais plus proche que le rayon demandé.
+static func _is_inside(point: Vector2, clearings: Dictionary[Vector2, float]) -> bool:
+	for clearing: Vector2 in clearings:
+		var radius: float = clearings[clearing]
+		var distance: float = point.distance_to(clearing)
+		if distance < radius * CLEARING_EDGE and distance < radius * (1.0 + Landscape.ripple(point)):
+			return true
+	return false

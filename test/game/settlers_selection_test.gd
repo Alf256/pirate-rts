@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 const PLAYER_ID: int = 1
 const ENEMY_ID: int = 2
 const PORT_PLACE: Vector2 = Vector2(0, 0)
-const WOOD_PLACE: Vector2 = Vector2(34, -20)
+const RUM_PLACE: Vector2 = Vector2(34, -20)
+const TREE_PLACE: Vector2 = Vector2(-10, -38)
 
 var _state: Match
 var _client: RecordingClient
@@ -24,8 +25,9 @@ class RecordingClient:
 
 func before_test() -> void:
 	var map := SeaMap.open_sea()
-	map.deposits.append(Deposit.create(Goods.WOOD, WOOD_PLACE))
-	_state = Match.new(Balance.new(), 1000)
+	map.deposits.append(Deposit.create(Goods.RUM, RUM_PLACE))
+	map.planted = [TREE_PLACE]
+	_state = Match.new(Balance.new(), 1000, map)
 	_state.add_player(PLAYER_ID, Faction.FRENCH)
 	_state.add_player(ENEMY_ID, Faction.SPANISH)
 	_state.add_ship(PLAYER_ID, Vector2(-30, 30))
@@ -53,33 +55,50 @@ func test_a_click_on_settlers_shows_their_port_and_circles_them() -> void:
 	assert_bool(_is_pressed(_units[0])).is_false()
 	assert_float(_ring().global_position.x).is_equal_approx(_units[1].position.x, 0.5)
 	assert_float(_ring().global_position.z).is_equal_approx(_units[1].position.y, 0.5)
-	(_bar.get_node("%PortActions") as PortActions).button_for(ClearingSystem.CLEAR).pressed.emit()
-	assert_int(_client.orders[-1].target_id).is_equal(_units[1].id)
+	assert_int(_builder_of_a_warehouse()).is_equal(_units[1].id)
 
 
 func test_a_right_click_on_a_deposit_sends_them_there() -> void:
-	_click(WOOD_PLACE, MOUSE_BUTTON_RIGHT)
+	_click(RUM_PLACE, MOUSE_BUTTON_RIGHT)
 	assert_array(_client.orders).is_empty()
 	_click(_units[1].position, MOUSE_BUTTON_LEFT)
-	_click(WOOD_PLACE, MOUSE_BUTTON_RIGHT)
+	_click(RUM_PLACE, MOUSE_BUTTON_RIGHT)
 	assert_array(_client.orders).has_size(1)
 	assert_int(_client.orders[0].target_id).is_equal(_units[1].id)
-	assert_int(_client.orders[0].goods).is_equal(Goods.WOOD)
+	assert_int(_client.orders[0].goods).is_equal(Goods.RUM)
 	_click(Vector2(-60, -10), MOUSE_BUTTON_RIGHT)
 	assert_array(_client.orders).has_size(1)
 
 
+func test_a_right_click_on_a_tree_sends_them_to_cut_it() -> void:
+	_click(_units[1].position, MOUSE_BUTTON_LEFT)
+	_click(TREE_PLACE + Vector2(-1.0, 0.0), MOUSE_BUTTON_RIGHT)
+	assert_array(_client.orders).has_size(1)
+	assert_str(_client.orders[0].type).is_equal(WoodcuttingSystem.CUT)
+	assert_int(_client.orders[0].target_id).is_equal(_units[1].id)
+	assert_vector(_client.orders[0].target).is_equal(TREE_PLACE)
+	# Une fois abattu, il ne se vise plus.
+	_client.event_received.emit(MatchEvent.create(
+		WoodcuttingSystem.FELLED, {WoodcuttingSystem.TREES: PackedInt32Array([0])}
+	))
+	_click(TREE_PLACE, MOUSE_BUTTON_RIGHT)
+	assert_array(_client.orders).has_size(1)
+
+
 func test_working_settlers_can_be_selected_and_a_free_unit_builds() -> void:
-	_units[1].position = PORT_PLACE
+	_units[1].position = Vector2(18, 10)
 	_units[1].trip_goods = Goods.NONE
-	_units[1].clearing_time_left = 20.0
+	_units[1].building = Building.TOWER
+	_units[1].building_place = Vector2(20, 10)
+	_units[1].building_time_left = 20.0
+	_units[1].is_working = true
+	_units[1].work_place = Vector2(20, 10)
 	_show()
 	await await_millis(1500)
 	var node: SettlersNode = (_scene.get_node("SettlersDisplay") as SettlersDisplay).node_for(_units[1].id)
 	_push(_camera.unproject_position(node.global_position), MOUSE_BUTTON_LEFT)
 	assert_bool(_is_pressed(_units[1])).is_true()
-	(_bar.get_node("%PortActions") as PortActions).button_for(ClearingSystem.CLEAR).pressed.emit()
-	assert_int(_client.orders[-1].target_id).is_equal(_units[0].id)
+	assert_int(_builder_of_a_warehouse()).is_equal(_units[0].id)
 
 
 func test_a_ship_or_an_empty_click_drops_the_settlers() -> void:
@@ -101,6 +120,18 @@ func test_enemy_settlers_cannot_be_selected() -> void:
 	await await_idle_frame()
 	_click(enemy.position, MOUSE_BUTTON_LEFT)
 	assert_bool((_bar.get_node("%Panel") as Control).visible).is_false()
+
+
+## Unité à qui la barre confierait un entrepôt.
+func _builder_of_a_warehouse() -> int:
+	var builders: Array[int] = []
+	var note: Callable = func(_building: int, settlers_id: int) -> void: builders.append(settlers_id)
+	_bar.place_wanted.connect(note)
+	(_bar.get_node("%PortActions") as PortActions).button_for(
+		BuildingSystem.ORDERS[Building.WAREHOUSE]
+	).pressed.emit()
+	_bar.place_wanted.disconnect(note)
+	return builders[0]
 
 
 func _walk(unit: Settlers, place: Vector2) -> void:

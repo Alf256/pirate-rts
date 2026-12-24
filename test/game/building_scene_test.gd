@@ -1,5 +1,14 @@
 extends GdUnitTestSuite
-## Du bouton d'un bâtiment au bâtiment visible dans le port.
+## Du bouton d'un bâtiment au bâtiment visible, là où le joueur l'a posé.
+
+const PLACE: Vector2 = Vector2(12, 5)
+
+
+class SilentClient:
+	extends MatchClient
+
+	func send_order(_order: Order) -> void:
+		pass
 
 
 func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
@@ -17,8 +26,6 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	for node: Node in [client, scene, host]:
 		root.add_child(node)
 	add_child(root)
-	var port_id: int = simulation.view_for(1).own_ports()[0].id
-	simulation._state.ports[port_id].cleared_plots = 1
 	await await_millis(200)
 
 	var port: Port = simulation.view_for(1).own_ports()[0]
@@ -35,12 +42,22 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	await await_millis(150)
 	assert_bool(button.disabled).is_false()
 	button.pressed.emit()
+	assert_bool(scene.get_node("BuildingPlacement").visible).is_true()
+	_click(scene, PLACE)
+	assert_bool(scene.get_node("BuildingPlacement").visible).is_false()
+	# Le trajet commencé se termine d'abord.
+	simulation.advance(simulation.view_for(1).settlers_of(port.id)[0].time_left)
 	await await_millis(200)
 	assert_str((row.get_node("Status") as Label).text).contains("Entrepôt dans")
 	var shown: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(port.id)
 	assert_object(shown.building_model(Building.WAREHOUSE)).is_null()
-	await await_millis(900)
-	assert_object(shown.building_model(Building.WAREHOUSE)).is_not_null()
+	simulation.advance(PLACE.length() / balance.settlers_speed + balance.building_time)
+	await await_millis(200)
+	var model: Node3D = shown.building_model(Building.WAREHOUSE)
+	assert_object(model).is_not_null()
+	assert_vector(Vector2(model.global_position.x, model.global_position.z)).is_equal_approx(
+		PLACE, Vector2.ONE * 0.2
+	)
 	assert_str((button.get_node("Content/Note") as Label).text).is_equal("construit")
 
 
@@ -51,52 +68,74 @@ func test_every_faction_has_its_own_buildings() -> void:
 		for building: int in Building.ALL:
 			for copy: int in balance.building_limit(building):
 				scenes.append(FactionModels.building_scene(building, faction, copy))
-				assert_int(PortNode.BUILDING_PLACES[building].size()).is_equal(
-					balance.building_limit(building)
-				)
-	assert_int(scenes.size()).is_equal(FactionModels.PORTS.size() * balance.max_plots())
 	for scene: PackedScene in scenes:
 		assert_int(scenes.count(scene)).is_equal(1)
-	assert_int(PortNode.STUMP_PLACES.size()).is_equal(balance.max_plots())
 
 
-func test_houses_and_free_plots_never_share_a_place() -> void:
-	var port: PortNode = auto_free(PortDisplay.PORT_SCENE.instantiate())
-	add_child(port)
-	port.set_faction(Faction.ENGLISH)
-	port.face(Vector2.RIGHT, func(_point: Vector2) -> float: return 1.0)
-	var buildings: Array[int] = [Building.TOWER, Building.HOUSE, Building.HOUSE]
-	port.show_buildings(buildings)
-	port.show_free_plots(2)
-	var shown: Array = port._stumps.map(func(stump: Node3D) -> bool: return stump.visible)
-	assert_array(shown).is_equal([false, false, true, true, false])
-	assert_float(port._models[1].global_position.y).is_equal_approx(1.0, 0.01)
-	assert_float(
-		port._models[1].global_position.distance_to(port._models[2].global_position)
-	).is_greater(3.0)
+func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
+	var state := Match.new(Balance.new(), 1000)
+	state.add_player(1, Faction.ENGLISH)
+	var port: Port = state.add_port(1, Vector2.ZERO)
+	port.add_building(Building.TOWER, Vector2(-12, 0))
+	var client: SilentClient = auto_free(SilentClient.new())
+	var scene: MatchScene = auto_free(
+		(load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	)
+	scene.setup(client, SeaMap.open_sea())
+	add_child(scene)
+	client.view_received.emit(PlayerView.capture(state, 1))
+	await await_idle_frame()
+	var placement: BuildingPlacement = scene.get_node("BuildingPlacement")
+	var orders: Array[Order] = []
+	placement.order_given.connect(func(order: Order) -> void: orders.append(order))
+	var refusals: Array[String] = []
+	placement.refused.connect(func(reason: String) -> void: refusals.append(reason))
+	var unit: Settlers = state.settlers.values()[0]
+
+	placement.start(Building.HOUSE, unit.id)
+	for blocked: Vector2 in [Vector2.ZERO, Vector2(-11, 1), Vector2(40, 0)]:
+		_click(scene, blocked)
+	assert_array(orders).is_empty()
+	assert_array(refusals).has_size(3)
+	assert_bool(placement.visible).is_true()
+	_click(scene, PLACE)
+	assert_array(orders).has_size(1)
+	assert_vector(orders[0].target).is_equal_approx(PLACE, Vector2.ONE * 0.2)
+	assert_bool(placement.visible).is_false()
+
+	placement.start(Building.HOUSE, unit.id)
+	_click(scene, PLACE, MOUSE_BUTTON_RIGHT)
+	assert_bool(placement.visible).is_false()
+	assert_array(orders).has_size(1)
 
 
 func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> void:
-	var port: PortNode = auto_free(PortDisplay.PORT_SCENE.instantiate())
-	add_child(port)
-	port.set_faction(Faction.SPANISH)
-	port.face(Vector2.RIGHT, func(_point: Vector2) -> float: return 1.0)
-	var unit := Settlers.new()
-	unit.id = 5
+	var state := Match.new(Balance.new(), 1000)
+	state.add_player(1, Faction.SPANISH)
+	var port: Port = state.add_port(1, Vector2.ZERO)
+	var unit: Settlers = state.settlers.values()[0]
 	unit.building = Building.HOUSE
-	var units: Array[Settlers] = [unit]
-	port.show_worksites(units)
-	port.show_free_plots(2)
-	var scaffold: Node3D = port._sites[unit.id]
-	var workers: Transform3D = port.worksite(unit, 6.0)
-	assert_float(workers.origin.distance_to(scaffold.global_position)).is_between(0.5, 3.0)
-	assert_float(workers.basis.x.dot(scaffold.global_position - workers.origin)).is_greater(0.0)
-	# Il occupe un des deux terrains : une seule souche reste visible.
-	assert_int(port._stumps.filter(func(stump: Node3D) -> bool: return stump.visible).size()).is_equal(1)
-
+	unit.building_place = PLACE
+	var display: PortDisplay = auto_free(PortDisplay.new())
+	add_child(display)
+	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 1.0)
+	display.show_view(PlayerView.capture(state, 1))
+	var shown: PortNode = display.node_for(port.id)
+	assert_bool(shown.has_worksite(unit.id)).is_true()
+	var scaffold: Vector3 = (shown._sites[unit.id] as Node3D).global_position
+	assert_vector(scaffold).is_equal_approx(Vector3(PLACE.x, 1.0, PLACE.y), Vector3.ONE * 0.01)
 	unit.building = Building.NONE
-	var buildings: Array[int] = [Building.HOUSE]
-	port.show_buildings(buildings)
-	port.show_worksites(units)
-	assert_bool(port._sites.is_empty()).is_true()
-	assert_vector(port.building_model(Building.HOUSE).position).is_equal(scaffold.position)
+	port.add_building(Building.HOUSE, PLACE)
+	display.show_view(PlayerView.capture(state, 1))
+	assert_bool(shown.has_worksite(unit.id)).is_false()
+	assert_vector(shown.building_model(Building.HOUSE).global_position).is_equal(scaffold)
+
+
+func _click(scene: MatchScene, point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var camera: Camera3D = scene.get_node("MatchCamera")
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = button
+		click.pressed = pressed
+		click.position = camera.unproject_position(MapSpace.to_scene(point))
+		get_viewport().push_input(click, true)

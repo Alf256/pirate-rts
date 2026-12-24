@@ -13,11 +13,15 @@ const HARBOR_RADIUS: float = 22.0
 const LOW_PLANTS_ZOOM: float = 55.0
 ## Au-delà, les arbres ne sont plus que des silhouettes.
 const FINE_TREES_ZOOM: float = 36.0
+## Au-delà, les arbres disparaissent d'un coup : début d'un essai, ou retour d'un joueur.
+const MOST_FALLING: int = 8
 
 ## Rempli par `show_map`.
 var shore: ShoreMap
-var _reliefs: Array[IslandMesh] = []
-## Un par carré de terre.
+## Arbres abattus, par leur rang dans la forêt.
+var felled: Dictionary[int, bool] = {}
+var _map: SeaMap
+## Un par bosquet de la forêt, dans le même ordre.
 var _forests: Array[Vegetation] = []
 var _details := Vector2i(1, 1)
 
@@ -29,30 +33,21 @@ var _details := Vector2i(1, 1)
 
 
 func show_map(map: SeaMap) -> void:
+	_map = map
 	shore = ShoreMap.new(map.bounds)
-	var clearings: Dictionary[Vector2, float] = {}
-	var ports: PackedVector2Array = map.port_sites + map.start_ports
-	for port: Vector2 in ports:
-		clearings[port] = Vegetation.CLEARING
-	for deposit: Deposit in map.deposits:
-		clearings[deposit.position] = (
-			Vegetation.HERD_CLEARING if deposit.goods == Goods.FURS else Vegetation.DEPOSIT_CLEARING
-		)
-	_paint_landscapes(map, ports)
-	Vegetation.load_models()
-	for index: int in map.islands.size():
-		var relief: IslandMesh = _raise_island(index, map, ports)
-		_reliefs.append(relief)
-		relief.trace_shore(shore)
+	_paint_landscapes(map.all_ports())
+	for relief: Relief in map.reliefs():
+		shore.add_island(relief)
 		var island := MeshInstance3D.new()
-		island.mesh = relief.mesh
+		island.mesh = IslandMesh.build(relief)
 		island.material_override = GROUND
 		_islands.add_child(island)
-		for tile: Rect2 in Vegetation.tiles(relief):
-			var forest := Vegetation.new()
-			forest.grow(relief, tile, clearings)
-			_forests.append(forest)
-			_islands.add_child(forest)
+	Vegetation.load_models()
+	for grove: Forest.Grove in map.forest().groves:
+		var plants := Vegetation.new()
+		plants.grow(map.forest(), grove)
+		_forests.append(plants)
+		_islands.add_child(plants)
 	_place_europe(map)
 	_place_outside(map.bounds)
 
@@ -73,20 +68,27 @@ func _process(_delta: float) -> void:
 
 ## Hauteur affichée du sol, à appeler après `show_map`.
 func ground_height(point: Vector2) -> float:
-	var height: float = IslandMesh.SEABED
-	for relief: IslandMesh in _reliefs:
-		height = maxf(height, relief.height_at(point))
-	return height
+	return _map.height_at(point)
 
 
-## Coupe la végétation à cet endroit, pour bâtir ou passer.
+## Écarte les plantes à cet endroit, pour bâtir ou passer. Les arbres restent.
 func clear_ground(center: Vector2, radius: float) -> void:
-	for forest: Vegetation in _forests:
-		forest.clear(center, radius)
+	for plants: Vegetation in _forests:
+		plants.clear(center, radius)
+
+
+func show_event(event: MatchEvent) -> void:
+	if event.type == WoodcuttingSystem.FELLED:
+		var trees: PackedInt32Array = event.data[WoodcuttingSystem.TREES]
+		for tree: int in trees:
+			felled[tree] = true
+			for plants: Vegetation in _forests:
+				if plants.fell(tree, trees.size() <= MOST_FALLING):
+					break
 
 
 ## Donne au sol les images du paysage. Les marques entourent les ports.
-func _paint_landscapes(map: SeaMap, ports: PackedVector2Array) -> void:
+func _paint_landscapes(ports: PackedVector2Array) -> void:
 	var area: Rect2 = shore.area
 	var size := Vector2i(area.size / Landscape.PIXEL)
 	var marks := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGB8)
@@ -119,21 +121,9 @@ func _mark_port(marks: Image, port: Vector2) -> void:
 			var distance: float = point.distance_to(port)
 			marks.set_pixel(x, y, Color(
 				maxf(before.r, 1.0 - distance / BARE_RADIUS),
-				maxf(before.g, smoothstep(HARBOR_RADIUS, IslandMesh.PORT_RADIUS, distance)),
+				maxf(before.g, smoothstep(HARBOR_RADIUS, Relief.PORT_RADIUS, distance)),
 				0.0
 			))
-
-
-func _raise_island(index: int, map: SeaMap, ports: PackedVector2Array) -> IslandMesh:
-	var outline: PackedVector2Array = map.islands[index]
-	var terraces: PackedVector2Array = []
-	for deposit: Deposit in map.deposits:
-		if SeaMap.is_inside(deposit.position, outline):
-			terraces.append(deposit.position)
-	var plains: Array[Plain] = map.plains.filter(
-		func(plain: Plain) -> bool: return SeaMap.is_inside(plain.position, outline)
-	)
-	return IslandMesh.new(outline, index, shore.area, terraces, plains, ports)
 
 
 func _place_europe(map: SeaMap) -> void:

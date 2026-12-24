@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, construction, défrichage, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut récolter et tous ses terrains défrichés, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut récolter et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -54,25 +54,28 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 ### Colons
 
 - 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 5 au maximum.
-- Le joueur choisit une unité d'un clic sur la carte ou dans la barre, puis l'envoie sur un gisement d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui défriche ou bâtit.
-- Le joueur choisit le gisement de chaque unité parmi ceux à portée du port, et peut en changer. Un trajet commencé se termine d'abord, pour ne rien perdre.
+- Le joueur choisit une unité d'un clic sur la carte ou dans la barre, puis l'envoie sur un gisement ou sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
+- Le joueur choisit ce que récolte chaque unité à portée du port, et peut en changer. À l'aller, l'unité change de route aussitôt ; une fois sur place, elle finit d'abord son trajet, pour ne rien perdre.
 - Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, le bois en dernier.
-- Un aller-retour rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance.
+- Un aller-retour vers un gisement rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance. Le bois suit la règle de l'abattage.
 - Une unité gagne 1 point d'expérience par cargaison rapportée, quelle que soit la ressource. Niveau 2 à 3 points, niveau 3 à 8 points : récolte 15 % plus rapide à chaque niveau. Elle les garde en changeant de gisement. Seul son propriétaire les voit.
 - Stock plein : l'unité attend au port. Elle repart dès qu'une place se libère.
 - Les pirates ont aussi des colons, mais ils ne récoltent que du bois.
 - Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
 
-### Défrichage
+### Abattage
 
-- Avant de bâtir, les colons coupent les arbres. Une unité défriche un terrain autour de son port en 45 secondes, sans récolter. Elle finit d'abord son trajet.
-- Le port y gagne 1 bois et un terrain libre. Si le stock de bois est plein, le bois est perdu.
-- Un port a autant de terrains à défricher que de bâtiments possibles, et aucun au départ. Les pirates défrichent aussi.
-- Tous voient la clairière s'agrandir une fois le travail fini, et une souche par terrain libre. Seul le propriétaire voit le travail en cours.
+- Chaque arbre de la carte se récolte et disparaît pour toujours, chez tous les joueurs. La forêt n'a pas de point de récolte : c'est en choisissant les arbres que le joueur dégage le terrain qu'il veut.
+- Un clic droit sur un arbre y envoie l'unité choisie. Elle abat cet arbre et les 3 plus proches, un par colon, puis rapporte 1 bois au port. Un arbre demande 25 secondes au niveau 1, à quoi s'ajoute la marche : abattre près du port va plus vite.
+- Elle continue ensuite avec les arbres voisins, jusqu'à un nouvel ordre. Deux unités n'abattent jamais le même arbre.
+- Les arbres sont à la même portée que les gisements, et les colons ne traversent pas la mer.
+- Un ordre d'abattage s'exécute même si le stock de bois est plein : le bois en trop est perdu. Ensuite, l'unité attend une place comme pour les autres ressources.
+- Les rochers, les buissons et l'herbe ne donnent rien.
 
 ### Bâtiments
 
-- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Il lui faut un terrain défriché, que le bâtiment occupe. Elle finit d'abord son trajet, puis travaille 1 min 30 sans récolter.
+- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
+- Le joueur choisit la place : à moins de 26 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment. Un chantier naval se pose au bord de l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
@@ -82,13 +85,13 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Maison, 2 par port au maximum | 2 bois, 1 rhum | Une unité de colons de plus dans ce port |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient que le bois. Un chantier ne s'annule pas.
-- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours : un échafaudage et ses colons au travail. Il les voit de même couper les arbres quand ils défrichent.
+- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours : un échafaudage et ses colons au travail.
 
 ### Gisements
 
-- Les îles portent quatre ressources : bois (forêt), rhum (plantation de canne), or (mine) et fourrures (gibier).
+- Les îles portent quatre ressources : le bois, que donnent les arbres, et trois autres qui viennent de gisements : rhum (plantation de canne), or (mine) et fourrures (gibier).
 - Les gisements sont fixes, inépuisables et connus de tous dès le départ.
-- Un port exploite les gisements à moins de 60 unités, environ 14 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents.
+- Un port exploite les gisements à moins de 60 unités, environ 14 longueurs de navire. Chaque emplacement en a 1 ou 2, de types différents, et au moins 200 arbres.
 - Chaque port de départ a du bois, du rhum, et soit de l'or, soit des fourrures.
 - Sélectionner un port montre les gisements à sa portée.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines et dauphins sont du décor. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
@@ -99,7 +102,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 - Une unité de carte vaut environ 10 mètres pour un navire. Les personnages, les animaux et les maisons sont volontairement plus grands que nature, environ 2 à 4 fois, pour rester lisibles.
 - La carte mesure 1 200 × 1 040 unités, soit 285 longueurs de navire d'ouest en est. La grande île du centre en fait 70 de long.
-- Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois la place défrichée. Les armées elles-mêmes ne sont pas encore décidées.
+- Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les armées elles-mêmes ne sont pas encore décidées.
 - Au départ, un joueur a un port, des colons et un navire. Aucune maison ni aucun bâtiment n'est offert : les colons bâtissent tout.
 - La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
 
@@ -131,7 +134,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Plage | le reste du rivage | cocotiers, blocs de roche, bois flotté |
 
 - Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.
-- Les colons ouvrent un sentier dans la forêt en marchant et agrandissent la clairière du port en défrichant.
+- Les colons ouvrent un sentier dans la forêt en marchant sans toucher aux arbres. Ceux-ci ne tombent que sous la hache.
 
 ### Navires
 

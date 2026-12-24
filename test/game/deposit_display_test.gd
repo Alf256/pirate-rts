@@ -8,8 +8,8 @@ const LAND: PackedVector2Array = [
 
 func test_every_goods_has_its_own_look_and_name() -> void:
 	var names: Array[String] = []
-	for goods: int in Goods.ALL:
-		assert_object(DepositNode.MODELS[goods]).is_not_null()
+	assert_array(DepositNode.MODELS.keys()).not_contains([Goods.WOOD])
+	for goods: int in DepositNode.MODELS:
 		assert_int(DepositNode.MODELS.values().count(DepositNode.MODELS[goods])).is_equal(1)
 		assert_array(names).not_contains([GoodsNames.NAMES[goods]])
 		names.append(GoodsNames.NAMES[goods])
@@ -17,7 +17,7 @@ func test_every_goods_has_its_own_look_and_name() -> void:
 
 func test_only_the_selected_port_shows_its_deposits() -> void:
 	var reach: float = Balance.new().harvest_range
-	var near := Deposit.create(Goods.WOOD, Vector2(reach - 1.0, 0))
+	var near := Deposit.create(Goods.RUM, Vector2(reach - 1.0, 0))
 	var far := Deposit.create(Goods.GOLD, Vector2(reach + 1.0, 0))
 	var map := SeaMap.open_sea()
 	map.deposits = [near, far]
@@ -38,21 +38,19 @@ func test_only_the_selected_port_shows_its_deposits() -> void:
 
 func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:
 	var deposit := Vector2(20, 10)
-	var island := IslandMesh.new(LAND, 1, Rect2(-200, -200, 400, 400), [deposit])
+	var map := SeaMap.new()
+	map.bounds = Rect2(-200, -200, 400, 400)
+	map.islands = [LAND]
+	map.deposits = [Deposit.create(Goods.RUM, deposit)]
+	var island: Relief = map.reliefs()[0]
 	var level: float = island.height_at(deposit)
-	assert_float(level).is_between(1.0, IslandMesh.MAX_TERRACE_HEIGHT)
+	assert_float(level).is_between(1.0, Relief.MAX_TERRACE_HEIGHT)
 	for angle: float in [0.0, 1.5, 3.0, 4.5]:
 		assert_float(island.height_at(deposit + Vector2.from_angle(angle) * 4.0)).is_equal_approx(
 			level, 0.1
 		)
-	var vegetation: Vegetation = auto_free(Vegetation.new())
-	Vegetation.load_models()
-	vegetation.grow(island, island.area(), {deposit: Vegetation.DEPOSIT_CLEARING})
-	for places: PackedVector2Array in vegetation._places.values():
-		for place: Vector2 in places:
-			assert_float(place.distance_to(deposit)).is_greater_equal(
-				Vegetation.DEPOSIT_CLEARING
-			)
+	assert_array(Array(map.forest().near(deposit, Forest.DEPOSIT_CLEARING))).is_empty()
+	assert_array(Array(map.forest().near(deposit, 30.0))).is_not_empty()
 
 
 func _is_marked(display: DepositDisplay, deposit: Deposit) -> bool:

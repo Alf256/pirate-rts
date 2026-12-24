@@ -8,7 +8,7 @@ const SEA: Rect2 = Rect2(-200, -200, 400, 400)
 
 
 func test_land_rises_above_the_sea_and_sinks_away_from_the_shore() -> void:
-	var island := IslandMesh.new(LAND, 1, SEA)
+	var island := Relief.new(LAND, 1, SEA)
 	assert_float(island.height_at(Vector2.ZERO)).is_greater(5.0)
 	assert_float(island.height_at(Vector2(70, 0))).is_greater(0.0)
 	assert_float(island.height_at(Vector2(115, 0))).is_less(-1.0)
@@ -16,7 +16,7 @@ func test_land_rises_above_the_sea_and_sinks_away_from_the_shore() -> void:
 
 func test_shore_map_measures_the_distance_to_the_land() -> void:
 	var shore := ShoreMap.new(SEA)
-	IslandMesh.new(LAND, 1, SEA).trace_shore(shore)
+	shore.add_island(Relief.new(LAND, 1, SEA))
 	var image: Image = shore.texture().get_image()
 	assert_float(_distance(shore, image, Vector2.ZERO)).is_equal(0.0)
 	assert_float(_distance(shore, image, Vector2(100, 0))).is_between(12.0, 28.0)
@@ -24,20 +24,47 @@ func test_shore_map_measures_the_distance_to_the_land() -> void:
 
 
 func test_nothing_grows_in_the_sea_or_around_ports() -> void:
-	var island := IslandMesh.new(LAND, 1, SEA)
 	var port := Vector2(80, 0)
-	var vegetation: Vegetation = _grow(island, {port: Vegetation.CLEARING})
-	var count: int = 0
-	for places: PackedVector2Array in vegetation._places.values():
-		count += places.size()
-		for place: Vector2 in places:
-			assert_float(island.height_at(place)).is_greater_equal(Vegetation.LOWEST_GROUND)
-			assert_float(place.distance_to(port)).is_greater_equal(Vegetation.CLEARING)
-	assert_int(count).is_greater(100)
+	var map: SeaMap = _map_with([port])
+	var places: PackedVector2Array = []
+	for vegetation: Vegetation in _grow(map):
+		for plants: PackedVector2Array in vegetation._places.values():
+			places.append_array(plants)
+		for tree: int in _standing(vegetation):
+			places.append(map.forest().position_of(tree))
+	assert_int(places.size()).is_greater(100)
+	for place: Vector2 in places:
+		assert_float(map.height_at(place)).is_greater_equal(Forest.LOWEST_GROUND)
+		assert_float(place.distance_to(port)).is_greater_equal(Forest.PORT_CLEARING)
+
+
+func test_a_felled_tree_disappears_and_the_others_stay() -> void:
+	var map: SeaMap = _map_with([])
+	var vegetation: Vegetation = _grow(map)[0]
+	var trees: Array[int] = _standing(vegetation)
+	assert_int(trees.size()).is_greater(20)
+	for tree: int in [trees[0], trees[10], trees[-1]]:
+		assert_bool(vegetation.fell(tree, false)).is_true()
+		assert_bool(vegetation.fell(tree, false)).is_false()
+		trees.erase(tree)
+	assert_array(_standing(vegetation)).contains_exactly_in_any_order(trees)
+	for plants: MultiMeshInstance3D in vegetation._trees:
+		var ranks: PackedInt32Array = vegetation._trees[plants]
+		if ranks.size() < plants.multimesh.instance_count:
+			assert_int(plants.multimesh.visible_instance_count).is_equal(ranks.size())
+
+
+func test_passing_settlers_push_plants_aside_but_never_a_tree() -> void:
+	var vegetation: Vegetation = _grow(_map_with([]))[0]
+	var trees: Array[int] = _standing(vegetation)
+	vegetation.clear(vegetation._tile.get_center(), vegetation._tile.size.length())
+	for plants: PackedVector2Array in vegetation._places.values():
+		assert_int(plants.size()).is_equal(0)
+	assert_array(_standing(vegetation)).is_equal(trees)
 
 
 func test_from_afar_low_plants_vanish_and_trees_become_simpler() -> void:
-	var vegetation: Vegetation = _grow(IslandMesh.new(LAND, 1, SEA), {})
+	var vegetation: Vegetation = _grow(_map_with([]))[0]
 	var near: int = _shown_triangles(vegetation)
 	vegetation.show_details(false, false)
 	assert_int(_shown_triangles(vegetation)).is_less(near / 2)
@@ -45,18 +72,29 @@ func test_from_afar_low_plants_vanish_and_trees_become_simpler() -> void:
 	assert_int(_shown_triangles(vegetation)).is_equal(near)
 
 
-func test_the_same_forest_grows_for_every_player() -> void:
-	var first: Vegetation = _grow(IslandMesh.new(LAND, 1, SEA), {})
-	var second: Vegetation = _grow(IslandMesh.new(LAND, 1, SEA), {})
-	assert_int(first._places.size()).is_greater(3)
-	assert_array(first._places.values()).is_equal(second._places.values())
+func _map_with(ports: Array[Vector2]) -> SeaMap:
+	var map := SeaMap.new()
+	map.bounds = SEA
+	map.islands = [LAND]
+	map.start_ports = ports
+	return map
 
 
-func _grow(island: IslandMesh, clearings: Dictionary[Vector2, float]) -> Vegetation:
+func _grow(map: SeaMap) -> Array[Vegetation]:
 	Vegetation.load_models()
-	var vegetation: Vegetation = auto_free(Vegetation.new())
-	vegetation.grow(island, island.area(), clearings)
-	return vegetation
+	var grown: Array[Vegetation] = []
+	for grove: Forest.Grove in map.forest().groves:
+		grown.append(auto_free(Vegetation.new()))
+		grown[-1].grow(map.forest(), grove)
+	return grown
+
+
+## Rang des arbres encore debout.
+func _standing(vegetation: Vegetation) -> Array[int]:
+	var trees: Array[int] = []
+	for ranks: PackedInt32Array in vegetation._trees.values():
+		trees.append_array(Array(ranks))
+	return trees
 
 
 func _shown_triangles(vegetation: Vegetation) -> int:

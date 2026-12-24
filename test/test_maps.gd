@@ -2,11 +2,50 @@ class_name TestMaps
 extends RefCounted
 ## Cartes simples, pour jouer une règle sans la géographie.
 
+const GROVE: Vector2 = Vector2(0.0, 30.0)
 
-## Mer sans île où chacun de ces ports a toutes ces ressources à portée.
+
+## Mer sans île où chacun de ces ports a toutes ces ressources à portée. Pour le
+## bois, un bosquet au sud du port.
 static func open_sea_with(goods: Array[int], ports: Array[Vector2]) -> SeaMap:
 	var map := SeaMap.open_sea()
 	for port: Vector2 in ports:
 		for kind: int in goods:
-			map.deposits.append(Deposit.create(kind, port))
+			if kind == Goods.WOOD:
+				plant(map, port + GROVE)
+			else:
+				map.deposits.append(Deposit.create(kind, port))
 	return map
+
+
+## Plante `count` arbres en ligne, vers l'est à partir de `start`.
+static func plant(map: SeaMap, start: Vector2, count: int = 60) -> void:
+	for index: int in count:
+		map.planted.append(start + Vector2(index * 0.5, 0.0))
+
+
+## Place où ce port peut bâtir sur une mer sans île ; une par rang.
+static func building_place(port: Vector2, rank: int) -> Vector2:
+	return port + Vector2.from_angle(TAU * rank / 8.0) * 15.0
+
+
+## Première place où ce port peut bâtir, ou null.
+static func free_place(
+	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], port: Vector2,
+	taken: PackedVector2Array, building: int
+) -> Variant:
+	for place: Vector2 in places_around(port, balance.building_range):
+		if BuildingGround.rejection_for(
+			balance, map, felled, port, taken, building, place
+		).is_empty():
+			return place
+	return null
+
+
+## Points serrés autour d'un port, du plus proche au plus éloigné.
+static func places_around(port: Vector2, reach: float) -> PackedVector2Array:
+	var places: PackedVector2Array = []
+	for distance: int in range(6, int(reach)):
+		for angle: int in 24:
+			places.append(port + Vector2.from_angle(TAU * angle / 24.0) * distance)
+	return places

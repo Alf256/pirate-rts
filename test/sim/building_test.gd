@@ -23,10 +23,14 @@ func test_settlers_finish_their_trip_then_build_without_harvesting() -> void:
 	_simulation.advance(trip + 1.0)
 	assert_int(_port(FRENCH_ID).stock_of(Goods.GOLD)).is_equal(1)
 	assert_bool(_unit(FRENCH_ID).is_travelling()).is_false()
+	var place: Vector2 = _unit(FRENCH_ID).building_place
 	_simulation.advance(_balance.building_time - 3.0)
+	assert_bool(_unit(FRENCH_ID).is_working).is_true()
+	assert_float(_unit(FRENCH_ID).position.distance_to(place)).is_less(_balance.building_radius + 0.1)
 	assert_bool(_unit(FRENCH_ID).is_travelling()).is_false()
 	assert_bool(_port(FRENCH_ID).has_building(Building.WAREHOUSE)).is_false()
-	_simulation.advance(3.0)
+	_simulation.advance(_walk_time() + 3.0)
+	assert_vector(_port(FRENCH_ID).building_places[0]).is_equal(place)
 	assert_bool(_port(FRENCH_ID).has_building(Building.WAREHOUSE)).is_true()
 	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
 	assert_bool(_unit(FRENCH_ID).is_travelling()).is_true()
@@ -63,7 +67,7 @@ func test_a_second_copy_or_a_busy_unit_is_refused() -> void:
 	var second: Settlers = _simulation._state.add_settlers(
 		_simulation._state.ports[_port(FRENCH_ID).id]
 	)
-	var order: Order = BuildingSystem.build_order(second.id, Building.TOWER)
+	var order: Order = BuildingSystem.build_order(second.id, Building.TOWER, _place(FRENCH_ID))
 	assert_str(_simulation.submit(FRENCH_ID, order)).contains("en chantier")
 	_finish(FRENCH_ID)
 	assert_str(_build(FRENCH_ID, Building.TOWER)).contains("a déjà ce bâtiment")
@@ -90,7 +94,7 @@ func test_a_house_lodges_one_more_unit_as_soon_as_it_is_finished() -> void:
 	_build(FRENCH_ID, Building.HOUSE)
 	_simulation.advance(_unit(FRENCH_ID).time_left + _balance.building_time - 1.0)
 	assert_int(_units(FRENCH_ID).size()).is_equal(1)
-	_simulation.advance(2.0)
+	_simulation.advance(_walk_time() + 2.0)
 	assert_int(_units(FRENCH_ID).size()).is_equal(2)
 
 
@@ -103,11 +107,11 @@ func test_a_port_has_two_houses_at_most() -> void:
 	assert_int(units.size()).is_equal(3)
 	for unit: Settlers in units.slice(0, 2):
 		assert_str(_simulation.submit(
-			FRENCH_ID, BuildingSystem.build_order(unit.id, Building.HOUSE)
+			FRENCH_ID, BuildingSystem.build_order(unit.id, Building.HOUSE, _place(FRENCH_ID))
 		)).is_empty()
-	var third: Order = BuildingSystem.build_order(units[2].id, Building.HOUSE)
+	var third: Order = BuildingSystem.build_order(units[2].id, Building.HOUSE, _place(FRENCH_ID))
 	assert_str(_simulation.submit(FRENCH_ID, third)).contains("en chantier")
-	_simulation.advance(_balance.harvest_time + _balance.building_time)
+	_simulation.advance(_balance.harvest_time + _balance.building_time + _walk_time())
 	assert_str(_simulation.submit(FRENCH_ID, third)).contains("2 maisons")
 	assert_int(_units(FRENCH_ID).size()).is_equal(5)
 
@@ -122,7 +126,9 @@ func test_the_shipyard_builds_ships_faster() -> void:
 
 func test_the_tower_adds_a_cannon() -> void:
 	_create(Vector2(_balance.port_cannon_range - 5.0, 0))
-	_simulation._state.ports[_port(FRENCH_ID).id].buildings.append(Building.TOWER)
+	_simulation._state.ports[_port(FRENCH_ID).id].add_building(
+		Building.TOWER, _place(FRENCH_ID)
+	)
 	_simulation.advance(Simulation.STEP)
 	assert_float(_simulation.view_for(PIRATE_ID).ships[2].hull).is_equal(
 		_balance.max_hull - 2.0 * _balance.port_cannon_damage
@@ -157,9 +163,6 @@ func _create(pirate_ship: Vector2) -> void:
 	for goods: int in Goods.ALL:
 		if goods != Goods.GOLD:
 			_simulation._state.ports[_port(FRENCH_ID).id].stockpile[goods] = EVERYTHING
-	# Le défrichage est testé à part.
-	for port: Port in _simulation._state.ports.values():
-		port.cleared_plots = _balance.max_plots()
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = 0
 	_balance.starting_stockpile = 0
 
@@ -172,13 +175,26 @@ func _build(player_id: int, building: int) -> String:
 	if player_id == FRENCH_ID and is_rich and cost.has(Goods.GOLD):
 		port.stockpile[Goods.GOLD] = cost[Goods.GOLD]
 	return _simulation.submit(
-		player_id, BuildingSystem.build_order(_unit(player_id).id, building)
+		player_id, BuildingSystem.build_order(_unit(player_id).id, building, _place(player_id))
 	)
+
+
+## Une place par bâtiment et par chantier de ce port.
+func _place(player_id: int) -> Vector2:
+	var port: Port = _port(player_id)
+	return TestMaps.building_place(
+		port.position, port.taken_places(_units(player_id)).size()
+	)
+
+
+## Temps maximum pour aller à pied jusqu'au chantier.
+func _walk_time() -> float:
+	return _balance.building_range / _balance.settlers_speed
 
 
 ## Avance jusqu'à la fin du chantier, trajet en cours compris.
 func _finish(player_id: int) -> void:
-	_simulation.advance(_unit(player_id).time_left + _balance.building_time + 1.0)
+	_simulation.advance(_unit(player_id).time_left + _walk_time() + _balance.building_time + 1.0)
 
 
 func _view(player_id: int) -> PlayerView:
