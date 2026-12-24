@@ -133,6 +133,58 @@ func test_match_continues_when_a_guest_leaves() -> void:
 	assert_int(_seats[2].view.ships.size()).is_equal(3)
 
 
+func test_absent_player_comes_back_to_the_same_place() -> void:
+	await _start_match_of_three()
+	var guest: Seat = _seats[1]
+	var ship: Ship = guest.view.own_ships()[0]
+	guest.client.send_order(MovementSystem.move_order([ship.id], ship.position + Vector2(40, 0)))
+	await _wait_until(
+		func() -> bool: return _seats[0].view.ships[ship.id].position.x > ship.position.x + 1.0
+	)
+	guest.session.leave()
+	for other: Seat in [_seats[0], _seats[2]]:
+		await _wait_until(func() -> bool: return other.view.players[2].is_absent)
+	var stopped: Vector2 = _seats[0].view.ships[ship.id].position
+
+	guest.view = null
+	guest.session.join("127.0.0.1", PORT)
+	await _wait_until(func() -> bool: return guest.view != null)
+	assert_int(guest.view.player_id).is_equal(2)
+	assert_int(guest.view.players[2].faction).is_equal(FACTIONS[1])
+	assert_vector(guest.view.own_ships()[0].position).is_equal(stopped)
+	await _wait_until(func() -> bool: return not _seats[2].view.players[2].is_absent)
+	guest.client.send_order(MovementSystem.move_order([ship.id], stopped + Vector2(40, 0)))
+	await _wait_until(
+		func() -> bool: return _seats[2].view.ships[ship.id].position.x > stopped.x + 1.0
+	)
+
+
+func test_stranger_cannot_take_the_place_of_an_absent_player() -> void:
+	await _start_match_of_three()
+	_seats[1].session.leave()
+	await _wait_until(func() -> bool: return _seats[0].view.players[2].is_absent)
+	var tokens := RejoinTokens.new()
+	tokens.remember("127.0.0.1", "jeton inventé")
+	var stranger: Seat = _add_seat(tokens)
+	stranger.session.join("127.0.0.1", PORT)
+	await _wait_until(func() -> bool: return not stranger.endings.is_empty())
+	assert_str(stranger.endings[0]).contains("commencé")
+	assert_object(stranger.view).is_null()
+	assert_bool(_seats[0].view.players[2].is_absent).is_true()
+
+
+## Le jeu a planté et redémarre avant que l'hôte ne remarque la coupure.
+func test_player_comes_back_before_the_host_notices_the_loss() -> void:
+	await _start_match_of_three()
+	var restarted: Seat = _add_seat(_seats[1].session.rejoin_tokens)
+	restarted.session.join("127.0.0.1", PORT)
+	await _wait_until(func() -> bool: return restarted.view != null)
+	assert_int(restarted.view.player_id).is_equal(2)
+	await _wait_until(func() -> bool: return not _seats[1].endings.is_empty())
+	await await_millis(200)
+	assert_bool(_seats[0].view.players[2].is_absent).is_false()
+
+
 func test_unreachable_address_ends_with_a_message() -> void:
 	var seat: Seat = _add_seat()
 	assert_str(seat.session.join("127.0.0.1", PORT + 1, 0.3)).is_empty()
@@ -177,13 +229,14 @@ func _start_match_of_three() -> void:
 		await _wait_until(func() -> bool: return seat.view != null)
 
 
-func _add_seat() -> Seat:
+func _add_seat(tokens: RejoinTokens = RejoinTokens.new()) -> Seat:
 	var seat := Seat.new()
 	seat.branch = Node.new()
 	add_child(seat.branch)
 	get_tree().set_multiplayer(SceneMultiplayer.new(), seat.branch.get_path())
 	seat.session = NetSession.new()
 	seat.session.name = "NetSession"
+	seat.session.rejoin_tokens = tokens
 	seat.session.lobby_changed.connect(func(lobby: Lobby) -> void: seat.lobby = lobby)
 	seat.session.session_ended.connect(func(why: String) -> void: seat.endings.append(why))
 	seat.session.match_started.connect(

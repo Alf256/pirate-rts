@@ -7,6 +7,8 @@ var faction: int
 var score: int = 0
 var max_ships: int
 var max_ports: int
+## Joueur déconnecté, qui peut encore revenir.
+var is_absent: bool = false
 
 
 func to_dict() -> Dictionary:
@@ -16,6 +18,7 @@ func to_dict() -> Dictionary:
 		"score": score,
 		"max_ships": max_ships,
 		"max_ports": max_ports,
+		"is_absent": is_absent,
 	}
 
 
@@ -26,4 +29,5 @@ static func from_dict(data: Dictionary) -> Player:
 	player.score = data["score"]
 	player.max_ships = data["max_ships"]
 	player.max_ports = data["max_ports"]
+	player.is_absent = data["is_absent"]
 	return player

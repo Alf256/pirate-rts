@@ -36,6 +36,7 @@ func _open_home(message: String) -> void:
 	)
 	home.join_cancelled.connect(_session.leave)
 	_open(home)
+	home.propose_address(_session.last_address)
 	home.show_message(message)
 
 
@@ -57,6 +58,7 @@ func _on_match_started(client: MatchClient) -> void:
 	scene.setup(client, CaribbeanMap.create())
 	var menu: MatchMenu = MATCH_MENU_SCENE.instantiate()
 	menu.leave_requested.connect(_session.leave)
+	client.view_received.connect(menu.show_view)
 	scene.add_child(menu)
 	_open(scene)
 
