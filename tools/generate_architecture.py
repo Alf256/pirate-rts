@@ -1,0 +1,271 @@
+"""Original 512px tiled architectural materials for Les Frères de la Côte.
+
+Generates new albedo and packed surface (normal XY, roughness, AO) arrays.
+The order matches the old atlas cells except the palette cell (12) and the
+last row of faction pictures, which remain in the original atlas at runtime.
+No existing artwork is read or changed. Requires NumPy, SciPy, Pillow.
+"""
+from pathlib import Path
+import numpy as np
+from scipy.ndimage import map_coordinates, gaussian_filter
+from PIL import Image
+
+N = 512
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "assets" / "models"
+LAYERS = ("planks", "darkPlanks", "greyPlanks", "stone", "redRoof", "blueRoof",
+          "orangeRoof", "shingles", "plaster", "whitePlaster", "ochrePlaster",
+          "paleStone", "paving", "thatch", "crateSide")
+Y, X = np.mgrid[:N, :N].astype(np.float32)/N
+TAU = np.pi*2
+
+def sat(x): return np.clip(x, 0, 1)
+def smooth(a,b,x):
+    t = sat((x-a)/(b-a))
+    return t*t*(3-2*t)
+def field(rng, ny, nx=None):
+    nx = ny if nx is None else nx
+    return map_coordinates(rng.random((ny,nx),dtype=np.float32),[Y*ny,X*nx],
+                           order=3,mode="grid-wrap").astype(np.float32)
+def fnoise(rng, scales, weights):
+    return sum(field(rng,*s)*w if isinstance(s,tuple) else field(rng,s)*w
+               for s,w in zip(scales,weights))/sum(weights)
+def lerp(a,b,t):
+    return np.asarray(a,np.float32)*(1-t[...,None])+np.asarray(b,np.float32)*t[...,None]
+def color(base, amount):
+    return np.array(base,np.float32)[None,None,:]*amount[...,None]
+def wrap_delta(x,c): return (x-c+.5)%1-.5
+
+def courses(rng, rows, columns, jitter, warp=.006, stagger=True):
+    """Staggered courses of irregular blocks; signed distance and per-block id.
+    All coordinates, including the perturbations, wrap at the texture boundary.
+    """
+    wx = (X+(field(rng,24)-.5)*warp+(field(rng,73)-.5)*warp*.42)%1
+    wy = (Y+(field(rng,28)-.5)*warp+(field(rng,78)-.5)*warp*.4)%1
+    rid = (wy*rows).astype(np.int32)
+    along = (wy*rows)%1
+    edge = np.zeros_like(X)
+    stone_value = np.zeros_like(X)
+    stone_tone = np.zeros_like(X)
+    nails = np.zeros_like(X)
+    for row in range(rows):
+        offset = ((row%2)*.5/columns if stagger else 0)+rng.uniform(-.35,.35)/columns
+        widths = rng.uniform(1-jitter,1+jitter,columns); widths/=widths.sum()
+        starts=np.r_[0,np.cumsum(widths)]
+        u=(wx-offset)%1
+        for ci in range(columns):
+            a,b=starts[ci:ci+2]
+            mask=(rid==row)&(u>=a)&(u<b)
+            dx=np.minimum(u-a,b-u)
+            dy=np.minimum(along,1-along)/rows
+            # A rounded, chipped corner rather than an exact rectangle.
+            radius=min(.009,(b-a)*.10,1/rows*.09)
+            d=np.minimum(dx,dy)-np.maximum(0,radius-np.maximum(dx,dy))*.45
+            edge[mask]=d[mask]
+            stone_value[mask]=rng.uniform(.82,1.18)
+            stone_tone[mask]=rng.uniform(-1,1)
+            if columns<=4:
+                for end in (a+.013,b-.013):
+                    for y in (.22,.78):
+                        dist=((u-end)/.0035)**2+((along-y)/(rows*.0035))**2
+                        n=np.exp(-dist*1.6)*mask
+                        nails=np.maximum(nails,n)
+    return edge, stone_value, stone_tone, along, nails
+
+def wood(rng, base, rows=8, columns=3, silver=0.0, crate=False):
+    broad=fnoise(rng,[4,13,35],[.48,.33,.19])-.5
+    warp=fnoise(rng,[(8,5),(21,8),(53,18)],[.55,.3,.15])-.5
+    stretch=(Y+warp*.028)%1
+    grain=map_coordinates(field(rng,145,9),[stretch*N,X*N],order=1,mode="grid-wrap")-.5
+    filaments=map_coordinates(field(rng,250,27),[stretch*N,X*N],order=1,mode="grid-wrap")-.5
+    ridges=np.sin(TAU*(stretch*48+field(rng,19,6)*1.6))
+    pores=smooth(.12,.29,grain)*smooth(.0,.24,filaments)
+    knot=np.zeros_like(X); knot_h=np.zeros_like(X)
+    for _ in range(10):
+        cx,cy=rng.uniform(0,1,2)
+        dx=wrap_delta(X,cx); dy=wrap_delta(Y,cy)
+        shape=np.sqrt((dx/rng.uniform(.028,.065))**2+(dy/rng.uniform(.012,.026))**2)
+        cover=np.exp(-shape**2*1.35)
+        rings=(.5+.5*np.cos(shape*16+warp*2))**3
+        knot=np.maximum(knot,cover*(.45+.55*rings))
+        knot_h+=cover*(rings-.5)
+    edge,board,tone,along,nails=courses(rng,rows,columns,.45,.0025,True)
+    face=smooth(.001,.008,edge)
+    seam=smooth(.0008,.0038,edge)
+    amount=board*(1+.29*grain+.15*filaments+.045*ridges+.14*broad-.23*knot-.16*pores)
+    wood_rgb=color(base,amount)
+    wood_rgb+=tone[...,None]*np.array([6,3,-2],np.float32)
+    if silver:
+        grey=color([142,137,123],.92+.19*grain+.15*broad)
+        wood_rgb=lerp(wood_rgb,grey,silver*smooth(-.2,.3,broad))
+    rgb=lerp(color([50,42,33],.8+.30*broad),wood_rgb,seam)
+    rgb=lerp(rgb,color([53,51,47],.9+.3*broad),nails*.86)
+    h=.17+.55*face+.065*grain+.035*filaments+.025*ridges-.10*knot+.025*knot_h-.15*nails
+    rough=.83+.12*grain+.05*silver-.12*nails
+    ao=.72+.28*face-.09*nails
+    if crate:
+        # Raised frame and diagonal brace: same visual layout as the original cell.
+        outer=np.minimum(np.minimum(X,1-X),np.minimum(Y,1-Y))
+        frame=1-smooth(.119,.135,outer)
+        diag=1-smooth(.068,.086,np.abs(X+Y-1)/np.sqrt(2))
+        bracing=np.maximum(frame,diag)
+        brace_edge=np.maximum(1-smooth(.126,.143,outer),1-smooth(.077,.095,np.abs(X+Y-1)/np.sqrt(2)))
+        upright=(np.minimum(X,1-X)<.13)&(np.minimum(Y,1-Y)>.13)
+        vertgrain=field(rng,9,160)-.5
+        brace_grain=np.where(upright,vertgrain,grain)
+        brace_rgb=color([94,68,46],1+.35*brace_grain+.18*broad)
+        rgb=lerp(rgb,brace_rgb,bracing)
+        h+=bracing*.23; ao-=.10*(brace_edge-bracing)
+        for cx in (.06,.94):
+            for cy in (.06,.94):
+                pin=np.exp(-((X-cx)**2+(Y-cy)**2)/.000018)
+                rgb=lerp(rgb,color([55,52,48],1+.15*broad),pin)
+                h-=.13*pin
+    return rgb,h,rough,ao
+
+def masonry(rng, base, rows, columns, paving=False):
+    broad=fnoise(rng,[5,14,39],[.45,.35,.2])-.5
+    grit=fnoise(rng,[64,140,270],[.40,.38,.22])-.5
+    stonegrain=field(rng,32,55)-.5
+    edge,tint,tone,along,_=courses(rng,rows,columns,.40,.011 if paving else .008,True)
+    # Imperfect chiselled edges and mortar recession.
+    chips=(field(rng,77)-.5)*.003
+    face=smooth(.0015,.010,edge+chips)
+    stone_cover=smooth(.0002,.004,edge+chips)
+    mottled=1+.22*broad+.25*stonegrain+.36*grit
+    stone_rgb=color(base,tint*mottled)+tone[...,None]*np.array([7,3,-4])
+    mineral=smooth(.13,.33,field(rng,20)-.5)
+    stone_rgb=lerp(stone_rgb,color([189,182,155],.87+.28*grit),mineral*.19)
+    moss=smooth(.15,.36,broad)*(1-smooth(.002,.016,edge))
+    stone_rgb=lerp(stone_rgb,color([95,101,63],.85+.22*grit),moss*.40)
+    mortar=color([96,88,74] if not paving else [113,104,86],.86+.25*broad+.28*grit)
+    rgb=lerp(mortar,stone_rgb,stone_cover)
+    h=.16+.55*face+.115*stonegrain*face+.095*grit+.08*broad
+    rough=.89+.10*grit
+    ao=.67+.33*face
+    return rgb,h,rough,ao
+
+def clay(rng, base):
+    cols,rows=12,10
+    broad=fnoise(rng,[7,22,55],[.45,.35,.2])-.5
+    grain=fnoise(rng,[65,125,240],[.44,.32,.24])-.5
+    warp=field(rng,40)-.5
+    u=(X*cols+warp*.08)%cols
+    cx=np.floor(u).astype(int); across=u%1
+    v=(Y*rows+((cx%2)*.36)+warp*.11)%rows
+    cy=np.floor(v).astype(int); along=v%1
+    arch=np.sin(np.pi*across)**.72
+    joint=smooth(.010,.09,along)
+    # Raised round backs and recessed overlapping ends, not baked light/shadow.
+    scale=rng.uniform(.82,1.15,(rows,cols))[cy,cx]
+    tone=rng.uniform(-1,1,(rows,cols))[cy,cx]
+    salt=smooth(.12,.32,broad+.4*grain)
+    rgb=color(base,scale*(1+.21*broad+.28*grain))
+    rgb+=tone[...,None]*np.array([9,4,0])
+    rgb=lerp(rgb,color([177,139,112],.80+.20*grain),salt*.15)
+    dirt=(1-smooth(.015,.10,across))+(smooth(.90,.985,across))+(1-joint)*.45
+    rgb=lerp(rgb,color([85,58,43],.86+.22*grain),sat(dirt)*.28)
+    h=.16+.44*arch+.16*along*joint+.10*grain-.075*(1-joint)
+    rough=.76+.12*grain+.09*salt
+    ao=.76+.24*arch-.09*(1-joint)
+    return rgb,h,rough,ao
+
+def shingles(rng,base,wooden):
+    rows,cols=(10,13) if wooden else (11,14)
+    broad=fnoise(rng,[6,21,49],[.45,.35,.2])-.5
+    grain=fnoise(rng,[(90,125),(185,245)],[.62,.38])-.5 if not wooden else field(rng,12,175)-.5
+    edge,tint,tone,along,_=courses(rng,rows,cols,.29,.008 if wooden else .004,True)
+    side=smooth(.0004,.005,edge)
+    lower=1-smooth(.0,.075,1-along)
+    rgb=color(base,tint*(1+.28*grain+.23*broad))
+    rgb+=tone[...,None]*np.array([4,3,2])
+    weather=smooth(.14,.37,broad)
+    rgb=lerp(rgb,color([132,136,124] if wooden else [118,127,137],.92+.21*grain),weather*.27)
+    rgb=lerp(color([57,54,46] if wooden else [48,57,66],.94+.28*grain),rgb,side)
+    h=.18+.40*side+.19*along*side+.08*grain+.05*broad-.12*lower
+    rough=(.85 if wooden else .76)+.13*grain+.05*weather
+    ao=.73+.27*side-.10*lower
+    return rgb,h,rough,ao
+
+def plaster(rng,base):
+    cloud=fnoise(rng,[5,13,31],[.6,.27,.13])-.5
+    grain=fnoise(rng,[60,125,270],[.42,.34,.24])-.5
+    streak=field(rng,7,48)-.5
+    # Two or three small chips exposing clay brick, ragged rather than circular.
+    breakup=fnoise(rng,[37,85],[.67,.33])-.5
+    peel=np.zeros_like(X); wide=np.zeros_like(X)
+    for _ in range(3):
+        cx,cy=rng.uniform(0,1,2)
+        dx=wrap_delta(X,cx)/rng.uniform(.045,.105)
+        dy=wrap_delta(Y,cy)/rng.uniform(.025,.055)
+        boundary=np.sqrt(dx*dx+dy*dy)+.54*breakup
+        peel=np.maximum(peel,1-smooth(.83,1.04,boundary))
+        wide=np.maximum(wide,1-smooth(.94,1.21,boundary))
+    speckle=smooth(.13,.28,grain)
+    rgb=color(base,1+.12*cloud+.11*grain+.07*streak)
+    damp=smooth(.09,.30,cloud+.5*streak)
+    rgb=lerp(rgb,color([147,132,102],.91+.20*grain),damp*.26)
+    rgb-=speckle[...,None]*7
+    edge,brick,tone,_,_=courses(rng,22,12,.21,.003,True)
+    brick_face=smooth(.0003,.0035,edge)
+    bricks=lerp(color([112,104,89],.93+.26*grain),color([139,88,65],brick*(1+.23*grain)),brick_face)
+    rgb=lerp(rgb,color([174,153,119],.92+.2*grain),wide*.67)
+    rgb=lerp(rgb,bricks,peel)
+    # Short hairline cracks, gated by the broad weathering field.
+    fissure=(1-smooth(.018,.075,np.abs(field(rng,16)-.50)))*smooth(.17,.34,cloud)*.35
+    rgb=lerp(rgb,color([111,102,88],.92+.23*grain),fissure)
+    h=.71+.065*grain+.048*cloud-.10*wide-.18*peel+.07*brick_face*peel-.08*fissure
+    rough=.90+.08*grain+.03*damp
+    ao=1-.12*wide-.12*peel-.09*fissure
+    return rgb,h,rough,ao
+
+def thatch(rng):
+    warp=field(rng,17)-.5
+    wave=(X+Y*.018+warp*.0035)%1
+    stalk=map_coordinates(field(rng,16,230),[Y*N,wave*N],order=1,mode="grid-wrap")-.5
+    thin=map_coordinates(field(rng,42,360),[Y*N,wave*N],order=1,mode="grid-wrap")-.5
+    broad=field(rng,8)-.5
+    bands=(.5+.5*np.sin(TAU*(Y*7+field(rng,15,7)*.16)))**5
+    rgb=color([141,117,69],1+.41*stalk+.28*thin+.22*broad)
+    rgb=lerp(rgb,color([185,162,100],.96+.21*thin),smooth(.03,.31,stalk)*.54)
+    rgb*=1-.19*bands[...,None]
+    h=.49+.18*stalk+.10*thin+.11*bands+.06*broad
+    rough=.91+.08*stalk
+    ao=.90+.10*(1-bands)
+    return rgb,h,rough,ao
+
+def make(name,seed):
+    rng=np.random.default_rng(seed)
+    if name=="planks": result=wood(rng,[131,95,60])
+    elif name=="darkPlanks": result=wood(rng,[82,59,43],rows=7)
+    elif name=="greyPlanks": result=wood(rng,[111,105,87],silver=.73)
+    elif name=="stone": result=masonry(rng,[148,139,121],8,6)
+    elif name=="redRoof": result=clay(rng,[143,74,54])
+    elif name=="blueRoof": result=shingles(rng,[77,96,124],False)
+    elif name=="orangeRoof": result=clay(rng,[174,104,61])
+    elif name=="shingles": result=shingles(rng,[111,96,74],True)
+    elif name=="plaster": result=plaster(rng,[219,207,181])
+    elif name=="whitePlaster": result=plaster(rng,[232,227,210])
+    elif name=="ochrePlaster": result=plaster(rng,[221,185,124])
+    elif name=="paleStone": result=masonry(rng,[183,164,132],7,6)
+    elif name=="paving": result=masonry(rng,[156,142,116],9,8,True)
+    elif name=="thatch": result=thatch(rng)
+    elif name=="crateSide": result=wood(rng,[137,101,62],rows=5,columns=3,crate=True)
+    else: raise ValueError(name)
+    rgb,h,rough,ao=result
+    h=gaussian_filter(h.astype(np.float32),.58,mode="wrap")
+    dx=(np.roll(h,1,1)-np.roll(h,-1,1))*5.2
+    dy=(np.roll(h,-1,0)-np.roll(h,1,0))*5.2
+    length=np.sqrt(1+dx*dx+dy*dy)
+    srgb=np.uint8(np.clip(rgb,0,255)+.5)
+    surfaces=np.uint8(sat(np.stack((.5+.5*dx/length,.5+.5*dy/length,rough,ao),axis=-1))*255+.5)
+    return srgb,surfaces
+
+def main():
+    OUT.mkdir(parents=True,exist_ok=True)
+    colors, surfaces=zip(*(make(name,8079+193*i) for i,name in enumerate(LAYERS)))
+    Image.fromarray(np.concatenate(colors,axis=0),"RGB").save(OUT/"architecture_albedo.webp",quality=94,method=6)
+    Image.fromarray(np.concatenate(surfaces,axis=0),"RGBA").save(OUT/"architecture_surface.webp",lossless=True,method=6,exact=True)
+    print(f"{len(LAYERS)} original materials at {N} × {N}")
+
+if __name__=="__main__": main()

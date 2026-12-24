@@ -35,3 +35,15 @@ func test_surface_shaders_expose_the_shared_detail_uniform() -> void:
 		for parameter: Dictionary in shader.get_shader_uniform_list():
 			found = found or parameter.get("name") == "surface_detail"
 		assert_bool(found).is_true()
+
+
+func test_architectural_materials_keep_fifteen_matching_layers() -> void:
+	var colors: TextureLayered = preload("res://assets/models/architecture_albedo.webp")
+	var surfaces: TextureLayered = preload("res://assets/models/architecture_surface.webp")
+	var material: ShaderMaterial = preload("res://assets/models/atlas.tres")
+	for array: TextureLayered in [colors, surfaces]:
+		assert_int(array.get_width()).is_equal(512)
+		assert_int(array.get_height()).is_equal(512)
+		assert_int(array.get_layers()).is_equal(15)
+	assert_bool(material.get_shader_parameter(&"architecture_albedo") == colors).is_true()
+	assert_bool(material.get_shader_parameter(&"architecture_surface") == surfaces).is_true()
