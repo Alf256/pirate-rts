@@ -34,6 +34,14 @@ func test_every_furs_deposit_has_a_herd_that_moves_on_dry_land() -> void:
 			assert_int(places.size()).is_greater(1)
 
 
+func test_deer_sheep_and_badgers_all_live_on_the_map() -> void:
+	var meshes: Array[Mesh] = []
+	for herd: Herd in _groups(Herd):
+		if herd.multimesh.mesh not in meshes:
+			meshes.append(herd.multimesh.mesh)
+	assert_int(meshes.size()).is_equal(Herd.MODELS.size())
+
+
 func test_whales_and_dolphins_stay_offshore_and_come_up_for_air() -> void:
 	var pods: Array[Node] = _groups(Pod)
 	assert_int(pods.size()).is_equal(Wildlife.WHALES + Wildlife.DOLPHIN_PODS)

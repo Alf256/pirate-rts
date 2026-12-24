@@ -82,6 +82,27 @@ function sheep() {
   ]);
 }
 
+/** Trapu et bas ; les bandes noires du museau aux oreilles se voient d'en haut. */
+function badger() {
+  const coat = '#7d7a76';
+  const white = '#f6f1e6';
+  const black = '#221d1b';
+  const parts = [
+    part(ball(1.1, 0.5, 0.62, -0.1, 0.85, 0), coat, light(0.55, 0.5)),
+    part(ball(0.62, 0.36, 0.4, 1.1, 0.95, 0), white),
+    part(ball(0.13, 0.12, 0.13, 1.7, 0.92, 0, 0), black),
+    part(limb([-1.05, 0.9, 0], [-1.6, 0.75, 0], 0.17, 0.08), white),
+    ...legs(0.5, 0.62, 0.36, 0.17, black),
+  ];
+  for (const side of [-1, 1]) {
+    parts.push(
+      part(ball(0.52, 0.17, 0.12, 1.08, 1.17, side * 0.22), black),
+      part(ball(0.13, 0.15, 0.12, 0.74, 1.2, side * 0.33, 0), white),
+    );
+  }
+  return painted(parts);
+}
+
 /** Les ailes s'étendent en Z : l'affichage les fait battre. */
 function gull() {
   const wings = [-1, 1].flatMap((side) => [
@@ -130,4 +151,4 @@ function whale() {
   ]);
 }
 
-export const animals = { deer, sheep, gull, dolphin, whale };
+export const animals = { deer, sheep, badger, gull, dolphin, whale };
