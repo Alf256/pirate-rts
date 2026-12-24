@@ -1,6 +1,7 @@
 class_name ScorePanel
 extends VBoxContainer
 ## Scores de tous les joueurs, puis navires et ports du joueur avec leurs limites.
+## Affiche aussi les annonces et les refus d'ordres.
 
 const NOTICE_TIME: float = 6.0
 
@@ -31,11 +32,17 @@ func show_view(view: PlayerView) -> void:
 
 
 func show_event(event: MatchEvent) -> void:
-	if event.type != Match.TIER_REACHED:
-		return
-	_notice.text = "Palier atteint : jusqu'à %d navires et %d ports" % [
-		event.data["max_ships"], event.data["max_ports"]
-	]
+	match event.type:
+		Match.TIER_REACHED:
+			show_notice("Palier atteint : jusqu'à %d navires et %d ports" % [
+				event.data["max_ships"], event.data["max_ports"]
+			])
+		FoundingSystem.REFUSED:
+			show_notice(event.data["reason"] as String)
+
+
+func show_notice(text: String) -> void:
+	_notice.text = text
 	_notice.show()
 	_notice_timer.start(NOTICE_TIME)
 

@@ -21,6 +21,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Stock | `Stockpile` | Cargaisons en attente dans un port |
 | Construction | `Construction` | Navire en préparation dans un port ; réserve une place dans la flotte |
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
+| Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de canons d'un flanc |
