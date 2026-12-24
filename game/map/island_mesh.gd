@@ -10,7 +10,7 @@ const HILL_START: float = 12.0
 const HILL_SLOPE: float = 0.55
 const MAX_HEIGHT: float = 26.0
 const SEABED: float = -4.0
-## Sol aplani autour d'un gisement, puis raccordé au relief.
+## Sol aplani autour d'un gisement, d'un port ou d'une plaine, puis raccordé au relief.
 const TERRACE_RADIUS: float = 9.0
 const TERRACE_EDGE: float = 8.0
 const MAX_TERRACE_HEIGHT: float = 9.0
@@ -26,7 +26,8 @@ var _heights: PackedFloat32Array = []
 
 func _init(
 	outline: PackedVector2Array, noise_seed: int, shore: ShoreMap,
-	terraces: PackedVector2Array = []
+	terraces: PackedVector2Array = [], plains: Array[Plain] = [],
+	ports: PackedVector2Array = []
 ) -> void:
 	var noise := FastNoiseLite.new()
 	noise.seed = noise_seed
@@ -52,8 +53,12 @@ func _init(
 			)
 			shore.add(point, distance)
 			_heights.append(_height_for(distance, roughness))
+	for port: Vector2 in ports:
+		_level_ground(port, Town.MAX_RADIUS)
 	for terrace: Vector2 in terraces:
-		_level_ground(terrace)
+		_level_ground(terrace, TERRACE_RADIUS)
+	for plain: Plain in plains:
+		_level_ground(plain.position, plain.radius)
 	mesh = _build_mesh()
 
 
@@ -82,9 +87,9 @@ func _height(column: int, row: int) -> float:
 	]
 
 
-func _level_ground(center: Vector2) -> void:
+func _level_ground(center: Vector2, radius: float) -> void:
 	var level: float = clampf(height_at(center), 1.0, MAX_TERRACE_HEIGHT)
-	var reach: float = TERRACE_RADIUS + TERRACE_EDGE
+	var reach: float = radius + TERRACE_EDGE
 	var first := Vector2i(((center - _origin - Vector2.ONE * reach) / CELL_SIZE).floor())
 	var last := Vector2i(((center - _origin + Vector2.ONE * reach) / CELL_SIZE).ceil())
 	for row: int in range(maxi(first.y, 0), mini(last.y, _rows - 1) + 1):
@@ -95,7 +100,7 @@ func _level_ground(center: Vector2) -> void:
 			if _heights[index] > 0.0:
 				_heights[index] = lerpf(
 					level, _heights[index],
-					smoothstep(TERRACE_RADIUS, reach, point.distance_to(center))
+					smoothstep(radius, reach, point.distance_to(center))
 				)
 
 

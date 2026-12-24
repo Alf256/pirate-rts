@@ -71,7 +71,9 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.owner_id = owner_id
 	port.position = position
 	for deposit: Deposit in map.deposits_within(position, balance.harvest_range):
-		if deposit.goods not in port.harvestable and _can_harvest(owner_id, deposit.goods):
+		if deposit.goods not in port.harvestable and Goods.can_harvest(
+			players[owner_id].faction, deposit.goods
+		):
 			port.harvestable.append(deposit.goods)
 	port.harvestable.sort()
 	ports[port.id] = port
@@ -103,9 +105,15 @@ func settlers_of(port: Port) -> Array[Settlers]:
 	)
 
 
-## Les pirates volent ce qui s'exporte : ils ne récoltent que du bois.
-func _can_harvest(player_id: int, goods: int) -> bool:
-	return goods == Goods.WOOD or Faction.is_merchant(players[player_id].faction)
+## Ports du joueur. `first_id` passe en tête : ce port paie avant les autres.
+func ports_of(player_id: int, first_id: int = 0) -> Array[Port]:
+	var own: Array[Port] = ports.values().filter(
+		func(port: Port) -> bool: return port.owner_id == player_id
+	)
+	if first_id != 0:
+		own.erase(ports[first_id])
+		own.push_front(ports[first_id])
+	return own
 
 
 func add_port_site(position: Vector2) -> PortSite:

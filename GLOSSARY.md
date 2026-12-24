@@ -20,15 +20,19 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Coque | `Hull` | Points de vie d'un navire |
 | Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement |
+| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`) ou tour (`TOWER`), ajouté à un port par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines et dauphins ; sans effet sur les règles |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord ; une par navire au maximum |
 | Ressource | `Goods` | Ce que donnent les îles : `WOOD` (bois), `RUM` (rhum), `GOLD` (or) ou `FURS` (fourrures) |
+| Plaine | `Plain` | Terrain plat et dégagé d'une île, assez grand pour de futures armées |
+| Bourg | `Town` | Maisons autour d'un port ; un décor, sans effet sur les règles |
 | Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : forêt, plantation, mine ou gibier |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
+| Prix | `Cost` | Ressources demandées pour construire, payées par tous les ports du joueur |
 | Construction | `Construction` | Navire en préparation dans un port ; réserve une place dans la flotte |
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |

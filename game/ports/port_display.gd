@@ -9,12 +9,15 @@ const SEA_PROBES: Array[float] = [8.0, 16.0, 24.0]
 const PROBE_DIRECTIONS: int = 24
 
 var _map: SeaMap = SeaMap.open_sea()
+var _ground: Callable = func(_point: Vector2) -> float: return 0.0
 var _nodes: Dictionary[int, PortNode] = {}
 var _own_ids: Array[int] = []
 
 
-func setup(map: SeaMap) -> void:
+## `ground` donne la hauteur du sol en un point de la carte.
+func setup(map: SeaMap, ground: Callable) -> void:
 	_map = map
+	_ground = ground
 
 
 func show_view(view: PlayerView) -> void:
@@ -24,13 +27,18 @@ func show_view(view: PlayerView) -> void:
 			var node: PortNode = PORT_SCENE.instantiate()
 			node.position = MapSpace.to_scene(port.position)
 			add_child(node)
-			node.face(_seaward(port.position))
+			var seaward: Vector2 = _seaward(port.position)
+			node.face(seaward)
+			var town := Town.new()
+			node.add_child(town)
+			town.build(faction, port.position, seaward, _ground)
 			node.set_faction(faction)
 			node.set_enemy(port.owner_id != view.player_id)
 			_nodes[port.id] = node
 			if port.owner_id == view.player_id:
 				_own_ids.append(port.id)
 		_nodes[port.id].show_level(port.level)
+		_nodes[port.id].show_buildings(port.buildings)
 		if port.owner_id == view.player_id and not port.harvestable.is_empty():
 			_nodes[port.id].show_stockpile(port, view.settlers_of(port.id))
 		if port.owner_id == view.player_id:

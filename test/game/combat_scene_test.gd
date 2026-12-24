@@ -54,6 +54,7 @@ func _ship_after_click(faction: int, enemy_faction: int, ctrl: bool) -> Ship:
 	var fleet: FleetDisplay = scene.get_node("FleetDisplay")
 	var viewport: Viewport = fleet.get_viewport()
 	var camera: Camera3D = viewport.get_camera_3d()
+	camera.size = 90.0  # Les deux navires tiennent à l'écran.
 	for pressed: bool in [true, false]:
 		var select := InputEventMouseButton.new()
 		select.button_index = MOUSE_BUTTON_LEFT

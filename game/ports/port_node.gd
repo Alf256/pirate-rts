@@ -6,7 +6,16 @@ extends Node3D
 const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
+## Place de chaque bâtiment autour du port, où +X regarde la mer.
+const BUILDING_PLACES: Dictionary[int, Vector3] = {
+	Building.WAREHOUSE: Vector3(-3.6, 0, 9.0),
+	Building.SHIPYARD: Vector3(-2.6, 0, -9.0),
+	Building.TOWER: Vector3(-9.8, 0, 0),
+}
+
 var _balance := Balance.new()
+var _faction: int
+var _buildings: Dictionary[int, Node3D] = {}
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
@@ -20,6 +29,8 @@ var _balance := Balance.new()
 
 
 func _ready() -> void:
+	_body.scale = Vector3.ONE * ModelScale.PORT
+	SignScale.follow(self, [_label, _stock, _level_label, _build_label])
 	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 
@@ -31,7 +42,22 @@ func set_enemy(is_enemy: bool) -> void:
 
 
 func set_faction(faction: int) -> void:
+	_faction = faction
 	_body.add_child(FactionModels.create(FactionModels.PORTS[faction]))
+
+
+func show_buildings(buildings: Array[int]) -> void:
+	for building: int in buildings:
+		if _buildings.has(building):
+			continue
+		var model: Node3D = FactionModels.create(FactionModels.BUILDINGS[building][_faction])
+		model.position = BUILDING_PLACES[building]
+		_body.add_child(model)
+		_buildings[building] = model
+
+
+func building_model(building: int) -> Node3D:
+	return _buildings.get(building)
 
 
 ## Tourne le quai et son ponton vers la mer.
@@ -45,7 +71,7 @@ func show_stockpile(port: Port, settlers: Array[Settlers]) -> void:
 		total += port.stock_of(goods)
 	for index: int in _crates.size():
 		(_crates[index] as Node3D).visible = index < total
-	var limit: int = _balance.stockpile_limit(port.level)
+	var limit: int = port.stockpile_limit(_balance)
 	_stock.show_stock(port, limit)
 	var next: Settlers = null
 	for unit: Settlers in settlers:

@@ -1,5 +1,6 @@
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { animals } from './animals.js';
+import { buildings } from './buildings.js';
 import { deposits } from './deposits.js';
 import { nature } from './nature.js';
 import { ports } from './ports.js';
@@ -24,4 +25,4 @@ window.exportModel = async (name) => {
   return { data: btoa(text), triangles };
 };
 window.exportTexture = (name, type) => textures[name]().toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...deposits, ...nature, ...ports, ...ships };
+window.models = { ...animals, ...buildings, ...deposits, ...nature, ...ports, ...ships };

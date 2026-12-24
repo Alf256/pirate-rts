@@ -1,6 +1,6 @@
 class_name FactionModels
 extends RefCounted
-## Navires et ports de chaque civilisation, fabriqués par `tools/models`.
+## Navires, ports et bâtiments de chaque civilisation, fabriqués par `tools/models`.
 
 const SHIPS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/ship_english.glb"),
@@ -13,6 +13,44 @@ const PORTS: Dictionary[int, PackedScene] = {
 	Faction.FRENCH: preload("res://assets/models/port_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/port_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/port_pirate.glb"),
+}
+const BUILDINGS: Dictionary[int, Dictionary] = {
+	Building.WAREHOUSE: {
+		Faction.ENGLISH: preload("res://assets/models/building_warehouse_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_warehouse_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_warehouse_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_warehouse_pirate.glb"),
+	},
+	Building.SHIPYARD: {
+		Faction.ENGLISH: preload("res://assets/models/building_shipyard_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_shipyard_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_shipyard_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_shipyard_pirate.glb"),
+	},
+	Building.TOWER: {
+		Faction.ENGLISH: preload("res://assets/models/building_tower_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_tower_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_tower_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_tower_pirate.glb"),
+	},
+}
+const HOUSES: Dictionary[int, Array] = {
+	Faction.ENGLISH: [
+		preload("res://assets/models/building_cottage_english.glb"),
+		preload("res://assets/models/building_manor_english.glb"),
+	],
+	Faction.FRENCH: [
+		preload("res://assets/models/building_cottage_french.glb"),
+		preload("res://assets/models/building_manor_french.glb"),
+	],
+	Faction.SPANISH: [
+		preload("res://assets/models/building_cottage_spanish.glb"),
+		preload("res://assets/models/building_manor_spanish.glb"),
+	],
+	Faction.PIRATE: [
+		preload("res://assets/models/building_cottage_pirate.glb"),
+		preload("res://assets/models/building_manor_pirate.glb"),
+	],
 }
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes

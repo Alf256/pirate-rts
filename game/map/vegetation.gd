@@ -3,11 +3,14 @@ extends Node3D
 ## Arbres, palmiers et rochers semés sur une île. Regroupés par carrés, pour ne
 ## dessiner que ceux qui sont à l'écran. Purement visuel.
 
-const TILE: float = 120.0
-const SPACING: float = 5.5
+const TILE: float = 60.0
+const SPACING: float = 3.2
+## Taille moyenne, avant `ModelScale.PLANT`.
+const TREE_SIZE: float = 1.7
+const ROCK_SIZE: float = 0.8
 ## Laissé libre autour des ports et des emplacements, puis des gisements.
 const CLEARING: float = 14.5
-const DEPOSIT_CLEARING: float = 10.0
+const DEPOSIT_CLEARING: float = 6.0
 ## Un troupeau tourne autour de son gisement.
 const HERD_CLEARING: float = Herd.OUTER_RADIUS + 1.0
 
@@ -27,7 +30,7 @@ func grow(island: IslandMesh, clearings: Dictionary[Vector2, float], random_seed
 	for column: int in ceili(area.size.x / TILE):
 		for row: int in ceili(area.size.y / TILE):
 			var tile := Rect2(area.position + Vector2(column, row) * TILE, Vector2.ONE * TILE)
-			_grow_tile(island, tile.intersection(area), clearings, random)
+			_grow_tile(island, tile.intersection(area), _near(clearings, tile), random)
 
 
 func _grow_tile(
@@ -42,13 +45,26 @@ func _grow_tile(
 		var model: StringName = _model_for(height, random.randf())
 		if model.is_empty() or _is_cleared(point, clearings):
 			continue
-		var size: float = random.randf_range(0.8, 1.25) * (0.8 if model == &"rock" else 1.7)
+		var size: float = random.randf_range(0.8, 1.25) * ModelScale.PLANT * (
+			ROCK_SIZE if model == &"rock" else TREE_SIZE
+		)
 		var turn := Basis(Vector3.UP, random.randf() * TAU).scaled(Vector3.ONE * size)
 		places.get_or_add(model, []).append(
 			Transform3D(turn, Vector3(point.x, height - 0.15, point.y))
 		)
 	for model: StringName in places:
 		_plant(model, places[model])
+
+
+## Celles qui touchent ce carré : inutile de comparer chaque plante à toute la carte.
+static func _near(
+	clearings: Dictionary[Vector2, float], tile: Rect2
+) -> Dictionary[Vector2, float]:
+	var near: Dictionary[Vector2, float] = {}
+	for clearing: Vector2 in clearings:
+		if tile.grow(clearings[clearing]).has_point(clearing):
+			near[clearing] = clearings[clearing]
+	return near
 
 
 static func _model_for(height: float, draw: float) -> StringName:

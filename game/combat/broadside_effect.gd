@@ -12,13 +12,13 @@ const FLIGHT_TIME: float = 0.6
 ## Du tir à la fin des dernières particules.
 const DURATION: float = 2.4
 const BALL_COUNT: int = 4
-const BALL_SPACING: float = 1.4
+const BALL_SPACING: float = 1.4 * ModelScale.SHIP
 const ARC_HEIGHT: float = 4.0
-const SHIP_GUNS_HEIGHT: float = 1.4
-const PORT_GUNS_HEIGHT: float = 5.8
-const HULL_HEIGHT: float = 1.4
+const SHIP_GUNS_HEIGHT: float = 1.4 * ModelScale.SHIP
+const PORT_GUNS_HEIGHT: float = 5.8 * ModelScale.PORT
+const HULL_HEIGHT: float = 1.4 * ModelScale.SHIP
 ## Du centre du navire à la bouche des canons.
-const MUZZLE: float = 1.6
+const MUZZLE: float = 1.6 * ModelScale.SHIP
 ## Endroits où l'eau jaillit, de part et d'autre de la coque touchée.
 const SPLASH_OFFSETS: Array[float] = [-3.2, 2.4]
 
@@ -41,7 +41,7 @@ func _ready() -> void:
 	ball_material.albedo_color = Color(0.08, 0.08, 0.1)
 	for index: int in BALL_COUNT:
 		var offset: Vector3 = along_deck * (index - (BALL_COUNT - 1) / 2.0) * BALL_SPACING
-		var ball: MeshInstance3D = _sphere(0.3, ball_material)
+		var ball: MeshInstance3D = _sphere(0.3 * ModelScale.SHIP, ball_material)
 		ball.set_meta(&"offset", offset)
 		_balls.append(ball)
 	_burst(FLASH_SCENE, _from + direction * MUZZLE)
@@ -71,7 +71,7 @@ func _hit() -> void:
 	var direction: Vector3 = _direction()
 	var along_deck: Vector3 = direction.cross(Vector3.UP)
 	for offset: float in SPLASH_OFFSETS:
-		var place: Vector3 = _to + along_deck * offset - direction * 2.0
+		var place: Vector3 = _to + (along_deck * offset - direction * 2.0) * ModelScale.SHIP
 		_burst(SPLASH_SCENE, Vector3(place.x, 0.0, place.z))
 
 
@@ -80,6 +80,7 @@ func _burst(scene: PackedScene, place: Vector3) -> void:
 	var burst: CPUParticles3D = scene.instantiate()
 	burst.position = place
 	burst.rotation.y = MapSpace.to_yaw(Vector2(_to.x - _from.x, _to.z - _from.z).angle())
+	burst.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(burst)
 	burst.emitting = true
 

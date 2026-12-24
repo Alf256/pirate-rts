@@ -20,18 +20,24 @@ var _reliefs: Array[IslandMesh] = []
 func show_map(map: SeaMap) -> void:
 	shore = ShoreMap.new(map.bounds)
 	var clearings: Dictionary[Vector2, float] = {}
-	for port: Vector2 in map.port_sites + map.start_ports:
+	var ports: PackedVector2Array = map.port_sites + map.start_ports
+	for port: Vector2 in ports:
 		clearings[port] = Vegetation.CLEARING
 	for deposit: Deposit in map.deposits:
 		clearings[deposit.position] = (
 			Vegetation.HERD_CLEARING if deposit.goods == Goods.FURS else Vegetation.DEPOSIT_CLEARING
 		)
+	for plain: Plain in map.plains:
+		clearings[plain.position] = plain.radius
 	for index: int in map.islands.size():
 		var terraces: PackedVector2Array = []
 		for deposit: Deposit in map.deposits:
 			if SeaMap.is_inside(deposit.position, map.islands[index]):
 				terraces.append(deposit.position)
-		var relief := IslandMesh.new(map.islands[index], index, shore, terraces)
+		var plains: Array[Plain] = map.plains.filter(
+			func(plain: Plain) -> bool: return SeaMap.is_inside(plain.position, map.islands[index])
+		)
+		var relief := IslandMesh.new(map.islands[index], index, shore, terraces, plains, ports)
 		_reliefs.append(relief)
 		var island := MeshInstance3D.new()
 		island.mesh = relief.mesh

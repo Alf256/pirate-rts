@@ -9,8 +9,10 @@ signal loading_requested(ship_ids: Array[int], port_id: int, screen_position: Ve
 
 ## Un clic à cette distance du milieu d'un navire le désigne.
 const PICK_RADIUS: float = 5.0
+## Vu de loin, un navire reste facile à viser : part de la hauteur visible.
+const PICK_SCREEN_SHARE: float = 0.03
 const PORT_PICK_RADIUS: float = 10.0
-const SHIP_MIDDLE: Vector3 = Vector3(0.0, 2.5, 0.0)
+const SHIP_MIDDLE: Vector3 = Vector3(0.0, 2.5 * ModelScale.SHIP, 0.0)
 
 var _selected_ids: Array[int] = []
 var _enemy_positions: Dictionary[int, Vector2] = {}
@@ -116,7 +118,7 @@ func _enemy_under_pointer(camera: Camera3D, screen_position: Vector2) -> int:
 	var origin: Vector3 = camera.project_ray_origin(screen_position)
 	var direction: Vector3 = camera.project_ray_normal(screen_position)
 	var picked: int = 0
-	var picked_distance: float = PICK_RADIUS
+	var picked_distance: float = maxf(PICK_RADIUS, camera.size * PICK_SCREEN_SHARE)
 	for ship_id: int in _enemy_positions:
 		var middle: Vector3 = MapSpace.to_scene(_enemy_positions[ship_id]) + SHIP_MIDDLE
 		var distance: float = (middle - origin).cross(direction).length()

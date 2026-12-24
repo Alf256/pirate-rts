@@ -42,7 +42,9 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Un port ne produit rien seul : ses colons remplissent son stock.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or ou de fourrures. Un port fondé ensuite commence à 0.
-- Tout port construit des navires : 90 secondes chacun, sans autre coût, dans la limite de flotte.
+- Tout port construit des navires : 90 secondes chacun, dans la limite de flotte.
+- Un navire coûte 2 bois et 1 rhum, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
+- Un camp ne paie que les ressources qu'il peut récolter : un navire pirate coûte 2 bois.
 - Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
 - Un port marchand gagne 1 point d'expérience par cargaison rapportée par ses colons, un port pirate 1 par navire construit. Niveau 2 à 3 points, niveau 3 à 8 points.
@@ -59,14 +61,48 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Les pirates ont aussi des colons, mais ils ne récoltent que du bois.
 - Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
 
+### Bâtiments
+
+- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port. Elle finit d'abord son trajet, puis travaille 1 min 30 sans récolter.
+
+| Bâtiment | Coût | Effet, dès la fin du chantier |
+| --- | --- | --- |
+| Entrepôt | 2 bois, 1 fourrure | 2 places de plus pour chaque ressource |
+| Chantier naval | 3 bois, 1 or | Un navire se construit en 1 min au lieu de 1 min 30 |
+| Tour | 2 bois, 2 or | Un deuxième canon, qui tire en même temps que le premier |
+
+- Le prix se paie à la commande, comme pour un navire. Les pirates ne paient que le bois. Un chantier ne s'annule pas.
+- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours.
+
 ### Gisements
 
 - Les îles portent quatre ressources : bois (forêt), rhum (plantation de canne), or (mine) et fourrures (gibier).
 - Les gisements sont fixes, inépuisables et connus de tous dès le départ.
-- Un port exploite les gisements à moins de 60 unités, environ sept longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents.
+- Un port exploite les gisements à moins de 60 unités, environ 14 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents.
 - Chaque port de départ a du bois, du rhum, et soit de l'or, soit des fourrures.
 - Sélectionner un port montre les gisements à sa portée.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines et dauphins sont du décor. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
+
+### Îles et échelles
+
+- Une unité de carte vaut environ 10 mètres pour un navire. Les personnages, les animaux et les maisons sont volontairement plus grands que nature, environ 2 à 4 fois, pour rester lisibles.
+- La carte mesure 1 200 × 1 040 unités, soit 285 longueurs de navire d'ouest en est. La grande île du centre en fait 70 de long.
+- Chaque île a au moins une plaine plate et dégagée, où deux groupes de 50 soldats tiendraient face à face. Les armées elles-mêmes ne sont pas encore décidées.
+- Un port est entouré d'un bourg d'une quinzaine de maisons. Il est purement décoratif.
+- La caméra va d'un groupe de colons à une île entière. Les textes et les icônes gardent leur taille à l'écran.
+
+| Modèle | Mesure | Unités |
+| --- | --- | --- |
+| Blaireau | hauteur | 0,12 |
+| Mouton | hauteur | 0,3 |
+| Colon | hauteur | 0,5 |
+| Cerf, bois compris | hauteur | 0,7 |
+| Arbre | hauteur moyenne | 1,6 |
+| Maison | hauteur | 1,8 ou 2,1 |
+| Navire | longueur | 4,2 |
+| Quai d'un port | longueur | 7,4 |
+| Bourg | diamètre | 25 |
+| Plus petite île | largeur | 65 |
 
 ### Navires
 

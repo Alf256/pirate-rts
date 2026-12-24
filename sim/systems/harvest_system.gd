@@ -51,7 +51,7 @@ func tick(state: Match, delta: float) -> void:
 
 
 func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
-	if settlers.goods == Goods.NONE:
+	if settlers.goods == Goods.NONE or settlers.is_building():
 		return false
 	var underway: int = 0
 	for other: Settlers in state.settlers_of(port):
@@ -67,7 +67,7 @@ func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
 
 
 func _has_room(state: Match, port: Port, goods: int, underway: int) -> bool:
-	return port.stock_of(goods) + underway < state.balance.stockpile_limit(port.level)
+	return port.stock_of(goods) + underway < port.stockpile_limit(state.balance)
 
 
 ## Un gisement lointain laisse moins de temps sur place : la durée est la même.
