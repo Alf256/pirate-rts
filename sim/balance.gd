@@ -59,6 +59,11 @@ var formation_spacing: float = 14.0  # Repère : écart entre navires d'un group
 var loaded_speed_factor: float = 0.75
 var ship_vision: float = 90.0  # Repère
 
+# Expérience des navires : un point par export, naufrage ou abordage réussi.
+## Points à atteindre pour les niveaux 2 et 3.
+var ship_level_experience: Array[int] = [2, 5]  # Repère
+var ship_speed_per_level: float = 0.1  # Repère : part de vitesse gagnée à chaque niveau
+
 # Combat
 var broadside_damage: float = 10.0
 var broadside_reload_time: float = 5.0
@@ -74,6 +79,14 @@ var boarding_range: float = 8.0  # Repère
 # Europe
 var voyage_time: float = 60.0
 var europe_edge_width: float = 24.0  # Repère : largeur de la bande de départ
+
+
+## Niveau atteint, à partir de 1, avec un seuil par niveau suivant.
+static func level_for(experience: int, thresholds: Array[int]) -> int:
+	var level: int = 1
+	for threshold: int in thresholds:
+		level += int(experience >= threshold)
+	return level
 
 
 func tier_for(score: int) -> Tier:

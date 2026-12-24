@@ -8,6 +8,11 @@ var position: Vector2
 var heading: float = 0.0
 var hull: float
 var has_cargo: bool = false
+## Connue du propriétaire seul. Le niveau, à partir de 1, est visible par tous.
+var experience: int = 0
+var level: int = 1
+## Navire dont le tir a vidé la coque, ou 0. Connu de l'hôte seul.
+var sunk_by_id: int = 0
 var has_explorer: bool = false
 var has_destination: bool = false
 var destination: Vector2
@@ -41,6 +46,11 @@ func forward() -> Vector2:
 	return Vector2.from_angle(heading)
 
 
+func gain_experience(balance: Balance) -> void:
+	experience += 1
+	level = Balance.level_for(experience, balance.ship_level_experience)
+
+
 ## À appeler avant de donner un nouvel ordre au navire. Sert aussi à arrêter les
 ## navires d'un joueur absent : tout ordre ajouté au navire doit s'annuler ici.
 func cancel_orders() -> void:
@@ -66,12 +76,15 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"heading": heading,
 		"hull": hull,
 		"has_cargo": has_cargo,
+		"level": level,
 		"has_explorer": has_explorer,
 		"boarding_progress": boarding_progress,
 		"is_repairing": is_repairing,
 		"is_rescue": is_rescue,
 		"is_protected": is_protected,
 	}
+	if for_owner:
+		data["experience"] = experience
 	if for_owner and has_destination:
 		data["destination"] = destination
 	if for_owner and attack_target_id != 0:
@@ -93,6 +106,8 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.heading = data["heading"]
 	ship.hull = data["hull"]
 	ship.has_cargo = data["has_cargo"]
+	ship.level = data["level"]
+	ship.experience = data.get("experience", 0)
 	ship.has_explorer = data["has_explorer"]
 	ship.boarding_progress = data["boarding_progress"]
 	ship.is_repairing = data["is_repairing"]
