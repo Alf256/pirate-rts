@@ -36,7 +36,11 @@ void fragment() {
 	}
 	ALBEDO = color * mix(hollow_color, vec3(1.0), light);
 	NORMAL_MAP = texture(relief, UV).rgb;
+	NORMAL_MAP_DEPTH = 0.92;
 	AO = light;
-	ROUGHNESS = 0.8;
-	SPECULAR = 0.3;
+	// Les zones peintes se patinent moins que le bois brut et la pierre.
+	float painted = is_red * paint_strength;
+	float wear = smoothstep(0.12, 0.55, gray);
+	ROUGHNESS = mix(mix(0.88, 0.76, wear), 0.71, painted);
+	SPECULAR = mix(0.26, 0.34, painted);
 }

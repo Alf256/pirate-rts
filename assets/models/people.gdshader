@@ -59,8 +59,9 @@ void vertex() {
 
 void fragment() {
 	float light = smoothstep(0.1, 0.92, UV2.x);
-	ALBEDO = texture(albedo, UV).rgb * mix(hollow_color, vec3(1.0), light);
+	vec3 pigment = texture(albedo, UV).rgb;
+	ALBEDO = pigment * mix(hollow_color, vec3(1.0), light);
 	AO = light;
-	ROUGHNESS = 0.9;
+	ROUGHNESS = mix(0.93, 0.83, smoothstep(0.15, 0.6, dot(pigment, vec3(0.2126, 0.7152, 0.0722))));
 	SPECULAR = 0.2;
 }

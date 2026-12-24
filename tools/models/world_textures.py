@@ -10,15 +10,9 @@ def fbm(f0,oct):
     v=(v-v.mean())/v.std(); return np.clip(.5+v*.2,0,1)
 ch=[fbm(3,3),fbm(8,3),fbm(24,3)]
 Image.fromarray((np.stack(ch,-1)*255).astype('uint8')).save('assets/world/noise.png')
-# relief de l'eau : somme de vagues périodiques
-y,x=np.mgrid[0:n,0:n]/n*2*np.pi; h=np.zeros((n,n))
-for _ in range(60):
-    k=rng.uniform(3,30); a=rng.normal(.6,.5); i,j=round(k*np.cos(a)),round(k*np.sin(a))
-    if (i,j)==(0,0): continue
-    p=rng.random()*6.28; s=np.sin(i*x+j*y+p+.8*np.sin(2*x-3*y+p)); h+=(1-np.abs(s))*k**-1.05
-dx=np.roll(h,-1,1)-np.roll(h,1,1); dy=np.roll(h,-1,0)-np.roll(h,1,0)
-s=.33/np.std(dx); nrm=np.stack([-dx*s,dy*s,np.ones_like(h)],-1); nrm/=np.linalg.norm(nrm,axis=-1,keepdims=True)
-Image.fromarray(((nrm*.5+.5)*255).astype('uint8')).save('assets/world/water_normal.png')
+# Relief de l'eau : même générateur périodique que la refonte PBR.
+from pbr_textures import generate_water_normal
+generate_water_normal()
 # bouffée de fumée : un disque aux bords rongés, éclairé par le haut
 import os; os.makedirs('assets/effects',exist_ok=True)
 m=128; rng=np.random.default_rng(9); y,x=np.mgrid[0:m,0:m]/(m-1)*2-1

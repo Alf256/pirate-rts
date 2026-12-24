@@ -26,10 +26,14 @@ void vertex() {
 
 void fragment() {
 	vec4 color = texture(cloth, UV);
-	ALBEDO = color.rgb;
+	// Le tissage se fond dans les mipmaps visuellement : pas de moiré de loin.
+	vec2 textile = UV * vec2(400.0, 300.0);
+	float visibility = 1.0 - smoothstep(0.18, 0.52, max(fwidth(textile.x), fwidth(textile.y)));
+	float weave = sin(textile.x * TAU) * sin(textile.y * TAU) * visibility;
+	ALBEDO = color.rgb * (1.0 + 0.025 * weave);
 	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ROUGHNESS = 0.9;
+	ROUGHNESS = 0.88 + 0.035 * weave;
 	SPECULAR = 0.2;
 	BACKLIGHT = light_through;
 }

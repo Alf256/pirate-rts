@@ -29,7 +29,9 @@ void fragment() {
 	float depth = away + (broad.g - 0.5) * 9.0 * smoothstep(3.0, 14.0, away);
 	vec3 color = mix(shallow, middle, smoothstep(2.0, 13.0, depth));
 	color = mix(color, deep, smoothstep(10.0, 30.0, depth));
-	color *= 0.82 + 0.36 * broad.r;
+	// Variation douce de l'eau au large et bancs de sable sous les hauts-fonds.
+	float shelf = 1.0 - smoothstep(2.0, 11.0, depth);
+	color *= (0.87 + 0.26 * broad.r) * mix(1.0, 0.92 + 0.15 * fine.g, shelf);
 
 	// Deux lignes d'écume : une au bord, une vague qui s'approche et s'efface.
 	float edge = away + (fine.r - 0.5) * 2.6;
@@ -52,11 +54,12 @@ void fragment() {
 	}
 
 	ALBEDO = mix(color, foam, line);
-	ROUGHNESS = mix(0.33, 0.9, line);
+	ROUGHNESS = mix(0.29 + 0.12 * broad.b + 0.07 * shelf, 0.88, line);
 	SPECULAR = 0.5;
 	vec2 far_wave = texture(waves, place * 0.011 + vec2(TIME * 0.008, TIME * 0.003)).xy;
 	vec2 near_wave = texture(waves, place.yx * 0.027 - vec2(TIME * 0.011, TIME * 0.006)).xy;
 	vec2 ripple = texture(waves, place * 0.12 + vec2(-TIME * 0.02, TIME * 0.026)).xy - 0.5;
-	vec2 tilt = (far_wave + near_wave - 1.0) * 0.5 + ripple * 0.35;
+	vec2 tilt = (far_wave + near_wave - 1.0) * 0.40 + ripple * 0.20;
+	tilt *= mix(1.0, 0.65, shelf);
 	NORMAL = normalize((VIEW_MATRIX * vec4(tilt.x, 1.0, tilt.y, 0.0)).xyz);
 }

@@ -24,14 +24,17 @@ void vertex() {
 
 void fragment() {
 	vec4 leaf = texture(leaves, UV);
-	ALBEDO = leaf.rgb * tint * mix(0.6, 1.35, shade);
+	// Une saturation légèrement réduite garde le feuillage cohérent avec les sols.
+	float value = dot(leaf.rgb, vec3(0.2126, 0.7152, 0.0722));
+	vec3 pigment = mix(leaf.rgb, vec3(value), 0.11);
+	ALBEDO = pigment * tint * mix(0.65, 1.27, shade);
 	ALPHA = leaf.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	ALPHA_ANTIALIASING_EDGE = 0.4;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(leaves, 0));
 	// Les feuilles sont éclairées comme une masse, sans envers.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	BACKLIGHT = leaf.rgb * 0.5 * softness;
-	ROUGHNESS = 0.85;
+	BACKLIGHT = pigment * 0.44 * softness;
+	ROUGHNESS = mix(0.9, 0.76, softness);
 	SPECULAR = 0.15;
 }
