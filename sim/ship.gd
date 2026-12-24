@@ -24,8 +24,6 @@ var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
 ## Avancement de l'abordage que ce navire subit, de 0 à 1. Visible par tous.
 var boarding_progress: float = 0.0
-
-
 ## Emplacement où fonder un port, ou 0.
 var founding_site_id: int = 0
 ## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.
