@@ -46,6 +46,13 @@ var starting_stockpile: int = 1
 var ship_build_time: float = 90.0
 ## Un camp ne paie que les ressources qu'il peut récolter : voir `Cost`.
 var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
+## Travail d'une unité de colons pour un bâtiment.
+var building_time: float = 90.0  # Repère
+var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
+var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.GOLD: 1}  # Repère
+var tower_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.GOLD: 2}  # Repère
+var warehouse_stockpile: int = 2  # Repère : places de plus pour chaque ressource
+var shipyard_build_time: float = 60.0  # Repère : remplace `ship_build_time`
 var port_founding_time: float = 10.0
 var port_founding_range: float = 16.0  # Repère
 var port_loading_range: float = 16.0  # Repère
@@ -114,6 +121,16 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 	return level
 
 
+func building_cost(building: int) -> Dictionary[int, int]:
+	match building:
+		Building.WAREHOUSE:
+			return warehouse_cost
+		Building.SHIPYARD:
+			return shipyard_cost
+	return tower_cost
+
+
+## Sans compter l'entrepôt : voir `Port.stockpile_limit`.
 func stockpile_limit(port_level: int) -> int:
 	return max_stockpile + stockpile_per_level * (port_level - 1)
 

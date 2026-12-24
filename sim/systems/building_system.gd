@@ -1,0 +1,67 @@
+class_name BuildingSystem
+extends GameSystem
+## Une unité de colons construit un bâtiment dans son port, au lieu de récolter.
+## Elle termine d'abord son trajet. L'effet commence à la fin du chantier.
+
+## Un type d'ordre par bâtiment. La cible est l'unité de colons.
+const ORDERS: Dictionary[int, StringName] = {
+	Building.WAREHOUSE: &"build_warehouse",
+	Building.SHIPYARD: &"build_shipyard",
+	Building.TOWER: &"build_tower",
+}
+
+## Absorbe les arrondis du compte à rebours.
+const TIME_MARGIN: float = 0.001
+
+
+static func build_order(settlers_id: int, building: int) -> Order:
+	return Order.create(ORDERS[building], [], Vector2.ZERO, settlers_id)
+
+
+func order_types() -> Array[StringName]:
+	return ORDERS.values()
+
+
+func rejection_for(state: Match, player_id: int, order: Order) -> String:
+	var settlers: Settlers = state.settlers.get(order.target_id)
+	if settlers == null or settlers.owner_id != player_id:
+		return "Ces colons ne sont pas à vous"
+	if settlers.is_building():
+		return "Ces colons construisent déjà un bâtiment"
+	var building: int = ORDERS.find_key(order.type)
+	var port: Port = state.ports[settlers.port_id]
+	if port.has_building(building):
+		return "Ce port a déjà ce bâtiment"
+	for other: Settlers in state.settlers_of(port):
+		if other.building == building:
+			return "Ce bâtiment est déjà en chantier"
+	var lacking: Dictionary[int, int] = Cost.missing(
+		state.ports_of(player_id), _cost(state, player_id, building)
+	)
+	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+
+
+func apply_order(state: Match, player_id: int, order: Order) -> void:
+	var settlers: Settlers = state.settlers[order.target_id]
+	settlers.building = ORDERS.find_key(order.type)
+	settlers.building_time_left = state.balance.building_time
+	Cost.take(
+		state.ports_of(player_id, settlers.port_id), _cost(state, player_id, settlers.building)
+	)
+
+
+func tick(state: Match, delta: float) -> void:
+	for settlers: Settlers in state.settlers.values():
+		if not settlers.is_building() or settlers.is_travelling():
+			continue
+		settlers.building_time_left -= delta
+		if settlers.building_time_left <= TIME_MARGIN:
+			state.ports[settlers.port_id].buildings.append(settlers.building)
+			settlers.building = Building.NONE
+			settlers.building_time_left = 0.0
+
+
+func _cost(state: Match, player_id: int, building: int) -> Dictionary[int, int]:
+	return Cost.for_faction(
+		state.balance.building_cost(building), state.players[player_id].faction
+	)

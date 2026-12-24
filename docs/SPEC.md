@@ -61,6 +61,19 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Les pirates ont aussi des colons, mais ils ne récoltent que du bois.
 - Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
 
+### Bâtiments
+
+- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port. Elle finit d'abord son trajet, puis travaille 1 min 30 sans récolter.
+
+| Bâtiment | Coût | Effet, dès la fin du chantier |
+| --- | --- | --- |
+| Entrepôt | 2 bois, 1 fourrure | 2 places de plus pour chaque ressource |
+| Chantier naval | 3 bois, 1 or | Un navire se construit en 1 min au lieu de 1 min 30 |
+| Tour | 2 bois, 2 or | Un deuxième canon, qui tire en même temps que le premier |
+
+- Le prix se paie à la commande, comme pour un navire. Les pirates ne paient que le bois. Un chantier ne s'annule pas.
+- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours.
+
 ### Gisements
 
 - Les îles portent quatre ressources : bois (forêt), rhum (plantation de canne), or (mine) et fourrures (gibier).
