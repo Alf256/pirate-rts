@@ -65,6 +65,8 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 - **Pirates** : des points à chaque navire abordé, plus la cargaison volée.
 - **Moteur** : Godot 4 (validé).
 - **Style visuel (validé pour l'instant)** : « un peu plus réaliste mais cartoon », dans l'esprit d'Age of Empires 3, avec l'ambiance de Caribbean Legend. Matières détaillées (bois, tuiles, pierre), lumière dorée de fin de journée, mer sombre, voiles usées. Assets et univers originaux. Image : [style/reference.jpg](style/reference.jpg).
+- **Navires des 4 civilisations** (planche de ChatGPT, approuvée par Alf) : [style/planche-navires.jpg](style/planche-navires.jpg). Anglais : coque brune, bande bleu nuit, croix rouge. Français : coque claire, bande bleu roi, fleur de lys. Espagnols : coque brune très dorée, rouge et or. Pirates : coque noire, bande rouge, voiles rayées et trouées. Ce sont des illustrations : les modèles 3D restent à faire.
+- **Ambiance de bataille** : [style/ambiance-bataille.jpg](style/ambiance-bataille.jpg).
 
 ## Questions ouvertes
 
