@@ -97,11 +97,13 @@ func test_repeating_the_order_keeps_the_contact_time() -> void:
 	assert_int(_target(simulation).owner_id).is_equal(PIRATE_ID)
 
 
-func test_cargo_gives_more_points_and_disappears() -> void:
+func test_any_cargo_gives_the_same_extra_points_and_disappears(
+	goods: int, _test_parameters := [[Goods.GOLD], [Goods.FURS], [Goods.RUM]]
+) -> void:
 	_make_boardable()
 	var simulation: Simulation = _simulation(Vector2(0, 4))
-	_load(simulation)
-	assert_bool(_target(simulation).has_cargo).is_true()
+	_load(simulation, goods)
+	assert_int(_target(simulation).cargo).is_equal(goods)
 	_board(simulation)
 	simulation.advance(_balance.boarding_time + 1.0)
 	assert_int(_target(simulation).owner_id).is_equal(PIRATE_ID)
@@ -143,7 +145,7 @@ func test_boarding_order_never_sinks_its_target(
 
 func test_loaded_merchant_cannot_outrun_a_pirate() -> void:
 	var simulation: Simulation = _simulation(Vector2(-50, 10))
-	_load(simulation)
+	_load(simulation, Goods.GOLD)
 	simulation.submit(FRENCH_ID, MovementSystem.move_order([FRENCH_SHIP], Vector2(1400, 0)))
 	_board(simulation)
 	assert_bool(_captured_within(simulation, 150.0)).is_true()
@@ -215,9 +217,10 @@ func _board(simulation: Simulation) -> String:
 	return _submit(simulation, BoardingSystem.board_order([PIRATE_SHIP], FRENCH_SHIP))
 
 
-func _load(simulation: Simulation) -> void:
+func _load(simulation: Simulation, goods: int) -> void:
 	var port_id: int = simulation.view_for(FRENCH_ID).own_ports()[0].id
-	simulation.submit(FRENCH_ID, LoadingSystem.load_order([FRENCH_SHIP], port_id))
+	simulation._state.ports[port_id].stockpile = {goods: 1}
+	simulation.submit(FRENCH_ID, LoadingSystem.load_order([FRENCH_SHIP], port_id, goods))
 	simulation.advance(Simulation.STEP)
 
 

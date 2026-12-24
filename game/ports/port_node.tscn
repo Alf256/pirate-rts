@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://game/ports/port_node.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/ports/crates.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/selection/selection_ring.tscn" id="selection_ring"]
 [ext_resource type="Script" path="res://game/ports/range_ring.gd" id="range_ring"]
+[ext_resource type="Script" path="res://game/ports/stock_display.gd" id="stock_display"]
 
 [node name="PortNode" type="Node3D"]
 script = ExtResource("1")
@@ -25,22 +26,26 @@ transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, -0.8, 2, 2)
 visible = false
 
 [node name="Fourth" parent="Body/Crates" instance=ExtResource("2")]
-transform = Transform3D(0, 0, 0.85, 0, 0.85, 0, -0.85, 0, 0, -1, 4.63, 0)
+transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, -0.8, 3.83, 0)
 visible = false
 
 [node name="Fifth" parent="Body/Crates" instance=ExtResource("2")]
-transform = Transform3D(0, 0, 0.85, 0, 0.85, 0, -0.85, 0, 0, -1, 4.63, 1.6)
+transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, -0.8, 3.83, 1.3)
 visible = false
 
 [node name="Label" type="Label3D" parent="."]
 visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 27, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 0)
 pixel_size = 0.06
 billboard = 1
 no_depth_test = true
 modulate = Color(1, 0.94, 0.78, 1)
 font_size = 56
 outline_size = 14
+
+[node name="Stock" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 36, 0)
+script = ExtResource("stock_display")
 
 [node name="LevelLabel" type="Label3D" parent="."]
 visible = false

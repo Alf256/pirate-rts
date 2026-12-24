@@ -92,7 +92,7 @@ func test_ship_can_sail_again_after_its_return() -> void:
 
 
 func test_empty_ship_and_pirate_cannot_leave() -> void:
-	_simulation._state.ships[2].has_cargo = true
+	_simulation._state.ships[2].cargo = Goods.FURS
 	_simulation.submit(FRENCH_ID, MovementSystem.move_order([1], Vector2(EDGE_X, 30)))
 	_simulation.submit(PIRATE_ID, MovementSystem.move_order([2], Vector2(EDGE_X, -150)))
 	_simulation.advance(80.0)
@@ -118,7 +118,7 @@ func _start(merchant: Vector2, pirate: Vector2) -> void:
 
 ## Charge le navire sans passer par le port, puis attend son départ.
 func _leave_for_europe() -> void:
-	_simulation._state.ships[SHIP_ID].has_cargo = true
+	_simulation._state.ships[SHIP_ID].cargo = Goods.FURS
 	_simulation.submit(FRENCH_ID, MovementSystem.move_order([SHIP_ID], Vector2(EDGE_X, 30)))
 	for _step: int in 60:
 		_simulation.advance(0.5)

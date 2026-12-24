@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgflw4sy8mcs0"
-path="res://.godot/imported/spices.png-0d2776e4c9b34a8a0ea76c2a157d5c22.ctex"
+uid="uid://p0qh8ykd3jl8"
+path="res://.godot/imported/bois.png-544d332412f0f6deee9fffdc20451307.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/spices.png"
-dest_files=["res://.godot/imported/spices.png-0d2776e4c9b34a8a0ea76c2a157d5c22.ctex"]
+source_file="res://assets/icons/bois.png"
+dest_files=["res://.godot/imported/bois.png-544d332412f0f6deee9fffdc20451307.ctex"]
 
 [params]
 

@@ -1,10 +1,11 @@
 class_name OrderInput
 extends Node3D
-## Clic droit : les navires sélectionnés attaquent l'ennemi visé, chargent au port
-## visé, fondent un port sur l'emplacement visé, ou se rendent à cet endroit. Un
+## Clic droit : les navires sélectionnés attaquent l'ennemi visé, demandent quoi
+## charger au port visé, fondent un port sur l'emplacement visé, ou se rendent à cet endroit. Un
 ## pirate aborde l'ennemi ; avec Ctrl, il l'attaque pour le couler.
 
 signal order_given(order: Order)
+signal loading_requested(ship_ids: Array[int], port_id: int, screen_position: Vector2)
 
 ## Un clic à cette distance du milieu d'un navire le désigne.
 const PICK_RADIUS: float = 5.0
@@ -63,7 +64,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var port_id: int = _loading_port_at(point as Vector2)
 	if port_id != 0:
-		order_given.emit(LoadingSystem.load_order(_selected_ids, port_id))
+		loading_requested.emit(_selected_ids, port_id, click.position)
 		return
 	var site_id: int = _founding_site_at(point as Vector2)
 	if site_id != 0:

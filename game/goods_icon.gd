@@ -1,12 +1,12 @@
 class_name GoodsIcon
 extends Sprite3D
-## Marchandise qu'exporte une civilisation, tournée vers la caméra. Les pirates
-## n'en exportent pas.
+## Icône d'une ressource, tournée vers la caméra.
 
 const TEXTURES: Dictionary[int, Texture2D] = {
-	Faction.ENGLISH: preload("res://assets/hud/spices.png"),
-	Faction.FRENCH: preload("res://assets/hud/furs.png"),
-	Faction.SPANISH: preload("res://assets/hud/gold.png"),
+	Goods.GOLD: preload("res://assets/hud/gold.png"),
+	Goods.FURS: preload("res://assets/hud/furs.png"),
+	Goods.RUM: preload("res://assets/hud/rum.png"),
+	Goods.WOOD: preload("res://assets/hud/wood.png"),
 }
 
 
@@ -17,5 +17,5 @@ func _init(height: float, size: float) -> void:
 	no_depth_test = true
 
 
-func show_faction(faction: int) -> void:
-	texture = TEXTURES.get(faction)
+func show_goods(goods: int) -> void:
+	texture = TEXTURES.get(goods)

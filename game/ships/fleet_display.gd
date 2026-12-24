@@ -37,7 +37,7 @@ func show_view(view: PlayerView) -> void:
 		_nodes[ship.id].show_boarding(ship.boarding_progress)
 		_nodes[ship.id].show_repair(ship.is_repairing)
 		_nodes[ship.id].show_rescue(ship)
-		_nodes[ship.id].show_cargo(ship.has_cargo)
+		_nodes[ship.id].show_cargo(ship.cargo)
 		_nodes[ship.id].show_explorer(ship.has_explorer)
 		if _owners.get(ship.id) != ship.owner_id:
 			_owners[ship.id] = ship.owner_id

@@ -20,10 +20,10 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Coque | `Hull` | Points de vie d'un navire |
 | Port | `Port` | Produit, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
-| Cargaison | `Cargo` | Marchandise à exporter ; une par navire au maximum |
+| Cargaison | `Cargo` | Une unité de ressource, au port ou à bord ; une par navire au maximum |
 | Ressource | `Goods` | Ce que donnent les îles : `WOOD` (bois), `RUM` (rhum), `GOLD` (or) ou `FURS` (fourrures) |
 | Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : forêt, plantation, mine ou gibier |
-| Stock | `Stockpile` | Cargaisons en attente dans un port |
+| Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
 | Construction | `Construction` | Navire en préparation dans un port ; réserve une place dans la flotte |

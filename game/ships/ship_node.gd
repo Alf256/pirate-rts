@@ -32,7 +32,6 @@ func _ready() -> void:
 
 
 func set_faction(faction: int) -> void:
-	_goods.show_faction(faction)
 	if _model != null:
 		_model.queue_free()
 	_model = FactionModels.create(FactionModels.SHIPS[faction])
@@ -69,8 +68,10 @@ func show_rescue(ship: Ship) -> void:
 	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
 
 
-func show_cargo(has_cargo: bool) -> void:
-	_cargo.visible = has_cargo
+## `goods` vaut `Goods.NONE` quand la cale est vide.
+func show_cargo(goods: int) -> void:
+	_cargo.visible = goods != Goods.NONE
+	_goods.show_goods(goods)
 
 
 func show_explorer(has_explorer: bool) -> void:

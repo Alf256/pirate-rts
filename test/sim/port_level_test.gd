@@ -32,7 +32,7 @@ func test_each_level_enlarges_the_stock() -> void:
 		# Un port sans export peut encore monter de niveau en remplissant son stock.
 		var port: Port = _port(FRENCH_ID)
 		assert_int(port.level).is_greater_equal(level)
-		assert_int(port.stockpile).is_equal(_balance.stockpile_limit(port.level))
+		assert_int(port.stock_of(Goods.GOLD)).is_equal(_balance.stockpile_limit(port.level))
 	assert_int(_balance.stockpile_limit(1)).is_equal(_balance.max_stockpile)
 	assert_int(_balance.stockpile_limit(3)).is_greater(_balance.stockpile_limit(2))
 	assert_int(_balance.stockpile_limit(2)).is_greater(_balance.stockpile_limit(1))
@@ -78,7 +78,7 @@ func test_an_enemy_sees_the_level_but_not_the_experience() -> void:
 ## Vide le stock à chaque fois, comme le feraient des navires.
 func _produce(cargoes: int) -> void:
 	for index: int in cargoes:
-		_port_state(_simulation, FRENCH_ID).stockpile = 0
+		_port_state(_simulation, FRENCH_ID).stockpile.clear()
 		_simulation.advance(_balance.cargo_production_time)
 
 
@@ -102,7 +102,7 @@ func _create(pirate_ship: Vector2) -> Simulation:
 			[Faction.FRENCH, Faction.PIRATE],
 			[Vector2(600, 0), pirate_ship],
 			_balance.target_score,
-			SeaMap.open_sea(),
+			TestMaps.open_sea_with([Goods.GOLD], [Vector2.ZERO]),
 			[Vector2.ZERO, Vector2(0, 900)]
 		),
 		_balance

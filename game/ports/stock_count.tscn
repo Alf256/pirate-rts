@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="StockCount" type="Label3D"]
+pixel_size = 0.06
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.94, 0.78, 1)
+font_size = 56
+outline_size = 14

@@ -9,7 +9,11 @@ var position: Vector2
 ## Cap en radians : 0 vers +X, sens positif de +X vers +Y.
 var heading: float = 0.0
 var hull: float
-var has_cargo: bool = false
+## Ressource à bord, une valeur de `Goods`. Visible par tous.
+var cargo: int = Goods.NONE
+var has_cargo: bool:
+	get:
+		return cargo != Goods.NONE
 ## Connue du propriétaire seul. Le niveau, à partir de 1, est visible par tous.
 var experience: int = 0
 var level: int = 1
@@ -24,8 +28,9 @@ var route: Array[Vector2] = []
 var route_destination: Vector2
 ## Navire à attaquer, ou 0.
 var attack_target_id: int = 0
-## Port où charger une cargaison, ou 0.
+## Port où charger une cargaison, ou 0, et ressource à y prendre.
 var loading_port_id: int = 0
+var loading_goods: int = Goods.NONE
 ## Navire à aborder, ou 0, et temps de contact déjà passé, connu de l'hôte seul.
 var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
@@ -61,6 +66,7 @@ func cancel_orders() -> void:
 	boarding_target_id = 0
 	boarding_elapsed = 0.0
 	loading_port_id = 0
+	loading_goods = Goods.NONE
 	founding_site_id = 0
 
 
@@ -78,7 +84,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"position": position,
 		"heading": heading,
 		"hull": hull,
-		"has_cargo": has_cargo,
+		"cargo": cargo,
 		"level": level,
 		"has_explorer": has_explorer,
 		"boarding_progress": boarding_progress,
@@ -96,6 +102,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["boarding_target_id"] = boarding_target_id
 	if for_owner and loading_port_id != 0:
 		data["loading_port_id"] = loading_port_id
+		data["loading_goods"] = loading_goods
 	if for_owner and founding_site_id != 0:
 		data["founding_site_id"] = founding_site_id
 	return data
@@ -109,7 +116,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.position = data["position"]
 	ship.heading = data["heading"]
 	ship.hull = data["hull"]
-	ship.has_cargo = data["has_cargo"]
+	ship.cargo = data["cargo"]
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
 	ship.has_explorer = data["has_explorer"]
@@ -123,5 +130,6 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.attack_target_id = data.get("attack_target_id", 0)
 	ship.boarding_target_id = data.get("boarding_target_id", 0)
 	ship.loading_port_id = data.get("loading_port_id", 0)
+	ship.loading_goods = data.get("loading_goods", Goods.NONE)
 	ship.founding_site_id = data.get("founding_site_id", 0)
 	return ship

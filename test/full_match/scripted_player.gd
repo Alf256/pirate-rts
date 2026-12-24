@@ -52,7 +52,7 @@ func _play_merchant(ship: Ship) -> void:
 	if ship.has_cargo:
 		_submit(MovementSystem.move_order([ship.id], Vector2(_map.europe_edge_x(), ship.position.y)))
 	elif is_reckless or not _found(ship):
-		_submit(LoadingSystem.load_order([ship.id], _best_port_to_load(ship).id))
+		_submit(_best_loading(ship))
 
 
 func _play_pirate(ship: Ship) -> void:
@@ -101,27 +101,35 @@ func _found(ship: Ship) -> bool:
 	return false
 
 
-## Le port d'où une cargaison arriverait le plus tôt en Europe.
-func _best_port_to_load(ship: Ship) -> Port:
+## Le chargement qui arriverait le plus tôt en Europe.
+func _best_loading(ship: Ship) -> Order:
 	var view: PlayerView = _view()
-	var best: Port = null
+	var best: Order = null
 	var best_time: float = INF
 	for port: Port in view.own_ports():
-		var rank: int = -port.stockpile
-		for other: Ship in view.own_ships():
-			rank += int(other.loading_port_id == port.id)
-		var wait: float = 0.0
-		if rank >= 0:
-			wait = port.production_time_left + rank * _balance.cargo_production_time
 		var sailing: float = ship.position.distance_to(port.position) / _balance.ship_speed
 		var export: float = (_map.europe_edge_x() - port.position.x) / (
 			_balance.ship_speed * _balance.loaded_speed_factor
 		)
-		var time: float = maxf(wait, sailing) + export
-		if time < best_time:
-			best = port
-			best_time = time
+		for goods: int in port.offered_goods().filter(Goods.is_exportable):
+			var time: float = maxf(_wait_for(view, port, goods), sailing) + export
+			if time < best_time:
+				best = LoadingSystem.load_order([ship.id], port.id, goods)
+				best_time = time
 	return best
+
+
+## Temps estimé avant que ce port ait cette ressource pour un navire de plus.
+func _wait_for(view: PlayerView, port: Port, goods: int) -> float:
+	var missing: int = 1 - port.stock_of(goods)
+	for other: Ship in view.own_ships():
+		missing += int(other.loading_port_id == port.id and other.loading_goods == goods)
+	if missing <= 0:
+		return 0.0
+	# Le port sert d'abord ce qu'il a le moins : une autre ressource peut passer avant.
+	if port.next_goods(_balance.stockpile_limit(port.level)) != goods:
+		missing += 1
+	return port.production_time_left + (missing - 1) * _balance.cargo_production_time
 
 
 ## L'ennemi visible le plus proche, hors de portée des ports qui le défendent.

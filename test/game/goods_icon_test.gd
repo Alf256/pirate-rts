@@ -1,24 +1,35 @@
 extends GdUnitTestSuite
-## Vérifie la marchandise affichée sur les ports et les navires.
+## Vérifie les ressources affichées sur les ports et les navires.
+
+const PORT: Vector2 = Vector2(50, 0)
 
 
-func test_only_a_merchant_owner_sees_goods_on_the_port(
+func test_every_goods_has_its_own_icon() -> void:
+	for goods: int in Goods.ALL:
+		var texture: Texture2D = GoodsIcon.TEXTURES[goods]
+		assert_object(texture).is_not_null()
+		assert_int(GoodsIcon.TEXTURES.values().count(texture)).is_equal(1)
+
+
+func test_only_a_merchant_owner_sees_the_stock_of_each_goods(
 	faction: int, visible: bool,
 	_test_parameters := [
 		[Faction.ENGLISH, true], [Faction.FRENCH, true],
 		[Faction.SPANISH, true], [Faction.PIRATE, false],
 	]
 ) -> void:
+	var map: SeaMap = TestMaps.open_sea_with([Goods.WOOD, Goods.RUM], [PORT])
 	var simulation := Simulation.new(
-		MatchConfig.create([faction], [Vector2.ZERO], 1000, SeaMap.open_sea(), [Vector2(50, 0)])
+		MatchConfig.create([faction], [Vector2.ZERO], 1000, map, [PORT])
 	)
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
 	var view: PlayerView = simulation.view_for(1)
 	display.show_view(view)
-	var goods: GoodsIcon = _goods_in(display.node_for(view.own_ports()[0].id))
-	assert_bool(goods.visible).is_equal(visible)
-	assert_bool(goods.texture == GoodsIcon.TEXTURES.get(faction)).is_true()
+	var stock: StockDisplay = display.node_for(view.own_ports()[0].id).get_node("Stock")
+	for goods: int in [Goods.WOOD, Goods.RUM]:
+		assert_bool(stock.icon_for(goods) != null).is_equal(visible)
+	assert_object(stock.icon_for(Goods.GOLD)).is_null()
 
 
 func test_a_ship_shows_its_goods_only_when_loaded() -> void:
@@ -26,15 +37,9 @@ func test_a_ship_shows_its_goods_only_when_loaded() -> void:
 		(load("res://game/ships/ship_node.tscn") as PackedScene).instantiate()
 	)
 	add_child(ship)
-	ship.set_faction(Faction.SPANISH)
-	var goods: GoodsIcon = _goods_in(ship.get_node("Cargo"))
+	var goods: GoodsIcon = ship.get_node("Cargo").find_children("*", "Sprite3D", false, false)[0]
+	ship.show_cargo(Goods.NONE)
 	assert_bool(goods.is_visible_in_tree()).is_false()
-	ship.show_cargo(true)
+	ship.show_cargo(Goods.RUM)
 	assert_bool(goods.is_visible_in_tree()).is_true()
-	assert_object(goods.texture).is_same(GoodsIcon.TEXTURES[Faction.SPANISH])
-	ship.set_faction(Faction.PIRATE)
-	assert_object(goods.texture).is_null()
-
-
-func _goods_in(node: Node) -> GoodsIcon:
-	return node.find_children("*", "Sprite3D", false, false)[0]
+	assert_object(goods.texture).is_same(GoodsIcon.TEXTURES[Goods.RUM])

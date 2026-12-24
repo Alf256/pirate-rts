@@ -9,7 +9,9 @@ func test_the_level_shows_on_the_port_and_the_stock_limit_follows() -> void:
 	add_child(node)
 	var label: Label3D = node.get_node("LevelLabel")
 	var port := Port.new()
-	port.stockpile = _balance.stockpile_limit(3)
+	var limit: int = _balance.stockpile_limit(3)
+	port.harvestable = [Goods.GOLD]
+	port.stockpile[Goods.GOLD] = limit
 	node.show_level(port.level)
 	assert_bool(label.visible).is_false()
 	while port.level < 3:
@@ -18,11 +20,12 @@ func test_the_level_shows_on_the_port_and_the_stock_limit_follows() -> void:
 	node.show_stockpile(port)
 	assert_bool(label.visible).is_true()
 	assert_str(label.text).contains("3")
-	var stock: Label3D = node.get_node("Label")
-	assert_str(stock.text).contains("%d/%d" % [port.stockpile, port.stockpile]).contains("plein")
+	assert_str((node.get_node("Label") as Label3D).text).contains("plein")
+	var stock: StockDisplay = node.get_node("Stock")
+	assert_str(stock.count_for(Goods.GOLD).text).is_equal("%d/%d" % [limit, limit])
 	var crates: Array[Node] = node.get_node("Body/Crates").get_children()
 	var shown: int = crates.filter(func(crate: Node3D) -> bool: return crate.visible).size()
-	assert_int(shown).is_equal(port.stockpile)
+	assert_int(shown).is_equal(limit)
 
 
 func test_the_panel_tells_what_is_missing_for_the_next_level() -> void:

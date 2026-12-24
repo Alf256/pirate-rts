@@ -11,5 +11,6 @@ func setup(state: Match, config: MatchConfig) -> void:
 		ship.has_explorer = true
 	for index: int in config.factions.size():
 		var port: Port = state.add_port(index + 1, config.start_ports[index])
-		if Faction.is_merchant(config.factions[index]):
-			port.stockpile = state.balance.starting_stockpile
+		var goods: int = port.next_goods(state.balance.max_stockpile)
+		if Faction.is_merchant(config.factions[index]) and goods != Goods.NONE:
+			port.stockpile[goods] = state.balance.starting_stockpile

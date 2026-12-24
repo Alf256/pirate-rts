@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://game/score/score_panel.tscn" id="12"]
 [ext_resource type="Script" path="res://game/ports/port_site_display.gd" id="13"]
 [ext_resource type="Script" path="res://game/deposits/deposit_display.gd" id="deposit_display"]
+[ext_resource type="PackedScene" path="res://game/orders/loading_menu.tscn" id="loading_menu"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -84,6 +85,8 @@ script = ExtResource("storms")
 [node name="PortPanel" parent="Interface" instance=ExtResource("port_panel")]
 
 [node name="ShipPanel" parent="Interface" instance=ExtResource("ship_panel")]
+
+[node name="LoadingMenu" parent="Interface" instance=ExtResource("loading_menu")]
 
 [node name="ShipNameEditor" parent="Interface" instance=ExtResource("ship_name")]
 

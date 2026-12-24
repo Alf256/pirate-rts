@@ -50,7 +50,10 @@ func test_ship_in_europe_prevents_the_rescue() -> void:
 	var start := Vector2(edge - 60.0, 0)
 	var simulation: Simulation = _simulation(start, Vector2(0, 900), start)
 	simulation.submit(
-		FRENCH_ID, LoadingSystem.load_order([1], simulation.view_for(FRENCH_ID).own_ports()[0].id)
+		FRENCH_ID,
+		LoadingSystem.load_order(
+			[1], simulation.view_for(FRENCH_ID).own_ports()[0].id, Goods.FURS
+		)
 	)
 	simulation.advance(1.0)
 	simulation.submit(FRENCH_ID, MovementSystem.move_order([1], Vector2(edge, 0)))
@@ -124,7 +127,7 @@ func test_captured_rescue_gives_no_points_even_with_cargo() -> void:
 	simulation.advance(SeaMap.open_sea().europe_edge_x() / _balance.ship_speed + 20.0)
 	var rescue: Ship = _rescue(simulation)
 	var port_id: int = simulation.view_for(FRENCH_ID).own_ports()[0].id
-	simulation.submit(FRENCH_ID, LoadingSystem.load_order([rescue.id], port_id))
+	simulation.submit(FRENCH_ID, LoadingSystem.load_order([rescue.id], port_id, Goods.FURS))
 	simulation.advance(1.0)
 	assert_bool(_rescue(simulation).has_cargo).is_true()
 	_balance.broadside_damage = 0.0
@@ -173,7 +176,7 @@ func _simulation(
 			[Faction.FRENCH, Faction.PIRATE],
 			[french_ship, pirate_ship],
 			_balance.target_score,
-			SeaMap.open_sea(),
+			TestMaps.open_sea_with([Goods.FURS], [french_port]),
 			[french_port, Vector2(0, 900)]
 		),
 		_balance
