@@ -56,6 +56,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Un port exploite les gisements à moins de 60 unités, environ sept longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents.
 - Chaque port de départ a du bois, du rhum, et soit de l'or, soit des fourrures.
 - Sélectionner un port montre les gisements à sa portée.
+- Des cerfs ou des moutons vivent autour des gisements de gibier. Mouettes, baleines et dauphins sont du décor. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 
 ### Navires
 

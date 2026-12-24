@@ -13,6 +13,7 @@ var _camera_placed: bool = false
 @onready var _sea: Sea = $Sea
 @onready var _map_display: MapDisplay = $MapDisplay
 @onready var _deposits: DepositDisplay = $DepositDisplay
+@onready var _wildlife: Wildlife = $Wildlife
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _port_panel: PortPanel = $Interface/PortPanel
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
+	_wildlife.show_wildlife(_map, _map_display.ground_height)
 	_ports.setup(_map)
 	_camera.limit_to(_map.bounds)
 	_selection.setup(_fleet)

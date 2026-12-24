@@ -23,7 +23,9 @@ func show_map(map: SeaMap) -> void:
 	for port: Vector2 in map.port_sites + map.start_ports:
 		clearings[port] = Vegetation.CLEARING
 	for deposit: Deposit in map.deposits:
-		clearings[deposit.position] = Vegetation.DEPOSIT_CLEARING
+		clearings[deposit.position] = (
+			Vegetation.HERD_CLEARING if deposit.goods == Goods.FURS else Vegetation.DEPOSIT_CLEARING
+		)
 	for index: int in map.islands.size():
 		var terraces: PackedVector2Array = []
 		for deposit: Deposit in map.deposits:
