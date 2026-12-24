@@ -52,6 +52,8 @@ var max_hull: float = 100.0
 var ship_speed: float = 10.0  # Repère : 600 à 900 unités jusqu'à l'Europe
 var ship_turn_rate: float = 0.8  # Repère, en radians par seconde
 var ship_arrival_radius: float = 2.0  # Repère
+var ship_coast_clearance: float = 7.0  # Repère : distance gardée avec les côtes
+var formation_spacing: float = 14.0  # Repère : écart entre navires d'un groupe
 var loaded_speed_factor: float = 0.75
 var ship_vision: float = 90.0  # Repère
 

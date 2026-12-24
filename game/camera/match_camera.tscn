@@ -6,5 +6,5 @@
 projection = 1
 current = true
 size = 90.0
-far = 1000.0
+far = 2000.0
 script = ExtResource("1")

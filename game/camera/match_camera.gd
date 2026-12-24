@@ -1,10 +1,111 @@
 class_name MatchCamera
 extends Camera3D
-## Vue isométrique fixe, centrée sur un point de la carte.
+## Vue isométrique centrée sur un point de la carte. Se déplace avec les flèches,
+## ZQSD, les bords de l'écran ou le clic du milieu ; la molette zoome.
 
-const OFFSET: Vector3 = Vector3(100.0, 100.0, 100.0)
+const OFFSET: Vector3 = Vector3(400.0, 400.0, 400.0)
+const MIN_SIZE: float = 50.0
+const MAX_SIZE: float = 320.0
+const ZOOM_STEP: float = 1.15
+## Part de la hauteur visible parcourue en une seconde.
+const PAN_SPEED: float = 0.9
+const SCREEN_EDGE: float = 6.0
+const LEFT_KEYS: Array[Key] = [KEY_A, KEY_LEFT]
+const RIGHT_KEYS: Array[Key] = [KEY_D, KEY_RIGHT]
+const UP_KEYS: Array[Key] = [KEY_W, KEY_UP]
+const DOWN_KEYS: Array[Key] = [KEY_S, KEY_DOWN]
+
+var _bounds: Rect2 = SeaMap.open_sea().bounds
+var _center: Vector2 = Vector2.ZERO
+## Faux tant que la souris n'est pas entrée dans la fenêtre.
+var _pointer_inside: bool = false
+
+
+func limit_to(bounds: Rect2) -> void:
+	_bounds = bounds
+	look_at_map(_center)
 
 
 func look_at_map(point: Vector2) -> void:
-	var center: Vector3 = MapSpace.to_scene(point)
+	_center = point.clamp(_bounds.position, _bounds.end)
+	var center: Vector3 = MapSpace.to_scene(_center)
 	look_at_from_position(center + OFFSET, center)
+
+
+func center() -> Vector2:
+	return _center
+
+
+func _process(delta: float) -> void:
+	var direction: Vector2 = _keyboard_direction() + _screen_edge_direction()
+	if direction != Vector2.ZERO:
+		_pan(direction.limit_length() * PAN_SPEED * size * delta)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_pointer_inside = false
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_pointer_inside = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+		_pan(-motion.relative * size / get_viewport().get_visible_rect().size.y)
+		return
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed:
+		return
+	if click.button_index == MOUSE_BUTTON_WHEEL_UP:
+		_zoom(1.0 / ZOOM_STEP, click.position)
+	elif click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		_zoom(ZOOM_STEP, click.position)
+
+
+## Zoome en gardant sous le pointeur le même point de la carte.
+func _zoom(factor: float, pointer: Vector2) -> void:
+	var before: Variant = MapSpace.under_pointer(self, pointer)
+	size = clampf(size * factor, MIN_SIZE, MAX_SIZE)
+	var after: Variant = MapSpace.under_pointer(self, pointer)
+	if before != null and after != null:
+		look_at_map(_center + (before as Vector2) - (after as Vector2))
+
+
+## Déplacement exprimé dans le plan de l'écran, en unités de carte : X vers la
+## droite, Y vers le bas.
+func _pan(screen_offset: Vector2) -> void:
+	var right := Vector2(global_basis.x.x, global_basis.x.z).normalized()
+	var down := Vector2(OFFSET.x, OFFSET.z).normalized()
+	# La mer est vue en biais : une même distance à l'écran y est plus longue.
+	var foreshortening: float = OFFSET.normalized().y
+	look_at_map(_center + right * screen_offset.x + down * screen_offset.y / foreshortening)
+
+
+func _keyboard_direction() -> Vector2:
+	return Vector2(
+		_any_pressed(RIGHT_KEYS) - _any_pressed(LEFT_KEYS),
+		_any_pressed(DOWN_KEYS) - _any_pressed(UP_KEYS)
+	)
+
+
+## Touches physiques : WASD sur un clavier QWERTY est ZQSD sur un AZERTY.
+func _any_pressed(keys: Array[Key]) -> int:
+	for key: Key in keys:
+		if Input.is_physical_key_pressed(key):
+			return 1
+	return 0
+
+
+func _screen_edge_direction() -> Vector2:
+	if not _pointer_inside:
+		return Vector2.ZERO
+	var pointer: Vector2 = get_viewport().get_mouse_position()
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	return Vector2(
+		int(pointer.x >= screen.x - SCREEN_EDGE) - int(pointer.x <= SCREEN_EDGE),
+		int(pointer.y >= screen.y - SCREEN_EDGE) - int(pointer.y <= SCREEN_EDGE)
+	)

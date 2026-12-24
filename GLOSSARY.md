@@ -7,9 +7,13 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Partie | `Match` | Une session de jeu, du départ à la victoire |
 | Joueur | `Player` | Un participant ; contrôle une seule civilisation |
 | Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE` |
+| Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, emplacements et départs |
+| Île | `Island` | Terre que les navires contournent ; les côtes du continent en font partie |
+| Navigation | `Navigation` | Dit où un navire peut aller et par quel chemin |
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
+| Sélection | `Selection` | Navires du joueur qui recevront le prochain ordre |
 | Coque | `Hull` | Points de vie d'un navire |
 | Port | `Port` | Produit, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |

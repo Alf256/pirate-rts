@@ -1,25 +1,69 @@
 extends GdUnitTestSuite
 ## Vérifie tout le chemin : clic, client, hôte, simulation, vue, affichage.
 
+var _runner: GdUnitSceneRunner
+var _camera: MatchCamera
+var _ship: ShipNode
 
-func test_right_click_moves_the_ship_towards_the_pointer() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://game/main.tscn")
-	await runner.simulate_frames(5)
-	var fleet: FleetDisplay = runner.find_child("FleetDisplay", true, false)
-	var ship: ShipNode = fleet.node_for(1)
-	assert_object(ship).is_not_null()
-	var viewport: Viewport = ship.get_viewport()
-	var camera: Camera3D = viewport.get_camera_3d()
-	var target := Vector2(20, 15)
-	assert_vector(ship.position).is_equal(Vector3.ZERO)
 
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_RIGHT
-	click.pressed = true
-	click.position = camera.unproject_position(MapSpace.to_scene(target))
-	viewport.push_input(click, true)
+func before_test() -> void:
+	_runner = scene_runner("res://game/main.tscn")
+	await _runner.simulate_frames(5)
+	_camera = _runner.find_child("MatchCamera", true, false)
+	_ship = (_runner.find_child("FleetDisplay", true, false) as FleetDisplay).node_for(1)
+
+
+func test_right_click_moves_the_selected_ship_towards_the_pointer() -> void:
+	var target: Vector3 = _ship.position + Vector3(-15, 0, 20)
+	_click(MOUSE_BUTTON_LEFT, _on_screen(_ship.position))
+	_click(MOUSE_BUTTON_RIGHT, _on_screen(target))
 
 	# La durée attendue est en temps de jeu, donc dix fois plus courte en réel.
-	runner.set_time_factor(10)
+	_runner.set_time_factor(10)
 	await await_millis(6000)
-	assert_float(ship.position.distance_to(MapSpace.to_scene(target))).is_less(3.0)
+	assert_float(_ship.position.distance_to(target)).is_less(3.0)
+
+
+func test_right_click_without_selection_gives_no_order() -> void:
+	var start: Vector3 = _ship.position
+	_click(MOUSE_BUTTON_LEFT, _on_screen(start))
+	_click(MOUSE_BUTTON_LEFT, _on_screen(start + Vector3(-30, 0, 30)))
+	_click(MOUSE_BUTTON_RIGHT, _on_screen(start + Vector3(-15, 0, 20)))
+	await await_millis(500)
+	assert_vector(_ship.position).is_equal(start)
+
+
+func test_camera_zooms_within_its_limits_and_stays_on_the_map() -> void:
+	for _step: int in 40:
+		_click(MOUSE_BUTTON_WHEEL_DOWN, Vector2(300, 200))
+	assert_float(_camera.size).is_equal(MatchCamera.MAX_SIZE)
+	for _step: int in 40:
+		_click(MOUSE_BUTTON_WHEEL_UP, Vector2(300, 200))
+	assert_float(_camera.size).is_equal(MatchCamera.MIN_SIZE)
+	var bounds: Rect2 = CaribbeanMap.create().bounds
+	_camera.look_at_map(Vector2(9000, -9000))
+	assert_vector(_camera.center()).is_equal(Vector2(bounds.end.x, bounds.position.y))
+
+
+func test_dragging_the_middle_button_moves_the_map_with_the_pointer() -> void:
+	var grabbed: Vector2 = MapSpace.under_pointer(_camera, Vector2(600, 300))
+	var motion := InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_MIDDLE
+	motion.position = Vector2(650, 340)
+	motion.relative = Vector2(50, 40)
+	_camera.get_viewport().push_input(motion, true)
+	var moved: Vector2 = MapSpace.under_pointer(_camera, Vector2(650, 340))
+	assert_vector(moved).is_equal_approx(grabbed, Vector2(0.5, 0.5))
+
+
+func _on_screen(point: Vector3) -> Vector2:
+	return _camera.unproject_position(point)
+
+
+func _click(button: MouseButton, screen_position: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = button
+		click.pressed = pressed
+		click.position = screen_position
+		_camera.get_viewport().push_input(click, true)

@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+shading_mode = 0
+albedo_color = Color(0.55, 1, 0.55, 1)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("material")
+inner_radius = 5.6
+outer_radius = 6.2
+
+[node name="SelectionRing" type="MeshInstance3D"]
+mesh = SubResource("ring")

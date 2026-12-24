@@ -3,25 +3,34 @@ extends Node3D
 ## Affiche la partie d'un joueur à partir de ce que lui envoie son MatchClient.
 
 var _client: MatchClient
+var _map: SeaMap
 var _camera_placed: bool = false
 
 @onready var _camera: MatchCamera = $MatchCamera
 @onready var _fleet: FleetDisplay = $FleetDisplay
 @onready var _orders: OrderInput = $OrderInput
+@onready var _map_display: MapDisplay = $MapDisplay
+@onready var _selection: Selection = $Interface/Selection
 
 
 ## À appeler avant d'ajouter la scène à l'arbre.
-func setup(client: MatchClient) -> void:
+func setup(client: MatchClient, map: SeaMap) -> void:
 	_client = client
+	_map = map
 
 
 func _ready() -> void:
+	_map_display.show_map(_map)
+	_camera.limit_to(_map.bounds)
+	_selection.setup(_fleet)
+	_selection.changed.connect(_orders.set_selected)
 	_client.view_received.connect(_on_view_received)
 	_orders.order_given.connect(_client.send_order)
 
 
 func _on_view_received(view: PlayerView) -> void:
 	_fleet.show_view(view)
+	_selection.show_view(view)
 	_orders.show_view(view)
 	if not _camera_placed and not view.own_ships().is_empty():
 		_camera.look_at_map(view.own_ships()[0].position)
