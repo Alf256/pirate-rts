@@ -22,6 +22,7 @@ var _goods := GoodsIcon.new(13.0, 6.0)
 @onready var _hull_bar: HullBar = $HullBar
 @onready var _boarding_bar: MeshInstance3D = $BoardingBar
 @onready var _repair_label: Label3D = $RepairLabel
+@onready var _rescue_label: Label3D = $RescueLabel
 
 
 func _ready() -> void:
@@ -50,6 +51,13 @@ func show_boarding(progress: float) -> void:
 
 func show_repair(is_repairing: bool) -> void:
 	_repair_label.visible = is_repairing
+
+
+## Protégé : inutile de l'attaquer. Ensuite, le texte rappelle que sa capture ne
+## rapporte rien.
+func show_rescue(ship: Ship) -> void:
+	_rescue_label.visible = ship.is_rescue
+	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
 
 
 func show_cargo(has_cargo: bool) -> void:

@@ -37,6 +37,8 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Palier atteint : jusqu'à %d navires et %d ports" % [
 				event.data["max_ships"], event.data["max_ports"]
 			])
+		RescueSystem.SENT:
+			show_notice("Plus aucun navire : un navire de secours arrive d'Europe")
 		FoundingSystem.REFUSED:
 			show_notice(event.data["reason"] as String)
 

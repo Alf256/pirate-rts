@@ -27,7 +27,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
-	state.voyages[order.target_id].return_point = _on_europe_edge(state, order.target.y)
+	state.voyages[order.target_id].return_point = europe_edge_point(state, order.target.y)
 
 
 func tick(state: Match, delta: float) -> void:
@@ -54,7 +54,7 @@ func _leave(state: Match, ship: Ship) -> void:
 	var voyage := Voyage.new()
 	voyage.ship = ship
 	voyage.time_left = state.balance.voyage_time
-	voyage.return_point = _on_europe_edge(state, ship.position.y)
+	voyage.return_point = europe_edge_point(state, ship.position.y)
 	state.ships.erase(ship.id)
 	state.voyages[ship.id] = voyage
 
@@ -68,7 +68,8 @@ func _return(state: Match, voyage: Voyage) -> void:
 	state.ships[ship.id] = ship
 
 
-func _on_europe_edge(state: Match, y: float) -> Vector2:
+## Point en mer sur le bord Europe, à la hauteur demandée.
+static func europe_edge_point(state: Match, y: float) -> Vector2:
 	return state.navigation.nearest_navigable(
 		Vector2(state.map.europe_edge_x() - state.balance.europe_edge_width / 2.0, y)
 	)

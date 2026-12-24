@@ -118,7 +118,8 @@ func test_full_fleet_scuttles_the_ship_but_scores() -> void:
 	_board(simulation)
 	simulation.advance(_balance.boarding_time + 1.0)
 	var view: PlayerView = simulation.view_for(PIRATE_ID)
-	assert_array(view.ships.keys()).contains_exactly([PIRATE_SHIP])
+	assert_bool(view.ships.has(FRENCH_SHIP)).is_false()
+	assert_int(view.own_ships().size()).is_equal(1)
 	assert_int(_score(simulation)).is_equal(_balance.boarding_points)
 	var sunk: Array[MatchEvent] = simulation.take_events(FRENCH_ID).filter(
 		func(event: MatchEvent) -> bool: return event.type == SinkingSystem.SUNK
