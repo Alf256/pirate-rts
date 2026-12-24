@@ -21,6 +21,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Marchandise | `Goods` | Ce qu'exporte une civilisation : épices, fourrures ou or |
 | Stock | `Stockpile` | Cargaisons en attente dans un port |
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
+| Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de canons d'un flanc |
@@ -44,3 +45,6 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Configuration de partie | `MatchConfig` | Choix faits avant le départ : civilisations, départs, score à atteindre |
 | Salon | `Lobby` | Attente avant la partie : civilisations choisies et score à atteindre |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
+| Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |
+| Jeton de retour | `RejoinTokens` | Secret donné à un invité au départ, qui seul rend sa place |
+| Témoin | `witnesses` | Joueur qui voit un événement, ou qu'il concerne |

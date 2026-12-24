@@ -15,6 +15,7 @@ var is_over: bool = false
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
+var port_sites: Dictionary[int, PortSite] = {}
 ## Voyages en cours, par identifiant de navire.
 var voyages: Dictionary[int, Voyage] = {}
 
@@ -62,6 +63,14 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	return port
 
 
+func add_port_site(position: Vector2) -> PortSite:
+	var site := PortSite.new()
+	site.id = new_id()
+	site.position = position
+	port_sites[site.id] = site
+	return site
+
+
 ## Navires du joueur, y compris ceux en Europe.
 func fleet_size(player_id: int) -> int:
 	var count: int = 0
@@ -92,7 +101,8 @@ func add_score(player_id: int, points: int) -> void:
 		}), [player_id])
 
 
-## Sans destinataire précisé, tous les joueurs reçoivent l'événement.
+## Sans destinataire précisé, tous les joueurs reçoivent l'événement. S'il révèle
+## la position d'un navire, les destinataires viennent de FogOfWar.witnesses.
 func emit_event(event: MatchEvent, audience: Array[int] = []) -> void:
 	var recipients: Array[int] = audience if not audience.is_empty() else players.keys()
 	for player_id: int in recipients:
