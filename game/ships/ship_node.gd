@@ -1,6 +1,6 @@
 class_name ShipNode
 extends Node3D
-## Navire provisoire. Il se place entre les deux vues qui entourent l'heure
+## Navire aux couleurs de sa civilisation. Il se place entre les deux vues qui entourent l'heure
 ## affichée, car l'hôte envoie moins de vues que l'écran n'affiche d'images.
 
 
@@ -12,11 +12,9 @@ class Sample:
 
 
 var _samples: Array[Sample] = []
-var _goods := GoodsIcon.new(13.0, 6.0)
+var _goods := GoodsIcon.new(17.0, 6.0)
+var _model: Node3D
 
-@onready var _hull: MeshInstance3D = $Hull
-@onready var _bow: MeshInstance3D = $Bow
-@onready var _sail: MeshInstance3D = $Sail
 @onready var _cargo: Node3D = $Cargo
 @onready var _explorer: Node3D = $Explorer
 @onready var _hull_bar: HullBar = $HullBar
@@ -31,13 +29,10 @@ func _ready() -> void:
 
 func set_faction(faction: int) -> void:
 	_goods.show_faction(faction)
-	var hull_material := StandardMaterial3D.new()
-	hull_material.albedo_color = FactionColors.HULL[faction]
-	_hull.material_override = hull_material
-	_bow.material_override = hull_material
-	var sail_material := StandardMaterial3D.new()
-	sail_material.albedo_color = FactionColors.SAIL[faction]
-	_sail.material_override = sail_material
+	if _model != null:
+		_model.queue_free()
+	_model = FactionModels.create(FactionModels.SHIPS[faction])
+	add_child(_model)
 
 
 func show_hull(hull: float) -> void:

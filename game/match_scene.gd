@@ -35,6 +35,7 @@ func _ready() -> void:
 		_sun.shadow_enabled = false
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
+	_ports.setup(_map)
 	_camera.limit_to(_map.bounds)
 	_selection.setup(_fleet)
 	_fog.setup(_fleet)

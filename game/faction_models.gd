@@ -1,0 +1,30 @@
+class_name FactionModels
+extends RefCounted
+## Navires et ports de chaque civilisation, fabriqués par `tools/models`.
+
+const SHIPS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/ship_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/ship_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/ship_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/ship_pirate.glb"),
+}
+const PORTS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/port_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/port_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/port_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/port_pirate.glb"),
+}
+const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
+## Partagés par tous les modèles, qui ne contiennent que les noms.
+const MATERIALS: Dictionary[String, Material] = {
+	"atlas": preload("res://assets/models/atlas.tres"),
+	"hulls": preload("res://assets/models/hulls.tres"),
+	"cloth": preload("res://assets/models/cloth.tres"),
+}
+
+
+static func create(scene: PackedScene) -> Node3D:
+	var model: Node3D = scene.instantiate()
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		part.material_override = MATERIALS[part.mesh.surface_get_material(0).resource_name]
+	return model
