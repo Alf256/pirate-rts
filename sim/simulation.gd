@@ -24,6 +24,8 @@ func _init(config: MatchConfig, balance: Balance = Balance.new()) -> void:
 
 ## Renvoie "" si l'ordre est accepté, sinon la raison du refus.
 func submit(player_id: int, order: Order) -> String:
+	if _state.is_over:
+		return "La partie est terminée"
 	if order == null or not _handlers.has(order.type):
 		return "Ordre inconnu"
 	if not _state.players.has(player_id):
@@ -39,13 +41,15 @@ func submit(player_id: int, order: Order) -> String:
 
 
 ## Avance par pas fixes et garde le reste pour l'appel suivant.
-## Renvoie le nombre de pas effectués.
+## Renvoie le nombre de pas effectués, 0 une fois la partie terminée.
 func advance(seconds: float) -> int:
 	_pending += seconds
 	# La marge évite qu'un arrondi fasse perdre un pas.
 	var steps: int = floori(_pending / STEP + 0.0001)
 	_pending = maxf(_pending - steps * STEP, 0.0)
-	for _step: int in steps:
+	for step: int in steps:
+		if _state.is_over:
+			return step
 		_state.time += STEP
 		for system: GameSystem in _systems:
 			system.tick(_state, STEP)
