@@ -79,7 +79,7 @@ Les points servent à gagner, mais aussi à grandir : plus on en a, plus on peut
 | Navire abordé par les pirates | 50 |
 | Cargaison volée à bord de ce navire | 50 de plus |
 
-Avec ces valeurs, une partie sans attaque dure 28,5 minutes entre joueurs simulés, pour 30 visées. Reste à le vérifier entre vrais joueurs.
+Avec ces valeurs, une partie sans attaque dure environ 28 minutes entre joueurs simulés, pour 30 visées. Reste à le vérifier entre vrais joueurs.
 
 ## Combat et abordage
 
