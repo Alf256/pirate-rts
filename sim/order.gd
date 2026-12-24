@@ -11,6 +11,8 @@ var ship_ids: Array[int] = []
 var target: Vector2 = Vector2.ZERO
 ## Navire, port ou emplacement visé, si l'ordre en demande un.
 var target_id: int = 0
+## Une valeur de `Goods`, si l'ordre en demande une.
+var goods: int = Goods.NONE
 
 
 static func create(
@@ -33,6 +35,7 @@ func to_dict() -> Dictionary:
 		"ship_ids": PackedInt64Array(ship_ids),
 		"target": target,
 		"target_id": target_id,
+		"goods": goods,
 	}
 
 
@@ -43,6 +46,8 @@ static func from_dict(data: Dictionary) -> Order:
 		return null
 	if not (data.get("target") is Vector2 and data.get("target_id") is int):
 		return null
+	if not data.get("goods") is int:
+		return null
 	var ids: PackedInt64Array = data["ship_ids"]
 	var point: Vector2 = data["target"]
 	if ids.size() > MAX_SHIPS or not point.is_finite():
@@ -52,4 +57,5 @@ static func from_dict(data: Dictionary) -> Order:
 	order.ship_ids.assign(Array(ids))
 	order.target = point
 	order.target_id = data["target_id"]
+	order.goods = data["goods"]
 	return order

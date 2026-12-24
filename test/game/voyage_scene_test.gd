@@ -7,7 +7,7 @@ func test_player_picks_the_return_point_on_the_map() -> void:
 	var simulation := Simulation.new(
 		MatchConfig.create([Faction.FRENCH], [Vector2(map.europe_edge_x(), 0)], 1000, map)
 	)
-	simulation._state.ships[1].has_cargo = true
+	simulation._state.ships[1].cargo = Goods.FURS
 	simulation.advance(1.0)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)

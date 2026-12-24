@@ -51,7 +51,7 @@ func test_each_level_makes_the_ship_faster() -> void:
 func test_merchant_learns_by_exporting_and_keeps_it_during_the_voyage() -> void:
 	var edge: float = SeaMap.open_sea().europe_edge_x()
 	var simulation: Simulation = _simulation(Vector2(edge - 30.0, 0), Vector2(0, 900))
-	_ship_state(simulation, FRENCH_SHIP).has_cargo = true
+	_ship_state(simulation, FRENCH_SHIP).cargo = Goods.FURS
 	_ship_state(simulation, FRENCH_SHIP).experience = _balance.ship_level_experience[0] - 1
 	simulation.submit(FRENCH_ID, MovementSystem.move_order([FRENCH_SHIP], Vector2(edge, 0)))
 	simulation.advance(5.0)

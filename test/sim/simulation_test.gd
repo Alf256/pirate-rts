@@ -51,6 +51,7 @@ func test_malformed_order_data_is_rejected(
 		["target", Vector2(NAN, 0)],
 		["target", Vector2(INF, 0)],
 		["target_id", null],
+		["goods", "or"],
 	]
 ) -> void:
 	var data: Dictionary = MovementSystem.move_order([1], Vector2.ONE).to_dict()

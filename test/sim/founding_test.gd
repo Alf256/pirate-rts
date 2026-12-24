@@ -12,7 +12,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
-	var map: SeaMap = SeaMap.open_sea()
+	var map: SeaMap = TestMaps.open_sea_with([Goods.GOLD], [SITE])
 	map.port_sites = [SITE, OTHER_SITE]
 	_simulation = Simulation.new(
 		MatchConfig.create(
@@ -38,7 +38,7 @@ func test_ship_with_an_explorer_founds_a_port_in_the_expected_time() -> void:
 	var ports: Array[Port] = _view().own_ports()
 	assert_int(ports.size()).is_equal(2)
 	assert_vector(ports[1].position).is_equal(SITE)
-	assert_int(ports[1].stockpile).is_equal(0)
+	assert_int(ports[1].stock_of(Goods.GOLD)).is_equal(0)
 	assert_object(_site()).is_null()
 	assert_bool(_ship(FRENCH_ID).has_explorer).is_false()
 
@@ -50,7 +50,7 @@ func test_founded_merchant_port_produces_and_pirate_port_does_not(
 	_simulation.advance(30.0)
 	assert_int(_simulation.view_for(player_id).own_ports().size()).is_equal(2)
 	_simulation.advance(_balance.cargo_production_time)
-	assert_int(_simulation.view_for(player_id).own_ports()[1].stockpile).is_equal(stock)
+	assert_int(_simulation.view_for(player_id).own_ports()[1].stock_of(Goods.GOLD)).is_equal(stock)
 
 
 func test_the_first_to_start_reserves_the_site() -> void:

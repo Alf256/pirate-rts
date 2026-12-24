@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgflw4sy8mcs0"
-path="res://.godot/imported/spices.png-0d2776e4c9b34a8a0ea76c2a157d5c22.ctex"
+uid="uid://b60ywkd3gcivh"
+path="res://.godot/imported/rum.svg-07225516dccccb9dbcf32f4c87dee21b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/spices.png"
-dest_files=["res://.godot/imported/spices.png-0d2776e4c9b34a8a0ea76c2a157d5c22.ctex"]
+source_file="res://assets/hud/rum.svg"
+dest_files=["res://.godot/imported/rum.svg-07225516dccccb9dbcf32f4c87dee21b.ctex"]
 
 [params]
 
@@ -41,3 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

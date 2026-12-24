@@ -42,7 +42,7 @@ func test_exporting_the_last_cargo_ends_the_match() -> void:
 	_score(SPANISH_ID, 50)
 	_simulation.advance(1.0)
 	assert_bool(_simulation._state.is_over).is_false()
-	_simulation._state.ships[1].has_cargo = true
+	_simulation._state.ships[1].cargo = Goods.FURS
 	_simulation.advance(1.0)
 	for player_id: int in [FRENCH_ID, SPANISH_ID]:
 		var result: MatchEvent = _events(player_id, VictorySystem.MATCH_OVER)[0]

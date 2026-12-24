@@ -39,18 +39,22 @@ func test_absent_player_keeps_receiving_cargo_but_loads_nothing() -> void:
 	var balance := Balance.new()
 	var simulation := Simulation.new(
 		MatchConfig.create(
-			[Faction.FRENCH], [Vector2.ZERO], 1000, SeaMap.open_sea(), [Vector2(60, 0)]
+			[Faction.FRENCH],
+			[Vector2.ZERO],
+			1000,
+			TestMaps.open_sea_with([Goods.FURS], [Vector2(60, 0)]),
+			[Vector2(60, 0)]
 		),
 		balance
 	)
 	var port: Port = simulation.view_for(ABSENT_ID).own_ports()[0]
-	assert_str(
-		simulation.submit(ABSENT_ID, LoadingSystem.load_order([_ship(simulation).id], port.id))
-	).is_empty()
+	assert_str(simulation.submit(
+		ABSENT_ID, LoadingSystem.load_order([_ship(simulation).id], port.id, Goods.FURS)
+	)).is_empty()
 	simulation.set_absent(ABSENT_ID, true)
 	simulation.advance(balance.cargo_production_time + 1.0)
 	assert_bool(_ship(simulation).has_cargo).is_false()
-	assert_int(simulation.view_for(ABSENT_ID).own_ports()[0].stockpile).is_equal(
+	assert_int(simulation.view_for(ABSENT_ID).own_ports()[0].stock_of(Goods.FURS)).is_equal(
 		balance.starting_stockpile + 1
 	)
 

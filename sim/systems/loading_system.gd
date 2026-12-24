@@ -1,13 +1,15 @@
 class_name LoadingSystem
 extends GameSystem
-## Un navire envoyé charger rejoint son port, puis prend une cargaison. Si le
-## stock est vide, il attend la prochaine sur place.
+## Un navire envoyé charger rejoint son port, puis prend une cargaison de la
+## ressource demandée. S'il n'y en a plus, il attend la prochaine sur place.
 
 const LOAD: StringName = &"load"
 
 
-static func load_order(ship_ids: Array[int], port_id: int) -> Order:
-	return Order.create(LOAD, ship_ids, Vector2.ZERO, port_id)
+static func load_order(ship_ids: Array[int], port_id: int, goods: int) -> Order:
+	var order: Order = Order.create(LOAD, ship_ids, Vector2.ZERO, port_id)
+	order.goods = goods
+	return order
 
 
 func order_types() -> Array[StringName]:
@@ -23,6 +25,10 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port n'est pas à vous"
 	if not Faction.is_merchant(state.players[player_id].faction):
 		return "Les ports pirates ne produisent pas de cargaison"
+	if order.goods == Goods.WOOD:
+		return "Le bois ne s'exporte pas : il sert à construire"
+	if order.goods not in state.ports[order.target_id].offered_goods():
+		return "Ce port n'a pas cette ressource"
 	for ship_id: int in order.ship_ids:
 		if not state.ships[ship_id].has_cargo:
 			return ""
@@ -38,6 +44,7 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 			continue
 		ship.cancel_orders()
 		ship.loading_port_id = port.id
+		ship.loading_goods = order.goods
 		ship.has_destination = true
 		ship.destination = state.navigation.nearest_navigable(port.position)
 
@@ -51,7 +58,8 @@ func tick(state: Match, _delta: float) -> void:
 		if ship.position.distance_to(port.position) > state.balance.port_loading_range:
 			continue
 		ship.has_destination = false
-		if port.stockpile > 0:
-			port.stockpile -= 1
-			ship.has_cargo = true
+		if port.stock_of(ship.loading_goods) > 0:
+			port.take_goods(ship.loading_goods)
+			ship.cargo = ship.loading_goods
 			ship.loading_port_id = 0
+			ship.loading_goods = Goods.NONE

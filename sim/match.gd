@@ -59,6 +59,10 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.owner_id = owner_id
 	port.position = position
 	port.production_time_left = balance.cargo_production_time
+	for deposit: Deposit in map.deposits_within(position, balance.harvest_range):
+		if deposit.goods not in port.harvestable:
+			port.harvestable.append(deposit.goods)
+	port.harvestable.sort()
 	ports[port.id] = port
 	return port
 

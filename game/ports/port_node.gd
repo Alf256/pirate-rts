@@ -7,11 +7,11 @@ const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _max_stockpile: int = Balance.new().max_stockpile
-var _goods := GoodsIcon.new(37.0, 11.0)
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
 @onready var _label: Label3D = $Label
+@onready var _stock: StockDisplay = $Stock
 @onready var _build_label: Label3D = $BuildLabel
 @onready var _ring: Node3D = $SelectionRing
 @onready var _cannon_ring: RangeRing = $CannonRing
@@ -19,8 +19,6 @@ var _goods := GoodsIcon.new(37.0, 11.0)
 
 
 func _ready() -> void:
-	_goods.hide()
-	add_child(_goods)
 	var balance := Balance.new()
 	_cannon_ring.show_range(balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(balance.port_repair_range, REPAIR_COLOR)
@@ -33,7 +31,6 @@ func set_enemy(is_enemy: bool) -> void:
 
 
 func set_faction(faction: int) -> void:
-	_goods.show_faction(faction)
 	_body.add_child(FactionModels.create(FactionModels.PORTS[faction]))
 
 
@@ -43,14 +40,19 @@ func face(direction: Vector2) -> void:
 
 
 func show_stockpile(port: Port) -> void:
+	var total: int = 0
+	for goods: int in port.stockpile:
+		total += port.stock_of(goods)
 	for index: int in _crates.size():
-		(_crates[index] as Node3D).visible = index < port.stockpile
-	var progress: String = "stock plein"
-	if port.stockpile < _max_stockpile:
-		progress = "prochaine %s" % Countdown.text(port.production_time_left)
-	_label.text = "Cargaisons %d/%d\n%s" % [port.stockpile, _max_stockpile, progress]
+		(_crates[index] as Node3D).visible = index < total
+	_stock.show_stock(port, _max_stockpile)
+	var next: int = port.next_goods(_max_stockpile)
+	_label.text = "Stock plein"
+	if next != Goods.NONE:
+		_label.text = "%s dans %s" % [
+			GoodsNames.NAMES[next], Countdown.text(port.production_time_left)
+		]
 	_label.visible = true
-	_goods.show()
 
 
 func show_construction(port: Port) -> void:
