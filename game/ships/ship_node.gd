@@ -12,6 +12,7 @@ class Sample:
 
 
 var _samples: Array[Sample] = []
+var _goods := GoodsIcon.new(13.0, 6.0)
 
 @onready var _hull: MeshInstance3D = $Hull
 @onready var _bow: MeshInstance3D = $Bow
@@ -22,7 +23,12 @@ var _samples: Array[Sample] = []
 @onready var _boarding_bar: MeshInstance3D = $BoardingBar
 
 
+func _ready() -> void:
+	_cargo.add_child(_goods)
+
+
 func set_faction(faction: int) -> void:
+	_goods.show_faction(faction)
 	var hull_material := StandardMaterial3D.new()
 	hull_material.albedo_color = FactionColors.HULL[faction]
 	_hull.material_override = hull_material
