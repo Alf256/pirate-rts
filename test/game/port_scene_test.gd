@@ -33,6 +33,39 @@ func test_right_click_on_the_port_loads_a_cargo() -> void:
 	assert_str(label.text).contains("0/%d" % balance.max_stockpile)
 
 
+func test_left_click_on_the_port_builds_then_cancels() -> void:
+	var balance := Balance.new()
+	var host := MatchHost.new(Simulation.new(MatchConfig.create(
+		[Faction.PIRATE],
+		[Vector2(20, 20)],
+		balance.target_score,
+		SeaMap.open_sea(),
+		[Vector2.ZERO]
+	), balance))
+	var client := LocalMatchClient.new(host, 1)
+	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	scene.setup(client, SeaMap.open_sea())
+	var root: Node = auto_free(Node.new())
+	for node: Node in [client, scene, host]:
+		root.add_child(node)
+	add_child(root)
+	await await_millis(200)
+
+	var panel: PortPanel = scene.get_node("Interface/PortPanel")
+	var port: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(2)
+	assert_bool(panel.visible).is_false()
+	_click(port, MOUSE_BUTTON_LEFT)
+	assert_bool(panel.visible).is_true()
+	(panel.get_node("Content/Build") as Button).pressed.emit()
+	await await_millis(200)
+	var label: Label3D = port.get_node("BuildLabel")
+	assert_bool(label.visible).is_true()
+	assert_str(label.text).contains("1:30")
+	(panel.get_node("Content/Cancel") as Button).pressed.emit()
+	await await_millis(200)
+	assert_bool(label.visible).is_false()
+
+
 func _click(target: Node3D, button: MouseButton) -> void:
 	var viewport: Viewport = target.get_viewport()
 	for pressed: bool in [true, false]:

@@ -7,6 +7,7 @@ static func create_all() -> Array[GameSystem]:
 	return [
 		StartSystem.new(),
 		ProductionSystem.new(),
+		ConstructionSystem.new(),
 		AttackSystem.new(),
 		BoardingSystem.new(),
 		LoadingSystem.new(),

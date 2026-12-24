@@ -67,8 +67,12 @@ func fleet_size(player_id: int) -> int:
 	return count
 
 
+## Un navire en construction réserve sa place, mais ne fait pas partie de la flotte.
 func has_fleet_room(player_id: int) -> bool:
-	return fleet_size(player_id) < players[player_id].max_ships
+	var places_used: int = fleet_size(player_id)
+	for port: Port in ports.values():
+		places_used += int(port.owner_id == player_id and port.is_building())
+	return places_used < players[player_id].max_ships
 
 
 ## Identifiant unique dans la partie, commun aux navires, ports et emplacements.

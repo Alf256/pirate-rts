@@ -86,6 +86,18 @@ func fleet_size() -> int:
 	return own_ships().size() + voyages.size()
 
 
+## Places prises dans la limite de flotte, constructions comprises.
+func fleet_places_used() -> int:
+	var building: Array[Port] = own_ports().filter(
+		func(port: Port) -> bool: return port.is_building()
+	)
+	return fleet_size() + building.size()
+
+
+func has_fleet_room() -> bool:
+	return fleet_places_used() < players[player_id].max_ships
+
+
 func own_ports() -> Array[Port]:
 	var own: Array[Port] = []
 	for port: Port in ports.values():

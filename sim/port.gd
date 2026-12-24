@@ -9,14 +9,21 @@ var position: Vector2
 var stockpile: int = 0
 ## Secondes avant la prochaine cargaison. Ne bouge pas quand rien n'est produit.
 var production_time_left: float = 0.0
+## Secondes avant la fin du navire en construction, ou 0.
+var build_time_left: float = 0.0
 
 
-## Un adversaire voit le port, pas son stock.
+func is_building() -> bool:
+	return build_time_left > 0.0
+
+
+## Un adversaire voit le port, pas son stock ni sa construction.
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {"id": id, "owner_id": owner_id, "position": position}
 	if for_owner:
 		data["stockpile"] = stockpile
 		data["production_time_left"] = production_time_left
+		data["build_time_left"] = build_time_left
 	return data
 
 
@@ -27,4 +34,5 @@ static func from_dict(data: Dictionary) -> Port:
 	port.position = data["position"]
 	port.stockpile = data.get("stockpile", 0)
 	port.production_time_left = data.get("production_time_left", 0.0)
+	port.build_time_left = data.get("build_time_left", 0.0)
 	return port
