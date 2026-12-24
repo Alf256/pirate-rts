@@ -1,9 +1,21 @@
 shader_type spatial;
-// Eau turquoise près des côtes, sombre au large, écume qui avance sur les plages.
+// Houle qui avance et déferle, turquoise près des côtes et sombre au large. Les vagues sont une
+// boucle d'images calculées d'avance, relue à trois tailles pour qu'on ne la voie pas se répéter.
+
+// Mêmes valeurs que tools/models/sea_textures.py.
+const float FRAMES = 32.0;
+const float LOOP = 8.0;
+const float TILE = 72.0;
+const float SLOPE = 3.125;
+const float STILL = 0.455;
 
 uniform sampler2D shore : filter_linear, repeat_disable, hint_default_white;
 uniform sampler2D noise : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D waves : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ripples : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+// Rouge et vert : pente. Bleu : hauteur. Transparence : écume des crêtes.
+uniform sampler2DArray waves : filter_linear_mipmap_anisotropic, repeat_enable;
+// Rouge : dentelle d'écume. Vert : bulles. Bleu : lumière au fond de l'eau.
+uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
 // Origine et taille, sur la carte, de l'image des côtes.
 uniform vec4 shore_area = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float shore_reach = 45.0;
@@ -11,12 +23,26 @@ uniform float shore_cell = 4.0;
 uniform vec3 deep : source_color;
 uniform vec3 middle : source_color;
 uniform vec3 shallow : source_color;
+uniform vec3 crest : source_color;
 uniform vec3 foam : source_color;
 
 varying vec2 place;
 
 void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+}
+
+// Pente, hauteur et écume d'une houle `size` fois plus grande que l'image, tournée de `turn`.
+vec4 swell(vec2 point, float size, float turn, float time) {
+	mat2 spin = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn)));
+	vec2 at = spin * point / (TILE * size);
+	float frame = fract(time / LOOP) * FRAMES;
+	vec4 wave = mix(
+		texture(waves, vec3(at, floor(frame))),
+		texture(waves, vec3(at, mod(floor(frame) + 1.0, FRAMES))),
+		fract(frame)
+	);
+	return vec4((wave.xy - 0.5) * SLOPE * spin, (wave.z - STILL) * 7.0, wave.w);
 }
 
 void fragment() {
@@ -26,40 +52,74 @@ void fragment() {
 	vec2 at = (place - shore_area.xy + shore_cell * 0.5) / shore_area.zw;
 	float away = texture(shore, at).r * shore_reach;
 
+	// La houle s'apaise sur les hauts-fonds, et varie d'un coin de mer à l'autre.
+	float open = mix(0.3, 1.0, smoothstep(3.0, 26.0, away)) * mix(0.7, 1.25, broad.r);
+	vec4 main_swell = swell(place, 1.0, 0.0, TIME);
+	vec4 cross_swell = swell(place + 31.0, 0.43, 0.9, TIME * 1.5);
+	vec4 ground_swell = swell(place - 17.0, 2.7, -0.45, TIME * 0.62);
+	float height = (main_swell.z * 0.6 + cross_swell.z * 0.22 + ground_swell.z * 0.42) * open;
+	vec2 slope = (main_swell.xy * 0.6 + cross_swell.xy * 0.42 + ground_swell.xy * 0.25) * open;
+
 	float depth = away + (broad.g - 0.5) * 9.0 * smoothstep(3.0, 14.0, away);
 	vec3 color = mix(shallow, middle, smoothstep(2.0, 13.0, depth));
 	color = mix(color, deep, smoothstep(10.0, 30.0, depth));
-	// Variation douce de l'eau au large et bancs de sable sous les hauts-fonds.
-	float shelf = 1.0 - smoothstep(2.0, 11.0, depth);
-	color *= (0.87 + 0.26 * broad.r) * mix(1.0, 0.92 + 0.15 * fine.g, shelf);
+	color *= 0.86 + 0.28 * broad.r;
+	// Creux sombres, crêtes traversées par la lumière.
+	color *= 1.0 + clamp(height, -1.2, 1.0) * 0.3;
+	color = mix(color, crest, smoothstep(0.35, 1.7, height + slope.x * 0.35) * 0.55);
+	// Reflets mouvants sur les fonds clairs.
+	float shine = min(
+		texture(foam_map, place * 0.043 + slope * 0.05 + vec2(TIME * 0.011, TIME * 0.006)).b,
+		texture(foam_map, place * 0.057 - slope * 0.05 - vec2(TIME * 0.008, TIME * 0.012)).b
+	);
+	color += vec3(0.75, 0.85, 0.6) * smoothstep(0.2, 0.9, shine) * (1.0 - smoothstep(3.0, 17.0, depth)) * 0.16;
 
-	// Deux lignes d'écume : une au bord, une vague qui s'approche et s'efface.
-	float edge = away + (fine.r - 0.5) * 2.6;
-	float cycle = fract(TIME * 0.09 + broad.b * 2.0);
-	float coming = mix(7.5, 0.8, cycle);
+	// Moutons : l'écume naît sur la crête qui casse, puis se déchire derrière elle.
+	vec2 torn = place + slope * 0.7;
+	float lace = texture(foam_map, torn * 0.07 + vec2(TIME * 0.004, 0.0)).r;
+	float lace_near = texture(foam_map, torn.yx * 0.19 - vec2(0.0, TIME * 0.006)).r;
+	float bubbles = texture(foam_map, torn * 0.16).g;
+	float web = max(lace, lace_near * 0.8) * 0.75 + bubbles * 0.35;
+	float breaking = max(main_swell.w * smoothstep(-0.1, 0.9, height), cross_swell.w * 0.55 * smoothstep(0.1, 1.0, height));
+	breaking *= open * smoothstep(0.32, 0.62, broad.b * 0.6 + broad.g * 0.4 + 0.08);
+	float line = smoothstep(0.5, 0.8, breaking + (web - 0.5) * 0.7);
+	line = max(line, smoothstep(0.75, 1.25, breaking * 1.1 + web * 0.75) * 0.45);
+
+	// Vagues qui roulent vers la plage : un front épais, une traîne de dentelle derrière.
+	// Chaque rouleau ne couvre qu'un morceau de côte.
+	float bend = texture(noise, place * 0.009).r - 0.5;
+	float edge = away + bend * 5.0 + (fine.r - 0.5) * 0.9 + height * 0.25;
+	float surf = 0.0;
+	for (int i = 0; i < 2; i++) {
+		float cycle = fract(TIME * 0.11 + broad.r * 1.5 + float(i) * 0.5);
+		float coming = mix(12.0, 0.6, cycle);
+		float behind = edge - coming;
+		float patches = texture(noise, place * 0.0065 + float(i) * 0.37 + floor(TIME * 0.11 + broad.r * 1.5 + float(i) * 0.5) * 0.21).g;
+		float strength = smoothstep(0.05, 0.5, cycle) * (1.0 - smoothstep(0.86, 1.0, cycle));
+		strength *= smoothstep(0.42, 0.56, patches);
+		float front = smoothstep(-0.3, 0.05, behind) * (1.0 - smoothstep(0.15, 0.5 + 0.9 * cycle, behind));
+		float trail = step(0.0, behind) * exp(-behind / (0.5 + 1.3 * cycle)) * smoothstep(0.45, 0.85, web);
+		surf = max(surf, max(front * smoothstep(0.25, 0.6, web + cycle * 0.35), trail * 0.7) * strength);
+		// Le flanc de la vague, juste devant l'écume, prend l'ombre.
+		color *= 1.0 - 0.2 * strength * smoothstep(-1.6, -0.3, behind) * (1.0 - smoothstep(-0.3, 0.1, behind));
+	}
 	// Le ressac lui-même est dessiné sur la plage, par le sol.
-	float line = (1.0 - smoothstep(0.2, 1.6, edge)) * smoothstep(0.35, 0.65, fine.b) * 0.8;
-	line = max(line, (1.0 - smoothstep(0.1, 0.65, abs(edge - coming))) * sin(cycle * PI) * 0.75);
-	line = clamp(line * (0.55 + 0.9 * fine.b), 0.0, 1.0);
-	// Vue de près, l'écume se déchire en dentelle ; de loin, ce grain s'efface.
-	float lace = texture(noise, place * 0.13 + vec2(TIME * 0.011, TIME * 0.008)).r * 0.55
-		+ texture(noise, place * 0.37 - vec2(TIME * 0.013, TIME * 0.009)).g * 0.45;
-	line = smoothstep(0.12, 1.15, line * 1.3 + (lace - 0.5) * 2.4 * smoothstep(0.0, 0.35, line));
+	surf = max(surf, (1.0 - smoothstep(0.2, 1.7, away + (fine.r - 0.5) * 2.4)) * smoothstep(0.4, 0.85, web + fine.b * 0.3));
+	line = clamp(max(line, surf), 0.0, 1.0);
 
 	// Terre au-delà de la carte, sans relief : une forêt sombre.
 	bool is_outside = any(lessThan(at, vec2(0.0))) || any(greaterThan(at, vec2(1.0)));
 	if (is_outside && away <= 0.0) {
 		color = vec3(0.13, 0.17, 0.06) * (0.6 + 0.8 * fine.g);
 		line = 0.0;
+		slope = vec2(0.0);
 	}
 
-	ALBEDO = mix(color, foam, line);
-	ROUGHNESS = mix(0.29 + 0.12 * broad.b + 0.07 * shelf, 0.88, line);
+	ALBEDO = mix(color, foam * (0.86 + 0.2 * bubbles), line * 0.94);
+	ROUGHNESS = mix(0.24, 0.9, line);
 	SPECULAR = 0.5;
-	vec2 far_wave = texture(waves, place * 0.011 + vec2(TIME * 0.008, TIME * 0.003)).xy;
-	vec2 near_wave = texture(waves, place.yx * 0.027 - vec2(TIME * 0.011, TIME * 0.006)).xy;
-	vec2 ripple = texture(waves, place * 0.12 + vec2(-TIME * 0.02, TIME * 0.026)).xy - 0.5;
-	vec2 tilt = (far_wave + near_wave - 1.0) * 0.40 + ripple * 0.20;
-	tilt *= mix(1.0, 0.65, shelf);
-	NORMAL = normalize((VIEW_MATRIX * vec4(tilt.x, 1.0, tilt.y, 0.0)).xyz);
+	vec2 ripple = texture(ripples, place * 0.12 + vec2(-TIME * 0.02, TIME * 0.026)).xy - 0.5;
+	ripple += texture(ripples, place.yx * 0.31 + vec2(TIME * 0.05, -TIME * 0.041)).xy - 0.5;
+	vec2 tilt = slope * 0.62 + vec2(-ripple.x, ripple.y) * 0.3;
+	NORMAL = normalize((VIEW_MATRIX * vec4(-tilt.x, 1.0, -tilt.y, 0.0)).xyz);
 }

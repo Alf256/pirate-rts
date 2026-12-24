@@ -4,8 +4,8 @@ extends RefCounted
 ## turquoise et l'écume.
 
 ## Au-delà, l'eau est au plus profond.
-const REACH: float = 45.0
-const CELL_SIZE: float = IslandMesh.CELL_SIZE
+const REACH: float = Relief.SEA_REACH
+const CELL_SIZE: float = Relief.CELL_SIZE
 
 ## Partie de la carte couverte par l'image.
 var area: Rect2
@@ -14,12 +14,16 @@ var _image: Image
 
 
 func _init(bounds: Rect2) -> void:
-	area = bounds.grow(REACH)
-	area.position = area.position.snapped(Vector2.ONE * CELL_SIZE)
-	var cells := Vector2i((area.size / CELL_SIZE).ceil())
-	area.size = Vector2(cells) * CELL_SIZE
+	area = Relief.sea_around(bounds)
+	var cells := Vector2i(area.size / CELL_SIZE)
 	_image = Image.create_empty(cells.x, cells.y, false, Image.FORMAT_RF)
 	_image.fill(Color.WHITE)
+
+
+func add_island(relief: Relief) -> void:
+	var distances: Dictionary[Vector2, float] = relief.shore_distances()
+	for point: Vector2 in distances:
+		add(point, distances[point])
 
 
 ## `distance` est négative à l'intérieur des terres.

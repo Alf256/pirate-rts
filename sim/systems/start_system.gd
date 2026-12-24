@@ -11,7 +11,10 @@ func setup(state: Match, config: MatchConfig) -> void:
 		ship.has_explorer = true
 	for index: int in config.factions.size():
 		var port: Port = state.add_port(index + 1, config.start_ports[index])
-		port.cleared_plots = state.balance.starting_plots
+		if state.balance.starting_clearing > 0.0:
+			WoodcuttingSystem.fell(
+				state, state.map.forest().near(port.position, state.balance.starting_clearing)
+			)
 		if Faction.is_merchant(config.factions[index]) and not port.harvestable.is_empty():
 			port.stockpile[port.harvestable[0]] = state.balance.starting_stockpile
 		if state.balance.starting_reserve > 0:

@@ -13,11 +13,17 @@ class Sample:
 
 ## De l'eau au bout des mâts, dans le jeu.
 const MODEL_HEIGHT: float = 4.5
+## Bercé par la houle : roulis, tangage et montée, en radians et en unités de carte.
+const ROLL: float = 0.055
+const PITCH: float = 0.035
+const HEAVE: float = 0.05
 
 var _samples: Array[Sample] = []
 var _goods := GoodsIcon.new(17.0, 6.0)
 var _model: Node3D
 var _shown_time: float = 0.0
+## Pour que deux navires ne se balancent pas ensemble.
+var _swing: float = randf() * TAU
 
 @onready var _wake: Wake = $Wake
 @onready var _cargo: Node3D = $Cargo
@@ -120,3 +126,12 @@ func show_at(time: float) -> void:
 func _show(map_position: Vector2, heading: float) -> void:
 	position = MapSpace.to_scene(map_position)
 	rotation.y = MapSpace.to_yaw(heading)
+	_rock()
+
+
+func _rock() -> void:
+	if _model == null:
+		return
+	var beat: float = _shown_time * 1.5 + _swing
+	_model.rotation = Vector3(sin(beat * 0.8) * ROLL, 0.0, sin(beat) * PITCH)
+	_model.position.y = sin(beat + 0.9) * HEAVE

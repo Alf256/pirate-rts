@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://25ey30v1khs"
-path="res://.godot/imported/deposit_wood.glb-8c2d229b953fd3923406094f1df02757.scn"
+uid="uid://buvo1ucsjwhf3"
+path="res://.godot/imported/fish.glb-cd3af0c5f51af6d4ca8645bf83298421.scn"
 
 [deps]
 
-source_file="res://assets/models/deposit_wood.glb"
-dest_files=["res://.godot/imported/deposit_wood.glb-8c2d229b953fd3923406094f1df02757.scn"]
+source_file="res://assets/models/fish.glb"
+dest_files=["res://.godot/imported/fish.glb-cd3af0c5f51af6d4ca8645bf83298421.scn"]
 
 [params]
 

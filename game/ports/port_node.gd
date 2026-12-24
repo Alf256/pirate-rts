@@ -8,31 +8,12 @@ const MODEL_HEIGHT: float = 5.5
 const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
-## Places de chaque bâtiment autour du port, où +X regarde la mer.
-const BUILDING_PLACES: Dictionary[int, Array] = {
-	Building.WAREHOUSE: [Vector3(-3.6, 0, 9.0)],
-	Building.SHIPYARD: [Vector3(-2.6, 0, -9.0)],
-	Building.TOWER: [Vector3(-9.8, 0, 0)],
-	Building.HOUSE: [Vector3(-9.4, 0, 8.4), Vector3(-9.0, 0, -8.6)],
-}
-
-const STUMP: PackedScene = preload("res://assets/models/stump.glb")
-## Une souche et sa hache par terrain libre, côté terre.
-const STUMP_PLACES: Array[Vector3] = [
-	Vector3(-9.0, 0, 8.5), Vector3(-9.0, 0, -8.5), Vector3(-14.0, 0, 0),
-	Vector3(-14.0, 0, 6.5), Vector3(-14.0, 0, -6.5),
-]
-
-## Place de ceux qui bâtissent, côté terre du chantier.
-const WORKERS_PLACE: Vector3 = Vector3(-3.0, 0, 0)
-
 var _balance := Balance.new()
 var _faction: int
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
 var _models: Array[Node3D] = []
 var _ground: Callable
-var _stumps: Array[Node3D] = []
 ## Chantier de chaque unité de colons qui bâtit.
 var _sites: Dictionary[int, Node3D] = {}
 
@@ -67,21 +48,19 @@ func set_faction(faction: int) -> void:
 	TownLife.animate(model, faction)
 
 
-func show_buildings(buildings: Array[int]) -> void:
-	for index: int in range(_buildings.size(), buildings.size()):
-		var building: int = buildings[index]
-		var copy: int = _buildings.count(building)
-		var model: Node3D = FactionModels.create(
-			FactionModels.building_scene(building, _faction, copy)
-		)
-		model.position = BUILDING_PLACES[building][copy]
-		_body.add_child(model)
-		TownLife.animate(model, _faction)
-		if building == Building.HOUSE:
-			# Sans fondations : elle suit le terrain.
-			_stand_on_ground(model)
-		_buildings.append(building)
-		_models.append(model)
+func building_count() -> int:
+	return _buildings.size()
+
+
+## `place` : point de la carte.
+func add_building(building: int, place: Vector2, yaw: float) -> void:
+	var model: Node3D = FactionModels.create(
+		FactionModels.building_scene(building, _faction, _buildings.count(building))
+	)
+	_add_to_town(model, place, yaw)
+	TownLife.animate(model, _faction)
+	_buildings.append(building)
+	_models.append(model)
 
 
 func building_model(building: int) -> Node3D:
@@ -94,73 +73,31 @@ func building_model(building: int) -> Node3D:
 func face(direction: Vector2, ground: Callable) -> void:
 	_body.rotation.y = MapSpace.to_yaw(direction.angle())
 	_ground = ground
-	for place: Vector3 in STUMP_PLACES:
-		var stump: Node3D = FactionModels.create(STUMP)
-		stump.position = place
-		stump.visible = false
-		_body.add_child(stump)
-		_stand_on_ground(stump)
-		_stumps.append(stump)
 
 
-## Les maisons prennent les premières places, les souches se décalent. Un chantier
-## occupe déjà son terrain.
-func show_free_plots(count: int) -> void:
-	count -= _sites.size()
-	var houses: int = _buildings.count(Building.HOUSE) + _planned(Building.HOUSE)
-	for index: int in _stumps.size():
-		_stumps[index].visible = index >= houses and index < houses + count
+## Échafaudage de l'unité de colons `settlers_id`.
+func add_worksite(settlers_id: int, place: Vector2, yaw: float) -> void:
+	_sites[settlers_id] = FactionModels.create(FactionModels.BUILDING_SITE)
+	_add_to_town(_sites[settlers_id], place, yaw)
 
 
-## Un échafaudage à la place de chaque bâtiment en travaux.
-func show_worksites(settlers: Array[Settlers]) -> void:
-	var building: Array[int] = []
-	for unit: Settlers in settlers:
-		if not unit.is_building() or unit.is_travelling():
-			continue
-		building.append(unit.id)
-		if _sites.has(unit.id):
-			continue
-		var site: Node3D = FactionModels.create(FactionModels.BUILDING_SITE)
-		var copy: int = _buildings.count(unit.building) + _planned(unit.building)
-		site.position = BUILDING_PLACES[unit.building][copy]
-		site.set_meta(&"building", unit.building)
-		_body.add_child(site)
-		_stand_on_ground(site)
-		_sites[unit.id] = site
-	for settlers_id: int in _sites.keys():
-		if not building.has(settlers_id):
-			_sites[settlers_id].queue_free()
-			_sites.erase(settlers_id)
+func has_worksite(settlers_id: int) -> bool:
+	return _sites.has(settlers_id)
 
 
-## Place des colons au travail, leur axe +X vers l'ouvrage : le chantier, ou la
-## lisière de la forêt à la distance `edge` du port.
-func worksite(settlers: Settlers, edge: float) -> Transform3D:
-	var center: Vector3
-	var place: Vector3
-	if _sites.has(settlers.id):
-		center = _sites[settlers.id].global_position
-		place = _body.to_global(_sites[settlers.id].position + WORKERS_PLACE)
-	else:
-		# Chaque unité défriche de son côté.
-		var spot: Vector3 = STUMP_PLACES[settlers.id % STUMP_PLACES.size()]
-		center = _body.to_global(spot.normalized() * (edge + 1.0) / ModelScale.PORT)
-		place = center.move_toward(global_position, 1.2)
-	place.y = maxf(_ground.call(Vector2(place.x, place.z)) as float, 0.0)
-	var direction := Vector2(center.x - place.x, center.z - place.z)
-	return Transform3D(Basis(Vector3.UP, MapSpace.to_yaw(direction.angle())), place)
+func remove_worksite(settlers_id: int) -> void:
+	if _sites.has(settlers_id):
+		_sites[settlers_id].queue_free()
+		_sites.erase(settlers_id)
 
 
-func _planned(building: int) -> int:
-	return _sites.values().filter(
-		func(site: Node3D) -> bool: return site.get_meta(&"building") == building
-	).size()
-
-
-func _stand_on_ground(model: Node3D) -> void:
-	var point := Vector2(model.global_position.x, model.global_position.z)
-	model.global_position.y = maxf(_ground.call(point) as float, 0.0)
+func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:
+	add_child(model)
+	model.scale = Vector3.ONE * ModelScale.PORT
+	model.rotation.y = yaw
+	model.global_position = MapSpace.to_scene(place) + (
+		Vector3.UP * maxf(_ground.call(place) as float, 0.0)
+	)
 
 
 func show_stockpile(port: Port, settlers: Array[Settlers], limit: int) -> void:

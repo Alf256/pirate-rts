@@ -7,6 +7,7 @@ const SHADER: Shader = preload("res://game/wildlife/animal.gdshader")
 const SURFACE_DETAIL: TextureLayered = preload("res://assets/models/surface_detail.webp")
 
 var _time: float = 0.0
+var _spray: SeaSpray
 
 
 ## `reach` : distance maximale entre un animal et le milieu du groupe.
@@ -18,8 +19,8 @@ func gather(model: PackedScene, count: int, reach: float, motion: Dictionary[Str
 	material.shader = SHADER
 	material.set_shader_parameter(&"palette", painted.albedo_texture)
 	material.set_shader_parameter(&"surface_detail", SURFACE_DETAIL)
-	# Marine mammals have skin, not fur.
-	if model.resource_path.ends_with("dolphin.glb") or model.resource_path.ends_with("whale.glb"):
+	# Marine animals use skin instead of the fur layer.
+	if model.resource_path.ends_with("dolphin.glb") or model.resource_path.ends_with("whale.glb") or model.resource_path.ends_with("fish.glb"):
 		material.set_shader_parameter(&"detail_layer", 8.0)
 	for parameter: StringName in motion:
 		material.set_shader_parameter(parameter, motion[parameter])
@@ -41,6 +42,13 @@ func gather(model: PackedScene, count: int, reach: float, motion: Dictionary[Str
 	_show_animals()
 
 
+## Pour les animaux marins : `most` gerbes d'eau au plus à la fois.
+func splash(most: int) -> void:
+	_spray = SeaSpray.new(most)
+	_spray.custom_aabb = custom_aabb
+	add_child(_spray)
+
+
 func _process(_delta: float) -> void:
 	_time = Time.get_ticks_msec() / 1000.0
 	_show_animals()
@@ -56,7 +64,14 @@ func pace(_index: int, _at: float) -> float:
 	return 1.0
 
 
+## Gerbes d'eau visibles à un instant donné, dans le repère du groupe.
+func bursts(_at: float) -> Array[SeaSpray.Burst]:
+	return []
+
+
 func _show_animals() -> void:
+	if _spray != null:
+		_spray.show_bursts(bursts(_time))
 	for index: int in multimesh.instance_count:
 		multimesh.set_instance_transform(index, pose(index, _time))
 		multimesh.set_instance_custom_data(index, Color(pace(index, _time), 0.0, 0.0))

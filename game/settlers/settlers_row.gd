@@ -67,8 +67,6 @@ func _describe(settlers: Settlers) -> String:
 		return "%s dans %s" % [
 			Building.NAMES[settlers.building], Countdown.text(settlers.building_time_left)
 		]
-	if settlers.is_clearing() and not settlers.is_travelling():
-		return "Terrain défriché dans %s" % Countdown.text(settlers.clearing_time_left)
 	if settlers.goods == Goods.NONE:
 		return "Rien à récolter ici"
 	if not settlers.is_travelling():
@@ -78,8 +76,6 @@ func _describe(settlers: Settlers) -> String:
 	]
 	if settlers.is_building():
 		text += ", puis %s" % Building.NAMES[settlers.building].to_lower()
-	elif settlers.is_clearing():
-		text += ", puis défrichage"
 	elif settlers.goods != settlers.trip_goods:
 		text += ", puis %s" % GoodsNames.NAMES[settlers.goods].to_lower()
 	return text

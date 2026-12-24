@@ -106,7 +106,6 @@ func test_clicking_the_bar_neither_orders_nor_selects() -> void:
 
 func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 	_state.ports[_port_id].stockpile = {Goods.WOOD: 9, Goods.GOLD: 9, Goods.FURS: 9}
-	_state.ports[_port_id].cleared_plots = Balance.new().max_plots()
 	var second := Settlers.new()
 	second.id = 90
 	second.owner_id = PLAYER_ID
@@ -118,12 +117,16 @@ func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 	var tower: ActionButton = (_bar.get_node("%PortActions") as PortActions).button_for(
 		BuildingSystem.ORDERS[Building.TOWER]
 	)
+	var builders: Array[int] = []
+	_bar.place_wanted.connect(func(building: int, settlers_id: int) -> void:
+		assert_int(building).is_equal(Building.TOWER)
+		builders.append(settlers_id)
+	)
 	tower.pressed.emit()
-	assert_int(_client.orders[-1].target_id).is_equal(units[0])
 	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
 	(settlers.row_for(units[1]).get_node("Name") as Button).pressed.emit()
 	tower.pressed.emit()
-	assert_int(_client.orders[-1].target_id).is_equal(units[1])
+	assert_array(builders).is_equal([units[0], units[1]])
 	_state.settlers[units[0]].building = Building.WAREHOUSE
 	_state.settlers[units[1]].building = Building.SHIPYARD
 	_show()

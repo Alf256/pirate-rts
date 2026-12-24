@@ -1,7 +1,7 @@
 class_name BuildingSystem
 extends GameSystem
-## Une unité de colons construit un bâtiment dans son port, au lieu de récolter.
-## Il lui faut un terrain défriché. Elle termine d'abord son trajet. L'effet commence à la fin du chantier.
+## Une unité de colons construit un bâtiment près de son port, à la place choisie
+## par le joueur, au lieu de récolter. L'effet commence à la fin du chantier.
 
 ## Un type d'ordre par bâtiment. La cible est l'unité de colons.
 const ORDERS: Dictionary[int, StringName] = {
@@ -15,8 +15,8 @@ const ORDERS: Dictionary[int, StringName] = {
 const TIME_MARGIN: float = 0.001
 
 
-static func build_order(settlers_id: int, building: int) -> Order:
-	return Order.create(ORDERS[building], [], Vector2.ZERO, settlers_id)
+static func build_order(settlers_id: int, building: int, place: Vector2) -> Order:
+	return Order.create(ORDERS[building], [], place, settlers_id)
 
 
 func order_types() -> Array[StringName]:
@@ -27,7 +27,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var settlers: Settlers = state.settlers.get(order.target_id)
 	if settlers == null or settlers.owner_id != player_id:
 		return "Ces colons ne sont pas à vous"
-	if settlers.is_busy():
+	if settlers.is_building():
 		return "Ces colons travaillent déjà"
 	var building: int = ORDERS.find_key(order.type)
 	var port: Port = state.ports[settlers.port_id]
@@ -39,18 +39,23 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		count += int(other.building == building)
 	if count >= limit:
 		return "Ce bâtiment est déjà en chantier"
-	if port.free_plots(state.settlers_of(port)) <= 0:
-		return "Il faut d'abord défricher un terrain"
 	var lacking: Dictionary[int, int] = Cost.missing(
 		state.ports_of(player_id), _cost(state, player_id, building)
 	)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	if not lacking.is_empty():
+		return "Il manque %s" % Cost.text(lacking)
+	return BuildingGround.rejection_for(
+		state.balance, state.map, state.felled, port.position,
+		port.taken_places(state.settlers_of(port)), building, order.target
+	)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var settlers: Settlers = state.settlers[order.target_id]
 	settlers.building = ORDERS.find_key(order.type)
+	settlers.building_place = order.target
 	settlers.building_time_left = state.balance.building_time
+	settlers.turn_back()
 	Cost.take(
 		state.ports_of(player_id, settlers.port_id), _cost(state, player_id, settlers.building)
 	)
@@ -60,9 +65,16 @@ func tick(state: Match, delta: float) -> void:
 	for settlers: Settlers in state.settlers.values():
 		if not settlers.is_building() or settlers.is_travelling():
 			continue
+		var site: Vector2 = settlers.building_place.move_toward(
+			state.ports[settlers.port_id].position, state.balance.building_radius
+		)
+		if not settlers.walk_to(site, state.balance.settlers_speed * delta):
+			continue
+		settlers.is_working = true
+		settlers.work_place = settlers.building_place
 		settlers.building_time_left -= delta
 		if settlers.building_time_left <= TIME_MARGIN:
-			state.ports[settlers.port_id].buildings.append(settlers.building)
+			state.ports[settlers.port_id].add_building(settlers.building, settlers.building_place)
 			settlers.building = Building.NONE
 			settlers.building_time_left = 0.0
 

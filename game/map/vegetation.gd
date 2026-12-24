@@ -1,24 +1,11 @@
 class_name Vegetation
 extends Node3D
 ## Arbres, plantes basses, rochers et falaises d'un carré de terre, selon son paysage. Un
-## carré hors de l'écran n'est pas dessiné. Les colons les coupent en défrichant
-## et sur leur passage. Purement visuel.
+## carré hors de l'écran n'est pas dessiné. Les arbres viennent de `Forest` et ne
+## tombent que sous la hache ; les colons écartent le reste sur leur passage.
 
-const TILE: float = 60.0
-## Écart moyen entre deux arbres de la forêt vierge, puis entre deux plantes basses.
-const TREE_SPACING: float = 1.75
+## Écart moyen entre deux plantes basses.
 const PLANT_SPACING: float = 1.5
-## Laissé libre au départ : juste la place du port, puis du gisement. Les colons
-## défrichent le reste.
-const CLEARING: float = 4.5
-const DEPOSIT_CLEARING: float = 5.0
-## Un troupeau tourne autour de son gisement.
-const HERD_CLEARING: float = Herd.OUTER_RADIUS + 1.0
-## Rien ne pousse au pied d'une falaise.
-const CLIFF_CLEARING: float = 2.5
-const LOWEST_GROUND: float = -0.6
-## Les arbres s'éclaircissent sur cette part d'humidité à la lisière.
-const FOREST_EDGE: float = 0.05
 
 const MATERIAL: ShaderMaterial = preload("res://assets/models/foliage.tres")
 const MODELS: Dictionary[StringName, PackedScene] = {
@@ -75,24 +62,7 @@ const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 	&"cliff_3": preload("res://assets/models/cliff_3_far.glb"),
 	&"cliff_4": preload("res://assets/models/cliff_4_far.glb"),
 }
-## Part des places occupées par chaque espèce ; le reste est vide.
-const TREES: Dictionary[int, Dictionary] = {
-	Landscape.Kind.BEACH: {
-		&"palm": 0.16, &"palm_leaning": 0.07, &"bush": 0.05, &"coast_rock": 0.012,
-		&"driftwood": 0.014,
-	},
-	Landscape.Kind.JUNGLE: {
-		&"jungle_tree": 0.29, &"fig": 0.2, &"island_tree": 0.18, &"kapok": 0.09, &"palm": 0.09,
-		&"mossy_rock": 0.018,
-	},
-	Landscape.Kind.MEADOW: {
-		&"jungle_tree": 0.11, &"island_tree": 0.11, &"palm": 0.11, &"fig": 0.05,
-		&"flower_bush": 0.05, &"bush": 0.07, &"rock": 0.008,
-	},
-	Landscape.Kind.SAVANNA: {&"acacia": 0.3, &"dry_bush": 0.16, &"rock": 0.018, &"crag": 0.004},
-	Landscape.Kind.MANGROVE: {&"mangrove": 0.62},
-	Landscape.Kind.CLIFF: {&"crag": 0.09, &"rock": 0.12, &"bush": 0.1},
-}
+## Part des places occupées par chaque plante basse ; le reste est vide.
 const PLANTS: Dictionary[int, Dictionary] = {
 	Landscape.Kind.BEACH: {&"grass": 0.16, &"bush": 0.05, &"agave": 0.02},
 	Landscape.Kind.JUNGLE: {
@@ -110,9 +80,14 @@ static var _far_meshes: Dictionary[StringName, Mesh] = {}
 
 var _low_plants: Array[MultiMeshInstance3D] = []
 var _tall_plants: Dictionary[MultiMeshInstance3D, StringName] = {}
-## Où se trouve chaque plante encore debout.
+## Où se trouve chaque plante encore debout. Les arbres sont à part.
 var _places: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
+## Rang dans la forêt de chaque arbre encore debout, dans l'ordre où il est dessiné.
+var _trees: Dictionary[MultiMeshInstance3D, PackedInt32Array] = {}
 var _tile: Rect2
+## Ses arbres ont tous un rang entre ces deux-là.
+var _first_tree: int = Forest.NO_TREE
+var _last_tree: int = Forest.NO_TREE
 
 
 ## À appeler avant `grow`.
@@ -124,48 +99,56 @@ static func load_models() -> void:
 			_far_meshes[model] = _mesh_of(FAR_MODELS[model])
 
 
-## Carrés de terre d'une île.
-static func tiles(island: IslandMesh) -> Array[Rect2]:
-	var found: Array[Rect2] = []
-	var area: Rect2 = island.area()
-	for column: int in ceili(area.size.x / TILE):
-		for row: int in ceili(area.size.y / TILE):
-			var tile := Rect2(
-				area.position + Vector2(column, row) * TILE, Vector2.ONE * TILE
-			).intersection(area)
-			if island.has_land(tile):
-				found.append(tile)
-	return found
-
-
-## Rien ne pousse à moins du rayon que `clearings` donne à chaque point.
-func grow(island: IslandMesh, tile: Rect2, clearings: Dictionary[Vector2, float]) -> void:
-	_tile = tile
+func grow(forest: Forest, grove: Forest.Grove) -> void:
+	_tile = grove.area
+	for model: StringName in grove.trees:
+		var ranks: PackedInt32Array = grove.trees[model]
+		var trees: MultiMeshInstance3D = _plant(
+			model, Array(ranks).map(func(tree: int) -> Transform3D: return forest.place_of(tree))
+		)
+		_places.erase(trees)
+		_trees[trees] = ranks.duplicate()
+		_first_tree = ranks[0] if _first_tree < 0 else mini(_first_tree, ranks[0])
+		_last_tree = maxi(_last_tree, ranks[-1])
+		_tall_plants[trees] = model
+	for model: StringName in grove.decor:
+		_tall_plants[_plant(model, grove.decor[model])] = model
 	var random := RandomNumberGenerator.new()
-	random.seed = hash(tile.position)
-	var near: Dictionary[Vector2, float] = _near(clearings, tile)
-	var trees: Dictionary[StringName, Array] = _sow(
-		island, tile, near, random, TREES, TREE_SPACING
-	)
-	for model: StringName in trees:
-		_tall_plants[_plant(model, trees[model])] = model
-	var plants: Dictionary[StringName, Array] = _sow(
-		island, tile, near, random, PLANTS, PLANT_SPACING
-	)
+	random.seed = hash(grove.area.end)
+	var plants: Dictionary[StringName, Array] = Forest.sow(grove, random, PLANTS, PLANT_SPACING)
 	for model: StringName in plants:
 		_low_plants.append(_plant(model, plants[model]))
-	var cliffs: Dictionary[StringName, Array] = Cliffs.places(island, tile, random)
-	for places: Array in cliffs.values():
-		for place: Transform3D in places:
-			clear(Vector2(place.origin.x, place.origin.z), CLIFF_CLEARING)
+	var cliffs: Dictionary[StringName, Array] = Cliffs.places(grove.relief, grove.area, random)
 	for model: StringName in cliffs:
 		var rocks: MultiMeshInstance3D = _plant(model, cliffs[model])
 		_tall_plants[rocks] = model
-		# On ne défriche pas une falaise.
+		# On n'écarte pas une falaise.
 		_places.erase(rocks)
 
 
-## Coupe tout ce qui pousse dans ce rayon.
+## Fait disparaître cet arbre. Renvoie faux s'il ne pousse pas ici.
+func fell(tree: int, is_seen: bool) -> bool:
+	if tree < _first_tree or tree > _last_tree:
+		return false
+	for trees: MultiMeshInstance3D in _trees:
+		var index: int = _trees[trees].find(tree)
+		if index < 0:
+			continue
+		var ranks: PackedInt32Array = _trees[trees]
+		var last: int = ranks.size() - 1
+		if is_seen:
+			var falling := FallingTree.new()
+			add_child(falling)
+			falling.fall(trees.multimesh.mesh, MATERIAL, trees.multimesh.get_instance_transform(index))
+		_uproot(trees, index, last)
+		ranks[index] = ranks[last]
+		ranks.resize(last)
+		_trees[trees] = ranks
+		return true
+	return false
+
+
+## Écarte tout ce qui pousse dans ce rayon, sauf les arbres.
 func clear(center: Vector2, radius: float) -> void:
 	if not _tile.grow(radius).has_point(center):
 		return
@@ -174,16 +157,19 @@ func clear(center: Vector2, radius: float) -> void:
 		var standing: int = places.size()
 		for index: int in range(standing - 1, -1, -1):
 			if places[index].distance_squared_to(center) < radius * radius:
-				# La dernière prend sa place : seules les premières sont dessinées.
 				standing -= 1
 				places[index] = places[standing]
-				plants.multimesh.set_instance_transform(
-					index, plants.multimesh.get_instance_transform(standing)
-				)
+				_uproot(plants, index, standing)
 		if standing < places.size():
 			places.resize(standing)
 			_places[plants] = places
-			plants.multimesh.visible_instance_count = standing
+
+
+## La dernière plante debout prend la place `index` : seules les premières sont
+## dessinées.
+static func _uproot(plants: MultiMeshInstance3D, index: int, last: int) -> void:
+	plants.multimesh.set_instance_transform(index, plants.multimesh.get_instance_transform(last))
+	plants.multimesh.visible_instance_count = last
 
 
 ## De loin, l'herbe et les fougères ne se distinguent plus, et une silhouette
@@ -195,75 +181,6 @@ func show_details(has_low_plants: bool, has_fine_trees: bool) -> void:
 		var model: StringName = _tall_plants[plants]
 		var is_simple: bool = not has_fine_trees and _far_meshes.has(model)
 		plants.multimesh.mesh = _far_meshes[model] if is_simple else _meshes[model]
-
-
-func _sow(
-	island: IslandMesh, tile: Rect2, clearings: Dictionary[Vector2, float],
-	random: RandomNumberGenerator, species: Dictionary[int, Dictionary], spacing: float
-) -> Dictionary[StringName, Array]:
-	var places: Dictionary[StringName, Array] = {}
-	var most_crowded: float = 0.0
-	for shares: Dictionary in species.values():
-		most_crowded = maxf(most_crowded, shares.values().reduce(
-			func(sum: float, share: float) -> float: return sum + share
-		))
-	for column: int in floori(tile.size.x / spacing):
-		for row: int in floori(tile.size.y / spacing):
-			var draw: float = random.randf()
-			if draw > most_crowded:
-				continue
-			# Une place par case, à un endroit au hasard : ni rangées, ni paquets.
-			var point: Vector2 = tile.position + spacing * Vector2(
-				column + random.randf(), row + random.randf()
-			)
-			var height: float = island.height_at(point)
-			if height < LOWEST_GROUND:
-				continue
-			var kind: Landscape.Kind = Landscape.kind_at(point, height, island.slope_at(point))
-			if kind == Landscape.Kind.JUNGLE:
-				draw /= smoothstep(
-					-0.2, 1.0,
-					(Landscape.moisture(point) - Landscape.JUNGLE_MOISTURE) / FOREST_EDGE
-				)
-			var model: StringName = _pick(species[kind], draw)
-			if model.is_empty() or _is_inside(point, clearings):
-				continue
-			var turn := Basis(Vector3.UP, random.randf() * TAU).scaled(
-				Vector3.ONE * random.randf_range(0.8, 1.25)
-			)
-			places.get_or_add(model, []).append(
-				Transform3D(turn, Vector3(point.x, height, point.y))
-			)
-	return places
-
-
-static func _pick(shares: Dictionary, draw: float) -> StringName:
-	for model: StringName in shares:
-		draw -= shares[model]
-		if draw < 0.0:
-			return model
-	return &""
-
-
-## Celles qui touchent ce carré : inutile de comparer chaque plante à toute la carte.
-static func _near(
-	clearings: Dictionary[Vector2, float], tile: Rect2
-) -> Dictionary[Vector2, float]:
-	var near: Dictionary[Vector2, float] = {}
-	for clearing: Vector2 in clearings:
-		if tile.grow(clearings[clearing] * 1.45).has_point(clearing):
-			near[clearing] = clearings[clearing]
-	return near
-
-
-## La lisière est irrégulière, mais jamais plus proche que le rayon demandé.
-static func _is_inside(point: Vector2, clearings: Dictionary[Vector2, float]) -> bool:
-	for clearing: Vector2 in clearings:
-		var radius: float = clearings[clearing]
-		var distance: float = point.distance_to(clearing)
-		if distance < radius * 1.45 and distance < radius * (1.0 + Landscape.ripple(point)):
-			return true
-	return false
 
 
 func _plant(model: StringName, places: Array) -> MultiMeshInstance3D:

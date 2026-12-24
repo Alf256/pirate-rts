@@ -19,13 +19,31 @@ var goods: int = Goods.NONE
 var trip_goods: int = Goods.NONE
 ## Secondes avant de rapporter cette ressource.
 var time_left: float = 0.0
-## Bâtiment à construire, une valeur de `Building`, et secondes de travail restantes.
+## Bâtiment à construire, une valeur de `Building`, sa place et secondes de travail
+## restantes.
 var building: int = Building.NONE
+var building_place: Vector2
 var building_time_left: float = 0.0
-## Secondes de travail restantes pour défricher un terrain, ou 0.
-var clearing_time_left: float = 0.0
-## Gisement du trajet en cours. Reste chez l'hôte.
-var deposit_position: Vector2
+## Encore à l'aller : rien n'est récolté, un nouvel ordre est suivi aussitôt.
+var is_outbound: bool = false
+## Arbres à abattre pendant ce trajet, dans l'ordre.
+var trees: PackedInt32Array = []
+## Au travail sur place, tournés vers `work_place`. Visible par tous.
+var is_working: bool = false
+var work_place: Vector2
+
+# Reste chez l'hôte :
+## Là où le joueur veut abattre des arbres, d'abord autour du port.
+var aim: Vector2
+## Le joueur vient de désigner un arbre : ils partent quoi qu'il arrive.
+var is_sent: bool = false
+## Trajet en cours : départ, arrêts, ouvrage de chaque arrêt, et durées en secondes.
+var _from: Vector2
+var _stops: PackedVector2Array = []
+var _works: PackedVector2Array = []
+var _walk_out: float = 0.0
+var _stay: float = 0.0
+var _walk_back: float = 0.0
 
 
 func is_travelling() -> bool:
@@ -36,13 +54,70 @@ func is_building() -> bool:
 	return building != Building.NONE
 
 
-func is_clearing() -> bool:
-	return clearing_time_left > 0.0
+## Abandonne un trajet où rien n'est encore récolté.
+func turn_back() -> void:
+	if is_outbound:
+		end_trip()
 
 
-## Bâtit ou défriche : ne récolte pas et n'accepte pas d'autre travail.
-func is_busy() -> bool:
-	return is_building() or is_clearing()
+## Part de là où ils sont, travaille en tout `stay` secondes à ces ouvrages, à
+## `arm_length` de chacun, puis rentre.
+func start_trip(
+	works: PackedVector2Array, arm_length: float, home: Vector2, speed: float, stay: float
+) -> void:
+	trip_goods = goods
+	_from = position
+	_works = works
+	_stops.clear()
+	for work: Vector2 in works:
+		_stops.append(work.move_toward(home, arm_length))
+	_walk_out = position.distance_to(_stops[0]) / speed
+	_walk_back = home.distance_to(_stops[-1]) / speed
+	_stay = maxf(stay, 0.0)
+	time_left = _walk_out + _stay + _walk_back
+	is_outbound = true
+
+
+## Met à jour la position et ce qu'ils portent, selon le temps restant.
+func follow_trip(home: Vector2) -> void:
+	is_working = false
+	is_outbound = time_left > _stay + _walk_back
+	if is_outbound:
+		var walked: float = _walk_out + _stay + _walk_back - time_left
+		position = _from.lerp(_stops[0], walked / _walk_out)
+	elif time_left > _walk_back:
+		var stop: int = mini(stops_done(), _stops.size() - 1)
+		position = _stops[stop]
+		work_place = _works[stop]
+		is_working = true
+	else:
+		carried = trip_goods
+		position = home if _walk_back == 0.0 else home.lerp(_stops[-1], time_left / _walk_back)
+
+
+## Arrêts où le travail est fini.
+func stops_done() -> int:
+	if is_outbound:
+		return 0
+	if time_left <= _walk_back or _stay == 0.0:
+		return _stops.size()
+	return floori((_stay + _walk_back - time_left) / _stay * _stops.size() + 0.0001)
+
+
+func end_trip() -> void:
+	trip_goods = Goods.NONE
+	carried = Goods.NONE
+	time_left = 0.0
+	trees.clear()
+	is_outbound = false
+	is_working = false
+
+
+## Renvoie vrai une fois arrivés.
+func walk_to(place: Vector2, distance: float) -> bool:
+	position = position.move_toward(place, distance)
+	is_working = false
+	return position == place
 
 
 func gain_experience(balance: Balance) -> void:
@@ -55,6 +130,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "port_id": port_id,
 		"position": position, "carried": carried,
+		"is_working": is_working, "work_place": work_place,
 	}
 	if for_owner:
 		data["experience"] = experience
@@ -63,8 +139,10 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["trip_goods"] = trip_goods
 		data["time_left"] = time_left
 		data["building"] = building
+		data["building_place"] = building_place
 		data["building_time_left"] = building_time_left
-		data["clearing_time_left"] = clearing_time_left
+		data["trees"] = trees
+		data["is_outbound"] = is_outbound
 	return data
 
 
@@ -75,6 +153,8 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.port_id = data["port_id"]
 	settlers.position = data["position"]
 	settlers.carried = data["carried"]
+	settlers.is_working = data["is_working"]
+	settlers.work_place = data["work_place"]
 	settlers.experience = data.get("experience", 0)
 	settlers.level = data.get("level", 1)
 	settlers.goods = data.get("goods", Goods.NONE)
@@ -82,5 +162,7 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.time_left = data.get("time_left", 0.0)
 	settlers.building = data.get("building", Building.NONE)
 	settlers.building_time_left = data.get("building_time_left", 0.0)
-	settlers.clearing_time_left = data.get("clearing_time_left", 0.0)
+	settlers.is_outbound = data.get("is_outbound", false)
+	settlers.building_place = data.get("building_place", Vector2.ZERO)
+	settlers.trees = data.get("trees", PackedInt32Array())
 	return settlers

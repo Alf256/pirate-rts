@@ -1,18 +1,23 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Shader" path="res://game/sea/sea.gdshader" id="1"]
 [ext_resource type="Script" path="res://game/sea/sea.gd" id="2"]
 [ext_resource type="Texture2D" path="res://assets/world/noise.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/world/water_normal.png" id="4"]
+[ext_resource type="Texture2DArray" path="res://assets/world/waves.webp" id="5"]
+[ext_resource type="Texture2D" path="res://assets/world/foam.webp" id="6"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 resource_local_to_scene = true
 shader = ExtResource("1")
 shader_parameter/noise = ExtResource("3")
-shader_parameter/waves = ExtResource("4")
+shader_parameter/ripples = ExtResource("4")
+shader_parameter/waves = ExtResource("5")
+shader_parameter/foam_map = ExtResource("6")
 shader_parameter/deep = Color(0.035, 0.22, 0.29, 1)
 shader_parameter/middle = Color(0.085, 0.37, 0.42, 1)
 shader_parameter/shallow = Color(0.34, 0.68, 0.61, 1)
+shader_parameter/crest = Color(0.13, 0.53, 0.57, 1)
 shader_parameter/foam = Color(0.93, 0.95, 0.89, 1)
 
 [sub_resource type="PlaneMesh" id="plane"]

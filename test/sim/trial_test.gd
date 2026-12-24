@@ -33,26 +33,32 @@ func test_ports_start_full_of_what_their_faction_can_harvest() -> void:
 	assert_int(pirate.stock_of(Goods.GOLD)).is_equal(0)
 
 
-func test_every_building_can_be_built_at_once_without_clearing() -> void:
+func test_every_building_can_be_built_at_once_without_cutting_trees() -> void:
 	for owner_id: int in [FRENCH_ID, PIRATE_ID]:
-		for building: int in Building.ALL:
-			for copy: int in _balance.building_limit(building):
-				var port: Port = _port(_simulation, owner_id)
-				var unit: Settlers = _simulation.view_for(owner_id).settlers_of(port.id)[0]
-				assert_str(_simulation.submit(
-					owner_id, BuildingSystem.build_order(unit.id, building)
-				)).is_empty()
-				# Le trajet commencé se termine d'abord.
-				_simulation.advance(_balance.harvest_time + _balance.building_time + 1.0)
-				assert_int(
-					_port(_simulation, owner_id).buildings.count(building)
-				).is_equal(copy + 1)
+		var view: PlayerView = _simulation.view_for(owner_id)
+		var port: Port = view.own_ports()[0]
+		var taken: PackedVector2Array = []
+		for building: int in [
+			Building.SHIPYARD, Building.WAREHOUSE, Building.TOWER, Building.HOUSE, Building.HOUSE,
+		]:
+			var place: Variant = TestMaps.free_place(
+				_balance, CaribbeanMap.create(), _simulation._state.felled, port.position,
+				taken, building
+			)
+			assert_object(place).is_not_null()
+			taken.append(place as Vector2)
+			assert_str(_simulation.submit(owner_id, BuildingSystem.build_order(
+				view.settlers_of(port.id)[0].id, building, place as Vector2
+			))).is_empty()
+			# Le trajet commencé se termine d'abord.
+			_simulation.advance(_balance.harvest_time + _balance.building_time + 15.0)
+		assert_int(_port(_simulation, owner_id).buildings.size()).is_equal(5)
 
 
 func test_an_ordinary_match_does_not_change() -> void:
 	var ordinary: Simulation = _create(Balance.new())
 	var port: Port = _port(ordinary, FRENCH_ID)
-	assert_int(port.cleared_plots).is_equal(0)
+	assert_bool(ordinary._state.felled.is_empty()).is_true()
 	assert_int(port.stock_of(Goods.WOOD)).is_equal(0)
 	assert_bool(ordinary.view_for(FRENCH_ID).is_trial).is_false()
 

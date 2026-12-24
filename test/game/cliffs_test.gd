@@ -5,9 +5,9 @@ const MAP_SEED: int = 1
 
 
 func test_rock_faces_stand_on_steep_shores_and_look_at_the_sea() -> void:
-	var island: IslandMesh = _first_steep_island()
+	var island: Relief = _first_steep_island()
 	var count: int = 0
-	for tile: Rect2 in Vegetation.tiles(island):
+	for tile: Rect2 in Forest.tiles(island):
 		var places: Dictionary[StringName, Array] = Cliffs.places(island, tile, _random())
 		for panel: StringName in Cliffs.PANELS:
 			for place: Transform3D in places.get(panel, []):
@@ -23,14 +23,21 @@ func test_rock_faces_stand_on_steep_shores_and_look_at_the_sea() -> void:
 
 
 func test_colonists_never_cut_a_cliff() -> void:
-	var island: IslandMesh = _first_steep_island()
+	var forest: Forest = CaribbeanMap.create().forest()
 	Vegetation.load_models()
-	var vegetation: Vegetation = auto_free(Vegetation.new())
-	vegetation.grow(island, island.area(), {})
-	var before: int = _panels_of(vegetation)
-	vegetation.clear(island.area().get_center(), island.area().size.length())
-	assert_int(before).is_greater(5)
-	assert_int(_panels_of(vegetation)).is_equal(before)
+	var count: int = 0
+	for grove: Forest.Grove in forest.groves:
+		if Cliffs.places(grove.relief, grove.area, _random()).is_empty():
+			continue
+		var vegetation: Vegetation = auto_free(Vegetation.new())
+		vegetation.grow(forest, grove)
+		var before: int = _panels_of(vegetation)
+		vegetation.clear(grove.area.get_center(), grove.area.size.length())
+		assert_int(_panels_of(vegetation)).is_equal(before)
+		count += before
+		if count > 5:
+			break
+	assert_int(count).is_greater(5)
 
 
 static func _panels_of(vegetation: Vegetation) -> int:
@@ -43,12 +50,12 @@ static func _panels_of(vegetation: Vegetation) -> int:
 
 
 ## Première île de la carte dont une côte est à pic.
-static func _first_steep_island() -> IslandMesh:
+static func _first_steep_island() -> Relief:
 	var map: SeaMap = CaribbeanMap.create()
 	for outline: PackedVector2Array in map.islands:
 		for point: Vector2 in outline:
 			if Landscape.cliff(point) > 0.9:
-				return IslandMesh.new(outline, MAP_SEED, map.bounds)
+				return Relief.new(outline, MAP_SEED, map.bounds)
 	return null
 
 
