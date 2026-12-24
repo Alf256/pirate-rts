@@ -37,6 +37,8 @@ var stolen_cargo_points: int = 50
 # Ports
 ## Trajet complet des colons : aller, récolte et retour.
 var harvest_time: float = 240.0
+var settlers_level_experience: Array[int] = [3, 8]  # Repère
+var harvest_speed_per_level: float = 0.15  # Repère : part de vitesse gagnée à chaque niveau
 var settlers_speed: float = 2.0  # Repère : 30 secondes jusqu'au gisement le plus lointain
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
@@ -101,6 +103,10 @@ var storm_duration: float = 90.0  # Repère
 
 
 ## Niveau atteint, à partir de 1, avec un seuil par niveau suivant.
+func harvest_time_at(settlers_level: int) -> float:
+	return harvest_time / (1.0 + harvest_speed_per_level * (settlers_level - 1))
+
+
 static func level_for(experience: int, thresholds: Array[int]) -> int:
 	var level: int = 1
 	for threshold: int in thresholds:

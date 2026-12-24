@@ -162,7 +162,7 @@ func _wait_for(view: PlayerView, port: Port, goods: int) -> float:
 		return 0.0
 	for unit: Settlers in view.settlers_of(port.id):
 		if unit.goods == goods:
-			return unit.time_left + (missing - 1) * _balance.harvest_time
+			return unit.time_left + (missing - 1) * _balance.harvest_time_at(unit.level)
 	return INF
 
 

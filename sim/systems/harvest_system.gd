@@ -59,7 +59,7 @@ func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
 	if not _has_room(state, port, settlers.goods, underway):
 		return false
 	settlers.trip_goods = settlers.goods
-	settlers.time_left = state.balance.harvest_time
+	settlers.time_left = state.balance.harvest_time_at(settlers.level)
 	for deposit: Deposit in state.map.deposits_within(port.position, state.balance.harvest_range):
 		if deposit.goods == settlers.goods:
 			settlers.deposit_position = deposit.position
@@ -74,7 +74,7 @@ func _has_room(state: Match, port: Port, goods: int, underway: int) -> bool:
 func _walk(balance: Balance, settlers: Settlers, port: Port) -> void:
 	var distance: float = port.position.distance_to(settlers.deposit_position)
 	var walk_time: float = maxf(distance / balance.settlers_speed, TIME_MARGIN)
-	var elapsed: float = balance.harvest_time - settlers.time_left
+	var elapsed: float = balance.harvest_time_at(settlers.level) - settlers.time_left
 	var progress: float = minf(minf(elapsed, settlers.time_left) / walk_time, 1.0)
 	settlers.position = port.position.lerp(settlers.deposit_position, progress)
 	settlers.carried = settlers.trip_goods if settlers.time_left <= walk_time else Goods.NONE
@@ -82,6 +82,7 @@ func _walk(balance: Balance, settlers: Settlers, port: Port) -> void:
 
 func _deliver(state: Match, settlers: Settlers, port: Port) -> void:
 	port.add_goods(settlers.trip_goods)
+	settlers.gain_experience(state.balance)
 	if Faction.is_merchant(state.players[port.owner_id].faction):
 		port.gain_experience(state.balance)
 	settlers.trip_goods = Goods.NONE

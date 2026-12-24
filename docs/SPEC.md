@@ -55,7 +55,8 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau, donc 3 au maximum.
 - Le joueur choisit le gisement de chaque unité parmi ceux à portée du port, et peut en changer. Un trajet commencé se termine d'abord, pour ne rien perdre.
 - Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, le bois en dernier.
-- Un aller-retour rapporte une cargaison toutes les 4 minutes, quelle que soit la distance.
+- Un aller-retour rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance.
+- Une unité gagne 1 point d'expérience par cargaison rapportée, quelle que soit la ressource. Niveau 2 à 3 points, niveau 3 à 8 points : récolte 15 % plus rapide à chaque niveau. Elle les garde en changeant de gisement. Seul son propriétaire les voit.
 - Stock plein : l'unité attend au port. Elle repart dès qu'une place se libère.
 - Les pirates ont aussi des colons, mais ils ne récoltent que du bois.
 - Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
