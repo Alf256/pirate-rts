@@ -1,14 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://game/ships/ship_node.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/ships/hull_bar.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/ships/boarding_bar.tscn" id="boarding_bar"]
-
+[ext_resource type="PackedScene" path="res://game/ships/wake.tscn" id="wake"]
 [ext_resource type="PackedScene" path="res://game/ports/crates.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/ships/explorer_flag.tscn" id="4"]
 
 [node name="ShipNode" type="Node3D"]
 script = ExtResource("1")
+
+[node name="Wake" parent="." instance=ExtResource("wake")]
 
 [node name="Cargo" type="Node3D" parent="."]
 visible = false

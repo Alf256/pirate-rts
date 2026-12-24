@@ -26,9 +26,10 @@ func test_effects_play_then_disappear() -> void:
 		SinkingSystem.SUNK,
 		{"position": Vector2.ZERO, "heading": 0.0, "faction": Faction.PIRATE}
 	)
-	display.show_event(fired)
-	display.show_event(sunk)
-	assert_int(display.get_child_count()).is_equal(2)
+	var port_fired: MatchEvent = MatchEvent.create(PortCannonSystem.FIRED, fired.data)
+	for event: MatchEvent in [fired, port_fired, sunk]:
+		display.show_event(event)
+	assert_int(display.get_child_count()).is_equal(3)
 	await await_millis(int(SinkingEffect.DURATION * 1000.0) + 500)
 	assert_int(display.get_child_count()).is_equal(0)
 

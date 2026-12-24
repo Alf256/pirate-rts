@@ -1,0 +1,20 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/ships/wake.gd" id="1"]
+[ext_resource type="Shader" path="res://game/ships/wake.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/world/noise.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("2")
+shader_parameter/noise = ExtResource("3")
+
+[sub_resource type="PlaneMesh" id="plane"]
+material = SubResource("material")
+size = Vector2(30, 18)
+center_offset = Vector3(-9, 0, 0)
+
+[node name="Wake" type="MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+cast_shadow = 0
+mesh = SubResource("plane")
+script = ExtResource("1")

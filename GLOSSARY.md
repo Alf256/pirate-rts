@@ -10,6 +10,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, emplacements et départs |
 | Île | `Island` | Terre que les navires contournent ; les côtes du continent en font partie |
 | Carte des côtes | `ShoreMap` | Distance à la côte lue par l'affichage de la mer ; sans effet sur les règles |
+| Sillage | `Wake` | Écume autour et derrière un navire ; sans effet sur les règles |
 | Navigation | `Navigation` | Dit où un navire peut aller et par quel chemin |
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |

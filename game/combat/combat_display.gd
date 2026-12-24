@@ -6,10 +6,10 @@ extends Node3D
 
 func show_event(event: MatchEvent) -> void:
 	match event.type:
-		BroadsideSystem.FIRED, PortCannonSystem.FIRED:
-			add_child(BroadsideEffect.create(
-				event.data["from"] as Vector2, event.data["to"] as Vector2
-			))
+		BroadsideSystem.FIRED:
+			_show_shot(event, BroadsideEffect.SHIP_GUNS_HEIGHT)
+		PortCannonSystem.FIRED:
+			_show_shot(event, BroadsideEffect.PORT_GUNS_HEIGHT)
 		SinkingSystem.SUNK:
 			add_child(SinkingEffect.create(
 				event.data["position"] as Vector2,
@@ -20,3 +20,9 @@ func show_event(event: MatchEvent) -> void:
 			add_child(CaptureEffect.create(
 				event.data["position"] as Vector2, event.data["points"] as int
 			))
+
+
+func _show_shot(event: MatchEvent, guns_height: float) -> void:
+	add_child(BroadsideEffect.create(
+		event.data["from"] as Vector2, event.data["to"] as Vector2, guns_height
+	))
