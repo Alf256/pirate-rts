@@ -26,20 +26,42 @@ L'univers est **original** : nos propres îles, factions, navires et personnages
 
 La coordination entre les IA passe par la base « Messages » du « Canal agents » sur le Notion d'Alf. Seul Alf donne des ordres.
 
-## Décisions prises
+## Ce qu'Alf a décidé (Google Doc « Dev RTS », 24/12/2026)
 
-- Genre : RTS naval multijoueur, thème pirates.
-- Univers original.
-- Méthode de travail : skills de Matt Pocock (grill-me, to-spec, to-tickets, tdd…).
+- **Genre** : RTS multijoueur, thème pirate, dans les Caraïbes.
+- **Style** : cartoon.
+- **Méthode** : skills de Matt Pocock (grill-me, to-spec, to-tickets, tdd…).
+
+### Civilisations jouables (v1)
+
+| Civilisation | Comment elle gagne des points |
+| --- | --- |
+| Anglais | Exporter des épices vers l'Europe |
+| Français | Exporter des fourrures vers l'Europe |
+| Espagnols | Exporter de l'or vers l'Europe |
+| Pirates | Couler les autres navires |
+
+### Mécanismes clés (v1)
+
+- Chaque joueur commence avec **un port, un navire et un explorateur**.
+- Les points débloquent des ressources (navires, ports) qui rapportent encore plus de points.
+- L'**explorateur** fonde un nouveau port.
+- Le **port** construit des navires et exporte ses ressources vers l'Europe.
+- Les ports produisent leurs ressources à exporter **toutes les 4 minutes**.
+- Un navire qui revient d'Europe ramène un explorateur.
+- Les navires de civilisations différentes peuvent s'affronter.
+- Un joueur n'est jamais sans navire : s'il tombe à 0, un nouveau navire arrive d'Europe avec un explorateur.
+- **Victoire** : le premier qui atteint le score fixé avant la partie.
 
 ## Questions ouvertes (à trancher avec Alf)
 
 1. Multijoueur en ligne (chacun chez soi) ou local (même écran / même réseau) ?
-2. Nombre de joueurs : 2, jusqu'à 4, plus ?
+2. Nombre de joueurs par partie : 2 à 4 (une civilisation chacun) ?
 3. Plateforme : navigateur PC, téléphone, les deux ?
-4. Type de jeu : bataille de flottes (on dirige plusieurs navires) ou un navire par joueur avec commerce, ports et abordages ?
-5. Vue : 2D vue du dessus, ou vraie 3D ?
-6. Nom du jeu : « Les Frères de la Côte » à confirmer.
+4. Vue : 2D vue du dessus, ou 3D cartoon ?
+5. Pirates : ont-ils des ports ? Comment obtiennent-ils de nouveaux navires ?
+6. L'Europe : un bord de la carte où les navires partent et reviennent après un temps ?
+7. Le titre « Les Frères de la Côte » est-il validé ?
 
 ## Technique (à décider après le cadrage)
 
@@ -49,6 +71,6 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 
 ## Prochaines étapes
 
-1. Alf répond aux questions ouvertes.
+1. Alf répond aux questions ouvertes (source : Google Doc « Dev RTS » sur son Drive, lié dans Notion page « DEV RTS »).
 2. Aperçus visuels de style à choisir.
 3. Spécification détaillée du premier prototype jouable.
