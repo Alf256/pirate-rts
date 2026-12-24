@@ -36,6 +36,22 @@ func center() -> Vector2:
 	return _center
 
 
+## De la carte vers le plan de l'écran : X vers la droite, Y vers le bas.
+static func screen_from_map() -> Transform2D:
+	var down := Vector2(OFFSET.x, OFFSET.z).normalized()
+	var right := Vector2(down.y, -down.x)
+	# La mer est vue en biais : une même distance y paraît plus courte en hauteur.
+	down *= OFFSET.normalized().y
+	return Transform2D(Vector2(right.x, down.x), Vector2(right.y, down.y), Vector2.ZERO)
+
+
+## Partie de la mer affichée, dans le plan de l'écran.
+func visible_area() -> Rect2:
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var area := Vector2(size * screen.x / screen.y, size)
+	return Rect2(screen_from_map() * _center - area / 2.0, area)
+
+
 func _process(delta: float) -> void:
 	var direction: Vector2 = _keyboard_direction() + _screen_edge_direction()
 	if direction != Vector2.ZERO:
@@ -75,14 +91,9 @@ func _zoom(factor: float, pointer: Vector2) -> void:
 		look_at_map(_center + (before as Vector2) - (after as Vector2))
 
 
-## Déplacement exprimé dans le plan de l'écran, en unités de carte : X vers la
-## droite, Y vers le bas.
+## Déplacement exprimé dans le plan de l'écran, en unités de carte.
 func _pan(screen_offset: Vector2) -> void:
-	var right := Vector2(global_basis.x.x, global_basis.x.z).normalized()
-	var down := Vector2(OFFSET.x, OFFSET.z).normalized()
-	# La mer est vue en biais : une même distance à l'écran y est plus longue.
-	var foreshortening: float = OFFSET.normalized().y
-	look_at_map(_center + right * screen_offset.x + down * screen_offset.y / foreshortening)
+	look_at_map(_center + screen_from_map().affine_inverse() * screen_offset)
 
 
 ## Écrire un texte ne déplace pas la caméra.

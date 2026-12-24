@@ -24,6 +24,12 @@ func set_selected(ship_ids: Array[int]) -> void:
 	_selected_ids = ship_ids
 
 
+## Un point choisi hors de la mer affichée, sur la minimap, est toujours une destination.
+func move_selected_to(point: Vector2) -> void:
+	if not _selected_ids.is_empty():
+		order_given.emit(MovementSystem.move_order(_selected_ids, point))
+
+
 ## Le repère montre où va le premier navire sélectionné, au centre du groupe.
 func show_view(view: PlayerView) -> void:
 	_view = view

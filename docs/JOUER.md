@@ -59,6 +59,7 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 - Si tu perds tous tes navires, un **navire de secours** arrive d'Europe et rejoint ton port. Personne ne peut l'attaquer avant son arrivée.
 - Un navire gagne de l'expérience en exportant, en coulant ou en abordant. Chaque **niveau** le rend plus rapide ; sélectionne-le pour voir ce qui lui manque.
 - **Clic droit** sur la mer : y aller. Sur ton port : choisir quoi charger. Le bois ne part pas en Europe, il servira à construire.
+- **Minimap**, en bas à droite : **clic gauche** pour regarder ailleurs, **clic droit** pour y envoyer les navires sélectionnés. Tes navires (ronds) et tes ports (carrés) sont cerclés de blanc, ceux des autres de rouge. Les petits points sont les gisements : or en jaune, bois en vert, rhum en orange, fourrures en blanc.
 - **Clic droit** sur un ennemi : l'attaquer. **Si tu joues les Pirates**, l'aborder : ton navire l'affaiblit au canon, puis le capture en restant 5 secondes à son contact.
 - **Ctrl + clic droit** sur un ennemi, pour les Pirates : le couler, sans gagner de point.
 
