@@ -100,6 +100,7 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 		points += state.balance.stolen_cargo_points
 	if target.is_rescue:
 		points = 0
+	ship.gain_experience(state.balance)
 	target.has_cargo = false
 	target.boarding_progress = 0.0
 	target.cancel_orders()
