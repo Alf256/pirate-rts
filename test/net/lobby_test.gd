@@ -32,6 +32,13 @@ func test_target_score_defaults_to_balance_and_stays_in_range() -> void:
 	assert_int(lobby.target_score).is_equal(Lobby.MIN_TARGET_SCORE)
 
 
+func test_the_trial_is_off_by_default_and_reaches_the_guests() -> void:
+	var lobby: Lobby = _lobby_of([1])
+	assert_bool(lobby.is_trial).is_false()
+	lobby.is_trial = true
+	assert_bool(Lobby.from_dict(lobby.to_dict()).is_trial).is_true()
+
+
 func _lobby_of(peers: Array[int]) -> Lobby:
 	var lobby := Lobby.new()
 	for peer_id: int in peers:

@@ -1,6 +1,7 @@
 class_name Lobby
 extends RefCounted
-## Salon : qui est là, quelle civilisation chacun a choisie, score à atteindre.
+## Salon : qui est là, quelle civilisation chacun a choisie, score à atteindre,
+## partie d'essai ou non.
 ## L'hôte détient l'original et envoie une copie aux autres à chaque changement.
 
 const MAX_PLAYERS: int = 3
@@ -10,6 +11,8 @@ const MIN_TARGET_SCORE: int = 50
 const MAX_TARGET_SCORE: int = 10000
 
 var target_score: int = Balance.new().target_score
+## Attentes divisées et réserves pleines : voir `Balance.trial`.
+var is_trial: bool = false
 ## Civilisation de chaque connexion, dans l'ordre d'arrivée. L'hôte est le 1.
 var factions: Dictionary[int, int] = {}
 
@@ -67,6 +70,7 @@ func match_config() -> MatchConfig:
 func to_dict() -> Dictionary:
 	return {
 		"target_score": target_score,
+		"is_trial": is_trial,
 		"peers": PackedInt64Array(factions.keys()),
 		"factions": PackedInt64Array(factions.values()),
 	}
@@ -75,6 +79,7 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> Lobby:
 	var lobby := Lobby.new()
 	lobby.target_score = data["target_score"]
+	lobby.is_trial = data["is_trial"]
 	var peers: PackedInt64Array = data["peers"]
 	var chosen: PackedInt64Array = data["factions"]
 	for index: int in peers.size():

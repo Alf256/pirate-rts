@@ -17,7 +17,7 @@ func test_the_level_shows_on_the_port_and_the_stock_limit_follows() -> void:
 	while port.level < 3:
 		port.gain_experience(_balance)
 	node.show_level(port.level)
-	node.show_stockpile(port, [])
+	node.show_stockpile(port, [], port.stockpile_limit(Balance.new()))
 	assert_bool(label.visible).is_true()
 	assert_str(label.text).contains("3")
 	assert_str((node.get_node("Label") as Label3D).text).contains("plein")

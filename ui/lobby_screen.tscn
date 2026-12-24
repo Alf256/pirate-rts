@@ -61,6 +61,11 @@ unique_name_in_owner = true
 layout_mode = 2
 step = 50.0
 
+[node name="Trial" type="CheckBox" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Partie d'essai : attentes divisées par 3, réserves pleines"
+
 [node name="Status" type="Label" parent="Center/Column"]
 unique_name_in_owner = true
 layout_mode = 2

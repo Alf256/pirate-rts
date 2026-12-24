@@ -24,6 +24,7 @@ var _port_id: int = 0
 
 func show_view(view: PlayerView) -> void:
 	_view = view
+	_balance = view.balance()
 	_refresh()
 
 
