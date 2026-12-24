@@ -21,6 +21,10 @@ func _ready() -> void:
 	show_message("")
 
 
+func propose_address(address: String) -> void:
+	_address.text = address
+
+
 ## Remet l'écran en état de choisir, avec un message éventuel.
 func show_message(text: String) -> void:
 	_message.text = text
