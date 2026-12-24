@@ -15,7 +15,7 @@ const BALL_COUNT: int = 4
 const BALL_SPACING: float = 1.4
 const ARC_HEIGHT: float = 4.0
 const SHIP_GUNS_HEIGHT: float = 1.4
-const PORT_GUNS_HEIGHT: float = 7.0
+const PORT_GUNS_HEIGHT: float = 5.8
 const HULL_HEIGHT: float = 1.4
 ## Du centre du navire à la bouche des canons.
 const MUZZLE: float = 1.6
