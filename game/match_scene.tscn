@@ -1,5 +1,6 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=23 format=3]
 
+[ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/camera/match_camera.tscn" id="3"]
@@ -20,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://game/orders/loading_menu.tscn" id="loading_menu"]
 [ext_resource type="PackedScene" path="res://game/control_bar/control_bar.tscn" id="control_bar"]
 [ext_resource type="Script" path="res://game/settlers/settlers_display.gd" id="settlers_display"]
+[ext_resource type="Script" path="res://game/ports/building_placement.gd" id="building_placement"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -74,6 +76,9 @@ script = ExtResource("9")
 [node name="SettlersDisplay" type="Node3D" parent="."]
 script = ExtResource("settlers_display")
 
+[node name="SettlersSelection" type="Node3D" parent="."]
+script = ExtResource("settlers_selection")
+
 [node name="PortSiteDisplay" type="Node3D" parent="."]
 script = ExtResource("13")
 
@@ -96,3 +101,6 @@ script = ExtResource("storms")
 [node name="VoyagePanel" parent="Interface" instance=ExtResource("10")]
 
 [node name="ScorePanel" parent="Interface" instance=ExtResource("12")]
+
+[node name="BuildingPlacement" type="Node3D" parent="."]
+script = ExtResource("building_placement")

@@ -48,7 +48,7 @@ func test_a_built_house_brings_its_own_life() -> void:
 	_port.set_faction(Faction.ENGLISH)
 	var before: int = _smokes(_port).size()
 	_port.face(Vector2.RIGHT, func(_place: Vector2) -> float: return 0.0)
-	_port.show_buildings([Building.HOUSE])
+	_port.add_building(Building.HOUSE, Vector2(12, 0), 0.0)
 	assert_int(_smokes(_port).size()).is_greater(before)
 	assert_object(_figure(_port, "hen")).is_not_null()
 	assert_object(_figure(_port, "gardener")).is_not_null()

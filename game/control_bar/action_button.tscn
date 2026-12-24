@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://game/control_bar/goods_counts.gd" id="2"]
 
 [node name="ActionButton" type="Button"]
-custom_minimum_size = Vector2(74, 88)
+custom_minimum_size = Vector2(60, 66)
 focus_mode = 0
 script = ExtResource("1")
 
@@ -14,17 +14,17 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 1.0
-offset_top = 4.0
+offset_top = 2.0
 offset_right = -1.0
-offset_bottom = -4.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 horizontal_alignment = 1
 
 [node name="Icon" type="TextureRect" parent="Content"]
@@ -37,15 +37,15 @@ stretch_mode = 5
 [node name="Price" type="HBoxContainer" parent="Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 3
 alignment = 1
 script = ExtResource("2")
-icon_size = 17.0
-font_size = 13
+icon_size = 13.0
+font_size = 11
 
 [node name="Note" type="Label" parent="Content"]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
 clip_text = true

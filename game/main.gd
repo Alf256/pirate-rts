@@ -51,6 +51,7 @@ func _on_lobby_changed(lobby: Lobby) -> void:
 		screen.setup(_session.is_host(), _session.own_peer_id())
 		screen.faction_chosen.connect(_session.choose_faction)
 		screen.target_score_changed.connect(_session.set_target_score)
+		screen.trial_changed.connect(_session.set_trial)
 		screen.start_requested.connect(_session.start_match)
 		screen.leave_requested.connect(_session.leave)
 		_open(screen)

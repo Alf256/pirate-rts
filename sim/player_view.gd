@@ -5,6 +5,7 @@ extends RefCounted
 var player_id: int
 var time: float
 var target_score: int
+var is_trial: bool
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
@@ -21,6 +22,7 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	view.player_id = p_player_id
 	view.time = state.time
 	view.target_score = state.target_score
+	view.is_trial = state.balance.is_trial
 	for player: Player in state.players.values():
 		view.players[player.id] = Player.from_dict(player.to_dict())
 	for ship: Ship in state.ships.values():
@@ -70,6 +72,7 @@ func to_dict() -> Dictionary:
 		"player_id": player_id,
 		"time": time,
 		"target_score": target_score,
+		"is_trial": is_trial,
 		"players": players_data,
 		"ships": ships_data,
 		"ports": ports_data,
@@ -85,6 +88,7 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	view.player_id = data["player_id"]
 	view.time = data["time"]
 	view.target_score = data["target_score"]
+	view.is_trial = data["is_trial"]
 	for player_data: Dictionary in data["players"]:
 		var player: Player = Player.from_dict(player_data)
 		view.players[player.id] = player
@@ -107,6 +111,11 @@ static func from_dict(data: Dictionary) -> PlayerView:
 		var voyage: Voyage = Voyage.from_dict(voyage_data)
 		view.voyages[voyage.ship.id] = voyage
 	return view
+
+
+## Réglages de cette partie, pour afficher les bonnes durées et limites.
+func balance() -> Balance:
+	return Balance.trial() if is_trial else Balance.new()
 
 
 func own_ships() -> Array[Ship]:

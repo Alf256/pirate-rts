@@ -20,9 +20,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Coque | `Hull` | Points de vie d'un navire |
 | Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
-| Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement |
-| Défrichage | `Clearing` | Coupe des arbres par des colons, qui donne du bois et un terrain |
-| Terrain | `Plot` | Place défrichée près d'un port, pour un bâtiment |
+| Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
+| Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
+| Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`) ou maison (`HOUSE`), ajouté à un port par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
@@ -30,9 +30,11 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord ; une par navire au maximum |
 | Ressource | `Goods` | Ce que donnent les îles : `WOOD` (bois), `RUM` (rhum), `GOLD` (or) ou `FURS` (fourrures) |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
-| Paysage | `Landscape` | Forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; un décor, sans effet sur les règles |
-| Végétation | `Vegetation` | Arbres, plantes et rochers d'un paysage |
-| Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : forêt, plantation, mine ou gibier |
+| Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
+| Paysage | `Landscape` | Forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
+| Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |
+| Végétation | `Vegetation` | Arbres, plantes et rochers affichés |
+| Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : plantation, mine ou gibier |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
@@ -54,7 +56,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
-| Barre de commande | `ControlBar` | Bas de l'écran : les actions, la sélection et la minimap |
+| Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès qu'un port ou des navires sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton de la barre de commande qui donne un ordre |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |
@@ -67,6 +69,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Client | `MatchClient` | Lien entre l'affichage d'un joueur et l'hôte |
 | Configuration de partie | `MatchConfig` | Choix faits avant le départ : civilisations, départs, score à atteindre |
 | Salon | `Lobby` | Attente avant la partie : civilisations choisies et score à atteindre |
+| Partie d'essai | `is_trial` | Partie aux attentes divisées et aux réserves pleines, pour tester vite |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
 | Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |
 | Jeton de retour | `RejoinTokens` | Secret donné à un invité au départ, qui seul rend sa place |

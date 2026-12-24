@@ -1,9 +1,11 @@
 class_name SettlersPanel
 extends VBoxContainer
 ## Colons du port sélectionné : une ligne par unité, avec un bouton par ressource
-## à portée. Le nom d'une unité la désigne pour défricher ou bâtir.
+## à portée. Le nom d'une unité la choisit, pour bâtir, récolter ou abattre des arbres.
 
 signal order_given(order: Order)
+## Unité choisie, ou 0 si aucun port n'est sélectionné.
+signal chosen_changed(settlers_id: int)
 ## Unité qui bâtira, ou 0 si toutes sont prises.
 signal builder_changed(settlers_id: int)
 
@@ -12,6 +14,7 @@ const ROW_SCENE: PackedScene = preload("res://game/settlers/settlers_row.tscn")
 var _view: PlayerView
 var _port_id: int = 0
 var _rows: Dictionary[int, SettlersRow] = {}
+var _chosen_id: int = 0
 var _builder_id: int = 0
 
 
@@ -41,36 +44,48 @@ func _refresh() -> void:
 			remove_child(_rows[settlers_id])
 			_rows[settlers_id].queue_free()
 			_rows.erase(settlers_id)
-	_choose_builder(units)
+	_choose(units)
 	for unit: Settlers in units:
 		if not _rows.has(unit.id):
 			var row: SettlersRow = ROW_SCENE.instantiate()
 			add_child(row)
 			row.chosen.connect(_assign.bind(unit.id))
-			row.picked.connect(_pick.bind(unit.id))
+			row.picked.connect(choose.bind(unit.id))
 			_rows[unit.id] = row
 		_rows[unit.id].show_settlers(unit, _view.ports[_port_id])
-		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _builder_id)
+		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _chosen_id)
 
 
-## Garde l'unité choisie tant qu'elle est libre, sinon prend la première libre.
-func _choose_builder(units: Array[Settlers]) -> void:
+## Choisit cette unité du port sélectionné, même occupée.
+func choose(settlers_id: int) -> void:
+	_chosen_id = settlers_id
+	_builder_id = 0
+	_refresh()
+	chosen_changed.emit(_chosen_id)
+
+
+## L'unité choisie bâtit si elle est libre, sinon la première libre. Quand elle se
+## met au travail, le choix passe à la suivante.
+func _choose(units: Array[Settlers]) -> void:
+	var ids: Array[int] = []
 	var free_ids: Array[int] = []
 	for unit: Settlers in units:
-		if not unit.is_busy():
+		ids.append(unit.id)
+		if not unit.is_building():
 			free_ids.append(unit.id)
-	var builder_id: int = _builder_id
-	if builder_id not in free_ids:
-		builder_id = 0 if free_ids.is_empty() else free_ids[0]
+	var first_free: int = 0 if free_ids.is_empty() else free_ids[0]
+	var chosen_id: int = _chosen_id
+	if chosen_id not in ids:
+		chosen_id = first_free if first_free != 0 or ids.is_empty() else ids[0]
+	elif chosen_id == _builder_id and chosen_id not in free_ids and first_free != 0:
+		chosen_id = first_free
+	var builder_id: int = chosen_id if chosen_id in free_ids else first_free
 	if builder_id != _builder_id:
 		_builder_id = builder_id
 		builder_changed.emit(builder_id)
-
-
-func _pick(settlers_id: int) -> void:
-	_builder_id = settlers_id
-	builder_changed.emit(settlers_id)
-	_refresh()
+	if chosen_id != _chosen_id:
+		_chosen_id = chosen_id
+		chosen_changed.emit(chosen_id)
 
 
 func _assign(goods: int, settlers_id: int) -> void:

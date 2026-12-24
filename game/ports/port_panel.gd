@@ -1,6 +1,6 @@
 class_name PortPanel
 extends VBoxContainer
-## Port sélectionné par un clic gauche : son niveau, ses terrains libres et son stock.
+## Port sélectionné par un clic gauche : son niveau et son stock.
 
 signal selected(port_id: int)
 
@@ -24,6 +24,7 @@ var _port_id: int = 0
 
 func show_view(view: PlayerView) -> void:
 	_view = view
+	_balance = view.balance()
 	_refresh()
 
 
@@ -60,9 +61,7 @@ func _refresh() -> void:
 	var faction: int = _view.players[port.owner_id].faction
 	_portrait.texture = Portraits.PORTS[faction]
 	_title.text = "Port %s" % ADJECTIVES[faction]
-	_level.text = "%s\nTerrains libres : %d" % [
-		_describe_level(port), port.free_plots(_view.settlers_of(port.id))
-	]
+	_level.text = _describe_level(port)
 	var counts: Dictionary[int, String] = {}
 	for goods: int in port.offered_goods():
 		counts[goods] = "%d/%d" % [port.stock_of(goods), port.stockpile_limit(_balance)]
@@ -71,7 +70,7 @@ func _refresh() -> void:
 
 func _describe_level(port: Port) -> String:
 	if port.level > _balance.port_level_experience.size():
-		return "Niveau %d\n(maximum)" % port.level
-	return "Niveau %d\nExpérience %d/%d" % [
+		return "Niveau %d (maximum)" % port.level
+	return "Niveau %d  ·  %d/%d" % [
 		port.level, port.experience, _balance.port_level_experience[port.level - 1]
 	]
