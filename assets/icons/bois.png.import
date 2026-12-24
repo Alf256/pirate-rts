@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b60ywkd3gcivh"
-path="res://.godot/imported/rum.svg-07225516dccccb9dbcf32f4c87dee21b.ctex"
+uid="uid://p0qh8ykd3jl8"
+path="res://.godot/imported/bois.png-544d332412f0f6deee9fffdc20451307.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/rum.svg"
-dest_files=["res://.godot/imported/rum.svg-07225516dccccb9dbcf32f4c87dee21b.ctex"]
+source_file="res://assets/icons/bois.png"
+dest_files=["res://.godot/imported/bois.png-544d332412f0f6deee9fffdc20451307.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
