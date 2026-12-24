@@ -19,6 +19,11 @@ var route_destination: Vector2
 var attack_target_id: int = 0
 ## Port où charger une cargaison, ou 0.
 var loading_port_id: int = 0
+## Navire à aborder, ou 0, et temps de contact déjà passé, connu de l'hôte seul.
+var boarding_target_id: int = 0
+var boarding_elapsed: float = 0.0
+## Avancement de l'abordage que ce navire subit, de 0 à 1. Visible par tous.
+var boarding_progress: float = 0.0
 ## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
@@ -32,6 +37,8 @@ func forward() -> Vector2:
 func cancel_orders() -> void:
 	has_destination = false
 	attack_target_id = 0
+	boarding_target_id = 0
+	boarding_elapsed = 0.0
 	loading_port_id = 0
 
 
@@ -50,11 +57,14 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"hull": hull,
 		"has_cargo": has_cargo,
 		"has_explorer": has_explorer,
+		"boarding_progress": boarding_progress,
 	}
 	if for_owner and has_destination:
 		data["destination"] = destination
 	if for_owner and attack_target_id != 0:
 		data["attack_target_id"] = attack_target_id
+	if for_owner and boarding_target_id != 0:
+		data["boarding_target_id"] = boarding_target_id
 	if for_owner and loading_port_id != 0:
 		data["loading_port_id"] = loading_port_id
 	return data
@@ -69,9 +79,11 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.hull = data["hull"]
 	ship.has_cargo = data["has_cargo"]
 	ship.has_explorer = data["has_explorer"]
+	ship.boarding_progress = data["boarding_progress"]
 	ship.has_destination = data.has("destination")
 	if ship.has_destination:
 		ship.destination = data["destination"]
 	ship.attack_target_id = data.get("attack_target_id", 0)
+	ship.boarding_target_id = data.get("boarding_target_id", 0)
 	ship.loading_port_id = data.get("loading_port_id", 0)
 	return ship

@@ -38,6 +38,14 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 1. Entre l'adresse de l'hôte et clique sur **Rejoindre**.
 2. Choisis ta civilisation et attends le lancement.
 
+## Donner des ordres
+
+- **Clic gauche** sur un navire, ou rectangle autour de plusieurs : sélectionner. **Maj** ajoute à la sélection.
+- **Clic gauche** sur ton port : construire un navire, ou annuler.
+- **Clic droit** sur la mer : y aller. Sur ton port : charger une cargaison.
+- **Clic droit** sur un ennemi : l'attaquer. **Si tu joues les Pirates**, l'aborder : ton navire l'affaiblit au canon, puis le capture en restant 5 secondes à son contact.
+- **Ctrl + clic droit** sur un ennemi, pour les Pirates : le couler, sans gagner de point.
+
 ## Si ça ne marche pas
 
 | Problème | Solution |
