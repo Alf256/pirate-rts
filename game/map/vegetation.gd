@@ -6,7 +6,7 @@ extends Node3D
 const TILE: float = 120.0
 const SPACING: float = 5.5
 ## Laissé libre autour des ports et des emplacements.
-const CLEARING: float = 17.0
+const CLEARING: float = 14.5
 
 const MODELS: Dictionary[StringName, PackedScene] = {
 	&"palm": preload("res://assets/models/palm.glb"),
