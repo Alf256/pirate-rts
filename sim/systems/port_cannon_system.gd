@@ -24,7 +24,9 @@ func tick(state: Match, delta: float) -> void:
 			"target_id": target.id,
 			"from": port.position,
 			"to": target.position,
-		}))
+		}), FogOfWar.witnesses(
+			state, [port.position, target.position], [port.owner_id, target.owner_id]
+		))
 
 
 func _nearest_enemy(state: Match, port: Port) -> Ship:

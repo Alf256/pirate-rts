@@ -9,6 +9,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.ship_vision = 5000.0  # Le brouillard a ses propres tests.
 	var config: MatchConfig = MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2.ZERO, Vector2(500, 0)], _balance.target_score
 	)

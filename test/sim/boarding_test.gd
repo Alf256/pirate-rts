@@ -13,6 +13,7 @@ func before_test() -> void:
 	# Le port de départ est tout près : sans effet ici, il a ses propres tests.
 	_balance.port_cannon_damage = 0.0
 	_balance.port_repair_per_second = 0.0
+	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 
 
 func test_only_pirates_can_board() -> void:
@@ -145,6 +146,36 @@ func test_loaded_merchant_cannot_outrun_a_pirate() -> void:
 	simulation.submit(FRENCH_ID, MovementSystem.move_order([FRENCH_SHIP], Vector2(1400, 0)))
 	_board(simulation)
 	assert_bool(_captured_within(simulation, 150.0)).is_true()
+
+
+func test_boarding_stops_when_the_target_is_out_of_sight() -> void:
+	var simulation: Simulation = _simulation(Vector2(80, 0))
+	assert_str(_board(simulation)).is_empty()
+	simulation.advance(Simulation.STEP)
+	assert_int(simulation.view_for(PIRATE_ID).ships[PIRATE_SHIP].boarding_target_id).is_equal(
+		FRENCH_SHIP
+	)
+	_balance.ship_vision = 10.0
+	simulation.advance(Simulation.STEP)
+	var pirate: Ship = simulation.view_for(PIRATE_ID).ships[PIRATE_SHIP]
+	assert_int(pirate.boarding_target_id).is_equal(0)
+	assert_bool(pirate.has_destination).is_true()
+	assert_str(_board(simulation)).is_not_empty()
+
+
+func test_capture_is_announced_to_witnesses_only() -> void:
+	_make_boardable()
+	var factions: Array[int] = [Faction.FRENCH, Faction.PIRATE, Faction.SPANISH]
+	var places: Array[Vector2] = [Vector2.ZERO, Vector2(0, 4), Vector2(3000, 0)]
+	var simulation := Simulation.new(MatchConfig.create(factions, places, 1000), _balance)
+	_balance.ship_vision = 90.0
+	_board(simulation)
+	simulation.advance(_balance.boarding_time + 1.0)
+	for player_id: int in [1, 2, 3]:
+		var captures: Array[MatchEvent] = simulation.take_events(player_id).filter(
+			func(event: MatchEvent) -> bool: return event.type == BoardingSystem.CAPTURED
+		)
+		assert_int(captures.size()).is_equal(0 if player_id == 3 else 1)
 
 
 func test_attack_order_still_sinks() -> void:

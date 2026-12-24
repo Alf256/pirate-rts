@@ -54,4 +54,5 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 | « Aucune partie trouvée à cette adresse » | Vérifie que l'hôte est dans le salon et que Tailscale est connecté chez vous deux. Regarde aussi l'adresse du PC de l'hôte dans **ton** Tailscale : elle peut être différente chez toi. |
 | Toujours rien | L'hôte a peut-être refusé le pare-feu. Dans Windows, ouvre **Autoriser une application via le pare-feu**, coche `LesFreresDeLaCote.exe` pour les réseaux privés et publics, puis relance le jeu. Le jeu utilise le port UDP 24816. |
 | « L'hôte a la version… » | Prenez tous le même fichier. |
-| « La partie a déjà commencé » | On ne peut pas rejoindre une partie en cours. |
+| Tu as été déconnecté, ou ton jeu a planté | Relance le jeu si besoin et rejoins **la même adresse, depuis le même PC** : tu retrouves ta civilisation. En attendant, tes navires s'arrêtent mais continuent de tirer. |
+| « La partie a déjà commencé » | Seuls les joueurs présents au départ peuvent revenir dans une partie en cours. |

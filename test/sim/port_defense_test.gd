@@ -9,6 +9,7 @@ var _balance: Balance
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 
 
 func test_port_fires_in_every_direction() -> void:
