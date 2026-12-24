@@ -143,7 +143,7 @@ func _on_version_received(peer_id: int, data: PackedByteArray) -> void:
 		(multiplayer as SceneMultiplayer).complete_auth(peer_id)
 	elif peer_id == HOST_PEER:
 		_end.call_deferred(
-			"L'hôte a la version %s et vous la version %s. Prenez le même fichier."
+			"L'hôte a la version %s et vous la version %s. Prenez la même version."
 			% [other.left(40), version]
 		)
 
