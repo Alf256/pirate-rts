@@ -35,6 +35,26 @@ func test_absent_players_ships_defend_themselves() -> void:
 	assert_float(enemy.hull).is_less(balance.max_hull)
 
 
+func test_absent_player_keeps_receiving_cargo_but_loads_nothing() -> void:
+	var balance := Balance.new()
+	var simulation := Simulation.new(
+		MatchConfig.create(
+			[Faction.FRENCH], [Vector2.ZERO], 1000, SeaMap.open_sea(), [Vector2(60, 0)]
+		),
+		balance
+	)
+	var port: Port = simulation.view_for(ABSENT_ID).own_ports()[0]
+	assert_str(
+		simulation.submit(ABSENT_ID, LoadingSystem.load_order([_ship(simulation).id], port.id))
+	).is_empty()
+	simulation.set_absent(ABSENT_ID, true)
+	simulation.advance(balance.cargo_production_time + 1.0)
+	assert_bool(_ship(simulation).has_cargo).is_false()
+	assert_int(simulation.view_for(ABSENT_ID).own_ports()[0].stockpile).is_equal(
+		balance.starting_stockpile + 1
+	)
+
+
 ## Le pirate est par le travers du navire, donc dans l'angle de tir d'un flanc.
 func _simulation(distance: float) -> Simulation:
 	return Simulation.new(

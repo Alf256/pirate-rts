@@ -28,7 +28,8 @@ func forward() -> Vector2:
 	return Vector2.from_angle(heading)
 
 
-## À appeler avant de donner un nouvel ordre au navire.
+## À appeler avant de donner un nouvel ordre au navire. Sert aussi à arrêter les
+## navires d'un joueur absent : tout ordre ajouté au navire doit s'annuler ici.
 func cancel_orders() -> void:
 	has_destination = false
 	attack_target_id = 0
@@ -38,13 +39,6 @@ func cancel_orders() -> void:
 ## Direction du flanc gauche. Le flanc droit est à l'opposé.
 func larboard() -> Vector2:
 	return forward().orthogonal()
-
-
-## Annule tous les ordres en cours. Un ordre ajouté au navire s'annule aussi ici.
-func cancel_orders() -> void:
-	has_destination = false
-	route.clear()
-	attack_target_id = 0
 
 
 ## Un adversaire ne reçoit ni la destination ni la cible du navire.
