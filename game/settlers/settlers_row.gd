@@ -6,7 +6,7 @@ signal chosen(goods: int)
 signal picked
 
 const NOT_CHOSEN: Color = Color(1.0, 1.0, 1.0, 0.4)
-const BUTTON_SIZE: Vector2 = Vector2(42, 35)
+const BUTTON_SIZE: Vector2 = Vector2(30, 24)
 
 var _balance := Balance.new()
 var _buttons: Dictionary[int, Button] = {}
@@ -20,6 +20,8 @@ func _ready() -> void:
 		var button := Button.new()
 		button.icon = GoodsIcon.TEXTURES[goods]
 		button.expand_icon = true
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.theme_type_variation = &"SmallButton"
 		button.custom_minimum_size = BUTTON_SIZE
 		button.focus_mode = Control.FOCUS_NONE
 		button.toggle_mode = true
@@ -36,7 +38,8 @@ func button_for(goods: int) -> Button:
 
 ## `place` est son rang dans le port. L'unité enfoncée est celle qui bâtira.
 func show_name(place: int, settlers: Settlers, is_builder: bool) -> void:
-	_name.text = "Colons %d\n%s" % [place, _describe_level(settlers)]
+	_name.text = "Colons %d  ·  Niv. %d" % [place, settlers.level]
+	_name.tooltip_text = "%s\nClique pour choisir les colons qui bâtiront." % _describe_level(settlers)
 	_name.disabled = settlers.is_busy()
 	_name.set_pressed_no_signal(is_builder)
 
@@ -47,12 +50,13 @@ func show_settlers(settlers: Settlers, port: Port) -> void:
 		_buttons[goods].set_pressed_no_signal(goods == settlers.goods)
 		_buttons[goods].modulate = Color.WHITE if goods == settlers.goods else NOT_CHOSEN
 	_status.text = _describe(settlers)
+	_status.tooltip_text = _status.text
 
 
 func _describe_level(settlers: Settlers) -> String:
 	if settlers.level > _balance.settlers_level_experience.size():
-		return "Niv. %d (max.)" % settlers.level
-	return "Niv. %d  ·  %d/%d" % [
+		return "Niveau %d (maximum)" % settlers.level
+	return "Niveau %d, expérience %d/%d" % [
 		settlers.level,
 		settlers.experience,
 		_balance.settlers_level_experience[settlers.level - 1],

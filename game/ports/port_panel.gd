@@ -71,7 +71,7 @@ func _refresh() -> void:
 
 func _describe_level(port: Port) -> String:
 	if port.level > _balance.port_level_experience.size():
-		return "Niveau %d\n(maximum)" % port.level
-	return "Niveau %d\nExpérience %d/%d" % [
+		return "Niveau %d (maximum)" % port.level
+	return "Niveau %d  ·  %d/%d" % [
 		port.level, port.experience, _balance.port_level_experience[port.level - 1]
 	]

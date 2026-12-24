@@ -48,7 +48,7 @@ func _ready() -> void:
 	_settlers.ground_taken.connect(_map_display.clear_ground)
 	_camera.limit_to(_map.bounds)
 	get_viewport().size_changed.connect(_fit_camera)
-	_control_bar.resized.connect(_fit_camera)
+	_score.resized.connect(_fit_camera)
 	_fit_camera()
 	_selection.setup(_fleet)
 	_fog.setup(_fleet)
@@ -72,7 +72,7 @@ func _ready() -> void:
 
 
 func _fit_camera() -> void:
-	_camera.fit_between(_score.bar_height(), _control_bar.size.y)
+	_camera.fit_below(_score.bar_height())
 
 
 func _on_view_received(view: PlayerView) -> void:

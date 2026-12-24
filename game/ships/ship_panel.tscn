@@ -12,11 +12,11 @@ script = ExtResource("1")
 [node name="Details" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="Portrait" type="TextureRect" parent="Details"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 150)
+custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -24,9 +24,10 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Texts" type="VBoxContainer" parent="Details"]
+custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 7
+theme_override_constants/separation = 2
 
 [node name="ShipNameEditor" parent="Details/Texts" instance=ExtResource("2")]
 unique_name_in_owner = true
@@ -35,6 +36,7 @@ layout_mode = 2
 [node name="Level" type="Label" parent="Details/Texts"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 
 [node name="HullLine" type="HBoxContainer" parent="Details/Texts"]
 layout_mode = 2
@@ -43,10 +45,11 @@ theme_override_constants/separation = 10
 [node name="HullText" type="Label" parent="Details/Texts/HullLine"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 
 [node name="Hull" type="ProgressBar" parent="Details/Texts/HullLine"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 12)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -57,20 +60,23 @@ show_percentage = false
 
 [node name="HoldLine" type="HBoxContainer" parent="Details/Texts"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="Hold" type="HBoxContainer" parent="Details/Texts/HoldLine"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("3")
+icon_size = 18.0
+font_size = 12
 
 [node name="HoldText" type="Label" parent="Details/Texts/HoldLine"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 
 [node name="Cards" type="HFlowContainer" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 5
