@@ -69,6 +69,11 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 	if target == null or target.owner_id == ship.owner_id:
 		ship.cancel_orders()
 		return
+	if not FogOfWar.sees_ship(state, ship.owner_id, target):
+		# Il va jusqu'au dernier endroit où il a vu sa cible.
+		ship.boarding_target_id = 0
+		ship.boarding_elapsed = 0.0
+		return
 	ship.has_destination = true
 	if not is_boardable(balance, target):
 		ship.boarding_elapsed = 0.0
@@ -103,7 +108,7 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 		"owner_id": ship.owner_id,
 		"points": points,
 		"position": target.position,
-	}))
+	}), FogOfWar.witnesses(state, [target.position], [ship.owner_id, target.owner_id]))
 	# Les points d'abord : ils peuvent ouvrir un palier, donc une place.
 	state.add_score(ship.owner_id, points)
 	if state.has_fleet_room(ship.owner_id):
