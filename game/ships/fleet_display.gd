@@ -33,6 +33,7 @@ func show_view(view: PlayerView) -> void:
 			_nodes[ship.id].add_sample(view.time, ship)
 		_nodes[ship.id].show_name(ship.ship_name)
 		_nodes[ship.id].show_hull(ship.hull)
+		_nodes[ship.id].show_level(ship.level)
 		_nodes[ship.id].show_boarding(ship.boarding_progress)
 		_nodes[ship.id].show_repair(ship.is_repairing)
 		_nodes[ship.id].show_rescue(ship)

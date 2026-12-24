@@ -22,6 +22,7 @@ var _shown_time: float = 0.0
 @onready var _name_label: Label3D = $NameLabel
 @onready var _hull_bar: HullBar = $HullBar
 @onready var _boarding_bar: MeshInstance3D = $BoardingBar
+@onready var _level_label: Label3D = $LevelLabel
 @onready var _repair_label: Label3D = $RepairLabel
 @onready var _rescue_label: Label3D = $RescueLabel
 
@@ -44,6 +45,12 @@ func show_name(ship_name: String) -> void:
 
 func show_hull(hull: float) -> void:
 	_hull_bar.show_hull(hull)
+
+
+## Le niveau 1, le plus courant, ne s'affiche pas pour ne pas charger l'écran.
+func show_level(level: int) -> void:
+	_level_label.visible = level > 1
+	_level_label.text = "Niv. %d" % level
 
 
 func show_boarding(progress: float) -> void:

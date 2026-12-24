@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 var _scene: MatchScene
 var _camera: MatchCamera
 var _ship: ShipNode
-var _panel: ShipPanel
+var _editor: ShipNameEditor
 var _field: LineEdit
 
 
@@ -24,14 +24,14 @@ func before_test() -> void:
 	await await_millis(200)
 	_camera = _scene.get_node("MatchCamera")
 	_ship = (_scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
-	_panel = _scene.get_node("Interface/ShipPanel")
-	_field = _panel.get_node("Content/Name")
+	_editor = _scene.get_node("Interface/ShipNameEditor")
+	_field = _editor.get_node("Content/Name")
 
 
 func test_typed_name_is_shown_on_the_ship_and_keys_do_not_move_the_camera() -> void:
-	assert_bool(_panel.visible).is_false()
+	assert_bool(_editor.visible).is_false()
 	_click(_ship.position)
-	assert_bool(_panel.visible).is_true()
+	assert_bool(_editor.visible).is_true()
 	assert_str(_field.text).is_equal(_label())
 	var center: Vector2 = _camera.center()
 	_field.grab_focus()
@@ -54,7 +54,7 @@ func test_empty_name_is_explained_and_the_old_one_comes_back() -> void:
 	var before: String = _label()
 	_field.grab_focus()
 	_field.text = " "
-	(_panel.get_node("Content/Rename") as Button).pressed.emit()
+	(_editor.get_node("Content/Rename") as Button).pressed.emit()
 	await await_millis(200)
 	assert_str((_scene.get_node("Interface/ScorePanel").get_node("%Notice") as Label).text).contains("vide")
 	assert_str(_field.text).is_equal(before)
@@ -65,7 +65,7 @@ func test_clicking_the_sea_gives_the_keyboard_back() -> void:
 	_field.grab_focus()
 	_click(_ship.position + Vector3(-30, 0, 30))
 	assert_bool(_field.has_focus()).is_false()
-	assert_bool(_panel.visible).is_false()
+	assert_bool(_editor.visible).is_false()
 
 
 func _label() -> String:
