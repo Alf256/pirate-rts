@@ -1,7 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Coque et gréement des navires historiques. Chaque civilisation repeint les
-// boiseries rouges d'origine et teinte le bois.
+// Modèles libres de Poly Haven : navires historiques, fort, ponton et marchandises.
+// Chaque civilisation teinte le bois ou la pierre, et repeint les boiseries rouges
+// d'origine de ses navires.
 
 uniform sampler2D albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
