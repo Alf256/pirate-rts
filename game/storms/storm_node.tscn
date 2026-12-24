@@ -1,19 +1,68 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://game/storms/storm_node.gd" id="1"]
-[ext_resource type="Shader" path="res://game/storms/storm.gdshader" id="2"]
-[ext_resource type="Texture2D" path="res://assets/world/noise.png" id="3"]
+[ext_resource type="Script" path="res://game/storms/storm_clouds.gd" id="2"]
+[ext_resource type="Shader" path="res://game/storms/storm.gdshader" id="3"]
+[ext_resource type="Shader" path="res://game/storms/storm_clouds.gdshader" id="4"]
+[ext_resource type="Shader" path="res://game/storms/storm_rain.gdshader" id="5"]
+[ext_resource type="Shader" path="res://game/storms/storm_bolt.gdshader" id="6"]
+[ext_resource type="Texture2D" path="res://assets/world/noise.png" id="7"]
+[ext_resource type="Texture2DArray" path="res://assets/world/waves.webp" id="8"]
+[ext_resource type="Texture2D" path="res://assets/world/foam.webp" id="9"]
+[ext_resource type="Texture2D" path="res://assets/world/storm_clouds.webp" id="10"]
+[ext_resource type="Texture2D" path="res://assets/world/rain.webp" id="11"]
 
-[sub_resource type="ShaderMaterial" id="material"]
+[sub_resource type="ShaderMaterial" id="sea"]
 render_priority = -50
-shader = ExtResource("2")
-shader_parameter/noise = ExtResource("3")
+shader = ExtResource("3")
+shader_parameter/waves = ExtResource("8")
+shader_parameter/foam_map = ExtResource("9")
+shader_parameter/noise = ExtResource("7")
 
 [sub_resource type="PlaneMesh" id="disc"]
-material = SubResource("material")
+material = SubResource("sea")
 size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="clouds"]
+render_priority = -20
+shader = ExtResource("4")
+shader_parameter/clouds = ExtResource("10")
+
+[sub_resource type="ShaderMaterial" id="rain"]
+render_priority = -21
+shader = ExtResource("5")
+shader_parameter/rain = ExtResource("11")
+
+[sub_resource type="PlaneMesh" id="veil"]
+material = SubResource("rain")
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="bolt"]
+render_priority = -19
+shader = ExtResource("6")
+shader_parameter/noise = ExtResource("7")
+
+[sub_resource type="QuadMesh" id="flash"]
+material = SubResource("bolt")
+size = Vector2(12, 18)
+center_offset = Vector3(0, 9, 0)
 
 [node name="StormNode" type="MeshInstance3D"]
 cast_shadow = 0
 mesh = SubResource("disc")
 script = ExtResource("1")
+
+[node name="Clouds" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("clouds")
+cast_shadow = 0
+script = ExtResource("2")
+
+[node name="Rain" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+cast_shadow = 0
+mesh = SubResource("veil")
+
+[node name="Bolt" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("flash")
