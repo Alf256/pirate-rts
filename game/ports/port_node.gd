@@ -4,6 +4,7 @@ extends Node3D
 ## stock et le temps avant la prochaine cargaison.
 
 var _max_stockpile: int = Balance.new().max_stockpile
+var _goods := GoodsIcon.new(37.0, 11.0)
 
 @onready var _roofs: Array[MeshInstance3D] = [$HouseRoof, $TowerRoof]
 @onready var _flag: MeshInstance3D = $Flag
@@ -13,7 +14,13 @@ var _max_stockpile: int = Balance.new().max_stockpile
 @onready var _ring: Node3D = $SelectionRing
 
 
+func _ready() -> void:
+	_goods.hide()
+	add_child(_goods)
+
+
 func set_faction(faction: int) -> void:
+	_goods.show_faction(faction)
 	var roof_material := StandardMaterial3D.new()
 	roof_material.albedo_color = FactionColors.HULL[faction]
 	for roof: MeshInstance3D in _roofs:
@@ -31,6 +38,7 @@ func show_stockpile(port: Port) -> void:
 		progress = "prochaine %s" % Countdown.text(port.production_time_left)
 	_label.text = "Cargaisons %d/%d\n%s" % [port.stockpile, _max_stockpile, progress]
 	_label.visible = true
+	_goods.show()
 
 
 func show_construction(port: Port) -> void:
