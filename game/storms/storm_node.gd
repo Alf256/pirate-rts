@@ -14,6 +14,7 @@ var _error: Vector3
 
 func start(storm: Storm) -> void:
 	position = _place(storm)
+	set_instance_shader_parameter(&"weather_seed", float(storm.id % 1024) * 0.137)
 	scale = Vector3(storm.radius, 1.0, storm.radius)
 	_fade(0.0, 1.0)
 

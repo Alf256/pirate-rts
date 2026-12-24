@@ -15,3 +15,7 @@ Le lot 2 ajoutait du micro-relief à l'atlas d'origine. Le lot 3 remplace les **
 - Test GdUnit vérifie les nouvelles dimensions et les liaisons.
 - Le shader effectue toujours deux lectures pour la matière de base et une pour le détail ; les arrays supplémentaires occupent de la mémoire. L'effet visuel et les performances de la vraie partie doivent être validés sur un GPU.
 - Ni la carte ni les règles de jeu ne changent ; les textures de base des navires, de la végétation et des marchandises photographiques restent celles d'origine avec les améliorations du lot 2. Les emblèmes et l'interface restent inchangés.
+
+Après le premier aperçu : ajustement du profil des tuiles canal (dos arrondi
+alternant avec des creux), de leur occlusion et des recouvrements, afin de garder
+le volume des toitures d'origine tout en utilisant la nouvelle patine.

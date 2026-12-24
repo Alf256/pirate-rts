@@ -37,13 +37,11 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 - **Forts, pontons et objets des quais** (`fort.jpg`, `goods.jpg` et leurs reliefs) : `scans.js` allège les modèles d'origine et range leurs images dans deux images communes. Les matériaux `fort_*.tres` donnent à chaque civilisation sa couleur de pierre.
 - **Textures des ports et des étoffes** (`assets/models/atlas.jpg`, son relief `atlas_normal.jpg`, et `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
 - **Sols** (`assets/world/ground.webp`) : `python3 tools/models/ground_textures.py` (numpy, scipy, Pillow), six images empilées dans `ground.webp` et six couches de données hauteur/rugosité/occlusion dans `ground_surface.webp`. Ordre : sable, herbe, sous-bois, herbe sèche, roche, terre ; identique à `island.gdshader`.
-- **Textures de la mer et de la fumée** (`assets/world/`, `assets/effects/`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy`, `scipy` et `pillow`.
+- **Textures de la mer, des tempêtes et de la fumée** (`assets/world/`, `assets/effects/`) : `python3 tools/models/world_textures.py` pour le bruit, le relief de l'eau et la fumée ; `python3 tools/generate_weather.py` pour la texture météo RGBA et la fumée détaillée, avec `numpy`, `scipy` et `pillow`.
 - **Matières détaillées** : `python3 tools/generate_model_surfaces.py` et `python3 tools/generate_architecture.py` : textures de détail et quinze matières de base architecturales. Les motifs de faction et l’atlas de couleurs restent inchangés.
 - **Feuillages** (`assets/models/foliage.webp`) : peints par `foliage.js` à chaque `npm run build`, partagés par toutes les plantes. La moitié basse vient de Poly Haven : `wilds.js` y range la matière de chaque falaise, rocher et plante allégés, et photographie un rameau de l'arbre des îles pour en couvrir la couronne.
 - **Boussole de l'accueil** (`assets/models/compass.webp`) : photographiée par `compass.js` sur fond transparent.
-- **Sols** (`assets/world/ground.webp`) : `python3 tools/models/ground_textures.py`, six images empilées : sable, herbe, sous-bois, herbe sèche, roche, terre. L'ordre est celui de `island.gdshader`.
 - **Vagues et écume** (`assets/world/waves.webp`, `foam.webp`) : calculées par `python3 tools/models/sea_textures.py`, avec `numpy` et `pillow`. Rien n'est téléchargé. Les vagues sont 32 images empilées d'une houle qui boucle en 8 secondes ; les constantes du début du script sont aussi dans `sea.gdshader`.
-- **Textures de la mer et de la fumée** (`assets/world/`, `assets/effects/`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy` et `pillow`.
 
 | Fichier | Contenu |
 |---|---|

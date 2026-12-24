@@ -7,6 +7,7 @@ render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, shad
 const int MAX_SOURCES = 64;
 
 uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
+uniform sampler2D fog_detail : filter_linear_mipmap, repeat_enable;
 uniform vec4 fog_color : source_color = vec4(0.02, 0.05, 0.1, 0.62);
 // Avec Vulkan, la lumière est mélangée avant d'être ramenée aux couleurs de
 // l'écran : il faut un voile plus épais pour assombrir autant.
@@ -33,7 +34,10 @@ void fragment() {
 		float outside = distance(point, sources[i].xy) - sources[i].z;
 		hidden = min(hidden, smoothstep(-edge, 0.0, outside));
 	}
-	ALBEDO = fog_color.rgb;
+	// Variation discrète et ancrée à la carte ; aucune modification de l'opacité
+	// ni du calcul des zones visibles.
+	float haze = texture(fog_detail, point * 0.0027 + vec2(TIME * 0.0007, 0.0)).r;
+	ALBEDO = fog_color.rgb * (0.90 + haze * 0.20);
 	float opacity = vulkan_opacity;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	opacity = fog_color.a;

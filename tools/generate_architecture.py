@@ -152,9 +152,11 @@ def clay(rng, base):
     warp=field(rng,40)-.5
     u=(X*cols+warp*.08)%cols
     cx=np.floor(u).astype(int); across=u%1
-    v=(Y*rows+((cx%2)*.36)+warp*.11)%rows
+    is_back=across<.66
+    v=(Y*rows+np.where(is_back,0,.50)+warp*.11)%rows
     cy=np.floor(v).astype(int); along=v%1
-    arch=np.sin(np.pi*across)**.72
+    # Alternating convex cover tiles and concave channels (mission roof).
+    arch=np.where(is_back,np.maximum(0,np.sin(np.pi*sat(across/.66)))**.72,.10+.13*np.sin(np.pi*sat((across-.66)/.34)))
     joint=smooth(.010,.09,along)
     # Raised round backs and recessed overlapping ends, not baked light/shadow.
     scale=rng.uniform(.82,1.15,(rows,cols))[cy,cx]
@@ -163,11 +165,11 @@ def clay(rng, base):
     rgb=color(base,scale*(1+.21*broad+.28*grain))
     rgb+=tone[...,None]*np.array([9,4,0])
     rgb=lerp(rgb,color([177,139,112],.80+.20*grain),salt*.15)
-    dirt=(1-smooth(.015,.10,across))+(smooth(.90,.985,across))+(1-joint)*.45
-    rgb=lerp(rgb,color([85,58,43],.86+.22*grain),sat(dirt)*.28)
-    h=.16+.44*arch+.16*along*joint+.10*grain-.075*(1-joint)
+    dirt=(1-smooth(.015,.10,across))+(smooth(.62,.85,across))+(1-joint)*.65
+    rgb=lerp(rgb,color([85,58,43],.86+.22*grain),sat(dirt)*.36)
+    h=.16+.67*arch+.22*along*joint+.10*grain-.11*(1-joint)
     rough=.76+.12*grain+.09*salt
-    ao=.76+.24*arch-.09*(1-joint)
+    ao=.66+.34*arch-.09*(1-joint)
     return rgb,h,rough,ao
 
 def shingles(rng,base,wooden):
