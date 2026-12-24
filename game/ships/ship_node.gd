@@ -19,6 +19,7 @@ var _samples: Array[Sample] = []
 @onready var _cargo: Node3D = $Cargo
 @onready var _hull_bar: HullBar = $HullBar
 @onready var _boarding_bar: MeshInstance3D = $BoardingBar
+@onready var _repair_label: Label3D = $RepairLabel
 
 
 func set_faction(faction: int) -> void:
@@ -38,6 +39,10 @@ func show_hull(hull: float) -> void:
 func show_boarding(progress: float) -> void:
 	_boarding_bar.visible = progress > 0.0
 	_boarding_bar.set_instance_shader_parameter(&"ratio", progress)
+
+
+func show_repair(is_repairing: bool) -> void:
+	_repair_label.visible = is_repairing
 
 
 func show_cargo(has_cargo: bool) -> void:

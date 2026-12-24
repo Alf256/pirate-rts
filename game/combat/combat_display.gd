@@ -6,7 +6,7 @@ extends Node3D
 
 func show_event(event: MatchEvent) -> void:
 	match event.type:
-		BroadsideSystem.FIRED:
+		BroadsideSystem.FIRED, PortCannonSystem.FIRED:
 			add_child(BroadsideEffect.create(
 				event.data["from"] as Vector2, event.data["to"] as Vector2
 			))

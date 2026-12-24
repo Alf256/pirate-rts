@@ -1,0 +1,124 @@
+extends GdUnitTestSuite
+## Réparation et tir des ports. Le port français est à l'origine.
+
+const FRENCH_ID: int = 1
+const PIRATE_ID: int = 2
+
+var _balance: Balance
+
+
+func before_test() -> void:
+	_balance = Balance.new()
+
+
+func test_port_fires_in_every_direction() -> void:
+	for index: int in 8:
+		var place: Vector2 = Vector2.from_angle(TAU * index / 8) * _balance.port_cannon_range * 0.9
+		var simulation: Simulation = _simulation(Vector2(600, 0), place)
+		simulation.advance(Simulation.STEP)
+		assert_float(_hull(simulation, PIRATE_ID)).is_equal(
+			_balance.max_hull - _balance.port_cannon_damage
+		)
+
+
+func test_port_reloads_between_shots() -> void:
+	var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(45, 0))
+	simulation.advance(_balance.port_cannon_reload_time * 2.5)
+	assert_float(_hull(simulation, PIRATE_ID)).is_equal(
+		_balance.max_hull - 3.0 * _balance.port_cannon_damage
+	)
+
+
+func test_port_ignores_allies_and_distant_enemies() -> void:
+	var simulation: Simulation = _simulation(
+		Vector2(20, 0), Vector2(_balance.port_cannon_range + 5.0, 0)
+	)
+	simulation.advance(_balance.port_cannon_reload_time * 2.0)
+	assert_float(_hull(simulation, FRENCH_ID)).is_equal(_balance.max_hull)
+	assert_float(_hull(simulation, PIRATE_ID)).is_equal(_balance.max_hull)
+
+
+func test_port_can_sink_a_ship_without_points() -> void:
+	_balance.port_cannon_damage = _balance.max_hull
+	var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(45, 0))
+	simulation.advance(Simulation.STEP)
+	var view: PlayerView = simulation.view_for(FRENCH_ID)
+	assert_int(view.ships.size()).is_equal(1)
+	assert_int(view.players[FRENCH_ID].score).is_equal(0)
+
+
+func test_port_cannot_be_attacked() -> void:
+	var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(45, 0))
+	var port_id: int = simulation.view_for(FRENCH_ID).own_ports()[0].id
+	for order: Order in [
+		AttackSystem.attack_order([2], port_id), BoardingSystem.board_order([2], port_id)
+	]:
+		assert_str(simulation.submit(PIRATE_ID, order)).is_not_empty()
+
+
+## Un seul tir abîme le navire, qui va ensuite se faire réparer.
+func test_port_repairs_its_own_ships_up_to_full_hull() -> void:
+	_balance.port_cannon_damage = 0.0
+	_balance.broadside_reload_time = 10000.0
+	var simulation: Simulation = _simulation(Vector2(200, 0), Vector2(200, 30))
+	simulation.advance(10.0)
+	var damaged: float = _balance.max_hull - _balance.broadside_damage
+	assert_float(_hull(simulation, FRENCH_ID)).is_equal(damaged)
+	assert_bool(_ship(simulation, FRENCH_ID).is_repairing).is_false()
+
+	simulation.submit(FRENCH_ID, MovementSystem.move_order([1], Vector2(20, 0)))
+	while _ship(simulation, FRENCH_ID).position.length() > _balance.port_repair_range:
+		assert_float(_hull(simulation, FRENCH_ID)).is_equal(damaged)
+		simulation.advance(Simulation.STEP)
+	simulation.advance(2.0)
+	assert_float(_hull(simulation, FRENCH_ID)).is_equal_approx(
+		damaged + 2.0 * _balance.port_repair_per_second, 0.2
+	)
+	for player_id: int in [FRENCH_ID, PIRATE_ID]:
+		var view: PlayerView = PlayerView.from_dict(simulation.view_for(player_id).to_dict())
+		assert_bool(view.ships[1].is_repairing).is_true()
+	simulation.advance(_balance.broadside_damage / _balance.port_repair_per_second)
+	assert_float(_hull(simulation, FRENCH_ID)).is_equal(_balance.max_hull)
+	assert_bool(_ship(simulation, FRENCH_ID).is_repairing).is_false()
+
+
+func test_port_does_not_repair_enemies() -> void:
+	_balance.port_cannon_reload_time = 10000.0
+	var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(20, 0))
+	simulation.advance(10.0)
+	assert_float(_hull(simulation, PIRATE_ID)).is_equal(
+		_balance.max_hull - _balance.port_cannon_damage
+	)
+
+
+## Le port pirate est à (0, 900) : il ne doit pas couler la prise en cours.
+func test_pirate_port_spares_a_ship_being_boarded() -> void:
+	_balance.boarding_hull_ratio = 1.1
+	_balance.broadside_damage = 0.0
+	_balance.port_cannon_damage = _balance.max_hull
+	var simulation: Simulation = _simulation(Vector2(60, 900), Vector2(60, 904))
+	simulation.submit(PIRATE_ID, BoardingSystem.board_order([2], 1))
+	simulation.submit(FRENCH_ID, MovementSystem.move_order([1], Vector2(40, 900)))
+	simulation.advance(_balance.boarding_time + 10.0)
+	assert_int(simulation.view_for(PIRATE_ID).own_ships().size()).is_equal(2)
+
+
+func _simulation(french_ship: Vector2, pirate_ship: Vector2) -> Simulation:
+	return Simulation.new(
+		MatchConfig.create(
+			[Faction.FRENCH, Faction.PIRATE],
+			[french_ship, pirate_ship],
+			_balance.target_score,
+			SeaMap.open_sea(),
+			[Vector2.ZERO, Vector2(0, 900)]
+		),
+		_balance
+	)
+
+
+func _ship(simulation: Simulation, player_id: int) -> Ship:
+	return simulation.view_for(player_id).own_ships()[0]
+
+
+func _hull(simulation: Simulation, player_id: int) -> float:
+	return _ship(simulation, player_id).hull

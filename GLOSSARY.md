@@ -19,6 +19,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Cargaison | `Cargo` | Marchandise à exporter ; une par navire au maximum |
 | Stock | `Stockpile` | Cargaisons en attente dans un port |
+| Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
+| Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
 | Construction | `Construction` | Navire en préparation dans un port ; réserve une place dans la flotte |
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |

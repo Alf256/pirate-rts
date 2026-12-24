@@ -12,7 +12,9 @@ static func create_all() -> Array[GameSystem]:
 		BoardingSystem.new(),
 		LoadingSystem.new(),
 		MovementSystem.new(),
+		RepairSystem.new(),
 		BroadsideSystem.new(),
+		PortCannonSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),
 		# Toujours en dernier, après tout ce qui rapporte des points.
