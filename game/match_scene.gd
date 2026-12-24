@@ -17,6 +17,8 @@ var _camera_placed: bool = false
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _port_panel: PortPanel = $Interface/PortPanel
+@onready var _settlers: SettlersDisplay = $SettlersDisplay
+@onready var _settlers_panel: SettlersPanel = $Interface/SettlersPanel
 @onready var _loading_menu: LoadingMenu = $Interface/LoadingMenu
 @onready var _ship_panel: ShipPanel = $Interface/ShipPanel
 @onready var _ship_name: ShipNameEditor = $Interface/ShipNameEditor
@@ -42,6 +44,7 @@ func _ready() -> void:
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
+	_settlers.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height)
 	_ports.setup(_map)
 	_camera.limit_to(_map.bounds)
@@ -61,6 +64,8 @@ func _ready() -> void:
 	_ship_name.order_given.connect(_client.send_order)
 	_port_panel.selected.connect(_ports.show_selected)
 	_port_panel.selected.connect(_deposits.show_selected)
+	_port_panel.selected.connect(_settlers_panel.show_selected)
+	_settlers_panel.order_given.connect(_client.send_order)
 	_voyages.order_given.connect(_client.send_order)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
 
@@ -70,6 +75,8 @@ func _on_view_received(view: PlayerView) -> void:
 	_ports.show_view(view)
 	_deposits.show_view(view)
 	_port_panel.show_view(view)
+	_settlers.show_view(view)
+	_settlers_panel.show_view(view)
 	_loading_menu.show_view(view)
 	_ship_panel.show_view(view)
 	_ship_name.show_view(view)

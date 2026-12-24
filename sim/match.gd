@@ -16,6 +16,7 @@ var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
+var settlers: Dictionary[int, Settlers] = {}
 var storms: Dictionary[int, Storm] = {}
 ## Voyages en cours, par identifiant de navire.
 var voyages: Dictionary[int, Voyage] = {}
@@ -69,13 +70,42 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.id = new_id()
 	port.owner_id = owner_id
 	port.position = position
-	port.production_time_left = balance.cargo_production_time
 	for deposit: Deposit in map.deposits_within(position, balance.harvest_range):
-		if deposit.goods not in port.harvestable:
+		if deposit.goods not in port.harvestable and _can_harvest(owner_id, deposit.goods):
 			port.harvestable.append(deposit.goods)
 	port.harvestable.sort()
 	ports[port.id] = port
+	add_settlers(port)
 	return port
+
+
+## Sans consigne, ils récoltent la première ressource que personne ne récolte
+## encore : ce qui s'exporte passe avant le bois.
+func add_settlers(port: Port) -> Settlers:
+	var unit := Settlers.new()
+	unit.id = new_id()
+	unit.owner_id = port.owner_id
+	unit.port_id = port.id
+	unit.position = port.position
+	var harvested: Array = settlers_of(port).map(func(other: Settlers) -> int: return other.goods)
+	for goods: int in port.harvestable:
+		if unit.goods == Goods.NONE and goods not in harvested:
+			unit.goods = goods
+	if unit.goods == Goods.NONE and not port.harvestable.is_empty():
+		unit.goods = port.harvestable[0]
+	settlers[unit.id] = unit
+	return unit
+
+
+func settlers_of(port: Port) -> Array[Settlers]:
+	return settlers.values().filter(
+		func(unit: Settlers) -> bool: return unit.port_id == port.id
+	)
+
+
+## Les pirates volent ce qui s'exporte : ils ne récoltent que du bois.
+func _can_harvest(player_id: int, goods: int) -> bool:
+	return goods == Goods.WOOD or Faction.is_merchant(players[player_id].faction)
 
 
 func add_port_site(position: Vector2) -> PortSite:

@@ -39,7 +39,7 @@ func face(direction: Vector2) -> void:
 	_body.rotation.y = MapSpace.to_yaw(direction.angle())
 
 
-func show_stockpile(port: Port) -> void:
+func show_stockpile(port: Port, settlers: Array[Settlers]) -> void:
 	var total: int = 0
 	for goods: int in port.stockpile:
 		total += port.stock_of(goods)
@@ -47,11 +47,14 @@ func show_stockpile(port: Port) -> void:
 		(_crates[index] as Node3D).visible = index < total
 	var limit: int = _balance.stockpile_limit(port.level)
 	_stock.show_stock(port, limit)
-	var next: int = port.next_goods(limit)
+	var next: Settlers = null
+	for unit: Settlers in settlers:
+		if unit.is_travelling() and (next == null or unit.time_left < next.time_left):
+			next = unit
 	_label.text = "Stock plein"
-	if next != Goods.NONE:
+	if next != null:
 		_label.text = "%s dans %s" % [
-			GoodsNames.NAMES[next], Countdown.text(port.production_time_left)
+			GoodsNames.NAMES[next.trip_goods], Countdown.text(next.time_left)
 		]
 	_label.visible = true
 

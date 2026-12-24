@@ -39,15 +39,24 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 ### Ports
 
-- Un port marchand produit une cargaison toutes les 4 minutes : la ressource à sa portée dont il a le moins. À égalité, ce qui s'exporte passe avant le bois.
-- Le stock est compté par ressource et limité à 3 de chaque au niveau 1. Tout plein, la production s'arrête.
+- Un port ne produit rien seul : ses colons remplissent son stock.
+- Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or ou de fourrures. Un port fondé ensuite commence à 0.
-- Les ports pirates ne produisent pas de cargaison.
 - Tout port construit des navires : 90 secondes chacun, sans autre coût, dans la limite de flotte.
 - Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
-- Un port marchand gagne 1 point d'expérience par cargaison produite, un port pirate 1 par navire construit. Niveau 2 à 3 points, niveau 3 à 8 points.
+- Un port marchand gagne 1 point d'expérience par cargaison rapportée par ses colons, un port pirate 1 par navire construit. Niveau 2 à 3 points, niveau 3 à 8 points.
 - Chaque niveau ajoute 1 place au stock de chaque ressource et la moitié des dégâts de départ aux canons. Tous voient le niveau d'un port, son propriétaire voit aussi son expérience.
+
+### Colons
+
+- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau, donc 3 au maximum.
+- Le joueur choisit le gisement de chaque unité parmi ceux à portée du port, et peut en changer. Un trajet commencé se termine d'abord, pour ne rien perdre.
+- Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, le bois en dernier.
+- Un aller-retour rapporte une cargaison toutes les 4 minutes, quelle que soit la distance.
+- Stock plein : l'unité attend au port. Elle repart dès qu'une place se libère.
+- Les pirates ont aussi des colons, mais ils ne récoltent que du bois.
+- Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
 
 ### Gisements
 

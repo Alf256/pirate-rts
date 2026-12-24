@@ -38,42 +38,27 @@ func test_each_player_starts_with_one_port_and_only_merchants_have_stock() -> vo
 
 
 func test_merchant_port_produces_until_its_stock_is_full() -> void:
-	_simulation.advance(_balance.cargo_production_time - 1.0)
+	_simulation.advance(_balance.harvest_time - 1.0)
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.starting_stockpile)
-	assert_float(_port_of(FRENCH_ID).production_time_left).is_equal_approx(1.0, 0.01)
+	assert_float(_settlers_time_left()).is_equal_approx(1.0, 0.01)
 	_simulation.advance(1.0)
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.starting_stockpile + 1)
-	_simulation.advance(_balance.cargo_production_time * (_balance.max_stockpile + 1))
+	_simulation.advance(_balance.harvest_time * (_balance.max_stockpile + 1))
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile)
 
 
 func test_production_starts_again_from_zero_once_a_full_stock_is_used() -> void:
-	_simulation.advance(_balance.cargo_production_time * _balance.max_stockpile)
+	_simulation.advance(_balance.harvest_time * _balance.max_stockpile)
 	_order_load()
 	_wait_for_cargo()
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile - 1)
-	assert_float(_port_of(FRENCH_ID).production_time_left).is_equal_approx(
-		_balance.cargo_production_time, 1.0
+	assert_float(_settlers_time_left()).is_equal_approx(
+		_balance.harvest_time, 1.0
 	)
 
 
-func test_a_port_produces_what_it_has_least_of_and_fills_each_stock() -> void:
-	_start([Goods.WOOD, Goods.RUM, Goods.GOLD])
-	assert_int(_stock(FRENCH_ID, Goods.GOLD)).is_equal(_balance.starting_stockpile)
-	_simulation.advance(_balance.cargo_production_time)
-	assert_int(_stock(FRENCH_ID, Goods.RUM)).is_equal(1)
-	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(0)
-	_simulation.advance(_balance.cargo_production_time)
-	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(1)
-	_simulation.advance(_balance.cargo_production_time * _balance.stockpile_limit(3) * 3)
-	var limit: int = _balance.stockpile_limit(_port_of(FRENCH_ID).level)
-	for goods: int in [Goods.WOOD, Goods.RUM, Goods.GOLD]:
-		assert_int(_stock(FRENCH_ID, goods)).is_equal(limit)
-	assert_int(_stock(FRENCH_ID, Goods.FURS)).is_equal(0)
-
-
-func test_pirate_port_never_produces() -> void:
-	_simulation.advance(_balance.cargo_production_time * 2.0)
+func test_pirate_port_never_gets_what_can_be_exported() -> void:
+	_simulation.advance(_balance.harvest_time * 2.0)
 	assert_int(_stock(PIRATE_ID)).is_equal(0)
 
 
@@ -89,7 +74,8 @@ func test_ship_loads_one_cargo_at_its_port() -> void:
 
 func test_the_ship_takes_the_goods_it_was_sent_for() -> void:
 	_start([Goods.GOLD, Goods.FURS])
-	_simulation.advance(_balance.cargo_production_time)
+	_harvest(Goods.FURS)
+	_simulation.advance(_balance.harvest_time)
 	var port_id: int = _port_of(FRENCH_ID).id
 	assert_str(_submit_load(FRENCH_ID, port_id, Goods.FURS)).is_empty()
 	_wait_for_cargo()
@@ -100,7 +86,8 @@ func test_the_ship_takes_the_goods_it_was_sent_for() -> void:
 
 func test_wood_and_missing_goods_are_refused_with_a_reason() -> void:
 	_start([Goods.WOOD, Goods.GOLD])
-	_simulation.advance(_balance.cargo_production_time)
+	_harvest(Goods.WOOD)
+	_simulation.advance(_balance.harvest_time)
 	var port_id: int = _port_of(FRENCH_ID).id
 	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(1)
 	assert_str(_submit_load(FRENCH_ID, port_id, Goods.WOOD)).contains("bois")
@@ -116,7 +103,7 @@ func test_ship_waits_at_an_empty_port_for_the_next_cargo() -> void:
 	_simulation.submit(FRENCH_ID, LoadingSystem.load_order([second.id], _port_of(FRENCH_ID).id, Goods.GOLD))
 	_simulation.advance(30.0)
 	assert_bool(_simulation.view_for(FRENCH_ID).ships[second.id].has_cargo).is_false()
-	_simulation.advance(_balance.cargo_production_time)
+	_simulation.advance(_balance.harvest_time)
 	assert_bool(_simulation.view_for(FRENCH_ID).ships[second.id].has_cargo).is_true()
 	assert_int(_stock(FRENCH_ID)).is_equal(0)
 
@@ -177,8 +164,9 @@ func test_every_start_can_load_on_the_real_map() -> void:
 			),
 			_balance
 		)
+		_harvest(Goods.RUM)
 		assert_str(_submit_load(FRENCH_ID, _port_of(FRENCH_ID).id, Goods.RUM)).is_empty()
-		_simulation.advance(_balance.cargo_production_time)
+		_simulation.advance(_balance.harvest_time)
 		assert_int(_ship_of(FRENCH_ID).cargo).is_equal(Goods.RUM)
 
 
@@ -190,6 +178,15 @@ func _submit_load(player_id: int, port_id: int, goods: int = Goods.GOLD) -> Stri
 	return _simulation.submit(
 		player_id, LoadingSystem.load_order([_ship_of(player_id).id], port_id, goods)
 	)
+
+
+func _harvest(goods: int) -> void:
+	var unit: Settlers = _simulation.view_for(FRENCH_ID).settlers_of(_port_of(FRENCH_ID).id)[0]
+	assert_str(_simulation.submit(FRENCH_ID, HarvestSystem.assign_order(unit.id, goods))).is_empty()
+
+
+func _settlers_time_left() -> float:
+	return _simulation.view_for(FRENCH_ID).settlers_of(_port_of(FRENCH_ID).id)[0].time_left
 
 
 func _stock(player_id: int, goods: int = Goods.GOLD) -> int:

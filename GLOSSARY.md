@@ -18,7 +18,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection` | Navires du joueur qui recevront le prochain ordre |
 | Coque | `Hull` | Points de vie d'un navire |
-| Port | `Port` | Produit, construit, répare et tire |
+| Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
+| Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement |
+| Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines et dauphins ; sans effet sur les règles |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord ; une par navire au maximum |

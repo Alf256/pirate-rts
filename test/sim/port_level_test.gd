@@ -15,7 +15,7 @@ func before_test() -> void:
 
 
 func test_a_merchant_port_learns_from_each_cargo_it_produces() -> void:
-	_simulation.advance(_balance.cargo_production_time)
+	_simulation.advance(_balance.harvest_time)
 	assert_int(_port(FRENCH_ID).experience).is_equal(1)
 	assert_int(_port(FRENCH_ID).level).is_equal(1)
 	_produce(_balance.port_level_experience[0] - 1)
@@ -28,7 +28,7 @@ func test_each_level_enlarges_the_stock() -> void:
 	for level: int in [1, 2, 3]:
 		_simulation = _create(Vector2(0, 2000))
 		_give_level(_simulation, FRENCH_ID, level)
-		_simulation.advance(_balance.cargo_production_time * 8.0)
+		_simulation.advance(_balance.harvest_time * 8.0)
 		# Un port sans export peut encore monter de niveau en remplissant son stock.
 		var port: Port = _port(FRENCH_ID)
 		assert_int(port.level).is_greater_equal(level)
@@ -79,7 +79,7 @@ func test_an_enemy_sees_the_level_but_not_the_experience() -> void:
 func _produce(cargoes: int) -> void:
 	for index: int in cargoes:
 		_port_state(_simulation, FRENCH_ID).stockpile.clear()
-		_simulation.advance(_balance.cargo_production_time)
+		_simulation.advance(_balance.harvest_time)
 
 
 func _give_level(simulation: Simulation, player_id: int, level: int) -> void:

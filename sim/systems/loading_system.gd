@@ -24,7 +24,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if state.ports[order.target_id].owner_id != player_id:
 		return "Ce port n'est pas à vous"
 	if not Faction.is_merchant(state.players[player_id].faction):
-		return "Les ports pirates ne produisent pas de cargaison"
+		return "Les pirates n'exportent rien vers l'Europe"
 	if order.goods == Goods.WOOD:
 		return "Le bois ne s'exporte pas : il sert à construire"
 	if order.goods not in state.ports[order.target_id].offered_goods():
