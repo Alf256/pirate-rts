@@ -30,6 +30,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
+| Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de canons d'un flanc |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |

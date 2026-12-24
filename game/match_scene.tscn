@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://game/ships/ship_panel.tscn" id="ship_panel"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_name_editor.tscn" id="ship_name"]
 [ext_resource type="PackedScene" path="res://game/fog/fog_display.tscn" id="14"]
+[ext_resource type="Script" path="res://game/storms/storm_display.gd" id="storms"]
 [ext_resource type="PackedScene" path="res://game/score/score_panel.tscn" id="12"]
 [ext_resource type="Script" path="res://game/ports/port_site_display.gd" id="13"]
 [ext_resource type="Script" path="res://game/deposits/deposit_display.gd" id="deposit_display"]
@@ -70,6 +71,9 @@ script = ExtResource("13")
 
 [node name="VoyageMarkers" type="Node3D" parent="."]
 script = ExtResource("11")
+
+[node name="StormDisplay" type="Node3D" parent="."]
+script = ExtResource("storms")
 
 [node name="FogDisplay" parent="." instance=ExtResource("14")]
 
