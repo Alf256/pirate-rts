@@ -7,6 +7,7 @@ signal chosen(goods: int)
 const NOT_CHOSEN: Color = Color(1.0, 1.0, 1.0, 0.4)
 const BUTTON_SIZE: Vector2 = Vector2(48, 44)
 
+var _balance := Balance.new()
 var _buttons: Dictionary[int, Button] = {}
 
 @onready var _status: Label = $Status
@@ -35,7 +36,17 @@ func show_settlers(settlers: Settlers, port: Port) -> void:
 		_buttons[goods].visible = goods in port.harvestable
 		_buttons[goods].set_pressed_no_signal(goods == settlers.goods)
 		_buttons[goods].modulate = Color.WHITE if goods == settlers.goods else NOT_CHOSEN
-	_status.text = _describe(settlers)
+	_status.text = "%s\n%s" % [_describe_level(settlers), _describe(settlers)]
+
+
+func _describe_level(settlers: Settlers) -> String:
+	if settlers.level > _balance.settlers_level_experience.size():
+		return "Niveau %d (maximum)" % settlers.level
+	return "Niveau %d  ·  expérience %d/%d" % [
+		settlers.level,
+		settlers.experience,
+		_balance.settlers_level_experience[settlers.level - 1],
+	]
 
 
 func _describe(settlers: Settlers) -> String:
@@ -47,5 +58,5 @@ func _describe(settlers: Settlers) -> String:
 		GoodsNames.NAMES[settlers.trip_goods], Countdown.text(settlers.time_left)
 	]
 	if settlers.goods != settlers.trip_goods:
-		text += "\npuis %s" % GoodsNames.NAMES[settlers.goods].to_lower()
+		text += ", puis %s" % GoodsNames.NAMES[settlers.goods].to_lower()
 	return text

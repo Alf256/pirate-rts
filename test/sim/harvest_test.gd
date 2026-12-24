@@ -150,6 +150,38 @@ func test_each_port_level_brings_a_unit_on_another_deposit() -> void:
 	assert_array(chosen).contains_exactly_in_any_order([Goods.GOLD, Goods.FURS, Goods.WOOD])
 
 
+func test_experienced_settlers_harvest_faster_whatever_the_goods() -> void:
+	var previous: float = INF
+	for level: int in [1, 2, 3]:
+		_reach_level(level)
+		for goods: int in [Goods.GOLD, Goods.WOOD]:
+			var time: float = _trip_time(goods)
+			assert_float(time).is_equal_approx(_balance.harvest_time_at(level), 0.1)
+			assert_float(time).is_less(previous)
+		previous = _balance.harvest_time_at(level)
+	assert_float(_balance.harvest_time_at(1)).is_equal(_balance.harvest_time)
+
+
+func test_each_cargo_gives_experience_and_changing_deposit_keeps_it() -> void:
+	var enough: int = _balance.settlers_level_experience[0]
+	for index: int in enough:
+		assert_int(_unit().level).is_equal(1)
+		assert_int(_unit().experience).is_equal(index)
+		_assign(FRENCH_ID, [Goods.GOLD, Goods.FURS, Goods.WOOD][index % 3] as int)
+		_simulation.advance(_balance.harvest_time)
+	assert_int(_unit().experience).is_equal(enough)
+	assert_int(_unit().level).is_equal(2)
+
+
+func test_pirate_settlers_learn_too_and_an_enemy_does_not_see_it() -> void:
+	_simulation.advance(_balance.harvest_time)
+	assert_int(_own(PIRATE_ID)[0].experience).is_equal(1)
+	_simulation._state.ships[2].position = Vector2(0, 60)
+	var seen: Settlers = _seen_by_pirate()[0]
+	assert_int(seen.experience).is_equal(0)
+	assert_int(seen.level).is_equal(1)
+
+
 func test_a_founded_port_gets_its_own_settlers() -> void:
 	var port: Port = _simulation._state.add_port(FRENCH_ID, Vector2(20, 0))
 	assert_array(_simulation.view_for(FRENCH_ID).settlers_of(port.id)).has_size(1)
@@ -170,6 +202,28 @@ func _assign(player_id: int, goods: int) -> String:
 	# Comme par le réseau.
 	var data: Dictionary = HarvestSystem.assign_order(_own(player_id)[0].id, goods).to_dict()
 	return _simulation.submit(player_id, Order.from_dict(data))
+
+
+func _reach_level(level: int) -> void:
+	var unit: Settlers = _simulation._state.settlers_of(_port())[0]
+	while unit.level < level:
+		unit.gain_experience(_balance)
+
+
+## Durée d'un trajet complet, sans laisser l'unité ni le port changer de niveau.
+func _trip_time(goods: int) -> float:
+	var unit: Settlers = _simulation._state.settlers_of(_port())[0]
+	unit.trip_goods = Goods.NONE
+	unit.goods = goods
+	_port().stockpile.clear()
+	_port().experience = 0
+	var start: float = _simulation.view_for(FRENCH_ID).time
+	var experience: int = unit.experience
+	while unit.experience == experience and _simulation.view_for(FRENCH_ID).time < start + 1000.0:
+		_simulation.advance(Simulation.STEP)
+	unit.experience = experience
+	unit.level = Balance.level_for(experience, _balance.settlers_level_experience)
+	return _simulation.view_for(FRENCH_ID).time - start
 
 
 func _own(player_id: int) -> Array[Settlers]:
