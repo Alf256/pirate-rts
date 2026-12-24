@@ -196,7 +196,9 @@ func _request_entry(tokens: PackedStringArray) -> void:
 		return
 	if _host != null:
 		var token: String = _usable_token(tokens)
-		if token.is_empty():
+		if _host.is_over():
+			_refuse(peer_id, "La partie est terminée.")
+		elif token.is_empty():
 			_refuse(peer_id, "La partie a déjà commencé.")
 		else:
 			_give_place_back(peer_id, token)
