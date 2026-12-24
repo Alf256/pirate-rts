@@ -1,5 +1,136 @@
 # Les Frères de la Côte
 
-Jeu de stratégie en temps réel (RTS) naval multijoueur, sur le thème des pirates. Univers original.
+![Navire pirate et navire français devant un port des Caraïbes](docs/style/reference.jpg)
 
-Le plan du projet est dans [docs/PROJET.md](docs/PROJET.md).
+**Les Frères de la Côte** est un jeu de stratégie en temps réel (RTS) multijoueur en ligne, dans les Caraïbes au temps de la piraterie. Chaque joueur part d'un port, d'un navire et d'un explorateur. Il fonde des ports, agrandit sa flotte et fait traverser l'océan à ses cargaisons, pendant que les pirates cherchent à s'en emparer.
+
+| | |
+| --- | --- |
+| **Genre** | Stratégie en temps réel, navale |
+| **Joueurs** | 2 à 8 en ligne, 3 dans la première version |
+| **Plateforme** | PC Windows, jeu installé |
+| **Vue** | 3D isométrique |
+| **Moteur** | Godot 4 |
+| **État** | Conception terminée, code pas encore commencé |
+
+L'univers est original : navires, ports, îles et personnages sont créés pour ce jeu.
+
+> Les points marqués **(proposé)** sont des réglages de départ. Ils attendent la validation d'Alf et changeront après les premiers essais.
+
+## Le but du jeu
+
+Le premier joueur qui atteint le score fixé avant la partie gagne. Score de départ : 1 000 points **(proposé)**.
+
+## Les quatre civilisations
+
+![Les navires anglais, français, espagnol et pirate](docs/style/planche-navires.jpg)
+
+| Civilisation | Comment elle marque des points | Comment on la reconnaît |
+| --- | --- | --- |
+| **Anglais** | Exporte des épices vers l'Europe | Coque brune, bande bleu nuit, croix rouge |
+| **Français** | Exporte des fourrures vers l'Europe | Coque claire, bande bleu roi, fleur de lys |
+| **Espagnols** | Exporte de l'or vers l'Europe | Coque brune très dorée, rouge et or |
+| **Pirates** | Aborde les navires et vole leur cargaison | Coque noire, voiles rayées et trouées, pavillon noir |
+
+## Comment se déroule une partie
+
+1. **Départ.** Chaque joueur a un port, un navire et un explorateur.
+2. **Production.** Chaque port prépare une cargaison toutes les 4 minutes.
+3. **Export.** Un navire charge la cargaison et part vers l'Europe, située au bord de la carte. Les points sont marqués à l'arrivée.
+4. **Retour.** Le navire revient après un certain temps, avec un nouvel explorateur à bord.
+5. **Expansion.** L'explorateur fonde un nouveau port, qui produit à son tour et construit des navires.
+6. **Affrontement.** Les navires de civilisations différentes peuvent se battre. Il faut donc choisir entre escorter ses convois, attaquer ceux des autres et s'étendre.
+
+**Personne n'est éliminé.** Un joueur qui n'a plus aucun navire en reçoit un d'Europe, avec un explorateur à bord.
+
+## Les points
+
+Les points servent à gagner, mais aussi à grandir : plus on en a, plus on peut avoir de navires et de ports.
+
+**Les points ne se dépensent pas (proposé).** Atteindre un palier augmente les limites, et le score ne redescend jamais.
+
+| Score atteint | Navires maximum | Ports maximum |
+| --- | --- | --- |
+| 0 | 2 | 2 |
+| 100 | 3 | 2 |
+| 200 | 4 | 3 |
+| 400 | 6 | 4 |
+| 600 | 8 | 5 |
+| 800 | 10 | 6 |
+
+| Action | Points (proposé) |
+| --- | --- |
+| Cargaison livrée en Europe | 50 |
+| Navire abordé par les pirates | 50 |
+| Cargaison volée à bord de ce navire | 50 de plus |
+
+Avec ces valeurs, une partie sans attaque durerait environ 30 minutes. C'est un calcul, pas encore un essai.
+
+## Combat et abordage
+
+- **Canons.** Un navire tire par ses flancs. Sa position compte donc autant que sa puissance.
+- **Navire coulé.** Un navire sans points de coque coule, et sa cargaison est perdue.
+- **Abordage.** Réservé aux pirates. Ils n'ont pas intérêt à couler leur cible : ils la capturent et l'ajoutent à leur flotte.
+- **Réussir un abordage (proposé).** Affaiblir la cible sous la moitié de sa coque, puis rester collé à elle pendant 5 secondes.
+- **Flotte pirate pleine (proposé).** Les points sont marqués, mais le navire capturé est sabordé.
+
+## Jouer les pirates
+
+- Ils ont des ports, où ils construisent leurs navires.
+- Leurs ports ne produisent pas de cargaison **(proposé)** : tous leurs points viennent des abordages.
+- Capturer un navire qui revient d'Europe donne aussi l'explorateur à bord **(proposé)**. C'est ainsi que les pirates s'étendent.
+
+## Style visuel
+
+Un rendu un peu réaliste, avec des proportions de dessin animé : bois, tuiles et pierre détaillés, lumière dorée de fin de journée, mer sombre au large et turquoise près des plages, voiles gonflées et usées.
+
+![Bataille navale au coucher du soleil](docs/style/ambiance-bataille.jpg)
+
+Ces images sont des références. Les modèles 3D du jeu restent à créer.
+
+## Première version jouable
+
+**3 joueurs en ligne, une seule carte : Français, Espagnols et Pirates (proposé).** Deux civilisations marchandes et un pirate suffisent pour tester toutes les règles.
+
+**Dedans**
+
+- Une carte avec des îles, des emplacements de ports et le bord « Europe »
+- Port, navire, explorateur, et la production toutes les 4 minutes
+- Export, retour avec explorateur, fondation de ports
+- Canons, abordage, navire de secours
+- Score, paliers et écran de victoire
+- Créer une partie et la rejoindre
+
+**Plus tard**
+
+- Les Anglais, puis les parties jusqu'à 8 joueurs
+- Plusieurs types de navires et plusieurs cartes
+- L'attaque des ports
+- Des adversaires contrôlés par l'ordinateur
+- La musique et les sons définitifs
+
+### Étapes
+
+1. La carte, la caméra et un navire qu'on déplace
+2. Les ports, les cargaisons, l'Europe et le score, sur un seul PC
+3. Les canons et l'abordage
+4. La partie en ligne à 3 joueurs
+5. Les modèles 3D dans le style final et l'interface
+
+## Technique
+
+- **Moteur** : Godot 4, gratuit et open source.
+- **En ligne** : un joueur héberge la partie et les autres le rejoignent, sans serveur payant. Si l'hôte quitte, la partie s'arrête.
+- **Connexion entre joueurs** : méthode à choisir à l'étape 4.
+- **Distribution** : un fichier `.exe` pour Windows.
+
+## Équipe
+
+| Qui | Rôle |
+| --- | --- |
+| Alf | Idée du jeu, décisions, essais |
+| Claude | Conception, documents et code |
+| ChatGPT | Illustrations de référence |
+| Instinct | Retours de joueurs sur les jeux du même genre |
+
+Le journal des décisions est dans [docs/PROJET.md](docs/PROJET.md).

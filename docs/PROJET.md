@@ -68,9 +68,11 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 - **Navires des 4 civilisations** (planche de ChatGPT, approuvée par Alf) : [style/planche-navires.jpg](style/planche-navires.jpg). Anglais : coque brune, bande bleu nuit, croix rouge. Français : coque claire, bande bleu roi, fleur de lys. Espagnols : coque brune très dorée, rouge et or. Pirates : coque noire, bande rouge, voiles rayées et trouées. Ce sont des illustrations : les modèles 3D restent à faire.
 - **Ambiance de bataille** : [style/ambiance-bataille.jpg](style/ambiance-bataille.jpg).
 
+- **Première version** : 3 joueurs en ligne, une carte (validé par Alf).
+
 ## Questions ouvertes
 
-Aucune pour le cadrage. Les réglages (coûts, points, durée des parties) se décideront dans la spécification.
+Les réglages marqués « (proposé) » dans le [README](../README.md) attendent la validation d'Alf.
 
 ## Technique
 
@@ -81,4 +83,5 @@ Aucune pour le cadrage. Les réglages (coûts, points, durée des parties) se d�
 
 ## Prochaines étapes
 
-1. Spécification du premier prototype jouable (skill to-spec), puis découpage en tâches (to-tickets).
+1. Alf valide les réglages proposés dans le README.
+2. Création du projet Godot, étape 1 : la carte, la caméra et un navire qu'on déplace.
