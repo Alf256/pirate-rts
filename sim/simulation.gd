@@ -33,11 +33,24 @@ func submit(player_id: int, order: Order) -> String:
 	for ship_id: int in order.ship_ids:
 		if not _state.ships.has(ship_id) or _state.ships[ship_id].owner_id != player_id:
 			return "Ce navire n'est pas à vous"
+	# Même réponse que pour un navire disparu : un refus ne doit rien révéler.
+	var target: Ship = _state.ships.get(order.target_id)
+	if target != null and not FogOfWar.sees_ship(_state, player_id, target):
+		return "Cible introuvable"
 	var handler: GameSystem = _handlers[order.type]
 	var rejection: String = handler.rejection_for(_state, player_id, order)
 	if rejection.is_empty():
 		handler.apply_order(_state, player_id, order)
 	return rejection
+
+
+## Les navires d'un joueur absent s'arrêtent. Leurs canons tirent toujours seuls.
+func set_absent(player_id: int, absent: bool) -> void:
+	_state.players[player_id].is_absent = absent
+	if absent:
+		for ship: Ship in _state.ships.values():
+			if ship.owner_id == player_id:
+				ship.cancel_orders()
 
 
 ## Avance par pas fixes et garde le reste pour l'appel suivant.
@@ -54,6 +67,10 @@ func advance(seconds: float) -> int:
 		for system: GameSystem in _systems:
 			system.tick(_state, STEP)
 	return steps
+
+
+func is_over() -> bool:
+	return _state.is_over
 
 
 func player_ids() -> Array[int]:

@@ -20,7 +20,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	for player: Player in state.players.values():
 		view.players[player.id] = Player.from_dict(player.to_dict())
 	for ship: Ship in state.ships.values():
-		view.ships[ship.id] = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))
+		if FogOfWar.sees_ship(state, p_player_id, ship):
+			view.ships[ship.id] = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))
 	for port: Port in state.ports.values():
 		view.ports[port.id] = Port.from_dict(port.to_dict(port.owner_id == p_player_id))
 	for voyage: Voyage in state.voyages.values():
