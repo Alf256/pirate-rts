@@ -12,6 +12,7 @@ var _progress: float = 1.0
 @onready var _hull: MeshInstance3D = $Hull
 @onready var _bow: MeshInstance3D = $Bow
 @onready var _sail: MeshInstance3D = $Sail
+@onready var _hull_bar: HullBar = $HullBar
 
 
 func set_faction(faction: int) -> void:
@@ -24,7 +25,12 @@ func set_faction(faction: int) -> void:
 	_sail.material_override = sail_material
 
 
+func show_hull(hull: float) -> void:
+	_hull_bar.show_hull(hull)
+
+
 func place(ship: Ship) -> void:
+	show_hull(ship.hull)
 	_to_position = ship.position
 	_to_heading = ship.heading
 	_from_position = _to_position
@@ -34,6 +40,7 @@ func place(ship: Ship) -> void:
 
 
 func follow(ship: Ship) -> void:
+	show_hull(ship.hull)
 	_from_position = _shown_position()
 	_from_heading = _shown_heading()
 	_to_position = ship.position

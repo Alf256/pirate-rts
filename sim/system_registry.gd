@@ -6,5 +6,8 @@ extends RefCounted
 static func create_all() -> Array[GameSystem]:
 	return [
 		StartSystem.new(),
+		AttackSystem.new(),
 		MovementSystem.new(),
+		BroadsideSystem.new(),
+		SinkingSystem.new(),
 	]
