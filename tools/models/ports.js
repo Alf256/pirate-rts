@@ -7,6 +7,7 @@ import {
 import { dome, hipRoof } from './roofs.js';
 import { random } from './shared.js';
 import { tower } from './towers.js';
+import { fishRack, netHeap, sign } from './yards.js';
 
 /** +X regarde la mer. Les cotes sont en mètres de maquette, multipliées par SCALE. */
 export const SCALE = 1.2;
@@ -86,6 +87,8 @@ function pier(b, style) {
   coil(b, 4.9, PIER + 0.05, 0.62);
   lampPost(b, 6.75, PIER, 0.98, 2.4);
   rowboat(b, 4.05, 0.12, 2.15, 0.25, true);
+  netHeap(b, 5.95, PIER + 0.05, 1.45, 0.5);
+  b.mark('stand_fisher', 6.95, PIER + 0.05, 2.35, -0.15);
 }
 
 /** Grue de levage, ses poulies et sa charge. */
@@ -146,7 +149,7 @@ function cupola(b, style, y) {
 
 const quarters = {
   english(b, style) {
-    place(b, -4.75, 0.75, TOWARDS_SEA, () => house(b, style, { w: 3.9, d: 1.9, chimney: true, dormers: [-0.9], dress: 2 }));
+    place(b, -4.75, 0.75, TOWARDS_SEA, () => house(b, style, { w: 3.9, d: 1.9, chimney: true, dormers: [-0.9], dress: 2, hasSign: true }));
     place(b, -3, -0.95, 0, () => house(b, style, { w: 2.1, d: 1.55, hasDoor: false }));
     place(b, -5, 4.35, 0.06, () => house(b, style, { w: 1.9, d: 1.55, storeys: 1, chimney: true, dress: 1 }));
     place(b, -1.35, 4, TOWARDS_SEA, () => house(b, style, { w: 2.7, d: 2.1, storeys: 1, isBarn: true }));
@@ -155,14 +158,14 @@ const quarters = {
   french(b, style) {
     place(b, -4.85, 1, TOWARDS_SEA, () => house(b, style, { w: 5.6, d: 1.75, hasDoor: false, chimney: true }));
     place(b, -4.55, 1, TOWARDS_SEA, () => {
-      house(b, style, { w: 1.9, d: 2.1, storeys: 3, dress: 2, isPlain: true });
+      house(b, style, { w: 1.9, d: 2.1, storeys: 3, dress: 2, hasSign: true, isPlain: true });
       cupola(b, style, 4.1);
     });
     place(b, -1.3, 4.1, TOWARDS_SEA, () => house(b, style, { w: 2.6, d: 1.9, storeys: 1, isBarn: true, isPlain: true }));
     place(b, -4.1, -4, TOWARDS_SEA, () => tower(b, style));
   },
   spanish(b, style) {
-    place(b, -4.75, 3.35, TOWARDS_SEA, () => house(b, style, { w: 3.9, d: 1.9, chimney: true, dress: 2 }));
+    place(b, -4.75, 3.35, TOWARDS_SEA, () => house(b, style, { w: 3.9, d: 1.9, chimney: true, dress: 2, hasSign: true }));
     place(b, -4.9, 0.2, TOWARDS_SEA, () => bellTower(b, style));
     place(b, -1.75, 3.7, TOWARDS_SEA, () => {
       const [w, d, h] = [3.4, 1.9, 1.35];
@@ -179,7 +182,7 @@ const quarters = {
   },
   pirate(b, style) {
     place(b, -4.7, 0.9, TOWARDS_SEA + 0.05, () => {
-      house(b, style, { w: 3.5, d: 2, chimney: true, dress: 2 });
+      house(b, style, { w: 3.5, d: 2, chimney: true, dress: 2, hasSign: true });
     });
     place(b, -4.9, 4.2, 0.12, () => house(b, style, { w: 2, d: 1.6, storeys: 1, dress: 1 }));
     place(b, -1.35, 3.85, TOWARDS_SEA - 0.07, () => house(b, style, { w: 2.8, d: 2, storeys: 1, isBarn: true }));
@@ -207,6 +210,7 @@ function goodsOnQuay(b, style) {
   for (const [x, z] of [[1.15, 1.75], [1.4, 2.1], [-2.3, -2.95], [-1.95, -2.9]]) barrel(b, x, y, z);
   sacks(b, 0.95, y, -4.15, 0.3);
   sacks(b, -2.2, y, 2.3, 1.3);
+  fishRack(b, -0.55, y, -4.95, 0.05);
   coil(b, 1.35, y + 0.04, -1.25);
   coil(b, 1.3, y + 0.04, 4.15, 0.9);
   planksPile(b, 0.75, y + 0.04, 5.1, 0.04, 1.4);
@@ -216,6 +220,13 @@ function goodsOnQuay(b, style) {
   cannonballs(b, 0.45, y + 0.04, -5.2);
   lampPost(b, 1.4, y, 1.15, 0.4);
   lampPost(b, 1.4, y, -3.5, 0.4);
+  b.mark('stand_merchant', -1.95, y, 1.35);
+  b.mark('stand_merchant', -2.15, y, -2.05);
+  // Du navire à la grange, et d'un étal à l'autre.
+  for (const [z, shift] of [[0.35, 0], [-0.35, -0.35]]) {
+    b.route('docker', [[6.1, PIER + 0.05, z], [2.35, PIER + 0.05, z], [1.45, y, z], [0.05, y, 0.4 + shift], [0.15 + shift, y, 3.6]]);
+  }
+  b.route('woman', [[-0.55, y, 1.2], [-0.5, y, -1.9], [-0.35, y, -4.2]]);
   // Verdure au pied des murs.
   if (style.faction !== 'pirate') {
     [[-5.75, -1.95, 0.75], [-5.7, 2.95, 0.55], [-2.4, -5.35, 0.6], [-1.5, -5.4, 0.45], [-3.1, 5.3, 0.6], [-5.8, -5.2, 0.7]]

@@ -6,6 +6,7 @@ import {
 } from './props.js';
 import { gable, random } from './shared.js';
 import { tower } from './towers.js';
+import { fence, laundry, vegetables, woodpile } from './yards.js';
 
 /** Bâtiments ajoutés à côté d'un port. +X regarde la mer, comme lui. */
 const TOWARDS_SEA = Math.PI / 2;
@@ -27,6 +28,7 @@ function warehouse(b, style) {
   for (const [x, z] of [[2.2, 0.75], [1.8, 0.95], [2.2, 1.2], [1.75, 1.45]]) barrel(b, x, Y, z);
   sacks(b, 1.35, Y, 0.55, 0.3);
   cart(b, -0.2, Y, 1.62, 3.1);
+  b.route('docker', [[1.15, Y, -0.75], [0.85, Y, 0], [1.7, Y, 0.3]]);
 }
 
 /** Coque en construction sur sa cale, l'avant vers la mer. */
@@ -89,6 +91,8 @@ function shipyard(b, style) {
   });
   barrel(b, 3.1, Y, -1.55);
   barrel(b, 2.85, Y, -1.2);
+  b.mark('stand_carpenter', 0.75, GROUND + 0.03, center - 1.25, -Math.PI / 2);
+  b.mark('stand_carpenter', -0.9, GROUND + 1.39, center + 1.35, Math.PI / 2);
   coil(b, 2.9, Y, 1.55);
   anchor(b, 3.1, Y, -0.4, 1.3);
   lampPost(b, -3.2, Y, 1.55, 0.6);
@@ -106,21 +110,45 @@ function watchtower(b, style) {
   cannonballs(b, 1.4, Y, -1.15);
 }
 
+/** Clôture autour d'une maison, ouverte devant la porte. */
+function yard(b, [left, right], front, back) {
+  const gate = 0.5;
+  fence(b, [left, back], [left, front], 3);
+  fence(b, [left, front], [-gate, front], 4);
+  fence(b, [gate, front], [right, front], 5);
+  fence(b, [right, front], [right, back], 6);
+  fence(b, [right, back], [left, back], 7);
+}
+
 /** Maisons de la ville, posées à même le sol. */
 function cottage(b, style) {
   house(b, style, { w: 2.9, d: 1.9, chimney: true, dress: 1 });
-  barrel(b, 1.75, 0, 0.5);
-  b.at(-1.75, 0, -0.1, TOWARDS_SEA, () => planksPile(b, 0, 0, 0, 0, 1.1));
-  shrub(b, 1.75, 0, -0.55, 0.5, 5, true);
+  barrel(b, 1.68, 0, 0.62);
+  shrub(b, 1.75, 0, -0.75, 0.5, 5, true);
+  woodpile(b, -1.72, -0.15, -TOWARDS_SEA);
+  vegetables(b, 2.75, 0.35, 1.25, 1.9);
+  vegetables(b, -0.75, -1.95, 1.9, 1.1, 8);
+  laundry(b, -2.7, 0.2, 2, style.faction);
+  yard(b, [-3.2, 3.6], 1.72, -2.75);
+  for (const [x, z, turn] of [[-1.05, 1.42, 0.6], [-1.7, 1.2, 2.5], [1.55, 1.35, 1.9]]) b.mark('stand_hen', x, 0, z, turn);
+  for (const [x, z, turn] of [[1, -1.6, 0.6], [1.5, -2.1, 3.4]]) b.mark('stand_hen', x, 0, z, turn);
+  b.mark('stand_gardener', 2, 0, 0.5, 0.1);
+  b.mark('stand_gardener', -0.6, 0, -2.6, TOWARDS_SEA);
 }
 
 function manor(b, style) {
   house(b, style, { w: 3.9, d: 2.1, chimney: true, dormers: [-1.2, 1.2], dress: 2 });
   shrub(b, -2.2, 0, 0.8, 0.5, 8, true);
-  shrub(b, 2.25, 0, 0.75, 0.55, 9);
   pot(b, 1.6, 0, 1.35, 3);
-  crate(b, 2.3, 0, -0.3, 0.42, 0.3);
   barrel(b, 2.3, 0, -0.85);
+  woodpile(b, 2.3, 0.15, TOWARDS_SEA);
+  vegetables(b, -3.05, 0.35, 1.05, 1.9, 9);
+  laundry(b, 3.1, 0.25, 1.9, style.faction, 11);
+  vegetables(b, 1.55, -2, 2.1, 1.1, 12);
+  b.at(-1.3, 0, -1.95, TOWARDS_SEA, () => laundry(b, 0, 0, 2.2, style.faction, 15));
+  yard(b, [-3.75, 3.6], 1.72, -2.75);
+  for (const [x, z, turn] of [[1.2, 1.5, 0.4], [1.95, 1.3, 2.9], [0, -1.6, 0.8], [-0.2, -2.3, 2.6]]) b.mark('stand_hen', x, 0, z, turn);
+  b.route('woman', [[2.75, 0, 0.4], [2.6, 0, 1.45], [0.35, 0, 1.45], [-2.2, 0, 1.45]]);
 }
 
 /** Chantier d'une construction : soubassement, charpente et échafaudage. */

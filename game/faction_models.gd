@@ -59,6 +59,13 @@ const SETTLERS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/settlers_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/settlers_pirate.glb"),
 }
+## Habitants des ports, un maillage par rôle.
+const RESIDENTS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/residents_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/residents_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/residents_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/residents_pirate.glb"),
+}
 const BUILDING_SITE: PackedScene = preload("res://assets/models/building_site.glb")
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
