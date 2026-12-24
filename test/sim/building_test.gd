@@ -1,0 +1,163 @@
+extends GdUnitTestSuite
+## Bâtiments construits par les colons. Le port français est à l'origine.
+
+const FRENCH_ID: int = 1
+const PIRATE_ID: int = 2
+const EVERYTHING: int = 9
+
+var _balance: Balance
+var _simulation: Simulation
+
+
+func before_test() -> void:
+	_balance = Balance.new()
+	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
+	_create(Vector2(600, 0))
+
+
+func test_settlers_finish_their_trip_then_build_without_harvesting() -> void:
+	_simulation.advance(10.0)
+	assert_str(_build(FRENCH_ID, Building.WAREHOUSE)).is_empty()
+	var trip: float = _unit(FRENCH_ID).time_left
+	assert_float(trip).is_greater(0.0)
+	_simulation.advance(trip + 1.0)
+	assert_int(_port(FRENCH_ID).stock_of(Goods.GOLD)).is_equal(1)
+	assert_bool(_unit(FRENCH_ID).is_travelling()).is_false()
+	_simulation.advance(_balance.building_time - 3.0)
+	assert_bool(_unit(FRENCH_ID).is_travelling()).is_false()
+	assert_bool(_port(FRENCH_ID).has_building(Building.WAREHOUSE)).is_false()
+	_simulation.advance(3.0)
+	assert_bool(_port(FRENCH_ID).has_building(Building.WAREHOUSE)).is_true()
+	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
+	assert_bool(_unit(FRENCH_ID).is_travelling()).is_true()
+
+
+func test_the_price_is_paid_and_missing_goods_are_named() -> void:
+	_simulation._state.ports[_port(FRENCH_ID).id].stockpile.clear()
+	assert_str(_build(FRENCH_ID, Building.TOWER)).contains("bois").contains("or")
+	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
+	for building: int in Building.ALL:
+		_create(Vector2(600, 0))
+		var cost: Dictionary[int, int] = _balance.building_cost(building)
+		_simulation._state.ports[_port(FRENCH_ID).id].stockpile = cost.duplicate()
+		assert_str(_build(FRENCH_ID, building)).is_empty()
+		for goods: int in cost:
+			assert_int(_port(FRENCH_ID).stock_of(goods)).is_equal(0)
+
+
+func test_pirates_only_pay_the_wood() -> void:
+	_simulation._state.ports[_port(PIRATE_ID).id].stockpile = {Goods.WOOD: EVERYTHING}
+	for building: int in Building.ALL:
+		var before: int = _port(PIRATE_ID).stock_of(Goods.WOOD)
+		assert_str(_build(PIRATE_ID, building)).is_empty()
+		assert_int(_port(PIRATE_ID).stock_of(Goods.WOOD)).is_equal(
+			before - _balance.building_cost(building)[Goods.WOOD]
+		)
+		_finish(PIRATE_ID)
+	assert_int(_port(PIRATE_ID).buildings.size()).is_equal(3)
+
+
+func test_a_second_copy_or_a_busy_unit_is_refused() -> void:
+	_build(FRENCH_ID, Building.TOWER)
+	assert_str(_build(FRENCH_ID, Building.WAREHOUSE)).contains("déjà")
+	var second: Settlers = _simulation._state.add_settlers(
+		_simulation._state.ports[_port(FRENCH_ID).id]
+	)
+	var order: Order = BuildingSystem.build_order(second.id, Building.TOWER)
+	assert_str(_simulation.submit(FRENCH_ID, order)).contains("en chantier")
+	_finish(FRENCH_ID)
+	assert_str(_build(FRENCH_ID, Building.TOWER)).contains("a déjà ce bâtiment")
+	assert_str(_simulation.submit(PIRATE_ID, order)).contains("pas à vous")
+
+
+func test_the_warehouse_enlarges_the_stock_once_finished() -> void:
+	var before: int = _port(FRENCH_ID).stockpile_limit(_balance)
+	_build(FRENCH_ID, Building.WAREHOUSE)
+	assert_int(_port(FRENCH_ID).stockpile_limit(_balance)).is_equal(before)
+	_finish(FRENCH_ID)
+	var port: Port = _port(FRENCH_ID)
+	assert_int(port.stockpile_limit(_balance)).is_equal(
+		_balance.stockpile_limit(port.level) + _balance.warehouse_stockpile
+	)
+	_simulation._state.ports[port.id].stockpile = {}
+	_simulation.advance(_balance.harvest_time * 12.0)
+	port = _port(FRENCH_ID)
+	assert_int(port.stock_of(Goods.GOLD)).is_equal(port.stockpile_limit(_balance))
+
+
+func test_the_shipyard_builds_ships_faster() -> void:
+	_build(FRENCH_ID, Building.SHIPYARD)
+	_finish(FRENCH_ID)
+	_simulation.submit(FRENCH_ID, ConstructionSystem.build_order(_port(FRENCH_ID).id))
+	assert_float(_balance.shipyard_build_time).is_less(_balance.ship_build_time)
+	assert_float(_port(FRENCH_ID).build_time_left).is_equal(_balance.shipyard_build_time)
+
+
+func test_the_tower_adds_a_cannon() -> void:
+	_create(Vector2(_balance.port_cannon_range - 5.0, 0))
+	_simulation._state.ports[_port(FRENCH_ID).id].buildings.append(Building.TOWER)
+	_simulation.advance(Simulation.STEP)
+	assert_float(_simulation.view_for(PIRATE_ID).ships[2].hull).is_equal(
+		_balance.max_hull - 2.0 * _balance.port_cannon_damage
+	)
+
+
+func test_everyone_sees_a_building_but_only_its_owner_sees_the_work() -> void:
+	_build(FRENCH_ID, Building.TOWER)
+	var port_id: int = _port(FRENCH_ID).id
+	var unit_id: int = _unit(FRENCH_ID).id
+	_simulation.advance(1.0)
+	var seen: PlayerView = _view(PIRATE_ID)
+	assert_bool(seen.ports[port_id].has_building(Building.TOWER)).is_false()
+	if seen.settlers.has(unit_id):
+		assert_bool(seen.settlers[unit_id].is_building()).is_false()
+	_finish(FRENCH_ID)
+	assert_bool(_view(PIRATE_ID).ports[port_id].has_building(Building.TOWER)).is_true()
+
+
+func _create(pirate_ship: Vector2) -> void:
+	var ports: Array[Vector2] = [Vector2.ZERO, Vector2(1000, 0)]
+	_simulation = Simulation.new(
+		MatchConfig.create(
+			[Faction.FRENCH, Faction.PIRATE],
+			[Vector2(-600, 0), pirate_ship],
+			_balance.target_score,
+			TestMaps.open_sea_with([Goods.GOLD], ports),
+			ports
+		),
+		_balance
+	)
+	for goods: int in Goods.ALL:
+		if goods != Goods.GOLD:
+			_simulation._state.ports[_port(FRENCH_ID).id].stockpile[goods] = EVERYTHING
+	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = 0
+	_balance.starting_stockpile = 0
+
+
+func _build(player_id: int, building: int) -> String:
+	var port: Port = _simulation._state.ports[_port(player_id).id]
+	# De l'or pour payer, sans remplir le stock que les colons alimentent.
+	var cost: Dictionary[int, int] = _balance.building_cost(building)
+	var is_rich: bool = port.stock_of(Goods.WOOD) == EVERYTHING
+	if player_id == FRENCH_ID and is_rich and cost.has(Goods.GOLD):
+		port.stockpile[Goods.GOLD] = cost[Goods.GOLD]
+	return _simulation.submit(
+		player_id, BuildingSystem.build_order(_unit(player_id).id, building)
+	)
+
+
+## Avance jusqu'à la fin du chantier, trajet en cours compris.
+func _finish(player_id: int) -> void:
+	_simulation.advance(_unit(player_id).time_left + _balance.building_time + 1.0)
+
+
+func _view(player_id: int) -> PlayerView:
+	return PlayerView.from_dict(_simulation.view_for(player_id).to_dict())
+
+
+func _port(player_id: int) -> Port:
+	return _view(player_id).own_ports()[0]
+
+
+func _unit(player_id: int) -> Settlers:
+	return _view(player_id).settlers_of(_port(player_id).id)[0]

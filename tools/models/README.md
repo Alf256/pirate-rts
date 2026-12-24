@@ -11,6 +11,7 @@ Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`. Aucu
 | `nature.js` | Palmier, arbre, buisson, rocher |
 | `ships.js` | Un navire par civilisation ; l'avant regarde +X |
 | `ports.js` | Un port par civilisation et l'emplacement libre ; le ponton regarde +X |
+| `buildings.js` | Entrepôt, chantier naval et tour de chaque civilisation ; +X regarde la mer |
 | `builder.js` | Assemblage des pièces et coordonnées de texture |
 
 Les fichiers produits sont versionnés : il n'y a rien à lancer pour jouer.

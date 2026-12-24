@@ -7,6 +7,8 @@ static func create_all() -> Array[GameSystem]:
 	return [
 		StartSystem.new(),
 		NamingSystem.new(),
+		# Avant la récolte : des colons au travail ne repartent pas.
+		BuildingSystem.new(),
 		HarvestSystem.new(),
 		ConstructionSystem.new(),
 		AttackSystem.new(),

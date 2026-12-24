@@ -45,7 +45,7 @@ func show_stockpile(port: Port, settlers: Array[Settlers]) -> void:
 		total += port.stock_of(goods)
 	for index: int in _crates.size():
 		(_crates[index] as Node3D).visible = index < total
-	var limit: int = _balance.stockpile_limit(port.level)
+	var limit: int = port.stockpile_limit(_balance)
 	_stock.show_stock(port, limit)
 	var next: Settlers = null
 	for unit: Settlers in settlers:

@@ -19,12 +19,19 @@ var goods: int = Goods.NONE
 var trip_goods: int = Goods.NONE
 ## Secondes avant de rapporter cette ressource.
 var time_left: float = 0.0
+## Bâtiment à construire, une valeur de `Building`, et secondes de travail restantes.
+var building: int = Building.NONE
+var building_time_left: float = 0.0
 ## Gisement du trajet en cours. Reste chez l'hôte.
 var deposit_position: Vector2
 
 
 func is_travelling() -> bool:
 	return trip_goods != Goods.NONE
+
+
+func is_building() -> bool:
+	return building != Building.NONE
 
 
 func gain_experience(balance: Balance) -> void:
@@ -44,6 +51,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["goods"] = goods
 		data["trip_goods"] = trip_goods
 		data["time_left"] = time_left
+		data["building"] = building
+		data["building_time_left"] = building_time_left
 	return data
 
 
@@ -59,4 +68,6 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.goods = data.get("goods", Goods.NONE)
 	settlers.trip_goods = data.get("trip_goods", Goods.NONE)
 	settlers.time_left = data.get("time_left", 0.0)
+	settlers.building = data.get("building", Building.NONE)
+	settlers.building_time_left = data.get("building_time_left", 0.0)
 	return settlers

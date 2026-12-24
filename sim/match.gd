@@ -105,8 +105,15 @@ func settlers_of(port: Port) -> Array[Settlers]:
 	)
 
 
-func ports_of(player_id: int) -> Array[Port]:
-	return ports.values().filter(func(port: Port) -> bool: return port.owner_id == player_id)
+## Ports du joueur. `first_id` passe en tête : ce port paie avant les autres.
+func ports_of(player_id: int, first_id: int = 0) -> Array[Port]:
+	var own: Array[Port] = ports.values().filter(
+		func(port: Port) -> bool: return port.owner_id == player_id
+	)
+	if first_id != 0:
+		own.erase(ports[first_id])
+		own.push_front(ports[first_id])
+	return own
 
 
 func add_port_site(position: Vector2) -> PortSite:

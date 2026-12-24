@@ -3,11 +3,11 @@ import { Builder, clothRegion, fitUv } from './builder.js';
 import { random } from './shared.js';
 
 /** +X regarde la mer. Les cotes sont en mètres de maquette, multipliées par SCALE. */
-const SCALE = 1.2;
-const GROUND = 1.65;
+export const SCALE = 1.2;
+export const GROUND = 1.65;
 const PIER = 1;
 
-const STYLES = {
+export const STYLES = {
   english: {
     ground: 'stone', wall: 'plaster', roof: 'redRoof', shutter: 'tealShutter', frame: true,
     tower: 'stone', banner: 'redCloth',
@@ -83,7 +83,7 @@ function walls(b, style, { w, h, d, doors = true }) {
   }
 }
 
-function house(b, style, place, size, { chimney = true, hipped = false } = {}) {
+export function house(b, style, place, size, { chimney = true, hipped = false } = {}) {
   b.at(place[0], GROUND, place[1], place[2] ?? 0, () => {
     const { w, h, d } = size;
     walls(b, style, size);
@@ -129,7 +129,7 @@ function mast(b, faction, y) {
 }
 
 /** Tour de guet, son pavillon et ses canons. */
-function tower(b, faction, style, [x, z], square) {
+export function tower(b, faction, style, [x, z], square) {
   b.at(x, GROUND - 0.1, z, 0, () => {
     const radius = 1.25;
     const height = 3.4;

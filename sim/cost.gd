@@ -1,7 +1,7 @@
 class_name Cost
 extends RefCounted
 ## Prix en ressources, par exemple `{Goods.WOOD: 2}`. Il se paie avec le stock de
-## tous les ports du joueur. Sert aux navires et servira aux bâtiments.
+## tous les ports du joueur. Sert aux navires et aux bâtiments.
 
 
 ## Un camp ne paie que ce qu'il peut récolter : les pirates n'ont que du bois.
