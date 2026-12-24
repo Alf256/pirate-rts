@@ -10,6 +10,8 @@ var time: float = 0.0
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
+## Voyages en cours, par identifiant de navire.
+var voyages: Dictionary[int, Voyage] = {}
 
 var _next_id: int = 1
 var _events: Dictionary[int, Array] = {}
@@ -53,6 +55,16 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.production_time_left = balance.cargo_production_time
 	ports[port.id] = port
 	return port
+
+
+## Navires du joueur, y compris ceux en Europe.
+func fleet_size(player_id: int) -> int:
+	var count: int = 0
+	for ship: Ship in ships.values():
+		count += int(ship.owner_id == player_id)
+	for voyage: Voyage in voyages.values():
+		count += int(voyage.ship.owner_id == player_id)
+	return count
 
 
 ## Identifiant unique dans la partie, commun aux navires, ports et emplacements.

@@ -29,8 +29,8 @@ func show_map(map: SeaMap) -> void:
 
 
 func _place_europe(map: SeaMap) -> void:
-	var width: float = (_europe_band.mesh as PlaneMesh).size.x
-	_europe_band.scale.z = map.bounds.size.y
+	var width: float = Balance.new().europe_edge_width
+	_europe_band.scale = Vector3(width, 1.0, map.bounds.size.y)
 	_europe_band.position = MapSpace.to_scene(
 		Vector2(map.europe_edge_x() - width / 2.0, map.bounds.get_center().y)
 	) + Vector3.UP * 0.3

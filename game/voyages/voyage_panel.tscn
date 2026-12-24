@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/voyages/voyage_panel.gd" id="1"]
+
+[node name="VoyagePanel" type="VBoxContainer"]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 332.0
+offset_bottom = 12.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Hint" type="Label" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/outline_size = 6
+theme_override_colors/font_color = Color(1, 0.88, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "Clique sur le bord Europe pour choisir le retour"

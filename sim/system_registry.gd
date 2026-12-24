@@ -12,4 +12,5 @@ static func create_all() -> Array[GameSystem]:
 		MovementSystem.new(),
 		BroadsideSystem.new(),
 		SinkingSystem.new(),
+		VoyageSystem.new(),
 	]
