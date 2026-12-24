@@ -10,6 +10,8 @@ var _goods := GoodsIcon.new(37.0, 11.0)
 @onready var _flag: MeshInstance3D = $Flag
 @onready var _crates: Array[Node] = $Crates.get_children()
 @onready var _label: Label3D = $Label
+@onready var _build_label: Label3D = $BuildLabel
+@onready var _ring: Node3D = $SelectionRing
 
 
 func _ready() -> void:
@@ -37,3 +39,12 @@ func show_stockpile(port: Port) -> void:
 	_label.text = "Cargaisons %d/%d\n%s" % [port.stockpile, _max_stockpile, progress]
 	_label.visible = true
 	_goods.show()
+
+
+func show_construction(port: Port) -> void:
+	_build_label.visible = port.is_building()
+	_build_label.text = "Navire prêt dans %s" % Countdown.text(port.build_time_left)
+
+
+func show_selected(is_selected: bool) -> void:
+	_ring.visible = is_selected
