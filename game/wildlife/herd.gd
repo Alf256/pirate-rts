@@ -1,13 +1,14 @@
 class_name Herd
 extends AnimalGroup
-## Cerfs ou moutons d'un gisement de gibier. Chacun va et vient entre quelques
+## Cerfs, moutons ou blaireaux d'un gisement de gibier. Chacun va et vient entre quelques
 ## touffes d'herbe et s'arrête à chacune.
 
 const MODELS: Array[PackedScene] = [
 	preload("res://assets/models/deer.glb"),
 	preload("res://assets/models/sheep.glb"),
+	preload("res://assets/models/badger.glb"),
 ]
-const LEG_HEIGHTS: Array[float] = [1.2, 0.7]
+const LEG_HEIGHTS: Array[float] = [1.2, 0.7, 0.55]
 const SIZE: int = 5
 ## Les animaux tournent autour du camp, sans le traverser.
 const INNER_RADIUS: float = 8.5
