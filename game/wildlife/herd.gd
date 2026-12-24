@@ -1,0 +1,106 @@
+class_name Herd
+extends AnimalGroup
+## Cerfs ou moutons d'un gisement de gibier. Chacun va et vient entre quelques
+## touffes d'herbe et s'arrête à chacune.
+
+const MODELS: Array[PackedScene] = [
+	preload("res://assets/models/deer.glb"),
+	preload("res://assets/models/sheep.glb"),
+]
+const LEG_HEIGHTS: Array[float] = [1.2, 0.7]
+const SIZE: int = 5
+## Les animaux tournent autour du camp, sans le traverser.
+const INNER_RADIUS: float = 8.5
+const OUTER_RADIUS: float = 12.5
+const STEP_ANGLE: float = 0.45
+const STOPS: int = 3
+const SPEED: float = 1.3
+const LOWEST_GROUND: float = 0.8
+const ATTEMPTS: int = 30
+
+
+class Walk:
+	extends RefCounted
+	## Aller-retour : le dernier arrêt ramène au premier.
+	var stops: PackedVector3Array = []
+	var rest: float
+	var offset: float
+
+
+var _walks: Array[Walk] = []
+
+
+## `ground` donne la hauteur du sol en un point de la carte.
+func settle(center: Vector2, ground: Callable, random_seed: int) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = random_seed
+	for index: int in SIZE:
+		var stops: PackedVector3Array = _find_stops(center, ground, random)
+		if stops.is_empty():
+			continue
+		var walk := Walk.new()
+		walk.stops = stops
+		walk.rest = random.randf_range(3.0, 7.0)
+		walk.offset = random.randf_range(0.0, 60.0)
+		_walks.append(walk)
+	var species: int = random_seed % MODELS.size()
+	gather(MODELS[species], _walks.size(), OUTER_RADIUS + 10.0, {
+		&"rate": 7.0, &"stride": 0.35, &"leg_height": LEG_HEIGHTS[species],
+	})
+
+
+func pose(index: int, at: float) -> Transform3D:
+	var walk: Walk = _walks[index]
+	var left: float = _time_in_round(walk, at)
+	var last: int = walk.stops.size()
+	for leg: int in last:
+		var from: Vector3 = walk.stops[leg]
+		var to: Vector3 = walk.stops[(leg + 1) % last]
+		var duration: float = from.distance_to(to) / SPEED
+		if left < duration + walk.rest:
+			var place: Vector3 = from.lerp(to, minf(left / duration, 1.0))
+			return facing(place, Vector3(to.x - from.x, 0.0, to.z - from.z))
+		left -= duration + walk.rest
+	return facing(walk.stops[0], Vector3.RIGHT)
+
+
+func pace(index: int, at: float) -> float:
+	var walk: Walk = _walks[index]
+	var left: float = _time_in_round(walk, at)
+	for leg: int in walk.stops.size():
+		var to: Vector3 = walk.stops[(leg + 1) % walk.stops.size()]
+		var duration: float = walk.stops[leg].distance_to(to) / SPEED
+		if left < duration + walk.rest:
+			return 1.0 if left < duration else 0.0
+		left -= duration + walk.rest
+	return 0.0
+
+
+func _time_in_round(walk: Walk, at: float) -> float:
+	var round_time: float = walk.rest * walk.stops.size()
+	for leg: int in walk.stops.size():
+		round_time += walk.stops[leg].distance_to(walk.stops[(leg + 1) % walk.stops.size()]) / SPEED
+	return fposmod(at + walk.offset, round_time)
+
+
+## Arrêts sur la terre ferme, dans le repère du groupe, puis les mêmes au retour.
+func _find_stops(
+	center: Vector2, ground: Callable, random: RandomNumberGenerator
+) -> PackedVector3Array:
+	var level: float = ground.call(center)
+	for _attempt: int in ATTEMPTS:
+		var angle: float = random.randf() * TAU
+		var stops: PackedVector3Array = []
+		for step: int in STOPS:
+			var spot := Vector2.from_angle(angle + step * STEP_ANGLE) * random.randf_range(
+				INNER_RADIUS, OUTER_RADIUS
+			)
+			var height: float = ground.call(center + spot)
+			if height < LOWEST_GROUND:
+				break
+			stops.append(Vector3(spot.x, height - level, spot.y))
+		if stops.size() == STOPS:
+			for step: int in range(STOPS - 2, 0, -1):
+				stops.append(stops[step])
+			return stops
+	return []

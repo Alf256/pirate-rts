@@ -8,6 +8,8 @@ const SPACING: float = 5.5
 ## Laissé libre autour des ports et des emplacements, puis des gisements.
 const CLEARING: float = 14.5
 const DEPOSIT_CLEARING: float = 10.0
+## Un troupeau tourne autour de son gisement.
+const HERD_CLEARING: float = Herd.OUTER_RADIUS + 1.0
 
 const MODELS: Dictionary[StringName, PackedScene] = {
 	&"palm": preload("res://assets/models/palm.glb"),
