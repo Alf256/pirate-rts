@@ -2,3 +2,4 @@
 reports/
 build/
 *.tmp
+tools/models/node_modules/
