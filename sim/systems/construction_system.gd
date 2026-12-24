@@ -1,7 +1,7 @@
 class_name ConstructionSystem
 extends GameSystem
-## Un port construit un navire à la fois. Sa place dans la flotte est réservée
-## dès le début.
+## Un port construit un navire à la fois. Sa place dans la flotte est réservée et
+## son prix payé dès le début ; annuler rend les deux.
 
 const BUILD: StringName = &"build_ship"
 const CANCEL: StringName = &"cancel_build"
@@ -35,14 +35,29 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port construit déjà un navire"
 	if not state.has_fleet_room(player_id):
 		return "Flotte pleine : %d navires au maximum" % state.players[player_id].max_ships
-	return ""
-
-
-func apply_order(state: Match, _player_id: int, order: Order) -> void:
-	var is_build: bool = order.type == BUILD
-	state.ports[order.target_id].build_time_left = (
-		state.balance.ship_build_time if is_build else 0.0
+	var lacking: Dictionary[int, int] = Cost.missing(
+		state.ports_of(player_id), _cost(state, player_id)
 	)
+	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+
+
+func apply_order(state: Match, player_id: int, order: Order) -> void:
+	var port: Port = state.ports[order.target_id]
+	if order.type == CANCEL:
+		port.build_time_left = 0.0
+		Cost.give_back(state.ports, port.build_payment)
+		port.build_payment = {}
+		return
+	port.build_time_left = state.balance.ship_build_time
+	# Le port qui construit paie d'abord avec son propre stock.
+	var payers: Array[Port] = state.ports_of(player_id)
+	payers.erase(port)
+	payers.push_front(port)
+	port.build_payment = Cost.take(payers, _cost(state, player_id))
+
+
+func _cost(state: Match, player_id: int) -> Dictionary[int, int]:
+	return Cost.for_faction(state.balance.ship_cost, state.players[player_id].faction)
 
 
 func tick(state: Match, delta: float) -> void:
@@ -52,6 +67,7 @@ func tick(state: Match, delta: float) -> void:
 		port.build_time_left -= delta
 		if port.build_time_left <= TIME_MARGIN:
 			port.build_time_left = 0.0
+			port.build_payment = {}
 			var place: Vector2 = _launch_place(state, port)
 			state.add_ship(port.owner_id, place, port.position.angle_to_point(place))
 			# Les ports pirates ne produisent rien : ils apprennent en construisant.

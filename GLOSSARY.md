@@ -29,6 +29,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
+| Prix | `Cost` | Ressources demandées pour construire, payées par tous les ports du joueur |
 | Construction | `Construction` | Navire en préparation dans un port ; réserve une place dans la flotte |
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |

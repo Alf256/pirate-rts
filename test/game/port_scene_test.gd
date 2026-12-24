@@ -71,7 +71,17 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 	assert_bool(panel.visible).is_false()
 	_click(port, MOUSE_BUTTON_LEFT)
 	assert_bool(panel.visible).is_true()
-	(panel.get_node("Content/Build") as Button).pressed.emit()
+	var build: Button = panel.get_node("Content/Build")
+	var price: Label = panel.get_node("Content/Price")
+	var wood: int = balance.ship_cost[Goods.WOOD]
+	assert_bool(build.disabled).is_true()
+	assert_str(price.text).contains("Prix : %d bois" % wood).contains("ont : 0 bois")
+	for unit: int in wood:
+		host._simulation._state.ports[2].add_goods(Goods.WOOD)
+	await await_millis(200)
+	assert_bool(build.disabled).is_false()
+	assert_str(price.text).contains("ont : %d bois" % wood)
+	build.pressed.emit()
 	await await_millis(200)
 	var label: Label3D = port.get_node("BuildLabel")
 	assert_bool(label.visible).is_true()

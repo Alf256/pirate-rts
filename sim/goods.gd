@@ -13,3 +13,8 @@ const ALL: Array[int] = [GOLD, FURS, RUM, WOOD]
 ## Le bois sert seulement à construire.
 static func is_exportable(goods: int) -> bool:
 	return goods in ALL and goods != WOOD
+
+
+## Les pirates volent ce qui s'exporte : ils ne récoltent que du bois.
+static func can_harvest(faction: int, goods: int) -> bool:
+	return goods == WOOD or Faction.is_merchant(faction)
