@@ -3,6 +3,8 @@ extends Node3D
 ## Port aux couleurs de sa civilisation. Son propriétaire y lit le
 ## stock et le temps avant la prochaine cargaison.
 
+## Du sol au sommet de la plus haute tour, dans le jeu.
+const MODEL_HEIGHT: float = 5.5
 const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
@@ -47,7 +49,7 @@ var _sites: Dictionary[int, Node3D] = {}
 
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.PORT
-	SignScale.follow(self, [_label, _stock, _level_label, _build_label])
+	SignScale.follow(self, [_label, _stock, _level_label, _build_label], MODEL_HEIGHT)
 	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 

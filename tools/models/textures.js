@@ -21,8 +21,9 @@ export const SWATCHES = {
   sand: '#c8a873', leaf: '#5f7a33', shadow: '#17110c', terracotta: '#b5562f', straw: '#dcb866',
   strawBand: '#7b4a26',
   glow: '#ffdf8e', bronze: '#8a6a35', steel: '#9aa1a8', linen: '#d6c39a', olive: '#6a6a3c', coal: '#1b1a19',
-  flower: '#d6456a', leafDark: '#33501f', sack: '#b08f5e', leather: '#5b3820', tar: '#2a211a', bone: '#e6dcc4',
+  flower: '#d6456a', leafDark: '#33501f', sack: '#b08f5e', leather: '#5b3820', greenCloth: '#4fb35c', bone: '#e6dcc4',
 };
+/** Trente-six teintes au plus : au-delà, elles débordent sur la matière voisine. */
 export const SWATCH_COLUMNS = 6;
 export const FACTIONS = ['english', 'french', 'spanish', 'pirate'];
 export const ATLAS_COLUMNS = 4;

@@ -9,11 +9,15 @@ const MAX_FACTOR: float = 1.6
 
 var _signs: Dictionary[Node3D, Transform3D] = {}
 var _factor: float = 1.0
+## Hauteur du modèle que ces repères surmontent.
+var _above: float = 0.0
 
 
-## Suit le zoom pour ces enfants de `parent`.
-static func follow(parent: Node3D, signs: Array[Node3D]) -> void:
+## Suit le zoom pour ces enfants de `parent`. Vus de près, ceux qui sont en
+## hauteur restent au-dessus d'un modèle haut de `above`.
+static func follow(parent: Node3D, signs: Array[Node3D], above: float = 0.0) -> void:
 	var scaler := SignScale.new()
+	scaler._above = above
 	for shown: Node3D in signs:
 		scaler._signs[shown] = shown.transform
 	parent.add_child(scaler)
@@ -33,3 +37,5 @@ func _process(_delta: float) -> void:
 	_factor = factor
 	for shown: Node3D in _signs:
 		shown.transform = _signs[shown].scaled(Vector3.ONE * factor)
+		if _signs[shown].origin.y > 0.0:
+			shown.position.y += _above * maxf(1.0 - factor, 0.0)

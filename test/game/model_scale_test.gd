@@ -59,6 +59,27 @@ func test_labels_keep_their_size_on_screen_when_zooming() -> void:
 	assert_float(label.position.y).is_equal_approx(10.0 / 3.0, 0.05)
 
 
+func test_signs_stay_above_the_model_when_zooming_in() -> void:
+	var viewport: SubViewport = auto_free(SubViewport.new())
+	var camera := Camera3D.new()
+	camera.size = SignScale.REFERENCE / 10.0
+	viewport.add_child(camera)
+	add_child(viewport)
+	var ship: ShipNode = load("res://game/ships/ship_node.tscn").instantiate()
+	viewport.add_child(ship)
+	ship.set_faction(Faction.FRENCH)
+	var port: PortNode = load("res://game/ports/port_node.tscn").instantiate()
+	viewport.add_child(port)
+	await await_millis(50)
+	var ship_top: float = _height(FactionModels.SHIPS[Faction.FRENCH], ModelScale.SHIP)
+	assert_float(ship.get_node("HullBar").position.y).is_greater(ship_top)
+	assert_float(ship.get_node("NameLabel").position.y).is_less(0.0)
+	for scene: PackedScene in FactionModels.PORTS.values():
+		assert_float(port.get_node("Label").position.y).is_greater(
+			_height(scene, ModelScale.PORT)
+		)
+
+
 func _assert_size(size: float, expected: float) -> void:
 	assert_float(size).is_between(expected * (1.0 - TOLERANCE), expected * (1.0 + TOLERANCE))
 

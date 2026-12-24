@@ -11,6 +11,9 @@ class Sample:
 	var heading: float
 
 
+## De l'eau au bout des mâts, dans le jeu.
+const MODEL_HEIGHT: float = 4.0
+
 var _samples: Array[Sample] = []
 var _goods := GoodsIcon.new(17.0, 6.0)
 var _model: Node3D
@@ -33,8 +36,8 @@ func _ready() -> void:
 		part.transform = part.transform.scaled(Vector3.ONE * ModelScale.SHIP)
 	SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
-	])
-	SignScale.follow(_cargo, [_goods])
+	], MODEL_HEIGHT)
+	SignScale.follow(_cargo, [_goods], MODEL_HEIGHT)
 
 
 func set_faction(faction: int) -> void:

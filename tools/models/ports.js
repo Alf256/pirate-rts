@@ -204,7 +204,7 @@ function goodsOnQuay(b, style) {
   place(b, -1.45, -2.2, TOWARDS_SEA - 0.25, () => stall(b, style.faction, 0, 0, 0));
   for (const [x, z, size, turn, up] of [[0.75, 2.4, 0.5, 0.2, 0], [0.7, 2.95, 0.42, 0.5, 0], [0.75, 2.5, 0.38, 0.7, 0.5],
     [-1.9, -3.6, 0.5, 0.3, 0], [-1.35, -3.75, 0.44, 0.9, 0], [-1.7, -3.65, 0.36, 0.1, 0.5]]) crate(b, x, y + up, z, size, turn);
-  for (const [x, z] of [[1.15, 1.75], [1.4, 2.1], [-2.3, -2.95], [-1.95, -2.9], [0.2, 1.05]]) barrel(b, x, y, z);
+  for (const [x, z] of [[1.15, 1.75], [1.4, 2.1], [-2.3, -2.95], [-1.95, -2.9]]) barrel(b, x, y, z);
   sacks(b, 0.95, y, -4.15, 0.3);
   sacks(b, -2.2, y, 2.3, 1.3);
   coil(b, 1.35, y + 0.04, -1.25);
@@ -267,6 +267,22 @@ function portSite() {
   return b.build(SCALE);
 }
 
+/** Pile de trois caisses : une cargaison sur un quai ou sur un pont. */
+function crates() {
+  const b = new Builder();
+  for (const [x, y, z, turn] of [[0, 0, -0.7, 0.06], [0, 0, 0.7, -0.05], [0.04, 1.28, 0.02, 0.3]]) crate(b, x, y, z, 1.25, turn);
+  return b.build();
+}
+
+/** Pavillon du navire qui porte l'explorateur. */
+function explorerFlag() {
+  const b = new Builder();
+  b.cylinder('darkPlanks', [0.07, 0.1, 3.6, 7], 0, 1.8, 0);
+  b.cylinder('gold', [0.03, 0.13, 0.2, 7], 0, 3.68, 0);
+  b.add('greenCloth', flagCloth(), 0, 2.8, 0, 0, Math.PI);
+  return b.build();
+}
+
 /** Drapeau blanc, gonflé par le vent. */
 const flagCloth = () => grid(8, 3, (u, v) => [
   [u * 2.4, (v - 0.5) * 1.4, Math.sin(u * 5) * 0.16 * u], [u, 1 - v],
@@ -277,4 +293,6 @@ export const ports = {
     Object.keys(STYLES).map((faction) => [`port_${faction}`, () => port(faction)]),
   ),
   port_site: portSite,
+  crates,
+  explorer_flag: explorerFlag,
 };
