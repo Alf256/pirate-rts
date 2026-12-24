@@ -59,6 +59,7 @@ const MATERIALS: Dictionary[String, Material] = {
 	"atlas": preload("res://assets/models/atlas.tres"),
 	"hulls": preload("res://assets/models/hulls.tres"),
 	"cloth": preload("res://assets/models/cloth.tres"),
+	"foliage": preload("res://assets/models/foliage.tres"),
 }
 
 

@@ -35,9 +35,17 @@ void fragment() {
 	float edge = away + (fine.r - 0.5) * 2.6;
 	float cycle = fract(TIME * 0.09 + broad.b * 2.0);
 	float coming = mix(7.5, 0.8, cycle);
-	float line = 1.0 - smoothstep(0.7, 1.7, edge);
+	// Le ressac lui-même est dessiné sur la plage, par le sol.
+	float line = (1.0 - smoothstep(0.2, 1.6, edge)) * smoothstep(0.35, 0.65, fine.b) * 0.8;
 	line = max(line, (1.0 - smoothstep(0.1, 0.65, abs(edge - coming))) * sin(cycle * PI) * 0.75);
 	line = clamp(line * (0.55 + 0.9 * fine.b), 0.0, 1.0);
+
+	// Terre au-delà de la carte, sans relief : une forêt sombre.
+	bool is_outside = any(lessThan(at, vec2(0.0))) || any(greaterThan(at, vec2(1.0)));
+	if (is_outside && away <= 0.0) {
+		color = vec3(0.13, 0.17, 0.06) * (0.6 + 0.8 * fine.g);
+		line = 0.0;
+	}
 
 	ALBEDO = mix(color, foam, line);
 	ROUGHNESS = mix(0.33, 0.9, line);

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cgnceqsdci3aq"
-path="res://.godot/imported/tree.glb-a6aad56bc09063afe86a6b7b2394e352.scn"
+uid="uid://dyufym0asr2aj"
+path="res://.godot/imported/mangrove_far.glb-151518b2bfc025db4ac439c768afb07d.scn"
 
 [deps]
 
-source_file="res://assets/models/tree.glb"
-dest_files=["res://.godot/imported/tree.glb-a6aad56bc09063afe86a6b7b2394e352.scn"]
+source_file="res://assets/models/mangrove_far.glb"
+dest_files=["res://.godot/imported/mangrove_far.glb-151518b2bfc025db4ac439c768afb07d.scn"]
 
 [params]
 
@@ -25,7 +25,7 @@ nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
-meshes/generate_lods=true
+meshes/generate_lods=false
 meshes/create_shadow_meshes=true
 meshes/light_baking=1
 meshes/lightmap_texel_size=0.2

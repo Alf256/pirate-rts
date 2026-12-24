@@ -18,7 +18,7 @@ func _init(bounds: Rect2) -> void:
 	area.position = area.position.snapped(Vector2.ONE * CELL_SIZE)
 	var cells := Vector2i((area.size / CELL_SIZE).ceil())
 	area.size = Vector2(cells) * CELL_SIZE
-	_image = Image.create_empty(cells.x, cells.y, false, Image.FORMAT_R8)
+	_image = Image.create_empty(cells.x, cells.y, false, Image.FORMAT_RF)
 	_image.fill(Color.WHITE)
 
 

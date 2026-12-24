@@ -70,13 +70,32 @@ func test_victory_shows_the_ranking_until_the_player_leaves() -> void:
 	assert_object(_runner.find_child("HostButton", true, false)).is_not_null()
 
 
+func test_the_wheel_zooms_smoothly_towards_the_pointer() -> void:
+	await _host_alone()
+	var pointer := Vector2(420, 260)
+	var target: Vector2 = MapSpace.under_pointer(_camera, pointer)
+	var before: float = _camera.size
+	for _step: int in 5:
+		_click(MOUSE_BUTTON_WHEEL_UP, pointer)
+	await await_idle_frame()
+	assert_float(_camera.size).is_less_equal(before)
+	assert_float(_camera.size).is_greater(before / pow(MatchCamera.ZOOM_STEP, 5.0) * 1.01)
+	await _zoom_ends()
+	assert_float(_camera.size).is_equal_approx(before / pow(MatchCamera.ZOOM_STEP, 5.0), 0.05)
+	assert_vector(MapSpace.under_pointer(_camera, pointer)).is_equal_approx(
+		target, Vector2(0.05, 0.05)
+	)
+
+
 func test_camera_zooms_within_its_limits_and_stays_on_the_map() -> void:
 	await _host_alone()
 	for _step: int in 40:
 		_click(MOUSE_BUTTON_WHEEL_DOWN, Vector2(300, 200))
+	await _zoom_ends()
 	assert_float(_camera.size).is_equal(MatchCamera.MAX_SIZE)
 	for _step: int in 40:
 		_click(MOUSE_BUTTON_WHEEL_UP, Vector2(300, 200))
+	await _zoom_ends()
 	assert_float(_camera.size).is_equal(MatchCamera.MIN_SIZE)
 	var bounds: Rect2 = CaribbeanMap.create().bounds
 	_camera.look_at_map(Vector2(9000, -9000))
@@ -134,3 +153,8 @@ func _click(button: MouseButton, screen_position: Vector2) -> void:
 		click.pressed = pressed
 		click.position = screen_position
 		_camera.get_viewport().push_input(click, true)
+
+
+func _zoom_ends() -> void:
+	while _camera._wanted_size > 0.0:
+		await await_idle_frame()

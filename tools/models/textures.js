@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { foliage } from './foliage.js';
 import { random } from './shared.js';
 
 /** Place de chaque matière dans l'image commune, en cases de 512 pixels. */
@@ -326,4 +327,4 @@ function cloth() {
   return image;
 }
 
-export const textures = { atlas, hulls, cloth };
+export const textures = { atlas, hulls, cloth, foliage };

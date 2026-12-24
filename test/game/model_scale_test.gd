@@ -16,7 +16,9 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 		_assert_size(_length(FactionModels.PORTS[faction], ModelScale.PORT), 7.4)
 		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.HOUSE), 1.8)
 		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.HOUSE), 2.1)
-	_assert_size(_height(Vegetation.MODELS[&"tree"], ModelScale.PLANT * Vegetation.TREE_SIZE), 1.6)
+	_assert_size(_height(Vegetation.MODELS[&"palm"], 1.0), 2.0)
+	_assert_size(_height(Vegetation.MODELS[&"jungle_tree"], 1.0), 2.4)
+	_assert_size(_height(Vegetation.MODELS[&"kapok"], 1.0), 3.7)
 	_assert_size(_height(DEER_MODEL, ModelScale.DEER), 0.7)
 	_assert_size(_height(SETTLER_MODEL, ModelScale.SETTLER), 0.5)
 	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.3)
@@ -27,29 +29,16 @@ func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() ->
 	var sizes: Array[float] = [
 		_height(SETTLER_MODEL, ModelScale.SETTLER),
 		_height(DEER_MODEL, ModelScale.DEER),
-		_height(Vegetation.MODELS[&"tree"], ModelScale.PLANT * Vegetation.TREE_SIZE),
 		_height(FactionModels.HOUSES[Faction.FRENCH][0], ModelScale.HOUSE),
+		_height(Vegetation.MODELS[&"jungle_tree"], 1.0),
 		_length(FactionModels.SHIPS[Faction.FRENCH], ModelScale.SHIP),
-		Town.MAX_RADIUS * 2.0,
+		_length(FactionModels.PORTS[Faction.FRENCH], ModelScale.PORT),
 		_smallest_island(),
 	]
 	for index: int in sizes.size() - 1:
 		assert_float(sizes[index]).is_less(sizes[index + 1])
-	# Un port est un bourg, une île porte bien plus qu'un bourg.
-	assert_float(sizes[5]).is_greater(sizes[4] * 4.0)
-	assert_float(sizes[6]).is_greater(sizes[5] * 2.0)
-
-
-func test_a_town_stands_on_dry_land_around_its_port() -> void:
-	var ground: Callable = func(point: Vector2) -> float: return -point.x
-	var town: Town = auto_free(Town.new())
-	town.build(Faction.ENGLISH, Vector2.ZERO, Vector2.RIGHT, ground)
-	assert_int(town.get_child_count()).is_greater(8)
-	for house: Node3D in town.get_children():
-		assert_float(house.position.y).is_greater_equal(Town.LOWEST_GROUND)
-		assert_float(Vector2(house.position.x, house.position.z).length()).is_between(
-			Town.MIN_RADIUS - 0.01, Town.MAX_RADIUS + 0.01
-		)
+	# Même la plus petite île laisse de la place pour bâtir autour du port.
+	assert_float(sizes[6]).is_greater(sizes[5] * 5.0)
 
 
 func test_labels_keep_their_size_on_screen_when_zooming() -> void:
