@@ -31,7 +31,7 @@ function palm() {
 }
 
 /** Boule irrégulière, à facettes comme les feuillages de l'image de référence. */
-function lump(seed, detail, roughness) {
+export function lump(seed, detail, roughness) {
   const { range } = random(seed);
   const geometry = new THREE.IcosahedronGeometry(1, detail);
   const position = geometry.attributes.position;

@@ -26,7 +26,7 @@ func test_nothing_grows_in_the_sea_or_around_ports() -> void:
 	var island := IslandMesh.new(LAND, 1, ShoreMap.new(Rect2(-200, -200, 400, 400)))
 	var port := Vector2(80, 0)
 	var vegetation: Vegetation = auto_free(Vegetation.new())
-	vegetation.grow(island, [port], 1)
+	vegetation.grow(island, {port: Vegetation.CLEARING}, 1)
 	var count: int = 0
 	for plants: MultiMeshInstance3D in vegetation.get_children():
 		for index: int in plants.multimesh.instance_count:

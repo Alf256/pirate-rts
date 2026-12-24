@@ -42,6 +42,7 @@ var ship_build_time: float = 90.0
 var port_founding_time: float = 10.0
 var port_founding_range: float = 16.0  # Repère
 var port_loading_range: float = 16.0  # Repère
+var harvest_range: float = 60.0  # Repère : gisements qu'un port peut exploiter
 var port_vision: float = 120.0  # Repère
 var port_repair_range: float = 40.0  # Repère
 var port_repair_per_second: float = 1.0  # Repère

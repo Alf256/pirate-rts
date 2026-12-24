@@ -12,6 +12,7 @@ var _camera_placed: bool = false
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _sea: Sea = $Sea
 @onready var _map_display: MapDisplay = $MapDisplay
+@onready var _deposits: DepositDisplay = $DepositDisplay
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _port_panel: PortPanel = $Interface/PortPanel
@@ -36,6 +37,7 @@ func _ready() -> void:
 		_sun.shadow_enabled = false
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
+	_deposits.show_deposits(_map, _map_display.ground_height)
 	_ports.setup(_map)
 	_camera.limit_to(_map.bounds)
 	_selection.setup(_fleet)
@@ -49,6 +51,7 @@ func _ready() -> void:
 	_orders.order_given.connect(_client.send_order)
 	_port_panel.order_given.connect(_client.send_order)
 	_port_panel.selected.connect(_ports.show_selected)
+	_port_panel.selected.connect(_deposits.show_selected)
 	_voyages.order_given.connect(_client.send_order)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
 
@@ -56,6 +59,7 @@ func _ready() -> void:
 func _on_view_received(view: PlayerView) -> void:
 	_fleet.show_view(view)
 	_ports.show_view(view)
+	_deposits.show_view(view)
 	_port_panel.show_view(view)
 	_ship_panel.show_view(view)
 	_port_sites.show_view(view)

@@ -26,7 +26,7 @@ const STYLES = {
   },
 };
 
-function gable(width, rise, depth) {
+export function gable(width, rise, depth) {
   const outline = new THREE.Shape([
     new THREE.Vector2(-depth / 2, 0), new THREE.Vector2(depth / 2, 0), new THREE.Vector2(0, rise),
   ]);
@@ -150,11 +150,11 @@ function tower(b, faction, style, [x, z], square) {
   });
 }
 
-function crate(b, x, y, z, size, turn) {
+export function crate(b, x, y, z, size, turn) {
   b.box('planks', [size, size, size], x, y + size / 2, z, 0, turn);
 }
 
-function barrel(b, x, y, z) {
+export function barrel(b, x, y, z) {
   b.cylinder('planks', [0.2, 0.2, 0.52, 8], x, y + 0.26, z);
   for (const height of [0.12, 0.4]) b.cylinder('iron', [0.215, 0.215, 0.06, 8], x, y + height, z);
 }
