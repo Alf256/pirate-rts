@@ -85,7 +85,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 ### Îles et échelles
 
-- Une unité de carte vaut environ 10 mètres pour un navire. Les personnages et les bâtiments sont un peu plus grands que nature, pour rester lisibles.
+- Une unité de carte vaut environ 10 mètres pour un navire. Les personnages, les animaux et les maisons sont volontairement plus grands que nature, environ 2 à 4 fois, pour rester lisibles.
 - La carte mesure 1 200 × 1 040 unités, soit 285 longueurs de navire d'ouest en est. La grande île du centre en fait 70 de long.
 - Chaque île a au moins une plaine plate et dégagée, où deux groupes de 50 soldats tiendraient face à face. Les armées elles-mêmes ne sont pas encore décidées.
 - Un port est entouré d'un bourg d'une quinzaine de maisons. Il est purement décoratif.
