@@ -58,8 +58,8 @@ export function join(parts) {
 }
 
 /** Réduit une pièce au nombre de triangles voulu. */
-export const reduce = (part, triangles, error = 0.06) => lighten(
-  part, Math.min(1, (triangles * 3) / part.index.length), error, ['Prune', 'Permissive'],
+export const reduce = (part, triangles, error = 0.06, flags = ['Prune', 'Permissive']) => lighten(
+  part, Math.min(1, (triangles * 3) / part.index.length), error, flags,
 );
 
 /** Côté de l'image commune, partagée en cases de 512 pixels. */

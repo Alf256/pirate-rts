@@ -70,7 +70,9 @@ function cliffs(part) {
     const panel = select(slice, ({ z }) => side * z > foot - CLIFF_DEPTH);
     const top = Math.max(...[...new Set(panel.index)].map((vertex) => place(vertex, 1)));
     const options = { shift: [-from - width / 2, 0, -side * foot], turn: (side * Math.PI) / 2, size: 1 / top };
-    return [[560, 0.06], [110, 0.3]].map(([triangles, error]) => shape(reduce(panel, triangles, error), options));
+    // Sans fusionner les bords de la texture : elle se plisserait.
+    return [[1000, 0.08], [280, 0.5]].map(([triangles, error]) => (
+      shape(reduce(panel, triangles, error, ['Prune']), options)));
   });
 }
 
