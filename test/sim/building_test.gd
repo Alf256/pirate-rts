@@ -130,6 +130,9 @@ func _create(pirate_ship: Vector2) -> void:
 	for goods: int in Goods.ALL:
 		if goods != Goods.GOLD:
 			_simulation._state.ports[_port(FRENCH_ID).id].stockpile[goods] = EVERYTHING
+	# Le défrichage est testé à part.
+	for port: Port in _simulation._state.ports.values():
+		port.cleared_plots = Building.ALL.size()
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = 0
 	_balance.starting_stockpile = 0
 

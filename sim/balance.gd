@@ -46,6 +46,9 @@ var starting_stockpile: int = 1
 var ship_build_time: float = 90.0
 ## Un camp ne paie que les ressources qu'il peut récolter : voir `Cost`.
 var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
+## Travail d'une unité de colons pour défricher un terrain, et bois gagné.
+var clearing_time: float = 45.0  # Repère
+var clearing_wood: int = 1  # Repère
 ## Travail d'une unité de colons pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère

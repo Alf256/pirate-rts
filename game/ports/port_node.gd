@@ -13,9 +13,16 @@ const BUILDING_PLACES: Dictionary[int, Vector3] = {
 	Building.TOWER: Vector3(-9.8, 0, 0),
 }
 
+const STUMP: PackedScene = preload("res://assets/models/stump.glb")
+## Une souche et sa hache par terrain libre, côté terre.
+const STUMP_PLACES: Array[Vector3] = [
+	Vector3(-9.0, 0, 8.5), Vector3(-9.0, 0, -8.5), Vector3(-13.5, 0, 0),
+]
+
 var _balance := Balance.new()
 var _faction: int
 var _buildings: Dictionary[int, Node3D] = {}
+var _stumps: Array[Node3D] = []
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
@@ -46,9 +53,7 @@ func set_faction(faction: int) -> void:
 	_body.add_child(FactionModels.create(FactionModels.PORTS[faction]))
 
 
-## Renvoie les bâtiments qui viennent d'apparaître.
-func show_buildings(buildings: Array[int]) -> Array[Node3D]:
-	var new_models: Array[Node3D] = []
+func show_buildings(buildings: Array[int]) -> void:
 	for building: int in buildings:
 		if _buildings.has(building):
 			continue
@@ -56,17 +61,29 @@ func show_buildings(buildings: Array[int]) -> Array[Node3D]:
 		model.position = BUILDING_PLACES[building]
 		_body.add_child(model)
 		_buildings[building] = model
-		new_models.append(model)
-	return new_models
 
 
 func building_model(building: int) -> Node3D:
 	return _buildings.get(building)
 
 
-## Tourne le quai et son ponton vers la mer.
-func face(direction: Vector2) -> void:
+## Tourne le quai et son ponton vers la mer. `ground` donne la hauteur du sol en un
+## point de la carte.
+func face(direction: Vector2, ground: Callable) -> void:
 	_body.rotation.y = MapSpace.to_yaw(direction.angle())
+	for place: Vector3 in STUMP_PLACES:
+		var stump: Node3D = FactionModels.create(STUMP)
+		stump.position = place
+		stump.visible = false
+		_body.add_child(stump)
+		var point := Vector2(stump.global_position.x, stump.global_position.z)
+		stump.global_position.y = maxf(ground.call(point) as float, 0.0)
+		_stumps.append(stump)
+
+
+func show_free_plots(count: int) -> void:
+	for index: int in _stumps.size():
+		_stumps[index].visible = index < count
 
 
 func show_stockpile(port: Port, settlers: Array[Settlers]) -> void:

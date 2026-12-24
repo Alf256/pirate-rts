@@ -51,7 +51,7 @@ func tick(state: Match, delta: float) -> void:
 
 
 func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
-	if settlers.goods == Goods.NONE or settlers.is_building():
+	if settlers.goods == Goods.NONE or settlers.is_busy():
 		return false
 	var underway: int = 0
 	for other: Settlers in state.settlers_of(port):

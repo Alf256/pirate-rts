@@ -61,9 +61,16 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Les pirates ont aussi des colons, mais ils ne récoltent que du bois.
 - Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
 
+### Défrichage
+
+- Avant de bâtir, les colons coupent les arbres. Une unité défriche un terrain autour de son port en 45 secondes, sans récolter. Elle finit d'abord son trajet.
+- Le port y gagne 1 bois et un terrain libre. Si le stock de bois est plein, le bois est perdu.
+- Un port a autant de terrains à défricher que de bâtiments possibles, et aucun au départ. Les pirates défrichent aussi.
+- Tous voient la clairière s'agrandir une fois le travail fini, et une souche par terrain libre. Seul le propriétaire voit le travail en cours.
+
 ### Bâtiments
 
-- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port. Elle finit d'abord son trajet, puis travaille 1 min 30 sans récolter.
+- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port. Il lui faut un terrain défriché, que le bâtiment occupe. Elle finit d'abord son trajet, puis travaille 1 min 30 sans récolter.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
@@ -119,7 +126,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Plage | le reste du rivage | cocotiers |
 
 - Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.
-- Les colons ouvrent un sentier dans la forêt en marchant, et un bâtiment terminé prend la place des arbres.
+- Les colons ouvrent un sentier dans la forêt en marchant et agrandissent la clairière du port en défrichant.
 
 ### Navires
 

@@ -202,6 +202,27 @@ function rum() {
   return assemble(b, parts);
 }
 
+/** Souche, hache plantée et bûches : le bouton « Défricher ». */
+function stump() {
+  const b = new Builder();
+  b.at(0.15, 1.35, 0.1, 0.5, () => {
+    b.box('planks', [2.5, 0.17, 0.2], -1.15, 0.72, 0, 0, 0, -0.52);
+    b.box('iron', [0.2, 0.75, 0.16], 0.05, 0.02, 0, 0, 0, -0.52);
+    b.box('greyPlanks', [0.12, 0.95, 0.1], 0.12, -0.12, 0, 0, 0, -0.52);
+  });
+  const parts = [];
+  const trunk = log(1.4, 0, 0, 0);
+  for (const { geometry } of trunk) geometry.scale(1, 2.5, 2.5).rotateZ(Math.PI / 2).translate(0, 0.65, 0);
+  parts.push(...trunk);
+  for (const [x, y, z] of [[-0.2, 0.42, 1.75], [-0.2, 0.42, 2.62], [-0.2, 1.14, 2.18]]) {
+    const piece = log(2.4, 0, y, 0);
+    for (const { geometry } of piece) geometry.rotateY(-0.5).translate(x + 0.4, 0, z);
+    parts.push(...piece);
+  }
+  return assemble(b, parts);
+}
+
 export const deposits = {
+  stump,
   deposit_wood: wood, deposit_gold: gold, deposit_furs: furs, deposit_rum: rum,
 };

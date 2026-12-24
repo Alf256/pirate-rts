@@ -2,7 +2,7 @@ class_name PortDisplay
 extends Node3D
 ## Affiche les ports de la vue reçue.
 
-## Un bâtiment vient d'être bâti à cet endroit.
+## Des colons ont défriché jusqu'à cette distance du port.
 signal ground_taken(center: Vector2, radius: float)
 
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
@@ -10,16 +10,21 @@ const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
 ## Distances où l'on cherche la mer autour d'un port.
 const SEA_PROBES: Array[float] = [8.0, 16.0, 24.0]
 const PROBE_DIRECTIONS: int = 24
-## Un bâtiment et la place d'en faire le tour.
-const BUILDING_RADIUS: float = 2.6
+## La clairière s'élargit d'autant à chaque terrain défriché.
+const PLOT_WIDTH: float = 1.6
 
 var _map: SeaMap = SeaMap.open_sea()
+var _ground: Callable
 var _nodes: Dictionary[int, PortNode] = {}
 var _own_ids: Array[int] = []
+## Terrains défrichés déjà montrés, par port.
+var _cleared_plots: Dictionary[int, int] = {}
 
 
-func setup(map: SeaMap) -> void:
+## `ground` donne la hauteur du sol en un point de la carte.
+func setup(map: SeaMap, ground: Callable) -> void:
 	_map = map
+	_ground = ground
 
 
 func show_view(view: PlayerView) -> void:
@@ -29,16 +34,19 @@ func show_view(view: PlayerView) -> void:
 			var node: PortNode = PORT_SCENE.instantiate()
 			node.position = MapSpace.to_scene(port.position)
 			add_child(node)
-			node.face(_seaward(port.position))
+			node.face(_seaward(port.position), _ground)
 			node.set_faction(faction)
 			node.set_enemy(port.owner_id != view.player_id)
 			_nodes[port.id] = node
 			if port.owner_id == view.player_id:
 				_own_ids.append(port.id)
 		_nodes[port.id].show_level(port.level)
-		for model: Node3D in _nodes[port.id].show_buildings(port.buildings):
+		_nodes[port.id].show_buildings(port.buildings)
+		_nodes[port.id].show_free_plots(port.cleared_plots - port.buildings.size())
+		if port.cleared_plots > _cleared_plots.get(port.id, 0):
+			_cleared_plots[port.id] = port.cleared_plots
 			ground_taken.emit(
-				Vector2(model.global_position.x, model.global_position.z), BUILDING_RADIUS
+				port.position, Vegetation.CLEARING + PLOT_WIDTH * port.cleared_plots
 			)
 		if port.owner_id == view.player_id and not port.harvestable.is_empty():
 			_nodes[port.id].show_stockpile(port, view.settlers_of(port.id))

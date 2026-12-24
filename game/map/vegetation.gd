@@ -1,15 +1,16 @@
 class_name Vegetation
 extends Node3D
 ## Arbres, plantes basses et rochers d'un carré de terre, selon son paysage. Un
-## carré hors de l'écran n'est pas dessiné. Les colons les coupent là où ils
-## passent et bâtissent. Purement visuel.
+## carré hors de l'écran n'est pas dessiné. Les colons les coupent en défrichant
+## et sur leur passage. Purement visuel.
 
 const TILE: float = 60.0
 ## Écart moyen entre deux arbres de la forêt vierge, puis entre deux plantes basses.
 const TREE_SPACING: float = 1.75
 const PLANT_SPACING: float = 1.5
-## Laissé libre au départ : juste la place du port, puis du gisement.
-const CLEARING: float = 5.5
+## Laissé libre au départ : juste la place du port, puis du gisement. Les colons
+## défrichent le reste.
+const CLEARING: float = 4.5
 const DEPOSIT_CLEARING: float = 5.0
 ## Un troupeau tourne autour de son gisement.
 const HERD_CLEARING: float = Herd.OUTER_RADIUS + 1.0

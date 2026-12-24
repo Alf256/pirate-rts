@@ -14,6 +14,8 @@ var harvestable: Array[int] = []
 var stockpile: Dictionary[int, int] = {}
 ## Bâtiments terminés, valeurs de `Building`. Visibles par tous.
 var buildings: Array[int] = []
+## Terrains défrichés, occupés ou non. Visibles par tous.
+var cleared_plots: int = 0
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
 ## Ce que chaque port a payé pour ce navire, à rendre s'il est annulé. Reste chez
@@ -48,6 +50,22 @@ func has_building(building: int) -> bool:
 	return building in buildings
 
 
+## Terrains défrichés où rien n'est bâti ni en chantier. `settlers` : ceux du port.
+func free_plots(settlers: Array[Settlers]) -> int:
+	var sites: int = 0
+	for unit: Settlers in settlers:
+		sites += int(unit.is_building())
+	return cleared_plots - buildings.size() - sites
+
+
+## Un port n'a pas plus de terrains que de bâtiments possibles.
+func has_land_to_clear(settlers: Array[Settlers]) -> bool:
+	var plots: int = cleared_plots
+	for unit: Settlers in settlers:
+		plots += int(unit.is_clearing())
+	return plots < Building.ALL.size()
+
+
 ## Places pour chaque ressource.
 func stockpile_limit(balance: Balance) -> int:
 	var extra: int = balance.warehouse_stockpile if has_building(Building.WAREHOUSE) else 0
@@ -69,11 +87,11 @@ func gain_experience(balance: Balance) -> void:
 	level = Balance.level_for(experience, balance.port_level_experience)
 
 
-## Un adversaire voit le port, son niveau et ses bâtiments, pas son stock ni sa construction.
+## Un adversaire voit le port, son niveau, ses terrains et ses bâtiments, pas son stock ni sa construction.
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "position": position, "level": level,
-		"buildings": PackedInt64Array(buildings),
+		"buildings": PackedInt64Array(buildings), "cleared_plots": cleared_plots,
 	}
 	if for_owner:
 		data["experience"] = experience
@@ -90,6 +108,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.position = data["position"]
 	port.level = data["level"]
 	port.buildings.assign(Array(data["buildings"] as PackedInt64Array))
+	port.cleared_plots = data["cleared_plots"]
 	port.experience = data.get("experience", 0)
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)

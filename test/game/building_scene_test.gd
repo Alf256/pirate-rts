@@ -17,6 +17,8 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	for node: Node in [client, scene, host]:
 		root.add_child(node)
 	add_child(root)
+	var port_id: int = simulation.view_for(1).own_ports()[0].id
+	simulation._state.ports[port_id].cleared_plots = 1
 	await await_millis(200)
 
 	var port: Port = simulation.view_for(1).own_ports()[0]

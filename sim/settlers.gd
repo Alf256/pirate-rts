@@ -22,6 +22,8 @@ var time_left: float = 0.0
 ## Bâtiment à construire, une valeur de `Building`, et secondes de travail restantes.
 var building: int = Building.NONE
 var building_time_left: float = 0.0
+## Secondes de travail restantes pour défricher un terrain, ou 0.
+var clearing_time_left: float = 0.0
 ## Gisement du trajet en cours. Reste chez l'hôte.
 var deposit_position: Vector2
 
@@ -32,6 +34,15 @@ func is_travelling() -> bool:
 
 func is_building() -> bool:
 	return building != Building.NONE
+
+
+func is_clearing() -> bool:
+	return clearing_time_left > 0.0
+
+
+## Bâtit ou défriche : ne récolte pas et n'accepte pas d'autre travail.
+func is_busy() -> bool:
+	return is_building() or is_clearing()
 
 
 func gain_experience(balance: Balance) -> void:
@@ -53,6 +64,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["time_left"] = time_left
 		data["building"] = building
 		data["building_time_left"] = building_time_left
+		data["clearing_time_left"] = clearing_time_left
 	return data
 
 
@@ -70,4 +82,5 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.time_left = data.get("time_left", 0.0)
 	settlers.building = data.get("building", Building.NONE)
 	settlers.building_time_left = data.get("building_time_left", 0.0)
+	settlers.clearing_time_left = data.get("clearing_time_left", 0.0)
 	return settlers

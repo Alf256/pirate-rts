@@ -35,7 +35,7 @@ func test_the_pier_points_to_the_sea() -> void:
 	))
 	var ports: PortDisplay = auto_free(PortDisplay.new())
 	add_child(ports)
-	ports.setup(map)
+	ports.setup(map, func(_point: Vector2) -> float: return 1.0)
 	ports.show_view(state.view_for(1))
 	var body: Node3D = ports.node_for(2).get_node("Body")
 	assert_float(body.global_basis.x.normalized().dot(Vector3.RIGHT)).is_greater(0.99)
