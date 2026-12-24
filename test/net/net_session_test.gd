@@ -133,6 +133,20 @@ func test_match_continues_when_a_guest_leaves() -> void:
 	assert_int(_seats[2].view.ships.size()).is_equal(3)
 
 
+func test_everyone_learns_the_result() -> void:
+	await _start_match_of_three()
+	var results: Array[int] = []
+	for seat: Seat in _seats:
+		seat.client.event_received.connect(
+			func(event: MatchEvent) -> void:
+				if event.type == VictorySystem.MATCH_OVER:
+					results.append(event.data["player_id"])
+		)
+	_seats[0].session._host._simulation._state.add_score(2, 500)
+	await _wait_until(func() -> bool: return results.size() == 3)
+	assert_array(results).contains_exactly_in_any_order([1, 2, 3])
+
+
 func test_unreachable_address_ends_with_a_message() -> void:
 	var seat: Seat = _add_seat()
 	assert_str(seat.session.join("127.0.0.1", PORT + 1, 0.3)).is_empty()
