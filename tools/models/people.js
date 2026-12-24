@@ -35,6 +35,12 @@ function leg(b, side, tile, sides, isBare) {
   b.cylinder(isBare ? 'skin' : tile, [0.046, 0.036, 0.14, sides], 0, 0.15, z);
   b.cylinder('leather', [0.046, 0.044, 0.12, sides], 0, 0.07, z);
   b.box('leather', [0.15, 0.05, 0.075], 0.026, 0.025, z);
+  if (sides < 8) return;
+  // Bas de culotte roulé, revers de la botte et boucle.
+  b.cylinder(isBare ? tile : 'whiteCloth', [0.056, 0.054, 0.03, sides], 0, 0.225, z);
+  b.cylinder('brownCloth', [0.053, 0.05, 0.026, sides], 0, 0.128, z);
+  b.box('gold', [0.012, 0.026, 0.034], 0.085, 0.052, z, 0, 0, 0.7);
+  b.box('coal', [0.16, 0.014, 0.082], 0.026, 0.004, z);
 }
 
 function arm(b, side, sleeve, skin, sides, bend = 0.35) {
@@ -45,6 +51,10 @@ function arm(b, side, sleeve, skin, sides, bend = 0.35) {
       b.cylinder(sleeve, [0.041, 0.046, 0.09, sides], 0, -0.035, 0);
       b.cylinder(skin, [0.029, 0.026, 0.08, sides], 0, -0.11, 0);
       b.add(skin, new THREE.IcosahedronGeometry(0.036, sides > 5 ? 1 : 0), 0.004, -0.165, 0);
+      if (sides < 8) return;
+      b.cylinder(sleeve === 'linen' ? 'linen' : 'whiteCloth', [0.048, 0.044, 0.03, sides], 0, -0.078, 0);
+      b.box(skin, [0.018, 0.045, 0.018], 0.032, -0.165, side * -0.016, 0, 0, 0.35);
+      b.box(skin, [0.04, 0.045, 0.05], 0.008, -0.195, 0, 0, 0, 0.2);
     });
   });
 }
@@ -79,7 +89,14 @@ function head(b, skin, sides, hat, tile, isBearded) {
   b.add(skin, new THREE.SphereGeometry(0.09, sides + 1, 6).scale(0.98, 1.1, 0.92), 0.004, 0.868, 0);
   if (sides > 5) {
     b.add(skin, new THREE.ConeGeometry(0.018, 0.04, 4), 0.096, 0.862, 0, 0, 0, -1.2);
-    for (const side of [-1, 1]) b.box('shadow', [0.012, 0.016, 0.018], 0.084, 0.882, side * 0.034);
+    for (const side of [-1, 1]) {
+      b.box('bone', [0.012, 0.018, 0.026], 0.083, 0.883, side * 0.035);
+      b.box('shadow', [0.012, 0.015, 0.012], 0.0855, 0.882, side * 0.034);
+      b.box('hair', [0.014, 0.008, 0.034], 0.083, 0.904, side * 0.036, side * 0.18);
+      b.add(skin, new THREE.IcosahedronGeometry(0.02, 0).scale(1, 1.3, 0.6), 0, 0.868, side * 0.088);
+      b.add('terracotta', new THREE.IcosahedronGeometry(0.014, 0).scale(0.4, 1, 1), 0.083, 0.85, side * 0.046);
+    }
+    b.box('wine', [0.01, 0.008, 0.034], 0.083, 0.824, 0);
   }
   // Cheveux sur l'arrière de la tête.
   b.add('hair', new THREE.SphereGeometry(0.097, sides + 1, 5, 0, Math.PI * 2, 0, Math.PI * 0.62), -0.018, 0.872, 0, 0, 0, 0.55);
@@ -108,6 +125,26 @@ const TOOLS = {
   },
 };
 
+/** Col, foulard, boutons, boucle et sacoche. */
+function clothing(b, look, index, sides) {
+  b.cylinder('whiteCloth', [0.052, 0.066, 0.026, sides], 0.004, SHOULDER + 0.034, 0);
+  if (index % 2) {
+    b.add(look.sash, new THREE.TorusGeometry(0.056, 0.014, 5, sides), 0.006, SHOULDER + 0.028, 0, Math.PI / 2);
+    b.sheet(look.sash, [[0.094, 0.775, 0.04], [0.112, 0.688, 0], [0.094, 0.775, -0.04]]);
+  } else {
+    // Chemise ouverte et son lacet.
+    b.sheet(SKINS[index % SKINS.length], [[0.082, 0.776, 0.026], [0.0975, 0.7, 0], [0.082, 0.776, -0.026]]);
+  }
+  for (const height of [0.54, 0.6, 0.66]) {
+    b.box('gold', [0.01, 0.014, 0.014], 0.0905, height, 0.062);
+  }
+  b.box('gold', [0.012, 0.042, 0.046], 0.106, HIP + 0.057, 0);
+  b.beam('leather', [0.075, SHOULDER, -0.085], [0.088, HIP + 0.07, 0.07], 0.022, 0.01);
+  b.beam('leather', [-0.075, SHOULDER, -0.085], [-0.095, HIP + 0.07, 0.07], 0.022, 0.01);
+  b.box('leather', [0.07, 0.075, 0.03], 0.012, HIP + 0.012, 0.142);
+  b.box('brownCloth', [0.074, 0.03, 0.034], 0.012, HIP + 0.04, 0.144);
+}
+
 /** Charge portée sur le dos, visible seulement quand le groupe transporte. */
 function load(b, kind) {
   if (kind) {
@@ -121,14 +158,17 @@ function load(b, kind) {
 }
 
 /** Dessine un personnage ; `isSimple` allège les marins, vus de plus loin. */
-export function person(b, faction, index, { isSimple = false, tool = null, isWoman = false, hat = null } = {}) {
+export function person(b, faction, index, { isSimple = false, tool = null, isWoman = false, isSeated = false, hasLoad = !isSimple, hat = null } = {}) {
   const look = LOOKS[faction];
   const sides = isSimple ? 5 : 8;
   const skin = SKINS[index % SKINS.length];
   const trousers = look.trousers[index % 3];
   const isPirate = faction === 'pirate';
-  at(b, LIMB.leftLeg, () => leg(b, -1, isWoman ? 'whiteCloth' : trousers, sides, !isWoman));
-  at(b, LIMB.rightLeg, () => leg(b, 1, isWoman ? 'whiteCloth' : trousers, sides, !isWoman));
+  if (isSeated) seatedLegs(b, trousers, sides);
+  else {
+    at(b, LIMB.leftLeg, () => leg(b, -1, isWoman ? 'whiteCloth' : trousers, sides, !isWoman));
+    at(b, LIMB.rightLeg, () => leg(b, 1, isWoman ? 'whiteCloth' : trousers, sides, !isWoman));
+  }
   if (isWoman) {
     bulk(b, trousers, 0.19, 0.095, 0.13, 0.55, sides + 2, 0.95);
     b.sheet('whiteCloth', [[0.172, 0.17, 0.09], [0.172, 0.17, -0.09], [0.08, 0.54, -0.06], [0.08, 0.54, 0.06]]);
@@ -141,7 +181,10 @@ export function person(b, faction, index, { isSimple = false, tool = null, isWom
     // Gilet ouvert sur la chemise, puis ceinture d'étoffe.
     if (!isSimple || index % 2) bulk(b, look.coat, 0.135, 0.142, HIP + 0.005, SHOULDER + 0.005, sides, 0.74, 0.42);
     bulk(b, look.sash, 0.128, 0.126, HIP + 0.03, HIP + 0.085, sides, 0.8);
-    if (!isSimple) b.box(look.sash, [0.02, 0.13, 0.045], 0.06, HIP - 0.03, 0.098, 0.12);
+    if (!isSimple) {
+      b.box(look.sash, [0.02, 0.13, 0.045], 0.06, HIP - 0.03, 0.098, 0.12);
+      clothing(b, look, index, sides);
+    }
   }
   at(b, LIMB.leftArm, () => arm(b, -1, isWoman || index % 2 ? look.coat : 'linen', skin, sides));
   at(b, LIMB.rightArm, () => {
@@ -151,7 +194,7 @@ export function person(b, faction, index, { isSimple = false, tool = null, isWom
   const [style, tile] = hat ?? (isWoman ? ['bonnet', look.coat]
     : isPirate ? [index % 2 ? 'tricorne' : 'bandana', 'redCloth'] : [index % 3 === 1 ? 'tricorne' : 'straw', look.coat]);
   head(b, skin, sides, style, tile, index % 2 === (isPirate ? 0 : 1) && !isWoman);
-  if (!isSimple) at(b, LIMB.load, () => load(b, index % 2));
+  if (hasLoad) at(b, LIMB.load, () => load(b, index % 2));
 }
 
 /** Hauteur d'un colon dans son modèle, avant l'échelle commune du jeu. */
@@ -175,6 +218,82 @@ function settlers(faction) {
   return group;
 }
 
-export const people = Object.fromEntries(
-  Object.keys(LOOKS).map((faction) => [`settlers_${faction}`, () => settlers(faction)]),
-);
+/** Jambes d'un pêcheur assis au bord du ponton. */
+function seatedLegs(b, tile, sides) {
+  for (const side of [-1, 1]) {
+    b.cylinder(tile, [0.05, 0.06, 0.24, sides], 0.12, HIP - 0.01, side * 0.065, 0, 0, -Math.PI / 2);
+    b.cylinder('skin', [0.044, 0.034, 0.2, sides], 0.24, HIP - 0.12, side * 0.065);
+    b.box('skin', [0.12, 0.035, 0.05], 0.27, HIP - 0.23, side * 0.065);
+  }
+}
+
+/** Fusil sur l'épaule. */
+function musket(b) {
+  b.beam('planks', [0.13, 0.5, 0.15], [-0.05, 0.86, 0.15], 0.026, 0.045);
+  b.beam('iron', [-0.02, 0.81, 0.15], [-0.24, 1.25, 0.15], 0.018);
+  b.beam('steel', [-0.24, 1.25, 0.15], [-0.29, 1.35, 0.15], 0.008);
+}
+
+/** Canne, fil jusqu'à l'eau et bouchon ; l'eau est à `depth` sous le pêcheur. */
+function fishingRod(b, depth) {
+  b.beam('planks', [0.14, 0.56, 0.15], [1.25, 1.18, 0.1], 0.016);
+  b.line([1.25, 1.18, 0.1], [1.32, HIP - depth, 0.1], 0.004, 'pale');
+  b.add('redCloth', new THREE.IcosahedronGeometry(0.025, 0), 1.32, HIP - depth, 0.1);
+}
+
+/** Poule tournée vers +X, à l'échelle des personnages. */
+function hen(b) {
+  b.add('terracotta', new THREE.IcosahedronGeometry(0.1, 1).scale(1.25, 0.95, 0.8), 0, 0.17, 0);
+  b.add('brownCloth', new THREE.IcosahedronGeometry(0.075, 1).scale(1.2, 0.8, 1.35), -0.01, 0.18, 0);
+  for (let i = -1; i <= 1; i++) b.box('darkCloth', [0.1, 0.11, 0.012], -0.13, 0.25, i * 0.016, 0, i * 0.2, 0.6);
+  b.cylinder('terracotta', [0.03, 0.055, 0.12, 6], 0.095, 0.26, 0, 0, 0, -0.3);
+  b.add('terracotta', new THREE.IcosahedronGeometry(0.038, 1), 0.12, 0.33, 0);
+  b.add('gold', new THREE.ConeGeometry(0.014, 0.04, 4), 0.165, 0.325, 0, 0, 0, -Math.PI / 2);
+  b.box('redCloth', [0.045, 0.032, 0.01], 0.118, 0.374, 0);
+  b.box('redCloth', [0.012, 0.03, 0.01], 0.146, 0.296, 0);
+  for (const side of [-1, 1]) {
+    b.box('shadow', [0.01, 0.01, 0.004], 0.134, 0.338, side * 0.035);
+    b.cylinder('gold', [0.008, 0.008, 0.09, 4], 0.01, 0.045, side * 0.035);
+    b.box('gold', [0.05, 0.008, 0.035], 0.022, 0.004, side * 0.035);
+  }
+}
+
+/** Habitants des ports, par rôle ; `town_life.gd` les place et les anime. */
+const RESIDENTS = {
+  docker: (b, faction) => person(b, faction, 3, { hat: ['bandana', LOOKS[faction].coat] }),
+  woman: (b, faction) => person(b, faction, 2, { tool: 'basket', isWoman: true, hasLoad: false }),
+  merchant: (b, faction) => person(b, faction, 1, { hasLoad: false }),
+  gardener: (b, faction) => person(b, faction, 0, { tool: 'pick', hasLoad: false, hat: ['straw', LOOKS[faction].sash] }),
+  carpenter: (b, faction) => person(b, faction, 0, { tool: 'hammer', hasLoad: false, hat: ['bandana', 'terracotta'] }),
+  guard(b, faction) {
+    person(b, faction, 1, { hasLoad: false, hat: ['tricorne', LOOKS[faction].coat] });
+    musket(b);
+  },
+  fisher(b, faction) {
+    // Assis : les hanches au niveau du ponton.
+    b.at(0, -HIP + 0.06, 0, 0, () => {
+      person(b, faction, 2, { isSeated: true, hasLoad: false, hat: ['straw', LOOKS[faction].coat] });
+      fishingRod(b, 1.02);
+    });
+  },
+  hen,
+};
+
+function residents(faction) {
+  const group = new THREE.Group();
+  Object.entries(RESIDENTS).forEach(([role, draw], index) => {
+    const b = new Builder(21 + index);
+    draw(b, faction);
+    b.parts = { people: b.parts.atlas };
+    const [mesh] = b.build(HEIGHT).children;
+    mesh.name = role;
+    mesh.position.set((index - 3.5) * 2.2, 0, 0);
+    group.add(mesh);
+  });
+  return group;
+}
+
+export const people = Object.fromEntries(Object.keys(LOOKS).flatMap((faction) => [
+  [`settlers_${faction}`, () => settlers(faction)],
+  [`residents_${faction}`, () => residents(faction)],
+]));

@@ -29,11 +29,14 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `buildings.js` | Entrepôt, chantier naval, tour et maisons de chaque civilisation, et l'échafaudage d'une construction |
 | `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |
 | `props.js` | Objets posés dans les ports : caisses, canons, étals, barques… |
-| `people.js` | Colons et marins ; chaque pièce porte le numéro du membre que `people.gdshader` anime |
+| `yards.js` | Abords des maisons et des quais : clôtures, potagers, linge, bûches, poissons, filets, enseignes |
+| `people.js` | Colons, marins et habitants des ports ; chaque pièce porte le numéro du membre que `people.gdshader` anime |
 | `builder.js` | Assemblage des pièces et coordonnées de texture |
 | `occlusion.js` | Ombre des recoins, calculée d'avance dans UV2 |
 | `relief.js` | Grain, usure et relief des matières |
 | `pictures.js`, `emblems.js` | Portes, fenêtres, volets, bannières et pavillons |
+
+`Builder.mark` et `Builder.route` posent des repères dans un modèle (`smoke_0`, `stand_guard_2`, `walk_docker_1_6`). `game/ports/town_life.gd` y met la fumée et les habitants.
 
 Une nouvelle matière décale les autres dans `atlas.jpg` : refais alors tous les modèles avec `npm run build`.
 

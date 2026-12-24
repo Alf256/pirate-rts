@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { awning, banner, lantern, pot, sacks } from './props.js';
 import { chimney, dormer, gableRoof, hipRoof, mansardRoof } from './roofs.js';
 import { random } from './shared.js';
+import { sign } from './yards.js';
 
 /** Matières de chaque civilisation. */
 export const STYLES = {
@@ -346,7 +347,7 @@ export function arcade(b, style, length, height, count) {
  * Maison posée au niveau 0, sa porte vers +Z. `storeys` : nombre d'étages.
  * `dress` ajoute auvent, pots et bannière devant la porte.
  */
-export function house(b, style, { w, d, storeys = 2, hasDoor = true, isBarn = false, dress = 0, ...options }) {
+export function house(b, style, { w, d, storeys = 2, hasDoor = true, isBarn = false, hasSign = false, dress = 0, ...options }) {
   const { faction } = style;
   const tilt = faction === 'pirate' ? 0.022 : 0;
   b.tilted([0, 0, 0], [tilt * 0.6, 0, tilt], () => {
@@ -370,6 +371,7 @@ export function house(b, style, { w, d, storeys = 2, hasDoor = true, isBarn = fa
     if (faction !== 'pirate') {
       for (const side of [-1, 1]) pot(b, x + side * 0.55, 0, front + 0.28, dress + side + 2);
     }
+    if (hasSign) b.at(0, 0, front + style.grow, 0, () => sign(b, x + 0.95, 1.95, 0));
     if (dress > 1) b.at(0, 0, front + style.grow, 0, () => banner(b, faction, door[0] + 0.48, y - 0.12, 0.03, 0.4, 0.95));
   });
 }

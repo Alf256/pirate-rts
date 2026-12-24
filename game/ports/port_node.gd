@@ -62,7 +62,9 @@ func set_enemy(is_enemy: bool) -> void:
 
 func set_faction(faction: int) -> void:
 	_faction = faction
-	_body.add_child(FactionModels.create(FactionModels.PORTS[faction]))
+	var model: Node3D = FactionModels.create(FactionModels.PORTS[faction])
+	_body.add_child(model)
+	TownLife.animate(model, faction)
 
 
 func show_buildings(buildings: Array[int]) -> void:
@@ -74,6 +76,7 @@ func show_buildings(buildings: Array[int]) -> void:
 		)
 		model.position = BUILDING_PLACES[building][copy]
 		_body.add_child(model)
+		TownLife.animate(model, _faction)
 		if building == Building.HOUSE:
 			# Sans fondations : elle suit le terrain.
 			_stand_on_ground(model)

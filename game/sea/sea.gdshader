@@ -39,6 +39,10 @@ void fragment() {
 	float line = (1.0 - smoothstep(0.2, 1.6, edge)) * smoothstep(0.35, 0.65, fine.b) * 0.8;
 	line = max(line, (1.0 - smoothstep(0.1, 0.65, abs(edge - coming))) * sin(cycle * PI) * 0.75);
 	line = clamp(line * (0.55 + 0.9 * fine.b), 0.0, 1.0);
+	// Vue de près, l'écume se déchire en dentelle ; de loin, ce grain s'efface.
+	float lace = texture(noise, place * 0.13 + vec2(TIME * 0.011, TIME * 0.008)).r * 0.55
+		+ texture(noise, place * 0.37 - vec2(TIME * 0.013, TIME * 0.009)).g * 0.45;
+	line = smoothstep(0.12, 1.15, line * 1.3 + (lace - 0.5) * 2.4 * smoothstep(0.0, 0.35, line));
 
 	// Terre au-delà de la carte, sans relief : une forêt sombre.
 	bool is_outside = any(lessThan(at, vec2(0.0))) || any(greaterThan(at, vec2(1.0)));
@@ -52,6 +56,7 @@ void fragment() {
 	SPECULAR = 0.5;
 	vec2 far_wave = texture(waves, place * 0.011 + vec2(TIME * 0.008, TIME * 0.003)).xy;
 	vec2 near_wave = texture(waves, place.yx * 0.027 - vec2(TIME * 0.011, TIME * 0.006)).xy;
-	vec2 tilt = (far_wave + near_wave - 1.0) * 0.5;
+	vec2 ripple = texture(waves, place * 0.12 + vec2(-TIME * 0.02, TIME * 0.026)).xy - 0.5;
+	vec2 tilt = (far_wave + near_wave - 1.0) * 0.5 + ripple * 0.35;
 	NORMAL = normalize((VIEW_MATRIX * vec4(tilt.x, 1.0, tilt.y, 0.0)).xyz);
 }

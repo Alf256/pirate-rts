@@ -90,6 +90,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Chaque port de départ a du bois, du rhum, et soit de l'or, soit des fourrures.
 - Sélectionner un port montre les gisements à sa portée.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines et dauphins sont du décor. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
+- Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
 
 ### Îles et échelles
 

@@ -135,6 +135,22 @@ export class Builder {
     this.random = random(seed);
     // Membre animé auquel appartiennent les pièces suivantes (voir people.js).
     this.limb = 0;
+    this.marks = [];
+    this.routes = 0;
+  }
+
+  /**
+   * Repère que le jeu lit dans le modèle, l'avant vers +X : `town_life.gd` y met la
+   * fumée d'une cheminée (`smoke`) ou un habitant (`stand_guard`).
+   */
+  mark(kind, x = 0, y = 0, z = 0, turn = 0) {
+    this.marks.push([kind, this.matrix.clone().multiply(placed(x, y, z, 0, turn, 0))]);
+  }
+
+  /** Chemin d'un habitant, qui va et vient entre le premier et le dernier point. */
+  route(kind, points) {
+    this.routes += 1;
+    for (const point of points) this.mark(`walk_${kind}_${this.routes}`, ...point);
   }
 
   /** Ajoute une pièce dont les coordonnées de texture sont déjà faites. */
@@ -320,6 +336,13 @@ export class Builder {
       mesh.name = name;
       model.add(mesh);
     }
+    this.marks.forEach(([kind, matrix], i) => {
+      const mark = new THREE.Object3D();
+      mark.name = `${kind}_${i}`;
+      matrix.decompose(mark.position, mark.quaternion, mark.scale);
+      mark.position.multiplyScalar(scale);
+      model.add(mark);
+    });
     return model;
   }
 }

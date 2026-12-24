@@ -19,6 +19,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Sélection | `Selection` | Navires du joueur qui recevront le prochain ordre |
 | Coque | `Hull` | Points de vie d'un navire |
 | Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
+| Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement |
 | Défrichage | `Clearing` | Coupe des arbres par des colons, qui donne du bois et un terrain |
 | Terrain | `Plot` | Place défrichée près d'un port, pour un bâtiment |

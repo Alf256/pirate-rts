@@ -82,6 +82,7 @@ export function stoneTower(b, style, isSquare) {
     lantern(b, 0.62, 0.98, 0.26);
   });
   for (const z of [-0.5, 0.5]) cannon(b, 0.62, HEIGHT + 0.16, z);
+  b.mark('stand_guard', -0.1, HEIGHT + 0.16, 0.72, -Math.PI / 2);
   cannonballs(b, -0.5, HEIGHT + 0.16, 0.5);
   b.at(-0.25, HEIGHT + 0.12, -0.1, 0, () => flagpole(b, style.faction, 0, 0, 0, 3));
 }
@@ -116,6 +117,7 @@ export function woodenTower(b, style) {
   for (let i = 1; i < 11; i++) b.beam('planks', [1.62 - i * 0.036, i * 0.32, -0.5], [1.62 - i * 0.036, i * 0.32, -0.1], 0.045);
   lantern(b, 1.2, top + 0.9, 1.2);
   for (const z of [-0.45, 0.45]) cannon(b, 0.75, top + 0.06, z);
+  b.mark('stand_guard', -0.1, top + 0.06, 0.8, -Math.PI / 2);
   flagpole(b, 'pirate', 0, top + 2.1, 0, 2.6);
 }
 

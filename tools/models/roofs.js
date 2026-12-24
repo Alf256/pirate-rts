@@ -121,6 +121,7 @@ export function chimney(b, tile, x, y, z, top, width = 0.36) {
   for (const side of [-1, 1]) {
     b.cylinder('terracotta', [0.055, 0.075, 0.2, 7], x + side * width * 0.22, top + 0.1, z);
   }
+  b.mark('smoke', x, top + 0.2, z);
 }
 
 /** Coupole sur son tambour, avec un épi doré. */
