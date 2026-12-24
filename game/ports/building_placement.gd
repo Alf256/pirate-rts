@@ -44,6 +44,9 @@ func _ready() -> void:
 	add_child(_reach)
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
+	# Par-dessus le feuillage.
+	_label.render_priority = 11
+	_label.outline_render_priority = 10
 	_label.pixel_size = 0.06
 	_label.font_size = 56
 	_label.outline_size = 14
@@ -132,7 +135,7 @@ func _follow(pointer: Vector2) -> void:
 	for color: Color in _outlines:
 		_outlines[color].visible = color == (FREE if _refusal.is_empty() else BLOCKED)
 	_label.text = "Clic gauche : bâtir ici" if _refusal.is_empty() else _refusal
-	_label.modulate = Color.WHITE if _refusal.is_empty() else BLOCKED.lightened(0.4)
+	_label.modulate = Color.WHITE if _refusal.is_empty() else BLOCKED.lightened(0.7)
 
 
 func _can_build() -> bool:
