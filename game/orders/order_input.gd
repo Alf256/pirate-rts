@@ -1,16 +1,19 @@
 class_name OrderInput
 extends Node3D
-## Clic droit : les navires sélectionnés attaquent l'ennemi visé, ou se rendent à
-## cet endroit de la carte.
+## Clic droit : les navires sélectionnés attaquent l'ennemi visé, chargent au port
+## visé, ou se rendent à cet endroit de la carte.
 
 signal order_given(order: Order)
 
 ## Un clic à cette distance du milieu d'un navire le désigne.
 const PICK_RADIUS: float = 5.0
+const PORT_PICK_RADIUS: float = 10.0
 const SHIP_MIDDLE: Vector3 = Vector3(0.0, 2.5, 0.0)
 
 var _selected_ids: Array[int] = []
 var _enemy_positions: Dictionary[int, Vector2] = {}
+
+var _view: PlayerView
 
 @onready var _marker: MeshInstance3D = $Marker
 
@@ -21,6 +24,7 @@ func set_selected(ship_ids: Array[int]) -> void:
 
 ## Le repère montre où va le premier navire sélectionné, au centre du groupe.
 func show_view(view: PlayerView) -> void:
+	_view = view
 	_enemy_positions.clear()
 	for ship: Ship in view.ships.values():
 		if ship.owner_id != view.player_id:
@@ -49,8 +53,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		order_given.emit(AttackSystem.attack_order(_selected_ids, enemy_id))
 		return
 	var point: Variant = MapSpace.under_pointer(camera, click.position)
-	if point != null:
+	if point == null:
+		return
+	var port_id: int = _loading_port_at(point as Vector2)
+	if port_id != 0:
+		order_given.emit(LoadingSystem.load_order(_selected_ids, port_id))
+	else:
 		order_given.emit(MovementSystem.move_order(_selected_ids, point as Vector2))
+
+
+## Port du joueur sous le pointeur où la sélection peut charger, ou 0.
+func _loading_port_at(point: Vector2) -> int:
+	if not Faction.is_merchant(_view.players[_view.player_id].faction):
+		return 0
+	var can_load: bool = _selected_ids.any(
+		func(id: int) -> bool: return _view.ships.has(id) and not _view.ships[id].has_cargo
+	)
+	if not can_load:
+		return 0
+	for port: Port in _view.own_ports():
+		if port.position.distance_to(point) <= PORT_PICK_RADIUS:
+			return port.id
+	return 0
 
 
 ## Navire ennemi le plus proche du pointeur, ou 0.

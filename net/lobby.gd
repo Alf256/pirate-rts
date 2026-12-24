@@ -56,10 +56,12 @@ func player_id_of(peer_id: int) -> int:
 func match_config() -> MatchConfig:
 	var map: SeaMap = CaribbeanMap.create()
 	var starts: Array[Vector2] = []
+	var ports: Array[Vector2] = []
 	for faction: int in factions.values():
 		# Les départs de la carte suivent le même ordre que FACTIONS.
 		starts.append(map.start_positions[FACTIONS.find(faction)])
-	return MatchConfig.create(factions.values(), starts, target_score, map)
+		ports.append(map.start_ports[FACTIONS.find(faction)])
+	return MatchConfig.create(factions.values(), starts, target_score, map, ports)
 
 
 func to_dict() -> Dictionary:

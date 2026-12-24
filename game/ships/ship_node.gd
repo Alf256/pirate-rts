@@ -16,6 +16,7 @@ var _samples: Array[Sample] = []
 @onready var _hull: MeshInstance3D = $Hull
 @onready var _bow: MeshInstance3D = $Bow
 @onready var _sail: MeshInstance3D = $Sail
+@onready var _cargo: Node3D = $Cargo
 @onready var _hull_bar: HullBar = $HullBar
 
 
@@ -31,6 +32,10 @@ func set_faction(faction: int) -> void:
 
 func show_hull(hull: float) -> void:
 	_hull_bar.show_hull(hull)
+
+
+func show_cargo(has_cargo: bool) -> void:
+	_cargo.visible = has_cargo
 
 
 func add_sample(time: float, ship: Ship) -> void:
