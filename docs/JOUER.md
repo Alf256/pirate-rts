@@ -52,11 +52,11 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 
 ## Donner des ordres
 
-La **barre de commande**, en bas de l'écran, montre à gauche ce que tu peux faire, au milieu ce que tu as sélectionné et à droite la minimap. En haut, tu vois les ressources de tous tes ports et les scores. Laisse la souris sur un bouton pour lire son effet et son prix.
+Sélectionne un navire ou un port : la **barre de commande** apparaît en bas à gauche, avec son état et ce que tu peux faire. Sans sélection, elle disparaît. La minimap reste en bas à droite. En haut, tu vois les ressources de tous tes ports et les scores. Laisse la souris sur un bouton pour lire son effet et son prix.
 
 - **Molette** : zoomer vers la souris, jusqu'à voir les colons de près. **ZQSD**, **flèches** ou clic molette : déplacer la carte.
 - **Clic gauche** sur un navire, ou rectangle autour de plusieurs : sélectionner. **Maj** ajoute à la sélection.
-- **Clic gauche** sur ton port, puis sur **Navire** : construire un navire, ou annuler. Un navire coûte **2 bois et 1 rhum** (2 bois pour les Pirates), pris dans tous tes ports. Au milieu de la barre, choisis ce que récoltent ses **colons**. Chaque niveau du port ajoute une unité de colons, et chaque unité récolte plus vite avec l'expérience.
+- **Clic gauche** sur ton port, puis sur **Navire** : construire un navire, ou annuler. Un navire coûte **2 bois et 1 rhum** (2 bois pour les Pirates), pris dans tous tes ports. À droite de la barre, choisis ce que récoltent ses **colons**. Chaque niveau du port ajoute une unité de colons, et chaque unité récolte plus vite avec l'expérience.
 - **Défricher** : les colons choisis, encadrés dans la barre, coupent les arbres autour du port. Tu gagnes 1 bois et un **terrain libre**, marqué par une souche. Il en faut un par bâtiment.
 - **Maison** (**2 bois et 1 rhum**, 2 par port) : elle loge une unité de colons de plus.
 - **Entrepôt**, **Chantier naval** et **Tour** : les colons choisis construisent, sur un terrain libre, un entrepôt (stock plus grand), un chantier naval (navires plus rapides à construire) ou une tour (un canon de plus). Ils ne récoltent pas pendant ce temps.

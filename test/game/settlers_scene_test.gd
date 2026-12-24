@@ -39,7 +39,8 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 	await await_millis(200)
 	assert_bool(row.button_for(Goods.WOOD).button_pressed).is_true()
 	assert_str((row.get_node("Status") as Label).text).contains("Or dans").contains("puis bois")
-	assert_str((row.get_node("Name") as Button).text).contains("Niv. 1").contains(
+	assert_str((row.get_node("Name") as Button).text).contains("Niv. 1")
+	assert_str((row.get_node("Name") as Button).tooltip_text).contains(
 		"0/%d" % Balance.new().settlers_level_experience[0]
 	)
 	(scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(0)

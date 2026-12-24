@@ -5,6 +5,9 @@ extends MarginContainer
 signal order_given(order: Order)
 
 const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
+const CARDS_PER_LINE: int = 5
+## Écart compris.
+const CARD_WIDTH: float = 123.0
 
 var _balance := Balance.new()
 var _view: PlayerView
@@ -69,6 +72,7 @@ func _show_details(ship: Ship) -> void:
 
 
 func _show_cards(ships: Array[Ship]) -> void:
+	_cards.custom_minimum_size.x = CARD_WIDTH * mini(ships.size(), CARDS_PER_LINE)
 	while _cards.get_child_count() < ships.size():
 		_cards.add_child(CARD_SCENE.instantiate())
 	for index: int in _cards.get_child_count():

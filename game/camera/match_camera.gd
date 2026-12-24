@@ -23,9 +23,8 @@ var _bounds: Rect2 = SeaMap.open_sea().bounds
 var _center: Vector2 = Vector2.ZERO
 var _wanted_size: float = 0.0
 var _zoom_pointer: Vector2 = Vector2.ZERO
-## Part de la hauteur de l'écran cachée par les barres du haut et du bas.
+## Part de la hauteur de l'écran cachée par la barre du haut.
 var _covered_top: float = 0.0
-var _covered_bottom: float = 0.0
 ## Faux tant que la souris n'est pas entrée dans la fenêtre.
 var _pointer_inside: bool = false
 
@@ -35,17 +34,15 @@ func limit_to(bounds: Rect2) -> void:
 	look_at_map(_center)
 
 
-## Centre la vue entre les deux barres de l'interface, dont voici les hauteurs.
-func fit_between(top: float, bottom: float) -> void:
-	var height: float = get_viewport().get_visible_rect().size.y
-	_covered_top = top / height
-	_covered_bottom = bottom / height
+## Centre la vue sous la barre du haut, dont voici la hauteur.
+func fit_below(bar_height: float) -> void:
+	_covered_top = bar_height / get_viewport().get_visible_rect().size.y
 	look_at_map(_center)
 
 
 func look_at_map(point: Vector2) -> void:
 	_center = point.clamp(_bounds.position, _bounds.end)
-	_place_between_bars()
+	_place_below_bar()
 	var center: Vector3 = MapSpace.to_scene(_center)
 	look_at_from_position(center + OFFSET, center)
 	_fit_depth()
@@ -67,7 +64,7 @@ static func screen_from_map() -> Transform2D:
 ## Partie de la mer affichée, dans le plan de l'écran.
 func visible_area() -> Rect2:
 	var screen: Vector2 = get_viewport().get_visible_rect().size
-	var visible_height: float = size * (1.0 - _covered_top - _covered_bottom)
+	var visible_height: float = size * (1.0 - _covered_top)
 	var area := Vector2(size * screen.x / screen.y, visible_height)
 	return Rect2(screen_from_map() * _center - area / 2.0, area)
 
@@ -122,7 +119,7 @@ func _approach_zoom(delta: float) -> void:
 func _zoom_to(new_size: float, pointer: Vector2) -> void:
 	var before: Variant = MapSpace.under_pointer(self, pointer)
 	size = new_size
-	_place_between_bars()
+	_place_below_bar()
 	_fit_depth()
 	var after: Variant = MapSpace.under_pointer(self, pointer)
 	if before != null and after != null:
@@ -138,8 +135,8 @@ func _fit_depth() -> void:
 	far = OFFSET.length() + reach + DEPTH_MARGIN
 
 
-func _place_between_bars() -> void:
-	v_offset = (_covered_top - _covered_bottom) / 2.0 * size
+func _place_below_bar() -> void:
+	v_offset = _covered_top / 2.0 * size
 
 
 ## Déplacement exprimé dans le plan de l'écran, en unités de carte.

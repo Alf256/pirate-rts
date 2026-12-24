@@ -15,10 +15,13 @@ layout_mode = 2
 [node name="Name" type="LineEdit" parent="Content"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
 placeholder_text = "Nom du navire"
 context_menu_enabled = false
 
 [node name="Rename" type="Button" parent="Content"]
 layout_mode = 2
 focus_mode = 0
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 11
 text = "Renommer"

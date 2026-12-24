@@ -39,11 +39,11 @@ func before_test() -> void:
 
 
 func test_the_bar_shows_a_port_or_ships_but_never_both() -> void:
-	assert_bool(_is_shown("Hint")).is_true()
+	assert_bool(_is_shown("Panel")).is_false()
 	_click(PORT_PLACE)
+	assert_bool(_is_shown("Panel")).is_true()
 	assert_bool(_is_shown("PortPanel")).is_true()
 	assert_bool(_is_shown("PortActions")).is_true()
-	assert_bool(_is_shown("Hint")).is_false()
 	_click(Vector2.ZERO)
 	assert_bool(_is_shown("PortPanel")).is_false()
 	assert_bool(_is_shown("PortActions")).is_false()
@@ -52,6 +52,22 @@ func test_the_bar_shows_a_port_or_ships_but_never_both() -> void:
 	_click(PORT_PLACE)
 	assert_bool(_is_shown("PortPanel")).is_true()
 	assert_bool(_is_shown("ShipPanel")).is_false()
+
+
+func test_without_selection_only_the_minimap_remains() -> void:
+	_click(PORT_PLACE)
+	await await_idle_frame()
+	var covered: Rect2 = _panel().get_global_rect()
+	assert_float(covered.get_area()).is_less(0.15 * _scene.get_viewport().get_visible_rect().get_area())
+	assert_bool(covered.intersects(_bar.minimap.get_global_rect())).is_false()
+	_click(Vector2(-60, -60))
+	assert_bool(_is_shown("Panel")).is_false()
+	assert_bool(_is_shown("Minimap")).is_true()
+	# La carte reçoit les clics donnés là où était le panneau.
+	_select([_ships[0]])
+	(_scene.get_node("Interface/ControlBar/%Panel") as Control).hide()
+	_push(covered.get_center(), MOUSE_BUTTON_RIGHT)
+	assert_array(_client.orders).has_size(1)
 
 
 func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
@@ -79,9 +95,10 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 
 func test_clicking_the_bar_neither_orders_nor_selects() -> void:
 	_select(_ships)
+	await await_idle_frame()
 	for button: MouseButton in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]:
-		for x: int in [60, 500, 940]:
-			_push(Vector2(x, _bar.global_position.y + 100), button)
+		for share: float in [0.05, 0.5, 0.95]:
+			_push(_panel().get_global_rect().position + _panel().size * share, button)
 		_push(Vector2(500, 20), button)
 	assert_array(_client.orders).is_empty()
 	assert_array((_scene.get_node("Interface/Selection") as Selection).selected_ids()).has_size(3)
@@ -122,19 +139,21 @@ func test_five_units_fit_in_the_bar() -> void:
 	await await_millis(100)
 	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
 	assert_int(settlers.get_child_count()).is_equal(5)
-	var before: float = _bar.size.y
 	assert_float(settlers.get_combined_minimum_size().y).is_less_equal(settlers.size.y)
-	_click(Vector2(300, 300))
-	await await_millis(100)
-	assert_float(_bar.size.y).is_equal(before)
+	assert_bool(_scene.get_viewport().get_visible_rect().encloses(_panel().get_global_rect())).is_true()
+	assert_bool(_panel().get_global_rect().intersects(_bar.minimap.get_global_rect())).is_false()
 
 
-func test_the_view_is_centered_between_the_bars() -> void:
+func test_the_view_is_centered_below_the_top_bar() -> void:
 	_camera.look_at_map(PORT_PLACE)
 	var top: float = (_scene.get_node("Interface/ScorePanel") as ScorePanel).bar_height()
 	assert_float(_camera.unproject_position(MapSpace.to_scene(PORT_PLACE)).y).is_equal_approx(
-		(top + _bar.global_position.y) / 2.0, 1.5
+		(top + _scene.get_viewport().get_visible_rect().size.y) / 2.0, 1.5
 	)
+
+
+func _panel() -> PanelContainer:
+	return _bar.get_node("%Panel")
 
 
 func _show() -> void:

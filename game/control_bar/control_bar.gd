@@ -1,10 +1,12 @@
 class_name ControlBar
-extends PanelContainer
-## Barre du bas : les actions possibles à gauche, ce qui est sélectionné au centre,
-## la minimap à droite. Montre un port ou des navires, jamais les deux.
+extends MarginContainer
+## Bas de l'écran : la minimap à droite et, dès qu'un port ou des navires sont
+## sélectionnés, un petit panneau à gauche. Jamais les deux à la fois.
 
 signal order_given(order: Order)
 signal port_selected(port_id: int)
+
+const FADE_TIME: float = 0.2
 
 @onready var minimap: Minimap = %Minimap
 @onready var _port_panel: PortPanel = %PortPanel
@@ -12,7 +14,7 @@ signal port_selected(port_id: int)
 @onready var _settlers_panel: SettlersPanel = %SettlersPanel
 @onready var _ship_panel: ShipPanel = %ShipPanel
 @onready var _ship_help: ShipHelp = %ShipHelp
-@onready var _hint: Label = %Hint
+@onready var _panel: PanelContainer = %Panel
 
 
 func _ready() -> void:
@@ -30,7 +32,7 @@ func show_view(view: PlayerView) -> void:
 	_ship_panel.show_view(view)
 	_ship_help.show_view(view)
 	minimap.show_view(view)
-	_refresh_hint()
+	_refresh_panel()
 
 
 func set_selected(ship_ids: Array[int]) -> void:
@@ -38,15 +40,20 @@ func set_selected(ship_ids: Array[int]) -> void:
 		_port_panel.select(0)
 	_ship_panel.set_selected(ship_ids)
 	_ship_help.set_selected(ship_ids)
-	_refresh_hint()
+	_refresh_panel()
 
 
 func _on_port_selected(port_id: int) -> void:
 	_settlers_panel.show_selected(port_id)
 	_port_actions.show_selected(port_id)
 	port_selected.emit(port_id)
-	_refresh_hint()
+	_refresh_panel()
 
 
-func _refresh_hint() -> void:
-	_hint.visible = not _port_actions.visible and not _ship_panel.visible
+## Rien n'est sélectionné : le panneau disparaît et laisse passer les clics.
+func _refresh_panel() -> void:
+	var is_wanted: bool = _port_actions.visible or _ship_panel.visible
+	if is_wanted and not _panel.visible:
+		_panel.modulate.a = 0.0
+		_panel.create_tween().tween_property(_panel, ^"modulate:a", 1.0, FADE_TIME)
+	_panel.visible = is_wanted
