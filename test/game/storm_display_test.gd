@@ -53,6 +53,23 @@ func test_clouds_turn_around_an_open_eye() -> void:
 		assert_float(cloud.height).is_greater(ShipNode.MODEL_HEIGHT)
 
 
+func test_clouds_part_in_front_of_visible_ships() -> void:
+	var clouds: StormClouds = (await _started_storm()).get_node("Clouds")
+	var puff: StormClouds.Puff = clouds._puffs[0]
+	var hidden: Vector2 = Vector2.from_angle(puff.angle) * puff.away * 60.0
+	hidden -= Vector2.ONE * puff.height
+	clouds.part_over([hidden], 60.0)
+	assert_float(puff.wanted_veil).is_equal_approx(StormClouds.VEIL_OVER_SHIP, 0.001)
+	var closed: int = 0
+	for cloud: StormClouds.Puff in clouds._puffs:
+		closed += int(cloud.wanted_veil == 1.0)
+	assert_int(closed).is_greater(30)
+	clouds.turn(1.0)
+	assert_float(puff.veil).is_equal_approx(StormClouds.VEIL_OVER_SHIP, 0.001)
+	clouds.part_over([], 60.0)
+	assert_float(puff.wanted_veil).is_equal(1.0)
+
+
 func test_a_bolt_strikes_then_the_night_returns() -> void:
 	var node: StormNode = await _started_storm()
 	node.set_process(false)

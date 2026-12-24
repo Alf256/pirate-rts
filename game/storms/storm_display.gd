@@ -1,7 +1,8 @@
 class_name StormDisplay
 extends Node3D
 ## Tempêtes, dessinées par-dessus le voile du brouillard de guerre : tous les
-## joueurs les voient. Le dessin ne dépend que de la tempête, jamais d'un navire.
+## joueurs les voient. Les nuages ne s'écartent que devant les navires déjà visibles
+## pour ce joueur : ils ne trahissent jamais un navire caché.
 
 const STORM_SCENE: PackedScene = preload("res://game/storms/storm_node.tscn")
 
@@ -13,6 +14,9 @@ func show_view(view: PlayerView) -> void:
 		if not view.storms.has(storm_id):
 			_nodes[storm_id].fade_out()
 			_nodes.erase(storm_id)
+	var ships: Array[Vector2] = []
+	for ship: Ship in view.ships.values():
+		ships.append(ship.position)
 	for storm: Storm in view.storms.values():
 		if not _nodes.has(storm.id):
 			var node: StormNode = STORM_SCENE.instantiate()
@@ -20,6 +24,7 @@ func show_view(view: PlayerView) -> void:
 			_nodes[storm.id] = node
 			node.start(storm)
 		_nodes[storm.id].show_storm(storm)
+		_nodes[storm.id].show_ships(ships)
 
 
 func node_for(storm_id: int) -> StormNode:

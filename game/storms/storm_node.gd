@@ -39,6 +39,16 @@ func show_storm(storm: Storm) -> void:
 	_error = _place(storm) - position
 
 
+## Les nuages s'écartent devant les navires que le joueur voit.
+func show_ships(ships: Array[Vector2]) -> void:
+	var near: Array[Vector2] = []
+	var center := Vector2(position.x, position.z)
+	for ship: Vector2 in ships:
+		if ship.distance_to(center) < _radius * 1.5:
+			near.append(ship - center)
+	_clouds.part_over(near, _radius)
+
+
 func fade_out() -> void:
 	_fade(1.0, 0.0).tween_callback(queue_free)
 

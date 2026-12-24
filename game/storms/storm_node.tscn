@@ -24,12 +24,12 @@ material = SubResource("sea")
 size = Vector2(2, 2)
 
 [sub_resource type="ShaderMaterial" id="clouds"]
-render_priority = 6
+render_priority = -20
 shader = ExtResource("4")
 shader_parameter/clouds = ExtResource("10")
 
 [sub_resource type="ShaderMaterial" id="rain"]
-render_priority = 5
+render_priority = -21
 shader = ExtResource("5")
 shader_parameter/rain = ExtResource("11")
 
@@ -38,7 +38,7 @@ material = SubResource("rain")
 size = Vector2(2, 2)
 
 [sub_resource type="ShaderMaterial" id="bolt"]
-render_priority = 7
+render_priority = -19
 shader = ExtResource("6")
 shader_parameter/noise = ExtResource("7")
 

@@ -16,6 +16,11 @@ const LARGEST: float = 24.0
 const TURN: float = 0.006
 ## Portée de la lueur d'un éclair.
 const GLOW: float = 0.55
+## Ce qui reste d'un nuage devant un navire, marge autour de la coque et part de
+## l'opacité gagnée ou perdue en une seconde.
+const VEIL_OVER_SHIP: float = 0.1
+const SHIP_MARGIN: float = 7.0
+const PARTING: float = 1.5
 
 
 class Puff:
@@ -27,6 +32,9 @@ class Puff:
 	var opacity: float
 	var drawing: int
 	var glow: float = 0.0
+	## Part de l'opacité gardée, et celle qu'il doit atteindre.
+	var veil: float = 1.0
+	var wanted_veil: float = 1.0
 
 
 var _puffs: Array[Puff] = []
@@ -62,6 +70,7 @@ func turn(delta: float) -> void:
 	# Du fond vers l'avant, pour que les plus proches recouvrent les autres.
 	for puff: Puff in _puffs:
 		puff.angle += TAU * TURN * delta / puff.away
+		puff.veil = move_toward(puff.veil, puff.wanted_veil, PARTING * delta)
 	_puffs.sort_custom(func(a: Puff, b: Puff) -> bool: return _nearness(a) < _nearness(b))
 	for index: int in _puffs.size():
 		var puff: Puff = _puffs[index]
@@ -70,7 +79,7 @@ func turn(delta: float) -> void:
 			index, Transform3D(Basis.IDENTITY, Vector3(place.x, puff.height, place.y))
 		)
 		multimesh.set_instance_custom_data(
-			index, Color(puff.size, puff.opacity, puff.drawing, puff.glow)
+			index, Color(puff.size, puff.opacity * puff.veil, puff.drawing, puff.glow)
 		)
 
 
@@ -79,6 +88,22 @@ func light(place: Vector2) -> void:
 	for puff: Puff in _puffs:
 		var distance: float = (Vector2.from_angle(puff.angle) * puff.away).distance_to(place)
 		puff.glow = clampf(1.0 - distance / GLOW, 0.0, 1.0)
+
+
+## Les nuages s'écartent devant ces navires, donnés en mètres depuis le centre de la
+## tempête.
+func part_over(ships: Array[Vector2], radius: float) -> void:
+	var to_screen: Transform2D = MatchCamera.screen_from_map()
+	for puff: Puff in _puffs:
+		var place: Vector2 = Vector2.from_angle(puff.angle) * puff.away * radius
+		# La caméra plonge vers -X et -Z : un nuage cache ce qui est derrière lui.
+		var hidden: Vector2 = place - Vector2.ONE * puff.height
+		puff.wanted_veil = 1.0
+		for ship: Vector2 in ships:
+			var gap: float = (to_screen * (hidden - ship)).length() - puff.size * 0.4
+			puff.wanted_veil = minf(
+				puff.wanted_veil, lerpf(VEIL_OVER_SHIP, 1.0, smoothstep(0.0, SHIP_MARGIN, gap))
+			)
 
 
 ## La caméra regarde vers -X et -Z.

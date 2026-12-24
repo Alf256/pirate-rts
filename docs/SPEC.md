@@ -191,7 +191,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 - 2 tempêtes à la fois, de rayon 60, traversent la carte tout droit. Tout navire pris dedans va deux fois moins vite.
 - Une tempête se dissipe après 90 secondes ou en sortant de la carte. Une autre se forme aussitôt ailleurs, en mer et jamais sur un port. Elle peut ensuite passer sur un port.
-- Tous les joueurs voient les tempêtes, même à travers le brouillard de guerre. Un cercle d'écume marque le bord exact de la zone. Les nuages s'ouvrent au milieu et s'effacent quand on zoome, pour ne pas cacher les navires. Les éclairs sont du décor.
+- Tous les joueurs voient les tempêtes, même à travers le brouillard de guerre. Un cercle d'écume marque le bord exact de la zone. Les nuages s'ouvrent au milieu, s'effacent quand on zoome et s'écartent devant les navires que le joueur voit. Ils ne trahissent jamais un navire caché. Les éclairs sont du décor.
 
 ### Déconnexion
 
