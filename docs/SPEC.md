@@ -87,9 +87,9 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 - Une unité de carte vaut environ 10 mètres pour un navire. Les personnages, les animaux et les maisons sont volontairement plus grands que nature, environ 2 à 4 fois, pour rester lisibles.
 - La carte mesure 1 200 × 1 040 unités, soit 285 longueurs de navire d'ouest en est. La grande île du centre en fait 70 de long.
-- Chaque île a au moins une plaine plate et dégagée, où deux groupes de 50 soldats tiendraient face à face. Les armées elles-mêmes ne sont pas encore décidées.
-- Un port est entouré d'un bourg d'une quinzaine de maisons. Il est purement décoratif.
-- La caméra va d'un groupe de colons à une île entière. Les textes et les icônes gardent leur taille à l'écran.
+- Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois la place défrichée. Les armées elles-mêmes ne sont pas encore décidées.
+- Au départ, un joueur a un port, des colons et un navire. Aucune maison ni aucun bâtiment n'est offert : les colons bâtissent tout.
+- La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
@@ -97,12 +97,29 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Mouton | hauteur | 0,3 |
 | Colon | hauteur | 0,5 |
 | Cerf, bois compris | hauteur | 0,7 |
-| Arbre | hauteur moyenne | 1,6 |
 | Maison | hauteur | 1,8 ou 2,1 |
+| Palmier | hauteur moyenne | 2 |
+| Arbre de la forêt vierge | hauteur moyenne | 2,5 |
+| Fromager, le plus grand arbre | hauteur moyenne | 3,8 |
 | Navire | longueur | 4,2 |
 | Quai d'un port | longueur | 7,4 |
-| Bourg | diamètre | 25 |
 | Plus petite île | largeur | 65 |
+
+### Paysages
+
+Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient les mêmes.
+
+| Paysage | Où | Ce qui y pousse |
+| --- | --- | --- |
+| Forêt vierge | terres humides, le plus courant | grands arbres à lianes, fromagers, bananiers, fougères |
+| Prairie | entre forêt et savane | bosquets, palmiers, fleurs |
+| Savane | terres sèches | acacias, herbes hautes, agaves |
+| Mangrove | rivages humides | palétuviers, jusque dans l'eau |
+| Falaise | côtes à pic et pentes raides | roche et buissons |
+| Plage | le reste du rivage | cocotiers |
+
+- Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.
+- Les colons ouvrent un sentier dans la forêt en marchant, et un bâtiment terminé prend la place des arbres.
 
 ### Navires
 

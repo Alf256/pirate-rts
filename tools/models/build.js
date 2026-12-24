@@ -32,8 +32,8 @@ const page = await browser.newPage();
 page.on('pageerror', (error) => console.error(error.message));
 await page.goto(`http://localhost:${server.address().port}/`);
 await page.waitForFunction(() => window.models, null, { timeout: 30000 });
-// Seule l'image des voiles a besoin de transparence.
-for (const [name, extension] of [['atlas', 'jpg'], ['hulls', 'jpg'], ['cloth', 'png']]) {
+// Les voiles et les feuillages ont besoin de transparence.
+for (const [name, extension] of [['atlas', 'jpg'], ['hulls', 'jpg'], ['cloth', 'png'], ['foliage', 'png']]) {
   const type = extension === 'jpg' ? 'image/jpeg' : 'image/png';
   const data = await page.evaluate(([n, t]) => window.exportTexture(n, t), [name, type]);
   fs.writeFileSync(path.join(output, `${name}.${extension}`), Buffer.from(data, 'base64'));

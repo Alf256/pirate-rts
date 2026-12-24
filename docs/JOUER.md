@@ -54,6 +54,7 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 
 La **barre de commande**, en bas de l'écran, montre à gauche ce que tu peux faire, au milieu ce que tu as sélectionné et à droite la minimap. En haut, tu vois les ressources de tous tes ports et les scores. Laisse la souris sur un bouton pour lire son effet et son prix.
 
+- **Molette** : zoomer vers la souris, jusqu'à voir les colons de près. **ZQSD**, **flèches** ou clic molette : déplacer la carte.
 - **Clic gauche** sur un navire, ou rectangle autour de plusieurs : sélectionner. **Maj** ajoute à la sélection.
 - **Clic gauche** sur ton port, puis sur **Navire** : construire un navire, ou annuler. Un navire coûte **2 bois et 1 rhum** (2 bois pour les Pirates), pris dans tous tes ports. Au milieu de la barre, choisis ce que récoltent ses **colons**. Chaque niveau du port ajoute une unité de colons, et chaque unité récolte plus vite avec l'expérience.
 - **Entrepôt**, **Chantier naval** et **Tour** : les colons choisis, encadrés dans la barre, construisent un entrepôt (stock plus grand), un chantier naval (navires plus rapides à construire) ou une tour (un canon de plus). Ils ne récoltent pas pendant ce temps.

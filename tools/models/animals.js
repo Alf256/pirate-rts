@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { lump } from './nature.js';
-import { painted } from './shared.js';
+import { lump, painted } from './shared.js';
 
 /** Animaux en unités de carte, un peu grands pour rester visibles. +X : devant. */
 const part = (geometry, color, shade) => ({ geometry, color, shade });

@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
-import { lump } from './nature.js';
+import { Plant } from './nature.js';
 import { barrel, crate, gable } from './ports.js';
-import { painted, random } from './shared.js';
+import { lump, painted, random } from './shared.js';
 
 /** Gisements, en unités de carte. +Z regarde la caméra. */
-const NEEDLES = ['#2f5a37', '#3a6a3c', '#274c33'];
 const CANES = ['#a9c23f', '#8fae35', '#c3cc57'];
 const HIDES = ['#b0602c', '#7a4a2b', '#d9c19a', '#944b26'];
 
@@ -19,24 +18,14 @@ function assemble(b, parts, scale = 1) {
 /** Le constructeur suit la taille des ports ; le reste est en unités de carte. */
 const PROPS = 2.2;
 
-function pine(x, z, height, color, seed) {
-  const { range } = random(seed);
-  const parts = [{
-    geometry: new THREE.CylinderGeometry(0.16, 0.32, height * 0.5, 5).translate(x, height * 0.25, z),
-    color: '#6b4a2f',
-  }];
-  for (let i = 0; i < 4; i++) {
-    const base = height * (0.24 + i * 0.18);
-    const tier = new THREE.ConeGeometry(height * (0.27 - i * 0.05), height * 0.34, 7, 1, true);
-    const position = tier.attributes.position;
-    for (let k = 0; k < position.count; k++) {
-      if (position.getY(k) < 0) position.setY(k, position.getY(k) - (k % 2 ? 0.5 : 0));
-    }
-    tier.rotateY(range(0, 3)).translate(x, base + height * 0.17, z);
-    tier.computeVertexNormals();
-    parts.push({ geometry: tier, color, shade: (px, y) => 0.62 + 0.75 * ((y - base) / (height * 0.34)) });
+/** Pin des Caraïbes : un tronc droit et des étages de branches de plus en plus courtes. */
+function pine(plant, x, z, height) {
+  plant.tube('bark', [[x, -0.3, z], [x + 0.1, height * 0.5, z], [x, height * 0.95, z]], 0.26, 0.08, { sides: 6, steps: 3 });
+  for (let i = 0; i < 6; i++) {
+    const reach = height * (0.24 - i * 0.034);
+    plant.crown('needles', [x, height * (0.3 + i * 0.125), z], [reach, height * 0.07, reach], 9 - i, reach * 1.25,
+      { floor: 0, flat: 1.1 });
   }
-  return parts;
 }
 
 function log(length, x, y, z) {
@@ -58,10 +47,10 @@ function log(length, x, y, z) {
 function wood() {
   const { range } = random(41);
   const parts = [];
-  const trees = [[-5.5, -3.5], [-2.2, -5.6], [1.6, -4.6], [5.2, -4.4], [-7.4, 0.4], [7.2, -0.6], [-3.6, -1.2]];
-  trees.forEach(([x, z], index) => {
-    parts.push(...pine(x, z, range(7.2, 9.8), NEEDLES[index % 3], 50 + index));
-  });
+  const pines = new Plant(50);
+  for (const [x, z] of [[-5.5, -3.5], [-2.2, -5.6], [1.6, -4.6], [5.2, -4.4], [-7.4, 0.4], [7.2, -0.6], [-3.6, -1.2]]) {
+    pine(pines, x, z, range(7.2, 9.8));
+  }
   for (const [row, count] of [[0, 4], [1, 3], [2, 2]]) {
     for (let i = 0; i < count; i++) {
       const pile = log(5.2, 0, 0.42 + row * 0.72, (i + row / 2 - 1.5) * 0.86);
@@ -76,7 +65,9 @@ function wood() {
       { geometry: new THREE.CircleGeometry(0.42, 7).rotateX(-Math.PI / 2).translate(x, 0.81, z), color: '#e2b777' },
     );
   }
-  return painted(parts);
+  const model = new THREE.Group();
+  model.add(painted(parts), pines.build());
+  return model;
 }
 
 /** Entrée de mine dans un rocher veiné d'or, avec son chariot. */
@@ -162,7 +153,7 @@ function rum() {
   const { range } = random(47);
   const parts = [{
     geometry: new THREE.CylinderGeometry(7.6, 8, 0.5, 14).scale(1, 1, 0.72).translate(-0.6, 0.05, -2.2),
-    color: '#8a5432', shade: () => 1,
+    color: '#6b4a30', shade: () => 1,
   }];
   for (let row = 0; row < 4; row++) {
     for (let i = 0; i < 8; i++) {

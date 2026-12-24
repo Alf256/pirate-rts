@@ -2,22 +2,24 @@ class_name PortDisplay
 extends Node3D
 ## Affiche les ports de la vue reçue.
 
+## Un bâtiment vient d'être bâti à cet endroit.
+signal ground_taken(center: Vector2, radius: float)
+
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
 
 ## Distances où l'on cherche la mer autour d'un port.
 const SEA_PROBES: Array[float] = [8.0, 16.0, 24.0]
 const PROBE_DIRECTIONS: int = 24
+## Un bâtiment et la place d'en faire le tour.
+const BUILDING_RADIUS: float = 2.6
 
 var _map: SeaMap = SeaMap.open_sea()
-var _ground: Callable = func(_point: Vector2) -> float: return 0.0
 var _nodes: Dictionary[int, PortNode] = {}
 var _own_ids: Array[int] = []
 
 
-## `ground` donne la hauteur du sol en un point de la carte.
-func setup(map: SeaMap, ground: Callable) -> void:
+func setup(map: SeaMap) -> void:
 	_map = map
-	_ground = ground
 
 
 func show_view(view: PlayerView) -> void:
@@ -27,18 +29,17 @@ func show_view(view: PlayerView) -> void:
 			var node: PortNode = PORT_SCENE.instantiate()
 			node.position = MapSpace.to_scene(port.position)
 			add_child(node)
-			var seaward: Vector2 = _seaward(port.position)
-			node.face(seaward)
-			var town := Town.new()
-			node.add_child(town)
-			town.build(faction, port.position, seaward, _ground)
+			node.face(_seaward(port.position))
 			node.set_faction(faction)
 			node.set_enemy(port.owner_id != view.player_id)
 			_nodes[port.id] = node
 			if port.owner_id == view.player_id:
 				_own_ids.append(port.id)
 		_nodes[port.id].show_level(port.level)
-		_nodes[port.id].show_buildings(port.buildings)
+		for model: Node3D in _nodes[port.id].show_buildings(port.buildings):
+			ground_taken.emit(
+				Vector2(model.global_position.x, model.global_position.z), BUILDING_RADIUS
+			)
 		if port.owner_id == view.player_id and not port.harvestable.is_empty():
 			_nodes[port.id].show_stockpile(port, view.settlers_of(port.id))
 		if port.owner_id == view.player_id:

@@ -1,77 +1,341 @@
 import * as THREE from 'three';
-import { painted, random } from './shared.js';
+import { FOLIAGE, FOLIAGE_SIZE } from './foliage.js';
+import { random } from './shared.js';
 
-const LEAVES = ['#5f7a33', '#46662c', '#7d8a3c'];
+const UP = new THREE.Vector3(0, 1, 0);
+/** Marge en pixels, pour ne pas déborder sur le dessin voisin. */
+const INSET = 5;
 
-function palm() {
-  const { range } = random(11);
-  const curve = new THREE.QuadraticBezierCurve3(
-    new THREE.Vector3(), new THREE.Vector3(0.1, 1.2, 0), new THREE.Vector3(0.75, 2.5, 0),
-  );
-  const parts = [{ geometry: new THREE.TubeGeometry(curve, 5, 0.1, 5), color: '#8a6b48' }];
-  const count = 10;
-  for (let i = 0; i < count; i++) {
-    const length = range(1.15, 1.55);
-    const rise = range(0.25, 0.65);
-    const leaf = new THREE.PlaneGeometry(length, 0.5, 6, 2)
-      .rotateX(-Math.PI / 2).translate(length / 2, 0, 0);
-    const position = leaf.attributes.position;
-    for (let k = 0; k < position.count; k++) {
-      const along = position.getX(k) / length;
-      const side = position.getZ(k);
-      const width = Math.sin(Math.PI * Math.min(1, 0.12 + along * 0.88));
-      position.setZ(k, side * width * ((k % 7) % 2 ? 1.15 : 0.65));
-      position.setY(k, rise * along - 1.25 * along * along - Math.abs(side) * 0.5);
-    }
-    leaf.computeVertexNormals();
-    leaf.rotateY((i / count) * Math.PI * 2 + range(-0.2, 0.2)).translate(0.75, 2.5, 0);
-    parts.push({ geometry: leaf, color: LEAVES[i % 3], shade: (x, y) => 0.75 + (y - 1.2) * 0.25 });
+/** Plantes et rochers en unités de carte. Tout partage l'image `foliage.png`. */
+export class Plant {
+  /** `isFar` : silhouette simplifiée, pour la vue de loin. */
+  constructor(seed, isFar = false) {
+    Object.assign(this, random(seed));
+    this.isFar = isFar;
+    this.position = [];
+    this.normal = [];
+    this.uv = [];
+    // Pour chaque point : part du balancement au vent, puis lumière reçue.
+    this.traits = [];
   }
-  return painted(parts);
-}
 
-/** Boule irrégulière, à facettes comme les feuillages de l'image de référence. */
-export function lump(seed, detail, roughness) {
-  const { range } = random(seed);
-  const geometry = new THREE.IcosahedronGeometry(1, detail);
-  const position = geometry.attributes.position;
-  const scales = new Map();
-  for (let i = 0; i < position.count; i++) {
-    const key = [position.getX(i), position.getY(i), position.getZ(i)]
-      .map((value) => value.toFixed(3)).join();
-    if (!scales.has(key)) scales.set(key, range(1 - roughness, 1 + roughness * 0.4));
-    const scale = scales.get(key);
-    position.setXYZ(
-      i, position.getX(i) * scale, position.getY(i) * scale, position.getZ(i) * scale,
+  vertex(point, normal, [u, v], tile, sway, light) {
+    const [x, y, w, h] = FOLIAGE[tile];
+    this.position.push(point.x, point.y, point.z);
+    this.normal.push(normal.x, normal.y, normal.z);
+    this.uv.push(
+      (x + INSET + u * (w - 2 * INSET)) / FOLIAGE_SIZE,
+      (y + INSET + v * (h - 2 * INSET)) / FOLIAGE_SIZE,
     );
+    this.traits.push(sway, light);
   }
-  geometry.computeVertexNormals();
-  return geometry;
+
+  /** Surface à partir d'une grille de points { at, normal, uv, sway, light }. */
+  grid(tile, rows) {
+    for (let i = 0; i + 1 < rows.length; i++) {
+      for (let k = 0; k + 1 < rows[i].length; k++) {
+        const [a, b, c, d] = [rows[i][k], rows[i][k + 1], rows[i + 1][k], rows[i + 1][k + 1]];
+        for (const p of [a, c, b, b, c, d]) this.vertex(p.at, p.normal, p.uv, tile, p.sway, p.light);
+      }
+    }
+  }
+
+  /** Tronc ou branche le long d'une courbe, de `from` à `to` de rayon. */
+  tube(tile, points, from, to, { sides = 6, steps = 5, sway = 0.2, repeat = 1 } = {}) {
+    if (this.isFar) [sides, steps] = [3, 2];
+    const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+    const rows = [];
+    for (let i = 0; i <= steps; i++) {
+      const along = i / steps;
+      const center = curve.getPoint(along);
+      const axis = curve.getTangent(along);
+      const side = new THREE.Vector3(0, 0, 1).cross(axis).normalize();
+      const front = axis.clone().cross(side);
+      const radius = from + (to - from) * along;
+      rows.push(Array.from({ length: sides + 1 }, (_, k) => {
+        const angle = (k / sides) * Math.PI * 2;
+        const normal = side.clone().multiplyScalar(Math.cos(angle)).addScaledVector(front, Math.sin(angle));
+        return {
+          at: center.clone().addScaledVector(normal, radius), normal,
+          uv: [k / sides, 1 - ((along * repeat) % 1.0001)], sway: sway * along, light: 0.65 + 0.35 * along,
+        };
+      }));
+    }
+    this.grid(tile, rows);
+  }
+
+  /** Bouquets posés sur un feuillage en forme d'œuf, éclairés comme une boule. */
+  crown(tile, center, radii, count, size, { floor = -0.35, sway = 1, flat = 0.7 } = {}) {
+    const middle = new THREE.Vector3(...center);
+    const radius = new THREE.Vector3(...radii);
+    if (this.isFar) [count, size] = [Math.ceil(count * 0.3), size * 1.55];
+    for (let i = 0; i < count; i++) {
+      const height = 1 - ((i + 0.5) / count) * (1 - floor);
+      const angle = i * 2.39996 + this.range(-0.3, 0.3);
+      const ring = Math.sqrt(1 - height * height);
+      const outward = new THREE.Vector3(Math.cos(angle) * ring, height, Math.sin(angle) * ring);
+      const at = middle.clone().add(outward.clone().multiply(radius).multiplyScalar(this.range(0.68, 0.95)));
+      const facing = outward.clone().addScaledVector(UP, flat).normalize();
+      const right = new THREE.Vector3().crossVectors(UP, facing).normalize();
+      if (!right.lengthSq()) right.set(1, 0, 0);
+      const up = facing.clone().cross(right);
+      const turn = this.range(0, Math.PI * 2);
+      const half = (size * this.range(0.8, 1.2)) / 2;
+      const corner = (x, y) => {
+        const spread = right.clone().multiplyScalar(Math.cos(turn) * x - Math.sin(turn) * y)
+          .addScaledVector(up, Math.sin(turn) * x + Math.cos(turn) * y);
+        const point = at.clone().addScaledVector(spread, half);
+        const normal = point.clone().sub(middle).divide(radius).normalize()
+          .addScaledVector(UP, 0.35).normalize();
+        const light = THREE.MathUtils.clamp(0.62 + 0.38 * (point.y - middle.y) / radius.y, 0.35, 1);
+        return { at: point, normal, uv: [(x + 1) / 2, (1 - y) / 2], sway, light };
+      };
+      this.grid(tile, [[corner(-1, 1), corner(1, 1)], [corner(-1, -1), corner(1, -1)]]);
+    }
+  }
+
+  /** Longue feuille pliée le long de sa nervure, qui monte puis retombe. */
+  frond(tile, base, angle, { length, width, rise, drop, fold = 0.35, steps = 5, light = 1 }) {
+    if (this.isFar) steps = 2;
+    const ahead = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const across = new THREE.Vector3(-ahead.z, 0, ahead.x);
+    const rows = [];
+    for (let i = 0; i <= steps; i++) {
+      const along = i / steps;
+      const spine = new THREE.Vector3(...base).addScaledVector(ahead, length * along * (1 - 0.18 * drop * along))
+        .addScaledVector(UP, length * (rise * along - drop * along * along));
+      const slope = rise - 2 * drop * along;
+      const top = UP.clone().addScaledVector(ahead, -slope).normalize();
+      rows.push([-1, 0, 1].map((side) => ({
+        at: spine.clone().addScaledVector(across, side * width / 2)
+          .addScaledVector(UP, -Math.abs(side) * width * fold),
+        normal: top.clone().addScaledVector(across, side * 0.5).normalize(),
+        uv: [along, (side + 1) / 2], sway: 0.3 + along, light: light * (0.55 + 0.45 * Math.min(1, along * 2.5)),
+      })));
+    }
+    this.grid(tile, rows);
+  }
+
+  /** Touffes plantées droites, en croix. */
+  tufts(tile, count, size, height, spread = 0.25) {
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI + this.range(-0.2, 0.2);
+      const right = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(size / 2);
+      const foot = new THREE.Vector3(this.range(-spread, spread) * size, 0, this.range(-spread, spread) * size);
+      const corner = (x, y) => ({
+        at: foot.clone().addScaledVector(right, x).addScaledVector(UP, y * height),
+        normal: UP, uv: [(x + 1) / 2, 1 - y], sway: y, light: 0.5 + 0.5 * y,
+      });
+      this.grid(tile, [[corner(-1, 1), corner(1, 1)], [corner(-1, 0), corner(1, 0)]]);
+    }
+  }
+
+  /** Liane qui pend sous une branche. */
+  liana([x, y, z], length, angle) {
+    if (this.isFar) return;
+    const across = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(length * 0.13);
+    const normal = new THREE.Vector3(-across.z, 0.6, across.x).normalize();
+    const rows = [0, 0.5, 1].map((along) => [-1, 1].map((side) => ({
+      at: new THREE.Vector3(x, y - length * along, z).addScaledVector(across, side),
+      normal, uv: [along, (side + 1) / 2], sway: 0.6 + along, light: 0.75,
+    })));
+    this.grid('liana', rows);
+  }
+
+  /** Rocher : une boule dont des plans ont tranché les bords. */
+  boulder(tile, center, radii, cuts, detail = 2) {
+    if (this.isFar) detail = 0;
+    const source = new THREE.IcosahedronGeometry(1, detail).attributes.position;
+    const planes = Array.from({ length: cuts }, () => ({
+      normal: new THREE.Vector3(this.range(-1, 1), this.range(-0.5, 1), this.range(-1, 1)).normalize(),
+      limit: this.range(0.55, 0.85),
+    }));
+    const points = [];
+    for (let i = 0; i < source.count; i++) {
+      const point = new THREE.Vector3().fromBufferAttribute(source, i);
+      for (const { normal, limit } of planes) {
+        const over = point.dot(normal) - limit;
+        if (over > 0) point.addScaledVector(normal, -over);
+      }
+      points.push(point.multiply(new THREE.Vector3(...radii)));
+    }
+    const triangle = new THREE.Triangle();
+    const size = Math.max(...radii) * 2;
+    for (let i = 0; i < points.length; i += 3) {
+      const corners = points.slice(i, i + 3);
+      const face = triangle.set(...corners).getNormal(new THREE.Vector3());
+      const [ax, ay, az] = face.toArray().map(Math.abs);
+      for (const point of corners) {
+        const [u, v] = ay > ax && ay > az ? [point.x, point.z] : ax > az ? [point.z, -point.y] : [point.x, -point.y];
+        const soft = face.clone().multiplyScalar(2).add(point.clone().normalize()).normalize();
+        this.vertex(
+          point.clone().add(new THREE.Vector3(...center)), soft, [0.5 + u / size, 0.5 + v / size], tile, 0,
+          0.72 + 0.28 * THREE.MathUtils.clamp(point.y / radii[1], -1, 1),
+        );
+      }
+    }
+  }
+
+  build() {
+    const geometry = new THREE.BufferGeometry();
+    const attribute = (values, size) => new THREE.Float32BufferAttribute(values, size);
+    geometry.setAttribute('position', attribute(this.position, 3));
+    geometry.setAttribute('normal', attribute(this.normal, 3));
+    geometry.setAttribute('uv', attribute(this.uv, 2));
+    geometry.setAttribute('uv1', attribute(this.traits, 2));
+    return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ name: 'foliage' }));
+  }
 }
 
-function tree() {
-  const crown = (y) => 0.72 + 0.3 * y;
-  return painted([
-    { geometry: new THREE.CylinderGeometry(0.08, 0.13, 1.1, 5).translate(0, 0.5, 0), color: '#6f5438' },
-    {
-      geometry: lump(3, 1, 0.3).scale(0.85, 0.75, 0.85).translate(0, 1.6, 0),
-      color: LEAVES[1], shade: (x, y) => crown(y - 1.2),
-    },
-    {
-      geometry: lump(8, 1, 0.3).scale(0.55, 0.5, 0.55).translate(0.55, 1.25, 0.25),
-      color: LEAVES[0], shade: (x, y) => crown(y - 0.9),
-    },
-  ]);
+const plant = (seed, draw) => (isFar) => {
+  const p = new Plant(seed, isFar);
+  draw(p);
+  return p.build();
+};
+
+function palm(seed, height, lean) {
+  return plant(seed, (p) => {
+    const top = [lean, height, lean * 0.2];
+    p.tube('palmBark', [[0, -0.1, 0], [lean * 0.25, height * 0.45, 0], top], 0.085, 0.05,
+      { steps: 6, sway: 0.35 });
+    const count = p.isFar ? 8 : 13;
+    for (let i = 0; i < count; i++) {
+      const isYoung = i % 3 === 0;
+      p.frond('palmFrond', top, (i / count) * Math.PI * 2 + p.range(-0.15, 0.15), {
+        length: p.range(0.85, 1.05), width: p.isFar ? 0.42 : 0.3, rise: isYoung ? p.range(0.75, 0.95) : p.range(0.25, 0.5),
+        drop: isYoung ? 0.75 : p.range(0.8, 1.05), light: isYoung ? 1.05 : 0.9,
+      });
+    }
+    for (let i = 0; i < (p.isFar ? 0 : 3); i++) {
+      const angle = i * 2.1;
+      p.boulder('palmBark', [top[0] + Math.cos(angle) * 0.075, height - 0.07, top[2] + Math.sin(angle) * 0.075],
+        [0.045, 0.05, 0.045], 0, 0);
+    }
+  });
 }
 
-const bush = () => painted([{
-  geometry: lump(5, 1, 0.3).scale(1, 0.75, 1).translate(0, 0.35, 0),
-  color: LEAVES[0], shade: (x, y) => 0.7 + 0.35 * y,
-}]);
+/** Géant de la forêt vierge : racines en contreforts, couronne étalée, lianes. */
+const kapok = plant(41, (p) => {
+  p.tube('bark', [[0, -0.2, 0], [0.04, 1.2, 0.02], [0, 2.5, 0.05]], 0.17, 0.1, { sides: 7, sway: 0.15, repeat: 2 });
+  for (let i = 0; i < (p.isFar ? 0 : 5); i++) {
+    const angle = i * 1.257 + 0.3;
+    const [x, z] = [Math.cos(angle), Math.sin(angle)];
+    p.tube('bark', [[x * 0.5, -0.12, z * 0.5], [x * 0.2, 0.2, z * 0.2], [x * 0.05, 0.75, z * 0.05]], 0.03, 0.08,
+      { sides: 4, steps: 3, sway: 0 });
+  }
+  for (let i = 0; i < 5; i++) {
+    const angle = i * 1.257;
+    const [x, z] = [Math.cos(angle) * 0.85, Math.sin(angle) * 0.85];
+    p.tube('bark', [[0, 2, 0], [x * 0.5, 2.35, z * 0.5], [x, 2.6, z]], 0.07, 0.03, { sides: 4, steps: 2 });
+    p.crown('broadLeaves', [x, 2.72, z], [0.62, 0.36, 0.62], 9, 0.78, { floor: -0.1 });
+    p.liana([x * 0.9, 2.5, z * 0.9], p.range(0.8, 1.4), angle + 1);
+  }
+  p.crown('broadLeaves', [0, 3, 0], [0.85, 0.42, 0.85], 16, 0.85, { floor: 0 });
+});
 
-const rock = () => painted([{
-  geometry: lump(21, 1, 0.4).scale(1, 0.7, 0.85),
-  color: '#8d8270', shade: (x, y) => 0.8 + 0.3 * y,
-}]);
+const jungleTree = plant(17, (p) => {
+  p.tube('bark', [[0, -0.15, 0], [0.06, 0.7, 0], [0, 1.4, 0]], 0.09, 0.05, { sides: 5, steps: 3 });
+  p.crown('broadLeaves', [0, 1.7, 0], [0.62, 0.6, 0.62], 24, 0.66, { floor: -0.5 });
+  p.crown('broadLeaves', [0.45, 1.35, 0.2], [0.36, 0.3, 0.36], 8, 0.5);
+  p.liana([-0.35, 1.45, 0.3], 0.95, 0.4);
+});
 
-export const nature = { palm, tree, bush, rock };
+const fig = plant(23, (p) => {
+  p.tube('bark', [[0, -0.15, 0], [-0.08, 0.5, 0.04], [0.05, 1.05, 0]], 0.12, 0.06, { sides: 5, steps: 3 });
+  p.crown('largeLeaves', [0, 1.3, 0], [0.78, 0.55, 0.78], 26, 0.72, { floor: -0.4 });
+  p.liana([0.5, 1.15, -0.3], 0.8, 2);
+  p.liana([-0.2, 1.1, 0.6], 0.85, 0.8);
+});
+
+const mangrove = plant(29, (p) => {
+  for (let i = 0; i < (p.isFar ? 3 : 8); i++) {
+    const angle = i * (p.isFar ? 2.1 : 0.785) + p.range(-0.2, 0.2);
+    const reach = p.range(0.35, 0.6);
+    const [x, z] = [Math.cos(angle) * reach, Math.sin(angle) * reach];
+    p.tube('bark', [[x, -0.45, z], [x * 0.75, 0.2, z * 0.75], [0, 0.5, 0]], 0.022, 0.032,
+      { sides: 3, steps: 3, sway: 0 });
+  }
+  p.tube('bark', [[0, 0.42, 0], [0.05, 0.75, 0], [0, 1.05, 0]], 0.065, 0.04, { sides: 5, steps: 2 });
+  p.crown('smallLeaves', [0, 1.12, 0], [0.72, 0.42, 0.72], 24, 0.62, { floor: -0.35 });
+});
+
+/** Arbre des savanes, couché par le vent en parasol. */
+const acacia = plant(37, (p) => {
+  p.tube('bark', [[0, -0.1, 0], [0.12, 0.45, 0], [0.05, 0.8, 0.05]], 0.07, 0.05, { sides: 5, steps: 3 });
+  for (const [x, y, z, size] of [[0.45, 1.2, 0.1, 0.62], [-0.35, 1.3, 0.25, 0.55], [0.05, 1.38, -0.35, 0.6]]) {
+    p.tube('bark', [[0.05, 0.75, 0.05], [x * 0.6, y * 0.82, z * 0.6], [x, y, z]], 0.04, 0.02, { sides: 4, steps: 2 });
+    p.crown('smallLeaves', [x, y + 0.05, z], [size, 0.15, size], 11, 0.6, { floor: 0.05, flat: 1.6 });
+  }
+});
+
+const banana = plant(43, (p) => {
+  for (const [x, z, height] of [[0, 0, 0.5], [0.22, 0.12, 0.34]]) {
+    p.tube('palmBark', [[x, -0.05, z], [x, height * 0.5, z], [x, height, z]], 0.05, 0.035, { sides: 5, steps: 1 });
+    for (let i = 0; i < 7; i++) {
+      p.frond('bananaLeaf', [x, height, z], i * 0.9 + z * 9, {
+        length: p.range(0.55, 0.75) * (0.6 + height), width: 0.2, rise: p.range(0.7, 1.2), drop: 0.95, fold: 0.2,
+        steps: 4,
+      });
+    }
+  }
+});
+
+const fern = plant(47, (p) => {
+  for (let i = 0; i < 9; i++) {
+    p.frond('fernFrond', [0, 0, 0], i * 0.7 + p.range(-0.15, 0.15), {
+      length: p.range(0.36, 0.48), width: 0.17, rise: p.range(0.7, 1.1), drop: p.range(0.7, 0.95), fold: 0.15, steps: 3,
+    });
+  }
+});
+
+const shrub = (seed, tile, radii, count, size) => plant(seed, (p) => {
+  p.crown(tile, [0, radii[1] * 0.55, 0], radii, count, size, { floor: -0.2, sway: 0.5 });
+});
+
+const agave = plant(59, (p) => p.tufts('succulent', 4, 0.42, 0.34, 0.03));
+const grass = plant(61, (p) => p.tufts('grass', 4, 0.3, 0.22, 0.4));
+const dryGrass = plant(67, (p) => p.tufts('dryGrass', 4, 0.36, 0.32, 0.4));
+
+const rock = plant(71, (p) => {
+  p.boulder('rock', [0, 0.1, 0], [0.42, 0.34, 0.36], 11);
+  p.boulder('rock', [0.42, 0.02, 0.16], [0.2, 0.17, 0.18], 8, 1);
+});
+const mossyRock = plant(73, (p) => {
+  p.boulder('mossyRock', [0, 0.12, 0], [0.4, 0.38, 0.44], 11);
+  p.boulder('rock', [-0.36, 0, 0.22], [0.18, 0.14, 0.2], 8, 1);
+});
+/** Éperon rocheux des hauteurs. */
+const crag = plant(79, (p) => {
+  p.boulder('rock', [0, 0.5, 0], [0.55, 1.05, 0.5], 14);
+  p.boulder('rock', [0.5, 0.2, 0.2], [0.42, 0.62, 0.38], 11);
+  p.boulder('mossyRock', [-0.35, 0.05, 0.4], [0.38, 0.32, 0.34], 9);
+});
+
+const species = {
+  palm: palm(11, 1.55, 0.35),
+  palm_leaning: palm(13, 1.2, 0.85),
+  kapok,
+  jungle_tree: jungleTree,
+  fig,
+  mangrove,
+  acacia,
+  banana,
+  fern,
+  bush: shrub(5, 'largeLeaves', [0.3, 0.24, 0.3], 10, 0.4),
+  flower_bush: shrub(7, 'flowers', [0.32, 0.28, 0.32], 11, 0.42),
+  dry_bush: shrub(9, 'dryLeaves', [0.32, 0.24, 0.32], 10, 0.4),
+  agave,
+  grass,
+  dry_grass: dryGrass,
+  rock,
+  mossy_rock: mossyRock,
+  crag,
+};
+
+/** Les espèces hautes existent aussi en version lointaine ; les autres ne se voient pas de loin. */
+const TALL = ['palm', 'palm_leaning', 'kapok', 'jungle_tree', 'fig', 'mangrove', 'acacia', 'rock', 'mossy_rock', 'crag'];
+
+export const nature = Object.fromEntries([
+  ...Object.entries(species).map(([name, draw]) => [name, () => draw(false)]),
+  ...TALL.map((name) => [`${name}_far`, () => species[name](true)]),
+]);

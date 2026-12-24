@@ -38,7 +38,7 @@ func test_only_the_selected_port_shows_its_deposits() -> void:
 
 func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:
 	var deposit := Vector2(20, 10)
-	var island := IslandMesh.new(LAND, 1, ShoreMap.new(Rect2(-200, -200, 400, 400)), [deposit])
+	var island := IslandMesh.new(LAND, 1, Rect2(-200, -200, 400, 400), [deposit])
 	var level: float = island.height_at(deposit)
 	assert_float(level).is_between(1.0, IslandMesh.MAX_TERRACE_HEIGHT)
 	for angle: float in [0.0, 1.5, 3.0, 4.5]:
@@ -46,12 +46,12 @@ func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:
 			level, 0.1
 		)
 	var vegetation: Vegetation = auto_free(Vegetation.new())
-	vegetation.grow(island, {deposit: Vegetation.DEPOSIT_CLEARING}, 1)
-	for plants: MultiMeshInstance3D in vegetation.get_children():
-		for index: int in plants.multimesh.instance_count:
-			var place: Vector3 = plants.multimesh.get_instance_transform(index).origin
-			assert_float(Vector2(place.x, place.z).distance_to(deposit)).is_greater_equal(
-				Vegetation.DEPOSIT_CLEARING - 0.01
+	Vegetation.load_models()
+	vegetation.grow(island, island.area(), {deposit: Vegetation.DEPOSIT_CLEARING})
+	for places: PackedVector2Array in vegetation._places.values():
+		for place: Vector2 in places:
+			assert_float(place.distance_to(deposit)).is_greater_equal(
+				Vegetation.DEPOSIT_CLEARING
 			)
 
 

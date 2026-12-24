@@ -11,6 +11,25 @@ export function random(seed) {
   return { next, range: (from, to) => from + next() * (to - from) };
 }
 
+/** Boule irrégulière à facettes. */
+export function lump(seed, detail, roughness) {
+  const { range } = random(seed);
+  const geometry = new THREE.IcosahedronGeometry(1, detail);
+  const position = geometry.attributes.position;
+  const scales = new Map();
+  for (let i = 0; i < position.count; i++) {
+    const key = [position.getX(i), position.getY(i), position.getZ(i)]
+      .map((value) => value.toFixed(3)).join();
+    if (!scales.has(key)) scales.set(key, range(1 - roughness, 1 + roughness * 0.4));
+    const scale = scales.get(key);
+    position.setXYZ(
+      i, position.getX(i) * scale, position.getY(i) * scale, position.getZ(i) * scale,
+    );
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 const DARKEST = 0.4;
 const LIGHTEST = 1.4;
 

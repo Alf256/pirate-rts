@@ -43,7 +43,7 @@ func test_plains_are_free_of_sea_ports_and_deposits() -> void:
 			)).is_true()
 		for port: Vector2 in _map.port_sites + _map.start_ports:
 			assert_float(port.distance_to(plain.position)).is_greater(
-				plain.radius + Town.MAX_RADIUS
+				plain.radius + IslandMesh.PORT_RADIUS
 			)
 		for deposit: Deposit in _map.deposits:
 			assert_float(deposit.position.distance_to(plain.position)).is_greater(
@@ -51,7 +51,7 @@ func test_plains_are_free_of_sea_ports_and_deposits() -> void:
 			)
 
 
-func test_plains_are_flat_and_nothing_grows_there() -> void:
+func test_plains_are_flat() -> void:
 	for plain: Plain in _map.plains:
 		var level: float = _display.ground_height(plain.position)
 		assert_float(level).is_greater(0.5)
@@ -60,12 +60,22 @@ func test_plains_are_flat_and_nothing_grows_there() -> void:
 			var reach: float = plain.radius - IslandMesh.CELL_SIZE * 1.5
 			var point: Vector2 = plain.position + Vector2.from_angle(TAU * angle / 12.0) * reach
 			assert_float(_display.ground_height(point)).is_equal_approx(level, SLOPE)
-	var trees: int = 0
-	for plants: MultiMeshInstance3D in _display.find_children("*", "MultiMeshInstance3D", true, false):
-		for index: int in plants.multimesh.instance_count:
-			var place: Vector3 = plants.multimesh.get_instance_transform(index).origin
-			for plain: Plain in _map.plains:
-				trees += int(
-					Vector2(place.x, place.z).distance_to(plain.position) < plain.radius - 0.01
-				)
-	assert_int(trees).is_equal(0)
+
+
+## Alf : pas de grand espace vide, les colons coupent les arbres pour bâtir.
+func test_trees_cover_the_plains_until_someone_clears_them() -> void:
+	for plain: Plain in _map.plains:
+		assert_int(_plants_within(plain.position, plain.radius)).is_greater(20)
+	var cleared: Plain = _map.plains[0]
+	_display.clear_ground(cleared.position, 5.0)
+	assert_int(_plants_within(cleared.position, 5.0)).is_equal(0)
+	assert_int(_plants_within(cleared.position, cleared.radius)).is_greater(0)
+
+
+func _plants_within(center: Vector2, radius: float) -> int:
+	var count: int = 0
+	for forest: Vegetation in _display._forests:
+		for places: PackedVector2Array in forest._places.values():
+			for place: Vector2 in places:
+				count += int(place.distance_to(center) < radius)
+	return count

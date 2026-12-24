@@ -1,6 +1,7 @@
 class_name Plain
 extends RefCounted
-## Terrain plat et dégagé, à l'intérieur d'une île.
+## Terrain plat, à l'intérieur d'une île. Des arbres y poussent tant que personne
+## n'y bâtit.
 
 var position: Vector2
 var radius: float

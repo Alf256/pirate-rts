@@ -7,7 +7,6 @@ const SHIP: float = 1.0 / 3.0
 const PORT: float = 0.45
 const HOUSE: float = 0.45
 const DEPOSIT: float = 0.45
-const PLANT: float = 0.4
 const SETTLER: float = 0.18
 const DEER: float = 0.2
 const SHEEP: float = 0.13

@@ -46,7 +46,9 @@ func set_faction(faction: int) -> void:
 	_body.add_child(FactionModels.create(FactionModels.PORTS[faction]))
 
 
-func show_buildings(buildings: Array[int]) -> void:
+## Renvoie les bâtiments qui viennent d'apparaître.
+func show_buildings(buildings: Array[int]) -> Array[Node3D]:
+	var new_models: Array[Node3D] = []
 	for building: int in buildings:
 		if _buildings.has(building):
 			continue
@@ -54,6 +56,8 @@ func show_buildings(buildings: Array[int]) -> void:
 		model.position = BUILDING_PLACES[building]
 		_body.add_child(model)
 		_buildings[building] = model
+		new_models.append(model)
+	return new_models
 
 
 func building_model(building: int) -> Node3D:

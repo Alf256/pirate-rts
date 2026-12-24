@@ -4,18 +4,19 @@ extends GdUnitTestSuite
 const LAND: PackedVector2Array = [
 	Vector2(-80, -80), Vector2(80, -80), Vector2(80, 80), Vector2(-80, 80),
 ]
+const SEA: Rect2 = Rect2(-200, -200, 400, 400)
 
 
 func test_land_rises_above_the_sea_and_sinks_away_from_the_shore() -> void:
-	var island := IslandMesh.new(LAND, 1, ShoreMap.new(Rect2(-200, -200, 400, 400)))
+	var island := IslandMesh.new(LAND, 1, SEA)
 	assert_float(island.height_at(Vector2.ZERO)).is_greater(5.0)
 	assert_float(island.height_at(Vector2(70, 0))).is_greater(0.0)
 	assert_float(island.height_at(Vector2(115, 0))).is_less(-1.0)
 
 
 func test_shore_map_measures_the_distance_to_the_land() -> void:
-	var shore := ShoreMap.new(Rect2(-200, -200, 400, 400))
-	IslandMesh.new(LAND, 1, shore)
+	var shore := ShoreMap.new(SEA)
+	IslandMesh.new(LAND, 1, SEA).trace_shore(shore)
 	var image: Image = shore.texture().get_image()
 	assert_float(_distance(shore, image, Vector2.ZERO)).is_equal(0.0)
 	assert_float(_distance(shore, image, Vector2(100, 0))).is_between(12.0, 28.0)
@@ -23,20 +24,50 @@ func test_shore_map_measures_the_distance_to_the_land() -> void:
 
 
 func test_nothing_grows_in_the_sea_or_around_ports() -> void:
-	var island := IslandMesh.new(LAND, 1, ShoreMap.new(Rect2(-200, -200, 400, 400)))
+	var island := IslandMesh.new(LAND, 1, SEA)
 	var port := Vector2(80, 0)
-	var vegetation: Vegetation = auto_free(Vegetation.new())
-	vegetation.grow(island, {port: Vegetation.CLEARING}, 1)
+	var vegetation: Vegetation = _grow(island, {port: Vegetation.CLEARING})
 	var count: int = 0
-	for plants: MultiMeshInstance3D in vegetation.get_children():
-		for index: int in plants.multimesh.instance_count:
-			var place: Vector3 = plants.multimesh.get_instance_transform(index).origin
-			count += 1
-			assert_float(place.y).is_greater(-1.0)
-			assert_float(Vector2(place.x, place.z).distance_to(port)).is_greater_equal(
-				Vegetation.CLEARING - 0.01
-			)
+	for places: PackedVector2Array in vegetation._places.values():
+		count += places.size()
+		for place: Vector2 in places:
+			assert_float(island.height_at(place)).is_greater_equal(Vegetation.LOWEST_GROUND)
+			assert_float(place.distance_to(port)).is_greater_equal(Vegetation.CLEARING)
 	assert_int(count).is_greater(100)
+
+
+func test_from_afar_low_plants_vanish_and_trees_become_simpler() -> void:
+	var vegetation: Vegetation = _grow(IslandMesh.new(LAND, 1, SEA), {})
+	var near: int = _shown_triangles(vegetation)
+	vegetation.show_details(false, false)
+	assert_int(_shown_triangles(vegetation)).is_less(near / 2)
+	vegetation.show_details(true, true)
+	assert_int(_shown_triangles(vegetation)).is_equal(near)
+
+
+func test_the_same_forest_grows_for_every_player() -> void:
+	var first: Vegetation = _grow(IslandMesh.new(LAND, 1, SEA), {})
+	var second: Vegetation = _grow(IslandMesh.new(LAND, 1, SEA), {})
+	assert_int(first._places.size()).is_greater(3)
+	assert_array(first._places.values()).is_equal(second._places.values())
+
+
+func _grow(island: IslandMesh, clearings: Dictionary[Vector2, float]) -> Vegetation:
+	Vegetation.load_models()
+	var vegetation: Vegetation = auto_free(Vegetation.new())
+	vegetation.grow(island, island.area(), clearings)
+	return vegetation
+
+
+func _shown_triangles(vegetation: Vegetation) -> int:
+	var total: int = 0
+	for plants: MultiMeshInstance3D in vegetation.get_children():
+		if plants.visible:
+			@warning_ignore("integer_division")
+			total += (
+				plants.multimesh.instance_count * plants.multimesh.mesh.get_faces().size() / 3
+			)
+	return total
 
 
 func _distance(shore: ShoreMap, image: Image, point: Vector2) -> float:
