@@ -4,6 +4,7 @@ extends MultiMeshInstance3D
 ## carte et du temps : elle ne dit rien d'un navire caché.
 
 const SHADER: Shader = preload("res://game/wildlife/animal.gdshader")
+const SURFACE_DETAIL: TextureLayered = preload("res://assets/models/surface_detail.webp")
 
 var _time: float = 0.0
 
@@ -16,6 +17,10 @@ func gather(model: PackedScene, count: int, reach: float, motion: Dictionary[Str
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter(&"palette", painted.albedo_texture)
+	material.set_shader_parameter(&"surface_detail", SURFACE_DETAIL)
+	# Marine mammals have skin, not fur.
+	if model.resource_path.ends_with("dolphin.glb") or model.resource_path.ends_with("whale.glb"):
+		material.set_shader_parameter(&"detail_layer", 8.0)
 	for parameter: StringName in motion:
 		material.set_shader_parameter(parameter, motion[parameter])
 	material_override = material

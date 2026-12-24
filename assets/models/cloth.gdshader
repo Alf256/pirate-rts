@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://assets/models/surface_detail.gdshaderinc"
 // Voiles qui respirent et drapeaux qui ondulent. L'image a une colonne par
 // civilisation et trois lignes : voile marquée, voile unie, drapeau.
 
@@ -26,14 +27,14 @@ void vertex() {
 
 void fragment() {
 	vec4 color = texture(cloth, UV);
-	// Le tissage se fond dans les mipmaps visuellement : pas de moiré de loin.
-	vec2 textile = UV * vec2(400.0, 300.0);
-	float visibility = 1.0 - smoothstep(0.18, 0.52, max(fwidth(textile.x), fwidth(textile.y)));
-	float weave = sin(textile.x * TAU) * sin(textile.y * TAU) * visibility;
-	ALBEDO = color.rgb * (1.0 + 0.025 * weave);
+	// The sampled linen has real interwoven fibres and salt-like pigment variation.
+	vec4 detail = surface_sample(UV * vec2(COLUMNS, ROWS) * 2.0, DETAIL_LINEN);
+	ALBEDO = color.rgb * (1.0 + (detail.a - 0.5) * 0.65);
+	NORMAL_MAP = surface_normal(vec3(0.5, 0.5, 1.0), detail, 0.20);
+	NORMAL_MAP_DEPTH = 0.75;
 	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ROUGHNESS = 0.88 + 0.035 * weave;
+	ROUGHNESS = mix(0.88, detail.b, 0.6);
 	SPECULAR = 0.2;
 	BACKLIGHT = light_through;
 }
