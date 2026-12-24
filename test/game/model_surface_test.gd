@@ -17,7 +17,7 @@ func test_model_detail_array_has_ten_material_layers() -> void:
 
 
 func test_all_model_materials_bind_the_detail_array() -> void:
-	for material_name in MATERIALS:
+	for material_name: String in MATERIALS:
 		var material := load("res://assets/models/%s.tres" % material_name) as ShaderMaterial
 		assert_object(material).is_not_null()
 		assert_object(material.shader).is_not_null()
@@ -25,13 +25,13 @@ func test_all_model_materials_bind_the_detail_array() -> void:
 
 
 func test_surface_shaders_expose_the_shared_detail_uniform() -> void:
-	for path in [
+	for path: String in [
 		"assets/models/solid.gdshader", "assets/models/ship.gdshader",
 		"assets/models/cloth.gdshader", "assets/models/people.gdshader",
 		"game/map/foliage.gdshader", "game/wildlife/animal.gdshader",
 	]:
 		var shader := load("res://" + path) as Shader
 		var found := false
-		for parameter in shader.get_shader_uniform_list():
+		for parameter: Dictionary in shader.get_shader_uniform_list():
 			found = found or parameter.get("name") == "surface_detail"
 		assert_bool(found).is_true()
