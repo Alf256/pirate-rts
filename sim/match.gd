@@ -67,6 +67,10 @@ func fleet_size(player_id: int) -> int:
 	return count
 
 
+func has_fleet_room(player_id: int) -> bool:
+	return fleet_size(player_id) < players[player_id].max_ships
+
+
 ## Identifiant unique dans la partie, commun aux navires, ports et emplacements.
 func new_id() -> int:
 	var id: int = _next_id

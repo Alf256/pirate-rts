@@ -1,6 +1,6 @@
 class_name CombatDisplay
 extends Node3D
-## Montre les tirs et les naufrages. Chaque effet vit seul : quand l'événement
+## Montre les tirs, les naufrages et les captures. Chaque effet vit seul : quand l'événement
 ## arrive, le navire concerné peut déjà avoir disparu de la vue.
 
 
@@ -15,4 +15,8 @@ func show_event(event: MatchEvent) -> void:
 				event.data["position"] as Vector2,
 				event.data["heading"] as float,
 				event.data["faction"] as int
+			))
+		BoardingSystem.CAPTURED:
+			add_child(CaptureEffect.create(
+				event.data["position"] as Vector2, event.data["points"] as int
 			))
