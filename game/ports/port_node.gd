@@ -6,22 +6,27 @@ extends Node3D
 const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
-## Place de chaque bâtiment autour du port, où +X regarde la mer.
-const BUILDING_PLACES: Dictionary[int, Vector3] = {
-	Building.WAREHOUSE: Vector3(-3.6, 0, 9.0),
-	Building.SHIPYARD: Vector3(-2.6, 0, -9.0),
-	Building.TOWER: Vector3(-9.8, 0, 0),
+## Places de chaque bâtiment autour du port, où +X regarde la mer.
+const BUILDING_PLACES: Dictionary[int, Array] = {
+	Building.WAREHOUSE: [Vector3(-3.6, 0, 9.0)],
+	Building.SHIPYARD: [Vector3(-2.6, 0, -9.0)],
+	Building.TOWER: [Vector3(-9.8, 0, 0)],
+	Building.HOUSE: [Vector3(-9.4, 0, 8.4), Vector3(-9.0, 0, -8.6)],
 }
 
 const STUMP: PackedScene = preload("res://assets/models/stump.glb")
 ## Une souche et sa hache par terrain libre, côté terre.
 const STUMP_PLACES: Array[Vector3] = [
-	Vector3(-9.0, 0, 8.5), Vector3(-9.0, 0, -8.5), Vector3(-13.5, 0, 0),
+	Vector3(-9.0, 0, 8.5), Vector3(-9.0, 0, -8.5), Vector3(-14.0, 0, 0),
+	Vector3(-14.0, 0, 6.5), Vector3(-14.0, 0, -6.5),
 ]
 
 var _balance := Balance.new()
 var _faction: int
-var _buildings: Dictionary[int, Node3D] = {}
+## Dans l'ordre où ils ont été bâtis.
+var _buildings: Array[int] = []
+var _models: Array[Node3D] = []
+var _ground: Callable
 var _stumps: Array[Node3D] = []
 
 @onready var _body: Node3D = $Body
@@ -54,36 +59,50 @@ func set_faction(faction: int) -> void:
 
 
 func show_buildings(buildings: Array[int]) -> void:
-	for building: int in buildings:
-		if _buildings.has(building):
-			continue
-		var model: Node3D = FactionModels.create(FactionModels.BUILDINGS[building][_faction])
-		model.position = BUILDING_PLACES[building]
+	for index: int in range(_buildings.size(), buildings.size()):
+		var building: int = buildings[index]
+		var copy: int = _buildings.count(building)
+		var model: Node3D = FactionModels.create(
+			FactionModels.building_scene(building, _faction, copy)
+		)
+		model.position = BUILDING_PLACES[building][copy]
 		_body.add_child(model)
-		_buildings[building] = model
+		if building == Building.HOUSE:
+			# Sans fondations : elle suit le terrain.
+			_stand_on_ground(model)
+		_buildings.append(building)
+		_models.append(model)
 
 
 func building_model(building: int) -> Node3D:
-	return _buildings.get(building)
+	var index: int = _buildings.find(building)
+	return null if index < 0 else _models[index]
 
 
 ## Tourne le quai et son ponton vers la mer. `ground` donne la hauteur du sol en un
 ## point de la carte.
 func face(direction: Vector2, ground: Callable) -> void:
 	_body.rotation.y = MapSpace.to_yaw(direction.angle())
+	_ground = ground
 	for place: Vector3 in STUMP_PLACES:
 		var stump: Node3D = FactionModels.create(STUMP)
 		stump.position = place
 		stump.visible = false
 		_body.add_child(stump)
-		var point := Vector2(stump.global_position.x, stump.global_position.z)
-		stump.global_position.y = maxf(ground.call(point) as float, 0.0)
+		_stand_on_ground(stump)
 		_stumps.append(stump)
 
 
+## Les maisons prennent les premières places, les souches se décalent.
 func show_free_plots(count: int) -> void:
+	var houses: int = _buildings.count(Building.HOUSE)
 	for index: int in _stumps.size():
-		_stumps[index].visible = index < count
+		_stumps[index].visible = index >= houses and index < houses + count
+
+
+func _stand_on_ground(model: Node3D) -> void:
+	var point := Vector2(model.global_position.x, model.global_position.z)
+	model.global_position.y = maxf(_ground.call(point) as float, 0.0)
 
 
 func show_stockpile(port: Port, settlers: Array[Settlers]) -> void:

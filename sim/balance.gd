@@ -54,6 +54,9 @@ var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
 var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.GOLD: 1}  # Repère
 var tower_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.GOLD: 2}  # Repère
+var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
+## Chaque maison loge une unité de colons de plus.
+var max_houses: int = 2
 var warehouse_stockpile: int = 2  # Repère : places de plus pour chaque ressource
 var shipyard_build_time: float = 60.0  # Repère : remplace `ship_build_time`
 var port_founding_time: float = 10.0
@@ -130,7 +133,22 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return warehouse_cost
 		Building.SHIPYARD:
 			return shipyard_cost
+		Building.HOUSE:
+			return house_cost
 	return tower_cost
+
+
+## Exemplaires de ce bâtiment qu'un port peut avoir.
+func building_limit(building: int) -> int:
+	return max_houses if building == Building.HOUSE else 1
+
+
+## Terrains qu'un port peut défricher : un par bâtiment possible.
+func max_plots() -> int:
+	var plots: int = 0
+	for building: int in Building.ALL:
+		plots += building_limit(building)
+	return plots
 
 
 ## Sans compter l'entrepôt : voir `Port.stockpile_limit`.

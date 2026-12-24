@@ -24,7 +24,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if settlers.is_busy():
 		return "Ces colons travaillent déjà"
 	var port: Port = state.ports[settlers.port_id]
-	if not port.has_land_to_clear(state.settlers_of(port)):
+	if not port.has_land_to_clear(state.settlers_of(port), state.balance):
 		return "Il n'y a plus rien à défricher ici"
 	return ""
 

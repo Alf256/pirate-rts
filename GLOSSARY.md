@@ -22,7 +22,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement |
 | Défrichage | `Clearing` | Coupe des arbres par des colons, qui donne du bois et un terrain |
 | Terrain | `Plot` | Place défrichée près d'un port, pour un bâtiment |
-| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`) ou tour (`TOWER`), ajouté à un port par ses colons |
+| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`) ou maison (`HOUSE`), ajouté à un port par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines et dauphins ; sans effet sur les règles |

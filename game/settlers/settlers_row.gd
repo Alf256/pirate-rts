@@ -6,7 +6,7 @@ signal chosen(goods: int)
 signal picked
 
 const NOT_CHOSEN: Color = Color(1.0, 1.0, 1.0, 0.4)
-const BUTTON_SIZE: Vector2 = Vector2(44, 42)
+const BUTTON_SIZE: Vector2 = Vector2(42, 35)
 
 var _balance := Balance.new()
 var _buttons: Dictionary[int, Button] = {}

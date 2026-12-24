@@ -8,6 +8,7 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.WAREHOUSE: &"build_warehouse",
 	Building.SHIPYARD: &"build_shipyard",
 	Building.TOWER: &"build_tower",
+	Building.HOUSE: &"build_house",
 }
 
 ## Absorbe les arrondis du compte à rebours.
@@ -30,11 +31,14 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ces colons travaillent déjà"
 	var building: int = ORDERS.find_key(order.type)
 	var port: Port = state.ports[settlers.port_id]
-	if port.has_building(building):
-		return "Ce port a déjà ce bâtiment"
+	var limit: int = state.balance.building_limit(building)
+	var count: int = port.buildings.count(building)
+	if count >= limit:
+		return "Ce port a déjà ce bâtiment" if limit == 1 else "Ce port a déjà ses %d maisons" % limit
 	for other: Settlers in state.settlers_of(port):
-		if other.building == building:
-			return "Ce bâtiment est déjà en chantier"
+		count += int(other.building == building)
+	if count >= limit:
+		return "Ce bâtiment est déjà en chantier"
 	if port.free_plots(state.settlers_of(port)) <= 0:
 		return "Il faut d'abord défricher un terrain"
 	var lacking: Dictionary[int, int] = Cost.missing(

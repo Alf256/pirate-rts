@@ -2,7 +2,7 @@ class_name HarvestSystem
 extends GameSystem
 ## Les colons vont du port au gisement choisi, y récoltent, puis rapportent une
 ## cargaison. Ils ne partent que si elle aura sa place dans le stock. Un port a
-## une unité par niveau.
+## une unité par niveau et par maison.
 
 const ASSIGN: StringName = &"assign_settlers"
 
@@ -38,7 +38,7 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for port: Port in state.ports.values():
-		if state.settlers_of(port).size() < port.level:
+		if state.settlers_of(port).size() < port.max_settlers():
 			state.add_settlers(port)
 	for settlers: Settlers in state.settlers.values():
 		var port: Port = state.ports[settlers.port_id]

@@ -78,7 +78,7 @@ func test_a_port_runs_out_of_land_and_busy_units_are_refused() -> void:
 		PIRATE_ID, ClearingSystem.clear_order(_unit(FRENCH_ID).id)
 	)).contains("pas à vous")
 	var port: Port = _simulation._state.ports[_port(FRENCH_ID).id]
-	port.cleared_plots = Building.ALL.size() - 1
+	port.cleared_plots = _balance.max_plots() - 1
 	# Le terrain en cours compte déjà.
 	var second: Settlers = _simulation._state.add_settlers(port)
 	assert_str(_simulation.submit(
