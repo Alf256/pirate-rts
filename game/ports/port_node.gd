@@ -7,6 +7,7 @@ const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _max_stockpile: int = Balance.new().max_stockpile
+var _goods := GoodsIcon.new(37.0, 11.0)
 
 @onready var _roofs: Array[MeshInstance3D] = [$HouseRoof, $TowerRoof]
 @onready var _flag: MeshInstance3D = $Flag
@@ -19,6 +20,8 @@ var _max_stockpile: int = Balance.new().max_stockpile
 
 
 func _ready() -> void:
+	_goods.hide()
+	add_child(_goods)
 	var balance := Balance.new()
 	_cannon_ring.show_range(balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(balance.port_repair_range, REPAIR_COLOR)
@@ -31,6 +34,7 @@ func set_enemy(is_enemy: bool) -> void:
 
 
 func set_faction(faction: int) -> void:
+	_goods.show_faction(faction)
 	var roof_material := StandardMaterial3D.new()
 	roof_material.albedo_color = FactionColors.HULL[faction]
 	for roof: MeshInstance3D in _roofs:
@@ -48,6 +52,7 @@ func show_stockpile(port: Port) -> void:
 		progress = "prochaine %s" % Countdown.text(port.production_time_left)
 	_label.text = "Cargaisons %d/%d\n%s" % [port.stockpile, _max_stockpile, progress]
 	_label.visible = true
+	_goods.show()
 
 
 func show_construction(port: Port) -> void:

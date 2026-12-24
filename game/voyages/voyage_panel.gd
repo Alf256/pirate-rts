@@ -6,6 +6,9 @@ extends VBoxContainer
 signal order_given(order: Order)
 signal shown_on_map(point: Vector2)
 
+const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
+const ICON_WIDTH: int = 36
+
 var _buttons: Dictionary[int, Button] = {}
 var _return_points: Dictionary[int, Vector2] = {}
 ## Navire dont le joueur choisit le retour, ou 0.
@@ -49,6 +52,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _add_button(ship_id: int) -> void:
 	var button := Button.new()
 	button.toggle_mode = true
+	button.icon = SHIP_ICON
+	button.add_theme_constant_override(&"icon_max_width", ICON_WIDTH)
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_on_button_pressed.bind(ship_id))
 	add_child(button)

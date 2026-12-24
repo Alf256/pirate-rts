@@ -103,7 +103,7 @@ outline_size = 14
 
 [node name="BuildLabel" type="Label3D" parent="."]
 visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 47, 0)
 pixel_size = 0.06
 billboard = 1
 no_depth_test = true
