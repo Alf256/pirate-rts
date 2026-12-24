@@ -21,11 +21,13 @@ func test_the_waves_have_every_frame_of_their_loop() -> void:
 
 
 func test_the_first_wave_follows_the_last_without_a_jump() -> void:
-	var waves: TextureLayered = _material.get_shader_parameter(&"waves")
-	var usual: float = _difference(waves.get_layer_data(10), waves.get_layer_data(11))
-	var closing: float = _difference(waves.get_layer_data(31), waves.get_layer_data(0))
+	# Sans écran, Godot ne garde pas les images d'une texture : on relit le fichier.
+	var sheet := Image.new()
+	sheet.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://assets/world/waves.webp"))
+	assert_int(sheet.get_height()).is_equal(sheet.get_width() * 32)
+	var usual: float = _difference(sheet, 10, 11)
 	assert_float(usual).is_greater(0.0)
-	assert_float(closing).is_less(usual * 1.5)
+	assert_float(_difference(sheet, 31, 0)).is_less(usual * 1.5)
 
 
 func test_the_sea_knows_the_shores() -> void:
@@ -41,10 +43,13 @@ func test_the_sea_knows_the_shores() -> void:
 	assert_float(_material.get_shader_parameter(&"shore_reach")).is_equal(ShoreMap.REACH)
 
 
-## Écart moyen de hauteur entre deux images.
-func _difference(first: Image, second: Image) -> float:
+## Écart de hauteur entre deux images de la boucle.
+func _difference(sheet: Image, first: int, second: int) -> float:
+	var size: int = sheet.get_width()
 	var sum: float = 0.0
-	for x: int in range(0, first.get_width(), 8):
-		for y: int in range(0, first.get_height(), 8):
-			sum += absf(first.get_pixel(x, y).b - second.get_pixel(x, y).b)
+	for x: int in range(0, size, 8):
+		for y: int in range(0, size, 8):
+			sum += absf(
+				sheet.get_pixel(x, first * size + y).b - sheet.get_pixel(x, second * size + y).b
+			)
 	return sum
