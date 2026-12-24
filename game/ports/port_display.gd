@@ -28,6 +28,7 @@ func setup(map: SeaMap, ground: Callable) -> void:
 
 
 func show_view(view: PlayerView) -> void:
+	var balance: Balance = view.balance()
 	for port: Port in view.ports.values():
 		var faction: int = view.players[port.owner_id].faction
 		if not _nodes.has(port.id):
@@ -48,7 +49,9 @@ func show_view(view: PlayerView) -> void:
 			_cleared_plots[port.id] = port.cleared_plots
 			ground_taken.emit(port.position, clearing_radius(port.cleared_plots))
 		if port.owner_id == view.player_id and not port.harvestable.is_empty():
-			_nodes[port.id].show_stockpile(port, view.settlers_of(port.id))
+			_nodes[port.id].show_stockpile(
+				port, view.settlers_of(port.id), port.stockpile_limit(balance)
+			)
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_construction(port)
 

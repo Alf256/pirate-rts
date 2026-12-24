@@ -163,13 +163,12 @@ func _stand_on_ground(model: Node3D) -> void:
 	model.global_position.y = maxf(_ground.call(point) as float, 0.0)
 
 
-func show_stockpile(port: Port, settlers: Array[Settlers]) -> void:
+func show_stockpile(port: Port, settlers: Array[Settlers], limit: int) -> void:
 	var total: int = 0
 	for goods: int in port.stockpile:
 		total += port.stock_of(goods)
 	for index: int in _crates.size():
 		(_crates[index] as Node3D).visible = index < total
-	var limit: int = port.stockpile_limit(_balance)
 	_stock.show_stock(port, limit)
 	var next: Settlers = null
 	for unit: Settlers in settlers:

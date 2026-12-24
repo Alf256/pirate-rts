@@ -1,7 +1,7 @@
 class_name StartSystem
 extends GameSystem
 ## Donne à chaque joueur son navire de départ, avec un explorateur à bord, et son
-## port. Celui d'un marchand a déjà du stock.
+## port. Celui d'un marchand a déjà du stock. Une partie d'essai remplit tout.
 
 
 func setup(state: Match, config: MatchConfig) -> void:
@@ -11,5 +11,10 @@ func setup(state: Match, config: MatchConfig) -> void:
 		ship.has_explorer = true
 	for index: int in config.factions.size():
 		var port: Port = state.add_port(index + 1, config.start_ports[index])
+		port.cleared_plots = state.balance.starting_plots
 		if Faction.is_merchant(config.factions[index]) and not port.harvestable.is_empty():
 			port.stockpile[port.harvestable[0]] = state.balance.starting_stockpile
+		if state.balance.starting_reserve > 0:
+			for goods: int in Goods.ALL:
+				if Goods.can_harvest(config.factions[index], goods):
+					port.stockpile[goods] = state.balance.starting_reserve

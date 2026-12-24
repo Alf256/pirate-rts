@@ -37,6 +37,21 @@ func test_three_players_share_the_lobby_and_the_match() -> void:
 		assert_int(view.ships.size()).is_equal(3)
 
 
+func test_only_the_host_starts_a_trial_and_everyone_knows_it() -> void:
+	await _open_lobby_of_three()
+	_seats[1].session.set_trial(true)
+	assert_bool(_seats[0].lobby.is_trial).is_false()
+	_seats[0].session.set_trial(true)
+	await _wait_until(func() -> bool: return _seats[2].lobby.is_trial)
+	for index: int in 3:
+		_seats[index].session.choose_faction(FACTIONS[index])
+	await _wait_until(func() -> bool: return _seats[0].lobby.can_start())
+	_seats[0].session.start_match()
+	for seat: Seat in _seats:
+		await _wait_until(func() -> bool: return seat.view != null)
+		assert_bool(seat.view.is_trial).is_true()
+
+
 func test_everyone_sees_a_guest_move() -> void:
 	await _start_match_of_three()
 	var guest: Seat = _seats[2]

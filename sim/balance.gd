@@ -18,7 +18,13 @@ class Tier:
 		max_ports = p_max_ports
 
 
+## Partie d'essai : attentes divisées et réserves pleines, pour tester vite.
+const TRIAL_SPEED: float = 3.0
+const TRIAL_RESERVE: int = 20
+const TRIAL_MAX_STOCKPILE: int = 30
+
 # Partie
+var is_trial: bool = false
 var target_score: int = 1000
 var tiers: Array[Tier] = [
 	Tier.new(0, 2, 2),
@@ -43,6 +49,10 @@ var settlers_speed: float = 2.0  # Repère : 30 secondes jusqu'au gisement le pl
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
+## Départ du premier port : cargaisons de chaque ressource que son camp peut
+## récolter, et terrains déjà défrichés. Rien hors d'une partie d'essai.
+var starting_reserve: int = 0
+var starting_plots: int = 0
 var ship_build_time: float = 90.0
 ## Un camp ne paie que les ressources qu'il peut récolter : voir `Cost`.
 var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
@@ -115,11 +125,28 @@ var storm_speed: float = 4.0  # Repère : plus lente qu'un navire, qui peut l'é
 var storm_duration: float = 90.0  # Repère
 
 
-## Niveau atteint, à partir de 1, avec un seuil par niveau suivant.
+static func trial() -> Balance:
+	var balance := Balance.new()
+	balance.is_trial = true
+	balance.harvest_time /= TRIAL_SPEED
+	balance.ship_build_time /= TRIAL_SPEED
+	balance.shipyard_build_time /= TRIAL_SPEED
+	balance.clearing_time /= TRIAL_SPEED
+	balance.building_time /= TRIAL_SPEED
+	balance.port_founding_time /= TRIAL_SPEED
+	balance.voyage_time /= TRIAL_SPEED
+	balance.storm_duration /= TRIAL_SPEED
+	balance.max_stockpile = TRIAL_MAX_STOCKPILE
+	balance.starting_reserve = TRIAL_RESERVE
+	balance.starting_plots = balance.max_plots()
+	return balance
+
+
 func harvest_time_at(settlers_level: int) -> float:
 	return harvest_time / (1.0 + harvest_speed_per_level * (settlers_level - 1))
 
 
+## Niveau atteint, à partir de 1, avec un seuil par niveau suivant.
 static func level_for(experience: int, thresholds: Array[int]) -> int:
 	var level: int = 1
 	for threshold: int in thresholds:
