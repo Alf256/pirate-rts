@@ -72,6 +72,7 @@ var boarding_range: float = 8.0  # Repère
 
 # Europe
 var voyage_time: float = 60.0
+var europe_edge_width: float = 24.0  # Repère : largeur de la bande de départ
 
 
 func tier_for(score: int) -> Tier:

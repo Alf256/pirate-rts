@@ -26,7 +26,6 @@ func show_stockpile(port: Port) -> void:
 		(_crates[index] as Node3D).visible = index < port.stockpile
 	var progress: String = "stock plein"
 	if port.stockpile < _max_stockpile:
-		var seconds: int = ceili(port.production_time_left)
-		progress = "prochaine %d:%02d" % [seconds / 60, seconds % 60]
+		progress = "prochaine %s" % Countdown.text(port.production_time_left)
 	_label.text = "Cargaisons %d/%d\n%s" % [port.stockpile, _max_stockpile, progress]
 	_label.visible = true

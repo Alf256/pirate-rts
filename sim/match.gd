@@ -10,6 +10,8 @@ var time: float = 0.0
 var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
+## Voyages en cours, par identifiant de navire.
+var voyages: Dictionary[int, Voyage] = {}
 
 var _next_id: int = 1
 var _events: Dictionary[int, Array] = {}
@@ -55,12 +57,18 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	return port
 
 
-func has_fleet_room(player_id: int) -> bool:
-	var fleet_size: int = 0
+## Navires du joueur, y compris ceux en Europe.
+func fleet_size(player_id: int) -> int:
+	var count: int = 0
 	for ship: Ship in ships.values():
-		if ship.owner_id == player_id:
-			fleet_size += 1
-	return fleet_size < players[player_id].max_ships
+		count += int(ship.owner_id == player_id)
+	for voyage: Voyage in voyages.values():
+		count += int(voyage.ship.owner_id == player_id)
+	return count
+
+
+func has_fleet_room(player_id: int) -> bool:
+	return fleet_size(player_id) < players[player_id].max_ships
 
 
 ## Identifiant unique dans la partie, commun aux navires, ports et emplacements.
