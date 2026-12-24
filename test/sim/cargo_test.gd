@@ -65,9 +65,10 @@ func test_a_port_produces_what_it_has_least_of_and_fills_each_stock() -> void:
 	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(0)
 	_simulation.advance(_balance.cargo_production_time)
 	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(1)
-	_simulation.advance(_balance.cargo_production_time * _balance.max_stockpile * 3)
+	_simulation.advance(_balance.cargo_production_time * _balance.stockpile_limit(3) * 3)
+	var limit: int = _balance.stockpile_limit(_port_of(FRENCH_ID).level)
 	for goods: int in [Goods.WOOD, Goods.RUM, Goods.GOLD]:
-		assert_int(_stock(FRENCH_ID, goods)).is_equal(_balance.max_stockpile)
+		assert_int(_stock(FRENCH_ID, goods)).is_equal(limit)
 	assert_int(_stock(FRENCH_ID, Goods.FURS)).is_equal(0)
 
 

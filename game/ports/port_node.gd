@@ -6,12 +6,13 @@ extends Node3D
 const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
-var _max_stockpile: int = Balance.new().max_stockpile
+var _balance := Balance.new()
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
 @onready var _label: Label3D = $Label
 @onready var _stock: StockDisplay = $Stock
+@onready var _level_label: Label3D = $LevelLabel
 @onready var _build_label: Label3D = $BuildLabel
 @onready var _ring: Node3D = $SelectionRing
 @onready var _cannon_ring: RangeRing = $CannonRing
@@ -19,9 +20,8 @@ var _max_stockpile: int = Balance.new().max_stockpile
 
 
 func _ready() -> void:
-	var balance := Balance.new()
-	_cannon_ring.show_range(balance.port_cannon_range, CANNON_COLOR)
-	_repair_ring.show_range(balance.port_repair_range, REPAIR_COLOR)
+	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
+	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 
 
 ## Le danger d'un port ennemi se voit toujours ; les portées de ses propres
@@ -45,14 +45,21 @@ func show_stockpile(port: Port) -> void:
 		total += port.stock_of(goods)
 	for index: int in _crates.size():
 		(_crates[index] as Node3D).visible = index < total
-	_stock.show_stock(port, _max_stockpile)
-	var next: int = port.next_goods(_max_stockpile)
+	var limit: int = _balance.stockpile_limit(port.level)
+	_stock.show_stock(port, limit)
+	var next: int = port.next_goods(limit)
 	_label.text = "Stock plein"
 	if next != Goods.NONE:
 		_label.text = "%s dans %s" % [
 			GoodsNames.NAMES[next], Countdown.text(port.production_time_left)
 		]
 	_label.visible = true
+
+
+## Comme pour les navires, le niveau 1 ne s'affiche pas.
+func show_level(level: int) -> void:
+	_level_label.visible = level > 1
+	_level_label.text = "Niv. %d" % level
 
 
 func show_construction(port: Port) -> void:

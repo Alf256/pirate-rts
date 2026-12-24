@@ -5,6 +5,9 @@ var id: int
 var owner_id: int
 ## Sur la côte : un navire s'arrête au large, à portée de chargement.
 var position: Vector2
+## Connue du propriétaire seul. Le niveau, à partir de 1, est visible par tous.
+var experience: int = 0
+var level: int = 1
 ## Ressources des gisements à portée, dans l'ordre de `Goods`.
 var harvestable: Array[int] = []
 ## Cargaisons en attente, par ressource.
@@ -51,10 +54,18 @@ func is_building() -> bool:
 	return build_time_left > 0.0
 
 
-## Un adversaire voit le port, pas son stock ni sa construction.
+func gain_experience(balance: Balance) -> void:
+	experience += 1
+	level = Balance.level_for(experience, balance.port_level_experience)
+
+
+## Un adversaire voit le port et son niveau, pas son stock ni sa construction.
 func to_dict(for_owner: bool) -> Dictionary:
-	var data: Dictionary = {"id": id, "owner_id": owner_id, "position": position}
+	var data: Dictionary = {
+		"id": id, "owner_id": owner_id, "position": position, "level": level
+	}
 	if for_owner:
+		data["experience"] = experience
 		data["harvestable"] = PackedInt64Array(harvestable)
 		data["stockpile"] = stockpile.duplicate()
 		data["production_time_left"] = production_time_left
@@ -67,6 +78,8 @@ static func from_dict(data: Dictionary) -> Port:
 	port.id = data["id"]
 	port.owner_id = data["owner_id"]
 	port.position = data["position"]
+	port.level = data["level"]
+	port.experience = data.get("experience", 0)
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.production_time_left = data.get("production_time_left", 0.0)

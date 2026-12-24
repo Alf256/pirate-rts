@@ -127,7 +127,7 @@ func _wait_for(view: PlayerView, port: Port, goods: int) -> float:
 	if missing <= 0:
 		return 0.0
 	# Le port sert d'abord ce qu'il a le moins : une autre ressource peut passer avant.
-	if port.next_goods(_balance.max_stockpile) != goods:
+	if port.next_goods(_balance.stockpile_limit(port.level)) != goods:
 		missing += 1
 	return port.production_time_left + (missing - 1) * _balance.cargo_production_time
 

@@ -32,6 +32,10 @@ func icon_for(goods: int) -> GoodsIcon:
 	return _icons.get(goods)
 
 
+func count_for(goods: int) -> Label3D:
+	return _counts.get(goods)
+
+
 func _add_goods(goods: int) -> void:
 	var icon := GoodsIcon.new(0.0, ICON_SIZE)
 	icon.show_goods(goods)
