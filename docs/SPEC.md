@@ -52,6 +52,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Ordres de RTS : clic pour se déplacer ou attaquer.
 - Un navire porte au plus une cargaison et un explorateur.
 - Une cargaison à bord réduit la vitesse de 25 %.
+- Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire voient son nom. Un navire capturé garde le sien.
 
 ### Europe
 

@@ -1,0 +1,93 @@
+extends GdUnitTestSuite
+## Nom donné à chaque navire, et changement par son propriétaire.
+
+const FRENCH_ID: int = 1
+const PIRATE_ID: int = 2
+
+var _balance: Balance
+var _simulation: Simulation
+
+
+func before_test() -> void:
+	_balance = Balance.new()
+	_simulation = Simulation.new(MatchConfig.create(
+		[Faction.FRENCH, Faction.PIRATE],
+		[Vector2.ZERO, Vector2(6, 0)],
+		_balance.target_score,
+		SeaMap.open_sea(),
+		[Vector2(-900, 0), Vector2(900, 0)]
+	), _balance)
+
+
+func test_new_ships_get_distinct_names_of_their_faction() -> void:
+	for faction: int in ShipNames.BY_FACTION:
+		var state := Match.new(_balance, _balance.target_score)
+		state.add_player(1, faction)
+		var names: Array = ShipNames.BY_FACTION[faction]
+		var given: Dictionary[String, bool] = {}
+		for _index: int in names.size():
+			given[state.add_ship(1, Vector2.ZERO).ship_name] = true
+		assert_array(given.keys()).contains_exactly_in_any_order(names)
+		# Liste épuisée : un nom sert deux fois plutôt que de manquer.
+		assert_array(names).contains([state.add_ship(1, Vector2.ZERO).ship_name])
+		for ship_name: String in names:
+			assert_int(ship_name.length()).is_between(1, _balance.ship_name_max_length)
+
+
+func test_owner_renames_a_ship_for_everyone_who_sees_it() -> void:
+	assert_str(_rename(FRENCH_ID, "  L'Écume d'Or ")).is_empty()
+	assert_str(_name_seen_by(FRENCH_ID)).is_equal("L'Écume d'Or")
+	assert_str(_name_seen_by(PIRATE_ID)).is_equal("L'Écume d'Or")
+
+
+func test_renaming_does_not_stop_the_ship() -> void:
+	_simulation.submit(FRENCH_ID, MovementSystem.move_order([1], Vector2(300, 0)))
+	_rename(FRENCH_ID, "Neuf")
+	assert_bool(_simulation.view_for(FRENCH_ID).ships[1].has_destination).is_true()
+
+
+func test_invalid_names_are_refused_with_a_reason(
+	text: String, reason: String, _test_parameters := [
+		["", "vide"], ["   ", "vide"], ["\u200b\n\t", "vide"], ["\u00a0", "vide"],
+		["123456789012345678901", "20"],
+	]
+) -> void:
+	var before: String = _name_seen_by(FRENCH_ID)
+	assert_str(_rename(FRENCH_ID, text)).contains(reason)
+	assert_str(_name_seen_by(FRENCH_ID)).is_equal(before)
+
+
+func test_longest_name_is_accepted_and_invisible_characters_are_removed() -> void:
+	var longest: String = "é".repeat(_balance.ship_name_max_length)
+	assert_str(_rename(FRENCH_ID, longest)).is_empty()
+	assert_str(_name_seen_by(PIRATE_ID)).is_equal(longest)
+	_rename(FRENCH_ID, "La\n Mou\u202eette")
+	assert_str(_name_seen_by(PIRATE_ID)).is_equal("La Mouette")
+
+
+func test_another_player_cannot_rename_the_ship() -> void:
+	assert_str(_rename(PIRATE_ID, "Volé")).is_not_empty()
+	assert_str(_name_seen_by(FRENCH_ID)).is_not_equal("Volé")
+
+
+func test_captured_ship_keeps_its_name_and_obeys_its_new_owner() -> void:
+	_balance.broadside_damage = 0.0
+	_rename(FRENCH_ID, "Fidèle")
+	_simulation._state.ships[1].hull = _balance.max_hull * _balance.boarding_hull_ratio - 1.0
+	_simulation.submit(PIRATE_ID, BoardingSystem.board_order([2], 1))
+	_simulation.advance(_balance.boarding_time + 2.0)
+	assert_int(_simulation.view_for(PIRATE_ID).own_ships().size()).is_equal(2)
+	assert_str(_name_seen_by(PIRATE_ID)).is_equal("Fidèle")
+	assert_str(_rename(PIRATE_ID, "Butin")).is_empty()
+	assert_str(_name_seen_by(PIRATE_ID)).is_equal("Butin")
+	assert_str(_rename(FRENCH_ID, "À moi")).is_not_empty()
+
+
+func _rename(player_id: int, text: String) -> String:
+	# Comme par le réseau.
+	var data: Dictionary = NamingSystem.rename_order(1, text).to_dict()
+	return _simulation.submit(player_id, Order.from_dict(data))
+
+
+func _name_seen_by(player_id: int) -> String:
+	return PlayerView.from_dict(_simulation.view_for(player_id).to_dict()).ships[1].ship_name

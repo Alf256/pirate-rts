@@ -19,6 +19,7 @@ var _shown_time: float = 0.0
 @onready var _wake: Wake = $Wake
 @onready var _cargo: Node3D = $Cargo
 @onready var _explorer: Node3D = $Explorer
+@onready var _name_label: Label3D = $NameLabel
 @onready var _hull_bar: HullBar = $HullBar
 @onready var _boarding_bar: MeshInstance3D = $BoardingBar
 @onready var _repair_label: Label3D = $RepairLabel
@@ -35,6 +36,10 @@ func set_faction(faction: int) -> void:
 		_model.queue_free()
 	_model = FactionModels.create(FactionModels.SHIPS[faction])
 	add_child(_model)
+
+
+func show_name(ship_name: String) -> void:
+	_name_label.text = ship_name
 
 
 func show_hull(hull: float) -> void:

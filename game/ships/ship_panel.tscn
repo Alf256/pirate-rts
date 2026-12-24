@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/ships/ship_panel.gd" id="1"]
+
+[node name="ShipPanel" type="PanelContainer"]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -52.0
+offset_right = 332.0
+offset_bottom = -12.0
+grow_vertical = 0
+script = ExtResource("1")
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Name" type="LineEdit" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Nom du navire"
+context_menu_enabled = false
+
+[node name="Rename" type="Button" parent="Content"]
+layout_mode = 2
+focus_mode = 0
+text = "Renommer"

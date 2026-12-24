@@ -85,7 +85,10 @@ func _pan(screen_offset: Vector2) -> void:
 	look_at_map(_center + right * screen_offset.x + down * screen_offset.y / foreshortening)
 
 
+## Écrire un texte ne déplace pas la caméra.
 func _keyboard_direction() -> Vector2:
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return Vector2.ZERO
 	return Vector2(
 		_any_pressed(RIGHT_KEYS) - _any_pressed(LEFT_KEYS),
 		_any_pressed(DOWN_KEYS) - _any_pressed(UP_KEYS)
