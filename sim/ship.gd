@@ -17,6 +17,8 @@ var route: Array[Vector2] = []
 var route_destination: Vector2
 ## Navire à attaquer, ou 0.
 var attack_target_id: int = 0
+## Port où charger une cargaison, ou 0.
+var loading_port_id: int = 0
 ## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
@@ -24,6 +26,13 @@ var starboard_reload: float = 0.0
 
 func forward() -> Vector2:
 	return Vector2.from_angle(heading)
+
+
+## À appeler avant de donner un nouvel ordre au navire.
+func cancel_orders() -> void:
+	has_destination = false
+	attack_target_id = 0
+	loading_port_id = 0
 
 
 ## Direction du flanc gauche. Le flanc droit est à l'opposé.
@@ -53,6 +62,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["destination"] = destination
 	if for_owner and attack_target_id != 0:
 		data["attack_target_id"] = attack_target_id
+	if for_owner and loading_port_id != 0:
+		data["loading_port_id"] = loading_port_id
 	return data
 
 
@@ -69,4 +80,5 @@ static func from_dict(data: Dictionary) -> Ship:
 	if ship.has_destination:
 		ship.destination = data["destination"]
 	ship.attack_target_id = data.get("attack_target_id", 0)
+	ship.loading_port_id = data.get("loading_port_id", 0)
 	return ship

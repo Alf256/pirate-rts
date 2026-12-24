@@ -32,6 +32,7 @@ func show_view(view: PlayerView) -> void:
 		else:
 			_nodes[ship.id].add_sample(view.time, ship)
 		_nodes[ship.id].show_hull(ship.hull)
+		_nodes[ship.id].show_cargo(ship.has_cargo)
 		if _owners.get(ship.id) != ship.owner_id:
 			_owners[ship.id] = ship.owner_id
 			_nodes[ship.id].set_faction(view.players[ship.owner_id].faction)

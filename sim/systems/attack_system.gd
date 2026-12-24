@@ -33,7 +33,9 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
-		state.ships[ship_id].attack_target_id = order.target_id
+		var ship: Ship = state.ships[ship_id]
+		ship.cancel_orders()
+		ship.attack_target_id = order.target_id
 
 
 func tick(state: Match, _delta: float) -> void:

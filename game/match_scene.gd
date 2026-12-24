@@ -11,6 +11,7 @@ var _camera_placed: bool = false
 @onready var _orders: OrderInput = $OrderInput
 @onready var _map_display: MapDisplay = $MapDisplay
 @onready var _selection: Selection = $Interface/Selection
+@onready var _ports: PortDisplay = $PortDisplay
 @onready var _combat: CombatDisplay = $CombatDisplay
 
 
@@ -32,6 +33,7 @@ func _ready() -> void:
 
 func _on_view_received(view: PlayerView) -> void:
 	_fleet.show_view(view)
+	_ports.show_view(view)
 	_selection.show_view(view)
 	_orders.show_view(view)
 	if not _camera_placed and not view.own_ships().is_empty():

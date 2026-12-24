@@ -71,6 +71,23 @@ func test_camera_zooms_within_its_limits_and_stays_on_the_map() -> void:
 	assert_vector(_camera.center()).is_equal(Vector2(bounds.end.x, bounds.position.y))
 
 
+func test_keyboard_moves_the_camera(
+	key: Key, direction: Vector2, _test_parameters := [
+		[KEY_W, Vector2(-1, -1)], [KEY_UP, Vector2(-1, -1)],
+		[KEY_S, Vector2(1, 1)], [KEY_DOWN, Vector2(1, 1)],
+		[KEY_A, Vector2(-1, 1)], [KEY_LEFT, Vector2(-1, 1)],
+		[KEY_D, Vector2(1, -1)], [KEY_RIGHT, Vector2(1, -1)],
+	]
+) -> void:
+	await _host_alone()
+	var before: Vector2 = _camera.center()
+	_hold(key, true)
+	await await_millis(200)
+	_hold(key, false)
+	var moved: Vector2 = _camera.center() - before
+	assert_float(moved.normalized().dot(direction.normalized())).is_greater(0.99)
+
+
 func test_dragging_the_middle_button_moves_the_map_with_the_pointer() -> void:
 	await _host_alone()
 	var grabbed: Vector2 = MapSpace.under_pointer(_camera, Vector2(600, 300))
@@ -85,6 +102,13 @@ func test_dragging_the_middle_button_moves_the_map_with_the_pointer() -> void:
 
 func _press(button_name: String) -> void:
 	(_runner.find_child(button_name, true, false) as Button).pressed.emit()
+
+
+func _hold(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
 
 
 func _on_screen(point: Vector3) -> Vector2:

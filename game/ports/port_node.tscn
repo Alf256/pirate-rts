@@ -1,0 +1,100 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://game/ports/port_node.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/ports/crates.tscn" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.4, 0.26, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.72, 0.64, 0.5, 1)
+
+[sub_resource type="CylinderMesh" id="quay"]
+material = SubResource("wood")
+top_radius = 9.0
+bottom_radius = 9.0
+height = 5.0
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="house"]
+material = SubResource("wall")
+size = Vector3(6, 3.5, 4.5)
+
+[sub_resource type="PrismMesh" id="house_roof"]
+size = Vector3(5.2, 2.4, 6.6)
+
+[sub_resource type="CylinderMesh" id="tower"]
+material = SubResource("wall")
+top_radius = 1.5
+bottom_radius = 1.8
+height = 8.0
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="tower_roof"]
+top_radius = 0.0
+bottom_radius = 2.3
+height = 2.6
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="pole"]
+material = SubResource("wood")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 5.0
+
+[sub_resource type="BoxMesh" id="flag"]
+size = Vector3(3.4, 2, 0.15)
+
+[node name="PortNode" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Quay" type="MeshInstance3D" parent="."]
+mesh = SubResource("quay")
+
+[node name="House" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 4.2, -4)
+mesh = SubResource("house")
+
+[node name="HouseRoof" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 7.1, -4)
+mesh = SubResource("house_roof")
+
+[node name="Tower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6.5, -2)
+mesh = SubResource("tower")
+
+[node name="TowerRoof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 11.8, -2)
+mesh = SubResource("tower_roof")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 15, -2)
+mesh = SubResource("pole")
+
+[node name="Flag" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707, 0, 0.707, 0, 1, 0, -0.707, 0, 0.707, -3.3, 16.4, -3.2)
+mesh = SubResource("flag")
+
+[node name="Crates" type="Node3D" parent="."]
+
+[node name="First" parent="Crates" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.5, 4)
+visible = false
+
+[node name="Second" parent="Crates" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.5, 4)
+visible = false
+
+[node name="Third" parent="Crates" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.5, 4)
+visible = false
+
+[node name="Label" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 27, 0)
+pixel_size = 0.06
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.94, 0.78, 1)
+font_size = 56
+outline_size = 14
