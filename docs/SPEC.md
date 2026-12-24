@@ -66,6 +66,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Au chargement, le joueur choisit la ressource. L'or, les fourrures et le rhum s'exportent et rapportent autant. Le bois ne s'exporte pas : il sert à construire.
 - Tout le monde voit ce que porte un navire en vue.
 - Une cargaison à bord réduit la vitesse de 25 %.
+- Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire voient son nom. Un navire capturé garde le sien.
 - Un navire gagne 1 point d'expérience par cargaison exportée, par navire coulé et par navire abordé. Niveau 2 à 2 points, niveau 3 à 5 points : 10 % de vitesse en plus à chaque niveau.
 - Le tir fatal d'un navire lui donne le point ; celui d'un port n'en donne à personne.
 - Tous voient le niveau d'un navire, son propriétaire voit aussi son expérience. Il les garde en Europe et s'il est capturé.
