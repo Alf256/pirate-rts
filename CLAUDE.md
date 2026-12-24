@@ -13,6 +13,7 @@ Elles installent la bonne version de Godot au premier appel (Linux, ou Windows a
 - Tests : `scripts/test.sh`, ou une partie avec `scripts/test.sh test/sim/movement_test.gd`
 - Jeu : `scripts/play.sh`
 - Éditeur : `scripts/play.sh --editor`
+- Fichier Windows : la CI le produit à chaque fusion dans `main`. `scripts/export_windows.sh` télécharge 1,4 Go, à éviter en local.
 
 Version de Godot : `scripts/godot.sh`. GdUnit4 6.2.3 est copié dans `addons/gdUnit4`, à ne pas modifier.
 

@@ -13,6 +13,7 @@ signal join_cancelled
 
 
 func _ready() -> void:
+	%Version.text = "Version %s" % GameVersion.current()
 	_host_button.pressed.connect(host_requested.emit)
 	_join_button.pressed.connect(_request_join)
 	_address.text_submitted.connect(func(_text: String) -> void: _request_join())
