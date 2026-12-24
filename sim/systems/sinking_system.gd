@@ -1,6 +1,7 @@
 class_name SinkingSystem
 extends GameSystem
 ## Retire les navires sans coque, avec leur cargaison et leur explorateur.
+## Le navire qui a porté le coup fatal gagne de l'expérience.
 ## Passe après tous les tirs : deux navires peuvent se couler au même instant.
 
 const SUNK: StringName = &"ship_sunk"
@@ -20,4 +21,7 @@ func tick(state: Match, _delta: float) -> void:
 			"heading": ship.heading,
 		}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
 	for ship: Ship in sunk:
+		var winner: Ship = state.ships.get(ship.sunk_by_id)
+		if winner != null:
+			winner.gain_experience(state.balance)
 		state.ships.erase(ship.id)

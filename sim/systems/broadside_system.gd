@@ -28,7 +28,10 @@ func _work_flank(state: Match, ship: Ship, flank: Vector2, reload: float) -> flo
 	var target: Ship = _target_for(state, ship, flank)
 	if target == null:
 		return 0.0
+	var was_afloat: bool = target.hull > 0.0
 	target.hull -= state.balance.broadside_damage
+	if was_afloat and target.hull <= 0.0:
+		target.sunk_by_id = ship.id
 	state.emit_event(MatchEvent.create(FIRED, {
 		"ship_id": ship.id,
 		"target_id": target.id,

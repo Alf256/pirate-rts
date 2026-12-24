@@ -49,3 +49,15 @@ modulate = Color(0.6, 0.85, 1, 1)
 text = "Secours"
 font_size = 44
 outline_size = 12
+
+[node name="LevelLabel" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, 0)
+pixel_size = 0.06
+offset = Vector2(-120, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.86, 0.4, 1)
+text = "Niv. 2"
+font_size = 40
+outline_size = 12

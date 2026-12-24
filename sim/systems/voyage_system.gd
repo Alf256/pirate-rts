@@ -48,6 +48,7 @@ func _can_leave(state: Match, ship: Ship) -> bool:
 
 func _leave(state: Match, ship: Ship) -> void:
 	state.add_score(ship.owner_id, state.balance.export_points)
+	ship.gain_experience(state.balance)
 	ship.has_cargo = false
 	ship.cancel_orders()
 	ship.route.clear()
