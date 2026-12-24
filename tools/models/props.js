@@ -1,36 +1,17 @@
 import * as THREE from 'three';
 import { clothRegion, fitUv, grid } from './builder.js';
+import { scan } from './scans.js';
 import { lump, random } from './shared.js';
 
 /** Petits objets posés dans les ports, en mètres de maquette. */
 
+/** Caisse de `size` de côté, un peu plus longue que large. */
 export function crate(b, x, y, z, size, turn = 0) {
-  b.at(x, y, z, turn, () => {
-    const half = size / 2;
-    b.box('planks', [size, size, size], 0, half, 0);
-    // Cadre cloué sur les deux faces qu'on voit et sur le dessus.
-    const edge = size * 0.13;
-    for (const side of [-1, 1]) {
-      b.box('darkPlanks', [size + 0.04, edge, size + 0.04], 0, half + side * (half - edge / 2), 0);
-      for (const other of [-1, 1]) {
-        b.box('darkPlanks', [edge, size, edge], side * (half - edge / 2 + 0.02), half, other * (half - edge / 2 + 0.02));
-      }
-    }
-    b.beam('darkPlanks', [-half * 0.7, edge, half + 0.01], [half * 0.7, size - edge, half + 0.01], edge * 0.9, 0.03);
-    b.beam('darkPlanks', [half + 0.01, edge, half * 0.7], [half + 0.01, size - edge, -half * 0.7], 0.03, edge * 0.9);
-  });
+  scan(b, 'crate', x, y, z, turn, [size / 0.52, size / 0.47, (size * 1.3) / 1.16]);
 }
 
-/** Tonneau ventru, cerclé de fer. */
 export function barrel(b, x, y, z, size = 1) {
-  const profile = [[0.165, 0], [0.205, 0.13], [0.215, 0.27], [0.205, 0.41], [0.165, 0.54]];
-  for (let i = 0; i + 1 < profile.length; i++) {
-    const [[low, from], [high, to]] = [profile[i], profile[i + 1]];
-    b.cylinder('planks', [high * size, low * size, (to - from) * size, 9], x, y + ((from + to) / 2) * size, z);
-  }
-  for (const [radius, height] of [[0.19, 0.08], [0.218, 0.2], [0.218, 0.34], [0.19, 0.46]]) {
-    b.cylinder('iron', [radius * size, radius * size, 0.035 * size, 9], x, y + height * size, z);
-  }
+  scan(b, 'barrel', x, y, z, x * 7 + z * 3, 0.6 * size);
 }
 
 export function sack(b, x, y, z, turn = 0, size = 1) {
@@ -55,11 +36,10 @@ export function coil(b, x, y, z, size = 1) {
   });
 }
 
+/** Lanterne allumée, centrée sur le point donné. */
 export function lantern(b, x, y, z) {
-  b.box('iron', [0.13, 0.025, 0.13], x, y - 0.09, z);
-  b.box('glow', [0.1, 0.16, 0.1], x, y, z);
-  for (const [i, k] of [[-1, -1], [1, 1], [-1, 1], [1, -1]]) b.box('iron', [0.02, 0.17, 0.02], x + i * 0.055, y, z + k * 0.055);
-  b.add('iron', new THREE.ConeGeometry(0.12, 0.09, 4, 1, false, Math.PI / 4), x, y + 0.125, z);
+  b.box('glow', [0.09, 0.15, 0.09], x, y, z);
+  scan(b, 'lantern', x, y - 0.11, z, 0, 0.62);
 }
 
 /** Réverbère de quai. */
@@ -75,22 +55,7 @@ export function lampPost(b, x, y, z, turn = 0) {
 
 /** Canon sur son affût, la gueule vers +X. */
 export function cannon(b, x, y, z, turn = 0) {
-  b.at(x, y, z, turn, () => {
-    for (const side of [-1, 1]) {
-      b.box('darkPlanks', [0.62, 0.14, 0.07], -0.08, 0.2, side * 0.15);
-      b.box('darkPlanks', [0.36, 0.12, 0.07], -0.18, 0.31, side * 0.15);
-      for (const wheel of [-0.3, 0.16]) {
-        b.cylinder('planks', [0.1, 0.1, 0.06, 8], wheel, 0.1, side * 0.22, Math.PI / 2);
-      }
-    }
-    b.tilted([0, 0.4, 0], [0, 0, 0.06], () => {
-      b.cylinder('iron', [0.085, 0.125, 0.95, 9], 0.14, 0, 0, 0, 0, -Math.PI / 2);
-      for (const [place, radius] of [[-0.3, 0.14], [0.02, 0.122], [0.6, 0.115]]) {
-        b.cylinder('iron', [radius, radius, 0.06, 9], place, 0, 0, 0, 0, -Math.PI / 2);
-      }
-      b.add('iron', new THREE.SphereGeometry(0.055, 6, 4), -0.4, 0, 0);
-    });
-  });
+  scan(b, 'cannon', x, y, z, turn + Math.PI / 2, 0.52);
 }
 
 export function cannonballs(b, x, y, z) {

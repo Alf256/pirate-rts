@@ -41,6 +41,34 @@ func test_the_pier_points_to_the_sea() -> void:
 	assert_float(body.global_basis.x.normalized().dot(Vector3.RIGHT)).is_greater(0.99)
 
 
+## Une matière oubliée s'afficherait en blanc.
+func test_every_part_of_a_port_or_building_has_a_shared_material() -> void:
+	var scenes: Array = FactionModels.PORTS.values() + [
+		FactionModels.PORT_SITE, FactionModels.BUILDING_SITE,
+	]
+	for models: Dictionary in FactionModels.BUILDINGS.values():
+		scenes.append_array(models.values())
+	for houses: Array in FactionModels.HOUSES.values():
+		scenes.append_array(houses)
+	for scene: PackedScene in scenes:
+		var model: Node3D = auto_free(FactionModels.create(scene))
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			assert_object(part.material_override).override_failure_message(
+				"%s : pas de matière pour %s" % [scene.resource_path, part.name]
+			).is_not_null()
+
+
+func test_each_fort_has_its_own_stone_and_pirates_keep_their_wood() -> void:
+	var stones: Dictionary[Material, bool] = {}
+	for faction: int in FactionModels.PORTS:
+		var model: Node3D = auto_free(FactionModels.create(FactionModels.PORTS[faction]))
+		var forts: Array[Node] = model.find_children("fort_*", "MeshInstance3D", true, false)
+		assert_int(forts.size()).is_equal(0 if faction == Faction.PIRATE else 1)
+		for fort: MeshInstance3D in forts:
+			stones[fort.material_override] = true
+	assert_int(stones.size()).is_equal(3)
+
+
 ## Fichiers des formes affichées.
 func _look(model: Node3D) -> String:
 	var paths: Array[String] = []

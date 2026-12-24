@@ -1,6 +1,6 @@
 # Modèles et textures du jeu
 
-Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf les coques, les gréements et les textures des navires. Ils viennent de quatre modèles historiques de [Poly Haven](https://polyhaven.com), libres de droits ([CC0](https://polyhaven.com/license)) : aucune licence à suivre.
+Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf les navires, les forts, les pontons et les objets des quais. Ils viennent de [Poly Haven](https://polyhaven.com), libres de droits ([CC0](https://polyhaven.com/license)) : aucune licence à suivre.
 
 | Civilisation | Modèle d'origine |
 |---|---|
@@ -11,8 +11,20 @@ Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf
 
 Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran pour le gréement de la pinasse.
 
+| Décor des ports | Modèle d'origine | Auteurs |
+|---|---|---|
+| Tour, rempart | [Modular Fort 01](https://polyhaven.com/a/modular_fort_01) | Rico Cilliers |
+| Porte du rempart | [Large Castle Door](https://polyhaven.com/a/large_castle_door), ou [Large Iron Gate](https://polyhaven.com/a/large_iron_gate) chez les Français | Tina, Josh Dean |
+| Ponton | [Modular Wooden Pier](https://polyhaven.com/a/modular_wooden_pier) | Rico Cilliers |
+| Canon | [Cannon 01](https://polyhaven.com/a/cannon_01) | Yann Kervran, James Ray Cock |
+| Coffre | [Treasure Chest](https://polyhaven.com/a/treasure_chest) | Rico Cilliers |
+| Tonneau, seau, lanterne | [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01), [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01), [Wooden Lantern 01](https://polyhaven.com/a/wooden_lantern_01) | James Ray Cock |
+| Caisses | [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01), [Wooden Crate 02](https://polyhaven.com/a/wooden_crate_02) | James Ray Cock, Jurita Burger |
+| Panier | [Wicker Basket 01](https://polyhaven.com/a/wicker_basket_01) | Kuutti Siitonen |
+
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
 - **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `ships.js` y pose voiles, pavillons, canons et marins. `ship.gdshader` repeint les moulures rouges d'origine aux couleurs de chaque civilisation.
+- **Forts, pontons et objets des quais** (`fort.jpg`, `goods.jpg` et leurs reliefs) : `scans.js` allège les modèles d'origine et range leurs images dans deux images communes. Les matériaux `fort_*.tres` donnent à chaque civilisation sa couleur de pierre.
 - **Textures des ports et des étoffes** (`assets/models/atlas.jpg`, son relief `atlas_normal.jpg`, et `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
 - **Feuillages** (`assets/models/foliage.png`) : peints par `foliage.js` à chaque `npm run build`, partagés par toutes les plantes.
 - **Sols** (`assets/world/ground.webp`) : `python3 tools/models/ground_textures.py`, six images empilées : sable, herbe, sous-bois, herbe sèche, roche, terre. L'ordre est celui de `island.gdshader`.
@@ -24,7 +36,9 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `deposits.js` | Gisements, et la souche qui marque un terrain libre |
 | `ships.js` | Un navire par civilisation ; l'avant regarde +X |
-| `sources.js`, `historic.js` | Navires de Poly Haven : téléchargement, lecture et allègement |
+| `sources.js` | Téléchargement des modèles de Poly Haven |
+| `historic.js` | Navires de Poly Haven : lecture et allègement, qui sert aussi aux autres modèles |
+| `scans.js` | Fort, ponton et objets de Poly Haven ; `scan` et `fortPiece` les posent dans un modèle |
 | `ports.js` | Un port par civilisation et l'emplacement libre ; le ponton regarde +X |
 | `buildings.js` | Entrepôt, chantier naval, tour et maisons de chaque civilisation, et l'échafaudage d'une construction |
 | `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |

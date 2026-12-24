@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fetchShips } from './sources.js';
+import { fetchModels } from './sources.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = import.meta.dirname;
@@ -32,7 +32,7 @@ const server = http.createServer((request, response) => {
 }).listen(0);
 
 fs.mkdirSync(output, { recursive: true });
-await fetchShips(path.join(root, 'sources'));
+await fetchModels(path.join(root, 'sources'));
 const browser = await chromium.launch();
 const page = await browser.newPage();
 page.on('pageerror', (error) => console.error(error.message));
@@ -42,6 +42,7 @@ await page.waitForFunction(() => window.models, null, { timeout: 15000 });
 // Les voiles et les feuillages ont besoin de transparence.
 for (const [name, extension] of [
   ['atlas', 'jpg'], ['atlas_normal', 'jpg'], ['cloth', 'png'], ['foliage', 'png'],
+  ['fort', 'jpg'], ['fort_normal', 'jpg'], ['goods', 'jpg'], ['goods_normal', 'jpg'],
   ...(wanted.length && !wanted.some((name) => name.startsWith('ship_')) ? [] : [
     ['galleon', 'jpg'], ['galleon_normal', 'jpg'], ['galleon_rigging', 'jpg'],
     ['pinnace', 'jpg'], ['pinnace_normal', 'jpg'], ['pinnace_rigging', 'jpg'],

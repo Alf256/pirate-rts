@@ -5,6 +5,7 @@ import {
   rowboat, sacks, shrub, stall, tent,
 } from './props.js';
 import { dome, hipRoof } from './roofs.js';
+import { fortPiece, scan } from './scans.js';
 import { random } from './shared.js';
 import { tower } from './towers.js';
 import { fishRack, netHeap, sign } from './yards.js';
@@ -16,6 +17,8 @@ const PIER = 1;
 /** Quai : du côté des terres au bord de l'eau, puis demi-largeur. */
 const [BACK, FRONT, HALF] = [-6.3, 1.7, 5.7];
 const TOWARDS_SEA = Math.PI / 2;
+/** Place de la porte dans le rempart. */
+const GATE = -1.75;
 
 /** Soubassement, dallage, bordures et pontons d'accostage. */
 export function quay(b, style, [back, front, half], { hasFenders = true } = {}) {
@@ -56,29 +59,12 @@ export function quay(b, style, [back, front, half], { hasFenders = true } = {}) 
   }
 }
 
+/** Ponton de bois en L : deux travées et demie vers le large, puis une le long du bord. */
 function pier(b, style) {
-  const { range } = random(17);
+  for (const [kind, x, z, turn] of [['pier_2', 2.55, 0, 1], ['pier_3', 4.75, 0, 1], ['pier_2', 6.15, 0, 1], ['pier_3', 6.2, 2.02, 0]]) {
+    scan(b, kind, x, PIER + 0.03, z, turn * TOWARDS_SEA, 0.78);
+  }
   const wood = style.faction === 'pirate' ? 'greyPlanks' : 'planks';
-  for (let i = 0; i < 17; i++) {
-    b.box(wood, [0.29, 0.09, range(1.85, 1.98)], 1.95 + i * 0.31, PIER + range(-0.015, 0.015), 0, 0, range(-0.02, 0.02));
-  }
-  for (let i = 0; i < 8; i++) {
-    b.box(wood, [range(1.5, 1.6), 0.09, 0.29], 6.18, PIER + range(-0.015, 0.015), 1.12 + i * 0.31, 0, range(-0.02, 0.02));
-  }
-  for (const z of [-0.75, 0.75]) b.box('darkPlanks', [5.3, 0.16, 0.14], 4.4, PIER - 0.13, z);
-  for (const x of [5.55, 6.8]) b.box('darkPlanks', [0.14, 0.16, 2.6], x, PIER - 0.13, 2.2);
-  const posts = [[2.6, 0.98], [2.6, -0.98], [4, 0.98], [4, -0.98], [5.4, -0.98], [7, -0.98],
-    [5.42, 1.7], [5.42, 3.6], [7, 1.2], [7, 3.6]];
-  for (const [x, z] of posts) {
-    const height = range(2.9, 3.4);
-    b.cylinder('darkPlanks', [0.11, 0.135, height, 7], x, PIER + 0.38 - height / 2, z);
-    b.cylinder('rope', [0.135, 0.135, 0.13, 7], x, PIER + 0.17, z);
-  }
-  // Croix de renfort sous le tablier.
-  for (const [from, to] of [[2.6, 4], [4, 5.4], [5.4, 7]]) {
-    b.beam('darkPlanks', [from, 0.7, -1], [to, -0.3, -1], 0.08);
-    b.beam('darkPlanks', [to, 0.7, -1], [from, -0.3, -1], 0.08);
-  }
   for (let i = 0; i < 3; i++) b.box(wood, [0.32, 0.1, 1.5], 1.6 + i * 0.24, GROUND - 0.12 - i * 0.18, 0);
   barrel(b, 6.68, PIER + 0.05, 3.2);
   barrel(b, 6.3, PIER + 0.05, 3.35);
@@ -147,6 +133,23 @@ function cupola(b, style, y) {
   dome(b, style.roof, 0, y + 0.72, 0, 0.42);
 }
 
+/** Rempart du côté des terres et sur les flancs, percé d'une porte. */
+function rampart(b, style) {
+  const [size, x, base] = [0.2, BACK - 0.05, GROUND - 0.32];
+  const wall = (kind, at, z, turn) => fortPiece(b, style, kind, at, base, z, turn, size);
+  wall('wall_thin_gate_01', x, GATE, Math.PI);
+  for (const [kind, z] of [
+    ['wall_thin_straight_03', GATE + 1.48], ['wall_thin_straight_04', GATE - 1.48],
+    ['wall_thin_straight_01', GATE + 3.7], ['wall_thin_straight_04', GATE + 5.92], ['wall_thin_straight_03', GATE - 2.96],
+  ]) wall(kind, x, z, Math.PI);
+  for (const side of [-1, 1]) {
+    wall('wall_thin_straight_01', x + 1.4, side * (HALF + 0.05), side * TOWARDS_SEA);
+    fortPiece(b, style, 'tower_round', x, base, side * (HALF + 0.02), side, [0.1, 0.165, 0.1]);
+  }
+  // Porte de bois, ou grille chez les Français.
+  scan(b, style.faction === 'french' ? 'gate' : 'door', x, base + 0.05, GATE, TOWARDS_SEA, style.faction === 'french' ? 0.29 : 0.37);
+}
+
 const quarters = {
   english(b, style) {
     place(b, -4.75, 0.75, TOWARDS_SEA, () => house(b, style, { w: 3.9, d: 1.9, chimney: true, dormers: [-0.9], dress: 2, hasSign: true }));
@@ -211,6 +214,11 @@ function goodsOnQuay(b, style) {
   sacks(b, 0.95, y, -4.15, 0.3);
   sacks(b, -2.2, y, 2.3, 1.3);
   fishRack(b, -0.55, y, -4.95, 0.05);
+  scan(b, 'bucket', 0.35, y, -4.6, 0.4, 0.75);
+  scan(b, 'basket', 0.1, y, -5.35, 1.2, 1.1);
+  scan(b, 'basket', -1.05, y, 0.35, 0.3, 1.1);
+  scan(b, 'box', -0.95, y, -3.35, 1.1, 0.75);
+  scan(b, 'chest', -2.05, y, 3.05 - (style.faction === 'pirate' ? 5.2 : 0), 1.9, style.faction === 'pirate' ? 0.8 : 0.6);
   coil(b, 1.35, y + 0.04, -1.25);
   coil(b, 1.3, y + 0.04, 4.15, 0.9);
   planksPile(b, 0.75, y + 0.04, 5.1, 0.04, 1.4);
@@ -241,6 +249,7 @@ function port(faction) {
   const style = STYLES[faction];
   const b = new Builder();
   quay(b, style, [BACK, FRONT, HALF]);
+  if (faction !== 'pirate') rampart(b, style);
   quarters[faction](b, style);
   pier(b, style);
   goodsOnQuay(b, style);

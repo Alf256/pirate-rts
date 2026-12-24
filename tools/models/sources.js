@@ -1,11 +1,16 @@
-// Télécharge les navires de Poly Haven dans sources/, sans les versionner.
+// Télécharge les modèles de Poly Haven dans sources/, sans les versionner.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 /** Navires libres de droits (CC0) : https://polyhaven.com/license */
 export const HISTORIC_SHIPS = ['dutch_ship_large_01', 'dutch_ship_large_02', 'dutch_ship_medium', 'ship_pinnace'];
-const RESOLUTION = '2k';
+/** Fort, ponton et marchandises, sous la même licence. Plus petits à l'écran : images réduites. */
+export const SCANS = [
+  'modular_fort_01', 'modular_wooden_pier', 'large_castle_door', 'large_iron_gate', 'cannon_01', 'treasure_chest',
+  'wine_barrel_01', 'wooden_crate_01', 'wooden_crate_02', 'wooden_lantern_01', 'wooden_bucket_01', 'wicker_basket_01',
+];
+export const resolutionOf = (name) => (HISTORIC_SHIPS.includes(name) ? '2k' : '1k');
 /** Leurs voiles sont remplacées par celles des civilisations. */
 const isUseful = (file) => !file.includes('_sails_');
 
@@ -17,13 +22,13 @@ async function get(url) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-export async function fetchShips(folder) {
-  for (const name of HISTORIC_SHIPS) {
+export async function fetchModels(folder) {
+  for (const name of [...HISTORIC_SHIPS, ...SCANS]) {
     const target = path.join(folder, name);
     if (fs.existsSync(path.join(target, `${name}.gltf`))) continue;
     console.log(`Téléchargement de ${name}`);
     const files = JSON.parse(await get(`https://api.polyhaven.com/files/${name}`));
-    const { gltf } = files.gltf[RESOLUTION];
+    const { gltf } = files.gltf[resolutionOf(name)];
     const wanted = Object.entries(gltf.include).filter(([file]) => isUseful(file));
     // Le fichier principal en dernier : sa présence prouve que tout est là.
     for (const [file, { url, md5: expected }] of [...wanted, [`${name}.gltf`, gltf]]) {

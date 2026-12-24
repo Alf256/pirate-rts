@@ -90,8 +90,8 @@ export function thicken(part, isThin, amount) {
   return { ...part, position };
 }
 
-/** Garde la part `share` des triangles, sans abîmer la silhouette ni l'image. */
-export function lighten(part, share) {
+/** Garde la part `share` des triangles, sans abîmer la silhouette ni l'image de plus que `error`. */
+export function lighten(part, share, error = 0.02, flags = []) {
   const count = part.position.length / 3;
   const shades = new Float32Array(count * 5);
   for (let i = 0; i < count; i++) {
@@ -100,7 +100,7 @@ export function lighten(part, share) {
   }
   const target = Math.floor((part.index.length * share) / 3) * 3;
   const [index] = MeshoptSimplifier.simplifyWithAttributes(
-    part.index, part.position, 3, shades, 5, [0.35, 0.35, 0.35, 1.5, 1.5], null, target, 0.02,
+    part.index, part.position, 3, shades, 5, [0.35, 0.35, 0.35, 1.5, 1.5], null, target, error, flags,
   );
   return { ...part, index };
 }
@@ -136,21 +136,21 @@ export function toGeometry(parts) {
   return geometry;
 }
 
-async function pixels(name, part, map, size) {
+async function pixels({ model, part, resolution = '2k' }, map, [width, height]) {
   const image = new Image();
-  image.src = `/sources/${name}/textures/${name}_${part}_${map}_2k.jpg`;
+  image.src = `/sources/${model}/textures/${[model, part, map, resolution].filter(Boolean).join('_')}.jpg`;
   await image.decode();
-  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  context.drawImage(image, 0, 0, size, size);
+  context.drawImage(image, 0, 0, width, height);
   return { canvas, context };
 }
 
 /** Couleur d'une matière, assombrie dans les recoins. */
-async function colorOf(name, part, size) {
-  const [color, shade] = await Promise.all(['diff', 'arm'].map((map) => pixels(name, part, map, size)));
-  const image = color.context.getImageData(0, 0, size, size);
-  const { data } = shade.context.getImageData(0, 0, size, size);
+async function colorOf(source, [width, height]) {
+  const [color, shade] = await Promise.all(['diff', 'arm'].map((map) => pixels(source, map, [width, height])));
+  const image = color.context.getImageData(0, 0, width, height);
+  const { data } = shade.context.getImageData(0, 0, width, height);
   for (let i = 0; i < data.length; i += 4) {
     const light = 0.25 + (0.75 * data[i]) / 255;
     for (let k = 0; k < 3; k++) image.data[i + k] *= light;
@@ -159,13 +159,19 @@ async function colorOf(name, part, size) {
   return color.canvas;
 }
 
-/** Image commune à plusieurs pièces, chacune dans sa case [x, y, taille]. */
-export async function sheet(name, map, [width, height], cells) {
+/** Image commune à plusieurs matières { model, part, resolution, cell }, chacune dans sa case [x, y, largeur, hauteur]. */
+export async function sheetOf(map, [width, height], sources) {
   const canvas = Object.assign(document.createElement('canvas'), { width, height });
   const context = canvas.getContext('2d');
-  for (const [part, [x, y, size]] of Object.entries(cells)) {
-    const image = map === 'color' ? await colorOf(name, part, size) : (await pixels(name, part, 'nor_gl', size)).canvas;
+  for (const source of sources) {
+    const [x, y, ...size] = source.cell;
+    const image = map === 'color' ? await colorOf(source, size) : (await pixels(source, 'nor_gl', size)).canvas;
     context.drawImage(image, x, y);
   }
   return canvas;
 }
+
+/** Image des pièces d'un même navire, chacune dans sa case [x, y, taille]. */
+export const sheet = (model, map, size, cells) => sheetOf(map, size, Object.entries(cells).map(
+  ([part, [x, y, side]]) => ({ model, part, cell: [x, y, side, side] }),
+));
