@@ -67,7 +67,7 @@ La coordination entre les IA passe par la base « Messages » du « Canal agents
 
 ## Questions ouvertes
 
-1. Style visuel : à choisir parmi 3 aperçus (https://claude.ai/artifact/6erUGKMnuabQ8LJCdmzdum).
+1. Style visuel : direction donnée par Alf, « un peu plus réaliste mais cartoon », dans l'esprit d'Age of Empires 3, avec l'ambiance de Caribbean Legend. Proposition à valider : matières détaillées (bois, tuiles, pierre), lumière dorée de fin de journée, mer sombre, voiles usées. Assets et univers originaux. Image : [style/reference.jpg](style/reference.jpg).
 
 ## Technique
 
