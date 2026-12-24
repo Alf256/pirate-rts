@@ -1,7 +1,7 @@
 class_name AttackSystem
 extends GameSystem
-## Un navire qui attaque poursuit sa cible, puis tourne autour d'elle pour garder
-## un flanc de son côté. Il ne fait que choisir une destination : le déplacement
+## Un navire qui attaque poursuit sa cible, puis tourne autour d'elle, ou navigue
+## bord à bord si elle avance, pour garder un flanc de son côté. Il ne fait que choisir une destination : le déplacement
 ## et le tir restent à leurs systèmes.
 
 const ATTACK: StringName = &"attack"
@@ -11,6 +11,8 @@ const ATTACK: StringName = &"attack"
 const LEAD: float = 20.0
 ## Écart maximal avec le cercle. Au-delà, la cible sortirait de l'angle de tir.
 const MAX_CORRECTION: float = 0.6
+## Avance visée sur une cible en route, pour ne pas se laisser distancer.
+const ABEAM_LEAD: float = 8.0
 
 
 static func attack_order(ship_ids: Array[int], target_id: int) -> Order:
@@ -48,14 +50,20 @@ func tick(state: Match, _delta: float) -> void:
 			ship.has_destination = false
 			continue
 		ship.has_destination = true
-		ship.destination = _destination(state.balance, ship, target)
+		ship.destination = fighting_destination(state.balance, ship, target)
 
 
-func _destination(balance: Balance, ship: Ship, target: Ship) -> Vector2:
+## Où aller pour avoir la cible sur un flanc.
+static func fighting_destination(balance: Balance, ship: Ship, target: Ship) -> Vector2:
 	var to_target: Vector2 = target.position - ship.position
 	var distance: float = to_target.length()
 	if distance > balance.broadside_range:
 		return target.position
+	if target.has_destination:
+		var side: Vector2 = target.larboard()
+		if side.dot(to_target) > 0.0:
+			side = -side
+		return target.position + side * balance.attack_distance + target.forward() * ABEAM_LEAD
 	# Navires superposés : n'importe quelle direction les sépare.
 	var direction: Vector2 = to_target / distance if distance > 0.01 else ship.forward()
 	var tangent: Vector2 = direction.orthogonal()

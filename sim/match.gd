@@ -55,6 +55,14 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	return port
 
 
+func has_fleet_room(player_id: int) -> bool:
+	var fleet_size: int = 0
+	for ship: Ship in ships.values():
+		if ship.owner_id == player_id:
+			fleet_size += 1
+	return fleet_size < players[player_id].max_ships
+
+
 ## Identifiant unique dans la partie, commun aux navires, ports et emplacements.
 func new_id() -> int:
 	var id: int = _next_id
