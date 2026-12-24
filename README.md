@@ -32,6 +32,15 @@ Le premier joueur qui atteint le score fixé avant la partie gagne. Score de dé
 | **Espagnols** | Exporte de l'or vers l'Europe | Coque brune très dorée, rouge et or |
 | **Pirates** | Aborde les navires et vole leur cargaison | Coque noire, voiles rayées et trouées, pavillon noir |
 
+### Leurs ports
+
+![Les ports anglais, français, espagnol et pirate](docs/style/planche-ports.jpg)
+
+- **Anglais** : maisons à colombages, toits rouges, tour carrée en pierre.
+- **Français** : façades claires, toits bleus, dôme et tour ronde.
+- **Espagnols** : arcades, crépi clair, toits de tuiles orangées, clocher.
+- **Pirates** : cabanes de bois rafistolées, palissade et tour de guet.
+
 ## Comment se déroule une partie
 
 1. **Départ.** Chaque joueur a un port, un navire et un explorateur.
