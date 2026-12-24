@@ -8,6 +8,9 @@ const int MAX_SOURCES = 64;
 
 uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
 uniform vec4 fog_color : source_color = vec4(0.02, 0.05, 0.1, 0.62);
+// Avec Vulkan, la lumière est mélangée avant d'être ramenée aux couleurs de
+// l'écran : il faut un voile plus épais pour assombrir autant.
+uniform float vulkan_opacity = 0.84;
 uniform float edge = 5.0;
 // Position sur la carte et portée de vue de chaque navire et port du joueur.
 uniform vec3 sources[MAX_SOURCES];
@@ -31,5 +34,9 @@ void fragment() {
 		hidden = min(hidden, smoothstep(-edge, 0.0, outside));
 	}
 	ALBEDO = fog_color.rgb;
-	ALPHA = fog_color.a * hidden;
+	float opacity = vulkan_opacity;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	opacity = fog_color.a;
+#endif
+	ALPHA = opacity * hidden;
 }
