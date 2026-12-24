@@ -1,0 +1,80 @@
+class_name Lobby
+extends RefCounted
+## Salon : qui est là, quelle civilisation chacun a choisie, score à atteindre.
+## L'hôte détient l'original et envoie une copie aux autres à chaque changement.
+
+const MAX_PLAYERS: int = 3
+const FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
+const NO_FACTION: int = -1
+const MIN_TARGET_SCORE: int = 50
+const MAX_TARGET_SCORE: int = 10000
+
+## Départs provisoires, en attendant ceux de la carte.
+const START_POSITIONS: Array[Vector2] = [Vector2(-25, 0), Vector2(25, 0), Vector2(0, 35)]
+
+var target_score: int = Balance.new().target_score
+## Civilisation de chaque connexion, dans l'ordre d'arrivée. L'hôte est le 1.
+var factions: Dictionary[int, int] = {}
+
+
+func is_full() -> bool:
+	return factions.size() >= MAX_PLAYERS
+
+
+func add_peer(peer_id: int) -> void:
+	factions[peer_id] = NO_FACTION
+
+
+func remove_peer(peer_id: int) -> void:
+	factions.erase(peer_id)
+
+
+func can_choose(peer_id: int, faction: int) -> bool:
+	if not factions.has(peer_id) or faction not in FACTIONS:
+		return false
+	return factions[peer_id] == faction or faction not in factions.values()
+
+
+## Renvoie vrai si le choix est accepté.
+func choose_faction(peer_id: int, faction: int) -> bool:
+	if not can_choose(peer_id, faction):
+		return false
+	factions[peer_id] = faction
+	return true
+
+
+func set_target_score(score: int) -> void:
+	target_score = clampi(score, MIN_TARGET_SCORE, MAX_TARGET_SCORE)
+
+
+func can_start() -> bool:
+	return not factions.is_empty() and NO_FACTION not in factions.values()
+
+
+## Identifiant qu'aura une connexion dans la partie.
+func player_id_of(peer_id: int) -> int:
+	return factions.keys().find(peer_id) + 1
+
+
+func match_config() -> MatchConfig:
+	return MatchConfig.create(
+		factions.values(), START_POSITIONS.slice(0, factions.size()), target_score
+	)
+
+
+func to_dict() -> Dictionary:
+	return {
+		"target_score": target_score,
+		"peers": PackedInt64Array(factions.keys()),
+		"factions": PackedInt64Array(factions.values()),
+	}
+
+
+static func from_dict(data: Dictionary) -> Lobby:
+	var lobby := Lobby.new()
+	lobby.target_score = data["target_score"]
+	var peers: PackedInt64Array = data["peers"]
+	var chosen: PackedInt64Array = data["factions"]
+	for index: int in peers.size():
+		lobby.factions[peers[index]] = chosen[index]
+	return lobby
