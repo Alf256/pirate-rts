@@ -12,7 +12,7 @@ class Sample:
 
 
 ## De l'eau au bout des mâts, dans le jeu.
-const MODEL_HEIGHT: float = 4.0
+const MODEL_HEIGHT: float = 4.5
 
 var _samples: Array[Sample] = []
 var _goods := GoodsIcon.new(17.0, 6.0)

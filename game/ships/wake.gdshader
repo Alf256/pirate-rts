@@ -6,9 +6,9 @@ render_mode unshaded, depth_draw_never, shadows_disabled;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 color : source_color = vec3(1.0, 0.97, 0.9);
 // Le navire est à l'origine et avance vers +X.
-uniform float bow = 4.6;
+uniform float bow = 4.4;
 uniform float stern = -4.5;
-uniform float half_width = 1.25;
+uniform float half_width = 1.4;
 uniform float reach = 26.0;
 // 0 à l'arrêt, 1 à pleine vitesse.
 instance uniform float speed = 0.0;
@@ -33,7 +33,10 @@ void fragment() {
 	float beside = length(vec2(
 		max(max(stern - place.x, place.x - bow), 0.0), max(abs(place.y) - width, 0.0)
 	));
-	float rim = 1.0 - smoothstep(0.1, 0.5 + 0.3 * speed, beside + (grain - 0.5) * 0.8);
+	float lapping = texture(noise, place * 0.11 + vec2(TIME * 0.018, TIME * 0.011)).r
+		+ texture(noise, place * 0.27 - vec2(TIME * 0.022, 0.0)).b;
+	float near = 1.0 - smoothstep(0.0, 0.7 + 0.5 * speed, beside);
+	float rim = smoothstep(0.55, 1.15, near * (0.95 + 0.25 * speed) + (lapping - 1.0) * 0.9) * step(0.001, near);
 
 	// Sillage : deux bras qui s'écartent et un fond d'écume entre eux.
 	float behind = max(bow - place.x, 0.0);
@@ -48,5 +51,5 @@ void fragment() {
 	wash *= smoothstep(0.02, 0.2, speed) * smoothstep(0.0, 0.8, behind);
 
 	ALBEDO = color;
-	ALPHA = clamp(max(rim * (0.45 + 0.4 * speed), wash * 0.85), 0.0, 1.0);
+	ALPHA = clamp(max(rim * (0.6 + 0.3 * speed), wash * 0.85), 0.0, 1.0);
 }

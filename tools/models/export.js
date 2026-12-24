@@ -5,11 +5,11 @@ import { deposits } from './deposits.js';
 import { nature } from './nature.js';
 import { people } from './people.js';
 import { ports } from './ports.js';
-import { ships } from './ships.js';
+import { shipTextures, ships } from './ships.js';
 import { textures } from './textures.js';
 
 window.exportModel = async (name) => {
-  const model = window.models[name]();
+  const model = await window.models[name]();
   let triangles = 0;
   model.traverse((node) => {
     if (node.isMesh) {
@@ -25,5 +25,6 @@ window.exportModel = async (name) => {
   }
   return { data: btoa(text), triangles };
 };
-window.exportTexture = (name, type) => textures[name]().toDataURL(type, 0.9).split(',')[1];
+const images = { ...textures, ...shipTextures };
+window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
 window.models = { ...animals, ...buildings, ...deposits, ...nature, ...people, ...ports, ...ships };

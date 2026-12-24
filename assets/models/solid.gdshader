@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Bois, pierres, tuiles et coques. Les recoins sont assombris d'avance : la lumière
+// Bois, pierres et tuiles. Les recoins sont assombris d'avance : la lumière
 // reçue par chaque sommet est dans UV2.
 
 uniform sampler2D albedo : source_color, filter_linear_mipmap_anisotropic;
