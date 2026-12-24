@@ -26,10 +26,9 @@ const OUTLINE: float = 1.0
 const DEPOSIT_OUTLINE_WIDTH: float = 0.5
 
 var _view: PlayerView
+var _map: SeaMap
 var _camera: MatchCamera
 var _fog: FogDisplay
-var _bounds: Rect2
-var _deposits: Array[Deposit] = []
 ## De la carte vers ce contrôle.
 var _from_map: Transform2D
 var _camera_area: Rect2
@@ -39,13 +38,11 @@ var _is_dragging: bool = false
 
 
 func setup(map: SeaMap, camera: MatchCamera, fog: FogDisplay) -> void:
+	_map = map
 	_camera = camera
 	_fog = fog
-	_bounds = map.bounds
-	_deposits = map.deposits
-	_from_map = _fit(map.bounds)
-	_terrain.show_map(map, _from_map)
-	queue_redraw()
+	resized.connect(_refit)
+	_refit()
 
 
 func show_view(view: PlayerView) -> void:
@@ -68,7 +65,7 @@ func _process(_delta: float) -> void:
 
 ## Autour du losange, les clics passent à la mer.
 func _has_point(point: Vector2) -> bool:
-	return _bounds.has_point(_from_map.affine_inverse() * point)
+	return _map.bounds.has_point(_from_map.affine_inverse() * point)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -89,13 +86,13 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	for deposit: Deposit in _deposits:
+	for deposit: Deposit in _map.deposits:
 		var square: Rect2 = _square(deposit.position, DEPOSIT_SIZE)
 		draw_rect(square.grow(DEPOSIT_OUTLINE_WIDTH), DEPOSIT_OUTLINE)
 		draw_rect(square, DEPOSIT_COLORS[deposit.goods])
 	if _view != null:
 		_draw_view()
-	var corners: PackedVector2Array = _from_map * MinimapTerrain.corners_of(_bounds)
+	var corners: PackedVector2Array = _from_map * MinimapTerrain.corners_of(_map.bounds)
 	corners.append(corners[0])
 	draw_polyline(corners, BORDER_COLOR, BORDER_WIDTH, true)
 	var to_minimap: Transform2D = _from_map * MatchCamera.screen_from_map().affine_inverse()
@@ -127,6 +124,12 @@ func _faction_color(player_id: int) -> Color:
 
 func _outline_color(player_id: int) -> Color:
 	return OWN_COLOR if player_id == _view.player_id else ENEMY_COLOR
+
+
+func _refit() -> void:
+	_from_map = _fit(_map.bounds)
+	_terrain.show_map(_map, _from_map)
+	queue_redraw()
 
 
 ## Place toute la carte dans ce contrôle, vue sous l'angle de la caméra.

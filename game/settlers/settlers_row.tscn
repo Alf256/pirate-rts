@@ -3,9 +3,23 @@
 [ext_resource type="Script" path="res://game/settlers/settlers_row.gd" id="1"]
 
 [node name="SettlersRow" type="HBoxContainer"]
+theme_override_constants/separation = 5
 script = ExtResource("1")
 
+[node name="Name" type="Button" parent="."]
+custom_minimum_size = Vector2(92, 42)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Niveau et expérience.
+Clique pour choisir les colons qui bâtiront."
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+
 [node name="Status" type="Label" parent="."]
-custom_minimum_size = Vector2(230, 0)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+max_lines_visible = 2
+text_overrun_behavior = 3

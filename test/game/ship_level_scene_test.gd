@@ -21,12 +21,15 @@ func test_the_panel_tells_what_is_missing_for_the_next_level() -> void:
 	ship.id = 7
 	ship.gain_experience(balance)
 	var view := PlayerView.new()
+	view.player_id = 1
+	view.players[1] = Player.new()
+	ship.owner_id = 1
 	view.ships[7] = ship
 	panel.show_view(view)
 	assert_bool(panel.visible).is_false()
 	panel.set_selected([7])
 	assert_bool(panel.visible).is_true()
-	var levels: Label = panel.get_node("Levels")
+	var levels: Label = panel.get_node("%Level")
 	assert_str(levels.text).contains("1/%d" % balance.ship_level_experience[0])
 	while ship.level <= balance.ship_level_experience.size():
 		ship.gain_experience(balance)

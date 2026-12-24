@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
-## Du menu « Bâtir » au bâtiment visible dans le port.
+## Du bouton d'un bâtiment au bâtiment visible dans le port.
 
 
-func test_a_unit_builds_from_the_menu_and_the_building_appears() -> void:
+func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	var balance := Balance.new()
 	balance.building_time = 0.6
 	balance.starting_stockpile = 0
@@ -20,25 +20,26 @@ func test_a_unit_builds_from_the_menu_and_the_building_appears() -> void:
 	await await_millis(200)
 
 	var port: Port = simulation.view_for(1).own_ports()[0]
-	(scene.get_node("Interface/PortPanel") as PortPanel).selected.emit(port.id)
+	(scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(port.id)
 	var unit: Settlers = simulation.view_for(1).settlers_of(port.id)[0]
-	var row: SettlersRow = (scene.get_node("Interface/SettlersPanel") as SettlersPanel).row_for(unit.id)
-	var menu: PopupMenu = row.build_menu()
-	var index: int = menu.get_item_index(Building.WAREHOUSE)
-	assert_bool(menu.is_item_disabled(index)).is_true()
-	assert_str(menu.get_item_text(index)).contains("il manque 2 bois, 1 fourrure")
+	var row: SettlersRow = (scene.get_node("Interface/ControlBar/%SettlersPanel") as SettlersPanel).row_for(unit.id)
+	var button: ActionButton = (scene.get_node("Interface/ControlBar/%PortActions") as PortActions).button_for(
+		BuildingSystem.ORDERS[Building.WAREHOUSE]
+	)
+	assert_bool(button.disabled).is_true()
+	assert_str(button.tooltip_text).contains("Il manque 2 bois, 1 fourrure")
 
 	simulation._state.ports[port.id].stockpile = {Goods.WOOD: 2, Goods.FURS: 1}
 	await await_millis(150)
-	assert_bool(menu.is_item_disabled(index)).is_false()
-	menu.id_pressed.emit(Building.WAREHOUSE)
+	assert_bool(button.disabled).is_false()
+	button.pressed.emit()
 	await await_millis(200)
 	assert_str((row.get_node("Status") as Label).text).contains("Entrepôt dans")
 	var shown: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(port.id)
 	assert_object(shown.building_model(Building.WAREHOUSE)).is_null()
 	await await_millis(900)
 	assert_object(shown.building_model(Building.WAREHOUSE)).is_not_null()
-	assert_str(menu.get_item_text(index)).contains("déjà construit")
+	assert_str((button.get_node("Content/Note") as Label).text).is_equal("construit")
 
 
 func test_every_faction_has_its_own_buildings() -> void:

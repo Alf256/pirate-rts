@@ -1,12 +1,14 @@
 class_name ScorePanel
 extends VBoxContainer
-## Scores de tous les joueurs, puis navires et ports du joueur avec leurs limites.
-## Affiche aussi les annonces et les refus d'ordres.
+## Barre du haut : ressources, navires et ports du joueur, puis scores de tous.
+## Affiche dessous les annonces et les refus d'ordres.
 
 const NOTICE_TIME: float = 6.0
 
 var _score_labels: Dictionary[int, Label] = {}
 
+@onready var _background: PanelContainer = $Background
+@onready var _totals: GoodsCounts = %Totals
 @onready var _scores: HBoxContainer = %Scores
 @onready var _limits: Label = %Limits
 @onready var _notice: Label = %Notice
@@ -15,6 +17,11 @@ var _score_labels: Dictionary[int, Label] = {}
 
 func _ready() -> void:
 	_notice_timer.timeout.connect(_notice.hide)
+
+
+## Hauteur de la barre, sans les annonces.
+func bar_height() -> float:
+	return _background.get_combined_minimum_size().y
 
 
 func show_view(view: PlayerView) -> void:
@@ -26,6 +33,11 @@ func show_view(view: PlayerView) -> void:
 			FactionNames.PLURAL[player.faction], you, player.score, view.target_score
 		]
 	var own: Player = view.players[view.player_id]
+	var totals: Dictionary[int, String] = {}
+	for goods: int in Goods.ALL:
+		if Goods.can_harvest(own.faction, goods):
+			totals[goods] = str(Cost.available(view.own_ports(), goods))
+	_totals.show_counts(totals)
 	_limits.text = "Navires %d/%d  ·  Ports %d/%d" % [
 		view.fleet_size(), own.max_ships, view.own_ports().size(), own.max_ports
 	]

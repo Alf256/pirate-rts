@@ -1,36 +1,86 @@
 class_name ShipPanel
-extends PanelContainer
-## Niveau des navires sélectionnés et ce qui leur manque pour le suivant.
+extends MarginContainer
+## Navires sélectionnés : le détail d'un seul, ou une fiche pour chacun.
+
+signal order_given(order: Order)
+
+const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
 
 var _balance := Balance.new()
 var _view: PlayerView
 var _selected: Array[int] = []
 
-@onready var _levels: Label = $Levels
+@onready var _details: HBoxContainer = %Details
+@onready var _portrait: TextureRect = %Portrait
+@onready var _name_editor: ShipNameEditor = %ShipNameEditor
+@onready var _level: Label = %Level
+@onready var _hull: ProgressBar = %Hull
+@onready var _hull_text: Label = %HullText
+@onready var _hold: GoodsCounts = %Hold
+@onready var _hold_text: Label = %HoldText
+@onready var _cards: HFlowContainer = %Cards
+
+
+func _ready() -> void:
+	_name_editor.order_given.connect(order_given.emit)
 
 
 func set_selected(ship_ids: Array[int]) -> void:
 	_selected = ship_ids
+	_name_editor.set_selected(ship_ids)
 	_refresh()
 
 
 func show_view(view: PlayerView) -> void:
 	_view = view
+	_name_editor.show_view(view)
 	_refresh()
 
 
 func _refresh() -> void:
-	var lines: PackedStringArray = []
+	var ships: Array[Ship] = []
 	for ship_id: int in _selected:
 		if _view != null and _view.ships.has(ship_id):
-			lines.append(_describe(_view.ships[ship_id]))
-	_levels.text = "\n".join(lines)
-	visible = not lines.is_empty()
+			ships.append(_view.ships[ship_id])
+	visible = not ships.is_empty()
+	_details.visible = ships.size() == 1
+	_cards.visible = ships.size() > 1
+	if _details.visible:
+		_show_details(ships[0])
+	elif _cards.visible:
+		_show_cards(ships)
 
 
-func _describe(ship: Ship) -> String:
+func _show_details(ship: Ship) -> void:
+	_portrait.texture = Portraits.SHIPS[_view.players[ship.owner_id].faction]
+	_level.text = _describe_level(ship)
+	_hull.value = ship.hull / _balance.max_hull
+	_hull_text.text = "Coque %d/%d" % [ceili(ship.hull), int(_balance.max_hull)]
+	var aboard: Dictionary[int, String] = {}
+	if ship.has_cargo:
+		aboard[ship.cargo] = GoodsNames.NAMES[ship.cargo]
+	_hold.show_counts(aboard)
+	var lines: PackedStringArray = []
+	if not ship.has_cargo:
+		lines.append("Cale vide")
+	if ship.has_explorer:
+		lines.append("Explorateur à bord")
+	_hold_text.text = "  ·  ".join(lines)
+
+
+func _show_cards(ships: Array[Ship]) -> void:
+	while _cards.get_child_count() < ships.size():
+		_cards.add_child(CARD_SCENE.instantiate())
+	for index: int in _cards.get_child_count():
+		var card: ShipCard = _cards.get_child(index)
+		card.visible = index < ships.size()
+		if card.visible:
+			card.show_ship(ships[index])
+
+
+func _describe_level(ship: Ship) -> String:
 	if ship.level > _balance.ship_level_experience.size():
-		return "Navire niveau %d (maximum)" % ship.level
-	return "Navire niveau %d  ·  expérience %d/%d" % [
+		return "Niveau %d (maximum)" % ship.level
+	return "Niveau %d  ·  expérience %d/%d" % [
 		ship.level, ship.experience, _balance.ship_level_experience[ship.level - 1]
 	]

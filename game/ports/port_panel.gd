@@ -1,34 +1,36 @@
 class_name PortPanel
-extends PanelContainer
-## Port sélectionné par un clic gauche : construire un navire ou annuler.
+extends VBoxContainer
+## Port sélectionné par un clic gauche : son niveau et son stock.
 
-signal order_given(order: Order)
 signal selected(port_id: int)
 
 const PICK_RADIUS: float = 10.0
+const ADJECTIVES: Dictionary[int, String] = {
+	Faction.ENGLISH: "anglais",
+	Faction.FRENCH: "français",
+	Faction.SPANISH: "espagnol",
+	Faction.PIRATE: "pirate",
+}
 
 var _balance := Balance.new()
 var _view: PlayerView
 var _port_id: int = 0
 
-@onready var _level: Label = $Content/Level
-@onready var _status: Label = $Content/Status
-@onready var _price: Label = $Content/Price
-@onready var _build: Button = $Content/Build
-@onready var _cancel: Button = $Content/Cancel
-
-
-func _ready() -> void:
-	_build.pressed.connect(
-		func() -> void: order_given.emit(ConstructionSystem.build_order(_port_id))
-	)
-	_cancel.pressed.connect(
-		func() -> void: order_given.emit(ConstructionSystem.cancel_order(_port_id))
-	)
+@onready var _portrait: TextureRect = %Portrait
+@onready var _title: Label = %PortTitle
+@onready var _level: Label = %Level
+@onready var _stock: GoodsCounts = %Stock
 
 
 func show_view(view: PlayerView) -> void:
 	_view = view
+	_refresh()
+
+
+## 0 : aucun port.
+func select(port_id: int) -> void:
+	_port_id = port_id
+	selected.emit(port_id)
 	_refresh()
 
 
@@ -40,9 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _view == null:
 		return
 	var point: Variant = MapSpace.under_pointer(get_viewport().get_camera_3d(), click.position)
-	_port_id = _own_port_at(point as Vector2) if point != null else 0
-	selected.emit(_port_id)
-	_refresh()
+	select(_own_port_at(point as Vector2) if point != null else 0)
 
 
 func _own_port_at(point: Vector2) -> int:
@@ -53,43 +53,23 @@ func _own_port_at(point: Vector2) -> int:
 
 
 func _refresh() -> void:
-	var port: Port = _view.ports.get(_port_id)
+	var port: Port = _view.ports.get(_port_id) if _view != null else null
 	visible = port != null
 	if port == null:
 		return
+	var faction: int = _view.players[port.owner_id].faction
+	_portrait.texture = Portraits.PORTS[faction]
+	_title.text = "Port %s" % ADJECTIVES[faction]
 	_level.text = _describe_level(port)
-	var max_ships: int = _view.players[_view.player_id].max_ships
-	var has_room: bool = _view.has_fleet_room()
-	_build.visible = not port.is_building()
-	var cost: Dictionary[int, int] = Cost.for_faction(
-		_balance.ship_cost, _view.players[_view.player_id].faction
-	)
-	var lacking: Dictionary[int, int] = Cost.missing(_view.own_ports(), cost)
-	_build.disabled = not has_room or not lacking.is_empty()
-	_price.visible = not port.is_building()
-	_price.text = _describe_price(cost)
-	_cancel.visible = port.is_building()
-	if port.is_building():
-		_status.text = "Navire prêt dans %s" % Countdown.text(port.build_time_left)
-	elif has_room and not lacking.is_empty():
-		_status.text = "Il manque %s" % Cost.text(lacking)
-	elif has_room:
-		_status.text = "Flotte : %d/%d navires" % [_view.fleet_places_used(), max_ships]
-	else:
-		_status.text = "Flotte pleine : %d navires au maximum" % max_ships
-
-
-## Le stock compte tous les ports du joueur, comme le paiement.
-func _describe_price(cost: Dictionary[int, int]) -> String:
-	var owned: Dictionary[int, int] = {}
-	for goods: int in cost:
-		owned[goods] = Cost.available(_view.own_ports(), goods)
-	return "Prix : %s\nTes ports ont : %s" % [Cost.text(cost), Cost.text(owned)]
+	var counts: Dictionary[int, String] = {}
+	for goods: int in port.offered_goods():
+		counts[goods] = "%d/%d" % [port.stock_of(goods), port.stockpile_limit(_balance)]
+	_stock.show_counts(counts)
 
 
 func _describe_level(port: Port) -> String:
 	if port.level > _balance.port_level_experience.size():
-		return "Port niveau %d (maximum)" % port.level
-	return "Port niveau %d  ·  expérience %d/%d" % [
+		return "Niveau %d\n(maximum)" % port.level
+	return "Niveau %d\nExpérience %d/%d" % [
 		port.level, port.experience, _balance.port_level_experience[port.level - 1]
 	]
