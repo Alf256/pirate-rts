@@ -10,6 +10,18 @@ Il faut un PC Windows par joueur. L'un des joueurs est **l'hôte** : la partie t
 
 La version s'affiche en bas à droite de l'accueil. **Elle doit être la même pour tous** : le plus simple est que l'hôte envoie son fichier aux autres.
 
+### Sous Linux, ou sans le `.exe`
+
+Avec [Git](https://git-scm.com) et un accès au dépôt, `scripts/play.sh` lance le jeu depuis le code. On peut jouer avec un ami qui utilise le `.exe`, à condition d'avoir la même version. Elle se termine par le commit, par exemple `0.1.0+877fb0c` :
+
+```sh
+git fetch
+git switch --detach 877fb0c
+scripts/play.sh
+```
+
+Pour revenir ensuite à la dernière version : `git switch main && git pull`.
+
 ## 2. Tout le monde : installer Tailscale
 
 Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher à la box. Si vous êtes tous sur le même Wi-Fi, passez directement à l'étape 4.
@@ -54,6 +66,6 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 | --- | --- |
 | « Aucune partie trouvée à cette adresse » | Vérifie que l'hôte est dans le salon et que Tailscale est connecté chez vous deux. Regarde aussi l'adresse du PC de l'hôte dans **ton** Tailscale : elle peut être différente chez toi. |
 | Toujours rien | L'hôte a peut-être refusé le pare-feu. Dans Windows, ouvre **Autoriser une application via le pare-feu**, coche `LesFreresDeLaCote.exe` pour les réseaux privés et publics, puis relance le jeu. Le jeu utilise le port UDP 24816. |
-| « L'hôte a la version… » | Prenez tous le même fichier. |
+| « L'hôte a la version… » | Prenez tous la même version, voir l'étape 1. |
 | Tu as été déconnecté, ou ton jeu a planté | Relance le jeu si besoin et rejoins **la même adresse, depuis le même PC** : tu retrouves ta civilisation. En attendant, tes navires s'arrêtent mais continuent de tirer. |
 | « La partie a déjà commencé » | Seuls les joueurs présents au départ peuvent revenir dans une partie en cours. |
