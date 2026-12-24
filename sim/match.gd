@@ -92,7 +92,8 @@ func add_score(player_id: int, points: int) -> void:
 		}), [player_id])
 
 
-## Sans destinataire précisé, tous les joueurs reçoivent l'événement.
+## Sans destinataire précisé, tous les joueurs reçoivent l'événement. S'il révèle
+## la position d'un navire, les destinataires viennent de FogOfWar.witnesses.
 func emit_event(event: MatchEvent, audience: Array[int] = []) -> void:
 	var recipients: Array[int] = audience if not audience.is_empty() else players.keys()
 	for player_id: int in recipients:

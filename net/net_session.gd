@@ -20,6 +20,7 @@ const MAX_VIEW_BYTES: int = 1 << 20
 
 ## Modifiables par les tests seulement.
 var version: String = GameVersion.current()
+var balance := Balance.new()
 var rejoin_tokens := RejoinTokens.new("user://rejoin_tokens.cfg")
 
 ## Dernière adresse essayée, à proposer pour revenir.
@@ -120,7 +121,7 @@ func start_match() -> void:
 		return
 	for peer_id: int in _lobby.factions:
 		_player_ids[peer_id] = _lobby.player_id_of(peer_id)
-	_host = MatchHost.new(Simulation.new(_lobby.match_config()))
+	_host = MatchHost.new(Simulation.new(_lobby.match_config(), balance))
 	_host.view_ready.connect(_on_view_ready)
 	_host.event_ready.connect(_on_event_ready)
 	for peer_id: int in _remote_players():

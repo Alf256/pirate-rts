@@ -16,6 +16,7 @@ var _camera_placed: bool = false
 @onready var _voyage_markers: VoyageMarkers = $VoyageMarkers
 @onready var _score: ScorePanel = $Interface/ScorePanel
 @onready var _combat: CombatDisplay = $CombatDisplay
+@onready var _fog: FogDisplay = $FogDisplay
 
 
 ## À appeler avant d'ajouter la scène à l'arbre.
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_map_display.show_map(_map)
 	_camera.limit_to(_map.bounds)
 	_selection.setup(_fleet)
+	_fog.setup(_fleet)
 	_selection.changed.connect(_orders.set_selected)
 	_client.view_received.connect(_on_view_received)
 	_client.event_received.connect(_combat.show_event)
@@ -43,6 +45,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_score.show_view(view)
 	_voyages.show_view(view)
 	_voyage_markers.show_view(view)
+	_fog.show_view(view)
 	_selection.show_view(view)
 	_orders.show_view(view)
 	if not _camera_placed and not view.own_ships().is_empty():
