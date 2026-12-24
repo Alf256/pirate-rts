@@ -44,6 +44,8 @@ var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
 var ship_build_time: float = 90.0
+## Un camp ne paie que les ressources qu'il peut récolter : voir `Cost`.
+var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
 var port_founding_time: float = 10.0
 var port_founding_range: float = 16.0  # Repère
 var port_loading_range: float = 16.0  # Repère

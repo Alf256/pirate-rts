@@ -34,9 +34,11 @@ func _init(simulation: Simulation, player_id: int, balance: Balance, map: SeaMap
 func play() -> void:
 	_cached_view = null
 	var view: PlayerView = _view()
+	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
 	if not is_reckless:
 		_build(view)
-	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
+	if is_merchant:
+		_assign_settlers()
 	for ship: Ship in view.own_ships():
 		if ship.is_protected or ship.founding_site_id != 0:
 			continue
@@ -75,8 +77,42 @@ func _play_pirate(ship: Ship) -> void:
 
 func _build(view: PlayerView) -> void:
 	for port: Port in view.own_ports():
-		if not port.is_building() and _view().has_fleet_room():
+		if not port.is_building() and _view().has_fleet_room() and _missing().is_empty():
 			_submit(ConstructionSystem.build_order(port.id))
+
+
+## Tant que la flotte a de la place, une unité sur deux récolte de quoi construire.
+## Les autres travaillent pour l'exportation.
+func _assign_settlers() -> void:
+	var view: PlayerView = _view()
+	var lacking: Dictionary[int, int] = {}
+	if view.has_fleet_room():
+		lacking = _missing()
+	var index: int = 0
+	for unit: Settlers in view.settlers.values():
+		if unit.owner_id != _player_id:
+			continue
+		index += 1
+		var harvestable: Array[int] = view.ports[unit.port_id].harvestable
+		var wanted: Array[int] = harvestable.filter(Goods.is_exportable)
+		if index % 2 == 0 and not is_reckless:
+			var needed: Array[int] = harvestable.filter(
+				func(goods: int) -> bool: return lacking.has(goods)
+			)
+			# Le bois d'abord : il en faut le plus.
+			needed.reverse()
+			if not needed.is_empty():
+				wanted = needed
+		if not wanted.is_empty() and unit.goods not in wanted:
+			_submit(HarvestSystem.assign_order(unit.id, wanted[0]))
+
+
+func _missing() -> Dictionary[int, int]:
+	var view: PlayerView = _view()
+	return Cost.missing(
+		view.own_ports(),
+		Cost.for_faction(_balance.ship_cost, view.players[_player_id].faction)
+	)
 
 
 ## Vrai si le navire part fonder un port.

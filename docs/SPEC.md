@@ -42,7 +42,9 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Un port ne produit rien seul : ses colons remplissent son stock.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or ou de fourrures. Un port fondé ensuite commence à 0.
-- Tout port construit des navires : 90 secondes chacun, sans autre coût, dans la limite de flotte.
+- Tout port construit des navires : 90 secondes chacun, dans la limite de flotte.
+- Un navire coûte 2 bois et 1 rhum, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
+- Un camp ne paie que les ressources qu'il peut récolter : un navire pirate coûte 2 bois.
 - Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
 - Un port marchand gagne 1 point d'expérience par cargaison rapportée par ses colons, un port pirate 1 par navire construit. Niveau 2 à 3 points, niveau 3 à 8 points.

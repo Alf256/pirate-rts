@@ -14,6 +14,9 @@ var harvestable: Array[int] = []
 var stockpile: Dictionary[int, int] = {}
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
+## Ce que chaque port a payé pour ce navire, à rendre s'il est annulé. Reste chez
+## l'hôte.
+var build_payment: Dictionary[int, Dictionary] = {}
 
 ## Recharge restante des canons, en secondes. Reste chez l'hôte.
 var cannon_reload: float = 0.0

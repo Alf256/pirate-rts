@@ -9,6 +9,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.ship_cost = {}  # Le prix est testé à part.
 	_simulation = _new_simulation(Vector2(900, 0))
 
 
