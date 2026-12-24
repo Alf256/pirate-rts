@@ -19,6 +19,15 @@ static func sees_ship(state: Match, player_id: int, ship: Ship) -> bool:
 	return ship.owner_id == player_id or sees(state, player_id, ship.position)
 
 
+## Une fondation se voit avec le navire qui la mène, pas avec l'emplacement :
+## sinon elle trahirait un navire caché tout proche.
+static func sees_founding(state: Match, player_id: int, site: PortSite) -> bool:
+	if site.founder_id == player_id:
+		return true
+	var ship: Ship = state.ships.get(site.founding_ship_id)
+	return ship != null and sees_ship(state, player_id, ship)
+
+
 ## Destinataires d'un événement qui révèle des positions : les joueurs concernés
 ## et ceux qui voient tous les points cités.
 static func witnesses(

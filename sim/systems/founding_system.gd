@@ -30,7 +30,13 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var site: PortSite = state.port_sites.get(order.target_id)
 	if site == null:
 		return "Cet emplacement n'est plus libre"
-	if site.is_reserved() and site.founder_id != player_id:
+	# Sans voir la fondation, le joueur la découvre en arrivant : refuser l'ordre
+	# trahirait le navire caché.
+	if (
+		site.is_reserved()
+		and site.founder_id != player_id
+		and FogOfWar.sees_founding(state, player_id, site)
+	):
 		return "Cet emplacement est déjà réservé"
 	if _nearest_with_explorer(state, order.ship_ids, site) == null:
 		return "Il faut un explorateur à bord pour fonder un port"

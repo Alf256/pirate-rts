@@ -119,7 +119,28 @@ func test_ship_without_explorer_cannot_found() -> void:
 	assert_str(_order_found(FRENCH_ID)).contains("explorateur")
 
 
-func test_everyone_sees_the_progress() -> void:
+func test_founding_by_a_hidden_ship_reveals_nothing() -> void:
+	_balance.ship_vision = 20.0
+	var free: Dictionary = _simulation.view_for(PIRATE_ID).port_sites[_site().id].to_dict()
+	_order_found(FRENCH_ID)
+	_wait_for_reservation()
+	var seen: PortSite = _simulation.view_for(PIRATE_ID).port_sites[_site().id]
+	assert_dict(seen.to_dict()).is_equal(free)
+	assert_str(_order_found(PIRATE_ID)).is_empty()
+
+
+func test_site_in_sight_does_not_betray_a_hidden_ship_beside_it() -> void:
+	_order_found(FRENCH_ID)
+	_wait_for_reservation()
+	var pirate: Vector2 = _ship(PIRATE_ID).position
+	_balance.ship_vision = (
+		pirate.distance_to(SITE) + pirate.distance_to(_ship(FRENCH_ID).position)
+	) / 2.0
+	assert_float(pirate.distance_to(SITE)).is_less(_balance.ship_vision)
+	assert_bool(_simulation.view_for(PIRATE_ID).port_sites[_site().id].is_reserved()).is_false()
+
+
+func test_those_who_see_the_ship_see_the_progress() -> void:
 	_order_found(FRENCH_ID)
 	_wait_for_reservation()
 	var enemy: PlayerView = PlayerView.from_dict(_simulation.view_for(PIRATE_ID).to_dict())
