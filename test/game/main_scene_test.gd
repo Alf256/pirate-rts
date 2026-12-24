@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Vérifie tout le chemin : clic, client, hôte, simulation, vue, affichage.
+## Vérifie tout le chemin par l'interface : accueil, salon, puis clic sur la mer.
 
 var _runner: GdUnitSceneRunner
 var _camera: MatchCamera
@@ -8,12 +8,21 @@ var _ship: ShipNode
 
 func before_test() -> void:
 	_runner = scene_runner("res://game/main.tscn")
+
+
+func _host_alone() -> void:
+	_press("HostButton")
+	assert_bool((_runner.find_child("StartButton", true, false) as Button).disabled).is_true()
+	var factions: Node = _runner.find_child("Factions", true, false)
+	(factions.get_child(0) as Button).pressed.emit()
+	_press("StartButton")
 	await _runner.simulate_frames(5)
 	_camera = _runner.find_child("MatchCamera", true, false)
 	_ship = (_runner.find_child("FleetDisplay", true, false) as FleetDisplay).node_for(1)
 
 
 func test_right_click_moves_the_selected_ship_towards_the_pointer() -> void:
+	await _host_alone()
 	var target: Vector3 = _ship.position + Vector3(-15, 0, 20)
 	_click(MOUSE_BUTTON_LEFT, _on_screen(_ship.position))
 	_click(MOUSE_BUTTON_RIGHT, _on_screen(target))
@@ -23,8 +32,18 @@ func test_right_click_moves_the_selected_ship_towards_the_pointer() -> void:
 	await await_millis(6000)
 	assert_float(_ship.position.distance_to(target)).is_less(3.0)
 
+	_press("LeaveButton")
+	assert_object(_runner.find_child("HostButton", true, false)).is_not_null()
+
+
+func test_invalid_address_shows_a_message() -> void:
+	(_runner.find_child("Address", true, false) as LineEdit).text = "bonjour"
+	_press("JoinButton")
+	assert_str((_runner.find_child("Message", true, false) as Label).text).is_not_empty()
+
 
 func test_right_click_without_selection_gives_no_order() -> void:
+	await _host_alone()
 	var start: Vector3 = _ship.position
 	_click(MOUSE_BUTTON_LEFT, _on_screen(start))
 	_click(MOUSE_BUTTON_LEFT, _on_screen(start + Vector3(-30, 0, 30)))
@@ -34,6 +53,7 @@ func test_right_click_without_selection_gives_no_order() -> void:
 
 
 func test_camera_zooms_within_its_limits_and_stays_on_the_map() -> void:
+	await _host_alone()
 	for _step: int in 40:
 		_click(MOUSE_BUTTON_WHEEL_DOWN, Vector2(300, 200))
 	assert_float(_camera.size).is_equal(MatchCamera.MAX_SIZE)
@@ -46,6 +66,7 @@ func test_camera_zooms_within_its_limits_and_stays_on_the_map() -> void:
 
 
 func test_dragging_the_middle_button_moves_the_map_with_the_pointer() -> void:
+	await _host_alone()
 	var grabbed: Vector2 = MapSpace.under_pointer(_camera, Vector2(600, 300))
 	var motion := InputEventMouseMotion.new()
 	motion.button_mask = MOUSE_BUTTON_MASK_MIDDLE
@@ -54,6 +75,10 @@ func test_dragging_the_middle_button_moves_the_map_with_the_pointer() -> void:
 	_camera.get_viewport().push_input(motion, true)
 	var moved: Vector2 = MapSpace.under_pointer(_camera, Vector2(650, 340))
 	assert_vector(moved).is_equal_approx(grabbed, Vector2(0.5, 0.5))
+
+
+func _press(button_name: String) -> void:
+	(_runner.find_child(button_name, true, false) as Button).pressed.emit()
 
 
 func _on_screen(point: Vector3) -> Vector2:

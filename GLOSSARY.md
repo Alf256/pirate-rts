@@ -38,3 +38,5 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Système | `GameSystem` | Une règle du jeu, exécutée à chaque pas de la simulation |
 | Client | `MatchClient` | Lien entre l'affichage d'un joueur et l'hôte |
 | Configuration de partie | `MatchConfig` | Choix faits avant le départ : civilisations, départs, score à atteindre |
+| Salon | `Lobby` | Attente avant la partie : civilisations choisies et score à atteindre |
+| Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
