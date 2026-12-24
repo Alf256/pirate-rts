@@ -42,14 +42,14 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Cible introuvable"
 	if state.ships[order.target_id].owner_id == player_id:
 		return "Ce navire est à vous"
-	return ""
+	return RescueSystem.combat_rejection(state, order)
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
 		# Répéter l'ordre ne fait pas perdre le temps de contact.
-		if ship.boarding_target_id == order.target_id:
+		if ship.is_protected or ship.boarding_target_id == order.target_id:
 			continue
 		ship.cancel_orders()
 		ship.boarding_target_id = order.target_id
@@ -98,6 +98,8 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	var points: int = state.balance.boarding_points
 	if target.has_cargo:
 		points += state.balance.stolen_cargo_points
+	if target.is_rescue:
+		points = 0
 	target.has_cargo = false
 	target.boarding_progress = 0.0
 	target.cancel_orders()
