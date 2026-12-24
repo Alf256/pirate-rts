@@ -49,3 +49,13 @@ mesh = SubResource("pole")
 [node name="Flag" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.707, 0, 0.707, 0, 1, 0, -0.707, 0, 0.707, 2, 11.2, -2)
 mesh = SubResource("flag")
+
+[node name="Label" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 0)
+pixel_size = 0.06
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.94, 0.78, 1)
+font_size = 56
+outline_size = 14

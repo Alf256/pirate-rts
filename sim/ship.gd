@@ -19,6 +19,8 @@ var route_destination: Vector2
 var attack_target_id: int = 0
 ## Port où charger une cargaison, ou 0.
 var loading_port_id: int = 0
+## Emplacement où fonder un port, ou 0.
+var founding_site_id: int = 0
 ## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
@@ -34,6 +36,7 @@ func cancel_orders() -> void:
 	has_destination = false
 	attack_target_id = 0
 	loading_port_id = 0
+	founding_site_id = 0
 
 
 ## Direction du flanc gauche. Le flanc droit est à l'opposé.
@@ -58,6 +61,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["attack_target_id"] = attack_target_id
 	if for_owner and loading_port_id != 0:
 		data["loading_port_id"] = loading_port_id
+	if for_owner and founding_site_id != 0:
+		data["founding_site_id"] = founding_site_id
 	return data
 
 
@@ -75,4 +80,5 @@ static func from_dict(data: Dictionary) -> Ship:
 		ship.destination = data["destination"]
 	ship.attack_target_id = data.get("attack_target_id", 0)
 	ship.loading_port_id = data.get("loading_port_id", 0)
+	ship.founding_site_id = data.get("founding_site_id", 0)
 	return ship

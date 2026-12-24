@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://game/voyages/voyage_markers.gd" id="11"]
 [ext_resource type="PackedScene" path="res://game/fog/fog_display.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://game/score/score_panel.tscn" id="12"]
+[ext_resource type="Script" path="res://game/ports/port_site_display.gd" id="13"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -51,6 +52,9 @@ script = ExtResource("8")
 
 [node name="PortDisplay" type="Node3D" parent="."]
 script = ExtResource("9")
+
+[node name="PortSiteDisplay" type="Node3D" parent="."]
+script = ExtResource("13")
 
 [node name="VoyageMarkers" type="Node3D" parent="."]
 script = ExtResource("11")
