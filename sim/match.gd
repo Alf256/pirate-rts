@@ -55,7 +55,8 @@ func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
 	ship.ship_name = ShipNames.pick(players[owner_id].faction, _ship_names())
 	ship.position = position
 	ship.heading = heading
-	ship.hull = balance.max_hull
+	ship.type = ShipType.of_faction(players[owner_id].faction)
+	ship.hull = balance.max_hull_of(ship.type)
 	ships[ship.id] = ship
 	return ship
 

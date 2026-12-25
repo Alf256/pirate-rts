@@ -13,6 +13,7 @@ static func create_all() -> Array[GameSystem]:
 		UpgradeSystem.new(),
 		HarvestSystem.new(),
 		ConstructionSystem.new(),
+		AbilitySystem.new(),
 		AttackSystem.new(),
 		BoardingSystem.new(),
 		LoadingSystem.new(),

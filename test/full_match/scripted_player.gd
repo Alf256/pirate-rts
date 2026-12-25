@@ -62,9 +62,9 @@ func _play_merchant(ship: Ship) -> void:
 func _play_pirate(ship: Ship) -> void:
 	if ship.boarding_target_id != 0:
 		return
-	if ship.is_repairing and ship.hull < _balance.max_hull * REPAIR_UNTIL:
+	if ship.is_repairing and ship.hull < _balance.max_hull_of(ship.type) * REPAIR_UNTIL:
 		return
-	if ship.hull < _balance.max_hull * REPAIR_BELOW:
+	if ship.hull < _balance.max_hull_of(ship.type) * REPAIR_BELOW:
 		if not ship.has_destination:
 			_submit(MovementSystem.move_order([ship.id], _nearest_port(ship).position))
 		return

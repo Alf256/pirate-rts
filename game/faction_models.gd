@@ -8,6 +8,11 @@ const SHIPS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/ship_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/ship_pirate.glb"),
 }
+## Navires des autres camps, aux couleurs du pirate qui les a capturés.
+const CAPTURED_SHIPS: Dictionary[int, PackedScene] = {
+	ShipType.FRIGATE: preload("res://assets/models/ship_frigate_pirate.glb"),
+	ShipType.GALLEON: preload("res://assets/models/ship_galleon_pirate.glb"),
+}
 const PORTS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/port_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/port_french.glb"),
@@ -96,6 +101,8 @@ const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 const MATERIALS: Dictionary[String, Material] = {
 	"atlas": preload("res://assets/models/atlas.tres"),
 	"pinnace_english": preload("res://assets/models/pinnace_english.tres"),
+	"pinnace_french": preload("res://assets/models/pinnace_french.tres"),
+	"pinnace_pirate": preload("res://assets/models/pinnace_pirate.tres"),
 	"pinnace_rigging": preload("res://assets/models/pinnace_rigging.tres"),
 	"galleon_french": preload("res://assets/models/galleon_french.tres"),
 	"galleon_spanish": preload("res://assets/models/galleon_spanish.tres"),
@@ -109,6 +116,13 @@ const MATERIALS: Dictionary[String, Material] = {
 	"foliage": preload("res://assets/models/foliage.tres"),
 	"people": preload("res://assets/models/people.tres"),
 }
+
+
+## Seuls les pirates capturent : les autres ont toujours le type de leur camp.
+static func ship_scene(type: int, faction: int) -> PackedScene:
+	if type == ShipType.of_faction(faction):
+		return SHIPS[faction]
+	return CAPTURED_SHIPS[type]
 
 
 ## `copy` : 0 pour le premier exemplaire dans ce port.

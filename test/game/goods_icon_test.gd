@@ -39,8 +39,8 @@ func test_a_ship_shows_its_goods_only_when_loaded() -> void:
 	)
 	add_child(ship)
 	var goods: GoodsIcon = ship.get_node("Cargo").find_children("*", "Sprite3D", false, false)[0]
-	ship.show_cargo(Goods.NONE)
+	ship.show_hold([])
 	assert_bool(goods.is_visible_in_tree()).is_false()
-	ship.show_cargo(Goods.RUM)
+	ship.show_hold([Goods.RUM])
 	assert_bool(goods.is_visible_in_tree()).is_true()
 	assert_object(goods.texture).is_same(GoodsIcon.TEXTURES[Goods.RUM])

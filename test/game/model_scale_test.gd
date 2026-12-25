@@ -47,7 +47,9 @@ func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() ->
 ## La simulation ne connaît que ces deux nombres, pas les modèles.
 func test_the_rules_know_the_size_of_the_ships() -> void:
 	var balance := Balance.new()
-	for scene: PackedScene in FactionModels.SHIPS.values():
+	for scene: PackedScene in (
+		FactionModels.SHIPS.values() + FactionModels.CAPTURED_SHIPS.values()
+	):
 		_assert_size(_length(scene, ModelScale.SHIP), balance.ship_length)
 	for scene: PackedScene in FactionModels.PORTS.values():
 		# Un navire qui vient droit sur un port s'arrête avant le bout du ponton.
@@ -81,11 +83,11 @@ func test_signs_stay_above_the_model_when_zooming_in() -> void:
 	add_child(viewport)
 	var ship: ShipNode = load("res://game/ships/ship_node.tscn").instantiate()
 	viewport.add_child(ship)
-	ship.set_faction(Faction.FRENCH)
+	ship.set_look(ShipType.GALLEON, Faction.SPANISH)
 	var port: PortNode = load("res://game/ports/port_node.tscn").instantiate()
 	viewport.add_child(port)
 	await await_millis(50)
-	var ship_top: float = _height(FactionModels.SHIPS[Faction.FRENCH], ModelScale.SHIP)
+	var ship_top: float = _height(FactionModels.SHIPS[Faction.SPANISH], ModelScale.SHIP)
 	assert_float(ship.get_node("HullBar").position.y).is_greater(ship_top)
 	assert_float(ship.get_node("NameLabel").position.y).is_less(0.0)
 	for scene: PackedScene in FactionModels.PORTS.values():

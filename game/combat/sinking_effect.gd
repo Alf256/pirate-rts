@@ -15,13 +15,17 @@ const SPLASH_PLACES: Array[float] = [-3.0, 2.5, 0.0]
 const SPLASH_START: float = 1.3
 const SPLASH_GAP: float = 0.4
 
+var _type: int
 var _faction: int
 
 
-static func create(map_position: Vector2, heading: float, faction: int) -> SinkingEffect:
+static func create(
+	map_position: Vector2, heading: float, type: int, faction: int
+) -> SinkingEffect:
 	var effect := SinkingEffect.new()
 	effect.position = MapSpace.to_scene(map_position)
 	effect.rotation.y = MapSpace.to_yaw(heading)
+	effect._type = type
 	effect._faction = faction
 	return effect
 
@@ -29,7 +33,7 @@ static func create(map_position: Vector2, heading: float, faction: int) -> Sinki
 func _ready() -> void:
 	var wreck: ShipNode = SHIP_SCENE.instantiate()
 	add_child(wreck)
-	wreck.set_faction(_faction)
+	wreck.set_look(_type, _faction)
 	wreck.show_hull(0.0)
 	(wreck.get_node("Wake") as Wake).hide()
 	_burst(DEBRIS_SCENE, Vector3.UP * 2.0)

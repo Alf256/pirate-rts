@@ -50,9 +50,15 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 			ship.has_destination = false
 			return
 	var to_target: Vector2 = ship.route[0] - ship.position
-	ship.heading = rotate_toward(ship.heading, to_target.angle(), balance.ship_turn_rate * delta)
+	var stats: ShipStats = balance.ship_stats[ship.type]
+	var turn_rate: float = balance.ship_turn_rate * stats.turn_rate
+	if ship.type == ShipType.FRIGATE and ship.is_ability_active():
+		turn_rate *= stats.ability_effect
+	ship.heading = rotate_toward(ship.heading, to_target.angle(), turn_rate * delta)
 	var alignment: float = ship.forward().dot(to_target.normalized())
-	var speed: float = balance.ship_speed * maxf(alignment, MIN_TURNING_SPEED)
+	var speed: float = balance.ship_speed * stats.speed * maxf(alignment, MIN_TURNING_SPEED)
+	if ship.type == ShipType.BRIG and ship.is_ability_active():
+		speed *= stats.ability_effect
 	speed *= 1.0 + balance.ship_speed_per_level * (ship.level - 1)
 	if ship.has_cargo:
 		speed *= balance.loaded_speed_factor
