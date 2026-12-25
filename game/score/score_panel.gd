@@ -58,6 +58,10 @@ func show_event(event: MatchEvent) -> void:
 				if event.data["has_ships"]
 				else "Plus aucun navire : un navire de secours arrive d'Europe"
 			)
+		FlagshipSystem.LOST:
+			show_notice("Ton navire amiral est perdu : ramène son radeau dans un de tes ports")
+		FlagshipSystem.REBUILT:
+			show_notice("Ton navire amiral est reconstruit")
 		FoundingSystem.REFUSED, PortCaptureSystem.REFUSED:
 			show_notice(event.data["reason"] as String)
 		PortCaptureSystem.CAPTURED:

@@ -38,10 +38,10 @@ static func fight(
 	one: int, other: int, distance: float, heading: float, balance: Balance,
 	dice: RandomNumberGenerator
 ) -> int:
-	var simulation := Simulation.new(MatchConfig.create(
+	var simulation := TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[one, other], [Vector2.ZERO, Vector2(distance, 0)], 100000, SeaMap.open_sea(),
 		[Vector2(-3000, 3000), Vector2(3000, 3000)]
-	), balance)
+	), balance))
 	var state: Match = simulation._state
 	var ships: Array[Ship] = [state.ships[1], state.ships[2]]
 	ships[1].heading = heading

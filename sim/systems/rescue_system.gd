@@ -10,6 +10,8 @@ const SENT: StringName = &"rescue_sent"
 
 ## Raison du refus si ces navires ne peuvent pas attaquer cette cible, ou "".
 static func combat_rejection(state: Match, order: Order) -> String:
+	if state.ships[order.target_id].is_raft:
+		return "Un radeau ne peut pas être attaqué"
 	if state.ships[order.target_id].is_protected:
 		return "Ce navire de secours est protégé jusqu'à son port"
 	return firing_rejection(state, order)
@@ -20,8 +22,10 @@ static func firing_rejection(state: Match, order: Order) -> String:
 	if order.ship_ids.is_empty():
 		return "Aucun navire sélectionné"
 	for ship_id: int in order.ship_ids:
-		if not state.ships[ship_id].is_protected:
+		if not state.ships[ship_id].is_out_of_combat():
 			return ""
+	if state.ships[order.ship_ids[0]].is_raft:
+		return "Un radeau n'a pas de canons"
 	return "Un navire de secours ne peut pas attaquer avant d'atteindre un port"
 
 

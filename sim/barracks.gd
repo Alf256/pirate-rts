@@ -1,0 +1,68 @@
+class_name Barracks
+extends RefCounted
+## La caserne : le bâtiment où l'on recrute, arme et complète les soldats. Chaque camp a
+## la sienne, avec une petite fonction que garde celui qui la prend.
+## Hôtel des mousquetaires : une recrue a déjà de l'expérience. Presidio : les renforts
+## arrivent plus vite. Repaire : un abordage offre une recrue.
+
+
+## Rang de la caserne de ce port, ou -1.
+static func index_in(port: Port) -> int:
+	for index: int in port.buildings.size():
+		if Building.is_barracks(port.buildings[index]):
+			return index
+	return -1
+
+
+static func is_in(port: Port) -> bool:
+	return index_in(port) >= 0
+
+
+## Place de la caserne de ce port, qui doit en avoir une.
+static func place_of(port: Port) -> Vector2:
+	return port.building_places[index_in(port)]
+
+
+## Un de ces ports dont la caserne est à portée de ces soldats, ou null.
+static func port_near(balance: Balance, soldiers: Soldiers, ports: Array[Port]) -> Port:
+	for port: Port in ports:
+		if is_in(port) and (
+			place_of(port).distance_to(soldiers.position) <= balance.soldiers_refill_range
+		):
+			return port
+	return null
+
+
+## Prix d'une recrue dans cette caserne. Vide si un abordage l'a déjà gagnée.
+static func recruit_price(balance: Balance, player: Player, port: Port) -> Dictionary[int, int]:
+	if is_recruit_free(player, port):
+		return {}
+	return Cost.for_faction(balance.soldiers_cost, player.faction)
+
+
+static func is_recruit_free(player: Player, port: Port) -> bool:
+	return player.free_recruits > 0 and port.has_building(Building.HIDEOUT)
+
+
+static func recruit_experience(balance: Balance, port: Port) -> int:
+	var level: int = port.building_level(Building.MUSKETEERS_HALL)
+	return balance.musketeers_hall_experience[level - 1] if level > 0 else 0
+
+
+## Secondes pour chaque soldat qui complète une unité.
+static func refill_time(balance: Balance, port: Port) -> float:
+	var level: int = port.building_level(Building.PRESIDIO)
+	return balance.soldiers_refill_time / (
+		balance.presidio_refill_speed[level - 1] if level > 0 else 1.0
+	)
+
+
+## Après un abordage. Le meilleur repaire du joueur fixe combien de recrues il garde.
+static func reward_boarding(state: Match, player_id: int) -> void:
+	var most: int = 0
+	for port: Port in state.ports_of(player_id):
+		var level: int = port.building_level(Building.HIDEOUT)
+		if level > 0:
+			most = maxi(most, state.balance.hideout_free_recruits[level - 1])
+	var player: Player = state.players[player_id]
+	player.free_recruits = maxi(player.free_recruits, mini(player.free_recruits + 1, most))

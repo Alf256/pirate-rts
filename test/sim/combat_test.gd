@@ -100,10 +100,10 @@ func test_attacker_stops_once_its_target_has_sunk() -> void:
 
 func _simulation(positions: Array[Vector2]) -> Simulation:
 	var factions: Array[int] = [Faction.FRENCH, Faction.PIRATE, Faction.SPANISH]
-	return Simulation.new(
+	return TestFleet.without_flagships(Simulation.new(
 		MatchConfig.create(factions.slice(0, positions.size()), positions, _balance.target_score),
 		_balance
-	)
+	))
 
 
 func _attack(simulation: Simulation, enemy_id: int) -> String:

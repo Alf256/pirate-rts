@@ -1,8 +1,9 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Shader" path="res://game/paint/paint_land.gdshader" id="1"]
 [ext_resource type="Shader" path="res://game/paint/paint_sea.gdshader" id="2"]
 [ext_resource type="Shader" path="res://game/paint/paint_ink.gdshader" id="3"]
+[ext_resource type="Shader" path="res://game/paint/paint_plants.gdshader" id="5"]
 [ext_resource type="Texture2DArray" path="res://assets/world/strokes.webp" id="4"]
 
 [sub_resource type="QuadMesh" id="screen"]
@@ -23,6 +24,11 @@ render_priority = -110
 shader = ExtResource("3")
 shader_parameter/strokes = ExtResource("4")
 
+[sub_resource type="ShaderMaterial" id="plants"]
+render_priority = -110
+shader = ExtResource("5")
+shader_parameter/strokes = ExtResource("4")
+
 [node name="PaintDisplay" type="Node3D"]
 
 [node name="Land" type="MeshInstance3D" parent="."]
@@ -39,6 +45,12 @@ mesh = SubResource("screen")
 
 [node name="Ink" type="MeshInstance3D" parent="."]
 material_override = SubResource("ink")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("screen")
+
+[node name="Plants" type="MeshInstance3D" parent="."]
+material_override = SubResource("plants")
 cast_shadow = 0
 extra_cull_margin = 16384.0
 mesh = SubResource("screen")

@@ -34,6 +34,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	view.is_trial = state.balance.is_trial
 	for player: Player in state.players.values():
 		view.players[player.id] = Player.from_dict(player.to_dict())
+		if player.id != p_player_id:
+			view.players[player.id].free_recruits = 0
 	for ship: Ship in state.ships.values():
 		if FogOfWar.sees_ship(state, p_player_id, ship):
 			view.ships[ship.id] = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))

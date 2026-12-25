@@ -56,7 +56,7 @@ func _ready() -> void:
 	_wildlife.show_wildlife(_map, _map_display.ground_height)
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height)
-	_ports.ground_taken.connect(_map_display.take_ground)
+	_ports.ground_taken.connect(_map_display.build_on)
 	_settlers.ground_taken.connect(_map_display.clear_ground)
 	_camera.limit_to(_map.bounds)
 	get_viewport().size_changed.connect(_fit_camera)

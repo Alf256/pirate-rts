@@ -20,8 +20,6 @@ const HERD_CLEARING: float = 13.0
 ## Une clairière est irrégulière : jusqu'à cette part de plus que son rayon.
 const CLEARING_EDGE: float = 1.45
 const LOWEST_GROUND: float = -0.6
-## Les arbres s'éclaircissent sur cette part d'humidité à la lisière.
-const FOREST_EDGE: float = 0.05
 ## Rien ne pousse contre la paroi d'une falaise de cette raideur.
 const SHEER: float = 0.5
 const CLIFF_TOP: float = 6.5
@@ -34,24 +32,31 @@ const FORD_DEPTH: float = -0.5
 ## Part des places occupées par chaque espèce ; le reste est vide.
 const SHARES: Dictionary[int, Dictionary] = {
 	Landscape.Kind.BEACH: {
-		&"palm": 0.16, &"palm_leaning": 0.07, &"bush": 0.05, &"coast_rock": 0.012,
-		&"driftwood": 0.014,
+		&"palm": 0.1, &"palm_leaning": 0.09, &"palm_cluster": 0.05, &"fan_palm": 0.03,
+		&"bush": 0.04, &"coast_rock": 0.012, &"driftwood": 0.014,
+	},
+	Landscape.Kind.PALMS: {
+		&"palm": 0.17, &"palm_leaning": 0.09, &"palm_cluster": 0.12, &"palm_royal": 0.13,
+		&"fan_palm": 0.12, &"jungle_tree": 0.05, &"bush": 0.05, &"flower_bush": 0.02,
+		&"mossy_rock": 0.008,
 	},
 	Landscape.Kind.JUNGLE: {
-		&"jungle_tree": 0.29, &"fig": 0.2, &"island_tree": 0.18, &"kapok": 0.09, &"palm": 0.09,
-		&"mossy_rock": 0.018,
+		&"jungle_tree": 0.24, &"fig": 0.16, &"island_tree": 0.13, &"kapok": 0.1,
+		&"palm_royal": 0.12, &"palm": 0.05, &"palm_cluster": 0.05, &"mossy_rock": 0.018,
 	},
 	Landscape.Kind.MEADOW: {
-		&"jungle_tree": 0.11, &"island_tree": 0.11, &"palm": 0.11, &"fig": 0.05,
-		&"flower_bush": 0.05, &"bush": 0.07, &"rock": 0.008,
+		&"palm": 0.12, &"fan_palm": 0.12, &"palm_royal": 0.06, &"jungle_tree": 0.05,
+		&"island_tree": 0.05, &"flower_bush": 0.05, &"bush": 0.07, &"rock": 0.008,
 	},
-	Landscape.Kind.SAVANNA: {&"acacia": 0.3, &"dry_bush": 0.16, &"rock": 0.018, &"crag": 0.004},
+	Landscape.Kind.SAVANNA: {
+		&"acacia": 0.24, &"fan_palm": 0.08, &"dry_bush": 0.16, &"rock": 0.018, &"crag": 0.004,
+	},
 	Landscape.Kind.MANGROVE: {&"mangrove": 0.62},
 	Landscape.Kind.CLIFF: {&"crag": 0.012, &"rock": 0.02, &"bush": 0.12},
 }
 ## Celles qui donnent du bois. Les autres sont du décor.
 const TREES: Array[StringName] = [
-	&"palm", &"palm_leaning", &"jungle_tree", &"fig", &"island_tree", &"kapok", &"mangrove",
+	&"palm", &"palm_leaning", &"palm_royal", &"palm_cluster", &"fan_palm", &"jungle_tree", &"fig", &"island_tree", &"kapok", &"mangrove",
 	&"acacia",
 ]
 
@@ -143,8 +148,13 @@ static func tiles(relief: Relief) -> Array[Rect2]:
 
 
 ## Place de chaque plante de ce carré : une par case de côté `spacing` au plus.
+## `is_low` : l'herbe pousse aussi au pied des falaises, là où un arbre ne tient pas.
 static func sow(
-	grove: Grove, random: RandomNumberGenerator, shares: Dictionary[int, Dictionary], spacing: float
+	grove: Grove,
+	random: RandomNumberGenerator,
+	shares: Dictionary[int, Dictionary],
+	spacing: float,
+	is_low: bool = false,
 ) -> Dictionary[StringName, Array]:
 	var places: Dictionary[StringName, Array] = {}
 	var most_crowded: float = 0.0
@@ -167,15 +177,10 @@ static func sow(
 			var kind: Landscape.Kind = Landscape.kind_at(
 				point, height, grove.relief.slope_at(point)
 			)
-			if kind == Landscape.Kind.JUNGLE:
-				draw /= smoothstep(
-					-0.2, 1.0,
-					(Landscape.moisture(point) - Landscape.JUNGLE_MOISTURE) / FOREST_EDGE
-				)
 			var model: StringName = _pick(shares[kind], draw)
 			if model.is_empty() or _is_inside(point, grove.clearings):
 				continue
-			if height < CLIFF_TOP and Landscape.cliff(point) >= SHEER:
+			if not is_low and height < CLIFF_TOP and Landscape.cliff(point) >= SHEER:
 				continue
 			var turn := Basis(Vector3.UP, random.randf() * TAU).scaled(
 				Vector3.ONE * PLANT_SCALE * random.randf_range(0.8, 1.25)

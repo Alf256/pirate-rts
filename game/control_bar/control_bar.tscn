@@ -1,8 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://game/control_bar/control_bar.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://game/ports/port_menu.tscn" id="port_menu"]
+[ext_resource type="PackedScene" path="res://game/ports/barracks_menu.tscn" id="barracks_menu"]
 [ext_resource type="PackedScene" path="res://game/settlers/settlers_panel.tscn" id="settlers_panel"]
 [ext_resource type="PackedScene" path="res://game/soldiers/soldiers_panel.tscn" id="soldiers_panel"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_panel.tscn" id="ship_panel"]
@@ -22,6 +23,10 @@ theme = ExtResource("theme")
 script = ExtResource("1")
 
 [node name="PortMenu" parent="." instance=ExtResource("port_menu")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="BarracksMenu" parent="." instance=ExtResource("barracks_menu")]
 unique_name_in_owner = true
 layout_mode = 1
 

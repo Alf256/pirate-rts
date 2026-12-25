@@ -40,7 +40,12 @@ func test_nothing_grows_in_the_sea_or_around_ports() -> void:
 
 func test_a_felled_tree_disappears_and_the_others_stay() -> void:
 	var map: SeaMap = _map_with([])
-	var vegetation: Vegetation = _grow(map)[0]
+	var grown: Array[Vegetation] = _grow(map)
+	# Le carré le plus boisé.
+	grown.sort_custom(func(a: Vegetation, b: Vegetation) -> bool:
+		return _standing(a).size() > _standing(b).size()
+	)
+	var vegetation: Vegetation = grown[0]
 	var trees: Array[int] = _standing(vegetation)
 	assert_int(trees.size()).is_greater(10)
 	for tree: int in [trees[0], trees[10], trees[-1]]:

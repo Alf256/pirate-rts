@@ -28,7 +28,7 @@ static func cancel_order(ship_ids: Array[int]) -> Order:
 
 
 static func can_charge(ship: Ship) -> bool:
-	return not ship.is_protected and not ship.is_charging() and ship.long_reload <= RELOAD_MARGIN
+	return not ship.is_out_of_combat() and not ship.is_charging() and ship.long_reload <= RELOAD_MARGIN
 
 
 static func range_for(balance: Balance, ship: Ship, charge: float) -> float:

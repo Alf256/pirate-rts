@@ -11,6 +11,9 @@ const MATERIAL: ShaderMaterial = preload("res://assets/models/foliage.tres")
 const MODELS: Dictionary[StringName, PackedScene] = {
 	&"palm": preload("res://assets/models/palm.glb"),
 	&"palm_leaning": preload("res://assets/models/palm_leaning.glb"),
+	&"palm_royal": preload("res://assets/models/palm_royal.glb"),
+	&"palm_cluster": preload("res://assets/models/palm_cluster.glb"),
+	&"fan_palm": preload("res://assets/models/fan_palm.glb"),
 	&"kapok": preload("res://assets/models/kapok.glb"),
 	&"jungle_tree": preload("res://assets/models/jungle_tree.glb"),
 	&"fig": preload("res://assets/models/fig.glb"),
@@ -28,6 +31,10 @@ const MODELS: Dictionary[StringName, PackedScene] = {
 	&"agave": preload("res://assets/models/agave.glb"),
 	&"grass": preload("res://assets/models/grass.glb"),
 	&"dry_grass": preload("res://assets/models/dry_grass.glb"),
+	&"herbs": preload("res://assets/models/herbs.glb"),
+	&"wildflowers": preload("res://assets/models/wildflowers.glb"),
+	&"pebbles": preload("res://assets/models/pebbles.glb"),
+	&"twigs": preload("res://assets/models/twigs.glb"),
 	&"rock": preload("res://assets/models/rock.glb"),
 	&"mossy_rock": preload("res://assets/models/mossy_rock.glb"),
 	&"crag": preload("res://assets/models/crag.glb"),
@@ -41,11 +48,15 @@ const MODELS: Dictionary[StringName, PackedScene] = {
 ## Trop basses pour que leur ombre se voie.
 const FLAT_PLANTS: Array[StringName] = [
 	&"grass", &"dry_grass", &"fern", &"agave", &"anthurium", &"calathea",
+	&"herbs", &"wildflowers", &"pebbles", &"twigs",
 ]
 ## Silhouettes simplifiées des espèces hautes, pour la vue de loin.
 const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 	&"palm": preload("res://assets/models/palm_far.glb"),
 	&"palm_leaning": preload("res://assets/models/palm_leaning_far.glb"),
+	&"palm_royal": preload("res://assets/models/palm_royal_far.glb"),
+	&"palm_cluster": preload("res://assets/models/palm_cluster_far.glb"),
+	&"fan_palm": preload("res://assets/models/fan_palm_far.glb"),
 	&"kapok": preload("res://assets/models/kapok_far.glb"),
 	&"jungle_tree": preload("res://assets/models/jungle_tree_far.glb"),
 	&"fig": preload("res://assets/models/fig_far.glb"),
@@ -65,8 +76,12 @@ const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 ## Part des places occupées par chaque plante basse ; le reste est vide.
 const PLANTS: Dictionary[int, Dictionary] = {
 	Landscape.Kind.BEACH: {&"grass": 0.16, &"bush": 0.05, &"agave": 0.02},
+	Landscape.Kind.PALMS: {
+		&"fern": 0.1, &"banana": 0.05, &"bush": 0.05, &"flower_bush": 0.02, &"calathea": 0.03,
+		&"agave": 0.02, &"grass": 0.2,
+	},
 	Landscape.Kind.JUNGLE: {
-		&"fern": 0.17, &"anthurium": 0.06, &"calathea": 0.05, &"pachira": 0.04, &"banana": 0.06,
+		&"fern": 0.17, &"anthurium": 0.06, &"calathea": 0.05, &"pachira": 0.04, &"banana": 0.11,
 		&"bush": 0.06, &"flower_bush": 0.04, &"grass": 0.08,
 	},
 	Landscape.Kind.MEADOW: {&"grass": 0.45, &"fern": 0.02, &"flower_bush": 0.015},
@@ -118,7 +133,7 @@ func grow(forest: Forest, grove: Forest.Grove) -> void:
 		_tall_plants[_plant(model, grove.decor[model])] = model
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(grove.area.end)
-	var plants: Dictionary[StringName, Array] = Forest.sow(grove, random, PLANTS, PLANT_SPACING)
+	var plants: Dictionary[StringName, Array] = Forest.sow(grove, random, PLANTS, PLANT_SPACING, true)
 	for model: StringName in plants:
 		_low_plants.append(_plant(model, plants[model]))
 	var cliffs: Dictionary[StringName, Array] = Cliffs.places(grove.relief, grove.area, random)
@@ -207,21 +222,28 @@ func show_details(has_low_plants: bool, has_fine_trees: bool) -> void:
 
 
 func _plant(model: StringName, places: Array) -> MultiMeshInstance3D:
+	var plants: MultiMeshInstance3D = stand(model, places)
+	var points: PackedVector2Array = []
+	for place: Transform3D in places:
+		points.append(Vector2(place.origin.x, place.origin.z))
+	add_child(plants)
+	_places[plants] = points
+	return plants
+
+
+## Dessine d'un coup toutes les plantes d'un même modèle. À appeler après `load_models`.
+static func stand(model: StringName, places: Array) -> MultiMeshInstance3D:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = _meshes[model]
 	multimesh.instance_count = places.size()
-	var points: PackedVector2Array = []
-	for place: Transform3D in places:
-		multimesh.set_instance_transform(points.size(), place)
-		points.append(Vector2(place.origin.x, place.origin.z))
+	for index: int in places.size():
+		multimesh.set_instance_transform(index, places[index])
 	var plants := MultiMeshInstance3D.new()
 	plants.multimesh = multimesh
 	plants.material_override = MATERIAL
 	if model in FLAT_PLANTS:
 		plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(plants)
-	_places[plants] = points
 	return plants
 
 

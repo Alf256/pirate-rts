@@ -49,7 +49,7 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
 		# Répéter l'ordre ne fait pas perdre le temps de contact.
-		if ship.is_protected or ship.boarding_target_id == order.target_id:
+		if ship.is_out_of_combat() or ship.boarding_target_id == order.target_id:
 			continue
 		ship.cancel_orders()
 		ship.boarding_target_id = order.target_id
@@ -66,7 +66,7 @@ func tick(state: Match, delta: float) -> void:
 func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 	var balance: Balance = state.balance
 	var target: Ship = state.ships.get(ship.boarding_target_id)
-	if target == null or target.owner_id == ship.owner_id:
+	if target == null or target.owner_id == ship.owner_id or target.is_out_of_combat():
 		ship.cancel_orders()
 		return
 	if not FogOfWar.sees_ship(state, ship.owner_id, target):
@@ -101,6 +101,8 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	if target.is_rescue:
 		points = 0
 	ship.gain_experience(state.balance)
+	if not target.is_rescue:
+		Barracks.reward_boarding(state, ship.owner_id)
 	ship.crew_rest = 0
 	target.crew_rest = 0
 	target.cargo = Goods.NONE
@@ -113,11 +115,15 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 		"former_owner_id": target.owner_id,
 		"owner_id": ship.owner_id,
 		"points": points,
+		"is_flagship": target.is_flagship,
 		"position": target.position,
 	}), FogOfWar.witnesses(state, [target.position], [ship.owner_id, target.owner_id]))
 	# Les points d'abord : ils peuvent ouvrir un palier, donc une place.
 	state.add_score(ship.owner_id, points)
-	if state.has_fleet_room(ship.owner_id):
+	if target.is_flagship:
+		# Il ne change pas de camp.
+		FlagshipSystem.become_raft(state, target)
+	elif state.has_fleet_room(ship.owner_id):
 		target.owner_id = ship.owner_id
 	else:
 		# Sabordé : SinkingSystem le retire à la fin de ce pas.

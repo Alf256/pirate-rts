@@ -10,6 +10,9 @@ var max_ports: int
 ## Joueur déconnecté, qui peut encore revenir.
 var is_absent: bool = false
 
+## Recrues gagnées à l'abordage, à prendre dans un repaire. Connues de lui seul.
+var free_recruits: int = 0
+
 # Reste chez l'hôte :
 ## Dernière attaque à terre dont il a été prévenu.
 var alert_time: float = -INF
@@ -24,6 +27,7 @@ func to_dict() -> Dictionary:
 		"max_ships": max_ships,
 		"max_ports": max_ports,
 		"is_absent": is_absent,
+		"free_recruits": free_recruits,
 	}
 
 
@@ -35,4 +39,5 @@ static func from_dict(data: Dictionary) -> Player:
 	player.max_ships = data["max_ships"]
 	player.max_ports = data["max_ports"]
 	player.is_absent = data["is_absent"]
+	player.free_recruits = data["free_recruits"]
 	return player

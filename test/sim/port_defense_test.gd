@@ -117,7 +117,7 @@ func test_pirate_port_spares_a_ship_being_boarded() -> void:
 
 
 func _simulation(french_ship: Vector2, pirate_ship: Vector2) -> Simulation:
-	return Simulation.new(
+	return TestFleet.without_flagships(Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],
 			[french_ship, pirate_ship],
@@ -126,7 +126,7 @@ func _simulation(french_ship: Vector2, pirate_ship: Vector2) -> Simulation:
 			[Vector2.ZERO, Vector2(0, 900)]
 		),
 		_balance
-	)
+	))
 
 
 func _ship(simulation: Simulation, player_id: int) -> Ship:

@@ -1,6 +1,7 @@
 class_name ControlBar
 extends Control
-## La minimap en bas à droite et, selon la sélection, le menu en cercle d'un port ou un
+## La minimap en bas à droite et, selon la sélection, le menu en cercle d'un port, celui
+## d'une caserne ou un
 ## petit panneau en bas à gauche pour des navires, des colons ou des soldats.
 ## Seuls les navires et les soldats s'y montrent ensemble.
 
@@ -27,6 +28,7 @@ var _settlers_count: int = 1
 
 @onready var minimap: Minimap = %Minimap
 @onready var _port_menu: PortMenu = %PortMenu
+@onready var _barracks_menu: BarracksMenu = %BarracksMenu
 @onready var _zones: HBoxContainer = %Zones
 @onready var _settlers_zone: VBoxContainer = %Settlers
 @onready var _settlers_panel: SettlersPanel = %SettlersPanel
@@ -44,6 +46,7 @@ func _ready() -> void:
 	_settlers_panel.chosen_changed.connect(_on_settlers_chosen)
 	_port_menu.order_given.connect(order_given.emit)
 	_port_menu.place_wanted.connect(place_wanted.emit)
+	_barracks_menu.order_given.connect(order_given.emit)
 	_settlers_panel.order_given.connect(order_given.emit)
 	_ship_panel.order_given.connect(order_given.emit)
 	_soldiers_panel.order_given.connect(order_given.emit)
@@ -52,6 +55,7 @@ func _ready() -> void:
 func show_view(view: PlayerView) -> void:
 	_view = view
 	_port_menu.show_view(view)
+	_barracks_menu.show_view(view)
 	_settlers_panel.show_view(view)
 	_soldiers_panel.show_view(view)
 	_ship_panel.show_view(view)
@@ -64,6 +68,7 @@ func show_view(view: PlayerView) -> void:
 func set_selected(ship_ids: Array[int]) -> void:
 	if not ship_ids.is_empty():
 		_port_menu.select(0)
+		_barracks_menu.select(0)
 	_ship_panel.set_selected(ship_ids)
 	_attack_gauges.set_selected(ship_ids)
 	_ship_help.set_selected(ship_ids)
@@ -88,6 +93,7 @@ func show_settlers_group(settlers_ids: Array[int]) -> void:
 func select_soldiers(soldiers_ids: Array[int]) -> void:
 	if not soldiers_ids.is_empty():
 		_port_menu.select(0)
+		_barracks_menu.select(0)
 	_soldiers_panel.show_selected(soldiers_ids)
 	_refresh_panel()
 
@@ -101,10 +107,13 @@ func set_placing(is_placing: bool) -> void:
 ## Le menu d'un port reste sous la barre du haut.
 func fit_below(top: float) -> void:
 	_port_menu.top = top
+	_barracks_menu.top = top
 
 
 func _on_port_selected(port_id: int) -> void:
 	_is_port_open = port_id != 0
+	if port_id != 0:
+		_barracks_menu.select(0)
 	_settlers_panel.show_selected(port_id)
 	port_selected.emit(port_id)
 	_refresh_panel()

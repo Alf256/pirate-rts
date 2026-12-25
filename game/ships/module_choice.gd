@@ -36,7 +36,7 @@ static func describe(balance: Balance, module: int) -> String:
 
 func show_ship(ship: Ship, view: PlayerView) -> void:
 	var modules: Array[int] = ShipModule.open_choices(ship, view.players[view.player_id].faction)
-	visible = not modules.is_empty()
+	visible = not modules.is_empty() and not ship.is_raft
 	while get_child_count() < modules.size():
 		var button: ActionButton = BUTTON_SCENE.instantiate()
 		add_child(button)
