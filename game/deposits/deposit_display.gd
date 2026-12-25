@@ -19,7 +19,7 @@ func show_deposits(map: SeaMap, ground: Callable) -> void:
 		var height: float = ground.call(deposit.position)
 		node.position = MapSpace.to_scene(deposit.position) + Vector3.UP * height
 		add_child(node)
-		node.show_goods(deposit.goods)
+		node.show_deposit(deposit)
 		_nodes[deposit] = node
 
 

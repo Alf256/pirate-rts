@@ -30,7 +30,7 @@ const SIGHT_SLOPE: float = 0.66
 ## Paroi derrière une carrière ou une mine : hauteur, début et
 ## fin depuis le gisement, demi-largeur.
 const OUTCROP_HEIGHT: float = 46.0
-const OUTCROP_START: float = 9.0
+const OUTCROP_START: float = 4.5
 const OUTCROP_END: float = 62.0
 const OUTCROP_WIDTH: float = 34.0
 const AWAY_FROM_CAMERA: Vector2 = Vector2(-0.7071, -0.7071)
@@ -49,6 +49,8 @@ const CLIFF_FREE: float = 55.0
 const TERRACE_RADIUS: float = 13.0
 const PORT_RADIUS: float = 16.0
 const TERRACE_EDGE: float = 14.0
+## Devant une paroi, le sol plat s'arrête là : la carrière est taillée dans la roche.
+const TERRACE_BACK: float = 5.0
 const MAX_TERRACE_HEIGHT: float = 12.0
 var _ports: PackedVector2Array
 var _shore_distances: PackedFloat32Array = []
@@ -94,8 +96,11 @@ func _init(
 	_raise_mountains(distances, noise_seed, terraces, plains, quarries)
 	for port: Vector2 in _ports:
 		_level_ground(port, PORT_RADIUS)
+	var rocks: Dictionary[Vector2, Vector2] = {}
+	for quarry: Deposit in quarries:
+		rocks[quarry.position] = quarry.rock
 	for terrace: Vector2 in terraces:
-		_level_ground(terrace, TERRACE_RADIUS)
+		_level_ground(terrace, TERRACE_RADIUS, rocks.get(terrace, Vector2.ZERO))
 	for plain: Plain in plains:
 		_level_ground(plain.position, plain.radius)
 
@@ -381,7 +386,8 @@ func _cliff_at(point: Vector2, distance: float) -> float:
 	return cliff * CLIFF_HEIGHT * rise * smoothstep(-CLIFF_END, -12.0, distance)
 
 
-func _level_ground(center: Vector2, radius: float) -> void:
+## `rock` : direction de la paroi où ce terrain plat s'arrête, ou ZERO.
+func _level_ground(center: Vector2, radius: float, rock: Vector2 = Vector2.ZERO) -> void:
 	var level: float = clampf(height_at(center), 1.0, MAX_TERRACE_HEIGHT)
 	var reach: float = radius + TERRACE_EDGE
 	var first := Vector2i(((center - _origin - Vector2.ONE * reach) / STEP).floor())
@@ -395,6 +401,7 @@ func _level_ground(center: Vector2, radius: float) -> void:
 				_heights[index], level,
 				smoothstep(0.0, 0.9, _heights[index])
 				* smoothstep(reach, radius, point.distance_to(center))
+				* smoothstep(TERRACE_BACK + STEP, TERRACE_BACK, (point - center).dot(rock))
 			)
 
 

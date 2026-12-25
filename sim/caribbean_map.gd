@@ -25,7 +25,10 @@ const ROCK_TRIES: int = 36
 ## Part de cette terre qui suffit, si rien de mieux n'existe autour du port.
 const ROCK_SHARES: Array[float] = [1.0, 0.75, 0.5]
 ## Écarts à l'axe de la caméra, qui voit toujours la face de la paroi.
-const ROCK_SWINGS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.25, -1.25]
+## D'abord vers la droite de l'écran : la paroi est au soleil et se voit de trois quarts.
+const ROCK_SWINGS: Array[float] = [
+	0.7, 0.9, 0.5, 0.3, 1.1, 0.0, -0.3, -0.7, -1.0, 1.25, -1.25,
+]
 
 
 ## Toujours la même : ses reliefs et sa forêt ne se calculent qu'une fois.
@@ -290,14 +293,14 @@ static func _lean_on_rock(map: SeaMap, deposit: Deposit) -> void:
 			port = other
 	var from: Vector2 = deposit.position - port
 	for share: float in ROCK_SHARES:
-		for attempt: int in ROCK_TRIES:
-			# À gauche, à droite, de plus en plus loin de sa première place.
-			var side: int = 1 if attempt % 2 == 0 else -1
-			var towards: Vector2 = from.rotated(TAU / ROCK_TRIES * ceili(attempt / 2.0) * side)
-			for distance: float in [from.length(), NEAREST_ROCK, 62.0, 72.0, FARTHEST_ROCK]:
-				var place: Vector2 = port + towards.normalized() * distance
-				for swing: float in ROCK_SWINGS:
-					var rock: Vector2 = Relief.AWAY_FROM_CAMERA.rotated(swing)
+		for swing: float in ROCK_SWINGS:
+			var rock: Vector2 = Relief.AWAY_FROM_CAMERA.rotated(swing)
+			for attempt: int in ROCK_TRIES:
+				# À gauche, à droite, de plus en plus loin de sa première place.
+				var side: int = 1 if attempt % 2 == 0 else -1
+				var towards: Vector2 = from.rotated(TAU / ROCK_TRIES * ceili(attempt / 2.0) * side)
+				for distance: float in [from.length(), NEAREST_ROCK, 62.0, 72.0, FARTHEST_ROCK]:
+					var place: Vector2 = port + towards.normalized() * distance
 					if _has_rock_room(map, deposit, port, place, rock, share):
 						deposit.position = place
 						deposit.rock = rock
@@ -309,7 +312,7 @@ static func _has_rock_room(
 	share: float
 ) -> bool:
 	# Les colons n'ont pas à passer derrière la paroi.
-	if place.direction_to(port).dot(rock) > 0.35:
+	if place.direction_to(port).dot(rock) > (0.15 if share > 0.5 else 0.35):
 		return false
 	var middle: Vector2 = place + rock * ROCK_MIDDLE
 	for step: int in 8:
@@ -328,9 +331,20 @@ static func _has_rock_room(
 		if other != deposit and (
 			other.position.distance_to(middle) < (ROCK_RADIUS + DEPOSIT_ROOM) * share
 			or other.position.distance_to(place) < DEPOSIT_ROOM * 2.5
+			or _is_in_the_way(other, place, port, share)
 		):
 			return false
 	return true
+
+
+## Vrai si la paroi de ce gisement couvre cet endroit, ou son chemin vers le port.
+static func _is_in_the_way(other: Deposit, place: Vector2, port: Vector2, share: float) -> bool:
+	if other.rock == Vector2.ZERO:
+		return false
+	var middle: Vector2 = other.position + other.rock * ROCK_MIDDLE
+	return middle.distance_to(
+		Geometry2D.get_closest_point_to_segment(middle, place, port)
+	) < (ROCK_RADIUS + DEPOSIT_ROOM) * share
 
 
 static func _push(plain: Plain, place: Vector2, room: float) -> void:

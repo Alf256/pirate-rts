@@ -7,9 +7,9 @@ const HIGHEST_LANDMARK: float = 60.0
 const STEP: float = 3.0
 ## Un port, une exploitation ou un soldat se voient dès cette hauteur.
 const VISIBLE_TOP: float = 6.0
-## Paroi derrière une carrière ou une mine : plus haute qu'un arbre, et tout près.
+## Paroi derrière une carrière ou une mine : plus haute qu'un arbre, et tout contre.
 const LOWEST_FACE: float = 14.0
-const ROCK_STEPS: int = 16
+const ROCK_STEPS: int = 7
 
 var _map: SeaMap
 
