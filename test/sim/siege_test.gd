@@ -70,7 +70,7 @@ func test_a_destroyed_building_loses_its_effect_and_frees_its_place() -> void:
 func test_a_better_building_lasts_longer() -> void:
 	_port.add_building(Building.TOWER, PLACE)
 	_port.building_levels[0] = 2
-	BuildingRepairSystem.damage(_state, _port, PLACE, _balance.building_solidity(1))
+	BuildingRepairSystem.damage(_state, _port, PLACE, _balance.building_solidity(_port.owner_id, 1))
 	assert_bool(_port.has_building(Building.TOWER)).is_true()
 	BuildingRepairSystem.damage(_state, _port, PLACE, _balance.building_solidity_per_level)
 	assert_bool(_port.has_building(Building.TOWER)).is_false()

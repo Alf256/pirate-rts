@@ -37,7 +37,7 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 		var ship: Ship = state.ships[ship_id]
 		if is_ready(ship):
 			ship.ability_left = state.balance.ship_stats[ship.type].ability_time
-			ship.ability_reload = state.balance.ship_stats[ship.type].ability_reload_time
+			ship.ability_reload = state.balance.ability_reload_time_of(ship)
 
 
 func tick(state: Match, delta: float) -> void:

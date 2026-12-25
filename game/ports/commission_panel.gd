@@ -56,5 +56,5 @@ func show_port(port: Port, view: PlayerView) -> void:
 		GoodsNames.counted(Goods.GOLD, commission.gold),
 	] if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
 	_decline.tooltip_text = "Une autre commande arrive dans %s" % Countdown.text(
-		view.balance().commission_delay
+		view.balance().commission_delay_of(view.player_id)
 	)
