@@ -296,6 +296,13 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Les îles, gisements et emplacements de ports sont visibles dès le départ.
 - Les navires ennemis ne sont visibles qu'à portée de vue d'un navire ou d'un port allié.
 
+### Sillage
+
+- Un navire en route laisse une **trace** qu'on peut remonter pour le traquer. Vide, elle dure 20 secondes ; chargé, 60 secondes, et elle est deux fois plus large.
+- Des rides en V montrent le sens de la marche, et la trace pâlit en vieillissant.
+- Un joueur ne reçoit que les morceaux à portée de vue de ses navires et de ses ports. Ils ne disent ni quel navire les a laissés, ni à qui il est, ni où il se trouve maintenant.
+- Une tempête efface les traces qu'elle recouvre.
+
 ### Tempêtes
 
 - Le temps alterne entre calme et gros temps. Un calme sans aucune tempête dure de 20 à 45 secondes. Un gros temps amène 1 ou 2 tempêtes, la seconde jusqu'à 40 secondes après la première.

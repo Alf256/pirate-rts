@@ -28,6 +28,35 @@ static func sees_founding(state: Match, player_id: int, site: PortSite) -> bool:
 	return ship != null and sees_ship(state, player_id, ship)
 
 
+## Seulement les morceaux à portée de vue : ils n'indiquent pas où est le navire.
+static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
+	# Des centaines de morceaux à trier par vue : on ne cherche ses navires et ses
+	# ports qu'une fois, et le dernier qui a vu un morceau voit souvent le suivant.
+	var places := PackedVector2Array()
+	var ranges := PackedFloat32Array()
+	for ship: Ship in state.ships.values():
+		if ship.owner_id == player_id:
+			places.append(ship.position)
+			ranges.append(state.balance.ship_vision ** 2)
+	for port: Port in state.ports.values():
+		if port.owner_id == player_id:
+			places.append(port.position)
+			ranges.append(state.balance.port_vision ** 2)
+	var seen: Array[WakeTrail] = []
+	var last: int = 0
+	for trail: WakeTrail in state.wake_trails:
+		var point: Vector2 = trail.position
+		if last < places.size() and places[last].distance_squared_to(point) <= ranges[last]:
+			seen.append(trail)
+			continue
+		for index: int in places.size():
+			if places[index].distance_squared_to(point) <= ranges[index]:
+				seen.append(trail)
+				last = index
+				break
+	return seen
+
+
 ## Destinataires d'un événement qui révèle des positions : les joueurs concernés
 ## et ceux qui voient tous les points cités.
 static func witnesses(

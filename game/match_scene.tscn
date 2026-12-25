@@ -1,6 +1,7 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
+[ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/camera/match_camera.tscn" id="3"]
@@ -92,6 +93,8 @@ script = ExtResource("13")
 
 [node name="VoyageMarkers" type="Node3D" parent="."]
 script = ExtResource("11")
+
+[node name="WakeTrailDisplay" parent="." instance=ExtResource("wake_trails")]
 
 [node name="StormDisplay" type="Node3D" parent="."]
 script = ExtResource("storms")
