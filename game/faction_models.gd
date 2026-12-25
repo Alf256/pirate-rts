@@ -1,6 +1,6 @@
 class_name FactionModels
 extends RefCounted
-## Navires, ports, bâtiments et colons de chaque civilisation, fabriqués par `tools/models`.
+## Navires, ports, bâtiments, colons et soldats de chaque civilisation, fabriqués par `tools/models`.
 
 const SHIPS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/ship_english.glb"),
@@ -163,6 +163,13 @@ const SETTLERS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/settlers_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/settlers_pirate.glb"),
 }
+## Groupes de six soldats, un maillage par soldat.
+const SOLDIERS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/soldiers_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/soldiers_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/soldiers_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/soldiers_pirate.glb"),
+}
 ## Habitants des ports, un maillage par rôle.
 const RESIDENTS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/residents_english.glb"),
@@ -229,6 +236,7 @@ const MATERIALS: Dictionary[String, Material] = {
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
 	"people": preload("res://assets/models/people.tres"),
+	"soldiers": preload("res://assets/models/soldiers.tres"),
 }
 
 

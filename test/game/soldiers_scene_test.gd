@@ -136,7 +136,7 @@ func test_enemy_soldiers_are_shown_but_cannot_be_chosen() -> void:
 
 
 func test_every_soldier_of_the_unit_is_drawn() -> void:
-	var node: SettlersNode = (_scene.get_node("SoldiersDisplay") as SoldiersDisplay).node_for(_unit.id)
+	var node: SoldiersNode = (_scene.get_node("SoldiersDisplay") as SoldiersDisplay).node_for(_unit.id)
 	for count: int in [6, 5, 1]:
 		_unit.count = count
 		_show()

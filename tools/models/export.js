@@ -8,6 +8,7 @@ import { ports } from './ports.js';
 import { scanTextures } from './scans.js';
 import { shipTextures, ships } from './ships.js';
 import { slips } from './slips.js';
+import { soldiers } from './soldiers.js';
 import { textures } from './textures.js';
 import { upgrades } from './upgrades.js';
 import { worksites } from './worksites.js';
@@ -31,4 +32,4 @@ window.exportModel = async (name) => {
 };
 const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...buildings, ...nature, ...people, ...ports, ...ships, ...slips, ...upgrades, ...worksites };
+window.models = { ...animals, ...buildings, ...nature, ...people, ...ports, ...ships, ...slips, ...soldiers, ...upgrades, ...worksites };

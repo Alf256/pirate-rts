@@ -68,6 +68,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `props.js` | Objets posés dans les ports : caisses, canons, étals, barques… |
 | `yards.js` | Abords des maisons et des quais : clôtures, potagers, linge, bûches, poissons, filets, enseignes |
 | `people.js` | Colons, marins et habitants des ports ; chaque pièce porte le numéro du membre que `people.gdshader` anime |
+| `soldiers.js` | Unités de soldats de chaque camp et leurs armes, montrées et animées par `soldiers.gdshader` |
 | `builder.js` | Assemblage des pièces et coordonnées de texture |
 | `occlusion.js` | Ombre des recoins, calculée d'avance dans UV2 |
 | `relief.js` | Grain, usure et relief des matières |

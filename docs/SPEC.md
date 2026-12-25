@@ -83,7 +83,9 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
 - Un navire coulé ou capturé emporte les soldats à bord. Pendant un voyage en Europe, ils restent à bord.
 - Un adversaire ne voit des soldats qu'à portée de vue de ses navires et de ses ports. À bord, leur nombre s'affiche au-dessus du navire. Il ne sait jamais où ils vont.
-- Les soldats ne se battent pas encore et ne donnent pas de vision : ce sera le combat terrestre (#141). Ils ont le modèle des colons en attendant le leur (#140).
+- Les soldats ne se battent pas encore et ne donnent pas de vision : ce sera le combat terrestre (#141).
+- Chaque unité se reconnaît à sa tenue : casaque bleue à croix blanche et chapeau à plume, morion et cuirasse, manteaux et foulards dépareillés. Une troupe marche au pas et tire ensemble, des boucaniers non.
+- Un soldat perdu tombe sur place ; son corps reste quelques secondes, puis disparaît. C'est un décor.
 - Les soldats d'un joueur absent s'arrêtent.
 
 ### Abattage
@@ -197,7 +199,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 
 ### Îles et échelles
 
-- Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons.
+- Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons ; les soldats sont un peu plus grands, pour se lire de loin.
 - Au zoom de départ, un navire se reconnaît sans zoomer.
 - La carte mesure 2 700 × 2 340 unités, soit 321 longueurs de navire d'ouest en est. La grande île du centre en fait 85 de long.
 - Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
@@ -210,6 +212,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 | Blaireau | hauteur | 0,19 |
 | Mouton | hauteur | 0,4 |
 | Colon | hauteur | 0,8 |
+| Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |
 | Palmier | hauteur moyenne | 2,9 |
 | Maison | hauteur | 3,3 |

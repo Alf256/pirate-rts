@@ -69,7 +69,7 @@ func pick(pointer: Vector2) -> bool:
 	var closest: float = maxf(CLICK_RADIUS, PICK_RADIUS * pixels_per_unit)
 	var found: int = 0
 	for unit: Soldiers in _view.soldiers.values():
-		var node: SettlersNode = _soldiers.node_for(unit.id)
+		var node: SoldiersNode = _soldiers.node_for(unit.id)
 		if unit.owner_id != _view.player_id or node == null:
 			continue
 		var distance: float = camera.unproject_position(node.global_position).distance_to(pointer)
@@ -81,7 +81,7 @@ func pick(pointer: Vector2) -> bool:
 
 
 func _process(_delta: float) -> void:
-	var node: SettlersNode = _soldiers.node_for(_chosen_id) if _soldiers != null else null
+	var node: SoldiersNode = _soldiers.node_for(_chosen_id) if _soldiers != null else null
 	_ring.visible = node != null
 	if node != null:
 		_ring.global_position = node.global_position
