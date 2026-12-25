@@ -3,6 +3,8 @@
 // Commun aux colons et aux soldats : articulations et matières des personnages.
 
 uniform sampler2D albedo : source_color, filter_linear_mipmap_anisotropic;
+// Teinte la plus claire d'un sommet, pour les modèles qui en ont.
+uniform float tint_range = 1.0;
 uniform vec3 hollow_color : source_color = vec3(0.32, 0.25, 0.24);
 
 const float HEIGHT = 2.9;
@@ -30,6 +32,7 @@ void fragment() {
 	float layer = atlas_detail_layer(UV);
 	vec4 detail = surface_sample(detail_position * 4.0, layer);
 	float amount = layer == DETAIL_LEATHER ? 0.20 : 0.43;
+	pigment *= COLOR.rgb * tint_range;
 	ALBEDO = pigment * (1.0 + (detail.a - 0.5) * amount) * mix(hollow_color, vec3(1.0), light);
 	AO = light;
 	ROUGHNESS = mix(mix(0.93, 0.83, smoothstep(0.15, 0.6, dot(pigment, vec3(0.2126, 0.7152, 0.0722)))), detail.b, 0.42);
