@@ -27,6 +27,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
 | Soldats | `Soldiers` | Unité terrestre de 6 soldats, une sorte par civilisation : mousquetaires, conquistadors, boucaniers |
+| Arme | `SoldiersWeapon`, `WeaponSystem` | Ce que porte une unité de soldats, deux au choix par camp : mousquet ou grenades, arquebuse ou épée, long fusil ou sabre. Elle en change (`equip`) près d'un port |
 | Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |
 | Combat terrestre | `LandCombatSystem` | Tirs des soldats sur des soldats, des colons ou un navire près du rivage |
 | Ennemi à portée | `Foe` | Ce que des soldats peuvent viser : unité, colons ou navire |
@@ -79,7 +80,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Tir long | `LongShot` | Attaque chargée puis visée par le joueur ; ses boulets volent et peuvent être esquivés |
 | Charge | `long_charge` | Temps passé à préparer un tir long ; il fixe sa portée |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
-| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète |
+| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires, les colons et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate |

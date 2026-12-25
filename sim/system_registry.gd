@@ -30,6 +30,7 @@ static func create_all() -> Array[GameSystem]:
 		WideShotSystem.new(),
 		LongShotSystem.new(),
 		PortCannonSystem.new(),
+		WeaponSystem.new(),
 		LandCombatSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),

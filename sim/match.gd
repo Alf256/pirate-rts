@@ -163,6 +163,7 @@ func add_soldiers(owner_id: int, position: Vector2) -> Soldiers:
 	unit.owner_id = owner_id
 	unit.position = position
 	unit.count = balance.soldiers_per_unit
+	unit.weapon = SoldiersWeapon.of_faction(players[owner_id].faction)[0]
 	soldiers[unit.id] = unit
 	return unit
 
