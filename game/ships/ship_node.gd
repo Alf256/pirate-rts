@@ -21,6 +21,7 @@ const HEAVE: float = 0.08
 var _samples: Array[Sample] = []
 var _goods := GoodsIcon.new(17.0, 6.0)
 var _model: Node3D
+var _fittings: ShipFittings
 var _shown_time: float = 0.0
 ## Pour que deux navires ne se balancent pas ensemble.
 var _swing: float = randf() * TAU
@@ -57,6 +58,12 @@ func set_look(type: int, faction: int) -> void:
 	_model = FactionModels.create(FactionModels.ship_scene(type, faction))
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
+	_fittings = ShipFittings.create(type, faction)
+	_model.add_child(_fittings)
+
+
+func show_modules(modules: Array[int]) -> void:
+	_fittings.show_modules(modules)
 
 
 func show_name(ship_name: String) -> void:

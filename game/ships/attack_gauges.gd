@@ -47,7 +47,7 @@ func _refresh() -> void:
 		charge = maxf(charge, ship.long_charge)
 		if ship.ability_reload < ability.ability_reload:
 			ability = ship
-	var reload: float = _balance.wide_shot_reload_time_of(ships[0].type)
+	var reload: float = _balance.wide_shot_reload_time_of(ships[0])
 	_show_wait(_larboard, "Bâbord (E)", larboard, reload)
 	_show_wait(_starboard, "Tribord (E)", starboard, reload)
 	_show_ability(ability)

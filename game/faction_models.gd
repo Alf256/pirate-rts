@@ -56,6 +56,15 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_powder_mill_spanish.glb"),
 		Faction.PIRATE: preload("res://assets/models/building_powder_mill_pirate.glb"),
 	},
+	Building.TRADING_POST: {
+		Faction.FRENCH: preload("res://assets/models/building_trading_post_french.glb"),
+	},
+	Building.MISSION: {
+		Faction.SPANISH: preload("res://assets/models/building_mission_spanish.glb"),
+	},
+	Building.TAVERN: {
+		Faction.PIRATE: preload("res://assets/models/building_tavern_pirate.glb"),
+	},
 }
 ## La première maison d'un port, puis la deuxième.
 const HOUSES: Dictionary[int, Array] = {
@@ -76,6 +85,78 @@ const HOUSES: Dictionary[int, Array] = {
 		preload("res://assets/models/building_manor_pirate.glb"),
 	],
 }
+## Chantiers des mêmes bâtiments. `ConstructionStage` choisit les couches à montrer.
+const BUILDING_SITES: Dictionary[int, Dictionary] = {
+	Building.WAREHOUSE: {
+		Faction.ENGLISH: preload("res://assets/models/site_warehouse_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_warehouse_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_warehouse_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_warehouse_pirate.glb"),
+	},
+	Building.SHIPYARD: {
+		Faction.ENGLISH: preload("res://assets/models/site_shipyard_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_shipyard_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_shipyard_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_shipyard_pirate.glb"),
+	},
+	Building.TOWER: {
+		Faction.ENGLISH: preload("res://assets/models/site_tower_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_tower_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_tower_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_tower_pirate.glb"),
+	},
+	Building.DISTILLERY: {
+		Faction.ENGLISH: preload("res://assets/models/site_distillery_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_distillery_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_distillery_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_distillery_pirate.glb"),
+	},
+	Building.CLOTH_WORKSHOP: {
+		Faction.ENGLISH: preload("res://assets/models/site_cloth_workshop_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_cloth_workshop_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_cloth_workshop_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_cloth_workshop_pirate.glb"),
+	},
+	Building.POWDER_MILL: {
+		Faction.ENGLISH: preload("res://assets/models/site_powder_mill_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_powder_mill_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_powder_mill_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_powder_mill_pirate.glb"),
+	},
+	Building.TRADING_POST: {
+		Faction.FRENCH: preload("res://assets/models/site_trading_post_french.glb"),
+	},
+	Building.MISSION: {
+		Faction.SPANISH: preload("res://assets/models/site_mission_spanish.glb"),
+	},
+	Building.TAVERN: {
+		Faction.PIRATE: preload("res://assets/models/site_tavern_pirate.glb"),
+	},
+}
+const HOUSE_SITES: Dictionary[int, Array] = {
+	Faction.ENGLISH: [
+		preload("res://assets/models/site_cottage_english.glb"),
+		preload("res://assets/models/site_manor_english.glb"),
+	],
+	Faction.FRENCH: [
+		preload("res://assets/models/site_cottage_french.glb"),
+		preload("res://assets/models/site_manor_french.glb"),
+	],
+	Faction.SPANISH: [
+		preload("res://assets/models/site_cottage_spanish.glb"),
+		preload("res://assets/models/site_manor_spanish.glb"),
+	],
+	Faction.PIRATE: [
+		preload("res://assets/models/site_cottage_pirate.glb"),
+		preload("res://assets/models/site_manor_pirate.glb"),
+	],
+}
+## Cales où se construit chaque type de navire.
+const SLIPS: Dictionary[int, PackedScene] = {
+	ShipType.BRIG: preload("res://assets/models/slip_brig.glb"),
+	ShipType.FRIGATE: preload("res://assets/models/slip_frigate.glb"),
+	ShipType.GALLEON: preload("res://assets/models/slip_galleon.glb"),
+}
 const SETTLERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/settlers_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/settlers_french.glb"),
@@ -94,11 +175,19 @@ const REFINERY_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_refinery_2.glb"),
 	preload("res://assets/models/upgrade_refinery_3.glb"),
 ]
+## Les mêmes pour les trois bâtiments uniques.
+const UNIQUE_UPGRADES: Array = [
+	preload("res://assets/models/upgrade_landmark_2.glb"),
+	preload("res://assets/models/upgrade_landmark_3.glb"),
+]
 ## Détails ajoutés au modèle au niveau 2, puis 3. `Building.NONE` : le port.
 const UPGRADES: Dictionary[int, Array] = {
 	Building.DISTILLERY: REFINERY_UPGRADES,
 	Building.CLOTH_WORKSHOP: REFINERY_UPGRADES,
 	Building.POWDER_MILL: REFINERY_UPGRADES,
+	Building.TRADING_POST: UNIQUE_UPGRADES,
+	Building.MISSION: UNIQUE_UPGRADES,
+	Building.TAVERN: UNIQUE_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),
@@ -120,7 +209,6 @@ const UPGRADES: Dictionary[int, Array] = {
 		preload("res://assets/models/upgrade_port_3.glb"),
 	],
 }
-const BUILDING_SITE: PackedScene = preload("res://assets/models/building_site.glb")
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
 ## gardent leur propre matériau.
@@ -156,6 +244,12 @@ static func building_scene(building: int, faction: int, copy: int = 0) -> Packed
 	if building == Building.HOUSE:
 		return HOUSES[faction][copy]
 	return BUILDINGS[building][faction]
+
+
+static func building_site_scene(building: int, faction: int, copy: int = 0) -> PackedScene:
+	if building == Building.HOUSE:
+		return HOUSE_SITES[faction][copy]
+	return BUILDING_SITES[building][faction]
 
 
 static func create(scene: PackedScene) -> Node3D:

@@ -21,6 +21,8 @@ var building_places: PackedVector2Array = []
 var building_levels: PackedInt32Array = []
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
+## Durée fixée à la commande : un chantier naval fini entre-temps n'y change rien.
+var build_duration: float = 0.0
 ## Ce que chaque port a payé pour ce navire, à rendre s'il est annulé. Reste chez
 ## l'hôte.
 var build_payment: Dictionary[int, Dictionary] = {}
@@ -128,9 +130,10 @@ func cannons(balance: Balance) -> int:
 	return 1 + (balance.tower_cannons[tower - 1] if tower > 0 else 0)
 
 
-## Vitesse de récolte de ses colons : chaque maison améliorée compte.
-func harvest_speed(balance: Balance) -> float:
-	var speed: float = 1.0
+## Vitesse de récolte de ses colons : chaque maison améliorée compte, et la mission
+## pour l'or.
+func harvest_speed(balance: Balance, goods: int = Goods.NONE) -> float:
+	var speed: float = 1.0 + UniqueBuilding.harvest_speed(balance, self, goods)
 	for index: int in buildings.size():
 		if buildings[index] == Building.HOUSE:
 			speed += balance.house_harvest_speed[building_levels[index] - 1]
@@ -139,6 +142,11 @@ func harvest_speed(balance: Balance) -> float:
 
 func is_building() -> bool:
 	return build_time_left > 0.0
+
+
+## Part du navire déjà construite, de 0 à 1.
+func build_progress() -> float:
+	return 1.0 - build_time_left / build_duration if is_building() else 0.0
 
 
 ## Un adversaire voit le port, son niveau et ses bâtiments, pas son stock ni sa construction.
@@ -152,6 +160,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["harvestable"] = PackedInt64Array(harvestable)
 		data["stockpile"] = stockpile.duplicate()
 		data["build_time_left"] = build_time_left
+		data["build_duration"] = build_duration
 		data["refining"] = refining.duplicate()
 		data["paused_products"] = PackedInt64Array(paused_products)
 	return data
@@ -170,6 +179,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.build_time_left = data.get("build_time_left", 0.0)
+	port.build_duration = data.get("build_duration", 0.0)
 	port.refining.assign(data.get("refining", {}) as Dictionary)
 	port.paused_products.assign(
 		Array(data.get("paused_products", PackedInt64Array()) as PackedInt64Array)

@@ -59,6 +59,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons et ce que fabriquent ses bâtiments.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
+- Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut montre sur une ligne le total des neuf ressources dans tous les ports du joueur.
 
 ### Colons
@@ -110,7 +111,23 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 | Poudrière | 1 bois, 3 pierres | Fabrique de la poudre noire |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
-- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours : un échafaudage et ses colons au travail.
+- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours, avec ses colons au travail.
+- Un chantier passe par quatre stades, un par quart du travail : fondations, charpente, murs, toit. C'est visuel : la durée ne change pas.
+
+### Architecture et bâtiment unique
+
+- Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
+- Chaque camp est seul à pouvoir construire un bâtiment, un par port, aux mêmes conditions que les autres.
+
+| Bâtiment unique | Camp | Coût | Effet aux niveaux 1, 2 et 3 |
+| --- | --- | --- | --- |
+| Comptoir | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30 et 40 points de plus |
+| Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40 et 55 % plus vite |
+| Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40 et 55 % plus vite, jusqu'à sa prochaine prise |
+
+- Comptoir : le meilleur du joueur compte, d'où que vienne la fourrure. Deux comptoirs ne s'ajoutent pas.
+- Mission : son effet s'ajoute à celui des maisons.
+- Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
 
 ### Raffinage
 
@@ -139,6 +156,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 | Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 1 min, 45 s et 30 s |
 | Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 1 min, 45 s et 30 s |
+| Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiment unique » |
 | Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10 et 20 % plus vite, et deux maisons s'ajoutent |
 
 - Ces prix ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter.
@@ -158,8 +176,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 | Toile | fabriquée dans un port | non |
 | Poudre noire | fabriquée dans un port | non |
 
-- Une cargaison exportée rapporte autant, quelle que soit la ressource.
-- Les six premières se récoltent. Les trois dernières se fabriquent : voir « Raffinage ». Aucun prix ne demande encore de rhum, de toile ni de poudre noire.
+- Une cargaison exportée rapporte autant, quelle que soit la ressource, sauf les fourrures d'un joueur qui a un comptoir.
+- Les six premières se récoltent. Les trois dernières se fabriquent : voir « Raffinage ». La toile et la poudre noire paient des modules de navire ; aucun prix ne demande encore de rhum.
 
 ### Gisements
 
@@ -174,7 +192,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port montre les gisements à sa portée, avec le prix de ce qu'il reste à bâtir.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
-- Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. Ce décor ne change rien au combat.
+- Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
 
 ### Îles et échelles
@@ -228,7 +246,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 | | Frégate (Français) | Galion (Espagnols) | Brigantin (Pirates) |
 | --- | --- | --- | --- |
-| Coque | 100 | 120 | 80 |
+| Coque | 150 | 180 | 120 |
 | Vitesse | 16 | 12,8 | 18,4 |
 | Manœuvre | 35 % de mieux | 25 % de moins | 10 % de mieux |
 | Tir large, attente | 6 s | 9,6 s | 4,8 s |
@@ -253,6 +271,24 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Le tir fatal d'un navire lui donne le point ; celui d'un port n'en donne à personne.
 - Tous voient le niveau d'un navire, son propriétaire voit aussi son expérience. Il les garde en Europe et s'il est capturé.
 
+### Modules
+
+- Un navire a trois emplacements, un par niveau, dès le premier. Pour chacun, le joueur choisit entre deux modules. Le choix est définitif ; un module en retard se choisit avant le suivant.
+- Le choix se fait à moins de 55 unités d'un de ses ports, dans la barre du navire, avec le prix et l'effet affichés. Le module est posé aussitôt, payé avec le stock de tous les ports, le plus proche d'abord.
+
+| Niveau | Module | Effet | Prix |
+| --- | --- | --- | --- |
+| 1, marchands | Grande cale | 1 cargaison de plus, 10 % moins rapide | 3 bois, 1 pierre |
+| 1, pirates | Grappins | contact pour aborder 40 % plus court | 2 bois, 1 pierre |
+| 1 | Voiles renforcées | 15 % plus rapide | 1 bois, 1 toile |
+| 2 | Canons longs | tir long 25 % plus loin | 2 pierres, 1 poudre noire |
+| 2 | Affûts légers | attente du tir large 25 % plus courte | 3 bois, 1 pierre |
+| 3 | Coque doublée | 25 % de coque en plus, ajoutée aussitôt | 4 bois, 2 pierres |
+| 3 | Grand gouvernail | vire 40 % plus vite | 2 bois, 1 toile |
+
+- Les effets s'ajoutent à ceux du type et du niveau. Les voiles renforcées se voient : un grand foc à la proue.
+- Un navire capturé garde ses modules. S'il lui reste un emplacement, le pirate choisit parmi les siens.
+
 ### Europe
 
 - Un navire marchand chargé qui franchit le bord Europe marque ses points à la sortie de la carte.
@@ -262,8 +298,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Réparation
 
-- Près d'un de ses ports (55 unités), un navire se répare tout seul et gratuitement, mais très lentement : 12 minutes pour une coque entière.
-- Sur ordre, il rejoint le port allié le plus proche et s'y répare en 5 points par seconde. 1 bois répare 50 points de coque, pris dans le stock de tous les ports, le plus proche d'abord. La toile s'ajoutera au prix quand un port saura en fabriquer (#138).
+- Près d'un de ses ports (55 unités), un navire se répare tout seul et gratuitement, mais très lentement : environ 12 minutes pour la coque d'une frégate.
+- Sur ordre, il rejoint le port allié le plus proche et s'y répare en 5 points par seconde. 1 bois répare 50 points de coque, pris dans le stock de tous les ports, le plus proche d'abord. Le prix ne demande pas encore de toile.
 - Le prix de la remise à neuf est affiché avant l'ordre. Le bois se paie au fur et à mesure : une réparation interrompue ne coûte que ce qui a été réparé. Le reste d'un bois entamé sert à la réparation suivante.
 - Plus de bois : la réparation payante s'arrête, la gratuite continue.
 
@@ -356,6 +392,7 @@ Ces points n'ont pas été discutés. Ce sont des choix par défaut, faciles à 
 
 - Charger une cargaison demande un ordre explicite vers le port, pour qu'une escorte ne charge pas par erreur.
 - Un navire marchand vide ne peut pas partir en Europe.
+- Un navire en construction se voit sur une cale de construction à côté du port, pour son propriétaire seulement. Il passe par quatre stades, un par quart de la durée : quille, membrures, coque, mâts et voiles.
 - Un navire en construction ne compte pas comme un navire pour l'arrivée du secours, mais il réserve une place dans la limite de flotte.
 - Un port construit un navire à la fois.
 - Un joueur dont le navire de fondation s'éloigne ou coule libère l'emplacement réservé.

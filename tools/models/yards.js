@@ -147,3 +147,12 @@ export function sign(b, x, y, z) {
     b.box('pale', [0.02, 0.05, 0.13], x + side * 0.025, y - 0.165, z + 0.3);
   }
 }
+
+/** Foudre couché sur son berceau, le fond vers la mer. */
+export function cask(b, radius, length) {
+  b.cylinder('planks', [radius * 0.92, radius * 0.92, length, 16], 0, radius + 0.15, 0, 0, 0, Math.PI / 2);
+  b.cylinder('planks', [radius, radius, length * 0.5, 16], 0, radius + 0.15, 0, 0, 0, Math.PI / 2);
+  for (const x of [-0.42, -0.22, 0.22, 0.42]) b.cylinder('iron', [radius * 1.02, radius * 1.02, 0.07, 16], x * length, radius + 0.15, 0, 0, 0, Math.PI / 2);
+  for (const x of [-0.32, 0.32]) b.box('darkPlanks', [0.16, 0.42, radius * 1.8], x * length, 0.2, 0);
+  b.cylinder('bronze', [0.04, 0.04, 0.2, 6], length / 2 + 0.05, radius * 0.5, 0, 0, 0, Math.PI / 2);
+}

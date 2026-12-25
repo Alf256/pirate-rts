@@ -100,7 +100,7 @@ function crane(b, x, z) {
 const place = (b, x, z, turn, draw) => b.at(x, GROUND, z, turn, draw);
 
 /** Clocher blanc à la croix dorée. */
-function bellTower(b, style) {
+export function bellTower(b, style) {
   const [side, height] = [1.25, 3.2];
   b.box(style.wall, [side, height, side], 0, height / 2, 0);
   b.box('paleStone', [side + 0.14, 0.36, side + 0.14], 0, 0.1, 0);
@@ -120,7 +120,7 @@ function bellTower(b, style) {
 }
 
 /** Lanternon et coupole d'un pavillon français. */
-function cupola(b, style, y) {
+export function cupola(b, style, y) {
   b.cylinder('paleStone', [0.52, 0.56, 0.12, 8], 0, y, 0);
   b.cylinder(style.wall, [0.4, 0.4, 0.62, 8], 0, y + 0.34, 0);
   for (let i = 0; i < 4; i++) {

@@ -211,12 +211,55 @@ function portThird() {
   return b;
 }
 
+/** Terrasse d'un bâtiment unique : fontaine, bancs et massifs. */
+function landmarkSecond() {
+  const b = new Builder();
+  b.box('stone', [4.6, 2.6, 1.9], 0, GROUND - 1.32, 2.85);
+  b.box('paving', [4.4, 0.06, 1.7], 0, GROUND, 2.85);
+  b.at(0, GROUND, 2.9, 0, () => {
+    b.cylinder('paleStone', [0.72, 0.78, 0.36, 14], 0, 0.18, 0);
+    b.cylinder('glass', [0.62, 0.62, 0.04, 14], 0, 0.35, 0);
+    b.cylinder('paleStone', [0.12, 0.18, 0.9, 8], 0, 0.6, 0);
+    b.cylinder('paleStone', [0.4, 0.14, 0.16, 12], 0, 1.05, 0);
+    b.add('gold', new THREE.SphereGeometry(0.12, 8, 6), 0, 1.24, 0);
+  });
+  for (const x of [-1.45, 1.45]) {
+    b.box('planks', [0.9, 0.07, 0.3], x, Y + 0.3, 2.55);
+    for (const side of [-1, 1]) b.box('darkPlanks', [0.08, 0.3, 0.26], x + side * 0.34, Y + 0.14, 2.55);
+    shrub(b, x, GROUND, 3.3, 0.5, x > 0 ? 4 : 7, true);
+    pot(b, x * 1.35, GROUND, 2.6, 3);
+  }
+  return b;
+}
+
+/** Haut mât de fête, ses flammes et ses lanternes. */
+function landmarkThird() {
+  const b = new Builder();
+  b.box('stone', [4.6, 2.6, 1.6], 0, GROUND - 1.32, -2.7);
+  b.box('paving', [4.4, 0.06, 1.4], 0, GROUND, -2.7);
+  b.at(0, GROUND, -2.75, 0, () => {
+    b.cylinder('paleStone', [0.4, 0.5, 0.4, 10], 0, 0.2, 0);
+    b.cylinder('planks', [0.06, 0.13, 6.4, 8], 0, 3.4, 0);
+    b.beam('darkPlanks', [-0.95, 4.6, 0], [0.95, 4.6, 0], 0.09);
+    b.add('gold', new THREE.SphereGeometry(0.13, 8, 6), 0, 6.66, 0);
+    pennant(b, 0, 6.2, 0, 'yellowCloth', 1.7);
+    for (const side of [-1, 1]) {
+      pennant(b, side * 0.95, 4.35, 0, 'redCloth', 0.9);
+      b.line([0, 5.9, 0], [side * 2, 1.7, 0], 0.016);
+      for (const share of [0.3, 0.55, 0.8]) lantern(b, side * 2 * share, 5.62 - 4.2 * share, 0);
+      b.cylinder('darkPlanks', [0.05, 0.07, 1.7, 6], side * 2, 0.85, 0);
+    }
+  });
+  return b;
+}
+
 const DETAILS = {
   warehouse: [warehouseSecond, warehouseThird],
   shipyard: [shipyardSecond, shipyardThird],
   tower: [towerSecond, towerThird],
   house: [houseSecond, houseThird],
   refinery: [refinerySecond, refineryThird],
+  landmark: [landmarkSecond, landmarkThird],
   port: [portSecond, portThird],
 };
 

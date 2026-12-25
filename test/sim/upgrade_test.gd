@@ -27,7 +27,7 @@ func before_test() -> void:
 
 
 func test_each_building_goes_from_level_one_to_three_by_paying() -> void:
-	for building: int in Building.ALL:
+	for building: int in Building.of_faction(Faction.FRENCH):
 		var place: Vector2 = Vector2.from_angle(building) * 15.0
 		_state_port(FRENCH_ID).add_building(building, place)
 		for level: int in [1, 2]:
@@ -58,7 +58,7 @@ func test_the_port_itself_goes_to_level_three_and_lodges_more_settlers() -> void
 
 func test_each_level_improves_the_effect() -> void:
 	var port: Port = _state_port(FRENCH_ID)
-	for building: int in Building.ALL:
+	for building: int in Building.of_faction(Faction.FRENCH):
 		port.add_building(building, Vector2.from_angle(building) * 15.0)
 	var previous: Array[float] = []
 	for level: int in [1, 2, 3]:
@@ -127,10 +127,10 @@ func test_everyone_sees_the_level_but_not_the_work() -> void:
 ## Ni or, ni fourrures, ni épices, ni rhum : ils ne les ont qu'en volant.
 func test_pirates_upgrade_everything_with_what_they_harvest() -> void:
 	var home: Vector2 = _port(PIRATE_ID).position
-	for building: int in Building.ALL:
+	for building: int in Building.of_faction(Faction.PIRATE):
 		_state_port(PIRATE_ID).add_building(building, home + Vector2.from_angle(building) * 15.0)
 	for level: int in [1, 2]:
-		for building: int in Building.ALL:
+		for building: int in Building.of_faction(Faction.PIRATE):
 			var place: Vector2 = home + Vector2.from_angle(building) * 15.0
 			var wood: int = _port(PIRATE_ID).stock_of(Goods.WOOD)
 			assert_str(_upgrade(PIRATE_ID, place)).is_empty()
@@ -147,7 +147,7 @@ func test_pirates_upgrade_everything_with_what_they_harvest() -> void:
 ## Sinon, un joueur qui n'a qu'un port ne pourrait jamais payer.
 func test_one_port_can_store_the_price_of_every_level() -> void:
 	for level: int in [1, 2]:
-		for building: int in [Building.NONE] + Building.ALL:
+		for building: int in [Building.NONE] + Building.NAMES.keys():
 			var cost: Dictionary[int, int] = _balance.upgrade_cost(building, level)
 			assert_int(cost.values().max()).is_less_equal(_balance.stockpile_limit(level))
 			assert_bool(cost.has(Goods.WOOD)).is_true()

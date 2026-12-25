@@ -16,7 +16,7 @@ static func repair_order(ship_ids: Array[int]) -> Order:
 
 
 static func is_damaged(balance: Balance, ship: Ship) -> bool:
-	return ship.hull < balance.max_hull_of(ship.type)
+	return ship.hull < balance.max_hull_of(ship)
 
 
 func order_types() -> Array[StringName]:
@@ -72,6 +72,8 @@ func tick(state: Match, delta: float) -> void:
 			_repair_for_goods(state, ship, port, delta)
 		else:
 			_mend(balance, ship, balance.port_repair_per_second * delta)
+		if not is_damaged(balance, ship):
+			UniqueBuilding.rest_crew(ship, port)
 
 
 func _repair_for_goods(state: Match, ship: Ship, port: Port, delta: float) -> void:
@@ -89,7 +91,7 @@ func _repair_for_goods(state: Match, ship: Ship, port: Port, delta: float) -> vo
 
 
 func _mend(balance: Balance, ship: Ship, amount: float) -> void:
-	ship.hull = minf(ship.hull + amount, balance.max_hull_of(ship.type))
+	ship.hull = minf(ship.hull + amount, balance.max_hull_of(ship))
 
 
 ## Le port le plus proche de ce navire s'il est à portée de réparation, ou null.

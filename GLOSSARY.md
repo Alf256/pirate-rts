@@ -18,7 +18,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Type de navire | `ShipType` | Frégate (`FRIGATE`), galion (`GALLEON`) ou brigantin (`BRIG`) : un par faction, gardé après une capture |
 | Statistiques d'un navire | `ShipStats` | Ce qui distingue un type, en facteurs des valeurs communes de `Balance` |
 | Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
-| Cale | `hold` | Cargaisons à bord d'un navire ; deux places pour un galion, une pour les autres |
+| Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale |
+| Module | `ShipModule` | Équipement définitif d'un navire, un par niveau : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), canons longs (`LONG_GUNS`), affûts légers (`LIGHT_CARRIAGES`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
 | Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection` | Navires du joueur qui recevront le prochain ordre |
@@ -32,6 +33,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`) ou poudrière (`POWDER_MILL`), ajouté à un port par ses colons |
+| Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : comptoir français (`TRADING_POST`), mission espagnole (`MISSION`) ou taverne pirate (`TAVERN`) |
+| Équipage reposé | `crew_rest` | Navire réparé dans un port qui a une taverne : il aborde plus vite jusqu'à sa prochaine prise |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
@@ -71,6 +74,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
+| Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
+| Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |

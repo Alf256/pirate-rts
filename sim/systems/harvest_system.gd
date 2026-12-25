@@ -79,7 +79,8 @@ func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
 	var walks: float = 2.0 * port.position.distance_to(deposit.position)
 	settlers.start_trip(
 		[deposit.position], 0.0, port.position, state.balance.settlers_speed,
-		state.balance.harvest_time_at(settlers.level) / port.harvest_speed(state.balance)
+		state.balance.harvest_time_at(settlers.level)
+		/ port.harvest_speed(state.balance, settlers.goods)
 		- walks / state.balance.settlers_speed
 	)
 	return true

@@ -1,6 +1,6 @@
-import { onWalls } from './houses.js';
+import { arcade, doorAt, onWalls, windowAt } from './houses.js';
 import { banner, cannon, cannonballs, flagpole, lantern } from './props.js';
-import { hipRoof } from './roofs.js';
+import { coneRoof, dome, hipRoof } from './roofs.js';
 import { fortPiece } from './scans.js';
 
 /** Tour ronde du fort : son sol, sous les créneaux, et le rayon de son mur au ras de la porte. */
@@ -9,7 +9,7 @@ const WALL = 1.4;
 const FORT_TOWER = [0.19, 0.27, 0.19];
 
 /** Tour de pierre au niveau 0 : porte, bannières, canons et pavillon. */
-export function stoneTower(b, style) {
+function stoneTower(b, style) {
   fortPiece(b, style, 'tower_round', 0, 0, 0, 0.3, FORT_TOWER);
   onWalls(b, WALL * 2, WALL * 2, (length, name) => {
     if (name === 'front' || name === 'right') {
@@ -26,11 +26,61 @@ export function stoneTower(b, style) {
   for (const z of [-0.42, 0.42]) cannon(b, 0.42, FLOOR, z);
   b.mark('stand_guard', -0.35, FLOOR, 0.62, -Math.PI / 2);
   cannonballs(b, -0.55, FLOOR, 0.1);
-  b.at(-0.3, FLOOR, -0.4, 0, () => flagpole(b, style.faction, 0, 0, 0, 3));
+  if (style.faction !== 'french') {
+    b.at(-0.3, FLOOR, -0.4, 0, () => flagpole(b, style.faction, 0, 0, 0, 3));
+    return;
+  }
+  // Toit d'ardoise en poivrière, sur ses poteaux au-dessus des créneaux.
+  for (let i = 0; i < 8; i++) {
+    const angle = ((i + 0.5) / 8) * Math.PI * 2;
+    b.cylinder('darkPlanks', [0.06, 0.07, 1.35, 6], Math.cos(angle) * 1.22, FLOOR + 0.85, Math.sin(angle) * 1.22);
+  }
+  coneRoof(b, style.roof, FLOOR + 1.5, 1.5, 2.1);
+  flagpole(b, style.faction, 0, FLOOR + 3.3, 0, 1.9);
+}
+
+/** Échauguette blanche à coupole, accrochée à un angle. */
+export function sentryBox(b, style, x, y, z, size = 1) {
+  b.cylinder('ochrePlaster', [0.34 * size, 0.1 * size, 0.42 * size, 10], x, y - 0.2 * size, z);
+  b.cylinder(style.wall, [0.34 * size, 0.34 * size, 0.8 * size, 10], x, y + 0.4 * size, z);
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2 + 0.4;
+    b.box('shadow', [0.03, 0.34 * size, 0.09], x + Math.cos(angle) * 0.34 * size, y + 0.45 * size, z + Math.sin(angle) * 0.34 * size, 0, -angle, 0);
+  }
+  b.cylinder('ochrePlaster', [0.4 * size, 0.4 * size, 0.07 * size, 10], x, y + 0.82 * size, z);
+  dome(b, style.roof, x, y + 0.86 * size, z, 0.32 * size);
+}
+
+/** Tour carrée des Espagnols : murs blancs, échauguettes d'angle et belvédère de tuiles. */
+function squareTower(b, style) {
+  const [side, half] = [2.3, 1.15];
+  b.box('ochrePlaster', [side + 0.24, 0.5, side + 0.24], 0, 0.2, 0);
+  b.box(style.wall, [side, FLOOR, side], 0, FLOOR / 2, 0);
+  for (const y of [1.65, FLOOR - 0.06]) b.box('ochrePlaster', [side + 0.12, 0.12, side + 0.12], 0, y, 0);
+  onWalls(b, side, side, (length, name) => {
+    if (name === 'front') {
+      doorAt(b, style, 0, { w: 0.58, h: 0.95, isArched: true });
+      banner(b, style.faction, 0, 2.92, 0.03, 0.62, 1.2);
+    } else {
+      windowAt(b, style, 0, 2.3, { w: 0.26, h: 0.46, hasShutters: false });
+      if (name === 'right') windowAt(b, style, 0, 1.05, { w: 0.26, h: 0.4, hasShutters: false });
+    }
+    b.box(style.wall, [length + 0.1, 0.46, 0.16], 0, FLOOR + 0.2, -0.04);
+    b.box('ochrePlaster', [length + 0.14, 0.07, 0.22], 0, FLOOR + 0.45, -0.04);
+  });
+  for (const x of [-1, 1]) for (const z of [-1, 1]) sentryBox(b, style, x * half, FLOOR - 0.02, z * half);
+  // Belvédère ouvert, au centre de la terrasse.
+  b.at(0, FLOOR, 0, 0, () => {
+    onWalls(b, 1.3, 1.3, (length) => arcade(b, style, length, 1.25, 1));
+    hipRoof(b, style, 1.3, 1.3, 1.28, { pitch: 0.5, over: 0.24 });
+  });
+  for (const z of [-0.36, 0.36]) cannon(b, 0.78, FLOOR, z);
+  b.mark('stand_guard', -0.2, FLOOR, 0.88, -Math.PI / 2);
+  flagpole(b, style.faction, 0, FLOOR + 1.8, 0, 2.1);
 }
 
 /** Tour de guet sur pilotis, à l'échelle des pirates. */
-export function woodenTower(b, style) {
+function woodenTower(b, style) {
   const top = 3.35;
   for (const x of [-1, 1]) {
     for (const z of [-1, 1]) {
@@ -64,6 +114,6 @@ export function woodenTower(b, style) {
 }
 
 export function tower(b, style) {
-  if (style.faction === 'pirate') woodenTower(b, style);
-  else stoneTower(b, style);
+  const draw = { pirate: woodenTower, spanish: squareTower }[style.faction] ?? stoneTower;
+  draw(b, style);
 }

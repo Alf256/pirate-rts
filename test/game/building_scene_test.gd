@@ -69,11 +69,36 @@ func test_every_faction_has_its_own_buildings() -> void:
 	var balance := Balance.new()
 	var scenes: Array[PackedScene] = []
 	for faction: int in FactionModels.PORTS:
-		for building: int in Building.ALL:
+		for building: int in Building.of_faction(faction):
 			for copy: int in balance.building_limit(building):
 				scenes.append(FactionModels.building_scene(building, faction, copy))
 	for scene: PackedScene in scenes:
 		assert_int(scenes.count(scene)).is_equal(1)
+
+
+## L'effet se lit avant de payer.
+func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:
+	var effects: Dictionary[int, String] = {
+		Faction.FRENCH: "20 points de plus pour chaque fourrure",
+		Faction.SPANISH: "l'or 25 % plus vite",
+		Faction.PIRATE: "aborde 25 % plus vite",
+	}
+	for faction: int in effects:
+		var state := Match.new(Balance.new(), 1000)
+		state.add_player(1, faction)
+		var port: Port = state.add_port(1, Vector2.ZERO)
+		var actions: PortActions = auto_free(
+			(load("res://game/ports/port_actions.tscn") as PackedScene).instantiate()
+		)
+		add_child(actions)
+		actions.show_view(PlayerView.capture(state, 1))
+		actions.show_selected(port.id)
+		for building: int in Building.UNIQUE.values():
+			var button: ActionButton = actions.button_for(BuildingSystem.ORDERS[building])
+			if building == Building.UNIQUE[faction]:
+				assert_str(button.tooltip_text).contains(effects[faction]).contains("Prix")
+			else:
+				assert_object(button).is_null()
 
 
 func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:

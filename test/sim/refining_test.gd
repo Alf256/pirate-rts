@@ -131,7 +131,7 @@ func test_every_faction_can_obtain_what_it_has_to_pay() -> void:
 		for product: int in Building.PRODUCTS.values():
 			for goods: int in _balance.recipe(product, faction):
 				assert_bool(Goods.can_harvest(faction, goods)).is_true()
-		for building: int in Building.ALL:
+		for building: int in Building.of_faction(faction):
 			var costs: Array[Dictionary] = [
 				_balance.building_cost(building), _balance.upgrade_cost(building, 1),
 				_balance.upgrade_cost(building, 2),

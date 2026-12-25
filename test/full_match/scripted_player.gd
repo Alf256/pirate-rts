@@ -42,10 +42,26 @@ func play() -> void:
 	for ship: Ship in view.own_ships():
 		if ship.is_protected or ship.founding_site_id != 0:
 			continue
+		_equip(ship)
 		if is_merchant:
 			_play_merchant(ship)
 		else:
 			_play_pirate(ship)
+
+
+## Un module par niveau, une fois la flotte et les ports servis.
+func _equip(ship: Ship) -> void:
+	var view: PlayerView = _view()
+	if is_reckless or view.has_fleet_room() or _port_to_upgrade(view) != null:
+		return
+	if ModuleSystem.port_near(_balance, ship, view.own_ports()) == null:
+		return
+	var faction: int = view.players[_player_id].faction
+	for module: int in ShipModule.open_choices(ship, faction):
+		var cost: Dictionary[int, int] = Cost.for_faction(_balance.module_cost[module], faction)
+		if Cost.missing(view.own_ports(), cost).is_empty():
+			_submit(ModuleSystem.install_order(ship.id, module))
+			return
 
 
 func _play_merchant(ship: Ship) -> void:
@@ -69,7 +85,7 @@ func _play_pirate(ship: Ship) -> void:
 		return
 	if ship.is_repair_ordered or _repair(ship):
 		return
-	if ship.hull < _balance.max_hull_of(ship.type) * REPAIR_BELOW:
+	if ship.hull < _balance.max_hull_of(ship) * REPAIR_BELOW:
 		if not ship.has_destination:
 			_submit(MovementSystem.move_order([ship.id], _nearest_port(ship).position))
 		return
@@ -84,7 +100,7 @@ func _play_pirate(ship: Ship) -> void:
 
 ## Vrai si le navire part se faire réparer. Sinon il est solide, ou rien ne paie.
 func _repair(ship: Ship) -> bool:
-	if ship.hull >= _balance.max_hull_of(ship.type) * REPAIR_BELOW:
+	if ship.hull >= _balance.max_hull_of(ship) * REPAIR_BELOW:
 		return false
 	if not Cost.missing(_view().own_ports(), _balance.repair_cost).is_empty():
 		return false

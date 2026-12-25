@@ -84,7 +84,7 @@ func test_pirates_never_pay_what_they_must_steal() -> void:
 ## Aucun atelier n'est nécessaire pour commencer.
 func test_everything_can_be_paid_with_natural_goods() -> void:
 	var balance := Balance.new()
-	var costs: Array = Building.ALL.map(balance.building_cost) + [balance.ship_cost, balance.repair_cost]
+	var costs: Array = Building.NAMES.keys().map(balance.building_cost) + [balance.ship_cost, balance.repair_cost]
 	for cost: Dictionary[int, int] in costs:
 		assert_bool(cost.keys().all(Goods.is_natural)).is_true()
 

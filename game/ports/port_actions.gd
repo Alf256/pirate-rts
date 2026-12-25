@@ -20,6 +20,9 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.DISTILLERY: &"upgrade_distillery",
 	Building.CLOTH_WORKSHOP: &"upgrade_cloth_workshop",
 	Building.POWDER_MILL: &"upgrade_powder_mill",
+	Building.TRADING_POST: &"upgrade_trading_post",
+	Building.MISSION: &"upgrade_mission",
+	Building.TAVERN: &"upgrade_tavern",
 }
 const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
@@ -78,7 +81,7 @@ func _refresh() -> void:
 	]
 	actions.append(_upgrade_action(port, Building.NONE, port.position, port.level))
 	actions.append(_recruit_action(port))
-	for building: int in Building.ALL:
+	for building: int in Building.of_faction(_view.players[port.owner_id].faction):
 		var index: int = _next_upgrade(port, building)
 		if index < 0 or port.buildings.count(building) < _balance.building_limit(building):
 			actions.append(_building_action(building, port))
@@ -89,7 +92,7 @@ func _refresh() -> void:
 	_actions.show_actions(actions)
 	_status.text = _describe(port, actions[0])
 	_progress.visible = port.is_building()
-	_progress.value = 1.0 - port.build_time_left / port.ship_build_time(_balance)
+	_progress.value = port.build_progress()
 
 
 func _ship_action(port: Port) -> BarAction:
@@ -230,6 +233,8 @@ func _describe_level(building: int, level: int) -> String:
 			return lodged if gain == 0 else (
 				"%s, et récolte du port %d %% plus rapide" % [lodged, gain]
 			)
+		Building.TRADING_POST, Building.MISSION, Building.TAVERN:
+			return _describe_unique(building, level)
 	return "%d places par ressource, %d unité%s de colons, tirs à %s dégâts" % [
 		_balance.stockpile_limit(level), level, "s" if level > 1 else "",
 		String.num(_balance.port_cannon_damage_at(level)).trim_suffix(".0").replace(".", ","),
@@ -244,9 +249,26 @@ func _describe_refining(building: int, level: int) -> String:
 	]
 
 
+func _describe_unique(building: int, level: int) -> String:
+	match building:
+		Building.TRADING_POST:
+			return "%d points de plus pour chaque fourrure exportée" % (
+				_balance.trading_post_fur_points[level - 1]
+			)
+		Building.MISSION:
+			return "Les colons de ce port récoltent l'or %d %% plus vite" % roundi(
+				_balance.mission_gold_speed[level - 1] * 100.0
+			)
+	return "Un navire réparé ici aborde %d %% plus vite, jusqu'à sa prochaine prise" % roundi(
+		_balance.tavern_boarding_speed[level - 1] * 100.0
+	)
+
+
 func _describe_effect(building: int) -> String:
 	if Building.PRODUCTS.has(building):
 		return _describe_refining(building, 1)
+	if building in Building.UNIQUE.values():
+		return _describe_unique(building, 1)
 	match building:
 		Building.WAREHOUSE:
 			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[0]

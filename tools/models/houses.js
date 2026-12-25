@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { awning, banner, lantern, pot, sacks } from './props.js';
-import { chimney, dormer, gableRoof, hipRoof, mansardRoof } from './roofs.js';
+import { chimney, dormer, flatRoof, gableRoof, hipRoof, hullRoof, mansardRoof } from './roofs.js';
 import { random } from './shared.js';
 import { sign } from './yards.js';
 
@@ -11,12 +11,12 @@ export const STYLES = {
     tower: 'stone', door: 'darkPlanks', grow: 0.13,
   },
   french: {
-    faction: 'french', ground: 'paleStone', wall: 'whitePlaster', roof: 'blueRoof', trim: 'pale', frame: 'pale',
+    faction: 'french', ground: 'stone', wall: 'paleStone', roof: 'blueRoof', trim: 'pale', frame: 'pale',
     tower: 'paleStone', door: 'paleStone', grow: 0,
   },
   spanish: {
-    faction: 'spanish', ground: 'paleStone', wall: 'ochrePlaster', roof: 'orangeRoof', trim: 'darkPlanks',
-    frame: 'paleStone', tower: 'paleStone', door: 'paleStone', grow: 0,
+    faction: 'spanish', ground: 'paleStone', wall: 'whitePlaster', roof: 'orangeRoof', trim: 'darkPlanks',
+    frame: 'ochrePlaster', tower: 'whitePlaster', door: 'ochrePlaster', grow: 0,
   },
   pirate: {
     faction: 'pirate', ground: 'greyPlanks', wall: 'greyPlanks', roof: 'shingles', trim: 'darkPlanks',
@@ -135,7 +135,7 @@ function quoins(b, w, d, from, height) {
       for (let i = 0; i < count; i++) {
         const isLong = i % 2 === 0;
         const [a, c] = isLong ? [0.3, 0.18] : [0.18, 0.3];
-        b.box('paleStone', [a, height / count - 0.018, c],
+        b.box('pale', [a, height / count - 0.018, c],
           x * (w / 2 - a / 2 + 0.03), from + ((i + 0.5) * height) / count, z * (d / 2 - c / 2 + 0.03));
       }
     }
@@ -188,7 +188,8 @@ const FLOORS = {
   },
   spanish(b, style, { w, d, from, height, level, hasDoor, door }) {
     b.box(style.wall, [w, height, d], 0, from + height / 2, 0);
-    if (level) band(b, 'paleStone', w, d, from, 0.035, 0.07);
+    // Soubassement ocre au pied des murs blancs.
+    band(b, 'ochrePlaster', w, d, level ? from : from + 0.12, level ? 0.035 : 0.02, level ? 0.07 : 0.26);
     onWalls(b, w, d, (length, name) => bays(length, 1.05).forEach((x, i, all) => {
       const isMiddle = i === all.length >> 1;
       if (hasDoor && name === 'front' && isMiddle) {
@@ -250,6 +251,7 @@ function balcony(b, x, y, width = 1) {
   b.box('redCloth', [0.34, 0.3, 0.02], x + 0.2, y + 0.24, 0.475);
 }
 
+/** Chacun renvoie la hauteur de son faîte. */
 const ROOFS = {
   english(b, style, { w, d, y, options }) {
     const roof = gableRoof(b, style, w, d, y, { pitch: 0.58 });
@@ -268,12 +270,12 @@ const ROOFS = {
     if (options.dormers) {
       for (const x of options.dormers) dormer(b, style, 'english', x, y + 0.14, d / 2 - 0.06);
     }
+    return roof.ridge;
   },
   french(b, style, { w, d, y, options }) {
     for (const [reach, height, up] of [[0.08, 0.08, 0.03], [0.15, 0.07, 0.1]]) band(b, 'paleStone', w, d, y + up, reach, height);
     if (options.isPlain) {
-      hipRoof(b, style, w, d, y + 0.12, { pitch: 0.44, over: 0.24 });
-      return;
+      return hipRoof(b, style, w, d, y + 0.12, { pitch: 0.44, over: 0.24 }).ridge;
     }
     const roof = mansardRoof(b, style, w, d, y + 0.16);
     onWalls(b, w, d, (length, name) => {
@@ -283,6 +285,7 @@ const ROOFS = {
     if (options.chimney) {
       for (const side of [-1, 1]) chimney(b, 'paleStone', side * (w / 2 - 0.5), y + 0.7, -d * 0.1, roof.ridge + 0.22, 0.32);
     }
+    return roof.ridge;
   },
   spanish(b, style, { w, d, y, options }) {
     onWalls(b, w, d, (length) => {
@@ -293,6 +296,7 @@ const ROOFS = {
     });
     const roof = hipRoof(b, style, w, d, y + 0.05, { pitch: 0.36, over: 0.34 });
     if (options.chimney) chimney(b, 'whitePlaster', -w * 0.24, y + 0.1, -d * 0.14, roof.ridge + 0.26, 0.32);
+    return roof.ridge;
   },
   pirate(b, style, { w, d, y, options }) {
     const { range } = random(Math.round(w * 170 + d * 31));
@@ -315,6 +319,30 @@ const ROOFS = {
       }
     }
     if (options.chimney) chimney(b, 'stone', -w * 0.25, y + 0.2, -d * 0.16, roof.ridge + 0.2, 0.34);
+    return roof.ridge;
+  },
+};
+
+/** Toits que toutes les civilisations peuvent poser, au lieu du leur. */
+const SHAPES = {
+  steep(b, style, { w, d, y, options }) {
+    const roof = gableRoof(b, style, w, d, y, { pitch: 0.95, over: 0.2 });
+    if (options.chimney) chimney(b, style.wall, -w * 0.3, y + 0.4, -d * 0.12, roof.ridge + 0.3);
+    return roof.ridge;
+  },
+  /** Toit bas à deux pans d'une église. */
+  nave: (b, style, { w, d, y }) => gableRoof(b, style, w, d, y, { pitch: 0.42, over: 0.05 }).ridge,
+  flat: (b, style, { w, d, y }) => flatRoof(b, style, w, d, y),
+  hull: (b, style, { w, d, y }) => hullRoof(b, w, d, y),
+  thatch: (b, style, { w, d, y }) => gableRoof(b, { ...style, roof: 'thatch' }, w, d, y, { pitch: 0.72, over: 0.42 }).ridge,
+  canvas(b, style, { w, d, y }) {
+    const roof = gableRoof(b, { ...style, roof: 'linen' }, w, d, y, { pitch: 0.42, over: 0.3 });
+    const lean = Math.atan2(roof.rise, d / 2);
+    // Pièces cousues sur la vieille voile.
+    for (const [x, side, tile] of [[-0.28, 1, 'wine'], [0.2, 1, 'sack'], [-0.05, -1, 'sack'], [0.3, -1, 'wine']]) {
+      b.box(tile, [0.62, 0.03, 0.5], x * w, roof.heightAt(d * 0.26) + 0.04, side * d * 0.26, side * lean, side * 0.1, 0);
+    }
+    return roof.ridge;
   },
 };
 
@@ -343,27 +371,81 @@ export function arcade(b, style, length, height, count) {
   }
 }
 
+/** Galerie couverte de tuiles devant une façade tournée vers +Z, au point 0. */
+export function porch(b, style, length, { height = 1.02, depth = 0.6, count = 3 } = {}) {
+  b.box('paving', [length + 0.1, 0.12, depth + 0.1], 0, 0.04, depth / 2);
+  b.at(0, 0.06, depth, 0, () => arcade(b, style, length, height, count));
+  const [low, high, half, out] = [height + 0.08, height + 0.34, length / 2 + 0.14, depth + 0.18];
+  b.sheet(style.roof, [[-half, low, out], [half, low, out], [half, high, 0], [-half, high, 0]]);
+  b.sheet('darkPlanks', [[half, low - 0.05, out], [-half, low - 0.05, out], [-half, high - 0.05, 0], [half, high - 0.05, 0]]);
+  for (const side of [-1, 1]) {
+    const x = side * (length / 2);
+    b.at(x, 0.06, depth / 2, side * (Math.PI / 2), () => arcade(b, style, depth, height, 1));
+  }
+}
+
+/** Les maisons des pirates penchent un peu. */
+export function leaning(b, { faction }, draw) {
+  const tilt = faction === 'pirate' ? 0.022 : 0;
+  b.tilted([0, 0, 0], [tilt * 0.6, 0, tilt], draw);
+}
+
+/** Étages d'une maison, du bas vers le haut. */
+export function levelsOf(style, { w, d, storeys = 2, tall }) {
+  let from = PLINTH;
+  return Array.from({ length: storeys }, (_, level) => {
+    const [reach, height] = [style.grow * 2 * level, tall ?? storeyHeight(level)];
+    from += height;
+    return { w: w + reach, d: d + reach, from: from - height, height, level };
+  });
+}
+
+/** Hangar sans murs : des troncs, des traverses et un garde-corps à l'arrière. */
+function openWalls(b, { w, d, from, height }) {
+  const { range } = random(61);
+  for (const x of [-0.5, 0, 0.5]) {
+    for (const z of [-0.5, 0.5]) {
+      b.cylinder('darkPlanks', [0.09, 0.12, height + 0.12, 7], x * w, from + height / 2, z * d, range(-0.04, 0.04), 0, range(-0.04, 0.04));
+    }
+  }
+  for (const z of [-0.5, 0.5]) b.box('darkPlanks', [w + 0.3, 0.12, 0.12], 0, from + height - 0.04, z * d);
+  for (const y of [0.35, 0.7]) b.box('greyPlanks', [w, 0.14, 0.05], 0, from + y, -d / 2, 0, 0, range(-0.03, 0.03));
+}
+
+/** Soubassement et murs, sans le toit. */
+export function walls(b, style, plan) {
+  const { w, d, hasDoor = true, isBarn = false, isOpen = false } = plan;
+  b.box(style.isBoarded ? 'darkPlanks' : style.ground, [w + 0.12, 0.7, d + 0.12], 0, PLINTH - 0.35, 0);
+  if (isOpen) {
+    openWalls(b, levelsOf(style, plan)[0]);
+    return;
+  }
+  for (const floor of levelsOf(style, plan)) {
+    FLOORS[style.faction](b, style, {
+      ...floor, hasDoor: hasDoor && !floor.level, door: isBarn ? barnDoorAt : doorAt,
+    });
+  }
+}
+
+/** Toit posé sur le dernier étage : `plan.roof` ou celui du camp. Renvoie la hauteur de son faîte. */
+export function roof(b, style, plan) {
+  const { w, d, from, height } = levelsOf(style, plan).at(-1);
+  return (SHAPES[plan.roof] ?? ROOFS[style.faction])(b, style, { w, d, y: from + height, options: plan });
+}
+
 /**
  * Maison posée au niveau 0, sa porte vers +Z. `storeys` : nombre d'étages.
  * `dress` ajoute auvent, pots et bannière devant la porte.
  */
-export function house(b, style, { w, d, storeys = 2, hasDoor = true, isBarn = false, hasSign = false, dress = 0, ...options }) {
+export function house(b, style, plan) {
+  const { w, d, hasSign = false, dress = 0 } = plan;
   const { faction } = style;
-  const tilt = faction === 'pirate' ? 0.022 : 0;
-  b.tilted([0, 0, 0], [tilt * 0.6, 0, tilt], () => {
-    b.box(faction === 'pirate' ? 'darkPlanks' : style.ground, [w + 0.12, 0.7, d + 0.12], 0, PLINTH - 0.35, 0);
-    let y = PLINTH;
-    let [width, depth] = [w, d];
-    for (let level = 0; level < storeys; level++) {
-      if (level) [width, depth] = [width + style.grow * 2, depth + style.grow * 2];
-      FLOORS[faction](b, style, {
-        w: width, d: depth, from: y, height: storeyHeight(level), level,
-        hasDoor: hasDoor && !level, door: isBarn ? barnDoorAt : doorAt,
-      });
-      y += storeyHeight(level);
-    }
-    ROOFS[faction](b, style, { w: width, d: depth, y, options });
+  leaning(b, style, () => {
+    walls(b, style, plan);
+    roof(b, style, plan);
     if (!dress) return;
+    const { from, height } = levelsOf(style, plan).at(-1);
+    const y = from + height;
     const door = bays(w, faction === 'spanish' || faction === 'pirate' ? 1.05 : 0.95);
     const x = door[door.length >> 1];
     const front = d / 2;

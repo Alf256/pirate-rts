@@ -78,6 +78,9 @@ var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 var distillery_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 1}  # Repère
 var cloth_workshop_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # Repère
+var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
+var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
+var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
 var building_range: float = 40.0  # Repère
@@ -94,6 +97,11 @@ var warehouse_stockpile: Array[int] = [2, 4, 6]  # Repère : places de plus pour
 var shipyard_build_time: Array[float] = [60.0, 45.0, 30.0]  # Repère : remplace `ship_build_time`
 var tower_cannons: Array[int] = [1, 2, 3]  # Repère : canons de plus
 var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vitesse gagnée par tout le port
+## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
+## sur l'or, puis à l'abordage par un équipage reposé.
+var trading_post_fur_points: Array[int] = [20, 30, 40]  # Repère
+var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
+var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
 ## niveau du bâtiment.
 var refining_time: Array[float] = [60.0, 45.0, 30.0]  # Repère
@@ -122,6 +130,9 @@ var house_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
 ]  # Repère
 var refinery_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
+]  # Repère
+var unique_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
 ]  # Repère
 
@@ -163,6 +174,27 @@ var ship_stats: Dictionary[int, ShipStats] = {
 		&"boarding_time": 0.35,
 		&"ability_effect": 1.5, &"ability_time": 5.0, &"ability_reload_time": 25.0,
 	}),
+}  # Repère
+## Modules : ce que chacun multiplie, avec les mêmes noms que `ShipStats`.
+var module_effects: Dictionary[int, Dictionary] = {
+	ShipModule.LARGE_HOLD: {&"speed": 0.9},
+	ShipModule.REINFORCED_SAILS: {&"speed": 1.15},
+	ShipModule.GRAPNELS: {&"boarding_time": 0.6},
+	ShipModule.LONG_GUNS: {&"long_shot_range": 1.25},
+	ShipModule.LIGHT_CARRIAGES: {&"wide_shot_reload": 0.75},
+	ShipModule.DOUBLED_HULL: {&"hull": 1.25},
+	ShipModule.LARGE_RUDDER: {&"turn_rate": 1.4},
+}  # Repère
+## Cargaisons de plus avec une grande cale.
+var large_hold: int = 1
+var module_cost: Dictionary[int, Dictionary] = {
+	ShipModule.LARGE_HOLD: _cost({Goods.WOOD: 3, Goods.STONE: 1}),
+	ShipModule.REINFORCED_SAILS: _cost({Goods.WOOD: 1, Goods.CLOTH: 1}),
+	ShipModule.GRAPNELS: _cost({Goods.WOOD: 2, Goods.STONE: 1}),
+	ShipModule.LONG_GUNS: _cost({Goods.STONE: 2, Goods.GUNPOWDER: 1}),
+	ShipModule.LIGHT_CARRIAGES: _cost({Goods.WOOD: 3, Goods.STONE: 1}),
+	ShipModule.DOUBLED_HULL: _cost({Goods.WOOD: 4, Goods.STONE: 2}),
+	ShipModule.LARGE_RUDDER: _cost({Goods.WOOD: 2, Goods.CLOTH: 1}),
 }  # Repère
 var ship_speed: float = 16.0  # Repère : 1 400 à 1 700 unités jusqu'à l'Europe
 var ship_turn_rate: float = 0.8  # Repère, en radians par seconde
@@ -272,6 +304,11 @@ static func trial() -> Balance:
 	return balance
 
 
+## Garde le type du dictionnaire, perdu quand il est rangé dans un autre.
+static func _cost(goods: Dictionary[int, int]) -> Dictionary[int, int]:
+	return goods
+
+
 func harvest_time_at(settlers_level: int) -> float:
 	return harvest_time / _speed_at(settlers_level)
 
@@ -288,20 +325,32 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 	return level
 
 
-func max_hull_of(type: int) -> float:
-	return max_hull * ship_stats[type].hull
+## Valeur de ce navire pour une statistique de `ShipStats` : son type, puis ses modules.
+func factor_of(ship: Ship, stat: StringName) -> float:
+	var factor: float = ship_stats[ship.type].get(stat)
+	for module: int in ship.modules:
+		factor *= module_effects[module].get(stat, 1.0)
+	return factor
 
 
-func wide_shot_reload_time_of(type: int) -> float:
-	return wide_shot_reload_time * ship_stats[type].wide_shot_reload
+func max_hull_of(ship: Ship) -> float:
+	return max_hull * factor_of(ship, &"hull")
 
 
-func long_shot_max_range_of(type: int) -> float:
-	return long_shot_max_range * ship_stats[type].long_shot_range
+func wide_shot_reload_time_of(ship: Ship) -> float:
+	return wide_shot_reload_time * factor_of(ship, &"wide_shot_reload")
 
 
-func boarding_time_of(type: int) -> float:
-	return boarding_time * ship_stats[type].boarding_time
+func long_shot_max_range_of(ship: Ship) -> float:
+	return long_shot_max_range * factor_of(ship, &"long_shot_range")
+
+
+func boarding_time_of(ship: Ship) -> float:
+	return boarding_time * factor_of(ship, &"boarding_time")
+
+
+func holds_of(ship: Ship) -> int:
+	return ship_stats[ship.type].holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
 
 
 func building_cost(building: int) -> Dictionary[int, int]:
@@ -318,12 +367,18 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return cloth_workshop_cost
 		Building.POWDER_MILL:
 			return powder_mill_cost
+		Building.TRADING_POST:
+			return trading_post_cost
+		Building.MISSION:
+			return mission_cost
+		Building.TAVERN:
+			return tavern_cost
 	return tower_cost
 
 
 ## Prix d'une remise à neuf, sachant ce qui a déjà été payé d'avance.
 func repair_price(ship: Ship) -> Dictionary[int, int]:
-	var times: int = ceili((max_hull_of(ship.type) - ship.hull - ship.repair_credit) / repair_hull - 0.001)
+	var times: int = ceili((max_hull_of(ship) - ship.hull - ship.repair_credit) / repair_hull - 0.001)
 	var price: Dictionary[int, int] = {}
 	if times > 0:
 		for goods: int in repair_cost:
@@ -355,6 +410,8 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = house_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
+		Building.TRADING_POST, Building.MISSION, Building.TAVERN:
+			costs = unique_upgrade_cost
 	var cost: Dictionary[int, int] = {}
 	cost.assign(costs[level - 1])
 	return cost
