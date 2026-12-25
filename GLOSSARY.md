@@ -14,6 +14,10 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Navigation | `Navigation` | Dit où un navire peut aller et par quel chemin |
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
+| Type de navire | `ShipType` | Frégate (`FRIGATE`), galion (`GALLEON`) ou brigantin (`BRIG`) : un par faction, gardé après une capture |
+| Statistiques d'un navire | `ShipStats` | Ce qui distingue un type, en facteurs des valeurs communes de `Balance` |
+| Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
+| Cale | `hold` | Cargaisons à bord d'un navire ; deux places pour un galion, une pour les autres |
 | Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection` | Navires du joueur qui recevront le prochain ordre |
@@ -29,7 +33,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines, dauphins et poissons ; sans effet sur les règles |
-| Cargaison | `Cargo` | Une unité de ressource, au port ou à bord ; une par navire au maximum |
+| Cargaison | `Cargo` | Une unité de ressource, au port ou à bord |
 | Ressource | `Goods` | Donnée par les îles (`NATURAL`) : `WOOD` (bois), `FOOD` (nourriture), `STONE` (pierre), `GOLD` (or), `FURS` (fourrures), `SPICES` (épices) ; ou fabriquée au port : `RUM` (rhum), `CLOTH` (toile), `GUNPOWDER` (poudre noire). `EXPORTED` : celles que l'Europe achète |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports, des gisements et des plaines. Purement visuelle, sauf pour bâtir : on ne bâtit pas sur une pente |

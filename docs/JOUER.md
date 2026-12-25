@@ -70,9 +70,11 @@ Sélectionne un navire ou un port : la **barre de commande** apparaît en bas à
 - Un navire gagne de l'expérience en exportant, en coulant ou en abordant. Chaque **niveau** le rend plus rapide ; sélectionne-le pour voir ce qui lui manque.
 - **Clic droit** sur la mer : y aller. Sur ton port : choisir quoi charger. Seuls l'or, les épices, les fourrures et le rhum partent en Europe ; le reste sert à construire.
 - **Minimap**, en bas à droite : **clic gauche** pour regarder ailleurs, **clic droit** pour y envoyer les navires sélectionnés. Tes navires (ronds) et tes ports (carrés) sont cerclés de blanc, ceux des autres de rouge. Les petits points sont les gisements, une couleur par ressource.
-- **Clic droit** sur un ennemi : l'attaquer. **Si tu joues les Pirates**, l'aborder : ton navire l'affaiblit au canon, puis le capture en restant 5 secondes à son contact.
+- **Clic droit** sur un ennemi : l'attaquer. **Si tu joues les Pirates**, l'aborder : ton navire l'affaiblit au canon, puis le capture en restant à son contact : moins de 2 secondes pour un brigantin, 5 pour un navire capturé.
 - **E** : **tir large**. Le navire sélectionné touche aussitôt tous les ennemis proches du côté de la souris.
 - **F** : **tir long**. Maintiens la touche pour charger, vise avec la souris, relâche pour tirer. Plus tu charges, plus il porte loin. Vise devant un navire qui avance, et change de cap pour esquiver.
+- **R** : la **capacité** du navire. La **frégate** française vire d'un coup, le **galion** espagnol encaisse deux fois mieux, le **brigantin** pirate file plus vite. Elle dure quelques secondes, puis se recharge.
+- Chaque camp a son navire : la frégate tire plus loin, le galion est lent mais solide et porte **deux cargaisons**, le brigantin est rapide mais fragile. Un navire capturé garde ses forces et ses faiblesses.
 - L'attente de chaque tir s'affiche en bas à gauche. Un navire laissé sans ordre se défend seul au tir large.
 - **Ctrl + clic droit** sur un ennemi, pour les Pirates : le couler, sans gagner de point.
 
