@@ -47,8 +47,11 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
-| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`) ou poudrière (`POWDER_MILL`), ajouté à un port par ses colons |
-| Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : comptoir français (`TRADING_POST`), mission espagnole (`MISSION`) ou taverne pirate (`TAVERN`) |
+| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), comptoir commercial (`TRADING_POST`) ou caserne, ajouté à un port par ses colons |
+| Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures française (`FUR_HOUSE`), mission espagnole (`MISSION`) ou taverne pirate (`TAVERN`) |
+| Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |
+| Commande de la métropole | `Commission` | Cargaisons que l'Europe demande à un port contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
+| Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
 | Équipage | `ShipCrew` | Marins visibles à bord. Du décor : ils ne se comptent pas et ne changent aucune règle |
 | Pont | `ShipDeck` | Points d'un navire où ses marins marchent, et leurs postes |
 | Service | `ShipCrew.Duty` | Ce qui occupe tout l'équipage : mer, repos, tempête ou combat |

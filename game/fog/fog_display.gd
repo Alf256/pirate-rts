@@ -22,8 +22,9 @@ func setup(fleet: FleetDisplay, bounds: Rect2, shore: ShoreMap) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_own_ship_ids.clear()
-	for ship: Ship in view.own_ships():
-		_own_ship_ids.append(ship.id)
+	for ship: Ship in view.ships.values():
+		if ship.owner_id == view.player_id:
+			_own_ship_ids.append(ship.id)
 	_land_sources.clear()
 	for port: Port in view.own_ports():
 		_land_sources.append(Vector3(port.position.x, port.position.y, _balance.port_vision))

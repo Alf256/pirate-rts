@@ -106,7 +106,13 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.PIRATE: preload("res://assets/hud/actions/powder_mill_pirate.png"),
 	},
 	Building.TRADING_POST: {
+		Faction.ENGLISH: preload("res://assets/hud/actions/trading_post_english.png"),
 		Faction.FRENCH: preload("res://assets/hud/actions/trading_post_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/actions/trading_post_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/actions/trading_post_pirate.png"),
+	},
+	Building.FUR_HOUSE: {
+		Faction.FRENCH: preload("res://assets/hud/actions/fur_house_french.png"),
 	},
 	Building.MISSION: {
 		Faction.SPANISH: preload("res://assets/hud/actions/mission_spanish.png"),

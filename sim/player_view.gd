@@ -206,10 +206,11 @@ func balance() -> Balance:
 	return Balance.trial() if is_trial else Balance.new()
 
 
+## Ceux que le joueur commande : pas un navire marchand.
 func own_ships() -> Array[Ship]:
 	var own: Array[Ship] = []
 	for ship: Ship in ships.values():
-		if ship.owner_id == player_id:
+		if ship.owner_id == player_id and not ship.is_trader:
 			own.append(ship)
 	return own
 

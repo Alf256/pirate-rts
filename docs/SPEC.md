@@ -57,7 +57,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
 - Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Exploiter » (champ, carrière, plantation, trappeurs, mine) et « Améliorer » (améliorations et réparations). Il s'ouvre sur « Bâtir ».
-- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons et ce que fabriquent ses bâtiments.
+- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons, ce que fabriquent ses bâtiments et la commande de la métropole.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
@@ -217,6 +217,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Distillerie | 2 bois, 1 pierre | Fabrique du rhum |
 | Atelier de toile | 3 bois, 1 pierre | Fabrique de la toile |
 | Poudrière | 1 bois, 3 pierres | Fabrique de la poudre noire |
+| Comptoir commercial, Français et Espagnols | 3 bois, 2 pierres | Reçoit les commandes de la métropole : voir « Comptoir commercial » |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours, avec ses colons au travail.
@@ -229,13 +230,31 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 | Bâtiment unique | Camp | Coût | Effet aux niveaux 1, 2 et 3 |
 | --- | --- | --- | --- |
-| Comptoir | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30 et 40 points de plus |
+| Maison des fourrures | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30 et 40 points de plus |
 | Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40 et 55 % plus vite |
 | Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40 et 55 % plus vite, jusqu'à sa prochaine prise |
 
-- Comptoir : le meilleur du joueur compte, d'où que vienne la fourrure. Deux comptoirs ne s'ajoutent pas.
+- Maison des fourrures : la meilleure du joueur compte, d'où que vienne la fourrure. Deux maisons ne s'ajoutent pas.
 - Mission : son effet s'ajoute à celui des maisons.
 - Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
+
+### Comptoir commercial
+
+- Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que les ports du joueur peuvent déjà fournir, jamais de l'or.
+- Accepter met ces cargaisons de côté aussitôt, prises dans tous les ports du joueur, celui du comptoir d'abord. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
+- Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus. Il en apporte 2 et 3 de plus avec un comptoir de niveau 2 et 3.
+- À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. Une commande ne rapporte aucun point : c'est l'or, exporté ensuite, qui en rapporte. La suivante arrive 60 secondes après.
+- Personne ne lui donne d'ordre. Il ne compte pas dans la flotte, ne remplace pas un navire de secours et voyage même si son joueur est absent. Il a la coque et les canons d'un galion et se défend seul.
+- Les adversaires le voient à portée de vue seulement, avec ce qu'il porte. Ils ne savent rien de la commande.
+- Il s'attaque et s'aborde comme un autre navire : 50 points, et 50 par cargaison à bord. C'est ainsi que les pirates profitent de ce commerce.
+
+| Ce qui arrive | Avant le port | Après le port |
+| --- | --- | --- |
+| Coulé ou abordé | L'or est perdu, la commande est remboursée | Seul le chargement est perdu |
+| Port pris ou comptoir détruit | Il fait demi-tour avec son or, la commande est remboursée | Rien ne change : il repart |
+
+- Un remboursement va aux ports qui ont payé ; si l'un d'eux a été pris entre-temps, à celui du comptoir.
+- Un comptoir pris par les pirates reste fermé.
 
 ### Raffinage
 
@@ -265,6 +284,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 1 min, 45 s et 30 s |
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiment unique » |
+| Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2 et 3 or de plus que la commande |
 | Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10 et 20 % plus vite, et deux maisons s'ajoutent |
 
 - Ces prix ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter.
@@ -285,7 +305,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Poudre noire | fabriquée dans un port | non |
 | Huile de baleine | chasse à la baleine, par un baleinier | oui |
 
-- Une cargaison exportée rapporte autant, quelle que soit la ressource, sauf les fourrures d'un joueur qui a un comptoir.
+- Une cargaison exportée rapporte autant, quelle que soit la ressource, sauf les fourrures d'un joueur qui a une maison des fourrures.
 - Les six premières se récoltent. Le rhum, la toile et la poudre noire se fabriquent : voir « Raffinage ». L'huile vient de la mer : voir « Baleines ». La toile et la poudre noire paient des modules de navire ; aucun prix ne demande encore de rhum.
 
 ### Baleines
@@ -454,7 +474,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Europe
 
-- Un navire marchand chargé qui franchit le bord Europe marque ses points à la sortie de la carte.
+- Le navire chargé d'un joueur marchand qui franchit le bord Europe marque ses points à la sortie de la carte.
 - Il disparaît 60 secondes, intouchable, et compte toujours dans la flotte.
 - Le joueur choisit son point de retour sur le bord Europe, trop long pour être surveillé par un seul navire.
 - Il revient avec un explorateur, sauf s'il en avait déjà un.
@@ -609,7 +629,7 @@ Anglais, parties à plus de 3 joueurs, plusieurs cartes, attaque des ports, alli
 Ces points n'ont pas été discutés. Ce sont des choix par défaut, faciles à changer :
 
 - Charger une cargaison demande un ordre explicite vers le port, pour qu'une escorte ne charge pas par erreur.
-- Un navire marchand vide ne peut pas partir en Europe.
+- Le navire vide d'un joueur marchand ne peut pas partir en Europe.
 - Un navire en construction se voit sur une cale de construction à côté du port, pour son propriétaire seulement. Il passe par quatre stades, un par quart de la durée : quille, membrures, coque, mâts et voiles.
 - Un navire en construction ne compte pas comme un navire pour l'arrivée du secours, mais il réserve une place dans la limite de flotte.
 - Un port construit un navire à la fois.

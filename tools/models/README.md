@@ -76,9 +76,10 @@ Leurs vêtements, coiffes, barbes et armes sont faits pour le jeu.
 | `historic.js` | Navires de Poly Haven : lecture et allègement, qui sert aussi aux autres modèles |
 | `scans.js` | Fort, ponton et objets de Poly Haven ; `scan` et `fortPiece` les posent dans un modèle |
 | `ports.js` | Un port par civilisation et l'emplacement libre ; le ponton regarde +X |
-| `buildings.js` | Entrepôt, chantier naval, tour, distillerie, atelier de toile, poudrière et maisons de chaque civilisation. `HALLS` donne le corps de logis de chacune |
+| `buildings.js` | Entrepôt, chantier naval, tour, distillerie, atelier de toile, poudrière, comptoir commercial et maisons de chaque civilisation. `HALLS` donne le corps de logis de chacune |
 | `slipways.js`, `magazines.js` | Outillage du chantier naval et magasin de la poudrière, selon la civilisation |
-| `landmarks.js` | Bâtiments uniques : comptoir français, mission espagnole, taverne pirate |
+| `landmarks.js` | Bâtiments uniques : maison des fourrures française, mission espagnole, taverne pirate |
+| `counting_house.js` | Comptoir commercial : tour de guet, guichet, coffre et marchandises |
 | `worksites.js` | Chantier de chaque bâtiment, en couches : fondations, charpente, murs, toit |
 | `slips.js` | Quille et membrures de chaque petit navire sur sa cale, relevées sur sa vraie coque |
 | `upgrades.js` | Détails ajoutés aux bâtiments et au port aux niveaux 2 et 3, les mêmes pour toutes les civilisations |
