@@ -42,10 +42,10 @@ export function windowAt(b, style, x, y, { w = 0.32, h = 0.46, hasShutters = tru
   b.box(style.frame, [w + 0.2, 0.055, 0.15], x, y - h / 2 - 0.03, 0.06);
   if (hasShutters) {
     for (const side of [-1, 1]) {
-      b.at(x + side * (w / 2 + 0.05), y, 0.05, side * -0.28, () => {
+      b.at(x + side * (w / 2 + 0.05), y, 0.05, side * -0.28, () => b.hang(-1, () => {
         b.box(style.trim === 'pale' ? 'blueShutter' : 'darkPlanks', [w * 0.52, h + 0.02, 0.025], side * w * 0.27, 0, 0);
         b.picture('shutter', style.faction, w * 0.52, h + 0.02, side * w * 0.27, 0, 0.016);
-      });
+      }));
     }
   }
   if (flowers) {

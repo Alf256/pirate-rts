@@ -74,9 +74,9 @@ export function laundry(b, x, z, length, faction, seed = 7) {
     const middle = -length / 2 + 0.15 + (i + 0.5) * width;
     const drop = range(0.45, 0.68);
     const top = sag(middle / length + 0.5);
-    b.add(tile, grid(4, 3, (u, v) => [
+    b.hang(top, () => b.add(tile, grid(4, 3, (u, v) => [
       [x + 0.012 + Math.sin(u * 7 + i) * 0.035 * v + 0.05 * v, top - v * drop, z + middle + (0.5 - u) * (width - 0.1)], [u, v],
-    ]));
+    ])));
   });
 }
 

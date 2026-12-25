@@ -1,8 +1,10 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://assets/models/surface_detail.gdshaderinc"
+#include "res://game/storms/wind.gdshaderinc"
 // Voiles qui respirent et drapeaux qui ondulent. L'image a une colonne par
-// civilisation et trois lignes : voile marquée, voile unie, drapeau.
+// civilisation et trois lignes : voile marquée, voile unie, drapeau. UV2 : le mât (x, z)
+// qui tient un drapeau, ou la hauteur de la vergue d'une voile (builder.js).
 
 uniform sampler2D cloth : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 light_through : source_color = vec3(0.75, 0.7, 0.6);
@@ -17,12 +19,35 @@ void vertex() {
 	vec2 cell = vec2(fract(UV.x * COLUMNS), fract(UV.y * ROWS));
 	// Chaque navire a son propre rythme.
 	float phase = dot(NODE_POSITION_WORLD.xz, vec2(0.13, 0.21));
+	vec3 gale = gale_at(NODE_POSITION_WORLD.xz);
 	if (UV.y * ROWS > 2.0) {
+		// Dans une tempête, le drapeau tourne autour du mât et se couche dans le vent.
+		vec3 way = wind_in_model(gale.xy, MODEL_MATRIX);
+		vec2 out_of_mast = VERTEX.xz - UV2;
+		float reach = length(out_of_mast);
+		vec2 calm_way = out_of_mast / max(reach, 0.0001);
+		float turn = atan(calm_way.x * way.z - calm_way.y * way.x, dot(calm_way, way.xz));
+		turn *= smoothstep(0.0, 0.5, gale.z);
+		mat2 pull = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn)));
+		VERTEX.xz = UV2 + pull * out_of_mast;
+		NORMAL.xz = pull * NORMAL.xz;
 		// Le bord tenu par le mât ne bouge pas.
-		VERTEX += NORMAL * sin(TIME * 5.5 - cell.x * 7.0 + phase) * flag_wave * cell.x;
+		// Tendu par la tempête, le drapeau ondule moins mais claque plus vite.
+		float wave = flag_wave * (1.0 - 0.6 * gale.z);
+		VERTEX += NORMAL * sin(TIME * 5.5 - cell.x * 7.0 + phase) * wave * cell.x;
+		float snap = sin(TIME * 17.0 - cell.x * 6.0 + phase) * gale.z * cell.x;
+		VERTEX += NORMAL * snap * flag_wave * 0.45;
+		VERTEX.y += (snap * 0.5 + sin(TIME * 6.0 + phase) * gale.z * cell.x) * flag_wave * 0.7;
 	} else {
 		float slack = sin(cell.x * PI) * sin(cell.y * PI);
+		// La voile se gonfle d'abord, puis l'équipage la replie sur sa vergue.
+		float swell = gale.z * (1.0 - gale.z) * 4.0;
 		VERTEX += NORMAL * sin(TIME * 1.7 + phase + VERTEX.x * 0.4) * sail_breath * slack;
+		VERTEX += NORMAL * sin(TIME * 9.0 + phase + cell.y * 5.0) * sail_breath * slack * gale.z * 1.5;
+		if (UV2.x > 0.0) {
+			VERTEX.y = UV2.x - (UV2.x - VERTEX.y) * (1.0 - 0.62 * smoothstep(0.35, 0.85, gale.z));
+			VERTEX.x += slack * swell * 0.55;
+		}
 	}
 }
 

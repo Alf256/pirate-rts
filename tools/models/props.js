@@ -40,6 +40,7 @@ export function coil(b, x, y, z, size = 1) {
 export function lantern(b, x, y, z) {
   b.box('glow', [0.09, 0.15, 0.09], x, y, z);
   scan(b, 'lantern', x, y - 0.11, z, 0, 0.62);
+  b.mark('lantern', x, y, z);
 }
 
 /** Réverbère de quai. */

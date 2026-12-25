@@ -1,11 +1,14 @@
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, alpha_to_coverage;
 #include "res://assets/models/surface_detail.gdshaderinc"
+#include "res://game/storms/wind.gdshaderinc"
 // Plantes et rochers : feuilles découpées, qui se balancent au vent.
 // UV2 porte la part du balancement, puis la lumière reçue sous le feuillage.
 
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float sway = 0.07;
+// Part de sa hauteur dont une plante penche au plus fort d'une tempête.
+uniform float storm_bend = 0.36;
 
 varying float shade;
 varying vec3 tint;
@@ -16,6 +19,12 @@ void vertex() {
 	float phase = dot(root, vec2(0.11, 0.07));
 	float gust = sin(TIME * 0.9 + phase) + 0.45 * sin(TIME * 2.3 + phase * 3.1 + VERTEX.x * 1.7);
 	VERTEX.xz += vec2(0.8, 0.5) * gust * sway * UV2.x;
+	// Une tempête les plie dans le sens où elle avance, par rafales.
+	vec3 gale = gale_at(root);
+	float squall = 0.75 + 0.25 * sin(TIME * 1.3 + phase * 2.0) + 0.12 * sin(TIME * 7.0 + phase * 5.0 + VERTEX.y * 2.0);
+	float bend = gale.z * squall * UV2.x * storm_bend * max(VERTEX.y - MODEL_MATRIX[3].y, 0.0);
+	VERTEX.xz += gale.xy * bend;
+	VERTEX.y -= bend * 0.3;
 	softness = smoothstep(0.25, 0.5, UV2.x);
 	shade = UV2.y;
 	// Deux arbres voisins n'ont pas tout à fait la même couleur.

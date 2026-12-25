@@ -17,14 +17,23 @@ const MODEL_HEIGHT: float = 9.0
 const ROLL: float = 0.055
 const PITCH: float = 0.035
 const HEAVE: float = 0.08
+const BEAT: float = 1.5
+## Dans une tempête à pleine force : amplitude et vitesse du balancement, par rapport au calme.
+const GALE_SWING: float = 4.2
+const GALE_BEAT: float = 1.7
+## Part de l'écart de vent rattrapée en une seconde.
+const GALE_EASE: float = 1.2
 
 var _samples: Array[Sample] = []
 var _goods := GoodsIcon.new(17.0, 6.0)
 var _model: Node3D
 var _fittings: ShipFittings
 var _shown_time: float = 0.0
-## Pour que deux navires ne se balancent pas ensemble.
+## Avancée du balancement. Le départ au hasard évite que deux navires se balancent ensemble.
 var _swing: float = randf() * TAU
+## Force du vent de tempête, de 0 à 1, et celle que le navire rejoint en douceur.
+var _gale: float = 0.0
+var _wanted_gale: float = 0.0
 
 @onready var _wake: Wake = $Wake
 @onready var _cargo: Node3D = $Cargo
@@ -58,6 +67,7 @@ func set_look(type: int, faction: int) -> void:
 	_model = FactionModels.create(FactionModels.ship_scene(type, faction))
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
+	LanternGlow.light(_model, ModelScale.SHIP)
 	_fittings = ShipFittings.create(type, faction)
 	_model.add_child(_fittings)
 
@@ -120,6 +130,11 @@ func show_explorer(has_explorer: bool) -> void:
 	_explorer.visible = has_explorer
 
 
+## Force du vent à sa place, de 0 à 1. `cloth.gdshader` s'occupe des voiles et des drapeaux.
+func show_gale(strength: float) -> void:
+	_wanted_gale = strength
+
+
 func add_sample(time: float, ship: Ship) -> void:
 	var sample := Sample.new()
 	sample.time = time
@@ -133,6 +148,8 @@ func show_at(time: float) -> void:
 		_samples.pop_front()
 	var elapsed: float = maxf(time - _shown_time, 0.0)
 	_shown_time = time
+	_gale = lerpf(_gale, _wanted_gale, minf(GALE_EASE * elapsed, 1.0))
+	_swing += elapsed * BEAT * lerpf(1.0, GALE_BEAT, _gale)
 	var from: Sample = _samples[0]
 	if _samples.size() == 1 or time <= from.time:
 		_show(from.position, from.heading)
@@ -158,6 +175,6 @@ func _show(map_position: Vector2, heading: float) -> void:
 func _rock() -> void:
 	if _model == null:
 		return
-	var beat: float = _shown_time * 1.5 + _swing
-	_model.rotation = Vector3(sin(beat * 0.8) * ROLL, 0.0, sin(beat) * PITCH)
-	_model.position.y = sin(beat + 0.9) * HEAVE
+	var force: float = lerpf(1.0, GALE_SWING, _gale)
+	_model.rotation = Vector3(sin(_swing * 0.8) * ROLL, 0.0, sin(_swing) * PITCH) * force
+	_model.position.y = sin(_swing + 0.9) * HEAVE * force

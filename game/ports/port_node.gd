@@ -56,6 +56,7 @@ func set_faction(faction: int) -> void:
 	var model: Node3D = FactionModels.create(FactionModels.PORTS[faction])
 	_body.add_child(model)
 	TownLife.animate(model, faction, ModelScale.PORT)
+	LanternGlow.light(model, ModelScale.PORT)
 
 
 func building_count() -> int:
@@ -69,6 +70,7 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	)
 	_add_to_town(model, place, yaw)
 	TownLife.animate(model, _faction, ModelScale.BUILDING)
+	LanternGlow.light(model, ModelScale.BUILDING)
 	_buildings.append(building)
 	_models.append(model)
 	_model_levels.append(1)
@@ -85,6 +87,7 @@ func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 		var detail: Node3D = FactionModels.create(FactionModels.UPGRADES[building][reached - 2])
 		detail.name = "Level%d" % reached
 		model.add_child(detail)
+		LanternGlow.light(detail, ModelScale.BUILDING)
 
 
 func building_model(building: int) -> Node3D:

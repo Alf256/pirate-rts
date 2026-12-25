@@ -63,6 +63,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
 | Force d'une tempête | `strength` | De 0 à 1 : elle fixe la taille et le ralentissement |
+| Vent de tempête | `StormWind`, `gale` | Ce qui plie voiles, palmiers et passants pendant une tempête ; un décor, qui ne ralentit rien |
 | Contour d'une tempête | `lobes`, `reach`, `outline` | Forme exacte de la zone, qui change avec le temps |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Tir large | `WideShot` | Attaque immédiate d'un flanc, qui touche tous les ennemis proches de ce côté |
