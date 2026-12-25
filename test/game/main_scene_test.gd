@@ -42,6 +42,13 @@ func test_home_shows_the_version() -> void:
 	assert_str(label.text).contains(GameVersion.current())
 
 
+func test_the_title_scene_stops_when_the_lobby_opens() -> void:
+	assert_object(_runner.find_child("TitleScene", true, false)).is_not_null()
+	_press("HostButton")
+	await _runner.simulate_frames(2)
+	assert_object(_runner.find_child("TitleScene", true, false)).is_null()
+
+
 func test_invalid_address_shows_a_message() -> void:
 	(_runner.find_child("Address", true, false) as LineEdit).text = "bonjour"
 	_press("JoinButton")

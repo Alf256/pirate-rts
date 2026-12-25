@@ -375,6 +375,13 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Joueur invité : la partie continue, ses navires s'arrêtent et se défendent. Il peut revenir et reprendre sa civilisation.
 - Hôte : la partie s'arrête pour tous, avec un message clair.
 
+### Écran de lancement
+
+- Pendant le chargement, l'emblème et le titre du jeu, à la place du logo de Godot.
+- Puis un décor animé, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, suivi au ras de l'eau, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
+- Par-dessus : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Les boutons répondent dès la première seconde.
+- Le décor s'arrête en entrant dans le salon.
+
 ## Technique
 
 - **Godot 4**, version stable fixée par le socle, code en GDScript typé.

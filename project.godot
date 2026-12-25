@@ -6,6 +6,8 @@ config/name="Les Frères de la Côte"
 config/version="0.1.0"
 config/icon="res://assets/icon.png"
 config/windows_native_icon="res://assets/icon.ico"
+boot_splash/bg_color=Color(0.03137255, 0.10980392, 0.14901961, 1)
+boot_splash/image="res://assets/boot_splash.png"
 run/main_scene="res://game/main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 

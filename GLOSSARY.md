@@ -84,6 +84,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, améliorations, stock, colons et raffinage |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
+| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |
 | Ordre | `Order` | Demande d'un joueur, validée par l'hôte |
