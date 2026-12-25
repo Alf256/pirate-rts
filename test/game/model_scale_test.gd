@@ -91,7 +91,7 @@ func test_signs_stay_above_the_model_when_zooming_in() -> void:
 	assert_float(ship.get_node("HullBar").position.y).is_greater(ship_top)
 	assert_float(ship.get_node("NameLabel").position.y).is_less(0.0)
 	for scene: PackedScene in FactionModels.PORTS.values():
-		assert_float(port.get_node("Label").position.y).is_greater(
+		assert_float(port.get_node("Signs/Label").position.y).is_greater(
 			_height(scene, ModelScale.PORT)
 		)
 

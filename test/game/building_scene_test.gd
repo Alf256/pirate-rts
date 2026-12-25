@@ -31,10 +31,10 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	await await_millis(200)
 
 	var port: Port = simulation.view_for(1).own_ports()[0]
-	(scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(port.id)
+	(scene.get_node("Interface/ControlBar/%PortMenu/%PortPanel") as PortPanel).select(port.id)
 	var unit: Settlers = simulation.view_for(1).settlers_of(port.id)[0]
 	var row: SettlersRow = (scene.get_node("Interface/ControlBar/%SettlersPanel") as SettlersPanel).row_for(unit.id)
-	var button: ActionButton = (scene.get_node("Interface/ControlBar/%PortActions") as PortActions).button_for(
+	var button: ActionButton = (scene.get_node("Interface/ControlBar/%PortMenu/%PortActions") as PortActions).button_for(
 		BuildingSystem.ORDERS[Building.WAREHOUSE]
 	)
 	assert_bool(button.disabled).is_true()
@@ -60,7 +60,7 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	assert_vector(Vector2(model.global_position.x, model.global_position.z)).is_equal_approx(
 		PLACE, Vector2.ONE * 0.2
 	)
-	var actions: PortActions = scene.get_node("Interface/ControlBar/%PortActions")
+	var actions: PortActions = scene.get_node("Interface/ControlBar/%PortMenu/%PortActions")
 	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.WAREHOUSE])).is_null()
 	assert_object(actions.button_for(PortActions.UPGRADES[Building.WAREHOUSE])).is_not_null()
 

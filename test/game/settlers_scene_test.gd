@@ -31,7 +31,7 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 
 	var panel: SettlersPanel = scene.get_node("Interface/ControlBar/%SettlersPanel")
 	assert_bool(panel.visible).is_false()
-	(scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(unit.port_id)
+	(scene.get_node("Interface/ControlBar/%PortMenu/%PortPanel") as PortPanel).select(unit.port_id)
 	assert_bool(panel.visible).is_true()
 	var row: SettlersRow = panel.row_for(unit.id)
 	assert_bool(row.button_for(Goods.GOLD).button_pressed).is_true()
@@ -44,7 +44,7 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 	assert_str((row.get_node("Name") as Button).tooltip_text).contains(
 		"0/%d" % Balance.new().settlers_level_experience[0]
 	)
-	(scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(0)
+	(scene.get_node("Interface/ControlBar/%PortMenu/%PortPanel") as PortPanel).select(0)
 	assert_bool(panel.visible).is_false()
 
 

@@ -40,22 +40,25 @@ layout_mode = 2
 tooltip_text = "Ressources de tous tes ports"
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 0
-columns = 5
+columns = 9
 script = ExtResource("goods_counts")
-icon_size = 24.0
-font_size = 16
+icon_size = 32.0
+font_size = 19
 
 [node name="Limits" type="Label" parent="Background/Wood/Line"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.65, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 13
 
-[node name="Scores" type="HBoxContainer" parent="Background/Wood/Line"]
+[node name="Scores" type="GridContainer" parent="Background/Wood/Line"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 9
-alignment = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 0
 
 [node name="LeaveRoom" type="Control" parent="Background/Wood/Line"]
 custom_minimum_size = Vector2(132, 0)

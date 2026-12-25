@@ -1,6 +1,6 @@
 class_name BarAction
 extends RefCounted
-## Une action proposée dans la barre de commande : ce que montre son bouton et
+## Une action proposée dans le menu du port : ce que montre son bouton et
 ## l'ordre qu'il donne. Ajouter une action ne demande que d'en créer une de plus.
 
 var key: StringName

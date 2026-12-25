@@ -51,10 +51,18 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 3 : voir « Améliorations ».
 - Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une unité de colons. Tous voient le niveau d'un port.
 
+### Menu d'un port
+
+- Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
+- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons et ce que fabriquent ses bâtiments.
+- Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
+- Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
+- La barre du haut montre sur une ligne le total des neuf ressources dans tous les ports du joueur.
+
 ### Colons
 
 - 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 5 au maximum.
-- Le joueur choisit une unité d'un clic sur la carte ou dans la barre, puis l'envoie sur un gisement ou sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
+- Le joueur choisit une unité d'un clic sur la carte ou dans le menu du port, puis l'envoie sur un gisement ou sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
 - Le joueur choisit ce que récolte chaque unité à portée du port, et peut en changer. À l'aller, l'unité change de route aussitôt ; une fois sur place, elle finit d'abord son trajet, pour ne rien perdre.
 - Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, sans jamais lancer de chantier : d'abord ce qui s'exporte, puis le bois, la nourriture et la pierre. Au départ, elle va donc au bois.
 - Un aller-retour vers un gisement rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance. Le bois suit la règle de l'abattage.
