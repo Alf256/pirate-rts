@@ -4,7 +4,6 @@ import { Builder } from './builder.js';
 import {
   atHall, atTower, DECKS, HALL_KINDS, hallOf, LANDMARKS, platform,
 } from './buildings.js';
-import { hideoutAt, hideoutShell } from './hideout.js';
 import { leaning, levelsOf, roof, STYLES, walls } from './houses.js';
 import { missionShell } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
@@ -345,30 +344,8 @@ function presidioSite(style) {
   });
 }
 
-/** Le rocher se dégage de haut en bas, mais il monte comme les autres : d'abord sa base. */
-function hideoutSite(style) {
-  return risingSite(style, {
-    deck: DECKS.hideout,
-    at: hideoutAt,
-    size: [2.9, 2.9],
-    supply: [1.6, GROUND + 0.02, 0.5, Math.PI / 2],
-    cuts: [0.85, 1.9, 2.75],
-    draw: hideoutShell,
-    top: (b, y) => {
-      const radius = { 0.85: 1.02, 1.9: 1.26, 2.75: 1.12 }[y];
-      b.cylinder('stone', [radius, radius, 0.05, 18], -0.05, y - 0.03, 0);
-      b.cylinder('darkPlanks', [radius - 0.35, radius - 0.35, 0.05, 14], -0.05, y, 0);
-    },
-    frame: (b) => {
-      for (const turn of [Math.PI / 2, 0]) {
-        b.at(0, 0, 0, turn, () => b.at(0, 0, 1.55, 0, () => scaffold(b, 2.6, 3, { hasLadder: turn > 0, reach: 0.5 })));
-      }
-    },
-  });
-}
-
 /** Chantiers des bâtiments uniques sans corps de logis. */
-const RISING = { wreckers_light: lightSite, presidio: presidioSite, hideout: hideoutSite };
+const RISING = { wreckers_light: lightSite, presidio: presidioSite };
 const OTHERS = { tower: towerSite, powder_mill: magazineSite, shipyard: shipyardSite };
 
 export const worksites = Object.fromEntries(
