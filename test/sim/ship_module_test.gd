@@ -73,7 +73,7 @@ func test_a_hidden_ship_never_prevents_a_purchase() -> void:
 	_ship(1).level = 3
 	assert_int(_simulation.view_for(FRENCH_ID).ships.size()).is_equal(1)
 	for level: int in [1, 2, 3]:
-		assert_str(_install(FRENCH_ID, ShipModule.choices(level, Faction.FRENCH)[1])).is_empty()
+		assert_str(_install(FRENCH_ID, ShipModule.choices(level, Faction.FRENCH)[0])).is_empty()
 
 
 func test_every_module_can_be_paid_by_those_who_choose_it() -> void:
