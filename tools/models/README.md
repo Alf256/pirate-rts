@@ -2,12 +2,11 @@
 
 Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf les navires, les forts, les pontons, les objets des quais, les falaises, les rochers, une partie des plantes et la boussole de l'accueil. Ils viennent de [Poly Haven](https://polyhaven.com), libres de droits ([CC0](https://polyhaven.com/license)) : aucune licence à suivre.
 
-| Civilisation | Modèle d'origine |
+| Navire | Modèle d'origine |
 |---|---|
-| Anglais | [Ship Pinnace](https://polyhaven.com/a/ship_pinnace) |
-| Français | [Dutch Ship Large 02](https://polyhaven.com/a/dutch_ship_large_02) |
-| Espagnols | [Dutch Ship Large 01](https://polyhaven.com/a/dutch_ship_large_01) |
-| Pirates | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) |
+| Frégate (Français, Anglais) | [Ship Pinnace](https://polyhaven.com/a/ship_pinnace) |
+| Galion (Espagnols) | [Dutch Ship Large 01](https://polyhaven.com/a/dutch_ship_large_01) |
+| Brigantin (Pirates) | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) |
 
 Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran pour le gréement de la pinasse.
 
@@ -33,7 +32,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | Boussole | [Seadogs Compass](https://polyhaven.com/a/seadogs_compass) | Benny Weimer |
 
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
-- **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `ships.js` y pose voiles, pavillons, canons et marins. `ship.gdshader` repeint les moulures rouges d'origine aux couleurs de chaque civilisation.
+- **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `ships.js` en étire la coque selon le type et y pose voiles, pavillons, canons et marins. `ship.gdshader` repeint les moulures rouges d'origine aux couleurs de chaque civilisation.
 - **Forts, pontons et objets des quais** (`fort.jpg`, `goods.jpg` et leurs reliefs) : `scans.js` allège les modèles d'origine et range leurs images dans deux images communes. Les matériaux `fort_*.tres` donnent à chaque civilisation sa couleur de pierre.
 - **Textures des ports et des étoffes** (`assets/models/atlas.jpg`, son relief `atlas_normal.jpg`, et `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
 - **Matières des modèles** (`assets/models/surface_detail.webp`) : `python3 tools/models/detail_textures.py`. Dix grains répétables, posés par-dessus les images d'origine des modèles : bois, calcaire, crépi, terre cuite, lin, métal, chanvre, feuille, cuir, fourrure. Rouge et vert portent le relief, bleu la rugosité, alpha la patine. `surface_detail.gdshaderinc` choisit le grain.
@@ -46,6 +45,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 - **Vagues et écume** (`assets/world/waves.webp`, `foam.webp`) : calculées par `python3 tools/models/sea_textures.py`, avec `numpy` et `pillow`. Rien n'est téléchargé. Les vagues sont 32 images empilées d'une houle qui boucle en 8 secondes ; les constantes du début du script sont aussi dans `sea.gdshader`.
 - **Nuages, pluie et éclairs des tempêtes** (`assets/world/storm_clouds.webp`, `storm_rain.webp`, `storm_lightning.webp`) : calculés par `python3 tools/models/storm_textures.py`, avec `numpy`, `scipy` et `pillow`. Rien n'est téléchargé. Deux bancs de nuages (rouge et bleu : opacité ; vert et alpha : lumière), deux rideaux de pluie (rouge et vert) et quatre éclairs, un par canal. Ce sont des données, pas des couleurs : importer sans compression ni correction de bord. La mer démontée reprend les vagues et l'écume ci-dessus.
 - **Bruit et relief de l'eau** (`assets/world/noise.png`, `water_normal.png`) : `python3 tools/models/world_textures.py` depuis la racine du dépôt, avec `numpy` et `pillow`.
+- **Pierre et montagnes** (`assets/v3/models/stone_*.glb`, roche de `assets/world/ground.webp`) : `python3 tools/models/quarry.py modeles_de_chatgpt dossier_des_images` depuis la racine du dépôt, avec `numpy` et `pillow`. Les images sont Marble Cliff 01 et 04, d'Amal Kumar (CC0), sur [Poly Haven](https://polyhaven.com/a/marble_cliff_01). Les autres modèles de `assets/v3/models/` viennent de ChatGPT : voir leur `SOURCES.md`.
 
 | Fichier | Contenu |
 |---|---|
@@ -53,8 +53,6 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `wilds.js` | Falaises, rochers et plantes de Poly Haven, allégés, de près et de loin |
 | `compass.js` | Image de la boussole de l'accueil |
-| `deposits.js` | Gisements : mine, gibier, champ, carrière et plantation d'épices |
-| `wild_deposits.js` | Les mêmes gisements avant les colons : maïs sauvage, buissons, roche nue, filon, terriers |
 | `ships.js` | Un navire par civilisation ; l'avant regarde +X |
 | `sources.js` | Téléchargement des modèles de Poly Haven |
 | `historic.js` | Navires de Poly Haven : lecture et allègement, qui sert aussi aux autres modèles |

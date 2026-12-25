@@ -13,16 +13,31 @@ func test_every_faction_has_its_own_ship_and_port() -> void:
 			looks.append(look)
 
 
-func test_a_captured_ship_takes_the_look_of_its_new_fleet() -> void:
+func test_a_captured_ship_keeps_its_hull_under_a_pirate_flag() -> void:
 	var ship: ShipNode = auto_free(
 		(load("res://game/ships/ship_node.tscn") as PackedScene).instantiate()
 	)
 	add_child(ship)
-	ship.set_faction(Faction.FRENCH)
+	ship.set_look(ShipType.FRIGATE, Faction.FRENCH)
 	assert_str(_look(ship)).contains("ship_french")
-	ship.set_faction(Faction.PIRATE)
+	ship.set_look(ShipType.FRIGATE, Faction.PIRATE)
 	await await_idle_frame()
-	assert_str(_look(ship)).contains("ship_pirate").not_contains("ship_french")
+	assert_str(_look(ship)).contains("ship_frigate_pirate").not_contains("ship_french")
+
+
+## Sans zoomer, la hauteur et la largeur suffisent à les distinguer.
+func test_each_ship_type_has_its_own_silhouette() -> void:
+	var boxes: Dictionary[int, AABB] = {}
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var model: Node3D = auto_free(FactionModels.create(FactionModels.SHIPS[faction]))
+		var box := AABB()
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			box = box.merge(part.mesh.get_aabb())
+		boxes[faction] = box
+	for smaller: int in [Faction.FRENCH, Faction.PIRATE]:
+		assert_float(boxes[Faction.SPANISH].size.y).is_greater(boxes[smaller].size.y * 1.05)
+		assert_float(boxes[Faction.SPANISH].size.z).is_greater(boxes[smaller].size.z * 1.3)
+	assert_float(boxes[Faction.PIRATE].size.y).is_greater(boxes[Faction.FRENCH].size.y * 1.05)
 
 
 func test_the_pier_points_to_the_sea() -> void:

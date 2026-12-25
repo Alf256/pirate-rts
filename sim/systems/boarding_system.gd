@@ -15,7 +15,7 @@ static func board_order(ship_ids: Array[int], target_id: int) -> Order:
 
 
 static func is_boardable(balance: Balance, target: Ship) -> bool:
-	return target.hull < balance.max_hull * balance.boarding_hull_ratio
+	return target.hull < balance.max_hull_of(target.type) * balance.boarding_hull_ratio
 
 
 ## Un joueur ne tire plus sur un navire qu'il est en train de capturer : un de
@@ -87,7 +87,7 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 	if distance <= balance.boarding_range * CONTACT_RATIO:
 		ship.has_destination = false
 	ship.boarding_elapsed += delta
-	var progress: float = ship.boarding_elapsed / balance.boarding_time
+	var progress: float = ship.boarding_elapsed / balance.boarding_time_of(ship.type)
 	target.boarding_progress = clampf(progress, target.boarding_progress, 1.0)
 	# La marge absorbe les arrondis du compte.
 	if progress > 0.999:
@@ -97,7 +97,7 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	var points: int = state.balance.boarding_points
 	if target.has_cargo:
-		points += state.balance.stolen_cargo_points
+		points += state.balance.stolen_cargo_points * target.hold.size()
 	if target.is_rescue:
 		points = 0
 	ship.gain_experience(state.balance)

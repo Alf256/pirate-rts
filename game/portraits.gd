@@ -59,3 +59,10 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.PIRATE: preload("res://assets/hud/actions/powder_mill_pirate.png"),
 	},
 }
+
+
+## Un navire capturé garde l'image de son type.
+static func ship(type: int, faction: int) -> Texture2D:
+	if type == ShipType.of_faction(faction):
+		return SHIPS[faction]
+	return SHIPS[Faction.SPANISH if type == ShipType.GALLEON else Faction.FRENCH]

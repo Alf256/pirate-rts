@@ -50,6 +50,27 @@ text = "Secours"
 font_size = 44
 outline_size = 12
 
+[node name="AbilityLabel" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+pixel_size = 0.06
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.8, 0.4, 1)
+font_size = 44
+outline_size = 12
+
+[node name="HoldLabel" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17, 0)
+pixel_size = 0.06
+offset = Vector2(85, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 1, 1, 1)
+font_size = 44
+outline_size = 12
+
 [node name="NameLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, 0)
 pixel_size = 0.06

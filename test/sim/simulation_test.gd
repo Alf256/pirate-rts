@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 
 
 func test_each_player_starts_with_a_ship_and_an_explorer() -> void:
-	var balance := Balance.new()
+	var balance := TestBalance.same_ships()
 	var simulation: Simulation = _simulation(balance)
 	for player_id: int in [1, 2]:
 		var view: PlayerView = simulation.view_for(player_id)

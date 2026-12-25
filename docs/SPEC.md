@@ -146,9 +146,10 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent bâtir l'exploitation avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.
 - Envoyer des colons sur un gisement sauvage lance le chantier, sans autre bouton : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. Les mêmes colons récoltent ensuite. Une deuxième unité envoyée au même endroit attend la fin du chantier sans rien payer.
+- Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
 - Le premier port de chaque joueur commence avec 2 bois, de quoi bâtir une première exploitation. Le bois se récolte sans rien payer : personne ne reste bloqué.
-- La pierre et l'or se trouvent au pied d'une paroi rocheuse.
+- La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port montre les gisements à sa portée, avec le prix de ce qu'il reste à bâtir.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. Ce décor ne change rien au combat.
@@ -201,14 +202,30 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Navires
 
-- Un seul type. Seul le niveau change la vitesse.
+- Chaque faction a son type de navire. Les Anglais, hors du prototype, ont la frégate.
+
+| | Frégate (Français) | Galion (Espagnols) | Brigantin (Pirates) |
+| --- | --- | --- | --- |
+| Coque | 100 | 120 | 80 |
+| Vitesse | 16 | 12,8 | 18,4 |
+| Manœuvre | 35 % de mieux | 25 % de moins | 10 % de mieux |
+| Tir large, attente | 6 s | 9,6 s | 4,8 s |
+| Tir long, portée au plus | 108, boulets 15 % plus rapides | 90 | 90 |
+| Contact pour aborder | | | 1,75 s |
+| Cargaisons | 1 | 2 | 1 |
+| Capacité (R) | Virement de bord : vire 4 fois plus vite pendant 3 s | Muraille : moitié moins de dégâts pendant 5 s | Toutes voiles dehors : 50 % plus vite pendant 5 s |
+| Attente entre deux capacités | 20 s | 30 s | 25 s |
+
+- Le joueur déclenche la capacité de ses navires sélectionnés. L'attente court dès le déclenchement. Tous ceux qui voient le navire voient que sa capacité est active ; seul son propriétaire sait quand elle finit et quand elle revient.
+- Un navire capturé garde son type : le pirate gagne un galion lent et solide, ou une frégate, à ses couleurs. Il aborde alors avec le temps de contact de ce type, 5 secondes.
+- Dans des combats simulés à un contre un, la frégate bat souvent le brigantin, le brigantin bat plus souvent le galion et le galion bat plus souvent la frégate, sans qu'aucun ne gagne à chaque fois.
 - Un navire mesure 8,4 unités de long. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
 - Deux navires ne se traversent pas. Leurs coques se repoussent et glissent l'une contre l'autre, sans dégâts. Un groupe se range avec 18 unités entre deux navires.
 - Ordres de RTS : clic pour se déplacer ou attaquer.
-- Un navire porte au plus une cargaison et un explorateur.
+- Un navire porte au plus une cargaison, deux pour un galion, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
 - Au chargement, le joueur choisit parmi les ressources qui s'exportent.
 - Tout le monde voit ce que porte un navire en vue.
-- Une cargaison à bord réduit la vitesse de 25 %.
+- Une cale qui n'est pas vide réduit la vitesse de 25 %.
 - Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire voient son nom. Un navire capturé garde le sien.
 - Un navire gagne 1 point d'expérience par cargaison exportée, par navire coulé et par navire abordé. Niveau 2 à 2 points, niveau 3 à 5 points : 10 % de vitesse en plus à chaque niveau.
 - Le tir fatal d'un navire lui donne le point ; celui d'un port n'en donne à personne.
@@ -229,7 +246,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Combat
 
-Coque : 100. Le joueur déclenche lui-même les deux attaques de ses navires sélectionnés.
+Coque de base : 100, puis selon le type de navire. Le joueur déclenche lui-même les deux attaques de ses navires sélectionnés.
 
 | | Tir large | Tir long |
 | --- | --- | --- |
@@ -247,8 +264,8 @@ Coque : 100. Le joueur déclenche lui-même les deux attaques de ses navires sé
 
 ### Abordage
 
-- Réservé aux pirates : cible sous 50 % de coque, puis 5 secondes de contact. Une séparation remet le compte à zéro.
-- Le navire capturé rejoint la flotte pirate avec sa coque actuelle et son explorateur. La cargaison est convertie en points.
+- Réservé aux pirates : cible sous 50 % de coque, puis 5 secondes de contact, 1,75 seconde pour un brigantin. Une séparation remet le compte à zéro.
+- Le navire capturé rejoint la flotte pirate avec sa coque actuelle et son explorateur. Chaque cargaison est convertie en points.
 - Flotte pirate pleine : les points sont marqués et le navire est sabordé.
 
 ### Navire de secours
@@ -292,7 +309,7 @@ Coque : 100. Le joueur déclenche lui-même les deux attaques de ses navires sé
 
 ## Hors périmètre
 
-Anglais, parties à plus de 3 joueurs, vent, plusieurs types de navires ou de cartes, attaque des ports, alliances, adversaires contrôlés par l'ordinateur, relais internet, modèles 3D finaux, musique et sons définitifs.
+Anglais, parties à plus de 3 joueurs, vent, plusieurs cartes, attaque des ports, alliances, adversaires contrôlés par l'ordinateur, relais internet, modèles 3D finaux, musique et sons définitifs.
 
 ## Précisions ajoutées à la rédaction
 

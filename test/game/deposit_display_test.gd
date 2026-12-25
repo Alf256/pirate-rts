@@ -20,6 +20,22 @@ func test_every_goods_has_its_own_look_and_name() -> void:
 		names.append(GoodsNames.NAMES[goods])
 
 
+## Le vrai sol cache le socle d'herbe des modèles, sur toute son étendue.
+func test_every_model_fits_the_flat_ground_and_hides_its_base() -> void:
+	var models: Array[PackedScene] = [DepositNode.WORKSITE_MODEL]
+	models.append_array(DepositNode.WILD_MODELS.values())
+	models.append_array(DepositNode.OPENED_MODELS.values())
+	for scene: PackedScene in models:
+		var model: Node3D = auto_free(scene.instantiate())
+		var box := AABB()
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			box = box.merge(part.get_aabb())
+		var half := Vector2(box.size.x, box.size.z) / 2.0 * ModelScale.DEPOSIT
+		assert_float(half.length()).is_less(Relief.TERRACE_RADIUS)
+		assert_float(maxf(half.x, half.y)).is_less(DepositNode.RING_RADIUS)
+		assert_float(box.position.y).is_less(-DepositNode.SINK)
+
+
 func test_only_the_selected_port_shows_its_deposits() -> void:
 	var reach: float = Balance.new().harvest_range
 	var near := Deposit.create(Goods.FOOD, Vector2(reach - 1.0, 0))

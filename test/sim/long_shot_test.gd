@@ -9,7 +9,7 @@ var _hit_hull: float
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.same_ships()
 	_balance.port_cannon_damage = 0.0
 	_balance.port_repair_per_second = 0.0
 	_balance.ship_vision = 5000.0

@@ -34,6 +34,7 @@ func show_event(event: MatchEvent) -> void:
 			add_child(SinkingEffect.create(
 				event.data["position"] as Vector2,
 				event.data["heading"] as float,
+				event.data["type"] as int,
 				event.data["faction"] as int
 			))
 		BoardingSystem.CAPTURED:

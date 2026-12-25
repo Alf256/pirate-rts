@@ -6,25 +6,24 @@ extends Node3D
 enum { WILD, WORKSITE, OPENED }
 
 const WILD_MODELS: Dictionary[int, PackedScene] = {
-	Goods.FOOD: preload("res://assets/models/wild_food.glb"),
-	Goods.STONE: preload("res://assets/models/wild_stone.glb"),
-	Goods.SPICES: preload("res://assets/models/wild_spices.glb"),
-	Goods.GOLD: preload("res://assets/models/wild_gold.glb"),
-	Goods.FURS: preload("res://assets/models/wild_furs.glb"),
+	Goods.FOOD: preload("res://assets/v3/models/food_wild.glb"),
+	Goods.STONE: preload("res://assets/v3/models/stone_wild.glb"),
+	Goods.SPICES: preload("res://assets/v3/models/spices_wild.glb"),
+	Goods.GOLD: preload("res://assets/v3/models/gold_wild.glb"),
+	Goods.FURS: preload("res://assets/v3/models/furs_wild.glb"),
 }
 const OPENED_MODELS: Dictionary[int, PackedScene] = {
-	Goods.FOOD: preload("res://assets/models/deposit_food.glb"),
-	Goods.STONE: preload("res://assets/models/deposit_stone.glb"),
-	Goods.SPICES: preload("res://assets/models/deposit_spices.glb"),
-	Goods.GOLD: preload("res://assets/models/deposit_gold.glb"),
-	Goods.FURS: preload("res://assets/models/deposit_furs.glb"),
+	Goods.FOOD: preload("res://assets/v3/models/food_built.glb"),
+	Goods.STONE: preload("res://assets/v3/models/stone_built.glb"),
+	Goods.SPICES: preload("res://assets/v3/models/spices_built.glb"),
+	Goods.GOLD: preload("res://assets/v3/models/gold_built.glb"),
+	Goods.FURS: preload("res://assets/v3/models/furs_built.glb"),
 }
+const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
+## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus.
+const SINK: float = 0.12
 const RING_RADIUS: float = 9.0
 const RING_COLOR: Color = Color(1.0, 0.86, 0.45, 0.9)
-
-## Devant la ressource, du côté de la caméra.
-const SITE_PLACE: Vector3 = Vector3(0.0, 0.0, 3.0)
-const SITE_SCALE: float = 1.3
 
 var _goods: int
 var _state: int = -1
@@ -36,12 +35,16 @@ var _state: int = -1
 
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.DEPOSIT
+	_body.position.y = -SINK * _body.scale.y
 	SignScale.follow(self, [_label])
 	_ring.show_range(RING_RADIUS, RING_COLOR)
 
 
-func show_goods(goods: int) -> void:
-	_goods = goods
+func show_deposit(deposit: Deposit) -> void:
+	_goods = deposit.goods
+	if deposit.rock != Vector2.ZERO:
+		# Le dos de la carrière touche la paroi.
+		_body.rotation.y = atan2(-deposit.rock.x, -deposit.rock.y)
 	show_state(WILD)
 
 
@@ -51,14 +54,10 @@ func show_state(state: int) -> void:
 	_state = state
 	for model: Node in _body.get_children():
 		model.queue_free()
-	_body.add_child(FactionModels.create(
-		OPENED_MODELS[_goods] if state == OPENED else WILD_MODELS[_goods]
-	))
-	if state == WORKSITE:
-		var site: Node3D = FactionModels.create(FactionModels.BUILDING_SITE)
-		site.position = SITE_PLACE
-		site.scale = Vector3.ONE * SITE_SCALE
-		_body.add_child(site)
+	var scene: PackedScene = WILD_MODELS[_goods]
+	if state != WILD:
+		scene = OPENED_MODELS[_goods] if state == OPENED else WORKSITE_MODEL
+	_body.add_child(FactionModels.create(scene))
 	_label.text = GoodsNames.NAMES[_goods]
 	if state == WILD:
 		_label.text += "\n%s à bâtir : %s" % [

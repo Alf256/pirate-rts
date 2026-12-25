@@ -9,7 +9,7 @@ const GUN_SMOKE: float = 0.42
 const PORT: float = 0.7
 ## Maisons et autres bâtiments de la ville, camp d'un emplacement libre.
 const BUILDING: float = 0.7
-const DEPOSIT: float = 0.7
+const DEPOSIT: float = 0.9
 const SETTLER: float = 0.27
 const DEER: float = 0.3
 const SHEEP: float = 0.2

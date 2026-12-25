@@ -23,7 +23,7 @@ func _fire(state: Match, port: Port) -> void:
 	var target: Ship = _nearest_enemy(state, port)
 	if target == null:
 		return
-	target.hull -= state.balance.port_cannon_damage_at(port.level)
+	target.take_shot(state.balance, state.balance.port_cannon_damage_at(port.level), 0)
 	port.cannon_reload = state.balance.port_cannon_reload_time
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
