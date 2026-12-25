@@ -8,9 +8,9 @@ const CELL: float = 1.0
 ## Du port au bord du terrain découpé : au-delà des bâtiments les plus lointains.
 const REACH: float = 48.0
 ## Montée la plus raide, pour une unité de carte.
-const STEEPEST: float = 0.55
+const STEEPEST: float = 0.75
 ## Ce que coûtent une montée, un arbre et un gisement, comparés à une case plate.
-const CLIMB_COST: float = 10.0
+const CLIMB_COST: float = 8.0
 const TREE_COST: float = 3.0
 const DEPOSIT_COST: float = 6.0
 ## Un raccourci ne traverse que du terrain facile.
@@ -77,7 +77,10 @@ func _survey(map: SeaMap, side: int) -> void:
 				heights[corner + side + 1], heights[corner + side + 2],
 			]
 			var lowest: float = corners.min()
-			var climb: float = (corners.max() as float - lowest) / CELL
+			var climb: float = Vector2(
+				corners[1] + corners[3] - corners[0] - corners[2],
+				corners[2] + corners[3] - corners[0] - corners[1]
+			).length() / (2.0 * CELL)
 			var cell := Vector2i(column, row)
 			if lowest < LandNavigation.LOWEST_GROUND or climb > STEEPEST:
 				_grid.set_point_solid(cell)
