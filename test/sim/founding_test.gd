@@ -43,6 +43,22 @@ func test_ship_with_an_explorer_founds_a_port_in_the_expected_time() -> void:
 	assert_bool(_ship(FRENCH_ID).has_explorer).is_false()
 
 
+func test_founding_a_port_earns_points_its_founder_alone_hears_about() -> void:
+	_order_found(FRENCH_ID)
+	_wait_for_reservation()
+	_simulation.advance(_balance.port_founding_time - 1.0)
+	assert_int(_view().players[FRENCH_ID].score).is_equal(0)
+	_simulation.advance(1.0)
+	assert_int(_view().players[FRENCH_ID].score).is_equal(50)
+	var founded: Array[MatchEvent] = _simulation.take_events(FRENCH_ID).filter(
+		func(event: MatchEvent) -> bool: return event.type == FoundingSystem.FOUNDED
+	)
+	assert_int(founded.size()).is_equal(1)
+	assert_dict(founded[0].data).is_equal({"position": SITE, "points": 50})
+	for event: MatchEvent in _simulation.take_events(PIRATE_ID):
+		assert_str(event.type).is_not_equal(FoundingSystem.FOUNDED)
+
+
 func test_founded_merchant_port_produces_and_pirate_port_does_not(
 	player_id: int, stock: int, _test_parameters := [[FRENCH_ID, 1], [PIRATE_ID, 0]]
 ) -> void:
