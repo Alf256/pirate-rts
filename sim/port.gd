@@ -5,8 +5,7 @@ var id: int
 var owner_id: int
 ## Sur la côte : un navire s'arrête au large, à portée de chargement.
 var position: Vector2
-## Connue du propriétaire seul. Le niveau, à partir de 1, est visible par tous.
-var experience: int = 0
+## À partir de 1. Il monte par une amélioration payée. Visible par tous.
 var level: int = 1
 ## Ressources que ses colons peuvent récolter, dans l'ordre de `Goods`.
 var harvestable: Array[int] = []
@@ -16,6 +15,8 @@ var stockpile: Dictionary[int, int] = {}
 var buildings: Array[int] = []
 ## Place de chacun, dans le même ordre.
 var building_places: PackedVector2Array = []
+## Niveau de chacun, à partir de 1, dans le même ordre.
+var building_levels: PackedInt32Array = []
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
 ## Ce que chaque port a payé pour ce navire, à rendre s'il est annulé. Reste chez
@@ -58,36 +59,63 @@ func max_settlers() -> int:
 func add_building(building: int, place: Vector2) -> void:
 	buildings.append(building)
 	building_places.append(place)
+	building_levels.append(1)
+
+
+## Rang du bâtiment posé à cette place, ou -1.
+func building_at(place: Vector2) -> int:
+	for index: int in building_places.size():
+		if building_places[index].is_equal_approx(place):
+			return index
+	return -1
+
+
+## Niveau du meilleur exemplaire, ou 0.
+func building_level(building: int) -> int:
+	var best: int = 0
+	for index: int in buildings.size():
+		if buildings[index] == building:
+			best = maxi(best, building_levels[index])
+	return best
 
 
 ## Places prises par les bâtiments et les chantiers. `settlers` : ceux du port.
 func taken_places(settlers: Array[Settlers]) -> PackedVector2Array:
 	var places: PackedVector2Array = building_places.duplicate()
 	for unit: Settlers in settlers:
-		if unit.is_building():
+		if unit.building != Building.NONE:
 			places.append(unit.building_place)
 	return places
 
 
 ## Places pour chaque ressource.
 func stockpile_limit(balance: Balance) -> int:
-	var extra: int = balance.warehouse_stockpile if has_building(Building.WAREHOUSE) else 0
+	var warehouse: int = building_level(Building.WAREHOUSE)
+	var extra: int = balance.warehouse_stockpile[warehouse - 1] if warehouse > 0 else 0
 	return balance.stockpile_limit(level) + extra
 
 
 func ship_build_time(balance: Balance) -> float:
-	if has_building(Building.SHIPYARD):
-		return balance.shipyard_build_time
-	return balance.ship_build_time
+	var shipyard: int = building_level(Building.SHIPYARD)
+	return balance.shipyard_build_time[shipyard - 1] if shipyard > 0 else balance.ship_build_time
+
+
+func cannons(balance: Balance) -> int:
+	var tower: int = building_level(Building.TOWER)
+	return 1 + (balance.tower_cannons[tower - 1] if tower > 0 else 0)
+
+
+## Vitesse de récolte de ses colons : chaque maison améliorée compte.
+func harvest_speed(balance: Balance) -> float:
+	var speed: float = 1.0
+	for index: int in buildings.size():
+		if buildings[index] == Building.HOUSE:
+			speed += balance.house_harvest_speed[building_levels[index] - 1]
+	return speed
 
 
 func is_building() -> bool:
 	return build_time_left > 0.0
-
-
-func gain_experience(balance: Balance) -> void:
-	experience += 1
-	level = Balance.level_for(experience, balance.port_level_experience)
 
 
 ## Un adversaire voit le port, son niveau et ses bâtiments, pas son stock ni sa construction.
@@ -95,9 +123,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "position": position, "level": level,
 		"buildings": PackedInt64Array(buildings), "building_places": building_places,
+		"building_levels": building_levels,
 	}
 	if for_owner:
-		data["experience"] = experience
 		data["harvestable"] = PackedInt64Array(harvestable)
 		data["stockpile"] = stockpile.duplicate()
 		data["build_time_left"] = build_time_left
@@ -112,7 +140,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.level = data["level"]
 	port.buildings.assign(Array(data["buildings"] as PackedInt64Array))
 	port.building_places = data["building_places"]
-	port.experience = data.get("experience", 0)
+	port.building_levels = data["building_levels"]
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.build_time_left = data.get("build_time_left", 0.0)

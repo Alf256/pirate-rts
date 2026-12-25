@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, amélioration, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -48,8 +48,8 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices, de fourrures ni de rhum.
 - Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
-- Un port marchand gagne 1 point d'expérience par cargaison rapportée par ses colons, un port pirate 1 par navire construit. Niveau 2 à 3 points, niveau 3 à 8 points.
-- Chaque niveau ajoute 1 place au stock de chaque ressource et la moitié des dégâts de départ aux canons. Tous voient le niveau d'un port, son propriétaire voit aussi son expérience.
+- Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 3 : voir « Améliorations ».
+- Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une unité de colons. Tous voient le niveau d'un port.
 
 ### Colons
 
@@ -86,6 +86,23 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours : un échafaudage et ses colons au travail.
+
+### Améliorations
+
+- Une unité de colons du port améliore un bâtiment, ou le port lui-même, jusqu'au niveau 3. Elle finit d'abord son trajet, marche jusqu'à l'ouvrage, puis travaille sans récolter : 1 min pour le niveau 2, 1 min 30 pour le niveau 3.
+- Le prix se paie à la commande et une amélioration ne s'annule pas. Une seule unité à la fois travaille sur un même ouvrage.
+- L'ouvrage garde l'effet de son niveau pendant le travail.
+
+| Ouvrage | Niveau 2 | Niveau 3 | Effet aux niveaux 1, 2 et 3 |
+| --- | --- | --- | --- |
+| Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4 et 5 places par ressource ; 1, 2 et 3 unités de colons ; tirs à 5, 7,5 et 10 dégâts |
+| Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4 et 6 places de plus pour chaque ressource |
+| Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 1 min, 45 s et 30 s |
+| Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
+| Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10 et 20 % plus vite, et deux maisons s'ajoutent |
+
+- Ces prix ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter.
+- Chaque niveau ajoute un détail au modèle, que tous voient. Seul le propriétaire voit qu'une amélioration est en cours.
 
 ### Ressources
 

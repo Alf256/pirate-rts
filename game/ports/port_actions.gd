@@ -1,13 +1,22 @@
 class_name PortActions
 extends VBoxContainer
 ## Ce que peut faire le port sélectionné : construire un navire, et confier à
-## l'unité de colons choisie un bâtiment, dont le joueur désigne ensuite la place.
+## l'unité de colons choisie un bâtiment, dont le joueur désigne ensuite la place,
+## ou l'amélioration d'un bâtiment ou du port.
 
 signal order_given(order: Order)
 signal place_wanted(building: int, settlers_id: int)
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
+const UPGRADE_PORT: StringName = UpgradeSystem.UPGRADE_PORT
+## Un bouton par bâtiment à améliorer.
+const UPGRADES: Dictionary[int, StringName] = {
+	Building.WAREHOUSE: &"upgrade_warehouse",
+	Building.SHIPYARD: &"upgrade_shipyard",
+	Building.TOWER: &"upgrade_tower",
+	Building.HOUSE: &"upgrade_house",
+}
 const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
 
@@ -63,8 +72,15 @@ func _refresh() -> void:
 	var actions: Array[BarAction] = [
 		_cancel_action(port) if port.is_building() else _ship_action(port),
 	]
+	actions.append(_upgrade_action(port, Building.NONE, port.position, port.level))
 	for building: int in Building.ALL:
-		actions.append(_building_action(building, port))
+		var index: int = _next_upgrade(port, building)
+		if index < 0 or port.buildings.count(building) < _balance.building_limit(building):
+			actions.append(_building_action(building, port))
+		if index >= 0:
+			actions.append(_upgrade_action(
+				port, building, port.building_places[index], port.building_levels[index]
+			))
 	_actions.show_actions(actions)
 	_status.text = _describe(port, actions[0])
 	_progress.visible = port.is_building()
@@ -120,13 +136,87 @@ func _building_action(building: int, port: Port) -> BarAction:
 	return action
 
 
+## Rang de l'exemplaire à améliorer, ou -1 s'il n'y en a aucun : le moins avancé,
+## et plutôt un autre que celui où des colons travaillent.
+func _next_upgrade(port: Port, building: int) -> int:
+	var best: int = -1
+	var best_rank: int = 0
+	for index: int in port.buildings.size():
+		if port.buildings[index] != building:
+			continue
+		var rank: int = port.building_levels[index]
+		if UpgradeSystem.is_under_way(_view.settlers_of(port.id), port.building_places[index]):
+			rank += Balance.MAX_LEVEL
+		if best < 0 or rank < best_rank:
+			best = index
+			best_rank = rank
+	return best
+
+
+## `Building.NONE` : le port lui-même.
+func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> BarAction:
+	var is_port: bool = building == Building.NONE
+	var faction: int = _view.players[port.owner_id].faction
+	var title: String = "Port" if is_port else Building.NAMES[building]
+	var action := BarAction.create(
+		UPGRADE_PORT if is_port else UPGRADES[building],
+		title,
+		Portraits.PORTS[faction] if is_port else Portraits.BUILDINGS[building][faction],
+		"",
+		UpgradeSystem.port_order(_builder_id) if is_port
+			else UpgradeSystem.building_order(_builder_id, place)
+	)
+	if level >= Balance.MAX_LEVEL:
+		action.effect = _describe_level(building, level)
+		action.level = level
+		action.note = "maximum"
+		action.refusal = "Niveau maximum"
+		return action
+	action.level = level + 1
+	action.effect = "%s\nAujourd'hui : %s\nTravail des colons : %s" % [
+		_describe_level(building, level + 1),
+		_describe_level(building, level).to_lower(),
+		Countdown.text(_balance.upgrade_time[level - 1]),
+	]
+	if UpgradeSystem.is_under_way(_view.settlers_of(port.id), place):
+		action.note = "en travaux"
+		action.refusal = "Des colons y travaillent"
+		return action
+	action.ask_price(_balance.upgrade_cost(building, level), _view)
+	if _builder_id == 0:
+		action.refusal = NO_SETTLERS
+	return action
+
+
+## Effet d'un bâtiment, ou du port, à ce niveau.
+func _describe_level(building: int, level: int) -> String:
+	match building:
+		Building.WAREHOUSE:
+			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[level - 1]
+		Building.SHIPYARD:
+			return "Un navire en %s" % Countdown.text(_balance.shipyard_build_time[level - 1])
+		Building.TOWER:
+			var cannons: int = _balance.tower_cannons[level - 1]
+			return "%d canon%s de plus" % [cannons, "s" if cannons > 1 else ""]
+		Building.HOUSE:
+			var gain: int = roundi(_balance.house_harvest_speed[level - 1] * 100.0)
+			var lodged: String = "Une unité de colons de plus"
+			return lodged if gain == 0 else (
+				"%s, et récolte du port %d %% plus rapide" % [lodged, gain]
+			)
+	return "%d places par ressource, %d unité%s de colons, tirs à %s dégâts" % [
+		_balance.stockpile_limit(level), level, "s" if level > 1 else "",
+		String.num(_balance.port_cannon_damage_at(level)).trim_suffix(".0").replace(".", ","),
+	]
+
+
 func _describe_effect(building: int) -> String:
 	match building:
 		Building.WAREHOUSE:
-			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile
+			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[0]
 		Building.SHIPYARD:
 			return "Un navire en %s au lieu de %s" % [
-				Countdown.text(_balance.shipyard_build_time),
+				Countdown.text(_balance.shipyard_build_time[0]),
 				Countdown.text(_balance.ship_build_time),
 			]
 		Building.HOUSE:

@@ -36,7 +36,9 @@ func play() -> void:
 	var view: PlayerView = _view()
 	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
 	if not is_reckless:
-		_build(view)
+		_upgrade(view)
+		if _port_to_upgrade(_view()) == null:
+			_build(_view())
 	if is_merchant:
 		_assign_settlers()
 	for ship: Ship in view.own_ships():
@@ -81,12 +83,34 @@ func _build(view: PlayerView) -> void:
 			_submit(ConstructionSystem.build_order(port.id))
 
 
+## Port à améliorer maintenant, ou null. Un port de niveau 2 passe avant un troisième
+## navire : il loge des colons de plus. Le niveau 3 attend que la flotte soit pleine.
+func _port_to_upgrade(view: PlayerView) -> Port:
+	for port: Port in view.own_ports():
+		var is_early: bool = port.level == 1 and view.fleet_places_used() >= 3
+		if port.level >= Balance.MAX_LEVEL or not (is_early or not view.has_fleet_room()):
+			continue
+		if not UpgradeSystem.is_under_way(view.settlers_of(port.id), port.position):
+			return port
+	return null
+
+
+func _upgrade(view: PlayerView) -> void:
+	var port: Port = _port_to_upgrade(view)
+	if port == null or not _missing().is_empty():
+		return
+	for unit: Settlers in view.settlers_of(port.id):
+		if not unit.is_building():
+			_submit(UpgradeSystem.port_order(unit.id))
+			return
+
+
 ## Tant que la flotte a de la place, une unité sur deux récolte de quoi construire.
 ## Les autres travaillent pour l'exportation.
 func _assign_settlers() -> void:
 	var view: PlayerView = _view()
 	var lacking: Dictionary[int, int] = {}
-	if view.has_fleet_room():
+	if view.has_fleet_room() or _port_to_upgrade(view) != null:
 		lacking = _missing()
 	var index: int = 0
 	for unit: Settlers in view.settlers.values():
@@ -107,11 +131,15 @@ func _assign_settlers() -> void:
 			_submit(HarvestSystem.assign_order(unit.id, wanted[0]))
 
 
+## Ce qui manque pour la prochaine dépense : un port à améliorer, sinon un navire.
 func _missing() -> Dictionary[int, int]:
 	var view: PlayerView = _view()
+	var cost: Dictionary[int, int] = _balance.ship_cost
+	var port: Port = _port_to_upgrade(view)
+	if port != null:
+		cost = _balance.upgrade_cost(Building.NONE, port.level)
 	return Cost.missing(
-		view.own_ports(),
-		Cost.for_faction(_balance.ship_cost, view.players[_player_id].faction)
+		view.own_ports(), Cost.for_faction(cost, view.players[_player_id].faction)
 	)
 
 

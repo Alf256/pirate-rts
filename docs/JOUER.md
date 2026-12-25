@@ -63,7 +63,7 @@ Sélectionne un navire ou un port : la **barre de commande** apparaît en bas à
 - **Bâtir** : clique sur le bouton du bâtiment, puis sur la carte. Le bâtiment suit la souris, cerclé de **vert** là où il tient et de **rouge** ailleurs, avec la raison. **Clic droit** ou **Échap** : renoncer. Le chantier naval se pose au bord de l'eau.
 - **Maison** (**2 bois et 1 nourriture**, 2 par port) : elle loge une unité de colons de plus.
 - **Entrepôt**, **Chantier naval** et **Tour** : les colons choisis construisent un entrepôt (stock plus grand), un chantier naval (navires plus rapides à construire) ou une tour (un canon de plus). Ils ne récoltent pas pendant ce temps.
-- Un port marchand monte de **niveau** quand ses colons rapportent une cargaison, un port pirate en construisant : son stock grandit et ses canons tirent plus fort.
+- **Améliorer** : une fois bâti, le bouton d'un bâtiment propose le niveau suivant, jusqu'au 3. Le bouton **Port** fait de même pour le port : plus de stock, une unité de colons de plus et des canons plus forts. Survole le bouton pour lire le prix, la durée et le gain. Tout garde son effet pendant les travaux.
 - Un navire resté près d'un de tes ports se répare. Le **cercle rouge** autour d'un port ennemi montre la portée de ses canons.
 - Si tu perds tous tes navires, un **navire de secours** arrive d'Europe et rejoint ton port. Personne ne peut l'attaquer avant son arrivée.
 - Un navire gagne de l'expérience en exportant, en coulant ou en abordant. Chaque **niveau** le rend plus rapide ; sélectionne-le pour voir ce qui lui manque.

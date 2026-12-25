@@ -66,6 +66,29 @@ const RESIDENTS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/residents_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/residents_pirate.glb"),
 }
+## Détails ajoutés au modèle au niveau 2, puis 3. `Building.NONE` : le port.
+const UPGRADES: Dictionary[int, Array] = {
+	Building.WAREHOUSE: [
+		preload("res://assets/models/upgrade_warehouse_2.glb"),
+		preload("res://assets/models/upgrade_warehouse_3.glb"),
+	],
+	Building.SHIPYARD: [
+		preload("res://assets/models/upgrade_shipyard_2.glb"),
+		preload("res://assets/models/upgrade_shipyard_3.glb"),
+	],
+	Building.TOWER: [
+		preload("res://assets/models/upgrade_tower_2.glb"),
+		preload("res://assets/models/upgrade_tower_3.glb"),
+	],
+	Building.HOUSE: [
+		preload("res://assets/models/upgrade_house_2.glb"),
+		preload("res://assets/models/upgrade_house_3.glb"),
+	],
+	Building.NONE: [
+		preload("res://assets/models/upgrade_port_2.glb"),
+		preload("res://assets/models/upgrade_port_3.glb"),
+	],
+}
 const BUILDING_SITE: PackedScene = preload("res://assets/models/building_site.glb")
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
