@@ -6,10 +6,11 @@ extends Container
 signal order_given(order: Order)
 
 const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/action_button.tscn")
-## Du centre du cercle au centre des boutons. Au-delà de `ROOM` boutons, le cercle
-## s'agrandit pour qu'ils ne se chevauchent pas.
+## Du centre du cercle au centre des boutons, tant qu'ils y tiennent.
 const RADIUS: float = 162.0
-const ROOM: int = 10
+## Du centre d'un bouton à celui du suivant, au moins : même en diagonale, ils ne se
+## chevauchent pas. Avec beaucoup de boutons, le cercle s'agrandit.
+const SPACING: float = 108.0
 ## Largeur de la bande qui porte les boutons.
 const BAND: float = 84.0
 const BAND_COLOR: Color = Color(0.11, 0.07, 0.04, 0.6)
@@ -28,7 +29,9 @@ func show_actions(actions: Array[BarAction]) -> void:
 		button.visible = index < actions.size()
 		if button.visible:
 			button.show_action(actions[index])
-	var radius: float = RADIUS * maxf(float(actions.size()) / ROOM, 1.0)
+	var radius: float = RADIUS
+	if actions.size() > 2:
+		radius = maxf(RADIUS, SPACING / 2.0 / sin(PI / actions.size()))
 	if radius != _radius:
 		_radius = radius
 		update_minimum_size()
