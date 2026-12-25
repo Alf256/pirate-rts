@@ -3,6 +3,8 @@ extends RefCounted
 ## Cartes simples, pour jouer une règle sans la géographie.
 
 const GROVE: Vector2 = Vector2(0.0, 30.0)
+## Caserne d'un port, à l'opposé des bosquets.
+const BARRACKS_OFFSET: Vector2 = Vector2(0.0, -15.0)
 
 
 ## Mer sans île où chacun de ces ports a toutes ces ressources à portée. Pour le
@@ -27,6 +29,15 @@ static func plant(map: SeaMap, start: Vector2, count: int = 60) -> void:
 ## Place où ce port peut bâtir sur une mer sans île ; une par rang.
 static func building_place(port: Vector2, rank: int) -> Vector2:
 	return port + Vector2.from_angle(TAU * rank / 8.0) * 15.0
+
+
+## Donne une caserne à chaque port, pour tester la suite.
+static func add_barracks(state: Match) -> void:
+	for port: Port in state.ports.values():
+		port.add_building(
+			Building.BARRACKS[state.players[port.owner_id].faction],
+			port.position + BARRACKS_OFFSET
+		)
 
 
 ## Première place où ce port peut bâtir, ou null.

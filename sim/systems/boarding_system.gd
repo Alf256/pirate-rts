@@ -101,6 +101,8 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	if target.is_rescue:
 		points = 0
 	ship.gain_experience(state.balance)
+	if not target.is_rescue:
+		Barracks.reward_boarding(state, ship.owner_id)
 	ship.crew_rest = 0
 	target.crew_rest = 0
 	target.cargo = Goods.NONE

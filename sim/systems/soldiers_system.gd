@@ -1,6 +1,6 @@
 class_name SoldiersSystem
 extends GameSystem
-## Un port recrute l'unité de soldats de son camp. Elle marche là où le joueur l'envoie,
+## Une caserne recrute l'unité de soldats de son camp. Elle marche là où le joueur l'envoie,
 ## embarque sur un navire proche d'une plage et débarque sur une autre. Un navire perdu
 ## emporte ceux qu'il porte.
 
@@ -13,6 +13,7 @@ const LAND: StringName = &"land_soldiers"
 const AIM_REACH: float = 20.0
 
 
+## Dans la caserne de ce port.
 static func recruit_order(port_id: int) -> Order:
 	return Order.create(RECRUIT, [], Vector2.ZERO, port_id)
 
@@ -61,8 +62,15 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	match order.type:
 		RECRUIT:
 			var port: Port = state.ports[order.target_id]
-			Cost.take(state.ports_of(player_id, port.id), _cost(state, player_id))
-			state.add_soldiers(player_id, exit_of(state, port))
+			var player: Player = state.players[player_id]
+			Cost.take(
+				state.ports_of(player_id, port.id),
+				Barracks.recruit_price(state.balance, player, port)
+			)
+			player.free_recruits -= int(Barracks.is_recruit_free(player, port))
+			state.add_soldiers(player_id, exit_of(state, port)).gain_experience(
+				state.balance, Barracks.recruit_experience(state.balance, port)
+			)
 		LAND:
 			for ship_id: int in order.ship_ids:
 				if not state.soldiers_aboard(ship_id).is_empty():
@@ -112,15 +120,18 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 	var port: Port = state.ports.get(order.target_id)
 	if port == null or port.owner_id != player_id:
 		return "Ce port n'est pas à vous"
+	if not Barracks.is_in(port):
+		return "Ce port n'a pas de caserne"
 	if count_of(state.soldiers, player_id) >= state.balance.max_soldiers:
 		return full_text(state.balance)
 	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id), _cost(state, player_id)
+		state.ports_of(player_id),
+		Barracks.recruit_price(state.balance, state.players[player_id], port)
 	)
 	if not lacking.is_empty():
 		return "Il manque %s" % Cost.text(lacking)
 	if exit_of(state, port) == LandNavigation.NOWHERE:
-		return "Pas de place à terre près de ce port"
+		return "Pas de place à terre près de cette caserne"
 	return ""
 
 
@@ -153,12 +164,11 @@ func _land_rejection(state: Match, order: Order) -> String:
 	return ""
 
 
-func _cost(state: Match, player_id: int) -> Dictionary[int, int]:
-	return Cost.for_faction(state.balance.soldiers_cost, state.players[player_id].faction)
-
-
+## Devant la caserne de ce port, qui doit en avoir une.
 static func exit_of(state: Match, port: Port) -> Vector2:
-	return state.land.nearest_walkable(port.position, state.balance.port_radius + AIM_REACH)
+	return state.land.nearest_walkable(
+		Barracks.place_of(port), state.balance.building_radius + AIM_REACH
+	)
 
 
 ## Un bâtiment a pu s'élever autour d'eux : le chemin part de la place libre voisine.

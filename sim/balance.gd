@@ -87,6 +87,7 @@ var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # 
 var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
 var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2}  # Repère
+var barracks_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
 var building_range: float = 40.0  # Repère
@@ -108,6 +109,11 @@ var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vit
 var trading_post_fur_points: Array[int] = [20, 30, 40]  # Repère
 var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
 var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
+## Casernes : expérience d'une recrue, vitesse des renforts, puis recrues gratuites que l'on
+## peut garder.
+var musketeers_hall_experience: Array[int] = [2, 3, 4]  # Repère après le niveau 1
+var presidio_refill_speed: Array[float] = [2.0, 2.5, 3.0]  # Repère après le niveau 1
+var hideout_free_recruits: Array[int] = [1, 2, 3]  # Repère après le niveau 1
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
 ## niveau du bâtiment.
 var refining_time: Array[float] = [60.0, 45.0, 30.0]  # Repère
@@ -136,6 +142,9 @@ var house_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
 ]  # Repère
 var refinery_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
+]  # Repère
+var barracks_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
 ]  # Repère
 var unique_upgrade_cost: Array[Dictionary] = [
@@ -304,7 +313,7 @@ var weapon_cost: Dictionary[int, Dictionary] = {
 var soldiers_level_experience: Array[int] = [4, 10]  # Repère
 var soldiers_strength_per_level: float = 0.15  # Repère
 var soldiers_wreck_experience: int = 2  # Repère
-## Renforts : prix et délai de chaque soldat, et distance au port.
+## Renforts : prix et délai de chaque soldat. Distance à la caserne, aussi pour les armes.
 var soldiers_refill_cost: Dictionary[int, int] = {Goods.FOOD: 1}  # Repère
 var soldiers_refill_time: float = 6.0  # Repère
 var soldiers_refill_range: float = 30.0  # Repère
@@ -470,6 +479,8 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return mission_cost
 		Building.TAVERN:
 			return tavern_cost
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+			return barracks_cost
 	return tower_cost
 
 
@@ -509,6 +520,8 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = refinery_upgrade_cost
 		Building.TRADING_POST, Building.MISSION, Building.TAVERN:
 			costs = unique_upgrade_cost
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+			costs = barracks_upgrade_cost
 	var cost: Dictionary[int, int] = {}
 	cost.assign(costs[level - 1])
 	return cost

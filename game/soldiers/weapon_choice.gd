@@ -1,6 +1,6 @@
 class_name WeaponChoice
 extends HBoxContainer
-## Les armes que des soldats choisis peuvent prendre au port, avec leur prix et ce
+## Les armes que des soldats choisis peuvent prendre à la caserne, avec leur prix et ce
 ## qu'elles changent. Un bouton vaut pour toutes les unités qui portent l'autre arme.
 
 signal order_given(order: Order)
@@ -37,10 +37,10 @@ func show_units(units: Array[Soldiers], view: PlayerView) -> void:
 		button.pressed.connect(_equip.bind(get_child_count() - 1))
 	for index: int in weapons.size():
 		var button: ActionButton = get_child(index)
-		var taking: Array[Soldiers] = _without(weapons[index])
+		var taking: Array[Soldiers] = without(weapons[index], _units)
 		button.visible = not taking.is_empty()
 		if button.visible:
-			button.show_action(_action(weapons[index], taking))
+			button.show_action(action_for(weapons[index], taking, _view))
 
 
 func button_for(weapon: int) -> ActionButton:
@@ -50,31 +50,32 @@ func button_for(weapon: int) -> ActionButton:
 	return null
 
 
-func _without(weapon: int) -> Array[Soldiers]:
-	return _units.filter(func(unit: Soldiers) -> bool: return unit.weapon != weapon)
+static func without(weapon: int, units: Array[Soldiers]) -> Array[Soldiers]:
+	return units.filter(func(unit: Soldiers) -> bool: return unit.weapon != weapon)
 
 
-## Celles qui sont à côté d'un port du joueur.
-func _at_port(units: Array[Soldiers]) -> Array[Soldiers]:
+## Celles qui sont à côté d'une caserne du joueur.
+static func _at_barracks(units: Array[Soldiers], view: PlayerView) -> Array[Soldiers]:
 	return units.filter(func(unit: Soldiers) -> bool:
-		return WeaponSystem.port_near(_view.balance(), unit, _view.own_ports()) != null
+		return Barracks.port_near(view.balance(), unit, view.own_ports()) != null
 	)
 
 
-func _action(weapon: int, taking: Array[Soldiers]) -> BarAction:
-	var balance: Balance = _view.balance()
+## `taking` : les unités qui prendraient cette arme.
+static func action_for(weapon: int, taking: Array[Soldiers], view: PlayerView) -> BarAction:
+	var balance: Balance = view.balance()
 	var action := BarAction.create(
 		WeaponSystem.ORDERS[weapon], SoldiersWeapon.NAMES[weapon], ICONS[weapon],
 		"%s.\n%s" % [USES[weapon], describe(balance, weapon)],
-		WeaponSystem.equip_order(taking[0].id, weapon)
+		WeaponSystem.equip_order(0 if taking.is_empty() else taking[0].id, weapon)
 	)
-	var ready: Array[Soldiers] = _at_port(taking)
+	var ready: Array[Soldiers] = _at_barracks(taking, view)
 	var price: Dictionary[int, int] = {}
 	for goods: int in balance.weapon_cost[weapon]:
 		price[goods] = balance.weapon_cost[weapon][goods] * maxi(ready.size(), 1)
-	action.ask_price(price, _view)
+	action.ask_price(price, view)
 	if ready.is_empty():
-		action.refusal = "Approche-les d'un de tes ports"
+		action.refusal = "Approche-les d'une de tes casernes"
 	return action
 
 
@@ -91,5 +92,5 @@ static func describe(balance: Balance, weapon: int) -> String:
 
 func _equip(index: int) -> void:
 	var weapon: int = SoldiersWeapon.of_faction(_view.players[_view.player_id].faction)[index]
-	for unit: Soldiers in _at_port(_without(weapon)):
+	for unit: Soldiers in _at_barracks(without(weapon, _units), _view):
 		order_given.emit(WeaponSystem.equip_order(unit.id, weapon))

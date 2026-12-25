@@ -78,7 +78,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 ### Soldats
 
 - Chaque camp a une seule sorte d'unité terrestre : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. Une unité compte 6 soldats et agit d'un bloc. 2 unités au maximum par joueur.
-- Tout port recrute l'unité de son camp contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce port.
+- Une caserne recrute l'unité du camp de son propriétaire contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce bâtiment. Un port sans caserne ne recrute pas.
 - Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 5 unités par seconde. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
 - Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
@@ -88,6 +88,22 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Chaque unité se reconnaît à sa tenue : casaque bleue à croix blanche et chapeau à plume, morion et cuirasse, manteaux et foulards dépareillés. Une troupe marche au pas et tire ensemble, des boucaniers non.
 - Un soldat perdu tombe sur place ; son corps reste quelques secondes, puis disparaît. C'est un décor.
 - Les soldats d'un joueur absent s'arrêtent, mais se défendent.
+
+### Caserne
+
+Une par port, 3 bois et 2 pierres, trois niveaux. Chaque camp a la sienne, avec une petite fonction.
+
+| Caserne | Camp | Fonction aux niveaux 1, 2 et 3 |
+| --- | --- | --- |
+| Hôtel des mousquetaires | Français | Une recrue commence avec 2, 3 et 4 points d'expérience |
+| Presidio | Espagnols | Les renforts arrivent 2, 2,5 et 3 fois plus vite |
+| Repaire | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2 et 3 d'avance |
+
+- Recruter, changer d'arme et recevoir des renforts se font à la caserne.
+- Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec le prix ou la raison du refus. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
+- Repaire : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quel repaire du joueur, et seul lui la voit.
+- Dans un port pris, le nouveau propriétaire recrute les unités de son camp et garde la fonction du bâtiment. Il ne peut pas bâtir une deuxième caserne à côté.
+- Détruite, la caserne arrête le recrutement et les renforts. Un soldat déjà payé arrive dès que l'unité retrouve une caserne.
 
 ### Combat terrestre
 
@@ -107,7 +123,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Des soldats peuvent viser et couler un navire à portée du rivage, sauf un navire de secours protégé ou un navire que leur camp aborde. Un navire ne tire pas sur des soldats.
 - Des colons touchés lâchent leur travail et leur chargement, et courent à leur port, à 6 unités par seconde. À l'intérieur, rien ne les atteint. Ils y restent 20 secondes, puis repartent au complet. Un chantier commencé les attend.
 - Une unité de colons perdue est remplacée gratuitement après 2 minutes. Son chantier en cours est perdu.
-- Renforts : le bouton du panneau envoie l'unité à son port le plus proche. À moins de 30 unités de ce port, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
+- Renforts : le bouton du panneau envoie l'unité à sa caserne la plus proche. À moins de 30 unités d'elle, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
 - Un joueur attaqué hors de son écran est prévenu : une annonce, un cercle rouge sur la minimap, et Espace pour y aller. Au plus une alerte toutes les 20 secondes au même endroit. Elle dit où il est touché, pas d'où l'on tire.
 
 ### Armes et niveaux des soldats
@@ -122,7 +138,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Sabre | Pirates | 5 | 2 s | 0,18 | 0,5 et rien | 6,5 |
 
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
-- Changer d'arme : un bouton du panneau, à moins de 30 unités d'un de ses ports. Le prix, affiché, se paie à chaque changement : 1 bois et 1 poudre noire pour une arme à feu, 1 pierre et 1 poudre noire pour des grenades, 1 bois et 1 pierre pour une lame. L'unité attend ensuite le temps d'une attaque.
+- Changer d'arme : un bouton du panneau ou du menu de la caserne, à moins de 30 unités d'une de ses casernes. Le prix, affiché, se paie à chaque changement : 1 bois et 1 poudre noire pour une arme à feu, 1 pierre et 1 poudre noire pour des grenades, 1 bois et 1 pierre pour une lame. L'unité attend ensuite le temps d'une attaque.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Les colons n'en rapportent pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.

@@ -5,6 +5,7 @@ extends RefCounted
 enum {
 	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
 	TRADING_POST, MISSION, TAVERN,
+	MUSKETEERS_HALL, PRESIDIO, HIDEOUT,
 }
 
 const NONE: int = -1
@@ -17,6 +18,12 @@ const UNIQUE: Dictionary[int, int] = {
 	Faction.FRENCH: TRADING_POST,
 	Faction.SPANISH: MISSION,
 	Faction.PIRATE: TAVERN,
+}
+## Caserne de chaque camp, une par port. `Barracks` en donne l'effet.
+const BARRACKS: Dictionary[int, int] = {
+	Faction.FRENCH: MUSKETEERS_HALL,
+	Faction.SPANISH: PRESIDIO,
+	Faction.PIRATE: HIDEOUT,
 }
 ## Ce que fabriquent les bâtiments de raffinage.
 const PRODUCTS: Dictionary[int, int] = {
@@ -35,18 +42,29 @@ const NAMES: Dictionary[int, String] = {
 	TRADING_POST: "Comptoir",
 	MISSION: "Mission",
 	TAVERN: "Taverne",
+	MUSKETEERS_HALL: "Hôtel des mousquetaires",
+	PRESIDIO: "Presidio",
+	HIDEOUT: "Repaire",
 }
 
 
-## Camp dont ce bâtiment a l'allure : un bâtiment unique pris garde celle de son camp.
+static func is_barracks(building: int) -> bool:
+	return building in BARRACKS.values()
+
+
+## Camp dont ce bâtiment a l'allure : un bâtiment unique ou une caserne pris gardent celle
+## de leur camp.
 static func style_of(building: int, faction: int) -> int:
-	var builder: Variant = UNIQUE.find_key(building)
+	var owners: Dictionary[int, int] = BARRACKS if is_barracks(building) else UNIQUE
+	var builder: Variant = owners.find_key(building)
 	return faction if builder == null else builder as int
 
 
 ## Tout ce que ce camp peut construire.
 static func of_faction(faction: int) -> Array[int]:
 	var buildings: Array[int] = COMMON.duplicate()
+	if BARRACKS.has(faction):
+		buildings.append(BARRACKS[faction])
 	if UNIQUE.has(faction):
 		buildings.append(UNIQUE[faction])
 	return buildings

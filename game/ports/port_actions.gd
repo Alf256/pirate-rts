@@ -1,6 +1,6 @@
 class_name PortActions
 extends Control
-## Ce que peut faire le port sélectionné : construire un navire, recruter, et confier à
+## Ce que peut faire le port sélectionné : construire un navire et confier à
 ## l'unité de colons choisie un bâtiment, dont le joueur désigne ensuite la place,
 ## ou l'amélioration d'un bâtiment ou du port.
 
@@ -9,7 +9,6 @@ signal place_wanted(building: int, settlers_id: int)
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
-const RECRUIT: StringName = SoldiersSystem.RECRUIT
 const UPGRADE_PORT: StringName = UpgradeSystem.UPGRADE_PORT
 ## Un bouton par bâtiment à améliorer.
 const UPGRADES: Dictionary[int, StringName] = {
@@ -23,6 +22,9 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.TRADING_POST: &"upgrade_trading_post",
 	Building.MISSION: &"upgrade_mission",
 	Building.TAVERN: &"upgrade_tavern",
+	Building.MUSKETEERS_HALL: &"upgrade_musketeers_hall",
+	Building.PRESIDIO: &"upgrade_presidio",
+	Building.HIDEOUT: &"upgrade_hideout",
 }
 ## Un bouton par bâtiment abîmé, à la place de son amélioration.
 const REPAIRS: Dictionary[int, StringName] = {
@@ -36,6 +38,9 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.TRADING_POST: &"repair_trading_post",
 	Building.MISSION: &"repair_mission",
 	Building.TAVERN: &"repair_tavern",
+	Building.MUSKETEERS_HALL: &"repair_musketeers_hall",
+	Building.PRESIDIO: &"repair_presidio",
+	Building.HIDEOUT: &"repair_hideout",
 }
 const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
@@ -93,10 +98,11 @@ func _refresh() -> void:
 		_cancel_action(port) if port.is_building() else _ship_action(port),
 	]
 	actions.append(_upgrade_action(port, Building.NONE, port.position, port.level))
-	actions.append(_recruit_action(port))
 	var offered: Array[int] = Building.of_faction(_view.players[port.owner_id].faction)
 	for building: int in port.buildings:
-		# Un port pris garde le bâtiment unique de l'autre camp.
+		# Un port pris garde le bâtiment unique et la caserne de l'autre camp.
+		if Building.is_barracks(building):
+			offered.erase(Building.BARRACKS.get(_view.players[port.owner_id].faction))
 		if building not in offered:
 			offered.append(building)
 	for building: int in offered:
@@ -133,22 +139,6 @@ func _ship_action(port: Port) -> BarAction:
 	return action
 
 
-func _recruit_action(port: Port) -> BarAction:
-	var faction: int = _view.players[port.owner_id].faction
-	var action := BarAction.create(
-		RECRUIT, Soldiers.NAMES[faction], Portraits.SOLDIERS[faction],
-		"%d soldats, qui marchent et prennent la mer sur tes navires" % _balance.soldiers_per_unit,
-		SoldiersSystem.recruit_order(port.id)
-	)
-	var count: int = SoldiersSystem.count_of(_view.soldiers, _view.player_id)
-	if count >= _balance.max_soldiers:
-		action.note = "%d/%d" % [count, _balance.max_soldiers]
-		action.refusal = SoldiersSystem.full_text(_balance)
-	else:
-		action.ask_price(_balance.soldiers_cost, _view)
-	return action
-
-
 func _cancel_action(port: Port) -> BarAction:
 	var action := BarAction.create(
 		CANCEL, "Navire", SHIP_ICON, "Annuler la construction rend les ressources",
@@ -158,10 +148,15 @@ func _cancel_action(port: Port) -> BarAction:
 	return action
 
 
+## Le nom d'une caserne est trop long pour un bouton : son infobulle le donne.
+func _title_of(building: int) -> String:
+	return "Caserne" if Building.is_barracks(building) else Building.NAMES[building]
+
+
 func _building_action(building: int, port: Port) -> BarAction:
 	var action := BarAction.create(
 		BuildingSystem.ORDERS[building],
-		Building.NAMES[building],
+		_title_of(building),
 		Portraits.building(building, _view.players[port.owner_id].faction),
 		_describe_effect(building),
 		BuildingSystem.build_order(_builder_id, building, Vector2.ZERO)
@@ -242,7 +237,7 @@ func _repair_action(port: Port, index: int) -> BarAction:
 func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> BarAction:
 	var is_port: bool = building == Building.NONE
 	var faction: int = _view.players[port.owner_id].faction
-	var title: String = "Port" if is_port else Building.NAMES[building]
+	var title: String = "Port" if is_port else _title_of(building)
 	var action := BarAction.create(
 		UPGRADE_PORT if is_port else UPGRADES[building],
 		title,
@@ -293,6 +288,8 @@ func _describe_level(building: int, level: int) -> String:
 			)
 		Building.TRADING_POST, Building.MISSION, Building.TAVERN:
 			return _describe_unique(building, level)
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+			return BarracksMenu.describe(_balance, building, level)
 	return "%d places par ressource, %d unité%s de colons, tirs à %s dégâts" % [
 		_balance.stockpile_limit(level), level, "s" if level > 1 else "",
 		String.num(_balance.port_cannon_damage_at(level)).trim_suffix(".0").replace(".", ","),
@@ -327,6 +324,10 @@ func _describe_effect(building: int) -> String:
 		return _describe_refining(building, 1)
 	if building in Building.UNIQUE.values():
 		return _describe_unique(building, 1)
+	if Building.is_barracks(building):
+		return "%s : recrute, arme et complète tes soldats\n%s" % [
+			Building.NAMES[building], BarracksMenu.describe(_balance, building, 1)
+		]
 	match building:
 		Building.WAREHOUSE:
 			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[0]

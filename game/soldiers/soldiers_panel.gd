@@ -36,11 +36,16 @@ func show_help(is_shown: bool) -> void:
 	_help.visible = is_shown
 
 
-func _refresh() -> void:
+func _chosen() -> Array[Soldiers]:
 	var units: Array[Soldiers] = []
 	for soldiers_id: int in _soldiers_ids:
 		if _view != null and _view.soldiers.has(soldiers_id):
 			units.append(_view.soldiers[soldiers_id])
+	return units
+
+
+func _refresh() -> void:
+	var units: Array[Soldiers] = _chosen()
 	visible = not units.is_empty()
 	if units.is_empty():
 		return
@@ -76,7 +81,7 @@ func _refresh() -> void:
 		count, _view.balance().soldiers_per_unit * units.size(), doing
 	]
 	_weapons.show_units(units, _view)
-	_refill.show_action(_refill_action(units, faction))
+	_refill.show_action(refill_action(units, _view))
 
 
 func _describe_level(unit: Soldiers) -> String:
@@ -87,20 +92,27 @@ func _describe_level(unit: Soldiers) -> String:
 
 
 ## Le bouton vaut pour toutes les unités incomplètes.
-func _refill_action(units: Array[Soldiers], faction: int) -> BarAction:
-	var balance: Balance = _view.balance()
-	var action := BarAction.create(
-		LandCombatSystem.REFILL, "Renforts", Portraits.SOLDIERS[faction],
-		"L'unité rejoint ton port le plus proche. Un soldat y arrive toutes les %d secondes." % (
-			roundi(balance.soldiers_refill_time)
-		),
-		LandCombatSystem.refill_order(units[0].id)
+static func refill_action(units: Array[Soldiers], view: PlayerView) -> BarAction:
+	var balance: Balance = view.balance()
+	var port: Port = null if units.is_empty() else Barracks.port_near(
+		balance, units[0], view.own_ports()
 	)
-	var lacking: Array[Soldiers] = _incomplete(units)
+	var delay: float = (
+		balance.soldiers_refill_time if port == null else Barracks.refill_time(balance, port)
+	)
+	var action := BarAction.create(
+		LandCombatSystem.REFILL, "Renforts",
+		Portraits.SOLDIERS[view.players[view.player_id].faction],
+		"L'unité rejoint ta caserne la plus proche. Un soldat y arrive toutes les %s secondes." % (
+			String.num(delay, 1).trim_suffix(".0").replace(".", ",")
+		),
+		LandCombatSystem.refill_order(0 if units.is_empty() else units[0].id)
+	)
+	var lacking: Array[Soldiers] = _incomplete(units, balance)
 	if lacking.is_empty():
 		action.note = "au complet"
 		action.refusal = "Aucun soldat ne manque"
-	elif lacking.all(func(unit: Soldiers) -> bool: return unit.is_refilling):
+	elif to_refill(units, view).is_empty():
 		action.note = "en cours"
 		action.refusal = "Donne-leur un autre ordre pour arrêter"
 	else:
@@ -110,21 +122,28 @@ func _refill_action(units: Array[Soldiers], faction: int) -> BarAction:
 		var price: Dictionary[int, int] = {}
 		for goods: int in balance.soldiers_refill_cost:
 			price[goods] = balance.soldiers_refill_cost[goods] * missing
-		action.ask_price(price, _view)
-		if Cost.missing(_view.own_ports(), balance.soldiers_refill_cost).is_empty():
+		action.ask_price(price, view)
+		if Cost.missing(view.own_ports(), balance.soldiers_refill_cost).is_empty():
 			# De quoi commencer suffit.
 			action.refusal = ""
+		if not view.own_ports().any(Barracks.is_in):
+			action.refusal = "Il faut une caserne"
 	return action
 
 
-func _incomplete(units: Array[Soldiers]) -> Array[Soldiers]:
+## Unités incomplètes qui n'attendent pas encore de renforts.
+static func to_refill(units: Array[Soldiers], view: PlayerView) -> Array[Soldiers]:
+	return _incomplete(units, view.balance()).filter(
+		func(unit: Soldiers) -> bool: return not unit.is_refilling
+	)
+
+
+static func _incomplete(units: Array[Soldiers], balance: Balance) -> Array[Soldiers]:
 	return units.filter(
-		func(unit: Soldiers) -> bool: return unit.count < _view.balance().soldiers_per_unit
+		func(unit: Soldiers) -> bool: return unit.count < balance.soldiers_per_unit
 	)
 
 
 func _ask_refill() -> void:
-	for soldiers_id: int in _soldiers_ids:
-		var unit: Soldiers = _view.soldiers.get(soldiers_id)
-		if unit != null and not unit.is_refilling and not _incomplete([unit]).is_empty():
-			order_given.emit(LandCombatSystem.refill_order(soldiers_id))
+	for unit: Soldiers in to_refill(_chosen(), _view):
+		order_given.emit(LandCombatSystem.refill_order(unit.id))

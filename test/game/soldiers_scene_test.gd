@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 const PLAYER_ID: int = 1
 const ENEMY_ID: int = 2
 const SHIP_PLACE: Vector2 = Vector2(-30, 30)
+const BARRACKS: Vector2 = Vector2(0, -16)
 const EMPTY_PLACE: Vector2 = Vector2(-50, -10)
 
 var _state: Match
@@ -31,6 +32,7 @@ func before_test() -> void:
 	_state.add_player(ENEMY_ID, Faction.PIRATE)
 	_ship = _state.add_ship(PLAYER_ID, SHIP_PLACE)
 	_port = _state.add_port(PLAYER_ID, Vector2.ZERO)
+	_port.add_building(Building.PRESIDIO, BARRACKS)
 	_unit = _state.add_soldiers(PLAYER_ID, Vector2(20, 14))
 	_client = auto_free(RecordingClient.new())
 	_scene = preload("res://game/match_scene.tscn").instantiate()
@@ -43,9 +45,9 @@ func before_test() -> void:
 	_bar = _scene.get_node("Interface/ControlBar")
 
 
-func test_a_port_offers_the_unit_of_its_side_and_its_price() -> void:
+func test_a_barracks_offers_the_unit_of_its_side_and_its_price() -> void:
 	_port.stockpile = {Goods.FOOD: 1}
-	_click(_port.position, MOUSE_BUTTON_LEFT)
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	_show()
 	var button: ActionButton = _recruit_button()
 	assert_str((button.get_node("Content/Caption") as Label).text).is_equal("Conquistadors")
@@ -60,6 +62,50 @@ func test_a_port_offers_the_unit_of_its_side_and_its_price() -> void:
 	_state.add_soldiers(PLAYER_ID, Vector2(20, -14))
 	_show()
 	assert_bool(_recruit_button().disabled).is_true()
+
+
+func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> void:
+	var port_menu: PortMenu = _bar.get_node("%PortMenu")
+	_click(_port.position, MOUSE_BUTTON_LEFT)
+	assert_bool(port_menu.visible).is_true()
+	assert_bool(_barracks().visible).is_false()
+	assert_object(
+		(port_menu.get_node("%PortActions") as PortActions).button_for(SoldiersSystem.RECRUIT)
+	).is_null()
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	assert_bool(port_menu.visible).is_false()
+	assert_bool(_barracks().visible).is_true()
+	assert_str((_barracks().get_node("%Title") as Label).text).is_equal("Presidio")
+	assert_str((_barracks().get_node("%Effect") as Label).text).contains("2 fois plus vite")
+	_click(EMPTY_PLACE, MOUSE_BUTTON_LEFT)
+	assert_bool(_barracks().visible).is_false()
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	_port.remove_building(0)
+	_show()
+	assert_bool(_barracks().visible).is_false()
+
+
+func test_the_barracks_menu_arms_and_refills_the_units_nearby() -> void:
+	_port.stockpile = {Goods.WOOD: 3, Goods.STONE: 3, Goods.FOOD: 9}
+	_unit.position = Vector2(200, 0)
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	_show()
+	var sword: StringName = WeaponSystem.ORDERS[SoldiersWeapon.SWORD]
+	for key: StringName in [sword, LandCombatSystem.REFILL]:
+		assert_bool(_barracks().button_for(key).disabled).is_true()
+		assert_str(_barracks().button_for(key).tooltip_text).contains("Aucune unité")
+	_unit.position = BARRACKS + Vector2(12, 0)
+	_unit.count = 4
+	_show()
+	assert_str(
+		_barracks().button_for(WeaponSystem.ORDERS[SoldiersWeapon.ARQUEBUS]).tooltip_text
+	).contains("la portent déjà")
+	assert_str(_barracks().button_for(LandCombatSystem.REFILL).tooltip_text).contains("3 secondes")
+	for key: StringName in [sword, LandCombatSystem.REFILL]:
+		assert_bool(_barracks().button_for(key).disabled).is_false()
+		_barracks().button_for(key).pressed.emit()
+		assert_str(_client.orders.back().type).is_equal(key)
+		assert_int(_client.orders.back().target_id).is_equal(_unit.id)
 
 
 func test_a_click_chooses_them_and_a_right_click_sends_them() -> void:
@@ -182,6 +228,7 @@ func test_the_panel_asks_for_reinforcements_with_their_price() -> void:
 
 func test_the_panel_offers_the_other_weapon_with_its_price_and_level() -> void:
 	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	_unit.position = BARRACKS + Vector2(20, 0)
 	_port.stockpile = {Goods.WOOD: 1}
 	_unit.experience = 5
 	_unit.level = 2
@@ -265,7 +312,11 @@ func _alert(place: Vector2) -> void:
 
 
 func _recruit_button() -> ActionButton:
-	return (_bar.get_node("%PortMenu/%PortActions") as PortActions).button_for(SoldiersSystem.RECRUIT)
+	return _barracks().button_for(SoldiersSystem.RECRUIT)
+
+
+func _barracks() -> BarracksMenu:
+	return _bar.get_node("%BarracksMenu")
 
 
 func _is_panel_shown() -> bool:
