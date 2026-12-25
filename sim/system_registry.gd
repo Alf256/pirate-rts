@@ -11,6 +11,7 @@ static func create_all() -> Array[GameSystem]:
 		# Avant la récolte : des colons au travail ne repartent pas.
 		BuildingSystem.new(),
 		UpgradeSystem.new(),
+		BuildingRepairSystem.new(),
 		OpeningSystem.new(),
 		HarvestSystem.new(),
 		RefiningSystem.new(),
@@ -34,9 +35,11 @@ static func create_all() -> Array[GameSystem]:
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.
 		SoldiersSystem.new(),
+		# Après la marche et les combats à terre.
+		PortCaptureSystem.new(),
 		# Après les naufrages et les départs, qui libèrent un emplacement réservé.
 		FoundingSystem.new(),
-		# Après tout ce qui peut faire perdre un navire.
+		# Après tout ce qui peut faire perdre un navire ou un port.
 		RescueSystem.new(),
 		# Toujours en dernier, après tout ce qui rapporte des points.
 		VictorySystem.new(),

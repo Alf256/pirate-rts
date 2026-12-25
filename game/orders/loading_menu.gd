@@ -61,7 +61,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh() -> void:
 	_ship_ids = _ship_ids.filter(func(id: int) -> bool: return _view.ships.has(id))
 	var port: Port = _view.ports.get(_port_id)
-	visible = port != null and not _ship_ids.is_empty()
+	visible = port != null and port.owner_id == _view.player_id and not _ship_ids.is_empty()
 	if not visible:
 		return
 	for goods: int in _buttons:

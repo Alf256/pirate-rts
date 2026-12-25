@@ -6,6 +6,10 @@ extends Node3D
 ## Du sol au sommet de la plus haute tour, dans le jeu.
 const MODEL_HEIGHT: float = 8.4
 const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
+const HULL_BAR_SCENE: PackedScene = preload("res://game/ships/hull_bar.tscn")
+## Hauteur de la barre de solidité au-dessus du sol, et du bâtiment qu'elle surmonte.
+const BAR_HEIGHT: float = 9.0
+const BUILDING_HEIGHT: float = 5.0
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
@@ -13,6 +17,9 @@ var _faction: int
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
 var _models: Array[Node3D] = []
+var _places: PackedVector2Array = []
+## Barre de chaque bâtiment déjà abîmé, par son rang.
+var _bars: Dictionary[int, HullBar] = {}
 ## Niveaux déjà montrés, dans le même ordre, puis celui du port.
 var _model_levels: Array[int] = []
 var _port_level: int = 1
@@ -28,6 +35,7 @@ var _slip: ShipSlip
 @onready var _signs: Node3D = $Signs
 @onready var _level_label: Label3D = $Signs/LevelLabel
 @onready var _build_label: Label3D = $Signs/BuildLabel
+@onready var _capture_label: Label3D = $CaptureLabel
 @onready var _ring: Node3D = $SelectionRing
 @onready var _cannon_ring: RangeRing = $CannonRing
 @onready var _repair_ring: RangeRing = $RepairRing
@@ -35,7 +43,7 @@ var _slip: ShipSlip
 
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.PORT
-	SignScale.follow(self, [_level_label, _build_label], MODEL_HEIGHT)
+	SignScale.follow(self, [_level_label, _build_label, _capture_label], MODEL_HEIGHT)
 	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 
@@ -63,6 +71,10 @@ func building_count() -> int:
 	return _buildings.size()
 
 
+func building_places() -> PackedVector2Array:
+	return _places
+
+
 ## `place` : point de la carte.
 func add_building(building: int, place: Vector2, yaw: float) -> void:
 	var model: Node3D = FactionModels.create(
@@ -73,6 +85,7 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	LanternGlow.light(model, ModelScale.BUILDING)
 	_buildings.append(building)
 	_models.append(model)
+	_places.append(place)
 	_model_levels.append(1)
 
 
@@ -80,6 +93,29 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 func show_building_level(index: int, level: int) -> void:
 	_add_details(_models[index], _buildings[index], _model_levels[index], level)
 	_model_levels[index] = maxi(_model_levels[index], level)
+
+
+## `ratio` : part de solidité restante. Un bâtiment intact n'a pas de barre.
+func show_solidity(index: int, ratio: float) -> void:
+	if ratio < 1.0 and not _bars.has(index):
+		var holder := Node3D.new()
+		add_child(holder)
+		holder.global_position = _models[index].global_position
+		var bar: HullBar = HULL_BAR_SCENE.instantiate()
+		bar.position.y = BAR_HEIGHT
+		holder.add_child(bar)
+		SignScale.follow(holder, [bar], BUILDING_HEIGHT)
+		_bars[index] = bar
+	if _bars.has(index):
+		_bars[index].show_ratio(ratio)
+		if ratio >= 1.0:
+			_bars[index].hide()
+
+
+## Le compte à rebours ne parvient qu'aux deux joueurs concernés.
+func show_capture(capturer_id: int, time_left: float) -> void:
+	_capture_label.visible = capturer_id != 0
+	_capture_label.text = "Port pris dans %s" % Countdown.text(time_left)
 
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
@@ -93,6 +129,10 @@ func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 func building_model(building: int) -> Node3D:
 	var index: int = _buildings.find(building)
 	return null if index < 0 else _models[index]
+
+
+func model_at(index: int) -> Node3D:
+	return _models[index]
 
 
 ## Tourne le quai et son ponton vers la mer. `ground` donne la hauteur du sol en un
