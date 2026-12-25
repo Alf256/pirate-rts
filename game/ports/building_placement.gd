@@ -1,7 +1,8 @@
 class_name BuildingPlacement
 extends Node3D
 ## Place d'un bâtiment à construire : son modèle suit le pointeur, vert si l'on
-## peut bâtir ici. Clic gauche : bâtir. Clic droit ou Échap : renoncer.
+## peut bâtir ici. Molette : le tourner. Clic gauche : bâtir. Clic droit ou Échap :
+## renoncer.
 
 signal order_given(order: Order)
 ## Raison pour laquelle on ne peut pas bâtir ici.
@@ -11,6 +12,10 @@ const FREE: Color = Color(0.5, 1.0, 0.5, 0.9)
 const BLOCKED: Color = Color(1.0, 0.4, 0.3, 0.9)
 const REACH_COLOR: Color = Color(1.0, 0.86, 0.45, 0.5)
 const GHOST: float = 0.35
+const TURNING_BUTTONS: Dictionary[int, int] = {
+	MOUSE_BUTTON_WHEEL_UP: 1,
+	MOUSE_BUTTON_WHEEL_DOWN: -1,
+}
 const LABEL_HEIGHT: float = 16.0
 
 var _map: SeaMap
@@ -20,6 +25,8 @@ var _building: int = Building.NONE
 var _settlers_id: int = 0
 var _refusal: String = ""
 var _place: Vector2
+## Crans de rotation choisis.
+var _turn: int = 0
 var _ghost: Node3D
 var _outlines: Dictionary[Color, RangeRing] = {}
 var _reach := RangeRing.new()
@@ -66,6 +73,7 @@ func start(building: int, settlers_id: int) -> void:
 	stop()
 	_building = building
 	_settlers_id = settlers_id
+	_turn = 0
 	if not _can_build():
 		return
 	var port: Port = _port()
@@ -97,6 +105,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var click := event as InputEventMouseButton
+	if click != null and click.button_index in TURNING_BUTTONS:
+		# La caméra ne zoome pas pendant ce temps.
+		get_viewport().set_input_as_handled()
+		if click.pressed and Building.can_turn(_building):
+			_turn = posmod(_turn + TURNING_BUTTONS[click.button_index], Building.TURNS)
+			_follow(click.position)
+		return
 	if click == null or click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
 	get_viewport().set_input_as_handled()
@@ -109,7 +124,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _refusal.is_empty():
 		refused.emit(_refusal)
 		return
-	order_given.emit(BuildingSystem.build_order(_settlers_id, _building, _place))
+	order_given.emit(BuildingSystem.build_order(_settlers_id, _building, _place, _turn))
 	stop()
 
 
@@ -131,10 +146,16 @@ func _follow(pointer: Vector2) -> void:
 		port.taken_places(_view.settlers_of(port.id)), _building, _place
 	)
 	position = MapSpace.to_scene(_place) + Vector3.UP * maxf(_map.height_at(_place), 0.0)
-	_ghost.rotation.y = PortDisplay.building_yaw(_map, port.position, _building, _place)
+	_ghost.rotation.y = PortDisplay.building_yaw(
+		_map, port.position, _building, _place, _turn
+	)
 	for color: Color in _outlines:
 		_outlines[color].visible = color == (FREE if _refusal.is_empty() else BLOCKED)
-	_label.text = "Clic gauche : bâtir ici" if _refusal.is_empty() else _refusal
+	_label.text = _refusal
+	if _refusal.is_empty():
+		_label.text = "Clic gauche : bâtir ici"
+		if Building.can_turn(_building):
+			_label.text += "\nMolette : tourner"
 	_label.modulate = Color.WHITE if _refusal.is_empty() else BLOCKED.lightened(0.7)
 
 

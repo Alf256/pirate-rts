@@ -28,8 +28,13 @@ const ORDERS: Dictionary[int, StringName] = {
 const TIME_MARGIN: float = 0.001
 
 
-static func build_order(settlers_id: int, building: int, place: Vector2) -> Order:
-	return Order.create(ORDERS[building], [], place, settlers_id)
+## `turn` : crans dont le bâtiment est tourné.
+static func build_order(
+	settlers_id: int, building: int, place: Vector2, turn: int = 0
+) -> Order:
+	var order: Order = Order.create(ORDERS[building], [], place, settlers_id)
+	order.goods = turn
+	return order
 
 
 func order_types() -> Array[StringName]:
@@ -71,6 +76,9 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var settlers: Settlers = state.settlers[order.target_id]
 	settlers.building = ORDERS.find_key(order.type)
 	settlers.building_place = order.target
+	settlers.building_turn = (
+		maxi(order.goods, 0) % Building.TURNS if Building.can_turn(settlers.building) else 0
+	)
 	settlers.building_time_left = state.balance.work_time_of(player_id, state.balance.building_time)
 	settlers.turn_back()
 	Cost.pay(
@@ -84,7 +92,9 @@ func tick(state: Match, delta: float) -> void:
 		if settlers.building == Building.NONE or settlers.is_away():
 			continue
 		if work(state, settlers, delta):
-			state.ports[settlers.port_id].add_building(settlers.building, settlers.building_place)
+			state.ports[settlers.port_id].add_building(
+				settlers.building, settlers.building_place, settlers.building_turn
+			)
 			settlers.building = Building.NONE
 
 
