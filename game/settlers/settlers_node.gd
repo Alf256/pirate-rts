@@ -35,7 +35,7 @@ const EASE: float = 5.0
 const STILL: float = 0.02
 
 var _target: Vector3
-var _goods := GoodsIcon.new(8.0, 5.0)
+var _goods := GoodsIcon.new(7.0, 3.3)
 var _time: float = 0.0
 var _is_working: bool = false
 var _task: Task = Task.HAMMER

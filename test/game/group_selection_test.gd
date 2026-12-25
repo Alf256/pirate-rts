@@ -162,6 +162,7 @@ func test_a_rectangle_takes_settlers_when_there_is_nothing_else() -> void:
 	assert_array(_chosen_settlers()).contains_exactly_in_any_order(_settlers_ids())
 	assert_bool(_is_shown("%SettlersPanel")).is_true()
 	assert_str(_text("%SettlersHelp")).contains("2 unités choisies")
+	assert_str(_text("%SettlersHelp")).contains(Cost.text(Balance.new().opening_cost))
 	await await_millis(60)
 	assert_int(_visible_rings("SettlersSelection")).is_equal(2)
 	_show()

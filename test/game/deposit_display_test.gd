@@ -57,6 +57,14 @@ func test_only_the_selected_port_shows_its_deposits() -> void:
 	assert_bool(_is_marked(display, near)).is_false()
 
 
+func test_no_text_covers_the_map_around_a_selected_port() -> void:
+	var node: DepositNode = auto_free(DepositDisplay.DEPOSIT_SCENE.instantiate())
+	add_child(node)
+	node.show_deposit(Deposit.create(Goods.STONE, Vector2.ZERO))
+	node.show_in_range(true)
+	assert_array(node.find_children("*", "Label3D", true, false)).is_empty()
+
+
 func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
 	var balance := Balance.new()
 	var field := Deposit.create(Goods.FOOD, Vector2(balance.harvest_range - 1.0, 0))
@@ -116,4 +124,4 @@ func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:
 
 
 func _is_marked(display: DepositDisplay, deposit: Deposit) -> bool:
-	return (display.node_for(deposit).get_node("Label") as Label3D).visible
+	return (display.node_for(deposit).get_node("Ring") as Node3D).visible
