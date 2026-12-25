@@ -26,6 +26,7 @@ const DEPOSIT_SIZE: float = 3.0
 const PORT_SIZE: float = 7.0
 const SHIP_RADIUS: float = 2.5
 const SOLDIERS_RADIUS: float = 1.8
+const WRECK_SIZE: float = 3.5
 const OUTLINE: float = 1.0
 ## Le cercle d'une attaque se resserre plusieurs fois sur elle.
 const ALERT_COLOR: Color = Color("ff3b2e")
@@ -147,6 +148,15 @@ func _draw_view() -> void:
 			var place: Vector2 = position_of(unit.position)
 			draw_circle(place, SOLDIERS_RADIUS + OUTLINE, _outline_color(unit.owner_id))
 			draw_circle(place, SOLDIERS_RADIUS, _faction_color(unit.owner_id))
+	for wreck: Wreck in _view.wrecks.values():
+		# Une croix, sous les navires.
+		for arm: Vector2 in [Vector2.ONE, Vector2(1.0, -1.0)]:
+			var place: Vector2 = position_of(wreck.position)
+			for width: float in [4.0, 2.0]:
+				draw_line(
+					place - arm * WRECK_SIZE, place + arm * WRECK_SIZE,
+					Color.BLACK if width > 2.0 else _outline_color(wreck.owner_id), width, true
+				)
 	for ship: Ship in _view.ships.values():
 		var center: Vector2 = position_of(ship.position)
 		draw_circle(center, SHIP_RADIUS + OUTLINE, _outline_color(ship.owner_id))

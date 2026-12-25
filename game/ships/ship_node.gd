@@ -65,14 +65,16 @@ var _fight_left: float = 0.0
 @onready var _rescue_label: Label3D = $RescueLabel
 @onready var _ability_label: Label3D = $AbilityLabel
 @onready var _flagship_icon: Sprite3D = $FlagshipIcon
-@onready var _explorer_place: Vector3 = _explorer.position
+@onready var _explorer_place: Transform3D = _explorer.transform
+@onready var _crates: Node3D = $Cargo/Crates
+@onready var _crates_place: Transform3D = _crates.transform
 @onready var _soldiers_label: Label3D = $SoldiersLabel
 
 
 func _ready() -> void:
 	_cargo.add_child(_goods)
-	for part: Node3D in [_wake, $Cargo/Crates, _explorer]:
-		part.transform = part.transform.scaled(Vector3.ONE * ModelScale.SHIP)
+	_wake.transform = _wake.transform.scaled(Vector3.ONE * ModelScale.SHIP)
+	_fit_parts(ModelScale.SHIP)
 	SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
 		_ability_label, _soldiers_label, _flagship_icon,
@@ -81,15 +83,22 @@ func _ready() -> void:
 	SignScale.follow(self, [_hold_label], MODEL_HEIGHT)
 
 
-func set_look(type: int, faction: int) -> void:
+## Caisses et fanion suivent la taille du navire.
+func _fit_parts(size: float) -> void:
+	_crates.transform = _crates_place.scaled(Vector3.ONE * size)
+	_explorer.transform = _explorer_place.scaled(Vector3.ONE * size)
+
+
+func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void:
+	var size: float = ModelScale.SHIP * ModelScale.SHIP_CLASSES[ship_class]
 	if _model != null:
 		_model.queue_free()
 	_pennant = null
-	_explorer.position = _explorer_place
+	_fit_parts(size)
 	_model = FactionModels.create(FactionModels.ship_scene(type, faction))
-	_model.scale = Vector3.ONE * ModelScale.SHIP
+	_model.scale = Vector3.ONE * size
 	add_child(_model)
-	LanternGlow.light(_model, ModelScale.SHIP, LanternGlow.SHIP_WIDTH)
+	LanternGlow.light(_model, size, LanternGlow.SHIP_WIDTH)
 	NightLamp.sail(_model)
 	_fittings = ShipFittings.create(type, faction)
 	_model.add_child(_fittings)
@@ -153,10 +162,16 @@ func show_ability(ship: Ship) -> void:
 	_ability_label.text = ShipType.ABILITIES[ship.type]
 
 
-## Le niveau 1, le plus courant, ne s'affiche pas pour ne pas charger l'écran.
-func show_level(level: int) -> void:
-	_level_label.visible = level > 1
-	_level_label.text = "Niv. %d" % level
+## Le niveau 1, le plus courant, ne s'affiche pas pour ne pas charger l'écran. Une grosse
+## classe, si : elle dit à l'adversaire ce qu'il affronte.
+func show_level(level: int, ship_class: int = ShipClass.NONE) -> void:
+	var parts: PackedStringArray = []
+	if ShipClass.is_big(ship_class):
+		parts.append(ShipClass.NAMES[ship_class])
+	if level > 1:
+		parts.append("Niv. %d" % level)
+	_level_label.visible = not parts.is_empty()
+	_level_label.text = "  ·  ".join(parts)
 
 
 func show_boarding(progress: float) -> void:

@@ -19,6 +19,7 @@ func tick(state: Match, _delta: float) -> void:
 			"owner_id": ship.owner_id,
 			"faction": state.players[ship.owner_id].faction,
 			"type": ship.type,
+			"ship_class": ship.ship_class,
 			"is_flagship": ship.is_flagship,
 			"position": ship.position,
 			"heading": ship.heading,

@@ -29,7 +29,7 @@ func build(faction: int) -> void:
 	_ship = FactionModels.create(FactionModels.ship_scene(type, faction))
 	add_child(_frame)
 	add_child(_ship)
-	scale = Vector3.ONE * ModelScale.SHIP
+	scale = Vector3.ONE * ModelScale.SHIP * ModelScale.SHIP_CLASSES[ShipClass.SMALL]
 
 
 ## Choisit une place près du port, l'avant vers la mer : la plus basse, devant le port

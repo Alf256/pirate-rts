@@ -55,7 +55,9 @@ func _send(state: Match, player_id: int) -> void:
 	var has_ships: bool = state.fleet_size(player_id) > 0
 	var port: Port = _closest_port_to_europe(state, player_id)
 	var height: float = port.position.y if port != null else state.map.bounds.get_center().y
-	var ship: Ship = state.add_ship(player_id, VoyageSystem.europe_edge_point(state, height), PI)
+	var ship: Ship = state.add_ship(
+		player_id, VoyageSystem.europe_edge_point(state, height), PI, ShipClass.SMALL
+	)
 	ship.has_explorer = true
 	ship.is_rescue = true
 	ship.is_protected = true

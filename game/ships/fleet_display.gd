@@ -5,7 +5,7 @@ extends Node3D
 const SHIP_SCENE: PackedScene = preload("res://game/ships/ship_node.tscn")
 
 var _nodes: Dictionary[int, ShipNode] = {}
-## Camp et forme montrés par chaque navire : propriétaire, puis radeau ou non.
+## Camp et forme montrés par chaque navire : propriétaire, radeau ou non, puis classe.
 var _looks: Dictionary[int, Array] = {}
 var _clock := ViewClock.new()
 
@@ -37,7 +37,7 @@ func show_view(view: PlayerView) -> void:
 		_nodes[ship.id].show_hull(
 			0.0 if ship.is_raft else ship.hull / balance.max_hull_of(ship)
 		)
-		_nodes[ship.id].show_level(ship.level)
+		_nodes[ship.id].show_level(ship.level, ship.ship_class)
 		_nodes[ship.id].show_boarding(ship.boarding_progress)
 		_nodes[ship.id].show_repair(ship.is_repairing)
 		_nodes[ship.id].show_rescue(ship)
@@ -49,12 +49,12 @@ func show_view(view: PlayerView) -> void:
 		))
 		_nodes[ship.id].show_explorer(ship.has_explorer)
 		var faction: int = view.players[ship.owner_id].faction
-		if _looks.get(ship.id) != [ship.owner_id, ship.is_raft]:
-			_looks[ship.id] = [ship.owner_id, ship.is_raft]
+		if _looks.get(ship.id) != [ship.owner_id, ship.is_raft, ship.ship_class]:
+			_looks[ship.id] = [ship.owner_id, ship.is_raft, ship.ship_class]
 			if ship.is_raft:
 				_nodes[ship.id].set_raft_look()
 			else:
-				_nodes[ship.id].set_look(ship.type, faction)
+				_nodes[ship.id].set_look(ship.type, faction, ship.ship_class)
 		_nodes[ship.id].show_flagship(ship, faction)
 		_nodes[ship.id].show_modules(ship.modules)
 		_nodes[ship.id].show_gale(StormWind.strength_at(view.storms.values(), ship.position))

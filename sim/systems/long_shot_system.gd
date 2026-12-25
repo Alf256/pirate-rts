@@ -86,6 +86,7 @@ func _fire(state: Match, ship: Ship, target: Vector2) -> void:
 	shot.id = state.new_id()
 	shot.ship_id = ship.id
 	shot.owner_id = ship.owner_id
+	shot.damage = state.balance.long_shot_damage * state.balance.factor_of(ship, &"shot_damage")
 	shot.position = ship.position
 	shot.direction = ship.position.direction_to(target)
 	if shot.direction == Vector2.ZERO:
@@ -104,7 +105,7 @@ func _fly(state: Match, shot: LongShot, delta: float) -> void:
 	var travel: float = minf(shot.speed * delta, shot.remaining)
 	var target: Ship = _first_on_path(state, shot, travel)
 	if target != null:
-		target.take_shot(state.balance, state.balance.long_shot_damage, shot.ship_id)
+		target.take_shot(state.balance, shot.damage, shot.ship_id)
 		_land(state, shot, target.position, target)
 		return
 	shot.position += shot.direction * travel

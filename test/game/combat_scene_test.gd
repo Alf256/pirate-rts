@@ -31,7 +31,8 @@ func test_effects_play_then_disappear() -> void:
 	)
 	var sunk: MatchEvent = MatchEvent.create(
 		SinkingSystem.SUNK,
-		{"position": Vector2.ZERO, "heading": 0.0, "type": ShipType.BRIG, "faction": Faction.PIRATE}
+		{"position": Vector2.ZERO, "heading": 0.0, "type": ShipType.BRIG, "faction": Faction.PIRATE,
+			"ship_class": ShipClass.SMALL}
 	)
 	var port_fired: MatchEvent = MatchEvent.create(
 		PortCannonSystem.FIRED, {"from": Vector2.ZERO, "to": Vector2(0, 30)}
