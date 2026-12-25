@@ -87,21 +87,22 @@ var tower_cannons: Array[int] = [1, 2, 3]  # Repère : canons de plus
 var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vitesse gagnée par tout le port
 ## Travail d'une unité de colons pour passer au niveau 2, puis 3.
 var upgrade_time: Array[float] = [60.0, 90.0]  # Repère
-## Prix du niveau 2, puis 3. Le niveau 2 tient dans le stock d'un port de niveau 1.
+## Prix du niveau 2, puis 3. Chaque prix tient dans le stock d'un port
+## seul, avec ce qu'il a toujours à portée.
 var port_upgrade_cost: Array[Dictionary] = [
-	{Goods.WOOD: 3, Goods.RUM: 1}, {Goods.WOOD: 4, Goods.RUM: 2},
+	{Goods.WOOD: 2, Goods.STONE: 2}, {Goods.WOOD: 3, Goods.STONE: 3, Goods.FOOD: 1},
 ]  # Repère
 var warehouse_upgrade_cost: Array[Dictionary] = [
-	{Goods.WOOD: 3, Goods.FURS: 1}, {Goods.WOOD: 4, Goods.FURS: 2},
+	{Goods.WOOD: 3, Goods.STONE: 1}, {Goods.WOOD: 4, Goods.STONE: 2},
 ]  # Repère
 var shipyard_upgrade_cost: Array[Dictionary] = [
-	{Goods.WOOD: 3, Goods.GOLD: 2}, {Goods.WOOD: 4, Goods.GOLD: 3},
+	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
 ]  # Repère
 var tower_upgrade_cost: Array[Dictionary] = [
-	{Goods.WOOD: 3, Goods.GOLD: 2}, {Goods.WOOD: 4, Goods.GOLD: 3},
+	{Goods.STONE: 3, Goods.WOOD: 1}, {Goods.STONE: 4, Goods.WOOD: 2},
 ]  # Repère
 var house_upgrade_cost: Array[Dictionary] = [
-	{Goods.WOOD: 3, Goods.RUM: 1}, {Goods.WOOD: 4, Goods.RUM: 2},
+	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
 ]  # Repère
 
 var port_founding_time: float = 10.0

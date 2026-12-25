@@ -143,7 +143,6 @@ func test_pirates_start_with_wood() -> void:
 	_simulation.advance(_balance.harvest_time)
 	var port: Port = _simulation.view_for(PIRATE_ID).own_ports()[0]
 	assert_int(port.stock_of(Goods.WOOD)).is_equal(1)
-	assert_int(port.experience).is_equal(0)
 
 
 func test_invalid_assignments_are_refused() -> void:
@@ -240,14 +239,13 @@ func _reach_level(level: int) -> void:
 		unit.gain_experience(_balance)
 
 
-## Durée d'un trajet complet, sans laisser l'unité ni le port changer de niveau.
+## Durée d'un trajet complet, sans laisser l'unité changer de niveau.
 func _trip_time(goods: int) -> float:
 	var unit: Settlers = _simulation._state.settlers_of(_port())[0]
 	unit.end_trip()
 	unit.position = _port().position
 	unit.goods = goods
 	_port().stockpile.clear()
-	_port().experience = 0
 	var start: float = _simulation.view_for(FRENCH_ID).time
 	var experience: int = unit.experience
 	while unit.experience == experience and _simulation.view_for(FRENCH_ID).time < start + 1000.0:

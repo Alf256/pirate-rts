@@ -19,9 +19,11 @@ func before_test() -> void:
 		1000, SeaMap.open_sea(), [Vector2.ZERO, Vector2(1000, 0)]
 	), _balance)
 	_state_port(FRENCH_ID).stockpile = {
-		Goods.WOOD: PLENTY, Goods.RUM: PLENTY, Goods.GOLD: PLENTY, Goods.FURS: PLENTY,
+		Goods.WOOD: PLENTY, Goods.FOOD: PLENTY, Goods.STONE: PLENTY,
 	}
-	_state_port(PIRATE_ID).stockpile = {Goods.WOOD: PLENTY}
+	_state_port(PIRATE_ID).stockpile = {
+		Goods.WOOD: PLENTY, Goods.FOOD: PLENTY, Goods.STONE: PLENTY,
+	}
 
 
 func test_each_building_goes_from_level_one_to_three_by_paying() -> void:
@@ -121,7 +123,8 @@ func test_everyone_sees_the_level_but_not_the_work() -> void:
 	assert_int(_view(PIRATE_ID).ports[port_id].building_level(Building.TOWER)).is_equal(2)
 
 
-func test_pirates_upgrade_everything_with_wood_alone() -> void:
+## Ni or, ni fourrures, ni épices, ni rhum : ils ne les ont qu'en volant.
+func test_pirates_upgrade_everything_with_what_they_harvest() -> void:
 	var home: Vector2 = _port(PIRATE_ID).position
 	for building: int in Building.ALL:
 		_state_port(PIRATE_ID).add_building(building, home + Vector2.from_angle(building) * 15.0)

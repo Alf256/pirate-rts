@@ -18,11 +18,11 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 	var port_button: ActionButton = actions.button_for(PortActions.UPGRADE_PORT)
 	assert_bool(port_button.disabled).is_true()
 	assert_str(port_button.tooltip_text).contains("Port niv. 2").contains("1:00").contains(
-		"Prix : 3 bois, 1 rhum"
+		"Prix : 2 bois, 2 pierres"
 	).contains("4 places").contains("Il manque")
 	assert_object(actions.button_for(PortActions.UPGRADES[Building.TOWER])).is_null()
 
-	_port.stockpile = {Goods.WOOD: 9, Goods.GOLD: 9, Goods.RUM: 9, Goods.FURS: 9}
+	_port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.FOOD: 9}
 	_port.add_building(Building.TOWER, PLACE)
 	_port.add_building(Building.HOUSE, -PLACE)
 	actions.show_view(PlayerView.capture(_state, 1))
