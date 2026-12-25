@@ -32,5 +32,11 @@ func show_view(view: PlayerView) -> void:
 			]
 
 
+## Cache ce que le joueur n'a pas encore découvert. `is_known` répond pour un point de la carte.
+func show_known(is_known: Callable) -> void:
+	for node: Node3D in _nodes.values():
+		node.visible = is_known.call(MapSpace.to_map(node.position))
+
+
 func node_for(site_id: int) -> Node3D:
 	return _nodes.get(site_id)

@@ -1,4 +1,5 @@
 shader_type spatial;
+stencil_mode write, compare_always, 2;
 // Mer des Caraïbes : lagons turquoise, large bleu clair, houle douce. Les vagues sont une
 // boucle d'images calculées d'avance, relue à trois tailles pour qu'on ne la voie pas se répéter.
 

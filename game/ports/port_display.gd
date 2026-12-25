@@ -11,6 +11,10 @@ var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
 var _nodes: Dictionary[int, PortNode] = {}
 var _own_ids: Array[int] = []
+## Camp montré pour chaque port.
+var _owners: Dictionary[int, int] = {}
+var _selected_id: int = 0
+var _opened_id: int = 0
 
 ## `ground` donne la hauteur du sol en un point de la carte.
 func setup(map: SeaMap, ground: Callable) -> void:
@@ -22,6 +26,8 @@ func show_view(view: PlayerView) -> void:
 	var balance: Balance = view.balance()
 	for port: Port in view.ports.values():
 		var faction: int = view.players[port.owner_id].faction
+		if _nodes.has(port.id) and not _still_shows(port):
+			_remove(port.id)
 		if not _nodes.has(port.id):
 			var node: PortNode = PORT_SCENE.instantiate()
 			node.position = MapSpace.to_scene(port.position)
@@ -30,13 +36,32 @@ func show_view(view: PlayerView) -> void:
 			node.set_faction(faction)
 			node.set_enemy(port.owner_id != view.player_id)
 			_nodes[port.id] = node
+			_owners[port.id] = port.owner_id
 			if port.owner_id == view.player_id:
 				_own_ids.append(port.id)
+				node.show_selected(port.id == _selected_id)
+				node.show_signs(port.id != _opened_id)
 		_nodes[port.id].show_level(port.level)
 		_show_buildings(port, view.settlers_of(port.id), balance)
+		_nodes[port.id].show_capture(port.capturer_id, port.capture_time_left)
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_stockpile(port)
 			_show_construction(_nodes[port.id], port)
+
+
+## Faux si le port a changé de camp ou perdu un bâtiment : on le remonte alors en entier.
+func _still_shows(port: Port) -> bool:
+	return (
+		_owners[port.id] == port.owner_id
+		and _nodes[port.id].building_places()
+			== port.building_places.slice(0, _nodes[port.id].building_count())
+	)
+
+
+func _remove(port_id: int) -> void:
+	_nodes[port_id].queue_free()
+	_nodes.erase(port_id)
+	_own_ids.erase(port_id)
 
 
 func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) -> void:
@@ -48,6 +73,9 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 		ground_taken.emit(place, balance.building_radius)
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
+		node.show_solidity(
+			index, 1.0 - port.damage_of(index) / balance.building_solidity(port.building_levels[index])
+		)
 	for unit: Settlers in settlers:
 		if unit.building != Building.NONE and not node.has_worksite(unit.id):
 			node.add_worksite(unit.id, unit.building, unit.building_place, building_yaw(
@@ -78,14 +106,22 @@ static func building_yaw(map: SeaMap, port: Vector2, building: int, place: Vecto
 
 ## 0 : aucun port sélectionné.
 func show_selected(selected_id: int) -> void:
+	_selected_id = selected_id
 	for port_id: int in _own_ids:
 		_nodes[port_id].show_selected(port_id == selected_id)
 
 
 ## Port dont le menu est ouvert, ou 0.
 func show_opened(opened_id: int) -> void:
+	_opened_id = opened_id
 	for port_id: int in _own_ids:
 		_nodes[port_id].show_signs(port_id != opened_id)
+
+
+## Cache ce que le joueur n'a pas encore découvert. `is_known` répond pour un point de la carte.
+func show_known(is_known: Callable) -> void:
+	for node: PortNode in _nodes.values():
+		node.visible = is_known.call(MapSpace.to_map(node.position))
 
 
 func node_for(port_id: int) -> PortNode:

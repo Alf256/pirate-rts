@@ -44,7 +44,8 @@ jobs:
   essai:
     needs: export
     runs-on: windows-latest
-    timeout-minutes: 10
+    # Selon la machine prêtée par GitHub, les tests prennent de 7 à plus de 10 minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

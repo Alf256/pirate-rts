@@ -61,6 +61,11 @@ func _refresh() -> void:
 			doing = "vont embarquer"
 		elif unit.has_destination and doing == "à l'arrêt":
 			doing = "en marche"
+	for port: Port in _view.ports.values():
+		if port.capturer_id == _view.player_id and units.any(func(unit: Soldiers) -> bool:
+			return unit.position.distance_to(port.position) <= _view.balance().port_capture_range
+		):
+			doing = "prennent le port : %s" % Countdown.text(port.capture_time_left)
 	_state.text = "%d/%d soldats  ·  %s" % [
 		count, _view.balance().soldiers_per_unit * units.size(), doing
 	]

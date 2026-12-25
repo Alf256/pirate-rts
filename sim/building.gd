@@ -38,6 +38,12 @@ const NAMES: Dictionary[int, String] = {
 }
 
 
+## Camp dont ce bâtiment a l'allure : un bâtiment unique pris garde celle de son camp.
+static func style_of(building: int, faction: int) -> int:
+	var builder: Variant = UNIQUE.find_key(building)
+	return faction if builder == null else builder as int
+
+
 ## Tout ce que ce camp peut construire.
 static func of_faction(faction: int) -> Array[int]:
 	var buildings: Array[int] = COMMON.duplicate()

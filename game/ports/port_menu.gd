@@ -42,6 +42,9 @@ func show_view(view: PlayerView) -> void:
 	_panel.show_view(view)
 	_actions.show_view(view)
 	_show_refining()
+	if _port_id != 0 and view.ports[_port_id].owner_id != view.player_id:
+		# Pris par un ennemi.
+		select(0)
 
 
 ## 0 : aucun port.

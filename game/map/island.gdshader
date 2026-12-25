@@ -1,4 +1,5 @@
 shader_type spatial;
+stencil_mode write, compare_always, 1;
 // Six sols PBR : couleur et données linéaires hauteur, rugosité, occlusion.
 
 const int SAND = 0;

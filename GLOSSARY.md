@@ -34,6 +34,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Renforts | `refill` | Soldats qui rejoignent une unité près d'un port, contre de la nourriture |
 | Fuir, à l'abri | `is_fleeing`, `shelter_time` | Colons attaqués, qui courent à leur port puis y attendent |
 | Alerte | `ALERT`, `AttackAlert` | Prévient un joueur attaqué à terre hors de son écran |
+| Solidité | `building_solidity`, `building_damage` | Ce qu'un bâtiment supporte, et ce qu'il en a perdu ; un navire a une coque |
+| Réparation d'un bâtiment | `BuildingRepairSystem` | Travail d'une unité de colons sur un bâtiment abîmé, contre du bois |
+| Prise d'un port | `PortCaptureSystem`, `capturer_id` | Des soldats tiennent à côté d'un port ennemi, qui change de camp ; un navire, lui, s'aborde |
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
@@ -86,12 +89,14 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
+| Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
 | Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, améliorations, stock, colons et raffinage |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
 | Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
-| Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue |
+| Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |
+| Exploration | `Exploration` | Ce qu'un joueur a déjà vu de la carte, dessiné à l'encre une fois hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |
 | Ordre | `Order` | Demande d'un joueur, validée par l'hôte |
 | Simulation | `Simulation` | Les règles et l'état de la partie, sans affichage |

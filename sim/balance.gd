@@ -136,6 +136,23 @@ var unique_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
 ]  # Repère
 
+## Attaque par des soldats : ce qu'un bâtiment supporte, au niveau 1 puis à chaque
+## niveau, et ce que chaque soldat lui enlève par salve.
+var building_base_solidity: float = 60.0  # Repère
+var building_solidity_per_level: float = 30.0  # Repère
+var soldiers_building_damage: float = 1.0  # Repère
+## Un prix répare `building_repair_step` points de solidité.
+var building_repair_cost: Dictionary[int, int] = {Goods.WOOD: 1}  # Repère
+var building_repair_step: float = 30.0  # Repère
+var building_repair_per_second: float = 2.0  # Repère
+## Prise d'un port : temps à tenir, distance des soldats qui le prennent, et de ceux
+## qui l'empêchent.
+var port_capture_time: float = 30.0
+var port_capture_range: float = 25.0  # Repère
+var port_guard_range: float = 35.0  # Repère
+## Soldats abattus par chaque boulet d'un port ou d'une tour.
+var port_cannon_soldiers_hit: float = 0.3  # Repère
+
 var port_founding_time: float = 10.0
 var port_founding_range: float = 20.0  # Repère
 var port_loading_range: float = 20.0  # Repère
@@ -435,6 +452,20 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 	var cost: Dictionary[int, int] = {}
 	cost.assign(costs[level - 1])
 	return cost
+
+
+func building_solidity(level: int) -> float:
+	return building_base_solidity + building_solidity_per_level * (level - 1)
+
+
+## Prix pour rendre à un bâtiment toute la solidité perdue.
+func building_repair_price(lost: float) -> Dictionary[int, int]:
+	var price: Dictionary[int, int] = {}
+	for goods: int in building_repair_cost:
+		price[goods] = building_repair_cost[goods] * maxi(
+			ceili(lost / building_repair_step - 0.001), 1
+		)
+	return price
 
 
 ## Exemplaires de ce bâtiment qu'un port peut avoir.

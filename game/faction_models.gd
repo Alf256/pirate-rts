@@ -251,7 +251,7 @@ static func ship_scene(type: int, faction: int) -> PackedScene:
 static func building_scene(building: int, faction: int, copy: int = 0) -> PackedScene:
 	if building == Building.HOUSE:
 		return HOUSES[faction][copy]
-	return BUILDINGS[building][faction]
+	return BUILDINGS[building][Building.style_of(building, faction)]
 
 
 static func building_site_scene(building: int, faction: int, copy: int = 0) -> PackedScene:

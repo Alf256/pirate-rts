@@ -58,7 +58,7 @@ func setup(map: SeaMap, camera: MatchCamera, fog: FogDisplay) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_view = view
-	_terrain.show_seen(_fog.sources())
+	_terrain.show_seen(_fog)
 	queue_redraw()
 
 
@@ -110,6 +110,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	for deposit: Deposit in _map.deposits:
+		if not _fog.is_known(deposit.position):
+			continue
 		var square: Rect2 = _square(deposit.position, DEPOSIT_SIZE)
 		draw_rect(square.grow(DEPOSIT_OUTLINE_WIDTH), DEPOSIT_OUTLINE)
 		draw_rect(square, DEPOSIT_COLORS[deposit.goods])
@@ -135,6 +137,8 @@ func _draw_view() -> void:
 		)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	for port: Port in _view.ports.values():
+		if not _fog.is_known(port.position):
+			continue
 		var square: Rect2 = _square(port.position, PORT_SIZE)
 		draw_rect(square.grow(OUTLINE), _outline_color(port.owner_id))
 		draw_rect(square, _faction_color(port.owner_id))

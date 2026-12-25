@@ -14,7 +14,7 @@ const LOST: StringName = &"land_unit_lost"
 ## Envoyé au seul joueur attaqué.
 const ALERT: StringName = &"under_attack"
 
-enum Kind { SOLDIERS, SETTLERS, SHIP }
+enum Kind { SOLDIERS, SETTLERS, SHIP, BUILDING, PORT }
 
 ## Autour du point visé, là où l'on cherche l'ennemi désigné : il a pu bouger.
 const PICK_REACH: float = 8.0
@@ -24,7 +24,7 @@ const CHASE_STEP: float = 4.0
 const MARGIN: float = 0.001
 
 
-## Un ennemi que l'on peut viser.
+## Un ennemi que l'on peut viser. Un bâtiment porte l'identifiant de son port.
 class Foe:
 	extends RefCounted
 	var kind: Kind
@@ -80,7 +80,9 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var soldiers: Soldiers = state.soldiers[order.target_id]
 	soldiers.stop()
 	if order.type == ATTACK:
-		soldiers.target_id = _foe_near(state, player_id, order.target).id
+		var foe: Foe = _foe_near(state, player_id, order.target)
+		soldiers.target_id = foe.id
+		soldiers.target_position = foe.position
 		return
 	soldiers.is_refilling = true
 	if _port_nearby(state, soldiers) == null:
@@ -147,7 +149,9 @@ static func _can_hit(state: Match, soldiers: Soldiers, foe: Foe) -> bool:
 
 
 func _foe_near(state: Match, player_id: int, place: Vector2) -> Foe:
-	var nearest: Foe = null
+	var nearest: Foe = _building_at(state, player_id, place)
+	if nearest != null:
+		return nearest
 	for foe: Foe in foes_of(state, player_id):
 		var distance: float = foe.position.distance_to(place)
 		if distance <= PICK_REACH and (
@@ -155,6 +159,18 @@ func _foe_near(state: Match, player_id: int, place: Vector2) -> Foe:
 		):
 			nearest = foe
 	return nearest
+
+
+## Bâtiment ennemi posé à cette place, ou null. Tous les connaissent. Des soldats n'y
+## tirent que sur ordre : un port pris debout vaut mieux que des ruines.
+func _building_at(state: Match, player_id: int, place: Vector2) -> Foe:
+	for port: Port in state.ports.values():
+		var index: int = -1 if port.owner_id == player_id else port.building_at(place)
+		if index >= 0:
+			return Foe.create(
+				Kind.BUILDING, port.id, port.owner_id, port.building_places[index]
+			)
+	return null
 
 
 ## Le plus proche à portée. Des soldats passent avant le reste : eux répondent.
@@ -183,9 +199,12 @@ func _follow_target(state: Match, soldiers: Soldiers) -> Foe:
 	if soldiers.target_id == 0:
 		return null
 	var foe: Foe = null
-	for other: Foe in foes_of(state, soldiers.owner_id):
-		if other.id == soldiers.target_id:
-			foe = other
+	if state.ports.has(soldiers.target_id):
+		foe = _building_at(state, soldiers.owner_id, soldiers.target_position)
+	else:
+		for other: Foe in foes_of(state, soldiers.owner_id):
+			if other.id == soldiers.target_id:
+				foe = other
 	if foe == null:
 		soldiers.stop()
 		return null
@@ -234,10 +253,7 @@ func _fire(
 		Kind.SOLDIERS:
 			var unit: Soldiers = state.soldiers[foe.id]
 			counts.get_or_add(unit.id, unit.count)
-			unit.wounds += hits
-			var fallen: int = floori(unit.wounds + MARGIN)
-			unit.wounds -= fallen
-			unit.count = maxi(unit.count - fallen, 0)
+			_wound(unit, hits)
 		Kind.SETTLERS:
 			var unit: Settlers = state.settlers[foe.id]
 			counts.get_or_add(unit.id, unit.count)
@@ -251,6 +267,28 @@ func _fire(
 			state.ships[foe.id].take_shot(
 				state.balance, power * state.balance.soldiers_ship_damage, 0
 			)
+		Kind.BUILDING:
+			BuildingRepairSystem.damage(
+				state, state.ports[foe.id], foe.position,
+				power * state.balance.soldiers_building_damage
+			)
+
+
+## Un boulet touche des soldats à terre.
+static func hit_by_cannon(state: Match, unit: Soldiers, hits: float) -> void:
+	var count: int = unit.count
+	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
+	_wound(unit, hits)
+	if unit.count == 0:
+		_announce_loss(state, Kind.SOLDIERS, unit.owner_id, unit.position, count)
+		state.soldiers.erase(unit.id)
+
+
+static func _wound(unit: Soldiers, hits: float) -> void:
+	unit.wounds += hits
+	var fallen: int = floori(unit.wounds + MARGIN)
+	unit.wounds -= fallen
+	unit.count = maxi(unit.count - fallen, 0)
 
 
 func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
@@ -272,7 +310,7 @@ func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
 		state.ports[unit.port_id].settlers_due.append(state.balance.settlers_return_time)
 
 
-func _announce_loss(
+static func _announce_loss(
 	state: Match, kind: Kind, owner_id: int, position: Vector2, count: int
 ) -> void:
 	state.emit_event(MatchEvent.create(LOST, {
@@ -286,7 +324,7 @@ func _announce_loss(
 
 ## Une fois par attaque : la suivante s'annonce plus tard, ou ailleurs. L'attaqué
 ## apprend où il est touché, pas d'où l'on tire.
-func _alert(state: Match, foe: Foe) -> void:
+static func _alert(state: Match, foe: Foe) -> void:
 	var player: Player = state.players[foe.owner_id]
 	if (
 		state.time - player.alert_time < state.balance.alert_delay
