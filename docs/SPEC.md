@@ -22,12 +22,14 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 | Score | Navires max | Ports max |
 | --- | --- | --- |
-| 0 | 2 | 2 |
-| 100 | 3 | 2 |
-| 200 | 4 | 3 |
-| 400 | 6 | 4 |
-| 600 | 8 | 5 |
-| 800 | 10 | 6 |
+| 0 | 1 | 2 |
+| 50 | 2 | 2 |
+| 200 | 3 | 3 |
+| 400 | 3 | 4 |
+| 600 | 4 | 5 |
+| 800 | 4 | 6 |
+
+Peu de navires, mais précieux : le port sert à les soutenir. Le premier export ou le premier abordage ouvre la deuxième place.
 
 ### Points
 
@@ -44,9 +46,9 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit des navires : 90 secondes chacun, dans la limite de flotte.
-- Un navire coûte 2 bois et 1 nourriture, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
+- Un navire coûte 3 bois, 2 nourriture et 1 pierre, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices, de fourrures ni de rhum.
-- Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
+- Un port tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
 - Un port marchand gagne 1 point d'expérience par cargaison rapportée par ses colons, un port pirate 1 par navire construit. Niveau 2 à 3 points, niveau 3 à 8 points.
 - Chaque niveau ajoute 1 place au stock de chaque ressource et la moitié des dégâts de départ aux canons. Tous voient le niveau d'un port, son propriétaire voit aussi son expérience.
@@ -175,6 +177,13 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Le joueur choisit son point de retour sur le bord Europe, trop long pour être surveillé par un seul navire.
 - Il revient avec un explorateur, sauf s'il en avait déjà un.
 
+### Réparation
+
+- Près d'un de ses ports (40 unités), un navire se répare tout seul et gratuitement, mais très lentement : 12 minutes pour une coque entière.
+- Sur ordre, il rejoint le port allié le plus proche et s'y répare en 5 points par seconde. 1 bois répare 50 points de coque, pris dans le stock de tous les ports, le plus proche d'abord. La toile s'ajoutera au prix quand un port saura en fabriquer (#138).
+- Le prix de la remise à neuf est affiché avant l'ordre. Le bois se paie au fur et à mesure : une réparation interrompue ne coûte que ce qui a été réparé. Le reste d'un bois entamé sert à la réparation suivante.
+- Plus de bois : la réparation payante s'arrête, la gratuite continue.
+
 ### Explorateurs
 
 - Fonder un port prend 10 secondes sur un emplacement libre. Le premier qui commence le réserve.
@@ -183,7 +192,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Combat
 
-Coque : 100. Le joueur déclenche lui-même les deux attaques de ses navires sélectionnés.
+Coque : 150. Le joueur déclenche lui-même les deux attaques de ses navires sélectionnés.
 
 | | Tir large | Tir long |
 | --- | --- | --- |
@@ -203,7 +212,7 @@ Coque : 100. Le joueur déclenche lui-même les deux attaques de ses navires sé
 
 - Réservé aux pirates : cible sous 50 % de coque, puis 5 secondes de contact. Une séparation remet le compte à zéro.
 - Le navire capturé rejoint la flotte pirate avec sa coque actuelle et son explorateur. La cargaison est convertie en points.
-- Flotte pirate pleine : les points sont marqués et le navire est sabordé.
+- Flotte pirate pleine : les points sont marqués et le navire est sabordé. Les points comptent d'abord : s'ils ouvrent un palier, le navire est gardé.
 
 ### Navire de secours
 

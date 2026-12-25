@@ -79,8 +79,8 @@ func _ship_action(port: Port) -> BarAction:
 	)
 	action.ask_price(_balance.ship_cost, _view)
 	if not _view.has_fleet_room():
-		action.refusal = (
-			"Flotte pleine : %d navires au maximum" % _view.players[_view.player_id].max_ships
+		action.refusal = ConstructionSystem.fleet_full_text(
+			_view.players[_view.player_id].max_ships
 		)
 	return action
 

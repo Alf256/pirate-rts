@@ -10,6 +10,9 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
+	# Assez de place pour construire dès le départ.
+	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
+	_balance.ship_cost = {Goods.WOOD: 2, Goods.FOOD: 1}
 	_simulation = Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],
@@ -79,7 +82,8 @@ func test_pirates_never_pay_what_they_must_steal() -> void:
 
 ## Le rhum, la toile et la poudre noire demanderont des ateliers (#138).
 func test_everything_can_be_paid_with_natural_goods() -> void:
-	var costs: Array = Building.ALL.map(_balance.building_cost) + [_balance.ship_cost]
+	var balance := Balance.new()
+	var costs: Array = Building.ALL.map(balance.building_cost) + [balance.ship_cost, balance.repair_cost]
 	for cost: Dictionary[int, int] in costs:
 		assert_bool(cost.keys().all(Goods.is_natural)).is_true()
 

@@ -6,7 +6,6 @@ extends RefCounted
 ## Seul refus normal : le brouillard cache qu'un autre a réservé l'emplacement.
 const EXPECTED_REFUSAL: String = "déjà réservé"
 const REPAIR_BELOW: float = 0.4
-const REPAIR_UNTIL: float = 0.9
 const PATROL_X: float = 420.0
 const PATROL_HEIGHTS: Array[float] = [-60.0, 200.0, 60.0, -200.0]
 
@@ -49,7 +48,11 @@ func play() -> void:
 
 
 func _play_merchant(ship: Ship) -> void:
+	if ship.is_repair_ordered:
+		return
 	if ship.has_destination or ship.loading_port_id != 0:
+		return
+	if not ship.has_cargo and _repair(ship):
 		return
 	if ship.has_cargo:
 		_submit(MovementSystem.move_order([ship.id], Vector2(_map.europe_edge_x(), ship.position.y)))
@@ -60,7 +63,7 @@ func _play_merchant(ship: Ship) -> void:
 func _play_pirate(ship: Ship) -> void:
 	if ship.boarding_target_id != 0:
 		return
-	if ship.is_repairing and ship.hull < _balance.max_hull * REPAIR_UNTIL:
+	if ship.is_repair_ordered or _repair(ship):
 		return
 	if ship.hull < _balance.max_hull * REPAIR_BELOW:
 		if not ship.has_destination:
@@ -73,6 +76,15 @@ func _play_pirate(ship: Ship) -> void:
 		var height: float = PATROL_HEIGHTS[_patrol_index % PATROL_HEIGHTS.size()]
 		_patrol_index += 1
 		_submit(MovementSystem.move_order([ship.id], Vector2(PATROL_X, height)))
+
+
+## Vrai si le navire part se faire réparer. Sinon il est solide, ou rien ne paie.
+func _repair(ship: Ship) -> bool:
+	if ship.hull >= _balance.max_hull * REPAIR_BELOW:
+		return false
+	if not Cost.missing(_view().own_ports(), _balance.repair_cost).is_empty():
+		return false
+	return _submit(RepairSystem.repair_order([ship.id]))
 
 
 func _build(view: PlayerView) -> void:
