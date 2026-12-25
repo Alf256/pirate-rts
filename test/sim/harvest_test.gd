@@ -24,6 +24,7 @@ func before_test() -> void:
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, 20), Vector2(1000, 20)],
 		_balance.target_score, map, [FRENCH_PORT, PIRATE_PORT]
 	), _balance)
+	TestMaps.open_everything(_simulation)
 	_port().stockpile.clear()
 
 
@@ -127,6 +128,7 @@ func test_pirates_harvest_everything_but_what_can_be_exported() -> void:
 	var simulation := Simulation.new(
 		MatchConfig.create([Faction.PIRATE], [Vector2(0, 40)], 1000, map, [Vector2.ZERO]), _balance
 	)
+	TestMaps.open_everything(simulation)
 	var port: Port = simulation.view_for(1).own_ports()[0]
 	assert_array(port.harvestable).contains_exactly([Goods.FOOD, Goods.STONE])
 	for goods: int in [Goods.STONE, Goods.FOOD]:
@@ -142,7 +144,7 @@ func test_pirates_start_with_wood() -> void:
 	assert_str(_assign(PIRATE_ID, Goods.GOLD)).contains("volent")
 	_simulation.advance(_balance.harvest_time)
 	var port: Port = _simulation.view_for(PIRATE_ID).own_ports()[0]
-	assert_int(port.stock_of(Goods.WOOD)).is_equal(1)
+	assert_int(port.stock_of(Goods.WOOD)).is_equal(_balance.starting_wood + 1)
 
 
 func test_invalid_assignments_are_refused() -> void:

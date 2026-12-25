@@ -25,7 +25,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if settlers == null or settlers.owner_id != player_id:
 		return "Ces colons ne sont pas à vous"
 	if order.goods in state.ports[settlers.port_id].harvestable:
-		return ""
+		return OpeningSystem.rejection_to_open(state, settlers, order.goods)
 	if not Goods.is_natural(order.goods):
 		return "Cette ressource se fabrique, elle ne se récolte pas"
 	if not Goods.can_harvest(state.players[player_id].faction, order.goods):
@@ -38,6 +38,7 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	if settlers.goods != order.goods:
 		settlers.goods = order.goods
 		settlers.turn_back()
+	OpeningSystem.open(state, settlers, order.goods)
 
 
 func tick(state: Match, delta: float) -> void:
@@ -69,17 +70,19 @@ func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
 	settlers.is_sent = false
 	if settlers.goods == Goods.WOOD:
 		return _leave_for_trees(state, settlers, port)
-	for deposit: Deposit in state.map.deposits_within(port.position, state.balance.harvest_range):
-		if deposit.goods == settlers.goods:
-			# Un gisement lointain laisse moins de temps sur place : la durée est la même.
-			var walks: float = 2.0 * port.position.distance_to(deposit.position)
-			settlers.start_trip(
-				[deposit.position], 0.0, port.position, state.balance.settlers_speed,
-				state.balance.harvest_time_at(settlers.level) / port.harvest_speed(state.balance)
-				- walks / state.balance.settlers_speed
-			)
-			return true
-	return false
+	if settlers.goods not in port.opened:
+		return false
+	var deposit: Deposit = state.map.deposit_for(
+		port.position, state.balance.harvest_range, settlers.goods
+	)
+	# Un gisement lointain laisse moins de temps sur place : la durée est la même.
+	var walks: float = 2.0 * port.position.distance_to(deposit.position)
+	settlers.start_trip(
+		[deposit.position], 0.0, port.position, state.balance.settlers_speed,
+		state.balance.harvest_time_at(settlers.level) / port.harvest_speed(state.balance)
+		- walks / state.balance.settlers_speed
+	)
+	return true
 
 
 func _leave_for_trees(state: Match, settlers: Settlers, port: Port) -> bool:

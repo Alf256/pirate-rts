@@ -48,6 +48,7 @@ func show_settlers(settlers: Settlers, port: Port) -> void:
 		_buttons[goods].visible = goods in port.harvestable
 		_buttons[goods].set_pressed_no_signal(goods == settlers.goods)
 		_buttons[goods].modulate = Color.WHITE if goods == settlers.goods else NOT_CHOSEN
+		_buttons[goods].tooltip_text = _describe_goods(goods, port)
 	_status.text = _describe(settlers, port)
 	_status.tooltip_text = _status.text
 
@@ -64,12 +65,22 @@ func _describe_level(settlers: Settlers) -> String:
 
 ## Bâtiment en chantier, ou niveau visé par une amélioration.
 func _work_name(settlers: Settlers, port: Port) -> String:
+	if settlers.is_opening:
+		return Deposit.EXPLOITATIONS[settlers.opening_goods]
 	if not settlers.is_upgrading:
 		return Building.NAMES[settlers.building]
 	var index: int = port.building_at(settlers.building_place)
 	if index < 0:
 		return "Port niv. %d" % (port.level + 1)
 	return "%s niv. %d" % [Building.NAMES[port.buildings[index]], port.building_levels[index] + 1]
+
+
+func _describe_goods(goods: int, port: Port) -> String:
+	if not OpeningSystem.is_wild(port, goods):
+		return GoodsNames.NAMES[goods]
+	return "%s\n%s à bâtir : %s" % [
+		GoodsNames.NAMES[goods], Deposit.EXPLOITATIONS[goods], Cost.text(_balance.opening_cost)
+	]
 
 
 func _describe(settlers: Settlers, port: Port) -> String:
@@ -79,6 +90,8 @@ func _describe(settlers: Settlers, port: Port) -> String:
 		]
 	if settlers.goods == Goods.NONE:
 		return "Rien à récolter ici"
+	if OpeningSystem.is_wild(port, settlers.goods):
+		return "%s : attend le chantier" % GoodsNames.NAMES[settlers.goods]
 	if not settlers.is_travelling():
 		return "%s : stock plein" % GoodsNames.NAMES[settlers.goods]
 	var text: String = "%s dans %s" % [

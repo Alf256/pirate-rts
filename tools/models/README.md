@@ -54,6 +54,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `wilds.js` | Falaises, rochers et plantes de Poly Haven, allégés, de près et de loin |
 | `compass.js` | Image de la boussole de l'accueil |
 | `deposits.js` | Gisements : mine, gibier, champ, carrière et plantation d'épices |
+| `wild_deposits.js` | Les mêmes gisements avant les colons : maïs sauvage, buissons, roche nue, filon, terriers |
 | `ships.js` | Un navire par civilisation ; l'avant regarde +X |
 | `sources.js` | Téléchargement des modèles de Poly Haven |
 | `historic.js` | Navires de Poly Haven : lecture et allègement, qui sert aussi aux autres modèles |

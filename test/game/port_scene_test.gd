@@ -50,6 +50,7 @@ func test_a_click_elsewhere_closes_the_goods_menu() -> void:
 
 func test_left_click_on_the_port_builds_then_cancels() -> void:
 	var balance := Balance.new()
+	balance.starting_wood = 0
 	var host := MatchHost.new(Simulation.new(MatchConfig.create(
 		[Faction.PIRATE],
 		[Vector2(20, 20)],
@@ -96,9 +97,11 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 
 func _merchant_scene(goods: Array[int]) -> MatchScene:
 	var map: SeaMap = TestMaps.open_sea_with(goods, [Vector2.ZERO])
-	var host := MatchHost.new(Simulation.new(
+	var simulation := Simulation.new(
 		MatchConfig.create([Faction.FRENCH], [Vector2(14, 14)], 1000, map, [Vector2.ZERO])
-	))
+	)
+	TestMaps.open_everything(simulation)
+	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
 	scene.setup(client, map)

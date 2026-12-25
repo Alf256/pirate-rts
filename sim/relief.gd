@@ -27,6 +27,13 @@ const PEAK_FROM_TERRACE: float = 24.0
 const PEAK_SLOPE: float = 1.5
 ## Montée la plus raide qui laisse voir ce qui se trouve derrière, pour la caméra.
 const SIGHT_SLOPE: float = 0.66
+## Paroi derrière une carrière ou une mine : hauteur, début et
+## fin depuis le gisement, demi-largeur.
+const OUTCROP_HEIGHT: float = 46.0
+const OUTCROP_START: float = 9.0
+const OUTCROP_END: float = 62.0
+const OUTCROP_WIDTH: float = 34.0
+const AWAY_FROM_CAMERA: Vector2 = Vector2(-0.7071, -0.7071)
 const SEABED: float = -4.0
 ## Côté d'un bloc de mesures, qui ne regarde que les bords de l'île les plus proches.
 const BLOCK: int = 12
@@ -54,7 +61,7 @@ var _heights: PackedFloat32Array = []
 func _init(
 	outline: PackedVector2Array, noise_seed: int, sea: Rect2,
 	terraces: PackedVector2Array = [], plains: Array[Plain] = [],
-	ports: PackedVector2Array = []
+	ports: PackedVector2Array = [], quarries: Array[Deposit] = []
 ) -> void:
 	var noise := FastNoiseLite.new()
 	noise.seed = noise_seed
@@ -84,7 +91,7 @@ func _init(
 	_rows = rows * 2 - 1
 	var distances: PackedFloat32Array = _refine(_shore_distances, columns, rows)
 	_raise_ground(distances, noise)
-	_raise_mountains(distances, noise_seed, terraces, plains)
+	_raise_mountains(distances, noise_seed, terraces, plains, quarries)
 	for port: Vector2 in _ports:
 		_level_ground(port, PORT_RADIUS)
 	for terrace: Vector2 in terraces:
@@ -262,7 +269,7 @@ func _raise_ground(distances: PackedFloat32Array, noise: FastNoiseLite) -> void:
 ## elles ne cachent ni la mer, ni un port, ni un gisement.
 func _raise_mountains(
 	distances: PackedFloat32Array, noise_seed: int, terraces: PackedVector2Array,
-	plains: Array[Plain]
+	plains: Array[Plain], quarries: Array[Deposit]
 ) -> void:
 	var ridges := FastNoiseLite.new()
 	ridges.seed = noise_seed + 100
@@ -282,6 +289,7 @@ func _raise_mountains(
 		kept_free[terrace] = TERRACE_RADIUS + PEAK_FROM_TERRACE
 	for port: Vector2 in _ports:
 		kept_free[port] = PEAK_FROM_PORT
+	var outcrops: Dictionary[int, float] = _outcrops(quarries, terraces, plains)
 	# Hauteur permise en chaque point de la rangée du dessus, en regardant depuis la
 	# caméra, placée au sud-est.
 	var sight: PackedFloat32Array = []
@@ -302,12 +310,14 @@ func _raise_mountains(
 				if room <= 0.0:
 					break
 				room = minf(room, point.distance_to(place) - kept_free[place])
-			if room > 0.0:
+			var outcrop: float = outcrops.get(index, 0.0)
+			if room > 0.0 or outcrop > 0.0:
 				var ridge: float = 0.62 + 0.62 * ridges.get_noise_2dv(point)
 				var massif: float = smoothstep(-0.28, 0.12, massifs.get_noise_2dv(point))
-				var rise: float = (
-					PEAK_HEIGHT * (1.0 - exp(-room * PEAK_SLOPE / PEAK_HEIGHT)) * ridge * massif
-				)
+				var rise: float = maxf(
+					PEAK_HEIGHT * (1.0 - exp(-maxf(room, 0.0) * PEAK_SLOPE / PEAK_HEIGHT)) * massif,
+					outcrop * minf(inland / PEAK_INLAND, 1.0)
+				) * ridge
 				# Un maximum adouci : une crête coupée net se verrait.
 				var ground: float = _heights[index]
 				var ceiling: float = maxf(allowed - ground, 0.0) + 2.0
@@ -320,6 +330,43 @@ func _raise_mountains(
 			next_sight[column] = allowed
 		sight = next_sight
 	# Les ports sont sur la côte : la mer juste derrière eux suffit à les montrer.
+
+
+## Hauteur à ajouter derrière chaque carrière et chaque mine, par point du relief :
+## elles se trouvent au pied d'une montagne.
+func _outcrops(
+	quarries: Array[Deposit], terraces: PackedVector2Array, plains: Array[Plain]
+) -> Dictionary[int, float]:
+	var found: Dictionary[int, float] = {}
+	for deposit: Deposit in quarries:
+		var quarry: Vector2 = deposit.position
+		var first := Vector2i(((quarry - _origin - Vector2.ONE * OUTCROP_END) / STEP).floor())
+		for row: int in range(maxi(first.y, 0), mini(first.y + ceili(OUTCROP_END * 2.0 / STEP), _rows)):
+			for column: int in range(
+				maxi(first.x, 0), mini(first.x + ceili(OUTCROP_END * 2.0 / STEP), _columns)
+			):
+				var point: Vector2 = _origin + Vector2(column, row) * STEP
+				var along: float = (point - quarry).dot(deposit.rock)
+				var across: float = absf((point - quarry).cross(deposit.rock))
+				var rise: float = OUTCROP_HEIGHT * smoothstep(OUTCROP_START, OUTCROP_START + 6.0, along)
+				rise *= smoothstep(OUTCROP_END, OUTCROP_END * 0.55, along)
+				rise *= smoothstep(OUTCROP_WIDTH, OUTCROP_WIDTH * 0.45, across)
+				for port: Vector2 in _ports:
+					rise *= smoothstep(PORT_RADIUS, PORT_RADIUS + 20.0, point.distance_to(port))
+				for terrace: Vector2 in terraces:
+					if terrace != quarry:
+						rise *= smoothstep(0.0, 14.0, point.distance_to(terrace) - TERRACE_RADIUS)
+				for plain: Plain in plains:
+					rise *= smoothstep(0.0, 14.0, point.distance_to(plain.position) - plain.radius)
+					# La paroi ne cache pas la plaine qui est derrière elle.
+					var ahead: float = (plain.position - point).dot(AWAY_FROM_CAMERA)
+					var aside: float = absf((plain.position - point).cross(AWAY_FROM_CAMERA))
+					if ahead > 0.0 and aside < plain.radius:
+						rise = minf(rise, ahead * SIGHT_SLOPE * 0.5)
+				if rise > 0.0:
+					var index: int = row * _columns + column
+					found[index] = maxf(found.get(index, 0.0), rise)
+	return found
 
 
 ## Hauteur ajoutée à la plage par une falaise.

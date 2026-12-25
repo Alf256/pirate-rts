@@ -15,9 +15,11 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	var balance := Balance.new()
 	balance.building_time = 0.6
 	balance.starting_stockpile = 0
+	balance.starting_wood = 0
 	var simulation := Simulation.new(MatchConfig.create(
 		[Faction.FRENCH], [Vector2(-60, 0)], 1000, SeaMap.open_sea(), [Vector2.ZERO]
 	), balance)
+	TestMaps.open_everything(simulation)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()

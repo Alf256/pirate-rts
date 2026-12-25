@@ -28,6 +28,7 @@ func _start(goods: Array[int]) -> void:
 		),
 		_balance
 	)
+	TestMaps.open_everything(_simulation)
 
 
 func test_each_player_starts_with_one_port_and_only_merchants_have_stock() -> void:
@@ -166,6 +167,7 @@ func test_every_start_can_load_on_the_real_map() -> void:
 			),
 			_balance
 		)
+		TestMaps.open_everything(_simulation)
 		var goods: int = _port_of(FRENCH_ID).harvestable.filter(Goods.is_exportable)[0]
 		_harvest(goods)
 		assert_str(_submit_load(FRENCH_ID, _port_of(FRENCH_ID).id, goods)).is_empty()

@@ -9,6 +9,7 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 	var simulation := Simulation.new(
 		MatchConfig.create([Faction.FRENCH], [Vector2(-60, 0)], 1000, map, [Vector2.ZERO])
 	)
+	TestMaps.open_everything(simulation)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
