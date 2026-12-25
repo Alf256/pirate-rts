@@ -1,16 +1,11 @@
 class_name AttackSystem
 extends GameSystem
-## Un navire qui attaque poursuit sa cible, puis tourne autour d'elle, ou navigue
-## bord à bord si elle avance, pour garder un flanc de son côté. Il ne fait que
+## Un navire qui attaque poursuit sa cible, puis se tient bord à bord avec elle, d'un
+## seul côté : en tourner autour l'exposerait à ses deux flancs. Il ne fait que
 ## choisir une destination : le déplacement et le tir restent à leurs systèmes.
 
 const ATTACK: StringName = &"attack"
 
-## Distance du point visé pendant le tour de la cible. Il reste devant le
-## navire, pour que celui-ci n'arrive jamais et ne s'arrête pas.
-const LEAD: float = 20.0
-## Écart maximal avec le cercle. Au-delà, la cible sortirait de l'angle de tir.
-const MAX_CORRECTION: float = 0.6
 ## Avance visée sur une cible en route, pour ne pas se laisser distancer.
 const ABEAM_LEAD: float = 8.0
 
@@ -59,23 +54,12 @@ func tick(state: Match, _delta: float) -> void:
 		ship.destination = fighting_destination(state.balance, ship, target)
 
 
-## Où aller pour avoir la cible sur un flanc.
+## Où aller pour tenir la cible à portée du tir large, sans changer de côté.
 static func fighting_destination(balance: Balance, ship: Ship, target: Ship) -> Vector2:
-	var to_target: Vector2 = target.position - ship.position
-	var distance: float = to_target.length()
-	if distance > balance.broadside_range:
+	if ship.position.distance_to(target.position) > balance.wide_shot_range:
 		return target.position
-	if target.has_destination:
-		var side: Vector2 = target.larboard()
-		if side.dot(to_target) > 0.0:
-			side = -side
-		return target.position + side * balance.attack_distance + target.forward() * ABEAM_LEAD
-	# Navires superposés : n'importe quelle direction les sépare.
-	var direction: Vector2 = to_target / distance if distance > 0.01 else ship.forward()
-	var tangent: Vector2 = direction.orthogonal()
-	if tangent.dot(ship.forward()) < 0.0:
-		tangent = -tangent
-	var correction: float = clampf(
-		distance / balance.attack_distance - 1.0, -MAX_CORRECTION, MAX_CORRECTION
-	)
-	return ship.position + (tangent + direction * correction).normalized() * LEAD
+	var side: Vector2 = target.larboard()
+	if not target.is_larboard_of(ship.position):
+		side = -side
+	var place: Vector2 = target.position + side * balance.attack_distance
+	return place + target.forward() * ABEAM_LEAD if target.has_destination else place

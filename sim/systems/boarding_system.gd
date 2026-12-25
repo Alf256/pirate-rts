@@ -104,6 +104,7 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	target.cargo = Goods.NONE
 	target.boarding_progress = 0.0
 	target.cancel_orders()
+	target.stop_charging()
 	ship.cancel_orders()
 	state.emit_event(MatchEvent.create(CAPTURED, {
 		"ship_id": target.id,

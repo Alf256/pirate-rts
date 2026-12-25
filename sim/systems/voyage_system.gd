@@ -51,6 +51,7 @@ func _leave(state: Match, ship: Ship) -> void:
 	ship.gain_experience(state.balance)
 	ship.cargo = Goods.NONE
 	ship.cancel_orders()
+	ship.stop_charging()
 	ship.route.clear()
 	var voyage := Voyage.new()
 	voyage.ship = ship

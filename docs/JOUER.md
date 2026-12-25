@@ -70,6 +70,9 @@ Sélectionne un navire ou un port : la **barre de commande** apparaît en bas à
 - **Clic droit** sur la mer : y aller. Sur ton port : choisir quoi charger. Le bois ne part pas en Europe, il sert à construire.
 - **Minimap**, en bas à droite : **clic gauche** pour regarder ailleurs, **clic droit** pour y envoyer les navires sélectionnés. Tes navires (ronds) et tes ports (carrés) sont cerclés de blanc, ceux des autres de rouge. Les petits points sont les gisements : or en jaune, rhum en orange, fourrures en blanc.
 - **Clic droit** sur un ennemi : l'attaquer. **Si tu joues les Pirates**, l'aborder : ton navire l'affaiblit au canon, puis le capture en restant 5 secondes à son contact.
+- **E** : **tir large**. Le navire sélectionné touche aussitôt tous les ennemis proches du côté de la souris.
+- **F** : **tir long**. Maintiens la touche pour charger, vise avec la souris, relâche pour tirer. Plus tu charges, plus il porte loin. Vise devant un navire qui avance, et change de cap pour esquiver.
+- L'attente de chaque tir s'affiche en bas à gauche. Un navire laissé sans ordre se défend seul au tir large.
 - **Ctrl + clic droit** sur un ennemi, pour les Pirates : le couler, sans gagner de point.
 
 ## Si ça ne marche pas
