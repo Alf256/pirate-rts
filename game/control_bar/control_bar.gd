@@ -15,6 +15,8 @@ signal settlers_chosen(settlers_id: int)
 
 const FADE_TIME: float = 0.2
 const SEND_HELP: String = "Clic droit sur une ressource : y envoyer ces colons"
+## Le prix ne s'écrit pas sur la carte.
+const OPENING_HELP: String = "\nLa première fois, ils y bâtissent : %s"
 const BUILD_HELP: String = "\nClic sur leur port : bâtir et améliorer"
 
 var _view: PlayerView
@@ -126,7 +128,11 @@ func _refresh_panel() -> void:
 	elif is_hosted and not _is_port_open:
 		_settlers_zone.reparent(_zones, false)
 	_settlers_zone.visible = _settlers_panel.visible
-	_settlers_help.text = SEND_HELP if _is_port_open else SEND_HELP + BUILD_HELP
+	_settlers_help.text = SEND_HELP
+	if _view != null:
+		_settlers_help.text += OPENING_HELP % Cost.text(_view.balance().opening_cost)
+	if not _is_port_open:
+		_settlers_help.text += BUILD_HELP
 	_soldiers_panel.show_help(not _ship_panel.visible)
 	if _settlers_count > 1:
 		_settlers_help.text = "%d unités choisies  ·  %s" % [_settlers_count, _settlers_help.text]

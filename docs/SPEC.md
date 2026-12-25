@@ -234,7 +234,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
 - Le premier port de chaque joueur commence avec 2 bois, de quoi bâtir une première exploitation. Le bois se récolte sans rien payer : personne ne reste bloqué.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
-- Sélectionner un port montre les gisements à sa portée, avec le prix de ce qu'il reste à bâtir.
+- Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit dans la barre de commande, avec les colons.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.

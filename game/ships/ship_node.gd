@@ -25,7 +25,7 @@ const GALE_BEAT: float = 1.7
 const GALE_EASE: float = 1.2
 
 var _samples: Array[Sample] = []
-var _goods := GoodsIcon.new(17.0, 6.0)
+var _goods := GoodsIcon.new(16.0, 4.0)
 var _model: Node3D
 var _fittings: ShipFittings
 var _shown_time: float = 0.0
