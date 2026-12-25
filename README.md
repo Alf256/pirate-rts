@@ -21,7 +21,7 @@ L'univers est original : navires, ports, îles et personnages sont créés pour 
 
 ## Le but du jeu
 
-Le premier joueur qui atteint le score fixé avant la partie gagne. Score de départ : 1 000 points.
+Le premier joueur qui atteint le score fixé avant la partie gagne. Score proposé : 2 000 points.
 
 ## Les quatre civilisations
 
