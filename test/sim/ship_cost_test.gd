@@ -77,7 +77,7 @@ func test_pirates_never_pay_what_they_must_steal() -> void:
 	assert_int(_stock(PIRATE_ID, Goods.GUNPOWDER)).is_equal(0)
 
 
-## Le rhum, la toile et la poudre noire demanderont des ateliers (#138).
+## Aucun atelier n'est nécessaire pour commencer.
 func test_everything_can_be_paid_with_natural_goods() -> void:
 	var costs: Array = Building.ALL.map(_balance.building_cost) + [_balance.ship_cost]
 	for cost: Dictionary[int, int] in costs:
