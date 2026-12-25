@@ -39,7 +39,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if _view == null:
+	# Maj ajoute une unité à celles déjà choisies : le port ne change pas.
+	if _view == null or click.shift_pressed:
 		return
 	var point: Variant = MapSpace.under_pointer(get_viewport().get_camera_3d(), click.position)
 	select(_own_port_at(point as Vector2) if point != null else 0)

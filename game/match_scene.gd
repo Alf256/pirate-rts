@@ -61,7 +61,7 @@ func _ready() -> void:
 	_selection.setup(_fleet)
 	_settlers_selection.setup(_map, _map_display.felled, _settlers, _deposits)
 	_soldiers_selection.setup(_map, _soldiers, _fleet)
-	_orders.setup(_map)
+	_orders.setup(_map, _soldiers_selection)
 	_placement.setup(_map, _map_display.felled)
 	_placement.order_given.connect(_client.send_order)
 	_placement.refused.connect(_score.show_notice)
@@ -80,17 +80,19 @@ func _ready() -> void:
 	_selection.changed.connect(_attacks.set_selected)
 	_selection.changed.connect(_control_bar.set_selected)
 	_selection.missed.connect(_on_ships_missed)
+	_selection.framed.connect(_on_framed)
+	_selection.replaced.connect(func() -> void: _soldiers_selection.choose([]))
 	_selection.changed.connect(func(ship_ids: Array[int]) -> void:
-		if not ship_ids.is_empty():
-			_soldiers_selection.choose(0)
+		_soldiers_selection.is_with_ships = not ship_ids.is_empty()
 	)
 	_control_bar.port_selected.connect(func(port_id: int) -> void:
 		if port_id != 0:
-			_soldiers_selection.choose(0)
+			_soldiers_selection.choose([])
 	)
 	_soldiers_selection.chosen.connect(_control_bar.select_soldiers)
 	_soldiers_selection.order_given.connect(_client.send_order)
 	_settlers_selection.picked.connect(_control_bar.select_settlers)
+	_settlers_selection.grouped.connect(_control_bar.show_settlers_group)
 	_settlers_selection.sent.connect(_score.show_notice)
 	_settlers_selection.order_given.connect(_client.send_order)
 	_control_bar.settlers_chosen.connect(_settlers_selection.show_chosen)
@@ -111,9 +113,21 @@ func _ready() -> void:
 
 
 ## Un clic à côté des navires vise des soldats, sinon des colons.
-func _on_ships_missed(pointer: Vector2) -> void:
-	if not _soldiers_selection.pick(pointer):
-		_settlers_selection.pick(pointer)
+func _on_ships_missed(pointer: Vector2, is_adding: bool) -> void:
+	if not _soldiers_selection.pick(pointer, is_adding) and not _has_troops():
+		_settlers_selection.pick(pointer, is_adding)
+
+
+## Les colons ne se mêlent pas aux navires et aux soldats : rassembler ses troupes ne
+## vide pas les champs.
+func _on_framed(rectangle: Rect2, is_adding: bool) -> void:
+	_soldiers_selection.frame(rectangle, is_adding)
+	if not _has_troops():
+		_settlers_selection.frame(rectangle, is_adding)
+
+
+func _has_troops() -> bool:
+	return not (_selection.selected_ids().is_empty() and _soldiers_selection.chosen_ids().is_empty())
 
 
 func _fit_camera() -> void:
