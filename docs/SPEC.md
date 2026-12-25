@@ -72,7 +72,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Une unité gagne 1 point d'expérience par cargaison rapportée, quelle que soit la ressource. Niveau 2 à 3 points, niveau 3 à 8 points : récolte 15 % plus rapide à chaque niveau. Elle les garde en changeant de gisement. Seul son propriétaire les voit.
 - Stock plein : l'unité attend au port. Elle repart dès qu'une place se libère.
 - Les colons pirates récoltent le bois, la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
-- Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
+- Au travail, ils font le geste de leur tâche : hache pour le bois, pioche pour la pierre et l'or, faux pour la nourriture, panier pour les épices, fusil pour les fourrures, marteau sur un chantier. Le geste suit ce qu'ils font, pas le dernier ordre reçu. Au retour, leur chargement se voit sur leur dos.
+- Un adversaire voit les colons, leur geste et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock : à l'aller, leurs mains sont vides.
 
 ### Soldats
 

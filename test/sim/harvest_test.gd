@@ -63,6 +63,18 @@ func test_changing_deposit_once_there_finishes_the_trip_and_loses_nothing() -> v
 
 
 ## Rien n'est encore récolté : ils changent de route sans repasser par le port.
+func test_what_they_are_seen_doing_follows_the_work_and_not_the_last_order() -> void:
+	_simulation.advance(GOLD_PLACE.length() / _balance.settlers_speed + 10.0)
+	_assign(FRENCH_ID, Goods.WOOD)
+	assert_int(_unit().goods).is_equal(Goods.WOOD)
+	assert_bool(_unit().is_working).is_true()
+	assert_int(_unit().work_goods).is_equal(Goods.GOLD)
+	_simulation.advance(_unit().time_left + 1.0)
+	_simulation.advance((WOOD_PLACE.length() / _balance.settlers_speed) + 5.0)
+	assert_bool(_unit().is_working).is_true()
+	assert_int(_unit().work_goods).is_equal(Goods.WOOD)
+
+
 func test_settlers_still_on_their_way_follow_a_new_order_at_once() -> void:
 	_simulation.advance(10.0)
 	var turn: Vector2 = _unit().position
@@ -167,6 +179,8 @@ func test_an_enemy_sees_settlers_only_in_sight_and_never_their_orders() -> void:
 	assert_int((seen[0] as Settlers).carried).is_equal(Goods.GOLD)
 	assert_int((seen[0] as Settlers).goods).is_equal(Goods.NONE)
 	assert_float((seen[0] as Settlers).time_left).is_equal(0.0)
+	# Le travail est fini : rien ne dit plus ce qu'ils faisaient.
+	assert_int((seen[0] as Settlers).work_goods).is_equal(Goods.NONE)
 	var sent: Dictionary = _simulation.view_for(PIRATE_ID).to_dict()
 	for data: Dictionary in sent["settlers"]:
 		assert_bool(data.has("goods")).is_equal(data["owner_id"] == PIRATE_ID)

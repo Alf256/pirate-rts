@@ -40,7 +40,9 @@ func show_view(view: PlayerView) -> void:
 			_trails[settlers.id] = settlers.position
 		var is_home: bool = settlers.position == view.ports[settlers.port_id].position
 		if settlers.is_working:
-			_nodes[settlers.id].show_work(place, settlers.work_place - settlers.position)
+			_nodes[settlers.id].show_work(
+				place, settlers.work_place - settlers.position, settlers.work_goods
+			)
 		else:
 			_nodes[settlers.id].show_state(place, settlers.carried, is_home)
 		_clear_trail(settlers)
