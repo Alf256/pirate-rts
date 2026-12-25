@@ -190,7 +190,7 @@ func test_five_units_fit_beside_the_menu() -> void:
 	_click(PORT_PLACE)
 	await await_millis(100)
 	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
-	assert_int(settlers.get_child_count()).is_equal(5)
+	assert_int(settlers.find_children("*", "SettlersRow", false, false).size()).is_equal(5)
 	assert_float(settlers.get_combined_minimum_size().y).is_less_equal(settlers.size.y)
 	var covered: Rect2 = (_bar.get_node("%PortMenu") as PortMenu).side_rect()
 	assert_bool(_scene.get_viewport().get_visible_rect().encloses(covered)).is_true()

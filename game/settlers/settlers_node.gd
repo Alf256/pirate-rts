@@ -1,6 +1,6 @@
 class_name SettlersNode
 extends Node3D
-## Quatre colons aux couleurs de leur civilisation, qui marchent, portent leur
+## Jusqu'à quatre colons aux couleurs de leur civilisation, qui marchent, portent leur
 ## récolte et font ensemble le geste de leur tâche. `people.gdshader` bouge leurs
 ## membres et montre l'outil et la charge du moment.
 
@@ -18,6 +18,10 @@ const TASKS: Dictionary[int, Task] = {
 }
 ## Au travail, ils se mettent côte à côte pour ne pas se gêner, en unités du modèle.
 const WORK_GAP: float = 2.0
+
+## Un colon tombe en ce temps, et reste à terre jusqu'à `BURIAL_TIME`.
+const FALL_TIME: float = 0.7
+const BURIAL_TIME: float = 5.0
 
 ## Part de l'écart avec l'hôte rattrapée en une seconde.
 const CATCH_UP: float = 5.0
@@ -43,6 +47,8 @@ var _work: float = 0.0
 var _meshes: Array[Node] = []
 ## Place de chacun dans le groupe en marche.
 var _places: Array[Vector3] = []
+## Colons debout : les suivants sont tombés.
+var _count: int = 4
 
 @onready var _figures: Node3D = $Figures
 
@@ -92,6 +98,43 @@ func is_outside() -> bool:
 	return _figures.visible
 
 
+## Les premiers restent debout ; ceux qui manquent tombent sur place, ou reviennent.
+## `at_once` : le groupe vient d'apparaître, personne ne tombe sous nos yeux.
+func show_count(count: int, at_once: bool = false) -> void:
+	for index: int in _meshes.size():
+		var mesh: MeshInstance3D = _meshes[index]
+		if index < count and index >= _count:
+			mesh.top_level = false
+			mesh.transform = Transform3D(Basis.IDENTITY, _places[index])
+			mesh.show()
+		elif index >= count and index < _count:
+			if at_once:
+				mesh.hide()
+			else:
+				_fall(mesh)
+	_count = mini(count, _meshes.size())
+
+
+func standing_count() -> int:
+	return _count
+
+
+## Il reste là où il est tombé, même si le groupe s'enfuit.
+func _fall(mesh: MeshInstance3D) -> void:
+	var place: Transform3D = mesh.global_transform
+	mesh.top_level = true
+	mesh.global_transform = place
+	for parameter: StringName in [&"walk", &"work", &"carry"]:
+		mesh.set_instance_shader_parameter(parameter, 0.0)
+	var tween: Tween = mesh.create_tween()
+	tween.tween_method(func(share: float) -> void:
+		if mesh.top_level:
+			mesh.global_transform = place.rotated_local(Vector3.BACK, share * share * PI / 2.0)
+	, 0.0, 1.0, FALL_TIME)
+	tween.tween_interval(BURIAL_TIME - FALL_TIME)
+	tween.tween_callback(func() -> void: mesh.visible = not mesh.top_level)
+
+
 func is_working() -> bool:
 	return _is_working
 
@@ -122,7 +165,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_set_all(&"walk", _walk)
 	_set_all(&"work", _work)
-	for index: int in _meshes.size():
+	for index: int in _count:
 		var line := Vector3(0.0, 0.0, (index - (_meshes.size() - 1) * 0.5) * WORK_GAP)
 		(_meshes[index] as MeshInstance3D).position = _places[index].lerp(line, _work)
 		(_meshes[index] as MeshInstance3D).set_instance_shader_parameter(
@@ -136,5 +179,5 @@ func _turn(yaw: float, delta: float) -> void:
 
 ## `value` : un entier doit rester un entier, le shader ne le convertit pas.
 func _set_all(parameter: StringName, value: Variant) -> void:
-	for mesh: MeshInstance3D in _meshes:
-		mesh.set_instance_shader_parameter(parameter, value)
+	for index: int in _count:
+		(_meshes[index] as MeshInstance3D).set_instance_shader_parameter(parameter, value)

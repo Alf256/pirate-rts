@@ -84,6 +84,10 @@ func _describe_goods(goods: int, port: Port) -> String:
 
 
 func _describe(settlers: Settlers, port: Port) -> String:
+	if settlers.is_fleeing():
+		if settlers.position != port.position:
+			return "Attaqués : ils courent au port"
+		return "À l'abri : %s" % Countdown.text(settlers.shelter_time)
 	if settlers.is_building() and not settlers.is_travelling():
 		return "%s dans %s" % [
 			_work_name(settlers, port), Countdown.text(settlers.building_time_left)

@@ -5,6 +5,11 @@ extends Node3D
 const SOLDIERS_SCENE: PackedScene = preload("res://game/soldiers/soldiers_node.tscn")
 const LABEL_SCENE: PackedScene = preload("res://game/soldiers/soldiers_label.tscn")
 
+## Le temps que des soldats tombés disparaissent.
+const BURIAL_TIME: float = SoldiersNode.SUNK + 0.5
+## Vol d'une balle jusqu'à un navire.
+const SHOT_TIME: float = 0.15
+
 ## Hauteur des personnages, sous leur étiquette.
 const HEIGHT: float = 2.0
 
@@ -27,14 +32,46 @@ func show_view(view: PlayerView) -> void:
 	for soldiers: Soldiers in view.soldiers.values():
 		if soldiers.is_aboard():
 			continue
-		var height: float = maxf(_ground.call(soldiers.position) as float, 0.0)
-		var place: Vector3 = MapSpace.to_scene(soldiers.position) + Vector3.UP * height
+		var place: Vector3 = _place_at(soldiers.position)
 		var faction: int = view.players[soldiers.owner_id].faction
 		if not _nodes.has(soldiers.id):
 			_add(soldiers, place, faction)
 		_nodes[soldiers.id].show_place(place)
 		_nodes[soldiers.id].show_count(soldiers.count)
 		_labels[soldiers.id].text = Soldiers.describe(soldiers.count, faction)
+
+
+func show_event(event: MatchEvent) -> void:
+	if event.type == LandCombatSystem.FIRED:
+		_show_shots(event)
+	elif event.type == LandCombatSystem.LOST and event.data["kind"] == LandCombatSystem.Kind.SOLDIERS:
+		_show_loss(event)
+
+
+func _show_shots(event: MatchEvent) -> void:
+	var from: Vector2 = event.data["from"]
+	var to: Vector2 = event.data["to"]
+	var node: SoldiersNode = node_for(event.data["soldiers_id"] as int)
+	if node != null:
+		node.fire(to - from)
+	if event.data["at_ship"]:
+		add_child(ImpactEffect.create(to, true, SoldiersNode.SHOT + SHOT_TIME))
+
+
+## La vue ne les contient déjà plus : on montre la chute des derniers.
+func _show_loss(event: MatchEvent) -> void:
+	var node: SoldiersNode = SOLDIERS_SCENE.instantiate()
+	add_child(node)
+	node.position = _place_at(event.data["position"] as Vector2)
+	node.set_faction(event.data["faction"] as int)
+	node.show_place(node.position)
+	node.show_count(event.data["count"] as int, true)
+	node.show_count(0)
+	get_tree().create_timer(BURIAL_TIME).timeout.connect(node.queue_free)
+
+
+func _place_at(point: Vector2) -> Vector3:
+	return MapSpace.to_scene(point) + Vector3.UP * maxf(_ground.call(point) as float, 0.0)
 
 
 ## Null s'ils sont à bord ou hors de vue.

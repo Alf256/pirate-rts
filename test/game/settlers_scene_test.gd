@@ -113,6 +113,19 @@ func test_the_load_on_their_back_is_what_they_bring_home() -> void:
 		assert_float(figure.get_instance_shader_parameter(&"carry")).is_equal(0.0)
 
 
+func test_a_fallen_settler_stays_where_it_fell() -> void:
+	var node: SettlersNode = _settlers_node()
+	var last: MeshInstance3D = _figures(node)[3]
+	var place: Vector3 = last.global_position
+	node.show_count(3)
+	assert_int(node.standing_count()).is_equal(3)
+	node.position += Vector3(30, 0, 0)
+	assert_vector(last.global_position).is_equal_approx(place, Vector3.ONE * 0.01)
+	node.show_count(4)
+	assert_bool(last.top_level).is_false()
+	assert_bool(last.visible).is_true()
+
+
 func _settlers_node() -> SettlersNode:
 	var node: SettlersNode = auto_free(SettlersDisplay.SETTLERS_SCENE.instantiate())
 	add_child(node)
