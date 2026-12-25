@@ -404,6 +404,15 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Le navire capturé rejoint la flotte pirate avec sa coque actuelle et son explorateur. Chaque cargaison est convertie en points.
 - Flotte pirate pleine : les points sont marqués et le navire est sabordé. Les points comptent d'abord : s'ils ouvrent un palier, le navire est gardé.
 
+### Navire amiral et radeau
+
+- Le premier navire d'un joueur est son **navire amiral** : frégate, galion ou brigantin selon son camp. Tous le reconnaissent à sa couronne et à sa grande flamme.
+- Il ne quitte jamais la partie. Coulé ou abordé, il devient un **radeau** au même endroit et garde sa place dans la flotte.
+- Il perd sa cargaison, les soldats à bord et ses modules. Il garde son nom, son expérience, son niveau et son explorateur.
+- Abordé, il rapporte les mêmes points qu'un autre navire, mais ne change pas de camp.
+- Le radeau avance de 5 unités par seconde, sans effet du niveau. Navires, ports et soldats ne peuvent pas l'attaquer. Il ne tire pas, n'aborde pas, n'a pas de capacité et ne porte ni cargaison ni soldats. Avec un explorateur, il peut fonder un port.
+- À moins de 55 unités d'un de ses ports, il se reconstruit : 60 secondes pour 3 bois et 1 pierre, payés à l'ordre. Sans payer, il se reconstruit aussi, en 240 secondes : un joueur ruiné n'est jamais bloqué. Loin d'un port, le travail attend sans rien perdre. Ces durées sont divisées par 3 dans une partie d'essai.
+
 ### Navire de secours
 
 - Un joueur sans aucun navire en reçoit un d'Europe, avec un explorateur.

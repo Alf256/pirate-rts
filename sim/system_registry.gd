@@ -28,6 +28,7 @@ static func create_all() -> Array[GameSystem]:
 		CollisionSystem.new(),
 		WakeSystem.new(),
 		RepairSystem.new(),
+		FlagshipSystem.new(),
 		WideShotSystem.new(),
 		LongShotSystem.new(),
 		PortCannonSystem.new(),

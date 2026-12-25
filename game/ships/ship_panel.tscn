@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://game/ships/ship_panel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_name_editor.tscn" id="2"]
 [ext_resource type="Script" path="res://game/control_bar/goods_counts.gd" id="3"]
 [ext_resource type="PackedScene" path="res://game/control_bar/action_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/ships/module_choice.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://assets/hud/flagship.svg" id="6"]
 
 [node name="ShipPanel" type="MarginContainer"]
 visible = false
@@ -24,6 +25,19 @@ size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Flagship" type="TextureRect" parent="Details/Portrait"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 0
+offset_left = -4.0
+offset_top = -6.0
+offset_right = 20.0
+offset_bottom = 18.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Texts" type="VBoxContainer" parent="Details"]
 custom_minimum_size = Vector2(250, 0)

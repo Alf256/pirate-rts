@@ -31,7 +31,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
-		if ship.is_protected:
+		if ship.is_out_of_combat():
 			continue
 		ship.cancel_orders()
 		ship.attack_target_id = order.target_id
@@ -42,7 +42,7 @@ func tick(state: Match, _delta: float) -> void:
 		if ship.attack_target_id == 0:
 			continue
 		var target: Ship = state.ships.get(ship.attack_target_id)
-		if target == null or target.owner_id == ship.owner_id:
+		if target == null or target.owner_id == ship.owner_id or target.is_out_of_combat():
 			ship.attack_target_id = 0
 			ship.has_destination = false
 			continue

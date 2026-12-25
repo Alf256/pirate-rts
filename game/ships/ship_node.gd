@@ -27,9 +27,15 @@ const GALE_BEAT: float = 1.7
 const GALE_EASE: float = 1.2
 
 var _samples: Array[Sample] = []
+## Place du fanion de l'explorateur sur un radeau, dans les unités du modèle.
+const RAFT_FLAG: Vector3 = Vector3(-2.4, 0.5, -0.8)
+## Un radeau est bas : son état s'écrit plus près de lui, en pixels du texte.
+const RAFT_LABEL_DROP: float = -230.0
+
 var _goods := GoodsIcon.new(16.0, 4.0)
 var _model: Node3D
 var _fittings: ShipFittings
+var _pennant: FlagshipPennant
 var _shown_time: float = 0.0
 ## Avancée du balancement. Le départ au hasard évite que deux navires se balancent ensemble.
 var _swing: float = randf() * TAU
@@ -48,6 +54,8 @@ var _wanted_gale: float = 0.0
 @onready var _repair_label: Label3D = $RepairLabel
 @onready var _rescue_label: Label3D = $RescueLabel
 @onready var _ability_label: Label3D = $AbilityLabel
+@onready var _flagship_icon: Sprite3D = $FlagshipIcon
+@onready var _explorer_place: Vector3 = _explorer.position
 @onready var _soldiers_label: Label3D = $SoldiersLabel
 
 
@@ -57,7 +65,7 @@ func _ready() -> void:
 		part.transform = part.transform.scaled(Vector3.ONE * ModelScale.SHIP)
 	SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
-		_ability_label, _soldiers_label,
+		_ability_label, _soldiers_label, _flagship_icon,
 	], MODEL_HEIGHT)
 	SignScale.follow(_cargo, [_goods], MODEL_HEIGHT)
 	SignScale.follow(self, [_hold_label], MODEL_HEIGHT)
@@ -66,6 +74,8 @@ func _ready() -> void:
 func set_look(type: int, faction: int) -> void:
 	if _model != null:
 		_model.queue_free()
+	_pennant = null
+	_explorer.position = _explorer_place
 	_model = FactionModels.create(FactionModels.ship_scene(type, faction))
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
@@ -77,6 +87,27 @@ func set_look(type: int, faction: int) -> void:
 
 func show_modules(modules: Array[int]) -> void:
 	_fittings.show_modules(modules)
+
+
+## À la place de `set_look`, tant que le navire amiral est un radeau.
+func set_raft_look() -> void:
+	if _model != null:
+		_model.queue_free()
+	_pennant = null
+	_model = RaftModel.new()
+	_model.scale = Vector3.ONE * ModelScale.SHIP
+	add_child(_model)
+	_fittings = ShipFittings.new()
+	_model.add_child(_fittings)
+	_explorer.position = RAFT_FLAG * ModelScale.SHIP
+
+
+## Une couronne près de la barre de coque, et une grande flamme au mât.
+func show_flagship(ship: Ship, faction: int) -> void:
+	_flagship_icon.visible = ship.is_flagship
+	if ship.is_flagship and not ship.is_raft and _pennant == null:
+		_pennant = FlagshipPennant.create(faction, FlagshipPennant.MASTS[ship.type])
+		_model.add_child(_pennant)
 
 
 func show_name(ship_name: String) -> void:
@@ -109,11 +140,16 @@ func show_repair(is_repairing: bool) -> void:
 	_repair_label.visible = is_repairing
 
 
-## Protégé : inutile de l'attaquer. Ensuite, le texte rappelle que sa capture ne
+## Ce qui rend ce navire intouchable, ou son passé. Protégé : inutile de l'attaquer. Ensuite, le texte rappelle que sa capture ne
 ## rapporte rien.
 func show_rescue(ship: Ship) -> void:
-	_rescue_label.visible = ship.is_rescue
+	_rescue_label.visible = ship.is_rescue or ship.is_raft
 	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
+	_rescue_label.offset.y = RAFT_LABEL_DROP if ship.is_raft else 0.0
+	if ship.is_raft:
+		_rescue_label.text = "Radeau"
+		if ship.rebuild_progress > 0.0:
+			_rescue_label.text += "  ·  %d %%" % floori(ship.rebuild_progress * 100.0)
 
 
 ## Soldats à bord, ou rien.

@@ -33,6 +33,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	for ship_id: int in order.ship_ids:
 		if state.ships[ship_id].has_room(state.balance):
 			return ""
+	if state.ships[order.ship_ids[0]].is_raft:
+		return "Un radeau ne transporte pas de cargaison"
 	return "La cale est pleine"
 
 

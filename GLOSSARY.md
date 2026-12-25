@@ -90,6 +90,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
+| Navire amiral | `Flagship` | Premier navire d'un joueur ; il devient un radeau au lieu de disparaître |
+| Radeau | `Raft` | Ce qui reste du navire amiral jusqu'à sa reconstruction (`rebuild`) dans un port ; personne ne peut l'attaquer |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
 | Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie, sans effet sur les règles |

@@ -27,7 +27,7 @@ func rejection_for(state: Match, _player_id: int, order: Order) -> String:
 		return refusal
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
-		if not ship.is_protected and _is_ready(ship, ship.is_larboard_of(order.target)):
+		if not ship.is_out_of_combat() and _is_ready(ship, ship.is_larboard_of(order.target)):
 			return ""
 	return "Tir large en recharge de ce côté"
 
@@ -36,7 +36,7 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
 		var to_larboard: bool = ship.is_larboard_of(order.target)
-		if not ship.is_protected and _is_ready(ship, to_larboard):
+		if not ship.is_out_of_combat() and _is_ready(ship, to_larboard):
 			_fire(state, ship, to_larboard)
 
 
@@ -44,7 +44,7 @@ func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
 		ship.larboard_reload = maxf(ship.larboard_reload - delta, 0.0)
 		ship.starboard_reload = maxf(ship.starboard_reload - delta, 0.0)
-		if ship.is_protected or not _defends_itself(state, ship):
+		if ship.is_out_of_combat() or not _defends_itself(state, ship):
 			continue
 		for to_larboard: bool in [true, false]:
 			if _is_ready(ship, to_larboard) and not _targets(state, ship, to_larboard).is_empty():
@@ -97,6 +97,6 @@ func _targets(state: Match, ship: Ship, to_larboard: bool) -> Array[Ship]:
 
 ## Vrai si un tir de ce joueur touche ce navire. Un navire qu'il capture est épargné.
 static func can_be_hit(state: Match, shooter_owner_id: int, target: Ship) -> bool:
-	if target.owner_id == shooter_owner_id or target.is_protected:
+	if target.owner_id == shooter_owner_id or target.is_out_of_combat():
 		return false
 	return not BoardingSystem.is_spared_by(state, shooter_owner_id, target)
