@@ -6,6 +6,9 @@ extends Node3D
 signal ground_taken(center: Vector2, radius: float)
 
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
+## De trois quarts face à la caméra : c'est à son portail, ou à son crâne, qu'on reconnaît
+## une caserne.
+const BARRACKS_YAW: float = -0.6
 
 var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
@@ -100,9 +103,11 @@ func _show_construction(node: PortNode, port: Port, is_awaited: bool) -> void:
 		ground_taken.emit(MapSpace.to_map(node.slip().global_position), ShipSlip.HALF_LENGTH)
 
 
-## Orientation d'un bâtiment : celle de son port, sauf un chantier naval, tourné
-## vers l'eau la plus proche.
+## Orientation d'un bâtiment : celle de son port, sauf un chantier naval, tourné vers l'eau
+## la plus proche, et une caserne, tournée vers le joueur.
 static func building_yaw(map: SeaMap, port: Vector2, building: int, place: Vector2) -> float:
+	if Building.is_barracks(building):
+		return BARRACKS_YAW
 	var direction: Vector2 = map.seaward(place if building == Building.SHIPYARD else port)
 	return MapSpace.to_yaw(direction.angle())
 

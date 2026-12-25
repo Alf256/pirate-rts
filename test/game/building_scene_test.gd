@@ -77,6 +77,16 @@ func test_every_faction_has_its_own_buildings() -> void:
 
 
 ## L'effet se lit avant de payer.
+func test_a_barracks_shows_its_front_wherever_the_shore_is() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for port: Vector2 in map.start_ports:
+		for barracks: int in Building.BARRACKS.values():
+			var yaw: float = PortDisplay.building_yaw(map, port, barracks, port + PLACE)
+			var front: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, yaw)
+			var to_camera := Vector3(MatchCamera.OFFSET.x, 0.0, MatchCamera.OFFSET.z).normalized()
+			assert_float(front.dot(to_camera)).is_greater(0.9)
+
+
 func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:
 	var effects: Dictionary[int, String] = {
 		Building.FUR_HOUSE: "20 points de plus pour chaque fourrure",
