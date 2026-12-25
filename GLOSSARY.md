@@ -95,7 +95,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
 | Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
-| Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue |
+| Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |
+| Exploration | `Exploration` | Ce qu'un joueur a déjà vu de la carte, dessiné à l'encre une fois hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |
 | Ordre | `Order` | Demande d'un joueur, validée par l'hôte |
 | Simulation | `Simulation` | Les règles et l'état de la partie, sans affichage |

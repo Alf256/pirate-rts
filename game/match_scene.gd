@@ -72,7 +72,7 @@ func _ready() -> void:
 	_placement.visibility_changed.connect(
 		func() -> void: _control_bar.set_placing(_placement.visible)
 	)
-	_fog.setup(_fleet)
+	_fog.setup(_fleet, _map.bounds, _map_display.shore)
 	_control_bar.minimap.setup(_map, _camera, _fog)
 	_alert.setup(_camera, _score, _control_bar.minimap)
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
@@ -155,6 +155,8 @@ func _on_view_received(view: PlayerView) -> void:
 	_wake_trails.show_view(view)
 	_storms.show_view(view)
 	_fog.show_view(view)
+	_ports.show_known(_fog.is_known)
+	_port_sites.show_known(_fog.is_known)
 	_settlers_selection.show_view(view)
 	_placement.show_view(view)
 	_control_bar.show_view(view)

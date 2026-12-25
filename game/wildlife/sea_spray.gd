@@ -27,6 +27,8 @@ class Burst:
 func _init(most: int) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
+	# Sur la mer peinte, mais sous le brouillard.
+	material.render_priority = -105
 	material.set_shader_parameter(&"foam_map", FOAM)
 	material_override = material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

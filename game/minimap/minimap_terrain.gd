@@ -1,7 +1,7 @@
 class_name MinimapTerrain
 extends Control
-## Mer et îles de la minimap, assombries là où le joueur ne voit pas. Redessinées
-## seulement au départ ; le voile suit les navires par son shader.
+## Mer et îles de la minimap, sous la même carte au trésor que la partie. Redessinées
+## seulement au départ ; le brouillard suit les navires par son shader.
 
 const SEA_COLOR: Color = Color("2391a6")
 const BEACH_COLOR: Color = Color("ecd49a")
@@ -27,9 +27,8 @@ func show_map(map: SeaMap, from_map: Transform2D) -> void:
 	queue_redraw()
 
 
-## Position et portée de vue de chaque navire et port du joueur.
-func show_seen(sources: PackedVector3Array) -> void:
-	FogDisplay.show_sources(material as ShaderMaterial, sources)
+func show_seen(fog: FogDisplay) -> void:
+	fog.show_on(material as ShaderMaterial)
 
 
 func _draw() -> void:
