@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -78,7 +78,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 ### Soldats
 
 - Chaque camp a une seule sorte d'unité terrestre : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. Une unité compte 6 soldats et agit d'un bloc. 2 unités au maximum par joueur.
-- Tout port recrute l'unité de son camp contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce port.
+- Une caserne recrute l'unité du camp de son propriétaire contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce bâtiment. Un port sans caserne ne recrute pas.
 - Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 5 unités par seconde. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
 - Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
@@ -88,6 +88,22 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Chaque unité se reconnaît à sa tenue : casaque bleue à croix blanche et chapeau à plume, morion et cuirasse, manteaux et foulards dépareillés. Une troupe marche au pas et tire ensemble, des boucaniers non.
 - Un soldat perdu tombe sur place ; son corps reste quelques secondes, puis disparaît. C'est un décor.
 - Les soldats d'un joueur absent s'arrêtent, mais se défendent.
+
+### Caserne
+
+Une par port, 3 bois et 2 pierres, trois niveaux. Chaque camp a la sienne, avec une petite fonction.
+
+| Caserne | Camp | Fonction aux niveaux 1, 2 et 3 |
+| --- | --- | --- |
+| Hôtel des mousquetaires | Français | Une recrue commence avec 2, 3 et 4 points d'expérience |
+| Presidio | Espagnols | Les renforts arrivent 2, 2,5 et 3 fois plus vite |
+| Repaire | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2 et 3 d'avance |
+
+- Recruter, changer d'arme et recevoir des renforts se font à la caserne.
+- Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec le prix ou la raison du refus. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
+- Repaire : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quel repaire du joueur, et seul lui la voit.
+- Dans un port pris, le nouveau propriétaire recrute les unités de son camp et garde la fonction du bâtiment. Il ne peut pas bâtir une deuxième caserne à côté.
+- Détruite, la caserne arrête le recrutement et les renforts. Un soldat déjà payé arrive dès que l'unité retrouve une caserne.
 
 ### Combat terrestre
 
@@ -107,7 +123,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Des soldats peuvent viser et couler un navire à portée du rivage, sauf un navire de secours protégé ou un navire que leur camp aborde. Un navire ne tire pas sur des soldats.
 - Des colons touchés lâchent leur travail et leur chargement, et courent à leur port, à 6 unités par seconde. À l'intérieur, rien ne les atteint. Ils y restent 20 secondes, puis repartent au complet. Un chantier commencé les attend.
 - Une unité de colons perdue est remplacée gratuitement après 2 minutes. Son chantier en cours est perdu.
-- Renforts : le bouton du panneau envoie l'unité à son port le plus proche. À moins de 30 unités de ce port, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
+- Renforts : le bouton du panneau envoie l'unité à sa caserne la plus proche. À moins de 30 unités d'elle, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
 - Un joueur attaqué hors de son écran est prévenu : une annonce, un cercle rouge sur la minimap, et Espace pour y aller. Au plus une alerte toutes les 20 secondes au même endroit. Elle dit où il est touché, pas d'où l'on tire.
 
 ### Armes et niveaux des soldats
@@ -122,7 +138,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Sabre | Pirates | 5 | 2 s | 0,18 | 0,5 et rien | 6,5 |
 
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
-- Changer d'arme : un bouton du panneau, à moins de 30 unités d'un de ses ports. Le prix, affiché, se paie à chaque changement : 1 bois et 1 poudre noire pour une arme à feu, 1 pierre et 1 poudre noire pour des grenades, 1 bois et 1 pierre pour une lame. L'unité attend ensuite le temps d'une attaque.
+- Changer d'arme : un bouton du panneau ou du menu de la caserne, à moins de 30 unités d'une de ses casernes. Le prix, affiché, se paie à chaque changement : 1 bois et 1 poudre noire pour une arme à feu, 1 pierre et 1 poudre noire pour des grenades, 1 bois et 1 pierre pour une lame. L'unité attend ensuite le temps d'une attaque.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Les colons n'en rapportent pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
@@ -152,12 +168,22 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 
 ### Abattage
 
-- Chaque arbre de la carte se récolte et disparaît pour toujours, chez tous les joueurs. La forêt n'a pas de point de récolte : c'est en choisissant les arbres que le joueur dégage le terrain qu'il veut.
+- Chaque arbre de la carte se récolte et disparaît chez tous les joueurs, puis repousse. La forêt n'a pas de point de récolte : c'est en choisissant les arbres que le joueur dégage le terrain qu'il veut.
 - Un clic droit sur un arbre y envoie l'unité choisie. Elle abat cet arbre et les 3 plus proches, un par colon, puis rapporte 1 bois au port. Un arbre demande 25 secondes au niveau 1, à quoi s'ajoute la marche : abattre près du port va plus vite.
 - Elle continue ensuite avec les arbres voisins, jusqu'à un nouvel ordre. Deux unités n'abattent jamais le même arbre.
 - Les arbres sont à la même portée que les gisements, et les colons ne traversent pas la mer.
 - Un ordre d'abattage s'exécute même si le stock de bois est plein : le bois en trop est perdu. Ensuite, l'unité attend une place comme pour les autres ressources.
 - Les rochers, les buissons et l'herbe ne donnent rien.
+
+### Repousse et gibier
+
+- Un arbre repousse au même endroit 8 minutes après sa coupe, au même moment pour tous : on voit une pousse, un jeune arbre, puis l'arbre, à intervalles égaux. Seul l'arbre entier se récolte et empêche de bâtir.
+- Rien ne repousse à moins de 12 unités d'un port, d'un bâtiment, d'un chantier ou d'une exploitation : une pousse déjà là disparaît. Si le bâtiment est détruit, la forêt reprend sa place.
+- Un arbre attend que les colons et les soldats posés à sa place soient partis.
+- Une forêt rasée d'un coup repousse par morceaux, 150 arbres par seconde au plus.
+- Un gisement de gibier a 6 animaux. Chaque cargaison de fourrures en prend un, quand les colons repartent du gisement. Il revient après 5 minutes. S'il n'en reste plus, les colons attendent au port.
+- Le nombre d'animaux affichés est ce qui reste à prendre. Un joueur le connaît autour de ses ports et là où il voit ; ailleurs, il garde ce qu'il a vu en dernier.
+- Dans une partie d'essai, ces durées sont divisées par 3, et le terrain dégagé au départ autour des ports le reste.
 
 ### Bâtiments
 
@@ -245,7 +271,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 
 ### Gisements
 
-- Les gisements sont fixes et inépuisables. Ils se découvrent en explorant la carte.
+- Les gisements sont fixes et inépuisables, sauf le gibier, qui met du temps à revenir. Ils se découvrent en explorant la carte.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent bâtir l'exploitation avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.
@@ -406,6 +432,15 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Le navire capturé rejoint la flotte pirate avec sa coque actuelle et son explorateur. Chaque cargaison est convertie en points.
 - Flotte pirate pleine : les points sont marqués et le navire est sabordé. Les points comptent d'abord : s'ils ouvrent un palier, le navire est gardé.
 
+### Navire amiral et radeau
+
+- Le premier navire d'un joueur est son **navire amiral** : frégate, galion ou brigantin selon son camp. Tous le reconnaissent à sa couronne et à sa grande flamme.
+- Il ne quitte jamais la partie. Coulé ou abordé, il devient un **radeau** au même endroit et garde sa place dans la flotte.
+- Il perd sa cargaison, les soldats à bord et ses modules. Il garde son nom, son expérience, son niveau et son explorateur.
+- Abordé, il rapporte les mêmes points qu'un autre navire, mais ne change pas de camp.
+- Le radeau avance de 5 unités par seconde, sans effet du niveau. Navires, ports et soldats ne peuvent pas l'attaquer. Il ne tire pas, n'aborde pas, n'a pas de capacité et ne porte ni cargaison ni soldats. Avec un explorateur, il peut fonder un port.
+- À moins de 55 unités d'un de ses ports, il se reconstruit : 60 secondes pour 3 bois et 1 pierre, payés à l'ordre. Sans payer, il se reconstruit aussi, en 240 secondes : un joueur ruiné n'est jamais bloqué. Loin d'un port, le travail attend sans rien perdre. Ces durées sont divisées par 3 dans une partie d'essai.
+
 ### Navire de secours
 
 - Un joueur sans aucun navire en reçoit un d'Europe, avec un explorateur.
@@ -429,6 +464,15 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Des rides en V montrent le sens de la marche, et la trace pâlit en vieillissant.
 - Un joueur ne reçoit que les morceaux à portée de vue de ses navires et de ses ports. Ils ne disent ni quel navire les a laissés, ni à qui il est, ni où il se trouve maintenant.
 - Une tempête efface les traces qu'elle recouvre.
+
+### Vent
+
+- Un seul vent souffle sur toute la carte, le même pour tous. L'hôte le calcule.
+- Il change de cap toutes les 90 secondes, en tournant peu à peu pendant 15 secondes, de 45 à 144 degrés d'un côté ou de l'autre. Ces durées sont divisées par 3 dans une partie d'essai.
+- Un navire va 25 % plus vite vent arrière et 25 % moins vite vent de face. Entre les deux, l'effet suit l'angle ; vent de travers, il est nul.
+- L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau, modules et capacité. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
+- Une rose des vents, dans le coin de la minimap et tournée comme elle, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
+- Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.
 
 ### Tempêtes
 
@@ -490,7 +534,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 ## Hors périmètre
 
-Anglais, parties à plus de 3 joueurs, vent, plusieurs cartes, attaque des ports, alliances, adversaires contrôlés par l'ordinateur, relais internet, modèles 3D finaux, musique et sons définitifs.
+Anglais, parties à plus de 3 joueurs, plusieurs cartes, attaque des ports, alliances, adversaires contrôlés par l'ordinateur, relais internet, modèles 3D finaux, musique et sons définitifs.
 
 ## Précisions ajoutées à la rédaction
 

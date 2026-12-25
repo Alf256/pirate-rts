@@ -13,11 +13,11 @@ var _simulation: Simulation
 func before_test() -> void:
 	_balance = Balance.new()
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
-	_simulation = Simulation.new(MatchConfig.create(
+	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.SPANISH, Faction.PIRATE],
 		[Vector2.ZERO, Vector2(0, 300), Vector2(0, 600)], 1000, SeaMap.open_sea(),
 		[Vector2(-900, 0), Vector2(-900, 300), Vector2(-900, 600)]
-	), _balance)
+	), _balance))
 
 
 func test_each_faction_starts_with_and_builds_its_own_type() -> void:

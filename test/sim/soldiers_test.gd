@@ -25,9 +25,14 @@ func before_test() -> void:
 		FACTIONS, _map.start_positions, 1000, _map, _map.start_ports
 	), _balance)
 	_state = _simulation._state
+	for port: Port in _state.ports.values():
+		port.add_building(
+			Building.BARRACKS[_state.players[port.owner_id].faction],
+			_state.land.nearest_walkable(port.position, _balance.port_radius + 20.0)
+		)
 
 
-func test_a_port_recruits_the_unit_of_its_side_for_food_and_gunpowder() -> void:
+func test_a_barracks_recruits_the_unit_of_its_side_for_food_and_gunpowder() -> void:
 	for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
 		var port: Port = _port(player_id)
 		port.stockpile = {Goods.FOOD: 2}

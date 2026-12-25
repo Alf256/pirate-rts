@@ -59,6 +59,25 @@ func test_a_felled_tree_disappears_and_the_others_stay() -> void:
 			assert_int(plants.multimesh.visible_instance_count).is_equal(ranks.size())
 
 
+func test_a_felled_tree_grows_back_in_three_sizes_at_its_place() -> void:
+	var map: SeaMap = _map_with([])
+	var vegetation: Vegetation = _grow(map)[0]
+	var before: Array[int] = _standing(vegetation)
+	var tree: int = before[5]
+	vegetation.fell(tree, false)
+	for size: float in [0.2, 0.5, 1.0]:
+		var place: Transform3D = map.forest().place_of(tree).scaled_local(Vector3.ONE * size)
+		assert_bool(vegetation.grow_back(tree, place)).is_true()
+		assert_array(_standing(vegetation)).contains_exactly_in_any_order(before)
+		for plants: MultiMeshInstance3D in vegetation._trees:
+			var index: int = vegetation._trees[plants].find(tree)
+			if index >= 0:
+				assert_int(plants.multimesh.visible_instance_count).is_equal(
+					plants.multimesh.instance_count
+				)
+	assert_bool(vegetation.grow_back(map.forest().size(), Transform3D.IDENTITY)).is_false()
+
+
 func test_passing_settlers_push_plants_aside_but_never_a_tree() -> void:
 	var vegetation: Vegetation = _grow(_map_with([]))[0]
 	var trees: Array[int] = _standing(vegetation)

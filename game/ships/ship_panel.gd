@@ -7,6 +7,7 @@ signal order_given(order: Order)
 const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
 const CARDS_PER_LINE: int = 5
 const REPAIR_ICON: Texture2D = preload("res://assets/hud/ship.png")
+const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
 ## Écart compris.
 const CARD_WIDTH: float = 123.0
 
@@ -17,6 +18,7 @@ var _selected: Array[int] = []
 @onready var _details: HBoxContainer = %Details
 @onready var _portrait: TextureRect = %Portrait
 @onready var _name_editor: ShipNameEditor = %ShipNameEditor
+@onready var _flagship: TextureRect = %Flagship
 @onready var _level: Label = %Level
 @onready var _hull: ProgressBar = %Hull
 @onready var _hull_text: Label = %HullText
@@ -62,18 +64,27 @@ func _refresh() -> void:
 
 
 func _show_details(ship: Ship) -> void:
-	_portrait.texture = Portraits.ship(ship.type, _view.players[ship.owner_id].faction)
+	_portrait.texture = (
+		RAFT_ICON if ship.is_raft
+		else Portraits.ship(ship.type, _view.players[ship.owner_id].faction)
+	)
+	_flagship.visible = ship.is_flagship
 	_level.text = _describe_level(ship)
 	var max_hull: float = _balance.max_hull_of(ship)
 	_hull.value = ship.hull / max_hull
 	_hull_text.text = "Coque %d/%d" % [ceili(ship.hull), roundi(max_hull)]
+	if ship.is_raft:
+		_hull.value = ship.rebuild_progress
+		_hull_text.text = "Reconstruction %d %%" % floori(ship.rebuild_progress * 100.0)
 	var aboard: Dictionary[int, String] = {}
 	for goods: int in ship.hold:
 		var count: int = ship.hold.count(goods)
 		aboard[goods] = GoodsNames.NAMES[goods] + (" ×%d" % count if count > 1 else "")
 	_hold.show_counts(aboard)
 	var lines: PackedStringArray = []
-	if not ship.has_cargo:
+	if ship.is_raft:
+		lines.append("Intouchable, sans canons ni cale")
+	elif not ship.has_cargo:
 		lines.append("Cale vide")
 	if ship.has_explorer:
 		lines.append("Explorateur à bord")
@@ -87,9 +98,30 @@ func _show_details(ship: Ship) -> void:
 			UniqueBuilding.boarding_speed(_balance, ship) * 100.0
 		))
 	_hold_text.text = "  ·  ".join(lines)
-	_repair.show_action(_repair_action(ship))
+	_repair.show_action(_rebuild_action(ship) if ship.is_raft else _repair_action(ship))
 	_module_choice.show_ship(ship, _view)
 	_modules.text = _describe_modules(ship)
+
+
+func _rebuild_action(ship: Ship) -> BarAction:
+	var action := BarAction.create(
+		FlagshipSystem.REBUILD, "Reconstruire", REPAIR_ICON,
+		(
+			"Ton navire amiral revient en %d s, avec son nom et son niveau mais sans ses modules.\n"
+			+ "Sans payer, il se reconstruit aussi près d'un port, en %d s."
+		) % [
+			roundi(_balance.flagship_rebuild_time), roundi(_balance.flagship_free_rebuild_time)
+		],
+		FlagshipSystem.rebuild_order(ship.id)
+	)
+	if ship.is_rebuild_paid:
+		action.note = "payé"
+		action.refusal = "Laisse le radeau près d'un port"
+		return action
+	action.ask_price(_balance.flagship_rebuild_cost, _view)
+	if ModuleSystem.port_near(_balance, ship, _view.own_ports()) == null:
+		action.refusal = "Amène le radeau près d'un de tes ports"
+	return action
 
 
 ## Le prix est celui d'une remise à neuf, mais il se paie au fur et à mesure.
@@ -129,14 +161,21 @@ func _show_cards(ships: Array[Ship]) -> void:
 
 
 func _describe_level(ship: Ship) -> String:
+	var kind: String = ShipType.NAMES[ship.type]
+	if ship.is_flagship:
+		kind = "Radeau" if ship.is_raft else "%s amiral%s" % [
+			kind, "e" if ship.type == ShipType.FRIGATE else ""
+		]
 	if ship.level > _balance.ship_level_experience.size():
-		return "%s  ·  Niveau %d (maximum)" % [ShipType.NAMES[ship.type], ship.level]
+		return "%s  ·  Niveau %d (maximum)" % [kind, ship.level]
 	return "%s  ·  Niveau %d  ·  expérience %d/%d" % [
-		ShipType.NAMES[ship.type], ship.level, ship.experience, _balance.ship_level_experience[ship.level - 1]
+		kind, ship.level, ship.experience, _balance.ship_level_experience[ship.level - 1]
 	]
 
 
 func _describe_modules(ship: Ship) -> String:
+	if ship.is_raft:
+		return "Ses modules sont perdus"
 	var parts: Array = ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module])
 	if _module_choice.visible:
 		parts.append("choisis un module")

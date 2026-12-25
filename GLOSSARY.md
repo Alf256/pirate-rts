@@ -27,7 +27,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
 | Soldats | `Soldiers` | Unité terrestre de 6 soldats, une sorte par civilisation : mousquetaires, conquistadors, boucaniers |
-| Arme | `SoldiersWeapon`, `WeaponSystem` | Ce que porte une unité de soldats, deux au choix par camp : mousquet ou grenades, arquebuse ou épée, long fusil ou sabre. Elle en change (`equip`) près d'un port |
+| Caserne | `Barracks` | Bâtiment où l'on recrute, arme et complète les soldats : hôtel des mousquetaires (`MUSKETEERS_HALL`), presidio (`PRESIDIO`) ou repaire (`HIDEOUT`), selon le camp |
+| Arme | `SoldiersWeapon`, `WeaponSystem` | Ce que porte une unité de soldats, deux au choix par camp : mousquet ou grenades, arquebuse ou épée, long fusil ou sabre. Elle en change (`equip`) près d'une caserne |
 | Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |
 | Combat terrestre | `LandCombatSystem` | Tirs des soldats sur des soldats, des colons ou un navire près du rivage |
 | Ennemi à portée | `Foe` | Ce que des soldats peuvent viser : unité, colons ou navire |
@@ -49,12 +50,14 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
-| Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines, dauphins et poissons ; sans effet sur les règles |
+| Faune | `Wildlife` | Troupeaux des gisements de gibier, dont le nombre suit la partie, mouettes, baleines, dauphins et poissons, qui sont du décor |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord |
 | Ressource | `Goods` | Donnée par les îles (`NATURAL`) : `WOOD` (bois), `FOOD` (nourriture), `STONE` (pierre), `GOLD` (or), `FURS` (fourrures), `SPICES` (épices) ; ou fabriquée au port : `RUM` (rhum), `CLOTH` (toile), `GUNPOWDER` (poudre noire). `EXPORTED` : celles que l'Europe achète |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
+| Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
+| Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |
 | Paysage | `Landscape` | Palmeraie (`PALMS`), forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
 | Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |
 | Végétation | `Vegetation` | Arbres, plantes et rochers affichés |
@@ -72,6 +75,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
+| Vent | `Wind` | Souffle commun à toute la carte, qui tourne régulièrement ; il accélère ou ralentit les navires |
 | Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
 | Force d'une tempête | `strength` | De 0 à 1 : elle fixe la taille et le ralentissement |
 | Vent de tempête | `StormWind`, `gale` | Ce qui plie voiles, palmiers et passants pendant une tempête ; un décor, qui ne ralentit rien |
@@ -89,6 +93,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
+| Navire amiral | `Flagship` | Premier navire d'un joueur ; il devient un radeau au lieu de disparaître |
+| Radeau | `Raft` | Ce qui reste du navire amiral jusqu'à sa reconstruction (`rebuild`) dans un port ; personne ne peut l'attaquer |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
 | Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie, sans effet sur les règles |

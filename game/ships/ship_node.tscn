@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://game/ships/ship_node.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/ships/hull_bar.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://game/ships/wake.tscn" id="wake"]
 [ext_resource type="PackedScene" path="res://game/ports/crates.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/ships/explorer_flag.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hud/flagship.svg" id="flagship"]
 
 [node name="ShipNode" type="Node3D"]
 script = ExtResource("1")
@@ -100,3 +101,12 @@ modulate = Color(1, 0.86, 0.4, 1)
 text = "Niv. 2"
 font_size = 40
 outline_size = 12
+
+[node name="FlagshipIcon" type="Sprite3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, 0)
+pixel_size = 0.045
+offset = Vector2(0, -75)
+billboard = 1
+no_depth_test = true
+texture = ExtResource("flagship")

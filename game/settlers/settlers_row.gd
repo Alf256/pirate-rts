@@ -6,6 +6,11 @@ signal chosen(goods: int)
 signal picked
 
 const NOT_CHOSEN: Color = Color(1.0, 1.0, 1.0, 0.4)
+## Ce qui manque quand des colons attendent malgré une place dans le stock.
+const REGROWING: Dictionary[int, String] = {
+	Goods.WOOD: "les arbres repoussent",
+	Goods.FURS: "attend le gibier",
+}
 const BUTTON_SIZE: Vector2 = Vector2(30, 24)
 
 var _balance := Balance.new()
@@ -43,13 +48,14 @@ func show_name(place: int, settlers: Settlers, is_chosen: bool) -> void:
 	_name.set_pressed_no_signal(is_chosen)
 
 
-func show_settlers(settlers: Settlers, port: Port) -> void:
+## `has_room` : le stock a une place pour ce qu'elle doit rapporter.
+func show_settlers(settlers: Settlers, port: Port, has_room: bool = false) -> void:
 	for goods: int in _buttons:
 		_buttons[goods].visible = goods in port.harvestable
 		_buttons[goods].set_pressed_no_signal(goods == settlers.goods)
 		_buttons[goods].modulate = Color.WHITE if goods == settlers.goods else NOT_CHOSEN
 		_buttons[goods].tooltip_text = _describe_goods(goods, port)
-	_status.text = _describe(settlers, port)
+	_status.text = _describe(settlers, port, has_room)
 	_status.tooltip_text = _status.text
 
 
@@ -85,7 +91,7 @@ func _describe_goods(goods: int, port: Port) -> String:
 	]
 
 
-func _describe(settlers: Settlers, port: Port) -> String:
+func _describe(settlers: Settlers, port: Port, has_room: bool) -> String:
 	if settlers.is_fleeing():
 		if settlers.position != port.position:
 			return "Attaqués : ils courent au port"
@@ -98,6 +104,8 @@ func _describe(settlers: Settlers, port: Port) -> String:
 		return "Rien à récolter ici"
 	if OpeningSystem.is_wild(port, settlers.goods):
 		return "%s : attend le chantier" % GoodsNames.NAMES[settlers.goods]
+	if not settlers.is_travelling() and has_room and REGROWING.has(settlers.goods):
+		return "%s : %s" % [GoodsNames.NAMES[settlers.goods], REGROWING[settlers.goods]]
 	if not settlers.is_travelling():
 		return "%s : stock plein" % GoodsNames.NAMES[settlers.goods]
 	var text: String = "%s dans %s" % [

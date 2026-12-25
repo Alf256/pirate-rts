@@ -10,13 +10,13 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
-	_simulation = Simulation.new(MatchConfig.create(
+	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE],
 		[Vector2.ZERO, Vector2(6, 0)],
 		_balance.target_score,
 		SeaMap.open_sea(),
 		[Vector2(-900, 0), Vector2(900, 0)]
-	), _balance)
+	), _balance))
 
 
 func test_new_ships_get_distinct_names_of_their_faction() -> void:

@@ -10,7 +10,7 @@ const PATROL_X: float = 420.0
 const PATROL_HEIGHTS: Array[float] = [-60.0, 200.0, 60.0, -200.0]
 
 ## Un marchand imprudent exporte avec son seul navire et ne construit rien avant
-## d'avoir reçu un navire de secours.
+## d'avoir perdu son navire amiral.
 var is_reckless: bool = false
 var unexpected_refusals: Array[String] = []
 
@@ -42,11 +42,29 @@ func play() -> void:
 	for ship: Ship in view.own_ships():
 		if ship.is_protected or ship.founding_site_id != 0:
 			continue
+		if ship.is_raft:
+			_play_raft(ship)
+			continue
 		_equip(ship)
 		if is_merchant:
 			_play_merchant(ship)
 		else:
 			_play_pirate(ship)
+
+
+## Rejoint un port, puis paie dès que possible.
+func _play_raft(ship: Ship) -> void:
+	var ports: Array[Port] = _view().own_ports()
+	if ports.is_empty():
+		if not ship.has_destination:
+			_found(ship)
+	elif ModuleSystem.port_near(_balance, ship, ports) == null:
+		if not ship.has_destination:
+			_submit(MovementSystem.move_order([ship.id], _nearest_port(ship).position))
+	elif not ship.is_rebuild_paid and (
+		Cost.missing(ports, _balance.flagship_rebuild_cost).is_empty()
+	):
+		_submit(FlagshipSystem.rebuild_order(ship.id))
 
 
 ## Un module par niveau, une fois la flotte et les ports servis.
@@ -246,7 +264,7 @@ func _nearest_prey(ship: Ship) -> Ship:
 	var view: PlayerView = _view()
 	var nearest: Ship = null
 	for other: Ship in view.ships.values():
-		if other.owner_id == _player_id or other.is_protected or _is_defended(view, other):
+		if other.owner_id == _player_id or other.is_out_of_combat() or _is_defended(view, other):
 			continue
 		if nearest == null or (
 			ship.position.distance_to(other.position) < ship.position.distance_to(nearest.position)

@@ -55,7 +55,10 @@ func tick(state: Match, delta: float) -> void:
 				settlers.walk_to(port.position, state.balance.settlers_speed * delta)
 			continue
 		settlers.time_left = maxf(settlers.time_left - delta, 0.0)
+		var was_loaded: bool = settlers.carried != Goods.NONE
 		settlers.follow_trip(port.position)
+		if not was_loaded and settlers.carried == Goods.FURS:
+			HuntingSystem.take_animal(state, port)
 		_fell_trees(state, settlers)
 		if settlers.time_left <= TIME_MARGIN:
 			_deliver(state, settlers, port)
@@ -74,6 +77,8 @@ func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
 	if settlers.goods == Goods.WOOD:
 		return _leave_for_trees(state, settlers, port)
 	if settlers.goods not in port.opened:
+		return false
+	if settlers.goods == Goods.FURS and not HuntingSystem.has_game(state, port):
 		return false
 	var deposit: Deposit = state.map.deposit_for(
 		port.position, state.balance.harvest_range, settlers.goods

@@ -76,7 +76,7 @@ func _nearest_enemy(state: Match, port: Port) -> Ship:
 	var nearest_distance: float = state.balance.port_cannon_range
 	for ship: Ship in state.ships.values():
 		var distance: float = port.position.distance_to(ship.position)
-		if ship.owner_id == port.owner_id or ship.is_protected or distance > nearest_distance:
+		if ship.owner_id == port.owner_id or ship.is_out_of_combat() or distance > nearest_distance:
 			continue
 		# Déjà coulé par l'autre canon.
 		if ship.hull <= 0.0:

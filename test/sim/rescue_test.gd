@@ -173,7 +173,7 @@ func _rescue(simulation: Simulation) -> Ship:
 func _simulation(
 	french_ship: Vector2, pirate_ship: Vector2, french_port: Vector2 = Vector2.ZERO
 ) -> Simulation:
-	return Simulation.new(
+	return TestFleet.without_flagships(Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],
 			[french_ship, pirate_ship],
@@ -182,4 +182,4 @@ func _simulation(
 			[french_port, Vector2(0, 900)]
 		),
 		_balance
-	)
+	))

@@ -12,8 +12,8 @@ var bounds: Rect2
 var islands: Array[PackedVector2Array] = []
 ## Emplacements libres au départ, posés sur la côte.
 var port_sites: Array[Vector2] = []
-## Faux sur la mer d'essai : le hasard des tempêtes y fausserait les tests.
-var has_storms: bool = false
+## Faux sur la mer d'essai : le hasard des tempêtes et du vent y fausserait les tests.
+var has_weather: bool = false
 ## Ports de départ, posés sur la côte, et navires de départ, au large de chacun.
 var start_ports: Array[Vector2] = []
 var start_positions: Array[Vector2] = []

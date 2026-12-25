@@ -88,8 +88,8 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		soldiers.target_position = foe.position
 		return
 	soldiers.is_refilling = true
-	if _port_nearby(state, soldiers) == null:
-		SoldiersSystem.send(state, soldiers, _way_to_port(state, soldiers))
+	if _barracks_near(state, soldiers) == null:
+		SoldiersSystem.send(state, soldiers, _way_to_barracks(state, soldiers))
 
 
 func tick(state: Match, delta: float) -> void:
@@ -135,7 +135,7 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 			found.append(Foe.create(Kind.SETTLERS, unit.id, unit.owner_id, unit.position))
 	for ship: Ship in state.ships.values():
 		if (
-			ship.owner_id != player_id and not ship.is_protected and ship.hull > 0.0
+			ship.owner_id != player_id and not ship.is_out_of_combat() and ship.hull > 0.0
 			and not BoardingSystem.is_spared_by(state, player_id, ship)
 		):
 			found.append(Foe.create(Kind.SHIP, ship.id, ship.owner_id, ship.position))
@@ -390,10 +390,10 @@ func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
 		)
 		if not lacking.is_empty():
 			return "Il manque %s" % Cost.text(lacking)
-	if _port_nearby(state, soldiers) == null and (
-		_way_to_port(state, soldiers) == LandNavigation.NOWHERE
+	if _barracks_near(state, soldiers) == null and (
+		_way_to_barracks(state, soldiers) == LandNavigation.NOWHERE
 	):
-		return "Aucun de tes ports n'est accessible à pied"
+		return "Aucune de tes casernes n'est accessible à pied"
 	return ""
 
 
@@ -401,7 +401,7 @@ func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
 func _refill(state: Match, soldiers: Soldiers, delta: float) -> void:
 	if not soldiers.is_refilling or soldiers.has_destination or soldiers.reload > MARGIN:
 		return
-	var port: Port = _port_nearby(state, soldiers)
+	var port: Port = _barracks_near(state, soldiers)
 	if port == null or soldiers.count >= state.balance.soldiers_per_unit:
 		soldiers.is_refilling = false
 		return
@@ -411,7 +411,7 @@ func _refill(state: Match, soldiers: Soldiers, delta: float) -> void:
 			soldiers.is_refilling = false
 			return
 		Cost.take(ports, state.balance.soldiers_refill_cost)
-		soldiers.refill_time_left = state.balance.soldiers_refill_time
+		soldiers.refill_time_left = Barracks.refill_time(state.balance, port)
 	soldiers.refill_time_left -= delta
 	if soldiers.refill_time_left <= MARGIN:
 		soldiers.refill_time_left = 0.0
@@ -419,20 +419,18 @@ func _refill(state: Match, soldiers: Soldiers, delta: float) -> void:
 		soldiers.is_refilling = soldiers.count < state.balance.soldiers_per_unit
 
 
-func _port_nearby(state: Match, soldiers: Soldiers) -> Port:
-	for port: Port in state.ports_of(soldiers.owner_id):
-		if port.position.distance_to(soldiers.position) <= state.balance.soldiers_refill_range:
-			return port
-	return null
+## Port dont la caserne est à portée, ou null.
+func _barracks_near(state: Match, soldiers: Soldiers) -> Port:
+	return Barracks.port_near(state.balance, soldiers, state.ports_of(soldiers.owner_id))
 
 
-## Devant le port le plus proche où l'on va à pied, ou `NOWHERE`.
-func _way_to_port(state: Match, soldiers: Soldiers) -> Vector2:
-	var ports: Array[Port] = state.ports_of(soldiers.owner_id)
+## Devant la caserne la plus proche où l'on va à pied, ou `NOWHERE`.
+func _way_to_barracks(state: Match, soldiers: Soldiers) -> Vector2:
+	var ports: Array[Port] = state.ports_of(soldiers.owner_id).filter(Barracks.is_in)
 	ports.sort_custom(func(a: Port, b: Port) -> bool:
 		return (
-			a.position.distance_squared_to(soldiers.position)
-			< b.position.distance_squared_to(soldiers.position)
+			Barracks.place_of(a).distance_squared_to(soldiers.position)
+			< Barracks.place_of(b).distance_squared_to(soldiers.position)
 		)
 	)
 	for port: Port in ports:

@@ -71,6 +71,17 @@ var ship_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2, Goods.STONE
 ## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
 var trees_per_load: int = 4
 var felling_time: float = 25.0  # Repère
+## Un arbre abattu repousse en trois stades égaux, jamais aussi près de ce qui est bâti.
+var tree_regrowth_time: float = 480.0
+var regrowth_clearance: float = 12.0
+## Une unité posée là retarde l'arbre : distance, et secondes avant de réessayer.
+var regrowth_unit_clearance: float = 2.5  # Repère
+var regrowth_retry_time: float = 10.0  # Repère
+## Arbres qui grandissent au plus en une seconde, pour ne pas ralentir la partie.
+var tree_regrowth_batch: int = 150  # Repère
+## Animaux d'un gisement de gibier, et retour de chaque animal pris.
+var herd_size: int = 6
+var herd_return_time: float = 300.0
 ## Travail et prix pour bâtir l'exploitation d'un gisement. Du bois seulement : tous
 ## les camps en ont à portée, donc personne n'est jamais bloqué.
 var opening_time: float = 45.0  # Repère
@@ -87,6 +98,7 @@ var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # 
 var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
 var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2}  # Repère
+var barracks_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
 var building_range: float = 40.0  # Repère
@@ -108,6 +120,11 @@ var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vit
 var trading_post_fur_points: Array[int] = [20, 30, 40]  # Repère
 var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
 var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
+## Casernes : expérience d'une recrue, vitesse des renforts, puis recrues gratuites que l'on
+## peut garder.
+var musketeers_hall_experience: Array[int] = [2, 3, 4]  # Repère après le niveau 1
+var presidio_refill_speed: Array[float] = [2.0, 2.5, 3.0]  # Repère après le niveau 1
+var hideout_free_recruits: Array[int] = [1, 2, 3]  # Repère après le niveau 1
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
 ## niveau du bâtiment.
 var refining_time: Array[float] = [60.0, 45.0, 30.0]  # Repère
@@ -136,6 +153,9 @@ var house_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
 ]  # Repère
 var refinery_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
+]  # Repère
+var barracks_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
 ]  # Repère
 var unique_upgrade_cost: Array[Dictionary] = [
@@ -167,6 +187,11 @@ var port_vision: float = 170.0  # Repère
 var port_repair_range: float = 55.0  # Repère
 ## Gratuite, près d'un port : 12 minutes pour une coque entière.
 var port_repair_per_second: float = 0.2  # Repère
+## Navire amiral : son radeau, puis sa reconstruction, payée ou non.
+var raft_speed: float = 5.0  # Repère
+var flagship_rebuild_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
+var flagship_rebuild_time: float = 60.0  # Repère
+var flagship_free_rebuild_time: float = 240.0  # Repère
 ## Sur ordre : un prix répare `repair_hull` points de coque. La toile s'y ajoutera
 ## quand un port saura en fabriquer (#138).
 var repair_cost: Dictionary[int, int] = {Goods.WOOD: 1}  # Repère
@@ -304,7 +329,7 @@ var weapon_cost: Dictionary[int, Dictionary] = {
 var soldiers_level_experience: Array[int] = [4, 10]  # Repère
 var soldiers_strength_per_level: float = 0.15  # Repère
 var soldiers_wreck_experience: int = 2  # Repère
-## Renforts : prix et délai de chaque soldat, et distance au port.
+## Renforts : prix et délai de chaque soldat. Distance à la caserne, aussi pour les armes.
 var soldiers_refill_cost: Dictionary[int, int] = {Goods.FOOD: 1}  # Repère
 var soldiers_refill_time: float = 6.0  # Repère
 var soldiers_refill_range: float = 30.0  # Repère
@@ -322,6 +347,15 @@ var soldiers_speed: float = 5.0  # Repère : plus vite que des colons chargés
 var landing_range: float = 25.0  # Repère
 ## Autour de la côte visée, là où l'on cherche une plage.
 var beach_search_range: float = 60.0  # Repère
+
+# Vent
+## Part de vitesse gagnée vent arrière, et perdue vent de face.
+var wind_effect: float = 0.25  # Repère
+var wind_change_time: float = 90.0  # Repère
+## Durée d'un changement, et angles du plus petit et du plus grand.
+var wind_turn_time: float = 15.0  # Repère
+var wind_turn_min: float = PI / 4.0  # Repère
+var wind_turn_max: float = PI * 0.8  # Repère
 
 # Tempêtes
 var storm_count: int = 2  # Repère : au plus à la fois
@@ -361,7 +395,11 @@ static func trial() -> Balance:
 	for step: int in MAX_LEVEL - 1:
 		balance.upgrade_time[step] /= TRIAL_SPEED
 	balance.felling_time /= TRIAL_SPEED
+	balance.tree_regrowth_time /= TRIAL_SPEED
+	balance.herd_return_time /= TRIAL_SPEED
 	balance.building_time /= TRIAL_SPEED
+	balance.flagship_rebuild_time /= TRIAL_SPEED
+	balance.flagship_free_rebuild_time /= TRIAL_SPEED
 	balance.opening_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
@@ -369,6 +407,8 @@ static func trial() -> Balance:
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED
 	balance.storm_gap_max /= TRIAL_SPEED
+	balance.wind_change_time /= TRIAL_SPEED
+	balance.wind_turn_time /= TRIAL_SPEED
 	balance.day_duration /= TRIAL_SPEED
 	balance.night_duration /= TRIAL_SPEED
 	balance.twilight_duration /= TRIAL_SPEED
@@ -447,6 +487,8 @@ func soldiers_strength(soldiers: Soldiers) -> float:
 
 
 func holds_of(ship: Ship) -> int:
+	if ship.is_raft:
+		return 0
 	return ship_stats[ship.type].holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
 
 
@@ -470,6 +512,8 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return mission_cost
 		Building.TAVERN:
 			return tavern_cost
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+			return barracks_cost
 	return tower_cost
 
 
@@ -509,6 +553,8 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = refinery_upgrade_cost
 		Building.TRADING_POST, Building.MISSION, Building.TAVERN:
 			costs = unique_upgrade_cost
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+			costs = barracks_upgrade_cost
 	var cost: Dictionary[int, int] = {}
 	cost.assign(costs[level - 1])
 	return cost

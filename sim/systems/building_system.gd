@@ -15,6 +15,9 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.TRADING_POST: &"build_trading_post",
 	Building.MISSION: &"build_mission",
 	Building.TAVERN: &"build_tavern",
+	Building.MUSKETEERS_HALL: &"build_musketeers_hall",
+	Building.PRESIDIO: &"build_presidio",
+	Building.HIDEOUT: &"build_hideout",
 }
 
 ## Absorbe les arrondis du compte à rebours.
@@ -39,6 +42,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if building not in Building.of_faction(state.players[player_id].faction):
 		return "Un autre camp est seul à construire ce bâtiment"
 	var port: Port = state.ports[settlers.port_id]
+	if Building.is_barracks(building) and Barracks.is_in(port):
+		return "Ce port a déjà une caserne"
 	var limit: int = state.balance.building_limit(building)
 	var count: int = port.buildings.count(building)
 	if count >= limit:

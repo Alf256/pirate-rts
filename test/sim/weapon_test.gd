@@ -24,6 +24,7 @@ func before_test() -> void:
 	), _balance)
 	_state = _simulation._state
 	_port = _state.ports_of(FRENCH_ID)[0]
+	TestMaps.add_barracks(_state)
 
 
 func test_each_side_has_two_weapons_with_a_different_use() -> void:
@@ -40,11 +41,11 @@ func test_each_side_has_two_weapons_with_a_different_use() -> void:
 		assert_float(_balance.soldiers_range_of(unit)).is_less(reach * 0.7)
 
 
-func test_a_weapon_is_changed_at_a_port_for_goods() -> void:
+func test_a_weapon_is_changed_at_a_barracks_for_goods() -> void:
 	var unit: Soldiers = _add(FRENCH_ID, Vector2(100, 0))
 	var order: Order = WeaponSystem.equip_order(unit.id, SoldiersWeapon.GRENADES)
 	_port.stockpile = {}
-	assert_str(_simulation.submit(FRENCH_ID, order)).contains("près d'un de vos ports")
+	assert_str(_simulation.submit(FRENCH_ID, order)).contains("près d'une de vos casernes")
 	unit.position = Vector2(20, 0)
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_equal("Il manque 1 pierre, 1 poudre noire")
 	_port.stockpile = {Goods.STONE: 2, Goods.GUNPOWDER: 1}

@@ -22,10 +22,10 @@ func before_test() -> void:
 		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.
 	var map := SeaMap.open_sea()
 	map.deposits.append(Deposit.create(Goods.GOLD, MINE))
-	_simulation = Simulation.new(MatchConfig.create(
+	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, -300), Vector2(600, -300)],
 		1000, map, [FRENCH_PORT, PIRATE_PORT]
-	), _balance)
+	), _balance))
 	TestMaps.open_everything(_simulation)
 	_state = _simulation._state
 
@@ -240,9 +240,10 @@ func test_an_attacked_player_is_warned_once_without_learning_who_shoots() -> voi
 	)).contains([LandCombatSystem.FIRED]).not_contains([LandCombatSystem.ALERT])
 
 
-func test_a_unit_refills_near_a_port_for_food() -> void:
+func test_a_unit_refills_near_a_barracks_for_food() -> void:
 	var port: Port = _state.ports_of(FRENCH_ID)[0]
 	port.stockpile = {}
+	TestMaps.add_barracks(_state)
 	var unit: Soldiers = _add(FRENCH_ID, FRENCH_PORT + Vector2(80, 0))
 	var order: Order = LandCombatSystem.refill_order(unit.id)
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_equal("Unité au complet")
@@ -252,7 +253,7 @@ func test_a_unit_refills_near_a_port_for_food() -> void:
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_empty()
 	assert_bool(_view(FRENCH_ID).soldiers[unit.id].is_refilling).is_true()
 	_simulation.advance(80.0)
-	assert_float(unit.position.distance_to(FRENCH_PORT)).is_less(_balance.soldiers_refill_range)
+	assert_float(unit.position.distance_to(Barracks.place_of(port))).is_less(_balance.soldiers_refill_range)
 	assert_int(unit.count).is_equal(5)
 	assert_int(port.stock_of(Goods.FOOD)).is_equal(0)
 	assert_bool(unit.is_refilling).is_false()
