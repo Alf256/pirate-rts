@@ -3,10 +3,18 @@
 Après synchronisation de la branche graphique avec le travail récent de main
 (vagues et écume animées, gerbes marines, faune), sans fusion vers main.
 
-## Tempêtes
-- `assets/world/storm_weather.webp` : texture RGBA 1024 × 1024 originale et répétable. R = masse nuageuse, G = turbulences, B = traits de pluie effilés, A = filaments d'éclairs.
-- `storm.gdshader` combine plusieurs échelles, des bandes en spirale et des différences de densité ; pluie advectée obliquement, éclairs espacés à montée/descente progressive, différentes phases pour chaque tempête. Le contour marque toujours exactement le rayon de ralentissement. Le code de simulation, la position, le rayon, la transparence à l'entrée/sortie et l'ordre de rendu ne sont pas modifiés.
-- La texture n'est pas un décor : `storm_node.tscn` la lie directement au matériau de la scène réelle.
+## Tempêtes — lot 5 : front orageux irrégulier (25 décembre 2026)
+
+À la demande d'Alf : abandon du disque arcade, de son anneau lumineux et de la spirale artificielle. Le rayon de ralentissement, la simulation, la position, la vitesse, le rattrapage réseau et les fondus restent inchangés. Le bord visible des nuages ne correspond donc plus exactement à la limite du ralentissement : il faudra valider la lisibilité en partie.
+
+- `storm_clouds.webp` (768 × 768 RGBA sans perte) : deux projections originales de volumes nuageux. R/B = opacité optique des deux bancs, G/A = luminance avec extinction directionnelle. Plusieurs groupes asymétriques, dizaines de lobes, érosion 3D multiscalaire ; contours adoucis. Ce sont des volumes précalculés hors ligne, pas du raymarching temps réel.
+- `storm_rain.webp` (512 × 512 RGB sans perte) : deux densités de traits effilés périodiques, indépendamment advectées et modulées par les masses nuageuses.
+- `storm_lightning.webp` (512 × 512 RGBA sans perte) : quatre tracés ramifiés indépendants, halo et illumination localisés, choix et phase pseudo-aléatoires par tempête.
+- `storm_weather.webp` reste inchangée : son canal de turbulence anime les volutes ; la liaison au brouillard de guerre est préservée.
+- `storm_node.tscn` lie les trois nouvelles ressources au shader. Orientation stable propre à chaque tempête ; bancs déplacés et déformés, pluie défilante et éclairs brefs espacés. Le plane 2 × 2 transparent, la hauteur, l'ordre de rendu sous les coques et la logique de déplacement existante sont conservés. La nouvelle frontière est esthétique et non un indicateur exact de la simulation. Les textures sont des données linéaires : mipmaps actives, pas de correction de bord alpha (canaux indépendants).
+- [Aperçu numérique hors jeu (pluie et phase d'éclair forcée)](previews/storm_clouds_preview.jpg) : calcul à partir des textures, approximation CPU du shader sur une mer illustrative, pas une capture de Godot.
+- Génération déterministe : `python3 tools/generate_storm_clouds.py` (NumPy, SciPy, Pillow). Aucune image externe. Le générateur des effets du lot 4 reste intact.
+- Test GdUnit complété pour les dimensions, l'affectation des trois textures et la transparence des coins optiques. Vérifier également l'animation et la lisibilité des navires à différents zooms. Comparer les coûts GPU au fonctionnement précédent.
 
 ## Mer et effets
 - Le shader de sillage utilise la même texture d'écume que la mer et les gerbes marines, pour une dentelle et des bulles cohérentes. La vitesse, la courbure et la portée du sillage restent identiques.
@@ -15,6 +23,8 @@ Après synchronisation de la branche graphique avec le travail récent de main
 - `tools/generate_weather.py` produit ces deux textures de manière déterministe, sans lire d'image externe. L'ancien générateur `tools/models/world_textures.py` appelle le nouveau générateur de fumée.
 
 ## Contrôles
+- Lot 5 : import Godot 4.8 headless de la scène météo isolée (classes de simulation remplacées uniquement par des stubs locaux) : textures, mipmaps, uniformes, liaisons, coins transparents et plane de taille originale vérifiés. Pas de rendu GPU ni de CI complète confirmés.
 - Import des textures et compilation des trois shaders en mode Godot 4.8 headless.
 - GdUnit vérifie les dimensions et les liaisons des scènes de tempête, de brouillard, de sillage et de particules.
 - Un contrôle visuel GPU en situation réelle reste nécessaire, notamment pour l'animation et la lisibilité de l'interface stratégique. Ne rien fusionner dans main avant le feu vert d'Alf.
+

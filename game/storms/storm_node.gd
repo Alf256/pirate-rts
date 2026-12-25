@@ -1,6 +1,7 @@
 class_name StormNode
 extends MeshInstance3D
-## Nuages, pluie et éclairs sur la zone exacte où les navires sont ralentis.
+## Nuages, pluie et éclairs autour de la zone de ralentissement.
+## Le contour visuel irrégulier ne représente pas exactement le rayon de simulation.
 
 const FADE_TIME: float = 2.0
 ## Au-dessus des vagues et sous les coques.
