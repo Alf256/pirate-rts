@@ -32,9 +32,11 @@ void vertex() {
 		VERTEX.xz = UV2 + pull * out_of_mast;
 		NORMAL.xz = pull * NORMAL.xz;
 		// Le bord tenu par le mât ne bouge pas.
-		VERTEX += NORMAL * sin(TIME * 5.5 - cell.x * 7.0 + phase) * flag_wave * cell.x;
-		float snap = sin(TIME * 17.0 - cell.x * 9.0 + phase) * gale.z * cell.x;
-		VERTEX += NORMAL * snap * flag_wave * 0.8;
+		// Tendu par la tempête, le drapeau ondule moins mais claque plus vite.
+		float wave = flag_wave * (1.0 - 0.6 * gale.z);
+		VERTEX += NORMAL * sin(TIME * 5.5 - cell.x * 7.0 + phase) * wave * cell.x;
+		float snap = sin(TIME * 17.0 - cell.x * 6.0 + phase) * gale.z * cell.x;
+		VERTEX += NORMAL * snap * flag_wave * 0.45;
 		VERTEX.y += (snap * 0.5 + sin(TIME * 6.0 + phase) * gale.z * cell.x) * flag_wave * 0.7;
 	} else {
 		float slack = sin(cell.x * PI) * sin(cell.y * PI);
