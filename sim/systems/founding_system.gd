@@ -40,7 +40,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Cet emplacement est déjà réservé"
 	if _nearest_with_explorer(state, order.ship_ids, site) == null:
 		return "Il faut un explorateur à bord pour fonder un port"
-	if site.founder_id != player_id and _is_limit_reached(state, player_id):
+	if site.founder_id != player_id and is_limit_reached(state, player_id):
 		return _limit_message(state, player_id)
 	return ""
 
@@ -75,7 +75,7 @@ func tick(state: Match, delta: float) -> void:
 ## Un emplacement réservé par un autre navire fait attendre celui-ci.
 func _work(state: Match, ship: Ship, site: PortSite, delta: float) -> void:
 	if not site.is_reserved():
-		if _is_limit_reached(state, ship.owner_id):
+		if is_limit_reached(state, ship.owner_id):
 			ship.cancel_orders()
 			state.emit_event(MatchEvent.create(
 				REFUSED, {"reason": _limit_message(state, ship.owner_id)}
@@ -122,7 +122,7 @@ func _nearest_with_explorer(state: Match, ship_ids: Array[int], site: PortSite) 
 
 
 ## Une fondation en cours compte déjà comme un port.
-func _is_limit_reached(state: Match, player_id: int) -> bool:
+static func is_limit_reached(state: Match, player_id: int) -> bool:
 	var count: int = 0
 	for port: Port in state.ports.values():
 		count += int(port.owner_id == player_id)

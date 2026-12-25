@@ -81,3 +81,7 @@ static func ship(type: int, faction: int) -> Texture2D:
 	if type == ShipType.of_faction(faction):
 		return SHIPS[faction]
 	return SHIPS[Faction.SPANISH if type == ShipType.GALLEON else Faction.FRENCH]
+
+
+static func building(kind: int, faction: int) -> Texture2D:
+	return BUILDINGS[kind][Building.style_of(kind, faction)]

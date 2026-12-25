@@ -19,6 +19,9 @@ var buildings: Array[int] = []
 var building_places: PackedVector2Array = []
 ## Niveau de chacun, à partir de 1, dans le même ordre.
 var building_levels: PackedInt32Array = []
+## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
+## par ceux qui voient le port ; vide pour les autres.
+var building_damage: PackedFloat32Array = []
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
 ## Durée fixée à la commande : un chantier naval fini entre-temps n'y change rien.
@@ -36,7 +39,15 @@ var paused_products: Array[int] = []
 ## propriétaire les connaît.
 var settlers_due: PackedFloat32Array = []
 
-## Recharge restante des canons, en secondes. Reste chez l'hôte.
+## Joueur dont les soldats prennent ce port, ou 0, et secondes avant la prise. Seuls
+## lui et le propriétaire les connaissent.
+var capturer_id: int = 0
+var capture_time_left: float = 0.0
+
+# Reste chez l'hôte :
+## Dernière prise dont le propriétaire a été prévenu.
+var capture_alert_time: float = -INF
+## Recharge restante des canons, en secondes.
 var cannon_reload: float = 0.0
 
 
@@ -96,6 +107,28 @@ func add_building(building: int, place: Vector2) -> void:
 	buildings.append(building)
 	building_places.append(place)
 	building_levels.append(1)
+	building_damage.append(0.0)
+
+
+## Sa place redevient libre, et son effet disparaît.
+func remove_building(index: int) -> void:
+	var product: int = Building.PRODUCTS.get(buildings[index], Goods.NONE)
+	refining.erase(product)
+	paused_products.erase(product)
+	buildings.remove_at(index)
+	building_places.remove_at(index)
+	building_levels.remove_at(index)
+	building_damage.remove_at(index)
+
+
+## 0 si le bâtiment est intact, ou si l'on ne voit pas le port.
+func damage_of(index: int) -> float:
+	return building_damage[index] if index < building_damage.size() else 0.0
+
+
+func end_capture() -> void:
+	capturer_id = 0
+	capture_time_left = 0.0
 
 
 ## Rang du bâtiment posé à cette place, ou -1.
@@ -166,6 +199,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"id": id, "owner_id": owner_id, "position": position, "level": level,
 		"buildings": PackedInt64Array(buildings), "building_places": building_places,
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
+		"building_damage": building_damage, "capturer_id": capturer_id,
+		"capture_time_left": capture_time_left,
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
@@ -187,6 +222,9 @@ static func from_dict(data: Dictionary) -> Port:
 	port.buildings.assign(Array(data["buildings"] as PackedInt64Array))
 	port.building_places = data["building_places"]
 	port.building_levels = data["building_levels"]
+	port.building_damage = data["building_damage"]
+	port.capturer_id = data["capturer_id"]
+	port.capture_time_left = data["capture_time_left"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)

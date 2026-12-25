@@ -16,10 +16,10 @@ static func port_order(settlers_id: int) -> Order:
 	return Order.create(UPGRADE_PORT, [], Vector2.ZERO, settlers_id)
 
 
-## Vrai si une de ces unités améliore déjà ce qui se trouve à cette place.
+## Vrai si une de ces unités améliore ou répare déjà ce qui se trouve à cette place.
 static func is_under_way(settlers: Array[Settlers], place: Vector2) -> bool:
 	return settlers.any(func(unit: Settlers) -> bool:
-		return unit.is_upgrading and unit.building_place.is_equal_approx(place)
+		return unit.is_working_on(place)
 	)
 
 

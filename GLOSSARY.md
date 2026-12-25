@@ -34,6 +34,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Renforts | `refill` | Soldats qui rejoignent une unité près d'un port, contre de la nourriture |
 | Fuir, à l'abri | `is_fleeing`, `shelter_time` | Colons attaqués, qui courent à leur port puis y attendent |
 | Alerte | `ALERT`, `AttackAlert` | Prévient un joueur attaqué à terre hors de son écran |
+| Solidité | `building_solidity`, `building_damage` | Ce qu'un bâtiment supporte, et ce qu'il en a perdu ; un navire a une coque |
+| Réparation d'un bâtiment | `BuildingRepairSystem` | Travail d'une unité de colons sur un bâtiment abîmé, contre du bois |
+| Prise d'un port | `PortCaptureSystem`, `capturer_id` | Des soldats tiennent à côté d'un port ennemi, qui change de camp ; un navire, lui, s'aborde |
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
