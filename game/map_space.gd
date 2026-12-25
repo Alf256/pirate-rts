@@ -11,6 +11,10 @@ static func to_scene(point: Vector2) -> Vector3:
 	return Vector3(point.x, 0.0, point.y)
 
 
+static func to_map(place: Vector3) -> Vector2:
+	return Vector2(place.x, place.z)
+
+
 ## Les modèles avancent vers +X. Godot tourne dans l'autre sens que la carte.
 static func to_yaw(heading: float) -> float:
 	return -heading

@@ -133,4 +133,4 @@ func _ship(player_id: int) -> Ship:
 
 ## Chaque type de navire a sa propre coque.
 func _full_hull(player_id: int) -> float:
-	return _balance.max_hull_of(_ship(player_id).type)
+	return _balance.max_hull_of(_ship(player_id))

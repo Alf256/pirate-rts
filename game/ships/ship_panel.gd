@@ -22,6 +22,8 @@ var _selected: Array[int] = []
 @onready var _hull_text: Label = %HullText
 @onready var _hold: GoodsCounts = %Hold
 @onready var _hold_text: Label = %HoldText
+@onready var _modules: Label = %Modules
+@onready var _module_choice: ModuleChoice = %ModuleChoice
 @onready var _repair: ActionButton = %Repair
 @onready var _cards: HFlowContainer = %Cards
 
@@ -29,6 +31,7 @@ var _selected: Array[int] = []
 func _ready() -> void:
 	_name_editor.order_given.connect(order_given.emit)
 	_repair.chosen.connect(order_given.emit)
+	_module_choice.order_given.connect(order_given.emit)
 
 
 func set_selected(ship_ids: Array[int]) -> void:
@@ -61,7 +64,7 @@ func _refresh() -> void:
 func _show_details(ship: Ship) -> void:
 	_portrait.texture = Portraits.ship(ship.type, _view.players[ship.owner_id].faction)
 	_level.text = _describe_level(ship)
-	var max_hull: float = _balance.max_hull_of(ship.type)
+	var max_hull: float = _balance.max_hull_of(ship)
 	_hull.value = ship.hull / max_hull
 	_hull_text.text = "Coque %d/%d" % [ceili(ship.hull), roundi(max_hull)]
 	var aboard: Dictionary[int, String] = {}
@@ -76,6 +79,8 @@ func _show_details(ship: Ship) -> void:
 		lines.append("Explorateur à bord")
 	_hold_text.text = "  ·  ".join(lines)
 	_repair.show_action(_repair_action(ship))
+	_module_choice.show_ship(ship, _view)
+	_modules.text = _describe_modules(ship)
 
 
 ## Le prix est celui d'une remise à neuf, mais il se paie au fur et à mesure.
@@ -120,3 +125,12 @@ func _describe_level(ship: Ship) -> String:
 	return "%s  ·  Niveau %d  ·  expérience %d/%d" % [
 		ShipType.NAMES[ship.type], ship.level, ship.experience, _balance.ship_level_experience[ship.level - 1]
 	]
+
+
+func _describe_modules(ship: Ship) -> String:
+	var parts: Array = ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module])
+	if _module_choice.visible:
+		parts.append("choisis un module")
+	elif parts.is_empty():
+		return "Aucun module"
+	return "  ·  ".join(parts)

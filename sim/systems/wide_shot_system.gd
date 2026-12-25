@@ -65,9 +65,9 @@ func _is_ready(ship: Ship, to_larboard: bool) -> bool:
 
 func _fire(state: Match, ship: Ship, to_larboard: bool) -> void:
 	if to_larboard:
-		ship.larboard_reload = state.balance.wide_shot_reload_time_of(ship.type)
+		ship.larboard_reload = state.balance.wide_shot_reload_time_of(ship)
 	else:
-		ship.starboard_reload = state.balance.wide_shot_reload_time_of(ship.type)
+		ship.starboard_reload = state.balance.wide_shot_reload_time_of(ship)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"ship_id": ship.id,
 		"from": ship.position,

@@ -49,7 +49,7 @@ static func fight(
 	var is_alert: bool = false
 	while state.time < LONGEST:
 		is_alert = (
-			is_alert or ships[1].hull < balance.max_hull_of(ships[1].type)
+			is_alert or ships[1].hull < balance.max_hull_of(ships[1])
 			or ships[0].position.distance_to(ships[1].position) < CONTACT
 		)
 		if dice.randf() < ALERTNESS:
@@ -76,7 +76,7 @@ static func _play(
 	if distance < CONTACT and AbilitySystem.is_ready(ship):
 		simulation.submit(ship.owner_id, AbilitySystem.use_order([ship.id]))
 	if ship.is_charging():
-		if LongShotSystem.range_for(balance, ship.type, ship.long_charge) > distance + 10.0:
+		if LongShotSystem.range_for(balance, ship, ship.long_charge) > distance + 10.0:
 			var flight: float = distance / (
 				balance.long_shot_speed * balance.ship_stats[ship.type].long_shot_speed
 			)

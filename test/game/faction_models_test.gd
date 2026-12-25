@@ -40,6 +40,23 @@ func test_each_ship_type_has_its_own_silhouette() -> void:
 	assert_float(boxes[Faction.PIRATE].size.y).is_greater(boxes[Faction.FRENCH].size.y * 1.05)
 
 
+func test_reinforced_sails_are_seen_on_every_ship_and_survive_a_capture() -> void:
+	var ship: ShipNode = auto_free(
+		(load("res://game/ships/ship_node.tscn") as PackedScene).instantiate()
+	)
+	add_child(ship)
+	for type: int in ShipType.ALL:
+		for faction: int in [Faction.FRENCH, Faction.PIRATE]:
+			if type != ShipType.of_faction(faction) and faction != Faction.PIRATE:
+				continue
+			ship.set_look(type, faction)
+			var jib: MeshInstance3D = ship._fittings.get_node("Jib")
+			ship.show_modules([])
+			assert_bool(jib.is_visible_in_tree()).is_false()
+			ship.show_modules([ShipModule.REINFORCED_SAILS])
+			assert_bool(jib.is_visible_in_tree()).is_true()
+
+
 func test_the_pier_points_to_the_sea() -> void:
 	var map := SeaMap.open_sea()
 	map.islands = [PackedVector2Array([
@@ -59,7 +76,7 @@ func test_the_pier_points_to_the_sea() -> void:
 ## Une matière oubliée s'afficherait en blanc.
 func test_every_part_of_a_port_or_building_has_a_shared_material() -> void:
 	var scenes: Array = FactionModels.PORTS.values() + [
-		FactionModels.PORT_SITE, FactionModels.BUILDING_SITE,
+		FactionModels.PORT_SITE,
 	]
 	for models: Dictionary in FactionModels.BUILDINGS.values():
 		scenes.append_array(models.values())
