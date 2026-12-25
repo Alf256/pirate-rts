@@ -40,6 +40,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if order.ship_ids.size() != 1:
 		return "Il faut choisir un seul navire"
 	var ship: Ship = state.ships[order.ship_ids[0]]
+	if ship.is_raft:
+		return "Reconstruis d'abord ce navire"
 	var faction: int = state.players[player_id].faction
 	var module: int = ORDERS.find_key(order.type)
 	if module not in ShipModule.open_choices(ship, faction):

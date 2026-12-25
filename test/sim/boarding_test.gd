@@ -170,7 +170,7 @@ func test_capture_is_announced_to_witnesses_only() -> void:
 	_make_boardable()
 	var factions: Array[int] = [Faction.FRENCH, Faction.PIRATE, Faction.SPANISH]
 	var places: Array[Vector2] = [Vector2.ZERO, Vector2(0, 4), Vector2(3000, 0)]
-	var simulation := Simulation.new(MatchConfig.create(factions, places, 1000), _balance)
+	var simulation := TestFleet.without_flagships(Simulation.new(MatchConfig.create(factions, places, 1000), _balance))
 	_balance.ship_vision = 90.0
 	_board(simulation)
 	simulation.advance(_balance.boarding_time + 1.0)
@@ -197,7 +197,7 @@ func _make_boardable() -> void:
 
 
 func _simulation(pirate_position: Vector2) -> Simulation:
-	return Simulation.new(
+	return TestFleet.without_flagships(Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],
 			[Vector2.ZERO, pirate_position],
@@ -206,7 +206,7 @@ func _simulation(pirate_position: Vector2) -> Simulation:
 			[Vector2(0, -10), Vector2(0, 900)]
 		),
 		_balance
-	)
+	))
 
 
 func _submit(simulation: Simulation, order: Order) -> String:

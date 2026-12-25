@@ -128,6 +128,8 @@ func _embark_rejection(state: Match, soldiers: Soldiers, order: Order) -> String
 	if order.ship_ids.size() != 1:
 		return "Choisis un seul navire"
 	var ship: Ship = state.ships[order.ship_ids[0]]
+	if ship.is_raft:
+		return "Un radeau ne transporte pas de soldats"
 	if ship.is_protected:
 		return "Ce navire de secours n'est pas encore arrivé"
 	if not state.soldiers_aboard(ship.id).is_empty():
@@ -204,7 +206,7 @@ func _walk(state: Match, soldiers: Soldiers, distance: float) -> void:
 ## Le navire est toujours au joueur, et toujours devant la plage où ils vont.
 func _waits_for(state: Match, soldiers: Soldiers, ship: Ship) -> bool:
 	return (
-		ship != null and ship.owner_id == soldiers.owner_id
+		ship != null and ship.owner_id == soldiers.owner_id and not ship.is_raft
 		and ship.position.distance_to(soldiers.destination) <= state.balance.landing_range
 	)
 

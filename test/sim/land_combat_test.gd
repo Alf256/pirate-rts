@@ -22,10 +22,10 @@ func before_test() -> void:
 		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.
 	var map := SeaMap.open_sea()
 	map.deposits.append(Deposit.create(Goods.GOLD, MINE))
-	_simulation = Simulation.new(MatchConfig.create(
+	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, -300), Vector2(600, -300)],
 		1000, map, [FRENCH_PORT, PIRATE_PORT]
-	), _balance)
+	), _balance))
 	TestMaps.open_everything(_simulation)
 	_state = _simulation._state
 

@@ -14,7 +14,7 @@ static func use_order(ship_ids: Array[int]) -> Order:
 
 
 static func is_ready(ship: Ship) -> bool:
-	return ship.ability_reload <= RELOAD_MARGIN
+	return not ship.is_raft and ship.ability_reload <= RELOAD_MARGIN
 
 
 func order_types() -> Array[StringName]:
@@ -27,6 +27,8 @@ func rejection_for(state: Match, _player_id: int, order: Order) -> String:
 	for ship_id: int in order.ship_ids:
 		if is_ready(state.ships[ship_id]):
 			return ""
+	if state.ships[order.ship_ids[0]].is_raft:
+		return "Un radeau n'a pas de capacité"
 	return "Capacité en recharge"
 
 

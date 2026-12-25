@@ -167,6 +167,11 @@ var port_vision: float = 170.0  # Repère
 var port_repair_range: float = 55.0  # Repère
 ## Gratuite, près d'un port : 12 minutes pour une coque entière.
 var port_repair_per_second: float = 0.2  # Repère
+## Navire amiral : son radeau, puis sa reconstruction, payée ou non.
+var raft_speed: float = 5.0  # Repère
+var flagship_rebuild_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
+var flagship_rebuild_time: float = 60.0  # Repère
+var flagship_free_rebuild_time: float = 240.0  # Repère
 ## Sur ordre : un prix répare `repair_hull` points de coque. La toile s'y ajoutera
 ## quand un port saura en fabriquer (#138).
 var repair_cost: Dictionary[int, int] = {Goods.WOOD: 1}  # Repère
@@ -362,6 +367,8 @@ static func trial() -> Balance:
 		balance.upgrade_time[step] /= TRIAL_SPEED
 	balance.felling_time /= TRIAL_SPEED
 	balance.building_time /= TRIAL_SPEED
+	balance.flagship_rebuild_time /= TRIAL_SPEED
+	balance.flagship_free_rebuild_time /= TRIAL_SPEED
 	balance.opening_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
@@ -447,6 +454,8 @@ func soldiers_strength(soldiers: Soldiers) -> float:
 
 
 func holds_of(ship: Ship) -> int:
+	if ship.is_raft:
+		return 0
 	return ship_stats[ship.type].holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
 
 

@@ -14,7 +14,7 @@ func before_test() -> void:
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.ship_cost = {Goods.WOOD: 2, Goods.FOOD: 1}
 	_balance.starting_wood = 0
-	_simulation = Simulation.new(
+	_simulation = TestFleet.without_flagships(Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],
 			[Vector2(60, 0), Vector2(900, 0)],
@@ -23,7 +23,7 @@ func before_test() -> void:
 			[Vector2.ZERO, Vector2(900, 60)]
 		),
 		_balance
-	)
+	))
 
 
 func test_building_is_refused_and_names_what_is_missing() -> void:

@@ -22,9 +22,9 @@ func before_test() -> void:
 	var ships: Array[Vector2] = []
 	for port: Vector2 in PORTS:
 		ships.append(port + Vector2(20, 0))
-	_simulation = Simulation.new(MatchConfig.create(
+	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		FACTIONS, ships, 5000, TestMaps.open_sea_with([Goods.GOLD], PORTS), PORTS
-	), _balance)
+	), _balance))
 	for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
 		_port(player_id).stockpile = {
 			Goods.WOOD: PLENTY, Goods.FOOD: PLENTY, Goods.STONE: PLENTY,
