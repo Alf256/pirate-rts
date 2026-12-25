@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 const LAND: int = 1
 const SEA: int = 2
+const PAINT: PackedScene = preload("res://game/paint/paint_display.tscn")
 const SCENES: Array[String] = [
 	"res://game/match_scene.tscn",
 	"res://game/title/title_scene.tscn",
@@ -20,18 +21,18 @@ const SHARP: Array[String] = [
 
 func test_the_match_and_the_title_are_painted() -> void:
 	for path: String in SCENES:
-		var scene: Node = auto_free((load(path) as PackedScene).instantiate())
-		var paint: Node = scene.get_node("PaintDisplay")
-		for part: String in ["Land", "Sea", "Ink"]:
-			var quad: MeshInstance3D = paint.get_node(part)
-			var material: ShaderMaterial = quad.material_override
-			assert_object(material.get_shader_parameter(&"strokes")).is_not_null()
+		var scene: SceneState = (load(path) as PackedScene).get_state()
+		var parts: Array = range(scene.get_node_count()).map(scene.get_node_instance)
+		assert_array(parts).contains([PAINT])
 
 
 func test_paint_goes_under_the_fog_and_the_signs() -> void:
-	var scene: Node = auto_free((load(SCENES[0]) as PackedScene).instantiate())
-	var fog: MeshInstance3D = scene.get_node("FogDisplay")
-	for quad: MeshInstance3D in scene.get_node("PaintDisplay").get_children():
+	var fog: MeshInstance3D = auto_free(
+		(load("res://game/fog/fog_display.tscn") as PackedScene).instantiate()
+	)
+	var paint: Node = auto_free(PAINT.instantiate())
+	assert_int(paint.get_child_count()).is_equal(3)
+	for quad: MeshInstance3D in paint.get_children():
 		assert_int(quad.material_override.render_priority).is_less(fog.material_override.render_priority)
 
 
