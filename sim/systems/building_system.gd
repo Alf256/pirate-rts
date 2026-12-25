@@ -12,12 +12,13 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.DISTILLERY: &"build_distillery",
 	Building.CLOTH_WORKSHOP: &"build_cloth_workshop",
 	Building.POWDER_MILL: &"build_powder_mill",
-	Building.TRADING_POST: &"build_trading_post",
+	Building.FUR_HOUSE: &"build_fur_house",
 	Building.MISSION: &"build_mission",
 	Building.TAVERN: &"build_tavern",
 	Building.MUSKETEERS_HALL: &"build_musketeers_hall",
 	Building.PRESIDIO: &"build_presidio",
 	Building.HIDEOUT: &"build_hideout",
+	Building.TRADING_POST: &"build_trading_post",
 }
 
 ## Absorbe les arrondis du compte à rebours.

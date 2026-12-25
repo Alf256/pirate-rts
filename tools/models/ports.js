@@ -78,7 +78,7 @@ function pier(b, style) {
 }
 
 /** Grue de levage, ses poulies et sa charge. */
-function crane(b, x, z) {
+export function crane(b, x, z) {
   b.at(x, GROUND, z, 0, () => {
     b.box('darkPlanks', [0.95, 0.14, 0.95], 0, 0.1, 0, 0, 0.2);
     b.beam('darkPlanks', [0, 0, 0], [0, 2.3, 0], 0.17);

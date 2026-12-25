@@ -44,10 +44,10 @@ func test_each_faction_builds_its_own_and_not_the_others() -> void:
 		assert_str(_build(player_id, Building.UNIQUE[FACTIONS[player_id - 1]])).contains("déjà")
 
 
-func test_the_trading_post_only_raises_the_price_of_furs() -> void:
+func test_the_fur_house_only_raises_the_price_of_furs() -> void:
 	for level: int in [0, 1, 2, 3]:
-		_set_level(FRENCH_ID, Building.TRADING_POST, level)
-		var bonus: int = _balance.trading_post_fur_points[level - 1] if level > 0 else 0
+		_set_level(FRENCH_ID, Building.FUR_HOUSE, level)
+		var bonus: int = _balance.fur_house_points[level - 1] if level > 0 else 0
 		assert_int(_export(FRENCH_ID, [Goods.FURS])).is_equal(_balance.export_points + bonus)
 		assert_int(_export(FRENCH_ID, [Goods.SPICES, Goods.FURS])).is_equal(
 			_balance.export_points * 2 + bonus

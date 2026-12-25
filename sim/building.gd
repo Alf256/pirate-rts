@@ -4,8 +4,9 @@ extends RefCounted
 
 enum {
 	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
-	TRADING_POST, MISSION, TAVERN,
+	FUR_HOUSE, MISSION, TAVERN,
 	MUSKETEERS_HALL, PRESIDIO, HIDEOUT,
+	TRADING_POST,
 }
 
 const NONE: int = -1
@@ -15,7 +16,7 @@ const COMMON: Array[int] = [
 ]
 ## Bâtiment qu'un camp est seul à construire. `UniqueBuilding` en donne l'effet.
 const UNIQUE: Dictionary[int, int] = {
-	Faction.FRENCH: TRADING_POST,
+	Faction.FRENCH: FUR_HOUSE,
 	Faction.SPANISH: MISSION,
 	Faction.PIRATE: TAVERN,
 }
@@ -25,6 +26,8 @@ const BARRACKS: Dictionary[int, int] = {
 	Faction.SPANISH: PRESIDIO,
 	Faction.PIRATE: HIDEOUT,
 }
+## Camps qui commercent avec leur métropole. `TradingPostSystem` donne l'effet du comptoir.
+const TRADERS: Array[int] = [Faction.FRENCH, Faction.SPANISH]
 ## Ce que fabriquent les bâtiments de raffinage.
 const PRODUCTS: Dictionary[int, int] = {
 	DISTILLERY: Goods.RUM,
@@ -39,12 +42,13 @@ const NAMES: Dictionary[int, String] = {
 	DISTILLERY: "Distillerie",
 	CLOTH_WORKSHOP: "Atelier de toile",
 	POWDER_MILL: "Poudrière",
-	TRADING_POST: "Comptoir",
+	FUR_HOUSE: "Maison des fourrures",
 	MISSION: "Mission",
 	TAVERN: "Taverne",
 	MUSKETEERS_HALL: "Hôtel des mousquetaires",
 	PRESIDIO: "Presidio",
 	HIDEOUT: "Repaire",
+	TRADING_POST: "Comptoir commercial",
 }
 
 
@@ -63,6 +67,8 @@ static func style_of(building: int, faction: int) -> int:
 ## Tout ce que ce camp peut construire.
 static func of_faction(faction: int) -> Array[int]:
 	var buildings: Array[int] = COMMON.duplicate()
+	if faction in TRADERS:
+		buildings.append(TRADING_POST)
 	if BARRACKS.has(faction):
 		buildings.append(BARRACKS[faction])
 	if UNIQUE.has(faction):

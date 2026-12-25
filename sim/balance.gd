@@ -128,9 +128,10 @@ var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 var distillery_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 1}  # Repère
 var cloth_workshop_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # Repère
-var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
+var fur_house_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
 var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2}  # Repère
+var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var barracks_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
@@ -150,14 +151,22 @@ var tower_cannons: Array[int] = [1, 2, 3]  # Repère : canons de plus
 var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vitesse gagnée par tout le port
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
 ## sur l'or, puis à l'abordage par un équipage reposé.
-var trading_post_fur_points: Array[int] = [20, 30, 40]  # Repère
+var fur_house_points: Array[int] = [20, 30, 40]  # Repère
 var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
 var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
+## Comptoir commercial : or gagné en plus du nombre de cargaisons livrées.
+var trading_post_profit: Array[int] = [1, 2, 3]  # Repère après le niveau 1
 ## Casernes : expérience d'une recrue, vitesse des renforts, puis recrues gratuites que l'on
 ## peut garder.
 var musketeers_hall_experience: Array[int] = [2, 3, 4]  # Repère après le niveau 1
 var presidio_refill_speed: Array[float] = [2.0, 2.5, 3.0]  # Repère après le niveau 1
 var hideout_free_recruits: Array[int] = [1, 2, 3]  # Repère après le niveau 1
+## Commandes de la métropole : cargaisons demandées, attente avant la suivante, et temps
+## que le navire marchand passe à quai.
+var commission_smallest: int = 2
+var commission_largest: int = 4
+var commission_delay: float = 60.0
+var trader_quay_time: float = 12.0  # Repère
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
 ## niveau du bâtiment.
 var refining_time: Array[float] = [60.0, 45.0, 30.0]  # Repère
@@ -492,6 +501,8 @@ static func trial() -> Balance:
 	balance.opening_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
+	balance.commission_delay /= TRIAL_SPEED
+	balance.trader_quay_time /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED
@@ -607,12 +618,14 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return cloth_workshop_cost
 		Building.POWDER_MILL:
 			return powder_mill_cost
-		Building.TRADING_POST:
-			return trading_post_cost
+		Building.FUR_HOUSE:
+			return fur_house_cost
 		Building.MISSION:
 			return mission_cost
 		Building.TAVERN:
 			return tavern_cost
+		Building.TRADING_POST:
+			return trading_post_cost
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
 			return barracks_cost
 	return tower_cost
@@ -652,7 +665,7 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = house_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
-		Building.TRADING_POST, Building.MISSION, Building.TAVERN:
+		Building.FUR_HOUSE, Building.MISSION, Building.TAVERN, Building.TRADING_POST:
 			costs = unique_upgrade_cost
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
 			costs = barracks_upgrade_cost

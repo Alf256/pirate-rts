@@ -22,12 +22,13 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.DISTILLERY: &"upgrade_distillery",
 	Building.CLOTH_WORKSHOP: &"upgrade_cloth_workshop",
 	Building.POWDER_MILL: &"upgrade_powder_mill",
-	Building.TRADING_POST: &"upgrade_trading_post",
+	Building.FUR_HOUSE: &"upgrade_fur_house",
 	Building.MISSION: &"upgrade_mission",
 	Building.TAVERN: &"upgrade_tavern",
 	Building.MUSKETEERS_HALL: &"upgrade_musketeers_hall",
 	Building.PRESIDIO: &"upgrade_presidio",
 	Building.HIDEOUT: &"upgrade_hideout",
+	Building.TRADING_POST: &"upgrade_trading_post",
 }
 ## Un bouton par bâtiment abîmé, à la place de son amélioration.
 const REPAIRS: Dictionary[int, StringName] = {
@@ -38,12 +39,13 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.DISTILLERY: &"repair_distillery",
 	Building.CLOTH_WORKSHOP: &"repair_cloth_workshop",
 	Building.POWDER_MILL: &"repair_powder_mill",
-	Building.TRADING_POST: &"repair_trading_post",
+	Building.FUR_HOUSE: &"repair_fur_house",
 	Building.MISSION: &"repair_mission",
 	Building.TAVERN: &"repair_tavern",
 	Building.MUSKETEERS_HALL: &"repair_musketeers_hall",
 	Building.PRESIDIO: &"repair_presidio",
 	Building.HIDEOUT: &"repair_hideout",
+	Building.TRADING_POST: &"repair_trading_post",
 }
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
 const OPENINGS: Dictionary[int, StringName] = {
@@ -52,6 +54,14 @@ const OPENINGS: Dictionary[int, StringName] = {
 	Goods.SPICES: &"open_plantation",
 	Goods.FURS: &"open_trappers_camp",
 	Goods.GOLD: &"open_mine",
+}
+## Noms trop longs pour un bouton : son infobulle les donne en entier.
+const SHORT_NAMES: Dictionary[int, String] = {
+	Building.MUSKETEERS_HALL: "Caserne",
+	Building.PRESIDIO: "Caserne",
+	Building.HIDEOUT: "Caserne",
+	Building.FUR_HOUSE: "Fourrures",
+	Building.TRADING_POST: "Comptoir",
 }
 const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
@@ -109,6 +119,11 @@ func button_for(key: StringName) -> ActionButton:
 			show_group(group)
 			return _actions.button_for(key)
 	return null
+
+
+## Il grandit avec le nombre d'actions.
+func ring_size() -> Vector2:
+	return _actions.get_combined_minimum_size()
 
 
 ## Un bâtiment attend que le joueur choisisse sa place, une exploitation son gisement.
@@ -223,9 +238,8 @@ func _cancel_action(port: Port) -> BarAction:
 	return action
 
 
-## Le nom d'une caserne est trop long pour un bouton : son infobulle le donne.
 func _title_of(building: int) -> String:
-	return "Caserne" if Building.is_barracks(building) else Building.NAMES[building]
+	return SHORT_NAMES.get(building, Building.NAMES[building])
 
 
 func _building_action(building: int, port: Port) -> BarAction:
@@ -361,8 +375,12 @@ func _describe_level(building: int, level: int) -> String:
 			return lodged if gain == 0 else (
 				"%s, et récolte du port %d %% plus rapide" % [lodged, gain]
 			)
-		Building.TRADING_POST, Building.MISSION, Building.TAVERN:
+		Building.FUR_HOUSE, Building.MISSION, Building.TAVERN:
 			return _describe_unique(building, level)
+		Building.TRADING_POST:
+			return "La métropole paie chaque commande %d or de plus que ses cargaisons" % (
+				_balance.trading_post_profit[level - 1]
+			)
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
 			return BarracksMenu.describe(_balance, building, level)
 	return "%d places par ressource, %d unité%s de colons, tirs à %s dégâts" % [
@@ -381,9 +399,9 @@ func _describe_refining(building: int, level: int) -> String:
 
 func _describe_unique(building: int, level: int) -> String:
 	match building:
-		Building.TRADING_POST:
+		Building.FUR_HOUSE:
 			return "%d points de plus pour chaque fourrure exportée" % (
-				_balance.trading_post_fur_points[level - 1]
+				_balance.fur_house_points[level - 1]
 			)
 		Building.MISSION:
 			return "Les colons de ce port récoltent l'or %d %% plus vite" % roundi(
@@ -398,7 +416,12 @@ func _describe_effect(building: int) -> String:
 	if Building.PRODUCTS.has(building):
 		return _describe_refining(building, 1)
 	if building in Building.UNIQUE.values():
-		return _describe_unique(building, 1)
+		return "%s\n%s" % [Building.NAMES[building], _describe_unique(building, 1)]
+	if building == Building.TRADING_POST:
+		return (
+			"Comptoir commercial : la métropole y commande tes ressources"
+			+ "\nSon navire vient les chercher contre de l'or"
+		)
 	if Building.is_barracks(building):
 		return "%s : recrute, arme et complète tes soldats\n%s" % [
 			Building.NAMES[building], BarracksMenu.describe(_balance, building, 1)

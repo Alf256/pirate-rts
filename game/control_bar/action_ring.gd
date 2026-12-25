@@ -6,12 +6,16 @@ extends Container
 signal order_given(order: Order)
 
 const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/action_button.tscn")
-## Du centre du cercle au centre des boutons.
+## Du centre du cercle au centre des boutons. Au-delà de `ROOM` boutons, le cercle
+## s'agrandit pour qu'ils ne se chevauchent pas.
 const RADIUS: float = 162.0
+const ROOM: int = 10
 ## Largeur de la bande qui porte les boutons.
 const BAND: float = 84.0
 const BAND_COLOR: Color = Color(0.11, 0.07, 0.04, 0.6)
 const EDGE_COLOR: Color = Color(0.78, 0.604, 0.294, 0.9)
+
+var _radius: float = RADIUS
 
 
 func show_actions(actions: Array[BarAction]) -> void:
@@ -24,6 +28,12 @@ func show_actions(actions: Array[BarAction]) -> void:
 		button.visible = index < actions.size()
 		if button.visible:
 			button.show_action(actions[index])
+	var radius: float = RADIUS * maxf(float(actions.size()) / ROOM, 1.0)
+	if radius != _radius:
+		_radius = radius
+		update_minimum_size()
+		queue_sort()
+		queue_redraw()
 
 
 func button_for(key: StringName) -> ActionButton:
@@ -34,7 +44,7 @@ func button_for(key: StringName) -> ActionButton:
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2.ONE * (RADIUS * 2.0 + BAND)
+	return Vector2.ONE * (_radius * 2.0 + BAND)
 
 
 func _notification(what: int) -> void:
@@ -44,14 +54,14 @@ func _notification(what: int) -> void:
 
 ## Un clic entre deux boutons ne ferme pas le menu ; au centre, il vise le port.
 func _has_point(point: Vector2) -> bool:
-	return absf(point.distance_to(size / 2.0) - RADIUS) <= BAND / 2.0
+	return absf(point.distance_to(size / 2.0) - _radius) <= BAND / 2.0
 
 
 func _draw() -> void:
 	var center: Vector2 = size / 2.0
-	draw_arc(center, RADIUS, 0.0, TAU, 128, BAND_COLOR, BAND, true)
+	draw_arc(center, _radius, 0.0, TAU, 128, BAND_COLOR, BAND, true)
 	for side: float in [-0.5, 0.5]:
-		draw_arc(center, RADIUS + BAND * side, 0.0, TAU, 128, EDGE_COLOR, 1.5, true)
+		draw_arc(center, _radius + BAND * side, 0.0, TAU, 128, EDGE_COLOR, 1.5, true)
 
 
 func _arrange() -> void:
@@ -62,4 +72,4 @@ func _arrange() -> void:
 		var button: ActionButton = buttons[index]
 		var area: Vector2 = button.get_combined_minimum_size()
 		var way: Vector2 = Vector2.UP.rotated(TAU * index / buttons.size())
-		fit_child_in_rect(button, Rect2(size / 2.0 + way * RADIUS - area / 2.0, area))
+		fit_child_in_rect(button, Rect2(size / 2.0 + way * _radius - area / 2.0, area))

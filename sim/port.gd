@@ -35,6 +35,11 @@ var build_payment: Dictionary[int, Dictionary] = {}
 var refining: Dictionary[int, float] = {}
 var paused_products: Array[int] = []
 
+## Commande de la métropole proposée ou en cours, ou null, et secondes avant la
+## prochaine. Seul le propriétaire les connaît.
+var commission: Commission
+var commission_wait: float = 0.0
+
 ## Secondes avant l'arrivée des colons qui remplacent chaque unité perdue. Seul le
 ## propriétaire les connaît.
 var settlers_due: PackedFloat32Array = []
@@ -49,6 +54,8 @@ var capture_time_left: float = 0.0
 var capture_alert_time: float = -INF
 ## Recharge restante des canons, en secondes.
 var cannon_reload: float = 0.0
+## Ressource de la dernière commande : la suivante en demande une autre.
+var last_commission_goods: int = Goods.NONE
 
 
 func stock_of(goods: int) -> int:
@@ -210,6 +217,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["refining"] = refining.duplicate()
 		data["paused_products"] = PackedInt64Array(paused_products)
 		data["settlers_due"] = settlers_due.duplicate()
+		data["commission_wait"] = commission_wait
+		if commission != null:
+			data["commission"] = commission.to_dict()
 	return data
 
 
@@ -235,4 +245,7 @@ static func from_dict(data: Dictionary) -> Port:
 		Array(data.get("paused_products", PackedInt64Array()) as PackedInt64Array)
 	)
 	port.settlers_due = data.get("settlers_due", PackedFloat32Array())
+	port.commission_wait = data.get("commission_wait", 0.0)
+	if data.has("commission"):
+		port.commission = Commission.from_dict(data["commission"] as Dictionary)
 	return port

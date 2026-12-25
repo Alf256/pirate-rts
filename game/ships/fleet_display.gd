@@ -37,7 +37,9 @@ func show_view(view: PlayerView) -> void:
 		_nodes[ship.id].show_hull(
 			0.0 if ship.is_raft else ship.hull / balance.max_hull_of(ship)
 		)
-		_nodes[ship.id].show_level(ship.level, ship.ship_class)
+		_nodes[ship.id].show_level(
+			ship.level, ShipClass.NONE if ship.is_trader else ship.ship_class
+		)
 		_nodes[ship.id].show_boarding(ship.boarding_progress)
 		_nodes[ship.id].show_repair(ship.is_repairing)
 		_nodes[ship.id].show_rescue(ship)

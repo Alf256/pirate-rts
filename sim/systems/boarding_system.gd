@@ -107,6 +107,7 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	target.crew_rest = 0
 	target.cargo = Goods.NONE
 	target.boarding_progress = 0.0
+	target.is_trader = false
 	target.cancel_orders()
 	target.stop_charging()
 	ship.cancel_orders()

@@ -1,7 +1,7 @@
 class_name VoyageSystem
 extends GameSystem
-## Un navire marchand chargé qui atteint le bord Europe vend sa cargaison, quitte
-## la carte, puis revient avec un explorateur au point choisi par le joueur. Sans
+## Le navire chargé d'un camp marchand qui atteint le bord Europe vend sa cargaison,
+## quitte la carte, puis revient avec un explorateur au point choisi par le joueur. Sans
 ## choix, il revient là où il est parti.
 
 const SET_RETURN_POINT: StringName = &"set_return_point"
@@ -41,8 +41,15 @@ func tick(state: Match, delta: float) -> void:
 
 
 func _can_leave(state: Match, ship: Ship) -> bool:
-	if not ship.has_cargo or not Faction.is_merchant(state.players[ship.owner_id].faction):
+	if ship.is_trader or not ship.has_cargo:
 		return false
+	return (
+		Faction.is_merchant(state.players[ship.owner_id].faction)
+		and is_at_europe_edge(state, ship)
+	)
+
+
+static func is_at_europe_edge(state: Match, ship: Ship) -> bool:
 	return ship.position.x >= state.map.europe_edge_x() - state.balance.europe_edge_width
 
 
