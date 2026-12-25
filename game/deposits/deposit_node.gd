@@ -6,28 +6,29 @@ extends Node3D
 enum { WILD, WORKSITE, OPENED }
 
 const WILD_MODELS: Dictionary[int, PackedScene] = {
-	Goods.FOOD: preload("res://assets/v3/models/food_wild.glb"),
+	Goods.FOOD: preload("res://assets/models/field_wild.glb"),
 	Goods.STONE: preload("res://assets/v3/models/stone_wild.glb"),
-	Goods.SPICES: preload("res://assets/v3/models/spices_wild.glb"),
+	Goods.SPICES: preload("res://assets/models/plantation_wild.glb"),
 	Goods.GOLD: preload("res://assets/v3/models/gold_wild.glb"),
 	Goods.FURS: preload("res://assets/v3/models/furs_wild.glb"),
 }
 const OPENED_MODELS: Dictionary[int, PackedScene] = {
-	Goods.FOOD: preload("res://assets/v3/models/food_built.glb"),
+	Goods.FOOD: preload("res://assets/models/field.glb"),
 	Goods.STONE: preload("res://assets/v3/models/stone_built.glb"),
-	Goods.SPICES: preload("res://assets/v3/models/spices_built.glb"),
+	Goods.SPICES: preload("res://assets/models/plantation.glb"),
 	Goods.GOLD: preload("res://assets/v3/models/gold_built.glb"),
 	Goods.FURS: preload("res://assets/v3/models/furs_built.glb"),
 }
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
-## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus.
+## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
+## n'en a pas, il pousse dans ce sol.
 const SINK: float = 0.12
-## Où les colons travaillent dans chaque exploitation. Au centre, les plants ou la
-## roche les cacheraient.
+## Où les colons travaillent dans chaque exploitation : au milieu du carré moissonné
+## d'un champ, ou devant la roche, qui les cacherait.
 const WORK_SPOTS: Dictionary[int, Vector2] = {
-	Goods.FOOD: Vector2(1.0, 5.2),
+	Goods.FOOD: Vector2(2.4, 2.5),
 	Goods.STONE: Vector2(5.4, 0.6),
-	Goods.SPICES: Vector2(1.0, 5.2),
+	Goods.SPICES: Vector2(2.4, 2.8),
 	Goods.GOLD: Vector2(3.4, 1.0),
 	Goods.FURS: Vector2(1.5, 5.5),
 }
@@ -49,7 +50,6 @@ var _state: int = -1
 
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.DEPOSIT
-	_body.position.y = -SINK * _body.scale.y
 	_ring.show_range(RING_RADIUS, RING_COLOR, RING_WIDTH)
 
 
@@ -70,6 +70,8 @@ func show_state(state: int) -> void:
 	var scene: PackedScene = WILD_MODELS[_goods]
 	if state != WILD:
 		scene = OPENED_MODELS[_goods] if state == OPENED else WORKSITE_MODEL
+	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE
+	_body.position.y = 0.0 if is_rooted else -SINK * _body.scale.y
 	_body.add_child(FactionModels.create(scene))
 
 

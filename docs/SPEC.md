@@ -316,6 +316,8 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | --- | --- | --- |
 | Blaireau | hauteur | 0,19 |
 | Mouton | hauteur | 0,4 |
+| Buisson à épices | hauteur | 0,55 |
+| Épi de maïs | hauteur | 0,75 |
 | Colon | hauteur | 0,8 |
 | Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |

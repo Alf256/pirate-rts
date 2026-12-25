@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d3b3cc4ukce0n"
-path="res://.godot/imported/food_wild.glb-fa32d47521a3eaf17d383cb4875f4819.scn"
+uid="uid://bemdgb80na0da"
+path="res://.godot/imported/plantation.glb-6c899fff6c63cf49aa08a8ff7b2ff47c.scn"
 
 [deps]
 
-source_file="res://assets/v3/models/food_wild.glb"
-dest_files=["res://.godot/imported/food_wild.glb-fa32d47521a3eaf17d383cb4875f4819.scn"]
+source_file="res://assets/models/plantation.glb"
+dest_files=["res://.godot/imported/plantation.glb-6c899fff6c63cf49aa08a8ff7b2ff47c.scn"]
 
 [params]
 

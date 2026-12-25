@@ -1,6 +1,6 @@
 # Sources et intégration — ressources 3D
 
-Ces onze modèles originaux de **Les Frères de la Côte** représentent des îlots de ressources caribéennes vers 1660. Les scènes assemblées et leur géométrie (végétation, champs, constructions, outils, carrières, mines, camps, terrain et autres accessoires) ont été créées pour ce projet. Aucun modèle extrait d'un autre jeu ou film n'est inclus.
+Ces modèles originaux de **Les Frères de la Côte** représentent des îlots de ressources caribéennes vers 1660. Les scènes assemblées et leur géométrie (végétation, champs, constructions, outils, carrières, mines, camps, terrain et autres accessoires) ont été créées pour ce projet. Aucun modèle extrait d'un autre jeu ou film n'est inclus.
 
 ## Scans externes réemployés
 
@@ -12,6 +12,10 @@ Ces onze modèles originaux de **Les Frères de la Côte** représentent des îl
 | Wooden Crate 01 | James Ray Cock | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — [Poly Haven](https://polyhaven.com/a/wooden_crate_01) | Décimation à environ 540 triangles, UV remappées dans un atlas 1K, variation de l'échelle et de la rotation ; caisses des exploitations et du chantier. |
 
 Les licences ont été vérifiées sur les fiches des modèles individuels. Les éléments photographiques ont été récupérés via les liens de téléchargement de Poly Haven ; les empreintes MD5 des fichiers sources ont été vérifiées. Les crédits sont conservés par transparence même si CC0 n'impose pas d'attribution.
+
+## Champs et épices refaits par Claude
+
+À la demande d'Alf (25/12/2026), les modèles `food_*` et `spices_*`, trop grands pour les colons, sont remplacés par ceux de `tools/models/farms.js`.
 
 ## Pierre refaite par Claude
 

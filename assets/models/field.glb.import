@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c3o8pnntamuwh"
-path="res://.godot/imported/food_built.glb-be27b45bc48794f752bead9bef9ebf1f.scn"
+uid="uid://q1w486bdhwc4"
+path="res://.godot/imported/field.glb-fa7c761ff245d575857e9dab92e9d963.scn"
 
 [deps]
 
-source_file="res://assets/v3/models/food_built.glb"
-dest_files=["res://.godot/imported/food_built.glb-be27b45bc48794f752bead9bef9ebf1f.scn"]
+source_file="res://assets/models/field.glb"
+dest_files=["res://.godot/imported/field.glb-fa7c761ff245d575857e9dab92e9d963.scn"]
 
 [params]
 

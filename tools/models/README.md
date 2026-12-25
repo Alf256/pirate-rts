@@ -52,6 +52,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | Fichier | Contenu |
 |---|---|
 | `foliage.js` | Feuilles, palmes, écorces et herbes peintes |
+| `farms.js` | Champs de maïs et plantations d'épices, sauvages et exploités, à la taille des colons |
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `wilds.js` | Falaises, rochers et plantes de Poly Haven, allégés, de près et de loin |
 | `compass.js` | Image de la boussole de l'accueil |
