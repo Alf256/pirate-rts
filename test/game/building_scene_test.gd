@@ -58,7 +58,9 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	assert_vector(Vector2(model.global_position.x, model.global_position.z)).is_equal_approx(
 		PLACE, Vector2.ONE * 0.2
 	)
-	assert_str((button.get_node("Content/Note") as Label).text).is_equal("construit")
+	var actions: PortActions = scene.get_node("Interface/ControlBar/%PortActions")
+	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.WAREHOUSE])).is_null()
+	assert_object(actions.button_for(PortActions.UPGRADES[Building.WAREHOUSE])).is_not_null()
 
 
 func test_every_faction_has_its_own_buildings() -> void:

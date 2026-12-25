@@ -24,6 +24,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`) ou maison (`HOUSE`), ajouté à un port par ses colons |
+| Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines, dauphins et poissons ; sans effet sur les règles |
@@ -50,7 +51,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Tir long | `LongShot` | Attaque chargée puis visée par le joueur ; ses boulets volent et peuvent être esquivés |
 | Charge | `long_charge` | Temps passé à préparer un tir long ; il fixe sa portée |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
-| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3 |
+| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate |

@@ -50,13 +50,15 @@ func _show_buildings(port: Port, settlers: Array[Settlers]) -> void:
 		var place: Vector2 = port.building_places[index]
 		node.add_building(building, place, building_yaw(_map, port.position, building, place))
 		ground_taken.emit(place, Balance.new().building_radius)
+	for index: int in port.buildings.size():
+		node.show_building_level(index, port.building_levels[index])
 	for unit: Settlers in settlers:
-		if unit.is_building() and not node.has_worksite(unit.id):
+		if unit.building != Building.NONE and not node.has_worksite(unit.id):
 			node.add_worksite(unit.id, unit.building_place, building_yaw(
 				_map, port.position, unit.building, unit.building_place
 			))
 			ground_taken.emit(unit.building_place, Balance.new().building_radius)
-		elif not unit.is_building():
+		elif unit.building == Building.NONE:
 			node.remove_worksite(unit.id)
 
 

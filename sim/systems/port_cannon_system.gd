@@ -1,7 +1,7 @@
 class_name PortCannonSystem
 extends GameSystem
 ## Un port tire sur l'ennemi le plus proche, dans toutes les directions. Une tour
-## ajoute un canon.
+## ajoute des canons.
 ## SinkingSystem retire ensuite les navires détruits.
 
 const FIRED: StringName = &"port_fired"
@@ -15,8 +15,7 @@ func tick(state: Match, delta: float) -> void:
 		port.cannon_reload = maxf(port.cannon_reload - delta, 0.0)
 		if port.cannon_reload > RELOAD_MARGIN:
 			continue
-		var cannons: int = 2 if port.has_building(Building.TOWER) else 1
-		for cannon: int in cannons:
+		for cannon: int in port.cannons(state.balance):
 			_fire(state, port)
 
 

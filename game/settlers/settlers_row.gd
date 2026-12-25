@@ -48,7 +48,7 @@ func show_settlers(settlers: Settlers, port: Port) -> void:
 		_buttons[goods].visible = goods in port.harvestable
 		_buttons[goods].set_pressed_no_signal(goods == settlers.goods)
 		_buttons[goods].modulate = Color.WHITE if goods == settlers.goods else NOT_CHOSEN
-	_status.text = _describe(settlers)
+	_status.text = _describe(settlers, port)
 	_status.tooltip_text = _status.text
 
 
@@ -62,10 +62,20 @@ func _describe_level(settlers: Settlers) -> String:
 	]
 
 
-func _describe(settlers: Settlers) -> String:
+## Bâtiment en chantier, ou niveau visé par une amélioration.
+func _work_name(settlers: Settlers, port: Port) -> String:
+	if not settlers.is_upgrading:
+		return Building.NAMES[settlers.building]
+	var index: int = port.building_at(settlers.building_place)
+	if index < 0:
+		return "Port niv. %d" % (port.level + 1)
+	return "%s niv. %d" % [Building.NAMES[port.buildings[index]], port.building_levels[index] + 1]
+
+
+func _describe(settlers: Settlers, port: Port) -> String:
 	if settlers.is_building() and not settlers.is_travelling():
 		return "%s dans %s" % [
-			Building.NAMES[settlers.building], Countdown.text(settlers.building_time_left)
+			_work_name(settlers, port), Countdown.text(settlers.building_time_left)
 		]
 	if settlers.goods == Goods.NONE:
 		return "Rien à récolter ici"
@@ -75,7 +85,7 @@ func _describe(settlers: Settlers) -> String:
 		GoodsNames.NAMES[settlers.trip_goods], Countdown.text(settlers.time_left)
 	]
 	if settlers.is_building():
-		text += ", puis %s" % Building.NAMES[settlers.building].to_lower()
+		text += ", puis %s" % _work_name(settlers, port).to_lower()
 	elif settlers.goods != settlers.trip_goods:
 		text += ", puis %s" % GoodsNames.NAMES[settlers.goods].to_lower()
 	return text
