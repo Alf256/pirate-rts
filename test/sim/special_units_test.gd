@@ -87,6 +87,8 @@ func test_each_unit_beats_one_and_loses_to_another() -> void:
 		[SPANISH_ID, SoldiersWeapon.SWORD, PIRATE_ID, SoldiersWeapon.POWDER_BARREL],
 	]:
 		_state.soldiers.clear()
+		# En plein jour : la nuit, ils ne se verraient pas à cette distance.
+		_state.time = 0.0
 		var winner: Soldiers = _state.add_soldiers(pair[0] as int, FIELD, pair[1] as int)
 		var loser: Soldiers = _state.add_soldiers(
 			pair[2] as int, FIELD + Vector2(45, 0), pair[3] as int
