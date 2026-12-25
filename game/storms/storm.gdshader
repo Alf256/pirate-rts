@@ -7,8 +7,8 @@ uniform sampler2D weather : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cloud_banks : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D rain_streaks : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D lightning_bolts : filter_linear_mipmap, repeat_disable;
-uniform vec4 dark : source_color = vec4(0.13, 0.17, 0.22, 1.0);
-uniform vec4 light : source_color = vec4(0.75, 0.80, 0.84, 1.0);
+uniform vec4 dark : source_color = vec4(0.075, 0.105, 0.15, 1.0);
+uniform vec4 light : source_color = vec4(0.84, 0.87, 0.90, 1.0);
 instance uniform float strength = 1.0;
 instance uniform float weather_seed = 0.0;
 
@@ -32,29 +32,31 @@ void vertex() {
 void fragment() {
 	// Orientation propre à chaque tempête ; les lobes se déplacent en
 	// translation et se déforment légèrement, sans rotation de cyclone forcée.
-	float angle = weather_seed * 2.399963;
+	float angle = sin(weather_seed * 2.399963) * 0.42;
 	mat2 orient = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle)));
 	vec2 q = orient * place;
 	vec2 seed = vec2(weather_seed * 0.23, weather_seed * 0.41);
 	vec2 wind = vec2(0.78, -0.62);
-	vec2 turbulence_at = q * 1.06 + seed + wind * TIME * 0.025;
-	vec2 turbulence = vec2(texture(weather, turbulence_at).g,
-		texture(weather, turbulence_at + vec2(0.39, 0.27)).g) - 0.5;
+	vec2 turbulence_at = q * 0.51 + seed + wind * TIME * 0.011;
+	// Only very broad, low-frequency flow. Fine UV noise used to tear the
+	// cloud silhouettes into unnatural-looking jagged shapes.
+	vec2 turbulence = vec2(textureLod(weather, turbulence_at, 5.0).g,
+		textureLod(weather, turbulence_at + vec2(0.39, 0.27), 5.0).g) - 0.5;
 	vec2 drift = wind * sin(TIME * 0.18 + weather_seed) * 0.075;
-	vec2 main_uv = (q - drift + turbulence * 0.075) * 0.5 + 0.5;
-	vec2 other_uv = (q + drift * 1.35 - turbulence.yx * 0.105) * 0.5 + 0.5;
+	vec2 main_uv = (q - drift + turbulence * 0.020) * 0.5 + 0.5;
+	vec2 other_uv = (q + drift * 1.35 - turbulence.yx * 0.028) * 0.5 + 0.5;
 	vec4 main_bank = texture(cloud_banks, main_uv);
 	vec4 other_bank = texture(cloud_banks, other_uv);
 
 	// Les textures stockent l'opacité optique et l'éclairage d'un volume
 	// précalculé, pas simplement un bruit plaqué sur un disque.
-	float upper = main_bank.r * 0.83;
-	float lower = other_bank.b * 0.68;
+	float upper = main_bank.r * 0.93;
+	float lower = other_bank.b * 0.76;
 	float cover = upper + lower * (1.0 - upper);
-	float upper_light = smoothstep(0.29, 0.94, main_bank.g);
-	float lower_light = smoothstep(0.29, 0.94, other_bank.a);
+	float upper_light = smoothstep(0.30, 0.86, main_bank.g);
+	float lower_light = smoothstep(0.38, 0.87, other_bank.a);
 	vec3 upper_color = mix(dark.rgb, light.rgb, upper_light);
-	vec3 lower_color = mix(dark.rgb * 0.73, light.rgb * 0.68, lower_light);
+	vec3 lower_color = mix(dark.rgb * 0.73, light.rgb * 0.60, lower_light);
 	vec3 clouds = (upper_color * upper + lower_color * lower * (1.0 - upper)) / max(cover, 0.001);
 
 	// Deux plans apparents de pluie, alignés sur le vent. La texture défile
@@ -66,8 +68,8 @@ void fragment() {
 	float rain = clamp(smoothstep(0.025, 0.47, near_rain) * 0.61 +
 		smoothstep(0.018, 0.40, far_rain) * 0.34, 0.0, 1.0) * rain_area;
 	rain *= mix(0.38, 1.0, smoothstep(0.18, 0.75, other_bank.b + main_bank.r * 0.35));
-	float haze = rain_area * (0.052 + 0.065 * main_bank.r);
-	vec3 rain_color = mix(dark.rgb, light.rgb, 0.78);
+	float haze = rain_area * (0.035 + 0.075 * other_bank.b);
+	vec3 rain_color = mix(dark.rgb, light.rgb, 0.50);
 
 	// Éclairs courts et espacés, un tracé différent à chaque cycle. Halo
 	// localisé dans les nuages : ni stroboscope ni flash plein écran.
@@ -87,10 +89,11 @@ void fragment() {
 	clouds += vec3(0.32, 0.43, 0.65) * glow * 2.8;
 	clouds = mix(clouds, vec3(0.84, 0.94, 1.0), clamp(bolt * 1.55, 0.0, 1.0));
 
-	float rain_alpha = clamp(rain * 0.48 + haze, 0.0, 0.58);
+	float rain_alpha = clamp(rain * 0.36 + haze, 0.0, 0.46);
 	float alpha = cover + rain_alpha * (1.0 - cover);
 	vec3 color = (clouds * cover + rain_color * rain_alpha * (1.0 - cover)) / max(alpha, 0.001);
-	color = mix(color, rain_color, rain * 0.53);
+	// Rain is mostly beneath the cloud tops, not white hatching over them.
+	color = mix(color, rain_color, rain * (0.16 + 0.23 * (1.0 - upper)));
 	// Les bords physiques du quad doivent rester invisibles, même lorsque
 	// le vent déplace une volute. Aucun contour circulaire n'est dessiné.
 	float edge = 1.0 - smoothstep(0.90, 1.0, max(abs(place.x), abs(place.y)));

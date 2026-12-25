@@ -16,6 +16,14 @@ Après synchronisation de la branche graphique avec le travail récent de main
 - Génération déterministe : `python3 tools/generate_storm_clouds.py` (NumPy, SciPy, Pillow). Aucune image externe. Le générateur des effets du lot 4 reste intact.
 - Test GdUnit complété pour les dimensions, l'affectation des trois textures et la transparence des coins optiques. Vérifier également l'animation et la lisibilité des navires à différents zooms. Comparer les coûts GPU au fonctionnement précédent.
 
+## Tempêtes — lot 6 : nuages plus naturels (25 décembre 2026)
+
+- Recalcul de `storm_clouds.webp` (768 × 768, format de canaux conservé). Deux bancs composés de cellules convectives asymétriques, avec des dizaines de volutes de tailles variées et des couches de densité érodées par du bruit cohérent tridimensionnel. Projection de 64 couches de densité avec extinction directionnelle, ombrage doux et approximation de diffusion multiple. Transitions progressives et légères traînes de vapeur.
+- Correction du principal défaut du shader du lot 5 : la turbulence fine déformait fortement les contours. Échantillonnage à un niveau de mipmap plus grossier, déplacement différentiel plus doux, palette gris-ardoise avec contraste des sommets et des creux. La pluie reste visible, mais plus intégrée sous les masses nuageuses, sans hachures blanches dominantes. Les textures de pluie et d'éclairs restent identiques.
+- [Comparatif avant/après et phase d'éclair](previews/storm_clouds_natural_comparison.jpg) : simulation numérique hors jeu, éclair forcé sur la troisième vue ; ce n'est pas une capture du moteur.
+- Aucun changement des règles météo, du mouvement de la zone, du rayon de simulation, de la fréquence des éclairs, des ressources marines ou du brouillard de guerre. Pas de disque ni d'anneau graphique.
+- Validation locale : générateur exécuté sans erreur ; import Godot 4.8 headless de la scène météo isolée (stubs locaux pour la simulation) et contrôles des quatre textures, dimensions, mipmaps, liaisons, coins transparents et géométrie d'origine réussis. Les deux fichiers pluie/éclairs sont vérifiés inchangés par SHA-256. Test visuel GPU dans le jeu complet et CI à confirmer avant validation définitive.
+
 ## Mer et effets
 - Le shader de sillage utilise la même texture d'écume que la mer et les gerbes marines, pour une dentelle et des bulles cohérentes. La vitesse, la courbure et la portée du sillage restent identiques.
 - Le brouillard de guerre utilise une modulation chromatique très discrète ancrée à la carte, sans modifier son opacité, les sources de vision ni ce que l'hôte transmet.
