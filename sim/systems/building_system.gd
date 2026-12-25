@@ -12,6 +12,9 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.DISTILLERY: &"build_distillery",
 	Building.CLOTH_WORKSHOP: &"build_cloth_workshop",
 	Building.POWDER_MILL: &"build_powder_mill",
+	Building.TRADING_POST: &"build_trading_post",
+	Building.MISSION: &"build_mission",
+	Building.TAVERN: &"build_tavern",
 }
 
 ## Absorbe les arrondis du compte à rebours.
@@ -33,6 +36,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if settlers.is_building():
 		return "Ces colons travaillent déjà"
 	var building: int = ORDERS.find_key(order.type)
+	if building not in Building.of_faction(state.players[player_id].faction):
+		return "Un autre camp est seul à construire ce bâtiment"
 	var port: Port = state.ports[settlers.port_id]
 	var limit: int = state.balance.building_limit(building)
 	var count: int = port.buildings.count(building)

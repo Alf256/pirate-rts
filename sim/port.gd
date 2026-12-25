@@ -130,9 +130,10 @@ func cannons(balance: Balance) -> int:
 	return 1 + (balance.tower_cannons[tower - 1] if tower > 0 else 0)
 
 
-## Vitesse de récolte de ses colons : chaque maison améliorée compte.
-func harvest_speed(balance: Balance) -> float:
-	var speed: float = 1.0
+## Vitesse de récolte de ses colons : chaque maison améliorée compte, et la mission
+## pour l'or.
+func harvest_speed(balance: Balance, goods: int = Goods.NONE) -> float:
+	var speed: float = 1.0 + UniqueBuilding.harvest_speed(balance, self, goods)
 	for index: int in buildings.size():
 		if buildings[index] == Building.HOUSE:
 			speed += balance.house_harvest_speed[building_levels[index] - 1]

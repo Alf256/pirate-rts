@@ -77,6 +77,10 @@ func _show_details(ship: Ship) -> void:
 		lines.append("Cale vide")
 	if ship.has_explorer:
 		lines.append("Explorateur à bord")
+	if ship.crew_rest > 0:
+		lines.append("Équipage reposé : abordage %d %% plus rapide" % roundi(
+			UniqueBuilding.boarding_speed(_balance, ship) * 100.0
+		))
 	_hold_text.text = "  ·  ".join(lines)
 	_repair.show_action(_repair_action(ship))
 	_module_choice.show_ship(ship, _view)

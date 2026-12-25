@@ -102,6 +102,21 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours, avec ses colons au travail.
 - Un chantier passe par quatre stades, un par quart du travail : fondations, charpente, murs, toit. C'est visuel : la durée ne change pas.
 
+### Architecture et bâtiment unique
+
+- Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
+- Chaque camp est seul à pouvoir construire un bâtiment, un par port, aux mêmes conditions que les autres.
+
+| Bâtiment unique | Camp | Coût | Effet aux niveaux 1, 2 et 3 |
+| --- | --- | --- | --- |
+| Comptoir | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30 et 40 points de plus |
+| Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40 et 55 % plus vite |
+| Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40 et 55 % plus vite, jusqu'à sa prochaine prise |
+
+- Comptoir : le meilleur du joueur compte, d'où que vienne la fourrure. Deux comptoirs ne s'ajoutent pas.
+- Mission : son effet s'ajoute à celui des maisons.
+- Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
+
 ### Raffinage
 
 | Bâtiment | Recette |
@@ -129,6 +144,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 | Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 1 min, 45 s et 30 s |
 | Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 1 min, 45 s et 30 s |
+| Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiment unique » |
 | Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10 et 20 % plus vite, et deux maisons s'ajoutent |
 
 - Ces prix ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter.
@@ -148,7 +164,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 | Toile | fabriquée dans un port | non |
 | Poudre noire | fabriquée dans un port | non |
 
-- Une cargaison exportée rapporte autant, quelle que soit la ressource.
+- Une cargaison exportée rapporte autant, quelle que soit la ressource, sauf les fourrures d'un joueur qui a un comptoir.
 - Les six premières se récoltent. Les trois dernières se fabriquent : voir « Raffinage ». La toile et la poudre noire paient des modules de navire ; aucun prix ne demande encore de rhum.
 
 ### Gisements
@@ -164,7 +180,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port montre les gisements à sa portée, avec le prix de ce qu'il reste à bâtir.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
-- Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. Ce décor ne change rien au combat.
+- Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
 
 ### Îles et échelles

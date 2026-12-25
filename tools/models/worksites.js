@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import {
-  atHall, atMagazine, atTower, DECKS, HALLS, magazine, platform, slipway,
+  atHall, atTower, DECKS, HALL_KINDS, hallOf, LANDMARKS, platform,
 } from './buildings.js';
 import { leaning, levelsOf, roof, STYLES, walls } from './houses.js';
+import { missionShell } from './landmarks.js';
+import { atMagazine, magazine } from './magazines.js';
 import { GROUND, SCALE } from './ports.js';
 import { barrel, planksPile, sacks } from './props.js';
 import { random } from './shared.js';
+import { slipway } from './slipways.js';
 import { tower } from './towers.js';
 
 /**
@@ -82,7 +85,8 @@ function posts(b, levels) {
 }
 
 /** Faîte plus court que le corps : 0 pour un toit à deux pans. */
-const hipOf = ({ faction }, { w, d, isPlain }) => {
+const hipOf = ({ faction }, { w, d, isPlain, roof: shape }) => {
+  if (shape) return w;
   if (faction === 'spanish') return w - d;
   if (faction !== 'french') return w;
   return isPlain ? w - d : w - 0.8;
@@ -157,7 +161,7 @@ function wallTop(b, tile, w, d, y) {
 
 /** Chantier d'un bâtiment dont le corps de logis est une maison. */
 function hallSite(kind, style) {
-  const hall = HALLS[kind];
+  const hall = hallOf(kind, style);
   const { plan, deck } = hall;
   const levels = levelsOf(style, plan);
   const last = levels.at(-1);
@@ -182,10 +186,17 @@ function hallSite(kind, style) {
     }),
     '3_4': inHall((b) => {
       walls(b, style, plan);
-      wallTop(b, style.isBoarded ? 'darkPlanks' : style.wall, last.w, last.d, top);
+      if (!plan.isOpen) wallTop(b, style.isBoarded ? 'darkPlanks' : style.wall, last.w, last.d, top);
+    }),
+    ...(kind === 'mission' && {
+      '3_3': (b) => b.below(GROUND + 1.9, () => missionShell(b, style, hall)),
     }),
     // Les tuiles montent depuis l'avant-toit.
-    '4_4': inHall((b) => b.below((deck ? GROUND : 0) + top + (ridge - top) * 0.5, () => roof(b, style, { ...plan, chimney: false, dormers: null }))),
+    '4_4': (b) => {
+      const height = (deck ? GROUND : 0) + top + (ridge - top) * 0.5;
+      inHall(() => b.below(height, () => roof(b, style, { ...plan, chimney: false, dormers: null })))(b);
+      if (kind === 'mission') b.below(GROUND + 2.6, () => missionShell(b, style, hall));
+    },
   }, SCALE);
 }
 
@@ -210,13 +221,14 @@ function risingSite(style, { deck, at, size: [w, d], cuts, draw, top = () => {},
 }
 
 /** Dessus d'une tour ronde coupée. */
-function roundTop(b, y) {
-  b.cylinder('stone', [1.36, 1.36, 0.05, 18], 0, y - 0.03, 0);
+function roundTop(b, y, tile = 'stone') {
+  b.cylinder(tile, [1.36, 1.36, 0.05, 18], 0, y - 0.03, 0);
   b.cylinder('darkPlanks', [0.95, 0.95, 0.05, 14], 0, y, 0);
 }
 
 function towerSite(style) {
   const isWooden = style.faction === 'pirate';
+  const squareTop = (b, y) => wallTop(b, style.wall, 2.3, 2.3, y);
   return risingSite(style, {
     deck: DECKS.tower,
     at: atTower,
@@ -224,7 +236,7 @@ function towerSite(style) {
     supply: [1.35, GROUND + 0.02, 1.05, 0.2],
     cuts: isWooden ? [1.75, 3.42, 4.7] : [1.05, 2.1, 3.12],
     draw: (b) => atTower(b, () => tower(b, style)),
-    top: isWooden ? undefined : roundTop,
+    top: { pirate: () => {}, spanish: squareTop }[style.faction] ?? roundTop,
     frame: (b) => {
       for (const turn of [0, Math.PI / 2]) {
         b.at(0, 0, 0, turn + Math.PI, () => b.at(0, 0, 1.38, 0, () => scaffold(b, 2.6, 3.1, { hasLadder: !turn, reach: 0.5 })));
@@ -235,17 +247,22 @@ function towerSite(style) {
 
 function magazineSite(style) {
   const [w, d] = [2.6, 2.9];
+  const isVaulted = style.faction === 'french' || style.faction === 'english';
+  const tops = {
+    spanish: (b, y) => { if (y < 2) roundTop(b, y, style.wall); },
+    pirate: (b, y) => { if (y < 1.5) wallTop(b, 'darkPlanks', 2.4, 2.4, y); },
+  };
   return risingSite(style, {
     deck: DECKS.powder_mill,
     at: atMagazine,
     size: [w, d],
     supply: [1.35, GROUND + 0.02, -0.5, Math.PI / 2],
-    cuts: [0.75, 1.63, 2.3],
-    draw: (b) => magazine(b),
-    top: (b, y) => { if (y < 2) wallTop(b, 'stone', w, d, y); },
+    cuts: { spanish: [0.75, 1.9, 2.7], pirate: [0.62, 1.3, 2] }[style.faction] ?? [0.75, 1.63, 2.3],
+    draw: (b) => magazine(b, style),
+    top: tops[style.faction] ?? ((b, y) => { if (y < 2) wallTop(b, 'stone', w, d, y); }),
     frame: (b) => {
       // Cintres de bois qui portent la voûte.
-      for (const x of [-1.1, -0.4, 0.4, 1.1]) {
+      for (const x of isVaulted ? [-1.1, -0.4, 0.4, 1.1] : []) {
         const at = (i) => [x, 1.55 + Math.sin((i / 8) * Math.PI) * 1.33, Math.cos((i / 8) * Math.PI) * 1.33];
         for (let i = 0; i < 8; i++) b.beam('planks', at(i), at(i + 1), 0.1);
         b.box('planks', [0.1, 1.33, 0.1], x, 2.2, 0);
@@ -280,7 +297,7 @@ const OTHERS = { tower: towerSite, powder_mill: magazineSite, shipyard: shipyard
 
 export const worksites = Object.fromEntries(
   Object.keys(STYLES).flatMap((faction) => [
-    ...Object.keys(HALLS).map((kind) => [`site_${kind}_${faction}`, () => hallSite(kind, STYLES[faction])]),
+    ...[...HALL_KINDS.filter((kind) => !Object.values(LANDMARKS).includes(kind)), LANDMARKS[faction]].filter(Boolean).map((kind) => [`site_${kind}_${faction}`, () => hallSite(kind, STYLES[faction])]),
     ...Object.entries(OTHERS).map(([kind, draw]) => [`site_${kind}_${faction}`, () => draw(STYLES[faction])]),
   ]),
 );

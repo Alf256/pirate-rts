@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { grid } from './builder.js';
 
 /** Toits, cheminées et lucarnes. La pente suit toujours les tuiles. */
 
@@ -81,6 +82,66 @@ export function hipRoof(b, style, w, d, y, { pitch = 0.42, over = 0.3 } = {}) {
     [ridge, 0, y + rise],
   ], { cap: style.ridge ?? style.roof });
   return { rise, ridge: y + rise };
+}
+
+/** Toit-terrasse à la mode des Espagnols : parapet, tuiles de rive et poutres qui dépassent. */
+export function flatRoof(b, style, w, d, y) {
+  const [over, height] = [0.05, 0.36];
+  b.box('terracotta', [w - 0.1, 0.06, d - 0.1], 0, y + 0.05, 0);
+  for (const side of [-1, 1]) {
+    b.box(style.wall, [w + over * 2, height, 0.16], 0, y + height / 2, side * (d / 2 - 0.03));
+    b.box(style.wall, [0.16, height, d + over * 2], side * (w / 2 - 0.03), y + height / 2, 0);
+    caps(b, style.roof, [-w / 2 - over, y + height + 0.03, side * (d / 2 - 0.03)], [w / 2 + over, y + height + 0.03, side * (d / 2 - 0.03)], 0.1);
+    caps(b, style.roof, [side * (w / 2 - 0.03), y + height + 0.03, -d / 2 - over], [side * (w / 2 - 0.03), y + height + 0.03, d / 2 + over], 0.1);
+    const count = Math.round(w / 0.42);
+    for (let i = 0; i < count; i++) {
+      b.cylinder('darkPlanks', [0.05, 0.05, 0.34, 5], ((i + 0.5) / count - 0.5) * w, y - 0.09, side * (d / 2 + 0.1), Math.PI / 2);
+    }
+  }
+  return y + height + 0.1;
+}
+
+/** Vieille coque retournée, la quille en l'air et l'étrave vers +X. */
+export function hullRoof(b, w, d, y) {
+  const [length, rise] = [w + 1.15, d * 0.62];
+  const widthAt = (s) => (d / 2 + 0.34) * (s < 0.5 ? 1 - 0.3 * (1 - s * 2) ** 2 : Math.max(1 - (s * 2 - 1) ** 2.6, 0));
+  const at = (s, t, swell = 0) => {
+    const angle = t * Math.PI;
+    const lift = 0.16 * Math.abs(s * 2 - 1) ** 2;
+    return [(s - 0.5) * length + (s > 0.5 ? 0.25 * Math.sin(angle) * (s * 2 - 1) ** 3 : 0),
+      y - 0.12 + lift + (rise + swell - lift * 0.4) * Math.sin(angle) ** 0.8,
+      -Math.cos(angle) * (widthAt(s) + swell)];
+  };
+  b.add('darkPlanks', grid(16, 12, (u, v) => [at(u, v), [u, v]]));
+  // Virures : chaque bordé recouvre un peu celui du dessous.
+  for (let row = 1; row < 12; row++) {
+    if (row === 6) continue;
+    for (let i = 0; i < 12; i++) {
+      b.beam(row % 3 ? 'darkPlanks' : 'greyPlanks', at(i / 12, row / 12, 0.02), at((i + 1) / 12, row / 12, 0.02), 0.045, 0.045);
+    }
+  }
+  for (const t of [0, 1]) for (let i = 0; i < 12; i++) b.beam('planks', at(i / 12, t, 0.03), at((i + 1) / 12, t, 0.03), 0.09, 0.09);
+  for (let i = 0; i < 14; i++) b.beam('planks', at(i / 14, 0.5, 0.06), at((i + 1) / 14, 0.5, 0.06), 0.1, 0.16);
+  // Tableau arrière et son gouvernail.
+  const stern = Array.from({ length: 9 }, (_, i) => at(0, i / 8));
+  b.sheet('wine', stern, true);
+  b.sheet('wine', [...stern].reverse(), true);
+  b.box('planks', [0.09, 0.95, 0.42], -length / 2 - 0.05, y + rise * 0.72, 0);
+  // Planches clouées sur une voie d'eau.
+  for (const [s, t] of [[0.32, 0.3], [0.62, 0.72], [0.45, 0.68]]) {
+    const [x, height, z] = at(s, t, 0.05);
+    b.box('planks', [0.6, 0.05, 0.3], x, height, z, (0.5 - t) * -2.4, 0.15, 0);
+  }
+  return y - 0.12 + rise;
+}
+
+/** Cône d'ardoise d'une tour ronde. */
+export function coneRoof(b, tile, y, radius, height) {
+  const shell = new THREE.LatheGeometry([[1.12, 0], [0.8, 0.24], [0.4, 0.62], [0.02, 1]]
+    .map(([r, h]) => new THREE.Vector2(r * radius, h * height)), 14);
+  b.add(tile, shell, 0, y, 0);
+  b.cylinder('darkPlanks', [radius * 1.08, radius * 1.02, 0.07, 14], 0, y - 0.03, 0);
+  b.cylinder('gold', [0.03, 0.07, 0.4, 6], 0, y + height + 0.12, 0);
 }
 
 /** Comble à la française : brisis raide, terrasson presque plat. */

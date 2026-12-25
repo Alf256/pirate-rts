@@ -33,7 +33,7 @@ func test_every_site_changes_at_each_of_its_four_stages() -> void:
 	var scenes: Array[PackedScene] = []
 	scenes.assign(FactionModels.SLIPS.values())
 	for faction: int in FactionModels.PORTS:
-		for building: int in Building.ALL:
+		for building: int in Building.of_faction(faction):
 			for copy: int in Balance.new().building_limit(building):
 				scenes.append(FactionModels.building_site_scene(building, faction, copy))
 	for scene: PackedScene in scenes:

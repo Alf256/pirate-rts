@@ -51,6 +51,9 @@ var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
 ## Avancement de l'abordage que ce navire subit, de 0 à 1. Visible par tous.
 var boarding_progress: float = 0.0
+## Niveau de la taverne où l'équipage s'est reposé, ou 0. Il sert à la prochaine
+## prise. Connu du propriétaire seul.
+var crew_rest: int = 0
 ## Vrai pendant qu'un port répare ce navire. Visible par tous.
 var is_repairing: bool = false
 ## Réparation payante demandée, et points de coque payés d'avance. Connus du
@@ -166,6 +169,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["experience"] = experience
 		data["is_repair_ordered"] = is_repair_ordered
 		data["repair_credit"] = repair_credit
+		data["crew_rest"] = crew_rest
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
 		data["long_reload"] = long_reload
@@ -202,6 +206,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.experience = data.get("experience", 0)
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)
 	ship.repair_credit = data.get("repair_credit", 0.0)
+	ship.crew_rest = data.get("crew_rest", 0)
 	ship.larboard_reload = data.get("larboard_reload", 0.0)
 	ship.starboard_reload = data.get("starboard_reload", 0.0)
 	ship.long_reload = data.get("long_reload", 0.0)

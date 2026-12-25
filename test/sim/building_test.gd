@@ -43,7 +43,7 @@ func test_the_price_is_paid_and_missing_goods_are_named() -> void:
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile.clear()
 	assert_str(_build(FRENCH_ID, Building.TOWER)).contains("pierres").contains("or")
 	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
-	for building: int in Building.ALL:
+	for building: int in Building.of_faction(Faction.FRENCH):
 		_create(Vector2(600, 0))
 		var cost: Dictionary[int, int] = _balance.building_cost(building)
 		_simulation._state.ports[_port(FRENCH_ID).id].stockpile = cost.duplicate()
@@ -57,7 +57,7 @@ func test_pirates_never_pay_what_can_be_exported() -> void:
 	for goods: int in Goods.ALL:
 		stockpile[goods] = 0 if Goods.is_exportable(goods) else EVERYTHING
 	_simulation._state.ports[_port(PIRATE_ID).id].stockpile = stockpile
-	for building: int in Building.ALL:
+	for building: int in Building.of_faction(Faction.PIRATE):
 		var before: Dictionary[int, int] = _port(PIRATE_ID).stockpile.duplicate()
 		assert_str(_build(PIRATE_ID, building)).is_empty()
 		for goods: int in Goods.ALL:
@@ -66,7 +66,7 @@ func test_pirates_never_pay_what_can_be_exported() -> void:
 				before.get(goods, 0) - (0 if Goods.is_exportable(goods) else price)
 			)
 		_finish(PIRATE_ID)
-	assert_array(_port(PIRATE_ID).buildings).is_equal(Building.ALL)
+	assert_array(_port(PIRATE_ID).buildings).is_equal(Building.of_faction(Faction.PIRATE))
 
 
 func test_a_second_copy_or_a_busy_unit_is_refused() -> void:
