@@ -18,13 +18,18 @@ const CARRIED_ENERGY: float = 3.5
 const CARRIED_REACH: float = 5.5
 const CARRIED_PLACE: Vector3 = Vector3(0.7, 1.5, 0.7)
 
+## Lampes des ports et de leurs bâtiments, qui se partagent la lumière.
+const TOWN: StringName = &"town_lamps"
+
 var _energy: float
+## Part de cette énergie quand d'autres lampes éclairent le même endroit.
+var _share: float = 1.0
 var _place: Vector3
 var _flicker: float = randf() * TAU
 
 
 static func hang(model: Node3D) -> void:
-	_light(model, ENERGY, REACH, PLACE)
+	_light(model, ENERGY, REACH, PLACE, TOWN)
 
 
 static func sail(model: Node3D) -> void:
@@ -35,7 +40,9 @@ static func carry(group: Node3D) -> void:
 	_light(group, CARRIED_ENERGY, CARRIED_REACH, CARRIED_PLACE)
 
 
-static func _light(bearer: Node3D, energy: float, reach: float, place: Vector3) -> void:
+static func _light(
+	bearer: Node3D, energy: float, reach: float, place: Vector3, group: StringName = &""
+) -> void:
 	var lamp := NightLamp.new()
 	lamp._energy = energy
 	lamp._place = place
@@ -44,7 +51,38 @@ static func _light(bearer: Node3D, energy: float, reach: float, place: Vector3) 
 	lamp.omni_attenuation = 1.3
 	lamp.light_specular = 0.2
 	lamp.visible = false
+	if not group.is_empty():
+		lamp.add_to_group(group)
 	bearer.add_child(lamp)
+
+
+func _enter_tree() -> void:
+	_share_town()
+
+
+func _exit_tree() -> void:
+	_share_town()
+
+
+## Une fois les bâtiments posés à leur place, ou retirés.
+func _share_town() -> void:
+	if is_in_group(TOWN):
+		get_tree().call_group_flags(
+			SceneTree.GROUP_CALL_DEFERRED | SceneTree.GROUP_CALL_UNIQUE, TOWN, &"_find_share"
+		)
+
+
+## Sans cela, les lumières de bâtiments serrés s'ajoutent et blanchissent le sable.
+func _find_share() -> void:
+	if not is_inside_tree():
+		return
+	var here: Vector3 = (get_parent() as Node3D).global_position
+	var crowd: float = 1.0
+	for other: Node in get_tree().get_nodes_in_group(TOWN):
+		if other != self:
+			var there: Vector3 = (other.get_parent() as Node3D).global_position
+			crowd += maxf(1.0 - here.distance_to(there) / REACH, 0.0)
+	_share = 1.0 / crowd
 
 
 func _process(delta: float) -> void:
@@ -52,5 +90,5 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_flicker += delta
-	light_energy = _energy * DayLight.lamps * (1.0 + 0.05 * sin(_flicker * 7.0) + 0.04 * sin(_flicker * 17.0))
+	light_energy = _energy * _share * DayLight.lamps * (1.0 + 0.05 * sin(_flicker * 7.0) + 0.04 * sin(_flicker * 17.0))
 	global_position = (get_parent() as Node3D).global_position + _place
