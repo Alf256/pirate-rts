@@ -29,45 +29,53 @@ func test_storm_is_drawn_on_its_zone_then_leaves() -> void:
 	assert_int(display.get_child_count()).is_equal(0)
 
 
-## Les trois couches ont leur image, et la mer s'arrête au bord exact de la zone.
-func test_clouds_rain_and_sea_each_have_their_own_texture() -> void:
+func test_each_part_of_the_storm_has_its_own_texture() -> void:
 	var node: StormNode = await _started_storm()
 	var sea: ShaderMaterial = node.mesh.surface_get_material(0)
-	var clouds: ShaderMaterial = (node.get_node("Clouds") as StormClouds).material_override
+	var clouds: ShaderMaterial = _clouds_of(node).material_override
 	var rain: ShaderMaterial = (node.get_node("Rain") as MeshInstance3D).mesh.surface_get_material(0)
+	var bolt: ShaderMaterial = (node.get_node("Bolt") as MeshInstance3D).mesh.surface_get_material(0)
 	assert_object(sea.get_shader_parameter(&"waves")).is_not_null()
-	assert_object(clouds.get_shader_parameter(&"clouds")).is_not_null()
+	assert_object(clouds.get_shader_parameter(&"banks")).is_not_null()
 	assert_object(rain.get_shader_parameter(&"rain")).is_not_null()
+	assert_object(bolt.get_shader_parameter(&"bolts")).is_not_null()
 
 
-## Le milieu s'ouvre : un navire s'y voit même de loin.
-func test_clouds_turn_around_an_open_eye() -> void:
-	var clouds: StormClouds = (await _started_storm()).get_node("Clouds")
-	assert_int(clouds.multimesh.instance_count).is_greater(30)
-	var first: float = clouds._puffs[0].angle
-	var puff: StormClouds.Puff = clouds._puffs[0]
-	clouds.turn(5.0)
-	assert_float(puff.angle).is_greater(first)
-	for cloud: StormClouds.Puff in clouds._puffs:
-		assert_float(cloud.away).is_between(StormClouds.NEAREST, StormClouds.FARTHEST)
-		assert_float(cloud.height).is_greater(ShipNode.MODEL_HEIGHT)
+## Le bord des nuages est transparent : on ne voit jamais le plan qui les porte.
+func test_cloud_banks_never_touch_the_edge_of_their_image() -> void:
+	var banks: Image = (load("res://assets/world/storm_clouds.webp") as Texture2D).get_image()
+	var last: int = banks.get_width() - 1
+	for along: int in range(0, last + 1, 16):
+		for point: Vector2i in [
+			Vector2i(along, 0), Vector2i(along, last), Vector2i(0, along), Vector2i(last, along)
+		]:
+			var pixel: Color = banks.get_pixelv(point)
+			assert_float(maxf(pixel.r, pixel.b)).is_less(0.02)
 
 
-func test_clouds_part_in_front_of_visible_ships() -> void:
-	var clouds: StormClouds = (await _started_storm()).get_node("Clouds")
-	var puff: StormClouds.Puff = clouds._puffs[0]
-	var hidden: Vector2 = Vector2.from_angle(puff.angle) * puff.away * 60.0
-	hidden -= Vector2.ONE * puff.height
-	clouds.part_over([hidden], 60.0)
-	assert_float(puff.wanted_veil).is_equal_approx(StormClouds.VEIL_OVER_SHIP, 0.001)
-	var closed: int = 0
-	for cloud: StormClouds.Puff in clouds._puffs:
-		closed += int(cloud.wanted_veil == 1.0)
-	assert_int(closed).is_greater(30)
-	clouds.turn(1.0)
-	assert_float(puff.veil).is_equal_approx(StormClouds.VEIL_OVER_SHIP, 0.001)
-	clouds.part_over([], 60.0)
-	assert_float(puff.wanted_veil).is_equal(1.0)
+func test_clouds_open_over_visible_ships_then_close() -> void:
+	var node: StormNode = await _started_storm()
+	node.set_process(false)
+	var clouds: StormClouds = _clouds_of(node)
+	var material: ShaderMaterial = clouds.material_override
+	node.show_ships({7: Vector2(20, 10), 8: Vector2(500, 500)})
+	clouds.drift(1.0)
+	var ships: PackedVector3Array = material.get_shader_parameter(&"ships")
+	assert_int(material.get_shader_parameter(&"ship_count")).is_equal(1)
+	assert_vector(ships[0]).is_equal(Vector3(20, 10, 1))
+	assert_float(clouds.position.y).is_greater(ShipNode.MODEL_HEIGHT)
+
+	node.show_ships({})
+	clouds.drift(0.1)
+	assert_int(material.get_shader_parameter(&"ship_count")).is_equal(1)
+	clouds.drift(1.0)
+	assert_int(material.get_shader_parameter(&"ship_count")).is_equal(0)
+
+
+func test_two_storms_do_not_share_their_openings() -> void:
+	var first: StormNode = await _started_storm()
+	var second: StormNode = await _started_storm()
+	assert_bool(_clouds_of(first).material_override == _clouds_of(second).material_override).is_false()
 
 
 func test_a_bolt_strikes_then_the_night_returns() -> void:
@@ -80,6 +88,10 @@ func test_a_bolt_strikes_then_the_night_returns() -> void:
 	node._time_to_bolt = 100.0
 	node._process(StormNode.BOLT_TIME + 0.1)
 	assert_bool(bolt.visible).is_false()
+
+
+func _clouds_of(node: StormNode) -> StormClouds:
+	return node.get_node("Clouds")
 
 
 func _started_storm() -> StormNode:

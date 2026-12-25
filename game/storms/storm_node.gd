@@ -1,7 +1,7 @@
 class_name StormNode
 extends MeshInstance3D
 ## Mer démontée, nuages, pluie et éclairs sur la zone exacte où les navires sont
-## ralentis. Le cercle de mer sombre est la zone ; le reste s'élève au-dessus.
+## ralentis. La mer sombre couvre la zone ; le reste s'élève au-dessus.
 
 const FADE_TIME: float = 2.0
 ## Au-dessus des vagues et sous les coques.
@@ -40,13 +40,13 @@ func show_storm(storm: Storm) -> void:
 
 
 ## Les nuages s'écartent devant les navires que le joueur voit.
-func show_ships(ships: Array[Vector2]) -> void:
-	var near: Array[Vector2] = []
+func show_ships(ships: Dictionary[int, Vector2]) -> void:
+	var near: Dictionary[int, Vector2] = {}
 	var center := Vector2(position.x, position.z)
-	for ship: Vector2 in ships:
-		if ship.distance_to(center) < _radius * 1.5:
-			near.append(ship - center)
-	_clouds.part_over(near, _radius)
+	for ship_id: int in ships:
+		if ships[ship_id].distance_to(center) < _radius * 1.8:
+			near[ship_id] = ships[ship_id]
+	_clouds.part_over(near)
 
 
 func fade_out() -> void:
@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 	var correction: Vector3 = _error * minf(CATCH_UP * delta, 1.0)
 	_error -= correction
 	position += _velocity * delta + correction
-	_clouds.turn(delta)
+	_clouds.drift(delta)
 	_strike(delta)
 
 

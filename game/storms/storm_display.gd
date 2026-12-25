@@ -14,9 +14,9 @@ func show_view(view: PlayerView) -> void:
 		if not view.storms.has(storm_id):
 			_nodes[storm_id].fade_out()
 			_nodes.erase(storm_id)
-	var ships: Array[Vector2] = []
+	var ships: Dictionary[int, Vector2] = {}
 	for ship: Ship in view.ships.values():
-		ships.append(ship.position)
+		ships[ship.id] = ship.position
 	for storm: Storm in view.storms.values():
 		if not _nodes.has(storm.id):
 			var node: StormNode = STORM_SCENE.instantiate()
