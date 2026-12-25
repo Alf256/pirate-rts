@@ -4,12 +4,32 @@ extends Node3D
 ## arrive, le navire concerné peut déjà avoir disparu de la vue.
 
 
+## Directions où partent les boulets d'un tir large, autour du flanc.
+const FAN: Array[float] = [-1.35, -0.7, 0.0, 0.7, 1.35]
+
+
 func show_event(event: MatchEvent) -> void:
 	match event.type:
-		BroadsideSystem.FIRED:
-			_show_shot(event, BroadsideEffect.SHIP_GUNS_HEIGHT)
+		WideShotSystem.FIRED:
+			_show_wide_shot(event)
+		WideShotSystem.HIT:
+			add_child(ImpactEffect.create(
+				event.data["position"] as Vector2, true, VolleyEffect.FLIGHT_TIME
+			))
+		LongShotSystem.FIRED:
+			add_child(MuzzleEffect.create(
+				event.data["from"] as Vector2, event.data["direction"] as Vector2
+			))
+		LongShotSystem.LANDED:
+			add_child(ImpactEffect.create(
+				event.data["position"] as Vector2, event.data["hit"] as bool
+			))
 		PortCannonSystem.FIRED:
-			_show_shot(event, BroadsideEffect.PORT_GUNS_HEIGHT)
+			add_child(VolleyEffect.create(
+				event.data["from"] as Vector2,
+				event.data["to"] as Vector2,
+				VolleyEffect.PORT_GUNS_HEIGHT
+			))
 		SinkingSystem.SUNK:
 			add_child(SinkingEffect.create(
 				event.data["position"] as Vector2,
@@ -22,7 +42,9 @@ func show_event(event: MatchEvent) -> void:
 			))
 
 
-func _show_shot(event: MatchEvent, guns_height: float) -> void:
-	add_child(BroadsideEffect.create(
-		event.data["from"] as Vector2, event.data["to"] as Vector2, guns_height
-	))
+func _show_wide_shot(event: MatchEvent) -> void:
+	var from: Vector2 = event.data["from"]
+	var flank: Vector2 = event.data["flank"]
+	for angle: float in FAN:
+		var to: Vector2 = from + flank.rotated(angle) * (event.data["range"] as float)
+		add_child(VolleyEffect.create_miss(from, to))

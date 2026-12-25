@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://8hq7buw7bm3o"
-path="res://.godot/imported/deposit_rum.glb-d674e6596c5032232aa0706d35abf84b.scn"
+uid="uid://dkdgunxl8c4k8"
+path="res://.godot/imported/deposit_spices.glb-ff4dfd2e4fd9926b51c32cddc2e19637.scn"
 
 [deps]
 
-source_file="res://assets/models/deposit_rum.glb"
-dest_files=["res://.godot/imported/deposit_rum.glb-d674e6596c5032232aa0706d35abf84b.scn"]
+source_file="res://assets/models/deposit_spices.glb"
+dest_files=["res://.godot/imported/deposit_spices.glb-ff4dfd2e4fd9926b51c32cddc2e19637.scn"]
 
 [params]
 

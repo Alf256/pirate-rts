@@ -16,7 +16,7 @@ var _buttons: Dictionary[int, Button] = {}
 
 
 func _ready() -> void:
-	for goods: int in Goods.ALL:
+	for goods: int in Goods.NATURAL:
 		var button := Button.new()
 		button.icon = GoodsIcon.TEXTURES[goods]
 		button.expand_icon = true

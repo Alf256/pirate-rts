@@ -71,7 +71,7 @@ func test_another_player_cannot_rename_the_ship() -> void:
 
 
 func test_captured_ship_keeps_its_name_and_obeys_its_new_owner() -> void:
-	_balance.broadside_damage = 0.0
+	_balance.wide_shot_damage = 0.0
 	_rename(FRENCH_ID, "Fidèle")
 	_simulation._state.ships[1].hull = _balance.max_hull * _balance.boarding_hull_ratio - 1.0
 	_simulation.submit(PIRATE_ID, BoardingSystem.board_order([2], 1))

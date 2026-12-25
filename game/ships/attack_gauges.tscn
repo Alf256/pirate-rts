@@ -1,0 +1,65 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/ships/attack_gauges.gd" id="1"]
+
+[node name="AttackGauges" type="HBoxContainer"]
+visible = false
+theme_override_constants/separation = 10
+script = ExtResource("1")
+
+[node name="Larboard" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Tir large : touche aussitôt tous les ennemis proches de ce côté. E tire du côté du pointeur."
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Larboard"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Bar" type="ProgressBar" parent="Larboard"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Starboard" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Tir large : touche aussitôt tous les ennemis proches de ce côté. E tire du côté du pointeur."
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Starboard"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Bar" type="ProgressBar" parent="Starboard"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Long" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Tir long : maintenir F pour charger, viser à la souris, relâcher pour tirer. Il porte plus loin quand on charge plus longtemps."
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Long"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Bar" type="ProgressBar" parent="Long"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false

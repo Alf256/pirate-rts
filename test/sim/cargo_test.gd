@@ -84,13 +84,15 @@ func test_the_ship_takes_the_goods_it_was_sent_for() -> void:
 	assert_int(_stock(FRENCH_ID, Goods.GOLD)).is_equal(1)
 
 
-func test_wood_and_missing_goods_are_refused_with_a_reason() -> void:
+func test_goods_for_the_port_and_missing_goods_are_refused_with_a_reason() -> void:
 	_start([Goods.WOOD, Goods.GOLD])
 	_harvest(Goods.WOOD)
 	_simulation.advance(_balance.harvest_time)
 	var port_id: int = _port_of(FRENCH_ID).id
 	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(1)
-	assert_str(_submit_load(FRENCH_ID, port_id, Goods.WOOD)).contains("bois")
+	for goods: int in [Goods.WOOD, Goods.STONE, Goods.FOOD, Goods.CLOTH, Goods.GUNPOWDER]:
+		_simulation._state.ports[port_id].add_goods(goods)
+		assert_str(_submit_load(FRENCH_ID, port_id, goods)).contains("ne s'exporte pas")
 	assert_str(_submit_load(FRENCH_ID, port_id, Goods.RUM)).is_not_empty()
 	assert_str(_submit_load(FRENCH_ID, port_id, Goods.NONE)).is_not_empty()
 	assert_str(_submit_load(FRENCH_ID, port_id, 99)).is_not_empty()
@@ -164,10 +166,11 @@ func test_every_start_can_load_on_the_real_map() -> void:
 			),
 			_balance
 		)
-		_harvest(Goods.RUM)
-		assert_str(_submit_load(FRENCH_ID, _port_of(FRENCH_ID).id, Goods.RUM)).is_empty()
+		var goods: int = _port_of(FRENCH_ID).harvestable.filter(Goods.is_exportable)[0]
+		_harvest(goods)
+		assert_str(_submit_load(FRENCH_ID, _port_of(FRENCH_ID).id, goods)).is_empty()
 		_simulation.advance(_balance.harvest_time)
-		assert_int(_ship_of(FRENCH_ID).cargo).is_equal(Goods.RUM)
+		assert_int(_ship_of(FRENCH_ID).cargo).is_equal(goods)
 
 
 func _order_load() -> String:

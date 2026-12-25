@@ -38,7 +38,7 @@ func test_settlers_finish_their_trip_then_build_without_harvesting() -> void:
 
 func test_the_price_is_paid_and_missing_goods_are_named() -> void:
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile.clear()
-	assert_str(_build(FRENCH_ID, Building.TOWER)).contains("bois").contains("or")
+	assert_str(_build(FRENCH_ID, Building.TOWER)).contains("pierres").contains("or")
 	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
 	for building: int in Building.ALL:
 		_create(Vector2(600, 0))
@@ -49,14 +49,19 @@ func test_the_price_is_paid_and_missing_goods_are_named() -> void:
 			assert_int(_port(FRENCH_ID).stock_of(goods)).is_equal(0)
 
 
-func test_pirates_only_pay_the_wood() -> void:
-	_simulation._state.ports[_port(PIRATE_ID).id].stockpile = {Goods.WOOD: EVERYTHING}
+func test_pirates_never_pay_what_can_be_exported() -> void:
+	var stockpile: Dictionary[int, int] = {}
+	for goods: int in Goods.ALL:
+		stockpile[goods] = 0 if Goods.is_exportable(goods) else EVERYTHING
+	_simulation._state.ports[_port(PIRATE_ID).id].stockpile = stockpile
 	for building: int in Building.ALL:
-		var before: int = _port(PIRATE_ID).stock_of(Goods.WOOD)
+		var before: Dictionary[int, int] = _port(PIRATE_ID).stockpile.duplicate()
 		assert_str(_build(PIRATE_ID, building)).is_empty()
-		assert_int(_port(PIRATE_ID).stock_of(Goods.WOOD)).is_equal(
-			before - _balance.building_cost(building)[Goods.WOOD]
-		)
+		for goods: int in Goods.ALL:
+			var price: int = _balance.building_cost(building).get(goods, 0)
+			assert_int(_port(PIRATE_ID).stock_of(goods)).is_equal(
+				before.get(goods, 0) - (0 if Goods.is_exportable(goods) else price)
+			)
 		_finish(PIRATE_ID)
 	assert_array(_port(PIRATE_ID).buildings).is_equal(Building.ALL)
 

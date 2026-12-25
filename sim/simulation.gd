@@ -40,11 +40,13 @@ func submit(player_id: int, order: Order) -> String:
 	var handler: GameSystem = _handlers[order.type]
 	var rejection: String = handler.rejection_for(_state, player_id, order)
 	if rejection.is_empty():
+		for ship_id: int in order.ship_ids:
+			_state.ships[ship_id].last_order_time = _state.time
 		handler.apply_order(_state, player_id, order)
 	return rejection
 
 
-## Les navires d'un joueur absent s'arrêtent. Leurs canons tirent toujours seuls.
+## Les navires d'un joueur absent s'arrêtent. Ils se défendent toujours seuls.
 func set_absent(player_id: int, absent: bool) -> void:
 	_state.players[player_id].is_absent = absent
 	if not absent:
@@ -53,6 +55,8 @@ func set_absent(player_id: int, absent: bool) -> void:
 		for ship: Ship in _state.ships.values():
 			if ship.owner_id == player_id:
 				ship.cancel_orders()
+				ship.stop_charging()
+				ship.last_order_time = -INF
 
 
 ## Avance par pas fixes et garde le reste pour l'appel suivant.

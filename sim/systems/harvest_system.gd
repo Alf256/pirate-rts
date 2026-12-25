@@ -26,8 +26,10 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ces colons ne sont pas à vous"
 	if order.goods in state.ports[settlers.port_id].harvestable:
 		return ""
-	if order.goods != Goods.WOOD and not Faction.is_merchant(state.players[player_id].faction):
-		return "Les colons pirates ne récoltent que du bois"
+	if not Goods.is_natural(order.goods):
+		return "Cette ressource se fabrique, elle ne se récolte pas"
+	if not Goods.can_harvest(state.players[player_id].faction, order.goods):
+		return "Les pirates ne récoltent pas ce qui s'exporte : ils le volent"
 	return "Ce port n'a pas de gisement de cette ressource à portée"
 
 

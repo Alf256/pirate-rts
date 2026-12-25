@@ -68,19 +68,19 @@ func test_pursuit_ends_where_the_target_was_last_seen() -> void:
 
 
 func test_fight_out_of_sight_is_unknown_to_others() -> void:
-	var simulation: Simulation = _simulation(Vector2(0, _balance.broadside_range / 2.0))
-	simulation.advance(_balance.broadside_reload_time * 12.0)
+	var simulation: Simulation = _simulation(Vector2(0, _balance.wide_shot_range / 2.0))
+	simulation.advance(_balance.wide_shot_reload_time * 12.0)
 	assert_array(_event_types(simulation, FRENCH_ID)).contains(
-		[BroadsideSystem.FIRED, SinkingSystem.SUNK]
+		[WideShotSystem.FIRED, SinkingSystem.SUNK]
 	)
 	assert_array(_event_types(simulation, SPANISH_ID)).is_empty()
 
 
 func test_fight_in_sight_is_known_to_others() -> void:
 	_balance.ship_vision = 9000.0
-	var simulation: Simulation = _simulation(Vector2(0, _balance.broadside_range / 2.0))
+	var simulation: Simulation = _simulation(Vector2(0, _balance.wide_shot_range / 2.0))
 	simulation.advance(1.0)
-	assert_array(_event_types(simulation, SPANISH_ID)).contains([BroadsideSystem.FIRED])
+	assert_array(_event_types(simulation, SPANISH_ID)).contains([WideShotSystem.FIRED])
 
 
 ## Le Français est à l'origine et l'Espagnol très loin de tout. Sauf précision, les

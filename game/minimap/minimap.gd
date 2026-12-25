@@ -15,7 +15,9 @@ const ENEMY_COLOR: Color = Color("e5483b")
 const DEPOSIT_OUTLINE: Color = Color(0.0, 0.0, 0.0, 0.8)
 const DEPOSIT_COLORS: Dictionary[int, Color] = {
 	Goods.WOOD: Color("7be04a"),
-	Goods.RUM: Color("ff6b4a"),
+	Goods.FOOD: Color("ff9ad5"),
+	Goods.STONE: Color("9fb4c8"),
+	Goods.SPICES: Color("ff6b4a"),
 	Goods.GOLD: Color("ffc400"),
 	Goods.FURS: Color("f3e3cf"),
 }

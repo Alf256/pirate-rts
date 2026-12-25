@@ -119,10 +119,27 @@ func test_two_units_never_overfill_the_stock() -> void:
 	assert_array(travelling).has_size(1)
 
 
-func test_pirates_only_harvest_wood() -> void:
+func test_pirates_harvest_everything_but_what_can_be_exported() -> void:
+	var map := SeaMap.open_sea()
+	for goods: int in Goods.NATURAL:
+		if goods != Goods.WOOD:
+			map.deposits.append(Deposit.create(goods, Vector2(30, 0)))
+	var simulation := Simulation.new(
+		MatchConfig.create([Faction.PIRATE], [Vector2(0, 40)], 1000, map, [Vector2.ZERO]), _balance
+	)
+	var port: Port = simulation.view_for(1).own_ports()[0]
+	assert_array(port.harvestable).contains_exactly([Goods.FOOD, Goods.STONE])
+	for goods: int in [Goods.STONE, Goods.FOOD]:
+		var unit: Settlers = simulation.view_for(1).settlers_of(port.id)[0]
+		assert_str(simulation.submit(1, HarvestSystem.assign_order(unit.id, goods))).is_empty()
+		simulation.advance(_balance.harvest_time * 2.0)
+		assert_int(simulation.view_for(1).own_ports()[0].stock_of(goods)).is_greater(0)
+
+
+func test_pirates_start_with_wood() -> void:
 	var unit: Settlers = _own(PIRATE_ID)[0]
 	assert_int(unit.goods).is_equal(Goods.WOOD)
-	assert_str(_assign(PIRATE_ID, Goods.GOLD)).contains("bois")
+	assert_str(_assign(PIRATE_ID, Goods.GOLD)).contains("volent")
 	_simulation.advance(_balance.harvest_time)
 	var port: Port = _simulation.view_for(PIRATE_ID).own_ports()[0]
 	assert_int(port.stock_of(Goods.WOOD)).is_equal(1)
@@ -130,7 +147,8 @@ func test_pirates_only_harvest_wood() -> void:
 
 
 func test_invalid_assignments_are_refused() -> void:
-	assert_str(_assign(FRENCH_ID, Goods.RUM)).contains("portée")
+	assert_str(_assign(FRENCH_ID, Goods.SPICES)).contains("portée")
+	assert_str(_assign(FRENCH_ID, Goods.RUM)).contains("se fabrique")
 	assert_str(_assign(FRENCH_ID, Goods.NONE)).is_not_empty()
 	assert_str(_assign(FRENCH_ID, 99)).is_not_empty()
 	var enemy_unit: int = _own(PIRATE_ID)[0].id

@@ -16,14 +16,13 @@ var _buttons: Dictionary[int, Button] = {}
 
 
 func _ready() -> void:
-	for goods: int in Goods.ALL:
+	for goods: int in Goods.EXPORTED:
 		var button := Button.new()
 		button.icon = GoodsIcon.TEXTURES[goods]
 		button.expand_icon = true
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = BUTTON_SIZE
 		button.focus_mode = Control.FOCUS_NONE
-		button.disabled = not Goods.is_exportable(goods)
 		button.pressed.connect(_choose.bind(goods))
 		_choices.add_child(button)
 		_buttons[goods] = button
@@ -47,8 +46,9 @@ func open(ship_ids: Array[int], port_id: int, at: Vector2) -> void:
 	position = at.min(get_viewport_rect().size - size)
 
 
+## Rien pour une ressource qui ne s'exporte pas.
 func button_for(goods: int) -> Button:
-	return _buttons[goods]
+	return _buttons.get(goods)
 
 
 ## Un clic ailleurs referme le menu.
@@ -70,8 +70,6 @@ func _refresh() -> void:
 
 
 func _describe(port: Port, goods: int) -> String:
-	if not Goods.is_exportable(goods):
-		return "sert à construire"
 	if port.stock_of(goods) > 0:
 		return "%d en stock" % port.stock_of(goods)
 	for unit: Settlers in _view.settlers_of(port.id):

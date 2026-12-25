@@ -25,7 +25,7 @@ func before_test() -> void:
 		_balance
 	)
 	# Les navires ne doivent pas se couler pendant les tests.
-	_balance.broadside_damage = 0.0
+	_balance.wide_shot_damage = 0.0
 
 
 func test_ship_with_an_explorer_founds_a_port_in_the_expected_time() -> void:
