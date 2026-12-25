@@ -37,6 +37,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : champ, carrière, mine, gibier ou plantation d'épices |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
+| Collision | `CollisionSystem` | Deux coques qui se touchent : elles s'écartent et glissent, sans dégâts |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
 | Prix | `Cost` | Ressources demandées pour construire, payées par tous les ports du joueur |
 | Construction | `Construction` | Navire en préparation dans un port ; réserve une place dans la flotte |

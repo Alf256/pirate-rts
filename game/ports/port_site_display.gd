@@ -18,7 +18,7 @@ func show_view(view: PlayerView) -> void:
 			var node: Node3D = SITE_SCENE.instantiate()
 			node.position = MapSpace.to_scene(site.position)
 			var camp: Node3D = FactionModels.create(FactionModels.PORT_SITE)
-			camp.scale = Vector3.ONE * ModelScale.PORT
+			camp.scale = Vector3.ONE * ModelScale.BUILDING
 			node.add_child(camp)
 			SignScale.follow(node, [node.get_node("Ring"), node.get_node("Label")])
 			add_child(node)

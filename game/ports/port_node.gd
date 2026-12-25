@@ -4,7 +4,7 @@ extends Node3D
 ## stock et le temps avant la prochaine cargaison.
 
 ## Du sol au sommet de la plus haute tour, dans le jeu.
-const MODEL_HEIGHT: float = 5.5
+const MODEL_HEIGHT: float = 8.4
 const CANNON_COLOR: Color = Color(1.0, 0.35, 0.25, 0.6)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
@@ -45,7 +45,7 @@ func set_faction(faction: int) -> void:
 	_faction = faction
 	var model: Node3D = FactionModels.create(FactionModels.PORTS[faction])
 	_body.add_child(model)
-	TownLife.animate(model, faction)
+	TownLife.animate(model, faction, ModelScale.PORT)
 
 
 func building_count() -> int:
@@ -58,7 +58,7 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 		FactionModels.building_scene(building, _faction, _buildings.count(building))
 	)
 	_add_to_town(model, place, yaw)
-	TownLife.animate(model, _faction)
+	TownLife.animate(model, _faction, ModelScale.BUILDING)
 	_buildings.append(building)
 	_models.append(model)
 
@@ -93,7 +93,7 @@ func remove_worksite(settlers_id: int) -> void:
 
 func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:
 	add_child(model)
-	model.scale = Vector3.ONE * ModelScale.PORT
+	model.scale = Vector3.ONE * ModelScale.BUILDING
 	model.rotation.y = yaw
 	model.global_position = MapSpace.to_scene(place) + (
 		Vector3.UP * maxf(_ground.call(place) as float, 0.0)

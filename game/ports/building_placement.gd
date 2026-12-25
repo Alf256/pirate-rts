@@ -72,7 +72,7 @@ func start(building: int, settlers_id: int) -> void:
 	_ghost = FactionModels.create(FactionModels.building_scene(
 		building, _view.players[_view.player_id].faction, port.buildings.count(building)
 	))
-	_ghost.scale = Vector3.ONE * ModelScale.PORT
+	_ghost.scale = Vector3.ONE * ModelScale.BUILDING
 	for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
 		mesh.transparency = GHOST
 	add_child(_ghost)
