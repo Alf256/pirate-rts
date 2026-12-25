@@ -108,7 +108,7 @@ func test_a_house_lodges_one_more_unit_as_soon_as_it_is_finished() -> void:
 
 func test_a_port_has_two_houses_at_most() -> void:
 	var state_port: Port = _simulation._state.ports[_port(FRENCH_ID).id]
-	state_port.level = Balance.MAX_LEVEL
+	state_port.level = 3
 	_simulation.advance(1.0)
 	var units: Array[Settlers] = _units(FRENCH_ID)
 	assert_int(units.size()).is_equal(3)

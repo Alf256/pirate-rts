@@ -84,7 +84,7 @@ Leurs vêtements, coiffes, barbes et armes sont faits pour le jeu.
 | `counting_house.js` | Comptoir commercial : tour de guet, guichet, coffre et marchandises |
 | `worksites.js` | Chantier de chaque bâtiment, en couches : fondations, charpente, murs, toit |
 | `slips.js` | Quille et membrures de chaque petit navire sur sa cale, relevées sur sa vraie coque |
-| `upgrades.js` | Détails ajoutés aux bâtiments et au port aux niveaux 2 et 3, les mêmes pour toutes les civilisations |
+| `upgrades.js`, `late_upgrades.js` | Détails ajoutés aux bâtiments et au port aux niveaux 2 et 3, puis 4 et 5, les mêmes pour toutes les civilisations. Pièces communes : `upgrade_parts.js` |
 | `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |
 | `props.js` | Objets posés dans les ports : caisses, canons, étals, barques… |
 | `yards.js` | Abords des maisons et des quais : clôtures, potagers, linge, bûches, poissons, filets, enseignes |
