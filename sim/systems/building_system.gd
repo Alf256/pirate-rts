@@ -70,7 +70,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var settlers: Settlers = state.settlers[order.target_id]
 	settlers.building = ORDERS.find_key(order.type)
 	settlers.building_place = order.target
-	settlers.building_time_left = state.balance.building_time
+	settlers.building_time_left = state.balance.work_time_of(player_id, state.balance.building_time)
 	settlers.turn_back()
 	Cost.pay(
 		state.balance, state.ports_of(player_id, settlers.port_id),

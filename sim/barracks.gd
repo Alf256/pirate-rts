@@ -43,7 +43,9 @@ static func recruit_price(balance: Balance, player: Player, port: Port) -> Dicti
 
 ## Vrai si cette caserne recrute aussi l'unité spéciale du camp de son propriétaire.
 static func trains_special(balance: Balance, port: Port) -> bool:
-	return is_in(port) and port.building_levels[index_in(port)] >= balance.special_unit_level
+	return is_in(port) and port.building_levels[index_in(port)] >= (
+		balance.special_unit_level_of(port.owner_id)
+	)
 
 
 static func is_recruit_free(player: Player, port: Port) -> bool:
@@ -52,14 +54,19 @@ static func is_recruit_free(player: Player, port: Port) -> bool:
 
 static func recruit_experience(balance: Balance, port: Port) -> int:
 	var level: int = port.building_level(Building.MUSKETEERS_HALL)
-	return balance.musketeers_hall_experience[level - 1] if level > 0 else 0
+	var experience: int = balance.musketeers_hall_experience[level - 1] if level > 0 else 0
+	var extra_levels: int = balance.skill_bonus(port.owner_id, &"recruit_level")
+	if extra_levels > 0:
+		experience = maxi(experience, balance.soldiers_level_experience[extra_levels - 1])
+	return experience
 
 
 ## Secondes pour chaque soldat qui complète une unité.
 static func refill_time(balance: Balance, port: Port) -> float:
 	var level: int = port.building_level(Building.PRESIDIO)
 	return balance.soldiers_refill_time / (
-		balance.presidio_refill_speed[level - 1] if level > 0 else 1.0
+		(balance.presidio_refill_speed[level - 1] if level > 0 else 1.0)
+		* balance.skill_factor(port.owner_id, &"refill_speed")
 	)
 
 

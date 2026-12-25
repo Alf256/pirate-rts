@@ -45,10 +45,14 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	for player: Player in state.players.values():
 		view.players[player.id] = Player.from_dict(player.to_dict())
 		if player.id != p_player_id:
-			view.players[player.id].free_recruits = 0
+			view.players[player.id].hide_secrets(state.balance)
 	for ship: Ship in state.ships.values():
 		if FogOfWar.sees_ship(state, p_player_id, ship):
-			view.ships[ship.id] = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))
+			var copy: Ship = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))
+			if ship.owner_id != p_player_id:
+				# Une coque trop solide trahirait les compétences de l'adversaire.
+				copy.hull /= state.balance.skill_factor(ship.owner_id, &"hull")
+			view.ships[ship.id] = copy
 	for port: Port in state.ports.values():
 		var copy: Port = Port.from_dict(port.to_dict(port.owner_id == p_player_id))
 		if p_player_id not in [port.owner_id, port.capturer_id]:
@@ -56,6 +60,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			copy.end_capture()
 			if not FogOfWar.sees(state, p_player_id, port.position):
 				copy.building_damage = []
+			for index: int in copy.building_damage.size():
+				copy.building_damage[index] /= state.balance.skill_factor(port.owner_id, &"solidity")
 		view.ports[port.id] = copy
 	for site: PortSite in state.port_sites.values():
 		var copy: PortSite = PortSite.from_dict(site.to_dict())
@@ -217,7 +223,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 
 ## Réglages de cette partie, pour afficher les bonnes durées et limites.
 func balance() -> Balance:
-	return Balance.trial() if is_trial else Balance.new()
+	var rules: Balance = Balance.trial() if is_trial else Balance.new()
+	rules.skills[player_id] = players[player_id].skills
+	return rules
 
 
 ## Ceux que le joueur commande : pas un navire marchand.

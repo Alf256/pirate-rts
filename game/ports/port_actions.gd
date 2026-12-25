@@ -198,7 +198,7 @@ func _opening_action(port: Port, goods: int) -> BarAction:
 		Portraits.EXPLOITATIONS[goods],
 		"%s : les colons y récoltent %s\nTravail des colons : %s" % [
 			Deposit.EXPLOITATIONS[goods], GoodsNames.NAMES[goods].to_lower(),
-			Countdown.text(_balance.opening_time),
+			Countdown.text(_balance.work_time_of(_view.player_id, _balance.opening_time)),
 		],
 		OpeningSystem.open_order(_builder_id, goods)
 	)
@@ -306,14 +306,14 @@ func _repair_action(port: Port, index: int) -> BarAction:
 	var building: int = port.buildings[index]
 	var place: Vector2 = port.building_places[index]
 	var lost: float = port.damage_of(index)
+	var solidity: float = _balance.building_solidity(port.owner_id, port.building_levels[index])
 	var action := BarAction.create(
 		REPAIRS[building],
 		"Réparer",
 		Portraits.building(building, _view.players[port.owner_id].faction),
 		"%s : solidité %d/%d\nTravail des colons : %s" % [
 			Building.NAMES[building],
-			ceili(_balance.building_solidity(port.building_levels[index]) - lost),
-			roundi(_balance.building_solidity(port.building_levels[index])),
+			ceili(solidity - lost), roundi(solidity),
 			Countdown.text(lost / _balance.building_repair_per_second),
 		],
 		BuildingRepairSystem.repair_order(_builder_id, place)
@@ -351,7 +351,9 @@ func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> B
 	action.effect = "%s\nAujourd'hui : %s\nTravail des colons : %s" % [
 		_describe_level(building, level + 1),
 		_describe_level(building, level).to_lower(),
-		Countdown.text(_balance.upgrade_time[level - 1]),
+		Countdown.text(
+			_balance.work_time_of(_view.player_id, _balance.upgrade_time[level - 1])
+		),
 	]
 	if UpgradeSystem.is_under_way(_view.settlers_of(port.id), place):
 		action.note = "en travaux"
@@ -373,7 +375,9 @@ func _describe_level(building: int, level: int) -> String:
 		Building.WAREHOUSE:
 			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[level - 1]
 		Building.SHIPYARD:
-			return "Un navire en %s" % Countdown.text(_balance.shipyard_build_time[level - 1])
+			return "Un navire en %s" % Countdown.text(
+				_balance.ship_build_time_at(_view.player_id, level)
+			)
 		Building.TOWER:
 			var cannons: int = _balance.tower_cannons[level - 1]
 			return "%d canon%s de plus" % [cannons, "s" if cannons > 1 else ""]
@@ -389,8 +393,10 @@ func _describe_level(building: int, level: int) -> String:
 			)
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
 			return BarracksMenu.describe(_balance, building, level)
+	var settlers: int = level + _balance.skill_bonus(_view.player_id, &"settlers")
 	return "%d places par ressource, %d unité%s de colons, tirs à %s dégâts" % [
-		_balance.stockpile_limit(level), level, "s" if level > 1 else "",
+		_balance.stockpile_limit(level) + _balance.skill_bonus(_view.player_id, &"stockpile"),
+		settlers, "s" if settlers > 1 else "",
 		String.num(_balance.port_cannon_damage_at(level)).trim_suffix(".0").replace(".", ","),
 	]
 
@@ -399,7 +405,8 @@ func _describe_refining(building: int, level: int) -> String:
 	var product: int = Building.PRODUCTS[building]
 	return "%s → %s, en %s" % [
 		Cost.text(_balance.recipe(product, _view.players[_view.player_id].faction)),
-		GoodsNames.counted(product, 1), Countdown.text(_balance.refining_time[level - 1]),
+		GoodsNames.counted(product, 1),
+		Countdown.text(_balance.refining_time_at(_view.player_id, level)),
 	]
 
 
@@ -450,8 +457,8 @@ func _describe_effect(building: int) -> String:
 			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[0]
 		Building.SHIPYARD:
 			return "Un navire en %s au lieu de %s" % [
-				Countdown.text(_balance.shipyard_build_time[0]),
-				Countdown.text(_balance.ship_build_time),
+				Countdown.text(_balance.ship_build_time_at(_view.player_id, 1)),
+				Countdown.text(_balance.ship_build_time_at(_view.player_id, 0)),
 			]
 		Building.HOUSE:
 			return "Une unité de colons de plus dans ce port, %d maisons au maximum" % _balance.max_houses
