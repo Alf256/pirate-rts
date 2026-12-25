@@ -18,7 +18,7 @@ static func create(from: Vector2, direction: Vector2) -> MuzzleEffect:
 func _ready() -> void:
 	for scene: PackedScene in [VolleyEffect.FLASH_SCENE, VolleyEffect.SMOKE_SCENE]:
 		var burst: CPUParticles3D = scene.instantiate()
-		burst.scale = Vector3.ONE * ModelScale.SHIP * 1.4
+		burst.scale = Vector3.ONE * ModelScale.GUN_SMOKE * 1.4
 		add_child(burst)
 		burst.emitting = true
 	var tween: Tween = create_tween()

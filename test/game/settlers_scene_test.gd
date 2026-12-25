@@ -66,7 +66,7 @@ func test_busy_settlers_are_shown_at_work_beside_their_building_site() -> void:
 
 	for goods: int in Goods.ALL:
 		simulation._state.ports[unit.port_id].stockpile[goods] = 9
-	client.send_order(BuildingSystem.build_order(unit.id, Building.TOWER, Vector2(6, 0)))
+	client.send_order(BuildingSystem.build_order(unit.id, Building.TOWER, Vector2(9, 0)))
 	simulation.advance(6.0)
 	await await_millis(800)
 	assert_bool(shown.is_working()).is_true()

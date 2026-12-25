@@ -70,7 +70,7 @@ var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
 var building_range: float = 26.0  # Repère
 var building_radius: float = 2.2  # Repère
-var port_radius: float = 5.5  # Repère
+var port_radius: float = 7.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
 var building_steepest_ground: float = 1.2  # Repère
 var shipyard_shore_range: float = 7.0  # Repère
@@ -79,8 +79,8 @@ var max_houses: int = 2
 var warehouse_stockpile: int = 2  # Repère : places de plus pour chaque ressource
 var shipyard_build_time: float = 60.0  # Repère : remplace `ship_build_time`
 var port_founding_time: float = 10.0
-var port_founding_range: float = 16.0  # Repère
-var port_loading_range: float = 16.0  # Repère
+var port_founding_range: float = 20.0  # Repère
+var port_loading_range: float = 20.0  # Repère
 var harvest_range: float = 60.0  # Repère : gisements qu'un port peut exploiter
 var port_vision: float = 120.0  # Repère
 var port_repair_range: float = 40.0  # Repère
@@ -91,12 +91,15 @@ var port_cannon_damage_per_level: float = 2.5  # Repère
 var port_cannon_reload_time: float = 5.0  # Repère
 
 # Navires
+## Place que prend un navire, voiles comprises : la taille des modèles.
+var ship_length: float = 8.4
+var ship_beam: float = 2.8
 var max_hull: float = 100.0
 var ship_speed: float = 10.0  # Repère : 600 à 900 unités jusqu'à l'Europe
 var ship_turn_rate: float = 0.8  # Repère, en radians par seconde
 var ship_arrival_radius: float = 2.0  # Repère
-var ship_coast_clearance: float = 7.0  # Repère : distance gardée avec les côtes
-var formation_spacing: float = 14.0  # Repère : écart entre navires d'un groupe
+var ship_coast_clearance: float = 11.0  # Repère : distance gardée avec les côtes
+var formation_spacing: float = 18.0  # Repère : écart entre navires d'un groupe
 var loaded_speed_factor: float = 0.75
 var ship_vision: float = 90.0  # Repère
 var ship_name_max_length: int = 20
@@ -130,7 +133,7 @@ var attack_distance: float = 20.0  # Repère, distance gardée pendant une attaq
 # Abordage
 var boarding_hull_ratio: float = 0.5
 var boarding_time: float = 5.0
-var boarding_range: float = 8.0  # Repère
+var boarding_range: float = 11.0  # Repère
 
 # Europe
 var voyage_time: float = 60.0
