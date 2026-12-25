@@ -53,7 +53,7 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 
 ## Donner des ordres
 
-Clique sur ton port : un **menu en cercle** s'ouvre autour de lui, avec son stock, ce que tu peux bâtir ou améliorer, et ses colons à côté. Un clic ailleurs ou **Échap** le ferme. Sélectionne un navire ou des colons : la **barre de commande** apparaît en bas à gauche, avec leur état et ce que tu peux faire. Sans sélection, tout disparaît. La minimap reste en bas à droite. En haut, tu vois les ressources de tous tes ports et les scores. Laisse la souris sur un bouton pour lire son effet et son prix.
+Clique sur ton port : un **menu en cercle** s'ouvre autour de lui. C'est là que tu lis son stock, ce que tu peux bâtir ou améliorer, et ses colons à côté. Un clic ailleurs ou **Échap** le ferme. Sélectionne un navire ou des colons : la **barre de commande** apparaît en bas à gauche, avec leur état et ce que tu peux faire. Sans sélection, tout disparaît. La minimap reste en bas à droite. En haut, tu vois les ressources de tous tes ports et les scores. Laisse la souris sur un bouton pour lire son effet et son prix.
 
 - **Molette** : zoomer vers la souris, jusqu'à voir les colons de près. **ZQSD**, **flèches** ou clic molette : déplacer la carte.
 - **Clic gauche** sur un navire, ou rectangle autour de plusieurs : sélectionner. **Maj** ajoute à la sélection.
