@@ -9,7 +9,7 @@ mouse_filter = 2
 theme_override_constants/separation = 2
 script = ExtResource("1")
 
-[node name="Title" type="Label" parent="."]
+[node name="Heading" type="Label" parent="."]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Commande de la métropole"
