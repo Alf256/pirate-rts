@@ -38,3 +38,12 @@ func add(point: Vector2, distance: float) -> void:
 
 func texture() -> ImageTexture:
 	return ImageTexture.create_from_image(_image)
+
+
+## Donne à un shader la distance à la côte.
+func show_on(material: ShaderMaterial) -> void:
+	material.set_shader_parameter(&"shore", texture())
+	material.set_shader_parameter(
+		&"shore_area", Vector4(area.position.x, area.position.y, area.size.x, area.size.y)
+	)
+	material.set_shader_parameter(&"shore_reach", REACH)

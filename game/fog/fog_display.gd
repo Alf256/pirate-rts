@@ -1,7 +1,8 @@
 class_name FogDisplay
 extends MeshInstance3D
-## Assombrit ce que le joueur ne voit pas. Purement visuel : l'hôte n'envoie déjà
-## pas les navires cachés.
+## Couvre d'une carte au trésor ce que le joueur ne voit pas : dessiné à l'encre là où il
+## est déjà passé, vierge ailleurs. Purement visuel : l'hôte n'envoie déjà pas les
+## navires cachés.
 
 const MAX_SOURCES: int = 64
 
@@ -10,10 +11,13 @@ var _balance := Balance.new()
 var _own_ship_ids: Array[int] = []
 ## Ports et soldats à terre.
 var _land_sources: PackedVector3Array = []
+var _exploration: Exploration
 
 
-func setup(fleet: FleetDisplay) -> void:
+func setup(fleet: FleetDisplay, bounds: Rect2, shore: ShoreMap) -> void:
 	_fleet = fleet
+	_exploration = Exploration.new(bounds)
+	shore.show_on(material_override as ShaderMaterial)
 
 
 func show_view(view: PlayerView) -> void:
@@ -26,11 +30,13 @@ func show_view(view: PlayerView) -> void:
 	for unit: Soldiers in view.soldiers.values():
 		if unit.owner_id == view.player_id and not unit.is_aboard():
 			_land_sources.append(Vector3(unit.position.x, unit.position.y, _balance.soldiers_vision))
+	_explore(sources())
 
 
 ## Suit les navires affichés, qui glissent entre deux vues.
 func _process(_delta: float) -> void:
-	show_sources(material_override as ShaderMaterial, sources())
+	_explore(sources())
+	show_on(material_override as ShaderMaterial)
 
 
 ## Position sur la carte et portée de vue des navires, des ports et des soldats du joueur.
@@ -42,9 +48,21 @@ func sources() -> PackedVector3Array:
 	return found
 
 
-## Donne à un shader de brouillard ce que le joueur voit.
-static func show_sources(material: ShaderMaterial, seen: PackedVector3Array) -> void:
+## Vrai si le joueur a déjà vu cet endroit de la carte.
+func is_known(point: Vector2) -> bool:
+	return _exploration.is_known(point)
+
+
+## Donne à un shader de brouillard ce que le joueur voit et ce qu'il a déjà vu.
+func show_on(material: ShaderMaterial) -> void:
+	var seen: PackedVector3Array = sources()
 	var padded: PackedVector3Array = seen.duplicate()
 	padded.resize(MAX_SOURCES)
+	_exploration.show_on(material)
 	material.set_shader_parameter(&"sources", padded)
 	material.set_shader_parameter(&"source_count", mini(seen.size(), MAX_SOURCES))
+
+
+func _explore(seen: PackedVector3Array) -> void:
+	for source: Vector3 in seen:
+		_exploration.look(Vector2(source.x, source.y), source.z)

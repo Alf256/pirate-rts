@@ -1,20 +1,14 @@
 shader_type canvas_item;
+#include "res://game/fog/fog_zones.gdshaderinc"
+// Brouillard de guerre sur la minimap : parchemin vierge, dessin sur le parchemin, puis
+// couleurs. Les UV donnent le point de la carte.
 
-// Voile du brouillard de guerre sur la minimap. Les UV donnent le point de la carte.
-
-const int MAX_SOURCES = 64;
-
-uniform vec4 fog_color : source_color = vec4(0.02, 0.05, 0.1, 0.4);
-uniform float edge = 5.0;
-// Position sur la carte et portée de vue de chaque navire et port du joueur.
-uniform vec3 sources[MAX_SOURCES];
-uniform int source_count = 0;
+uniform float edge = 6.0;
 
 void fragment() {
-	float hidden = 1.0;
-	for (int i = 0; i < source_count; i++) {
-		float outside = distance(UV, sources[i].xy) - sources[i].z;
-		hidden = min(hidden, smoothstep(-edge, 0.0, outside));
-	}
-	COLOR.rgb = mix(COLOR.rgb, fog_color.rgb, fog_color.a * hidden);
+	float unseen = smoothstep(-edge, edge, out_of_sight(UV));
+	float blank = smoothstep(-edge, edge, out_of_memory(UV));
+	float light = dot(COLOR.rgb, vec3(0.3, 0.59, 0.11));
+	vec3 drawn = PAPER * mix(vec3(1.0), COLOR.rgb + 0.25, 0.4) * (0.55 + 0.6 * light);
+	COLOR.rgb = mix(COLOR.rgb, mix(drawn, PAPER, blank), unseen);
 }

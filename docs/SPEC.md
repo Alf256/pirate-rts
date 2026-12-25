@@ -225,7 +225,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 
 ### Gisements
 
-- Les gisements sont fixes, inépuisables et connus de tous dès le départ.
+- Les gisements sont fixes et inépuisables. Ils se découvrent en explorant la carte.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent bâtir l'exploitation avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.
@@ -390,7 +390,12 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 ### Brouillard de guerre
 
-- Les îles, gisements et emplacements de ports sont visibles dès le départ.
+- La carte se découvre en explorant. Elle est une carte au trésor, sur la mer comme sur la minimap, avec trois états :
+  - **jamais vu** : du parchemin vierge, avec des vagues dessinées, le blaireau, « Terre inconnue » ou un serpent de mer. Les îles, les gisements, les ports et leurs emplacements y sont cachés ;
+  - **déjà vu** : dessiné à l'encre sur le parchemin ;
+  - **à portée de vue** : en couleurs, avec un bord à l'encre.
+- Un endroit se découvre dès qu'il est à portée de vue d'un navire, d'un port ou de soldats à terre du joueur, et le reste pour toute la partie. Un joueur qui se reconnecte redécouvre la carte.
+- La découverte ne change aucun ordre : un navire peut partir vers l'inconnu.
 - Les navires, soldats et colons ennemis ne sont visibles qu'à portée de vue d'un navire, d'un port ou de soldats à terre du joueur.
 
 ### Sillage

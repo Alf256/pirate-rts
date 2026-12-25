@@ -118,6 +118,12 @@ func show_opened(opened_id: int) -> void:
 		_nodes[port_id].show_signs(port_id != opened_id)
 
 
+## Cache ce que le joueur n'a pas encore découvert. `is_known` répond pour un point de la carte.
+func show_known(is_known: Callable) -> void:
+	for node: PortNode in _nodes.values():
+		node.visible = is_known.call(MapSpace.to_map(node.position))
+
+
 func node_for(port_id: int) -> PortNode:
 	return _nodes.get(port_id)
 
