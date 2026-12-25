@@ -15,6 +15,11 @@ const BOLT_TIME: float = 0.45
 var _velocity: Vector3
 var _error: Vector3
 var _radius: float = 1.0
+## Contour et force que l'affichage rejoint en douceur.
+var _storm: Storm
+var _lobes: Vector4
+var _strength: float = 0.0
+var _shown: float = 0.0
 var _time_to_bolt: float = BOLT_WAIT
 var _bolt_age: float = BOLT_TIME
 var _random := RandomNumberGenerator.new()
@@ -26,15 +31,19 @@ var _random := RandomNumberGenerator.new()
 
 
 func start(storm: Storm) -> void:
+	_storm = storm
 	_radius = storm.radius
+	_lobes = storm.lobes
+	_strength = storm.strength
 	_random.seed = storm.id
 	position = _place(storm)
-	scale = Vector3(_radius, 1.0, _radius)
+	_show_shape()
 	_clouds.gather(storm.id)
 	_fade(0.0, 1.0)
 
 
 func show_storm(storm: Storm) -> void:
+	_storm = storm
 	_velocity = MapSpace.to_scene(storm.velocity)
 	_error = _place(storm) - position
 
@@ -50,14 +59,19 @@ func show_ships(ships: Dictionary[int, Vector2]) -> void:
 
 
 func fade_out() -> void:
-	_fade(1.0, 0.0).tween_callback(queue_free)
+	_fade(_shown, 0.0).tween_callback(queue_free)
 
 
 ## Avance entre deux vues, puis corrige l'écart en douceur.
 func _process(delta: float) -> void:
-	var correction: Vector3 = _error * minf(CATCH_UP * delta, 1.0)
+	var share: float = minf(CATCH_UP * delta, 1.0)
+	var correction: Vector3 = _error * share
 	_error -= correction
 	position += _velocity * delta + correction
+	_radius = lerpf(_radius, _storm.radius, share)
+	_lobes = _lobes.lerp(_storm.lobes, share)
+	_strength = lerpf(_strength, _storm.strength, share)
+	_show_shape()
 	_clouds.drift(delta)
 	_strike(delta)
 
@@ -70,6 +84,7 @@ func _strike(delta: float) -> void:
 		_time_to_bolt = BOLT_WAIT * _random.randf_range(0.4, 1.6)
 		_bolt_age = 0.0
 		var place: Vector2 = Vector2.from_angle(_random.randf() * TAU) * _random.randf_range(0.2, 0.8)
+		place *= _storm.reach(place) / _storm.radius
 		_bolt.position = MapSpace.to_scene(place)
 		_bolt.set_instance_shader_parameter(&"seed", _random.randf())
 		_clouds.light(place)
@@ -87,10 +102,19 @@ func _place(storm: Storm) -> Vector3:
 
 func _fade(from: float, to: float) -> Tween:
 	var tween: Tween = create_tween()
-	tween.tween_method(_show_strength, from, to, FADE_TIME)
+	tween.tween_method(_show_part, from, to, FADE_TIME)
 	return tween
 
 
-func _show_strength(value: float) -> void:
+func _show_part(value: float) -> void:
+	_shown = value
+
+
+## La mer démontée suit la zone qui ralentit. La racine garde visible une tempête faible,
+## qui ralentit déjà un peu.
+func _show_shape() -> void:
+	scale = Vector3(_radius, 1.0, _radius)
 	for part: GeometryInstance3D in _parts:
-		part.set_instance_shader_parameter(&"strength", value)
+		part.set_instance_shader_parameter(&"strength", sqrt(_strength) * _shown)
+		if part != _bolt:
+			part.set_instance_shader_parameter(&"lobes", _lobes)

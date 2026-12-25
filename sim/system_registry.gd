@@ -24,6 +24,7 @@ static func create_all() -> Array[GameSystem]:
 		MovementSystem.new(),
 		# Après tous les déplacements : écarte les coques qui se touchent.
 		CollisionSystem.new(),
+		WakeSystem.new(),
 		RepairSystem.new(),
 		WideShotSystem.new(),
 		LongShotSystem.new(),

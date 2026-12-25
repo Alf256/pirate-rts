@@ -29,6 +29,22 @@ func test_storm_is_drawn_on_its_zone_then_leaves() -> void:
 	assert_int(display.get_child_count()).is_equal(0)
 
 
+func test_storm_drawing_follows_its_size_outline_and_strength() -> void:
+	var node: StormNode = await _started_storm()
+	var storm := Storm.new()
+	storm.radius = 30.0
+	storm.strength = 0.25
+	storm.lobes = Vector4(0.1, 0.0, 0.0, 0.05)
+	node.show_storm(storm)
+	await await_millis(int(StormNode.FADE_TIME * 1000.0) + 1500)
+	assert_float(node.scale.x).is_equal_approx(30.0, 0.2)
+	for part: String in [".", "Clouds", "Rain"]:
+		var drawn: GeometryInstance3D = node.get_node(part)
+		assert_float(drawn.get_instance_shader_parameter(&"strength") as float).is_equal_approx(0.5, 0.01)
+		var lobes: Vector4 = drawn.get_instance_shader_parameter(&"lobes")
+		assert_float(lobes.distance_to(storm.lobes)).is_less(0.01)
+
+
 func test_each_part_of_the_storm_has_its_own_texture() -> void:
 	var node: StormNode = await _started_storm()
 	var sea: ShaderMaterial = node.mesh.surface_get_material(0)
