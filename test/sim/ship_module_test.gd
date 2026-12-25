@@ -64,7 +64,16 @@ func test_nobody_equips_the_ship_of_another() -> void:
 	assert_str(_simulation.submit(
 		PIRATE_ID, ModuleSystem.install_order(1, ShipModule.REINFORCED_SAILS)
 	)).is_not_empty()
-	assert_str(_install(FRENCH_ID, 99)).is_not_empty()
+
+
+## Le numéro d'un module ne doit pas être pris pour celui d'un navire caché.
+func test_a_hidden_ship_never_prevents_a_purchase() -> void:
+	_balance.ship_vision = 50.0
+	_balance.port_vision = 50.0
+	_ship(1).level = 3
+	assert_int(_simulation.view_for(FRENCH_ID).ships.size()).is_equal(1)
+	for level: int in [1, 2, 3]:
+		assert_str(_install(FRENCH_ID, ShipModule.choices(level, Faction.FRENCH)[1])).is_empty()
 
 
 func test_every_module_can_be_paid_by_those_who_choose_it() -> void:

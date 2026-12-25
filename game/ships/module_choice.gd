@@ -48,7 +48,7 @@ func show_ship(ship: Ship, view: PlayerView) -> void:
 func _action(ship: Ship, module: int, view: PlayerView) -> BarAction:
 	var balance: Balance = view.balance()
 	var action := BarAction.create(
-		ModuleSystem.INSTALL, ShipModule.NAMES[module], ICONS[module],
+		ModuleSystem.ORDERS[module], ShipModule.NAMES[module], ICONS[module],
 		"%s. Un seul module par niveau, et le choix est définitif." % describe(balance, module),
 		ModuleSystem.install_order(ship.id, module)
 	)

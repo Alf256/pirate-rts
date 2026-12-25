@@ -130,8 +130,9 @@ func test_a_ship_near_its_port_chooses_between_two_modules() -> void:
 	assert_str(hold.tooltip_text).contains("1 cargaison de plus").contains("Prix : 3 bois, 1 pierre")
 	assert_str((choice.get_child(1) as ActionButton).tooltip_text).contains("+15 %").contains("toile")
 	hold.pressed.emit()
-	assert_str(_client.orders[0].type).is_equal(ModuleSystem.INSTALL)
-	assert_int(_client.orders[0].target_id).is_equal(ShipModule.LARGE_HOLD)
+	assert_str(_client.orders[0].type).is_equal(
+		ModuleSystem.ORDERS[ShipModule.LARGE_HOLD]
+	)
 	ship.modules = [ShipModule.LARGE_HOLD]
 	ship.level = 1
 	_show()
