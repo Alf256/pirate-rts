@@ -17,6 +17,7 @@ func _process(delta: float) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_clock.receive(view.time)
+	var balance: Balance = view.balance()
 	for ship_id: int in _nodes.keys():
 		if not view.ships.has(ship_id):
 			_nodes[ship_id].queue_free()
@@ -32,16 +33,17 @@ func show_view(view: PlayerView) -> void:
 		else:
 			_nodes[ship.id].add_sample(view.time, ship)
 		_nodes[ship.id].show_name(ship.ship_name)
-		_nodes[ship.id].show_hull(ship.hull)
+		_nodes[ship.id].show_hull(ship.hull / balance.max_hull_of(ship.type))
 		_nodes[ship.id].show_level(ship.level)
 		_nodes[ship.id].show_boarding(ship.boarding_progress)
 		_nodes[ship.id].show_repair(ship.is_repairing)
 		_nodes[ship.id].show_rescue(ship)
-		_nodes[ship.id].show_cargo(ship.cargo)
+		_nodes[ship.id].show_hold(ship.hold)
+		_nodes[ship.id].show_ability(ship)
 		_nodes[ship.id].show_explorer(ship.has_explorer)
 		if _owners.get(ship.id) != ship.owner_id:
 			_owners[ship.id] = ship.owner_id
-			_nodes[ship.id].set_faction(view.players[ship.owner_id].faction)
+			_nodes[ship.id].set_look(ship.type, view.players[ship.owner_id].faction)
 
 
 func node_for(ship_id: int) -> ShipNode:

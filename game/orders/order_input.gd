@@ -103,7 +103,9 @@ func _loading_port_at(point: Vector2) -> int:
 	if _is_pirate():
 		return 0
 	var can_load: bool = _selected_ids.any(
-		func(id: int) -> bool: return _view.ships.has(id) and not _view.ships[id].has_cargo
+		func(id: int) -> bool: return _view.ships.has(id) and (
+			_view.ships[id].has_room(_view.balance())
+		)
 	)
 	if not can_load:
 		return 0

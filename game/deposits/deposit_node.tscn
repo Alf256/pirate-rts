@@ -7,7 +7,7 @@
 script = ExtResource("1")
 
 [node name="Body" type="Node3D" parent="."]
-rotation_degrees = Vector3(0, 45, 0)
+rotation_degrees = Vector3(0, 20, 0)
 
 [node name="Ring" type="MeshInstance3D" parent="."]
 visible = false
@@ -20,6 +20,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, 0)
 pixel_size = 0.06
 billboard = 1
 no_depth_test = true
+render_priority = 11
+outline_render_priority = 10
 modulate = Color(1, 0.94, 0.78, 1)
 font_size = 56
 outline_size = 14

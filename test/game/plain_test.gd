@@ -4,8 +4,8 @@ extends GdUnitTestSuite
 ## Un groupe : 10 de front sur 5 rangs, un soldat ayant la taille d'un colon.
 const FRONT: int = 10
 const RANKS: int = 5
-const SOLDIER_SPACING: float = 0.8
-const GAP_BETWEEN_GROUPS: float = 10.0
+const SOLDIER_SPACING: float = 1.25
+const GAP_BETWEEN_GROUPS: float = 15.0
 const SLOPE: float = 0.05
 
 var _map: SeaMap

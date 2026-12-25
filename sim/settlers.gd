@@ -24,6 +24,11 @@ var time_left: float = 0.0
 var building: int = Building.NONE
 var building_place: Vector2
 var building_time_left: float = 0.0
+## Vrai pour améliorer ce que `building_place` désigne : un bâtiment, ou le port.
+var is_upgrading: bool = false
+## Vrai pour bâtir l'exploitation du gisement de `opening_goods`.
+var is_opening: bool = false
+var opening_goods: int = Goods.NONE
 ## Encore à l'aller : rien n'est récolté, un nouvel ordre est suivi aussitôt.
 var is_outbound: bool = false
 ## Arbres à abattre pendant ce trajet, dans l'ordre.
@@ -50,8 +55,9 @@ func is_travelling() -> bool:
 	return trip_goods != Goods.NONE
 
 
+## Occupés à bâtir ou à améliorer : ils ne récoltent pas.
 func is_building() -> bool:
-	return building != Building.NONE
+	return building != Building.NONE or is_upgrading or is_opening
 
 
 ## Abandonne un trajet où rien n'est encore récolté.
@@ -141,6 +147,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["building"] = building
 		data["building_place"] = building_place
 		data["building_time_left"] = building_time_left
+		data["is_upgrading"] = is_upgrading
+		data["is_opening"] = is_opening
+		data["opening_goods"] = opening_goods
 		data["trees"] = trees
 		data["is_outbound"] = is_outbound
 	return data
@@ -162,6 +171,9 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.time_left = data.get("time_left", 0.0)
 	settlers.building = data.get("building", Building.NONE)
 	settlers.building_time_left = data.get("building_time_left", 0.0)
+	settlers.is_upgrading = data.get("is_upgrading", false)
+	settlers.is_opening = data.get("is_opening", false)
+	settlers.opening_goods = data.get("opening_goods", Goods.NONE)
 	settlers.is_outbound = data.get("is_outbound", false)
 	settlers.building_place = data.get("building_place", Vector2.ZERO)
 	settlers.trees = data.get("trees", PackedInt32Array())

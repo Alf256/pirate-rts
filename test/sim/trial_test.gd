@@ -31,7 +31,7 @@ func test_ports_start_full_of_what_their_faction_can_get_without_stealing() -> v
 	var pirate: Port = _port(_simulation, PIRATE_ID)
 	for goods: int in Goods.ALL:
 		assert_int(pirate.stock_of(goods)).is_equal(
-			0 if Goods.is_exportable(goods) else Balance.TRIAL_RESERVE
+			Balance.TRIAL_RESERVE if Goods.can_obtain(Faction.PIRATE, goods) else 0
 		)
 
 
@@ -61,7 +61,7 @@ func test_an_ordinary_match_does_not_change() -> void:
 	var ordinary: Simulation = _create(Balance.new())
 	var port: Port = _port(ordinary, FRENCH_ID)
 	assert_bool(ordinary._state.felled.is_empty()).is_true()
-	assert_int(port.stock_of(Goods.WOOD)).is_equal(0)
+	assert_int(port.stock_of(Goods.WOOD)).is_equal(Balance.new().starting_wood)
 	assert_bool(ordinary.view_for(FRENCH_ID).is_trial).is_false()
 
 

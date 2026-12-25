@@ -15,9 +15,11 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	var balance := Balance.new()
 	balance.building_time = 0.6
 	balance.starting_stockpile = 0
+	balance.starting_wood = 0
 	var simulation := Simulation.new(MatchConfig.create(
 		[Faction.FRENCH], [Vector2(-60, 0)], 1000, SeaMap.open_sea(), [Vector2.ZERO]
 	), balance)
+	TestMaps.open_everything(simulation)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
@@ -58,7 +60,9 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	assert_vector(Vector2(model.global_position.x, model.global_position.z)).is_equal_approx(
 		PLACE, Vector2.ONE * 0.2
 	)
-	assert_str((button.get_node("Content/Note") as Label).text).is_equal("construit")
+	var actions: PortActions = scene.get_node("Interface/ControlBar/%PortActions")
+	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.WAREHOUSE])).is_null()
+	assert_object(actions.button_for(PortActions.UPGRADES[Building.WAREHOUSE])).is_not_null()
 
 
 func test_every_faction_has_its_own_buildings() -> void:
@@ -93,7 +97,7 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	var unit: Settlers = state.settlers.values()[0]
 
 	placement.start(Building.HOUSE, unit.id)
-	for blocked: Vector2 in [Vector2.ZERO, Vector2(-11, 1), Vector2(40, 0)]:
+	for blocked: Vector2 in [Vector2.ZERO, Vector2(-11, 1), Vector2(60, 0)]:
 		_click(scene, blocked)
 	assert_array(orders).is_empty()
 	assert_array(refusals).has_size(3)

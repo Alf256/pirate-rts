@@ -9,6 +9,9 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.SHIPYARD: &"build_shipyard",
 	Building.TOWER: &"build_tower",
 	Building.HOUSE: &"build_house",
+	Building.DISTILLERY: &"build_distillery",
+	Building.CLOTH_WORKSHOP: &"build_cloth_workshop",
+	Building.POWDER_MILL: &"build_powder_mill",
 }
 
 ## Absorbe les arrondis du compte à rebours.
@@ -63,20 +66,23 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for settlers: Settlers in state.settlers.values():
-		if not settlers.is_building() or settlers.is_travelling():
+		if settlers.building == Building.NONE or settlers.is_travelling():
 			continue
-		var site: Vector2 = settlers.building_place.move_toward(
-			state.ports[settlers.port_id].position, state.balance.building_radius
-		)
-		if not settlers.walk_to(site, state.balance.settlers_speed * delta):
-			continue
-		settlers.is_working = true
-		settlers.work_place = settlers.building_place
-		settlers.building_time_left -= delta
-		if settlers.building_time_left <= TIME_MARGIN:
+		if work(state, settlers, delta):
 			state.ports[settlers.port_id].add_building(settlers.building, settlers.building_place)
 			settlers.building = Building.NONE
-			settlers.building_time_left = 0.0
+
+
+## Va jusqu'à l'ouvrage et y travaille. Vrai une fois le travail fini.
+static func work(state: Match, settlers: Settlers, delta: float) -> bool:
+	var home: Vector2 = state.ports[settlers.port_id].position
+	var site: Vector2 = settlers.building_place.move_toward(home, state.balance.building_radius)
+	if not settlers.walk_to(site, state.balance.settlers_speed * delta):
+		return false
+	settlers.is_working = true
+	settlers.work_place = settlers.building_place
+	settlers.building_time_left = maxf(settlers.building_time_left - delta, 0.0)
+	return settlers.building_time_left <= TIME_MARGIN
 
 
 func _cost(state: Match, player_id: int, building: int) -> Dictionary[int, int]:

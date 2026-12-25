@@ -3,14 +3,15 @@ extends GdUnitTestSuite
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
-const EVERYTHING: int = 9
+const EVERYTHING: int = 20
 
 var _balance: Balance
 var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.same_ships()
+	_balance.starting_wood = 0
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_create(Vector2(600, 0))
 
@@ -86,7 +87,7 @@ func test_the_warehouse_enlarges_the_stock_once_finished() -> void:
 	_finish(FRENCH_ID)
 	var port: Port = _port(FRENCH_ID)
 	assert_int(port.stockpile_limit(_balance)).is_equal(
-		_balance.stockpile_limit(port.level) + _balance.warehouse_stockpile
+		_balance.stockpile_limit(port.level) + _balance.warehouse_stockpile[0]
 	)
 	_simulation._state.ports[port.id].stockpile = {}
 	_simulation.advance(_balance.harvest_time * 12.0)
@@ -105,8 +106,7 @@ func test_a_house_lodges_one_more_unit_as_soon_as_it_is_finished() -> void:
 
 func test_a_port_has_two_houses_at_most() -> void:
 	var state_port: Port = _simulation._state.ports[_port(FRENCH_ID).id]
-	state_port.experience = _balance.port_level_experience[-1]
-	state_port.level = _balance.port_level_experience.size() + 1
+	state_port.level = Balance.MAX_LEVEL
 	_simulation.advance(1.0)
 	var units: Array[Settlers] = _units(FRENCH_ID)
 	assert_int(units.size()).is_equal(3)
@@ -125,8 +125,8 @@ func test_the_shipyard_builds_ships_faster() -> void:
 	_build(FRENCH_ID, Building.SHIPYARD)
 	_finish(FRENCH_ID)
 	_simulation.submit(FRENCH_ID, ConstructionSystem.build_order(_port(FRENCH_ID).id))
-	assert_float(_balance.shipyard_build_time).is_less(_balance.ship_build_time)
-	assert_float(_port(FRENCH_ID).build_time_left).is_equal(_balance.shipyard_build_time)
+	assert_float(_balance.shipyard_build_time[0]).is_less(_balance.ship_build_time)
+	assert_float(_port(FRENCH_ID).build_time_left).is_equal(_balance.shipyard_build_time[0])
 
 
 func test_the_tower_adds_a_cannon() -> void:
@@ -169,6 +169,7 @@ func _create(pirate_ship: Vector2) -> void:
 		if goods != Goods.GOLD:
 			_simulation._state.ports[_port(FRENCH_ID).id].stockpile[goods] = EVERYTHING
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = 0
+	TestMaps.open_everything(_simulation)
 	_balance.starting_stockpile = 0
 
 

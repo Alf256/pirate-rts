@@ -1,6 +1,34 @@
 class_name CaribbeanMap
 extends RefCounted
 ## Des Caraïbes simplifiées. Les îles gardent la place de récolter autour des ports.
+## La carte est dessinée en petit, puis agrandie par `_enlarge`.
+
+## De ce dessin à la carte jouée. Les îles gagnent en plus une bande de terre tout
+## autour, et les gisements restent plus près de leur port.
+const SCALE: float = 2.25
+const WIDER_SHORE: float = 20.0
+const DEPOSIT_SCALE: float = 1.5
+const PLAIN_SCALE: float = 1.5
+## Au large d'un port de départ.
+const START_DISTANCE: float = 26.0
+## Place gardée libre autour d'un gisement, avec son troupeau.
+const DEPOSIT_ROOM: float = 13.0
+const PLAIN_PASSES: int = 12
+## Une carrière ou une mine a une paroi derrière elle : milieu et rayon de la paroi,
+## terre qu'il lui faut, et distances au port où la chercher.
+const ROCK_MIDDLE: float = 32.0
+const ROCK_RADIUS: float = 26.0
+const ROCK_LAND: float = 48.0
+const NEAREST_ROCK: float = 52.0
+const FARTHEST_ROCK: float = 84.0
+const ROCK_TRIES: int = 36
+## Part de cette terre qui suffit, si rien de mieux n'existe autour du port.
+const ROCK_SHARES: Array[float] = [1.0, 0.75, 0.5]
+## Écarts à l'axe de la caméra, qui voit toujours la face de la paroi.
+## D'abord vers la droite de l'écran : la paroi est au soleil et se voit de trois quarts.
+const ROCK_SWINGS: Array[float] = [
+	0.7, 0.9, 0.5, 0.3, 1.1, 0.0, -0.3, -0.7, -1.0, 1.25, -1.25,
+]
 
 
 ## Toujours la même : ses reliefs et sa forêt ne se calculent qu'une fois.
@@ -211,7 +239,125 @@ static func _draw() -> SeaMap:
 		Plain.create(Vector2(407, 211), 13.0),
 		Plain.create(Vector2(359, 362), 16.0),
 	]
+	_enlarge(map)
 	return map
+
+
+static func _enlarge(map: SeaMap) -> void:
+	map.bounds = Rect2(map.bounds.position * SCALE, map.bounds.size * SCALE)
+	var ports: PackedVector2Array = map.all_ports()
+	for index: int in map.islands.size():
+		var outline: PackedVector2Array = Transform2D().scaled(Vector2.ONE * SCALE) * map.islands[index]
+		map.islands[index] = Geometry2D.offset_polygon(
+			outline, WIDER_SHORE, Geometry2D.JOIN_MITER
+		)[0]
+	for plain: Plain in map.plains:
+		plain.position *= SCALE
+		plain.radius *= PLAIN_SCALE
+	map.start_ports = _on_coast(map, _scaled(map.start_ports))
+	map.port_sites = _on_coast(map, _scaled(map.port_sites))
+	var moved: PackedVector2Array = map.all_ports()
+	for deposit: Deposit in map.deposits:
+		var nearest: int = 0
+		for index: int in ports.size():
+			if deposit.position.distance_to(ports[index]) < deposit.position.distance_to(ports[nearest]):
+				nearest = index
+		deposit.position = moved[nearest] + (deposit.position - ports[nearest]) * DEPOSIT_SCALE
+	for deposit: Deposit in map.deposits:
+		if deposit.goods in Deposit.IN_THE_ROCK:
+			_lean_on_rock(map, deposit)
+	for plain: Plain in map.plains:
+		_make_room(map, plain)
+	for index: int in map.start_ports.size():
+		var port: Vector2 = map.start_ports[index]
+		map.start_positions[index] = port + map.seaward(port).normalized() * START_DISTANCE
+
+
+## Écarte cette plaine des ports et des gisements, qui n'ont pas bougé autant qu'elle.
+static func _make_room(map: SeaMap, plain: Plain) -> void:
+	for _pass: int in PLAIN_PASSES:
+		for port: Vector2 in map.all_ports():
+			_push(plain, port, Relief.PORT_RADIUS + 1.0)
+		for deposit: Deposit in map.deposits:
+			_push(plain, deposit.position, DEPOSIT_ROOM)
+			if deposit.rock != Vector2.ZERO:
+				_push(plain, deposit.position + deposit.rock * ROCK_MIDDLE, ROCK_RADIUS)
+
+
+## Déplace ce gisement autour de son port, le moins possible, jusqu'à un endroit où une
+## paroi peut se dresser derrière lui.
+static func _lean_on_rock(map: SeaMap, deposit: Deposit) -> void:
+	var port: Vector2 = map.all_ports()[0]
+	for other: Vector2 in map.all_ports():
+		if other.distance_to(deposit.position) < port.distance_to(deposit.position):
+			port = other
+	var from: Vector2 = deposit.position - port
+	for share: float in ROCK_SHARES:
+		for swing: float in ROCK_SWINGS:
+			var rock: Vector2 = Relief.AWAY_FROM_CAMERA.rotated(swing)
+			for attempt: int in ROCK_TRIES:
+				# À gauche, à droite, de plus en plus loin de sa première place.
+				var side: int = 1 if attempt % 2 == 0 else -1
+				var towards: Vector2 = from.rotated(TAU / ROCK_TRIES * ceili(attempt / 2.0) * side)
+				for distance: float in [from.length(), NEAREST_ROCK, 62.0, 72.0, FARTHEST_ROCK]:
+					var place: Vector2 = port + towards.normalized() * distance
+					if _has_rock_room(map, deposit, port, place, rock, share):
+						deposit.position = place
+						deposit.rock = rock
+						return
+
+
+static func _has_rock_room(
+	map: SeaMap, deposit: Deposit, port: Vector2, place: Vector2, rock: Vector2,
+	share: float
+) -> bool:
+	# Les colons n'ont pas à passer derrière la paroi.
+	if place.direction_to(port).dot(rock) > (0.15 if share > 0.5 else 0.35):
+		return false
+	var middle: Vector2 = place + rock * ROCK_MIDDLE
+	for step: int in 8:
+		var around: Vector2 = Vector2.from_angle(TAU * step / 8.0)
+		if not (
+			map.is_land(place + around * DEPOSIT_ROOM)
+			and map.is_land(middle + around * ROCK_RADIUS * 0.8 * share)
+			# Sans cette terre, la paroi cacherait la mer qui est derrière.
+			and map.is_land(middle + Relief.AWAY_FROM_CAMERA * ROCK_LAND * share * (step + 1) / 8.0)
+		):
+			return false
+	for other: Vector2 in map.all_ports():
+		if other.distance_to(middle) < (ROCK_RADIUS + Relief.PORT_RADIUS) * maxf(share, 0.75):
+			return false
+	for other: Deposit in map.deposits:
+		if other != deposit and (
+			other.position.distance_to(middle) < (ROCK_RADIUS + DEPOSIT_ROOM) * share
+			or other.position.distance_to(place) < DEPOSIT_ROOM * 2.5
+			or _is_in_the_way(other, place, port, share)
+		):
+			return false
+	return true
+
+
+## Vrai si la paroi de ce gisement couvre cet endroit, ou son chemin vers le port.
+static func _is_in_the_way(other: Deposit, place: Vector2, port: Vector2, share: float) -> bool:
+	if other.rock == Vector2.ZERO:
+		return false
+	var middle: Vector2 = other.position + other.rock * ROCK_MIDDLE
+	return middle.distance_to(
+		Geometry2D.get_closest_point_to_segment(middle, place, port)
+	) < (ROCK_RADIUS + DEPOSIT_ROOM) * share
+
+
+static func _push(plain: Plain, place: Vector2, room: float) -> void:
+	var missing: float = plain.radius + room - plain.position.distance_to(place)
+	if missing > 0.0:
+		plain.position += place.direction_to(plain.position) * missing
+
+
+static func _scaled(points: Array[Vector2]) -> Array[Vector2]:
+	var scaled: Array[Vector2] = []
+	for point: Vector2 in points:
+		scaled.append(point * SCALE)
+	return scaled
 
 
 static func _on_coast(map: SeaMap, points: Array[Vector2]) -> Array[Vector2]:

@@ -6,7 +6,7 @@ const MATERIALS: Array[String] = [
 	"atlas", "cloth", "people", "foliage", "goods",
 	"fort_english", "fort_french", "fort_spanish",
 	"galleon_french", "galleon_spanish", "galleon_pirate", "galleon_rigging",
-	"pinnace_english", "pinnace_rigging",
+	"pinnace_english", "pinnace_french", "pinnace_pirate", "pinnace_rigging",
 ]
 
 

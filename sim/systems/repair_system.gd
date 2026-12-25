@@ -8,10 +8,10 @@ func tick(state: Match, delta: float) -> void:
 	var balance: Balance = state.balance
 	for ship: Ship in state.ships.values():
 		# Une coque vide ne se répare pas : ce navire coule à la fin du pas.
-		var is_damaged: bool = ship.hull > 0.0 and ship.hull < balance.max_hull
+		var is_damaged: bool = ship.hull > 0.0 and ship.hull < balance.max_hull_of(ship.type)
 		ship.is_repairing = is_damaged and _has_port_nearby(state, ship)
 		if ship.is_repairing:
-			ship.hull = minf(ship.hull + balance.port_repair_per_second * delta, balance.max_hull)
+			ship.hull = minf(ship.hull + balance.port_repair_per_second * delta, balance.max_hull_of(ship.type))
 
 
 func _has_port_nearby(state: Match, ship: Ship) -> bool:

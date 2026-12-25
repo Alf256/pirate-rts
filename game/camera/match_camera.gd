@@ -3,14 +3,14 @@ extends Camera3D
 ## Vue isométrique centrée sur un point de la carte. Se déplace avec les flèches,
 ## ZQSD, les bords de l'écran ou le clic du milieu ; la molette zoome.
 
-const OFFSET: Vector3 = Vector3(400.0, 400.0, 400.0)
+const OFFSET: Vector3 = Vector3(600.0, 600.0, 600.0)
 const MIN_SIZE: float = 5.0
-const MAX_SIZE: float = 320.0
+const MAX_SIZE: float = 480.0
 const ZOOM_STEP: float = 1.2
 ## Part du zoom demandé rattrapée en une seconde, pour un mouvement doux.
 const ZOOM_SPEED: float = 11.0
 ## Marge devant et derrière le sol visible, pour les sommets et les mâts.
-const DEPTH_MARGIN: float = 45.0
+const DEPTH_MARGIN: float = 130.0
 ## Part de la hauteur visible parcourue en une seconde.
 const PAN_SPEED: float = 0.9
 const SCREEN_EDGE: float = 6.0

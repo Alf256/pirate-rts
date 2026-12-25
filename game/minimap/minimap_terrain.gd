@@ -6,7 +6,7 @@ extends Control
 const SEA_COLOR: Color = Color("2391a6")
 const BEACH_COLOR: Color = Color("ecd49a")
 const LAND_COLOR: Color = Color("86a847")
-const BEACH_WIDTH: float = 10.0
+const BEACH_WIDTH: float = 18.0
 
 var _map: SeaMap
 var _from_map: Transform2D

@@ -17,11 +17,11 @@ class Walker:
 
 const SMOKE: PackedScene = preload("res://game/ports/chimney_smoke.tscn")
 ## Zoom au-delà duquel tout cela serait trop petit pour être vu.
-const FARTHEST_ZOOM: float = 55.0
+const FARTHEST_ZOOM: float = 80.0
 ## Unités de carte par seconde.
-const PACE: float = 0.43
+const PACE: float = 0.65
 ## Radians de la foulée par unité de carte parcourue.
-const STRIDE: float = 15.5
+const STRIDE: float = 10.3
 ## Arrêt à chaque bout du chemin, en secondes.
 const REST: float = 2.5
 const TURN_SPEED: float = 7.0

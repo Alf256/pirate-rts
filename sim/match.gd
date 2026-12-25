@@ -57,7 +57,8 @@ func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
 	ship.ship_name = ShipNames.pick(players[owner_id].faction, _ship_names())
 	ship.position = position
 	ship.heading = heading
-	ship.hull = balance.max_hull
+	ship.type = ShipType.of_faction(players[owner_id].faction)
+	ship.hull = balance.max_hull_of(ship.type)
 	ships[ship.id] = ship
 	return ship
 
@@ -89,8 +90,9 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	return port
 
 
-## Sans consigne, ils récoltent la première ressource que personne ne récolte
-## encore : ce qui s'exporte passe avant le bois.
+## Sans consigne, ils récoltent la première ressource exploitée que personne ne
+## récolte encore : ce qui s'exporte passe avant le bois. Au départ, tout est
+## sauvage, sauf les arbres.
 func add_settlers(port: Port) -> Settlers:
 	var unit := Settlers.new()
 	unit.id = new_id()
@@ -99,11 +101,14 @@ func add_settlers(port: Port) -> Settlers:
 	unit.position = port.position
 	unit.aim = port.position
 	var harvested: Array = settlers_of(port).map(func(other: Settlers) -> int: return other.goods)
-	for goods: int in port.harvestable:
+	var ready: Array[int] = port.harvestable.filter(
+		func(goods: int) -> bool: return not OpeningSystem.is_wild(port, goods)
+	)
+	for goods: int in ready:
 		if unit.goods == Goods.NONE and goods not in harvested:
 			unit.goods = goods
-	if unit.goods == Goods.NONE and not port.harvestable.is_empty():
-		unit.goods = port.harvestable[0]
+	if unit.goods == Goods.NONE and not ready.is_empty():
+		unit.goods = ready[0]
 	settlers[unit.id] = unit
 	return unit
 
