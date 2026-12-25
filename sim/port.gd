@@ -101,7 +101,7 @@ func products() -> Array[int]:
 ## Temps pour fabriquer une cargaison au niveau actuel du bâtiment.
 func refining_time(balance: Balance, product: int) -> float:
 	var building: int = Building.PRODUCTS.find_key(product)
-	return balance.refining_time[building_level(building) - 1]
+	return balance.refining_time_at(owner_id, building_level(building))
 
 
 func has_building(building: int) -> bool:
@@ -109,8 +109,8 @@ func has_building(building: int) -> bool:
 
 
 ## Unités de colons que ce port peut loger : une par niveau et une par maison.
-func max_settlers() -> int:
-	return level + buildings.count(Building.HOUSE)
+func max_settlers(balance: Balance) -> int:
+	return level + buildings.count(Building.HOUSE) + balance.skill_bonus(owner_id, &"settlers")
 
 
 func await_settlers(delta: float) -> void:
@@ -178,12 +178,11 @@ func taken_places(settlers: Array[Settlers]) -> PackedVector2Array:
 func stockpile_limit(balance: Balance) -> int:
 	var warehouse: int = building_level(Building.WAREHOUSE)
 	var extra: int = balance.warehouse_stockpile[warehouse - 1] if warehouse > 0 else 0
-	return balance.stockpile_limit(level) + extra
+	return balance.stockpile_limit(level) + extra + balance.skill_bonus(owner_id, &"stockpile")
 
 
 func ship_build_time(balance: Balance) -> float:
-	var shipyard: int = building_level(Building.SHIPYARD)
-	return balance.shipyard_build_time[shipyard - 1] if shipyard > 0 else balance.ship_build_time
+	return balance.ship_build_time_at(owner_id, building_level(Building.SHIPYARD))
 
 
 func cannons(balance: Balance) -> int:
@@ -198,7 +197,7 @@ func harvest_speed(balance: Balance, goods: int = Goods.NONE) -> float:
 	for index: int in buildings.size():
 		if buildings[index] == Building.HOUSE:
 			speed += balance.house_harvest_speed[building_levels[index] - 1]
-	return speed
+	return speed * balance.skill_factor(owner_id, &"harvest_speed")
 
 
 func is_building() -> bool:

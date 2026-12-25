@@ -67,7 +67,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	settlers.building_place = site_of(
 		state.map, port, state.balance.harvest_range, order.goods
 	).position
-	settlers.building_time_left = state.balance.opening_time
+	settlers.building_time_left = state.balance.work_time_of(player_id, state.balance.opening_time)
 
 
 func tick(state: Match, delta: float) -> void:

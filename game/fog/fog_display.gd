@@ -9,6 +9,7 @@ const MAX_SOURCES: int = 64
 var _fleet: FleetDisplay
 var _balance := Balance.new()
 var _own_ship_ids: Array[int] = []
+var _ship_vision: float = 0.0
 ## Ports et soldats à terre.
 var _land_sources: PackedVector3Array = []
 var _exploration: Exploration
@@ -21,10 +22,12 @@ func setup(fleet: FleetDisplay, bounds: Rect2, shore: ShoreMap) -> void:
 
 
 func show_view(view: PlayerView) -> void:
+	_balance = view.balance()
 	_own_ship_ids.clear()
 	for ship: Ship in view.ships.values():
 		if ship.owner_id == view.player_id:
 			_own_ship_ids.append(ship.id)
+			_ship_vision = _balance.ship_vision_of(ship)
 	_land_sources.clear()
 	for port: Port in view.own_ports():
 		_land_sources.append(Vector3(port.position.x, port.position.y, _balance.port_vision))
@@ -48,7 +51,7 @@ func sources() -> PackedVector3Array:
 	var found: PackedVector3Array = _land_sources.duplicate()
 	for ship_id: int in _own_ship_ids:
 		var shown: Vector3 = _fleet.node_for(ship_id).position
-		found.append(Vector3(shown.x, shown.z, _balance.ship_vision))
+		found.append(Vector3(shown.x, shown.z, _ship_vision))
 	return found
 
 
