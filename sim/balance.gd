@@ -43,6 +43,8 @@ var day_duration: float = 300.0  # Repère
 var night_duration: float = 150.0  # Repère
 ## Le crépuscule, et l'aube.
 var twilight_duration: float = 30.0  # Repère
+## Part de la portée de vue qui reste en pleine nuit.
+var night_vision: float = 0.5  # Repère
 
 # Points
 var export_points: int = 50

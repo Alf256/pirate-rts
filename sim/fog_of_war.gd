@@ -1,26 +1,28 @@
 class_name FogOfWar
 extends RefCounted
 ## Dit ce que chaque joueur voit autour de ses navires, de ses ports et de ses soldats
-## à terre. La carte, les emplacements et les ports sont connus de tous.
+## à terre. La nuit, chacun voit moins loin. La carte, les emplacements et les ports sont
+## connus de tous.
 
 
 ## Vrai si un navire, un port ou des soldats du joueur voient ce point de la carte.
 ## `beyond` s'ajoute à la portée de chacun.
 static func sees(state: Match, player_id: int, point: Vector2, beyond: float = 0.0) -> bool:
+	var light: float = DayCycle.vision_share(state.balance, state.time)
 	for ship: Ship in state.ships.values():
 		if ship.owner_id == player_id and (
-			_within(ship.position, point, state.balance.ship_vision + beyond)
+			_within(ship.position, point, state.balance.ship_vision * light + beyond)
 		):
 			return true
 	for port: Port in state.ports.values():
 		if port.owner_id == player_id and (
-			_within(port.position, point, state.balance.port_vision + beyond)
+			_within(port.position, point, state.balance.port_vision * light + beyond)
 			or UniqueBuilding.is_lit(state.balance, port, point, beyond)
 		):
 			return true
 	for unit: Soldiers in state.soldiers.values():
 		if unit.owner_id == player_id and not unit.is_aboard() and (
-			_within(unit.position, point, state.balance.soldiers_vision + beyond)
+			_within(unit.position, point, state.balance.soldiers_vision * light + beyond)
 		):
 			return true
 	return false
@@ -64,24 +66,25 @@ static func sees_founding(state: Match, player_id: int, site: PortSite) -> bool:
 static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
 	# Des centaines de morceaux à trier par vue : on ne cherche ce qui
 	# voit qu'une fois, et le dernier qui a vu un morceau voit souvent le suivant.
+	var light: float = DayCycle.vision_share(state.balance, state.time)
 	var places := PackedVector2Array()
 	var ranges := PackedFloat32Array()
 	for ship: Ship in state.ships.values():
 		if ship.owner_id == player_id:
 			places.append(ship.position)
-			ranges.append(state.balance.ship_vision ** 2)
+			ranges.append((state.balance.ship_vision * light) ** 2)
 	for port: Port in state.ports.values():
 		if port.owner_id == player_id:
 			places.append(port.position)
-			ranges.append(state.balance.port_vision ** 2)
-			var light: Vector3 = UniqueBuilding.light_of(state.balance, port)
-			if light.z > 0.0:
-				places.append(Vector2(light.x, light.y))
-				ranges.append(light.z ** 2)
+			ranges.append((state.balance.port_vision * light) ** 2)
+			var lit: Vector3 = UniqueBuilding.light_of(state.balance, port)
+			if lit.z > 0.0:
+				places.append(Vector2(lit.x, lit.y))
+				ranges.append(lit.z ** 2)
 	for unit: Soldiers in state.soldiers.values():
 		if unit.owner_id == player_id and not unit.is_aboard():
 			places.append(unit.position)
-			ranges.append(state.balance.soldiers_vision ** 2)
+			ranges.append((state.balance.soldiers_vision * light) ** 2)
 	var seen: Array[WakeTrail] = []
 	var last: int = 0
 	for trail: WakeTrail in state.wake_trails:

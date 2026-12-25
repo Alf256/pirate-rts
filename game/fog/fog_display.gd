@@ -9,8 +9,11 @@ const MAX_SOURCES: int = 64
 var _fleet: FleetDisplay
 var _balance := Balance.new()
 var _own_ship_ids: Array[int] = []
-## Ports et soldats à terre.
+## Ports et soldats à terre, avec leur portée de jour.
 var _land_sources: PackedVector3Array = []
+## Phares : aussi loin de nuit que de jour.
+var _lights: PackedVector3Array = []
+var _time: float = 0.0
 var _exploration: Exploration
 
 
@@ -21,34 +24,42 @@ func setup(fleet: FleetDisplay, bounds: Rect2, shore: ShoreMap) -> void:
 
 
 func show_view(view: PlayerView) -> void:
+	_balance = view.balance()
+	_time = view.time
 	_own_ship_ids.clear()
 	for ship: Ship in view.ships.values():
 		if ship.owner_id == view.player_id:
 			_own_ship_ids.append(ship.id)
 	_land_sources.clear()
+	_lights.clear()
 	for port: Port in view.own_ports():
 		_land_sources.append(Vector3(port.position.x, port.position.y, _balance.port_vision))
 		var light: Vector3 = UniqueBuilding.light_of(_balance, port)
 		if light.z > 0.0:
-			_land_sources.append(light)
+			_lights.append(light)
 	for unit: Soldiers in view.soldiers.values():
 		if unit.owner_id == view.player_id and not unit.is_aboard():
 			_land_sources.append(Vector3(unit.position.x, unit.position.y, _balance.soldiers_vision))
 	_explore(sources())
 
 
-## Suit les navires affichés, qui glissent entre deux vues.
-func _process(_delta: float) -> void:
+## Suit les navires affichés, qui glissent entre deux vues, et l'heure, qui resserre le
+## bord sans saut.
+func _process(delta: float) -> void:
+	_time += delta
 	_explore(sources())
 	show_on(material_override as ShaderMaterial)
 
 
 ## Position sur la carte et portée de vue des navires, des ports et des soldats du joueur.
 func sources() -> PackedVector3Array:
-	var found: PackedVector3Array = _land_sources.duplicate()
+	var share: float = DayCycle.vision_share(_balance, _time)
+	var found: PackedVector3Array = _lights.duplicate()
+	for source: Vector3 in _land_sources:
+		found.append(Vector3(source.x, source.y, source.z * share))
 	for ship_id: int in _own_ship_ids:
 		var shown: Vector3 = _fleet.node_for(ship_id).position
-		found.append(Vector3(shown.x, shown.z, _balance.ship_vision))
+		found.append(Vector3(shown.x, shown.z, _balance.ship_vision * share))
 	return found
 
 

@@ -600,7 +600,10 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 30 de crépuscule, 150 de nuit et 30 d'aube. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe de colons ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
-- C'est du décor : la portée de vue, la vitesse et les combats ne changent pas.
+- En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant le crépuscule et revient pendant l'aube. Un phare des naufrageurs éclaire toujours aussi loin. Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
+- Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu. Un tir long part dans une direction, donc il peut toujours partir à l'aveugle ; le tireur n'apprend un impact que s'il le voit.
+- Une annonce prévient à la tombée de la nuit et à l'aube. Entre les deux, une lune au-dessus de la rose des vents donne la part de vue qui reste et le temps avant le plein jour.
+- La vitesse et la force des tirs ne changent pas.
 
 ### Déconnexion
 
