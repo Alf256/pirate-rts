@@ -36,6 +36,7 @@ var _camera_placed: bool = false
 @onready var _control_bar: ControlBar = $Interface/ControlBar
 @onready var _alert: AttackAlert = $AttackAlert
 @onready var _placement: BuildingPlacement = $BuildingPlacement
+@onready var _opening: OpeningPlacement = $OpeningPlacement
 
 
 ## À appeler avant d'ajouter la scène à l'arbre.
@@ -72,9 +73,18 @@ func _ready() -> void:
 	_placement.refused.connect(_score.show_notice)
 	_control_bar.place_wanted.connect(_placement.start)
 	_control_bar.port_selected.connect(_placement.stop.unbind(1))
-	_placement.visibility_changed.connect(
-		func() -> void: _control_bar.set_placing(_placement.visible)
-	)
+	_opening.setup(_map, _deposits)
+	_opening.order_given.connect(_client.send_order)
+	_opening.refused.connect(_score.show_notice)
+	_opening.looked_at.connect(_camera.look_at_map)
+	_control_bar.place_wanted.connect(_opening.stop.unbind(2))
+	_control_bar.deposit_wanted.connect(_placement.stop.unbind(2))
+	_control_bar.deposit_wanted.connect(_opening.start)
+	_control_bar.port_selected.connect(_opening.stop.unbind(1))
+	for placement: Node3D in [_placement, _opening]:
+		placement.visibility_changed.connect(func() -> void:
+			_control_bar.set_placing(_placement.visible or _opening.visible)
+		)
 	_fog.setup(_fleet, _map.bounds, _map_display.shore)
 	_control_bar.minimap.setup(_map, _camera, _fog)
 	_alert.setup(_camera, _score, _control_bar.minimap)
@@ -167,6 +177,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_port_sites.show_known(_fog.is_known)
 	_settlers_selection.show_view(view)
 	_placement.show_view(view)
+	_opening.show_view(view)
 	_control_bar.show_view(view)
 	_soldiers_selection.show_view(view)
 	_selection.show_view(view)

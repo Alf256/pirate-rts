@@ -63,7 +63,12 @@ func _refresh() -> void:
 			row.chosen.connect(_assign.bind(unit.id))
 			row.picked.connect(choose.bind(unit.id))
 			_rows[unit.id] = row
-		_rows[unit.id].show_settlers(unit, _view.ports[_port_id], _has_room_for(unit, units))
+		var port: Port = _view.ports[_port_id]
+		_rows[unit.id].show_settlers(
+			unit, port, _has_room_for(unit, units), port.harvestable.filter(
+				func(goods: int) -> bool: return OpeningSystem.is_needed(port, units, goods)
+			)
+		)
 		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _chosen_id or unit.id in _group)
 
 

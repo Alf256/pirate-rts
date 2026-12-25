@@ -191,7 +191,13 @@ func _assign_settlers() -> void:
 				goods = Goods.WOOD
 			can_open = false
 		if unit.goods != goods and goods in harvestable:
-			_submit(HarvestSystem.assign_order(unit.id, goods))
+			var is_needed: bool = OpeningSystem.is_needed(
+				view.ports[unit.port_id], view.settlers_of(unit.port_id), goods
+			)
+			_submit(
+				OpeningSystem.open_order(unit.id, goods) if is_needed
+				else HarvestSystem.assign_order(unit.id, goods)
+			)
 
 
 ## Ce qui manque pour la prochaine dépense : un port à améliorer, sinon un navire.

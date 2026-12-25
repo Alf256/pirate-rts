@@ -83,7 +83,7 @@ func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
 	display.show_view(simulation.view_for(1))
 	assert_int(display.node_for(field).state()).is_equal(DepositNode.WILD)
 	var unit: Settlers = simulation.view_for(1).settlers.values()[0]
-	assert_str(simulation.submit(1, HarvestSystem.assign_order(unit.id, Goods.FOOD))).is_empty()
+	assert_str(simulation.submit(1, OpeningSystem.open_order(unit.id, Goods.FOOD))).is_empty()
 	while not (simulation.view_for(1).settlers[unit.id] as Settlers).is_working:
 		simulation.advance(1.0)
 	display.show_view(simulation.view_for(1))

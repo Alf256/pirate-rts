@@ -59,6 +59,7 @@ func before_test() -> void:
 	_ship = _state.add_ship(PLAYER_ID, SHIP_PLACE)
 	var port: Port = _state.add_port(PLAYER_ID, Vector2(-25, 60))
 	_state.add_settlers(port)
+	port.opened.append(Goods.FOOD)
 	_settlers = _state.settlers_of(port)
 	for index: int in _settlers.size():
 		_settlers[index].position = Vector2(38, 4 + 9 * index)
@@ -162,7 +163,6 @@ func test_a_rectangle_takes_settlers_when_there_is_nothing_else() -> void:
 	assert_array(_chosen_settlers()).contains_exactly_in_any_order(_settlers_ids())
 	assert_bool(_is_shown("%SettlersPanel")).is_true()
 	assert_str(_text("%SettlersHelp")).contains("2 unités choisies")
-	assert_str(_text("%SettlersHelp")).contains(Cost.text(Balance.new().opening_cost))
 	await await_millis(60)
 	assert_int(_visible_rings("SettlersSelection")).is_equal(2)
 	_show()
@@ -183,7 +183,7 @@ func test_a_group_stays_chosen_when_one_unit_opens_a_wild_deposit() -> void:
 	port.stockpile = {Goods.WOOD: 3}
 	_show()
 	_frame([_settlers[0].position, _settlers[1].position])
-	_order(FOOD_PLACE)
+	_client.send_order(OpeningSystem.open_order(_settlers[0].id, Goods.FOOD))
 	assert_array(_client.refusals).is_empty()
 	assert_int(port.stock_of(Goods.WOOD)).is_equal(1)
 	assert_int(_settlers.filter(func(unit: Settlers) -> bool: return unit.is_opening).size()).is_equal(1)
@@ -197,6 +197,7 @@ func test_a_group_stays_chosen_when_one_unit_opens_a_wild_deposit() -> void:
 func test_settlers_of_a_port_too_far_keep_their_work() -> void:
 	var far_port: Port = _state.add_port(PLAYER_ID, Vector2(20, -190))
 	assert_array(far_port.harvestable).contains([Goods.FOOD])
+	far_port.opened.append(Goods.FOOD)
 	var far: Settlers = _state.settlers_of(far_port)[0]
 	far.position = Vector2(26, 8)
 	far.trip_goods = Goods.WOOD

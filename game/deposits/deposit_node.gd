@@ -40,9 +40,16 @@ const TO_GAME: Vector2 = Vector2(1.0, 0.3)
 const RING_RADIUS: float = 7.8
 const RING_WIDTH: float = 0.22
 const RING_COLOR: Color = Color(1.0, 0.86, 0.45, 0.75)
+## Pendant que le joueur choisit où bâtir, l'exploitation se devine dans un anneau vert
+## qui bat.
+const CHOICE_WIDTH: float = 0.7
+const CHOICE_BEAT: float = 4.0
+const CHOICE_SWELL: float = 0.05
+const GHOST: float = 0.4
 
 var _goods: int
 var _state: int = -1
+var _ghost: Node3D
 
 @onready var _body: Node3D = $Body
 @onready var _ring: RangeRing = $Ring
@@ -51,6 +58,7 @@ var _state: int = -1
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.DEPOSIT
 	_ring.show_range(RING_RADIUS, RING_COLOR, RING_WIDTH)
+	set_process(false)
 
 
 func show_deposit(deposit: Deposit) -> void:
@@ -88,3 +96,32 @@ func state() -> int:
 
 func show_in_range(is_in_range: bool) -> void:
 	_ring.visible = is_in_range
+
+
+## Allume ce gisement parmi ceux où le joueur peut bâtir.
+func show_choice(is_choice: bool) -> void:
+	if is_choice == (_ghost != null):
+		return
+	_body.visible = not is_choice
+	set_process(is_choice)
+	if is_choice:
+		_ring.show_range(RING_RADIUS, BuildingPlacement.FREE, CHOICE_WIDTH)
+		_ghost = FactionModels.create(OPENED_MODELS[_goods])
+		_ghost.transform = _body.transform
+		for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
+			mesh.transparency = GHOST
+		add_child(_ghost)
+	else:
+		_ring.show_range(RING_RADIUS, RING_COLOR, RING_WIDTH)
+		_ring.scale = Vector3.ONE
+		_ghost.queue_free()
+		_ghost = null
+
+
+func is_choice() -> bool:
+	return _ghost != null
+
+
+func _process(_delta: float) -> void:
+	var beat: float = sin(Time.get_ticks_msec() / 1000.0 * CHOICE_BEAT)
+	_ring.scale = Vector3.ONE * (1.0 + CHOICE_SWELL * beat)

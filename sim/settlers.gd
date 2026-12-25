@@ -95,6 +95,12 @@ func stop_working() -> void:
 	is_working = false
 
 
+func change_goods(wanted: int) -> void:
+	if goods != wanted:
+		goods = wanted
+		turn_back()
+
+
 ## Abandonne un trajet où rien n'est encore récolté.
 func turn_back() -> void:
 	if is_outbound:

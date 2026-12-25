@@ -68,7 +68,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Végétation | `Vegetation` | Arbres, plantes et rochers affichés |
 | Détails du sol | `GroundCover` | Herbes, fleurs, cailloux et bois mort, affichés de près seulement |
 | Gisement | `Deposit` | Lieu d'une île où se trouve une ressource autre que le bois. Sauvage au départ (`WILD`) |
-| Exploitation | `OpeningSystem` | Ce que les colons bâtissent sur un gisement avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le port retient les siennes (`Port.opened`) |
+| Exploitation | `OpeningSystem` | Ce que les colons bâtissent sur un gisement avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le joueur la choisit dans le menu du port, puis montre le gisement (`OpeningPlacement`). Le port retient les siennes (`Port.opened`) |
 | Paroi | `Deposit.rock` | Rocher qui domine un gisement de pierre ou d'or ; purement visuel |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue à un navire proche d'un de ses ports : très lente et gratuite, ou rapide et payante sur ordre |
@@ -106,7 +106,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
-| Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, améliorations, stock, colons et raffinage |
+| Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, exploitations, améliorations, stock, colons et raffinage |
+| Groupe du menu | `PortActions.Group` | Bâtir, exploiter ou améliorer : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
 | Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |

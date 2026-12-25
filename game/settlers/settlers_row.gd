@@ -49,12 +49,18 @@ func show_name(place: int, settlers: Settlers, is_chosen: bool) -> void:
 
 
 ## `has_room` : le stock a une place pour ce qu'elle doit rapporter.
-func show_settlers(settlers: Settlers, port: Port, has_room: bool = false) -> void:
+## `to_open` : ressources dont l'exploitation reste à bâtir.
+func show_settlers(
+	settlers: Settlers, port: Port, has_room: bool = false, to_open: Array[int] = []
+) -> void:
 	for goods: int in _buttons:
+		_buttons[goods].disabled = goods in to_open
 		_buttons[goods].visible = goods in port.harvestable
 		_buttons[goods].set_pressed_no_signal(goods == settlers.goods)
 		_buttons[goods].modulate = Color.WHITE if goods == settlers.goods else NOT_CHOSEN
-		_buttons[goods].tooltip_text = _describe_goods(goods, port)
+		_buttons[goods].tooltip_text = GoodsNames.NAMES[goods] if goods not in to_open else (
+			"%s\n%s" % [GoodsNames.NAMES[goods], OpeningSystem.explain(goods)]
+		)
 	_status.text = _describe(settlers, port, has_room)
 	_status.tooltip_text = _status.text
 
@@ -81,14 +87,6 @@ func _work_name(settlers: Settlers, port: Port) -> String:
 	if index < 0:
 		return "Port niv. %d" % (port.level + 1)
 	return "%s niv. %d" % [Building.NAMES[port.buildings[index]], port.building_levels[index] + 1]
-
-
-func _describe_goods(goods: int, port: Port) -> String:
-	if not OpeningSystem.is_wild(port, goods):
-		return GoodsNames.NAMES[goods]
-	return "%s\n%s à bâtir : %s" % [
-		GoodsNames.NAMES[goods], Deposit.EXPLOITATIONS[goods], Cost.text(_balance.opening_cost)
-	]
 
 
 func _describe(settlers: Settlers, port: Port, has_room: bool) -> String:
