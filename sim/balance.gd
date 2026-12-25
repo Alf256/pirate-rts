@@ -193,6 +193,9 @@ var raft_speed: float = 5.0  # Repère
 var flagship_rebuild_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var flagship_rebuild_time: float = 60.0  # Repère
 var flagship_free_rebuild_time: float = 240.0  # Repère
+## Pour reprendre ses modules à son épave : arrêt, et distance.
+var wreck_search_time: float = 5.0
+var wreck_search_range: float = 15.0
 ## Sur ordre : un prix répare `repair_hull` points de coque. La toile s'y ajoutera
 ## quand un port saura en fabriquer (#138).
 var repair_cost: Dictionary[int, int] = {Goods.WOOD: 1}  # Repère
