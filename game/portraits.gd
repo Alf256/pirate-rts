@@ -129,9 +129,15 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WRECKERS_LIGHT: {
 		Faction.PIRATE: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
 	},
-	Building.MUSKETEERS_HALL: {Faction.FRENCH: preload("res://assets/hud/portraits/soldiers_french.jpg")},
-	Building.PRESIDIO: {Faction.SPANISH: preload("res://assets/hud/portraits/soldiers_spanish.jpg")},
-	Building.HIDEOUT: {Faction.PIRATE: preload("res://assets/hud/portraits/soldiers_pirate.jpg")},
+	Building.MUSKETEERS_HALL: {
+		Faction.FRENCH: preload("res://assets/hud/actions/musketeers_hall_french.png"),
+	},
+	Building.PRESIDIO: {
+		Faction.SPANISH: preload("res://assets/hud/actions/presidio_spanish.png"),
+	},
+	Building.HIDEOUT: {
+		Faction.PIRATE: preload("res://assets/hud/actions/hideout_pirate.png"),
+	},
 }
 
 ## Ce que les colons bâtissent sur chaque gisement, le même pour tous les camps.
