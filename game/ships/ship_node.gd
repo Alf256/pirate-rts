@@ -38,6 +38,7 @@ const RAFT_FLAG: Vector3 = Vector3(-2.4, 0.5, -0.8)
 ## Un radeau est bas : son état s'écrit plus près de lui, en pixels du texte.
 const RAFT_LABEL_DROP: float = -230.0
 
+var _signs: Array[SignScale] = []
 var _goods := GoodsIcon.new(16.0, 4.0)
 var _model: Node3D
 var _fittings: ShipFittings
@@ -75,19 +76,21 @@ var _fight_left: float = 0.0
 func _ready() -> void:
 	_cargo.add_child(_goods)
 	_fit_parts(ModelScale.SHIP)
-	SignScale.follow(self, [
+	_signs.append(SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
 		_ability_label, _soldiers_label, _flagship_icon,
-	], MODEL_HEIGHT)
-	SignScale.follow(_cargo, [_goods], MODEL_HEIGHT)
-	SignScale.follow(self, [_hold_label], MODEL_HEIGHT)
+	], MODEL_HEIGHT))
+	_signs.append(SignScale.follow(_cargo, [_goods], MODEL_HEIGHT))
+	_signs.append(SignScale.follow(self, [_hold_label], MODEL_HEIGHT))
 
 
-## Sillage, caisses et fanion suivent la taille du navire.
+## Sillage, caisses, fanion et repères suivent la taille du navire.
 func _fit_parts(size: float) -> void:
 	_wake.transform = _wake_place.scaled(Vector3.ONE * size)
 	_crates.transform = _crates_place.scaled(Vector3.ONE * size)
 	_explorer.transform = _explorer_place.scaled(Vector3.ONE * size)
+	for signs: SignScale in _signs:
+		signs.above = MODEL_HEIGHT * size / ModelScale.SHIP
 
 
 func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void:

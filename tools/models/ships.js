@@ -158,7 +158,8 @@ function markPosts(b, deck, plan, guns) {
   const reached = new Set();
   for (const { side, x: gun, y, z: middle } of guns) {
     for (const along of [-0.75, 0.75]) {
-      const place = deck.points[deck.nearest([gun + along * plan.scale, middle - side * 0.5 * plan.scale])];
+      // Sur un pont étroit, le point le plus proche peut être de l'autre bord.
+      const place = deck.points[deck.nearest([gun + along * plan.scale, middle - side * 0.5 * plan.scale], side)];
       const isBeside = Math.hypot(place[0] - gun, place[2] - middle) < 1.7 && Math.abs(place[1] - y) < 0.6;
       if (reached.has(place) || !isBeside) continue;
       reached.add(place);

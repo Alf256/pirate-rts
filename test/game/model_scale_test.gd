@@ -105,12 +105,12 @@ func test_signs_stay_above_the_model_when_zooming_in() -> void:
 	add_child(viewport)
 	var ship: ShipNode = load("res://game/ships/ship_node.tscn").instantiate()
 	viewport.add_child(ship)
-	ship.set_look(ShipType.GALLEON, Faction.SPANISH)
 	var port: PortNode = load("res://game/ports/port_node.tscn").instantiate()
 	viewport.add_child(port)
-	await await_millis(50)
-	for look: ShipModels.Look in ShipModels.BIG_SHIPS.values():
-		var ship_class: int = ShipModels.BIG_SHIPS.find_key(look)
+	for ship_class: int in ModelScale.SHIP_CLASSES:
+		var look: ShipModels.Look = ShipModels.look_of(ShipType.GALLEON, Faction.SPANISH, ship_class)
+		ship.set_look(ShipType.GALLEON, Faction.SPANISH, ship_class)
+		await await_millis(20)
 		assert_float(ship.get_node("HullBar").position.y).is_greater(
 			_height(ShipModels.SCENES[look], ModelScale.SHIP * ModelScale.SHIP_CLASSES[ship_class])
 		)

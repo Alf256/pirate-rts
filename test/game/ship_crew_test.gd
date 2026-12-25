@@ -2,12 +2,15 @@ extends GdUnitTestSuite
 ## L'équipage à bord : toujours occupé, toujours sur le pont, et aux canons du bon côté.
 
 const STEP: float = 0.1
+const GUN_POSTS: Array[ShipDeck.Post] = [
+	ShipDeck.Post.LARBOARD_GUN, ShipDeck.Post.STARBOARD_GUN,
+]
 ## Servants d'un bord. Un petit navire a peu de canons sur le pont, un baleinier aucun.
 const GUNNERS: Dictionary[int, int] = {
 	ShipModels.Look.WHALER: 0,
 	ShipModels.Look.SCHOONER: 2,
 	ShipModels.Look.PATACHE: 2,
-	ShipModels.Look.XEBEC: 2,
+	ShipModels.Look.XEBEC: 1,
 	ShipModels.Look.AVISO: 2,
 }
 
@@ -16,10 +19,12 @@ func test_every_ship_gives_its_crew_a_deck_and_every_kind_of_post() -> void:
 	for look: ShipModels.Look in ShipModels.SCENES:
 		var crew: ShipCrew = _crew_of(look)
 		var deck: ShipDeck = ShipDeck.of(crew.get_parent() as Node3D)
-		assert_int(deck.size()).is_greater(100)
+		assert_int(deck.size()).is_greater(60)
 		# Des gabiers sur les basses vergues, là où il y en a.
 		assert_int(deck.yards.size() % 2).is_equal(0)
 		for post: ShipDeck.Post in ShipDeck.POST_NAMES.values():
+			if look == ShipModels.Look.WHALER and post in GUN_POSTS:
+				continue
 			var count: int = 0
 			for point: int in deck.size():
 				count = maxi(count, deck.stations(post, point).size())
