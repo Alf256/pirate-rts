@@ -26,6 +26,8 @@ const TRIAL_SPEED: float = 3.0
 const TRIAL_RESERVE: int = 20
 const TRIAL_MAX_STOCKPILE: int = 30
 const TRIAL_CLEARING: float = 25.0
+## De quoi acquérir tout un arbre.
+const TRIAL_SKILL_POINTS: int = 10
 
 # Partie
 var is_trial: bool = false
@@ -37,6 +39,46 @@ var tiers: Array[Tier] = [
 	Tier.new(600, 5, 5),
 	Tier.new(800, 6, 6),
 ]
+
+# Compétences
+var starting_skill_points: int = 1
+## Prix d'une compétence de chaque étage, et combien il en faut à l'étage précédent.
+var skill_costs: Array[int] = [1, 1, 2]
+var skill_stage_needs: Array[int] = [0, 1, 2]
+## Ce que chaque compétence multiplie. `hull`, `speed` et `wide_shot_reload` sont ceux de
+## `ShipStats` ; une vitesse divise le temps qu'elle raccourcit.
+var skill_effects: Dictionary[int, Dictionary] = {
+	Skill.FORCED_MARCH: {&"soldiers_speed": 1.15},
+	Skill.STEADY_PAY: {&"refill_speed": 1.4},
+	Skill.RAMPARTS: {&"solidity": 1.25},
+	Skill.VOLLEY_FIRE: {&"soldiers_strength": 1.15},
+	Skill.SIEGE: {&"capture_speed": 1.4},
+	Skill.FAIR_WIND: {&"speed": 1.08},
+	Skill.DRY_DOCKS: {&"ship_build_speed": 1.25},
+	Skill.GUNNERS: {&"wide_shot_reload": 1.0 / 1.15, &"long_shot_reload": 1.0 / 1.15},
+	Skill.SOLID_OAK: {&"hull": 1.15},
+	Skill.HANDLING: {&"ability_reload": 0.5},
+	Skill.SPYGLASS: {&"ship_vision": 1.3},
+	Skill.GOOD_HARVESTS: {&"harvest_speed": 1.15},
+	Skill.GOOD_ROADS: {&"porters_speed": 1.4},
+	Skill.WORKSHOPS: {&"refining_speed": 1.25},
+	Skill.TRADE: {&"commission_delay": 0.5},
+	Skill.FOREMEN: {&"work_speed": 1.3},
+}  # Repère
+## Ce que chacune ajoute.
+var skill_bonuses: Dictionary[int, Dictionary] = {
+	Skill.CARPENTERS: {&"repair_hull": 25},
+	Skill.VETERANS: {&"recruit_level": 1},
+	Skill.GRAND_ARMY: {&"max_soldiers": 1},
+	Skill.ELITE: {&"special_unit_level": -1},
+	Skill.ADMIRALTY: {&"max_ships": 1},
+	Skill.FULL_STORES: {&"stockpile": 1},
+	Skill.THRIVING_COLONY: {&"settlers": 1},
+	Skill.EAST_INDIA_COMPANY: {&"points": 10},
+}  # Repère
+## Compétences acquises, par joueur. `Match` les y met toutes ; la vue d'un joueur, les
+## siennes seulement.
+var skills: Dictionary[int, Array] = {}
 
 # Jour et nuit
 var day_duration: float = 300.0  # Repère
@@ -537,6 +579,7 @@ static func trial() -> Balance:
 	balance.day_duration /= TRIAL_SPEED
 	balance.night_duration /= TRIAL_SPEED
 	balance.twilight_duration /= TRIAL_SPEED
+	balance.starting_skill_points = TRIAL_SKILL_POINTS
 	balance.max_stockpile = TRIAL_MAX_STOCKPILE
 	balance.starting_reserve = TRIAL_RESERVE
 	balance.starting_clearing = TRIAL_CLEARING
@@ -564,7 +607,26 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 	return level
 
 
-## Valeur de ce navire pour une statistique de `ShipStats` : son type, puis ses modules.
+## Ce que les compétences de ce joueur multiplient, ou 1.
+func skill_factor(player_id: int, effect: StringName) -> float:
+	var factor: float = 1.0
+	for skill: int in skills.get(player_id, []):
+		if skill_effects.has(skill):
+			factor *= skill_effects[skill].get(effect, 1.0)
+	return factor
+
+
+## Ce que les compétences de ce joueur ajoutent, ou 0.
+func skill_bonus(player_id: int, effect: StringName) -> int:
+	var bonus: int = 0
+	for skill: int in skills.get(player_id, []):
+		if skill_bonuses.has(skill):
+			bonus += skill_bonuses[skill].get(effect, 0)
+	return bonus
+
+
+## Valeur de ce navire pour une statistique de `ShipStats` : son type, ses modules, puis
+## les compétences de son joueur.
 func factor_of(ship: Ship, stat: StringName) -> float:
 	var stats: ShipStats = (
 		ship_stats[ship.type] if stat == &"boarding_time" else stats_of(ship)
@@ -572,7 +634,7 @@ func factor_of(ship: Ship, stat: StringName) -> float:
 	var factor: float = stats.get(stat)
 	for module: int in ship.modules:
 		factor *= module_effects[module].get(stat, 1.0)
-	return factor
+	return factor * skill_factor(ship.owner_id, stat)
 
 
 func stats_of(ship: Ship) -> ShipStats:
@@ -585,6 +647,18 @@ func max_hull_of(ship: Ship) -> float:
 
 func wide_shot_reload_time_of(ship: Ship) -> float:
 	return wide_shot_reload_time * factor_of(ship, &"wide_shot_reload")
+
+
+func long_shot_reload_time_of(ship: Ship) -> float:
+	return long_shot_reload_time * skill_factor(ship.owner_id, &"long_shot_reload")
+
+
+func ability_reload_time_of(ship: Ship) -> float:
+	return ship_stats[ship.type].ability_reload_time * skill_factor(ship.owner_id, &"ability_reload")
+
+
+func ship_vision_of(ship: Ship) -> float:
+	return ship_vision * skill_factor(ship.owner_id, &"ship_vision")
 
 
 func long_shot_max_range_of(ship: Ship) -> float:
@@ -615,12 +689,28 @@ func soldiers_reload_time_of(soldiers: Soldiers) -> float:
 
 
 func soldiers_speed_of(soldiers: Soldiers) -> float:
-	return soldiers_speed * weapon_factor(soldiers, &"speed")
+	return (
+		soldiers_speed * weapon_factor(soldiers, &"speed")
+		* skill_factor(soldiers.owner_id, &"soldiers_speed")
+	)
 
 
 ## Force d'une salve : des soldats aguerris comptent pour plus que leur nombre.
 func soldiers_strength(soldiers: Soldiers) -> float:
-	return soldiers.count * (1.0 + soldiers_strength_per_level * (soldiers.level - 1))
+	return (
+		soldiers.count * (1.0 + soldiers_strength_per_level * (soldiers.level - 1))
+		* skill_factor(soldiers.owner_id, &"soldiers_strength")
+	)
+
+
+## Unités de soldats que ce joueur peut avoir, à terre et en mer.
+func max_soldiers_of(player_id: int) -> int:
+	return max_soldiers + skill_bonus(player_id, &"max_soldiers")
+
+
+## Niveau de caserne que demande une unité spéciale de ce joueur.
+func special_unit_level_of(player_id: int) -> int:
+	return special_unit_level + skill_bonus(player_id, &"special_unit_level")
 
 
 func holds_of(ship: Ship) -> int:
@@ -670,7 +760,35 @@ func repair_price(ship: Ship) -> Dictionary[int, int]:
 
 ## Combien de fois payer `repair_cost` pour finir de réparer ce navire.
 func repairs_needed(ship: Ship) -> int:
-	return ceili((max_hull_of(ship) - ship.hull - ship.repair_credit) / repair_hull - 0.001)
+	return ceili(
+		(max_hull_of(ship) - ship.hull - ship.repair_credit) / repair_hull_of(ship.owner_id) - 0.001
+	)
+
+
+## Points de coque que ce joueur répare pour `repair_cost`.
+func repair_hull_of(player_id: int) -> float:
+	return repair_hull + skill_bonus(player_id, &"repair_hull")
+
+
+## Temps d'un navire de ce joueur, dans un chantier naval de ce niveau ou, à 0, sans lui.
+func ship_build_time_at(player_id: int, shipyard: int) -> float:
+	return (
+		(shipyard_build_time[shipyard - 1] if shipyard > 0 else ship_build_time)
+		/ skill_factor(player_id, &"ship_build_speed")
+	)
+
+
+func refining_time_at(player_id: int, level: int) -> float:
+	return refining_time[level - 1] / skill_factor(player_id, &"refining_speed")
+
+
+func commission_delay_of(player_id: int) -> float:
+	return commission_delay * skill_factor(player_id, &"commission_delay")
+
+
+## Durée d'un chantier de colons de ce joueur, s'il prend `time` aux autres.
+func work_time_of(player_id: int, time: float) -> float:
+	return time / skill_factor(player_id, &"work_speed")
 
 
 ## Ce qu'il faut à ce camp pour fabriquer une cargaison de `product`.
@@ -708,8 +826,11 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 	return cost
 
 
-func building_solidity(level: int) -> float:
-	return building_base_solidity + building_solidity_per_level * (level - 1)
+func building_solidity(player_id: int, level: int) -> float:
+	return (
+		(building_base_solidity + building_solidity_per_level * (level - 1))
+		* skill_factor(player_id, &"solidity")
+	)
 
 
 ## Prix pour rendre à un bâtiment toute la solidité perdue.

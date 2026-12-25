@@ -17,7 +17,7 @@ static func export_points(state: Match, player_id: int, goods: int) -> int:
 	if goods == Goods.FURS:
 		for port: Port in state.ports_of(player_id):
 			level = maxi(level, port.building_level(Building.FUR_HOUSE))
-	return state.balance.export_points + (
+	return state.balance.export_points + state.balance.skill_bonus(player_id, &"points") + (
 		state.balance.fur_house_points[level - 1] if level > 0 else 0
 	)
 

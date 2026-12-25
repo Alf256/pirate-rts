@@ -23,7 +23,8 @@ static func damage(state: Match, port: Port, place: Vector2, amount: float) -> v
 	if index < 0:
 		return
 	port.building_damage[index] += amount
-	if port.building_damage[index] < state.balance.building_solidity(port.building_levels[index]) - MARGIN:
+	var solidity: float = state.balance.building_solidity(port.owner_id, port.building_levels[index])
+	if port.building_damage[index] < solidity - MARGIN:
 		return
 	state.emit_event(MatchEvent.create(DESTROYED, {
 		"building": port.buildings[index], "owner_id": port.owner_id, "position": place,
@@ -91,7 +92,7 @@ func tick(state: Match, delta: float) -> void:
 ## Une maison détruite ne loge plus personne : une unité attendue, sinon une unité
 ## sans chantier, quitte le port.
 static func _evict(state: Match, port: Port) -> void:
-	while state.settlers_of(port).size() + port.settlers_due.size() > port.max_settlers():
+	while state.settlers_of(port).size() + port.settlers_due.size() > port.max_settlers(state.balance):
 		if not port.settlers_due.is_empty():
 			port.settlers_due.remove_at(port.settlers_due.size() - 1)
 			continue

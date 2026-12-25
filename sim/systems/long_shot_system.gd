@@ -95,7 +95,7 @@ func _fire(state: Match, ship: Ship, target: Vector2) -> void:
 	shot.speed = state.balance.long_shot_speed * state.balance.factor_of(ship, &"long_shot_speed")
 	state.shots[shot.id] = shot
 	ship.stop_charging()
-	ship.long_reload = state.balance.long_shot_reload_time
+	ship.long_reload = state.balance.long_shot_reload_time_of(ship)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"ship_id": ship.id, "from": shot.position, "direction": shot.direction,
 	}), FogOfWar.witnesses(state, [shot.position], [ship.owner_id]))
