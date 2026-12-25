@@ -84,7 +84,7 @@ func test_the_menu_shows_the_stock_the_buildings_their_price_and_what_is_missing
 	var stock: GoodsCounts = _menu.get_node("%PortPanel/%Stock")
 	assert_str(stock.text_for(Goods.WOOD)).is_equal("1/3")
 	var actions: PortActions = _menu.get_node("%PortActions")
-	for building: int in Building.ALL:
+	for building: int in Building.of_faction(Faction.FRENCH):
 		var button: ActionButton = actions.button_for(BuildingSystem.ORDERS[building])
 		assert_str(button.tooltip_text).contains("Prix").contains("Il manque")
 	assert_object(actions.button_for(PortActions.SHIP)).is_not_null()

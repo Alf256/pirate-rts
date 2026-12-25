@@ -78,6 +78,9 @@ var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 var distillery_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 1}  # Repère
 var cloth_workshop_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # Repère
+var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
+var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
+var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
 var building_range: float = 40.0  # Repère
@@ -94,6 +97,11 @@ var warehouse_stockpile: Array[int] = [2, 4, 6]  # Repère : places de plus pour
 var shipyard_build_time: Array[float] = [60.0, 45.0, 30.0]  # Repère : remplace `ship_build_time`
 var tower_cannons: Array[int] = [1, 2, 3]  # Repère : canons de plus
 var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vitesse gagnée par tout le port
+## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
+## sur l'or, puis à l'abordage par un équipage reposé.
+var trading_post_fur_points: Array[int] = [20, 30, 40]  # Repère
+var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
+var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
 ## niveau du bâtiment.
 var refining_time: Array[float] = [60.0, 45.0, 30.0]  # Repère
@@ -122,6 +130,9 @@ var house_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
 ]  # Repère
 var refinery_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
+]  # Repère
+var unique_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
 ]  # Repère
 
@@ -346,6 +357,12 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return cloth_workshop_cost
 		Building.POWDER_MILL:
 			return powder_mill_cost
+		Building.TRADING_POST:
+			return trading_post_cost
+		Building.MISSION:
+			return mission_cost
+		Building.TAVERN:
+			return tavern_cost
 	return tower_cost
 
 
@@ -383,6 +400,8 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = house_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
+		Building.TRADING_POST, Building.MISSION, Building.TAVERN:
+			costs = unique_upgrade_cost
 	var cost: Dictionary[int, int] = {}
 	cost.assign(costs[level - 1])
 	return cost

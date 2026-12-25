@@ -72,6 +72,8 @@ func tick(state: Match, delta: float) -> void:
 			_repair_for_goods(state, ship, port, delta)
 		else:
 			_mend(balance, ship, balance.port_repair_per_second * delta)
+		if not is_damaged(balance, ship):
+			UniqueBuilding.rest_crew(ship, port)
 
 
 func _repair_for_goods(state: Match, ship: Ship, port: Port, delta: float) -> void:

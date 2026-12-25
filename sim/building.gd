@@ -2,12 +2,22 @@ class_name Building
 extends RefCounted
 ## Bâtiments qu'une unité de colons peut ajouter à son port.
 
-enum { WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL }
+enum {
+	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
+	TRADING_POST, MISSION, TAVERN,
+}
 
 const NONE: int = -1
-const ALL: Array[int] = [
+## Ceux de tous les camps, dans l'ordre du menu.
+const COMMON: Array[int] = [
 	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
 ]
+## Bâtiment qu'un camp est seul à construire. `UniqueBuilding` en donne l'effet.
+const UNIQUE: Dictionary[int, int] = {
+	Faction.FRENCH: TRADING_POST,
+	Faction.SPANISH: MISSION,
+	Faction.PIRATE: TAVERN,
+}
 ## Ce que fabriquent les bâtiments de raffinage.
 const PRODUCTS: Dictionary[int, int] = {
 	DISTILLERY: Goods.RUM,
@@ -22,4 +32,15 @@ const NAMES: Dictionary[int, String] = {
 	DISTILLERY: "Distillerie",
 	CLOTH_WORKSHOP: "Atelier de toile",
 	POWDER_MILL: "Poudrière",
+	TRADING_POST: "Comptoir",
+	MISSION: "Mission",
+	TAVERN: "Taverne",
 }
+
+
+## Tout ce que ce camp peut construire.
+static func of_faction(faction: int) -> Array[int]:
+	var buildings: Array[int] = COMMON.duplicate()
+	if UNIQUE.has(faction):
+		buildings.append(UNIQUE[faction])
+	return buildings
