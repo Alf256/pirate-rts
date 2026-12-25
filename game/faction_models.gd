@@ -77,7 +77,7 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_presidio_spanish.glb"),
 	},
 	Building.HIDEOUT: {
-		Faction.PIRATE: preload("res://assets/models/building_hideout_pirate.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_tavern_pirate.glb"),
 	},
 }
 ## La première maison d'un port, puis la deuxième.
@@ -168,7 +168,7 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/site_presidio_spanish.glb"),
 	},
 	Building.HIDEOUT: {
-		Faction.PIRATE: preload("res://assets/models/site_hideout_pirate.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_tavern_pirate.glb"),
 	},
 }
 const HOUSE_SITES: Dictionary[int, Array] = {
@@ -229,7 +229,7 @@ const REFINERY_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_refinery_2.glb"),
 	preload("res://assets/models/upgrade_refinery_3.glb"),
 ]
-## Les mêmes pour les trois bâtiments uniques et le comptoir commercial.
+## Les mêmes pour les autres bâtiments uniques et le comptoir commercial.
 const UNIQUE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_landmark_2.glb"),
 	preload("res://assets/models/upgrade_landmark_3.glb"),
@@ -239,7 +239,7 @@ const HOUSE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_house_2.glb"),
 	preload("res://assets/models/upgrade_house_3.glb"),
 ]
-## Les mêmes pour les trois casernes.
+## Les mêmes pour les trois casernes et la taverne, où les pirates recrutent.
 const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_2.glb"),
 	preload("res://assets/models/upgrade_barracks_3.glb"),
@@ -251,7 +251,7 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.POWDER_MILL: REFINERY_UPGRADES,
 	Building.FUR_HOUSE: UNIQUE_UPGRADES,
 	Building.MISSION: UNIQUE_UPGRADES,
-	Building.TAVERN: UNIQUE_UPGRADES,
+	Building.TAVERN: BARRACKS_UPGRADES,
 	Building.TRADING_POST: UNIQUE_UPGRADES,
 	Building.ROYAL_ARSENAL: UNIQUE_UPGRADES,
 	Building.MINT: UNIQUE_UPGRADES,

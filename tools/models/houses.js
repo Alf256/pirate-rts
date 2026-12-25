@@ -208,10 +208,11 @@ const FLOORS = {
       }
     }));
   },
-  pirate(b, style, { w, d, from, height, level, hasDoor, door }) {
+  pirate(b, style, { w, d, from, height, level, hasDoor, door, base }) {
     const { range } = random(Math.round(w * 100 + d * 10 + level));
     onWalls(b, w, d, (length, name) => {
-      b.sheet(style.wall, [[-length / 2, from, 0], [length / 2, from, 0], [length / 2, from + height, 0], [-length / 2, from + height, 0]], true);
+      const isStone = base && !level;
+      b.sheet(isStone ? base : style.wall, [[-length / 2, from, 0], [length / 2, from, 0], [length / 2, from + height, 0], [-length / 2, from + height, 0]], !isStone);
       b.box('darkPlanks', [length + 0.2, 0.11, 0.09], 0, from + height - 0.05, 0.03, 0, 0, range(-0.012, 0.012));
       if (level) b.box('darkPlanks', [length + 0.26, 0.11, 0.1], 0, from + 0.03, 0.03, 0, 0, range(-0.012, 0.012));
       bays(length, 1.05).forEach((x, i, all) => {
@@ -225,7 +226,7 @@ const FLOORS = {
           if (range(0, 1) < 0.35) b.box('planks', [0.62, 0.1, 0.03], x, y, 0.08, 0, 0, range(-0.5, 0.5));
         }
         // Planches clouées par-dessus les trous.
-        for (let k = 0; k < 2; k++) {
+        for (let k = isStone ? 2 : 0; k < 2; k++) {
           b.box(k ? 'planks' : 'darkPlanks', [range(0.3, 0.6), 0.12, 0.03], x + range(-0.35, 0.35), from + range(0.12, height * 0.28), 0.02, 0, 0, range(-0.14, 0.14));
         }
       });
@@ -414,7 +415,7 @@ function openWalls(b, { w, d, from, height }) {
 
 /** Soubassement et murs, sans le toit. */
 export function walls(b, style, plan) {
-  const { w, d, hasDoor = true, isBarn = false, isOpen = false } = plan;
+  const { w, d, hasDoor = true, isBarn = false, isOpen = false, base } = plan;
   b.box(style.isBoarded ? 'darkPlanks' : style.ground, [w + 0.12, 0.7, d + 0.12], 0, PLINTH - 0.35, 0);
   if (isOpen) {
     openWalls(b, levelsOf(style, plan)[0]);
@@ -422,7 +423,7 @@ export function walls(b, style, plan) {
   }
   for (const floor of levelsOf(style, plan)) {
     FLOORS[style.faction](b, style, {
-      ...floor, hasDoor: hasDoor && !floor.level, door: isBarn ? barnDoorAt : doorAt,
+      ...floor, hasDoor: hasDoor && !floor.level, door: isBarn ? barnDoorAt : doorAt, base,
     });
   }
 }

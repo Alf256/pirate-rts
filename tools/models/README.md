@@ -78,9 +78,9 @@ Leurs vêtements, coiffes, barbes et armes sont faits pour le jeu.
 | `ports.js` | Un port par civilisation et l'emplacement libre ; le ponton regarde +X |
 | `buildings.js` | Entrepôt, chantier naval, tour, distillerie, atelier de toile, poudrière, comptoir commercial et maisons de chaque civilisation. `HALLS` donne le corps de logis de chacune |
 | `slipways.js`, `magazines.js` | Outillage du chantier naval et magasin de la poudrière, selon la civilisation |
-| `landmarks.js` | Bâtiments uniques : maison des fourrures française, mission espagnole, taverne pirate |
+| `landmarks.js` | Bâtiments uniques : maison des fourrures française, mission espagnole |
 | `arsenal.js`, `mint.js`, `wreckers_light.js` | Arsenal royal, hôtel des monnaies et phare des naufrageurs. Ce qui y porte `Shell` ou `Tower` monte pendant le chantier |
-| `musketeers_hall.js`, `presidio.js`, `hideout.js` | Caserne de chaque camp : hôtel des mousquetaires, fort espagnol et crâne des pirates. Ce qui y porte `Shell` ou `Top` monte pendant le chantier |
+| `musketeers_hall.js`, `presidio.js`, `tavern.js` | Là où chaque camp recrute : hôtel des mousquetaires, fort espagnol et taverne des pirates. Ce qui y porte `Shell` ou `Top` monte pendant le chantier |
 | `counting_house.js` | Comptoir commercial : tour de guet, guichet, coffre et marchandises |
 | `worksites.js` | Chantier de chaque bâtiment, en couches : fondations, charpente, murs, toit |
 | `slips.js` | Quille et membrures de chaque petit navire sur sa cale, relevées sur sa vraie coque |
