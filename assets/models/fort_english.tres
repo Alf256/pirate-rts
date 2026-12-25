@@ -15,5 +15,5 @@ shader_parameter/stain = Color(0.78, 0.74, 0.7, 1)
 shader_parameter/brightness = 2.3
 
 shader_parameter/detail_layer = 1.0
-shader_parameter/detail_repeat = 6.0
-shader_parameter/detail_strength = 0.75
+shader_parameter/detail_repeat = 3.0
+shader_parameter/detail_strength = 1.0

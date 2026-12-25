@@ -16,3 +16,5 @@ shader_parameter/saturation = 0.8
 shader_parameter/stain = Color(0.95, 0.9, 0.9, 1)
 shader_parameter/paint = Color(0.5, 0.05, 0.04, 1)
 shader_parameter/paint_strength = 0.9
+shader_parameter/band = Color(0.42, 0.03, 0.03, 1)
+shader_parameter/band_strength = 1.0

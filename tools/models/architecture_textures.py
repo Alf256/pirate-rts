@@ -62,7 +62,7 @@ def courses(rng, rows, columns, jitter, warp=.006, stagger=True):
             radius=min(.009,(b-a)*.10,1/rows*.09)
             d=np.minimum(dx,dy)-np.maximum(0,radius-np.maximum(dx,dy))*.45
             edge[mask]=d[mask]
-            stone_value[mask]=rng.uniform(.82,1.18)
+            stone_value[mask]=rng.uniform(.66,1.32)
             stone_tone[mask]=rng.uniform(-1,1)
             if columns<=4:
                 for end in (a+.013,b-.013):
@@ -72,7 +72,7 @@ def courses(rng, rows, columns, jitter, warp=.006, stagger=True):
                         nails=np.maximum(nails,n)
     return edge, stone_value, stone_tone, along, nails
 
-def wood(rng, base, rows=8, columns=3, silver=0.0, crate=False):
+def wood(rng, base, rows=6, columns=2, silver=0.0, crate=False):
     broad=fnoise(rng,[4,13,35],[.48,.33,.19])-.5
     warp=fnoise(rng,[(8,5),(21,8),(53,18)],[.55,.3,.15])-.5
     stretch=(Y+warp*.028)%1
@@ -90,15 +90,15 @@ def wood(rng, base, rows=8, columns=3, silver=0.0, crate=False):
         knot=np.maximum(knot,cover*(.45+.55*rings))
         knot_h+=cover*(rings-.5)
     edge,board,tone,along,nails=courses(rng,rows,columns,.45,.0025,True)
-    face=smooth(.001,.008,edge)
-    seam=smooth(.0008,.0038,edge)
-    amount=board*(1+.29*grain+.15*filaments+.045*ridges+.14*broad-.23*knot-.16*pores)
+    face=smooth(.002,.014,edge)
+    seam=smooth(.0018,.0085,edge)
+    amount=board*(1+.52*grain+.24*filaments+.045*ridges+.14*broad-.23*knot-.16*pores)
     wood_rgb=color(base,amount)
     wood_rgb+=tone[...,None]*np.array([6,3,-2],np.float32)
     if silver:
         grey=color([142,137,123],.92+.19*grain+.15*broad)
         wood_rgb=lerp(wood_rgb,grey,silver*smooth(-.2,.3,broad))
-    rgb=lerp(color([50,42,33],.8+.30*broad),wood_rgb,seam)
+    rgb=lerp(color([30,23,17],.8+.30*broad),wood_rgb,seam)
     rgb=lerp(rgb,color([53,51,47],.9+.3*broad),nails*.86)
     h=.17+.55*face+.065*grain+.035*filaments+.025*ridges-.10*knot+.025*knot_h-.15*nails
     rough=.83+.12*grain+.05*silver-.12*nails
@@ -130,15 +130,15 @@ def masonry(rng, base, rows, columns, paving=False):
     edge,tint,tone,along,_=courses(rng,rows,columns,.40,.011 if paving else .008,True)
     # Imperfect chiselled edges and mortar recession.
     chips=(field(rng,77)-.5)*.003
-    face=smooth(.0015,.010,edge+chips)
-    stone_cover=smooth(.0002,.004,edge+chips)
-    mottled=1+.22*broad+.25*stonegrain+.36*grit
+    face=smooth(.003,.020,edge+chips)
+    stone_cover=smooth(.003,.010,edge+chips)
+    mottled=1+.30*broad+.24*stonegrain+.30*grit
     stone_rgb=color(base,tint*mottled)+tone[...,None]*np.array([7,3,-4])
     mineral=smooth(.13,.33,field(rng,20)-.5)
     stone_rgb=lerp(stone_rgb,color([189,182,155],.87+.28*grit),mineral*.19)
     moss=smooth(.15,.36,broad)*(1-smooth(.002,.016,edge))
     stone_rgb=lerp(stone_rgb,color([95,101,63],.85+.22*grit),moss*.40)
-    mortar=color([96,88,74] if not paving else [113,104,86],.86+.25*broad+.28*grit)
+    mortar=color([54,48,40] if not paving else [66,58,46],.86+.25*broad+.28*grit)
     rgb=lerp(mortar,stone_rgb,stone_cover)
     h=.16+.55*face+.115*stonegrain*face+.095*grit+.08*broad
     rough=.89+.10*grit
@@ -146,7 +146,7 @@ def masonry(rng, base, rows, columns, paving=False):
     return rgb,h,rough,ao
 
 def clay(rng, base):
-    cols,rows=12,10
+    cols,rows=8,7
     broad=fnoise(rng,[7,22,55],[.45,.35,.2])-.5
     grain=fnoise(rng,[65,125,240],[.44,.32,.24])-.5
     warp=field(rng,40)-.5
@@ -159,31 +159,31 @@ def clay(rng, base):
     arch=np.where(is_back,np.maximum(0,np.sin(np.pi*sat(across/.66)))**.72,.10+.13*np.sin(np.pi*sat((across-.66)/.34)))
     joint=smooth(.010,.09,along)
     # Raised round backs and recessed overlapping ends, not baked light/shadow.
-    scale=rng.uniform(.82,1.15,(rows,cols))[cy,cx]
+    scale=rng.uniform(.70,1.30,(rows,cols))[cy,cx]
     tone=rng.uniform(-1,1,(rows,cols))[cy,cx]
     salt=smooth(.12,.32,broad+.4*grain)
     rgb=color(base,scale*(1+.21*broad+.28*grain))
     rgb+=tone[...,None]*np.array([9,4,0])
     rgb=lerp(rgb,color([177,139,112],.80+.20*grain),salt*.15)
     dirt=(1-smooth(.015,.10,across))+(smooth(.62,.85,across))+(1-joint)*.65
-    rgb=lerp(rgb,color([85,58,43],.86+.22*grain),sat(dirt)*.36)
+    rgb=lerp(rgb,color([48,28,22],.86+.22*grain),sat(dirt)*.74)
     h=.16+.67*arch+.22*along*joint+.10*grain-.11*(1-joint)
     rough=.76+.12*grain+.09*salt
     ao=.66+.34*arch-.09*(1-joint)
     return rgb,h,rough,ao
 
 def shingles(rng,base,wooden):
-    rows,cols=(10,13) if wooden else (11,14)
+    rows,cols=(7,9) if wooden else (8,9)
     broad=fnoise(rng,[6,21,49],[.45,.35,.2])-.5
     grain=fnoise(rng,[(90,125),(185,245)],[.62,.38])-.5 if not wooden else field(rng,12,175)-.5
     edge,tint,tone,along,_=courses(rng,rows,cols,.29,.008 if wooden else .004,True)
-    side=smooth(.0004,.005,edge)
+    side=smooth(.0010,.009,edge)
     lower=1-smooth(.0,.075,1-along)
     rgb=color(base,tint*(1+.28*grain+.23*broad))
     rgb+=tone[...,None]*np.array([4,3,2])
     weather=smooth(.14,.37,broad)
     rgb=lerp(rgb,color([132,136,124] if wooden else [118,127,137],.92+.21*grain),weather*.27)
-    rgb=lerp(color([57,54,46] if wooden else [48,57,66],.94+.28*grain),rgb,side)
+    rgb=lerp(color([30,27,22] if wooden else [16,26,52],.94+.28*grain),rgb,side)
     h=.18+.40*side+.19*along*side+.08*grain+.05*broad-.12*lower
     rough=(.85 if wooden else .76)+.13*grain+.05*weather
     ao=.73+.27*side-.10*lower
@@ -206,7 +206,7 @@ def plaster(rng,base):
     speckle=smooth(.13,.28,grain)
     rgb=color(base,1+.12*cloud+.11*grain+.07*streak)
     damp=smooth(.09,.30,cloud+.5*streak)
-    rgb=lerp(rgb,color([147,132,102],.91+.20*grain),damp*.26)
+    rgb=lerp(rgb,color([147,132,102],.91+.20*grain),damp*.52)
     rgb-=speckle[...,None]*7
     edge,brick,tone,_,_=courses(rng,22,12,.21,.003,True)
     brick_face=smooth(.0003,.0035,edge)
@@ -230,7 +230,7 @@ def thatch(rng):
     bands=(.5+.5*np.sin(TAU*(Y*7+field(rng,15,7)*.16)))**5
     rgb=color([141,117,69],1+.41*stalk+.28*thin+.22*broad)
     rgb=lerp(rgb,color([185,162,100],.96+.21*thin),smooth(.03,.31,stalk)*.54)
-    rgb*=1-.19*bands[...,None]
+    rgb*=1-.42*bands[...,None]
     h=.49+.18*stalk+.10*thin+.11*bands+.06*broad
     rough=.91+.08*stalk
     ao=.90+.10*(1-bands)
@@ -239,9 +239,9 @@ def thatch(rng):
 def make(name,seed):
     rng=np.random.default_rng(seed)
     if name=="planks": result=wood(rng,[131,95,60])
-    elif name=="darkPlanks": result=wood(rng,[82,59,43],rows=7)
+    elif name=="darkPlanks": result=wood(rng,[92,65,47],rows=5)
     elif name=="greyPlanks": result=wood(rng,[111,105,87],silver=.73)
-    elif name=="stone": result=masonry(rng,[148,139,121],8,6)
+    elif name=="stone": result=masonry(rng,[138,129,112],6,4)
     elif name=="redRoof": result=clay(rng,[143,74,54])
     elif name=="blueRoof": result=shingles(rng,[50,84,150],False)
     elif name=="orangeRoof": result=clay(rng,[174,104,61])
@@ -249,15 +249,19 @@ def make(name,seed):
     elif name=="plaster": result=plaster(rng,[219,207,181])
     elif name=="whitePlaster": result=plaster(rng,[232,227,210])
     elif name=="ochrePlaster": result=plaster(rng,[221,185,124])
-    elif name=="paleStone": result=masonry(rng,[183,164,132],7,6)
-    elif name=="paving": result=masonry(rng,[156,142,116],9,8,True)
+    elif name=="paleStone": result=masonry(rng,[168,151,121],5,4)
+    elif name=="paving": result=masonry(rng,[146,133,108],6,5,True)
     elif name=="thatch": result=thatch(rng)
-    elif name=="crateSide": result=wood(rng,[137,101,62],rows=5,columns=3,crate=True)
+    elif name=="crateSide": result=wood(rng,[137,101,62],rows=4,columns=2,crate=True)
     else: raise ValueError(name)
     rgb,h,rough,ao=result
     h=gaussian_filter(h.astype(np.float32),.58,mode="wrap")
-    dx=(np.roll(h,1,1)-np.roll(h,-1,1))*5.2
-    dy=(np.roll(h,-1,0)-np.roll(h,1,0))*5.2
+    # À la distance de jeu, un pixel couvre plusieurs points du dessin et le relief seul
+    # disparaît : les creux et le bas des tuiles sont donc aussi peints dans la couleur.
+    slope=gaussian_filter(np.roll(h,-3,0)-np.roll(h,3,0),1.2,mode="wrap")
+    rgb=rgb*(.55+.45*ao[...,None])*np.clip(1-.9*slope,.62,1.38)[...,None]*1.12
+    dx=(np.roll(h,1,1)-np.roll(h,-1,1))*8.0
+    dy=(np.roll(h,-1,0)-np.roll(h,1,0))*8.0
     length=np.sqrt(1+dx*dx+dy*dy)
     srgb=np.uint8(np.clip(rgb,0,255)+.5)
     surfaces=np.uint8(sat(np.stack((.5+.5*dx/length,.5+.5*dy/length,rough,ao),axis=-1))*255+.5)

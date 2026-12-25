@@ -49,7 +49,7 @@ def scatter(rng,rgb,height,count,length,width,colors,kind):
             shape=np.abs(v)/(np.maximum(.08,1-np.abs(u))**.45)+np.maximum(0,np.abs(u)-.97)*15
         coverage=(1-smooth(.70,1.05,shape))*(np.abs(u)<1)
         if not coverage.any(): continue
-        color=np.array(colors[rng.integers(0,len(colors))],np.float32)*rng.uniform(.82,1.19)
+        color=np.array(colors[rng.integers(0,len(colors))],np.float32)*rng.uniform(.62,1.34)
         venation=(1-.14*np.exp(-np.abs(v)*9))+(1-u*u)*.04
         ix=(np.arange(cx-size,cx+size+1)%N)[None,:]
         iy=(np.arange(cy-size,cy+size+1)%N)[:,None]
@@ -63,30 +63,30 @@ def material(name,seed):
     grain=rng.random((N,N),dtype=np.float32)
     h=.43+.19*(mid-.5)+.22*(fine-.5)
     if name=='sand':
-        phase=2*np.pi*(Y*14+X*3+(field(rng,8)-.5)*1.25)
+        phase=2*np.pi*(Y*16+X*3+(field(rng,8)-.5)*1.7)
         ripple=(.5+.5*np.sin(phase))**3
-        d,_,v=cells(rng,83)
-        pebble=(1-smooth(.11,.29,d))*smooth(.91,.995,v)
-        h+=.15*ripple+.10*pebble+.07*(grain-.5)
-        rgb=palette([160,139,104],[226,204,161],.60+.5*(broad-.5)+.45*(fine-.5)+.12*ripple)
-        rgb=blend(rgb,[204,192,166],pebble*.95)
+        d,_,v=cells(rng,46)
+        pebble=(1-smooth(.13,.27,d))*smooth(.90,.93,v)
+        h+=.30*ripple+.22*pebble+.07*(grain-.5)
+        rgb=palette([160,139,104],[226,204,161],.46+.95*(broad-.5)+.55*(fine-.5)+.42*ripple)
+        rgb=blend(rgb,palette([112,98,80],[222,210,186],(v-.9)*10),pebble*.95)
         rough=.87+.08*(fine-.5)
     elif name in ('grass','jungle','dry_grass'):
         # Ground and foliage are both physical features, with separate tone and height.
         if name=='grass':
             rgb=palette([64,80,34],[112,132,58],.55+.6*(broad-.5)+.6*(fine-.5))
             colors=[[74,112,40],[88,126,46],[108,142,54],[130,158,68],[56,90,36],[136,138,62]]
-            scatter(rng,rgb,h,30000,(4.0,14.0),(.7,1.8),colors,'blade')
+            scatter(rng,rgb,h,17000,(8.0,25.0),(1.4,3.4),colors,'blade')
         elif name=='jungle':
             rgb=palette([46,45,25],[84,84,40],.53+.6*(broad-.5)+.6*(fine-.5))
             colors=[[56,92,34],[70,108,40],[92,124,50],[112,92,48],[46,76,30],[60,98,38],[108,116,56]]
-            scatter(rng,rgb,h,17000,(3,10.5),(1.6,4.2),colors,'leaf')
+            scatter(rng,rgb,h,8500,(8,23),(3.2,8.4),colors,'leaf')
         else:
             rgb=palette([124,106,58],[188,166,98],.5+.65*(broad-.5)+.5*(fine-.5))
             colors=[[167,149,91],[184,164,103],[142,134,76],[112,116,65],[195,178,119],[127,111,68]]
-            scatter(rng,rgb,h,11500,(3.5,12),(.6,1.6),colors,'blade')
+            scatter(rng,rgb,h,9000,(8,24),(1.3,3.2),colors,'blade')
         h+=.09*(grain-.5)
-        rgb+=((broad-.5)*17+(grain-.5)*10)[...,None]
+        rgb+=((broad-.5)*62+(grain-.5)*10)[...,None]
         rough=.91+.06*(mid-.5)
     elif name=='rock':
         d,e,v=cells(rng,9)
@@ -95,13 +95,13 @@ def material(name,seed):
         cracks*=.25+.75*smooth(.42,.62,warp(rng,field(rng,7),.06))
         strata=warp(rng,field(rng,43,9),.052)
         h=.52+.26*(strata-.5)+.17*(mid-.5)+.2*(fine-.5)-.27*cracks
-        rgb=palette([99,98,87],[175,169,145],.55+.35*(broad-.5)+.6*(strata-.5)+.5*(mid-.5)+.12*(v-.5))
-        rgb=blend(rgb,[80,77,64],cracks*.48)
+        rgb=palette([99,98,87],[175,169,145],.55+.55*(broad-.5)+1.1*(strata-.5)+.7*(mid-.5)+.45*(v-.5))
+        rgb=blend(rgb,[52,48,40],cracks*.62)
         rough=.84+.08*cracks+.06*(fine-.5)
     else:
-        d,_,v=cells(rng,80)
+        d,_,v=cells(rng,44)
         pebble=(1-smooth(.12,.37,d))*smooth(.7,.97,v)
-        d2,_,v2=cells(rng,180)
+        d2,_,v2=cells(rng,96)
         grit=(1-smooth(.12,.36,d2))*smooth(.63,.98,v2)
         h+=.2*pebble+.10*grit+.08*(grain-.5)
         rgb=palette([89,65,41],[160,119,76],.54+.8*(broad-.5)+.48*(mid-.5)+.5*(fine-.5))

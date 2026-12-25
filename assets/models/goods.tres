@@ -13,5 +13,5 @@ shader_parameter/albedo = ExtResource("2")
 shader_parameter/relief = ExtResource("3")
 shader_parameter/brightness = 1.8
 
-shader_parameter/detail_repeat = 5.0
-shader_parameter/detail_strength = 0.48
+shader_parameter/detail_repeat = 3.0
+shader_parameter/detail_strength = 0.8

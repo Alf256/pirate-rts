@@ -13,5 +13,5 @@ shader_parameter/brightness = 1.5
 shader_parameter/saturation = 1.1
 
 shader_parameter/detail_layer = 6.0
-shader_parameter/detail_repeat = 7.0
+shader_parameter/detail_repeat = 4.0
 shader_parameter/detail_strength = 0.68

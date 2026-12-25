@@ -8,7 +8,7 @@ const int DRY_GRASS = 3;
 const int ROCK = 4;
 const int EARTH = 5;
 // Unités de carte couvertes par une image.
-const float TILE = 9.0;
+const float TILE = 12.0;
 
 uniform sampler2D noise : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray grounds : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -36,7 +36,7 @@ vec3 paint(int kind, vec2 place, vec2 dx, vec2 dy) {
 	vec2 far_dx = vec2(dx.x * 0.21 + dx.y * 0.13, dx.y * 0.21 - dx.x * 0.13);
 	vec2 far_dy = vec2(dy.x * 0.21 + dy.y * 0.13, dy.y * 0.21 - dy.x * 0.13);
 	vec3 far = textureGrad(grounds, vec3(turned, float(kind)), far_dx, far_dy).rgb;
-	return mix(near, far, 0.35);
+	return mix(near, far, 0.25);
 }
 
 vec3 surface_at(int kind, vec2 place, vec2 dx, vec2 dy) {
@@ -112,7 +112,7 @@ void fragment() {
 	// Relief déduit du dessin, en unités de carte.
 	vec3 across = dFdx(VERTEX);
 	vec3 along = dFdy(VERTEX);
-	float bump = surface.r * 0.09;
+	float bump = surface.r * 0.17;
 	vec3 first = cross(along, NORMAL);
 	vec3 second = cross(NORMAL, across);
 	float area = dot(across, first);
