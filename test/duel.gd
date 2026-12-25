@@ -15,20 +15,30 @@ const TURN: float = 0.25
 ## Écart de visée, en radians, et chance de réagir à chaque décision.
 const AIM_ERROR: float = 0.15
 const ALERTNESS: float = 0.25
+## Nettement plus rapide et portant plus loin, un navire reste hors de portée.
+const KITING_SPEED: float = 1.4
+const KITING_MARGIN: float = 8.0
 
 
-## Victoires de chaque camp. Chaque situation se joue dans les deux sens : chacun
+## Victoires de chaque navire, le premier puis le second. Chaque situation se joue dans les deux sens : chacun
 ## attaque à son tour.
-static func fight_all(one: int, other: int, balance: Balance) -> Dictionary[int, int]:
-	var wins: Dictionary[int, int] = {one: 0, other: 0}
+static func fight_all(
+	one: int, other: int, balance: Balance, classes: Array[int] = [ShipClass.NONE, ShipClass.NONE]
+) -> Array[int]:
+	var factions: Array[int] = [one, other]
+	var wins: Array[int] = [0, 0]
 	var dice := RandomNumberGenerator.new()
 	for distance: float in DISTANCES:
 		for heading: float in HEADINGS:
-			for pair: Array in [[one, other], [other, one]]:
-				dice.seed = hash([distance, heading, pair])
-				var winner: int = fight(pair[0], pair[1], distance, heading, balance, dice)
+			for first: int in 2:
+				var second: int = 1 - first
+				dice.seed = hash([distance, heading, [factions[first], factions[second]]])
+				var winner: int = fight(
+					factions[first], factions[second], distance, heading, balance, dice,
+					[classes[first], classes[second]]
+				)
 				if winner != 0:
-					wins[pair[winner - 1]] += 1
+					wins[first if winner == 1 else second] += 1
 	return wins
 
 
@@ -36,7 +46,7 @@ static func fight_all(one: int, other: int, balance: Balance) -> Dictionary[int,
 ## réagit au premier tir ou dès qu'il est proche.
 static func fight(
 	one: int, other: int, distance: float, heading: float, balance: Balance,
-	dice: RandomNumberGenerator
+	dice: RandomNumberGenerator, classes: Array[int] = [ShipClass.NONE, ShipClass.NONE]
 ) -> int:
 	var simulation := TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[one, other], [Vector2.ZERO, Vector2(distance, 0)], 100000, SeaMap.open_sea(),
@@ -45,6 +55,9 @@ static func fight(
 	var state: Match = simulation._state
 	var ships: Array[Ship] = [state.ships[1], state.ships[2]]
 	ships[1].heading = heading
+	for index: int in 2:
+		ships[index].ship_class = classes[index]
+		ships[index].hull = balance.max_hull_of(ships[index])
 	var velocities: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 	var is_alert: bool = false
 	while state.time < LONGEST:
@@ -67,6 +80,13 @@ static func fight(
 	return 0
 
 
+static func _keeps_away(balance: Balance, ship: Ship, foe: Ship) -> bool:
+	return (
+		balance.long_shot_max_range_of(ship) > balance.long_shot_max_range_of(foe) + KITING_MARGIN * 2.0
+		and balance.factor_of(ship, &"speed") > balance.factor_of(foe, &"speed") * KITING_SPEED
+	)
+
+
 ## `velocity` : celle de l'ennemi, pour viser devant lui.
 static func _play(
 	simulation: Simulation, ship: Ship, foe: Ship, velocity: Vector2, aim_error: float
@@ -78,7 +98,7 @@ static func _play(
 	if ship.is_charging():
 		if LongShotSystem.range_for(balance, ship, ship.long_charge) > distance + 10.0:
 			var flight: float = distance / (
-				balance.long_shot_speed * balance.ship_stats[ship.type].long_shot_speed
+				balance.long_shot_speed * balance.factor_of(ship, &"long_shot_speed")
 			)
 			var aim: Vector2 = foe.position + velocity * flight - ship.position
 			simulation.submit(ship.owner_id, LongShotSystem.fire_order(
@@ -86,6 +106,15 @@ static func _play(
 			))
 	elif LongShotSystem.can_charge(ship):
 		simulation.submit(ship.owner_id, LongShotSystem.charge_order([ship.id]))
+	if _keeps_away(balance, ship, foe):
+		var reach: float = balance.long_shot_max_range_of(ship) - KITING_MARGIN
+		var closest: float = balance.long_shot_max_range_of(foe) + KITING_MARGIN
+		if distance < closest or distance > reach:
+			var away: Vector2 = foe.position.direction_to(ship.position)
+			simulation.submit(ship.owner_id, MovementSystem.move_order(
+				[ship.id], ship.position + away * (40.0 if distance < closest else -40.0)
+			))
+		return
 	if ship.attack_target_id == foe.id or ship.boarding_target_id == foe.id:
 		return
 	if simulation._state.players[ship.owner_id].faction == Faction.PIRATE:

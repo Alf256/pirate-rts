@@ -191,11 +191,12 @@ export class Deck {
     return rank;
   }
 
-  nearest([x, z]) {
-    let found = 0;
-    this.points.forEach((point, i) => {
-      const [here, best] = [point, this.points[found]].map(([a, , c]) => Math.hypot(a - x, c - z));
-      if (here < best) found = i;
+  /** Rang du point le plus proche ; `side` : seulement ceux de ce bord. */
+  nearest([x, z], side = 0) {
+    let [found, best] = [0, Infinity];
+    this.points.forEach(([a, , c], i) => {
+      const here = Math.hypot(a - x, c - z);
+      if (here < best && (!side || c * side > 0)) [found, best] = [i, here];
     });
     return found;
   }

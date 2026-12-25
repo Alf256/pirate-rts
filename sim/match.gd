@@ -22,6 +22,10 @@ var settlers: Dictionary[int, Settlers] = {}
 var soldiers: Dictionary[int, Soldiers] = {}
 var storms: Dictionary[int, Storm] = {}
 var wind := Wind.new()
+## Barils de poudre dont la mèche brûle.
+var barrels: Dictionary[int, PowderBarrel] = {}
+## Épaves des navires amiraux, par identifiant de leur propriétaire.
+var wrecks: Dictionary[int, Wreck] = {}
 ## Traces laissées par les navires, de la plus ancienne à la plus récente.
 var wake_trails: Array[WakeTrail] = []
 ## Tirs longs en vol.
@@ -61,7 +65,9 @@ func add_player(id: int, faction: int) -> Player:
 	return player
 
 
-func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
+func add_ship(
+	owner_id: int, position: Vector2, heading: float = 0.0, ship_class: int = ShipClass.NONE
+) -> Ship:
 	var ship := Ship.new()
 	ship.id = new_id()
 	ship.owner_id = owner_id
@@ -69,6 +75,7 @@ func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
 	ship.position = position
 	ship.heading = heading
 	ship.type = ShipType.of_faction(players[owner_id].faction)
+	ship.ship_class = ship_class
 	ship.hull = balance.max_hull_of(ship)
 	ships[ship.id] = ship
 	return ship
@@ -164,13 +171,14 @@ func settlers_of(port: Port) -> Array[Settlers]:
 	)
 
 
-func add_soldiers(owner_id: int, position: Vector2) -> Soldiers:
+## `weapon` : celle d'une unité spéciale, ou rien pour l'unité ordinaire du camp.
+func add_soldiers(owner_id: int, position: Vector2, weapon: int = -1) -> Soldiers:
 	var unit := Soldiers.new()
 	unit.id = new_id()
 	unit.owner_id = owner_id
 	unit.position = position
-	unit.count = balance.soldiers_per_unit
-	unit.weapon = SoldiersWeapon.of_faction(players[owner_id].faction)[0]
+	unit.weapon = weapon if weapon >= 0 else SoldiersWeapon.of_faction(players[owner_id].faction)[0]
+	unit.count = balance.unit_size_of(unit)
 	soldiers[unit.id] = unit
 	return unit
 

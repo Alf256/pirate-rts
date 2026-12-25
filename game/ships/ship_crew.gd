@@ -10,11 +10,6 @@ enum Duty { SAILING, RESTING, STORM, FIGHT }
 enum Task { HELM, HAUL, SCRUB, LOOKOUT, RAM, BUCKET, SACK, FURL, TALK }
 
 const LOOKS: int = 3
-const CREW: Dictionary[int, int] = {
-	ShipType.FRIGATE: 15,
-	ShipType.GALLEON: 13,
-	ShipType.BRIG: 10,
-}
 ## Hauteur d'un marin dans son modèle.
 const MODEL_HEIGHT: float = 2.9
 ## Pas par seconde, en tailles de marin, et allure au combat ou sous la tempête.
@@ -69,11 +64,11 @@ var _time: float = 0.0
 
 
 ## `model` : navire à l'échelle de la carte, qui les porte et les balance avec lui.
-static func board(model: Node3D, type: int, faction: int) -> ShipCrew:
+static func board(model: Node3D, faction: int, count: int) -> ShipCrew:
 	var crew := ShipCrew.new()
 	crew.name = "Crew"
 	crew._deck = ShipDeck.of(model)
-	crew._enlist(CREW[type], faction)
+	crew._enlist(count, faction)
 	model.add_child(crew)
 	return crew
 

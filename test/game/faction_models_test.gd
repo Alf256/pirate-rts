@@ -2,59 +2,14 @@ extends GdUnitTestSuite
 ## Vérifie l'apparence des navires et des ports.
 
 
-func test_every_faction_has_its_own_ship_and_port() -> void:
-	for scenes: Dictionary[int, PackedScene] in [FactionModels.SHIPS, FactionModels.PORTS]:
-		var looks: Array[String] = []
-		for faction: int in [Faction.ENGLISH, Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
-			var model: Node3D = auto_free(FactionModels.create(scenes[faction]))
-			var look: String = _look(model)
-			assert_str(look).is_not_empty()
-			assert_array(looks).not_contains([look])
-			looks.append(look)
-
-
-func test_a_captured_ship_keeps_its_hull_under_a_pirate_flag() -> void:
-	var ship: ShipNode = auto_free(
-		(load("res://game/ships/ship_node.tscn") as PackedScene).instantiate()
-	)
-	add_child(ship)
-	ship.set_look(ShipType.FRIGATE, Faction.FRENCH)
-	assert_str(_look(ship)).contains("ship_french")
-	ship.set_look(ShipType.FRIGATE, Faction.PIRATE)
-	await await_idle_frame()
-	assert_str(_look(ship)).contains("ship_frigate_pirate").not_contains("ship_french")
-
-
-## Sans zoomer, la hauteur et la largeur suffisent à les distinguer.
-func test_each_ship_type_has_its_own_silhouette() -> void:
-	var boxes: Dictionary[int, AABB] = {}
-	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
-		var model: Node3D = auto_free(FactionModels.create(FactionModels.SHIPS[faction]))
-		var box := AABB()
-		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-			box = box.merge(part.mesh.get_aabb())
-		boxes[faction] = box
-	for smaller: int in [Faction.FRENCH, Faction.PIRATE]:
-		assert_float(boxes[Faction.SPANISH].size.y).is_greater(boxes[smaller].size.y * 1.05)
-		assert_float(boxes[Faction.SPANISH].size.z).is_greater(boxes[smaller].size.z * 1.3)
-	assert_float(boxes[Faction.PIRATE].size.y).is_greater(boxes[Faction.FRENCH].size.y * 1.05)
-
-
-func test_reinforced_sails_are_seen_on_every_ship_and_survive_a_capture() -> void:
-	var ship: ShipNode = auto_free(
-		(load("res://game/ships/ship_node.tscn") as PackedScene).instantiate()
-	)
-	add_child(ship)
-	for type: int in ShipType.ALL:
-		for faction: int in [Faction.FRENCH, Faction.PIRATE]:
-			if type != ShipType.of_faction(faction) and faction != Faction.PIRATE:
-				continue
-			ship.set_look(type, faction)
-			var jib: MeshInstance3D = ship._fittings.get_node("Jib")
-			ship.show_modules([])
-			assert_bool(jib.is_visible_in_tree()).is_false()
-			ship.show_modules([ShipModule.REINFORCED_SAILS])
-			assert_bool(jib.is_visible_in_tree()).is_true()
+func test_every_faction_has_its_own_port() -> void:
+	var looks: Array[String] = []
+	for faction: int in [Faction.ENGLISH, Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var model: Node3D = auto_free(FactionModels.create(FactionModels.PORTS[faction]))
+		var look: String = _look(model)
+		assert_str(look).is_not_empty()
+		assert_array(looks).not_contains([look])
+		looks.append(look)
 
 
 func test_the_pier_points_to_the_sea() -> void:

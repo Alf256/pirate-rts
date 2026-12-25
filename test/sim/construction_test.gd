@@ -26,7 +26,7 @@ func test_any_faction_builds_a_ship_in_front_of_its_port() -> void:
 	for player_id: int in [FRENCH_ID, PIRATE_ID]:
 		var ships: Array[Ship] = _view(player_id).own_ships()
 		assert_int(ships.size()).is_equal(2)
-		assert_float(ships[1].hull).is_equal(_balance.max_hull)
+		assert_float(ships[1].hull).is_equal(_balance.max_hull_of(ships[1]))
 		assert_bool(ships[1].has_explorer).is_false()
 		assert_float(ships[1].position.distance_to(_port(player_id).position)).is_less(30.0)
 		assert_bool(_port(player_id).is_building()).is_false()

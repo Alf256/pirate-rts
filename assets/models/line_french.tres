@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://assets/models/ship.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/models/pinnace.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/models/pinnace_normal.jpg" id="3"]
+
+[ext_resource type="Texture2DArray" path="res://assets/models/surface_detail.webp" id="4_detail"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/surface_detail = ExtResource("4_detail")
+shader_parameter/albedo = ExtResource("2")
+shader_parameter/relief = ExtResource("3")
+shader_parameter/brightness = 2.4
+shader_parameter/saturation = 1.2
+shader_parameter/band = Color(0.1, 0.24, 0.66, 1)
+shader_parameter/band_strength = 1.0
+shader_parameter/band_heights = Vector4(0.78, 1.12, 1.42, 1.76)

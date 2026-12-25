@@ -65,9 +65,10 @@ var starting_wood: int = 2  # Repère
 ## procurer sans voler, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
 var starting_reserve: int = 0
 var starting_clearing: float = 0.0
-var ship_build_time: float = 90.0
+## Un port ne construit que le petit navire de son camp.
+var ship_build_time: float = 45.0  # Repère
 ## Un camp ne paie que les ressources qu'il peut se procurer sans voler : voir `Cost`.
-var ship_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2, Goods.STONE: 1}  # Repère
+var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 ## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
 var trees_per_load: int = 4
 var felling_time: float = 25.0  # Repère
@@ -112,7 +113,7 @@ var max_houses: int = 2
 
 # Niveaux d'un bâtiment. Chaque liste commence au niveau 1.
 var warehouse_stockpile: Array[int] = [2, 4, 6]  # Repère : places de plus pour chaque ressource
-var shipyard_build_time: Array[float] = [60.0, 45.0, 30.0]  # Repère : remplace `ship_build_time`
+var shipyard_build_time: Array[float] = [30.0, 22.0, 15.0]  # Repère : remplace `ship_build_time`
 var tower_cannons: Array[int] = [1, 2, 3]  # Repère : canons de plus
 var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vitesse gagnée par tout le port
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
@@ -192,6 +193,9 @@ var raft_speed: float = 5.0  # Repère
 var flagship_rebuild_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var flagship_rebuild_time: float = 60.0  # Repère
 var flagship_free_rebuild_time: float = 240.0  # Repère
+## Pour reprendre ses modules à son épave : arrêt, et distance.
+var wreck_search_time: float = 5.0
+var wreck_search_range: float = 15.0
 ## Sur ordre : un prix répare `repair_hull` points de coque. La toile s'y ajoutera
 ## quand un port saura en fabriquer (#138).
 var repair_cost: Dictionary[int, int] = {Goods.WOOD: 1}  # Repère
@@ -223,6 +227,29 @@ var ship_stats: Dictionary[int, ShipStats] = {
 		&"ability_effect": 1.5, &"ability_time": 5.0, &"ability_reload_time": 25.0,
 	}),
 }  # Repère
+## Les classes, sauf le navire amiral, qui garde les valeurs de son type. Le type donne à
+## tous la capacité et le temps d'abordage.
+var class_stats: Dictionary[int, ShipStats] = {
+	ShipClass.SMALL: ShipStats.create({
+		&"hull": 0.6, &"speed": 1.25, &"turn_rate": 1.2, &"shot_damage": 0.5,
+	}),
+	ShipClass.FRIGATE: ShipStats.create({
+		&"speed": 1.15, &"turn_rate": 1.35, &"wide_shot_reload": 0.9,
+		&"long_shot_range": 1.2, &"long_shot_speed": 1.15,
+	}),
+	ShipClass.GALLEON: ShipStats.create({
+		&"hull": 1.35, &"speed": 0.8, &"turn_rate": 0.8, &"wide_shot_reload": 1.2, &"holds": 2,
+		&"long_shot_range": 1.2,
+	}),
+	ShipClass.SHIP_OF_THE_LINE: ShipStats.create({
+		&"hull": 1.6, &"speed": 0.65, &"turn_rate": 0.6, &"wide_shot_reload": 1.6, &"shot_damage": 1.5,
+		&"long_shot_range": 0.85,
+	}),
+	ShipClass.WHALER: ShipStats.create({&"hull": 0.95, &"shot_damage": 0.6, &"holds": 2}),
+}  # Repère
+## Expérience et prix pour qu'un petit navire choisisse sa classe.
+var class_experience: int = 3  # Repère
+var class_cost: Dictionary[int, int] = _cost({Goods.WOOD: 3, Goods.STONE: 2, Goods.CLOTH: 1})  # Repère
 ## Modules : ce que chacun multiplie, avec les mêmes noms que `ShipStats`.
 var module_effects: Dictionary[int, Dictionary] = {
 	ShipModule.LARGE_HOLD: {&"speed": 0.9},
@@ -292,8 +319,24 @@ var europe_edge_width: float = 54.0  # Repère : largeur de la bande de départ
 
 # Soldats
 var soldiers_per_unit: int = 6  # Repère
-var max_soldiers: int = 2  # Repère : unités par joueur
+var max_soldiers: int = 3  # Repère : unités par joueur
 var soldiers_cost: Dictionary[int, int] = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}  # Repère
+## Unités spéciales : effectif, prix, et niveau de caserne qu'elles demandent.
+var special_unit_sizes: Dictionary[int, int] = {
+	SoldiersWeapon.CANNON: 4, SoldiersWeapon.PIKE: 6, SoldiersWeapon.POWDER_BARREL: 4,
+}  # Repère
+var special_unit_costs: Dictionary[int, Dictionary] = {
+	SoldiersWeapon.CANNON: _cost({Goods.FOOD: 2, Goods.STONE: 2, Goods.GUNPOWDER: 1}),
+	SoldiersWeapon.PIKE: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.STONE: 1}),
+	SoldiersWeapon.POWDER_BARREL: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
+}  # Repère
+var special_unit_level: int = 2
+## Baril des artificiers : mèche, dégâts sur le bâtiment, attente avant d'en poser un autre,
+## et distance où un défenseur l'éteint.
+var barrel_fuse_time: float = 3.0
+var barrel_damage: float = 45.0  # Repère
+var barrel_reload_time: float = 12.0  # Repère
+var barrel_snuff_range: float = 5.0  # Repère
 var soldiers_vision: float = 60.0  # Repère : à terre
 ## Combat à terre. Part d'ennemi abattu par soldat à chaque salve, et dégâts de chacun
 ## sur une coque.
@@ -315,6 +358,17 @@ var weapon_effects: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.SABRE: {
 		&"range": 0.23, &"reload": 0.5, &"hit": 0.9, &"building": 0.5, &"speed": 1.3,
 	},
+	# `close` : effet sur ce qui est tout près. `blade` : contre une épée ou un sabre.
+	# `wounds` : part des coups reçus.
+	SoldiersWeapon.CANNON: {
+		&"range": 1.6, &"reload": 2.0, &"hit": 3.0, &"close": 0.1, &"building": 10.0, &"ship": 8.0,
+		&"speed": 0.6,
+	},
+	SoldiersWeapon.PIKE: {
+		&"range": 0.23, &"reload": 0.5, &"hit": 0.5, &"blade": 2.0, &"wounds": 0.8, &"building": 0.5,
+		&"speed": 0.7,
+	},
+	SoldiersWeapon.POWDER_BARREL: {&"range": 0.23, &"reload": 0.5, &"hit": 0.8, &"speed": 1.4},
 }  # Repère
 var weapon_cost: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.MUSKET: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
@@ -324,6 +378,8 @@ var weapon_cost: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.LONG_RIFLE: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
 	SoldiersWeapon.SABRE: _cost({Goods.WOOD: 1, Goods.STONE: 1}),
 }  # Repère
+## Sous cette distance, un canon pointe mal.
+var cannon_close_range: float = 12.0  # Repère
 ## Expérience : un point par soldat abattu, davantage pour un bâtiment ou un navire
 ## achevé. Points à atteindre pour les niveaux 2 et 3, et force gagnée à chaque niveau.
 var soldiers_level_experience: Array[int] = [4, 10]  # Repère
@@ -441,10 +497,17 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 
 ## Valeur de ce navire pour une statistique de `ShipStats` : son type, puis ses modules.
 func factor_of(ship: Ship, stat: StringName) -> float:
-	var factor: float = ship_stats[ship.type].get(stat)
+	var stats: ShipStats = (
+		ship_stats[ship.type] if stat == &"boarding_time" else stats_of(ship)
+	)
+	var factor: float = stats.get(stat)
 	for module: int in ship.modules:
 		factor *= module_effects[module].get(stat, 1.0)
 	return factor
+
+
+func stats_of(ship: Ship) -> ShipStats:
+	return ship_stats[ship.type] if ship.ship_class == ShipClass.NONE else class_stats[ship.ship_class]
 
 
 func max_hull_of(ship: Ship) -> float:
@@ -464,9 +527,14 @@ func boarding_time_of(ship: Ship) -> float:
 
 
 ## Valeur que l'arme de cette unité multiplie : `range`, `reload`, `hit`, `ship`,
-## `building` ou `speed`.
+## `building`, `speed`, `close`, `blade` ou `wounds`.
 func weapon_factor(soldiers: Soldiers, stat: StringName) -> float:
 	return weapon_effects[soldiers.weapon].get(stat, 1.0)
+
+
+## Effectif complet de cette unité.
+func unit_size_of(soldiers: Soldiers) -> int:
+	return special_unit_sizes.get(soldiers.weapon, soldiers_per_unit)
 
 
 func soldiers_range_of(soldiers: Soldiers) -> float:
@@ -489,7 +557,7 @@ func soldiers_strength(soldiers: Soldiers) -> float:
 func holds_of(ship: Ship) -> int:
 	if ship.is_raft:
 		return 0
-	return ship_stats[ship.type].holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
+	return stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
 
 
 func building_cost(building: int) -> Dictionary[int, int]:

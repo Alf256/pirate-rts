@@ -13,6 +13,8 @@ var heading: float = 0.0
 var hull: float
 ## Une valeur de `ShipType`, gardée même capturé. Visible par tous.
 var type: int = ShipType.FRIGATE
+## Une valeur de `ShipClass`, gardée même capturé. Visible par tous.
+var ship_class: int = ShipClass.NONE
 ## Valeurs de `ShipModule`, dans l'ordre des niveaux. Gardés même capturé, visibles par
 ## tous : ils changent la coque et l'allure.
 var modules: Array[int] = []
@@ -174,6 +176,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"heading": heading,
 		"hull": hull,
 		"type": type,
+		"ship_class": ship_class,
 		"modules": PackedInt64Array(modules),
 		"hold": PackedInt64Array(hold),
 		"ability_left": ability_left if for_owner else signf(ability_left),
@@ -221,6 +224,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.heading = data["heading"]
 	ship.hull = data["hull"]
 	ship.type = data["type"]
+	ship.ship_class = data["ship_class"]
 	ship.modules.assign(Array(data["modules"] as PackedInt64Array))
 	ship.hold.assign(Array(data["hold"] as PackedInt64Array))
 	ship.ability_left = data["ability_left"]

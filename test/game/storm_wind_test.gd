@@ -102,7 +102,7 @@ func test_ports_houses_and_ships_carry_lanterns_to_light() -> void:
 	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
 		looks[FactionModels.PORTS[faction]] = ModelScale.PORT
 	looks[FactionModels.BUILDINGS[Building.TAVERN][Faction.PIRATE]] = ModelScale.BUILDING
-	looks[FactionModels.SHIPS[Faction.SPANISH]] = ModelScale.SHIP
+	looks[ShipModels.SCENES[ShipModels.Look.GALLEON]] = ModelScale.SHIP
 	for scene: PackedScene in looks:
 		var model: Node3D = auto_free(FactionModels.create(scene))
 		LanternGlow.light(model, looks[scene])

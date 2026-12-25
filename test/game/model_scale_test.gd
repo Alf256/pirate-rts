@@ -3,6 +3,14 @@ extends GdUnitTestSuite
 ## mesurées sur les modèles eux-mêmes, en unités de carte.
 
 const TOLERANCE: float = 0.15
+const SHIP_LENGTHS: Dictionary[int, float] = {
+	ShipClass.NONE: 8.4,
+	ShipClass.SMALL: 5.4,
+	ShipClass.FRIGATE: 8.0,
+	ShipClass.GALLEON: 9.1,
+	ShipClass.SHIP_OF_THE_LINE: 10.5,
+	ShipClass.WHALER: 7.4,
+}
 
 const DEER_MODEL: PackedScene = preload("res://assets/models/deer.glb")
 const SHEEP_MODEL: PackedScene = preload("res://assets/models/sheep.glb")
@@ -11,8 +19,11 @@ const SETTLERS_MODEL: PackedScene = preload("res://assets/models/settlers_englis
 
 
 func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
-	for faction: int in FactionModels.SHIPS:
-		_assert_size(_length(FactionModels.SHIPS[faction], ModelScale.SHIP), 8.4)
+	for scene: PackedScene in ShipModels.SCENES.values():
+		_assert_size(_length(scene, ModelScale.SHIP), 8.4)
+	for ship_class: int in SHIP_LENGTHS:
+		_assert_size(8.4 * ModelScale.SHIP_CLASSES[ship_class], SHIP_LENGTHS[ship_class])
+	for faction: int in FactionModels.PORTS:
 		_assert_size(_length(FactionModels.PORTS[faction], ModelScale.PORT), 11.5)
 		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.BUILDING), 3.3)
 		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.BUILDING), 3.3)
@@ -47,7 +58,7 @@ func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() ->
 		_height(DEER_MODEL, ModelScale.DEER),
 		_height(FactionModels.HOUSES[Faction.FRENCH][0], ModelScale.BUILDING),
 		_height(Vegetation.MODELS[&"jungle_tree"], Forest.PLANT_SCALE),
-		_length(FactionModels.SHIPS[Faction.FRENCH], ModelScale.SHIP),
+		_length(ShipModels.SCENES[ShipModels.Look.FRIGATE], ModelScale.SHIP),
 		_length(FactionModels.PORTS[Faction.FRENCH], ModelScale.PORT),
 		_smallest_island(),
 	]
@@ -60,9 +71,7 @@ func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() ->
 ## La simulation ne connaît que ces deux nombres, pas les modèles.
 func test_the_rules_know_the_size_of_the_ships() -> void:
 	var balance := Balance.new()
-	for scene: PackedScene in (
-		FactionModels.SHIPS.values() + FactionModels.CAPTURED_SHIPS.values()
-	):
+	for scene: PackedScene in ShipModels.SCENES.values():
 		_assert_size(_length(scene, ModelScale.SHIP), balance.ship_length)
 	for scene: PackedScene in FactionModels.PORTS.values():
 		# Un navire qui vient droit sur un port s'arrête avant le bout du ponton.
@@ -96,12 +105,15 @@ func test_signs_stay_above_the_model_when_zooming_in() -> void:
 	add_child(viewport)
 	var ship: ShipNode = load("res://game/ships/ship_node.tscn").instantiate()
 	viewport.add_child(ship)
-	ship.set_look(ShipType.GALLEON, Faction.SPANISH)
 	var port: PortNode = load("res://game/ports/port_node.tscn").instantiate()
 	viewport.add_child(port)
-	await await_millis(50)
-	var ship_top: float = _height(FactionModels.SHIPS[Faction.SPANISH], ModelScale.SHIP)
-	assert_float(ship.get_node("HullBar").position.y).is_greater(ship_top)
+	for ship_class: int in ModelScale.SHIP_CLASSES:
+		var look: ShipModels.Look = ShipModels.look_of(ShipType.GALLEON, Faction.SPANISH, ship_class)
+		ship.set_look(ShipType.GALLEON, Faction.SPANISH, ship_class)
+		await await_millis(20)
+		assert_float(ship.get_node("HullBar").position.y).is_greater(
+			_height(ShipModels.SCENES[look], ModelScale.SHIP * ModelScale.SHIP_CLASSES[ship_class])
+		)
 	assert_float(ship.get_node("NameLabel").position.y).is_less(0.0)
 	for scene: PackedScene in FactionModels.PORTS.values():
 		assert_float(port.get_node("Signs/LevelLabel").position.y).is_greater(

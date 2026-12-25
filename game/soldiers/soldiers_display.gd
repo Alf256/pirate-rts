@@ -18,6 +18,9 @@ const STANCES: Dictionary[int, SoldiersNode.Weapon] = {
 	SoldiersWeapon.SWORD: SoldiersNode.Weapon.BLADE,
 	SoldiersWeapon.LONG_RIFLE: SoldiersNode.Weapon.GUN,
 	SoldiersWeapon.SABRE: SoldiersNode.Weapon.BLADE,
+	SoldiersWeapon.CANNON: SoldiersNode.Weapon.GUN,
+	SoldiersWeapon.PIKE: SoldiersNode.Weapon.BLADE,
+	SoldiersWeapon.POWDER_BARREL: SoldiersNode.Weapon.BLADE,
 }
 ## Vol d'une grenade.
 const THROW_TIME: float = 0.5
@@ -51,7 +54,9 @@ func show_view(view: PlayerView) -> void:
 		_nodes[soldiers.id].show_place(place)
 		_nodes[soldiers.id].show_count(soldiers.count)
 		_nodes[soldiers.id].show_weapon(STANCES[soldiers.weapon])
-		_labels[soldiers.id].text = Soldiers.describe(soldiers.count, faction)
+		_labels[soldiers.id].text = Soldiers.describe(
+			soldiers.count, faction, soldiers.weapon
+		)
 		if soldiers.level > 1:
 			_labels[soldiers.id].text += "  ·  Niv. %d" % soldiers.level
 
@@ -82,6 +87,7 @@ func _show_loss(event: MatchEvent) -> void:
 	node.position = _place_at(event.data["position"] as Vector2)
 	node.set_faction(event.data["faction"] as int)
 	node.show_weapon(STANCES[event.data["weapon"]])
+	node.carry(event.data["weapon"] as int)
 	node.show_place(node.position)
 	node.show_count(event.data["count"] as int, true)
 	node.show_count(0)
@@ -102,6 +108,7 @@ func _add(soldiers: Soldiers, place: Vector3, faction: int) -> void:
 	add_child(node)
 	node.position = place
 	node.set_faction(faction)
+	node.carry(soldiers.weapon)
 	node.show_count(soldiers.count, true)
 	var label: Label3D = LABEL_SCENE.instantiate()
 	node.add_child(label)

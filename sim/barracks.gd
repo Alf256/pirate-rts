@@ -40,6 +40,11 @@ static func recruit_price(balance: Balance, player: Player, port: Port) -> Dicti
 	return Cost.for_faction(balance.soldiers_cost, player.faction)
 
 
+## Vrai si cette caserne recrute aussi l'unité spéciale du camp de son propriétaire.
+static func trains_special(balance: Balance, port: Port) -> bool:
+	return is_in(port) and port.building_levels[index_in(port)] >= balance.special_unit_level
+
+
 static func is_recruit_free(player: Player, port: Port) -> bool:
 	return player.free_recruits > 0 and port.has_building(Building.HIDEOUT)
 

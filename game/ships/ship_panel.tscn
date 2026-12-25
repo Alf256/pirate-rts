@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://game/ships/ship_panel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_name_editor.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://game/control_bar/action_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/ships/module_choice.tscn" id="5"]
 [ext_resource type="Texture2D" path="res://assets/hud/flagship.svg" id="6"]
+[ext_resource type="Script" path="res://game/ships/ship_class_choice.gd" id="ship_class_choice"]
 
 [node name="ShipPanel" type="MarginContainer"]
 visible = false
@@ -101,6 +102,12 @@ theme_override_font_sizes/font_size = 12
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
+
+[node name="ShipClassChoice" type="HBoxContainer" parent="Details"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("ship_class_choice")
 
 [node name="Repair" parent="Details" instance=ExtResource("4")]
 unique_name_in_owner = true

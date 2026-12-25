@@ -20,6 +20,7 @@ var _camera_placed: bool = false
 @onready var _settlers: SettlersDisplay = $SettlersDisplay
 @onready var _settlers_selection: SettlersSelection = $SettlersSelection
 @onready var _soldiers: SoldiersDisplay = $SoldiersDisplay
+@onready var _barrels: BarrelDisplay = $BarrelDisplay
 @onready var _soldiers_selection: SoldiersSelection = $SoldiersSelection
 @onready var _loading_menu: LoadingMenu = $Interface/LoadingMenu
 @onready var _port_sites: PortSiteDisplay = $PortSiteDisplay
@@ -30,6 +31,7 @@ var _camera_placed: bool = false
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
 @onready var _attacks: AttackInput = $AttackInput
+@onready var _wrecks: WreckDisplay = $WreckDisplay
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _wind: WindDisplay = $WindDisplay
 @onready var _fog: FogDisplay = $FogDisplay
@@ -55,6 +57,7 @@ func _ready() -> void:
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_settlers.setup(_map_display.ground_height, _deposits.work_spot)
 	_soldiers.setup(_map_display.ground_height)
+	_barrels.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height)
@@ -119,6 +122,7 @@ func _ready() -> void:
 	_client.event_received.connect(_fleet.show_event)
 	_client.event_received.connect(_score.show_event)
 	_client.event_received.connect(_soldiers.show_event)
+	_client.event_received.connect(_barrels.show_event)
 	_client.event_received.connect(_settlers.show_event)
 	_client.event_received.connect(_alert.show_event)
 	_client.order_rejected.connect(_score.show_notice)
@@ -164,6 +168,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_wildlife.show_view(view)
 	_settlers.show_view(view)
 	_soldiers.show_view(view)
+	_barrels.show_view(view)
 	_loading_menu.show_view(view)
 	_port_sites.show_view(view)
 	_score.show_view(view)
@@ -171,6 +176,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_voyage_markers.show_view(view)
 	_wake_trails.show_view(view)
 	_storms.show_view(view)
+	_wrecks.show_view(view)
 	_wind.show_view(view)
 	_fog.show_view(view)
 	_ports.show_known(_fog.is_known)

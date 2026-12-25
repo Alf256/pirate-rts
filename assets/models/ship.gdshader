@@ -21,9 +21,10 @@ uniform float paint_strength : hint_range(0.0, 1.0) = 0.0;
 // Bande peinte le long des canons, bordages et goudron : coques seulement.
 uniform vec3 band : source_color = vec3(0.6, 0.15, 0.1);
 uniform float band_strength : hint_range(0.0, 1.0) = 0.0;
+// Bas et haut de la bande, au milieu de la coque, puis d'une deuxième bande : un
+// vaisseau de ligne en a une par pont de canons. Deux hauteurs égales n'en font pas.
+uniform vec4 band_heights = vec4(0.98, 1.32, 0.0, 0.0);
 // Hauteurs du modèle, au milieu de la coque.
-const float BAND_BOTTOM = 0.98;
-const float BAND_TOP = 1.32;
 const float TAR_TOP = 0.42;
 const float PLANK = 0.17;
 // Relèvement de la coque vers la proue et la poupe.
@@ -31,6 +32,10 @@ const float SHEER = 0.022;
 
 varying float hull_height;
 varying float hull_side;
+
+float between(float height, vec2 range) {
+	return smoothstep(range.x, range.x + 0.03, height) * smoothstep(range.y, range.y - 0.03, height);
+}
 
 void vertex() {
 	hull_height = VERTEX.y - SHEER * VERTEX.x * VERTEX.x;
@@ -54,7 +59,7 @@ void fragment() {
 	color = mix(color, paint * min(gray * 12.0, 1.4), is_red * paint_strength);
 	float side = smoothstep(0.35, 0.6, hull_side) * band_strength;
 	float joint = smoothstep(0.36, 0.5, abs(fract(hull_height / PLANK) - 0.5));
-	float in_band = smoothstep(BAND_BOTTOM, BAND_BOTTOM + 0.03, hull_height) * smoothstep(BAND_TOP, BAND_TOP - 0.03, hull_height);
+	float in_band = max(between(hull_height, band_heights.xy), between(hull_height, band_heights.zw));
 	color = mix(color, band * clamp(gray * 9.0, 0.7, 1.25), in_band * side * 0.95);
 	color *= mix(vec3(1.0), vec3(0.24, 0.21, 0.2), smoothstep(TAR_TOP + 0.05, TAR_TOP - 0.05, hull_height) * side);
 	color *= 1.0 - joint * side * 0.6;

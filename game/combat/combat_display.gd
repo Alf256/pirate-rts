@@ -45,7 +45,8 @@ func show_event(event: MatchEvent) -> void:
 				event.data["position"] as Vector2,
 				event.data["heading"] as float,
 				event.data["type"] as int,
-				event.data["faction"] as int
+				event.data["faction"] as int,
+				event.data["ship_class"] as int
 			))
 		BoardingSystem.CAPTURED:
 			add_child(CaptureEffect.create(

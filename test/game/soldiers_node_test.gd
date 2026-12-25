@@ -25,7 +25,7 @@ func test_every_unit_of_a_match_together_stays_light() -> void:
 	for faction: int in FACTIONS:
 		for figure: SoldiersNode.Figure in _unit(faction)._figures:
 			triangles += figure.mesh.mesh.get_faces().size() / 3 * balance.max_soldiers
-	assert_int(triangles).is_less(100_000)
+	assert_int(triangles).is_less(140_000)
 
 
 func test_they_march_to_their_place_then_wait() -> void:

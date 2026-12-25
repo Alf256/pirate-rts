@@ -18,10 +18,11 @@ func set_course(faction: int, radius: float, speed: float, angle: float) -> void
 	_speed = speed
 	_angle = angle
 	_swing = angle * 7.0
-	_model = FactionModels.create(FactionModels.SHIPS[faction])
+	var look: ShipModels.Look = ShipModels.look_of(ShipType.of_faction(faction), faction)
+	_model = ShipModels.create(look, faction)
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
-	ShipCrew.board(_model, ShipType.of_faction(faction), faction)
+	ShipCrew.board(_model, faction, ShipModels.CREW[look])
 	_wake = preload("res://game/ships/wake.tscn").instantiate()
 	_wake.transform = _wake.transform.scaled(Vector3.ONE * ModelScale.SHIP)
 	add_child(_wake)
