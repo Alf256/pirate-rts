@@ -21,36 +21,41 @@ const WHOLE = [0, 0, 1, 1];
 /** Une vergue : ses deux bouts, de bâbord à tribord. */
 const yard = (x, y, half, brace = 0, z = 0) => [[x - brace, y, z - half], [x + brace, y, z + half]];
 
-const GALLEON = {
-  size: [-13.8, 20.4],
-  middle: 0.7,
-  water: 0.55,
-  materials: { hull: { hull: WHOLE } },
-  share: 0.85,
-  rope: 0.02,
-  ropeShare: 0.75,
-  yards: {
-    main: yard(-0.55, 12.9, 4.1, 1.05, 0.03),
-    mainTop: yard(-0.77, 22.85, 3, 0.8, 0.1),
-    fore: yard(10.34, 9.35, 3.6, 0.95, 0.02),
-    foreTop: yard(10.5, 19.15, 2.95, 0.8, -0.1),
-  },
-  sails: [['main', 7.7], ['mainTop', 'main'], ['fore', 6.4], ['foreTop', 'fore']],
-  lateen: [[-12.7, 20.7, 0.35], [-5.1, 10.7, 0.35], [-12.3, 10.6, 0.7]],
-  heads: { main: [-0.8, 30], fore: [10.35, 21.9], mizzen: [-8.7, 19] },
-  staff: [-13.65, 14.3],
-  bower: [10.6, 4.6],
-  guns: [[-5.55, 3.7], [-3.1, 3.47], [-1.1, 3.25], [1.4, 3.13], [3.87, 3.1], [6.4, 3.13], [8.7, 3.3],
-    [-4.45, 2.2], [-2.1, 1.98], [0.3, 1.9], [2.7, 1.9], [5.2, 1.95], [7.5, 2.1]],
-  crew: [[-10.6, 0.9, 0.4], [-7, -1.2, 1.8], [-6.2, 1.1, 0], [-3.4, -1.5, -1.4], [-2.4, 1.4, 2.6],
-    [2.6, 1.9, 1.5], [3.4, -2, -1.2], [5.6, 0.4, 3], [7.2, -1.4, 0.4], [9.2, 1.1, 0]],
-  lantern: [-13.2, 11.2, 0],
-};
 const GALLEON_IMAGE = 'galleon';
 
-const SHIPS = {
-  // Pinasse : longue et basse, les châteaux peints.
-  english: {
+/** Un plan par type de navire. `stretch` : hauteur et largeur, pour la silhouette. */
+const PLANS = {
+  // Galion : le plus haut et le plus large.
+  galleon: {
+    source: 'dutch_ship_large_01',
+    image: GALLEON_IMAGE,
+    stretch: [1.14, 1.3],
+    size: [-13.8, 20.4],
+    middle: 0.7,
+    water: 0.55,
+    materials: { hull: { hull: WHOLE } },
+    share: 0.85,
+    rope: 0.02,
+    ropeShare: 0.75,
+    yards: {
+      main: yard(-0.55, 12.9, 4.1, 1.05, 0.03),
+      mainTop: yard(-0.77, 22.85, 3, 0.8, 0.1),
+      fore: yard(10.34, 9.35, 3.6, 0.95, 0.02),
+      foreTop: yard(10.5, 19.15, 2.95, 0.8, -0.1),
+    },
+    sails: [['main', 7.7], ['mainTop', 'main'], ['fore', 6.4], ['foreTop', 'fore']],
+    lateen: [[-12.7, 20.7, 0.35], [-5.1, 10.7, 0.35], [-12.3, 10.6, 0.7]],
+    heads: { main: [-0.8, 30], fore: [10.35, 21.9], mizzen: [-8.7, 19] },
+    staff: [-13.65, 14.3],
+    bower: [10.6, 4.6],
+    guns: [[-5.55, 3.7], [-3.1, 3.47], [-1.1, 3.25], [1.4, 3.13], [3.87, 3.1], [6.4, 3.13], [8.7, 3.3],
+      [-4.45, 2.2], [-2.1, 1.98], [0.3, 1.9], [2.7, 1.9], [5.2, 1.95], [7.5, 2.1]],
+    crew: [[-10.6, 0.9, 0.4], [-7, -1.2, 1.8], [-6.2, 1.1, 0], [-3.4, -1.5, -1.4], [-2.4, 1.4, 2.6],
+      [2.6, 1.9, 1.5], [3.4, -2, -1.2], [5.6, 0.4, 3], [7.2, -1.4, 0.4], [9.2, 1.1, 0]],
+    lantern: [-13.2, 11.2, 0],
+  },
+  // Frégate : longue et basse, trois mâts à trois étages de voiles.
+  frigate: {
     source: 'ship_pinnace',
     image: 'pinnace',
     size: [-18.9, 20.9],
@@ -80,12 +85,12 @@ const SHIPS = {
     crew: [[-15, 1.2, 0.4], [-13.4, -1.4, 1.8], [-9.6, 1.6, 0], [-7, -1.9, -1.4], [-4.6, 1.5, 2.6],
       [1.6, 2.4, 1.5], [2.6, -2.5, -1.2], [6.8, -1.8, 3], [10.8, 1.5, 0.4], [11.6, -1.3, 0]],
   },
-  french: { ...GALLEON, source: 'dutch_ship_large_02', image: GALLEON_IMAGE },
-  spanish: { ...GALLEON, source: 'dutch_ship_large_01', image: GALLEON_IMAGE },
-  // Navire plus petit et plus rond, à l'échelle des pirates.
-  pirate: {
+  // Brigantin : petit, deux mâts, une grande voile à l'arrière du second.
+  brig: {
     source: 'dutch_ship_medium',
     image: GALLEON_IMAGE,
+    isKept: ({ box }) => box.max.x > -3.4,
+    stretch: [0.95, 0.88],
     size: [-10, 13.75],
     middle: -0.3,
     gun: 0.75,
@@ -102,14 +107,24 @@ const SHIPS = {
       foreTop: yard(6.7, 15.68, 2.4, 0.62, -0.1),
     },
     sails: [['main', 5], ['mainTop', 'main'], ['fore', 5.2], ['foreTop', 'fore']],
-    lateen: [[-9.3, 12, 0.3], [-3.2, 3.9, 0.3], [-8.9, 5.2, 0.6]],
-    heads: { main: [-1.06, 22.5], fore: [6.42, 17.95], mizzen: [-6.45, 12.2] },
+    lateen: [[-7.8, 14.6, 0.3], [-1.4, 6.2, 0.3], [-9.2, 5.6, 0.6]],
+    heads: { main: [-1.06, 22.5], fore: [6.42, 17.95] },
     staff: [-9.95, 9.45],
     bower: [7, 2.6],
     guns: [[-5.8, 1.75], [-4.2, 1.5], [-2.6, 1.32], [-1, 1.25], [0.7, 1.22], [2.4, 1.22], [4.1, 1.3], [5.6, 1.5]],
     crew: [[-7.4, 0.8, 0.4], [-5.4, -0.9, 1.8], [-3.6, 1, 0], [-2.2, -1.1, -1.4], [1.6, 1.5, 2.6],
       [2.4, -1.5, 1.5], [3.4, 0.4, -1.2], [5.4, -0.9, 3]],
   },
+};
+
+/** Le navire de chaque civilisation, et ceux que les pirates peuvent capturer. */
+const SHIPS = {
+  ship_english: ['frigate', 'english'],
+  ship_french: ['frigate', 'french'],
+  ship_spanish: ['galleon', 'spanish'],
+  ship_pirate: ['brig', 'pirate'],
+  ship_frigate_pirate: ['frigate', 'pirate'],
+  ship_galleon_pirate: ['galleon', 'pirate'],
 };
 
 /** Voile carrée entre deux lignes, gonflée vers l'avant. */
@@ -170,7 +185,7 @@ function addFlags(b, faction, { size, heads, staff }) {
   const [x, y] = heads.main;
   b.cylinder('darkPlanks', [0.06, 0.08, 4 * scale, 6], x, y + 1.2 * scale, 0);
   b.flag(faction, x, y + 1.5 * scale, 0, 5.2 * scale, 3.3 * scale, Math.PI - 0.5);
-  for (const head of [heads.fore, heads.mizzen]) pennant(b, faction, head[0], head[1] - 0.3, 6 * scale);
+  for (const head of [heads.fore, heads.mizzen].filter(Boolean)) pennant(b, faction, head[0], head[1] - 0.3, 6 * scale);
   b.flag(faction, staff[0] + 0.15, staff[1] - 1.5 * scale, 0, 4.4 * scale, 2.9 * scale, Math.PI - 0.35);
 }
 
@@ -290,8 +305,8 @@ const pinnaceRegion = (part) => {
   return [x / PINNACE_SHEET[0], y / PINNACE_SHEET[1], size / PINNACE_SHEET[0], size / PINNACE_SHEET[1]];
 };
 
-async function ship(faction) {
-  const plan = SHIPS[faction];
+async function ship(type, faction) {
+  const plan = PLANS[type];
   const parts = await loadShip(plan.source);
   await readySimplifier();
   const isPinnace = plan.image === 'pinnace';
@@ -300,8 +315,8 @@ async function ship(faction) {
     part: lighten(parts[name], plan.share), region: isPinnace ? pinnaceRegion(name) : WHOLE,
   })));
   // La voile latine est établie : on retire celle qui était serrée.
-  const rigging = keepPieces(parts.rigging, ({ box, columns }) => (
-    !(columns[0] > 0.3 && box.max.x - box.min.x > 5)));
+  const rigging = keepPieces(parts.rigging, (piece) => (
+    !(piece.columns[0] > 0.3 && piece.box.max.x - piece.box.min.x > 5) && (plan.isKept?.(piece) ?? true)));
   const ropes = toGeometry([{
     part: lighten(thicken(rigging, (column) => column < 0.085, plan.rope), plan.ropeShare), region: WHOLE,
   }]);
@@ -329,14 +344,15 @@ async function ship(faction) {
     mesh.name = name;
     model.add(mesh);
   }
-  const place = new THREE.Matrix4().makeScale(scale, scale, scale)
+  const [tall, wide] = plan.stretch ?? [1, 1];
+  const place = new THREE.Matrix4().makeScale(scale, scale * tall, scale * wide)
     .multiply(new THREE.Matrix4().makeTranslation(-plan.middle, -plan.water, 0));
   for (const mesh of model.children) mesh.geometry.applyMatrix4(place);
   return model;
 }
 
 export const ships = Object.fromEntries(
-  Object.keys(SHIPS).map((faction) => [`ship_${faction}`, () => ship(faction)]),
+  Object.entries(SHIPS).map(([name, [type, faction]]) => [name, () => ship(type, faction)]),
 );
 
 /** Images des navires, fabriquées avec leurs modèles. */

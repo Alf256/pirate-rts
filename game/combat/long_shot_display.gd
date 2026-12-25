@@ -21,7 +21,6 @@ class Flight:
 
 var _flights: Dictionary[int, Flight] = {}
 var _clock := ViewClock.new()
-var _speed: float = Balance.new().long_shot_speed
 
 
 func show_view(view: PlayerView) -> void:
@@ -43,13 +42,13 @@ func show_view(view: PlayerView) -> void:
 func _process(delta: float) -> void:
 	_clock.advance(delta)
 	for flight: Flight in _flights.values():
-		flight.flown += _speed * delta
+		flight.flown += flight.shot.speed * delta
 	_place()
 
 
 func _place() -> void:
 	for flight: Flight in _flights.values():
-		var ahead: float = minf((_clock.now - flight.time) * _speed, flight.shot.remaining)
+		var ahead: float = minf((_clock.now - flight.time) * flight.shot.speed, flight.shot.remaining)
 		var lift: float = minf(flight.flown, flight.shot.remaining - ahead) / ARC_REACH
 		flight.node.position = (
 			MapSpace.to_scene(flight.shot.position + flight.shot.direction * ahead)

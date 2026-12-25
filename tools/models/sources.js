@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /** Navires libres de droits (CC0) : https://polyhaven.com/license */
-export const HISTORIC_SHIPS = ['dutch_ship_large_01', 'dutch_ship_large_02', 'dutch_ship_medium', 'ship_pinnace'];
+export const HISTORIC_SHIPS = ['dutch_ship_large_01', 'dutch_ship_medium', 'ship_pinnace'];
 /** Fort, ponton et marchandises, sous la même licence. Plus petits à l'écran : images réduites. */
 export const SCANS = [
   'modular_fort_01', 'modular_wooden_pier', 'large_castle_door', 'large_iron_gate', 'cannon_01', 'treasure_chest',

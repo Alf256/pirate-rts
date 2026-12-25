@@ -27,6 +27,7 @@ var _swing: float = randf() * TAU
 
 @onready var _wake: Wake = $Wake
 @onready var _cargo: Node3D = $Cargo
+@onready var _hold_label: Label3D = $HoldLabel
 @onready var _explorer: Node3D = $Explorer
 @onready var _name_label: Label3D = $NameLabel
 @onready var _hull_bar: HullBar = $HullBar
@@ -34,6 +35,7 @@ var _swing: float = randf() * TAU
 @onready var _level_label: Label3D = $LevelLabel
 @onready var _repair_label: Label3D = $RepairLabel
 @onready var _rescue_label: Label3D = $RescueLabel
+@onready var _ability_label: Label3D = $AbilityLabel
 
 
 func _ready() -> void:
@@ -42,14 +44,16 @@ func _ready() -> void:
 		part.transform = part.transform.scaled(Vector3.ONE * ModelScale.SHIP)
 	SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
+		_ability_label,
 	], MODEL_HEIGHT)
 	SignScale.follow(_cargo, [_goods], MODEL_HEIGHT)
+	SignScale.follow(self, [_hold_label], MODEL_HEIGHT)
 
 
-func set_faction(faction: int) -> void:
+func set_look(type: int, faction: int) -> void:
 	if _model != null:
 		_model.queue_free()
-	_model = FactionModels.create(FactionModels.SHIPS[faction])
+	_model = FactionModels.create(FactionModels.ship_scene(type, faction))
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
 
@@ -58,8 +62,15 @@ func show_name(ship_name: String) -> void:
 	_name_label.text = ship_name
 
 
-func show_hull(hull: float) -> void:
-	_hull_bar.show_hull(hull)
+## Part de la coque qui reste, de 0 à 1.
+func show_hull(ratio: float) -> void:
+	_hull_bar.show_ratio(ratio)
+
+
+## Tous voient qu'un navire se sert de sa capacité : l'adversaire peut y répondre.
+func show_ability(ship: Ship) -> void:
+	_ability_label.visible = ship.is_ability_active()
+	_ability_label.text = ShipType.ABILITIES[ship.type]
 
 
 ## Le niveau 1, le plus courant, ne s'affiche pas pour ne pas charger l'écran.
@@ -84,10 +95,11 @@ func show_rescue(ship: Ship) -> void:
 	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
 
 
-## `goods` vaut `Goods.NONE` quand la cale est vide.
-func show_cargo(goods: int) -> void:
-	_cargo.visible = goods != Goods.NONE
-	_goods.show_goods(goods)
+func show_hold(hold: Array[int]) -> void:
+	_cargo.visible = not hold.is_empty()
+	_goods.show_goods(Goods.NONE if hold.is_empty() else hold[0])
+	_hold_label.visible = hold.size() > 1
+	_hold_label.text = "×%d" % hold.size()
 
 
 func show_explorer(has_explorer: bool) -> void:

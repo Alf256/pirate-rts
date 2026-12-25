@@ -93,7 +93,10 @@ func _refresh() -> void:
 func _ship_action(port: Port) -> BarAction:
 	var action := BarAction.create(
 		SHIP, "Navire", SHIP_ICON,
-		"Un navire de plus, en %s" % Countdown.text(port.ship_build_time(_balance)),
+		"%s : un navire de plus, en %s" % [
+			ShipType.NAMES[ShipType.of_faction(_view.players[port.owner_id].faction)],
+			Countdown.text(port.ship_build_time(_balance)),
+		],
 		ConstructionSystem.build_order(port.id)
 	)
 	action.ask_price(_balance.ship_cost, _view)
