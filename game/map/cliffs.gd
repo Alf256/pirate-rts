@@ -6,7 +6,7 @@ extends RefCounted
 const PANELS: Array[StringName] = [&"cliff_1", &"cliff_2", &"cliff_3", &"cliff_4"]
 const FALLEN_ROCK: StringName = &"coast_rock"
 ## Écart entre deux points où chercher le pied d'une falaise.
-const SEARCH_STEP: float = 1.5
+const SEARCH_STEP: float = 2.0
 ## La recherche part d'un point de la paroi entre ces deux hauteurs.
 const FOOT: Vector2 = Vector2(0.0, 3.0)
 ## Pas de la descente vers le vrai pied, et pente où elle s'arrête.

@@ -40,7 +40,7 @@ func test_a_ship_at_rest_rocks_on_the_waves() -> void:
 		(load("res://game/ships/ship_node.tscn") as PackedScene).instantiate()
 	)
 	add_child(ship)
-	ship.set_faction(Faction.FRENCH)
+	ship.set_look(ShipType.FRIGATE, Faction.FRENCH)
 	ship.add_sample(0.0, Ship.new())
 	var farthest: float = 0.0
 	for step: int in 60:

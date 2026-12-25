@@ -14,15 +14,15 @@ const RING_SCALE: float = 0.4
 const MIN_RING_SCALE: float = 0.17
 ## Distance à l'écran, et sur la carte vue de près, où un clic désigne une unité.
 const CLICK_RADIUS: float = 24.0
-const PICK_RADIUS: float = 1.2
+const PICK_RADIUS: float = 2.0
 ## Distance à laquelle un clic désigne un gisement, puis part de la hauteur visible.
-const DEPOSIT_RADIUS: float = 6.0
+const DEPOSIT_RADIUS: float = 9.0
 const DEPOSIT_SCREEN_SHARE: float = 0.03
 ## De même pour un arbre, visé au milieu de son feuillage.
-const TREE_RADIUS: float = 1.6
+const TREE_RADIUS: float = 2.5
 const TREE_SCREEN_SHARE: float = 0.02
-const TREE_MIDDLE: float = 1.2
-const TREE_RING_RADIUS: float = 0.9
+const TREE_MIDDLE: float = 1.9
+const TREE_RING_RADIUS: float = 1.4
 const TREE_COLOR: Color = Color(1.0, 0.86, 0.45, 0.9)
 const AIM_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
 
@@ -113,13 +113,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		sentence = "Après ce trajet, tes colons iront %s"
 	# L'hôte refuse ce qui est hors de portée, et dit pourquoi.
 	if deposit != null:
-		sent.emit(sentence % "chercher : %s" % GoodsNames.NAMES[deposit.goods].to_lower())
+		sent.emit(sentence % _errand(unit, deposit.goods))
 		order_given.emit(HarvestSystem.assign_order(_chosen_id, deposit.goods))
 	elif tree != Forest.NO_TREE:
 		sent.emit(sentence % "abattre ces arbres")
 		order_given.emit(
 			WoodcuttingSystem.cut_order(_chosen_id, _map.forest().position_of(tree))
 		)
+
+
+## Ce que ces colons vont faire au gisement.
+func _errand(unit: Settlers, goods: int) -> String:
+	if OpeningSystem.is_needed(
+		_view.ports[unit.port_id], _view.settlers_of(unit.port_id), goods
+	):
+		return "bâtir : %s" % Deposit.EXPLOITATIONS[goods].to_lower()
+	return "chercher : %s" % GoodsNames.NAMES[goods].to_lower()
 
 
 func _chosen() -> Settlers:

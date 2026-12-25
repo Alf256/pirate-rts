@@ -6,15 +6,17 @@ extends RefCounted
 
 const NO_TREE: int = -1
 ## Côté d'un carré de terre semé d'un coup.
-const TILE: float = 60.0
+const TILE: float = 90.0
 ## Écart moyen entre deux arbres de la forêt vierge.
-const SPACING: float = 1.75
+const SPACING: float = 2.8
+## Taille des arbres, des plantes et des rochers par rapport à leur modèle.
+const PLANT_SCALE: float = 1.55
 ## Laissé libre au départ : juste la place du port, puis du gisement. Les colons
 ## abattent le reste.
-const PORT_CLEARING: float = 4.5
-const DEPOSIT_CLEARING: float = 5.0
+const PORT_CLEARING: float = 7.0
+const DEPOSIT_CLEARING: float = 7.5
 ## Un troupeau tourne autour de son gisement.
-const HERD_CLEARING: float = 8.5
+const HERD_CLEARING: float = 13.0
 ## Une clairière est irrégulière : jusqu'à cette part de plus que son rayon.
 const CLEARING_EDGE: float = 1.45
 const LOWEST_GROUND: float = -0.6
@@ -22,9 +24,9 @@ const LOWEST_GROUND: float = -0.6
 const FOREST_EDGE: float = 0.05
 ## Rien ne pousse contre la paroi d'une falaise de cette raideur.
 const SHEER: float = 0.5
-const CLIFF_TOP: float = 4.0
+const CLIFF_TOP: float = 6.5
 ## Côté d'une case où chercher les arbres proches d'un point.
-const BUCKET: float = 12.0
+const BUCKET: float = 18.0
 ## Distance entre deux points d'un trajet à pied, et eau que l'on passe à gué.
 const PATH_STEP: float = 3.0
 const FORD_DEPTH: float = -0.5
@@ -45,7 +47,7 @@ const SHARES: Dictionary[int, Dictionary] = {
 	},
 	Landscape.Kind.SAVANNA: {&"acacia": 0.3, &"dry_bush": 0.16, &"rock": 0.018, &"crag": 0.004},
 	Landscape.Kind.MANGROVE: {&"mangrove": 0.62},
-	Landscape.Kind.CLIFF: {&"crag": 0.09, &"rock": 0.12, &"bush": 0.1},
+	Landscape.Kind.CLIFF: {&"crag": 0.012, &"rock": 0.02, &"bush": 0.12},
 }
 ## Celles qui donnent du bois. Les autres sont du décor.
 const TREES: Array[StringName] = [
@@ -176,7 +178,7 @@ static func sow(
 			if height < CLIFF_TOP and Landscape.cliff(point) >= SHEER:
 				continue
 			var turn := Basis(Vector3.UP, random.randf() * TAU).scaled(
-				Vector3.ONE * random.randf_range(0.8, 1.25)
+				Vector3.ONE * PLANT_SCALE * random.randf_range(0.8, 1.25)
 			)
 			places.get_or_add(model, []).append(
 				Transform3D(turn, Vector3(point.x, height, point.y))

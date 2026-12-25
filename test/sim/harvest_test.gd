@@ -24,6 +24,7 @@ func before_test() -> void:
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, 20), Vector2(1000, 20)],
 		_balance.target_score, map, [FRENCH_PORT, PIRATE_PORT]
 	), _balance)
+	TestMaps.open_everything(_simulation)
 	_port().stockpile.clear()
 
 
@@ -127,6 +128,7 @@ func test_pirates_harvest_everything_but_what_can_be_exported() -> void:
 	var simulation := Simulation.new(
 		MatchConfig.create([Faction.PIRATE], [Vector2(0, 40)], 1000, map, [Vector2.ZERO]), _balance
 	)
+	TestMaps.open_everything(simulation)
 	var port: Port = simulation.view_for(1).own_ports()[0]
 	assert_array(port.harvestable).contains_exactly([Goods.FOOD, Goods.STONE])
 	for goods: int in [Goods.STONE, Goods.FOOD]:
@@ -142,8 +144,7 @@ func test_pirates_start_with_wood() -> void:
 	assert_str(_assign(PIRATE_ID, Goods.GOLD)).contains("volent")
 	_simulation.advance(_balance.harvest_time)
 	var port: Port = _simulation.view_for(PIRATE_ID).own_ports()[0]
-	assert_int(port.stock_of(Goods.WOOD)).is_equal(1)
-	assert_int(port.experience).is_equal(0)
+	assert_int(port.stock_of(Goods.WOOD)).is_equal(_balance.starting_wood + 1)
 
 
 func test_invalid_assignments_are_refused() -> void:
@@ -173,8 +174,7 @@ func test_an_enemy_sees_settlers_only_in_sight_and_never_their_orders() -> void:
 
 func test_each_port_level_brings_a_unit_on_another_deposit() -> void:
 	for level: int in [1, 2, 3]:
-		while _port().level < level:
-			_port().gain_experience(_balance)
+		_port().level = level
 		_simulation.advance(Simulation.STEP)
 		assert_array(_own(FRENCH_ID)).has_size(level)
 	var chosen: Array = _own(FRENCH_ID).map(func(unit: Settlers) -> int: return unit.goods)
@@ -241,14 +241,13 @@ func _reach_level(level: int) -> void:
 		unit.gain_experience(_balance)
 
 
-## Durée d'un trajet complet, sans laisser l'unité ni le port changer de niveau.
+## Durée d'un trajet complet, sans laisser l'unité changer de niveau.
 func _trip_time(goods: int) -> float:
 	var unit: Settlers = _simulation._state.settlers_of(_port())[0]
 	unit.end_trip()
 	unit.position = _port().position
 	unit.goods = goods
 	_port().stockpile.clear()
-	_port().experience = 0
 	var start: float = _simulation.view_for(FRENCH_ID).time
 	var experience: int = unit.experience
 	while unit.experience == experience and _simulation.view_for(FRENCH_ID).time < start + 1000.0:

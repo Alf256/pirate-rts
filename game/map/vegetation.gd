@@ -5,7 +5,7 @@ extends Node3D
 ## tombent que sous la hache ; les colons écartent le reste sur leur passage.
 
 ## Écart moyen entre deux plantes basses.
-const PLANT_SPACING: float = 1.5
+const PLANT_SPACING: float = 2.4
 
 const MATERIAL: ShaderMaterial = preload("res://assets/models/foliage.tres")
 const MODELS: Dictionary[StringName, PackedScene] = {

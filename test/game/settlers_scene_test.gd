@@ -9,6 +9,7 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 	var simulation := Simulation.new(
 		MatchConfig.create([Faction.FRENCH], [Vector2(-60, 0)], 1000, map, [Vector2.ZERO])
 	)
+	TestMaps.open_everything(simulation)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
@@ -66,7 +67,7 @@ func test_busy_settlers_are_shown_at_work_beside_their_building_site() -> void:
 
 	for goods: int in Goods.ALL:
 		simulation._state.ports[unit.port_id].stockpile[goods] = 9
-	client.send_order(BuildingSystem.build_order(unit.id, Building.TOWER, Vector2(6, 0)))
+	client.send_order(BuildingSystem.build_order(unit.id, Building.TOWER, Vector2(14, 0)))
 	simulation.advance(6.0)
 	await await_millis(800)
 	assert_bool(shown.is_working()).is_true()

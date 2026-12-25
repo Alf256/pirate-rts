@@ -9,7 +9,7 @@ var _balance: Balance
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.same_ships()
 	# Le port de départ est tout près : sans effet ici, il a ses propres tests.
 	_balance.port_cannon_damage = 0.0
 	_balance.port_repair_per_second = 0.0

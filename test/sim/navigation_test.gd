@@ -3,8 +3,8 @@ extends GdUnitTestSuite
 
 const PLAYER_ID: int = 1
 ## Repère de la spécification, en secondes.
-const MIN_EUROPE_TRIP: float = 60.0
-const MAX_EUROPE_TRIP: float = 90.0
+const MIN_EUROPE_TRIP: float = 90.0
+const MAX_EUROPE_TRIP: float = 120.0
 const MIN_PORT_SITES: int = 13
 const MAX_TRIP: float = 300.0
 

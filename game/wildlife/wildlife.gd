@@ -8,12 +8,12 @@ const WHALES: int = 6
 const DOLPHIN_PODS: int = 8
 const SHOALS: int = 18
 ## Le grand large commence à cette distance des côtes.
-const OPEN_SEA: float = 48.0
-const POD_SPACING: float = 90.0
+const OPEN_SEA: float = 70.0
+const POD_SPACING: float = 160.0
 ## Les poissons restent en vue des plages, sans les toucher.
-const SHOAL_NEAREST: float = 12.0
-const SHOAL_FARTHEST: float = 34.0
-const SHOAL_SPACING: float = 60.0
+const SHOAL_NEAREST: float = 18.0
+const SHOAL_FARTHEST: float = 48.0
+const SHOAL_SPACING: float = 100.0
 const EDGE_MARGIN: float = 45.0
 const ATTEMPTS: int = 600
 
@@ -35,7 +35,7 @@ func show_wildlife(map: SeaMap, ground: Callable) -> void:
 			if map.bounds.has_point(point):
 				var flock := Flock.new()
 				_place(flock, point)
-				flock.scale = Vector3.ONE * ModelScale.SHIP
+				flock.scale = Vector3.ONE * ModelScale.GULL
 				flock.take_off()
 	var pods: Array[Vector2] = _sea_places(
 		map, random, WHALES + DOLPHIN_PODS, OPEN_SEA, INF, POD_SPACING

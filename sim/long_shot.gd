@@ -11,11 +11,13 @@ var position: Vector2
 var direction: Vector2
 ## Distance à parcourir avant de tomber à l'eau.
 var remaining: float
+var speed: float
 
 
 func to_dict() -> Dictionary:
 	return {
 		"id": id, "position": position, "direction": direction, "remaining": remaining,
+		"speed": speed,
 	}
 
 
@@ -25,4 +27,5 @@ static func from_dict(data: Dictionary) -> LongShot:
 	shot.position = data["position"]
 	shot.direction = data["direction"]
 	shot.remaining = data["remaining"]
+	shot.speed = data["speed"]
 	return shot

@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://game/ports/port_panel.gd" id="1"]
 [ext_resource type="Script" path="res://game/control_bar/goods_counts.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/ports/refining_panel.tscn" id="3"]
 
 [node name="PortPanel" type="VBoxContainer"]
 visible = false
@@ -41,7 +42,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 5
 theme_override_constants/v_separation = 2
-columns = 5
+columns = 4
 script = ExtResource("2")
-icon_size = 19.0
+icon_size = 16.0
 font_size = 12
+
+[node name="RefiningPanel" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2

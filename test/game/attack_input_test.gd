@@ -34,7 +34,9 @@ func test_holding_then_releasing_fires_at_the_charged_distance() -> void:
 	await _wait(0.0)
 	assert_float(_attacks.aim_length(1)).is_equal_approx(_balance.long_shot_min_range, 1.0)
 	await _wait(_balance.long_shot_charge_time / 2.0)
-	var middle: float = (_balance.long_shot_min_range + _balance.long_shot_max_range) / 2.0
+	var middle: float = (
+		_balance.long_shot_min_range + _balance.long_shot_max_range_of(ShipType.FRIGATE)
+	) / 2.0
 	assert_float(_attacks.aim_length(1)).is_equal_approx(middle, 1.0)
 	assert_str(_gauge("Long")).is_equal("Charge 50 %")
 	# La caméra a pu glisser : la souris est au bord de la fenêtre de test.

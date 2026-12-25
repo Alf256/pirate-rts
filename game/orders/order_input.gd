@@ -8,7 +8,7 @@ signal order_given(order: Order)
 signal loading_requested(ship_ids: Array[int], port_id: int, screen_position: Vector2)
 
 ## Un clic à cette distance du milieu d'un navire le désigne.
-const PICK_RADIUS: float = 5.0
+const PICK_RADIUS: float = 6.0
 ## Vu de loin, un navire reste facile à viser : part de la hauteur visible.
 const PICK_SCREEN_SHARE: float = 0.03
 const PORT_PICK_RADIUS: float = 10.0
@@ -103,7 +103,9 @@ func _loading_port_at(point: Vector2) -> int:
 	if _is_pirate():
 		return 0
 	var can_load: bool = _selected_ids.any(
-		func(id: int) -> bool: return _view.ships.has(id) and not _view.ships[id].has_cargo
+		func(id: int) -> bool: return _view.ships.has(id) and (
+			_view.ships[id].has_room(_view.balance())
+		)
 	)
 	if not can_load:
 		return 0

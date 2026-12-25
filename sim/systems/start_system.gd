@@ -17,6 +17,7 @@ func setup(state: Match, config: MatchConfig) -> void:
 			)
 		if Faction.is_merchant(config.factions[index]) and not port.harvestable.is_empty():
 			port.stockpile[port.harvestable[0]] = state.balance.starting_stockpile
+		port.stockpile[Goods.WOOD] = state.balance.starting_wood
 		if state.balance.starting_reserve > 0:
 			for goods: int in Goods.ALL:
 				if Goods.can_obtain(config.factions[index], goods):
