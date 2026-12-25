@@ -8,10 +8,10 @@ const int MAX_SOURCES = 64;
 
 uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D fog_detail : filter_linear_mipmap, repeat_enable;
-uniform vec4 fog_color : source_color = vec4(0.02, 0.05, 0.1, 0.62);
+uniform vec4 fog_color : source_color = vec4(0.04, 0.15, 0.24, 0.5);
 // Avec Vulkan, la lumière est mélangée avant d'être ramenée aux couleurs de
 // l'écran : il faut un voile plus épais pour assombrir autant.
-uniform float vulkan_opacity = 0.84;
+uniform float vulkan_opacity = 0.66;
 uniform float edge = 5.0;
 // Position sur la carte et portée de vue de chaque navire et port du joueur.
 uniform vec3 sources[MAX_SOURCES];
