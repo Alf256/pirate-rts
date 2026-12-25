@@ -22,10 +22,11 @@ var _sites: Dictionary[int, Node3D] = {}
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
-@onready var _label: Label3D = $Label
-@onready var _stock: StockDisplay = $Stock
-@onready var _level_label: Label3D = $LevelLabel
-@onready var _build_label: Label3D = $BuildLabel
+@onready var _signs: Node3D = $Signs
+@onready var _label: Label3D = $Signs/Label
+@onready var _stock: StockDisplay = $Signs/Stock
+@onready var _level_label: Label3D = $Signs/LevelLabel
+@onready var _build_label: Label3D = $Signs/BuildLabel
 @onready var _ring: Node3D = $SelectionRing
 @onready var _cannon_ring: RangeRing = $CannonRing
 @onready var _repair_ring: RangeRing = $RepairRing
@@ -36,6 +37,11 @@ func _ready() -> void:
 	SignScale.follow(self, [_label, _stock, _level_label, _build_label], MODEL_HEIGHT)
 	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
+
+
+## Le menu du port, quand il est ouvert, dit déjà tout cela.
+func show_signs(is_shown: bool) -> void:
+	_signs.visible = is_shown
 
 
 ## Le danger d'un port ennemi se voit toujours ; les portées de ses propres
