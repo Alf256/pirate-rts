@@ -17,7 +17,6 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.TAVERN: &"build_tavern",
 	Building.MUSKETEERS_HALL: &"build_musketeers_hall",
 	Building.PRESIDIO: &"build_presidio",
-	Building.HIDEOUT: &"build_hideout",
 	Building.TRADING_POST: &"build_trading_post",
 	Building.ROYAL_ARSENAL: &"build_royal_arsenal",
 	Building.MINT: &"build_mint",

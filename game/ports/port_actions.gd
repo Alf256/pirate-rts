@@ -27,7 +27,6 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.TAVERN: &"upgrade_tavern",
 	Building.MUSKETEERS_HALL: &"upgrade_musketeers_hall",
 	Building.PRESIDIO: &"upgrade_presidio",
-	Building.HIDEOUT: &"upgrade_hideout",
 	Building.TRADING_POST: &"upgrade_trading_post",
 	Building.ROYAL_ARSENAL: &"upgrade_royal_arsenal",
 	Building.MINT: &"upgrade_mint",
@@ -47,7 +46,6 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.TAVERN: &"repair_tavern",
 	Building.MUSKETEERS_HALL: &"repair_musketeers_hall",
 	Building.PRESIDIO: &"repair_presidio",
-	Building.HIDEOUT: &"repair_hideout",
 	Building.TRADING_POST: &"repair_trading_post",
 	Building.ROYAL_ARSENAL: &"repair_royal_arsenal",
 	Building.MINT: &"repair_mint",
@@ -65,7 +63,6 @@ const OPENINGS: Dictionary[int, StringName] = {
 const SHORT_NAMES: Dictionary[int, String] = {
 	Building.MUSKETEERS_HALL: "Caserne",
 	Building.PRESIDIO: "Caserne",
-	Building.HIDEOUT: "Caserne",
 	Building.FUR_HOUSE: "Fourrures",
 	Building.TRADING_POST: "Comptoir",
 	Building.ROYAL_ARSENAL: "Arsenal",
@@ -390,7 +387,7 @@ func _describe_level(building: int, level: int) -> String:
 			return "La métropole paie chaque commande %d or de plus que ses cargaisons" % (
 				_balance.trading_post_profit[level - 1]
 			)
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
 			return BarracksMenu.describe(_balance, building, level)
 	return "%d places par ressource, %d unité%s de colons, tirs à %s dégâts" % [
 		_balance.stockpile_limit(level), level, "s" if level > 1 else "",
@@ -428,14 +425,10 @@ func _describe_unique(building: int, level: int) -> String:
 			return "1 or remplace %d ressources manquantes dans n'importe quel prix" % (
 				_balance.mint_gold_worth[level - 1]
 			)
-		Building.WRECKERS_LIGHT:
-			return "Les navires ennemis à moins de %d unités sont visibles et %d %% plus lents" % [
-				roundi(_balance.wreckers_light_range[level - 1]),
-				roundi(_balance.wreckers_light_slowdown * 100.0),
-			]
-	return "Un navire réparé ici aborde %d %% plus vite, jusqu'à sa prochaine prise" % roundi(
-		_balance.tavern_boarding_speed[level - 1] * 100.0
-	)
+	return "Les navires ennemis à moins de %d unités sont visibles et %d %% plus lents" % [
+		roundi(_balance.wreckers_light_range[level - 1]),
+		roundi(_balance.wreckers_light_slowdown * 100.0),
+	]
 
 
 func _describe_effect(building: int) -> String:

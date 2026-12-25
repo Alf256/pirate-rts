@@ -76,9 +76,6 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.PRESIDIO: {
 		Faction.SPANISH: preload("res://assets/models/building_presidio_spanish.glb"),
 	},
-	Building.HIDEOUT: {
-		Faction.PIRATE: preload("res://assets/models/building_tavern_pirate.glb"),
-	},
 }
 ## La première maison d'un port, puis la deuxième.
 const HOUSES: Dictionary[int, Array] = {
@@ -166,9 +163,6 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 	},
 	Building.PRESIDIO: {
 		Faction.SPANISH: preload("res://assets/models/site_presidio_spanish.glb"),
-	},
-	Building.HIDEOUT: {
-		Faction.PIRATE: preload("res://assets/models/site_tavern_pirate.glb"),
 	},
 }
 const HOUSE_SITES: Dictionary[int, Array] = {
@@ -271,7 +265,6 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.HOUSE: HOUSE_UPGRADES,
 	Building.MUSKETEERS_HALL: BARRACKS_UPGRADES,
 	Building.PRESIDIO: BARRACKS_UPGRADES,
-	Building.HIDEOUT: BARRACKS_UPGRADES,
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
 		preload("res://assets/models/upgrade_port_3.glb"),

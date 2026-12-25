@@ -129,7 +129,6 @@ var cloth_workshop_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1} 
 var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # Repère
 var fur_house_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
-var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2}  # Repère
 var royal_arsenal_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 var mint_cost: Dictionary[int, int] = {Goods.STONE: 3, Goods.GOLD: 2}  # Repère
 var wreckers_light_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
@@ -168,7 +167,7 @@ var trading_post_profit: Array[int] = [1, 2, 3]  # Repère après le niveau 1
 ## peut garder.
 var musketeers_hall_experience: Array[int] = [2, 3, 4]  # Repère après le niveau 1
 var presidio_refill_speed: Array[float] = [2.0, 2.5, 3.0]  # Repère après le niveau 1
-var hideout_free_recruits: Array[int] = [1, 2, 3]  # Repère après le niveau 1
+var tavern_free_recruits: Array[int] = [1, 2, 3]  # Repère après le niveau 1
 ## Commandes de la métropole : cargaisons demandées, attente avant la suivante, et temps
 ## que le navire marchand passe à quai.
 var commission_smallest: int = 2
@@ -638,8 +637,6 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return fur_house_cost
 		Building.MISSION:
 			return mission_cost
-		Building.TAVERN:
-			return tavern_cost
 		Building.ROYAL_ARSENAL:
 			return royal_arsenal_cost
 		Building.MINT:
@@ -648,7 +645,7 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return wreckers_light_cost
 		Building.TRADING_POST:
 			return trading_post_cost
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
 			return barracks_cost
 	return tower_cost
 
@@ -688,7 +685,7 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = house_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
 			costs = barracks_upgrade_cost
 	if building == Building.TRADING_POST or Building.UNIQUE.has(building):
 		costs = unique_upgrade_cost

@@ -10,7 +10,7 @@ var max_ports: int
 ## Joueur déconnecté, qui peut encore revenir.
 var is_absent: bool = false
 
-## Recrues gagnées à l'abordage, à prendre dans un repaire. Connues de lui seul.
+## Recrues gagnées à l'abordage, à prendre dans une taverne. Connues de lui seul.
 var free_recruits: int = 0
 
 # Reste chez l'hôte :
