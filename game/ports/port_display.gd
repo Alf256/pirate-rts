@@ -33,33 +33,40 @@ func show_view(view: PlayerView) -> void:
 			if port.owner_id == view.player_id:
 				_own_ids.append(port.id)
 		_nodes[port.id].show_level(port.level)
-		var settlers: Array[Settlers] = view.settlers_of(port.id)
-		_show_buildings(port, settlers)
-		if port.owner_id == view.player_id and not port.harvestable.is_empty():
-			_nodes[port.id].show_stockpile(
-				port, settlers, port.stockpile_limit(balance)
-			)
+		_show_buildings(port, view.settlers_of(port.id), balance)
 		if port.owner_id == view.player_id:
-			_nodes[port.id].show_construction(port)
+			_nodes[port.id].show_stockpile(port)
+			_show_construction(_nodes[port.id], port)
 
 
-func _show_buildings(port: Port, settlers: Array[Settlers]) -> void:
+func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) -> void:
 	var node: PortNode = _nodes[port.id]
 	for index: int in range(node.building_count(), port.buildings.size()):
 		var building: int = port.buildings[index]
 		var place: Vector2 = port.building_places[index]
 		node.add_building(building, place, building_yaw(_map, port.position, building, place))
-		ground_taken.emit(place, Balance.new().building_radius)
+		ground_taken.emit(place, balance.building_radius)
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
 	for unit: Settlers in settlers:
 		if unit.building != Building.NONE and not node.has_worksite(unit.id):
-			node.add_worksite(unit.id, unit.building_place, building_yaw(
+			node.add_worksite(unit.id, unit.building, unit.building_place, building_yaw(
 				_map, port.position, unit.building, unit.building_place
 			))
-			ground_taken.emit(unit.building_place, Balance.new().building_radius)
+			ground_taken.emit(unit.building_place, balance.building_radius)
 		elif unit.building == Building.NONE:
 			node.remove_worksite(unit.id)
+		if node.has_worksite(unit.id):
+			node.show_worksite(
+				unit.id, 1.0 - unit.building_time_left / balance.building_time
+			)
+
+
+func _show_construction(node: PortNode, port: Port) -> void:
+	var is_new: bool = node.slip() == null
+	node.show_construction(port)
+	if is_new and node.slip() != null:
+		ground_taken.emit(MapSpace.to_map(node.slip().global_position), ShipSlip.HALF_LENGTH)
 
 
 ## Orientation d'un bâtiment : celle de son port, sauf un chantier naval, tourné

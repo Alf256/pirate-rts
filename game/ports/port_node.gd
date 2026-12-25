@@ -1,7 +1,7 @@
 class_name PortNode
 extends Node3D
-## Port aux couleurs de sa civilisation. Son propriétaire y lit le
-## stock et le temps avant la prochaine cargaison.
+## Port aux couleurs de sa civilisation. Son propriétaire y lit la fin du navire en
+## construction ; le stock se lit dans `PortMenu`.
 
 ## Du sol au sommet de la plus haute tour, dans le jeu.
 const MODEL_HEIGHT: float = 8.4
@@ -17,14 +17,15 @@ var _models: Array[Node3D] = []
 var _model_levels: Array[int] = []
 var _port_level: int = 1
 var _ground: Callable
-## Chantier de chaque unité de colons qui bâtit.
+## Chantier de chaque unité de colons qui bâtit, et ce qu'elle bâtit.
 var _sites: Dictionary[int, Node3D] = {}
+var _site_buildings: Dictionary[int, int] = {}
+## Navire en construction, ou null.
+var _slip: ShipSlip
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
 @onready var _signs: Node3D = $Signs
-@onready var _label: Label3D = $Signs/Label
-@onready var _stock: StockDisplay = $Signs/Stock
 @onready var _level_label: Label3D = $Signs/LevelLabel
 @onready var _build_label: Label3D = $Signs/BuildLabel
 @onready var _ring: Node3D = $SelectionRing
@@ -34,7 +35,7 @@ var _sites: Dictionary[int, Node3D] = {}
 
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.PORT
-	SignScale.follow(self, [_label, _stock, _level_label, _build_label], MODEL_HEIGHT)
+	SignScale.follow(self, [_level_label, _build_label], MODEL_HEIGHT)
 	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 
@@ -98,10 +99,20 @@ func face(direction: Vector2, ground: Callable) -> void:
 	_ground = ground
 
 
-## Échafaudage de l'unité de colons `settlers_id`.
-func add_worksite(settlers_id: int, place: Vector2, yaw: float) -> void:
-	_sites[settlers_id] = FactionModels.create(FactionModels.BUILDING_SITE)
+## Chantier de l'unité de colons `settlers_id`.
+func add_worksite(settlers_id: int, building: int, place: Vector2, yaw: float) -> void:
+	# Une deuxième maison en chantier n'a pas la forme de la première.
+	var copy: int = _buildings.count(building) + _site_buildings.values().count(building)
+	_sites[settlers_id] = FactionModels.create(
+		FactionModels.building_site_scene(building, _faction, copy)
+	)
+	_site_buildings[settlers_id] = building
 	_add_to_town(_sites[settlers_id], place, yaw)
+
+
+## `progress` : part du travail déjà faite, de 0 à 1.
+func show_worksite(settlers_id: int, progress: float) -> void:
+	ConstructionStage.show_layers(_sites[settlers_id], ConstructionStage.of(progress))
 
 
 func has_worksite(settlers_id: int) -> bool:
@@ -112,6 +123,7 @@ func remove_worksite(settlers_id: int) -> void:
 	if _sites.has(settlers_id):
 		_sites[settlers_id].queue_free()
 		_sites.erase(settlers_id)
+		_site_buildings.erase(settlers_id)
 
 
 func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:
@@ -123,23 +135,13 @@ func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:
 	)
 
 
-func show_stockpile(port: Port, settlers: Array[Settlers], limit: int) -> void:
+## Des caisses sur le quai : une par cargaison en stock.
+func show_stockpile(port: Port) -> void:
 	var total: int = 0
 	for goods: int in port.stockpile:
 		total += port.stock_of(goods)
 	for index: int in _crates.size():
 		(_crates[index] as Node3D).visible = index < total
-	_stock.show_stock(port, limit)
-	var next: Settlers = null
-	for unit: Settlers in settlers:
-		if unit.is_travelling() and (next == null or unit.time_left < next.time_left):
-			next = unit
-	_label.text = "Stock plein"
-	if next != null:
-		_label.text = "%s dans %s" % [
-			GoodsNames.NAMES[next.trip_goods], Countdown.text(next.time_left)
-		]
-	_label.visible = true
 
 
 ## Comme pour les navires, le niveau 1 ne s'affiche pas.
@@ -153,6 +155,29 @@ func show_level(level: int) -> void:
 func show_construction(port: Port) -> void:
 	_build_label.visible = port.is_building()
 	_build_label.text = "Navire prêt dans %s" % Countdown.text(port.build_time_left)
+	if port.is_building():
+		if _slip == null:
+			_slip = ShipSlip.new()
+			add_child(_slip)
+			_slip.build(_faction)
+			_slip.settle(_body.rotation.y, _ground, _town_places())
+		_slip.show_progress(port.build_progress())
+	elif _slip != null:
+		_slip.queue_free()
+		_slip = null
+
+
+## Navire en construction, ou null.
+func slip() -> ShipSlip:
+	return _slip
+
+
+## Points de la carte occupés par les bâtiments et les chantiers.
+func _town_places() -> PackedVector2Array:
+	var places: PackedVector2Array = []
+	for model: Node3D in _models + _sites.values():
+		places.append(MapSpace.to_map(model.global_position))
+	return places
 
 
 func show_selected(is_selected: bool) -> void:

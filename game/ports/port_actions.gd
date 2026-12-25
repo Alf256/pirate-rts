@@ -87,7 +87,7 @@ func _refresh() -> void:
 	_actions.show_actions(actions)
 	_status.text = _describe(port, actions[0])
 	_progress.visible = port.is_building()
-	_progress.value = 1.0 - port.build_time_left / port.ship_build_time(_balance)
+	_progress.value = port.build_progress()
 
 
 func _ship_action(port: Port) -> BarAction:

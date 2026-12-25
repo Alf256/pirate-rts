@@ -9,7 +9,6 @@ func test_right_click_on_the_port_offers_goods_then_loads_the_chosen_one() -> vo
 	var ship: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
 	var port: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(2)
 	var menu: LoadingMenu = scene.get_node("Interface/LoadingMenu")
-	assert_str((port.get_node("Signs/Label") as Label3D).text).contains("Or").contains("4:00")
 	assert_bool((ship.get_node("Cargo") as Node3D).visible).is_false()
 	_click(ship, MOUSE_BUTTON_LEFT)
 	_click(port, MOUSE_BUTTON_RIGHT)

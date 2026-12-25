@@ -127,6 +127,29 @@ function slice(points, axis, low, high) {
   return points;
 }
 
+/** Coupe une forme sans index à cette hauteur. */
+function cutAbove(geometry, height) {
+  const names = Object.keys(geometry.attributes);
+  const sizes = names.map((name) => geometry.attributes[name].itemSize);
+  // La position d'abord : la hauteur est la deuxième valeur de chaque sommet.
+  const order = names.map((_, i) => i).sort((a, b) => (names[b] === 'position') - (names[a] === 'position'));
+  const vertex = (i) => order.flatMap((k) => (
+    Array.from({ length: sizes[k] }, (_, c) => geometry.attributes[names[k]].getComponent(i, c))));
+  const kept = [];
+  for (let i = 0; i < geometry.attributes.position.count; i += 3) {
+    const face = slice([vertex(i), vertex(i + 1), vertex(i + 2)], 1, -1e6, height);
+    for (let k = 1; k + 1 < face.length; k++) kept.push(face[0], face[k], face[k + 1]);
+  }
+  const cut = new THREE.BufferGeometry();
+  let start = 0;
+  for (const k of order) {
+    const end = start + sizes[k];
+    cut.setAttribute(names[k], new THREE.Float32BufferAttribute(kept.flatMap((point) => point.slice(start, end)), sizes[k]));
+    start = end;
+  }
+  return cut;
+}
+
 /** Assemble des pièces, réunies par matériau dans le modèle exporté. */
 export class Builder {
   constructor(seed = 11) {
@@ -135,6 +158,7 @@ export class Builder {
     this.random = random(seed);
     // Membre animé auquel appartiennent les pièces suivantes (voir people.js).
     this.limb = 0;
+    this.top = Infinity;
     this.marks = [];
     this.routes = 0;
   }
@@ -153,11 +177,20 @@ export class Builder {
     for (const point of points) this.mark(`walk_${kind}_${this.routes}`, ...point);
   }
 
+  /** Ne garde que ce que `draw` dessine sous cette hauteur du modèle. */
+  below(height, draw) {
+    this.top = height;
+    draw();
+    this.top = Infinity;
+  }
+
   /** Ajoute une pièce dont les coordonnées de texture sont déjà faites. */
   raw(material, geometry) {
-    const plain = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+    let plain = geometry.index ? geometry.toNonIndexed() : geometry.clone();
     if (!plain.attributes.normal) plain.computeVertexNormals();
     plain.applyMatrix4(this.matrix);
+    if (this.top < Infinity) plain = cutAbove(plain, this.top);
+    if (!plain.attributes.position.count) return;
     plain.userData.limb = this.limb;
     (this.parts[material] ??= []).push(plain);
   }
