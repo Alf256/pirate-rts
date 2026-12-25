@@ -95,13 +95,13 @@ func test_an_enemy_does_not_learn_what_was_paid() -> void:
 	assert_float(seen.repair_credit).is_equal(0.0)
 
 
-func test_no_tier_allows_more_than_four_ships() -> void:
-	assert_int(_balance.tiers[0].max_ships).is_equal(1)
+func test_the_fleet_grows_from_three_to_six_ships() -> void:
+	assert_int(_balance.tiers[0].max_ships).is_equal(3)
 	var previous: int = 0
 	for tier: Balance.Tier in _balance.tiers:
-		assert_int(tier.max_ships).is_between(previous, 4)
+		assert_int(tier.max_ships).is_between(previous, 6)
 		previous = tier.max_ships
-	assert_int(previous).is_equal(4)
+	assert_int(previous).is_equal(6)
 
 
 ## Sinon, un joueur qui n'a qu'un port neuf ne pourrait jamais payer.

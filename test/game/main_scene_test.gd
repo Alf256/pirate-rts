@@ -68,7 +68,7 @@ func test_right_click_without_selection_gives_no_order() -> void:
 func test_victory_shows_the_ranking_until_the_player_leaves() -> void:
 	await _host_alone()
 	var session: NetSession = _runner.find_child("NetSession", true, false)
-	session._host._simulation._state.add_score(1, 1000)
+	session._host._simulation._state.add_score(1, Balance.new().target_score)
 	await await_millis(300)
 	assert_str((_runner.find_child("Title", true, false) as Label).text).is_equal("Victoire !")
 	session.session_ended.emit("L'hôte a quitté la partie.")

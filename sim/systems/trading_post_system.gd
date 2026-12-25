@@ -3,13 +3,14 @@ extends GameSystem
 ## Le comptoir commercial propose une commande de la métropole. Une fois payée, un navire
 ## marchand vient d'Europe avec de l'or, le laisse au port, charge et repart. Personne ne
 ## le commande. S'il coule ou se fait prendre avant le port, la commande est remboursée ;
-## après, seul le chargement est perdu.
+## après, seul le chargement est perdu. Les points tombent quand il quitte le quai chargé.
 
 const ACCEPT: StringName = &"accept_commission"
 const DECLINE: StringName = &"decline_commission"
 ## Envoyés au propriétaire du port.
 const OFFERED: StringName = &"commission_offered"
 const DELIVERED: StringName = &"commission_delivered"
+const SHIPPED: StringName = &"commission_shipped"
 const LOST: StringName = &"commission_lost"
 
 ## Absorbe les arrondis du compte à rebours.
@@ -153,10 +154,22 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 			_head_for(ship, state.navigation.nearest_navigable(port.position))
 	elif ship.quay_time_left > TIME_MARGIN:
 		ship.quay_time_left -= delta
+		if ship.quay_time_left <= TIME_MARGIN:
+			_reward(state, ship)
 	elif VoyageSystem.is_at_europe_edge(state, ship):
 		state.ships.erase(ship.id)
 	elif not ship.has_destination:
 		_head_for(ship, VoyageSystem.europe_edge_point(state, ship.position.y))
+
+
+func _reward(state: Match, ship: Ship) -> void:
+	var points: int = state.balance.commission_points + state.balance.commission_extra_points * (
+		ship.hold.size() - state.balance.commission_smallest
+	)
+	state.add_score(ship.owner_id, points)
+	state.emit_event(MatchEvent.create(
+		SHIPPED, {"position": ship.position, "points": points}
+	), [ship.owner_id])
 
 
 func _head_for(ship: Ship, place: Vector2) -> void:
