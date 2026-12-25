@@ -5,7 +5,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
  * Corps humain de MakeHuman (CC0), mis en pose et mesuré pour qu'on l'habille. Repère
  * des personnages : un mètre de haut, l'avant vers +X, la gauche vers -Z.
  */
-const FOLDER = '/sources/human';
+const FOLDER = '/node_modules/ara3d-data/assets';
 const ARRAYS = { Uint8Array, Uint16Array, Uint32Array, Float32Array };
 
 async function unpack(name) {
