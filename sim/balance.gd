@@ -292,8 +292,24 @@ var europe_edge_width: float = 54.0  # Repère : largeur de la bande de départ
 
 # Soldats
 var soldiers_per_unit: int = 6  # Repère
-var max_soldiers: int = 2  # Repère : unités par joueur
+var max_soldiers: int = 3  # Repère : unités par joueur
 var soldiers_cost: Dictionary[int, int] = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}  # Repère
+## Unités spéciales : effectif, prix, et niveau de caserne qu'elles demandent.
+var special_unit_sizes: Dictionary[int, int] = {
+	SoldiersWeapon.CANNON: 4, SoldiersWeapon.PIKE: 6, SoldiersWeapon.POWDER_BARREL: 4,
+}  # Repère
+var special_unit_costs: Dictionary[int, Dictionary] = {
+	SoldiersWeapon.CANNON: _cost({Goods.FOOD: 2, Goods.STONE: 2, Goods.GUNPOWDER: 1}),
+	SoldiersWeapon.PIKE: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.STONE: 1}),
+	SoldiersWeapon.POWDER_BARREL: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
+}  # Repère
+var special_unit_level: int = 2
+## Baril des artificiers : mèche, dégâts sur le bâtiment, attente avant d'en poser un autre,
+## et distance où un défenseur l'éteint.
+var barrel_fuse_time: float = 3.0
+var barrel_damage: float = 45.0  # Repère
+var barrel_reload_time: float = 12.0  # Repère
+var barrel_snuff_range: float = 5.0  # Repère
 var soldiers_vision: float = 60.0  # Repère : à terre
 ## Combat à terre. Part d'ennemi abattu par soldat à chaque salve, et dégâts de chacun
 ## sur une coque.
@@ -315,6 +331,17 @@ var weapon_effects: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.SABRE: {
 		&"range": 0.23, &"reload": 0.5, &"hit": 0.9, &"building": 0.5, &"speed": 1.3,
 	},
+	# `close` : effet sur ce qui est tout près. `blade` : contre une épée ou un sabre.
+	# `wounds` : part des coups reçus.
+	SoldiersWeapon.CANNON: {
+		&"range": 1.6, &"reload": 2.0, &"hit": 3.0, &"close": 0.1, &"building": 10.0, &"ship": 8.0,
+		&"speed": 0.6,
+	},
+	SoldiersWeapon.PIKE: {
+		&"range": 0.23, &"reload": 0.5, &"hit": 0.5, &"blade": 2.0, &"wounds": 0.8, &"building": 0.5,
+		&"speed": 0.7,
+	},
+	SoldiersWeapon.POWDER_BARREL: {&"range": 0.23, &"reload": 0.5, &"hit": 0.8, &"speed": 1.4},
 }  # Repère
 var weapon_cost: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.MUSKET: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
@@ -324,6 +351,8 @@ var weapon_cost: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.LONG_RIFLE: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
 	SoldiersWeapon.SABRE: _cost({Goods.WOOD: 1, Goods.STONE: 1}),
 }  # Repère
+## Sous cette distance, un canon pointe mal.
+var cannon_close_range: float = 12.0  # Repère
 ## Expérience : un point par soldat abattu, davantage pour un bâtiment ou un navire
 ## achevé. Points à atteindre pour les niveaux 2 et 3, et force gagnée à chaque niveau.
 var soldiers_level_experience: Array[int] = [4, 10]  # Repère
@@ -464,9 +493,14 @@ func boarding_time_of(ship: Ship) -> float:
 
 
 ## Valeur que l'arme de cette unité multiplie : `range`, `reload`, `hit`, `ship`,
-## `building` ou `speed`.
+## `building`, `speed`, `close`, `blade` ou `wounds`.
 func weapon_factor(soldiers: Soldiers, stat: StringName) -> float:
 	return weapon_effects[soldiers.weapon].get(stat, 1.0)
+
+
+## Effectif complet de cette unité.
+func unit_size_of(soldiers: Soldiers) -> int:
+	return special_unit_sizes.get(soldiers.weapon, soldiers_per_unit)
 
 
 func soldiers_range_of(soldiers: Soldiers) -> float:

@@ -107,7 +107,7 @@ func _refresh() -> void:
 	_level.text = "Niveau %d" % port.building_levels[index]
 	_effect.text = describe(_view.balance(), port.buildings[index], port.building_levels[index])
 	_units.text = "%d unité%s à portée" % [near.size(), "s" if near.size() > 1 else ""]
-	var actions: Array[BarAction] = [_recruit_action(port)]
+	var actions: Array[BarAction] = [_recruit_action(port), _special_action(port)]
 	for weapon: int in SoldiersWeapon.of_faction(_view.players[_view.player_id].faction):
 		actions.append(_weapon_action(weapon, near))
 	actions.append(_refill_action(near))
@@ -161,6 +161,29 @@ func _recruit_action(port: Port) -> BarAction:
 	return action
 
 
+func _special_action(port: Port) -> BarAction:
+	var balance: Balance = _view.balance()
+	var weapon: int = SoldiersWeapon.special_of(_view.players[_view.player_id].faction)
+	var action := BarAction.create(
+		SoldiersSystem.RECRUIT_SPECIAL, Soldiers.SPECIAL_NAMES[weapon], WeaponChoice.ICONS[weapon],
+		"%d hommes. %s.\n%s" % [
+			balance.special_unit_sizes[weapon], WeaponChoice.USES[weapon],
+			WeaponChoice.describe(balance, weapon),
+		],
+		SoldiersSystem.recruit_special_order(port.id)
+	)
+	var count: int = SoldiersSystem.count_of(_view.soldiers, _view.player_id)
+	if not Barracks.trains_special(balance, port):
+		action.note = "niveau %d" % balance.special_unit_level
+		action.refusal = "Améliore cette caserne au niveau %d" % balance.special_unit_level
+	elif count >= balance.max_soldiers:
+		action.note = "%d/%d" % [count, balance.max_soldiers]
+		action.refusal = SoldiersSystem.full_text(balance)
+	else:
+		action.ask_price(balance.special_unit_costs[weapon], _view)
+	return action
+
+
 func _weapon_action(weapon: int, near: Array[Soldiers]) -> BarAction:
 	var taking: Array[Soldiers] = WeaponChoice.without(weapon, near)
 	var action: BarAction = WeaponChoice.action_for(weapon, taking, _view)
@@ -182,7 +205,7 @@ func _refill_action(near: Array[Soldiers]) -> BarAction:
 
 ## Une arme et des renforts valent pour toutes les unités à portée.
 func _on_order_given(order: Order) -> void:
-	if order.type == SoldiersSystem.RECRUIT:
+	if order.type in [SoldiersSystem.RECRUIT, SoldiersSystem.RECRUIT_SPECIAL]:
 		order_given.emit(order)
 	elif order.type == LandCombatSystem.REFILL:
 		for unit: Soldiers in SoldiersPanel.to_refill(_units_near(), _view):

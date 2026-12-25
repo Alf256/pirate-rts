@@ -29,6 +29,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if soldiers.is_aboard():
 		return "Ces soldats sont en mer : débarque-les d'abord"
 	var weapon: int = ORDERS.find_key(order.type)
+	if SoldiersWeapon.is_special(soldiers.weapon):
+		return "Cette unité garde son arme"
 	if weapon not in SoldiersWeapon.of_faction(state.players[player_id].faction):
 		return "Un autre camp est seul à porter cette arme"
 	if soldiers.weapon == weapon:

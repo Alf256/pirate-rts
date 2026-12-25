@@ -21,6 +21,8 @@ var wind := Wind.new()
 var wake_trails: Array[WakeTrail] = []
 ## Tirs longs en vol, là où le joueur voit.
 var shots: Dictionary[int, LongShot] = {}
+## Barils de poudre qu'il voit.
+var barrels: Dictionary[int, PowderBarrel] = {}
 ## Animaux restants des gisements de gibier que le joueur connaît, par leur rang sur la
 ## carte.
 var game_left: Dictionary[int, int] = {}
@@ -68,6 +70,9 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	for shot: LongShot in state.shots.values():
 		if FogOfWar.sees(state, p_player_id, shot.position):
 			view.shots[shot.id] = LongShot.from_dict(shot.to_dict())
+	for barrel: PowderBarrel in state.barrels.values():
+		if FogOfWar.sees(state, p_player_id, barrel.position):
+			view.barrels[barrel.id] = PowderBarrel.from_dict(barrel.to_dict())
 	view.game_left = HuntingSystem.seen_by(state, p_player_id)
 	for voyage: Voyage in state.voyages.values():
 		if voyage.ship.owner_id == p_player_id:
@@ -100,6 +105,9 @@ func to_dict() -> Dictionary:
 	var shots_data: Array[Dictionary] = []
 	for shot: LongShot in shots.values():
 		shots_data.append(shot.to_dict())
+	var barrels_data: Array[Dictionary] = []
+	for barrel: PowderBarrel in barrels.values():
+		barrels_data.append(barrel.to_dict())
 	var voyages_data: Array[Dictionary] = []
 	for voyage: Voyage in voyages.values():
 		voyages_data.append(voyage.to_dict())
@@ -119,6 +127,7 @@ func to_dict() -> Dictionary:
 		"wake_trails": WakeTrail.pack(wake_trails),
 		"shots": shots_data,
 		"game_left": game_left,
+		"barrels": barrels_data,
 		"voyages": voyages_data,
 	}
 
@@ -156,6 +165,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 		var shot: LongShot = LongShot.from_dict(shot_data)
 		view.shots[shot.id] = shot
 	view.game_left.assign(data["game_left"] as Dictionary)
+	for barrel_data: Dictionary in data["barrels"]:
+		var barrel: PowderBarrel = PowderBarrel.from_dict(barrel_data)
+		view.barrels[barrel.id] = barrel
 	for voyage_data: Dictionary in data["voyages"]:
 		var voyage: Voyage = Voyage.from_dict(voyage_data)
 		view.voyages[voyage.ship.id] = voyage

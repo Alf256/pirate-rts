@@ -59,9 +59,49 @@ func test_a_barracks_offers_the_unit_of_its_side_and_its_price() -> void:
 	button.pressed.emit()
 	assert_str(_client.orders[0].type).is_equal(SoldiersSystem.RECRUIT)
 	assert_int(_client.orders[0].target_id).is_equal(_port.id)
-	_state.add_soldiers(PLAYER_ID, Vector2(20, -14))
+	for _count: int in _state.balance.max_soldiers - 1:
+		_state.add_soldiers(PLAYER_ID, Vector2(20, -14))
 	_show()
 	assert_bool(_recruit_button().disabled).is_true()
+
+
+func test_a_better_barracks_offers_the_special_unit() -> void:
+	_port.stockpile = {Goods.FOOD: 2, Goods.WOOD: 1, Goods.STONE: 1}
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	_show()
+	var button: ActionButton = _barracks().button_for(SoldiersSystem.RECRUIT_SPECIAL)
+	assert_str((button.get_node("Content/Caption") as Label).text).is_equal("Piquiers")
+	assert_str(button.tooltip_text).contains("niveau 2")
+	assert_bool(button.disabled).is_true()
+	_port.building_levels[0] = 2
+	_show()
+	button = _barracks().button_for(SoldiersSystem.RECRUIT_SPECIAL)
+	assert_bool(button.disabled).is_false()
+	button.pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(SoldiersSystem.RECRUIT_SPECIAL)
+
+
+func test_special_units_carry_their_gear_and_a_barrel_counts_down() -> void:
+	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
+	for weapon: int in [SoldiersWeapon.CANNON, SoldiersWeapon.PIKE, SoldiersWeapon.POWDER_BARREL]:
+		var unit: Soldiers = _state.add_soldiers(PLAYER_ID, Vector2(20, -14), weapon)
+		_show()
+		assert_int(display.node_for(unit.id).standing_count()).is_equal(unit.count)
+		assert_str(display._labels[unit.id].text).is_equal(
+			"%d %s" % [unit.count, Soldiers.SPECIAL_NAMES[weapon].to_lower()]
+		)
+	var barrel := PowderBarrel.new()
+	barrel.id = 900
+	barrel.owner_id = ENEMY_ID
+	barrel.position = BARRACKS + Vector2(0, 3)
+	barrel.time_left = 2.4
+	_state.barrels[barrel.id] = barrel
+	_show()
+	var barrels: BarrelDisplay = _scene.get_node("BarrelDisplay")
+	assert_str((barrels.node_for(900).get_node("Countdown") as Label3D).text).is_equal("3 s")
+	_state.barrels.clear()
+	_show()
+	assert_object(barrels.node_for(900)).is_null()
 
 
 func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> void:

@@ -51,6 +51,9 @@ const MUZZLE_SMOKE: PackedScene = preload("res://game/soldiers/musket_smoke.tscn
 const MUZZLE_FLASH: PackedScene = preload("res://game/soldiers/musket_flash.tscn")
 ## Bouche des fusils du premier rang.
 const MUZZLE := Vector3(1.32, 0.78, 0.0)
+## Devant le groupe, et sur le dos de chaque homme.
+const CANNON_PLACE := Vector3(1.9, 0.0, 0.0)
+const BACK := Vector3(-0.32, 0.55, 0.0)
 
 var _target: Vector3
 var _facing: float = 0.0
@@ -82,6 +85,24 @@ func set_faction(faction: int) -> void:
 		mesh.set_instance_shader_parameter(&"rhythm", _figures.size() * RHYTHM_GAP)
 		_figures.append(figure)
 	model.free()
+
+
+## Ce que porte en plus une unité spéciale.
+func carry(weapon: int) -> void:
+	match weapon:
+		SoldiersWeapon.CANNON:
+			var cannon: Node3D = SoldiersGear.cannon()
+			cannon.position = CANNON_PLACE
+			_group.add_child(cannon)
+		SoldiersWeapon.PIKE:
+			for figure: Figure in _figures:
+				figure.mesh.add_child(SoldiersGear.pike())
+		SoldiersWeapon.POWDER_BARREL:
+			for figure: Figure in _figures:
+				var barrel: Node3D = SoldiersGear.barrel()
+				barrel.position = BACK
+				barrel.scale = Vector3.ONE * 0.6
+				figure.mesh.add_child(barrel)
 
 
 func show_place(place: Vector3) -> void:

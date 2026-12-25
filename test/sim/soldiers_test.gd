@@ -54,7 +54,7 @@ func test_a_player_recruits_only_in_its_own_port_and_up_to_the_limit() -> void:
 	).is_equal("Ce port n'est pas à vous")
 	for _unit_index: int in _balance.max_soldiers:
 		assert_str(_recruit(FRENCH_ID)).is_empty()
-	assert_str(_recruit(FRENCH_ID)).is_equal("2 unités de soldats au maximum")
+	assert_str(_recruit(FRENCH_ID)).is_equal("3 unités de soldats au maximum")
 
 
 func test_every_port_has_a_way_out_and_a_beach() -> void:
