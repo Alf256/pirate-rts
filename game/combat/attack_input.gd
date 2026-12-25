@@ -145,7 +145,7 @@ func _show_aims() -> void:
 		_aims[ship_id].show_shot(
 			from,
 			from.direction_to(point as Vector2),
-			LongShotSystem.range_for(_balance, _view.ships[ship_id].type, charge),
+			LongShotSystem.range_for(_balance, _view.ships[ship_id], charge),
 			charge >= _balance.long_shot_charge_time
 		)
 
@@ -172,7 +172,7 @@ func _is_enemy_near(ship_id: int) -> bool:
 	return _view.ships.values().any(func(other: Ship) -> bool:
 		return (
 			other.owner_id != _view.player_id
-			and other.position.distance_to(place) <= _balance.long_shot_max_range_of(_view.ships[ship_id].type)
+			and other.position.distance_to(place) <= _balance.long_shot_max_range_of(_view.ships[ship_id])
 		)
 	)
 
