@@ -85,6 +85,9 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	TownLife.animate(model, _faction, ModelScale.BUILDING)
 	LanternGlow.light(model, ModelScale.BUILDING)
 	NightLamp.hang(model)
+	if building == Building.TAVERN:
+		var roof: Vector3 = Perches.summit_of(FactionModels.building_scene(building, _faction, 0))
+		Mascot.perch_on(model, roof, ModelScale.BUILDING, 1)
 	_buildings.append(building)
 	_models.append(model)
 	_places.append(place)

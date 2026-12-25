@@ -134,6 +134,8 @@ func show_flagship(ship: Ship, faction: int) -> void:
 	if ship.is_flagship and not ship.is_raft and _pennant == null:
 		_pennant = FlagshipPennant.create(faction, FlagshipPennant.MASTS[ship.type])
 		_model.add_child(_pennant)
+		if faction == Faction.PIRATE:
+			Mascot.perch_on(_model, FlagshipPennant.MASTS[ship.type], ModelScale.SHIP, 0)
 
 
 func show_name(ship_name: String) -> void:

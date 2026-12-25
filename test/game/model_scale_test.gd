@@ -26,6 +26,7 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.4)
 	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.19)
 	_assert_size(_length(Shoal.MODEL, ModelScale.FISH), 2.1)
+	_assert_size(_length(Parrots.MODELS[0], ModelScale.PARROT), 3.0)
 	_assert_size(_length(Pod.MODEL, ModelScale.DOLPHIN), 2.5)
 	_assert_size(_length(Whale.MODEL, ModelScale.WHALE), 7.8)
 

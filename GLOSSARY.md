@@ -53,7 +53,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
-| Faune | `Wildlife` | Troupeaux des gisements de gibier, dont le nombre suit la partie, mouettes, baleines, dauphins et poissons, qui sont du décor |
+| Faune | `Wildlife` | Troupeaux des gisements de gibier, dont le nombre suit la partie, mouettes, aras, baleines, dauphins et poissons, qui sont du décor |
+| Volée d'aras | `Parrots` | Deux à six aras qui se posent ensemble dans les arbres et s'envolent quand on les dérange. Décor |
+| Ara apprivoisé | `Mascot` | Perroquet du navire amiral et de la taverne des pirates. Décor |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord |
 | Ressource | `Goods` | Donnée par les îles (`NATURAL`) : `WOOD` (bois), `FOOD` (nourriture), `STONE` (pierre), `GOLD` (or), `FURS` (fourrures), `SPICES` (épices) ; ou fabriquée au port : `RUM` (rhum), `CLOTH` (toile), `GUNPOWDER` (poudre noire). `EXPORTED` : celles que l'Europe achète |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |

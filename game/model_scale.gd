@@ -17,6 +17,8 @@ const DEER: float = 0.3
 const SHEEP: float = 0.2
 const BADGER: float = 0.14
 const GULL: float = 0.45
+## Plus grands que nature, pour se voir dans les cimes.
+const PARROT: float = 0.75
 ## Plus grands que nature, pour se voir au zoom de jeu.
 const WHALE: float = 0.62
 const DOLPHIN: float = 0.6

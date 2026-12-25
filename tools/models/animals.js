@@ -117,6 +117,63 @@ function gull() {
   ]);
 }
 
+const MACAWS = {
+  red: {
+    body: '#d8261c', belly: '#d8261c', face: '#f4ead9', coverts: '#d8261c', band: '#f2b41f', tips: '#1f5fb8',
+    tail: '#c81f1a', tailEdge: '#2a6cc4', crown: '#e0301f',
+  },
+  blue: {
+    body: '#1a78c8', belly: '#f4b21c', face: '#f4ead9', coverts: '#1f86d6', band: '#2a9adf', tips: '#16499a',
+    tail: '#1a64b8', tailEdge: '#f0b428', crown: '#4fae5a',
+  },
+  green: {
+    body: '#4f9f34', belly: '#74b83e', face: '#f0dccb', coverts: '#58a838', band: '#3f8f4a', tips: '#2a7fc0',
+    tail: '#b8402a', tailEdge: '#2f86c4', crown: '#d8362a',
+  },
+};
+
+/** Ara : longue queue, grandes ailes à trois couleurs. Elles s'étendent en Z, comme celles
+ *  de la mouette ; l'affichage les fait battre et les replie. */
+function macaw(colors) {
+  const parts = [
+    part(ball(0.62, 0.25, 0.23, 0.05, 0, 0, 2), colors.body, light(0.95, 0.5)),
+    part(ball(0.5, 0.2, 0.2, 0.1, -0.09, 0), colors.belly),
+    part(ball(0.27, 0.25, 0.22, 0.68, 0.14, 0, 2), colors.crown, light(0.95, 0.4)),
+    part(limb([0.86, 0.17, 0], [1.08, 0.05, 0], 0.13, 0.07, 6), '#2a2422'),
+    part(limb([1.07, 0.07, 0], [1.02, -0.12, 0], 0.075, 0.015, 5), '#2a2422'),
+    // Longues plumes de la queue, en éventail étroit.
+    part(blade([-0.42, 0.06, 0.1], [-1.95, 0, 0.1], [-2.1, 0, 0], [-1.95, 0, -0.1], [-0.42, 0.06, -0.1]), colors.tail),
+  ];
+  for (const side of [-1, 1]) {
+    parts.push(
+      part(ball(0.13, 0.12, 0.05, 0.78, 0.13, side * 0.18), colors.face),
+      part(ball(0.035, 0.035, 0.03, 0.8, 0.17, side * 0.225, 0), '#171412'),
+      part(blade([-0.42, 0.05, side * 0.1], [-1.35, -0.01, side * 0.24], [-1.7, -0.01, side * 0.12], [-0.6, 0.05, side * 0.04]), colors.tailEdge),
+      part(blade([0.4, 0.12, side * 0.15], [-0.18, 0.12, side * 0.15], [-0.2, 0.16, side * 0.8], [0.48, 0.17, side * 0.8]), colors.coverts),
+      part(blade([-0.18, 0.12, side * 0.15], [-0.42, 0.09, side * 0.2], [-0.46, 0.12, side * 0.85], [-0.2, 0.16, side * 0.8]), colors.band),
+      part(blade([0.48, 0.17, side * 0.8], [0.12, 0.15, side * 0.8], [0.0, 0.12, side * 1.35], [0.34, 0.14, side * 1.3]), colors.band),
+      part(blade([0.12, 0.15, side * 0.8], [-0.46, 0.12, side * 0.85], [-0.42, 0.08, side * 1.3], [0.0, 0.12, side * 1.35]), colors.tips),
+    );
+    // Rémiges écartées au bout de l'aile, comme des doigts.
+    for (let i = 0; i < 5; i++) {
+      const root = 0.32 - i * 0.16;
+      const reach = [1.86, 1.95, 1.9, 1.76, 1.58][i];
+      parts.push(part(blade(
+        [root, 0.13 - i * 0.01, side * 1.28], [root - 0.17, 0.12 - i * 0.01, side * 1.28],
+        [root - 0.26 - i * 0.05, 0.05, side * reach], [root - 0.14 - i * 0.04, 0.06, side * (reach + 0.03)],
+      ), colors.tips, () => 1.08 - i * 0.07));
+    }
+    // Petites couvertures sur le haut de l'aile.
+    for (let i = 0; i < 4; i++) {
+      const z = side * (0.24 + i * 0.16);
+      parts.push(part(blade(
+        [0.3, 0.165, z - side * 0.07], [0.3, 0.165, z + side * 0.07], [-0.12, 0.17, z + side * 0.05], [-0.12, 0.17, z - side * 0.05],
+      ), colors.coverts, () => 0.82));
+    }
+  }
+  return painted(parts);
+}
+
 function flukes(x, span, chord, color) {
   return [-1, 1].map((side) => part(
     blade([x + chord * 0.6, 0, 0], [x - chord * 0.35, 0, side * span], [x - chord, 0, side * span * 0.85], [x - chord * 0.35, 0, 0]),
@@ -166,4 +223,9 @@ function fish() {
   ]);
 }
 
-export const animals = { deer, sheep, badger, gull, dolphin, whale, fish };
+export const animals = {
+  deer, sheep, badger, gull, dolphin, whale, fish,
+  parrot_red: () => macaw(MACAWS.red),
+  parrot_blue: () => macaw(MACAWS.blue),
+  parrot_green: () => macaw(MACAWS.green),
+};

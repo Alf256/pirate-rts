@@ -132,10 +132,11 @@ func test_gulls_fly_above_the_ships() -> void:
 
 ## Rien de la partie n'entre dans le calcul : un navire caché ne change rien.
 func test_animals_depend_only_on_the_map_and_the_time() -> void:
+	var fresh: Wildlife = auto_free(_create())
 	var other: Wildlife = auto_free(_create())
-	assert_int(other.get_child_count()).is_equal(_wildlife.get_child_count())
+	assert_int(other.get_child_count()).is_equal(fresh.get_child_count())
 	for index: int in other.get_child_count():
-		var first: AnimalGroup = _wildlife.get_child(index)
+		var first: AnimalGroup = fresh.get_child(index)
 		var second: AnimalGroup = other.get_child(index)
 		assert_vector(second.position).is_equal(first.position)
 		for time: float in TIMES:
@@ -156,7 +157,7 @@ func _grain_of(animal: AnimalGroup) -> float:
 func _create() -> Wildlife:
 	var wildlife := Wildlife.new()
 	add_child(wildlife)
-	wildlife.show_wildlife(_map, _relief.ground_height)
+	wildlife.show_wildlife(_map, _relief.ground_height, _relief.felled)
 	return wildlife
 
 
