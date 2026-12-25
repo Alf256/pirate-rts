@@ -51,6 +51,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		port.build_time_left = 0.0
 		Cost.give_back(state.ports, port.build_payment)
 		port.build_payment = {}
+		RoadSystem.release(state, port, Building.SHIPYARD)
 		return
 	port.build_duration = port.ship_build_time(state.balance)
 	port.build_time_left = port.build_duration
@@ -58,6 +59,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	port.build_payment = Cost.take(
 		state.ports_of(player_id, port.id), _cost(state, player_id)
 	)
+	RoadSystem.send(state, port, Building.SHIPYARD, _cost(state, player_id))
 
 
 func _cost(state: Match, player_id: int) -> Dictionary[int, int]:
@@ -66,12 +68,13 @@ func _cost(state: Match, player_id: int) -> Dictionary[int, int]:
 
 func tick(state: Match, delta: float) -> void:
 	for port: Port in state.ports.values():
-		if not port.is_building():
+		if not port.is_building() or RoadSystem.is_awaited(state, port, Building.SHIPYARD):
 			continue
 		port.build_time_left -= delta
 		if port.build_time_left <= TIME_MARGIN:
 			port.build_time_left = 0.0
 			port.build_payment = {}
+			RoadSystem.release(state, port, Building.SHIPYARD)
 			var place: Vector2 = _launch_place(state, port)
 			state.add_ship(
 				port.owner_id, place, port.position.angle_to_point(place), ShipClass.SMALL

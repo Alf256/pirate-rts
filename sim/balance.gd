@@ -436,6 +436,9 @@ var settlers_per_unit: int = 4
 var settlers_flee_speed: float = 6.0  # Repère
 var settlers_shelter_time: float = 20.0  # Repère
 var settlers_return_time: float = 120.0  # Repère
+## Porteurs d'une route : vitesse, et temps avant qu'ils reviennent après une attaque.
+var porters_speed: float = 2.0  # Repère
+var porters_shelter_time: float = 60.0
 ## Une nouvelle alerte seulement après ce temps, ou à cette distance de la dernière.
 var alert_delay: float = 20.0  # Repère
 var alert_distance: float = 60.0  # Repère
@@ -501,6 +504,7 @@ static func trial() -> Balance:
 	balance.opening_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
+	balance.porters_shelter_time /= TRIAL_SPEED
 	balance.commission_delay /= TRIAL_SPEED
 	balance.trader_quay_time /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
