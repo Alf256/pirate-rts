@@ -59,13 +59,15 @@ func _refresh() -> void:
 
 
 func _show_details(ship: Ship) -> void:
-	_portrait.texture = Portraits.SHIPS[_view.players[ship.owner_id].faction]
+	_portrait.texture = Portraits.ship(ship.type, _view.players[ship.owner_id].faction)
 	_level.text = _describe_level(ship)
-	_hull.value = ship.hull / _balance.max_hull
-	_hull_text.text = "Coque %d/%d" % [ceili(ship.hull), int(_balance.max_hull)]
+	var max_hull: float = _balance.max_hull_of(ship.type)
+	_hull.value = ship.hull / max_hull
+	_hull_text.text = "Coque %d/%d" % [ceili(ship.hull), roundi(max_hull)]
 	var aboard: Dictionary[int, String] = {}
-	if ship.has_cargo:
-		aboard[ship.cargo] = GoodsNames.NAMES[ship.cargo]
+	for goods: int in ship.hold:
+		var count: int = ship.hold.count(goods)
+		aboard[goods] = GoodsNames.NAMES[goods] + (" ×%d" % count if count > 1 else "")
 	_hold.show_counts(aboard)
 	var lines: PackedStringArray = []
 	if not ship.has_cargo:
@@ -109,12 +111,12 @@ func _show_cards(ships: Array[Ship]) -> void:
 		var card: ShipCard = _cards.get_child(index)
 		card.visible = index < ships.size()
 		if card.visible:
-			card.show_ship(ships[index])
+			card.show_ship(ships[index], _balance)
 
 
 func _describe_level(ship: Ship) -> String:
 	if ship.level > _balance.ship_level_experience.size():
-		return "Niveau %d (maximum)" % ship.level
-	return "Niveau %d  ·  expérience %d/%d" % [
-		ship.level, ship.experience, _balance.ship_level_experience[ship.level - 1]
+		return "%s  ·  Niveau %d (maximum)" % [ShipType.NAMES[ship.type], ship.level]
+	return "%s  ·  Niveau %d  ·  expérience %d/%d" % [
+		ShipType.NAMES[ship.type], ship.level, ship.experience, _balance.ship_level_experience[ship.level - 1]
 	]

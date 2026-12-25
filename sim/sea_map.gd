@@ -95,6 +95,14 @@ func seaward(point: Vector2) -> Vector2:
 	return sum
 
 
+## Gisement de cette ressource à portée, ou null.
+func deposit_for(center: Vector2, reach: float, goods: int) -> Deposit:
+	for deposit: Deposit in deposits_within(center, reach):
+		if deposit.goods == goods:
+			return deposit
+	return null
+
+
 func deposits_within(center: Vector2, reach: float) -> Array[Deposit]:
 	return deposits.filter(
 		func(deposit: Deposit) -> bool: return deposit.position.distance_to(center) <= reach
@@ -123,11 +131,14 @@ func closest_coast_point(point: Vector2) -> Vector2:
 func _raise_island(index: int) -> Relief:
 	var outline: PackedVector2Array = islands[index]
 	var terraces: PackedVector2Array = []
+	var quarries: Array[Deposit] = []
 	for deposit: Deposit in deposits:
 		if is_inside(deposit.position, outline):
 			terraces.append(deposit.position)
+			if deposit.rock != Vector2.ZERO:
+				quarries.append(deposit)
 	return Relief.new(
 		outline, index, Relief.sea_around(bounds), terraces,
 		plains.filter(func(plain: Plain) -> bool: return is_inside(plain.position, outline)),
-		all_ports()
+		all_ports(), quarries
 	)

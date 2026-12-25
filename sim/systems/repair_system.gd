@@ -16,7 +16,7 @@ static func repair_order(ship_ids: Array[int]) -> Order:
 
 
 static func is_damaged(balance: Balance, ship: Ship) -> bool:
-	return ship.hull < balance.max_hull
+	return ship.hull < balance.max_hull_of(ship.type)
 
 
 func order_types() -> Array[StringName]:
@@ -89,7 +89,7 @@ func _repair_for_goods(state: Match, ship: Ship, port: Port, delta: float) -> vo
 
 
 func _mend(balance: Balance, ship: Ship, amount: float) -> void:
-	ship.hull = minf(ship.hull + amount, balance.max_hull)
+	ship.hull = minf(ship.hull + amount, balance.max_hull_of(ship.type))
 
 
 ## Le port le plus proche de ce navire s'il est à portée de réparation, ou null.

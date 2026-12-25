@@ -8,7 +8,7 @@ const PIRATE_PORT: Vector2 = Vector2(1000, 0)
 ## Deux bosquets de six arbres près du port français, et un hors de portée.
 const NORTH: Vector2 = Vector2(0, -20)
 const SOUTH: Vector2 = Vector2(0, 20)
-const FAR: Vector2 = Vector2(0, 90)
+const FAR: Vector2 = Vector2(0, 130)
 const GROVE_SIZE: int = 6
 
 var _balance: Balance
@@ -18,6 +18,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.starting_wood = 0
 	_balance.starting_stockpile = 0
 	_map = SeaMap.open_sea()
 	_map.deposits.append(Deposit.create(Goods.GOLD, FRENCH_PORT + Vector2(20, 0)))

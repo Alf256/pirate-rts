@@ -8,14 +8,14 @@ const SHIP: float = 2.0 / 3.0
 const GUN_SMOKE: float = 0.42
 const PORT: float = 0.7
 ## Maisons et autres bâtiments de la ville, camp d'un emplacement libre.
-const BUILDING: float = 0.45
-const DEPOSIT: float = 0.45
-const SETTLER: float = 0.18
-const DEER: float = 0.2
-const SHEEP: float = 0.13
-const BADGER: float = 0.09
-const GULL: float = 1.0 / 3.0
+const BUILDING: float = 0.7
+const DEPOSIT: float = 0.9
+const SETTLER: float = 0.27
+const DEER: float = 0.3
+const SHEEP: float = 0.2
+const BADGER: float = 0.14
+const GULL: float = 0.45
 ## Plus grands que nature, pour se voir au zoom de jeu.
-const WHALE: float = 0.52
-const DOLPHIN: float = 0.5
-const FISH: float = 0.6
+const WHALE: float = 0.62
+const DOLPHIN: float = 0.6
+const FISH: float = 0.7

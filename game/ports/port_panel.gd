@@ -1,8 +1,9 @@
 class_name PortPanel
 extends VBoxContainer
-## Port sélectionné par un clic gauche : son niveau et son stock.
+## Port sélectionné par un clic gauche : son niveau, son stock et son raffinage.
 
 signal selected(port_id: int)
+signal order_given(order: Order)
 
 const PICK_RADIUS: float = 10.0
 const ADJECTIVES: Dictionary[int, String] = {
@@ -20,6 +21,11 @@ var _port_id: int = 0
 @onready var _title: Label = %PortTitle
 @onready var _level: Label = %Level
 @onready var _stock: GoodsCounts = %Stock
+@onready var _refining: RefiningPanel = %RefiningPanel
+
+
+func _ready() -> void:
+	_refining.order_given.connect(order_given.emit)
 
 
 func show_view(view: PlayerView) -> void:
@@ -66,11 +72,10 @@ func _refresh() -> void:
 	for goods: int in port.offered_goods():
 		counts[goods] = "%d/%d" % [port.stock_of(goods), port.stockpile_limit(_balance)]
 	_stock.show_counts(counts)
+	_refining.show_port(port, _balance, faction)
 
 
 func _describe_level(port: Port) -> String:
-	if port.level > _balance.port_level_experience.size():
+	if port.level >= Balance.MAX_LEVEL:
 		return "Niveau %d (maximum)" % port.level
-	return "Niveau %d  ·  %d/%d" % [
-		port.level, port.experience, _balance.port_level_experience[port.level - 1]
-	]
+	return "Niveau %d sur %d" % [port.level, Balance.MAX_LEVEL]

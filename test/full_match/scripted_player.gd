@@ -35,7 +35,9 @@ func play() -> void:
 	var view: PlayerView = _view()
 	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
 	if not is_reckless:
-		_build(view)
+		_upgrade(view)
+		if _port_to_upgrade(_view()) == null:
+			_build(_view())
 	if is_merchant:
 		_assign_settlers()
 	for ship: Ship in view.own_ships():
@@ -65,7 +67,7 @@ func _play_pirate(ship: Ship) -> void:
 		return
 	if ship.is_repair_ordered or _repair(ship):
 		return
-	if ship.hull < _balance.max_hull * REPAIR_BELOW:
+	if ship.hull < _balance.max_hull_of(ship.type) * REPAIR_BELOW:
 		if not ship.has_destination:
 			_submit(MovementSystem.move_order([ship.id], _nearest_port(ship).position))
 		return
@@ -80,7 +82,7 @@ func _play_pirate(ship: Ship) -> void:
 
 ## Vrai si le navire part se faire réparer. Sinon il est solide, ou rien ne paie.
 func _repair(ship: Ship) -> bool:
-	if ship.hull >= _balance.max_hull * REPAIR_BELOW:
+	if ship.hull >= _balance.max_hull_of(ship.type) * REPAIR_BELOW:
 		return false
 	if not Cost.missing(_view().own_ports(), _balance.repair_cost).is_empty():
 		return false
@@ -93,18 +95,44 @@ func _build(view: PlayerView) -> void:
 			_submit(ConstructionSystem.build_order(port.id))
 
 
+## Port à améliorer maintenant, ou null. Un port de niveau 2 passe avant un troisième
+## navire : il loge des colons de plus. Le niveau 3 attend que la flotte soit pleine.
+func _port_to_upgrade(view: PlayerView) -> Port:
+	for port: Port in view.own_ports():
+		var is_early: bool = port.level == 1 and view.fleet_places_used() >= 3
+		if port.level >= Balance.MAX_LEVEL or not (is_early or not view.has_fleet_room()):
+			continue
+		if not UpgradeSystem.is_under_way(view.settlers_of(port.id), port.position):
+			return port
+	return null
+
+
+func _upgrade(view: PlayerView) -> void:
+	var port: Port = _port_to_upgrade(view)
+	if port == null or not _missing().is_empty():
+		return
+	for unit: Settlers in view.settlers_of(port.id):
+		if not unit.is_building():
+			_submit(UpgradeSystem.port_order(unit.id))
+			return
+
+
 ## Tant que la flotte a de la place, une unité sur deux récolte de quoi construire.
 ## Les autres travaillent pour l'exportation.
 func _assign_settlers() -> void:
 	var view: PlayerView = _view()
 	var lacking: Dictionary[int, int] = {}
-	if view.has_fleet_room():
+	if view.has_fleet_room() or _port_to_upgrade(view) != null:
 		lacking = _missing()
+	# Un seul nouveau chantier à la fois : le même bois ne paie pas deux fois.
+	var can_open: bool = Cost.missing(view.own_ports(), _balance.opening_cost).is_empty()
 	var index: int = 0
 	for unit: Settlers in view.settlers.values():
 		if unit.owner_id != _player_id:
 			continue
 		index += 1
+		if unit.is_building():
+			continue
 		var harvestable: Array[int] = view.ports[unit.port_id].harvestable
 		var wanted: Array[int] = harvestable.filter(Goods.is_exportable)
 		if index % 2 == 0 and not is_reckless:
@@ -115,15 +143,26 @@ func _assign_settlers() -> void:
 			needed.reverse()
 			if not needed.is_empty():
 				wanted = needed
-		if not wanted.is_empty() and unit.goods not in wanted:
-			_submit(HarvestSystem.assign_order(unit.id, wanted[0]))
+		if wanted.is_empty() or unit.goods in wanted:
+			continue
+		var goods: int = wanted[0]
+		if OpeningSystem.is_wild(view.ports[unit.port_id], goods):
+			if not can_open:
+				goods = Goods.WOOD
+			can_open = false
+		if unit.goods != goods and goods in harvestable:
+			_submit(HarvestSystem.assign_order(unit.id, goods))
 
 
+## Ce qui manque pour la prochaine dépense : un port à améliorer, sinon un navire.
 func _missing() -> Dictionary[int, int]:
 	var view: PlayerView = _view()
+	var cost: Dictionary[int, int] = _balance.ship_cost
+	var port: Port = _port_to_upgrade(view)
+	if port != null:
+		cost = _balance.upgrade_cost(Building.NONE, port.level)
 	return Cost.missing(
-		view.own_ports(),
-		Cost.for_faction(_balance.ship_cost, view.players[_player_id].faction)
+		view.own_ports(), Cost.for_faction(cost, view.players[_player_id].faction)
 	)
 
 

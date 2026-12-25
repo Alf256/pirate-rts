@@ -8,11 +8,32 @@ const LAND: PackedVector2Array = [
 
 func test_every_goods_has_its_own_look_and_name() -> void:
 	var names: Array[String] = []
-	assert_array(DepositNode.MODELS.keys()).not_contains([Goods.WOOD])
-	for goods: int in DepositNode.MODELS:
-		assert_int(DepositNode.MODELS.values().count(DepositNode.MODELS[goods])).is_equal(1)
+	var looks: Array[PackedScene] = []
+	looks.append_array(DepositNode.WILD_MODELS.values())
+	looks.append_array(DepositNode.OPENED_MODELS.values())
+	assert_array(DepositNode.WILD_MODELS.keys()).is_equal(DepositNode.OPENED_MODELS.keys())
+	assert_array(DepositNode.WILD_MODELS.keys()).not_contains([Goods.WOOD])
+	for goods: int in DepositNode.WILD_MODELS:
+		assert_int(looks.count(DepositNode.WILD_MODELS[goods])).is_equal(1)
+		assert_int(looks.count(DepositNode.OPENED_MODELS[goods])).is_equal(1)
 		assert_array(names).not_contains([GoodsNames.NAMES[goods]])
 		names.append(GoodsNames.NAMES[goods])
+
+
+## Le vrai sol cache le socle d'herbe des modèles, sur toute son étendue.
+func test_every_model_fits_the_flat_ground_and_hides_its_base() -> void:
+	var models: Array[PackedScene] = [DepositNode.WORKSITE_MODEL]
+	models.append_array(DepositNode.WILD_MODELS.values())
+	models.append_array(DepositNode.OPENED_MODELS.values())
+	for scene: PackedScene in models:
+		var model: Node3D = auto_free(scene.instantiate())
+		var box := AABB()
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			box = box.merge(part.get_aabb())
+		var half := Vector2(box.size.x, box.size.z) / 2.0 * ModelScale.DEPOSIT
+		assert_float(half.length()).is_less(Relief.TERRACE_RADIUS)
+		assert_float(maxf(half.x, half.y)).is_less(DepositNode.RING_RADIUS)
+		assert_float(box.position.y).is_less(-DepositNode.SINK)
 
 
 func test_only_the_selected_port_shows_its_deposits() -> void:
@@ -34,6 +55,31 @@ func test_only_the_selected_port_shows_its_deposits() -> void:
 	assert_bool(_is_marked(display, far)).is_false()
 	display.show_selected(0)
 	assert_bool(_is_marked(display, near)).is_false()
+
+
+func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
+	var balance := Balance.new()
+	var field := Deposit.create(Goods.FOOD, Vector2(balance.harvest_range - 1.0, 0))
+	var map := SeaMap.open_sea()
+	map.deposits = [field]
+	var simulation := Simulation.new(
+		MatchConfig.create([Faction.FRENCH], [Vector2.ZERO], 1000, map), balance
+	)
+	var display: DepositDisplay = auto_free(DepositDisplay.new())
+	add_child(display)
+	display.show_deposits(map, func(_point: Vector2) -> float: return 0.0)
+	display.show_view(simulation.view_for(1))
+	assert_int(display.node_for(field).state()).is_equal(DepositNode.WILD)
+	var unit: Settlers = simulation.view_for(1).settlers.values()[0]
+	assert_str(simulation.submit(1, HarvestSystem.assign_order(unit.id, Goods.FOOD))).is_empty()
+	while not (simulation.view_for(1).settlers[unit.id] as Settlers).is_working:
+		simulation.advance(1.0)
+	display.show_view(simulation.view_for(1))
+	assert_int(display.node_for(field).state()).is_equal(DepositNode.WORKSITE)
+	while simulation.view_for(1).own_ports()[0].opened.is_empty():
+		simulation.advance(1.0)
+	display.show_view(simulation.view_for(1))
+	assert_int(display.node_for(field).state()).is_equal(DepositNode.OPENED)
 
 
 func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:

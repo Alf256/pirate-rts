@@ -14,8 +14,7 @@ func test_the_level_shows_on_the_port_and_the_stock_limit_follows() -> void:
 	port.stockpile[Goods.GOLD] = limit
 	node.show_level(port.level)
 	assert_bool(label.visible).is_false()
-	while port.level < 3:
-		port.gain_experience(_balance)
+	port.level = 3
 	node.show_level(port.level)
 	node.show_stockpile(port, [], port.stockpile_limit(Balance.new()))
 	assert_bool(label.visible).is_true()
@@ -28,13 +27,12 @@ func test_the_level_shows_on_the_port_and_the_stock_limit_follows() -> void:
 	assert_int(shown).is_equal(limit)
 
 
-func test_the_panel_tells_what_is_missing_for_the_next_level() -> void:
+func test_the_panel_tells_the_level_and_the_last_one() -> void:
 	var panel: PortPanel = auto_free(preload("res://game/ports/port_panel.tscn").instantiate())
 	add_child(panel)
 	var port := Port.new()
 	port.id = 5
 	port.owner_id = 1
-	port.gain_experience(_balance)
 	var view := PlayerView.new()
 	view.player_id = 1
 	view.players[1] = Player.new()
@@ -42,8 +40,7 @@ func test_the_panel_tells_what_is_missing_for_the_next_level() -> void:
 	panel.show_view(view)
 	panel.select(5)
 	var level: Label = panel.get_node("%Level")
-	assert_str(level.text).contains("1/%d" % _balance.port_level_experience[0])
-	while port.level < 3:
-		port.gain_experience(_balance)
+	assert_str(level.text).is_equal("Niveau 1 sur 3")
+	port.level = 3
 	panel.show_view(view)
 	assert_str(level.text).contains("maximum")

@@ -8,6 +8,11 @@ const SHIPS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/ship_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/ship_pirate.glb"),
 }
+## Navires des autres camps, aux couleurs du pirate qui les a capturés.
+const CAPTURED_SHIPS: Dictionary[int, PackedScene] = {
+	ShipType.FRIGATE: preload("res://assets/models/ship_frigate_pirate.glb"),
+	ShipType.GALLEON: preload("res://assets/models/ship_galleon_pirate.glb"),
+}
 const PORTS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/port_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/port_french.glb"),
@@ -32,6 +37,24 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.FRENCH: preload("res://assets/models/building_tower_french.glb"),
 		Faction.SPANISH: preload("res://assets/models/building_tower_spanish.glb"),
 		Faction.PIRATE: preload("res://assets/models/building_tower_pirate.glb"),
+	},
+	Building.DISTILLERY: {
+		Faction.ENGLISH: preload("res://assets/models/building_distillery_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_distillery_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_distillery_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_distillery_pirate.glb"),
+	},
+	Building.CLOTH_WORKSHOP: {
+		Faction.ENGLISH: preload("res://assets/models/building_cloth_workshop_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_cloth_workshop_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_cloth_workshop_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_cloth_workshop_pirate.glb"),
+	},
+	Building.POWDER_MILL: {
+		Faction.ENGLISH: preload("res://assets/models/building_powder_mill_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_powder_mill_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_powder_mill_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_powder_mill_pirate.glb"),
 	},
 }
 ## La première maison d'un port, puis la deuxième.
@@ -66,6 +89,37 @@ const RESIDENTS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/residents_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/residents_pirate.glb"),
 }
+## Les mêmes pour la distillerie, l'atelier de toile et la poudrière.
+const REFINERY_UPGRADES: Array = [
+	preload("res://assets/models/upgrade_refinery_2.glb"),
+	preload("res://assets/models/upgrade_refinery_3.glb"),
+]
+## Détails ajoutés au modèle au niveau 2, puis 3. `Building.NONE` : le port.
+const UPGRADES: Dictionary[int, Array] = {
+	Building.DISTILLERY: REFINERY_UPGRADES,
+	Building.CLOTH_WORKSHOP: REFINERY_UPGRADES,
+	Building.POWDER_MILL: REFINERY_UPGRADES,
+	Building.WAREHOUSE: [
+		preload("res://assets/models/upgrade_warehouse_2.glb"),
+		preload("res://assets/models/upgrade_warehouse_3.glb"),
+	],
+	Building.SHIPYARD: [
+		preload("res://assets/models/upgrade_shipyard_2.glb"),
+		preload("res://assets/models/upgrade_shipyard_3.glb"),
+	],
+	Building.TOWER: [
+		preload("res://assets/models/upgrade_tower_2.glb"),
+		preload("res://assets/models/upgrade_tower_3.glb"),
+	],
+	Building.HOUSE: [
+		preload("res://assets/models/upgrade_house_2.glb"),
+		preload("res://assets/models/upgrade_house_3.glb"),
+	],
+	Building.NONE: [
+		preload("res://assets/models/upgrade_port_2.glb"),
+		preload("res://assets/models/upgrade_port_3.glb"),
+	],
+}
 const BUILDING_SITE: PackedScene = preload("res://assets/models/building_site.glb")
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
@@ -73,6 +127,8 @@ const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 const MATERIALS: Dictionary[String, Material] = {
 	"atlas": preload("res://assets/models/atlas.tres"),
 	"pinnace_english": preload("res://assets/models/pinnace_english.tres"),
+	"pinnace_french": preload("res://assets/models/pinnace_french.tres"),
+	"pinnace_pirate": preload("res://assets/models/pinnace_pirate.tres"),
 	"pinnace_rigging": preload("res://assets/models/pinnace_rigging.tres"),
 	"galleon_french": preload("res://assets/models/galleon_french.tres"),
 	"galleon_spanish": preload("res://assets/models/galleon_spanish.tres"),
@@ -86,6 +142,13 @@ const MATERIALS: Dictionary[String, Material] = {
 	"foliage": preload("res://assets/models/foliage.tres"),
 	"people": preload("res://assets/models/people.tres"),
 }
+
+
+## Seuls les pirates capturent : les autres ont toujours le type de leur camp.
+static func ship_scene(type: int, faction: int) -> PackedScene:
+	if type == ShipType.of_faction(faction):
+		return SHIPS[faction]
+	return CAPTURED_SHIPS[type]
 
 
 ## `copy` : 0 pour le premier exemplaire dans ce port.

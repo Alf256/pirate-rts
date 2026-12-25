@@ -9,7 +9,7 @@ var _hit_hull: float
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.same_ships()
 	_balance.port_cannon_damage = 0.0
 	_balance.port_repair_per_second = 0.0
 	_balance.ship_vision = 5000.0
@@ -53,7 +53,7 @@ func test_the_balls_take_time_and_hit_the_first_enemy_on_their_way() -> void:
 ## Le même tir, visé là où la cible sera si elle ne change rien.
 func test_a_ship_that_changes_course_dodges() -> void:
 	for dodges: bool in [false, true]:
-		var simulation: Simulation = _simulation(Vector2(35, -10))
+		var simulation: Simulation = _simulation(Vector2(15, -10))
 		simulation.submit(PIRATE_ID, MovementSystem.move_order([2], Vector2(500, -10)))
 		_charge(simulation)
 		simulation.advance(_balance.long_shot_charge_time)

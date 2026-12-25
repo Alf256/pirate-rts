@@ -28,6 +28,7 @@ func _start(goods: Array[int]) -> void:
 		),
 		_balance
 	)
+	TestMaps.open_everything(_simulation)
 
 
 func test_each_player_starts_with_one_port_and_only_merchants_have_stock() -> void:
@@ -89,7 +90,7 @@ func test_goods_for_the_port_and_missing_goods_are_refused_with_a_reason() -> vo
 	_harvest(Goods.WOOD)
 	_simulation.advance(_balance.harvest_time)
 	var port_id: int = _port_of(FRENCH_ID).id
-	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(1)
+	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_greater_equal(1)
 	for goods: int in [Goods.WOOD, Goods.STONE, Goods.FOOD, Goods.CLOTH, Goods.GUNPOWDER]:
 		_simulation._state.ports[port_id].add_goods(goods)
 		assert_str(_submit_load(FRENCH_ID, port_id, goods)).contains("ne s'exporte pas")
@@ -166,6 +167,7 @@ func test_every_start_can_load_on_the_real_map() -> void:
 			),
 			_balance
 		)
+		TestMaps.open_everything(_simulation)
 		var goods: int = _port_of(FRENCH_ID).harvestable.filter(Goods.is_exportable)[0]
 		_harvest(goods)
 		assert_str(_submit_load(FRENCH_ID, _port_of(FRENCH_ID).id, goods)).is_empty()

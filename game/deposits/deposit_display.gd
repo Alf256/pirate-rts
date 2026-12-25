@@ -1,6 +1,7 @@
 class_name DepositDisplay
 extends Node3D
-## Affiche les gisements de la carte et signale ceux du port sélectionné.
+## Affiche les gisements de la carte, leur exploitation une fois bâtie, et signale
+## ceux du port sélectionné.
 
 const DEPOSIT_SCENE: PackedScene = preload("res://game/deposits/deposit_node.tscn")
 
@@ -18,12 +19,23 @@ func show_deposits(map: SeaMap, ground: Callable) -> void:
 		var height: float = ground.call(deposit.position)
 		node.position = MapSpace.to_scene(deposit.position) + Vector3.UP * height
 		add_child(node)
-		node.show_goods(deposit.goods)
+		node.show_deposit(deposit)
 		_nodes[deposit] = node
 
 
 func show_view(view: PlayerView) -> void:
 	_ports = view.ports
+	var states: Dictionary[Deposit, int] = {}
+	for unit: Settlers in view.settlers.values():
+		var worked: Deposit = _deposit_at(unit.work_place) if unit.is_working else null
+		if worked != null:
+			states[worked] = DepositNode.WORKSITE
+	for port: Port in view.ports.values():
+		for goods: int in port.opened:
+			var opened: Deposit = _map.deposit_for(port.position, _harvest_range, goods)
+			states[opened] = DepositNode.OPENED
+	for deposit: Deposit in _nodes:
+		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
 
 
 ## 0 : aucun port sélectionné.
@@ -33,6 +45,13 @@ func show_selected(port_id: int) -> void:
 		in_range = _map.deposits_within(_ports[port_id].position, _harvest_range)
 	for deposit: Deposit in _nodes:
 		_nodes[deposit].show_in_range(deposit in in_range)
+
+
+func _deposit_at(place: Vector2) -> Deposit:
+	for deposit: Deposit in _nodes:
+		if deposit.position.is_equal_approx(place):
+			return deposit
+	return null
 
 
 func node_for(deposit: Deposit) -> DepositNode:

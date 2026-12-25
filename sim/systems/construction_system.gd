@@ -73,9 +73,6 @@ func tick(state: Match, delta: float) -> void:
 			port.build_payment = {}
 			var place: Vector2 = _launch_place(state, port)
 			state.add_ship(port.owner_id, place, port.position.angle_to_point(place))
-			# Les ports pirates ne produisent rien : ils apprennent en construisant.
-			if not Faction.is_merchant(state.players[port.owner_id].faction):
-				port.gain_experience(state.balance)
 
 
 ## En mer devant le port, à côté des navires déjà là s'il reste une place libre.
