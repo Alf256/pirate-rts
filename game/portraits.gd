@@ -78,6 +78,15 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.HIDEOUT: {Faction.PIRATE: preload("res://assets/hud/portraits/soldiers_pirate.jpg")},
 }
 
+## Ce que les colons bâtissent sur chaque gisement, le même pour tous les camps.
+const EXPLOITATIONS: Dictionary[int, Texture2D] = {
+	Goods.FOOD: preload("res://assets/hud/actions/field.png"),
+	Goods.STONE: preload("res://assets/hud/actions/quarry.png"),
+	Goods.SPICES: preload("res://assets/hud/actions/plantation.png"),
+	Goods.FURS: preload("res://assets/hud/actions/trappers.png"),
+	Goods.GOLD: preload("res://assets/hud/actions/mine.png"),
+}
+
 
 ## Un navire capturé garde l'image de son type.
 static func ship(type: int, faction: int) -> Texture2D:

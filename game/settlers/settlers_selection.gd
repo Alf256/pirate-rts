@@ -18,10 +18,8 @@ const MIN_RING_SCALE: float = 0.17
 ## Distance à l'écran, et sur la carte vue de près, où un clic désigne une unité.
 const CLICK_RADIUS: float = 24.0
 const PICK_RADIUS: float = 2.0
-## Distance à laquelle un clic désigne un gisement, puis part de la hauteur visible.
-const DEPOSIT_RADIUS: float = 9.0
-const DEPOSIT_SCREEN_SHARE: float = 0.03
-## De même pour un arbre, visé au milieu de son feuillage.
+## Distance à laquelle un clic désigne un arbre, visé au milieu de son feuillage, puis part
+## de la hauteur visible.
 const TREE_RADIUS: float = 2.5
 const TREE_SCREEN_SHARE: float = 0.02
 const TREE_MIDDLE: float = 1.9
@@ -147,7 +145,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if units.is_empty():
 		return
-	var deposit: Deposit = _deposit_under(click.position)
+	var deposit: Deposit = _deposits.deposit_under(click.position)
 	var tree: int = _tree_under(click.position) if deposit == null else Forest.NO_TREE
 	if deposit != null:
 		# L'ordre ne nomme qu'une ressource : un autre port en a peut-être un gisement à lui.
@@ -164,9 +162,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var sentence: String = "Tes colons vont %s"
 	if unit.is_travelling() and not unit.is_outbound:
 		sentence = "Après ce trajet, tes colons iront %s"
+	if deposit != null and OpeningSystem.is_needed(
+		_view.ports[unit.port_id], _view.settlers_of(unit.port_id), deposit.goods
+	):
+		sent.emit(OpeningSystem.explain(deposit.goods))
 	# L'hôte refuse ce qui est hors de portée, et dit pourquoi.
-	if deposit != null:
-		sent.emit(sentence % _errand(unit, deposit.goods))
+	elif deposit != null:
+		sent.emit(sentence % ("chercher : %s" % GoodsNames.NAMES[deposit.goods].to_lower()))
 		for sent_unit: Settlers in units:
 			order_given.emit(HarvestSystem.assign_order(sent_unit.id, deposit.goods))
 	elif tree != Forest.NO_TREE:
@@ -184,15 +186,6 @@ func _able_or_all(units: Array[Settlers], is_able: Callable) -> Array[Settlers]:
 		func(unit: Settlers) -> bool: return is_able.call(_view.ports[unit.port_id])
 	)
 	return units if able.is_empty() else able
-
-
-## Ce que ces colons vont faire au gisement.
-func _errand(unit: Settlers, goods: int) -> String:
-	if OpeningSystem.is_needed(
-		_view.ports[unit.port_id], _view.settlers_of(unit.port_id), goods
-	):
-		return "bâtir : %s" % Deposit.EXPLOITATIONS[goods].to_lower()
-	return "chercher : %s" % GoodsNames.NAMES[goods].to_lower()
 
 
 func _chosen() -> Array[Settlers]:
@@ -256,19 +249,4 @@ func _tree_under(pointer: Vector2) -> int:
 		if distance < closest:
 			closest = distance
 			found = tree
-	return found
-
-
-func _deposit_under(pointer: Vector2) -> Deposit:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	var origin: Vector3 = camera.project_ray_origin(pointer)
-	var direction: Vector3 = camera.project_ray_normal(pointer)
-	var closest: float = maxf(DEPOSIT_RADIUS, camera.size * DEPOSIT_SCREEN_SHARE)
-	var found: Deposit = null
-	for deposit: Deposit in _map.deposits:
-		var place: Vector3 = _deposits.node_for(deposit).global_position
-		var distance: float = (place - origin).cross(direction).length()
-		if distance < closest:
-			closest = distance
-			found = deposit
 	return found

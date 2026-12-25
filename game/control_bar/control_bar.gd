@@ -11,14 +11,14 @@ signal port_selected(port_id: int)
 signal port_opened(port_id: int)
 ## Le joueur doit choisir où ces colons bâtiront.
 signal place_wanted(building: int, settlers_id: int)
+## Le joueur doit choisir le gisement où ces colons bâtiront une exploitation.
+signal deposit_wanted(goods: int, settlers_id: int)
 ## 0 : aucune unité de colons choisie.
 signal settlers_chosen(settlers_id: int)
 
 const FADE_TIME: float = 0.2
-const SEND_HELP: String = "Clic droit sur une ressource : y envoyer ces colons"
-## Le prix ne s'écrit pas sur la carte.
-const OPENING_HELP: String = "\nLa première fois, ils y bâtissent : %s"
-const BUILD_HELP: String = "\nClic sur leur port : bâtir et améliorer"
+const SEND_HELP: String = "Clic droit sur un arbre ou une exploitation : y envoyer ces colons"
+const BUILD_HELP: String = "\nClic sur leur port : bâtir, exploiter une ressource, améliorer"
 
 var _view: PlayerView
 ## Vrai si le joueur a choisi le port lui-même, et pas seulement des colons.
@@ -47,6 +47,7 @@ func _ready() -> void:
 	_settlers_panel.chosen_changed.connect(_on_settlers_chosen)
 	_port_menu.order_given.connect(order_given.emit)
 	_port_menu.place_wanted.connect(place_wanted.emit)
+	_port_menu.deposit_wanted.connect(deposit_wanted.emit)
 	_barracks_menu.order_given.connect(order_given.emit)
 	_settlers_panel.order_given.connect(order_given.emit)
 	_ship_panel.order_given.connect(order_given.emit)
@@ -140,8 +141,6 @@ func _refresh_panel() -> void:
 		_settlers_zone.reparent(_zones, false)
 	_settlers_zone.visible = _settlers_panel.visible
 	_settlers_help.text = SEND_HELP
-	if _view != null:
-		_settlers_help.text += OPENING_HELP % Cost.text(_view.balance().opening_cost)
 	if not _is_port_open:
 		_settlers_help.text += BUILD_HELP
 	_soldiers_panel.show_help(not _ship_panel.visible)

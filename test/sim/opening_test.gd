@@ -40,7 +40,7 @@ func test_no_deposit_of_the_real_map_is_ready() -> void:
 
 
 func test_settlers_build_the_field_then_harvest_it() -> void:
-	assert_str(_assign(FRENCH_ID, Goods.FOOD)).is_empty()
+	assert_str(_open(FRENCH_ID, Goods.FOOD)).is_empty()
 	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(
 		_balance.starting_wood - _balance.opening_cost[Goods.WOOD]
 	)
@@ -62,10 +62,35 @@ func test_settlers_build_the_field_then_harvest_it() -> void:
 	assert_bool(_unit(FRENCH_ID).is_opening).is_false()
 
 
-func test_without_wood_the_order_says_what_to_build_and_what_is_missing() -> void:
+## Demande d'Alf : on choisit l'exploitation dans le menu du port, comme un bâtiment.
+func test_sending_settlers_to_a_wild_deposit_spends_nothing_and_says_what_to_build() -> void:
+	assert_str(_assign(FRENCH_ID, Goods.GOLD)).contains("mine").contains("menu du port")
+	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(_balance.starting_wood)
+	assert_int(_unit(FRENCH_ID).goods).is_equal(Goods.WOOD)
+	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
+
+
+func test_only_a_wild_deposit_in_reach_can_be_opened() -> void:
+	_state_port(FRENCH_ID).stockpile[Goods.WOOD] = 9
+	assert_str(_open(FRENCH_ID, Goods.FURS)).contains("pas de gisement")
+	assert_str(_open(FRENCH_ID, Goods.WOOD)).contains("arbres")
+	assert_str(_open(FRENCH_ID, Goods.RUM)).contains("se fabrique")
+	assert_str(_open(PIRATE_ID, Goods.GOLD)).contains("pirates")
+	assert_str(_simulation.submit(
+		PIRATE_ID, OpeningSystem.open_order(_unit(FRENCH_ID).id, Goods.FOOD)
+	)).contains("pas à vous")
+	assert_str(_open(FRENCH_ID, Goods.FOOD)).is_empty()
+	var second: Settlers = _simulation._state.add_settlers(_state_port(FRENCH_ID))
+	var order: Order = OpeningSystem.open_order(second.id, Goods.FOOD)
+	assert_str(_simulation.submit(FRENCH_ID, order)).contains("déjà en chantier")
+	_simulation.advance(_walk(FIELD) + _balance.opening_time + 2.0)
+	assert_str(_simulation.submit(FRENCH_ID, order)).contains("l'a déjà")
+	assert_int(_state_port(FRENCH_ID).stock_of(Goods.WOOD)).is_greater_equal(7)
+
+
+func test_without_wood_the_order_says_what_is_missing() -> void:
 	_state_port(FRENCH_ID).stockpile.clear()
-	var refusal: String = _assign(FRENCH_ID, Goods.GOLD)
-	assert_str(refusal).contains("Mine").contains("2 bois")
+	assert_str(_open(FRENCH_ID, Goods.GOLD)).contains("2 bois")
 	assert_int(_unit(FRENCH_ID).goods).is_equal(Goods.WOOD)
 	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
 
@@ -73,13 +98,13 @@ func test_without_wood_the_order_says_what_to_build_and_what_is_missing() -> voi
 func test_wood_from_the_trees_always_allows_another_one() -> void:
 	_state_port(FRENCH_ID).stockpile.clear()
 	_simulation.advance(_balance.harvest_time * 2.0)
-	assert_str(_assign(FRENCH_ID, Goods.GOLD)).is_empty()
+	assert_str(_open(FRENCH_ID, Goods.GOLD)).is_empty()
 
 
 func test_a_second_unit_waits_for_the_same_building_site_without_paying() -> void:
 	var second: Settlers = _simulation._state.add_settlers(_state_port(FRENCH_ID))
 	assert_int(second.goods).is_equal(Goods.WOOD)
-	_assign(FRENCH_ID, Goods.FOOD)
+	_open(FRENCH_ID, Goods.FOOD)
 	assert_str(
 		_simulation.submit(FRENCH_ID, HarvestSystem.assign_order(second.id, Goods.FOOD))
 	).is_empty()
@@ -91,13 +116,13 @@ func test_a_second_unit_waits_for_the_same_building_site_without_paying() -> voi
 
 func test_settlers_at_work_do_not_start_another_site() -> void:
 	_state_port(FRENCH_ID).stockpile[Goods.WOOD] = 9
-	_assign(FRENCH_ID, Goods.FOOD)
-	assert_str(_assign(FRENCH_ID, Goods.GOLD)).contains("travaillent déjà")
+	_open(FRENCH_ID, Goods.FOOD)
+	assert_str(_open(FRENCH_ID, Goods.GOLD)).contains("travaillent déjà")
 	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(7)
 
 
 func test_everyone_sees_what_is_built_but_not_the_orders() -> void:
-	_assign(FRENCH_ID, Goods.FOOD)
+	_open(FRENCH_ID, Goods.FOOD)
 	_simulation.advance(_walk(FIELD) + _balance.opening_time + 2.0)
 	var port_id: int = _port(FRENCH_ID).id
 	var seen: PlayerView = PlayerView.from_dict(_simulation.view_for(PIRATE_ID).to_dict())
@@ -110,7 +135,7 @@ func test_a_trial_match_starts_wild_too_with_shorter_works() -> void:
 	_create()
 	assert_array(_port(FRENCH_ID).opened).is_empty()
 	assert_float(_balance.opening_time).is_equal(Balance.new().opening_time / Balance.TRIAL_SPEED)
-	assert_str(_assign(FRENCH_ID, Goods.GOLD)).is_empty()
+	assert_str(_open(FRENCH_ID, Goods.GOLD)).is_empty()
 
 
 func _create() -> void:
@@ -127,6 +152,10 @@ func _create() -> void:
 
 func _walk(place: Vector2) -> float:
 	return place.length() / _balance.settlers_speed
+
+
+func _open(player_id: int, goods: int) -> String:
+	return _simulation.submit(player_id, OpeningSystem.open_order(_unit(player_id).id, goods))
 
 
 func _assign(player_id: int, goods: int) -> String:

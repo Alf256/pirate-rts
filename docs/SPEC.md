@@ -56,6 +56,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 ### Menu d'un port
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
+- Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Exploiter » (champ, carrière, plantation, trappeurs, mine) et « Améliorer » (améliorations et réparations). Il s'ouvre sur « Bâtir ».
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons et ce que fabriquent ses bâtiments.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
@@ -275,12 +276,13 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent bâtir l'exploitation avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.
-- Envoyer des colons sur un gisement sauvage lance le chantier, sans autre bouton : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. Les mêmes colons récoltent ensuite. Une deuxième unité envoyée au même endroit attend la fin du chantier sans rien payer.
+- Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. Les mêmes colons récoltent ensuite. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
+- Envoyer des colons sur un gisement sauvage ne dépense rien : un message dit quoi bâtir. Pendant le chantier, une autre unité peut y être envoyée ; elle attend la fin des travaux.
 - Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
 - Le premier port de chaque joueur commence avec 2 bois, de quoi bâtir une première exploitation. Le bois se récolte sans rien payer : personne ne reste bloqué.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
-- Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit dans la barre de commande, avec les colons.
+- Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Des aras rouges, bleus ou verts vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.

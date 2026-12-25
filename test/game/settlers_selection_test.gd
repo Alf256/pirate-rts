@@ -58,7 +58,19 @@ func test_a_click_on_settlers_shows_their_port_and_circles_them() -> void:
 	assert_int(_builder_of_a_warehouse()).is_equal(_units[1].id)
 
 
+## Les exploitations se bâtissent depuis le menu du port.
+func test_a_right_click_on_a_wild_deposit_only_says_what_to_build() -> void:
+	var said: Array[String] = []
+	(_scene.get_node("SettlersSelection") as SettlersSelection).sent.connect(said.append)
+	_click(_units[1].position, MOUSE_BUTTON_LEFT)
+	_click(FOOD_PLACE, MOUSE_BUTTON_RIGHT)
+	assert_array(_client.orders).is_empty()
+	assert_array(said).contains_exactly([OpeningSystem.explain(Goods.FOOD)])
+
+
 func test_a_right_click_on_a_deposit_sends_them_there() -> void:
+	(_state.ports.values()[0] as Port).opened.append(Goods.FOOD)
+	_show()
 	_click(FOOD_PLACE, MOUSE_BUTTON_RIGHT)
 	assert_array(_client.orders).is_empty()
 	_click(_units[1].position, MOUSE_BUTTON_LEFT)

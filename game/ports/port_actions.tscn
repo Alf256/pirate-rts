@@ -25,6 +25,50 @@ grow_vertical = 2
 mouse_filter = 0
 script = ExtResource("2")
 
+[node name="Groups" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -112.0
+offset_top = -20.0
+offset_right = 112.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Build" type="Button" parent="Groups"]
+layout_mode = 2
+tooltip_text = "Construire un navire ou un bâtiment"
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Bâtir"
+
+[node name="Harvest" type="Button" parent="Groups"]
+layout_mode = 2
+tooltip_text = "Exploiter une ressource : champ, carrière, plantation, trappeurs, mine"
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Exploiter"
+
+[node name="Upgrade" type="Button" parent="Groups"]
+layout_mode = 2
+tooltip_text = "Améliorer ou réparer le port et ses bâtiments"
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Améliorer"
+
 [node name="Status" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 1

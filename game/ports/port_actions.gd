@@ -1,11 +1,14 @@
 class_name PortActions
 extends Control
-## Ce que peut faire le port sélectionné : construire un navire et confier à
-## l'unité de colons choisie un bâtiment, dont le joueur désigne ensuite la place,
-## ou l'amélioration d'un bâtiment ou du port.
+## Ce que peut faire le port sélectionné, en trois groupes : construire un navire ou un
+## bâtiment, exploiter une ressource, améliorer ou réparer ce qui existe. L'unité de colons
+## choisie fait le travail ; le joueur désigne ensuite la place ou le gisement.
 
 signal order_given(order: Order)
 signal place_wanted(building: int, settlers_id: int)
+signal deposit_wanted(goods: int, settlers_id: int)
+
+enum Group { BUILD, HARVEST, UPGRADE }
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
@@ -42,6 +45,14 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.PRESIDIO: &"repair_presidio",
 	Building.HIDEOUT: &"repair_hideout",
 }
+## Un bouton par exploitation, du plus utile au départ au plus précieux.
+const OPENINGS: Dictionary[int, StringName] = {
+	Goods.FOOD: &"open_field",
+	Goods.STONE: &"open_quarry",
+	Goods.SPICES: &"open_plantation",
+	Goods.FURS: &"open_trappers_camp",
+	Goods.GOLD: &"open_mine",
+}
 const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
 
@@ -49,14 +60,21 @@ var _balance := Balance.new()
 var _view: PlayerView
 var _port_id: int = 0
 var _builder_id: int = 0
+var _group: int = Group.BUILD
+## Actions de chaque groupe.
+var _offers: Dictionary[int, Array] = {}
 
 @onready var _actions: ActionRing = %Actions
 @onready var _status: Label = %Status
 @onready var _progress: ProgressBar = %Progress
+## Dans l'ordre de `Group`.
+@onready var _tabs: Array[Node] = (%Groups as Control).get_children()
 
 
 func _ready() -> void:
 	_actions.order_given.connect(_on_order_given)
+	for group: int in _tabs.size():
+		(_tabs[group] as Button).pressed.connect(show_group.bind(group))
 
 
 func show_view(view: PlayerView) -> void:
@@ -67,6 +85,8 @@ func show_view(view: PlayerView) -> void:
 
 ## 0 : aucun port sélectionné.
 func show_selected(port_id: int) -> void:
+	if port_id != _port_id:
+		_group = Group.BUILD
 	_port_id = port_id
 	_refresh()
 
@@ -77,13 +97,25 @@ func set_builder(settlers_id: int) -> void:
 	_refresh()
 
 
+func show_group(group: int) -> void:
+	_group = group
+	_refresh()
+
+
+## Montre le groupe où se trouve cette action et renvoie son bouton, ou rien.
 func button_for(key: StringName) -> ActionButton:
-	return _actions.button_for(key)
+	for group: int in _offers:
+		if _offers[group].any(func(action: BarAction) -> bool: return action.key == key):
+			show_group(group)
+			return _actions.button_for(key)
+	return null
 
 
-## Un bâtiment attend que le joueur choisisse sa place.
+## Un bâtiment attend que le joueur choisisse sa place, une exploitation son gisement.
 func _on_order_given(order: Order) -> void:
-	if order.type in BuildingSystem.ORDERS.values():
+	if order.type == OpeningSystem.OPEN:
+		deposit_wanted.emit(order.goods, _builder_id)
+	elif order.type in BuildingSystem.ORDERS.values():
 		place_wanted.emit(BuildingSystem.ORDERS.find_key(order.type), _builder_id)
 	else:
 		order_given.emit(order)
@@ -94,10 +126,11 @@ func _refresh() -> void:
 	visible = port != null
 	if port == null:
 		return
-	var actions: Array[BarAction] = [
-		_cancel_action(port) if port.is_building() else _ship_action(port),
+	var ship: BarAction = _cancel_action(port) if port.is_building() else _ship_action(port)
+	var buildings: Array[BarAction] = [ship]
+	var upgrades: Array[BarAction] = [
+		_upgrade_action(port, Building.NONE, port.position, port.level),
 	]
-	actions.append(_upgrade_action(port, Building.NONE, port.position, port.level))
 	var offered: Array[int] = Building.of_faction(_view.players[port.owner_id].faction)
 	for building: int in port.buildings:
 		# Un port pris garde le bâtiment unique et la caserne de l'autre camp.
@@ -108,18 +141,60 @@ func _refresh() -> void:
 	for building: int in offered:
 		var index: int = _next_upgrade(port, building)
 		if index < 0 or port.buildings.count(building) < _balance.building_limit(building):
-			actions.append(_building_action(building, port))
+			buildings.append(_building_action(building, port))
 		var damaged: int = _most_damaged(port, building)
 		if damaged >= 0:
-			actions.append(_repair_action(port, damaged))
+			upgrades.append(_repair_action(port, damaged))
 		elif index >= 0:
-			actions.append(_upgrade_action(
+			upgrades.append(_upgrade_action(
 				port, building, port.building_places[index], port.building_levels[index]
 			))
-	_actions.show_actions(actions)
-	_status.text = _describe(port, actions[0])
+	_offers = {
+		Group.BUILD: buildings, Group.HARVEST: _opening_actions(port), Group.UPGRADE: upgrades,
+	}
+	_actions.show_actions(_offers[_group])
+	for group: int in _tabs.size():
+		(_tabs[group] as Button).set_pressed_no_signal(group == _group)
+	_status.text = _describe(port, ship)
 	_progress.visible = port.is_building()
 	_progress.value = port.build_progress()
+
+
+func _opening_actions(port: Port) -> Array[BarAction]:
+	var actions: Array[BarAction] = []
+	var faction: int = _view.players[port.owner_id].faction
+	for goods: int in OPENINGS:
+		if Goods.can_harvest(faction, goods):
+			actions.append(_opening_action(port, goods))
+	return actions
+
+
+func _opening_action(port: Port, goods: int) -> BarAction:
+	var action := BarAction.create(
+		OPENINGS[goods],
+		# Trop long pour un bouton : son infobulle le donne en entier.
+		"Trappeurs" if goods == Goods.FURS else Deposit.EXPLOITATIONS[goods],
+		Portraits.EXPLOITATIONS[goods],
+		"%s : les colons y récoltent %s\nTravail des colons : %s" % [
+			Deposit.EXPLOITATIONS[goods], GoodsNames.NAMES[goods].to_lower(),
+			Countdown.text(_balance.opening_time),
+		],
+		OpeningSystem.open_order(_builder_id, goods)
+	)
+	if goods not in port.harvestable:
+		action.note = "hors portée"
+		action.refusal = "Aucun gisement à portée de ce port"
+	elif not OpeningSystem.is_wild(port, goods):
+		action.note = "bâti"
+		action.refusal = "Ce port l'a déjà"
+	elif not OpeningSystem.is_needed(port, _view.settlers_of(port.id), goods):
+		action.note = "en chantier"
+		action.refusal = "Des colons y travaillent"
+	else:
+		action.ask_price(_balance.opening_cost, _view)
+		if _builder_id == 0:
+			action.refusal = NO_SETTLERS
+	return action
 
 
 func _ship_action(port: Port) -> BarAction:

@@ -1,8 +1,21 @@
 class_name OpeningSystem
 extends GameSystem
-## Un gisement est d'abord sauvage. Les colons envoyés y récolter bâtissent son
-## exploitation, contre des ressources, puis la récolte commence. Le bois n'en a
-## pas besoin : il vient des arbres.
+## Un gisement est d'abord sauvage. Le joueur fait bâtir son exploitation depuis le menu du
+## port, contre des ressources ; les mêmes colons y récoltent ensuite. Le bois n'en a pas
+## besoin : il vient des arbres.
+
+const OPEN: StringName = &"open_deposit"
+
+
+static func open_order(settlers_id: int, goods: int) -> Order:
+	var order: Order = Order.create(OPEN, [], Vector2.ZERO, settlers_id)
+	order.goods = goods
+	return order
+
+
+## Gisement où ce port peut bâtir cette exploitation, ou rien.
+static func site_of(map: SeaMap, port: Port, reach: float, goods: int) -> Deposit:
+	return map.deposit_for(port.position, reach, goods) if is_wild(port, goods) else null
 
 
 ## Vrai si récolter cette ressource demande d'abord de bâtir. `settlers` : ceux du port.
@@ -16,31 +29,46 @@ static func is_wild(port: Port, goods: int) -> bool:
 	return goods != Goods.WOOD and goods in port.harvestable and goods not in port.opened
 
 
-## Raison du refus d'envoyer ces colons récolter, ou "".
-static func rejection_to_open(state: Match, settlers: Settlers, goods: int) -> String:
+## Pourquoi on ne peut pas encore récolter cette ressource, et comment faire.
+static func explain(goods: int) -> String:
+	return "À bâtir d'abord : %s, dans le menu du port" % Deposit.EXPLOITATIONS[goods].to_lower()
+
+
+func order_types() -> Array[StringName]:
+	return [OPEN]
+
+
+func rejection_for(state: Match, player_id: int, order: Order) -> String:
+	var settlers: Settlers = state.settlers.get(order.target_id)
+	if settlers == null or settlers.owner_id != player_id:
+		return "Ces colons ne sont pas à vous"
 	var port: Port = state.ports[settlers.port_id]
-	if not is_needed(port, state.settlers_of(port), goods):
-		return ""
+	var absence: String = HarvestSystem.absence_of(port, state.players[player_id].faction, order.goods)
+	if not absence.is_empty():
+		return absence
+	if order.goods == Goods.WOOD:
+		return "Le bois vient des arbres : il n'y a rien à bâtir"
+	if not is_wild(port, order.goods):
+		return "Ce port l'a déjà"
+	if not is_needed(port, state.settlers_of(port), order.goods):
+		return "Cette exploitation est déjà en chantier"
 	if settlers.is_building():
 		return "Ces colons travaillent déjà"
 	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(settlers.owner_id), state.balance.opening_cost
+		state.ports_of(player_id), state.balance.opening_cost
 	)
-	if lacking.is_empty():
-		return ""
-	return "%s à bâtir : il manque %s" % [Deposit.EXPLOITATIONS[goods], Cost.text(lacking)]
+	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
 
 
-## Lance le chantier s'il en faut un. L'ordre a déjà été accepté.
-static func open(state: Match, settlers: Settlers, goods: int) -> void:
+func apply_order(state: Match, player_id: int, order: Order) -> void:
+	var settlers: Settlers = state.settlers[order.target_id]
 	var port: Port = state.ports[settlers.port_id]
-	if not is_needed(port, state.settlers_of(port), goods):
-		return
-	Cost.take(state.ports_of(settlers.owner_id, port.id), state.balance.opening_cost)
+	Cost.take(state.ports_of(player_id, port.id), state.balance.opening_cost)
+	settlers.change_goods(order.goods)
 	settlers.is_opening = true
-	settlers.opening_goods = goods
-	settlers.building_place = state.map.deposit_for(
-		port.position, state.balance.harvest_range, goods
+	settlers.opening_goods = order.goods
+	settlers.building_place = site_of(
+		state.map, port, state.balance.harvest_range, order.goods
 	).position
 	settlers.building_time_left = state.balance.opening_time
 

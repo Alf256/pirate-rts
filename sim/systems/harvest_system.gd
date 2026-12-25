@@ -24,21 +24,26 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var settlers: Settlers = state.settlers.get(order.target_id)
 	if settlers == null or settlers.owner_id != player_id:
 		return "Ces colons ne sont pas à vous"
-	if order.goods in state.ports[settlers.port_id].harvestable:
-		return OpeningSystem.rejection_to_open(state, settlers, order.goods)
-	if not Goods.is_natural(order.goods):
+	var port: Port = state.ports[settlers.port_id]
+	var absence: String = absence_of(port, state.players[player_id].faction, order.goods)
+	if absence.is_empty() and OpeningSystem.is_needed(port, state.settlers_of(port), order.goods):
+		return OpeningSystem.explain(order.goods)
+	return absence
+
+
+## Pourquoi ce port ne donne jamais cette ressource, ou "".
+static func absence_of(port: Port, faction: int, goods: int) -> String:
+	if goods in port.harvestable:
+		return ""
+	if not Goods.is_natural(goods):
 		return "Cette ressource se fabrique, elle ne se récolte pas"
-	if not Goods.can_harvest(state.players[player_id].faction, order.goods):
+	if not Goods.can_harvest(faction, goods):
 		return "Les pirates ne récoltent pas ce qui s'exporte : ils le volent"
 	return "Ce port n'a pas de gisement de cette ressource à portée"
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
-	var settlers: Settlers = state.settlers[order.target_id]
-	if settlers.goods != order.goods:
-		settlers.goods = order.goods
-		settlers.turn_back()
-	OpeningSystem.open(state, settlers, order.goods)
+	state.settlers[order.target_id].change_goods(order.goods)
 
 
 func tick(state: Match, delta: float) -> void:

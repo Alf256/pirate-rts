@@ -8,6 +8,8 @@ signal selected(port_id: int)
 signal order_given(order: Order)
 ## Le joueur doit choisir où ces colons bâtiront.
 signal place_wanted(building: int, settlers_id: int)
+## De même pour une exploitation.
+signal deposit_wanted(goods: int, settlers_id: int)
 
 const MARGIN: float = 8.0
 const FADE_TIME: float = 0.15
@@ -34,6 +36,7 @@ func _ready() -> void:
 	_panel.selected.connect(_on_port_selected)
 	_actions.order_given.connect(order_given.emit)
 	_actions.place_wanted.connect(place_wanted.emit)
+	_actions.deposit_wanted.connect(deposit_wanted.emit)
 	_refining.order_given.connect(order_given.emit)
 
 

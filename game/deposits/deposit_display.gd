@@ -3,11 +3,15 @@ extends Node3D
 ## Affiche les gisements de la carte, leur exploitation une fois bâtie, et signale
 ## ceux du port sélectionné.
 
+## Distance à laquelle un clic désigne un gisement, puis part de la hauteur visible.
+const CLICK_RADIUS: float = 9.0
+const CLICK_SCREEN_SHARE: float = 0.03
 const DEPOSIT_SCENE: PackedScene = preload("res://game/deposits/deposit_node.tscn")
 
 var _map: SeaMap
 var _ports: Dictionary[int, Port] = {}
 var _nodes: Dictionary[Deposit, DepositNode] = {}
+var _selected_port: int = 0
 var _harvest_range: float = Balance.new().harvest_range
 
 
@@ -47,11 +51,37 @@ func work_spot(place: Vector2) -> PackedVector2Array:
 
 ## 0 : aucun port sélectionné.
 func show_selected(port_id: int) -> void:
+	_selected_port = port_id
 	var in_range: Array[Deposit] = []
 	if _ports.has(port_id):
 		in_range = _map.deposits_within(_ports[port_id].position, _harvest_range)
 	for deposit: Deposit in _nodes:
 		_nodes[deposit].show_in_range(deposit in in_range)
+
+
+## Gisements où le joueur peut bâtir en ce moment : eux seuls restent entourés. Une liste
+## vide met fin au choix.
+func show_choices(choices: Array[Deposit]) -> void:
+	show_selected(_selected_port)
+	for deposit: Deposit in _nodes:
+		_nodes[deposit].show_choice(deposit in choices)
+		if not choices.is_empty():
+			_nodes[deposit].show_in_range(deposit in choices)
+
+
+## Gisement que désigne le pointeur, ou rien.
+func deposit_under(pointer: Vector2) -> Deposit:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var origin: Vector3 = camera.project_ray_origin(pointer)
+	var direction: Vector3 = camera.project_ray_normal(pointer)
+	var closest: float = maxf(CLICK_RADIUS, camera.size * CLICK_SCREEN_SHARE)
+	var found: Deposit = null
+	for deposit: Deposit in _nodes:
+		var distance: float = (_nodes[deposit].global_position - origin).cross(direction).length()
+		if distance < closest:
+			closest = distance
+			found = deposit
+	return found
 
 
 func _deposit_at(place: Vector2) -> Deposit:
