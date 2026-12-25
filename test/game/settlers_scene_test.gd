@@ -34,7 +34,7 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 	assert_bool(panel.visible).is_true()
 	var row: SettlersRow = panel.row_for(unit.id)
 	assert_bool(row.button_for(Goods.GOLD).button_pressed).is_true()
-	assert_bool(row.button_for(Goods.RUM).visible).is_false()
+	assert_bool(row.button_for(Goods.FURS).visible).is_false()
 	row.button_for(Goods.WOOD).pressed.emit()
 	await await_millis(200)
 	assert_bool(row.button_for(Goods.WOOD).button_pressed).is_true()

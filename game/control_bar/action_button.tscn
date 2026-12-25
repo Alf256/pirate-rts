@@ -34,11 +34,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Price" type="HBoxContainer" parent="Content"]
+[node name="Price" type="GridContainer" parent="Content"]
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_constants/separation = 3
-alignment = 1
+theme_override_constants/h_separation = 3
+theme_override_constants/v_separation = 0
+columns = 4
 script = ExtResource("2")
 icon_size = 13.0
 font_size = 11

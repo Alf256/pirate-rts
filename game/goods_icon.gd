@@ -7,6 +7,11 @@ const TEXTURES: Dictionary[int, Texture2D] = {
 	Goods.FURS: preload("res://assets/hud/furs.png"),
 	Goods.RUM: preload("res://assets/hud/rum.png"),
 	Goods.WOOD: preload("res://assets/hud/wood.png"),
+	Goods.SPICES: preload("res://assets/hud/spices.png"),
+	Goods.FOOD: preload("res://assets/hud/food.png"),
+	Goods.STONE: preload("res://assets/hud/stone.png"),
+	Goods.CLOTH: preload("res://assets/hud/cloth.png"),
+	Goods.GUNPOWDER: preload("res://assets/hud/gunpowder.png"),
 }
 
 

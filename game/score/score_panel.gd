@@ -35,7 +35,7 @@ func show_view(view: PlayerView) -> void:
 	var own: Player = view.players[view.player_id]
 	var totals: Dictionary[int, String] = {}
 	for goods: int in Goods.ALL:
-		if Goods.can_harvest(own.faction, goods):
+		if Goods.can_obtain(own.faction, goods):
 			totals[goods] = str(Cost.available(view.own_ports(), goods))
 	_totals.show_counts(totals)
 	_limits.text = "Navires %d/%d  ·  Ports %d/%d" % [

@@ -13,6 +13,8 @@ var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
 ## Visibles par tous, même à travers le brouillard.
 var storms: Dictionary[int, Storm] = {}
+## Tirs longs en vol, là où le joueur voit.
+var shots: Dictionary[int, LongShot] = {}
 ## Navires du joueur en Europe. Il ne voit pas ceux des autres.
 var voyages: Dictionary[int, Voyage] = {}
 
@@ -40,6 +42,9 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			view.settlers[unit.id] = Settlers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
 	for storm: Storm in state.storms.values():
 		view.storms[storm.id] = Storm.from_dict(storm.to_dict())
+	for shot: LongShot in state.shots.values():
+		if FogOfWar.sees(state, p_player_id, shot.position):
+			view.shots[shot.id] = LongShot.from_dict(shot.to_dict())
 	for voyage: Voyage in state.voyages.values():
 		if voyage.ship.owner_id == p_player_id:
 			view.voyages[voyage.ship.id] = Voyage.from_dict(voyage.to_dict())
@@ -65,6 +70,9 @@ func to_dict() -> Dictionary:
 	var storms_data: Array[Dictionary] = []
 	for storm: Storm in storms.values():
 		storms_data.append(storm.to_dict())
+	var shots_data: Array[Dictionary] = []
+	for shot: LongShot in shots.values():
+		shots_data.append(shot.to_dict())
 	var voyages_data: Array[Dictionary] = []
 	for voyage: Voyage in voyages.values():
 		voyages_data.append(voyage.to_dict())
@@ -79,6 +87,7 @@ func to_dict() -> Dictionary:
 		"port_sites": port_sites_data,
 		"settlers": settlers_data,
 		"storms": storms_data,
+		"shots": shots_data,
 		"voyages": voyages_data,
 	}
 
@@ -107,6 +116,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for storm_data: Dictionary in data["storms"]:
 		var storm: Storm = Storm.from_dict(storm_data)
 		view.storms[storm.id] = storm
+	for shot_data: Dictionary in data["shots"]:
+		var shot: LongShot = LongShot.from_dict(shot_data)
+		view.shots[shot.id] = shot
 	for voyage_data: Dictionary in data["voyages"]:
 		var voyage: Voyage = Voyage.from_dict(voyage_data)
 		view.voyages[voyage.ship.id] = voyage

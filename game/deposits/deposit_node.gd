@@ -4,7 +4,9 @@ extends Node3D
 ## sélectionné peut l'exploiter.
 
 const MODELS: Dictionary[int, PackedScene] = {
-	Goods.RUM: preload("res://assets/models/deposit_rum.glb"),
+	Goods.FOOD: preload("res://assets/models/deposit_food.glb"),
+	Goods.STONE: preload("res://assets/models/deposit_stone.glb"),
+	Goods.SPICES: preload("res://assets/models/deposit_spices.glb"),
 	Goods.GOLD: preload("res://assets/models/deposit_gold.glb"),
 	Goods.FURS: preload("res://assets/models/deposit_furs.glb"),
 }
