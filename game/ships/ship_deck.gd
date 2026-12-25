@@ -45,7 +45,7 @@ static func of(model: Node3D) -> ShipDeck:
 func _init(model: Node3D) -> void:
 	for post: Post in POST_NAMES.values():
 		_stations[post] = []
-	var drawing: MeshInstance3D = model.get_node("deck")
+	var drawing: MeshInstance3D = model.find_child("deck", true, false)
 	var arrays: Array = drawing.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var links: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -55,7 +55,7 @@ func _init(model: Node3D) -> void:
 	for index: int in range(0, links.size(), 2):
 		_graph.connect_points(links[index], links[index + 1])
 	_find_floors()
-	sailor_size = (model.get_node("sailor") as Node3D).scale.y
+	sailor_size = (model.find_child("sailor", true, false) as Node3D).scale.y
 	var ends: PackedVector3Array = []
 	for mark: Node3D in model.find_children("post_*", "Node3D", true, false):
 		var kind: String = mark.name.get_slice("_", 1)

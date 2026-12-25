@@ -73,7 +73,7 @@ static func board(model: Node3D, type: int, faction: int) -> ShipCrew:
 	var crew := ShipCrew.new()
 	crew.name = "Crew"
 	crew._deck = ShipDeck.of(model)
-	(model.get_node("deck") as Node3D).hide()
+	(model.find_child("deck", true, false) as Node3D).hide()
 	crew._enlist(CREW[type], faction)
 	model.add_child(crew)
 	return crew
@@ -120,7 +120,7 @@ func _enlist(count: int, faction: int) -> void:
 		var drawing := MultiMesh.new()
 		drawing.transform_format = MultiMesh.TRANSFORM_3D
 		drawing.use_custom_data = true
-		drawing.mesh = (model.get_node("sailor_%d" % look) as MeshInstance3D).mesh
+		drawing.mesh = (model.find_child("sailor_%d" % look, true, false) as MeshInstance3D).mesh
 		drawing.instance_count = ceili((_sailors.size() - look) / float(LOOKS))
 		_drawings.append(drawing)
 		var instance := MultiMeshInstance3D.new()
@@ -211,7 +211,9 @@ func _move_along_yard(sailor: Sailor, delta: float) -> void:
 func _choose(sailor: Sailor) -> void:
 	sailor.station = null
 	sailor.left = randf_range(TASK_TIME.x, TASK_TIME.y)
-	if _duty != Duty.RESTING and _take(sailor, ShipDeck.Post.HELM, Task.HELM):
+	# Celui qui quitte la barre la laisse à un autre.
+	var is_relieved: bool = sailor.task == Task.HELM
+	if _duty != Duty.RESTING and not is_relieved and _take(sailor, ShipDeck.Post.HELM, Task.HELM):
 		sailor.left = HELM_TIME
 		return
 	if _duty == Duty.FIGHT:
@@ -228,7 +230,7 @@ func _choose(sailor: Sailor) -> void:
 	if task == Task.HAUL or task == Task.LOOKOUT:
 		task = Task.BUCKET if _duty == Duty.STORM or _duty == Duty.FIGHT else Task.SCRUB
 	sailor.task = task
-	_send(sailor, _deck.random_point(sailor.point))
+	_send(sailor, _roomy_point(sailor))
 	if task == Task.SACK or task == Task.BUCKET:
 		# Le temps de poser sa charge, et il repart.
 		sailor.left = randf_range(0.4, 1.4)
@@ -256,6 +258,24 @@ func _is_taken(station: ShipDeck.Station) -> bool:
 
 func _distance(sailor: Sailor, station: ShipDeck.Station) -> float:
 	return _deck.position_of(station.point).distance_squared_to(sailor.place)
+
+
+## Un point au hasard, plutôt loin des autres marins.
+func _roomy_point(sailor: Sailor) -> int:
+	var best: int = sailor.point
+	var most: float = -1.0
+	for draw: int in 4:
+		var point: int = _deck.random_point(sailor.point)
+		var room: float = INF
+		for other: Sailor in _sailors:
+			if other != sailor and other.yard < 0:
+				room = minf(room, _deck.position_of(other.point).distance_squared_to(
+					_deck.position_of(point)
+				))
+		if room > most:
+			most = room
+			best = point
+	return best
 
 
 func _send(sailor: Sailor, point: int) -> void:

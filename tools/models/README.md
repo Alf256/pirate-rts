@@ -70,7 +70,9 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |
 | `props.js` | Objets posés dans les ports : caisses, canons, étals, barques… |
 | `yards.js` | Abords des maisons et des quais : clôtures, potagers, linge, bûches, poissons, filets, enseignes |
-| `people.js` | Colons, marins et habitants des ports ; chaque pièce porte le numéro du membre que `people.gdshader` anime |
+| `sailors.js` | Marins de chaque camp, avec tous les outils du bord, animés par `sailors.gdshader` |
+| `decks.js` | Tracé du pont d'un navire et postes de l'équipage, calculés sur la coque et rangés dans son modèle |
+| `people.js` | Colons et habitants des ports ; chaque pièce porte le numéro du membre que `people.gdshader` anime |
 | `soldiers.js` | Unités de soldats de chaque camp et leurs armes, montrées et animées par `soldiers.gdshader` |
 | `builder.js` | Assemblage des pièces et coordonnées de texture |
 | `occlusion.js` | Ombre des recoins, calculée d'avance dans UV2 |

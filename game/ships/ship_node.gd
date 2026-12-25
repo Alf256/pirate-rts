@@ -89,8 +89,8 @@ func set_look(type: int, faction: int) -> void:
 	_model = FactionModels.create(FactionModels.ship_scene(type, faction))
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
-	LanternGlow.light(_model, ModelScale.SHIP)
-	NightLamp.hang(_model)
+	LanternGlow.light(_model, ModelScale.SHIP, LanternGlow.SHIP_WIDTH)
+	NightLamp.sail(_model)
 	_fittings = ShipFittings.create(type, faction)
 	_model.add_child(_fittings)
 	_crew = ShipCrew.board(_model, type, faction)
