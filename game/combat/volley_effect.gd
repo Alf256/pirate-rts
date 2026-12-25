@@ -91,7 +91,7 @@ func _burst(scene: PackedScene, place: Vector3) -> void:
 	var burst: CPUParticles3D = scene.instantiate()
 	burst.position = place
 	burst.rotation.y = MapSpace.to_yaw(Vector2(_to.x - _from.x, _to.z - _from.z).angle())
-	burst.scale = Vector3.ONE * ModelScale.SHIP
+	burst.scale = Vector3.ONE * (ModelScale.GUN_SMOKE if scene == SMOKE_SCENE else ModelScale.SHIP)
 	add_child(burst)
 	burst.emitting = true
 

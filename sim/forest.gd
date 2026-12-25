@@ -11,7 +11,7 @@ const TILE: float = 60.0
 const SPACING: float = 1.75
 ## Laissé libre au départ : juste la place du port, puis du gisement. Les colons
 ## abattent le reste.
-const PORT_CLEARING: float = 4.5
+const PORT_CLEARING: float = 6.0
 const DEPOSIT_CLEARING: float = 5.0
 ## Un troupeau tourne autour de son gisement.
 const HERD_CLEARING: float = 8.5

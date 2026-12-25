@@ -109,7 +109,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 ### Gisements
 
 - Les gisements sont fixes, inépuisables et connus de tous dès le départ.
-- Un port exploite les gisements à moins de 60 unités, environ 14 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
+- Un port exploite les gisements à moins de 60 unités, environ 7 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Sélectionner un port montre les gisements à sa portée.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
@@ -118,8 +118,9 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 
 ### Îles et échelles
 
-- Une unité de carte vaut environ 10 mètres pour un navire. Les personnages, les animaux et les maisons sont volontairement plus grands que nature, environ 2 à 4 fois, pour rester lisibles.
-- La carte mesure 1 200 × 1 040 unités, soit 285 longueurs de navire d'ouest en est. La grande île du centre en fait 70 de long.
+- Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons.
+- Au zoom de départ, un navire se reconnaît sans zoomer.
+- La carte mesure 1 200 × 1 040 unités, soit 143 longueurs de navire d'ouest en est. La grande île du centre en fait 35 de long.
 - Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les armées elles-mêmes ne sont pas encore décidées.
 - Au départ, un joueur a un port, des colons et un navire. Aucune maison ni aucun bâtiment n'est offert : les colons bâtissent tout.
 - La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
@@ -136,9 +137,9 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 | Fromager, le plus grand arbre | hauteur moyenne | 3,8 |
 | Poisson | longueur | 1,8 |
 | Dauphin | longueur | 2,1 |
-| Navire | longueur | 4,2 |
 | Baleine | longueur | 6,4 |
-| Quai d'un port | longueur | 7,4 |
+| Navire | longueur | 8,4 |
+| Port, quai et ponton compris | longueur | 11,5 |
 | Plus petite île | largeur | 65 |
 
 ### Paysages
@@ -160,6 +161,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 ### Navires
 
 - Un seul type. Seul le niveau change la vitesse.
+- Un navire mesure 8,4 unités de long. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
+- Deux navires ne se traversent pas. Leurs coques se repoussent et glissent l'une contre l'autre, sans dégâts. Un groupe se range avec 18 unités entre deux navires.
 - Ordres de RTS : clic pour se déplacer ou attaquer.
 - Un navire porte au plus une cargaison et un explorateur.
 - Au chargement, le joueur choisit parmi les ressources qui s'exportent.

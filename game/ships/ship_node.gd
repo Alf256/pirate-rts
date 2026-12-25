@@ -12,11 +12,11 @@ class Sample:
 
 
 ## De l'eau au bout des mâts, dans le jeu.
-const MODEL_HEIGHT: float = 4.5
+const MODEL_HEIGHT: float = 9.0
 ## Bercé par la houle : roulis, tangage et montée, en radians et en unités de carte.
 const ROLL: float = 0.055
 const PITCH: float = 0.035
-const HEAVE: float = 0.05
+const HEAVE: float = 0.08
 
 var _samples: Array[Sample] = []
 var _goods := GoodsIcon.new(17.0, 6.0)
