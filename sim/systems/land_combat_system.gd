@@ -1,6 +1,6 @@
 class_name LandCombatSystem
 extends GameSystem
-## Les soldats à terre et à l'arrêt tirent seuls sur l'ennemi à portée. Le joueur
+## Les soldats à terre et à l'arrêt attaquent seuls l'ennemi à portée de leur arme. Le joueur
 ## choisit une cible, une position ou la retraite : en marche, ils ne tirent pas.
 ## Des colons touchés courent s'abriter dans leur port. Une unité se reconstitue près
 ## d'un port, contre de la nourriture.
@@ -68,9 +68,12 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Aucun ennemi ici"
 	if _can_hit(state, soldiers, foe):
 		return ""
-	var place: Vector2 = _place_to_hit(state, foe)
+	var place: Vector2 = _place_to_hit(state, soldiers, foe)
 	if place == LandNavigation.NOWHERE:
-		return "Ce navire est trop loin du rivage"
+		return (
+			"Une lame n'atteint pas un navire" if SoldiersWeapon.is_blade(soldiers.weapon)
+			else "Ce navire est trop loin du rivage"
+		)
 	if SoldiersSystem.route_to(state, soldiers, place).is_empty():
 		return "Aucun chemin à pied jusqu'à cet ennemi"
 	return ""
@@ -99,7 +102,7 @@ func tick(state: Match, delta: float) -> void:
 	# Tous tirent en même temps : deux unités peuvent tomber sous la même salve.
 	var shooters: Array[Soldiers] = []
 	var foes: Array[Foe] = []
-	var powers: Array[int] = []
+	var powers: Array[float] = []
 	for soldiers: Soldiers in state.soldiers.values():
 		soldiers.reload = maxf(soldiers.reload - delta, 0.0)
 		if soldiers.is_aboard():
@@ -113,7 +116,7 @@ func tick(state: Match, delta: float) -> void:
 		if foe != null:
 			shooters.append(soldiers)
 			foes.append(foe)
-			powers.append(soldiers.count)
+			powers.append(state.balance.soldiers_strength(soldiers))
 	var counts: Dictionary[int, int] = {}
 	for index: int in shooters.size():
 		_fire(state, shooters[index], foes[index], powers[index], counts)
@@ -141,9 +144,17 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 	)
 
 
+## Un bâtiment se touche dès son mur, sinon une lame ne l'atteindrait pas.
+static func _reach(state: Match, soldiers: Soldiers, foe: Foe) -> float:
+	var reach: float = state.balance.soldiers_range_of(soldiers)
+	if foe.kind == Kind.BUILDING and SoldiersWeapon.is_blade(soldiers.weapon):
+		reach += state.balance.building_radius
+	return reach
+
+
 static func _can_hit(state: Match, soldiers: Soldiers, foe: Foe) -> bool:
 	return (
-		soldiers.position.distance_to(foe.position) <= state.balance.soldiers_range
+		soldiers.position.distance_to(foe.position) <= _reach(state, soldiers, foe)
 		and LineOfFire.is_clear(state, soldiers.position, foe.position)
 	)
 
@@ -177,7 +188,7 @@ func _building_at(state: Match, player_id: int, place: Vector2) -> Foe:
 func _nearest_foe(state: Match, soldiers: Soldiers) -> Foe:
 	var in_range: Array[Foe] = foes_of(state, soldiers.owner_id).filter(
 		func(foe: Foe) -> bool:
-			return soldiers.position.distance_to(foe.position) <= state.balance.soldiers_range
+			return soldiers.position.distance_to(foe.position) <= _reach(state, soldiers, foe)
 	)
 	in_range.sort_custom(func(a: Foe, b: Foe) -> bool:
 		if (a.kind == Kind.SOLDIERS) != (b.kind == Kind.SOLDIERS):
@@ -212,7 +223,7 @@ func _follow_target(state: Match, soldiers: Soldiers) -> Foe:
 	if _can_hit(state, soldiers, foe):
 		soldiers.halt()
 		return foe
-	var place: Vector2 = _place_to_hit(state, foe)
+	var place: Vector2 = _place_to_hit(state, soldiers, foe)
 	if place == LandNavigation.NOWHERE:
 		soldiers.stop()
 	elif soldiers.has_destination:
@@ -228,32 +239,37 @@ func _follow_target(state: Match, soldiers: Soldiers) -> Foe:
 	return null
 
 
-## Un navire se vise depuis le rivage.
-func _place_to_hit(state: Match, foe: Foe) -> Vector2:
+## Un navire se vise depuis le rivage, mais pas avec une lame.
+func _place_to_hit(state: Match, soldiers: Soldiers, foe: Foe) -> Vector2:
 	var reach: float = SoldiersSystem.AIM_REACH
 	if foe.kind == Kind.SHIP:
-		reach = state.balance.soldiers_range
+		if SoldiersWeapon.is_blade(soldiers.weapon):
+			return LandNavigation.NOWHERE
+		reach = state.balance.soldiers_range_of(soldiers)
 	return state.land.nearest_walkable(foe.position, reach)
 
 
 ## `counts` retient l'effectif d'avant la salve de ceux qui sont touchés.
 func _fire(
-	state: Match, soldiers: Soldiers, foe: Foe, power: int, counts: Dictionary[int, int]
+	state: Match, soldiers: Soldiers, foe: Foe, power: float, counts: Dictionary[int, int]
 ) -> void:
-	soldiers.reload = state.balance.soldiers_reload_time
+	soldiers.reload = state.balance.soldiers_reload_time_of(soldiers)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"soldiers_id": soldiers.id,
 		"from": soldiers.position,
 		"to": foe.position,
 		"at_ship": foe.kind == Kind.SHIP,
+		"weapon": soldiers.weapon,
 	}), FogOfWar.witnesses(state, [soldiers.position, foe.position], [soldiers.owner_id]))
 	_alert(state, foe)
-	var hits: float = power * state.balance.soldiers_hit_share
+	var hits: float = power * state.balance.soldiers_hit_share * (
+		state.balance.weapon_factor(soldiers, &"hit")
+	)
 	match foe.kind:
 		Kind.SOLDIERS:
 			var unit: Soldiers = state.soldiers[foe.id]
 			counts.get_or_add(unit.id, unit.count)
-			_wound(unit, hits)
+			soldiers.gain_experience(state.balance, _wound(unit, hits))
 		Kind.SETTLERS:
 			var unit: Settlers = state.settlers[foe.id]
 			counts.get_or_add(unit.id, unit.count)
@@ -264,14 +280,23 @@ func _fire(
 			unit.end_trip()
 			unit.shelter_time = state.balance.settlers_shelter_time
 		Kind.SHIP:
-			state.ships[foe.id].take_shot(
-				state.balance, power * state.balance.soldiers_ship_damage, 0
-			)
+			var ship: Ship = state.ships[foe.id]
+			var was_afloat: bool = ship.hull > 0.0
+			ship.take_shot(state.balance, power * state.balance.soldiers_ship_damage * (
+				state.balance.weapon_factor(soldiers, &"ship")
+			), 0)
+			if was_afloat and ship.hull <= 0.0:
+				soldiers.gain_experience(state.balance, state.balance.soldiers_wreck_experience)
 		Kind.BUILDING:
+			var port: Port = state.ports[foe.id]
+			var was_standing: bool = port.building_at(foe.position) >= 0
 			BuildingRepairSystem.damage(
-				state, state.ports[foe.id], foe.position,
-				power * state.balance.soldiers_building_damage
+				state, port, foe.position, power * state.balance.soldiers_building_damage * (
+					state.balance.weapon_factor(soldiers, &"building")
+				)
 			)
+			if was_standing and port.building_at(foe.position) < 0:
+				soldiers.gain_experience(state.balance, state.balance.soldiers_wreck_experience)
 
 
 ## Un boulet touche des soldats à terre.
@@ -280,15 +305,18 @@ static func hit_by_cannon(state: Match, unit: Soldiers, hits: float) -> void:
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
 	_wound(unit, hits)
 	if unit.count == 0:
-		_announce_loss(state, Kind.SOLDIERS, unit.owner_id, unit.position, count)
+		_announce_loss(state, Kind.SOLDIERS, unit.owner_id, unit.position, count, unit.weapon)
 		state.soldiers.erase(unit.id)
 
 
-static func _wound(unit: Soldiers, hits: float) -> void:
+## Renvoie combien sont tombés.
+static func _wound(unit: Soldiers, hits: float) -> int:
+	var before: int = unit.count
 	unit.wounds += hits
 	var fallen: int = floori(unit.wounds + MARGIN)
 	unit.wounds -= fallen
 	unit.count = maxi(unit.count - fallen, 0)
+	return before - unit.count
 
 
 func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
@@ -300,7 +328,9 @@ func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
 		func(unit: Settlers) -> bool: return unit.count <= 0
 	)
 	for unit: Soldiers in lost_soldiers:
-		_announce_loss(state, Kind.SOLDIERS, unit.owner_id, unit.position, counts[unit.id])
+		_announce_loss(
+			state, Kind.SOLDIERS, unit.owner_id, unit.position, counts[unit.id], unit.weapon
+		)
 	for unit: Settlers in lost_settlers:
 		_announce_loss(state, Kind.SETTLERS, unit.owner_id, unit.position, counts[unit.id])
 	for unit: Soldiers in lost_soldiers:
@@ -311,7 +341,8 @@ func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
 
 
 static func _announce_loss(
-	state: Match, kind: Kind, owner_id: int, position: Vector2, count: int
+	state: Match, kind: Kind, owner_id: int, position: Vector2, count: int,
+	weapon: int = SoldiersWeapon.MUSKET
 ) -> void:
 	state.emit_event(MatchEvent.create(LOST, {
 		"kind": kind,
@@ -319,6 +350,7 @@ static func _announce_loss(
 		"faction": state.players[owner_id].faction,
 		"position": position,
 		"count": count,
+		"weapon": weapon,
 	}), FogOfWar.witnesses(state, [position], [owner_id]))
 
 

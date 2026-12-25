@@ -89,7 +89,7 @@ func tick(state: Match, delta: float) -> void:
 		if soldiers.is_aboard():
 			_travel(state, soldiers)
 		else:
-			_walk(state, soldiers, state.balance.soldiers_speed * delta)
+			_walk(state, soldiers, state.balance.soldiers_speed_of(soldiers) * delta)
 	for ship: Ship in state.ships.values():
 		if ship.is_landing and not ship.has_destination:
 			# Arrivé sans avoir pu débarquer.

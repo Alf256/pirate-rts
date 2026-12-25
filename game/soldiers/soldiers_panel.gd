@@ -1,7 +1,7 @@
 class_name SoldiersPanel
 extends HBoxContainer
-## Unités de soldats choisies : leur image, leur effectif, le bouton des renforts et ce
-## que fait le clic droit.
+## Unités de soldats choisies : leur image, leur effectif, leur arme et leur niveau, les
+## boutons des armes et des renforts, et ce que fait le clic droit.
 
 signal order_given(order: Order)
 
@@ -13,10 +13,12 @@ var _soldiers_ids: Array[int] = []
 @onready var _state: Label = %SoldiersState
 @onready var _help: Label = %SoldiersHelp
 @onready var _refill: ActionButton = %Refill
+@onready var _weapons: WeaponChoice = %Weapons
 
 
 func _ready() -> void:
 	_refill.pressed.connect(_ask_refill)
+	_weapons.order_given.connect(order_given.emit)
 
 
 func show_view(view: PlayerView) -> void:
@@ -47,6 +49,10 @@ func _refresh() -> void:
 	_name.text = Soldiers.NAMES[faction]
 	if units.size() > 1:
 		_name.text += "  ·  %d unités" % units.size()
+	else:
+		_name.text += "  ·  %s  ·  %s" % [
+			SoldiersWeapon.NAMES[units[0].weapon], _describe_level(units[0])
+		]
 	var count: int = 0
 	var doing: String = "à l'arrêt"
 	for unit: Soldiers in units:
@@ -69,7 +75,15 @@ func _refresh() -> void:
 	_state.text = "%d/%d soldats  ·  %s" % [
 		count, _view.balance().soldiers_per_unit * units.size(), doing
 	]
+	_weapons.show_units(units, _view)
 	_refill.show_action(_refill_action(units, faction))
+
+
+func _describe_level(unit: Soldiers) -> String:
+	var steps: Array[int] = _view.balance().soldiers_level_experience
+	if unit.level > steps.size():
+		return "Niveau %d (maximum)" % unit.level
+	return "Niveau %d, expérience %d/%d" % [unit.level, unit.experience, steps[unit.level - 1]]
 
 
 ## Le bouton vaut pour toutes les unités incomplètes.

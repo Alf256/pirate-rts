@@ -16,6 +16,12 @@ var owner_id: int
 var position: Vector2
 ## Soldats encore en vie. Visible par tous.
 var count: int
+## Arme portée, une valeur de `SoldiersWeapon`, et niveau, à partir de 1. Visibles par
+## tous.
+var weapon: int = SoldiersWeapon.MUSKET
+var level: int = 1
+## Connue du propriétaire seul.
+var experience: int = 0
 ## Navire qui les porte, ou 0 à terre. Visible par tous ceux qui voient ce navire.
 var ship_id: int = 0
 ## Là où ils vont. Connue du propriétaire seul.
@@ -64,6 +70,11 @@ func halt() -> void:
 	route.clear()
 
 
+func gain_experience(balance: Balance, points: int) -> void:
+	experience += points
+	level = Balance.level_for(experience, balance.soldiers_level_experience)
+
+
 ## « 6 mousquetaires »
 static func describe(p_count: int, faction: int) -> String:
 	var name: String = NAMES[faction].to_lower()
@@ -74,10 +85,11 @@ static func describe(p_count: int, faction: int) -> String:
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "position": position, "count": count,
-		"ship_id": ship_id,
+		"ship_id": ship_id, "weapon": weapon, "level": level,
 	}
 	if not for_owner:
 		return data
+	data["experience"] = experience
 	data["is_refilling"] = is_refilling
 	data["is_fighting"] = is_fighting or reload > 0.0
 	if has_destination:
@@ -96,6 +108,9 @@ static func from_dict(data: Dictionary) -> Soldiers:
 	soldiers.position = data["position"]
 	soldiers.count = data["count"]
 	soldiers.ship_id = data["ship_id"]
+	soldiers.weapon = data["weapon"]
+	soldiers.level = data["level"]
+	soldiers.experience = data.get("experience", 0)
 	soldiers.has_destination = data.has("destination")
 	if soldiers.has_destination:
 		soldiers.destination = data["destination"]

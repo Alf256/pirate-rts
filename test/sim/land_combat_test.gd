@@ -18,6 +18,8 @@ var _state: Match
 func before_test() -> void:
 	_balance = Balance.new()
 	_balance.storm_count = 0
+	for weapon: int in _balance.weapon_effects:
+		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.
 	var map := SeaMap.open_sea()
 	map.deposits.append(Deposit.create(Goods.GOLD, MINE))
 	_simulation = Simulation.new(MatchConfig.create(
