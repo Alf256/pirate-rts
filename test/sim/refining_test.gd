@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Raffinage. Le joueur 1 est français, le 2 pirate, loin l'un de l'autre.
+## Raffinage. Le joueur 1 est français, le 2 pirate, loin l'un de l'autre. Le trajet des
+## porteurs est testé à part : ici, il ne prend presque pas de temps.
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
@@ -55,7 +56,7 @@ func test_it_waits_for_room_and_starts_again_alone() -> void:
 	assert_int(_port(FRENCH_ID).stock_of(Goods.FOOD)).is_equal(0)
 
 
-## Une dépense pendant le travail prend les ressources : rien ne devient négatif.
+## Une dépense passe avant les ateliers qui n'ont pas commencé : rien ne devient négatif.
 func test_two_buildings_and_a_purchase_share_a_stock_that_never_goes_negative() -> void:
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.ship_cost = {Goods.WOOD: 2, Goods.FOOD: 1}
@@ -63,7 +64,6 @@ func test_two_buildings_and_a_purchase_share_a_stock_that_never_goes_negative() 
 	_equip(PIRATE_ID, Building.DISTILLERY, {Goods.FOOD: 3, Goods.WOOD: 2, Goods.STONE: 1})
 	for building: int in [Building.CLOTH_WORKSHOP, Building.POWDER_MILL]:
 		_state_port(PIRATE_ID).add_building(building, _port(PIRATE_ID).position - PLACE)
-	_simulation.advance(_balance.refining_time[0] / 2.0)
 	assert_str(
 		_simulation.submit(PIRATE_ID, ConstructionSystem.build_order(_port(PIRATE_ID).id))
 	).is_empty()
@@ -84,7 +84,9 @@ func test_the_player_pauses_and_resumes_it() -> void:
 	_simulation.advance(_balance.refining_time[0] / 2.0)
 	assert_str(_submit(FRENCH_ID, RefiningSystem.pause_order(port_id, Goods.RUM))).is_empty()
 	_simulation.advance(_balance.refining_time[0] * 2.0)
-	assert_int(_port(FRENCH_ID).stock_of(Goods.FOOD)).is_equal(2)
+	# Les ressources sont à l'atelier, le rhum attend.
+	assert_int(_port(FRENCH_ID).stock_of(Goods.FOOD)).is_equal(0)
+	assert_int(_port(FRENCH_ID).stock_of(Goods.RUM)).is_equal(0)
 	assert_array(_port(FRENCH_ID).paused_products).contains_exactly([Goods.RUM])
 	assert_str(_submit(FRENCH_ID, RefiningSystem.resume_order(port_id, Goods.RUM))).is_empty()
 	# Il reprend où il en était.
@@ -152,6 +154,7 @@ func test_a_trial_match_refines_three_times_faster() -> void:
 
 func _create(balance: Balance) -> void:
 	_balance = balance
+	_balance.porters_speed = 1000.0
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(-600, 0), Vector2(600, 900)],
 		1000, SeaMap.open_sea(), [Vector2.ZERO, Vector2(1000, 0)]
