@@ -70,6 +70,13 @@ var is_protected: bool = false
 ## disparaître. Visibles par tous.
 var is_flagship: bool = false
 var is_raft: bool = false
+## Navire marchand : la métropole l'envoie chercher une commande. Son propriétaire ne le
+## commande pas et ne le compte pas dans sa flotte. Visible par tous.
+var is_trader: bool = false
+## Port où il apporte son or, ou 0 sur le chemin du retour, et temps qu'il passe encore à
+## quai. Connus de l'hôte seul.
+var trade_port_id: int = 0
+var quay_time_left: float = 0.0
 ## Avancement de la reconstruction du radeau, de 0 à 1, et vrai si elle est payée.
 ## Connus du propriétaire seul.
 var rebuild_progress: float = 0.0
@@ -188,6 +195,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"is_protected": is_protected,
 		"is_flagship": is_flagship,
 		"is_raft": is_raft,
+		"is_trader": is_trader,
 	}
 	if for_owner:
 		data["experience"] = experience
@@ -245,6 +253,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.is_protected = data["is_protected"]
 	ship.is_flagship = data["is_flagship"]
 	ship.is_raft = data["is_raft"]
+	ship.is_trader = data["is_trader"]
 	ship.rebuild_progress = data.get("rebuild_progress", 0.0)
 	ship.is_rebuild_paid = data.get("is_rebuild_paid", false)
 	ship.has_destination = data.has("destination")

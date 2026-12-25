@@ -1,7 +1,8 @@
 class_name PortMenu
 extends Control
 ## Menu en cercle autour du port sélectionné : ses constructions et ses améliorations
-## sur le cercle, son niveau et son stock au centre, ses colons et son raffinage à côté.
+## sur le cercle, son niveau et son stock au centre, ses colons, son raffinage et les
+## commandes de la métropole à côté.
 ## Il suit le port quand la carte bouge, sans jamais sortir de l'écran.
 
 signal selected(port_id: int)
@@ -27,6 +28,7 @@ var _port_id: int = 0
 @onready var _panel: PortPanel = %PortPanel
 @onready var _actions: PortActions = %PortActions
 @onready var _refining: RefiningPanel = %RefiningPanel
+@onready var _commission: CommissionPanel = %CommissionPanel
 @onready var _wheel: Control = %Wheel
 @onready var _side: PanelContainer = %Side
 @onready var _side_lines: VBoxContainer = %SideLines
@@ -38,13 +40,14 @@ func _ready() -> void:
 	_actions.place_wanted.connect(place_wanted.emit)
 	_actions.deposit_wanted.connect(deposit_wanted.emit)
 	_refining.order_given.connect(order_given.emit)
+	_commission.order_given.connect(order_given.emit)
 
 
 func show_view(view: PlayerView) -> void:
 	_view = view
 	_panel.show_view(view)
 	_actions.show_view(view)
-	_show_refining()
+	_show_side()
 	if _port_id != 0 and view.ports[_port_id].owner_id != view.player_id:
 		# Pris par un ennemi.
 		select(0)
@@ -101,14 +104,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_port_selected(port_id: int) -> void:
 	_port_id = port_id
 	_actions.show_selected(port_id)
-	_show_refining()
+	_show_side()
 	selected.emit(port_id)
 
 
-func _show_refining() -> void:
+func _show_side() -> void:
 	var port: Port = _view.ports.get(_port_id) if _view != null else null
 	if port != null:
 		_refining.show_port(port, _view.balance(), _view.players[port.owner_id].faction)
+		_commission.show_port(port, _view)
 
 
 func _place() -> void:

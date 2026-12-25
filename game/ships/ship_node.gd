@@ -192,12 +192,14 @@ func show_repair(is_repairing: bool) -> void:
 	_repair_label.visible = is_repairing
 
 
-## Ce qui rend ce navire intouchable, ou son passé. Protégé : inutile de l'attaquer. Ensuite, le texte rappelle que sa capture ne
+## Ce qui rend ce navire intouchable, son passé, ou qui le commande. Protégé : inutile de l'attaquer. Ensuite, le texte rappelle que sa capture ne
 ## rapporte rien.
 func show_rescue(ship: Ship) -> void:
-	_rescue_label.visible = ship.is_rescue or ship.is_raft
+	_rescue_label.visible = ship.is_rescue or ship.is_raft or ship.is_trader
 	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
 	_rescue_label.offset.y = RAFT_LABEL_DROP if ship.is_raft else 0.0
+	if ship.is_trader:
+		_rescue_label.text = "Navire marchand"
 	if ship.is_raft:
 		_rescue_label.text = "Radeau"
 		if ship.rebuild_progress > 0.0:

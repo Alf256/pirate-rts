@@ -46,14 +46,20 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_powder_mill_spanish.glb"),
 		Faction.PIRATE: preload("res://assets/models/building_powder_mill_pirate.glb"),
 	},
-	Building.TRADING_POST: {
-		Faction.FRENCH: preload("res://assets/models/building_trading_post_french.glb"),
+	Building.FUR_HOUSE: {
+		Faction.FRENCH: preload("res://assets/models/building_fur_house_french.glb"),
 	},
 	Building.MISSION: {
 		Faction.SPANISH: preload("res://assets/models/building_mission_spanish.glb"),
 	},
 	Building.TAVERN: {
 		Faction.PIRATE: preload("res://assets/models/building_tavern_pirate.glb"),
+	},
+	Building.TRADING_POST: {
+		Faction.ENGLISH: preload("res://assets/models/building_trading_post_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_trading_post_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_trading_post_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_trading_post_pirate.glb"),
 	},
 	# En attendant leurs modèles (#203), les casernes ont l'allure d'un manoir.
 	Building.MUSKETEERS_HALL: {
@@ -124,7 +130,13 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 		Faction.PIRATE: preload("res://assets/models/site_powder_mill_pirate.glb"),
 	},
 	Building.TRADING_POST: {
+		Faction.ENGLISH: preload("res://assets/models/site_trading_post_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/site_trading_post_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_trading_post_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_trading_post_pirate.glb"),
+	},
+	Building.FUR_HOUSE: {
+		Faction.FRENCH: preload("res://assets/models/site_fur_house_french.glb"),
 	},
 	Building.MISSION: {
 		Faction.SPANISH: preload("res://assets/models/site_mission_spanish.glb"),
@@ -192,7 +204,7 @@ const REFINERY_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_refinery_2.glb"),
 	preload("res://assets/models/upgrade_refinery_3.glb"),
 ]
-## Les mêmes pour les trois bâtiments uniques.
+## Les mêmes pour les trois bâtiments uniques et le comptoir commercial.
 const UNIQUE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_landmark_2.glb"),
 	preload("res://assets/models/upgrade_landmark_3.glb"),
@@ -207,9 +219,10 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.DISTILLERY: REFINERY_UPGRADES,
 	Building.CLOTH_WORKSHOP: REFINERY_UPGRADES,
 	Building.POWDER_MILL: REFINERY_UPGRADES,
-	Building.TRADING_POST: UNIQUE_UPGRADES,
+	Building.FUR_HOUSE: UNIQUE_UPGRADES,
 	Building.MISSION: UNIQUE_UPGRADES,
 	Building.TAVERN: UNIQUE_UPGRADES,
+	Building.TRADING_POST: UNIQUE_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),

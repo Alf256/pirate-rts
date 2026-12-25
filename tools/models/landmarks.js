@@ -48,8 +48,8 @@ function scales(b, x, z) {
   });
 }
 
-/** Comptoir français : galerie marchande sous le lanternon, fourrures et balance. */
-function tradingPost(b, style, { x, plan: { w, d } }) {
+/** Maison des fourrures française : galerie marchande sous le lanternon, fourrures et balance. */
+function furHouse(b, style, { x, plan: { w, d } }) {
   b.at(x, GROUND, 0, TOWARDS_SEA, () => {
     b.at(0, 0, d / 2, 0, () => porch(b, style, w - 0.1, { depth: 0.62, count: 5 }));
     cupola(b, style, 3.5);
@@ -211,4 +211,4 @@ function tavern(b, style, { x, plan: { w, d } }) {
   b.route('woman', [[0.6, Y, -0.1], [1.45, Y, 0.35], [1.5, Y, 1.5]]);
 }
 
-export const landmarks = { trading_post: tradingPost, mission, tavern };
+export const landmarks = { fur_house: furHouse, mission, tavern };

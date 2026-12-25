@@ -103,7 +103,8 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 
 ## Change le port de camp, avec son stock, ses bâtiments et ses exploitations. Les
 ## colons de l'ancien camp laissent la place à ceux du nouveau, et leurs chantiers sont
-## perdus. Un navire en construction est annulé et remboursé.
+## perdus. Un navire en construction est annulé et remboursé, comme une commande de la
+## métropole en cours.
 func transfer_port(port: Port, new_owner_id: int) -> void:
 	for unit: Settlers in settlers_of(port):
 		settlers.erase(unit.id)
@@ -111,14 +112,12 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 		port.build_time_left = 0.0
 		Cost.give_back(ports, port.build_payment)
 		port.build_payment = {}
+	TradingPostSystem.cancel(self, port)
 	for other: Port in ports_of(port.owner_id):
-		# Un navire annulé plus tard ne remboursera pas le port perdu.
-		if other.build_payment.has(port.id):
-			var share: Dictionary = other.build_payment[port.id]
-			other.build_payment.erase(port.id)
-			var kept: Dictionary = other.build_payment.get_or_add(other.id, {})
-			for goods: int in share:
-				kept[goods] = kept.get(goods, 0) + share[goods]
+		# Annulés plus tard, un navire ou une commande ne rembourseront pas le port perdu.
+		_move_share(other.build_payment, port.id, other.id)
+		if other.commission != null:
+			_move_share(other.commission.payment, port.id, other.id)
 	port.owner_id = new_owner_id
 	port.settlers_due.clear()
 	port.refining.clear()
@@ -127,6 +126,16 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 	_find_harvestable(port)
 	for _unit: int in port.max_settlers():
 		add_settlers(port)
+
+
+func _move_share(payment: Dictionary[int, Dictionary], from_id: int, to_id: int) -> void:
+	if not payment.has(from_id):
+		return
+	var share: Dictionary = payment[from_id]
+	payment.erase(from_id)
+	var kept: Dictionary = payment.get_or_add(to_id, {})
+	for goods: int in share:
+		kept[goods] = kept.get(goods, 0) + share[goods]
 
 
 ## Ce que les colons de ce port peuvent récolter dépend aussi de leur camp.
@@ -208,11 +217,11 @@ func add_port_site(position: Vector2) -> PortSite:
 	return site
 
 
-## Navires du joueur, y compris ceux en Europe.
+## Navires du joueur, y compris ceux en Europe. Un navire marchand n'en fait pas partie.
 func fleet_size(player_id: int) -> int:
 	var count: int = 0
 	for ship: Ship in ships.values():
-		count += int(ship.owner_id == player_id)
+		count += int(ship.owner_id == player_id and not ship.is_trader)
 	for voyage: Voyage in voyages.values():
 		count += int(voyage.ship.owner_id == player_id)
 	return count

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder, grid } from './builder.js';
+import { countingHouse } from './counting_house.js';
 import { house, porch, STYLES } from './houses.js';
 import { landmarks } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
@@ -47,6 +48,9 @@ const HALLS = {
   },
   manor: { plan: { w: 3.9, d: 2.1, chimney: true, dormers: [-1.2, 1.2], dress: 2 } },
   trading_post: {
+    deck: [5.6, 4.1], x: -1.5, z: 0.55, plan: { w: 2.8, d: 1.7, storeys: 2, isPlain: true, hasDoor: false, chimney: true },
+  },
+  fur_house: {
     deck: [5.4, 3.9], x: -1.35, z: 0, plan: { w: 3.5, d: 1.8, storeys: 2, chimney: true },
   },
   // Sa nef s'allonge vers la mer : la façade est au bout.
@@ -273,6 +277,12 @@ function powderMill(b, style) {
   b.route('docker', [[0.75, Y, 0.1], [1.7, Y, 0.1], [0.75, Y, 0.45]]);
 }
 
+/** Comptoir commercial, où la métropole vient acheter. */
+function tradingPost(b, style) {
+  hallBuilding(b, 'trading_post', style);
+  countingHouse(b, style, hallOf('trading_post', style));
+}
+
 /** Clôture autour d'une maison, ouverte devant la porte. */
 function yard(b, [left, right], front, back) {
   const gate = 0.5;
@@ -317,11 +327,11 @@ function manor(b, style) {
 }
 
 const KINDS = { warehouse, shipyard, tower: watchtower, cottage, manor,
-  distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill,
+  distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill, trading_post: tradingPost,
 };
 
 /** Bâtiment que cette civilisation est seule à construire. */
-export const LANDMARKS = { french: 'trading_post', spanish: 'mission', pirate: 'tavern' };
+export const LANDMARKS = { french: 'fur_house', spanish: 'mission', pirate: 'tavern' };
 
 export const buildings = {
   ...Object.fromEntries(

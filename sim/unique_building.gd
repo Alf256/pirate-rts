@@ -1,20 +1,20 @@
 class_name UniqueBuilding
 extends RefCounted
 ## Effet du bâtiment que chaque camp est seul à construire. Il dépend de son niveau.
-## Comptoir : chaque fourrure exportée rapporte plus. Mission : les colons de son port
+## Maison des fourrures : chaque fourrure exportée rapporte plus. Mission : les colons de son port
 ## récoltent l'or plus vite. Taverne : un navire réparé dans son port repart avec un
 ## équipage reposé, qui aborde plus vite jusqu'à sa prochaine prise.
 
 
-## Points que rapporte cette cargaison à l'export. Le meilleur comptoir du joueur
-## compte, où que la fourrure ait été chargée.
+## Points que rapporte cette cargaison à l'export. La meilleure maison des
+## fourrures du joueur compte, où que la fourrure ait été chargée.
 static func export_points(state: Match, player_id: int, goods: int) -> int:
 	var level: int = 0
 	if goods == Goods.FURS:
 		for port: Port in state.ports_of(player_id):
-			level = maxi(level, port.building_level(Building.TRADING_POST))
+			level = maxi(level, port.building_level(Building.FUR_HOUSE))
 	return state.balance.export_points + (
-		state.balance.trading_post_fur_points[level - 1] if level > 0 else 0
+		state.balance.fur_house_points[level - 1] if level > 0 else 0
 	)
 
 

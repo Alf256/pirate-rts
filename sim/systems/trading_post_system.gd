@@ -1,0 +1,183 @@
+class_name TradingPostSystem
+extends GameSystem
+## Le comptoir commercial propose une commande de la métropole. Une fois payée, un navire
+## marchand vient d'Europe avec de l'or, le laisse au port, charge et repart. Personne ne
+## le commande. S'il coule ou se fait prendre avant le port, la commande est remboursée ;
+## après, seul le chargement est perdu.
+
+const ACCEPT: StringName = &"accept_commission"
+const DECLINE: StringName = &"decline_commission"
+## Envoyés au propriétaire du port.
+const OFFERED: StringName = &"commission_offered"
+const DELIVERED: StringName = &"commission_delivered"
+const LOST: StringName = &"commission_lost"
+
+## Absorbe les arrondis du compte à rebours.
+const TIME_MARGIN: float = 0.001
+
+
+static func accept_order(port_id: int) -> Order:
+	return Order.create(ACCEPT, [], Vector2.ZERO, port_id)
+
+
+static func decline_order(port_id: int) -> Order:
+	return Order.create(DECLINE, [], Vector2.ZERO, port_id)
+
+
+## Les pirates n'ont rien à vendre à l'Europe : un comptoir qu'ils prennent reste fermé.
+static func is_open(port: Port, faction: int) -> bool:
+	return port.has_building(Building.TRADING_POST) and Faction.is_merchant(faction)
+
+
+## Le port ou le comptoir est perdu : ce qui était mis de côté revient aux ports qui l'ont
+## payé, et le navire marchand fait demi-tour avec son or.
+static func cancel(state: Match, port: Port) -> void:
+	if port.commission == null:
+		return
+	Cost.give_back(state.ports, port.commission.payment)
+	var ship: Ship = state.ships.get(port.commission.ship_id)
+	if ship != null and ship.is_trader:
+		ship.trade_port_id = 0
+		ship.cancel_orders()
+	port.commission = null
+
+
+func order_types() -> Array[StringName]:
+	return [ACCEPT, DECLINE]
+
+
+func rejection_for(state: Match, player_id: int, order: Order) -> String:
+	var port: Port = state.ports.get(order.target_id)
+	if port == null or port.owner_id != player_id:
+		return "Ce port n'est pas à vous"
+	if port.commission == null:
+		return "Aucune commande de la métropole dans ce port"
+	if port.commission.is_accepted():
+		return "Le navire marchand est déjà en route"
+	if order.type == DECLINE:
+		return ""
+	var lacking: Dictionary[int, int] = Cost.missing(
+		state.ports_of(player_id), port.commission.price()
+	)
+	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+
+
+func apply_order(state: Match, player_id: int, order: Order) -> void:
+	var port: Port = state.ports[order.target_id]
+	if order.type == DECLINE:
+		_close(state, port)
+		return
+	port.commission.payment = Cost.take(
+		state.ports_of(player_id, port.id), port.commission.price()
+	)
+	port.commission.ship_id = _send_trader(state, port).id
+
+
+func tick(state: Match, delta: float) -> void:
+	for port: Port in state.ports.values():
+		_work(state, port, delta)
+	for ship: Ship in state.ships.values():
+		if ship.is_trader:
+			_sail(state, ship, delta)
+
+
+func _work(state: Match, port: Port, delta: float) -> void:
+	if not is_open(port, state.players[port.owner_id].faction):
+		cancel(state, port)
+		port.commission_wait = 0.0
+	elif port.commission == null:
+		port.commission_wait = maxf(port.commission_wait - delta, 0.0)
+		if port.commission_wait <= TIME_MARGIN:
+			_offer(state, port)
+	elif port.commission.is_accepted() and not _is_trader_coming(state, port.commission):
+		var lost: Commission = port.commission
+		cancel(state, port)
+		_close(state, port)
+		state.emit_event(MatchEvent.create(LOST, lost.to_dict()), [port.owner_id])
+
+
+## Faux s'il a coulé, ou s'il a été pris et sert un autre joueur.
+func _is_trader_coming(state: Match, commission: Commission) -> bool:
+	var ship: Ship = state.ships.get(commission.ship_id)
+	return ship != null and ship.is_trader
+
+
+## Une ressource qu'un port du joueur peut déjà fournir, autre que l'or qui la paie.
+## Après un refus, une autre si possible.
+func _offer(state: Match, port: Port) -> void:
+	var choices: Array[int] = []
+	for own: Port in state.ports_of(port.owner_id):
+		for goods: int in own.offered_goods():
+			if goods != Goods.GOLD and goods not in choices:
+				choices.append(goods)
+	if choices.size() > 1:
+		choices.erase(port.last_commission_goods)
+	if choices.is_empty():
+		return
+	var commission := Commission.new()
+	commission.goods = choices.pick_random()
+	commission.count = randi_range(
+		state.balance.commission_smallest, state.balance.commission_largest
+	)
+	commission.gold = commission.count + state.balance.trading_post_profit[
+		port.building_level(Building.TRADING_POST) - 1
+	]
+	port.commission = commission
+	port.last_commission_goods = commission.goods
+	state.emit_event(MatchEvent.create(OFFERED, commission.to_dict()), [port.owner_id])
+
+
+## La prochaine commande se fait attendre.
+func _close(state: Match, port: Port) -> void:
+	port.commission = null
+	port.commission_wait = state.balance.commission_delay
+
+
+func _send_trader(state: Match, port: Port) -> Ship:
+	var ship: Ship = state.add_ship(
+		port.owner_id, VoyageSystem.europe_edge_point(state, port.position.y), PI,
+		ShipClass.GALLEON
+	)
+	ship.is_trader = true
+	ship.trade_port_id = port.id
+	_fill(ship, Goods.GOLD, port.commission.gold)
+	return ship
+
+
+func _sail(state: Match, ship: Ship, delta: float) -> void:
+	var port: Port = state.ports.get(ship.trade_port_id)
+	if port != null:
+		if ship.position.distance_to(port.position) <= state.balance.port_loading_range:
+			_trade(state, port, ship)
+		elif not ship.has_destination:
+			_head_for(ship, state.navigation.nearest_navigable(port.position))
+	elif ship.quay_time_left > TIME_MARGIN:
+		ship.quay_time_left -= delta
+	elif VoyageSystem.is_at_europe_edge(state, ship):
+		state.ships.erase(ship.id)
+	elif not ship.has_destination:
+		_head_for(ship, VoyageSystem.europe_edge_point(state, ship.position.y))
+
+
+func _head_for(ship: Ship, place: Vector2) -> void:
+	ship.has_destination = true
+	ship.destination = place
+
+
+## L'or va au stock, même au-delà de sa limite.
+func _trade(state: Match, port: Port, ship: Ship) -> void:
+	var done: Commission = port.commission
+	for _load: int in done.gold:
+		port.add_goods(Goods.GOLD)
+	_fill(ship, done.goods, done.count)
+	ship.trade_port_id = 0
+	ship.quay_time_left = state.balance.trader_quay_time
+	ship.has_destination = false
+	_close(state, port)
+	state.emit_event(MatchEvent.create(DELIVERED, done.to_dict()), [port.owner_id])
+
+
+func _fill(ship: Ship, goods: int, count: int) -> void:
+	ship.hold.clear()
+	for _load: int in count:
+		ship.hold.append(goods)

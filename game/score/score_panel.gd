@@ -73,6 +73,17 @@ func show_event(event: MatchEvent) -> void:
 			show_notice(event.data["reason"] as String)
 		PortCaptureSystem.CAPTURED:
 			show_notice(_describe_capture(event.data["from_id"] as int, event.data["to_id"] as int))
+		TradingPostSystem.OFFERED:
+			show_notice("Commande de la métropole : %s contre %s" % [
+				GoodsNames.counted(event.data["goods"] as int, event.data["count"] as int),
+				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int),
+			])
+		TradingPostSystem.DELIVERED:
+			show_notice("Le navire marchand a laissé %s à ton port" % (
+				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int)
+			))
+		TradingPostSystem.LOST:
+			show_notice("Navire marchand perdu avant ton port : ta commande est remboursée")
 		BuildingRepairSystem.DESTROYED:
 			if event.data["owner_id"] == _view.player_id:
 				show_notice("Bâtiment détruit : %s" % (

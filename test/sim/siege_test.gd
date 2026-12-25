@@ -130,7 +130,7 @@ func test_work_on_a_destroyed_building_stops() -> void:
 
 func test_soldiers_beside_a_port_take_it_with_its_stock_and_buildings() -> void:
 	_port.add_building(Building.HOUSE, PLACE)
-	_port.add_building(Building.TRADING_POST, Vector2(-30, 0))
+	_port.add_building(Building.FUR_HOUSE, Vector2(-30, 0))
 	_port.stockpile = {Goods.GOLD: 2, Goods.WOOD: 1}
 	_state.settlers_of(_port)[0].goods = Goods.NONE
 	assert_array(_port.harvestable).contains([Goods.GOLD])
@@ -142,7 +142,7 @@ func test_soldiers_beside_a_port_take_it_with_its_stock_and_buildings() -> void:
 	for player_id: int in [FRENCH_ID, PIRATE_ID, SPANISH_ID]:
 		var view: PlayerView = _view(player_id)
 		assert_int(view.ports[_port.id].owner_id).is_equal(PIRATE_ID)
-		assert_array(view.ports[_port.id].buildings).is_equal([Building.HOUSE, Building.TRADING_POST])
+		assert_array(view.ports[_port.id].buildings).is_equal([Building.HOUSE, Building.FUR_HOUSE])
 		assert_array(_types(player_id)).contains([PortCaptureSystem.CAPTURED])
 	assert_int(_port.stock_of(Goods.GOLD)).is_equal(2)
 	assert_array(_port.harvestable).is_equal([Goods.FOOD])
