@@ -83,8 +83,13 @@ func show_night(night: float) -> void:
 	_environment.ambient_light_color = _day_ambient.lerp(DUSK_AMBIENT, setting).lerp(NIGHT_AMBIENT, rising)
 	_environment.ambient_light_energy = lerpf(_day_ambient_energy, NIGHT_AMBIENT_ENERGY, rising)
 	_environment.background_color = _day_sky.lerp(DUSK_SKY, setting).lerp(NIGHT_SKY, rising)
-	_environment.glow_enabled = lamps > 0.0
+	# Sans Vulkan, le halo changerait toutes les couleurs.
+	_environment.glow_enabled = lamps > 0.0 and _has_halo()
 	_environment.glow_intensity = HALO * lamps
+
+
+func _has_halo() -> bool:
+	return RenderingServer.get_current_rendering_method() != "gl_compatibility"
 
 
 ## L'écran de lancement et la partie suivante commencent en plein jour.
