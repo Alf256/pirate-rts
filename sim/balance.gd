@@ -276,6 +276,34 @@ var soldiers_range: float = 22.0  # Repère
 var soldiers_reload_time: float = 4.0  # Repère
 var soldiers_hit_share: float = 0.2  # Repère
 var soldiers_ship_damage: float = 1.0  # Repère
+## Armes : ce que chacune multiplie. Un mousquet garde les valeurs ci-dessus.
+var weapon_effects: Dictionary[int, Dictionary] = {
+	SoldiersWeapon.MUSKET: {},
+	SoldiersWeapon.GRENADES: {
+		&"range": 0.55, &"reload": 1.25, &"hit": 0.75, &"ship": 2.0, &"building": 3.75,
+	},
+	SoldiersWeapon.ARQUEBUS: {&"range": 0.9, &"reload": 1.25, &"hit": 1.4},
+	SoldiersWeapon.SWORD: {
+		&"range": 0.23, &"reload": 0.5, &"building": 0.5, &"speed": 1.2,
+	},
+	SoldiersWeapon.LONG_RIFLE: {&"range": 1.25, &"reload": 1.25},
+	SoldiersWeapon.SABRE: {
+		&"range": 0.23, &"reload": 0.5, &"hit": 0.9, &"building": 0.5, &"speed": 1.3,
+	},
+}  # Repère
+var weapon_cost: Dictionary[int, Dictionary] = {
+	SoldiersWeapon.MUSKET: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
+	SoldiersWeapon.GRENADES: _cost({Goods.STONE: 1, Goods.GUNPOWDER: 1}),
+	SoldiersWeapon.ARQUEBUS: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
+	SoldiersWeapon.SWORD: _cost({Goods.WOOD: 1, Goods.STONE: 1}),
+	SoldiersWeapon.LONG_RIFLE: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
+	SoldiersWeapon.SABRE: _cost({Goods.WOOD: 1, Goods.STONE: 1}),
+}  # Repère
+## Expérience : un point par soldat abattu, davantage pour un bâtiment ou un navire
+## achevé. Points à atteindre pour les niveaux 2 et 3, et force gagnée à chaque niveau.
+var soldiers_level_experience: Array[int] = [4, 10]  # Repère
+var soldiers_strength_per_level: float = 0.15  # Repère
+var soldiers_wreck_experience: int = 2  # Repère
 ## Renforts : prix et délai de chaque soldat, et distance au port.
 var soldiers_refill_cost: Dictionary[int, int] = {Goods.FOOD: 1}  # Repère
 var soldiers_refill_time: float = 6.0  # Repère
@@ -393,6 +421,29 @@ func long_shot_max_range_of(ship: Ship) -> float:
 
 func boarding_time_of(ship: Ship) -> float:
 	return boarding_time * factor_of(ship, &"boarding_time")
+
+
+## Valeur que l'arme de cette unité multiplie : `range`, `reload`, `hit`, `ship`,
+## `building` ou `speed`.
+func weapon_factor(soldiers: Soldiers, stat: StringName) -> float:
+	return weapon_effects[soldiers.weapon].get(stat, 1.0)
+
+
+func soldiers_range_of(soldiers: Soldiers) -> float:
+	return soldiers_range * weapon_factor(soldiers, &"range")
+
+
+func soldiers_reload_time_of(soldiers: Soldiers) -> float:
+	return soldiers_reload_time * weapon_factor(soldiers, &"reload")
+
+
+func soldiers_speed_of(soldiers: Soldiers) -> float:
+	return soldiers_speed * weapon_factor(soldiers, &"speed")
+
+
+## Force d'une salve : des soldats aguerris comptent pour plus que leur nombre.
+func soldiers_strength(soldiers: Soldiers) -> float:
+	return soldiers.count * (1.0 + soldiers_strength_per_level * (soldiers.level - 1))
 
 
 func holds_of(ship: Ship) -> int:

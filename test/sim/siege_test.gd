@@ -18,6 +18,8 @@ var _port: Port
 func before_test() -> void:
 	_balance = Balance.new()
 	_balance.storm_count = 0
+	for weapon: int in _balance.weapon_effects:
+		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.
 	_balance.starting_wood = 0
 	_balance.port_cannon_soldiers_hit = 0.0  # Testé à part.
 	var map := SeaMap.open_sea()

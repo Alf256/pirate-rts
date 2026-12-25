@@ -10,6 +10,18 @@ const BURIAL_TIME: float = SoldiersNode.SUNK + 0.5
 ## Vol d'une balle jusqu'à un navire.
 const SHOT_TIME: float = 0.15
 
+## Ce que le modèle tient pour chaque arme.
+const STANCES: Dictionary[int, SoldiersNode.Weapon] = {
+	SoldiersWeapon.MUSKET: SoldiersNode.Weapon.GUN,
+	SoldiersWeapon.GRENADES: SoldiersNode.Weapon.GRENADE,
+	SoldiersWeapon.ARQUEBUS: SoldiersNode.Weapon.GUN,
+	SoldiersWeapon.SWORD: SoldiersNode.Weapon.BLADE,
+	SoldiersWeapon.LONG_RIFLE: SoldiersNode.Weapon.GUN,
+	SoldiersWeapon.SABRE: SoldiersNode.Weapon.BLADE,
+}
+## Vol d'une grenade.
+const THROW_TIME: float = 0.5
+
 ## Hauteur des personnages, sous leur étiquette.
 const HEIGHT: float = 2.0
 
@@ -38,7 +50,10 @@ func show_view(view: PlayerView) -> void:
 			_add(soldiers, place, faction)
 		_nodes[soldiers.id].show_place(place)
 		_nodes[soldiers.id].show_count(soldiers.count)
+		_nodes[soldiers.id].show_weapon(STANCES[soldiers.weapon])
 		_labels[soldiers.id].text = Soldiers.describe(soldiers.count, faction)
+		if soldiers.level > 1:
+			_labels[soldiers.id].text += "  ·  Niv. %d" % soldiers.level
 
 
 func show_event(event: MatchEvent) -> void:
@@ -54,6 +69,8 @@ func _show_shots(event: MatchEvent) -> void:
 	var node: SoldiersNode = node_for(event.data["soldiers_id"] as int)
 	if node != null:
 		node.fire(to - from)
+	if event.data["weapon"] == SoldiersWeapon.GRENADES:
+		add_child(GrenadeEffect.create(_place_at(to), SoldiersNode.SHOT + THROW_TIME))
 	if event.data["at_ship"]:
 		add_child(ImpactEffect.create(to, true, SoldiersNode.SHOT + SHOT_TIME))
 
@@ -64,6 +81,7 @@ func _show_loss(event: MatchEvent) -> void:
 	add_child(node)
 	node.position = _place_at(event.data["position"] as Vector2)
 	node.set_faction(event.data["faction"] as int)
+	node.show_weapon(STANCES[event.data["weapon"]])
 	node.show_place(node.position)
 	node.show_count(event.data["count"] as int, true)
 	node.show_count(0)

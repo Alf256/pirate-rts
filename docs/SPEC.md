@@ -91,6 +91,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 
 ### Combat terrestre
 
+Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
+
 | Réglage | Valeur |
 | --- | --- |
 | Portée | 22 |
@@ -108,12 +110,30 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Renforts : le bouton du panneau envoie l'unité à son port le plus proche. À moins de 30 unités de ce port, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
 - Un joueur attaqué hors de son écran est prévenu : une annonce, un cercle rouge sur la minimap, et Espace pour y aller. Au plus une alerte toutes les 20 secondes au même endroit. Elle dit où il est touché, pas d'où l'on tire.
 
+### Armes et niveaux des soldats
+
+| Arme | Camp | Portée | Une attaque toutes les | Effet sur soldats et colons | Bâtiments et navires | Marche |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mousquet | Français | 22 | 4 s | 0,2 | 1 et 1 | 5 |
+| Grenades | Français | 12 | 5 s | 0,15 | 3,75 et 2 | 5 |
+| Arquebuse | Espagnols | 20 | 5 s | 0,28 | 1 et 1 | 5 |
+| Épée | Espagnols | 5 | 2 s | 0,2 | 0,5 et rien | 6 |
+| Long fusil | Pirates | 27,5 | 5 s | 0,2 | 1 et 1 | 5 |
+| Sabre | Pirates | 5 | 2 s | 0,18 | 0,5 et rien | 6,5 |
+
+- Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
+- Changer d'arme : un bouton du panneau, à moins de 30 unités d'un de ses ports. Le prix, affiché, se paie à chaque changement : 1 bois et 1 poudre noire pour une arme à feu, 1 pierre et 1 poudre noire pour des grenades, 1 bois et 1 pierre pour une lame. L'unité attend ensuite le temps d'une attaque.
+- Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
+- Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Les colons n'en rapportent pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
+- Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
+- Tous voient l'arme et le niveau d'une unité ; son propriétaire voit aussi son expérience.
+
 ### Attaque des ports
 
 | Réglage | Valeur |
 | --- | --- |
 | Solidité d'un bâtiment | 60, et 30 de plus par niveau |
-| Dégâts d'un soldat | 1 par salve |
+| Dégâts d'un soldat au mousquet | 1 par salve |
 | Réparation | 1 bois pour 30 points, 2 points par seconde |
 | Prise d'un port | 30 secondes, à moins de 25 unités |
 | Défenseurs | des soldats à moins de 35 unités du port |

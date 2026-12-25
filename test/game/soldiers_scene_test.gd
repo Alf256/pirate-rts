@@ -180,6 +180,47 @@ func test_the_panel_asks_for_reinforcements_with_their_price() -> void:
 	assert_bool(button.disabled).is_true()
 
 
+func test_the_panel_offers_the_other_weapon_with_its_price_and_level() -> void:
+	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	_port.stockpile = {Goods.WOOD: 1}
+	_unit.experience = 5
+	_unit.level = 2
+	_show()
+	var name_label: Label = _bar.get_node("%SoldiersPanel/%SoldiersName")
+	assert_str(name_label.text).contains("Arquebuse").contains("Niveau 2, expérience 5/10")
+	var weapons: WeaponChoice = _bar.get_node("%SoldiersPanel/%Weapons")
+	assert_object(weapons.button_for(SoldiersWeapon.ARQUEBUS)).is_null()
+	var sword: ActionButton = weapons.button_for(SoldiersWeapon.SWORD)
+	assert_bool(sword.disabled).is_true()
+	assert_str(sword.tooltip_text).contains("Prix : 1 bois, 1 pierre").contains("Il manque 1 pierre")
+	_port.stockpile = {Goods.WOOD: 1, Goods.STONE: 1}
+	_show()
+	sword.pressed.emit()
+	assert_int(_client.orders.size()).is_equal(1)
+	assert_str(_client.orders[0].type).is_equal(WeaponSystem.ORDERS[SoldiersWeapon.SWORD])
+	assert_int(_client.orders[0].target_id).is_equal(_unit.id)
+	_unit.weapon = SoldiersWeapon.SWORD
+	_unit.position = Vector2(60, 14)
+	_show()
+	assert_str(name_label.text).contains("Épée")
+	assert_str(weapons.button_for(SoldiersWeapon.ARQUEBUS).tooltip_text).contains("Approche-les")
+
+
+func test_the_weapon_and_level_are_seen_on_the_map() -> void:
+	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
+	var enemy: Soldiers = _state.add_soldiers(ENEMY_ID, Vector2(-10, -30))
+	enemy.level = 3
+	for weapon: int in SoldiersWeapon.of_faction(Faction.PIRATE):
+		enemy.weapon = weapon
+		_show()
+		var node: SoldiersNode = display.node_for(enemy.id)
+		assert_int(node._figures[0].mesh.get_instance_shader_parameter(&"stance")).is_equal(
+			SoldiersDisplay.STANCES[weapon]
+		)
+		var labels: Array[Node] = node.find_children("*", "Label3D", true, false)
+		assert_str((labels[0] as Label3D).text).contains("Niv. 3")
+
+
 func test_an_attack_out_of_sight_warns_and_space_goes_there() -> void:
 	var score: ScorePanel = _scene.get_node("Interface/ScorePanel")
 	var notice: Label = score.get_node("%Notice")
@@ -202,6 +243,7 @@ func test_a_lost_unit_is_seen_falling() -> void:
 	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
 	_client.event_received.emit(MatchEvent.create(LandCombatSystem.FIRED, {
 		"soldiers_id": _unit.id, "from": _unit.position, "to": Vector2(30, 14), "at_ship": false,
+		"weapon": SoldiersWeapon.GRENADES,
 	}))
 	_state.soldiers.erase(_unit.id)
 	_show()
@@ -209,7 +251,7 @@ func test_a_lost_unit_is_seen_falling() -> void:
 	for kind: LandCombatSystem.Kind in [LandCombatSystem.Kind.SOLDIERS, LandCombatSystem.Kind.SETTLERS]:
 		_client.event_received.emit(MatchEvent.create(LandCombatSystem.LOST, {
 			"kind": kind, "owner_id": PLAYER_ID, "faction": Faction.SPANISH,
-			"position": Vector2(20, 14), "count": 2,
+			"position": Vector2(20, 14), "count": 2, "weapon": SoldiersWeapon.SWORD,
 		}))
 	var fallen: Array[Node] = display.find_children("*", "SoldiersNode", true, false)
 	assert_int(fallen.size()).is_equal(1)
