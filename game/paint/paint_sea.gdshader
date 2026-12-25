@@ -20,11 +20,12 @@ void fragment() {
 	pixel *= PROJECTION_MATRIX[3][3] > 0.5 ? 1.0 : -view.z;
 
 	vec3 sharp = screen_color(SCREEN_UV, 0.0);
-	vec3 color = mix(sharp, dab(SCREEN_UV, texel, vec2(1.0, 0.0), 6.0), 0.65);
-	// Les touches suivent la houle.
-	vec2 sway = vec2(sin(TIME * 0.7 + world.z * 0.09), sin(TIME * 0.9 + world.x * 0.11));
-	world.xz += sway * pixel * 5.0 + vec2(brightness(color) * pixel * 16.0);
-	vec3 stroke = stroke_at(world, pixel, -1.0);
+	// De près, les touches s'effacent et laissent la place aux vraies vagues.
+	float far = smoothstep(0.03, 0.17, pixel);
+	vec3 color = mix(sharp, dab(SCREEN_UV, texel, vec2(1.0, 0.0), mix(2.0, 6.0, far)), mix(0.3, 0.65, far));
+	// Les touches dérivent d'un bloc : la houle passe dessous sans les tordre.
+	world.xz += vec2(0.5, -0.3) * TIME * 0.4;
+	vec3 stroke = stroke_at(world, pixel, -1.0) * far;
 	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * relief + stroke.g * 0.03;
 	// Clair de lune sur les crêtes, dans une bande de l'image, et touches qui luisent.
 	float moon = exp(-pow((SCREEN_UV.x - 0.7) / 0.2, 2.0)) * smoothstep(0.1, 0.34, brightness(sharp));

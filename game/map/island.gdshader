@@ -30,9 +30,15 @@ void vertex() {
 	up = NORMAL;
 }
 
-// Une seconde lecture, plus large et tournée, casse la répétition vue de loin.
+// Une seconde lecture, plus large et tournée, casse la répétition vue de loin. Une autre,
+// plus serrée, garde des brins et des grains nets quand on zoome.
 vec3 paint(int kind, vec2 place, vec2 dx, vec2 dy) {
 	vec3 near = textureGrad(grounds, vec3(place, float(kind)), dx, dy).rgb;
+	float close = 1.0 - smoothstep(0.02, 0.06, length(dx) * TILE);
+	if (close > 0.0) {
+		vec3 tight = textureGrad(grounds, vec3(place * 2.3 + 0.37, float(kind)), dx * 2.3, dy * 2.3).rgb;
+		near = mix(near, tight, 0.4 * close) * mix(1.0, 0.45 + 1.9 * dot(tight, vec3(0.6, 0.9, 0.3)), 0.5 * close);
+	}
 	vec2 turned = vec2(place.x * 0.21 + place.y * 0.13, place.y * 0.21 - place.x * 0.13);
 	vec2 far_dx = vec2(dx.x * 0.21 + dx.y * 0.13, dx.y * 0.21 - dx.x * 0.13);
 	vec2 far_dy = vec2(dy.x * 0.21 + dy.y * 0.13, dy.y * 0.21 - dy.x * 0.13);

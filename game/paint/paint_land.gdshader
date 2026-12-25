@@ -22,12 +22,16 @@ void fragment() {
 	float turn = atan(along.y, along.x) / 3.14159265;
 	vec3 stroke = stroke_at(world, pixel, fract(turn + 1.0) * STROKE_DIRECTIONS);
 
-	vec3 color = mix(screen_color(SCREEN_UV, 0.0), dab(SCREEN_UV, texel, along, 6.5), 0.97);
+	// De près, le pinceau s'allège et laisse voir le sol.
+	float far = smoothstep(0.02, 0.12, pixel);
+	vec3 sharp = screen_color(SCREEN_UV, 0.0);
+	vec3 color = mix(sharp, dab(SCREEN_UV, texel, along, mix(2.4, 5.0, far)), mix(0.25, 0.85, far));
+	color += (sharp - screen_color(SCREEN_UV, 2.0)) * mix(0.55, 0.3, far);
 	float green = smoothstep(0.0, 0.05, min(color.g - color.r * 1.01, color.g - color.b * 1.03));
-	color = pow(color, vec3(mix(0.92, 0.8, green)));
+	color = pow(max(color, 0.0), vec3(mix(0.92, 0.8, green)));
 	// Bouquets de couleur, du doré au vert sombre.
 	color *= 1.0 + stroke.b * vec3(0.1, 0.04, -0.04) + stroke.g * vec3(0.05, 0.05, 0.03);
 	color *= vec3(1.1, 1.01, 0.83);
-	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * relief;
+	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * relief * mix(0.45, 0.9, far);
 	ALBEDO = color * color;
 }
