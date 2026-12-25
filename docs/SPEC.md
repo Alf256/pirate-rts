@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, retour des porteurs, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -256,6 +256,16 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Un remboursement va aux ports qui ont payé ; si l'un d'eux a été pris entre-temps, à celui du comptoir.
 - Un comptoir pris par les pirates reste fermé.
 
+### Routes et porteurs
+
+- Une route de terre se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment qui consomme des ressources : chantier naval, distillerie, atelier de toile, poudrière, caserne. Elle contourne la mer, les pentes, le port et les autres bâtiments, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
+- Deux porteurs par route apportent, à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
+- Ce ne sont pas des colons du joueur : ils ne comptent pas dans ses unités et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
+- Des soldats ennemis tirent sur les porteurs à leur portée. Touchés, ils rentrent en courant avec leur chargement et reviennent après 60 secondes. Aucun ne meurt, mais le bâtiment attend. Ce qui était déjà arrivé continue de servir.
+- Un bâtiment détruit rend au port les ressources qu'il attendait ou travaillait. Sans chantier naval, le navire commencé se finit au port. Un port pris rembourse un navire et une recrue à ceux qui les ont payés ; le reste suit le port.
+- Une caserne prépare une seule recrue à la fois. Une recrue gratuite, une arme et des renforts n'attendent pas de porteurs.
+- Sans chemin à pied, il n'y a ni route ni porteurs, et le bâtiment n'attend rien.
+
 ### Raffinage
 
 | Bâtiment | Recette |
@@ -265,7 +275,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Poudrière | 1 bois et 1 pierre → 1 poudre noire |
 
 - Le bâtiment travaille seul avec le stock de son port, une recette par minute, sans occuper de colons.
-- Il prend les ressources à la fin, quand la cargaison est prête. S'il en manque, ou si le produit n'a plus de place dans le stock, il s'arrête et repart seul où il en était.
+- Des porteurs lui apportent d'abord les ressources : voir « Routes et porteurs ». S'il en manque, ou si le produit n'a plus de place dans le stock, il s'arrête et repart seul où il en était.
 - Le joueur peut arrêter et relancer chaque bâtiment, pour garder ses ressources.
 - Seul le propriétaire voit ce qui se fabrique. Tous voient le bâtiment.
 - Les pirates distillent du rhum mais, comme pour le reste, ne l'exportent pas.

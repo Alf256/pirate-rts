@@ -111,7 +111,7 @@ func _on_port_selected(port_id: int) -> void:
 func _show_side() -> void:
 	var port: Port = _view.ports.get(_port_id) if _view != null else null
 	if port != null:
-		_refining.show_port(port, _view.balance(), _view.players[port.owner_id].faction)
+		_refining.show_port(port, _view)
 		_commission.show_port(port, _view)
 
 

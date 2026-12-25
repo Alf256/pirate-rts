@@ -11,6 +11,8 @@ const MOVE: StringName = &"move_soldiers"
 const EMBARK: StringName = &"embark_soldiers"
 const LAND: StringName = &"land_soldiers"
 
+const RECRUITING: String = "Des porteurs apportent déjà l'équipement d'une recrue"
+
 ## Autour d'un point visé, là où l'on cherche une place où marcher.
 const AIM_REACH: float = 20.0
 
@@ -162,7 +164,7 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 	if order.type == RECRUIT_SPECIAL and not Barracks.trains_special(state.balance, port):
 		return "Il faut une caserne de niveau %d" % state.balance.special_unit_level
 	if port.is_recruiting():
-		return "Des porteurs apportent déjà l'équipement d'une recrue"
+		return RECRUITING
 	var coming: int = 0
 	for other: Port in state.ports_of(player_id):
 		coming += int(other.is_recruiting())

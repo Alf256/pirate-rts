@@ -15,6 +15,7 @@ var _state: Match
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.porters_speed = 1000.0  # Leur trajet est testé à part.
 	_simulation = Simulation.new(MatchConfig.create(
 		FACTIONS, [Vector2(0, -300), Vector2(600, -300), Vector2(-600, -300)],
 		1000, SeaMap.open_sea(), [Vector2.ZERO, Vector2(600, 0), Vector2(-600, 0)]
@@ -39,6 +40,7 @@ func test_each_side_builds_its_own_barracks_once_then_recruits() -> void:
 		assert_array(_port(player_id).buildings).is_equal([_own(player_id)])
 		assert_str(_build(player_id, _own(player_id))).contains("déjà une caserne")
 		assert_str(_recruit(player_id)).is_empty()
+		_simulation.advance(1.0)
 		assert_float(_unit(player_id).position.distance_to(
 			_port(player_id).position + PLACE
 		)).is_less(_balance.building_radius + SoldiersSystem.AIM_REACH)

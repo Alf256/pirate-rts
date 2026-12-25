@@ -151,7 +151,9 @@ func _recruit_action(port: Port) -> BarAction:
 		SoldiersSystem.recruit_order(port.id)
 	)
 	var count: int = SoldiersSystem.count_of(_view.soldiers, _view.player_id)
-	if count >= balance.max_soldiers:
+	if port.is_recruiting():
+		_await_porters(action)
+	elif count >= balance.max_soldiers:
 		action.note = "%d/%d" % [count, balance.max_soldiers]
 		action.refusal = SoldiersSystem.full_text(balance)
 	elif Barracks.is_recruit_free(player, port):
@@ -176,12 +178,19 @@ func _special_action(port: Port) -> BarAction:
 	if not Barracks.trains_special(balance, port):
 		action.note = "niveau %d" % balance.special_unit_level
 		action.refusal = "Améliore cette caserne au niveau %d" % balance.special_unit_level
+	elif port.is_recruiting():
+		_await_porters(action)
 	elif count >= balance.max_soldiers:
 		action.note = "%d/%d" % [count, balance.max_soldiers]
 		action.refusal = SoldiersSystem.full_text(balance)
 	else:
 		action.ask_price(balance.special_unit_costs[weapon], _view)
 	return action
+
+
+func _await_porters(action: BarAction) -> void:
+	action.note = "en route"
+	action.refusal = SoldiersSystem.RECRUITING
 
 
 func _weapon_action(weapon: int, near: Array[Soldiers]) -> BarAction:

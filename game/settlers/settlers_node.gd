@@ -34,6 +34,9 @@ const EASE: float = 5.0
 ## Écart en dessous duquel ils sont considérés à l'arrêt.
 const STILL: float = 0.02
 
+## Des porteurs : ni lanterne ni ressource au-dessus d'eux. À régler avant de les ajouter.
+var is_plain: bool = false
+
 var _target: Vector3
 var _goods := GoodsIcon.new(7.0, 3.3)
 var _time: float = 0.0
@@ -57,7 +60,8 @@ func _ready() -> void:
 	add_child(_goods)
 	_goods.hide()
 	_figures.scale = Vector3.ONE * ModelScale.SETTLER
-	NightLamp.carry(_figures)
+	if not is_plain:
+		NightLamp.carry(_figures)
 	SignScale.follow(self, [_goods])
 
 
@@ -72,7 +76,7 @@ func set_faction(faction: int) -> void:
 ## Au port, ils sont à l'intérieur des bâtiments.
 func show_state(place: Vector3, carried: int, is_home: bool) -> void:
 	_target = place
-	_goods.visible = carried != Goods.NONE
+	_goods.visible = carried != Goods.NONE and not is_plain
 	_goods.show_goods(carried)
 	_figures.visible = not is_home
 	_is_working = false

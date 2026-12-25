@@ -18,6 +18,7 @@ var _camera_placed: bool = false
 @onready var _whales: WhaleDisplay = $WhaleDisplay
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
+@onready var _roads: RoadDisplay = $RoadDisplay
 @onready var _settlers: SettlersDisplay = $SettlersDisplay
 @onready var _settlers_selection: SettlersSelection = $SettlersSelection
 @onready var _soldiers: SoldiersDisplay = $SoldiersDisplay
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_settlers.setup(_map_display.ground_height, _deposits.work_spot)
+	_roads.setup(_map_display.ground_height)
 	_soldiers.setup(_map_display.ground_height)
 	_barrels.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
@@ -64,6 +66,7 @@ func _ready() -> void:
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height)
 	_ports.ground_taken.connect(_map_display.build_on)
+	_roads.ground_taken.connect(_map_display.build_on)
 	_settlers.ground_taken.connect(_map_display.clear_ground)
 	_camera.limit_to(_map.bounds)
 	get_viewport().size_changed.connect(_fit_camera)
@@ -169,6 +172,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_deposits.show_view(view)
 	_wildlife.show_view(view)
 	_whales.show_view(view)
+	_roads.show_view(view)
 	_settlers.show_view(view)
 	_soldiers.show_view(view)
 	_barrels.show_view(view)
