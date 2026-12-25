@@ -25,6 +25,7 @@ static func create_all() -> Array[GameSystem]:
 		BoardingSystem.new(),
 		LoadingSystem.new(),
 		StormSystem.new(),
+		WindSystem.new(),
 		MovementSystem.new(),
 		# Après tous les déplacements : écarte les coques qui se touchent.
 		CollisionSystem.new(),

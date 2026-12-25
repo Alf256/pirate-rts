@@ -348,6 +348,15 @@ var landing_range: float = 25.0  # Repère
 ## Autour de la côte visée, là où l'on cherche une plage.
 var beach_search_range: float = 60.0  # Repère
 
+# Vent
+## Part de vitesse gagnée vent arrière, et perdue vent de face.
+var wind_effect: float = 0.25  # Repère
+var wind_change_time: float = 90.0  # Repère
+## Durée d'un changement, et angles du plus petit et du plus grand.
+var wind_turn_time: float = 15.0  # Repère
+var wind_turn_min: float = PI / 4.0  # Repère
+var wind_turn_max: float = PI * 0.8  # Repère
+
 # Tempêtes
 var storm_count: int = 2  # Repère : au plus à la fois
 ## Distance que le contour ne dépasse jamais, et part de ce rayon à la naissance.
@@ -398,6 +407,8 @@ static func trial() -> Balance:
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED
 	balance.storm_gap_max /= TRIAL_SPEED
+	balance.wind_change_time /= TRIAL_SPEED
+	balance.wind_turn_time /= TRIAL_SPEED
 	balance.day_duration /= TRIAL_SPEED
 	balance.night_duration /= TRIAL_SPEED
 	balance.twilight_duration /= TRIAL_SPEED

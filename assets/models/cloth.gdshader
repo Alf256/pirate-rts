@@ -21,13 +21,14 @@ void vertex() {
 	float phase = dot(NODE_POSITION_WORLD.xz, vec2(0.13, 0.21));
 	vec3 gale = gale_at(NODE_POSITION_WORLD.xz);
 	if (UV.y * ROWS > 2.0) {
-		// Dans une tempête, le drapeau tourne autour du mât et se couche dans le vent.
-		vec3 way = wind_in_model(gale.xy, MODEL_MATRIX);
+		// Le drapeau tourne autour du mât pour suivre le vent.
+		vec2 breeze = breeze_of(gale);
+		vec3 way = wind_in_model(breeze, MODEL_MATRIX);
 		vec2 out_of_mast = VERTEX.xz - UV2;
 		float reach = length(out_of_mast);
 		vec2 calm_way = out_of_mast / max(reach, 0.0001);
 		float turn = atan(calm_way.x * way.z - calm_way.y * way.x, dot(calm_way, way.xz));
-		turn *= smoothstep(0.0, 0.5, gale.z);
+		turn *= smoothstep(0.0, 0.5, length(breeze));
 		mat2 pull = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn)));
 		VERTEX.xz = UV2 + pull * out_of_mast;
 		NORMAL.xz = pull * NORMAL.xz;
@@ -45,6 +46,9 @@ void vertex() {
 		VERTEX += NORMAL * sin(TIME * 1.7 + phase + VERTEX.x * 0.4) * sail_breath * slack;
 		VERTEX += NORMAL * sin(TIME * 9.0 + phase + cell.y * 5.0) * sail_breath * slack * gale.z * 1.5;
 		if (UV2.x > 0.0) {
+			// Gonflée par un vent arrière, plaquée au mât par un vent de face.
+			float push = dot(sea_way, sea_way) > 0.0 ? wind_in_model(sea_way, MODEL_MATRIX).x : 0.0;
+			VERTEX.x += slack * push * 0.45 * (1.0 - smoothstep(0.0, 0.5, gale.z));
 			VERTEX.y = UV2.x - (UV2.x - VERTEX.y) * (1.0 - 0.62 * smoothstep(0.35, 0.85, gale.z));
 			VERTEX.x += slack * swell * 0.55;
 		}
