@@ -319,7 +319,12 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Ara, ailes ouvertes | envergure | 3,0 |
 | Dauphin | longueur | 2,5 |
 | Baleine | longueur | 7,8 |
-| Navire | longueur | 8,4 |
+| Navire amiral | longueur | 8,4 |
+| Petit navire | longueur | 5,4 |
+| Frégate | longueur | 8,0 |
+| Baleinier | longueur | 7,4 |
+| Galion | longueur | 9,1 |
+| Vaisseau de ligne | longueur | 10,5 |
 | Port, quai et ponton compris | longueur | 11,5 |
 | Plus petite île | largeur | 189 |
 | Plus haute montagne | hauteur | 125 |
@@ -396,7 +401,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un navire abordé garde son type et sa classe. Au-dessus d'un gros navire, tous lisent sa classe.
 - Dans des combats simulés à un contre un, le galion bat plus souvent la frégate, le vaisseau de ligne bat le galion, et la frégate use de loin le vaisseau de ligne, qui ne la rattrape pas. Le baleinier perd contre les trois.
 - Le navire amiral n'a pas de classe : il garde son type et ses règles.
-- En attendant leurs modèles, les classes montrent le navire de leur type à une autre taille.
+- Chaque petit navire et chaque classe a son modèle, reconnaissable à sa silhouette : deux voiles en pointe pour l'aviso, deux mâts pour la goélette, trois voiles latines pour le chébec, un grand mât carré et un artimon pour la patache ; deux ponts de canons pour le vaisseau de ligne ; des chaloupes, des fourneaux qui fument et un canon à harpon pour le baleinier.
+- Un modèle sert à tous les camps : `ShipModels` lui donne au vol la coque, les voiles et le pavillon du sien. Un navire abordé garde donc sa forme et change de couleurs.
 
 ### Modules
 

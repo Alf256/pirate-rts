@@ -4,9 +4,13 @@ Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf
 
 | Navire | Modèle d'origine |
 |---|---|
-| Frégate (Français, Anglais) | [Ship Pinnace](https://polyhaven.com/a/ship_pinnace) |
-| Galion (Espagnols) | [Dutch Ship Large 01](https://polyhaven.com/a/dutch_ship_large_01) |
-| Brigantin (Pirates) | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) |
+| Frégate, vaisseau de ligne | [Ship Pinnace](https://polyhaven.com/a/ship_pinnace) |
+| Galion | [Dutch Ship Large 01](https://polyhaven.com/a/dutch_ship_large_01) |
+| Baleinier | [Dutch Ship Large 02](https://polyhaven.com/a/dutch_ship_large_02) |
+| Brigantin | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) |
+| Goélette, chébec, patache, aviso | coque de [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium), gréement fait pour le jeu |
+
+Le deuxième pont du vaisseau de ligne et l'équipement du baleinier sont faits pour le jeu.
 
 Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran pour le gréement de la pinasse.
 
@@ -32,7 +36,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | Boussole | [Seadogs Compass](https://polyhaven.com/a/seadogs_compass) | Benny Weimer |
 
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
-- **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `ships.js` en étire la coque selon le type et y pose voiles, pavillons, canons et marins. `ship.gdshader` repeint les moulures rouges d'origine aux couleurs de chaque civilisation.
+- **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `hulls.js` en refaçonne la coque selon les plans de `ship_plans.js`, et `ships.js` y pose voiles, pavillons, canons et marins. Il y a un seul modèle par navire : dans le jeu, `ShipModels` lui donne les couleurs d'un camp ; `ship.gdshader` repeint les moulures de la coque et `cloth.gdshader` choisit la colonne du camp dans l'image des voiles.
 - **Forts, pontons et objets des quais** (`fort.jpg`, `goods.jpg` et leurs reliefs) : `scans.js` allège les modèles d'origine et range leurs images dans deux images communes. Les matériaux `fort_*.tres` donnent à chaque civilisation sa couleur de pierre.
 - **Textures des ports et des étoffes** (`assets/models/atlas.jpg`, son relief `atlas_normal.jpg`, et `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
 - **Matières des modèles** (`assets/models/surface_detail.webp`) : `python3 tools/models/detail_textures.py`. Dix grains répétables, posés par-dessus les images d'origine des modèles : bois, calcaire, crépi, terre cuite, lin, métal, chanvre, feuille, cuir, fourrure. Rouge et vert portent le relief, bleu la rugosité, alpha la patine. `surface_detail.gdshaderinc` choisit le grain.
@@ -56,7 +60,11 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `wilds.js` | Falaises, rochers et plantes de Poly Haven, allégés, de près et de loin |
 | `compass.js` | Image de la boussole de l'accueil |
-| `ships.js` | Un navire par civilisation ; l'avant regarde +X |
+| `ships.js` | Assemble un navire d'après son plan ; l'avant regarde +X. Il y laisse des repères que le jeu lit par leur nom : postes, lanternes, voiles renforcées, caisses, fanion, fumée |
+| `ship_plans.js` | Plan de chaque navire : coque d'origine, proportions, mâts, voiles, canons, lanternes |
+| `hulls.js` | Coques : lecture, étirement, gaillards abaissés ou relevés |
+| `rigs.js` | Mâts, vergues, haubans, voiles et pavillons |
+| `whaling.js` | Chaloupes, fourneaux, canon à harpon et barils du baleinier |
 | `sources.js` | Téléchargement des modèles de Poly Haven |
 | `historic.js` | Navires de Poly Haven : lecture et allègement, qui sert aussi aux autres modèles |
 | `scans.js` | Fort, ponton et objets de Poly Haven ; `scan` et `fortPiece` les posent dans un modèle |
@@ -65,7 +73,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `slipways.js`, `magazines.js` | Outillage du chantier naval et magasin de la poudrière, selon la civilisation |
 | `landmarks.js` | Bâtiments uniques : comptoir français, mission espagnole, taverne pirate |
 | `worksites.js` | Chantier de chaque bâtiment, en couches : fondations, charpente, murs, toit |
-| `slips.js` | Quille et membrures de chaque navire sur sa cale, relevées sur sa vraie coque |
+| `slips.js` | Quille et membrures de chaque petit navire sur sa cale, relevées sur sa vraie coque |
 | `upgrades.js` | Détails ajoutés aux bâtiments et au port aux niveaux 2 et 3, les mêmes pour toutes les civilisations |
 | `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |
 | `props.js` | Objets posés dans les ports : caisses, canons, étals, barques… |

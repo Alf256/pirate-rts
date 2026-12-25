@@ -8,11 +8,11 @@ const MAST_STAGE: int = 4
 ## Du port au milieu de la cale, vers la mer puis de côté.
 const REACH: Array[float] = [3.0, 5.0, 7.0, 9.0]
 const ASIDE: float = 10.0
-const HALF_LENGTH: float = 4.2
-const HALF_WIDTH: float = 2.4
+const HALF_LENGTH: float = 2.8
+const HALF_WIDTH: float = 1.6
 ## Hauteur du tablier au-dessus de la mer, et sous l'origine du modèle.
 const DECK_HEIGHT: float = 0.8
-const DECK_DEPTH: float = 0.97
+const DECK_DEPTH: float = 0.62
 ## Un bâtiment plus proche que cela gêne la cale.
 const CLEARANCE: float = 7.5
 ## La caméra regarde toujours depuis là : du côté opposé, le port cacherait la cale.
