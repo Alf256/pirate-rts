@@ -1,6 +1,6 @@
 # Modèles et textures du jeu
 
-Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf les navires, les forts, les pontons, les objets des quais, les falaises, les rochers, une partie des plantes et la boussole de l'accueil. Ils viennent de [Poly Haven](https://polyhaven.com), libres de droits ([CC0](https://polyhaven.com/license)) : aucune licence à suivre.
+Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf les navires, les forts, les pontons, les objets des quais, les falaises, les rochers, une partie des plantes, la boussole de l'accueil et le corps des soldats. Tout est libre de droits (CC0) : aucune licence à suivre. Le corps vient de MakeHuman, le reste de [Poly Haven](https://polyhaven.com) ([licence](https://polyhaven.com/license)).
 
 | Navire | Modèle d'origine |
 |---|---|
@@ -35,8 +35,15 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | Arbre des îles | [Island Tree 02](https://polyhaven.com/a/island_tree_02) | Rob Tuytel, Rico Cilliers |
 | Boussole | [Seadogs Compass](https://polyhaven.com/a/seadogs_compass) | Benny Weimer |
 
+| Soldats | Modèle d'origine | Auteurs |
+|---|---|---|
+| Corps, visage et mains | [MakeHuman](http://www.makehumancommunity.org), libre de droits ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)) depuis septembre 2020, lu dans le paquet npm [`ara3d-data`](https://www.npmjs.com/package/ara3d-data) 1.4.0 | Data Collection AB, Joel Palmius, Jonas Hauquier |
+
+Leurs vêtements, coiffes, barbes et armes sont faits pour le jeu.
+
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
 - **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `hulls.js` en refaçonne la coque selon les plans de `ship_plans.js`, et `ships.js` y pose voiles, pavillons, canons et marins. Il y a un seul modèle par navire : dans le jeu, `ShipModels` lui donne les couleurs d'un camp ; `ship.gdshader` repeint les moulures de la coque et `cloth.gdshader` choisit la colonne du camp dans l'image des voiles.
+- **Soldats** (`soldiers_*.glb`) : `human.js` choisit une carrure, met le corps en pose et le mesure ; `tailor.js` tend chaque vêtement à quelques millimètres de la peau, puis retire ce qu'un autre cache ; `soldiers.js` compose les tenues. Sous les vêtements, il n'y a pas de corps. `UV2.y` porte le numéro du membre et, après la virgule, l'avancée le long du membre : `soldiers.gdshader` s'en sert pour plier coudes et genoux. S'il faut changer la pose, reporter les articulations en tête de ce shader.
 - **Forts, pontons et objets des quais** (`fort.jpg`, `goods.jpg` et leurs reliefs) : `scans.js` allège les modèles d'origine et range leurs images dans deux images communes. Les matériaux `fort_*.tres` donnent à chaque civilisation sa couleur de pierre.
 - **Textures des ports et des étoffes** (`assets/models/atlas.jpg`, son relief `atlas_normal.jpg`, et `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
 - **Matières des modèles** (`assets/models/surface_detail.webp`) : `python3 tools/models/detail_textures.py`. Dix grains répétables, posés par-dessus les images d'origine des modèles : bois, calcaire, crépi, terre cuite, lin, métal, chanvre, feuille, cuir, fourrure. Rouge et vert portent le relief, bleu la rugosité, alpha la patine. `surface_detail.gdshaderinc` choisit le grain.
@@ -81,7 +88,11 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `sailors.js` | Marins de chaque camp, avec tous les outils du bord, animés par `sailors.gdshader` |
 | `decks.js` | Tracé du pont d'un navire et postes de l'équipage, calculés sur la coque et rangés dans son modèle |
 | `people.js` | Colons et habitants des ports ; chaque pièce porte le numéro du membre que `people.gdshader` anime |
-| `soldiers.js` | Unités de soldats de chaque camp et leurs armes, montrées et animées par `soldiers.gdshader` |
+| `soldiers.js` | Unités de soldats de chaque camp, tenue par tenue, montrées et animées par `soldiers.gdshader` |
+| `human.js` | Corps de MakeHuman : carrure, pose, articulations et mesures |
+| `tailor.js` | Coupe des vêtements : étoffes, basques, manches, ceintures, boutons, chaussures |
+| `headgear.js` | Tricornes, feutres, morions, foulards, plumes, cheveux, barbes et yeux |
+| `weapons.js` | Fusils, épées, sabres, pistolets et grenades |
 | `builder.js` | Assemblage des pièces et coordonnées de texture |
 | `occlusion.js` | Ombre des recoins, calculée d'avance dans UV2 |
 | `relief.js` | Grain, usure et relief des matières |
