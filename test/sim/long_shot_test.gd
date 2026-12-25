@@ -53,7 +53,7 @@ func test_the_balls_take_time_and_hit_the_first_enemy_on_their_way() -> void:
 ## Le même tir, visé là où la cible sera si elle ne change rien.
 func test_a_ship_that_changes_course_dodges() -> void:
 	for dodges: bool in [false, true]:
-		var simulation: Simulation = _simulation(Vector2(35, -10))
+		var simulation: Simulation = _simulation(Vector2(15, -10))
 		simulation.submit(PIRATE_ID, MovementSystem.move_order([2], Vector2(500, -10)))
 		_charge(simulation)
 		simulation.advance(_balance.long_shot_charge_time)

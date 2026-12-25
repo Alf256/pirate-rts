@@ -75,7 +75,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 ### Bâtiments
 
 - Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
-- Le joueur choisit la place : à moins de 26 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment. Un chantier naval se pose au bord de l'eau.
+- Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment. Un chantier naval se pose au bord de l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 ### Gisements
 
 - Les gisements sont fixes, inépuisables et connus de tous dès le départ.
-- Un port exploite les gisements à moins de 60 unités, environ 7 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
+- Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Sélectionner un port montre les gisements à sa portée.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
@@ -135,27 +135,29 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 - Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons.
 - Au zoom de départ, un navire se reconnaît sans zoomer.
-- La carte mesure 1 200 × 1 040 unités, soit 143 longueurs de navire d'ouest en est. La grande île du centre en fait 35 de long.
+- La carte mesure 2 700 × 2 340 unités, soit 321 longueurs de navire d'ouest en est. La grande île du centre en fait 85 de long.
+- Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports, des gisements et des plaines, et ne les cachent jamais à la caméra.
 - Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les armées elles-mêmes ne sont pas encore décidées.
 - Au départ, un joueur a un port, des colons et un navire. Aucune maison ni aucun bâtiment n'est offert : les colons bâtissent tout.
 - La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
-| Blaireau | hauteur | 0,12 |
-| Mouton | hauteur | 0,3 |
-| Colon | hauteur | 0,5 |
-| Cerf, bois compris | hauteur | 0,7 |
-| Maison | hauteur | 2,2 |
-| Palmier | hauteur moyenne | 2 |
-| Arbre de la forêt vierge | hauteur moyenne | 2,5 |
-| Fromager, le plus grand arbre | hauteur moyenne | 3,8 |
-| Poisson | longueur | 1,8 |
-| Dauphin | longueur | 2,1 |
-| Baleine | longueur | 6,4 |
+| Blaireau | hauteur | 0,19 |
+| Mouton | hauteur | 0,4 |
+| Colon | hauteur | 0,8 |
+| Cerf, bois compris | hauteur | 1,05 |
+| Palmier | hauteur moyenne | 2,9 |
+| Maison | hauteur | 3,3 |
+| Arbre de la forêt vierge | hauteur moyenne | 3,6 |
+| Fromager, le plus grand arbre | hauteur moyenne | 5,6 |
+| Poisson | longueur | 2,1 |
+| Dauphin | longueur | 2,5 |
+| Baleine | longueur | 7,8 |
 | Navire | longueur | 8,4 |
 | Port, quai et ponton compris | longueur | 11,5 |
-| Plus petite île | largeur | 65 |
+| Plus petite île | largeur | 189 |
+| Plus haute montagne | hauteur | 125 |
 
 ### Paysages
 
@@ -167,9 +169,10 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Prairie | entre forêt et savane | bosquets, palmiers, fleurs |
 | Savane | terres sèches | acacias, herbes hautes, agaves |
 | Mangrove | rivages humides | palétuviers, jusque dans l'eau |
-| Falaise | côtes à pic et pentes raides | pans de roche dressés contre la mer, blocs tombés, roche et buissons |
+| Falaise | côtes à pic, pentes raides et sommets | pans de roche dressés contre la mer, blocs tombés, roche et buissons |
 | Plage | le reste du rivage | cocotiers, blocs de roche, bois flotté |
 
+- Les montagnes attrapent la pluie : leurs pentes sont plus vertes que la plaine, et leurs sommets sont de roche nue.
 - Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.
 - Les colons ouvrent un sentier dans la forêt en marchant sans toucher aux arbres. Ceux-ci ne tombent que sous la hache.
 
@@ -277,5 +280,5 @@ Ces points n'ont pas été discutés. Ce sont des choix par défaut, faciles à 
 - Un navire en construction ne compte pas comme un navire pour l'arrivée du secours, mais il réserve une place dans la limite de flotte.
 - Un port construit un navire à la fois.
 - Un joueur dont le navire de fondation s'éloigne ou coule libère l'emplacement réservé.
-- Vitesse, portées, vision, réparation et tir des ports n'ont pas de valeur décidée. Repères : 60 à 90 secondes d'un port de départ au bord Europe, vision plus longue que la portée des canons.
+- Vitesse, portées, vision, réparation et tir des ports n'ont pas de valeur décidée. Repères : 90 à 120 secondes d'un port de départ au bord Europe, vision plus longue que la portée des canons.
 - Deux joueurs qui atteignent le score au même instant : le score le plus élevé gagne, sinon égalité.

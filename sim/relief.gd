@@ -5,33 +5,44 @@ extends RefCounted
 ## contour compte pour la navigation.
 
 ## Au-delà de cette distance à la côte, la mer est au plus profond.
-const SEA_REACH: float = 45.0
+const SEA_REACH: float = 72.0
 
 ## Écart entre deux mesures de la distance à la côte.
-const CELL_SIZE: float = 4.0
+const CELL_SIZE: float = 6.0
 ## Écart entre deux points du relief, deux fois plus fin.
 const STEP: float = CELL_SIZE / 2.0
 const SHORE_SLOPE: float = 0.22
-const SHORE_WOBBLE: float = 7.0
-const HILL_START: float = 12.0
-const HILL_SLOPE: float = 0.55
-const MAX_HEIGHT: float = 26.0
+const SHORE_WOBBLE: float = 9.0
+const HILL_START: float = 16.0
+const HILL_SLOPE: float = 0.5
+## Hauteur des collines, puis hauteur ajoutée par les montagnes.
+const MAX_HEIGHT: float = 24.0
+const PEAK_HEIGHT: float = 88.0
+## Une montagne commence à cette distance de la côte, des ports, des gisements et des
+## plaines : les colons gardent du terrain facile.
+const PEAK_INLAND: float = 14.0
+const PEAK_FROM_PORT: float = 58.0
+const PEAK_FROM_TERRACE: float = 24.0
+## Raideur des versants.
+const PEAK_SLOPE: float = 1.5
+## Montée la plus raide qui laisse voir ce qui se trouve derrière, pour la caméra.
+const SIGHT_SLOPE: float = 0.66
 const SEABED: float = -4.0
 ## Côté d'un bloc de mesures, qui ne regarde que les bords de l'île les plus proches.
 const BLOCK: int = 12
 ## Bosses de la taille d'un arbre, pour que rien ne paraisse lisse de près.
 const BUMPS: float = 0.5
-const CLIFF_HEIGHT: float = 6.0
-const CLIFF_WIDTH: float = 3.5
+const CLIFF_HEIGHT: float = 10.0
+const CLIFF_WIDTH: float = 5.0
 ## Le plateau d'une falaise redescend jusqu'à cette distance de la côte.
-const CLIFF_END: float = 45.0
+const CLIFF_END: float = 60.0
 ## Pas de falaise si près d'un port : il lui faut une grève.
-const CLIFF_FREE: float = 45.0
+const CLIFF_FREE: float = 55.0
 ## Sol aplani autour d'un gisement, d'un port ou d'une plaine, puis raccordé au relief.
-const TERRACE_RADIUS: float = 9.0
-const PORT_RADIUS: float = 12.5
-const TERRACE_EDGE: float = 8.0
-const MAX_TERRACE_HEIGHT: float = 9.0
+const TERRACE_RADIUS: float = 13.0
+const PORT_RADIUS: float = 16.0
+const TERRACE_EDGE: float = 14.0
+const MAX_TERRACE_HEIGHT: float = 12.0
 var _ports: PackedVector2Array
 var _shore_distances: PackedFloat32Array = []
 var _origin: Vector2
@@ -47,7 +58,7 @@ func _init(
 ) -> void:
 	var noise := FastNoiseLite.new()
 	noise.seed = noise_seed
-	noise.frequency = 0.03
+	noise.frequency = 0.02
 	var box := Rect2(outline[0], Vector2.ZERO)
 	for point: Vector2 in outline:
 		box = box.expand(point)
@@ -71,7 +82,9 @@ func _init(
 			)
 	_columns = columns * 2 - 1
 	_rows = rows * 2 - 1
-	_raise_ground(_refine(_shore_distances, columns, rows), noise)
+	var distances: PackedFloat32Array = _refine(_shore_distances, columns, rows)
+	_raise_ground(distances, noise)
+	_raise_mountains(distances, noise_seed, terraces, plains)
 	for port: Vector2 in _ports:
 		_level_ground(port, PORT_RADIUS)
 	for terrace: Vector2 in terraces:
@@ -243,6 +256,70 @@ func _raise_ground(distances: PackedFloat32Array, noise: FastNoiseLite) -> void:
 				height += _cliff_at(point, distance)
 			height += noise.get_noise_2dv(point * 7.0) * BUMPS * minf(-distance / 6.0, 1.0)
 			_heights[index] = height
+
+
+## Des crêtes et des vallées là où rien d'autre n'a besoin de place. Vues de la caméra,
+## elles ne cachent ni la mer, ni un port, ni un gisement.
+func _raise_mountains(
+	distances: PackedFloat32Array, noise_seed: int, terraces: PackedVector2Array,
+	plains: Array[Plain]
+) -> void:
+	var ridges := FastNoiseLite.new()
+	ridges.seed = noise_seed + 100
+	ridges.frequency = 0.0085
+	ridges.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	ridges.fractal_octaves = 4
+	# Les massifs laissent entre eux des vallées boisées.
+	var massifs := FastNoiseLite.new()
+	massifs.seed = noise_seed + 200
+	massifs.frequency = 0.0042
+	massifs.fractal_octaves = 2
+	# Distance que chaque endroit occupé garde avec les montagnes.
+	var kept_free: Dictionary[Vector2, float] = {}
+	for plain: Plain in plains:
+		kept_free[plain.position] = plain.radius + PEAK_FROM_TERRACE
+	for terrace: Vector2 in terraces:
+		kept_free[terrace] = TERRACE_RADIUS + PEAK_FROM_TERRACE
+	for port: Vector2 in _ports:
+		kept_free[port] = PEAK_FROM_PORT
+	# Hauteur permise en chaque point de la rangée du dessus, en regardant depuis la
+	# caméra, placée au sud-est.
+	var sight: PackedFloat32Array = []
+	sight.resize(_columns)
+	sight.fill(0.0)
+	for row: int in _rows:
+		var next_sight: PackedFloat32Array = sight.duplicate()
+		for column: int in _columns:
+			var index: int = row * _columns + column
+			var inland: float = -distances[index]
+			if inland < 0.0 or column == 0:
+				next_sight[column] = 0.0
+				continue
+			var allowed: float = sight[column - 1] + STEP * sqrt(2.0) * SIGHT_SLOPE
+			var point: Vector2 = _origin + Vector2(column, row) * STEP
+			var room: float = inland - PEAK_INLAND
+			for place: Vector2 in kept_free:
+				if room <= 0.0:
+					break
+				room = minf(room, point.distance_to(place) - kept_free[place])
+			if room > 0.0:
+				var ridge: float = 0.62 + 0.62 * ridges.get_noise_2dv(point)
+				var massif: float = smoothstep(-0.28, 0.12, massifs.get_noise_2dv(point))
+				var rise: float = (
+					PEAK_HEIGHT * (1.0 - exp(-room * PEAK_SLOPE / PEAK_HEIGHT)) * ridge * massif
+				)
+				# Un maximum adouci : une crête coupée net se verrait.
+				var ground: float = _heights[index]
+				var ceiling: float = maxf(allowed - ground, 0.0) + 2.0
+				_heights[index] = ground + rise * ceiling / pow(
+					pow(rise, 3.0) + pow(ceiling, 3.0), 1.0 / 3.0
+				)
+			for place: Vector2 in terraces:
+				if point.distance_squared_to(place) < TERRACE_RADIUS * TERRACE_RADIUS:
+					allowed = minf(allowed, _heights[index])
+			next_sight[column] = allowed
+		sight = next_sight
+	# Les ports sont sur la côte : la mer juste derrière eux suffit à les montrer.
 
 
 ## Hauteur ajoutée à la plage par une falaise.

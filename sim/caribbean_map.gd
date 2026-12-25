@@ -1,6 +1,19 @@
 class_name CaribbeanMap
 extends RefCounted
 ## Des Caraïbes simplifiées. Les îles gardent la place de récolter autour des ports.
+## La carte est dessinée en petit, puis agrandie par `_enlarge`.
+
+## De ce dessin à la carte jouée. Les îles gagnent en plus une bande de terre tout
+## autour, et les gisements restent plus près de leur port.
+const SCALE: float = 2.25
+const WIDER_SHORE: float = 20.0
+const DEPOSIT_SCALE: float = 1.5
+const PLAIN_SCALE: float = 1.5
+## Au large d'un port de départ.
+const START_DISTANCE: float = 26.0
+## Place gardée libre autour d'un gisement, avec son troupeau.
+const DEPOSIT_ROOM: float = 13.0
+const PLAIN_PASSES: int = 12
 
 
 ## Toujours la même : ses reliefs et sa forêt ne se calculent qu'une fois.
@@ -211,7 +224,57 @@ static func _draw() -> SeaMap:
 		Plain.create(Vector2(407, 211), 13.0),
 		Plain.create(Vector2(359, 362), 16.0),
 	]
+	_enlarge(map)
 	return map
+
+
+static func _enlarge(map: SeaMap) -> void:
+	map.bounds = Rect2(map.bounds.position * SCALE, map.bounds.size * SCALE)
+	var ports: PackedVector2Array = map.all_ports()
+	for index: int in map.islands.size():
+		var outline: PackedVector2Array = Transform2D().scaled(Vector2.ONE * SCALE) * map.islands[index]
+		map.islands[index] = Geometry2D.offset_polygon(
+			outline, WIDER_SHORE, Geometry2D.JOIN_MITER
+		)[0]
+	for plain: Plain in map.plains:
+		plain.position *= SCALE
+		plain.radius *= PLAIN_SCALE
+	map.start_ports = _on_coast(map, _scaled(map.start_ports))
+	map.port_sites = _on_coast(map, _scaled(map.port_sites))
+	var moved: PackedVector2Array = map.all_ports()
+	for deposit: Deposit in map.deposits:
+		var nearest: int = 0
+		for index: int in ports.size():
+			if deposit.position.distance_to(ports[index]) < deposit.position.distance_to(ports[nearest]):
+				nearest = index
+		deposit.position = moved[nearest] + (deposit.position - ports[nearest]) * DEPOSIT_SCALE
+	for plain: Plain in map.plains:
+		_make_room(map, plain)
+	for index: int in map.start_ports.size():
+		var port: Vector2 = map.start_ports[index]
+		map.start_positions[index] = port + map.seaward(port).normalized() * START_DISTANCE
+
+
+## Écarte cette plaine des ports et des gisements, qui n'ont pas bougé autant qu'elle.
+static func _make_room(map: SeaMap, plain: Plain) -> void:
+	for _pass: int in PLAIN_PASSES:
+		for port: Vector2 in map.all_ports():
+			_push(plain, port, Relief.PORT_RADIUS + 1.0)
+		for deposit: Deposit in map.deposits:
+			_push(plain, deposit.position, DEPOSIT_ROOM)
+
+
+static func _push(plain: Plain, place: Vector2, room: float) -> void:
+	var missing: float = plain.radius + room - plain.position.distance_to(place)
+	if missing > 0.0:
+		plain.position += place.direction_to(plain.position) * missing
+
+
+static func _scaled(points: Array[Vector2]) -> Array[Vector2]:
+	var scaled: Array[Vector2] = []
+	for point: Vector2 in points:
+		scaled.append(point * SCALE)
+	return scaled
 
 
 static func _on_coast(map: SeaMap, points: Array[Vector2]) -> Array[Vector2]:

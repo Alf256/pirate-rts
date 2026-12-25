@@ -4,15 +4,15 @@ extends Node3D
 
 ## Largeur de la zone sombre au-delà de la carte.
 const OUTSIDE_WIDTH: float = 1000.0
-const EUROPE_LABEL_SPACING: float = 200.0
+const EUROPE_LABEL_SPACING: float = 400.0
 const GROUND: ShaderMaterial = preload("res://game/map/island.tres")
 ## Terre battue au pied d'un port, puis grève sans mangrove.
-const BARE_RADIUS: float = 7.0
-const HARBOR_RADIUS: float = 22.0
+const BARE_RADIUS: float = 10.0
+const HARBOR_RADIUS: float = 30.0
 ## Hauteur de vue au-delà de laquelle l'herbe et les fougères ne se voient plus.
-const LOW_PLANTS_ZOOM: float = 55.0
+const LOW_PLANTS_ZOOM: float = 70.0
 ## Au-delà, les arbres ne sont plus que des silhouettes.
-const FINE_TREES_ZOOM: float = 36.0
+const FINE_TREES_ZOOM: float = 48.0
 ## Au-delà, les arbres disparaissent d'un coup : début d'un essai, ou retour d'un joueur.
 const MOST_FALLING: int = 8
 

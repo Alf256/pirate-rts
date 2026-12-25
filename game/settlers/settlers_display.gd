@@ -8,8 +8,8 @@ signal ground_taken(center: Vector2, radius: float)
 const SETTLERS_SCENE: PackedScene = preload("res://game/settlers/settlers_node.tscn")
 
 ## Largeur du sentier, et distance entre deux passages coupés.
-const TRAIL_RADIUS: float = 1.5
-const TRAIL_STEP: float = 1.0
+const TRAIL_RADIUS: float = 2.4
+const TRAIL_STEP: float = 1.6
 
 var _nodes: Dictionary[int, SettlersNode] = {}
 ## Dernier point du sentier de chaque unité.

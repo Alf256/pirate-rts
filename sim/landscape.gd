@@ -15,12 +15,18 @@ const JUNGLE_MOISTURE: float = 0.5
 const SAVANNA_MOISTURE: float = 0.31
 const BEACH_HEIGHT: float = 1.4
 const MANGROVE_HEIGHT: float = 1.4
-const CLIFF_SLOPE: float = 0.95
+const CLIFF_SLOPE: float = 1.3
+## Plus haut, les sommets sont de roche nue.
+const SUMMIT_HEIGHT: float = 70.0
+## Les montagnes arrêtent les nuages : leurs pentes sont plus vertes que la plaine.
+const RAIN_LOW: float = 8.0
+const RAIN_HIGH: float = 34.0
+const RAIN: float = 0.24
 
-static var _moisture_noise: FastNoiseLite = _create_noise(59, 0.0055, 3)
-static var _swamp_noise: FastNoiseLite = _create_noise(19, 0.011, 2)
-static var _cliff_noise: FastNoiseLite = _create_noise(53, 0.013, 2)
-static var _edge_noise: FastNoiseLite = _create_noise(7, 0.035, 2)
+static var _moisture_noise: FastNoiseLite = _create_noise(59, 0.0034, 3)
+static var _swamp_noise: FastNoiseLite = _create_noise(19, 0.0065, 2)
+static var _cliff_noise: FastNoiseLite = _create_noise(53, 0.0075, 2)
+static var _edge_noise: FastNoiseLite = _create_noise(7, 0.022, 2)
 
 
 ## De 0, savane sèche, à 1, cœur de la forêt vierge.
@@ -49,11 +55,11 @@ static func ripple(point: Vector2) -> float:
 static func kind_at(point: Vector2, height: float, slope: float) -> Kind:
 	if height < MANGROVE_HEIGHT and swamp(point) > 0.5:
 		return Kind.MANGROVE
-	if slope > CLIFF_SLOPE:
+	if slope > CLIFF_SLOPE or height > SUMMIT_HEIGHT:
 		return Kind.CLIFF
 	if height < BEACH_HEIGHT:
 		return Kind.BEACH
-	var wet: float = moisture(point)
+	var wet: float = moisture(point) + RAIN * smoothstep(RAIN_LOW, RAIN_HIGH, height)
 	if wet > JUNGLE_MOISTURE:
 		return Kind.JUNGLE
 	return Kind.SAVANNA if wet < SAVANNA_MOISTURE else Kind.MEADOW

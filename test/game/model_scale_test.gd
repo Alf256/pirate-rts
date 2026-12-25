@@ -14,18 +14,18 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	for faction: int in FactionModels.SHIPS:
 		_assert_size(_length(FactionModels.SHIPS[faction], ModelScale.SHIP), 8.4)
 		_assert_size(_length(FactionModels.PORTS[faction], ModelScale.PORT), 11.5)
-		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.BUILDING), 2.2)
-		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.BUILDING), 2.2)
-	_assert_size(_height(Vegetation.MODELS[&"palm"], 1.0), 2.0)
-	_assert_size(_height(Vegetation.MODELS[&"jungle_tree"], 1.0), 2.4)
-	_assert_size(_height(Vegetation.MODELS[&"kapok"], 1.0), 3.7)
-	_assert_size(_height(DEER_MODEL, ModelScale.DEER), 0.7)
-	_assert_size(_height(SETTLERS_MODEL, ModelScale.SETTLER), 0.5)
-	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.3)
-	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.12)
-	_assert_size(_length(Shoal.MODEL, ModelScale.FISH), 1.8)
-	_assert_size(_length(Pod.MODEL, ModelScale.DOLPHIN), 2.1)
-	_assert_size(_length(Whale.MODEL, ModelScale.WHALE), 6.4)
+		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.BUILDING), 3.3)
+		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.BUILDING), 3.3)
+	_assert_size(_height(Vegetation.MODELS[&"palm"], Forest.PLANT_SCALE), 2.9)
+	_assert_size(_height(Vegetation.MODELS[&"jungle_tree"], Forest.PLANT_SCALE), 3.6)
+	_assert_size(_height(Vegetation.MODELS[&"kapok"], Forest.PLANT_SCALE), 5.6)
+	_assert_size(_height(DEER_MODEL, ModelScale.DEER), 1.05)
+	_assert_size(_height(SETTLERS_MODEL, ModelScale.SETTLER), 0.8)
+	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.4)
+	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.19)
+	_assert_size(_length(Shoal.MODEL, ModelScale.FISH), 2.1)
+	_assert_size(_length(Pod.MODEL, ModelScale.DOLPHIN), 2.5)
+	_assert_size(_length(Whale.MODEL, ModelScale.WHALE), 7.8)
 
 
 func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() -> void:
@@ -33,7 +33,7 @@ func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() ->
 		_height(SETTLERS_MODEL, ModelScale.SETTLER),
 		_height(DEER_MODEL, ModelScale.DEER),
 		_height(FactionModels.HOUSES[Faction.FRENCH][0], ModelScale.BUILDING),
-		_height(Vegetation.MODELS[&"jungle_tree"], 1.0),
+		_height(Vegetation.MODELS[&"jungle_tree"], Forest.PLANT_SCALE),
 		_length(FactionModels.SHIPS[Faction.FRENCH], ModelScale.SHIP),
 		_length(FactionModels.PORTS[Faction.FRENCH], ModelScale.PORT),
 		_smallest_island(),
