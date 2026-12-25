@@ -10,12 +10,15 @@ uniform sampler2D cloth : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform vec3 light_through : source_color = vec3(0.75, 0.7, 0.6);
 uniform float flag_wave = 0.32;
 uniform float sail_breath = 0.09;
+// Colonne du camp, pour les navires : leur modèle porte la première.
+uniform float faction_column = 0.0;
 
 const float COLUMNS = 4.0;
 const float ROWS = 3.0;
 const float SAIL_PANELS = 7.0;
 
 void vertex() {
+	UV.x += faction_column / COLUMNS;
 	vec2 cell = vec2(fract(UV.x * COLUMNS), fract(UV.y * ROWS));
 	// Chaque navire a son propre rythme.
 	float phase = dot(NODE_POSITION_WORLD.xz, vec2(0.13, 0.21));

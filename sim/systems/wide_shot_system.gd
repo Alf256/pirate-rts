@@ -74,8 +74,9 @@ func _fire(state: Match, ship: Ship, to_larboard: bool) -> void:
 		"flank": ship.larboard() if to_larboard else -ship.larboard(),
 		"range": state.balance.wide_shot_range,
 	}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
+	var damage: float = state.balance.wide_shot_damage * state.balance.factor_of(ship, &"shot_damage")
 	for target: Ship in _targets(state, ship, to_larboard):
-		target.take_shot(state.balance, state.balance.wide_shot_damage, ship.id)
+		target.take_shot(state.balance, damage, ship.id)
 		state.emit_event(MatchEvent.create(HIT, {
 			"ship_id": ship.id,
 			"target_id": target.id,

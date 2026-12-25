@@ -200,8 +200,8 @@ func _opening_action(port: Port, goods: int) -> BarAction:
 func _ship_action(port: Port) -> BarAction:
 	var action := BarAction.create(
 		SHIP, "Navire", SHIP_ICON,
-		"%s : un navire de plus, en %s" % [
-			ShipType.NAMES[ShipType.of_faction(_view.players[port.owner_id].faction)],
+		"%s : un petit navire de plus, en %s. Avec de l'expérience, il deviendra un gros navire" % [
+			ShipClass.SMALL_NAMES[ShipType.of_faction(_view.players[port.owner_id].faction)],
 			Countdown.text(port.ship_build_time(_balance)),
 		],
 		ConstructionSystem.build_order(port.id)

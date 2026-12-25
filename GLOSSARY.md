@@ -16,6 +16,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
 | Type de navire | `ShipType` | Frégate (`FRIGATE`), galion (`GALLEON`) ou brigantin (`BRIG`) : un par faction, gardé après une capture |
+| Classe | `ShipClass` | Petit navire (`SMALL`) : goélette, chébec ou patache ; puis frégate, galion, vaisseau de ligne (`SHIP_OF_THE_LINE`) ou baleinier (`WHALER`), choisi une fois pour toutes. Le navire amiral n'en a pas (`NONE`) |
+| Apparence d'un navire | `ShipModels.Look` | Modèle qui montre un navire : celui de son type pour un navire amiral, sinon celui de sa classe. L'aviso (`AVISO`) attend que les Anglais soient jouables |
 | Statistiques d'un navire | `ShipStats` | Ce qui distingue un type, en facteurs des valeurs communes de `Balance` |
 | Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
 | Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale |
@@ -26,7 +28,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Coque | `Hull` | Points de vie d'un navire |
 | Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
-| Soldats | `Soldiers` | Unité terrestre de 6 soldats, une sorte par civilisation : mousquetaires, conquistadors, boucaniers |
+| Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
+| Unité spéciale | `SoldiersWeapon.is_special` | Canonniers (`CANNON`), piquiers (`PIKE`) ou artificiers (`POWDER_BARREL`) : leur arme les définit et ne change pas |
+| Baril de poudre | `PowderBarrel` | Posé par des artificiers contre un bâtiment ; il explose, ou un défenseur l'éteint (`snuffed`) |
 | Caserne | `Barracks` | Bâtiment où l'on recrute, arme et complète les soldats : hôtel des mousquetaires (`MUSKETEERS_HALL`), presidio (`PRESIDIO`) ou repaire (`HIDEOUT`), selon le camp |
 | Arme | `SoldiersWeapon`, `WeaponSystem` | Ce que porte une unité de soldats, deux au choix par camp : mousquet ou grenades, arquebuse ou épée, long fusil ou sabre. Elle en change (`equip`) près d'une caserne |
 | Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |

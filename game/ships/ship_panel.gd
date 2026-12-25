@@ -26,6 +26,7 @@ var _selected: Array[int] = []
 @onready var _hold_text: Label = %HoldText
 @onready var _modules: Label = %Modules
 @onready var _module_choice: ModuleChoice = %ModuleChoice
+@onready var _class_choice: ShipClassChoice = %ShipClassChoice
 @onready var _repair: ActionButton = %Repair
 @onready var _cards: HFlowContainer = %Cards
 
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_name_editor.order_given.connect(order_given.emit)
 	_repair.chosen.connect(order_given.emit)
 	_module_choice.order_given.connect(order_given.emit)
+	_class_choice.order_given.connect(order_given.emit)
 
 
 func set_selected(ship_ids: Array[int]) -> void:
@@ -66,7 +68,9 @@ func _refresh() -> void:
 func _show_details(ship: Ship) -> void:
 	_portrait.texture = (
 		RAFT_ICON if ship.is_raft
-		else Portraits.ship(ship.type, _view.players[ship.owner_id].faction)
+		else Portraits.ship(
+			ship.type, _view.players[ship.owner_id].faction, ship.ship_class
+		)
 	)
 	_flagship.visible = ship.is_flagship
 	_level.text = _describe_level(ship)
@@ -91,7 +95,7 @@ func _show_details(ship: Ship) -> void:
 	var soldiers: Soldiers = _view.soldiers_aboard(ship.id)
 	if soldiers != null:
 		lines.append("%s à bord" % Soldiers.describe(
-			soldiers.count, _view.players[soldiers.owner_id].faction
+			soldiers.count, _view.players[soldiers.owner_id].faction, soldiers.weapon
 		))
 	if ship.crew_rest > 0:
 		lines.append("Équipage reposé : abordage %d %% plus rapide" % roundi(
@@ -100,6 +104,7 @@ func _show_details(ship: Ship) -> void:
 	_hold_text.text = "  ·  ".join(lines)
 	_repair.show_action(_rebuild_action(ship) if ship.is_raft else _repair_action(ship))
 	_module_choice.show_ship(ship, _view)
+	_class_choice.show_ship(ship, _view)
 	_modules.text = _describe_modules(ship)
 
 
@@ -161,7 +166,7 @@ func _show_cards(ships: Array[Ship]) -> void:
 
 
 func _describe_level(ship: Ship) -> String:
-	var kind: String = ShipType.NAMES[ship.type]
+	var kind: String = ShipClass.name_of(ship)
 	if ship.is_flagship:
 		kind = "Radeau" if ship.is_raft else "%s amiral%s" % [
 			kind, "e" if ship.type == ShipType.FRIGATE else ""
@@ -180,5 +185,10 @@ func _describe_modules(ship: Ship) -> String:
 	if _module_choice.visible:
 		parts.append("choisis un module")
 	elif parts.is_empty():
-		return "Aucun module"
+		parts.append("Aucun module")
+	if ship.ship_class == ShipClass.SMALL:
+		var missing: int = ShipClassSystem.missing_experience(_balance, ship)
+		parts.append("choisis sa classe" if missing == 0 else "gros navire dans %d point%s d'expérience" % [
+			missing, "s" if missing > 1 else ""
+		])
 	return "  ·  ".join(parts)

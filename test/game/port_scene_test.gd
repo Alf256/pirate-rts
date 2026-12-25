@@ -90,7 +90,7 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 	await await_millis(200)
 	var label: Label3D = port.get_node("Signs/BuildLabel")
 	assert_bool(label.visible).is_true()
-	assert_str(label.text).contains("1:30")
+	assert_str(label.text).contains("0:45")
 	actions.button_for(PortActions.CANCEL).pressed.emit()
 	await await_millis(200)
 	assert_bool(label.visible).is_false()

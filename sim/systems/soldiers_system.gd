@@ -1,10 +1,12 @@
 class_name SoldiersSystem
 extends GameSystem
-## Une caserne recrute l'unité de soldats de son camp. Elle marche là où le joueur l'envoie,
+## Une caserne recrute l'unité de soldats de son camp et, à partir du niveau 2, son unité
+## spéciale. Elle marche là où le joueur l'envoie,
 ## embarque sur un navire proche d'une plage et débarque sur une autre. Un navire perdu
 ## emporte ceux qu'il porte.
 
 const RECRUIT: StringName = &"recruit_soldiers"
+const RECRUIT_SPECIAL: StringName = &"recruit_special_soldiers"
 const MOVE: StringName = &"move_soldiers"
 const EMBARK: StringName = &"embark_soldiers"
 const LAND: StringName = &"land_soldiers"
@@ -16,6 +18,10 @@ const AIM_REACH: float = 20.0
 ## Dans la caserne de ce port.
 static func recruit_order(port_id: int) -> Order:
 	return Order.create(RECRUIT, [], Vector2.ZERO, port_id)
+
+
+static func recruit_special_order(port_id: int) -> Order:
+	return Order.create(RECRUIT_SPECIAL, [], Vector2.ZERO, port_id)
 
 
 static func move_order(soldiers_id: int, target: Vector2) -> Order:
@@ -33,13 +39,13 @@ static func land_order(ship_ids: Array[int], target: Vector2) -> Order:
 
 
 func order_types() -> Array[StringName]:
-	return [RECRUIT, MOVE, EMBARK, LAND]
+	return [RECRUIT, RECRUIT_SPECIAL, MOVE, EMBARK, LAND]
 
 
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	state.land.set_obstacles(LandNavigation.obstacles_of(state))
 	match order.type:
-		RECRUIT:
+		RECRUIT, RECRUIT_SPECIAL:
 			return _recruit_rejection(state, player_id, order)
 		LAND:
 			return _land_rejection(state, order)
@@ -60,15 +66,16 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	match order.type:
-		RECRUIT:
+		RECRUIT, RECRUIT_SPECIAL:
 			var port: Port = state.ports[order.target_id]
 			var player: Player = state.players[player_id]
-			Cost.take(
-				state.ports_of(player_id, port.id),
-				Barracks.recruit_price(state.balance, player, port)
-			)
-			player.free_recruits -= int(Barracks.is_recruit_free(player, port))
-			state.add_soldiers(player_id, exit_of(state, port)).gain_experience(
+			var weapon: int = -1
+			Cost.take(state.ports_of(player_id, port.id), _price(state, player, port, order.type))
+			if order.type == RECRUIT_SPECIAL:
+				weapon = SoldiersWeapon.special_of(player.faction)
+			else:
+				player.free_recruits -= int(Barracks.is_recruit_free(player, port))
+			state.add_soldiers(player_id, exit_of(state, port), weapon).gain_experience(
 				state.balance, Barracks.recruit_experience(state.balance, port)
 			)
 		LAND:
@@ -122,17 +129,24 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port n'est pas à vous"
 	if not Barracks.is_in(port):
 		return "Ce port n'a pas de caserne"
+	if order.type == RECRUIT_SPECIAL and not Barracks.trains_special(state.balance, port):
+		return "Il faut une caserne de niveau %d" % state.balance.special_unit_level
 	if count_of(state.soldiers, player_id) >= state.balance.max_soldiers:
 		return full_text(state.balance)
 	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id),
-		Barracks.recruit_price(state.balance, state.players[player_id], port)
+		state.ports_of(player_id), _price(state, state.players[player_id], port, order.type)
 	)
 	if not lacking.is_empty():
 		return "Il manque %s" % Cost.text(lacking)
 	if exit_of(state, port) == LandNavigation.NOWHERE:
 		return "Pas de place à terre près de cette caserne"
 	return ""
+
+
+func _price(state: Match, player: Player, port: Port, type: StringName) -> Dictionary[int, int]:
+	if type == RECRUIT_SPECIAL:
+		return state.balance.special_unit_costs[SoldiersWeapon.special_of(player.faction)]
+	return Barracks.recruit_price(state.balance, player, port)
 
 
 func _embark_rejection(state: Match, soldiers: Soldiers, order: Order) -> String:

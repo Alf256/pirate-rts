@@ -20,7 +20,7 @@ var _time: float = 0.0
 
 static func create(type: int, faction: int) -> WreckModel:
 	var wreck := WreckModel.new()
-	var hull: Node3D = FactionModels.create(FactionModels.ship_scene(type, faction))
+	var hull: Node3D = ShipModels.create(ShipModels.look_of(type, faction), faction)
 	hull.rotation = Vector3(ROLL, 0.0, PITCH)
 	hull.position.y = DEPTH
 	wreck.add_child(hull)

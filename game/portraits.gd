@@ -9,6 +9,47 @@ const SHIPS: Dictionary[int, Texture2D] = {
 	Faction.SPANISH: preload("res://assets/hud/portraits/ship_spanish.jpg"),
 	Faction.PIRATE: preload("res://assets/hud/portraits/ship_pirate.jpg"),
 }
+## Photos des modèles : petits navires et grandes classes, aux couleurs de chaque camp.
+const SHIP_MODELS: Dictionary[int, Dictionary] = {
+	ShipModels.Look.FRIGATE: {
+		Faction.ENGLISH: preload("res://assets/hud/ships/frigate_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/ships/frigate_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/ships/frigate_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/ships/frigate_pirate.png"),
+	},
+	ShipModels.Look.GALLEON: {
+		Faction.ENGLISH: preload("res://assets/hud/ships/galleon_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/ships/galleon_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/ships/galleon_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/ships/galleon_pirate.png"),
+	},
+	ShipModels.Look.SHIP_OF_THE_LINE: {
+		Faction.ENGLISH: preload("res://assets/hud/ships/ship_of_the_line_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/ships/ship_of_the_line_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/ships/ship_of_the_line_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/ships/ship_of_the_line_pirate.png"),
+	},
+	ShipModels.Look.WHALER: {
+		Faction.ENGLISH: preload("res://assets/hud/ships/whaler_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/ships/whaler_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/ships/whaler_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/ships/whaler_pirate.png"),
+	},
+	ShipModels.Look.SCHOONER: {
+		Faction.FRENCH: preload("res://assets/hud/ships/schooner_french.png"),
+		Faction.PIRATE: preload("res://assets/hud/ships/schooner_pirate.png"),
+	},
+	ShipModels.Look.PATACHE: {
+		Faction.SPANISH: preload("res://assets/hud/ships/patache_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/ships/patache_pirate.png"),
+	},
+	ShipModels.Look.XEBEC: {
+		Faction.PIRATE: preload("res://assets/hud/ships/xebec_pirate.png"),
+	},
+	ShipModels.Look.AVISO: {
+		Faction.ENGLISH: preload("res://assets/hud/ships/aviso_english.png"),
+	},
+}
 const PORTS: Dictionary[int, Texture2D] = {
 	Faction.ENGLISH: preload("res://assets/hud/portraits/port_english.jpg"),
 	Faction.FRENCH: preload("res://assets/hud/portraits/port_french.jpg"),
@@ -88,8 +129,10 @@ const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 }
 
 
-## Un navire capturé garde l'image de son type.
-static func ship(type: int, faction: int) -> Texture2D:
+## Un navire amiral a le portrait de son type, même capturé ; les autres, la photo de leur modèle.
+static func ship(type: int, faction: int, ship_class: int = ShipClass.NONE) -> Texture2D:
+	if ship_class != ShipClass.NONE:
+		return SHIP_MODELS[ShipModels.look_of(type, faction, ship_class)][faction]
 	if type == ShipType.of_faction(faction):
 		return SHIPS[faction]
 	return SHIPS[Faction.SPANISH if type == ShipType.GALLEON else Faction.FRENCH]

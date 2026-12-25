@@ -13,6 +13,9 @@ const ICONS: Dictionary[int, Texture2D] = {
 	SoldiersWeapon.SWORD: preload("res://assets/hud/weapons/sword.svg"),
 	SoldiersWeapon.LONG_RIFLE: preload("res://assets/hud/weapons/long_rifle.svg"),
 	SoldiersWeapon.SABRE: preload("res://assets/hud/weapons/sabre.svg"),
+	SoldiersWeapon.CANNON: preload("res://assets/hud/weapons/cannon.svg"),
+	SoldiersWeapon.PIKE: preload("res://assets/hud/weapons/pike.svg"),
+	SoldiersWeapon.POWDER_BARREL: preload("res://assets/hud/weapons/powder_barrel.svg"),
 }
 const USES: Dictionary[int, String] = {
 	SoldiersWeapon.MUSKET: "À distance, bon partout",
@@ -21,6 +24,9 @@ const USES: Dictionary[int, String] = {
 	SoldiersWeapon.SWORD: "Au contact, le plus meurtrier ; rien contre un navire",
 	SoldiersWeapon.LONG_RIFLE: "Tire de plus loin que toutes les autres, mais lentement",
 	SoldiersWeapon.SABRE: "Au contact, course rapide ; rien contre un navire",
+	SoldiersWeapon.CANNON: "Le plus loin, terrible contre bâtiments et navires ; lent, et faible de près",
+	SoldiersWeapon.PIKE: "Au contact, solides, deux fois plus forts contre épées et sabres ; lents",
+	SoldiersWeapon.POWDER_BARREL: "Posent contre un bâtiment un baril qui explose après 3 secondes ; rapides, faibles au combat",
 }
 
 var _units: Array[Soldiers] = []
@@ -50,8 +56,11 @@ func button_for(weapon: int) -> ActionButton:
 	return null
 
 
+## Celles qui peuvent prendre cette arme. Une unité spéciale garde la sienne.
 static func without(weapon: int, units: Array[Soldiers]) -> Array[Soldiers]:
-	return units.filter(func(unit: Soldiers) -> bool: return unit.weapon != weapon)
+	return units.filter(func(unit: Soldiers) -> bool:
+		return unit.weapon != weapon and not SoldiersWeapon.is_special(unit.weapon)
+	)
 
 
 ## Celles qui sont à côté d'une caserne du joueur.

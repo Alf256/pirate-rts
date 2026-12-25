@@ -94,7 +94,7 @@ func test_a_blade_cannot_reach_a_ship_but_grenades_hurt_it_more() -> void:
 	ship.position = FIELD + Vector2(11, 0)
 	var spanish: Soldiers = _add(SPANISH_ID, FIELD)
 	spanish.weapon = SoldiersWeapon.SWORD
-	assert_str(_attack(spanish, ship.position)).is_equal("Une lame n'atteint pas un navire")
+	assert_str(_attack(spanish, ship.position)).is_equal("Une arme de contact n'atteint pas un navire")
 	_state.soldiers.clear()
 	var unit: Soldiers = _add(FRENCH_ID, FIELD)
 	unit.weapon = SoldiersWeapon.GRENADES

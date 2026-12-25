@@ -21,6 +21,7 @@ static func create_all() -> Array[GameSystem]:
 		ConstructionSystem.new(),
 		AbilitySystem.new(),
 		ModuleSystem.new(),
+		ShipClassSystem.new(),
 		AttackSystem.new(),
 		BoardingSystem.new(),
 		LoadingSystem.new(),
@@ -38,6 +39,7 @@ static func create_all() -> Array[GameSystem]:
 		PortCannonSystem.new(),
 		WeaponSystem.new(),
 		LandCombatSystem.new(),
+		PowderBarrelSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.

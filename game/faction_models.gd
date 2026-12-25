@@ -1,18 +1,8 @@
 class_name FactionModels
 extends RefCounted
-## Navires, ports, bâtiments, colons et soldats de chaque civilisation, fabriqués par `tools/models`.
+## Ports, bâtiments, colons et soldats de chaque civilisation, fabriqués par `tools/models`.
+## Les navires sont dans `ShipModels`.
 
-const SHIPS: Dictionary[int, PackedScene] = {
-	Faction.ENGLISH: preload("res://assets/models/ship_english.glb"),
-	Faction.FRENCH: preload("res://assets/models/ship_french.glb"),
-	Faction.SPANISH: preload("res://assets/models/ship_spanish.glb"),
-	Faction.PIRATE: preload("res://assets/models/ship_pirate.glb"),
-}
-## Navires des autres camps, aux couleurs du pirate qui les a capturés.
-const CAPTURED_SHIPS: Dictionary[int, PackedScene] = {
-	ShipType.FRIGATE: preload("res://assets/models/ship_frigate_pirate.glb"),
-	ShipType.GALLEON: preload("res://assets/models/ship_galleon_pirate.glb"),
-}
 const PORTS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/port_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/port_french.glb"),
@@ -170,12 +160,6 @@ const HOUSE_SITES: Dictionary[int, Array] = {
 		preload("res://assets/models/site_manor_pirate.glb"),
 	],
 }
-## Cales où se construit chaque type de navire.
-const SLIPS: Dictionary[int, PackedScene] = {
-	ShipType.BRIG: preload("res://assets/models/slip_brig.glb"),
-	ShipType.FRIGATE: preload("res://assets/models/slip_frigate.glb"),
-	ShipType.GALLEON: preload("res://assets/models/slip_galleon.glb"),
-}
 const SETTLERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/settlers_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/settlers_french.glb"),
@@ -254,13 +238,7 @@ const DECK: StringName = &"deck"
 ## gardent leur propre matériau.
 const MATERIALS: Dictionary[String, Material] = {
 	"atlas": preload("res://assets/models/atlas.tres"),
-	"pinnace_english": preload("res://assets/models/pinnace_english.tres"),
-	"pinnace_french": preload("res://assets/models/pinnace_french.tres"),
-	"pinnace_pirate": preload("res://assets/models/pinnace_pirate.tres"),
 	"pinnace_rigging": preload("res://assets/models/pinnace_rigging.tres"),
-	"galleon_french": preload("res://assets/models/galleon_french.tres"),
-	"galleon_spanish": preload("res://assets/models/galleon_spanish.tres"),
-	"galleon_pirate": preload("res://assets/models/galleon_pirate.tres"),
 	"galleon_rigging": preload("res://assets/models/galleon_rigging.tres"),
 	"fort_english": preload("res://assets/models/fort_english.tres"),
 	"fort_french": preload("res://assets/models/fort_french.tres"),
@@ -272,13 +250,6 @@ const MATERIALS: Dictionary[String, Material] = {
 	"sailors": preload("res://assets/models/sailors.tres"),
 	"soldiers": preload("res://assets/models/soldiers.tres"),
 }
-
-
-## Seuls les pirates capturent : les autres ont toujours le type de leur camp.
-static func ship_scene(type: int, faction: int) -> PackedScene:
-	if type == ShipType.of_faction(faction):
-		return SHIPS[faction]
-	return CAPTURED_SHIPS[type]
 
 
 ## `copy` : 0 pour le premier exemplaire dans ce port.

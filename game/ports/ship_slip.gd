@@ -8,11 +8,11 @@ const MAST_STAGE: int = 4
 ## Du port au milieu de la cale, vers la mer puis de côté.
 const REACH: Array[float] = [3.0, 5.0, 7.0, 9.0]
 const ASIDE: float = 10.0
-const HALF_LENGTH: float = 4.2
-const HALF_WIDTH: float = 2.4
+const HALF_LENGTH: float = 2.8
+const HALF_WIDTH: float = 1.6
 ## Hauteur du tablier au-dessus de la mer, et sous l'origine du modèle.
 const DECK_HEIGHT: float = 0.8
-const DECK_DEPTH: float = 0.97
+const DECK_DEPTH: float = 0.62
 ## Un bâtiment plus proche que cela gêne la cale.
 const CLEARANCE: float = 7.5
 ## La caméra regarde toujours depuis là : du côté opposé, le port cacherait la cale.
@@ -24,12 +24,14 @@ var _ship: Node3D
 
 
 func build(faction: int) -> void:
-	var type: int = ShipType.of_faction(faction)
-	_frame = FactionModels.create(FactionModels.SLIPS[type])
-	_ship = FactionModels.create(FactionModels.ship_scene(type, faction))
+	var look: ShipModels.Look = ShipModels.look_of(
+		ShipType.of_faction(faction), faction, ShipClass.SMALL
+	)
+	_frame = FactionModels.create(ShipModels.SLIPS[look])
+	_ship = ShipModels.create(look, faction)
 	add_child(_frame)
 	add_child(_ship)
-	scale = Vector3.ONE * ModelScale.SHIP
+	scale = Vector3.ONE * ModelScale.SHIP * ModelScale.SHIP_CLASSES[ShipClass.SMALL]
 
 
 ## Choisit une place près du port, l'avant vers la mer : la plus basse, devant le port
@@ -60,13 +62,7 @@ func show_progress(progress: float) -> void:
 	ConstructionStage.show_layers(_frame, stage)
 	_ship.visible = stage >= HULL_STAGE
 	for part: MeshInstance3D in _ship.find_children("*", "MeshInstance3D", true, false):
-		part.visible = stage >= MAST_STAGE or _is_hull(part)
-
-
-## La coque porte le nom de sa civilisation ; le reste, celui de sa matière.
-static func _is_hull(part: MeshInstance3D) -> bool:
-	var paint: String = part.material_override.resource_path.get_file().get_basename()
-	return paint.get_slice("_", 0) in ["pinnace", "galleon"] and not paint.ends_with("rigging")
+		part.visible = stage >= MAST_STAGE or ShipModels.HULLS.has(part.name)
 
 
 static func _highest_ground(place: Vector2, forward: Vector2, ground: Callable) -> float:
