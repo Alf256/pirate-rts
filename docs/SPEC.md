@@ -276,9 +276,11 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Colon | hauteur | 0,8 |
 | Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |
+| Latanier | hauteur moyenne | 2,2 |
 | Palmier | hauteur moyenne | 2,9 |
 | Maison | hauteur | 3,3 |
 | Arbre de la forêt vierge | hauteur moyenne | 3,6 |
+| Palmier royal | hauteur moyenne | 4,3 |
 | Fromager, le plus grand arbre | hauteur moyenne | 5,6 |
 | Poisson | longueur | 2,1 |
 | Dauphin | longueur | 2,5 |
@@ -294,9 +296,10 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 | Paysage | Où | Ce qui y pousse |
 | --- | --- | --- |
-| Forêt vierge | terres humides, le plus courant | grands arbres à lianes, fromagers, bananiers, pachiras, fougères, anthuriums, calathéas |
-| Prairie | entre forêt et savane | bosquets, palmiers, fleurs |
-| Savane | terres sèches | acacias, herbes hautes, agaves |
+| Palmeraie | terres basses et côtes, le plus courant | cocotiers droits, penchés ou en touffe, palmiers royaux, lataniers aux feuilles en éventail, bananiers, fougères |
+| Forêt vierge | hauteurs et intérieur des îles | grands arbres à lianes, fromagers, palmiers royaux, bananiers, pachiras, fougères, anthuriums, calathéas |
+| Prairie | quelques endroits plus secs | palmiers et lataniers épars, bosquets, fleurs |
+| Savane | rares terres sèches | acacias, lataniers, herbes hautes, agaves |
 | Mangrove | rivages humides | palétuviers, jusque dans l'eau |
 | Falaise | côtes à pic, pentes raides et sommets | pans de roche dressés contre la mer, blocs tombés, roche et buissons |
 | Plage | le reste du rivage | cocotiers, blocs de roche, bois flotté |

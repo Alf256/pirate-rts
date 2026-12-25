@@ -11,6 +11,9 @@ const MATERIAL: ShaderMaterial = preload("res://assets/models/foliage.tres")
 const MODELS: Dictionary[StringName, PackedScene] = {
 	&"palm": preload("res://assets/models/palm.glb"),
 	&"palm_leaning": preload("res://assets/models/palm_leaning.glb"),
+	&"palm_royal": preload("res://assets/models/palm_royal.glb"),
+	&"palm_cluster": preload("res://assets/models/palm_cluster.glb"),
+	&"fan_palm": preload("res://assets/models/fan_palm.glb"),
 	&"kapok": preload("res://assets/models/kapok.glb"),
 	&"jungle_tree": preload("res://assets/models/jungle_tree.glb"),
 	&"fig": preload("res://assets/models/fig.glb"),
@@ -51,6 +54,9 @@ const FLAT_PLANTS: Array[StringName] = [
 const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 	&"palm": preload("res://assets/models/palm_far.glb"),
 	&"palm_leaning": preload("res://assets/models/palm_leaning_far.glb"),
+	&"palm_royal": preload("res://assets/models/palm_royal_far.glb"),
+	&"palm_cluster": preload("res://assets/models/palm_cluster_far.glb"),
+	&"fan_palm": preload("res://assets/models/fan_palm_far.glb"),
 	&"kapok": preload("res://assets/models/kapok_far.glb"),
 	&"jungle_tree": preload("res://assets/models/jungle_tree_far.glb"),
 	&"fig": preload("res://assets/models/fig_far.glb"),
@@ -70,8 +76,12 @@ const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 ## Part des places occupées par chaque plante basse ; le reste est vide.
 const PLANTS: Dictionary[int, Dictionary] = {
 	Landscape.Kind.BEACH: {&"grass": 0.16, &"bush": 0.05, &"agave": 0.02},
+	Landscape.Kind.PALMS: {
+		&"fern": 0.1, &"banana": 0.05, &"bush": 0.05, &"flower_bush": 0.02, &"calathea": 0.03,
+		&"agave": 0.02, &"grass": 0.2,
+	},
 	Landscape.Kind.JUNGLE: {
-		&"fern": 0.17, &"anthurium": 0.06, &"calathea": 0.05, &"pachira": 0.04, &"banana": 0.06,
+		&"fern": 0.17, &"anthurium": 0.06, &"calathea": 0.05, &"pachira": 0.04, &"banana": 0.11,
 		&"bush": 0.06, &"flower_bush": 0.04, &"grass": 0.08,
 	},
 	Landscape.Kind.MEADOW: {&"grass": 0.45, &"fern": 0.02, &"flower_bush": 0.015},

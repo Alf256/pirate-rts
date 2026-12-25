@@ -239,6 +239,53 @@ function palm(seed, height, lean) {
   });
 }
 
+/** Palmier royal : fût droit et clair, haut manchon vert, panache rond. */
+const palmRoyal = plant(14, (p) => {
+  const height = 2.15;
+  p.tube('palmBark', [[0, -0.1, 0], [0.02, height * 0.5, 0.01], [0, height, 0]], 0.1, 0.062, { steps: 6, sway: 0.25, repeat: 2 });
+  p.tube('bananaLeaf', [[0, height - 0.02, 0], [0, height + 0.17, 0], [0, height + 0.36, 0]], 0.066, 0.03, { steps: 2, sway: 0.3 });
+  const count = p.isFar ? 9 : 17;
+  for (let i = 0; i < count; i++) {
+    const level = i / count;
+    p.frond('royalFrond', [0, height + 0.3, 0], i * 2.4 + p.range(-0.15, 0.15), {
+      length: p.range(0.72, 0.88), width: p.isFar ? 0.42 : 0.32, rise: 1.25 - level * 1.15, drop: 0.95 + level * 0.25,
+      fold: 0.25, light: 1.1 - level * 0.3,
+    });
+  }
+});
+
+/** Trois cocotiers nés de la même souche, chacun penché de son côté. */
+const palmCluster = plant(15, (p) => {
+  for (const [angle, height, lean] of [[0.4, 1.6, 0.55], [2.6, 1.2, 0.6], [4.5, 0.85, 0.42]]) {
+    const [x, z] = [Math.cos(angle) * lean, Math.sin(angle) * lean];
+    const top = [x, height, z];
+    p.tube('palmBark', [[x * 0.12, -0.1, z * 0.12], [x * 0.35, height * 0.5, z * 0.35], top], 0.062, 0.04,
+      { sides: 5, steps: 4, sway: 0.35 });
+    const count = p.isFar ? 6 : 10;
+    for (let i = 0; i < count; i++) {
+      const isYoung = i % 3 === 0;
+      p.frond('palmFrond', top, (i / count) * Math.PI * 2 + angle + p.range(-0.2, 0.2), {
+        length: p.range(0.62, 0.8), width: p.isFar ? 0.36 : 0.26, rise: isYoung ? 0.85 : p.range(0.25, 0.5),
+        drop: isYoung ? 0.75 : p.range(0.8, 1.05), light: isYoung ? 1.05 : 0.9, steps: 4,
+      });
+    }
+  }
+});
+
+/** Latanier : tronc court et feuilles rondes en éventail. */
+const fanPalm = plant(16, (p) => {
+  const height = 0.95;
+  p.tube('palmBark', [[0, -0.1, 0], [0.05, height * 0.5, 0.02], [0.02, height, 0]], 0.085, 0.07, { sides: 6, steps: 3, sway: 0.2 });
+  const count = p.isFar ? 8 : 16;
+  for (let i = 0; i < count; i++) {
+    const level = i / count;
+    p.frond('fanLeaf', [0.02, height, 0], i * 2.4, {
+      length: p.range(0.78, 0.92), width: p.range(0.62, 0.72), rise: 1.35 - level * 1.35, drop: 0.55 + level * 0.3,
+      fold: 0.12, steps: 4, light: 1.12 - level * 0.35,
+    });
+  }
+});
+
 /** Géant de la forêt vierge : racines en contreforts, couronne étalée, lianes. */
 const kapok = plant(41, (p) => {
   p.tube('bark', [[0, -0.2, 0], [0.04, 1.2, 0.02], [0, 2.5, 0.05]], 0.17, 0.1, { sides: 7, sway: 0.15, repeat: 2 });
@@ -399,6 +446,9 @@ const CLIFFS = Array.from({ length: CLIFF_PANELS }, (_, index) => `cliff_${index
 const species = {
   palm: palm(11, 1.55, 0.35),
   palm_leaning: palm(13, 1.2, 0.85),
+  palm_royal: palmRoyal,
+  palm_cluster: palmCluster,
+  fan_palm: fanPalm,
   kapok,
   jungle_tree: jungleTree,
   fig,
@@ -430,7 +480,7 @@ const species = {
 
 /** Les espèces hautes existent aussi en version lointaine ; les autres ne se voient pas de loin. */
 const TALL = [
-  'palm', 'palm_leaning', 'kapok', 'jungle_tree', 'fig', 'island_tree', 'mangrove', 'acacia', 'rock', 'mossy_rock', 'crag',
+  'palm', 'palm_leaning', 'palm_royal', 'palm_cluster', 'fan_palm', 'kapok', 'jungle_tree', 'fig', 'island_tree', 'mangrove', 'acacia', 'rock', 'mossy_rock', 'crag',
   'coast_rock', 'driftwood', ...CLIFFS,
 ];
 
