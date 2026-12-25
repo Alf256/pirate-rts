@@ -175,7 +175,7 @@ func _describe_level(ship: Ship) -> String:
 
 func _describe_modules(ship: Ship) -> String:
 	if ship.is_raft:
-		return "Ses modules sont perdus"
+		return "Ses modules l'attendent à son épave" if _view.wrecks.has(ship.owner_id) else "Sans modules"
 	var parts: Array = ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module])
 	if _module_choice.visible:
 		parts.append("choisis un module")

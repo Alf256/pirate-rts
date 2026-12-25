@@ -22,6 +22,8 @@ var settlers: Dictionary[int, Settlers] = {}
 var soldiers: Dictionary[int, Soldiers] = {}
 var storms: Dictionary[int, Storm] = {}
 var wind := Wind.new()
+## Épaves des navires amiraux, par identifiant de leur propriétaire.
+var wrecks: Dictionary[int, Wreck] = {}
 ## Traces laissées par les navires, de la plus ancienne à la plus récente.
 var wake_trails: Array[WakeTrail] = []
 ## Tirs longs en vol.
