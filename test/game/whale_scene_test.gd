@@ -89,7 +89,7 @@ func test_a_sign_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
 	_whale.breed = WhaleBreed.SPERM
 	_whale.level = 3
 	display.show_view(_simulation.view_for(1))
-	assert_str(display._labels[_whale.id].text).is_equal("Cachalot  ·  niveau 3")
+	assert_str(display._labels[_whale.id].text).is_equal("Cachalot\nniveau 3")
 	var sperm_size: float = display.node_for(_whale.id).scale.x
 	_whale.breed = WhaleBreed.BLUE
 	display.show_view(_simulation.view_for(1))

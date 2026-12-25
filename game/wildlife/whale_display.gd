@@ -59,7 +59,7 @@ func show_view(view: PlayerView) -> void:
 		if not whale.is_far:
 			if not _labels.has(whale.id):
 				_add_label(whale.id)
-			_labels[whale.id].text = "%s  ·  niveau %d" % [WhaleBreed.NAMES[whale.breed], whale.level]
+			_labels[whale.id].text = "%s\nniveau %d" % [WhaleBreed.NAMES[whale.breed], whale.level]
 		if whale.hunter_id != 0:
 			if not _hunters.has(whale.id):
 				_add_line(whale.id)
@@ -99,6 +99,7 @@ func _add_label(id: int) -> void:
 	label.font_size = 40
 	label.outline_size = 12
 	label.modulate = LABEL_COLOR
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	label.position.y = LABEL_HEIGHT
 	holder.add_child(label)
 	SignScale.follow(holder, [label])
