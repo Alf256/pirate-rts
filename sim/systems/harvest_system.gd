@@ -73,7 +73,8 @@ func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
 			var walks: float = 2.0 * port.position.distance_to(deposit.position)
 			settlers.start_trip(
 				[deposit.position], 0.0, port.position, state.balance.settlers_speed,
-				state.balance.harvest_time_at(settlers.level) - walks / state.balance.settlers_speed
+				state.balance.harvest_time_at(settlers.level) / port.harvest_speed(state.balance)
+				- walks / state.balance.settlers_speed
 			)
 			return true
 	return false
@@ -89,6 +90,7 @@ func _leave_for_trees(state: Match, settlers: Settlers, port: Port) -> bool:
 	settlers.start_trip(
 		works, WoodcuttingSystem.ARM_LENGTH, port.position, state.balance.settlers_speed,
 		state.balance.felling_time_at(settlers.level) * settlers.trees.size()
+		/ port.harvest_speed(state.balance)
 	)
 	return true
 
@@ -114,7 +116,5 @@ func _deliver(state: Match, settlers: Settlers, port: Port) -> void:
 	elif settlers.trip_goods != Goods.WOOD:
 		return
 	settlers.gain_experience(state.balance)
-	if Faction.is_merchant(state.players[port.owner_id].faction):
-		port.gain_experience(state.balance)
 	settlers.end_trip()
 	settlers.position = port.position

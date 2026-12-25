@@ -155,8 +155,7 @@ func test_an_enemy_sees_settlers_only_in_sight_and_never_their_orders() -> void:
 
 func test_each_port_level_brings_a_unit_on_another_deposit() -> void:
 	for level: int in [1, 2, 3]:
-		while _port().level < level:
-			_port().gain_experience(_balance)
+		_port().level = level
 		_simulation.advance(Simulation.STEP)
 		assert_array(_own(FRENCH_ID)).has_size(level)
 	var chosen: Array = _own(FRENCH_ID).map(func(unit: Settlers) -> int: return unit.goods)

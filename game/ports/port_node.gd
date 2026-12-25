@@ -13,6 +13,9 @@ var _faction: int
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
 var _models: Array[Node3D] = []
+## Niveaux déjà montrés, dans le même ordre, puis celui du port.
+var _model_levels: Array[int] = []
+var _port_level: int = 1
 var _ground: Callable
 ## Chantier de chaque unité de colons qui bâtit.
 var _sites: Dictionary[int, Node3D] = {}
@@ -61,6 +64,20 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	TownLife.animate(model, _faction)
 	_buildings.append(building)
 	_models.append(model)
+	_model_levels.append(1)
+
+
+## Chaque niveau au-dessus du premier ajoute un détail au modèle.
+func show_building_level(index: int, level: int) -> void:
+	_add_details(_models[index], _buildings[index], _model_levels[index], level)
+	_model_levels[index] = maxi(_model_levels[index], level)
+
+
+func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
+	for reached: int in range(from + 1, to + 1):
+		var detail: Node3D = FactionModels.create(FactionModels.UPGRADES[building][reached - 2])
+		detail.name = "Level%d" % reached
+		model.add_child(detail)
 
 
 func building_model(building: int) -> Node3D:
@@ -123,6 +140,8 @@ func show_stockpile(port: Port, settlers: Array[Settlers], limit: int) -> void:
 func show_level(level: int) -> void:
 	_level_label.visible = level > 1
 	_level_label.text = "Niv. %d" % level
+	_add_details(_body, Building.NONE, _port_level, level)
+	_port_level = maxi(_port_level, level)
 
 
 func show_construction(port: Port) -> void:

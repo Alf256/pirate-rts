@@ -37,6 +37,7 @@ func play() -> void:
 	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
 	if not is_reckless:
 		_build(view)
+		_upgrade(_view())
 	if is_merchant:
 		_assign_settlers()
 	for ship: Ship in view.own_ships():
@@ -79,6 +80,25 @@ func _build(view: PlayerView) -> void:
 	for port: Port in view.own_ports():
 		if not port.is_building() and _view().has_fleet_room() and _missing().is_empty():
 			_submit(ConstructionSystem.build_order(port.id))
+
+
+## Le port d'abord : il loge des colons de plus. Seulement avec ce que la flotte ne
+## demande pas.
+func _upgrade(view: PlayerView) -> void:
+	if view.has_fleet_room():
+		return
+	for port: Port in view.own_ports():
+		if port.level >= Balance.MAX_LEVEL:
+			continue
+		var cost: Dictionary[int, int] = Cost.for_faction(
+			_balance.upgrade_cost(Building.NONE, port.level), view.players[_player_id].faction
+		)
+		var units: Array[Settlers] = view.settlers_of(port.id)
+		if not Cost.missing(_view().own_ports(), cost).is_empty():
+			continue
+		if units.any(func(unit: Settlers) -> bool: return unit.is_building()):
+			continue
+		_submit(UpgradeSystem.port_order(units[0].id))
 
 
 ## Tant que la flotte a de la place, une unité sur deux récolte de quoi construire.
