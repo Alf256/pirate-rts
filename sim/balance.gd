@@ -39,6 +39,12 @@ var tiers: Array[Tier] = [
 	Tier.new(800, 4, 6),
 ]
 
+# Jour et nuit
+var day_duration: float = 300.0  # Repère
+var night_duration: float = 150.0  # Repère
+## Le crépuscule, et l'aube.
+var twilight_duration: float = 30.0  # Repère
+
 # Points
 var export_points: int = 50
 var boarding_points: int = 50
@@ -363,6 +369,9 @@ static func trial() -> Balance:
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED
 	balance.storm_gap_max /= TRIAL_SPEED
+	balance.day_duration /= TRIAL_SPEED
+	balance.night_duration /= TRIAL_SPEED
+	balance.twilight_duration /= TRIAL_SPEED
 	balance.max_stockpile = TRIAL_MAX_STOCKPILE
 	balance.starting_reserve = TRIAL_RESERVE
 	balance.starting_clearing = TRIAL_CLEARING

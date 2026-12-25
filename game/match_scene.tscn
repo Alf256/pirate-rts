@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://game/ports/building_placement.gd" id="building_placement"]
 [ext_resource type="Script" path="res://game/combat/attack_alert.gd" id="attack_alert"]
 [ext_resource type="PackedScene" path="res://game/paint/paint_display.tscn" id="paint"]
+[ext_resource type="Script" path="res://game/day/day_light.gd" id="day_light"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -56,6 +57,9 @@ shadow_normal_bias = 0.7
 directional_shadow_mode = 0
 directional_shadow_fade_start = 1.0
 directional_shadow_max_distance = 1200.0
+
+[node name="DayLight" type="Node" parent="."]
+script = ExtResource("day_light")
 
 [node name="Sea" parent="." instance=ExtResource("2")]
 

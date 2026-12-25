@@ -57,6 +57,7 @@ func _ready() -> void:
 	add_child(_goods)
 	_goods.hide()
 	_figures.scale = Vector3.ONE * ModelScale.SETTLER
+	NightLamp.carry(_figures)
 	SignScale.follow(self, [_goods])
 
 

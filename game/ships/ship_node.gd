@@ -68,6 +68,7 @@ func set_look(type: int, faction: int) -> void:
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
 	LanternGlow.light(_model, ModelScale.SHIP)
+	NightLamp.hang(_model)
 	_fittings = ShipFittings.create(type, faction)
 	_model.add_child(_fittings)
 
