@@ -38,24 +38,24 @@ func before_test() -> void:
 	_bar = _scene.get_node("Interface/ControlBar")
 
 
-func test_the_bar_shows_a_port_or_ships_but_never_both() -> void:
+func test_a_port_has_its_menu_and_ships_have_the_bar_but_never_both() -> void:
 	assert_bool(_is_shown("Panel")).is_false()
 	_click(PORT_PLACE)
-	assert_bool(_is_shown("Panel")).is_true()
-	assert_bool(_is_shown("PortPanel")).is_true()
-	assert_bool(_is_shown("PortActions")).is_true()
+	assert_bool(_is_shown("Panel")).is_false()
+	assert_bool(_is_shown("PortMenu/%PortPanel")).is_true()
+	assert_bool(_is_shown("PortMenu/%PortActions")).is_true()
 	_click(Vector2.ZERO)
-	assert_bool(_is_shown("PortPanel")).is_false()
-	assert_bool(_is_shown("PortActions")).is_false()
+	assert_bool(_is_shown("PortMenu/%PortPanel")).is_false()
+	assert_bool(_is_shown("PortMenu/%PortActions")).is_false()
 	assert_bool(_is_shown("ShipPanel")).is_true()
 	assert_bool(_is_shown("ShipHelp")).is_true()
 	_click(PORT_PLACE)
-	assert_bool(_is_shown("PortPanel")).is_true()
+	assert_bool(_is_shown("PortMenu/%PortPanel")).is_true()
 	assert_bool(_is_shown("ShipPanel")).is_false()
 
 
 func test_without_selection_only_the_minimap_remains() -> void:
-	_click(PORT_PLACE)
+	_select([_ships[0]])
 	await await_idle_frame()
 	var covered: Rect2 = _panel().get_global_rect()
 	assert_float(covered.get_area()).is_less(0.15 * _scene.get_viewport().get_visible_rect().get_area())
@@ -77,7 +77,7 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	_show()
 	_select([_ships[0]])
 	var panel: ShipPanel = _bar.get_node("%ShipPanel")
-	assert_str((panel.get_node("%HullText") as Label).text).is_equal("Coque 60/100")
+	assert_str((panel.get_node("%HullText") as Label).text).is_equal("Coque 60/%d" % int(Balance.new().max_hull))
 	assert_str((panel.get_node("%Hold") as GoodsCounts).text_for(Goods.RUM)).is_equal("Rhum")
 	assert_str((panel.get_node("%HoldText") as Label).text).contains("Explorateur")
 	_select(_ships)
@@ -91,6 +91,26 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	_state.ships.erase(_ships[2])
 	_show()
 	assert_int(_shown_cards(panel).size()).is_equal(2)
+
+
+func test_repairing_shows_its_price_before_the_player_pays() -> void:
+	var balance := Balance.new()
+	var ship: Ship = _state.ships[_ships[0]]
+	_select([_ships[0]])
+	var button: ActionButton = _bar.get_node("%ShipPanel/%Repair")
+	assert_bool(button.disabled).is_true()
+	ship.hull = balance.max_hull_of(ship.type) - balance.repair_hull * 1.5
+	_state.ports[_port_id].stockpile = {}
+	_show()
+	assert_bool(button.disabled).is_true()
+	assert_str(button.tooltip_text).contains("Prix : 2 bois").contains("Il manque")
+	_state.ports[_port_id].stockpile = {Goods.WOOD: 1}
+	_show()
+	assert_bool(button.disabled).is_false()
+	button.pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(RepairSystem.REPAIR)
+	assert_array(_client.orders[0].ship_ids).is_equal([_ships[0]])
+	assert_bool(_scene.get_viewport().get_visible_rect().encloses(_panel().get_global_rect())).is_true()
 
 
 func test_clicking_the_bar_neither_orders_nor_selects() -> void:
@@ -116,7 +136,7 @@ func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 	var units: Array[int] = _state.settlers.keys()
 	_show()
 	_click(PORT_PLACE)
-	var tower: ActionButton = (_bar.get_node("%PortActions") as PortActions).button_for(
+	var tower: ActionButton = (_bar.get_node("%PortMenu/%PortActions") as PortActions).button_for(
 		BuildingSystem.ORDERS[Building.TOWER]
 	)
 	var builders: Array[int] = []
@@ -136,7 +156,7 @@ func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
 	assert_str(tower.tooltip_text).contains("travaillent déjà")
 
 
-func test_five_units_fit_in_the_bar() -> void:
+func test_five_units_fit_beside_the_menu() -> void:
 	for index: int in 4:
 		_state.add_settlers(_state.ports[_port_id])
 	_show()
@@ -145,8 +165,9 @@ func test_five_units_fit_in_the_bar() -> void:
 	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
 	assert_int(settlers.get_child_count()).is_equal(5)
 	assert_float(settlers.get_combined_minimum_size().y).is_less_equal(settlers.size.y)
-	assert_bool(_scene.get_viewport().get_visible_rect().encloses(_panel().get_global_rect())).is_true()
-	assert_bool(_panel().get_global_rect().intersects(_bar.minimap.get_global_rect())).is_false()
+	var covered: Rect2 = (_bar.get_node("%PortMenu") as PortMenu).side_rect()
+	assert_bool(_scene.get_viewport().get_visible_rect().encloses(covered)).is_true()
+	assert_bool(covered.intersects(_bar.minimap.get_global_rect())).is_false()
 
 
 func test_the_view_is_centered_below_the_top_bar() -> void:

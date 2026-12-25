@@ -57,6 +57,9 @@ func test_it_waits_for_room_and_starts_again_alone() -> void:
 
 ## Une dépense pendant le travail prend les ressources : rien ne devient négatif.
 func test_two_buildings_and_a_purchase_share_a_stock_that_never_goes_negative() -> void:
+	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
+	_balance.ship_cost = {Goods.WOOD: 2, Goods.FOOD: 1}
+	_create(_balance)
 	_equip(PIRATE_ID, Building.DISTILLERY, {Goods.FOOD: 3, Goods.WOOD: 2, Goods.STONE: 1})
 	for building: int in [Building.CLOTH_WORKSHOP, Building.POWDER_MILL]:
 		_state_port(PIRATE_ID).add_building(building, _port(PIRATE_ID).position - PLACE)

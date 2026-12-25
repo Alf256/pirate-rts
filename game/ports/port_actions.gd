@@ -1,5 +1,5 @@
 class_name PortActions
-extends VBoxContainer
+extends Control
 ## Ce que peut faire le port sélectionné : construire un navire, et confier à
 ## l'unité de colons choisie un bâtiment, dont le joueur désigne ensuite la place,
 ## ou l'amélioration d'un bâtiment ou du port.
@@ -28,7 +28,7 @@ var _view: PlayerView
 var _port_id: int = 0
 var _builder_id: int = 0
 
-@onready var _actions: ActionGrid = %Actions
+@onready var _actions: ActionRing = %Actions
 @onready var _status: Label = %Status
 @onready var _progress: ProgressBar = %Progress
 
@@ -101,8 +101,8 @@ func _ship_action(port: Port) -> BarAction:
 	)
 	action.ask_price(_balance.ship_cost, _view)
 	if not _view.has_fleet_room():
-		action.refusal = (
-			"Flotte pleine : %d navires au maximum" % _view.players[_view.player_id].max_ships
+		action.refusal = ConstructionSystem.fleet_full_text(
+			_view.players[_view.player_id].max_ships
 		)
 	return action
 

@@ -1,9 +1,8 @@
 class_name PortPanel
 extends VBoxContainer
-## Port sélectionné par un clic gauche : son niveau, son stock et son raffinage.
+## Port sélectionné par un clic gauche : son nom, son niveau et son stock.
 
 signal selected(port_id: int)
-signal order_given(order: Order)
 
 const PICK_RADIUS: float = 10.0
 const ADJECTIVES: Dictionary[int, String] = {
@@ -17,15 +16,9 @@ var _balance := Balance.new()
 var _view: PlayerView
 var _port_id: int = 0
 
-@onready var _portrait: TextureRect = %Portrait
 @onready var _title: Label = %PortTitle
 @onready var _level: Label = %Level
 @onready var _stock: GoodsCounts = %Stock
-@onready var _refining: RefiningPanel = %RefiningPanel
-
-
-func _ready() -> void:
-	_refining.order_given.connect(order_given.emit)
 
 
 func show_view(view: PlayerView) -> void:
@@ -64,15 +57,12 @@ func _refresh() -> void:
 	visible = port != null
 	if port == null:
 		return
-	var faction: int = _view.players[port.owner_id].faction
-	_portrait.texture = Portraits.PORTS[faction]
-	_title.text = "Port %s" % ADJECTIVES[faction]
+	_title.text = "Port %s" % ADJECTIVES[_view.players[port.owner_id].faction]
 	_level.text = _describe_level(port)
 	var counts: Dictionary[int, String] = {}
 	for goods: int in port.offered_goods():
 		counts[goods] = "%d/%d" % [port.stock_of(goods), port.stockpile_limit(_balance)]
 	_stock.show_counts(counts)
-	_refining.show_port(port, _balance, faction)
 
 
 func _describe_level(port: Port) -> String:

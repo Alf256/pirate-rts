@@ -9,7 +9,7 @@ func test_right_click_on_the_port_offers_goods_then_loads_the_chosen_one() -> vo
 	var ship: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
 	var port: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(2)
 	var menu: LoadingMenu = scene.get_node("Interface/LoadingMenu")
-	assert_str((port.get_node("Label") as Label3D).text).contains("Or").contains("4:00")
+	assert_str((port.get_node("Signs/Label") as Label3D).text).contains("Or").contains("4:00")
 	assert_bool((ship.get_node("Cargo") as Node3D).visible).is_false()
 	_click(ship, MOUSE_BUTTON_LEFT)
 	_click(port, MOUSE_BUTTON_RIGHT)
@@ -58,6 +58,8 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 		SeaMap.open_sea(),
 		[Vector2.ZERO]
 	), balance))
+	# Un premier abordage ouvre une deuxième place dans la flotte.
+	host._simulation._state.add_score(1, balance.boarding_points)
 	var client := LocalMatchClient.new(host, 1)
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
 	scene.setup(client, SeaMap.open_sea())
@@ -67,12 +69,12 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 	add_child(root)
 	await await_millis(200)
 
-	var panel: PortPanel = scene.get_node("Interface/ControlBar/%PortPanel")
+	var panel: PortPanel = scene.get_node("Interface/ControlBar/%PortMenu/%PortPanel")
 	var port: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(2)
 	assert_bool(panel.visible).is_false()
 	_click(port, MOUSE_BUTTON_LEFT)
 	assert_bool(panel.visible).is_true()
-	var actions: PortActions = scene.get_node("Interface/ControlBar/%PortActions")
+	var actions: PortActions = scene.get_node("Interface/ControlBar/%PortMenu/%PortActions")
 	var build: ActionButton = actions.button_for(PortActions.SHIP)
 	var totals: GoodsCounts = scene.get_node("Interface/ScorePanel/%Totals")
 	var wood: int = balance.ship_cost[Goods.WOOD]
@@ -87,7 +89,7 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 	assert_str(totals.text_for(Goods.WOOD)).is_equal(str(wood))
 	build.pressed.emit()
 	await await_millis(200)
-	var label: Label3D = port.get_node("BuildLabel")
+	var label: Label3D = port.get_node("Signs/BuildLabel")
 	assert_bool(label.visible).is_true()
 	assert_str(label.text).contains("1:30")
 	actions.button_for(PortActions.CANCEL).pressed.emit()

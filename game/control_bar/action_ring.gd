@@ -1,0 +1,65 @@
+class_name ActionRing
+extends Container
+## Un bouton par action possible, en cercle, quel que soit leur nombre. Le premier est
+## en haut, les suivants tournent comme une montre.
+
+signal order_given(order: Order)
+
+const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/action_button.tscn")
+## Du centre du cercle au centre des boutons.
+const RADIUS: float = 162.0
+## Largeur de la bande qui porte les boutons.
+const BAND: float = 84.0
+const BAND_COLOR: Color = Color(0.11, 0.07, 0.04, 0.6)
+const EDGE_COLOR: Color = Color(0.78, 0.604, 0.294, 0.9)
+
+
+func show_actions(actions: Array[BarAction]) -> void:
+	while get_child_count() < actions.size():
+		var button: ActionButton = BUTTON_SCENE.instantiate()
+		add_child(button)
+		button.chosen.connect(order_given.emit)
+	for index: int in get_child_count():
+		var button: ActionButton = get_child(index)
+		button.visible = index < actions.size()
+		if button.visible:
+			button.show_action(actions[index])
+
+
+func button_for(key: StringName) -> ActionButton:
+	for button: ActionButton in get_children():
+		if button.visible and button.key() == key:
+			return button
+	return null
+
+
+func _get_minimum_size() -> Vector2:
+	return Vector2.ONE * (RADIUS * 2.0 + BAND)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SORT_CHILDREN:
+		_arrange()
+
+
+## Un clic entre deux boutons ne ferme pas le menu ; au centre, il vise le port.
+func _has_point(point: Vector2) -> bool:
+	return absf(point.distance_to(size / 2.0) - RADIUS) <= BAND / 2.0
+
+
+func _draw() -> void:
+	var center: Vector2 = size / 2.0
+	draw_arc(center, RADIUS, 0.0, TAU, 128, BAND_COLOR, BAND, true)
+	for side: float in [-0.5, 0.5]:
+		draw_arc(center, RADIUS + BAND * side, 0.0, TAU, 128, EDGE_COLOR, 1.5, true)
+
+
+func _arrange() -> void:
+	var buttons: Array[Node] = get_children().filter(
+		func(button: ActionButton) -> bool: return button.visible
+	)
+	for index: int in buttons.size():
+		var button: ActionButton = buttons[index]
+		var area: Vector2 = button.get_combined_minimum_size()
+		var way: Vector2 = Vector2.UP.rotated(TAU * index / buttons.size())
+		fit_child_in_rect(button, Rect2(size / 2.0 + way * RADIUS - area / 2.0, area))

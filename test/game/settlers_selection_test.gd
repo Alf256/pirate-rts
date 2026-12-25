@@ -50,7 +50,7 @@ func before_test() -> void:
 func test_a_click_on_settlers_shows_their_port_and_circles_them() -> void:
 	_click(_units[1].position, MOUSE_BUTTON_LEFT)
 	await await_millis(60)
-	assert_bool((_bar.get_node("%PortPanel") as Control).is_visible_in_tree()).is_true()
+	assert_bool((_bar.get_node("%SettlersPanel") as Control).is_visible_in_tree()).is_true()
 	assert_bool(_is_pressed(_units[1])).is_true()
 	assert_bool(_is_pressed(_units[0])).is_false()
 	assert_float(_ring().global_position.x).is_equal_approx(_units[1].position.x, 0.5)
@@ -127,7 +127,7 @@ func _builder_of_a_warehouse() -> int:
 	var builders: Array[int] = []
 	var note: Callable = func(_building: int, settlers_id: int) -> void: builders.append(settlers_id)
 	_bar.place_wanted.connect(note)
-	(_bar.get_node("%PortActions") as PortActions).button_for(
+	(_bar.get_node("%PortMenu/%PortActions") as PortActions).button_for(
 		BuildingSystem.ORDERS[Building.WAREHOUSE]
 	).pressed.emit()
 	_bar.place_wanted.disconnect(note)
