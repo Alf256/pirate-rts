@@ -50,6 +50,10 @@ var boarding_elapsed: float = 0.0
 var boarding_progress: float = 0.0
 ## Vrai pendant qu'un port répare ce navire. Visible par tous.
 var is_repairing: bool = false
+## Réparation payante demandée, et points de coque payés d'avance. Connus du
+## propriétaire seul.
+var is_repair_ordered: bool = false
+var repair_credit: float = 0.0
 ## Navire de secours : sa capture ne rapporte jamais de point. Protégé jusqu'à son
 ## arrivée dans un port allié : ni tiré, ni abordé, et il ne tire pas. Visible par tous.
 var is_rescue: bool = false
@@ -122,6 +126,7 @@ func cancel_orders() -> void:
 	loading_port_id = 0
 	loading_goods = Goods.NONE
 	founding_site_id = 0
+	is_repair_ordered = false
 
 
 ## Direction du flanc gauche. Le flanc droit est à l'opposé.
@@ -155,6 +160,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 	}
 	if for_owner:
 		data["experience"] = experience
+		data["is_repair_ordered"] = is_repair_ordered
+		data["repair_credit"] = repair_credit
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
 		data["long_reload"] = long_reload
@@ -188,6 +195,8 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.ability_reload = data.get("ability_reload", 0.0)
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
+	ship.is_repair_ordered = data.get("is_repair_ordered", false)
+	ship.repair_credit = data.get("repair_credit", 0.0)
 	ship.larboard_reload = data.get("larboard_reload", 0.0)
 	ship.starboard_reload = data.get("starboard_reload", 0.0)
 	ship.long_reload = data.get("long_reload", 0.0)
