@@ -1,0 +1,44 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://game/paint/paint_land.gdshader" id="1"]
+[ext_resource type="Shader" path="res://game/paint/paint_sea.gdshader" id="2"]
+[ext_resource type="Shader" path="res://game/paint/paint_ink.gdshader" id="3"]
+[ext_resource type="Texture2DArray" path="res://assets/world/strokes.webp" id="4"]
+
+[sub_resource type="QuadMesh" id="screen"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="land"]
+render_priority = -110
+shader = ExtResource("1")
+shader_parameter/strokes = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="sea"]
+render_priority = -110
+shader = ExtResource("2")
+shader_parameter/strokes = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="ink"]
+render_priority = -110
+shader = ExtResource("3")
+shader_parameter/strokes = ExtResource("4")
+
+[node name="PaintDisplay" type="Node3D"]
+
+[node name="Land" type="MeshInstance3D" parent="."]
+material_override = SubResource("land")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("screen")
+
+[node name="Sea" type="MeshInstance3D" parent="."]
+material_override = SubResource("sea")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("screen")
+
+[node name="Ink" type="MeshInstance3D" parent="."]
+material_override = SubResource("ink")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("screen")
