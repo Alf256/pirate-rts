@@ -8,6 +8,7 @@ const NOTICE_TIME: float = 6.0
 const SCORE_SIZE: int = 13
 
 var _score_labels: Dictionary[int, Label] = {}
+var _view: PlayerView
 
 @onready var _background: PanelContainer = $Background
 @onready var _totals: GoodsCounts = %Totals
@@ -27,6 +28,7 @@ func bar_height() -> float:
 
 
 func show_view(view: PlayerView) -> void:
+	_view = view
 	for player: Player in view.players.values():
 		if not _score_labels.has(player.id):
 			_add_score(player.id, player.faction)
@@ -51,9 +53,30 @@ func show_event(event: MatchEvent) -> void:
 				event.data["max_ships"], event.data["max_ports"]
 			])
 		RescueSystem.SENT:
-			show_notice("Plus aucun navire : un navire de secours arrive d'Europe")
-		FoundingSystem.REFUSED:
+			show_notice(
+				"Plus de port : un explorateur arrive d'Europe pour en fonder un"
+				if event.data["has_ships"]
+				else "Plus aucun navire : un navire de secours arrive d'Europe"
+			)
+		FoundingSystem.REFUSED, PortCaptureSystem.REFUSED:
 			show_notice(event.data["reason"] as String)
+		PortCaptureSystem.CAPTURED:
+			show_notice(_describe_capture(event.data["from_id"] as int, event.data["to_id"] as int))
+		BuildingRepairSystem.DESTROYED:
+			if event.data["owner_id"] == _view.player_id:
+				show_notice("Bâtiment détruit : %s" % (
+					Building.NAMES[event.data["building"]].to_lower()
+				))
+
+
+func _describe_capture(from_id: int, to_id: int) -> String:
+	var winner: String = FactionNames.PLURAL[_view.players[to_id].faction]
+	if from_id == _view.player_id:
+		return "Les %s ont pris un de tes ports" % winner
+	var loser: String = FactionNames.PLURAL[_view.players[from_id].faction]
+	if to_id == _view.player_id:
+		return "Tu as pris un port aux %s" % loser
+	return "Les %s ont pris un port aux %s" % [winner, loser]
 
 
 func show_notice(text: String) -> void:

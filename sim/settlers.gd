@@ -26,6 +26,8 @@ var building_place: Vector2
 var building_time_left: float = 0.0
 ## Vrai pour améliorer ce que `building_place` désigne : un bâtiment, ou le port.
 var is_upgrading: bool = false
+## Vrai pour réparer le bâtiment posé à `building_place`.
+var is_repairing: bool = false
 ## Vrai pour bâtir l'exploitation du gisement de `opening_goods`.
 var is_opening: bool = false
 var opening_goods: int = Goods.NONE
@@ -75,9 +77,22 @@ func is_away() -> bool:
 	return is_travelling() or is_fleeing()
 
 
-## Occupés à bâtir ou à améliorer : ils ne récoltent pas.
+## Occupés à bâtir, à améliorer ou à réparer : ils ne récoltent pas.
 func is_building() -> bool:
-	return building != Building.NONE or is_upgrading or is_opening
+	return building != Building.NONE or is_upgrading or is_repairing or is_opening
+
+
+## Vrai s'ils améliorent ou réparent ce qui se trouve à cette place.
+func is_working_on(place: Vector2) -> bool:
+	return (is_upgrading or is_repairing) and building_place.is_equal_approx(place)
+
+
+## Fin d'une amélioration ou d'une réparation, réussie ou non.
+func stop_working() -> void:
+	is_upgrading = false
+	is_repairing = false
+	building_time_left = 0.0
+	is_working = false
 
 
 ## Abandonne un trajet où rien n'est encore récolté.
@@ -171,6 +186,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["building_place"] = building_place
 		data["building_time_left"] = building_time_left
 		data["is_upgrading"] = is_upgrading
+		data["is_repairing"] = is_repairing
 		data["is_opening"] = is_opening
 		data["opening_goods"] = opening_goods
 		data["trees"] = trees
@@ -198,6 +214,7 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.building = data.get("building", Building.NONE)
 	settlers.building_time_left = data.get("building_time_left", 0.0)
 	settlers.is_upgrading = data.get("is_upgrading", false)
+	settlers.is_repairing = data.get("is_repairing", false)
 	settlers.is_opening = data.get("is_opening", false)
 	settlers.opening_goods = data.get("opening_goods", Goods.NONE)
 	settlers.is_outbound = data.get("is_outbound", false)

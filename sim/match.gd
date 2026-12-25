@@ -81,17 +81,51 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.id = new_id()
 	port.owner_id = owner_id
 	port.position = position
-	for deposit: Deposit in map.deposits_within(position, balance.harvest_range):
-		if deposit.goods not in port.harvestable and Goods.can_harvest(
-			players[owner_id].faction, deposit.goods
-		):
-			port.harvestable.append(deposit.goods)
-	if not map.forest().reachable(position, balance.harvest_range).is_empty():
-		port.harvestable.append(Goods.WOOD)
-	port.harvestable.sort()
+	_find_harvestable(port)
 	ports[port.id] = port
 	add_settlers(port)
 	return port
+
+
+## Change le port de camp, avec son stock, ses bâtiments et ses exploitations. Les
+## colons de l'ancien camp laissent la place à ceux du nouveau, et leurs chantiers sont
+## perdus. Un navire en construction est annulé et remboursé.
+func transfer_port(port: Port, new_owner_id: int) -> void:
+	for unit: Settlers in settlers_of(port):
+		settlers.erase(unit.id)
+	if port.is_building():
+		port.build_time_left = 0.0
+		Cost.give_back(ports, port.build_payment)
+		port.build_payment = {}
+	for other: Port in ports_of(port.owner_id):
+		# Un navire annulé plus tard ne remboursera pas le port perdu.
+		if other.build_payment.has(port.id):
+			var share: Dictionary = other.build_payment[port.id]
+			other.build_payment.erase(port.id)
+			var kept: Dictionary = other.build_payment.get_or_add(other.id, {})
+			for goods: int in share:
+				kept[goods] = kept.get(goods, 0) + share[goods]
+	port.owner_id = new_owner_id
+	port.settlers_due.clear()
+	port.refining.clear()
+	port.paused_products.clear()
+	port.end_capture()
+	_find_harvestable(port)
+	for _unit: int in port.max_settlers():
+		add_settlers(port)
+
+
+## Ce que les colons de ce port peuvent récolter dépend aussi de leur camp.
+func _find_harvestable(port: Port) -> void:
+	port.harvestable.clear()
+	for deposit: Deposit in map.deposits_within(port.position, balance.harvest_range):
+		if deposit.goods not in port.harvestable and Goods.can_harvest(
+			players[port.owner_id].faction, deposit.goods
+		):
+			port.harvestable.append(deposit.goods)
+	if not map.forest().reachable(port.position, balance.harvest_range).is_empty():
+		port.harvestable.append(Goods.WOOD)
+	port.harvestable.sort()
 
 
 ## Sans consigne, ils récoltent la première ressource exploitée que personne ne

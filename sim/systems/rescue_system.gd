@@ -1,6 +1,7 @@
 class_name RescueSystem
 extends GameSystem
-## Un joueur sans aucun navire en reçoit un d'Europe, avec un explorateur. Il fait
+## Un joueur sans aucun navire en reçoit un d'Europe, avec un explorateur. Un joueur
+## qui n'a plus ni port ni explorateur pour en fonder un en reçoit un aussi. Il fait
 ## route seul vers le port le plus proche et reste protégé jusqu'à un port allié.
 
 ## Envoyé au joueur secouru.
@@ -29,11 +30,25 @@ func tick(state: Match, _delta: float) -> void:
 		if ship.is_protected and _is_at_own_port(state, ship):
 			ship.is_protected = false
 	for player_id: int in state.players:
-		if state.fleet_size(player_id) == 0:
+		if state.fleet_size(player_id) == 0 or _is_stranded(state, player_id):
 			_send(state, player_id)
 
 
+## Sans port, et sans personne pour en fonder un : un navire en Europe revient toujours
+## avec un explorateur.
+func _is_stranded(state: Match, player_id: int) -> bool:
+	if not state.ports_of(player_id).is_empty():
+		return false
+	for voyage: Voyage in state.voyages.values():
+		if voyage.ship.owner_id == player_id:
+			return false
+	return not state.ships.values().any(func(ship: Ship) -> bool:
+		return ship.owner_id == player_id and ship.has_explorer
+	)
+
+
 func _send(state: Match, player_id: int) -> void:
+	var has_ships: bool = state.fleet_size(player_id) > 0
 	var port: Port = _closest_port_to_europe(state, player_id)
 	var height: float = port.position.y if port != null else state.map.bounds.get_center().y
 	var ship: Ship = state.add_ship(player_id, VoyageSystem.europe_edge_point(state, height), PI)
@@ -43,7 +58,7 @@ func _send(state: Match, player_id: int) -> void:
 	if port != null:
 		ship.has_destination = true
 		ship.destination = state.navigation.nearest_navigable(port.position)
-	state.emit_event(MatchEvent.create(SENT), [player_id])
+	state.emit_event(MatchEvent.create(SENT, {"has_ships": has_ships}), [player_id])
 
 
 func _closest_port_to_europe(state: Match, player_id: int) -> Port:

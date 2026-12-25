@@ -55,6 +55,16 @@ modulate = Color(0.7, 0.9, 1, 1)
 font_size = 56
 outline_size = 14
 
+[node name="CaptureLabel" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 29, 0)
+pixel_size = 0.06
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.45, 0.35, 1)
+font_size = 64
+outline_size = 16
+
 [node name="SelectionRing" parent="." instance=ExtResource("selection_ring")]
 visible = false
 transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0.5, 0)

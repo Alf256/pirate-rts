@@ -1,0 +1,33 @@
+shader_type spatial;
+render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+stencil_mode read, compare_equal, 1;
+#include "res://game/paint/paint.gdshaderinc"
+// Repeint les îles à l'huile : touches de couleur couchées le long des formes, relief du
+// pinceau, lumière chaude. Le sol et les plantes se signalent par leur pochoir (1).
+
+uniform float relief = 0.27;
+
+void vertex() {
+	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+}
+
+void fragment() {
+	vec2 texel = vec2(VIEWPORT_SIZE.y / SCREEN_HEIGHT) / VIEWPORT_SIZE;
+	vec3 view = view_position(SCREEN_UV, texture(depth_texture, SCREEN_UV).r, INV_PROJECTION_MATRIX);
+	vec3 world = (INV_VIEW_MATRIX * vec4(view, 1.0)).xyz;
+	float pixel = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * SCREEN_HEIGHT);
+	pixel *= PROJECTION_MATRIX[3][3] > 0.5 ? 1.0 : -view.z;
+
+	vec2 along = form_direction(SCREEN_UV, texel);
+	float turn = atan(along.y, along.x) / 3.14159265;
+	vec3 stroke = stroke_at(world, pixel, fract(turn + 1.0) * STROKE_DIRECTIONS);
+
+	vec3 color = mix(screen_color(SCREEN_UV, 0.0), dab(SCREEN_UV, texel, along, 6.5), 0.97);
+	float green = smoothstep(0.0, 0.05, min(color.g - color.r * 1.01, color.g - color.b * 1.03));
+	color = pow(color, vec3(mix(0.92, 0.8, green)));
+	// Bouquets de couleur, du doré au vert sombre.
+	color *= 1.0 + stroke.b * vec3(0.1, 0.04, -0.04) + stroke.g * vec3(0.05, 0.05, 0.03);
+	color *= vec3(1.1, 1.01, 0.83);
+	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * relief;
+	ALBEDO = color * color;
+}

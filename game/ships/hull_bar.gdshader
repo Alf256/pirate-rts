@@ -17,4 +17,6 @@ void vertex() {
 void fragment() {
 	vec3 filled = mix(empty_color, full_color, ratio);
 	ALBEDO = UV.x < ratio ? filled : vec3(0.03);
+	// Se dessine après le décor opaque, sinon le terrain la recouvre.
+	ALPHA = 1.0;
 }

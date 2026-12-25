@@ -67,9 +67,11 @@ func _describe_level(settlers: Settlers) -> String:
 func _work_name(settlers: Settlers, port: Port) -> String:
 	if settlers.is_opening:
 		return Deposit.EXPLOITATIONS[settlers.opening_goods]
-	if not settlers.is_upgrading:
+	if settlers.building != Building.NONE:
 		return Building.NAMES[settlers.building]
 	var index: int = port.building_at(settlers.building_place)
+	if settlers.is_repairing:
+		return "Réparation" if index < 0 else "%s à réparer" % Building.NAMES[port.buildings[index]]
 	if index < 0:
 		return "Port niv. %d" % (port.level + 1)
 	return "%s niv. %d" % [Building.NAMES[port.buildings[index]], port.building_levels[index] + 1]

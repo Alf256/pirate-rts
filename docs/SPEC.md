@@ -48,8 +48,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Tout port construit des navires : 90 secondes chacun, dans la limite de flotte.
 - Un navire coûte 3 bois, 2 nourriture et 1 pierre, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices ni de fourrures.
-- Un port tire faiblement sur les ennemis à portée.
-- Les ports ne sont pas attaquables.
+- Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre.
+- Un port ne se détruit pas, il se prend : voir « Attaque des ports ».
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 3 : voir « Améliorations ».
 - Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une unité de colons. Tous voient le niveau d'un port.
 
@@ -107,7 +107,28 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Une unité de colons perdue est remplacée gratuitement après 2 minutes. Son chantier en cours est perdu.
 - Renforts : le bouton du panneau envoie l'unité à son port le plus proche. À moins de 30 unités de ce port, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
 - Un joueur attaqué hors de son écran est prévenu : une annonce, un cercle rouge sur la minimap, et Espace pour y aller. Au plus une alerte toutes les 20 secondes au même endroit. Elle dit où il est touché, pas d'où l'on tire.
-- Les bâtiments et les ports ne s'attaquent pas encore (#146).
+
+### Attaque des ports
+
+| Réglage | Valeur |
+| --- | --- |
+| Solidité d'un bâtiment | 60, et 30 de plus par niveau |
+| Dégâts d'un soldat | 1 par salve |
+| Réparation | 1 bois pour 30 points, 2 points par seconde |
+| Prise d'un port | 30 secondes, à moins de 25 unités |
+| Défenseurs | des soldats à moins de 35 unités du port |
+| Boulet d'un port ou d'une tour | 0,3 soldat |
+
+- Clic droit sur un bâtiment ennemi : les soldats l'abîment, puis le détruisent. Ils n'y tirent jamais sans ordre : un port pris debout vaut mieux que des ruines.
+- Un bâtiment abîmé garde son effet. Détruit, il le perd et sa place redevient libre. Les colons qui y travaillaient arrêtent, sans remboursement. Une maison détruite fait partir une unité de colons.
+- Une unité de colons répare un bâtiment. Le prix, affiché, se paie au départ. Le bouton remplace celui de l'amélioration tant que le bâtiment est abîmé.
+- Les canons du port et de ses tours tirent sur les soldats à portée, sauf derrière une montagne.
+- Des soldats à côté d'un port ennemi le prennent en 30 secondes. Des soldats d'un autre camp tout proches arrêtent le compte ; si les assaillants partent ou tombent, il repart de zéro.
+- Le propriétaire est prévenu dès la première seconde, où qu'il regarde. Lui et l'assaillant lisent le temps restant au-dessus du port.
+- Le port pris change de camp pour tous, avec son niveau, son stock, ses bâtiments et ses exploitations. De nouveaux colons remplacent les anciens, dont les chantiers sont perdus. Un navire en construction est annulé et remboursé aux ports qui l'ont payé.
+- Un bâtiment unique pris garde son effet et s'améliore, même si son nouveau camp ne sait pas en construire.
+- Prendre un port ne rapporte aucun point. Un joueur à sa limite de ports ne peut pas en prendre : il est prévenu à l'arrivée.
+- Une prise en cours et les dégâts ne parviennent pas aux joueurs qui ne voient pas le port : ils trahiraient des soldats cachés.
 
 ### Abattage
 
@@ -363,6 +384,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 ### Navire de secours
 
 - Un joueur sans aucun navire en reçoit un d'Europe, avec un explorateur.
+- Un joueur qui n'a plus aucun port, ni explorateur sur un navire, ni navire en Europe, en reçoit un aussi, même au-delà de sa limite de navires : il peut toujours fonder un port et revenir.
 - Jusqu'à son arrivée dans un port allié, il est invulnérable et ne peut pas attaquer.
 - Il ne rapporte jamais de point s'il est capturé.
 
@@ -395,6 +417,13 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 - Joueur invité : la partie continue, ses navires s'arrêtent et se défendent. Il peut revenir et reprendre sa civilisation.
 - Hôte : la partie s'arrête pour tous, avec un message clair.
+
+### Rendu peint
+
+- Les îles sont peintes à l'huile : couleurs en touches couchées le long des formes, relief du pinceau, lumière chaude. La mer garde ses couleurs et ses vagues, sous de longues touches ondulées.
+- Navires, bâtiments, colons, soldats et animaux restent nets, cernés d'un trait d'encre fin.
+- Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
+- L'écran de lancement a le même rendu.
 
 ### Écran de lancement
 

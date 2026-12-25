@@ -24,6 +24,19 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.MISSION: &"upgrade_mission",
 	Building.TAVERN: &"upgrade_tavern",
 }
+## Un bouton par bâtiment abîmé, à la place de son amélioration.
+const REPAIRS: Dictionary[int, StringName] = {
+	Building.WAREHOUSE: &"repair_warehouse",
+	Building.SHIPYARD: &"repair_shipyard",
+	Building.TOWER: &"repair_tower",
+	Building.HOUSE: &"repair_house",
+	Building.DISTILLERY: &"repair_distillery",
+	Building.CLOTH_WORKSHOP: &"repair_cloth_workshop",
+	Building.POWDER_MILL: &"repair_powder_mill",
+	Building.TRADING_POST: &"repair_trading_post",
+	Building.MISSION: &"repair_mission",
+	Building.TAVERN: &"repair_tavern",
+}
 const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
 
@@ -81,11 +94,19 @@ func _refresh() -> void:
 	]
 	actions.append(_upgrade_action(port, Building.NONE, port.position, port.level))
 	actions.append(_recruit_action(port))
-	for building: int in Building.of_faction(_view.players[port.owner_id].faction):
+	var offered: Array[int] = Building.of_faction(_view.players[port.owner_id].faction)
+	for building: int in port.buildings:
+		# Un port pris garde le bâtiment unique de l'autre camp.
+		if building not in offered:
+			offered.append(building)
+	for building: int in offered:
 		var index: int = _next_upgrade(port, building)
 		if index < 0 or port.buildings.count(building) < _balance.building_limit(building):
 			actions.append(_building_action(building, port))
-		if index >= 0:
+		var damaged: int = _most_damaged(port, building)
+		if damaged >= 0:
+			actions.append(_repair_action(port, damaged))
+		elif index >= 0:
 			actions.append(_upgrade_action(
 				port, building, port.building_places[index], port.building_levels[index]
 			))
@@ -141,7 +162,7 @@ func _building_action(building: int, port: Port) -> BarAction:
 	var action := BarAction.create(
 		BuildingSystem.ORDERS[building],
 		Building.NAMES[building],
-		Portraits.BUILDINGS[building][_view.players[port.owner_id].faction],
+		Portraits.building(building, _view.players[port.owner_id].faction),
 		_describe_effect(building),
 		BuildingSystem.build_order(_builder_id, building, Vector2.ZERO)
 	)
@@ -180,6 +201,43 @@ func _next_upgrade(port: Port, building: int) -> int:
 	return best
 
 
+## Rang de l'exemplaire le plus abîmé, ou -1 si tous sont intacts.
+func _most_damaged(port: Port, building: int) -> int:
+	var worst: int = -1
+	for index: int in port.buildings.size():
+		if port.buildings[index] == building and port.damage_of(index) > 0.0 and (
+			worst < 0 or port.damage_of(index) > port.damage_of(worst)
+		):
+			worst = index
+	return worst
+
+
+func _repair_action(port: Port, index: int) -> BarAction:
+	var building: int = port.buildings[index]
+	var place: Vector2 = port.building_places[index]
+	var lost: float = port.damage_of(index)
+	var action := BarAction.create(
+		REPAIRS[building],
+		"Réparer",
+		Portraits.building(building, _view.players[port.owner_id].faction),
+		"%s : solidité %d/%d\nTravail des colons : %s" % [
+			Building.NAMES[building],
+			ceili(_balance.building_solidity(port.building_levels[index]) - lost),
+			roundi(_balance.building_solidity(port.building_levels[index])),
+			Countdown.text(lost / _balance.building_repair_per_second),
+		],
+		BuildingRepairSystem.repair_order(_builder_id, place)
+	)
+	if UpgradeSystem.is_under_way(_view.settlers_of(port.id), place):
+		action.note = "en travaux"
+		action.refusal = "Des colons y travaillent"
+		return action
+	action.ask_price(_balance.building_repair_price(lost), _view)
+	if _builder_id == 0:
+		action.refusal = NO_SETTLERS
+	return action
+
+
 ## `Building.NONE` : le port lui-même.
 func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> BarAction:
 	var is_port: bool = building == Building.NONE
@@ -188,7 +246,7 @@ func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> B
 	var action := BarAction.create(
 		UPGRADE_PORT if is_port else UPGRADES[building],
 		title,
-		Portraits.PORTS[faction] if is_port else Portraits.BUILDINGS[building][faction],
+		Portraits.PORTS[faction] if is_port else Portraits.building(building, faction),
 		"",
 		UpgradeSystem.port_order(_builder_id) if is_port
 			else UpgradeSystem.building_order(_builder_id, place)
@@ -279,7 +337,7 @@ func _describe_effect(building: int) -> String:
 			]
 		Building.HOUSE:
 			return "Une unité de colons de plus dans ce port, %d maisons au maximum" % _balance.max_houses
-	return "Un canon de plus pour défendre le port"
+	return "Un canon de plus contre les navires et les soldats"
 
 
 func _describe(port: Port, ship_action: BarAction) -> String:
