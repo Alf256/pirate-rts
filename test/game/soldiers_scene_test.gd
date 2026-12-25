@@ -147,6 +147,81 @@ func test_every_soldier_of_the_unit_is_drawn() -> void:
 		assert_int(figures.size()).is_equal(count)
 
 
+func test_a_right_click_on_an_enemy_attacks_it() -> void:
+	var soldiers: Soldiers = _state.add_soldiers(ENEMY_ID, Vector2(-10, -30))
+	var settlers: Settlers = _state.settlers_of(_state.add_port(ENEMY_ID, Vector2(70, 0)))[0]
+	settlers.position = Vector2(30, -20)
+	var ship: Ship = _state.add_ship(ENEMY_ID, Vector2(5, 45))
+	_show()
+	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	for place: Vector2 in [soldiers.position, settlers.position, ship.position]:
+		_client.orders.clear()
+		_click(place, MOUSE_BUTTON_RIGHT)
+		assert_int(_client.orders.size()).is_equal(1)
+		assert_str(_client.orders[0].type).is_equal(LandCombatSystem.ATTACK)
+		assert_vector(_client.orders[0].target).is_equal(place)
+		assert_int(_client.orders[0].target_id).is_equal(_unit.id)
+
+
+func test_the_panel_asks_for_reinforcements_with_their_price() -> void:
+	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	_show()
+	var button: ActionButton = _bar.get_node("%SoldiersPanel/%Refill")
+	assert_bool(button.disabled).is_true()
+	_unit.count = 4
+	_port.stockpile = {Goods.FOOD: 1}
+	_show()
+	assert_bool(button.disabled).is_false()
+	assert_str(button.tooltip_text).contains("Prix : 2 nourriture")
+	button.pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(LandCombatSystem.REFILL)
+	_unit.is_refilling = true
+	_show()
+	assert_bool(button.disabled).is_true()
+
+
+func test_an_attack_out_of_sight_warns_and_space_goes_there() -> void:
+	var score: ScorePanel = _scene.get_node("Interface/ScorePanel")
+	var notice: Label = score.get_node("%Notice")
+	_alert(Vector2(5, 5))
+	assert_bool(notice.visible).is_false()
+	assert_bool(_bar.minimap.is_alerting()).is_false()
+	var far := Vector2(900, 400)
+	_alert(far)
+	assert_bool(notice.is_visible_in_tree()).is_true()
+	assert_str(notice.text).contains("Tes colons sont attaqués")
+	assert_bool(_bar.minimap.is_alerting()).is_true()
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_SPACE
+	key.pressed = true
+	get_viewport().push_input(key, true)
+	assert_vector(_camera.center()).is_equal_approx(far, Vector2.ONE)
+
+
+func test_a_lost_unit_is_seen_falling() -> void:
+	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
+	_client.event_received.emit(MatchEvent.create(LandCombatSystem.FIRED, {
+		"soldiers_id": _unit.id, "from": _unit.position, "to": Vector2(30, 14), "at_ship": false,
+	}))
+	_state.soldiers.erase(_unit.id)
+	_show()
+	await await_idle_frame()
+	for kind: LandCombatSystem.Kind in [LandCombatSystem.Kind.SOLDIERS, LandCombatSystem.Kind.SETTLERS]:
+		_client.event_received.emit(MatchEvent.create(LandCombatSystem.LOST, {
+			"kind": kind, "owner_id": PLAYER_ID, "faction": Faction.SPANISH,
+			"position": Vector2(20, 14), "count": 2,
+		}))
+	var fallen: Array[Node] = display.find_children("*", "SoldiersNode", true, false)
+	assert_int(fallen.size()).is_equal(1)
+	assert_int((fallen[0] as SoldiersNode).standing_count()).is_equal(0)
+
+
+func _alert(place: Vector2) -> void:
+	_client.event_received.emit(MatchEvent.create(LandCombatSystem.ALERT, {
+		"kind": LandCombatSystem.Kind.SETTLERS, "position": place,
+	}))
+
+
 func _recruit_button() -> ActionButton:
 	return (_bar.get_node("%PortMenu/%PortActions") as PortActions).button_for(SoldiersSystem.RECRUIT)
 

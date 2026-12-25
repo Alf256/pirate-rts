@@ -19,6 +19,8 @@ var _chosen_id: int = 0
 var _group: Array[int] = []
 var _builder_id: int = 0
 
+@onready var _due: Label = %Due
+
 
 func show_view(view: PlayerView) -> void:
 	_view = view
@@ -39,7 +41,14 @@ func _refresh() -> void:
 	var units: Array[Settlers] = []
 	if _view != null and _view.ports.has(_port_id):
 		units = _view.settlers_of(_port_id)
-	visible = not units.is_empty()
+	var due: PackedFloat32Array = []
+	if _view != null and _view.ports.has(_port_id):
+		due = _view.ports[_port_id].settlers_due
+	_due.visible = not due.is_empty()
+	_due.text = "\n".join(Array(due).map(
+		func(left: float) -> String: return "Nouveaux colons dans %s" % Countdown.text(left)
+	))
+	visible = not (units.is_empty() and due.is_empty())
 	var ids: Array = units.map(func(unit: Settlers) -> int: return unit.id)
 	for settlers_id: int in _rows.keys():
 		if settlers_id not in ids:

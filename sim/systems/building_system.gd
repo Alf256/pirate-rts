@@ -71,7 +71,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for settlers: Settlers in state.settlers.values():
-		if settlers.building == Building.NONE or settlers.is_travelling():
+		if settlers.building == Building.NONE or settlers.is_away():
 			continue
 		if work(state, settlers, delta):
 			state.ports[settlers.port_id].add_building(settlers.building, settlers.building_place)

@@ -25,7 +25,13 @@ const DEPOSIT_COLORS: Dictionary[int, Color] = {
 const DEPOSIT_SIZE: float = 3.0
 const PORT_SIZE: float = 7.0
 const SHIP_RADIUS: float = 2.5
+const SOLDIERS_RADIUS: float = 1.8
 const OUTLINE: float = 1.0
+## Le cercle d'une attaque se resserre plusieurs fois sur elle.
+const ALERT_COLOR: Color = Color("ff3b2e")
+const ALERT_TIME: float = 6.0
+const ALERT_PULSE: float = 1.0
+const ALERT_RADIUS: float = 22.0
 const DEPOSIT_OUTLINE_WIDTH: float = 0.5
 
 var _view: PlayerView
@@ -36,6 +42,8 @@ var _fog: FogDisplay
 var _from_map: Transform2D
 var _camera_area: Rect2
 var _is_dragging: bool = false
+var _alert_place: Vector2
+var _alert_left: float = 0.0
 
 @onready var _terrain: MinimapTerrain = $Terrain
 
@@ -54,12 +62,24 @@ func show_view(view: PlayerView) -> void:
 	queue_redraw()
 
 
+func show_alert(place: Vector2) -> void:
+	_alert_place = place
+	_alert_left = ALERT_TIME
+
+
+func is_alerting() -> bool:
+	return _alert_left > 0.0
+
+
 ## Endroit de ce contrôle où se trouve un point de la carte.
 func position_of(point: Vector2) -> Vector2:
 	return _from_map * point
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if is_alerting():
+		_alert_left -= delta
+		queue_redraw()
 	var area: Rect2 = _camera.visible_area()
 	if area != _camera_area:
 		_camera_area = area
@@ -95,6 +115,11 @@ func _draw() -> void:
 		draw_rect(square, DEPOSIT_COLORS[deposit.goods])
 	if _view != null:
 		_draw_view()
+	if is_alerting():
+		var share: float = fmod(_alert_left, ALERT_PULSE) / ALERT_PULSE
+		draw_arc(
+			position_of(_alert_place), lerpf(4.0, ALERT_RADIUS, share), 0.0, TAU, 32, ALERT_COLOR, 2.0, true
+		)
 	var corners: PackedVector2Array = _from_map * MinimapTerrain.corners_of(_map.bounds)
 	corners.append(corners[0])
 	draw_polyline(corners, BORDER_COLOR, BORDER_WIDTH, true)
@@ -113,6 +138,11 @@ func _draw_view() -> void:
 		var square: Rect2 = _square(port.position, PORT_SIZE)
 		draw_rect(square.grow(OUTLINE), _outline_color(port.owner_id))
 		draw_rect(square, _faction_color(port.owner_id))
+	for unit: Soldiers in _view.soldiers.values():
+		if not unit.is_aboard():
+			var place: Vector2 = position_of(unit.position)
+			draw_circle(place, SOLDIERS_RADIUS + OUTLINE, _outline_color(unit.owner_id))
+			draw_circle(place, SOLDIERS_RADIUS, _faction_color(unit.owner_id))
 	for ship: Ship in _view.ships.values():
 		var center: Vector2 = position_of(ship.position)
 		draw_circle(center, SHIP_RADIUS + OUTLINE, _outline_color(ship.owner_id))

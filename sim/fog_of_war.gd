@@ -1,16 +1,21 @@
 class_name FogOfWar
 extends RefCounted
-## Dit ce que chaque joueur voit. Seuls les navires ennemis sont masqués : la
-## carte, les emplacements et les ports sont connus de tous.
+## Dit ce que chaque joueur voit autour de ses navires, de ses ports et de ses soldats
+## à terre. La carte, les emplacements et les ports sont connus de tous.
 
 
-## Vrai si un navire ou un port du joueur voit ce point de la carte.
+## Vrai si un navire, un port ou des soldats du joueur voient ce point de la carte.
 static func sees(state: Match, player_id: int, point: Vector2) -> bool:
 	for ship: Ship in state.ships.values():
 		if ship.owner_id == player_id and _within(ship.position, point, state.balance.ship_vision):
 			return true
 	for port: Port in state.ports.values():
 		if port.owner_id == player_id and _within(port.position, point, state.balance.port_vision):
+			return true
+	for unit: Soldiers in state.soldiers.values():
+		if unit.owner_id == player_id and not unit.is_aboard() and (
+			_within(unit.position, point, state.balance.soldiers_vision)
+		):
 			return true
 	return false
 
@@ -37,8 +42,8 @@ static func sees_founding(state: Match, player_id: int, site: PortSite) -> bool:
 
 ## Seulement les morceaux à portée de vue : ils n'indiquent pas où est le navire.
 static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
-	# Des centaines de morceaux à trier par vue : on ne cherche ses navires et ses
-	# ports qu'une fois, et le dernier qui a vu un morceau voit souvent le suivant.
+	# Des centaines de morceaux à trier par vue : on ne cherche ce qui
+	# voit qu'une fois, et le dernier qui a vu un morceau voit souvent le suivant.
 	var places := PackedVector2Array()
 	var ranges := PackedFloat32Array()
 	for ship: Ship in state.ships.values():
@@ -49,6 +54,10 @@ static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
 		if port.owner_id == player_id:
 			places.append(port.position)
 			ranges.append(state.balance.port_vision ** 2)
+	for unit: Soldiers in state.soldiers.values():
+		if unit.owner_id == player_id and not unit.is_aboard():
+			places.append(unit.position)
+			ranges.append(state.balance.soldiers_vision ** 2)
 	var seen: Array[WakeTrail] = []
 	var last: int = 0
 	for trail: WakeTrail in state.wake_trails:

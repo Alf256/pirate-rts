@@ -32,6 +32,7 @@ var _camera_placed: bool = false
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _fog: FogDisplay = $FogDisplay
 @onready var _control_bar: ControlBar = $Interface/ControlBar
+@onready var _alert: AttackAlert = $AttackAlert
 @onready var _placement: BuildingPlacement = $BuildingPlacement
 
 
@@ -60,7 +61,7 @@ func _ready() -> void:
 	_fit_camera()
 	_selection.setup(_fleet)
 	_settlers_selection.setup(_map, _map_display.felled, _settlers, _deposits)
-	_soldiers_selection.setup(_map, _soldiers, _fleet)
+	_soldiers_selection.setup(_map, _soldiers, _fleet, _settlers)
 	_orders.setup(_map, _soldiers_selection)
 	_placement.setup(_map, _map_display.felled)
 	_placement.order_given.connect(_client.send_order)
@@ -72,6 +73,7 @@ func _ready() -> void:
 	)
 	_fog.setup(_fleet)
 	_control_bar.minimap.setup(_map, _camera, _fog)
+	_alert.setup(_camera, _score, _control_bar.minimap)
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)
 	_selection.changed.connect(_orders.set_selected)
@@ -100,6 +102,9 @@ func _ready() -> void:
 	_client.event_received.connect(_map_display.show_event)
 	_client.event_received.connect(_combat.show_event)
 	_client.event_received.connect(_score.show_event)
+	_client.event_received.connect(_soldiers.show_event)
+	_client.event_received.connect(_settlers.show_event)
+	_client.event_received.connect(_alert.show_event)
 	_client.order_rejected.connect(_score.show_notice)
 	_orders.order_given.connect(_client.send_order)
 	_orders.loading_requested.connect(_loading_menu.open)

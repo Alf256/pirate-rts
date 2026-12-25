@@ -1,6 +1,9 @@
 class_name SoldiersPanel
 extends HBoxContainer
-## Unités de soldats choisies : leur image, leur effectif et ce que fait le clic droit.
+## Unités de soldats choisies : leur image, leur effectif, le bouton des renforts et ce
+## que fait le clic droit.
+
+signal order_given(order: Order)
 
 var _view: PlayerView
 var _soldiers_ids: Array[int] = []
@@ -9,6 +12,11 @@ var _soldiers_ids: Array[int] = []
 @onready var _name: Label = %SoldiersName
 @onready var _state: Label = %SoldiersState
 @onready var _help: Label = %SoldiersHelp
+@onready var _refill: ActionButton = %Refill
+
+
+func _ready() -> void:
+	_refill.pressed.connect(_ask_refill)
 
 
 func show_view(view: PlayerView) -> void:
@@ -43,10 +51,61 @@ func _refresh() -> void:
 	var doing: String = "à l'arrêt"
 	for unit: Soldiers in units:
 		count += unit.count
-		if unit.boarding_ship_id != 0:
+		if unit.is_fighting:
+			doing = "au combat"
+		elif unit.target_id != 0:
+			doing = "à l'attaque"
+		elif unit.is_refilling:
+			doing = "vont chercher des renforts" if unit.has_destination else "attendent des renforts"
+		elif unit.boarding_ship_id != 0:
 			doing = "vont embarquer"
 		elif unit.has_destination and doing == "à l'arrêt":
 			doing = "en marche"
 	_state.text = "%d/%d soldats  ·  %s" % [
 		count, _view.balance().soldiers_per_unit * units.size(), doing
 	]
+	_refill.show_action(_refill_action(units, faction))
+
+
+## Le bouton vaut pour toutes les unités incomplètes.
+func _refill_action(units: Array[Soldiers], faction: int) -> BarAction:
+	var balance: Balance = _view.balance()
+	var action := BarAction.create(
+		LandCombatSystem.REFILL, "Renforts", Portraits.SOLDIERS[faction],
+		"L'unité rejoint ton port le plus proche. Un soldat y arrive toutes les %d secondes." % (
+			roundi(balance.soldiers_refill_time)
+		),
+		LandCombatSystem.refill_order(units[0].id)
+	)
+	var lacking: Array[Soldiers] = _incomplete(units)
+	if lacking.is_empty():
+		action.note = "au complet"
+		action.refusal = "Aucun soldat ne manque"
+	elif lacking.all(func(unit: Soldiers) -> bool: return unit.is_refilling):
+		action.note = "en cours"
+		action.refusal = "Donne-leur un autre ordre pour arrêter"
+	else:
+		var missing: int = 0
+		for unit: Soldiers in lacking:
+			missing += balance.soldiers_per_unit - unit.count
+		var price: Dictionary[int, int] = {}
+		for goods: int in balance.soldiers_refill_cost:
+			price[goods] = balance.soldiers_refill_cost[goods] * missing
+		action.ask_price(price, _view)
+		if Cost.missing(_view.own_ports(), balance.soldiers_refill_cost).is_empty():
+			# De quoi commencer suffit.
+			action.refusal = ""
+	return action
+
+
+func _incomplete(units: Array[Soldiers]) -> Array[Soldiers]:
+	return units.filter(
+		func(unit: Soldiers) -> bool: return unit.count < _view.balance().soldiers_per_unit
+	)
+
+
+func _ask_refill() -> void:
+	for soldiers_id: int in _soldiers_ids:
+		var unit: Soldiers = _view.soldiers.get(soldiers_id)
+		if unit != null and not unit.is_refilling and not _incomplete([unit]).is_empty():
+			order_given.emit(LandCombatSystem.refill_order(soldiers_id))

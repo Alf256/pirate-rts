@@ -8,7 +8,8 @@ const MAX_SOURCES: int = 64
 var _fleet: FleetDisplay
 var _balance := Balance.new()
 var _own_ship_ids: Array[int] = []
-var _port_sources: PackedVector3Array = []
+## Ports et soldats à terre.
+var _land_sources: PackedVector3Array = []
 
 
 func setup(fleet: FleetDisplay) -> void:
@@ -19,9 +20,12 @@ func show_view(view: PlayerView) -> void:
 	_own_ship_ids.clear()
 	for ship: Ship in view.own_ships():
 		_own_ship_ids.append(ship.id)
-	_port_sources.clear()
+	_land_sources.clear()
 	for port: Port in view.own_ports():
-		_port_sources.append(Vector3(port.position.x, port.position.y, _balance.port_vision))
+		_land_sources.append(Vector3(port.position.x, port.position.y, _balance.port_vision))
+	for unit: Soldiers in view.soldiers.values():
+		if unit.owner_id == view.player_id and not unit.is_aboard():
+			_land_sources.append(Vector3(unit.position.x, unit.position.y, _balance.soldiers_vision))
 
 
 ## Suit les navires affichés, qui glissent entre deux vues.
@@ -29,9 +33,9 @@ func _process(_delta: float) -> void:
 	show_sources(material_override as ShaderMaterial, sources())
 
 
-## Position sur la carte et portée de vue de chaque navire et port du joueur.
+## Position sur la carte et portée de vue des navires, des ports et des soldats du joueur.
 func sources() -> PackedVector3Array:
-	var found: PackedVector3Array = _port_sources.duplicate()
+	var found: PackedVector3Array = _land_sources.duplicate()
 	for ship_id: int in _own_ship_ids:
 		var shown: Vector3 = _fleet.node_for(ship_id).position
 		found.append(Vector3(shown.x, shown.z, _balance.ship_vision))
