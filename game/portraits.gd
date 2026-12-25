@@ -62,6 +62,12 @@ const SOLDIERS: Dictionary[int, Texture2D] = {
 	Faction.SPANISH: preload("res://assets/hud/portraits/soldiers_spanish.jpg"),
 	Faction.PIRATE: preload("res://assets/hud/portraits/soldiers_pirate.jpg"),
 }
+## Unités spéciales, d'après leur arme.
+const SPECIALISTS: Dictionary[int, Texture2D] = {
+	SoldiersWeapon.CANNON: preload("res://assets/hud/portraits/gunners.jpg"),
+	SoldiersWeapon.PIKE: preload("res://assets/hud/portraits/pikemen.jpg"),
+	SoldiersWeapon.POWDER_BARREL: preload("res://assets/hud/portraits/bombers.jpg"),
+}
 const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/hud/actions/warehouse_english.png"),

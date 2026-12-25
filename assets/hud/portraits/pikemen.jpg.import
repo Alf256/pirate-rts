@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://del4pou64qjhy"
-path="res://.godot/imported/cannon.svg-b34916c4ba4fcc8801ac812c5c3c5623.ctex"
+uid="uid://b5n3x6hchl8x6"
+path="res://.godot/imported/pikemen.jpg-f3f1d79bd546f39c561a7fe1ad9947d4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/weapons/cannon.svg"
-dest_files=["res://.godot/imported/cannon.svg-b34916c4ba4fcc8801ac812c5c3c5623.ctex"]
+source_file="res://assets/hud/portraits/pikemen.jpg"
+dest_files=["res://.godot/imported/pikemen.jpg-f3f1d79bd546f39c561a7fe1ad9947d4.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

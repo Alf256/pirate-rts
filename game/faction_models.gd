@@ -209,6 +209,14 @@ const SOLDIERS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/soldiers_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/soldiers_pirate.glb"),
 }
+## Unités spéciales, d'après leur arme : elle dit déjà leur camp.
+const SPECIALISTS: Dictionary[int, PackedScene] = {
+	SoldiersWeapon.CANNON: preload("res://assets/models/gunners.glb"),
+	SoldiersWeapon.PIKE: preload("res://assets/models/pikemen.glb"),
+	SoldiersWeapon.POWDER_BARREL: preload("res://assets/models/bombers.glb"),
+}
+const FIELD_CANNON: PackedScene = preload("res://assets/models/field_cannon.glb")
+const POWDER_BARREL: PackedScene = preload("res://assets/models/powder_barrel.glb")
 ## Habitants des ports, un maillage par rôle.
 const RESIDENTS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/residents_english.glb"),
@@ -301,6 +309,10 @@ static func building_site_scene(building: int, faction: int, copy: int = 0) -> P
 	if building == Building.HOUSE:
 		return HOUSE_SITES[faction][copy]
 	return BUILDING_SITES[building][faction]
+
+
+static func soldiers_scene(faction: int, weapon: int) -> PackedScene:
+	return SPECIALISTS.get(weapon, SOLDIERS[faction])
 
 
 static func create(scene: PackedScene) -> Node3D:

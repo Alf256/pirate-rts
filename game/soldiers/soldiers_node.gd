@@ -3,9 +3,10 @@ extends Node3D
 ## Groupe de soldats à terre : marche, attente, tir et chute. Un maillage par soldat,
 ## dont `soldiers.gdshader` bouge les membres.
 
-## Armes que portent les modèles, dans l'ordre du shader. Tous ont un fusil ; les
-## conquistadors et les boucaniers ont aussi une lame, les mousquetaires des grenades.
-enum Weapon { GUN, BLADE, GRENADE }
+## Armes que portent les modèles, dans l'ordre du shader. Une unité ordinaire a un fusil, et
+## une lame ou des grenades. `BLADE` vaut pour tout ce qui s'abat d'une main : l'écouvillon
+## d'un canonnier et la torche d'un artificier aussi.
+enum Weapon { GUN, BLADE, GRENADE, PIKE }
 
 
 class Figure:
@@ -51,10 +52,9 @@ const MUZZLE_SMOKE: PackedScene = preload("res://game/soldiers/musket_smoke.tscn
 const MUZZLE_FLASH: PackedScene = preload("res://game/soldiers/musket_flash.tscn")
 ## Bouche des fusils du premier rang.
 const MUZZLE := Vector3(1.32, 0.78, 0.0)
-## Devant le groupe, et sur le dos de chaque homme.
-const CANNON_PLACE := Vector3(3.3, 0.0, 0.0)
-const CANNON_SCALE: float = 2.3
-const BACK := Vector3(-0.75, 1.1, 0.0)
+## Taille de l'éclair et de la fumée d'un canon, qui sortent d'une seule bouche.
+const CANNON_BURST: float = 0.3
+const CANNON_BORE := Vector3(0.3, 0.2, 0.3)
 
 var _target: Vector3
 var _facing: float = 0.0
@@ -63,6 +63,8 @@ var _walk: float = 0.0
 var _weapon: Weapon = Weapon.GUN
 var _is_band: bool = false
 var _figures: Array[Figure] = []
+## Null si l'unité n'en a pas.
+var _cannon: FieldCannon
 
 @onready var _group: Node3D = $Figures
 ## Les corps restent là où ils sont tombés quand le groupe repart.
@@ -74,9 +76,10 @@ func _ready() -> void:
 	NightLamp.carry(_group)
 
 
-func set_faction(faction: int) -> void:
+## `weapon` : son arme dans `SoldiersWeapon`. Celle d'une unité spéciale décide du modèle.
+func set_unit(faction: int, weapon: int) -> void:
 	_is_band = faction == Faction.PIRATE
-	var model: Node3D = FactionModels.create(FactionModels.SOLDIERS[faction])
+	var model: Node3D = FactionModels.create(FactionModels.soldiers_scene(faction, weapon))
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var figure := Figure.new()
 		figure.mesh = mesh
@@ -86,25 +89,9 @@ func set_faction(faction: int) -> void:
 		mesh.set_instance_shader_parameter(&"rhythm", _figures.size() * RHYTHM_GAP)
 		_figures.append(figure)
 	model.free()
-
-
-## Ce que porte en plus une unité spéciale.
-func carry(weapon: int) -> void:
-	match weapon:
-		SoldiersWeapon.CANNON:
-			var cannon: Node3D = SoldiersGear.cannon()
-			cannon.position = CANNON_PLACE
-			cannon.scale = Vector3.ONE * CANNON_SCALE
-			_group.add_child(cannon)
-		SoldiersWeapon.PIKE:
-			for figure: Figure in _figures:
-				figure.mesh.add_child(SoldiersGear.pike())
-		SoldiersWeapon.POWDER_BARREL:
-			for figure: Figure in _figures:
-				var barrel: Node3D = SoldiersGear.barrel()
-				barrel.position = BACK
-				barrel.scale = Vector3.ONE * 1.3
-				figure.mesh.add_child(barrel)
+	if weapon == SoldiersWeapon.CANNON:
+		_cannon = FieldCannon.new()
+		_group.add_child(_cannon)
 
 
 func show_place(place: Vector3) -> void:
@@ -140,7 +127,9 @@ func fire(direction: Vector2) -> void:
 	for index: int in _figures.size():
 		if _figures[index].fallen < 0.0:
 			_figures[index].shot = -BAND_SHOT_GAP * index if _is_band else 0.0
-	if _weapon == Weapon.GUN:
+	if _cannon != null:
+		get_tree().create_timer(SHOT).timeout.connect(_fire_cannon)
+	elif _weapon == Weapon.GUN:
 		get_tree().create_timer(SHOT).timeout.connect(_smoke)
 
 
@@ -150,7 +139,8 @@ func standing_count() -> int:
 
 func _process(delta: float) -> void:
 	var gap: Vector3 = _target - position
-	position += gap * minf(CATCH_UP * delta, 1.0)
+	var stride: Vector3 = gap * minf(CATCH_UP * delta, 1.0)
+	position += stride
 	var direction := Vector2(gap.x, gap.z)
 	var is_walking: bool = direction.length() > STILL
 	if is_walking:
@@ -163,6 +153,8 @@ func _process(delta: float) -> void:
 			_animate(index, delta)
 		else:
 			_figures[index].mesh.hide()
+	if _cannon != null:
+		_cannon.advance(delta, stride.length() / ModelScale.SOLDIER, _buried())
 
 
 func _animate(index: int, delta: float) -> void:
@@ -188,6 +180,14 @@ func _animate(index: int, delta: float) -> void:
 		mesh.position.y -= GRAVE_DEPTH * delta / (SUNK - SINKING)
 
 
+## Part enfouie de ce que l'unité laisse derrière elle, quand plus personne n'est debout.
+func _buried() -> float:
+	var latest: float = INF
+	for figure: Figure in _figures:
+		latest = minf(latest, figure.fallen)
+	return clampf((latest - SINKING) / (SUNK - SINKING), 0.0, 1.0)
+
+
 func _aim(time: float) -> float:
 	return smoothstep(0.0, AIMED, time) * (1.0 - smoothstep(LOWERING, LOWERED, time))
 
@@ -201,10 +201,23 @@ func _strike(time: float) -> float:
 
 
 func _smoke() -> void:
+	var muzzle: Vector3 = position + MUZZLE.rotated(Vector3.UP, _group.rotation.y)
 	for scene: PackedScene in [MUZZLE_FLASH, MUZZLE_SMOKE]:
+		_burst(scene.instantiate() as CPUParticles3D, muzzle)
+
+
+func _fire_cannon() -> void:
+	_cannon.fire()
+	for scene: PackedScene in [VolleyEffect.FLASH_SCENE, VolleyEffect.SMOKE_SCENE]:
 		var burst: CPUParticles3D = scene.instantiate()
-		add_child(burst)
-		burst.rotation.y = _group.rotation.y
-		burst.position = MUZZLE.rotated(Vector3.UP, _group.rotation.y)
-		burst.finished.connect(burst.queue_free)
-		burst.emitting = true
+		burst.scale = Vector3.ONE * CANNON_BURST
+		burst.emission_box_extents = CANNON_BORE
+		_burst(burst, _cannon.muzzle())
+
+
+func _burst(burst: CPUParticles3D, place: Vector3) -> void:
+	add_child(burst)
+	burst.rotation.y = _group.rotation.y
+	burst.global_position = place
+	burst.finished.connect(burst.queue_free)
+	burst.emitting = true

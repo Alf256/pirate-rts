@@ -67,18 +67,6 @@ function linstock(b) {
   b.add('glow', new THREE.IcosahedronGeometry(0.016, 1), 0.585, 0.024, 0);
 }
 
-/** Seau d'eau au bout du bras gauche. */
-function bucket(b) {
-  const [wrist, knuckle] = [b.human.joint('wrist.L'), b.human.joint('finger3-1.L')];
-  const palm = wrist.clone().lerp(knuckle, 0.9);
-  on(b, PIECE.leftArm + 0.97, () => b.at(palm.x + 0.005, palm.y - 0.02, palm.z - 0.012, 0, () => {
-    b.add('steel', new THREE.TorusGeometry(0.055, 0.004, 4, 9, Math.PI), 0, -0.05, 0);
-    b.cylinder('planks', [0.06, 0.046, 0.1, 11], 0, -0.1, 0);
-    for (const y of [-0.07, -0.13]) b.cylinder('iron', [0.0595 + y * 0.05, 0.0585 + y * 0.05, 0.012, 11], 0, y, 0);
-    b.cylinder('glass', [0.053, 0.053, 0.003, 11], 0, -0.056, 0);
-  }));
-}
-
 function gunner(b, tailor, fit, index) {
   const { human } = tailor;
   const isChief = index === 0;
@@ -119,7 +107,6 @@ function gunner(b, tailor, fit, index) {
     pouch(tailor, 'leather', 1.75, { size: 1.15, badge: 'gold' });
     inHand(b, PIECE.blade, 1.05, () => linstock(b));
   } else inHand(b, PIECE.blade, 1.2, () => rammer(b));
-  if (index !== 2) bucket(b);
 }
 
 /* Piquiers espagnols */
@@ -250,18 +237,23 @@ function backBarrel(tailor) {
   ], 5)));
 }
 
+/** Angles de la torche, tenue haute et sur le côté : la flamme laisse voir le visage. */
+const TORCH = { up: 0.85, out: 0.75 };
+
 /** Torche de poix. */
 function torch(b) {
-  b.add('darkPlanks', tube([[-0.07, 0, 0, 0.011], [0.2, 0, 0, 0.013], [0.27, 0, 0, 0.022]], 6));
-  b.cylinder('sack', [0.03, 0.022, 0.08, 8], 0.29, 0, 0, 0, 0, -Math.PI / 2);
-  b.cylinder('coal', [0.024, 0.03, 0.02, 8], 0.335, 0, 0, 0, 0, -Math.PI / 2);
-  // La flamme monte droit quand le bras est au repos.
-  b.tilted([0.33, 0, 0], [0, 0, -1.05], () => {
-    for (const [i, k, wide, high] of [[0, 0, 0.04, 0.17], [0.022, 0.016, 0.024, 0.1], [-0.02, -0.014, 0.025, 0.12]]) {
-      for (const [tile, profile] of [['glow', [[0.4, 0], [1, 0.22], [0.96, 0.34]]], ['gold', [[0.96, 0.34], [0.72, 0.56]]], ['terracotta', [[0.72, 0.56], [0.3, 0.8], [0, 1]]]]) {
-        b.add(tile, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * wide, h * high)), 7), i, 0, k);
+  b.tilted([0, 0, 0], [0, -TORCH.out, 0], () => {
+    b.add('darkPlanks', tube([[-0.07, 0, 0, 0.011], [0.2, 0, 0, 0.013], [0.27, 0, 0, 0.022]], 6));
+    b.cylinder('sack', [0.03, 0.022, 0.08, 8], 0.29, 0, 0, 0, 0, -Math.PI / 2);
+    b.cylinder('coal', [0.024, 0.03, 0.02, 8], 0.335, 0, 0, 0, 0, -Math.PI / 2);
+    // La flamme monte droit quand le bras est au repos.
+    b.tilted([0.33, 0, 0], [0, TORCH.out, 0], () => b.tilted([0, 0, 0], [0, 0, -TORCH.up], () => {
+      for (const [i, k, wide, high] of [[0, 0, 0.04, 0.17], [0.022, 0.016, 0.024, 0.1], [-0.02, -0.014, 0.025, 0.12]]) {
+        for (const [tile, profile] of [['glow', [[0.4, 0], [1, 0.22], [0.96, 0.34]]], ['gold', [[0.96, 0.34], [0.72, 0.56]]], ['terracotta', [[0.72, 0.56], [0.3, 0.8], [0, 1]]]]) {
+          b.add(tile, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * wide, h * high)), 7), i, 0, k);
+        }
       }
-    }
+    }));
   });
 }
 
@@ -311,7 +303,7 @@ function bomber(b, tailor, fit, index) {
     if (look.isHatted) tricorne(b, fit, { tile: 'darkCloth', trim: 'bronze', plumeTile: 'redCloth' });
     else bandana(b, fit, { tile: look.scarf });
   });
-  inHand(b, PIECE.blade, 1.05, () => torch(b));
+  inHand(b, PIECE.blade, TORCH.up, () => torch(b));
 }
 
 /* Canon de campagne et baril posé */
@@ -331,7 +323,15 @@ function carriageWheel(b) {
   for (const side of [-1, 1]) b.cylinder('iron', [0.185, 0.185, 0.05, 10], 0, 0, side * 0.12, Math.PI / 2);
 }
 
-/** Affût bleu, bouche de bronze, boulets et refouloir. La bouche est vers +X. */
+/** Seau pour mouiller l'écouvillon, pendu à l'affût. */
+function bucket(b) {
+  b.add('steel', new THREE.TorusGeometry(0.17, 0.014, 4, 10, Math.PI), 0, -0.17, 0);
+  b.cylinder('planks', [0.19, 0.145, 0.32, 11], 0, -0.33, 0);
+  for (const y of [-0.23, -0.42]) b.cylinder('iron', [0.19 + y * 0.03, 0.183 + y * 0.03, 0.04, 11], 0, y, 0);
+  b.cylinder('glass', [0.17, 0.17, 0.01, 11], 0, -0.185, 0);
+}
+
+/** Affût bleu, bouche de bronze, boulets, refouloir et seaux. La bouche est vers +X. */
 function carriage(b) {
   const axle = WHEEL.radius;
   b.cylinder('darkPlanks', [0.1, 0.1, WHEEL.side * 2, 8], 0, axle, 0, Math.PI / 2);
@@ -344,6 +344,10 @@ function carriage(b) {
   }
   for (const [x, y, wide] of [[0.35, axle + 0.12, 0.6], [-1, 0.86, 0.46], [-2.35, 0.24, 0.36]]) b.box('blueShutter', [0.16, 0.2, wide], x, y, 0);
   b.add('iron', new THREE.TorusGeometry(0.16, 0.04, 5, 10), -2.62, 0.22, 0, Math.PI / 2);
+  for (const side of [-1, 1]) {
+    b.box('iron', [0.05, 0.05, 0.3], -1.15, 0.88, side * 0.42);
+    b.at(-1.15, 0.89, side * 0.52, 0, () => bucket(b));
+  }
   // Tube : culasse, bouton, renforts, tourillons, anses et bourrelet.
   b.tilted([0.2, axle + 0.56, 0], [0, 0, -Math.PI / 2 + 0.07], () => {
     const profile = [[0, -1.36], [0.09, -1.33], [0.1, -1.25], [0.05, -1.17], [0.06, -1.12], [0.29, -1.06], [0.31, -0.98], [0.26, -0.94], [0.25, -0.35],

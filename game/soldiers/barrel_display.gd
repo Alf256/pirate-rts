@@ -6,6 +6,8 @@ extends Node3D
 const LABEL_COLOR: Color = Color(1.0, 0.55, 0.3)
 const FUSE_COLOR: Color = Color(1.0, 0.75, 0.3)
 const LABEL_HEIGHT: float = 3.2
+## Plus gros que sur le dos d'un artificier : le défenseur doit le voir à temps.
+const SIZE: float = 1.2
 ## Un éclair plus gros que celui d'une grenade.
 const BLAST_SCALE: float = 2.6
 
@@ -48,14 +50,14 @@ func _create(point: Vector2) -> Node3D:
 	var node := Node3D.new()
 	node.position = _place_at(point)
 	add_child(node)
-	var barrel: Node3D = SoldiersGear.barrel()
-	barrel.scale = Vector3.ONE * 1.6
+	var barrel: Node3D = FactionModels.create(FactionModels.POWDER_BARREL)
+	barrel.scale = Vector3.ONE * SIZE
 	node.add_child(barrel)
 	var fuse := OmniLight3D.new()
 	fuse.light_color = FUSE_COLOR
 	fuse.light_energy = 3.0
 	fuse.omni_range = 4.0
-	fuse.position.y = 1.6
+	fuse.position.y = 1.4 * SIZE
 	node.add_child(fuse)
 	var label := Label3D.new()
 	label.name = "Countdown"

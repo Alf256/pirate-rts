@@ -43,7 +43,7 @@ Leurs vêtements, coiffes, barbes et armes sont faits pour le jeu.
 
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
 - **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `hulls.js` en refaçonne la coque selon les plans de `ship_plans.js`, et `ships.js` y pose voiles, pavillons, canons et marins. Il y a un seul modèle par navire : dans le jeu, `ShipModels` lui donne les couleurs d'un camp ; `ship.gdshader` repeint les moulures de la coque et `cloth.gdshader` choisit la colonne du camp dans l'image des voiles.
-- **Soldats** (`soldiers_*.glb`) : `human.js` choisit une carrure, met le corps en pose et le mesure ; `tailor.js` tend chaque vêtement à quelques millimètres de la peau, puis retire ce qu'un autre cache ; `soldiers.js` compose les tenues. Sous les vêtements, il n'y a pas de corps. `UV2.y` porte le numéro du membre et, après la virgule, l'avancée le long du membre : `soldiers.gdshader` s'en sert pour plier coudes et genoux. S'il faut changer la pose, reporter les articulations en tête de ce shader.
+- **Soldats** (`soldiers_*.glb`, `gunners.glb`, `pikemen.glb`, `bombers.glb`) : `human.js` choisit une carrure, met le corps en pose et le mesure ; `tailor.js` tend chaque vêtement à quelques millimètres de la peau, puis retire ce qu'un autre cache ; `soldiers.js` compose les tenues. Sous les vêtements, il n'y a pas de corps. `UV2.y` porte le numéro du membre et, après la virgule, l'avancée le long du membre : `soldiers.gdshader` s'en sert pour plier coudes et genoux. S'il faut changer la pose, reporter les articulations en tête de ce shader.
 - **Forts, pontons et objets des quais** (`fort.jpg`, `goods.jpg` et leurs reliefs) : `scans.js` allège les modèles d'origine et range leurs images dans deux images communes. Les matériaux `fort_*.tres` donnent à chaque civilisation sa couleur de pierre.
 - **Textures des ports et des étoffes** (`assets/models/atlas.jpg`, son relief `atlas_normal.jpg`, et `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
 - **Matières des modèles** (`assets/models/surface_detail.webp`) : `python3 tools/models/detail_textures.py`. Dix grains répétables, posés par-dessus les images d'origine des modèles : bois, calcaire, crépi, terre cuite, lin, métal, chanvre, feuille, cuir, fourrure. Rouge et vert portent le relief, bleu la rugosité, alpha la patine. `surface_detail.gdshaderinc` choisit le grain.
@@ -80,6 +80,7 @@ Leurs vêtements, coiffes, barbes et armes sont faits pour le jeu.
 | `slipways.js`, `magazines.js` | Outillage du chantier naval et magasin de la poudrière, selon la civilisation |
 | `landmarks.js` | Bâtiments uniques : maison des fourrures française, mission espagnole, taverne pirate |
 | `arsenal.js`, `mint.js`, `wreckers_light.js` | Arsenal royal, hôtel des monnaies et phare des naufrageurs. Ce qui y porte `Shell` ou `Tower` monte pendant le chantier |
+| `musketeers_hall.js`, `presidio.js`, `hideout.js` | Caserne de chaque camp : hôtel des mousquetaires, fort espagnol et crâne des pirates. Ce qui y porte `Shell` ou `Top` monte pendant le chantier |
 | `counting_house.js` | Comptoir commercial : tour de guet, guichet, coffre et marchandises |
 | `worksites.js` | Chantier de chaque bâtiment, en couches : fondations, charpente, murs, toit |
 | `slips.js` | Quille et membrures de chaque petit navire sur sa cale, relevées sur sa vraie coque |
@@ -91,6 +92,7 @@ Leurs vêtements, coiffes, barbes et armes sont faits pour le jeu.
 | `decks.js` | Tracé du pont d'un navire et postes de l'équipage, calculés sur la coque et rangés dans son modèle |
 | `people.js` | Colons et habitants des ports ; chaque pièce porte le numéro du membre que `people.gdshader` anime |
 | `soldiers.js` | Unités de soldats de chaque camp, tenue par tenue, montrées et animées par `soldiers.gdshader` |
+| `specialists.js` | Unités spéciales : canonniers, piquiers et artificiers ; leur canon, dont le jeu fait tourner les roues, et leur baril de poudre |
 | `human.js` | Corps de MakeHuman : carrure, pose, articulations et mesures |
 | `tailor.js` | Coupe des vêtements : étoffes, basques, manches, ceintures, boutons, chaussures |
 | `headgear.js` | Tricornes, feutres, morions, foulards, plumes, cheveux, barbes et yeux |

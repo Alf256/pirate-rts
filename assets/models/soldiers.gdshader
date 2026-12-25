@@ -181,8 +181,10 @@ void vertex() {
 			place = grip + about_side(place - BUTT, angle);
 			normal = about_side(normal, angle);
 		} else if (limb == PIKE) {
-			float angle = aim * PIKE_DROP + step * 0.03 - down * 0.35;
+			// Lâchée, elle se couche à terre le long du corps.
+			float angle = aim * PIKE_DROP + step * 0.03 + down * (fall > 0.0 ? 0.23 : -0.05);
 			place = mix(PIKE_GRIP, PIKE_LEVELLED + thrust, aim) + about_side(place - PIKE_GRIP, angle);
+			place.x -= max(-fall, 0.0) * 0.06;
 			normal = about_side(normal, angle);
 		} else {
 			place = about_up(place, turn);
