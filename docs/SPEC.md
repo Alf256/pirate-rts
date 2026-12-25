@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -437,6 +437,15 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Un joueur ne reçoit que les morceaux à portée de vue de ses navires et de ses ports. Ils ne disent ni quel navire les a laissés, ni à qui il est, ni où il se trouve maintenant.
 - Une tempête efface les traces qu'elle recouvre.
 
+### Vent
+
+- Un seul vent souffle sur toute la carte, le même pour tous. L'hôte le calcule.
+- Il change de cap toutes les 90 secondes, en tournant peu à peu pendant 15 secondes, de 45 à 144 degrés d'un côté ou de l'autre. Ces durées sont divisées par 3 dans une partie d'essai.
+- Un navire va 25 % plus vite vent arrière et 25 % moins vite vent de face. Entre les deux, l'effet suit l'angle ; vent de travers, il est nul.
+- L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau, modules et capacité. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
+- Une rose des vents, dans le coin de la minimap et tournée comme elle, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
+- Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.
+
 ### Tempêtes
 
 - Le temps alterne entre calme et gros temps. Un calme sans aucune tempête dure de 20 à 45 secondes. Un gros temps amène 1 ou 2 tempêtes, la seconde jusqu'à 40 secondes après la première.
@@ -497,7 +506,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 ## Hors périmètre
 
-Anglais, parties à plus de 3 joueurs, vent, plusieurs cartes, attaque des ports, alliances, adversaires contrôlés par l'ordinateur, relais internet, modèles 3D finaux, musique et sons définitifs.
+Anglais, parties à plus de 3 joueurs, plusieurs cartes, attaque des ports, alliances, adversaires contrôlés par l'ordinateur, relais internet, modèles 3D finaux, musique et sons définitifs.
 
 ## Précisions ajoutées à la rédaction
 

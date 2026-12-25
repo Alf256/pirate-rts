@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://game/control_bar/control_bar.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="theme"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://game/ships/ship_help.gd" id="ship_help"]
 [ext_resource type="PackedScene" path="res://game/ships/attack_gauges.tscn" id="attack_gauges"]
 [ext_resource type="PackedScene" path="res://game/minimap/minimap.tscn" id="minimap"]
+[ext_resource type="PackedScene" path="res://game/wind/wind_rose.tscn" id="wind_rose"]
 
 [node name="ControlBar" type="Control"]
 layout_mode = 3
@@ -98,3 +99,14 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
+
+[node name="WindCorner" type="MarginContainer" parent="Bottom"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/margin_bottom = 88
+
+[node name="WindRose" parent="Bottom/WindCorner" instance=ExtResource("wind_rose")]
+unique_name_in_owner = true
+layout_mode = 2

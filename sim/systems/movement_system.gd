@@ -65,6 +65,7 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 	if ship.is_raft:
 		speed = balance.raft_speed * maxf(alignment, MIN_TURNING_SPEED)
 	speed *= StormSystem.speed_factor(state, ship.position)
+	speed *= WindSystem.speed_factor(state, ship.forward())
 	var next: Vector2 = ship.position + ship.forward() * minf(speed * delta, to_target.length())
 	if state.navigation.is_navigable(next) or not state.navigation.is_navigable(ship.position):
 		ship.position = next
