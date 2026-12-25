@@ -59,6 +59,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons et ce que fabriquent ses bâtiments.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
+- Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut montre sur une ligne le total des neuf ressources dans tous les ports du joueur.
 
 ### Colons

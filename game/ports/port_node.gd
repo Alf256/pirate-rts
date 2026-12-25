@@ -1,7 +1,7 @@
 class_name PortNode
 extends Node3D
-## Port aux couleurs de sa civilisation. Son propriétaire y lit le
-## stock et le temps avant la prochaine cargaison.
+## Port aux couleurs de sa civilisation. Son propriétaire y lit la fin du navire en
+## construction ; le stock se lit dans `PortMenu`.
 
 ## Du sol au sommet de la plus haute tour, dans le jeu.
 const MODEL_HEIGHT: float = 8.4
@@ -23,8 +23,6 @@ var _sites: Dictionary[int, Node3D] = {}
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
 @onready var _signs: Node3D = $Signs
-@onready var _label: Label3D = $Signs/Label
-@onready var _stock: StockDisplay = $Signs/Stock
 @onready var _level_label: Label3D = $Signs/LevelLabel
 @onready var _build_label: Label3D = $Signs/BuildLabel
 @onready var _ring: Node3D = $SelectionRing
@@ -34,7 +32,7 @@ var _sites: Dictionary[int, Node3D] = {}
 
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.PORT
-	SignScale.follow(self, [_label, _stock, _level_label, _build_label], MODEL_HEIGHT)
+	SignScale.follow(self, [_level_label, _build_label], MODEL_HEIGHT)
 	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 
@@ -123,23 +121,13 @@ func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:
 	)
 
 
-func show_stockpile(port: Port, settlers: Array[Settlers], limit: int) -> void:
+## Des caisses sur le quai : une par cargaison en stock.
+func show_stockpile(port: Port) -> void:
 	var total: int = 0
 	for goods: int in port.stockpile:
 		total += port.stock_of(goods)
 	for index: int in _crates.size():
 		(_crates[index] as Node3D).visible = index < total
-	_stock.show_stock(port, limit)
-	var next: Settlers = null
-	for unit: Settlers in settlers:
-		if unit.is_travelling() and (next == null or unit.time_left < next.time_left):
-			next = unit
-	_label.text = "Stock plein"
-	if next != null:
-		_label.text = "%s dans %s" % [
-			GoodsNames.NAMES[next.trip_goods], Countdown.text(next.time_left)
-		]
-	_label.visible = true
 
 
 ## Comme pour les navires, le niveau 1 ne s'affiche pas.
