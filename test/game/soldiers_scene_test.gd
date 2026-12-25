@@ -81,6 +81,17 @@ func test_a_better_barracks_offers_the_special_unit() -> void:
 	assert_str(_client.orders[0].type).is_equal(SoldiersSystem.RECRUIT_SPECIAL)
 
 
+func test_the_barracks_menu_leaves_special_units_their_weapon() -> void:
+	_port.stockpile = {Goods.WOOD: 3, Goods.STONE: 3, Goods.GUNPOWDER: 3}
+	_unit.position = Vector2(200, 0)
+	_state.add_soldiers(PLAYER_ID, BARRACKS + Vector2(12, 0), SoldiersWeapon.PIKE)
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	_show()
+	var sword: ActionButton = _barracks().button_for(WeaponSystem.ORDERS[SoldiersWeapon.SWORD])
+	assert_bool(sword.disabled).is_true()
+	assert_str(sword.tooltip_text).contains("garde son arme")
+
+
 func test_special_units_carry_their_gear_and_a_barrel_counts_down() -> void:
 	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
 	for weapon: int in [SoldiersWeapon.CANNON, SoldiersWeapon.PIKE, SoldiersWeapon.POWDER_BARREL]:

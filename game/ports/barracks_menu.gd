@@ -189,6 +189,9 @@ func _weapon_action(weapon: int, near: Array[Soldiers]) -> BarAction:
 	var action: BarAction = WeaponChoice.action_for(weapon, taking, _view)
 	if near.is_empty():
 		action.refusal = NOBODY
+	elif near.all(func(unit: Soldiers) -> bool: return SoldiersWeapon.is_special(unit.weapon)):
+		action.note = ""
+		action.refusal = "Une unité spéciale garde son arme"
 	elif taking.is_empty():
 		action.note = "équipé"
 		action.refusal = "Tes unités à portée la portent déjà"

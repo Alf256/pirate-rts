@@ -6,7 +6,7 @@ extends RefCounted
 const WOOD: Color = Color(0.45, 0.29, 0.16)
 const IRON: Color = Color(0.2, 0.21, 0.24)
 const STEEL: Color = Color(0.75, 0.78, 0.82)
-const PIKE_LENGTH: float = 3.2
+const PIKE_LENGTH: float = 6.4
 
 
 static func cannon() -> Node3D:
@@ -21,8 +21,8 @@ static func cannon() -> Node3D:
 ## Tenue debout, à droite de l'homme.
 static func pike() -> Node3D:
 	var pike := Node3D.new()
-	pike.add_child(_cylinder(0.035, PIKE_LENGTH, Vector3(0.12, PIKE_LENGTH / 2.0, 0.24), Vector3(0, 0, -0.08), WOOD))
-	pike.add_child(_cylinder(0.05, 0.35, Vector3(0.25, PIKE_LENGTH + 0.15, 0.24), Vector3(0, 0, -0.08), STEEL, 0.0))
+	pike.add_child(_cylinder(0.1, PIKE_LENGTH, Vector3(0.3, PIKE_LENGTH / 2.0, 0.62), Vector3(0, 0, -0.08), WOOD))
+	pike.add_child(_cylinder(0.2, 0.9, Vector3(0.58, PIKE_LENGTH + 0.4, 0.62), Vector3(0, 0, -0.08), STEEL, 0.0))
 	return pike
 
 
