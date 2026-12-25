@@ -30,6 +30,16 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	_assert_size(_length(Whale.MODEL, ModelScale.WHALE), 7.8)
 
 
+## Un épi arrive à l'épaule d'un colon, un buisson d'épices à sa taille.
+func test_crops_never_hide_a_settler() -> void:
+	var settler: float = _height(SETTLERS_MODEL, ModelScale.SETTLER)
+	for models: Dictionary in [DepositNode.WILD_MODELS, DepositNode.OPENED_MODELS]:
+		for goods: int in Forest.FIELDS:
+			assert_float(_crop_height(models[goods])).is_between(settler * 0.5, settler)
+	_assert_size(_crop_height(DepositNode.OPENED_MODELS[Goods.FOOD]), 0.75)
+	_assert_size(_crop_height(DepositNode.OPENED_MODELS[Goods.SPICES]), 0.55)
+
+
 func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() -> void:
 	var sizes: Array[float] = [
 		_height(SETTLERS_MODEL, ModelScale.SETTLER),
@@ -118,6 +128,15 @@ func _length(model: PackedScene, scale: float) -> float:
 
 
 ## Au-dessus du sol : les fondations et les racines ne comptent pas.
+## Seuls les plants portent la matière des feuillages.
+func _crop_height(scene: PackedScene) -> float:
+	var model: Node = auto_free(scene.instantiate())
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if part.mesh.surface_get_material(0).resource_name == "foliage":
+			return part.get_aabb().end.y * ModelScale.DEPOSIT
+	return 0.0
+
+
 func _height(model: PackedScene, scale: float) -> float:
 	return _box(model).end.y * scale
 

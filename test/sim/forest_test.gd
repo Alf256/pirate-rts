@@ -65,3 +65,17 @@ func test_near_finds_exactly_the_trees_around_a_point() -> void:
 		expected += int(_forest.position_of(tree).distance_to(center) <= 20.0)
 	assert_int(expected).is_greater(10)
 	assert_int(_forest.near(center, 20.0).size()).is_equal(expected)
+
+
+func test_no_tree_hides_a_field_from_the_camera() -> void:
+	var to_camera: Vector2 = -Relief.AWAY_FROM_CAMERA
+	for deposit: Deposit in _map.deposits:
+		if deposit.goods not in Forest.FIELDS:
+			continue
+		var ground: float = _map.height_at(deposit.position)
+		for tree: int in _forest.near(deposit.position, 40.0):
+			var gap: Vector2 = _forest.position_of(tree) - deposit.position
+			if gap.dot(to_camera) <= 0.0 or absf(gap.cross(to_camera)) > 6.0:
+				continue
+			var crown: float = _forest.place_of(tree).origin.y + Forest.TREE_HEIGHT
+			assert_float(crown).is_less_equal(ground + gap.dot(to_camera) * Relief.SIGHT_SLOPE)
