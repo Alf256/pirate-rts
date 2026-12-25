@@ -1,6 +1,6 @@
 class_name WhaleDisplay
 extends Node3D
-## Baleines que le joueur voit, et filin de harpon qui relie une baleine à son chasseur.
+## Baleines que le joueur voit, leur race et leur niveau, et filin de harpon qui relie une baleine à son chasseur.
 
 const LINE_COLOR: Color = Color(0.16, 0.11, 0.07)
 const LINE_RADIUS: float = 0.09
@@ -27,6 +27,8 @@ func _process(delta: float) -> void:
 	_clock.advance(delta)
 	for id: int in _nodes.keys():
 		_nodes[id].advance(delta, _clock.now)
+		if _labels.has(id):
+			(_labels[id].get_parent() as Node3D).position = _nodes[id].position
 		if _hunters.has(id):
 			_stretch(id)
 		elif _nodes[id].is_gone():
@@ -50,12 +52,20 @@ func show_view(view: PlayerView) -> void:
 	for id: int in _hunters.keys():
 		if not view.whales.has(id) or view.whales[id].hunter_id == 0:
 			_drop_line(id)
+	for id: int in _labels.keys():
+		if not view.whales.has(id) or view.whales[id].is_far:
+			_drop_label(id)
 	for whale: Whale in view.whales.values():
+		if not whale.is_far:
+			if not _labels.has(whale.id):
+				_add_label(whale.id)
+			_labels[whale.id].text = "%s  ·  niveau %d" % [WhaleBreed.NAMES[whale.breed], whale.level]
 		if whale.hunter_id != 0:
 			if not _hunters.has(whale.id):
 				_add_line(whale.id)
 			_hunters[whale.id] = whale.hunter_id
-			_labels[whale.id].text = "Harponnée  ·  %d %%" % roundi(whale.progress * 100.0)
+			if not whale.is_far:
+				_labels[whale.id].text += "\nHarponnée  ·  %d %%" % roundi(whale.progress * 100.0)
 
 
 func node_for(whale_id: int) -> WhaleNode:
@@ -76,8 +86,12 @@ func _add_line(id: int) -> void:
 	_lines[id].mesh = rope
 	_lines[id].visible = false
 	add_child(_lines[id])
+
+
+func _add_label(id: int) -> void:
 	var holder := Node3D.new()
-	_lines[id].add_sibling(holder)
+	add_child(holder)
+	holder.position = _nodes[id].position
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
@@ -93,15 +107,17 @@ func _add_line(id: int) -> void:
 
 func _drop_line(id: int) -> void:
 	_lines[id].queue_free()
-	_labels[id].get_parent().queue_free()
 	_lines.erase(id)
-	_labels.erase(id)
 	_hunters.erase(id)
+
+
+func _drop_label(id: int) -> void:
+	_labels[id].get_parent().queue_free()
+	_labels.erase(id)
 
 
 func _stretch(id: int) -> void:
 	var whale: Vector3 = _nodes[id].position + Vector3.UP * BACK_HEIGHT
-	(_labels[id].get_parent() as Node3D).position = _nodes[id].position
 	var ship: ShipNode = _fleet.node_for(_hunters[id]) if _fleet != null else null
 	_lines[id].visible = ship != null
 	if ship == null:

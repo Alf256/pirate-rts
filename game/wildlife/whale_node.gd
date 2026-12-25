@@ -13,6 +13,10 @@ const BOTTOM: float = 17.6
 const CLIMBS_PER_BREACH: int = 3
 ## De loin, le souffle est dessiné plus grand.
 const FAR_BLOW: float = 1.8
+## Taille de chaque race, par rapport au modèle.
+const SIZES: Dictionary[int, float] = {
+	WhaleBreed.HUMPBACK: 1.0, WhaleBreed.BLUE: 1.4, WhaleBreed.SPERM: 1.15,
+}
 ## Harponnée, elle fait tout plus vite.
 const FLIGHT_PACE: float = 3.0
 ## Instant du cycle, hauteur du corps et inclinaison en degrés.
@@ -89,6 +93,8 @@ func show_whale(whale: Whale, time: float) -> void:
 	_has_left = false
 	_pace = FLIGHT_PACE if whale.hunter_id != 0 else 1.0
 	multimesh.visible_instance_count = 0 if whale.is_far else 1
+	if not whale.is_far:
+		scale = Vector3.ONE * ModelScale.WHALE * SIZES[whale.breed]
 	_spray.show_over_fog(whale.is_far)
 	_spray.scale = Vector3.ONE * (FAR_BLOW if whale.is_far else 1.0)
 	_times.append(time)

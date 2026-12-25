@@ -328,14 +328,24 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Baleines
 
-- 6 baleines vivent au large, à 70 unités au moins des côtes quand elles arrivent. Elles tournent lentement autour d'un même endroit, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
-- Une baleine se voit à portée de vue. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard.
+| Race | Huile | Nourriture | Augmente avec le niveau |
+| --- | --- | --- | --- |
+| Baleine à bosse | 2 | 2 | l'huile |
+| Baleine bleue | 1 | 4 | la nourriture |
+| Cachalot | 4 | 1 | l'huile |
+
+- 5 bancs de 2 à 4 baleines d'une même race vivent au large, à 70 unités au moins des côtes. Les trois races sont toujours présentes au départ. Un banc entièrement pris est remplacé ailleurs après 5 minutes, par la race qui a le moins de bancs.
+- Un banc reste autour d'un même endroit. Un banc de cachalots va vers la tempête la plus proche, à 1,2 unité par seconde, sans s'approcher des côtes.
+- Une baleine a un niveau, de 1 à 5. Elle l'atteint en échappant à 1, 3, 6 puis 10 harpons. Chaque niveau ajoute 1 cargaison de sa ressource principale.
+- Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
+- Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
 - Seul un baleinier la chasse, par un clic droit. Pour les autres navires, un message le dit. Il la suit, même sous l'eau, et la harponne à moins de 28 unités dès qu'elle est en surface.
-- Harponnée, elle fuit à 6,5 unités par seconde et plonge plus souvent. 20 secondes à portée suffisent pour la prendre ; un pourcentage au-dessus d'elle montre l'avancement. Si le baleinier s'éloigne ou change d'ordre, elle s'échappe après 5 secondes et tout est à refaire.
+- Harponnée, elle fuit à 6,5 unités par seconde et plonge plus souvent. 20 secondes à portée suffisent pour la prendre ; un pourcentage au-dessus d'elle montre l'avancement. Si le baleinier s'éloigne, change d'ordre ou coule, elle s'échappe après 5 secondes au plus. Elle disparaît de la carte et reparaît une minute plus tard, à 300 unités au moins, dans un autre banc de sa race qui a de la place, ou seule. Elle garde sa race et son niveau.
 - Un seul baleinier harponne une baleine à la fois.
-- Une baleine donne 2 cargaisons d'huile ; ce qui ne tient pas dans la cale est perdu. Une autre apparaît ailleurs au large après 5 minutes.
-- L'huile s'exporte comme l'or. Un clic droit d'un baleinier sur un port de son joueur l'y décharge : un autre navire peut alors l'emmener en Europe.
-- Un port pirate ne stocke pas l'huile qu'on y décharge : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
+- Une baleine prise remplit la cale du baleinier, l'huile d'abord, puis la nourriture. Ce qui n'y tient pas est perdu.
+- L'huile s'exporte comme l'or. L'Europe n'achète pas la nourriture : elle reste à bord et ne rapporte rien.
+- Un clic droit d'un baleinier sur un port de son joueur y décharge les deux. Un autre navire peut alors emmener l'huile en Europe.
+- Un port pirate garde la nourriture, mais pas l'huile : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
 - Une baleine ne réagit qu'aux harpons, pas à l'approche d'un navire. Harponnée, elle disparaît comme si elle plongeait pour tous ceux qui ne voient pas son chasseur : elle ne révèle jamais un navire caché.
 
 ### Gisements
@@ -386,7 +396,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Poisson | longueur | 2,1 |
 | Ara, ailes ouvertes | envergure | 3,0 |
 | Dauphin | longueur | 2,5 |
-| Baleine | longueur | 7,8 |
+| Baleine | longueur, d'une baleine à bosse | 7,8 |
 | Navire amiral | longueur | 8,4 |
 | Petit navire | longueur | 5,4 |
 | Frégate | longueur | 8,0 |
@@ -440,7 +450,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble, ou colons entre eux, même de ports différents. S'il y a un navire ou des soldats dans le rectangle, les colons n'en font pas partie.
 - Un clic droit s'adresse à tout le groupe. À terre, les soldats marchent et les navires restent où ils sont, sauf ceux qui ont des soldats à débarquer. En mer, seuls les navires partent. Sur un navire du joueur, l'unité la plus proche embarque et les autres restent à terre.
 - Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart. Plusieurs unités de colons vont au même gisement, ou abattent des arbres voisins ; celles dont le port est trop loin restent à leur travail.
-- Un navire porte au plus une cargaison, deux pour un galion ou un baleinier, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
+- Un navire porte au plus une cargaison, deux pour un galion, quatre pour un baleinier, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
 - Au chargement, le joueur choisit parmi les ressources qui s'exportent.
 - Tout le monde voit ce que porte un navire en vue.
 - Une cale qui n'est pas vide réduit la vitesse de 25 %.
@@ -463,7 +473,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Dégâts des tirs | moitié | normaux | normaux | 50 % de plus | 40 % de moins |
 | Tir large, attente | 6 s | 5,4 s | 7,2 s | 9,6 s | 6 s |
 | Tir long, portée au plus | 90 | 108 | 108 | 76 | 90 |
-| Cargaisons | 1 | 1 | 2 | 1 | 2 |
+| Cargaisons | 1 | 1 | 2 | 1 | 4 |
 
 - Les quatre classes sont ouvertes à tous les camps. La capacité (R) reste celle du type, donc du camp qui a construit le navire.
 - Un navire abordé garde son type et sa classe. Au-dessus d'un gros navire, tous lisent sa classe.
