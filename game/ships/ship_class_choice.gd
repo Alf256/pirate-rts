@@ -12,6 +12,8 @@ const ICONS: Dictionary[int, Texture2D] = {
 	ShipClass.SHIP_OF_THE_LINE: preload("res://assets/hud/portraits/ship_english.jpg"),
 	ShipClass.WHALER: preload("res://assets/hud/portraits/ship_pirate.jpg"),
 }
+## Trois ressources à payer demandent un bouton plus large.
+const BUTTON_WIDTH: float = 86.0
 ## Un nom entier déborderait du bouton.
 const SHORT_NAMES: Dictionary[int, String] = {ShipClass.SHIP_OF_THE_LINE: "Vaisseau"}
 const ROLES: Dictionary[int, String] = {
@@ -25,6 +27,7 @@ const ROLES: Dictionary[int, String] = {
 func _init() -> void:
 	for ship_class: int in ShipClass.CHOICES:
 		var button: ActionButton = BUTTON_SCENE.instantiate()
+		button.custom_minimum_size.x = BUTTON_WIDTH
 		add_child(button)
 		button.chosen.connect(order_given.emit)
 
