@@ -77,6 +77,7 @@ Clique sur ton port : un **menu en cercle** s'ouvre autour de lui. C'est là que
 - Si tu perds tous tes navires, un **navire de secours** arrive d'Europe et rejoint ton port. Personne ne peut l'attaquer avant son arrivée.
 - Un navire gagne de l'expérience en exportant, en coulant ou en abordant. Chaque **niveau** le rend plus rapide ; sélectionne-le pour voir ce qui lui manque.
 - Un navire laisse une **trace** sur l'eau : remonte-la dans le sens des V pour retrouver une proie cachée. Celle d'un navire chargé est plus large et dure plus longtemps. Une tempête l'efface.
+- **Le vent** : la flèche ronde, au coin de la minimap, montre où il pousse. Dans ce sens, tes navires vont plus vite ; en face, plus lentement. Il tourne toutes les 90 secondes : le nombre sous la flèche te prévient.
 - **Clic droit** sur la mer : y aller. Sur ton port : choisir quoi charger. Seuls l'or, les épices, les fourrures et le rhum partent en Europe ; le reste sert à construire.
 - **Minimap**, en bas à droite : **clic gauche** pour regarder ailleurs, **clic droit** pour y envoyer les navires sélectionnés. Tes navires (ronds) et tes ports (carrés) sont cerclés de blanc, ceux des autres de rouge. Les petits points sont les gisements, une couleur par ressource.
 - **Clic droit** sur un ennemi : l'attaquer. **Si tu joues les Pirates**, l'aborder : ton navire l'affaiblit au canon, puis le capture en restant à son contact : moins de 2 secondes pour un brigantin, 5 pour un navire capturé.

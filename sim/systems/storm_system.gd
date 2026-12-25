@@ -26,7 +26,7 @@ static func speed_factor(state: Match, point: Vector2) -> float:
 func tick(state: Match, delta: float) -> void:
 	for storm: Storm in state.storms.values():
 		_live(state, storm, delta)
-	if not state.map.has_storms or state.balance.storm_count == 0:
+	if not state.map.has_weather or state.balance.storm_count == 0:
 		return
 	if _to_form == 0 and state.storms.is_empty():
 		_to_form = randi_range(1, state.balance.storm_count)

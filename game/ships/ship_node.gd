@@ -18,6 +18,8 @@ const ROLL: float = 0.055
 const PITCH: float = 0.035
 const HEAVE: float = 0.08
 const BEAT: float = 1.5
+## Sens du fanion de l'explorateur au repos, par rapport à la proue.
+const FLAG_REST: float = PI
 ## Dans une tempête à pleine force : amplitude et vitesse du balancement, par rapport au calme.
 const GALE_SWING: float = 4.2
 const GALE_BEAT: float = 1.7
@@ -170,7 +172,15 @@ func show_at(time: float) -> void:
 func _show(map_position: Vector2, heading: float) -> void:
 	position = MapSpace.to_scene(map_position)
 	rotation.y = MapSpace.to_yaw(heading)
+	_turn_explorer_flag(map_position, heading)
 	_rock()
+
+
+## Le fanion de l'explorateur suit le vent, comme les drapeaux du modèle.
+func _turn_explorer_flag(place: Vector2, heading: float) -> void:
+	var way: Vector2 = StormWind.way_at(place)
+	if way != Vector2.ZERO:
+		_explorer.rotation.y = MapSpace.to_yaw(way.angle() - heading - FLAG_REST)
 
 
 func _rock() -> void:

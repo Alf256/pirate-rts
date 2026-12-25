@@ -19,9 +19,12 @@ void vertex() {
 	vec2 root = MODEL_MATRIX[3].xz;
 	float phase = dot(root, vec2(0.11, 0.07));
 	float gust = sin(TIME * 0.9 + phase) + 0.45 * sin(TIME * 2.3 + phase * 3.1 + VERTEX.x * 1.7);
-	VERTEX.xz += vec2(0.8, 0.5) * gust * sway * UV2.x;
-	// Une tempête les plie dans le sens où elle avance, par rafales.
 	vec3 gale = gale_at(root);
+	// Sans vent, comme sur l'écran titre, un balancement sur place.
+	vec2 breeze = breeze_of(gale);
+	bool is_windy = dot(sea_way, sea_way) > 0.0;
+	VERTEX.xz += (is_windy ? breeze * (gust + 1.2) : vec2(0.8, 0.5) * gust) * sway * UV2.x;
+	// Une tempête les plie dans le sens où elle avance, par rafales.
 	float squall = 0.75 + 0.25 * sin(TIME * 1.3 + phase * 2.0) + 0.12 * sin(TIME * 7.0 + phase * 5.0 + VERTEX.y * 2.0);
 	float bend = gale.z * squall * UV2.x * storm_bend * max(VERTEX.y - MODEL_MATRIX[3].y, 0.0);
 	VERTEX.xz += gale.xy * bend;

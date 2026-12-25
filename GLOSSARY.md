@@ -71,6 +71,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Explorateur | `Explorer` | Passager d'un navire, consommé pour fonder un port |
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
+| Vent | `Wind` | Souffle commun à toute la carte, qui tourne régulièrement ; il accélère ou ralentit les navires |
 | Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
 | Force d'une tempête | `strength` | De 0 à 1 : elle fixe la taille et le ralentissement |
 | Vent de tempête | `StormWind`, `gale` | Ce qui plie voiles, palmiers et passants pendant une tempête ; un décor, qui ne ralentit rien |

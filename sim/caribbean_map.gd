@@ -44,7 +44,7 @@ static func create() -> SeaMap:
 static func _draw() -> SeaMap:
 	var map := SeaMap.new()
 	map.bounds = Rect2(-600, -520, 1200, 1040)
-	map.has_storms = true
+	map.has_weather = true
 	map.islands = [
 		# Presqu'île du nord-ouest
 		PackedVector2Array([

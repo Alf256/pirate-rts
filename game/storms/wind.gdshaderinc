@@ -1,5 +1,6 @@
 #include "res://game/storms/storm_outline.gdshaderinc"
-// Vent des tempêtes, réglé par StormWind : tout ce qui bouge le lit à sa propre place.
+// Vent de la mer et des tempêtes, réglé par StormWind : tout ce qui bouge le lit à sa
+// propre place.
 
 // Centre (x, z), rayon et force des deux plus fortes tempêtes.
 global uniform vec4 storm_zone_a;
@@ -8,6 +9,9 @@ global uniform vec4 storm_lobes_a;
 global uniform vec4 storm_lobes_b;
 // Sens où avance chacune : (x, z) de a, puis de b.
 global uniform vec4 storm_ways;
+
+// Sens du vent de la mer (x, z), ou zéro s'il n'y en a pas.
+global uniform vec2 sea_way;
 
 float gale_in(vec2 place, vec4 zone, vec4 bumps) {
 	vec2 at = (place - zone.xy) / max(zone.z, 1.0);
@@ -20,6 +24,11 @@ vec3 gale_at(vec2 place) {
 	float b = gale_in(place, storm_zone_b, storm_lobes_b);
 	vec2 way = storm_ways.xy * a + storm_ways.zw * b;
 	return vec3(way / max(length(way), 0.0001), max(a, b));
+}
+
+// Sens du vent, celui d'une tempête l'emportant sur celui de la mer. Zéro sans vent.
+vec2 breeze_of(vec3 gale) {
+	return mix(sea_way, gale.xy, smoothstep(0.0, 0.5, gale.z));
 }
 
 // Le même sens, dans le repère d'un modèle.
