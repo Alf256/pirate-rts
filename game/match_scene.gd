@@ -10,6 +10,7 @@ var _camera_placed: bool = false
 @onready var _fleet: FleetDisplay = $FleetDisplay
 @onready var _orders: OrderInput = $OrderInput
 @onready var _sun: DirectionalLight3D = $Sun
+@onready var _day_light: DayLight = $DayLight
 @onready var _sea: Sea = $Sea
 @onready var _map_display: MapDisplay = $MapDisplay
 @onready var _deposits: DepositDisplay = $DepositDisplay
@@ -46,6 +47,7 @@ func _ready() -> void:
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		# Sans Vulkan, une lumière avec ombres brûle les couleurs claires.
 		_sun.shadow_enabled = false
+	_day_light.setup(_sun, ($Environment as WorldEnvironment).environment)
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
@@ -142,6 +144,7 @@ func _fit_camera() -> void:
 
 
 func _on_view_received(view: PlayerView) -> void:
+	_day_light.show_view(view)
 	_fleet.show_view(view)
 	_ports.show_view(view)
 	_deposits.show_view(view)

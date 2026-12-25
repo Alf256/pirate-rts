@@ -65,6 +65,7 @@ func set_faction(faction: int) -> void:
 	_body.add_child(model)
 	TownLife.animate(model, faction, ModelScale.PORT)
 	LanternGlow.light(model, ModelScale.PORT)
+	NightLamp.hang(model)
 
 
 func building_count() -> int:
@@ -83,6 +84,7 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	_add_to_town(model, place, yaw)
 	TownLife.animate(model, _faction, ModelScale.BUILDING)
 	LanternGlow.light(model, ModelScale.BUILDING)
+	NightLamp.hang(model)
 	_buildings.append(building)
 	_models.append(model)
 	_places.append(place)

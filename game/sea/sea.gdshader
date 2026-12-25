@@ -27,6 +27,8 @@ uniform vec3 shallow : source_color;
 uniform vec3 crest : source_color;
 uniform vec3 foam : source_color;
 
+global uniform float night;
+
 varying vec2 place;
 
 void vertex() {
@@ -118,6 +120,9 @@ void fragment() {
 	}
 
 	ALBEDO = mix(color, foam * (0.86 + 0.2 * bubbles), line * 0.94);
+	// La nuit, l'écume luit, comme le plancton des mers chaudes.
+	EMISSION = vec3(0.02, 0.5, 0.52) * line * night * 0.5;
+	ALBEDO *= mix(vec3(1.0), vec3(0.9, 0.8, 0.55), night);
 	ROUGHNESS = mix(0.24, 0.9, line);
 	SPECULAR = 0.5;
 	vec2 ripple = texture(ripples, place * 0.12 + vec2(-TIME * 0.02, TIME * 0.026)).xy - 0.5;

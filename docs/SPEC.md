@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -417,6 +417,12 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
   - Navires : les voiles se gonflent, puis se replient sur leurs vergues ; les drapeaux se couchent et la coque tangue plus fort.
   - Ports et bâtiments : les volets se ferment, les lanternes s'allument, le linge et les drapeaux claquent, les palmiers plient.
   - Colons, soldats et habitants : ils se courbent et se protègent la tête. Un soldat qui tire et un colon qui travaille gardent leur geste.
+
+### Jour et nuit
+
+- Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 30 de crépuscule, 150 de nuit et 30 d'aube. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
+- La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
+- C'est du décor : la portée de vue, la vitesse et les combats ne changent pas.
 
 ### Déconnexion
 

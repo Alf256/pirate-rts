@@ -12,6 +12,7 @@ uniform sampler2D albedo : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2DArray architecture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray architecture_surface : filter_linear_mipmap_anisotropic, repeat_enable;
+global uniform float night;
 uniform vec3 hollow_color : source_color = vec3(0.32, 0.25, 0.24);
 
 // Images d'une case de l'atlas, en pixels sur 512 (pictures.js) : x, y, largeur, hauteur.
@@ -52,6 +53,7 @@ void fragment() {
 	vec3 base_normal;
 	float rough;
 	float surface_ao = 1.0;
+	bool is_lit = false;
 	if (architecture) {
 		// 15 couches, dans l'ordre des cases 0..15 sauf la palette (12).
 		float layer = float(tile > 12 ? tile - 1 : tile);
@@ -68,6 +70,7 @@ void fragment() {
 		vec2 picture = UV;
 		vec2 pane = (fract(atlas_uv) * 512.0 - WINDOW.xy) / WINDOW.zw;
 		bool is_pane = tile > 15 && all(greaterThan(pane, vec2(0.0))) && pane.y < 1.0;
+		is_lit = is_pane && abs(pane.x - 0.5) < 0.34 && abs(pane.y - 0.5) < 0.36;
 		if (is_pane && abs(pane.x - 0.5) > 0.5 - 0.5 * closing) {
 			// Deux battants glissent des bords vers le milieu.
 			float leaf = 2.0 * abs(pane.x - 0.5) - 1.0 + closing;
@@ -89,6 +92,10 @@ void fragment() {
 	ROUGHNESS = mix(rough, detail.b, architecture ? 0.25 : 0.62);
 	SPECULAR = 0.3;
 	if (swatch && floor(fract(atlas_uv) * 6.0) == GLOW) {
-		EMISSION = pigment * storm * 2.2;
+		EMISSION = pigment * max(storm, night) * 2.2;
+	}
+	if (is_lit) {
+		// La nuit, on veille derrière les carreaux.
+		EMISSION = vec3(1.0, 0.5, 0.14) * (0.25 + pigment) * night * (1.0 - closing) * 1.1;
 	}
 }

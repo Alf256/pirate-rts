@@ -16,6 +16,8 @@ uniform sampler2D shore : filter_linear, repeat_disable, hint_default_white;
 uniform vec4 shore_area = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float shore_reach = 45.0;
 
+global uniform float night;
+
 const vec3 STAIN = vec3(0.3, 0.17, 0.07);
 const vec3 RED_INK = vec3(0.553, 0.231, 0.133);
 const vec3 SEA_TINT = vec3(0.86, 0.92, 0.82);
@@ -117,7 +119,7 @@ vec3 blank_chart(vec2 place, float pixel, vec3 pattern) {
 
 vec3 drawn_chart(vec2 uv, vec2 texel, vec3 world, float pixel, vec3 pattern, mat4 inverse_projection, mat4 inverse_view) {
 	float away = textureLod(shore, (world.xz - shore_area.xy) / shore_area.zw, 0.0).r * shore_reach;
-	vec3 seen = sqrt(max(textureLod(screen, uv, 0.7).rgb, 0.0));
+	vec3 seen = sqrt(max(textureLod(screen, uv, 0.7).rgb, 0.0)) * (1.0 + 1.6 * night);
 	float light = dot(seen, vec3(0.3, 0.59, 0.11));
 	// Traits d'encre là où le relief se casse.
 	vec3 left = world_at(uv - vec2(texel.x, 0.0), inverse_projection, inverse_view);
@@ -174,6 +176,9 @@ void fragment() {
 		vec2 corner = SCREEN_UV * 2.0 - 1.0;
 		color = mix(color, STAIN, smoothstep(0.7, 2.0, dot(corner, corner)) * 0.42);
 		color = mix(color, INK, trace * 0.5);
+		// La nuit, la carte se lit à la lanterne : plus claire près de ce qu'on voit.
+		vec3 candle = vec3(0.72, 0.48, 0.21) * exp(-max(edge, 0.0) / (26.0 * rough));
+		color *= mix(vec3(1.0), vec3(0.5, 0.47, 0.5) * (1.0 + candle), night);
 		ALBEDO = light_for(clamp(color, 0.0, 1.0));
 		ALPHA = max(unseen, trace * 0.4);
 	}

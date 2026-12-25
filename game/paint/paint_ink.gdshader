@@ -5,6 +5,7 @@ stencil_mode read, compare_equal, 0;
 // Navires, bâtiments, colons et soldats restent nets, cernés d'un trait d'encre. Ce sont
 // tous ceux qui n'ont pas de pochoir.
 
+global uniform float night;
 uniform vec3 ink : source_color = vec3(0.17, 0.13, 0.095);
 
 void vertex() {
@@ -36,7 +37,9 @@ void fragment() {
 	vec3 color = screen_color(SCREEN_UV, 0.0);
 	color += (color - screen_color(SCREEN_UV, 1.0)) * 0.6;
 	color = mix(vec3(brightness(color)), color, 1.08) * vec3(1.04, 1.02, 0.98);
+	// La nuit, ils restent plus clairs que le décor.
+	color *= 1.0 + 0.22 * night;
 	color = mix(color, sqrt(ink) * 0.6, line * 0.8);
+	color = max(color, 0.0);
 	ALBEDO = color * color;
-	ALBEDO = max(ALBEDO, 0.0);
 }

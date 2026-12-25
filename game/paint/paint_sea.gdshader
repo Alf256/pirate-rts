@@ -5,6 +5,7 @@ stencil_mode read, compare_equal, 2;
 // La mer garde ses couleurs et ses vagues ; de longues touches ondulent dessus. Elle se
 // signale par son pochoir (2).
 
+global uniform float night;
 uniform float relief = 0.26;
 
 void vertex() {
@@ -25,5 +26,8 @@ void fragment() {
 	world.xz += sway * pixel * 5.0 + vec2(brightness(color) * pixel * 16.0);
 	vec3 stroke = stroke_at(world, pixel, -1.0);
 	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * relief + stroke.g * 0.03;
+	// Clair de lune sur les crêtes, dans une bande de l'image, et touches qui luisent.
+	float moon = exp(-pow((SCREEN_UV.x - 0.7) / 0.2, 2.0)) * smoothstep(0.1, 0.34, brightness(sharp));
+	color += night * (vec3(0.42, 0.55, 0.62) * moon * 0.75 + vec3(0.0, 0.3, 0.33) * smoothstep(1.1, 2.0, stroke.r) * 0.35);
 	ALBEDO = color * color;
 }
