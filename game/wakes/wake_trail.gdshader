@@ -28,12 +28,12 @@ void fragment() {
 	float worn = 1.0 - freshness;
 	float chevron = abs(place.x + abs(place.y) * 1.3 - size.x * 0.25 + sway.y * 2.2);
 	float ripple = 1.0 - smoothstep(0.1, 1.3, chevron);
-	float arms = smoothstep(0.35, 0.65, side) * 0.3;
+	float arms = smoothstep(0.35, 0.65, side) * 0.16;
 	float ends = 1.0 - smoothstep(0.3, 0.5, abs(place.x) / size.x);
 	float edge = 1.0 - smoothstep(0.55, 0.85, side);
-	float torn = smoothstep(0.2 + worn * 0.3, 0.8 + worn * 0.3, web + ripple * 0.25);
+	float torn = smoothstep(0.32 + worn * 0.3, 0.86 + worn * 0.3, web + ripple * 0.25);
 	ALBEDO = color;
 	// Un morceau tout neuf se fond dans l'écume du navire.
-	ALPHA = (0.14 + arms + ripple * 0.75) * edge * ends * torn * smoothstep(0.0, 0.6, freshness)
+	ALPHA = (0.05 + arms + ripple * 0.42) * edge * ends * torn * smoothstep(0.0, 0.6, freshness)
 		* smoothstep(1.0, 0.96, freshness) * 0.85;
 }

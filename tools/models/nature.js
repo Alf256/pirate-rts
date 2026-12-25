@@ -123,14 +123,14 @@ export class Plant {
   }
 
   /** Touffes plantées droites, en croix. */
-  tufts(tile, count, size, height, spread = 0.25) {
+  tufts(tile, count, size, height, spread = 0.25, sun = 1) {
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI + this.range(-0.2, 0.2);
       const right = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(size / 2);
       const foot = new THREE.Vector3(this.range(-spread, spread) * size, 0, this.range(-spread, spread) * size);
       const corner = (x, y) => ({
         at: foot.clone().addScaledVector(right, x).addScaledVector(UP, y * height),
-        normal: UP, uv: [(x + 1) / 2, 1 - y], sway: y, light: 0.5 + 0.5 * y,
+        normal: UP, uv: [(x + 1) / 2, 1 - y], sway: y, light: 0.5 + (sun - 0.5) * y,
       });
       this.grid(tile, [[corner(-1, 1), corner(1, 1)], [corner(-1, 0), corner(1, 0)]]);
     }
@@ -336,6 +336,41 @@ const agave = plant(59, (p) => p.tufts('succulent', 4, 0.42, 0.34, 0.03));
 const grass = plant(61, (p) => p.tufts('grass', 4, 0.3, 0.22, 0.4));
 const dryGrass = plant(67, (p) => p.tufts('dryGrass', 4, 0.36, 0.32, 0.4));
 
+/** Détails du sol, semés par ground_cover.gd autour de la caméra. */
+const herbs = plant(62, (p) => p.tufts('grass', 6, 0.34, 0.21, 0.95, 1.6));
+const pebbles = plant(63, (p) => {
+  for (let i = 0; i < 5; i++) {
+    const size = p.range(0.035, 0.1);
+    p.boulder('rock', [p.range(-0.35, 0.35), size * 0.25, p.range(-0.35, 0.35)],
+      [size * p.range(0.9, 1.4), size * 0.6, size], 2, 0);
+  }
+});
+const wildflowers = plant(64, (p) => {
+  p.tufts('grass', 3, 0.3, 0.2, 0.7, 1.5);
+  for (let i = 0; i < 4; i++) {
+    const at = new THREE.Vector3(p.range(-0.22, 0.22), p.range(0.18, 0.27), p.range(-0.22, 0.22));
+    p.bunch('flowers', at, UP.clone(), {
+      middle: at.clone().addScaledVector(UP, -0.1), radius: new THREE.Vector3(0.2, 0.2, 0.2), size: 0.24, sway: 0.4,
+    });
+  }
+});
+/** Bois mort et feuilles tombées. */
+const twigs = plant(65, (p) => {
+  for (let i = 0; i < 3; i++) {
+    const angle = i * 2.2 + p.range(-0.4, 0.4);
+    const reach = p.range(0.2, 0.38);
+    const [x, z] = [Math.cos(angle) * reach, Math.sin(angle) * reach];
+    p.tube('bark', [[-x * 0.7, 0.02, -z * 0.5], [x * 0.2, 0.05, z * 0.1], [x, 0.03, z]], 0.022, 0.01,
+      { sides: 3, steps: 2, sway: 0 });
+  }
+  for (let i = 0; i < 3; i++) {
+    const at = new THREE.Vector3(p.range(-0.3, 0.3), 0.02, p.range(-0.3, 0.3));
+    p.bunch('dryLeaves', at, UP.clone(), {
+      middle: at.clone().addScaledVector(UP, -0.1), radius: new THREE.Vector3(0.2, 0.2, 0.2), size: 0.24, sway: 0,
+    });
+  }
+});
+
 const stone = (index, options) => (p) => p.scan('mossStones', WILD_SHAPES.stones[index], { low: 0.6, ...options });
 const rock = plant(71, (p) => {
   stone(2, { size: 0.42 })(p);
@@ -381,6 +416,10 @@ const species = {
   agave,
   grass,
   dry_grass: dryGrass,
+  herbs,
+  pebbles,
+  wildflowers,
+  twigs,
   rock,
   mossy_rock: mossyRock,
   crag,

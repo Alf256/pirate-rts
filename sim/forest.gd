@@ -143,8 +143,13 @@ static func tiles(relief: Relief) -> Array[Rect2]:
 
 
 ## Place de chaque plante de ce carré : une par case de côté `spacing` au plus.
+## `is_low` : l'herbe pousse aussi au pied des falaises, là où un arbre ne tient pas.
 static func sow(
-	grove: Grove, random: RandomNumberGenerator, shares: Dictionary[int, Dictionary], spacing: float
+	grove: Grove,
+	random: RandomNumberGenerator,
+	shares: Dictionary[int, Dictionary],
+	spacing: float,
+	is_low: bool = false,
 ) -> Dictionary[StringName, Array]:
 	var places: Dictionary[StringName, Array] = {}
 	var most_crowded: float = 0.0
@@ -175,7 +180,7 @@ static func sow(
 			var model: StringName = _pick(shares[kind], draw)
 			if model.is_empty() or _is_inside(point, grove.clearings):
 				continue
-			if height < CLIFF_TOP and Landscape.cliff(point) >= SHEER:
+			if not is_low and height < CLIFF_TOP and Landscape.cliff(point) >= SHEER:
 				continue
 			var turn := Basis(Vector3.UP, random.randf() * TAU).scaled(
 				Vector3.ONE * PLANT_SCALE * random.randf_range(0.8, 1.25)

@@ -1,10 +1,11 @@
 extends GdUnitTestSuite
-## Le rendu peint reconnaît les îles et la mer à leur pochoir. Navires et bâtiments
+## Le rendu peint reconnaît les îles, la mer et les plantes à leur pochoir. Navires et bâtiments
 ## restent nets et cernés d'encre ; colons et soldats, trop petits pour le trait, intacts.
 
 const LAND: int = 1
 const SEA: int = 2
 const PEOPLE: int = 3
+const PLANTS: int = 4
 const PAINT: PackedScene = preload("res://game/paint/paint_display.tscn")
 const SCENES: Array[String] = [
 	"res://game/match_scene.tscn",
@@ -30,17 +31,18 @@ func test_paint_goes_under_the_fog_and_the_signs() -> void:
 		(load("res://game/fog/fog_display.tscn") as PackedScene).instantiate()
 	)
 	var paint: Node = auto_free(PAINT.instantiate())
-	assert_int(paint.get_child_count()).is_equal(3)
+	assert_int(paint.get_child_count()).is_equal(4)
 	for quad: MeshInstance3D in paint.get_children():
 		assert_int(quad.material_override.render_priority).is_less(fog.material_override.render_priority)
 
 
-func test_land_and_sea_carry_a_stencil() -> void:
+func test_land_sea_and_plants_carry_a_stencil() -> void:
 	assert_str(_code("res://game/map/island.gdshader")).contains(_written(LAND))
-	assert_str(_code("res://game/map/foliage.gdshader")).contains(_written(LAND))
+	assert_str(_code("res://game/map/foliage.gdshader")).contains(_written(PLANTS))
 	assert_str(_code("res://game/sea/sea.gdshader")).contains(_written(SEA))
 	assert_str(_code("res://game/paint/paint_land.gdshader")).contains(_read(LAND))
 	assert_str(_code("res://game/paint/paint_sea.gdshader")).contains(_read(SEA))
+	assert_str(_code("res://game/paint/paint_plants.gdshader")).contains(_read(PLANTS))
 	assert_str(_code("res://game/paint/paint_ink.gdshader")).contains(_read(0))
 
 

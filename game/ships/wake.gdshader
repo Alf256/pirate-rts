@@ -40,7 +40,7 @@ void fragment() {
 	));
 	float lapping = texture(noise, place * 0.11 + vec2(TIME * 0.018, TIME * 0.011)).r
 		+ texture(noise, place * 0.27 - vec2(TIME * 0.022, 0.0)).b;
-	float near = 1.0 - smoothstep(0.0, 0.7 + 0.5 * speed, beside);
+	float near = 1.0 - smoothstep(0.0, 0.45 + 0.35 * speed, beside);
 	float rim = smoothstep(0.55, 1.15, near * (0.95 + 0.25 * speed) + (lapping - 1.0) * 0.9) * step(0.001, near);
 
 	// Sillage : deux bras qui s'écartent et un fond d'écume entre eux.
@@ -49,16 +49,17 @@ void fragment() {
 	float side = abs(place.y - bend * past_stern * past_stern * 0.5);
 	float fade = (1.0 - smoothstep(0.25, 1.0, behind / (reach * max(speed, 0.05))));
 	float spread = 0.55 + behind * 0.17;
-	float thickness = 0.3 + behind * 0.035;
+	float thickness = 0.2 + behind * 0.018;
 	float arms = 1.0 - smoothstep(thickness * 0.4, thickness, abs(side - spread) + (grain - 0.5) * 0.8);
 	float trail = (1.0 - smoothstep(0.3, 1.2 + past_stern * 0.05, side)) * step(0.01, past_stern);
-	float wash = max(arms, trail * 0.7) * fade * smoothstep(0.42, 0.62, detail + fade * 0.25);
+	// L'écume se déchire en s'éloignant : la mer se voit au travers.
+	float wash = max(arms, trail * 0.5) * fade * smoothstep(0.42, 0.62, detail + fade * 0.25);
 	wash *= smoothstep(0.02, 0.2, speed) * smoothstep(0.0, 0.8, behind);
 
 	// La dentelle se forme derrière la coque, puis se dissout. Les valeurs
 	// speed/bend/reach et le liseré des navires à l'arrêt restent inchangés.
-	float foam_mask = smoothstep(0.16, 0.71, foam_web + wash * 0.26);
-	float fading_foam = mix(0.52, 1.0, foam_mask);
+	float foam_mask = smoothstep(0.3, 0.75, foam_web + wash * 0.26);
+	float fading_foam = mix(0.12, 1.0, foam_mask);
 	ALBEDO = color * (0.88 + 0.12 * foam_grain.g);
-	ALPHA = clamp(max(rim * (0.6 + 0.3 * speed) * mix(0.70, 1.0, foam_mask), wash * 0.85 * fading_foam), 0.0, 1.0);
+	ALPHA = clamp(max(rim * (0.5 + 0.25 * speed) * mix(0.70, 1.0, foam_mask), wash * 0.62 * fading_foam), 0.0, 1.0);
 }

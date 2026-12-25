@@ -452,6 +452,9 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 ### Rendu peint
 
 - Les îles sont peintes à l'huile : couleurs en touches couchées le long des formes, relief du pinceau, lumière chaude. La mer garde ses couleurs et ses vagues, sous de longues touches ondulées.
+- Les arbres et les plantes restent nets. Chaque arbre a sa nuance, une cime au soleil et un trait d'encre qui le détache de ses voisins.
+- Quand on zoome, le pinceau s'efface : le sol montre ses brins et ses grains, avec des herbes, des fleurs, des cailloux et du bois mort. La mer ne montre plus que ses vraies vagues, sans touches. Ces détails du sol sont du décor : rien n'y pousse sous un bâtiment.
+- L'écume et la trace d'un navire laissent voir les vagues au travers.
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Colons et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
 - L'écran de lancement a le même rendu.
