@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://game/map/map_display.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://game/selection/selection.tscn" id="7"]
 [ext_resource type="Script" path="res://game/combat/combat_display.gd" id="8"]
+[ext_resource type="Script" path="res://game/combat/long_shot_display.gd" id="long_shots"]
+[ext_resource type="Script" path="res://game/combat/attack_input.gd" id="attack_input"]
 [ext_resource type="Script" path="res://game/ports/port_display.gd" id="9"]
 [ext_resource type="PackedScene" path="res://game/voyages/voyage_panel.tscn" id="10"]
 [ext_resource type="Script" path="res://game/voyages/voyage_markers.gd" id="11"]
@@ -70,6 +72,12 @@ script = ExtResource("4")
 
 [node name="CombatDisplay" type="Node3D" parent="."]
 script = ExtResource("8")
+
+[node name="LongShotDisplay" type="Node3D" parent="."]
+script = ExtResource("long_shots")
+
+[node name="AttackInput" type="Node3D" parent="."]
+script = ExtResource("attack_input")
 
 [node name="PortDisplay" type="Node3D" parent="."]
 script = ExtResource("9")

@@ -117,11 +117,21 @@ var ship_level_experience: Array[int] = [2, 5]  # Repère
 var ship_speed_per_level: float = 0.1  # Repère : part de vitesse gagnée à chaque niveau
 
 # Combat
-var broadside_damage: float = 10.0
-var broadside_reload_time: float = 5.0
-var broadside_range: float = 40.0  # Repère
-var broadside_arc: float = PI / 2.0  # Repère, angle total couvert par un flanc
-var attack_distance: float = 28.0  # Repère, distance gardée pendant une attaque
+## Tir large : touche tous les ennemis proches, sur tout un côté du navire.
+var wide_shot_damage: float = 12.0  # Repère
+var wide_shot_reload_time: float = 6.0  # Pour chaque flanc
+var wide_shot_range: float = 30.0
+## Tir long : porte de `min` à `max` selon la charge, et touche le premier ennemi.
+var long_shot_damage: float = 20.0  # Repère
+var long_shot_charge_time: float = 2.0
+var long_shot_min_range: float = 40.0
+var long_shot_max_range: float = 90.0
+var long_shot_reload_time: float = 5.0  # Repère
+var long_shot_speed: float = 45.0  # Repère : 2 secondes pour la plus longue portée
+var long_shot_radius: float = 3.0  # Repère : distance où les boulets touchent un navire
+## Sans ordre depuis ce temps, un navire se sert seul de son tir large.
+var self_defence_delay: float = 3.0  # Repère
+var attack_distance: float = 20.0  # Repère, distance gardée pendant une attaque
 
 # Abordage
 var boarding_hull_ratio: float = 0.5

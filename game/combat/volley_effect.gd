@@ -1,4 +1,4 @@
-class_name BroadsideEffect
+class_name VolleyEffect
 extends Node3D
 ## Une volée de boulets : éclair et fumée au départ, éclats de bois et gerbes
 ## d'eau à l'arrivée, puis plus rien.
@@ -22,15 +22,25 @@ const MUZZLE: float = 1.6 * ModelScale.SHIP
 ## Endroits où l'eau jaillit, de part et d'autre de la coque touchée.
 const SPLASH_OFFSETS: Array[float] = [-3.2, 2.4]
 
+## Faux : les boulets tombent à l'eau, sans éclats de bois.
+var _strikes: bool = true
 var _from: Vector3
 var _to: Vector3
 var _balls: Array[MeshInstance3D] = []
 
 
-static func create(from: Vector2, to: Vector2, guns_height: float) -> BroadsideEffect:
-	var effect := BroadsideEffect.new()
+static func create(from: Vector2, to: Vector2, guns_height: float) -> VolleyEffect:
+	var effect := VolleyEffect.new()
 	effect._from = MapSpace.to_scene(from) + Vector3.UP * guns_height
 	effect._to = MapSpace.to_scene(to) + Vector3.UP * HULL_HEIGHT
+	return effect
+
+
+## Un des canons d'un tir large : ses boulets finissent dans l'eau.
+static func create_miss(from: Vector2, to: Vector2) -> VolleyEffect:
+	var effect: VolleyEffect = create(from, to, SHIP_GUNS_HEIGHT)
+	effect._to.y = 0.0
+	effect._strikes = false
 	return effect
 
 
@@ -67,7 +77,8 @@ func _fly(progress: float) -> void:
 
 
 func _hit() -> void:
-	_burst(DEBRIS_SCENE, _to)
+	if _strikes:
+		_burst(DEBRIS_SCENE, _to)
 	var direction: Vector3 = _direction()
 	var along_deck: Vector3 = direction.cross(Vector3.UP)
 	for offset: float in SPLASH_OFFSETS:

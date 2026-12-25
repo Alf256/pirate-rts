@@ -25,6 +25,8 @@ var _camera_placed: bool = false
 @onready var _score: ScorePanel = $Interface/ScorePanel
 @onready var _combat: CombatDisplay = $CombatDisplay
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
+@onready var _long_shots: LongShotDisplay = $LongShotDisplay
+@onready var _attacks: AttackInput = $AttackInput
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _fog: FogDisplay = $FogDisplay
 @onready var _control_bar: ControlBar = $Interface/ControlBar
@@ -65,6 +67,9 @@ func _ready() -> void:
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)
 	_selection.changed.connect(_orders.set_selected)
+	_attacks.setup(_fleet)
+	_attacks.order_given.connect(_client.send_order)
+	_selection.changed.connect(_attacks.set_selected)
 	_selection.changed.connect(_control_bar.set_selected)
 	_selection.missed.connect(_settlers_selection.pick)
 	_settlers_selection.picked.connect(_control_bar.select_settlers)
@@ -108,6 +113,8 @@ func _on_view_received(view: PlayerView) -> void:
 	_control_bar.show_view(view)
 	_selection.show_view(view)
 	_orders.show_view(view)
+	_attacks.show_view(view)
+	_long_shots.show_view(view)
 	if not _camera_placed and not view.own_ships().is_empty():
 		_camera.look_at_map(view.own_ships()[0].position)
 		_camera_placed = true

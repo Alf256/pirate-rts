@@ -73,8 +73,7 @@ func test_ship_under_construction_does_not_prevent_the_rescue() -> void:
 
 
 func test_protected_ship_neither_fires_nor_takes_damage() -> void:
-	_balance.broadside_range = 9000.0
-	_balance.broadside_arc = TAU
+	_balance.wide_shot_range = 9000.0
 	_balance.port_cannon_range = 9000.0
 	var simulation: Simulation = _simulation(Vector2(300, 0), Vector2(300, 30))
 	_sink_both(simulation)
@@ -84,7 +83,7 @@ func test_protected_ship_neither_fires_nor_takes_damage() -> void:
 		var ship: Ship = simulation.view_for(player_id).own_ships()[0]
 		assert_float(ship.hull).is_equal(_balance.max_hull)
 	for event: MatchEvent in simulation.take_events(FRENCH_ID):
-		assert_bool(event.type in [BroadsideSystem.FIRED, PortCannonSystem.FIRED]).is_false()
+		assert_bool(event.type in [WideShotSystem.FIRED, PortCannonSystem.FIRED]).is_false()
 
 
 func test_protected_ship_cannot_be_targeted_nor_target() -> void:
@@ -131,7 +130,7 @@ func test_captured_rescue_gives_no_points_even_with_cargo() -> void:
 	simulation.submit(FRENCH_ID, LoadingSystem.load_order([rescue.id], port_id, Goods.FURS))
 	simulation.advance(1.0)
 	assert_bool(_rescue(simulation).has_cargo).is_true()
-	_balance.broadside_damage = 0.0
+	_balance.wide_shot_damage = 0.0
 	_balance.port_cannon_damage = 0.0
 	_balance.boarding_hull_ratio = 1.1
 	assert_str(
@@ -148,10 +147,10 @@ func test_captured_rescue_gives_no_points_even_with_cargo() -> void:
 
 ## Coule les deux navires, placés flanc contre flanc, au même instant.
 func _sink_both(simulation: Simulation) -> void:
-	var usual: float = _balance.broadside_damage
-	_balance.broadside_damage = _balance.max_hull
+	var usual: float = _balance.wide_shot_damage
+	_balance.wide_shot_damage = _balance.max_hull
 	simulation.advance(Simulation.STEP)
-	_balance.broadside_damage = usual
+	_balance.wide_shot_damage = usual
 
 
 ## Le port pirate, tout près, coule le navire français d'un tir.

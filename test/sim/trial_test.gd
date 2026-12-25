@@ -20,7 +20,7 @@ func test_waits_are_divided_by_three_but_fights_are_not() -> void:
 	assert_float(_balance.building_time).is_equal(usual.building_time / 3.0)
 	assert_float(_balance.ship_build_time).is_equal(usual.ship_build_time / 3.0)
 	assert_float(_balance.voyage_time).is_equal(usual.voyage_time / 3.0)
-	assert_float(_balance.broadside_reload_time).is_equal(usual.broadside_reload_time)
+	assert_float(_balance.wide_shot_reload_time).is_equal(usual.wide_shot_reload_time)
 
 
 func test_ports_start_full_of_what_their_faction_can_get_without_stealing() -> void:
