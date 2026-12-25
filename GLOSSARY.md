@@ -105,7 +105,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Tir long | `LongShot` | Attaque chargée puis visée par le joueur ; ses boulets volent et peuvent être esquivés |
 | Charge | `long_charge` | Temps passé à préparer un tir long ; il fixe sa portée |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
-| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires, les colons et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète |
+| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires, les colons et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate |

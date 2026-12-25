@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
-const PLENTY: int = 99
+const PLENTY: int = 999
 const PLACE: Vector2 = Vector2(15, 0)
 
 var _balance: Balance
