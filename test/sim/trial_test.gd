@@ -31,7 +31,7 @@ func test_ports_start_full_of_what_their_faction_can_get_without_stealing() -> v
 	var pirate: Port = _port(_simulation, PIRATE_ID)
 	for goods: int in Goods.ALL:
 		assert_int(pirate.stock_of(goods)).is_equal(
-			0 if Goods.is_exportable(goods) else Balance.TRIAL_RESERVE
+			Balance.TRIAL_RESERVE if Goods.can_obtain(Faction.PIRATE, goods) else 0
 		)
 
 

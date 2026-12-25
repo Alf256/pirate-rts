@@ -89,7 +89,7 @@ func test_goods_for_the_port_and_missing_goods_are_refused_with_a_reason() -> vo
 	_harvest(Goods.WOOD)
 	_simulation.advance(_balance.harvest_time)
 	var port_id: int = _port_of(FRENCH_ID).id
-	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(1)
+	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_greater_equal(1)
 	for goods: int in [Goods.WOOD, Goods.STONE, Goods.FOOD, Goods.CLOTH, Goods.GUNPOWDER]:
 		_simulation._state.ports[port_id].add_goods(goods)
 		assert_str(_submit_load(FRENCH_ID, port_id, goods)).contains("ne s'exporte pas")

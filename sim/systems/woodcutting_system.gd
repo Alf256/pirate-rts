@@ -12,7 +12,7 @@ const TREES: String = "trees"
 ## Un ordre vise un arbre à cette distance près.
 const AIM_MARGIN: float = 1.0
 ## Place des colons devant l'arbre qu'ils abattent.
-const ARM_LENGTH: float = 1.0
+const ARM_LENGTH: float = 1.5
 
 
 static func cut_order(settlers_id: int, tree: Vector2) -> Order:

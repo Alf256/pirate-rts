@@ -78,7 +78,7 @@ func test_a_ship_without_orders_defends_itself_on_both_sides() -> void:
 
 
 func test_a_ship_just_ordered_leaves_the_shot_to_its_player_then_defends_itself() -> void:
-	var simulation: Simulation = _simulation([Vector2.ZERO, Vector2(12, _near)])
+	var simulation: Simulation = _simulation([Vector2.ZERO, Vector2(30, _near)])
 	simulation.submit(FRENCH_ID, MovementSystem.move_order([1], Vector2(200, 0)))
 	simulation.advance(_balance.self_defence_delay - 1.0)
 	assert_float(_hull(simulation, PIRATE_ID)).is_equal(_balance.max_hull)

@@ -71,7 +71,7 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 		_port.add_building(building, Vector2.from_angle(building) * 14.0)
 	for level: int in [1, 2, 3]:
 		_port.level = level
-		_port.building_levels = [level, level, level, level]
+		_port.building_levels.fill(level)
 		for _repeat: int in 2:
 			display.show_view(PlayerView.capture(_state, 1))
 		var shown: PortNode = display.node_for(_port.id)

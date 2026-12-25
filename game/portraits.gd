@@ -40,6 +40,24 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/hud/actions/house_spanish.png"),
 		Faction.PIRATE: preload("res://assets/hud/actions/house_pirate.png"),
 	},
+	Building.DISTILLERY: {
+		Faction.ENGLISH: preload("res://assets/hud/actions/distillery_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/actions/distillery_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/actions/distillery_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/actions/distillery_pirate.png"),
+	},
+	Building.CLOTH_WORKSHOP: {
+		Faction.ENGLISH: preload("res://assets/hud/actions/cloth_workshop_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/actions/cloth_workshop_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/actions/cloth_workshop_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/actions/cloth_workshop_pirate.png"),
+	},
+	Building.POWDER_MILL: {
+		Faction.ENGLISH: preload("res://assets/hud/actions/powder_mill_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/actions/powder_mill_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/actions/powder_mill_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/actions/powder_mill_pirate.png"),
+	},
 }
 
 

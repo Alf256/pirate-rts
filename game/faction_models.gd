@@ -38,6 +38,24 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_tower_spanish.glb"),
 		Faction.PIRATE: preload("res://assets/models/building_tower_pirate.glb"),
 	},
+	Building.DISTILLERY: {
+		Faction.ENGLISH: preload("res://assets/models/building_distillery_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_distillery_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_distillery_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_distillery_pirate.glb"),
+	},
+	Building.CLOTH_WORKSHOP: {
+		Faction.ENGLISH: preload("res://assets/models/building_cloth_workshop_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_cloth_workshop_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_cloth_workshop_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_cloth_workshop_pirate.glb"),
+	},
+	Building.POWDER_MILL: {
+		Faction.ENGLISH: preload("res://assets/models/building_powder_mill_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_powder_mill_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_powder_mill_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_powder_mill_pirate.glb"),
+	},
 }
 ## La première maison d'un port, puis la deuxième.
 const HOUSES: Dictionary[int, Array] = {
@@ -71,8 +89,16 @@ const RESIDENTS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/residents_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/residents_pirate.glb"),
 }
+## Les mêmes pour la distillerie, l'atelier de toile et la poudrière.
+const REFINERY_UPGRADES: Array = [
+	preload("res://assets/models/upgrade_refinery_2.glb"),
+	preload("res://assets/models/upgrade_refinery_3.glb"),
+]
 ## Détails ajoutés au modèle au niveau 2, puis 3. `Building.NONE` : le port.
 const UPGRADES: Dictionary[int, Array] = {
+	Building.DISTILLERY: REFINERY_UPGRADES,
+	Building.CLOTH_WORKSHOP: REFINERY_UPGRADES,
+	Building.POWDER_MILL: REFINERY_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),

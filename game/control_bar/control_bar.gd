@@ -29,6 +29,7 @@ func _ready() -> void:
 	_port_panel.selected.connect(_on_port_selected)
 	_settlers_panel.builder_changed.connect(_port_actions.set_builder)
 	_settlers_panel.chosen_changed.connect(settlers_chosen.emit)
+	_port_panel.order_given.connect(order_given.emit)
 	_port_actions.order_given.connect(order_given.emit)
 	_port_actions.place_wanted.connect(place_wanted.emit)
 	_settlers_panel.order_given.connect(order_given.emit)

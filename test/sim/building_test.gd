@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
-const EVERYTHING: int = 9
+const EVERYTHING: int = 20
 
 var _balance: Balance
 var _simulation: Simulation

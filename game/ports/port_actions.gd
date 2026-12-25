@@ -16,6 +16,9 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.SHIPYARD: &"upgrade_shipyard",
 	Building.TOWER: &"upgrade_tower",
 	Building.HOUSE: &"upgrade_house",
+	Building.DISTILLERY: &"upgrade_distillery",
+	Building.CLOTH_WORKSHOP: &"upgrade_cloth_workshop",
+	Building.POWDER_MILL: &"upgrade_powder_mill",
 }
 const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
@@ -193,6 +196,8 @@ func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> B
 
 ## Effet d'un bâtiment, ou du port, à ce niveau.
 func _describe_level(building: int, level: int) -> String:
+	if Building.PRODUCTS.has(building):
+		return _describe_refining(building, level)
 	match building:
 		Building.WAREHOUSE:
 			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[level - 1]
@@ -213,7 +218,17 @@ func _describe_level(building: int, level: int) -> String:
 	]
 
 
+func _describe_refining(building: int, level: int) -> String:
+	var product: int = Building.PRODUCTS[building]
+	return "%s → %s, en %s" % [
+		Cost.text(_balance.recipe(product, _view.players[_view.player_id].faction)),
+		GoodsNames.counted(product, 1), Countdown.text(_balance.refining_time[level - 1]),
+	]
+
+
 func _describe_effect(building: int) -> String:
+	if Building.PRODUCTS.has(building):
+		return _describe_refining(building, 1)
 	match building:
 		Building.WAREHOUSE:
 			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[0]
