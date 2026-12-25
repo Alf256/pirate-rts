@@ -9,7 +9,7 @@ const ROW_SCENE: PackedScene = preload("res://game/ports/refining_row.tscn")
 var _port: Port
 
 
-func show_port(port: Port, balance: Balance, faction: int) -> void:
+func show_port(port: Port, view: PlayerView) -> void:
 	_port = port
 	var products: Array[int] = port.products()
 	while get_child_count() < products.size():
@@ -20,7 +20,7 @@ func show_port(port: Port, balance: Balance, faction: int) -> void:
 		var row: RefiningRow = get_child(index)
 		row.visible = index < products.size()
 		if row.visible:
-			row.show_product(products[index], port, balance, faction)
+			row.show_product(products[index], port, view)
 
 
 func _toggle(row: RefiningRow) -> void:

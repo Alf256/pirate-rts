@@ -11,6 +11,8 @@ const MOVE: StringName = &"move_soldiers"
 const EMBARK: StringName = &"embark_soldiers"
 const LAND: StringName = &"land_soldiers"
 
+const RECRUITING: String = "Des porteurs apportent déjà l'équipement d'une recrue"
+
 ## Autour d'un point visé, là où l'on cherche une place où marcher.
 const AIM_REACH: float = 20.0
 
@@ -69,15 +71,13 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		RECRUIT, RECRUIT_SPECIAL:
 			var port: Port = state.ports[order.target_id]
 			var player: Player = state.players[player_id]
-			var weapon: int = -1
-			Cost.take(state.ports_of(player_id, port.id), _price(state, player, port, order.type))
-			if order.type == RECRUIT_SPECIAL:
-				weapon = SoldiersWeapon.special_of(player.faction)
-			else:
+			var price: Dictionary[int, int] = _price(state, player, port, order.type)
+			port.recruit_order = order.type
+			port.recruit_payment = Cost.take(state.ports_of(player_id, port.id), price)
+			if order.type == RECRUIT:
 				player.free_recruits -= int(Barracks.is_recruit_free(player, port))
-			state.add_soldiers(player_id, exit_of(state, port), weapon).gain_experience(
-				state.balance, Barracks.recruit_experience(state.balance, port)
-			)
+			RoadSystem.send(state, port, port.buildings[Barracks.index_in(port)], price)
+			_muster(state, port)
 		LAND:
 			for ship_id: int in order.ship_ids:
 				if not state.soldiers_aboard(ship_id).is_empty():
@@ -97,9 +97,17 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 
 ## Passe après les naufrages, les captures et les départs en Europe.
 func tick(state: Match, delta: float) -> void:
-	if state.soldiers.is_empty():
+	var recruiting: Array[Port] = state.ports.values().filter(
+		func(port: Port) -> bool: return port.is_recruiting()
+	)
+	if state.soldiers.is_empty() and recruiting.is_empty():
 		return
 	state.land.set_obstacles(LandNavigation.obstacles_of(state))
+	for port: Port in recruiting:
+		if Barracks.is_in(port):
+			_muster(state, port)
+		else:
+			cancel_recruit(state, port)
 	for soldiers: Soldiers in state.soldiers.values():
 		if soldiers.is_aboard():
 			_travel(state, soldiers)
@@ -109,6 +117,30 @@ func tick(state: Match, delta: float) -> void:
 		if ship.is_landing and not ship.has_destination:
 			# Arrivé sans avoir pu débarquer.
 			ship.is_landing = false
+
+
+## La caserne ou le port est perdu : la recrue est remboursée aux ports qui l'ont payée.
+static func cancel_recruit(state: Match, port: Port) -> void:
+	Cost.give_back(state.ports, port.recruit_payment)
+	port.recruit_payment = {}
+	port.recruit_order = &""
+
+
+## La recrue sort de la caserne une fois son équipement arrivé.
+func _muster(state: Match, port: Port) -> void:
+	var building: int = port.buildings[Barracks.index_in(port)]
+	var place: Vector2 = exit_of(state, port)
+	if RoadSystem.is_awaited(state, port, building) or place == LandNavigation.NOWHERE:
+		return
+	var weapon: int = -1
+	if port.recruit_order == RECRUIT_SPECIAL:
+		weapon = SoldiersWeapon.special_of(state.players[port.owner_id].faction)
+	state.add_soldiers(port.owner_id, place, weapon).gain_experience(
+		state.balance, Barracks.recruit_experience(state.balance, port)
+	)
+	port.recruit_payment = {}
+	port.recruit_order = &""
+	RoadSystem.release(state, port, building)
 
 
 ## Unités du joueur, à terre comme en mer.
@@ -131,7 +163,12 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port n'a pas de caserne"
 	if order.type == RECRUIT_SPECIAL and not Barracks.trains_special(state.balance, port):
 		return "Il faut une caserne de niveau %d" % state.balance.special_unit_level
-	if count_of(state.soldiers, player_id) >= state.balance.max_soldiers:
+	if port.is_recruiting():
+		return RECRUITING
+	var coming: int = 0
+	for other: Port in state.ports_of(player_id):
+		coming += int(other.is_recruiting())
+	if count_of(state.soldiers, player_id) + coming >= state.balance.max_soldiers:
 		return full_text(state.balance)
 	var lacking: Dictionary[int, int] = Cost.missing(
 		state.ports_of(player_id), _price(state, state.players[player_id], port, order.type)

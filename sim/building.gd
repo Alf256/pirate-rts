@@ -56,6 +56,11 @@ static func is_barracks(building: int) -> bool:
 	return building in BARRACKS.values()
 
 
+## Vrai si des porteurs lui apportent des ressources par une route.
+static func is_supplied(building: int) -> bool:
+	return building == SHIPYARD or building in PRODUCTS or is_barracks(building)
+
+
 ## Camp dont ce bâtiment a l'allure : un bâtiment unique ou une caserne pris gardent celle
 ## de leur camp.
 static func style_of(building: int, faction: int) -> int:

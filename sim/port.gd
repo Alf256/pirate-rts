@@ -30,6 +30,16 @@ var build_duration: float = 0.0
 ## l'hôte.
 var build_payment: Dictionary[int, Dictionary] = {}
 
+## Recrue déjà payée, dont les porteurs apportent l'équipement à la caserne : le type de
+## son ordre, ou "". Seul le propriétaire la connaît. Ce que chaque port a payé pour elle
+## reste chez l'hôte.
+var recruit_order: StringName = &""
+var recruit_payment: Dictionary[int, Dictionary] = {}
+
+## Routes du dépôt à chaque bâtiment servi par des porteurs. Visibles par tous, comme
+## les bâtiments.
+var roads: Array[PackedVector2Array] = []
+
 ## Raffinage, par ressource fabriquée : secondes avant la prochaine cargaison, et ce
 ## que le joueur a arrêté. Seul le propriétaire les connaît.
 var refining: Dictionary[int, float] = {}
@@ -195,6 +205,10 @@ func is_building() -> bool:
 	return build_time_left > 0.0
 
 
+func is_recruiting() -> bool:
+	return not recruit_order.is_empty()
+
+
 ## Part du navire déjà construite, de 0 à 1.
 func build_progress() -> float:
 	return 1.0 - build_time_left / build_duration if is_building() else 0.0
@@ -207,13 +221,14 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"buildings": PackedInt64Array(buildings), "building_places": building_places,
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
 		"building_damage": building_damage, "capturer_id": capturer_id,
-		"capture_time_left": capture_time_left,
+		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
 		data["stockpile"] = stockpile.duplicate()
 		data["build_time_left"] = build_time_left
 		data["build_duration"] = build_duration
+		data["recruit_order"] = recruit_order
 		data["refining"] = refining.duplicate()
 		data["paused_products"] = PackedInt64Array(paused_products)
 		data["settlers_due"] = settlers_due.duplicate()
@@ -235,11 +250,13 @@ static func from_dict(data: Dictionary) -> Port:
 	port.building_damage = data["building_damage"]
 	port.capturer_id = data["capturer_id"]
 	port.capture_time_left = data["capture_time_left"]
+	port.roads.assign(data["roads"] as Array)
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.build_time_left = data.get("build_time_left", 0.0)
 	port.build_duration = data.get("build_duration", 0.0)
+	port.recruit_order = data.get("recruit_order", &"")
 	port.refining.assign(data.get("refining", {}) as Dictionary)
 	port.paused_products.assign(
 		Array(data.get("paused_products", PackedInt64Array()) as PackedInt64Array)

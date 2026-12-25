@@ -1,8 +1,8 @@
 class_name RefiningSystem
 extends GameSystem
 ## Une distillerie, un atelier de toile ou une poudrière transforme seul le stock de
-## son port. Les ressources sont prises à la fin, quand la cargaison est prête : rien
-## n'est perdu si le travail s'arrête, et il reprend où il en était.
+## son port. Des porteurs y apportent les ressources, puis le travail commence. Arrêté,
+## il reprend où il en était. `RoadSystem` rend les ressources d'un atelier perdu.
 
 ## La cible est le port, `goods` est la ressource fabriquée.
 const PAUSE: StringName = &"pause_refining"
@@ -58,21 +58,25 @@ func tick(state: Match, delta: float) -> void:
 			var whole_time: float = port.refining_time(state.balance, product)
 			# Un bâtiment amélioré n'attend pas plus que son nouveau temps.
 			var time_left: float = minf(port.refining.get(product, whole_time), whole_time)
-			if _can_work(state, port, product, faction):
-				time_left -= delta
+			var porters: Porters = state.porters_for(port, Building.PRODUCTS.find_key(product))
+			if porters != null and _is_wanted(state, port, product):
+				if porters.is_delivered:
+					time_left -= delta
+				elif porters.cargo.is_empty() and (
+					missing(port, product, state.balance, faction).is_empty()
+				):
+					var recipe: Dictionary[int, int] = state.balance.recipe(product, faction)
+					Cost.take([port], recipe)
+					RoadSystem.send(state, port, porters.building, recipe)
 				if time_left <= TIME_MARGIN:
-					Cost.take([port], state.balance.recipe(product, faction))
+					porters.unload()
 					port.add_goods(product)
 					time_left = whole_time
 			port.refining[product] = time_left
 
 
-func _can_work(state: Match, port: Port, product: int, faction: int) -> bool:
-	return (
-		product not in port.paused_products
-		and has_room(port, product, state.balance)
-		and missing(port, product, state.balance, faction).is_empty()
-	)
+func _is_wanted(state: Match, port: Port, product: int) -> bool:
+	return product not in port.paused_products and has_room(port, product, state.balance)
 
 
 static func _order(type: StringName, port_id: int, product: int) -> Order:

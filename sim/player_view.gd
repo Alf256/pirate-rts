@@ -11,6 +11,8 @@ var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
+## Ceux du joueur, et ceux des autres qui marchent là où il voit.
+var porters: Dictionary[int, Porters] = {}
 ## Visibles par tous, même à travers le brouillard.
 ## À terre ou à bord, là où le joueur voit.
 var soldiers: Dictionary[int, Soldiers] = {}
@@ -63,6 +65,11 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	for unit: Settlers in state.settlers.values():
 		if unit.owner_id == p_player_id or FogOfWar.sees(state, p_player_id, unit.position):
 			view.settlers[unit.id] = Settlers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
+	for pair: Porters in state.porters.values():
+		if pair.owner_id == p_player_id or (
+			pair.is_outside() and FogOfWar.sees(state, p_player_id, pair.position)
+		):
+			view.porters[pair.id] = Porters.from_dict(pair.to_dict(pair.owner_id == p_player_id))
 	for unit: Soldiers in state.soldiers.values():
 		if FogOfWar.sees_soldiers(state, p_player_id, unit):
 			view.soldiers[unit.id] = Soldiers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
@@ -109,6 +116,9 @@ func to_dict() -> Dictionary:
 	var settlers_data: Array[Dictionary] = []
 	for unit: Settlers in settlers.values():
 		settlers_data.append(unit.to_dict(unit.owner_id == player_id))
+	var porters_data: Array[Dictionary] = []
+	for pair: Porters in porters.values():
+		porters_data.append(pair.to_dict(pair.owner_id == player_id))
 	var soldiers_data: Array[Dictionary] = []
 	for unit: Soldiers in soldiers.values():
 		soldiers_data.append(unit.to_dict(unit.owner_id == player_id))
@@ -140,6 +150,7 @@ func to_dict() -> Dictionary:
 		"ports": ports_data,
 		"port_sites": port_sites_data,
 		"settlers": settlers_data,
+		"porters": porters_data,
 		"soldiers": soldiers_data,
 		"storms": storms_data,
 		"wind": wind.to_dict(),
@@ -174,6 +185,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for settlers_data: Dictionary in data["settlers"]:
 		var unit: Settlers = Settlers.from_dict(settlers_data)
 		view.settlers[unit.id] = unit
+	for porters_data: Dictionary in data["porters"]:
+		var pair: Porters = Porters.from_dict(porters_data)
+		view.porters[pair.id] = pair
 	for soldiers_data: Dictionary in data["soldiers"]:
 		var unit: Soldiers = Soldiers.from_dict(soldiers_data)
 		view.soldiers[unit.id] = unit
@@ -236,6 +250,14 @@ func settlers_of(port_id: int) -> Array[Settlers]:
 	return settlers.values().filter(
 		func(unit: Settlers) -> bool: return unit.port_id == port_id
 	)
+
+
+## Porteurs qui servent ce bâtiment du port, s'ils sont visibles, ou null.
+func porters_for(port: Port, building: int) -> Porters:
+	for pair: Porters in porters.values():
+		if pair.port_id == port.id and pair.building == building:
+			return pair
+	return null
 
 
 ## L'unité à bord de ce navire, ou null.
