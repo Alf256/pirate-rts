@@ -276,9 +276,11 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Colon | hauteur | 0,8 |
 | Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |
+| Latanier | hauteur moyenne | 2,2 |
 | Palmier | hauteur moyenne | 2,9 |
 | Maison | hauteur | 3,3 |
 | Arbre de la forêt vierge | hauteur moyenne | 3,6 |
+| Palmier royal | hauteur moyenne | 4,3 |
 | Fromager, le plus grand arbre | hauteur moyenne | 5,6 |
 | Poisson | longueur | 2,1 |
 | Dauphin | longueur | 2,5 |
@@ -294,9 +296,10 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 | Paysage | Où | Ce qui y pousse |
 | --- | --- | --- |
-| Forêt vierge | terres humides, le plus courant | grands arbres à lianes, fromagers, bananiers, pachiras, fougères, anthuriums, calathéas |
-| Prairie | entre forêt et savane | bosquets, palmiers, fleurs |
-| Savane | terres sèches | acacias, herbes hautes, agaves |
+| Palmeraie | terres basses et côtes, le plus courant | cocotiers droits, penchés ou en touffe, palmiers royaux, lataniers aux feuilles en éventail, bananiers, fougères |
+| Forêt vierge | hauteurs et intérieur des îles | grands arbres à lianes, fromagers, palmiers royaux, bananiers, pachiras, fougères, anthuriums, calathéas |
+| Prairie | quelques endroits plus secs | palmiers et lataniers épars, bosquets, fleurs |
+| Savane | rares terres sèches | acacias, lataniers, herbes hautes, agaves |
 | Mangrove | rivages humides | palétuviers, jusque dans l'eau |
 | Falaise | côtes à pic, pentes raides et sommets | pans de roche dressés contre la mer, blocs tombés, roche et buissons |
 | Plage | le reste du rivage | cocotiers, blocs de roche, bois flotté |
@@ -461,6 +464,9 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 ### Rendu peint
 
 - Les îles sont peintes à l'huile : couleurs en touches couchées le long des formes, relief du pinceau, lumière chaude. La mer garde ses couleurs et ses vagues, sous de longues touches ondulées.
+- Les arbres et les plantes restent nets. Chaque arbre a sa nuance, une cime au soleil et un trait d'encre qui le détache de ses voisins.
+- Quand on zoome, le pinceau s'efface : le sol montre ses brins et ses grains, avec des herbes, des fleurs, des cailloux et du bois mort. La mer ne montre plus que ses vraies vagues, sans touches. Ces détails du sol sont du décor : rien n'y pousse sous un bâtiment.
+- L'écume et la trace d'un navire laissent voir les vagues au travers.
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Colons et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
 - L'écran de lancement a le même rendu.

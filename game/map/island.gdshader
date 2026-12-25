@@ -30,9 +30,15 @@ void vertex() {
 	up = NORMAL;
 }
 
-// Une seconde lecture, plus large et tournée, casse la répétition vue de loin.
+// Une seconde lecture, plus large et tournée, casse la répétition vue de loin. Une autre,
+// plus serrée, garde des brins et des grains nets quand on zoome.
 vec3 paint(int kind, vec2 place, vec2 dx, vec2 dy) {
 	vec3 near = textureGrad(grounds, vec3(place, float(kind)), dx, dy).rgb;
+	float close = 1.0 - smoothstep(0.02, 0.06, length(dx) * TILE);
+	if (close > 0.0) {
+		vec3 tight = textureGrad(grounds, vec3(place * 2.3 + 0.37, float(kind)), dx * 2.3, dy * 2.3).rgb;
+		near = mix(near, tight, 0.4 * close) * mix(1.0, 0.45 + 1.9 * dot(tight, vec3(0.6, 0.9, 0.3)), 0.5 * close);
+	}
 	vec2 turned = vec2(place.x * 0.21 + place.y * 0.13, place.y * 0.21 - place.x * 0.13);
 	vec2 far_dx = vec2(dx.x * 0.21 + dx.y * 0.13, dx.y * 0.21 - dx.x * 0.13);
 	vec2 far_dy = vec2(dy.x * 0.21 + dy.y * 0.13, dy.y * 0.21 - dy.x * 0.13);
@@ -74,10 +80,12 @@ void fragment() {
 	vec3 color = paint(SAND, place, dx, dy) * vec3(0.84, 0.82, 0.8);
 	vec3 surface = surface_at(SAND, place, dx, dy);
 	float inland = smoothstep(0.9, 1.75, height + (broad.b - 0.5) * 1.1);
-	float dry = inland * (1.0 - smoothstep(0.27, 0.36, moisture));
-	float wild = inland * smoothstep(0.45, 0.54, moisture);
+	float dry = inland * (1.0 - smoothstep(0.13, 0.2, moisture));
+	// La palmeraie garde un sol d'herbe claire et de sable ; le sous-bois commence plus haut.
+	float wild = inland * smoothstep(0.46, 0.54, moisture) * smoothstep(11.0, 19.0, height + (fine.b - 0.5) * 10.0);
+	float sandy = inland * (1.0 - smoothstep(2.0, 6.5, height + (broad.g - 0.5) * 7.0)) * smoothstep(0.52, 0.7, fine.r);
 	if (inland > 0.001) {
-		add(color, surface, inland, paint(GRASS, place, dx, dy) * mix(vec3(0.82, 0.95, 0.83), vec3(1.02, 1.0, 0.9), broad.g), surface_at(GRASS, place, dx, dy));
+		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.82, 0.95, 0.83), vec3(1.02, 1.0, 0.9), broad.g), surface_at(GRASS, place, dx, dy));
 	}
 	if (dry > 0.001) {
 		vec3 straw = paint(DRY_GRASS, place, dx, dy);

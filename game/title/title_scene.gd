@@ -119,7 +119,7 @@ func _found_town(map: SeaMap) -> void:
 				taken.append(spot)
 				break
 	for spot: Vector2 in taken:
-		_map_display.clear_ground(spot, balance.building_radius)
+		_map_display.build_on(spot, balance.building_radius)
 
 
 func _spots_around(place: Vector2, reach: float) -> PackedVector2Array:

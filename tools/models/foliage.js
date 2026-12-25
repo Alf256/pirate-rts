@@ -32,6 +32,8 @@ export const FOLIAGE = {
   pachira: [512, 3584, 512, 512],
   mossStones: [1024, 3072, 768, 768],
   pachiraBark: [1792, 3072, 256, 256],
+  fanLeaf: [1536, 3840, 512, 256],
+  royalFrond: [1024, 3840, 512, 256],
 };
 export const [FOLIAGE_WIDTH, FOLIAGE_HEIGHT] = [2048, 4096];
 
@@ -285,6 +287,23 @@ function succulent(context, w, h) {
   }
 }
 
+/** Feuille en éventail d'un latanier : la tige à gauche, les pointes en rayons. */
+function fanLeaf(context, w, h) {
+  const color = [96, 34, 33];
+  const [x, y] = [w * 0.2, h / 2];
+  const blades = 31;
+  for (const pass of [0, 1]) {
+    for (let i = 0; i < blades; i++) {
+      const angle = ((i + pass * 0.5) / (blades - 1) - 0.5) * 3.9;
+      const across = Math.abs(Math.sin(angle)) * 1.02;
+      const ahead = Math.cos(angle) > 0 ? Math.cos(angle) / 3.2 : -Math.cos(angle) / 0.7;
+      const reach = (h * 0.48) / Math.hypot(across, ahead) * range(0.9, 1);
+      leaf(context, x, y, angle, reach, h * 0.09, color, (pass ? 6 : -10) + (angle < 0 ? 4 : -4) + range(-3, 3));
+    }
+  }
+  twig(context, [[0, y], [w * 0.1, y], [x + w * 0.05, y]], h * 0.035, tint([84, 36, 44]));
+}
+
 const PAINTERS = {
   palmFrond: frond([80, 48, 32], {
     pairs: 44, spread: 0.55, sweep: 0.62, thickness: 0.085,
@@ -308,6 +327,11 @@ const PAINTERS = {
   mossyRock: stone([40, 10, 40], 3600),
   dryLeaves: cluster([[56, 38, 36], [48, 40, 38], [66, 34, 33]], { count: 420, length: 0.095, width: 0.04 }),
   succulent,
+  fanLeaf,
+  royalFrond: frond([104, 44, 29], {
+    pairs: 30, spread: 0.3, sweep: 0.8, thickness: 0.1,
+    shape: (t) => Math.min(1, 0.55 + t * 1.6) * Math.min(1, (1.03 - t) * 3.2),
+  }),
 };
 
 export async function foliage() {
