@@ -6,6 +6,7 @@ extends RefCounted
 ## Seul refus normal : le brouillard cache qu'un autre a réservé l'emplacement.
 const EXPECTED_REFUSAL: String = "déjà réservé"
 const REPAIR_BELOW: float = 0.4
+const REPAIR_UNTIL: float = 0.9
 const PATROL_X: float = 420.0
 const PATROL_HEIGHTS: Array[float] = [-60.0, 200.0, 60.0, -200.0]
 
@@ -38,7 +39,8 @@ func play() -> void:
 		_upgrade(view)
 		if _port_to_upgrade(_view()) == null:
 			_build(_view())
-	_assign_settlers()
+	if is_merchant:
+		_assign_settlers()
 	for ship: Ship in view.own_ships():
 		if ship.is_protected or ship.founding_site_id != 0:
 			continue
@@ -49,25 +51,18 @@ func play() -> void:
 
 
 func _play_merchant(ship: Ship) -> void:
-	if ship.is_repair_ordered:
-		return
 	if ship.has_destination or ship.loading_port_id != 0:
-		return
-	if not ship.has_cargo and _repair(ship):
 		return
 	if ship.has_cargo:
 		_submit(MovementSystem.move_order([ship.id], Vector2(_map.europe_edge_x(), ship.position.y)))
 	elif is_reckless or not _found(ship):
-		var loading: Order = _best_loading(ship)
-		# Rien à exporter tant que tous les colons construisent.
-		if loading != null:
-			_submit(loading)
+		_submit(_best_loading(ship))
 
 
 func _play_pirate(ship: Ship) -> void:
 	if ship.boarding_target_id != 0:
 		return
-	if ship.is_repair_ordered or _repair(ship):
+	if ship.is_repairing and ship.hull < _balance.max_hull_of(ship.type) * REPAIR_UNTIL:
 		return
 	if ship.hull < _balance.max_hull_of(ship.type) * REPAIR_BELOW:
 		if not ship.has_destination:
@@ -80,15 +75,6 @@ func _play_pirate(ship: Ship) -> void:
 		var height: float = PATROL_HEIGHTS[_patrol_index % PATROL_HEIGHTS.size()]
 		_patrol_index += 1
 		_submit(MovementSystem.move_order([ship.id], Vector2(PATROL_X, height)))
-
-
-## Vrai si le navire part se faire réparer. Sinon il est solide, ou rien ne paie.
-func _repair(ship: Ship) -> bool:
-	if ship.hull >= _balance.max_hull_of(ship.type) * REPAIR_BELOW:
-		return false
-	if not Cost.missing(_view().own_ports(), _balance.repair_cost).is_empty():
-		return false
-	return _submit(RepairSystem.repair_order([ship.id]))
 
 
 func _build(view: PlayerView) -> void:
@@ -119,9 +105,8 @@ func _upgrade(view: PlayerView) -> void:
 			return
 
 
-## Tant que la flotte a de la place, au moins une unité et au plus la moitié récoltent
-## de quoi construire. Les autres travaillent pour l'exportation. Les pirates n'ont rien
-## à exporter : toutes leurs unités construisent.
+## Tant que la flotte a de la place, une unité sur deux récolte de quoi construire.
+## Les autres travaillent pour l'exportation.
 func _assign_settlers() -> void:
 	var view: PlayerView = _view()
 	var lacking: Dictionary[int, int] = {}
@@ -129,18 +114,16 @@ func _assign_settlers() -> void:
 		lacking = _missing()
 	# Un seul nouveau chantier à la fois : le même bois ne paie pas deux fois.
 	var can_open: bool = Cost.missing(view.own_ports(), _balance.opening_cost).is_empty()
-	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
-	var units: Array = view.settlers.values().filter(
-		func(unit: Settlers) -> bool: return unit.owner_id == _player_id
-	)
-	var most_builders: int = maxi(units.size() / 2, 1) if is_merchant else units.size()
-	var builders: int = 0
-	for unit: Settlers in units:
+	var index: int = 0
+	for unit: Settlers in view.settlers.values():
+		if unit.owner_id != _player_id:
+			continue
+		index += 1
 		if unit.is_building():
 			continue
 		var harvestable: Array[int] = view.ports[unit.port_id].harvestable
 		var wanted: Array[int] = harvestable.filter(Goods.is_exportable)
-		if builders < most_builders and not is_reckless:
+		if index % 2 == 0 and not is_reckless:
 			var needed: Array[int] = harvestable.filter(
 				func(goods: int) -> bool: return lacking.has(goods)
 			)
@@ -148,7 +131,6 @@ func _assign_settlers() -> void:
 			needed.reverse()
 			if not needed.is_empty():
 				wanted = needed
-				builders += 1
 		if wanted.is_empty() or unit.goods in wanted:
 			continue
 		var goods: int = wanted[0]

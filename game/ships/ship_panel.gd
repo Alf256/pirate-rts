@@ -6,7 +6,6 @@ signal order_given(order: Order)
 
 const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
 const CARDS_PER_LINE: int = 5
-const REPAIR_ICON: Texture2D = preload("res://assets/hud/ship.png")
 ## Écart compris.
 const CARD_WIDTH: float = 123.0
 
@@ -22,13 +21,11 @@ var _selected: Array[int] = []
 @onready var _hull_text: Label = %HullText
 @onready var _hold: GoodsCounts = %Hold
 @onready var _hold_text: Label = %HoldText
-@onready var _repair: ActionButton = %Repair
 @onready var _cards: HFlowContainer = %Cards
 
 
 func _ready() -> void:
 	_name_editor.order_given.connect(order_given.emit)
-	_repair.chosen.connect(order_given.emit)
 
 
 func set_selected(ship_ids: Array[int]) -> void:
@@ -39,7 +36,6 @@ func set_selected(ship_ids: Array[int]) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_view = view
-	_balance = view.balance()
 	_name_editor.show_view(view)
 	_refresh()
 
@@ -75,32 +71,6 @@ func _show_details(ship: Ship) -> void:
 	if ship.has_explorer:
 		lines.append("Explorateur à bord")
 	_hold_text.text = "  ·  ".join(lines)
-	_repair.show_action(_repair_action(ship))
-
-
-## Le prix est celui d'une remise à neuf, mais il se paie au fur et à mesure.
-func _repair_action(ship: Ship) -> BarAction:
-	var action := BarAction.create(
-		RepairSystem.REPAIR, "Réparer", REPAIR_ICON,
-		"Le navire rejoint ton port le plus proche et s'y répare. Tu paies au fur et à mesure.",
-		RepairSystem.repair_order([ship.id])
-	)
-	if not RepairSystem.is_damaged(_balance, ship):
-		action.note = "coque intacte"
-		action.refusal = "Rien à réparer"
-	elif ship.is_repair_ordered:
-		action.note = "en cours" if ship.is_repairing else "en route"
-		action.refusal = "Donne-lui un autre ordre pour arrêter"
-	else:
-		action.ask_price(_balance.repair_price(ship), _view)
-		if action.price.is_empty():
-			action.note = "déjà payé"
-		elif Cost.missing(_view.own_ports(), _balance.repair_cost).is_empty():
-			# De quoi commencer suffit.
-			action.refusal = ""
-		if _view.own_ports().is_empty():
-			action.refusal = "Il faut un port pour réparer"
-	return action
 
 
 func _show_cards(ships: Array[Ship]) -> void:

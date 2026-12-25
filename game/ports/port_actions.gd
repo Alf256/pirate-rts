@@ -87,7 +87,7 @@ func _refresh() -> void:
 	_actions.show_actions(actions)
 	_status.text = _describe(port, actions[0])
 	_progress.visible = port.is_building()
-	_progress.value = 1.0 - port.build_time_left / port.ship_build_time(_balance)
+	_progress.value = port.build_progress()
 
 
 func _ship_action(port: Port) -> BarAction:
@@ -101,8 +101,8 @@ func _ship_action(port: Port) -> BarAction:
 	)
 	action.ask_price(_balance.ship_cost, _view)
 	if not _view.has_fleet_room():
-		action.refusal = ConstructionSystem.fleet_full_text(
-			_view.players[_view.player_id].max_ships
+		action.refusal = (
+			"Flotte pleine : %d navires au maximum" % _view.players[_view.player_id].max_ships
 		)
 	return action
 

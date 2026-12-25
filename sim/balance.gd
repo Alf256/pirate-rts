@@ -31,12 +31,12 @@ const TRIAL_CLEARING: float = 25.0
 var is_trial: bool = false
 var target_score: int = 1000
 var tiers: Array[Tier] = [
-	Tier.new(0, 1, 2),
-	Tier.new(50, 2, 2),
-	Tier.new(200, 3, 3),
-	Tier.new(400, 3, 4),
-	Tier.new(600, 4, 5),
-	Tier.new(800, 4, 6),
+	Tier.new(0, 2, 2),
+	Tier.new(100, 3, 2),
+	Tier.new(200, 4, 3),
+	Tier.new(400, 6, 4),
+	Tier.new(600, 8, 5),
+	Tier.new(800, 10, 6),
 ]
 
 # Points
@@ -61,7 +61,7 @@ var starting_reserve: int = 0
 var starting_clearing: float = 0.0
 var ship_build_time: float = 90.0
 ## Un camp ne paie que les ressources qu'il peut se procurer sans voler : voir `Cost`.
-var ship_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2, Goods.STONE: 1}  # Repère
+var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 ## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
 var trees_per_load: int = 4
 var felling_time: float = 25.0  # Repère
@@ -131,13 +131,7 @@ var port_loading_range: float = 20.0  # Repère
 var harvest_range: float = 90.0  # Repère : gisements qu'un port peut exploiter
 var port_vision: float = 170.0  # Repère
 var port_repair_range: float = 55.0  # Repère
-## Gratuite, près d'un port : 12 minutes pour une coque entière.
-var port_repair_per_second: float = 0.2  # Repère
-## Sur ordre : un prix répare `repair_hull` points de coque. La toile s'y ajoutera
-## quand un port saura en fabriquer (#138).
-var repair_cost: Dictionary[int, int] = {Goods.WOOD: 1}  # Repère
-var repair_hull: float = 50.0  # Repère
-var paid_repair_per_second: float = 5.0  # Repère
+var port_repair_per_second: float = 1.0  # Repère
 var port_cannon_range: float = 60.0  # Repère
 var port_cannon_damage: float = 5.0  # Repère
 var port_cannon_damage_per_level: float = 2.5  # Repère
@@ -147,7 +141,7 @@ var port_cannon_reload_time: float = 5.0  # Repère
 ## Place que prend un navire, voiles comprises : la taille des modèles.
 var ship_length: float = 8.4
 var ship_beam: float = 2.8
-var max_hull: float = 150.0  # Repère
+var max_hull: float = 100.0
 ## Ce qui distingue chaque type : voir `ShipStats`.
 var ship_stats: Dictionary[int, ShipStats] = {
 	ShipType.FRIGATE: ShipStats.create({
@@ -281,16 +275,6 @@ func building_cost(building: int) -> Dictionary[int, int]:
 		Building.POWDER_MILL:
 			return powder_mill_cost
 	return tower_cost
-
-
-## Prix d'une remise à neuf, sachant ce qui a déjà été payé d'avance.
-func repair_price(ship: Ship) -> Dictionary[int, int]:
-	var times: int = ceili((max_hull_of(ship.type) - ship.hull - ship.repair_credit) / repair_hull - 0.001)
-	var price: Dictionary[int, int] = {}
-	if times > 0:
-		for goods: int in repair_cost:
-			price[goods] = repair_cost[goods] * times
-	return price
 
 
 ## Ce qu'il faut à ce camp pour fabriquer une cargaison de `product`.

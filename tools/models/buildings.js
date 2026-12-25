@@ -6,7 +6,7 @@ import {
   anchor, banner, barrel, cannonballs, cart, coil, crate, lampPost, planksPile, pot, sacks, shrub,
 } from './props.js';
 import { scan } from './scans.js';
-import { gable, random } from './shared.js';
+import { gable } from './shared.js';
 import { tower } from './towers.js';
 import { fence, laundry, vegetables, woodpile } from './yards.js';
 
@@ -14,14 +14,38 @@ import { fence, laundry, vegetables, woodpile } from './yards.js';
 const TOWARDS_SEA = Math.PI / 2;
 const Y = GROUND + 0.02;
 
-function platform(b, style, width, depth) {
+/** Corps de logis de chaque bâtiment, sa place sur la plate-forme et la taille de celle-ci. */
+export const HALLS = {
+  warehouse: {
+    deck: [5.4, 3.8], x: -0.85, z: 0, plan: { w: 3, d: 2.9, storeys: 1, isBarn: true, isPlain: true, chimney: false },
+  },
+  distillery: {
+    deck: [5.4, 3.9], x: -1.2, z: -0.1, plan: { w: 3, d: 2.1, storeys: 1, isBarn: true, isPlain: true, chimney: true },
+  },
+  cloth_workshop: {
+    deck: [5.4, 3.9], x: -1.25, z: 0, plan: { w: 2.9, d: 1.9, storeys: 1, dress: 1, isPlain: true, chimney: false },
+  },
+  cottage: { plan: { w: 2.9, d: 1.9, chimney: true, dress: 1 } },
+  manor: { plan: { w: 3.9, d: 2.1, chimney: true, dormers: [-1.2, 1.2], dress: 2 } },
+};
+
+/** Plates-formes des bâtiments sans corps de logis. */
+export const DECKS = { shipyard: [7, 3.8], tower: [3.9, 3.9], powder_mill: [5.4, 3.9] };
+
+/** Dessine dans le repère du corps de logis : sa porte vers la mer s'il est sur une plate-forme. */
+export function atHall(b, { deck, x, z }, draw) {
+  if (deck) b.at(x, GROUND, z, TOWARDS_SEA, draw);
+  else draw();
+}
+
+export function platform(b, style, width, depth) {
   quay(b, style, [-width / 2, width / 2, depth / 2], { hasFenders: false });
 }
 
 function warehouse(b, style) {
-  platform(b, style, 5.4, 3.8);
-  b.at(-0.85, GROUND, 0, TOWARDS_SEA, () => {
-    house(b, style, { w: 3, d: 2.9, storeys: 1, isBarn: true, isPlain: true, chimney: false });
+  platform(b, style, ...HALLS.warehouse.deck);
+  atHall(b, HALLS.warehouse, () => {
+    house(b, style, HALLS.warehouse.plan);
     b.at(0, 0, 1.45, 0, () => banner(b, style.faction, 1.16, 1.36, 0.03, 0.4, 0.9));
   });
   // Marchandises qui attendent dehors.
@@ -33,10 +57,11 @@ function warehouse(b, style) {
   b.route('docker', [[1.15, Y, -0.75], [0.85, Y, 0], [1.7, Y, 0.3]]);
 }
 
-/** Coque en construction sur sa cale, l'avant vers la mer. */
-function shipyard(b, style) {
-  platform(b, style, 7, 3.8);
-  const center = 0.35;
+const SLIP = 0.35;
+
+/** Coque en construction sur sa cale, l'avant vers la mer, avec la grue et l'atelier. */
+export function slipway(b, style) {
+  const center = SLIP;
   for (const x of [-1.9, -0.6, 0.7, 1.9]) {
     b.box('darkPlanks', [0.26, 0.4, 0.3], x, GROUND + 0.22, center);
     for (const side of [-1, 1]) b.beam('darkPlanks', [x, GROUND + 0.05, center + side * 1.35], [x, GROUND + 1.05, center + side * 0.72], 0.1);
@@ -82,7 +107,6 @@ function shipyard(b, style) {
     b.line([2.15, 3.45, 0], [2.15, 2.2, 0], 0.02);
     b.box('planks', [0.8, 0.08, 0.2], 2.15, 2.15, 0, 0, 0.4);
   });
-  planksPile(b, 1.5, Y, -1.4, 0.03, 2.2);
   b.at(-1, GROUND, -1.35, 0, () => {
     for (const x of [-0.75, 0.75]) for (const z of [-0.4, 0.4]) b.cylinder('darkPlanks', [0.05, 0.06, 1.3, 5], x, 0.65, z);
     b.add(style.roof, gable(1.9, 0.42, 1.25), 0, 1.28, 0);
@@ -91,18 +115,27 @@ function shipyard(b, style) {
     b.box('iron', [0.3, 0.05, 0.07], 0.1, 0.62, 0.05, 0, 0.5);
     b.box('planks', [0.34, 0.05, 0.05], -0.25, 0.62, -0.05, 0, -0.3);
   });
+}
+
+function shipyard(b, style) {
+  platform(b, style, ...DECKS.shipyard);
+  slipway(b, style);
+  planksPile(b, 1.5, Y, -1.4, 0.03, 2.2);
   barrel(b, 3.1, Y, -1.55);
   barrel(b, 2.85, Y, -1.2);
-  b.mark('stand_carpenter', 0.75, GROUND + 0.03, center - 1.25, -Math.PI / 2);
-  b.mark('stand_carpenter', -0.9, GROUND + 1.39, center + 1.35, Math.PI / 2);
+  b.mark('stand_carpenter', 0.75, GROUND + 0.03, SLIP - 1.25, -Math.PI / 2);
+  b.mark('stand_carpenter', -0.9, GROUND + 1.39, SLIP + 1.35, Math.PI / 2);
   coil(b, 2.9, Y, 1.55);
   anchor(b, 3.1, Y, -0.4, 1.3);
   lampPost(b, -3.2, Y, 1.55, 0.6);
 }
 
+/** Dessine au pied de la tour, sa porte vers la mer. */
+export const atTower = (b, draw) => b.at(-0.1, GROUND, 0, TOWARDS_SEA, draw);
+
 function watchtower(b, style) {
-  platform(b, style, 3.9, 3.9);
-  b.at(-0.1, GROUND, 0, TOWARDS_SEA, () => tower(b, style));
+  platform(b, style, ...DECKS.tower);
+  atTower(b, () => tower(b, style));
   if (style.faction !== 'pirate') {
     shrub(b, -1.6, GROUND, -1.6, 0.5, 4);
     shrub(b, 1.55, GROUND, -1.6, 0.42, 6, true);
@@ -127,10 +160,8 @@ function still(b, x, z, turn) {
 
 /** Distillerie : une halle, deux alambics et le rhum qui vieillit dehors. */
 function distillery(b, style) {
-  platform(b, style, 5.4, 3.9);
-  b.at(-1.2, GROUND, -0.1, TOWARDS_SEA, () => {
-    house(b, style, { w: 3, d: 2.1, storeys: 1, isBarn: true, isPlain: true, chimney: true });
-  });
+  platform(b, style, ...HALLS.distillery.deck);
+  atHall(b, HALLS.distillery, () => house(b, style, HALLS.distillery.plan));
   still(b, 1, -1, 0.5);
   still(b, 0.75, 0.75, -0.2);
   for (const [x, up, z] of [[2.3, 0, 0], [2.3, 0, -0.5], [2.3, 0.62, -0.25], [2.25, 0, 1.55], [1.8, 0, 1.6]]) barrel(b, x, Y + up, z);
@@ -140,10 +171,8 @@ function distillery(b, style) {
 
 /** Atelier de toile : les pièces sèchent sur leurs portiques, les rouleaux attendent. */
 function clothWorkshop(b, style) {
-  platform(b, style, 5.4, 3.9);
-  b.at(-1.25, GROUND, 0, TOWARDS_SEA, () => {
-    house(b, style, { w: 2.9, d: 1.9, storeys: 1, dress: 1, isPlain: true, chimney: false });
-  });
+  platform(b, style, ...HALLS.cloth_workshop.deck);
+  atHall(b, HALLS.cloth_workshop, () => house(b, style, HALLS.cloth_workshop.plan));
   ['whiteCloth', 'yellowCloth', 'whiteCloth'].forEach((tile, i) => {
     b.at(0.55 + i * 0.75, GROUND, -0.55, 0, () => {
       for (const z of [-1.05, 1.05]) b.cylinder('darkPlanks', [0.05, 0.06, 1.95, 6], 0, 0.97, z);
@@ -159,16 +188,25 @@ function clothWorkshop(b, style) {
   b.route('woman', [[0.2, Y, -1.3], [0.2, Y, 0.9], [2.45, Y, 0.85]]);
 }
 
-/** Poudrière : un magasin de pierre voûté, loin de tout feu, et sa meule. */
-function powderMill(b, style) {
-  platform(b, style, 5.4, 3.9);
-  b.at(-1.1, GROUND, 0, 0, () => {
+export const atMagazine = (b, draw) => b.at(-1.1, GROUND, 0, 0, draw);
+
+/** Magasin de pierre voûté. */
+export function magazine(b) {
+  atMagazine(b, () => {
     b.box('stone', [2.6, 1.55, 2.9], 0, 0.75, 0);
     b.box('paleStone', [2.75, 0.16, 3.05], 0, 1.55, 0);
     b.add('stone', new THREE.CylinderGeometry(1.4, 1.4, 2.6, 14, 1, false, 0, Math.PI), 0, 1.55, 0, 0, 0, Math.PI / 2);
     for (const side of [-1, 1]) for (const x of [-0.85, 0, 0.85]) b.box('paleStone', [0.3, 1.35, 0.35], x, 0.67, side * 1.55);
     b.box('darkPlanks', [0.08, 1.15, 0.85], 1.32, 0.6, 0);
     for (const y of [0.35, 0.9]) b.box('iron', [0.1, 0.07, 0.85], 1.33, y, 0);
+  });
+}
+
+/** Poudrière : son magasin, loin de tout feu, et sa meule. */
+function powderMill(b, style) {
+  platform(b, style, ...DECKS.powder_mill);
+  magazine(b);
+  atMagazine(b, () => {
     b.at(1.32, 0, 0.95, TOWARDS_SEA, () => banner(b, style.faction, 0, 1.4, 0.02, 0.36, 0.8));
   });
   b.at(1.35, GROUND, -0.95, 0.4, () => {
@@ -195,7 +233,7 @@ function yard(b, [left, right], front, back) {
 
 /** Maisons de la ville, posées à même le sol. */
 function cottage(b, style) {
-  house(b, style, { w: 2.9, d: 1.9, chimney: true, dress: 1 });
+  house(b, style, HALLS.cottage.plan);
   barrel(b, 1.68, 0, 0.62);
   shrub(b, 1.75, 0, -0.75, 0.5, 5, true);
   woodpile(b, -1.72, -0.15, -TOWARDS_SEA);
@@ -210,7 +248,7 @@ function cottage(b, style) {
 }
 
 function manor(b, style) {
-  house(b, style, { w: 3.9, d: 2.1, chimney: true, dormers: [-1.2, 1.2], dress: 2 });
+  house(b, style, HALLS.manor.plan);
   shrub(b, -2.2, 0, 0.8, 0.5, 8, true);
   pot(b, 1.6, 0, 1.35, 3);
   barrel(b, 2.3, 0, -0.85);
@@ -224,50 +262,11 @@ function manor(b, style) {
   b.route('woman', [[2.75, 0, 0.4], [2.6, 0, 1.45], [0.35, 0, 1.45], [-2.2, 0, 1.45]]);
 }
 
-/** Chantier d'une construction : soubassement, charpente et échafaudage. */
-function buildingSite() {
-  const b = new Builder();
-  const [w, d] = [2.9, 1.9];
-  const { range } = random(83);
-  for (const side of [-1, 1]) {
-    b.box('stone', [w + 0.1, 0.5, 0.2], 0, -0.02, (side * d) / 2);
-    b.box('stone', [0.2, 0.5, d + 0.1], (side * w) / 2, -0.02, 0);
-  }
-  b.box('sand', [w, 0.3, d], 0, -0.02, 0);
-  // Murs inachevés, plus hauts d'un côté.
-  b.box('stone', [0.18, 0.75, d], -w / 2, 0.55, 0);
-  b.box('stone', [w * 0.45, 0.45, 0.18], -w * 0.27, 0.42, -d / 2);
-  b.box('stone', [w * 0.24, 0.25, 0.18], -w * 0.38, 0.95, -d / 2);
-  for (const x of [-1, 0, 1]) {
-    for (const z of [-1, 1]) b.box('planks', [0.11, 1.75, 0.11], (x * w) / 2, 1.1, (z * d) / 2, 0, 0, range(-0.02, 0.02));
-  }
-  for (const z of [-1, 1]) b.box('planks', [w + 0.2, 0.11, 0.11], 0, 1.98, (z * d) / 2);
-  for (const x of [-1, 0]) {
-    b.box('planks', [0.1, 0.1, d + 0.2], (x * w) / 2, 2.05, 0);
-    for (const z of [-1, 1]) b.beam('planks', [(x * w) / 2, 2, (z * d) / 2], [(x * w) / 2, 2.85, 0], 0.09);
-  }
-  b.beam('planks', [-w / 2 - 0.15, 2.86, 0], [0.3, 2.86, 0], 0.1);
-  b.beam('planks', [w / 2, 0.3, d / 2], [w / 4, 1.9, d / 2], 0.08);
-  // Échafaudage côté façade.
-  for (const x of [-1.3, 0, 1.3]) b.cylinder('darkPlanks', [0.045, 0.05, 1.7, 5], x, 0.85, d / 2 + 0.65);
-  b.box('planks', [2.9, 0.06, 0.5], 0, 1.2, d / 2 + 0.4);
-  for (const side of [-1, 1]) b.beam('planks', [1.55 + side * 0.13, 0, d / 2 + 0.9], [1.35 + side * 0.13, 1.45, d / 2 + 0.55], 0.05);
-  for (let i = 1; i < 6; i++) b.box('planks', [0.3, 0.04, 0.04], 1.55 - i * 0.033, i * 0.24, d / 2 + 0.9 - i * 0.058);
-  planksPile(b, -0.6, 0, d / 2 + 1.35, 0.1, 1.7);
-  for (const [x, y, z] of [[1, 0, 0], [1.3, 0, 0.1], [1.12, 0.2, 0.03], [0.75, 0, 0.12]]) {
-    b.box('paleStone', [0.27, 0.19, 0.2], x, y + 0.1, d / 2 + 1.35 + z, 0, range(-0.3, 0.3));
-  }
-  barrel(b, 1.85, 0, 0.2);
-  sacks(b, 1.8, 0, -0.5, 0.4);
-  return b.build(SCALE);
-}
-
 const KINDS = { warehouse, shipyard, tower: watchtower, cottage, manor,
   distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill,
 };
 
 export const buildings = {
-  building_site: buildingSite,
   ...Object.fromEntries(
     Object.entries(KINDS).flatMap(([kind, draw]) => Object.keys(STYLES).map((faction) => [
       `building_${kind}_${faction}`,

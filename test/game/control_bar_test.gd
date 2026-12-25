@@ -77,7 +77,7 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	_show()
 	_select([_ships[0]])
 	var panel: ShipPanel = _bar.get_node("%ShipPanel")
-	assert_str((panel.get_node("%HullText") as Label).text).is_equal("Coque 60/%d" % int(Balance.new().max_hull))
+	assert_str((panel.get_node("%HullText") as Label).text).is_equal("Coque 60/100")
 	assert_str((panel.get_node("%Hold") as GoodsCounts).text_for(Goods.RUM)).is_equal("Rhum")
 	assert_str((panel.get_node("%HoldText") as Label).text).contains("Explorateur")
 	_select(_ships)
@@ -91,26 +91,6 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	_state.ships.erase(_ships[2])
 	_show()
 	assert_int(_shown_cards(panel).size()).is_equal(2)
-
-
-func test_repairing_shows_its_price_before_the_player_pays() -> void:
-	var balance := Balance.new()
-	var ship: Ship = _state.ships[_ships[0]]
-	_select([_ships[0]])
-	var button: ActionButton = _bar.get_node("%ShipPanel/%Repair")
-	assert_bool(button.disabled).is_true()
-	ship.hull = balance.max_hull_of(ship.type) - balance.repair_hull * 1.5
-	_state.ports[_port_id].stockpile = {}
-	_show()
-	assert_bool(button.disabled).is_true()
-	assert_str(button.tooltip_text).contains("Prix : 2 bois").contains("Il manque")
-	_state.ports[_port_id].stockpile = {Goods.WOOD: 1}
-	_show()
-	assert_bool(button.disabled).is_false()
-	button.pressed.emit()
-	assert_str(_client.orders[0].type).is_equal(RepairSystem.REPAIR)
-	assert_array(_client.orders[0].ship_ids).is_equal([_ships[0]])
-	assert_bool(_scene.get_viewport().get_visible_rect().encloses(_panel().get_global_rect())).is_true()
 
 
 func test_clicking_the_bar_neither_orders_nor_selects() -> void:

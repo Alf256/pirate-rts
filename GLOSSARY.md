@@ -45,8 +45,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Exploitation | `OpeningSystem` | Ce que les colons bâtissent sur un gisement avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le port retient les siennes (`Port.opened`) |
 | Paroi | `Deposit.rock` | Rocher qui domine un gisement de pierre ou d'or ; purement visuel |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
-| Réparation | `Repair` | Coque rendue à un navire proche d'un de ses ports : très lente et gratuite, ou rapide et payante sur ordre |
-| Réparation payée d'avance | `repair_credit` | Coque déjà payée, pas encore réparée |
+| Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
 | Collision | `CollisionSystem` | Deux coques qui se touchent : elles s'écartent et glissent, sans dégâts |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
 | Prix | `Cost` | Ressources demandées pour construire, payées par tous les ports du joueur |
@@ -65,6 +64,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
+| Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
+| Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |

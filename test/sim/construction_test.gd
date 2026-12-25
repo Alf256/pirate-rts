@@ -9,8 +9,6 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
-	# Assez de place pour construire dès le départ.
-	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.ship_cost = {}  # Le prix est testé à part.
 	_simulation = _new_simulation(Vector2(900, 0))
 
