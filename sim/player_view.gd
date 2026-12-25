@@ -35,7 +35,13 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 		if FogOfWar.sees_ship(state, p_player_id, ship):
 			view.ships[ship.id] = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))
 	for port: Port in state.ports.values():
-		view.ports[port.id] = Port.from_dict(port.to_dict(port.owner_id == p_player_id))
+		var copy: Port = Port.from_dict(port.to_dict(port.owner_id == p_player_id))
+		if p_player_id not in [port.owner_id, port.capturer_id]:
+			# Des dégâts ou une prise trahiraient des soldats cachés.
+			copy.end_capture()
+			if not FogOfWar.sees(state, p_player_id, port.position):
+				copy.building_damage = []
+		view.ports[port.id] = copy
 	for site: PortSite in state.port_sites.values():
 		var copy: PortSite = PortSite.from_dict(site.to_dict())
 		if not FogOfWar.sees_founding(state, p_player_id, site):

@@ -8,6 +8,14 @@ extends Node3D
 const FAN: Array[float] = [-1.35, -0.7, 0.0, 0.7, 1.35]
 
 
+var _ground: Callable
+
+
+## `ground` donne la hauteur du sol en un point de la carte.
+func setup(ground: Callable) -> void:
+	_ground = ground
+
+
 func show_event(event: MatchEvent) -> void:
 	match event.type:
 		WideShotSystem.FIRED:
@@ -30,6 +38,8 @@ func show_event(event: MatchEvent) -> void:
 				event.data["to"] as Vector2,
 				VolleyEffect.PORT_GUNS_HEIGHT
 			))
+		BuildingRepairSystem.DESTROYED:
+			add_child(CollapseEffect.create(event.data["position"] as Vector2, _ground))
 		SinkingSystem.SUNK:
 			add_child(SinkingEffect.create(
 				event.data["position"] as Vector2,

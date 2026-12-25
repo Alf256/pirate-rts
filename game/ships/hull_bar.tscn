@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://game/ships/hull_bar.gdshader" id="2"]
 
 [sub_resource type="ShaderMaterial" id="material"]
+render_priority = 5
 shader = ExtResource("2")
 
 [sub_resource type="QuadMesh" id="quad"]

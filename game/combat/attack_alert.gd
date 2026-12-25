@@ -1,13 +1,15 @@
 class_name AttackAlert
 extends Node
-## Prévient le joueur qu'on l'attaque à terre hors de l'écran : une annonce, un cercle
-## rouge sur la minimap, et Espace pour y aller.
+## Prévient le joueur qu'on l'attaque à terre hors de l'écran, ou qu'on prend un de ses
+## ports : une annonce, un cercle rouge sur la minimap, et Espace pour y aller.
 
 const KEY: Key = KEY_SPACE
 const TEXTS: Dictionary[int, String] = {
 	LandCombatSystem.Kind.SOLDIERS: "Tes soldats sont attaqués",
 	LandCombatSystem.Kind.SETTLERS: "Tes colons sont attaqués",
 	LandCombatSystem.Kind.SHIP: "Des soldats tirent sur ton navire",
+	LandCombatSystem.Kind.BUILDING: "Tes bâtiments sont attaqués",
+	LandCombatSystem.Kind.PORT: "On prend ton port : chasse ces soldats",
 }
 
 var _camera: MatchCamera
@@ -27,6 +29,8 @@ func show_event(event: MatchEvent) -> void:
 		return
 	var place: Vector2 = event.data["position"]
 	if _camera.visible_area().has_point(MatchCamera.screen_from_map() * place):
+		if event.data["kind"] == LandCombatSystem.Kind.PORT:
+			_score.show_notice(TEXTS[LandCombatSystem.Kind.PORT])
 		return
 	_place = place
 	_minimap.show_alert(place)

@@ -1,6 +1,7 @@
 class_name PortCannonSystem
 extends GameSystem
-## Un port tire sur l'ennemi le plus proche, dans toutes les directions. Une tour
+## Un port tire sur l'ennemi le plus proche, navire ou soldats à terre, dans toutes les
+## directions. Une tour
 ## ajoute des canons.
 ## SinkingSystem retire ensuite les navires détruits.
 
@@ -21,6 +22,12 @@ func tick(state: Match, delta: float) -> void:
 
 func _fire(state: Match, port: Port) -> void:
 	var target: Ship = _nearest_enemy(state, port)
+	var soldiers: Soldiers = _nearest_soldiers(state, port)
+	if soldiers != null and (target == null or (
+		soldiers.position.distance_to(port.position) < target.position.distance_to(port.position)
+	)):
+		_fire_at_soldiers(state, port, soldiers)
+		return
 	if target == null:
 		return
 	target.take_shot(state.balance, state.balance.port_cannon_damage_at(port.level), 0)
@@ -33,6 +40,35 @@ func _fire(state: Match, port: Port) -> void:
 	}), FogOfWar.witnesses(
 		state, [port.position, target.position], [port.owner_id, target.owner_id]
 	))
+
+
+func _fire_at_soldiers(state: Match, port: Port, soldiers: Soldiers) -> void:
+	port.cannon_reload = state.balance.port_cannon_reload_time
+	state.emit_event(MatchEvent.create(FIRED, {
+		"port_id": port.id,
+		"target_id": soldiers.id,
+		"from": port.position,
+		"to": soldiers.position,
+	}), FogOfWar.witnesses(
+		state, [port.position, soldiers.position], [port.owner_id, soldiers.owner_id]
+	))
+	LandCombatSystem.hit_by_cannon(state, soldiers, state.balance.port_cannon_soldiers_hit)
+
+
+## Une montagne les protège, pas les murs de la ville.
+func _nearest_soldiers(state: Match, port: Port) -> Soldiers:
+	var nearest: Soldiers = null
+	var nearest_distance: float = state.balance.port_cannon_range
+	for unit: Soldiers in state.soldiers.values():
+		if unit.owner_id == port.owner_id or unit.is_aboard():
+			continue
+		var distance: float = unit.position.distance_to(port.position)
+		if distance <= nearest_distance and (
+			LineOfFire.is_over_ground(state, port.position, unit.position)
+		):
+			nearest = unit
+			nearest_distance = distance
+	return nearest
 
 
 func _nearest_enemy(state: Match, port: Port) -> Ship:

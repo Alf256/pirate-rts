@@ -28,14 +28,17 @@ var _map: SeaMap
 var _soldiers: SoldiersDisplay
 var _fleet: FleetDisplay
 var _settlers: SettlersDisplay
+var _ports: PortDisplay
 ## Un cercle par unité choisie, et un là où elle va.
 var _rings: Dictionary[int, Node3D] = {}
 var _targets: Dictionary[int, RangeRing] = {}
 
 
 func setup(
-	map: SeaMap, soldiers: SoldiersDisplay, fleet: FleetDisplay, settlers: SettlersDisplay
+	map: SeaMap, soldiers: SoldiersDisplay, fleet: FleetDisplay, settlers: SettlersDisplay,
+	ports: PortDisplay
 ) -> void:
+	_ports = ports
 	_settlers = settlers
 	_map = map
 	_soldiers = soldiers
@@ -226,6 +229,10 @@ func _enemy_under(camera: Camera3D, pointer: Vector2) -> Variant:
 	for ship: Ship in _view.ships.values():
 		if ship.owner_id != _view.player_id and not is_with_ships:
 			places[_fleet.node_for(ship.id)] = ship.position
+	for port: Port in _view.ports.values():
+		if port.owner_id != _view.player_id:
+			for index: int in port.buildings.size():
+				places[_ports.node_for(port.id).model_at(index)] = port.building_places[index]
 	var found: Variant = null
 	var closest: float = CLICK_RADIUS
 	for node: Node3D in places:
