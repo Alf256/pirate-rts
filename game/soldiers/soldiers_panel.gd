@@ -51,7 +51,12 @@ func _refresh() -> void:
 		return
 	var faction: int = _view.players[units[0].owner_id].faction
 	_portrait.texture = Portraits.SOLDIERS[faction]
-	_name.text = Soldiers.NAMES[faction]
+	var names: Array[String] = []
+	for unit: Soldiers in units:
+		var unit_name: String = Soldiers.name_of(faction, unit.weapon)
+		if unit_name not in names:
+			names.append(unit_name)
+	_name.text = ", ".join(names)
 	if units.size() > 1:
 		_name.text += "  ·  %d unités" % units.size()
 	else:
@@ -59,9 +64,11 @@ func _refresh() -> void:
 			SoldiersWeapon.NAMES[units[0].weapon], _describe_level(units[0])
 		]
 	var count: int = 0
+	var full: int = 0
 	var doing: String = "à l'arrêt"
 	for unit: Soldiers in units:
 		count += unit.count
+		full += _view.balance().unit_size_of(unit)
 		if unit.is_fighting:
 			doing = "au combat"
 		elif unit.target_id != 0:
@@ -78,7 +85,7 @@ func _refresh() -> void:
 		):
 			doing = "prennent le port : %s" % Countdown.text(port.capture_time_left)
 	_state.text = "%d/%d soldats  ·  %s" % [
-		count, _view.balance().soldiers_per_unit * units.size(), doing
+		count, full, doing
 	]
 	_weapons.show_units(units, _view)
 	_refill.show_action(refill_action(units, _view))
@@ -118,7 +125,7 @@ static func refill_action(units: Array[Soldiers], view: PlayerView) -> BarAction
 	else:
 		var missing: int = 0
 		for unit: Soldiers in lacking:
-			missing += balance.soldiers_per_unit - unit.count
+			missing += balance.unit_size_of(unit) - unit.count
 		var price: Dictionary[int, int] = {}
 		for goods: int in balance.soldiers_refill_cost:
 			price[goods] = balance.soldiers_refill_cost[goods] * missing
@@ -140,7 +147,7 @@ static func to_refill(units: Array[Soldiers], view: PlayerView) -> Array[Soldier
 
 static func _incomplete(units: Array[Soldiers], balance: Balance) -> Array[Soldiers]:
 	return units.filter(
-		func(unit: Soldiers) -> bool: return unit.count < balance.soldiers_per_unit
+		func(unit: Soldiers) -> bool: return unit.count < balance.unit_size_of(unit)
 	)
 
 

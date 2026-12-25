@@ -71,7 +71,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var place: Vector2 = _place_to_hit(state, soldiers, foe)
 	if place == LandNavigation.NOWHERE:
 		return (
-			"Une lame n'atteint pas un navire" if SoldiersWeapon.is_blade(soldiers.weapon)
+			"Une arme de contact n'atteint pas un navire" if SoldiersWeapon.is_melee(soldiers.weapon)
 			else "Ce navire est trop loin du rivage"
 		)
 	if SoldiersSystem.route_to(state, soldiers, place).is_empty():
@@ -147,7 +147,7 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 ## Un bâtiment se touche dès son mur, sinon une lame ne l'atteindrait pas.
 static func _reach(state: Match, soldiers: Soldiers, foe: Foe) -> float:
 	var reach: float = state.balance.soldiers_range_of(soldiers)
-	if foe.kind == Kind.BUILDING and SoldiersWeapon.is_blade(soldiers.weapon):
+	if foe.kind == Kind.BUILDING and SoldiersWeapon.is_melee(soldiers.weapon):
 		reach += state.balance.building_radius
 	return reach
 
@@ -243,7 +243,7 @@ func _follow_target(state: Match, soldiers: Soldiers) -> Foe:
 func _place_to_hit(state: Match, soldiers: Soldiers, foe: Foe) -> Vector2:
 	var reach: float = SoldiersSystem.AIM_REACH
 	if foe.kind == Kind.SHIP:
-		if SoldiersWeapon.is_blade(soldiers.weapon):
+		if SoldiersWeapon.is_melee(soldiers.weapon):
 			return LandNavigation.NOWHERE
 		reach = state.balance.soldiers_range_of(soldiers)
 	return state.land.nearest_walkable(foe.position, reach)
@@ -269,7 +269,8 @@ func _fire(
 		Kind.SOLDIERS:
 			var unit: Soldiers = state.soldiers[foe.id]
 			counts.get_or_add(unit.id, unit.count)
-			soldiers.gain_experience(state.balance, _wound(unit, hits))
+			hits *= _advantage(state.balance, soldiers, unit)
+			soldiers.gain_experience(state.balance, _wound(state.balance, unit, hits))
 		Kind.SETTLERS:
 			var unit: Settlers = state.settlers[foe.id]
 			counts.get_or_add(unit.id, unit.count)
@@ -289,6 +290,10 @@ func _fire(
 				soldiers.gain_experience(state.balance, state.balance.soldiers_wreck_experience)
 		Kind.BUILDING:
 			var port: Port = state.ports[foe.id]
+			if soldiers.weapon == SoldiersWeapon.POWDER_BARREL:
+				PowderBarrelSystem.place(state, soldiers, port.id, foe.position)
+				soldiers.reload = state.balance.barrel_reload_time
+				return
 			var was_standing: bool = port.building_at(foe.position) >= 0
 			BuildingRepairSystem.damage(
 				state, port, foe.position, power * state.balance.soldiers_building_damage * (
@@ -299,20 +304,30 @@ func _fire(
 				soldiers.gain_experience(state.balance, state.balance.soldiers_wreck_experience)
 
 
+## Ce que change l'arme d'en face, ou sa distance.
+static func _advantage(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> float:
+	var factor: float = 1.0
+	if SoldiersWeapon.is_blade(foe.weapon):
+		factor *= balance.weapon_factor(soldiers, &"blade")
+	if soldiers.position.distance_to(foe.position) <= balance.cannon_close_range:
+		factor *= balance.weapon_factor(soldiers, &"close")
+	return factor
+
+
 ## Un boulet touche des soldats à terre.
 static func hit_by_cannon(state: Match, unit: Soldiers, hits: float) -> void:
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
-	_wound(unit, hits)
+	_wound(state.balance, unit, hits)
 	if unit.count == 0:
 		_announce_loss(state, Kind.SOLDIERS, unit.owner_id, unit.position, count, unit.weapon)
 		state.soldiers.erase(unit.id)
 
 
 ## Renvoie combien sont tombés.
-static func _wound(unit: Soldiers, hits: float) -> int:
+static func _wound(balance: Balance, unit: Soldiers, hits: float) -> int:
 	var before: int = unit.count
-	unit.wounds += hits
+	unit.wounds += hits * balance.weapon_factor(unit, &"wounds")
 	var fallen: int = floori(unit.wounds + MARGIN)
 	unit.wounds -= fallen
 	unit.count = maxi(unit.count - fallen, 0)
@@ -382,7 +397,7 @@ func _flee(state: Match, settlers: Settlers, delta: float) -> void:
 
 
 func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
-	if soldiers.count >= state.balance.soldiers_per_unit:
+	if soldiers.count >= state.balance.unit_size_of(soldiers):
 		return "Unité au complet"
 	if soldiers.refill_time_left <= 0.0:
 		var lacking: Dictionary[int, int] = Cost.missing(
@@ -402,7 +417,7 @@ func _refill(state: Match, soldiers: Soldiers, delta: float) -> void:
 	if not soldiers.is_refilling or soldiers.has_destination or soldiers.reload > MARGIN:
 		return
 	var port: Port = _barracks_near(state, soldiers)
-	if port == null or soldiers.count >= state.balance.soldiers_per_unit:
+	if port == null or soldiers.count >= state.balance.unit_size_of(soldiers):
 		soldiers.is_refilling = false
 		return
 	if soldiers.refill_time_left <= 0.0:
@@ -416,7 +431,7 @@ func _refill(state: Match, soldiers: Soldiers, delta: float) -> void:
 	if soldiers.refill_time_left <= MARGIN:
 		soldiers.refill_time_left = 0.0
 		soldiers.count += 1
-		soldiers.is_refilling = soldiers.count < state.balance.soldiers_per_unit
+		soldiers.is_refilling = soldiers.count < state.balance.unit_size_of(soldiers)
 
 
 ## Port dont la caserne est à portée, ou null.

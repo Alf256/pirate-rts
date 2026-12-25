@@ -95,7 +95,7 @@ func _show_details(ship: Ship) -> void:
 	var soldiers: Soldiers = _view.soldiers_aboard(ship.id)
 	if soldiers != null:
 		lines.append("%s à bord" % Soldiers.describe(
-			soldiers.count, _view.players[soldiers.owner_id].faction
+			soldiers.count, _view.players[soldiers.owner_id].faction, soldiers.weapon
 		))
 	if ship.crew_rest > 0:
 		lines.append("Équipage reposé : abordage %d %% plus rapide" % roundi(

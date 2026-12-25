@@ -78,7 +78,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 
 ### Soldats
 
-- Chaque camp a une seule sorte d'unité terrestre : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. Une unité compte 6 soldats et agit d'un bloc. 2 unités au maximum par joueur.
+- Chaque camp a deux sortes d'unités terrestres. L'ordinaire, de 6 soldats : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. La spéciale : voir « Unités spéciales ». Une unité agit d'un bloc. 3 au maximum par joueur, toutes sortes confondues.
 - Une caserne recrute l'unité du camp de son propriétaire contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce bâtiment. Un port sans caserne ne recrute pas.
 - Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 5 unités par seconde. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
 - Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
@@ -144,6 +144,23 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Les colons n'en rapportent pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
 - Tous voient l'arme et le niveau d'une unité ; son propriétaire voit aussi son expérience.
+
+### Unités spéciales
+
+Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son propriétaire.
+
+| Unité | Camp | Hommes | Prix | Rôle |
+| --- | --- | --- | --- | --- |
+| Canonniers | Français | 4 et un petit canon | 2 nourriture, 2 pierres, 1 poudre noire | Portée 35, un coup toutes les 8 s : 40 points sur un bâtiment, 32 sur un navire. Marchent à 3 ; à moins de 12, le canon ne touche presque plus |
+| Piquiers | Espagnols | 6 | 2 nourriture, 1 bois, 1 pierre | Au contact, deux fois plus forts contre épées et sabres. Reçoivent 20 % de coups en moins, marchent à 3,5 |
+| Artificiers | Pirates | 4 | 2 nourriture, 1 bois, 1 poudre noire | Posent un baril contre un bâtiment. Marchent à 7, faibles au combat |
+
+- Une unité spéciale garde son arme. Elle gagne de l'expérience, reçoit des renforts, embarque et prend un port comme les autres.
+- Baril : posé contre le mur, il explose après 3 secondes et fait 45 points de dégâts au bâtiment. Il en faut deux pour un bâtiment de niveau 1. L'unité en pose un toutes les 12 secondes.
+- Tous ceux qui voient l'endroit voient le baril et ses secondes. Le défenseur est prévenu dès qu'il est posé. Un de ses groupes de soldats qui arrive à moins de 5 unités éteint la mèche.
+- Dans des combats simulés à un contre un, les piquiers battent les lames et perdent contre les fusils ; les canonniers battent les fusils et perdent contre tout ce qui les atteint ; les artificiers battent les canonniers et perdent contre presque tous les autres.
+- La recrue gratuite d'un repaire est toujours une unité ordinaire.
+- En attendant leurs modèles, elles montrent les soldats du camp avec un canon, des piques ou des barils.
 
 ### Attaque des ports
 
