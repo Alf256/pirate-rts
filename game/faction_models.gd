@@ -55,6 +55,15 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.TAVERN: {
 		Faction.PIRATE: preload("res://assets/models/building_tavern_pirate.glb"),
 	},
+	Building.ROYAL_ARSENAL: {
+		Faction.FRENCH: preload("res://assets/models/building_royal_arsenal_french.glb"),
+	},
+	Building.MINT: {
+		Faction.SPANISH: preload("res://assets/models/building_mint_spanish.glb"),
+	},
+	Building.WRECKERS_LIGHT: {
+		Faction.PIRATE: preload("res://assets/models/building_wreckers_light_pirate.glb"),
+	},
 	Building.TRADING_POST: {
 		Faction.ENGLISH: preload("res://assets/models/building_trading_post_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/building_trading_post_french.glb"),
@@ -144,6 +153,15 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 	Building.TAVERN: {
 		Faction.PIRATE: preload("res://assets/models/site_tavern_pirate.glb"),
 	},
+	Building.ROYAL_ARSENAL: {
+		Faction.FRENCH: preload("res://assets/models/site_royal_arsenal_french.glb"),
+	},
+	Building.MINT: {
+		Faction.SPANISH: preload("res://assets/models/site_mint_spanish.glb"),
+	},
+	Building.WRECKERS_LIGHT: {
+		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
+	},
 	Building.MUSKETEERS_HALL: {
 		Faction.FRENCH: preload("res://assets/models/site_manor_french.glb"),
 	},
@@ -223,6 +241,9 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.MISSION: UNIQUE_UPGRADES,
 	Building.TAVERN: UNIQUE_UPGRADES,
 	Building.TRADING_POST: UNIQUE_UPGRADES,
+	Building.ROYAL_ARSENAL: UNIQUE_UPGRADES,
+	Building.MINT: UNIQUE_UPGRADES,
+	Building.WRECKERS_LIGHT: UNIQUE_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),

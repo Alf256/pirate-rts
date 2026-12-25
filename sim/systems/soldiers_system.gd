@@ -73,7 +73,9 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 			var player: Player = state.players[player_id]
 			var price: Dictionary[int, int] = _price(state, player, port, order.type)
 			port.recruit_order = order.type
-			port.recruit_payment = Cost.take(state.ports_of(player_id, port.id), price)
+			port.recruit_payment = Cost.pay(
+				state.balance, state.ports_of(player_id, port.id), price
+			)
 			if order.type == RECRUIT:
 				player.free_recruits -= int(Barracks.is_recruit_free(player, port))
 			RoadSystem.send(state, port, port.buildings[Barracks.index_in(port)], price)
@@ -170,11 +172,12 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 		coming += int(other.is_recruiting())
 	if count_of(state.soldiers, player_id) + coming >= state.balance.max_soldiers:
 		return full_text(state.balance)
-	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id), _price(state, state.players[player_id], port, order.type)
+	var refusal: String = Cost.refusal(
+		state.balance, state.ports_of(player_id),
+		_price(state, state.players[player_id], port, order.type)
 	)
-	if not lacking.is_empty():
-		return "Il manque %s" % Cost.text(lacking)
+	if not refusal.is_empty():
+		return refusal
 	if exit_of(state, port) == LandNavigation.NOWHERE:
 		return "Pas de place à terre près de cette caserne"
 	return ""

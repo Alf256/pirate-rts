@@ -28,6 +28,9 @@ func show_view(view: PlayerView) -> void:
 	_land_sources.clear()
 	for port: Port in view.own_ports():
 		_land_sources.append(Vector3(port.position.x, port.position.y, _balance.port_vision))
+		var light: Vector3 = UniqueBuilding.light_of(_balance, port)
+		if light.z > 0.0:
+			_land_sources.append(light)
 	for unit: Soldiers in view.soldiers.values():
 		if unit.owner_id == view.player_id and not unit.is_aboard():
 			_land_sources.append(Vector3(unit.position.x, unit.position.y, _balance.soldiers_vision))

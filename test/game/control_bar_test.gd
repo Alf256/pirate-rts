@@ -140,6 +140,39 @@ func test_a_ship_near_its_port_chooses_between_two_modules() -> void:
 	assert_str((_bar.get_node("%ShipPanel/%Modules") as Label).text).is_equal("Grande cale")
 
 
+func test_an_arsenal_offers_to_change_a_module_already_installed() -> void:
+	var ship: Ship = _state.ships[_ships[0]]
+	var port: Port = _state.ports[_port_id]
+	port.stockpile = {Goods.WOOD: 3, Goods.CLOTH: 1}
+	port.add_building(Building.ROYAL_ARSENAL, port.position + Vector2(-20, 0))
+	ship.position = port.position + Vector2(15, 0)
+	ship.level = 1
+	ship.modules = [ShipModule.LARGE_HOLD]
+	_show()
+	_select([_ships[0]])
+	var choice: ModuleChoice = _bar.get_node("%ShipPanel/%ModuleChoice")
+	assert_bool(choice.visible).is_true()
+	assert_int(choice.get_child_count()).is_equal(1)
+	var sails: ActionButton = choice.get_child(0)
+	assert_bool(sails.disabled).is_false()
+	# 1 bois et 1 toile, une ressource de moins.
+	assert_str(sails.tooltip_text).contains("À la place de : Grande cale").contains("Prix : 1 toile")
+	ship.hold.resize(_state.balance.holds_of(ship))
+	ship.hold.fill(Goods.FURS)
+	_show()
+	assert_str(sails.tooltip_text).contains("Décharge")
+
+
+func test_the_price_shows_the_gold_really_paid() -> void:
+	var port: Port = _state.ports[_port_id]
+	port.stockpile = {Goods.GOLD: 5, Goods.WOOD: 1}
+	port.add_building(Building.MINT, port.position + Vector2(-20, 0))
+	var action := BarAction.new()
+	action.ask_price({Goods.WOOD: 3, Goods.STONE: 1}, PlayerView.capture(_state, 1))
+	assert_str(action.refusal).is_empty()
+	assert_str(action.description()).contains("Prix : 1 bois, 2 or").contains("remplace 2 bois, 1 pierre")
+
+
 func test_clicking_the_bar_neither_orders_nor_selects() -> void:
 	_select(_ships)
 	await await_idle_frame()

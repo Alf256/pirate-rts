@@ -1,7 +1,9 @@
 class_name Cost
 extends RefCounted
 ## Prix en ressources, par exemple `{Goods.WOOD: 2}`. Il se paie avec le stock de
-## tous les ports du joueur. Sert aux navires et aux bâtiments.
+## tous les ports du joueur, par `refusal` puis `pay` : l'hôtel des monnaies y compte.
+## `missing` et `take` prennent les ressources telles quelles, pour une recette ou une
+## livraison.
 
 
 ## Un camp ne paie que ce qu'il peut se procurer sans voler.
@@ -44,6 +46,67 @@ static func take(ports: Array[Port], cost: Dictionary[int, int]) -> Dictionary[i
 				share[goods] = share.get(goods, 0) + 1
 				left -= 1
 	return paid
+
+
+## Raison pour laquelle ces ports ne peuvent pas payer, ou vide.
+static func refusal(
+	balance: Balance, ports: Array[Port], price: Dictionary[int, int]
+) -> String:
+	var lacking: Dictionary[int, int] = missing(ports, settled(balance, ports, price))
+	return "" if lacking.is_empty() else "Il manque %s" % text(lacking)
+
+
+## Paie ce prix, comme `take`.
+static func pay(
+	balance: Balance, ports: Array[Port], price: Dictionary[int, int]
+) -> Dictionary[int, Dictionary]:
+	return take(ports, settled(balance, ports, price))
+
+
+## Ce que ces ports versent vraiment pour ce prix : avec un hôtel des monnaies, de l'or y
+## remplace ce qui manque. Le prix reste tel quel si leur or n'y suffit pas.
+static func settled(
+	balance: Balance, ports: Array[Port], price: Dictionary[int, int]
+) -> Dictionary[int, int]:
+	var worth: int = UniqueBuilding.gold_worth(balance, ports)
+	var lacking: Dictionary[int, int] = missing(ports, price)
+	if worth == 0 or lacking.is_empty() or lacking.has(Goods.GOLD):
+		return price
+	var owed: Dictionary[int, int] = price.duplicate()
+	for goods: int in lacking:
+		owed[goods] -= lacking[goods]
+		if owed[goods] == 0:
+			owed.erase(goods)
+	owed[Goods.GOLD] = owed.get(Goods.GOLD, 0) + ceili(units(lacking) / float(worth))
+	return owed if owed[Goods.GOLD] <= available(ports, Goods.GOLD) else price
+
+
+## Combien de fois payer d'un coup un petit prix à payer `needed` fois : une seule, ou
+## autant que 1 or en remplace. 0 si ces ports ne peuvent pas payer.
+static func times_at_once(
+	balance: Balance, ports: Array[Port], price: Dictionary[int, int], needed: int
+) -> int:
+	if not refusal(balance, ports, price).is_empty():
+		return 0
+	if missing(ports, price).is_empty():
+		return 1
+	var times: int = clampi(UniqueBuilding.gold_worth(balance, ports) / units(price), 1, needed)
+	return times if refusal(balance, ports, repeated(price, times)).is_empty() else 1
+
+
+static func repeated(price: Dictionary[int, int], times: int) -> Dictionary[int, int]:
+	var total: Dictionary[int, int] = {}
+	for goods: int in price:
+		total[goods] = price[goods] * times
+	return total
+
+
+## Nombre de ressources de ce prix, toutes sortes confondues.
+static func units(price: Dictionary[int, int]) -> int:
+	var total: int = 0
+	for goods: int in price:
+		total += price[goods]
+	return total
 
 
 ## Rend tout, même si un stock dépasse alors sa limite : rien n'est perdu.

@@ -1,6 +1,7 @@
 class_name ShipModule
 extends RefCounted
-## Équipement choisi pour un navire : un par niveau, définitif, gardé après une capture.
+## Équipement choisi pour un navire : un par niveau, gardé après une capture. Seul un arsenal
+## royal peut en changer.
 ## Son prix et son effet sont dans `Balance`.
 
 enum {
@@ -44,3 +45,21 @@ static func choices(level: int, faction: int) -> Array[int]:
 static func open_choices(ship: Ship, faction: int) -> Array[int]:
 	var slot: int = ship.modules.size() + 1
 	return choices(slot, faction) if slot <= ship.level else ([] as Array[int])
+
+
+## Modules qu'un arsenal royal peut poser à la place d'un autre, déjà sur ce navire.
+static func swaps(ship: Ship, faction: int) -> Array[int]:
+	var found: Array[int] = []
+	for index: int in ship.modules.size():
+		for module: int in choices(index + 1, faction):
+			if module != ship.modules[index]:
+				found.append(module)
+	return found
+
+
+## Place, dans les modules de ce navire, de celui que `module` remplacerait.
+static func replaced_index(ship: Ship, module: int, faction: int) -> int:
+	for index: int in ship.modules.size():
+		if module in choices(index + 1, faction):
+			return index
+	return NONE

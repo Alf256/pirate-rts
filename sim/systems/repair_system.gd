@@ -35,10 +35,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Il faut un port pour réparer"
 	if damaged.any(func(id: int) -> bool: return state.ships[id].repair_credit > MARGIN):
 		return ""
-	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id), state.balance.repair_cost
-	)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	return Cost.refusal(state.balance, state.ports_of(player_id), state.balance.repair_cost)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
@@ -80,11 +77,14 @@ func _repair_for_goods(state: Match, ship: Ship, port: Port, delta: float) -> vo
 	var balance: Balance = state.balance
 	if ship.repair_credit <= MARGIN:
 		var ports: Array[Port] = state.ports_of(ship.owner_id, port.id)
-		if not Cost.missing(ports, balance.repair_cost).is_empty():
+		var times: int = Cost.times_at_once(
+			balance, ports, balance.repair_cost, balance.repairs_needed(ship)
+		)
+		if times == 0:
 			ship.is_repair_ordered = false
 			return
-		Cost.take(ports, balance.repair_cost)
-		ship.repair_credit = balance.repair_hull
+		Cost.pay(balance, ports, Cost.repeated(balance.repair_cost, times))
+		ship.repair_credit = balance.repair_hull * times
 	var before: float = ship.hull
 	_mend(balance, ship, minf(balance.paid_repair_per_second * delta, ship.repair_credit))
 	ship.repair_credit -= ship.hull - before

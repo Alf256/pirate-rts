@@ -16,12 +16,17 @@ static var _material: ShaderMaterial
 ## `model_scale` : échelle à laquelle `model` est affiché.
 static func light(model: Node3D, model_scale: float, width: float = WIDTH) -> void:
 	for mark: Node3D in model.find_children("lantern_*", "Node3D", true, false):
-		var glow := LanternGlow.new()
-		glow.mesh = _shared_quad()
-		glow.scale = Vector3.ONE * width / model_scale
-		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		glow.position = mark.position
-		mark.get_parent().add_child(glow)
+		halo(mark, width / model_scale)
+
+
+## Halo de cette largeur, à la place de ce repère.
+static func halo(mark: Node3D, width: float) -> void:
+	var glow := LanternGlow.new()
+	glow.mesh = _shared_quad()
+	glow.scale = Vector3.ONE * width
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.position = mark.position
+	mark.get_parent().add_child(glow)
 
 
 static func _shared_quad() -> QuadMesh:

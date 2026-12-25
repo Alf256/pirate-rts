@@ -56,6 +56,8 @@ var reload: float = 0.0
 var wounds: float = 0.0
 ## Secondes avant l'arrivée du prochain renfort, déjà payé, ou 0.
 var refill_time_left: float = 0.0
+## Renforts déjà payés, en plus de celui qui arrive.
+var paid_refills: int = 0
 ## Port qu'ils ne peuvent pas prendre, et dont le joueur sait déjà pourquoi, ou 0.
 var refused_port_id: int = 0
 

@@ -7,6 +7,7 @@ enum {
 	FUR_HOUSE, MISSION, TAVERN,
 	MUSKETEERS_HALL, PRESIDIO, HIDEOUT,
 	TRADING_POST,
+	ROYAL_ARSENAL, MINT, WRECKERS_LIGHT,
 }
 
 const NONE: int = -1
@@ -14,11 +15,14 @@ const NONE: int = -1
 const COMMON: Array[int] = [
 	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
 ]
-## Bâtiment qu'un camp est seul à construire. `UniqueBuilding` en donne l'effet.
+## Bâtiments qu'un camp est seul à construire, et ce camp. `UniqueBuilding` en donne l'effet.
 const UNIQUE: Dictionary[int, int] = {
-	Faction.FRENCH: FUR_HOUSE,
-	Faction.SPANISH: MISSION,
-	Faction.PIRATE: TAVERN,
+	FUR_HOUSE: Faction.FRENCH,
+	ROYAL_ARSENAL: Faction.FRENCH,
+	MISSION: Faction.SPANISH,
+	MINT: Faction.SPANISH,
+	TAVERN: Faction.PIRATE,
+	WRECKERS_LIGHT: Faction.PIRATE,
 }
 ## Caserne de chaque camp, une par port. `Barracks` en donne l'effet.
 const BARRACKS: Dictionary[int, int] = {
@@ -49,6 +53,9 @@ const NAMES: Dictionary[int, String] = {
 	PRESIDIO: "Presidio",
 	HIDEOUT: "Repaire",
 	TRADING_POST: "Comptoir commercial",
+	ROYAL_ARSENAL: "Arsenal royal",
+	MINT: "Hôtel des monnaies",
+	WRECKERS_LIGHT: "Phare des naufrageurs",
 }
 
 
@@ -64,9 +71,9 @@ static func is_supplied(building: int) -> bool:
 ## Camp dont ce bâtiment a l'allure : un bâtiment unique ou une caserne pris gardent celle
 ## de leur camp.
 static func style_of(building: int, faction: int) -> int:
-	var owners: Dictionary[int, int] = BARRACKS if is_barracks(building) else UNIQUE
-	var builder: Variant = owners.find_key(building)
-	return faction if builder == null else builder as int
+	if is_barracks(building):
+		return BARRACKS.find_key(building)
+	return UNIQUE.get(building, faction)
 
 
 ## Tout ce que ce camp peut construire.
@@ -76,6 +83,7 @@ static func of_faction(faction: int) -> Array[int]:
 		buildings.append(TRADING_POST)
 	if BARRACKS.has(faction):
 		buildings.append(BARRACKS[faction])
-	if UNIQUE.has(faction):
-		buildings.append(UNIQUE[faction])
+	for building: int in UNIQUE:
+		if UNIQUE[building] == faction:
+			buildings.append(building)
 	return buildings

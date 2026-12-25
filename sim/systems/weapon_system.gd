@@ -38,14 +38,16 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var ports: Array[Port] = state.ports_of(player_id)
 	if Barracks.port_near(state.balance, soldiers, ports) == null:
 		return "Ces soldats doivent être près d'une de vos casernes"
-	var lacking: Dictionary[int, int] = Cost.missing(ports, state.balance.weapon_cost[weapon])
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	return Cost.refusal(state.balance, ports, state.balance.weapon_cost[weapon])
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var soldiers: Soldiers = state.soldiers[order.target_id]
 	var port: Port = Barracks.port_near(state.balance, soldiers, state.ports_of(player_id))
 	soldiers.weapon = ORDERS.find_key(order.type)
-	Cost.take(state.ports_of(player_id, port.id), state.balance.weapon_cost[soldiers.weapon])
+	Cost.pay(
+		state.balance, state.ports_of(player_id, port.id),
+		state.balance.weapon_cost[soldiers.weapon]
+	)
 	# Le temps de la prendre en main : changer ne fait pas tirer plus tôt.
 	soldiers.reload = maxf(soldiers.reload, state.balance.soldiers_reload_time_of(soldiers))

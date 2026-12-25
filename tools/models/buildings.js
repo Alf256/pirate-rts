@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import { royalArsenal } from './arsenal.js';
 import { Builder, grid } from './builder.js';
 import { countingHouse } from './counting_house.js';
 import { house, porch, STYLES } from './houses.js';
 import { landmarks } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
+import { mint } from './mint.js';
 import { GROUND, quay, SCALE } from './ports.js';
 import {
   anchor, banner, barrel, cannonballs, cart, coil, crate, lampPost, planksPile, pot, sacks, shrub,
@@ -13,6 +15,7 @@ import { scan } from './scans.js';
 import { gable } from './shared.js';
 import { tower } from './towers.js';
 import { slipway, SLIP } from './slipways.js';
+import { wreckersLight } from './wreckers_light.js';
 import { cask, fence, laundry, vegetables, woodpile } from './yards.js';
 
 /** Bâtiments ajoutés à côté d'un port. +X regarde la mer, comme lui. */
@@ -61,6 +64,12 @@ const HALLS = {
   tavern: {
     deck: [5.4, 3.9], x: -1.2, z: 0, plan: { w: 3.1, d: 2.1, storeys: 2, chimney: true },
   },
+  royal_arsenal: {
+    deck: [5.6, 4.3], x: -1.6, z: 0, plan: { w: 4, d: 1.7, storeys: 1, tall: 1.5, hasDoor: false, chimney: false },
+  },
+  mint: {
+    deck: [5.6, 4.4], x: -1.3, z: 0, plan: { w: 3.1, d: 2.6, storeys: 1, tall: 2, roof: 'flat', hasDoor: false, isPlain: true, chimney: false },
+  },
 };
 
 export const HALL_KINDS = Object.keys(HALLS);
@@ -73,7 +82,9 @@ export function hallOf(kind, { faction }) {
 }
 
 /** Plates-formes des bâtiments sans corps de logis. */
-export const DECKS = { shipyard: [7, 3.8], tower: [3.9, 3.9], powder_mill: [5.4, 3.9] };
+export const DECKS = {
+  shipyard: [7, 3.8], tower: [3.9, 3.9], powder_mill: [5.4, 3.9], wreckers_light: [5, 4.1],
+};
 
 /** Dessine dans le repère du corps de logis : sa porte vers la mer s'il est sur une plate-forme. */
 export function atHall(b, { deck, x, z, turn }, draw) {
@@ -330,8 +341,12 @@ const KINDS = { warehouse, shipyard, tower: watchtower, cottage, manor,
   distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill, trading_post: tradingPost,
 };
 
-/** Bâtiment que cette civilisation est seule à construire. */
-export const LANDMARKS = { french: 'fur_house', spanish: 'mission', pirate: 'tavern' };
+/** Bâtiments que chaque civilisation est seule à construire. */
+export const LANDMARKS = {
+  french: ['fur_house', 'royal_arsenal'], spanish: ['mission', 'mint'], pirate: ['tavern', 'wreckers_light'],
+};
+
+const COMPLETE = { ...landmarks, royal_arsenal: royalArsenal, mint, wreckers_light: wreckersLight };
 
 export const buildings = {
   ...Object.fromEntries(
@@ -344,13 +359,14 @@ export const buildings = {
       },
     ])),
   ),
-  ...Object.fromEntries(Object.entries(LANDMARKS).map(([faction, kind]) => [
+  ...Object.fromEntries(Object.entries(LANDMARKS).flatMap(([faction, kinds]) => kinds.map((kind) => [
     `building_${kind}_${faction}`,
     () => {
-      const b = new Builder();
-      hallBuilding(b, kind, STYLES[faction]);
-      landmarks[kind](b, STYLES[faction], hallOf(kind, STYLES[faction]));
+      const [b, style] = [new Builder(), STYLES[faction]];
+      if (HALLS[kind]) hallBuilding(b, kind, style);
+      else platform(b, style, ...DECKS[kind]);
+      COMPLETE[kind](b, style, HALLS[kind] && hallOf(kind, style));
       return b.build(SCALE);
     },
-  ])),
+  ]))),
 };

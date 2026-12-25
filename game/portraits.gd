@@ -120,6 +120,15 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.TAVERN: {
 		Faction.PIRATE: preload("res://assets/hud/actions/tavern_pirate.png"),
 	},
+	Building.ROYAL_ARSENAL: {
+		Faction.FRENCH: preload("res://assets/hud/actions/royal_arsenal_french.png"),
+	},
+	Building.MINT: {
+		Faction.SPANISH: preload("res://assets/hud/actions/mint_spanish.png"),
+	},
+	Building.WRECKERS_LIGHT: {
+		Faction.PIRATE: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
+	},
 	Building.MUSKETEERS_HALL: {Faction.FRENCH: preload("res://assets/hud/portraits/soldiers_french.jpg")},
 	Building.PRESIDIO: {Faction.SPANISH: preload("res://assets/hud/portraits/soldiers_spanish.jpg")},
 	Building.HIDEOUT: {Faction.PIRATE: preload("res://assets/hud/portraits/soldiers_pirate.jpg")},

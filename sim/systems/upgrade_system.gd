@@ -41,17 +41,14 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Niveau maximum atteint"
 	if is_under_way(state.settlers_of(port), place):
 		return "Des colons y travaillent déjà"
-	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id), _cost(state, port, place)
-	)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	return Cost.refusal(state.balance, state.ports_of(player_id), _cost(state, port, place))
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var settlers: Settlers = state.settlers[order.target_id]
 	var port: Port = state.ports[settlers.port_id]
 	var place: Vector2 = _place(port, order)
-	Cost.take(state.ports_of(player_id, port.id), _cost(state, port, place))
+	Cost.pay(state.balance, state.ports_of(player_id, port.id), _cost(state, port, place))
 	settlers.is_upgrading = true
 	settlers.building_place = place
 	settlers.building_time_left = state.balance.upgrade_time[_level(port, place) - 1]

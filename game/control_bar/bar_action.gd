@@ -10,6 +10,8 @@ var level: int = 0
 var icon: Texture2D
 var effect: String
 var price: Dictionary[int, int] = {}
+## Ce que l'or remplace dans ce prix, grâce à un hôtel des monnaies.
+var replaced: Dictionary[int, int] = {}
 ## Ce qui manque pour payer.
 var lacking: Dictionary[int, int] = {}
 ## Remplace le prix, par exemple « construit ».
@@ -33,8 +35,15 @@ static func create(
 
 ## Fixe le prix, et refuse l'action si les ports du joueur ne peuvent pas payer.
 func ask_price(cost: Dictionary[int, int], view: PlayerView) -> void:
-	price = Cost.for_faction(cost, view.players[view.player_id].faction)
-	lacking = Cost.missing(view.own_ports(), price)
+	var ports: Array[Port] = view.own_ports()
+	var full_price: Dictionary[int, int] = Cost.for_faction(
+		cost, view.players[view.player_id].faction
+	)
+	price = Cost.settled(view.balance(), ports, full_price)
+	replaced = Cost.missing(ports, full_price) if price != full_price else (
+		{} as Dictionary[int, int]
+	)
+	lacking = Cost.missing(ports, price)
 	if not lacking.is_empty():
 		refusal = "Il manque %s" % Cost.text(lacking)
 
@@ -44,6 +53,8 @@ func description() -> String:
 	var lines: PackedStringArray = [full_title, effect]
 	if not price.is_empty():
 		lines.append("Prix : %s" % Cost.text(price))
+	if not replaced.is_empty():
+		lines.append("L'or remplace %s" % Cost.text(replaced))
 	if not refusal.is_empty():
 		lines.append(refusal)
 	return "\n".join(lines)
