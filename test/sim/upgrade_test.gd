@@ -150,6 +150,15 @@ func test_one_port_can_store_the_price_of_every_level() -> void:
 			assert_bool(cost.has(Goods.WOOD)).is_true()
 
 
+func test_a_trial_match_divides_the_work_time() -> void:
+	var trial: Balance = Balance.trial()
+	for step: int in 2:
+		assert_float(trial.upgrade_time[step]).is_equal_approx(_balance.upgrade_time[step] / 3.0, 0.01)
+	assert_float(trial.shipyard_build_time[2]).is_equal_approx(
+		_balance.shipyard_build_time[2] / 3.0, 0.01
+	)
+
+
 func test_impossible_upgrades_are_refused() -> void:
 	assert_str(_upgrade(FRENCH_ID, PLACE)).contains("pas de bâtiment")
 	_state_port(FRENCH_ID).add_building(Building.TOWER, PLACE)

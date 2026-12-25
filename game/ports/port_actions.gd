@@ -168,10 +168,11 @@ func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> B
 	)
 	if level >= Balance.MAX_LEVEL:
 		action.effect = _describe_level(building, level)
-		action.note = "niv. %d" % level
+		action.level = level
+		action.note = "maximum"
 		action.refusal = "Niveau maximum"
 		return action
-	action.title = "%s niv. %d" % [title, level + 1]
+	action.level = level + 1
 	action.effect = "%s\nAujourd'hui : %s\nTravail des colons : %s" % [
 		_describe_level(building, level + 1),
 		_describe_level(building, level).to_lower(),

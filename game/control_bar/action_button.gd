@@ -11,6 +11,7 @@ var _action: BarAction
 
 @onready var _caption: Label = $Content/Caption
 @onready var _icon: TextureRect = $Content/Icon
+@onready var _level: Label = $Content/Icon/Level
 @onready var _price: GoodsCounts = $Content/Price
 @onready var _note: Label = $Content/Note
 
@@ -28,6 +29,8 @@ func show_action(action: BarAction) -> void:
 	disabled = not action.refusal.is_empty()
 	tooltip_text = action.description()
 	_caption.text = action.title
+	_level.visible = action.level > 0
+	_level.text = "Niv. %d" % action.level
 	_icon.texture = action.icon
 	_icon.modulate = REFUSED if disabled else Color.WHITE
 	_note.visible = not action.note.is_empty()

@@ -5,6 +5,8 @@ extends RefCounted
 
 var key: StringName
 var title: String
+## Niveau visé, écrit dans un coin de l'image, ou 0.
+var level: int = 0
 var icon: Texture2D
 var effect: String
 var price: Dictionary[int, int] = {}
@@ -38,7 +40,8 @@ func ask_price(cost: Dictionary[int, int], view: PlayerView) -> void:
 
 
 func description() -> String:
-	var lines: PackedStringArray = [title, effect]
+	var full_title: String = title if level == 0 else "%s niv. %d" % [title, level]
+	var lines: PackedStringArray = [full_title, effect]
 	if not price.is_empty():
 		lines.append("Prix : %s" % Cost.text(price))
 	if not refusal.is_empty():
