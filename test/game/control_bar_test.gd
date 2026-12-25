@@ -105,7 +105,9 @@ func test_clicking_the_bar_neither_orders_nor_selects() -> void:
 
 
 func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
-	_state.ports[_port_id].stockpile = {Goods.WOOD: 9, Goods.GOLD: 9, Goods.FURS: 9}
+	_state.ports[_port_id].stockpile = {
+		Goods.WOOD: 9, Goods.STONE: 9, Goods.GOLD: 9, Goods.FURS: 9,
+	}
 	var second := Settlers.new()
 	second.id = 90
 	second.owner_id = PLAYER_ID

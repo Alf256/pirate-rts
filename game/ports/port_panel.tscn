@@ -36,10 +36,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 
-[node name="Stock" type="HBoxContainer" parent="."]
+[node name="Stock" type="GridContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 2
+columns = 5
 script = ExtResource("2")
 icon_size = 19.0
 font_size = 12

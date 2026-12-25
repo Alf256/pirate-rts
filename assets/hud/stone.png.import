@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hvsrnk2vedv5"
-path="res://.godot/imported/deposit_rum_0.png-768829492c5caf55b1bd669c8a719972.ctex"
+uid="uid://tfpmf32gbkvi"
+path="res://.godot/imported/stone.png-e1ed25ab7593084e02b288c27a6db341.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "e8b2ac7a27bc72ab0c5276bf982c26b1"
 }
 
 [deps]
 
-source_file="res://assets/models/deposit_rum_0.png"
-dest_files=["res://.godot/imported/deposit_rum_0.png-768829492c5caf55b1bd669c8a719972.ctex"]
+source_file="res://assets/hud/stone.png"
+dest_files=["res://.godot/imported/stone.png-e1ed25ab7593084e02b288c27a6db341.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

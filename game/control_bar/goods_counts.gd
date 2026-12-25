@@ -1,6 +1,7 @@
 class_name GoodsCounts
-extends HBoxContainer
-## Une icône et une quantité par ressource, côte à côte dans l'interface.
+extends GridContainer
+## Une icône et une quantité par ressource, dans l'interface. `columns` : combien par
+## ligne.
 
 const WARNING: Color = Color(1.0, 0.45, 0.36)
 

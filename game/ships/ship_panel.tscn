@@ -62,9 +62,11 @@ show_percentage = false
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Hold" type="HBoxContainer" parent="Details/Texts/HoldLine"]
+[node name="Hold" type="GridContainer" parent="Details/Texts/HoldLine"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/v_separation = 0
+columns = 4
 script = ExtResource("3")
 icon_size = 18.0
 font_size = 12
