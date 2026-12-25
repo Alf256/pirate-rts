@@ -171,6 +171,12 @@ var ship_coast_clearance: float = 11.0  # Repère : distance gardée avec les c�
 var formation_spacing: float = 18.0  # Repère : écart entre navires d'un groupe
 var loaded_speed_factor: float = 0.75
 var ship_vision: float = 130.0  # Repère
+## Trace d'un navire vide, puis d'un navire chargé : durée en secondes et largeur.
+var wake_empty_duration: float = 20.0
+var wake_loaded_duration: float = 60.0
+var wake_empty_width: float = 4.0  # Repère
+var wake_loaded_width: float = 8.0  # Repère
+var wake_piece_length: float = 16.0  # Repère
 var ship_name_max_length: int = 20
 
 # Expérience des navires : un point par export, naufrage ou abordage réussi.
@@ -205,11 +211,30 @@ var voyage_time: float = 60.0
 var europe_edge_width: float = 54.0  # Repère : largeur de la bande de départ
 
 # Tempêtes
-var storm_count: int = 2  # Repère
-var storm_radius: float = 110.0  # Repère
+var storm_count: int = 2  # Repère : au plus à la fois
+## Distance que le contour ne dépasse jamais, et part de ce rayon à la naissance.
+var storm_radius: float = 135.0  # Repère
+var storm_birth_size: float = 0.3  # Repère
 var storm_speed_factor: float = 0.5  # Repère
 var storm_speed: float = 6.5  # Repère : plus lente qu'un navire, qui peut l'éviter
-var storm_duration: float = 90.0  # Repère
+## Changement de cap le plus rapide, en radians par seconde.
+var storm_turn: float = 0.03  # Repère
+var storm_duration: float = 120.0  # Repère
+## Parts de la durée passées à se former et à se dissiper.
+var storm_forming_share: float = 0.25  # Repère
+var storm_fading_share: float = 0.3  # Repère
+## Calme entre deux gros temps, et attente la plus longue entre deux tempêtes d'un même gros temps.
+var storm_calm_min: float = 20.0  # Repère
+var storm_calm_max: float = 45.0  # Repère
+var storm_gap_max: float = 40.0  # Repère
+
+
+func wake_duration(is_wide: bool) -> float:
+	return wake_loaded_duration if is_wide else wake_empty_duration
+
+
+func wake_width(is_wide: bool) -> float:
+	return wake_loaded_width if is_wide else wake_empty_width
 
 
 static func trial() -> Balance:
@@ -228,6 +253,9 @@ static func trial() -> Balance:
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
+	balance.storm_calm_min /= TRIAL_SPEED
+	balance.storm_calm_max /= TRIAL_SPEED
+	balance.storm_gap_max /= TRIAL_SPEED
 	balance.max_stockpile = TRIAL_MAX_STOCKPILE
 	balance.starting_reserve = TRIAL_RESERVE
 	balance.starting_clearing = TRIAL_CLEARING

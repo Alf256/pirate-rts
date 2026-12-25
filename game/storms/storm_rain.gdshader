@@ -3,6 +3,8 @@ render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, fog_dis
 // Rideau de pluie au-dessus des navires. Les gouttes tombent selon l'écran, poussées
 // par le vent, et gardent leur taille quand on zoome.
 
+#include "res://game/storms/storm_shape.gdshaderinc"
+
 uniform sampler2D rain : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 color : source_color = vec3(0.76, 0.84, 0.92);
@@ -17,7 +19,7 @@ void vertex() {
 }
 
 void fragment() {
-	float away = length(place);
+	float away = length(unbent(place));
 	vec2 screen = FRAGCOORD.xy / VIEWPORT_SIZE.y;
 	screen.x += screen.y * slant;
 	float near_drops = texture(rain, vec2(screen.x * 2.6, screen.y * 1.7 - TIME * 2.6)).r;

@@ -11,6 +11,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Île | `Island` | Terre que les navires contournent ; les côtes du continent en font partie |
 | Carte des côtes | `ShoreMap` | Distance à la côte lue par l'affichage de la mer ; sans effet sur les règles |
 | Sillage | `Wake` | Écume autour et derrière un navire ; sans effet sur les règles |
+| Trace, sillage qu'on peut suivre | `WakeTrail` | Morceau de sillage qui reste sur l'eau, vu seulement à portée de vue |
 | Navigation | `Navigation` | Dit où un navire peut aller et par quel chemin |
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
@@ -55,6 +56,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
+| Force d'une tempête | `strength` | De 0 à 1 : elle fixe la taille et le ralentissement |
+| Contour d'une tempête | `lobes`, `reach`, `outline` | Forme exacte de la zone, qui change avec le temps |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Tir large | `WideShot` | Attaque immédiate d'un flanc, qui touche tous les ennemis proches de ce côté |
 | Tir long | `LongShot` | Attaque chargée puis visée par le joueur ; ses boulets volent et peuvent être esquivés |

@@ -3,6 +3,8 @@ render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, fog_dis
 // Deux bancs de nuages d'orage qui glissent l'un sur l'autre, au-dessus des navires.
 // Ils s'ouvrent devant chaque navire visible et quand on regarde de près.
 
+#include "res://game/storms/storm_shape.gdshaderinc"
+
 const int MOST_SHIPS = 32;
 
 // Rouge et bleu : opacité des deux bancs ; vert et alpha : lumière qu'ils reçoivent.
@@ -42,7 +44,7 @@ float gap_to(vec2 ship) {
 
 void fragment() {
 	float angle = sin(seed * 2.4) * 0.42;
-	vec2 at = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle))) * place;
+	vec2 at = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle))) * unbent(place);
 	vec2 wind = vec2(0.78, -0.62);
 	// Un souffle large seulement : un bruit fin déchirerait les contours.
 	vec2 flow = textureLod(noise, at * 0.35 + seed + wind * TIME * 0.011, 4.0).rg - 0.5;

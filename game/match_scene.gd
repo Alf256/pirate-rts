@@ -24,6 +24,7 @@ var _camera_placed: bool = false
 @onready var _voyage_markers: VoyageMarkers = $VoyageMarkers
 @onready var _score: ScorePanel = $Interface/ScorePanel
 @onready var _combat: CombatDisplay = $CombatDisplay
+@onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
 @onready var _attacks: AttackInput = $AttackInput
 @onready var _storms: StormDisplay = $StormDisplay
@@ -109,6 +110,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_score.show_view(view)
 	_voyages.show_view(view)
 	_voyage_markers.show_view(view)
+	_wake_trails.show_view(view)
 	_storms.show_view(view)
 	_fog.show_view(view)
 	_settlers_selection.show_view(view)
