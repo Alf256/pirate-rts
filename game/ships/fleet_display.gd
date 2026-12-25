@@ -52,5 +52,19 @@ func show_view(view: PlayerView) -> void:
 		_nodes[ship.id].show_gale(StormWind.strength_at(view.storms.values(), ship.position))
 
 
+func show_event(event: MatchEvent) -> void:
+	var direction: Vector2
+	match event.type:
+		WideShotSystem.FIRED:
+			direction = event.data["flank"]
+		LongShotSystem.FIRED:
+			direction = event.data["direction"]
+		_:
+			return
+	var node: ShipNode = node_for(event.data["ship_id"] as int)
+	if node != null:
+		node.show_broadside(direction)
+
+
 func node_for(ship_id: int) -> ShipNode:
 	return _nodes.get(ship_id)

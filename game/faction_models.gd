@@ -163,6 +163,13 @@ const SETTLERS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/settlers_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/settlers_pirate.glb"),
 }
+## Trois dessins de marins par camp, un maillage chacun.
+const SAILORS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/sailors_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/sailors_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/sailors_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/sailors_pirate.glb"),
+}
 ## Groupes de six soldats, un maillage par soldat.
 const SOLDIERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/soldiers_english.glb"),
@@ -236,6 +243,7 @@ const MATERIALS: Dictionary[String, Material] = {
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
 	"people": preload("res://assets/models/people.tres"),
+	"sailors": preload("res://assets/models/sailors.tres"),
 	"soldiers": preload("res://assets/models/soldiers.tres"),
 }
 

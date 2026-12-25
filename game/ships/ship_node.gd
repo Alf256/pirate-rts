@@ -23,17 +23,27 @@ const GALE_SWING: float = 4.2
 const GALE_BEAT: float = 1.7
 ## Part de l'écart de vent rattrapée en une seconde.
 const GALE_EASE: float = 1.2
+## Vent à partir duquel l'équipage se bat contre la tempête, et vitesse sous laquelle il
+## se croit à l'arrêt.
+const CREW_GALE: float = 0.3
+const CREW_STILL: float = 0.4
+## Les marins restent aux canons ce temps après une bordée, en secondes.
+const CREW_FIGHT: float = 14.0
 
 var _samples: Array[Sample] = []
 var _goods := GoodsIcon.new(16.0, 4.0)
 var _model: Node3D
 var _fittings: ShipFittings
+var _crew: ShipCrew
 var _shown_time: float = 0.0
 ## Avancée du balancement. Le départ au hasard évite que deux navires se balancent ensemble.
 var _swing: float = randf() * TAU
 ## Force du vent de tempête, de 0 à 1, et celle que le navire rejoint en douceur.
 var _gale: float = 0.0
 var _wanted_gale: float = 0.0
+var _speed: float = 0.0
+## Temps que l'équipage passera encore aux canons.
+var _fight_left: float = 0.0
 
 @onready var _wake: Wake = $Wake
 @onready var _cargo: Node3D = $Cargo
@@ -71,10 +81,22 @@ func set_look(type: int, faction: int) -> void:
 	NightLamp.hang(_model)
 	_fittings = ShipFittings.create(type, faction)
 	_model.add_child(_fittings)
+	_crew = ShipCrew.board(_model, type, faction)
 
 
 func show_modules(modules: Array[int]) -> void:
 	_fittings.show_modules(modules)
+
+
+## Une bordée part de ce côté : l'équipage court aux canons.
+func show_broadside(direction: Vector2) -> void:
+	_fight_left = CREW_FIGHT
+	var facing: float = _samples[-1].heading
+	_crew.show_duty(ShipCrew.Duty.FIGHT, Vector2.from_angle(facing).cross(direction) < 0.0)
+
+
+func crew() -> ShipCrew:
+	return _crew
 
 
 func show_name(ship_name: String) -> void:
@@ -153,18 +175,35 @@ func show_at(time: float) -> void:
 	_swing += elapsed * BEAT * lerpf(1.0, GALE_BEAT, _gale)
 	var from: Sample = _samples[0]
 	if _samples.size() == 1 or time <= from.time:
+		_speed = 0.0
+		_command(elapsed)
 		_show(from.position, from.heading)
 		_wake.follow(0.0, 0.0, elapsed)
 		return
 	var to: Sample = _samples[1]
 	var span: float = to.time - from.time
+	_speed = from.position.distance_to(to.position) / span
+	_command(elapsed)
 	_wake.follow(
-		from.position.distance_to(to.position) / span,
+		_speed,
 		angle_difference(from.heading, to.heading) / span,
 		elapsed
 	)
 	var weight: float = inverse_lerp(from.time, to.time, time)
 	_show(from.position.lerp(to.position, weight), lerp_angle(from.heading, to.heading, weight))
+
+
+## Donne à l'équipage le service du moment.
+func _command(elapsed: float) -> void:
+	_fight_left -= elapsed
+	if _crew == null or _fight_left > 0.0:
+		return
+	if _gale > CREW_GALE:
+		_crew.show_duty(ShipCrew.Duty.STORM)
+	elif _speed < CREW_STILL:
+		_crew.show_duty(ShipCrew.Duty.RESTING)
+	else:
+		_crew.show_duty(ShipCrew.Duty.SAILING)
 
 
 func _show(map_position: Vector2, heading: float) -> void:

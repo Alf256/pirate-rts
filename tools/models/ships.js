@@ -3,9 +3,9 @@ import { Builder, clothRegion, fitUv, grid, moveHolds, pennantRegion } from './b
 import {
   keepPieces, lighten, loadShip, readySimplifier, sheet, thicken, toGeometry,
 } from './historic.js';
-import { person } from './people.js';
+import { Deck, Solid } from './decks.js';
 import {
-  anchor, barrel, cannonballs, coil, crate, lantern, sacks,
+  anchor, barrel, cannon, cannonballs, coil, crate, helmWheel, lantern, sacks,
 } from './props.js';
 
 /**
@@ -17,6 +17,8 @@ import {
 /** Longueur commune des modèles exportés, beaupré compris. */
 const LENGTH = 12.6;
 const WHOLE = [0, 0, 1, 1];
+/** Dans l'image du gréement, les cordages sont à gauche de cette colonne, les mâts à droite. */
+const ROPE_COLUMN = 0.085;
 
 /** Une vergue : ses deux bouts, de bâbord à tribord. */
 const yard = (x, y, half, brace = 0, z = 0) => [[x - brace, y, z - half], [x + brace, y, z + half]];
@@ -50,9 +52,11 @@ const PLANS = {
     bower: [10.6, 4.6],
     guns: [[-5.55, 3.7], [-3.1, 3.47], [-1.1, 3.25], [1.4, 3.13], [3.87, 3.1], [6.4, 3.13], [8.7, 3.3],
       [-4.45, 2.2], [-2.1, 1.98], [0.3, 1.9], [2.7, 1.9], [5.2, 1.95], [7.5, 2.1]],
-    crew: [[-10.6, 0.9, 0.4], [-7, -1.2, 1.8], [-6.2, 1.1, 0], [-3.4, -1.5, -1.4], [-2.4, 1.4, 2.6],
-      [2.6, 1.9, 1.5], [3.4, -2, -1.2], [5.6, 0.4, 3], [7.2, -1.4, 0.4], [9.2, 1.1, 0]],
-    lantern: [-13.2, 11.2, 0],
+    crew: [[-10.6, 0.9], [-7, -1.2], [-3.4, -1.5], [2.6, 1.9], [3.4, -2], [7.2, -1.4], [9.2, 1.1]],
+    scale: 1,
+    helm: [-7.6, 0],
+    deckGuns: [-0.2, 6.4],
+    lanterns: { stern: null, sides: [-9, 7.4] },
   },
   // Frégate : longue et basse, trois mâts à trois étages de voiles.
   frigate: {
@@ -82,8 +86,11 @@ const PLANS = {
     bower: [11.8, 4.6],
     guns: [[-11.66, 4.17], [-8.85, 3.85], [-5.97, 3.63], [-3.1, 3.44], [-0.22, 3.41], [2.4, 3.39], [4.9, 3.36],
       [7.43, 3.36], [10, 3.44], [-10.34, 2.29], [-1.64, 1.75], [6.19, 1.78]],
-    crew: [[-15, 1.2, 0.4], [-13.4, -1.4, 1.8], [-9.6, 1.6, 0], [-7, -1.9, -1.4], [-4.6, 1.5, 2.6],
-      [1.6, 2.4, 1.5], [2.6, -2.5, -1.2], [6.8, -1.8, 3], [10.8, 1.5, 0.4], [11.6, -1.3, 0]],
+    crew: [[-15, 1.2], [-9.6, 1.6], [-4.6, 1.5], [1.6, 2.4], [2.6, -2.5], [6.8, -1.8], [10.8, 1.5]],
+    scale: 1,
+    helm: [-10.35, 0],
+    deckGuns: [-7, 5.6],
+    lanterns: { stern: null, sides: [-12, 8.6] },
   },
   // Brigantin : petit, deux mâts, une grande voile à l'arrière du second.
   brig: {
@@ -94,8 +101,6 @@ const PLANS = {
     size: [-10, 13.75],
     middle: -0.3,
     gun: 0.75,
-    person: 1.42,
-    prop: 1.15,
     water: -0.25,
     share: 1,
     rope: 0.012,
@@ -112,8 +117,12 @@ const PLANS = {
     staff: [-9.95, 9.45],
     bower: [7, 2.6],
     guns: [[-5.8, 1.75], [-4.2, 1.5], [-2.6, 1.32], [-1, 1.25], [0.7, 1.22], [2.4, 1.22], [4.1, 1.3], [5.6, 1.5]],
-    crew: [[-7.4, 0.8, 0.4], [-5.4, -0.9, 1.8], [-3.6, 1, 0], [-2.2, -1.1, -1.4], [1.6, 1.5, 2.6],
-      [2.4, -1.5, 1.5], [3.4, 0.4, -1.2], [5.4, -0.9, 3]],
+    crew: [[-8.8, 0], [-7.2, 0.8], [-6.6, -0.9], [-3.6, 1], [1.6, 1.5], [2.4, -1.5], [5.4, -0.9]],
+    scale: 0.72,
+    helm: [-7.4, 0],
+    deckGuns: [-4.6, 3.2],
+    gear: 3,
+    lanterns: { stern: null, sides: [-6.6, 5.2] },
   },
 };
 
@@ -225,73 +234,114 @@ function sized(b, [x, y, z], turn, size, draw) {
   });
 }
 
-const onDeck = (hull, x, z) => [x, probe(hull, [x, 9.5, z], [0, -1, 0]).y, z];
+/** Tourne ce qui regarde vers +X vers bâbord (-1) ou tribord (1). */
+const outward = (side) => (-side * Math.PI) / 2;
 
-function addCrew(b, faction, hull, { crew }, height) {
-  crew.forEach(([x, z, turn], i) => {
-    sized(b, onDeck(hull, x, z), turn, height, () => person(b, faction, i, { isSimple: true }));
-  });
-}
-
-/** Gabiers debout sur les basses vergues, tournés vers l'avant. */
-function addTopmen(b, faction, { yards }, height) {
-  [[yards.main, 0.28], [yards.main, 0.74], [yards.fore, 0.7]].forEach(([[a, c], along], i) => {
-    const place = a.map((value, k) => value + (c[k] - value) * along);
-    place[0] -= 0.25;
-    sized(b, place, i % 2 ? 0.5 : -0.4, height, () => person(b, faction, i + 3, { isSimple: true }));
-  });
-}
-
-/** Places plates et libres du pont, loin les unes des autres et de l'équipage. */
-function freeDeck(hull, { size: [stern, bow], crew }, count, room) {
-  const down = (x, z) => {
-    const ray = new THREE.Raycaster(new THREE.Vector3(x, 9.5, z), new THREE.Vector3(0, -1, 0));
-    return ray.intersectObject(hull)[0]?.point.y ?? -Infinity;
-  };
-  const places = [];
-  for (let x = stern + 3; x < bow - 9; x += 0.4) {
-    for (let z = -3; z <= 3; z += 0.3) {
-      const y = down(x, z);
-      const around = [[0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55]].map(([a, c]) => down(x + a, z + c));
-      if (around.every((other) => Math.abs(other - y) < 0.12)) places.push([x, y, z]);
+/** Canons sur affût le long du bord. Rend leurs places. */
+function addDeckGuns(b, deck, { deckGuns: [from, to] }, size) {
+  const guns = [];
+  for (const side of [-1, 1]) {
+    for (const [x, y, z] of deck.railPoints(side, 2.7, [from, to])) {
+      const inside = z + side * (deck.rail([x, y, z], side) - 0.95 * size);
+      sized(b, [x, y, inside], outward(side), 1.7 * size, () => cannon(b, 0, 0, 0));
+      guns.push({ side, x, y, z: inside });
     }
   }
-  const taken = crew.map(([x, z]) => [x, z]);
-  const chosen = [];
-  const gap = ([x, , z]) => Math.min(...taken.map(([a, c]) => Math.hypot(x - a, z - c)));
-  while (chosen.length < count) {
-    const best = places.reduce((a, c) => (gap(c) > gap(a) ? c : a), places[0]);
-    if (!best || gap(best) < room) break;
-    chosen.push(best);
-    taken.push([best[0], best[2]]);
-  }
-  return chosen;
+  return guns;
 }
 
-/** Ce qui encombre un pont en mer : vivres, cordages et boulets. */
-function addGear(b, faction, hull, plan, size, height) {
+/** Places plates et libres du pont, loin les unes des autres et de `taken`. */
+function freeDeck(deck, count, taken) {
+  const others = taken.map(([x, z]) => [x, z]);
+  const gap = ([x, , z]) => Math.min(...others.map(([a, c]) => Math.hypot(x - a, z - c)));
+  return Array.from({ length: count }, () => {
+    const best = deck.points.reduce((a, c) => (gap(c) > gap(a) ? c : a));
+    others.push([best[0], best[2]]);
+    return best;
+  });
+}
+
+/** Ce qui encombre un pont en mer : vivres, cordages et boulets. Rend les places prises. */
+function addGear(b, deck, { gear: count = 6 }, size, taken) {
   const kinds = [
     () => { barrel(b, 0, 0, 0); barrel(b, 0.34, 0, 0.12, 0.85); },
     () => coil(b, 0, 0, 0, 1.4),
-    () => person(b, faction, 11, { isSimple: true }),
     () => crate(b, 0, 0, 0, 0.42, 0.3),
     () => cannonballs(b, 0, 0, 0),
-    () => person(b, faction, 12, { isSimple: true }),
     () => sacks(b, -0.15, 0, -0.15),
     () => coil(b, 0, 0, 0, 1.2),
-    () => barrel(b, 0, 0, 0),
-    () => person(b, faction, 13, { isSimple: true }),
   ];
-  const isPerson = (index) => index === 2 || index === 5 || index === 9;
-  freeDeck(hull, plan, 14, 0.9).forEach((place, i) => {
-    const kind = i % kinds.length;
-    sized(b, place, i * 2.1, isPerson(kind) ? height : size, kinds[kind]);
+  return freeDeck(deck, count, taken).map((place, i) => {
+    sized(b, place, i * 2.1, size, kinds[i]);
+    return [place[0], place[2], 0.28 * size];
   });
-  // Une ancre pend à chaque bossoir.
-  const [x, y] = plan.bower;
+}
+
+/** Une ancre pend à chaque bossoir. */
+function addAnchors(b, hull, { bower: [x, y] }, size) {
   for (const side of [-1, 1]) {
     const { z } = probe(hull, [x, y, side * 30], [0, 0, -side]);
     sized(b, [x, y - 1.2 * size, z + side * 0.25], 0, size * 1.5, () => anchor(b, 0, 0, 0, 0, 0));
+  }
+}
+
+/** Haut du bord touché depuis le large, en descendant : [distance, hauteur]. */
+function brim(solid, from, direction, top) {
+  for (let y = top; y > 1; y -= 0.1) {
+    const reach = solid.hit([from[0], y, from[1]], direction, 14);
+    if (reach < Infinity) return [reach, y];
+  }
+  throw new Error(`Pas de bord depuis ${from}`);
+}
+
+/** Fanaux de poupe et des deux bords, au bout de leur potence : un au moins se voit de partout. */
+function addLanterns(b, solid, { lanterns: { stern, sides }, }, size) {
+  const hang = ([x, y, z], [dx, dz]) => {
+    b.beam('iron', [x, y - 0.3, z], [x, y + 0.75 * size, z], 0.09 * size);
+    const end = [x + dx * 0.55 * size, y + 0.75 * size, z + dz * 0.55 * size];
+    b.beam('iron', [x, y + 0.75 * size, z], end, 0.08 * size);
+    sized(b, [end[0], end[1] - 0.42 * size, end[2]], 0, 3.6 * size, () => lantern(b, 0, 0, 0));
+  };
+  if (stern) hang([stern[0], stern[1], 0], [-1, 0]);
+  for (const x of sides) {
+    for (const side of [-1, 1]) {
+      const [reach, y] = brim(solid, [x, side * 12], [0, 0, -side], 9);
+      hang([x, y, side * (12 - reach)], [0, side]);
+    }
+  }
+}
+
+/** Postes de travail et vergues, que `ship_deck.gd` lit par leur nom. */
+function markPosts(b, deck, plan, guns) {
+  const post = (kind, [x, y, z], turn) => b.mark(`post_${kind}`, x, y, z, turn);
+  post('helm', deck.points[deck.add(plan.helm)], 0);
+  const reached = new Set();
+  for (const { side, x: gun, y, z: middle } of guns) {
+    for (const along of [-0.75, 0.75]) {
+      const place = deck.points[deck.nearest([gun + along * plan.scale, middle - side * 0.5 * plan.scale])];
+      const isBeside = Math.hypot(place[0] - gun, place[2] - middle) < 1.7 && Math.abs(place[1] - y) < 0.6;
+      if (reached.has(place) || !isBeside) continue;
+      reached.add(place);
+      post(side < 0 ? 'larboard' : 'starboard', place, outward(side));
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (const place of deck.railPoints(side, 1.8 * plan.scale)) if (!reached.has(place)) post('rope', place, outward(side));
+  }
+  const ahead = deck.points.reduce((a, c) => (c[0] - Math.abs(c[2]) > a[0] - Math.abs(a[2]) ? c : a));
+  post('lookout', ahead, 0);
+  for (const side of [-1, 1]) {
+    const astern = deck.railPoints(side, 1)[0];
+    if (astern) post('lookout', astern, outward(side));
+  }
+  // Les gabiers vont et viennent le long des basses vergues.
+  for (const [a, c] of [plan.yards.main, plan.yards.fore]) {
+    for (const span of [[0.12, 0.42], [0.58, 0.88]]) {
+      for (const share of span) {
+        const place = a.map((value, k) => value + (c[k] - value) * share);
+        post('yard', [place[0] - 0.25, place[1], place[2]], 0);
+      }
+    }
   }
 }
 
@@ -330,6 +380,25 @@ export async function hullOf(type) {
   return hull.applyMatrix4(placeOf(PLANS[type]));
 }
 
+/** Tout ce qu'on pose sur la coque nue. Rend le pont où marche l'équipage. */
+function furnish(b, hull, masts, plan) {
+  const size = plan.scale;
+  const height = 2.3 * size;
+  const [floor, solid] = [new Solid([hull.geometry]), new Solid([hull.geometry, masts])];
+  const bare = new Deck(floor, solid, plan, height, [], plan.crew);
+  const guns = addDeckGuns(b, bare, plan, size);
+  const [x, z] = plan.helm;
+  const wheel = [x + 0.75 * size, z];
+  sized(b, [wheel[0], floor.floor(...wheel), z], 0, 1.7 * size, () => helmWheel(b, 0, 0, 0));
+  const taken = [[...wheel, 0.35 * size], ...guns.map((gun) => [gun.x, gun.z, 0.45 * size])];
+  taken.push(...addGear(b, bare, plan, 1.6 * size, [plan.helm, ...taken]));
+  addAnchors(b, hull, plan, 1.6 * size);
+  addLanterns(b, floor, plan, size);
+  const deck = new Deck(floor, solid, plan, height, taken, bare.points.map(([a, , c]) => [a, c]));
+  markPosts(b, deck, plan, guns);
+  return deck;
+}
+
 async function ship(type, faction) {
   const plan = PLANS[type];
   const { parts, hull } = await loadHull(plan);
@@ -337,7 +406,7 @@ async function ship(type, faction) {
   const rigging = keepPieces(parts.rigging, (piece) => (
     !(piece.columns[0] > 0.3 && piece.box.max.x - piece.box.min.x > 5) && (plan.isKept?.(piece) ?? true)));
   const ropes = toGeometry([{
-    part: lighten(thicken(rigging, (column) => column < 0.085, plan.rope), plan.ropeShare), region: WHOLE,
+    part: lighten(thicken(rigging, (column) => column < ROPE_COLUMN, plan.rope), plan.ropeShare), region: WHOLE,
   }]);
 
   const b = new Builder();
@@ -345,16 +414,9 @@ async function ship(type, faction) {
   addSails(b, faction, plan);
   addFlags(b, faction, plan);
   addGuns(b, solid, plan, plan.gun ?? 1);
-  const height = plan.person ?? 2;
-  addCrew(b, faction, solid, plan, height);
-  addTopmen(b, faction, plan, height);
-  addGear(b, faction, solid, plan, plan.prop ?? 1.6, height);
-  if (plan.lantern) {
-    b.tilted(plan.lantern, [0, 0, 0], () => {
-      b.matrix.scale(new THREE.Vector3(4, 4, 4));
-      lantern(b, 0, 0, 0);
-    });
-  }
+  const deck = furnish(b, solid, toGeometry([{
+    part: keepPieces(parts.rigging, (piece) => piece.columns[0] > ROPE_COLUMN && (plan.isKept?.(piece) ?? true)), region: WHOLE,
+  }]), plan);
   const model = b.build();
   for (const [name, geometry] of [[`${plan.image}_${faction}`, hull], [`${plan.image}_rigging`, ropes]]) {
     const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ name }));
@@ -362,8 +424,15 @@ async function ship(type, faction) {
     model.add(mesh);
   }
   const place = placeOf(plan);
+  model.add(deck.mesh(new THREE.Matrix4()));
+  // Taille d'un marin dans le modèle exporté.
+  const sailor = new THREE.Object3D();
+  sailor.name = 'sailor';
+  sailor.scale.setScalar(deck.size);
+  model.add(sailor);
+  sailor.scale.multiplyScalar(place.elements[0]);
   for (const part of model.children) {
-    if (part.isMesh) part.geometry.applyMatrix4(place);
+    if (part.geometry) part.geometry.applyMatrix4(place);
     else part.position.applyMatrix4(place);
     if (part.name === 'cloth') moveHolds(part.geometry, place);
   }

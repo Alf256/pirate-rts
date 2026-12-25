@@ -54,6 +54,21 @@ export function lampPost(b, x, y, z, turn = 0) {
   });
 }
 
+/** Roue de gouvernail sur son support, le timonier derrière elle, vers -X. */
+export function helmWheel(b, x, y, z) {
+  b.at(x, y, z, 0, () => {
+    for (const side of [-1, 1]) b.beam('darkPlanks', [0.04, 0, side * 0.12], [0.04, 0.5, side * 0.06], 0.06);
+    b.cylinder('planks', [0.06, 0.06, 0.22, 8], 0, 0.5, 0, 0, 0, Math.PI / 2);
+    for (const radius of [0.13, 0.31]) {
+      b.add('planks', new THREE.TorusGeometry(radius, 0.024, 5, 16), -0.09, 0.5, 0, 0, Math.PI / 2);
+    }
+    for (let i = 0; i < 8; i++) {
+      const [up, across] = [Math.sin((i * Math.PI) / 4) * 0.42, Math.cos((i * Math.PI) / 4) * 0.42];
+      b.beam('darkPlanks', [-0.09, 0.5, 0], [-0.09, 0.5 + up, across], 0.024);
+    }
+  });
+}
+
 /** Canon sur son affût, la gueule vers +X. */
 export function cannon(b, x, y, z, turn = 0) {
   scan(b, 'cannon', x, y, z, turn + Math.PI / 2, 0.52);

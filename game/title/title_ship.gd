@@ -21,6 +21,7 @@ func set_course(faction: int, radius: float, speed: float, angle: float) -> void
 	_model = FactionModels.create(FactionModels.SHIPS[faction])
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)
+	ShipCrew.board(_model, ShipType.of_faction(faction), faction)
 	_wake = preload("res://game/ships/wake.tscn").instantiate()
 	_wake.transform = _wake.transform.scaled(Vector3.ONE * ModelScale.SHIP)
 	add_child(_wake)
