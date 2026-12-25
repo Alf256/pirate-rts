@@ -7,6 +7,7 @@ const KEY: Key = KEY_SPACE
 const TEXTS: Dictionary[int, String] = {
 	LandCombatSystem.Kind.SOLDIERS: "Tes soldats sont attaqués",
 	LandCombatSystem.Kind.SETTLERS: "Tes colons sont attaqués",
+	LandCombatSystem.Kind.PORTERS: "Tes porteurs sont attaqués",
 	LandCombatSystem.Kind.SHIP: "Des soldats tirent sur ton navire",
 	LandCombatSystem.Kind.BUILDING: "Tes bâtiments sont attaqués",
 	LandCombatSystem.Kind.PORT: "On prend ton port : chasse ces soldats",

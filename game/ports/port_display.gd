@@ -46,7 +46,10 @@ func show_view(view: PlayerView) -> void:
 		_nodes[port.id].show_capture(port.capturer_id, port.capture_time_left)
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_stockpile(port)
-			_show_construction(_nodes[port.id], port)
+			var porters: Porters = view.porters_for(port, Building.SHIPYARD)
+			_show_construction(
+				_nodes[port.id], port, porters != null and porters.is_supplying()
+			)
 
 
 ## Faux si le port a changé de camp ou perdu un bâtiment : on le remonte alors en entier.
@@ -90,9 +93,9 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 			)
 
 
-func _show_construction(node: PortNode, port: Port) -> void:
+func _show_construction(node: PortNode, port: Port, is_awaited: bool) -> void:
 	var is_new: bool = node.slip() == null
-	node.show_construction(port)
+	node.show_construction(port, is_awaited)
 	if is_new and node.slip() != null:
 		ground_taken.emit(MapSpace.to_map(node.slip().global_position), ShipSlip.HALF_LENGTH)
 

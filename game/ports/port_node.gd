@@ -200,9 +200,13 @@ func show_level(level: int) -> void:
 	_port_level = maxi(_port_level, level)
 
 
-func show_construction(port: Port) -> void:
+## `is_awaited` : des porteurs apportent encore de quoi commencer.
+func show_construction(port: Port, is_awaited: bool = false) -> void:
 	_build_label.visible = port.is_building()
-	_build_label.text = "Navire prêt dans %s" % Countdown.text(port.build_time_left)
+	_build_label.text = (
+		"Navire : porteurs en route" if is_awaited
+		else "Navire prêt dans %s" % Countdown.text(port.build_time_left)
+	)
 	if port.is_building():
 		if _slip == null:
 			_slip = ShipSlip.new()

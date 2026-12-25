@@ -1,8 +1,9 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/roads/road_display.tscn" id="roads"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/camera/match_camera.tscn" id="3"]
 [ext_resource type="Script" path="res://game/ships/fleet_display.gd" id="4"]
@@ -97,6 +98,8 @@ script = ExtResource("attack_input")
 
 [node name="PortDisplay" type="Node3D" parent="."]
 script = ExtResource("9")
+
+[node name="RoadDisplay" parent="." instance=ExtResource("roads")]
 
 [node name="SettlersDisplay" type="Node3D" parent="."]
 script = ExtResource("settlers_display")

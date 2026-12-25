@@ -1,0 +1,238 @@
+extends GdUnitTestSuite
+## Routes et porteurs. Sans île, on marche partout sauf dans les ports et les bâtiments :
+## le joueur 1 est français, le 2 pirate. Les pentes demandent la vraie carte.
+
+const FRENCH_ID: int = 1
+const PIRATE_ID: int = 2
+const PLACE: Vector2 = Vector2(30, 0)
+const STOCK: Dictionary[int, int] = {
+	Goods.GOLD: 20, Goods.WOOD: 20, Goods.FOOD: 20, Goods.STONE: 20, Goods.FURS: 20,
+	Goods.CLOTH: 20, Goods.GUNPOWDER: 20,
+}
+
+var _balance: Balance
+var _simulation: Simulation
+var _state: Match
+var _port: Port
+
+
+func before_test() -> void:
+	_balance = Balance.new()
+	_balance.storm_count = 0
+	_simulation = Simulation.new(MatchConfig.create(
+		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, -300), Vector2(900, -300)],
+		1000, SeaMap.open_sea(), [Vector2.ZERO, Vector2(900, 0)]
+	), _balance)
+	_state = _simulation._state
+	_state.settlers.clear()
+	_port = _state.ports_of(FRENCH_ID)[0]
+
+
+func test_a_road_goes_from_the_port_to_each_building_that_uses_goods() -> void:
+	for index: int in Building.NAMES.size():
+		if index != Building.WAREHOUSE:
+			_port.add_building(index, PLACE.rotated(TAU * index / Building.NAMES.size()))
+	_simulation.advance(0.1)
+	var served: Array = _state.porters.values().map(
+		func(porters: Porters) -> int: return porters.building
+	)
+	assert_array(served).contains_exactly_in_any_order([
+		Building.SHIPYARD, Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL,
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT,
+	])
+	assert_int(_seen(PIRATE_ID).roads.size()).is_equal(served.size())
+	assert_float(_road()[0].length()).is_less(_balance.port_radius)
+
+
+func test_the_warehouse_becomes_the_start_of_the_road() -> void:
+	_port.add_building(Building.DISTILLERY, PLACE)
+	_simulation.advance(0.1)
+	var before: float = RoadSystem.length_of(_road())
+	_port.add_building(Building.WAREHOUSE, PLACE + Vector2(0, 12))
+	_simulation.advance(0.1)
+	assert_float(_road()[0].distance_to(PLACE + Vector2(0, 12))).is_less(_balance.building_radius)
+	assert_float(RoadSystem.length_of(_road())).is_less(before)
+
+
+## Sur la vraie carte, avec toute la ville du plus petit au plus grand port.
+func test_roads_avoid_buildings_and_slopes() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	var state := Match.new(_balance, 1000, map)
+	state.add_player(FRENCH_ID, Faction.FRENCH)
+	var roads := RoadSystem.new()
+	var lonely: int = 0
+	for place: Vector2 in map.all_ports():
+		var port: Port = state.add_port(FRENCH_ID, place)
+		for tree: int in map.forest().near(place, 60.0):
+			state.felled[tree] = true
+		for building: int in [
+			Building.WAREHOUSE, Building.SHIPYARD, Building.TOWER, Building.DISTILLERY,
+			Building.CLOTH_WORKSHOP, Building.POWDER_MILL, Building.MUSKETEERS_HALL,
+		]:
+			var free: Variant = TestMaps.free_place(
+				_balance, map, state.felled, place, port.building_places, building
+			)
+			if free != null:
+				port.add_building(building, free as Vector2)
+		roads.tick(state, 0.1)
+		lonely += port.buildings.filter(Building.is_supplied).size() - port.roads.size()
+		for road: PackedVector2Array in port.roads:
+			for index: int in range(1, road.size()):
+				for step: int in 5:
+					var point: Vector2 = road[index - 1].lerp(road[index], step / 4.0)
+					assert_float(map.height_at(point)).is_greater(0.0)
+					for building: Vector2 in port.building_places:
+						assert_float(point.distance_to(building)).is_greater(
+							_balance.building_radius * 0.6
+						)
+				var climb: float = absf(map.height_at(road[index]) - map.height_at(road[index - 1]))
+				assert_float(climb).is_less_equal(
+					maxf(road[index].distance_to(road[index - 1]), 0.5) * 0.8
+				)
+	# Une seule place, de l'autre côté d'une falaise, n'a pas de chemin.
+	assert_int(lonely).is_less_equal(1)
+
+
+func test_a_workshop_starts_once_loaded_porters_have_arrived() -> void:
+	_give(Building.DISTILLERY)
+	_simulation.advance(1.0)
+	var pair: Porters = _porters()
+	assert_int(_port.stock_of(Goods.FOOD)).is_equal(18)
+	assert_int(pair.carried).is_equal(Goods.FOOD)
+	assert_float(_port.refining[Goods.RUM]).is_equal(_balance.refining_time[0])
+	var trip: float = RoadSystem.length_of(_road()) / _balance.porters_speed
+	_simulation.advance(trip)
+	assert_bool(pair.is_delivered).is_true()
+	assert_int(pair.carried).is_equal(Goods.NONE)
+	assert_int(pair.step).is_equal(Porters.Step.BACK)
+	_simulation.advance(trip)
+	assert_int(pair.step).is_equal(Porters.Step.HOME)
+	assert_int(_port.stock_of(Goods.RUM)).is_equal(0)
+	_simulation.advance(_balance.refining_time[0] - trip + 0.5)
+	assert_int(_port.stock_of(Goods.RUM)).is_equal(1)
+	# Le chargement suivant est parti.
+	_simulation.advance(0.5)
+	assert_int(_port.stock_of(Goods.FOOD)).is_equal(16)
+
+
+func test_a_ship_and_a_recruit_wait_for_the_porters() -> void:
+	_give(Building.SHIPYARD)
+	_give(Building.MUSKETEERS_HALL, -PLACE)
+	_simulation.advance(0.1)
+	_state.players[FRENCH_ID].max_ships = 9
+	assert_str(_submit(ConstructionSystem.build_order(_port.id))).is_empty()
+	assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
+	assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).contains("déjà")
+	_simulation.advance(2.0)
+	assert_float(_port.build_time_left).is_equal(_balance.shipyard_build_time[0])
+	assert_dict(_state.soldiers).is_empty()
+	assert_bool(_seen(FRENCH_ID).is_recruiting()).is_true()
+	assert_bool(_seen(PIRATE_ID).is_recruiting()).is_false()
+	_simulation.advance(RoadSystem.length_of(_road()) / _balance.porters_speed)
+	assert_float(_port.build_time_left).is_less(_balance.shipyard_build_time[0])
+	assert_int(_state.soldiers.size()).is_equal(1)
+	assert_bool(_port.is_recruiting()).is_false()
+
+
+func test_porters_under_fire_run_away_and_come_back_later_with_their_load() -> void:
+	_give(Building.DISTILLERY)
+	_simulation.advance(6.0)
+	var pair: Porters = _porters()
+	var enemies: Soldiers = _state.add_soldiers(PIRATE_ID, pair.position + Vector2(0, 12))
+	_simulation.advance(1.0)
+	assert_bool(pair.is_fleeing()).is_true()
+	_state.soldiers.erase(enemies.id)
+	_simulation.advance(_balance.porters_shelter_time / 2.0)
+	assert_int(pair.step).is_equal(Porters.Step.HOME)
+	assert_float(_port.refining[Goods.RUM]).is_equal(_balance.refining_time[0])
+	assert_int(_port.stock_of(Goods.FOOD)).is_equal(18)
+	_simulation.advance(_balance.porters_shelter_time / 2.0)
+	assert_int(pair.step).is_equal(Porters.Step.OUT)
+	assert_int(_port.stock_of(Goods.FOOD)).is_equal(18)
+
+
+func test_an_opponent_only_sees_porters_within_sight() -> void:
+	_give(Building.DISTILLERY)
+	_simulation.advance(5.0)
+	assert_dict(_view(PIRATE_ID).porters).is_empty()
+	assert_int(_view(FRENCH_ID).porters.size()).is_equal(1)
+	_state.add_soldiers(PIRATE_ID, PLACE + Vector2(0, 40))
+	var seen: Porters = _view(PIRATE_ID).porters.values()[0]
+	assert_int(seen.carried).is_equal(Goods.FOOD)
+	assert_dict(seen.cargo).is_empty()
+
+
+## Le trajet, puis le travail : rien ne se perd et rien ne se compte deux fois.
+func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
+	for wait: float in [3.0, 40.0]:
+		for building: int in [Building.DISTILLERY, Building.MUSKETEERS_HALL, Building.SHIPYARD]:
+			_port.stockpile = STOCK.duplicate()
+			_port.add_building(building, PLACE)
+			_simulation.advance(0.1)
+			if building == Building.SHIPYARD:
+				_state.players[FRENCH_ID].max_ships = 9
+				assert_str(_submit(ConstructionSystem.build_order(_port.id))).is_empty()
+			elif building == Building.MUSKETEERS_HALL and wait < 10.0:
+				assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
+			_simulation.advance(wait)
+			_port.remove_building(0)
+			_simulation.advance(0.1)
+			# Un navire commencé se finit au port : on peut encore l'annuler.
+			if _port.is_building():
+				assert_str(_submit(ConstructionSystem.cancel_order(_port.id))).is_empty()
+			elif building == Building.SHIPYARD:
+				continue
+			assert_dict(_stock()).is_equal(STOCK)
+			assert_dict(_state.porters).is_empty()
+			assert_array(_port.roads).is_empty()
+
+
+func test_a_captured_port_keeps_everything_once() -> void:
+	_give(Building.DISTILLERY)
+	_give(Building.MUSKETEERS_HALL, -PLACE)
+	_simulation.advance(0.1)
+	assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
+	_simulation.advance(3.0)
+	_state.transfer_port(_port, PIRATE_ID)
+	_state.settlers.clear()
+	_port.paused_products = [Goods.RUM]
+	_simulation.advance(0.1)
+	assert_dict(_stock()).is_equal(STOCK)
+	assert_dict(_state.soldiers).is_empty()
+	assert_int(_state.porters.size()).is_equal(2)
+	for pair: Porters in _state.porters.values():
+		assert_int(pair.owner_id).is_equal(PIRATE_ID)
+
+
+func _give(building: int, place: Vector2 = PLACE) -> void:
+	_port.add_building(building, place)
+	_port.stockpile = STOCK.duplicate()
+
+
+## Sans les ressources à zéro.
+func _stock() -> Dictionary:
+	var kept: Dictionary = {}
+	for goods: int in _port.stockpile:
+		if _port.stock_of(goods) > 0:
+			kept[goods] = _port.stock_of(goods)
+	return kept
+
+
+func _submit(order: Order) -> String:
+	return _simulation.submit(FRENCH_ID, order)
+
+
+func _porters() -> Porters:
+	return _state.porters.values()[0]
+
+
+func _road() -> PackedVector2Array:
+	return _port.roads[0]
+
+
+func _view(player_id: int) -> PlayerView:
+	return PlayerView.from_dict(_simulation.view_for(player_id).to_dict())
+
+
+func _seen(player_id: int) -> Port:
+	return _view(player_id).ports[_port.id]

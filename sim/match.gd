@@ -18,6 +18,7 @@ var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
+var porters: Dictionary[int, Porters] = {}
 ## Unités de soldats, à terre et en mer.
 var soldiers: Dictionary[int, Soldiers] = {}
 var storms: Dictionary[int, Storm] = {}
@@ -115,10 +116,12 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 		port.build_time_left = 0.0
 		Cost.give_back(ports, port.build_payment)
 		port.build_payment = {}
+	SoldiersSystem.cancel_recruit(self, port)
 	TradingPostSystem.cancel(self, port)
 	for other: Port in ports_of(port.owner_id):
-		# Annulés plus tard, un navire ou une commande ne rembourseront pas le port perdu.
+		# Annulés plus tard, un navire, une recrue ou une commande ne rembourseront pas le port perdu.
 		_move_share(other.build_payment, port.id, other.id)
+		_move_share(other.recruit_payment, port.id, other.id)
 		if other.commission != null:
 			_move_share(other.commission.payment, port.id, other.id)
 	port.owner_id = new_owner_id
@@ -181,6 +184,14 @@ func settlers_of(port: Port) -> Array[Settlers]:
 	return settlers.values().filter(
 		func(unit: Settlers) -> bool: return unit.port_id == port.id
 	)
+
+
+## Ceux qui servent ce bâtiment du port, ou null.
+func porters_for(port: Port, building: int) -> Porters:
+	for pair: Porters in porters.values():
+		if pair.port_id == port.id and pair.building == building:
+			return pair
+	return null
 
 
 ## `weapon` : celle d'une unité spéciale, ou rien pour l'unité ordinaire du camp.
