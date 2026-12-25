@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://game/control_bar/goods_counts.gd" id="2"]
 
 [node name="ActionButton" type="Button"]
-custom_minimum_size = Vector2(60, 66)
+custom_minimum_size = Vector2(74, 76)
 focus_mode = 0
 script = ExtResource("1")
 

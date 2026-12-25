@@ -62,6 +62,9 @@ func _ready() -> void:
 	_placement.refused.connect(_score.show_notice)
 	_control_bar.place_wanted.connect(_placement.start)
 	_control_bar.port_selected.connect(_placement.stop.unbind(1))
+	_placement.visibility_changed.connect(
+		func() -> void: _control_bar.set_placing(_placement.visible)
+	)
 	_fog.setup(_fleet)
 	_control_bar.minimap.setup(_map, _camera, _fog)
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
@@ -86,6 +89,7 @@ func _ready() -> void:
 	_loading_menu.order_given.connect(_client.send_order)
 	_control_bar.order_given.connect(_client.send_order)
 	_control_bar.port_selected.connect(_ports.show_selected)
+	_control_bar.port_opened.connect(_ports.show_opened)
 	_control_bar.port_selected.connect(_deposits.show_selected)
 	_voyages.order_given.connect(_client.send_order)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
@@ -93,6 +97,7 @@ func _ready() -> void:
 
 func _fit_camera() -> void:
 	_camera.fit_below(_score.bar_height())
+	_control_bar.fit_below(_score.bar_height())
 
 
 func _on_view_received(view: PlayerView) -> void:

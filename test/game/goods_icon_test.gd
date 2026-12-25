@@ -27,7 +27,7 @@ func test_a_port_shows_the_stock_of_what_its_settlers_can_harvest(
 	display.setup(map, func(_point: Vector2) -> float: return 1.0)
 	var view: PlayerView = simulation.view_for(1)
 	display.show_view(view)
-	var stock: StockDisplay = display.node_for(view.own_ports()[0].id).get_node("Stock")
+	var stock: StockDisplay = display.node_for(view.own_ports()[0].id).get_node("Signs/Stock")
 	assert_object(stock.icon_for(Goods.WOOD)).is_not_null()
 	assert_bool(stock.icon_for(Goods.SPICES) != null).is_equal(sees_spices)
 	assert_object(stock.icon_for(Goods.GOLD)).is_null()

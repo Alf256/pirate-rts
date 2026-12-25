@@ -60,7 +60,7 @@ func test_walking_settlers_leave_the_trees_standing_but_open_a_trail() -> void:
 
 
 func _select_settlers() -> void:
-	(_scene.get_node("Interface/ControlBar/%PortPanel") as PortPanel).select(_port().id)
+	(_scene.get_node("Interface/ControlBar/%PortMenu/%PortPanel") as PortPanel).select(_port().id)
 	var panel: SettlersPanel = _scene.get_node("Interface/ControlBar/%SettlersPanel")
 	(panel.row_for(_unit().id).get_node("Name") as Button).pressed.emit()
 
