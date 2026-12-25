@@ -58,3 +58,21 @@ func test_the_panel_offers_to_rebuild_with_the_price() -> void:
 	assert_str(_simulation.submit(1, orders[0])).is_empty()
 	panel.show_view(_simulation.view_for(1))
 	assert_bool(button.disabled).is_true()
+
+
+func test_the_wreck_shows_what_is_left_to_take_back() -> void:
+	_ship.modules = [ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS]
+	_ship.hull = 0.0
+	_simulation.advance(0.1)
+	var wrecks: WreckDisplay = auto_free(WreckDisplay.new())
+	add_child(wrecks)
+	wrecks.show_view(_simulation.view_for(1))
+	assert_object(wrecks.node_for(1)).is_not_null()
+	assert_str(wrecks._label.text).contains("2 améliorations")
+	_ship.is_raft = false
+	_simulation.advance(2.5)
+	wrecks.show_view(_simulation.view_for(1))
+	assert_str(wrecks._label.text).contains("%")
+	_simulation.advance(3.0)
+	wrecks.show_view(_simulation.view_for(1))
+	assert_object(wrecks.node_for(1)).is_null()

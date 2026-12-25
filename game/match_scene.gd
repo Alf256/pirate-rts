@@ -31,6 +31,7 @@ var _camera_placed: bool = false
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
 @onready var _attacks: AttackInput = $AttackInput
+@onready var _wrecks: WreckDisplay = $WreckDisplay
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _wind: WindDisplay = $WindDisplay
 @onready var _fog: FogDisplay = $FogDisplay
@@ -163,6 +164,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_voyage_markers.show_view(view)
 	_wake_trails.show_view(view)
 	_storms.show_view(view)
+	_wrecks.show_view(view)
 	_wind.show_view(view)
 	_fog.show_view(view)
 	_ports.show_known(_fog.is_known)

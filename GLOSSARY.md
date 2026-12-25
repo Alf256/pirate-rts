@@ -16,6 +16,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
 | Type de navire | `ShipType` | Frégate (`FRIGATE`), galion (`GALLEON`) ou brigantin (`BRIG`) : un par faction, gardé après une capture |
+| Classe | `ShipClass` | Petit navire (`SMALL`) : goélette, chébec ou patache ; puis frégate, galion, vaisseau de ligne (`SHIP_OF_THE_LINE`) ou baleinier (`WHALER`), choisi une fois pour toutes. Le navire amiral n'en a pas (`NONE`) |
 | Statistiques d'un navire | `ShipStats` | Ce qui distingue un type, en facteurs des valeurs communes de `Balance` |
 | Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
 | Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale |
@@ -96,6 +97,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
 | Navire amiral | `Flagship` | Premier navire d'un joueur ; il devient un radeau au lieu de disparaître |
+| Épave | `Wreck` | Lieu où le navire amiral a été détruit ; il y reprend ses modules une fois reconstruit |
 | Radeau | `Raft` | Ce qui reste du navire amiral jusqu'à sa reconstruction (`rebuild`) dans un port ; personne ne peut l'attaquer |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |

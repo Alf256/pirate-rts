@@ -75,6 +75,12 @@ func _equip(ship: Ship) -> void:
 	if ModuleSystem.port_near(_balance, ship, view.own_ports()) == null:
 		return
 	var faction: int = view.players[_player_id].faction
+	if ship.ship_class == ShipClass.SMALL and ShipClassSystem.missing_experience(_balance, ship) == 0:
+		if Cost.missing(view.own_ports(), _balance.class_cost).is_empty():
+			_submit(ShipClassSystem.choose_order(
+				ship.id, ShipClass.GALLEON if Faction.is_merchant(faction) else ShipClass.FRIGATE
+			))
+			return
 	for module: int in ShipModule.open_choices(ship, faction):
 		var cost: Dictionary[int, int] = Cost.for_faction(_balance.module_cost[module], faction)
 		if Cost.missing(view.own_ports(), cost).is_empty():

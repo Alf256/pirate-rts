@@ -73,7 +73,9 @@ func tick(state: Match, delta: float) -> void:
 			port.build_time_left = 0.0
 			port.build_payment = {}
 			var place: Vector2 = _launch_place(state, port)
-			state.add_ship(port.owner_id, place, port.position.angle_to_point(place))
+			state.add_ship(
+				port.owner_id, place, port.position.angle_to_point(place), ShipClass.SMALL
+			)
 
 
 ## En mer devant le port, à côté des navires déjà là s'il reste une place libre.

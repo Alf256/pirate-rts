@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://game/paint/paint_display.tscn" id="paint"]
 [ext_resource type="Script" path="res://game/day/day_light.gd" id="day_light"]
 [ext_resource type="Script" path="res://game/wind/wind_display.gd" id="wind"]
+[ext_resource type="Script" path="res://game/wrecks/wreck_display.gd" id="wrecks"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -117,6 +118,9 @@ script = ExtResource("13")
 script = ExtResource("11")
 
 [node name="WakeTrailDisplay" parent="." instance=ExtResource("wake_trails")]
+
+[node name="WreckDisplay" type="Node3D" parent="."]
+script = ExtResource("wrecks")
 
 [node name="StormDisplay" type="Node3D" parent="."]
 script = ExtResource("storms")
