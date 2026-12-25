@@ -1,7 +1,7 @@
 class_name Wildlife
 extends Node3D
 ## Peuple la carte : troupeaux des gisements de gibier, mouettes et poissons des
-## côtes, baleines et dauphins au large. Ne reçoit que la carte, jamais la partie.
+## côtes, baleines et dauphins au large. De la partie, il ne lit que le gibier restant.
 
 const COASTS_PER_ISLAND: int = 2
 const WHALES: int = 6
@@ -17,6 +17,9 @@ const SHOAL_SPACING: float = 100.0
 const EDGE_MARGIN: float = 45.0
 const ATTEMPTS: int = 600
 
+## Troupeaux, par rang de leur gisement sur la carte.
+var _herds: Dictionary[int, Herd] = {}
+
 
 ## `ground` donne la hauteur du sol en un point de la carte.
 func show_wildlife(map: SeaMap, ground: Callable) -> void:
@@ -29,6 +32,7 @@ func show_wildlife(map: SeaMap, ground: Callable) -> void:
 			var herd := Herd.new()
 			_place(herd, deposit.position, height)
 			herd.settle(deposit.position, ground, index)
+			_herds[index] = herd
 	for island: PackedVector2Array in map.islands:
 		for _coast: int in COASTS_PER_ISLAND:
 			var point: Vector2 = island[random.randi() % island.size()]
@@ -58,6 +62,12 @@ func show_wildlife(map: SeaMap, ground: Callable) -> void:
 		_place(shoal, place)
 		shoal.scale = Vector3.ONE * ModelScale.FISH
 		shoal.swim(random.randf() * 60.0)
+
+
+## Un gisement hors de vue garde le nombre d'animaux que le joueur y a vu.
+func show_view(view: PlayerView) -> void:
+	for deposit: int in view.game_left:
+		_herds[deposit].show_left(view.game_left[deposit])
 
 
 func _place(group: AnimalGroup, point: Vector2, height: float = 0.0) -> void:

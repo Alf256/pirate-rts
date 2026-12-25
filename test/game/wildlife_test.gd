@@ -28,7 +28,7 @@ func test_every_furs_deposit_has_a_herd_that_moves_on_dry_land() -> void:
 	)
 	assert_int(herds.size()).is_equal(deposits.size())
 	for herd: Herd in herds:
-		assert_int(herd.multimesh.instance_count).is_greater(2)
+		assert_int(herd.multimesh.instance_count).is_equal(Balance.new().herd_size)
 		for index: int in herd.multimesh.instance_count:
 			var places: Array[Vector3] = []
 			for time: float in TIMES:
@@ -37,6 +37,20 @@ func test_every_furs_deposit_has_a_herd_that_moves_on_dry_land() -> void:
 				if place not in places:
 					places.append(place)
 			assert_int(places.size()).is_greater(1)
+
+
+func test_a_herd_shows_what_is_left_to_take_and_keeps_it_out_of_sight() -> void:
+	var herd: Herd = _groups(Herd)[0]
+	var deposit: int = _wildlife._herds.find_key(herd)
+	var view := PlayerView.new()
+	view.game_left = {deposit: 2}
+	_wildlife.show_view(view)
+	assert_int(herd.multimesh.visible_instance_count).is_equal(2)
+	_wildlife.show_view(PlayerView.new())
+	assert_int(herd.multimesh.visible_instance_count).is_equal(2)
+	view.game_left = {deposit: Balance.new().herd_size}
+	_wildlife.show_view(view)
+	assert_int(herd.multimesh.visible_instance_count).is_equal(Balance.new().herd_size)
 
 
 func test_deer_sheep_and_badgers_all_live_on_the_map() -> void:

@@ -10,7 +10,6 @@ const MODELS: Array[PackedScene] = [
 ]
 const SCALES: Array[float] = [ModelScale.DEER, ModelScale.SHEEP, ModelScale.BADGER]
 const LEG_HEIGHTS: Array[float] = [1.2, 0.7, 0.55]
-const SIZE: int = 5
 ## Les animaux tournent autour du camp, sans le traverser.
 const INNER_RADIUS: float = 7.0
 const OUTER_RADIUS: float = 11.5
@@ -18,7 +17,7 @@ const STEP_ANGLE: float = 0.45
 const STOPS: int = 3
 const SPEED: float = 0.62
 const LOWEST_GROUND: float = 0.8
-const ATTEMPTS: int = 30
+const ATTEMPTS: int = 200
 
 
 class Walk:
@@ -37,7 +36,7 @@ var _scale: float = 1.0
 func settle(center: Vector2, ground: Callable, random_seed: int) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = random_seed
-	for index: int in SIZE:
+	for index: int in Balance.new().herd_size:
 		var stops: PackedVector3Array = _find_stops(center, ground, random)
 		if stops.is_empty():
 			continue
@@ -51,6 +50,11 @@ func settle(center: Vector2, ground: Callable, random_seed: int) -> void:
 	gather(MODELS[species], _walks.size(), OUTER_RADIUS + 10.0, {
 		&"rate": 7.0, &"stride": 0.35, &"leg_height": LEG_HEIGHTS[species],
 	})
+
+
+## Animaux qui restent à prendre.
+func show_left(count: int) -> void:
+	multimesh.visible_instance_count = count
 
 
 func pose(index: int, at: float) -> Transform3D:

@@ -15,6 +15,10 @@ const LOW_PLANTS_ZOOM: float = 70.0
 const FINE_TREES_ZOOM: float = 48.0
 ## Au-delà, les arbres disparaissent d'un coup : début d'un essai, ou retour d'un joueur.
 const MOST_FALLING: int = 8
+## Taille d'un arbre qui repousse, à chaque stade de `RegrowthSystem`.
+const GROWTH_SIZES: Dictionary[int, float] = {
+	RegrowthSystem.SAPLING: 0.3, RegrowthSystem.YOUNG: 0.6, RegrowthSystem.TREE: 1.0,
+}
 
 ## Rempli par `show_map`.
 var shore: ShoreMap
@@ -83,14 +87,44 @@ func clear_ground(center: Vector2, radius: float) -> void:
 		plants.clear(center, radius)
 
 
+## Comme `clear_ground`, et arrache aussi les pousses : quelqu'un bâtit ici.
+func take_ground(center: Vector2, radius: float) -> void:
+	clear_ground(center, radius)
+	for tree: int in _map.forest().near(center, radius):
+		if felled.has(tree):
+			_remove_tree(tree, false)
+
+
 func show_event(event: MatchEvent) -> void:
 	if event.type == WoodcuttingSystem.FELLED:
 		var trees: PackedInt32Array = event.data[WoodcuttingSystem.TREES]
 		for tree: int in trees:
 			felled[tree] = true
-			for plants: Vegetation in _forests:
-				if plants.fell(tree, trees.size() <= MOST_FALLING):
-					break
+			_remove_tree(tree, trees.size() <= MOST_FALLING)
+	elif event.type == RegrowthSystem.GROWN:
+		var stage: int = event.data[RegrowthSystem.STAGE]
+		for tree: int in event.data[WoodcuttingSystem.TREES] as PackedInt32Array:
+			_grow_tree(tree, stage)
+
+
+func _grow_tree(tree: int, stage: int) -> void:
+	if stage == RegrowthSystem.TREE:
+		felled.erase(tree)
+	if not GROWTH_SIZES.has(stage):
+		_remove_tree(tree, false)
+		return
+	var place: Transform3D = _map.forest().place_of(tree).scaled_local(
+		Vector3.ONE * GROWTH_SIZES[stage]
+	)
+	for plants: Vegetation in _forests:
+		if plants.grow_back(tree, place):
+			break
+
+
+func _remove_tree(tree: int, is_seen: bool) -> void:
+	for plants: Vegetation in _forests:
+		if plants.fell(tree, is_seen):
+			break
 
 
 ## Donne au sol les images du paysage. Les marques entourent les ports.

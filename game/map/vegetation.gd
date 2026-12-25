@@ -1,8 +1,8 @@
 class_name Vegetation
 extends Node3D
 ## Arbres, plantes basses, rochers et falaises d'un carré de terre, selon son paysage. Un
-## carré hors de l'écran n'est pas dessiné. Les arbres viennent de `Forest` et ne
-## tombent que sous la hache ; les colons écartent le reste sur leur passage.
+## carré hors de l'écran n'est pas dessiné. Les arbres viennent de `Forest`, ne
+## tombent que sous la hache et repoussent ; les colons écartent le reste sur leur passage.
 
 ## Écart moyen entre deux plantes basses.
 const PLANT_SPACING: float = 2.4
@@ -84,6 +84,8 @@ var _tall_plants: Dictionary[MultiMeshInstance3D, StringName] = {}
 var _places: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
 ## Rang dans la forêt de chaque arbre encore debout, dans l'ordre où il est dessiné.
 var _trees: Dictionary[MultiMeshInstance3D, PackedInt32Array] = {}
+## Premier et dernier rang des arbres de chaque espèce, debout ou non.
+var _ranges: Dictionary[MultiMeshInstance3D, Vector2i] = {}
 var _tile: Rect2
 ## Ses arbres ont tous un rang entre ces deux-là.
 var _first_tree: int = Forest.NO_TREE
@@ -108,6 +110,7 @@ func grow(forest: Forest, grove: Forest.Grove) -> void:
 		)
 		_places.erase(trees)
 		_trees[trees] = ranks.duplicate()
+		_ranges[trees] = Vector2i(ranks[0], ranks[-1])
 		_first_tree = ranks[0] if _first_tree < 0 else mini(_first_tree, ranks[0])
 		_last_tree = maxi(_last_tree, ranks[-1])
 		_tall_plants[trees] = model
@@ -144,6 +147,26 @@ func fell(tree: int, is_seen: bool) -> bool:
 		ranks[index] = ranks[last]
 		ranks.resize(last)
 		_trees[trees] = ranks
+		return true
+	return false
+
+
+## Montre cet arbre à `place`, plus petit tant qu'il grandit. Renvoie faux s'il ne pousse
+## pas ici.
+func grow_back(tree: int, place: Transform3D) -> bool:
+	if tree < _first_tree or tree > _last_tree:
+		return false
+	for trees: MultiMeshInstance3D in _trees:
+		if tree < _ranges[trees].x or tree > _ranges[trees].y:
+			continue
+		var ranks: PackedInt32Array = _trees[trees]
+		var index: int = ranks.find(tree)
+		if index < 0:
+			index = ranks.size()
+			ranks.append(tree)
+			_trees[trees] = ranks
+			trees.multimesh.visible_instance_count = ranks.size()
+		trees.multimesh.set_instance_transform(index, place)
 		return true
 	return false
 

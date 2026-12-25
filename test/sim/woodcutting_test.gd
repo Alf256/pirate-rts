@@ -20,6 +20,8 @@ func before_test() -> void:
 	_balance = Balance.new()
 	_balance.starting_wood = 0
 	_balance.starting_stockpile = 0
+	# Ici, rien ne repousse : voir `regrowth_test`.
+	_balance.tree_regrowth_time = 100000.0
 	_map = SeaMap.open_sea()
 	_map.deposits.append(Deposit.create(Goods.GOLD, FRENCH_PORT + Vector2(20, 0)))
 	for grove: Vector2 in [NORTH, SOUTH, FAR]:

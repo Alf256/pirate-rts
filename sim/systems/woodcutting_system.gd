@@ -1,7 +1,8 @@
 class_name WoodcuttingSystem
 extends GameSystem
 ## Les colons abattent les arbres : un par colon et par trajet, au plus près de
-## celui que le joueur a désigné. Un arbre abattu disparaît pour tout le monde.
+## celui que le joueur a désigné. Un arbre abattu disparaît pour tout le monde ;
+## `RegrowthSystem` le fait repousser.
 ## `HarvestSystem` les mène jusqu'aux arbres et ramène le bois.
 
 const CUT: StringName = &"cut_trees"
@@ -23,11 +24,15 @@ static func cut_order(settlers_id: int, tree: Vector2) -> Order:
 static func tell_felled(state: Match, player_id: int) -> void:
 	if not state.felled.is_empty():
 		_announce(state, PackedInt32Array(state.felled.keys()), [player_id])
+		RegrowthSystem.tell_growth(state, player_id)
 
 
-static func fell(state: Match, trees: PackedInt32Array) -> void:
+## `is_for_good` : ces arbres ne repousseront pas.
+static func fell(state: Match, trees: PackedInt32Array, is_for_good: bool = false) -> void:
 	for tree: int in trees:
 		state.felled[tree] = true
+	if not is_for_good:
+		RegrowthSystem.plan(state, trees)
 	_announce(state, trees, [])
 
 
