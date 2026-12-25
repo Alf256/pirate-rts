@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 // Mer démontée sous la tempête : grosses vagues sombres, écume arrachée par le vent et
-// impacts de pluie. Le bord d'écume marque la zone qui ralentit.
+// impacts de pluie. Elle couvre la zone qui ralentit et se fond dans la mer calme.
 
 // Mêmes valeurs que tools/models/sea_textures.py.
 const float FRAMES = 32.0;
@@ -69,16 +69,14 @@ void fragment() {
 	white = max(white, rain * 0.3 * (1.0 - smoothstep(0.02, 0.05, pixel)));
 
 	float turn = atan(place.y, place.x);
-	// Un liseré d'écume au bord exact, et un fondu juste avant.
-	float torn = textureLod(noise, vec2(turn * 1.91, away * 2.0 - TIME * 0.02), 1.0).b;
-	float rim = smoothstep(0.945, 0.975, away + (torn - 0.5) * 0.03) * (1.0 - smoothstep(0.985, 1.0, away));
-	white = max(white, rim * (0.55 + 0.45 * web));
-	float body = 0.93 * smoothstep(1.0, 0.86, away + (torn - 0.5) * 0.08);
+	// Bord irrégulier et fondu : ni disque ni anneau.
+	float torn = textureLod(noise, vec2(turn * 0.32, away * 0.4 - TIME * 0.006), 2.0).b;
+	float body = 0.93 * smoothstep(1.0, 0.74, away + (torn - 0.5) * 0.3) * smoothstep(1.0, 0.95, away);
 
 	ALBEDO = mix(color, foam, clamp(white, 0.0, 1.0));
 	EMISSION = vec3(0.45, 0.55, 0.75) * flash * (0.04 + 0.2 * white);
 	ROUGHNESS = mix(0.3, 0.95, white);
 	SPECULAR = 0.4;
-	ALPHA = clamp(max(body, rim * 0.95) * strength, 0.0, 1.0);
+	ALPHA = body * strength;
 	NORMAL = normalize((VIEW_MATRIX * vec4(-slope.x * 0.7, 1.0, -slope.y * 0.7, 0.0)).xyz);
 }
