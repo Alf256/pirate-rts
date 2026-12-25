@@ -47,7 +47,7 @@ static func open(state: Match, settlers: Settlers, goods: int) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for settlers: Settlers in state.settlers.values():
-		if not settlers.is_opening or settlers.is_travelling():
+		if not settlers.is_opening or settlers.is_away():
 			continue
 		if BuildingSystem.work(state, settlers, delta):
 			state.ports[settlers.port_id].opened.append(settlers.opening_goods)

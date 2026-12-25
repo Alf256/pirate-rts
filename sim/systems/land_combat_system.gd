@@ -1,0 +1,374 @@
+class_name LandCombatSystem
+extends GameSystem
+## Les soldats à terre et à l'arrêt tirent seuls sur l'ennemi à portée. Le joueur
+## choisit une cible, une position ou la retraite : en marche, ils ne tirent pas.
+## Des colons touchés courent s'abriter dans leur port. Une unité se reconstitue près
+## d'un port, contre de la nourriture.
+## SinkingSystem retire ensuite les navires détruits.
+
+const ATTACK: StringName = &"attack_with_soldiers"
+const REFILL: StringName = &"refill_soldiers"
+const FIRED: StringName = &"soldiers_fired"
+## Une unité entière est tombée, soldats ou colons.
+const LOST: StringName = &"land_unit_lost"
+## Envoyé au seul joueur attaqué.
+const ALERT: StringName = &"under_attack"
+
+enum Kind { SOLDIERS, SETTLERS, SHIP }
+
+## Autour du point visé, là où l'on cherche l'ennemi désigné : il a pu bouger.
+const PICK_REACH: float = 8.0
+## Une cible qui a bougé d'autant change le chemin de ses poursuivants.
+const CHASE_STEP: float = 4.0
+## Absorbe les arrondis des comptes.
+const MARGIN: float = 0.001
+
+
+## Un ennemi que l'on peut viser.
+class Foe:
+	extends RefCounted
+	var kind: Kind
+	var id: int
+	var owner_id: int
+	var position: Vector2
+
+	static func create(p_kind: Kind, p_id: int, p_owner_id: int, p_position: Vector2) -> Foe:
+		var foe := Foe.new()
+		foe.kind = p_kind
+		foe.id = p_id
+		foe.owner_id = p_owner_id
+		foe.position = p_position
+		return foe
+
+
+## `place` : là où se trouve l'ennemi visé.
+static func attack_order(soldiers_id: int, place: Vector2) -> Order:
+	return Order.create(ATTACK, [], place, soldiers_id)
+
+
+static func refill_order(soldiers_id: int) -> Order:
+	return Order.create(REFILL, [], Vector2.ZERO, soldiers_id)
+
+
+func order_types() -> Array[StringName]:
+	return [ATTACK, REFILL]
+
+
+func rejection_for(state: Match, player_id: int, order: Order) -> String:
+	state.land.set_obstacles(LandNavigation.obstacles_of(state))
+	var soldiers: Soldiers = state.soldiers.get(order.target_id)
+	if soldiers == null or soldiers.owner_id != player_id:
+		return "Ces soldats ne sont pas à vous"
+	if soldiers.is_aboard():
+		return "Ces soldats sont en mer : débarque-les d'abord"
+	if order.type == REFILL:
+		return _refill_rejection(state, soldiers)
+	var foe: Foe = _foe_near(state, player_id, order.target)
+	if foe == null:
+		return "Aucun ennemi ici"
+	if _can_hit(state, soldiers, foe):
+		return ""
+	var place: Vector2 = _place_to_hit(state, foe)
+	if place == LandNavigation.NOWHERE:
+		return "Ce navire est trop loin du rivage"
+	if SoldiersSystem.route_to(state, soldiers, place).is_empty():
+		return "Aucun chemin à pied jusqu'à cet ennemi"
+	return ""
+
+
+func apply_order(state: Match, player_id: int, order: Order) -> void:
+	var soldiers: Soldiers = state.soldiers[order.target_id]
+	soldiers.stop()
+	if order.type == ATTACK:
+		soldiers.target_id = _foe_near(state, player_id, order.target).id
+		return
+	soldiers.is_refilling = true
+	if _port_nearby(state, soldiers) == null:
+		SoldiersSystem.send(state, soldiers, _way_to_port(state, soldiers))
+
+
+func tick(state: Match, delta: float) -> void:
+	for settlers: Settlers in state.settlers.values():
+		if settlers.is_fleeing():
+			_flee(state, settlers, delta)
+	if state.soldiers.is_empty():
+		return
+	state.land.set_obstacles(LandNavigation.obstacles_of(state))
+	# Tous tirent en même temps : deux unités peuvent tomber sous la même salve.
+	var shooters: Array[Soldiers] = []
+	var foes: Array[Foe] = []
+	var powers: Array[int] = []
+	for soldiers: Soldiers in state.soldiers.values():
+		soldiers.reload = maxf(soldiers.reload - delta, 0.0)
+		if soldiers.is_aboard():
+			continue
+		_refill(state, soldiers, delta)
+		var foe: Foe = _follow_target(state, soldiers)
+		if soldiers.has_destination or soldiers.reload > MARGIN:
+			continue
+		if foe == null:
+			foe = _nearest_foe(state, soldiers)
+		if foe != null:
+			shooters.append(soldiers)
+			foes.append(foe)
+			powers.append(soldiers.count)
+	var counts: Dictionary[int, int] = {}
+	for index: int in shooters.size():
+		_fire(state, shooters[index], foes[index], powers[index], counts)
+	_remove_lost(state, counts)
+
+
+## Ennemis que ce joueur voit et peut viser : à terre, au travail ou sur l'eau. Des
+## colons rentrés au port y sont à l'abri.
+static func foes_of(state: Match, player_id: int) -> Array[Foe]:
+	var found: Array[Foe] = []
+	for unit: Soldiers in state.soldiers.values():
+		if unit.owner_id != player_id and not unit.is_aboard():
+			found.append(Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
+	for unit: Settlers in state.settlers.values():
+		if unit.owner_id != player_id and unit.position != state.ports[unit.port_id].position:
+			found.append(Foe.create(Kind.SETTLERS, unit.id, unit.owner_id, unit.position))
+	for ship: Ship in state.ships.values():
+		if (
+			ship.owner_id != player_id and not ship.is_protected and ship.hull > 0.0
+			and not BoardingSystem.is_spared_by(state, player_id, ship)
+		):
+			found.append(Foe.create(Kind.SHIP, ship.id, ship.owner_id, ship.position))
+	return found.filter(
+		func(foe: Foe) -> bool: return FogOfWar.sees(state, player_id, foe.position)
+	)
+
+
+static func _can_hit(state: Match, soldiers: Soldiers, foe: Foe) -> bool:
+	return (
+		soldiers.position.distance_to(foe.position) <= state.balance.soldiers_range
+		and LineOfFire.is_clear(state, soldiers.position, foe.position)
+	)
+
+
+func _foe_near(state: Match, player_id: int, place: Vector2) -> Foe:
+	var nearest: Foe = null
+	for foe: Foe in foes_of(state, player_id):
+		var distance: float = foe.position.distance_to(place)
+		if distance <= PICK_REACH and (
+			nearest == null or distance < nearest.position.distance_to(place)
+		):
+			nearest = foe
+	return nearest
+
+
+## Le plus proche à portée. Des soldats passent avant le reste : eux répondent.
+func _nearest_foe(state: Match, soldiers: Soldiers) -> Foe:
+	var in_range: Array[Foe] = foes_of(state, soldiers.owner_id).filter(
+		func(foe: Foe) -> bool:
+			return soldiers.position.distance_to(foe.position) <= state.balance.soldiers_range
+	)
+	in_range.sort_custom(func(a: Foe, b: Foe) -> bool:
+		if (a.kind == Kind.SOLDIERS) != (b.kind == Kind.SOLDIERS):
+			return a.kind == Kind.SOLDIERS
+		return (
+			a.position.distance_squared_to(soldiers.position)
+			< b.position.distance_squared_to(soldiers.position)
+		)
+	)
+	for foe: Foe in in_range:
+		if _can_hit(state, soldiers, foe):
+			return foe
+	return null
+
+
+## S'approche de la cible choisie et s'arrête dès que le tir passe. Renvoie cette
+## cible si on peut tirer, sinon null.
+func _follow_target(state: Match, soldiers: Soldiers) -> Foe:
+	if soldiers.target_id == 0:
+		return null
+	var foe: Foe = null
+	for other: Foe in foes_of(state, soldiers.owner_id):
+		if other.id == soldiers.target_id:
+			foe = other
+	if foe == null:
+		soldiers.stop()
+		return null
+	soldiers.target_position = foe.position
+	if _can_hit(state, soldiers, foe):
+		soldiers.halt()
+		return foe
+	var place: Vector2 = _place_to_hit(state, foe)
+	if place == LandNavigation.NOWHERE:
+		soldiers.stop()
+	elif soldiers.has_destination:
+		if soldiers.destination.distance_to(place) > CHASE_STEP:
+			SoldiersSystem.send(state, soldiers, place)
+	elif soldiers.position.distance_to(place) < 1.0:
+		# Arrivés au plus près sans pouvoir tirer.
+		soldiers.stop()
+	else:
+		SoldiersSystem.send(state, soldiers, place)
+		if not soldiers.has_destination:
+			soldiers.stop()
+	return null
+
+
+## Un navire se vise depuis le rivage.
+func _place_to_hit(state: Match, foe: Foe) -> Vector2:
+	var reach: float = SoldiersSystem.AIM_REACH
+	if foe.kind == Kind.SHIP:
+		reach = state.balance.soldiers_range
+	return state.land.nearest_walkable(foe.position, reach)
+
+
+## `counts` retient l'effectif d'avant la salve de ceux qui sont touchés.
+func _fire(
+	state: Match, soldiers: Soldiers, foe: Foe, power: int, counts: Dictionary[int, int]
+) -> void:
+	soldiers.reload = state.balance.soldiers_reload_time
+	state.emit_event(MatchEvent.create(FIRED, {
+		"soldiers_id": soldiers.id,
+		"from": soldiers.position,
+		"to": foe.position,
+		"at_ship": foe.kind == Kind.SHIP,
+	}), FogOfWar.witnesses(state, [soldiers.position, foe.position], [soldiers.owner_id]))
+	_alert(state, foe)
+	var hits: float = power * state.balance.soldiers_hit_share
+	match foe.kind:
+		Kind.SOLDIERS:
+			var unit: Soldiers = state.soldiers[foe.id]
+			counts.get_or_add(unit.id, unit.count)
+			unit.wounds += hits
+			var fallen: int = floori(unit.wounds + MARGIN)
+			unit.wounds -= fallen
+			unit.count = maxi(unit.count - fallen, 0)
+		Kind.SETTLERS:
+			var unit: Settlers = state.settlers[foe.id]
+			counts.get_or_add(unit.id, unit.count)
+			unit.wounds += hits
+			var fallen: int = floori(unit.wounds + MARGIN)
+			unit.wounds -= fallen
+			unit.count = maxi(unit.count - fallen, 0)
+			unit.end_trip()
+			unit.shelter_time = state.balance.settlers_shelter_time
+		Kind.SHIP:
+			state.ships[foe.id].take_shot(
+				state.balance, power * state.balance.soldiers_ship_damage, 0
+			)
+
+
+func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
+	# Annoncés avant d'être retirés : ils comptent encore comme témoins.
+	var lost_soldiers: Array[Soldiers] = state.soldiers.values().filter(
+		func(unit: Soldiers) -> bool: return unit.count <= 0
+	)
+	var lost_settlers: Array[Settlers] = state.settlers.values().filter(
+		func(unit: Settlers) -> bool: return unit.count <= 0
+	)
+	for unit: Soldiers in lost_soldiers:
+		_announce_loss(state, Kind.SOLDIERS, unit.owner_id, unit.position, counts[unit.id])
+	for unit: Settlers in lost_settlers:
+		_announce_loss(state, Kind.SETTLERS, unit.owner_id, unit.position, counts[unit.id])
+	for unit: Soldiers in lost_soldiers:
+		state.soldiers.erase(unit.id)
+	for unit: Settlers in lost_settlers:
+		state.settlers.erase(unit.id)
+		state.ports[unit.port_id].settlers_due.append(state.balance.settlers_return_time)
+
+
+func _announce_loss(
+	state: Match, kind: Kind, owner_id: int, position: Vector2, count: int
+) -> void:
+	state.emit_event(MatchEvent.create(LOST, {
+		"kind": kind,
+		"owner_id": owner_id,
+		"faction": state.players[owner_id].faction,
+		"position": position,
+		"count": count,
+	}), FogOfWar.witnesses(state, [position], [owner_id]))
+
+
+## Une fois par attaque : la suivante s'annonce plus tard, ou ailleurs. L'attaqué
+## apprend où il est touché, pas d'où l'on tire.
+func _alert(state: Match, foe: Foe) -> void:
+	var player: Player = state.players[foe.owner_id]
+	if (
+		state.time - player.alert_time < state.balance.alert_delay
+		and player.alert_position.distance_to(foe.position) < state.balance.alert_distance
+	):
+		return
+	player.alert_time = state.time
+	player.alert_position = foe.position
+	state.emit_event(MatchEvent.create(ALERT, {
+		"kind": foe.kind, "position": foe.position,
+	}), [foe.owner_id])
+
+
+## Au port, ils attendent la fin du danger, puis repartent au complet.
+func _flee(state: Match, settlers: Settlers, delta: float) -> void:
+	var home: Vector2 = state.ports[settlers.port_id].position
+	if not settlers.walk_to(home, state.balance.settlers_flee_speed * delta):
+		return
+	settlers.shelter_time = maxf(settlers.shelter_time - delta, 0.0)
+	if not settlers.is_fleeing():
+		settlers.count = state.balance.settlers_per_unit
+		settlers.wounds = 0.0
+
+
+func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
+	if soldiers.count >= state.balance.soldiers_per_unit:
+		return "Unité au complet"
+	if soldiers.refill_time_left <= 0.0:
+		var lacking: Dictionary[int, int] = Cost.missing(
+			state.ports_of(soldiers.owner_id), state.balance.soldiers_refill_cost
+		)
+		if not lacking.is_empty():
+			return "Il manque %s" % Cost.text(lacking)
+	if _port_nearby(state, soldiers) == null and (
+		_way_to_port(state, soldiers) == LandNavigation.NOWHERE
+	):
+		return "Aucun de tes ports n'est accessible à pied"
+	return ""
+
+
+## Un soldat arrive à la fois, payé d'avance. Le combat interrompt l'arrivée.
+func _refill(state: Match, soldiers: Soldiers, delta: float) -> void:
+	if not soldiers.is_refilling or soldiers.has_destination or soldiers.reload > MARGIN:
+		return
+	var port: Port = _port_nearby(state, soldiers)
+	if port == null or soldiers.count >= state.balance.soldiers_per_unit:
+		soldiers.is_refilling = false
+		return
+	if soldiers.refill_time_left <= 0.0:
+		var ports: Array[Port] = state.ports_of(soldiers.owner_id, port.id)
+		if not Cost.missing(ports, state.balance.soldiers_refill_cost).is_empty():
+			soldiers.is_refilling = false
+			return
+		Cost.take(ports, state.balance.soldiers_refill_cost)
+		soldiers.refill_time_left = state.balance.soldiers_refill_time
+	soldiers.refill_time_left -= delta
+	if soldiers.refill_time_left <= MARGIN:
+		soldiers.refill_time_left = 0.0
+		soldiers.count += 1
+		soldiers.is_refilling = soldiers.count < state.balance.soldiers_per_unit
+
+
+func _port_nearby(state: Match, soldiers: Soldiers) -> Port:
+	for port: Port in state.ports_of(soldiers.owner_id):
+		if port.position.distance_to(soldiers.position) <= state.balance.soldiers_refill_range:
+			return port
+	return null
+
+
+## Devant le port le plus proche où l'on va à pied, ou `NOWHERE`.
+func _way_to_port(state: Match, soldiers: Soldiers) -> Vector2:
+	var ports: Array[Port] = state.ports_of(soldiers.owner_id)
+	ports.sort_custom(func(a: Port, b: Port) -> bool:
+		return (
+			a.position.distance_squared_to(soldiers.position)
+			< b.position.distance_squared_to(soldiers.position)
+		)
+	)
+	for port: Port in ports:
+		var place: Vector2 = SoldiersSystem.exit_of(state, port)
+		if place != LandNavigation.NOWHERE and (
+			not SoldiersSystem.route_to(state, soldiers, place).is_empty()
+		):
+			return place
+	return LandNavigation.NOWHERE
