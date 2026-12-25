@@ -62,11 +62,12 @@ func test_each_level_improves_the_effect() -> void:
 		port.add_building(building, Vector2.from_angle(building) * 15.0)
 	var previous: Array[float] = []
 	for level: int in [1, 2, 3]:
-		port.building_levels = [level, level, level, level]
+		port.building_levels.fill(level)
 		var seen: Port = _port(FRENCH_ID)
 		var effects: Array[float] = [
 			seen.stockpile_limit(_balance), -seen.ship_build_time(_balance),
 			seen.cannons(_balance), seen.harvest_speed(_balance),
+			-seen.refining_time(_balance, Goods.RUM),
 		]
 		for index: int in previous.size():
 			assert_float(effects[index]).is_greater(previous[index])
@@ -138,7 +139,9 @@ func test_pirates_upgrade_everything_with_what_they_harvest() -> void:
 		assert_str(_submit(PIRATE_ID, UpgradeSystem.port_order(_unit(PIRATE_ID).id))).is_empty()
 		_finish(level)
 	assert_int(_port(PIRATE_ID).level).is_equal(3)
-	assert_array(Array(_port(PIRATE_ID).building_levels)).is_equal([3, 3, 3, 3])
+	assert_bool(Array(_port(PIRATE_ID).building_levels).all(
+		func(level: int) -> bool: return level == 3
+	)).is_true()
 
 
 ## Sinon, un joueur qui n'a qu'un port ne pourrait jamais payer.
