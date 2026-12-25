@@ -338,7 +338,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Cachalot | 4 | 1 | l'huile |
 
 - 5 bancs de 2 à 4 baleines d'une même race vivent au large, à 70 unités au moins des côtes. Les trois races sont toujours présentes au départ. Un banc entièrement pris est remplacé ailleurs après 5 minutes, par la race qui a le moins de bancs.
-- Un banc reste autour d'un même endroit. Un banc de cachalots va vers la tempête la plus proche, à 1,2 unité par seconde, sans s'approcher des côtes.
+- Un banc reste autour d'un même endroit et ses baleines nagent de concert, sans se croiser. Un banc de cachalots va vers la tempête la plus proche, à 1,2 unité par seconde, sans s'approcher des côtes.
 - Une baleine a un niveau, de 1 à 5. Elle l'atteint en échappant à 1, 3, 6 puis 10 harpons. Chaque niveau ajoute 1 cargaison de sa ressource principale.
 - Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
 - Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.

@@ -380,6 +380,23 @@ func test_whales_live_offshore_in_pods_and_there_are_always_some_left() -> void:
 		assert_bool(state.navigation.is_navigable(whale.position)).is_true()
 
 
+func test_the_whales_of_a_pod_swim_together_without_crossing() -> void:
+	var system := WhalingSystem.new()
+	var state := Match.new(_balance, 1000, SeaMap.open_sea())
+	var pod: WhalePod = system.add_pod(state, Vector2.ZERO, WhaleBreed.BLUE, 3)
+	for step: int in 1200:
+		if step == 300:
+			var late: Whale = _flee(state, WhaleBreed.BLUE)
+			late.position = Vector2(900, 0)
+		system.tick(state, 0.25)
+		var whales: Array[Whale] = WhalingSystem.members(state, pod)
+		for whale: Whale in whales:
+			for other: Whale in whales:
+				if other != whale:
+					assert_float(whale.position.distance_to(other.position)).is_greater(25.0)
+	assert_int(WhalingSystem.members(state, pod).size()).is_equal(4)
+
+
 func test_europe_does_not_buy_the_food_of_a_whaler() -> void:
 	_whaler.hold = [Goods.FOOD, Goods.FOOD]
 	_whaler.position = Vector2(_state.map.europe_edge_x() - 5.0, 0)

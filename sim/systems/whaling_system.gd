@@ -98,7 +98,8 @@ static func members(state: Match, pod: WhalePod) -> Array[Whale]:
 	return found
 
 
-## Elle prend la première place libre autour du milieu du banc.
+## Elle prend la première place libre autour du milieu du banc. Toutes nagent de concert :
+## même cap, chacune à sa place, donc elles ne se croisent pas.
 func _join(state: Match, whale: Whale, pod: WhalePod) -> void:
 	var taken: Array[Whale] = members(state, pod)
 	for index: int in state.balance.whale_pod_max:
@@ -112,6 +113,12 @@ func _join(state: Match, whale: Whale, pod: WhalePod) -> void:
 	whale.home = pod.home + whale.slot
 	whale.position = whale.home
 	whale.heading = randf() * TAU
+	for other: Whale in taken:
+		var beside: Vector2 = other.position - other.slot + whale.slot
+		if other.hunter_id == 0 and state.navigation.is_navigable(beside):
+			whale.position = beside
+			whale.heading = other.heading
+			break
 	state.whales[whale.id] = whale
 
 

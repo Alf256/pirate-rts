@@ -104,7 +104,7 @@ var whale_level_goods: int = 1
 var whale_away_time: float = 60.0  # Repère
 var whale_away_distance: float = 300.0  # Repère
 ## Place d'une baleine autour du milieu de son banc.
-var whale_slot_distance: float = 18.0  # Repère
+var whale_slot_distance: float = 24.0  # Repère
 ## Un banc de cachalots va vers la tempête la plus proche, jusqu'à cette distance.
 var pod_drift_speed: float = 1.2  # Repère
 var pod_storm_distance: float = 30.0  # Repère
