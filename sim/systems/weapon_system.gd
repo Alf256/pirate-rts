@@ -1,7 +1,7 @@
 class_name WeaponSystem
 extends GameSystem
-## Change l'arme d'une unité de soldats près d'une caserne de son propriétaire, contre
-## des ressources. L'unité garde son expérience. L'effet de l'arme est dans `Balance`.
+## Change gratuitement l'arme d'une unité de soldats près d'une caserne de son
+## propriétaire. L'unité garde son expérience. L'effet de l'arme est dans `Balance`.
 
 ## Un ordre par arme. La cible est l'unité.
 const ORDERS: Dictionary[int, StringName] = {
@@ -35,19 +35,13 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Un autre camp est seul à porter cette arme"
 	if soldiers.weapon == weapon:
 		return "Ces soldats portent déjà cette arme"
-	var ports: Array[Port] = state.ports_of(player_id)
-	if Barracks.port_near(state.balance, soldiers, ports) == null:
+	if Barracks.port_near(state.balance, soldiers, state.ports_of(player_id)) == null:
 		return "Ces soldats doivent être près d'une de vos casernes"
-	return Cost.refusal(state.balance, ports, state.balance.weapon_cost[weapon])
+	return ""
 
 
-func apply_order(state: Match, player_id: int, order: Order) -> void:
+func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var soldiers: Soldiers = state.soldiers[order.target_id]
-	var port: Port = Barracks.port_near(state.balance, soldiers, state.ports_of(player_id))
 	soldiers.weapon = ORDERS.find_key(order.type)
-	Cost.pay(
-		state.balance, state.ports_of(player_id, port.id),
-		state.balance.weapon_cost[soldiers.weapon]
-	)
 	# Le temps de la prendre en main : changer ne fait pas tirer plus tôt.
 	soldiers.reload = maxf(soldiers.reload, state.balance.soldiers_reload_time_of(soldiers))
