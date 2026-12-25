@@ -18,6 +18,9 @@ class Tier:
 		max_ports = p_max_ports
 
 
+## Dernier niveau d'un port et de ses bâtiments.
+const MAX_LEVEL: int = 3
+
 ## Partie d'essai : attentes divisées et réserves pleines, pour tester vite.
 const TRIAL_SPEED: float = 3.0
 const TRIAL_RESERVE: int = 20
@@ -76,8 +79,32 @@ var building_steepest_ground: float = 1.2  # Repère
 var shipyard_shore_range: float = 7.0  # Repère
 ## Chaque maison loge une unité de colons de plus.
 var max_houses: int = 2
-var warehouse_stockpile: int = 2  # Repère : places de plus pour chaque ressource
-var shipyard_build_time: float = 60.0  # Repère : remplace `ship_build_time`
+
+# Niveaux d'un bâtiment. Chaque liste commence au niveau 1.
+var warehouse_stockpile: Array[int] = [2, 4, 6]  # Repère : places de plus pour chaque ressource
+var shipyard_build_time: Array[float] = [60.0, 45.0, 30.0]  # Repère : remplace `ship_build_time`
+var tower_cannons: Array[int] = [1, 2, 3]  # Repère : canons de plus
+var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vitesse gagnée par tout le port
+## Travail d'une unité de colons pour passer au niveau 2, puis 3.
+var upgrade_time: Array[float] = [60.0, 90.0]  # Repère
+## Prix du niveau 2, puis 3. Chaque prix tient dans le stock d'un port
+## seul, avec ce qu'il a toujours à portée.
+var port_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 2, Goods.STONE: 2}, {Goods.WOOD: 3, Goods.STONE: 3, Goods.FOOD: 1},
+]  # Repère
+var warehouse_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 3, Goods.STONE: 1}, {Goods.WOOD: 4, Goods.STONE: 2},
+]  # Repère
+var shipyard_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 3, Goods.STONE: 2}, {Goods.WOOD: 4, Goods.STONE: 3},
+]  # Repère
+var tower_upgrade_cost: Array[Dictionary] = [
+	{Goods.STONE: 3, Goods.WOOD: 1}, {Goods.STONE: 4, Goods.WOOD: 2},
+]  # Repère
+var house_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
+]  # Repère
+
 var port_founding_time: float = 10.0
 var port_founding_range: float = 20.0  # Repère
 var port_loading_range: float = 20.0  # Repère
@@ -103,10 +130,6 @@ var formation_spacing: float = 18.0  # Repère : écart entre navires d'un group
 var loaded_speed_factor: float = 0.75
 var ship_vision: float = 90.0  # Repère
 var ship_name_max_length: int = 20
-
-# Expérience des ports : un point par cargaison produite, ou par navire construit
-# chez les pirates. Points à atteindre pour les niveaux 2 et 3.
-var port_level_experience: Array[int] = [3, 8]  # Repère
 
 # Expérience des navires : un point par export, naufrage ou abordage réussi.
 ## Points à atteindre pour les niveaux 2 et 3.
@@ -152,7 +175,10 @@ static func trial() -> Balance:
 	balance.is_trial = true
 	balance.harvest_time /= TRIAL_SPEED
 	balance.ship_build_time /= TRIAL_SPEED
-	balance.shipyard_build_time /= TRIAL_SPEED
+	for level: int in MAX_LEVEL:
+		balance.shipyard_build_time[level] /= TRIAL_SPEED
+	for step: int in MAX_LEVEL - 1:
+		balance.upgrade_time[step] /= TRIAL_SPEED
 	balance.felling_time /= TRIAL_SPEED
 	balance.building_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
@@ -189,6 +215,23 @@ func building_cost(building: int) -> Dictionary[int, int]:
 		Building.HOUSE:
 			return house_cost
 	return tower_cost
+
+
+## Prix pour passer au niveau suivant. `Building.NONE` : le port lui-même.
+func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
+	var costs: Array[Dictionary] = port_upgrade_cost
+	match building:
+		Building.WAREHOUSE:
+			costs = warehouse_upgrade_cost
+		Building.SHIPYARD:
+			costs = shipyard_upgrade_cost
+		Building.TOWER:
+			costs = tower_upgrade_cost
+		Building.HOUSE:
+			costs = house_upgrade_cost
+	var cost: Dictionary[int, int] = {}
+	cost.assign(costs[level - 1])
+	return cost
 
 
 ## Exemplaires de ce bâtiment qu'un port peut avoir.

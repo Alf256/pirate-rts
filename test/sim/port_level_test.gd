@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Expérience et niveaux des ports.
+## Effets du niveau d'un port. Son amélioration est testée dans upgrade_test.
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
@@ -15,22 +15,20 @@ func before_test() -> void:
 	_simulation = _create(Vector2(0, 2000))
 
 
-func test_a_merchant_port_learns_from_each_cargo_it_produces() -> void:
-	_simulation.advance(_balance.harvest_time)
-	assert_int(_port(FRENCH_ID).experience).is_equal(1)
+func test_a_port_does_not_grow_by_itself() -> void:
+	_simulation.submit(PIRATE_ID, ConstructionSystem.build_order(_port(PIRATE_ID).id))
+	for _cargo: int in 10:
+		_port_state(_simulation, FRENCH_ID).stockpile.clear()
+		_simulation.advance(_balance.harvest_time)
 	assert_int(_port(FRENCH_ID).level).is_equal(1)
-	_produce(_balance.port_level_experience[0] - 1)
-	assert_int(_port(FRENCH_ID).level).is_equal(2)
-	_produce(_balance.port_level_experience[1] - _balance.port_level_experience[0])
-	assert_int(_port(FRENCH_ID).level).is_equal(3)
+	assert_int(_port(PIRATE_ID).level).is_equal(1)
 
 
 func test_each_level_enlarges_the_stock() -> void:
 	for level: int in [1, 2, 3]:
 		_simulation = _create(Vector2(0, 2000))
-		_give_level(_simulation, FRENCH_ID, level)
+		_port_state(_simulation, FRENCH_ID).level = level
 		_simulation.advance(_balance.harvest_time * 8.0)
-		# Un port sans export peut encore monter de niveau en remplissant son stock.
 		var port: Port = _port(FRENCH_ID)
 		assert_int(port.level).is_greater_equal(level)
 		assert_int(port.stock_of(Goods.GOLD)).is_equal(_balance.stockpile_limit(port.level))
@@ -43,7 +41,7 @@ func test_each_level_makes_the_cannons_stronger() -> void:
 	var previous: float = 0.0
 	for level: int in [1, 2, 3]:
 		_simulation = _create(Vector2(45, 0))
-		_give_level(_simulation, FRENCH_ID, level)
+		_port_state(_simulation, FRENCH_ID).level = level
 		_simulation.advance(Simulation.STEP)
 		var damage: float = _balance.max_hull - _simulation.view_for(PIRATE_ID).ships[2].hull
 		assert_float(damage).is_equal(_balance.port_cannon_damage_at(level))
@@ -51,41 +49,10 @@ func test_each_level_makes_the_cannons_stronger() -> void:
 		previous = damage
 
 
-func test_a_pirate_port_learns_from_each_ship_it_builds() -> void:
-	_simulation.submit(PIRATE_ID, ConstructionSystem.build_order(_port(PIRATE_ID).id))
-	_simulation.advance(_balance.ship_build_time - 1.0)
-	assert_int(_port(PIRATE_ID).experience).is_equal(0)
-	_simulation.advance(2.0)
-	assert_int(_port(PIRATE_ID).experience).is_equal(1)
-
-
-func test_a_merchant_port_learns_nothing_from_a_ship() -> void:
-	_simulation.submit(FRENCH_ID, ConstructionSystem.build_order(_port(FRENCH_ID).id))
-	_simulation.advance(_balance.ship_build_time + 1.0)
-	assert_int(_simulation.view_for(FRENCH_ID).own_ships().size()).is_equal(2)
-	assert_int(_port(FRENCH_ID).experience).is_equal(0)
-
-
-func test_an_enemy_sees_the_level_but_not_the_experience() -> void:
-	_give_level(_simulation, FRENCH_ID, 2)
-	var port_id: int = _port(FRENCH_ID).id
-	var seen: Port = PlayerView.from_dict(
-		_simulation.view_for(PIRATE_ID).to_dict()
-	).ports[port_id]
-	assert_int(seen.level).is_equal(2)
-	assert_int(seen.experience).is_equal(0)
-
-
-## Vide le stock à chaque fois, comme le feraient des navires.
-func _produce(cargoes: int) -> void:
-	for index: int in cargoes:
-		_port_state(_simulation, FRENCH_ID).stockpile.clear()
-		_simulation.advance(_balance.harvest_time)
-
-
-func _give_level(simulation: Simulation, player_id: int, level: int) -> void:
-	while _port_state(simulation, player_id).level < level:
-		_port_state(simulation, player_id).gain_experience(_balance)
+func test_an_enemy_sees_the_level() -> void:
+	_port_state(_simulation, FRENCH_ID).level = 2
+	var seen: PlayerView = PlayerView.from_dict(_simulation.view_for(PIRATE_ID).to_dict())
+	assert_int(seen.ports[_port(FRENCH_ID).id].level).is_equal(2)
 
 
 func _port_state(simulation: Simulation, player_id: int) -> Port:
