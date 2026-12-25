@@ -3,6 +3,8 @@ render_mode depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 // Mer démontée sous la tempête : grosses vagues sombres, écume arrachée par le vent et
 // impacts de pluie. Elle couvre la zone qui ralentit et se fond dans la mer calme.
 
+#include "res://game/storms/storm_shape.gdshaderinc"
+
 // Mêmes valeurs que tools/models/sea_textures.py.
 const float FRAMES = 32.0;
 const float LOOP = 8.0;
@@ -49,7 +51,7 @@ float drops(vec2 at, float time) {
 }
 
 void fragment() {
-	float away = length(place);
+	float away = length(unbent(place));
 	vec4 big = swell(world / 95.0, 0.35, TIME * 1.35);
 	vec4 cross_wave = swell(world / 38.0 + 0.3, 1.5, TIME * 1.9);
 	float height = big.z * 0.75 + cross_wave.z * 0.35;
