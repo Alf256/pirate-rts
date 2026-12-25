@@ -83,7 +83,7 @@ func test_protected_ship_neither_fires_nor_takes_damage() -> void:
 	simulation.advance(12.0)
 	for player_id: int in [FRENCH_ID, PIRATE_ID]:
 		var ship: Ship = simulation.view_for(player_id).own_ships()[0]
-		assert_float(ship.hull).is_equal(_balance.max_hull_of(rescue))
+		assert_float(ship.hull).is_equal(_balance.max_hull_of(ship))
 	for event: MatchEvent in simulation.take_events(FRENCH_ID):
 		assert_bool(event.type in [WideShotSystem.FIRED, PortCannonSystem.FIRED]).is_false()
 
