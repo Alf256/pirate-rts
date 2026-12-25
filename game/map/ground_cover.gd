@@ -15,6 +15,9 @@ const DEPOSIT_CLEARING: float = 6.0
 ## Part des places occupées par chaque détail ; le reste est nu.
 const DETAILS: Dictionary[int, Dictionary] = {
 	Landscape.Kind.BEACH: {&"pebbles": 0.07, &"twigs": 0.03, &"herbs": 0.03},
+	Landscape.Kind.PALMS: {
+		&"herbs": 0.34, &"wildflowers": 0.03, &"twigs": 0.08, &"pebbles": 0.05,
+	},
 	Landscape.Kind.JUNGLE: {
 		&"herbs": 0.3, &"twigs": 0.12, &"wildflowers": 0.05, &"pebbles": 0.04,
 	},

@@ -48,7 +48,7 @@ float foliage_detail_layer(vec2 coords) {
 	if ((pixel.y >= 1536.0 && pixel.y < 2048.0 && pixel.x < 1024.0)
 		|| (pixel.y >= 2048.0 && pixel.y < 3072.0 && pixel.x < 1024.0)
 		|| (pixel.y >= 2048.0 && pixel.y < 2560.0 && pixel.x >= 1024.0 && pixel.x < 1536.0)
-		|| (pixel.y >= 3072.0 && pixel.x >= 1024.0)) {
+		|| (pixel.y >= 3072.0 && pixel.y < 3840.0 && pixel.x >= 1024.0)) {
 		return DETAIL_STONE;
 	}
 	return DETAIL_LEAF;

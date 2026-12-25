@@ -55,7 +55,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
-| Paysage | `Landscape` | Forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
+| Paysage | `Landscape` | Palmeraie (`PALMS`), forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
 | Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |
 | Végétation | `Vegetation` | Arbres, plantes et rochers affichés |
 | Détails du sol | `GroundCover` | Herbes, fleurs, cailloux et bois mort, affichés de près seulement |

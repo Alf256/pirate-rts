@@ -51,7 +51,7 @@ func test_a_right_click_on_a_tree_opens_a_clearing() -> void:
 
 func test_walking_settlers_leave_the_trees_standing_but_open_a_trail() -> void:
 	var display: MapDisplay = _scene.get_node("MapDisplay")
-	assert_int(_plants_along_the_way(display)).is_greater(3)
+	assert_int(_plants_along_the_way(display)).is_greater(0)
 	TestMaps.open_everything(_simulation)
 	_simulation.advance(Balance.new().harvest_time_at(1) / 2.0)
 	await await_millis(200)

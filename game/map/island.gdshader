@@ -80,10 +80,12 @@ void fragment() {
 	vec3 color = paint(SAND, place, dx, dy) * vec3(0.84, 0.82, 0.8);
 	vec3 surface = surface_at(SAND, place, dx, dy);
 	float inland = smoothstep(0.9, 1.75, height + (broad.b - 0.5) * 1.1);
-	float dry = inland * (1.0 - smoothstep(0.27, 0.36, moisture));
-	float wild = inland * smoothstep(0.45, 0.54, moisture);
+	float dry = inland * (1.0 - smoothstep(0.13, 0.2, moisture));
+	// La palmeraie garde un sol d'herbe claire et de sable ; le sous-bois commence plus haut.
+	float wild = inland * smoothstep(0.46, 0.54, moisture) * smoothstep(11.0, 19.0, height + (fine.b - 0.5) * 10.0);
+	float sandy = inland * (1.0 - smoothstep(2.0, 6.5, height + (broad.g - 0.5) * 7.0)) * smoothstep(0.52, 0.7, fine.r);
 	if (inland > 0.001) {
-		add(color, surface, inland, paint(GRASS, place, dx, dy) * mix(vec3(0.82, 0.95, 0.83), vec3(1.02, 1.0, 0.9), broad.g), surface_at(GRASS, place, dx, dy));
+		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.82, 0.95, 0.83), vec3(1.02, 1.0, 0.9), broad.g), surface_at(GRASS, place, dx, dy));
 	}
 	if (dry > 0.001) {
 		vec3 straw = paint(DRY_GRASS, place, dx, dy);

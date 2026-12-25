@@ -17,6 +17,8 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 		_assert_size(_height(FactionModels.HOUSES[faction][0], ModelScale.BUILDING), 3.3)
 		_assert_size(_height(FactionModels.HOUSES[faction][1], ModelScale.BUILDING), 3.3)
 	_assert_size(_height(Vegetation.MODELS[&"palm"], Forest.PLANT_SCALE), 2.9)
+	_assert_size(_height(Vegetation.MODELS[&"palm_royal"], Forest.PLANT_SCALE), 4.3)
+	_assert_size(_height(Vegetation.MODELS[&"fan_palm"], Forest.PLANT_SCALE), 2.2)
 	_assert_size(_height(Vegetation.MODELS[&"jungle_tree"], Forest.PLANT_SCALE), 3.6)
 	_assert_size(_height(Vegetation.MODELS[&"kapok"], Forest.PLANT_SCALE), 5.6)
 	_assert_size(_height(DEER_MODEL, ModelScale.DEER), 1.05)
