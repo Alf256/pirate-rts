@@ -82,6 +82,22 @@ func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
 	assert_int(display.node_for(field).state()).is_equal(DepositNode.OPENED)
 
 
+## Au centre d'une exploitation, les plants et la roche cacheraient les colons.
+func test_settlers_work_at_the_edge_of_each_deposit_facing_somewhere() -> void:
+	var map := SeaMap.open_sea()
+	var goods_with_deposit: Array = DepositNode.OPENED_MODELS.keys()
+	for index: int in goods_with_deposit.size():
+		map.deposits.append(Deposit.create(goods_with_deposit[index] as int, Vector2(index * 50, 0)))
+	var display: DepositDisplay = auto_free(DepositDisplay.new())
+	add_child(display)
+	display.show_deposits(map, func(_point: Vector2) -> float: return 0.0)
+	for deposit: Deposit in map.deposits:
+		var spot: PackedVector2Array = display.work_spot(deposit.position)
+		assert_float(spot[0].distance_to(deposit.position)).is_between(2.5, 7.0)
+		assert_float(spot[1].length()).is_greater(0.5)
+	assert_array(Array(display.work_spot(Vector2(0, 30)))).is_empty()
+
+
 func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:
 	var deposit := Vector2(20, 10)
 	var map := SeaMap.new()

@@ -72,7 +72,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Une unité gagne 1 point d'expérience par cargaison rapportée, quelle que soit la ressource. Niveau 2 à 3 points, niveau 3 à 8 points : récolte 15 % plus rapide à chaque niveau. Elle les garde en changeant de gisement. Seul son propriétaire les voit.
 - Stock plein : l'unité attend au port. Elle repart dès qu'une place se libère.
 - Les colons pirates récoltent le bois, la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
-- Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
+- Au travail, ils font le geste de leur tâche : hache pour le bois, pioche pour la pierre et l'or, faux pour la nourriture, panier pour les épices, fusil pour les fourrures, marteau sur un chantier. Le geste suit ce qu'ils font, pas le dernier ordre reçu. Au retour, leur chargement se voit sur leur dos.
+- Un adversaire voit les colons, leur geste et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock : à l'aller, leurs mains sont vides.
 
 ### Soldats
 
@@ -83,10 +84,30 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
 - Un navire coulé ou capturé emporte les soldats à bord. Pendant un voyage en Europe, ils restent à bord.
 - Un adversaire ne voit des soldats qu'à portée de vue de ses navires et de ses ports. À bord, leur nombre s'affiche au-dessus du navire. Il ne sait jamais où ils vont.
-- Les soldats ne se battent pas encore et ne donnent pas de vision : ce sera le combat terrestre (#141).
+- À terre, une unité voit à 60 unités autour d'elle.
 - Chaque unité se reconnaît à sa tenue : casaque bleue à croix blanche et chapeau à plume, morion et cuirasse, manteaux et foulards dépareillés. Une troupe marche au pas et tire ensemble, des boucaniers non.
 - Un soldat perdu tombe sur place ; son corps reste quelques secondes, puis disparaît. C'est un décor.
-- Les soldats d'un joueur absent s'arrêtent.
+- Les soldats d'un joueur absent s'arrêtent, mais se défendent.
+
+### Combat terrestre
+
+| Réglage | Valeur |
+| --- | --- |
+| Portée | 22 |
+| Une salve | toutes les 4 secondes |
+| Effet par soldat et par salve | 0,2 soldat ou colon à terre, ou 1 point de coque |
+| Renforts | 1 nourriture et 6 secondes par soldat |
+
+- À l'arrêt, une unité tire seule sur l'ennemi le plus proche : d'abord les soldats, puis les colons et les navires. **En marche, elle ne tire pas** : battre en retraite sauve les survivants, mais sous le feu.
+- Clic droit sur un ennemi : l'unité s'approche jusqu'à portée, s'arrête, tire sur lui et le suit s'il bouge. Elle abandonne s'il sort de vue ou s'il n'y a pas de chemin. Concentrer les tirs de deux unités fait gagner un combat égal.
+- Une unité perd ses soldats un par un et tire moins fort à mesure. Toutes les salves d'un même instant partent ensemble : deux unités peuvent s'anéantir.
+- Une montagne, une falaise, un port ou un bâtiment arrête les tirs ; les arbres, non.
+- Des soldats peuvent viser et couler un navire à portée du rivage, sauf un navire de secours protégé ou un navire que leur camp aborde. Un navire ne tire pas sur des soldats.
+- Des colons touchés lâchent leur travail et leur chargement, et courent à leur port, à 6 unités par seconde. À l'intérieur, rien ne les atteint. Ils y restent 20 secondes, puis repartent au complet. Un chantier commencé les attend.
+- Une unité de colons perdue est remplacée gratuitement après 2 minutes. Son chantier en cours est perdu.
+- Renforts : le bouton du panneau envoie l'unité à son port le plus proche. À moins de 30 unités de ce port, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
+- Un joueur attaqué hors de son écran est prévenu : une annonce, un cercle rouge sur la minimap, et Espace pour y aller. Au plus une alerte toutes les 20 secondes au même endroit. Elle dit où il est touché, pas d'où l'on tire.
+- Les bâtiments et les ports ne s'attaquent pas encore (#146).
 
 ### Abattage
 
@@ -348,7 +369,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 ### Brouillard de guerre
 
 - Les îles, gisements et emplacements de ports sont visibles dès le départ.
-- Les navires ennemis ne sont visibles qu'à portée de vue d'un navire ou d'un port allié.
+- Les navires, soldats et colons ennemis ne sont visibles qu'à portée de vue d'un navire, d'un port ou de soldats à terre du joueur.
 
 ### Sillage
 

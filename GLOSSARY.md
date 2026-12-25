@@ -28,6 +28,12 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
 | Soldats | `Soldiers` | Unité terrestre de 6 soldats, une sorte par civilisation : mousquetaires, conquistadors, boucaniers |
 | Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |
+| Combat terrestre | `LandCombatSystem` | Tirs des soldats sur des soldats, des colons ou un navire près du rivage |
+| Ennemi à portée | `Foe` | Ce que des soldats peuvent viser : unité, colons ou navire |
+| Ligne de tir | `LineOfFire` | Dit si un tir à terre passe ; montagnes, ports et bâtiments l'arrêtent |
+| Renforts | `refill` | Soldats qui rejoignent une unité près d'un port, contre de la nourriture |
+| Fuir, à l'abri | `is_fleeing`, `shelter_time` | Colons attaqués, qui courent à leur port puis y attendent |
+| Alerte | `ALERT`, `AttackAlert` | Prévient un joueur attaqué à terre hors de son écran |
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |

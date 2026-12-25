@@ -32,6 +32,10 @@ var build_payment: Dictionary[int, Dictionary] = {}
 var refining: Dictionary[int, float] = {}
 var paused_products: Array[int] = []
 
+## Secondes avant l'arrivée des colons qui remplacent chaque unité perdue. Seul le
+## propriétaire les connaît.
+var settlers_due: PackedFloat32Array = []
+
 ## Recharge restante des canons, en secondes. Reste chez l'hôte.
 var cannon_reload: float = 0.0
 
@@ -79,6 +83,13 @@ func has_building(building: int) -> bool:
 ## Unités de colons que ce port peut loger : une par niveau et une par maison.
 func max_settlers() -> int:
 	return level + buildings.count(Building.HOUSE)
+
+
+func await_settlers(delta: float) -> void:
+	for index: int in range(settlers_due.size() - 1, -1, -1):
+		settlers_due[index] -= delta
+		if settlers_due[index] <= 0.0:
+			settlers_due.remove_at(index)
 
 
 func add_building(building: int, place: Vector2) -> void:
@@ -163,6 +174,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["build_duration"] = build_duration
 		data["refining"] = refining.duplicate()
 		data["paused_products"] = PackedInt64Array(paused_products)
+		data["settlers_due"] = settlers_due.duplicate()
 	return data
 
 
@@ -184,4 +196,5 @@ static func from_dict(data: Dictionary) -> Port:
 	port.paused_products.assign(
 		Array(data.get("paused_products", PackedInt64Array()) as PackedInt64Array)
 	)
+	port.settlers_due = data.get("settlers_due", PackedFloat32Array())
 	return port

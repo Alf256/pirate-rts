@@ -60,7 +60,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for settlers: Settlers in state.settlers.values():
-		if not settlers.is_upgrading or settlers.is_travelling():
+		if not settlers.is_upgrading or settlers.is_away():
 			continue
 		if not BuildingSystem.work(state, settlers, delta):
 			continue

@@ -23,20 +23,42 @@ var has_destination: bool = false
 var destination: Vector2
 ## Navire où embarquer à l'arrivée, ou 0. Connu du propriétaire seul.
 var boarding_ship_id: int = 0
+## Ennemi à poursuivre, choisi par le joueur, ou 0. Connu du propriétaire seul, comme
+## tout ce qui suit.
+var target_id: int = 0
+var target_position: Vector2
+## Vrai s'ils attendent des renforts près d'un port, ou s'y rendent.
+var is_refilling: bool = false
+## Vrai s'ils viennent de tirer.
+var is_fighting: bool = false
 
 # Reste chez l'hôte :
 ## Étapes restantes, et obstacles connus quand elles ont été calculées.
 var route: Array[Vector2] = []
 var known_obstacles: PackedVector3Array = []
+## Secondes avant la prochaine salve.
+var reload: float = 0.0
+## Part du prochain soldat à tomber.
+var wounds: float = 0.0
+## Secondes avant l'arrivée du prochain renfort, déjà payé, ou 0.
+var refill_time_left: float = 0.0
 
 
 func is_aboard() -> bool:
 	return ship_id != 0
 
 
+## Abandonne tous les ordres.
 func stop() -> void:
-	has_destination = false
+	halt()
 	boarding_ship_id = 0
+	target_id = 0
+	is_refilling = false
+
+
+## Cesse de marcher, sans oublier pourquoi.
+func halt() -> void:
+	has_destination = false
 	route.clear()
 
 
@@ -52,9 +74,16 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"id": id, "owner_id": owner_id, "position": position, "count": count,
 		"ship_id": ship_id,
 	}
-	if for_owner and has_destination:
+	if not for_owner:
+		return data
+	data["is_refilling"] = is_refilling
+	data["is_fighting"] = is_fighting or reload > 0.0
+	if has_destination:
 		data["destination"] = destination
 		data["boarding_ship_id"] = boarding_ship_id
+	if target_id != 0:
+		data["target_id"] = target_id
+		data["target_position"] = target_position
 	return data
 
 
@@ -69,4 +98,8 @@ static func from_dict(data: Dictionary) -> Soldiers:
 	if soldiers.has_destination:
 		soldiers.destination = data["destination"]
 	soldiers.boarding_ship_id = data.get("boarding_ship_id", 0)
+	soldiers.target_id = data.get("target_id", 0)
+	soldiers.target_position = data.get("target_position", Vector2.ZERO)
+	soldiers.is_refilling = data.get("is_refilling", false)
+	soldiers.is_fighting = data.get("is_fighting", false)
 	return soldiers

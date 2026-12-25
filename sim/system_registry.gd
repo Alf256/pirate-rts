@@ -29,6 +29,7 @@ static func create_all() -> Array[GameSystem]:
 		WideShotSystem.new(),
 		LongShotSystem.new(),
 		PortCannonSystem.new(),
+		LandCombatSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.

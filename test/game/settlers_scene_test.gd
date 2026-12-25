@@ -76,3 +76,62 @@ func test_busy_settlers_are_shown_at_work_beside_their_building_site() -> void:
 	simulation.advance(Balance.new().building_time + 1.0)
 	await await_millis(200)
 	assert_bool(shown.is_working()).is_false()
+
+
+func test_each_resource_has_its_own_gesture_and_building_uses_a_hammer() -> void:
+	var expected: Dictionary[int, SettlersNode.Task] = {
+		Goods.WOOD: SettlersNode.Task.AXE,
+		Goods.STONE: SettlersNode.Task.PICK,
+		Goods.GOLD: SettlersNode.Task.PICK,
+		Goods.FOOD: SettlersNode.Task.SCYTHE,
+		Goods.SPICES: SettlersNode.Task.BASKET,
+		Goods.FURS: SettlersNode.Task.GUN,
+		Goods.NONE: SettlersNode.Task.HAMMER,
+	}
+	assert_array(SettlersNode.TASKS.keys()).contains_exactly_in_any_order(Goods.NATURAL)
+	var node: SettlersNode = _settlers_node()
+	for goods: int in expected:
+		node.show_work(Vector3.ZERO, Vector2.RIGHT, goods)
+		assert_int(node.task()).is_equal(expected[goods])
+		for figure: MeshInstance3D in _figures(node):
+			var task: Variant = figure.get_instance_shader_parameter(&"task")
+			# Un nombre à virgule serait mal lu par le shader.
+			assert_int(typeof(task)).is_equal(TYPE_INT)
+			assert_int(task).is_equal(expected[goods])
+
+
+func test_the_load_on_their_back_is_what_they_bring_home() -> void:
+	var node: SettlersNode = _settlers_node()
+	for goods: int in Goods.NATURAL:
+		node.show_state(Vector3.ZERO, goods, false)
+		for figure: MeshInstance3D in _figures(node):
+			assert_float(figure.get_instance_shader_parameter(&"carry")).is_equal(1.0)
+			assert_int(typeof(figure.get_instance_shader_parameter(&"cargo"))).is_equal(TYPE_INT)
+			assert_int(figure.get_instance_shader_parameter(&"cargo")).is_equal(goods)
+	node.show_work(Vector3.ZERO, Vector2.RIGHT, Goods.WOOD)
+	for figure: MeshInstance3D in _figures(node):
+		assert_float(figure.get_instance_shader_parameter(&"carry")).is_equal(0.0)
+
+
+func test_a_fallen_settler_stays_where_it_fell() -> void:
+	var node: SettlersNode = _settlers_node()
+	var last: MeshInstance3D = _figures(node)[3]
+	var place: Vector3 = last.global_position
+	node.show_count(3)
+	assert_int(node.standing_count()).is_equal(3)
+	node.position += Vector3(30, 0, 0)
+	assert_vector(last.global_position).is_equal_approx(place, Vector3.ONE * 0.01)
+	node.show_count(4)
+	assert_bool(last.top_level).is_false()
+	assert_bool(last.visible).is_true()
+
+
+func _settlers_node() -> SettlersNode:
+	var node: SettlersNode = auto_free(SettlersDisplay.SETTLERS_SCENE.instantiate())
+	add_child(node)
+	node.set_faction(Faction.FRENCH)
+	return node
+
+
+func _figures(node: SettlersNode) -> Array[Node]:
+	return node.get_node("Figures").find_children("*", "MeshInstance3D", true, false)
