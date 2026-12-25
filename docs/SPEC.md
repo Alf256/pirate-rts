@@ -183,7 +183,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Au zoom de départ, un navire se reconnaît sans zoomer.
 - La carte mesure 2 700 × 2 340 unités, soit 321 longueurs de navire d'ouest en est. La grande île du centre en fait 85 de long.
 - Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
-- Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les armées elles-mêmes ne sont pas encore décidées.
+- Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les unités terrestres : voir « Soldats ».
 - Au départ, un joueur a un port, des colons et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : les colons bâtissent tout.
 - La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
 
