@@ -54,7 +54,7 @@ function patches(p, kind, count, reach, sizes) {
   });
   for (let i = 0; i < count; i++) {
     const [x, z] = hearts[i % hearts.length];
-    const [angle, away] = [p.range(0, Math.PI * 2), 1.25 * Math.sqrt(p.next())];
+    const [angle, away] = [p.range(0, Math.PI * 2), 1.75 * Math.sqrt(p.next())];
     sprout(p, kind, x + Math.cos(angle) * away, z + Math.sin(angle) * away, p.range(...sizes));
   }
 }
@@ -245,8 +245,8 @@ function plantation() {
 
 function wildField() {
   const p = new Plant(107);
-  patches(p, CORN, 130, 4.8, [0.62, 0.95]);
-  patches(p, { tile: 'grass', width: 0.5, height: 0.34 }, 70, 5.4, [0.7, 1.1]);
+  patches(p, CORN, 380, 4.9, [0.72, 1]);
+  patches(p, { tile: 'grass', width: 0.5, height: 0.34 }, 120, 5.6, [0.7, 1.1]);
   return assemble(p, (b) => {
     pumpkins(b, 1.2, 2.4, 6);
     pumpkins(b, -2.4, 1.3, 9);
@@ -255,8 +255,8 @@ function wildField() {
 
 function wildSpices() {
   const p = new Plant(109);
-  patches(p, SPICE, 80, 4.8, [0.7, 1.05]);
-  patches(p, { tile: 'grass', width: 0.5, height: 0.3 }, 50, 5.4, [0.7, 1.1]);
+  patches(p, SPICE, 190, 4.9, [0.75, 1.05]);
+  patches(p, { tile: 'grass', width: 0.5, height: 0.3 }, 110, 5.6, [0.7, 1.1]);
   return assemble(p);
 }
 

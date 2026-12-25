@@ -15,10 +15,12 @@ const PLANT_SCALE: float = 1.55
 ## abattent le reste.
 const PORT_CLEARING: float = 7.0
 const DEPOSIT_CLEARING: float = 7.5
-## Un champ garde ses abords ouverts, surtout du côté de la caméra : un grand arbre
-## devant le cacherait.
-const FIELD_CLEARING: float = 12.0
-const FIELD_VIEW: float = 4.5
+const FIELD_CLEARING: float = 11.0
+## Aucun arbre ne cache un champ à la caméra : demi-largeur et demi-profondeur du champ,
+## hauteur d'un grand arbre, et distance où il ne gêne plus.
+const FIELD_ROOM: float = 9.0
+const TREE_HEIGHT: float = 10.0
+const FIELD_SIGHT: float = 45.0
 const FIELDS: Array[int] = [Goods.FOOD, Goods.SPICES]
 ## Un troupeau tourne autour de son gisement.
 const HERD_CLEARING: float = 13.0
@@ -73,6 +75,8 @@ class Grove:
 	var relief: Relief
 	## Clairières qui le touchent.
 	var clearings: Dictionary[Vector2, float] = {}
+	## Champs qu'un de ses arbres pourrait cacher : (x, hauteur, y de la carte).
+	var fields: PackedVector3Array = []
 	## Rangs des arbres de chaque espèce.
 	var trees: Dictionary[StringName, PackedInt32Array] = {}
 	## Places des buissons et des rochers.
@@ -92,9 +96,15 @@ var _reachable: Dictionary[Vector3, PackedInt32Array] = {}
 func _init(map: SeaMap) -> void:
 	_reliefs = map.reliefs()
 	var clearings: Dictionary[Vector2, float] = _clearings_of(map)
+	var fields: PackedVector3Array = []
+	for deposit: Deposit in map.deposits:
+		if deposit.goods in FIELDS:
+			fields.append(Vector3(
+				deposit.position.x, map.height_at(deposit.position), deposit.position.y
+			))
 	for relief: Relief in _reliefs:
 		for tile: Rect2 in tiles(relief):
-			groves.append(_sow_grove(relief, tile, clearings))
+			groves.append(_sow_grove(relief, tile, clearings, fields))
 	for point: Vector2 in map.planted:
 		_add_tree(Transform3D(Basis.IDENTITY, Vector3(point.x, 0.0, point.y)))
 
@@ -185,6 +195,8 @@ static func sow(
 			var model: StringName = _pick(shares[kind], draw)
 			if model.is_empty() or _is_inside(point, grove.clearings):
 				continue
+			if model in TREES and _hides_a_field(Vector3(point.x, height, point.y), grove.fields):
+				continue
 			if not is_low and height < CLIFF_TOP and Landscape.cliff(point) >= SHEER:
 				continue
 			var turn := Basis(Vector3.UP, random.randf() * TAU).scaled(
@@ -196,13 +208,21 @@ static func sow(
 	return places
 
 
-func _sow_grove(relief: Relief, tile: Rect2, clearings: Dictionary[Vector2, float]) -> Grove:
+func _sow_grove(
+	relief: Relief,
+	tile: Rect2,
+	clearings: Dictionary[Vector2, float],
+	fields: PackedVector3Array,
+) -> Grove:
 	var grove := Grove.new()
 	grove.area = tile
 	grove.relief = relief
 	for clearing: Vector2 in clearings:
 		if tile.grow(clearings[clearing] * CLEARING_EDGE).has_point(clearing):
 			grove.clearings[clearing] = clearings[clearing]
+	for field: Vector3 in fields:
+		if tile.grow(FIELD_SIGHT).has_point(Vector2(field.x, field.z)):
+			grove.fields.append(field)
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(tile.position)
 	var sown: Dictionary[StringName, Array] = sow(grove, random, SHARES, SPACING)
@@ -239,7 +259,7 @@ static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
 		clearings[port] = PORT_CLEARING
 	for deposit: Deposit in map.deposits:
 		if deposit.goods in FIELDS:
-			clearings[deposit.position - Relief.AWAY_FROM_CAMERA * FIELD_VIEW] = FIELD_CLEARING
+			clearings[deposit.position] = FIELD_CLEARING
 		else:
 			clearings[deposit.position] = (
 				HERD_CLEARING if deposit.goods == Goods.FURS else DEPOSIT_CLEARING
@@ -272,6 +292,18 @@ static func _pick(shares: Dictionary, draw: float) -> StringName:
 		if draw < 0.0:
 			return model
 	return &""
+
+
+## Un arbre entre la caméra et le champ, dont la cime dépasse la ligne de vue.
+static func _hides_a_field(foot: Vector3, fields: PackedVector3Array) -> bool:
+	for field: Vector3 in fields:
+		var gap := Vector2(foot.x - field.x, foot.z - field.z)
+		var ahead: float = -gap.dot(Relief.AWAY_FROM_CAMERA)
+		if ahead <= 0.0 or absf(gap.cross(Relief.AWAY_FROM_CAMERA)) > FIELD_ROOM:
+			continue
+		if foot.y + TREE_HEIGHT - field.y > (ahead - FIELD_ROOM) * Relief.SIGHT_SLOPE:
+			return true
+	return false
 
 
 ## La lisière est irrégulière, mais jamais plus proche que le rayon demandé.
