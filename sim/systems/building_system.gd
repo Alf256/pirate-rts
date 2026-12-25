@@ -19,6 +19,9 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.PRESIDIO: &"build_presidio",
 	Building.HIDEOUT: &"build_hideout",
 	Building.TRADING_POST: &"build_trading_post",
+	Building.ROYAL_ARSENAL: &"build_royal_arsenal",
+	Building.MINT: &"build_mint",
+	Building.WRECKERS_LIGHT: &"build_wreckers_light",
 }
 
 ## Absorbe les arrondis du compte à rebours.
@@ -53,11 +56,11 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		count += int(other.building == building)
 	if count >= limit:
 		return "Ce bâtiment est déjà en chantier"
-	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id), _cost(state, player_id, building)
+	var refusal: String = Cost.refusal(
+		state.balance, state.ports_of(player_id), _cost(state, player_id, building)
 	)
-	if not lacking.is_empty():
-		return "Il manque %s" % Cost.text(lacking)
+	if not refusal.is_empty():
+		return refusal
 	return BuildingGround.rejection_for(
 		state.balance, state.map, state.felled, port.position,
 		port.taken_places(state.settlers_of(port)), building, order.target
@@ -70,8 +73,9 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	settlers.building_place = order.target
 	settlers.building_time_left = state.balance.building_time
 	settlers.turn_back()
-	Cost.take(
-		state.ports_of(player_id, settlers.port_id), _cost(state, player_id, settlers.building)
+	Cost.pay(
+		state.balance, state.ports_of(player_id, settlers.port_id),
+		_cost(state, player_id, settlers.building)
 	)
 
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { arsenalShell } from './arsenal.js';
 import { Builder } from './builder.js';
 import {
   atHall, atTower, DECKS, HALL_KINDS, hallOf, LANDMARKS, platform,
@@ -6,11 +7,13 @@ import {
 import { leaning, levelsOf, roof, STYLES, walls } from './houses.js';
 import { missionShell } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
+import { mintShell } from './mint.js';
 import { GROUND, SCALE } from './ports.js';
 import { barrel, planksPile, sacks } from './props.js';
 import { random } from './shared.js';
 import { slipway } from './slipways.js';
 import { tower } from './towers.js';
+import { lightTower } from './wreckers_light.js';
 
 /**
  * Chantiers des bâtiments : fondations, charpente, murs, toit. Chaque couche porte
@@ -159,6 +162,13 @@ function wallTop(b, tile, w, d, y) {
   b.box('darkPlanks', [w - 0.4, 0.04, d - 0.4], 0, y, 0);
 }
 
+/** Ce qui monte avec les murs d'un corps de logis, et sa hauteur aux deux derniers stades. */
+const SHELLS = {
+  mission: { draw: missionShell, cuts: [1.9, 2.6] },
+  royal_arsenal: { draw: arsenalShell, cuts: [1.7, 3.1] },
+  mint: { draw: mintShell, cuts: [2.05, 3.1] },
+};
+
 /** Chantier d'un bâtiment dont le corps de logis est une maison. */
 function hallSite(kind, style) {
   const hall = hallOf(kind, style);
@@ -168,6 +178,7 @@ function hallSite(kind, style) {
   const top = last.from + last.height;
   const ridge = roof(new Builder(), style, plan);
   const length = hipOf(style, { ...plan, w: last.w, d: last.d });
+  const shell = SHELLS[kind];
   const inHall = (draw) => (b) => atHall(b, hall, () => leaning(b, style, () => draw(b)));
   return layered({
     '1_1': inHall((b) => stakes(b, plan.w, plan.d)),
@@ -188,14 +199,14 @@ function hallSite(kind, style) {
       walls(b, style, plan);
       if (!plan.isOpen) wallTop(b, style.isBoarded ? 'darkPlanks' : style.wall, last.w, last.d, top);
     }),
-    ...(kind === 'mission' && {
-      '3_3': (b) => b.below(GROUND + 1.9, () => missionShell(b, style, hall)),
+    ...(shell && {
+      '3_3': (b) => b.below(GROUND + shell.cuts[0], () => shell.draw(b, style, hall)),
     }),
     // Les tuiles montent depuis l'avant-toit.
     '4_4': (b) => {
       const height = (deck ? GROUND : 0) + top + (ridge - top) * 0.5;
       inHall(() => b.below(height, () => roof(b, style, { ...plan, chimney: false, dormers: null })))(b);
-      if (kind === 'mission') b.below(GROUND + 2.6, () => missionShell(b, style, hall));
+      if (shell) b.below(GROUND + shell.cuts[1], () => shell.draw(b, style, hall));
     },
   }, SCALE);
 }
@@ -293,11 +304,39 @@ function shipyardSite(style) {
   });
 }
 
+function lightSite(style) {
+  return risingSite(style, {
+    deck: DECKS.wreckers_light,
+    at: (b, draw) => b.at(-0.75, GROUND, -0.35, 0, draw),
+    size: [2.3, 2.3],
+    supply: [1.35, GROUND + 0.02, 0.6, Math.PI / 2],
+    cuts: [1.5, 3.2, 5],
+    draw: lightTower,
+    top: (b, y) => {
+      const radius = 1.12 - y * 0.085;
+      b.cylinder('darkPlanks', [radius - 0.06, radius - 0.06, 0.05, 14], 0, y - 0.03, 0);
+      b.cylinder('shadow', [radius - 0.2, radius - 0.2, 0.05, 14], 0, y, 0);
+    },
+    frame: (b) => {
+      for (const turn of [Math.PI / 2, 0]) {
+        b.at(0, 0, 0, turn, () => b.at(0, 0, 1.3, 0, () => scaffold(b, 2.3, 4.6, { hasLadder: turn > 0, reach: 0.5 })));
+      }
+    },
+  });
+}
+
+/** Chantiers des bâtiments uniques sans corps de logis. */
+const RISING = { wreckers_light: lightSite };
 const OTHERS = { tower: towerSite, powder_mill: magazineSite, shipyard: shipyardSite };
 
 export const worksites = Object.fromEntries(
   Object.keys(STYLES).flatMap((faction) => [
-    ...[...HALL_KINDS.filter((kind) => !Object.values(LANDMARKS).includes(kind)), LANDMARKS[faction]].filter(Boolean).map((kind) => [`site_${kind}_${faction}`, () => hallSite(kind, STYLES[faction])]),
+    ...[
+      ...HALL_KINDS.filter((kind) => !Object.values(LANDMARKS).flat().includes(kind)), ...(LANDMARKS[faction] ?? []),
+    ].map((kind) => [
+      `site_${kind}_${faction}`,
+      () => RISING[kind]?.(STYLES[faction]) ?? hallSite(kind, STYLES[faction]),
+    ]),
     ...Object.entries(OTHERS).map(([kind, draw]) => [`site_${kind}_${faction}`, () => draw(STYLES[faction])]),
   ]),
 );

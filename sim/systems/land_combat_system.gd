@@ -404,12 +404,12 @@ func _flee(state: Match, settlers: Settlers, delta: float) -> void:
 func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
 	if soldiers.count >= state.balance.unit_size_of(soldiers):
 		return "Unité au complet"
-	if soldiers.refill_time_left <= 0.0:
-		var lacking: Dictionary[int, int] = Cost.missing(
-			state.ports_of(soldiers.owner_id), state.balance.soldiers_refill_cost
+	if soldiers.refill_time_left <= 0.0 and soldiers.paid_refills == 0:
+		var refusal: String = Cost.refusal(
+			state.balance, state.ports_of(soldiers.owner_id), state.balance.soldiers_refill_cost
 		)
-		if not lacking.is_empty():
-			return "Il manque %s" % Cost.text(lacking)
+		if not refusal.is_empty():
+			return refusal
 	if _barracks_near(state, soldiers) == null and (
 		_way_to_barracks(state, soldiers) == LandNavigation.NOWHERE
 	):
@@ -426,17 +426,29 @@ func _refill(state: Match, soldiers: Soldiers, delta: float) -> void:
 		soldiers.is_refilling = false
 		return
 	if soldiers.refill_time_left <= 0.0:
-		var ports: Array[Port] = state.ports_of(soldiers.owner_id, port.id)
-		if not Cost.missing(ports, state.balance.soldiers_refill_cost).is_empty():
+		if soldiers.paid_refills == 0:
+			_pay_refills(state, soldiers, port)
+		if soldiers.paid_refills == 0:
 			soldiers.is_refilling = false
 			return
-		Cost.take(ports, state.balance.soldiers_refill_cost)
+		soldiers.paid_refills -= 1
 		soldiers.refill_time_left = Barracks.refill_time(state.balance, port)
 	soldiers.refill_time_left -= delta
 	if soldiers.refill_time_left <= MARGIN:
 		soldiers.refill_time_left = 0.0
 		soldiers.count += 1
 		soldiers.is_refilling = soldiers.count < state.balance.unit_size_of(soldiers)
+
+
+## Un seul soldat, ou plusieurs quand l'or de l'hôtel des monnaies paie pour eux.
+func _pay_refills(state: Match, soldiers: Soldiers, port: Port) -> void:
+	var balance: Balance = state.balance
+	var ports: Array[Port] = state.ports_of(soldiers.owner_id, port.id)
+	var times: int = Cost.times_at_once(
+		balance, ports, balance.soldiers_refill_cost, balance.unit_size_of(soldiers) - soldiers.count
+	)
+	Cost.pay(balance, ports, Cost.repeated(balance.soldiers_refill_cost, times))
+	soldiers.paid_refills = times
 
 
 ## Port dont la caserne est à portée, ou null.

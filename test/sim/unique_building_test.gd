@@ -8,6 +8,7 @@ const PIRATE_ID: int = 3
 const FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
 const PORTS: Array[Vector2] = [Vector2.ZERO, Vector2(0, 900), Vector2(0, -900)]
 const PLACE: Vector2 = Vector2(15, 0)
+const PLACES: Array[Vector2] = [PLACE, Vector2(-15, 0)]
 const PLENTY: int = 99
 
 var _balance: Balance
@@ -33,15 +34,18 @@ func before_test() -> void:
 
 func test_each_faction_builds_its_own_and_not_the_others() -> void:
 	for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
-		var own: int = Building.UNIQUE[FACTIONS[player_id - 1]]
-		for building: int in Building.UNIQUE.values():
-			if building != own:
+		_port(player_id).stockpile[Goods.GOLD] = PLENTY
+		for building: int in Building.UNIQUE:
+			if building not in _own(player_id):
 				assert_str(_build(player_id, building)).contains("autre camp")
-		assert_str(_build(player_id, own)).is_empty()
-	_simulation.advance(_balance.building_time + 30.0)
+	for index: int in 2:
+		for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
+			assert_str(_build(player_id, _own(player_id)[index], PLACES[index])).is_empty()
+		_simulation.advance(_balance.building_time + 30.0)
 	for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
-		assert_array(_port(player_id).buildings).is_equal([Building.UNIQUE[FACTIONS[player_id - 1]]])
-		assert_str(_build(player_id, Building.UNIQUE[FACTIONS[player_id - 1]])).contains("déjà")
+		assert_array(_port(player_id).buildings).is_equal(_own(player_id))
+		for building: int in _own(player_id):
+			assert_str(_build(player_id, building)).contains("déjà")
 
 
 func test_the_fur_house_only_raises_the_price_of_furs() -> void:
@@ -96,7 +100,7 @@ func test_a_ship_repaired_halfway_is_not_rested_and_only_its_owner_knows_it_is()
 
 
 func test_the_price_can_be_stored_by_a_new_port() -> void:
-	for building: int in Building.UNIQUE.values():
+	for building: int in Building.UNIQUE:
 		assert_int(_balance.building_cost(building).values().max()).is_less_equal(
 			_balance.stockpile_limit(1)
 		)
@@ -113,10 +117,19 @@ func _ship(player_id: int) -> Ship:
 	return null
 
 
-func _build(player_id: int, building: int) -> String:
+## Bâtiments que ce joueur est seul à construire.
+func _own(player_id: int) -> Array[int]:
+	var own: Array[int] = []
+	for building: int in Building.UNIQUE:
+		if Building.UNIQUE[building] == FACTIONS[player_id - 1]:
+			own.append(building)
+	return own
+
+
+func _build(player_id: int, building: int, place: Vector2 = PLACE) -> String:
 	var unit: Settlers = _simulation._state.settlers_of(_port(player_id))[0]
 	return _simulation.submit(player_id, BuildingSystem.build_order(
-		unit.id, building, _port(player_id).position + PLACE
+		unit.id, building, _port(player_id).position + place
 	))
 
 

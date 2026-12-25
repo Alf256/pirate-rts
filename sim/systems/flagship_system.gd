@@ -56,14 +56,15 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var ports: Array[Port] = state.ports_of(player_id)
 	if ModuleSystem.port_near(state.balance, ship, ports) == null:
 		return "Le radeau doit être près d'un de vos ports"
-	var lacking: Dictionary[int, int] = Cost.missing(ports, state.balance.flagship_rebuild_cost)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	return Cost.refusal(state.balance, ports, state.balance.flagship_rebuild_cost)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	var port: Port = ModuleSystem.port_near(state.balance, ship, state.ports_of(player_id))
-	Cost.take(state.ports_of(player_id, port.id), state.balance.flagship_rebuild_cost)
+	Cost.pay(
+		state.balance, state.ports_of(player_id, port.id), state.balance.flagship_rebuild_cost
+	)
 	ship.is_rebuild_paid = true
 
 

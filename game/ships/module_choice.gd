@@ -1,7 +1,7 @@
 class_name ModuleChoice
 extends HBoxContainer
-## Les modules entre lesquels un navire peut choisir, avec leur prix et leur effet.
-## Caché quand il n'a pas d'emplacement libre.
+## Les modules entre lesquels un navire peut choisir, avec leur prix et leur effet. Près d'un
+## arsenal royal, il y a aussi ceux qui en remplacent un autre. Caché s'il n'y a aucun choix.
 
 signal order_given(order: Order)
 
@@ -35,24 +35,39 @@ static func describe(balance: Balance, module: int) -> String:
 
 
 func show_ship(ship: Ship, view: PlayerView) -> void:
-	var modules: Array[int] = ShipModule.open_choices(ship, view.players[view.player_id].faction)
+	var faction: int = view.players[view.player_id].faction
+	var modules: Array[int] = ShipModule.open_choices(ship, faction)
+	if UniqueBuilding.arsenal_level(view.balance(), ship, view.own_ports()) > 0:
+		modules.append_array(ShipModule.swaps(ship, faction))
 	visible = not modules.is_empty() and not ship.is_raft
+	for index: int in range(modules.size(), get_child_count()):
+		(get_child(index) as Control).hide()
 	while get_child_count() < modules.size():
 		var button: ActionButton = BUTTON_SCENE.instantiate()
 		add_child(button)
 		button.chosen.connect(order_given.emit)
 	for index: int in modules.size():
-		(get_child(index) as ActionButton).show_action(_action(ship, modules[index], view))
+		var shown: ActionButton = get_child(index)
+		shown.show()
+		shown.show_action(_action(ship, modules[index], view))
 
 
 func _action(ship: Ship, module: int, view: PlayerView) -> BarAction:
 	var balance: Balance = view.balance()
+	var faction: int = view.players[view.player_id].faction
+	var is_swap: bool = module in ShipModule.swaps(ship, faction)
+	var rule: String = "Un seul module par niveau : seul un arsenal royal peut en changer."
+	if is_swap:
+		var old: int = ship.modules[ShipModule.replaced_index(ship, module, faction)]
+		rule = "À la place de : %s, qui est perdu." % ShipModule.NAMES[old]
 	var action := BarAction.create(
 		ModuleSystem.ORDERS[module], ShipModule.NAMES[module], ICONS[module],
-		"%s. Un seul module par niveau, et le choix est définitif." % describe(balance, module),
-		ModuleSystem.install_order(ship.id, module)
+		"%s. %s" % [describe(balance, module), rule], ModuleSystem.install_order(ship.id, module)
 	)
-	action.ask_price(balance.module_cost[module], view)
+	action.ask_price(ModuleSystem.price(balance, ship, module, view.own_ports(), faction), view)
+	if is_swap:
+		var refusal: String = ModuleSystem.swap_refusal(balance, ship, module, faction)
+		action.refusal = action.refusal if refusal.is_empty() else refusal
 	if ModuleSystem.port_near(balance, ship, view.own_ports()) == null:
 		action.refusal = "Approche-le d'un de tes ports"
 	return action

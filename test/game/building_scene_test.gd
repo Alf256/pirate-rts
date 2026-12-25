@@ -82,11 +82,14 @@ func test_every_faction_has_its_own_buildings() -> void:
 ## L'effet se lit avant de payer.
 func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:
 	var effects: Dictionary[int, String] = {
-		Faction.FRENCH: "20 points de plus pour chaque fourrure",
-		Faction.SPANISH: "l'or 25 % plus vite",
-		Faction.PIRATE: "aborde 25 % plus vite",
+		Building.FUR_HOUSE: "20 points de plus pour chaque fourrure",
+		Building.ROYAL_ARSENAL: "Tout module y coûte 1 ressource de moins",
+		Building.MISSION: "l'or 25 % plus vite",
+		Building.MINT: "1 or remplace 2 ressources manquantes",
+		Building.TAVERN: "aborde 25 % plus vite",
+		Building.WRECKERS_LIGHT: "moins de 120 unités sont visibles et 20 % plus lents",
 	}
-	for faction: int in effects:
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
 		var state := Match.new(Balance.new(), 1000)
 		state.add_player(1, faction)
 		var port: Port = state.add_port(1, Vector2.ZERO)
@@ -96,10 +99,10 @@ func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:
 		add_child(actions)
 		actions.show_view(PlayerView.capture(state, 1))
 		actions.show_selected(port.id)
-		for building: int in Building.UNIQUE.values():
+		for building: int in Building.UNIQUE:
 			var button: ActionButton = actions.button_for(BuildingSystem.ORDERS[building])
-			if building == Building.UNIQUE[faction]:
-				assert_str(button.tooltip_text).contains(effects[faction]).contains("Prix")
+			if Building.UNIQUE[building] == faction:
+				assert_str(button.tooltip_text).contains(effects[building]).contains("Prix")
 			else:
 				assert_object(button).is_null()
 

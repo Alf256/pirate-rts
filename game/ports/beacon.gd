@@ -1,0 +1,72 @@
+class_name Beacon
+extends OmniLight3D
+## Grand feu du phare des naufrageurs : ses flammes, son éclat la nuit, et le cercle où il
+## ralentit les navires ennemis. Le repère `fire` du modèle donne sa place.
+
+const FLAME_SHADER: Shader = preload("res://game/ports/beacon.gdshader")
+## Taille des flammes et du halo, en unités de carte.
+const FLAMES: Vector2 = Vector2(2.1, 3.0)
+const HALO_WIDTH: float = 11.0
+const ENERGY: float = 9.0
+const REACH: float = 24.0
+const RING_COLOR: Color = Color(1.0, 0.62, 0.2, 0.55)
+
+var _model: Node3D
+var _ring := RangeRing.new()
+var _flicker: float = randf() * TAU
+
+
+## Allume le feu de ce modèle, affiché à l'échelle `model_scale`.
+static func light(model: Node3D, model_scale: float) -> Beacon:
+	var beacon := Beacon.new()
+	beacon._model = model
+	beacon.light_color = NightLamp.FLAME
+	beacon.omni_range = REACH
+	beacon.light_specular = 0.2
+	beacon.visible = false
+	var fire: Node3D = model.find_children("fire_*", "Node3D", true, false)[0]
+	var flames := MeshInstance3D.new()
+	flames.name = "Flames"
+	flames.mesh = _flame_quad()
+	flames.scale = Vector3.ONE / model_scale
+	flames.position = fire.position
+	flames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fire.get_parent().add_child(flames)
+	LanternGlow.halo(fire, HALO_WIDTH / model_scale)
+	beacon.position = fire.position + Vector3.UP * FLAMES.y / model_scale
+	fire.get_parent().add_child(beacon)
+	return beacon
+
+
+## Cercle au ras de l'eau, de rayon `radius`.
+func show_range(radius: float) -> void:
+	if _ring.get_parent() == null:
+		# Hors du feu, qui s'éteint le jour.
+		_ring.name = "LightRing"
+		_ring.top_level = true
+		_model.add_child(_ring)
+		_ring.global_position = Vector3(_model.global_position.x, 0.5, _model.global_position.z)
+	_ring.show_range(radius, RING_COLOR, 0.8)
+
+
+func show_ring(is_shown: bool) -> void:
+	_ring.visible = is_shown
+
+
+func _process(delta: float) -> void:
+	visible = DayLight.lamps > 0.0
+	_flicker += delta
+	light_energy = ENERGY * DayLight.lamps * (
+		1.0 + 0.09 * sin(_flicker * 8.0) + 0.06 * sin(_flicker * 19.0)
+	)
+
+
+## Posé sur les braises : son bas est à l'origine.
+static func _flame_quad() -> QuadMesh:
+	var quad := QuadMesh.new()
+	quad.size = FLAMES
+	quad.center_offset = Vector3.UP * FLAMES.y * 0.5
+	var material := ShaderMaterial.new()
+	material.shader = FLAME_SHADER
+	quad.material = material
+	return quad

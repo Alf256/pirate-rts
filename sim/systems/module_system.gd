@@ -1,7 +1,8 @@
 class_name ModuleSystem
 extends GameSystem
 ## Pose un module sur un navire, près d'un port de son propriétaire, contre des
-## ressources. Chaque niveau du navire ouvre un emplacement ; un choix est définitif.
+## ressources. Chaque niveau du navire ouvre un emplacement ; un choix est définitif, sauf
+## près d'un arsenal royal.
 ## L'effet s'applique dans `Balance`, qui donne les valeurs de chaque navire.
 
 ## Un ordre par module. Le mettre dans la cible le ferait prendre pour un navire.
@@ -32,6 +33,26 @@ static func port_near(balance: Balance, ship: Ship, ports: Array[Port]) -> Port:
 	return nearest
 
 
+## Prix de ce module pour ce navire, moins cher près d'un arsenal royal.
+static func price(
+	balance: Balance, ship: Ship, module: int, ports: Array[Port], faction: int
+) -> Dictionary[int, int]:
+	return UniqueBuilding.module_price(
+		balance, Cost.for_faction(balance.module_cost[module], faction),
+		UniqueBuilding.arsenal_level(balance, ship, ports)
+	)
+
+
+## Raison pour laquelle ce navire ne peut pas perdre sa grande cale, ou vide.
+static func swap_refusal(balance: Balance, ship: Ship, module: int, faction: int) -> String:
+	var old: int = ship.modules[ShipModule.replaced_index(ship, module, faction)]
+	if old == ShipModule.LARGE_HOLD and (
+		ship.hold.size() > balance.holds_of(ship) - balance.large_hold
+	):
+		return "Décharge d'abord sa grande cale"
+	return ""
+
+
 func order_types() -> Array[StringName]:
 	return ORDERS.values()
 
@@ -44,26 +65,39 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Reconstruis d'abord ce navire"
 	var faction: int = state.players[player_id].faction
 	var module: int = ORDERS.find_key(order.type)
-	if module not in ShipModule.open_choices(ship, faction):
+	var is_swap: bool = module in ShipModule.swaps(ship, faction)
+	if not is_swap and module not in ShipModule.open_choices(ship, faction):
 		return "Ce navire ne peut pas recevoir ce module"
 	var ports: Array[Port] = state.ports_of(player_id)
 	if port_near(state.balance, ship, ports) == null:
 		return "Le navire doit être près d'un de vos ports"
-	var lacking: Dictionary[int, int] = Cost.missing(
-		ports, Cost.for_faction(state.balance.module_cost[module], faction)
+	if is_swap:
+		if UniqueBuilding.arsenal_level(state.balance, ship, ports) == 0:
+			return "Il faut un arsenal royal pour changer un module"
+		var refusal: String = swap_refusal(state.balance, ship, module, faction)
+		if not refusal.is_empty():
+			return refusal
+	return Cost.refusal(
+		state.balance, ports, price(state.balance, ship, module, ports, faction)
 	)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var balance: Balance = state.balance
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	var module: int = ORDERS.find_key(order.type)
-	var port: Port = port_near(balance, ship, state.ports_of(player_id))
-	Cost.take(state.ports_of(player_id, port.id), Cost.for_faction(
-		balance.module_cost[module], state.players[player_id].faction
-	))
+	var faction: int = state.players[player_id].faction
+	var ports: Array[Port] = state.ports_of(player_id)
+	var port: Port = port_near(balance, ship, ports)
+	Cost.pay(
+		balance, state.ports_of(player_id, port.id), price(balance, ship, module, ports, faction)
+	)
 	var max_hull: float = balance.max_hull_of(ship)
-	ship.modules.append(module)
-	# Une coque plus solide arrive avec ses nouveaux points.
-	ship.hull += balance.max_hull_of(ship) - max_hull
+	if module in ShipModule.open_choices(ship, faction):
+		ship.modules.append(module)
+	else:
+		ship.modules[ShipModule.replaced_index(ship, module, faction)] = module
+	# Une coque plus solide arrive avec ses nouveaux points ; une plus légère perd les siens
+	# sans jamais couler le navire.
+	var gain: float = balance.max_hull_of(ship) - max_hull
+	ship.hull = minf(ship.hull + maxf(gain, 0.0), balance.max_hull_of(ship))

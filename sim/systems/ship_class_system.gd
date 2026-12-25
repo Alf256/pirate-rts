@@ -40,17 +40,17 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var ports: Array[Port] = state.ports_of(player_id)
 	if ModuleSystem.port_near(state.balance, ship, ports) == null:
 		return "Le navire doit être près d'un de vos ports"
-	var lacking: Dictionary[int, int] = Cost.missing(
-		ports, Cost.for_faction(state.balance.class_cost, state.players[player_id].faction)
+	return Cost.refusal(
+		state.balance, ports,
+		Cost.for_faction(state.balance.class_cost, state.players[player_id].faction)
 	)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var balance: Balance = state.balance
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	var port: Port = ModuleSystem.port_near(balance, ship, state.ports_of(player_id))
-	Cost.take(state.ports_of(player_id, port.id), Cost.for_faction(
+	Cost.pay(balance, state.ports_of(player_id, port.id), Cost.for_faction(
 		balance.class_cost, state.players[player_id].faction
 	))
 	var max_hull: float = balance.max_hull_of(ship)

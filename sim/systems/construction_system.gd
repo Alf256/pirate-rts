@@ -39,10 +39,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port construit déjà un navire"
 	if not state.has_fleet_room(player_id):
 		return fleet_full_text(state.players[player_id].max_ships)
-	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id), _cost(state, player_id)
-	)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	return Cost.refusal(state.balance, state.ports_of(player_id), _cost(state, player_id))
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
@@ -56,8 +53,8 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	port.build_duration = port.ship_build_time(state.balance)
 	port.build_time_left = port.build_duration
 	# Le port qui construit paie d'abord avec son propre stock.
-	port.build_payment = Cost.take(
-		state.ports_of(player_id, port.id), _cost(state, player_id)
+	port.build_payment = Cost.pay(
+		state.balance, state.ports_of(player_id, port.id), _cost(state, player_id)
 	)
 	RoadSystem.send(state, port, Building.SHIPYARD, _cost(state, player_id))
 

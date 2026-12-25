@@ -29,6 +29,8 @@ var _sites: Dictionary[int, Node3D] = {}
 var _site_buildings: Dictionary[int, int] = {}
 ## Navire en construction, ou null.
 var _slip: ShipSlip
+## Feu de son phare des naufrageurs, ou null.
+var _beacon: Beacon
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
@@ -57,6 +59,7 @@ func show_signs(is_shown: bool) -> void:
 ## ports, seulement quand ils sont sélectionnés.
 func set_enemy(is_enemy: bool) -> void:
 	_cannon_ring.visible = is_enemy
+	_show_light_ring()
 
 
 func set_faction(faction: int) -> void:
@@ -88,6 +91,10 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	if building == Building.TAVERN:
 		var roof: Vector3 = Perches.summit_of(FactionModels.building_scene(building, _faction, 0))
 		Mascot.perch_on(model, roof, ModelScale.BUILDING, 1)
+	if building == Building.WRECKERS_LIGHT:
+		_beacon = Beacon.light(model, ModelScale.BUILDING)
+		_beacon.show_range(_balance.wreckers_light_range[0])
+		_show_light_ring()
 	_buildings.append(building)
 	_models.append(model)
 	_places.append(place)
@@ -98,6 +105,8 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 func show_building_level(index: int, level: int) -> void:
 	_add_details(_models[index], _buildings[index], _model_levels[index], level)
 	_model_levels[index] = maxi(_model_levels[index], level)
+	if _buildings[index] == Building.WRECKERS_LIGHT:
+		_beacon.show_range(_balance.wreckers_light_range[level - 1])
 
 
 ## `ratio` : part de solidité restante. Un bâtiment intact n'a pas de barre.
@@ -236,3 +245,10 @@ func show_selected(is_selected: bool) -> void:
 	_ring.visible = is_selected
 	_cannon_ring.visible = is_selected
 	_repair_ring.visible = is_selected
+	_show_light_ring()
+
+
+## La portée du phare se voit avec celle des canons.
+func _show_light_ring() -> void:
+	if _beacon != null:
+		_beacon.show_ring(_cannon_ring.visible)

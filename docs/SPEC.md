@@ -223,20 +223,26 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours, avec ses colons au travail.
 - Un chantier passe par quatre stades, un par quart du travail : fondations, charpente, murs, toit. C'est visuel : la durée ne change pas.
 
-### Architecture et bâtiment unique
+### Architecture et bâtiments uniques
 
 - Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
-- Chaque camp est seul à pouvoir construire un bâtiment, un par port, aux mêmes conditions que les autres.
+- Chaque camp est seul à pouvoir construire deux bâtiments, un de chaque par port, aux mêmes conditions que les autres. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
 
 | Bâtiment unique | Camp | Coût | Effet aux niveaux 1, 2 et 3 |
 | --- | --- | --- | --- |
 | Maison des fourrures | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30 et 40 points de plus |
+| Arsenal royal | Français | 3 bois, 3 pierres | Un navire y change un module déjà posé ; tout module y coûte 1, 2 et 3 ressources de moins |
 | Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40 et 55 % plus vite |
+| Hôtel des monnaies | Espagnols | 3 pierres, 2 or | 1 or remplace 2, 3 et 4 ressources manquantes dans un prix |
 | Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40 et 55 % plus vite, jusqu'à sa prochaine prise |
+| Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Les navires ennemis à moins de 120, 160 et 200 unités sont visibles et 20 % plus lents |
 
 - Maison des fourrures : la meilleure du joueur compte, d'où que vienne la fourrure. Deux maisons ne s'ajoutent pas.
 - Mission : son effet s'ajoute à celui des maisons.
 - Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
+- Arsenal royal : il sert les navires à moins de 55 unités de son port. Le nouveau module prend la place de l'autre choix du même niveau, qui est perdu sans remboursement. La réduction porte sur la ressource la plus demandée et laisse toujours 1 ressource à payer. Une grande cale trop pleine se décharge d'abord, et perdre une coque doublée ne coule jamais le navire.
+- Hôtel des monnaies : le meilleur du joueur sert tous ses ports. Le stock paie d'abord ; l'or ne complète que ce qui manque, arrondi à l'or supérieur, et seulement s'il suffit. Le menu affiche ce qui sera vraiment payé. Il vaut pour tous les prix, réparations et renforts compris, mais pas pour une recette d'atelier ni pour une commande de la métropole, qui veut les marchandises elles-mêmes. Un remboursement rend l'or versé.
+- Phare des naufrageurs : il éclaire aussi loin de jour que de nuit et voit tout ce que verrait un navire à cet endroit. Deux phares ne ralentissent pas davantage. Son cercle se voit avec celui des canons du port, et la fiche d'un navire ralenti le dit.
 
 ### Comptoir commercial
 
@@ -293,7 +299,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30 s, 22 s et 15 s |
 | Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 1 min, 45 s et 30 s |
-| Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiment unique » |
+| Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
 | Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2 et 3 or de plus que la commande |
 | Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10 et 20 % plus vite, et deux maisons s'ajoutent |
 
@@ -466,7 +472,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Modules
 
-- Un navire a trois emplacements, un par niveau, dès le premier. Pour chacun, le joueur choisit entre deux modules. Le choix est définitif ; un module en retard se choisit avant le suivant.
+- Un navire a trois emplacements, un par niveau, dès le premier. Pour chacun, le joueur choisit entre deux modules. Le choix est définitif, sauf dans un arsenal royal ; un module en retard se choisit avant le suivant.
 - Le choix se fait à moins de 55 unités d'un de ses ports, dans la barre du navire, avec le prix et l'effet affichés. Le module est posé aussitôt, payé avec le stock de tous les ports, le plus proche d'abord.
 
 | Niveau | Module | Effet | Prix |

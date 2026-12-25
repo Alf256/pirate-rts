@@ -131,6 +131,9 @@ var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # 
 var fur_house_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
 var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2}  # Repère
+var royal_arsenal_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
+var mint_cost: Dictionary[int, int] = {Goods.STONE: 3, Goods.GOLD: 2}  # Repère
+var wreckers_light_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
 var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var barracks_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
@@ -154,6 +157,12 @@ var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vit
 var fur_house_points: Array[int] = [20, 30, 40]  # Repère
 var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
 var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
+## Ressources de moins pour chaque module, puis ressources manquantes que remplace 1 or.
+var royal_arsenal_discount: Array[int] = [1, 2, 3]  # Repère après le niveau 1
+var mint_gold_worth: Array[int] = [2, 3, 4]  # Repère après le niveau 1
+## Phare des naufrageurs : portée, et part de vitesse perdue par un navire ennemi éclairé.
+var wreckers_light_range: Array[float] = [120.0, 160.0, 200.0]  # Repère après le niveau 1
+var wreckers_light_slowdown: float = 0.2
 ## Comptoir commercial : or gagné en plus du nombre de cargaisons livrées.
 var trading_post_profit: Array[int] = [1, 2, 3]  # Repère après le niveau 1
 ## Casernes : expérience d'une recrue, vitesse des renforts, puis recrues gratuites que l'on
@@ -628,6 +637,12 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return mission_cost
 		Building.TAVERN:
 			return tavern_cost
+		Building.ROYAL_ARSENAL:
+			return royal_arsenal_cost
+		Building.MINT:
+			return mint_cost
+		Building.WRECKERS_LIGHT:
+			return wreckers_light_cost
 		Building.TRADING_POST:
 			return trading_post_cost
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
@@ -637,12 +652,13 @@ func building_cost(building: int) -> Dictionary[int, int]:
 
 ## Prix d'une remise à neuf, sachant ce qui a déjà été payé d'avance.
 func repair_price(ship: Ship) -> Dictionary[int, int]:
-	var times: int = ceili((max_hull_of(ship) - ship.hull - ship.repair_credit) / repair_hull - 0.001)
-	var price: Dictionary[int, int] = {}
-	if times > 0:
-		for goods: int in repair_cost:
-			price[goods] = repair_cost[goods] * times
-	return price
+	var times: int = repairs_needed(ship)
+	return Cost.repeated(repair_cost, times) if times > 0 else ({} as Dictionary[int, int])
+
+
+## Combien de fois payer `repair_cost` pour finir de réparer ce navire.
+func repairs_needed(ship: Ship) -> int:
+	return ceili((max_hull_of(ship) - ship.hull - ship.repair_credit) / repair_hull - 0.001)
 
 
 ## Ce qu'il faut à ce camp pour fabriquer une cargaison de `product`.
@@ -669,10 +685,10 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = house_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
-		Building.FUR_HOUSE, Building.MISSION, Building.TAVERN, Building.TRADING_POST:
-			costs = unique_upgrade_cost
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
 			costs = barracks_upgrade_cost
+	if building == Building.TRADING_POST or Building.UNIQUE.has(building):
+		costs = unique_upgrade_cost
 	var cost: Dictionary[int, int] = {}
 	cost.assign(costs[level - 1])
 	return cost

@@ -15,6 +15,7 @@ static func sees(state: Match, player_id: int, point: Vector2, beyond: float = 0
 	for port: Port in state.ports.values():
 		if port.owner_id == player_id and (
 			_within(port.position, point, state.balance.port_vision + beyond)
+			or UniqueBuilding.is_lit(state.balance, port, point, beyond)
 		):
 			return true
 	for unit: Soldiers in state.soldiers.values():
@@ -73,6 +74,10 @@ static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
 		if port.owner_id == player_id:
 			places.append(port.position)
 			ranges.append(state.balance.port_vision ** 2)
+			var light: Vector3 = UniqueBuilding.light_of(state.balance, port)
+			if light.z > 0.0:
+				places.append(Vector2(light.x, light.y))
+				ranges.append(light.z ** 2)
 	for unit: Soldiers in state.soldiers.values():
 		if unit.owner_id == player_id and not unit.is_aboard():
 			places.append(unit.position)

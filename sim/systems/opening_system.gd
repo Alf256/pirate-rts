@@ -54,16 +54,13 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Cette exploitation est déjà en chantier"
 	if settlers.is_building():
 		return "Ces colons travaillent déjà"
-	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id), state.balance.opening_cost
-	)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	return Cost.refusal(state.balance, state.ports_of(player_id), state.balance.opening_cost)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var settlers: Settlers = state.settlers[order.target_id]
 	var port: Port = state.ports[settlers.port_id]
-	Cost.take(state.ports_of(player_id, port.id), state.balance.opening_cost)
+	Cost.pay(state.balance, state.ports_of(player_id, port.id), state.balance.opening_cost)
 	settlers.change_goods(order.goods)
 	settlers.is_opening = true
 	settlers.opening_goods = order.goods

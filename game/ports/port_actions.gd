@@ -29,6 +29,9 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.PRESIDIO: &"upgrade_presidio",
 	Building.HIDEOUT: &"upgrade_hideout",
 	Building.TRADING_POST: &"upgrade_trading_post",
+	Building.ROYAL_ARSENAL: &"upgrade_royal_arsenal",
+	Building.MINT: &"upgrade_mint",
+	Building.WRECKERS_LIGHT: &"upgrade_wreckers_light",
 }
 ## Un bouton par bâtiment abîmé, à la place de son amélioration.
 const REPAIRS: Dictionary[int, StringName] = {
@@ -46,6 +49,9 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.PRESIDIO: &"repair_presidio",
 	Building.HIDEOUT: &"repair_hideout",
 	Building.TRADING_POST: &"repair_trading_post",
+	Building.ROYAL_ARSENAL: &"repair_royal_arsenal",
+	Building.MINT: &"repair_mint",
+	Building.WRECKERS_LIGHT: &"repair_wreckers_light",
 }
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
 const OPENINGS: Dictionary[int, StringName] = {
@@ -62,6 +68,9 @@ const SHORT_NAMES: Dictionary[int, String] = {
 	Building.HIDEOUT: "Caserne",
 	Building.FUR_HOUSE: "Fourrures",
 	Building.TRADING_POST: "Comptoir",
+	Building.ROYAL_ARSENAL: "Arsenal",
+	Building.MINT: "Monnaies",
+	Building.WRECKERS_LIGHT: "Phare",
 }
 const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
@@ -361,6 +370,8 @@ func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> B
 func _describe_level(building: int, level: int) -> String:
 	if Building.PRODUCTS.has(building):
 		return _describe_refining(building, level)
+	if Building.UNIQUE.has(building):
+		return _describe_unique(building, level)
 	match building:
 		Building.WAREHOUSE:
 			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[level - 1]
@@ -375,8 +386,6 @@ func _describe_level(building: int, level: int) -> String:
 			return lodged if gain == 0 else (
 				"%s, et récolte du port %d %% plus rapide" % [lodged, gain]
 			)
-		Building.FUR_HOUSE, Building.MISSION, Building.TAVERN:
-			return _describe_unique(building, level)
 		Building.TRADING_POST:
 			return "La métropole paie chaque commande %d or de plus que ses cargaisons" % (
 				_balance.trading_post_profit[level - 1]
@@ -407,6 +416,23 @@ func _describe_unique(building: int, level: int) -> String:
 			return "Les colons de ce port récoltent l'or %d %% plus vite" % roundi(
 				_balance.mission_gold_speed[level - 1] * 100.0
 			)
+		Building.ROYAL_ARSENAL:
+			var discount: int = _balance.royal_arsenal_discount[level - 1]
+			return (
+				"Un navire proche peut y changer un module déjà posé"
+				+ "\nTout module y coûte %d ressource%s de moins" % [
+					discount, "s" if discount > 1 else ""
+				]
+			)
+		Building.MINT:
+			return "1 or remplace %d ressources manquantes dans n'importe quel prix" % (
+				_balance.mint_gold_worth[level - 1]
+			)
+		Building.WRECKERS_LIGHT:
+			return "Les navires ennemis à moins de %d unités sont visibles et %d %% plus lents" % [
+				roundi(_balance.wreckers_light_range[level - 1]),
+				roundi(_balance.wreckers_light_slowdown * 100.0),
+			]
 	return "Un navire réparé ici aborde %d %% plus vite, jusqu'à sa prochaine prise" % roundi(
 		_balance.tavern_boarding_speed[level - 1] * 100.0
 	)
@@ -415,7 +441,7 @@ func _describe_unique(building: int, level: int) -> String:
 func _describe_effect(building: int) -> String:
 	if Building.PRODUCTS.has(building):
 		return _describe_refining(building, 1)
-	if building in Building.UNIQUE.values():
+	if Building.UNIQUE.has(building):
 		return "%s\n%s" % [Building.NAMES[building], _describe_unique(building, 1)]
 	if building == Building.TRADING_POST:
 		return (
