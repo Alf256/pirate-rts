@@ -105,6 +105,7 @@ func _ready() -> void:
 	_client.view_received.connect(_on_view_received)
 	_client.event_received.connect(_map_display.show_event)
 	_client.event_received.connect(_combat.show_event)
+	_client.event_received.connect(_fleet.show_event)
 	_client.event_received.connect(_score.show_event)
 	_client.event_received.connect(_soldiers.show_event)
 	_client.event_received.connect(_settlers.show_event)

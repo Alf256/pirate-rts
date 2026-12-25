@@ -6,17 +6,19 @@ extends MeshInstance3D
 const MATERIAL_SHADER: Shader = preload("res://game/storms/lantern_glow.gdshader")
 ## Largeur du halo, en unités de carte.
 const WIDTH: float = 1.5
+## Ceux d'un navire se voient de loin, sur les deux bords et à la poupe.
+const SHIP_WIDTH: float = 2.6
 
 static var _quad: QuadMesh
 static var _material: ShaderMaterial
 
 
 ## `model_scale` : échelle à laquelle `model` est affiché.
-static func light(model: Node3D, model_scale: float) -> void:
+static func light(model: Node3D, model_scale: float, width: float = WIDTH) -> void:
 	for mark: Node3D in model.find_children("lantern_*", "Node3D", true, false):
 		var glow := LanternGlow.new()
 		glow.mesh = _shared_quad()
-		glow.scale = Vector3.ONE * WIDTH / model_scale
+		glow.scale = Vector3.ONE * width / model_scale
 		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		glow.position = mark.position
 		mark.get_parent().add_child(glow)

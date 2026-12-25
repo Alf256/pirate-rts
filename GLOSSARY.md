@@ -45,6 +45,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`) ou poudrière (`POWDER_MILL`), ajouté à un port par ses colons |
 | Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : comptoir français (`TRADING_POST`), mission espagnole (`MISSION`) ou taverne pirate (`TAVERN`) |
+| Équipage | `ShipCrew` | Marins visibles à bord. Du décor : ils ne se comptent pas et ne changent aucune règle |
+| Pont | `ShipDeck` | Points d'un navire où ses marins marchent, et leurs postes |
+| Service | `ShipCrew.Duty` | Ce qui occupe tout l'équipage : mer, repos, tempête ou combat |
 | Équipage reposé | `crew_rest` | Navire réparé dans un port qui a une taverne : il aborde plus vite jusqu'à sa prochaine prise |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |

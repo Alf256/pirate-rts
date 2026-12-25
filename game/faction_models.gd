@@ -182,6 +182,13 @@ const SETTLERS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/settlers_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/settlers_pirate.glb"),
 }
+## Trois dessins de marins par camp, un maillage chacun.
+const SAILORS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/sailors_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/sailors_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/sailors_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/sailors_pirate.glb"),
+}
 ## Groupes de six soldats, un maillage par soldat.
 const SOLDIERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/soldiers_english.glb"),
@@ -241,6 +248,8 @@ const UPGRADES: Dictionary[int, Array] = {
 	],
 }
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
+## Tracé du pont d'un navire, lu par `ShipDeck`.
+const DECK: StringName = &"deck"
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
 ## gardent leur propre matériau.
 const MATERIALS: Dictionary[String, Material] = {
@@ -260,6 +269,7 @@ const MATERIALS: Dictionary[String, Material] = {
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
 	"people": preload("res://assets/models/people.tres"),
+	"sailors": preload("res://assets/models/sailors.tres"),
 	"soldiers": preload("res://assets/models/soldiers.tres"),
 }
 
@@ -287,5 +297,10 @@ static func building_site_scene(building: int, faction: int, copy: int = 0) -> P
 static func create(scene: PackedScene) -> Node3D:
 	var model: Node3D = scene.instantiate()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if part.name == DECK:
+			# Le tracé du pont se lit, il ne se dessine pas.
+			model.set_meta(DECK, part.mesh)
+			part.free()
+			continue
 		part.material_override = MATERIALS.get(part.mesh.surface_get_material(0).resource_name)
 	return model

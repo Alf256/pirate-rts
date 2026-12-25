@@ -287,6 +287,8 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 
 ### Îles et échelles
 
+- L'équipage vit sur le pont : une dizaine à une quinzaine de marins par navire, plus quatre gabiers sur les vergues. Chacun marche jusqu'à un poste, y travaille quelques secondes, puis en change. En mer : barre, cordages, vigie, balai et seau. À l'arrêt : sacs, balai et bavardages. Dans une tempête : tous aux cordages. Pendant 14 secondes après un tir : aux canons du côté qui tire. Cela ne change aucune règle.
+- Le modèle du navire contient le tracé de son pont (`deck`) et ses postes (`post_…`) : aucun marin ne traverse un mât, un canon ou le bord.
 - Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons ; les soldats sont un peu plus grands, pour se lire de loin.
 - Au zoom de départ, un navire se reconnaît sans zoomer.
 - La carte mesure 2 700 × 2 340 unités, soit 321 longueurs de navire d'ouest en est. La grande île du centre en fait 85 de long.
@@ -490,7 +492,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 ### Jour et nuit
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 30 de crépuscule, 150 de nuit et 30 d'aube. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
-- La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Chaque groupe de colons ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
+- La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe de colons ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
 - C'est du décor : la portée de vue, la vitesse et les combats ne changent pas.
 
 ### Déconnexion
