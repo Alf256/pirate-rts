@@ -1,15 +1,15 @@
-class_name CaptureEffect
+class_name PointsEffect
 extends Label3D
-## Les points d'un abordage, qui s'élèvent au-dessus du navire capturé.
+## Les points gagnés, qui s'élèvent là où ils l'ont été.
 
 const DURATION: float = 2.5
 const START_HEIGHT: float = 12.0
 const RISE: float = 8.0
 
 
-static func create(map_position: Vector2, points: int) -> CaptureEffect:
-	var effect := CaptureEffect.new()
-	effect.text = "Abordé ! +%d" % points if points > 0 else "Abordé !"
+static func create(map_position: Vector2, points: int, reason: String = "") -> PointsEffect:
+	var effect := PointsEffect.new()
+	effect.text = ("%s +%d" % [reason, points] if points > 0 else reason).strip_edges()
 	effect.position = MapSpace.to_scene(map_position) + Vector3.UP * START_HEIGHT
 	return effect
 

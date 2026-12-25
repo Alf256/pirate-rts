@@ -5,6 +5,8 @@ extends GameSystem
 ## choix, il revient là où il est parti.
 
 const SET_RETURN_POINT: StringName = &"set_return_point"
+## Envoyé au propriétaire du navire qui part vendre, avec les points gagnés.
+const EXPORTED: StringName = &"cargo_exported"
 
 ## Absorbe les arrondis du compte à rebours.
 const TIME_MARGIN: float = 0.001
@@ -59,6 +61,9 @@ func _leave(state: Match, ship: Ship) -> void:
 		points += UniqueBuilding.export_points(state, ship.owner_id, goods)
 		ship.gain_experience(state.balance)
 	state.add_score(ship.owner_id, points)
+	state.emit_event(MatchEvent.create(
+		EXPORTED, {"position": ship.position, "points": points}
+	), [ship.owner_id])
 	ship.cargo = Goods.NONE
 	ship.cancel_orders()
 	ship.stop_charging()

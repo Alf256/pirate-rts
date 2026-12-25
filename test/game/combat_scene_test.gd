@@ -44,6 +44,25 @@ func test_effects_play_then_disappear() -> void:
 	assert_int(display.get_child_count()).is_equal(0)
 
 
+func test_points_rise_where_they_are_earned(
+	type: StringName, words: String, _test_parameters := [
+		[FoundingSystem.FOUNDED, "+50"],
+		[TradingPostSystem.SHIPPED, "+50"],
+		[VoyageSystem.EXPORTED, "+50"],
+		[OilUnloadingSystem.SOLD, "+50"],
+		[BoardingSystem.CAPTURED, "Abordé ! +50"],
+	]
+) -> void:
+	var display: CombatDisplay = auto_free(CombatDisplay.new())
+	add_child(display)
+	display.show_event(MatchEvent.create(type, {"position": Vector2(30, 12), "points": 50}))
+	var effect: PointsEffect = display.get_child(0)
+	assert_str(effect.text).is_equal(words)
+	assert_vector(MapSpace.to_map(effect.position)).is_equal_approx(
+		Vector2(30, 12), Vector2(0.1, 0.1)
+	)
+
+
 ## Sélectionne le navire du joueur, clique sur l'ennemi et renvoie le navire.
 func _ship_after_click(faction: int, enemy_faction: int, ctrl: bool) -> Ship:
 	var balance := Balance.new()

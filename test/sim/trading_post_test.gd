@@ -116,12 +116,41 @@ func test_the_ship_comes_from_europe_leaves_its_gold_and_goes_back_loaded() -> v
 	var quay: Vector2 = trader.position
 	_simulation.advance(_balance.trader_quay_time - 1.0)
 	assert_vector(trader.position).is_equal_approx(quay, Vector2(0.5, 0.5))
+	assert_int(_state().players[FRENCH_ID].score).is_equal(0)
 	_advance_until(func() -> bool: return not _state().ships.has(trader.id))
 	assert_bool(VoyageSystem.is_at_europe_edge(_state(), trader)).is_true()
 	assert_dict(_state().voyages).is_empty()
-	assert_int(_state().players[FRENCH_ID].score).is_equal(0)
+	assert_int(_state().players[FRENCH_ID].score).is_equal(60)
 	assert_int(port.stock_of(Goods.FURS)).is_equal(PLENTY - 3)
 	assert_object(port.commission).is_not_null()
+
+
+func test_a_commission_earns_its_points_once_when_the_ship_leaves_the_quay(
+	count: int, points: int, _test_parameters := [[2, 50], [3, 60], [4, 70]]
+) -> void:
+	var trader: Ship = _send(FRENCH_ID, Goods.FURS, count)
+	_deliver(trader)
+	_simulation.take_events(FRENCH_ID)
+	_simulation.advance(_balance.trader_quay_time + 1.0)
+	assert_int(_state().players[FRENCH_ID].score).is_equal(points)
+	var shipped: Array[MatchEvent] = _simulation.take_events(FRENCH_ID).filter(
+		func(event: MatchEvent) -> bool: return event.type == TradingPostSystem.SHIPPED
+	)
+	assert_int(shipped.size()).is_equal(1)
+	assert_int(shipped[0].data["points"]).is_equal(points)
+	# Coulé ensuite, il ne reprend ni ne redonne rien.
+	trader.hull = 0.0
+	_simulation.advance(1.0)
+	assert_int(_state().players[FRENCH_ID].score).is_equal(points)
+	assert_array(_events(SPANISH_ID)).not_contains([TradingPostSystem.SHIPPED])
+
+
+func test_a_ship_sunk_at_the_quay_earns_nothing() -> void:
+	var trader: Ship = _send(FRENCH_ID, Goods.FURS, 3)
+	_deliver(trader)
+	trader.hull = 0.0
+	_simulation.advance(_balance.trader_quay_time + 1.0)
+	assert_int(_state().players[FRENCH_ID].score).is_equal(0)
 
 
 func test_nobody_commands_the_ship_and_it_takes_no_place_in_the_fleet() -> void:
