@@ -84,7 +84,7 @@ func _repair_for_goods(state: Match, ship: Ship, port: Port, delta: float) -> vo
 			ship.is_repair_ordered = false
 			return
 		Cost.pay(balance, ports, Cost.repeated(balance.repair_cost, times))
-		ship.repair_credit = balance.repair_hull * times
+		ship.repair_credit = balance.repair_hull_of(ship.owner_id) * times
 	var before: float = ship.hull
 	_mend(balance, ship, minf(balance.paid_repair_per_second * delta, ship.repair_credit))
 	ship.repair_credit -= ship.hull - before

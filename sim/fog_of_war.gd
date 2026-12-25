@@ -9,7 +9,7 @@ extends RefCounted
 static func sees(state: Match, player_id: int, point: Vector2, beyond: float = 0.0) -> bool:
 	for ship: Ship in state.ships.values():
 		if ship.owner_id == player_id and (
-			_within(ship.position, point, state.balance.ship_vision + beyond)
+			_within(ship.position, point, state.balance.ship_vision_of(ship) + beyond)
 		):
 			return true
 	for port: Port in state.ports.values():
@@ -69,7 +69,7 @@ static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
 	for ship: Ship in state.ships.values():
 		if ship.owner_id == player_id:
 			places.append(ship.position)
-			ranges.append(state.balance.ship_vision ** 2)
+			ranges.append(state.balance.ship_vision_of(ship) ** 2)
 	for port: Port in state.ports.values():
 		if port.owner_id == player_id:
 			places.append(port.position)
