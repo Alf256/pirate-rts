@@ -1,8 +1,8 @@
 class_name SoldiersSelection
 extends Node3D
 ## Unités de soldats choisies, entourées au sol. Un clic gauche ou un rectangle les
-## choisit ; un clic droit les envoie à cet endroit, ou les fait embarquer sur le navire
-## visé.
+## choisit ; un clic droit les envoie à cet endroit, leur fait attaquer l'ennemi visé, ou
+## les fait embarquer sur ce navire.
 
 signal chosen(soldiers_ids: Array[int])
 signal order_given(order: Order)
@@ -16,6 +16,7 @@ const CLICK_RADIUS: float = 26.0
 const PICK_RADIUS: float = 1.8
 const TARGET_RADIUS: float = 1.5
 const TARGET_COLOR: Color = Color(0.55, 1.0, 0.55, 0.9)
+const ENEMY_COLOR: Color = Color(1.0, 0.32, 0.24, 0.95)
 ## Écart entre deux unités envoyées au même endroit.
 const SPACING: float = 5.0
 
@@ -26,12 +27,16 @@ var _view: PlayerView
 var _map: SeaMap
 var _soldiers: SoldiersDisplay
 var _fleet: FleetDisplay
+var _settlers: SettlersDisplay
 ## Un cercle par unité choisie, et un là où elle va.
 var _rings: Dictionary[int, Node3D] = {}
 var _targets: Dictionary[int, RangeRing] = {}
 
 
-func setup(map: SeaMap, soldiers: SoldiersDisplay, fleet: FleetDisplay) -> void:
+func setup(
+	map: SeaMap, soldiers: SoldiersDisplay, fleet: FleetDisplay, settlers: SettlersDisplay
+) -> void:
+	_settlers = settlers
 	_map = map
 	_soldiers = soldiers
 	_fleet = fleet
@@ -46,10 +51,14 @@ func show_view(view: PlayerView) -> void:
 	for soldiers_id: int in _targets:
 		var unit: Soldiers = view.soldiers[soldiers_id]
 		var target: RangeRing = _targets[soldiers_id]
-		target.visible = unit.has_destination
-		if unit.has_destination:
-			var height: float = maxf(_map.height_at(unit.destination), 0.0)
-			target.position = MapSpace.to_scene(unit.destination) + Vector3.UP * (height + 0.2)
+		var is_attacking: bool = unit.target_id != 0
+		target.visible = unit.has_destination or is_attacking
+		if target.visible:
+			var place: Vector2 = unit.target_position if is_attacking else unit.destination
+			target.show_range(TARGET_RADIUS, ENEMY_COLOR if is_attacking else TARGET_COLOR, 0.25)
+			target.position = MapSpace.to_scene(place) + Vector3.UP * (
+				maxf(_map.height_at(place), 0.0) + 0.2
+			)
 
 
 func chosen_ids() -> Array[int]:
@@ -157,6 +166,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _rings.is_empty():
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
+	var enemy: Variant = _enemy_under(camera, click.position)
+	if enemy != null:
+		for soldiers_id: int in _rings:
+			order_given.emit(LandCombatSystem.attack_order(soldiers_id, enemy as Vector2))
+		return
 	var ship_id: int = _own_ship_under(camera, click.position)
 	if ship_id != 0:
 		# Un navire porte une seule unité : la plus proche passe, l'hôte refuse les autres.
@@ -197,6 +211,29 @@ func _sorted_by(value: Callable) -> Array[int]:
 		return value.call(_view.soldiers[a]) < value.call(_view.soldiers[b])
 	)
 	return ids
+
+
+## Place sur la carte de l'ennemi sous le pointeur, ou null. Un navire se laisse aux
+## navires choisis avec les soldats.
+func _enemy_under(camera: Camera3D, pointer: Vector2) -> Variant:
+	var places: Dictionary[Node3D, Vector2] = {}
+	for unit: Soldiers in _view.soldiers.values():
+		if unit.owner_id != _view.player_id and _soldiers.node_for(unit.id) != null:
+			places[_soldiers.node_for(unit.id)] = unit.position
+	for unit: Settlers in _view.settlers.values():
+		if unit.owner_id != _view.player_id and _settlers.node_for(unit.id).is_outside():
+			places[_settlers.node_for(unit.id)] = unit.position
+	for ship: Ship in _view.ships.values():
+		if ship.owner_id != _view.player_id and not is_with_ships:
+			places[_fleet.node_for(ship.id)] = ship.position
+	var found: Variant = null
+	var closest: float = CLICK_RADIUS
+	for node: Node3D in places:
+		var distance: float = camera.unproject_position(node.global_position).distance_to(pointer)
+		if distance < closest:
+			closest = distance
+			found = places[node]
+	return found
 
 
 func _own_ship_under(camera: Camera3D, pointer: Vector2) -> int:

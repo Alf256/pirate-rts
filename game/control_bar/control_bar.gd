@@ -46,6 +46,7 @@ func _ready() -> void:
 	_port_menu.place_wanted.connect(place_wanted.emit)
 	_settlers_panel.order_given.connect(order_given.emit)
 	_ship_panel.order_given.connect(order_given.emit)
+	_soldiers_panel.order_given.connect(order_given.emit)
 
 
 func show_view(view: PlayerView) -> void:

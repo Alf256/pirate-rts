@@ -71,7 +71,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for settlers: Settlers in state.settlers.values():
-		if settlers.building == Building.NONE or settlers.is_travelling():
+		if settlers.building == Building.NONE or settlers.is_away():
 			continue
 		if work(state, settlers, delta):
 			state.ports[settlers.port_id].add_building(settlers.building, settlers.building_place)
@@ -85,6 +85,7 @@ static func work(state: Match, settlers: Settlers, delta: float) -> bool:
 	if not settlers.walk_to(site, state.balance.settlers_speed * delta):
 		return false
 	settlers.is_working = true
+	settlers.work_goods = Goods.NONE
 	settlers.work_place = settlers.building_place
 	settlers.building_time_left = maxf(settlers.building_time_left - delta, 0.0)
 	return settlers.building_time_left <= TIME_MARGIN

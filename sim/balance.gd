@@ -246,6 +246,26 @@ var europe_edge_width: float = 54.0  # Repère : largeur de la bande de départ
 var soldiers_per_unit: int = 6  # Repère
 var max_soldiers: int = 2  # Repère : unités par joueur
 var soldiers_cost: Dictionary[int, int] = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}  # Repère
+var soldiers_vision: float = 60.0  # Repère : à terre
+## Combat à terre. Part d'ennemi abattu par soldat à chaque salve, et dégâts de chacun
+## sur une coque.
+var soldiers_range: float = 22.0  # Repère
+var soldiers_reload_time: float = 4.0  # Repère
+var soldiers_hit_share: float = 0.2  # Repère
+var soldiers_ship_damage: float = 1.0  # Repère
+## Renforts : prix et délai de chaque soldat, et distance au port.
+var soldiers_refill_cost: Dictionary[int, int] = {Goods.FOOD: 1}  # Repère
+var soldiers_refill_time: float = 6.0  # Repère
+var soldiers_refill_range: float = 30.0  # Repère
+## Colons attaqués : vitesse de fuite, temps à l'abri, et délai avant qu'une unité
+## perdue soit remplacée.
+var settlers_per_unit: int = 4
+var settlers_flee_speed: float = 6.0  # Repère
+var settlers_shelter_time: float = 20.0  # Repère
+var settlers_return_time: float = 120.0  # Repère
+## Une nouvelle alerte seulement après ce temps, ou à cette distance de la dernière.
+var alert_delay: float = 20.0  # Repère
+var alert_distance: float = 60.0  # Repère
 var soldiers_speed: float = 5.0  # Repère : plus vite que des colons chargés
 ## Entre un navire et la plage où l'on embarque ou débarque.
 var landing_range: float = 25.0  # Repère

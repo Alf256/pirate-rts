@@ -10,6 +10,11 @@ var max_ports: int
 ## Joueur déconnecté, qui peut encore revenir.
 var is_absent: bool = false
 
+# Reste chez l'hôte :
+## Dernière attaque à terre dont il a été prévenu.
+var alert_time: float = -INF
+var alert_position: Vector2
+
 
 func to_dict() -> Dictionary:
 	return {

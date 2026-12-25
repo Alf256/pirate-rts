@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://game/soldiers/soldiers_panel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/control_bar/action_button.tscn" id="2"]
 
 [node name="SoldiersPanel" type="HBoxContainer"]
 visible = false
@@ -37,4 +38,10 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.776, 0.596, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "Clic droit  —  terre : y aller  ·  ton navire près d'une plage : embarquer"
+text = "Clic droit  —  terre : y aller  ·  ennemi : attaquer  ·  ton navire près d'une plage : embarquer
+En marche, ils ne tirent pas"
+
+[node name="Refill" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4

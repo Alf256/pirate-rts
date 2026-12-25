@@ -43,9 +43,12 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for port: Port in state.ports.values():
-		if state.settlers_of(port).size() < port.max_settlers():
+		port.await_settlers(delta)
+		if state.settlers_of(port).size() + port.settlers_due.size() < port.max_settlers():
 			state.add_settlers(port)
 	for settlers: Settlers in state.settlers.values():
+		if settlers.is_fleeing():
+			continue
 		var port: Port = state.ports[settlers.port_id]
 		if not settlers.is_travelling() and not _leave(state, settlers, port):
 			if not settlers.is_building():
