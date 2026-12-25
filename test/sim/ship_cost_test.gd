@@ -10,6 +10,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.starting_wood = 0
 	_simulation = Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],

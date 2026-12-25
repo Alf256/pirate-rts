@@ -11,6 +11,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.starting_wood = 0
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_create(Vector2(600, 0))
 
@@ -168,6 +169,7 @@ func _create(pirate_ship: Vector2) -> void:
 		if goods != Goods.GOLD:
 			_simulation._state.ports[_port(FRENCH_ID).id].stockpile[goods] = EVERYTHING
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = 0
+	TestMaps.open_everything(_simulation)
 	_balance.starting_stockpile = 0
 
 

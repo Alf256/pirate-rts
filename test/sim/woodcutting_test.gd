@@ -18,6 +18,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.starting_wood = 0
 	_balance.starting_stockpile = 0
 	_map = SeaMap.open_sea()
 	_map.deposits.append(Deposit.create(Goods.GOLD, FRENCH_PORT + Vector2(20, 0)))

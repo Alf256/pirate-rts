@@ -113,13 +113,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		sentence = "Après ce trajet, tes colons iront %s"
 	# L'hôte refuse ce qui est hors de portée, et dit pourquoi.
 	if deposit != null:
-		sent.emit(sentence % "chercher : %s" % GoodsNames.NAMES[deposit.goods].to_lower())
+		sent.emit(sentence % _errand(unit, deposit.goods))
 		order_given.emit(HarvestSystem.assign_order(_chosen_id, deposit.goods))
 	elif tree != Forest.NO_TREE:
 		sent.emit(sentence % "abattre ces arbres")
 		order_given.emit(
 			WoodcuttingSystem.cut_order(_chosen_id, _map.forest().position_of(tree))
 		)
+
+
+## Ce que ces colons vont faire au gisement.
+func _errand(unit: Settlers, goods: int) -> String:
+	if OpeningSystem.is_needed(
+		_view.ports[unit.port_id], _view.settlers_of(unit.port_id), goods
+	):
+		return "bâtir : %s" % Deposit.EXPLOITATIONS[goods].to_lower()
+	return "chercher : %s" % GoodsNames.NAMES[goods].to_lower()
 
 
 func _chosen() -> Settlers:

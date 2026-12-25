@@ -65,7 +65,7 @@ func _port(player_id: int) -> Port:
 
 
 func _create(pirate_ship: Vector2) -> Simulation:
-	return Simulation.new(
+	var simulation := Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],
 			[Vector2(600, 0), pirate_ship],
@@ -75,3 +75,5 @@ func _create(pirate_ship: Vector2) -> Simulation:
 		),
 		_balance
 	)
+	TestMaps.open_everything(simulation)
+	return simulation

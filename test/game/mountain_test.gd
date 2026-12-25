@@ -7,6 +7,9 @@ const HIGHEST_LANDMARK: float = 60.0
 const STEP: float = 3.0
 ## Un port, une exploitation ou un soldat se voient dès cette hauteur.
 const VISIBLE_TOP: float = 6.0
+## Paroi derrière une carrière ou une mine : plus haute qu'un arbre, et tout près.
+const LOWEST_FACE: float = 14.0
+const ROCK_STEPS: int = 16
 
 var _map: SeaMap
 
@@ -49,6 +52,21 @@ func test_mountains_never_hide_a_port_a_deposit_or_a_plain() -> void:
 		assert_float(hidden).override_failure_message(
 			"%s est caché par un relief trop haut de %.1f" % [place, hidden]
 		).is_equal(0.0)
+
+
+func test_stone_and_gold_lie_at_the_foot_of_a_rock_face() -> void:
+	for deposit: Deposit in _map.deposits:
+		if deposit.goods not in Deposit.IN_THE_ROCK:
+			continue
+		var face: float = 0.0
+		for step: int in ROCK_STEPS:
+			var point: Vector2 = deposit.position + deposit.rock * STEP * step
+			face = maxf(face, _map.height_at(point) - _map.height_at(deposit.position))
+		assert_float(face).override_failure_message(
+			"%s n'a pas de paroi : %.1f" % [deposit.position, face]
+		).is_greater(LOWEST_FACE)
+		# La caméra voit le devant de la paroi, jamais son dos.
+		assert_float(deposit.rock.dot(TOWARDS_CAMERA)).is_less(0.0)
 
 
 func _summit(relief: Relief) -> float:

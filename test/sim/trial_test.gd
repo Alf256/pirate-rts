@@ -61,7 +61,7 @@ func test_an_ordinary_match_does_not_change() -> void:
 	var ordinary: Simulation = _create(Balance.new())
 	var port: Port = _port(ordinary, FRENCH_ID)
 	assert_bool(ordinary._state.felled.is_empty()).is_true()
-	assert_int(port.stock_of(Goods.WOOD)).is_equal(0)
+	assert_int(port.stock_of(Goods.WOOD)).is_equal(Balance.new().starting_wood)
 	assert_bool(ordinary.view_for(FRENCH_ID).is_trial).is_false()
 
 
