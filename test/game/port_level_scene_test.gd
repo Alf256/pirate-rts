@@ -37,7 +37,7 @@ func test_the_panel_tells_the_level_and_the_last_one() -> void:
 	panel.show_view(view)
 	panel.select(5)
 	var level: Label = panel.get_node("%Level")
-	assert_str(level.text).is_equal("Niveau 1 sur 3")
-	port.level = 3
+	assert_str(level.text).is_equal("Niveau 1 sur 5")
+	port.level = 5
 	panel.show_view(view)
 	assert_str(level.text).contains("maximum")
