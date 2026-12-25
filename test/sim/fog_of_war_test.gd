@@ -69,7 +69,8 @@ func test_pursuit_ends_where_the_target_was_last_seen() -> void:
 
 func test_fight_out_of_sight_is_unknown_to_others() -> void:
 	var simulation: Simulation = _simulation(Vector2(0, _balance.wide_shot_range / 2.0))
-	simulation.advance(_balance.wide_shot_reload_time * 12.0)
+	var volleys: float = _balance.max_hull / _balance.wide_shot_damage + 3.0
+	simulation.advance(_balance.wide_shot_reload_time * volleys)
 	assert_array(_event_types(simulation, FRENCH_ID)).contains(
 		[WideShotSystem.FIRED, SinkingSystem.SUNK]
 	)

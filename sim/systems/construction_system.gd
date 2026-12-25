@@ -17,6 +17,10 @@ static func build_order(port_id: int) -> Order:
 	return Order.create(BUILD, [], Vector2.ZERO, port_id)
 
 
+static func fleet_full_text(max_ships: int) -> String:
+	return "Flotte pleine : %d navire%s au maximum" % [max_ships, "s" if max_ships > 1 else ""]
+
+
 static func cancel_order(port_id: int) -> Order:
 	return Order.create(CANCEL, [], Vector2.ZERO, port_id)
 
@@ -34,7 +38,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if port.is_building():
 		return "Ce port construit déjà un navire"
 	if not state.has_fleet_room(player_id):
-		return "Flotte pleine : %d navires au maximum" % state.players[player_id].max_ships
+		return fleet_full_text(state.players[player_id].max_ships)
 	var lacking: Dictionary[int, int] = Cost.missing(
 		state.ports_of(player_id), _cost(state, player_id)
 	)

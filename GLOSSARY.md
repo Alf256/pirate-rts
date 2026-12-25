@@ -45,7 +45,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Exploitation | `OpeningSystem` | Ce que les colons bâtissent sur un gisement avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le port retient les siennes (`Port.opened`) |
 | Paroi | `Deposit.rock` | Rocher qui domine un gisement de pierre ou d'or ; purement visuel |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
-| Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
+| Réparation | `Repair` | Coque rendue à un navire proche d'un de ses ports : très lente et gratuite, ou rapide et payante sur ordre |
+| Réparation payée d'avance | `repair_credit` | Coque déjà payée, pas encore réparée |
 | Collision | `CollisionSystem` | Deux coques qui se touchent : elles s'écartent et glissent, sans dégâts |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |
 | Prix | `Cost` | Ressources demandées pour construire, payées par tous les ports du joueur |

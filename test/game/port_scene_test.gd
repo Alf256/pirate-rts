@@ -57,6 +57,8 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 		SeaMap.open_sea(),
 		[Vector2.ZERO]
 	), balance))
+	# Un premier abordage ouvre une deuxième place dans la flotte.
+	host._simulation._state.add_score(1, balance.boarding_points)
 	var client := LocalMatchClient.new(host, 1)
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
 	scene.setup(client, SeaMap.open_sea())

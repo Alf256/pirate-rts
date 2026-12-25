@@ -14,13 +14,13 @@ func test_panel_shows_every_score_and_own_limits() -> void:
 	panel.show_view(PlayerView.capture(state, 1))
 	var texts: String = _texts(panel)
 	assert_str(texts).contains("Français (toi)  0 / 1000").contains("Pirates  150 / 1000")
-	assert_str(texts).contains("Navires 1/2").contains("Ports 1/2")
+	assert_str(texts).contains("Navires 1/1").contains("Ports 1/2")
 
 	assert_bool((panel.get_node("%Notice") as Label).visible).is_false()
 	for event: MatchEvent in state.take_events(2):
 		panel.show_event(event)
 	assert_bool((panel.get_node("%Notice") as Label).visible).is_true()
-	assert_str((panel.get_node("%Notice") as Label).text).contains("3 navires et 2 ports")
+	assert_str((panel.get_node("%Notice") as Label).text).contains("2 navires et 2 ports")
 
 
 func test_result_depends_on_the_player(
