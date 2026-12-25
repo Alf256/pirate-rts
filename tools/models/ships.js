@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Builder, clothRegion, fitUv, grid, pennantRegion } from './builder.js';
+import { Builder, clothRegion, fitUv, grid, moveHolds, pennantRegion } from './builder.js';
 import {
   keepPieces, lighten, loadShip, readySimplifier, sheet, thicken, toGeometry,
 } from './historic.js';
@@ -142,7 +142,7 @@ function squareSail(b, faction, [left, right], [lowLeft, lowRight], isMarked) {
     point.y += arch * height * 0.11 * (1 - v);
     return [point.toArray(), [u, 1 - v]];
   });
-  b.raw('cloth', fitUv(geometry, clothRegion(faction, isMarked ? 0 : 1)));
+  b.raw('cloth', fitUv(geometry, clothRegion(faction, isMarked ? 0 : 1)), { yard: a.clone().lerp(c, 0.5).toArray() });
 }
 
 function addSails(b, faction, { yards, sails, lateen }) {
@@ -177,7 +177,7 @@ function pennant(b, faction, x, y, length) {
   ]);
   b.raw('cloth', fitUv(geometry, pennantRegion(faction)).applyMatrix4(
     new THREE.Matrix4().makeRotationY(Math.PI - 0.45).setPosition(x, y, 0),
-  ));
+  ), { mast: [x, y, 0] });
 }
 
 function addFlags(b, faction, { size, heads, staff }) {
@@ -362,7 +362,11 @@ async function ship(type, faction) {
     model.add(mesh);
   }
   const place = placeOf(plan);
-  for (const mesh of model.children) mesh.geometry.applyMatrix4(place);
+  for (const part of model.children) {
+    if (part.isMesh) part.geometry.applyMatrix4(place);
+    else part.position.applyMatrix4(place);
+    if (part.name === 'cloth') moveHolds(part.geometry, place);
+  }
   return model;
 }
 

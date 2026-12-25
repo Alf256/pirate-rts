@@ -1,4 +1,5 @@
 #include "res://assets/models/surface_detail.gdshaderinc"
+#include "res://game/storms/wind.gdshaderinc"
 // Commun aux colons et aux soldats : articulations et matières des personnages.
 
 uniform sampler2D albedo : source_color, filter_linear_mipmap_anisotropic;
@@ -8,6 +9,13 @@ const float HEIGHT = 2.9;
 const float HIP = 0.45 * HEIGHT;
 const float KNEE = 0.23 * HEIGHT;
 const float SHOULDER = 0.745 * HEIGHT;
+
+// Dans une tempête : bras levé pour se protéger la tête, dos et genoux pliés.
+const float SHELTER = 2.5;
+// Part du bras dont la main se rapproche du milieu du corps.
+const float SHELTER_INWARD = 0.5;
+const float CROUCH = 0.5;
+const float KNEEL = 0.55;
 
 varying vec2 detail_position;
 

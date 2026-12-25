@@ -49,6 +49,7 @@ func show_view(view: PlayerView) -> void:
 			_owners[ship.id] = ship.owner_id
 			_nodes[ship.id].set_look(ship.type, view.players[ship.owner_id].faction)
 		_nodes[ship.id].show_modules(ship.modules)
+		_nodes[ship.id].show_gale(StormWind.strength_at(view.storms.values(), ship.position))
 
 
 func node_for(ship_id: int) -> ShipNode:

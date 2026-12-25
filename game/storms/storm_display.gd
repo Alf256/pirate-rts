@@ -27,5 +27,22 @@ func show_view(view: PlayerView) -> void:
 		_nodes[storm.id].show_ships(ships)
 
 
+## Le vent s'arrête avec la partie.
+func _exit_tree() -> void:
+	StormWind.blow([])
+
+
+func _process(_delta: float) -> void:
+	StormWind.blow(gales())
+
+
+## Vent de chaque tempête, là où elle est dessinée. Une tempête qui s'efface ne souffle plus.
+func gales() -> Array[StormWind.Gale]:
+	var found: Array[StormWind.Gale] = []
+	for node: StormNode in _nodes.values():
+		found.append(node.gale())
+	return found
+
+
 func node_for(storm_id: int) -> StormNode:
 	return _nodes.get(storm_id)

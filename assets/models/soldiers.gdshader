@@ -37,7 +37,10 @@ void vertex() {
 	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
 	int limb = int(round(UV2.y));
 	bool has_gun = stance == 0;
-	float still = (1.0 - walk) * (1.0 - aim) * (1.0 - abs(fall));
+	// Au combat ou à terre, il oublie la tempête.
+	float gale = smoothstep(0.05, 0.6, gale_at(NODE_POSITION_WORLD.xz).z) * (1.0 - aim) * (1.0 - abs(fall));
+	float shiver = sin(TIME * 7.0 + rhythm * 3.0) * gale;
+	float still = (1.0 - walk) * (1.0 - aim) * (1.0 - abs(fall)) * (1.0 - gale);
 	float breath = sin(phase * 0.17 + rhythm);
 	// Il se balance d'une jambe sur l'autre et regarde autour de lui.
 	float sway = sin(phase * 0.07 + rhythm * 1.7) * still;
@@ -55,21 +58,26 @@ void vertex() {
 	if (limb == LEFT_LEG || limb == RIGHT_LEG) {
 		float side = limb == LEFT_LEG ? 1.0 : -1.0;
 		float bend = max(0.0, cos(phase) * side) * 0.9 * walk + abs(fall) * (limb == LEFT_LEG ? 0.9 : 0.25);
+		bend += KNEEL * gale;
 		if (place.y < KNEE) {
 			place = turned(place, vec2(0.0, KNEE), -bend);
 			turn -= bend;
 		}
 		// En joue, la jambe gauche passe devant.
 		float angle = sin(phase) * side * STRIDE * walk + aim * side * 0.3 + abs(fall) * (limb == LEFT_LEG ? 0.5 : 0.1);
+		angle += KNEEL * 0.5 * gale;
 		place = turned(place, vec2(0.0, HIP), angle);
 		turn += angle;
 	} else if (limb == LEFT_ARM) {
 		float angle = sin(phase) * -0.55 * walk + fall * 1.3;
 		angle += aim * (has_gun ? 1.25 : -0.5);
+		// Sa main libre retient son chapeau.
+		angle = mix(angle, SHELTER + shiver * 0.08, gale);
 		place = turned(place, vec2(0.0, SHOULDER), angle);
 		turn += angle;
 		// La main gauche soutient le canon.
-		VERTEX.z += aim * float(has_gun) * 0.75 * distance(place, vec2(0.0, SHOULDER));
+		float inward = aim * float(has_gun) * 0.75 + gale * SHELTER_INWARD;
+		VERTEX.z += inward * distance(place, vec2(0.0, SHOULDER));
 	} else if (limb == RIGHT_ARM || (limb > GUN && limb <= GRENADE)) {
 		float angle = has_gun
 				? aim * 0.95 + strike * 0.12 + sin(phase) * 0.06 * walk
@@ -87,12 +95,13 @@ void vertex() {
 	if (limb != LEFT_LEG && limb != RIGHT_LEG) {
 		float lean = -walk * 0.07 + sway * 0.03 + aim * (strike * 0.1 - 0.06);
 		lean -= has_gun ? 0.0 : aim * strike * 0.35;
+		lean -= gale * CROUCH + shiver * 0.03;
 		place = turned(place, vec2(0.0, HIP), lean);
 		turn += lean;
 		place.y += (0.5 + 0.5 * breath) * 0.012 * HEIGHT * still * smoothstep(HIP, SHOULDER, place.y);
 	}
 	VERTEX.z += sway * 0.035 * place.y;
-	place.y += abs(cos(phase)) * 0.09 * walk;
+	place.y += abs(cos(phase)) * 0.09 * walk - gale * 0.035 * HEIGHT;
 
 	// Les genoux cèdent, puis le corps bascule.
 	float tilt = fall * abs(fall) * 1.52;

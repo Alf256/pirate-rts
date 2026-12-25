@@ -58,6 +58,15 @@ func show_ships(ships: Dictionary[int, Vector2]) -> void:
 	_clouds.part_over(near)
 
 
+## Le vent suit ce qui est dessiné : il se lève et tombe avec la tempête, sans à-coup.
+func gale() -> StormWind.Gale:
+	var result := StormWind.Gale.new()
+	result.zone = Vector4(position.x, position.z, _radius, _strength * _shown)
+	result.lobes = _lobes
+	result.way = Vector2(_velocity.x, _velocity.z).normalized()
+	return result
+
+
 func fade_out() -> void:
 	_fade(_shown, 0.0).tween_callback(queue_free)
 

@@ -362,6 +362,10 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Elle avance de 4 unités par seconde et sa route s'infléchit. L'hôte calcule tout : elle est la même pour tous.
 - Elle naît en mer, jamais sur un port, mais peut ensuite passer dessus. Au bord de la carte, elle se dissipe au lieu de disparaître d'un coup.
 - Tous les joueurs voient les tempêtes, même à travers le brouillard de guerre. La mer démontée marque la zone, et devient plus visible avec la force. Les nuages s'effacent quand on zoome et s'écartent devant les navires que le joueur voit. Ils ne trahissent jamais un navire caché. Les éclairs sont du décor.
+- Tout ce qu'elle croise réagit, sans rien changer aux règles, et reprend son allure normale quand elle s'éloigne. Le vent souffle dans le sens où elle avance et faiblit près du bord.
+  - Navires : les voiles se gonflent, puis se replient sur leurs vergues ; les drapeaux se couchent et la coque tangue plus fort.
+  - Ports et bâtiments : les volets se ferment, les lanternes s'allument, le linge et les drapeaux claquent, les palmiers plient.
+  - Colons, soldats et habitants : ils se courbent et se protègent la tête. Un soldat qui tire et un colon qui travaille gardent leur geste.
 
 ### Déconnexion
 

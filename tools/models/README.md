@@ -74,7 +74,9 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `relief.js` | Grain, usure et relief des matières |
 | `pictures.js`, `emblems.js` | Portes, fenêtres, volets, bannières et pavillons |
 
-`Builder.mark` et `Builder.route` posent des repères dans un modèle (`smoke_0`, `stand_guard_2`, `walk_docker_1_6`). `game/ports/town_life.gd` y met la fumée et les habitants.
+`Builder.mark` et `Builder.route` posent des repères dans un modèle (`smoke_0`, `stand_guard_2`, `walk_docker_1_6`). `game/ports/town_life.gd` y met la fumée et les habitants, et `game/storms/lantern_glow.gd` le halo des lanternes (`lantern_3`).
+
+Les toiles réagissent aux tempêtes : `Builder.raw('cloth', …, { mast })` ou `{ yard }` dit où un drapeau ou une voile est tenu, et `Builder.hang` marque le linge et les volets. Ces repères vont dans UV2, que lisent `cloth.gdshader` et `solid.gdshader`.
 
 Une nouvelle matière décale les autres dans `atlas.jpg` : refais alors tous les modèles avec `npm run build`.
 

@@ -57,6 +57,19 @@ export function fitUv(geometry, [x, y, width, height]) {
   return geometry;
 }
 
+/** Les points qui tiennent les toiles suivent le modèle qu'on déplace ou agrandit. */
+export function moveHolds(cloth, matrix) {
+  const { uv, uv1 } = cloth.attributes;
+  const point = new THREE.Vector3();
+  for (let i = 0; i < uv1.count; i++) {
+    const isFlag = uv.getY(i) > 2 / 3;
+    if (isFlag) point.set(uv1.getX(i), 0, uv1.getY(i)).applyMatrix4(matrix);
+    else if (uv1.getX(i) > 0) point.set(0, uv1.getX(i), 0).applyMatrix4(matrix);
+    else continue;
+    uv1.setXY(i, isFlag ? point.x : point.y, isFlag ? point.z : 0);
+  }
+}
+
 /** Longueur du modèle couverte par une image, et taille des carreaux d'une face. */
 const TILE_LENGTH = 3.2;
 const PANE = 1.1;
@@ -184,14 +197,34 @@ export class Builder {
     this.top = Infinity;
   }
 
-  /** Ajoute une pièce dont les coordonnées de texture sont déjà faites. */
-  raw(material, geometry) {
+  /**
+   * Dessine une étoffe pendue à cette hauteur : `solid.gdshader` la soulève au vent
+   * d'une tempête. Une hauteur négative marque un volet ouvert, qui se ferme.
+   */
+  hang(height, draw) {
+    this.limb = height < 0 ? -1 : new THREE.Vector3(0, height, 0).applyMatrix4(this.matrix).y;
+    draw();
+    this.limb = 0;
+  }
+
+  /**
+   * Ajoute une pièce dont les coordonnées de texture sont déjà faites. `hold` : point
+   * qui tient une toile, `mast` pour un drapeau et `yard` pour une voile. Dans une
+   * tempête, elle tourne ou se replie autour (`cloth.gdshader`).
+   */
+  raw(material, geometry, hold = {}) {
     let plain = geometry.index ? geometry.toNonIndexed() : geometry.clone();
     if (!plain.attributes.normal) plain.computeVertexNormals();
     plain.applyMatrix4(this.matrix);
     if (this.top < Infinity) plain = cutAbove(plain, this.top);
     if (!plain.attributes.position.count) return;
     plain.userData.limb = this.limb;
+    if (material === 'cloth') {
+      const { x, y, z } = new THREE.Vector3(...(hold.mast ?? hold.yard ?? [0, 0, 0])).applyMatrix4(this.matrix);
+      const pair = hold.mast ? [x, z] : [hold.yard ? y : 0, 0];
+      const count = plain.attributes.position.count;
+      plain.setAttribute('uv1', new THREE.Float32BufferAttribute(Array.from({ length: count }, () => pair).flat(), 2));
+    }
     (this.parts[material] ??= []).push(plain);
   }
 
@@ -341,7 +374,7 @@ export class Builder {
     flipV(geometry);
     this.raw('cloth', fitUv(geometry, clothRegion(faction, 2)).applyMatrix4(
       new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z),
-    ));
+    ), { mast: [x, y, z] });
   }
 
   /** Exécute `draw` dans un repère déplacé et tourné. */
@@ -362,10 +395,13 @@ export class Builder {
       .filter(([name]) => name !== 'cloth').flatMap(([, geometries]) => geometries);
     if (solids.length) bakeOcclusion(solids, solids);
     for (const [name, geometries] of Object.entries(this.parts)) {
-      const mesh = new THREE.Mesh(
-        mergeVertices(mergeGeometries(geometries).scale(scale, scale, scale)),
-        new THREE.MeshStandardMaterial({ name }),
-      );
+      const merged = mergeGeometries(geometries).scale(scale, scale, scale);
+      const held = merged.attributes.uv1;
+      if (name === 'cloth') moveHolds(merged, new THREE.Matrix4().makeScale(scale, scale, scale));
+      for (let i = 0; name === 'atlas' && i < held.count; i++) {
+        if (held.getY(i) > 0) held.setY(i, held.getY(i) * scale);
+      }
+      const mesh = new THREE.Mesh(mergeVertices(merged), new THREE.MeshStandardMaterial({ name }));
       mesh.name = name;
       model.add(mesh);
     }

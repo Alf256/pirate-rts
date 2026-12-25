@@ -1,9 +1,12 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://assets/models/surface_detail.gdshaderinc"
+#include "res://game/storms/wind.gdshaderinc"
 // Bois, pierres et tuiles. UV2 contient la lumière reçue par les sommets.
 // Les murs, toits et planches ont leurs propres couches ; les couleurs unies et les
-// images (portes, fenêtres, bannières) viennent de l'atlas.
+// images (portes, fenêtres, bannières) viennent de l'atlas. UV2.y : hauteur de la corde
+// d'un linge qui sèche, ou -1 pour un volet ouvert (builder.js). Dans une tempête, le
+// linge s'envole, les volets se ferment et les lanternes s'allument.
 
 uniform sampler2D albedo : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic;
@@ -11,9 +14,30 @@ uniform sampler2DArray architecture_albedo : source_color, filter_linear_mipmap_
 uniform sampler2DArray architecture_surface : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 hollow_color : source_color = vec3(0.32, 0.25, 0.24);
 
+// Images d'une case de l'atlas, en pixels sur 512 (pictures.js) : x, y, largeur, hauteur.
+const vec4 WINDOW = vec4(416.0, 0.0, 96.0, 130.0);
+const vec4 SHUTTER = vec4(416.0, 140.0, 96.0, 240.0);
+// Teinte des lanternes dans la palette (textures.js).
+const vec2 GLOW = vec2(0.0, 4.0);
+
 varying vec2 detail_position;
+varying float storm;
+varying float closing;
 
 void vertex() {
+	vec3 gale = gale_at(NODE_POSITION_WORLD.xz);
+	storm = gale.z;
+	closing = smoothstep(0.2, 0.55, storm);
+	if (UV2.y < -0.5 && closing > 0.02) {
+		// Le volet ouvert laisse la place à celui qui se ferme sur la fenêtre.
+		VERTEX = vec3(0.0);
+	} else if (UV2.y > 0.05 && storm > 0.0) {
+		float drop = UV2.y - VERTEX.y;
+		float flap = sin(TIME * 8.0 + VERTEX.x * 2.0 + VERTEX.z * 3.0) * 0.28 + sin(TIME * 3.1 + VERTEX.z) * 0.15;
+		float lift = storm * (1.15 + flap);
+		VERTEX += wind_in_model(gale.xy, MODEL_MATRIX) * sin(lift) * drop;
+		VERTEX.y += (1.0 - cos(lift)) * drop;
+	}
 	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
 }
 
@@ -41,8 +65,16 @@ void fragment() {
 		surface_ao = material_surface.a;
 	} else {
 		// La palette et les quatre cases de motifs de faction sont intactes.
-		pigment = texture(albedo, UV).rgb;
-		base_normal = texture(relief, UV).rgb;
+		vec2 picture = UV;
+		vec2 pane = (fract(atlas_uv) * 512.0 - WINDOW.xy) / WINDOW.zw;
+		bool is_pane = tile > 15 && all(greaterThan(pane, vec2(0.0))) && pane.y < 1.0;
+		if (is_pane && abs(pane.x - 0.5) > 0.5 - 0.5 * closing) {
+			// Deux battants glissent des bords vers le milieu.
+			float leaf = 2.0 * abs(pane.x - 0.5) - 1.0 + closing;
+			picture = (cell + (SHUTTER.xy + vec2(leaf, pane.y) * SHUTTER.zw) / 512.0) / vec2(4.0, 5.0);
+		}
+		pigment = textureGrad(albedo, picture, dFdx(UV), dFdy(UV)).rgb;
+		base_normal = textureGrad(relief, picture, dFdx(UV), dFdy(UV)).rgb;
 		float value = dot(pigment, vec3(0.2126, 0.7152, 0.0722));
 		rough = mix(0.9, 0.76, smoothstep(0.12, 0.6, value));
 	}
@@ -56,4 +88,7 @@ void fragment() {
 	AO = light * mix(1.0, surface_ao, 0.72);
 	ROUGHNESS = mix(rough, detail.b, architecture ? 0.25 : 0.62);
 	SPECULAR = 0.3;
+	if (swatch && floor(fract(atlas_uv) * 6.0) == GLOW) {
+		EMISSION = pigment * storm * 2.2;
+	}
 }
