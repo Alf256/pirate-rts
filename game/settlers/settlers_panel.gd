@@ -73,7 +73,7 @@ func show_group(settlers_ids: Array[int]) -> void:
 
 
 ## L'unité choisie bâtit si elle est libre, sinon la première libre. Quand elle se
-## met au travail, le choix passe à la suivante.
+## met au travail, le choix passe à la suivante, sauf si le joueur a choisi un groupe.
 func _choose(units: Array[Settlers]) -> void:
 	var ids: Array[int] = []
 	var free_ids: Array[int] = []
@@ -85,7 +85,10 @@ func _choose(units: Array[Settlers]) -> void:
 	var chosen_id: int = _chosen_id
 	if chosen_id not in ids:
 		chosen_id = first_free if first_free != 0 or ids.is_empty() else ids[0]
-	elif chosen_id == _builder_id and chosen_id not in free_ids and first_free != 0:
+	elif (
+		chosen_id == _builder_id and chosen_id not in free_ids and first_free != 0
+		and _group.size() < 2
+	):
 		chosen_id = first_free
 	var builder_id: int = chosen_id if chosen_id in free_ids else first_free
 	if builder_id != _builder_id:

@@ -150,7 +150,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var deposit: Deposit = _deposit_under(click.position)
 	var tree: int = _tree_under(click.position) if deposit == null else Forest.NO_TREE
 	if deposit != null:
-		units = _able_or_all(units, func(port: Port) -> bool: return deposit.goods in port.harvestable)
+		# L'ordre ne nomme qu'une ressource : un autre port en a peut-être un gisement à lui.
+		units = _able_or_all(units, func(port: Port) -> bool:
+			return deposit.goods in port.harvestable and (
+				deposit in _map.deposits_within(port.position, _view.balance().harvest_range)
+			)
+		)
 	elif tree != Forest.NO_TREE:
 		units = _able_or_all(units, func(port: Port) -> bool:
 			return tree in _map.forest().reachable(port.position, _view.balance().harvest_range)
