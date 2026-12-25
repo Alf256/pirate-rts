@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://game/orders/loading_menu.tscn" id="loading_menu"]
 [ext_resource type="PackedScene" path="res://game/control_bar/control_bar.tscn" id="control_bar"]
 [ext_resource type="Script" path="res://game/settlers/settlers_display.gd" id="settlers_display"]
+[ext_resource type="Script" path="res://game/soldiers/soldiers_display.gd" id="soldiers_display"]
+[ext_resource type="Script" path="res://game/soldiers/soldiers_selection.gd" id="soldiers_selection"]
 [ext_resource type="Script" path="res://game/ports/building_placement.gd" id="building_placement"]
 
 [sub_resource type="Environment" id="environment"]
@@ -87,6 +89,12 @@ script = ExtResource("settlers_display")
 
 [node name="SettlersSelection" type="Node3D" parent="."]
 script = ExtResource("settlers_selection")
+
+[node name="SoldiersDisplay" type="Node3D" parent="."]
+script = ExtResource("soldiers_display")
+
+[node name="SoldiersSelection" type="Node3D" parent="."]
+script = ExtResource("soldiers_selection")
 
 [node name="PortSiteDisplay" type="Node3D" parent="."]
 script = ExtResource("13")

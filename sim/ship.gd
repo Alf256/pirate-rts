@@ -66,6 +66,11 @@ var is_rescue: bool = false
 var is_protected: bool = false
 ## Emplacement où fonder un port, ou 0.
 var founding_site_id: int = 0
+## Va débarquer ses soldats sur cette plage, d'où ils marcheront jusqu'au point visé.
+## Connu de l'hôte seul.
+var is_landing: bool = false
+var landing_beach: Vector2
+var landing_target: Vector2
 ## Recharge restante du tir large de chaque flanc, puis du tir long, en secondes.
 ## Connues du propriétaire seul, comme la charge.
 var larboard_reload: float = 0.0
@@ -133,6 +138,7 @@ func cancel_orders() -> void:
 	loading_goods = Goods.NONE
 	founding_site_id = 0
 	is_repair_ordered = false
+	is_landing = false
 
 
 ## Direction du flanc gauche. Le flanc droit est à l'opposé.

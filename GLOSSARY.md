@@ -26,6 +26,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Coque | `Hull` | Points de vie d'un navire |
 | Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
+| Soldats | `Soldiers` | Unité terrestre de 6 soldats, une sorte par civilisation : mousquetaires, conquistadors, boucaniers |
+| Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |
+| Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
@@ -40,7 +43,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord |
 | Ressource | `Goods` | Donnée par les îles (`NATURAL`) : `WOOD` (bois), `FOOD` (nourriture), `STONE` (pierre), `GOLD` (or), `FURS` (fourrures), `SPICES` (épices) ; ou fabriquée au port : `RUM` (rhum), `CLOTH` (toile), `GUNPOWDER` (poudre noire). `EXPORTED` : celles que l'Europe achète |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
-| Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. Purement visuelle, sauf pour bâtir : on ne bâtit pas sur une pente |
+| Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Paysage | `Landscape` | Forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
 | Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |
@@ -78,7 +81,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
 | Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, améliorations, stock, colons et raffinage |
-| Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires ou des colons sont sélectionnés, leur état et leurs actions |
+| Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |

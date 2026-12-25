@@ -12,6 +12,8 @@ var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
 ## Visibles par tous, même à travers le brouillard.
+## À terre ou à bord, là où le joueur voit.
+var soldiers: Dictionary[int, Soldiers] = {}
 var storms: Dictionary[int, Storm] = {}
 ## Morceaux de sillage à portée de vue, sans dire quel navire les a laissés.
 var wake_trails: Array[WakeTrail] = []
@@ -42,6 +44,9 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	for unit: Settlers in state.settlers.values():
 		if unit.owner_id == p_player_id or FogOfWar.sees(state, p_player_id, unit.position):
 			view.settlers[unit.id] = Settlers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
+	for unit: Soldiers in state.soldiers.values():
+		if FogOfWar.sees_soldiers(state, p_player_id, unit):
+			view.soldiers[unit.id] = Soldiers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
 	for storm: Storm in state.storms.values():
 		view.storms[storm.id] = Storm.from_dict(storm.to_dict())
 	for trail: WakeTrail in FogOfWar.seen_trails(state, p_player_id):
@@ -71,6 +76,9 @@ func to_dict() -> Dictionary:
 	var settlers_data: Array[Dictionary] = []
 	for unit: Settlers in settlers.values():
 		settlers_data.append(unit.to_dict(unit.owner_id == player_id))
+	var soldiers_data: Array[Dictionary] = []
+	for unit: Soldiers in soldiers.values():
+		soldiers_data.append(unit.to_dict(unit.owner_id == player_id))
 	var storms_data: Array[Dictionary] = []
 	for storm: Storm in storms.values():
 		storms_data.append(storm.to_dict())
@@ -90,6 +98,7 @@ func to_dict() -> Dictionary:
 		"ports": ports_data,
 		"port_sites": port_sites_data,
 		"settlers": settlers_data,
+		"soldiers": soldiers_data,
 		"storms": storms_data,
 		"wake_trails": WakeTrail.pack(wake_trails),
 		"shots": shots_data,
@@ -118,6 +127,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for settlers_data: Dictionary in data["settlers"]:
 		var unit: Settlers = Settlers.from_dict(settlers_data)
 		view.settlers[unit.id] = unit
+	for soldiers_data: Dictionary in data["soldiers"]:
+		var unit: Soldiers = Soldiers.from_dict(soldiers_data)
+		view.soldiers[unit.id] = unit
 	for storm_data: Dictionary in data["storms"]:
 		var storm: Storm = Storm.from_dict(storm_data)
 		view.storms[storm.id] = storm
@@ -165,6 +177,14 @@ func settlers_of(port_id: int) -> Array[Settlers]:
 	return settlers.values().filter(
 		func(unit: Settlers) -> bool: return unit.port_id == port_id
 	)
+
+
+## L'unité à bord de ce navire, ou null.
+func soldiers_aboard(ship_id: int) -> Soldiers:
+	for unit: Soldiers in soldiers.values():
+		if unit.ship_id == ship_id:
+			return unit
+	return null
 
 
 func own_ports() -> Array[Port]:

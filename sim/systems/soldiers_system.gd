@@ -1,0 +1,267 @@
+class_name SoldiersSystem
+extends GameSystem
+## Un port recrute l'unité de soldats de son camp. Elle marche là où le joueur l'envoie,
+## embarque sur un navire proche d'une plage et débarque sur une autre. Un navire perdu
+## emporte ceux qu'il porte.
+
+const RECRUIT: StringName = &"recruit_soldiers"
+const MOVE: StringName = &"move_soldiers"
+const EMBARK: StringName = &"embark_soldiers"
+const LAND: StringName = &"land_soldiers"
+
+## Autour d'un point visé, là où l'on cherche une place où marcher.
+const AIM_REACH: float = 20.0
+
+
+static func recruit_order(port_id: int) -> Order:
+	return Order.create(RECRUIT, [], Vector2.ZERO, port_id)
+
+
+static func move_order(soldiers_id: int, target: Vector2) -> Order:
+	return Order.create(MOVE, [], target, soldiers_id)
+
+
+static func embark_order(soldiers_id: int, ship_id: int) -> Order:
+	return Order.create(EMBARK, [ship_id], Vector2.ZERO, soldiers_id)
+
+
+## Les navires vont à la plage la plus proche, y débarquent leurs soldats, qui marchent
+## ensuite jusqu'au point visé.
+static func land_order(ship_ids: Array[int], target: Vector2) -> Order:
+	return Order.create(LAND, ship_ids, target)
+
+
+func order_types() -> Array[StringName]:
+	return [RECRUIT, MOVE, EMBARK, LAND]
+
+
+func rejection_for(state: Match, player_id: int, order: Order) -> String:
+	state.land.set_obstacles(LandNavigation.obstacles_of(state))
+	match order.type:
+		RECRUIT:
+			return _recruit_rejection(state, player_id, order)
+		LAND:
+			return _land_rejection(state, order)
+	var soldiers: Soldiers = state.soldiers.get(order.target_id)
+	if soldiers == null or soldiers.owner_id != player_id:
+		return "Ces soldats ne sont pas à vous"
+	if soldiers.is_aboard():
+		return "Ces soldats sont en mer : débarque-les d'abord"
+	if order.type == EMBARK:
+		return _embark_rejection(state, soldiers, order)
+	var place: Vector2 = state.land.nearest_walkable(order.target, AIM_REACH)
+	if place == LandNavigation.NOWHERE:
+		return "Les soldats ne peuvent pas aller là"
+	if _route(state, soldiers, place).is_empty():
+		return "Aucun chemin à pied : il faut un navire"
+	return ""
+
+
+func apply_order(state: Match, player_id: int, order: Order) -> void:
+	match order.type:
+		RECRUIT:
+			var port: Port = state.ports[order.target_id]
+			Cost.take(state.ports_of(player_id, port.id), _cost(state, player_id))
+			state.add_soldiers(player_id, _exit_of(state, port))
+		LAND:
+			for ship_id: int in order.ship_ids:
+				if not state.soldiers_aboard(ship_id).is_empty():
+					_sail_to_beach(state, state.ships[ship_id], order.target)
+		MOVE:
+			_send(
+				state, state.soldiers[order.target_id],
+				state.land.nearest_walkable(order.target, AIM_REACH)
+			)
+		EMBARK:
+			var ship: Ship = state.ships[order.ship_ids[0]]
+			_send(state, state.soldiers[order.target_id], _beach_beside(state, ship.position))
+			state.soldiers[order.target_id].boarding_ship_id = ship.id
+
+
+## Passe après les naufrages, les captures et les départs en Europe.
+func tick(state: Match, delta: float) -> void:
+	if state.soldiers.is_empty():
+		return
+	state.land.set_obstacles(LandNavigation.obstacles_of(state))
+	for soldiers: Soldiers in state.soldiers.values():
+		if soldiers.is_aboard():
+			_travel(state, soldiers)
+		else:
+			_walk(state, soldiers, state.balance.soldiers_speed * delta)
+	for ship: Ship in state.ships.values():
+		if ship.is_landing and not ship.has_destination:
+			# Arrivé sans avoir pu débarquer.
+			ship.is_landing = false
+
+
+## Unités du joueur, à terre comme en mer.
+static func count_of(soldiers: Dictionary[int, Soldiers], player_id: int) -> int:
+	var count: int = 0
+	for unit: Soldiers in soldiers.values():
+		count += int(unit.owner_id == player_id)
+	return count
+
+
+static func full_text(balance: Balance) -> String:
+	return "%d unités de soldats au maximum" % balance.max_soldiers
+
+
+func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
+	var port: Port = state.ports.get(order.target_id)
+	if port == null or port.owner_id != player_id:
+		return "Ce port n'est pas à vous"
+	if count_of(state.soldiers, player_id) >= state.balance.max_soldiers:
+		return full_text(state.balance)
+	var lacking: Dictionary[int, int] = Cost.missing(
+		state.ports_of(player_id), _cost(state, player_id)
+	)
+	if not lacking.is_empty():
+		return "Il manque %s" % Cost.text(lacking)
+	if _exit_of(state, port) == LandNavigation.NOWHERE:
+		return "Pas de place à terre près de ce port"
+	return ""
+
+
+func _embark_rejection(state: Match, soldiers: Soldiers, order: Order) -> String:
+	if order.ship_ids.size() != 1:
+		return "Choisis un seul navire"
+	var ship: Ship = state.ships[order.ship_ids[0]]
+	if ship.is_protected:
+		return "Ce navire de secours n'est pas encore arrivé"
+	if not state.soldiers_aboard(ship.id).is_empty():
+		return "Ce navire porte déjà des soldats"
+	for other: Soldiers in state.soldiers.values():
+		if other != soldiers and other.boarding_ship_id == ship.id:
+			return "D'autres soldats vont embarquer sur ce navire"
+	var beach: Vector2 = _beach_beside(state, ship.position)
+	if beach == LandNavigation.NOWHERE:
+		return "Approche d'abord ce navire d'une plage"
+	if _route(state, soldiers, beach).is_empty():
+		return "Ce navire est près d'une autre terre"
+	return ""
+
+
+func _land_rejection(state: Match, order: Order) -> String:
+	if order.ship_ids.all(
+		func(id: int) -> bool: return state.soldiers_aboard(id).is_empty()
+	):
+		return "Aucun soldat à bord"
+	if _landing_beach(state, order.target) == LandNavigation.NOWHERE:
+		return "Pas de plage près d'ici"
+	return ""
+
+
+func _cost(state: Match, player_id: int) -> Dictionary[int, int]:
+	return Cost.for_faction(state.balance.soldiers_cost, state.players[player_id].faction)
+
+
+func _exit_of(state: Match, port: Port) -> Vector2:
+	return state.land.nearest_walkable(port.position, state.balance.port_radius + AIM_REACH)
+
+
+## Un bâtiment a pu s'élever autour d'eux : le chemin part de la place libre voisine.
+func _route(state: Match, soldiers: Soldiers, place: Vector2) -> Array[Vector2]:
+	var start: Vector2 = state.land.nearest_walkable(soldiers.position, AIM_REACH)
+	var route: Array[Vector2] = state.land.find_route(start, place)
+	if start != soldiers.position and not route.is_empty():
+		route.push_front(start)
+	return route
+
+
+func _send(state: Match, soldiers: Soldiers, place: Vector2) -> void:
+	soldiers.stop()
+	soldiers.route = _route(state, soldiers, place)
+	soldiers.known_obstacles = LandNavigation.obstacles_of(state)
+	soldiers.has_destination = not soldiers.route.is_empty()
+	soldiers.destination = place
+
+
+func _walk(state: Match, soldiers: Soldiers, distance: float) -> void:
+	var ship: Ship = state.ships.get(soldiers.boarding_ship_id)
+	if soldiers.boarding_ship_id != 0 and not _waits_for(state, soldiers, ship):
+		soldiers.stop()
+	if not soldiers.has_destination:
+		return
+	if soldiers.known_obstacles != LandNavigation.obstacles_of(state):
+		_find_another_way(state, soldiers)
+	while distance > 0.0 and not soldiers.route.is_empty():
+		var step: float = minf(distance, soldiers.position.distance_to(soldiers.route[0]))
+		soldiers.position = soldiers.position.move_toward(soldiers.route[0], step)
+		distance -= step
+		if soldiers.position == soldiers.route[0]:
+			soldiers.route.pop_front()
+	if soldiers.route.is_empty():
+		soldiers.stop()
+		if ship != null:
+			soldiers.ship_id = ship.id
+			soldiers.position = ship.position
+
+
+## Le navire est toujours au joueur, et toujours devant la plage où ils vont.
+func _waits_for(state: Match, soldiers: Soldiers, ship: Ship) -> bool:
+	return (
+		ship != null and ship.owner_id == soldiers.owner_id
+		and ship.position.distance_to(soldiers.destination) <= state.balance.landing_range
+	)
+
+
+## Un nouveau bâtiment coupe peut-être le chemin.
+func _find_another_way(state: Match, soldiers: Soldiers) -> void:
+	var ship_id: int = soldiers.boarding_ship_id
+	var place: Vector2 = soldiers.destination
+	if not state.land.is_walkable(place):
+		place = state.land.nearest_walkable(place, AIM_REACH)
+	if place == LandNavigation.NOWHERE:
+		soldiers.stop()
+		return
+	_send(state, soldiers, place)
+	if soldiers.has_destination:
+		soldiers.boarding_ship_id = ship_id
+
+
+## Les soldats partagent le sort de leur navire. En Europe, ils l'attendent à bord.
+func _travel(state: Match, soldiers: Soldiers) -> void:
+	if state.voyages.has(soldiers.ship_id):
+		return
+	var ship: Ship = state.ships.get(soldiers.ship_id)
+	if ship == null or ship.owner_id != soldiers.owner_id:
+		state.soldiers.erase(soldiers.id)
+		return
+	soldiers.position = ship.position
+	if not ship.is_landing:
+		return
+	if ship.position.distance_to(ship.landing_beach) > state.balance.landing_range:
+		return
+	soldiers.ship_id = 0
+	soldiers.position = ship.landing_beach
+	var target: Vector2 = ship.landing_target
+	ship.cancel_orders()
+	var place: Vector2 = state.land.nearest_walkable(target, AIM_REACH)
+	if place != LandNavigation.NOWHERE:
+		_send(state, soldiers, place)
+
+
+func _sail_to_beach(state: Match, ship: Ship, target: Vector2) -> void:
+	ship.cancel_orders()
+	ship.landing_beach = _landing_beach(state, target)
+	ship.landing_target = target
+	ship.is_landing = true
+	ship.destination = state.navigation.nearest_navigable(ship.landing_beach)
+	ship.has_destination = true
+
+
+## Plage d'où l'on rejoint un navire arrêté là, ou `NOWHERE`.
+func _beach_beside(state: Match, ship_position: Vector2) -> Vector2:
+	return state.land.nearest_walkable(ship_position, state.balance.landing_range, true)
+
+
+## Plage la plus proche du point visé où un navire peut approcher, ou `NOWHERE`.
+func _landing_beach(state: Match, target: Vector2) -> Vector2:
+	var coast: Vector2 = state.map.closest_coast_point(target)
+	var beach: Vector2 = state.land.nearest_walkable(
+		coast, state.balance.beach_search_range, true
+	)
+	if beach == LandNavigation.NOWHERE:
+		return beach
+	var sea: Vector2 = state.navigation.nearest_navigable(beach)
+	return beach if sea.distance_to(beach) <= state.balance.landing_range else LandNavigation.NOWHERE

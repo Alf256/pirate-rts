@@ -31,6 +31,8 @@ static func create_all() -> Array[GameSystem]:
 		PortCannonSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),
+		# Après tout ce qui coule, capture ou emmène un navire en Europe.
+		SoldiersSystem.new(),
 		# Après les naufrages et les départs, qui libèrent un emplacement réservé.
 		FoundingSystem.new(),
 		# Après tout ce qui peut faire perdre un navire.

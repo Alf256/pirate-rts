@@ -19,6 +19,13 @@ static func sees_ship(state: Match, player_id: int, ship: Ship) -> bool:
 	return ship.owner_id == player_id or sees(state, player_id, ship.position)
 
 
+## À bord, ils se voient avec leur navire, et personne ne les voit en Europe.
+static func sees_soldiers(state: Match, player_id: int, soldiers: Soldiers) -> bool:
+	if soldiers.owner_id == player_id:
+		return true
+	return not state.voyages.has(soldiers.ship_id) and sees(state, player_id, soldiers.position)
+
+
 ## Une fondation se voit avec le navire qui la mène, pas avec l'emplacement :
 ## sinon elle trahirait un navire caché tout proche.
 static func sees_founding(state: Match, player_id: int, site: PortSite) -> bool:

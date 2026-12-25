@@ -1,7 +1,7 @@
 class_name ControlBar
 extends Control
 ## La minimap en bas à droite et, selon la sélection, le menu en cercle d'un port ou un
-## petit panneau en bas à gauche pour des navires ou des colons. Jamais deux à la fois.
+## petit panneau en bas à gauche pour des navires, des colons ou des soldats. Jamais deux à la fois.
 
 signal order_given(order: Order)
 signal port_selected(port_id: int)
@@ -27,6 +27,7 @@ var _is_placing: bool = false
 @onready var _settlers_zone: VBoxContainer = %Settlers
 @onready var _settlers_panel: SettlersPanel = %SettlersPanel
 @onready var _settlers_help: Label = %SettlersHelp
+@onready var _soldiers_panel: SoldiersPanel = %SoldiersPanel
 @onready var _ship_panel: ShipPanel = %ShipPanel
 @onready var _attack_gauges: AttackGauges = %AttackGauges
 @onready var _ship_help: ShipHelp = %ShipHelp
@@ -47,6 +48,7 @@ func show_view(view: PlayerView) -> void:
 	_view = view
 	_port_menu.show_view(view)
 	_settlers_panel.show_view(view)
+	_soldiers_panel.show_view(view)
 	_ship_panel.show_view(view)
 	_attack_gauges.show_view(view)
 	_ship_help.show_view(view)
@@ -68,6 +70,14 @@ func select_settlers(settlers_id: int) -> void:
 	_port_menu.select(_view.settlers[settlers_id].port_id)
 	_is_port_open = false
 	_settlers_panel.choose(settlers_id)
+	_refresh_panel()
+
+
+## 0 : aucune unité de soldats choisie.
+func select_soldiers(soldiers_id: int) -> void:
+	if soldiers_id != 0:
+		_port_menu.select(0)
+	_soldiers_panel.show_selected(soldiers_id)
 	_refresh_panel()
 
 
@@ -103,7 +113,10 @@ func _refresh_panel() -> void:
 		_settlers_zone.reparent(_zones, false)
 	_settlers_zone.visible = _settlers_panel.visible
 	_settlers_help.text = SEND_HELP if _is_port_open else SEND_HELP + BUILD_HELP
-	var is_wanted: bool = _ship_panel.visible or (_settlers_panel.visible and not _is_port_open)
+	var is_wanted: bool = (
+		_ship_panel.visible or _soldiers_panel.visible
+		or (_settlers_panel.visible and not _is_port_open)
+	)
 	if is_wanted and not _panel.visible:
 		_panel.modulate.a = 0.0
 		_panel.create_tween().tween_property(_panel, ^"modulate:a", 1.0, FADE_TIME)

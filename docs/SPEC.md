@@ -74,6 +74,18 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Les colons pirates récoltent le bois, la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
 - Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
 
+### Soldats
+
+- Chaque camp a une seule sorte d'unité terrestre : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. Une unité compte 6 soldats et agit d'un bloc. 2 unités au maximum par joueur.
+- Tout port recrute l'unité de son camp contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce port.
+- Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 5 unités par seconde. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
+- Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
+- Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
+- Un navire coulé ou capturé emporte les soldats à bord. Pendant un voyage en Europe, ils restent à bord.
+- Un adversaire ne voit des soldats qu'à portée de vue de ses navires et de ses ports. À bord, leur nombre s'affiche au-dessus du navire. Il ne sait jamais où ils vont.
+- Les soldats ne se battent pas encore et ne donnent pas de vision : ce sera le combat terrestre (#141). Ils ont le modèle des colons en attendant le leur (#140).
+- Les soldats d'un joueur absent s'arrêtent.
+
 ### Abattage
 
 - Chaque arbre de la carte se récolte et disparaît pour toujours, chez tous les joueurs. La forêt n'a pas de point de récolte : c'est en choisissant les arbres que le joueur dégage le terrain qu'il veut.
@@ -189,7 +201,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Au zoom de départ, un navire se reconnaît sans zoomer.
 - La carte mesure 2 700 × 2 340 unités, soit 321 longueurs de navire d'ouest en est. La grande île du centre en fait 85 de long.
 - Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
-- Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les armées elles-mêmes ne sont pas encore décidées.
+- Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les unités terrestres : voir « Soldats ».
 - Au départ, un joueur a un port, des colons et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : les colons bâtissent tout.
 - La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
 

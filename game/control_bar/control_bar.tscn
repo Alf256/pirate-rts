@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://game/control_bar/control_bar.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://game/ports/port_menu.tscn" id="port_menu"]
 [ext_resource type="PackedScene" path="res://game/settlers/settlers_panel.tscn" id="settlers_panel"]
+[ext_resource type="PackedScene" path="res://game/soldiers/soldiers_panel.tscn" id="soldiers_panel"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_panel.tscn" id="ship_panel"]
 [ext_resource type="Script" path="res://game/ships/ship_help.gd" id="ship_help"]
 [ext_resource type="PackedScene" path="res://game/ships/attack_gauges.tscn" id="attack_gauges"]
@@ -66,6 +67,10 @@ layout_mode = 2
 size_flags_vertical = 10
 theme_override_colors/font_color = Color(0.86, 0.776, 0.596, 0.85)
 theme_override_font_sizes/font_size = 11
+
+[node name="SoldiersPanel" parent="Bottom/Panel/Zones" instance=ExtResource("soldiers_panel")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Ships" type="VBoxContainer" parent="Bottom/Panel/Zones"]
 layout_mode = 2

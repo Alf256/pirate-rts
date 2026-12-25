@@ -1,6 +1,6 @@
 class_name PortActions
 extends Control
-## Ce que peut faire le port sélectionné : construire un navire, et confier à
+## Ce que peut faire le port sélectionné : construire un navire, recruter, et confier à
 ## l'unité de colons choisie un bâtiment, dont le joueur désigne ensuite la place,
 ## ou l'amélioration d'un bâtiment ou du port.
 
@@ -9,6 +9,7 @@ signal place_wanted(building: int, settlers_id: int)
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
+const RECRUIT: StringName = SoldiersSystem.RECRUIT
 const UPGRADE_PORT: StringName = UpgradeSystem.UPGRADE_PORT
 ## Un bouton par bâtiment à améliorer.
 const UPGRADES: Dictionary[int, StringName] = {
@@ -79,6 +80,7 @@ func _refresh() -> void:
 		_cancel_action(port) if port.is_building() else _ship_action(port),
 	]
 	actions.append(_upgrade_action(port, Building.NONE, port.position, port.level))
+	actions.append(_recruit_action(port))
 	for building: int in Building.of_faction(_view.players[port.owner_id].faction):
 		var index: int = _next_upgrade(port, building)
 		if index < 0 or port.buildings.count(building) < _balance.building_limit(building):
@@ -107,6 +109,22 @@ func _ship_action(port: Port) -> BarAction:
 		action.refusal = ConstructionSystem.fleet_full_text(
 			_view.players[_view.player_id].max_ships
 		)
+	return action
+
+
+func _recruit_action(port: Port) -> BarAction:
+	var faction: int = _view.players[port.owner_id].faction
+	var action := BarAction.create(
+		RECRUIT, Soldiers.NAMES[faction], Portraits.SOLDIERS[faction],
+		"%d soldats, qui marchent et prennent la mer sur tes navires" % _balance.soldiers_per_unit,
+		SoldiersSystem.recruit_order(port.id)
+	)
+	var count: int = SoldiersSystem.count_of(_view.soldiers, _view.player_id)
+	if count >= _balance.max_soldiers:
+		action.note = "%d/%d" % [count, _balance.max_soldiers]
+		action.refusal = SoldiersSystem.full_text(_balance)
+	else:
+		action.ask_price(_balance.soldiers_cost, _view)
 	return action
 
 

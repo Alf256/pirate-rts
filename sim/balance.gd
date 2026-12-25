@@ -242,6 +242,16 @@ var boarding_range: float = 11.0  # Repère
 var voyage_time: float = 60.0
 var europe_edge_width: float = 54.0  # Repère : largeur de la bande de départ
 
+# Soldats
+var soldiers_per_unit: int = 6  # Repère
+var max_soldiers: int = 2  # Repère : unités par joueur
+var soldiers_cost: Dictionary[int, int] = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}  # Repère
+var soldiers_speed: float = 5.0  # Repère : plus vite que des colons chargés
+## Entre un navire et la plage où l'on embarque ou débarque.
+var landing_range: float = 25.0  # Repère
+## Autour de la côte visée, là où l'on cherche une plage.
+var beach_search_range: float = 60.0  # Repère
+
 # Tempêtes
 var storm_count: int = 2  # Repère : au plus à la fois
 ## Distance que le contour ne dépasse jamais, et part de ce rayon à la naissance.
