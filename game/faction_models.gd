@@ -70,15 +70,14 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_trading_post_spanish.glb"),
 		Faction.PIRATE: preload("res://assets/models/building_trading_post_pirate.glb"),
 	},
-	# En attendant leurs modèles (#203), les casernes ont l'allure d'un manoir.
 	Building.MUSKETEERS_HALL: {
-		Faction.FRENCH: preload("res://assets/models/building_manor_french.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_musketeers_hall_french.glb"),
 	},
 	Building.PRESIDIO: {
-		Faction.SPANISH: preload("res://assets/models/building_manor_spanish.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_presidio_spanish.glb"),
 	},
 	Building.HIDEOUT: {
-		Faction.PIRATE: preload("res://assets/models/building_manor_pirate.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_hideout_pirate.glb"),
 	},
 }
 ## La première maison d'un port, puis la deuxième.
@@ -163,13 +162,13 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 	},
 	Building.MUSKETEERS_HALL: {
-		Faction.FRENCH: preload("res://assets/models/site_manor_french.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_musketeers_hall_french.glb"),
 	},
 	Building.PRESIDIO: {
-		Faction.SPANISH: preload("res://assets/models/site_manor_spanish.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_presidio_spanish.glb"),
 	},
 	Building.HIDEOUT: {
-		Faction.PIRATE: preload("res://assets/models/site_manor_pirate.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_hideout_pirate.glb"),
 	},
 }
 const HOUSE_SITES: Dictionary[int, Array] = {
@@ -210,6 +209,14 @@ const SOLDIERS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/soldiers_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/soldiers_pirate.glb"),
 }
+## Unités spéciales, d'après leur arme : elle dit déjà leur camp.
+const SPECIALISTS: Dictionary[int, PackedScene] = {
+	SoldiersWeapon.CANNON: preload("res://assets/models/gunners.glb"),
+	SoldiersWeapon.PIKE: preload("res://assets/models/pikemen.glb"),
+	SoldiersWeapon.POWDER_BARREL: preload("res://assets/models/bombers.glb"),
+}
+const FIELD_CANNON: PackedScene = preload("res://assets/models/field_cannon.glb")
+const POWDER_BARREL: PackedScene = preload("res://assets/models/powder_barrel.glb")
 ## Habitants des ports, un maillage par rôle.
 const RESIDENTS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/residents_english.glb"),
@@ -227,10 +234,15 @@ const UNIQUE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_landmark_2.glb"),
 	preload("res://assets/models/upgrade_landmark_3.glb"),
 ]
-## Les mêmes pour les maisons, et pour les casernes qui en ont le modèle.
+## Les mêmes pour les maisons.
 const HOUSE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_house_2.glb"),
 	preload("res://assets/models/upgrade_house_3.glb"),
+]
+## Les mêmes pour les trois casernes.
+const BARRACKS_UPGRADES: Array = [
+	preload("res://assets/models/upgrade_barracks_2.glb"),
+	preload("res://assets/models/upgrade_barracks_3.glb"),
 ]
 ## Détails ajoutés au modèle au niveau 2, puis 3. `Building.NONE` : le port.
 const UPGRADES: Dictionary[int, Array] = {
@@ -257,9 +269,9 @@ const UPGRADES: Dictionary[int, Array] = {
 		preload("res://assets/models/upgrade_tower_3.glb"),
 	],
 	Building.HOUSE: HOUSE_UPGRADES,
-	Building.MUSKETEERS_HALL: HOUSE_UPGRADES,
-	Building.PRESIDIO: HOUSE_UPGRADES,
-	Building.HIDEOUT: HOUSE_UPGRADES,
+	Building.MUSKETEERS_HALL: BARRACKS_UPGRADES,
+	Building.PRESIDIO: BARRACKS_UPGRADES,
+	Building.HIDEOUT: BARRACKS_UPGRADES,
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
 		preload("res://assets/models/upgrade_port_3.glb"),
@@ -297,6 +309,10 @@ static func building_site_scene(building: int, faction: int, copy: int = 0) -> P
 	if building == Building.HOUSE:
 		return HOUSE_SITES[faction][copy]
 	return BUILDING_SITES[building][faction]
+
+
+static func soldiers_scene(faction: int, weapon: int) -> PackedScene:
+	return SPECIALISTS.get(weapon, SOLDIERS[faction])
 
 
 static func create(scene: PackedScene) -> Node3D:

@@ -167,7 +167,7 @@ func _special_action(port: Port) -> BarAction:
 	var balance: Balance = _view.balance()
 	var weapon: int = SoldiersWeapon.special_of(_view.players[_view.player_id].faction)
 	var action := BarAction.create(
-		SoldiersSystem.RECRUIT_SPECIAL, Soldiers.SPECIAL_NAMES[weapon], WeaponChoice.ICONS[weapon],
+		SoldiersSystem.RECRUIT_SPECIAL, Soldiers.SPECIAL_NAMES[weapon], Portraits.SPECIALISTS[weapon],
 		"%d hommes. %s.\n%s" % [
 			balance.special_unit_sizes[weapon], WeaponChoice.USES[weapon],
 			WeaponChoice.describe(balance, weapon),

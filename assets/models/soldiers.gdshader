@@ -7,7 +7,7 @@ stencil_mode write, compare_always, 3;
 // virgule l'avancée le long du membre, le coude ou le genou à mi-chemin ; voir soldiers.js.
 
 // Réglés par SoldiersNode pour chaque soldat.
-// 0 : fusil, 1 : lame, 2 : grenade.
+// 0 : fusil, 1 : lame, torche ou outil, 2 : grenade, 3 : pique.
 instance uniform int stance = 0;
 instance uniform float walk : hint_range(0.0, 1.0) = 0.0;
 // Arme en joue, ou bras levé pour frapper ou lancer.
@@ -29,6 +29,7 @@ const int BLADE = 7;
 const int GRENADE = 8;
 const int HEAD = 9;
 const int COAT = 10;
+const int PIKE = 11;
 const float STRIDE = 0.6;
 
 // Articulations du corps posé par human.js, pour un homme d'un mètre ; le côté droit est
@@ -51,6 +52,14 @@ const float SLOPE = 2.0;
 const vec3 BUTT_AIMED = vec3(0.0, 0.812, 0.062);
 const vec3 GRIP_AIMED = vec3(0.078, 0.742, 0.094);
 const vec3 BARREL_AIMED = vec3(0.225, 0.748, 0.022);
+// Pique : debout dans la main droite, comme dans specialists.js, puis pointée des deux
+// mains au-dessus de la hanche. Le coup la pousse en avant.
+const int PIKE_STANCE = 3;
+const vec3 PIKE_GRIP = vec3(0.152, 0.566, 0.128);
+const vec3 PIKE_LEVELLED = vec3(0.02, 0.655, 0.075);
+const vec3 PIKE_FORE = vec3(0.235, 0.645, 0.035);
+const float PIKE_DROP = -1.53;
+const float THRUST = 0.17;
 // Le buste se tourne, l'épaule gauche devant.
 const float TWIST = -0.6;
 // Bras levé pour frapper ou lancer, puis abattu.
@@ -109,6 +118,10 @@ void vertex() {
 	int limb = int(floor(UV2.y + 0.001));
 	float along = UV2.y - float(limb);
 	bool has_gun = stance == 0;
+	bool has_pike = stance == PIKE_STANCE;
+	// Une arme longue se tient à deux mains, le corps de profil.
+	bool is_long = has_gun || has_pike;
+	vec3 thrust = vec3(has_pike ? strike * THRUST : 0.0, 0.0, 0.0);
 	float down = abs(fall);
 	// Au combat ou à terre, il oublie la tempête.
 	float gale = smoothstep(0.05, 0.6, gale_at(NODE_POSITION_WORLD.xz).z) * (1.0 - aim) * (1.0 - down);
@@ -119,8 +132,9 @@ void vertex() {
 	float sway = sin(phase * 0.07 + rhythm * 1.7) * still;
 	float step = sin(phase) * walk;
 	float gun_aim = has_gun ? aim : 0.0;
+	float long_aim = is_long ? aim : 0.0;
 	// Une lame qui s'abat entraîne l'épaule droite.
-	float twist = gun_aim * TWIST + (has_gun ? 0.0 : aim * mix(-0.35, 0.45, strike)) - step * 0.1;
+	float twist = long_aim * TWIST + (is_long ? 0.0 : aim * mix(-0.35, 0.45, strike)) - step * 0.1;
 	vec3 place = VERTEX / HEIGHT;
 	vec3 normal = NORMAL;
 
@@ -130,7 +144,7 @@ void vertex() {
 		vec3 hip = THIGH * mirror;
 		vec3 knee = SHIN * mirror;
 		float bend = max(0.0, cos(phase) * side) * 0.95 * walk + down * (side > 0.0 ? 0.9 : 0.25);
-		bend += KNEEL * gale + gun_aim * (side > 0.0 ? 0.3 : 0.08);
+		bend += KNEEL * gale + long_aim * (side > 0.0 ? 0.3 : 0.08);
 		bend *= smoothstep(0.42, 0.58, along);
 		place = knee + about_side(place - knee, -bend);
 		normal = about_side(normal, -bend);
@@ -166,6 +180,12 @@ void vertex() {
 			vec3 grip = mix(BUTT, BUTT_AIMED - vec3(strike * 0.03, 0.0, 0.0), aim);
 			place = grip + about_side(place - BUTT, angle);
 			normal = about_side(normal, angle);
+		} else if (limb == PIKE) {
+			// Lâchée, elle se couche à terre le long du corps.
+			float angle = aim * PIKE_DROP + step * 0.03 + down * (fall > 0.0 ? 0.23 : -0.05);
+			place = mix(PIKE_GRIP, PIKE_LEVELLED + thrust, aim) + about_side(place - PIKE_GRIP, angle);
+			place.x -= max(-fall, 0.0) * 0.06;
+			normal = about_side(normal, angle);
 		} else {
 			place = about_up(place, turn);
 			normal = about_up(normal, turn);
@@ -180,6 +200,7 @@ void vertex() {
 			vec3 hand = shoulder + about_side(wrist - shoulder, angle) + vec3(0.03, 0.03, 0.0) * abs(step);
 			outward = about_side(outward, angle);
 			vec3 aimed = has_gun ? BARREL_AIMED + vec3(-strike * 0.03, strike * 0.02, 0.0) : BALANCED;
+			aimed = has_pike ? PIKE_FORE + thrust : aimed;
 			hand = mix(hand, aimed, aim);
 			outward = mix(outward, vec3(0.0, -1.0, -0.35), aim);
 			hand = mix(hand, HAT_HELD + vec3(0.0, shiver * 0.008, 0.0), gale);
@@ -197,11 +218,13 @@ void vertex() {
 				place = wrist + about_side(place - wrist, flick);
 				normal = about_side(normal, flick);
 			}
-			float angle = step * (has_gun ? 0.05 : 0.35);
+			float angle = step * (is_long ? 0.05 : 0.35);
 			vec3 hand = shoulder + about_side(wrist - shoulder, angle);
 			vec3 aimed = has_gun ? GRIP_AIMED - vec3(strike * 0.03, 0.0, 0.0) : mix(RAISED, STRUCK, strike);
+			// Le poignet est derrière la hampe, un peu au-dessus.
+			aimed = has_pike ? PIKE_LEVELLED + vec3(-0.035, 0.02, 0.012) + thrust : aimed;
 			hand = mix(hand, aimed, aim);
-			outward = mix(outward, has_gun ? vec3(-0.2, -0.75, 0.6) : vec3(-0.2, -0.3, 1.0), aim);
+			outward = mix(outward, is_long ? vec3(-0.2, -0.75, 0.6) : vec3(-0.2, -0.3, 1.0), aim);
 			hand = mix(hand, vec3(0.1, 0.86, 0.32), down);
 			reach(place, normal, limb == RIGHT_ARM ? along : 1.0, shoulder, elbow, wrist, hand, outward);
 		}
@@ -212,7 +235,8 @@ void vertex() {
 	float turn = 0.0;
 	if (limb != LEFT_LEG && limb != RIGHT_LEG) {
 		float lean = -walk * 0.07 + sway * 0.03 - gun_aim * (0.07 - strike * 0.09);
-		lean += has_gun ? 0.0 : aim * mix(0.14, -0.3, strike);
+		lean += is_long ? 0.0 : aim * mix(0.14, -0.3, strike);
+		lean -= has_pike ? aim * (0.05 + strike * 0.16) : 0.0;
 		lean -= gale * CROUCH + shiver * 0.03;
 		// Les hanches restent droites : le dos se plie à la taille.
 		if (limb == 0 || limb == COAT) {

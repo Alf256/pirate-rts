@@ -253,7 +253,83 @@ function landmarkThird() {
   return b;
 }
 
+/** Mannequin d'exercice : un poteau, une traverse et un sac de paille habillé. */
+function dummy(b, x, z, turn, tile, hat) {
+  b.at(x, GROUND, z, turn, () => {
+    b.cylinder('darkPlanks', [0.05, 0.06, 1.25, 6], 0, 0.62, 0);
+    b.box('darkPlanks', [0.5, 0.06, 0.5], 0, 0.04, 0);
+    b.beam('planks', [0, 1.02, -0.46], [0, 1.06, 0.46], 0.07);
+    b.cylinder(tile, [0.2, 0.16, 0.52, 9], 0, 0.9, 0);
+    b.cylinder('rope', [0.18, 0.18, 0.05, 9], 0, 0.76, 0);
+    b.add('straw', new THREE.IcosahedronGeometry(0.15, 1), 0, 1.33, 0);
+    for (const side of [-1, 1]) b.cylinder('straw', [0.05, 0.075, 0.16, 6], 0, 1.04, side * 0.5, Math.PI / 2);
+    b.cylinder(hat, [0.24, 0.26, 0.04, 9], 0, 1.43, 0);
+    b.cylinder(hat, [0.1, 0.14, 0.14, 8], 0, 1.51, 0);
+  });
+}
+
+/** Cible de paille tressée sur son chevalet, vers +X. */
+function target(b, x, z, turn) {
+  b.at(x, GROUND, z, turn, () => {
+    for (const side of [-1, 1]) b.beam('darkPlanks', [0, 0, side * 0.42], [-0.12, 1.5, side * 0.1], 0.07);
+    b.beam('darkPlanks', [-0.6, 0, 0], [-0.12, 1.4, 0], 0.07);
+    b.tilted([0.02, 0.88, 0], [0, 0, Math.PI / 2 + 0.1], () => {
+      for (const [radius, tile, out] of [[0.52, 'straw', 0], [0.42, 'whiteCloth', 0.03], [0.29, 'redCloth', 0.045], [0.15, 'whiteCloth', 0.06], [0.07, 'redCloth', 0.075]]) {
+        b.cylinder(tile, [radius, radius, 0.12, 16], 0, -out, 0);
+      }
+    });
+  });
+}
+
+/** Terrain d'exercice d'une caserne : mannequins, cible et bottes de paille. */
+function barracksSecond() {
+  const b = new Builder();
+  b.box('stone', [4.8, 2.6, 1.9], 0, GROUND - 1.32, 3.1);
+  b.box('sand', [4.5, 0.08, 1.65], 0, GROUND, 3.1);
+  target(b, -1.85, 3.1, 0);
+  dummy(b, 0.1, 2.7, 0.2, 'redCloth', 'darkCloth');
+  dummy(b, 0.95, 3.45, -0.3, 'sack', 'straw');
+  dummy(b, 1.75, 2.75, 0.5, 'brownCloth', 'darkCloth');
+  for (const [x, up, z, turn] of [[-1.15, 0, 3.7, 0.1], [-0.7, 0, 3.72, -0.06], [-0.92, 0.3, 3.7, 0.2]]) {
+    b.box('straw', [0.42, 0.3, 0.32], x, Y + 0.16 + up, z, 0, turn, 0);
+    for (const side of [-1, 1]) b.box('strawBand', [0.03, 0.32, 0.34], x + side * 0.11, Y + 0.16 + up, z, 0, turn, 0);
+  }
+  for (const x of [-2.2, -1.1, 0, 1.1, 2.2]) b.box('darkPlanks', [0.1, 0.62, 0.1], x, Y + 0.3, 3.98);
+  for (const y of [0.3, 0.54]) b.box('planks', [4.5, 0.08, 0.06], 0, Y + y, 3.98);
+  return b;
+}
+
+/** Armurerie d'une caserne : un auvent chargé d'armes, un canon et un haut mât de guerre. */
+function barracksThird() {
+  const b = new Builder();
+  b.box('stone', [4.8, 2.6, 1.9], 0, GROUND - 1.32, -3.1);
+  b.box('paving', [4.6, 0.06, 1.7], 0, GROUND, -3.1);
+  b.at(-0.9, GROUND, -3.3, 0, () => {
+    for (const [x, z, h] of [[-1.15, -0.45, 1.75], [0, -0.45, 1.75], [1.15, -0.45, 1.75], [-1.15, 0.5, 1.35], [1.15, 0.5, 1.35]]) b.box('darkPlanks', [0.11, h, 0.11], x, h / 2, z);
+    b.sheet('shingles', [[-1.35, 1.34, 0.72], [1.35, 1.34, 0.72], [1.35, 1.86, -0.62], [-1.35, 1.86, -0.62]]);
+    b.sheet('darkPlanks', [[1.35, 1.28, 0.72], [-1.35, 1.28, 0.72], [-1.35, 1.8, -0.62], [1.35, 1.8, -0.62]]);
+    b.box('planks', [2.3, 1.2, 0.06], 0, 0.7, -0.45);
+    // Fusils, sabres et boucliers accrochés au mur.
+    for (let i = 0; i < 6; i++) {
+      const x = -0.95 + i * 0.24;
+      b.box('planks', [0.05, 0.95, 0.05], x, 0.66, -0.36);
+      b.box('iron', [0.035, 0.75, 0.04], x, 0.95, -0.33);
+      b.box('darkPlanks', [0.08, 0.26, 0.05], x, 0.26, -0.36);
+    }
+    for (const side of [-1, 1]) b.beam('steel', [0.8 - side * 0.24, 0.55, -0.38], [0.8 + side * 0.24, 1.15, -0.38], 0.05, 0.02);
+    b.cylinder('gold', [0.17, 0.17, 0.06, 12], 0.8, 0.86, -0.36, Math.PI / 2);
+    b.cylinder('steel', [0.12, 0.12, 0.08, 12], 0.8, 0.86, -0.34, Math.PI / 2);
+    crate(b, -0.7, 0.03, 0.1, 0.4, 0.2);
+    barrel(b, 0.75, 0.03, 0.05);
+  });
+  cannon(b, 1.05, Y, -2.6);
+  cannonballs(b, 1.75, Y, -3.05);
+  mast(b, 1.65, GROUND, -3.6, 5.6, 'redCloth');
+  return b;
+}
+
 const DETAILS = {
+  barracks: [barracksSecond, barracksThird],
   warehouse: [warehouseSecond, warehouseThird],
   shipyard: [shipyardSecond, shipyardThird],
   tower: [towerSecond, towerThird],

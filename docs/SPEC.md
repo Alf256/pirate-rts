@@ -100,6 +100,7 @@ Une par port, 3 bois et 2 pierres, trois niveaux. Chaque camp a la sienne, avec 
 | Presidio | Espagnols | Les renforts arrivent 2, 2,5 et 3 fois plus vite |
 | Repaire | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2 et 3 d'avance |
 
+- Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, un crâne géant derrière une palissade pour le repaire. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie.
 - Recruter, changer d'arme et recevoir des renforts se font à la caserne.
 - Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec le prix ou la raison du refus. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
 - Repaire : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quel repaire du joueur, et seul lui la voit.
@@ -160,7 +161,8 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Tous ceux qui voient l'endroit voient le baril et ses secondes. Le défenseur est prévenu dès qu'il est posé. Un de ses groupes de soldats qui arrive à moins de 5 unités éteint la mèche.
 - Dans des combats simulés à un contre un, les piquiers battent les lames et perdent contre les fusils ; les canonniers battent les fusils et perdent contre tout ce qui les atteint ; les artificiers battent les canonniers et perdent contre presque tous les autres.
 - La recrue gratuite d'un repaire est toujours une unité ordinaire.
-- En attendant leurs modèles, elles montrent les soldats du camp avec un canon, des piques ou des barils.
+- Chacune a ses propres modèles. Canonniers : gilet bleu, tablier de cuir, bonnet et écouvillon autour d'un canon de campagne, sous les ordres d'un officier. Piquiers : cuirasse et casque d'acier, longues piques à flamme. Artificiers : baril sur le dos, torche à la main.
+- Le canon roule avec ses servants, recule et fume à chaque tir. Les piquiers baissent leurs piques et poussent. En tempête, tous se courbent et tiennent leur coiffure, comme les autres soldats.
 
 ### Attaque des ports
 

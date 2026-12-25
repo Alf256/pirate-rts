@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0t5pp0n2dhjo"
-path="res://.godot/imported/powder_barrel.svg-fcd0cc01f572bcfd0c82ac95e4504ebb.ctex"
+uid="uid://86c1wss7bkh4"
+path="res://.godot/imported/gunners.jpg-2fa9667359c94228be3e20b8497fdb95.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/weapons/powder_barrel.svg"
-dest_files=["res://.godot/imported/powder_barrel.svg-fcd0cc01f572bcfd0c82ac95e4504ebb.ctex"]
+source_file="res://assets/hud/portraits/gunners.jpg"
+dest_files=["res://.godot/imported/gunners.jpg-2fa9667359c94228be3e20b8497fdb95.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

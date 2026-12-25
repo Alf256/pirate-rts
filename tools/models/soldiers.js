@@ -15,7 +15,7 @@ import {
  * MakeHuman (CC0) ; vêtements, coiffes et armes sont faits pour le jeu. Chacun porte toutes
  * les armes de son camp : `soldiers.gdshader` ne montre que celle du moment.
  */
-const PIECE = { ...LIMB, gun: 6, blade: 7, grenade: 8, head: 9, coat: 10 };
+export const PIECE = { ...LIMB, gun: 6, blade: 7, grenade: 8, head: 9, coat: 10, pike: 11 };
 /** Teinte la plus claire d'un sommet : `soldiers.tres` la rend par `tint_range`. */
 const BRIGHTEST = 1.3;
 /** Crosse de l'arme portée à l'épaule, et inclinaison du canon : les mêmes que dans le shader. */
@@ -34,18 +34,18 @@ const POSE = {
   left: { upper: [0.02, -0.97, -0.22], fore: [0.3, -0.94, -0.02], grip: 0.45, roll: 0, leg: [0.03, -1, -0.045], shin: [-0.06, -1, -0.03], toes: -0.02 },
 };
 
-const on = (b, limb, draw) => {
+export const on = (b, limb, draw) => {
   b.limb = limb;
   draw();
   b.limb = LIMB.body;
 };
-const both = (draw) => [-1, 1].forEach(draw);
+export const both = (draw) => [-1, 1].forEach(draw);
 
 /** Tout ce qui suit un membre articulé : son numéro, puis l'avancée du point le long du membre. */
 const along = (number, limb) => (point) => number + Math.min(limb.place(point), 0.98);
-const armOf = (human, side) => Object.assign(along(side < 0 ? PIECE.leftArm : PIECE.rightArm, human.arms[side]), { isArm: true });
+export const armOf = (human, side) => Object.assign(along(side < 0 ? PIECE.leftArm : PIECE.rightArm, human.arms[side]), { isArm: true });
 /** Bras et armes bougent trop pour laisser leur ombre sur le corps. */
-const isShading = (limb) => !(limb.isArm || (limb >= PIECE.gun && limb <= PIECE.grenade));
+const isShading = (limb) => !(limb.isArm || limb === PIECE.pike || (limb >= PIECE.gun && limb <= PIECE.grenade));
 const legOf = (human, side) => along(side < 0 ? PIECE.leftLeg : PIECE.rightLeg, human.legs[side]);
 
 /** Peau : lèvres, joues et ombre de barbe. */
@@ -70,8 +70,8 @@ const TONES = {
   fair: ['skin', [1.12, 1.1, 1.12]], sunburnt: ['skin', [1.02, 0.92, 0.88]], brown: ['tan', [1.05, 1.02, 1]], dark: ['tan', [0.6, 0.58, 0.6]],
 };
 
-/** Peau visible : tête et mains. `isBare` : avant-bras et mollets nus. */
-function flesh(b, human, tone, { isShaven = true, hasBareArms = false, hasBareLegs = false } = {}) {
+/** Peau visible : tête et mains. `hasBareArms` : avant-bras nus, et le haut du bras si `isSleeveless`. */
+export function flesh(b, human, tone, { isShaven = true, hasBareArms = false, hasBareLegs = false, isSleeveless = false } = {}) {
   const [tile, tint] = TONES[tone];
   const paint = complexion(human, tint, isShaven);
   on(b, PIECE.head, () => {
@@ -79,13 +79,14 @@ function flesh(b, human, tone, { isShaven = true, hasBareArms = false, hasBareLe
     eyes(b);
   });
   both((side) => on(b, armOf(human, side), () => {
-    b.add(tile, human.skin(hasBareArms ? ['hand', 'forearm'] : ['hand'], side, hasBareArms ? 320 : 230, () => tint));
+    const parts = ['hand', ...(hasBareArms ? ['forearm'] : []), ...(isSleeveless ? ['arm'] : [])];
+    b.add(tile, human.skin(parts, side, [230, 320, 440][parts.length - 1], () => tint));
   }));
   if (hasBareLegs) both((side) => on(b, legOf(human, side), () => b.add(tile, human.skin(['shin'], side, 120, () => tint))));
 }
 
 /** Culotte : le bassin, puis chaque jambe jusque sous le genou. */
-function breeches(tailor, tile, { until = 0.62, loose = 0.01, puff = 0, fold = 0.005, shade = 0.2 } = {}) {
+export function breeches(tailor, tile, { until = 0.62, loose = 0.01, puff = 0, fold = 0.005, shade = 0.2 } = {}) {
   const { b, human } = tailor;
   tailor.wrap(tile, { from: 0.475, to: 0.62, loose: loose + 0.004 + puff * 0.35, rows: 4, columns: 14, fold });
   human.trunk.wear(0.4, 0.6, () => loose + puff * 0.8);
@@ -97,7 +98,7 @@ function breeches(tailor, tile, { until = 0.62, loose = 0.01, puff = 0, fold = 0
   }));
 }
 
-function stockings(tailor, tile, { from = 0.56, garter = null } = {}) {
+export function stockings(tailor, tile, { from = 0.56, garter = null } = {}) {
   const { b, human } = tailor;
   both((side) => on(b, legOf(human, side), () => {
     tailor.tube(tile, human.legs[side], { from, to: 0.98, loose: 0.003, fold: 0.0012, rows: 6, columns: 9 });
@@ -106,7 +107,7 @@ function stockings(tailor, tile, { from = 0.56, garter = null } = {}) {
 }
 
 /** Bottes montantes, à revers évasé si `cuff`. */
-function boots(tailor, tile, { top = 0.6, cuff = null, flare = 0.02, sole = 'shadow' } = {}) {
+export function boots(tailor, tile, { top = 0.6, cuff = null, flare = 0.02, sole = 'shadow' } = {}) {
   const { b, human } = tailor;
   both((side) => on(b, legOf(human, side), () => {
     const leg = human.legs[side];
@@ -131,12 +132,12 @@ function gaiters(tailor, tile, { top = 0.55 } = {}) {
   }));
 }
 
-function shoes(tailor, tile = 'leather', buckle = 'gold') {
+export function shoes(tailor, tile = 'leather', buckle = 'gold') {
   both((side) => on(tailor.b, legOf(tailor.human, side), () => tailor.shoe(tile, side, { buckle })));
 }
 
 /** Manches, avec leur manchette de linge et leur parement. */
-function sleeves(tailor, tile, {
+export function sleeves(tailor, tile, {
   loose = 0.009, until = 0.93, fold = 0.006, linen = 'whiteCloth', cuff = null, trim = null, puff = 0, shade = 0.22,
 } = {}) {
   const { b, human } = tailor;
@@ -162,7 +163,7 @@ function sleeves(tailor, tile, {
 /**
  * Justaucorps ouvert : corps, basques à godets, col, boutons et galons.
  */
-function coat(tailor, tile, {
+export function coat(tailor, tile, {
   trim = null, facing = null, hem = 0.31, waist = 0.6, loose = 0.014, open = 0.32, flare = 0.075, buttons = 'gold', pleats = 7,
 } = {}) {
   const { b } = tailor;
@@ -187,12 +188,12 @@ function coat(tailor, tile, {
 }
 
 /** Chemise ou veste : du col aux hanches. */
-function shirt(tailor, tile, { to = 0.545, loose = 0.004, fold = 0.004, neck = 0.838, open = null } = {}) {
+export function shirt(tailor, tile, { to = 0.545, loose = 0.004, fold = 0.004, neck = 0.838, open = null } = {}) {
   tailor.wrap(tile, { from: neck, to, loose, rows: 11, columns: 16, fold, open });
 }
 
 /** Cravate et son jabot. */
-function cravat(tailor, tile = 'whiteCloth', long = 0.075) {
+export function cravat(tailor, tile = 'whiteCloth', long = 0.075) {
   const { b } = tailor;
   tailor.wrap(tile, { from: 0.868, to: 0.832, loose: 0.007, rows: 2, columns: 12, fold: 0.002 });
   b.add(tile, surface(5, 5, (u, v) => {
@@ -202,7 +203,7 @@ function cravat(tailor, tile = 'whiteCloth', long = 0.075) {
   }, { isOnBody: true }));
 }
 
-function belt(tailor, tile, { y = 0.603, loose = 0.02, width = 0.03, buckle = 'gold' } = {}) {
+export function belt(tailor, tile, { y = 0.603, loose = 0.02, width = 0.03, buckle = 'gold' } = {}) {
   tailor.band(tile, { middle: y, width, loose });
   if (!buckle) return;
   const at = tailor.on(y, 0, loose + 0.006);
@@ -211,7 +212,7 @@ function belt(tailor, tile, { y = 0.603, loose = 0.02, width = 0.03, buckle = 'g
 }
 
 /** Écharpe nouée à la hanche, ses deux pans qui pendent. */
-function sash(tailor, tile, { y = 0.6, loose = 0.02, width = 0.055, side = -1 } = {}) {
+export function sash(tailor, tile, { y = 0.6, loose = 0.02, width = 0.055, side = -1 } = {}) {
   const { b } = tailor;
   tailor.band(tile, { middle: y, width, loose, folds: 2, thick: 0.006 });
   const angle = side * 0.95;
@@ -228,7 +229,7 @@ function sash(tailor, tile, { y = 0.6, loose = 0.02, width = 0.055, side = -1 } 
 }
 
 /** Baudrier de l'épaule `side` à la hanche opposée. */
-function baldric(tailor, tile, side, { loose = 0.021, width = 0.034, trim = null, low = 0.09 } = {}) {
+export function baldric(tailor, tile, side, { loose = 0.021, width = 0.034, trim = null, low = 0.09 } = {}) {
   const shape = { middle: 0.7, rise: 0.115, side, columns: 26 };
   const fit = (y) => loose + low * 0.1 * smooth(0.62, 0.56, y);
   tailor.band(tile, { ...shape, width, loose: fit });
@@ -236,7 +237,7 @@ function baldric(tailor, tile, side, { loose = 0.021, width = 0.034, trim = null
 }
 
 /** Giberne, bourse ou gourde pendue à la hanche. */
-function pouch(tailor, tile, angle, { y = 0.545, size = 1, badge = null } = {}) {
+export function pouch(tailor, tile, angle, { y = 0.545, size = 1, badge = null } = {}) {
   const { b, human } = tailor;
   const at = human.trunk.point(0.6, angle, 0.045);
   b.at(at.x, y, at.z, -angle, () => {
@@ -263,7 +264,7 @@ function scabbard(tailor, tile = 'leather', long = 0.4) {
 const shoulderGun = (b, length, look) => on(b, PIECE.gun, () => b.tilted(BUTT, [0, 0, SLOPE], () => gun(b, length, look)));
 
 /** Dessine dans la main droite ; l'arme part vers l'avant, inclinée de `turn`. */
-function inHand(b, limb, turn, draw) {
+export function inHand(b, limb, turn, draw) {
   const [wrist, knuckle] = [b.human.joint('wrist.R'), b.human.joint('finger3-1.R')];
   const palm = wrist.clone().lerp(knuckle, 0.95);
   on(b, limb, () => b.tilted([palm.x + 0.008, palm.y - 0.022, palm.z - 0.008], [0, 0, turn], draw));
@@ -356,7 +357,7 @@ function musketeer(b, tailor, fit, index) {
 /* Conquistadors espagnols */
 
 /** Hauts-de-chausses bouffants à crevés. */
-function trunkHose(tailor, tile, slash) {
+export function trunkHose(tailor, tile, slash) {
   const { b, human } = tailor;
   tailor.wrap(tile, { from: 0.49, to: 0.62, loose: 0.02, rows: 3, columns: 14 });
   human.trunk.wear(0.44, 0.6, () => 0.036);
@@ -372,7 +373,7 @@ function trunkHose(tailor, tile, slash) {
 }
 
 /** Cuirasse à arête, ses bords, ses tassettes et ses épaulières. */
-function cuirass(tailor, { trim = 'gold', hasTassets = true, hasPauldrons = true } = {}) {
+export function cuirass(tailor, { trim = 'gold', hasTassets = true, hasPauldrons = true } = {}) {
   const { b, human } = tailor;
   const plate = (v, angle) => 0.014 + 0.02 * Math.sin(v * Math.PI * 0.9 + 0.3) * Math.max(0, Math.cos(angle)) ** 1.5 + 0.012 * Math.max(0, Math.cos(angle)) ** 24 + 0.008 * smooth(0.85, 1, v);
   tailor.wrap('steel', { from: 0.818, to: 0.598, loose: plate, rows: 10, columns: 24, fold: 0 });
@@ -396,7 +397,7 @@ function cuirass(tailor, { trim = 'gold', hasTassets = true, hasPauldrons = true
 }
 
 /** Fraise plissée. */
-function ruff(tailor, tile = 'whiteCloth') {
+export function ruff(tailor, tile = 'whiteCloth') {
   tailor.b.add(tile, surface(40, 2, (u, v) => {
     const angle = u * Math.PI * 2;
     const wave = Math.sin(angle * 20);
@@ -405,7 +406,7 @@ function ruff(tailor, tile = 'whiteCloth') {
 }
 
 /** Manches à crevés : l'étoffe claire ressort entre deux bandes. */
-function slashedSleeves(tailor, tile, slash) {
+export function slashedSleeves(tailor, tile, slash) {
   const { b, human } = tailor;
   sleeves(tailor, tile, { puff: 0.008, linen: 'whiteCloth' });
   both((side) => on(b, armOf(human, side), () => {
@@ -491,7 +492,7 @@ function conquistador(b, tailor, fit, index) {
 /* Boucaniers */
 
 /** Chemise ouverte sur la poitrine : la peau dessous. */
-function openShirt(tailor, tile, tone, { neck = 0.832 } = {}) {
+export function openShirt(tailor, tile, tone, { neck = 0.832 } = {}) {
   const { b, human } = tailor;
   const [skin, tint] = TONES[tone];
   b.add(skin, surface(4, 5, (u, v) => [human.trunk.point(0.848 - 0.13 * v, (u - 0.5) * 1.1, 0.0012), tint], { isOnBody: true }));
@@ -625,7 +626,7 @@ const TROOPS = {
 /** Ombre des recoins, à l'échelle d'un homme d'un mètre. */
 const OCCLUSION = { cell: 0.014, reach: 0.16, digits: 3 };
 
-async function troop([dress, places]) {
+export async function troop([dress, places]) {
   const humans = await Promise.all(BUILDS.map((shape) => Human.create({ shape, pose: POSE })));
   const group = new THREE.Group();
   places.forEach(([x, z], index) => {

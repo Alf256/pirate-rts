@@ -72,6 +72,9 @@ func test_a_better_barracks_offers_the_special_unit() -> void:
 	var button: ActionButton = _barracks().button_for(SoldiersSystem.RECRUIT_SPECIAL)
 	assert_str((button.get_node("Content/Caption") as Label).text).is_equal("Piquiers")
 	assert_str(button.tooltip_text).contains("niveau 2")
+	assert_object((button.get_node("Content/Icon") as TextureRect).texture).is_same(
+		Portraits.SPECIALISTS[SoldiersWeapon.PIKE]
+	)
 	assert_bool(button.disabled).is_true()
 	_port.building_levels[0] = 2
 	_show()
@@ -98,6 +101,7 @@ func test_special_units_carry_their_gear_and_a_barrel_counts_down() -> void:
 		var unit: Soldiers = _state.add_soldiers(PLAYER_ID, Vector2(20, -14), weapon)
 		_show()
 		assert_int(display.node_for(unit.id).standing_count()).is_equal(unit.count)
+		assert_bool(display.node_for(unit.id)._cannon != null).is_equal(weapon == SoldiersWeapon.CANNON)
 		assert_str(display._labels[unit.id].text).is_equal(
 			"%d %s" % [unit.count, Soldiers.SPECIAL_NAMES[weapon].to_lower()]
 		)

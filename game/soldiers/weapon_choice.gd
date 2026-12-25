@@ -13,9 +13,6 @@ const ICONS: Dictionary[int, Texture2D] = {
 	SoldiersWeapon.SWORD: preload("res://assets/hud/weapons/sword.svg"),
 	SoldiersWeapon.LONG_RIFLE: preload("res://assets/hud/weapons/long_rifle.svg"),
 	SoldiersWeapon.SABRE: preload("res://assets/hud/weapons/sabre.svg"),
-	SoldiersWeapon.CANNON: preload("res://assets/hud/weapons/cannon.svg"),
-	SoldiersWeapon.PIKE: preload("res://assets/hud/weapons/pike.svg"),
-	SoldiersWeapon.POWDER_BARREL: preload("res://assets/hud/weapons/powder_barrel.svg"),
 }
 const USES: Dictionary[int, String] = {
 	SoldiersWeapon.MUSKET: "À distance, bon partout",

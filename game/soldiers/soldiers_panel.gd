@@ -50,7 +50,7 @@ func _refresh() -> void:
 	if units.is_empty():
 		return
 	var faction: int = _view.players[units[0].owner_id].faction
-	_portrait.texture = Portraits.SOLDIERS[faction]
+	_portrait.texture = Portraits.SPECIALISTS.get(units[0].weapon, Portraits.SOLDIERS[faction])
 	var names: Array[String] = []
 	for unit: Soldiers in units:
 		var unit_name: String = Soldiers.name_of(faction, unit.weapon)
