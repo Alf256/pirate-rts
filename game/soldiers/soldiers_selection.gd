@@ -1,10 +1,10 @@
 class_name SoldiersSelection
 extends Node3D
-## Unité de soldats choisie, entourée au sol. Un clic gauche la choisit ; un clic droit
-## l'envoie à cet endroit, ou la fait embarquer sur le navire visé.
+## Unités de soldats choisies, entourées au sol. Un clic gauche ou un rectangle les
+## choisit ; un clic droit les envoie à cet endroit, ou les fait embarquer sur le navire
+## visé.
 
-## 0 : aucune.
-signal chosen(soldiers_id: int)
+signal chosen(soldiers_ids: Array[int])
 signal order_given(order: Order)
 
 const RING_SCENE: PackedScene = preload("res://game/selection/selection_ring.tscn")
@@ -16,15 +16,19 @@ const CLICK_RADIUS: float = 26.0
 const PICK_RADIUS: float = 1.8
 const TARGET_RADIUS: float = 1.5
 const TARGET_COLOR: Color = Color(0.55, 1.0, 0.55, 0.9)
+## Écart entre deux unités envoyées au même endroit.
+const SPACING: float = 5.0
+
+## Des navires sont choisis avec eux : un clic en mer ne s'adresse alors pas aux soldats.
+var is_with_ships: bool = false
 
 var _view: PlayerView
 var _map: SeaMap
 var _soldiers: SoldiersDisplay
 var _fleet: FleetDisplay
-var _chosen_id: int = 0
-var _ring: Node3D = RING_SCENE.instantiate()
-## Là où va l'unité choisie.
-var _target := RangeRing.new()
+## Un cercle par unité choisie, et un là où elle va.
+var _rings: Dictionary[int, Node3D] = {}
+var _targets: Dictionary[int, RangeRing] = {}
 
 
 func setup(map: SeaMap, soldiers: SoldiersDisplay, fleet: FleetDisplay) -> void:
@@ -33,60 +37,115 @@ func setup(map: SeaMap, soldiers: SoldiersDisplay, fleet: FleetDisplay) -> void:
 	_fleet = fleet
 
 
-func _ready() -> void:
-	add_child(_ring)
-	_ring.hide()
-	_target.show_range(TARGET_RADIUS, TARGET_COLOR, 0.25)
-	add_child(_target)
-	_target.hide()
-
-
 ## Une unité perdue ou embarquée n'est plus choisie.
 func show_view(view: PlayerView) -> void:
 	_view = view
-	var unit: Soldiers = _chosen()
-	if _chosen_id != 0 and (unit == null or unit.is_aboard()):
-		choose(0)
-	_target.visible = unit != null and unit.has_destination
-	if _target.visible:
-		var height: float = maxf(_map.height_at(unit.destination), 0.0)
-		_target.position = MapSpace.to_scene(unit.destination) + Vector3.UP * (height + 0.2)
+	choose(chosen_ids().filter(func(id: int) -> bool:
+		return view.soldiers.has(id) and not view.soldiers[id].is_aboard()
+	))
+	for soldiers_id: int in _targets:
+		var unit: Soldiers = view.soldiers[soldiers_id]
+		var target: RangeRing = _targets[soldiers_id]
+		target.visible = unit.has_destination
+		if unit.has_destination:
+			var height: float = maxf(_map.height_at(unit.destination), 0.0)
+			target.position = MapSpace.to_scene(unit.destination) + Vector3.UP * (height + 0.2)
 
 
-func choose(soldiers_id: int) -> void:
-	if soldiers_id == _chosen_id:
+func chosen_ids() -> Array[int]:
+	return _rings.keys()
+
+
+func choose(soldiers_ids: Array[int]) -> void:
+	if soldiers_ids == chosen_ids():
 		return
-	_chosen_id = soldiers_id
-	if soldiers_id == 0:
-		_target.hide()
-	chosen.emit(soldiers_id)
+	for soldiers_id: int in chosen_ids():
+		if soldiers_id not in soldiers_ids:
+			_rings[soldiers_id].queue_free()
+			_rings.erase(soldiers_id)
+			_targets[soldiers_id].queue_free()
+			_targets.erase(soldiers_id)
+	for soldiers_id: int in soldiers_ids:
+		if not _rings.has(soldiers_id):
+			var ring: Node3D = RING_SCENE.instantiate()
+			ring.hide()
+			add_child(ring)
+			_rings[soldiers_id] = ring
+			var target := RangeRing.new()
+			target.show_range(TARGET_RADIUS, TARGET_COLOR, 0.25)
+			target.hide()
+			add_child(target)
+			_targets[soldiers_id] = target
+	chosen.emit(chosen_ids())
 
 
 ## Clic gauche qui ne vise aucun navire. Vrai s'il désigne une unité du joueur.
-func pick(pointer: Vector2) -> bool:
+func pick(pointer: Vector2, is_adding: bool = false) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var pixels_per_unit: float = get_viewport().get_visible_rect().size.y / camera.size
 	var closest: float = maxf(CLICK_RADIUS, PICK_RADIUS * pixels_per_unit)
-	var found: int = 0
-	for unit: Soldiers in _view.soldiers.values():
-		var node: SoldiersNode = _soldiers.node_for(unit.id)
-		if unit.owner_id != _view.player_id or node == null:
-			continue
-		var distance: float = camera.unproject_position(node.global_position).distance_to(pointer)
+	var found: Array[int] = []
+	for soldiers_id: int in _own_ashore():
+		var place: Vector3 = _soldiers.node_for(soldiers_id).global_position
+		var distance: float = camera.unproject_position(place).distance_to(pointer)
 		if distance < closest:
 			closest = distance
-			found = unit.id
-	choose(found)
-	return found != 0
+			found = [soldiers_id]
+	_choose_found(found, is_adding)
+	return not found.is_empty()
+
+
+## Rectangle tracé à l'écran.
+func frame(rectangle: Rect2, is_adding: bool) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	_choose_found(_own_ashore().filter(func(id: int) -> bool:
+		return rectangle.has_point(
+			camera.unproject_position(_soldiers.node_for(id).global_position)
+		)
+	), is_adding)
+
+
+## Vrai si un clic droit ici fait embarquer les soldats choisis.
+func aims_at_ship(pointer: Vector2) -> bool:
+	return not _rings.is_empty() and _own_ship_under(get_viewport().get_camera_3d(), pointer) != 0
+
+
+## Vrai si un clic droit ici fait marcher les soldats choisis.
+func aims_at_land(pointer: Vector2) -> bool:
+	if _rings.is_empty():
+		return false
+	var point: Variant = MapSpace.ground_under_pointer(
+		get_viewport().get_camera_3d(), pointer, _map.height_at
+	)
+	return point != null and _map.height_at(point as Vector2) > 0.0
+
+
+func _choose_found(found: Array[int], is_adding: bool) -> void:
+	var group: Array[int] = chosen_ids() if is_adding else ([] as Array[int])
+	for soldiers_id: int in found:
+		if soldiers_id not in group:
+			group.append(soldiers_id)
+	choose(group)
+
+
+func _own_ashore() -> Array[int]:
+	var ids: Array[int] = []
+	for unit: Soldiers in _view.soldiers.values():
+		if unit.owner_id == _view.player_id and _soldiers.node_for(unit.id) != null:
+			ids.append(unit.id)
+	return ids
 
 
 func _process(_delta: float) -> void:
-	var node: SoldiersNode = _soldiers.node_for(_chosen_id) if _soldiers != null else null
-	_ring.visible = node != null
-	if node != null:
-		_ring.global_position = node.global_position
+	for soldiers_id: int in _rings:
+		var node: SoldiersNode = _soldiers.node_for(soldiers_id)
+		var ring: Node3D = _rings[soldiers_id]
+		ring.visible = node != null
+		if node == null:
+			continue
+		ring.global_position = node.global_position
 		var zoom: float = get_viewport().get_camera_3d().size / SignScale.REFERENCE
-		_ring.scale = Vector3.ONE * clampf(
+		ring.scale = Vector3.ONE * clampf(
 			RING_SCALE * zoom, MIN_RING_SCALE, RING_SCALE * SignScale.MAX_FACTOR
 		)
 
@@ -95,21 +154,49 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if _chosen() == null:
+	if _rings.is_empty():
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var ship_id: int = _own_ship_under(camera, click.position)
 	if ship_id != 0:
-		order_given.emit(SoldiersSystem.embark_order(_chosen_id, ship_id))
+		# Un navire porte une seule unité : la plus proche passe, l'hôte refuse les autres.
+		for soldiers_id: int in _sorted_by(func(unit: Soldiers) -> float:
+			return unit.position.distance_to(_view.ships[ship_id].position)
+		):
+			order_given.emit(SoldiersSystem.embark_order(soldiers_id, ship_id))
+		return
+	if is_with_ships and not aims_at_land(click.position):
 		return
 	# L'hôte refuse la mer et les autres îles, et dit pourquoi.
 	var point: Variant = MapSpace.ground_under_pointer(camera, click.position, _map.height_at)
 	if point != null:
-		order_given.emit(SoldiersSystem.move_order(_chosen_id, point as Vector2))
+		_send_side_by_side(point as Vector2)
 
 
-func _chosen() -> Soldiers:
-	return null if _view == null else _view.soldiers.get(_chosen_id)
+## En ligne face à leur marche, chacune de son côté pour ne pas se croiser.
+func _send_side_by_side(point: Vector2) -> void:
+	var middle := Vector2.ZERO
+	for soldiers_id: int in _rings:
+		middle += _view.soldiers[soldiers_id].position / _rings.size()
+	var side: Vector2 = middle.direction_to(point).orthogonal()
+	var ordered: Array[int] = _sorted_by(
+		func(unit: Soldiers) -> float: return unit.position.dot(side)
+	)
+	for index: int in ordered.size():
+		var place: Vector2 = point + side * SPACING * (index - (ordered.size() - 1) / 2.0)
+		# Au bord de l'eau, mieux vaut se serrer que d'être refusé.
+		if _map.height_at(place) <= 0.0:
+			place = point
+		order_given.emit(SoldiersSystem.move_order(ordered[index], place))
+
+
+## Unités choisies, de la plus petite valeur à la plus grande.
+func _sorted_by(value: Callable) -> Array[int]:
+	var ids: Array[int] = chosen_ids()
+	ids.sort_custom(func(a: int, b: int) -> bool:
+		return value.call(_view.soldiers[a]) < value.call(_view.soldiers[b])
+	)
+	return ids
 
 
 func _own_ship_under(camera: Camera3D, pointer: Vector2) -> int:

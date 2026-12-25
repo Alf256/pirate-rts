@@ -4,8 +4,12 @@ extends Control
 ## ou rectangle autour de plusieurs ; Maj ajoute à la sélection.
 
 signal changed(ship_ids: Array[int])
-## Clic qui ne vise aucun navire.
-signal missed(pointer: Vector2)
+## Clic sans Maj sur un navire : le reste de la sélection est à lâcher.
+signal replaced
+## Clic qui ne vise aucun navire. Avec Maj, `is_adding` : ce qui est choisi le reste.
+signal missed(pointer: Vector2, is_adding: bool)
+## Rectangle tracé, une fois ses navires choisis.
+signal framed(rectangle: Rect2, is_adding: bool)
 
 const RING_SCENE: PackedScene = preload("res://game/selection/selection_ring.tscn")
 ## En dessous, un glissement de la souris reste un clic.
@@ -66,13 +70,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pressed = false
 		queue_redraw()
 		var hit: Array[int] = _ships_in_rectangle() if _is_dragging() else _ship_under_pointer()
+		var is_miss: bool = hit.is_empty()
 		if click.shift_pressed:
 			for ship_id: int in selected_ids():
 				if not hit.has(ship_id):
 					hit.append(ship_id)
 		_select(hit)
-		if hit.is_empty() and not _is_dragging():
-			missed.emit(_pointer)
+		if _is_dragging():
+			framed.emit(_rectangle(), click.shift_pressed)
+		elif is_miss:
+			missed.emit(_pointer, click.shift_pressed)
+		elif not click.shift_pressed:
+			replaced.emit()
 
 
 func _draw() -> void:

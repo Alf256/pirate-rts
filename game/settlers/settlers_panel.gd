@@ -15,6 +15,8 @@ var _view: PlayerView
 var _port_id: int = 0
 var _rows: Dictionary[int, SettlersRow] = {}
 var _chosen_id: int = 0
+## Unités choisies avec elle, parfois dans d'autres ports.
+var _group: Array[int] = []
 var _builder_id: int = 0
 
 
@@ -53,19 +55,25 @@ func _refresh() -> void:
 			row.picked.connect(choose.bind(unit.id))
 			_rows[unit.id] = row
 		_rows[unit.id].show_settlers(unit, _view.ports[_port_id])
-		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _chosen_id)
+		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _chosen_id or unit.id in _group)
 
 
 ## Choisit cette unité du port sélectionné, même occupée.
 func choose(settlers_id: int) -> void:
 	_chosen_id = settlers_id
+	_group.clear()
 	_builder_id = 0
 	_refresh()
 	chosen_changed.emit(_chosen_id)
 
 
+func show_group(settlers_ids: Array[int]) -> void:
+	_group = settlers_ids.duplicate()
+	_refresh()
+
+
 ## L'unité choisie bâtit si elle est libre, sinon la première libre. Quand elle se
-## met au travail, le choix passe à la suivante.
+## met au travail, le choix passe à la suivante, sauf si le joueur a choisi un groupe.
 func _choose(units: Array[Settlers]) -> void:
 	var ids: Array[int] = []
 	var free_ids: Array[int] = []
@@ -77,7 +85,10 @@ func _choose(units: Array[Settlers]) -> void:
 	var chosen_id: int = _chosen_id
 	if chosen_id not in ids:
 		chosen_id = first_free if first_free != 0 or ids.is_empty() else ids[0]
-	elif chosen_id == _builder_id and chosen_id not in free_ids and first_free != 0:
+	elif (
+		chosen_id == _builder_id and chosen_id not in free_ids and first_free != 0
+		and _group.size() < 2
+	):
 		chosen_id = first_free
 	var builder_id: int = chosen_id if chosen_id in free_ids else first_free
 	if builder_id != _builder_id:
@@ -85,6 +96,7 @@ func _choose(units: Array[Settlers]) -> void:
 		builder_changed.emit(builder_id)
 	if chosen_id != _chosen_id:
 		_chosen_id = chosen_id
+		_group.clear()
 		chosen_changed.emit(chosen_id)
 
 

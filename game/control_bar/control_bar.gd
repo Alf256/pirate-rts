@@ -1,7 +1,8 @@
 class_name ControlBar
 extends Control
 ## La minimap en bas à droite et, selon la sélection, le menu en cercle d'un port ou un
-## petit panneau en bas à gauche pour des navires, des colons ou des soldats. Jamais deux à la fois.
+## petit panneau en bas à gauche pour des navires, des colons ou des soldats.
+## Seuls les navires et les soldats s'y montrent ensemble.
 
 signal order_given(order: Order)
 signal port_selected(port_id: int)
@@ -20,6 +21,7 @@ var _view: PlayerView
 ## Vrai si le joueur a choisi le port lui-même, et pas seulement des colons.
 var _is_port_open: bool = false
 var _is_placing: bool = false
+var _settlers_count: int = 1
 
 @onready var minimap: Minimap = %Minimap
 @onready var _port_menu: PortMenu = %PortMenu
@@ -37,7 +39,7 @@ var _is_placing: bool = false
 func _ready() -> void:
 	_port_menu.selected.connect(_on_port_selected)
 	_settlers_panel.builder_changed.connect(_port_menu.set_builder)
-	_settlers_panel.chosen_changed.connect(settlers_chosen.emit)
+	_settlers_panel.chosen_changed.connect(_on_settlers_chosen)
 	_port_menu.order_given.connect(order_given.emit)
 	_port_menu.place_wanted.connect(place_wanted.emit)
 	_settlers_panel.order_given.connect(order_given.emit)
@@ -73,11 +75,17 @@ func select_settlers(settlers_id: int) -> void:
 	_refresh_panel()
 
 
-## 0 : aucune unité de soldats choisie.
-func select_soldiers(soldiers_id: int) -> void:
-	if soldiers_id != 0:
+## Toutes les unités de colons choisies, à appeler après `select_settlers`.
+func show_settlers_group(settlers_ids: Array[int]) -> void:
+	_settlers_count = settlers_ids.size()
+	_settlers_panel.show_group(settlers_ids)
+	_refresh_panel()
+
+
+func select_soldiers(soldiers_ids: Array[int]) -> void:
+	if not soldiers_ids.is_empty():
 		_port_menu.select(0)
-	_soldiers_panel.show_selected(soldiers_id)
+	_soldiers_panel.show_selected(soldiers_ids)
 	_refresh_panel()
 
 
@@ -99,6 +107,11 @@ func _on_port_selected(port_id: int) -> void:
 	_refresh_panel()
 
 
+func _on_settlers_chosen(settlers_id: int) -> void:
+	_settlers_count = 1
+	settlers_chosen.emit(settlers_id)
+
+
 ## Rien n'est sélectionné : tout disparaît et laisse passer les clics.
 func _refresh_panel() -> void:
 	if _is_port_open and not _is_placing:
@@ -113,6 +126,9 @@ func _refresh_panel() -> void:
 		_settlers_zone.reparent(_zones, false)
 	_settlers_zone.visible = _settlers_panel.visible
 	_settlers_help.text = SEND_HELP if _is_port_open else SEND_HELP + BUILD_HELP
+	_soldiers_panel.show_help(not _ship_panel.visible)
+	if _settlers_count > 1:
+		_settlers_help.text = "%d unités choisies  ·  %s" % [_settlers_count, _settlers_help.text]
 	var is_wanted: bool = (
 		_ship_panel.visible or _soldiers_panel.visible
 		or (_settlers_panel.visible and not _is_port_open)
