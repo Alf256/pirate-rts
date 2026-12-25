@@ -38,8 +38,7 @@ func play() -> void:
 		_upgrade(view)
 		if _port_to_upgrade(_view()) == null:
 			_build(_view())
-	if is_merchant:
-		_assign_settlers()
+	_assign_settlers()
 	for ship: Ship in view.own_ships():
 		if ship.is_protected or ship.founding_site_id != 0:
 			continue
@@ -59,7 +58,10 @@ func _play_merchant(ship: Ship) -> void:
 	if ship.has_cargo:
 		_submit(MovementSystem.move_order([ship.id], Vector2(_map.europe_edge_x(), ship.position.y)))
 	elif is_reckless or not _found(ship):
-		_submit(_best_loading(ship))
+		var loading: Order = _best_loading(ship)
+		# Rien à exporter tant que tous les colons construisent.
+		if loading != null:
+			_submit(loading)
 
 
 func _play_pirate(ship: Ship) -> void:
@@ -117,8 +119,9 @@ func _upgrade(view: PlayerView) -> void:
 			return
 
 
-## Tant que la flotte a de la place, une unité sur deux récolte de quoi construire.
-## Les autres travaillent pour l'exportation.
+## Tant que la flotte a de la place, au moins une unité et au plus la moitié récoltent
+## de quoi construire. Les autres travaillent pour l'exportation. Les pirates n'ont rien
+## à exporter : toutes leurs unités construisent.
 func _assign_settlers() -> void:
 	var view: PlayerView = _view()
 	var lacking: Dictionary[int, int] = {}
@@ -126,16 +129,18 @@ func _assign_settlers() -> void:
 		lacking = _missing()
 	# Un seul nouveau chantier à la fois : le même bois ne paie pas deux fois.
 	var can_open: bool = Cost.missing(view.own_ports(), _balance.opening_cost).is_empty()
-	var index: int = 0
-	for unit: Settlers in view.settlers.values():
-		if unit.owner_id != _player_id:
-			continue
-		index += 1
+	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
+	var units: Array = view.settlers.values().filter(
+		func(unit: Settlers) -> bool: return unit.owner_id == _player_id
+	)
+	var most_builders: int = maxi(units.size() / 2, 1) if is_merchant else units.size()
+	var builders: int = 0
+	for unit: Settlers in units:
 		if unit.is_building():
 			continue
 		var harvestable: Array[int] = view.ports[unit.port_id].harvestable
 		var wanted: Array[int] = harvestable.filter(Goods.is_exportable)
-		if index % 2 == 0 and not is_reckless:
+		if builders < most_builders and not is_reckless:
 			var needed: Array[int] = harvestable.filter(
 				func(goods: int) -> bool: return lacking.has(goods)
 			)
@@ -143,6 +148,7 @@ func _assign_settlers() -> void:
 			needed.reverse()
 			if not needed.is_empty():
 				wanted = needed
+				builders += 1
 		if wanted.is_empty() or unit.goods in wanted:
 			continue
 		var goods: int = wanted[0]
