@@ -142,7 +142,7 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/hud/actions/presidio_spanish.png"),
 	},
 	Building.HIDEOUT: {
-		Faction.PIRATE: preload("res://assets/hud/actions/hideout_pirate.png"),
+		Faction.PIRATE: preload("res://assets/hud/actions/tavern_pirate.png"),
 	},
 }
 
