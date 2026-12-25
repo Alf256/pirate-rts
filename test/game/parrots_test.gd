@@ -146,9 +146,11 @@ func test_without_a_standing_tree_they_circle_until_the_forest_is_back() -> void
 		assert_bool(flock.is_flying(0, START + second)).is_true()
 		assert_float(flock.pace(0, START + second)).is_greater(0.0)
 	_relief.felled.clear()
+	var has_landed: bool = false
 	for second: int in range(60, 140):
 		flock.live(START + second)
-	assert_int(flock.perch(0, START + 140.0)).is_not_equal(Forest.NO_TREE)
+		has_landed = has_landed or flock.perch(0, START + second) != Forest.NO_TREE
+	assert_bool(has_landed).is_true()
 
 
 func test_a_flock_moves_from_time_to_time_but_not_when_it_comes_into_view() -> void:

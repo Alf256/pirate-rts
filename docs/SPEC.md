@@ -314,6 +314,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Palmier royal | hauteur moyenne | 4,3 |
 | Fromager, le plus grand arbre | hauteur moyenne | 5,6 |
 | Poisson | longueur | 2,1 |
+| Ara, queue comprise | longueur | 2,4 |
 | Dauphin | longueur | 2,5 |
 | Baleine | longueur | 7,8 |
 | Navire | longueur | 8,4 |
