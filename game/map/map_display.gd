@@ -26,6 +26,7 @@ var _forests: Array[Vegetation] = []
 var _details := Vector2i(1, 1)
 
 @onready var _islands: Node3D = $Islands
+@onready var _cover: GroundCover = $GroundCover
 @onready var _europe: Node3D = $Europe
 @onready var _europe_band: MeshInstance3D = $Europe/Band
 @onready var _europe_label: Label3D = $Europe/Label
@@ -48,6 +49,7 @@ func show_map(map: SeaMap) -> void:
 		plants.grow(map.forest(), grove)
 		_forests.append(plants)
 		_islands.add_child(plants)
+	_cover.setup(map)
 	_place_europe(map)
 	_place_outside(map.bounds)
 
@@ -77,10 +79,16 @@ func ground_height(point: Vector2) -> float:
 	return _map.height_at(point)
 
 
-## Écarte les plantes à cet endroit, pour bâtir ou passer. Les arbres restent.
+## Écarte les plantes sur le passage des colons. Les arbres restent.
 func clear_ground(center: Vector2, radius: float) -> void:
 	for plants: Vegetation in _forests:
 		plants.clear(center, radius)
+
+
+## Un bâtiment occupe maintenant cette place : rien n'y pousse plus, pas même l'herbe.
+func build_on(center: Vector2, radius: float) -> void:
+	clear_ground(center, radius)
+	_cover.clear(center, radius)
 
 
 func show_event(event: MatchEvent) -> void:
