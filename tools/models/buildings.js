@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { royalArsenal } from './arsenal.js';
 import { Builder, grid } from './builder.js';
 import { countingHouse } from './counting_house.js';
-import { hideout } from './hideout.js';
 import { house, porch, STYLES } from './houses.js';
 import { landmarks } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
@@ -18,6 +17,7 @@ import { scan } from './scans.js';
 import { gable } from './shared.js';
 import { tower } from './towers.js';
 import { slipway, SLIP } from './slipways.js';
+import { tavern } from './tavern.js';
 import { wreckersLight } from './wreckers_light.js';
 import { cask, fence, laundry, vegetables, woodpile } from './yards.js';
 
@@ -65,7 +65,7 @@ const HALLS = {
     plan: { w: 3.1, d: 1.9, storeys: 1, tall: 1.75, roof: 'nave', hasDoor: false, chimney: false },
   },
   tavern: {
-    deck: [5.4, 3.9], x: -1.2, z: 0, plan: { w: 3.1, d: 2.1, storeys: 2, chimney: true },
+    deck: [5.9, 4.6], x: -1.6, z: -0.42, plan: { w: 3.1, d: 1.9, storeys: 2, base: 'stone', chimney: false },
   },
   royal_arsenal: {
     deck: [5.6, 4.3], x: -1.6, z: 0, plan: { w: 4, d: 1.7, storeys: 1, tall: 1.5, hasDoor: false, chimney: false },
@@ -90,7 +90,7 @@ export function hallOf(kind, { faction }) {
 /** Plates-formes des bâtiments sans corps de logis. */
 export const DECKS = {
   shipyard: [7, 3.8], tower: [3.9, 3.9], powder_mill: [5.4, 3.9], wreckers_light: [5, 4.1],
-  presidio: [5.8, 4.5], hideout: [5.7, 4.5],
+  presidio: [5.8, 4.5],
 };
 
 /** Dessine dans le repère du corps de logis : sa porte vers la mer s'il est sur une plate-forme. */
@@ -351,11 +351,11 @@ const KINDS = { warehouse, shipyard, tower: watchtower, cottage, manor,
 /** Bâtiments que chaque civilisation est seule à construire. */
 export const LANDMARKS = {
   french: ['fur_house', 'royal_arsenal', 'musketeers_hall'], spanish: ['mission', 'mint', 'presidio'],
-  pirate: ['tavern', 'wreckers_light', 'hideout'],
+  pirate: ['tavern', 'wreckers_light'],
 };
 
 const COMPLETE = {
-  ...landmarks, royal_arsenal: royalArsenal, mint, wreckers_light: wreckersLight, musketeers_hall: musketeersHall, presidio, hideout,
+  ...landmarks, tavern, royal_arsenal: royalArsenal, mint, wreckers_light: wreckersLight, musketeers_hall: musketeersHall, presidio,
 };
 
 export const buildings = {
