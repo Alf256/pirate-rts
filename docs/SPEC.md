@@ -265,6 +265,9 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un navire mesure 8,4 unités de long. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
 - Deux navires ne se traversent pas. Leurs coques se repoussent et glissent l'une contre l'autre, sans dégâts. Un groupe se range avec 18 unités entre deux navires.
 - Ordres de RTS : clic pour se déplacer ou attaquer.
+- Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble, ou colons entre eux, même de ports différents. S'il y a un navire ou des soldats dans le rectangle, les colons n'en font pas partie.
+- Un clic droit s'adresse à tout le groupe. À terre, les soldats marchent et les navires restent où ils sont, sauf ceux qui ont des soldats à débarquer. En mer, seuls les navires partent. Sur un navire du joueur, l'unité la plus proche embarque et les autres restent à terre.
+- Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart. Plusieurs unités de colons vont au même gisement, ou abattent des arbres voisins ; celles dont le port est trop loin restent à leur travail.
 - Un navire porte au plus une cargaison, deux pour un galion, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
 - Au chargement, le joueur choisit parmi les ressources qui s'exportent.
 - Tout le monde voit ce que porte un navire en vue.

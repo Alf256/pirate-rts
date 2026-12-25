@@ -15,6 +15,8 @@ var _view: PlayerView
 var _port_id: int = 0
 var _rows: Dictionary[int, SettlersRow] = {}
 var _chosen_id: int = 0
+## Unités choisies avec elle, parfois dans d'autres ports.
+var _group: Array[int] = []
 var _builder_id: int = 0
 
 
@@ -53,15 +55,21 @@ func _refresh() -> void:
 			row.picked.connect(choose.bind(unit.id))
 			_rows[unit.id] = row
 		_rows[unit.id].show_settlers(unit, _view.ports[_port_id])
-		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _chosen_id)
+		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _chosen_id or unit.id in _group)
 
 
 ## Choisit cette unité du port sélectionné, même occupée.
 func choose(settlers_id: int) -> void:
 	_chosen_id = settlers_id
+	_group.clear()
 	_builder_id = 0
 	_refresh()
 	chosen_changed.emit(_chosen_id)
+
+
+func show_group(settlers_ids: Array[int]) -> void:
+	_group = settlers_ids.duplicate()
+	_refresh()
 
 
 ## L'unité choisie bâtit si elle est libre, sinon la première libre. Quand elle se
@@ -85,6 +93,7 @@ func _choose(units: Array[Settlers]) -> void:
 		builder_changed.emit(builder_id)
 	if chosen_id != _chosen_id:
 		_chosen_id = chosen_id
+		_group.clear()
 		chosen_changed.emit(chosen_id)
 
 

@@ -1,10 +1,13 @@
 class_name SettlersSelection
 extends Node3D
-## Unité de colons choisie, entourée au sol, comme les arbres qu'elle abat. Un clic
-## gauche sur une unité la choisit, un clic droit sur un gisement ou un arbre l'y
-## envoie.
+## Unités de colons choisies, entourées au sol, comme les arbres qu'elles abattent. Un
+## clic gauche ou un rectangle les choisit, un clic droit sur un gisement ou un arbre
+## les y envoie.
 
+## Première des unités choisies : la barre montre son port.
 signal picked(settlers_id: int)
+## Toutes les unités choisies, après `picked`.
+signal grouped(settlers_ids: Array[int])
 signal order_given(order: Order)
 signal sent(message: String)
 
@@ -32,8 +35,9 @@ var _map: SeaMap
 var _felled: Dictionary[int, bool]
 var _settlers: SettlersDisplay
 var _deposits: DepositDisplay
-var _chosen_id: int = 0
-var _ring: Node3D = RING_SCENE.instantiate()
+var _chosen_ids: Array[int] = []
+## Un cercle par unité choisie ; il en reste de côté quand le groupe diminue.
+var _rings: Array[Node3D] = []
 ## Un cercle par arbre à abattre, et un pour celui que vise le pointeur.
 var _tree_rings: Array[RangeRing] = []
 var _aim_ring: RangeRing
@@ -50,10 +54,7 @@ func setup(
 
 
 func _ready() -> void:
-	add_child(_ring)
-	_ring.top_level = true
-	for _index: int in Balance.new().trees_per_load:
-		_tree_rings.append(_create_tree_ring(TREE_COLOR))
+	_add_ring()
 	_aim_ring = _create_tree_ring(AIM_COLOR)
 
 
@@ -61,65 +62,123 @@ func show_view(view: PlayerView) -> void:
 	_view = view
 
 
-## 0 : aucune.
+## Une seule unité, ou aucune : 0.
 func show_chosen(settlers_id: int) -> void:
-	_chosen_id = settlers_id
+	_chosen_ids.clear()
+	if settlers_id != 0:
+		_chosen_ids.append(settlers_id)
 
 
-## Clic gauche qui ne vise aucun navire.
-func pick(pointer: Vector2) -> void:
+func chosen_ids() -> Array[int]:
+	return _chosen_ids.duplicate()
+
+
+## Clic gauche qui ne vise ni navire ni soldats.
+func pick(pointer: Vector2, is_adding: bool = false) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var pixels_per_unit: float = get_viewport().get_visible_rect().size.y / camera.size
 	var closest: float = maxf(CLICK_RADIUS, PICK_RADIUS * pixels_per_unit)
-	var found: int = 0
-	for unit: Settlers in _view.settlers.values():
-		var node: SettlersNode = _settlers.node_for(unit.id)
-		if unit.owner_id != _view.player_id or not node.is_outside():
-			continue
-		var distance: float = camera.unproject_position(node.global_position).distance_to(pointer)
+	var found: Array[int] = []
+	for settlers_id: int in _own_outside():
+		var place: Vector3 = _settlers.node_for(settlers_id).global_position
+		var distance: float = camera.unproject_position(place).distance_to(pointer)
 		if distance < closest:
 			closest = distance
-			found = unit.id
-	if found != 0:
-		picked.emit(found)
+			found = [settlers_id]
+	_choose(found, is_adding)
+
+
+## Rectangle tracé à l'écran, sans navire ni soldats.
+func frame(rectangle: Rect2, is_adding: bool) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	_choose(_own_outside().filter(func(id: int) -> bool:
+		return rectangle.has_point(
+			camera.unproject_position(_settlers.node_for(id).global_position)
+		)
+	), is_adding)
+
+
+func _choose(found: Array[int], is_adding: bool) -> void:
+	if found.is_empty():
+		return
+	var group: Array[int] = chosen_ids() if is_adding else ([] as Array[int])
+	for settlers_id: int in found:
+		if settlers_id not in group:
+			group.append(settlers_id)
+	# La barre répond en ne choisissant que la première.
+	picked.emit(group[0])
+	_chosen_ids = group
+	grouped.emit(chosen_ids())
+
+
+func _own_outside() -> Array[int]:
+	var ids: Array[int] = []
+	for unit: Settlers in _view.settlers.values():
+		if unit.owner_id == _view.player_id and _settlers.node_for(unit.id).is_outside():
+			ids.append(unit.id)
+	return ids
 
 
 func _process(_delta: float) -> void:
-	var node: SettlersNode = _settlers.node_for(_chosen_id) if _settlers != null else null
-	_ring.visible = node != null and node.is_outside()
-	if _ring.visible:
-		_ring.global_position = node.global_position
-		var zoom: float = get_viewport().get_camera_3d().size / SignScale.REFERENCE
-		_ring.scale = Vector3.ONE * clampf(
-			RING_SCALE * zoom, MIN_RING_SCALE, RING_SCALE * SignScale.MAX_FACTOR
-		)
+	while _rings.size() < _chosen_ids.size():
+		_add_ring()
+	for index: int in _rings.size():
+		var node: SettlersNode = null
+		if index < _chosen_ids.size() and _settlers != null:
+			node = _settlers.node_for(_chosen_ids[index])
+		var ring: Node3D = _rings[index]
+		ring.visible = node != null and node.is_outside()
+		if ring.visible:
+			ring.global_position = node.global_position
+			var zoom: float = get_viewport().get_camera_3d().size / SignScale.REFERENCE
+			ring.scale = Vector3.ONE * clampf(
+				RING_SCALE * zoom, MIN_RING_SCALE, RING_SCALE * SignScale.MAX_FACTOR
+			)
 	_show_trees()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var unit: Settlers = _chosen()
+	var units: Array[Settlers] = _chosen()
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		_show_on(_aim_ring, Forest.NO_TREE if unit == null else _tree_under(motion.position))
+		_show_on(_aim_ring, Forest.NO_TREE if units.is_empty() else _tree_under(motion.position))
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if unit == null:
+	if units.is_empty():
 		return
 	var deposit: Deposit = _deposit_under(click.position)
-	var tree: int = _tree_under(click.position)
+	var tree: int = _tree_under(click.position) if deposit == null else Forest.NO_TREE
+	if deposit != null:
+		units = _able_or_all(units, func(port: Port) -> bool: return deposit.goods in port.harvestable)
+	elif tree != Forest.NO_TREE:
+		units = _able_or_all(units, func(port: Port) -> bool:
+			return tree in _map.forest().reachable(port.position, _view.balance().harvest_range)
+		)
+	var unit: Settlers = units[0]
 	var sentence: String = "Tes colons vont %s"
 	if unit.is_travelling() and not unit.is_outbound:
 		sentence = "Après ce trajet, tes colons iront %s"
 	# L'hôte refuse ce qui est hors de portée, et dit pourquoi.
 	if deposit != null:
 		sent.emit(sentence % _errand(unit, deposit.goods))
-		order_given.emit(HarvestSystem.assign_order(_chosen_id, deposit.goods))
+		for sent_unit: Settlers in units:
+			order_given.emit(HarvestSystem.assign_order(sent_unit.id, deposit.goods))
 	elif tree != Forest.NO_TREE:
 		sent.emit(sentence % "abattre ces arbres")
-		order_given.emit(
-			WoodcuttingSystem.cut_order(_chosen_id, _map.forest().position_of(tree))
-		)
+		for sent_unit: Settlers in units:
+			order_given.emit(
+				WoodcuttingSystem.cut_order(sent_unit.id, _map.forest().position_of(tree))
+			)
+
+
+## Unités dont le port permet ce travail. S'il n'y en a aucune, toutes, pour que l'hôte
+## dise pourquoi il refuse.
+func _able_or_all(units: Array[Settlers], is_able: Callable) -> Array[Settlers]:
+	var able: Array[Settlers] = units.filter(
+		func(unit: Settlers) -> bool: return is_able.call(_view.ports[unit.port_id])
+	)
+	return units if able.is_empty() else able
 
 
 ## Ce que ces colons vont faire au gisement.
@@ -131,17 +190,32 @@ func _errand(unit: Settlers, goods: int) -> String:
 	return "chercher : %s" % GoodsNames.NAMES[goods].to_lower()
 
 
-func _chosen() -> Settlers:
-	return null if _view == null else _view.settlers.get(_chosen_id)
+func _chosen() -> Array[Settlers]:
+	var units: Array[Settlers] = []
+	for settlers_id: int in _chosen_ids:
+		if _view != null and _view.settlers.has(settlers_id):
+			units.append(_view.settlers[settlers_id])
+	return units
 
 
-## Entoure les arbres que l'unité choisie abat pendant ce trajet.
+func _add_ring() -> void:
+	var ring: Node3D = RING_SCENE.instantiate()
+	add_child(ring)
+	ring.top_level = true
+	ring.hide()
+	_rings.append(ring)
+
+
+## Entoure les arbres que les unités choisies abattent pendant ce trajet.
 func _show_trees() -> void:
-	var unit: Settlers = _chosen()
+	var trees: PackedInt32Array = []
+	for unit: Settlers in _chosen():
+		trees.append_array(unit.trees)
+	while _tree_rings.size() < trees.size():
+		_tree_rings.append(_create_tree_ring(TREE_COLOR))
 	for index: int in _tree_rings.size():
-		var is_aimed: bool = unit != null and index < unit.trees.size()
-		_show_on(_tree_rings[index], unit.trees[index] if is_aimed else Forest.NO_TREE)
-	if unit == null:
+		_show_on(_tree_rings[index], trees[index] if index < trees.size() else Forest.NO_TREE)
+	if _chosen_ids.is_empty():
 		_aim_ring.hide()
 
 
