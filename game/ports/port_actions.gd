@@ -121,6 +121,11 @@ func button_for(key: StringName) -> ActionButton:
 	return null
 
 
+## Il grandit avec le nombre d'actions.
+func ring_size() -> Vector2:
+	return _actions.get_combined_minimum_size()
+
+
 ## Un bâtiment attend que le joueur choisisse sa place, une exploitation son gisement.
 func _on_order_given(order: Order) -> void:
 	if order.type == OpeningSystem.OPEN:

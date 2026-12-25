@@ -123,7 +123,7 @@ func _place() -> void:
 		MapSpace.to_scene(_view.ports[_port_id].position) + Vector3.UP * PORT_MIDDLE
 	)
 	var free := Rect2(Vector2(0.0, top), size - Vector2(0.0, top)).grow(-MARGIN)
-	var half: Vector2 = _wheel.get_combined_minimum_size() / 2.0
+	var half: Vector2 = _wheel.get_combined_minimum_size().max(_actions.ring_size()) / 2.0
 	var center: Vector2 = port.clamp(free.position + half, free.end - half)
 	_wheel.size = half * 2.0
 	_wheel.position = (center - half).round()
