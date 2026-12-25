@@ -42,7 +42,7 @@ func test_a_felled_tree_disappears_and_the_others_stay() -> void:
 	var map: SeaMap = _map_with([])
 	var vegetation: Vegetation = _grow(map)[0]
 	var trees: Array[int] = _standing(vegetation)
-	assert_int(trees.size()).is_greater(20)
+	assert_int(trees.size()).is_greater(10)
 	for tree: int in [trees[0], trees[10], trees[-1]]:
 		assert_bool(vegetation.fell(tree, false)).is_true()
 		assert_bool(vegetation.fell(tree, false)).is_false()

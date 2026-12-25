@@ -25,7 +25,7 @@ const MAX_LEVEL: int = 3
 const TRIAL_SPEED: float = 3.0
 const TRIAL_RESERVE: int = 20
 const TRIAL_MAX_STOCKPILE: int = 30
-const TRIAL_CLEARING: float = 16.0
+const TRIAL_CLEARING: float = 25.0
 
 # Partie
 var is_trial: bool = false
@@ -49,7 +49,7 @@ var stolen_cargo_points: int = 50
 var harvest_time: float = 240.0
 var settlers_level_experience: Array[int] = [3, 8]  # Repère
 var harvest_speed_per_level: float = 0.15  # Repère : part de vitesse gagnée à chaque niveau
-var settlers_speed: float = 2.0  # Repère : 30 secondes jusqu'au gisement le plus lointain
+var settlers_speed: float = 3.0  # Repère : 30 secondes jusqu'au gisement le plus lointain
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
@@ -71,12 +71,12 @@ var tower_cost: Dictionary[int, int] = {Goods.STONE: 2, Goods.GOLD: 2}  # Repèr
 var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
-var building_range: float = 26.0  # Repère
-var building_radius: float = 2.2  # Repère
-var port_radius: float = 7.5  # Repère
+var building_range: float = 40.0  # Repère
+var building_radius: float = 3.4  # Repère
+var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
 var building_steepest_ground: float = 1.2  # Repère
-var shipyard_shore_range: float = 7.0  # Repère
+var shipyard_shore_range: float = 10.0  # Repère
 ## Chaque maison loge une unité de colons de plus.
 var max_houses: int = 2
 
@@ -108,11 +108,11 @@ var house_upgrade_cost: Array[Dictionary] = [
 var port_founding_time: float = 10.0
 var port_founding_range: float = 20.0  # Repère
 var port_loading_range: float = 20.0  # Repère
-var harvest_range: float = 60.0  # Repère : gisements qu'un port peut exploiter
-var port_vision: float = 120.0  # Repère
-var port_repair_range: float = 40.0  # Repère
+var harvest_range: float = 90.0  # Repère : gisements qu'un port peut exploiter
+var port_vision: float = 170.0  # Repère
+var port_repair_range: float = 55.0  # Repère
 var port_repair_per_second: float = 1.0  # Repère
-var port_cannon_range: float = 50.0  # Repère
+var port_cannon_range: float = 60.0  # Repère
 var port_cannon_damage: float = 5.0  # Repère
 var port_cannon_damage_per_level: float = 2.5  # Repère
 var port_cannon_reload_time: float = 5.0  # Repère
@@ -122,13 +122,13 @@ var port_cannon_reload_time: float = 5.0  # Repère
 var ship_length: float = 8.4
 var ship_beam: float = 2.8
 var max_hull: float = 100.0
-var ship_speed: float = 10.0  # Repère : 600 à 900 unités jusqu'à l'Europe
+var ship_speed: float = 16.0  # Repère : 1 400 à 1 700 unités jusqu'à l'Europe
 var ship_turn_rate: float = 0.8  # Repère, en radians par seconde
-var ship_arrival_radius: float = 2.0  # Repère
+var ship_arrival_radius: float = 3.0  # Repère
 var ship_coast_clearance: float = 11.0  # Repère : distance gardée avec les côtes
 var formation_spacing: float = 18.0  # Repère : écart entre navires d'un groupe
 var loaded_speed_factor: float = 0.75
-var ship_vision: float = 90.0  # Repère
+var ship_vision: float = 130.0  # Repère
 var ship_name_max_length: int = 20
 
 # Expérience des navires : un point par export, naufrage ou abordage réussi.
@@ -160,13 +160,13 @@ var boarding_range: float = 11.0  # Repère
 
 # Europe
 var voyage_time: float = 60.0
-var europe_edge_width: float = 24.0  # Repère : largeur de la bande de départ
+var europe_edge_width: float = 54.0  # Repère : largeur de la bande de départ
 
 # Tempêtes
 var storm_count: int = 2  # Repère
-var storm_radius: float = 60.0  # Repère
+var storm_radius: float = 110.0  # Repère
 var storm_speed_factor: float = 0.5  # Repère
-var storm_speed: float = 4.0  # Repère : plus lente qu'un navire, qui peut l'éviter
+var storm_speed: float = 6.5  # Repère : plus lente qu'un navire, qui peut l'éviter
 var storm_duration: float = 90.0  # Repère
 
 

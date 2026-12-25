@@ -40,9 +40,9 @@ func test_standing_trees_must_be_cut_first() -> void:
 
 func test_the_sea_the_port_and_faraway_places_are_refused() -> void:
 	var seaward: Vector2 = _map.seaward(_port).normalized()
-	assert_str(_refusal(_everything, Building.HOUSE, _port + seaward * 15.0)).contains("terre")
+	assert_str(_refusal(_everything, Building.HOUSE, _port + seaward * 20.0)).contains("terre")
 	assert_str(_refusal(_everything, Building.HOUSE, _port + Vector2.ONE)).contains("Le port")
-	assert_str(_refusal(_everything, Building.HOUSE, _port - seaward * 40.0)).contains("trop loin")
+	assert_str(_refusal(_everything, Building.HOUSE, _port - seaward * 60.0)).contains("trop loin")
 
 
 func test_a_shipyard_needs_the_shore() -> void:

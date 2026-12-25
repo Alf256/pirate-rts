@@ -2,8 +2,9 @@ class_name MapSpace
 extends RefCounted
 ## Passage entre la carte (plane) et la scène 3D, où la mer est à la hauteur 0.
 
-const HIGHEST_GROUND: float = 40.0
-const GROUND_STEP: float = 1.0
+const HIGHEST_GROUND: float = 129.0
+## Divise `HIGHEST_GROUND`, pour que la descente s'arrête exactement à la mer.
+const GROUND_STEP: float = 1.5
 
 
 static func to_scene(point: Vector2) -> Vector3:

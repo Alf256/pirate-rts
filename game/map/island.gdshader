@@ -66,6 +66,7 @@ void fragment() {
 	float swamp = smoothstep(0.14, 0.26, texture(swamp_map, at).r * 2.0 - 1.0);
 	swamp *= smoothstep(0.31, 0.5, moisture) * (1.0 - mark.g);
 	swamp = smoothstep(0.35, 0.65, swamp + (fine.b - 0.5) * 0.3) * (1.0 - smoothstep(0.9, 2.2, height));
+	moisture += 0.24 * smoothstep(8.0, 34.0, ground.y);
 	moisture += (fine.g - 0.5) * 0.12 + (broad.b - 0.5) * 0.06;
 	float steepness = 1.0 - normalize(up).y;
 
@@ -89,12 +90,26 @@ void fragment() {
 	if (earth > 0.001) {
 		add(color, surface, earth, paint(EARTH, place, dx, dy) * mix(vec3(1.18, 1.25, 1.25), vec3(0.64, 0.75, 0.73), swamp), surface_at(EARTH, place, dx, dy));
 	}
-	float stone = smoothstep(0.17, 0.27, steepness + (fine.g - 0.5) * 0.12);
+	// La roche perce sur les pentes raides, et de plus en plus vers les sommets.
+	float bare = mix(0.3, 0.06, smoothstep(44.0, 78.0, height + (broad.b - 0.5) * 24.0));
+	float stone = smoothstep(bare, bare + 0.12, steepness + (fine.g - 0.5) * 0.16);
 	if (stone > 0.001) {
-		// Plaquée sur la pente, pour ne pas s'étirer sur les falaises.
-		vec2 side = abs(up.x) > abs(up.z) ? ground.zy : ground.xy;
-		side = vec2(side.x, -side.y) / TILE;
-		add(color, surface, stone, paint(ROCK, side, dFdx(side), dFdy(side)) * mix(0.9, 1.1, broad.r), surface_at(ROCK, side, dFdx(side), dFdy(side)));
+		// Vue par-dessus sur les pentes douces, de côté sur les parois : jamais étirée.
+		vec3 facing = pow(abs(normalize(up)), vec3(5.0));
+		facing /= facing.x + facing.y + facing.z;
+		vec3 spot = ground / (TILE * 2.0);
+		vec3 rock = vec3(0.0);
+		vec3 rock_surface = vec3(0.0);
+		rock += facing.x * paint(ROCK, spot.zy, dFdx(spot.zy), dFdy(spot.zy));
+		rock += facing.y * paint(ROCK, spot.xz, dFdx(spot.xz), dFdy(spot.xz));
+		rock += facing.z * paint(ROCK, spot.xy, dFdx(spot.xy), dFdy(spot.xy));
+		rock_surface += facing.x * surface_at(ROCK, spot.zy, dFdx(spot.zy), dFdy(spot.zy));
+		rock_surface += facing.y * surface_at(ROCK, spot.xz, dFdx(spot.xz), dFdy(spot.xz));
+		rock_surface += facing.z * surface_at(ROCK, spot.xy, dFdx(spot.xy), dFdy(spot.xy));
+		// Des bancs de calcaire clair, à peine ondulés, donnent l'échelle des parois.
+		float bank = texture(noise, vec2(ground.y * 0.021 + broad.g * 0.18, 0.37)).r;
+		rock *= mix(vec3(0.82, 0.8, 0.78), vec3(1.28, 1.2, 1.06), smoothstep(0.35, 0.65, bank));
+		add(color, surface, stone, rock * mix(0.9, 1.1, broad.r), rock_surface);
 	}
 	// Chaque vague monte un peu sur la plage et laisse le sable plus sombre.
 	float edge = ground.y + (texture(noise, ground.xz * 0.013).g - 0.5) * 0.16;
