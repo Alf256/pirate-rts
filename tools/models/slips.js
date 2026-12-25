@@ -35,8 +35,8 @@ function rib(touch, x) {
 
 const mirrored = ([x, y, z]) => [x, y, -z];
 
-async function slip(type) {
-  const hull = await hullOf(type);
+async function slip(name) {
+  const hull = await hullOf(name);
   hull.computeBoundingBox();
   const { min, max } = hull.boundingBox;
   const touch = gauge(hull);
@@ -127,5 +127,5 @@ async function slip(type) {
 }
 
 export const slips = Object.fromEntries(
-  ['frigate', 'galleon', 'brig'].map((type) => [`slip_${type}`, () => slip(type)]),
+  ['schooner', 'xebec', 'patache', 'aviso'].map((name) => [`slip_${name}`, () => slip(`ship_${name}`)]),
 );

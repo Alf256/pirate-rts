@@ -4,10 +4,10 @@ extends RefCounted
 ## sans zoomer, et un port reste plus long que celui qui s'y range. Tableau des tailles : docs/SPEC.md.
 
 const SHIP: float = 2.0 / 3.0
-## Taille de chaque classe par rapport à ce navire, en attendant les modèles de #197.
+## Taille de chaque classe par rapport à ce navire : un petit fait deux tiers d'une frégate.
 const SHIP_CLASSES: Dictionary[int, float] = {
 	ShipClass.NONE: 1.0,
-	ShipClass.SMALL: 0.7,
+	ShipClass.SMALL: 0.64,
 	ShipClass.FRIGATE: 0.95,
 	ShipClass.GALLEON: 1.08,
 	ShipClass.SHIP_OF_THE_LINE: 1.25,

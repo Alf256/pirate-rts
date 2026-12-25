@@ -24,9 +24,11 @@ var _ship: Node3D
 
 
 func build(faction: int) -> void:
-	var type: int = ShipType.of_faction(faction)
-	_frame = FactionModels.create(FactionModels.SLIPS[type])
-	_ship = FactionModels.create(FactionModels.ship_scene(type, faction))
+	var look: ShipModels.Look = ShipModels.look_of(
+		ShipType.of_faction(faction), faction, ShipClass.SMALL
+	)
+	_frame = FactionModels.create(ShipModels.SLIPS[look])
+	_ship = ShipModels.create(look, faction)
 	add_child(_frame)
 	add_child(_ship)
 	scale = Vector3.ONE * ModelScale.SHIP * ModelScale.SHIP_CLASSES[ShipClass.SMALL]
@@ -60,13 +62,7 @@ func show_progress(progress: float) -> void:
 	ConstructionStage.show_layers(_frame, stage)
 	_ship.visible = stage >= HULL_STAGE
 	for part: MeshInstance3D in _ship.find_children("*", "MeshInstance3D", true, false):
-		part.visible = stage >= MAST_STAGE or _is_hull(part)
-
-
-## La coque porte le nom de sa civilisation ; le reste, celui de sa matière.
-static func _is_hull(part: MeshInstance3D) -> bool:
-	var paint: String = part.material_override.resource_path.get_file().get_basename()
-	return paint.get_slice("_", 0) in ["pinnace", "galleon"] and not paint.ends_with("rigging")
+		part.visible = stage >= MAST_STAGE or ShipModels.HULLS.has(part.name)
 
 
 static func _highest_ground(place: Vector2, forward: Vector2, ground: Callable) -> float:

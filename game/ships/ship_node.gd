@@ -54,6 +54,7 @@ var _speed: float = 0.0
 var _fight_left: float = 0.0
 
 @onready var _wake: Wake = $Wake
+@onready var _wake_place: Transform3D = _wake.transform
 @onready var _cargo: Node3D = $Cargo
 @onready var _hold_label: Label3D = $HoldLabel
 @onready var _explorer: Node3D = $Explorer
@@ -73,7 +74,6 @@ var _fight_left: float = 0.0
 
 func _ready() -> void:
 	_cargo.add_child(_goods)
-	_wake.transform = _wake.transform.scaled(Vector3.ONE * ModelScale.SHIP)
 	_fit_parts(ModelScale.SHIP)
 	SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
@@ -83,8 +83,9 @@ func _ready() -> void:
 	SignScale.follow(self, [_hold_label], MODEL_HEIGHT)
 
 
-## Caisses et fanion suivent la taille du navire.
+## Sillage, caisses et fanion suivent la taille du navire.
 func _fit_parts(size: float) -> void:
+	_wake.transform = _wake_place.scaled(Vector3.ONE * size)
 	_crates.transform = _crates_place.scaled(Vector3.ONE * size)
 	_explorer.transform = _explorer_place.scaled(Vector3.ONE * size)
 
@@ -94,15 +95,19 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	if _model != null:
 		_model.queue_free()
 	_pennant = null
-	_fit_parts(size)
-	_model = FactionModels.create(FactionModels.ship_scene(type, faction))
+	var look: ShipModels.Look = ShipModels.look_of(type, faction, ship_class)
+	_model = ShipModels.create(look, faction)
 	_model.scale = Vector3.ONE * size
 	add_child(_model)
 	LanternGlow.light(_model, size, LanternGlow.SHIP_WIDTH)
 	NightLamp.sail(_model)
-	_fittings = ShipFittings.create(type, faction)
+	ShipModels.light_fires(_model)
+	_fit_parts(size)
+	_crates.position = ShipModels.places(_model, "hold")[0] * size
+	_explorer.position = ShipModels.places(_model, "explorer")[0] * size
+	_fittings = ShipFittings.create(_model, faction)
 	_model.add_child(_fittings)
-	_crew = ShipCrew.board(_model, type, faction)
+	_crew = ShipCrew.board(_model, faction, ShipModels.CREW[look])
 
 
 func show_modules(modules: Array[int]) -> void:
@@ -129,6 +134,7 @@ func set_raft_look() -> void:
 		_model.queue_free()
 	_pennant = null
 	_crew = null
+	_fit_parts(ModelScale.SHIP)
 	_model = RaftModel.new()
 	_model.scale = Vector3.ONE * ModelScale.SHIP
 	add_child(_model)

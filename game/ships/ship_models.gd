@@ -1,0 +1,125 @@
+class_name ShipModels
+extends RefCounted
+## Modèle de chaque navire, selon son type et sa classe. Un seul dessin par navire : sa
+## coque, ses voiles et ses pavillons prennent les couleurs du camp qui le mène, même
+## capturé. Fabriqués par `tools/models/ships.js`.
+
+enum Look { FRIGATE, GALLEON, BRIG, SHIP_OF_THE_LINE, WHALER, SCHOONER, PATACHE, XEBEC, AVISO }
+
+const SCENES: Dictionary[int, PackedScene] = {
+	Look.FRIGATE: preload("res://assets/models/ship_frigate.glb"),
+	Look.GALLEON: preload("res://assets/models/ship_galleon.glb"),
+	Look.BRIG: preload("res://assets/models/ship_brig.glb"),
+	Look.SHIP_OF_THE_LINE: preload("res://assets/models/ship_of_the_line.glb"),
+	Look.WHALER: preload("res://assets/models/ship_whaler.glb"),
+	Look.SCHOONER: preload("res://assets/models/ship_schooner.glb"),
+	Look.PATACHE: preload("res://assets/models/ship_patache.glb"),
+	Look.XEBEC: preload("res://assets/models/ship_xebec.glb"),
+	Look.AVISO: preload("res://assets/models/ship_aviso.glb"),
+}
+## Cales des petits navires, les seuls qu'un port construit.
+const SLIPS: Dictionary[int, PackedScene] = {
+	Look.SCHOONER: preload("res://assets/models/slip_schooner.glb"),
+	Look.PATACHE: preload("res://assets/models/slip_patache.glb"),
+	Look.XEBEC: preload("res://assets/models/slip_xebec.glb"),
+	Look.AVISO: preload("res://assets/models/slip_aviso.glb"),
+}
+## Marins sur le pont.
+const CREW: Dictionary[int, int] = {
+	Look.FRIGATE: 15,
+	Look.GALLEON: 13,
+	Look.BRIG: 10,
+	Look.SHIP_OF_THE_LINE: 20,
+	Look.WHALER: 12,
+	Look.SCHOONER: 6,
+	Look.PATACHE: 7,
+	Look.XEBEC: 7,
+	Look.AVISO: 6,
+}
+const FLAGSHIPS: Dictionary[int, Look] = {
+	ShipType.FRIGATE: Look.FRIGATE,
+	ShipType.GALLEON: Look.GALLEON,
+	ShipType.BRIG: Look.BRIG,
+}
+const SMALL_SHIPS: Dictionary[int, Look] = {
+	ShipType.FRIGATE: Look.SCHOONER,
+	ShipType.GALLEON: Look.PATACHE,
+	ShipType.BRIG: Look.XEBEC,
+}
+const BIG_SHIPS: Dictionary[int, Look] = {
+	ShipClass.FRIGATE: Look.FRIGATE,
+	ShipClass.GALLEON: Look.GALLEON,
+	ShipClass.SHIP_OF_THE_LINE: Look.SHIP_OF_THE_LINE,
+	ShipClass.WHALER: Look.WHALER,
+}
+## Bois et peinture de chaque coque.
+const HULLS: Dictionary[String, Dictionary] = {
+	"pinnace": {
+		Faction.ENGLISH: preload("res://assets/models/pinnace_english.tres"),
+		Faction.FRENCH: preload("res://assets/models/pinnace_french.tres"),
+		Faction.SPANISH: preload("res://assets/models/pinnace_spanish.tres"),
+		Faction.PIRATE: preload("res://assets/models/pinnace_pirate.tres"),
+	},
+	"line": {
+		Faction.ENGLISH: preload("res://assets/models/line_english.tres"),
+		Faction.FRENCH: preload("res://assets/models/line_french.tres"),
+		Faction.SPANISH: preload("res://assets/models/line_spanish.tres"),
+		Faction.PIRATE: preload("res://assets/models/line_pirate.tres"),
+	},
+	"galleon": {
+		Faction.ENGLISH: preload("res://assets/models/galleon_english.tres"),
+		Faction.FRENCH: preload("res://assets/models/galleon_french.tres"),
+		Faction.SPANISH: preload("res://assets/models/galleon_spanish.tres"),
+		Faction.PIRATE: preload("res://assets/models/galleon_pirate.tres"),
+	},
+}
+const SMOKE: PackedScene = preload("res://game/ports/chimney_smoke.tscn")
+
+## Toiles de chaque camp : la même image, une colonne plus loin.
+static var _cloths: Dictionary[int, ShaderMaterial] = {}
+
+
+## Les Anglais n'arment pas encore de petit navire : l'aviso les attend.
+static func look_of(type: int, faction: int, ship_class: int = ShipClass.NONE) -> Look:
+	match ship_class:
+		ShipClass.NONE:
+			return FLAGSHIPS[type]
+		ShipClass.SMALL:
+			if faction == Faction.ENGLISH and type == ShipType.FRIGATE:
+				return Look.AVISO
+			return SMALL_SHIPS[type]
+	return BIG_SHIPS[ship_class]
+
+
+static func create(look: Look, faction: int) -> Node3D:
+	var model: Node3D = FactionModels.create(SCENES[look])
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if HULLS.has(part.name):
+			part.material_override = HULLS[part.name][faction]
+		elif part.name == &"cloth":
+			part.material_override = cloth_of(faction)
+	return model
+
+
+static func cloth_of(faction: int) -> ShaderMaterial:
+	if not _cloths.has(faction):
+		var cloth: ShaderMaterial = FactionModels.MATERIALS["cloth"].duplicate()
+		cloth.set_shader_parameter("faction_column", FlagshipPennant.FACTION_COLUMNS[faction])
+		_cloths[faction] = cloth
+	return _cloths[faction]
+
+
+## Places repérées dans le modèle par `ships.js`, dans leur ordre.
+static func places(model: Node3D, kind: String) -> PackedVector3Array:
+	var found: PackedVector3Array = []
+	for mark: Node3D in model.find_children(kind + "_*", "Node3D", true, false):
+		found.append(mark.position)
+	return found
+
+
+## Les fourneaux d'un baleinier fument.
+static func light_fires(model: Node3D) -> void:
+	for place: Vector3 in places(model, "smoke"):
+		var smoke: CPUParticles3D = SMOKE.instantiate()
+		smoke.position = place
+		model.add_child(smoke)

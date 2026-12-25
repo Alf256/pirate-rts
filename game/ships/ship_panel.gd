@@ -68,7 +68,9 @@ func _refresh() -> void:
 func _show_details(ship: Ship) -> void:
 	_portrait.texture = (
 		RAFT_ICON if ship.is_raft
-		else Portraits.ship(ship.type, _view.players[ship.owner_id].faction)
+		else Portraits.ship(
+			ship.type, _view.players[ship.owner_id].faction, ship.ship_class
+		)
 	)
 	_flagship.visible = ship.is_flagship
 	_level.text = _describe_level(ship)

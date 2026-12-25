@@ -6,12 +6,6 @@ extends HBoxContainer
 signal order_given(order: Order)
 
 const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/action_button.tscn")
-const ICONS: Dictionary[int, Texture2D] = {
-	ShipClass.FRIGATE: preload("res://assets/hud/portraits/ship_french.jpg"),
-	ShipClass.GALLEON: preload("res://assets/hud/portraits/ship_spanish.jpg"),
-	ShipClass.SHIP_OF_THE_LINE: preload("res://assets/hud/portraits/ship_english.jpg"),
-	ShipClass.WHALER: preload("res://assets/hud/portraits/ship_pirate.jpg"),
-}
 ## Trois ressources à payer demandent un bouton plus large.
 const BUTTON_WIDTH: float = 86.0
 ## Un nom entier déborderait du bouton.
@@ -59,7 +53,8 @@ func _action(ship: Ship, ship_class: int, view: PlayerView) -> BarAction:
 	var balance: Balance = view.balance()
 	var action := BarAction.create(
 		ShipClassSystem.ORDERS[ship_class],
-		SHORT_NAMES.get(ship_class, ShipClass.NAMES[ship_class]), ICONS[ship_class],
+		SHORT_NAMES.get(ship_class, ShipClass.NAMES[ship_class]),
+		Portraits.ship(ship.type, view.players[ship.owner_id].faction, ship_class),
 		"%s. %s.\n%s. Le choix est définitif." % [
 			ShipClass.NAMES[ship_class], ROLES[ship_class], describe(balance, ship_class)
 		],

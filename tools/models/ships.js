@@ -1,202 +1,41 @@
 import * as THREE from 'three';
-import { Builder, clothRegion, fitUv, grid, moveHolds, pennantRegion } from './builder.js';
+import { Builder, moveHolds } from './builder.js';
 import {
-  keepPieces, lighten, loadShip, readySimplifier, sheet, thicken, toGeometry,
+  keepPieces, lighten, sheet, thicken, toGeometry,
 } from './historic.js';
 import { Deck, Solid } from './decks.js';
 import {
+  PINNACE_CELLS, PINNACE_SHEET, WHOLE, loadHull, mover, placeOf, reshape,
+} from './hulls.js';
+import {
   anchor, barrel, cannon, cannonballs, coil, crate, helmWheel, lantern, sacks,
 } from './props.js';
+import { addFlags, addLateen, addSquareSails } from './rigs.js';
+import { PLANS } from './ship_plans.js';
 
 /**
- * Un navire historique par civilisation (modèles CC0 de Poly Haven), avec les
- * voiles, les pavillons, les canons et l'équipage de sa civilisation.
+ * Navires historiques (modèles CC0 de Poly Haven), refaçonnés et gréés selon leur plan,
+ * avec leurs canons, leur équipage et leurs lanternes.
  * Cotes en mètres : +X vers l'avant, 0 au niveau de la quille d'origine.
  */
 
-/** Longueur commune des modèles exportés, beaupré compris. */
-const LENGTH = 12.6;
-const WHOLE = [0, 0, 1, 1];
 /** Dans l'image du gréement, les cordages sont à gauche de cette colonne, les mâts à droite. */
 const ROPE_COLUMN = 0.085;
+/** La marque et les pavillons : ceux de la première colonne. Le jeu glisse à celle du camp (`cloth.gdshader`). */
+const FIRST_COLUMN = 'english';
 
-/** Une vergue : ses deux bouts, de bâbord à tribord. */
-const yard = (x, y, half, brace = 0, z = 0) => [[x - brace, y, z - half], [x + brace, y, z + half]];
-
-const GALLEON_IMAGE = 'galleon';
-
-/** Un plan par type de navire. `stretch` : hauteur et largeur, pour la silhouette. */
-const PLANS = {
-  // Galion : le plus haut et le plus large.
-  galleon: {
-    source: 'dutch_ship_large_01',
-    image: GALLEON_IMAGE,
-    stretch: [1.14, 1.3],
-    size: [-13.8, 20.4],
-    middle: 0.7,
-    water: 0.55,
-    materials: { hull: { hull: WHOLE } },
-    share: 0.85,
-    rope: 0.02,
-    ropeShare: 0.75,
-    yards: {
-      main: yard(-0.55, 12.9, 4.1, 1.05, 0.03),
-      mainTop: yard(-0.77, 22.85, 3, 0.8, 0.1),
-      fore: yard(10.34, 9.35, 3.6, 0.95, 0.02),
-      foreTop: yard(10.5, 19.15, 2.95, 0.8, -0.1),
-    },
-    sails: [['main', 7.7], ['mainTop', 'main'], ['fore', 6.4], ['foreTop', 'fore']],
-    lateen: [[-12.7, 20.7, 0.35], [-5.1, 10.7, 0.35], [-12.3, 10.6, 0.7]],
-    heads: { main: [-0.8, 30], fore: [10.35, 21.9], mizzen: [-8.7, 19] },
-    staff: [-13.65, 14.3],
-    bower: [10.6, 4.6],
-    guns: [[-5.55, 3.7], [-3.1, 3.47], [-1.1, 3.25], [1.4, 3.13], [3.87, 3.1], [6.4, 3.13], [8.7, 3.3],
-      [-4.45, 2.2], [-2.1, 1.98], [0.3, 1.9], [2.7, 1.9], [5.2, 1.95], [7.5, 2.1]],
-    crew: [[-10.6, 0.9], [-7, -1.2], [-3.4, -1.5], [2.6, 1.9], [3.4, -2], [7.2, -1.4], [9.2, 1.1]],
-    scale: 1,
-    helm: [-7.6, 0],
-    deckGuns: [-0.2, 6.4],
-    lanterns: { stern: null, sides: [-9, 7.4] },
-  },
-  // Frégate : longue et basse, trois mâts à trois étages de voiles.
-  frigate: {
-    source: 'ship_pinnace',
-    image: 'pinnace',
-    size: [-18.9, 20.9],
-    middle: -0.25,
-    water: 0.45,
-    share: 0.6,
-    rope: 0.012,
-    ropeShare: 0.55,
-    yards: {
-      main: yard(-1.42, 11.55, 4.65),
-      mainTop: yard(-1.28, 18.2, 3.8),
-      mainHigh: yard(-1.5, 23.9, 2.75),
-      fore: yard(9.47, 10.75, 4.05),
-      foreTop: yard(9.74, 16.7, 3.45),
-      foreHigh: yard(9.72, 20.65, 2.45),
-      mizzen: yard(-11.3, 12.05, 3.85),
-      mizzenTop: yard(-11.22, 17.75, 3.3),
-      mizzenHigh: yard(-11.4, 21.55, 2.35),
-    },
-    sails: [['main', 7.6], ['mainTop', 'main'], ['mainHigh', 'mainTop'], ['fore', 7.6], ['foreTop', 'fore'],
-      ['foreHigh', 'foreTop'], ['mizzenTop', 'mizzen'], ['mizzenHigh', 'mizzenTop']],
-    heads: { main: [-1.66, 30], fore: [9.5, 22.55], mizzen: [-11.45, 23.35] },
-    staff: [-18.75, 14.3],
-    bower: [11.8, 4.6],
-    guns: [[-11.66, 4.17], [-8.85, 3.85], [-5.97, 3.63], [-3.1, 3.44], [-0.22, 3.41], [2.4, 3.39], [4.9, 3.36],
-      [7.43, 3.36], [10, 3.44], [-10.34, 2.29], [-1.64, 1.75], [6.19, 1.78]],
-    crew: [[-15, 1.2], [-9.6, 1.6], [-4.6, 1.5], [1.6, 2.4], [2.6, -2.5], [6.8, -1.8], [10.8, 1.5]],
-    scale: 1,
-    helm: [-10.35, 0],
-    deckGuns: [-7, 5.6],
-    lanterns: { stern: null, sides: [-12, 8.6] },
-  },
-  // Brigantin : petit, deux mâts, une grande voile à l'arrière du second.
-  brig: {
-    source: 'dutch_ship_medium',
-    image: GALLEON_IMAGE,
-    isKept: ({ box }) => box.max.x > -3.4,
-    stretch: [0.95, 0.88],
-    size: [-10, 13.75],
-    middle: -0.3,
-    gun: 0.75,
-    water: -0.25,
-    share: 1,
-    rope: 0.012,
-    ropeShare: 0.6,
-    yards: {
-      main: yard(-0.03, 8.62, 3.35, 0.86, -0.14),
-      mainTop: yard(-0.8, 16.72, 2.42, 0.62),
-      fore: yard(6.6, 7.7, 2.9, 0.75),
-      foreTop: yard(6.7, 15.68, 2.4, 0.62, -0.1),
-    },
-    sails: [['main', 5], ['mainTop', 'main'], ['fore', 5.2], ['foreTop', 'fore']],
-    lateen: [[-7.8, 14.6, 0.3], [-1.4, 6.2, 0.3], [-9.2, 5.6, 0.6]],
-    heads: { main: [-1.06, 22.5], fore: [6.42, 17.95] },
-    staff: [-9.95, 9.45],
-    bower: [7, 2.6],
-    guns: [[-5.8, 1.75], [-4.2, 1.5], [-2.6, 1.32], [-1, 1.25], [0.7, 1.22], [2.4, 1.22], [4.1, 1.3], [5.6, 1.5]],
-    crew: [[-8.8, 0], [-7.2, 0.8], [-6.6, -0.9], [-3.6, 1], [1.6, 1.5], [2.4, -1.5], [5.4, -0.9]],
-    scale: 0.72,
-    helm: [-7.4, 0],
-    deckGuns: [-4.6, 3.2],
-    gear: 3,
-    lanterns: { stern: null, sides: [-6.6, 5.2] },
-  },
-};
-
-/** Le navire de chaque civilisation, et ceux que les pirates peuvent capturer. */
+/** Nom de chaque modèle et son plan. Le jeu en peint la coque et les voiles aux couleurs du camp. */
 const SHIPS = {
-  ship_english: ['frigate', 'english'],
-  ship_french: ['frigate', 'french'],
-  ship_spanish: ['galleon', 'spanish'],
-  ship_pirate: ['brig', 'pirate'],
-  ship_frigate_pirate: ['frigate', 'pirate'],
-  ship_galleon_pirate: ['galleon', 'pirate'],
+  ship_frigate: PLANS.frigate,
+  ship_galleon: PLANS.galleon,
+  ship_brig: PLANS.brig,
+  ship_of_the_line: PLANS.shipOfTheLine,
+  ship_whaler: PLANS.whaler,
+  ship_schooner: PLANS.schooner,
+  ship_xebec: PLANS.xebec,
+  ship_patache: PLANS.patache,
+  ship_aviso: PLANS.aviso,
 };
-
-/** Voile carrée entre deux lignes, gonflée vers l'avant. */
-function squareSail(b, faction, [left, right], [lowLeft, lowRight], isMarked) {
-  const [a, c, d, e] = [left, right, lowLeft, lowRight].map((point) => new THREE.Vector3(...point));
-  const along = c.clone().sub(a).normalize();
-  const forward = new THREE.Vector3(along.z, 0, -along.x);
-  const height = a.y - d.y;
-  const belly = Math.min(height * 0.32, 1.9);
-  const geometry = grid(10, 8, (u, v) => {
-    const point = d.clone().lerp(e, u).lerp(a.clone().lerp(c, u), v);
-    const arch = Math.sin(Math.PI * u);
-    point.addScaledVector(forward, 0.25 + belly * arch ** 0.55 * Math.sin(Math.PI * Math.min(1, v * 0.86 + 0.1)) ** 0.7);
-    // Les points d'écoute tirent les coins vers le bas.
-    point.y += arch * height * 0.11 * (1 - v);
-    return [point.toArray(), [u, 1 - v]];
-  });
-  b.raw('cloth', fitUv(geometry, clothRegion(faction, isMarked ? 0 : 1)), { yard: a.clone().lerp(c, 0.5).toArray() });
-}
-
-function addSails(b, faction, { yards, sails, lateen }) {
-  const inward = ([a, c], share, drop) => [a, c].map((point, i) => {
-    const other = i ? a : c;
-    return point.map((value, k) => (value + other[k]) / 2 + ((value - other[k]) / 2) * share - (k === 1 ? drop : 0));
-  });
-  for (const [name, low] of sails) {
-    const head = inward(yards[name], 0.92, 0.12);
-    const isCourse = typeof low === 'number';
-    const foot = isCourse
-      ? inward(yards[name], 0.97, yards[name][0][1] - low)
-      : inward(yards[low], 0.92, -0.35);
-    squareSail(b, faction, head, foot, !isCourse && name.endsWith('Top'));
-    // Écoutes des basses voiles, vers la muraille.
-    if (isCourse) for (const [x, y, z] of foot) b.line([x + 0.25, y, z], [x - 4.2, y - 2.6, z * 0.96], 0.04);
-  }
-  if (!lateen) return;
-  const [peak, tack, clew] = lateen.map((point) => new THREE.Vector3(...point));
-  const geometry = grid(8, 8, (u, v) => {
-    const point = peak.clone().lerp(tack, u).lerp(clew.clone().lerp(tack, u), v);
-    point.z += Math.sin(Math.PI * u) * Math.sin(Math.PI * v) * 1.1;
-    return [point.toArray(), [0.05 + u * 0.9, 0.04 + v * 0.9]];
-  });
-  b.raw('cloth', fitUv(geometry, clothRegion(faction, 1)));
-  b.line(clew.toArray(), [clew.x + 0.6, clew.y - 1.6, 0.4], 0.04);
-}
-
-function pennant(b, faction, x, y, length) {
-  const geometry = grid(12, 1, (u, v) => [
-    [u * length, (0.5 - v) * 0.9 * (1 - u * 0.75) - 0.6 * u * u, 0], [u, v],
-  ]);
-  b.raw('cloth', fitUv(geometry, pennantRegion(faction)).applyMatrix4(
-    new THREE.Matrix4().makeRotationY(Math.PI - 0.45).setPosition(x, y, 0),
-  ), { mast: [x, y, 0] });
-}
-
-function addFlags(b, faction, { size, heads, staff }) {
-  const scale = (size[1] - size[0]) / 34;
-  const [x, y] = heads.main;
-  b.cylinder('darkPlanks', [0.06, 0.08, 4 * scale, 6], x, y + 1.2 * scale, 0);
-  b.flag(faction, x, y + 1.5 * scale, 0, 5.2 * scale, 3.3 * scale, Math.PI - 0.5);
-  for (const head of [heads.fore, heads.mizzen].filter(Boolean)) pennant(b, faction, head[0], head[1] - 0.3, 6 * scale);
-  b.flag(faction, staff[0] + 0.15, staff[1] - 1.5 * scale, 0, 4.4 * scale, 2.9 * scale, Math.PI - 0.35);
-}
 
 /** Point de la coque touché depuis `from`, un peu à côté s'il y a un jour entre deux planches. */
 function probe(hull, [x, y, z], direction) {
@@ -238,10 +77,11 @@ function sized(b, [x, y, z], turn, size, draw) {
 const outward = (side) => (-side * Math.PI) / 2;
 
 /** Canons sur affût le long du bord. Rend leurs places. */
-function addDeckGuns(b, deck, { deckGuns: [from, to] }, size) {
+function addDeckGuns(b, deck, { deckGuns }, size) {
   const guns = [];
+  if (!deckGuns) return guns;
   for (const side of [-1, 1]) {
-    for (const [x, y, z] of deck.railPoints(side, 2.7, [from, to])) {
+    for (const [x, y, z] of deck.railPoints(side, 2.7, deckGuns)) {
       const inside = z + side * (deck.rail([x, y, z], side) - 0.95 * size);
       sized(b, [x, y, inside], outward(side), 1.7 * size, () => cannon(b, 0, 0, 0));
       guns.push({ side, x, y, z: inside });
@@ -335,7 +175,7 @@ function markPosts(b, deck, plan, guns) {
     if (astern) post('lookout', astern, outward(side));
   }
   // Les gabiers vont et viennent le long des basses vergues.
-  for (const [a, c] of [plan.yards.main, plan.yards.fore]) {
+  for (const [a, c] of [plan.yards?.main, plan.yards?.fore].filter(Boolean)) {
     for (const span of [[0.12, 0.42], [0.58, 0.88]]) {
       for (const share of span) {
         const place = a.map((value, k) => value + (c[k] - value) * share);
@@ -345,80 +185,88 @@ function markPosts(b, deck, plan, guns) {
   }
 }
 
-/** Pièces de la pinasse réunies dans une seule image : [x, y, taille] en pixels. */
-const PINNACE_SHEET = [4096, 2048];
-const PINNACE_CELLS = {
-  hull: [0, 0, 2048], aft: [2048, 0, 1024], details: [3072, 0, 1024], deck: [2048, 1024, 1024], interior: [3072, 1024, 1024],
-};
-const pinnaceRegion = (part) => {
-  const [x, y, size] = PINNACE_CELLS[part];
-  return [x / PINNACE_SHEET[0], y / PINNACE_SHEET[1], size / PINNACE_SHEET[0], size / PINNACE_SHEET[1]];
-};
-
-/** Pièces d'un type de navire, et sa coque allégée. */
-async function loadHull(plan) {
-  const parts = await loadShip(plan.source);
-  await readySimplifier();
-  const isPinnace = plan.image === 'pinnace';
-  const names = isPinnace ? Object.keys(PINNACE_CELLS) : ['hull'];
-  const hull = toGeometry(names.map((name) => ({
-    part: lighten(parts[name], plan.share), region: isPinnace ? pinnaceRegion(name) : WHOLE,
-  })));
-  return { parts, hull };
+/** Coque seule d'un navire, à sa place dans le modèle exporté. */
+export async function hullOf(name) {
+  const { hull } = await loadHull(SHIPS[name]);
+  return hull.applyMatrix4(placeOf(SHIPS[name]));
 }
 
-/** Des cotes du navire d'origine à celles du modèle exporté. */
-function placeOf({ size: [stern, bow], stretch: [tall, wide] = [1, 1], middle, water }) {
-  const scale = LENGTH / (bow - stern);
-  return new THREE.Matrix4().makeScale(scale, scale * tall, scale * wide)
-    .multiply(new THREE.Matrix4().makeTranslation(-middle, -water, 0));
-}
-
-/** Coque seule d'un type de navire, à sa place dans le modèle exporté. */
-export async function hullOf(type) {
-  const { hull } = await loadHull(PLANS[type]);
-  return hull.applyMatrix4(placeOf(PLANS[type]));
-}
-
-/** Tout ce qu'on pose sur la coque nue. Rend le pont où marche l'équipage. */
-function furnish(b, hull, masts, plan) {
+/** Tout ce qu'on pose sur la coque nue. `masts` : ceux du modèle d'origine. Rend le pont où marche l'équipage. */
+function furnish(b, hull, masts, plan, rail) {
   const size = plan.scale;
   const height = 2.3 * size;
-  const [floor, solid] = [new Solid([hull.geometry]), new Solid([hull.geometry, masts])];
-  const bare = new Deck(floor, solid, plan, height, [], plan.crew);
+  const [floor, solid] = [new Solid([hull.geometry]), new Solid([hull.geometry, ...masts])];
+  // Pieds des mâts gréés à la main, puis ce que le navire a en propre.
+  const fixed = (plan.masts ?? []).map(([[x, y], [a, c]]) => [x + ((a - x) * 2) / (c - y), 0, 0.5]);
+  fixed.push(...plan.fit?.(b, rail, (...place) => floor.floor(...place)) ?? []);
+  const bare = new Deck(floor, solid, plan, height, fixed, plan.crew);
   const guns = addDeckGuns(b, bare, plan, size);
   const [x, z] = plan.helm;
   const wheel = [x + 0.75 * size, z];
   sized(b, [wheel[0], floor.floor(...wheel), z], 0, 1.7 * size, () => helmWheel(b, 0, 0, 0));
-  const taken = [[...wheel, 0.35 * size], ...guns.map((gun) => [gun.x, gun.z, 0.45 * size])];
+  const taken = [...fixed, [...wheel, 0.35 * size], ...guns.map((gun) => [gun.x, gun.z, 0.45 * size])];
   taken.push(...addGear(b, bare, plan, 1.6 * size, [plan.helm, ...taken]));
   addAnchors(b, hull, plan, 1.6 * size);
   addLanterns(b, floor, plan, size);
   const deck = new Deck(floor, solid, plan, height, taken, bare.points.map(([a, , c]) => [a, c]));
   markPosts(b, deck, plan, guns);
+  markFittings(b, plan, floor);
   return deck;
 }
 
-async function ship(type, faction) {
-  const plan = PLANS[type];
-  const { parts, hull } = await loadHull(plan);
-  // La voile latine est établie : on retire celle qui était serrée.
-  const rigging = keepPieces(parts.rigging, (piece) => (
-    !(piece.columns[0] > 0.3 && piece.box.max.x - piece.box.min.x > 5) && (plan.isKept?.(piece) ?? true)));
-  const ropes = toGeometry([{
-    part: lighten(thicken(rigging, (column) => column < ROPE_COLUMN, plan.rope), plan.ropeShare), region: WHOLE,
-  }]);
+/** Repères que le jeu lit par leur nom : voiles renforcées, caisses et fanion de l'explorateur. */
+function markFittings(b, plan, floor) {
+  for (const [x, y] of plan.stormJib) b.mark('jib', x, y, 0);
+  const [x, z] = plan.hold;
+  b.mark('hold', x, floor.floor(x, z), z);
+  const [front, top] = plan.heads.fore ?? plan.heads.main;
+  b.mark('explorer', front + 1, top * 0.68, 0);
+}
 
+/** Mâts et cordages du modèle d'origine : sans la voile latine, qui était serrée, ni ce que le plan écarte. */
+function riggingOf({ rigging }, plan) {
+  if (plan.hasOwnRig) return null;
+  return reshape(keepPieces(rigging, (piece) => (
+    !(piece.columns[0] > 0.3 && piece.box.max.x - piece.box.min.x > 5) && (plan.isKept?.(piece) ?? true))), plan);
+}
+
+/** Le gréement suit la coque : vergues et têtes de mât se donnent sur le navire d'origine. */
+function followHull(plan) {
+  if (!plan.sheer && !plan.raise) return plan;
+  const move = mover(plan);
+  const lifted = (values) => Object.fromEntries(Object.entries(values).map(([name, value]) => (
+    [name, Array.isArray(value[0]) ? value.map(move) : move([...value, 0]).slice(0, 2)])));
+  return plan.hasOwnRig ? plan : { ...plan, yards: lifted(plan.yards), heads: lifted(plan.heads) };
+}
+
+async function ship(source) {
+  const { parts, hull } = await loadHull(source);
+  const plan = followHull(source);
+  const rigging = riggingOf(parts, plan);
   const b = new Builder();
   const solid = new THREE.Mesh(hull, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
-  addSails(b, faction, plan);
-  addFlags(b, faction, plan);
+  const sides = new Solid([hull]);
+  const rail = (x, side) => {
+    const [reach, y] = brim(sides, [x, side * 12], [0, 0, -side], 11);
+    return [side * (12 - reach), y];
+  };
+  addSquareSails(b, FIRST_COLUMN, plan);
+  addLateen(b, FIRST_COLUMN, plan);
+  plan.draw?.(b, FIRST_COLUMN, rail);
+  addFlags(b, FIRST_COLUMN, plan);
   addGuns(b, solid, plan, plan.gun ?? 1);
-  const deck = furnish(b, solid, toGeometry([{
-    part: keepPieces(parts.rigging, (piece) => piece.columns[0] > ROPE_COLUMN && (plan.isKept?.(piece) ?? true)), region: WHOLE,
-  }]), plan);
+  const masts = rigging ? [toGeometry([{
+    part: keepPieces(rigging, (piece) => piece.columns[0] > ROPE_COLUMN), region: WHOLE,
+  }])] : [];
+  const deck = furnish(b, solid, masts, plan, rail);
   const model = b.build();
-  for (const [name, geometry] of [[`${plan.image}_${faction}`, hull], [`${plan.image}_rigging`, ropes]]) {
+  const meshes = [[plan.paint ?? plan.image, hull]];
+  if (rigging) {
+    meshes.push([`${plan.image}_rigging`, toGeometry([{
+      part: lighten(thicken(rigging, (column) => column < ROPE_COLUMN, plan.rope), plan.ropeShare), region: WHOLE,
+    }])]);
+  }
+  for (const [name, geometry] of meshes) {
     const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ name }));
     mesh.name = name;
     model.add(mesh);
@@ -440,7 +288,7 @@ async function ship(type, faction) {
 }
 
 export const ships = Object.fromEntries(
-  Object.entries(SHIPS).map(([name, [type, faction]]) => [name, () => ship(type, faction)]),
+  Object.entries(SHIPS).map(([name, plan]) => [name, () => ship(plan)]),
 );
 
 /** Images des navires, fabriquées avec leurs modèles. */

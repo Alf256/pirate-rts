@@ -31,7 +31,7 @@ func test_the_stage_follows_the_progress() -> void:
 
 func test_every_site_changes_at_each_of_its_four_stages() -> void:
 	var scenes: Array[PackedScene] = []
-	scenes.assign(FactionModels.SLIPS.values())
+	scenes.assign(ShipModels.SLIPS.values())
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
 			for copy: int in Balance.new().building_limit(building):
@@ -41,7 +41,7 @@ func test_every_site_changes_at_each_of_its_four_stages() -> void:
 		var seen: Array[Array] = []
 		# Les cales reçoivent la coque puis les mâts du vrai navire, et n'ont que les
 		# étais à changer ensuite.
-		var count: int = 2 if scene in FactionModels.SLIPS.values() else ConstructionStage.COUNT
+		var count: int = 2 if scene in ShipModels.SLIPS.values() else ConstructionStage.COUNT
 		for stage: int in range(1, count + 1):
 			ConstructionStage.show_layers(model, stage)
 			seen.append(_shown_layers(model))
