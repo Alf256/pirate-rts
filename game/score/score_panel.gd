@@ -59,9 +59,16 @@ func show_event(event: MatchEvent) -> void:
 				else "Plus aucun navire : un navire de secours arrive d'Europe"
 			)
 		FlagshipSystem.LOST:
-			show_notice("Ton navire amiral est perdu : ramène son radeau dans un de tes ports")
+			show_notice("Ton navire amiral est perdu : ramène son radeau dans un de tes ports%s" % (
+				", puis reviens à son épave" if event.data["has_wreck"] else ""
+			))
 		FlagshipSystem.REBUILT:
-			show_notice("Ton navire amiral est reconstruit")
+			show_notice(
+				"Ton navire amiral est reconstruit : ses améliorations t'attendent à son épave"
+				if _view.wrecks.has(_view.player_id) else "Ton navire amiral est reconstruit"
+			)
+		WreckSystem.RECOVERED:
+			show_notice("Ton navire amiral a retrouvé ses améliorations")
 		FoundingSystem.REFUSED, PortCaptureSystem.REFUSED:
 			show_notice(event.data["reason"] as String)
 		PortCaptureSystem.CAPTURED:

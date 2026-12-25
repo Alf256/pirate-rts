@@ -17,11 +17,12 @@ static func rebuild_order(ship_id: int) -> Order:
 	return Order.create(REBUILD, [ship_id])
 
 
-## À la place d'un naufrage ou d'une prise. La cargaison, les soldats à bord et les
-## modules sont perdus ; le nom, l'expérience et l'explorateur restent.
+## À la place d'un naufrage ou d'une prise. La cargaison et les soldats à bord sont
+## perdus, les modules restent dans l'épave ; le nom, l'expérience et l'explorateur restent.
 static func become_raft(state: Match, ship: Ship) -> void:
 	for unit: Soldiers in state.soldiers_aboard(ship.id):
 		state.soldiers.erase(unit.id)
+	WreckSystem.leave(state, ship)
 	ship.is_raft = true
 	ship.rebuild_progress = 0.0
 	ship.is_rebuild_paid = false
@@ -35,7 +36,9 @@ static func become_raft(state: Match, ship: Ship) -> void:
 	ship.ability_left = 0.0
 	ship.cancel_orders()
 	ship.stop_charging()
-	state.emit_event(MatchEvent.create(LOST), [ship.owner_id])
+	state.emit_event(MatchEvent.create(LOST, {
+		"has_wreck": state.wrecks.has(ship.owner_id),
+	}), [ship.owner_id])
 
 
 func order_types() -> Array[StringName]:
