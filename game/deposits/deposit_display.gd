@@ -38,6 +38,13 @@ func show_view(view: PlayerView) -> void:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
 
 
+## Poste de travail et direction du regard des colons qui récoltent ici, ou rien si
+## ce n'est pas un gisement.
+func work_spot(place: Vector2) -> PackedVector2Array:
+	var deposit: Deposit = _deposit_at(place)
+	return PackedVector2Array() if deposit == null else _nodes[deposit].work_spot()
+
+
 ## 0 : aucun port sélectionné.
 func show_selected(port_id: int) -> void:
 	var in_range: Array[Deposit] = []

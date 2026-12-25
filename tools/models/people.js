@@ -197,17 +197,141 @@ export function person(b, faction, index, { isSimple = false, tool = null, isWom
   if (hasLoad) at(b, LIMB.load, () => load(b, index % 2));
 }
 
+/** Outils des colons, dans l'ordre de `people.gdshader` : un seul se voit à la fois. */
+const FIRST_TOOL = 6;
+/** Charges, dans l'ordre de `Goods` : or, épices, fourrures, rhum, bois, nourriture, pierre. */
+const FIRST_LOAD = 12;
+/** Main droite, bras au repos. */
+const HAND = [0.125, SHOULDER - 0.28, 0.165];
+
+/** Outil tenu en main : le manche part vers +Y, penché de `turn` bras au repos. */
+const held = (b, turn, draw) => b.tilted(HAND, [0, 0, turn], draw);
+
+const KIT = [
+  // Hache : le tranchant vers la gauche, pour frapper le tronc de côté.
+  (b) => held(b, -2.4, () => {
+    b.box('planks', [0.032, 0.54, 0.032], 0, 0.15, 0);
+    b.box('iron', [0.045, 0.085, 0.07], 0, 0.38, 0);
+    b.box('steel', [0.024, 0.13, 0.12], 0, 0.38, -0.085);
+    b.box('pale', [0.012, 0.17, 0.02], 0, 0.38, -0.15);
+  }),
+  (b) => held(b, -2.4, () => {
+    b.box('planks', [0.034, 0.56, 0.034], 0, 0.15, 0);
+    b.box('iron', [0.07, 0.06, 0.05], 0, 0.42, 0);
+    for (const side of [-1, 1]) {
+      b.box('steel', [0.17, 0.042, 0.036], side * 0.095, 0.405, 0, 0, 0, side * -0.25);
+      b.box('steel', [0.09, 0.026, 0.026], side * 0.2, 0.37, 0, 0, 0, side * -0.5);
+    }
+  }),
+  // Faux : la lame à plat, au ras du sol une fois le bras avancé.
+  (b) => held(b, -2.9, () => {
+    b.beam('planks', [0, -0.36, 0], [0, 0.6, 0], 0.032);
+    b.beam('planks', [0, 0.02, 0], [0.09, 0.02, 0], 0.028);
+    const point = (share) => [0.02, 0.6 - 0.12 * share * share, -0.56 * share];
+    for (let i = 0; i < 5; i++) b.beam('steel', point(i / 5), point((i + 1.1) / 5), 0.014, 0.085 - i * 0.014);
+  }),
+  // Panier au bras gauche.
+  (b) => {
+    b.cylinder('straw', [0.13, 0.095, 0.13, 10], 0.24, 0.5, -0.12);
+    b.add('strawBand', new THREE.TorusGeometry(0.115, 0.012, 5, 10, Math.PI), 0.24, 0.565, -0.12);
+    b.add('strawBand', new THREE.TorusGeometry(0.128, 0.012, 4, 10), 0.24, 0.565, -0.12, Math.PI / 2);
+    [['redCloth', 0.03, 0.03], ['terracotta', -0.05, 0.02], ['gold', 0.0, -0.055], ['leaf', 0.055, -0.04], ['redCloth', -0.03, -0.03]]
+      .forEach(([tile, x, z]) => b.add(tile, new THREE.IcosahedronGeometry(0.045, 0), 0.24 + x, 0.565, -0.12 + z));
+  },
+  // Fusil de chasse, déjà en joue.
+  (b) => {
+    b.beam('darkPlanks', [0.03, 0.72, 0.09], [0.2, 0.775, 0.09], 0.036, 0.075);
+    b.beam('planks', [0.18, 0.775, 0.09], [0.85, 0.785, 0.09], 0.036, 0.042);
+    b.beam('iron', [0.24, 0.81, 0.09], [1.05, 0.81, 0.09], 0.028);
+    b.box('gold', [0.02, 0.055, 0.045], 0.6, 0.795, 0.09);
+    b.box('steel', [0.03, 0.06, 0.014], 0.25, 0.835, 0.112, 0, 0, 0.5);
+  },
+  (b) => held(b, -2.1, () => {
+    b.box('planks', [0.03, 0.36, 0.03], 0, 0.08, 0);
+    b.box('iron', [0.15, 0.08, 0.075], 0, 0.27, 0);
+  }),
+];
+
+const straps = (b) => {
+  for (const side of [-1, 1]) b.beam('leather', [-0.1, 0.8, side * 0.08], [0.085, 0.72, side * 0.075], 0.022, 0.012);
+};
+
+/** Ce que les colons rapportent sur le dos, par numéro de `Goods`. */
+const LOADS = {
+  0: (b) => {
+    b.box('darkPlanks', [0.2, 0.22, 0.32], -0.21, 0.62, 0);
+    for (const z of [-0.11, 0.11]) b.box('iron', [0.21, 0.23, 0.026], -0.21, 0.62, z);
+    [[0, 0, 0.075], [0.03, 0.1, 0.06], [-0.03, -0.1, 0.06], [0.04, -0.04, 0.055], [-0.05, 0.05, 0.05]]
+      .forEach(([x, z, size]) => b.add('gold', new THREE.IcosahedronGeometry(size, 0), -0.21 + x, 0.755, z));
+  },
+  1: (b) => {
+    b.cylinder('straw', [0.16, 0.11, 0.34, 10], -0.24, 0.66, 0);
+    for (const y of [0.56, 0.7, 0.82]) b.add('strawBand', new THREE.TorusGeometry(0.128 + (y - 0.56) * 0.12, 0.012, 4, 10), -0.24, y, 0, Math.PI / 2);
+    ['redCloth', 'terracotta', 'gold', 'redCloth', 'leaf', 'terracotta', 'redCloth'].forEach((tile, i) => {
+      const reach = i ? 0.095 : 0;
+      b.add(tile, new THREE.IcosahedronGeometry(0.06, 0), -0.24 + Math.cos(i * 1.047) * reach, i ? 0.85 : 0.88, Math.sin(i * 1.047) * reach);
+    });
+  },
+  2: (b) => {
+    // Pile de peaux souples, d'où pendent pattes et queues.
+    [['brownCloth', 0.56, 0.24], ['terracotta', 0.66, 0.22], ['bone', 0.755, 0.2], ['leather', 0.84, 0.17]].forEach(([tile, y, size], i) => {
+      b.add(tile, new THREE.IcosahedronGeometry(size, 1).scale(0.62, 0.3, 1), -0.23, y, 0, 0, i % 2 ? 0.25 : -0.2);
+      const side = i % 2 ? 1 : -1;
+      b.add(tile, new THREE.IcosahedronGeometry(0.045, 1).scale(0.8, 2.6, 0.9), -0.33, y - 0.09, side * 0.1);
+      b.add(tile, new THREE.IcosahedronGeometry(0.036, 0).scale(0.8, 2.2, 0.9), -0.25, y - 0.07, side * -size * 0.95);
+    });
+    b.add('bone', new THREE.IcosahedronGeometry(0.036, 0), -0.335, 0.45, 0.1);
+    for (const z of [-0.08, 0.08]) b.box('rope', [0.3, 0.38, 0.016], -0.23, 0.7, z);
+  },
+  4: (b) => {
+    [[-0.17, 0.6], [-0.29, 0.6], [-0.17, 0.72], [-0.29, 0.72], [-0.23, 0.82]].forEach(([x, y], i) => {
+      const length = 0.62 + (i % 3) * 0.05;
+      b.cylinder('brownCloth', [0.063, 0.063, length, 8], x, y, 0, Math.PI / 2);
+      b.cylinder('straw', [0.05, 0.05, length + 0.008, 8], x, y, 0, Math.PI / 2);
+    });
+    for (const z of [-0.16, 0.16]) b.box('rope', [0.27, 0.3, 0.02], -0.23, 0.69, z);
+  },
+  5: (b) => {
+    // Gerbe de blé, épis en haut.
+    b.cylinder('straw', [0.07, 0.12, 0.36, 9], -0.22, 0.58, 0);
+    b.cylinder('straw', [0.17, 0.07, 0.2, 9], -0.22, 0.85, 0);
+    b.cylinder('strawBand', [0.082, 0.085, 0.045, 9], -0.22, 0.755, 0);
+    for (let i = 0; i < 9; i++) {
+      const [x, z] = [Math.cos(i * 0.698) * 0.13, Math.sin(i * 0.698) * 0.13];
+      b.add('gold', new THREE.IcosahedronGeometry(0.036, 0).scale(0.8, 2, 0.8), -0.22 + x, 0.98, z, z * 2, 0, -x * 2);
+    }
+  },
+  6: (b) => {
+    b.box('planks', [0.24, 0.03, 0.4], -0.23, 0.5, 0);
+    for (const z of [-0.15, 0.15]) b.box('planks', [0.03, 0.42, 0.035], -0.115, 0.69, z);
+    b.box('stone', [0.2, 0.17, 0.2], -0.23, 0.6, -0.1, 0, 0.1);
+    b.box('paleStone', [0.19, 0.15, 0.17], -0.23, 0.59, 0.1, 0, -0.15);
+    b.box('paleStone', [0.18, 0.15, 0.24], -0.22, 0.755, 0, 0, 0.25);
+  },
+};
+
+/** Tous les outils et toutes les charges : le shader montre ceux du moment. */
+function equipment(b) {
+  b.firstHidden = FIRST_TOOL;
+  KIT.forEach((draw, index) => at(b, FIRST_TOOL + index, () => draw(b)));
+  Object.entries(LOADS).forEach(([goods, draw]) => at(b, FIRST_LOAD + Number(goods), () => {
+    draw(b);
+    straps(b);
+  }));
+}
+
 /** Hauteur d'un colon dans son modèle, avant l'échelle commune du jeu. */
 export const HEIGHT = 2.9;
 /** Place des quatre colons d'un groupe, en unités de leur modèle. */
 const PLACES = [[1.15, -0.95], [0.75, 1.1], [-0.95, -0.7], [-1.2, 0.95]];
-const ROLES = [{ tool: 'axe' }, { tool: 'pick' }, { tool: 'basket', isWoman: true }, { tool: 'hammer' }];
+const ROLES = [{}, {}, { isWoman: true }, {}];
 
 function settlers(faction) {
   const group = new THREE.Group();
   ROLES.forEach((role, index) => {
     const b = new Builder(11 + index);
-    person(b, faction, index, role);
+    person(b, faction, index, { ...role, hasLoad: false });
+    equipment(b);
     b.parts = { people: b.parts.atlas };
     const model = b.build(HEIGHT);
     const [mesh] = model.children;
