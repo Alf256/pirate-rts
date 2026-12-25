@@ -40,7 +40,10 @@ func test_a_click_on_the_port_opens_the_menu_and_a_click_elsewhere_closes_it() -
 	var port: Vector2 = _camera.unproject_position(MapSpace.to_scene(PORT_PLACE))
 	assert_float(_menu.wheel_rect().get_center().distance_to(port)).is_less(60.0)
 	# Entre deux boutons, le clic reste dans le menu.
-	_push(_menu.wheel_rect().get_center() + Vector2.UP.rotated(0.35) * ActionRing.RADIUS)
+	var centers: Array = _menu.get_node("%PortActions/%Actions").get_children().map(
+		func(button: ActionButton) -> Vector2: return button.get_global_rect().get_center()
+	)
+	_push(centers[0].lerp(centers[1], 0.5))
 	assert_bool(_menu.visible).is_true()
 	_push(_menu.wheel_rect().position + Vector2.ONE * 4.0)
 	assert_bool(_menu.visible).is_false()
