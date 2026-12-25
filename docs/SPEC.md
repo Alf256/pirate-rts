@@ -189,9 +189,12 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Tempêtes
 
-- 2 tempêtes à la fois, de rayon 60, traversent la carte tout droit. Tout navire pris dedans va deux fois moins vite.
-- Une tempête se dissipe après 90 secondes ou en sortant de la carte. Une autre se forme aussitôt ailleurs, en mer et jamais sur un port. Elle peut ensuite passer sur un port.
-- Tous les joueurs voient les tempêtes, même à travers le brouillard de guerre. Un cercle d'écume marque le bord exact de la zone. Les nuages s'ouvrent au milieu, s'effacent quand on zoome et s'écartent devant les navires que le joueur voit. Ils ne trahissent jamais un navire caché. Les éclairs sont du décor.
+- Le temps alterne entre calme et gros temps. Un calme sans aucune tempête dure de 20 à 45 secondes. Un gros temps amène 1 ou 2 tempêtes, la seconde jusqu'à 40 secondes après la première.
+- Une tempête vit 120 secondes : elle se **forme** pendant 30 secondes, garde sa **force** pendant 54, puis se **dissipe** en 36. Sa taille et le ralentissement suivent sa force, de 0 à 1. À pleine force, son contour va jusqu'à 75 unités de son centre et tout navire pris dedans va deux fois moins vite. À la naissance, elle a 30 % de cette taille et ne ralentit pas encore. Sous deux tempêtes, seule la plus forte compte.
+- Son contour n'est pas un cercle : il change sans cesse, et son creux le plus profond arrive à la moitié du rayon. L'hôte envoie ce contour : la zone dessinée est celle qui ralentit.
+- Elle avance de 4 unités par seconde et sa route s'infléchit. L'hôte calcule tout : elle est la même pour tous.
+- Elle naît en mer, jamais sur un port, mais peut ensuite passer dessus. Au bord de la carte, elle se dissipe au lieu de disparaître d'un coup.
+- Tous les joueurs voient les tempêtes, même à travers le brouillard de guerre. La mer démontée marque la zone, et devient plus visible avec la force. Les nuages s'ouvrent au milieu, s'effacent quand on zoome et s'écartent devant les navires que le joueur voit. Ils ne trahissent jamais un navire caché. Les éclairs sont du décor.
 
 ### Déconnexion
 

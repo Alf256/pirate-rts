@@ -9,6 +9,7 @@ signal destination_chosen(point: Vector2)
 const BORDER_WIDTH: float = 2.0
 const BORDER_COLOR: Color = Color("c79a4b")
 const CAMERA_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
+const STORM_POINTS: int = 32
 const STORM_COLOR: Color = Color(0.75, 0.8, 0.86, 0.4)
 const OWN_COLOR: Color = Color.WHITE
 const ENEMY_COLOR: Color = Color("e5483b")
@@ -102,7 +103,9 @@ func _draw() -> void:
 func _draw_view() -> void:
 	draw_set_transform_matrix(_from_map)
 	for storm: Storm in _view.storms.values():
-		draw_circle(storm.position, storm.radius, STORM_COLOR)
+		draw_colored_polygon(
+			storm.outline(STORM_POINTS), Color(STORM_COLOR, STORM_COLOR.a * storm.strength)
+		)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	for port: Port in _view.ports.values():
 		var square: Rect2 = _square(port.position, PORT_SIZE)

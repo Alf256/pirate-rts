@@ -44,6 +44,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
+| Force d'une tempête | `strength` | De 0 à 1 : elle fixe la taille et le ralentissement |
+| Contour d'une tempête | `lobes`, `reach`, `outline` | Forme exacte de la zone, qui change avec le temps |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de canons d'un flanc |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
