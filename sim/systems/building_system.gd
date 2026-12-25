@@ -85,6 +85,7 @@ static func work(state: Match, settlers: Settlers, delta: float) -> bool:
 	if not settlers.walk_to(site, state.balance.settlers_speed * delta):
 		return false
 	settlers.is_working = true
+	settlers.work_goods = Goods.NONE
 	settlers.work_place = settlers.building_place
 	settlers.building_time_left = maxf(settlers.building_time_left - delta, 0.0)
 	return settlers.building_time_left <= TIME_MARGIN

@@ -172,6 +172,8 @@ export class Builder {
     // Membre animé auquel appartiennent les pièces suivantes (voir people.js).
     this.limb = 0;
     this.top = Infinity;
+    // À partir de ce membre, les pièces ne font pas d'ombre : elles sont souvent cachées.
+    this.firstHidden = Infinity;
     this.marks = [];
     this.routes = 0;
   }
@@ -393,7 +395,7 @@ export class Builder {
     const model = new THREE.Group();
     const solids = Object.entries(this.parts)
       .filter(([name]) => name !== 'cloth').flatMap(([, geometries]) => geometries);
-    if (solids.length) bakeOcclusion(solids, solids);
+    if (solids.length) bakeOcclusion(solids.filter((piece) => (piece.userData.limb ?? 0) < this.firstHidden), solids);
     for (const [name, geometries] of Object.entries(this.parts)) {
       const merged = mergeGeometries(geometries).scale(scale, scale, scale);
       const held = merged.attributes.uv1;

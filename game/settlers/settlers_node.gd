@@ -1,7 +1,23 @@
 class_name SettlersNode
 extends Node3D
 ## Quatre colons aux couleurs de leur civilisation, qui marchent, portent leur
-## récolte et travaillent ensemble. `people.gdshader` bouge leurs bras et leurs jambes.
+## récolte et font ensemble le geste de leur tâche. `people.gdshader` bouge leurs
+## membres et montre l'outil et la charge du moment.
+
+## Gestes, dans l'ordre du shader.
+enum Task { AXE, PICK, SCYTHE, BASKET, GUN, HAMMER }
+
+## Geste de chaque ressource. Tout ce qui se bâtit se fait au marteau.
+const TASKS: Dictionary[int, Task] = {
+	Goods.WOOD: Task.AXE,
+	Goods.STONE: Task.PICK,
+	Goods.GOLD: Task.PICK,
+	Goods.FOOD: Task.SCYTHE,
+	Goods.SPICES: Task.BASKET,
+	Goods.FURS: Task.GUN,
+}
+## Au travail, ils se mettent côte à côte pour ne pas se gêner, en unités du modèle.
+const WORK_GAP: float = 2.0
 
 ## Part de l'écart avec l'hôte rattrapée en une seconde.
 const CATCH_UP: float = 5.0
@@ -18,11 +34,15 @@ var _target: Vector3
 var _goods := GoodsIcon.new(8.0, 5.0)
 var _time: float = 0.0
 var _is_working: bool = false
+var _task: Task = Task.HAMMER
+var _carried: int = Goods.NONE
 var _work_yaw: float = 0.0
 ## Allures du modèle, de 0 à 1.
 var _walk: float = 0.0
 var _work: float = 0.0
 var _meshes: Array[Node] = []
+## Place de chacun dans le groupe en marche.
+var _places: Array[Vector3] = []
 
 @onready var _figures: Node3D = $Figures
 
@@ -38,6 +58,8 @@ func set_faction(faction: int) -> void:
 	var model: Node3D = FactionModels.create(FactionModels.SETTLERS[faction])
 	_figures.add_child(model)
 	_meshes = model.find_children("*", "MeshInstance3D", true, false)
+	for mesh: MeshInstance3D in _meshes:
+		_places.append(mesh.position)
 
 
 ## Au port, ils sont à l'intérieur des bâtiments.
@@ -47,16 +69,21 @@ func show_state(place: Vector3, carried: int, is_home: bool) -> void:
 	_goods.show_goods(carried)
 	_figures.visible = not is_home
 	_is_working = false
+	_carried = carried
 	_set_all(&"carry", float(carried != Goods.NONE))
+	_set_all(&"cargo", carried)
 
 
-## Ils récoltent, abattent ou bâtissent, tournés vers leur ouvrage.
-func show_work(place: Vector3, direction: Vector2) -> void:
+## Ils récoltent `goods`, ou bâtissent si c'est NONE, tournés vers leur ouvrage.
+func show_work(place: Vector3, direction: Vector2, goods: int = Goods.NONE) -> void:
 	_target = place
 	_goods.hide()
 	_figures.show()
 	_is_working = true
 	_work_yaw = MapSpace.to_yaw(direction.angle()) if direction != Vector2.ZERO else _figures.rotation.y
+	_carried = Goods.NONE
+	_task = TASKS.get(goods, Task.HAMMER)
+	_set_all(&"task", _task)
 	_set_all(&"carry", 0.0)
 
 
@@ -67,6 +94,16 @@ func is_outside() -> bool:
 
 func is_working() -> bool:
 	return _is_working
+
+
+## Geste en cours. N'a de sens que s'ils travaillent.
+func task() -> Task:
+	return _task
+
+
+## Ressource sur leur dos, ou NONE.
+func carried() -> int:
+	return _carried
 
 
 func _process(delta: float) -> void:
@@ -86,6 +123,8 @@ func _process(delta: float) -> void:
 	_set_all(&"walk", _walk)
 	_set_all(&"work", _work)
 	for index: int in _meshes.size():
+		var line := Vector3(0.0, 0.0, (index - (_meshes.size() - 1) * 0.5) * WORK_GAP)
+		(_meshes[index] as MeshInstance3D).position = _places[index].lerp(line, _work)
 		(_meshes[index] as MeshInstance3D).set_instance_shader_parameter(
 			&"phase", _time * STEPS_PER_SECOND * PI + index * PHASE_GAP
 		)
@@ -95,6 +134,7 @@ func _turn(yaw: float, delta: float) -> void:
 	_figures.rotation.y = lerp_angle(_figures.rotation.y, yaw, minf(TURN_SPEED * delta, 1.0))
 
 
-func _set_all(parameter: StringName, value: float) -> void:
+## `value` : un entier doit rester un entier, le shader ne le convertit pas.
+func _set_all(parameter: StringName, value: Variant) -> void:
 	for mesh: MeshInstance3D in _meshes:
 		mesh.set_instance_shader_parameter(parameter, value)

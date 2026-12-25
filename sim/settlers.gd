@@ -36,6 +36,9 @@ var trees: PackedInt32Array = []
 ## Au travail sur place, tournés vers `work_place`. Visible par tous.
 var is_working: bool = false
 var work_place: Vector2
+## Ressource qu'ils sont en train de récolter, ou NONE s'ils bâtissent. Visible par
+## tous, comme leur geste.
+var work_goods: int = Goods.NONE
 
 # Reste chez l'hôte :
 ## Là où le joueur veut abattre des arbres, d'abord autour du port.
@@ -96,6 +99,7 @@ func follow_trip(home: Vector2) -> void:
 		position = _stops[stop]
 		work_place = _works[stop]
 		is_working = true
+		work_goods = trip_goods
 	else:
 		carried = trip_goods
 		position = home if _walk_back == 0.0 else home.lerp(_stops[-1], time_left / _walk_back)
@@ -137,6 +141,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"id": id, "owner_id": owner_id, "port_id": port_id,
 		"position": position, "carried": carried,
 		"is_working": is_working, "work_place": work_place,
+		"work_goods": work_goods if is_working else Goods.NONE,
 	}
 	if for_owner:
 		data["experience"] = experience
@@ -164,6 +169,7 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.carried = data["carried"]
 	settlers.is_working = data["is_working"]
 	settlers.work_place = data["work_place"]
+	settlers.work_goods = data["work_goods"]
 	settlers.experience = data.get("experience", 0)
 	settlers.level = data.get("level", 1)
 	settlers.goods = data.get("goods", Goods.NONE)

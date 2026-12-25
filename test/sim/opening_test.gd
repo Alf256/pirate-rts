@@ -47,8 +47,11 @@ func test_settlers_build_the_field_then_harvest_it() -> void:
 	_simulation.advance(_walk(FIELD) + _balance.opening_time - 2.0)
 	assert_bool(_unit(FRENCH_ID).is_working).is_true()
 	assert_vector(_unit(FRENCH_ID).work_place).is_equal(FIELD)
+	# Ils bâtissent encore, ils ne récoltent pas.
+	assert_int(_unit(FRENCH_ID).work_goods).is_equal(Goods.NONE)
 	assert_array(_port(FRENCH_ID).opened).is_empty()
 	_simulation.advance(4.0)
+	assert_int(_unit(FRENCH_ID).work_goods).is_equal(Goods.FOOD)
 	assert_array(_port(FRENCH_ID).opened).contains_exactly([Goods.FOOD])
 	assert_int(_unit(FRENCH_ID).trip_goods).is_equal(Goods.FOOD)
 	_simulation.advance(_balance.harvest_time)
