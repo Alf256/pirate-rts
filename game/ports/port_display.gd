@@ -75,6 +75,12 @@ func show_selected(selected_id: int) -> void:
 		_nodes[port_id].show_selected(port_id == selected_id)
 
 
+## Port dont le menu est ouvert, ou 0.
+func show_opened(opened_id: int) -> void:
+	for port_id: int in _own_ids:
+		_nodes[port_id].show_signs(port_id != opened_id)
+
+
 func node_for(port_id: int) -> PortNode:
 	return _nodes.get(port_id)
 

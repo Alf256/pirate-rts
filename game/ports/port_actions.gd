@@ -1,5 +1,5 @@
 class_name PortActions
-extends VBoxContainer
+extends Control
 ## Ce que peut faire le port sélectionné : construire un navire, et confier à
 ## l'unité de colons choisie un bâtiment, dont le joueur désigne ensuite la place,
 ## ou l'amélioration d'un bâtiment ou du port.
@@ -28,7 +28,7 @@ var _view: PlayerView
 var _port_id: int = 0
 var _builder_id: int = 0
 
-@onready var _actions: ActionGrid = %Actions
+@onready var _actions: ActionRing = %Actions
 @onready var _status: Label = %Status
 @onready var _progress: ProgressBar = %Progress
 

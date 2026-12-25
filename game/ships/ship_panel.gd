@@ -22,13 +22,13 @@ var _selected: Array[int] = []
 @onready var _hull_text: Label = %HullText
 @onready var _hold: GoodsCounts = %Hold
 @onready var _hold_text: Label = %HoldText
-@onready var _actions: ActionGrid = %Actions
+@onready var _repair: ActionButton = %Repair
 @onready var _cards: HFlowContainer = %Cards
 
 
 func _ready() -> void:
 	_name_editor.order_given.connect(order_given.emit)
-	_actions.order_given.connect(order_given.emit)
+	_repair.chosen.connect(order_given.emit)
 
 
 func set_selected(ship_ids: Array[int]) -> void:
@@ -75,7 +75,7 @@ func _show_details(ship: Ship) -> void:
 	if ship.has_explorer:
 		lines.append("Explorateur à bord")
 	_hold_text.text = "  ·  ".join(lines)
-	_actions.show_actions([_repair_action(ship)])
+	_repair.show_action(_repair_action(ship))
 
 
 ## Le prix est celui d'une remise à neuf, mais il se paie au fur et à mesure.

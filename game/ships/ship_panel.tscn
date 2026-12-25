@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/ships/ship_panel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_name_editor.tscn" id="2"]
 [ext_resource type="Script" path="res://game/control_bar/goods_counts.gd" id="3"]
-[ext_resource type="Script" path="res://game/control_bar/action_grid.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/control_bar/action_button.tscn" id="4"]
 
 [node name="ShipPanel" type="MarginContainer"]
 visible = false
@@ -77,11 +77,10 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 
-[node name="Actions" type="GridContainer" parent="Details"]
+[node name="Repair" parent="Details" instance=ExtResource("4")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-script = ExtResource("4")
 
 [node name="Cards" type="HFlowContainer" parent="."]
 unique_name_in_owner = true
