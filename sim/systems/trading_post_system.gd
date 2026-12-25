@@ -131,7 +131,7 @@ func _offer(state: Match, port: Port) -> void:
 ## La prochaine commande se fait attendre.
 func _close(state: Match, port: Port) -> void:
 	port.commission = null
-	port.commission_wait = state.balance.commission_delay
+	port.commission_wait = state.balance.commission_delay_of(port.owner_id)
 
 
 func _send_trader(state: Match, port: Port) -> Ship:
@@ -165,7 +165,7 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 func _reward(state: Match, ship: Ship) -> void:
 	var points: int = state.balance.commission_points + state.balance.commission_extra_points * (
 		ship.hold.size() - state.balance.commission_smallest
-	)
+	) + state.balance.skill_bonus(ship.owner_id, &"points")
 	state.add_score(ship.owner_id, points)
 	state.emit_event(MatchEvent.create(
 		SHIPPED, {"position": ship.position, "points": points}

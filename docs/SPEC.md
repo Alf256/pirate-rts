@@ -43,6 +43,27 @@ Peu de navires, mais précieux : le port sert à les soutenir. On commence avec 
 
 Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au quai, au nouveau port, au navire abordé.
 
+### Spécialité et compétences
+
+- Chaque joueur choisit une spécialité : militaire, navale ou économique. Le choix est définitif, mais peut attendre : sans lui, on joue normalement.
+- Une compétence s'achète avec des points de compétence (PC). Chacun commence avec 1 PC, et les quêtes en donnent d'autres. Une partie d'essai en donne 10 au départ, de quoi remplir un arbre.
+- Chaque arbre a huit compétences sur trois étages. Il en faut une du premier pour ouvrir le deuxième, et deux du deuxième pour ouvrir le troisième. Elles coûtent 1, 1 puis 2 PC.
+
+| Étage | Militaire | Navale | Économique |
+| --- | --- | --- | --- |
+| 1 | Marche forcée : soldats 15 % plus rapides | Bon vent : navires 8 % plus rapides | Bonnes récoltes : récolte 15 % plus rapide |
+| 1 | Solde : renforts 40 % plus rapides | Charpentiers : 1 bois répare 75 points de coque au lieu de 50 | Entrepôts pleins : 1 place de plus par ressource dans chaque port |
+| 1 | Remparts : bâtiments 25 % plus solides | Cales sèches : navires construits 25 % plus vite | Bonnes routes : porteurs 40 % plus rapides |
+| 2 | Tir groupé : tirs des soldats 15 % plus forts | Canonniers : tirs large et long rechargés 15 % plus vite | Ateliers : recettes 25 % plus rapides |
+| 2 | Vétérans : une recrue commence au moins au niveau 2 | Chêne massif : 15 % de coque en plus | Négoce : la commande suivante arrive deux fois plus tôt |
+| 2 | Siège : un port se prend 40 % plus vite | Manœuvre : la capacité revient deux fois plus tôt | Contremaîtres : chantiers des colons 30 % plus rapides |
+| 3 | Grande armée : une unité de soldats de plus | Amirauté : un navire de plus, à tous les paliers | Colonie prospère : une unité de colons de plus par port |
+| 3 | Élite : unités spéciales dès la caserne de niveau 1 | Longue-vue : navires voient 30 % plus loin | Compagnie des Indes : 10 points de plus par export, commande ou abordage |
+
+- L'effet est immédiat et vaut pour tout ce que le joueur possède, même acquis ensuite. Ce qu'il perd suit les compétences de son nouveau joueur.
+- Une coque ou un bâtiment renforcés gardent la même part de dégâts.
+- Les adversaires ne reçoivent ni la spécialité, ni les PC, ni les compétences. La coque et les dégâts d'un bâtiment leur arrivent sans le bonus, pour ne pas le trahir.
+
 ### Ports
 
 - Un port ne produit rien seul : ses colons remplissent son stock.

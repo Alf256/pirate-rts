@@ -139,20 +139,21 @@ func _walk(balance: Balance, porters: Porters, delta: float) -> void:
 	if porters.road.is_empty():
 		return
 	var length: float = length_of(porters.road)
+	var pace: float = balance.porters_speed * balance.skill_factor(porters.owner_id, &"porters_speed")
 	match porters.step:
 		Porters.Step.HOME:
 			if porters.is_supplying() and not porters.is_fleeing():
 				porters.step = Porters.Step.OUT
 				porters.carried = porters.cargo.keys()[0]
 		Porters.Step.OUT:
-			porters.walked = minf(porters.walked + balance.porters_speed * delta, length)
+			porters.walked = minf(porters.walked + pace * delta, length)
 			if porters.walked == length:
 				porters.is_delivered = true
 				porters.carried = Goods.NONE
 				porters.step = Porters.Step.BACK
 		Porters.Step.BACK:
 			var speed: float = (
-				balance.settlers_flee_speed if porters.is_fleeing() else balance.porters_speed
+				balance.settlers_flee_speed if porters.is_fleeing() else pace
 			)
 			porters.walked = clampf(porters.walked - speed * delta, 0.0, length)
 			if porters.walked == 0.0:

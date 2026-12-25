@@ -95,7 +95,9 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 
 
 func _capture(state: Match, ship: Ship, target: Ship) -> void:
-	var points: int = state.balance.boarding_points
+	var points: int = (
+		state.balance.boarding_points + state.balance.skill_bonus(ship.owner_id, &"points")
+	)
 	if target.has_cargo:
 		points += state.balance.stolen_cargo_points * target.hold.size()
 	if target.is_rescue:
