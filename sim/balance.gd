@@ -29,14 +29,13 @@ const TRIAL_CLEARING: float = 25.0
 
 # Partie
 var is_trial: bool = false
-var target_score: int = 1000
+var target_score: int = 2000
 var tiers: Array[Tier] = [
-	Tier.new(0, 1, 2),
-	Tier.new(50, 2, 2),
-	Tier.new(200, 3, 3),
-	Tier.new(400, 3, 4),
-	Tier.new(600, 4, 5),
-	Tier.new(800, 4, 6),
+	Tier.new(0, 3, 2),
+	Tier.new(200, 4, 3),
+	Tier.new(400, 4, 4),
+	Tier.new(600, 5, 5),
+	Tier.new(800, 6, 6),
 ]
 
 # Jour et nuit
@@ -194,6 +193,9 @@ var hideout_free_recruits: Array[int] = [1, 2, 3]  # Repère après le niveau 1
 ## que le navire marchand passe à quai.
 var commission_smallest: int = 2
 var commission_largest: int = 4
+## Pour la plus petite commande, puis pour chaque cargaison de plus.
+var commission_points: int = 50
+var commission_extra_points: int = 10  # Repère
 var commission_delay: float = 60.0
 var trader_quay_time: float = 12.0  # Repère
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
@@ -252,6 +254,7 @@ var port_cannon_soldiers_hit: float = 0.3  # Repère
 
 var port_founding_time: float = 10.0
 var port_founding_range: float = 20.0  # Repère
+var port_founding_points: int = 50
 var port_loading_range: float = 20.0  # Repère
 var harvest_range: float = 90.0  # Repère : gisements qu'un port peut exploiter
 var port_vision: float = 170.0  # Repère

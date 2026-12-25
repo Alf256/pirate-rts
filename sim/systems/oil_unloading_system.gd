@@ -85,7 +85,9 @@ func _sell(state: Match, ship: Ship) -> void:
 		ship.gain_experience(state.balance)
 		points += state.balance.smuggled_oil_points
 	state.add_score(ship.owner_id, points)
-	state.emit_event(MatchEvent.create(SOLD, {"points": points}), [ship.owner_id])
+	state.emit_event(MatchEvent.create(
+		SOLD, {"position": ship.position, "points": points}
+	), [ship.owner_id])
 
 
 func _is_smuggled(state: Match, port: Port, goods: int) -> bool:

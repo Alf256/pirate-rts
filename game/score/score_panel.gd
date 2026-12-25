@@ -79,6 +79,12 @@ func show_event(event: MatchEvent) -> void:
 			])
 		WhalingSystem.ESCAPED:
 			show_notice("La baleine s'est échappée : elle reparaîtra ailleurs, plus expérimentée")
+		FoundingSystem.FOUNDED:
+			show_notice("Port fondé : +%d points" % event.data["points"])
+		VoyageSystem.EXPORTED:
+			show_notice("Cargaison partie pour l'Europe : +%d points" % event.data["points"])
+		TradingPostSystem.SHIPPED:
+			show_notice("Commande de la métropole expédiée : +%d points" % event.data["points"])
 		OilUnloadingSystem.SOLD:
 			show_notice("Huile vendue en contrebande : +%d points" % event.data["points"])
 		WreckSystem.RECOVERED:

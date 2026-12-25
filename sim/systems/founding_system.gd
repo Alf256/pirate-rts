@@ -4,6 +4,8 @@ extends GameSystem
 ## y fonde un port. S'il s'éloigne ou coule, l'emplacement redevient libre.
 
 const FOUND: StringName = &"found_port"
+## Envoyé au fondateur, avec les points gagnés.
+const FOUNDED: StringName = &"port_founded"
 ## Envoyé au joueur dont le navire arrive alors que sa limite est atteinte.
 const REFUSED: StringName = &"founding_refused"
 
@@ -92,6 +94,11 @@ func _work(state: Match, ship: Ship, site: PortSite, delta: float) -> void:
 		state.add_port(ship.owner_id, site.position)
 		ship.has_explorer = false
 		ship.cancel_orders()
+		var points: int = state.balance.port_founding_points
+		state.add_score(ship.owner_id, points)
+		state.emit_event(MatchEvent.create(
+			FOUNDED, {"position": site.position, "points": points}
+		), [ship.owner_id])
 
 
 func _is_still_founding(state: Match, site: PortSite) -> bool:

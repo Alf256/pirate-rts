@@ -13,7 +13,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 ### Départ et victoire
 
 - Chaque joueur a un port, un navire et un explorateur à bord de ce navire.
-- Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
+- Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 2 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
 - L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, retour des porteurs, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
@@ -22,23 +22,26 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 | Score | Navires max | Ports max |
 | --- | --- | --- |
-| 0 | 1 | 2 |
-| 50 | 2 | 2 |
-| 200 | 3 | 3 |
-| 400 | 3 | 4 |
-| 600 | 4 | 5 |
-| 800 | 4 | 6 |
+| 0 | 3 | 2 |
+| 200 | 4 | 3 |
+| 400 | 4 | 4 |
+| 600 | 5 | 5 |
+| 800 | 6 | 6 |
 
-Peu de navires, mais précieux : le port sert à les soutenir. Le premier export ou le premier abordage ouvre la deuxième place.
+Peu de navires, mais précieux : le port sert à les soutenir. On commence avec un seul, et trois places.
 
 ### Points
 
 | Action | Points |
 | --- | --- |
 | Cargaison exportée (marchands) | 50 |
+| Commande de la métropole expédiée (marchands) | 50, et 10 par cargaison au-delà de la deuxième |
+| Port fondé | 50 |
 | Navire abordé (pirates) | 50 |
 | Cargaison à bord du navire abordé (pirates) | 50 de plus |
 | Navire coulé | 0 |
+
+Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au quai, au nouveau port, au navire abordé.
 
 ### Ports
 
@@ -251,7 +254,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que les ports du joueur peuvent déjà fournir, jamais de l'or.
 - Accepter met ces cargaisons de côté aussitôt, prises dans tous les ports du joueur, celui du comptoir d'abord. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
 - Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus. Il en apporte 2 et 3 de plus avec un comptoir de niveau 2 et 3.
-- À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. Une commande ne rapporte aucun point : c'est l'or, exporté ensuite, qui en rapporte. La suivante arrive 60 secondes après.
+- À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. La commande rapporte ses points quand il quitte le quai chargé, même s'il est coulé ensuite ; coulé à quai, il n'en rapporte aucun. L'or, exporté ensuite, en rapporte aussi. La suivante arrive 60 secondes après.
 - Personne ne lui donne d'ordre. Il ne compte pas dans la flotte, ne remplace pas un navire de secours et voyage même si son joueur est absent. Il a la coque et les canons d'un galion et se défend seul.
 - Les adversaires le voient à portée de vue seulement, avec ce qu'il porte. Ils ne savent rien de la commande.
 - Il s'attaque et s'aborde comme un autre navire : 50 points, et 50 par cargaison à bord. C'est ainsi que les pirates profitent de ce commerce.

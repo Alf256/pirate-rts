@@ -49,7 +49,12 @@ func show_event(event: MatchEvent) -> void:
 				event.data["ship_class"] as int
 			))
 		BoardingSystem.CAPTURED:
-			add_child(CaptureEffect.create(
+			add_child(PointsEffect.create(
+				event.data["position"] as Vector2, event.data["points"] as int, "Abordé !"
+			))
+		FoundingSystem.FOUNDED, TradingPostSystem.SHIPPED, VoyageSystem.EXPORTED, \
+		OilUnloadingSystem.SOLD:
+			add_child(PointsEffect.create(
 				event.data["position"] as Vector2, event.data["points"] as int
 			))
 
