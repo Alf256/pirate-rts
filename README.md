@@ -1,3 +1,5 @@
+<img src="assets/icon.png" alt="Blaireau pirate, emblème du jeu" width="160" align="right">
+
 # Les Frères de la Côte
 
 ![Navire pirate et navire français devant un port des Caraïbes](docs/style/reference.jpg)
