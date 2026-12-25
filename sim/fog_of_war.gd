@@ -5,16 +5,21 @@ extends RefCounted
 
 
 ## Vrai si un navire, un port ou des soldats du joueur voient ce point de la carte.
-static func sees(state: Match, player_id: int, point: Vector2) -> bool:
+## `beyond` s'ajoute à la portée de chacun.
+static func sees(state: Match, player_id: int, point: Vector2, beyond: float = 0.0) -> bool:
 	for ship: Ship in state.ships.values():
-		if ship.owner_id == player_id and _within(ship.position, point, state.balance.ship_vision):
+		if ship.owner_id == player_id and (
+			_within(ship.position, point, state.balance.ship_vision + beyond)
+		):
 			return true
 	for port: Port in state.ports.values():
-		if port.owner_id == player_id and _within(port.position, point, state.balance.port_vision):
+		if port.owner_id == player_id and (
+			_within(port.position, point, state.balance.port_vision + beyond)
+		):
 			return true
 	for unit: Soldiers in state.soldiers.values():
 		if unit.owner_id == player_id and not unit.is_aboard() and (
-			_within(unit.position, point, state.balance.soldiers_vision)
+			_within(unit.position, point, state.balance.soldiers_vision + beyond)
 		):
 			return true
 	return false
@@ -22,6 +27,20 @@ static func sees(state: Match, player_id: int, point: Vector2) -> bool:
 
 static func sees_ship(state: Match, player_id: int, ship: Ship) -> bool:
 	return ship.owner_id == player_id or sees(state, player_id, ship.position)
+
+
+## Son souffle se voit un peu plus loin qu'elle. Harponnée, elle fuit son chasseur :
+## seuls ceux qui le voient la voient aussi, sinon elle dirait où il est. Sous l'eau,
+## seul celui qui la poursuit la suit encore.
+static func sees_whale(state: Match, player_id: int, whale: Whale) -> bool:
+	if not sees(state, player_id, whale.position, state.balance.whale_blow_distance):
+		return false
+	var hunter: Ship = state.ships.get(whale.hunter_id)
+	if hunter != null:
+		return sees_ship(state, player_id, hunter)
+	return not whale.is_under or state.ships.values().any(func(ship: Ship) -> bool:
+		return ship.owner_id == player_id and ship.hunt_target_id == whale.id
+	)
 
 
 ## À bord, ils se voient avec leur navire, et personne ne les voit en Europe.

@@ -25,6 +25,8 @@ static func create_all() -> Array[GameSystem]:
 		AttackSystem.new(),
 		BoardingSystem.new(),
 		LoadingSystem.new(),
+		WhalingSystem.new(),
+		OilUnloadingSystem.new(),
 		StormSystem.new(),
 		WindSystem.new(),
 		MovementSystem.new(),

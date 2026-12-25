@@ -1,11 +1,10 @@
 class_name Wildlife
 extends Node3D
 ## Peuple la carte : troupeaux des gisements de gibier, mouettes et poissons des côtes,
-## aras des forêts, baleines et dauphins au large. De la partie, il ne lit que ce que le
+## aras des forêts, dauphins au large. De la partie, il ne lit que ce que le
 ## joueur voit : gibier restant, arbres abattus et soldats.
 
 const COASTS_PER_ISLAND: int = 2
-const WHALES: int = 6
 const DOLPHIN_PODS: int = 8
 const SHOALS: int = 18
 ## Le grand large commence à cette distance des côtes.
@@ -55,19 +54,13 @@ func show_wildlife(map: SeaMap, ground: Callable, felled: Dictionary[int, bool])
 				flock.scale = Vector3.ONE * ModelScale.GULL
 				flock.take_off()
 	var pods: Array[Vector2] = _sea_places(
-		map, random, WHALES + DOLPHIN_PODS, OPEN_SEA, INF, POD_SPACING
+		map, random, DOLPHIN_PODS, OPEN_SEA, INF, POD_SPACING
 	)
-	for index: int in pods.size():
-		if index < WHALES:
-			var whale := Whale.new()
-			_place(whale, pods[index])
-			whale.scale = Vector3.ONE * ModelScale.WHALE
-			whale.dive()
-		else:
-			var pod := Pod.new()
-			_place(pod, pods[index])
-			pod.scale = Vector3.ONE * ModelScale.DOLPHIN
-			pod.dive()
+	for place: Vector2 in pods:
+		var pod := Pod.new()
+		_place(pod, place)
+		pod.scale = Vector3.ONE * ModelScale.DOLPHIN
+		pod.dive()
 	for place: Vector2 in _sea_places(
 		map, random, SHOALS, SHOAL_NEAREST, SHOAL_FARTHEST, SHOAL_SPACING
 	):

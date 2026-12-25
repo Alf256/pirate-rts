@@ -1,6 +1,6 @@
 class_name ScorePanel
 extends VBoxContainer
-## Barre du haut : les neuf ressources sur une ligne, les navires et les ports du
+## Barre du haut : les dix ressources sur une ligne, les navires et les ports du
 ## joueur, puis les scores de tous.
 ## Affiche dessous les annonces et les refus d'ordres.
 
@@ -67,6 +67,14 @@ func show_event(event: MatchEvent) -> void:
 				"Ton navire amiral est reconstruit : ses améliorations t'attendent à son épave"
 				if _view.wrecks.has(_view.player_id) else "Ton navire amiral est reconstruit"
 			)
+		WhalingSystem.CAUGHT:
+			show_notice("Baleine prise : %d cargaison%s d'huile à bord" % [
+				event.data["count"], "s" if event.data["count"] > 1 else ""
+			])
+		WhalingSystem.ESCAPED:
+			show_notice("La baleine s'est échappée")
+		OilUnloadingSystem.SOLD:
+			show_notice("Huile vendue en contrebande : +%d points" % event.data["points"])
 		WreckSystem.RECOVERED:
 			show_notice("Ton navire amiral a retrouvé ses améliorations")
 		FoundingSystem.REFUSED, PortCaptureSystem.REFUSED:

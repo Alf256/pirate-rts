@@ -26,6 +26,9 @@ var wind := Wind.new()
 var barrels: Dictionary[int, PowderBarrel] = {}
 ## Épaves des navires amiraux, par identifiant de leur propriétaire.
 var wrecks: Dictionary[int, Wreck] = {}
+var whales: Dictionary[int, Whale] = {}
+## Baleines à naître, et dans combien de secondes.
+var whales_due: PackedFloat32Array = []
 ## Traces laissées par les navires, de la plus ancienne à la plus récente.
 var wake_trails: Array[WakeTrail] = []
 ## Tirs longs en vol.

@@ -14,7 +14,7 @@ const ROLES: Dictionary[int, String] = {
 	ShipClass.FRIGATE: "Rapide, vire bien et tire loin : elle chasse et choisit ses combats",
 	ShipClass.GALLEON: "Solide et lent, pour le commerce",
 	ShipClass.SHIP_OF_THE_LINE: "La plus grosse coque et les plus gros tirs, mais très lent",
-	ShipClass.WHALER: "Le seul qui chassera la baleine. Peu armé",
+	ShipClass.WHALER: "Le seul qui chasse la baleine. Peu armé",
 }
 
 
