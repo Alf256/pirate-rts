@@ -142,6 +142,22 @@ var port_cannon_reload_time: float = 5.0  # Repère
 var ship_length: float = 8.4
 var ship_beam: float = 2.8
 var max_hull: float = 100.0
+## Ce qui distingue chaque type : voir `ShipStats`.
+var ship_stats: Dictionary[int, ShipStats] = {
+	ShipType.FRIGATE: ShipStats.create({
+		&"turn_rate": 1.35, &"long_shot_range": 1.2, &"long_shot_speed": 1.15,
+		&"ability_effect": 4.0, &"ability_time": 3.0, &"ability_reload_time": 20.0,
+	}),
+	ShipType.GALLEON: ShipStats.create({
+		&"hull": 1.2, &"speed": 0.8, &"turn_rate": 0.75, &"wide_shot_reload": 1.6, &"holds": 2,
+		&"ability_effect": 0.5, &"ability_time": 5.0, &"ability_reload_time": 30.0,
+	}),
+	ShipType.BRIG: ShipStats.create({
+		&"hull": 0.8, &"speed": 1.15, &"turn_rate": 1.1, &"wide_shot_reload": 0.8,
+		&"boarding_time": 0.35,
+		&"ability_effect": 1.5, &"ability_time": 5.0, &"ability_reload_time": 25.0,
+	}),
+}  # Repère
 var ship_speed: float = 16.0  # Repère : 1 400 à 1 700 unités jusqu'à l'Europe
 var ship_turn_rate: float = 0.8  # Repère, en radians par seconde
 var ship_arrival_radius: float = 3.0  # Repère
@@ -226,6 +242,22 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 	for threshold: int in thresholds:
 		level += int(experience >= threshold)
 	return level
+
+
+func max_hull_of(type: int) -> float:
+	return max_hull * ship_stats[type].hull
+
+
+func wide_shot_reload_time_of(type: int) -> float:
+	return wide_shot_reload_time * ship_stats[type].wide_shot_reload
+
+
+func long_shot_max_range_of(type: int) -> float:
+	return long_shot_max_range * ship_stats[type].long_shot_range
+
+
+func boarding_time_of(type: int) -> float:
+	return boarding_time * ship_stats[type].boarding_time
 
 
 func building_cost(building: int) -> Dictionary[int, int]:

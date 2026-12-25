@@ -2,12 +2,11 @@
 
 Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf les navires, les forts, les pontons, les objets des quais, les falaises, les rochers, une partie des plantes et la boussole de l'accueil. Ils viennent de [Poly Haven](https://polyhaven.com), libres de droits ([CC0](https://polyhaven.com/license)) : aucune licence à suivre.
 
-| Civilisation | Modèle d'origine |
+| Navire | Modèle d'origine |
 |---|---|
-| Anglais | [Ship Pinnace](https://polyhaven.com/a/ship_pinnace) |
-| Français | [Dutch Ship Large 02](https://polyhaven.com/a/dutch_ship_large_02) |
-| Espagnols | [Dutch Ship Large 01](https://polyhaven.com/a/dutch_ship_large_01) |
-| Pirates | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) |
+| Frégate (Français, Anglais) | [Ship Pinnace](https://polyhaven.com/a/ship_pinnace) |
+| Galion (Espagnols) | [Dutch Ship Large 01](https://polyhaven.com/a/dutch_ship_large_01) |
+| Brigantin (Pirates) | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) |
 
 Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran pour le gréement de la pinasse.
 
@@ -33,7 +32,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | Boussole | [Seadogs Compass](https://polyhaven.com/a/seadogs_compass) | Benny Weimer |
 
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
-- **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `ships.js` y pose voiles, pavillons, canons et marins. `ship.gdshader` repeint les moulures rouges d'origine aux couleurs de chaque civilisation.
+- **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `ships.js` en étire la coque selon le type et y pose voiles, pavillons, canons et marins. `ship.gdshader` repeint les moulures rouges d'origine aux couleurs de chaque civilisation.
 - **Forts, pontons et objets des quais** (`fort.jpg`, `goods.jpg` et leurs reliefs) : `scans.js` allège les modèles d'origine et range leurs images dans deux images communes. Les matériaux `fort_*.tres` donnent à chaque civilisation sa couleur de pierre.
 - **Textures des ports et des étoffes** (`assets/models/atlas.jpg`, son relief `atlas_normal.jpg`, et `cloth.png`) : dessinées par `textures.js`, refaites à chaque `npm run build`. Tous les modèles partagent ces images ; `FactionModels` leur donne les matériaux `.tres` du même nom.
 - **Matières des modèles** (`assets/models/surface_detail.webp`) : `python3 tools/models/detail_textures.py`. Dix grains répétables, posés par-dessus les images d'origine des modèles : bois, calcaire, crépi, terre cuite, lin, métal, chanvre, feuille, cuir, fourrure. Rouge et vert portent le relief, bleu la rugosité, alpha la patine. `surface_detail.gdshaderinc` choisit le grain.

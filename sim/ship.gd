@@ -11,11 +11,21 @@ var position: Vector2
 ## Cap en radians : 0 vers +X, sens positif de +X vers +Y.
 var heading: float = 0.0
 var hull: float
-## Ressource à bord, une valeur de `Goods`. Visible par tous.
-var cargo: int = Goods.NONE
+## Une valeur de `ShipType`, gardée même capturé. Visible par tous.
+var type: int = ShipType.FRIGATE
+## Ressources à bord, une par cargaison. Visibles par tous.
+var hold: Array[int] = []
+## La première cargaison. L'écrire remplace tout ce qui est à bord.
+var cargo: int:
+	get:
+		return Goods.NONE if hold.is_empty() else hold[0]
+	set(goods):
+		hold.clear()
+		if goods != Goods.NONE:
+			hold.append(goods)
 var has_cargo: bool:
 	get:
-		return cargo != Goods.NONE
+		return not hold.is_empty()
 ## Connue du propriétaire seul. Le niveau, à partir de 1, est visible par tous.
 var experience: int = 0
 var level: int = 1
@@ -53,6 +63,10 @@ var starboard_reload: float = 0.0
 var long_reload: float = 0.0
 ## Durée de la charge du tir long, ou `NOT_CHARGING`.
 var long_charge: float = NOT_CHARGING
+## Temps restant de la capacité, puis avant de pouvoir la reprendre. Tous voient
+## qu'elle est active ; le reste n'est connu que du propriétaire.
+var ability_left: float = 0.0
+var ability_reload: float = 0.0
 ## Heure du dernier ordre reçu. Connue de l'hôte seul.
 var last_order_time: float = -INF
 
@@ -75,10 +89,25 @@ func stop_charging() -> void:
 	long_charge = NOT_CHARGING
 
 
-## Le tir qui vide la coque désigne son auteur.
-func take_shot(damage: float, shooter_id: int) -> void:
+func is_ability_active() -> bool:
+	return ability_left > 0.0
+
+
+func has_room(balance: Balance) -> bool:
+	return hold.size() < balance.ship_stats[type].holds
+
+
+## Dégâts après l'effet de la capacité du galion.
+func damage_taken(balance: Balance, damage: float) -> float:
+	if type == ShipType.GALLEON and is_ability_active():
+		return damage * balance.ship_stats[type].ability_effect
+	return damage
+
+
+## Le tir qui vide la coque désigne son auteur. 0 : un port, qui n'y gagne rien.
+func take_shot(balance: Balance, damage: float, shooter_id: int) -> void:
 	var was_afloat: bool = hull > 0.0
-	hull -= damage
+	hull -= damage_taken(balance, damage)
 	if was_afloat and hull <= 0.0:
 		sunk_by_id = shooter_id
 
@@ -114,7 +143,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"position": position,
 		"heading": heading,
 		"hull": hull,
-		"cargo": cargo,
+		"type": type,
+		"hold": PackedInt64Array(hold),
+		"ability_left": ability_left if for_owner else signf(ability_left),
 		"level": level,
 		"has_explorer": has_explorer,
 		"boarding_progress": boarding_progress,
@@ -128,6 +159,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["starboard_reload"] = starboard_reload
 		data["long_reload"] = long_reload
 		data["long_charge"] = long_charge
+		data["ability_reload"] = ability_reload
 	if for_owner and has_destination:
 		data["destination"] = destination
 	if for_owner and attack_target_id != 0:
@@ -150,7 +182,10 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.position = data["position"]
 	ship.heading = data["heading"]
 	ship.hull = data["hull"]
-	ship.cargo = data["cargo"]
+	ship.type = data["type"]
+	ship.hold.assign(Array(data["hold"] as PackedInt64Array))
+	ship.ability_left = data["ability_left"]
+	ship.ability_reload = data.get("ability_reload", 0.0)
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
 	ship.larboard_reload = data.get("larboard_reload", 0.0)

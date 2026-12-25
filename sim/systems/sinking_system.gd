@@ -17,6 +17,7 @@ func tick(state: Match, _delta: float) -> void:
 			"ship_id": ship.id,
 			"owner_id": ship.owner_id,
 			"faction": state.players[ship.owner_id].faction,
+			"type": ship.type,
 			"position": ship.position,
 			"heading": ship.heading,
 		}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))

@@ -10,7 +10,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.same_ships()
 	_balance.starting_wood = 0
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_create(Vector2(600, 0))

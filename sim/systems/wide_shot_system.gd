@@ -65,9 +65,9 @@ func _is_ready(ship: Ship, to_larboard: bool) -> bool:
 
 func _fire(state: Match, ship: Ship, to_larboard: bool) -> void:
 	if to_larboard:
-		ship.larboard_reload = state.balance.wide_shot_reload_time
+		ship.larboard_reload = state.balance.wide_shot_reload_time_of(ship.type)
 	else:
-		ship.starboard_reload = state.balance.wide_shot_reload_time
+		ship.starboard_reload = state.balance.wide_shot_reload_time_of(ship.type)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"ship_id": ship.id,
 		"from": ship.position,
@@ -75,7 +75,7 @@ func _fire(state: Match, ship: Ship, to_larboard: bool) -> void:
 		"range": state.balance.wide_shot_range,
 	}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
 	for target: Ship in _targets(state, ship, to_larboard):
-		target.take_shot(state.balance.wide_shot_damage, ship.id)
+		target.take_shot(state.balance, state.balance.wide_shot_damage, ship.id)
 		state.emit_event(MatchEvent.create(HIT, {
 			"ship_id": ship.id,
 			"target_id": target.id,
