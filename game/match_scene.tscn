@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://game/soldiers/soldiers_selection.gd" id="soldiers_selection"]
 [ext_resource type="Script" path="res://game/ports/building_placement.gd" id="building_placement"]
 [ext_resource type="Script" path="res://game/combat/attack_alert.gd" id="attack_alert"]
+[ext_resource type="PackedScene" path="res://game/paint/paint_display.tscn" id="paint"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -110,6 +111,8 @@ script = ExtResource("11")
 
 [node name="StormDisplay" type="Node3D" parent="."]
 script = ExtResource("storms")
+
+[node name="PaintDisplay" parent="." instance=ExtResource("paint")]
 
 [node name="FogDisplay" parent="." instance=ExtResource("14")]
 

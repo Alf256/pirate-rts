@@ -86,6 +86,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
+| Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
 | Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, améliorations, stock, colons et raffinage |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |

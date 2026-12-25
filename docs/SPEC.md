@@ -396,6 +396,13 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Joueur invité : la partie continue, ses navires s'arrêtent et se défendent. Il peut revenir et reprendre sa civilisation.
 - Hôte : la partie s'arrête pour tous, avec un message clair.
 
+### Rendu peint
+
+- Les îles sont peintes à l'huile : couleurs en touches couchées le long des formes, relief du pinceau, lumière chaude. La mer garde ses couleurs et ses vagues, sous de longues touches ondulées.
+- Navires, bâtiments, colons, soldats et animaux restent nets, cernés d'un trait d'encre fin.
+- Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
+- L'écran de lancement a le même rendu.
+
 ### Écran de lancement
 
 - Pendant le chargement, l'emblème et le titre du jeu, à la place du logo de Godot.
