@@ -33,7 +33,7 @@ var boarding_ship_id: int = 0
 ## tout ce qui suit.
 var target_id: int = 0
 var target_position: Vector2
-## Vrai s'ils attendent des renforts près d'un port, ou s'y rendent.
+## Vrai s'ils attendent des renforts près d'une caserne, ou s'y rendent.
 var is_refilling: bool = false
 ## Vrai s'ils viennent de tirer.
 var is_fighting: bool = false

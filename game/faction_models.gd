@@ -65,6 +65,16 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.TAVERN: {
 		Faction.PIRATE: preload("res://assets/models/building_tavern_pirate.glb"),
 	},
+	# En attendant leurs modèles (#203), les casernes ont l'allure d'un manoir.
+	Building.MUSKETEERS_HALL: {
+		Faction.FRENCH: preload("res://assets/models/building_manor_french.glb"),
+	},
+	Building.PRESIDIO: {
+		Faction.SPANISH: preload("res://assets/models/building_manor_spanish.glb"),
+	},
+	Building.HIDEOUT: {
+		Faction.PIRATE: preload("res://assets/models/building_manor_pirate.glb"),
+	},
 }
 ## La première maison d'un port, puis la deuxième.
 const HOUSES: Dictionary[int, Array] = {
@@ -132,6 +142,15 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 	Building.TAVERN: {
 		Faction.PIRATE: preload("res://assets/models/site_tavern_pirate.glb"),
 	},
+	Building.MUSKETEERS_HALL: {
+		Faction.FRENCH: preload("res://assets/models/site_manor_french.glb"),
+	},
+	Building.PRESIDIO: {
+		Faction.SPANISH: preload("res://assets/models/site_manor_spanish.glb"),
+	},
+	Building.HIDEOUT: {
+		Faction.PIRATE: preload("res://assets/models/site_manor_pirate.glb"),
+	},
 }
 const HOUSE_SITES: Dictionary[int, Array] = {
 	Faction.ENGLISH: [
@@ -187,6 +206,11 @@ const UNIQUE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_landmark_2.glb"),
 	preload("res://assets/models/upgrade_landmark_3.glb"),
 ]
+## Les mêmes pour les maisons, et pour les casernes qui en ont le modèle.
+const HOUSE_UPGRADES: Array = [
+	preload("res://assets/models/upgrade_house_2.glb"),
+	preload("res://assets/models/upgrade_house_3.glb"),
+]
 ## Détails ajoutés au modèle au niveau 2, puis 3. `Building.NONE` : le port.
 const UPGRADES: Dictionary[int, Array] = {
 	Building.DISTILLERY: REFINERY_UPGRADES,
@@ -207,10 +231,10 @@ const UPGRADES: Dictionary[int, Array] = {
 		preload("res://assets/models/upgrade_tower_2.glb"),
 		preload("res://assets/models/upgrade_tower_3.glb"),
 	],
-	Building.HOUSE: [
-		preload("res://assets/models/upgrade_house_2.glb"),
-		preload("res://assets/models/upgrade_house_3.glb"),
-	],
+	Building.HOUSE: HOUSE_UPGRADES,
+	Building.MUSKETEERS_HALL: HOUSE_UPGRADES,
+	Building.PRESIDIO: HOUSE_UPGRADES,
+	Building.HIDEOUT: HOUSE_UPGRADES,
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
 		preload("res://assets/models/upgrade_port_3.glb"),
