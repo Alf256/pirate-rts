@@ -18,6 +18,8 @@ var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
 var storms: Dictionary[int, Storm] = {}
+## Traces laissées par les navires, de la plus ancienne à la plus récente.
+var wake_trails: Array[WakeTrail] = []
 ## Arbres abattus, par leur rang dans la forêt de la carte.
 var felled: Dictionary[int, bool] = {}
 ## Voyages en cours, par identifiant de navire.

@@ -99,6 +99,12 @@ var ship_coast_clearance: float = 7.0  # Repère : distance gardée avec les cô
 var formation_spacing: float = 14.0  # Repère : écart entre navires d'un groupe
 var loaded_speed_factor: float = 0.75
 var ship_vision: float = 90.0  # Repère
+## Trace d'un navire vide, puis d'un navire chargé : durée en secondes et largeur.
+var wake_empty_duration: float = 20.0
+var wake_loaded_duration: float = 60.0
+var wake_empty_width: float = 4.0  # Repère
+var wake_loaded_width: float = 8.0  # Repère
+var wake_piece_length: float = 10.0  # Repère
 var ship_name_max_length: int = 20
 
 # Expérience des ports : un point par cargaison produite, ou par navire construit
@@ -132,6 +138,14 @@ var storm_radius: float = 60.0  # Repère
 var storm_speed_factor: float = 0.5  # Repère
 var storm_speed: float = 4.0  # Repère : plus lente qu'un navire, qui peut l'éviter
 var storm_duration: float = 90.0  # Repère
+
+
+func wake_duration(is_wide: bool) -> float:
+	return wake_loaded_duration if is_wide else wake_empty_duration
+
+
+func wake_width(is_wide: bool) -> float:
+	return wake_loaded_width if is_wide else wake_empty_width
 
 
 static func trial() -> Balance:

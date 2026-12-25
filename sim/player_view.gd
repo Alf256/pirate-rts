@@ -13,6 +13,8 @@ var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
 ## Visibles par tous, même à travers le brouillard.
 var storms: Dictionary[int, Storm] = {}
+## Morceaux de sillage à portée de vue, sans dire quel navire les a laissés.
+var wake_trails: Array[WakeTrail] = []
 ## Navires du joueur en Europe. Il ne voit pas ceux des autres.
 var voyages: Dictionary[int, Voyage] = {}
 
@@ -40,6 +42,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			view.settlers[unit.id] = Settlers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
 	for storm: Storm in state.storms.values():
 		view.storms[storm.id] = Storm.from_dict(storm.to_dict())
+	for trail: WakeTrail in FogOfWar.seen_trails(state, p_player_id):
+		view.wake_trails.append(trail.copy())
 	for voyage: Voyage in state.voyages.values():
 		if voyage.ship.owner_id == p_player_id:
 			view.voyages[voyage.ship.id] = Voyage.from_dict(voyage.to_dict())
@@ -79,6 +83,7 @@ func to_dict() -> Dictionary:
 		"port_sites": port_sites_data,
 		"settlers": settlers_data,
 		"storms": storms_data,
+		"wake_trails": WakeTrail.pack(wake_trails),
 		"voyages": voyages_data,
 	}
 
@@ -107,6 +112,7 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for storm_data: Dictionary in data["storms"]:
 		var storm: Storm = Storm.from_dict(storm_data)
 		view.storms[storm.id] = storm
+	view.wake_trails = WakeTrail.unpack(data["wake_trails"] as PackedByteArray)
 	for voyage_data: Dictionary in data["voyages"]:
 		var voyage: Voyage = Voyage.from_dict(voyage_data)
 		view.voyages[voyage.ship.id] = voyage

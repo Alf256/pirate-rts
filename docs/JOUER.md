@@ -67,6 +67,7 @@ Sélectionne un navire ou un port : la **barre de commande** apparaît en bas à
 - Un navire resté près d'un de tes ports se répare. Le **cercle rouge** autour d'un port ennemi montre la portée de ses canons.
 - Si tu perds tous tes navires, un **navire de secours** arrive d'Europe et rejoint ton port. Personne ne peut l'attaquer avant son arrivée.
 - Un navire gagne de l'expérience en exportant, en coulant ou en abordant. Chaque **niveau** le rend plus rapide ; sélectionne-le pour voir ce qui lui manque.
+- Un navire laisse une **trace** sur l'eau : remonte-la dans le sens des V pour retrouver une proie cachée. Celle d'un navire chargé est plus large et dure plus longtemps. Une tempête l'efface.
 - **Clic droit** sur la mer : y aller. Sur ton port : choisir quoi charger. Le bois ne part pas en Europe, il sert à construire.
 - **Minimap**, en bas à droite : **clic gauche** pour regarder ailleurs, **clic droit** pour y envoyer les navires sélectionnés. Tes navires (ronds) et tes ports (carrés) sont cerclés de blanc, ceux des autres de rouge. Les petits points sont les gisements : or en jaune, rhum en orange, fourrures en blanc.
 - **Clic droit** sur un ennemi : l'attaquer. **Si tu joues les Pirates**, l'aborder : ton navire l'affaiblit au canon, puis le capture en restant 5 secondes à son contact.

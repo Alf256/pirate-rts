@@ -187,6 +187,13 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Les îles, gisements et emplacements de ports sont visibles dès le départ.
 - Les navires ennemis ne sont visibles qu'à portée de vue d'un navire ou d'un port allié.
 
+### Sillage
+
+- Un navire en route laisse une **trace** qu'on peut remonter pour le traquer. Vide, elle dure 20 secondes ; chargé, 60 secondes, et elle est deux fois plus large.
+- Des rides en V montrent le sens de la marche, et la trace pâlit en vieillissant.
+- Un joueur ne reçoit que les morceaux à portée de vue de ses navires et de ses ports. Ils ne disent ni quel navire les a laissés, ni à qui il est, ni où il se trouve maintenant.
+- Une tempête efface les traces qu'elle recouvre.
+
 ### Tempêtes
 
 - 2 tempêtes à la fois, de rayon 60, traversent la carte tout droit. Tout navire pris dedans va deux fois moins vite.

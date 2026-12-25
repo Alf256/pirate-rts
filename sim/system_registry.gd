@@ -17,6 +17,7 @@ static func create_all() -> Array[GameSystem]:
 		LoadingSystem.new(),
 		StormSystem.new(),
 		MovementSystem.new(),
+		WakeSystem.new(),
 		RepairSystem.new(),
 		BroadsideSystem.new(),
 		PortCannonSystem.new(),
