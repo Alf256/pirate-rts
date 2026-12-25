@@ -123,14 +123,14 @@ export class Plant {
   }
 
   /** Touffes plantées droites, en croix. */
-  tufts(tile, count, size, height, spread = 0.25) {
+  tufts(tile, count, size, height, spread = 0.25, sun = 1) {
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI + this.range(-0.2, 0.2);
       const right = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(size / 2);
       const foot = new THREE.Vector3(this.range(-spread, spread) * size, 0, this.range(-spread, spread) * size);
       const corner = (x, y) => ({
         at: foot.clone().addScaledVector(right, x).addScaledVector(UP, y * height),
-        normal: UP, uv: [(x + 1) / 2, 1 - y], sway: y, light: 0.5 + 0.5 * y,
+        normal: UP, uv: [(x + 1) / 2, 1 - y], sway: y, light: 0.5 + (sun - 0.5) * y,
       });
       this.grid(tile, [[corner(-1, 1), corner(1, 1)], [corner(-1, 0), corner(1, 0)]]);
     }
@@ -239,6 +239,53 @@ function palm(seed, height, lean) {
   });
 }
 
+/** Palmier royal : fût droit et clair, haut manchon vert, panache rond. */
+const palmRoyal = plant(14, (p) => {
+  const height = 2.15;
+  p.tube('palmBark', [[0, -0.1, 0], [0.02, height * 0.5, 0.01], [0, height, 0]], 0.1, 0.062, { steps: 6, sway: 0.25, repeat: 2 });
+  p.tube('bananaLeaf', [[0, height - 0.02, 0], [0, height + 0.17, 0], [0, height + 0.36, 0]], 0.066, 0.03, { steps: 2, sway: 0.3 });
+  const count = p.isFar ? 9 : 17;
+  for (let i = 0; i < count; i++) {
+    const level = i / count;
+    p.frond('royalFrond', [0, height + 0.3, 0], i * 2.4 + p.range(-0.15, 0.15), {
+      length: p.range(0.72, 0.88), width: p.isFar ? 0.42 : 0.32, rise: 1.25 - level * 1.15, drop: 0.95 + level * 0.25,
+      fold: 0.25, light: 1.1 - level * 0.3,
+    });
+  }
+});
+
+/** Trois cocotiers nés de la même souche, chacun penché de son côté. */
+const palmCluster = plant(15, (p) => {
+  for (const [angle, height, lean] of [[0.4, 1.6, 0.55], [2.6, 1.2, 0.6], [4.5, 0.85, 0.42]]) {
+    const [x, z] = [Math.cos(angle) * lean, Math.sin(angle) * lean];
+    const top = [x, height, z];
+    p.tube('palmBark', [[x * 0.12, -0.1, z * 0.12], [x * 0.35, height * 0.5, z * 0.35], top], 0.062, 0.04,
+      { sides: 5, steps: 4, sway: 0.35 });
+    const count = p.isFar ? 6 : 10;
+    for (let i = 0; i < count; i++) {
+      const isYoung = i % 3 === 0;
+      p.frond('palmFrond', top, (i / count) * Math.PI * 2 + angle + p.range(-0.2, 0.2), {
+        length: p.range(0.62, 0.8), width: p.isFar ? 0.36 : 0.26, rise: isYoung ? 0.85 : p.range(0.25, 0.5),
+        drop: isYoung ? 0.75 : p.range(0.8, 1.05), light: isYoung ? 1.05 : 0.9, steps: 4,
+      });
+    }
+  }
+});
+
+/** Latanier : tronc court et feuilles rondes en éventail. */
+const fanPalm = plant(16, (p) => {
+  const height = 0.95;
+  p.tube('palmBark', [[0, -0.1, 0], [0.05, height * 0.5, 0.02], [0.02, height, 0]], 0.085, 0.07, { sides: 6, steps: 3, sway: 0.2 });
+  const count = p.isFar ? 8 : 16;
+  for (let i = 0; i < count; i++) {
+    const level = i / count;
+    p.frond('fanLeaf', [0.02, height, 0], i * 2.4, {
+      length: p.range(0.78, 0.92), width: p.range(0.62, 0.72), rise: 1.35 - level * 1.35, drop: 0.55 + level * 0.3,
+      fold: 0.12, steps: 4, light: 1.12 - level * 0.35,
+    });
+  }
+});
+
 /** Géant de la forêt vierge : racines en contreforts, couronne étalée, lianes. */
 const kapok = plant(41, (p) => {
   p.tube('bark', [[0, -0.2, 0], [0.04, 1.2, 0.02], [0, 2.5, 0.05]], 0.17, 0.1, { sides: 7, sway: 0.15, repeat: 2 });
@@ -336,6 +383,41 @@ const agave = plant(59, (p) => p.tufts('succulent', 4, 0.42, 0.34, 0.03));
 const grass = plant(61, (p) => p.tufts('grass', 4, 0.3, 0.22, 0.4));
 const dryGrass = plant(67, (p) => p.tufts('dryGrass', 4, 0.36, 0.32, 0.4));
 
+/** Détails du sol, semés par ground_cover.gd autour de la caméra. */
+const herbs = plant(62, (p) => p.tufts('grass', 6, 0.34, 0.21, 0.95, 1.6));
+const pebbles = plant(63, (p) => {
+  for (let i = 0; i < 5; i++) {
+    const size = p.range(0.035, 0.1);
+    p.boulder('rock', [p.range(-0.35, 0.35), size * 0.25, p.range(-0.35, 0.35)],
+      [size * p.range(0.9, 1.4), size * 0.6, size], 2, 0);
+  }
+});
+const wildflowers = plant(64, (p) => {
+  p.tufts('grass', 3, 0.3, 0.2, 0.7, 1.5);
+  for (let i = 0; i < 4; i++) {
+    const at = new THREE.Vector3(p.range(-0.22, 0.22), p.range(0.18, 0.27), p.range(-0.22, 0.22));
+    p.bunch('flowers', at, UP.clone(), {
+      middle: at.clone().addScaledVector(UP, -0.1), radius: new THREE.Vector3(0.2, 0.2, 0.2), size: 0.24, sway: 0.4,
+    });
+  }
+});
+/** Bois mort et feuilles tombées. */
+const twigs = plant(65, (p) => {
+  for (let i = 0; i < 3; i++) {
+    const angle = i * 2.2 + p.range(-0.4, 0.4);
+    const reach = p.range(0.2, 0.38);
+    const [x, z] = [Math.cos(angle) * reach, Math.sin(angle) * reach];
+    p.tube('bark', [[-x * 0.7, 0.02, -z * 0.5], [x * 0.2, 0.05, z * 0.1], [x, 0.03, z]], 0.022, 0.01,
+      { sides: 3, steps: 2, sway: 0 });
+  }
+  for (let i = 0; i < 3; i++) {
+    const at = new THREE.Vector3(p.range(-0.3, 0.3), 0.02, p.range(-0.3, 0.3));
+    p.bunch('dryLeaves', at, UP.clone(), {
+      middle: at.clone().addScaledVector(UP, -0.1), radius: new THREE.Vector3(0.2, 0.2, 0.2), size: 0.24, sway: 0,
+    });
+  }
+});
+
 const stone = (index, options) => (p) => p.scan('mossStones', WILD_SHAPES.stones[index], { low: 0.6, ...options });
 const rock = plant(71, (p) => {
   stone(2, { size: 0.42 })(p);
@@ -364,6 +446,9 @@ const CLIFFS = Array.from({ length: CLIFF_PANELS }, (_, index) => `cliff_${index
 const species = {
   palm: palm(11, 1.55, 0.35),
   palm_leaning: palm(13, 1.2, 0.85),
+  palm_royal: palmRoyal,
+  palm_cluster: palmCluster,
+  fan_palm: fanPalm,
   kapok,
   jungle_tree: jungleTree,
   fig,
@@ -381,6 +466,10 @@ const species = {
   agave,
   grass,
   dry_grass: dryGrass,
+  herbs,
+  pebbles,
+  wildflowers,
+  twigs,
   rock,
   mossy_rock: mossyRock,
   crag,
@@ -391,7 +480,7 @@ const species = {
 
 /** Les espèces hautes existent aussi en version lointaine ; les autres ne se voient pas de loin. */
 const TALL = [
-  'palm', 'palm_leaning', 'kapok', 'jungle_tree', 'fig', 'island_tree', 'mangrove', 'acacia', 'rock', 'mossy_rock', 'crag',
+  'palm', 'palm_leaning', 'palm_royal', 'palm_cluster', 'fan_palm', 'kapok', 'jungle_tree', 'fig', 'island_tree', 'mangrove', 'acacia', 'rock', 'mossy_rock', 'crag',
   'coast_rock', 'driftwood', ...CLIFFS,
 ];
 

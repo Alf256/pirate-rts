@@ -64,6 +64,14 @@ var repair_credit: float = 0.0
 ## arrivée dans un port allié : ni tiré, ni abordé, et il ne tire pas. Visible par tous.
 var is_rescue: bool = false
 var is_protected: bool = false
+## Navire amiral : le premier de son joueur, et le seul qui devient un radeau au lieu de
+## disparaître. Visibles par tous.
+var is_flagship: bool = false
+var is_raft: bool = false
+## Avancement de la reconstruction du radeau, de 0 à 1, et vrai si elle est payée.
+## Connus du propriétaire seul.
+var rebuild_progress: float = 0.0
+var is_rebuild_paid: bool = false
 ## Emplacement où fonder un port, ou 0.
 var founding_site_id: int = 0
 ## Va débarquer ses soldats sur cette plage, d'où ils marcheront jusqu'au point visé.
@@ -102,6 +110,11 @@ func is_charging() -> bool:
 ## À part de `cancel_orders` : changer de cap ne fait pas perdre la charge.
 func stop_charging() -> void:
 	long_charge = NOT_CHARGING
+
+
+## Ni cible, ni tireur : un secours protégé ou un radeau.
+func is_out_of_combat() -> bool:
+	return is_protected or is_raft
 
 
 func is_ability_active() -> bool:
@@ -170,9 +183,13 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"is_repairing": is_repairing,
 		"is_rescue": is_rescue,
 		"is_protected": is_protected,
+		"is_flagship": is_flagship,
+		"is_raft": is_raft,
 	}
 	if for_owner:
 		data["experience"] = experience
+		data["rebuild_progress"] = rebuild_progress
+		data["is_rebuild_paid"] = is_rebuild_paid
 		data["is_repair_ordered"] = is_repair_ordered
 		data["repair_credit"] = repair_credit
 		data["crew_rest"] = crew_rest
@@ -222,6 +239,10 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.is_repairing = data["is_repairing"]
 	ship.is_rescue = data["is_rescue"]
 	ship.is_protected = data["is_protected"]
+	ship.is_flagship = data["is_flagship"]
+	ship.is_raft = data["is_raft"]
+	ship.rebuild_progress = data.get("rebuild_progress", 0.0)
+	ship.is_rebuild_paid = data.get("is_rebuild_paid", false)
 	ship.has_destination = data.has("destination")
 	if ship.has_destination:
 		ship.destination = data["destination"]

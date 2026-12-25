@@ -18,6 +18,10 @@ const STRIPS: int = 6
 var _jib := MeshInstance3D.new()
 
 
+func _init() -> void:
+	add_child(_jib)
+
+
 static func create(type: int, faction: int) -> ShipFittings:
 	var fittings := ShipFittings.new()
 	fittings._jib.mesh = _sail(JIBS[type])
@@ -28,12 +32,11 @@ static func create(type: int, faction: int) -> ShipFittings:
 	fittings._jib.material_override = cloth
 	fittings._jib.name = "Jib"
 	fittings._jib.hide()
-	fittings.add_child(fittings._jib)
 	return fittings
 
 
 func show_modules(modules: Array[int]) -> void:
-	_jib.visible = ShipModule.REINFORCED_SAILS in modules
+	_jib.visible = _jib.mesh != null and ShipModule.REINFORCED_SAILS in modules
 
 
 static func _sail(corners: Array) -> ArrayMesh:

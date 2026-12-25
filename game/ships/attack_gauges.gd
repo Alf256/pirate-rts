@@ -30,7 +30,7 @@ func show_view(view: PlayerView) -> void:
 func _refresh() -> void:
 	var ships: Array[Ship] = []
 	for ship_id: int in _selected:
-		if _view != null and _view.ships.has(ship_id):
+		if _view != null and _view.ships.has(ship_id) and not _view.ships[ship_id].is_raft:
 			ships.append(_view.ships[ship_id])
 	visible = not ships.is_empty()
 	if not visible:

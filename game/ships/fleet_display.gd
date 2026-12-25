@@ -5,7 +5,8 @@ extends Node3D
 const SHIP_SCENE: PackedScene = preload("res://game/ships/ship_node.tscn")
 
 var _nodes: Dictionary[int, ShipNode] = {}
-var _owners: Dictionary[int, int] = {}
+## Camp et forme montrés par chaque navire : propriétaire, puis radeau ou non.
+var _looks: Dictionary[int, Array] = {}
 var _clock := ViewClock.new()
 
 
@@ -22,7 +23,7 @@ func show_view(view: PlayerView) -> void:
 		if not view.ships.has(ship_id):
 			_nodes[ship_id].queue_free()
 			_nodes.erase(ship_id)
-			_owners.erase(ship_id)
+			_looks.erase(ship_id)
 	for ship: Ship in view.ships.values():
 		if not _nodes.has(ship.id):
 			var node: ShipNode = SHIP_SCENE.instantiate()
@@ -33,7 +34,9 @@ func show_view(view: PlayerView) -> void:
 		else:
 			_nodes[ship.id].add_sample(view.time, ship)
 		_nodes[ship.id].show_name(ship.ship_name)
-		_nodes[ship.id].show_hull(ship.hull / balance.max_hull_of(ship))
+		_nodes[ship.id].show_hull(
+			0.0 if ship.is_raft else ship.hull / balance.max_hull_of(ship)
+		)
 		_nodes[ship.id].show_level(ship.level)
 		_nodes[ship.id].show_boarding(ship.boarding_progress)
 		_nodes[ship.id].show_repair(ship.is_repairing)
@@ -45,9 +48,14 @@ func show_view(view: PlayerView) -> void:
 			soldiers.count, view.players[soldiers.owner_id].faction
 		))
 		_nodes[ship.id].show_explorer(ship.has_explorer)
-		if _owners.get(ship.id) != ship.owner_id:
-			_owners[ship.id] = ship.owner_id
-			_nodes[ship.id].set_look(ship.type, view.players[ship.owner_id].faction)
+		var faction: int = view.players[ship.owner_id].faction
+		if _looks.get(ship.id) != [ship.owner_id, ship.is_raft]:
+			_looks[ship.id] = [ship.owner_id, ship.is_raft]
+			if ship.is_raft:
+				_nodes[ship.id].set_raft_look()
+			else:
+				_nodes[ship.id].set_look(ship.type, faction)
+		_nodes[ship.id].show_flagship(ship, faction)
 		_nodes[ship.id].show_modules(ship.modules)
 		_nodes[ship.id].show_gale(StormWind.strength_at(view.storms.values(), ship.position))
 

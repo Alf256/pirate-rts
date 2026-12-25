@@ -1,20 +1,27 @@
 class_name Landscape
 extends RefCounted
-## Paysage en un point de la carte : forêt vierge, prairie, savane, mangrove ou
-## falaise. Ne dépend que de la position, donc identique chez tous les joueurs.
+## Paysage en un point de la carte : palmeraie, forêt vierge, prairie, savane, mangrove
+## ou falaise. Ne dépend que de la position, donc identique chez tous les joueurs.
 ## Purement visuel.
 
-enum Kind { BEACH, JUNGLE, MEADOW, SAVANNA, MANGROVE, CLIFF }
+enum Kind { BEACH, JUNGLE, MEADOW, SAVANNA, MANGROVE, CLIFF, PALMS }
 
 ## Unités de carte par pixel des images lues par le sol.
 const PIXEL: float = 4.0
 
-## Humidité au-dessus de laquelle pousse la forêt vierge, et en dessous de
-## laquelle s'étend la savane.
+## Humidité au-dessus de laquelle pousse la forêt vierge, en dessous de laquelle les
+## palmiers laissent place à la prairie, puis à la savane.
 const JUNGLE_MOISTURE: float = 0.5
-const SAVANNA_MOISTURE: float = 0.31
+const PALMS_MOISTURE: float = 0.27
+const SAVANNA_MOISTURE: float = 0.16
 const BEACH_HEIGHT: float = 1.4
+## La palmeraie couvre les terres basses jusqu'à cette hauteur, plus ou moins selon la
+## lisière. La forêt vierge commence au-dessus.
+const PALMS_HEIGHT: float = 16.0
+const PALMS_WAVE: float = 26.0
 const MANGROVE_HEIGHT: float = 1.4
+## La mangrove apparaît, puis s'installe, entre ces deux humidités.
+const MANGROVE_MOISTURE: Vector2 = Vector2(0.31, 0.5)
 const CLIFF_SLOPE: float = 1.3
 ## Plus haut, les sommets sont de roche nue.
 const SUMMIT_HEIGHT: float = 70.0
@@ -37,7 +44,7 @@ static func moisture(point: Vector2) -> float:
 ## 1 là où la mangrove remplace la plage.
 static func swamp(point: Vector2) -> float:
 	return smoothstep(0.14, 0.26, _swamp_noise.get_noise_2dv(point)) * smoothstep(
-		SAVANNA_MOISTURE, JUNGLE_MOISTURE, moisture(point)
+		MANGROVE_MOISTURE.x, MANGROVE_MOISTURE.y, moisture(point)
 	)
 
 
@@ -60,9 +67,12 @@ static func kind_at(point: Vector2, height: float, slope: float) -> Kind:
 	if height < BEACH_HEIGHT:
 		return Kind.BEACH
 	var wet: float = moisture(point) + RAIN * smoothstep(RAIN_LOW, RAIN_HIGH, height)
-	if wet > JUNGLE_MOISTURE:
-		return Kind.JUNGLE
-	return Kind.SAVANNA if wet < SAVANNA_MOISTURE else Kind.MEADOW
+	if wet < SAVANNA_MOISTURE:
+		return Kind.SAVANNA
+	if wet < PALMS_MOISTURE:
+		return Kind.MEADOW
+	var is_low: bool = height < PALMS_HEIGHT + (ripple(point) - 0.18) * PALMS_WAVE
+	return Kind.PALMS if is_low or wet < JUNGLE_MOISTURE else Kind.JUNGLE
 
 
 ## Bruits d'humidité et de mangrove de cette partie de la carte, pour le sol.

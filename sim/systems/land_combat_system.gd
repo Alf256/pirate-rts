@@ -135,7 +135,7 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 			found.append(Foe.create(Kind.SETTLERS, unit.id, unit.owner_id, unit.position))
 	for ship: Ship in state.ships.values():
 		if (
-			ship.owner_id != player_id and not ship.is_protected and ship.hull > 0.0
+			ship.owner_id != player_id and not ship.is_out_of_combat() and ship.hull > 0.0
 			and not BoardingSystem.is_spared_by(state, player_id, ship)
 		):
 			found.append(Foe.create(Kind.SHIP, ship.id, ship.owner_id, ship.position))

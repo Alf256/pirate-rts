@@ -24,7 +24,9 @@ func _refresh() -> void:
 	if not visible:
 		return
 	var targets: PackedStringArray = ["mer : y aller"]
-	if Faction.is_merchant(_view.players[_view.player_id].faction):
+	if ships.all(func(id: int) -> bool: return _view.ships[id].is_raft):
+		targets.append("ton port : t'y reconstruire")
+	elif Faction.is_merchant(_view.players[_view.player_id].faction):
 		targets.append("ton port : charger")
 		targets.append("ennemi : attaquer")
 	else:

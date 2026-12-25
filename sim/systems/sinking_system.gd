@@ -1,6 +1,7 @@
 class_name SinkingSystem
 extends GameSystem
-## Retire les navires sans coque, avec leur cargaison et leur explorateur.
+## Retire les navires sans coque, avec leur cargaison et leur explorateur. Un navire
+## amiral devient un radeau à la place.
 ## Le navire qui a porté le coup fatal gagne de l'expérience.
 ## Passe après tous les tirs : deux navires peuvent se couler au même instant.
 
@@ -18,6 +19,7 @@ func tick(state: Match, _delta: float) -> void:
 			"owner_id": ship.owner_id,
 			"faction": state.players[ship.owner_id].faction,
 			"type": ship.type,
+			"is_flagship": ship.is_flagship,
 			"position": ship.position,
 			"heading": ship.heading,
 		}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
@@ -25,4 +27,7 @@ func tick(state: Match, _delta: float) -> void:
 		var winner: Ship = state.ships.get(ship.sunk_by_id)
 		if winner != null:
 			winner.gain_experience(state.balance)
-		state.ships.erase(ship.id)
+		if ship.is_flagship:
+			FlagshipSystem.become_raft(state, ship)
+		else:
+			state.ships.erase(ship.id)

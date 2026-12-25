@@ -75,7 +75,7 @@ Clique sur ton port : un **menu en cercle** s'ouvre autour de lui. C'est là que
 - **Plus aucun port** : un explorateur arrive d'Europe pour en fonder un autre.
 - **Attaqué hors de l'écran** : une annonce s'affiche. **Espace** : aller voir. Tes colons touchés courent s'abriter au port ; une unité perdue revient après 2 minutes.
 - Tu as peu de navires : 1 au départ, 4 au maximum. **Réparer**, dans la barre d'un navire abîmé, l'envoie à ton port le plus proche. Le prix est affiché, 1 bois pour 50 points de coque, et se paie au fur et à mesure. Sans payer, un navire près d'un port se répare aussi, mais très lentement. Le **cercle rouge** autour d'un port ennemi montre la portée de ses canons.
-- Si tu perds tous tes navires, un **navire de secours** arrive d'Europe et rejoint ton port. Personne ne peut l'attaquer avant son arrivée.
+- Ton premier navire, avec la **couronne**, est ton **navire amiral** : il ne disparaît jamais. Coulé ou abordé, il devient un **radeau** lent, que personne ne peut attaquer. Ramène-le près d'un de tes ports et clique sur **Reconstruire** : il revient avec son nom et son niveau, mais sans ses modules. Sans ressources, il se reconstruit aussi, plus lentement.
 - Un navire gagne de l'expérience en exportant, en coulant ou en abordant. Chaque **niveau** le rend plus rapide ; sélectionne-le pour voir ce qui lui manque.
 - Un navire laisse une **trace** sur l'eau : remonte-la dans le sens des V pour retrouver une proie cachée. Celle d'un navire chargé est plus large et dure plus longtemps. Une tempête l'efface.
 - **Clic droit** sur la mer : y aller. Sur ton port : choisir quoi charger. Seuls l'or, les épices, les fourrures et le rhum partent en Europe ; le reste sert à construire.

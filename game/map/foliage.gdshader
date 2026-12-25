@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords;
-stencil_mode write, compare_always, 1;
+stencil_mode write, compare_always, 4;
 #include "res://assets/models/surface_detail.gdshaderinc"
 #include "res://game/storms/wind.gdshaderinc"
 // Plantes et rochers : feuilles découpées, qui se balancent au vent.
@@ -14,6 +14,7 @@ uniform float storm_bend = 0.36;
 varying float shade;
 varying vec3 tint;
 varying float softness;
+varying float crown;
 
 void vertex() {
 	vec2 root = MODEL_MATRIX[3].xz;
@@ -30,7 +31,10 @@ void vertex() {
 	shade = UV2.y;
 	// Deux arbres voisins n'ont pas tout à fait la même couleur.
 	vec2 dice = fract(sin(vec2(dot(root, vec2(12.99, 78.23)), dot(root, vec2(39.35, 11.14)))) * 4375.85);
-	tint = mix(vec3(0.86, 0.94, 0.86), vec3(1.16, 1.06, 0.9), dice.x) * mix(0.88, 1.1, dice.y);
+	tint = mix(vec3(0.74, 0.96, 0.9), vec3(1.26, 1.06, 0.78), dice.x) * mix(0.82, 1.14, dice.y);
+	// Le haut d'un arbre prend le soleil, son pied reste dans l'ombre : chacun se détache
+	// de son voisin.
+	crown = VERTEX.y - MODEL_MATRIX[3].y;
 }
 
 // Rectangles de tools/models/foliage.js (2048 x 4096).
@@ -44,7 +48,7 @@ float foliage_detail_layer(vec2 coords) {
 	if ((pixel.y >= 1536.0 && pixel.y < 2048.0 && pixel.x < 1024.0)
 		|| (pixel.y >= 2048.0 && pixel.y < 3072.0 && pixel.x < 1024.0)
 		|| (pixel.y >= 2048.0 && pixel.y < 2560.0 && pixel.x >= 1024.0 && pixel.x < 1536.0)
-		|| (pixel.y >= 3072.0 && pixel.x >= 1024.0)) {
+		|| (pixel.y >= 3072.0 && pixel.y < 3840.0 && pixel.x >= 1024.0)) {
 		return DETAIL_STONE;
 	}
 	return DETAIL_LEAF;
@@ -56,8 +60,11 @@ void fragment() {
 	float layer = foliage_detail_layer(UV);
 	vec4 detail = surface_sample(UV * vec2(9.0, 18.0), layer);
 	float strength = layer == DETAIL_LEAF ? 0.28 : 0.55;
-	ALBEDO = pigment * (1.0 + (detail.a - 0.5) * strength) * tint * mix(0.65, 1.27, shade);
-	ALPHA = leaf.a;
+	ALBEDO = pigment * (1.0 + (detail.a - 0.5) * strength) * tint * mix(0.65, 1.27, shade)
+		* mix(0.62, 1.18, smoothstep(0.3, 3.6, crown));
+	// De loin, les brins fins se fondraient dans le vide : on les épaissit à mesure.
+	vec2 texel = max(abs(dFdx(UV)), abs(dFdy(UV))) * vec2(2048.0, 4096.0);
+	ALPHA = leaf.a * (1.0 + 0.3 * max(log2(max(texel.x, texel.y)), 0.0));
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	// Les feuilles sont éclairées comme une masse, sans envers.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;

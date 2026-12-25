@@ -24,6 +24,23 @@ func test_every_port_has_plenty_of_trees_within_a_walk() -> void:
 			)
 
 
+## Autour des ports, on voit surtout des palmiers.
+func test_most_ports_stand_among_palms() -> void:
+	var palms: Dictionary[int, bool] = {}
+	for grove: Forest.Grove in _forest.groves:
+		for model: StringName in grove.trees:
+			if String(model).contains("palm"):
+				for tree: int in grove.trees[model]:
+					palms[tree] = true
+	var ports: PackedVector2Array = _map.all_ports()
+	var lush: int = 0
+	for port: Vector2 in ports:
+		var trees: PackedInt32Array = _forest.near(port, 60.0)
+		var share: int = Array(trees).filter(func(tree: int) -> bool: return tree in palms).size()
+		lush += int(share * 2 > trees.size())
+	assert_int(lush).is_greater(ports.size() / 2)
+
+
 ## Les colons ne nagent pas jusqu'à une autre île.
 func test_settlers_never_swim_to_a_tree() -> void:
 	var port: Vector2 = _map.start_ports[0]

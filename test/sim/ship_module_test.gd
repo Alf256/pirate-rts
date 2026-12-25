@@ -14,11 +14,11 @@ func before_test() -> void:
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_balance.port_cannon_damage = 0.0
-	_simulation = Simulation.new(MatchConfig.create(
+	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.SPANISH, Faction.PIRATE],
 		[Vector2(20, 0), Vector2(20, 600), Vector2(20, 1200)], 1000, SeaMap.open_sea(),
 		[Vector2.ZERO, Vector2(0, 600), Vector2(0, 1200)]
-	), _balance)
+	), _balance))
 	for port: Port in _state().ports.values():
 		for goods: int in Goods.ALL:
 			port.stockpile[goods] = 20

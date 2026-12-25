@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Les paysages de la carte des Caraïbes.
 
 
-func test_the_islands_have_several_landscapes_and_mostly_virgin_forest() -> void:
+func test_the_islands_are_mostly_palm_groves_and_virgin_forest() -> void:
 	var counts: Dictionary[int, int] = {}
 	var map: SeaMap = CaribbeanMap.create()
 	var total: int = 0
@@ -22,9 +22,10 @@ func test_the_islands_have_several_landscapes_and_mostly_virgin_forest() -> void
 	assert_array(counts.keys()).contains([
 		Landscape.Kind.BEACH, Landscape.Kind.JUNGLE, Landscape.Kind.MEADOW,
 		Landscape.Kind.SAVANNA, Landscape.Kind.MANGROVE, Landscape.Kind.CLIFF,
+		Landscape.Kind.PALMS,
 	])
-	counts.erase(Landscape.Kind.BEACH)
-	assert_int(counts.values().max()).is_equal(counts[Landscape.Kind.JUNGLE])
+	var tropical: int = counts[Landscape.Kind.PALMS] + counts[Landscape.Kind.JUNGLE]
+	assert_int(tropical).is_greater((total - counts[Landscape.Kind.CLIFF]) * 3 / 4)
 
 
 ## Le sol lit des images, les plantes appellent les fonctions : ils doivent dire
