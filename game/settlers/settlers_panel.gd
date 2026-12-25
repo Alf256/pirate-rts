@@ -63,8 +63,18 @@ func _refresh() -> void:
 			row.chosen.connect(_assign.bind(unit.id))
 			row.picked.connect(choose.bind(unit.id))
 			_rows[unit.id] = row
-		_rows[unit.id].show_settlers(unit, _view.ports[_port_id])
+		_rows[unit.id].show_settlers(unit, _view.ports[_port_id], _has_room_for(unit, units))
 		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _chosen_id or unit.id in _group)
+
+
+## Vrai si le stock garde une place pour la cargaison de cette unité, une fois rentrées
+## celles que les autres sont parties chercher.
+func _has_room_for(unit: Settlers, units: Array[Settlers]) -> bool:
+	var port: Port = _view.ports[_port_id]
+	var expected: int = port.stock_of(unit.goods)
+	for other: Settlers in units:
+		expected += int(other.trip_goods == unit.goods)
+	return expected < port.stockpile_limit(_view.balance())
 
 
 ## Choisit cette unité du port sélectionné, même occupée.

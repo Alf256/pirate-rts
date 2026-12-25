@@ -50,12 +50,14 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
-| Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines, dauphins et poissons ; sans effet sur les règles |
+| Faune | `Wildlife` | Troupeaux des gisements de gibier, dont le nombre suit la partie, mouettes, baleines, dauphins et poissons, qui sont du décor |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord |
 | Ressource | `Goods` | Donnée par les îles (`NATURAL`) : `WOOD` (bois), `FOOD` (nourriture), `STONE` (pierre), `GOLD` (or), `FURS` (fourrures), `SPICES` (épices) ; ou fabriquée au port : `RUM` (rhum), `CLOTH` (toile), `GUNPOWDER` (poudre noire). `EXPORTED` : celles que l'Europe achète |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
+| Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
+| Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |
 | Paysage | `Landscape` | Palmeraie (`PALMS`), forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
 | Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |
 | Végétation | `Vegetation` | Arbres, plantes et rochers affichés |

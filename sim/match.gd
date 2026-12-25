@@ -28,6 +28,12 @@ var wake_trails: Array[WakeTrail] = []
 var shots: Dictionary[int, LongShot] = {}
 ## Arbres abattus, par leur rang dans la forêt de la carte.
 var felled: Dictionary[int, bool] = {}
+## Parmi eux, ceux que l'on revoit : leur stade, une valeur de `RegrowthSystem`.
+var growth: Dictionary[int, int] = {}
+## Arbres dont la repousse avance à cette seconde de la partie.
+var regrowth: Dictionary[int, PackedInt32Array] = {}
+## Heures de retour des animaux pris, par rang de leur gisement sur la carte.
+var hunted: Dictionary[int, PackedFloat32Array] = {}
 ## Voyages en cours, par identifiant de navire.
 var voyages: Dictionary[int, Voyage] = {}
 

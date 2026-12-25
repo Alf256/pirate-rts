@@ -8,6 +8,9 @@ static func create_all() -> Array[GameSystem]:
 		StartSystem.new(),
 		NamingSystem.new(),
 		WoodcuttingSystem.new(),
+		RegrowthSystem.new(),
+		# Avant la récolte : un animal de retour peut se prendre aussitôt.
+		HuntingSystem.new(),
 		# Avant la récolte : des colons au travail ne repartent pas.
 		BuildingSystem.new(),
 		UpgradeSystem.new(),

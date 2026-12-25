@@ -71,6 +71,17 @@ var ship_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2, Goods.STONE
 ## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
 var trees_per_load: int = 4
 var felling_time: float = 25.0  # Repère
+## Un arbre abattu repousse en trois stades égaux, jamais aussi près de ce qui est bâti.
+var tree_regrowth_time: float = 480.0
+var regrowth_clearance: float = 12.0
+## Une unité posée là retarde l'arbre : distance, et secondes avant de réessayer.
+var regrowth_unit_clearance: float = 2.5  # Repère
+var regrowth_retry_time: float = 10.0  # Repère
+## Arbres qui grandissent au plus en une seconde, pour ne pas ralentir la partie.
+var tree_regrowth_batch: int = 150  # Repère
+## Animaux d'un gisement de gibier, et retour de chaque animal pris.
+var herd_size: int = 6
+var herd_return_time: float = 300.0
 ## Travail et prix pour bâtir l'exploitation d'un gisement. Du bois seulement : tous
 ## les camps en ont à portée, donc personne n'est jamais bloqué.
 var opening_time: float = 45.0  # Repère
@@ -384,6 +395,8 @@ static func trial() -> Balance:
 	for step: int in MAX_LEVEL - 1:
 		balance.upgrade_time[step] /= TRIAL_SPEED
 	balance.felling_time /= TRIAL_SPEED
+	balance.tree_regrowth_time /= TRIAL_SPEED
+	balance.herd_return_time /= TRIAL_SPEED
 	balance.building_time /= TRIAL_SPEED
 	balance.flagship_rebuild_time /= TRIAL_SPEED
 	balance.flagship_free_rebuild_time /= TRIAL_SPEED

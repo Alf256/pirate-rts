@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -168,12 +168,22 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 
 ### Abattage
 
-- Chaque arbre de la carte se récolte et disparaît pour toujours, chez tous les joueurs. La forêt n'a pas de point de récolte : c'est en choisissant les arbres que le joueur dégage le terrain qu'il veut.
+- Chaque arbre de la carte se récolte et disparaît chez tous les joueurs, puis repousse. La forêt n'a pas de point de récolte : c'est en choisissant les arbres que le joueur dégage le terrain qu'il veut.
 - Un clic droit sur un arbre y envoie l'unité choisie. Elle abat cet arbre et les 3 plus proches, un par colon, puis rapporte 1 bois au port. Un arbre demande 25 secondes au niveau 1, à quoi s'ajoute la marche : abattre près du port va plus vite.
 - Elle continue ensuite avec les arbres voisins, jusqu'à un nouvel ordre. Deux unités n'abattent jamais le même arbre.
 - Les arbres sont à la même portée que les gisements, et les colons ne traversent pas la mer.
 - Un ordre d'abattage s'exécute même si le stock de bois est plein : le bois en trop est perdu. Ensuite, l'unité attend une place comme pour les autres ressources.
 - Les rochers, les buissons et l'herbe ne donnent rien.
+
+### Repousse et gibier
+
+- Un arbre repousse au même endroit 8 minutes après sa coupe, au même moment pour tous : on voit une pousse, un jeune arbre, puis l'arbre, à intervalles égaux. Seul l'arbre entier se récolte et empêche de bâtir.
+- Rien ne repousse à moins de 12 unités d'un port, d'un bâtiment, d'un chantier ou d'une exploitation : une pousse déjà là disparaît. Si le bâtiment est détruit, la forêt reprend sa place.
+- Un arbre attend que les colons et les soldats posés à sa place soient partis.
+- Une forêt rasée d'un coup repousse par morceaux, 150 arbres par seconde au plus.
+- Un gisement de gibier a 6 animaux. Chaque cargaison de fourrures en prend un, quand les colons repartent du gisement. Il revient après 5 minutes. S'il n'en reste plus, les colons attendent au port.
+- Le nombre d'animaux affichés est ce qui reste à prendre. Un joueur le connaît autour de ses ports et là où il voit ; ailleurs, il garde ce qu'il a vu en dernier.
+- Dans une partie d'essai, ces durées sont divisées par 3, et le terrain dégagé au départ autour des ports le reste.
 
 ### Bâtiments
 
@@ -261,7 +271,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 
 ### Gisements
 
-- Les gisements sont fixes et inépuisables. Ils se découvrent en explorant la carte.
+- Les gisements sont fixes et inépuisables, sauf le gibier, qui met du temps à revenir. Ils se découvrent en explorant la carte.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent bâtir l'exploitation avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.

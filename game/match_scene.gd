@@ -149,6 +149,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_fleet.show_view(view)
 	_ports.show_view(view)
 	_deposits.show_view(view)
+	_wildlife.show_view(view)
 	_settlers.show_view(view)
 	_soldiers.show_view(view)
 	_loading_menu.show_view(view)
