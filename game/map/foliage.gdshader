@@ -1,5 +1,6 @@
 shader_type spatial;
-render_mode cull_disabled, world_vertex_coords, alpha_to_coverage;
+render_mode cull_disabled, world_vertex_coords;
+stencil_mode write, compare_always, 1;
 #include "res://assets/models/surface_detail.gdshaderinc"
 #include "res://game/storms/wind.gdshaderinc"
 // Plantes et rochers : feuilles découpées, qui se balancent au vent.
@@ -58,8 +59,6 @@ void fragment() {
 	ALBEDO = pigment * (1.0 + (detail.a - 0.5) * strength) * tint * mix(0.65, 1.27, shade);
 	ALPHA = leaf.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
-	ALPHA_ANTIALIASING_EDGE = 0.4;
-	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(leaves, 0));
 	// Les feuilles sont éclairées comme une masse, sans envers.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	BACKLIGHT = pigment * 0.44 * softness;

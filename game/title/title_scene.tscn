@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://game/title/title_scene.gd" id="1"]
 [ext_resource type="Script" path="res://game/title/title_ship.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://game/map/map_display.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://game/ports/port_node.tscn" id="6"]
 [ext_resource type="Texture2D" path="res://assets/world/noise.png" id="7"]
+[ext_resource type="PackedScene" path="res://game/paint/paint_display.tscn" id="8"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("3")
@@ -70,3 +71,5 @@ script = ExtResource("2")
 
 [node name="Escort" type="Node3D" parent="."]
 script = ExtResource("2")
+
+[node name="PaintDisplay" parent="." instance=ExtResource("8")]
