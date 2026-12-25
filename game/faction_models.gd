@@ -248,6 +248,8 @@ const UPGRADES: Dictionary[int, Array] = {
 	],
 }
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
+## Tracé du pont d'un navire, lu par `ShipDeck`.
+const DECK: StringName = &"deck"
 ## Partagés par les modèles, qui n'en contiennent que les noms. Les formes peintes
 ## gardent leur propre matériau.
 const MATERIALS: Dictionary[String, Material] = {
@@ -295,5 +297,10 @@ static func building_site_scene(building: int, faction: int, copy: int = 0) -> P
 static func create(scene: PackedScene) -> Node3D:
 	var model: Node3D = scene.instantiate()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if part.name == DECK:
+			# Le tracé du pont se lit, il ne se dessine pas.
+			model.set_meta(DECK, part.mesh)
+			part.free()
+			continue
 		part.material_override = MATERIALS.get(part.mesh.surface_get_material(0).resource_name)
 	return model

@@ -73,7 +73,6 @@ static func board(model: Node3D, type: int, faction: int) -> ShipCrew:
 	var crew := ShipCrew.new()
 	crew.name = "Crew"
 	crew._deck = ShipDeck.of(model)
-	(model.find_child("deck", true, false) as Node3D).hide()
 	crew._enlist(CREW[type], faction)
 	model.add_child(crew)
 	return crew

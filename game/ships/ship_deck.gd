@@ -45,8 +45,8 @@ static func of(model: Node3D) -> ShipDeck:
 func _init(model: Node3D) -> void:
 	for post: Post in POST_NAMES.values():
 		_stations[post] = []
-	var drawing: MeshInstance3D = model.find_child("deck", true, false)
-	var arrays: Array = drawing.mesh.surface_get_arrays(0)
+	var drawing: Mesh = model.get_meta(FactionModels.DECK)
+	var arrays: Array = drawing.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var links: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	_graph.reserve_space(points.size())
