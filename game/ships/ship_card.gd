@@ -12,5 +12,5 @@ func show_ship(ship: Ship, balance: Balance) -> void:
 	tooltip_text = "%s, %s de niveau %d" % [
 		ship.ship_name, ShipType.NAMES[ship.type].to_lower(), ship.level
 	]
-	_hull.value = ship.hull / balance.max_hull_of(ship.type)
+	_hull.value = ship.hull / balance.max_hull_of(ship)
 	_cargo.texture = GoodsIcon.TEXTURES[ship.cargo] if ship.has_cargo else null

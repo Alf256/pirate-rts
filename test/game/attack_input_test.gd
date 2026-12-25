@@ -35,7 +35,9 @@ func test_holding_then_releasing_fires_at_the_charged_distance() -> void:
 	assert_float(_attacks.aim_length(1)).is_equal_approx(_balance.long_shot_min_range, 1.0)
 	await _wait(_balance.long_shot_charge_time / 2.0)
 	var middle: float = (
-		_balance.long_shot_min_range + _balance.long_shot_max_range_of(ShipType.FRIGATE)
+		_balance.long_shot_min_range + _balance.long_shot_max_range_of(
+			_simulation._state.ships[1]
+		)
 	) / 2.0
 	assert_float(_attacks.aim_length(1)).is_equal_approx(middle, 1.0)
 	assert_str(_gauge("Long")).is_equal("Charge 50 %")

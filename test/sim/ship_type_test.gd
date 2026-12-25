@@ -62,7 +62,7 @@ func test_the_frigate_shoots_farther() -> void:
 	var reach: Dictionary[int, float] = {}
 	for shot: LongShot in _state().shots.values():
 		reach[shot.ship_id] = shot.remaining
-	assert_float(reach[1]).is_equal_approx(_balance.long_shot_max_range_of(ShipType.FRIGATE), 0.1)
+	assert_float(reach[1]).is_equal_approx(_balance.long_shot_max_range_of(_ship(1)), 0.1)
 	assert_float(reach[1]).is_greater(reach[2])
 
 
@@ -101,7 +101,7 @@ func test_a_captured_ship_keeps_its_type_and_each_cargo_counts() -> void:
 	_ship(2).hull = 10.0
 	_ship(3).position = _ship(2).position + Vector2(5, 0)
 	_submit(PIRATE_ID, BoardingSystem.board_order([3], 2))
-	_simulation.advance(_balance.boarding_time_of(ShipType.BRIG) + 0.2)
+	_simulation.advance(_balance.boarding_time_of(_ship(3)) + 0.2)
 	assert_int(_ship(2).owner_id).is_equal(PIRATE_ID)
 	assert_int(_seen(PIRATE_ID, 2).type).is_equal(ShipType.GALLEON)
 	assert_array(_ship(2).hold).is_empty()

@@ -99,7 +99,7 @@ func test_repairing_shows_its_price_before_the_player_pays() -> void:
 	_select([_ships[0]])
 	var button: ActionButton = _bar.get_node("%ShipPanel/%Repair")
 	assert_bool(button.disabled).is_true()
-	ship.hull = balance.max_hull_of(ship.type) - balance.repair_hull * 1.5
+	ship.hull = balance.max_hull_of(ship) - balance.repair_hull * 1.5
 	_state.ports[_port_id].stockpile = {}
 	_show()
 	assert_bool(button.disabled).is_true()
@@ -111,6 +111,33 @@ func test_repairing_shows_its_price_before_the_player_pays() -> void:
 	assert_str(_client.orders[0].type).is_equal(RepairSystem.REPAIR)
 	assert_array(_client.orders[0].ship_ids).is_equal([_ships[0]])
 	assert_bool(_scene.get_viewport().get_visible_rect().encloses(_panel().get_global_rect())).is_true()
+
+
+func test_a_ship_near_its_port_chooses_between_two_modules() -> void:
+	var ship: Ship = _state.ships[_ships[0]]
+	var port: Port = _state.ports[_port_id]
+	port.stockpile = {Goods.WOOD: 3, Goods.STONE: 1}
+	ship.position = port.position + Vector2(_state.balance.port_repair_range * 2.0, 0)
+	_show()
+	_select([_ships[0]])
+	var choice: ModuleChoice = _bar.get_node("%ShipPanel/%ModuleChoice")
+	assert_int(choice.get_child_count()).is_equal(2)
+	var hold: ActionButton = choice.get_child(0)
+	assert_str(hold.tooltip_text).contains("Approche-le")
+	ship.position = port.position + Vector2(15, 0)
+	_show()
+	assert_bool(hold.disabled).is_false()
+	assert_str(hold.tooltip_text).contains("1 cargaison de plus").contains("Prix : 3 bois, 1 pierre")
+	assert_str((choice.get_child(1) as ActionButton).tooltip_text).contains("+15 %").contains("toile")
+	hold.pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(
+		ModuleSystem.ORDERS[ShipModule.LARGE_HOLD]
+	)
+	ship.modules = [ShipModule.LARGE_HOLD]
+	ship.level = 1
+	_show()
+	assert_bool(choice.visible).is_false()
+	assert_str((_bar.get_node("%ShipPanel/%Modules") as Label).text).is_equal("Grande cale")
 
 
 func test_clicking_the_bar_neither_orders_nor_selects() -> void:

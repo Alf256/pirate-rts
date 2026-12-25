@@ -31,10 +31,10 @@ static func can_charge(ship: Ship) -> bool:
 	return not ship.is_protected and not ship.is_charging() and ship.long_reload <= RELOAD_MARGIN
 
 
-static func range_for(balance: Balance, type: int, charge: float) -> float:
+static func range_for(balance: Balance, ship: Ship, charge: float) -> float:
 	return lerpf(
 		balance.long_shot_min_range,
-		balance.long_shot_max_range_of(type),
+		balance.long_shot_max_range_of(ship),
 		clampf(charge / balance.long_shot_charge_time, 0.0, 1.0)
 	)
 
@@ -90,8 +90,8 @@ func _fire(state: Match, ship: Ship, target: Vector2) -> void:
 	shot.direction = ship.position.direction_to(target)
 	if shot.direction == Vector2.ZERO:
 		shot.direction = ship.forward()
-	shot.remaining = range_for(state.balance, ship.type, ship.long_charge)
-	shot.speed = state.balance.long_shot_speed * state.balance.ship_stats[ship.type].long_shot_speed
+	shot.remaining = range_for(state.balance, ship, ship.long_charge)
+	shot.speed = state.balance.long_shot_speed * state.balance.factor_of(ship, &"long_shot_speed")
 	state.shots[shot.id] = shot
 	ship.stop_charging()
 	ship.long_reload = state.balance.long_shot_reload_time
