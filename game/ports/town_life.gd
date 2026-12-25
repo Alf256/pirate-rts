@@ -18,11 +18,10 @@ class Walker:
 const SMOKE: PackedScene = preload("res://game/ports/chimney_smoke.tscn")
 ## Zoom au-delà duquel tout cela serait trop petit pour être vu.
 const FARTHEST_ZOOM: float = 55.0
-const FIGURE_SCALE: float = ModelScale.SETTLER / ModelScale.PORT
-## Unités du modèle par seconde.
-const PACE: float = 0.95
-## Radians de la foulée par unité parcourue.
-const STRIDE: float = 7.0
+## Unités de carte par seconde.
+const PACE: float = 0.43
+## Radians de la foulée par unité de carte parcourue.
+const STRIDE: float = 15.5
 ## Arrêt à chaque bout du chemin, en secondes.
 const REST: float = 2.5
 const TURN_SPEED: float = 7.0
@@ -37,14 +36,17 @@ const HEN: StringName = &"hen"
 const GUARD: StringName = &"guard"
 
 var _time: float = 0.0
+## Échelle du modèle : ses habitants gardent la taille des colons.
+var _scale: float = 1.0
 var _walkers: Array[Walker] = []
 ## Ceux qui restent à leur place, et la direction de leur repère.
 var _standing: Dictionary[MeshInstance3D, float] = {}
 
 
-## Peuple `model`, dont l'échelle est celle des ports.
-static func animate(model: Node3D, faction: int) -> void:
+## Peuple `model`, affiché à l'échelle `model_scale`.
+static func animate(model: Node3D, faction: int, model_scale: float) -> void:
 	var life := TownLife.new()
+	life._scale = model_scale
 	model.add_child(life)
 	var figures: Node3D = FactionModels.create(FactionModels.RESIDENTS[faction])
 	var routes: Dictionary[String, Walker] = {}
@@ -83,10 +85,11 @@ func _process(delta: float) -> void:
 
 
 func _walk(walker: Walker, delta: float) -> void:
-	var trip: float = walker.length / PACE
+	var pace: float = PACE / _scale
+	var trip: float = walker.length / pace
 	var moment: float = fmod(_time + walker.head_start, 2.0 * (trip + REST))
 	var is_back: bool = moment >= trip + REST
-	var travelled: float = minf(fmod(moment, trip + REST), trip) * PACE
+	var travelled: float = minf(fmod(moment, trip + REST), trip) * pace
 	var is_moving: bool = travelled < walker.length
 	var from_start: float = walker.length - travelled if is_back else travelled
 	var figure: MeshInstance3D = walker.figure
@@ -104,7 +107,7 @@ func _walk(walker: Walker, delta: float) -> void:
 		from_start -= span
 	figure.set_instance_shader_parameter(&"walk", float(is_moving))
 	figure.set_instance_shader_parameter(&"carry", float(not is_back))
-	figure.set_instance_shader_parameter(&"phase", travelled * STRIDE)
+	figure.set_instance_shader_parameter(&"phase", travelled * _scale * STRIDE)
 
 
 func _stand(figure: MeshInstance3D, moment: float) -> void:
@@ -143,6 +146,6 @@ func _add_walker(source: Node) -> Walker:
 
 func _add_figure(source: Node) -> MeshInstance3D:
 	var figure: MeshInstance3D = source.duplicate()
-	figure.scale = Vector3.ONE * FIGURE_SCALE
+	figure.scale = Vector3.ONE * ModelScale.SETTLER / _scale
 	add_child(figure, true)
 	return figure
