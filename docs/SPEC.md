@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut récolter et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -42,10 +42,10 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 
 - Un port ne produit rien seul : ses colons remplissent son stock.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
-- Le port de départ d'un marchand commence avec 1 cargaison d'or ou de fourrures. Un port fondé ensuite commence à 0.
+- Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit des navires : 90 secondes chacun, dans la limite de flotte.
-- Un navire coûte 2 bois et 1 rhum, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
-- Un camp ne paie que les ressources qu'il peut récolter : un navire pirate coûte 2 bois.
+- Un navire coûte 2 bois et 1 nourriture, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
+- Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices, de fourrures ni de rhum.
 - Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
 - Un port marchand gagne 1 point d'expérience par cargaison rapportée par ses colons, un port pirate 1 par navire construit. Niveau 2 à 3 points, niveau 3 à 8 points.
@@ -56,11 +56,11 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 5 au maximum.
 - Le joueur choisit une unité d'un clic sur la carte ou dans la barre, puis l'envoie sur un gisement ou sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
 - Le joueur choisit ce que récolte chaque unité à portée du port, et peut en changer. À l'aller, l'unité change de route aussitôt ; une fois sur place, elle finit d'abord son trajet, pour ne rien perdre.
-- Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, le bois en dernier.
+- Sans consigne, une unité récolte ce que les autres ne récoltent pas encore : d'abord ce qui s'exporte, puis le bois, la nourriture et la pierre.
 - Un aller-retour vers un gisement rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance. Le bois suit la règle de l'abattage.
 - Une unité gagne 1 point d'expérience par cargaison rapportée, quelle que soit la ressource. Niveau 2 à 3 points, niveau 3 à 8 points : récolte 15 % plus rapide à chaque niveau. Elle les garde en changeant de gisement. Seul son propriétaire les voit.
 - Stock plein : l'unité attend au port. Elle repart dès qu'une place se libère.
-- Les pirates ont aussi des colons, mais ils ne récoltent que du bois.
+- Les colons pirates récoltent le bois, la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
 - Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
 
 ### Abattage
@@ -80,19 +80,35 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
 | Entrepôt | 2 bois, 1 fourrure | 2 places de plus pour chaque ressource |
-| Chantier naval | 3 bois, 1 or | Un navire se construit en 1 min au lieu de 1 min 30 |
-| Tour | 2 bois, 2 or | Un deuxième canon, qui tire en même temps que le premier |
-| Maison, 2 par port au maximum | 2 bois, 1 rhum | Une unité de colons de plus dans ce port |
+| Chantier naval | 3 bois, 1 pierre | Un navire se construit en 1 min au lieu de 1 min 30 |
+| Tour | 2 pierres, 2 or | Un deuxième canon, qui tire en même temps que le premier |
+| Maison, 2 par port au maximum | 2 bois, 1 nourriture | Une unité de colons de plus dans ce port |
 
-- Le prix se paie à la commande, comme pour un navire. Les pirates ne paient que le bois. Un chantier ne s'annule pas.
+- Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours : un échafaudage et ses colons au travail.
+
+### Ressources
+
+| Ressource | D'où elle vient | S'exporte |
+| --- | --- | --- |
+| Bois | arbres | non |
+| Nourriture | champ | non |
+| Pierre | carrière | non |
+| Or | mine | oui |
+| Fourrures | gibier | oui |
+| Épices | plantation | oui |
+| Rhum | fabriqué dans un port | oui |
+| Toile | fabriquée dans un port | non |
+| Poudre noire | fabriquée dans un port | non |
+
+- Une cargaison exportée rapporte autant, quelle que soit la ressource.
+- Les six premières se récoltent. Les trois dernières se fabriqueront dans des bâtiments dédiés (#138) : en attendant, seule la partie d'essai en donne, et aucun prix n'en demande.
 
 ### Gisements
 
-- Les îles portent quatre ressources : le bois, que donnent les arbres, et trois autres qui viennent de gisements : rhum (plantation de canne), or (mine) et fourrures (gibier).
 - Les gisements sont fixes, inépuisables et connus de tous dès le départ.
-- Un port exploite les gisements à moins de 60 unités, environ 14 longueurs de navire. Chaque emplacement en a 1 ou 2, de types différents, et au moins 200 arbres.
-- Chaque port de départ a du bois, du rhum, et soit de l'or, soit des fourrures.
+- Un port exploite les gisements à moins de 60 unités, environ 14 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
+- Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Sélectionner un port montre les gisements à sa portée.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. Ce décor ne change rien au combat.
@@ -144,7 +160,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un seul type. Seul le niveau change la vitesse.
 - Ordres de RTS : clic pour se déplacer ou attaquer.
 - Un navire porte au plus une cargaison et un explorateur.
-- Au chargement, le joueur choisit la ressource. L'or, les fourrures et le rhum s'exportent et rapportent autant. Le bois ne s'exporte pas : il sert à construire.
+- Au chargement, le joueur choisit parmi les ressources qui s'exportent.
 - Tout le monde voit ce que porte un navire en vue.
 - Une cargaison à bord réduit la vitesse de 25 %.
 - Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire voient son nom. Un navire capturé garde le sien.
@@ -194,7 +210,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Son contour n'est pas un cercle : il change sans cesse, et son creux le plus profond arrive à la moitié du rayon. L'hôte envoie ce contour : la zone dessinée est celle qui ralentit.
 - Elle avance de 4 unités par seconde et sa route s'infléchit. L'hôte calcule tout : elle est la même pour tous.
 - Elle naît en mer, jamais sur un port, mais peut ensuite passer dessus. Au bord de la carte, elle se dissipe au lieu de disparaître d'un coup.
-- Tous les joueurs voient les tempêtes, même à travers le brouillard de guerre. La mer démontée marque la zone, et devient plus visible avec la force. Les nuages s'ouvrent au milieu, s'effacent quand on zoome et s'écartent devant les navires que le joueur voit. Ils ne trahissent jamais un navire caché. Les éclairs sont du décor.
+- Tous les joueurs voient les tempêtes, même à travers le brouillard de guerre. La mer démontée marque la zone, et devient plus visible avec la force. Les nuages s'effacent quand on zoome et s'écartent devant les navires que le joueur voit. Ils ne trahissent jamais un navire caché. Les éclairs sont du décor.
 
 ### Déconnexion
 

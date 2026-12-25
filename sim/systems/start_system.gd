@@ -19,5 +19,5 @@ func setup(state: Match, config: MatchConfig) -> void:
 			port.stockpile[port.harvestable[0]] = state.balance.starting_stockpile
 		if state.balance.starting_reserve > 0:
 			for goods: int in Goods.ALL:
-				if Goods.can_harvest(config.factions[index], goods):
+				if Goods.can_obtain(config.factions[index], goods):
 					port.stockpile[goods] = state.balance.starting_reserve
