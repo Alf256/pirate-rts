@@ -24,6 +24,7 @@ func set_selected(ship_ids: Array[int]) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_view = view
+	_balance = view.balance()
 	_refresh()
 
 
@@ -55,7 +56,7 @@ func _refresh() -> void:
 		var ratio: float = charge / _balance.long_shot_charge_time
 		_show(_long, "Charge %d %%" % roundi(ratio * 100.0), ratio, READY_COLOR)
 	else:
-		_show_wait(_long, "Tir long (F)", long, _balance.long_shot_reload_time)
+		_show_wait(_long, "Tir long (F)", long, _balance.long_shot_reload_time_of(ships[0]))
 
 
 func _show_ability(ship: Ship) -> void:
@@ -71,7 +72,7 @@ func _show_ability(ship: Ship) -> void:
 	else:
 		_show_wait(
 			_ability, "%s (R)" % ShipType.ABILITIES[ship.type], ship.ability_reload,
-			stats.ability_reload_time
+			_balance.ability_reload_time_of(ship)
 		)
 
 

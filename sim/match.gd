@@ -63,9 +63,12 @@ func add_player(id: int, faction: int) -> Player:
 	var player := Player.new()
 	player.id = id
 	player.faction = faction
+	player.skill_points = balance.starting_skill_points
 	players[id] = player
+	# La même liste : ce qu'il apprend compte aussitôt.
+	balance.skills[id] = player.skills
 	_events[id] = []
-	_apply_tier(player)
+	apply_limits(player)
 	return player
 
 
@@ -124,13 +127,20 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 		_move_share(other.recruit_payment, port.id, other.id)
 		if other.commission != null:
 			_move_share(other.commission.payment, port.id, other.id)
+	# Une solidité gagnée ou perdue avec les compétences garde la même part de dégâts.
+	var solidity: float = (
+		balance.skill_factor(new_owner_id, &"solidity")
+		/ balance.skill_factor(port.owner_id, &"solidity")
+	)
+	for index: int in port.building_damage.size():
+		port.building_damage[index] *= solidity
 	port.owner_id = new_owner_id
 	port.settlers_due.clear()
 	port.refining.clear()
 	port.paused_products.clear()
 	port.end_capture()
 	_find_harvestable(port)
-	for _unit: int in port.max_settlers():
+	for _unit: int in port.max_settlers(balance):
 		add_settlers(port)
 
 
@@ -261,7 +271,7 @@ func add_score(player_id: int, points: int) -> void:
 	var player: Player = players[player_id]
 	var previous: Balance.Tier = balance.tier_for(player.score)
 	player.score += points
-	_apply_tier(player)
+	apply_limits(player)
 	if balance.tier_for(player.score) != previous:
 		emit_event(MatchEvent.create(TIER_REACHED, {
 			"max_ships": player.max_ships,
@@ -284,7 +294,7 @@ func take_events(player_id: int) -> Array[MatchEvent]:
 	return taken
 
 
-func _apply_tier(player: Player) -> void:
+func apply_limits(player: Player) -> void:
 	var tier: Balance.Tier = balance.tier_for(player.score)
-	player.max_ships = tier.max_ships
+	player.max_ships = tier.max_ships + balance.skill_bonus(player.id, &"max_ships")
 	player.max_ports = tier.max_ports

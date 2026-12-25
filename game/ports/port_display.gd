@@ -82,7 +82,9 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
 		node.show_solidity(
-			index, 1.0 - port.damage_of(index) / balance.building_solidity(port.building_levels[index])
+			index, 1.0 - port.damage_of(index) / balance.building_solidity(
+				port.owner_id, port.building_levels[index]
+			)
 		)
 	for unit: Settlers in settlers:
 		if unit.building != Building.NONE and not node.has_worksite(unit.id):
@@ -94,7 +96,9 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 			node.remove_worksite(unit.id)
 		if node.has_worksite(unit.id):
 			node.show_worksite(
-				unit.id, 1.0 - unit.building_time_left / balance.building_time
+				unit.id, 1.0 - unit.building_time_left / balance.work_time_of(
+					unit.owner_id, balance.building_time
+				)
 			)
 
 

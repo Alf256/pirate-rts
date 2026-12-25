@@ -79,7 +79,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	settlers.building_turn = (
 		maxi(order.goods, 0) % Building.TURNS if Building.can_turn(settlers.building) else 0
 	)
-	settlers.building_time_left = state.balance.building_time
+	settlers.building_time_left = state.balance.work_time_of(player_id, state.balance.building_time)
 	settlers.turn_back()
 	Cost.pay(
 		state.balance, state.ports_of(player_id, settlers.port_id),
