@@ -65,9 +65,10 @@ var starting_wood: int = 2  # Repère
 ## procurer sans voler, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
 var starting_reserve: int = 0
 var starting_clearing: float = 0.0
-var ship_build_time: float = 90.0
+## Un port ne construit que le petit navire de son camp.
+var ship_build_time: float = 45.0  # Repère
 ## Un camp ne paie que les ressources qu'il peut se procurer sans voler : voir `Cost`.
-var ship_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2, Goods.STONE: 1}  # Repère
+var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 ## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
 var trees_per_load: int = 4
 var felling_time: float = 25.0  # Repère
@@ -112,7 +113,7 @@ var max_houses: int = 2
 
 # Niveaux d'un bâtiment. Chaque liste commence au niveau 1.
 var warehouse_stockpile: Array[int] = [2, 4, 6]  # Repère : places de plus pour chaque ressource
-var shipyard_build_time: Array[float] = [60.0, 45.0, 30.0]  # Repère : remplace `ship_build_time`
+var shipyard_build_time: Array[float] = [30.0, 22.0, 15.0]  # Repère : remplace `ship_build_time`
 var tower_cannons: Array[int] = [1, 2, 3]  # Repère : canons de plus
 var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vitesse gagnée par tout le port
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
@@ -223,6 +224,29 @@ var ship_stats: Dictionary[int, ShipStats] = {
 		&"ability_effect": 1.5, &"ability_time": 5.0, &"ability_reload_time": 25.0,
 	}),
 }  # Repère
+## Les classes, sauf le navire amiral, qui garde les valeurs de son type. Le type donne à
+## tous la capacité et le temps d'abordage.
+var class_stats: Dictionary[int, ShipStats] = {
+	ShipClass.SMALL: ShipStats.create({
+		&"hull": 0.6, &"speed": 1.25, &"turn_rate": 1.2, &"shot_damage": 0.5,
+	}),
+	ShipClass.FRIGATE: ShipStats.create({
+		&"speed": 1.15, &"turn_rate": 1.35, &"wide_shot_reload": 0.9,
+		&"long_shot_range": 1.2, &"long_shot_speed": 1.15,
+	}),
+	ShipClass.GALLEON: ShipStats.create({
+		&"hull": 1.35, &"speed": 0.8, &"turn_rate": 0.8, &"wide_shot_reload": 1.2, &"holds": 2,
+		&"long_shot_range": 1.2,
+	}),
+	ShipClass.SHIP_OF_THE_LINE: ShipStats.create({
+		&"hull": 1.6, &"speed": 0.65, &"turn_rate": 0.6, &"wide_shot_reload": 1.6, &"shot_damage": 1.5,
+		&"long_shot_range": 0.85,
+	}),
+	ShipClass.WHALER: ShipStats.create({&"hull": 0.95, &"shot_damage": 0.6, &"holds": 2}),
+}  # Repère
+## Expérience et prix pour qu'un petit navire choisisse sa classe.
+var class_experience: int = 3  # Repère
+var class_cost: Dictionary[int, int] = _cost({Goods.WOOD: 3, Goods.STONE: 2, Goods.CLOTH: 1})  # Repère
 ## Modules : ce que chacun multiplie, avec les mêmes noms que `ShipStats`.
 var module_effects: Dictionary[int, Dictionary] = {
 	ShipModule.LARGE_HOLD: {&"speed": 0.9},
@@ -441,10 +465,17 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 
 ## Valeur de ce navire pour une statistique de `ShipStats` : son type, puis ses modules.
 func factor_of(ship: Ship, stat: StringName) -> float:
-	var factor: float = ship_stats[ship.type].get(stat)
+	var stats: ShipStats = (
+		ship_stats[ship.type] if stat == &"boarding_time" else stats_of(ship)
+	)
+	var factor: float = stats.get(stat)
 	for module: int in ship.modules:
 		factor *= module_effects[module].get(stat, 1.0)
 	return factor
+
+
+func stats_of(ship: Ship) -> ShipStats:
+	return ship_stats[ship.type] if ship.ship_class == ShipClass.NONE else class_stats[ship.ship_class]
 
 
 func max_hull_of(ship: Ship) -> float:
@@ -489,7 +520,7 @@ func soldiers_strength(soldiers: Soldiers) -> float:
 func holds_of(ship: Ship) -> int:
 	if ship.is_raft:
 		return 0
-	return ship_stats[ship.type].holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
+	return stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
 
 
 func building_cost(building: int) -> Dictionary[int, int]:

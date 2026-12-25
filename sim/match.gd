@@ -61,7 +61,9 @@ func add_player(id: int, faction: int) -> Player:
 	return player
 
 
-func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
+func add_ship(
+	owner_id: int, position: Vector2, heading: float = 0.0, ship_class: int = ShipClass.NONE
+) -> Ship:
 	var ship := Ship.new()
 	ship.id = new_id()
 	ship.owner_id = owner_id
@@ -69,6 +71,7 @@ func add_ship(owner_id: int, position: Vector2, heading: float = 0.0) -> Ship:
 	ship.position = position
 	ship.heading = heading
 	ship.type = ShipType.of_faction(players[owner_id].faction)
+	ship.ship_class = ship_class
 	ship.hull = balance.max_hull_of(ship)
 	ships[ship.id] = ship
 	return ship

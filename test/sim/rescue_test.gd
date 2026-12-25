@@ -25,7 +25,7 @@ func test_rescue_comes_from_europe_with_an_explorer_for_any_faction() -> void:
 		assert_float(ships[0].position.x).is_between(edge - _balance.europe_edge_width, edge)
 		assert_bool(ships[0].has_explorer).is_true()
 		assert_bool(ships[0].is_protected).is_true()
-		assert_float(ships[0].hull).is_equal(_balance.max_hull)
+		assert_float(ships[0].hull).is_equal(_balance.max_hull_of(ships[0]))
 		var arrivals: int = simulation.take_events(player_id).filter(
 			func(event: MatchEvent) -> bool: return event.type == RescueSystem.SENT
 		).size()
@@ -83,7 +83,7 @@ func test_protected_ship_neither_fires_nor_takes_damage() -> void:
 	simulation.advance(12.0)
 	for player_id: int in [FRENCH_ID, PIRATE_ID]:
 		var ship: Ship = simulation.view_for(player_id).own_ships()[0]
-		assert_float(ship.hull).is_equal(_balance.max_hull)
+		assert_float(ship.hull).is_equal(_balance.max_hull_of(rescue))
 	for event: MatchEvent in simulation.take_events(FRENCH_ID):
 		assert_bool(event.type in [WideShotSystem.FIRED, PortCannonSystem.FIRED]).is_false()
 

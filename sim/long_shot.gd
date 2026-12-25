@@ -6,6 +6,8 @@ var id: int
 ## Navire qui a tiré et son propriétaire à cet instant. Connus de l'hôte seul.
 var ship_id: int
 var owner_id: int
+## Fixés au départ. Connus de l'hôte seul.
+var damage: float
 var position: Vector2
 ## De longueur 1.
 var direction: Vector2

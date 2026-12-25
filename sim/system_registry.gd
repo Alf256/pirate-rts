@@ -21,6 +21,7 @@ static func create_all() -> Array[GameSystem]:
 		ConstructionSystem.new(),
 		AbilitySystem.new(),
 		ModuleSystem.new(),
+		ShipClassSystem.new(),
 		AttackSystem.new(),
 		BoardingSystem.new(),
 		LoadingSystem.new(),

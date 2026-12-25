@@ -45,8 +45,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Un port ne produit rien seul : ses colons remplissent son stock.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
-- Tout port construit des navires : 90 secondes chacun, dans la limite de flotte.
-- Un navire coûte 3 bois, 2 nourriture et 1 pierre, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
+- Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».
+- Il coûte 2 bois et 1 nourriture, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices ni de fourrures.
 - Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre.
 - Un port ne se détruit pas, il se prend : voir « Attaque des ports ».
@@ -193,7 +193,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
 | Entrepôt | 2 bois, 1 fourrure | 2 places de plus pour chaque ressource |
-| Chantier naval | 3 bois, 1 pierre | Un navire se construit en 1 min au lieu de 1 min 30 |
+| Chantier naval | 3 bois, 1 pierre | Un navire se construit en 30 s au lieu de 45 s |
 | Tour | 2 pierres, 2 or | Un deuxième canon, qui tire en même temps que le premier |
 | Maison, 2 par port au maximum | 2 bois, 1 nourriture | Une unité de colons de plus dans ce port |
 | Distillerie | 2 bois, 1 pierre | Fabrique du rhum |
@@ -243,7 +243,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | --- | --- | --- | --- |
 | Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4 et 5 places par ressource ; 1, 2 et 3 unités de colons ; tirs à 5, 7,5 et 10 dégâts |
 | Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4 et 6 places de plus pour chaque ressource |
-| Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 1 min, 45 s et 30 s |
+| Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30 s, 22 s et 15 s |
 | Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 1 min, 45 s et 30 s |
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiment unique » |
@@ -336,7 +336,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Navires
 
-- Chaque faction a son type de navire. Les Anglais, hors du prototype, ont la frégate.
+- Chaque faction a son type de navire. Il donne au navire amiral toutes ses valeurs, et à tous les autres leur capacité et leur temps d'abordage. Les Anglais, hors du prototype, ont la frégate.
 
 | | Frégate (Français) | Galion (Espagnols) | Brigantin (Pirates) |
 | --- | --- | --- | --- |
@@ -359,7 +359,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble, ou colons entre eux, même de ports différents. S'il y a un navire ou des soldats dans le rectangle, les colons n'en font pas partie.
 - Un clic droit s'adresse à tout le groupe. À terre, les soldats marchent et les navires restent où ils sont, sauf ceux qui ont des soldats à débarquer. En mer, seuls les navires partent. Sur un navire du joueur, l'unité la plus proche embarque et les autres restent à terre.
 - Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart. Plusieurs unités de colons vont au même gisement, ou abattent des arbres voisins ; celles dont le port est trop loin restent à leur travail.
-- Un navire porte au plus une cargaison, deux pour un galion, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
+- Un navire porte au plus une cargaison, deux pour un galion ou un baleinier, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
 - Au chargement, le joueur choisit parmi les ressources qui s'exportent.
 - Tout le monde voit ce que porte un navire en vue.
 - Une cale qui n'est pas vide réduit la vitesse de 25 %.
@@ -367,6 +367,28 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un navire gagne 1 point d'expérience par cargaison exportée, par navire coulé et par navire abordé. Niveau 2 à 2 points, niveau 3 à 5 points : 10 % de vitesse en plus à chaque niveau.
 - Le tir fatal d'un navire lui donne le point ; celui d'un port n'en donne à personne.
 - Tous voient le niveau d'un navire, son propriétaire voit aussi son expérience. Il les garde en Europe et s'il est capturé.
+
+### Petits navires et classes
+
+- Un port ne construit que le petit navire de son camp : **goélette** pour les Français, **chébec** pour les Pirates, **patache** pour les Espagnols. Les Anglais auront l'aviso. Un navire de secours est aussi un petit navire.
+- À 3 points d'expérience, il choisit une des quatre classes à moins de 55 unités d'un de ses ports, contre 3 bois, 2 pierres et 1 toile. Le choix est définitif. Il garde son nom, son expérience, son niveau et ses modules ; la coque en plus arrive aussitôt.
+- La barre du navire dit combien de points il manque, puis montre les quatre classes avec leur prix et leur effet.
+
+| | Petit navire | Frégate | Galion | Vaisseau de ligne | Baleinier |
+| --- | --- | --- | --- | --- | --- |
+| Coque | 90 | 150 | 202 | 240 | 142 |
+| Vitesse | 20 | 18,4 | 12,8 | 10,4 | 16 |
+| Manœuvre | 20 % de mieux | 35 % de mieux | 20 % de moins | 40 % de moins | normale |
+| Dégâts des tirs | moitié | normaux | normaux | 50 % de plus | 40 % de moins |
+| Tir large, attente | 6 s | 5,4 s | 7,2 s | 9,6 s | 6 s |
+| Tir long, portée au plus | 90 | 108 | 108 | 76 | 90 |
+| Cargaisons | 1 | 1 | 2 | 1 | 2 |
+
+- Les quatre classes sont ouvertes à tous les camps. La capacité (R) reste celle du type, donc du camp qui a construit le navire.
+- Un navire abordé garde son type et sa classe. Au-dessus d'un gros navire, tous lisent sa classe.
+- Dans des combats simulés à un contre un, le galion bat plus souvent la frégate, le vaisseau de ligne bat le galion, et la frégate use de loin le vaisseau de ligne, qui ne la rattrape pas. Le baleinier perd contre les trois.
+- Le navire amiral n'a pas de classe : il garde son type et ses règles.
+- En attendant leurs modèles, les classes montrent le navire de leur type à une autre taille.
 
 ### Modules
 
