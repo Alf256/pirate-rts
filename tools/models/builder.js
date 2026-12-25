@@ -169,8 +169,11 @@ export class Builder {
     this.parts = {};
     this.matrix = new THREE.Matrix4();
     this.random = random(seed);
-    // Membre animé auquel appartiennent les pièces suivantes (voir people.js).
+    // Membre animé auquel appartiennent les pièces suivantes (voir people.js), ou une
+    // fonction qui le donne en chaque point (voir soldiers.js).
     this.limb = 0;
+    // Teinte [r, g, b] des pièces suivantes. Si `null`, le modèle n'a pas de couleurs de sommets.
+    this.tint = null;
     this.top = Infinity;
     // À partir de ce membre, les pièces ne font pas d'ombre : elles sont souvent cachées.
     this.firstHidden = Infinity;
@@ -221,6 +224,7 @@ export class Builder {
     if (this.top < Infinity) plain = cutAbove(plain, this.top);
     if (!plain.attributes.position.count) return;
     plain.userData.limb = this.limb;
+    if (this.tint) dye(plain, this.tint);
     if (material === 'cloth') {
       const { x, y, z } = new THREE.Vector3(...(hold.mast ?? hold.yard ?? [0, 0, 0])).applyMatrix4(this.matrix);
       const pair = hold.mast ? [x, z] : [hold.yard ? y : 0, 0];
@@ -391,11 +395,17 @@ export class Builder {
     this.matrix.copy(saved);
   }
 
-  build(scale = 1) {
+  /** Les pièces de ce membre assombrissent-elles leurs voisines ? */
+  isShading(limb) {
+    return !(limb >= this.firstHidden);
+  }
+
+  /** `occlusion` : réglages de `bakeOcclusion`. */
+  build(scale = 1, occlusion = {}) {
     const model = new THREE.Group();
     const solids = Object.entries(this.parts)
       .filter(([name]) => name !== 'cloth').flatMap(([, geometries]) => geometries);
-    if (solids.length) bakeOcclusion(solids.filter((piece) => (piece.userData.limb ?? 0) < this.firstHidden), solids);
+    if (solids.length) bakeOcclusion(solids.filter((piece) => this.isShading(piece.userData.limb)), solids, occlusion);
     for (const [name, geometries] of Object.entries(this.parts)) {
       const merged = mergeGeometries(geometries).scale(scale, scale, scale);
       const held = merged.attributes.uv1;
@@ -416,6 +426,13 @@ export class Builder {
     });
     return model;
   }
+}
+
+/** Multiplie par cette teinte les couleurs de sommets, ou les crée. */
+function dye(geometry, tint) {
+  const { position, color } = geometry.attributes;
+  const values = Array.from({ length: position.count * 3 }, (_, i) => tint[i % 3] * (color ? color.array[i] : 1));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(values, 3));
 }
 
 function flatGeometry(position, uv, normal) {

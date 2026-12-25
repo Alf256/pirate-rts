@@ -16,7 +16,7 @@ const RAY_DIRECTIONS = (() => {
   });
 })();
 
-function fillGrid(geometries, box) {
+function fillGrid(geometries, box, CELL) {
   const size = box.getSize(new THREE.Vector3()).divideScalar(CELL).ceil().addScalar(1);
   const cells = new Uint8Array(size.x * size.y * size.z);
   const at = (x, y, z) => {
@@ -50,15 +50,16 @@ function fillGrid(geometries, box) {
 /**
  * Lumière reçue par chaque sommet, de 0 à 1, dans une deuxième paire de
  * coordonnées de texture : les recoins restent sombres sans coûter à l'affichage.
- * La deuxième valeur est le membre que ce sommet suit, pour les personnages.
+ * La deuxième valeur est le membre que ce sommet suit, pour les personnages : un
+ * nombre, ou une fonction de sa place. `cell`, `reach` et `digits` se règlent pour un petit modèle.
  */
-export function bakeOcclusion(solids, all) {
+export function bakeOcclusion(solids, all, { cell = CELL, reach = REACH, digits = 2 } = {}) {
   const box = new THREE.Box3();
   for (const geometry of solids) {
     geometry.computeBoundingBox();
     box.union(geometry.boundingBox);
   }
-  const isFull = fillGrid(solids, box);
+  const isFull = fillGrid(solids, box, cell);
   const [point, normal, ray] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const turn = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 0, 1);
@@ -69,22 +70,23 @@ export function bakeOcclusion(solids, all) {
     for (let i = 0; i < position.count; i++) {
       point.fromBufferAttribute(position, i);
       normal.fromBufferAttribute(normals, i).normalize();
-      const key = [...point.toArray(), ...normal.toArray()].map((v) => v.toFixed(2)).join();
+      const key = [...point.toArray(), ...normal.toArray()].map((v) => v.toFixed(digits)).join();
       if (!known.has(key)) {
         turn.setFromUnitVectors(up, normal);
         let blocked = 0;
         for (const direction of RAY_DIRECTIONS) {
           ray.copy(direction).applyQuaternion(turn);
-          for (let far = CELL * 1.9; far < REACH; far += CELL) {
+          for (let far = cell * 1.9; far < reach; far += cell) {
             if (isFull(point.x + ray.x * far, point.y + ray.y * far, point.z + ray.z * far)) {
-              blocked += 1 - far / REACH;
+              blocked += 1 - far / reach;
               break;
             }
           }
         }
         known.set(key, 1 - blocked / RAYS);
       }
-      light.push(known.get(key), geometry.userData.limb ?? 0);
+      const { limb = 0 } = geometry.userData;
+      light.push(known.get(key), typeof limb === 'function' ? limb(point) : limb);
     }
     geometry.setAttribute('uv1', new THREE.Float32BufferAttribute(light, 2));
   }
