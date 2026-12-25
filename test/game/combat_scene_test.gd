@@ -20,16 +20,25 @@ func test_effects_play_then_disappear() -> void:
 	var display: CombatDisplay = auto_free(CombatDisplay.new())
 	add_child(display)
 	var fired: MatchEvent = MatchEvent.create(
-		BroadsideSystem.FIRED, {"from": Vector2.ZERO, "to": Vector2(0, 30)}
+		WideShotSystem.FIRED, {"from": Vector2.ZERO, "flank": Vector2.DOWN, "range": 30.0}
+	)
+	var hit: MatchEvent = MatchEvent.create(WideShotSystem.HIT, {"position": Vector2(0, 20)})
+	var long_fired: MatchEvent = MatchEvent.create(
+		LongShotSystem.FIRED, {"from": Vector2.ZERO, "direction": Vector2.RIGHT}
+	)
+	var landed: MatchEvent = MatchEvent.create(
+		LongShotSystem.LANDED, {"position": Vector2(60, 0), "hit": false}
 	)
 	var sunk: MatchEvent = MatchEvent.create(
 		SinkingSystem.SUNK,
 		{"position": Vector2.ZERO, "heading": 0.0, "faction": Faction.PIRATE}
 	)
-	var port_fired: MatchEvent = MatchEvent.create(PortCannonSystem.FIRED, fired.data)
-	for event: MatchEvent in [fired, port_fired, sunk]:
+	var port_fired: MatchEvent = MatchEvent.create(
+		PortCannonSystem.FIRED, {"from": Vector2.ZERO, "to": Vector2(0, 30)}
+	)
+	for event: MatchEvent in [fired, hit, long_fired, landed, port_fired, sunk]:
 		display.show_event(event)
-	assert_int(display.get_child_count()).is_equal(3)
+	assert_int(display.get_child_count()).is_equal(5 + CombatDisplay.FAN.size())
 	await await_millis(int(SinkingEffect.DURATION * 1000.0) + 500)
 	assert_int(display.get_child_count()).is_equal(0)
 
