@@ -12,13 +12,13 @@ func test_every_goods_has_its_own_icon() -> void:
 
 
 func test_a_port_shows_the_stock_of_what_its_settlers_can_harvest(
-	faction: int, sees_rum: bool,
+	faction: int, sees_spices: bool,
 	_test_parameters := [
 		[Faction.ENGLISH, true], [Faction.FRENCH, true],
 		[Faction.SPANISH, true], [Faction.PIRATE, false],
 	]
 ) -> void:
-	var map: SeaMap = TestMaps.open_sea_with([Goods.WOOD, Goods.RUM], [PORT])
+	var map: SeaMap = TestMaps.open_sea_with([Goods.WOOD, Goods.SPICES], [PORT])
 	var simulation := Simulation.new(
 		MatchConfig.create([faction], [Vector2.ZERO], 1000, map, [PORT])
 	)
@@ -29,7 +29,7 @@ func test_a_port_shows_the_stock_of_what_its_settlers_can_harvest(
 	display.show_view(view)
 	var stock: StockDisplay = display.node_for(view.own_ports()[0].id).get_node("Stock")
 	assert_object(stock.icon_for(Goods.WOOD)).is_not_null()
-	assert_bool(stock.icon_for(Goods.RUM) != null).is_equal(sees_rum)
+	assert_bool(stock.icon_for(Goods.SPICES) != null).is_equal(sees_spices)
 	assert_object(stock.icon_for(Goods.GOLD)).is_null()
 
 

@@ -57,19 +57,19 @@ Sélectionne un navire ou un port : la **barre de commande** apparaît en bas à
 
 - **Molette** : zoomer vers la souris, jusqu'à voir les colons de près. **ZQSD**, **flèches** ou clic molette : déplacer la carte.
 - **Clic gauche** sur un navire, ou rectangle autour de plusieurs : sélectionner. **Maj** ajoute à la sélection.
-- **Clic gauche** sur ton port, puis sur **Navire** : construire un navire, ou annuler. Un navire coûte **2 bois et 1 rhum** (2 bois pour les Pirates), pris dans tous tes ports. À droite de la barre, choisis ce que récoltent ses **colons**. Chaque niveau du port ajoute une unité de colons, et chaque unité récolte plus vite avec l'expérience.
+- **Clic gauche** sur ton port, puis sur **Navire** : construire un navire, ou annuler. Un navire coûte **2 bois et 1 nourriture**, pris dans tous tes ports. À droite de la barre, choisis ce que récoltent ses **colons**. Chaque niveau du port ajoute une unité de colons, et chaque unité récolte plus vite avec l'expérience.
 - **Clic gauche** sur une unité de **colons**, ou sur son nom dans la barre : la choisir. **Clic droit** sur une ressource entourée en jaune : l'y envoyer. Si elle est déjà sur place, elle finit d'abord son trajet.
 - **Clic droit** sur un arbre, avec des colons choisis : ils l'abattent avec ses 3 voisins, rapportent **1 bois**, puis continuent autour. Les arbres abattus disparaissent pour de bon : c'est ainsi que tu dégages la place de tes bâtiments.
 - **Bâtir** : clique sur le bouton du bâtiment, puis sur la carte. Le bâtiment suit la souris, cerclé de **vert** là où il tient et de **rouge** ailleurs, avec la raison. **Clic droit** ou **Échap** : renoncer. Le chantier naval se pose au bord de l'eau.
-- **Maison** (**2 bois et 1 rhum**, 2 par port) : elle loge une unité de colons de plus.
+- **Maison** (**2 bois et 1 nourriture**, 2 par port) : elle loge une unité de colons de plus.
 - **Entrepôt**, **Chantier naval** et **Tour** : les colons choisis construisent un entrepôt (stock plus grand), un chantier naval (navires plus rapides à construire) ou une tour (un canon de plus). Ils ne récoltent pas pendant ce temps.
 - Un port marchand monte de **niveau** quand ses colons rapportent une cargaison, un port pirate en construisant : son stock grandit et ses canons tirent plus fort.
 - Un navire resté près d'un de tes ports se répare. Le **cercle rouge** autour d'un port ennemi montre la portée de ses canons.
 - Si tu perds tous tes navires, un **navire de secours** arrive d'Europe et rejoint ton port. Personne ne peut l'attaquer avant son arrivée.
 - Un navire gagne de l'expérience en exportant, en coulant ou en abordant. Chaque **niveau** le rend plus rapide ; sélectionne-le pour voir ce qui lui manque.
 - Un navire laisse une **trace** sur l'eau : remonte-la dans le sens des V pour retrouver une proie cachée. Celle d'un navire chargé est plus large et dure plus longtemps. Une tempête l'efface.
-- **Clic droit** sur la mer : y aller. Sur ton port : choisir quoi charger. Le bois ne part pas en Europe, il sert à construire.
-- **Minimap**, en bas à droite : **clic gauche** pour regarder ailleurs, **clic droit** pour y envoyer les navires sélectionnés. Tes navires (ronds) et tes ports (carrés) sont cerclés de blanc, ceux des autres de rouge. Les petits points sont les gisements : or en jaune, rhum en orange, fourrures en blanc.
+- **Clic droit** sur la mer : y aller. Sur ton port : choisir quoi charger. Seuls l'or, les épices, les fourrures et le rhum partent en Europe ; le reste sert à construire.
+- **Minimap**, en bas à droite : **clic gauche** pour regarder ailleurs, **clic droit** pour y envoyer les navires sélectionnés. Tes navires (ronds) et tes ports (carrés) sont cerclés de blanc, ceux des autres de rouge. Les petits points sont les gisements, une couleur par ressource.
 - **Clic droit** sur un ennemi : l'attaquer. **Si tu joues les Pirates**, l'aborder : ton navire l'affaiblit au canon, puis le capture en restant 5 secondes à son contact.
 - **Ctrl + clic droit** sur un ennemi, pour les Pirates : le couler, sans gagner de point.
 

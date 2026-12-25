@@ -23,14 +23,16 @@ func test_waits_are_divided_by_three_but_fights_are_not() -> void:
 	assert_float(_balance.broadside_reload_time).is_equal(usual.broadside_reload_time)
 
 
-func test_ports_start_full_of_what_their_faction_can_harvest() -> void:
+func test_ports_start_full_of_what_their_faction_can_get_without_stealing() -> void:
 	var french: Port = _port(_simulation, FRENCH_ID)
 	for goods: int in Goods.ALL:
 		assert_int(french.stock_of(goods)).is_equal(Balance.TRIAL_RESERVE)
 	assert_int(french.stockpile_limit(_balance)).is_greater(Balance.TRIAL_RESERVE)
 	var pirate: Port = _port(_simulation, PIRATE_ID)
-	assert_int(pirate.stock_of(Goods.WOOD)).is_equal(Balance.TRIAL_RESERVE)
-	assert_int(pirate.stock_of(Goods.GOLD)).is_equal(0)
+	for goods: int in Goods.ALL:
+		assert_int(pirate.stock_of(goods)).is_equal(
+			0 if Goods.is_exportable(goods) else Balance.TRIAL_RESERVE
+		)
 
 
 func test_every_building_can_be_built_at_once_without_cutting_trees() -> void:

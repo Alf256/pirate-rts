@@ -29,13 +29,13 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
 | Faune | `Wildlife` | Troupeaux des gisements de gibier, mouettes, baleines, dauphins et poissons ; sans effet sur les règles |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord ; une par navire au maximum |
-| Ressource | `Goods` | Ce que donnent les îles : `WOOD` (bois), `RUM` (rhum), `GOLD` (or) ou `FURS` (fourrures) |
+| Ressource | `Goods` | Donnée par les îles (`NATURAL`) : `WOOD` (bois), `FOOD` (nourriture), `STONE` (pierre), `GOLD` (or), `FURS` (fourrures), `SPICES` (épices) ; ou fabriquée au port : `RUM` (rhum), `CLOTH` (toile), `GUNPOWDER` (poudre noire). `EXPORTED` : celles que l'Europe achète |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Paysage | `Landscape` | Forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
 | Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |
 | Végétation | `Vegetation` | Arbres, plantes et rochers affichés |
-| Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : plantation, mine ou gibier |
+| Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : champ, carrière, mine, gibier ou plantation d'épices |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
 | Canons d'un port | `PortCannon` | Tir d'un port sur l'ennemi le plus proche |

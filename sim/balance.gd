@@ -50,22 +50,22 @@ var settlers_speed: float = 2.0  # Repère : 30 secondes jusqu'au gisement le pl
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
-## Départ du premier port : cargaisons de chaque ressource que son camp peut
-## récolter, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
+## Départ du premier port : cargaisons de chaque ressource que son camp peut se
+## procurer sans voler, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
 var starting_reserve: int = 0
 var starting_clearing: float = 0.0
 var ship_build_time: float = 90.0
-## Un camp ne paie que les ressources qu'il peut récolter : voir `Cost`.
-var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
+## Un camp ne paie que les ressources qu'il peut se procurer sans voler : voir `Cost`.
+var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 ## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
 var trees_per_load: int = 4
 var felling_time: float = 25.0  # Repère
 ## Travail d'une unité de colons pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
-var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.GOLD: 1}  # Repère
-var tower_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.GOLD: 2}  # Repère
-var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.RUM: 1}  # Repère
+var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
+var tower_cost: Dictionary[int, int] = {Goods.STONE: 2, Goods.GOLD: 2}  # Repère
+var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
 var building_range: float = 26.0  # Repère

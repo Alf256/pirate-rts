@@ -17,7 +17,7 @@ func test_every_goods_has_its_own_look_and_name() -> void:
 
 func test_only_the_selected_port_shows_its_deposits() -> void:
 	var reach: float = Balance.new().harvest_range
-	var near := Deposit.create(Goods.RUM, Vector2(reach - 1.0, 0))
+	var near := Deposit.create(Goods.FOOD, Vector2(reach - 1.0, 0))
 	var far := Deposit.create(Goods.GOLD, Vector2(reach + 1.0, 0))
 	var map := SeaMap.open_sea()
 	map.deposits = [near, far]
@@ -41,7 +41,7 @@ func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:
 	var map := SeaMap.new()
 	map.bounds = Rect2(-200, -200, 400, 400)
 	map.islands = [LAND]
-	map.deposits = [Deposit.create(Goods.RUM, deposit)]
+	map.deposits = [Deposit.create(Goods.FOOD, deposit)]
 	var island: Relief = map.reliefs()[0]
 	var level: float = island.height_at(deposit)
 	assert_float(level).is_between(1.0, Relief.MAX_TERRACE_HEIGHT)

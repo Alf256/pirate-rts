@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 
 func test_right_click_on_the_port_offers_goods_then_loads_the_chosen_one() -> void:
-	var scene: MatchScene = _merchant_scene([Goods.GOLD, Goods.RUM, Goods.WOOD])
+	var scene: MatchScene = _merchant_scene([Goods.GOLD, Goods.SPICES, Goods.WOOD])
 	await await_millis(200)
 
 	var ship: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
@@ -14,7 +14,7 @@ func test_right_click_on_the_port_offers_goods_then_loads_the_chosen_one() -> vo
 	_click(ship, MOUSE_BUTTON_LEFT)
 	_click(port, MOUSE_BUTTON_RIGHT)
 	assert_bool(menu.visible).is_true()
-	assert_bool(menu.button_for(Goods.WOOD).disabled).is_true()
+	assert_object(menu.button_for(Goods.WOOD)).is_null()
 	assert_bool(menu.button_for(Goods.FURS).visible).is_false()
 	menu.button_for(Goods.GOLD).pressed.emit()
 	assert_bool(menu.visible).is_false()
@@ -36,7 +36,7 @@ func test_a_single_exportable_goods_loads_without_asking() -> void:
 
 
 func test_a_click_elsewhere_closes_the_goods_menu() -> void:
-	var scene: MatchScene = _merchant_scene([Goods.GOLD, Goods.RUM])
+	var scene: MatchScene = _merchant_scene([Goods.GOLD, Goods.SPICES])
 	await await_millis(200)
 	var ship: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
 	var port: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(2)
@@ -78,8 +78,9 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 	assert_bool(build.disabled).is_true()
 	assert_str(build.tooltip_text).contains("Prix : %d bois" % wood).contains("Il manque %d bois" % wood)
 	assert_str(totals.text_for(Goods.WOOD)).is_equal("0")
-	for unit: int in wood:
-		host._simulation._state.ports[2].add_goods(Goods.WOOD)
+	for goods: int in balance.ship_cost:
+		for unit: int in balance.ship_cost[goods]:
+			host._simulation._state.ports[2].add_goods(goods)
 	await await_millis(200)
 	assert_bool(build.disabled).is_false()
 	assert_str(totals.text_for(Goods.WOOD)).is_equal(str(wood))
