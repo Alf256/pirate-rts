@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/effects/puff.png" id="1"]
+[ext_resource type="Script" path="res://game/wind/wind_smoke.gd" id="wind"]
 
 [sub_resource type="StandardMaterial3D" id="material"]
 transparency = 1
@@ -52,3 +53,5 @@ scale_amount_min = 2.4
 scale_amount_max = 4.4
 scale_amount_curve = SubResource("curve")
 color_ramp = SubResource("ramp")
+script = ExtResource("wind")
+push = 2.2
