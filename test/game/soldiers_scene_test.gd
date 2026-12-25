@@ -1,0 +1,168 @@
+extends GdUnitTestSuite
+## Recruter, choisir et envoyer des soldats dans la scène de partie, à la souris.
+
+const PLAYER_ID: int = 1
+const ENEMY_ID: int = 2
+const SHIP_PLACE: Vector2 = Vector2(-30, 30)
+const EMPTY_PLACE: Vector2 = Vector2(-50, -10)
+
+var _state: Match
+var _client: RecordingClient
+var _scene: MatchScene
+var _camera: MatchCamera
+var _bar: ControlBar
+var _unit: Soldiers
+var _ship: Ship
+var _port: Port
+
+
+class RecordingClient:
+	extends MatchClient
+	var orders: Array[Order] = []
+
+	func send_order(order: Order) -> void:
+		orders.append(order)
+
+
+func before_test() -> void:
+	var map := SeaMap.open_sea()
+	_state = Match.new(Balance.new(), 1000, map)
+	_state.add_player(PLAYER_ID, Faction.SPANISH)
+	_state.add_player(ENEMY_ID, Faction.PIRATE)
+	_ship = _state.add_ship(PLAYER_ID, SHIP_PLACE)
+	_port = _state.add_port(PLAYER_ID, Vector2.ZERO)
+	_unit = _state.add_soldiers(PLAYER_ID, Vector2(20, 14))
+	_client = auto_free(RecordingClient.new())
+	_scene = preload("res://game/match_scene.tscn").instantiate()
+	_scene.setup(_client, map)
+	add_child(auto_free(_scene))
+	_show()
+	await await_idle_frame()
+	_camera = _scene.get_node("MatchCamera")
+	_camera.look_at_map(Vector2.ZERO)
+	_bar = _scene.get_node("Interface/ControlBar")
+
+
+func test_a_port_offers_the_unit_of_its_side_and_its_price() -> void:
+	_port.stockpile = {Goods.FOOD: 1}
+	_click(_port.position, MOUSE_BUTTON_LEFT)
+	_show()
+	var button: ActionButton = _recruit_button()
+	assert_str((button.get_node("Content/Caption") as Label).text).is_equal("Conquistadors")
+	assert_bool(button.disabled).is_true()
+	assert_str(button.tooltip_text).contains("Prix : 2 nourriture, 1 poudre noire").contains("Il manque")
+	_port.stockpile = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}
+	_show()
+	assert_bool(button.disabled).is_false()
+	button.pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(SoldiersSystem.RECRUIT)
+	assert_int(_client.orders[0].target_id).is_equal(_port.id)
+	_state.add_soldiers(PLAYER_ID, Vector2(20, -14))
+	_show()
+	assert_bool(_recruit_button().disabled).is_true()
+
+
+func test_a_click_chooses_them_and_a_right_click_sends_them() -> void:
+	_click(EMPTY_PLACE, MOUSE_BUTTON_RIGHT)
+	assert_array(_client.orders).is_empty()
+	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	assert_bool(_is_panel_shown()).is_true()
+	assert_str((_bar.get_node("%SoldiersPanel/%SoldiersState") as Label).text).contains("6/6")
+	_click(EMPTY_PLACE, MOUSE_BUTTON_RIGHT)
+	assert_array(_client.orders).has_size(1)
+	assert_str(_client.orders[0].type).is_equal(SoldiersSystem.MOVE)
+	assert_int(_client.orders[0].target_id).is_equal(_unit.id)
+	assert_float(_client.orders[0].target.distance_to(EMPTY_PLACE)).is_less(8.0)
+	_click(SHIP_PLACE, MOUSE_BUTTON_RIGHT)
+	assert_str(_client.orders[1].type).is_equal(SoldiersSystem.EMBARK)
+	assert_array(_client.orders[1].ship_ids).is_equal([_ship.id])
+
+
+func test_choosing_something_else_or_embarking_drops_them() -> void:
+	for place: Vector2 in [SHIP_PLACE, _port.position, EMPTY_PLACE]:
+		_click(_unit.position, MOUSE_BUTTON_LEFT)
+		assert_bool(_is_panel_shown()).is_true()
+		_click(place, MOUSE_BUTTON_LEFT)
+		assert_bool(_is_panel_shown()).is_false()
+	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	_unit.ship_id = _ship.id
+	_show()
+	assert_bool(_is_panel_shown()).is_false()
+
+
+func test_a_ship_shows_the_soldiers_it_carries() -> void:
+	_click(SHIP_PLACE, MOUSE_BUTTON_LEFT)
+	var aboard: Label = _bar.get_node("%ShipPanel/%HoldText")
+	assert_str(aboard.text).not_contains("conquistadors")
+	_unit.ship_id = _ship.id
+	_unit.position = _ship.position
+	_show()
+	assert_str(aboard.text).contains("6 conquistadors à bord")
+	assert_str((_bar.get_node("%ShipHelp") as Label).text).contains("débarquer")
+	var fleet: FleetDisplay = _scene.get_node("FleetDisplay")
+	var sign_label: Label3D = fleet.node_for(_ship.id).get_node("SoldiersLabel")
+	assert_bool(sign_label.visible).is_true()
+	assert_str(sign_label.text).is_equal("6 conquistadors")
+	assert_object((_scene.get_node("SoldiersDisplay") as SoldiersDisplay).node_for(_unit.id)).is_null()
+
+
+func test_a_ship_lands_its_soldiers_with_a_right_click_on_land() -> void:
+	# Une petite île devant le navire : la mer d'essai n'a pas de terre.
+	var map := SeaMap.open_sea()
+	map.bounds = Rect2(-600, -600, 1200, 1200)
+	map.islands = [PackedVector2Array([
+		Vector2(-60, -160), Vector2(60, -160), Vector2(60, -40), Vector2(-60, -40)
+	])]
+	var orders: OrderInput = _scene.get_node("OrderInput")
+	orders.setup(map)
+	_click(SHIP_PLACE, MOUSE_BUTTON_LEFT)
+	_click(Vector2(0, -55), MOUSE_BUTTON_RIGHT)
+	assert_str(_client.orders[0].type).is_equal(MovementSystem.MOVE)
+	_unit.ship_id = _ship.id
+	_show()
+	_click(Vector2(0, -55), MOUSE_BUTTON_RIGHT)
+	assert_str(_client.orders[1].type).is_equal(SoldiersSystem.LAND)
+	assert_array(_client.orders[1].ship_ids).is_equal([_ship.id])
+	assert_float(map.height_at(_client.orders[1].target)).is_greater(0.0)
+
+
+func test_enemy_soldiers_are_shown_but_cannot_be_chosen() -> void:
+	var enemy: Soldiers = _state.add_soldiers(ENEMY_ID, Vector2(-10, -30))
+	_show()
+	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
+	assert_object(display.node_for(enemy.id)).is_not_null()
+	_click(enemy.position, MOUSE_BUTTON_LEFT)
+	assert_bool(_is_panel_shown()).is_false()
+
+
+func test_every_soldier_of_the_unit_is_drawn() -> void:
+	var node: SettlersNode = (_scene.get_node("SoldiersDisplay") as SoldiersDisplay).node_for(_unit.id)
+	for count: int in [6, 5, 1]:
+		_unit.count = count
+		_show()
+		var figures: Array = node.find_children("*", "MeshInstance3D", true, false).filter(
+			func(part: MeshInstance3D) -> bool:
+				return part.visible and (node.get_node("Figures") as Node3D).is_ancestor_of(part)
+		)
+		assert_int(figures.size()).is_equal(count)
+
+
+func _recruit_button() -> ActionButton:
+	return (_bar.get_node("%PortMenu/%PortActions") as PortActions).button_for(SoldiersSystem.RECRUIT)
+
+
+func _is_panel_shown() -> bool:
+	return (_bar.get_node("%SoldiersPanel") as Control).is_visible_in_tree()
+
+
+func _show() -> void:
+	_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))
+
+
+func _click(point: Vector2, button: MouseButton) -> void:
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = button
+		click.pressed = pressed
+		click.position = _camera.unproject_position(MapSpace.to_scene(point))
+		get_viewport().push_input(click, true)

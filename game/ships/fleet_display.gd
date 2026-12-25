@@ -40,6 +40,10 @@ func show_view(view: PlayerView) -> void:
 		_nodes[ship.id].show_rescue(ship)
 		_nodes[ship.id].show_hold(ship.hold)
 		_nodes[ship.id].show_ability(ship)
+		var soldiers: Soldiers = view.soldiers_aboard(ship.id)
+		_nodes[ship.id].show_soldiers("" if soldiers == null else Soldiers.describe(
+			soldiers.count, view.players[soldiers.owner_id].faction
+		))
 		_nodes[ship.id].show_explorer(ship.has_explorer)
 		if _owners.get(ship.id) != ship.owner_id:
 			_owners[ship.id] = ship.owner_id

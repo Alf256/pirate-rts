@@ -18,6 +18,8 @@ var _camera_placed: bool = false
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _settlers: SettlersDisplay = $SettlersDisplay
 @onready var _settlers_selection: SettlersSelection = $SettlersSelection
+@onready var _soldiers: SoldiersDisplay = $SoldiersDisplay
+@onready var _soldiers_selection: SoldiersSelection = $SoldiersSelection
 @onready var _loading_menu: LoadingMenu = $Interface/LoadingMenu
 @onready var _port_sites: PortSiteDisplay = $PortSiteDisplay
 @onready var _voyages: VoyagePanel = $Interface/VoyagePanel
@@ -47,6 +49,7 @@ func _ready() -> void:
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_settlers.setup(_map_display.ground_height)
+	_soldiers.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height)
 	_ports.setup(_map, _map_display.ground_height)
 	_ports.ground_taken.connect(_map_display.clear_ground)
@@ -57,6 +60,8 @@ func _ready() -> void:
 	_fit_camera()
 	_selection.setup(_fleet)
 	_settlers_selection.setup(_map, _map_display.felled, _settlers, _deposits)
+	_soldiers_selection.setup(_map, _soldiers, _fleet)
+	_orders.setup(_map)
 	_placement.setup(_map, _map_display.felled)
 	_placement.order_given.connect(_client.send_order)
 	_placement.refused.connect(_score.show_notice)
@@ -74,7 +79,17 @@ func _ready() -> void:
 	_attacks.order_given.connect(_client.send_order)
 	_selection.changed.connect(_attacks.set_selected)
 	_selection.changed.connect(_control_bar.set_selected)
-	_selection.missed.connect(_settlers_selection.pick)
+	_selection.missed.connect(_on_ships_missed)
+	_selection.changed.connect(func(ship_ids: Array[int]) -> void:
+		if not ship_ids.is_empty():
+			_soldiers_selection.choose(0)
+	)
+	_control_bar.port_selected.connect(func(port_id: int) -> void:
+		if port_id != 0:
+			_soldiers_selection.choose(0)
+	)
+	_soldiers_selection.chosen.connect(_control_bar.select_soldiers)
+	_soldiers_selection.order_given.connect(_client.send_order)
 	_settlers_selection.picked.connect(_control_bar.select_settlers)
 	_settlers_selection.sent.connect(_score.show_notice)
 	_settlers_selection.order_given.connect(_client.send_order)
@@ -95,6 +110,12 @@ func _ready() -> void:
 	_voyages.shown_on_map.connect(_camera.look_at_map)
 
 
+## Un clic à côté des navires vise des soldats, sinon des colons.
+func _on_ships_missed(pointer: Vector2) -> void:
+	if not _soldiers_selection.pick(pointer):
+		_settlers_selection.pick(pointer)
+
+
 func _fit_camera() -> void:
 	_camera.fit_below(_score.bar_height())
 	_control_bar.fit_below(_score.bar_height())
@@ -105,6 +126,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_ports.show_view(view)
 	_deposits.show_view(view)
 	_settlers.show_view(view)
+	_soldiers.show_view(view)
 	_loading_menu.show_view(view)
 	_port_sites.show_view(view)
 	_score.show_view(view)
@@ -116,6 +138,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_settlers_selection.show_view(view)
 	_placement.show_view(view)
 	_control_bar.show_view(view)
+	_soldiers_selection.show_view(view)
 	_selection.show_view(view)
 	_orders.show_view(view)
 	_attacks.show_view(view)

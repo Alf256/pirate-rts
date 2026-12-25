@@ -31,4 +31,6 @@ func _refresh() -> void:
 		targets.append("ennemi : aborder, ou couler avec Ctrl")
 	if ships.any(func(id: int) -> bool: return _view.ships[id].has_explorer):
 		targets.append("emplacement libre : fonder un port")
+	if ships.any(func(id: int) -> bool: return _view.soldiers_aboard(id) != null):
+		targets.append("terre : débarquer")
 	text = "Clic droit  —  %s" % "  ·  ".join(targets)

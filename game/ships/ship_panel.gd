@@ -74,6 +74,11 @@ func _show_details(ship: Ship) -> void:
 		lines.append("Cale vide")
 	if ship.has_explorer:
 		lines.append("Explorateur à bord")
+	var soldiers: Soldiers = _view.soldiers_aboard(ship.id)
+	if soldiers != null:
+		lines.append("%s à bord" % Soldiers.describe(
+			soldiers.count, _view.players[soldiers.owner_id].faction
+		))
 	_hold_text.text = "  ·  ".join(lines)
 	_repair.show_action(_repair_action(ship))
 

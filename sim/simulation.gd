@@ -46,7 +46,7 @@ func submit(player_id: int, order: Order) -> String:
 	return rejection
 
 
-## Les navires d'un joueur absent s'arrêtent. Ils se défendent toujours seuls.
+## Les navires et les soldats d'un joueur absent s'arrêtent. Ils se défendent toujours seuls.
 func set_absent(player_id: int, absent: bool) -> void:
 	_state.players[player_id].is_absent = absent
 	if not absent:
@@ -57,6 +57,9 @@ func set_absent(player_id: int, absent: bool) -> void:
 				ship.cancel_orders()
 				ship.stop_charging()
 				ship.last_order_time = -INF
+		for unit: Soldiers in _state.soldiers.values():
+			if unit.owner_id == player_id:
+				unit.stop()
 
 
 ## Avance par pas fixes et garde le reste pour l'appel suivant.

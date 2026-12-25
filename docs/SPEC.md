@@ -73,6 +73,18 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Les colons pirates récoltent le bois, la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
 - Un adversaire voit les colons et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock.
 
+### Soldats
+
+- Chaque camp a une seule sorte d'unité terrestre : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. Une unité compte 6 soldats et agit d'un bloc. 2 unités au maximum par joueur.
+- Tout port recrute l'unité de son camp contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce port.
+- Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 5 unités par seconde. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
+- Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
+- Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
+- Un navire coulé ou capturé emporte les soldats à bord. Pendant un voyage en Europe, ils restent à bord.
+- Un adversaire ne voit des soldats qu'à portée de vue de ses navires et de ses ports. À bord, leur nombre s'affiche au-dessus du navire. Il ne sait jamais où ils vont.
+- Les soldats ne se battent pas encore et ne donnent pas de vision : ce sera le combat terrestre (#141). Ils ont le modèle des colons en attendant le leur (#140).
+- Les soldats d'un joueur absent s'arrêtent.
+
 ### Abattage
 
 - Chaque arbre de la carte se récolte et disparaît pour toujours, chez tous les joueurs. La forêt n'a pas de point de récolte : c'est en choisissant les arbres que le joueur dégage le terrain qu'il veut.

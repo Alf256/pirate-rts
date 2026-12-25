@@ -11,6 +11,9 @@ const STEPS_PER_SECOND: float = 3.0
 const PHASE_GAP: float = 1.7
 ## Vitesse à laquelle ils changent d'allure.
 const EASE: float = 5.0
+const FIGURES_PER_MODEL: int = 4
+## Entre deux rangs, à l'échelle du modèle.
+const ROW_GAP: float = 3.2
 ## Écart en dessous duquel ils sont considérés à l'arrêt.
 const STILL: float = 0.02
 
@@ -34,10 +37,19 @@ func _ready() -> void:
 	SignScale.follow(self, [_goods])
 
 
-func set_faction(faction: int) -> void:
-	var model: Node3D = FactionModels.create(FactionModels.SETTLERS[faction])
-	_figures.add_child(model)
-	_meshes = model.find_children("*", "MeshInstance3D", true, false)
+## Un modèle montre quatre personnages : au-delà, un autre rang se place derrière.
+func set_faction(faction: int, count: int = FIGURES_PER_MODEL) -> void:
+	for row: int in ceili(float(count) / FIGURES_PER_MODEL):
+		var model: Node3D = FactionModels.create(FactionModels.SETTLERS[faction])
+		model.position.x = -ROW_GAP * row
+		_figures.add_child(model)
+		_meshes.append_array(model.find_children("*", "MeshInstance3D", true, false))
+	show_count(count)
+
+
+func show_count(count: int) -> void:
+	for index: int in _meshes.size():
+		(_meshes[index] as MeshInstance3D).visible = index < count
 
 
 ## Au port, ils sont à l'intérieur des bâtiments.

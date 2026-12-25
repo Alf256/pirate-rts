@@ -1,7 +1,7 @@
 class_name OrderInput
 extends Node3D
 ## Clic droit : les navires sélectionnés attaquent l'ennemi visé, demandent quoi
-## charger au port visé, fondent un port sur l'emplacement visé, ou se rendent à cet endroit. Un
+## charger au port visé, fondent un port sur l'emplacement visé, débarquent leurs soldats à terre, ou se rendent à cet endroit. Un
 ## pirate aborde l'ennemi ; avec Ctrl, il l'attaque pour le couler.
 
 signal order_given(order: Order)
@@ -18,8 +18,13 @@ var _selected_ids: Array[int] = []
 var _enemy_positions: Dictionary[int, Vector2] = {}
 
 var _view: PlayerView
+var _map: SeaMap
 
 @onready var _marker: MeshInstance3D = $Marker
+
+
+func setup(map: SeaMap) -> void:
+	_map = map
 
 
 func set_selected(ship_ids: Array[int]) -> void:
@@ -77,8 +82,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	var site_id: int = _founding_site_at(point as Vector2)
 	if site_id != 0:
 		order_given.emit(FoundingSystem.found_order(_selected_ids, site_id))
+		return
+	var beach: Variant = _land_under_pointer(camera, click.position)
+	if beach != null:
+		order_given.emit(SoldiersSystem.land_order(_selected_ids, beach as Vector2))
 	else:
 		order_given.emit(MovementSystem.move_order(_selected_ids, point as Vector2))
+
+
+## Terre où débarquer les soldats de la sélection, ou null.
+func _land_under_pointer(camera: Camera3D, pointer: Vector2) -> Variant:
+	if not _selected_ids.any(func(id: int) -> bool: return _view.soldiers_aboard(id) != null):
+		return null
+	var ground: Variant = MapSpace.ground_under_pointer(camera, pointer, _map.height_at)
+	return ground if ground != null and _map.height_at(ground as Vector2) > 0.0 else null
 
 
 func _is_pirate() -> bool:

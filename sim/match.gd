@@ -9,6 +9,7 @@ var balance: Balance
 var target_score: int
 var map: SeaMap
 var navigation: Navigation
+var land: LandNavigation
 var time: float = 0.0
 ## Plus rien ne bouge et aucun ordre n'est accepté.
 var is_over: bool = false
@@ -17,6 +18,8 @@ var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
+## Unités de soldats, à terre et en mer.
+var soldiers: Dictionary[int, Soldiers] = {}
 var storms: Dictionary[int, Storm] = {}
 ## Traces laissées par les navires, de la plus ancienne à la plus récente.
 var wake_trails: Array[WakeTrail] = []
@@ -38,6 +41,7 @@ func _init(
 	target_score = p_target_score
 	map = p_map
 	navigation = Navigation.new(map, balance.ship_coast_clearance)
+	land = LandNavigation.new(map)
 
 
 func add_player(id: int, faction: int) -> Player:
@@ -116,6 +120,22 @@ func add_settlers(port: Port) -> Settlers:
 func settlers_of(port: Port) -> Array[Settlers]:
 	return settlers.values().filter(
 		func(unit: Settlers) -> bool: return unit.port_id == port.id
+	)
+
+
+func add_soldiers(owner_id: int, position: Vector2) -> Soldiers:
+	var unit := Soldiers.new()
+	unit.id = new_id()
+	unit.owner_id = owner_id
+	unit.position = position
+	unit.count = balance.soldiers_per_unit
+	soldiers[unit.id] = unit
+	return unit
+
+
+func soldiers_aboard(ship_id: int) -> Array[Soldiers]:
+	return soldiers.values().filter(
+		func(unit: Soldiers) -> bool: return unit.ship_id == ship_id
 	)
 
 

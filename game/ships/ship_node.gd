@@ -36,6 +36,7 @@ var _swing: float = randf() * TAU
 @onready var _repair_label: Label3D = $RepairLabel
 @onready var _rescue_label: Label3D = $RescueLabel
 @onready var _ability_label: Label3D = $AbilityLabel
+@onready var _soldiers_label: Label3D = $SoldiersLabel
 
 
 func _ready() -> void:
@@ -44,7 +45,7 @@ func _ready() -> void:
 		part.transform = part.transform.scaled(Vector3.ONE * ModelScale.SHIP)
 	SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
-		_ability_label,
+		_ability_label, _soldiers_label,
 	], MODEL_HEIGHT)
 	SignScale.follow(_cargo, [_goods], MODEL_HEIGHT)
 	SignScale.follow(self, [_hold_label], MODEL_HEIGHT)
@@ -93,6 +94,12 @@ func show_repair(is_repairing: bool) -> void:
 func show_rescue(ship: Ship) -> void:
 	_rescue_label.visible = ship.is_rescue
 	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
+
+
+## Soldats à bord, ou rien.
+func show_soldiers(text: String) -> void:
+	_soldiers_label.visible = not text.is_empty()
+	_soldiers_label.text = text
 
 
 func show_hold(hold: Array[int]) -> void:
