@@ -51,7 +51,9 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	Cost.pay(state.balance, state.ports_of(player_id, port.id), _cost(state, port, place))
 	settlers.is_upgrading = true
 	settlers.building_place = place
-	settlers.building_time_left = state.balance.upgrade_time[_level(port, place) - 1]
+	settlers.building_time_left = state.balance.work_time_of(
+		player_id, state.balance.upgrade_time[_level(port, place) - 1]
+	)
 	settlers.turn_back()
 
 

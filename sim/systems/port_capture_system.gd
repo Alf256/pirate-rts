@@ -46,7 +46,9 @@ func _watch(state: Match, port: Port, delta: float) -> void:
 		return
 	if port.capturer_id == 0:
 		port.capturer_id = player_id
-		port.capture_time_left = state.balance.port_capture_time
+		port.capture_time_left = (
+			state.balance.port_capture_time / state.balance.skill_factor(player_id, &"capture_speed")
+		)
 		if state.time - port.capture_alert_time >= state.balance.alert_delay:
 			port.capture_alert_time = state.time
 			state.emit_event(MatchEvent.create(LandCombatSystem.ALERT, {
