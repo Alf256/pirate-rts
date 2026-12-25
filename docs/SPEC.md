@@ -126,7 +126,7 @@ Une par port, 3 bois et 2 pierres, trois niveaux. Chaque camp a la sienne, avec 
 
 - Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, et pour la taverne, salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie.
 - Recruter, changer d'arme et recevoir des renforts se font à la caserne.
-- Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec le prix ou la raison du refus. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
+- Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
 - Taverne : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quelle taverne du joueur, et seul lui la voit.
 - Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
 - Dans un port pris, le nouveau propriétaire recrute les unités de son camp et garde la fonction du bâtiment. Il ne peut pas bâtir une deuxième caserne à côté.
@@ -165,7 +165,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Sabre | Pirates | 5 | 2 s | 0,18 | 0,5 et rien | 6,5 |
 
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
-- Changer d'arme : un bouton du panneau ou du menu de la caserne, à moins de 30 unités d'une de ses casernes. Le prix, affiché, se paie à chaque changement : 1 bois et 1 poudre noire pour une arme à feu, 1 pierre et 1 poudre noire pour des grenades, 1 bois et 1 pierre pour une lame. L'unité attend ensuite le temps d'une attaque.
+- Changer d'arme : un bouton du panneau ou du menu de la caserne, à moins de 30 unités d'une de ses casernes. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Les colons n'en rapportent pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.

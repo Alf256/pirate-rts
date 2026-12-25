@@ -1,7 +1,7 @@
 class_name WeaponChoice
 extends HBoxContainer
-## Les armes que des soldats choisis peuvent prendre à la caserne, avec leur prix et ce
-## qu'elles changent. Un bouton vaut pour toutes les unités qui portent l'autre arme.
+## Les armes que des soldats choisis peuvent prendre à la caserne, et ce qu'elles
+## changent. Un bouton vaut pour toutes les unités qui portent l'autre arme.
 
 signal order_given(order: Order)
 
@@ -75,12 +75,7 @@ static func action_for(weapon: int, taking: Array[Soldiers], view: PlayerView) -
 		"%s.\n%s" % [USES[weapon], describe(balance, weapon)],
 		WeaponSystem.equip_order(0 if taking.is_empty() else taking[0].id, weapon)
 	)
-	var ready: Array[Soldiers] = _at_barracks(taking, view)
-	var price: Dictionary[int, int] = {}
-	for goods: int in balance.weapon_cost[weapon]:
-		price[goods] = balance.weapon_cost[weapon][goods] * maxi(ready.size(), 1)
-	action.ask_price(price, view)
-	if ready.is_empty():
+	if _at_barracks(taking, view).is_empty():
 		action.refusal = "Approche-les d'une de tes casernes"
 	return action
 
