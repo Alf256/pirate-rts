@@ -212,6 +212,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
 - Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment. Un chantier naval se pose au bord de l'eau.
+- Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, il suit l'orientation du port, et une caserne fait face au joueur. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |

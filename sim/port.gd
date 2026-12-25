@@ -17,6 +17,8 @@ var stockpile: Dictionary[int, int] = {}
 var buildings: Array[int] = []
 ## Place de chacun, dans le même ordre.
 var building_places: PackedVector2Array = []
+## Crans dont le joueur a tourné chaque bâtiment, dans le même ordre.
+var building_turns: PackedInt32Array = []
 ## Niveau de chacun, à partir de 1, dans le même ordre.
 var building_levels: PackedInt32Array = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
@@ -120,9 +122,10 @@ func await_settlers(delta: float) -> void:
 			settlers_due.remove_at(index)
 
 
-func add_building(building: int, place: Vector2) -> void:
+func add_building(building: int, place: Vector2, turn: int = 0) -> void:
 	buildings.append(building)
 	building_places.append(place)
+	building_turns.append(turn)
 	building_levels.append(1)
 	building_damage.append(0.0)
 
@@ -134,6 +137,7 @@ func remove_building(index: int) -> void:
 	paused_products.erase(product)
 	buildings.remove_at(index)
 	building_places.remove_at(index)
+	building_turns.remove_at(index)
 	building_levels.remove_at(index)
 	building_damage.remove_at(index)
 
@@ -219,6 +223,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "position": position, "level": level,
 		"buildings": PackedInt64Array(buildings), "building_places": building_places,
+		"building_turns": building_turns,
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
@@ -246,6 +251,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.level = data["level"]
 	port.buildings.assign(Array(data["buildings"] as PackedInt64Array))
 	port.building_places = data["building_places"]
+	port.building_turns = data["building_turns"]
 	port.building_levels = data["building_levels"]
 	port.building_damage = data["building_damage"]
 	port.capturer_id = data["capturer_id"]
