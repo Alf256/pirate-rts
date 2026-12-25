@@ -115,6 +115,34 @@ function towerThird() {
   return b;
 }
 
+/** Réserve couverte d'un bâtiment de raffinage. */
+function refinerySecond() {
+  const b = new Builder();
+  b.box('darkPlanks', [4.6, 2.6, 1.8], 0, GROUND - 1.32, -2.8);
+  shed(b, 0.4, GROUND, -2.8, 3, 1.2, 1.5);
+  for (const [x, up, z] of [[-0.6, 0, -3], [-0.1, 0, -3], [0.4, 0, -3], [-0.35, 0.62, -3], [0.15, 0.62, -3]]) barrel(b, x, Y + up, z);
+  crate(b, 1.4, Y, -2.8, 0.6, 0.2);
+  sacks(b, -1.8, Y, -2.8, 0.5);
+  return b;
+}
+
+/** Grande cheminée de brique et citerne cerclée. */
+function refineryThird() {
+  const b = new Builder();
+  b.box('darkPlanks', [4.6, 2.6, 1.7], 0, GROUND - 1.32, 2.75);
+  b.at(-1.3, GROUND, 2.75, 0, () => {
+    b.box('stone', [1.1, 0.9, 1.1], 0, 0.45, 0);
+    b.cylinder('terracotta', [0.3, 0.46, 4.4, 9], 0, 3, 0);
+    b.cylinder('paleStone', [0.4, 0.34, 0.25, 9], 0, 5.2, 0);
+  });
+  b.at(0.7, GROUND, 2.75, 0, () => {
+    b.cylinder('planks', [0.68, 0.75, 1.6, 14], 0, 0.85, 0);
+    for (const y of [0.4, 1.3]) b.cylinder('iron', [0.75, 0.75, 0.08, 14], 0, y, 0);
+    b.cylinder('darkPlanks', [0.1, 0.78, 0.4, 14], 0, 1.85, 0);
+  });
+  return b;
+}
+
 /** Puits et massifs. */
 function houseSecond() {
   const b = new Builder();
@@ -188,6 +216,7 @@ const DETAILS = {
   shipyard: [shipyardSecond, shipyardThird],
   tower: [towerSecond, towerThird],
   house: [houseSecond, houseThird],
+  refinery: [refinerySecond, refineryThird],
   port: [portSecond, portThird],
 };
 

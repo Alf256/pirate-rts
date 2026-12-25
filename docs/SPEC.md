@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, amélioration, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, amélioration, raffinage, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -45,7 +45,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit des navires : 90 secondes chacun, dans la limite de flotte.
 - Un navire coûte 2 bois et 1 nourriture, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
-- Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices, de fourrures ni de rhum.
+- Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices ni de fourrures.
 - Un port répare lentement les navires alliés proches et tire faiblement sur les ennemis à portée.
 - Les ports ne sont pas attaquables.
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 3 : voir « Améliorations ».
@@ -83,9 +83,26 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Chantier naval | 3 bois, 1 pierre | Un navire se construit en 1 min au lieu de 1 min 30 |
 | Tour | 2 pierres, 2 or | Un deuxième canon, qui tire en même temps que le premier |
 | Maison, 2 par port au maximum | 2 bois, 1 nourriture | Une unité de colons de plus dans ce port |
+| Distillerie | 2 bois, 1 pierre | Fabrique du rhum |
+| Atelier de toile | 3 bois, 1 pierre | Fabrique de la toile |
+| Poudrière | 1 bois, 3 pierres | Fabrique de la poudre noire |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours : un échafaudage et ses colons au travail.
+
+### Raffinage
+
+| Bâtiment | Recette |
+| --- | --- |
+| Distillerie | 2 nourriture → 1 rhum |
+| Atelier de toile | 2 fourrures → 1 toile ; chez les pirates, 2 nourriture (le chanvre des champs) |
+| Poudrière | 1 bois et 1 pierre → 1 poudre noire |
+
+- Le bâtiment travaille seul avec le stock de son port, une recette par minute, sans occuper de colons.
+- Il prend les ressources à la fin, quand la cargaison est prête. S'il en manque, ou si le produit n'a plus de place dans le stock, il s'arrête et repart seul où il en était.
+- Le joueur peut arrêter et relancer chaque bâtiment, pour garder ses ressources.
+- Seul le propriétaire voit ce qui se fabrique. Tous voient le bâtiment.
+- Les pirates distillent du rhum mais, comme pour le reste, ne l'exportent pas.
 
 ### Améliorations
 
@@ -99,6 +116,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4 et 6 places de plus pour chaque ressource |
 | Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 1 min, 45 s et 30 s |
 | Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
+| Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 1 min, 45 s et 30 s |
 | Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10 et 20 % plus vite, et deux maisons s'ajoutent |
 
 - Ces prix ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter.
@@ -119,7 +137,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 | Poudre noire | fabriquée dans un port | non |
 
 - Une cargaison exportée rapporte autant, quelle que soit la ressource.
-- Les six premières se récoltent. Les trois dernières se fabriqueront dans des bâtiments dédiés (#138) : en attendant, seule la partie d'essai en donne, et aucun prix n'en demande.
+- Les six premières se récoltent. Les trois dernières se fabriquent : voir « Raffinage ». Aucun prix ne demande encore de rhum, de toile ni de poudre noire.
 
 ### Gisements
 

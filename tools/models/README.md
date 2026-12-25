@@ -59,7 +59,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | `historic.js` | Navires de Poly Haven : lecture et allègement, qui sert aussi aux autres modèles |
 | `scans.js` | Fort, ponton et objets de Poly Haven ; `scan` et `fortPiece` les posent dans un modèle |
 | `ports.js` | Un port par civilisation et l'emplacement libre ; le ponton regarde +X |
-| `buildings.js` | Entrepôt, chantier naval, tour et maisons de chaque civilisation, et l'échafaudage d'une construction |
+| `buildings.js` | Entrepôt, chantier naval, tour, distillerie, atelier de toile, poudrière et maisons de chaque civilisation, et l'échafaudage d'une construction |
 | `upgrades.js` | Détails ajoutés aux bâtiments et au port aux niveaux 2 et 3, les mêmes pour toutes les civilisations |
 | `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |
 | `props.js` | Objets posés dans les ports : caisses, canons, étals, barques… |

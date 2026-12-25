@@ -1,9 +1,11 @@
+import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { house, STYLES } from './houses.js';
 import { GROUND, quay, SCALE } from './ports.js';
 import {
   anchor, banner, barrel, cannonballs, cart, coil, crate, lampPost, planksPile, pot, sacks, shrub,
 } from './props.js';
+import { scan } from './scans.js';
 import { gable, random } from './shared.js';
 import { tower } from './towers.js';
 import { fence, laundry, vegetables, woodpile } from './yards.js';
@@ -110,6 +112,77 @@ function watchtower(b, style) {
   cannonballs(b, 1.4, Y, -1.15);
 }
 
+/** Alambic de cuivre sur son foyer, et le serpentin qui rejoint un tonneau. */
+function still(b, x, z, turn) {
+  b.at(x, GROUND, z, turn, () => {
+    b.cylinder('stone', [0.5, 0.56, 0.5, 10], 0, 0.25, 0);
+    b.box('glow', [0.3, 0.2, 0.05], 0, 0.2, 0.53);
+    b.add('bronze', new THREE.SphereGeometry(0.5, 12, 8), 0, 0.9, 0);
+    b.cylinder('bronze', [0.12, 0.28, 0.55, 9], 0, 1.5, 0);
+    b.beam('bronze', [0, 1.72, 0], [0.95, 1.3, 0], 0.12);
+    b.beam('bronze', [0.95, 1.35, 0], [0.95, 0.75, 0], 0.1);
+    barrel(b, 0.95, 0.02, 0);
+  });
+}
+
+/** Distillerie : une halle, deux alambics et le rhum qui vieillit dehors. */
+function distillery(b, style) {
+  platform(b, style, 5.4, 3.9);
+  b.at(-1.2, GROUND, -0.1, TOWARDS_SEA, () => {
+    house(b, style, { w: 3, d: 2.1, storeys: 1, isBarn: true, isPlain: true, chimney: true });
+  });
+  still(b, 1, -1, 0.5);
+  still(b, 0.75, 0.75, -0.2);
+  for (const [x, up, z] of [[2.3, 0, 0], [2.3, 0, -0.5], [2.3, 0.62, -0.25], [2.25, 0, 1.55], [1.8, 0, 1.6]]) barrel(b, x, Y + up, z);
+  sacks(b, 0.35, Y, -1.6, 0.4);
+  b.route('docker', [[0.4, Y, -0.1], [1.75, Y, 0], [1.75, Y, -0.6]]);
+}
+
+/** Atelier de toile : les pièces sèchent sur leurs portiques, les rouleaux attendent. */
+function clothWorkshop(b, style) {
+  platform(b, style, 5.4, 3.9);
+  b.at(-1.25, GROUND, 0, TOWARDS_SEA, () => {
+    house(b, style, { w: 2.9, d: 1.9, storeys: 1, dress: 1, isPlain: true, chimney: false });
+  });
+  ['whiteCloth', 'yellowCloth', 'whiteCloth'].forEach((tile, i) => {
+    b.at(0.55 + i * 0.75, GROUND, -0.55, 0, () => {
+      for (const z of [-1.05, 1.05]) b.cylinder('darkPlanks', [0.05, 0.06, 1.95, 6], 0, 0.97, z);
+      b.beam('darkPlanks', [0, 1.9, -1.15], [0, 1.9, 1.15], 0.07);
+      b.box(tile, [0.05, 1.45, 1.8], 0, 1.14, 0, 0, 0, i % 2 ? 0.05 : -0.05);
+    });
+  });
+  for (const [y, z] of [[0.18, 1.1], [0.18, 1.48], [0.5, 1.29]]) {
+    b.cylinder('whiteCloth', [0.18, 0.18, 1.5, 9], 1.55, GROUND + y, z, 0, 0, Math.PI / 2);
+  }
+  scan(b, 'basket', 0.4, Y, 1.35, 0.4, 1.2);
+  scan(b, 'basket', 0.05, Y, 1.6, 1.9, 1.1);
+  b.route('woman', [[0.2, Y, -1.3], [0.2, Y, 0.9], [2.45, Y, 0.85]]);
+}
+
+/** Poudrière : un magasin de pierre voûté, loin de tout feu, et sa meule. */
+function powderMill(b, style) {
+  platform(b, style, 5.4, 3.9);
+  b.at(-1.1, GROUND, 0, 0, () => {
+    b.box('stone', [2.6, 1.55, 2.9], 0, 0.75, 0);
+    b.box('paleStone', [2.75, 0.16, 3.05], 0, 1.55, 0);
+    b.add('stone', new THREE.CylinderGeometry(1.4, 1.4, 2.6, 14, 1, false, 0, Math.PI), 0, 1.55, 0, 0, 0, Math.PI / 2);
+    for (const side of [-1, 1]) for (const x of [-0.85, 0, 0.85]) b.box('paleStone', [0.3, 1.35, 0.35], x, 0.67, side * 1.55);
+    b.box('darkPlanks', [0.08, 1.15, 0.85], 1.32, 0.6, 0);
+    for (const y of [0.35, 0.9]) b.box('iron', [0.1, 0.07, 0.85], 1.33, y, 0);
+    b.at(1.32, 0, 0.95, TOWARDS_SEA, () => banner(b, style.faction, 0, 1.4, 0.02, 0.36, 0.8));
+  });
+  b.at(1.35, GROUND, -0.95, 0.4, () => {
+    b.cylinder('stone', [0.75, 0.8, 0.3, 14], 0, 0.15, 0);
+    b.cylinder('paleStone', [0.42, 0.42, 0.2, 14], 0.35, 0.72, 0, 0, 0, Math.PI / 2);
+    b.cylinder('darkPlanks', [0.06, 0.06, 1.35, 6], 0, 0.85, 0);
+    b.beam('darkPlanks', [-0.95, 0.74, 0], [0.75, 0.74, 0], 0.08);
+  });
+  for (const [x, up, z] of [[1, 0, 0.95], [1.5, 0, 0.95], [1.25, 0, 1.4], [1.25, 0.62, 1.1], [2.05, 0, 1.2]]) barrel(b, x, Y + up, z);
+  cannonballs(b, 2.15, Y, 0.35);
+  sacks(b, 2.1, Y, -0.1, 0.8);
+  b.route('docker', [[0.75, Y, 0.1], [1.7, Y, 0.1], [0.75, Y, 0.45]]);
+}
+
 /** Clôture autour d'une maison, ouverte devant la porte. */
 function yard(b, [left, right], front, back) {
   const gate = 0.5;
@@ -189,7 +262,9 @@ function buildingSite() {
   return b.build(SCALE);
 }
 
-const KINDS = { warehouse, shipyard, tower: watchtower, cottage, manor };
+const KINDS = { warehouse, shipyard, tower: watchtower, cottage, manor,
+  distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill,
+};
 
 export const buildings = {
   building_site: buildingSite,

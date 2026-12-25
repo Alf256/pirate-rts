@@ -23,6 +23,11 @@ var build_time_left: float = 0.0
 ## l'hôte.
 var build_payment: Dictionary[int, Dictionary] = {}
 
+## Raffinage, par ressource fabriquée : secondes avant la prochaine cargaison, et ce
+## que le joueur a arrêté. Seul le propriétaire les connaît.
+var refining: Dictionary[int, float] = {}
+var paused_products: Array[int] = []
+
 ## Recharge restante des canons, en secondes. Reste chez l'hôte.
 var cannon_reload: float = 0.0
 
@@ -43,8 +48,24 @@ func take_goods(goods: int) -> void:
 ## Ressources que ce port peut fournir, maintenant ou plus tard.
 func offered_goods() -> Array[int]:
 	return Goods.ALL.filter(
-		func(goods: int) -> bool: return goods in harvestable or stock_of(goods) > 0
+		func(goods: int) -> bool:
+			return goods in harvestable or stock_of(goods) > 0 or goods in products()
 	)
+
+
+## Ressources que ses bâtiments fabriquent.
+func products() -> Array[int]:
+	var made: Array[int] = []
+	for building: int in Building.PRODUCTS:
+		if has_building(building):
+			made.append(Building.PRODUCTS[building])
+	return made
+
+
+## Temps pour fabriquer une cargaison au niveau actuel du bâtiment.
+func refining_time(balance: Balance, product: int) -> float:
+	var building: int = Building.PRODUCTS.find_key(product)
+	return balance.refining_time[building_level(building) - 1]
 
 
 func has_building(building: int) -> bool:
@@ -129,6 +150,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["harvestable"] = PackedInt64Array(harvestable)
 		data["stockpile"] = stockpile.duplicate()
 		data["build_time_left"] = build_time_left
+		data["refining"] = refining.duplicate()
+		data["paused_products"] = PackedInt64Array(paused_products)
 	return data
 
 
@@ -144,4 +167,8 @@ static func from_dict(data: Dictionary) -> Port:
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.build_time_left = data.get("build_time_left", 0.0)
+	port.refining.assign(data.get("refining", {}) as Dictionary)
+	port.paused_products.assign(
+		Array(data.get("paused_products", PackedInt64Array()) as PackedInt64Array)
+	)
 	return port
