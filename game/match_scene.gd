@@ -15,6 +15,7 @@ var _camera_placed: bool = false
 @onready var _map_display: MapDisplay = $MapDisplay
 @onready var _deposits: DepositDisplay = $DepositDisplay
 @onready var _wildlife: Wildlife = $Wildlife
+@onready var _whales: WhaleDisplay = $WhaleDisplay
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _settlers: SettlersDisplay = $SettlersDisplay
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_soldiers.setup(_map_display.ground_height)
 	_barrels.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
+	_whales.setup(_fleet)
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height)
 	_ports.ground_taken.connect(_map_display.build_on)
@@ -166,6 +168,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_ports.show_view(view)
 	_deposits.show_view(view)
 	_wildlife.show_view(view)
+	_whales.show_view(view)
 	_settlers.show_view(view)
 	_soldiers.show_view(view)
 	_barrels.show_view(view)

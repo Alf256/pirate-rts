@@ -3,7 +3,8 @@ extends Node3D
 ## Clic droit : les navires sélectionnés attaquent l'ennemi visé, demandent quoi
 ## charger au port visé, fondent un port sur l'emplacement visé, débarquent
 ## leurs soldats à terre, ou se rendent à cet endroit. Un pirate aborde l'ennemi ; avec
-## Ctrl, il l'attaque pour le couler. Des soldats choisis avec eux prennent les clics à terre.
+## Ctrl, il l'attaque pour le couler. Un baleinier chasse la baleine visée et décharge son
+## huile au port. Des soldats choisis avec eux prennent les clics à terre.
 
 signal order_given(order: Order)
 signal loading_requested(ship_ids: Array[int], port_id: int, screen_position: Vector2)
@@ -17,6 +18,7 @@ const SHIP_MIDDLE: Vector3 = Vector3(0.0, 2.5 * ModelScale.SHIP, 0.0)
 
 var _selected_ids: Array[int] = []
 var _enemy_positions: Dictionary[int, Vector2] = {}
+var _whale_positions: Dictionary[int, Vector2] = {}
 
 var _view: PlayerView
 var _map: SeaMap
@@ -47,6 +49,9 @@ func show_view(view: PlayerView) -> void:
 	for ship: Ship in view.ships.values():
 		if ship.owner_id != view.player_id:
 			_enemy_positions[ship.id] = ship.position
+	_whale_positions.clear()
+	for whale: Whale in view.whales.values():
+		_whale_positions[whale.id] = whale.position
 	_marker.visible = false
 	for ship_id: int in _selected_ids:
 		var ship: Ship = view.ships.get(ship_id)
@@ -68,7 +73,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null or _selected_ids.is_empty():
 		return
-	var enemy_id: int = _enemy_under_pointer(camera, click.position)
+	var enemy_id: int = _closest_under_pointer(camera, click.position, _enemy_positions)
 	if enemy_id != 0:
 		if _is_pirate() and not click.ctrl_pressed:
 			order_given.emit(BoardingSystem.board_order(_selected_ids, enemy_id))
@@ -77,8 +82,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _soldiers != null and _soldiers.aims_at_ship(click.position):
 		return
+	var whale_id: int = _closest_under_pointer(camera, click.position, _whale_positions)
+	if whale_id != 0:
+		order_given.emit(WhalingSystem.hunt_order(_selected_ids, whale_id))
+		return
 	var point: Variant = MapSpace.under_pointer(camera, click.position)
 	if point == null:
+		return
+	var oil_port_id: int = _oil_port_at(point as Vector2)
+	if oil_port_id != 0:
+		order_given.emit(OilUnloadingSystem.unload_order(_selected_ids, oil_port_id))
 		return
 	var port_id: int = _loading_port_at(point as Vector2)
 	if port_id != 0:
@@ -137,16 +150,34 @@ func _loading_port_at(point: Vector2) -> int:
 	return 0
 
 
-## Navire ennemi le plus proche du pointeur, ou 0.
-func _enemy_under_pointer(camera: Camera3D, screen_position: Vector2) -> int:
+## Port du joueur sous le pointeur où la sélection peut laisser son huile, ou 0. Un autre
+## navire marchand qui en porte l'emmène en Europe : il ne la rend pas au port.
+func _oil_port_at(point: Vector2) -> int:
+	var has_oil: bool = _selected_ids.any(func(id: int) -> bool:
+		var ship: Ship = _view.ships.get(id)
+		return ship != null and Goods.WHALE_OIL in ship.hold and (
+			_is_pirate() or ship.ship_class == ShipClass.WHALER
+		)
+	)
+	if has_oil:
+		for port: Port in _view.own_ports():
+			if port.position.distance_to(point) <= PORT_PICK_RADIUS:
+				return port.id
+	return 0
+
+
+## Navire ou baleine le plus proche du pointeur parmi `places`, ou 0.
+func _closest_under_pointer(
+	camera: Camera3D, screen_position: Vector2, places: Dictionary[int, Vector2]
+) -> int:
 	var origin: Vector3 = camera.project_ray_origin(screen_position)
 	var direction: Vector3 = camera.project_ray_normal(screen_position)
 	var picked: int = 0
 	var picked_distance: float = maxf(PICK_RADIUS, camera.size * PICK_SCREEN_SHARE)
-	for ship_id: int in _enemy_positions:
-		var middle: Vector3 = MapSpace.to_scene(_enemy_positions[ship_id]) + SHIP_MIDDLE
+	for id: int in places:
+		var middle: Vector3 = MapSpace.to_scene(places[id]) + SHIP_MIDDLE
 		var distance: float = (middle - origin).cross(direction).length()
 		if distance <= picked_distance:
-			picked = ship_id
+			picked = id
 			picked_distance = distance
 	return picked

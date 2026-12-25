@@ -48,6 +48,10 @@ var attack_target_id: int = 0
 ## Port où charger une cargaison, ou 0, et ressource à y prendre.
 var loading_port_id: int = 0
 var loading_goods: int = Goods.NONE
+## Port où décharger son huile de baleine, ou 0. Connu de l'hôte seul.
+var unloading_port_id: int = 0
+## Baleine à chasser, ou 0.
+var hunt_target_id: int = 0
 ## Navire à aborder, ou 0, et temps de contact déjà passé, connu de l'hôte seul.
 var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
@@ -151,6 +155,8 @@ func cancel_orders() -> void:
 	boarding_elapsed = 0.0
 	loading_port_id = 0
 	loading_goods = Goods.NONE
+	unloading_port_id = 0
+	hunt_target_id = 0
 	founding_site_id = 0
 	is_repair_ordered = false
 	is_landing = false
@@ -207,6 +213,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["attack_target_id"] = attack_target_id
 	if for_owner and boarding_target_id != 0:
 		data["boarding_target_id"] = boarding_target_id
+	if for_owner and hunt_target_id != 0:
+		data["hunt_target_id"] = hunt_target_id
 	if for_owner and loading_port_id != 0:
 		data["loading_port_id"] = loading_port_id
 		data["loading_goods"] = loading_goods
@@ -252,6 +260,7 @@ static func from_dict(data: Dictionary) -> Ship:
 		ship.destination = data["destination"]
 	ship.attack_target_id = data.get("attack_target_id", 0)
 	ship.boarding_target_id = data.get("boarding_target_id", 0)
+	ship.hunt_target_id = data.get("hunt_target_id", 0)
 	ship.loading_port_id = data.get("loading_port_id", 0)
 	ship.loading_goods = data.get("loading_goods", Goods.NONE)
 	ship.founding_site_id = data.get("founding_site_id", 0)

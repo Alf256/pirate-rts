@@ -11,6 +11,7 @@ const NAMES: Dictionary[int, String] = {
 	Goods.RUM: "Rhum",
 	Goods.CLOTH: "Toile",
 	Goods.GUNPOWDER: "Poudre noire",
+	Goods.WHALE_OIL: "Huile de baleine",
 }
 ## Noms qui changent après un nombre : un seul, puis plusieurs.
 const COUNTED: Dictionary[int, Array] = {

@@ -4,6 +4,11 @@ extends MultiMeshInstance3D
 
 const SHADER: Shader = preload("res://game/wildlife/sea_spray.gdshader")
 const FOAM: Texture2D = preload("res://assets/world/foam.webp")
+const UNDER_FOG: int = -105
+const OVER_FOG: int = -95
+const WHITE: Color = Color(1.0, 0.98, 0.93)
+## Le blanc ne se verrait pas sur la carte de parchemin.
+const INK: Color = Color(0.1, 0.36, 0.5)
 
 
 class Burst:
@@ -28,7 +33,7 @@ func _init(most: int) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	# Sur la mer peinte, mais sous le brouillard.
-	material.render_priority = -105
+	material.render_priority = UNDER_FOG
 	material.set_shader_parameter(&"foam_map", FOAM)
 	material_override = material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -38,6 +43,12 @@ func _init(most: int) -> void:
 	multimesh.mesh = _create_mesh()
 	multimesh.instance_count = most
 	multimesh.visible_instance_count = 0
+
+
+## Le souffle d'une baleine lointaine se voit par-dessus le brouillard.
+func show_over_fog(is_over: bool) -> void:
+	material_override.render_priority = OVER_FOG if is_over else UNDER_FOG
+	(material_override as ShaderMaterial).set_shader_parameter(&"color", INK if is_over else WHITE)
 
 
 func show_bursts(bursts: Array[Burst]) -> void:

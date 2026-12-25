@@ -61,10 +61,9 @@ func test_deer_sheep_and_badgers_all_live_on_the_map() -> void:
 	assert_int(meshes.size()).is_equal(Herd.MODELS.size())
 
 
-func test_whales_and_dolphins_stay_offshore_and_come_up_for_air() -> void:
-	assert_int(_groups(Whale).size()).is_equal(Wildlife.WHALES)
+func test_dolphins_stay_offshore_and_come_up_for_air() -> void:
 	assert_int(_groups(Pod).size()).is_equal(Wildlife.DOLPHIN_PODS)
-	for pod: AnimalGroup in _groups(Whale) + _groups(Pod):
+	for pod: AnimalGroup in _groups(Pod):
 		var highest: float = -INF
 		var lowest: float = INF
 		for second: int in 80:
@@ -74,17 +73,6 @@ func test_whales_and_dolphins_stay_offshore_and_come_up_for_air() -> void:
 			lowest = minf(lowest, place.y)
 		assert_float(highest).is_greater(0.5)
 		assert_float(lowest).is_less(-1.0)
-
-
-func test_a_whale_blows_dives_then_leaps_out_of_the_water() -> void:
-	var whale: Whale = _groups(Whale)[0]
-	assert_int(whale.bursts(1.0).size()).is_equal(1)
-	assert_float(whale.bursts(1.0)[0].height).is_greater(whale.bursts(1.0)[0].radius)
-	assert_float(whale.pose(0, 16.0).origin.y).is_less(-8.0)
-	assert_array(whale.bursts(16.0)).is_empty()
-	assert_float(whale.pose(0, 20.5).origin.y).is_less(0.0)
-	assert_float(whale.pose(0, Whale.PERIOD + 20.5).origin.y).is_greater(3.0)
-	assert_array(whale.bursts(Whale.PERIOD + 21.5)).is_not_empty()
 
 
 func test_fish_leap_along_the_coasts_and_never_over_land() -> void:
@@ -144,7 +132,7 @@ func test_animals_depend_only_on_the_map_and_the_time() -> void:
 
 
 func test_sea_animals_have_skin_and_land_animals_have_fur() -> void:
-	for animal: AnimalGroup in _groups(Whale) + _groups(Pod) + _groups(Shoal):
+	for animal: AnimalGroup in _groups(Pod) + _groups(Shoal):
 		assert_float(_grain_of(animal)).is_equal(AnimalGroup.SKIN)
 	for herd: AnimalGroup in _groups(Herd):
 		assert_object((herd.material_override as ShaderMaterial).get_shader_parameter(&"detail_layer")).is_null()

@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://game/day/day_light.gd" id="day_light"]
 [ext_resource type="Script" path="res://game/wind/wind_display.gd" id="wind"]
 [ext_resource type="Script" path="res://game/wrecks/wreck_display.gd" id="wrecks"]
+[ext_resource type="Script" path="res://game/wildlife/whale_display.gd" id="whales"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -119,6 +120,9 @@ script = ExtResource("13")
 script = ExtResource("11")
 
 [node name="WakeTrailDisplay" parent="." instance=ExtResource("wake_trails")]
+
+[node name="WhaleDisplay" type="Node3D" parent="."]
+script = ExtResource("whales")
 
 [node name="WreckDisplay" type="Node3D" parent="."]
 script = ExtResource("wrecks")

@@ -61,7 +61,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
-- La barre du haut montre sur une ligne le total des neuf ressources dans tous les ports du joueur.
+- La barre du haut montre sur une ligne le total des dix ressources dans tous les ports du joueur.
 
 ### Colons
 
@@ -283,9 +283,22 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Rhum | fabriqué dans un port | oui |
 | Toile | fabriquée dans un port | non |
 | Poudre noire | fabriquée dans un port | non |
+| Huile de baleine | chasse à la baleine, par un baleinier | oui |
 
 - Une cargaison exportée rapporte autant, quelle que soit la ressource, sauf les fourrures d'un joueur qui a un comptoir.
-- Les six premières se récoltent. Les trois dernières se fabriquent : voir « Raffinage ». La toile et la poudre noire paient des modules de navire ; aucun prix ne demande encore de rhum.
+- Les six premières se récoltent. Le rhum, la toile et la poudre noire se fabriquent : voir « Raffinage ». L'huile vient de la mer : voir « Baleines ». La toile et la poudre noire paient des modules de navire ; aucun prix ne demande encore de rhum.
+
+### Baleines
+
+- 6 baleines vivent au large, à 70 unités au moins des côtes quand elles arrivent. Elles tournent lentement autour d'un même endroit, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
+- Une baleine se voit à portée de vue. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard.
+- Seul un baleinier la chasse, par un clic droit. Pour les autres navires, un message le dit. Il la suit, même sous l'eau, et la harponne à moins de 28 unités dès qu'elle est en surface.
+- Harponnée, elle fuit à 6,5 unités par seconde et plonge plus souvent. 20 secondes à portée suffisent pour la prendre ; un pourcentage au-dessus d'elle montre l'avancement. Si le baleinier s'éloigne ou change d'ordre, elle s'échappe après 5 secondes et tout est à refaire.
+- Un seul baleinier harponne une baleine à la fois.
+- Une baleine donne 2 cargaisons d'huile ; ce qui ne tient pas dans la cale est perdu. Une autre apparaît ailleurs au large après 5 minutes.
+- L'huile s'exporte comme l'or. Un clic droit d'un baleinier sur un port de son joueur l'y décharge : un autre navire peut alors l'emmener en Europe.
+- Un port pirate ne stocke pas l'huile qu'on y décharge : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
+- Une baleine ne réagit qu'aux harpons, pas à l'approche d'un navire. Harponnée, elle disparaît comme si elle plongeait pour tous ceux qui ne voient pas son chasseur : elle ne révèle jamais un navire caché.
 
 ### Gisements
 
@@ -300,7 +313,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Le premier port de chaque joueur commence avec 2 bois, de quoi bâtir une première exploitation. Le bois se récolte sans rien payer : personne ne reste bloqué.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
-- Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
+- Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, dauphins et poissons sont du décor : les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Des aras rouges, bleus ou verts vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
