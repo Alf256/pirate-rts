@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://assets/models/surface_detail.gdshaderinc"
 // Voiles qui respirent et drapeaux qui ondulent. L'image a une colonne par
 // civilisation et trois lignes : voile marquée, voile unie, drapeau.
 
@@ -26,10 +27,14 @@ void vertex() {
 
 void fragment() {
 	vec4 color = texture(cloth, UV);
-	ALBEDO = color.rgb;
+	// Trame du lin et traces de sel.
+	vec4 detail = surface_sample(UV * vec2(COLUMNS, ROWS) * 2.0, DETAIL_LINEN);
+	ALBEDO = color.rgb * (1.0 + (detail.a - 0.5) * 0.65);
+	NORMAL_MAP = surface_normal(vec3(0.5, 0.5, 1.0), detail, 0.20);
+	NORMAL_MAP_DEPTH = 0.75;
 	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ROUGHNESS = 0.9;
+	ROUGHNESS = mix(0.88, detail.b, 0.6);
 	SPECULAR = 0.2;
 	BACKLIGHT = light_through;
 }

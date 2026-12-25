@@ -1,12 +1,19 @@
-[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
 
 [ext_resource type="Shader" path="res://assets/models/ship.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/models/fort.jpg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/models/fort_normal.jpg" id="3"]
 
+[ext_resource type="Texture2DArray" path="res://assets/models/surface_detail.webp" id="4_detail"]
+
 [resource]
 shader = ExtResource("1")
+shader_parameter/surface_detail = ExtResource("4_detail")
 shader_parameter/albedo = ExtResource("2")
 shader_parameter/relief = ExtResource("3")
 shader_parameter/stain = Color(0.78, 0.74, 0.7, 1)
 shader_parameter/brightness = 2.3
+
+shader_parameter/detail_layer = 1.0
+shader_parameter/detail_repeat = 6.0
+shader_parameter/detail_strength = 0.75

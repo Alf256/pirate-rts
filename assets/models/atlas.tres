@@ -1,10 +1,18 @@
-[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+[gd_resource type="ShaderMaterial" load_steps=7 format=3]
 
 [ext_resource type="Shader" path="res://assets/models/solid.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/models/atlas.jpg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/models/atlas_normal.jpg" id="3"]
 
+[ext_resource type="Texture2DArray" path="res://assets/models/surface_detail.webp" id="4_detail"]
+
+[ext_resource type="Texture2DArray" path="res://assets/models/architecture_albedo.webp" id="5_arch_color"]
+[ext_resource type="Texture2DArray" path="res://assets/models/architecture_surface.webp" id="6_arch_surface"]
+
 [resource]
 shader = ExtResource("1")
+shader_parameter/architecture_albedo = ExtResource("5_arch_color")
+shader_parameter/architecture_surface = ExtResource("6_arch_surface")
+shader_parameter/surface_detail = ExtResource("4_detail")
 shader_parameter/albedo = ExtResource("2")
 shader_parameter/relief = ExtResource("3")

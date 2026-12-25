@@ -128,6 +128,17 @@ func test_animals_depend_only_on_the_map_and_the_time() -> void:
 			assert_bool(second.pose(0, time) == first.pose(0, time)).is_true()
 
 
+func test_sea_animals_have_skin_and_land_animals_have_fur() -> void:
+	for animal: AnimalGroup in _groups(Whale) + _groups(Pod) + _groups(Shoal):
+		assert_float(_grain_of(animal)).is_equal(AnimalGroup.SKIN)
+	for herd: AnimalGroup in _groups(Herd):
+		assert_object((herd.material_override as ShaderMaterial).get_shader_parameter(&"detail_layer")).is_null()
+
+
+func _grain_of(animal: AnimalGroup) -> float:
+	return (animal.material_override as ShaderMaterial).get_shader_parameter(&"detail_layer")
+
+
 func _create() -> Wildlife:
 	var wildlife := Wildlife.new()
 	add_child(wildlife)

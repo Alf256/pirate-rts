@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://assets/models/surface_detail.gdshaderinc"
 // Colons : mêmes matières que les bâtiments, avec des bras et des jambes qui
 // bougent. UV2 contient la lumière reçue, puis le numéro du membre (people.js).
 
@@ -23,7 +24,10 @@ vec2 turned(vec2 point, vec2 pivot, float angle) {
 	return pivot + vec2(arm.x * cos(angle) - arm.y * sin(angle), arm.x * sin(angle) + arm.y * cos(angle));
 }
 
+varying vec2 detail_position;
+
 void vertex() {
+	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
 	int limb = int(round(UV2.y));
 	float stride = sin(phase);
 	float side = limb == 1 || limb == 4 ? 1.0 : -1.0;
@@ -59,8 +63,12 @@ void vertex() {
 
 void fragment() {
 	float light = smoothstep(0.1, 0.92, UV2.x);
-	ALBEDO = texture(albedo, UV).rgb * mix(hollow_color, vec3(1.0), light);
+	vec3 pigment = texture(albedo, UV).rgb;
+	float layer = atlas_detail_layer(UV);
+	vec4 detail = surface_sample(detail_position * 4.0, layer);
+	float amount = layer == DETAIL_LEATHER ? 0.20 : 0.43;
+	ALBEDO = pigment * (1.0 + (detail.a - 0.5) * amount) * mix(hollow_color, vec3(1.0), light);
 	AO = light;
-	ROUGHNESS = 0.9;
+	ROUGHNESS = mix(mix(0.93, 0.83, smoothstep(0.15, 0.6, dot(pigment, vec3(0.2126, 0.7152, 0.0722)))), detail.b, 0.42);
 	SPECULAR = 0.2;
 }

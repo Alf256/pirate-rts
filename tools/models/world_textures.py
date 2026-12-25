@@ -19,14 +19,3 @@ for _ in range(60):
 dx=np.roll(h,-1,1)-np.roll(h,1,1); dy=np.roll(h,-1,0)-np.roll(h,1,0)
 s=.33/np.std(dx); nrm=np.stack([-dx*s,dy*s,np.ones_like(h)],-1); nrm/=np.linalg.norm(nrm,axis=-1,keepdims=True)
 Image.fromarray(((nrm*.5+.5)*255).astype('uint8')).save('assets/world/water_normal.png')
-# bouffée de fumée : un disque aux bords rongés, éclairé par le haut
-import os; os.makedirs('assets/effects',exist_ok=True)
-m=128; rng=np.random.default_rng(9); y,x=np.mgrid[0:m,0:m]/(m-1)*2-1
-dome=np.zeros((m,m)); light=np.zeros((m,m))
-for i in range(26):
-    a=i*2.4; d=.5*np.sqrt(i/26); r=rng.uniform(.26,.4); u,v=(x-d*np.cos(a))/r,(y-d*np.sin(a))/r
-    z=np.sqrt(np.clip(1-u*u-v*v,0,1)); up=z*r+rng.uniform(0,.12)*(z>0); top=up>dome
-    light=np.where(top,.74+.26*np.clip(-.7*v+.5*z,-.4,1),light); dome=np.maximum(dome,up)
-alpha=np.clip(dome/.34,0,1)**1.2*np.clip((1-np.hypot(x,y))/.3,0,1)
-grey=np.where(alpha>0,light,.9)
-Image.fromarray((np.stack([grey,grey,grey,alpha],-1)*255).clip(0,255).astype('uint8')).save('assets/effects/puff.png')

@@ -57,7 +57,7 @@ static var _breach: Array[Splash] = [
 
 
 func dive() -> void:
-	gather(MODEL, 1, 42.0, {&"rate": 1.6, &"tail": 0.08})
+	gather(MODEL, 1, 42.0, {&"rate": 1.6, &"tail": 0.08, &"detail_layer": SKIN})
 	splash(4)
 
 

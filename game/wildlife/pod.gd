@@ -20,7 +20,7 @@ const SPLASH_HEIGHT: float = 2.4
 
 
 func dive() -> void:
-	gather(MODEL, SIZE, 38.0, {&"rate": 9.0, &"tail": 0.12})
+	gather(MODEL, SIZE, 38.0, {&"rate": 9.0, &"tail": 0.12, &"detail_layer": SKIN})
 	splash(SIZE * 2)
 
 

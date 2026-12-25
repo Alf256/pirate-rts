@@ -4,6 +4,7 @@ render_mode unshaded, depth_draw_never, shadows_disabled;
 // suit la courbe du navire.
 
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 color : source_color = vec3(1.0, 0.97, 0.9);
 // Le navire est à l'origine et avance vers +X.
 uniform float bow = 4.4;
@@ -26,6 +27,10 @@ void vertex() {
 void fragment() {
 	float grain = texture(noise, world * 0.045 + vec2(TIME * 0.01, 0.0)).r;
 	float detail = texture(noise, world * 0.02 - vec2(0.0, TIME * 0.012)).b;
+	// Même dentelle d'écume et mêmes bulles que les vagues et les gerbes marines.
+	vec3 foam_grain = texture(foam_map, world * 0.19 + vec2(TIME * 0.027, -TIME * 0.019)).rgb;
+	float foam_lace = texture(foam_map, world.yx * 0.42 - vec2(TIME * 0.013, TIME * 0.028)).r;
+	float foam_web = max(foam_grain.r, foam_lace * 0.72) * 0.76 + foam_grain.g * 0.31;
 
 	// Liseré : distance à une coque pointue à l'avant.
 	float along = clamp((place.x - stern) / (bow - stern), 0.0, 1.0);
@@ -50,6 +55,10 @@ void fragment() {
 	float wash = max(arms, trail * 0.7) * fade * smoothstep(0.42, 0.62, detail + fade * 0.25);
 	wash *= smoothstep(0.02, 0.2, speed) * smoothstep(0.0, 0.8, behind);
 
-	ALBEDO = color;
-	ALPHA = clamp(max(rim * (0.6 + 0.3 * speed), wash * 0.85), 0.0, 1.0);
+	// La dentelle se forme derrière la coque, puis se dissout. Les valeurs
+	// speed/bend/reach et le liseré des navires à l'arrêt restent inchangés.
+	float foam_mask = smoothstep(0.16, 0.71, foam_web + wash * 0.26);
+	float fading_foam = mix(0.52, 1.0, foam_mask);
+	ALBEDO = color * (0.88 + 0.12 * foam_grain.g);
+	ALPHA = clamp(max(rim * (0.6 + 0.3 * speed) * mix(0.70, 1.0, foam_mask), wash * 0.85 * fading_foam), 0.0, 1.0);
 }
