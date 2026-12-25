@@ -89,12 +89,49 @@ export function lathe(profile, sides, flat = 1) {
   }, { isClosed: true, isOnBody: true });
 }
 
+/** Écart d'un angle avec le devant du corps. */
+const beside = (angle) => Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle)));
+
 /** Habille un corps, pièce par pièce, dans un `Builder`. */
 export class Tailor {
   constructor(b, human, seed) {
     Object.assign(this, { b, human, random: random(seed * 977 + 13) });
     for (let i = 0; i < 5; i++) this.random.next();
     human.undress();
+    this.layers = [];
+  }
+
+  /**
+   * Pose une étoffe sur le tronc ou sur un membre. `isUnder(point)` : ce qu'elle cache de
+   * ce qui est déjà porté ; `parts`, les morceaux du corps où elle le cache.
+   */
+  #lay(tile, geometry, part, isUnder = null, parts = [part]) {
+    this.layers.push({ tile, geometry, part, isUnder, parts, limb: this.b.limb });
+  }
+
+  /** Coud le tout : ce qu'une étoffe cache est retiré, et ne peut donc pas la traverser. */
+  finish() {
+    const { limb } = this.b;
+    const point = new THREE.Vector3();
+    this.layers.forEach(({ tile, geometry, part, limb: owner }, rank) => {
+      const covers = this.layers.slice(rank + 1).filter(({ isUnder, parts }) => isUnder && parts.includes(part));
+      const { position } = geometry.attributes;
+      const isHidden = Array.from({ length: position.count }, (_, i) => {
+        point.fromBufferAttribute(position, i);
+        return covers.some(({ isUnder }) => isUnder(point));
+      });
+      const kept = [];
+      const { array } = geometry.index;
+      for (let i = 0; i < array.length; i += 3) {
+        const face = [array[i], array[i + 1], array[i + 2]];
+        if (!face.every((corner) => isHidden[corner])) kept.push(...face);
+      }
+      if (!kept.length) return;
+      geometry.setIndex(kept);
+      this.b.limb = owner;
+      this.b.add(tile, geometry);
+    });
+    this.b.limb = limb;
   }
 
   /** Plis au hasard : quelques vagues le long de l'étoffe. */
@@ -117,22 +154,23 @@ export class Tailor {
     const { trunk } = this.human;
     const wave = this.#creases(3, ...creases);
     const extra = typeof loose === 'function' ? loose : () => loose;
-    const place = (u, v) => {
-      const gap = open ? open(v) : 0;
-      const angle = gap + u * (TURN - gap * 2);
+    const at = (v, angle) => {
       const depth = wave(angle, v * (to - from) * 10);
-      return [trunk.point(from + (to - from) * v, angle, extra(v, angle) + depth * fold), 1 + depth * shade];
+      return [trunk.point(from + (to - from) * v, angle, extra(v, angle), (depth + 0.4) * fold), 1 + depth * shade];
     };
-    this.b.add(tile, surface(columns, rows, place, { isClosed: !open, isOnBody: true }));
-    trunk.wear(from, to, (v, angle) => {
-      const gap = open ? open(Math.min(Math.max(v, 0), 1)) : -1;
-      const side = Math.min(angle, TURN - angle);
-      return side < gap ? null : extra(Math.min(Math.max(v, 0), 1), angle) + fold;
-    });
-    return (v, side, out = 0) => {
+    const cloth = surface(columns, rows, (u, v) => {
       const gap = open ? open(v) : 0;
-      return trunk.point(from + (to - from) * v, side * gap, extra(v, side * gap) + out);
+      return at(v, gap + u * (TURN - gap * 2));
+    }, { isClosed: !open, isOnBody: true });
+    const isIn = (y, angle, margin = 0) => {
+      const v = (y - from) / (to - from);
+      return v >= 0 && v <= 1 && (!open || beside(angle) > open(v) + margin);
     };
+    this.#lay(tile, cloth, trunk, (point) => {
+      const [y, angle] = trunk.locate(point);
+      return y < Math.max(from, to) - 0.006 && isIn(y, angle, 0.05);
+    });
+    trunk.cover(from, to, (y, angle) => (isIn(y, angle) ? at((y - from) / (to - from), angle)[0] : null));
   }
 
   /**
@@ -144,9 +182,9 @@ export class Tailor {
   }) {
     const { trunk } = this.human;
     const start = this.random.next() * TURN;
-    const place = (u, v) => {
-      const gap = open[0] + (open[1] - open[0]) * v;
-      let angle = gap + u * (TURN - gap * 2);
+    const gapAt = (v) => open[0] + (open[1] - open[0]) * v;
+    const at = (v, turn) => {
+      let angle = turn;
       // Fente du dos : les deux pans s'écartent.
       const back = angle - Math.PI;
       angle += Math.sign(back || 1) * vent * v * Math.exp(-(back * back) / 0.18);
@@ -154,38 +192,51 @@ export class Tailor {
       const depth = pleat * deep * smooth(0, 0.6, v);
       const side = Math.abs(Math.sin(angle));
       const y = waist + (hem - waist) * v - Math.max(0, -Math.cos(angle)) * long * v;
-      const spread = loose + flare * v * (0.72 + 0.28 * side) + depth;
-      const point = trunk.point(waist, angle, spread);
+      const point = trunk.point(waist, angle, loose, flare * v * (0.72 + 0.28 * side) + depth);
       // L'étoffe passe par-dessus les hanches avant de tomber.
-      const hips = trunk.point(Math.max(y, 0.43), angle, loose + depth);
+      const hips = trunk.point(Math.max(y, 0.43), angle, loose, depth);
       if (Math.hypot(hips.x, hips.z) > Math.hypot(point.x, point.z)) point.copy(hips);
       return [point.setY(y), 1 + (pleat * 0.13 - 0.06) * smooth(0, 0.5, v)];
     };
-    this.b.add(tile, surface(columns, rows, place, { isOnBody: true }));
-    if (!trim) return;
+    const place = (u, v) => at(v, gapAt(v) + u * (TURN - gapAt(v) * 2));
+    this.#lay(tile, surface(columns, rows, place, { isOnBody: true }), trunk, (point) => {
+      const [y, angle] = trunk.locate(point);
+      const v = (y - waist) / (hem - waist);
+      return v >= -0.03 && v < 0.75 && beside(angle) > gapAt(v) + 0.2;
+    }, [trunk, ...Object.values(this.human.legs)]);
     // Galon du bas et des deux bords.
-    const edge = (u, v) => place(u, v)[0];
-    const out = (point, far = 0.0025) => point.clone().add(new THREE.Vector3(point.x, 0, point.z).normalize().multiplyScalar(far));
-    this.b.add(trim, surface(columns, 1, (u, v) => [out(edge(u, 1 - 0.075 * (1 - v)))], { isOnBody: true }));
-    for (const side of [0, 1]) {
-      const near = side ? 0.968 : 0.032;
-      this.b.add(trim, surface(1, rows, (u, v) => [out(edge(side + (near - side) * u, v))], { isOnBody: true }));
+    const edge = (u, v, far = 0.0025) => {
+      const [point] = place(u, v);
+      return [point.add(new THREE.Vector3(point.x, 0, point.z).normalize().multiplyScalar(far))];
+    };
+    if (trim) {
+      this.b.add(trim, surface(columns, 1, (u, v) => edge(u, 1 - 0.075 * (1 - v)), { isOnBody: true }));
+      for (const [side, near] of [[0, 0.032], [1, 0.968]]) {
+        this.b.add(trim, surface(1, rows, (u, v) => edge(side + (near - side) * u, v), { isOnBody: true }));
+      }
     }
+    trunk.cover(waist, 0.5, (y, angle) => {
+      const v = (waist - y) / (waist - hem);
+      return beside(angle) > gapAt(v) ? at(v, angle)[0] : null;
+    });
   }
 
-  /** Manche ou jambe : étoffe autour d'un membre, entre deux avancées. */
+  /** Manche ou jambe : étoffe autour d'un membre, entre deux avancées. `isGaping` : elle bâille. */
   tube(tile, limb, {
-    from, to, loose = 0.006, fold = 0.004, rows = 9, columns = 10, creases = [[0, 3], [30, 60]], shade = 0.2,
+    from, to, loose = 0.006, fold = 0.004, rows = 9, columns = 10, creases = [[0, 3], [30, 60]], shade = 0.2, isGaping = false,
   }) {
     const wave = this.#creases(3, ...creases);
     const extra = typeof loose === 'function' ? loose : () => loose;
-    this.b.add(tile, surface(columns, rows, (u, v) => {
+    this.#lay(tile, surface(columns, rows, (u, v) => {
       const along = from + (to - from) * v;
       // L'étoffe se fronce au pli du membre.
       const bunch = 0.55 + Math.exp(-((along - 0.5) ** 2) / 0.02);
       const depth = wave(u * TURN, along);
-      return [limb.point(along, u * TURN, extra(v, u * TURN) + depth * fold * bunch), 1 + depth * shade];
-    }, { isClosed: true }));
+      return [limb.point(along, u * TURN, extra(v, u * TURN), (depth + 0.4) * fold * bunch), 1 + depth * shade];
+    }, { isClosed: true }), limb, isGaping ? null : (point) => {
+      const along = limb.place(point);
+      return along > Math.max(0, from) + 0.02 && along < to - 0.01;
+    });
     limb.wear(from, to, (v) => extra(Math.min(Math.max(v, 0), 1), 0) + fold * 0.7);
   }
 
@@ -200,14 +251,15 @@ export class Tailor {
     const extra = typeof loose === 'function' ? loose : () => loose;
     const isClosed = to - from > TURN - 0.001;
     const lines = rows ?? (folds ? 6 : 2);
-    this.b.add(tile, surface(columns, lines, (u, v) => {
+    const isBelt = isClosed && !rise;
+    this.#lay(tile, surface(columns, lines, (u, v) => {
       const angle = from + u * (to - from);
       const y = middle + rise * Math.sin(angle) * side + (0.5 - v) * width;
       const crest = folds ? Math.sin(v * Math.PI * folds * 2 + angle * 1.5) : 0;
       const edge = Math.sin(v * Math.PI);
-      return [trunk.point(y, angle, extra(y, angle) + thick * (0.35 + 0.65 * edge) + crest * 0.003), 1 + crest * 0.16];
-    }, { isClosed, isOnBody: true }));
-    if (isClosed && !rise) trunk.wear(middle + width / 2, middle - width / 2, (v, angle) => extra(middle, angle) + thick);
+      return [trunk.point(y, angle, extra(y, angle), thick * (0.35 + 0.65 * edge) + crest * 0.003), 1 + crest * 0.16];
+    }, { isClosed, isOnBody: true }), trunk, isBelt ? ({ y }) => Math.abs(y - middle) < width / 2 - 0.004 : null);
+    if (isBelt) trunk.cover(middle + width / 2, middle - width / 2, (y, angle) => trunk.point(y, angle, extra(y, angle), thick));
   }
 
   /** Point du vêtement où coudre un bouton, une boucle ou un nœud, et son orientation. */
@@ -261,7 +313,7 @@ export class Tailor {
       const x = (from + to) / 2 + (Math.cos(angle) * (to - from)) / 2;
       return [new THREE.Vector3(x, 0.013 * (1 - v), middle(x) + Math.sin(angle) * 0.041 * (1 - 0.25 * (Math.cos(angle) < 0)))];
     }, { isClosed: true }));
-    this.b.box(sole, [0.045, heel, 0.056], back.x + 0.02, heel / 2, ankle.z);
+    this.b.box(sole, [0.036, heel, 0.05], back.x + 0.026, heel / 2, middle(back.x + 0.026));
     if (buckle) this.b.box(buckle, [0.008, 0.02, 0.028], ankle.x + 0.055, ankle.y - 0.012, middle(ankle.x + 0.055), 0, 0, 0.75);
   }
 }

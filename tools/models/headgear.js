@@ -54,7 +54,7 @@ export function plume(b, tile, points, wide) {
 
 /** Tricorne : trois pans relevés contre la calotte, une pointe devant. */
 export function tricorne(b, fit, { tile = 'coal', trim = null, plumeTile = null, knot = null } = {}) {
-  onHead(b, fit, 0.05, () => {
+  onHead(b, fit, 0.12, () => {
     b.add(tile, lathe([[fit.long + 0.001, -0.006], [fit.long * 0.99, 0.03], [fit.long * 0.86, 0.058], [fit.long * 0.5, 0.071], [0.001, 0.073]], 14, fit.wide / fit.long));
     const at = brim(b, tile, fit, (angle) => {
       const up = smooth(0.12, 0.75, (1 - Math.cos(angle * 3)) / 2);
@@ -71,7 +71,7 @@ export function tricorne(b, fit, { tile = 'coal', trim = null, plumeTile = null,
 
 /** Chapeau à large bord, relevé d'un côté si `isPinned`. */
 export function wideHat(b, fit, { tile = 'coal', band = 'gold', plumes = [], isPinned = true, width = 0.1, high = 0.07, trim = null } = {}) {
-  onHead(b, fit, 0.07, () => {
+  onHead(b, fit, 0.17, () => {
     b.add(tile, lathe([[fit.long + 0.001, -0.004], [fit.long * 0.96, 0.03], [fit.long * 0.84, high * 0.9], [fit.long * 0.6, high + 0.004], [0.001, high]], 14, fit.wide / fit.long));
     b.add(band, lathe([[fit.long + 0.004, 0.0], [fit.long + 0.003, 0.018]], 14, fit.wide / fit.long));
     brim(b, tile, fit, (angle) => {

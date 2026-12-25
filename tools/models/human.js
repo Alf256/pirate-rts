@@ -135,19 +135,19 @@ class Limb {
     }
   }
 
-  /** Rayon de l'étoffe à `extra` de la peau, ou juste au-dessus de ce qui est déjà porté. */
-  radius(along, angle, extra) {
+  /** Rayon à `extra` de la peau, ou juste au-dessus de ce qui est déjà porté ; `out` s'y ajoute. */
+  radius(along, angle, extra, out) {
     const place = Math.min(Math.max(along, 0), 1) * (this.rings.length - 1);
     const low = Math.min(Math.floor(place), this.rings.length - 2);
     const read = (rings) => lerp(around(rings[low], angle), around(rings[low + 1], angle), place - low);
     // L'emmanchure se referme en dôme dans le tronc.
     const dome = along < 0.1 ? Math.sqrt(Math.max(0.03, 1 - ((0.1 - along) / 0.215) ** 2)) : 1;
-    return Math.max(read(this.rings) + extra, read(this.worn) + Math.min(extra, GAP)) * dome;
+    return (Math.max(read(this.rings) + extra, read(this.worn) + GAP) + out) * dome;
   }
 
-  point(along, angle, extra = 0) {
+  point(along, angle, extra = 0, out = 0) {
     const { center, u, v } = this.frame(along);
-    const radius = this.radius(along, angle, extra);
+    const radius = this.radius(along, angle, extra, out);
     return center.addScaledVector(u, Math.cos(angle) * radius).addScaledVector(v, Math.sin(angle) * radius);
   }
 }
@@ -195,11 +195,30 @@ class Trunk {
     return lerp(read(low), read(low + 1), place - low);
   }
 
-  /** Point à `extra` de la peau, ou juste au-dessus de ce qui est déjà porté. */
-  point(y, angle, extra = 0) {
+  /** Comme `wear`, d'après la place de l'étoffe : `place(y, angle)` rend un point, ou `null`. */
+  cover(from, to, place) {
+    const [low, high] = [Math.min(from, to), Math.max(from, to)];
+    this.worn = this.worn.map((ring, i) => {
+      const y = this.low + i * Trunk.STEP;
+      if (y < low - 0.006 || y > high + 0.006) return ring;
+      return ring.map((worn, k) => {
+        const point = place(Math.min(Math.max(y, low), high), (k / ANGLES) * Math.PI * 2);
+        return point ? Math.max(worn, Math.hypot(point.x - this.rings[i][0], point.z)) : worn;
+      });
+    });
+  }
+
+  /** Hauteur et angle d'un point autour du tronc. */
+  locate(point) {
+    const middle = this.#at(point.y, (i) => this.rings[i][0]);
+    return [point.y, Math.atan2(point.z, point.x - middle)];
+  }
+
+  /** Point à `extra` de la peau, ou juste au-dessus de ce qui est déjà porté ; `out` s'y ajoute. */
+  point(y, angle, extra = 0, out = 0) {
     const skin = this.#at(y, (i) => around(this.rings[i][1], angle));
     const worn = this.#at(y, (i) => around(this.worn[i], angle));
-    const radius = Math.max(skin + extra, worn + Math.min(extra, GAP));
+    const radius = Math.max(skin + extra, worn + GAP) + out;
     return new THREE.Vector3(this.#at(y, (i) => this.rings[i][0]) + Math.cos(angle) * radius, y, Math.sin(angle) * radius);
   }
 }

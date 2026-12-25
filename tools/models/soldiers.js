@@ -110,7 +110,7 @@ function boots(tailor, tile, { top = 0.6, cuff = null, flare = 0.02, sole = 'sha
     const leg = human.legs[side];
     tailor.shoe(tile, side, { loose: 0.008, sole });
     tailor.tube(tile, leg, { from: top, to: 1, loose: (v) => 0.0085 + 0.004 * (1 - v), fold: 0.0035, rows: 7, columns: 10, creases: [[0, 2], [40, 70]], shade: 0.26 });
-    if (cuff) tailor.tube(cuff, leg, { from: top - 0.035, to: top + 0.085, loose: (v) => 0.013 + flare * (1 - v), fold: 0.002, rows: 2, columns: 12 });
+    if (cuff) tailor.tube(cuff, leg, { from: top - 0.035, to: top + 0.085, loose: (v) => 0.013 + flare * (1 - v), fold: 0.002, rows: 2, columns: 12, isGaping: true });
   }));
 }
 
@@ -165,7 +165,7 @@ function coat(tailor, tile, {
 } = {}) {
   const { b } = tailor;
   const opening = (v) => 0.22 + (open - 0.22) * smooth(0, 0.8, v) + 0.1 * smooth(0.18, 0, v);
-  const edge = tailor.wrap(tile, {
+  tailor.wrap(tile, {
     from: 0.836, to: waist, loose: (v) => loose + 0.002 * smooth(0.25, 0, v), open: opening, rows: 10, columns: 24, fold: 0.0035,
   });
   on(b, PIECE.coat, () => tailor.skirt(tile, { waist: waist + 0.004, hem, loose: loose + 0.001, open: [open, open + 0.42], flare, trim, pleats }));
@@ -175,14 +175,13 @@ function coat(tailor, tile, {
       const wide = facing ? 0.2 : 0.07;
       b.add(facing ?? trim, surface(2, 9, (u, v) => {
         const angle = side * (opening(v) + u * wide * (facing ? smooth(1.1, 0.3, v) * 0.8 + 0.35 : 1));
-        return [tailor.human.trunk.point(0.836 + (waist - 0.836) * v, angle, loose + 0.004 + 0.002 * smooth(0.25, 0, v))];
+        return [tailor.human.trunk.point(0.836 + (waist - 0.836) * v, angle, loose)];
       }, { isOnBody: true }));
     }
     if (buttons) tailor.buttons(buttons, { from: 0.785, to: waist + 0.015, count: 6, angle: side * (open + (facing ? 0.15 : 0.1)), out: loose + 0.007 });
   }
   // Col droit.
   tailor.wrap(facing ?? tile, { from: 0.822, to: 0.852, loose: (v) => 0.017 - 0.003 * v, open: () => 0.5, rows: 1, columns: 14, fold: 0 });
-  return edge;
 }
 
 /** Chemise ou veste : du col aux hanches. */
@@ -197,7 +196,7 @@ function cravat(tailor, tile = 'whiteCloth', long = 0.075) {
   b.add(tile, surface(5, 5, (u, v) => {
     const angle = (u - 0.5) * (0.35 + 0.35 * v);
     const depth = Math.sin(u * 17 + v * 3);
-    return [tailor.human.trunk.point(0.842 - long * v, angle, 0.013 + 0.006 * Math.sin(v * 3) + depth * 0.0025), 1 + depth * 0.12];
+    return [tailor.human.trunk.point(0.842 - long * v, angle, 0.006, 0.006 * Math.sin(v * 3) + depth * 0.0025), 1 + depth * 0.12];
   }, { isOnBody: true }));
 }
 
@@ -269,13 +268,13 @@ function inHand(b, limb, turn, draw) {
 }
 
 /** Croix fleurdelisée de la casaque, cousue sur l'étoffe. */
-function cross(tailor, tile, trim, angle, { y = 0.7, size = 0.1, loose = 0.02 } = {}) {
+function cross(tailor, tile, trim, angle, { y = 0.7, size = 0.1 } = {}) {
   const { b, human } = tailor;
   const patch = (color, wide, high, out) => b.add(color, surface(3, 4, (u, v) => (
-    [human.trunk.point(y + (0.5 - v) * high, angle + ((u - 0.5) * wide) / 0.1, out)]), { isOnBody: true }));
-  for (const [color, more, out] of [[trim, 0.01, loose], [tile, 0, loose + 0.002]]) {
+    [human.trunk.point(y + (0.5 - v) * high, angle + ((u - 0.5) * wide) / 0.1, 0, out)]), { isOnBody: true }));
+  for (const [color, more, out] of [[trim, 0.01, 0], [tile, 0, 0.003]]) {
     patch(color, size * 0.24 + more, size * 1.35 + more, out);
-    patch(color, size * 0.95 + more, size * 0.24 + more, out + 0.0006);
+    patch(color, size * 0.95 + more, size * 0.24 + more, out + 0.001);
   }
 }
 
@@ -296,7 +295,7 @@ const MUSKETEERS = [
       tailor.tube('blueCloth', human.arms[side], { from: -0.105, to: 0.26, loose: (v) => 0.016 + 0.018 * v, fold: 0.004, rows: 6, columns: 12 });
       tailor.tube('gold', human.arms[side], { from: 0.24, to: 0.265, loose: 0.0375, fold: 0, rows: 1, columns: 11 });
     }));
-    for (const angle of [0, Math.PI]) cross(tailor, 'whiteCloth', 'gold', angle, { loose: 0.0235 });
+    for (const angle of [0, Math.PI]) cross(tailor, 'whiteCloth', 'gold', angle);
     tailor.wrap('whiteCloth', { from: 0.856, to: 0.812, loose: (v) => 0.01 + 0.014 * v, rows: 3, columns: 18, fold: 0.002, creases: [[5, 9], [0, 4]] });
     belt(tailor, 'leather', { loose: 0.026 });
     scabbard(tailor);
@@ -365,7 +364,7 @@ function trunkHose(tailor, tile, slash) {
     tailor.tube(tile, leg, { from: 0.0, to: 0.38, rows: 6, columns: 14, loose, fold: 0.003, creases: [[4, 7], [0, 3]] });
     for (let i = 0; i < 6; i++) {
       const angle = (i / 6) * Math.PI * 2 + 0.3;
-      b.add(slash, surface(1, 5, (u, v) => [leg.point(0.03 + v * 0.32, angle + (u - 0.5) * 0.24, loose(v * 0.86 + 0.07) + 0.005)]));
+      b.add(slash, surface(1, 5, (u, v) => [leg.point(0.03 + v * 0.32, angle + (u - 0.5) * 0.24, 0)]));
     }
   }));
 }
@@ -410,7 +409,7 @@ function slashedSleeves(tailor, tile, slash) {
   both((side) => on(b, armOf(human, side), () => {
     for (let i = 0; i < 5; i++) {
       const angle = (i / 5) * Math.PI * 2;
-      b.add(slash, surface(1, 3, (u, v) => [human.arms[side].point(0.27 + v * 0.17, angle + (u - 0.5) * 0.4, 0.019)]));
+      b.add(slash, surface(1, 3, (u, v) => [human.arms[side].point(0.27 + v * 0.17, angle + (u - 0.5) * 0.4)]));
     }
     tailor.tube(slash, human.arms[side], { from: 0.86, to: 0.9, loose: 0.013, fold: 0, rows: 1, columns: 10 });
   }));
@@ -631,7 +630,9 @@ async function troop([dress, places]) {
     const b = new Builder(31 + index);
     b.human = humans[index % humans.length];
     b.tint = [1, 1, 1].map((value) => value / BRIGHTEST);
-    dress(b, new Tailor(b, b.human, index + 1), fitOf(b.human), index);
+    const tailor = new Tailor(b, b.human, index + 1);
+    dress(b, tailor, fitOf(b.human), index);
+    tailor.finish();
     b.parts = { soldiers: b.parts.atlas };
     const [mesh] = b.build(HEIGHT, OCCLUSION).children;
     const { color } = mesh.geometry.attributes;
