@@ -43,7 +43,9 @@ const both = (draw) => [-1, 1].forEach(draw);
 
 /** Tout ce qui suit un membre articulé : son numéro, puis l'avancée du point le long du membre. */
 const along = (number, limb) => (point) => number + Math.min(limb.place(point), 0.98);
-const armOf = (human, side) => along(side < 0 ? PIECE.leftArm : PIECE.rightArm, human.arms[side]);
+const armOf = (human, side) => Object.assign(along(side < 0 ? PIECE.leftArm : PIECE.rightArm, human.arms[side]), { isArm: true });
+/** Bras et armes bougent trop pour laisser leur ombre sur le corps. */
+const isShading = (limb) => !(limb.isArm || (limb >= PIECE.gun && limb <= PIECE.grenade));
 const legOf = (human, side) => along(side < 0 ? PIECE.leftLeg : PIECE.rightLeg, human.legs[side]);
 
 /** Peau : lèvres, joues et ombre de barbe. */
@@ -629,6 +631,7 @@ async function troop([dress, places]) {
   places.forEach(([x, z], index) => {
     const b = new Builder(31 + index);
     b.human = humans[index % humans.length];
+    b.isShading = isShading;
     b.tint = [1, 1, 1].map((value) => value / BRIGHTEST);
     const tailor = new Tailor(b, b.human, index + 1);
     dress(b, tailor, fitOf(b.human), index);

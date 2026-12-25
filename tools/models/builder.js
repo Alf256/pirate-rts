@@ -395,12 +395,17 @@ export class Builder {
     this.matrix.copy(saved);
   }
 
+  /** Les pièces de ce membre assombrissent-elles leurs voisines ? */
+  isShading(limb) {
+    return !(limb >= this.firstHidden);
+  }
+
   /** `occlusion` : réglages de `bakeOcclusion`. */
   build(scale = 1, occlusion = {}) {
     const model = new THREE.Group();
     const solids = Object.entries(this.parts)
       .filter(([name]) => name !== 'cloth').flatMap(([, geometries]) => geometries);
-    if (solids.length) bakeOcclusion(solids.filter((piece) => !(piece.userData.limb >= this.firstHidden)), solids, occlusion);
+    if (solids.length) bakeOcclusion(solids.filter((piece) => this.isShading(piece.userData.limb)), solids, occlusion);
     for (const [name, geometries] of Object.entries(this.parts)) {
       const merged = mergeGeometries(geometries).scale(scale, scale, scale);
       const held = merged.attributes.uv1;

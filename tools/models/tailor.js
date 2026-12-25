@@ -205,7 +205,7 @@ export class Tailor {
       return v >= -0.03 && v < 0.75 && beside(angle) > gapAt(v) + 0.2;
     }, [trunk, ...Object.values(this.human.legs)]);
     // Galon du bas et des deux bords.
-    const edge = (u, v, far = 0.0025) => {
+    const edge = (u, v, far = 0.004) => {
       const [point] = place(u, v);
       return [point.add(new THREE.Vector3(point.x, 0, point.z).normalize().multiplyScalar(far))];
     };
