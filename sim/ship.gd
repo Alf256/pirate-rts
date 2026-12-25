@@ -1,6 +1,8 @@
 class_name Ship
 extends RefCounted
 
+const NOT_CHARGING: float = -1.0
+
 var id: int
 var owner_id: int
 ## Visible par tous ceux qui voient le navire.
@@ -44,9 +46,15 @@ var is_rescue: bool = false
 var is_protected: bool = false
 ## Emplacement où fonder un port, ou 0.
 var founding_site_id: int = 0
-## Recharge restante de chaque flanc, en secondes. Reste chez l'hôte.
+## Recharge restante du tir large de chaque flanc, puis du tir long, en secondes.
+## Connues du propriétaire seul, comme la charge.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
+var long_reload: float = 0.0
+## Durée de la charge du tir long, ou `NOT_CHARGING`.
+var long_charge: float = NOT_CHARGING
+## Heure du dernier ordre reçu. Connue de l'hôte seul.
+var last_order_time: float = -INF
 
 
 func forward() -> Vector2:
@@ -56,6 +64,23 @@ func forward() -> Vector2:
 func gain_experience(balance: Balance) -> void:
 	experience += 1
 	level = Balance.level_for(experience, balance.ship_level_experience)
+
+
+func is_charging() -> bool:
+	return long_charge >= 0.0
+
+
+## À part de `cancel_orders` : changer de cap ne fait pas perdre la charge.
+func stop_charging() -> void:
+	long_charge = NOT_CHARGING
+
+
+## Le tir qui vide la coque désigne son auteur.
+func take_shot(damage: float, shooter_id: int) -> void:
+	var was_afloat: bool = hull > 0.0
+	hull -= damage
+	if was_afloat and hull <= 0.0:
+		sunk_by_id = shooter_id
 
 
 ## À appeler avant de donner un nouvel ordre au navire. Sert aussi à arrêter les
@@ -73,6 +98,11 @@ func cancel_orders() -> void:
 ## Direction du flanc gauche. Le flanc droit est à l'opposé.
 func larboard() -> Vector2:
 	return forward().orthogonal()
+
+
+## Tout point est d'un côté ou de l'autre, même droit devant.
+func is_larboard_of(point: Vector2) -> bool:
+	return larboard().dot(point - position) >= 0.0
 
 
 ## Un adversaire ne reçoit ni la destination ni la cible du navire.
@@ -94,6 +124,10 @@ func to_dict(for_owner: bool) -> Dictionary:
 	}
 	if for_owner:
 		data["experience"] = experience
+		data["larboard_reload"] = larboard_reload
+		data["starboard_reload"] = starboard_reload
+		data["long_reload"] = long_reload
+		data["long_charge"] = long_charge
 	if for_owner and has_destination:
 		data["destination"] = destination
 	if for_owner and attack_target_id != 0:
@@ -119,6 +153,10 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.cargo = data["cargo"]
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
+	ship.larboard_reload = data.get("larboard_reload", 0.0)
+	ship.starboard_reload = data.get("starboard_reload", 0.0)
+	ship.long_reload = data.get("long_reload", 0.0)
+	ship.long_charge = data.get("long_charge", NOT_CHARGING)
 	ship.has_explorer = data["has_explorer"]
 	ship.boarding_progress = data["boarding_progress"]
 	ship.is_repairing = data["is_repairing"]

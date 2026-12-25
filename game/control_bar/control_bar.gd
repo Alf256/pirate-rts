@@ -20,6 +20,7 @@ var _view: PlayerView
 @onready var _settlers_panel: SettlersPanel = %SettlersPanel
 @onready var _settlers_help: Label = %SettlersHelp
 @onready var _ship_panel: ShipPanel = %ShipPanel
+@onready var _attack_gauges: AttackGauges = %AttackGauges
 @onready var _ship_help: ShipHelp = %ShipHelp
 @onready var _panel: PanelContainer = %Panel
 
@@ -40,6 +41,7 @@ func show_view(view: PlayerView) -> void:
 	_settlers_panel.show_view(view)
 	_port_actions.show_view(view)
 	_ship_panel.show_view(view)
+	_attack_gauges.show_view(view)
 	_ship_help.show_view(view)
 	minimap.show_view(view)
 	_refresh_panel()
@@ -49,6 +51,7 @@ func set_selected(ship_ids: Array[int]) -> void:
 	if not ship_ids.is_empty():
 		_port_panel.select(0)
 	_ship_panel.set_selected(ship_ids)
+	_attack_gauges.set_selected(ship_ids)
 	_ship_help.set_selected(ship_ids)
 	_refresh_panel()
 

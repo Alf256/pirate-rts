@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://game/control_bar/control_bar.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="theme"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://game/settlers/settlers_panel.tscn" id="settlers_panel"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_panel.tscn" id="ship_panel"]
 [ext_resource type="Script" path="res://game/ships/ship_help.gd" id="ship_help"]
+[ext_resource type="PackedScene" path="res://game/ships/attack_gauges.tscn" id="attack_gauges"]
 [ext_resource type="PackedScene" path="res://game/minimap/minimap.tscn" id="minimap"]
 
 [node name="ControlBar" type="MarginContainer"]
@@ -66,6 +67,10 @@ mouse_filter = 2
 theme_override_constants/separation = 3
 
 [node name="ShipPanel" parent="Panel/Zones/Ships" instance=ExtResource("ship_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AttackGauges" parent="Panel/Zones/Ships" instance=ExtResource("attack_gauges")]
 unique_name_in_owner = true
 layout_mode = 2
 

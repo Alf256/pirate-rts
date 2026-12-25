@@ -94,7 +94,7 @@ func test_cancelling_frees_the_place() -> void:
 
 func test_construction_keeps_its_place_from_a_captured_ship() -> void:
 	_balance.boarding_hull_ratio = 1.1
-	_balance.broadside_damage = 0.0
+	_balance.wide_shot_damage = 0.0
 	# Assez de points pour aborder sans ouvrir un palier : deux places au plus.
 	_balance.boarding_points = 1
 	_simulation = _new_simulation(Vector2(60, 4))
