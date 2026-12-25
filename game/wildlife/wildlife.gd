@@ -35,7 +35,7 @@ func show_wildlife(map: SeaMap, ground: Callable) -> void:
 			if map.bounds.has_point(point):
 				var flock := Flock.new()
 				_place(flock, point)
-				flock.scale = Vector3.ONE * ModelScale.SHIP
+				flock.scale = Vector3.ONE * ModelScale.GULL
 				flock.take_off()
 	var pods: Array[Vector2] = _sea_places(
 		map, random, WHALES + DOLPHIN_PODS, OPEN_SEA, INF, POD_SPACING

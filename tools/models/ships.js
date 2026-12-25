@@ -4,7 +4,9 @@ import {
   keepPieces, lighten, loadShip, readySimplifier, sheet, thicken, toGeometry,
 } from './historic.js';
 import { person } from './people.js';
-import { lantern } from './props.js';
+import {
+  anchor, barrel, cannonballs, coil, crate, lantern, sacks,
+} from './props.js';
 
 /**
  * Un navire historique par civilisation (modèles CC0 de Poly Haven), avec les
@@ -24,9 +26,9 @@ const GALLEON = {
   middle: 0.7,
   water: 0.55,
   materials: { hull: { hull: WHOLE } },
-  share: 0.5,
+  share: 0.85,
   rope: 0.02,
-  ropeShare: 0.4,
+  ropeShare: 0.75,
   yards: {
     main: yard(-0.55, 12.9, 4.1, 1.05, 0.03),
     mainTop: yard(-0.77, 22.85, 3, 0.8, 0.1),
@@ -37,6 +39,7 @@ const GALLEON = {
   lateen: [[-12.7, 20.7, 0.35], [-5.1, 10.7, 0.35], [-12.3, 10.6, 0.7]],
   heads: { main: [-0.8, 30], fore: [10.35, 21.9], mizzen: [-8.7, 19] },
   staff: [-13.65, 14.3],
+  bower: [10.6, 4.6],
   guns: [[-5.55, 3.7], [-3.1, 3.47], [-1.1, 3.25], [1.4, 3.13], [3.87, 3.1], [6.4, 3.13], [8.7, 3.3],
     [-4.45, 2.2], [-2.1, 1.98], [0.3, 1.9], [2.7, 1.9], [5.2, 1.95], [7.5, 2.1]],
   crew: [[-10.6, 0.9, 0.4], [-7, -1.2, 1.8], [-6.2, 1.1, 0], [-3.4, -1.5, -1.4], [-2.4, 1.4, 2.6],
@@ -53,9 +56,9 @@ const SHIPS = {
     size: [-18.9, 20.9],
     middle: -0.25,
     water: 0.45,
-    share: 0.3,
+    share: 0.6,
     rope: 0.012,
-    ropeShare: 0.28,
+    ropeShare: 0.55,
     yards: {
       main: yard(-1.42, 11.55, 4.65),
       mainTop: yard(-1.28, 18.2, 3.8),
@@ -71,6 +74,7 @@ const SHIPS = {
       ['foreHigh', 'foreTop'], ['mizzenTop', 'mizzen'], ['mizzenHigh', 'mizzenTop']],
     heads: { main: [-1.66, 30], fore: [9.5, 22.55], mizzen: [-11.45, 23.35] },
     staff: [-18.75, 14.3],
+    bower: [11.8, 4.6],
     guns: [[-11.66, 4.17], [-8.85, 3.85], [-5.97, 3.63], [-3.1, 3.44], [-0.22, 3.41], [2.4, 3.39], [4.9, 3.36],
       [7.43, 3.36], [10, 3.44], [-10.34, 2.29], [-1.64, 1.75], [6.19, 1.78]],
     crew: [[-15, 1.2, 0.4], [-13.4, -1.4, 1.8], [-9.6, 1.6, 0], [-7, -1.9, -1.4], [-4.6, 1.5, 2.6],
@@ -85,11 +89,12 @@ const SHIPS = {
     size: [-10, 13.75],
     middle: -0.3,
     gun: 0.75,
-    person: 1.7,
+    person: 1.42,
+    prop: 1.15,
     water: -0.25,
     share: 1,
     rope: 0.012,
-    ropeShare: 0.28,
+    ropeShare: 0.6,
     yards: {
       main: yard(-0.03, 8.62, 3.35, 0.86, -0.14),
       mainTop: yard(-0.8, 16.72, 2.42, 0.62),
@@ -100,6 +105,7 @@ const SHIPS = {
     lateen: [[-9.3, 12, 0.3], [-3.2, 3.9, 0.3], [-8.9, 5.2, 0.6]],
     heads: { main: [-1.06, 22.5], fore: [6.42, 17.95], mizzen: [-6.45, 12.2] },
     staff: [-9.95, 9.45],
+    bower: [7, 2.6],
     guns: [[-5.8, 1.75], [-4.2, 1.5], [-2.6, 1.32], [-1, 1.25], [0.7, 1.22], [2.4, 1.22], [4.1, 1.3], [5.6, 1.5]],
     crew: [[-7.4, 0.8, 0.4], [-5.4, -0.9, 1.8], [-3.6, 1, 0], [-2.2, -1.1, -1.4], [1.6, 1.5, 2.6],
       [2.4, -1.5, 1.5], [3.4, 0.4, -1.2], [5.4, -0.9, 3]],
@@ -196,16 +202,82 @@ function addGuns(b, hull, { guns }, size) {
   }
 }
 
+/** Dessine à `size` fois la taille des ports, posé en ce point. */
+function sized(b, [x, y, z], turn, size, draw) {
+  b.at(x, y, z, turn, () => {
+    b.matrix.scale(new THREE.Vector3(size, size, size));
+    draw();
+  });
+}
+
+const onDeck = (hull, x, z) => [x, probe(hull, [x, 9.5, z], [0, -1, 0]).y, z];
+
 function addCrew(b, faction, hull, { crew }, height) {
   crew.forEach(([x, z, turn], i) => {
-    const { y } = probe(hull, [x, 9.5, z], [0, -1, 0]);
-    const before = b.matrix.clone();
-    b.at(x, y, z, turn, () => {
-      b.matrix.scale(new THREE.Vector3(height, height, height));
-      person(b, faction, i, { isSimple: true });
-    });
-    b.matrix.copy(before);
+    sized(b, onDeck(hull, x, z), turn, height, () => person(b, faction, i, { isSimple: true }));
   });
+}
+
+/** Gabiers debout sur les basses vergues, tournés vers l'avant. */
+function addTopmen(b, faction, { yards }, height) {
+  [[yards.main, 0.28], [yards.main, 0.74], [yards.fore, 0.7]].forEach(([[a, c], along], i) => {
+    const place = a.map((value, k) => value + (c[k] - value) * along);
+    place[0] -= 0.25;
+    sized(b, place, i % 2 ? 0.5 : -0.4, height, () => person(b, faction, i + 3, { isSimple: true }));
+  });
+}
+
+/** Places plates et libres du pont, loin les unes des autres et de l'équipage. */
+function freeDeck(hull, { size: [stern, bow], crew }, count, room) {
+  const down = (x, z) => {
+    const ray = new THREE.Raycaster(new THREE.Vector3(x, 9.5, z), new THREE.Vector3(0, -1, 0));
+    return ray.intersectObject(hull)[0]?.point.y ?? -Infinity;
+  };
+  const places = [];
+  for (let x = stern + 3; x < bow - 9; x += 0.4) {
+    for (let z = -3; z <= 3; z += 0.3) {
+      const y = down(x, z);
+      const around = [[0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55]].map(([a, c]) => down(x + a, z + c));
+      if (around.every((other) => Math.abs(other - y) < 0.12)) places.push([x, y, z]);
+    }
+  }
+  const taken = crew.map(([x, z]) => [x, z]);
+  const chosen = [];
+  const gap = ([x, , z]) => Math.min(...taken.map(([a, c]) => Math.hypot(x - a, z - c)));
+  while (chosen.length < count) {
+    const best = places.reduce((a, c) => (gap(c) > gap(a) ? c : a), places[0]);
+    if (!best || gap(best) < room) break;
+    chosen.push(best);
+    taken.push([best[0], best[2]]);
+  }
+  return chosen;
+}
+
+/** Ce qui encombre un pont en mer : vivres, cordages et boulets. */
+function addGear(b, faction, hull, plan, size, height) {
+  const kinds = [
+    () => { barrel(b, 0, 0, 0); barrel(b, 0.34, 0, 0.12, 0.85); },
+    () => coil(b, 0, 0, 0, 1.4),
+    () => person(b, faction, 11, { isSimple: true }),
+    () => crate(b, 0, 0, 0, 0.42, 0.3),
+    () => cannonballs(b, 0, 0, 0),
+    () => person(b, faction, 12, { isSimple: true }),
+    () => sacks(b, -0.15, 0, -0.15),
+    () => coil(b, 0, 0, 0, 1.2),
+    () => barrel(b, 0, 0, 0),
+    () => person(b, faction, 13, { isSimple: true }),
+  ];
+  const isPerson = (index) => index === 2 || index === 5 || index === 9;
+  freeDeck(hull, plan, 14, 0.9).forEach((place, i) => {
+    const kind = i % kinds.length;
+    sized(b, place, i * 2.1, isPerson(kind) ? height : size, kinds[kind]);
+  });
+  // Une ancre pend à chaque bossoir.
+  const [x, y] = plan.bower;
+  for (const side of [-1, 1]) {
+    const { z } = probe(hull, [x, y, side * 30], [0, 0, -side]);
+    sized(b, [x, y - 1.2 * size, z + side * 0.25], 0, size * 1.5, () => anchor(b, 0, 0, 0, 0, 0));
+  }
 }
 
 /** Pièces de la pinasse réunies dans une seule image : [x, y, taille] en pixels. */
@@ -241,7 +313,10 @@ async function ship(faction) {
   addSails(b, faction, plan);
   addFlags(b, faction, plan);
   addGuns(b, solid, plan, plan.gun ?? 1);
-  addCrew(b, faction, solid, plan, plan.person ?? 2.4);
+  const height = plan.person ?? 2;
+  addCrew(b, faction, solid, plan, height);
+  addTopmen(b, faction, plan, height);
+  addGear(b, faction, solid, plan, plan.prop ?? 1.6, height);
   if (plan.lantern) {
     b.tilted(plan.lantern, [0, 0, 0], () => {
       b.matrix.scale(new THREE.Vector3(4, 4, 4));
@@ -268,7 +343,7 @@ export const ships = Object.fromEntries(
 const GALLEON_SOURCE = 'dutch_ship_large_01';
 export const shipTextures = {
   galleon: () => sheet(GALLEON_SOURCE, 'color', [2048, 2048], { hull: [0, 0, 2048] }),
-  galleon_normal: () => sheet(GALLEON_SOURCE, 'normal', [1024, 1024], { hull: [0, 0, 1024] }),
+  galleon_normal: () => sheet(GALLEON_SOURCE, 'normal', [2048, 2048], { hull: [0, 0, 2048] }),
   galleon_rigging: () => sheet(GALLEON_SOURCE, 'color', [1024, 1024], { rigging: [0, 0, 1024] }),
   pinnace: () => sheet('ship_pinnace', 'color', PINNACE_SHEET, PINNACE_CELLS),
   pinnace_normal: () => sheet('ship_pinnace', 'normal', PINNACE_SHEET.map((value) => value / 2), Object.fromEntries(
