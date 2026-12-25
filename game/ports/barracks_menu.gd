@@ -23,10 +23,10 @@ var _port_id: int = 0
 
 @onready var _wheel: Control = %Wheel
 @onready var _actions: ActionRing = %Actions
-@onready var _title: Label = %Title
-@onready var _level: Label = %Level
-@onready var _effect: Label = %Effect
-@onready var _units: Label = %Units
+@onready var _title: Label = %BarracksTitle
+@onready var _level: Label = %BarracksLevel
+@onready var _effect: Label = %BarracksEffect
+@onready var _units: Label = %BarracksUnits
 
 
 func _ready() -> void:
