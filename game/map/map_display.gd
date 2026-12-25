@@ -66,6 +66,12 @@ func _process(_delta: float) -> void:
 		forest.show_details(details.x == 1, details.y == 1)
 
 
+## Sans bord Europe ni zone sombre, pour un décor vu jusqu'à l'horizon.
+func hide_limits() -> void:
+	_europe.hide()
+	_outside.hide()
+
+
 ## Hauteur affichée du sol, à appeler après `show_map`.
 func ground_height(point: Vector2) -> float:
 	return _map.height_at(point)

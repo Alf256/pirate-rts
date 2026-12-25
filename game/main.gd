@@ -39,6 +39,7 @@ func _open_home(message: String) -> void:
 				home.show_message(error)
 	)
 	home.join_cancelled.connect(_session.leave)
+	home.quit_requested.connect(get_tree().quit)
 	_open(home)
 	home.propose_address(_session.last_address)
 	home.show_message(message)
