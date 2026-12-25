@@ -4,11 +4,11 @@ extends RefCounted
 ## tous les ports du joueur. Sert aux navires et aux bâtiments.
 
 
-## Un camp ne paie que ce qu'il peut récolter : les pirates n'ont que du bois.
+## Un camp ne paie que ce qu'il peut se procurer sans voler.
 static func for_faction(cost: Dictionary[int, int], faction: int) -> Dictionary[int, int]:
 	var owed: Dictionary[int, int] = {}
 	for goods: int in cost:
-		if Goods.can_harvest(faction, goods):
+		if Goods.can_obtain(faction, goods):
 			owed[goods] = cost[goods]
 	return owed
 
@@ -54,12 +54,9 @@ static func give_back(ports: Dictionary[int, Port], paid: Dictionary[int, Dictio
 				ports[port_id].add_goods(goods)
 
 
-## « 2 bois, 1 rhum »
+## « 2 bois, 1 nourriture »
 static func text(cost: Dictionary[int, int]) -> String:
 	var parts: PackedStringArray = []
 	for goods: int in cost:
-		var goods_name: String = GoodsNames.NAMES[goods].to_lower()
-		if goods == Goods.FURS and cost[goods] == 1:
-			goods_name = goods_name.trim_suffix("s")
-		parts.append("%d %s" % [cost[goods], goods_name])
+		parts.append(GoodsNames.counted(goods, cost[goods]))
 	return ", ".join(parts)

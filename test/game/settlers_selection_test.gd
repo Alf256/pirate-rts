@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const PLAYER_ID: int = 1
 const ENEMY_ID: int = 2
 const PORT_PLACE: Vector2 = Vector2(0, 0)
-const RUM_PLACE: Vector2 = Vector2(34, -20)
+const FOOD_PLACE: Vector2 = Vector2(34, -20)
 const TREE_PLACE: Vector2 = Vector2(-10, -38)
 
 var _state: Match
@@ -25,7 +25,7 @@ class RecordingClient:
 
 func before_test() -> void:
 	var map := SeaMap.open_sea()
-	map.deposits.append(Deposit.create(Goods.RUM, RUM_PLACE))
+	map.deposits.append(Deposit.create(Goods.FOOD, FOOD_PLACE))
 	map.planted = [TREE_PLACE]
 	_state = Match.new(Balance.new(), 1000, map)
 	_state.add_player(PLAYER_ID, Faction.FRENCH)
@@ -59,13 +59,13 @@ func test_a_click_on_settlers_shows_their_port_and_circles_them() -> void:
 
 
 func test_a_right_click_on_a_deposit_sends_them_there() -> void:
-	_click(RUM_PLACE, MOUSE_BUTTON_RIGHT)
+	_click(FOOD_PLACE, MOUSE_BUTTON_RIGHT)
 	assert_array(_client.orders).is_empty()
 	_click(_units[1].position, MOUSE_BUTTON_LEFT)
-	_click(RUM_PLACE, MOUSE_BUTTON_RIGHT)
+	_click(FOOD_PLACE, MOUSE_BUTTON_RIGHT)
 	assert_array(_client.orders).has_size(1)
 	assert_int(_client.orders[0].target_id).is_equal(_units[1].id)
-	assert_int(_client.orders[0].goods).is_equal(Goods.RUM)
+	assert_int(_client.orders[0].goods).is_equal(Goods.FOOD)
 	_click(Vector2(-60, -10), MOUSE_BUTTON_RIGHT)
 	assert_array(_client.orders).has_size(1)
 

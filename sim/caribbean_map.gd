@@ -155,13 +155,19 @@ static func _draw() -> SeaMap:
 		Vector2(368, 211),
 		Vector2(299, 342),
 	])
-	# Chaque port en a un ou deux à portée, dont aucun n'est à portée d'un autre port.
+	# Chaque port en a deux ou trois à portée, dont une ressource qui s'exporte. Aucun
+	# n'est à portée d'un autre port.
 	# Le bois vient des arbres : voir `Forest`.
-	_add_deposits(map, Goods.RUM, [
-		Vector2(-95, -96), Vector2(53, 408), Vector2(70, 113), Vector2(-522, -72),
+	_add_deposits(map, Goods.FOOD, [
+		Vector2(-97, -92), Vector2(53, 408), Vector2(70, 113), Vector2(-522, -72),
 		Vector2(-477, 203), Vector2(-440, -252), Vector2(-343, 9), Vector2(-194, 398),
 		Vector2(-216, -404), Vector2(94, -302), Vector2(65, -137), Vector2(249, -96),
-		Vector2(425, -34), Vector2(396, 191), Vector2(351, 338),
+		Vector2(425, -34), Vector2(396, 191), Vector2(351, 338), Vector2(-48, -314),
+	])
+	_add_deposits(map, Goods.STONE, [
+		Vector2(-80, -96), Vector2(-12, 432), Vector2(131, 94), Vector2(-367, -397),
+		Vector2(-452, 222), Vector2(-187, -147), Vector2(-157, 5), Vector2(-210, -341),
+		Vector2(100, -142), Vector2(439, 64),
 	])
 	_add_deposits(map, Goods.GOLD, [
 		Vector2(17, 428), Vector2(134, 121), Vector2(-379, -378), Vector2(-388, -236),
@@ -169,10 +175,14 @@ static func _draw() -> SeaMap:
 		Vector2(293, -88), Vector2(378, -190), Vector2(430, 111), Vector2(323, 362),
 	])
 	_add_deposits(map, Goods.FURS, [
-		Vector2(-75, -92), Vector2(-554, -112), Vector2(-461, 159), Vector2(-260, -180),
+		Vector2(-62, -97), Vector2(-554, -112), Vector2(-461, 159), Vector2(-260, -180),
 		Vector2(-175, 2), Vector2(-66, 183), Vector2(-130, 414), Vector2(98, -266),
 		Vector2(37, -165), Vector2(174, 412), Vector2(366, -158), Vector2(454, 83),
 		Vector2(396, 231),
+	])
+	_add_deposits(map, Goods.SPICES, [
+		Vector2(-533, -132), Vector2(-387, 5), Vector2(-165, 405), Vector2(111, -287),
+		Vector2(136, 421), Vector2(416, -70), Vector2(329, 319),
 	])
 	map.plains = [
 		Plain.create(Vector2(-419, -505), 30.0),
