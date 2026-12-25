@@ -83,6 +83,38 @@ var tree_regrowth_batch: int = 150  # Repère
 ## Animaux d'un gisement de gibier, et retour de chaque animal pris.
 var herd_size: int = 6
 var herd_return_time: float = 300.0
+## Baleines sur la carte, et temps avant qu'une autre remplace celle qu'on a prise.
+var whale_count: int = 6
+var whale_return_time: float = 300.0
+## Cargaisons d'huile d'une baleine, et prix d'une cargaison vendue par un port pirate.
+var whale_oil: int = 2
+var smuggled_oil_points: int = 25
+## Une baleine naît loin des côtes, du bord de la carte et des autres.
+var whale_coast_distance: float = 70.0  # Repère
+var whale_edge_margin: float = 45.0  # Repère
+var whale_spacing: float = 160.0  # Repère
+## Son souffle se voit d'autant plus loin qu'elle.
+var whale_blow_distance: float = 40.0  # Repère
+## En paix, elle tourne autour d'un même endroit.
+var whale_speed: float = 2.4  # Repère
+var whale_turn_rate: float = 0.12  # Repère
+var whale_roaming: float = 40.0  # Repère
+## Temps en surface, puis sous l'eau, tirés au hasard à chaque fois.
+var whale_surface_min: float = 25.0  # Repère
+var whale_surface_max: float = 50.0  # Repère
+var whale_dive_min: float = 8.0  # Repère
+var whale_dive_max: float = 20.0  # Repère
+## Le baleinier s'arrête à `whale_approach` et harponne à `harpoon_range`, assez longtemps
+## pour la prendre. Hors de portée pendant `whale_escape_time`, elle s'échappe.
+var harpoon_range: float = 28.0  # Repère
+var whale_approach: float = 16.0  # Repère
+var whale_hunt_time: float = 20.0
+var whale_escape_time: float = 5.0  # Repère
+## Harponnée, elle fuit : moins vite qu'un baleinier, même chargé face au vent.
+var whale_flight_speed: float = 6.5  # Repère
+var whale_flight_turn_rate: float = 0.9  # Repère
+var whale_flight_surface_time: float = 5.0  # Repère
+var whale_flight_dive_time: float = 3.0  # Repère
 ## Travail et prix pour bâtir l'exploitation d'un gisement. Du bois seulement : tous
 ## les camps en ont à portée, donc personne n'est jamais bloqué.
 var opening_time: float = 45.0  # Repère
@@ -462,6 +494,7 @@ static func trial() -> Balance:
 	balance.felling_time /= TRIAL_SPEED
 	balance.tree_regrowth_time /= TRIAL_SPEED
 	balance.herd_return_time /= TRIAL_SPEED
+	balance.whale_return_time /= TRIAL_SPEED
 	balance.building_time /= TRIAL_SPEED
 	balance.flagship_rebuild_time /= TRIAL_SPEED
 	balance.flagship_free_rebuild_time /= TRIAL_SPEED
