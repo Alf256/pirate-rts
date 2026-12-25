@@ -25,6 +25,10 @@ func test_every_model_fits_the_flat_ground_and_hides_its_base() -> void:
 	var models: Array[PackedScene] = [DepositNode.WORKSITE_MODEL]
 	models.append_array(DepositNode.WILD_MODELS.values())
 	models.append_array(DepositNode.OPENED_MODELS.values())
+	# Un champ pousse dans le sol de l'île : il n'a pas de socle.
+	var fields: Array[PackedScene] = []
+	for goods: int in Forest.FIELDS:
+		fields.append_array([DepositNode.WILD_MODELS[goods], DepositNode.OPENED_MODELS[goods]])
 	for scene: PackedScene in models:
 		var model: Node3D = auto_free(scene.instantiate())
 		var box := AABB()
@@ -33,7 +37,7 @@ func test_every_model_fits_the_flat_ground_and_hides_its_base() -> void:
 		var half := Vector2(box.size.x, box.size.z) / 2.0 * ModelScale.DEPOSIT
 		assert_float(half.length()).is_less(Relief.TERRACE_RADIUS)
 		assert_float(maxf(half.x, half.y)).is_less(DepositNode.RING_RADIUS)
-		assert_float(box.position.y).is_less(-DepositNode.SINK)
+		assert_float(box.position.y).is_less(0.0 if scene in fields else -DepositNode.SINK)
 
 
 func test_only_the_selected_port_shows_its_deposits() -> void:

@@ -32,6 +32,8 @@ export const FOLIAGE = {
   pachira: [512, 3584, 512, 512],
   mossStones: [1024, 3072, 768, 768],
   pachiraBark: [1792, 3072, 256, 256],
+  corn: [1792, 3328, 256, 256],
+  spiceBush: [1792, 3584, 256, 256],
   fanLeaf: [1536, 3840, 512, 256],
   royalFrond: [1024, 3840, 512, 256],
 };
@@ -304,6 +306,76 @@ function fanLeaf(context, w, h) {
   twig(context, [[0, y], [w * 0.1, y], [x + w * 0.05, y]], h * 0.035, tint([84, 36, 44]));
 }
 
+/** Pied de maïs vu de côté : la tige part du bas de l'image, le panache touche le haut. */
+function corn(context, w, h) {
+  const color = [92, 58, 34];
+  const middle = w / 2;
+  const blade = (y, side, reach, rise, light) => {
+    const [tip, top] = [[middle + side * reach, y + h * 0.1], [middle + side * reach * 0.45, y - rise]];
+    const thick = w * 0.034;
+    const gradient = context.createLinearGradient(middle, 0, tip[0], 0);
+    gradient.addColorStop(0, tint(color, light - 8));
+    gradient.addColorStop(1, tint(color, light + 8));
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.moveTo(middle, y + thick);
+    context.quadraticCurveTo(top[0], top[1] + thick * 2.6, ...tip);
+    context.quadraticCurveTo(top[0], top[1] - thick, middle, y - thick);
+    context.fill();
+    context.strokeStyle = tint(color, light + 18);
+    context.lineWidth = 1.6;
+    context.beginPath();
+    context.moveTo(middle, y);
+    context.quadraticCurveTo(top[0], top[1] + thick, ...tip);
+    context.stroke();
+  };
+  twig(context, [[middle, h], [middle + 3, h * 0.5], [middle, h * 0.12]], w * 0.034, tint([72, 44, 34]));
+  for (let i = 0; i < 9; i++) {
+    const y = h * (0.86 - i * 0.082);
+    blade(y, i % 2 ? 1 : -1, w * range(0.33, 0.46) * (1 - i * 0.045), h * range(0.12, 0.2), range(-4, 5) + i * 1.4 - 5);
+  }
+  for (const [y, side] of [[0.5, 1], [0.6, -1]]) {
+    context.save();
+    context.translate(middle + side * w * 0.045, h * y);
+    context.rotate(side * 0.35);
+    leaf(context, 0, h * 0.06, -Math.PI / 2 - 0.22, h * 0.2, w * 0.1, color, 8);
+    leaf(context, 0, h * 0.06, -Math.PI / 2 + 0.22, h * 0.2, w * 0.1, color, 2);
+    context.fillStyle = '#e9b93a';
+    context.beginPath();
+    context.ellipse(0, -h * 0.055, w * 0.034, h * 0.082, 0, 0, 7);
+    context.fill();
+    context.fillStyle = '#f8dc77';
+    for (let k = 0; k < 12; k++) context.fillRect(-w * 0.018 + (k % 3) * w * 0.013, -h * 0.115 + Math.floor(k / 3) * h * 0.028, 2.4, 3);
+    context.restore();
+  }
+  for (let i = 0; i < 9; i++) {
+    const lean = (i / 8 - 0.5) * w * 0.2;
+    twig(context, [[middle, h * 0.15], [middle + lean * 0.4, h * 0.07], [middle + lean, h * (0.03 + Math.abs(lean / w) * 0.25)]], 3.4, tint([44, 62, 56], range(-6, 8)));
+  }
+}
+
+/** Buisson à épices : dôme de feuilles posé au sol, piments rouges et fleurs blanches. */
+function spiceBush(context, w, h) {
+  const spot = (reach) => {
+    const angle = Math.PI * (1 + next());
+    const away = Math.sqrt(next()) * reach;
+    return [w / 2 + Math.cos(angle) * away * w * 0.44, h * 0.96 + Math.sin(angle) * away * h * 0.84];
+  };
+  for (let i = 0; i < 6; i++) {
+    twig(context, [[w / 2, h], [w * (0.5 + (i - 2.5) * 0.05), h * 0.7], [w * (0.5 + (i - 2.5) * 0.13), h * 0.4]], 4, '#4a3820');
+  }
+  for (let i = 0; i < 420; i++) {
+    const [x, y] = spot(1 - (i / 420) * 0.12);
+    const outward = Math.atan2(y - h * 0.75, x - w / 2) + range(-0.7, 0.7);
+    leaf(context, x, y, outward, w * range(0.09, 0.13), w * 0.062, pick([[112, 44, 25], [98, 46, 27], [122, 38, 24]]),
+      -10 + (i / 420) * 18 + (0.5 - y / h) * 12);
+  }
+  for (let i = 0; i < 30; i++) {
+    const [x, y] = spot(0.85);
+    leaf(context, x, y - 5, Math.PI / 2 + range(-0.3, 0.3), h * range(0.08, 0.11), w * 0.042, pick([[4, 84, 46], [12, 88, 50], [358, 80, 42]]), range(-3, 6));
+  }
+}
+
 const PAINTERS = {
   palmFrond: frond([80, 48, 32], {
     pairs: 44, spread: 0.55, sweep: 0.62, thickness: 0.085,
@@ -327,6 +399,8 @@ const PAINTERS = {
   mossyRock: stone([40, 10, 40], 3600),
   dryLeaves: cluster([[56, 38, 36], [48, 40, 38], [66, 34, 33]], { count: 420, length: 0.095, width: 0.04 }),
   succulent,
+  corn,
+  spiceBush,
   fanLeaf,
   royalFrond: frond([104, 44, 29], {
     pairs: 30, spread: 0.3, sweep: 0.8, thickness: 0.1,

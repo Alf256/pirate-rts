@@ -15,6 +15,11 @@ const PLANT_SCALE: float = 1.55
 ## abattent le reste.
 const PORT_CLEARING: float = 7.0
 const DEPOSIT_CLEARING: float = 7.5
+## Un champ garde ses abords ouverts, surtout du côté de la caméra : un grand arbre
+## devant le cacherait.
+const FIELD_CLEARING: float = 12.0
+const FIELD_VIEW: float = 4.5
+const FIELDS: Array[int] = [Goods.FOOD, Goods.SPICES]
 ## Un troupeau tourne autour de son gisement.
 const HERD_CLEARING: float = 13.0
 ## Une clairière est irrégulière : jusqu'à cette part de plus que son rayon.
@@ -233,9 +238,12 @@ static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
 	for port: Vector2 in map.all_ports():
 		clearings[port] = PORT_CLEARING
 	for deposit: Deposit in map.deposits:
-		clearings[deposit.position] = (
-			HERD_CLEARING if deposit.goods == Goods.FURS else DEPOSIT_CLEARING
-		)
+		if deposit.goods in FIELDS:
+			clearings[deposit.position - Relief.AWAY_FROM_CAMERA * FIELD_VIEW] = FIELD_CLEARING
+		else:
+			clearings[deposit.position] = (
+				HERD_CLEARING if deposit.goods == Goods.FURS else DEPOSIT_CLEARING
+			)
 	return clearings
 
 

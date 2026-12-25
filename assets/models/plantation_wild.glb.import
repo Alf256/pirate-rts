@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bdvbpspen2ups"
-path="res://.godot/imported/spices_built.glb-29b1a1589fac8ef9c80e10259e95d759.scn"
+uid="uid://bjmv5rps5ei01"
+path="res://.godot/imported/plantation_wild.glb-d53e54c2d6bb56af52740c5fcc7ed475.scn"
 
 [deps]
 
-source_file="res://assets/v3/models/spices_built.glb"
-dest_files=["res://.godot/imported/spices_built.glb-29b1a1589fac8ef9c80e10259e95d759.scn"]
+source_file="res://assets/models/plantation_wild.glb"
+dest_files=["res://.godot/imported/plantation_wild.glb-d53e54c2d6bb56af52740c5fcc7ed475.scn"]
 
 [params]
 

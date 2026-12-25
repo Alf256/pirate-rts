@@ -6,9 +6,10 @@ extends Node3D
 const OUTSIDE_WIDTH: float = 1000.0
 const EUROPE_LABEL_SPACING: float = 400.0
 const GROUND: ShaderMaterial = preload("res://game/map/island.tres")
-## Terre battue au pied d'un port, puis grève sans mangrove.
+## Terre battue au pied d'un port, puis grève sans mangrove. Terre fertile d'un champ.
 const BARE_RADIUS: float = 10.0
 const HARBOR_RADIUS: float = 30.0
+const FIELD_RADIUS: float = 12.0
 ## Hauteur de vue au-delà de laquelle l'herbe et les fougères ne se voient plus.
 const LOW_PLANTS_ZOOM: float = 70.0
 ## Au-delà, les arbres ne sont plus que des silhouettes.
@@ -36,7 +37,7 @@ var _details := Vector2i(1, 1)
 func show_map(map: SeaMap) -> void:
 	_map = map
 	shore = ShoreMap.new(map.bounds)
-	_paint_landscapes(map.all_ports())
+	_paint_landscapes(map)
 	for relief: Relief in map.reliefs():
 		shore.add_island(relief)
 		var island := MeshInstance3D.new()
@@ -101,13 +102,16 @@ func show_event(event: MatchEvent) -> void:
 					break
 
 
-## Donne au sol les images du paysage. Les marques entourent les ports.
-func _paint_landscapes(ports: PackedVector2Array) -> void:
+## Donne au sol les images du paysage. Les marques entourent les ports et les champs.
+func _paint_landscapes(map: SeaMap) -> void:
 	var area: Rect2 = shore.area
 	var size := Vector2i(area.size / Landscape.PIXEL)
 	var marks := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGB8)
-	for port: Vector2 in ports:
-		_mark_port(marks, port)
+	for port: Vector2 in map.all_ports():
+		_mark(marks, port, BARE_RADIUS, HARBOR_RADIUS)
+	for deposit: Deposit in map.deposits:
+		if deposit.goods in Forest.FIELDS:
+			_mark(marks, deposit.position, FIELD_RADIUS, 0.0)
 	GROUND.set_shader_parameter(&"marks", ImageTexture.create_from_image(marks))
 	GROUND.set_shader_parameter(
 		&"moisture_map", ImageTexture.create_from_image(Landscape.moisture_image(area))
@@ -120,10 +124,10 @@ func _paint_landscapes(ports: PackedVector2Array) -> void:
 	)
 
 
-## Rouge : terre battue. Vert : grève sans mangrove.
-func _mark_port(marks: Image, port: Vector2) -> void:
-	var middle: Vector2 = (port - shore.area.position) / Landscape.PIXEL
-	var reach: Vector2 = Vector2.ONE * HARBOR_RADIUS / Landscape.PIXEL
+## Rouge : terre nue dans ce rayon. Vert : grève sans mangrove dans celui-ci.
+func _mark(marks: Image, center: Vector2, bare: float, harbor: float) -> void:
+	var middle: Vector2 = (center - shore.area.position) / Landscape.PIXEL
+	var reach: Vector2 = Vector2.ONE * maxf(bare, harbor) / Landscape.PIXEL
 	var pixels := Rect2i(middle - reach, reach * 2.0 + Vector2.ONE).intersection(
 		Rect2i(Vector2i.ZERO, marks.get_size())
 	)
@@ -132,10 +136,12 @@ func _mark_port(marks: Image, port: Vector2) -> void:
 			# Les images se lisent au centre des pixels.
 			var point: Vector2 = shore.area.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * Landscape.PIXEL
 			var before: Color = marks.get_pixel(x, y)
-			var distance: float = point.distance_to(port)
+			var distance: float = point.distance_to(center)
 			marks.set_pixel(x, y, Color(
-				maxf(before.r, 1.0 - distance / BARE_RADIUS),
-				maxf(before.g, smoothstep(HARBOR_RADIUS, Relief.PORT_RADIUS, distance)),
+				maxf(before.r, 1.0 - distance / bare),
+				before.g if harbor == 0.0 else maxf(
+					before.g, smoothstep(harbor, Relief.PORT_RADIUS, distance)
+				),
 				0.0
 			))
 
