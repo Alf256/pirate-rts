@@ -24,7 +24,9 @@ var _shift: float = 0.0
 
 func swim(shift: float) -> void:
 	_shift = shift
-	gather(MODEL, SIZE, REACH + LEAP_LENGTH, {&"rate": 22.0, &"tail": 0.18})
+	gather(MODEL, SIZE, REACH + LEAP_LENGTH, {
+		&"rate": 22.0, &"tail": 0.18, &"detail_layer": SKIN,
+	})
 	splash(SIZE * 2)
 
 

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, alpha_to_coverage;
+#include "res://assets/models/surface_detail.gdshaderinc"
 // Plantes et rochers : feuilles découpées, qui se balancent au vent.
 // UV2 porte la part du balancement, puis la lumière reçue sous le feuillage.
 
@@ -22,16 +23,37 @@ void vertex() {
 	tint = mix(vec3(0.86, 0.94, 0.86), vec3(1.16, 1.06, 0.9), dice.x) * mix(0.88, 1.1, dice.y);
 }
 
+// Rectangles de tools/models/foliage.js (2048 x 4096).
+float foliage_detail_layer(vec2 coords) {
+	vec2 pixel = coords * vec2(2048.0, 4096.0);
+	if ((pixel.y >= 1024.0 && pixel.y < 1536.0 && pixel.x >= 1024.0 && pixel.x < 1536.0)
+		|| (pixel.y >= 2048.0 && pixel.y < 3072.0 && pixel.x >= 1536.0)
+		|| (pixel.y >= 3072.0 && pixel.y < 3328.0 && pixel.x >= 1792.0)) {
+		return DETAIL_WOOD;
+	}
+	if ((pixel.y >= 1536.0 && pixel.y < 2048.0 && pixel.x < 1024.0)
+		|| (pixel.y >= 2048.0 && pixel.y < 3072.0 && pixel.x < 1024.0)
+		|| (pixel.y >= 2048.0 && pixel.y < 2560.0 && pixel.x >= 1024.0 && pixel.x < 1536.0)
+		|| (pixel.y >= 3072.0 && pixel.x >= 1024.0)) {
+		return DETAIL_STONE;
+	}
+	return DETAIL_LEAF;
+}
+
 void fragment() {
 	vec4 leaf = texture(leaves, UV);
-	ALBEDO = leaf.rgb * tint * mix(0.6, 1.35, shade);
+	vec3 pigment = leaf.rgb;
+	float layer = foliage_detail_layer(UV);
+	vec4 detail = surface_sample(UV * vec2(9.0, 18.0), layer);
+	float strength = layer == DETAIL_LEAF ? 0.28 : 0.55;
+	ALBEDO = pigment * (1.0 + (detail.a - 0.5) * strength) * tint * mix(0.65, 1.27, shade);
 	ALPHA = leaf.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	ALPHA_ANTIALIASING_EDGE = 0.4;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(leaves, 0));
 	// Les feuilles sont éclairées comme une masse, sans envers.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	BACKLIGHT = leaf.rgb * 0.5 * softness;
-	ROUGHNESS = 0.85;
+	BACKLIGHT = pigment * 0.44 * softness;
+	ROUGHNESS = mix(mix(0.9, 0.76, softness), detail.b, 0.42);
 	SPECULAR = 0.15;
 }

@@ -1,161 +1,132 @@
-"""Fabrique assets/world/ground.webp : six sols qui se répètent sans bord, l'un sous l'autre.
-
-Usage, depuis la racine du dépôt : python3 tools/models/ground_textures.py
+"""Original, deterministic terrain texture arrays for Les Frères de la Côte.
+Requires numpy, scipy, Pillow. No source artwork. Six vertically stacked 1024 layers.
 """
-import colorsys
-
+from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw
-
-SIZE = 1024
-SUPER = 2 * SIZE
-rng = np.random.default_rng(12)
-
-
-def noise(first, octaves, slope=1.6, size=SIZE):
-    """Bruit sans raccord, centré sur 0."""
-    freq = np.fft.fftfreq(size) * size
-    radius = np.hypot(*np.meshgrid(freq, freq))
-    radius[0, 0] = 1
-    band = np.where((radius >= first) & (radius <= first * 2**octaves), radius**-slope, 0)
-    values = np.fft.ifft2(band * np.exp(2j * np.pi * rng.random((size, size)))).real
-    return (values - values.mean()) / values.std()
-
-
-def rgb(hue, saturation, lightness):
-    red, green, blue = colorsys.hls_to_rgb(hue / 360, np.clip(lightness, 0, 100) / 100, saturation / 100)
-    return int(red * 255), int(green * 255), int(blue * 255)
-
-
-def shaded(color, light):
-    """Couleur unie multipliée par une image de lumière."""
-    return np.clip(np.array(color)[None, None] * light[..., None], 0, 255)
-
-
-def canvas(base):
-    return Image.fromarray(base.astype('uint8')).resize((SUPER, SUPER), Image.BICUBIC)
-
-
-def draw_wrapped(draw, points, fill, reach):
-    """Dessine une forme, et ses copies quand elle dépasse un bord."""
-    points = np.asarray(points)
-    low, high = points.min(0), points.max(0)
-    for dx in (0, SUPER, -SUPER):
-        for dy in (0, SUPER, -SUPER):
-            if (low + (dx, dy) < SUPER).all() and (high + (dx, dy) > 0).all():
-                draw.polygon([tuple(p) for p in points + (dx, dy)], fill=fill)
-
-
-def blades(image, count, length, width, colors, lean=1.2):
-    """Brins d'herbe, des plus sombres aux plus clairs."""
-    draw = ImageDraw.Draw(image)
-    for i in range(count):
-        foot = rng.random(2) * SUPER
-        angle = -np.pi / 2 + rng.normal(0, lean)
-        size = length * rng.uniform(0.6, 1.3)
-        tip = foot + size * np.array([np.cos(angle), np.sin(angle)])
-        side = width * np.array([-np.sin(angle), np.cos(angle)])
-        middle = (foot + tip) / 2 + side * rng.uniform(-1.5, 1.5)
-        hue, saturation, light = colors[rng.integers(len(colors))]
-        light += -11 + 20 * i / count + rng.normal(0, 3)
-        draw_wrapped(draw, [foot - side, middle - side * 0.8, tip, middle + side * 0.8, foot + side],
-                     rgb(hue, saturation, light), size)
-
-
-def leaves(image, count, length, colors, light=0):
-    draw = ImageDraw.Draw(image)
-    turns = np.linspace(0, 2 * np.pi, 11)[:-1]
-    for i in range(count):
-        center = rng.random(2) * SUPER
-        angle = rng.random() * np.pi * 2
-        size = length * rng.uniform(0.5, 1.2)
-        shape = np.stack([np.cos(turns) * size, np.sin(turns) * size * 0.34 * (1 - 0.35 * np.cos(turns))], 1)
-        turn = np.array([[np.cos(angle), np.sin(angle)], [-np.sin(angle), np.cos(angle)]])
-        hue, saturation, tone = colors[rng.integers(len(colors))]
-        tone += light - 7 + 12 * i / count + rng.normal(0, 3)
-        shape = shape @ turn + center
-        draw_wrapped(draw, shape + (3, 5), (24, 18, 11), size)
-        draw_wrapped(draw, shape, rgb(hue, saturation, tone), size)
-        draw_wrapped(draw, shape[:6], rgb(hue, saturation, tone + 5), size)
-
-
-def pebbles(image, count, sizes, color, spread=9):
-    draw = ImageDraw.Draw(image)
-    turns = np.linspace(0, 2 * np.pi, 13)[:-1]
+from scipy.ndimage import map_coordinates, gaussian_filter
+from PIL import Image
+N=1024
+ROOT=Path(__file__).resolve().parents[2]
+OUT=ROOT/'assets'/'world'
+Y,X=np.mgrid[:N,:N].astype(np.float32)/N
+def clamp(x): return np.clip(x,0,1)
+def smooth(a,b,x):
+    t=clamp((x-a)/(b-a)); return t*t*(3-2*t)
+def field(rng,ny,nx=None):
+    nx=nx or ny
+    return map_coordinates(rng.random((ny,nx),dtype=np.float32),[Y*ny,X*nx],order=3,mode='grid-wrap').astype(np.float32)
+def fractal(rng,scales,weights):
+    return sum(field(rng,*s) * w if isinstance(s,tuple) else field(rng,s)*w for s,w in zip(scales,weights))/sum(weights)
+def blend(a,b,t): return np.asarray(a,np.float32)+(np.asarray(b,np.float32)-a)*t[...,None]
+def palette(lo,hi,t): return blend(np.array(lo,np.float32),hi,clamp(t))
+def cells(rng,k):
+    px=rng.random((k,k),dtype=np.float32)*.8+.1
+    py=rng.random((k,k),dtype=np.float32)*.8+.1
+    tint=rng.random((k,k),dtype=np.float32)
+    xx=X*k; yy=Y*k; ix=xx.astype('int32'); iy=yy.astype('int32')
+    a=np.full((N,N),99,dtype='float32'); b=a.copy(); v=np.zeros_like(a)
+    for j in (-1,0,1):
+        for i in (-1,0,1):
+            gx=ix+i; gy=iy+j; idx=(gy%k,gx%k)
+            d=((xx-gx-px[idx])**2+(yy-gy-py[idx])**2).astype('float32')
+            m=d<a; b=np.where(m,a,np.minimum(b,d)); v=np.where(m,tint[idx],v); a=np.minimum(a,d)
+    return np.sqrt(a),np.sqrt(b),v
+def warp(rng,a,amount=.025):
+    return map_coordinates(a,[(Y+(field(rng,11)-.5)*amount)*N,(X+(field(rng,11)-.5)*amount)*N],order=1,mode='grid-wrap')
+def scatter(rng,rgb,height,count,length,width,colors,kind):
+    # Analytic leaf silhouettes in a tiny periodic raster; no baked directional shadow.
     for _ in range(count):
-        center = rng.random(2) * SUPER
-        size = rng.uniform(*sizes)
-        shape = np.stack([np.cos(turns), np.sin(turns) * 0.75], 1) * size * rng.uniform(0.8, 1.15, (12, 1))
-        hue, saturation, light = color
-        light += rng.normal(0, spread)
-        draw_wrapped(draw, center + shape + size * 0.22, (52, 40, 26), size)
-        draw_wrapped(draw, center + shape, rgb(hue, saturation, light - 5), size)
-        draw_wrapped(draw, center + shape * 0.72 - size * 0.14, rgb(hue, saturation, light + 6), size)
-
-
-def sand():
-    ripples = np.sin((np.mgrid[0:SIZE, 0:SIZE][0] / SIZE * 2 * np.pi * 14) + noise(2, 2) * 1.6)
-    light = 1 + 0.028 * ripples + 0.035 * noise(6, 4) + 0.045 * noise(140, 1, 0.5)
-    image = canvas(shaded((226, 199, 146), light))
-    pebbles(image, 90, (5, 13), (38, 28, 66))
-    pebbles(image, 26, (8, 16), (34, 40, 84), 4)
-    return image
-
-
-def lush_grass():
-    image = canvas(shaded((62, 78, 28), 1 + 0.16 * noise(4, 4)))
-    blades(image, 30000, 64, 5, [(82, 48, 33), (76, 46, 36), (90, 44, 30), (68, 44, 39)])
-    leaves(image, 260, 13, [(94, 42, 38), (100, 40, 34)])
-    return image
-
-
-def jungle_floor():
-    image = canvas(shaded((58, 45, 27), 1 + 0.2 * noise(5, 5)))
-    leaves(image, 5200, 40, [(30, 42, 25), (38, 44, 29), (24, 40, 22), (88, 40, 23), (96, 42, 20), (54, 38, 26)])
-    blades(image, 2600, 58, 5, [(98, 44, 24), (88, 46, 27)])
-    return image
-
-
-def dry_grass():
-    image = canvas(shaded((166, 132, 80), 1 + 0.12 * noise(4, 4) + 0.05 * noise(120, 1, 0.5)))
-    blades(image, 17000, 58, 4, [(44, 46, 54), (48, 44, 50), (40, 42, 58), (60, 36, 45)])
-    pebbles(image, 120, (5, 14), (32, 20, 55))
-    return image
-
-
-def rock():
-    """Blocs séparés par des fissures : distance aux deux points les plus proches."""
-    points = rng.random((46, 2)) * SIZE
-    y, x = np.mgrid[0:SIZE, 0:SIZE].astype('float32')
-    x += noise(3, 4) * 13
-    y += noise(3, 4) * 13
-    nearest = np.full((2, SIZE, SIZE), 1e9, 'float32')
-    owner = np.zeros((SIZE, SIZE), int)
-    for index, (px, py) in enumerate(points):
-        dx = np.abs(x - px)
-        dy = np.abs(y - py) * 1.5
-        distance = np.hypot(np.minimum(dx, SIZE - dx), np.minimum(dy, 1.5 * SIZE - dy))
-        closer = distance < nearest[0]
-        nearest[1] = np.where(closer, nearest[0], np.minimum(nearest[1], distance))
-        nearest[0] = np.where(closer, distance, nearest[0])
-        owner = np.where(closer, index, owner)
-    crack = np.clip((nearest[1] - nearest[0]) / 15, 0, 1) ** 0.6
-    tone = rng.uniform(0.88, 1.12, len(points))[owner]
-    strata = 0.045 * np.sin(y / SIZE * 2 * np.pi * 17 + noise(2, 3) * 2)
-    light = tone * (0.45 + 0.55 * crack) * (1 + strata + 0.07 * noise(8, 5) + 0.05 * noise(120, 1, 0.5))
-    return canvas(shaded((150, 135, 112), light))
-
-
-def earth():
-    image = canvas(shaded((118, 88, 56), 1 + 0.1 * noise(4, 5) + 0.05 * noise(120, 1, 0.5)))
-    pebbles(image, 420, (4, 15), (30, 18, 48))
-    leaves(image, 160, 20, [(32, 40, 28), (44, 42, 34)])
-    return image
-
-
-# Dans l'ordre des constantes de island.gdshader.
-grounds = [sand(), lush_grass(), jungle_floor(), dry_grass(), rock(), earth()]
-sheet = Image.new('RGB', (SIZE, SIZE * len(grounds)))
-for index, ground in enumerate(grounds):
-    sheet.paste(ground.resize((SIZE, SIZE), Image.LANCZOS), (0, index * SIZE))
-sheet.save('assets/world/ground.webp', quality=88, method=4)
+        cx,cy=rng.integers(0,N,size=2)
+        L=rng.uniform(*length); W=rng.uniform(*width)
+        theta=rng.uniform(0,2*np.pi); s=np.sin(theta); c=np.cos(theta)
+        size=int(np.ceil(max(L,W)))+2
+        yy,xx=np.mgrid[-size:size+1,-size:size+1].astype(np.float32)
+        u=(xx*c+yy*s)/L; v=(-xx*s+yy*c)/W
+        v-=rng.uniform(-.25,.25)*(1-u*u)
+        if kind=="leaf":
+            shape=np.abs(v)/(np.maximum(.05,1-u*u)**.7)+np.maximum(0,np.abs(u)-.95)*10
+        else:
+            shape=np.abs(v)/(np.maximum(.08,1-np.abs(u))**.45)+np.maximum(0,np.abs(u)-.97)*15
+        coverage=(1-smooth(.70,1.05,shape))*(np.abs(u)<1)
+        if not coverage.any(): continue
+        color=np.array(colors[rng.integers(0,len(colors))],np.float32)*rng.uniform(.62,1.34)
+        venation=(1-.14*np.exp(-np.abs(v)*9))+(1-u*u)*.04
+        ix=(np.arange(cx-size,cx+size+1)%N)[None,:]
+        iy=(np.arange(cy-size,cy+size+1)%N)[:,None]
+        rgb[iy,ix]=rgb[iy,ix]*(1-coverage[...,None])+color[None,None,:]*venation[...,None]*coverage[...,None]
+        height[iy,ix]=height[iy,ix]*(1-coverage)+(.54+.08*(1-u*u)+.05*np.exp(-np.abs(v)*6))*coverage
+def material(name,seed):
+    rng=np.random.default_rng(seed)
+    broad=fractal(rng,[4,9,20],[.40,.33,.27])
+    mid=fractal(rng,[32,64,128],[.44,.32,.24])
+    fine=fractal(rng,[128,256,512],[.3,.42,.28])
+    grain=rng.random((N,N),dtype=np.float32)
+    h=.43+.19*(mid-.5)+.22*(fine-.5)
+    if name=='sand':
+        phase=2*np.pi*(Y*16+X*3+(field(rng,8)-.5)*1.7)
+        ripple=(.5+.5*np.sin(phase))**3
+        d,_,v=cells(rng,46)
+        pebble=(1-smooth(.13,.27,d))*smooth(.90,.93,v)
+        h+=.30*ripple+.22*pebble+.07*(grain-.5)
+        rgb=palette([160,139,104],[226,204,161],.46+.95*(broad-.5)+.55*(fine-.5)+.42*ripple)
+        rgb=blend(rgb,palette([112,98,80],[222,210,186],(v-.9)*10),pebble*.95)
+        rough=.87+.08*(fine-.5)
+    elif name in ('grass','jungle','dry_grass'):
+        # Ground and foliage are both physical features, with separate tone and height.
+        if name=='grass':
+            rgb=palette([64,80,34],[112,132,58],.55+.6*(broad-.5)+.6*(fine-.5))
+            colors=[[74,112,40],[88,126,46],[108,142,54],[130,158,68],[56,90,36],[136,138,62]]
+            scatter(rng,rgb,h,17000,(8.0,25.0),(1.4,3.4),colors,'blade')
+        elif name=='jungle':
+            rgb=palette([46,45,25],[84,84,40],.53+.6*(broad-.5)+.6*(fine-.5))
+            colors=[[56,92,34],[70,108,40],[92,124,50],[112,92,48],[46,76,30],[60,98,38],[108,116,56]]
+            scatter(rng,rgb,h,8500,(8,23),(3.2,8.4),colors,'leaf')
+        else:
+            rgb=palette([124,106,58],[188,166,98],.5+.65*(broad-.5)+.5*(fine-.5))
+            colors=[[167,149,91],[184,164,103],[142,134,76],[112,116,65],[195,178,119],[127,111,68]]
+            scatter(rng,rgb,h,9000,(8,24),(1.3,3.2),colors,'blade')
+        h+=.09*(grain-.5)
+        rgb+=((broad-.5)*62+(grain-.5)*10)[...,None]
+        rough=.91+.06*(mid-.5)
+    elif name=='rock':
+        d,e,v=cells(rng,9)
+        # Les fissures ondulent et s'interrompent : sinon la roche ressemble à un dallage.
+        cracks=1-smooth(.01,.07,warp(rng,warp(rng,e-d,.09),.03)+(fine-.5)*.10)
+        cracks*=.25+.75*smooth(.42,.62,warp(rng,field(rng,7),.06))
+        strata=warp(rng,field(rng,43,9),.052)
+        h=.52+.26*(strata-.5)+.17*(mid-.5)+.2*(fine-.5)-.27*cracks
+        rgb=palette([99,98,87],[175,169,145],.55+.55*(broad-.5)+1.1*(strata-.5)+.7*(mid-.5)+.45*(v-.5))
+        rgb=blend(rgb,[52,48,40],cracks*.62)
+        rough=.84+.08*cracks+.06*(fine-.5)
+    else:
+        d,_,v=cells(rng,44)
+        pebble=(1-smooth(.12,.37,d))*smooth(.7,.97,v)
+        d2,_,v2=cells(rng,96)
+        grit=(1-smooth(.12,.36,d2))*smooth(.63,.98,v2)
+        h+=.2*pebble+.10*grit+.08*(grain-.5)
+        rgb=palette([89,65,41],[160,119,76],.54+.8*(broad-.5)+.48*(mid-.5)+.5*(fine-.5))
+        rgb=blend(rgb,[156,142,111],pebble*.85)
+        rgb=blend(rgb,[165,140,96],grit*.55)
+        rough=.9+.07*(fine-.5)-.05*pebble
+    rgb=np.clip(rgb+((grain-.5)*8)[...,None],0,255)
+    h=clamp(h)
+    # Height, roughness, AO as linear data channels, not a color map.
+    recess=np.maximum(0,gaussian_filter(h,3,mode='wrap')-h)
+    ao=clamp(1-recess*1.5)
+    data=np.stack([h,clamp(rough),ao],axis=-1)*255
+    return Image.fromarray(rgb.round().astype(np.uint8)),Image.fromarray(data.round().astype(np.uint8))
+def generate_ground():
+    OUT.mkdir(parents=True,exist_ok=True)
+    names=['sand','grass','jungle','dry_grass','rock','earth']
+    albedo=Image.new('RGB',(N,N*6))
+    # 512 per layer is sufficient for the height/roughness detail at RTS scale.
+    surface=Image.new('RGB',(N//2,N//2*6))
+    for i,name in enumerate(names):
+        a,b=material(name,531+i*43)
+        albedo.paste(a,(0,N*i))
+        surface.paste(b.resize((N//2,N//2),Image.Resampling.BOX),(0,N//2*i))
+        print(name,flush=True)
+    albedo.save(OUT/'ground.webp',quality=91,method=4)
+    surface.save(OUT/'ground_surface.webp',lossless=True,method=4)
+if __name__=='__main__':
+    generate_ground()

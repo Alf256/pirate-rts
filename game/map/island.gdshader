@@ -1,5 +1,5 @@
 shader_type spatial;
-// Six sols dessinés, mélangés selon le paysage, la hauteur et la pente.
+// Six sols PBR : couleur et données linéaires hauteur, rugosité, occlusion.
 
 const int SAND = 0;
 const int GRASS = 1;
@@ -8,10 +8,11 @@ const int DRY_GRASS = 3;
 const int ROCK = 4;
 const int EARTH = 5;
 // Unités de carte couvertes par une image.
-const float TILE = 9.0;
+const float TILE = 12.0;
 
 uniform sampler2D noise : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray grounds : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray surfaces : filter_linear_mipmap_anisotropic, repeat_enable;
 
 // Humidité, mangrove, puis marques : terre battue, prairie dégagée, grève d'un port.
 uniform sampler2D moisture_map : filter_linear, repeat_disable;
@@ -32,18 +33,23 @@ void vertex() {
 vec3 paint(int kind, vec2 place, vec2 dx, vec2 dy) {
 	vec3 near = textureGrad(grounds, vec3(place, float(kind)), dx, dy).rgb;
 	vec2 turned = vec2(place.x * 0.21 + place.y * 0.13, place.y * 0.21 - place.x * 0.13);
-	vec3 far = textureGrad(grounds, vec3(turned, float(kind)), dx * 0.25, dy * 0.25).rgb;
-	return mix(near, far, 0.35);
+	vec2 far_dx = vec2(dx.x * 0.21 + dx.y * 0.13, dx.y * 0.21 - dx.x * 0.13);
+	vec2 far_dy = vec2(dy.x * 0.21 + dy.y * 0.13, dy.y * 0.21 - dy.x * 0.13);
+	vec3 far = textureGrad(grounds, vec3(turned, float(kind)), far_dx, far_dy).rgb;
+	return mix(near, far, 0.25);
 }
 
-void add(inout vec3 color, inout float depth, float weight, vec3 layer) {
-	// Le relief du dessin décide où un sol cède à l'autre.
-	float height = dot(layer, vec3(0.33));
-	float share = clamp((weight - 0.5) * 1.6 + 0.5 + (height - depth) * 0.9 * step(0.001, weight), 0.0, 1.0);
+vec3 surface_at(int kind, vec2 place, vec2 dx, vec2 dy) {
+	return textureGrad(surfaces, vec3(place, float(kind)), dx, dy).rgb;
+}
+
+void add(inout vec3 color, inout vec3 surface, float weight, vec3 layer, vec3 layer_surface) {
+	// La hauteur réelle (canal rouge) guide le mélange, pas la luminosité de l'albedo.
+	float share = clamp((weight - 0.5) * 1.6 + 0.5 + (layer_surface.r - surface.r) * 0.7 * step(0.001, weight), 0.0, 1.0);
 	share *= smoothstep(0.0, 0.12, weight);
 	share = mix(share, 1.0, smoothstep(0.88, 1.0, weight));
 	color = mix(color, layer, share);
-	depth = mix(depth, height, share);
+	surface = mix(surface, layer_surface, share);
 }
 
 void fragment() {
@@ -64,31 +70,31 @@ void fragment() {
 	float steepness = 1.0 - normalize(up).y;
 
 	vec3 color = paint(SAND, place, dx, dy) * vec3(0.84, 0.82, 0.8);
-	float relief = dot(color, vec3(0.33));
+	vec3 surface = surface_at(SAND, place, dx, dy);
 	float inland = smoothstep(0.9, 1.75, height + (broad.b - 0.5) * 1.1);
 	float dry = inland * (1.0 - smoothstep(0.27, 0.36, moisture));
 	float wild = inland * smoothstep(0.45, 0.54, moisture);
 	if (inland > 0.001) {
-		add(color, relief, inland, paint(GRASS, place, dx, dy) * mix(vec3(0.6, 0.72, 0.6), vec3(0.88, 0.86, 0.66), broad.g));
+		add(color, surface, inland, paint(GRASS, place, dx, dy) * mix(vec3(0.82, 0.95, 0.83), vec3(1.02, 1.0, 0.9), broad.g), surface_at(GRASS, place, dx, dy));
 	}
 	if (dry > 0.001) {
 		vec3 straw = paint(DRY_GRASS, place, dx, dy);
 		straw = mix(straw, vec3(dot(straw, vec3(0.33))), 0.22);
-		add(color, relief, dry, straw * mix(vec3(0.62, 0.74, 0.58), vec3(0.88, 0.84, 0.74), broad.g));
+		add(color, surface, dry, straw * mix(vec3(0.85, 0.89, 0.78), vec3(1.03, 0.99, 0.9), broad.g), surface_at(DRY_GRASS, place, dx, dy));
 	}
 	if (wild > 0.001) {
-		add(color, relief, wild, paint(JUNGLE, place, dx, dy) * mix(0.95, 1.35, fine.g));
+		add(color, surface, wild, paint(JUNGLE, place, dx, dy) * mix(0.98, 1.2, fine.g), surface_at(JUNGLE, place, dx, dy));
 	}
 	float earth = max(swamp, smoothstep(0.1, 0.6, mark.r + (fine.b - 0.5) * 0.5) * 0.9);
 	if (earth > 0.001) {
-		add(color, relief, earth, paint(EARTH, place, dx, dy) * mix(vec3(1.35, 1.42, 1.42), vec3(0.62, 0.74, 0.74), swamp));
+		add(color, surface, earth, paint(EARTH, place, dx, dy) * mix(vec3(1.18, 1.25, 1.25), vec3(0.64, 0.75, 0.73), swamp), surface_at(EARTH, place, dx, dy));
 	}
 	float stone = smoothstep(0.17, 0.27, steepness + (fine.g - 0.5) * 0.12);
 	if (stone > 0.001) {
 		// Plaquée sur la pente, pour ne pas s'étirer sur les falaises.
 		vec2 side = abs(up.x) > abs(up.z) ? ground.zy : ground.xy;
 		side = vec2(side.x, -side.y) / TILE;
-		add(color, relief, stone, paint(ROCK, side, dFdx(side), dFdy(side)) * mix(0.85, 1.12, broad.r));
+		add(color, surface, stone, paint(ROCK, side, dFdx(side), dFdy(side)) * mix(0.9, 1.1, broad.r), surface_at(ROCK, side, dFdx(side), dFdy(side)));
 	}
 	// Chaque vague monte un peu sur la plage et laisse le sable plus sombre.
 	float edge = ground.y + (texture(noise, ground.xz * 0.013).g - 0.5) * 0.16;
@@ -99,16 +105,19 @@ void fragment() {
 	float swash = smoothstep(0.05 + fine.b * 0.03, 0.0, abs(edge - reach)) * smoothstep(0.2, 0.5, fine.b);
 	color = mix(color, vec3(0.9, 0.9, 0.84), swash);
 	ALBEDO = color;
-	ROUGHNESS = mix(1.0, 0.45, wet);
+	ROUGHNESS = mix(clamp(surface.g, 0.55, 1.0), 0.43, wet);
+	AO = mix(clamp(surface.b, 0.0, 1.0), 1.0, wet * 0.3);
 	SPECULAR = mix(0.1, 0.5, wet);
 
 	// Relief déduit du dessin, en unités de carte.
 	vec3 across = dFdx(VERTEX);
 	vec3 along = dFdy(VERTEX);
-	float bump = relief * 0.06;
+	float bump = surface.r * 0.17;
 	vec3 first = cross(along, NORMAL);
 	vec3 second = cross(NORMAL, across);
 	float area = dot(across, first);
 	vec3 tilt = sign(area) * (dFdx(bump) * first + dFdy(bump) * second);
-	NORMAL = normalize(abs(area) * NORMAL - tilt);
+	if (abs(area) > 0.000001) {
+		NORMAL = normalize(abs(area) * NORMAL - tilt);
+	}
 }
