@@ -112,11 +112,15 @@ func _assign_settlers() -> void:
 	var lacking: Dictionary[int, int] = {}
 	if view.has_fleet_room() or _port_to_upgrade(view) != null:
 		lacking = _missing()
+	# Un seul nouveau chantier à la fois : le même bois ne paie pas deux fois.
+	var can_open: bool = Cost.missing(view.own_ports(), _balance.opening_cost).is_empty()
 	var index: int = 0
 	for unit: Settlers in view.settlers.values():
 		if unit.owner_id != _player_id:
 			continue
 		index += 1
+		if unit.is_building():
+			continue
 		var harvestable: Array[int] = view.ports[unit.port_id].harvestable
 		var wanted: Array[int] = harvestable.filter(Goods.is_exportable)
 		if index % 2 == 0 and not is_reckless:
@@ -127,8 +131,15 @@ func _assign_settlers() -> void:
 			needed.reverse()
 			if not needed.is_empty():
 				wanted = needed
-		if not wanted.is_empty() and unit.goods not in wanted:
-			_submit(HarvestSystem.assign_order(unit.id, wanted[0]))
+		if wanted.is_empty() or unit.goods in wanted:
+			continue
+		var goods: int = wanted[0]
+		if OpeningSystem.is_wild(view.ports[unit.port_id], goods):
+			if not can_open:
+				goods = Goods.WOOD
+			can_open = false
+		if unit.goods != goods and goods in harvestable:
+			_submit(HarvestSystem.assign_order(unit.id, goods))
 
 
 ## Ce qui manque pour la prochaine dépense : un port à améliorer, sinon un navire.

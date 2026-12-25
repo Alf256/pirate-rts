@@ -11,6 +11,7 @@ static func create_all() -> Array[GameSystem]:
 		# Avant la récolte : des colons au travail ne repartent pas.
 		BuildingSystem.new(),
 		UpgradeSystem.new(),
+		OpeningSystem.new(),
 		HarvestSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),

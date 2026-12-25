@@ -53,6 +53,8 @@ var settlers_speed: float = 3.0  # Repère : 30 secondes jusqu'au gisement le pl
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
+## Bois du premier port : de quoi bâtir une première exploitation tout de suite.
+var starting_wood: int = 2  # Repère
 ## Départ du premier port : cargaisons de chaque ressource que son camp peut se
 ## procurer sans voler, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
 var starting_reserve: int = 0
@@ -63,6 +65,10 @@ var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 ## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
 var trees_per_load: int = 4
 var felling_time: float = 25.0  # Repère
+## Travail et prix pour bâtir l'exploitation d'un gisement. Du bois seulement : tous
+## les camps en ont à portée, donc personne n'est jamais bloqué.
+var opening_time: float = 45.0  # Repère
+var opening_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 ## Travail d'une unité de colons pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
@@ -212,6 +218,7 @@ static func trial() -> Balance:
 		balance.upgrade_time[step] /= TRIAL_SPEED
 	balance.felling_time /= TRIAL_SPEED
 	balance.building_time /= TRIAL_SPEED
+	balance.opening_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED

@@ -36,12 +36,14 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord |
 | Ressource | `Goods` | Donnée par les îles (`NATURAL`) : `WOOD` (bois), `FOOD` (nourriture), `STONE` (pierre), `GOLD` (or), `FURS` (fourrures), `SPICES` (épices) ; ou fabriquée au port : `RUM` (rhum), `CLOTH` (toile), `GUNPOWDER` (poudre noire). `EXPORTED` : celles que l'Europe achète |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
-| Montagne | `Relief` | Hauteur d'une île, à l'écart des ports, des gisements et des plaines. Purement visuelle, sauf pour bâtir : on ne bâtit pas sur une pente |
+| Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. Purement visuelle, sauf pour bâtir : on ne bâtit pas sur une pente |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Paysage | `Landscape` | Forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
 | Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |
 | Végétation | `Vegetation` | Arbres, plantes et rochers affichés |
-| Gisement | `Deposit` | Lieu d'une île où l'on récolte une ressource : champ, carrière, mine, gibier ou plantation d'épices |
+| Gisement | `Deposit` | Lieu d'une île où se trouve une ressource autre que le bois. Sauvage au départ (`WILD`) |
+| Exploitation | `OpeningSystem` | Ce que les colons bâtissent sur un gisement avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le port retient les siennes (`Port.opened`) |
+| Paroi | `Deposit.rock` | Rocher qui domine un gisement de pierre ou d'or ; purement visuel |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue peu à peu à un navire proche d'un de ses ports |
 | Collision | `CollisionSystem` | Deux coques qui se touchent : elles s'écartent et glissent, sans dégâts |

@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 1 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, amélioration, raffinage, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, construction, exploitations, amélioration, raffinage, fondation, voyage, tempêtes) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -56,7 +56,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 5 au maximum.
 - Le joueur choisit une unité d'un clic sur la carte ou dans la barre, puis l'envoie sur un gisement ou sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
 - Le joueur choisit ce que récolte chaque unité à portée du port, et peut en changer. À l'aller, l'unité change de route aussitôt ; une fois sur place, elle finit d'abord son trajet, pour ne rien perdre.
-- Sans consigne, une unité récolte ce que les autres ne récoltent pas encore : d'abord ce qui s'exporte, puis le bois, la nourriture et la pierre.
+- Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, sans jamais lancer de chantier : d'abord ce qui s'exporte, puis le bois, la nourriture et la pierre. Au départ, elle va donc au bois.
 - Un aller-retour vers un gisement rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance. Le bois suit la règle de l'abattage.
 - Une unité gagne 1 point d'expérience par cargaison rapportée, quelle que soit la ressource. Niveau 2 à 3 points, niveau 3 à 8 points : récolte 15 % plus rapide à chaque niveau. Elle les garde en changeant de gisement. Seul son propriétaire les voit.
 - Stock plein : l'unité attend au port. Elle repart dès qu'une place se libère.
@@ -144,7 +144,12 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Les gisements sont fixes, inépuisables et connus de tous dès le départ.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
-- Sélectionner un port montre les gisements à sa portée.
+- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent bâtir l'exploitation avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.
+- Envoyer des colons sur un gisement sauvage lance le chantier, sans autre bouton : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. Les mêmes colons récoltent ensuite. Une deuxième unité envoyée au même endroit attend la fin du chantier sans rien payer.
+- Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
+- Le premier port de chaque joueur commence avec 2 bois, de quoi bâtir une première exploitation. Le bois se récolte sans rien payer : personne ne reste bloqué.
+- La pierre et l'or se trouvent au pied d'une paroi rocheuse.
+- Sélectionner un port montre les gisements à sa portée, avec le prix de ce qu'il reste à bâtir.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, baleines, dauphins et poissons sont du décor : la baleine souffle, plonge et bondit parfois, les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
@@ -154,9 +159,9 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons.
 - Au zoom de départ, un navire se reconnaît sans zoomer.
 - La carte mesure 2 700 × 2 340 unités, soit 321 longueurs de navire d'ouest en est. La grande île du centre en fait 85 de long.
-- Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports, des gisements et des plaines, et ne les cachent jamais à la caméra.
+- Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
 - Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les armées elles-mêmes ne sont pas encore décidées.
-- Au départ, un joueur a un port, des colons et un navire. Aucune maison ni aucun bâtiment n'est offert : les colons bâtissent tout.
+- Au départ, un joueur a un port, des colons et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : les colons bâtissent tout.
 - La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
 
 | Modèle | Mesure | Unités |

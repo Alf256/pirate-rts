@@ -9,6 +9,8 @@ var position: Vector2
 var level: int = 1
 ## Ressources que ses colons peuvent récolter, dans l'ordre de `Goods`.
 var harvestable: Array[int] = []
+## Parmi elles, celles dont l'exploitation est bâtie. Visibles par tous.
+var opened: Array[int] = []
 ## Cargaisons en attente, par ressource.
 var stockpile: Dictionary[int, int] = {}
 ## Bâtiments terminés, valeurs de `Building`. Visibles par tous.
@@ -144,7 +146,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "position": position, "level": level,
 		"buildings": PackedInt64Array(buildings), "building_places": building_places,
-		"building_levels": building_levels,
+		"building_levels": building_levels, "opened": PackedInt64Array(opened),
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
@@ -164,6 +166,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.buildings.assign(Array(data["buildings"] as PackedInt64Array))
 	port.building_places = data["building_places"]
 	port.building_levels = data["building_levels"]
+	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.build_time_left = data.get("build_time_left", 0.0)

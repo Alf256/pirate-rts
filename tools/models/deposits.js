@@ -8,13 +8,13 @@ import { lump, painted, random } from './shared.js';
 import { fence } from './yards.js';
 
 /** Gisements, en unités de carte. +Z regarde la caméra. */
-const CROPS = ['#a9c23f', '#8fae35', '#c3cc57'];
+export const CROPS = ['#a9c23f', '#8fae35', '#c3cc57'];
 const STONES = ['ochrePlaster', 'plaster', 'linen', 'ochrePlaster', 'plaster'];
-const VINES = ['#4f8a34', '#6aa53c', '#3f7a3a'];
+export const VINES = ['#4f8a34', '#6aa53c', '#3f7a3a'];
 const HIDES = ['terracotta', 'leather', 'sack', 'brownCloth'];
 
 /** Réunit la charpente du constructeur et les formes naturelles peintes. */
-function assemble(b, parts, scale = 1) {
+export function assemble(b, parts, scale = 1) {
   const model = b.build(scale);
   model.add(painted(parts));
   return model;
@@ -33,9 +33,8 @@ function scaled(b, draw) {
 
 const nugget = (b, x, y, z, size, seed) => b.add('gold', lump(seed, 0, 0.35).scale(size, size * 0.8, size), x, y, z);
 
-/** Mine dans une falaise veinée d'or, avec ses rails, son chariot et ses outils. */
-function gold() {
-  const { range } = random(43);
+/** Rocher veiné d'or. Les filons vont dans `b`, la roche dans la forme renvoyée. */
+export function goldRock(b, { range }) {
   const cliff = new Plant(61);
   const boulders = [
     [-3.2, 1.6, -3.6, 3, 4.2, 2.6], [0.2, 2.2, -4.6, 3.3, 5.4, 2.8], [3.5, 1.3, -3.7, 2.8, 4, 2.6],
@@ -46,7 +45,6 @@ function gold() {
   for (const [x, y, z, size] of [[-7.2, 0.1, 0.9, 1.1], [7, 0.1, 0.6, 1.2], [4.4, 0, 2, 0.8], [-5.6, 0, 2.6, 0.7]]) {
     cliff.boulder('mossyRock', [x, y, z], [size, size * 0.8, size * 0.9], 9, 1);
   }
-  const b = new Builder();
   // Filons à fleur de roche, sur les faces éclairées.
   boulders.forEach(([x, y, z, w, h, d], i) => {
     for (let vein = 0; vein < 2; vein++) {
@@ -58,6 +56,15 @@ function gold() {
       }
     }
   });
+  return cliff;
+}
+
+/** Mine dans une falaise veinée d'or, avec ses rails, son chariot et ses outils. */
+function gold() {
+  const hazard = random(43);
+  const { range } = hazard;
+  const b = new Builder();
+  const cliff = goldRock(b, hazard);
   // Entrée étayée.
   b.box('shadow', [2.7, 3.1, 0.3], -0.8, 1.5, 0.35);
   for (const [z, size] of [[1.3, 1], [0.6, 0.94]]) {
@@ -172,7 +179,7 @@ function furrows(width, depth, rows, color) {
 }
 
 /** Pied de maïs : longues feuilles retombantes, épi doré et plumet. */
-function corn(parts, x, z, { range }, color) {
+export function corn(parts, x, z, { range }, color) {
   const height = range(2.9, 3.6);
   for (let k = 0; k < 6; k++) {
     const leaf = new THREE.PlaneGeometry(0.5, height * 0.75, 1, 4).translate(0, height * 0.375, 0);
@@ -371,6 +378,25 @@ function spiceTray(b, x, z, turn, tiles) {
   });
 }
 
+/** Buisson de piments rouges. */
+export function pepperBush(parts, x, z, { range }, seed, size, color) {
+  for (let k = 0; k < 3; k++) {
+    parts.push({
+      geometry: lump(seed + k, 1, 0.45).scale(0.56 * size, 0.5 * size, 0.56 * size)
+        .translate(x + range(-0.25, 0.25) * size, (0.72 + k * 0.18) * size, z + range(-0.25, 0.25) * size),
+      color, shade: (px, y) => 0.55 + (y / size) * 0.4,
+    });
+  }
+  for (let k = 0; k < 9; k++) {
+    const turn = range(0, 6.28);
+    parts.push({
+      geometry: new THREE.ConeGeometry(0.1 * size, 0.42 * size, 5).rotateX(Math.PI)
+        .translate(x + Math.cos(turn) * 0.62 * size, range(0.6, 1.2) * size, z + Math.sin(turn) * 0.62 * size),
+      color: '#d8331d', shade: () => 1.1,
+    });
+  }
+}
+
 /** Plantation : poivriers grimpants, piments rouges, claies où sèchent les épices. */
 function spices() {
   const { range, next } = random(59);
@@ -402,23 +428,9 @@ function spices() {
       }
     }
   }
-  // Buissons de piments.
   for (let row = 0; row < 2; row++) {
     for (let i = 0; i < 4; i++) {
-      const [x, z] = [2.6 + i * 1.32, 0.8 + row * 1.8];
-      for (let k = 0; k < 3; k++) {
-        parts.push({
-          geometry: lump(700 + row * 20 + i * 4 + k, 1, 0.45).scale(0.56, 0.5, 0.56).translate(x + range(-0.25, 0.25), 0.72 + k * 0.18, z + range(-0.25, 0.25)),
-          color: VINES[(k + i) % 3], shade: (px, y) => 0.55 + y * 0.4,
-        });
-      }
-      for (let k = 0; k < 9; k++) {
-        const turn = range(0, 6.28);
-        parts.push({
-          geometry: new THREE.ConeGeometry(0.1, 0.42, 5).rotateX(Math.PI).translate(x + Math.cos(turn) * 0.62, range(0.6, 1.2), z + Math.sin(turn) * 0.62),
-          color: '#d8331d', shade: () => 1.1,
-        });
-      }
+      pepperBush(parts, 2.6 + i * 1.32, 0.8 + row * 1.8, { range }, 700 + row * 20 + i * 4, 1, VINES[i % 3]);
     }
   }
   const b = new Builder();

@@ -3,6 +3,7 @@ import { animals } from './animals.js';
 import { buildings } from './buildings.js';
 import { compass } from './compass.js';
 import { deposits } from './deposits.js';
+import { wildDeposits } from './wild_deposits.js';
 import { nature } from './nature.js';
 import { people } from './people.js';
 import { ports } from './ports.js';
@@ -30,4 +31,4 @@ window.exportModel = async (name) => {
 };
 const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...buildings, ...deposits, ...nature, ...people, ...ports, ...ships, ...upgrades };
+window.models = { ...animals, ...buildings, ...deposits, ...nature, ...people, ...ports, ...ships, ...upgrades, ...wildDeposits };

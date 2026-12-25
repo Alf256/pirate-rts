@@ -47,6 +47,7 @@ func test_absent_player_keeps_receiving_cargo_but_loads_nothing() -> void:
 		),
 		balance
 	)
+	TestMaps.open_everything(simulation)
 	var port: Port = simulation.view_for(ABSENT_ID).own_ports()[0]
 	assert_str(simulation.submit(
 		ABSENT_ID, LoadingSystem.load_order([_ship(simulation).id], port.id, Goods.FURS)
