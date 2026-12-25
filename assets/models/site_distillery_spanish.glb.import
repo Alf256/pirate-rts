@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://csg6fovnekqxf"
-path="res://.godot/imported/building_site.glb-dc02994deeaffcfd492113d0cdb0967c.scn"
+uid="uid://b5a6aavffqcqo"
+path="res://.godot/imported/site_distillery_spanish.glb-17c578907767299f5515c6fe2b9fc253.scn"
 
 [deps]
 
-source_file="res://assets/models/building_site.glb"
-dest_files=["res://.godot/imported/building_site.glb-dc02994deeaffcfd492113d0cdb0967c.scn"]
+source_file="res://assets/models/site_distillery_spanish.glb"
+dest_files=["res://.godot/imported/site_distillery_spanish.glb-17c578907767299f5515c6fe2b9fc253.scn"]
 
 [params]
 

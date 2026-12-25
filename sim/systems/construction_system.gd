@@ -52,7 +52,8 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		Cost.give_back(state.ports, port.build_payment)
 		port.build_payment = {}
 		return
-	port.build_time_left = port.ship_build_time(state.balance)
+	port.build_duration = port.ship_build_time(state.balance)
+	port.build_time_left = port.build_duration
 	# Le port qui construit paie d'abord avec son propre stock.
 	port.build_payment = Cost.take(
 		state.ports_of(player_id, port.id), _cost(state, player_id)

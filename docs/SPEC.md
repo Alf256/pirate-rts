@@ -59,6 +59,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons et ce que fabriquent ses bâtiments.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
+- Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut montre sur une ligne le total des neuf ressources dans tous les ports du joueur.
 
 ### Colons
@@ -98,7 +99,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. Le premier export
 | Poudrière | 1 bois, 3 pierres | Fabrique de la poudre noire |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
-- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours : un échafaudage et ses colons au travail.
+- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours, avec ses colons au travail.
+- Un chantier passe par quatre stades, un par quart du travail : fondations, charpente, murs, toit. C'est visuel : la durée ne change pas.
 
 ### Raffinage
 
@@ -362,6 +364,7 @@ Ces points n'ont pas été discutés. Ce sont des choix par défaut, faciles à 
 
 - Charger une cargaison demande un ordre explicite vers le port, pour qu'une escorte ne charge pas par erreur.
 - Un navire marchand vide ne peut pas partir en Europe.
+- Un navire en construction se voit sur une cale de construction à côté du port, pour son propriétaire seulement. Il passe par quatre stades, un par quart de la durée : quille, membrures, coque, mâts et voiles.
 - Un navire en construction ne compte pas comme un navire pour l'arrivée du secours, mais il réserve une place dans la limite de flotte.
 - Un port construit un navire à la fois.
 - Un joueur dont le navire de fondation s'éloigne ou coule libère l'emplacement réservé.

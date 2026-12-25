@@ -305,8 +305,8 @@ const pinnaceRegion = (part) => {
   return [x / PINNACE_SHEET[0], y / PINNACE_SHEET[1], size / PINNACE_SHEET[0], size / PINNACE_SHEET[1]];
 };
 
-async function ship(type, faction) {
-  const plan = PLANS[type];
+/** Pièces d'un type de navire, et sa coque allégée. */
+async function loadHull(plan) {
   const parts = await loadShip(plan.source);
   await readySimplifier();
   const isPinnace = plan.image === 'pinnace';
@@ -314,6 +314,25 @@ async function ship(type, faction) {
   const hull = toGeometry(names.map((name) => ({
     part: lighten(parts[name], plan.share), region: isPinnace ? pinnaceRegion(name) : WHOLE,
   })));
+  return { parts, hull };
+}
+
+/** Des cotes du navire d'origine à celles du modèle exporté. */
+function placeOf({ size: [stern, bow], stretch: [tall, wide] = [1, 1], middle, water }) {
+  const scale = LENGTH / (bow - stern);
+  return new THREE.Matrix4().makeScale(scale, scale * tall, scale * wide)
+    .multiply(new THREE.Matrix4().makeTranslation(-middle, -water, 0));
+}
+
+/** Coque seule d'un type de navire, à sa place dans le modèle exporté. */
+export async function hullOf(type) {
+  const { hull } = await loadHull(PLANS[type]);
+  return hull.applyMatrix4(placeOf(PLANS[type]));
+}
+
+async function ship(type, faction) {
+  const plan = PLANS[type];
+  const { parts, hull } = await loadHull(plan);
   // La voile latine est établie : on retire celle qui était serrée.
   const rigging = keepPieces(parts.rigging, (piece) => (
     !(piece.columns[0] > 0.3 && piece.box.max.x - piece.box.min.x > 5) && (plan.isKept?.(piece) ?? true)));
@@ -321,8 +340,6 @@ async function ship(type, faction) {
     part: lighten(thicken(rigging, (column) => column < 0.085, plan.rope), plan.ropeShare), region: WHOLE,
   }]);
 
-  const [stern, bow] = plan.size;
-  const scale = LENGTH / (bow - stern);
   const b = new Builder();
   const solid = new THREE.Mesh(hull, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   addSails(b, faction, plan);
@@ -344,9 +361,7 @@ async function ship(type, faction) {
     mesh.name = name;
     model.add(mesh);
   }
-  const [tall, wide] = plan.stretch ?? [1, 1];
-  const place = new THREE.Matrix4().makeScale(scale, scale * tall, scale * wide)
-    .multiply(new THREE.Matrix4().makeTranslation(-plan.middle, -plan.water, 0));
+  const place = placeOf(plan);
   for (const mesh of model.children) mesh.geometry.applyMatrix4(place);
   return model;
 }

@@ -76,7 +76,7 @@ func test_the_pier_points_to_the_sea() -> void:
 ## Une matière oubliée s'afficherait en blanc.
 func test_every_part_of_a_port_or_building_has_a_shared_material() -> void:
 	var scenes: Array = FactionModels.PORTS.values() + [
-		FactionModels.PORT_SITE, FactionModels.BUILDING_SITE,
+		FactionModels.PORT_SITE,
 	]
 	for models: Dictionary in FactionModels.BUILDINGS.values():
 		scenes.append_array(models.values())
