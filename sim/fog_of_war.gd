@@ -11,7 +11,7 @@ static func sees(state: Match, player_id: int, point: Vector2, beyond: float = 0
 	var light: float = DayCycle.vision_share(state.balance, state.time)
 	for ship: Ship in state.ships.values():
 		if ship.owner_id == player_id and (
-			_within(ship.position, point, state.balance.ship_vision * light + beyond)
+			_within(ship.position, point, state.balance.ship_vision_of(ship) * light + beyond)
 		):
 			return true
 	for port: Port in state.ports.values():
@@ -72,7 +72,7 @@ static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
 	for ship: Ship in state.ships.values():
 		if ship.owner_id == player_id:
 			places.append(ship.position)
-			ranges.append((state.balance.ship_vision * light) ** 2)
+			ranges.append((state.balance.ship_vision_of(ship) * light) ** 2)
 	for port: Port in state.ports.values():
 		if port.owner_id == player_id:
 			places.append(port.position)

@@ -9,6 +9,8 @@ const MAX_SOURCES: int = 64
 var _fleet: FleetDisplay
 var _balance := Balance.new()
 var _own_ship_ids: Array[int] = []
+## Portée de jour des navires.
+var _ship_vision: float = 0.0
 ## Ports et soldats à terre, avec leur portée de jour.
 var _land_sources: PackedVector3Array = []
 ## Phares : aussi loin de nuit que de jour.
@@ -30,6 +32,7 @@ func show_view(view: PlayerView) -> void:
 	for ship: Ship in view.ships.values():
 		if ship.owner_id == view.player_id:
 			_own_ship_ids.append(ship.id)
+			_ship_vision = _balance.ship_vision_of(ship)
 	_land_sources.clear()
 	_lights.clear()
 	for port: Port in view.own_ports():
@@ -59,7 +62,7 @@ func sources() -> PackedVector3Array:
 		found.append(Vector3(source.x, source.y, source.z * share))
 	for ship_id: int in _own_ship_ids:
 		var shown: Vector3 = _fleet.node_for(ship_id).position
-		found.append(Vector3(shown.x, shown.z, _balance.ship_vision * share))
+		found.append(Vector3(shown.x, shown.z, _ship_vision * share))
 	return found
 
 
