@@ -2,8 +2,9 @@ shader_type spatial;
 render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 stencil_mode read, compare_equal, 0;
 #include "res://game/paint/paint.gdshaderinc"
-// Navires, bâtiments, colons et soldats restent nets, cernés d'un trait d'encre. Ce sont
-// tous ceux qui n'ont pas de pochoir.
+// Navires et bâtiments restent nets, cernés d'un trait d'encre. Ce sont tous ceux qui
+// n'ont pas de pochoir. Le trait noircirait les colons et les soldats : leur pochoir,
+// 3, les en préserve.
 
 global uniform float night;
 uniform vec3 ink : source_color = vec3(0.17, 0.13, 0.095);

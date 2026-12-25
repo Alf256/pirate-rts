@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+stencil_mode write, compare_always, 3;
 #include "res://assets/models/people_surface.gdshaderinc"
 // Soldats : marche, attente, tir et chute. Chaque soldat porte toutes les armes de
 // son camp, et seule celle de `stance` se voit. UV2 : voir soldiers.js.

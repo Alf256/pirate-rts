@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+stencil_mode write, compare_always, 3;
 #include "res://assets/models/people_surface.gdshaderinc"
 // Colons : mêmes matières que les bâtiments, avec des bras et des jambes qui
 // bougent. UV2 contient la lumière reçue, puis le numéro du membre (people.js).

@@ -67,6 +67,7 @@ var _figures: Array[Figure] = []
 
 func _ready() -> void:
 	_group.scale = Vector3.ONE * ModelScale.SOLDIER
+	NightLamp.carry(_group)
 
 
 func set_faction(faction: int) -> void:

@@ -421,7 +421,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 ### Jour et nuit
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 30 de crépuscule, 150 de nuit et 30 d'aube. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
-- La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
+- La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Chaque groupe de colons ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
 - C'est du décor : la portée de vue, la vitesse et les combats ne changent pas.
 
 ### Déconnexion
@@ -432,7 +432,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 ### Rendu peint
 
 - Les îles sont peintes à l'huile : couleurs en touches couchées le long des formes, relief du pinceau, lumière chaude. La mer garde ses couleurs et ses vagues, sous de longues touches ondulées.
-- Navires, bâtiments, colons, soldats et animaux restent nets, cernés d'un trait d'encre fin.
+- Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Colons et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
 - L'écran de lancement a le même rendu.
 

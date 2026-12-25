@@ -16,6 +16,7 @@ func before_test() -> void:
 	_state.add_player(PLAYER_ID, Faction.FRENCH)
 	_state.add_port(PLAYER_ID, map.start_ports[0])
 	_state.add_ship(PLAYER_ID, map.start_positions[0])
+	_state.add_soldiers(PLAYER_ID, map.start_ports[0])
 	_client = auto_free(MatchClient.new())
 	_scene = preload("res://game/match_scene.tscn").instantiate()
 	_scene.setup(_client, map)
@@ -28,7 +29,8 @@ func test_night_lights_the_lanterns_and_changes_the_sky() -> void:
 	await _show_at(0.0)
 	var day_sun: Color = _sun.light_color
 	var day_sky: Color = _environment.background_color
-	assert_int(_lamps().size()).is_greater_equal(2)
+	# Le navire, le port, les colons et les soldats.
+	assert_int(_lamps().size()).is_greater_equal(4)
 	for lamp: NightLamp in _lamps():
 		assert_bool(lamp.visible).is_false()
 	await _show_at(_state.balance.day_duration + _state.balance.twilight_duration + 5.0)

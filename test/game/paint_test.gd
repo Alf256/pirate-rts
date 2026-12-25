@@ -1,9 +1,10 @@
 extends GdUnitTestSuite
-## Le rendu peint reconnaît les îles et la mer à leur pochoir : tout le reste (navires,
-## bâtiments, colons, soldats) reste net et cerné d'encre.
+## Le rendu peint reconnaît les îles et la mer à leur pochoir. Navires et bâtiments
+## restent nets et cernés d'encre ; colons et soldats, trop petits pour le trait, intacts.
 
 const LAND: int = 1
 const SEA: int = 2
+const PEOPLE: int = 3
 const PAINT: PackedScene = preload("res://game/paint/paint_display.tscn")
 const SCENES: Array[String] = [
 	"res://game/match_scene.tscn",
@@ -13,8 +14,6 @@ const SHARP: Array[String] = [
 	"res://assets/models/solid.gdshader",
 	"res://assets/models/ship.gdshader",
 	"res://assets/models/cloth.gdshader",
-	"res://assets/models/people.gdshader",
-	"res://assets/models/soldiers.gdshader",
 	"res://game/wildlife/animal.gdshader",
 ]
 
@@ -45,9 +44,17 @@ func test_land_and_sea_carry_a_stencil() -> void:
 	assert_str(_code("res://game/paint/paint_ink.gdshader")).contains(_read(0))
 
 
-func test_ships_buildings_and_people_stay_sharp() -> void:
+func test_ships_and_buildings_stay_sharp() -> void:
 	for path: String in SHARP:
 		assert_str(_code(path)).not_contains("stencil_mode")
+
+
+func test_people_are_left_untouched() -> void:
+	assert_str(_code("res://assets/models/people.gdshader")).contains(_written(PEOPLE))
+	assert_str(_code("res://assets/models/soldiers.gdshader")).contains(_written(PEOPLE))
+	for quad: MeshInstance3D in (auto_free(PAINT.instantiate()) as Node).get_children():
+		var shader: Shader = (quad.material_override as ShaderMaterial).shader
+		assert_str(shader.code).not_contains(_read(PEOPLE))
 
 
 ## Une plante lissée sur ses bords se dessine après la peinture, qui ne la verrait pas.
