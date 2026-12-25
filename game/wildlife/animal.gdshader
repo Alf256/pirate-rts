@@ -11,6 +11,8 @@ uniform float stride = 0.0;
 uniform float leg_height = 1.0;
 uniform float flap = 0.0;
 uniform float tail = 0.0;
+// Envergure des ailes au repos, par rapport à celle du vol.
+uniform float fold = 1.0;
 
 // Fourrure, sauf pour les animaux marins.
 uniform float detail_layer = 9.0;
@@ -23,7 +25,12 @@ void vertex() {
 	float pace = INSTANCE_CUSTOM.x;
 	float diagonal = sign(VERTEX.x) * sign(VERTEX.z);
 	VERTEX.x += sin(beat) * diagonal * stride * pace * max(leg_height - VERTEX.y, 0.0);
-	VERTEX.y += sin(beat) * flap * abs(VERTEX.z);
+	VERTEX.y += sin(beat) * flap * pace * abs(VERTEX.z);
+	// Repliées, les ailes se couchent le long du corps, vers la queue.
+	float wing = max(abs(VERTEX.z) - 0.2, 0.0);
+	float folded = (1.0 - fold) * (1.0 - pace);
+	VERTEX.z -= sign(VERTEX.z) * wing * folded;
+	VERTEX.x -= wing * folded * 0.75;
 	VERTEX.y += sin(beat) * tail * max(-VERTEX.x, 0.0);
 }
 
