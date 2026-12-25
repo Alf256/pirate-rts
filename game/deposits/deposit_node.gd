@@ -22,6 +22,19 @@ const OPENED_MODELS: Dictionary[int, PackedScene] = {
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus.
 const SINK: float = 0.12
+## Où les colons travaillent dans chaque exploitation. Au centre, les plants ou la
+## roche les cacheraient.
+const WORK_SPOTS: Dictionary[int, Vector2] = {
+	Goods.FOOD: Vector2(1.0, 5.2),
+	Goods.STONE: Vector2(5.4, 0.6),
+	Goods.SPICES: Vector2(1.0, 5.2),
+	Goods.GOLD: Vector2(3.4, 1.0),
+	Goods.FURS: Vector2(1.5, 5.5),
+}
+## Ils font face à l'ouvrage, un peu de côté pour qu'on voie leur geste. Les
+## chasseurs visent hors du camp.
+const TO_WORK: Vector2 = Vector2(0.75, -0.66)
+const TO_GAME: Vector2 = Vector2(1.0, 0.3)
 const RING_RADIUS: float = 9.0
 const RING_COLOR: Color = Color(1.0, 0.86, 0.45, 0.9)
 
@@ -63,6 +76,13 @@ func show_state(state: int) -> void:
 		_label.text += "\n%s à bâtir : %s" % [
 			Deposit.EXPLOITATIONS[_goods], Cost.text(Balance.new().opening_cost)
 		]
+
+
+## Poste de travail sur la carte, puis direction du regard.
+func work_spot() -> PackedVector2Array:
+	var turn: float = -_body.rotation.y
+	var direction: Vector2 = TO_GAME if _goods == Goods.FURS else TO_WORK
+	return [MapSpace.to_map(position) + WORK_SPOTS[_goods].rotated(turn), direction.rotated(turn)]
 
 
 func state() -> int:
