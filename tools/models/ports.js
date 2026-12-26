@@ -19,7 +19,7 @@ const PIER = 1;
 export const QUAY = { back: -6.3, front: 1.7, half: 5.7 };
 const { back: BACK, front: FRONT, half: HALF } = QUAY;
 const TOWARDS_SEA = Math.PI / 2;
-/** Place de la porte dans le rempart. */
+/** Place de la porte dans le rempart ou la palissade : `Doorway.PORT_GATE` dans le jeu. */
 const GATE = -1.75;
 
 /** Soubassement, dallage, bordures et pontons d'accostage. */
@@ -155,16 +155,28 @@ function landWall(b, style) {
   scan(b, style.faction === 'french' ? 'gate' : 'door', x, base + 0.05, GATE, TOWARDS_SEA, style.faction === 'french' ? 0.29 : 0.37);
 }
 
-/** Palissade de pieux des pirates. */
-function palisade(b) {
+/** Palissade de pieux des pirates, percée d'une porte entre deux grands poteaux. */
+function palisade(b, style) {
   const { range } = random(23);
+  const [door, post] = [1.15, 0.78];
   for (let i = 0; i < 30; i++) {
     const height = range(1.4, 1.95);
     const z = -HALF + 0.15 + i * 0.385;
+    if (Math.abs(z - GATE) < post) continue;
     b.cylinder('greyPlanks', [0.17, 0.19, height, 6], BACK + 0.2, GROUND + height / 2 - 0.1, z);
     b.cylinder('greyPlanks', [0, 0.17, 0.36, 6], BACK + 0.2, GROUND + height + 0.08, z);
   }
-  for (const y of [0.5, 1.1]) b.box('darkPlanks', [0.08, 0.12, HALF * 2 - 0.2], BACK + 0.42, GROUND + y, 0);
+  for (const y of [0.5, 1.1]) {
+    for (const [from, to] of [[-HALF + 0.1, GATE - post], [GATE + post, HALF - 0.1]]) {
+      b.box('darkPlanks', [0.08, 0.12, to - from], BACK + 0.42, GROUND + y, (from + to) / 2);
+    }
+  }
+  b.at(BACK + 0.2, GROUND, GATE, -TOWARDS_SEA, () => {
+    for (const side of [-1, 1]) b.cylinder('darkPlanks', [0.17, 0.21, 2.5, 8], side * post, 1.15, 0);
+    b.box('darkPlanks', [post * 2 + 0.5, 0.2, 0.24], 0, 2.05, 0);
+    b.box('greyPlanks', [post * 2, 0.42, 0.1], 0, 1.74, 0);
+    doorAt(b, style, 0, { w: door, h: 1.42, hasLantern: false });
+  });
 }
 
 /** Muret et tours d'angle d'un flanc. */
@@ -280,7 +292,7 @@ function port(faction) {
     pier(b, style);
     goodsOnQuay(b, style);
   });
-  layer('edge_land', (b) => (isWooden ? palisade(b) : landWall(b, style)));
+  layer('edge_land', (b) => (isWooden ? palisade(b, style) : landWall(b, style)));
   for (const [name, side] of [['edge_left', -1], ['edge_right', 1]]) {
     layer(name, (b) => {
       quayEdge(b, style, [BACK, FRONT, HALF], side);
