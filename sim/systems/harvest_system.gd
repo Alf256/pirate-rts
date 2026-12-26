@@ -18,8 +18,7 @@ func tick(state: Match, delta: float) -> void:
 			continue
 		var port: Port = state.ports[settlers.port_id]
 		if not settlers.is_travelling() and not _leave(state, settlers, port):
-			if not settlers.is_building():
-				settlers.walk_to(port.position, state.balance.settlers_speed * delta)
+			settlers.walk_to(port.position, state.balance.settlers_speed * delta)
 			continue
 		settlers.time_left = maxf(settlers.time_left - delta, 0.0)
 		settlers.follow_trip(port.position)
@@ -29,7 +28,7 @@ func tick(state: Match, delta: float) -> void:
 
 
 func _leave(state: Match, settlers: Settlers, port: Port) -> bool:
-	if settlers.goods == Goods.NONE or settlers.is_building():
+	if settlers.goods == Goods.NONE:
 		return false
 	var underway: int = 0
 	for other: Settlers in state.settlers_of(port):

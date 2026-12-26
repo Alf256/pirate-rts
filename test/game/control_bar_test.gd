@@ -186,36 +186,24 @@ func test_clicking_the_bar_neither_orders_nor_selects() -> void:
 	assert_array((_scene.get_node("Interface/Selection") as Selection).selected_ids()).has_size(3)
 
 
-func test_buildings_are_built_by_the_settlers_the_player_picks() -> void:
-	_state.ports[_port_id].stockpile = {
-		Goods.WOOD: 9, Goods.STONE: 9, Goods.GOLD: 9, Goods.FURS: 9,
-	}
-	var second := Settlers.new()
-	second.id = 90
-	second.owner_id = PLAYER_ID
-	second.port_id = _port_id
-	_state.settlers[second.id] = second
-	var units: Array[int] = _state.settlers.keys()
+func test_a_port_builds_several_works_at_once() -> void:
+	var port: Port = _state.ports[_port_id]
+	port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.GOLD: 9, Goods.FURS: 9}
+	TestMaps.start_works(
+		_state, port, Worksite.Kind.BUILDING, PORT_PLACE + Vector2(12, 0), Building.WAREHOUSE
+	)
 	_show()
 	_click(PORT_PLACE)
-	var tower: ActionButton = (_bar.get_node("%PortMenu/%PortActions") as PortActions).button_for(
-		BuildingSystem.ORDERS[Building.TOWER]
+	var actions: PortActions = _bar.get_node("%PortMenu/%PortActions")
+	var wanted: Array = []
+	_bar.place_wanted.connect(func(building: int, port_id: int) -> void:
+		wanted.append([building, port_id])
 	)
-	var builders: Array[int] = []
-	_bar.place_wanted.connect(func(building: int, settlers_id: int) -> void:
-		assert_int(building).is_equal(Building.TOWER)
-		builders.append(settlers_id)
-	)
-	tower.pressed.emit()
-	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
-	(settlers.row_for(units[1]).get_node("Name") as Button).pressed.emit()
-	tower.pressed.emit()
-	assert_array(builders).is_equal([units[0], units[1]])
-	_state.settlers[units[0]].building = Building.WAREHOUSE
-	_state.settlers[units[1]].building = Building.SHIPYARD
-	_show()
-	assert_bool(tower.disabled).is_true()
-	assert_str(tower.tooltip_text).contains("travaillent déjà")
+	actions.button_for(BuildingSystem.ORDERS[Building.TOWER]).pressed.emit()
+	assert_array(wanted).is_equal([[Building.TOWER, _port_id]])
+	var warehouse: ActionButton = actions.button_for(BuildingSystem.ORDERS[Building.WAREHOUSE])
+	assert_bool(warehouse.disabled).is_true()
+	assert_str(warehouse.tooltip_text).contains(PortActions.UNDER_WAY)
 
 
 func test_five_units_fit_beside_the_menu() -> void:

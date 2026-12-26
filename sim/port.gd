@@ -26,7 +26,7 @@ var building_levels: PackedInt32Array = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
 ## par ceux qui voient le port ; vide pour les autres.
 var building_damage: PackedFloat32Array = []
-## Vrai pendant que des colons y bâtissent une scierie. Seul le propriétaire le sait.
+## Vrai pendant qu'on y bâtit une scierie. Seul le propriétaire le sait.
 var is_awaiting_sawmill: bool = false
 ## Feu de port, qui garde la vue du port la nuit. Visible par tous, comme ce qui est
 ## éteint faute d'huile : une lumière se voit de loin.
@@ -73,6 +73,8 @@ var capturer_id: int = 0
 var capture_time_left: float = 0.0
 
 # Reste chez l'hôte :
+## Secondes avant qu'une autre charrette de chantier quitte le dépôt.
+var cart_wait: float = 0.0
 ## Dernière prise dont le propriétaire a été prévenu.
 var capture_alert_time: float = -INF
 ## Le phare et le feu de port ont brûlé leur huile pour cette nuit.
@@ -194,12 +196,12 @@ func building_level(building: int) -> int:
 	return best
 
 
-## Places prises par les bâtiments et les chantiers. `settlers` : ceux du port.
-func taken_places(settlers: Array[Settlers]) -> PackedVector2Array:
+## Places prises par les bâtiments et les chantiers. `sites` : travaux du port.
+func taken_places(sites: Array[Worksite]) -> PackedVector2Array:
 	var places: PackedVector2Array = building_places.duplicate()
-	for unit: Settlers in settlers:
-		if unit.building != Building.NONE:
-			places.append(unit.building_place)
+	for site: Worksite in sites:
+		if site.kind == Worksite.Kind.BUILDING:
+			places.append(site.place)
 	return places
 
 

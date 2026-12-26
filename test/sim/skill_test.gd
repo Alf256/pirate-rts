@@ -398,10 +398,8 @@ func test_foremen() -> void:
 	_master(Skill.FOREMEN)
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
-		var unit: Settlers = _state.settlers_of(port)[0]
-		unit.end_trip()
 		assert_str(_submit(player_id, BuildingSystem.build_order(
-			unit.id, Building.TOWER, port.position + PLACE
+			port.id, Building.TOWER, port.position + PLACE
 		))).is_empty()
 	_time_until(func() -> bool: return _port(LEARNED_ID).has_building(Building.TOWER))
 	assert_bool(_port(OTHER_ID).has_building(Building.TOWER)).is_false()

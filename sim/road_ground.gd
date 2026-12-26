@@ -9,6 +9,8 @@ const CELL: float = 1.0
 ## d'un détour.
 const TOWN_REACH: float = 48.0
 const DEPOSIT_REACH: float = 18.0
+## Le bord du terrain est au moins aussi loin de ce qu'une route rejoint.
+const MARGIN: float = 8.0
 ## Une route arrive de face : ces derniers pas sont droits.
 const THRESHOLD: float = 2.0
 ## Du milieu d'une route à ce qui la borde.
@@ -40,11 +42,11 @@ var _area: Rect2
 var _closed: Array[Vector2i] = []
 
 
-## `deposits` : ce que ce port peut exploiter.
-func _init(map: SeaMap, center: Vector2, deposits: Array[Deposit]) -> void:
+## `ends` : ce que des routes peuvent rejoindre hors de la ville, comme un gisement.
+func _init(map: SeaMap, center: Vector2, ends: PackedVector2Array) -> void:
 	_area = Rect2(center, Vector2.ZERO).grow(TOWN_REACH)
-	for deposit: Deposit in deposits:
-		_area = _area.merge(Rect2(deposit.position, Vector2.ZERO).grow(DEPOSIT_REACH))
+	for end: Vector2 in ends:
+		_area = _area.merge(Rect2(end, Vector2.ZERO).grow(DEPOSIT_REACH))
 	_grid.region = Rect2i(Vector2i.ZERO, Vector2i((_area.size / CELL).ceil()))
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
@@ -61,6 +63,11 @@ func _init(map: SeaMap, center: Vector2, deposits: Array[Deposit]) -> void:
 		_weigh(deposit.position, Forest.DEPOSIT_CLEARING, DEPOSIT_COST)
 	for tree: int in map.forest().near(middle, reach):
 		_weigh(map.forest().position_of(tree), CELL, TREE_COST)
+
+
+## Faux si ce point est trop près du bord pour qu'une route y mène, ou au-delà.
+func covers(point: Vector2) -> bool:
+	return _area.grow(-MARGIN).has_point(point)
 
 
 ## Ferme ces murs jusqu'à `open_walls` : x et y, puis le rayon.

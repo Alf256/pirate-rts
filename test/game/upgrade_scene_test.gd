@@ -39,12 +39,10 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 	assert_str(orders[0].type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
 	assert_vector(orders[0].target).is_equal(PLACE)
 
-	var unit: Settlers = _state.settlers.values()[0]
-	unit.is_upgrading = true
-	unit.building_place = PLACE
+	TestMaps.start_works(_state, _port, Worksite.Kind.UPGRADE, PLACE)
 	actions.show_view(PlayerView.capture(_state, 1))
-	assert_str(tower.tooltip_text).contains("Des colons y travaillent")
-	unit.is_upgrading = false
+	assert_str(tower.tooltip_text).contains(PortActions.UNDER_WAY)
+	_state.worksites.clear()
 	_port.building_levels[0] = 4
 	actions.show_view(PlayerView.capture(_state, 1))
 	assert_str(tower.tooltip_text).contains("Tour niv. 5").contains("2:30").contains(
@@ -58,9 +56,7 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 func test_of_two_sawmills_the_one_nobody_works_on_is_offered() -> void:
 	_port.add_building(Building.SAWMILL, PLACE)
 	_port.add_building(Building.SAWMILL, -PLACE)
-	var unit: Settlers = _state.settlers.values()[0]
-	unit.is_upgrading = true
-	unit.building_place = PLACE
+	TestMaps.start_works(_state, _port, Worksite.Kind.UPGRADE, PLACE)
 	var actions: PortActions = _actions()
 	var orders: Array[Order] = []
 	actions.order_given.connect(func(order: Order) -> void: orders.append(order))
@@ -72,7 +68,10 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
 	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 1.0)
-	var buildings: Array[int] = Building.of_faction(Faction.FRENCH)
+	# La scierie change de logis au lieu de gagner un détail (`farmhouse_scene_test`).
+	var buildings: Array[int] = Building.of_faction(Faction.FRENCH).filter(
+		func(building: int) -> bool: return building != Building.SAWMILL
+	)
 	for building: int in buildings:
 		_port.add_building(building, Vector2.from_angle(building) * 14.0)
 	for level: int in range(1, Balance.MAX_LEVEL + 1):
@@ -96,5 +95,4 @@ func _actions() -> PortActions:
 	add_child(actions)
 	actions.show_view(PlayerView.capture(_state, 1))
 	actions.show_selected(_port.id)
-	actions.set_builder((_state.settlers.values()[0] as Settlers).id)
 	return actions
