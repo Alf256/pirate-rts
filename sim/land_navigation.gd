@@ -59,7 +59,7 @@ static func obstacles_of(state: Match) -> PackedVector3Array:
 					state.map, port.buildings[index], place, state.balance
 				))
 			else:
-				found.append(Vector3(place.x, place.y, state.balance.building_radius))
+				found.append(Vector3(place.x, place.y, state.balance.radius_of(port.buildings[index])))
 	return found
 
 

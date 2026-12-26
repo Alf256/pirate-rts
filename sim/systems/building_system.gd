@@ -98,7 +98,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	site.turn = _turn_of(building, order)
 	WorksiteSystem.start(state, port, site, _cost(state, player_id, building))
 	Woodcutting.fell(state, BuildingGround.trees_on(
-		state.balance, state.map, state.felled, site.place
+		state.balance, state.map, state.felled, building, site.place
 	))
 	_note_sawmills(state)
 

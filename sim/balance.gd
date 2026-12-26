@@ -21,6 +21,11 @@ class Tier:
 ## Dernier niveau d'un port et de ses bâtiments.
 const MAX_LEVEL: int = 5
 
+## Du milieu du Fort à ses bastions. Un bâtiment ordinaire a `building_radius`.
+const FORT_RADIUS: float = 4.8  # Repère
+## Les arbres tombent jusque-là autour d'un Fort, pour qu'il voie et qu'on le voie.
+const FORT_GLACIS: float = 12.0  # Repère
+
 ## Partie d'essai : attentes divisées et réserves pleines, pour tester vite.
 const TRIAL_SPEED: float = 3.0
 const TRIAL_FLEET: Array[int] = [
@@ -485,8 +490,7 @@ var ship_launch_time: float = 8.0
 var building_radius: float = 3.4  # Repère
 var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
-var building_steepest_ground: float = 1.2  # Repère
-var lighthouse_steepest_ground: float = 1.8  # Repère : une côte est plus raide
+var building_steepest_ground: float = 1.8  # Repère : les travaux l'aplanissent
 var shipyard_shore_range: float = 10.0  # Repère
 
 # Niveaux d'un bâtiment. Chaque liste commence au niveau 1.
@@ -1322,9 +1326,14 @@ func building_repair_price(lost: float) -> Dictionary[int, int]:
 	return price
 
 
-## Écart de hauteur permis sous ce bâtiment.
-func steepest_ground_for(building: int) -> float:
-	return lighthouse_steepest_ground if Building.is_lighthouse(building) else building_steepest_ground
+## Du milieu de ce bâtiment à ses murs.
+func radius_of(building: int) -> float:
+	return FORT_RADIUS if building == Building.FORT else building_radius
+
+
+## Les arbres tombent jusque-là quand ses travaux commencent.
+func felling_radius_of(building: int) -> float:
+	return FORT_GLACIS if building == Building.FORT else building_radius
 
 
 ## Distance au port où ce bâtiment peut se poser.

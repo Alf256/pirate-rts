@@ -82,12 +82,11 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.SMUGGLERS_POST: {
 		Faction.PIRATE: preload("res://assets/models/building_trading_post_pirate.glb"),
 	},
-	# En attendant ses propres modèles (#302).
 	Building.FORT: {
-		Faction.ENGLISH: preload("res://assets/models/building_presidio_spanish.glb"),
-		Faction.FRENCH: preload("res://assets/models/building_musketeers_hall_french.glb"),
-		Faction.SPANISH: preload("res://assets/models/building_presidio_spanish.glb"),
-		Faction.PIRATE: preload("res://assets/models/building_presidio_spanish.glb"),
+		Faction.ENGLISH: preload("res://assets/models/building_fort_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_fort_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_fort_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_fort_pirate.glb"),
 	},
 }
 ## Chantiers des mêmes bâtiments. `ConstructionStage` choisit les couches à montrer.
@@ -163,12 +162,11 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 	},
-	# En attendant ses propres modèles (#302).
 	Building.FORT: {
-		Faction.ENGLISH: preload("res://assets/models/site_presidio_spanish.glb"),
-		Faction.FRENCH: preload("res://assets/models/site_musketeers_hall_french.glb"),
-		Faction.SPANISH: preload("res://assets/models/site_presidio_spanish.glb"),
-		Faction.PIRATE: preload("res://assets/models/site_presidio_spanish.glb"),
+		Faction.ENGLISH: preload("res://assets/models/site_fort_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_fort_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_fort_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_fort_pirate.glb"),
 	},
 }
 ## La scierie bâtie, puis son chantier, par couches comme les bâtiments.
@@ -303,7 +301,32 @@ const UPGRADES: Dictionary[int, Array] = {
 		preload("res://assets/models/upgrade_tower_4.glb"),
 		preload("res://assets/models/upgrade_tower_5.glb"),
 	],
-	Building.FORT: BARRACKS_UPGRADES,
+	Building.FORT: [
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_fort_2_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_fort_2_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_fort_2_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_fort_2_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_fort_3_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_fort_3_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_fort_3_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_fort_3_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_fort_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_fort_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_fort_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_fort_4_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_fort_5_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_fort_5_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_fort_5_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_fort_5_pirate.glb"),
+		},
+	],
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
 		preload("res://assets/models/upgrade_port_3.glb"),

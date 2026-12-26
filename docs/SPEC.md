@@ -211,7 +211,8 @@ Les Français et les Espagnols recrutent au **Fort**, une extension du port. Les
 | Fort | Espagnols | | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
 | Taverne | Pirates | 3 bois, 2 pierres | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
 
-- En attendant ses modèles (#302), le Fort des Français est une cour à guérites sous une tourelle au toit bleu ; celui des autres camps, un fort blanc à tourelles. La taverne : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
+- Le Fort est une étoile à quatre bastions, derrière le port, qui tire par-dessus lui. Murs de pierre et toits d'ardoise chez les Français, murs blancs et tuiles chez les Espagnols, pieux, plateformes et toits de paille chez les pirates. Chaque niveau montre un canon de plus : le niveau 2 ajoute la poudrière, le niveau 3 des guérites vers la mer, le niveau 4 une haute tour, le niveau 5 un belvédère et des guérites vers les terres.
+- La taverne : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
 - Recruter, changer d'arme et recevoir des renforts se font là où l'on recrute.
 - Un clic sur le Fort ou la taverne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. Le bâtir, l'améliorer et le réparer se fait dans le menu du port.
 - Dans un port pris, le Fort reste et sert les unités du nouveau camp, avec la fonction de ce camp. Un camp recrute seulement dans son propre bâtiment : un pirate qui prend un Fort garde ses canons et doit bâtir une taverne, un Français ou un Espagnol qui prend une taverne doit bâtir un Fort. Le menu du bâtiment pris le dit.
@@ -320,7 +321,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Un port a 2, 3, 4, 5 et 6 charrettes de chantier aux niveaux 1 à 5. Deux charrettes partent à 1,5 seconde d'intervalle au moins. Plusieurs chantiers se les partagent : la suivante va à celui que le moins de charrettes servent. Le nombre de chantiers n'a pas de limite.
 - Ces charrettes sont celles des routes : même vitesse, 2 unités par seconde, et elles fuient de même sous le feu, avec leur chargement. Le chantier attend alors leur retour.
 - Les travaux du port lui-même n'ont pas de trajet : le dépôt est sur place.
-- Les arbres à la place d'un bâtiment tombent dès la commande, sans donner de bois.
+- Les arbres à la place d'un bâtiment tombent dès la commande, sans donner de bois. Autour d'un Fort, ils tombent jusqu'à 12 unités de son milieu. Aucun arbre ne pousse là où il le cacherait à l'écran.
 - Si aucune charrette ne peut aller du port à la place choisie, elle est refusée. Un gisement ou une extension, dont la place est imposée, se bâtit quand même : ses ressources arrivent alors sans charrette.
 - Les ouvriers d'un chantier ne sont pas des unités du joueur : personne ne les commande ni ne les vise. À portée de vue, un adversaire voit le chantier et ses charrettes, sans savoir ce qu'il attend.
 

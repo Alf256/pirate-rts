@@ -70,7 +70,7 @@ func _refusal(felled: Dictionary[int, bool], building: int, place: Vector2) -> S
 func _wooded_place() -> Vector2:
 	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
 		if (
-			BuildingGround.trees_on(_balance, _map, _nothing, place).size() > 1
+			BuildingGround.trees_on(_balance, _map, _nothing, Building.TOWER, place).size() > 1
 			and _refusal(_everything, Building.TOWER, place).is_empty()
 		):
 			return place

@@ -88,11 +88,27 @@ func test_every_faction_has_its_own_buildings() -> void:
 	var scenes: Array[PackedScene] = []
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
-			if building in [Building.LIGHTHOUSE, Building.FORT]:
-				continue  # Ils attendent leurs modèles (#247, #302).
+			if building == Building.LIGHTHOUSE:
+				continue  # Il attend ses modèles (#247).
 			scenes.append(FactionModels.building_scene(building, faction))
 	for scene: PackedScene in scenes:
 		assert_int(scenes.count(scene)).is_equal(1)
+
+
+## Chaque niveau du Fort montre autant de canons que la règle en donne.
+func test_a_fort_shows_as_many_guns_as_it_fires() -> void:
+	var balance := Balance.new()
+	for faction: int in FactionModels.PORTS:
+		var parts: Array[PackedScene] = [FactionModels.building_scene(Building.FORT, faction)]
+		var guns: int = 0
+		for level: int in range(1, Balance.MAX_LEVEL + 1):
+			if level > 1:
+				parts.append(FactionModels.upgrade_scene(Building.FORT, level, faction))
+			var model: Node3D = auto_free(parts[level - 1].instantiate())
+			guns += model.find_children("gun*", "Node3D", true, false).size()
+			assert_int(guns).override_failure_message(
+				"camp %d, niveau %d" % [faction, level]
+			).is_equal(balance.fort_cannons[level - 1])
 
 
 ## L'effet se lit avant de payer.

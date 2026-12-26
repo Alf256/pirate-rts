@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b0pq8q7m65f4w"
-path="res://.godot/imported/building_presidio_spanish.glb-4534b840dfbbf202e679b54ff25bd96c.scn"
+uid="uid://bmfldbaoihyq"
+path="res://.godot/imported/building_fort_pirate.glb-77a2d9ffeddedb1283be46fb5253f29c.scn"
 
 [deps]
 
-source_file="res://assets/models/building_presidio_spanish.glb"
-dest_files=["res://.godot/imported/building_presidio_spanish.glb-4534b840dfbbf202e679b54ff25bd96c.scn"]
+source_file="res://assets/models/building_fort_pirate.glb"
+dest_files=["res://.godot/imported/building_fort_pirate.glb-77a2d9ffeddedb1283be46fb5253f29c.scn"]
 
 [params]
 

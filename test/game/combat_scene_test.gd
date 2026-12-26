@@ -18,6 +18,7 @@ func test_pirate_right_click_boards_and_ctrl_attacks() -> void:
 
 func test_effects_play_then_disappear() -> void:
 	var display: CombatDisplay = auto_free(CombatDisplay.new())
+	display.setup(func(_place: Vector2) -> float: return 0.0)
 	add_child(display)
 	var fired: MatchEvent = MatchEvent.create(
 		WideShotSystem.FIRED, {"from": Vector2.ZERO, "flank": Vector2.DOWN, "range": 30.0, "arc": PI}
@@ -54,6 +55,7 @@ func test_points_rise_where_they_are_earned(
 	]
 ) -> void:
 	var display: CombatDisplay = auto_free(CombatDisplay.new())
+	display.setup(func(_place: Vector2) -> float: return 0.0)
 	add_child(display)
 	display.show_event(MatchEvent.create(type, {"position": Vector2(30, 12), "points": 50}))
 	var effect: PointsEffect = display.get_child(0)

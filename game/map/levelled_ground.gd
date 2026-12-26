@@ -3,7 +3,8 @@ extends RefCounted
 ## Terrain aplani en douceur sous chaque bâtiment, pour l'affichage seulement : les règles
 ## gardent le relief d'origine.
 
-## Le sol est plat jusque-là autour d'un bâtiment : c'est `Balance.building_radius`.
+## Le sol est plat jusque-là autour d'un bâtiment : c'est `Balance.building_radius`. Le Fort,
+## plus large, demande plusieurs sols (`PortPlan.citadel_ground`).
 const FLAT: float = 3.4
 ## Puis il rejoint le relief à cette distance.
 const REACH: float = 6.5

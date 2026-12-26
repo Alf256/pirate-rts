@@ -145,7 +145,7 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 static func _reach(state: Match, soldiers: Soldiers, foe: Foe) -> float:
 	var reach: float = state.balance.soldiers_range_of(soldiers)
 	if foe.kind == Kind.BUILDING and SoldiersWeapon.is_melee(soldiers.weapon):
-		reach += state.balance.building_radius
+		reach += state.ports[foe.id].radius_at(state.balance, foe.position)
 	return reach
 
 
