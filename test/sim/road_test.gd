@@ -37,7 +37,7 @@ func test_a_road_goes_from_the_port_to_each_building() -> void:
 	)
 	assert_array(served).contains_exactly_in_any_order([
 		Building.SHIPYARD, Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL,
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN,
+		Building.FORT, Building.TAVERN,
 	])
 	assert_int(_seen(PIRATE_ID).roads.size()).is_equal(_port.buildings.size())
 	for index: int in _port.buildings.size():
@@ -139,7 +139,7 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 			state.felled[tree] = true
 		for building: int in [
 			Building.WAREHOUSE, Building.SHIPYARD, Building.TOWER, Building.DISTILLERY,
-			Building.CLOTH_WORKSHOP, Building.POWDER_MILL, Building.MUSKETEERS_HALL,
+			Building.CLOTH_WORKSHOP, Building.POWDER_MILL, Building.FORT,
 		]:
 			var free: Variant = TestMaps.free_place(
 				_balance, map, state.felled, place, port.building_places, building
@@ -190,7 +190,7 @@ func test_a_workshop_starts_once_loaded_porters_have_arrived() -> void:
 
 func test_a_ship_and_a_recruit_wait_for_the_porters() -> void:
 	_give(Building.SHIPYARD)
-	_give(Building.MUSKETEERS_HALL, -PLACE)
+	_give(Building.FORT, -PLACE)
 	_simulation.advance(0.1)
 	_state.players[FRENCH_ID].max_ships = 9
 	assert_str(_submit(ConstructionSystem.build_order(_port.id))).is_empty()
@@ -239,14 +239,14 @@ func test_an_opponent_only_sees_porters_within_sight() -> void:
 ## Le trajet, puis le travail : rien ne se perd et rien ne se compte deux fois.
 func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
 	for wait: float in [3.0, 40.0]:
-		for building: int in [Building.DISTILLERY, Building.MUSKETEERS_HALL, Building.SHIPYARD]:
+		for building: int in [Building.DISTILLERY, Building.FORT, Building.SHIPYARD]:
 			_port.stockpile = STOCK.duplicate()
 			_port.add_building(building, PLACE)
 			_simulation.advance(0.1)
 			if building == Building.SHIPYARD:
 				_state.players[FRENCH_ID].max_ships = 9
 				assert_str(_submit(ConstructionSystem.build_order(_port.id))).is_empty()
-			elif building == Building.MUSKETEERS_HALL and wait < 10.0:
+			elif building == Building.FORT and wait < 10.0:
 				assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
 			_simulation.advance(wait)
 			_port.remove_building(0)
@@ -263,7 +263,7 @@ func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
 
 func test_a_captured_port_keeps_everything_once() -> void:
 	_give(Building.DISTILLERY)
-	_give(Building.MUSKETEERS_HALL, -PLACE)
+	_give(Building.FORT, -PLACE)
 	_simulation.advance(0.1)
 	assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
 	_simulation.advance(3.0)

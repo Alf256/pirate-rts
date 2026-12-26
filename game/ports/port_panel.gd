@@ -48,7 +48,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _own_port_at(point: Vector2) -> int:
 	if BarracksMenu.port_at(_view, point) != 0:
-		# Une caserne a son propre menu.
+		# Un Fort et une taverne ont leur propre menu.
 		return 0
 	for port: Port in _view.own_ports():
 		if port.position.distance_to(point) <= PICK_RADIUS:
