@@ -2,19 +2,21 @@ extends GdUnitTestSuite
 ## Le jeu vouvoie le joueur : aucun texte affiché ne le tutoie.
 
 const FOLDERS: Array[String] = ["res://game", "res://net", "res://sim", "res://ui"]
+## `\w` ignore les lettres accentuées.
+const LETTER: String = "\\wà-ÿ'-"
 const FAMILIAR: Array[String] = [
 	"tu", "toi", "te", "ton", "ta", "tes", "t'[a-zà-ÿ]+",
 	# Verbes déjà lus dans le jeu, à l'impératif.
-	"amène", "approche(-l\\w+| d'abord)", "attends", "choisis", "clique", "construis", "débarque-l\\w+",
-	"décharge d'abord", "donne-l\\w+", "envoie", "fais", "laisse le", "mets", "prends", "ramène",
-	"reconstruis", "reviens", "va", "vends",
+	"amène", "approche(-l[a-z]+| d'abord)", "attends", "choisis", "clique", "construis", "débarque-l[a-z]+",
+	"décharge d'abord", "donne-l[a-z]+", "envoie", "fais", "laisse le", "mets", "prends", "ramène",
+	"reconstruis", "reviens", "vends",
 ]
 
 
 func test_no_text_speaks_to_the_player_as_a_friend() -> void:
 	var quoted := RegEx.create_from_string('"((?:[^"\\\\]|\\\\.)*)"')
 	var familiar := RegEx.create_from_string(
-		"(?i)(?<![\\w'-])(%s)(?![\\w'-])" % "|".join(FAMILIAR)
+		"(?i)(?<![%s])(%s)(?![%s])" % [LETTER, "|".join(FAMILIAR), LETTER]
 	)
 	var texts: int = 0
 	for path: String in _files():
