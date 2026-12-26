@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sawhorse } from './benches.js';
 import { doorAt } from './houses.js';
 import { GROUND } from './ports.js';
 import { barrel, coil, crate, flagpole, lantern, rocks } from './props.js';
@@ -197,5 +198,6 @@ export function wreckersLight(b, style) {
     b.cylinder('planks', [0.095, 0.1, 0.85, 7], -2.05, Y + 0.1 + up, -1.7 + k, 0, 0, Math.PI / 2 + 0.03);
   }
   b.mark('stand_guard', -0.75 + 0.85, GROUND + GALLERY + 0.08, -0.35 + 0.35, 0);
-  b.route('docker', [[1.95, Y, -1.05], [1.55, Y, -0.35], [0.75, Y, -0.45]]);
+  sawhorse(b, 2.15, 0.2, Math.PI / 2);
+  b.route('docker', [[1.95, Y, -1.05], [1.4, Y, -0.8], [0.95, Y, -0.6]]);
 }
