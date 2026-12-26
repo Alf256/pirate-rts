@@ -382,7 +382,23 @@ func _straightened(
 			next -= 1
 		way.append(points[next])
 		index = next
-	return way
+	return _until_blocked(place, way)
+
+
+## S'arrête juste avant ce qu'une recherche case par case aurait manqué.
+func _until_blocked(place: Place, way: Array[Vector3]) -> Array[Vector3]:
+	var trip: HomeTrip = HomeTrip.along(way)
+	var kept: Array[Vector3] = [way[0]]
+	var reached: float = 0.0
+	for index: int in range(1, way.size()):
+		var span: float = way[index - 1].distance_to(way[index])
+		for step: int in range(1, ceili(span / 0.005)):
+			if reached + step * 0.005 > 0.1 and not _is_free(place, trip._at(reached + step * 0.005)):
+				kept.append(trip._at(maxf(reached + step * 0.005 - 0.04, reached)))
+				return kept
+		reached += span
+		kept.append(way[index])
+	return kept
 
 
 func _is_straight(place: Place, points: Array[Vector3], from: int, to: int) -> bool:
@@ -436,7 +452,7 @@ func _add_plan(scene: PackedScene, scale: float, ground: float = 0.0) -> void:
 ## Toute la case, pour ne manquer ni un piquet ni un poteau.
 func _is_cell_free(place: Place, spot: Vector3) -> bool:
 	for index: int in 9:
-		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL * 0.5 / place.scale
+		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL * 0.4 / place.scale
 		if not _is_free(place, spot + shift):
 			return false
 	return true

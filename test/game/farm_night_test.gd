@@ -5,9 +5,9 @@ extends GdUnitTestSuite
 const STEP: float = 0.25
 ## Une minute de crépuscule.
 const DUSK: int = 240
-## Un passant, comme dans `building_life_test.gd`.
+## Le corps d'un passant, sans ses bras.
 const HEIGHT: float = 2.9 * ModelScale.TOWNSFOLK
-const GIRTH: float = 0.1 * HEIGHT
+const GIRTH: float = 0.07 * HEIGHT
 
 var _map: SeaMap = CaribbeanMap.create()
 
