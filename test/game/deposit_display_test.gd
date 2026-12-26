@@ -70,7 +70,7 @@ func test_no_text_covers_the_map_around_a_selected_port() -> void:
 
 
 func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
-	var balance := Balance.new()
+	var balance: Balance = TestBalance.free_wood()
 	var field := Deposit.create(Goods.FOOD, Vector2(balance.harvest_range - 1.0, 0))
 	var map := SeaMap.open_sea()
 	map.deposits = [field]

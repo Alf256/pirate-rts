@@ -17,6 +17,7 @@ var _pirate: Ship
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
+	_balance.sawmill_cost = {}  # Le bois gardé aussi.
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE, Faction.SPANISH],
 		[AT_SEA, AT_SEA + Vector2(0, 4), Vector2(0, -1500)], 1000, SeaMap.open_sea(),

@@ -46,6 +46,7 @@ func test_the_panel_offers_to_rebuild_with_the_price() -> void:
 	_ship.hull = 0.0
 	_simulation.advance(0.1)
 	var port: Port = _simulation._state.ports_of(1)[0]
+	port.add_building(Building.SAWMILL, Vector2(-20, 0))
 	port.stockpile = {Goods.WOOD: 3}
 	panel.show_view(_simulation.view_for(1))
 	var button: ActionButton = panel.get_node("%Repair")

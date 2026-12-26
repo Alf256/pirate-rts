@@ -15,7 +15,7 @@ var _state: Match
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	_balance.storm_count = 0
 	_balance.quest_first_wait = WAIT
 	# Les quêtes maritimes ont leur propre test.
