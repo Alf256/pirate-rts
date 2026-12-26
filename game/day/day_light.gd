@@ -1,14 +1,26 @@
 class_name DayLight
 extends Node
-## Lumière de la partie selon l'heure : soleil, crépuscule, puis clair de lune. La mer,
+## Lumière de la partie selon l'heure : soleil, crépuscule orangé puis violet, clair de lune,
+## aurore rose puis dorée. La mer,
 ## les fenêtres, les lanternes et le brouillard lisent la nuit dans le réglage `night` des
 ## shaders. Le plein jour garde les réglages de match_scene.tscn.
 
 const NIGHT: StringName = &"night"
-const DUSK_SUN: Color = Color(1.0, 0.46, 0.2)
-const DUSK_SUN_HEIGHT: float = -13.0
-const DUSK_AMBIENT: Color = Color(0.62, 0.5, 0.74)
-const DUSK_SKY: Color = Color(0.36, 0.3, 0.42)
+## Soleil bas : sa hauteur, et de combien il a tourné. L'aurore vient de l'autre côté.
+const LOW_SUN_HEIGHT: float = -13.0
+const DAWN_TURN: float = 100.0
+## Chaque passage a deux teintes : près du jour, puis près de la nuit.
+const DUSK_SUNS: Array[Color] = [Color(1.0, 0.56, 0.34), Color(0.88, 0.42, 0.66)]
+const DUSK_AMBIENTS: Array[Color] = [Color(0.92, 0.62, 0.72), Color(0.74, 0.5, 0.9)]
+const DUSK_SKIES: Array[Color] = [Color(0.72, 0.38, 0.2), Color(0.32, 0.18, 0.46)]
+const DAWN_SUNS: Array[Color] = [Color(1.0, 0.76, 0.36), Color(1.0, 0.62, 0.7)]
+const DAWN_AMBIENTS: Array[Color] = [Color(1.0, 0.76, 0.6), Color(0.98, 0.68, 0.84)]
+const DAWN_SKIES: Array[Color] = [Color(0.82, 0.68, 0.42), Color(0.66, 0.38, 0.5)]
+## Clarté ajoutée quand le soleil est couché mais que le ciel luit encore.
+const TWILIGHT_GLOW: float = 0.45
+## Parts de nuit où la première teinte, puis la seconde, est pleine.
+const NEAR_DAY: float = 0.25
+const NEAR_NIGHT: float = 0.5
 const MOON: Color = Color(0.42, 0.6, 1.0)
 const MOON_ENERGY: float = 0.65
 const MOON_ANGLES: Vector3 = Vector3(-52.0, 28.0, 0.0)
@@ -34,6 +46,7 @@ var _day_sky: Color
 var _balance: Balance
 var _time: float = 0.0
 var _night: float = -1.0
+var _is_morning: bool = false
 
 
 func setup(sun: DirectionalLight3D, environment: Environment) -> void:
@@ -58,34 +71,49 @@ func _process(delta: float) -> void:
 	if _balance == null:
 		return
 	_time += delta
-	show_night(DayCycle.night_share(_balance, _time))
+	show_night(DayCycle.night_share(_balance, _time), DayCycle.is_morning(_balance, _time))
 
 
-## 0 : plein jour. 1 : pleine nuit.
-func show_night(night: float) -> void:
-	if is_equal_approx(night, _night):
+## 0 : plein jour. 1 : pleine nuit. `is_morning` : la nuit s'en va.
+func show_night(night: float, is_morning: bool = false) -> void:
+	if is_equal_approx(night, _night) and is_morning == _is_morning:
 		return
 	_night = night
+	_is_morning = is_morning
 	lamps = smoothstep(LAMPS_FROM, LAMPS_TO, night)
 	RenderingServer.global_shader_parameter_set(NIGHT, smoothstep(0.3, 1.0, night))
-	var setting: float = smoothstep(0.0, 0.5, night)
+	var setting: float = smoothstep(0.0, NEAR_NIGHT, night)
 	var rising: float = smoothstep(0.5, 1.0, night)
 	if night < 0.5:
-		_sun.light_color = _day_sun.lerp(DUSK_SUN, setting)
+		_sun.light_color = _tint(_day_sun, DAWN_SUNS if is_morning else DUSK_SUNS)
 		_sun.light_energy = _day_energy * (1.0 - smoothstep(0.3, 0.5, night))
 		_sun.rotation_degrees = Vector3(
-			lerpf(_day_angles.x, DUSK_SUN_HEIGHT, setting), _day_angles.y, _day_angles.z
+			lerpf(_day_angles.x, LOW_SUN_HEIGHT, setting),
+			_day_angles.y + (DAWN_TURN * setting if is_morning else 0.0), _day_angles.z
 		)
 	else:
 		_sun.light_color = MOON
 		_sun.light_energy = MOON_ENERGY * rising
 		_sun.rotation_degrees = MOON_ANGLES
-	_environment.ambient_light_color = _day_ambient.lerp(DUSK_AMBIENT, setting).lerp(NIGHT_AMBIENT, rising)
-	_environment.ambient_light_energy = lerpf(_day_ambient_energy, NIGHT_AMBIENT_ENERGY, rising)
-	_environment.background_color = _day_sky.lerp(DUSK_SKY, setting).lerp(NIGHT_SKY, rising)
+	_environment.ambient_light_color = _tint(
+		_day_ambient, DAWN_AMBIENTS if is_morning else DUSK_AMBIENTS
+	).lerp(NIGHT_AMBIENT, rising)
+	_environment.ambient_light_energy = lerpf(
+		_day_ambient_energy + TWILIGHT_GLOW * setting, NIGHT_AMBIENT_ENERGY, rising
+	)
+	_environment.background_color = _tint(
+		_day_sky, DAWN_SKIES if is_morning else DUSK_SKIES
+	).lerp(NIGHT_SKY, rising)
 	# Sans Vulkan, le halo changerait toutes les couleurs.
 	_environment.glow_enabled = lamps > 0.0 and _has_halo()
 	_environment.glow_intensity = HALO * lamps
+
+
+## Du plein jour à la teinte proche du jour, puis à celle proche de la nuit.
+func _tint(day: Color, tints: Array[Color]) -> Color:
+	return day.lerp(tints[0], smoothstep(0.0, NEAR_DAY, _night)).lerp(
+		tints[1], smoothstep(NEAR_DAY, NEAR_NIGHT, _night)
+	)
 
 
 func _has_halo() -> bool:

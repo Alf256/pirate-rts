@@ -81,14 +81,16 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	port.commission.payment = Cost.take(
 		state.ports_of(player_id, port.id), port.commission.price()
 	)
-	port.commission.ship_id = _send_trader(state, port).id
+	var ship: Ship = send_trader(state, port)
+	fill(ship, Goods.GOLD, port.commission.gold)
+	port.commission.ship_id = ship.id
 
 
 func tick(state: Match, delta: float) -> void:
 	for port: Port in state.ports.values():
 		_work(state, port, delta)
 	for ship: Ship in state.ships.values():
-		if ship.is_trader:
+		if ship.is_trader and not ship.is_company and not ship.is_smuggler:
 			_sail(state, ship, delta)
 
 
@@ -132,7 +134,7 @@ func _offer(state: Match, port: Port) -> void:
 	)
 	commission.gold = commission.count + state.balance.trading_post_profit[
 		port.building_level(Building.TRADING_POST) - 1
-	]
+	] + state.balance.skill_bonus(port.owner_id, &"commission_gold")
 	port.commission = commission
 	port.last_commission_goods = commission.goods
 	state.emit_event(MatchEvent.create(OFFERED, commission.to_dict()), [port.owner_id])
@@ -144,32 +146,46 @@ func _close(state: Match, port: Port) -> void:
 	port.commission_wait = state.balance.commission_delay_of(port.owner_id)
 
 
-func _send_trader(state: Match, port: Port) -> Ship:
+## Un navire marchand part du bord Europe vers ce port, la cale vide.
+static func send_trader(state: Match, port: Port) -> Ship:
 	var ship: Ship = state.add_ship(
 		port.owner_id, VoyageSystem.europe_edge_point(state, port.position.y), PI,
 		ShipClass.GALLEON
 	)
 	ship.is_trader = true
 	ship.trade_port_id = port.id
-	_fill(ship, Goods.GOLD, port.commission.gold)
 	return ship
 
 
 func _sail(state: Match, ship: Ship, delta: float) -> void:
 	var port: Port = state.ports.get(ship.trade_port_id)
 	if port != null:
-		if ship.position.distance_to(port.position) <= state.balance.port_loading_range:
+		if reaches_port(state, ship, port):
 			_trade(state, port, ship)
-		elif not ship.has_destination:
-			_head_for(ship, state.navigation.nearest_navigable(port.position))
-	elif ship.quay_time_left > TIME_MARGIN:
+	elif sails_home(state, ship, delta):
+		_reward(state, ship)
+
+
+## Fait avancer un navire marchand vers ce port. Vrai une fois à quai.
+static func reaches_port(state: Match, ship: Ship, port: Port) -> bool:
+	if ship.position.distance_to(port.position) <= state.balance.port_loading_range:
+		return true
+	if not ship.has_destination:
+		_head_for(ship, state.navigation.nearest_navigable(port.position))
+	return false
+
+
+## Finit de charger, puis repart et disparaît au bord Europe. Vrai au moment où il quitte
+## le quai.
+static func sails_home(state: Match, ship: Ship, delta: float) -> bool:
+	if ship.quay_time_left > TIME_MARGIN:
 		ship.quay_time_left -= delta
-		if ship.quay_time_left <= TIME_MARGIN:
-			_reward(state, ship)
-	elif VoyageSystem.is_at_europe_edge(state, ship):
+		return ship.quay_time_left <= TIME_MARGIN
+	if VoyageSystem.is_at_europe_edge(state, ship):
 		state.ships.erase(ship.id)
 	elif not ship.has_destination:
 		_head_for(ship, VoyageSystem.europe_edge_point(state, ship.position.y))
+	return false
 
 
 func _reward(state: Match, ship: Ship) -> void:
@@ -184,7 +200,7 @@ func _reward(state: Match, ship: Ship) -> void:
 	), [ship.owner_id])
 
 
-func _head_for(ship: Ship, place: Vector2) -> void:
+static func _head_for(ship: Ship, place: Vector2) -> void:
 	ship.has_destination = true
 	ship.destination = place
 
@@ -194,7 +210,7 @@ func _trade(state: Match, port: Port, ship: Ship) -> void:
 	var done: Commission = port.commission
 	for _load: int in done.gold:
 		port.add_goods(Goods.GOLD)
-	_fill(ship, done.goods, done.count)
+	fill(ship, done.goods, done.count)
 	ship.trade_port_id = 0
 	ship.quay_time_left = state.balance.trader_quay_time
 	ship.has_destination = false
@@ -202,7 +218,7 @@ func _trade(state: Match, port: Port, ship: Ship) -> void:
 	state.emit_event(MatchEvent.create(DELIVERED, done.to_dict()), [port.owner_id])
 
 
-func _fill(ship: Ship, goods: int, count: int) -> void:
+static func fill(ship: Ship, goods: int, count: int) -> void:
 	ship.hold.clear()
 	for _load: int in count:
 		ship.hold.append(goods)

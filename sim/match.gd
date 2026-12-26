@@ -233,6 +233,7 @@ func add_soldiers(owner_id: int, position: Vector2, weapon: int = -1) -> Soldier
 	var unit := Soldiers.new()
 	unit.id = new_id()
 	unit.owner_id = owner_id
+	unit.faction = players[owner_id].faction
 	unit.position = position
 	unit.weapon = weapon if weapon >= 0 else SoldiersWeapon.of_faction(players[owner_id].faction)[0]
 	unit.count = balance.unit_size_of(unit)
@@ -320,5 +321,8 @@ func take_events(player_id: int) -> Array[MatchEvent]:
 
 func apply_limits(player: Player) -> void:
 	var tier: Balance.Tier = balance.tier_for(player.score)
-	player.max_ships = tier.max_ships + balance.skill_bonus(player.id, &"max_ships")
+	player.max_ships = (
+		tier.max_ships + balance.starting_fleet.size()
+		+ balance.skill_bonus(player.id, &"max_ships")
+	)
 	player.max_ports = tier.max_ports

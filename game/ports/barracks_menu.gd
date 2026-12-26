@@ -3,6 +3,7 @@ extends Control
 ## Menu en cercle autour d'une caserne du joueur, ouvert par un clic sur elle : recruter,
 ## puis armer et compléter les unités à sa portée. Au centre, son nom et sa fonction. Il
 ## suit la caserne quand la carte bouge, sans jamais sortir de l'écran.
+## Un Fort ou une taverne où ce camp ne recrute pas s'ouvre aussi : il dit quoi bâtir.
 
 signal selected(port_id: int)
 signal order_given(order: Order)
@@ -13,13 +14,15 @@ const FADE_TIME: float = 0.15
 const PICK_RADIUS: float = 4.5
 ## Le cercle vise le milieu de la caserne.
 const MIDDLE: float = 3.0
-const NOBODY: String = "Aucune unité près de cette caserne"
+const NOBODY: String = "Aucune unité près de ce bâtiment"
 
 ## Hauteur de la barre du haut, que le menu ne couvre pas.
 var top: float = 0.0
 
 var _view: PlayerView
 var _port_id: int = 0
+## Fort ou taverne.
+var _building: int = Building.NONE
 
 @onready var _wheel: Control = %Wheel
 @onready var _actions: ActionRing = %Actions
@@ -33,12 +36,21 @@ func _ready() -> void:
 	_actions.order_given.connect(_on_order_given)
 
 
-## Port du joueur dont la caserne se trouve en ce point, ou 0.
+## Port du joueur dont le Fort ou la taverne se trouve en ce point, ou 0.
 static func port_at(view: PlayerView, point: Vector2) -> int:
 	for port: Port in view.own_ports():
-		if Barracks.is_in(port) and Barracks.place_of(port).distance_to(point) <= PICK_RADIUS:
+		if building_at(port, point) != Building.NONE:
 			return port.id
 	return 0
+
+
+static func building_at(port: Port, point: Vector2) -> int:
+	for index: int in port.buildings.size():
+		if Building.is_barracks(port.buildings[index]) and (
+			port.building_places[index].distance_to(point) <= PICK_RADIUS
+		):
+			return port.buildings[index]
+	return Building.NONE
 
 
 func show_view(view: PlayerView) -> void:
@@ -49,11 +61,15 @@ func show_view(view: PlayerView) -> void:
 	_refresh()
 
 
-## Port dont on ouvre la caserne, ou 0 pour fermer.
-func select(port_id: int) -> void:
-	if port_id == _port_id:
+## Port dont on ouvre le Fort ou la taverne, ou 0 pour fermer. Sans `building` : celui où
+## ce joueur recrute.
+func select(port_id: int, building: int = Building.NONE) -> void:
+	if port_id != 0 and building == Building.NONE:
+		building = Barracks.kind_for(_view.balance(), _view.player_id)
+	if port_id == _port_id and (port_id == 0 or building == _building):
 		return
 	_port_id = port_id
+	_building = building
 	visible = port_id != 0
 	_refresh()
 	if visible:
@@ -88,24 +104,37 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _view == null or click.shift_pressed:
 		return
 	var point: Variant = MapSpace.under_pointer(get_viewport().get_camera_3d(), click.position)
-	select(port_at(_view, point as Vector2) if point != null else 0)
+	var clicked: int = port_at(_view, point as Vector2) if point != null else 0
+	select(clicked, building_at(_view.ports[clicked], point as Vector2) if clicked != 0 else Building.NONE)
 
 
 func _has_barracks() -> bool:
 	return (
-		_view.ports[_port_id].owner_id == _view.player_id and Barracks.is_in(_view.ports[_port_id])
+		_view.ports[_port_id].owner_id == _view.player_id
+		and _view.ports[_port_id].has_building(_building)
 	)
+
+
+func _recruits_here() -> bool:
+	return _building == Barracks.kind_for(_view.balance(), _view.player_id)
 
 
 func _refresh() -> void:
 	if _port_id == 0 or _view == null:
 		return
 	var port: Port = _view.ports[_port_id]
-	var index: int = Barracks.index_in(port)
+	var index: int = port.buildings.find(_building)
 	var near: Array[Soldiers] = _units_near()
-	_title.text = Building.NAMES[port.buildings[index]]
+	_title.text = Building.NAMES[_building]
 	_level.text = "Niveau %d" % port.building_levels[index]
-	_effect.text = describe(_view.balance(), port.buildings[index], port.building_levels[index])
+	_effect.text = describe(
+		_view.balance(), _building, port.building_levels[index],
+		_view.players[_view.player_id].faction
+	)
+	_units.visible = _recruits_here()
+	if not _recruits_here():
+		_actions.show_actions([_elsewhere_action(port)] as Array[BarAction])
+		return
 	_units.text = "%d unité%s à portée" % [near.size(), "s" if near.size() > 1 else ""]
 	var actions: Array[BarAction] = [_recruit_action(port), _special_action(port)]
 	for weapon: int in SoldiersWeapon.of_faction(_view.players[_view.player_id].faction):
@@ -114,17 +143,35 @@ func _refresh() -> void:
 	_actions.show_actions(actions)
 
 
-## Fonction d'une caserne à ce niveau.
-static func describe(balance: Balance, building: int, level: int) -> String:
-	match building:
-		Building.MUSKETEERS_HALL:
-			return "Une recrue commence avec %d points d'expérience" % (
-				balance.musketeers_hall_experience[level - 1]
-			)
-		Building.PRESIDIO:
-			return "Les renforts arrivent %s fois plus vite" % String.num(
-				balance.presidio_refill_speed[level - 1], 1
-			).trim_suffix(".0").replace(".", ",")
+## Ce camp recrute ailleurs dans ce port, ou doit d'abord bâtir de quoi le faire.
+func _elsewhere_action(port: Port) -> BarAction:
+	var action: BarAction = _recruit_action(port)
+	action.note = "ailleurs"
+	action.refusal = (
+		"Vos soldats se recrutent dans l'autre bâtiment : %s"
+		% Building.NAMES[Barracks.kind_for(_view.balance(), _view.player_id)].to_lower()
+		if Barracks.is_in(_view.balance(), port)
+		else Barracks.advice(_view.balance(), _view.player_id)
+	)
+	return action
+
+
+## Fonction d'un Fort ou d'une taverne à ce niveau, pour ce camp.
+static func describe(balance: Balance, building: int, level: int, faction: int) -> String:
+	if building == Building.FORT:
+		var cannons: int = balance.fort_cannons[level - 1]
+		var defence: String = "%d canon%s de plus" % [cannons, "s" if cannons > 1 else ""]
+		match faction:
+			Faction.FRENCH:
+				return "%s. Une recrue commence avec %d points d'expérience" % [
+					defence, balance.fort_recruit_experience[level - 1]
+				]
+			Faction.SPANISH:
+				return "%s. Les renforts arrivent %s fois plus vite" % [
+					defence, String.num(balance.fort_refill_speed[level - 1], 1)
+						.trim_suffix(".0").replace(".", ",")
+				]
+		return defence
 	var most: int = balance.tavern_free_recruits[level - 1]
 	return "Un abordage offre une recrue%s. Un navire réparé ici aborde %d %% plus vite" % [
 		"" if most == 1 else ", %d d'avance au plus" % most,
@@ -158,7 +205,7 @@ func _recruit_action(port: Port) -> BarAction:
 	elif count >= most:
 		action.note = "%d/%d" % [count, most]
 		action.refusal = SoldiersSystem.full_text(balance, _view.player_id)
-	elif Barracks.is_recruit_free(player, port):
+	elif Barracks.is_recruit_free(balance, player, port):
 		action.note = "gratuit" if player.free_recruits == 1 else "%d gratuits" % player.free_recruits
 	else:
 		action.ask_price(balance.soldiers_cost, _view)
@@ -181,7 +228,7 @@ func _special_action(port: Port) -> BarAction:
 	if not Barracks.trains_special(balance, port):
 		var level: int = balance.special_unit_level_of(_view.player_id)
 		action.note = "niveau %d" % level
-		action.refusal = "Améliorez cette caserne au niveau %d" % level
+		action.refusal = "Améliorez ce bâtiment au niveau %d" % level
 	elif port.is_recruiting():
 		_await_porters(action)
 	elif count >= most:
@@ -232,12 +279,17 @@ func _on_order_given(order: Order) -> void:
 			order_given.emit(WeaponSystem.equip_order(unit.id, weapon))
 
 
+func _place_on_map() -> Vector2:
+	var port: Port = _view.ports[_port_id]
+	return port.building_places[port.buildings.find(_building)]
+
+
 func _place() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null or _view == null or _port_id == 0:
 		return
 	var barracks: Vector2 = camera.unproject_position(
-		MapSpace.to_scene(Barracks.place_of(_view.ports[_port_id])) + Vector3.UP * MIDDLE
+		MapSpace.to_scene(_place_on_map()) + Vector3.UP * MIDDLE
 	)
 	var free := Rect2(Vector2(0.0, top), size - Vector2(0.0, top)).grow(-MARGIN)
 	var half: Vector2 = _wheel.get_combined_minimum_size() / 2.0

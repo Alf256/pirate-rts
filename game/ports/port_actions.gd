@@ -25,13 +25,13 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.FUR_HOUSE: &"upgrade_fur_house",
 	Building.MISSION: &"upgrade_mission",
 	Building.TAVERN: &"upgrade_tavern",
-	Building.MUSKETEERS_HALL: &"upgrade_musketeers_hall",
-	Building.PRESIDIO: &"upgrade_presidio",
+	Building.FORT: &"upgrade_fort",
 	Building.TRADING_POST: &"upgrade_trading_post",
 	Building.ROYAL_ARSENAL: &"upgrade_royal_arsenal",
 	Building.MINT: &"upgrade_mint",
 	Building.WRECKERS_LIGHT: &"upgrade_wreckers_light",
 	Building.LIGHTHOUSE: &"upgrade_lighthouse",
+	Building.SMUGGLERS_POST: &"upgrade_smugglers_post",
 }
 ## Un bouton par bâtiment abîmé, à la place de son amélioration.
 const REPAIRS: Dictionary[int, StringName] = {
@@ -44,13 +44,13 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.FUR_HOUSE: &"repair_fur_house",
 	Building.MISSION: &"repair_mission",
 	Building.TAVERN: &"repair_tavern",
-	Building.MUSKETEERS_HALL: &"repair_musketeers_hall",
-	Building.PRESIDIO: &"repair_presidio",
+	Building.FORT: &"repair_fort",
 	Building.TRADING_POST: &"repair_trading_post",
 	Building.ROYAL_ARSENAL: &"repair_royal_arsenal",
 	Building.MINT: &"repair_mint",
 	Building.WRECKERS_LIGHT: &"repair_wreckers_light",
 	Building.LIGHTHOUSE: &"repair_lighthouse",
+	Building.SMUGGLERS_POST: &"repair_smugglers_post",
 	Building.SAWMILL: &"repair_sawmill",
 }
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
@@ -63,10 +63,9 @@ const OPENINGS: Dictionary[int, StringName] = {
 }
 ## Noms trop longs pour un bouton : son infobulle les donne en entier.
 const SHORT_NAMES: Dictionary[int, String] = {
-	Building.MUSKETEERS_HALL: "Caserne",
-	Building.PRESIDIO: "Caserne",
 	Building.FUR_HOUSE: "Fourrures",
 	Building.TRADING_POST: "Comptoir",
+	Building.SMUGGLERS_POST: "Comptoir",
 	Building.ROYAL_ARSENAL: "Arsenal",
 	Building.MINT: "Monnaies",
 	Building.WRECKERS_LIGHT: "Phare",
@@ -150,14 +149,14 @@ func _refresh() -> void:
 		_upgrade_action(port, Building.NONE, port.position, port.level),
 	]
 	var upgrades: Array[BarAction] = []
-	var offered: Array[int] = Building.of_faction(_view.players[port.owner_id].faction)
+	var offered: Array[int] = Building.of_player(
+		_view.balance(), port.owner_id, _view.players[port.owner_id].faction
+	)
 	for building: int in port.buildings:
-		# Un port pris garde le bâtiment unique, la caserne et le phare de l'autre camp.
+		# Un port pris garde le bâtiment unique, la taverne et le phare de l'autre camp.
 		if Building.is_lighthouse(building):
 			offered.erase(Building.LIGHTHOUSE)
 			offered.erase(Building.WRECKERS_LIGHT)
-		if Building.is_barracks(building):
-			offered.erase(Building.BARRACKS.get(_view.players[port.owner_id].faction))
 		if building not in offered:
 			offered.append(building)
 	for building: int in offered:
@@ -428,8 +427,14 @@ func _describe_level(building: int, level: int) -> String:
 			)
 		Building.LIGHTHOUSE:
 			return _describe_light(level)
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
-			return BarracksMenu.describe(_balance, building, level)
+		Building.SMUGGLERS_POST:
+			if not Building.is_unlocked(_view.balance(), _view.player_id, building):
+				return "Sans effet : il faut la compétence « Comptoir pirate »"
+			return "Un contrebandier paie %d or et %d points par cargaison volée" % [
+				_balance.smugglers_gold[level - 1], _balance.smuggled_points,
+			]
+		Building.FORT, Building.TAVERN:
+			return BarracksMenu.describe(_balance, building, level, _faction())
 	return "%d places par ressource, %d charrettes de chantier, tirs à %s dégâts" % [
 		_balance.stockpile_limit(level) + _balance.skill_bonus(_view.player_id, &"stockpile"),
 		_balance.site_carts[level - 1] + _balance.skill_bonus(_view.player_id, &"site_carts"),
@@ -491,14 +496,19 @@ func _describe_effect(building: int) -> String:
 			"Comptoir commercial : la métropole y commande vos ressources"
 			+ "\nSon navire vient les chercher contre de l'or"
 		)
+	if building == Building.SMUGGLERS_POST:
+		return "Comptoir pirate : garde les épices, fourrures et rhum pris à l'abordage\n%s" % (
+			_describe_level(building, 1)
+		)
 	if building == Building.LIGHTHOUSE:
 		return "Phare : à bâtir au bord de l'eau, à %d unités du port au plus\n%s" % [
 			roundi(_balance.building_reach(building)), _describe_light(1)
 		]
 	if Building.is_barracks(building):
-		return "%s : recrute, arme et complète vos soldats\n%s" % [
-			Building.NAMES[building], BarracksMenu.describe(_balance, building, 1)
-		]
+		var effect: String = BarracksMenu.describe(_balance, building, 1, _faction())
+		if building != Building.BARRACKS[_faction()]:
+			return "%s : %s" % [Building.NAMES[building], effect.to_lower()]
+		return "%s : recrute, arme et complète vos soldats\n%s" % [Building.NAMES[building], effect]
 	match building:
 		Building.WAREHOUSE:
 			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[0]
@@ -516,6 +526,10 @@ func _describe_effect(building: int) -> String:
 				Countdown.text(_balance.building_time_of(_view.player_id, building)),
 			]
 	return "Un canon de plus contre les navires et les soldats"
+
+
+func _faction() -> int:
+	return _view.players[_view.player_id].faction
 
 
 func _describe(port: Port, ship_action: BarAction) -> String:

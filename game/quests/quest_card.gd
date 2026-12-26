@@ -41,7 +41,7 @@ func show_quest(quest: Quest, view: PlayerView) -> void:
 	_title.text = kind.title
 	_story.text = "« %s »" % kind.story
 	_goal.text = QuestText.goal(quest, kind, view.players[view.player_id].faction)
-	_reward.text = QuestText.reward(kind)
+	_reward.text = QuestText.reward(kind, view.balance().quest_points)
 	_origin.text = "En cours : %d sur %d" % [quest.progress, quest.count] if (
 		quest.is_accepted
 	) else "Un voyageur débarque au port"

@@ -9,6 +9,8 @@ class Sample:
 	var time: float
 	var position: Vector2
 	var heading: float
+	## Part de la mise à l'eau, 1 pour un navire à flot.
+	var launch: float = 1.0
 
 
 ## De l'eau au bout des mâts, dans le jeu.
@@ -18,6 +20,10 @@ const ROLL: float = 0.055
 const PITCH: float = 0.035
 const HEAVE: float = 0.08
 const BEAT: float = 1.5
+## Il pique du nez en glissant de sa cale, puis tangue de moins en moins.
+const LAUNCH_DIVE: float = 0.16
+const LAUNCH_SWING: float = 0.15
+const LAUNCH_SWINGS: float = 2.5
 ## Sens du fanion de l'explorateur au repos, par rapport à la proue.
 const FLAG_REST: float = PI
 ## Dans une tempête à pleine force : amplitude et vitesse du balancement, par rapport au calme.
@@ -46,6 +52,8 @@ var _crew: ShipCrew
 var _captain: ShipCaptain
 var _pennant: FlagshipPennant
 var _carcass: Carcass
+var _launch: float = 1.0
+var _launch_height: float = 0.0
 var _shown_time: float = 0.0
 ## Avancée du balancement. Le départ au hasard évite que deux navires se balancent ensemble.
 var _swing: float = randf() * TAU
@@ -233,7 +241,10 @@ func show_rescue(ship: Ship) -> void:
 	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
 	_rescue_label.offset.y = RAFT_LABEL_DROP if ship.is_raft else 0.0
 	if ship.is_trader:
-		_rescue_label.text = "Navire marchand"
+		_rescue_label.text = (
+			"Navire de la Compagnie" if ship.is_company
+			else "Contrebandier" if ship.is_smuggler else "Navire marchand"
+		)
 	if is_neutral:
 		_rescue_label.text = Neutral.NAMES[ship.owner_id]
 	if ship.is_raft:
@@ -269,6 +280,9 @@ func add_sample(time: float, ship: Ship) -> void:
 	sample.time = time
 	sample.position = ship.position
 	sample.heading = ship.heading
+	if ship.launching != null:
+		sample.launch = ship.launching.share
+		_launch_height = ship.launching.height
 	_samples.append(sample)
 
 
@@ -282,6 +296,7 @@ func show_at(time: float) -> void:
 	var from: Sample = _samples[0]
 	if _samples.size() == 1 or time <= from.time:
 		_speed = 0.0
+		_launch = from.launch
 		_command(elapsed, 0.0)
 		_show(from.position, from.heading)
 		_wake.follow(0.0, 0.0, elapsed)
@@ -291,8 +306,9 @@ func show_at(time: float) -> void:
 	_speed = from.position.distance_to(to.position) / span
 	var turning: float = angle_difference(from.heading, to.heading) / span
 	_command(elapsed, turning)
-	_wake.follow(_speed, turning, elapsed)
 	var weight: float = inverse_lerp(from.time, to.time, time)
+	_launch = lerpf(from.launch, to.launch, weight)
+	_wake.follow(_speed if is_afloat() else 0.0, turning, elapsed)
 	_show(from.position.lerp(to.position, weight), lerp_angle(from.heading, to.heading, weight))
 
 
@@ -314,7 +330,9 @@ func _command(elapsed: float, turning: float) -> void:
 
 
 func _show(map_position: Vector2, heading: float) -> void:
-	position = MapSpace.to_scene(map_position)
+	position = MapSpace.to_scene(map_position) + Vector3.UP * _launch_height * (
+		1.0 - smoothstep(Launching.RELEASED, Launching.AFLOAT, _launch)
+	)
 	rotation.y = MapSpace.to_yaw(heading)
 	_turn_explorer_flag(map_position, heading)
 	_rock()
@@ -333,3 +351,22 @@ func _rock() -> void:
 	var force: float = lerpf(1.0, GALE_SWING, _gale)
 	_model.rotation = Vector3(sin(_swing * 0.8) * ROLL, 0.0, sin(_swing) * PITCH) * force
 	_model.position.y = sin(_swing + 0.9) * HEAVE * force
+	if _launch < 1.0:
+		# La houle ne le berce qu'une fois à flot.
+		var calm: float = smoothstep(Launching.AFLOAT, 1.0, _launch)
+		_model.rotation *= calm
+		_model.position.y *= calm
+		_model.rotation.z += _launch_pitch()
+
+
+## Vrai dès que la coque porte sur l'eau.
+func is_afloat() -> bool:
+	return _launch >= Launching.AFLOAT
+
+
+func _launch_pitch() -> float:
+	if not is_afloat():
+		var way: float = inverse_lerp(Launching.RELEASED, Launching.AFLOAT, _launch)
+		return -LAUNCH_DIVE * sin(clampf(way, 0.0, 1.0) * PI)
+	var after: float = inverse_lerp(Launching.AFLOAT, 1.0, _launch)
+	return LAUNCH_SWING * sin(after * LAUNCH_SWINGS * TAU) * (1.0 - after)

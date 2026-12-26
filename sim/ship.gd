@@ -83,6 +83,8 @@ var repair_credit: float = 0.0
 ## arrivée dans un port allié : ni tiré, ni abordé, et il ne tire pas. Visible par tous.
 var is_rescue: bool = false
 var is_protected: bool = false
+## Mise à l'eau en cours, ou null.
+var launching: Launching
 ## Navire amiral : le premier de son joueur, et le seul qui devient un radeau au lieu de
 ## disparaître. Visibles par tous.
 var is_flagship: bool = false
@@ -90,6 +92,12 @@ var is_raft: bool = false
 ## Navire marchand : la métropole l'envoie chercher une commande. Son propriétaire ne le
 ## commande pas et ne le compte pas dans sa flotte. Visible par tous.
 var is_trader: bool = false
+## Navire marchand de la Compagnie des Indes : voir `CompanySystem`. Connu de son propriétaire
+## seul, car il trahit sa spécialité.
+var is_company: bool = false
+## Navire qui commerce avec un comptoir pirate : voir `SmugglerSystem`. Connu de son
+## propriétaire seul, pour la même raison.
+var is_smuggler: bool = false
 ## Port où il apporte son or, ou 0 sur le chemin du retour, et temps qu'il passe encore à
 ## quai. Connus de l'hôte seul.
 var trade_port_id: int = 0
@@ -147,9 +155,9 @@ func stop_charging() -> void:
 	long_charge = NOT_CHARGING
 
 
-## Ni cible, ni tireur : un secours protégé ou un radeau.
+## Ni cible, ni tireur : un secours protégé, un radeau ou un navire sur sa cale.
 func is_out_of_combat() -> bool:
-	return is_protected or is_raft
+	return is_protected or is_raft or launching != null
 
 
 func is_ability_active() -> bool:
@@ -176,6 +184,8 @@ func damage_taken(balance: Balance, damage: float) -> float:
 
 ## Le tir qui vide la coque désigne son auteur. 0 : un port, qui n'y gagne rien.
 func take_shot(balance: Balance, damage: float, shooter_id: int) -> void:
+	if launching != null:
+		return
 	var was_afloat: bool = hull > 0.0
 	hull -= damage_taken(balance, damage)
 	if was_afloat and hull <= 0.0:
@@ -245,9 +255,13 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["boats_out"] = boats_out
 		data["boats_target_id"] = boats_target_id
 		data["boats_share"] = boats_share
+	if launching != null:
+		data["launching"] = launching.to_dict()
 	if flensing != null:
 		data["flensing"] = flensing.to_dict()
 	if for_owner:
+		data["is_company"] = is_company
+		data["is_smuggler"] = is_smuggler
 		data["experience"] = experience
 		data["rebuild_progress"] = rebuild_progress
 		data["is_rebuild_paid"] = is_rebuild_paid
@@ -297,6 +311,8 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.boats_out = data.get("boats_out", 0)
 	ship.boats_target_id = data.get("boats_target_id", 0)
 	ship.boats_share = data.get("boats_share", 0.0)
+	if data.has("launching"):
+		ship.launching = Launching.from_dict(data["launching"] as Dictionary)
 	if data.has("flensing"):
 		ship.flensing = Flensing.from_dict(data["flensing"] as Dictionary)
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)
@@ -318,6 +334,8 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.is_flagship = data["is_flagship"]
 	ship.is_raft = data["is_raft"]
 	ship.is_trader = data["is_trader"]
+	ship.is_company = data.get("is_company", false)
+	ship.is_smuggler = data.get("is_smuggler", false)
 	ship.rebuild_progress = data.get("rebuild_progress", 0.0)
 	ship.is_rebuild_paid = data.get("is_rebuild_paid", false)
 	ship.has_destination = data.has("destination")

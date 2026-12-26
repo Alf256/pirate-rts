@@ -145,7 +145,7 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 static func _reach(state: Match, soldiers: Soldiers, foe: Foe) -> float:
 	var reach: float = state.balance.soldiers_range_of(soldiers)
 	if foe.kind == Kind.BUILDING and SoldiersWeapon.is_melee(soldiers.weapon):
-		reach += state.balance.building_radius
+		reach += state.ports[foe.id].radius_at(state.balance, foe.position)
 	return reach
 
 
@@ -343,7 +343,7 @@ func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
 static func _announce_loss(state: Match, unit: Soldiers, count: int) -> void:
 	state.emit_event(MatchEvent.create(LOST, {
 		"owner_id": unit.owner_id,
-		"faction": state.players[unit.owner_id].faction,
+		"faction": unit.faction,
 		"position": unit.position,
 		"count": count,
 		"weapon": unit.weapon,
@@ -380,7 +380,7 @@ func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
 	if _barracks_near(state, soldiers) == null and (
 		_way_to_barracks(state, soldiers) == LandNavigation.NOWHERE
 	):
-		return "Aucune de vos casernes n'est accessible à pied"
+		return "Aucun de vos lieux de recrutement n'est accessible à pied"
 	return ""
 
 
@@ -425,11 +425,13 @@ func _barracks_near(state: Match, soldiers: Soldiers) -> Port:
 
 ## Devant la caserne la plus proche où l'on va à pied, ou `NOWHERE`.
 func _way_to_barracks(state: Match, soldiers: Soldiers) -> Vector2:
-	var ports: Array[Port] = state.ports_of(soldiers.owner_id).filter(Barracks.is_in)
+	var ports: Array[Port] = state.ports_of(soldiers.owner_id).filter(
+		func(port: Port) -> bool: return Barracks.is_in(state.balance, port)
+	)
 	ports.sort_custom(func(a: Port, b: Port) -> bool:
 		return (
-			Barracks.place_of(a).distance_squared_to(soldiers.position)
-			< Barracks.place_of(b).distance_squared_to(soldiers.position)
+			Barracks.place_of(state.balance, a).distance_squared_to(soldiers.position)
+			< Barracks.place_of(state.balance, b).distance_squared_to(soldiers.position)
 		)
 	)
 	for port: Port in ports:

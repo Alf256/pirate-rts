@@ -42,7 +42,8 @@ func play() -> void:
 			_build(_view())
 	_open_deposits()
 	for ship: Ship in view.own_ships():
-		if ship.is_protected or ship.founding_site_id != 0:
+		# Sur sa cale, un navire neuf n'obéit pas encore.
+		if ship.is_protected or ship.founding_site_id != 0 or ship.launching != null:
 			continue
 		if ship.is_raft:
 			_play_raft(ship)

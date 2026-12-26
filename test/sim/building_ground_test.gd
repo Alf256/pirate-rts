@@ -55,11 +55,11 @@ func test_the_sea_the_port_and_faraway_places_are_refused() -> void:
 	assert_str(_refusal(_everything, Building.TOWER, _port - seaward * 60.0)).contains("trop loin")
 
 
-func test_a_shipyard_needs_the_shore() -> void:
+func test_a_lighthouse_needs_the_shore() -> void:
 	var inland: int = 0
 	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
 		if _refusal(_everything, Building.TOWER, place).is_empty():
-			inland += int(not _refusal(_everything, Building.SHIPYARD, place).is_empty())
+			inland += int(not _refusal(_everything, Building.LIGHTHOUSE, place).is_empty())
 	assert_int(inland).is_greater(0)
 
 
@@ -70,7 +70,7 @@ func _refusal(felled: Dictionary[int, bool], building: int, place: Vector2) -> S
 func _wooded_place() -> Vector2:
 	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
 		if (
-			BuildingGround.trees_on(_balance, _map, _nothing, place).size() > 1
+			BuildingGround.trees_on(_balance, _map, _nothing, Building.TOWER, place).size() > 1
 			and _refusal(_everything, Building.TOWER, place).is_empty()
 		):
 			return place

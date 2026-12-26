@@ -12,6 +12,8 @@ const SENT: StringName = &"rescue_sent"
 static func combat_rejection(state: Match, order: Order) -> String:
 	if state.ships[order.target_id].is_raft:
 		return "Un radeau ne peut pas être attaqué"
+	if state.ships[order.target_id].launching != null:
+		return "Ce navire n'est pas encore à l'eau"
 	if state.ships[order.target_id].is_protected:
 		return "Ce navire de secours est protégé jusqu'à son port"
 	return firing_rejection(state, order)

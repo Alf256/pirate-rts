@@ -19,7 +19,6 @@ static func create_all() -> Array[GameSystem]:
 		# Après les routes, que les charrettes suivent.
 		WorksiteSystem.new(),
 		ExploitationSystem.new(),
-		DriftwoodSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
 		AbilitySystem.new(),
@@ -37,11 +36,14 @@ static func create_all() -> Array[GameSystem]:
 		# Après l'huile déchargée : elle peut servir aussitôt.
 		LightSystem.new(),
 		TradingPostSystem.new(),
+		CompanySystem.new(),
+		SmugglerSystem.new(),
 		# Après ce qui fait avancer une quête : ateliers et chasse à la baleine.
 		QuestSystem.new(),
 		StormSystem.new(),
 		WindSystem.new(),
 		MovementSystem.new(),
+		LaunchSystem.new(),
 		# Après tous les déplacements : écarte les coques qui se touchent.
 		CollisionSystem.new(),
 		WakeSystem.new(),
@@ -60,6 +62,7 @@ static func create_all() -> Array[GameSystem]:
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.
 		SoldiersSystem.new(),
+		DesertersSystem.new(),
 		# Après la marche et les combats à terre.
 		PortCaptureSystem.new(),
 		# Après les naufrages et les départs, qui libèrent un emplacement réservé.

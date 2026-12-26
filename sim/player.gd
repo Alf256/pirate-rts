@@ -21,15 +21,18 @@ var skills: Array[StringName] = []
 var quests: Array[Quest] = []
 
 # Reste chez l'hôte :
-## Secondes avant la prochaine quête, par `QuestKind.Origin`, et combien de fois chaque
-## sorte de quête a été finie.
-var quest_waits: Dictionary[int, float] = {}
+## Heure de la prochaine quête, par `QuestKind.Origin`, et combien de fois chaque sorte de
+## quête a été finie.
+var quest_times: Dictionary[int, float] = {}
 var quests_done: Dictionary[StringName, int] = {}
+## Secondes avant le prochain navire de la Compagnie des Indes.
+var company_wait: float = 0.0
+## Secondes avant le prochain contrebandier, puis avant les prochains déserteurs.
+var smuggler_wait: float = 0.0
+var deserters_wait: float = 0.0
 ## Dernière attaque à terre dont il a été prévenu.
 var alert_time: float = -INF
 var alert_position: Vector2
-## Secondes déjà passées à chercher le prochain bois flotté.
-var driftwood_search: float = 0.0
 
 
 func has_quest_from(origin: QuestKind.Origin, balance: Balance) -> bool:
@@ -62,7 +65,7 @@ func hide_secrets(balance: Balance) -> void:
 	skill_points = 0
 	skills = []
 	quests = []
-	max_ships = balance.tier_for(score).max_ships
+	max_ships = balance.tier_for(score).max_ships + balance.starting_fleet.size()
 
 
 static func from_dict(data: Dictionary) -> Player:

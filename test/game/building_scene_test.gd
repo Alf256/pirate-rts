@@ -93,13 +93,29 @@ func test_every_faction_has_its_own_buildings() -> void:
 		assert_int(scenes.count(scene)).is_equal(1)
 
 
+## Chaque niveau du Fort montre autant de canons que la règle en donne.
+func test_a_fort_shows_as_many_guns_as_it_fires() -> void:
+	var balance := Balance.new()
+	for faction: int in FactionModels.PORTS:
+		var parts: Array[PackedScene] = [FactionModels.building_scene(Building.FORT, faction)]
+		var guns: int = 0
+		for level: int in range(1, Balance.MAX_LEVEL + 1):
+			if level > 1:
+				parts.append(FactionModels.upgrade_scene(Building.FORT, level, faction))
+			var model: Node3D = auto_free(parts[level - 1].instantiate())
+			guns += model.find_children("gun*", "Node3D", true, false).size()
+			assert_int(guns).override_failure_message(
+				"camp %d, niveau %d" % [faction, level]
+			).is_equal(balance.fort_cannons[level - 1])
+
+
 ## L'effet se lit avant de payer.
 func test_a_building_shows_its_front_wherever_the_shore_is() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	for port: Vector2 in map.start_ports:
 		for building: int in Building.NAMES:
-			if building == Building.SHIPYARD:
-				continue  # Sa cale regarde l'eau.
+			if PortExtension.is_extension(building):
+				continue  # Une extension est tournée comme son port.
 			var yaw: float = PortDisplay.building_yaw(map, building, port + PLACE)
 			var front: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, yaw)
 			var to_camera := Vector3(MatchCamera.OFFSET.x, 0.0, MatchCamera.OFFSET.z).normalized()
@@ -119,7 +135,7 @@ func test_the_tavern_tells_both_its_effects() -> void:
 	assert_str(
 		actions.button_for(BuildingSystem.ORDERS[Building.TAVERN]).tooltip_text
 	).contains("recrute").contains("offre une recrue").contains("aborde 25 % plus vite")
-	assert_str(BarracksMenu.describe(state.balance, Building.TAVERN, 3)).contains(
+	assert_str(BarracksMenu.describe(state.balance, Building.TAVERN, 3, Faction.PIRATE)).contains(
 		"3 d'avance"
 	).contains("55 %")
 

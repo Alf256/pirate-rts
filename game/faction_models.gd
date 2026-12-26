@@ -78,11 +78,15 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_trading_post_spanish.glb"),
 		Faction.PIRATE: preload("res://assets/models/building_trading_post_pirate.glb"),
 	},
-	Building.MUSKETEERS_HALL: {
-		Faction.FRENCH: preload("res://assets/models/building_musketeers_hall_french.glb"),
+	# Celui du comptoir commercial, que les pirates ne bâtissent pas.
+	Building.SMUGGLERS_POST: {
+		Faction.PIRATE: preload("res://assets/models/building_trading_post_pirate.glb"),
 	},
-	Building.PRESIDIO: {
-		Faction.SPANISH: preload("res://assets/models/building_presidio_spanish.glb"),
+	Building.FORT: {
+		Faction.ENGLISH: preload("res://assets/models/building_fort_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_fort_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_fort_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_fort_pirate.glb"),
 	},
 }
 ## Chantiers des mêmes bâtiments. `ConstructionStage` choisit les couches à montrer.
@@ -145,6 +149,9 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 	Building.MINT: {
 		Faction.SPANISH: preload("res://assets/models/site_mint_spanish.glb"),
 	},
+	Building.SMUGGLERS_POST: {
+		Faction.PIRATE: preload("res://assets/models/site_trading_post_pirate.glb"),
+	},
 	Building.WRECKERS_LIGHT: {
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 	},
@@ -155,11 +162,11 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 		# Un phare pris par des pirates devient le leur.
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 	},
-	Building.MUSKETEERS_HALL: {
-		Faction.FRENCH: preload("res://assets/models/site_musketeers_hall_french.glb"),
-	},
-	Building.PRESIDIO: {
-		Faction.SPANISH: preload("res://assets/models/site_presidio_spanish.glb"),
+	Building.FORT: {
+		Faction.ENGLISH: preload("res://assets/models/site_fort_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_fort_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_fort_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_fort_pirate.glb"),
 	},
 }
 ## La scierie bâtie, puis son chantier, par couches comme les bâtiments.
@@ -239,7 +246,7 @@ const UNIQUE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_landmark_4.glb"),
 	preload("res://assets/models/upgrade_landmark_5.glb"),
 ]
-## Les mêmes pour les trois casernes et la taverne, où les pirates recrutent.
+## Les mêmes pour le Fort et la taverne.
 const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_2.glb"),
 	preload("res://assets/models/upgrade_barracks_3.glb"),
@@ -247,7 +254,7 @@ const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_5.glb"),
 ]
 ## Détails ajoutés au modèle, du niveau 2 au dernier. `Building.NONE` : le port. Une scierie
-## change plutôt de logis (`FarmhouseModels`).
+## change plutôt de logis (`FarmhouseModels`). Un modèle pour tous les camps, ou un par camp.
 const UPGRADES: Dictionary[int, Array] = {
 	Building.DISTILLERY: REFINERY_UPGRADES,
 	Building.CLOTH_WORKSHOP: REFINERY_UPGRADES,
@@ -259,17 +266,33 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.ROYAL_ARSENAL: UNIQUE_UPGRADES,
 	Building.MINT: UNIQUE_UPGRADES,
 	Building.WRECKERS_LIGHT: UNIQUE_UPGRADES,
+	Building.SMUGGLERS_POST: UNIQUE_UPGRADES,
 	Building.LIGHTHOUSE: UNIQUE_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),
-		preload("res://assets/models/upgrade_warehouse_4.glb"),
-		preload("res://assets/models/upgrade_warehouse_5.glb"),
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_warehouse_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_warehouse_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_warehouse_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_warehouse_4_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_warehouse_5_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_warehouse_5_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_warehouse_5_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_warehouse_5_pirate.glb"),
+		},
 	],
 	Building.SHIPYARD: [
 		preload("res://assets/models/upgrade_shipyard_2.glb"),
 		preload("res://assets/models/upgrade_shipyard_3.glb"),
-		preload("res://assets/models/upgrade_shipyard_4.glb"),
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_shipyard_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_shipyard_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_shipyard_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_shipyard_4_pirate.glb"),
+		},
 		preload("res://assets/models/upgrade_shipyard_5.glb"),
 	],
 	Building.TOWER: [
@@ -278,12 +301,41 @@ const UPGRADES: Dictionary[int, Array] = {
 		preload("res://assets/models/upgrade_tower_4.glb"),
 		preload("res://assets/models/upgrade_tower_5.glb"),
 	],
-	Building.MUSKETEERS_HALL: BARRACKS_UPGRADES,
-	Building.PRESIDIO: BARRACKS_UPGRADES,
+	Building.FORT: [
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_fort_2_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_fort_2_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_fort_2_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_fort_2_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_fort_3_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_fort_3_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_fort_3_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_fort_3_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_fort_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_fort_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_fort_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_fort_4_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_fort_5_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_fort_5_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_fort_5_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_fort_5_pirate.glb"),
+		},
+	],
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
 		preload("res://assets/models/upgrade_port_3.glb"),
-		preload("res://assets/models/upgrade_port_4.glb"),
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_port_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_port_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_port_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_port_4_pirate.glb"),
+		},
 		preload("res://assets/models/upgrade_port_5.glb"),
 	],
 }
@@ -325,6 +377,12 @@ static func building_scene(building: int, faction: int) -> PackedScene:
 
 static func building_site_scene(building: int, faction: int) -> PackedScene:
 	return BUILDING_SITES[building][faction]
+
+
+## Détail ajouté à ce bâtiment quand il atteint ce niveau.
+static func upgrade_scene(building: int, level: int, faction: int) -> PackedScene:
+	var detail: Variant = UPGRADES[building][level - 2]
+	return detail[faction] if detail is Dictionary else detail
 
 
 static func soldiers_scene(faction: int, weapon: int) -> PackedScene:

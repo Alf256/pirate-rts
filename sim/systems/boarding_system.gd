@@ -32,10 +32,17 @@ static func is_spared_by(state: Match, player_id: int, target: Ship) -> bool:
 	return false
 
 
-## Vrai si ce navire peut aborder : tout navire pirate, ou un baleinier qui a une baleinière
-## prête. Le client s'en sert aussi.
+## Vrai si ce navire peut aborder : tout navire pirate ou muni d'une lettre de marque, ou un
+## baleinier qui a une baleinière prête. Le client s'en sert aussi.
 static func can_board(balance: Balance, ship: Ship, faction: int) -> bool:
-	return not Faction.is_merchant(faction) or sends_boats(balance, ship)
+	return (
+		not Faction.is_merchant(faction) or has_letter_of_marque(balance, ship.owner_id)
+		or sends_boats(balance, ship)
+	)
+
+
+static func has_letter_of_marque(balance: Balance, player_id: int) -> bool:
+	return balance.skill_bonus(player_id, &"letter_of_marque") > 0
 
 
 static func sends_boats(balance: Balance, ship: Ship) -> bool:
@@ -95,7 +102,7 @@ func _why_not(state: Match, order: Order) -> String:
 				if state.ships[ship_id].flensing != null
 				else "Il faut une baleinière en état pour aborder"
 			)
-	return "Seuls les pirates et les baleiniers peuvent aborder"
+	return "Seuls les pirates, les corsaires et les baleiniers peuvent aborder"
 
 
 ## Les navires du groupe qui ne peuvent pas aborder gardent leur ordre en cours.
@@ -188,9 +195,13 @@ func _work_boats(
 func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	var points: int = (
 		state.balance.boarding_points + state.balance.skill_bonus(ship.owner_id, &"points")
+		+ state.balance.skill_bonus(ship.owner_id, &"boarding_points")
 	)
 	if target.has_cargo:
-		points += state.balance.stolen_cargo_points * target.hold.size()
+		points += target.hold.size() * (
+			state.balance.stolen_cargo_points
+			+ state.balance.skill_bonus(ship.owner_id, &"stolen_cargo_points")
+		)
 	if target.is_rescue:
 		points = 0
 	ship.gain_experience(state.balance)
@@ -199,9 +210,12 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	ship.crew_rest = 0
 	target.crew_rest = 0
 	target.flensing = null
+	SmugglerSystem.stash(state, ship.owner_id, target.hold)
 	target.cargo = Goods.NONE
 	target.boarding_progress = 0.0
 	target.is_trader = false
+	target.is_company = false
+	target.is_smuggler = false
 	ConvoySystem.lose(state, target, ship.owner_id)
 	target.cancel_orders()
 	target.stop_charging()

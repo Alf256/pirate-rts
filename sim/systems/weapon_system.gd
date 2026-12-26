@@ -36,7 +36,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if soldiers.weapon == weapon:
 		return "Ces soldats portent déjà cette arme"
 	if Barracks.port_near(state.balance, soldiers, state.ports_of(player_id)) == null:
-		return "Ces soldats doivent être près d'une de vos casernes"
+		return "Ces soldats doivent être près d'un de vos lieux de recrutement"
 	return ""
 
 

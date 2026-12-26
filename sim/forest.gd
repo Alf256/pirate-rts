@@ -14,15 +14,18 @@ const PLANT_SCALE: float = 1.55
 ## Laissé libre au départ : juste la place du port, puis du gisement. Le joueur
 ## abat le reste.
 const PORT_CLEARING: float = 7.0
+const QUAY_CLEARING: float = 6.0
 const DEPOSIT_CLEARING: float = 7.5
 const FIELD_CLEARING: float = 11.0
 ## Autour de la cour d'une exploitation.
 const YARD_ROOM: float = 0.6
-## Aucun arbre ne cache un champ à la caméra : demi-largeur et demi-profondeur du champ,
+## Aucun arbre ne cache un champ ni la place d'un Fort à la caméra : demi-largeur et demi-profondeur du champ,
 ## hauteur d'un grand arbre, et distance où il ne gêne plus.
 const FIELD_ROOM: float = 9.0
 const TREE_HEIGHT: float = 10.0
 const FIELD_SIGHT: float = 45.0
+## D'un Fort, il suffit de voir les murs.
+const FORT_WALLS: float = 3.0
 const FIELDS: Array[int] = [Goods.FOOD, Goods.SPICES]
 ## Un troupeau tourne autour de son gisement.
 const HERD_CLEARING: float = 13.0
@@ -77,7 +80,7 @@ class Grove:
 	var relief: Relief
 	## Clairières qui le touchent.
 	var clearings: Dictionary[Vector2, float] = {}
-	## Champs qu'un de ses arbres pourrait cacher : (x, hauteur, y de la carte).
+	## Champs et Forts qu'un de ses arbres pourrait cacher : (x, hauteur, y de la carte).
 	var fields: PackedVector3Array = []
 	## Rangs des arbres de chaque espèce.
 	var trees: Dictionary[StringName, PackedInt32Array] = {}
@@ -104,6 +107,9 @@ func _init(map: SeaMap) -> void:
 			fields.append(Vector3(
 				deposit.position.x, map.height_at(deposit.position), deposit.position.y
 			))
+	for port: Vector2 in map.all_ports():
+		var fort: Vector2 = map.port_plan(port).citadel()
+		fields.append(Vector3(fort.x, map.height_at(fort) + FORT_WALLS, fort.y))
 	for relief: Relief in _reliefs:
 		for tile: Rect2 in tiles(relief):
 			groves.append(_sow_grove(relief, tile, clearings, fields))
@@ -264,8 +270,11 @@ static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
 	var clearings: Dictionary[Vector2, float] = {}
 	for port: Vector2 in map.all_ports():
 		clearings[port] = PORT_CLEARING
-		for place: Vector2 in map.extension_places(port):
-			clearings[place] = PORT_CLEARING
+		var plan: PortPlan = map.port_plan(port)
+		clearings[plan.citadel()] = PORT_CLEARING
+		for wing: PortWing in plan.wings.values():
+			for place: Vector2 in wing.spine():
+				clearings[place] = QUAY_CLEARING
 	for deposit: Deposit in map.deposits:
 		if deposit.goods in FIELDS:
 			clearings[deposit.position] = FIELD_CLEARING

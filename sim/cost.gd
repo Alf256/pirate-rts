@@ -15,6 +15,18 @@ static func for_faction(cost: Dictionary[int, int], faction: int) -> Dictionary[
 	return owed
 
 
+## Ce prix, moins `discount` ressources. Il baisse par la plus demandée, sans jamais devenir
+## gratuit.
+static func reduced(price: Dictionary[int, int], discount: int) -> Dictionary[int, int]:
+	var left: Dictionary[int, int] = price.duplicate()
+	for unit: int in mini(discount, units(price) - 1):
+		var most: int = left.find_key(left.values().max())
+		left[most] -= 1
+		if left[most] == 0:
+			left.erase(most)
+	return left
+
+
 static func available(ports: Array[Port], goods: int) -> int:
 	var total: int = 0
 	for port: Port in ports:

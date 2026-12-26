@@ -4,65 +4,12 @@ import { late } from './late_upgrades.js';
 import { court, GROUND } from './courts.js';
 import { SCALE } from './ports.js';
 import {
-  barrel, cannon, cannonballs, coil, crate, lantern, planksPile, pot, sacks, shrub,
+  barrel, cannon, cannonballs, crate, lantern, pot, sacks, shrub,
 } from './props.js';
 import { mast, pennant, shed, Y } from './upgrade_parts.js';
 
 /** Détails ajoutés à un bâtiment ou à un port aux niveaux 2 et 3, dans le repère de son
  *  modèle. Les mêmes pour toutes les civilisations. Niveaux 4 et 5 : `late_upgrades.js`. */
-function warehouseSecond() {
-  const b = new Builder();
-  court(b, 'wood', 0, -2.85, 4.6, 1.9);
-  shed(b, -0.4, GROUND, -2.85, 3.1, 1.3, 1.5);
-  for (const [x, up, size] of [[-1.5, 0, 0.62], [-0.8, 0, 0.62], [-1.15, 0.62, 0.55], [0.05, 0, 0.56]]) crate(b, x, Y + up, -2.95, size, x);
-  for (const [x, z] of [[0.7, -2.6], [0.95, -3.05], [1.75, -2.5], [1.9, -3]]) barrel(b, x, Y, z);
-  return b;
-}
-
-/** Grand mât de charge et fanion. */
-function warehouseThird() {
-  const b = new Builder();
-  court(b, 'wood', 0, 2.75, 4.6, 1.7);
-  b.at(-0.9, GROUND, 2.8, 0, () => {
-    b.beam('darkPlanks', [0, 0, 0], [0, 4.6, 0], 0.2);
-    b.beam('darkPlanks', [0, 1.2, 0], [2.3, 4, 0], 0.14);
-    b.line([0, 4.5, 0], [2.25, 3.95, 0], 0.025);
-    b.line([2.25, 3.95, 0], [2.25, 1.6, 0], 0.025);
-    crate(b, 2.25, 1.05, 0, 0.55, 0.4);
-    pennant(b, 0, 4.4, 0, 'yellowCloth');
-  });
-  sacks(b, 0.4, Y, 2.5, 0.4);
-  sacks(b, 1.6, Y, 2.9, 1.9);
-  crate(b, -1.8, Y, 2.8, 0.6, 0.2);
-  return b;
-}
-
-function shipyardSecond() {
-  const b = new Builder();
-  court(b, 'wood', -0.6, -2.85, 5.4, 2);
-  shed(b, -1.2, GROUND, -2.85, 3.4, 1.4, 1.6);
-  planksPile(b, -1.8, Y, -2.9, 0, 1.9);
-  planksPile(b, 0, Y, -2.8, 0.05, 1.5);
-  coil(b, 1.4, Y, -2.5, 1.3);
-  barrel(b, 1.7, Y, -3.1);
-  return b;
-}
-
-/** La coque reçoit ses mâts. */
-function shipyardThird() {
-  const b = new Builder();
-  const center = 0.35;
-  for (const [x, height] of [[-1.2, 4.4], [0.7, 5]]) {
-    b.at(x, GROUND + 0.6, center, 0, () => {
-      b.cylinder('planks', [0.07, 0.12, height, 8], 0, height / 2, 0);
-      for (const y of [height * 0.55, height * 0.82]) b.beam('darkPlanks', [0, y, -0.95], [0, y, 0.95], 0.08);
-      for (const side of [-1, 1]) b.line([0, height * 0.9, 0], [-0.4, 1.3, side * 0.9], 0.02);
-      pennant(b, 0, height - 0.1, 0, 'yellowCloth', 0.9);
-    });
-  }
-  return b;
-}
-
 /** Batterie basse au pied de la tour. */
 function towerSecond() {
   const b = new Builder();
@@ -234,8 +181,6 @@ function barracksThird() {
 
 const DETAILS = {
   barracks: [barracksSecond, barracksThird],
-  warehouse: [warehouseSecond, warehouseThird],
-  shipyard: [shipyardSecond, shipyardThird],
   tower: [towerSecond, towerThird],
   refinery: [refinerySecond, refineryThird],
   landmark: [landmarkSecond, landmarkThird],

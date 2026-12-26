@@ -7,7 +7,7 @@ const OTHER_ID: int = 2
 const SPANISH_ID: int = 3
 const BOTH: Array[int] = [LEARNED_ID, OTHER_ID]
 const PORTS: Array[Vector2] = [Vector2(-600, 0), Vector2(600, 0), Vector2(0, 900)]
-const PLACE: Vector2 = Vector2(0, -15)
+const PLACE: Vector2 = Vector2(15, -15)
 ## Loin de tout port, un terrain par joueur.
 const FIELDS: Dictionary[int, Vector2] = {1: Vector2(-600, 500), 2: Vector2(600, 500)}
 const PLENTY: int = 20
@@ -173,7 +173,7 @@ func test_forced_march() -> void:
 func test_steady_pay() -> void:
 	_master(&"steady_pay")
 	for player_id: int in BOTH:
-		_build(player_id, Building.MUSKETEERS_HALL)
+		_build(player_id, Building.FORT)
 		var unit: Soldiers = _recruit(player_id)
 		unit.count = 1
 		_submit(player_id, LandCombatSystem.refill_order(unit.id))
@@ -216,7 +216,7 @@ func test_volley_fire() -> void:
 func test_veterans() -> void:
 	_master(&"veterans")
 	for player_id: int in BOTH:
-		_build(player_id, Building.MUSKETEERS_HALL)
+		_build(player_id, Building.FORT)
 	assert_int(_recruit(LEARNED_ID).level).is_equal(2)
 	assert_int(_recruit(OTHER_ID).level).is_equal(1)
 
@@ -234,7 +234,7 @@ func test_siege() -> void:
 func test_grand_army() -> void:
 	_master(&"grand_army")
 	for player_id: int in BOTH:
-		var port: Port = _build(player_id, Building.MUSKETEERS_HALL)
+		var port: Port = _build(player_id, Building.FORT)
 		for _unit_index: int in _balance.max_soldiers:
 			_state.add_soldiers(player_id, FIELDS[player_id])
 		var refusal: String = _submit(player_id, SoldiersSystem.recruit_order(port.id))
@@ -247,7 +247,7 @@ func test_grand_army() -> void:
 func test_elite() -> void:
 	_master(&"elite")
 	for player_id: int in BOTH:
-		var port: Port = _build(player_id, Building.MUSKETEERS_HALL)
+		var port: Port = _build(player_id, Building.FORT)
 		var refusal: String = _submit(player_id, SoldiersSystem.recruit_special_order(port.id))
 		if player_id == LEARNED_ID:
 			assert_str(refusal).is_empty()

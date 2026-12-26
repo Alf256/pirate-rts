@@ -117,7 +117,7 @@ func test_soldiers_see_around_them_ashore() -> void:
 func test_a_building_stops_the_shots() -> void:
 	var ours: Soldiers = _add(FRENCH_ID, FIELD)
 	var theirs: Soldiers = _add(PIRATE_ID, FIELD + Vector2(18, 0))
-	_state.ports_of(PIRATE_ID)[0].add_building(Building.WAREHOUSE, FIELD + Vector2(9, 0))
+	_state.ports_of(PIRATE_ID)[0].add_building(Building.SAWMILL, FIELD + Vector2(9, 0))
 	_simulation.advance(20.0)
 	assert_int(ours.count + theirs.count).is_equal(2 * _balance.soldiers_per_unit)
 	# Désignée, la cible se contourne.
@@ -194,7 +194,7 @@ func test_a_unit_refills_near_a_barracks_for_food() -> void:
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_empty()
 	assert_bool(_view(FRENCH_ID).soldiers[unit.id].is_refilling).is_true()
 	_simulation.advance(80.0)
-	assert_float(unit.position.distance_to(Barracks.place_of(port))).is_less(_balance.soldiers_refill_range)
+	assert_float(unit.position.distance_to(Barracks.place_of(_balance, port))).is_less(_balance.soldiers_refill_range)
 	assert_int(unit.count).is_equal(5)
 	assert_int(port.stock_of(Goods.FOOD)).is_equal(0)
 	assert_bool(unit.is_refilling).is_false()

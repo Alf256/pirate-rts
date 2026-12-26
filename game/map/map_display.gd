@@ -98,7 +98,7 @@ func level_town(port_id: int, places: PackedVector2Array) -> PackedVector2Array:
 			changed.append(place)
 	for place: Vector2 in places:
 		if not _ground.has(place):
-			_ground.add(place, _map.height_at(place))
+			_ground.add(place, _map.port_plan_near(place).level_at(_map, place))
 			changed.append(place)
 	_towns[port_id] = places
 	if changed.is_empty():

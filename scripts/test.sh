@@ -1,9 +1,39 @@
 #!/usr/bin/env bash
 # Lance les tests sans écran. Sans argument : tous. Sinon : les fichiers ou
 # dossiers donnés, par exemple `scripts/test.sh test/sim/movement_test.gd`.
+# `scripts/test.sh --lot 2/6` : le deuxième de six lots, à lancer en même temps.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [ "${1:-}" = --lot ]; then
+  number=${2%/*} count=${2#*/}
+  # Les plus longs d'abord, chacun dans le lot le moins chargé. Un fichier nouveau et
+  # rapide n'a rien à déclarer ici.
+  set -- $(
+    find test -name '*_test.gd' | awk '
+      BEGIN {
+        # Secondes mesurées sur GitHub ; 4 pour les autres.
+        long["test/full_match/full_match_test.gd"] = 256
+        long["test/sim/navigation_test.gd"] = 110
+        long["test/game/main_scene_test.gd"] = 50
+        long["test/sim/upgrade_test.gd"] = 49
+        long["test/sim/ship_class_test.gd"] = 30
+        long["test/game/fog_display_test.gd"] = 29
+        long["test/sim/port_level_test.gd"] = 28
+        long["test/sim/trading_post_test.gd"] = 27
+        long["test/net/net_session_test.gd"] = 22
+      }
+      { print ($0 in long ? long[$0] : 4), $0 }
+    ' | LC_ALL=C sort -k1,1nr -k2 | awk -v n="$number" -v c="$count" '
+      {
+        best = 1
+        for (lot = 2; lot <= c; lot++) if (load[lot] < load[best]) best = lot
+        load[best] += $1
+        if (best == n) print $2
+      }
+    '
+  )
+fi
 [ $# -gt 0 ] || set -- test
 targets=()
 for path in "$@"; do

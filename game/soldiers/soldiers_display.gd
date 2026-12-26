@@ -1,9 +1,10 @@
 class_name SoldiersDisplay
 extends Node3D
 ## Affiche les soldats à terre de la vue reçue. À bord, c'est le navire qui les annonce.
+## Une barre dit combien restent debout, au-dessus des unités choisies ou tout juste touchées.
 
 const SOLDIERS_SCENE: PackedScene = preload("res://game/soldiers/soldiers_node.tscn")
-const LABEL_SCENE: PackedScene = preload("res://game/soldiers/soldiers_label.tscn")
+const BAR_SCENE: PackedScene = preload("res://game/ships/hull_bar.tscn")
 
 ## Le temps que des soldats tombés disparaissent.
 const BURIAL_TIME: float = SoldiersNode.SUNK + 0.5
@@ -25,11 +26,20 @@ const STANCES: Dictionary[int, SoldiersNode.Weapon] = {
 ## Vol d'une grenade.
 const THROW_TIME: float = 0.5
 
-## Hauteur des personnages, sous leur étiquette.
+## Hauteur des personnages, sous leur barre, et place de cette barre.
 const HEIGHT: float = 2.0
+const BAR_HEIGHT: float = 4.0
+const BAR_SCALE: float = 0.7
+## Temps d'affichage de la barre après une perte, en secondes de la partie.
+const HIT_TIME: float = 5.0
 
 var _nodes: Dictionary[int, SoldiersNode] = {}
-var _labels: Dictionary[int, Label3D] = {}
+var _bars: Dictionary[int, HullBar] = {}
+var _counts: Dictionary[int, int] = {}
+## Heure de la dernière perte de chaque unité.
+var _hit_times: Dictionary[int, float] = {}
+var _chosen: Array[int] = []
+var _view: PlayerView
 var _ground: Callable
 
 
@@ -38,27 +48,45 @@ func setup(ground: Callable) -> void:
 	_ground = ground
 
 
+func set_chosen(soldiers_ids: Array[int]) -> void:
+	_chosen = soldiers_ids
+	_show_bars()
+
+
 func show_view(view: PlayerView) -> void:
+	_view = view
 	for soldiers_id: int in _nodes.keys():
 		if not view.soldiers.has(soldiers_id) or view.soldiers[soldiers_id].is_aboard():
 			_nodes[soldiers_id].queue_free()
 			_nodes.erase(soldiers_id)
-			_labels.erase(soldiers_id)
+			_bars.erase(soldiers_id)
+			_counts.erase(soldiers_id)
+			_hit_times.erase(soldiers_id)
 	for soldiers: Soldiers in view.soldiers.values():
 		if soldiers.is_aboard():
 			continue
 		var place: Vector3 = _place_at(soldiers.position)
-		var faction: int = view.players[soldiers.owner_id].faction
 		if not _nodes.has(soldiers.id):
-			_add(soldiers, place, faction)
+			_add(soldiers, place)
 		_nodes[soldiers.id].show_place(place)
 		_nodes[soldiers.id].show_count(soldiers.count)
 		_nodes[soldiers.id].show_weapon(STANCES[soldiers.weapon])
-		_labels[soldiers.id].text = Soldiers.describe(
-			soldiers.count, faction, soldiers.weapon
+		if soldiers.count < _counts.get(soldiers.id, 0):
+			_hit_times[soldiers.id] = view.time
+		_counts[soldiers.id] = soldiers.count
+	_show_bars()
+
+
+func _show_bars() -> void:
+	for soldiers_id: int in _bars:
+		var unit: Soldiers = _view.soldiers.get(soldiers_id)
+		var is_shown: bool = unit != null and (
+			soldiers_id in _chosen
+			or _view.time - _hit_times.get(soldiers_id, -INF) < HIT_TIME
 		)
-		if soldiers.level > 1:
-			_labels[soldiers.id].text += "  ·  Niv. %d" % soldiers.level
+		_bars[soldiers_id].show_ratio(
+			float(unit.count) / _view.balance().unit_size_of(unit) if is_shown else 0.0
+		)
 
 
 func show_event(event: MatchEvent) -> void:
@@ -102,14 +130,16 @@ func node_for(soldiers_id: int) -> SoldiersNode:
 	return _nodes.get(soldiers_id)
 
 
-func _add(soldiers: Soldiers, place: Vector3, faction: int) -> void:
+func _add(soldiers: Soldiers, place: Vector3) -> void:
 	var node: SoldiersNode = SOLDIERS_SCENE.instantiate()
 	add_child(node)
 	node.position = place
-	node.set_unit(faction, soldiers.weapon)
+	node.set_unit(soldiers.faction, soldiers.weapon)
 	node.show_count(soldiers.count, true)
-	var label: Label3D = LABEL_SCENE.instantiate()
-	node.add_child(label)
-	SignScale.follow(node, [label], HEIGHT)
+	var bar: HullBar = BAR_SCENE.instantiate()
+	bar.position.y = BAR_HEIGHT
+	bar.scale = Vector3.ONE * BAR_SCALE
+	node.add_child(bar)
+	SignScale.follow(node, [bar], HEIGHT)
 	_nodes[soldiers.id] = node
-	_labels[soldiers.id] = label
+	_bars[soldiers.id] = bar

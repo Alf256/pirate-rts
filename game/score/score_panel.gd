@@ -54,7 +54,7 @@ func _announce_night(before: PlayerView, now: PlayerView) -> void:
 	if was == 0.0 and share > 0.0:
 		show_notice("La nuit tombe : tout le monde voit moins loin")
 	elif was == 1.0 and share < 1.0:
-		show_notice("L'aube se lève : la vue revient")
+		show_notice("L'aurore se lève : la vue revient")
 
 
 func show_event(event: MatchEvent) -> void:
@@ -111,6 +111,19 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Cargaison partie pour l'Europe : +%d points" % event.data["points"])
 		TradingPostSystem.SHIPPED:
 			show_notice("Commande de la métropole expédiée : +%d points" % event.data["points"])
+		SmugglerSystem.CALLED:
+			show_notice("Un contrebandier fait voile vers votre comptoir pirate")
+		SmugglerSystem.SOLD:
+			show_notice("Vendu au contrebandier : +%d points" % event.data["points"])
+		DesertersSystem.JOINED:
+			show_notice("Des déserteurs vous rejoignent : %s" % Soldiers.describe(
+				event.data["count"] as int, event.data["faction"] as int,
+				event.data["weapon"] as int
+			))
+		CompanySystem.CALLED:
+			show_notice("Un port déborde : un navire de la Compagnie vient charger")
+		CompanySystem.SOLD:
+			show_notice("Vendu à la Compagnie des Indes : +%d points" % event.data["points"])
 		OilUnloadingSystem.SOLD:
 			show_notice("Huile vendue en contrebande : +%d points" % event.data["points"])
 		WreckSystem.RECOVERED:
@@ -136,7 +149,10 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Un voyageur débarque : %s" % _quest_kind(event).title)
 		QuestSystem.COMPLETED:
 			var kind: QuestKind = _quest_kind(event)
-			show_notice("%s : quête finie, %s" % [kind.title, QuestText.reward(kind)])
+			show_notice("%s : quête finie, %s" % [
+				kind.title,
+				QuestText.reward(kind, event.data["points"] as int)
+			])
 		QuestSystem.FAILED:
 			show_notice("%s : quête perdue, une autre viendra" % _quest_kind(event).title)
 		TradingPostSystem.LOST:

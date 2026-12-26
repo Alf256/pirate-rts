@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { Builder, grid } from './builder.js';
 import { arcade, doorAt, house, STYLES, windowAt, onWalls } from './houses.js';
 import {
@@ -15,13 +16,14 @@ export const SCALE = 1.2;
 export const GROUND = 1.65;
 const PIER = 1;
 /** Quai : du côté des terres au bord de l'eau, puis demi-largeur. */
-const [BACK, FRONT, HALF] = [-6.3, 1.7, 5.7];
+export const QUAY = { back: -6.3, front: 1.7, half: 5.7 };
+const { back: BACK, front: FRONT, half: HALF } = QUAY;
 const TOWARDS_SEA = Math.PI / 2;
 /** Place de la porte dans le rempart. */
 const GATE = -1.75;
 
 /** Soubassement, dallage, bordures et pontons d'accostage. */
-export function quay(b, style, [back, front, half], { hasFenders = true } = {}) {
+export function quay(b, style, [back, front, half], { hasFenders = true, sides = [-1, 1] } = {}) {
   const [width, middle] = [front - back, (front + back) / 2];
   const isWooden = style.faction === 'pirate';
   const wall = isWooden ? 'darkPlanks' : style.ground;
@@ -33,9 +35,7 @@ export function quay(b, style, [back, front, half], { hasFenders = true } = {}) 
   top(isWooden ? 'greyPlanks' : 'paving', back, front - deck, GROUND);
   const edge = isWooden ? 'darkPlanks' : 'paleStone';
   // Muret du côté des terres et sur les flancs.
-  for (const side of [-1, 1]) {
-    b.box(edge, [width - deck, 0.16, 0.34], (back + front - deck) / 2, GROUND + 0.03, side * (half - 0.13));
-  }
+  for (const side of sides) quayEdge(b, style, [back, front, half], side, deck);
   b.box(edge, [0.34, 0.16, half * 2], back + 0.13, GROUND + 0.03, 0);
   if (!hasFenders) {
     b.box(edge, [0.34, 0.16, half * 2], front - 0.13, GROUND + 0.03, 0);
@@ -57,6 +57,12 @@ export function quay(b, style, [back, front, half], { hasFenders = true } = {}) 
     b.cylinder('darkPlanks', [0.12, 0.14, height, 7], front + 0.2, GROUND + 0.42 - height / 2, z);
     if (i % 3 === 0) b.cylinder('rope', [0.145, 0.145, 0.16, 7], front + 0.2, GROUND + 0.2, z);
   }
+}
+
+/** Bordure d'un flanc du quai. */
+function quayEdge(b, style, [back, front, half], side, deck = 1.5) {
+  b.box(style.faction === 'pirate' ? 'darkPlanks' : 'paleStone', [front - back - deck, 0.16, 0.34],
+    (back + front - deck) / 2, GROUND + 0.03, side * (half - 0.13));
 }
 
 /** Ponton de bois en L : deux travées et demie vers le large, puis une le long du bord. */
@@ -133,21 +139,41 @@ export function cupola(b, style, y) {
   dome(b, style.roof, 0, y + 0.72, 0, 0.42);
 }
 
-/** Rempart du côté des terres et sur les flancs, percé d'une porte. */
-function rampart(b, style) {
-  const [size, x, base] = [0.2, BACK - 0.05, GROUND - 0.32];
-  const wall = (kind, at, z, turn) => fortPiece(b, style, kind, at, base, z, turn, size);
+/** Bords du port. Une aile bâtie contre l'un d'eux le remplace : le jeu cache alors son mur. */
+const [WALL_X, WALL_Y] = [BACK - 0.05, GROUND - 0.32];
+const wallOf = (b, style) => (kind, at, z, turn) => fortPiece(b, style, kind, at, WALL_Y, z, turn, 0.2);
+
+/** Rempart du côté des terres, percé d'une porte. */
+function landWall(b, style) {
+  const [x, base, wall] = [WALL_X, WALL_Y, wallOf(b, style)];
   wall('wall_thin_gate_01', x, GATE, Math.PI);
   for (const [kind, z] of [
     ['wall_thin_straight_03', GATE + 1.48], ['wall_thin_straight_04', GATE - 1.48],
     ['wall_thin_straight_01', GATE + 3.7], ['wall_thin_straight_04', GATE + 5.92], ['wall_thin_straight_03', GATE - 2.96],
   ]) wall(kind, x, z, Math.PI);
-  for (const side of [-1, 1]) {
-    wall('wall_thin_straight_01', x + 1.4, side * (HALF + 0.05), side * TOWARDS_SEA);
-    fortPiece(b, style, 'tower_round', x, base, side * (HALF + 0.02), side, [0.1, 0.165, 0.1]);
-  }
   // Porte de bois, ou grille chez les Français.
   scan(b, style.faction === 'french' ? 'gate' : 'door', x, base + 0.05, GATE, TOWARDS_SEA, style.faction === 'french' ? 0.29 : 0.37);
+}
+
+/** Palissade de pieux des pirates. */
+function palisade(b) {
+  const { range } = random(23);
+  for (let i = 0; i < 30; i++) {
+    const height = range(1.4, 1.95);
+    const z = -HALF + 0.15 + i * 0.385;
+    b.cylinder('greyPlanks', [0.17, 0.19, height, 6], BACK + 0.2, GROUND + height / 2 - 0.1, z);
+    b.cylinder('greyPlanks', [0, 0.17, 0.36, 6], BACK + 0.2, GROUND + height + 0.08, z);
+  }
+  for (const y of [0.5, 1.1]) b.box('darkPlanks', [0.08, 0.12, HALF * 2 - 0.2], BACK + 0.42, GROUND + y, 0);
+}
+
+/** Muret et tours d'angle d'un flanc. */
+function flankWall(b, style, side) {
+  wallOf(b, style)('wall_thin_straight_01', WALL_X + 1.4, side * (HALF + 0.05), side * TOWARDS_SEA);
+}
+
+function cornerTowers(b, style) {
+  for (const side of [-1, 1]) fortPiece(b, style, 'tower_round', WALL_X, WALL_Y, side * (HALF + 0.02), side, [0.1, 0.165, 0.1]);
 }
 
 const quarters = {
@@ -190,15 +216,6 @@ const quarters = {
     place(b, -4.9, 4.2, 0.12, () => house(b, style, { w: 2, d: 1.6, storeys: 1, dress: 1 }));
     place(b, -1.35, 3.85, TOWARDS_SEA - 0.07, () => house(b, style, { w: 2.8, d: 2, storeys: 1, isBarn: true }));
     place(b, -4.1, -3.9, 0.08, () => tower(b, style));
-    // Palissade de pieux du côté des terres.
-    const { range } = random(23);
-    for (let i = 0; i < 30; i++) {
-      const height = range(1.4, 1.95);
-      const z = -HALF + 0.15 + i * 0.385;
-      b.cylinder('greyPlanks', [0.17, 0.19, height, 6], BACK + 0.2, GROUND + height / 2 - 0.1, z);
-      b.cylinder('greyPlanks', [0, 0.17, 0.36, 6], BACK + 0.2, GROUND + height + 0.08, z);
-    }
-    for (const y of [0.5, 1.1]) b.box('darkPlanks', [0.08, 0.12, HALF * 2 - 0.2], BACK + 0.42, GROUND + y, 0);
   },
 };
 
@@ -247,13 +264,30 @@ function goodsOnQuay(b, style) {
 
 function port(faction) {
   const style = STYLES[faction];
-  const b = new Builder();
-  quay(b, style, [BACK, FRONT, HALF]);
-  if (faction !== 'pirate') rampart(b, style);
-  quarters[faction](b, style);
-  pier(b, style);
-  goodsOnQuay(b, style);
-  return b.build(SCALE);
+  const isWooden = faction === 'pirate';
+  const model = new THREE.Group();
+  const layer = (name, draw) => {
+    const b = new Builder();
+    draw(b);
+    const part = b.build(SCALE);
+    part.name = name;
+    model.add(part);
+  };
+  layer('port', (b) => {
+    quay(b, style, [BACK, FRONT, HALF], { sides: [] });
+    if (!isWooden) cornerTowers(b, style);
+    quarters[faction](b, style);
+    pier(b, style);
+    goodsOnQuay(b, style);
+  });
+  layer('edge_land', (b) => (isWooden ? palisade(b) : landWall(b, style)));
+  for (const [name, side] of [['edge_left', -1], ['edge_right', 1]]) {
+    layer(name, (b) => {
+      quayEdge(b, style, [BACK, FRONT, HALF], side);
+      if (!isWooden) flankWall(b, style, side);
+    });
+  }
+  return model;
 }
 
 /** Campement d'un emplacement encore libre. */

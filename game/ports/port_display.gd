@@ -8,6 +8,8 @@ signal ground_taken(center: Vector2, radius: float)
 signal town_changed(port_id: int, places: PackedVector2Array)
 
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
+## Autour du milieu d'une aile, l'herbe et les cailloux disparaissent jusque-là.
+const WING_CLEARING: float = 5.0
 
 var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
@@ -85,8 +87,8 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 		var place: Vector2 = port.building_places[index]
 		node.add_building(building, place, building_yaw(
 			_map, building, place, port.building_turns[index]
-		))
-		ground_taken.emit(place, balance.building_radius)
+		), _wing_of(port, building))
+		_clear(port, building, place, balance)
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
 		node.show_stopped(index, port.is_stopped(index))
@@ -103,36 +105,60 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 		if not node.has_worksite(site.id):
 			node.add_worksite(site.id, site.building, site.place, building_yaw(
 				_map, site.building, site.place, site.turn
-			))
-			ground_taken.emit(site.place, balance.building_radius)
+			), _wing_of(port, site.building))
+			_clear(port, site.building, site.place, balance)
 		node.show_worksite(site.id, site.progress())
 	node.keep_worksites(standing)
 
 
-## À faire avant de poser les modèles sur le sol.
+## Rien ne pousse plus là où l'on bâtit. Une aile du port dépasse la place d'un bâtiment.
+func _clear(port: Port, building: int, place: Vector2, balance: Balance) -> void:
+	var wing: PortWing = _wing_of(port, building)
+	if wing == null:
+		ground_taken.emit(place, balance.radius_of(building))
+		return
+	for point: Vector2 in wing.spine():
+		ground_taken.emit(point, WING_CLEARING)
+
+
+## L'aile que ce bâtiment ajoute au port, ou null.
+func _wing_of(port: Port, building: int) -> PortWing:
+	return _map.port_plan(port.position).wings.get(building)
+
+
+## À faire avant de poser les modèles sur le sol. Une aile aplanit la plage tout du long.
 func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> void:
-	var places: PackedVector2Array = port.building_places.duplicate()
+	var places: PackedVector2Array = []
+	for index: int in port.buildings.size():
+		places.append_array(_ground_of(port, port.buildings[index], port.building_places[index]))
 	for goods: int in port.opened:
 		places.append(_map.farmhouse_place(
 			_map.deposit_for(port.position, harvest_range, goods)
 		))
 	for site: Worksite in sites:
-		if site.kind == Worksite.Kind.BUILDING and site.place not in places:
-			places.append(site.place)
+		if site.kind == Worksite.Kind.BUILDING and site.place not in port.building_places:
+			places.append_array(_ground_of(port, site.building, site.place))
 	if _towns.get(port.id, PackedVector2Array()) != places:
 		_towns[port.id] = places
 		town_changed.emit(port.id, places)
 
 
+func _ground_of(port: Port, building: int, place: Vector2) -> PackedVector2Array:
+	if building == Building.FORT:
+		return _map.port_plan(port.position).citadel_ground()
+	var wing: PortWing = _wing_of(port, building)
+	return PackedVector2Array([place]) if wing == null else wing.spine()
+
+
 func _show_construction(node: PortNode, port: Port, is_awaited: bool) -> void:
 	var is_new: bool = node.slip() == null
-	node.show_construction(port, is_awaited)
+	node.show_construction(_map, port, is_awaited)
 	if is_new and node.slip() != null:
-		ground_taken.emit(MapSpace.to_map(node.slip().global_position), ShipSlip.HALF_LENGTH)
+		ground_taken.emit(MapSpace.to_map(node.slip().global_position), Slipway.HALF_LENGTH)
 
 
-## Orientation d'un bâtiment : sa façade et ses gens font face au joueur, sauf un chantier
-## naval, tourné vers l'eau la plus proche. Puis les crans du joueur.
+## Orientation d'un bâtiment : sa façade et ses gens font face au joueur, puis les crans du
+## joueur. Une aile du port est tournée comme lui.
 static func building_yaw(map: SeaMap, building: int, place: Vector2, turn: int = 0) -> float:
 	return MapSpace.to_yaw(Doorway.heading_of(map, building, place, turn))
 

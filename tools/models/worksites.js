@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { arsenalShell } from './arsenal.js';
 import { Builder } from './builder.js';
 import {
@@ -8,14 +7,10 @@ import { leaning, levelsOf, roof, STYLES, walls } from './houses.js';
 import { missionShell } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
 import { mintShell } from './mint.js';
-import { musketeersShell } from './musketeers_hall.js';
 import { GROUND, platform } from './courts.js';
 import { SCALE } from './ports.js';
-import { presidioAt, presidioShell, presidioTop } from './presidio.js';
-import { barrel, planksPile, sacks } from './props.js';
-import { random } from './shared.js';
-import { slipway } from './slipways.js';
 import { tower } from './towers.js';
+import { footings, layered, places, scaffold, stakes, supplies, wallTop } from './worksite_parts.js';
 import { lightTower } from './wreckers_light.js';
 import { lighthouseAt, lighthouseTower } from './lighthouse.js';
 
@@ -23,53 +18,6 @@ import { lighthouseAt, lighthouseTower } from './lighthouse.js';
  * Chantiers des bâtiments : fondations, charpente, murs, toit. Chaque couche porte
  * le nom des stades où elle se voit : `stage_2_4` va de la charpente au toit.
  */
-
-/** Dessine les couches { 'premier_dernier' : dessin } d'un chantier. */
-export function layered(layers, scale = 1) {
-  const model = new THREE.Group();
-  for (const [stages, draw] of Object.entries(layers)) {
-    const b = new Builder();
-    draw(b);
-    const layer = b.build(scale);
-    layer.name = `stage_${stages}`;
-    model.add(layer);
-  }
-  return model;
-}
-
-/** Piquets et cordeaux autour d'un corps de `w` × `d`. */
-function stakes(b, w, d) {
-  const [x, z] = [w / 2 + 0.32, d / 2 + 0.32];
-  const corners = [[-x, z], [x, z], [x, -z], [-x, -z]];
-  corners.forEach(([a, c], i) => {
-    const [e, f] = corners[(i + 1) % 4];
-    b.box('planks', [0.08, 0.75, 0.08], a, 0.3, c, 0.04, 0.3, -0.05);
-    b.line([a, 0.52, c], [e, 0.52, f], 0.022);
-  });
-}
-
-/** Terre remuée et premier rang de pierres, une partie encore à poser. */
-function footings(b, w, d) {
-  const { range } = random(83);
-  b.box('sand', [w + 0.1, 0.12, d + 0.1], 0, 0.02, 0);
-  const sides = [[w, 0, d / 2, 0], [w, 0, -d / 2, 0], [d, w / 2, 0, Math.PI / 2], [d, -w / 2, 0, Math.PI / 2]];
-  sides.forEach(([length, x, z, turn], side) => b.at(x, 0, z, turn, () => {
-    const count = Math.round(length / 0.34);
-    for (let i = 0; i < count; i++) {
-      const place = ((i + 0.5) / count - 0.5) * length;
-      b.box('stone', [length / count - 0.02, 0.24, 0.26], place, 0.12, 0, 0, range(-0.05, 0.05));
-      if (side % 2 || i > count * 0.55) b.box('paleStone', [length / count - 0.03, 0.2, 0.24], place, 0.33, 0, 0, range(-0.07, 0.07));
-    }
-  }));
-  // Le tas de terre et la pelle.
-  b.add('sand', new THREE.SphereGeometry(0.55, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 0.8), w / 4, 0, 0);
-  b.beam('planks', [w / 4, 0.2, 0.1], [w / 4 + 0.25, 1.15, 0.2], 0.05);
-}
-
-const places = (length, gap = 0.95) => {
-  const count = Math.max(1, Math.round(length / gap));
-  return Array.from({ length: count + 1 }, (_, i) => (i / count - 0.5) * length);
-};
 
 /** Poteaux, sablières et écharpes de chaque étage, avant les murs. */
 function posts(b, levels) {
@@ -124,54 +72,11 @@ function rafters(b, { w, d, from, height }, ridge, length) {
   }
 }
 
-/** Échafaudage de perches devant une façade tournée vers +Z, et son échelle. */
-function scaffold(b, length, height, { hasLadder = true, reach = 0.55 } = {}) {
-  const lifts = Math.max(1, Math.round(height / 1.05));
-  const lift = height / lifts;
-  for (const x of places(length, 1.35)) {
-    b.cylinder('darkPlanks', [0.045, 0.055, height + 0.75, 5], x, (height + 0.75) / 2, reach, 0.01, 0, x * 0.008);
-    for (let i = 1; i <= lifts; i++) b.beam('darkPlanks', [x, i * lift - 0.08, 0.05], [x, i * lift - 0.08, reach + 0.12], 0.05);
-  }
-  for (let i = 1; i <= lifts; i++) {
-    for (const z of [0.16, 0.36]) b.box('planks', [length + 0.35 - (i % 2) * 0.2, 0.05, 0.19], (i % 2 ? 0.08 : -0.05), i * lift, reach - 0.42 + z);
-    b.beam('darkPlanks', [-length / 2 - 0.1, i * lift + 0.45, reach], [length / 2 + 0.1, i * lift + 0.47, reach], 0.045);
-  }
-  b.beam('darkPlanks', [-length / 2, 0.05, reach + 0.02], [length / 2, height - 0.1, reach + 0.02], 0.045);
-  if (!hasLadder) return;
-  const foot = length / 2 - 0.25;
-  for (const side of [-1, 1]) b.beam('planks', [foot + side * 0.13, 0, reach + 0.5], [foot - 0.1 + side * 0.13, lift + 0.35, reach + 0.08], 0.05);
-  for (let i = 1; i < 6; i++) {
-    const share = i / 6;
-    b.box('planks', [0.28, 0.04, 0.04], foot - 0.1 * share, (lift + 0.35) * share, reach + 0.5 - 0.42 * share);
-  }
-}
-
-/** Matériaux déposés près de l'ouvrage. */
-function supplies(b, x, y, z, turn = 0) {
-  const { range } = random(41);
-  b.at(x, y, z, turn, () => {
-    planksPile(b, 0, 0, 0, 0.1, 1.7);
-    for (let i = 0; i < 9; i++) {
-      const row = i < 5 ? 0 : 1;
-      b.box('paleStone', [0.27, 0.19, 0.2], (row ? i - 6.5 : i - 2) * 0.3, 0.1 + row * 0.19, 0.75 + range(-0.03, 0.03), 0, range(-0.15, 0.15));
-    }
-    barrel(b, 1.15, 0, 0.1);
-    sacks(b, 1.1, 0, 0.75, 0.4);
-  });
-}
-
-/** Dessus d'un mur coupé : son épaisseur, et l'ombre du dedans. */
-function wallTop(b, tile, w, d, y) {
-  b.box(tile, [w, 0.05, d], 0, y - 0.02, 0);
-  b.box('darkPlanks', [w - 0.4, 0.04, d - 0.4], 0, y, 0);
-}
-
 /** Ce qui monte avec les murs d'un corps de logis, et sa hauteur aux deux derniers stades. */
 const SHELLS = {
   mission: { draw: missionShell, cuts: [1.9, 2.6] },
   royal_arsenal: { draw: arsenalShell, cuts: [1.7, 3.1] },
   mint: { draw: mintShell, cuts: [2.05, 3.1] },
-  musketeers_hall: { draw: musketeersShell, cuts: [2.1, 3.75] },
 };
 
 /** Chantier d'un bâtiment dont le corps de logis est une maison. */
@@ -289,26 +194,6 @@ function magazineSite(style) {
   });
 }
 
-function shipyardSite(style) {
-  return risingSite(style, {
-    deck: DECKS.shipyard,
-    at: (b, draw) => b.at(0, GROUND, 0.35, 0, draw),
-    size: [5.2, 2.2],
-    supply: [1.2, GROUND + 0.02, -1.5, 0],
-    cuts: [0.72, 1.24, 3.6],
-    draw: slipway,
-    // Charpente de l'atelier.
-    frame: (b) => b.at(-1, 0, -1.7, 0, () => {
-      for (const x of [-0.75, 0.75]) {
-        for (const z of [-0.4, 0.4]) b.box('planks', [0.1, 1.3, 0.1], x, 0.65, z);
-        for (const side of [-1, 1]) b.beam('planks', [x, 1.28, side * 0.6], [x, 1.66, 0], 0.07);
-      }
-      b.beam('planks', [-0.95, 1.67, 0], [0.95, 1.67, 0], 0.08);
-      for (const z of [-0.4, 0.4]) b.beam('planks', [-0.95, 1.3, z], [0.95, 1.3, z], 0.08);
-    }),
-  });
-}
-
 function lightSite(style) {
   return risingSite(style, {
     deck: DECKS.wreckers_light,
@@ -357,25 +242,9 @@ function lighthouseSite(style) {
   });
 }
 
-function presidioSite(style) {
-  return risingSite(style, {
-    deck: DECKS.presidio,
-    at: presidioAt,
-    size: [4.7, 3.9],
-    supply: [0.1, GROUND + 0.02, 0.35, 0],
-    cuts: [0.55, 1.05, 2.3],
-    draw: presidioShell,
-    top: (b, y) => { if (y < 1.4) presidioTop(b, y); },
-    frame: (b) => {
-      b.at(2.35, 0, 0, Math.PI / 2, () => scaffold(b, 3.4, 1.9));
-      b.at(-1.5, 0, -0.45, 0, () => scaffold(b, 1.4, 2.9, { hasLadder: false, reach: 0.45 }));
-    },
-  });
-}
-
 /** Chantiers des bâtiments uniques sans corps de logis. */
-const RISING = { wreckers_light: lightSite, presidio: presidioSite };
-const OTHERS = { tower: towerSite, powder_mill: magazineSite, shipyard: shipyardSite };
+const RISING = { wreckers_light: lightSite };
+const OTHERS = { tower: towerSite, powder_mill: magazineSite };
 
 export const worksites = Object.fromEntries(
   Object.keys(STYLES).flatMap((faction) => [

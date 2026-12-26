@@ -17,9 +17,7 @@ func before_test() -> void:
 
 
 func test_each_faction_gets_its_sea_quest_beside_the_colony_one() -> void:
-	assert_float(Balance.new().sea_quest_first_wait).is_equal(240.0)
-	_balance.quest_first_wait = WAIT
-	_state.players[PIRATE_ID].quest_waits[QuestKind.Origin.COLONY] = WAIT
+	_state.players[PIRATE_ID].quest_times[QuestKind.Origin.COLONY] = WAIT
 	_simulation.advance(WAIT + 0.5)
 	assert_str(_quest(FRENCH_ID).kind_id).is_equal(&"furs")
 	assert_str(_quest(SPANISH_ID).kind_id).is_equal(&"galleon")
@@ -54,7 +52,7 @@ func test_sinking_one_ship_of_the_convoy_wins_the_quest() -> void:
 	assert_dict(_state.ships).not_contains_keys([target.id])
 	assert_array(_done(PIRATE_ID)).contains_exactly([&"convoy"])
 	assert_int(_state.players[PIRATE_ID].skill_points).is_equal(points + 1)
-	assert_int(_state.players[PIRATE_ID].score).is_equal(score)
+	assert_int(_state.players[PIRATE_ID].score).is_equal(score + _balance.quest_points)
 
 
 func test_boarding_a_convoy_ship_pays_like_a_merchant_ship() -> void:
@@ -70,9 +68,10 @@ func test_boarding_a_convoy_ship_pays_like_a_merchant_ship() -> void:
 	assert_int(target.owner_id).is_equal(PIRATE_ID)
 	assert_int(target.convoy_id).is_equal(0)
 	assert_array(_done(PIRATE_ID)).contains_exactly([&"convoy"])
-	# Comme un navire marchand qui porte la plus petite commande.
+	# Comme un navire marchand qui porte la plus petite commande, et la quête en plus.
 	assert_int(_state.players[PIRATE_ID].score).is_equal(
 		_balance.boarding_points + _balance.stolen_cargo_points * _balance.commission_smallest
+		+ _balance.quest_points
 	)
 	assert_str(_submit(
 		PIRATE_ID, MovementSystem.move_order([target.id], Vector2.ZERO)
@@ -99,14 +98,14 @@ func test_a_convoy_that_leaves_loses_the_quest_and_another_comes() -> void:
 	assert_dict(_state.convoys).is_empty()
 	assert_array(_events(PIRATE_ID)).contains([QuestSystem.FAILED])
 	assert_array(_done(PIRATE_ID)).is_empty()
-	_simulation.advance(_balance.quest_wait + 1.0)
+	_state.players[PIRATE_ID].quest_times[QuestKind.Origin.SEA] = _state.time
+	_simulation.advance(1.0)
 	assert_str(_quest(PIRATE_ID).kind_id).is_equal(&"convoy")
 
 
 func test_an_abandoned_convoy_still_leaves_the_map() -> void:
 	_accept(PIRATE_ID)
 	_submit(PIRATE_ID, QuestSystem.decline_order(_quest(PIRATE_ID).id))
-	_balance.quest_wait = INF
 	_wait_until_gone(300.0)
 	assert_dict(_state.convoys).is_empty()
 	assert_array(_done(PIRATE_ID)).is_empty()
@@ -272,16 +271,17 @@ func test_convoys_and_galleons_never_get_stuck_on_the_real_map(
 func _start(map: SeaMap, homes: Array[Vector2]) -> void:
 	_balance = Balance.new()
 	_balance.storm_count = 0
-	_balance.quest_first_wait = INF
-	_balance.sea_quest_first_wait = WAIT
-	_balance.quest_wait = 1000.0
-	_balance.quest_wait_spread = 0.0
+	# Une seule tranche, sans fin : chaque test choisit ses heures.
+	_balance.quest_slice = 1.0e9
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE, Faction.SPANISH],
 		[homes[0] + Vector2(25, 0), homes[1] + Vector2(25, 0), homes[2] + Vector2(25, 0)],
 		100000, map, homes
 	), _balance)
 	_state = _simulation._state
+	for player: Player in _state.players.values():
+		player.quest_times[QuestKind.Origin.COLONY] = INF
+		player.quest_times[QuestKind.Origin.SEA] = WAIT
 
 
 func _small_sea() -> SeaMap:

@@ -26,7 +26,7 @@ func after_test() -> void:
 func test_nobody_walks_through_a_wall_or_a_crate() -> void:
 	DayLight.lamps = 1.0
 	for home: Home in _homes():
-		var model: Node3D = _added(home.scenes[0])
+		var model: Node3D = _home_added(home.scenes[0], home)
 		var solids: Array[TriangleMesh] = _solids_of(home)
 		var life: TownLife = TownLife.animate(model, home.faction, ModelScale.BUILDING)
 		life.set_process(false)
@@ -44,7 +44,7 @@ func test_nobody_walks_through_a_wall_or_a_crate() -> void:
 func test_everyone_stands_on_the_ground() -> void:
 	DayLight.lamps = 1.0
 	for home: Home in _homes():
-		var model: Node3D = _added(home.scenes[0])
+		var model: Node3D = _home_added(home.scenes[0], home)
 		var solids: Array[TriangleMesh] = _solids_of(home)
 		var life: TownLife = TownLife.animate(model, home.faction, ModelScale.BUILDING)
 		life.set_process(false)
@@ -133,7 +133,7 @@ func test_the_tavern_fills_up_at_night() -> void:
 
 
 func test_recruits_raise_their_arms_together() -> void:
-	var model: Node3D = _model_of(Building.MUSKETEERS_HALL, Faction.FRENCH)
+	var model: Node3D = _model_of(Building.FORT, Faction.FRENCH)
 	var life: TownLife = TownLife.animate(model, Faction.FRENCH, ModelScale.BUILDING)
 	var squad: Array[Node] = life.find_children("musketeer*", "", true, false)
 	assert_int(squad.size()).is_equal(3)
@@ -153,6 +153,8 @@ class Home:
 	var title: String
 	var faction: int
 	var scenes: Array[PackedScene] = []
+	## L'aile de port que ce bâtiment est, ou null.
+	var wing: PortWing
 
 
 func _homes() -> Array[Home]:
@@ -163,11 +165,16 @@ func _homes() -> Array[Home]:
 			home.title = "%s, camp %d" % [Building.NAMES[building], faction]
 			home.faction = faction
 			home.scenes.append(FactionModels.building_scene(building, faction))
-			home.scenes.append_array(FactionModels.UPGRADES.get(building, []))
+			if FactionModels.UPGRADES.has(building):
+				for level: int in range(2, Balance.MAX_LEVEL + 1):
+					home.scenes.append(FactionModels.upgrade_scene(building, level, faction))
 			if building == Building.SAWMILL:
 				# Le plus grand logis prend la place de tous les autres.
 				home.scenes.append(FarmhouseModels.sawyer_scene(faction, Balance.MAX_LEVEL))
-			homes.append(home)
+			if PortWing.PIECES.has(building):
+				homes.append_array(_wings_like(home, building))
+			else:
+				homes.append(home)
 	for faction: int in FarmhouseModels.HOUSES:
 		for level: int in range(1, Balance.MAX_LEVEL + 1):
 			for goods: int in [Goods.FOOD, Goods.STONE, Goods.FURS]:
@@ -180,6 +187,31 @@ func _homes() -> Array[Home]:
 	return homes
 
 
+## Une aile sur une côte droite, avec chaque visage de son quai ouvert.
+func _wings_like(home: Home, building: int) -> Array[Home]:
+	var homes: Array[Home] = []
+	for face: int in PortWing.FACES:
+		var other := Home.new()
+		other.title = "%s, quai %s" % [home.title, WingModel.FACES[face]]
+		other.faction = home.faction
+		other.scenes = home.scenes
+		other.wing = PortWing.create(
+			Waterfront.create(SeaMap.open_sea(), Vector2.ZERO), building, 1,
+			PortWing.ORDERS[building][face] as Array, 1.0
+		)
+		other.wing.face = face
+		homes.append(other)
+	return homes
+
+
+func _home_added(scene: PackedScene, home: Home) -> Node3D:
+	var model: Node3D = _added(scene)
+	if home.wing != null:
+		model.scale = Vector3.ONE * ModelScale.BUILDING
+		WingModel.follow(model, model.global_transform, home.wing)
+	return model
+
+
 ## La maison d'une exploitation a ses propres modèles, un par niveau.
 static func _buildings() -> Array[int]:
 	return Building.NAMES.keys().filter(
@@ -190,8 +222,8 @@ static func _buildings() -> Array[int]:
 func _builders_of(building: int) -> Array[int]:
 	if Building.UNIQUE.has(building):
 		return [Building.UNIQUE[building]]
-	if Building.is_barracks(building):
-		return [Building.BARRACKS.find_key(building)]
+	if building == Building.TAVERN:
+		return [Faction.PIRATE]
 	return [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
 
 
@@ -208,10 +240,11 @@ func _added(scene: PackedScene) -> Node3D:
 func _solids_of(home: Home) -> Array[TriangleMesh]:
 	var solids: Array[TriangleMesh] = []
 	for source: PackedScene in home.scenes:
-		var scene: Node3D = auto_free(source.instantiate())
+		var scene: Node3D = _home_added(source, home)
+		var into: Transform3D = scene.global_transform.affine_inverse()
 		var faces := PackedVector3Array()
 		for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
-			faces.append_array(part.transform * part.mesh.get_faces())
+			faces.append_array(into * part.global_transform * part.mesh.get_faces())
 		var solid := TriangleMesh.new()
 		solid.create_from_faces(faces)
 		solids.append(solid)

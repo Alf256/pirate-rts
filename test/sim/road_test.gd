@@ -30,19 +30,23 @@ func before_test() -> void:
 func test_a_road_goes_from_the_port_to_each_building() -> void:
 	for index: int in Building.NAMES.size():
 		if index != Building.WAREHOUSE:
-			_port.add_building(index, PLACE.rotated(TAU * index / Building.NAMES.size()))
+			_port.add_building(index, _wing(index) if PortExtension.is_extension(index) else (
+				PLACE.rotated(TAU * index / Building.NAMES.size())
+			))
 	_simulation.advance(0.1)
 	var served: Array = _state.porters.values().map(
 		func(porters: Porters) -> int: return porters.building
 	)
 	assert_array(served).contains_exactly_in_any_order([
 		Building.SHIPYARD, Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL,
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN,
+		Building.FORT, Building.TAVERN,
 	])
 	assert_int(_seen(PIRATE_ID).roads.size()).is_equal(_port.buildings.size())
 	for index: int in _port.buildings.size():
 		var road: PackedVector2Array = _port.road_to(_port.building_places[index])
 		assert_vector(road[0]).is_equal(_road()[0])
+		if PortExtension.is_extension(_port.buildings[index]):
+			continue  # Ses portes sont dans port_extension_test.
 		assert_float(road[-1].distance_to(_port.building_places[index])).is_equal_approx(
 			_balance.building_radius * Doorway.WALL, 0.1
 		)
@@ -65,13 +69,13 @@ func test_a_road_reaches_the_front_door() -> void:
 
 
 func test_the_warehouse_becomes_the_start_of_the_road() -> void:
-	_port.add_building(Building.DISTILLERY, PLACE)
+	_port.add_building(Building.DISTILLERY, -PLACE)
 	_simulation.advance(0.1)
-	var before: float = RoadSystem.length_of(_road())
-	_port.add_building(Building.WAREHOUSE, PLACE + Vector2(0, 12))
+	var place: Vector2 = _wing(Building.WAREHOUSE)
+	assert_float(_road()[0].distance_to(place)).is_greater(_balance.building_radius)
+	_port.add_building(Building.WAREHOUSE, place)
 	_simulation.advance(0.1)
-	assert_float(_road()[0].distance_to(PLACE + Vector2(0, 12))).is_less(_balance.building_radius)
-	assert_float(RoadSystem.length_of(_road())).is_less(before)
+	assert_float(_road()[0].distance_to(place)).is_less(_balance.building_radius)
 
 
 func test_two_roads_going_the_same_way_are_one_until_they_part() -> void:
@@ -139,7 +143,7 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 			state.felled[tree] = true
 		for building: int in [
 			Building.WAREHOUSE, Building.SHIPYARD, Building.TOWER, Building.DISTILLERY,
-			Building.CLOTH_WORKSHOP, Building.POWDER_MILL, Building.MUSKETEERS_HALL,
+			Building.CLOTH_WORKSHOP, Building.POWDER_MILL, Building.FORT,
 		]:
 			var free: Variant = TestMaps.free_place(
 				_balance, map, state.felled, place, port.building_places, building
@@ -155,10 +159,13 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 				for step: int in 5:
 					var point: Vector2 = road[index - 1].lerp(road[index], step / 4.0)
 					assert_float(map.height_at(point)).is_greater(0.0)
-					for building: Vector2 in port.building_places:
-						assert_float(point.distance_to(building)).is_greater(
-							_balance.building_radius * 0.6
-						)
+					for building: int in port.buildings.size():
+						for wall: Vector3 in Doorway.walls_of(
+							map, port.buildings[building], port.building_places[building], _balance
+						):
+							assert_float(point.distance_to(Vector2(wall.x, wall.y))).is_greater(
+								wall.z * 0.8
+							)
 				var climb: float = absf(map.height_at(road[index]) - map.height_at(road[index - 1]))
 				assert_float(climb).is_less_equal(
 					maxf(road[index].distance_to(road[index - 1]), 0.5) * 0.8
@@ -190,7 +197,7 @@ func test_a_workshop_starts_once_loaded_porters_have_arrived() -> void:
 
 func test_a_ship_and_a_recruit_wait_for_the_porters() -> void:
 	_give(Building.SHIPYARD)
-	_give(Building.MUSKETEERS_HALL, -PLACE)
+	_give(Building.FORT, -PLACE)
 	_simulation.advance(0.1)
 	_state.players[FRENCH_ID].max_ships = 9
 	assert_str(_submit(ConstructionSystem.build_order(_port.id))).is_empty()
@@ -239,14 +246,14 @@ func test_an_opponent_only_sees_porters_within_sight() -> void:
 ## Le trajet, puis le travail : rien ne se perd et rien ne se compte deux fois.
 func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
 	for wait: float in [3.0, 40.0]:
-		for building: int in [Building.DISTILLERY, Building.MUSKETEERS_HALL, Building.SHIPYARD]:
+		for building: int in [Building.DISTILLERY, Building.FORT, Building.SHIPYARD]:
 			_port.stockpile = STOCK.duplicate()
 			_port.add_building(building, PLACE)
 			_simulation.advance(0.1)
 			if building == Building.SHIPYARD:
 				_state.players[FRENCH_ID].max_ships = 9
 				assert_str(_submit(ConstructionSystem.build_order(_port.id))).is_empty()
-			elif building == Building.MUSKETEERS_HALL and wait < 10.0:
+			elif building == Building.FORT and wait < 10.0:
 				assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
 			_simulation.advance(wait)
 			_port.remove_building(0)
@@ -263,7 +270,7 @@ func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
 
 func test_a_captured_port_keeps_everything_once() -> void:
 	_give(Building.DISTILLERY)
-	_give(Building.MUSKETEERS_HALL, -PLACE)
+	_give(Building.FORT, -PLACE)
 	_simulation.advance(0.1)
 	assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
 	_simulation.advance(3.0)
@@ -322,3 +329,8 @@ static func _shared(first: PackedVector2Array, second: PackedVector2Array) -> fl
 			break
 		length += second[index - 1].distance_to(second[index])
 	return length
+
+
+## Où ce port reçoit cette aile.
+func _wing(building: int) -> Vector2:
+	return PortExtension.place_of(_state.map, _port.position, building)

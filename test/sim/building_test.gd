@@ -137,6 +137,16 @@ func test_the_trees_at_the_place_fall_when_the_work_starts() -> void:
 	)
 
 
+func test_a_fort_clears_the_trees_all_around() -> void:
+	var state: Match = _simulation._state
+	var place: Vector2 = PortExtension.place_of(state.map, Vector2.ZERO, Building.FORT)
+	for distance: float in [Balance.FORT_GLACIS - 1.0, Balance.FORT_GLACIS + 1.0]:
+		state.map.planted.append(place - Vector2(distance, 0))
+	state.map._forest = null
+	assert_str(_build(FRENCH_ID, Building.FORT)).is_empty()
+	assert_int(state.felled.size()).is_equal(1)
+
+
 ## Un chantier naval reste face à l'eau.
 func test_the_chosen_angle_is_kept_and_seen_by_everyone() -> void:
 	for building: int in [Building.TOWER, Building.SHIPYARD]:
@@ -156,7 +166,7 @@ func test_the_chosen_angle_is_kept_and_seen_by_everyone() -> void:
 
 
 func test_an_extension_has_only_one_place_next_to_the_port() -> void:
-	for building: int in PortExtension.SIDES:
+	for building: int in PortExtension.ALL:
 		_create(Vector2(600, 0))
 		assert_str(_build(FRENCH_ID, building)).is_empty()
 		assert_vector(_site(FRENCH_ID).place).is_equal(PortExtension.place_of(
@@ -166,12 +176,11 @@ func test_an_extension_has_only_one_place_next_to_the_port() -> void:
 
 func test_the_place_of_an_extension_stays_free() -> void:
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = EVERYTHING
-	for building: int in PortExtension.SIDES:
-		var place: Vector2 = PortExtension.place_of(
-			_simulation._state.map, _port(FRENCH_ID).position, building
-		)
+	for building: int in PortExtension.ALL:
+		var port: Vector2 = _port(FRENCH_ID).position
+		var place: Vector2 = PortExtension.place_of(_simulation._state.map, port, building)
 		assert_str(_simulation.submit(FRENCH_ID, BuildingSystem.build_order(
-			_port(FRENCH_ID).id, Building.TOWER, place + Vector2(3, 3)
+			_port(FRENCH_ID).id, Building.TOWER, place + port.direction_to(place) * 4.0
 		))).contains("agrandir le port")
 
 
