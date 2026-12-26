@@ -253,6 +253,12 @@ const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_4.glb"),
 	preload("res://assets/models/upgrade_barracks_5.glb"),
 ]
+const GRAND_FORTS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/grand_fort_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/grand_fort_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/grand_fort_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/grand_fort_pirate.glb"),
+}
 ## Détails ajoutés au modèle, du niveau 2 au dernier. `Building.NONE` : le port. Une scierie
 ## change plutôt de logis (`FarmhouseModels`). Un modèle pour tous les camps, ou un par camp.
 const UPGRADES: Dictionary[int, Array] = {
@@ -377,6 +383,11 @@ static func building_scene(building: int, faction: int) -> PackedScene:
 
 static func building_site_scene(building: int, faction: int) -> PackedScene:
 	return BUILDING_SITES[building][faction]
+
+
+## Batteries hautes que la compétence « Grand fort » ajoute au Fort.
+static func grand_fort_scene(faction: int) -> PackedScene:
+	return GRAND_FORTS[faction]
 
 
 ## Détail ajouté à ce bâtiment quand il atteint ce niveau.

@@ -222,7 +222,7 @@ func _land_rejection(state: Match, order: Order) -> String:
 		func(id: int) -> bool: return state.soldiers_aboard(id).is_empty()
 	):
 		return "Aucun soldat à bord"
-	if _landing_beach(state, order.target) == LandNavigation.NOWHERE:
+	if landing_beach(state, order.target) == LandNavigation.NOWHERE:
 		return "Pas de plage près d'ici"
 	return ""
 
@@ -320,7 +320,7 @@ func _travel(state: Match, soldiers: Soldiers) -> void:
 
 func _sail_to_beach(state: Match, ship: Ship, target: Vector2) -> void:
 	ship.cancel_orders()
-	ship.landing_beach = _landing_beach(state, target)
+	ship.landing_beach = landing_beach(state, target)
 	ship.landing_target = target
 	ship.is_landing = true
 	ship.destination = state.navigation.nearest_navigable(ship.landing_beach)
@@ -333,7 +333,7 @@ func _beach_beside(state: Match, ship_position: Vector2) -> Vector2:
 
 
 ## Plage la plus proche du point visé où un navire peut approcher, ou `NOWHERE`.
-func _landing_beach(state: Match, target: Vector2) -> Vector2:
+static func landing_beach(state: Match, target: Vector2) -> Vector2:
 	var coast: Vector2 = state.map.closest_coast_point(target)
 	var beach: Vector2 = state.land.nearest_walkable(
 		coast, state.balance.beach_search_range, true

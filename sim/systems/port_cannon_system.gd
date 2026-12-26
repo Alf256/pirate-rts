@@ -32,7 +32,7 @@ func _fire(state: Match, port: Port) -> void:
 		return
 	target.take_shot(state.balance, state.balance.port_cannon_damage_at(port.level), 0)
 	ConvoySystem.provoke(state, target, port.owner_id)
-	port.cannon_reload = state.balance.port_cannon_reload_time
+	port.cannon_reload = state.balance.port_cannon_reload_time_of(port.owner_id)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
 		"target_id": target.id,
@@ -44,7 +44,7 @@ func _fire(state: Match, port: Port) -> void:
 
 
 func _fire_at_soldiers(state: Match, port: Port, soldiers: Soldiers) -> void:
-	port.cannon_reload = state.balance.port_cannon_reload_time
+	port.cannon_reload = state.balance.port_cannon_reload_time_of(port.owner_id)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
 		"target_id": soldiers.id,

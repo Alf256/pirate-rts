@@ -115,6 +115,22 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Un contrebandier fait voile vers votre comptoir pirate")
 		SmugglerSystem.SOLD:
 			show_notice("Vendu au contrebandier : +%d points" % event.data["points"])
+		TreasureFleetSystem.SENT:
+			show_notice("La flotte des Indes prend la mer avec votre or")
+		TreasureFleetSystem.SOLD:
+			show_notice("L'or des Indes est arrivé : +%d points" % event.data["points"])
+		TreasureFleetSystem.LOST:
+			show_notice("Le galion de la flotte des Indes est perdu")
+		RelicSystem.APPEARED:
+			show_notice("Une relique est cachée sur une île : voyez la minicarte")
+		RelicSystem.PICKED_UP:
+			show_notice("Relique trouvée : portez-la à une de vos missions")
+		RelicSystem.DROPPED:
+			show_notice("Vos soldats sont tombés : la relique est restée sur place")
+		RelicSystem.LOST:
+			show_notice("La relique a coulé avec vos soldats")
+		RelicSystem.DELIVERED:
+			show_notice("Relique remise à la mission : +%d or" % event.data["gold"])
 		DesertersSystem.JOINED:
 			show_notice("Des déserteurs vous rejoignent : %s" % Soldiers.describe(
 				event.data["count"] as int, event.data["faction"] as int,

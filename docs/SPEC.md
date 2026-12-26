@@ -60,9 +60,9 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | Français | Marine royale | Bon vent, Charpentiers, Ingénieurs du roi | Canonniers, Chêne massif, Grosses pièces | Amirauté, Hauts bords |
 | Français | Corsaire | Lettre de marque, Marche forcée, Bon vent | Crochets d'abordage, Siège, Manœuvre | Part de prise, Élite |
 | Français | Compagnie des Indes | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Navire de la Compagnie, Ateliers, Négoce | Privilège royal, Bonnes affaires |
-| Espagnols | Flotte au trésor | Cales sèches, Entrepôts pleins, Bonnes routes | Canonniers, Chêne massif, Négoce | Amirauté, Bonnes affaires |
-| Espagnols | Foi | Marche forcée, Solde, Bonnes récoltes | Vétérans, Ateliers, Contremaîtres | Élite, Colonie prospère |
-| Espagnols | Fortification | Solde, Remparts, Charpentiers | Tir groupé, Canonniers, Contremaîtres | Grande armée, Longue-vue |
+| Espagnols | Flotte au trésor | Cales sèches, Entrepôts pleins, Quint du roi | Canonniers, Chêne massif, Flotte des Indes | Bonnes affaires, Escorte royale |
+| Espagnols | Foi | Solde, Bonnes récoltes, Reliques | Vétérans, Contremaîtres, Pèlerinage | Colonie prospère, Reliquaire |
+| Espagnols | Fortification | Solde, Remparts, Charpentiers | Tir groupé, Casemates, Poudre sèche | Grande armée, Grand fort |
 
 | Étage | Compétence | Effet |
 | --- | --- | --- |
@@ -115,6 +115,24 @@ Propres aux Français :
 | 3 | Hauts bords | 20 % de coque en plus aux gros navires |
 | 3 | Part de prise | 25 points de plus par abordage |
 | 3 | Privilège royal | 2 or de plus par commande de la métropole |
+
+Propres aux Espagnols :
+
+| Étage | Compétence | Effet |
+| --- | --- | --- |
+| 1 | Quint du roi | 15 points de plus par or exporté |
+| 1 | Reliques | Des reliques à rapporter à une mission : voir « Reliques » |
+| 2 | Flotte des Indes | Un galion escorté exporte l'or en trop : voir « Flotte des Indes » |
+| 2 | Pèlerinage | 2 or de plus par relique |
+| 2 | Casemates | À moins de 20 unités d'un de leurs Forts, les soldats résistent 40 % mieux |
+| 2 | Poudre sèche | Canons des ports rechargés 25 % plus vite |
+| 3 | Escorte royale | Une frégate de plus avec la flotte |
+| 3 | Reliquaire | 50 points par relique |
+| 3 | Grand fort | 2 canons de plus par Fort, sur deux batteries hautes que tous les joueurs voient |
+
+**Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
+
+**Reliques.** La première apparaît une minute après l'achat de la compétence, la suivante 5 minutes après la remise ou la perte de la précédente. Elle attend sur une île, à plus de 50 unités de tout port et de la relique d'avant, là où des soldats peuvent débarquer et marcher. Seul son joueur la voit, d'une croix d'or sur la minicarte. Une de ses unités la ramasse en passant et la porte à une de ses missions, contre 3 or. Les autres joueurs peuvent attaquer l'unité, sans savoir ce qu'elle porte : si elle tombe à terre, la relique reste là ; en mer, elle est perdue.
 
 - Un gros navire est un navire qui a choisi sa classe : le navire amiral et les petits navires n'en sont pas.
 

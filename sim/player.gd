@@ -30,6 +30,11 @@ var company_wait: float = 0.0
 ## Secondes avant le prochain contrebandier, puis avant les prochains déserteurs.
 var smuggler_wait: float = 0.0
 var deserters_wait: float = 0.0
+## Secondes avant la prochaine flotte des Indes, puis avant la prochaine relique, et place de la
+## dernière.
+var fleet_wait: float = 0.0
+var relic_wait: float = 0.0
+var last_relic: Vector2 = Vector2.INF
 ## Dernière attaque à terre dont il a été prévenu.
 var alert_time: float = -INF
 var alert_position: Vector2

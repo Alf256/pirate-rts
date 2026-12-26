@@ -30,6 +30,8 @@ var shots: Dictionary[int, LongShot] = {}
 var barrels: Dictionary[int, PowderBarrel] = {}
 ## L'épave du joueur, où qu'elle soit, et celles qu'il voit, par propriétaire.
 var wrecks: Dictionary[int, Wreck] = {}
+## Celle que ce joueur doit rapporter à une mission, ou null.
+var relic: Relic
 ## Baleines en surface qu'il voit ou dont il aperçoit le souffle.
 var whales: Dictionary[int, Whale] = {}
 ## Animaux restants des gisements de gibier que le joueur connaît, par leur rang sur la
@@ -62,6 +64,7 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			ship.recall_boats()
 	for port: Port in state.ports.values():
 		var copy: Port = Port.from_dict(port.to_dict(port.owner_id == p_player_id))
+		copy.has_grand_fort = port.is_fort_grand(state.balance)
 		if p_player_id not in [port.owner_id, port.capturer_id]:
 			# Des dégâts ou une prise trahiraient des soldats cachés.
 			copy.end_capture()
@@ -119,6 +122,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 		var is_own: bool = wreck.owner_id == p_player_id
 		if is_own or FogOfWar.sees(state, p_player_id, wreck.position):
 			view.wrecks[wreck.owner_id] = Wreck.from_dict(wreck.to_dict(is_own))
+	if state.relics.has(p_player_id):
+		view.relic = Relic.from_dict(state.relics[p_player_id].to_dict())
 	for voyage: Voyage in state.voyages.values():
 		if voyage.ship.owner_id == p_player_id:
 			view.voyages[voyage.ship.id] = Voyage.from_dict(voyage.to_dict())
@@ -193,6 +198,7 @@ func to_dict() -> Dictionary:
 		"game_left": game_left,
 		"barrels": barrels_data,
 		"wrecks": wrecks_data,
+		"relic": {} if relic == null else relic.to_dict(),
 		"whales": whales_data,
 		"voyages": voyages_data,
 	}
@@ -247,6 +253,8 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for whale_data: Dictionary in data["whales"]:
 		var whale: Whale = Whale.from_dict(whale_data)
 		view.whales[whale.id] = whale
+	if not (data["relic"] as Dictionary).is_empty():
+		view.relic = Relic.from_dict(data["relic"] as Dictionary)
 	for wreck_data: Dictionary in data["wrecks"]:
 		var wreck: Wreck = Wreck.from_dict(wreck_data)
 		view.wrecks[wreck.owner_id] = wreck

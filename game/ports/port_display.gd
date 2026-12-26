@@ -97,6 +97,8 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 				port.owner_id, port.building_levels[index]
 			)
 		)
+	if port.has_grand_fort:
+		node.show_grand_fort()
 	var standing: Array[int] = []
 	for site: Worksite in sites:
 		if site.kind != Worksite.Kind.BUILDING:

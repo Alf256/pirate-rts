@@ -78,6 +78,11 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Comptoir pirate | `SMUGGLERS_POST`, `SmugglerSystem` | Bâtiment débloqué par la Contrebande (`Building.UNLOCKED`), où les pirates vendent leurs cargaisons volées |
 | Contrebandier | `Ship.is_smuggler` | Navire marchand qui vient commercer avec un comptoir pirate |
 | Navire de la Compagnie | `CompanySystem`, `Ship.is_company` | Navire marchand qui vient seul vendre le trop-plein d'un port (`surplus`), avec la compétence du même nom |
+| Flotte des Indes | `TreasureFleetSystem`, `Ship.is_treasure` | Galion et frégates qui exportent seuls l'or d'un port plein, avec la compétence du même nom |
+| Relique | `Relic`, `RelicSystem` | Objet caché sur une île, connu d'un seul joueur, que ses soldats portent à une mission contre de l'or |
+| Oratoire | `RelicDisplay` | Ruine où attend une relique |
+| Casemates | `Balance.casemates_range` | Abris du Fort : les soldats proches perdent moins d'hommes, avec la compétence du même nom |
+| Grand fort | `Port.has_grand_fort`, `FactionModels.GRAND_FORTS` | Fort agrandi de deux batteries hautes par la compétence du même nom |
 | Équipage | `ShipCrew` | Marins visibles à bord. Du décor : ils ne se comptent pas et ne changent aucune règle |
 | Capitaine | `ShipCaptain` | Celui qui tient la barre d'un navire. Du décor, comme l'équipage |
 | Pont | `ShipDeck` | Points d'un navire où ses marins marchent, et leurs postes |

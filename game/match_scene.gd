@@ -41,6 +41,7 @@ var _soldiers_hover := SoldiersHover.new()
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
 @onready var _attacks: AttackInput = $AttackInput
 @onready var _wrecks: WreckDisplay = $WreckDisplay
+@onready var _relics: RelicDisplay = $RelicDisplay
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _wind: WindDisplay = $WindDisplay
 @onready var _fog: FogDisplay = $FogDisplay
@@ -70,6 +71,7 @@ func _ready() -> void:
 	_soldiers_hover.setup(_soldiers)
 	$Interface.add_child(_soldiers_hover)
 	_barrels.setup(_map_display.ground_height)
+	_relics.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
 	_whaleboats.setup(_fleet, _whales)
 	_ports.setup(_map, _map_display.ground_height)
@@ -188,6 +190,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_whale_trails.show_view(view)
 	_storms.show_view(view)
 	_wrecks.show_view(view)
+	_relics.show_view(view)
 	_wind.show_view(view)
 	_fog.show_view(view)
 	_ports.show_known(_fog.is_known)

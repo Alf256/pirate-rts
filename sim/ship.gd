@@ -98,6 +98,13 @@ var is_company: bool = false
 ## Navire qui commerce avec un comptoir pirate : voir `SmugglerSystem`. Connu de son
 ## propriétaire seul, pour la même raison.
 var is_smuggler: bool = false
+## Galion de la flotte des Indes ou son escorte : voir `TreasureFleetSystem`. Connu de son
+## propriétaire seul, pour la même raison.
+var is_treasure: bool = false
+## Galion que ce navire escorte, ou 0, et sa place autour de lui : 0 pour le galion. Connus de
+## l'hôte seul.
+var escorted_id: int = 0
+var escort_rank: int = 0
 ## Port où il apporte son or, ou 0 sur le chemin du retour, et temps qu'il passe encore à
 ## quai. Connus de l'hôte seul.
 var trade_port_id: int = 0
@@ -262,6 +269,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	if for_owner:
 		data["is_company"] = is_company
 		data["is_smuggler"] = is_smuggler
+		data["is_treasure"] = is_treasure
 		data["experience"] = experience
 		data["rebuild_progress"] = rebuild_progress
 		data["is_rebuild_paid"] = is_rebuild_paid
@@ -336,6 +344,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.is_trader = data["is_trader"]
 	ship.is_company = data.get("is_company", false)
 	ship.is_smuggler = data.get("is_smuggler", false)
+	ship.is_treasure = data.get("is_treasure", false)
 	ship.rebuild_progress = data.get("rebuild_progress", 0.0)
 	ship.is_rebuild_paid = data.get("is_rebuild_paid", false)
 	ship.has_destination = data.has("destination")

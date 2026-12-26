@@ -58,7 +58,7 @@ var skill_stage_needs: Array[int] = [0, 1, 2]
 static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	Skill.create(
 		&"forced_march", "Marche forcée", "Soldats %d %% plus rapides", 0,
-		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING, Skill.Specialty.FAITH],
+		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING],
 		{&"soldiers_speed": 1.15}
 	),
 	Skill.create(
@@ -106,11 +106,7 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"good_roads", "Bonnes routes", "Charrettes %d %% plus rapides", 0,
-		[
-			Skill.Specialty.SMUGGLING,
-			Skill.Specialty.EAST_INDIA_TREATY,
-			Skill.Specialty.TREASURE_FLEET,
-		],
+		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY],
 		{&"cart_speed": 1.4}
 	),
 	Skill.create(
@@ -134,7 +130,6 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 			Skill.Specialty.PIRACY,
 			Skill.Specialty.ROYAL_NAVY,
 			Skill.Specialty.TREASURE_FLEET,
-			Skill.Specialty.FORTIFICATION,
 		],
 		{&"wide_shot_reload": 1.0 / 1.15, &"long_shot_reload": 1.0 / 1.15}
 	),
@@ -154,20 +149,17 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"workshops", "Ateliers", "Recettes %d %% plus rapides", 1,
-		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.FAITH],
+		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY],
 		{&"refining_speed": 1.25}
 	),
 	Skill.create(
 		&"trade", "Négoce", "Commandes %d %% plus fréquentes", 1,
-		[Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.EAST_INDIA_TREATY],
 		{&"commission_delay": 0.5}
 	),
 	Skill.create(
 		&"foremen", "Contremaîtres", "Chantiers %d %% plus rapides", 1,
-		[
-			Skill.Specialty.FAITH,
-			Skill.Specialty.FORTIFICATION,
-		],
+		[Skill.Specialty.FAITH],
 		{&"work_speed": 1.3}
 	),
 	Skill.create(
@@ -177,17 +169,17 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"elite", "Élite", "Unités spéciales %d niveau plus tôt", 2,
-		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING, Skill.Specialty.FAITH],
+		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING],
 		{}, {&"special_unit_level": -1}
 	),
 	Skill.create(
 		&"admiralty", "Amirauté", "%d navire de plus", 2,
-		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY],
 		{}, {&"max_ships": 1}
 	),
 	Skill.create(
 		&"spyglass", "Longue-vue", "Navires voient %d %% plus loin", 2,
-		[Skill.Specialty.SMUGGLING, Skill.Specialty.FORTIFICATION],
+		[Skill.Specialty.SMUGGLING],
 		{&"ship_vision": 1.3}
 	),
 	Skill.create(
@@ -257,6 +249,43 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	Skill.create(
 		&"royal_charter", "Privilège royal", "%d or de plus par commande", 2,
 		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"commission_gold": 2}
+	),
+	# Propres aux Espagnols.
+	Skill.create(
+		&"royal_fifth", "Quint du roi", "%d points de plus par or exporté", 0,
+		[Skill.Specialty.TREASURE_FLEET], {}, {&"gold_points": 15}
+	),
+	Skill.create(
+		&"treasure_fleet", "Flotte des Indes", "Un galion escorté exporte l'or en trop", 1,
+		[Skill.Specialty.TREASURE_FLEET], {}, {&"treasure_fleet": 1}
+	),
+	Skill.create(
+		&"royal_escort", "Escorte royale", "%d frégate de plus avec la flotte", 2,
+		[Skill.Specialty.TREASURE_FLEET], {}, {&"treasure_escorts": 1}
+	),
+	Skill.create(
+		&"relics", "Reliques", "À rapporter à une mission contre de l'or", 0,
+		[Skill.Specialty.FAITH], {}, {&"relics": 1}
+	),
+	Skill.create(
+		&"pilgrimage", "Pèlerinage", "%d or de plus par relique", 1,
+		[Skill.Specialty.FAITH], {}, {&"relic_gold": 2}
+	),
+	Skill.create(
+		&"reliquary", "Reliquaire", "%d points par relique", 2,
+		[Skill.Specialty.FAITH], {}, {&"relic_points": 50}
+	),
+	Skill.create(
+		&"casemates", "Casemates", "Soldats près d'un Fort : %d %% plus résistants", 1,
+		[Skill.Specialty.FORTIFICATION], {&"fort_wounds": 1.0 / 1.4}
+	),
+	Skill.create(
+		&"dry_powder", "Poudre sèche", "Canons des ports rechargés %d %% plus vite", 1,
+		[Skill.Specialty.FORTIFICATION], {&"port_reload": 1.0 / 1.25}
+	),
+	Skill.create(
+		&"grand_fort", "Grand fort", "%d canons de plus par Fort", 2,
+		[Skill.Specialty.FORTIFICATION], {}, {&"fort_cannons": 2}
 	),
 ])  # Repère
 ## Compétences acquises, par joueur. `Match` les y met toutes ; la vue d'un joueur, les
@@ -544,6 +573,20 @@ var smuggled_points: int = 25
 var smuggler_delay: float = 300.0
 ## Temps entre deux arrivées de déserteurs.
 var deserters_delay: float = 360.0
+## Flotte des Indes : cargaisons d'or du galion, frégates qui l'escortent, et temps entre deux
+## flottes.
+var treasure_fleet_load: int = 3  # Repère
+var treasure_fleet_escorts: int = 1  # Repère
+var treasure_fleet_delay: float = 120.0  # Repère
+## Reliques : temps avant la première, puis avant la suivante ; or d'une relique ; distance où
+## une unité la ramasse ou la remet ; écart avec la précédente et avec tout port.
+var relic_first_delay: float = 60.0  # Repère
+var relic_delay: float = 300.0
+var relic_gold: int = 3
+var relic_range: float = 3.0  # Repère
+var relic_gap: float = 50.0  # Repère
+## Autour d'un Fort, là où les casemates abritent les soldats.
+var casemates_range: float = 20.0  # Repère
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
 ## niveau du bâtiment.
 var refining_time: Array[float] = [60.0, 45.0, 30.0, 24.0, 20.0]  # Repère
@@ -920,6 +963,9 @@ static func trial() -> Balance:
 	balance.company_delay /= TRIAL_SPEED
 	balance.smuggler_delay /= TRIAL_SPEED
 	balance.deserters_delay /= TRIAL_SPEED
+	balance.treasure_fleet_delay /= TRIAL_SPEED
+	balance.relic_first_delay /= TRIAL_SPEED
+	balance.relic_delay /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED
@@ -1307,6 +1353,10 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 	var cost: Dictionary[int, int] = {}
 	cost.assign(costs[level - 1])
 	return cost
+
+
+func port_cannon_reload_time_of(player_id: int) -> float:
+	return port_cannon_reload_time * skill_factor(player_id, &"port_reload")
 
 
 func building_solidity(player_id: int, level: int) -> float:

@@ -4,6 +4,8 @@ Les neuf scènes (`plate_*.webp`), une par spécialité, le bureau (`desk_*.webp
 
 Les six icônes propres aux pirates (`smugglers_post`, `night_runs`, `hidden_holds`, `point_blank`, `plunder`, `deserters`) et les huit propres aux Français (`royal_shipwrights`, `heavy_guns`, `tall_decks`, `letter_of_marque`, `boarding_hooks`, `prize_share`, `company_ship`, `royal_charter`) sont provisoires, en attendant #313 : un script assemble les icônes et les cachets de ce dossier, et dessine le parchemin et le grappin.
 
+Les neuf icônes propres aux Espagnols (`royal_fifth`, `treasure_fleet`, `royal_escort`, `relics`, `pilgrimage`, `reliquary`, `casemates`, `dry_powder`, `grand_fort`) sont des rendus Blender. La couronne, la croix, la châsse, la calebasse, la coquille, la poudre et les murs ont été faits pour le jeu ; les navires, le canon et le tonneau viennent de Poly Haven.
+
 ## Modèles d'autres auteurs
 
 Publiés sur Sketchfab et repris de la collection [Objaverse](https://huggingface.co/datasets/allenai/objaverse). Les matières de l'ancre, des sacs et de la plume ont été changées, tous ont été redimensionnés.

@@ -107,6 +107,10 @@ func test_a_fort_shows_as_many_guns_as_it_fires() -> void:
 			assert_int(guns).override_failure_message(
 				"camp %d, niveau %d" % [faction, level]
 			).is_equal(balance.fort_cannons[level - 1])
+		var batteries: Node3D = auto_free(FactionModels.grand_fort_scene(faction).instantiate())
+		assert_int(batteries.find_children("gun*", "Node3D", true, false).size()).is_equal(
+			Balance.skill_list[&"grand_fort"].bonuses[&"fort_cannons"]
+		)
 
 
 ## L'effet se lit avant de payer.

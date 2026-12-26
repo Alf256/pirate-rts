@@ -29,6 +29,7 @@ func tick(state: Match, _delta: float) -> void:
 		if winner != null:
 			winner.gain_experience(state.balance)
 		ConvoySystem.lose(state, ship, ship.last_foe_id)
+		TreasureFleetSystem.lose(state, ship)
 		if ship.is_flagship:
 			FlagshipSystem.become_raft(state, ship)
 		else:
