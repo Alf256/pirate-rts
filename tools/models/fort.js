@@ -263,6 +263,42 @@ function fifth(b, style) {
   });
 }
 
+/** Grand fort : une batterie haute sur chaque courtine de côté, au-dessus de la cour. */
+const BATTERY = { z: SIDE - 0.25, half: 1.45, rise: 1.75 };
+function grand(b, style) {
+  const isWooden = style.faction === 'pirate';
+  const top = WALK + BATTERY.rise;
+  const wide = BATTERY.half * 2;
+  for (const side of [-1, 1]) {
+    b.at(0, 0, side * BATTERY.z, side > 0 ? 0 : Math.PI, () => {
+      if (isWooden) {
+        for (const x of [-1, 1]) for (const z of [-1, 1]) b.cylinder('darkPlanks', [0.14, 0.18, top + 0.7, 7], x * (BATTERY.half - 0.1), top / 2 + 0.35, z * (BATTERY.half - 0.1));
+        for (let i = 0; i < 9; i++) for (const z of [-1, 1]) b.cylinder('greyPlanks', [0.14, 0.16, BATTERY.rise, 7], (i - 4) * 0.32, WALK + BATTERY.rise / 2, z * (BATTERY.half - 0.15));
+        for (let i = 0; i < 8; i++) for (const x of [-1, 1]) b.cylinder('greyPlanks', [0.14, 0.16, BATTERY.rise, 7], x * (BATTERY.half - 0.15), WALK + BATTERY.rise / 2, (i - 3.5) * 0.32);
+      } else {
+        b.box(wallOf(style), [wide, BATTERY.rise, wide], 0, WALK + BATTERY.rise / 2, 0);
+        b.box(trimOf(style), [wide + 0.16, 0.12, wide + 0.16], 0, top - 0.06, 0);
+        for (const x of [-0.75, 0.75]) b.box('shadow', [0.12, 0.6, 0.06], x, WALK + 0.95, -BATTERY.half);
+      }
+      b.box(isWooden ? 'greyPlanks' : 'paving', [wide, 0.1, wide], 0, top + 0.02, 0);
+      for (const turn of quarters) {
+        b.at(0, top, 0, turn, () => {
+          for (const x of [-1.1, -0.55, 0, 0.55, 1.1]) {
+            // L'embrasure du canon.
+            if (turn === 0 && x === 0) continue;
+            b.box(isWooden ? 'darkPlanks' : wallOf(style), [0.36, 0.46, 0.24], x, 0.25, BATTERY.half - 0.14);
+            if (!isWooden) b.box(trimOf(style), [0.42, 0.07, 0.3], x, 0.5, BATTERY.half - 0.14);
+          }
+        });
+      }
+      scan(b, 'cannon', 0, top + 0.07, 0.5, 0, 0.72);
+      b.mark('gun', 0, top + 0.07, 0.5, 0);
+      b.cylinder('darkPlanks', [0.04, 0.07, 3, 6], -1.05, top + 1.5, -1.05);
+      pennant(b, -1.05, top + 2.75, -1.05, { french: 'blueCloth', spanish: 'yellowCloth' }[style.faction] ?? 'redCloth', 1.4);
+    });
+  }
+}
+
 const detail = (draw, style) => {
   const b = new Builder();
   b.routes = 40;
@@ -292,5 +328,6 @@ function site(style) {
 export const forts = Object.fromEntries(Object.entries(STYLES).flatMap(([faction, style]) => [
   [`building_fort_${faction}`, () => fort(style)],
   [`site_fort_${faction}`, () => site(style)],
+  [`grand_fort_${faction}`, () => detail(grand, style)],
   ...[second, third, fourth, fifth].map((draw, i) => [`upgrade_fort_${i + 2}_${faction}`, () => detail(draw, style)]),
 ]));

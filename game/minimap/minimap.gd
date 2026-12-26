@@ -33,6 +33,9 @@ const PORT_SIZE: float = 7.0
 const SHIP_RADIUS: float = 2.5
 const SOLDIERS_RADIUS: float = 1.8
 const WRECK_SIZE: float = 3.5
+## Relique à rapporter : une croix d'or.
+const RELIC_COLOR: Color = Color(1.0, 0.83, 0.3)
+const RELIC_SIZE: float = 5.0
 const OUTLINE: float = 1.0
 ## Le cercle d'une attaque se resserre plusieurs fois sur elle.
 const ALERT_COLOR: Color = Color("ff3b2e")
@@ -171,6 +174,7 @@ func _draw_view() -> void:
 					place - arm * WRECK_SIZE, place + arm * WRECK_SIZE,
 					Color.BLACK if width > 2.0 else _outline_color(wreck.owner_id), width, true
 				)
+	_draw_relic()
 	for ship: Ship in _view.ships.values():
 		var center: Vector2 = position_of(ship.position)
 		draw_circle(center, SHIP_RADIUS + OUTLINE, _outline_color(ship.owner_id))
@@ -207,3 +211,21 @@ func _fit(bounds: Rect2) -> Transform2D:
 	var ratio: float = minf(room.x / area.size.x, room.y / area.size.y)
 	var centered := Transform2D(0.0, Vector2.ONE * ratio, 0.0, size / 2.0 - area.get_center() * ratio)
 	return centered * on_screen
+
+
+## Là où elle attend, ou sur l'unité qui la porte.
+func _draw_relic() -> void:
+	if _view.relic == null:
+		return
+	var place: Vector2 = position_of(_view.relic.position)
+	for width: float in [5.0, 2.5]:
+		var color: Color = Color.BLACK if width > 3.0 else RELIC_COLOR
+		var edge: float = 1.0 if width > 3.0 else 0.0
+		draw_line(
+			place - Vector2(0.0, RELIC_SIZE + edge), place + Vector2(0.0, RELIC_SIZE + edge),
+			color, width, true
+		)
+		draw_line(
+			place + Vector2(-RELIC_SIZE * 0.7 - edge, -RELIC_SIZE * 0.35),
+			place + Vector2(RELIC_SIZE * 0.7 + edge, -RELIC_SIZE * 0.35), color, width, true
+		)

@@ -90,7 +90,7 @@ func tick(state: Match, delta: float) -> void:
 	for port: Port in state.ports.values():
 		_work(state, port, delta)
 	for ship: Ship in state.ships.values():
-		if ship.is_trader and not ship.is_company and not ship.is_smuggler:
+		if ship.is_trader and not (ship.is_company or ship.is_smuggler or ship.is_treasure):
 			_sail(state, ship, delta)
 
 

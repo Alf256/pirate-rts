@@ -213,9 +213,12 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	SmugglerSystem.stash(state, ship.owner_id, target.hold)
 	target.cargo = Goods.NONE
 	target.boarding_progress = 0.0
+	TreasureFleetSystem.lose(state, target)
 	target.is_trader = false
 	target.is_company = false
 	target.is_smuggler = false
+	target.is_treasure = false
+	target.escorted_id = 0
 	ConvoySystem.lose(state, target, ship.owner_id)
 	target.cancel_orders()
 	target.stop_charging()
