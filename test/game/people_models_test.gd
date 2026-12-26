@@ -54,7 +54,7 @@ func _scenes() -> Array[PackedScene]:
 	var scenes: Array[PackedScene] = []
 	for group: Dictionary in [
 		FactionModels.SETTLERS, FactionModels.SAILORS, FactionModels.SOLDIERS,
-		FactionModels.SPECIALISTS, FactionModels.RESIDENTS,
+		FactionModels.SPECIALISTS, FactionModels.RESIDENTS, FactionModels.CAPTAINS,
 	]:
 		for scene: PackedScene in group.values():
 			scenes.append(scene)

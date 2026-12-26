@@ -3,10 +3,9 @@ extends RefCounted
 ## Pont d'un navire : où ses marins marchent et travaillent. `tools/models/decks.js` l'a
 ## tracé dans le modèle, hors des mâts, des canons et du bord. Lu une fois par modèle.
 
-enum Post { HELM, ROPE, LOOKOUT, LARBOARD_GUN, STARBOARD_GUN }
+enum Post { ROPE, LOOKOUT, LARBOARD_GUN, STARBOARD_GUN }
 
 const POST_NAMES: Dictionary[String, Post] = {
-	"helm": Post.HELM,
 	"rope": Post.ROPE,
 	"lookout": Post.LOOKOUT,
 	"larboard": Post.LARBOARD_GUN,
@@ -99,10 +98,7 @@ func path(from: int, to: int) -> PackedVector3Array:
 ## Répartit `count` marins sur les ponts, selon leur surface.
 func crew_places(count: int) -> PackedInt32Array:
 	var places: PackedInt32Array = []
-	var helm: Array = _stations[Post.HELM]
-	if not helm.is_empty():
-		places.append((helm[0] as Station).point)
-	for rank: int in range(places.size(), count):
+	for rank: int in count:
 		places.append((rank * 7919 + 13) % size())
 	return places
 

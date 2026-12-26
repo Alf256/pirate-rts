@@ -8,7 +8,8 @@ import {
 /**
  * Plan de chaque navire : la coque libre dont il part, comment on la refaçonne, son
  * gréement et ce qu'il porte. `stormJib` : coins [x, y] de la voile des voiles renforcées,
- * que le jeu ajoute ; `hold` : place [x, z] des caisses d'une cargaison. Cotes en mètres : +X vers l'avant, 0 au niveau de la
+ * que le jeu ajoute ; `hold` : place [x, z] des caisses d'une cargaison ; `helm` : place [x, z]
+ * du capitaine, derrière une roue, ou à droite d'une barre franche si `hasTiller`. Cotes en mètres : +X vers l'avant, 0 au niveau de la
  * quille d'origine.
  */
 
@@ -31,7 +32,8 @@ const SMALL_HULL = {
   guns: [[-5.2, 1.6], [-2.6, 1.32], [0.4, 1.22], [3.4, 1.28]],
   crew: [[-8.8, 0], [-7.2, 0.8], [-6.6, -0.9], [-3.6, 1], [1.6, 1.4], [2.4, -1.4], [5.4, -0.9]],
   scale: 0.9,
-  helm: [-7.4, 0],
+  helm: [-7.15, 0.5],
+  hasTiller: true,
   deckGuns: [-1.6, 2.2],
   gear: 2,
   lanterns: { stern: null, sides: [-6.6, 5.2] },
@@ -105,7 +107,7 @@ export const PLANS = {
       [7.43, 3.36], [10, 3.44], [-10.34, 2.29], [-1.64, 1.75], [6.19, 1.78]],
     crew: [[-15, 1.2], [-9.6, 1.6], [-4.6, 1.5], [1.6, 2.4], [2.6, -2.5], [6.8, -1.8], [10.8, 1.5]],
     scale: 1,
-    helm: [-10.35, 0],
+    helm: [-10.15, 0],
     deckGuns: [-7, 5.6],
     lanterns: { stern: null, sides: [-12, 8.6] },
   },
@@ -138,7 +140,7 @@ export const PLANS = {
     guns: [[-5.8, 1.75], [-4.2, 1.5], [-2.6, 1.32], [-1, 1.25], [0.7, 1.22], [2.4, 1.22], [4.1, 1.3], [5.6, 1.5]],
     crew: [[-8.8, 0], [-7.2, 0.8], [-6.6, -0.9], [-3.6, 1], [1.6, 1.5], [2.4, -1.5], [5.4, -0.9]],
     scale: 0.72,
-    helm: [-7.4, 0],
+    helm: [-7.15, 0],
     deckGuns: [-4.6, 3.2],
     gear: 3,
     lanterns: { stern: null, sides: [-6.6, 5.2] },
@@ -186,7 +188,7 @@ export const PLANS = {
     ],
     crew: [[-15, 1.2], [-9.6, 1.6], [-4.6, 1.5], [1.6, 2.4], [2.6, -2.5], [6.8, -1.8], [10.8, 1.5]],
     scale: 0.82,
-    helm: [-10.35, 0],
+    helm: [-10.15, 0],
     deckGuns: [-7, 5.6],
     lanterns: { stern: [-18.4, 11], sides: [-14.6, -6, 8.6] },
   },
