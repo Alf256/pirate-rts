@@ -83,7 +83,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | 2 | Négoce | La commande suivante arrive deux fois plus tôt |
 | 2 | Contremaîtres | Chantiers 30 % plus rapides |
 | 3 | Grande armée | Une unité de soldats de plus |
-| 3 | Élite | Unités spéciales dès la caserne de niveau 1 |
+| 3 | Élite | Unités spéciales dès le niveau 1 du Fort ou de la taverne |
 | 3 | Amirauté | Un navire de plus, à tous les paliers |
 | 3 | Longue-vue | Navires voient 30 % plus loin |
 | 3 | Colonie prospère | Une charrette de chantier de plus par port |
