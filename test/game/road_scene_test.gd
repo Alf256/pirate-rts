@@ -92,7 +92,7 @@ func test_each_faction_has_its_own_paving_and_lanterns() -> void:
 func test_the_menus_say_that_the_cart_is_on_its_way() -> void:
 	_port.add_building(Building.DISTILLERY, PLACE)
 	_port.add_building(Building.SHIPYARD, -PLACE)
-	_port.add_building(Building.MUSKETEERS_HALL, PLACE.orthogonal())
+	_port.add_building(Building.FORT, PLACE.orthogonal())
 	for goods: int in Goods.ALL:
 		_port.stockpile[goods] = 9
 	_port.stockpile[Goods.RUM] = 0

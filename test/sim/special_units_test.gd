@@ -106,7 +106,7 @@ func test_a_cannon_wrecks_buildings_and_ships_from_afar() -> void:
 		FRENCH_ID, Vector2(600, 0) + TestMaps.BARRACKS_OFFSET - Vector2(0, 34), SoldiersWeapon.CANNON
 	)
 	var port: Port = _state.ports_of(PIRATE_ID)[0]
-	assert_str(_attack(gunners, Barracks.place_of(port))).is_empty()
+	assert_str(_attack(gunners, Barracks.place_of(_balance, port))).is_empty()
 	_simulation.advance(0.1)
 	assert_float(port.building_damage[0]).is_equal(40.0)
 	assert_bool(gunners.has_destination).is_false()
@@ -186,7 +186,7 @@ func test_special_units_cross_the_sea_take_a_port_and_retreat() -> void:
 
 ## Des artificiers déjà contre la caserne française, et leur baril posé.
 func _place_barrel() -> Soldiers:
-	var wall: Vector2 = Barracks.place_of(_port)
+	var wall: Vector2 = Barracks.place_of(_balance, _port)
 	var sappers: Soldiers = _state.add_soldiers(
 		PIRATE_ID, wall - Vector2(0, 6), SoldiersWeapon.POWDER_BARREL
 	)

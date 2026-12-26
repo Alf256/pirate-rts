@@ -32,7 +32,7 @@ func before_test() -> void:
 	_state.add_player(ENEMY_ID, Faction.PIRATE)
 	_ship = _state.add_ship(PLAYER_ID, SHIP_PLACE)
 	_port = _state.add_port(PLAYER_ID, Vector2.ZERO)
-	_port.add_building(Building.PRESIDIO, BARRACKS)
+	_port.add_building(Building.FORT, BARRACKS)
 	_unit = _state.add_soldiers(PLAYER_ID, Vector2(20, 14))
 	_client = auto_free(RecordingClient.new())
 	_scene = TestMatchScene.create()
@@ -43,6 +43,17 @@ func before_test() -> void:
 	_camera = _scene.get_node("MatchCamera")
 	_camera.look_at_map(Vector2.ZERO)
 	_bar = _scene.get_node("Interface/ControlBar")
+
+
+func test_a_building_where_this_side_does_not_recruit_says_what_to_build() -> void:
+	_port.remove_building(0)
+	_port.add_building(Building.TAVERN, BARRACKS)
+	_show()
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	_show()
+	assert_bool(_barracks().visible).is_true()
+	assert_bool(_recruit_button().disabled).is_true()
+	assert_str(_recruit_button().tooltip_text).contains("Bâtissez un Fort")
 
 
 func test_a_barracks_offers_the_unit_of_its_side_and_its_price() -> void:
@@ -174,7 +185,7 @@ func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> vo
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	assert_bool(port_menu.visible).is_false()
 	assert_bool(_barracks().visible).is_true()
-	assert_str((_barracks().get_node("%BarracksTitle") as Label).text).is_equal("Presidio")
+	assert_str((_barracks().get_node("%BarracksTitle") as Label).text).is_equal("Fort")
 	assert_str((_barracks().get_node("%BarracksEffect") as Label).text).contains("2 fois plus vite")
 	_click(EMPTY_PLACE, MOUSE_BUTTON_LEFT)
 	assert_bool(_barracks().visible).is_false()

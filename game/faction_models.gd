@@ -78,11 +78,12 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_trading_post_spanish.glb"),
 		Faction.PIRATE: preload("res://assets/models/building_trading_post_pirate.glb"),
 	},
-	Building.MUSKETEERS_HALL: {
+	# En attendant ses propres modèles (#302).
+	Building.FORT: {
+		Faction.ENGLISH: preload("res://assets/models/building_presidio_spanish.glb"),
 		Faction.FRENCH: preload("res://assets/models/building_musketeers_hall_french.glb"),
-	},
-	Building.PRESIDIO: {
 		Faction.SPANISH: preload("res://assets/models/building_presidio_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_presidio_spanish.glb"),
 	},
 }
 ## Chantiers des mêmes bâtiments. `ConstructionStage` choisit les couches à montrer.
@@ -155,11 +156,12 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 	},
-	Building.MUSKETEERS_HALL: {
+	# En attendant ses propres modèles (#302).
+	Building.FORT: {
+		Faction.ENGLISH: preload("res://assets/models/site_presidio_spanish.glb"),
 		Faction.FRENCH: preload("res://assets/models/site_musketeers_hall_french.glb"),
-	},
-	Building.PRESIDIO: {
 		Faction.SPANISH: preload("res://assets/models/site_presidio_spanish.glb"),
+		Faction.PIRATE: preload("res://assets/models/site_presidio_spanish.glb"),
 	},
 }
 ## La scierie bâtie, puis son chantier, par couches comme les bâtiments.
@@ -239,7 +241,7 @@ const UNIQUE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_landmark_4.glb"),
 	preload("res://assets/models/upgrade_landmark_5.glb"),
 ]
-## Les mêmes pour les trois casernes et la taverne, où les pirates recrutent.
+## Les mêmes pour le Fort et la taverne.
 const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_2.glb"),
 	preload("res://assets/models/upgrade_barracks_3.glb"),
@@ -278,8 +280,7 @@ const UPGRADES: Dictionary[int, Array] = {
 		preload("res://assets/models/upgrade_tower_4.glb"),
 		preload("res://assets/models/upgrade_tower_5.glb"),
 	],
-	Building.MUSKETEERS_HALL: BARRACKS_UPGRADES,
-	Building.PRESIDIO: BARRACKS_UPGRADES,
+	Building.FORT: BARRACKS_UPGRADES,
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
 		preload("res://assets/models/upgrade_port_3.glb"),

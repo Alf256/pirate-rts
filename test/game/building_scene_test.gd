@@ -88,8 +88,8 @@ func test_every_faction_has_its_own_buildings() -> void:
 	var scenes: Array[PackedScene] = []
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
-			if building == Building.LIGHTHOUSE:
-				continue  # Il attend ses modèles (#247).
+			if building in [Building.LIGHTHOUSE, Building.FORT]:
+				continue  # Ils attendent leurs modèles (#247, #302).
 			scenes.append(FactionModels.building_scene(building, faction))
 	for scene: PackedScene in scenes:
 		assert_int(scenes.count(scene)).is_equal(1)
@@ -121,7 +121,7 @@ func test_the_tavern_tells_both_its_effects() -> void:
 	assert_str(
 		actions.button_for(BuildingSystem.ORDERS[Building.TAVERN]).tooltip_text
 	).contains("recrute").contains("offre une recrue").contains("aborde 25 % plus vite")
-	assert_str(BarracksMenu.describe(state.balance, Building.TAVERN, 3)).contains(
+	assert_str(BarracksMenu.describe(state.balance, Building.TAVERN, 3, Faction.PIRATE)).contains(
 		"3 d'avance"
 	).contains("55 %")
 

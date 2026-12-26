@@ -26,7 +26,7 @@ static func harvest_speed(balance: Balance, port: Port, goods: int) -> float:
 	return balance.mission_gold_speed[level - 1] if goods == Goods.GOLD and level > 0 else 0.0
 
 
-## À la fin d'une réparation dans ce port. Seule la taverne, caserne des pirates, repose un
+## À la fin d'une réparation dans ce port. Seule la taverne repose un
 ## équipage : il aborde plus vite jusqu'à sa prochaine prise.
 static func rest_crew(ship: Ship, port: Port) -> void:
 	ship.crew_rest = maxi(ship.crew_rest, port.building_level(Building.TAVERN))
