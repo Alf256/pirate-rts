@@ -50,20 +50,11 @@ static func arsenal_level(balance: Balance, ship: Ship, ports: Array[Port]) -> i
 	return level
 
 
-## Prix d'un module dans un arsenal de ce niveau. Il baisse par la ressource la plus
-## demandée, sans jamais devenir gratuit.
+## Prix d'un module dans un arsenal de ce niveau.
 static func module_price(
 	balance: Balance, price: Dictionary[int, int], arsenal: int
 ) -> Dictionary[int, int]:
-	var reduced: Dictionary[int, int] = price.duplicate()
-	if arsenal == 0:
-		return reduced
-	for unit: int in mini(balance.royal_arsenal_discount[arsenal - 1], Cost.units(price) - 1):
-		var most: int = reduced.find_key(reduced.values().max())
-		reduced[most] -= 1
-		if reduced[most] == 0:
-			reduced.erase(most)
-	return reduced
+	return price if arsenal == 0 else Cost.reduced(price, balance.royal_arsenal_discount[arsenal - 1])
 
 
 ## Ressources manquantes que remplace 1 or dans un prix payé par ces ports, tous au même

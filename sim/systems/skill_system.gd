@@ -81,13 +81,15 @@ func _specialty_of(order: Order) -> int:
 
 ## Une coque plus solide gagne aussi ses points : un navire intact le reste.
 func _learn(state: Match, player: Player, skill: Skill) -> void:
-	var before: float = state.balance.skill_factor(player.id, &"hull")
-	player.skills.append(skill.id)
-	var growth: float = state.balance.skill_factor(player.id, &"hull") / before
-	for ship: Ship in state.ships.values():
-		if ship.owner_id == player.id:
-			ship.hull *= growth
+	var fleet: Array[Ship] = state.ships.values().filter(
+		func(ship: Ship) -> bool: return ship.owner_id == player.id
+	)
 	for voyage: Voyage in state.voyages.values():
 		if voyage.ship.owner_id == player.id:
-			voyage.ship.hull *= growth
+			fleet.append(voyage.ship)
+	for ship: Ship in fleet:
+		ship.hull /= state.balance.ship_skill_factor(ship, &"hull")
+	player.skills.append(skill.id)
+	for ship: Ship in fleet:
+		ship.hull *= state.balance.ship_skill_factor(ship, &"hull")
 	state.apply_limits(player)
