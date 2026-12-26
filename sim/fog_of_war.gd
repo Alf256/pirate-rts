@@ -64,6 +64,22 @@ static func sees_founding(state: Match, player_id: int, site: PortSite) -> bool:
 
 ## Seulement les morceaux à portée de vue : ils n'indiquent pas où est le navire.
 static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
+	var seen: Array[WakeTrail] = []
+	seen.assign(_in_sight(state, player_id, state.wake_trails))
+	return seen
+
+
+## Même règle pour les marques des baleines.
+static func seen_whale_trails(state: Match, player_id: int) -> Array[WhaleTrail]:
+	var seen: Array[WhaleTrail] = []
+	seen.assign(_in_sight(state, player_id, state.whale_trails))
+	return seen
+
+
+## Parmi `pieces`, qui ont toutes une `position`, celles à portée de vue du joueur.
+static func _in_sight(state: Match, player_id: int, pieces: Array) -> Array:
+	if pieces.is_empty():
+		return []
 	# Des centaines de morceaux à trier par vue : on ne cherche ce qui
 	# voit qu'une fois, et le dernier qui a vu un morceau voit souvent le suivant.
 	var light: float = DayCycle.vision_share(state.balance, state.time)
@@ -85,16 +101,16 @@ static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
 		if unit.owner_id == player_id and not unit.is_aboard():
 			places.append(unit.position)
 			ranges.append((state.balance.soldiers_vision * light) ** 2)
-	var seen: Array[WakeTrail] = []
+	var seen: Array = []
 	var last: int = 0
-	for trail: WakeTrail in state.wake_trails:
-		var point: Vector2 = trail.position
+	for piece: RefCounted in pieces:
+		var point: Vector2 = piece.get(&"position")
 		if last < places.size() and places[last].distance_squared_to(point) <= ranges[last]:
-			seen.append(trail)
+			seen.append(piece)
 			continue
 		for index: int in places.size():
 			if places[index].distance_squared_to(point) <= ranges[index]:
-				seen.append(trail)
+				seen.append(piece)
 				last = index
 				break
 	return seen

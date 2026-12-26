@@ -22,7 +22,7 @@ func _fade(state: Match, delta: float) -> void:
 	var kept: Array[WakeTrail] = []
 	for trail: WakeTrail in state.wake_trails:
 		trail.freshness -= delta / balance.wake_duration(trail.is_wide)
-		if trail.freshness > 0.0 and not _is_stormy(storms, trail.position):
+		if trail.freshness > 0.0 and not is_stormy(storms, trail.position):
 			kept.append(trail)
 	state.wake_trails = kept
 
@@ -41,11 +41,11 @@ func _follow(state: Match, ship: Ship) -> void:
 	trail.position = last.lerp(ship.position, 0.5)
 	trail.heading = last.angle_to_point(ship.position)
 	trail.is_wide = ship.has_cargo
-	if not _is_stormy(state.storms.values(), trail.position):
+	if not is_stormy(state.storms.values(), trail.position):
 		state.wake_trails.append(trail)
 
 
-func _is_stormy(storms: Array[Storm], place: Vector2) -> bool:
+static func is_stormy(storms: Array[Storm], place: Vector2) -> bool:
 	for storm: Storm in storms:
 		if storm.covers(place):
 			return true
