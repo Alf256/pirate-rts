@@ -826,6 +826,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Un navire va 25 % plus vite vent arrière et 25 % moins vite vent de face. Entre les deux, l'effet suit l'angle ; vent de travers, il est nul.
 - L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau, modules et capacité. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
 - Une rose des vents, dans le coin de la minimap et tournée comme elle, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
+- Chaque camp a un seul drapeau, sur ses navires, ses ports, son fort et ses bâtiments : croix de Saint-Georges pour les Anglais, trois lys d'or sur bleu pour les Français, croix de Bourgogne rouge sur or pour les Espagnols, crâne et deux sabres sur noir pour les pirates.
 - Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.
 
 ### Tempêtes

@@ -17,6 +17,8 @@ export const WILDS = [
 ];
 /** Boussole de l'écran d'accueil. */
 const COMPASS = 'seadogs_compass';
+/** Toile des drapeaux, une image seule (CC0). */
+const LINEN = 'rough_linen';
 /** Découpe des feuilles, absente des fichiers principaux. */
 const CUTOUTS = ['Alpha', 'leaves_alpha'];
 export const resolutionOf = (name) => (HISTORIC_SHIPS.includes(name) ? '2k' : '1k');
@@ -52,4 +54,12 @@ export async function fetchModels(folder) {
       fs.writeFileSync(place, data);
     }
   }
+  const linen = path.join(folder, LINEN, `${LINEN}_diff_1k.jpg`);
+  if (fs.existsSync(linen)) return;
+  const { Diffuse } = JSON.parse(await get(`https://api.polyhaven.com/files/${LINEN}`));
+  const { url, md5: expected } = Diffuse['1k'].jpg;
+  const data = await get(url);
+  if (md5(data) !== expected) throw new Error(`${LINEN} : fichier abîmé`);
+  fs.mkdirSync(path.dirname(linen), { recursive: true });
+  fs.writeFileSync(linen, data);
 }

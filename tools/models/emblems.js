@@ -1,4 +1,4 @@
-/** Croix, fleur de lys, tête de mort et pavillons de chaque civilisation. */
+/** Croix, fleur de lys et tête de mort des voiles et des bannières. Les drapeaux sont dans `flags.js`. */
 export function cross(context, w, h, color, thickness) {
   context.fillStyle = color;
   context.fillRect(w / 2 - thickness / 2, 0, thickness, h);
@@ -59,27 +59,3 @@ export function skull(context, x, y, size, color) {
   }
   context.restore();
 }
-
-export const FLAGS = {
-  english(context, w, h) {
-    context.fillStyle = '#f3ead6';
-    context.fillRect(0, 0, w, h);
-    cross(context, w, h, '#b3261f', h * 0.22);
-  },
-  french(context, w, h) {
-    context.fillStyle = '#2551a8';
-    context.fillRect(0, 0, w, h);
-    lily(context, w / 2, h / 2, h * 0.36, '#f0c24f');
-  },
-  spanish(context, w, h) {
-    context.fillStyle = '#b3261f';
-    context.fillRect(0, 0, w, h);
-    context.fillStyle = '#eeb62f';
-    context.fillRect(0, h * 0.27, w, h * 0.46);
-  },
-  pirate(context, w, h) {
-    context.fillStyle = '#15130f';
-    context.fillRect(0, 0, w, h);
-    skull(context, w / 2, h / 2, h * 0.36, '#efe6d2');
-  },
-};

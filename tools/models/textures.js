@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { cross, FLAGS, lily } from './emblems.js';
+import { cross, lily } from './emblems.js';
+import { paintFlag } from './flags.js';
 import { foliage } from './foliage.js';
 import { paintPictures } from './pictures.js';
 import { canvas, fractal, Relief, shade } from './relief.js';
@@ -352,27 +353,27 @@ const PENNANTS = {
 };
 
 /** Une colonne par civilisation : voile marquée, voile simple, pavillon et flamme. */
-function cloth() {
+async function cloth() {
   const s = 512;
   const image = canvas(s * FACTIONS.length, s * 3);
   const context = image.getContext('2d');
-  FACTIONS.forEach((faction, column) => {
-    const paint = (row, height, painter) => {
+  for (const [column, faction] of FACTIONS.entries()) {
+    const paint = async (row, height, painter) => {
       const piece = canvas(s, height);
-      painter(piece.getContext('2d'));
+      await painter(piece.getContext('2d'));
       context.drawImage(piece, column * s, row * s);
     };
-    paint(0, s, (piece) => sail(piece, s, faction, true));
-    paint(1, s, (piece) => sail(piece, s, faction, false));
-    paint(2, s, (piece) => {
-      FLAGS[faction](piece, s, s * 0.66);
+    await paint(0, s, (piece) => sail(piece, s, faction, true));
+    await paint(1, s, (piece) => sail(piece, s, faction, false));
+    await paint(2, s, async (piece) => {
+      await paintFlag(piece, faction, s, Math.round(s * 0.66));
       PENNANTS[faction].forEach((color, i, all) => {
         piece.fillStyle = color;
         const share = 0.18 / all.length;
         piece.fillRect(0, s * (0.68 + i * share), s, s * share + 1);
       });
     });
-  });
+  }
   return image;
 }
 

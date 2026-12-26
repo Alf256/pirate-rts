@@ -41,6 +41,10 @@ void vertex() {
 		VERTEX += NORMAL * sin(TIME * 5.5 - cell.x * 7.0 + phase) * wave * cell.x;
 		float snap = sin(TIME * 17.0 - cell.x * 6.0 + phase) * gale.z * cell.x;
 		VERTEX += NORMAL * snap * flag_wave * 0.45;
+		// Ses plis prennent la lumière : la pente de l'onde, le long du drapeau.
+		float slope = -7.0 * cos(TIME * 5.5 - cell.x * 7.0 + phase) * wave * cell.x * cell.x / max(reach, 0.05);
+		vec2 along = out_of_mast / max(reach, 0.0001);
+		NORMAL = normalize(NORMAL - vec3((pull * along).x, 0.0, (pull * along).y) * slope * 0.8);
 		VERTEX.y += (snap * 0.5 + sin(TIME * 6.0 + phase) * gale.z * cell.x) * flag_wave * 0.7;
 	} else {
 		float slack = sin(cell.x * PI) * sin(cell.y * PI);
