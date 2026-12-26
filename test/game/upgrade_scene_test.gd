@@ -72,7 +72,10 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
 	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 1.0)
-	var buildings: Array[int] = Building.of_faction(Faction.FRENCH)
+	# La scierie change de logis au lieu de gagner un détail (`farmhouse_scene_test`).
+	var buildings: Array[int] = Building.of_faction(Faction.FRENCH).filter(
+		func(building: int) -> bool: return building != Building.SAWMILL
+	)
 	for building: int in buildings:
 		_port.add_building(building, Vector2.from_angle(building) * 14.0)
 	for level: int in range(1, Balance.MAX_LEVEL + 1):

@@ -35,8 +35,11 @@ func test_every_part_of_a_port_or_building_has_a_shared_material() -> void:
 	] + FactionModels.SAWMILLS.values() + FactionModels.SAWMILL_SITES.values()
 	for models: Dictionary in FactionModels.BUILDINGS.values():
 		scenes.append_array(models.values())
-	for houses: Array in FactionModels.HOUSES.values():
-		scenes.append_array(houses)
+	for models: Dictionary in [
+		FarmhouseModels.HOUSES, FarmhouseModels.SAWYERS, FarmhouseModels.TRADES,
+	]:
+		for levels: Array in models.values():
+			scenes.append_array(levels)
 	for scene: PackedScene in scenes:
 		var model: Node3D = auto_free(FactionModels.create(scene))
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):

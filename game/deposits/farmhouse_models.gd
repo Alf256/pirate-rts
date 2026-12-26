@@ -1,0 +1,95 @@
+class_name FarmhouseModels
+extends RefCounted
+## Modèles des maisons d'exploitation : un par camp et par niveau, de la cabane au manoir.
+
+## À côté d'un gisement.
+const HOUSES: Dictionary[int, Array] = {
+	Faction.FRENCH: [
+		preload("res://assets/models/farmhouse_french_1.glb"),
+		preload("res://assets/models/farmhouse_french_2.glb"),
+		preload("res://assets/models/farmhouse_french_3.glb"),
+		preload("res://assets/models/farmhouse_french_4.glb"),
+		preload("res://assets/models/farmhouse_french_5.glb"),
+	],
+	Faction.SPANISH: [
+		preload("res://assets/models/farmhouse_spanish_1.glb"),
+		preload("res://assets/models/farmhouse_spanish_2.glb"),
+		preload("res://assets/models/farmhouse_spanish_3.glb"),
+		preload("res://assets/models/farmhouse_spanish_4.glb"),
+		preload("res://assets/models/farmhouse_spanish_5.glb"),
+	],
+	Faction.PIRATE: [
+		preload("res://assets/models/farmhouse_pirate_1.glb"),
+		preload("res://assets/models/farmhouse_pirate_2.glb"),
+		preload("res://assets/models/farmhouse_pirate_3.glb"),
+		preload("res://assets/models/farmhouse_pirate_4.glb"),
+		preload("res://assets/models/farmhouse_pirate_5.glb"),
+	],
+}
+## Derrière la halle d'une scierie, dans le repère de son modèle.
+const SAWYERS: Dictionary[int, Array] = {
+	Faction.FRENCH: [
+		preload("res://assets/models/sawyer_french_1.glb"),
+		preload("res://assets/models/sawyer_french_2.glb"),
+		preload("res://assets/models/sawyer_french_3.glb"),
+		preload("res://assets/models/sawyer_french_4.glb"),
+		preload("res://assets/models/sawyer_french_5.glb"),
+	],
+	Faction.SPANISH: [
+		preload("res://assets/models/sawyer_spanish_1.glb"),
+		preload("res://assets/models/sawyer_spanish_2.glb"),
+		preload("res://assets/models/sawyer_spanish_3.glb"),
+		preload("res://assets/models/sawyer_spanish_4.glb"),
+		preload("res://assets/models/sawyer_spanish_5.glb"),
+	],
+	Faction.PIRATE: [
+		preload("res://assets/models/sawyer_pirate_1.glb"),
+		preload("res://assets/models/sawyer_pirate_2.glb"),
+		preload("res://assets/models/sawyer_pirate_3.glb"),
+		preload("res://assets/models/sawyer_pirate_4.glb"),
+		preload("res://assets/models/sawyer_pirate_5.glb"),
+	],
+}
+## Ce que fait l'exploitation, contre sa maison : grange et charrue, forge et outils, séchoir
+## à peaux. Les mêmes pour tous les camps, du plus petit au plus grand.
+const CROPS: Array[PackedScene] = [
+	preload("res://assets/models/trade_crops_1.glb"),
+	preload("res://assets/models/trade_crops_2.glb"),
+	preload("res://assets/models/trade_crops_3.glb"),
+]
+const FORGE: Array[PackedScene] = [
+	preload("res://assets/models/trade_forge_1.glb"),
+	preload("res://assets/models/trade_forge_2.glb"),
+	preload("res://assets/models/trade_forge_3.glb"),
+]
+const FURS: Array[PackedScene] = [
+	preload("res://assets/models/trade_furs_1.glb"),
+	preload("res://assets/models/trade_furs_2.glb"),
+	preload("res://assets/models/trade_furs_3.glb"),
+]
+const TRADES: Dictionary[int, Array] = {
+	Goods.FOOD: CROPS,
+	Goods.SPICES: CROPS,
+	Goods.STONE: FORGE,
+	Goods.GOLD: FORGE,
+	Goods.FURS: FURS,
+}
+## Taille de ces dépendances à chaque niveau de la maison.
+const TRADE_SIZES: Array[int] = [0, 0, 1, 2, 2]
+
+
+static func house_scene(faction: int, level: int) -> PackedScene:
+	return _of(HOUSES, faction)[level - 1]
+
+
+static func sawyer_scene(faction: int, level: int) -> PackedScene:
+	return _of(SAWYERS, faction)[level - 1]
+
+
+static func trade_scene(goods: int, level: int) -> PackedScene:
+	return TRADES[goods][TRADE_SIZES[level - 1]]
+
+
+## Un camp que personne ne joue prend l'allure des Français.
+static func _of(models: Dictionary[int, Array], faction: int) -> Array:
+	return models.get(faction, models[Faction.FRENCH])

@@ -78,9 +78,8 @@ func start(building: int, settlers_id: int) -> void:
 	_turn = 0
 	if not _can_build():
 		return
-	var port: Port = _port()
 	_ghost = FactionModels.create(FactionModels.building_scene(
-		building, _view.players[_view.player_id].faction, port.buildings.count(building)
+		building, _view.players[_view.player_id].faction
 	))
 	_ghost.scale = Vector3.ONE * ModelScale.BUILDING
 	for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
@@ -88,7 +87,7 @@ func start(building: int, settlers_id: int) -> void:
 	add_child(_ghost)
 	_reach.show_range(_view.balance().building_reach(building), REACH_COLOR)
 	_trees.visible = building == Building.SAWMILL
-	_reach.position = MapSpace.to_scene(port.position) + Vector3.UP * 0.4
+	_reach.position = MapSpace.to_scene(_port().position) + Vector3.UP * 0.4
 	show()
 	_follow(get_viewport().get_mouse_position())
 

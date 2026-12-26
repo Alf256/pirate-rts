@@ -348,7 +348,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Routes et charrettes
 
-- Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche. Un champ, une plantation et un camp de trappeurs tournent leur ouverture vers la ville : la route s'arrête juste devant, sans toucher ni traverser la clôture. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
+- Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche. Un champ, une plantation et un camp de trappeurs ont une clôture et tournent son ouverture vers la ville : la route s'arrête juste devant, sans toucher ni traverser la clôture. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
 - Une route qui va du même côté qu'une autre la suit, puis s'en détache à un croisement : la ville n'a qu'un réseau, sans routes côte à côte. Suivre une autre route ne rallonge pas le chemin de plus de 70 %.
 - Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
 - Des porteurs apportent, avec une charrette tirée par une mule, à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, caserne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
@@ -472,7 +472,9 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Une scierie abat les arbres qui l'entourent, les plus proches d'abord, un à un pendant que sa charrette se remplit. 4 arbres font 1 bois, toutes les 2 minutes trajet compris. S'il reste moins de 4 arbres, elle attend qu'ils repoussent : son propriétaire l'apprend une fois, puis le lit dans le menu du port. Elle a une solidité, se répare et se prend comme un bâtiment.
 - **Maison** : chaque exploitation, scierie comprise, a la sienne, bâtie avec elle et sans rien payer de plus. C'est une petite cabane au niveau 1, puis une chaumière, une ferme, une grande ferme et un manoir agricole au niveau 5. Son niveau est celui de l'exploitation : il raccourcit la durée d'une cargaison de cette exploitation seulement. Seules la mission, pour l'or, et les compétences comptent pour toutes celles d'un port ou d'un joueur.
 - Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Le menu du port la propose aussi. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.
-- La maison se tient à côté du gisement, à une place que la carte garde libre dès le début : ni arbre, ni bâtiment.
+- **La maison et l'ouvrage font une seule ferme.** Au champ, à la plantation et au camp de trappeurs, la cour de la maison touche les rangs ou les tentes, sur l'un des trois côtés sans ouverture, et une seule clôture entoure les deux. À la carrière et à la mine, la cour est clôturée elle aussi et s'ouvre sur l'ouvrage, à côté de la roche. La carte garde la place de la cour dès le début : ni arbre, ni bâtiment, ni route.
+- La cour est derrière l'ouvrage, vue du joueur, chaque fois que le sol le permet : la maison ne cache pas les rangs. Sa façade regarde l'exploitation.
+- La maison a cinq modèles par camp, dans son architecture, et ce que fait l'exploitation se voit à côté d'elle : charrue puis grange au champ, enclume puis forge à la mine et à la carrière, cadre puis séchoir à peaux chez les trappeurs. À la scierie, le logis du scieur grandit derrière la halle, avec ses hangars.
 - Le premier port de chaque joueur commence avec 2 bois : de quoi bâtir sa première scierie, et rien d'autre. **Ce bois est gardé** : tant qu'un joueur n'a ni scierie ni chantier de scierie, dans aucun de ses ports, toute autre dépense qui le laisserait avec moins de 2 bois est refusée, avec la raison. Cela vaut aussi pour les recettes, les commandes de la métropole et le bois des baleiniers. Personne ne reste donc bloqué sans bois.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
@@ -505,9 +507,10 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Mule et sa charrette | longueur | 2,2 |
 | Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |
+| Cabane d'une exploitation | hauteur | 2,0 |
 | Latanier | hauteur moyenne | 2,2 |
 | Palmier | hauteur moyenne | 2,9 |
-| Maison | hauteur | 3,3 |
+| Manoir agricole | hauteur | 3,5 |
 | Arbre de la forêt vierge | hauteur moyenne | 3,6 |
 | Palmier royal | hauteur moyenne | 4,3 |
 | Fromager, le plus grand arbre | hauteur moyenne | 5,6 |

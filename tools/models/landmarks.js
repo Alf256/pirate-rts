@@ -11,7 +11,7 @@ const TOWARDS_SEA = Math.PI / 2;
 const Y = GROUND + 0.02;
 
 /** Peau tendue sur un cadre de perches. */
-function pelt(b, x, z, turn, tile) {
+export function pelt(b, x, z, turn, tile) {
   b.at(x, GROUND, z, turn, () => {
     for (const side of [-1, 1]) b.cylinder('darkPlanks', [0.035, 0.045, 1.5, 5], side * 0.42, 0.75, 0);
     for (const y of [0.25, 1.4]) b.beam('darkPlanks', [-0.52, y, 0], [0.52, y, 0], 0.05);
@@ -23,7 +23,7 @@ function pelt(b, x, z, turn, tile) {
 }
 
 /** Ballot de fourrures ficelé. */
-function bale(b, x, y, z, turn, tile = 'brownCloth') {
+export function bale(b, x, y, z, turn, tile = 'brownCloth') {
   b.at(x, y, z, turn, () => {
     b.box(tile, [0.56, 0.38, 0.42], 0, 0.19, 0);
     b.box(tile === 'leather' ? 'brownCloth' : 'leather', [0.42, 0.04, 0.3], 0, 0.39, 0);

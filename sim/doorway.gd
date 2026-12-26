@@ -51,7 +51,9 @@ static func of_port(map: SeaMap, port: Vector2, balance: Balance) -> Array[Doorw
 ## Entrées de l'exploitation bâtie par ce port : dos à la roche, ou l'ouverture de sa clôture.
 static func of_deposit(map: SeaMap, deposit: Deposit, port: Vector2) -> Array[Doorway]:
 	if deposit.rock == Vector2.ZERO:
-		return FarmGate.doors(deposit, map.gate_turn(deposit, port))
+		return FarmGate.doors(
+			deposit, map.gate_turn(deposit, port), map.farm_yard(deposit).outward
+		)
 	return _around(deposit.position, (-deposit.rock).angle(), FARM_WALL)
 
 
