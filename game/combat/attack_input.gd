@@ -52,7 +52,8 @@ var _selected: Array[int] = []
 ## Navires qui chargent. La sélection peut changer avant le tir.
 var _aiming: Array[int] = []
 var _aims: Dictionary[int, Aim] = {}
-var _ranges: Dictionary[int, RangeRing] = {}
+## Un cercle, ou deux arcs pour un baleinier.
+var _ranges: Dictionary[int, MeshInstance3D] = {}
 var _pointer: Vector2
 
 
@@ -163,11 +164,21 @@ func _show_ranges() -> void:
 		if not _is_own_ship(ship_id) or not _is_enemy_near(ship_id):
 			continue
 		if not _ranges.has(ship_id):
-			var ring := RangeRing.new()
-			ring.show_range(_balance.wide_shot_range, RANGE_COLOR, 0.25)
-			add_child(ring)
-			_ranges[ship_id] = ring
+			_ranges[ship_id] = _create_range(_view.ships[ship_id])
+			add_child(_ranges[ship_id])
 		_ranges[ship_id].position = MapSpace.to_scene(_place_of(ship_id)) + Vector3.UP * HEIGHT
+		_ranges[ship_id].rotation.y = _fleet.node_for(ship_id).rotation.y
+
+
+func _create_range(ship: Ship) -> MeshInstance3D:
+	var arc: float = _balance.wide_shot_arc_of(ship)
+	if arc < PI:
+		var arcs := ShotArcs.new()
+		arcs.show_arcs(_balance.wide_shot_range, arc, RANGE_COLOR, 0.25)
+		return arcs
+	var ring := RangeRing.new()
+	ring.show_range(_balance.wide_shot_range, RANGE_COLOR, 0.25)
+	return ring
 
 
 func _is_enemy_near(ship_id: int) -> bool:

@@ -628,13 +628,14 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 | | Tir large | Tir long |
 | --- | --- | --- |
 | Touche | E : le flanc du côté du pointeur | F maintenue pour charger, viser à la souris, relâcher pour tirer |
-| Portée | 30, sur tout un côté du navire (180°) | de 40 sans charge à 90 après 2 secondes |
+| Portée | 30, sur tout un côté du navire (180°) ; 90° au milieu de chaque flanc pour un baleinier | de 40 sans charge à 90 après 2 secondes |
 | Effet | touche aussitôt tous les ennemis du côté choisi | des boulets qui mettent jusqu'à 2 secondes à arriver et touchent le premier ennemi sur leur route |
 | Dégâts | 12 | 20 |
 | Attente | 6 secondes, séparément pour chaque flanc | 5 secondes |
 
 - Les boulets d'un tir long vont tout droit, jusqu'à la distance chargée : un navire qui change de cap les esquive. Ils passent au-dessus des îles et des navires du tireur.
 - Changer de cap pendant la charge ne la fait pas perdre. Quitter la fenêtre du jeu y renonce, sans tirer.
+- Quand un ennemi est à portée d'un tir long, un cercle autour du navire sélectionné montre la portée du tir large. Pour un baleinier, ce sont deux arcs, qui tournent avec lui.
 - Le tir long est toujours manuel. Un navire se sert seul de son tir large s'il attaque, s'il aborde, ou s'il n'a reçu aucun ordre depuis 3 secondes, même en route. Juste après un ordre, il laisse le joueur choisir le moment.
 - Un navire qui attaque se tient bord à bord avec sa cible, d'un seul côté, à 20 unités.
 - L'hôte mesure la charge et les attentes. Seul le propriétaire les voit. Tous ceux qui voient l'endroit voient les boulets, sans apprendre d'où ils viennent si le tireur est caché.
