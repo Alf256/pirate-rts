@@ -41,13 +41,11 @@ static func of_port(map: SeaMap, port: Vector2, balance: Balance) -> Array[Doorw
 	return _around(port, 0.0 if sea == Vector2.ZERO else sea.angle() + PI, balance.port_radius * QUAY)
 
 
-## Entrées d'une exploitation : dos à la roche, ou du côté de `from`, d'où vient la route.
-static func of_deposit(deposit: Deposit, from: Vector2) -> Array[Doorway]:
-	var front: float = (
-		(-deposit.rock).angle() if deposit.rock != Vector2.ZERO
-		else deposit.position.angle_to_point(from)
-	)
-	return _around(deposit.position, front, FARM_WALL)
+## Entrées de l'exploitation bâtie par ce port : dos à la roche, ou l'ouverture de sa clôture.
+static func of_deposit(map: SeaMap, deposit: Deposit, port: Vector2) -> Array[Doorway]:
+	if deposit.rock == Vector2.ZERO:
+		return FarmGate.doors(deposit, map.gate_turn(deposit, port))
+	return _around(deposit.position, (-deposit.rock).angle(), FARM_WALL)
 
 
 ## Direction de la façade d'un bâtiment : l'eau pour un chantier naval, sinon le joueur,

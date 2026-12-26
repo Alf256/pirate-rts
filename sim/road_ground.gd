@@ -11,6 +11,8 @@ const TOWN_REACH: float = 48.0
 const DEPOSIT_REACH: float = 18.0
 ## Une route arrive de face : ces derniers pas sont droits.
 const THRESHOLD: float = 2.0
+## Du milieu d'une route à ce qui la borde.
+const VERGE: float = 0.7
 ## Montée la plus raide, pour une unité de carte.
 const STEEPEST: float = 0.75
 ## Ce que coûtent une montée, un arbre et un gisement, comparés à une case plate.
