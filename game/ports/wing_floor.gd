@@ -43,7 +43,14 @@ const LOOKS: Dictionary[int, Array] = {
 }
 
 
-## Le sol, à poser avec `place_of`.
+## Pose le sol sous ce modèle d'aile, fini ou en chantier, déjà dans la scène.
+static func lay(model: Node3D, wing: PortWing, faction: int) -> void:
+	var ground: MeshInstance3D = create(wing, faction)
+	model.add_child(ground)
+	ground.global_transform = place_of(wing, model.global_position.y)
+
+
+## Le sol, à poser avec `lay`.
 static func create(wing: PortWing, faction: int) -> MeshInstance3D:
 	var floor_model := MeshInstance3D.new()
 	floor_model.name = "Floor"
