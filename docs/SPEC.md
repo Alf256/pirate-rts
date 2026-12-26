@@ -17,6 +17,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
 - L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, retour des charrettes, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- Dans une partie d'essai, chaque joueur commence aussi avec cinq navires de plus : le petit navire de son camp, une frégate, un galion, un vaisseau de ligne et un baleinier. Sa limite de flotte monte de cinq, donc il peut construire comme d'habitude. Un banc de 4 baleines vit près de chaque port de départ, à moins d'une minute de navigation.
 
 ### Paliers
 

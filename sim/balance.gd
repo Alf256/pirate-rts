@@ -23,6 +23,10 @@ const MAX_LEVEL: int = 5
 
 ## Partie d'essai : attentes divisées et réserves pleines, pour tester vite.
 const TRIAL_SPEED: float = 3.0
+const TRIAL_FLEET: Array[int] = [
+	ShipClass.SMALL, ShipClass.FRIGATE, ShipClass.GALLEON, ShipClass.SHIP_OF_THE_LINE,
+	ShipClass.WHALER,
+]
 const TRIAL_RESERVE: int = 20
 const TRIAL_MAX_STOCKPILE: int = 30
 const TRIAL_CLEARING: float = 25.0
@@ -283,6 +287,9 @@ var starting_wood: int = 2  # Repère
 ## Départ du premier port : cargaisons de chaque ressource que son camp peut se
 ## procurer sans voler, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
 var starting_reserve: int = 0
+## Classes des navires donnés en plus du navire amiral. Chacun ajoute sa place à la flotte.
+var starting_fleet: Array[int] = []
+var starting_fleet_spacing: float = 18.0  # Repère
 var starting_clearing: float = 0.0
 ## Un port ne construit que le petit navire de son camp.
 var ship_build_time: float = 45.0  # Repère
@@ -304,6 +311,8 @@ var herd_return_time: float = 300.0
 ## Bancs de baleines sur la carte, taille d'un banc, et temps avant qu'un autre remplace
 ## celui qui a disparu.
 var whale_pods: int = 5
+## Vrai si un banc vit au départ près de chaque port.
+var has_whales_near_ports: bool = false
 var whale_pod_min: int = 2
 var whale_pod_max: int = 4
 var whale_return_time: float = 300.0
@@ -835,6 +844,8 @@ static func trial() -> Balance:
 	balance.twilight_duration /= TRIAL_SPEED
 	balance.max_stockpile = TRIAL_MAX_STOCKPILE
 	balance.starting_reserve = TRIAL_RESERVE
+	balance.starting_fleet = TRIAL_FLEET
+	balance.has_whales_near_ports = true
 	balance.starting_clearing = TRIAL_CLEARING
 	return balance
 

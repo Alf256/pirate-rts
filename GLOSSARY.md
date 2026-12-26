@@ -184,7 +184,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Client | `MatchClient` | Lien entre l'affichage d'un joueur et l'hôte |
 | Configuration de partie | `MatchConfig` | Choix faits avant le départ : civilisations, départs, score à atteindre |
 | Salon | `Lobby` | Attente avant la partie : civilisations choisies et score à atteindre |
-| Partie d'essai | `is_trial` | Partie aux attentes divisées et aux réserves pleines, pour tester vite |
+| Partie d'essai | `is_trial` | Partie aux attentes divisées, aux réserves pleines et avec un navire de chaque classe (`starting_fleet`), pour tester vite |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
 | Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |
 | Jeton de retour | `RejoinTokens` | Secret donné à un invité au départ, qui seul rend sa place |
