@@ -176,6 +176,49 @@ func test_the_button_tells_the_chance_or_why_not() -> void:
 	assert_bool(button.visible).is_false()
 
 
+func test_a_caught_whale_moves_alongside_then_sinks() -> void:
+	var fleet: FleetDisplay = auto_free(FleetDisplay.new())
+	add_child(fleet)
+	var display: WhaleDisplay = _create_display()
+	_whale.hunter_id = _ship.id
+	display.show_view(_simulation.view_for(1))
+	_play(display, 5.0)
+	_ship.flensing = Flensing.create(_state.balance, _whale, _ship)
+	_state.whales.clear()
+	display.show_view(_simulation.view_for(1))
+	_play(display, 0.1)
+	assert_object(display.node_for(_whale.id)).is_null()
+	fleet.show_view(_simulation.view_for(1))
+	var node: ShipNode = fleet.node_for(_ship.id)
+	assert_int(node.carcass().breed).is_equal(_whale.breed)
+	_ship.flensing.elapsed = _ship.flensing.time / 2.0
+	fleet.show_view(_simulation.view_for(1))
+	assert_float(node.carcass()._left).is_equal_approx(0.5, 0.01)
+	_ship.flensing = null
+	fleet.show_view(_simulation.view_for(1))
+	node.carcass().advance(Carcass.SINK_TIME + 0.1)
+	fleet.show_view(_simulation.view_for(1))
+	assert_object(node.carcass()).is_null()
+
+
+func test_the_button_cuts_the_ropes_while_flensing() -> void:
+	var panel: ShipPanel = auto_free(
+		(load("res://game/ships/ship_panel.tscn") as PackedScene).instantiate()
+	)
+	add_child(panel)
+	var orders: Array[Order] = []
+	panel.order_given.connect(func(order: Order) -> void: orders.append(order))
+	_ship.flensing = Flensing.create(_state.balance, _whale, _ship)
+	_ship.flensing.elapsed = 4.0
+	panel.set_selected([_ship.id])
+	panel.show_view(_simulation.view_for(1))
+	var button: ActionButton = panel.get_node("%Whaleboats")
+	assert_bool(button.disabled).is_false()
+	assert_str((button.get_node("Content/Note") as Label).text).is_equal("encore 8 s")
+	button.pressed.emit()
+	assert_str(orders[0].type).is_equal(FlensingSystem.CUT)
+
+
 ## Le bois se choisit toujours : un clic sur le port n'en prend pas de lui-même.
 func test_a_whaler_is_offered_wood_at_the_port() -> void:
 	var menu: LoadingMenu = auto_free(

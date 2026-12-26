@@ -431,7 +431,10 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Un baleinier a deux baleinières, qui partent ensemble ; une seule suffit pour chasser, avec la même chance. Un lancer manqué sur quatre en chavire une. Elle est repêchée après 30 secondes, puis réparée aussitôt avec 1 bois pris à bord. Sans bois, elle reste inutilisable, et la fiche du navire le dit.
 - Un baleinier de n'importe quel camp charge du bois dans un de ses ports, par un clic droit, jusqu'à en avoir 2 à bord.
 - Un seul baleinier chasse une baleine à la fois.
-- Une baleine prise remplit la cale du baleinier, l'huile d'abord, puis la nourriture. Ce qui n'y tient pas est perdu.
+- Une baleine prise est amarrée le long du baleinier, qui la dépèce : 12 secondes au niveau 1, 2 de plus par niveau. Pendant ce temps, il ne bouge pas et ne chasse pas, mais peut tirer. Un ordre reçu entre-temps s'exécute ensuite.
+- Les cargaisons montent une par une, l'huile d'abord, puis la nourriture. Ce qui ne tient pas dans la cale est perdu.
+- Le joueur peut couper les amarres, avec le bouton du navire : il garde ce qui est à bord et perd le reste. Un baleinier coulé ou pris perd la carcasse. Les points de la prise restent acquis.
+- Tous ceux qui voient le navire voient la carcasse, qui diminue.
 - L'huile s'exporte comme l'or. L'Europe n'achète pas la nourriture : elle reste à bord et ne rapporte rien.
 - Un clic droit d'un baleinier sur un port de son joueur y décharge les deux. Un autre navire peut alors emmener l'huile en Europe.
 - Un port pirate garde la nourriture, mais pas l'huile : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
