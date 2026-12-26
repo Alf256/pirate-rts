@@ -66,7 +66,7 @@ func test_a_barracks_offers_the_unit_of_its_side_and_its_price() -> void:
 
 
 func test_a_better_barracks_offers_the_special_unit() -> void:
-	_port.stockpile = {Goods.FOOD: 2, Goods.WOOD: 1, Goods.STONE: 1}
+	_port.stockpile = {Goods.FOOD: 2, Goods.WOOD: 3, Goods.STONE: 1}
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	_show()
 	var button: ActionButton = _barracks().button_for(SoldiersSystem.RECRUIT_SPECIAL)
