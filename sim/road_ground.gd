@@ -33,6 +33,8 @@ const FORK: float = 3.0
 const EASY: float = 2.5 * OFF_ROAD
 ## Chaque tour arrondit les virages.
 const ROUNDING: int = 3
+## Un virage coupé de plus loin passerait dans le mur qu'il contourne.
+const LONGEST_CUT: float = 1.5
 ## Un point aussi près du trait de ses voisins ne sert à rien.
 const STRAIGHT: float = 0.01
 
@@ -231,8 +233,9 @@ static func _rounded(points: PackedVector2Array) -> PackedVector2Array:
 	for _round: int in ROUNDING:
 		var road: PackedVector2Array = [points[0]]
 		for index: int in range(1, points.size() - 1):
-			road.append(points[index].lerp(points[index - 1], 0.25))
-			road.append(points[index].lerp(points[index + 1], 0.25))
+			for next: Vector2 in [points[index - 1], points[index + 1]]:
+				var cut: float = minf(points[index].distance_to(next) * 0.25, LONGEST_CUT)
+				road.append(points[index].move_toward(next, cut))
 		road.append(points[-1])
 		points = road
 	return points

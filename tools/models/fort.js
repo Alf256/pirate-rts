@@ -120,9 +120,10 @@ function gate(b, style, side, height) {
     if (style.faction === 'pirate') {
       for (const x of [-1, 1]) {
         b.cylinder('darkPlanks', [0.17, 0.21, height + 1.5, 8], x * 0.95, (height + 1.5) / 2 - 0.4, 0.3);
-        b.cylinder('darkPlanks', [0.13, 0.16, height + 1, 8], x * 0.95, (height + 1) / 2 - 0.4, -0.7);
+        // Côté port, un canon et son servant occupent déjà le dessus de la porte.
+        if (side < 0) b.cylinder('darkPlanks', [0.13, 0.16, height + 1, 8], x * 0.95, (height + 1) / 2 - 0.4, -0.7);
       }
-      b.box('greyPlanks', [2.3, 0.12, 1.5], 0, height + 0.3, -0.2);
+      if (side < 0) b.box('greyPlanks', [2.3, 0.12, 1.5], 0, height + 0.3, -0.2);
       b.box('darkPlanks', [2.5, 0.2, 0.2], 0, height + 0.16, 0.42);
       b.box('greyPlanks', [2.3, 0.5, 0.08], 0, height + 0.6, 0.5);
       b.at(0, 0, 0.4, 0, () => doorAt(b, style, 0, { w: 1.2, h: 1.45, hasLantern: false }));
