@@ -88,7 +88,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		order_given.emit(OpeningSystem.open_order(_settlers_id, _goods))
 		stop()
 	else:
-		refused.emit("Clique sur le gisement allumé en vert")
+		refused.emit("Cliquez sur le gisement allumé en vert")
 
 
 ## Gisement où ces colons peuvent bâtir, ou rien si le choix n'a plus de sens.

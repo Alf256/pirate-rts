@@ -13,7 +13,7 @@ func test_panel_shows_every_score_and_own_limits() -> void:
 	add_child(panel)
 	panel.show_view(PlayerView.capture(state, 1))
 	var texts: String = _texts(panel)
-	assert_str(texts).contains("Français (toi)  0 / 1000").contains("Pirates  250 / 1000")
+	assert_str(texts).contains("Français (vous)  0 / 1000").contains("Pirates  250 / 1000")
 	assert_str(texts).contains("Navires 1/3").contains("Ports 1/2")
 
 	assert_bool((panel.get_node("%Notice") as Label).visible).is_false()
@@ -42,8 +42,8 @@ func test_result_depends_on_the_player(
 	title: String,
 	ranking: String,
 	_test_parameters := [
-		[1, [200, 50], "Victoire !", "1.  Français (toi)  —  200 points"],
-		[2, [200, 50], "Les Français ont gagné", "2.  Pirates (toi)  —  50 points"],
+		[1, [200, 50], "Victoire !", "1.  Français (vous)  —  200 points"],
+		[2, [200, 50], "Les Français ont gagné", "2.  Pirates (vous)  —  50 points"],
 		[1, [200, 200], "Égalité entre les Français et les Pirates", "1.  Pirates  —  200"],
 	]
 ) -> void:

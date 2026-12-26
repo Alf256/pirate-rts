@@ -31,7 +31,7 @@ func show_player(player: Player, balance: Balance, is_open: bool) -> void:
 		state = SkillMark.State.TOO_DEAR
 	disabled = refusal != ""
 	mouse_default_cursor_shape = CURSOR_ARROW if disabled else CURSOR_POINTING_HAND
-	tooltip_text = refusal if refusal != "" else "Clique pour acquérir cette compétence"
+	tooltip_text = refusal if refusal != "" else "Cliquez pour acquérir cette compétence"
 	for part: CanvasItem in [_icon, _name, _effect]:
 		part.modulate.a = LOCKED_ALPHA if state == SkillMark.State.LOCKED else 1.0
 	_mark.show_state(

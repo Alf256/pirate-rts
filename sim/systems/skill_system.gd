@@ -51,7 +51,7 @@ static func learn_order(skill: int) -> Order:
 ## Pourquoi ce joueur ne peut pas acquérir cette compétence, ou "".
 static func learn_refusal(balance: Balance, player: Player, skill: int) -> String:
 	if player.specialty == Skill.Specialty.NONE:
-		return "Choisis d'abord une spécialité"
+		return "Choisissez d'abord une spécialité"
 	if Skill.specialty_of(skill) != player.specialty:
 		return "Cette compétence appartient à une autre spécialité"
 	if skill in player.skills:
@@ -84,7 +84,7 @@ func order_types() -> Array[StringName]:
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var player: Player = state.players[player_id]
 	if order.type in SPECIALTY_ORDERS.values():
-		return "" if player.specialty == Skill.Specialty.NONE else "Ta spécialité est déjà choisie"
+		return "" if player.specialty == Skill.Specialty.NONE else "Votre spécialité est déjà choisie"
 	return learn_refusal(state.balance, player, ORDERS.find_key(order.type) as int)
 
 
