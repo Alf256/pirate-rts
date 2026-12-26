@@ -334,7 +334,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Chantiers
 
-- Un bâtiment, une exploitation, une extension, une amélioration, une réparation et un feu de port sont des chantiers. Le prix se paie à la commande, puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
+- Un bâtiment, une exploitation, une extension, une amélioration et une réparation sont des chantiers. Le prix se paie à la commande, puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
 - L'ouvrage avance avec ce qui est arrivé : la moitié du prix permet la moitié du travail. Sans livraison, les ouvriers attendent.
 - Un port a 2, 3, 4, 5 et 6 charrettes de chantier aux niveaux 1 à 5. Deux charrettes partent à 1,5 seconde d'intervalle au moins. Plusieurs chantiers se les partagent : la suivante va à celui que le moins de charrettes servent. Le nombre de chantiers n'a pas de limite.
 - Ces charrettes sont celles des routes : même vitesse, 2 unités par seconde, et elles fuient de même sous le feu, avec leur chargement. Le chantier attend alors leur retour.
@@ -403,11 +403,11 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 ### Phares
 
 - **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port, même sur un sol un peu raide. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
-- **Feu de port** : une amélioration du port à partir du niveau 3, pour 2 pierres et 1 bois et 90 secondes de travail. Le port garde la nuit sa vue de jour, 170 unités. Il marche sans phare, et le phare sans lui.
-- Chacun brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port, le phare d'abord. De jour, il n'en faut pas.
-- Sans huile, il s'éteint et son propriétaire est prévenu : un phare ne voit plus rien, un port voit comme les autres. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
-- Un port pirate qui a un phare ou un feu garde 3 huiles et revend le reste.
-- Aspect : tour ronde de pierre blanche sous un toit d'ardoise pour les Français, tour carrée à crépi blanc et beffroi à coupole pour les Espagnols, celui des naufrageurs pour les pirates. La nuit, un faisceau tourne autour des deux premiers. Le feu de port est une lanterne sur trois pieux, au bout du quai. Une lumière sans huile n'a ni flamme, ni halo, ni faisceau.
+- Il brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port. De jour, il n'en faut pas.
+- Son propriétaire l'allume et l'éteint dans le menu du port. Un phare neuf est allumé. Éteint, de jour comme de nuit, il ne voit plus rien et ne brûle pas d'huile. Rallumé en pleine nuit, il prend 1 huile, sauf s'il a déjà payé cette nuit.
+- Sans huile, il s'éteint et son propriétaire est prévenu : il ne voit plus rien. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
+- Un port pirate qui a un phare garde 3 huiles et revend le reste.
+- Aspect : tour ronde de pierre blanche sous un toit d'ardoise pour les Français, tour carrée à crépi blanc et beffroi à coupole pour les Espagnols, celui des naufrageurs pour les pirates. La nuit, un faisceau tourne autour des deux premiers. Un phare éteint n'a ni flamme, ni halo, ni faisceau.
 - La nuit, une lumière allumée se voit de partout, sur la mer et sur la petite carte, même là où l'on n'est jamais allé.
 
 ### Comptoir commercial
@@ -845,7 +845,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 60 de crépuscule, 240 de nuit et 60 d'aurore. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe d'ouvriers ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
-- En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare et un feu de port gardent leur portée tant qu'ils ont de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
+- En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare garde sa portée tant qu'il est allumé et a de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
 - Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu. Un tir long part dans une direction, donc il peut toujours partir à l'aveugle ; le tireur n'apprend un impact que s'il le voit.
 - Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté.
 - Une annonce prévient à la tombée de la nuit et à l'aurore. Entre les deux, une lune au-dessus de la rose des vents donne la part de vue qui reste et le temps avant le plein jour.

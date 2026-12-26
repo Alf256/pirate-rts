@@ -12,7 +12,7 @@ enum Group { BUILD, EXTEND, HARVEST, UPGRADE }
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
-const HARBOUR_LIGHT: StringName = LightSystem.BUILD_HARBOUR_LIGHT
+const SWITCH_LIGHT: StringName = &"switch_light"
 const UPGRADE_PORT: StringName = UpgradeSystem.UPGRADE_PORT
 ## Un bouton par bâtiment à améliorer.
 const UPGRADES: Dictionary[int, StringName] = {
@@ -178,7 +178,8 @@ func _refresh() -> void:
 			upgrades.append(_upgrade_action(
 				port, building, port.building_places[index], port.building_levels[index]
 			))
-	extensions.append(_harbour_light_action(port))
+	if Lighthouse.is_in(port):
+		upgrades.append(light_action(_view, port))
 	_offers = {
 		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
 		Group.UPGRADE: upgrades,
@@ -346,27 +347,22 @@ static func repair_action(view: PlayerView, port: Port, index: int) -> BarAction
 	return action
 
 
-## Le feu de port se bâtit une fois pour toutes, sur le port lui-même.
-func _harbour_light_action(port: Port) -> BarAction:
+## Allumer ou éteindre le phare de ce port, qui en a un.
+static func light_action(view: PlayerView, port: Port) -> BarAction:
+	var building: int = port.buildings[Lighthouse.index_in(port)]
+	var is_off: bool = port.is_light_turned_off
 	var action := BarAction.create(
-		HARBOUR_LIGHT, "Feu de port", Portraits.HARBOUR_LIGHT,
-		"Feu de port : la nuit, ce port voit aussi loin que le jour, contre 1 huile de baleine"
-		+ "\nTravaux : %s" % Countdown.text(
-			_balance.work_time_of(_view.player_id, _balance.building_time)
-		),
-		LightSystem.harbour_light_order(port.id)
+		SWITCH_LIGHT, "Allumer" if is_off else "Éteindre",
+		Portraits.building(building, view.players[port.owner_id].faction),
+		"%s\n%s" % [Building.NAMES[building], (
+			"Allumé, il voit au loin. La nuit, il brûle 1 huile de baleine et tous voient son feu"
+			if is_off
+			else "Éteint, il ne voit plus rien, ne brûle pas d'huile et personne ne voit son feu"
+		)],
+		LightSystem.turn_on_order(port.id) if is_off else LightSystem.turn_off_order(port.id)
 	)
-	if port.has_harbour_light:
-		action.note = "éteint" if port.is_harbour_light_out else "construit"
-		action.refusal = "Ce port l'a déjà"
-	elif port.level < _balance.harbour_light_level:
-		action.note = "port niv. %d" % _balance.harbour_light_level
-		action.refusal = "Il faut un port de niveau %d" % _balance.harbour_light_level
-	elif WorksiteSystem.is_under_way(_view.worksites_of(port.id), port.position):
-		action.note = "en travaux"
-		action.refusal = UNDER_WAY
-	else:
-		action.ask_price(_balance.harbour_light_cost, _view)
+	if port.is_light_out:
+		action.note = "éteint" if is_off else "sans huile"
 	return action
 
 

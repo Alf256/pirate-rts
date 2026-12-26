@@ -1,10 +1,10 @@
 class_name Worksite
 extends RefCounted
-## Travaux d'un port : un bâtiment, une exploitation, une amélioration, une réparation ou
-## un feu de port. Des charrettes y portent une à une les ressources du prix, déjà payées,
+## Travaux d'un port : un bâtiment, une exploitation, une amélioration ou une
+## réparation. Des charrettes y portent une à une les ressources du prix, déjà payées,
 ## et l'ouvrage avance avec ce qui est arrivé. `WorksiteSystem` le fait vivre.
 
-enum Kind { BUILDING, EXPLOITATION, UPGRADE, REPAIR, HARBOUR_LIGHT }
+enum Kind { BUILDING, EXPLOITATION, UPGRADE, REPAIR }
 
 ## Absorbe les arrondis du temps de travail.
 const MARGIN: float = 0.001

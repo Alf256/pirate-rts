@@ -67,9 +67,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Prix versé | `Cost.settled` | Ce que des ports donnent vraiment pour un prix, l'or remplaçant ce qui manque |
 | Changer un module | `ShipModule.swaps` | Remplacer un module déjà posé par l'autre choix du même niveau, dans un arsenal royal |
 | Phare | `LIGHTHOUSE`, `Lighthouse` | Bâtiment qui voit très loin, contre de l'huile la nuit. Les pirates ont celui des naufrageurs |
-| Feu de port | `Port.has_harbour_light` | Amélioration du port, qui garde sa vue de jour la nuit contre de l'huile |
-| Huile des lumières | `LightSystem` | Ce que brûlent le phare et le feu de port : 1 huile chacun par nuit |
-| Feu du phare | `Beacon` | Flammes et éclat d'un phare ou d'un feu de port, et cercle de celui des naufrageurs |
+| Interrupteur du phare | `LightSystem.TURN_ON`, `TURN_OFF`, `Port.is_light_turned_off` | Ce que choisit son propriétaire. Éteint faute d'huile ou par lui, le phare est `is_light_out` |
+| Huile du phare | `LightSystem` | Ce que brûle un phare allumé : 1 huile par nuit |
+| Feu du phare | `Beacon` | Flammes et éclat d'un phare, et cercle de celui des naufrageurs |
 | Faisceau | `LightBeam` | Lumière qui tourne autour d'un phare de pierre, la nuit |
 | Lueur | `LightDisplay` | Lumière allumée que tous voient de loin la nuit |
 | Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |
@@ -103,7 +103,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Bois gardé | `Sawmill.kept_wood` | Prix de la première scierie, qu'aucune autre dépense ne peut prendre |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources |
-| Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration, réparation ou feu de port en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
+| Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
 | Charrette de chantier | `SiteCart` | Charrette d'un port qui porte une ressource à l'un de ses chantiers, puis revient à vide |
 | Ouvriers | `WorksiteDisplay` | Personnages au marteau devant un chantier ; un décor, pas une unité du joueur |
 | Port | `Port` | Stocke, construit, répare et tire |

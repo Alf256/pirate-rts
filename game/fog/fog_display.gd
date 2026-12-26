@@ -13,7 +13,7 @@ var _own_ship_ids: Array[int] = []
 var _ship_vision: float = 0.0
 ## Ports et soldats à terre, avec leur portée de jour.
 var _land_sources: PackedVector3Array = []
-## Phares et feux de port allumés : aussi loin de nuit que de jour.
+## Phares allumés : aussi loin de nuit que de jour.
 var _lights: PackedVector3Array = []
 var _time: float = 0.0
 var _exploration: Exploration
@@ -37,10 +37,7 @@ func show_view(view: PlayerView) -> void:
 	_lights.clear()
 	for port: Port in view.own_ports():
 		var own := Vector3(port.position.x, port.position.y, _balance.port_vision)
-		if port.has_harbour_light and not port.is_harbour_light_out:
-			_lights.append(own)
-		else:
-			_land_sources.append(own)
+		_land_sources.append(own)
 		var light: Vector3 = Lighthouse.light_of(_balance, port)
 		if light.z > 0.0:
 			_lights.append(light)
