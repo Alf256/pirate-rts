@@ -141,7 +141,7 @@ func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> vo
 
 
 func test_the_barracks_menu_arms_and_refills_the_units_nearby() -> void:
-	_port.stockpile = {Goods.WOOD: 3, Goods.STONE: 3, Goods.FOOD: 9}
+	_port.stockpile = {Goods.FOOD: 9}
 	_unit.position = Vector2(200, 0)
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	_show()
@@ -156,6 +156,7 @@ func test_the_barracks_menu_arms_and_refills_the_units_nearby() -> void:
 		_barracks().button_for(WeaponSystem.ORDERS[SoldiersWeapon.ARQUEBUS]).tooltip_text
 	).contains("la portent déjà")
 	assert_str(_barracks().button_for(LandCombatSystem.REFILL).tooltip_text).contains("3 secondes")
+	assert_str(_barracks().button_for(sword).tooltip_text).not_contains("Prix")
 	for key: StringName in [sword, LandCombatSystem.REFILL]:
 		assert_bool(_barracks().button_for(key).disabled).is_false()
 		_barracks().button_for(key).pressed.emit()
@@ -284,7 +285,7 @@ func test_the_panel_asks_for_reinforcements_with_their_price() -> void:
 func test_the_panel_offers_the_other_weapon_with_its_price_and_level() -> void:
 	_click(_unit.position, MOUSE_BUTTON_LEFT)
 	_unit.position = BARRACKS + Vector2(20, 0)
-	_port.stockpile = {Goods.WOOD: 1}
+	_port.stockpile = {}
 	_unit.experience = 5
 	_unit.level = 2
 	_show()
@@ -293,10 +294,8 @@ func test_the_panel_offers_the_other_weapon_with_its_price_and_level() -> void:
 	var weapons: WeaponChoice = _bar.get_node("%SoldiersPanel/%Weapons")
 	assert_object(weapons.button_for(SoldiersWeapon.ARQUEBUS)).is_null()
 	var sword: ActionButton = weapons.button_for(SoldiersWeapon.SWORD)
-	assert_bool(sword.disabled).is_true()
-	assert_str(sword.tooltip_text).contains("Prix : 1 bois, 1 pierre").contains("Il manque 1 pierre")
-	_port.stockpile = {Goods.WOOD: 1, Goods.STONE: 1}
-	_show()
+	assert_bool(sword.disabled).is_false()
+	assert_str(sword.tooltip_text).not_contains("Prix")
 	sword.pressed.emit()
 	assert_int(_client.orders.size()).is_equal(1)
 	assert_str(_client.orders[0].type).is_equal(WeaponSystem.ORDERS[SoldiersWeapon.SWORD])

@@ -41,30 +41,40 @@ func test_each_side_has_two_weapons_with_a_different_use() -> void:
 		assert_float(_balance.soldiers_range_of(unit)).is_less(reach * 0.7)
 
 
-func test_a_weapon_is_changed_at_a_barracks_for_goods() -> void:
+func test_a_weapon_is_changed_at_a_barracks_for_free() -> void:
 	var unit: Soldiers = _add(FRENCH_ID, Vector2(100, 0))
 	var order: Order = WeaponSystem.equip_order(unit.id, SoldiersWeapon.GRENADES)
 	_port.stockpile = {}
 	assert_str(_simulation.submit(FRENCH_ID, order)).contains("près d'une de vos casernes")
 	unit.position = Vector2(20, 0)
-	assert_str(_simulation.submit(FRENCH_ID, order)).is_equal("Il manque 1 pierre, 1 poudre noire")
-	_port.stockpile = {Goods.STONE: 2, Goods.GUNPOWDER: 1}
 	assert_str(_simulation.submit(PIRATE_ID, order)).is_equal("Ces soldats ne sont pas à vous")
 	assert_str(_simulation.submit(
 		FRENCH_ID, WeaponSystem.equip_order(unit.id, SoldiersWeapon.SABRE)
 	)).contains("Un autre camp")
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_empty()
-	assert_int(_port.stock_of(Goods.STONE)).is_equal(1)
-	assert_int(_port.stock_of(Goods.GUNPOWDER)).is_equal(0)
 	assert_str(_simulation.submit(FRENCH_ID, order)).contains("déjà cette arme")
 	assert_int(_view(FRENCH_ID).soldiers[unit.id].weapon).is_equal(SoldiersWeapon.GRENADES)
 
 
-func test_every_weapon_can_be_paid_by_its_side() -> void:
-	for player: Player in _state.players.values():
-		for weapon: int in SoldiersWeapon.of_faction(player.faction):
-			for goods: int in _balance.weapon_cost[weapon]:
-				assert_bool(Goods.can_obtain(player.faction, goods)).is_true()
+func test_changing_weapons_again_and_again_takes_nothing_and_never_shoots_sooner() -> void:
+	var unit: Soldiers = _add(FRENCH_ID, Vector2(20, 0))
+	_port.stockpile = {}
+	for goods: int in Goods.ALL:
+		_port.stockpile[goods] = 5
+	var stock: Dictionary[int, int] = _port.stockpile.duplicate()
+	for weapon: int in [
+		SoldiersWeapon.GRENADES, SoldiersWeapon.MUSKET, SoldiersWeapon.GRENADES,
+		SoldiersWeapon.MUSKET,
+	]:
+		var wait: float = unit.reload
+		assert_str(
+			_simulation.submit(FRENCH_ID, WeaponSystem.equip_order(unit.id, weapon))
+		).is_empty()
+		assert_int(unit.weapon).is_equal(weapon)
+		assert_float(unit.reload).is_greater_equal(
+			maxf(wait, _balance.soldiers_reload_time_of(unit))
+		)
+	assert_dict(_port.stockpile).is_equal(stock)
 
 
 func test_the_long_rifle_outranges_the_musket() -> void:
@@ -140,7 +150,7 @@ func test_soldiers_gain_levels_by_fighting_and_keep_them() -> void:
 	assert_int(seen.experience).is_equal(0)
 	assert_int(_view(FRENCH_ID).soldiers[unit.id].experience).is_equal(unit.experience)
 	_state.soldiers.erase(foe.id)
-	_port.stockpile = {Goods.STONE: 1, Goods.GUNPOWDER: 1, Goods.FOOD: 9}
+	_port.stockpile = {Goods.FOOD: 9}
 	unit.count = 1
 	_simulation.advance(6.0)
 	assert_str(_simulation.submit(
