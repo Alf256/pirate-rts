@@ -7,7 +7,7 @@ import { fence, vegetables, woodpile } from './yards.js';
 
 /**
  * Champs et plantations d'épices, sauvages puis exploités. Tout est à la taille des
- * colons : un épi leur arrive à l'épaule. Cotes en unités de carte, l'avant vers +Z.
+ * fermiers : un épi leur arrive à l'épaule. Cotes en unités de carte, l'avant vers +Z.
  */
 
 /** `ModelScale.BUILDING` et `ModelScale.DEPOSIT` : le jeu applique la seconde. */

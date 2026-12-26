@@ -11,8 +11,8 @@ const TILE: float = 90.0
 const SPACING: float = 2.8
 ## Taille des arbres, des plantes et des rochers par rapport à leur modèle.
 const PLANT_SCALE: float = 1.55
-## Laissé libre au départ : juste la place du port, puis du gisement. Les colons
-## abattent le reste.
+## Laissé libre au départ : juste la place du port, puis du gisement. Le joueur
+## abat le reste.
 const PORT_CLEARING: float = 7.0
 const DEPOSIT_CLEARING: float = 7.5
 const FIELD_CLEARING: float = 11.0
@@ -137,7 +137,7 @@ func near(center: Vector2, reach: float) -> PackedInt32Array:
 	return found
 
 
-## Arbres que des colons partis de ce port atteignent en ligne droite, sans nager.
+## Arbres que l'on atteint à pied depuis ce port, en ligne droite.
 func reachable(port: Vector2, reach: float) -> PackedInt32Array:
 	var key := Vector3(port.x, port.y, reach)
 	if not _reachable.has(key):

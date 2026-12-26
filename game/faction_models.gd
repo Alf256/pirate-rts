@@ -1,6 +1,6 @@
 class_name FactionModels
 extends RefCounted
-## Ports, bâtiments, colons et soldats de chaque civilisation, fabriqués par `tools/models`.
+## Ports, bâtiments, ouvriers et soldats de chaque civilisation, fabriqués par `tools/models`.
 ## Les navires sont dans `ShipModels`.
 
 const PORTS: Dictionary[int, PackedScene] = {
@@ -175,11 +175,12 @@ const SAWMILL_SITES: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/site_sawmill_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/site_sawmill_pirate.glb"),
 }
-const SETTLERS: Dictionary[int, PackedScene] = {
-	Faction.ENGLISH: preload("res://assets/models/settlers_english.glb"),
-	Faction.FRENCH: preload("res://assets/models/settlers_french.glb"),
-	Faction.SPANISH: preload("res://assets/models/settlers_spanish.glb"),
-	Faction.PIRATE: preload("res://assets/models/settlers_pirate.glb"),
+## Ceux des champs et des chantiers, qui conduisent aussi les charrettes.
+const LABOURERS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/labourers_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/labourers_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/labourers_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/labourers_pirate.glb"),
 }
 ## Trois dessins de marins par camp, un maillage chacun.
 const SAILORS: Dictionary[int, PackedScene] = {

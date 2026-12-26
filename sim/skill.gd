@@ -1,45 +1,72 @@
 class_name Skill
 extends RefCounted
-## Spécialité qu'un joueur choisit une fois, et les huit compétences de son arbre, sur
-## trois étages. Leur effet est dans `Balance`, leur achat dans `SkillSystem`.
+## Une compétence : son étage, les spécialités dont l'arbre la porte et ce qu'elle change.
+## Toutes sont dans `Balance.skill_list`, où en ajouter une ne demande qu'une entrée de
+## plus. Leur achat est dans `SkillSystem`.
 
-enum Specialty { NONE, MILITARY, NAVAL, ECONOMIC }
-enum {
-	FORCED_MARCH, STEADY_PAY, RAMPARTS, VOLLEY_FIRE, VETERANS, SIEGE, GRAND_ARMY, ELITE,
-	FAIR_WIND, CARPENTERS, DRY_DOCKS, GUNNERS, SOLID_OAK, HANDLING, ADMIRALTY, SPYGLASS,
-	GOOD_HARVESTS, FULL_STORES, GOOD_ROADS, WORKSHOPS, TRADE, FOREMEN, THRIVING_COLONY,
-	EAST_INDIA_COMPANY,
+enum Specialty {
+	NONE,
+	SMUGGLING, PIRACY, MILITARY,
+	ROYAL_NAVY, PRIVATEERING, EAST_INDIA_TREATY,
+	TREASURE_FLEET, FAITH, FORTIFICATION,
 }
 
-## Compétences de chaque étage, du premier au dernier.
-const STAGES: Dictionary[int, Array] = {
-	Specialty.MILITARY: [
-		[FORCED_MARCH, STEADY_PAY, RAMPARTS], [VOLLEY_FIRE, VETERANS, SIEGE], [GRAND_ARMY, ELITE],
+const STAGE_COUNT: int = 3
+## Les trois spécialités de chaque camp jouable, dans l'ordre des feuilles à signer.
+const SPECIALTIES: Dictionary[int, Array] = {
+	Faction.ENGLISH: [],
+	Faction.PIRATE: [Specialty.SMUGGLING, Specialty.PIRACY, Specialty.MILITARY],
+	Faction.FRENCH: [
+		Specialty.ROYAL_NAVY, Specialty.PRIVATEERING, Specialty.EAST_INDIA_TREATY,
 	],
-	Specialty.NAVAL: [
-		[FAIR_WIND, CARPENTERS, DRY_DOCKS], [GUNNERS, SOLID_OAK, HANDLING], [ADMIRALTY, SPYGLASS],
-	],
-	Specialty.ECONOMIC: [
-		[GOOD_HARVESTS, FULL_STORES, GOOD_ROADS], [WORKSHOPS, TRADE, FOREMEN],
-		[THRIVING_COLONY, EAST_INDIA_COMPANY],
-	],
+	Faction.SPANISH: [Specialty.TREASURE_FLEET, Specialty.FAITH, Specialty.FORTIFICATION],
 }
 
+## Aussi le nom de son icône.
+var id: StringName
+var title: String
+## Rang de son étage, à partir de 0.
+var stage: int
+## Spécialités qui l'offrent.
+var specialties: Array[int] = []
+## Ce qu'elle multiplie. Une vitesse divise le temps qu'elle raccourcit.
+var factors: Dictionary[StringName, float] = {}
+## Ce qu'elle ajoute.
+var bonuses: Dictionary[StringName, int] = {}
 
-static func specialty_of(skill: int) -> int:
-	return STAGES.find_key(STAGES.values().filter(
-		func(stages: Array) -> bool:
-			return stages.any(func(stage: Array) -> bool: return skill in stage)
-	)[0])
+var _effect: String
 
 
-## Rang de l'étage de cette compétence, à partir de 0.
-static func stage_of(skill: int) -> int:
-	return STAGES[specialty_of(skill)].find_custom(
-		func(stage: Array) -> bool: return skill in stage
-	)
+## `p_effect` : ce que lit le joueur. `%d` y devient la valeur du premier effet, en pour
+## cent si c'est un facteur.
+static func create(
+	p_id: StringName, p_title: String, p_effect: String, p_stage: int,
+	p_specialties: Array[int], p_factors: Dictionary[StringName, float],
+	p_bonuses: Dictionary[StringName, int] = {}
+) -> Skill:
+	var skill := Skill.new()
+	skill.id = p_id
+	skill.title = p_title
+	skill._effect = p_effect
+	skill.stage = p_stage
+	skill.specialties = p_specialties
+	skill.factors = p_factors
+	skill.bonuses = p_bonuses
+	return skill
 
 
-## Compétences de cet étage que ce joueur a déjà.
-static func learned_in(player: Player, stage: int) -> int:
-	return player.skills.filter(func(skill: int) -> bool: return stage_of(skill) == stage).size()
+## Ces compétences par leur nom, dans le même ordre.
+static func by_id(skills: Array[Skill]) -> Dictionary[StringName, Skill]:
+	var named: Dictionary[StringName, Skill] = {}
+	for skill: Skill in skills:
+		named[skill.id] = skill
+	return named
+
+
+func effect_text() -> String:
+	if not _effect.contains("%d"):
+		return _effect
+	if not bonuses.is_empty():
+		return _effect % absi(bonuses.values()[0] as int)
+	var factor: float = factors.values()[0]
+	return _effect % roundi((maxf(factor, 1.0 / factor) - 1.0) * 100.0)

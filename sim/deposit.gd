@@ -1,9 +1,9 @@
 class_name Deposit
 extends RefCounted
 ## Lieu d'une île où l'on récolte une ressource. Fixe et connu de tous. Sauvage au
-## départ : les colons y bâtissent une exploitation avant de récolter.
+## départ : le port y bâtit une exploitation avant de récolter.
 
-## Ce que les colons bâtissent pour chaque ressource.
+## Ce que l'on bâtit pour chaque ressource.
 const EXPLOITATIONS: Dictionary[int, String] = {
 	Goods.FOOD: "Champ",
 	Goods.STONE: "Carrière",

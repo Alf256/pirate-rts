@@ -2,8 +2,8 @@ class_name UniqueBuilding
 extends RefCounted
 ## Effet des bâtiments que chaque camp est seul à construire. Il dépend de leur niveau et
 ## profite à qui tient le port, même s'il l'a pris.
-## Maison des fourrures : chaque fourrure exportée rapporte plus. Mission : les colons de son port
-## récoltent l'or plus vite.
+## Maison des fourrures : chaque fourrure exportée rapporte plus. Mission : la mine d'or de son
+## port produit plus vite.
 ## Arsenal royal : un module coûte moins cher et peut se changer. Hôtel des monnaies : de
 ## l'or remplace ce qui manque dans un prix. Phare des naufrageurs : voir `Lighthouse`.
 
@@ -20,7 +20,7 @@ static func export_points(state: Match, player_id: int, goods: int) -> int:
 	)
 
 
-## Part de vitesse gagnée par les colons de ce port sur cette ressource.
+## Part de vitesse gagnée par ce port sur cette ressource.
 static func harvest_speed(balance: Balance, port: Port, goods: int) -> float:
 	var level: int = port.building_level(Building.MISSION)
 	return balance.mission_gold_speed[level - 1] if goods == Goods.GOLD and level > 0 else 0.0

@@ -1,6 +1,6 @@
 class_name NightLamp
 extends OmniLight3D
-## Lumière chaude des lanternes d'un navire, d'un bâtiment ou d'un groupe de colons ou de
+## Lumière chaude des lanternes d'un navire, d'un bâtiment ou d'un groupe d'ouvriers ou de
 ## soldats, allumée la nuit.
 
 const FLAME: Color = Color(1.0, 0.56, 0.2)

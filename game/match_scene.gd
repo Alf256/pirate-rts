@@ -22,9 +22,7 @@ var _soldiers_hover := SoldiersHover.new()
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _roads: RoadDisplay = $RoadDisplay
-@onready var _settlers: SettlersDisplay = $SettlersDisplay
 @onready var _worksites: WorksiteDisplay = $WorksiteDisplay
-@onready var _settlers_selection: SettlersSelection = $SettlersSelection
 @onready var _soldiers: SoldiersDisplay = $SoldiersDisplay
 @onready var _barrels: BarrelDisplay = $BarrelDisplay
 @onready var _soldiers_selection: SoldiersSelection = $SoldiersSelection
@@ -66,7 +64,6 @@ func _ready() -> void:
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
-	_settlers.setup(_map_display.ground_height)
 	_worksites.setup(_map, _map_display.ground_height)
 	_roads.setup(_map_display.ground_height)
 	_soldiers.setup(_map_display.ground_height)
@@ -80,15 +77,13 @@ func _ready() -> void:
 	_ports.ground_taken.connect(_map_display.build_on)
 	_ports.town_changed.connect(_level_town)
 	_roads.ground_taken.connect(_map_display.build_on)
-	_settlers.ground_taken.connect(_map_display.clear_ground)
 	_camera.limit_to(_map.bounds)
 	_camera.show_ground(_map)
 	get_viewport().size_changed.connect(_fit_camera)
 	_score.resized.connect(_fit_camera)
 	_fit_camera()
 	_selection.setup(_fleet)
-	_settlers_selection.setup(_map, _map_display.felled, _settlers, _deposits)
-	_soldiers_selection.setup(_map, _soldiers, _fleet, _settlers, _ports)
+	_soldiers_selection.setup(_map, _soldiers, _fleet, _roads, _ports)
 	_orders.setup(_map, _soldiers_selection)
 	_placement.setup(_map, _map_display.felled)
 	_placement.order_given.connect(_client.send_order)
@@ -119,8 +114,8 @@ func _ready() -> void:
 	_selection.changed.connect(_attacks.set_selected)
 	_selection.changed.connect(_whaleboats.set_selected)
 	_selection.changed.connect(_control_bar.set_selected)
-	_selection.missed.connect(_on_ships_missed)
-	_selection.framed.connect(_on_framed)
+	_selection.missed.connect(_soldiers_selection.pick)
+	_selection.framed.connect(_soldiers_selection.frame)
 	_selection.replaced.connect(func() -> void: _soldiers_selection.choose([]))
 	_selection.changed.connect(func(ship_ids: Array[int]) -> void:
 		_soldiers_selection.is_with_ships = not ship_ids.is_empty()
@@ -132,11 +127,6 @@ func _ready() -> void:
 	_soldiers_selection.chosen.connect(_control_bar.select_soldiers)
 	_soldiers_selection.chosen.connect(_soldiers.set_chosen)
 	_soldiers_selection.order_given.connect(_client.send_order)
-	_settlers_selection.picked.connect(_control_bar.select_settlers)
-	_settlers_selection.grouped.connect(_control_bar.show_settlers_group)
-	_settlers_selection.sent.connect(_score.show_notice)
-	_settlers_selection.order_given.connect(_client.send_order)
-	_control_bar.settlers_chosen.connect(_settlers_selection.show_chosen)
 	_client.view_received.connect(_on_view_received)
 	_client.event_received.connect(_map_display.show_event)
 	_client.event_received.connect(_wildlife.show_event)
@@ -146,7 +136,6 @@ func _ready() -> void:
 	_client.event_received.connect(_score.show_event)
 	_client.event_received.connect(_soldiers.show_event)
 	_client.event_received.connect(_barrels.show_event)
-	_client.event_received.connect(_settlers.show_event)
 	_client.event_received.connect(_alert.show_event)
 	_client.order_rejected.connect(_score.show_notice)
 	_orders.order_given.connect(_client.send_order)
@@ -160,24 +149,6 @@ func _ready() -> void:
 	_skills.order_given.connect(_client.send_order)
 	_quests.order_given.connect(_client.send_order)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
-
-
-## Un clic à côté des navires vise des soldats, sinon des colons.
-func _on_ships_missed(pointer: Vector2, is_adding: bool) -> void:
-	if not _soldiers_selection.pick(pointer, is_adding) and not _has_troops():
-		_settlers_selection.pick(pointer, is_adding)
-
-
-## Les colons ne se mêlent pas aux navires et aux soldats : rassembler ses troupes ne
-## vide pas les champs.
-func _on_framed(rectangle: Rect2, is_adding: bool) -> void:
-	_soldiers_selection.frame(rectangle, is_adding)
-	if not _has_troops():
-		_settlers_selection.frame(rectangle, is_adding)
-
-
-func _has_troops() -> bool:
-	return not (_selection.selected_ids().is_empty() and _soldiers_selection.chosen_ids().is_empty())
 
 
 func _fit_camera() -> void:
@@ -200,7 +171,6 @@ func _on_view_received(view: PlayerView) -> void:
 	_whales.show_view(view)
 	_whaleboats.show_view(view)
 	_roads.show_view(view)
-	_settlers.show_view(view)
 	_worksites.show_view(view)
 	_soldiers.show_view(view)
 	_soldiers_hover.show_view(view)
@@ -222,7 +192,6 @@ func _on_view_received(view: PlayerView) -> void:
 	_fog.show_view(view)
 	_ports.show_known(_fog.is_known)
 	_port_sites.show_known(_fog.is_known)
-	_settlers_selection.show_view(view)
 	_placement.show_view(view)
 	_opening.show_view(view)
 	_control_bar.show_view(view)
