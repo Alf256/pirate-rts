@@ -29,6 +29,7 @@ var _camera_placed: bool = false
 @onready var _voyages: VoyagePanel = $Interface/VoyagePanel
 @onready var _voyage_markers: VoyageMarkers = $VoyageMarkers
 @onready var _score: ScorePanel = $Interface/ScorePanel
+@onready var _quests: QuestPanel = $Interface/QuestPanel
 @onready var _combat: CombatDisplay = $CombatDisplay
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
@@ -139,6 +140,7 @@ func _ready() -> void:
 	_control_bar.port_opened.connect(_ports.show_opened)
 	_control_bar.port_selected.connect(_deposits.show_selected)
 	_voyages.order_given.connect(_client.send_order)
+	_quests.order_given.connect(_client.send_order)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
 
 
@@ -180,6 +182,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_port_sites.show_view(view)
 	_score.show_view(view)
 	_voyages.show_view(view)
+	_quests.show_view(view)
 	_voyage_markers.show_view(view)
 	_wake_trails.show_view(view)
 	_storms.show_view(view)
