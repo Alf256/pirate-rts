@@ -7,7 +7,7 @@ extends RefCounted
 static func goal(quest: Quest, kind: QuestKind, faction: int) -> String:
 	match kind.goal:
 		QuestKind.Goal.PRODUCE:
-			return "Fabrique %d cargaisons de %s" % [
+			return "Fabriquez %d cargaisons de %s" % [
 				quest.count, GoodsNames.NAMES[kind.goods].to_lower()
 			]
 		QuestKind.Goal.MUSTER:
@@ -16,13 +16,13 @@ static func goal(quest: Quest, kind: QuestKind, faction: int) -> String:
 			]
 			return text if quest.level == 1 else "%s de niveau %d" % [text, quest.level]
 		QuestKind.Goal.WHALE:
-			return "Chasse %d baleine%s" % [quest.count, "s" if quest.count > 1 else ""]
+			return "Chassez %d baleine%s" % [quest.count, "s" if quest.count > 1 else ""]
 		QuestKind.Goal.INTERCEPT:
-			return "Coule ou aborde %d navire%s du convoi" % [
+			return "Coulez ou abordez %d navire%s du convoi" % [
 				quest.count, "s" if quest.count > 1 else ""
 			]
 		QuestKind.Goal.ESCORT:
-			return "Fais arriver %d galion à ton port" % quest.count
+			return "Faites arriver %d galion à votre port" % quest.count
 		QuestKind.Goal.EXPORT:
 			return "Exporte %d cargaisons de %s en Europe" % [
 				quest.count, GoodsNames.NAMES[kind.goods].to_lower()

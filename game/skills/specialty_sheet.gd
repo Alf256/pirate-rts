@@ -34,7 +34,7 @@ func _ready() -> void:
 
 func ask(is_asking: bool) -> void:
 	_is_asking = is_asking
-	_sign.text = "Clique encore pour signer" if is_asking else "Signer"
+	_sign.text = "Cliquez encore pour signer" if is_asking else "Signer"
 
 
 func _press() -> void:

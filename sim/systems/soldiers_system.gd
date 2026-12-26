@@ -55,7 +55,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if soldiers == null or soldiers.owner_id != player_id:
 		return "Ces soldats ne sont pas à vous"
 	if soldiers.is_aboard():
-		return "Ces soldats sont en mer : débarque-les d'abord"
+		return "Ces soldats sont en mer : débarquez-les d'abord"
 	if order.type == EMBARK:
 		return _embark_rejection(state, soldiers, order)
 	var place: Vector2 = state.land.nearest_walkable(order.target, AIM_REACH)
@@ -193,7 +193,7 @@ func _price(state: Match, player: Player, port: Port, type: StringName) -> Dicti
 
 func _embark_rejection(state: Match, soldiers: Soldiers, order: Order) -> String:
 	if order.ship_ids.size() != 1:
-		return "Choisis un seul navire"
+		return "Choisissez un seul navire"
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	if ship.is_raft:
 		return "Un radeau ne transporte pas de soldats"
@@ -206,7 +206,7 @@ func _embark_rejection(state: Match, soldiers: Soldiers, order: Order) -> String
 			return "D'autres soldats vont embarquer sur ce navire"
 	var beach: Vector2 = _beach_beside(state, ship.position)
 	if beach == LandNavigation.NOWHERE:
-		return "Approche d'abord ce navire d'une plage"
+		return "Approchez d'abord ce navire d'une plage"
 	if route_to(state, soldiers, beach).is_empty():
 		return "Ce navire est près d'une autre terre"
 	return ""

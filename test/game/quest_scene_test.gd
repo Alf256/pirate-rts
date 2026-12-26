@@ -26,7 +26,7 @@ func test_an_offered_quest_opens_its_parchment() -> void:
 	_offer(&"tavern_feast")
 	assert_bool(_sheet().visible).is_true()
 	assert_str(_text("%Title")).is_equal("Fête à la taverne")
-	assert_str(_text("%Goal")).is_equal("Fabrique 4 cargaisons de rhum")
+	assert_str(_text("%Goal")).is_equal("Fabriquez 4 cargaisons de rhum")
 	assert_str(_text("%Reward")).is_equal("1 point de compétence et 10 or")
 	assert_str(_strip().text).contains("Nouvelle quête")
 

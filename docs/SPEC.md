@@ -125,7 +125,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
-- La barre du haut montre sur une ligne le total des dix ressources dans tous les ports du joueur.
+- La barre du haut tient sur une seule ligne fine : le total des dix ressources dans tous les ports du joueur, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
 
 ### Colons
 
@@ -733,15 +733,14 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - L'écume et la trace d'un navire laissent voir les vagues au travers.
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Colons et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
-- Le dessin de l'écran de lancement montre les mêmes modèles, repassés à la plume.
+- L'écran de lancement a le même rendu.
 
 ### Écran de lancement
 
 - Pendant le chargement, l'emblème et le titre du jeu, à la place du logo de Godot.
-- Puis la table du capitaine, la nuit : un parchemin déroulé, une bougie, un tricorne, une plume, une boussole et des écus. La flamme bouge, et la lumière et les ombres de la table bougent avec elle, sans gêner la lecture.
-- Sur le parchemin, écrits à l'encre : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Au survol, l'encre rougit et un trait se dessine sous le bouton. Les boutons répondent dès la première seconde.
-- Au milieu, un dessin à l'encre qui bouge, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
-- Le salon est écrit sur la même table. Le dessin s'arrête en y entrant.
+- Puis un décor animé, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, suivi au ras de l'eau, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
+- Par-dessus : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Les boutons répondent dès la première seconde.
+- Le décor s'arrête en entrant dans le salon.
 
 ## Technique
 

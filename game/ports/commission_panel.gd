@@ -49,8 +49,8 @@ func show_port(port: Port, view: PlayerView) -> void:
 	var lacking: Dictionary[int, int] = Cost.missing(view.own_ports(), commission.price())
 	_accept.disabled = not lacking.is_empty()
 	_accept.tooltip_text = (
-		"Mets %s de côté : un navire marchand vient d'Europe les chercher et laisse %s ici.\n"
-		+ "S'il est coulé ou pris avant ton port, tes ressources te sont rendues."
+		"Mettez %s de côté : un navire marchand vient d'Europe les chercher et laisse %s ici.\n"
+		+ "S'il est coulé ou pris avant votre port, vos ressources vous sont rendues."
 	) % [
 		GoodsNames.counted(commission.goods, commission.count),
 		GoodsNames.counted(Goods.GOLD, commission.gold),
