@@ -6,6 +6,8 @@ var _client: MatchClient
 var _map: SeaMap
 var _camera_placed: bool = false
 
+var _soldiers_hover := SoldiersHover.new()
+
 @onready var _camera: MatchCamera = $MatchCamera
 @onready var _fleet: FleetDisplay = $FleetDisplay
 @onready var _orders: OrderInput = $OrderInput
@@ -65,6 +67,8 @@ func _ready() -> void:
 	_worksites.setup(_map, _map_display.ground_height)
 	_roads.setup(_map_display.ground_height)
 	_soldiers.setup(_map_display.ground_height)
+	_soldiers_hover.setup(_soldiers)
+	$Interface.add_child(_soldiers_hover)
 	_barrels.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
 	_whaleboats.setup(_fleet, _whales)
@@ -121,6 +125,7 @@ func _ready() -> void:
 			_soldiers_selection.choose([])
 	)
 	_soldiers_selection.chosen.connect(_control_bar.select_soldiers)
+	_soldiers_selection.chosen.connect(_soldiers.set_chosen)
 	_soldiers_selection.order_given.connect(_client.send_order)
 	_client.view_received.connect(_on_view_received)
 	_client.event_received.connect(_map_display.show_event)
@@ -168,6 +173,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_roads.show_view(view)
 	_worksites.show_view(view)
 	_soldiers.show_view(view)
+	_soldiers_hover.show_view(view)
 	_barrels.show_view(view)
 	_loading_menu.show_view(view)
 	_port_sites.show_view(view)
