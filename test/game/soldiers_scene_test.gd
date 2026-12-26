@@ -304,7 +304,7 @@ func test_the_panel_offers_the_other_weapon_with_its_price_and_level() -> void:
 	_unit.position = Vector2(60, 14)
 	_show()
 	assert_str(name_label.text).contains("Épée")
-	assert_str(weapons.button_for(SoldiersWeapon.ARQUEBUS).tooltip_text).contains("Approche-les")
+	assert_str(weapons.button_for(SoldiersWeapon.ARQUEBUS).tooltip_text).contains("Approchez-les")
 
 
 func test_the_weapon_and_level_are_seen_on_the_map() -> void:
@@ -331,7 +331,7 @@ func test_an_attack_out_of_sight_warns_and_space_goes_there() -> void:
 	var far := Vector2(900, 400)
 	_alert(far)
 	assert_bool(notice.is_visible_in_tree()).is_true()
-	assert_str(notice.text).contains("Tes colons sont attaqués")
+	assert_str(notice.text).contains("Vos colons sont attaqués")
 	assert_bool(_bar.minimap.is_alerting()).is_true()
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_SPACE

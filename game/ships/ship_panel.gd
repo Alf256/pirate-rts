@@ -116,7 +116,7 @@ func _rebuild_action(ship: Ship) -> BarAction:
 	var action := BarAction.create(
 		FlagshipSystem.REBUILD, "Reconstruire", REPAIR_ICON,
 		(
-			"Ton navire amiral revient en %d s, avec son nom et son niveau mais sans ses modules.\n"
+			"Votre navire amiral revient en %d s, avec son nom et son niveau mais sans ses modules.\n"
 			+ "Sans payer, il se reconstruit aussi près d'un port, en %d s."
 		) % [
 			roundi(_balance.flagship_rebuild_time), roundi(_balance.flagship_free_rebuild_time)
@@ -125,11 +125,11 @@ func _rebuild_action(ship: Ship) -> BarAction:
 	)
 	if ship.is_rebuild_paid:
 		action.note = "payé"
-		action.refusal = "Laisse le radeau près d'un port"
+		action.refusal = "Laissez le radeau près d'un port"
 		return action
 	action.ask_price(_balance.flagship_rebuild_cost, _view)
 	if ModuleSystem.port_near(_balance, ship, _view.own_ports()) == null:
-		action.refusal = "Amène le radeau près d'un de tes ports"
+		action.refusal = "Amenez le radeau près d'un de vos ports"
 	return action
 
 
@@ -137,7 +137,7 @@ func _rebuild_action(ship: Ship) -> BarAction:
 func _repair_action(ship: Ship) -> BarAction:
 	var action := BarAction.create(
 		RepairSystem.REPAIR, "Réparer", REPAIR_ICON,
-		"Le navire rejoint ton port le plus proche et s'y répare. Tu paies au fur et à mesure.",
+		"Le navire rejoint votre port le plus proche et s'y répare. Vous payez au fur et à mesure.",
 		RepairSystem.repair_order([ship.id])
 	)
 	if not RepairSystem.is_damaged(_balance, ship):
@@ -145,7 +145,7 @@ func _repair_action(ship: Ship) -> BarAction:
 		action.refusal = "Rien à réparer"
 	elif ship.is_repair_ordered:
 		action.note = "en cours" if ship.is_repairing else "en route"
-		action.refusal = "Donne-lui un autre ordre pour arrêter"
+		action.refusal = "Donnez-lui un autre ordre pour arrêter"
 	else:
 		action.ask_price(_balance.repair_price(ship), _view)
 		if action.price.is_empty():
@@ -187,12 +187,12 @@ func _describe_modules(ship: Ship) -> String:
 		return "Ses modules l'attendent à son épave" if _view.wrecks.has(ship.owner_id) else "Sans modules"
 	var parts: Array = ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module])
 	if _module_choice.visible:
-		parts.append("choisis un module")
+		parts.append("choisissez un module")
 	elif parts.is_empty():
 		parts.append("Aucun module")
 	if ship.ship_class == ShipClass.SMALL:
 		var missing: int = ShipClassSystem.missing_experience(_balance, ship)
-		parts.append("choisis sa classe" if missing == 0 else "gros navire dans %d point%s d'expérience" % [
+		parts.append("choisissez sa classe" if missing == 0 else "gros navire dans %d point%s d'expérience" % [
 			missing, "s" if missing > 1 else ""
 		])
 	return "  ·  ".join(parts)

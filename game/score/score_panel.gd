@@ -34,7 +34,7 @@ func show_view(view: PlayerView) -> void:
 	for player: Player in view.players.values():
 		if not _score_labels.has(player.id):
 			_add_score(player.id, player.faction)
-		var you: String = " (toi)" if player.id == view.player_id else ""
+		var you: String = " (vous)" if player.id == view.player_id else ""
 		_score_labels[player.id].text = "%s%s  %d / %d" % [
 			FactionNames.PLURAL[player.faction], you, player.score, view.target_score
 		]
@@ -70,13 +70,13 @@ func show_event(event: MatchEvent) -> void:
 				else "Plus aucun navire : un navire de secours arrive d'Europe"
 			)
 		FlagshipSystem.LOST:
-			show_notice("Ton navire amiral est perdu : ramène son radeau dans un de tes ports%s" % (
-				", puis reviens à son épave" if event.data["has_wreck"] else ""
+			show_notice("Votre navire amiral est perdu : ramenez son radeau dans un de vos ports%s" % (
+				", puis revenez à son épave" if event.data["has_wreck"] else ""
 			))
 		FlagshipSystem.REBUILT:
 			show_notice(
-				"Ton navire amiral est reconstruit : ses améliorations t'attendent à son épave"
-				if _view.wrecks.has(_view.player_id) else "Ton navire amiral est reconstruit"
+				"Votre navire amiral est reconstruit : ses améliorations vous attendent à son épave"
+				if _view.wrecks.has(_view.player_id) else "Votre navire amiral est reconstruit"
 			)
 		WhalingSystem.CAUGHT:
 			var taken: PackedStringArray = []
@@ -99,7 +99,7 @@ func show_event(event: MatchEvent) -> void:
 		OilUnloadingSystem.SOLD:
 			show_notice("Huile vendue en contrebande : +%d points" % event.data["points"])
 		WreckSystem.RECOVERED:
-			show_notice("Ton navire amiral a retrouvé ses améliorations")
+			show_notice("Votre navire amiral a retrouvé ses améliorations")
 		FoundingSystem.REFUSED, PortCaptureSystem.REFUSED:
 			show_notice(event.data["reason"] as String)
 		PortCaptureSystem.CAPTURED:
@@ -110,7 +110,7 @@ func show_event(event: MatchEvent) -> void:
 				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int),
 			])
 		TradingPostSystem.DELIVERED:
-			show_notice("Le navire marchand a laissé %s à ton port" % (
+			show_notice("Le navire marchand a laissé %s à votre port" % (
 				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int)
 			))
 		QuestSystem.OFFERED:
@@ -121,7 +121,7 @@ func show_event(event: MatchEvent) -> void:
 		QuestSystem.FAILED:
 			show_notice("%s : quête perdue, une autre viendra" % _quest_kind(event).title)
 		TradingPostSystem.LOST:
-			show_notice("Navire marchand perdu avant ton port : ta commande est remboursée")
+			show_notice("Navire marchand perdu avant votre port : votre commande est remboursée")
 		LightSystem.WENT_OUT:
 			show_notice("Plus d'huile de baleine : %s" % (
 				"le phare et le feu de port s'éteignent"
@@ -143,10 +143,10 @@ func _quest_kind(event: MatchEvent) -> QuestKind:
 func _describe_capture(from_id: int, to_id: int) -> String:
 	var winner: String = FactionNames.PLURAL[_view.players[to_id].faction]
 	if from_id == _view.player_id:
-		return "Les %s ont pris un de tes ports" % winner
+		return "Les %s ont pris un de vos ports" % winner
 	var loser: String = FactionNames.PLURAL[_view.players[from_id].faction]
 	if to_id == _view.player_id:
-		return "Tu as pris un port aux %s" % loser
+		return "Vous avez pris un port aux %s" % loser
 	return "Les %s ont pris un port aux %s" % [winner, loser]
 
 

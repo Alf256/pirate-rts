@@ -140,7 +140,7 @@ func test_a_destroyed_barracks_stops_everything_but_a_paid_soldier_is_not_lost()
 	_simulation.advance(20.0)
 	assert_int(unit.count).is_equal(5)
 	assert_str(_recruit(FRENCH_ID)).is_equal("Ce port n'a pas de caserne")
-	assert_str(_refill(FRENCH_ID)).contains("Aucune de tes casernes")
+	assert_str(_refill(FRENCH_ID)).contains("Aucune de vos casernes")
 	# Rebâtie, elle envoie le soldat déjà payé.
 	_give(FRENCH_ID, Building.MUSKETEERS_HALL, 1)
 	assert_str(_refill(FRENCH_ID)).is_empty()

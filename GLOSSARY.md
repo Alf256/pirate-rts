@@ -2,6 +2,8 @@
 
 Documents en français, code en anglais. Un concept a un seul nom dans le code : celui de ce tableau. Un nouveau concept s'ajoute ici dans la même PR que son code.
 
+Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bouton reste à l'infinitif : « Bâtir ». `formal_address_test.gd` le vérifie.
+
 | Français | Code | Définition |
 | --- | --- | --- |
 | Partie | `Match` | Une session de jeu, du départ à la victoire |
