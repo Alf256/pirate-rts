@@ -4,7 +4,7 @@
 [ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://game/ports/port_menu.tscn" id="port_menu"]
 [ext_resource type="PackedScene" path="res://game/ports/barracks_menu.tscn" id="barracks_menu"]
-[ext_resource type="PackedScene" path="res://game/ports/exploitation_menu.tscn" id="exploitation_menu"]
+[ext_resource type="PackedScene" path="res://game/ports/building_menu.tscn" id="building_menu"]
 [ext_resource type="PackedScene" path="res://game/soldiers/soldiers_panel.tscn" id="soldiers_panel"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_panel.tscn" id="ship_panel"]
 [ext_resource type="Script" path="res://game/ships/ship_help.gd" id="ship_help"]
@@ -32,7 +32,7 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="ExploitationMenu" parent="." instance=ExtResource("exploitation_menu")]
+[node name="BuildingMenu" parent="." instance=ExtResource("building_menu")]
 unique_name_in_owner = true
 layout_mode = 1
 

@@ -40,9 +40,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -95.0
-offset_top = -104.0
+offset_top = -106.0
 offset_right = 95.0
-offset_bottom = -24.0
+offset_bottom = -26.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"DiscreetPanel"
@@ -77,3 +77,23 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
+
+[node name="BarracksWorks" type="Label" parent="Wheel/Summary/Texts"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.8, 0.45, 1)
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BarracksProgress" type="ProgressBar" parent="Wheel/Summary/Texts"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false

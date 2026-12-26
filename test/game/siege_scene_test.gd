@@ -61,14 +61,13 @@ func test_a_damaged_building_shows_a_bar_and_offers_its_repair() -> void:
 	_own.building_damage[0] = 40.0
 	_own.stockpile = {Goods.WOOD: 1}
 	_camera.look_at_map(Vector2.ZERO)
-	_click(_own.position, MOUSE_BUTTON_LEFT)
+	_click(_own.building_places[0], MOUSE_BUTTON_LEFT)
 	_show()
 	assert_int(_visible_bars(_own)).is_equal(1)
-	var actions: PortActions = _bar.get_node("%PortMenu/%PortActions")
-	var button: ActionButton = actions.button_for(PortActions.REPAIRS[Building.TOWER])
+	var menu: BuildingMenu = _bar.building_menu
+	var button: ActionButton = menu.button_for(BuildingActions.REPAIRS[Building.TOWER])
 	assert_bool(button.disabled).is_true()
 	assert_str(button.tooltip_text).contains("solidité 20/60").contains("Prix : 2 bois")
-	assert_object(actions.button_for(PortActions.UPGRADES[Building.TOWER])).is_null()
 	_own.stockpile = {Goods.WOOD: 2}
 	_show()
 	button.pressed.emit()
@@ -77,7 +76,8 @@ func test_a_damaged_building_shows_a_bar_and_offers_its_repair() -> void:
 	_own.building_damage[0] = 0.0
 	_show()
 	assert_int(_visible_bars(_own)).is_equal(0)
-	assert_object(actions.button_for(PortActions.UPGRADES[Building.TOWER])).is_not_null()
+	assert_object(menu.button_for(BuildingActions.REPAIRS[Building.TOWER])).is_null()
+	assert_object(menu.button_for(BuildingActions.UPGRADES[Building.TOWER])).is_not_null()
 
 
 func test_a_destroyed_building_disappears() -> void:
@@ -106,9 +106,11 @@ func test_a_captured_port_changes_side_and_can_be_used() -> void:
 	_camera.look_at_map(OTHER_PLACE)
 	_click(OTHER_PLACE, MOUSE_BUTTON_LEFT)
 	var actions: PortActions = _bar.get_node("%PortMenu/%PortActions")
-	# La taverne prise s'améliore, et l'Espagnol peut bâtir sa mission.
-	assert_object(actions.button_for(PortActions.UPGRADES[Building.TAVERN])).is_not_null()
+	# L'Espagnol peut bâtir sa mission, et la taverne prise s'améliore.
 	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.MISSION])).is_not_null()
+	_click(Vector2(110, 25), MOUSE_BUTTON_LEFT)
+	var tavern: BarracksMenu = _bar.get_node("%BarracksMenu")
+	assert_object(tavern.button_for(BuildingActions.UPGRADES[Building.TAVERN])).is_not_null()
 
 
 func test_a_lost_port_closes_its_menu() -> void:

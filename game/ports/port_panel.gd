@@ -12,6 +12,9 @@ const ADJECTIVES: Dictionary[int, String] = {
 	Faction.PIRATE: "pirate",
 }
 
+## Dit si le pointeur désigne un ouvrage qui a son propre menu.
+var is_elsewhere: Callable = func(_pointer: Vector2) -> bool: return false
+
 var _balance := Balance.new()
 var _view: PlayerView
 var _port_id: int = 0
@@ -41,6 +44,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# Maj ajoute une unité à celles déjà choisies : le port ne change pas.
 	if _view == null or click.shift_pressed:
+		return
+	if is_elsewhere.call(click.position):
+		select(0)
 		return
 	var point: Variant = MapSpace.under_pointer(get_viewport().get_camera_3d(), click.position)
 	select(_own_port_at(point as Vector2) if point != null else 0)

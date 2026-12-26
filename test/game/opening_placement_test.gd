@@ -68,7 +68,7 @@ func test_a_built_one_is_improved_and_a_worksite_is_not_offered_again() -> void:
 		_state, _port, Worksite.Kind.EXPLOITATION, QUARRY
 	).goods = Goods.STONE
 	_show()
-	assert_str(_button(Goods.FOOD).tooltip_text).contains("Champ niv. 2")
+	assert_str(_button(Goods.FOOD).tooltip_text).contains(PortActions.IMPROVE_EXPLOITATION)
 	assert_str(_button(Goods.STONE).tooltip_text).contains(PortActions.UNDER_WAY)
 
 
