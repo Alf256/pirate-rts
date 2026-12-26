@@ -15,10 +15,6 @@ void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
 }
 
-float distance_at(vec2 uv, mat4 inverse_projection) {
-	return -view_position(uv, texture(depth_texture, uv).r, inverse_projection).z;
-}
-
 void fragment() {
 	vec2 texel = vec2(VIEWPORT_SIZE.y / SCREEN_HEIGHT) / VIEWPORT_SIZE;
 	vec3 view = view_position(SCREEN_UV, texture(depth_texture, SCREEN_UV).r, INV_PROJECTION_MATRIX);
@@ -35,7 +31,9 @@ void fragment() {
 	float line = smoothstep(gap_start, gap_full, gap) * mix(0.75, 0.3, smoothstep(0.05, 0.25, pixel));
 
 	vec3 sharp = screen_color(SCREEN_UV, 0.0);
-	vec3 color = mix(sharp, dab(SCREEN_UV, texel, vec2(0.6, 0.8), 2.4), 0.4);
+	float alone;
+	vec3 touch = dab(SCREEN_UV, texel, vec2(0.6, 0.8), 2.4, -view.z, pixel, INV_PROJECTION_MATRIX, alone);
+	vec3 color = mix(sharp, touch, 0.4);
 	color += (sharp - screen_color(SCREEN_UV, 1.5)) * 0.35;
 	float green = smoothstep(0.0, 0.05, min(color.g - color.r * 1.01, color.g - color.b * 1.03));
 	color = pow(max(color, 0.0), vec3(mix(0.95, 0.84, green)));
