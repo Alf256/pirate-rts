@@ -139,9 +139,9 @@ var corsair_spread: float = 60.0  # Repère
 
 # Jour et nuit
 var day_duration: float = 300.0  # Repère
-var night_duration: float = 150.0  # Repère
-## Le crépuscule, et l'aube.
-var twilight_duration: float = 30.0  # Repère
+var night_duration: float = 240.0
+## Le crépuscule, et l'aurore.
+var twilight_duration: float = 60.0
 ## Part de la portée de vue qui reste en pleine nuit.
 var night_vision: float = 0.5  # Repère
 
