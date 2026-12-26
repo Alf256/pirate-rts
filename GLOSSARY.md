@@ -50,7 +50,6 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Prise d'un port | `PortCaptureSystem`, `capturer_id` | Des soldats tiennent à côté d'un port ennemi, qui change de camp ; un navire, lui, s'aborde |
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Abattage | `Woodcutting` | Coupe des arbres par une scierie, qui en tire du bois, ou à la place d'un chantier |
-| Bois flotté | `DriftwoodSystem` | Bois que ramasse un joueur sans scierie ni de quoi en payer une |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres tombent au début du chantier |
 | Extension du port | `PortExtension`, `SeaMap.extension_places` | Bâtiment accolé au port, à une place fixe : entrepôt vers les terres (`INLAND`), chantier naval sur la côte (`SHORE`). Le côté `HEADLAND` attend le Fort |
 | Enceinte du port | `PortEnclosure`, `PortWalls` | Cours et murs qui attachent l'entrepôt et le chantier naval au port : leur tracé, puis ce qu'on en voit. À ne pas confondre avec le Fort |
@@ -153,8 +152,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Radeau | `Raft` | Ce qui reste du navire amiral jusqu'à sa reconstruction (`rebuild`) dans un port ; personne ne peut l'attaquer |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
-| Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois : militaire (`MILITARY`), navale (`NAVAL`) ou économique (`ECONOMIC`) |
-| Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. À ne pas confondre avec la capacité d'un navire |
+| Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Compagnie des Indes (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
+| Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. À ne pas confondre avec la capacité d'un navire |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
 | Quête | `Quest`, `QuestSystem` | But proposé à un joueur contre une récompense ; lui seul la connaît |
@@ -164,7 +163,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Convoi | `Convoy`, `ConvoySystem` | Groupe de navires sans joueur envoyés pour une quête maritime, galion et corsaires compris. Connu de l'hôte seul |
 | Route d'une quête | `Quest.route`, `SeaRoute` | Trajet dessiné à l'encre pour celui qui a la quête ; il ne dit pas où sont les navires |
 | Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
-| Étage | `Skill.STAGES` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
+| Étage | `Skill.stage` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
 | Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie. La nuit réduit la vue de tous (`vision_share`) ; la lune de l'écran le rappelle (`NightSign`) |
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |

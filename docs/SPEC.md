@@ -46,24 +46,53 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Spécialité et compétences
 
-- Chaque joueur choisit une spécialité : militaire, navale ou économique. Le choix est définitif, mais peut attendre : sans lui, on joue normalement.
-- Une compétence s'achète avec des points de compétence (PC). Chacun commence avec 1 PC, et les quêtes en donnent d'autres. Une partie d'essai en donne 10 au départ, de quoi remplir un arbre.
+- Chaque joueur choisit une des trois spécialités de son camp. Le choix est définitif, mais peut attendre : sans lui, on joue normalement.
+- Une compétence s'achète avec des points de compétence (PC). Chacun commence avec 3 PC, dans toute partie, d'essai ou non, et les quêtes en donnent d'autres.
 - Chaque arbre a huit compétences sur trois étages. Il en faut une du premier pour ouvrir le deuxième, et deux du deuxième pour ouvrir le troisième. Elles coûtent 1, 1 puis 2 PC.
 
-| Étage | Militaire | Navale | Économique |
-| --- | --- | --- | --- |
-| 1 | Marche forcée : soldats 15 % plus rapides | Bon vent : navires 8 % plus rapides | Bonnes récoltes : récolte 15 % plus rapide |
-| 1 | Solde : renforts 40 % plus rapides | Charpentiers : 1 bois répare 75 points de coque au lieu de 50 | Entrepôts pleins : 1 place de plus par ressource dans chaque port |
-| 1 | Remparts : bâtiments 25 % plus solides | Cales sèches : navires construits 25 % plus vite | Bonnes routes : charrettes 40 % plus rapides |
-| 2 | Tir groupé : tirs des soldats 15 % plus forts | Canonniers : tirs large et long rechargés 15 % plus vite | Ateliers : recettes 25 % plus rapides |
-| 2 | Vétérans : une recrue commence au moins au niveau 2 | Chêne massif : 15 % de coque en plus | Négoce : la commande suivante arrive deux fois plus tôt |
-| 2 | Siège : un port se prend 40 % plus vite | Manœuvre : la capacité revient deux fois plus tôt | Contremaîtres : chantiers 30 % plus rapides |
-| 3 | Grande armée : une unité de soldats de plus | Amirauté : un navire de plus, à tous les paliers | Colonie prospère : une charrette de chantier de plus par port |
-| 3 | Élite : unités spéciales dès la caserne de niveau 1 | Longue-vue : navires voient 30 % plus loin | Compagnie des Indes : 10 points de plus par export, commande ou abordage |
+| Camp | Spécialité | Étage 1 | Étage 2 | Étage 3 |
+| --- | --- | --- | --- | --- |
+| Pirates | Contrebande | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Manœuvre, Ateliers, Contremaîtres | Longue-vue, Colonie prospère |
+| Pirates | Piraterie | Bon vent, Charpentiers, Cales sèches | Canonniers, Chêne massif, Manœuvre | Amirauté, Bonnes affaires |
+| Pirates | Militaire | Marche forcée, Solde, Remparts | Tir groupé, Vétérans, Siège | Grande armée, Élite |
+| Français | Marine royale | Bon vent, Charpentiers, Cales sèches | Canonniers, Chêne massif, Manœuvre | Amirauté, Longue-vue |
+| Français | Corsaire | Marche forcée, Solde, Bon vent | Vétérans, Siège, Manœuvre | Grande armée, Élite |
+| Français | Compagnie des Indes | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Ateliers, Négoce, Contremaîtres | Colonie prospère, Bonnes affaires |
+| Espagnols | Flotte au trésor | Cales sèches, Entrepôts pleins, Bonnes routes | Canonniers, Chêne massif, Négoce | Amirauté, Bonnes affaires |
+| Espagnols | Foi | Marche forcée, Solde, Bonnes récoltes | Vétérans, Ateliers, Contremaîtres | Élite, Colonie prospère |
+| Espagnols | Fortification | Solde, Remparts, Charpentiers | Tir groupé, Canonniers, Contremaîtres | Grande armée, Longue-vue |
 
+| Étage | Compétence | Effet |
+| --- | --- | --- |
+| 1 | Marche forcée | Soldats 15 % plus rapides |
+| 1 | Solde | Renforts 40 % plus rapides |
+| 1 | Remparts | Bâtiments 25 % plus solides |
+| 1 | Bon vent | Navires 8 % plus rapides |
+| 1 | Charpentiers | 1 bois répare 75 points de coque au lieu de 50 |
+| 1 | Cales sèches | Navires construits 25 % plus vite |
+| 1 | Bonnes récoltes | Récolte 15 % plus rapide |
+| 1 | Entrepôts pleins | 1 place de plus par ressource dans chaque port |
+| 1 | Bonnes routes | Charrettes 40 % plus rapides |
+| 2 | Tir groupé | Tirs des soldats 15 % plus forts |
+| 2 | Vétérans | Une recrue commence au moins au niveau 2 |
+| 2 | Siège | Un port se prend 40 % plus vite |
+| 2 | Canonniers | Tirs large et long rechargés 15 % plus vite |
+| 2 | Chêne massif | 15 % de coque en plus |
+| 2 | Manœuvre | La capacité revient deux fois plus tôt |
+| 2 | Ateliers | Recettes 25 % plus rapides |
+| 2 | Négoce | La commande suivante arrive deux fois plus tôt |
+| 2 | Contremaîtres | Chantiers 30 % plus rapides |
+| 3 | Grande armée | Une unité de soldats de plus |
+| 3 | Élite | Unités spéciales dès la caserne de niveau 1 |
+| 3 | Amirauté | Un navire de plus, à tous les paliers |
+| 3 | Longue-vue | Navires voient 30 % plus loin |
+| 3 | Colonie prospère | Une charrette de chantier de plus par port |
+| 3 | Bonnes affaires | 10 points de plus par export, commande ou abordage |
+
+- Une compétence peut servir plusieurs spécialités. Toutes sont dans `Balance.skill_list` : en ajouter une demande une entrée dans cette liste, son icône et son test.
 - L'effet est immédiat et vaut pour tout ce que le joueur possède, même acquis ensuite. Ce qu'il perd suit les compétences de son nouveau joueur.
 - Une coque ou un bâtiment renforcés gardent la même part de dégâts.
-- Tout se lit dans le livre de bord, qui couvre l'écran sans arrêter la partie. Au début, il montre trois feuilles, une par spécialité, avec sa scène peinte. On signe d'un cachet de cire, en deux clics pour éviter une erreur, ou on remet à plus tard.
+- Tout se lit dans le livre de bord, qui couvre l'écran sans arrêter la partie. Au début, il montre trois feuilles, une par spécialité du camp, avec sa scène peinte. On signe d'un cachet de cire, en deux clics pour éviter une erreur, ou on remet à plus tard.
 - Ensuite, le bouton du livre, en haut à droite, ou la touche K ouvre l'arbre : la scène à gauche, les compétences à droite. Acquise, elle porte un cachet ; disponible, son prix est entouré ; verrouillée, elle a un cadenas, et son étage dit combien de compétences il attend. Échap referme le livre.
 - Le bouton brille et affiche les PC tant qu'il en reste.
 - Les adversaires ne reçoivent ni la spécialité, ni les PC, ni les compétences. La coque et les dégâts d'un bâtiment leur arrivent sans le bonus, pour ne pas le trahir.
@@ -240,7 +269,6 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Chaque arbre de la carte peut tomber, chez tous les joueurs au même moment, puis il repousse. Personne ne l'abat à la main : une scierie coupe ceux qui l'entourent, et un chantier dégage sa place, sans donner de bois.
 - Les rochers, les buissons et l'herbe ne donnent rien.
-- **Bois flotté** : un joueur sans scierie, ni debout ni en chantier, et sans de quoi en payer une, ramasse 1 bois par minute dans son plus ancien port, jusqu'à pouvoir la bâtir. Une scierie détruite ne le laisse donc jamais bloqué.
 
 ### Repousse et gibier
 
