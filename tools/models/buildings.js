@@ -5,6 +5,7 @@ import { Builder, grid } from './builder.js';
 import { countingHouse } from './counting_house.js';
 import { house, porch, STYLES } from './houses.js';
 import { landmarks } from './landmarks.js';
+import { launchWays } from './launchways.js';
 import { atMagazine, magazine } from './magazines.js';
 import { mint } from './mint.js';
 import { musketeersHall } from './musketeers_hall.js';
@@ -143,6 +144,7 @@ function warehouse(b, style) {
 function shipyard(b, style) {
   platform(b, style, ...DECKS.shipyard);
   slipway(b, style);
+  launchWays(b, style);
   planksPile(b, 1.5, Y, -1.4, 0.03, 2.2);
   barrel(b, 3.1, Y, -1.55);
   barrel(b, 2.85, Y, -1.2);

@@ -6,6 +6,7 @@ import {
 } from './buildings.js';
 import { leaning, levelsOf, roof, STYLES, walls } from './houses.js';
 import { missionShell } from './landmarks.js';
+import { wayDecks, wayFrame, wayPiles } from './launchways.js';
 import { atMagazine, magazine } from './magazines.js';
 import { mintShell } from './mint.js';
 import { musketeersShell } from './musketeers_hall.js';
@@ -288,8 +289,9 @@ function magazineSite(style) {
   });
 }
 
+/** Sa cale avance dans l'eau en même temps : pilotis, longerons, puis planches. */
 function shipyardSite(style) {
-  return risingSite(style, {
+  const site = risingSite(style, {
     deck: DECKS.shipyard,
     at: (b, draw) => b.at(0, GROUND, 0.35, 0, draw),
     size: [5.2, 2.2],
@@ -306,6 +308,8 @@ function shipyardSite(style) {
       for (const z of [-0.4, 0.4]) b.beam('planks', [-0.95, 1.3, z], [0.95, 1.3, z], 0.08);
     }),
   });
+  site.add(...layered({ '1_4': wayPiles, '2_4': wayFrame, '3_4': (b) => wayDecks(b, style) }, SCALE).children.slice());
+  return site;
 }
 
 function lightSite(style) {

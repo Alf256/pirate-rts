@@ -33,6 +33,8 @@ var _sites: Dictionary[int, Node3D] = {}
 var _site_buildings: Dictionary[int, int] = {}
 ## Navire en construction, ou null.
 var _slip: ShipSlip
+## Cour et murs qui relient chaque extension au port.
+var _walls: Dictionary[int, PortWalls] = {}
 ## Feu de son phare, ou null.
 var _beacon: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
@@ -228,6 +230,35 @@ func keep_worksites(site_ids: Array[int]) -> void:
 			_sites[site_id].queue_free()
 			_sites.erase(site_id)
 			_site_buildings.erase(site_id)
+
+
+## `progress` : part des travaux de cette extension déjà faite, de 0 à 1.
+func show_walls(
+	building: int, enclosure: Callable, roads: Array[PackedVector2Array], level: int, progress: float
+) -> void:
+	if not _walls.has(building):
+		_walls[building] = PortWalls.new()
+		add_child(_walls[building])
+		_walls[building].global_transform = Transform3D.IDENTITY
+		_walls[building].setup(enclosure.call(), _faction, _ground)
+	_walls[building].show_state(roads, level, progress)
+
+
+func walls_of(building: int) -> PortWalls:
+	return _walls.get(building)
+
+
+## Les autres extensions sont détruites, ou leurs travaux perdus.
+func keep_walls(buildings: Array[int]) -> void:
+	for building: int in _walls.keys():
+		if building not in buildings:
+			_walls[building].queue_free()
+			_walls.erase(building)
+
+
+func forget_ground() -> void:
+	for walls: PortWalls in _walls.values():
+		walls.forget_ground()
 
 
 func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:

@@ -106,6 +106,34 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 			ground_taken.emit(site.place, balance.building_radius)
 		node.show_worksite(site.id, site.progress())
 	node.keep_worksites(standing)
+	_show_walls(port, sites)
+
+
+## Le port s'agrandit jusqu'à chacune de ses extensions, dès le début des travaux.
+func _show_walls(port: Port, sites: Array[Worksite]) -> void:
+	var extended: Array[int] = []
+	for index: int in port.buildings.size():
+		if PortExtension.is_extension(port.buildings[index]):
+			extended.append(port.buildings[index])
+			_extend(port, port.buildings[index], port.building_places[index], port.building_levels[index], 1.0)
+	for site: Worksite in sites:
+		if (
+			site.kind == Worksite.Kind.BUILDING and PortExtension.is_extension(site.building)
+			and site.building not in extended
+		):
+			extended.append(site.building)
+			_extend(port, site.building, site.place, 1, site.progress())
+	_nodes[port.id].keep_walls(extended)
+
+
+func _extend(port: Port, building: int, place: Vector2, level: int, progress: float) -> void:
+	var node: PortNode = _nodes[port.id]
+	if node.walls_of(building) == null:
+		ground_taken.emit((port.position + place) / 2.0, port.position.distance_to(place) / 2.0)
+	node.show_walls(building, func() -> PortEnclosure: return PortEnclosure.create(
+		building, port.position, _map.seaward(port.position).normalized(), place,
+		Vector2.from_angle(Doorway.heading_of(_map, Building.SHIPYARD, place))
+	), port.roads, level, progress)
 
 
 ## À faire avant de poser les modèles sur le sol.
@@ -120,6 +148,7 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 			places.append(site.place)
 	if _towns.get(port.id, PackedVector2Array()) != places:
 		_towns[port.id] = places
+		_nodes[port.id].forget_ground()
 		town_changed.emit(port.id, places)
 
 

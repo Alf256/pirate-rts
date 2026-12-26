@@ -294,6 +294,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Chaque port de la carte a trois places, calculées d'après la côte et le relief, à 20 unités au plus : vers les terres, sur la côte avec la mer libre devant la cale, et sur la côte de l'autre côté. Rien n'y pousse, et on ne peut rien bâtir d'autre sur celles qui servent.
 - Ajouter une extension demande une ligne dans `PortExtension.SIDES`, avec un côté encore libre.
+- L'entrepôt et le chantier naval se voient attachés au port : une cour ceinte de murs les relie à lui, avec un quai jusqu'au chantier naval et une cale qui descend dans l'eau entre deux jetées. L'enceinte monte avec le chantier de l'extension, s'ouvre là où passe une route et grandit avec le port : tours au niveau 3, pavillons au niveau 4, canons au niveau 5. Pierre pour les Français et les Espagnols, palissade pour les Pirates. Elle ne change aucune règle : on la traverse et on ne la détruit pas.
 
 ### Architecture et bâtiments uniques
 
