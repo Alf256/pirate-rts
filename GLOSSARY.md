@@ -76,6 +76,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Équipage reposé | `crew_rest` | Navire réparé dans un port qui a une taverne : il aborde plus vite jusqu'à sa prochaine prise |
 | Route | `Port.roads`, `RoadSystem`, `RoadGround` | Chemin de la porte du dépôt (entrepôt ou port) à celle d'un bâtiment ou d'une exploitation |
 | Porte | `Doorway` | Où s'arrête la route d'un bâtiment, d'un port ou d'une exploitation, et la direction par laquelle on en sort (`outward`) |
+| Ouverture | `FarmGate`, `SeaMap.gate_turn` | Passage dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs, tourné vers la ville ; la route s'arrête devant |
+| Récolte visible | `CropHarvest` | Ouvriers qui coupent les plantes rang par rang, et plantes qui repoussent (`reaped`) ; un décor, sans lien avec les cargaisons |
 | Réseau de routes | `RoadNetwork`, `RoadMesh` | Les routes d'un port réunies en une seule chaussée : tronçons (`branches`), croisements et petites places (`squares`) |
 | Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |
 | Porteurs | `Porters` | Ceux qui mènent la charrette d'un bâtiment qui consomme des ressources, et apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue ; ce ne sont pas des colons |

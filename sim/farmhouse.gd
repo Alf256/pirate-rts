@@ -54,9 +54,9 @@ static func _faults(map: SeaMap, balance: Balance, deposit: Deposit, place: Vect
 		if port.distance_to(deposit.position) > balance.harvest_range:
 			continue
 		if deposit.rock == Vector2.ZERO:
-			faults += int(absf(angle_difference(
-				direction, deposit.position.angle_to_point(port)
-			)) < ROOM_FROM_ENTRANCE)
+			faults += int(FarmGate.is_in_the_way(
+				map, deposit, port, place, balance.building_radius
+			))
 		faults += int(port.distance_to(place) < balance.port_radius + balance.building_radius)
 		for reserved: Vector2 in map.extension_places(port):
 			faults += int(reserved.distance_to(place) < balance.building_radius * 2.0)
