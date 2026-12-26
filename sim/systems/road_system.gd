@@ -150,7 +150,8 @@ func _trace(state: Match, port: Port) -> void:
 			porters.walked = 0.0
 
 
-## Va à la porte principale ou, si rien n'y mène, à la plus proche des autres. Toutes les
+## Va à la porte principale ou, si rien n'y mène, à une autre porte du modèle, puis au plus
+## proche des côtés qui n'en ont pas. Toutes les
 ## routes partent de la même porte du dépôt : la première route tracée la choisit.
 func _lay(
 	port: Port, ground: RoadGround, depots: Array[Doorway], end: Vector2, doors: Array[Doorway]
@@ -160,14 +161,26 @@ func _lay(
 			continue
 		var road: PackedVector2Array = ground.find_road(depot, doors[0], port.roads)
 		if road.is_empty():
-			for door: Doorway in doors.slice(1):
-				var other: PackedVector2Array = ground.find_road(depot, door, port.roads)
-				if road.is_empty() or (not other.is_empty() and length_of(other) < length_of(road)):
-					road = other
+			road = _shortest(port, ground, depot, doors.slice(1).filter(
+				func(door: Doorway) -> bool: return door.is_drawn
+			))
+		if road.is_empty():
+			road = _shortest(port, ground, depot, doors.slice(1))
 		if not road.is_empty():
 			port.roads.append(road)
 			port.road_ends.append(end)
 			return
+
+
+static func _shortest(
+	port: Port, ground: RoadGround, depot: Doorway, doors: Array[Doorway]
+) -> PackedVector2Array:
+	var road: PackedVector2Array = []
+	for door: Doorway in doors:
+		var other: PackedVector2Array = ground.find_road(depot, door, port.roads)
+		if road.is_empty() or (not other.is_empty() and length_of(other) < length_of(road)):
+			road = other
+	return road
 
 
 ## Portes d'où partent les routes : celles de l'entrepôt, dès son chantier, puisqu'il ferme

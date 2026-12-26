@@ -6,6 +6,10 @@ extends RefCounted
 const HALF_WIDTH: float = 0.7
 ## Rayon de la place devant un bâtiment desservi.
 const SQUARE: float = 1.2
+## Au bout, la chaussée s'avance encore tout droit jusqu'au seuil, large d'autant de part et
+## d'autre.
+const APRON: float = 0.6
+const APRON_WIDTH: float = 0.9
 ## Écart entre deux points du sol où la distance au bord est connue.
 const CELL: float = 0.35
 ## Au-delà du bord, la terre tassée se fond dans l'herbe.
@@ -18,6 +22,8 @@ const TOUCHING: float = 0.02
 ## Tronçons sans partie commune, du départ vers les bâtiments.
 var branches: Array[PackedVector2Array] = []
 var squares: PackedVector2Array = []
+## Les entrées que les routes relient, tournées vers la chaussée.
+var doors: Array[Doorway] = []
 
 ## Distance au bord de la chaussée, négative dessus, par point du sol.
 var _edges: Dictionary[Vector2i, float] = {}
@@ -26,6 +32,9 @@ var _edges: Dictionary[Vector2i, float] = {}
 func _init(roads: Array[PackedVector2Array]) -> void:
 	for road: PackedVector2Array in roads:
 		squares.append(road[-1])
+		if doors.is_empty():
+			doors.append(Doorway.create(road[0], road[1] - road[0], 0.0))
+		doors.append(Doorway.create(road[-1], road[-2] - road[-1], 0.0))
 		var branch: PackedVector2Array = _new_part(road)
 		if branch.size() > 1:
 			branches.append(branch)
@@ -38,6 +47,10 @@ func _init(roads: Array[PackedVector2Array]) -> void:
 	for square: Vector2 in squares:
 		var near: Dictionary[Vector2i, float] = {}
 		_measure(square, square, SQUARE, near)
+		_join(near)
+	for door: Doorway in doors:
+		var near: Dictionary[Vector2i, float] = {}
+		_measure(door.place, door.step_out(-APRON), APRON_WIDTH, near)
 		_join(near)
 
 
@@ -70,6 +83,19 @@ func edge_at(point: Vector2) -> float:
 		lerpf(edge_of(corner + Vector2i(0, 1)), edge_of(corner + Vector2i(1, 1)), share.x),
 		share.y
 	)
+
+
+## Vrai entre la chaussée et une entrée. `margin` : de quoi laisser aussi libres ses abords.
+func is_before_door(point: Vector2, margin: float = 0.0) -> bool:
+	for door: Doorway in doors:
+		var way: Vector2 = point - door.place
+		var inside: float = -way.dot(door.outward)
+		if (
+			inside > -margin and inside < SQUARE * 2.0 + margin
+			and absf(way.cross(door.outward)) < SQUARE + SHOULDER + margin
+		):
+			return true
+	return false
 
 
 ## Direction qui s'éloigne de la chaussée.
