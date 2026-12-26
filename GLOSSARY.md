@@ -12,6 +12,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Carte des côtes | `ShoreMap` | Distance à la côte lue par l'affichage de la mer ; sans effet sur les règles |
 | Sillage | `Wake` | Écume autour et derrière un navire ; sans effet sur les règles |
 | Trace, sillage qu'on peut suivre | `WakeTrail` | Morceau de sillage qui reste sur l'eau, vu seulement à portée de vue |
+| Trace de baleine | `WhaleTrail` | Rond lisse, ou écume d'un souffle (`is_blow`), laissé par une baleine et propre à sa race |
 | Navigation | `Navigation` | Dit où un navire peut aller et par quel chemin |
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |

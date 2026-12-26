@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://game/quests/sea_route.tscn" id="sea_route"]
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
+[ext_resource type="PackedScene" path="res://game/wakes/whale_trail_display.tscn" id="whale_trails"]
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/roads/road_display.tscn" id="roads"]
 [ext_resource type="PackedScene" path="res://game/sea/sea.tscn" id="2"]
@@ -132,6 +133,8 @@ script = ExtResource("light_display")
 [node name="SeaRoute" parent="." instance=ExtResource("sea_route")]
 
 [node name="WakeTrailDisplay" parent="." instance=ExtResource("wake_trails")]
+
+[node name="WhaleTrailDisplay" parent="." instance=ExtResource("whale_trails")]
 
 [node name="WhaleDisplay" type="Node3D" parent="."]
 script = ExtResource("whales")
