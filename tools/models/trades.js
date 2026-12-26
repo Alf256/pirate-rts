@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { court, GROUND } from './courts.js';
-import { haystack, HUT, sheaf } from './farms.js';
-import { house } from './houses.js';
+import { haystack, sheaf } from './farms.js';
+import { house, STYLES } from './houses.js';
 import { bale, pelt } from './landmarks.js';
 import { SCALE } from './ports.js';
 import { barrel, cart, crate, rocks, sacks } from './props.js';
@@ -14,6 +14,9 @@ import { gable } from './shared.js';
  * champs, forge et outils à la mine, séchoir à peaux chez les trappeurs. Les mêmes pour
  * tous les camps, en trois tailles : cabane et chaumière, ferme, grande ferme et manoir.
  */
+
+/** Bâti de planches, le même pour tous les camps. */
+const HUT = { ...STYLES.pirate, faction: 'english', wall: 'greyPlanks', ground: 'stone' };
 
 /** Charrue à versoir, le soc vers +X. */
 function plough(b, x, z, turn = 0) {

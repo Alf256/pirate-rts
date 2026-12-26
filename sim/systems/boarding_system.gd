@@ -1,10 +1,13 @@
 class_name BoardingSystem
 extends GameSystem
 ## Un pirate envoyé à l'abordage canonne sa cible tant qu'elle est trop solide,
-## puis l'accoste et la capture après un temps de contact ininterrompu.
+## puis l'accoste et la capture après un temps de contact ininterrompu. Un baleinier de tout
+## camp envoie plutôt ses baleinières, et reste à distance.
 
 const BOARD: StringName = &"board"
 const CAPTURED: StringName = &"ship_captured"
+## Des baleinières ont manqué leur abordage : l'une d'elles a chaviré.
+const REPELLED: StringName = &"boats_repelled"
 
 ## Part de la portée d'abordage où le pirate cesse de se rapprocher.
 const CONTACT_RATIO: float = 0.6
@@ -29,15 +32,54 @@ static func is_spared_by(state: Match, player_id: int, target: Ship) -> bool:
 	return false
 
 
+## Vrai si ce navire peut aborder : tout navire pirate, ou un baleinier qui a une baleinière
+## prête. Le client s'en sert aussi.
+static func can_board(balance: Balance, ship: Ship, faction: int) -> bool:
+	return not Faction.is_merchant(faction) or sends_boats(balance, ship)
+
+
+static func sends_boats(balance: Balance, ship: Ship) -> bool:
+	return ship.ready_boats(balance) > 0 and ship.flensing == null
+
+
+## Le joueur de `shooter` tire de ce côté : les baleinières qui viennent de là sont touchées.
+static func repel_boats(state: Match, shooter: Ship, to_larboard: bool) -> void:
+	for ship: Ship in state.ships.values():
+		if ship.boats_target_id != shooter.id:
+			continue
+		var place: Vector2 = ship.position.lerp(shooter.position, ship.boats_share)
+		if (
+			place.distance_to(shooter.position) <= state.balance.wide_shot_range
+			and shooter.is_larboard_of(ship.position) == to_larboard
+			and WideShotSystem.is_in_arc(state.balance, shooter, ship.position)
+		):
+			_lose_boat(state, ship, shooter)
+
+
+## L'abordage échoue, et une baleinière chavire.
+static func _lose_boat(state: Match, ship: Ship, target: Ship) -> void:
+	var place: Vector2 = ship.position.lerp(target.position, minf(ship.boats_share, 0.8))
+	ship.boats_adrift.append(state.balance.whaleboat_recovery_time)
+	ship.cancel_orders()
+	ship.has_destination = false
+	state.emit_event(MatchEvent.create(REPELLED, {
+		"ship_id": ship.id, "owner_id": ship.owner_id, "target_owner_id": target.owner_id,
+		"position": place,
+	}), FogOfWar.witnesses(state, [place, ship.position], [ship.owner_id]))
+
+
 func order_types() -> Array[StringName]:
 	return [BOARD]
 
 
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
-	if Faction.is_merchant(state.players[player_id].faction):
-		return "Seuls les pirates peuvent aborder"
 	if order.ship_ids.is_empty():
 		return "Aucun navire sélectionné"
+	var faction: int = state.players[player_id].faction
+	if not order.ship_ids.any(func(id: int) -> bool:
+		return can_board(state.balance, state.ships[id], faction)
+	):
+		return _why_not(state, order)
 	if not state.ships.has(order.target_id):
 		return "Cible introuvable"
 	if state.ships[order.target_id].owner_id == player_id:
@@ -45,11 +87,26 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	return RescueSystem.combat_rejection(state, order)
 
 
-func apply_order(state: Match, _player_id: int, order: Order) -> void:
+func _why_not(state: Match, order: Order) -> String:
+	for ship_id: int in order.ship_ids:
+		if state.ships[ship_id].ship_class == ShipClass.WHALER:
+			return (
+				"Finissez de dépecer votre baleine, ou larguez-la"
+				if state.ships[ship_id].flensing != null
+				else "Il faut une baleinière en état pour aborder"
+			)
+	return "Seuls les pirates et les baleiniers peuvent aborder"
+
+
+## Les navires du groupe qui ne peuvent pas aborder gardent leur ordre en cours.
+func apply_order(state: Match, player_id: int, order: Order) -> void:
+	var faction: int = state.players[player_id].faction
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
 		# Répéter l'ordre ne fait pas perdre le temps de contact.
 		if ship.is_out_of_combat() or ship.boarding_target_id == order.target_id:
+			continue
+		if not can_board(state.balance, ship, faction):
 			continue
 		ship.cancel_orders()
 		ship.boarding_target_id = order.target_id
@@ -69,18 +126,26 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 	if target == null or target.owner_id == ship.owner_id or target.is_out_of_combat():
 		ship.cancel_orders()
 		return
+	if not can_board(balance, ship, state.faction_of(ship.owner_id)):
+		ship.cancel_orders()
+		return
 	if not FogOfWar.sees_ship(state, ship.owner_id, target):
 		# Il va jusqu'au dernier endroit où il a vu sa cible.
 		ship.boarding_target_id = 0
 		ship.boarding_elapsed = 0.0
+		ship.recall_boats()
 		return
 	ship.has_destination = true
 	if not is_boardable(balance, target):
 		ship.boarding_elapsed = 0.0
+		ship.recall_boats()
 		ship.destination = AttackSystem.fighting_destination(balance, ship, target)
 		return
 	ship.destination = target.position
 	var distance: float = ship.position.distance_to(target.position)
+	if sends_boats(balance, ship):
+		_work_boats(state, ship, target, distance, delta)
+		return
 	if distance > balance.boarding_range:
 		ship.boarding_elapsed = 0.0
 		return
@@ -90,6 +155,32 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 	var progress: float = ship.boarding_elapsed / UniqueBuilding.boarding_time(balance, ship)
 	target.boarding_progress = clampf(progress, target.boarding_progress, 1.0)
 	# La marge absorbe les arrondis du compte.
+	if progress > 0.999:
+		_capture(state, ship, target)
+
+
+## Elles rament jusqu'à la cible, puis la tiennent le temps d'un abordage.
+func _work_boats(
+	state: Match, ship: Ship, target: Ship, distance: float, delta: float
+) -> void:
+	var balance: Balance = state.balance
+	ship.has_destination = distance > balance.boat_boarding_halt
+	if ship.boats_out == 0:
+		if distance > balance.boat_boarding_range:
+			return
+		ship.boats_out = ship.ready_boats(balance)
+		ship.boats_target_id = target.id
+		ship.boarding_elapsed = 0.0
+	if distance > balance.boat_boarding_reach:
+		_lose_boat(state, ship, target)
+		return
+	ship.boarding_elapsed += delta
+	ship.boats_share = minf(ship.boarding_elapsed / balance.whaleboat_time, 1.0)
+	var contact: float = ship.boarding_elapsed - balance.whaleboat_time
+	if contact <= 0.0:
+		return
+	var progress: float = contact / UniqueBuilding.boarding_time(balance, ship)
+	target.boarding_progress = clampf(progress, target.boarding_progress, 1.0)
 	if progress > 0.999:
 		_capture(state, ship, target)
 

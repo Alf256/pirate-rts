@@ -23,12 +23,10 @@ const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
 const SINK: float = 0.12
-## Où ses ouvriers travaillent dans chaque exploitation : au milieu du carré moissonné
-## d'un champ, ou devant la roche, qui les cacherait.
+## Où ses ouvriers travaillent dans chaque exploitation, devant la roche, qui les
+## cacherait. Dans un champ, ils suivent les rangs (`CropHarvest`).
 const WORK_SPOTS: Dictionary[int, Vector2] = {
-	Goods.FOOD: Vector2(2.4, 2.5),
 	Goods.STONE: Vector2(5.4, 0.6),
-	Goods.SPICES: Vector2(2.4, 2.8),
 	Goods.GOLD: Vector2(3.4, 1.0),
 	Goods.FURS: Vector2(1.5, 5.5),
 }
@@ -46,6 +44,8 @@ const CHOICE_WIDTH: float = 0.7
 const CHOICE_BEAT: float = 4.0
 const CHOICE_SWELL: float = 0.05
 const GHOST: float = 0.4
+## Matériau des plants que l'on récolte.
+const CROPS: String = "crops"
 const WORKERS_SCENE: PackedScene = preload("res://game/settlers/settlers_node.tscn")
 
 var _goods: int
@@ -55,6 +55,9 @@ var _ground: Callable
 var _workers: SettlersNode
 var _workers_faction: int = -1
 var _house: FarmhouseNode
+var _harvest: CropHarvest
+var _plants: MeshInstance3D
+var _is_reaping: bool = false
 
 @onready var _body: Node3D = $Body
 @onready var _ring: RangeRing = $Ring
@@ -83,7 +86,10 @@ func show_state(state: int) -> void:
 	if state == _state:
 		return
 	_state = state
+	_harvest = CropHarvest.new() if state == OPENED and _goods in Forest.FIELDS else null
+	_plants = null
 	if state != OPENED:
+		_show_reaping(false)
 		_dismiss_workers()
 		if _house != null:
 			_house.queue_free()
@@ -95,7 +101,10 @@ func show_state(state: int) -> void:
 		scene = OPENED_MODELS[_goods] if state == OPENED else WORKSITE_MODEL
 	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE
 	_body.position.y = 0.0 if is_rooted else -SINK * _body.scale.y
-	_body.add_child(FactionModels.create(scene))
+	var model: Node3D = FactionModels.create(scene)
+	_body.add_child(model)
+	if _harvest != null:
+		_plants = _plants_of(model)
 
 
 ## Ses ouvriers, du camp de son propriétaire, et s'ils travaillent en ce moment. Ils
@@ -110,10 +119,19 @@ func show_workers(faction: int, is_working: bool) -> void:
 		_workers.set_faction(faction)
 		_workers_faction = faction
 		_workers.position = _work_place()
-	var turn: float = -_body.rotation.y
-	var direction: Vector2 = (TO_GAME if _goods == Goods.FURS else TO_WORK).rotated(turn)
-	_workers.show_work(_work_place(), direction, _goods)
+	_send_to_work()
 	_workers.set_process(is_working)
+	_show_reaping(is_working and _harvest != null)
+
+
+## Un quart de tour ou plus : l'ouverture d'une exploitation sans paroi regarde son port.
+func show_turn(turn: float) -> void:
+	_body.rotation.y = -turn
+
+
+## Part du champ récoltée pendant ce tour.
+func reaped() -> float:
+	return 0.0 if _harvest == null else _harvest.reaped
 
 
 ## Sa maison, à cette place de la carte, dans l'architecture de son propriétaire.
@@ -122,7 +140,7 @@ func show_house(faction: int, level: int, place: Vector2) -> void:
 		_house = FarmhouseNode.new()
 		add_child(_house)
 		_house.global_position = _on_ground(place)
-	_house.show_house(faction, level)
+	_house.show_house(faction, level, _goods)
 
 
 func house() -> FarmhouseNode:
@@ -133,10 +151,28 @@ func workers() -> SettlersNode:
 	return _workers
 
 
+func _send_to_work() -> void:
+	var direction: Vector2 = TO_GAME if _goods == Goods.FURS else TO_WORK
+	if _harvest != null:
+		direction = _harvest.heading()
+	_workers.show_work(_work_place(), direction.rotated(-_body.rotation.y), _goods)
+
+
 func _work_place() -> Vector3:
-	return _on_ground(
-		MapSpace.to_map(position) + WORK_SPOTS[_goods].rotated(-_body.rotation.y)
-	)
+	var spot: Vector2 = _harvest.stand if _harvest != null else WORK_SPOTS[_goods]
+	return _on_ground(MapSpace.to_map(position) + spot.rotated(-_body.rotation.y))
+
+
+func _show_reaping(is_reaping: bool) -> void:
+	_is_reaping = is_reaping
+	set_process(_is_reaping or is_choice())
+
+
+static func _plants_of(model: Node3D) -> MeshInstance3D:
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh.surface_get_material(0).resource_name == CROPS:
+			return mesh
+	return null
 
 
 func _on_ground(place: Vector2) -> Vector3:
@@ -163,7 +199,6 @@ func show_choice(is_choice: bool) -> void:
 	if is_choice == (_ghost != null):
 		return
 	_body.visible = not is_choice
-	set_process(is_choice)
 	if is_choice:
 		_ring.show_range(RING_RADIUS, BuildingPlacement.FREE, CHOICE_WIDTH)
 		_ghost = FactionModels.create(OPENED_MODELS[_goods])
@@ -171,17 +206,25 @@ func show_choice(is_choice: bool) -> void:
 		for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
 			mesh.transparency = GHOST
 		add_child(_ghost)
+		set_process(true)
 	else:
 		_ring.show_range(RING_RADIUS, RING_COLOR, RING_WIDTH)
 		_ring.scale = Vector3.ONE
 		_ghost.queue_free()
 		_ghost = null
+		set_process(_is_reaping)
 
 
 func is_choice() -> bool:
 	return _ghost != null
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _is_reaping:
+		_harvest.advance(delta)
+		_send_to_work()
+		_plants.set_instance_shader_parameter(&"reaped", _harvest.reaped)
+	if not is_choice():
+		return
 	var beat: float = sin(Time.get_ticks_msec() / 1000.0 * CHOICE_BEAT)
 	_ring.scale = Vector3.ONE * (1.0 + CHOICE_SWELL * beat)

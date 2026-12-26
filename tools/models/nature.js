@@ -18,6 +18,9 @@ export class Plant {
     this.uv = [];
     // Pour chaque point : part du balancement au vent, puis lumière reçue.
     this.traits = [];
+    /** Champs : quand chaque point est récolté, puis ce qu'il reste de sa hauteur une fois coupé. */
+    this.harvest = null;
+    this.reaped = [];
   }
 
   vertex(point, normal, [u, v], tile, sway, light) {
@@ -29,6 +32,7 @@ export class Plant {
       (y + INSET + v * (h - 2 * INSET)) / FOLIAGE_HEIGHT,
     );
     this.traits.push(sway, light);
+    if (this.harvest) this.reaped.push(...this.harvest, 0);
   }
 
   /** Surface à partir d'une grille de points { at, normal, uv, sway, light }. */
@@ -208,7 +212,8 @@ export class Plant {
     geometry.setAttribute('normal', attribute(this.normal, 3));
     geometry.setAttribute('uv', attribute(this.uv, 2));
     geometry.setAttribute('uv1', attribute(this.traits, 2));
-    return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ name: 'foliage' }));
+    if (this.harvest) geometry.setAttribute('color', attribute(this.reaped, 3));
+    return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ name: this.harvest ? 'crops' : 'foliage' }));
   }
 }
 

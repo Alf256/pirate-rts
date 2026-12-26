@@ -85,25 +85,6 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_presidio_spanish.glb"),
 	},
 }
-## La première maison d'un port, puis la deuxième.
-const HOUSES: Dictionary[int, Array] = {
-	Faction.ENGLISH: [
-		preload("res://assets/models/building_cottage_english.glb"),
-		preload("res://assets/models/building_manor_english.glb"),
-	],
-	Faction.FRENCH: [
-		preload("res://assets/models/building_cottage_french.glb"),
-		preload("res://assets/models/building_manor_french.glb"),
-	],
-	Faction.SPANISH: [
-		preload("res://assets/models/building_cottage_spanish.glb"),
-		preload("res://assets/models/building_manor_spanish.glb"),
-	],
-	Faction.PIRATE: [
-		preload("res://assets/models/building_cottage_pirate.glb"),
-		preload("res://assets/models/building_manor_pirate.glb"),
-	],
-}
 ## Chantiers des mêmes bâtiments. `ConstructionStage` choisit les couches à montrer.
 const BUILDING_SITES: Dictionary[int, Dictionary] = {
 	Building.SAWMILL: SAWMILL_SITES,
@@ -181,24 +162,6 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/site_presidio_spanish.glb"),
 	},
 }
-const HOUSE_SITES: Dictionary[int, Array] = {
-	Faction.ENGLISH: [
-		preload("res://assets/models/site_cottage_english.glb"),
-		preload("res://assets/models/site_manor_english.glb"),
-	],
-	Faction.FRENCH: [
-		preload("res://assets/models/site_cottage_french.glb"),
-		preload("res://assets/models/site_manor_french.glb"),
-	],
-	Faction.SPANISH: [
-		preload("res://assets/models/site_cottage_spanish.glb"),
-		preload("res://assets/models/site_manor_spanish.glb"),
-	],
-	Faction.PIRATE: [
-		preload("res://assets/models/site_cottage_pirate.glb"),
-		preload("res://assets/models/site_manor_pirate.glb"),
-	],
-}
 ## La scierie bâtie, puis son chantier, par couches comme les bâtiments.
 const SAWMILLS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/building_sawmill_english.glb"),
@@ -275,13 +238,6 @@ const UNIQUE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_landmark_4.glb"),
 	preload("res://assets/models/upgrade_landmark_5.glb"),
 ]
-## Les mêmes pour les maisons.
-const HOUSE_UPGRADES: Array = [
-	preload("res://assets/models/upgrade_house_2.glb"),
-	preload("res://assets/models/upgrade_house_3.glb"),
-	preload("res://assets/models/upgrade_house_4.glb"),
-	preload("res://assets/models/upgrade_house_5.glb"),
-]
 ## Les mêmes pour les trois casernes et la taverne, où les pirates recrutent.
 const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_2.glb"),
@@ -289,7 +245,8 @@ const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_4.glb"),
 	preload("res://assets/models/upgrade_barracks_5.glb"),
 ]
-## Détails ajoutés au modèle, du niveau 2 au dernier. `Building.NONE` : le port.
+## Détails ajoutés au modèle, du niveau 2 au dernier. `Building.NONE` : le port. Une scierie
+## change plutôt de logis (`FarmhouseModels`).
 const UPGRADES: Dictionary[int, Array] = {
 	Building.DISTILLERY: REFINERY_UPGRADES,
 	Building.CLOTH_WORKSHOP: REFINERY_UPGRADES,
@@ -302,7 +259,6 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.MINT: UNIQUE_UPGRADES,
 	Building.WRECKERS_LIGHT: UNIQUE_UPGRADES,
 	Building.LIGHTHOUSE: UNIQUE_UPGRADES,
-	Building.SAWMILL: REFINERY_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),
@@ -321,7 +277,6 @@ const UPGRADES: Dictionary[int, Array] = {
 		preload("res://assets/models/upgrade_tower_4.glb"),
 		preload("res://assets/models/upgrade_tower_5.glb"),
 	],
-	Building.HOUSE: HOUSE_UPGRADES,
 	Building.MUSKETEERS_HALL: BARRACKS_UPGRADES,
 	Building.PRESIDIO: BARRACKS_UPGRADES,
 	Building.NONE: [
@@ -346,6 +301,7 @@ const MATERIALS: Dictionary[String, Material] = {
 	"goods": preload("res://assets/models/goods.tres"),
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
+	"crops": preload("res://assets/models/crops.tres"),
 }
 ## Personnages, tous modèles libres : chaque fichier a son image peinte, et son genre un shader
 ## qui fait bouger les membres.
@@ -362,16 +318,11 @@ const HARNESS: Dictionary[String, Shader] = {
 const PAINT: StringName = &"paint"
 
 
-## `copy` : 0 pour le premier exemplaire dans ce port.
-static func building_scene(building: int, faction: int, copy: int = 0) -> PackedScene:
-	if building == Building.HOUSE:
-		return HOUSES[faction][copy]
+static func building_scene(building: int, faction: int) -> PackedScene:
 	return BUILDINGS[building][Building.style_of(building, faction)]
 
 
-static func building_site_scene(building: int, faction: int, copy: int = 0) -> PackedScene:
-	if building == Building.HOUSE:
-		return HOUSE_SITES[faction][copy]
+static func building_site_scene(building: int, faction: int) -> PackedScene:
 	return BUILDING_SITES[building][faction]
 
 

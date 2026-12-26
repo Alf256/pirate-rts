@@ -32,7 +32,10 @@ func _refresh() -> void:
 			targets.append("votre port : décharger %s" % " et ".join(unloaded))
 		else:
 			targets.append("votre port : charger")
-		targets.append("ennemi : attaquer")
+		if ships.any(_sends_boats):
+			targets.append("ennemi : aborder avec les baleinières, ou couler avec Ctrl")
+		else:
+			targets.append("ennemi : attaquer")
 	else:
 		targets.append("ennemi : aborder, ou couler avec Ctrl")
 		if not unloaded.is_empty():
@@ -44,6 +47,10 @@ func _refresh() -> void:
 	if ships.any(func(id: int) -> bool: return _view.soldiers_aboard(id) != null):
 		targets.append("terre : débarquer")
 	text = "Clic droit  —  %s" % "  ·  ".join(targets)
+
+
+func _sends_boats(ship_id: int) -> bool:
+	return BoardingSystem.sends_boats(_view.balance(), _view.ships[ship_id])
 
 
 ## Un autre navire marchand emmène son huile en Europe : il ne la rend pas au port.

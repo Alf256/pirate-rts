@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
-import { house, STYLES } from './houses.js';
 import { Plant } from './nature.js';
-import { barrel, cart, crate, sack, sacks } from './props.js';
+import { barrel, crate, sacks } from './props.js';
 import { lump, random } from './shared.js';
-import { fence, vegetables } from './yards.js';
+import { fence } from './yards.js';
 
 /**
  * Champs et plantations d'épices, sauvages puis exploités. Tout est à la taille des
@@ -13,13 +12,22 @@ import { fence, vegetables } from './yards.js';
 
 /** `ModelScale.BUILDING` et `ModelScale.DEPOSIT` : le jeu applique la seconde. */
 const [BUILDING, DEPOSIT] = [0.7, 0.9];
-/** Taille du dessin d'un plant. Ses feuilles s'arrêtent un peu avant le bord. */
-const CORN = { tile: 'corn', width: 0.7, height: 0.76 };
-const SPICE = { tile: 'spiceBush', width: 0.66, height: 0.56 };
-/** Carré déjà moissonné où travaillent les colons (voir DepositNode.WORK_SPOTS). */
-const REAPED = { x: 2.3, z: 2.4, reach: 2.2 };
+/** Taille du dessin d'un plant. Ses feuilles s'arrêtent un peu avant le bord. `stub` : ce qui en reste une fois récolté. */
+const CORN = { tile: 'corn', width: 0.7, height: 0.76, stub: 0.14 };
+const SPICE = { tile: 'spiceBush', width: 0.66, height: 0.56, stub: 0.45 };
+/**
+ * Les rangs, récoltés en quatre passages dans un sens puis dans l'autre (`CropHarvest`).
+ * Devant eux, une bande de terre battue mène à l'ouverture de la clôture (`FarmGate`).
+ */
+const FIELD = { half: 5.2, back: -5.03, pass: 2.24, passes: 4 };
+const FENCE = { x: 6.2, z: 5.2, gate: [0.4, 3.2] };
 
-const isReaped = (x, z) => Math.abs(x - REAPED.x) < REAPED.reach && Math.abs(z - REAPED.z) < REAPED.reach;
+/** Moment du tour où l'on récolte le plant qui pousse là, de 0 à 1. */
+function harvestedAt(x, z) {
+  const pass = THREE.MathUtils.clamp(Math.floor((z - FIELD.back) / FIELD.pass), 0, FIELD.passes - 1);
+  const along = THREE.MathUtils.clamp((x + FIELD.half) / (FIELD.half * 2), 0, 0.999);
+  return (pass + (pass % 2 ? 0.999 - along : along)) / FIELD.passes;
+}
 
 /** Un plant : deux dessins en croix, tournés au hasard. */
 function sprout(p, { tile, width, height }, x, z, size = 1) {
@@ -35,14 +43,17 @@ function sprout(p, { tile, width, height }, x, z, size = 1) {
   }
 }
 
-/** Rangs serrés dans un rectangle, sauf là où `isFree`. */
-function rows(p, kind, [x0, x1], [z0, z1], { gap, step, isFree = () => false }) {
-  for (let z = z0; z <= z1; z += gap) {
-    for (let x = x0; x <= x1; x += step) {
-      const [a, c] = [x + p.range(-0.07, 0.07), z + p.range(-0.05, 0.05)];
-      if (!isFree(a, c)) sprout(p, kind, a, c, p.range(0.86, 1));
+/** Le champ entier, à `count` rangs par passage. Renvoie la place des rangs. */
+function rows(p, kind, count, step) {
+  const gap = FIELD.pass / count;
+  const lines = Array.from({ length: count * FIELD.passes }, (_, i) => FIELD.back + (i + 0.5) * gap);
+  for (const z of lines) {
+    for (let x = -FIELD.half; x <= FIELD.half; x += step) {
+      p.harvest = [harvestedAt(x, z), kind.stub];
+      sprout(p, kind, x + p.range(-0.07, 0.07), z + p.range(-0.05, 0.05), p.range(0.86, 1));
     }
   }
+  return lines;
 }
 
 /** Touffes éparses autour de quelques pieds. */
@@ -59,15 +70,14 @@ function patches(p, kind, count, reach, sizes) {
   }
 }
 
-/** Billons de terre sous les rangs. */
-function ridges(b, [x0, x1], [z0, z1], gap, isFree = () => false) {
+/** Billons de terre sous les rangs, et terre battue devant eux. */
+function ridges(b, lines) {
   const { range } = random(17);
-  for (let z = z0; z <= z1; z += gap) {
-    for (let x = x0; x < x1; x += 1.1) {
-      const length = Math.min(1.12, x1 - x);
-      if (isFree(x + length / 2, z)) continue;
-      b.add('leather', new THREE.CylinderGeometry(0.17, 0.2, length, 5, 1, true).rotateZ(Math.PI / 2),
-        x + length / 2, -0.09 + range(-0.015, 0.015), z + range(-0.02, 0.02));
+  const length = (FIELD.half * 2 + 0.6) / 10;
+  for (const z of lines) {
+    for (let i = 0; i < 10; i++) {
+      b.add('leather', new THREE.CylinderGeometry(0.17, 0.2, length + 0.02, 5, 1, true).rotateZ(Math.PI / 2),
+        (i - 4.5) * length, -0.09 + range(-0.015, 0.015), z + range(-0.02, 0.02));
     }
   }
 }
@@ -154,17 +164,15 @@ function garlands(b, x, z, turn) {
   });
 }
 
-/** Tout autour, avec une entrée à l'avant. */
-function enclosure(b, x, z) {
+/** Tout autour, avec une ouverture à l'avant. */
+function enclosure(b) {
+  const { x, z, gate: [left, right] } = FENCE;
   fence(b, [-x, -z], [x, -z], 3);
   fence(b, [x, -z], [x, z], 5);
   fence(b, [-x, -z], [-x, z], 7);
-  fence(b, [-x, z], [0.6, z], 9);
-  fence(b, [3, z], [x, z], 11);
+  fence(b, [-x, z], [left, z], 9);
+  fence(b, [right, z], [x, z], 11);
 }
-
-/** Bâti de planches d'une ferme, le même pour tous les camps. */
-export const HUT = { ...STYLES.pirate, faction: 'english', wall: 'greyPlanks', ground: 'stone' };
 
 /** Réunit le bâti et les plants, à l'échelle attendue par le jeu. */
 function assemble(plants, draw) {
@@ -190,57 +198,39 @@ const townScale = (b, draw) => {
 
 function field() {
   const p = new Plant(101);
-  const isFree = (x, z) => (x < -2.2 && z < -1.1) || (x < -3 && z > 1.6) || isReaped(x, z);
-  rows(p, CORN, [-5.6, 5.7], [-4.7, 4.7], { gap: 0.6, step: 0.36, isFree });
-  for (let i = 0; i < 90; i++) {
-    // Chaume du carré moissonné.
-    const [x, z] = [REAPED.x + p.range(-2.1, 2.1), REAPED.z + p.range(-2.1, 2.1)];
-    sprout(p, { tile: 'dryGrass', width: 0.22, height: 0.15 }, x, z);
-  }
+  const lines = rows(p, CORN, 4, 0.36);
   return assemble(p, (b) => {
-    ridges(b, [-5.8, 5.9], [-4.7, 4.7], 0.6, (x, z) => isFree(x, z) && !isReaped(x, z));
-    enclosure(b, 6.2, 5.2);
+    ridges(b, lines);
+    enclosure(b);
+    haystack(b, -5.3, 4.5, 0.72);
+    [[-4.3, 4.5], [-3.8, 4.7], [-3.9, 4.25], [5.4, 4.6]].forEach(([x, z], i) => sheaf(b, x, z, i + 2));
+    pumpkins(b, 4.35, 4.55, 4);
+    basket(b, -0.5, 4.55, 'yellowCloth', 2);
+    basket(b, -1, 4.7, 'yellowCloth', 3);
     townScale(b, () => {
-      b.at(-6.2, 0, -5, 0, () => house(b, HUT, { w: 2.7, d: 2.1, storeys: 1, roof: 'thatch', isBarn: true }));
-      cart(b, -3.4, 0, -2.9, 0.5);
-      sacks(b, -4.6, 0, -2.9, 0.4);
-      barrel(b, -8, 0, -3, 0.9);
-      vegetables(b, -6.7, 5, 2.4, 1.5, 5);
+      sacks(b, -3.3, 0, 6.5, 0.4);
+      barrel(b, -2.4, 0, 6.6, 0.9);
     });
-    haystack(b, -3, -4.3, 0.85);
-    haystack(b, -5.5, 0.2, 0.7);
-    scarecrow(b, -0.2, 0.3);
-    [[1, 4], [1.6, 3.5], [3.7, 0.8], [4.1, 1.4], [0.7, 1]].forEach(([x, z], i) => sheaf(b, x, z, i + 2));
-    basket(b, 2.9, 3.9, 'yellowCloth', 2);
-    basket(b, 3.3, 3.6, 'yellowCloth', 3);
-    pumpkins(b, -3.7, 0.2, 4);
+    scarecrow(b, 5.75, -0.6);
   });
 }
 
 function plantation() {
   const p = new Plant(103);
-  const isFree = (x, z) => (x < -1.4 && z < -1.5) || isReaped(x, z);
-  rows(p, SPICE, [-5.5, 5.6], [-4.6, 4.7], { gap: 0.86, step: 0.56, isFree });
+  const lines = rows(p, SPICE, 3, 0.56);
   return assemble(p, (b) => {
-    ridges(b, [-5.8, 5.9], [-4.6, 4.7], 0.86, isFree);
-    enclosure(b, 6.2, 5.2);
+    ridges(b, lines);
+    enclosure(b);
+    rack(b, -5, 4.5, 0.05, ['yellowCloth', 'redCloth', 'strawBand']);
+    rack(b, -3.2, 4.55, -0.05, ['redCloth', 'terracotta', 'yellowCloth']);
+    garlands(b, 4.9, 4.6, 0.1);
+    basket(b, -1.9, 4.6, 'redCloth', 5);
+    basket(b, -1.4, 4.45, 'redCloth', 6);
+    basket(b, 3.7, 4.4, 'yellowCloth', 7);
     townScale(b, () => {
-      b.at(-5.7, 0, -4.6, 0, () => house(b, HUT, { w: 3.4, d: 2.4, storeys: 1, roof: 'thatch', isOpen: true }));
-      crate(b, -6.6, 0.16, -4.9, 0.55, 0.2);
-      crate(b, -6.5, 0.6, -4.9, 0.42, 0.6);
-      crate(b, -5.8, 0.16, -5.1, 0.5, -0.2);
-      barrel(b, -4.8, 0.16, -4.8);
-      sack(b, -5.2, 0.16, -3.9, 0.7);
-      sacks(b, -2.9, 0, -5.6, 0.4);
-      cart(b, -7.4, 0, -2.6, 1.7);
+      sacks(b, -0.9, 0, 6.6, 0.4);
+      crate(b, 6.1, 0, 5.9, 0.45, 0.3);
     });
-    rack(b, -2, -2.3, 0.05, ['yellowCloth', 'redCloth', 'strawBand']);
-    rack(b, 1.5, 0.8, 0.1, ['redCloth', 'terracotta', 'yellowCloth']);
-    garlands(b, -3.9, -1.9, 0.1);
-    garlands(b, 3.4, 0.75, -0.1);
-    basket(b, 1, 3.6, 'redCloth', 5);
-    basket(b, 1.4, 4, 'redCloth', 6);
-    basket(b, 3.9, 1.6, 'yellowCloth', 7);
   });
 }
 

@@ -34,8 +34,7 @@ func test_every_site_changes_at_each_of_its_four_stages() -> void:
 	scenes.assign(ShipModels.SLIPS.values() + FactionModels.SAWMILL_SITES.values())
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
-			for copy: int in Balance.new().building_limit(building):
-				scenes.append(FactionModels.building_site_scene(building, faction, copy))
+			scenes.append(FactionModels.building_site_scene(building, faction))
 	for scene: PackedScene in scenes:
 		var model: Node3D = auto_free(FactionModels.create(scene))
 		var seen: Array[Array] = []
