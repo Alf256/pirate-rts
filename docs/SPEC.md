@@ -161,12 +161,13 @@ Une par port, 3 bois et 2 pierres, cinq niveaux. Chaque camp a la sienne, avec u
 | --- | --- | --- |
 | Hôtel des mousquetaires | Français | Une recrue commence avec 2, 3, 4, 5 et 6 points d'expérience |
 | Presidio | Espagnols | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
-| Repaire | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance |
+| Taverne | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
 
-- Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, la taverne des pirates pour le repaire : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
+- Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, et pour la taverne, salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
 - Recruter, changer d'arme et recevoir des renforts se font à la caserne.
 - Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
-- Repaire : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quel repaire du joueur, et seul lui la voit.
+- Taverne : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quelle taverne du joueur, et seul lui la voit.
+- Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
 - Dans un port pris, le nouveau propriétaire recrute les unités de son camp et garde la fonction du bâtiment. Il ne peut pas bâtir une deuxième caserne à côté.
 - Détruite, la caserne arrête le recrutement et les renforts. Un soldat déjà payé arrive dès que l'unité retrouve une caserne.
 
@@ -223,7 +224,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Baril : posé contre le mur, il explose après 3 secondes et fait 45 points de dégâts au bâtiment. Il en faut deux pour un bâtiment de niveau 1. L'unité en pose un toutes les 12 secondes.
 - Tous ceux qui voient l'endroit voient le baril et ses secondes. Le défenseur est prévenu dès qu'il est posé. Un de ses groupes de soldats qui arrive à moins de 5 unités éteint la mèche.
 - Dans des combats simulés à un contre un, les piquiers battent les lames et perdent contre les fusils ; les canonniers battent les fusils et perdent contre tout ce qui les atteint ; les artificiers battent les canonniers et perdent contre presque tous les autres.
-- La recrue gratuite d'un repaire est toujours une unité ordinaire.
+- La recrue gratuite d'une taverne est toujours une unité ordinaire.
 - Chacune a ses propres modèles. Canonniers : gilet bleu, tablier de cuir, bonnet et écouvillon autour d'un canon de campagne, sous les ordres d'un officier. Piquiers : cuirasse et casque d'acier, longues piques à flamme. Artificiers : baril sur le dos, torche à la main.
 - Le canon roule avec ses servants, recule et fume à chaque tir. Les piquiers baissent leurs piques et poussent. En tempête, tous se courbent et tiennent leur coiffure, comme les autres soldats.
 
@@ -292,7 +293,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 ### Architecture et bâtiments uniques
 
 - Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
-- Chaque camp est seul à pouvoir construire deux bâtiments, un de chaque par port, aux mêmes conditions que les autres. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
+- Chaque camp est seul à pouvoir construire certains bâtiments, un de chaque par port, aux mêmes conditions que les autres : deux pour les Français et les Espagnols, un pour les Pirates, dont la taverne est la caserne. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
 
 | Bâtiment unique | Camp | Coût | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
@@ -300,12 +301,10 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Arsenal royal | Français | 3 bois, 3 pierres | Un navire y change un module déjà posé ; tout module y coûte 1, 2, 3, 4 et 5 ressources de moins |
 | Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40, 55, 70 et 85 % plus vite |
 | Hôtel des monnaies | Espagnols | 3 pierres, 2 or | 1 or remplace 2, 3, 4, 5 et 6 ressources manquantes dans un prix |
-| Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
 | Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Les navires ennemis à moins de 120, 160, 200, 240 et 280 unités sont visibles et 20 % plus lents |
 
 - Maison des fourrures : la meilleure du joueur compte, d'où que vienne la fourrure. Deux maisons ne s'ajoutent pas.
 - Mission : son effet s'ajoute à celui des maisons.
-- Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
 - Arsenal royal : il sert les navires à moins de 55 unités de son port. Le nouveau module prend la place de l'autre choix du même niveau, qui est perdu sans remboursement. La réduction porte sur la ressource la plus demandée et laisse toujours 1 ressource à payer. Une grande cale trop pleine se décharge d'abord, et perdre une coque doublée ne coule jamais le navire.
 - Hôtel des monnaies : le meilleur du joueur sert tous ses ports. Le stock paie d'abord ; l'or ne complète que ce qui manque, arrondi à l'or supérieur, et seulement s'il suffit. Le menu affiche ce qui sera vraiment payé. Il vaut pour tous les prix, réparations et renforts compris, mais pas pour une recette d'atelier ni pour une commande de la métropole, qui veut les marchandises elles-mêmes. Un remboursement rend l'or versé.
 - Phare des naufrageurs : il éclaire aussi loin de jour que de nuit et voit tout ce que verrait un navire à cet endroit. Deux phares ne ralentissent pas davantage. Son cercle se voit avec celui des canons du port, et la fiche d'un navire ralenti le dit.
@@ -400,15 +399,25 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Baleines
 
-- 6 baleines vivent au large, à 70 unités au moins des côtes quand elles arrivent. Elles tournent lentement autour d'un même endroit, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
-- Une baleine se voit à portée de vue. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard.
+| Race | Huile | Nourriture | Augmente avec le niveau |
+| --- | --- | --- | --- |
+| Baleine à bosse | 2 | 2 | l'huile |
+| Baleine bleue | 1 | 4 | la nourriture |
+| Cachalot | 4 | 1 | l'huile |
+
+- 5 bancs de 2 à 4 baleines d'une même race vivent au large, à 70 unités au moins des côtes. Les trois races sont toujours présentes au départ. Un banc entièrement pris est remplacé ailleurs après 5 minutes, par la race qui a le moins de bancs.
+- Un banc reste autour d'un même endroit et ses baleines nagent de concert, sans se croiser. Un banc de cachalots va vers la tempête la plus proche, à 1,2 unité par seconde, sans s'approcher des côtes.
+- Une baleine a un niveau, de 1 à 5. Elle l'atteint en échappant à 1, 3, 6 puis 10 harpons. Chaque niveau ajoute 1 cargaison de sa ressource principale.
+- Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
+- Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
 - Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
 - Seul un baleinier la chasse, par un clic droit. Pour les autres navires, un message le dit. Il la suit, même sous l'eau, et la harponne à moins de 28 unités dès qu'elle est en surface.
-- Harponnée, elle fuit à 6,5 unités par seconde et plonge plus souvent. 20 secondes à portée suffisent pour la prendre ; un pourcentage au-dessus d'elle montre l'avancement. Si le baleinier s'éloigne ou change d'ordre, elle s'échappe après 5 secondes et tout est à refaire.
+- Harponnée, elle fuit à 6,5 unités par seconde et plonge plus souvent. 20 secondes à portée suffisent pour la prendre ; un pourcentage au-dessus d'elle montre l'avancement. Si le baleinier s'éloigne, change d'ordre ou coule, elle s'échappe après 5 secondes au plus. Elle disparaît de la carte et reparaît une minute plus tard, à 300 unités au moins, dans un autre banc de sa race qui a de la place, ou seule. Elle garde sa race et son niveau.
 - Un seul baleinier harponne une baleine à la fois.
-- Une baleine donne 2 cargaisons d'huile ; ce qui ne tient pas dans la cale est perdu. Une autre apparaît ailleurs au large après 5 minutes.
-- L'huile s'exporte comme l'or. Un clic droit d'un baleinier sur un port de son joueur l'y décharge : un autre navire peut alors l'emmener en Europe.
-- Un port pirate ne stocke pas l'huile qu'on y décharge : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
+- Une baleine prise remplit la cale du baleinier, l'huile d'abord, puis la nourriture. Ce qui n'y tient pas est perdu.
+- L'huile s'exporte comme l'or. L'Europe n'achète pas la nourriture : elle reste à bord et ne rapporte rien.
+- Un clic droit d'un baleinier sur un port de son joueur y décharge les deux. Un autre navire peut alors emmener l'huile en Europe.
+- Un port pirate garde la nourriture, mais pas l'huile : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
 - Une baleine ne réagit qu'aux harpons, pas à l'approche d'un navire. Harponnée, elle disparaît comme si elle plongeait pour tous ceux qui ne voient pas son chasseur : elle ne révèle jamais un navire caché.
 
 ### Gisements
@@ -518,7 +527,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble, ou colons entre eux, même de ports différents. S'il y a un navire ou des soldats dans le rectangle, les colons n'en font pas partie.
 - Un clic droit s'adresse à tout le groupe. À terre, les soldats marchent et les navires restent où ils sont, sauf ceux qui ont des soldats à débarquer. En mer, seuls les navires partent. Sur un navire du joueur, l'unité la plus proche embarque et les autres restent à terre.
 - Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart. Plusieurs unités de colons vont au même gisement, ou abattent des arbres voisins ; celles dont le port est trop loin restent à leur travail.
-- Un navire porte au plus une cargaison, deux pour un galion ou un baleinier, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
+- Un navire porte au plus une cargaison, deux pour un galion, quatre pour un baleinier, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
 - Au chargement, le joueur choisit parmi les ressources qui s'exportent.
 - Tout le monde voit ce que porte un navire en vue.
 - Une cale qui n'est pas vide réduit la vitesse de 25 %.
@@ -541,7 +550,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Dégâts des tirs | moitié | normaux | normaux | 50 % de plus | 40 % de moins |
 | Tir large, attente | 6 s | 5,4 s | 7,2 s | 9,6 s | 6 s |
 | Tir long, portée au plus | 90 | 108 | 108 | 76 | 90 |
-| Cargaisons | 1 | 1 | 2 | 1 | 2 |
+| Cargaisons | 1 | 1 | 2 | 1 | 4 |
 
 - Les quatre classes sont ouvertes à tous les camps. La capacité (R) reste celle du type, donc du camp qui a construit le navire.
 - Un navire abordé garde son type et sa classe. Au-dessus d'un gros navire, tous lisent sa classe.
@@ -675,7 +684,10 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 30 de crépuscule, 150 de nuit et 30 d'aube. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe de colons ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
-- C'est du décor : la portée de vue, la vitesse et les combats ne changent pas.
+- En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant le crépuscule et revient pendant l'aube. Un phare des naufrageurs éclaire toujours aussi loin. Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
+- Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu. Un tir long part dans une direction, donc il peut toujours partir à l'aveugle ; le tireur n'apprend un impact que s'il le voit.
+- Une annonce prévient à la tombée de la nuit et à l'aube. Entre les deux, une lune au-dessus de la rose des vents donne la part de vue qui reste et le temps avant le plein jour.
+- La vitesse et la force des tirs ne changent pas.
 
 ### Déconnexion
 

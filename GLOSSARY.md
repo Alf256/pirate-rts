@@ -32,7 +32,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
 | Unité spéciale | `SoldiersWeapon.is_special` | Canonniers (`CANNON`), piquiers (`PIKE`) ou artificiers (`POWDER_BARREL`) : leur arme les définit et ne change pas |
 | Baril de poudre | `PowderBarrel` | Posé par des artificiers contre un bâtiment ; il explose, ou un défenseur l'éteint (`snuffed`) |
-| Caserne | `Barracks` | Bâtiment où l'on recrute, arme et complète les soldats : hôtel des mousquetaires (`MUSKETEERS_HALL`), presidio (`PRESIDIO`) ou repaire (`HIDEOUT`), selon le camp |
+| Caserne | `Barracks` | Bâtiment où l'on recrute, arme et complète les soldats : hôtel des mousquetaires (`MUSKETEERS_HALL`), presidio (`PRESIDIO`) ou taverne (`TAVERN`), selon le camp |
 | Arme | `SoldiersWeapon`, `WeaponSystem` | Ce que porte une unité de soldats, deux au choix par camp : mousquet ou grenades, arquebuse ou épée, long fusil ou sabre. Elle en change (`equip`) gratuitement près d'une caserne |
 | Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |
 | Combat terrestre | `LandCombatSystem` | Tirs des soldats sur des soldats, des colons ou un navire près du rivage |
@@ -50,7 +50,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), comptoir commercial (`TRADING_POST`) ou caserne, ajouté à un port par ses colons |
-| Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, taverne (`TAVERN`) et phare des naufrageurs (`WRECKERS_LIGHT`) pirates |
+| Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, phare des naufrageurs (`WRECKERS_LIGHT`) pirate |
 | Valeur de l'or | `gold_worth` | Ressources manquantes que remplace 1 or dans un prix, grâce à l'hôtel des monnaies |
 | Prix versé | `Cost.settled` | Ce que des ports donnent vraiment pour un prix, l'or remplaçant ce qui manque |
 | Changer un module | `ShipModule.swaps` | Remplacer un module déjà posé par l'autre choix du même niveau, dans un arsenal royal |
@@ -80,11 +80,12 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
-| Baleine | `Whale` | Animal du large qu'un baleinier chasse (`WhalingSystem`) ; harponnée, elle fuit son chasseur (`hunter_id`) jusqu'à être prise ou lâchée |
-| Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`). `WhaleLook` dit ce qui les distingue à l'écran |
+| Baleine | `Whale` | Animal du large qu'un baleinier chasse (`WhalingSystem`) ; harponnée, elle fuit son chasseur (`hunter_id`) jusqu'à être prise ou lâchée. Lâchée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
+| Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`) : ce qu'elle donne en dépend. `WhaleLook` dit ce qui les distingue à l'écran |
+| Banc | `WhalePod` | Baleines d'une même race qui vivent autour d'un même endroit. `Pod`, dans le décor, est un groupe de dauphins |
 | Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur |
 | Carcasse | `Carcass` | Baleine prise, amarrée le long du baleinier pendant qu'on la dépèce |
-| Contrebande | `OilUnloadingSystem` | Vente immédiate de l'huile de baleine déchargée dans un port pirate |
+| Contrebande | `OilUnloadingSystem` | Vente immédiate de l'huile de baleine déchargée dans un port pirate. Le même système met la nourriture d'un baleinier dans le stock |
 | Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |
 | Paysage | `Landscape` | Palmeraie (`PALMS`), forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
 | Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |
@@ -138,7 +139,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Route d'une quête | `Quest.route`, `SeaRoute` | Trajet dessiné à l'encre pour celui qui a la quête ; il ne dit pas où sont les navires |
 | Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
 | Étage | `Skill.STAGES` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
-| Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie, sans effet sur les règles |
+| Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie. La nuit réduit la vue de tous (`vision_share`) ; la lune de l'écran le rappelle (`NightSign`) |
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |

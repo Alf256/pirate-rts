@@ -38,6 +38,7 @@ var _settlers_count: int = 1
 @onready var _attack_gauges: AttackGauges = %AttackGauges
 @onready var _ship_help: ShipHelp = %ShipHelp
 @onready var _wind_rose: WindRose = %WindRose
+@onready var _night_sign: NightSign = %NightSign
 @onready var _panel: PanelContainer = %Panel
 
 
@@ -65,6 +66,7 @@ func show_view(view: PlayerView) -> void:
 	_ship_help.show_view(view)
 	minimap.show_view(view)
 	_wind_rose.show_view(view)
+	_night_sign.show_view(view)
 	_refresh_panel()
 
 

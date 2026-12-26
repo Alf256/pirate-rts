@@ -24,18 +24,19 @@ func _refresh() -> void:
 	if not visible:
 		return
 	var targets: PackedStringArray = ["mer : y aller"]
+	var unloaded: PackedStringArray = _unloaded(ships)
 	if ships.all(func(id: int) -> bool: return _view.ships[id].is_raft):
 		targets.append("ton port : t'y reconstruire")
 	elif Faction.is_merchant(_view.players[_view.player_id].faction):
-		if _has_oil(ships, true):
-			targets.append("ton port : décharger l'huile")
+		if not unloaded.is_empty():
+			targets.append("ton port : décharger %s" % " et ".join(unloaded))
 		else:
 			targets.append("ton port : charger")
 		targets.append("ennemi : attaquer")
 	else:
 		targets.append("ennemi : aborder, ou couler avec Ctrl")
-		if _has_oil(ships, false):
-			targets.append("ton port : vendre l'huile")
+		if not unloaded.is_empty():
+			targets.append("ton port : %s" % " et ".join(unloaded))
 	if ships.any(func(id: int) -> bool: return _view.ships[id].ship_class == ShipClass.WHALER):
 		targets.append("baleine : chasser")
 	if ships.any(func(id: int) -> bool: return _view.ships[id].has_explorer):
@@ -45,9 +46,16 @@ func _refresh() -> void:
 	text = "Clic droit  —  %s" % "  ·  ".join(targets)
 
 
-func _has_oil(ships: Array[int], whalers_only: bool) -> bool:
-	return ships.any(func(id: int) -> bool:
-		return Goods.WHALE_OIL in _view.ships[id].hold and (
-			not whalers_only or _view.ships[id].ship_class == ShipClass.WHALER
-		)
-	)
+## Un autre navire marchand emmène son huile en Europe : il ne la rend pas au port.
+func _unloaded(ships: Array[int]) -> PackedStringArray:
+	var is_merchant: bool = Faction.is_merchant(_view.players[_view.player_id].faction)
+	var aboard: Array[int] = []
+	for id: int in ships:
+		if not is_merchant or _view.ships[id].ship_class == ShipClass.WHALER:
+			aboard.append_array(OilUnloadingSystem.catch_aboard(_view.ships[id]))
+	var parts: PackedStringArray = []
+	if Goods.WHALE_OIL in aboard:
+		parts.append("l'huile" if is_merchant else "vendre l'huile")
+	if Goods.FOOD in aboard:
+		parts.append("la nourriture" if is_merchant else "décharger la nourriture")
+	return parts

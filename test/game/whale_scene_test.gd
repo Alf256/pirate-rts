@@ -109,6 +109,23 @@ func test_a_line_ties_a_harpooned_whale_to_its_hunter() -> void:
 	_whale.hunter_id = 0
 	display.show_view(_simulation.view_for(1))
 	assert_dict(display._lines).is_empty()
+	assert_str(display._labels[_whale.id].text).not_contains("Harponnée")
+
+
+func test_a_sign_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
+	var display: WhaleDisplay = _create_display()
+	_whale.breed = WhaleBreed.SPERM
+	_whale.level = 3
+	display.show_view(_simulation.view_for(1))
+	assert_str(display._labels[_whale.id].text).is_equal("Cachalot\nniveau 3")
+	assert_int(display.node_for(_whale.id).breed).is_equal(WhaleBreed.SPERM)
+	assert_bool(display.node_for(_whale.id).is_old).is_false()
+	_whale.level = 4
+	display.show_view(_simulation.view_for(1))
+	assert_bool(display.node_for(_whale.id).is_old).is_true()
+	_ship.position = Vector2(220, -_state.balance.ship_vision - 20.0)
+	display.show_view(_simulation.view_for(1))
+	assert_dict(display._labels).is_empty()
 
 
 func test_a_right_click_hunts_the_whale_or_unloads_the_oil() -> void:
@@ -151,6 +168,9 @@ func test_the_help_line_tells_what_a_whaler_can_do() -> void:
 	_ship.hold = [Goods.WHALE_OIL]
 	help.show_view(_simulation.view_for(1))
 	assert_str(help.text).contains("décharger l'huile")
+	_ship.hold = [Goods.WHALE_OIL, Goods.FOOD]
+	help.show_view(_simulation.view_for(1))
+	assert_str(help.text).contains("décharger l'huile et la nourriture")
 
 
 func _create_display() -> WhaleDisplay:

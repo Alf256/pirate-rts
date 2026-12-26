@@ -141,9 +141,6 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.PRESIDIO: {
 		Faction.SPANISH: preload("res://assets/hud/actions/presidio_spanish.png"),
 	},
-	Building.HIDEOUT: {
-		Faction.PIRATE: preload("res://assets/hud/actions/tavern_pirate.png"),
-	},
 }
 
 ## Ce que les colons bâtissent sur chaque gisement, le même pour tous les camps.

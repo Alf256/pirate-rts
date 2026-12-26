@@ -30,8 +30,11 @@ var wrecks: Dictionary[int, Wreck] = {}
 ## Navires sans joueur des quêtes maritimes.
 var convoys: Dictionary[int, Convoy] = {}
 var whales: Dictionary[int, Whale] = {}
-## Baleines à naître, et dans combien de secondes.
-var whales_due: PackedFloat32Array = []
+## Baleines qui ont fui un harpon : elles reparaîtront ailleurs.
+var whales_away: Array[Whale] = []
+var pods: Array[WhalePod] = []
+## Bancs à naître, et dans combien de secondes.
+var pods_due: PackedFloat32Array = []
 ## Traces laissées par les navires, de la plus ancienne à la plus récente.
 var wake_trails: Array[WakeTrail] = []
 ## Tirs longs en vol.

@@ -72,10 +72,10 @@ func test_refills_arrive_twice_as_fast_at_a_presidio() -> void:
 	assert_int(_unit(SPANISH_ID).count).is_equal(5)
 
 
-func test_a_boarding_offers_the_next_recruit_of_a_hideout() -> void:
+func test_a_boarding_offers_the_next_recruit_of_a_tavern() -> void:
 	_board()
 	assert_int(_state.players[PIRATE_ID].free_recruits).is_equal(0)
-	_give(PIRATE_ID, Building.HIDEOUT, 1)
+	_give(PIRATE_ID, Building.TAVERN, 1)
 	_board()
 	_board()
 	assert_int(_view(PIRATE_ID).players[PIRATE_ID].free_recruits).is_equal(1)
@@ -83,6 +83,36 @@ func test_a_boarding_offers_the_next_recruit_of_a_hideout() -> void:
 	_port(PIRATE_ID).stockpile = {}
 	assert_str(_recruit(PIRATE_ID)).is_empty()
 	assert_str(_recruit(PIRATE_ID)).contains("Il manque")
+
+
+func test_a_tavern_recruits_arms_refills_and_trains_the_special_unit() -> void:
+	var port: Port = _port(PIRATE_ID)
+	_give(PIRATE_ID, Building.TAVERN, 2)
+	assert_str(_recruit(PIRATE_ID)).is_empty()
+	var unit: Soldiers = _unit(PIRATE_ID)
+	assert_str(_simulation.submit(
+		PIRATE_ID, WeaponSystem.equip_order(unit.id, SoldiersWeapon.SABRE)
+	)).is_empty()
+	unit.count = 1
+	unit.reload = 0.0  # Changer d'arme fait attendre, les renforts aussi.
+	assert_str(_refill(PIRATE_ID)).is_empty()
+	_simulation.advance(_balance.soldiers_refill_time + 0.2)
+	assert_int(unit.count).is_equal(2)
+	assert_bool(Barracks.trains_special(_balance, port)).is_true()
+	assert_bool(Building.is_supplied(Building.TAVERN)).is_true()
+
+
+func test_a_captured_tavern_recruits_for_its_new_owner_and_blocks_another_barracks() -> void:
+	var port: Port = _port(PIRATE_ID)
+	_give(PIRATE_ID, Building.TAVERN, 1)
+	_state.transfer_port(port, FRENCH_ID)
+	assert_str(_build(FRENCH_ID, Building.MUSKETEERS_HALL, port)).contains("déjà une caserne")
+	assert_str(_simulation.submit(FRENCH_ID, SoldiersSystem.recruit_order(port.id))).is_empty()
+	assert_int(_unit(FRENCH_ID).weapon).is_equal(SoldiersWeapon.MUSKET)
+	port.remove_building(0)
+	assert_str(
+		_simulation.submit(FRENCH_ID, SoldiersSystem.recruit_order(port.id))
+	).is_equal("Ce port n'a pas de caserne")
 
 
 func test_a_captured_barracks_keeps_its_function_and_recruits_for_its_new_owner() -> void:

@@ -142,6 +142,8 @@ var day_duration: float = 300.0  # Repère
 var night_duration: float = 150.0  # Repère
 ## Le crépuscule, et l'aube.
 var twilight_duration: float = 30.0  # Repère
+## Part de la portée de vue qui reste en pleine nuit.
+var night_vision: float = 0.5  # Repère
 
 # Points
 var export_points: int = 50
@@ -181,13 +183,33 @@ var tree_regrowth_batch: int = 150  # Repère
 ## Animaux d'un gisement de gibier, et retour de chaque animal pris.
 var herd_size: int = 6
 var herd_return_time: float = 300.0
-## Baleines sur la carte, et temps avant qu'une autre remplace celle qu'on a prise.
-var whale_count: int = 6
+## Bancs de baleines sur la carte, taille d'un banc, et temps avant qu'un autre remplace
+## celui qui a disparu.
+var whale_pods: int = 5
+var whale_pod_min: int = 2
+var whale_pod_max: int = 4
 var whale_return_time: float = 300.0
-## Cargaisons d'huile d'une baleine, et prix d'une cargaison vendue par un port pirate.
-var whale_oil: int = 2
+## Cargaisons d'une baleine de niveau 1, et prix d'une huile vendue par un port pirate.
+var whale_oil: Dictionary[int, int] = {
+	WhaleBreed.HUMPBACK: 2, WhaleBreed.BLUE: 1, WhaleBreed.SPERM: 4,
+}
+var whale_food: Dictionary[int, int] = {
+	WhaleBreed.HUMPBACK: 2, WhaleBreed.BLUE: 4, WhaleBreed.SPERM: 1,
+}
 var smuggled_oil_points: int = 25
-## Une baleine naît loin des côtes, du bord de la carte et des autres.
+## Harpons à éviter pour atteindre les niveaux 2 à 5. Chacun ajoute `whale_level_goods`
+## cargaisons de sa ressource principale.
+var whale_level_escapes: Array[int] = [1, 3, 6, 10]
+var whale_level_goods: int = 1
+## Une baleine qui a fui reparaît après ce temps, au moins à cette distance.
+var whale_away_time: float = 60.0  # Repère
+var whale_away_distance: float = 300.0  # Repère
+## Place d'une baleine autour du milieu de son banc.
+var whale_slot_distance: float = 24.0  # Repère
+## Un banc de cachalots va vers la tempête la plus proche, jusqu'à cette distance.
+var pod_drift_speed: float = 1.2  # Repère
+var pod_storm_distance: float = 30.0  # Repère
+## Un banc naît loin des côtes, du bord de la carte et des autres.
 var whale_coast_distance: float = 70.0  # Repère
 var whale_edge_margin: float = 45.0  # Repère
 var whale_spacing: float = 160.0  # Repère
@@ -195,8 +217,8 @@ var whale_spacing: float = 160.0  # Repère
 var whale_blow_distance: float = 40.0  # Repère
 ## En paix, elle tourne autour d'un même endroit.
 var whale_speed: float = 2.4  # Repère
-var whale_turn_rate: float = 0.12  # Repère
-var whale_roaming: float = 40.0  # Repère
+var whale_turn_rate: float = 0.2  # Repère
+var whale_roaming: float = 26.0  # Repère
 ## Temps en surface, puis sous l'eau, tirés au hasard à chaque fois.
 var whale_surface_min: float = 25.0  # Repère
 var whale_surface_max: float = 50.0  # Repère
@@ -228,7 +250,6 @@ var cloth_workshop_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1} 
 var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # Repère
 var fur_house_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
-var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.FOOD: 2}  # Repère
 var royal_arsenal_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 var mint_cost: Dictionary[int, int] = {Goods.STONE: 3, Goods.GOLD: 2}  # Repère
 var wreckers_light_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
@@ -270,7 +291,7 @@ var trading_post_profit: Array[int] = [1, 2, 3, 4, 5]  # Repère après le nivea
 ## peut garder.
 var musketeers_hall_experience: Array[int] = [2, 3, 4, 5, 6]  # Repère après le niveau 1
 var presidio_refill_speed: Array[float] = [2.0, 2.5, 3.0, 3.5, 4.0]  # Repère après le niveau 1
-var hideout_free_recruits: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
+var tavern_free_recruits: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
 ## Commandes de la métropole : cargaisons demandées, attente avant la suivante, et temps
 ## que le navire marchand passe à quai.
 var commission_smallest: int = 2
@@ -408,7 +429,7 @@ var class_stats: Dictionary[int, ShipStats] = {
 		&"hull": 1.6, &"speed": 0.65, &"turn_rate": 0.6, &"wide_shot_reload": 1.6, &"shot_damage": 1.5,
 		&"long_shot_range": 0.85,
 	}),
-	ShipClass.WHALER: ShipStats.create({&"hull": 0.95, &"shot_damage": 0.6, &"holds": 2}),
+	ShipClass.WHALER: ShipStats.create({&"hull": 0.95, &"shot_damage": 0.6, &"holds": 4}),
 }  # Repère
 ## Expérience et prix pour qu'un petit navire choisisse sa classe.
 var class_experience: int = 3  # Repère
@@ -612,6 +633,7 @@ static func trial() -> Balance:
 	balance.tree_regrowth_time /= TRIAL_SPEED
 	balance.herd_return_time /= TRIAL_SPEED
 	balance.whale_return_time /= TRIAL_SPEED
+	balance.whale_away_time /= TRIAL_SPEED
 	balance.building_time /= TRIAL_SPEED
 	balance.flagship_rebuild_time /= TRIAL_SPEED
 	balance.flagship_free_rebuild_time /= TRIAL_SPEED
@@ -787,6 +809,22 @@ func holds_of(ship: Ship) -> int:
 	return stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
 
 
+func whale_level(escapes: int) -> int:
+	return 1 + whale_level_escapes.filter(func(needed: int) -> bool: return escapes >= needed).size()
+
+
+## Tout ce que donne une baleine, l'huile d'abord : elle seule rapporte des points.
+func whale_goods(whale: Whale) -> Array[int]:
+	var found: Array[int] = []
+	for goods: int in [Goods.WHALE_OIL, Goods.FOOD]:
+		var count: int = (whale_oil if goods == Goods.WHALE_OIL else whale_food)[whale.breed]
+		if goods == WhaleBreed.MAIN_GOODS[whale.breed]:
+			count += (whale.level - 1) * whale_level_goods
+		for _cargo: int in count:
+			found.append(goods)
+	return found
+
+
 func building_cost(building: int) -> Dictionary[int, int]:
 	match building:
 		Building.WAREHOUSE:
@@ -805,8 +843,6 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return fur_house_cost
 		Building.MISSION:
 			return mission_cost
-		Building.TAVERN:
-			return tavern_cost
 		Building.ROYAL_ARSENAL:
 			return royal_arsenal_cost
 		Building.MINT:
@@ -815,7 +851,7 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return wreckers_light_cost
 		Building.TRADING_POST:
 			return trading_post_cost
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
 			return barracks_cost
 	return tower_cost
 
@@ -883,7 +919,7 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = house_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT:
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
 			costs = barracks_upgrade_cost
 	if building == Building.TRADING_POST or Building.UNIQUE.has(building):
 		costs = unique_upgrade_cost

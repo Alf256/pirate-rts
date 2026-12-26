@@ -40,7 +40,8 @@ func test_each_faction_builds_its_own_and_not_the_others() -> void:
 				assert_str(_build(player_id, building)).contains("autre camp")
 	for index: int in 2:
 		for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
-			assert_str(_build(player_id, _own(player_id)[index], PLACES[index])).is_empty()
+			if index < _own(player_id).size():
+				assert_str(_build(player_id, _own(player_id)[index], PLACES[index])).is_empty()
 		_simulation.advance(_balance.building_time + 30.0)
 	for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
 		assert_array(_port(player_id).buildings).is_equal(_own(player_id))
