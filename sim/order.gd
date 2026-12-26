@@ -12,7 +12,8 @@ var ship_ids: Array[int] = []
 var target: Vector2 = Vector2.ZERO
 ## Navire, port ou emplacement visé, si l'ordre en demande un.
 var target_id: int = 0
-## Une valeur de `Goods`, si l'ordre en demande une.
+## Une valeur de `Goods`, si l'ordre en demande une. Pour bâtir : les crans dont le
+## bâtiment est tourné.
 var goods: int = Goods.NONE
 ## Texte écrit par le joueur, si l'ordre en demande un.
 var text: String = ""

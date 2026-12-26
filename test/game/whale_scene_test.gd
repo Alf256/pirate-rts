@@ -35,6 +35,34 @@ func test_a_whale_blows_dives_then_leaps_out_of_the_water() -> void:
 	assert_array(node.bursts(21.5)).is_not_empty()
 
 
+## La baleine à bosse souffle large, la bleue haut et droit, le cachalot court et penché.
+func test_each_breed_has_its_own_shape_and_blow() -> void:
+	var blows: Dictionary[int, SeaSpray.Burst] = {}
+	var meshes: Array[Mesh] = []
+	for breed: int in WhaleBreed.ALL:
+		var node: WhaleNode = auto_free(WhaleNode.new())
+		add_child(node)
+		node.wear(breed)
+		blows[breed] = node.bursts(1.0)[0]
+		meshes.append(node.multimesh.mesh)
+		assert_float(node.pose(0, 16.0).origin.y).is_less(-8.0)
+	assert_int(meshes.size()).is_equal(3)
+	assert_object(meshes[0]).is_not_same(meshes[1])
+	assert_object(meshes[1]).is_not_same(meshes[2])
+	assert_float(blows[WhaleBreed.BLUE].height).is_greater(blows[WhaleBreed.HUMPBACK].height * 1.5)
+	assert_float(blows[WhaleBreed.HUMPBACK].radius).is_greater(blows[WhaleBreed.BLUE].radius)
+	assert_float(blows[WhaleBreed.SPERM].lean.x).is_greater(0.5)
+	assert_float(blows[WhaleBreed.SPERM].place.x).is_greater(blows[WhaleBreed.HUMPBACK].place.x)
+
+
+func test_it_rounds_its_back_then_lifts_its_tail_to_dive() -> void:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	add_child(node)
+	assert_float(node.bend(0, 4.0)).is_equal(0.0)
+	assert_float(node.bend(0, 9.5)).is_greater(0.0)
+	assert_float(node.bend(0, 11.2)).is_less(0.0)
+
+
 func test_it_comes_up_when_seen_and_dives_when_lost() -> void:
 	var display: WhaleDisplay = _create_display()
 	display.show_view(_simulation.view_for(1))

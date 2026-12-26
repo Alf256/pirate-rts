@@ -108,7 +108,7 @@ func test_a_house_lodges_one_more_unit_as_soon_as_it_is_finished() -> void:
 
 func test_a_port_has_two_houses_at_most() -> void:
 	var state_port: Port = _simulation._state.ports[_port(FRENCH_ID).id]
-	state_port.level = Balance.MAX_LEVEL
+	state_port.level = 3
 	_simulation.advance(1.0)
 	var units: Array[Settlers] = _units(FRENCH_ID)
 	assert_int(units.size()).is_equal(3)
@@ -153,6 +153,32 @@ func test_everyone_sees_a_building_but_only_its_owner_sees_the_work() -> void:
 		assert_bool(seen.settlers[unit_id].is_building()).is_false()
 	_finish(FRENCH_ID)
 	assert_bool(_view(PIRATE_ID).ports[port_id].has_building(Building.TOWER)).is_true()
+
+
+## Un chantier naval reste face à l'eau.
+func test_the_chosen_angle_is_kept_and_seen_by_everyone() -> void:
+	for building: int in [Building.TOWER, Building.SHIPYARD]:
+		_create(Vector2(600, 0))
+		var turn: int = 5 if building == Building.TOWER else 0
+		var order: Order = BuildingSystem.build_order(
+			_unit(FRENCH_ID).id, building, _place(FRENCH_ID), Building.TURNS + 5
+		)
+		_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = 2
+		# Comme par le réseau.
+		assert_str(_simulation.submit(FRENCH_ID, Order.from_dict(order.to_dict()))).is_empty()
+		assert_int(_unit(FRENCH_ID).building_turn).is_equal(turn)
+		_finish(FRENCH_ID)
+		var port_id: int = _port(FRENCH_ID).id
+		for player_id: int in [FRENCH_ID, PIRATE_ID]:
+			assert_array(_view(player_id).ports[port_id].building_turns).is_equal([turn])
+
+
+func test_a_destroyed_building_leaves_the_angle_of_the_others() -> void:
+	var port := Port.new()
+	port.add_building(Building.TOWER, Vector2(0, 10), 3)
+	port.add_building(Building.HOUSE, Vector2(0, 20), 7)
+	port.remove_building(0)
+	assert_array(port.building_turns).is_equal([7])
 
 
 func _create(pirate_ship: Vector2) -> void:

@@ -15,7 +15,7 @@ func before_test() -> void:
 		SeaMap.open_sea(), [Vector2(900, 0)]
 	), balance))
 	var client := LocalMatchClient.new(host, 1)
-	_scene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	_scene = TestMatchScene.create()
 	_scene.setup(client, SeaMap.open_sea())
 	var root: Node = auto_free(Node.new())
 	for node: Node in [client, _scene, host]:

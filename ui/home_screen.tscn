@@ -1,147 +1,154 @@
 [gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://ui/home_screen.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/icon.png" id="2"]
 [ext_resource type="PackedScene" path="res://game/title/title_scene.tscn" id="3"]
-[ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="4"]
-[ext_resource type="FontFile" path="res://assets/fonts/im_fell_english_sc.woff2" id="5"]
-[ext_resource type="Shader" path="res://ui/home_title.gdshader" id="6"]
+[ext_resource type="Theme" path="res://ui/ink_theme.tres" id="4"]
+[ext_resource type="PackedScene" path="res://ui/captain_desk.tscn" id="5"]
+[ext_resource type="Shader" path="res://ui/ink_drawing.gdshader" id="6"]
+[ext_resource type="Texture2D" path="res://assets/world/noise.png" id="7"]
+[ext_resource type="Script" path="res://ui/ink_button.gd" id="8"]
 
-[sub_resource type="Gradient" id="shade"]
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(0.02, 0.07, 0.1, 0.86, 0.02, 0.07, 0.1, 0.62, 0.02, 0.07, 0.1, 0)
-
-[sub_resource type="GradientTexture2D" id="shade_texture"]
-gradient = SubResource("shade")
-width = 256
-height = 4
-
-[sub_resource type="ShaderMaterial" id="gold"]
+[sub_resource type="ShaderMaterial" id="ink"]
 shader = ExtResource("6")
-
-[sub_resource type="LabelSettings" id="title"]
-line_spacing = -14.0
-font = ExtResource("5")
-font_size = 72
-shadow_size = 10
-shadow_color = Color(0, 0, 0, 0.55)
-shadow_offset = Vector2(2, 4)
+shader_parameter/noise = ExtResource("7")
 
 [node name="HomeScreen" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme = ExtResource("4")
 script = ExtResource("1")
 
-[node name="TitleScene" parent="." instance=ExtResource("3")]
+[node name="Model" type="SubViewport" parent="."]
+own_world_3d = true
+size = Vector2i(1480, 624)
+render_target_update_mode = 4
 
-[node name="Shade" type="TextureRect" parent="."]
+[node name="TitleScene" parent="Model" instance=ExtResource("3")]
+
+[node name="CaptainDesk" parent="." instance=ExtResource("5")]
 layout_mode = 1
-anchors_preset = 9
-anchor_bottom = 1.0
-offset_right = 660.0
-mouse_filter = 2
-texture = SubResource("shade_texture")
-expand_mode = 1
 
-[node name="Veil" type="ColorRect" parent="."]
+[node name="Board" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -640.0
+offset_top = -360.0
+offset_right = 640.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Heading" type="Control" parent="Board"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.03137255, 0.10980392, 0.14901961, 1)
 
-[node name="Column" type="VBoxContainer" parent="."]
+[node name="Title" type="Label" parent="Board/Heading"]
+layout_mode = 0
+offset_left = 235.0
+offset_top = 84.0
+offset_right = 1075.0
+offset_bottom = 156.0
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 62
+text = "Les Frères de la Côte"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drawing" type="TextureRect" parent="Board/Heading"]
+unique_name_in_owner = true
+material = SubResource("ink")
+layout_mode = 0
+offset_left = 285.0
+offset_top = 152.0
+offset_right = 1025.0
+offset_bottom = 464.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Menu" type="Control" parent="Board"]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 56.0
-offset_top = 24.0
-offset_right = 476.0
-offset_bottom = -24.0
-theme_override_constants/separation = 18
+mouse_filter = 2
+
+[node name="HostButton" type="Button" parent="Board/Menu"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 268.0
+offset_top = 472.0
+offset_right = 538.0
+offset_bottom = 524.0
+theme_override_font_sizes/font_size = 29
+text = "Héberger une partie"
+script = ExtResource("8")
+
+[node name="JoinButton" type="Button" parent="Board/Menu"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 555.0
+offset_top = 472.0
+offset_right = 755.0
+offset_bottom = 524.0
+theme_override_font_sizes/font_size = 29
+text = "Rejoindre"
+script = ExtResource("8")
+
+[node name="Address" type="LineEdit" parent="Board/Menu"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 535.0
+offset_top = 528.0
+offset_right = 775.0
+offset_bottom = 562.0
+placeholder_text = "Adresse IP de l'hôte"
 alignment = 1
 
-[node name="Heading" type="VBoxContainer" parent="Column"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Emblem" type="TextureRect" parent="Column/Heading"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 176)
-layout_mode = 2
-texture = ExtResource("2")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Title" type="Label" parent="Column/Heading"]
-material = SubResource("gold")
-layout_mode = 2
-text = "Les Frères
-de la Côte"
-label_settings = SubResource("title")
-horizontal_alignment = 1
-
-[node name="Menu" type="VBoxContainer" parent="Column"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="HostButton" type="Button" parent="Column/Menu"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 26
-text = "Héberger une partie"
-
-[node name="Join" type="HBoxContainer" parent="Column/Menu"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Address" type="LineEdit" parent="Column/Menu/Join"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
-placeholder_text = "Adresse IP de l'hôte"
-
-[node name="JoinButton" type="Button" parent="Column/Menu/Join"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 50)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 26
-text = "Rejoindre"
-
-[node name="CancelButton" type="Button" parent="Column/Menu"]
+[node name="CancelButton" type="Button" parent="Board/Menu"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("5")
+layout_mode = 0
+offset_left = 585.0
+offset_top = 590.0
+offset_right = 725.0
+offset_bottom = 624.0
 theme_override_font_sizes/font_size = 22
 text = "Annuler"
+script = ExtResource("8")
 
-[node name="QuitButton" type="Button" parent="Column/Menu"]
+[node name="QuitButton" type="Button" parent="Board/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 22
+layout_mode = 0
+offset_left = 805.0
+offset_top = 472.0
+offset_right = 1005.0
+offset_bottom = 524.0
+theme_override_font_sizes/font_size = 29
 text = "Quitter"
+script = ExtResource("8")
 
-[node name="Message" type="Label" parent="Column/Menu"]
+[node name="Message" type="Label" parent="Board/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.45, 1)
-theme_override_font_sizes/font_size = 16
+layout_mode = 0
+offset_left = 355.0
+offset_top = 566.0
+offset_right = 955.0
+offset_bottom = 594.0
+theme_override_colors/font_color = Color(0.45, 0.07, 0.04, 1)
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -154,9 +161,18 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -320.0
-offset_top = -40.0
-offset_right = -16.0
-offset_bottom = -12.0
-theme_override_colors/font_outline_color = Color(0.02, 0.07, 0.1, 0.9)
-theme_override_constants/outline_size = 6
+offset_top = -36.0
+offset_right = -14.0
+offset_bottom = -10.0
+theme_override_colors/font_color = Color(0.86, 0.72, 0.5, 0.75)
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
+
+[node name="Veil" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03137255, 0.10980392, 0.14901961, 1)

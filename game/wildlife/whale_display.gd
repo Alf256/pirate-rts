@@ -42,10 +42,13 @@ func show_view(view: PlayerView) -> void:
 	for whale: Whale in view.whales.values():
 		if not _nodes.has(whale.id):
 			var node := WhaleNode.new()
-			node.scale = Vector3.ONE * ModelScale.WHALE
 			node.position = MapSpace.to_scene(whale.position)
 			add_child(node)
 			_nodes[whale.id] = node
+		# En attendant que la simulation donne sa race (#255).
+		var breed: int = posmod(whale.id, WhaleBreed.ALL.size())
+		if _nodes[whale.id].breed != breed:
+			_nodes[whale.id].wear(breed)
 		_nodes[whale.id].show_whale(whale, view.time)
 	for id: int in _hunters.keys():
 		if not view.whales.has(id) or view.whales[id].hunter_id == 0:

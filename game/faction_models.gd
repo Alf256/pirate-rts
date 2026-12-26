@@ -228,23 +228,31 @@ const RESIDENTS: Dictionary[int, PackedScene] = {
 const REFINERY_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_refinery_2.glb"),
 	preload("res://assets/models/upgrade_refinery_3.glb"),
+	preload("res://assets/models/upgrade_refinery_4.glb"),
+	preload("res://assets/models/upgrade_refinery_5.glb"),
 ]
 ## Les mêmes pour les autres bâtiments uniques et le comptoir commercial.
 const UNIQUE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_landmark_2.glb"),
 	preload("res://assets/models/upgrade_landmark_3.glb"),
+	preload("res://assets/models/upgrade_landmark_4.glb"),
+	preload("res://assets/models/upgrade_landmark_5.glb"),
 ]
 ## Les mêmes pour les maisons.
 const HOUSE_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_house_2.glb"),
 	preload("res://assets/models/upgrade_house_3.glb"),
+	preload("res://assets/models/upgrade_house_4.glb"),
+	preload("res://assets/models/upgrade_house_5.glb"),
 ]
 ## Les mêmes pour les trois casernes et la taverne, où les pirates recrutent.
 const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_2.glb"),
 	preload("res://assets/models/upgrade_barracks_3.glb"),
+	preload("res://assets/models/upgrade_barracks_4.glb"),
+	preload("res://assets/models/upgrade_barracks_5.glb"),
 ]
-## Détails ajoutés au modèle au niveau 2, puis 3. `Building.NONE` : le port.
+## Détails ajoutés au modèle, du niveau 2 au dernier. `Building.NONE` : le port.
 const UPGRADES: Dictionary[int, Array] = {
 	Building.DISTILLERY: REFINERY_UPGRADES,
 	Building.CLOTH_WORKSHOP: REFINERY_UPGRADES,
@@ -259,14 +267,20 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),
+		preload("res://assets/models/upgrade_warehouse_4.glb"),
+		preload("res://assets/models/upgrade_warehouse_5.glb"),
 	],
 	Building.SHIPYARD: [
 		preload("res://assets/models/upgrade_shipyard_2.glb"),
 		preload("res://assets/models/upgrade_shipyard_3.glb"),
+		preload("res://assets/models/upgrade_shipyard_4.glb"),
+		preload("res://assets/models/upgrade_shipyard_5.glb"),
 	],
 	Building.TOWER: [
 		preload("res://assets/models/upgrade_tower_2.glb"),
 		preload("res://assets/models/upgrade_tower_3.glb"),
+		preload("res://assets/models/upgrade_tower_4.glb"),
+		preload("res://assets/models/upgrade_tower_5.glb"),
 	],
 	Building.HOUSE: HOUSE_UPGRADES,
 	Building.MUSKETEERS_HALL: BARRACKS_UPGRADES,
@@ -275,6 +289,8 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
 		preload("res://assets/models/upgrade_port_3.glb"),
+		preload("res://assets/models/upgrade_port_4.glb"),
+		preload("res://assets/models/upgrade_port_5.glb"),
 	],
 }
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
@@ -292,10 +308,15 @@ const MATERIALS: Dictionary[String, Material] = {
 	"goods": preload("res://assets/models/goods.tres"),
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
-	"people": preload("res://assets/models/people.tres"),
-	"sailors": preload("res://assets/models/sailors.tres"),
-	"soldiers": preload("res://assets/models/soldiers.tres"),
 }
+## Personnages, tous modèles libres : chaque fichier a son image peinte, et son genre un shader
+## qui fait bouger les membres.
+const PEOPLE: Dictionary[String, Shader] = {
+	"people": preload("res://assets/models/people.gdshader"),
+	"sailors": preload("res://assets/models/sailors.gdshader"),
+	"soldiers": preload("res://assets/models/soldiers.gdshader"),
+}
+const PAINT: StringName = &"paint"
 
 
 ## `copy` : 0 pour le premier exemplaire dans ce port.
@@ -315,6 +336,20 @@ static func soldiers_scene(faction: int, weapon: int) -> PackedScene:
 	return SPECIALISTS.get(weapon, SOLDIERS[faction])
 
 
+## `null` : le modèle garde son propre matériau.
+static func material_of(mesh: Mesh) -> Material:
+	var own: Material = mesh.surface_get_material(0)
+	if not PEOPLE.has(own.resource_name):
+		return MATERIALS.get(own.resource_name)
+	# Rangé avec le modèle : toutes les troupes d'un camp partagent le même matériau.
+	if not own.has_meta(PAINT):
+		var painted := ShaderMaterial.new()
+		painted.shader = PEOPLE[own.resource_name]
+		painted.set_shader_parameter(PAINT, (own as BaseMaterial3D).albedo_texture)
+		own.set_meta(PAINT, painted)
+	return own.get_meta(PAINT)
+
+
 static func create(scene: PackedScene) -> Node3D:
 	var model: Node3D = scene.instantiate()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -323,5 +358,5 @@ static func create(scene: PackedScene) -> Node3D:
 			model.set_meta(DECK, part.mesh)
 			part.free()
 			continue
-		part.material_override = MATERIALS.get(part.mesh.surface_get_material(0).resource_name)
+		part.material_override = material_of(part.mesh)
 	return model
