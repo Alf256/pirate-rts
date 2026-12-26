@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Boutons d'amélioration, et détails ajoutés aux modèles.
+## Améliorations du port et des bâtiments, et détails ajoutés aux modèles.
 
 const PLACE: Vector2 = Vector2(12, 5)
 
@@ -20,48 +20,34 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 	assert_str(port_button.tooltip_text).contains("Port niv. 2").contains("1:00").contains(
 		"Prix : 2 bois, 2 pierres"
 	).contains("4 places").contains("Il manque")
-	assert_object(actions.button_for(PortActions.UPGRADES[Building.TOWER])).is_null()
-
-	_port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.FOOD: 9}
+	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.TOWER])).is_not_null()
 	_port.add_building(Building.TOWER, PLACE)
 	_port.add_building(Building.SAWMILL, -PLACE)
 	actions.show_view(PlayerView.capture(_state, 1))
 	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.TOWER])).is_null()
 	# Une deuxième scierie ou une meilleure : au joueur de choisir.
 	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.SAWMILL])).is_not_null()
-	assert_object(actions.button_for(ExploitationActions.UPGRADE)).is_not_null()
 
-	var orders: Array[Order] = []
-	actions.order_given.connect(func(order: Order) -> void: orders.append(order))
-	var tower: ActionButton = actions.button_for(PortActions.UPGRADES[Building.TOWER])
-	assert_str(tower.tooltip_text).contains("2 canons de plus").contains("1 canon de plus")
-	tower.pressed.emit()
-	assert_str(orders[0].type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
-	assert_vector(orders[0].target).is_equal(PLACE)
 
+func test_a_building_says_what_its_next_level_brings() -> void:
+	_port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.FOOD: 9}
+	_port.add_building(Building.TOWER, PLACE)
+	var tower: BarAction = _tower()
+	assert_str(tower.description()).contains("Tour niv. 2").contains("2 canons de plus").contains(
+		"1 canon de plus"
+	)
+	assert_str(tower.refusal).is_empty()
+	assert_str(tower.order.type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
+	assert_vector(tower.order.target).is_equal(PLACE)
 	TestMaps.start_works(_state, _port, Worksite.Kind.UPGRADE, PLACE)
-	actions.show_view(PlayerView.capture(_state, 1))
-	assert_str(tower.tooltip_text).contains(PortActions.UNDER_WAY)
+	assert_str(_tower().refusal).is_equal(PortActions.UNDER_WAY)
 	_state.worksites.clear()
 	_port.building_levels[0] = 4
-	actions.show_view(PlayerView.capture(_state, 1))
-	assert_str(tower.tooltip_text).contains("Tour niv. 5").contains("2:30").contains(
+	assert_str(_tower().description()).contains("Tour niv. 5").contains("2:30").contains(
 		"Prix : 6 bois, 5 pierres, 1 rhum, 1 toile"
 	).contains("5 canons de plus").contains("4 canons de plus")
 	_port.building_levels[0] = 5
-	actions.show_view(PlayerView.capture(_state, 1))
-	assert_str(tower.tooltip_text).contains("Niveau maximum").contains("5 canons")
-
-
-func test_of_two_sawmills_the_one_nobody_works_on_is_offered() -> void:
-	_port.add_building(Building.SAWMILL, PLACE)
-	_port.add_building(Building.SAWMILL, -PLACE)
-	TestMaps.start_works(_state, _port, Worksite.Kind.UPGRADE, PLACE)
-	var actions: PortActions = _actions()
-	var orders: Array[Order] = []
-	actions.order_given.connect(func(order: Order) -> void: orders.append(order))
-	actions.button_for(ExploitationActions.UPGRADE).pressed.emit()
-	assert_vector(orders[0].target).is_equal(-PLACE)
+	assert_str(_tower().description()).contains("Niveau maximum").contains("5 canons")
 
 
 func test_every_level_adds_a_detail_to_the_model() -> void:
@@ -88,6 +74,10 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 				func(part: Node) -> bool: return part.name.begins_with("Level")
 			)
 			assert_int(details.size()).is_equal(level - 1)
+
+
+func _tower() -> BarAction:
+	return BuildingActions.upgrade_of(PlayerView.capture(_state, 1), _port, 0)
 
 
 func _actions() -> PortActions:

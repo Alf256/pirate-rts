@@ -61,7 +61,6 @@ func test_a_port_builds_from_the_bar_and_the_building_appears() -> void:
 	)
 	var actions: PortActions = scene.get_node("Interface/ControlBar/%PortMenu/%PortActions")
 	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.DISTILLERY])).is_null()
-	assert_object(actions.button_for(PortActions.UPGRADES[Building.DISTILLERY])).is_not_null()
 
 
 func test_an_extension_is_ordered_at_once_without_choosing_a_place() -> void:
