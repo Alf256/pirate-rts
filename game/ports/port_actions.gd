@@ -424,10 +424,9 @@ func _describe_level(building: int, level: int) -> String:
 			return _describe_light(level)
 		Building.FORT, Building.TAVERN:
 			return BarracksMenu.describe(_balance, building, level, _faction())
-	var settlers: int = level + _balance.skill_bonus(_view.player_id, &"settlers")
-	return "%d places par ressource, %d unité%s de colons, tirs à %s dégâts" % [
+	return "%d places par ressource, %d charrettes de chantier, tirs à %s dégâts" % [
 		_balance.stockpile_limit(level) + _balance.skill_bonus(_view.player_id, &"stockpile"),
-		settlers, "s" if settlers > 1 else "",
+		_balance.site_carts[level - 1] + _balance.skill_bonus(_view.player_id, &"site_carts"),
 		String.num(_balance.port_cannon_damage_at(level)).trim_suffix(".0").replace(".", ","),
 	]
 

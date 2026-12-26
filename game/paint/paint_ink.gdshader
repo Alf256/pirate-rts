@@ -3,7 +3,7 @@ render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, shad
 stencil_mode read, compare_equal, 0;
 #include "res://game/paint/paint.gdshaderinc"
 // Navires et bâtiments restent nets, cernés d'un trait d'encre. Ce sont tous ceux qui
-// n'ont pas de pochoir. Le trait noircirait les colons et les soldats : leur pochoir,
+// n'ont pas de pochoir. Le trait noircirait les ouvriers et les soldats : leur pochoir,
 // 3, les en préserve.
 
 global uniform float night;

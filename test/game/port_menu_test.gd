@@ -60,7 +60,10 @@ func test_escape_closes_the_menu() -> void:
 
 func test_the_menu_stays_whole_on_the_screen_at_every_zoom() -> void:
 	for index: int in 4:
-		_state.add_settlers(_state.ports[_port_id])
+		TestMaps.start_works(
+			_state, _state.ports[_port_id], Worksite.Kind.BUILDING,
+			PORT_PLACE + Vector2(20 * index, 20), Building.TOWER
+		)
 	_show()
 	_click(PORT_PLACE)
 	var top: float = (_scene.get_node("Interface/ScorePanel") as ScorePanel).bar_height()
@@ -92,19 +95,6 @@ func test_the_menu_shows_the_stock_the_buildings_their_price_and_what_is_missing
 		assert_str(button.tooltip_text).contains("Prix").contains("Il manque")
 	assert_object(actions.button_for(PortActions.SHIP)).is_not_null()
 	assert_object(actions.button_for(PortActions.UPGRADE_PORT)).is_not_null()
-
-
-## Les arbres autour du port restent libres pour le clic droit.
-func test_choosing_settlers_on_the_map_leaves_the_menu_closed() -> void:
-	var unit: Settlers = _state.settlers.values()[0]
-	_bar.select_settlers(unit.id)
-	assert_bool(_menu.visible).is_false()
-	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
-	assert_bool(settlers.is_visible_in_tree()).is_true()
-	_click(PORT_PLACE)
-	assert_bool(settlers.is_visible_in_tree()).is_true()
-	assert_bool(_menu.is_ancestor_of(settlers)).is_true()
-	assert_bool((_bar.get_node("%Panel") as Control).visible).is_false()
 
 
 func test_the_menu_steps_aside_while_a_building_is_placed() -> void:

@@ -24,7 +24,6 @@ func before_test() -> void:
 		1000, SeaMap.open_sea(), [Vector2.ZERO, Vector2(900, 0)]
 	), _balance)
 	_state = _simulation._state
-	_state.settlers.clear()
 	_port = _state.ports_of(FRENCH_ID)[0]
 
 
@@ -269,7 +268,6 @@ func test_a_captured_port_keeps_everything_once() -> void:
 	assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
 	_simulation.advance(3.0)
 	_state.transfer_port(_port, PIRATE_ID)
-	_state.settlers.clear()
 	_port.paused_products = [Goods.RUM]
 	_simulation.advance(0.1)
 	assert_dict(_stock()).is_equal(STOCK)

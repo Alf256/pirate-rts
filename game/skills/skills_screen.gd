@@ -27,8 +27,10 @@ func _ready() -> void:
 
 func show_view(view: PlayerView) -> void:
 	_player = view.players[view.player_id]
+	var balance: Balance = view.balance()
 	_button.show_player(_player)
-	_tree.show_player(_player, view.balance())
+	_choice.show_faction(_player.faction, balance)
+	_tree.show_player(_player, balance)
 	if _has_specialty():
 		if _choice.visible:
 			# Il vient de signer : son livre s'ouvre.

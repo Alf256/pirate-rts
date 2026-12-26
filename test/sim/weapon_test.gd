@@ -162,15 +162,19 @@ func test_soldiers_gain_levels_by_fighting_and_keep_them() -> void:
 	assert_int(unit.level).is_equal(2)
 
 
-func test_wrecking_a_building_teaches_but_hurting_settlers_does_not() -> void:
+func test_wrecking_a_building_teaches_but_scaring_a_cart_does_not() -> void:
 	_balance.port_cannon_soldiers_hit = 0.0
 	var target: Port = _state.ports_of(PIRATE_ID)[0]
 	var place := Vector2(600, 40)
 	var unit: Soldiers = _add(FRENCH_ID, place + Vector2(0, 15))
-	var settlers: Settlers = _state.settlers_of(target)[0]
-	settlers.position = unit.position + Vector2(5, 0)
+	_simulation.advance(0.1)
+	var cart: SiteCart = _state.site_carts_of(target)[0]
+	cart.road = [unit.position + Vector2(5, 0), target.position]
+	cart.walked = 0.1
+	cart.step = SiteCart.Step.OUT
+	cart.position = cart.road[0]
 	_simulation.advance(1.0)
-	assert_int(settlers.count).is_less(_balance.settlers_per_unit)
+	assert_bool(cart.is_fleeing()).is_true()
 	assert_int(unit.experience).is_equal(0)
 	target.add_building(Building.TOWER, place)
 	_attack(unit, place)

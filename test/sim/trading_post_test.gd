@@ -31,9 +31,6 @@ func before_test() -> void:
 		_port(player_id).stockpile = {
 			Goods.FURS: PLENTY, Goods.STONE: PLENTY, Goods.WOOD: PLENTY,
 		}
-		# Personne ne récolte : seules les commandes changent les stocks.
-		for unit: Settlers in _state().settlers_of(_port(player_id)):
-			unit.goods = Goods.NONE
 
 
 func test_only_the_french_and_the_spanish_build_one() -> void:

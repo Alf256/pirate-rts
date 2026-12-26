@@ -158,19 +158,9 @@ func _export(player_id: int, hold: Array[int]) -> int:
 	return points
 
 
-## Durée d'un trajet complet des colons de ce port.
+## Travail que demande une cargaison de cette exploitation, sans compter la route.
 func _harvest_time(player_id: int, goods: int) -> float:
-	var port: Port = _port(player_id)
-	port.opened = [goods]
-	var unit: Settlers = _simulation._state.settlers_of(port)[0]
-	unit.end_trip()
-	unit.position = port.position
-	unit.goods = goods
-	for _step: int in 20:
-		_simulation.advance(Simulation.STEP)
-		if unit.is_travelling() and unit.trip_goods == goods:
-			return unit.time_left
-	return 0.0
+	return _balance.loading_time_of(_port(player_id), goods, 0.0, 1)
 
 
 ## Ramène le navire à son port, abîmé, et le laisse se réparer.

@@ -1,6 +1,6 @@
 class_name Building
 extends RefCounted
-## Bâtiments qu'une unité de colons peut ajouter à son port. `HOUSE` désigne la maison
+## Bâtiments qu'un joueur peut ajouter à son port. `HOUSE` désigne la maison
 ## d'une exploitation, bâtie avec elle : voir `Farmhouse`.
 
 enum {

@@ -8,8 +8,11 @@ signal signed(specialty: int)
 signal asked
 
 const HOVERED: Vector2 = Vector2(1.12, 1.12)
+const TITLE_SIZE: int = 36
+## Largeur du papier où tient le titre.
+const TITLE_WIDTH: float = 320.0
 
-@export var specialty: Skill.Specialty = Skill.Specialty.ECONOMIC
+var specialty: int = Skill.Specialty.NONE
 
 var _is_asking: bool = false
 
@@ -18,23 +21,39 @@ var _is_asking: bool = false
 
 
 func _ready() -> void:
-	($Plate as TextureRect).texture = SkillArt.PLATES[specialty]
-	($Specialty as Label).text = SkillText.SPECIALTIES[specialty]
-	($Promise as Label).text = SkillText.PROMISES[specialty]
-	($Examples as Label).text = "%s…" % ", ".join(
-		(Skill.STAGES[specialty][0] as Array).map(
-			func(skill: int) -> String: return SkillText.NAMES[skill]
-		)
-	)
-	_seal.texture_normal = SkillArt.SEALS[specialty]
 	_seal.pressed.connect(_press)
 	_seal.mouse_entered.connect(func() -> void: _seal.scale = HOVERED)
 	_seal.mouse_exited.connect(func() -> void: _seal.scale = Vector2.ONE)
 
 
+func show_specialty(p_specialty: int, balance: Balance) -> void:
+	if p_specialty == specialty:
+		return
+	specialty = p_specialty
+	($Plate as TextureRect).texture = SkillArt.PLATES[specialty]
+	_write_title(SkillText.SPECIALTIES[specialty])
+	($Promise as Label).text = SkillText.PROMISES[specialty]
+	($Examples as Label).text = "%s…" % ", ".join(balance.skills_in(specialty, 0).map(
+		func(skill: Skill) -> String: return skill.title
+	))
+	_seal.texture_normal = SkillArt.SEALS[specialty]
+
+
 func ask(is_asking: bool) -> void:
 	_is_asking = is_asking
 	_sign.text = "Cliquez encore pour signer" if is_asking else "Signer"
+
+
+## Un titre long s'écrit plus petit.
+func _write_title(title: String) -> void:
+	var label: Label = $Specialty
+	label.text = title
+	var width: float = label.get_theme_font(&"font").get_string_size(
+		title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE
+	).x
+	label.add_theme_font_size_override(
+		&"font_size", floori(TITLE_SIZE * minf(1.0, TITLE_WIDTH / width))
+	)
 
 
 func _press() -> void:

@@ -26,9 +26,6 @@ func before_test() -> void:
 		1000, map, [Vector2.ZERO, Vector2(900, 0)]
 	), _balance)
 	_state = _simulation._state
-	_state.settlers.clear()
-	for port: Port in _state.ports.values():
-		port.settlers_due = [9999.0]
 	_port = _state.ports_of(FRENCH_ID)[0]
 	for goods: int in Goods.ALL:
 		_port.stockpile[goods] = PLENTY
@@ -64,11 +61,11 @@ func test_each_unit_of_the_price_comes_by_cart_and_the_work_follows() -> void:
 	assert_bool(_port.has_building(Building.TOWER)).is_true()
 
 
-## Celle des colons d'avant : le chemin du port au chantier, puis le travail.
+## Avant les charrettes, des hommes à pied y allaient à cette vitesse, puis bâtissaient.
 func test_works_near_the_port_last_about_as_long_as_before() -> void:
 	for building: int in [Building.TOWER, Building.DISTILLERY]:
 		assert_str(_build(PLACE, building)).is_empty()
-		var before: float = PLACE.length() / _balance.settlers_speed + _balance.building_time
+		var before: float = PLACE.length() / 3.0 + _balance.building_time
 		var start: float = _state.time
 		TestMaps.finish_works(_simulation)
 		assert_float(_state.time - start).is_between(before * 0.85, before * 1.25)

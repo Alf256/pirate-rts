@@ -262,12 +262,17 @@ func test_every_soldier_of_the_unit_is_drawn() -> void:
 
 func test_a_right_click_on_an_enemy_attacks_it() -> void:
 	var soldiers: Soldiers = _state.add_soldiers(ENEMY_ID, Vector2(-10, -30))
-	var settlers: Settlers = _state.settlers_of(_state.add_port(ENEMY_ID, Vector2(70, 0)))[0]
-	settlers.position = Vector2(30, -20)
+	var cart := SiteCart.new()
+	cart.id = _state.new_id()
+	cart.owner_id = ENEMY_ID
+	cart.port_id = _state.add_port(ENEMY_ID, Vector2(70, 0)).id
+	cart.position = Vector2(30, -20)
+	cart.step = SiteCart.Step.OUT
+	_state.site_carts[cart.id] = cart
 	var ship: Ship = _state.add_ship(ENEMY_ID, Vector2(5, 45))
 	_show()
 	_click(_unit.position, MOUSE_BUTTON_LEFT)
-	for place: Vector2 in [soldiers.position, settlers.position, ship.position]:
+	for place: Vector2 in [soldiers.position, cart.position, ship.position]:
 		_client.orders.clear()
 		_click(place, MOUSE_BUTTON_RIGHT)
 		assert_int(_client.orders.size()).is_equal(1)
@@ -342,7 +347,7 @@ func test_an_attack_out_of_sight_warns_and_space_goes_there() -> void:
 	var far := Vector2(900, 400)
 	_alert(far)
 	assert_bool(notice.is_visible_in_tree()).is_true()
-	assert_str(notice.text).contains("Vos colons sont attaqués")
+	assert_str(notice.text).contains("Votre charrette est attaquée")
 	assert_bool(_bar.minimap.is_alerting()).is_true()
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_SPACE
@@ -360,11 +365,10 @@ func test_a_lost_unit_is_seen_falling() -> void:
 	_state.soldiers.erase(_unit.id)
 	_show()
 	await await_idle_frame()
-	for kind: LandCombatSystem.Kind in [LandCombatSystem.Kind.SOLDIERS, LandCombatSystem.Kind.SETTLERS]:
-		_client.event_received.emit(MatchEvent.create(LandCombatSystem.LOST, {
-			"kind": kind, "owner_id": PLAYER_ID, "faction": Faction.SPANISH,
-			"position": Vector2(20, 14), "count": 2, "weapon": SoldiersWeapon.SWORD,
-		}))
+	_client.event_received.emit(MatchEvent.create(LandCombatSystem.LOST, {
+		"owner_id": PLAYER_ID, "faction": Faction.SPANISH,
+		"position": Vector2(20, 14), "count": 2, "weapon": SoldiersWeapon.SWORD,
+	}))
 	var fallen: Array[Node] = display.find_children("*", "SoldiersNode", true, false)
 	assert_int(fallen.size()).is_equal(1)
 	assert_int((fallen[0] as SoldiersNode).standing_count()).is_equal(0)
@@ -372,7 +376,7 @@ func test_a_lost_unit_is_seen_falling() -> void:
 
 func _alert(place: Vector2) -> void:
 	_client.event_received.emit(MatchEvent.create(LandCombatSystem.ALERT, {
-		"kind": LandCombatSystem.Kind.SETTLERS, "position": place,
+		"kind": LandCombatSystem.Kind.CART, "position": place,
 	}))
 
 

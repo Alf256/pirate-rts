@@ -19,15 +19,13 @@ func before_test() -> void:
 	_create(Vector2(600, 0))
 
 
-func test_the_port_builds_while_its_settlers_cut_wood() -> void:
-	_create(Vector2(600, 0), [Goods.WOOD])
+func test_the_port_builds_with_what_its_carts_bring() -> void:
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.WOOD] = 2
 	_simulation.advance(20.0)
 	assert_str(_build(FRENCH_ID, Building.WAREHOUSE)).is_empty()
 	var place: Vector2 = _site(FRENCH_ID).place
 	_simulation.advance(_balance.building_time - 3.0)
 	assert_bool(_port(FRENCH_ID).has_building(Building.WAREHOUSE)).is_false()
-	assert_bool(_view(FRENCH_ID).settlers_of(_port(FRENCH_ID).id)[0].is_travelling()).is_true()
 	TestMaps.finish_works(_simulation)
 	assert_vector(_port(FRENCH_ID).building_places[0]).is_equal(place)
 	assert_array(_sites(FRENCH_ID)).is_empty()
@@ -218,7 +216,7 @@ func _create(pirate_ship: Vector2, goods: Array[int] = [Goods.GOLD]) -> void:
 
 func _build(player_id: int, building: int) -> String:
 	var port: Port = _simulation._state.ports[_port(player_id).id]
-	# De l'or pour payer, sans remplir le stock que les colons alimentent.
+	# De l'or pour payer, sans remplir le stock.
 	var cost: Dictionary[int, int] = _balance.building_cost(building)
 	var is_rich: bool = port.stock_of(Goods.WOOD) == EVERYTHING
 	if player_id == FRENCH_ID and is_rich and cost.has(Goods.GOLD):

@@ -6,8 +6,6 @@ const ENEMY_ID: int = 2
 const SHIP_PLACE: Vector2 = Vector2(-45, 0)
 const LAND_PLACE: Vector2 = Vector2(10, -15)
 const SEA_PLACE: Vector2 = Vector2(-50, 25)
-const FOOD_PLACE: Vector2 = Vector2(30, 24)
-const TREE_PLACE: Vector2 = Vector2(4, 22)
 
 var _state: Match
 var _client: RecordingClient
@@ -15,7 +13,6 @@ var _scene: MatchScene
 var _camera: MatchCamera
 var _ship: Ship
 var _units: Array[Soldiers] = []
-var _settlers: Array[Settlers] = []
 var _enemy: Soldiers
 
 
@@ -24,9 +21,7 @@ class RecordingClient:
 	var orders: Array[Order] = []
 	## Applique aussi les ordres acceptés, comme l'hôte.
 	var state: Match
-	var systems: Array[GameSystem] = [
-		SoldiersSystem.new(), OpeningSystem.new(),
-	]
+	var systems: Array[GameSystem] = [SoldiersSystem.new()]
 	var refusals: Array[String] = []
 
 	func send_order(order: Order) -> void:
@@ -48,21 +43,11 @@ func before_test() -> void:
 	map.islands = [PackedVector2Array([
 		Vector2(-25, -80), Vector2(120, -80), Vector2(120, 80), Vector2(-25, 80)
 	])]
-	map.deposits.append(Deposit.create(Goods.FOOD, FOOD_PLACE))
-	map.planted = [TREE_PLACE]
 	_state = Match.new(Balance.new(), 1000, map)
 	_state.add_player(PLAYER_ID, Faction.FRENCH)
 	_state.add_player(ENEMY_ID, Faction.SPANISH)
 	_ship = _state.add_ship(PLAYER_ID, SHIP_PLACE)
-	var port: Port = _state.add_port(PLAYER_ID, Vector2(-25, 60))
-	_state.add_settlers(port)
-	port.opened.append(Goods.FOOD)
-	_settlers = _state.settlers_of(port)
-	for index: int in _settlers.size():
-		_settlers[index].position = Vector2(38, 4 + 9 * index)
-		_settlers[index].trip_goods = Goods.WOOD
-		_settlers[index].goods = Goods.WOOD
-		_settlers[index].time_left = 60.0
+	_state.add_port(PLAYER_ID, Vector2(-25, 60))
 	_units = [
 		_state.add_soldiers(PLAYER_ID, Vector2(0, 5)), _state.add_soldiers(PLAYER_ID, Vector2(18, 5)),
 	]
@@ -77,11 +62,10 @@ func before_test() -> void:
 	_camera.look_at_map(Vector2.ZERO)
 
 
-func test_a_rectangle_takes_ships_and_soldiers_but_leaves_settlers_and_enemies() -> void:
+func test_a_rectangle_takes_ships_and_soldiers_but_leaves_enemies() -> void:
 	_frame_all()
 	assert_array(_ships()).contains_exactly([_ship.id])
 	assert_array(_soldiers()).contains_exactly_in_any_order(_unit_ids())
-	assert_array(_chosen_settlers()).is_empty()
 	assert_bool(_is_shown("%ShipPanel")).is_true()
 	assert_str(_text("%SoldiersPanel/%SoldiersName")).contains("2 unités")
 	assert_str(_text("%SoldiersPanel/%SoldiersState")).contains("12/12")
@@ -96,12 +80,10 @@ func test_shift_adds_units_and_a_plain_click_keeps_only_one() -> void:
 	_click(_units[1].position, true)
 	assert_array(_ships()).contains_exactly([_ship.id])
 	assert_array(_soldiers()).contains_exactly(_unit_ids())
-	# Ni la mer ni des colons ne défont un groupe quand Maj est tenue.
+	# La mer ne défait pas un groupe quand Maj est tenue.
 	_click(SEA_PLACE, true)
-	_click(_settlers[0].position, true)
 	assert_array(_ships()).has_size(1)
 	assert_array(_soldiers()).has_size(2)
-	assert_array(_chosen_settlers()).is_empty()
 	_click(_units[1].position)
 	assert_array(_ships()).is_empty()
 	assert_array(_soldiers()).contains_exactly([_units[1].id])
@@ -155,35 +137,6 @@ func test_a_lost_ship_leaves_the_soldiers_chosen() -> void:
 	assert_array(_soldiers()).contains_exactly([_units[1].id])
 
 
-func test_a_rectangle_takes_settlers_when_there_is_nothing_else() -> void:
-	_frame([_settlers[0].position, _settlers[1].position])
-	assert_array(_chosen_settlers()).contains_exactly_in_any_order(_settlers_ids())
-	assert_bool(_is_shown("%SettlersPanel")).is_true()
-	assert_str(_text("%SettlersHelp")).contains("2 unités choisies")
-	await await_millis(60)
-	assert_int(_visible_rings("SettlersSelection")).is_equal(2)
-	_show()
-	assert_array(_chosen_settlers()).has_size(2)
-	_order(TREE_PLACE)
-	assert_array(_types()).contains_exactly([WoodcuttingSystem.CUT, WoodcuttingSystem.CUT])
-	assert_array(_targets()).contains_exactly_in_any_order(_settlers_ids())
-
-
-func test_settlers_of_a_port_too_far_keep_their_work() -> void:
-	var far_port: Port = _state.add_port(PLAYER_ID, Vector2(20, -190))
-	var far: Settlers = _state.settlers_of(far_port)[0]
-	far.position = Vector2(26, 8)
-	far.trip_goods = Goods.WOOD
-	far.time_left = 60.0
-	_show()
-	await await_idle_frame()
-	_click(_settlers[0].position)
-	_click(far.position, true)
-	assert_array(_chosen_settlers()).contains_exactly([_settlers[0].id, far.id])
-	_order(TREE_PLACE)
-	assert_array(_targets()).contains_exactly([_settlers[0].id])
-
-
 func test_the_nearest_unit_embarks_and_the_other_stays_chosen() -> void:
 	_client.state = _state
 	_ship.position = Vector2(-38, 0)
@@ -202,19 +155,6 @@ func test_the_nearest_unit_embarks_and_the_other_stays_chosen() -> void:
 	assert_array(_ships()).has_size(1)
 
 
-func test_shift_adds_settlers_and_soldiers_replace_them() -> void:
-	_click(_settlers[0].position)
-	assert_array(_chosen_settlers()).contains_exactly([_settlers[0].id])
-	_click(_settlers[1].position, true)
-	assert_array(_chosen_settlers()).contains_exactly(_settlers_ids())
-	_click(_settlers[1].position)
-	assert_array(_chosen_settlers()).contains_exactly([_settlers[1].id])
-	assert_str(_text("%SettlersHelp")).not_contains("unités choisies")
-	_click(_units[0].position, true)
-	assert_array(_chosen_settlers()).is_empty()
-	assert_array(_soldiers()).has_size(1)
-
-
 func _ships() -> Array[int]:
 	return (_scene.get_node("Interface/Selection") as Selection).selected_ids()
 
@@ -223,24 +163,12 @@ func _soldiers() -> Array[int]:
 	return (_scene.get_node("SoldiersSelection") as SoldiersSelection).chosen_ids()
 
 
-func _chosen_settlers() -> Array[int]:
-	return (_scene.get_node("SettlersSelection") as SettlersSelection).chosen_ids()
-
-
 func _unit_ids() -> Array:
 	return _units.map(func(unit: Soldiers) -> int: return unit.id)
 
 
-func _settlers_ids() -> Array:
-	return _settlers.map(func(unit: Settlers) -> int: return unit.id)
-
-
 func _types() -> Array:
 	return _client.orders.map(func(order: Order) -> StringName: return order.type)
-
-
-func _targets() -> Array:
-	return _client.orders.map(func(order: Order) -> int: return order.target_id)
 
 
 func _bar_node(path: String) -> Control:
@@ -255,7 +183,7 @@ func _text(path: String) -> String:
 	return (_bar_node(path) as Label).text
 
 
-## Les cercles des arbres et des destinations sont des `RangeRing`.
+## Les cercles des destinations sont des `RangeRing`.
 func _visible_rings(selection: String) -> int:
 	return _scene.get_node(selection).get_children().filter(
 		func(node: Node3D) -> bool: return node.visible and not node is RangeRing
@@ -281,10 +209,7 @@ func _drag(from: Vector2, to: Vector2, shift: bool = false) -> void:
 
 
 func _frame_all() -> void:
-	_frame([
-		SHIP_PLACE, _units[0].position, _units[1].position, _enemy.position,
-		_settlers[0].position, _settlers[1].position,
-	])
+	_frame([SHIP_PLACE, _units[0].position, _units[1].position, _enemy.position])
 
 
 ## Rectangle à l'écran autour de ces points de la carte.

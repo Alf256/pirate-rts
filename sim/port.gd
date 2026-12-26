@@ -7,7 +7,7 @@ var owner_id: int
 var position: Vector2
 ## À partir de 1. Il monte par une amélioration payée. Visible par tous.
 var level: int = 1
-## Ressources que ses colons peuvent récolter, dans l'ordre de `Goods`.
+## Ressources à portée de ses exploitations, dans l'ordre de `Goods`.
 var harvestable: Array[int] = []
 ## Parmi elles, celles dont l'exploitation est bâtie. Visibles par tous.
 var opened: Array[int] = []
@@ -62,10 +62,6 @@ var paused_products: Array[int] = []
 ## prochaine. Seul le propriétaire les connaît.
 var commission: Commission
 var commission_wait: float = 0.0
-
-## Secondes avant l'arrivée des colons qui remplacent chaque unité perdue. Seul le
-## propriétaire les connaît.
-var settlers_due: PackedFloat32Array = []
 
 ## Joueur dont les soldats prennent ce port, ou 0, et secondes avant la prise. Seuls
 ## lui et le propriétaire les connaissent.
@@ -131,16 +127,9 @@ func has_building(building: int) -> bool:
 	return building in buildings
 
 
-## Unités de colons que ce port peut loger : une par niveau.
-func max_settlers(balance: Balance) -> int:
-	return level + balance.skill_bonus(owner_id, &"settlers")
-
-
-func await_settlers(delta: float) -> void:
-	for index: int in range(settlers_due.size() - 1, -1, -1):
-		settlers_due[index] -= delta
-		if settlers_due[index] <= 0.0:
-			settlers_due.remove_at(index)
+## Charrettes de chantier de ce port.
+func max_site_carts(balance: Balance) -> int:
+	return balance.site_carts[level - 1] + balance.skill_bonus(owner_id, &"site_carts")
 
 
 ## Niveau de l'exploitation de cette ressource. Celui d'une scierie est dans
@@ -280,7 +269,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["recruit_order"] = recruit_order
 		data["refining"] = refining.duplicate()
 		data["paused_products"] = PackedInt64Array(paused_products)
-		data["settlers_due"] = settlers_due.duplicate()
 		data["commission_wait"] = commission_wait
 		if commission != null:
 			data["commission"] = commission.to_dict()
@@ -316,7 +304,6 @@ static func from_dict(data: Dictionary) -> Port:
 	port.paused_products.assign(
 		Array(data.get("paused_products", PackedInt64Array()) as PackedInt64Array)
 	)
-	port.settlers_due = data.get("settlers_due", PackedFloat32Array())
 	port.commission_wait = data.get("commission_wait", 0.0)
 	if data.has("commission"):
 		port.commission = Commission.from_dict(data["commission"] as Dictionary)
