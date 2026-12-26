@@ -201,6 +201,11 @@ var smuggled_oil_points: int = 25
 ## cargaisons de sa ressource principale.
 var whale_level_escapes: Array[int] = [1, 3, 6, 10]
 var whale_level_goods: int = 1
+## Dégâts d'une vieille baleine, par niveau, à un navire qui passe à cette distance. Elle
+## attend ensuite avant de recommencer.
+var whale_ram_damage: Dictionary[int, float] = {4: 15.0, 5: 25.0}
+var whale_ram_range: float = 8.0
+var whale_ram_wait: float = 20.0
 ## Une baleine qui a fui reparaît après ce temps, au moins à cette distance.
 var whale_away_time: float = 60.0  # Repère
 var whale_away_distance: float = 300.0  # Repère
