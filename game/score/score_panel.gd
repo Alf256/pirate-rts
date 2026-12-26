@@ -1,18 +1,20 @@
 class_name ScorePanel
 extends VBoxContainer
-## Barre du haut : les dix ressources sur une ligne, les navires et les ports du
-## joueur, puis les scores de tous.
+## Barre du haut, sur une seule ligne : les dix ressources, les navires et les ports du
+## joueur, puis les scores de tous, le sien en doré, et le score à atteindre.
 ## Affiche dessous les annonces et les refus d'ordres.
 
 const NOTICE_TIME: float = 6.0
-const SCORE_SIZE: int = 13
+const SCORE_SIZE: int = 12
+const OWN_COLOR: Color = Color(1.0, 0.82, 0.4)
 
 var _score_labels: Dictionary[int, Label] = {}
 var _view: PlayerView
 
 @onready var _background: PanelContainer = $Background
 @onready var _totals: GoodsCounts = %Totals
-@onready var _scores: GridContainer = %Scores
+@onready var _scores: HBoxContainer = %Scores
+@onready var _target: Label = %Target
 @onready var _limits: Label = %Limits
 @onready var _notice: Label = %Notice
 @onready var _notice_timer: Timer = $NoticeTimer
@@ -33,17 +35,15 @@ func show_view(view: PlayerView) -> void:
 	_view = view
 	for player: Player in view.players.values():
 		if not _score_labels.has(player.id):
-			_add_score(player.id, player.faction)
-		var you: String = " (vous)" if player.id == view.player_id else ""
-		_score_labels[player.id].text = "%s%s  %d / %d" % [
-			FactionNames.PLURAL[player.faction], you, player.score, view.target_score
-		]
+			_add_score(player.id, player.faction, player.id == view.player_id)
+		_score_labels[player.id].text = "%s %d" % [FactionNames.PLURAL[player.faction], player.score]
+	_target.text = "Objectif %d" % view.target_score
 	var own: Player = view.players[view.player_id]
 	var totals: Dictionary[int, String] = {}
 	for goods: int in Goods.ALL:
 		totals[goods] = str(Cost.available(view.own_ports(), goods))
 	_totals.show_counts(totals)
-	_limits.text = "Navires %d/%d\nPorts %d/%d" % [
+	_limits.text = "Navires %d/%d   Ports %d/%d" % [
 		view.fleet_size(), own.max_ships, view.own_ports().size(), own.max_ports
 	]
 
@@ -156,16 +156,20 @@ func show_notice(text: String) -> void:
 	_notice_timer.start(NOTICE_TIME)
 
 
-func _add_score(player_id: int, faction: int) -> void:
+func _add_score(player_id: int, faction: int, is_own: bool) -> void:
+	var item := HBoxContainer.new()
+	item.add_theme_constant_override(&"separation", 4)
+	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scores.add_child(item)
 	var swatch := ColorRect.new()
 	swatch.color = FactionColors.HULL[faction]
-	swatch.custom_minimum_size = Vector2(13, 13)
+	swatch.custom_minimum_size = Vector2(10, 10)
 	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_scores.add_child(swatch)
+	item.add_child(swatch)
 	var label := Label.new()
 	label.add_theme_font_size_override(&"font_size", SCORE_SIZE)
-	_scores.add_child(label)
+	if is_own:
+		label.add_theme_color_override(&"font_color", OWN_COLOR)
+	item.add_child(label)
 	_score_labels[player_id] = label
-	# Deux lignes de scores, quel que soit le nombre de joueurs.
-	_scores.columns = ceili(_score_labels.size() / 2.0) * 2

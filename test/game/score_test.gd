@@ -13,7 +13,7 @@ func test_panel_shows_every_score_and_own_limits() -> void:
 	add_child(panel)
 	panel.show_view(PlayerView.capture(state, 1))
 	var texts: String = _texts(panel)
-	assert_str(texts).contains("Français (vous)  0 / 1000").contains("Pirates  250 / 1000")
+	assert_str(texts).contains("Français 0").contains("Pirates 250").contains("Objectif 1000")
 	assert_str(texts).contains("Navires 1/3").contains("Ports 1/2")
 
 	assert_bool((panel.get_node("%Notice") as Label).visible).is_false()
