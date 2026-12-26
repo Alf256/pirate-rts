@@ -6,6 +6,8 @@ extends Button
 signal chosen(order: Order)
 
 const REFUSED: Color = Color(1.0, 1.0, 1.0, 0.55)
+## Taille du bouton survolé, comparée aux autres.
+const RAISED: float = 1.2
 
 var _action: BarAction
 
@@ -22,6 +24,17 @@ func _ready() -> void:
 
 func key() -> StringName:
 	return _action.key
+
+
+## Survolé, il grandit devant ce qui l'entoure, et son fond cache ce qu'il recouvre.
+func show_raised(is_raised: bool) -> void:
+	z_index = 1 if is_raised else 0
+	pivot_offset = size / 2.0
+	scale = Vector2.ONE * (RAISED if is_raised else 1.0)
+	if is_raised:
+		add_theme_stylebox_override(&"disabled", get_theme_stylebox(&"normal"))
+	else:
+		remove_theme_stylebox_override(&"disabled")
 
 
 func show_action(action: BarAction) -> void:
