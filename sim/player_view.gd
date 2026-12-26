@@ -54,6 +54,10 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 				# Une coque trop solide trahirait les compétences de l'adversaire.
 				copy.hull /= state.balance.skill_factor(ship.owner_id, &"hull")
 			view.ships[ship.id] = copy
+	for ship: Ship in view.ships.values():
+		# Ces baleinières trahiraient un navire que le joueur ne voit pas.
+		if not view.ships.has(ship.boats_target_id):
+			ship.recall_boats()
 	for port: Port in state.ports.values():
 		var copy: Port = Port.from_dict(port.to_dict(port.owner_id == p_player_id))
 		if p_player_id not in [port.owner_id, port.capturer_id]:

@@ -32,7 +32,13 @@ func _refresh() -> void:
 			targets.append("votre port : décharger %s" % " et ".join(unloaded))
 		else:
 			targets.append("votre port : charger")
-		targets.append("ennemi : attaquer")
+		targets.append(
+			"ennemi : aborder avec les baleinières, ou couler avec Ctrl"
+			if ships.any(func(id: int) -> bool:
+				return BoardingSystem.sends_boats(_view.balance(), _view.ships[id])
+			)
+			else "ennemi : attaquer"
+		)
 	else:
 		targets.append("ennemi : aborder, ou couler avec Ctrl")
 		if not unloaded.is_empty():

@@ -84,6 +84,13 @@ func show_event(event: MatchEvent) -> void:
 				"" if event.data["breed"] == WhaleBreed.SPERM else "e",
 				event.data["points"], roundi(event.data["time"] as float),
 			])
+		BoardingSystem.REPELLED:
+			if event.data["owner_id"] == _view.player_id:
+				show_notice(
+					"Abordage manqué : une baleinière a chaviré. Il faudra du bois à bord pour la réparer"
+				)
+			elif event.data["target_owner_id"] == _view.player_id:
+				show_notice("Abordage repoussé : une baleinière ennemie a chaviré")
 		FlensingSystem.FINISHED:
 			show_notice(_describe_flensing(event.data))
 		WhalingSystem.ESCAPED:

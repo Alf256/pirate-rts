@@ -37,8 +37,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. On commence avec 
 | Cargaison exportée (marchands) | 50 |
 | Commande de la métropole expédiée (marchands) | 50, et 10 par cargaison au-delà de la deuxième |
 | Port fondé | 50 |
-| Navire abordé (pirates) | 50 |
-| Cargaison à bord du navire abordé (pirates) | 50 de plus |
+| Navire abordé (pirates et baleiniers) | 50 |
+| Cargaison à bord du navire abordé (pirates et baleiniers) | 50 de plus |
 | Baleine prise | 50, et 10 par niveau de la baleine |
 | Navire coulé | 0 |
 
@@ -642,9 +642,12 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 ### Abordage
 
-- Réservé aux pirates : cible sous 50 % de coque, puis 5 secondes de contact, 1,75 seconde pour un brigantin. Une séparation remet le compte à zéro.
-- Le navire capturé rejoint la flotte pirate avec sa coque actuelle et son explorateur. Chaque cargaison est convertie en points.
-- Flotte pirate pleine : les points sont marqués et le navire est sabordé. Les points comptent d'abord : s'ils ouvrent un palier, le navire est gardé.
+- Réservé aux pirates et aux baleiniers de tous les camps : cible sous 50 % de coque, puis 5 secondes de contact, 1,75 seconde pour un brigantin. Une séparation remet le compte à zéro.
+- Un baleinier aborde avec ses baleinières, sans s'approcher. Il les envoie à 30 unités, s'arrête à 20, et elles rament 5 secondes avant le temps de contact. Il lui en faut au moins une en état ; il ne peut pas aborder pendant qu'il dépèce une baleine.
+- Cet abordage échoue si la cible s'éloigne à plus de 40 unités, ou si son joueur tire son tir large du côté des baleinières. L'une d'elles chavire alors : elle se repêche et se répare comme à la chasse. Un tir que le navire fait seul ne les vise pas. Changer d'ordre les rappelle sans perte.
+- Un clic droit d'un baleinier sur un ennemi l'aborde ; avec Ctrl, il l'attaque pour le couler. Dans un groupe, ceux qui ne peuvent pas aborder attaquent. Tous ceux qui voient les deux navires voient les baleinières.
+- Le navire capturé rejoint la flotte de celui qui l'a pris avec sa coque actuelle et son explorateur. Chaque cargaison est convertie en points.
+- Flotte pleine : les points sont marqués et le navire est sabordé. Les points comptent d'abord : s'ils ouvrent un palier, le navire est gardé.
 
 ### Navire amiral et radeau
 

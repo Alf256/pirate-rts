@@ -2,8 +2,8 @@ class_name OrderInput
 extends Node3D
 ## Clic droit : les navires sélectionnés attaquent l'ennemi visé, demandent quoi
 ## charger au port visé, fondent un port sur l'emplacement visé, débarquent
-## leurs soldats à terre, ou se rendent à cet endroit. Un pirate aborde l'ennemi ; avec
-## Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée et décharge son
+## leurs soldats à terre, ou se rendent à cet endroit. Un pirate ou un baleinier aborde
+## l'ennemi ; avec Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée et décharge son
 ## huile au port. Des soldats choisis avec eux prennent les clics à terre.
 
 signal order_given(order: Order)
@@ -75,10 +75,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var enemy_id: int = _closest_under_pointer(camera, click.position, _enemy_positions)
 	if enemy_id != 0:
-		if _is_pirate() and not click.ctrl_pressed:
-			order_given.emit(BoardingSystem.board_order(_selected_ids, enemy_id))
-		else:
-			order_given.emit(AttackSystem.attack_order(_selected_ids, enemy_id))
+		_fight(enemy_id, click.ctrl_pressed)
 		return
 	if _soldiers != null and _soldiers.aims_at_ship(click.position):
 		return
@@ -106,6 +103,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		order_given.emit(SoldiersSystem.land_order(_selected_ids, beach as Vector2))
 	elif _soldiers == null or not _soldiers.aims_at_land(click.position):
 		order_given.emit(MovementSystem.move_order(_selected_ids, point as Vector2))
+
+
+## Ceux qui peuvent aborder abordent, les autres attaquent. `is_sinking` : tous attaquent.
+func _fight(enemy_id: int, is_sinking: bool) -> void:
+	var faction: int = _view.players[_view.player_id].faction
+	var boarders: Array[int] = []
+	var others: Array[int] = []
+	for id: int in _selected_ids:
+		var ship: Ship = _view.ships.get(id)
+		if not is_sinking and ship != null and (
+			BoardingSystem.can_board(_view.balance(), ship, faction)
+		):
+			boarders.append(id)
+		else:
+			others.append(id)
+	if not boarders.is_empty():
+		order_given.emit(BoardingSystem.board_order(boarders, enemy_id))
+	if not others.is_empty():
+		order_given.emit(AttackSystem.attack_order(others, enemy_id))
 
 
 ## Terre où débarquer les soldats de la sélection, ou null.

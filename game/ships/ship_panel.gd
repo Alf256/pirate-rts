@@ -190,6 +190,8 @@ func _describe_boats(ship: Ship) -> PackedStringArray:
 	var lines: PackedStringArray = [
 		"Baleinières %d/%d" % [ship.ready_boats(_balance), _balance.whaleboats]
 	]
+	if ship.boats_out > 0:
+		lines.append("à l'abordage")
 	if not ship.boats_adrift.is_empty():
 		lines.append("une repêchée dans %d s" % ceili(ship.boats_adrift.min()))
 	if ship.broken_boats > 0:
