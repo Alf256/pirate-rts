@@ -1,6 +1,8 @@
 # Sources des images du livre de bord
 
-Les neuf scènes (`plate_*.webp`), une par spécialité, le bureau (`desk_*.webp`), les icônes et le livre fermé sont des rendus faits pour le jeu avec Blender, puis repassés au pinceau et à l'encre par un script. Les voûtes, bannières, pavillons, plans, étagères, vases, épices, tissus, autel, vitrail, canons du rempart, tambour, écus, lingots, table, cabine et tricorne galonné ont été modélisés pour le jeu ; les cachets sont dessinés par un script. Aucun modèle ne vient d'un autre jeu ou d'un film.
+Les neuf scènes (`plate_*.webp`), une par spécialité, sont des planches fournies par Alf, découpées et posées dans le bord déchiré de la page. Les scènes en Blender de la version 6 qu'elles remplacent restent dans l'historique du dépôt.
+
+Le bureau (`desk_*.webp`), les icônes et le livre fermé sont des rendus faits pour le jeu avec Blender, puis repassés au pinceau et à l'encre par un script. Les voûtes, bannières, pavillons, plans, étagères, vases, épices, tissus, autel, vitrail, canons du rempart, tambour, écus, lingots, table, cabine et tricorne galonné ont été modélisés pour le jeu ; les cachets sont dessinés par un script. Aucun modèle ne vient d'un autre jeu ou d'un film.
 
 Les six icônes propres aux pirates (`smugglers_post`, `night_runs`, `hidden_holds`, `point_blank`, `plunder`, `deserters`) et les huit propres aux Français (`royal_shipwrights`, `heavy_guns`, `tall_decks`, `letter_of_marque`, `boarding_hooks`, `prize_share`, `company_ship`, `royal_charter`) sont provisoires, en attendant #313 : un script assemble les icônes et les cachets de ce dossier, et dessine le parchemin et le grappin.
 
