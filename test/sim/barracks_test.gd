@@ -15,7 +15,7 @@ var _state: Match
 
 func before_test() -> void:
 	_balance = Balance.new()
-	_balance.porters_speed = 1000.0  # Leur trajet est testé à part.
+	_balance.cart_speed = 1000.0  # Leur trajet est testé à part.
 	_simulation = Simulation.new(MatchConfig.create(
 		FACTIONS, [Vector2(0, -300), Vector2(600, -300), Vector2(-600, -300)],
 		1000, SeaMap.open_sea(), [Vector2.ZERO, Vector2(600, 0), Vector2(-600, 0)]

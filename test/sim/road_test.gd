@@ -173,7 +173,7 @@ func test_a_workshop_starts_once_loaded_porters_have_arrived() -> void:
 	assert_int(_port.stock_of(Goods.FOOD)).is_equal(18)
 	assert_int(pair.carried).is_equal(Goods.FOOD)
 	assert_float(_port.refining[Goods.RUM]).is_equal(_balance.refining_time[0])
-	var trip: float = RoadSystem.length_of(_road()) / _balance.porters_speed
+	var trip: float = RoadSystem.length_of(_road()) / _balance.cart_speed
 	_simulation.advance(trip)
 	assert_bool(pair.is_delivered).is_true()
 	assert_int(pair.carried).is_equal(Goods.NONE)
@@ -202,7 +202,7 @@ func test_a_ship_and_a_recruit_wait_for_the_porters() -> void:
 	assert_bool(_seen(FRENCH_ID).is_recruiting()).is_true()
 	assert_bool(_seen(PIRATE_ID).is_recruiting()).is_false()
 	var longest: float = _port.roads.map(RoadSystem.length_of).max()
-	_simulation.advance(longest / _balance.porters_speed)
+	_simulation.advance(longest / _balance.cart_speed)
 	assert_float(_port.build_time_left).is_less(_balance.shipyard_build_time[0])
 	assert_int(_state.soldiers.size()).is_equal(1)
 	assert_bool(_port.is_recruiting()).is_false()
@@ -216,11 +216,11 @@ func test_porters_under_fire_run_away_and_come_back_later_with_their_load() -> v
 	_simulation.advance(1.0)
 	assert_bool(pair.is_fleeing()).is_true()
 	_state.soldiers.erase(enemies.id)
-	_simulation.advance(_balance.porters_shelter_time / 2.0)
+	_simulation.advance(_balance.cart_shelter_time / 2.0)
 	assert_int(pair.step).is_equal(Porters.Step.HOME)
 	assert_float(_port.refining[Goods.RUM]).is_equal(_balance.refining_time[0])
 	assert_int(_port.stock_of(Goods.FOOD)).is_equal(18)
-	_simulation.advance(_balance.porters_shelter_time / 2.0)
+	_simulation.advance(_balance.cart_shelter_time / 2.0)
 	assert_int(pair.step).is_equal(Porters.Step.OUT)
 	assert_int(_port.stock_of(Goods.FOOD)).is_equal(18)
 

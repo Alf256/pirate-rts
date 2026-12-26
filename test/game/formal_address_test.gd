@@ -24,7 +24,8 @@ func test_no_text_speaks_to_the_player_as_a_friend() -> void:
 			if line.strip_edges().begins_with("#"):
 				continue
 			for found: RegExMatch in quoted.search_all(line):
-				var text: String = found.get_string(1)
+				# Le « n » d'un retour à la ligne cacherait le mot suivant.
+				var text: String = found.get_string(1).replace("\\n", " ")
 				# Un texte a une espace ou une majuscule ; le reste est un nom du code.
 				if not text.contains(" ") and text == text.to_lower():
 					continue

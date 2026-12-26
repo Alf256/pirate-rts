@@ -94,8 +94,8 @@ func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
 	assert_int(display.node_for(field).state()).is_equal(DepositNode.OPENED)
 
 
-## Au centre d'une exploitation, les plants et la roche cacheraient les colons.
-func test_settlers_work_at_the_edge_of_each_deposit_facing_somewhere() -> void:
+## Au centre d'une exploitation, les plants et la roche cacheraient les ouvriers.
+func test_workers_stand_at_the_edge_of_each_exploitation() -> void:
 	var map := SeaMap.open_sea()
 	var goods_with_deposit: Array = DepositNode.OPENED_MODELS.keys()
 	for index: int in goods_with_deposit.size():
@@ -104,10 +104,11 @@ func test_settlers_work_at_the_edge_of_each_deposit_facing_somewhere() -> void:
 	add_child(display)
 	display.show_deposits(map, func(_point: Vector2) -> float: return 0.0)
 	for deposit: Deposit in map.deposits:
-		var spot: PackedVector2Array = display.work_spot(deposit.position)
-		assert_float(spot[0].distance_to(deposit.position)).is_between(2.5, 7.0)
-		assert_float(spot[1].length()).is_greater(0.5)
-	assert_array(Array(display.work_spot(Vector2(0, 30)))).is_empty()
+		var node: DepositNode = display.node_for(deposit)
+		assert_object(node.workers()).is_null()
+		node.show_workers(Faction.FRENCH, true)
+		var place: Vector2 = MapSpace.to_map(node.workers().global_position)
+		assert_float(place.distance_to(deposit.position)).is_between(2.5, 7.0)
 
 
 func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:

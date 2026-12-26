@@ -40,7 +40,7 @@ func play() -> void:
 		_upgrade(view)
 		if _port_to_upgrade(_view()) == null:
 			_build(_view())
-	_assign_settlers()
+	_open_deposits()
 	for ship: Ship in view.own_ships():
 		if ship.is_protected or ship.founding_site_id != 0:
 			continue
@@ -101,7 +101,7 @@ func _play_merchant(ship: Ship) -> void:
 		_submit(MovementSystem.move_order([ship.id], Vector2(_map.europe_edge_x(), ship.position.y)))
 	elif is_reckless or not _found(ship):
 		var loading: Order = _best_loading(ship)
-		# Rien à exporter tant que tous les colons construisent.
+		# Rien à exporter tant qu'aucune exploitation n'est bâtie.
 		if loading != null:
 			_submit(loading)
 
@@ -164,51 +164,27 @@ func _upgrade(view: PlayerView) -> void:
 			return
 
 
-## Tant que la flotte a de la place, au moins une unité et au plus la moitié récoltent
-## de quoi construire. Les autres travaillent pour l'exportation. Les pirates n'ont rien
-## à exporter : toutes leurs unités construisent.
-func _assign_settlers() -> void:
+## Bâtit les exploitations une à une : d'abord ce qui manque pour la prochaine dépense, puis
+## ce qui s'exporte. Elles travaillent ensuite seules, et les colons retournent au bois.
+func _open_deposits() -> void:
 	var view: PlayerView = _view()
-	var lacking: Dictionary[int, int] = {}
-	if view.has_fleet_room() or _port_to_upgrade(view) != null:
-		lacking = _missing()
 	# Un seul nouveau chantier à la fois : le même bois ne paie pas deux fois.
-	var can_open: bool = Cost.missing(view.own_ports(), _balance.opening_cost).is_empty()
-	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
-	var units: Array = view.settlers.values().filter(
-		func(unit: Settlers) -> bool: return unit.owner_id == _player_id
-	)
-	var most_builders: int = maxi(units.size() / 2, 1) if is_merchant else units.size()
-	var builders: int = 0
-	for unit: Settlers in units:
-		if unit.is_building():
-			continue
-		var harvestable: Array[int] = view.ports[unit.port_id].harvestable
-		var wanted: Array[int] = harvestable.filter(Goods.is_exportable)
-		if builders < most_builders and not is_reckless:
-			var needed: Array[int] = harvestable.filter(
-				func(goods: int) -> bool: return lacking.has(goods)
-			)
-			# Le bois d'abord : il en faut le plus.
-			needed.reverse()
-			if not needed.is_empty():
-				wanted = needed
-				builders += 1
-		if wanted.is_empty() or unit.goods in wanted:
-			continue
-		var goods: int = wanted[0]
-		if OpeningSystem.is_wild(view.ports[unit.port_id], goods):
-			if not can_open:
-				goods = Goods.WOOD
-			can_open = false
-		if unit.goods != goods and goods in harvestable:
-			var is_needed: bool = OpeningSystem.is_needed(
-				view.ports[unit.port_id], view.settlers_of(unit.port_id), goods
-			)
-			_submit(
-				OpeningSystem.open_order(unit.id, goods) if is_needed
-				else HarvestSystem.assign_order(unit.id, goods)
-			)
+	if not Cost.missing(view.own_ports(), _balance.opening_cost).is_empty():
+		return
+	var lacking: Dictionary[int, int] = {} if is_reckless else _missing()
+	for port: Port in view.own_ports():
+		var units: Array[Settlers] = view.settlers_of(port.id)
+		var wild: Array[int] = port.harvestable.filter(
+			func(goods: int) -> bool: return OpeningSystem.is_needed(port, units, goods)
+		)
+		var needed: Array[int] = wild.filter(
+			func(goods: int) -> bool: return lacking.has(goods)
+		)
+		var wanted: Array[int] = needed + wild.filter(Goods.is_exportable)
+		for unit: Settlers in units:
+			if not wanted.is_empty() and not unit.is_building():
+				_submit(OpeningSystem.open_order(unit.id, wanted[0]))
+				return
 
 
 ## Ce qui manque pour la prochaine dépense : un port à améliorer, sinon un navire.
@@ -270,10 +246,9 @@ func _wait_for(view: PlayerView, port: Port, goods: int) -> float:
 		missing += int(other.loading_port_id == port.id and other.loading_goods == goods)
 	if missing <= 0:
 		return 0.0
-	for unit: Settlers in view.settlers_of(port.id):
-		if unit.goods == goods:
-			return unit.time_left + (missing - 1) * _balance.harvest_time_at(unit.level)
-	return INF
+	if goods not in port.opened:
+		return INF
+	return missing * _balance.harvest_time
 
 
 ## L'ennemi visible le plus proche, hors de portée des ports qui le défendent.

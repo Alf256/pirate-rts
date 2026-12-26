@@ -64,7 +64,7 @@ const EFFECTS: Dictionary[int, String] = {
 	Skill.SPYGLASS: "Navires voient %d %% plus loin",
 	Skill.GOOD_HARVESTS: "Récolte %d %% plus rapide",
 	Skill.FULL_STORES: "%d place de plus par ressource",
-	Skill.GOOD_ROADS: "Porteurs %d %% plus rapides",
+	Skill.GOOD_ROADS: "Charrettes %d %% plus rapides",
 	Skill.WORKSHOPS: "Recettes %d %% plus rapides",
 	Skill.TRADE: "Commandes %d %% plus fréquentes",
 	Skill.FOREMEN: "Chantiers %d %% plus rapides",

@@ -1,0 +1,55 @@
+class_name FarmCart
+extends Cart
+## Charrette d'une exploitation : elle attend que ses ouvriers la chargent, porte la
+## cargaison au dépôt et revient à vide. `ExploitationSystem` la fait travailler.
+
+enum Step { LOAD, OUT, BACK }
+
+## Ressource de l'exploitation.
+var goods: int = Goods.NONE
+var step: Step = Step.LOAD
+## Faux s'il n'y a pas de chemin à pied : la cargaison arrive alors sans charrette.
+var has_road: bool = false
+## Vrai pendant que les ouvriers travaillent, et secondes avant la fin. Seul le
+## propriétaire connaît le temps.
+var is_loading: bool = false
+var time_left: float = 0.0
+
+
+func is_outside() -> bool:
+	return has_road and step != Step.LOAD
+
+
+## Chargée devant un dépôt plein.
+func is_waiting() -> bool:
+	return step == Step.OUT and walked == 0.0
+
+
+## Elle retourne à l'exploitation avec ce qu'elle porte.
+func flee(time: float) -> void:
+	super(time)
+	step = Step.BACK
+
+
+func to_dict(for_owner: bool) -> Dictionary:
+	var data: Dictionary = _public_data(for_owner)
+	data["goods"] = goods
+	data["step"] = step
+	data["has_road"] = has_road
+	data["is_loading"] = is_loading
+	if for_owner:
+		data["time_left"] = time_left
+		data["walked"] = walked
+	return data
+
+
+static func from_dict(data: Dictionary) -> FarmCart:
+	var cart := FarmCart.new()
+	cart._read(data)
+	cart.goods = data["goods"]
+	cart.step = data["step"]
+	cart.has_road = data["has_road"]
+	cart.is_loading = data["is_loading"]
+	cart.time_left = data.get("time_left", 0.0)
+	cart.walked = data.get("walked", 1.0)
+	return cart

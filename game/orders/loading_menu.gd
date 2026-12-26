@@ -93,10 +93,11 @@ static func takes_wood(view: PlayerView, ship_ids: Array[int]) -> bool:
 func _describe(port: Port, goods: int) -> String:
 	if port.stock_of(goods) > 0:
 		return "%d en stock" % port.stock_of(goods)
-	for unit: Settlers in _view.settlers_of(port.id):
-		if goods in [unit.goods, unit.trip_goods]:
-			return "attendre la prochaine"
-	return "aucun colon n'en récolte"
+	if goods == Goods.WOOD and not _view.settlers_of(port.id).is_empty():
+		return "attendre la prochaine"
+	if _view.farm_cart_for(port, goods) != null:
+		return "attendre la charrette"
+	return "aucune exploitation"
 
 
 func _choose(goods: int) -> void:
