@@ -179,9 +179,11 @@ export function presidio(b, style) {
   });
   barrel(b, 2.55, Y, 1.75);
   barrel(b, 2.6, Y, 1.35);
-  crate(b, 2.55, Y, -1.7, 0.42, 0.3);
-  cannonballs(b, 2.5, Y, -1.15);
-  b.mark('stand_guard', SHIFT + WALLS.x - 0.24, GROUND + WALLS.height + 0.02, 1.28, 0);
-  b.mark('stand_guard', 2.5, Y, 0.62, 0);
-  b.route('guard', [[-1.5, Y + 0.02, 0.1], [0.9, Y + 0.02, 0], [1.45, Y + 0.02, 0.7]]);
+  crate(b, 2.58, Y, -2, 0.42, 0.3);
+  cannonballs(b, 2.5, Y, -1.58);
+  b.mark('stand_guard', SHIFT + WALLS.x - 0.26, GROUND + WALLS.height + 0.02, 1.22, 0);
+  // Devant la porte, la garde se tient sur la bordure du quai, plus haute que la cour.
+  const kerb = GROUND + 0.11;
+  b.route('guard', [[2.72, kerb, -0.15], [2.72, kerb, 1]]);
+  for (const z of [-0.6, -1.1]) b.mark('stand_pikeman', 2.72, kerb, z, 0);
 }

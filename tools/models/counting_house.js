@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { worker } from './benches.js';
 import { doorAt, onWalls, windowAt } from './houses.js';
 import { crane, GROUND } from './ports.js';
 import {
@@ -157,6 +158,8 @@ export function countingHouse(b, style, { x, z, plan: { w, d } }) {
   cargo(b);
   sacks(b, 0.35, Y, -1.62, 0.5);
   shrub(b, -2.3, GROUND, 1.72, 0.45, 6, true);
-  b.mark('stand_merchant', x + d / 2 + 0.28, Y, z - 0.18);
+  b.mark('stand_merchant', x + d / 2 + 0.185, Y, z - 0.4);
+  worker(b, 'clerk', 1.75, -0.25, -TOWARDS_SEA);
   b.route('docker', [[1.05, Y, -0.45], [1.25, Y, 0.35], [1.15, Y, 1]]);
+  b.route('cooper', [[0.5, Y, -0.75], [0.5, Y, 0.5]]);
 }

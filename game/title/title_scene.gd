@@ -113,9 +113,9 @@ func _found_town(map: SeaMap) -> void:
 	for building: int in HOUSES:
 		for spot: Vector2 in _spots_around(place, balance.building_range):
 			if BuildingGround.rejection_for(balance, map, felled, place, taken, building, spot).is_empty():
-				port.add_building(
-					building, spot, PortDisplay.building_yaw(map, place, building, spot)
-				)
+				# On les voit du large : leur façade regarde l'eau.
+				var shore: Vector2 = spot if building == Building.SHIPYARD else place
+				port.add_building(building, spot, MapSpace.to_yaw(map.seaward(shore).angle()))
 				taken.append(spot)
 				break
 	for spot: Vector2 in taken:
