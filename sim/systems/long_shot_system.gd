@@ -106,6 +106,7 @@ func _fly(state: Match, shot: LongShot, delta: float) -> void:
 	var target: Ship = _first_on_path(state, shot, travel)
 	if target != null:
 		target.take_shot(state.balance, shot.damage, shot.ship_id)
+		ConvoySystem.provoke(state, target, shot.owner_id)
 		_land(state, shot, target.position, target)
 		return
 	shot.position += shot.direction * travel
@@ -138,8 +139,6 @@ func _land(state: Match, shot: LongShot, place: Vector2, target: Ship) -> void:
 	if target != null:
 		involved.append(target.owner_id)
 	var audience: Array[int] = FogOfWar.witnesses(state, [place], involved)
-	# Sans destinataire, `emit_event` préviendrait tout le monde.
-	if not audience.is_empty():
-		state.emit_event(MatchEvent.create(LANDED, {
-			"position": place, "hit": target != null, "target_id": target.id if target != null else 0,
-		}), audience)
+	state.emit_event(MatchEvent.create(LANDED, {
+		"position": place, "hit": target != null, "target_id": target.id if target != null else 0,
+	}), audience)

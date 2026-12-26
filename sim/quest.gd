@@ -12,6 +12,8 @@ var count: int
 var level: int = 1
 var progress: int = 0
 var is_accepted: bool = false
+## Route que suivent les navires d'une quête maritime en cours, sinon vide.
+var route: PackedVector2Array = []
 
 
 func is_done() -> bool:
@@ -21,7 +23,7 @@ func is_done() -> bool:
 func to_dict() -> Dictionary:
 	return {
 		"id": id, "kind_id": kind_id, "port_id": port_id, "count": count, "level": level,
-		"progress": progress, "is_accepted": is_accepted,
+		"progress": progress, "is_accepted": is_accepted, "route": route,
 	}
 
 
@@ -34,4 +36,5 @@ static func from_dict(data: Dictionary) -> Quest:
 	quest.level = data["level"]
 	quest.progress = data["progress"]
 	quest.is_accepted = data["is_accepted"]
+	quest.route = data["route"]
 	return quest

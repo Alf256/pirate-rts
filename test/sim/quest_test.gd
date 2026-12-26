@@ -18,6 +18,8 @@ func before_test() -> void:
 	_balance = Balance.new()
 	_balance.storm_count = 0
 	_balance.quest_first_wait = WAIT
+	# Les quêtes maritimes ont leur propre test.
+	_balance.sea_quest_first_wait = INF
 	_balance.quest_wait = WAIT * 2.0
 	_balance.quest_wait_spread = 0.0
 	_simulation = Simulation.new(MatchConfig.create(

@@ -11,6 +11,7 @@ const DECLINE: StringName = &"decline_quest"
 ## Envoyés au joueur concerné.
 const OFFERED: StringName = &"quest_offered"
 const COMPLETED: StringName = &"quest_completed"
+const FAILED: StringName = &"quest_failed"
 
 
 static func accept_order(quest_id: int) -> Order:
@@ -39,9 +40,18 @@ static func advance(
 			quest.progress += 1
 
 
+## Le but n'est plus possible : la quête part, et une autre viendra.
+static func fail(state: Match, player: Player, quest: Quest) -> void:
+	_close(state, player, quest)
+	state.emit_event(MatchEvent.create(FAILED, quest.to_dict()), [player.id])
+
+
 func setup(state: Match, _config: MatchConfig) -> void:
 	for player: Player in state.players.values():
-		player.quest_wait = state.balance.quest_first_wait
+		player.quest_waits = {
+			QuestKind.Origin.COLONY: state.balance.quest_first_wait,
+			QuestKind.Origin.SEA: state.balance.sea_quest_first_wait,
+		}
 
 
 func order_types() -> Array[StringName]:
@@ -59,6 +69,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var quest: Quest = _find(state, player_id, order)
 	if order.type == ACCEPT:
 		quest.is_accepted = true
+		ConvoySystem.send(state, quest, player_id)
 	else:
 		_close(state, state.players[player_id], quest)
 
@@ -71,10 +82,11 @@ func tick(state: Match, delta: float) -> void:
 			continue
 		for quest: Quest in player.quests.duplicate():
 			_follow(state, player, quest, ports)
-		if not player.has_quest_from(QuestKind.Origin.COLONY, state.balance):
-			player.quest_wait -= delta
-			if player.quest_wait <= 0.0:
-				_offer_colony_quest(state, player, ports)
+		for origin: QuestKind.Origin in player.quest_waits:
+			if not player.has_quest_from(origin, state.balance):
+				player.quest_waits[origin] -= delta
+				if player.quest_waits[origin] <= 0.0:
+					_offer_from(state, player, ports, origin)
 
 
 func _find(state: Match, player_id: int, order: Order) -> Quest:
@@ -116,18 +128,21 @@ func _reward(state: Match, player: Player, quest: Quest, kind: QuestKind) -> voi
 	state.emit_event(MatchEvent.create(COMPLETED, quest.to_dict()), [player.id])
 
 
-## La prochaine quête de la colonie se fait attendre.
-func _close(state: Match, player: Player, quest: Quest) -> void:
+## La prochaine quête de la même origine se fait attendre.
+static func _close(state: Match, player: Player, quest: Quest) -> void:
 	player.quests.erase(quest)
-	if state.balance.quest_kind(quest.kind_id).origin == QuestKind.Origin.COLONY:
-		var spread: float = state.balance.quest_wait_spread
-		player.quest_wait = state.balance.quest_wait + randf_range(-spread, spread)
+	var spread: float = state.balance.quest_wait_spread
+	player.quest_waits[state.balance.quest_kind(quest.kind_id).origin] = (
+		state.balance.quest_wait + randf_range(-spread, spread)
+	)
 
 
-func _offer_colony_quest(state: Match, player: Player, ports: Array[Port]) -> void:
+func _offer_from(
+	state: Match, player: Player, ports: Array[Port], origin: QuestKind.Origin
+) -> void:
 	var choices: Array[Quest] = []
 	for kind: QuestKind in state.balance.quests:
-		if kind.origin == QuestKind.Origin.COLONY and player.faction in kind.factions:
+		if kind.origin == origin and player.faction in kind.factions:
 			var quest: Quest = kind.quest_after(
 				player.quests_done.get(kind.id, 0), state.balance.soldiers_highest_level()
 			)

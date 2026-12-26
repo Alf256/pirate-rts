@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/quests/sea_route.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="ink"]
+render_priority = -55
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+disable_receive_shadows = true
+disable_fog = true
+albedo_color = Color(0.2, 0.1, 0.06, 0.8)
+
+[node name="SeaRoute" type="MeshInstance3D"]
+material_override = SubResource("ink")
+cast_shadow = 0
+script = ExtResource("1")

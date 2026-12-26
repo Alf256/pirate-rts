@@ -27,6 +27,8 @@ var wind := Wind.new()
 var barrels: Dictionary[int, PowderBarrel] = {}
 ## Épaves des navires amiraux, par identifiant de leur propriétaire.
 var wrecks: Dictionary[int, Wreck] = {}
+## Navires sans joueur des quêtes maritimes.
+var convoys: Dictionary[int, Convoy] = {}
 var whales: Dictionary[int, Whale] = {}
 ## Baleines à naître, et dans combien de secondes.
 var whales_due: PackedFloat32Array = []
@@ -79,14 +81,19 @@ func add_ship(
 	var ship := Ship.new()
 	ship.id = new_id()
 	ship.owner_id = owner_id
-	ship.ship_name = ShipNames.pick(players[owner_id].faction, _ship_names())
+	ship.ship_name = ShipNames.pick(faction_of(owner_id), _ship_names())
 	ship.position = position
 	ship.heading = heading
-	ship.type = ShipType.of_faction(players[owner_id].faction)
+	ship.type = ShipType.of_faction(faction_of(owner_id))
 	ship.ship_class = ship_class
 	ship.hull = balance.max_hull_of(ship)
 	ships[ship.id] = ship
 	return ship
+
+
+## Un navire peut n'avoir aucun joueur : voir `Neutral`.
+func faction_of(owner_id: int) -> int:
+	return Neutral.faction_of(owner_id, players)
 
 
 func _ship_names() -> Array[String]:
@@ -281,10 +288,10 @@ func add_score(player_id: int, points: int) -> void:
 
 
 ## Sans destinataire précisé, tous les joueurs reçoivent l'événement. S'il révèle
-## la position d'un navire, les destinataires viennent de FogOfWar.witnesses.
-func emit_event(event: MatchEvent, audience: Array[int] = []) -> void:
-	var recipients: Array[int] = audience if not audience.is_empty() else players.keys()
-	for player_id: int in recipients:
+## la position d'un navire, les destinataires viennent de FogOfWar.witnesses : une liste
+## vide veut dire que personne ne l'a vu.
+func emit_event(event: MatchEvent, audience: Array[int] = players.keys()) -> void:
+	for player_id: int in audience:
 		_events[player_id].append(event)
 
 

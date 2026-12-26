@@ -81,6 +81,10 @@ var is_trader: bool = false
 ## quai. Connus de l'hôte seul.
 var trade_port_id: int = 0
 var quay_time_left: float = 0.0
+## Groupe d'un navire sans joueur, ou 0, et dernier joueur qui l'a touché. Connus de
+## l'hôte seul.
+var convoy_id: int = 0
+var last_foe_id: int = 0
 ## Avancement de la reconstruction du radeau, de 0 à 1, et vrai si elle est payée.
 ## Connus du propriétaire seul.
 var rebuild_progress: float = 0.0

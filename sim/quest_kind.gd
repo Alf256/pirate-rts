@@ -7,7 +7,9 @@ extends RefCounted
 enum Origin { COLONY, SEA }
 ## PRODUCE : fabriquer `count` cargaisons de `goods`. MUSTER : avoir `count` unités de
 ## soldats ordinaires, celles déjà formées comprises. WHALE : prendre `count` baleines.
-enum Goal { PRODUCE, MUSTER, WHALE }
+## INTERCEPT : couler ou aborder `count` navires d'un convoi. ESCORT : voir un galion
+## arriver au port. EXPORT : exporter `count` cargaisons de `goods`.
+enum Goal { PRODUCE, MUSTER, WHALE, INTERCEPT, ESCORT, EXPORT }
 
 var id: StringName
 var origin: Origin = Origin.COLONY
@@ -20,7 +22,8 @@ var goal: Goal
 var goods: int = Goods.NONE
 var count: int = 1
 ## Ce que le but gagne à chaque retour : autant de plus à faire ou, pour MUSTER, autant de
-## niveaux de plus. 0 si elle ne revient pas.
+## niveaux de plus. 0 : une quête de la colonie ne revient pas, une quête maritime revient
+## telle quelle.
 var growth: int = 0
 var skill_points: int = 0
 var reward: Dictionary[int, int] = {}
@@ -29,7 +32,7 @@ var reward: Dictionary[int, int] = {}
 static func create(
 	p_id: StringName, p_factions: Array[int], p_title: String, p_story: String, p_goal: Goal,
 	p_count: int, p_growth: int, p_skill_points: int, p_reward: Dictionary[int, int],
-	p_goods: int = Goods.NONE
+	p_goods: int = Goods.NONE, p_origin: Origin = Origin.COLONY
 ) -> QuestKind:
 	var kind := QuestKind.new()
 	kind.id = p_id
@@ -42,12 +45,13 @@ static func create(
 	kind.skill_points = p_skill_points
 	kind.reward = p_reward
 	kind.goods = p_goods
+	kind.origin = p_origin
 	return kind
 
 
 ## La quête pour un joueur qui l'a déjà finie `times` fois, ou null si elle ne revient plus.
 func quest_after(times: int, highest_level: int) -> Quest:
-	if times > 0 and growth == 0:
+	if times > 0 and growth == 0 and origin == Origin.COLONY:
 		return null
 	var quest := Quest.new()
 	quest.kind_id = id
