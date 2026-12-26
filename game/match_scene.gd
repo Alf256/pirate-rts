@@ -63,7 +63,7 @@ func _ready() -> void:
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
-	_settlers.setup(_map_display.ground_height, _deposits.work_spot)
+	_settlers.setup(_map_display.ground_height)
 	_roads.setup(_map_display.ground_height)
 	_soldiers.setup(_map_display.ground_height)
 	_barrels.setup(_map_display.ground_height)

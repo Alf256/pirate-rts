@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Les gisements sont sauvages : les colons bâtissent une exploitation avant de récolter.
+## Les gisements sont sauvages : les colons bâtissent une exploitation, qui travaille ensuite
+## seule.
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
@@ -39,7 +40,7 @@ func test_no_deposit_of_the_real_map_is_ready() -> void:
 		)
 
 
-func test_settlers_build_the_field_then_harvest_it() -> void:
+func test_settlers_build_the_field_then_it_works_alone() -> void:
 	assert_str(_open(FRENCH_ID, Goods.FOOD)).is_empty()
 	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(
 		_balance.starting_wood - _balance.opening_cost[Goods.WOOD]
@@ -51,23 +52,12 @@ func test_settlers_build_the_field_then_harvest_it() -> void:
 	assert_int(_unit(FRENCH_ID).work_goods).is_equal(Goods.NONE)
 	assert_array(_port(FRENCH_ID).opened).is_empty()
 	_simulation.advance(4.0)
-	assert_int(_unit(FRENCH_ID).work_goods).is_equal(Goods.FOOD)
 	assert_array(_port(FRENCH_ID).opened).contains_exactly([Goods.FOOD])
-	assert_int(_unit(FRENCH_ID).trip_goods).is_equal(Goods.FOOD)
+	# Eux retournent au bois.
+	assert_int(_unit(FRENCH_ID).trip_goods).is_equal(Goods.WOOD)
 	_simulation.advance(_balance.harvest_time)
 	assert_int(_port(FRENCH_ID).stock_of(Goods.FOOD)).is_equal(1)
-	# L'exploitation sert ensuite pour toujours, sans payer de nouveau.
-	_assign(FRENCH_ID, Goods.WOOD)
-	assert_str(_assign(FRENCH_ID, Goods.FOOD)).is_empty()
-	assert_bool(_unit(FRENCH_ID).is_opening).is_false()
-
-
-## Demande d'Alf : on choisit l'exploitation dans le menu du port, comme un bâtiment.
-func test_sending_settlers_to_a_wild_deposit_spends_nothing_and_says_what_to_build() -> void:
-	assert_str(_assign(FRENCH_ID, Goods.GOLD)).contains("mine").contains("menu du port")
-	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(_balance.starting_wood)
-	assert_int(_unit(FRENCH_ID).goods).is_equal(Goods.WOOD)
-	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
+	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_greater(0)
 
 
 func test_only_a_wild_deposit_in_reach_can_be_opened() -> void:
@@ -99,19 +89,6 @@ func test_wood_from_the_trees_always_allows_another_one() -> void:
 	_state_port(FRENCH_ID).stockpile.clear()
 	_simulation.advance(_balance.harvest_time * 2.0)
 	assert_str(_open(FRENCH_ID, Goods.GOLD)).is_empty()
-
-
-func test_a_second_unit_waits_for_the_same_building_site_without_paying() -> void:
-	var second: Settlers = _simulation._state.add_settlers(_state_port(FRENCH_ID))
-	assert_int(second.goods).is_equal(Goods.WOOD)
-	_open(FRENCH_ID, Goods.FOOD)
-	assert_str(
-		_simulation.submit(FRENCH_ID, HarvestSystem.assign_order(second.id, Goods.FOOD))
-	).is_empty()
-	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(0)
-	assert_bool(second.is_building()).is_false()
-	_simulation.advance(_walk(FIELD) + _balance.opening_time + 2.0)
-	assert_int(second.trip_goods).is_equal(Goods.FOOD)
 
 
 func test_settlers_at_work_do_not_start_another_site() -> void:
@@ -156,12 +133,6 @@ func _walk(place: Vector2) -> float:
 
 func _open(player_id: int, goods: int) -> String:
 	return _simulation.submit(player_id, OpeningSystem.open_order(_unit(player_id).id, goods))
-
-
-func _assign(player_id: int, goods: int) -> String:
-	return _simulation.submit(
-		player_id, HarvestSystem.assign_order(_unit(player_id).id, goods)
-	)
 
 
 func _port(player_id: int) -> Port:

@@ -154,7 +154,7 @@ func test_a_trial_match_refines_three_times_faster() -> void:
 
 func _create(balance: Balance) -> void:
 	_balance = balance
-	_balance.porters_speed = 1000.0
+	_balance.cart_speed = 1000.0
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(-600, 0), Vector2(600, 900)],
 		1000, SeaMap.open_sea(), [Vector2.ZERO, Vector2(1000, 0)]

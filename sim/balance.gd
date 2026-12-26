@@ -60,7 +60,7 @@ var skill_effects: Dictionary[int, Dictionary] = {
 	Skill.HANDLING: {&"ability_reload": 0.5},
 	Skill.SPYGLASS: {&"ship_vision": 1.3},
 	Skill.GOOD_HARVESTS: {&"harvest_speed": 1.15},
-	Skill.GOOD_ROADS: {&"porters_speed": 1.4},
+	Skill.GOOD_ROADS: {&"cart_speed": 1.4},
 	Skill.WORKSHOPS: {&"refining_speed": 1.25},
 	Skill.TRADE: {&"commission_delay": 0.5},
 	Skill.FOREMEN: {&"work_speed": 1.3},
@@ -151,10 +151,10 @@ var boarding_points: int = 50
 var stolen_cargo_points: int = 50
 
 # Ports
-## Trajet complet des colons : aller, récolte et retour.
+## Une cargaison d'une exploitation : le travail, l'aller et le retour de la charrette.
 var harvest_time: float = 240.0
-var settlers_level_experience: Array[int] = [3, 8]  # Repère
-var harvest_speed_per_level: float = 0.15  # Repère : part de vitesse gagnée à chaque niveau
+## Temps de travail le plus court, si la route est très longue.
+var shortest_loading_time: float = 10.0  # Repère
 var settlers_speed: float = 3.0  # Repère : 30 secondes jusqu'au gisement le plus lointain
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
@@ -621,9 +621,9 @@ var settlers_per_unit: int = 4
 var settlers_flee_speed: float = 6.0  # Repère
 var settlers_shelter_time: float = 20.0  # Repère
 var settlers_return_time: float = 120.0  # Repère
-## Porteurs d'une route : vitesse, et temps avant qu'ils reviennent après une attaque.
-var porters_speed: float = 2.0  # Repère
-var porters_shelter_time: float = 60.0
+## Charrettes : vitesse, et temps avant qu'elles reviennent après une attaque.
+var cart_speed: float = 2.0  # Repère
+var cart_shelter_time: float = 60.0
 ## Une nouvelle alerte seulement après ce temps, ou à cette distance de la dernière.
 var alert_delay: float = 20.0  # Repère
 var alert_distance: float = 60.0  # Repère
@@ -690,7 +690,7 @@ static func trial() -> Balance:
 	balance.opening_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
-	balance.porters_shelter_time /= TRIAL_SPEED
+	balance.cart_shelter_time /= TRIAL_SPEED
 	balance.commission_delay /= TRIAL_SPEED
 	balance.trader_quay_time /= TRIAL_SPEED
 	balance.quest_first_wait /= TRIAL_SPEED
@@ -718,12 +718,18 @@ static func _cost(goods: Dictionary[int, int]) -> Dictionary[int, int]:
 	return goods
 
 
-func harvest_time_at(settlers_level: int) -> float:
-	return harvest_time / _speed_at(settlers_level)
+func cart_speed_of(player_id: int) -> float:
+	return cart_speed * skill_factor(player_id, &"cart_speed")
 
 
-func felling_time_at(settlers_level: int) -> float:
-	return felling_time / _speed_at(settlers_level)
+## Travail d'une cargaison au bout d'une route de cette longueur. Une route plus longue
+## laisse moins de temps sur place : la durée totale est la même. Une charrette plus
+## rapide que l'ordinaire fait donc gagner du temps.
+func loading_time_of(port: Port, goods: int, road_length: float) -> float:
+	return maxf(
+		harvest_time / port.harvest_speed(self, goods) - 2.0 * road_length / cart_speed,
+		shortest_loading_time
+	)
 
 
 ## Niveau atteint, à partir de 1, avec un seuil par niveau suivant.
@@ -1064,8 +1070,3 @@ func tier_for(score: int) -> Tier:
 		if score >= tier.score:
 			reached = tier
 	return reached
-
-
-## Part de vitesse gagnée avec l'expérience.
-func _speed_at(settlers_level: int) -> float:
-	return 1.0 + harvest_speed_per_level * (settlers_level - 1)

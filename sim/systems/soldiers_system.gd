@@ -11,7 +11,7 @@ const MOVE: StringName = &"move_soldiers"
 const EMBARK: StringName = &"embark_soldiers"
 const LAND: StringName = &"land_soldiers"
 
-const RECRUITING: String = "Des porteurs apportent déjà l'équipement d'une recrue"
+const RECRUITING: String = "Une charrette apporte déjà l'équipement d'une recrue"
 
 ## Autour d'un point visé, là où l'on cherche une place où marcher.
 const AIM_REACH: float = 20.0

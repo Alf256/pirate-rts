@@ -62,14 +62,9 @@ static func places_around(port: Vector2, reach: float) -> PackedVector2Array:
 	return places
 
 
-## Bâtit toutes les exploitations et y envoie les colons, pour tester la suite.
+## Bâtit toutes les exploitations, pour tester la suite.
 static func open_everything(simulation: Simulation) -> void:
 	for port: Port in simulation._state.ports.values():
 		port.opened = port.harvestable.filter(
 			func(goods: int) -> bool: return goods != Goods.WOOD
 		)
-	for unit: Settlers in simulation._state.settlers.values():
-		var harvestable: Array[int] = simulation._state.ports[unit.port_id].harvestable
-		if not harvestable.is_empty() and unit.goods != harvestable[0]:
-			unit.goods = harvestable[0]
-			unit.turn_back()

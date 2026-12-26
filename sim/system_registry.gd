@@ -19,6 +19,8 @@ static func create_all() -> Array[GameSystem]:
 		OpeningSystem.new(),
 		HarvestSystem.new(),
 		RoadSystem.new(),
+		# Après les routes, que les charrettes suivent.
+		ExploitationSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
 		AbilitySystem.new(),

@@ -52,7 +52,7 @@ Un officier, un marin, un soldat et un porteur par civilisation, et un équipage
 ## Comment se déroule une partie
 
 1. **Départ.** Chaque joueur a un port, un navire et un explorateur.
-2. **Production.** Les colons de chaque port rapportent une cargaison toutes les 4 minutes depuis le gisement choisi : or, épices, fourrures, nourriture ou pierre. Le port de départ en a déjà une. Le bois vient des arbres qu'ils abattent, là où le joueur veut dégager la place d'un bâtiment.
+2. **Production.** Les colons bâtissent des exploitations sur les gisements proches du port : or, épices, fourrures, nourriture ou pierre. Chacune travaille ensuite seule et envoie une charrette toutes les 4 minutes. Le bois vient des arbres que les colons abattent, là où le joueur veut dégager la place d'un bâtiment.
 3. **Export.** Un navire charge de l'or, des épices ou des fourrures et part vers l'Europe, située au bord de la carte. Les points sont marqués à la sortie de la carte.
 4. **Retour.** Le navire revient après 60 secondes, à l'endroit choisi par le joueur, avec un nouvel explorateur à bord.
 5. **Expansion.** L'explorateur fonde un nouveau port, qui produit à son tour et construit des navires.

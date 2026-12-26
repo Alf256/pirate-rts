@@ -19,6 +19,7 @@ var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
 var porters: Dictionary[int, Porters] = {}
+var farm_carts: Dictionary[int, FarmCart] = {}
 ## Unités de soldats, à terre et en mer.
 var soldiers: Dictionary[int, Soldiers] = {}
 var storms: Dictionary[int, Storm] = {}
@@ -180,9 +181,7 @@ func _find_harvestable(port: Port) -> void:
 	port.harvestable.sort()
 
 
-## Sans consigne, ils récoltent la première ressource exploitée que personne ne
-## récolte encore : ce qui s'exporte passe avant le bois. Au départ, tout est
-## sauvage, sauf les arbres.
+## Sans consigne, ils abattent les arbres : les exploitations travaillent seules.
 func add_settlers(port: Port) -> Settlers:
 	var unit := Settlers.new()
 	unit.id = new_id()
@@ -190,15 +189,8 @@ func add_settlers(port: Port) -> Settlers:
 	unit.port_id = port.id
 	unit.position = port.position
 	unit.aim = port.position
-	var harvested: Array = settlers_of(port).map(func(other: Settlers) -> int: return other.goods)
-	var ready: Array[int] = port.harvestable.filter(
-		func(goods: int) -> bool: return not OpeningSystem.is_wild(port, goods)
-	)
-	for goods: int in ready:
-		if unit.goods == Goods.NONE and goods not in harvested:
-			unit.goods = goods
-	if unit.goods == Goods.NONE and not ready.is_empty():
-		unit.goods = ready[0]
+	if Goods.WOOD in port.harvestable:
+		unit.goods = Goods.WOOD
 	settlers[unit.id] = unit
 	return unit
 
@@ -214,6 +206,25 @@ func porters_for(port: Port, building: int) -> Porters:
 	for pair: Porters in porters.values():
 		if pair.port_id == port.id and pair.building == building:
 			return pair
+	return null
+
+
+## Toutes les charrettes : celles des bâtiments, puis celles des exploitations.
+func carts() -> Array[Cart]:
+	var all: Array[Cart] = []
+	all.assign(porters.values() + farm_carts.values())
+	return all
+
+
+func cart(id: int) -> Cart:
+	return porters[id] if porters.has(id) else farm_carts[id]
+
+
+## Charrette de cette exploitation du port, ou null.
+func farm_cart_for(port: Port, goods: int) -> FarmCart:
+	for cart: FarmCart in farm_carts.values():
+		if cart.port_id == port.id and cart.goods == goods:
+			return cart
 	return null
 
 

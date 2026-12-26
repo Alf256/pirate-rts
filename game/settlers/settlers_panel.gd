@@ -1,9 +1,8 @@
 class_name SettlersPanel
 extends VBoxContainer
-## Colons du port sélectionné : une ligne par unité, avec un bouton par ressource
-## à portée. Le nom d'une unité la choisit, pour bâtir, récolter ou abattre des arbres.
+## Colons du port sélectionné : une ligne par unité. Son nom la choisit, pour bâtir ou
+## abattre des arbres.
 
-signal order_given(order: Order)
 ## Unité choisie, ou 0 si aucun port n'est sélectionné.
 signal chosen_changed(settlers_id: int)
 ## Unité qui bâtira, ou 0 si toutes sont prises.
@@ -60,16 +59,11 @@ func _refresh() -> void:
 		if not _rows.has(unit.id):
 			var row: SettlersRow = ROW_SCENE.instantiate()
 			add_child(row)
-			row.chosen.connect(_assign.bind(unit.id))
 			row.picked.connect(choose.bind(unit.id))
 			_rows[unit.id] = row
 		var port: Port = _view.ports[_port_id]
-		_rows[unit.id].show_settlers(
-			unit, port, _has_room_for(unit, units), port.harvestable.filter(
-				func(goods: int) -> bool: return OpeningSystem.is_needed(port, units, goods)
-			)
-		)
-		_rows[unit.id].show_name(units.find(unit) + 1, unit, unit.id == _chosen_id or unit.id in _group)
+		_rows[unit.id].show_settlers(unit, port, _has_room_for(unit, units))
+		_rows[unit.id].show_name(units.find(unit) + 1, unit.id == _chosen_id or unit.id in _group)
 
 
 ## Vrai si le stock garde une place pour la cargaison de cette unité, une fois rentrées
@@ -122,7 +116,3 @@ func _choose(units: Array[Settlers]) -> void:
 		_chosen_id = chosen_id
 		_group.clear()
 		chosen_changed.emit(chosen_id)
-
-
-func _assign(goods: int, settlers_id: int) -> void:
-	order_given.emit(HarvestSystem.assign_order(settlers_id, goods))
