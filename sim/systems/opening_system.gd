@@ -7,8 +7,8 @@ extends GameSystem
 const OPEN: StringName = &"open_deposit"
 
 
-static func open_order(settlers_id: int, goods: int) -> Order:
-	var order: Order = Order.create(OPEN, [], Vector2.ZERO, settlers_id)
+static func open_order(port_id: int, goods: int) -> Order:
+	var order: Order = Order.create(OPEN, [], Vector2.ZERO, port_id)
 	order.goods = goods
 	return order
 
@@ -18,10 +18,10 @@ static func site_of(map: SeaMap, port: Port, reach: float, goods: int) -> Deposi
 	return map.deposit_for(port.position, reach, goods) if is_wild(port, goods) else null
 
 
-## Vrai si récolter cette ressource demande d'abord de bâtir. `settlers` : ceux du port.
-static func is_needed(port: Port, settlers: Array[Settlers], goods: int) -> bool:
-	return is_wild(port, goods) and not settlers.any(
-		func(unit: Settlers) -> bool: return unit.is_opening and unit.opening_goods == goods
+## Vrai si récolter cette ressource demande d'abord de bâtir. `sites` : travaux du port.
+static func is_needed(port: Port, sites: Array[Worksite], goods: int) -> bool:
+	return is_wild(port, goods) and not sites.any(func(site: Worksite) -> bool:
+		return site.kind == Worksite.Kind.EXPLOITATION and site.goods == goods
 	)
 
 
@@ -50,10 +50,9 @@ func order_types() -> Array[StringName]:
 
 
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
-	var settlers: Settlers = state.settlers.get(order.target_id)
-	if settlers == null or settlers.owner_id != player_id:
-		return "Ces colons ne sont pas à vous"
-	var port: Port = state.ports[settlers.port_id]
+	var port: Port = state.ports.get(order.target_id)
+	if port == null or port.owner_id != player_id:
+		return "Ce port n'est pas à vous"
 	var absence: String = absence_of(port, state.players[player_id].faction, order.goods)
 	if not absence.is_empty():
 		return absence
@@ -61,30 +60,22 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Le bois vient des arbres : il n'y a rien à bâtir"
 	if not is_wild(port, order.goods):
 		return "Ce port l'a déjà"
-	if not is_needed(port, state.settlers_of(port), order.goods):
+	if not is_needed(port, state.worksites_of(port), order.goods):
 		return "Cette exploitation est déjà en chantier"
-	if settlers.is_building():
-		return "Ces colons travaillent déjà"
 	return Cost.refusal(state.balance, state.ports_of(player_id), state.balance.opening_cost)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
-	var settlers: Settlers = state.settlers[order.target_id]
-	var port: Port = state.ports[settlers.port_id]
-	Cost.pay(state.balance, state.ports_of(player_id, port.id), state.balance.opening_cost)
-	settlers.turn_back()
-	settlers.is_opening = true
-	settlers.opening_goods = order.goods
-	settlers.building_place = site_of(
-		state.map, port, state.balance.harvest_range, order.goods
-	).position
-	settlers.building_time_left = state.balance.work_time_of(player_id, state.balance.opening_time)
+	var port: Port = state.ports[order.target_id]
+	var deposit: Deposit = site_of(state.map, port, state.balance.harvest_range, order.goods)
+	var site: Worksite = Worksite.create(
+		Worksite.Kind.EXPLOITATION, deposit.position,
+		state.balance.work_time_of(player_id, state.balance.opening_time)
+	)
+	site.goods = order.goods
+	WorksiteSystem.start(state, port, site, state.balance.opening_cost)
 
 
-func tick(state: Match, delta: float) -> void:
-	for settlers: Settlers in state.settlers.values():
-		if not settlers.is_opening or settlers.is_away():
-			continue
-		if BuildingSystem.work(state, settlers, delta):
-			state.ports[settlers.port_id].opened.append(settlers.opening_goods)
-			settlers.is_opening = false
+func tick(state: Match, _delta: float) -> void:
+	for site: Worksite in WorksiteSystem.finish(state, Worksite.Kind.EXPLOITATION):
+		state.ports[site.port_id].opened.append(site.goods)

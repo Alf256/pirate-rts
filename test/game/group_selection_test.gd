@@ -169,25 +169,6 @@ func test_a_rectangle_takes_settlers_when_there_is_nothing_else() -> void:
 	assert_array(_targets()).contains_exactly_in_any_order(_settlers_ids())
 
 
-func test_a_group_stays_chosen_when_one_unit_opens_a_wild_deposit() -> void:
-	_client.state = _state
-	var port: Port = _state.ports_of(PLAYER_ID)[0]
-	port.opened.clear()
-	port.stockpile = {Goods.WOOD: 3}
-	port.add_building(Building.SAWMILL, port.position + Vector2(-30, 0))
-	_show()
-	_frame([_settlers[0].position, _settlers[1].position])
-	_client.send_order(OpeningSystem.open_order(_settlers[0].id, Goods.FOOD))
-	assert_array(_client.refusals).is_empty()
-	assert_int(port.stock_of(Goods.WOOD)).is_equal(1)
-	assert_int(_settlers.filter(func(unit: Settlers) -> bool: return unit.is_opening).size()).is_equal(1)
-	_show()
-	assert_array(_chosen_settlers()).contains_exactly_in_any_order(_settlers_ids())
-	_client.orders.clear()
-	_order(TREE_PLACE)
-	assert_array(_client.orders).has_size(2)
-
-
 func test_settlers_of_a_port_too_far_keep_their_work() -> void:
 	var far_port: Port = _state.add_port(PLAYER_ID, Vector2(20, -190))
 	var far: Settlers = _state.settlers_of(far_port)[0]

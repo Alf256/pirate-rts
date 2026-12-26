@@ -29,7 +29,7 @@ var _reliefs: Array[Relief] = []
 var _forest: Forest
 ## Places des extensions de chaque port.
 var _extension_places: Dictionary[Vector2, PackedVector2Array] = {}
-var _farmhouse_places: Dictionary[Deposit, Vector2] = {}
+var _farm_yards: Dictionary[Deposit, FarmYard] = {}
 ## Par gisement, puis par place de port.
 var _gate_turns: Dictionary[Deposit, Dictionary] = {}
 
@@ -67,6 +67,17 @@ func all_ports() -> PackedVector2Array:
 	return PackedVector2Array(port_sites + start_ports)
 
 
+## Le port le plus proche, ou la mer au sud s'il n'y en a pas.
+func nearest_port(point: Vector2) -> Vector2:
+	var nearest: Vector2 = point + Vector2.DOWN * Relief.PORT_RADIUS
+	var least: float = INF
+	for port: Vector2 in all_ports():
+		if port.distance_to(point) < least:
+			least = port.distance_to(point)
+			nearest = port
+	return nearest
+
+
 ## Un relief par île.
 func reliefs() -> Array[Relief]:
 	if _reliefs.is_empty():
@@ -90,16 +101,21 @@ func extension_places(port: Vector2) -> PackedVector2Array:
 
 ## Où se bâtit la maison de cette exploitation.
 func farmhouse_place(deposit: Deposit) -> Vector2:
-	if not _farmhouse_places.has(deposit):
-		_farmhouse_places[deposit] = Farmhouse.find_place(self, deposit)
-	return _farmhouse_places[deposit]
+	return farm_yard(deposit).place
+
+
+## La cour de cette exploitation, contre le gisement.
+func farm_yard(deposit: Deposit) -> FarmYard:
+	if not _farm_yards.has(deposit):
+		_farm_yards[deposit] = Farmhouse.find_yard(self, deposit)
+	return _farm_yards[deposit]
 
 
 ## De combien tourne l'exploitation que ce port bâtit là, pour lui présenter son ouverture.
 func gate_turn(deposit: Deposit, port: Vector2) -> float:
 	var turns: Dictionary = _gate_turns.get_or_add(deposit, {})
 	if not turns.has(port):
-		turns[port] = FarmGate.find_turn(self, deposit, port)
+		turns[port] = FarmGate.find_turn(self, deposit, port, farm_yard(deposit).outward)
 	return turns[port]
 
 

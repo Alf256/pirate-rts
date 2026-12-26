@@ -636,6 +636,9 @@ var settlers_return_time: float = 120.0  # Repère
 ## Charrettes : vitesse, et temps avant qu'elles reviennent après une attaque.
 var cart_speed: float = 2.0  # Repère
 var cart_shelter_time: float = 60.0
+## Charrettes de chantier d'un port, selon son niveau, et secondes entre deux départs.
+var site_carts: Array[int] = [2, 3, 4, 5, 6]  # Repère
+var cart_departure_gap: float = 1.5  # Repère
 ## Une nouvelle alerte seulement après ce temps, ou à cette distance de la dernière.
 var alert_delay: float = 20.0  # Repère
 var alert_distance: float = 60.0  # Repère

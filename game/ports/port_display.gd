@@ -46,7 +46,7 @@ func show_view(view: PlayerView) -> void:
 				node.show_selected(port.id == _selected_id)
 				node.show_signs(port.id != _opened_id)
 		_nodes[port.id].show_level(port.level)
-		_show_buildings(port, view.settlers_of(port.id), balance)
+		_show_buildings(port, view.worksites_of(port.id), balance)
 		_nodes[port.id].show_light_out(port.is_light_out)
 		_nodes[port.id].show_capture(port.capturer_id, port.capture_time_left)
 		if port.owner_id == view.player_id:
@@ -76,9 +76,9 @@ func _remove(port_id: int) -> void:
 	_own_ids.erase(port_id)
 
 
-func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) -> void:
+func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> void:
 	var node: PortNode = _nodes[port.id]
-	_level_town(port, settlers, balance.harvest_range)
+	_level_town(port, sites, balance.harvest_range)
 	for index: int in range(node.building_count(), port.buildings.size()):
 		var building: int = port.buildings[index]
 		var place: Vector2 = port.building_places[index]
@@ -94,32 +94,30 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 				port.owner_id, port.building_levels[index]
 			)
 		)
-	for unit: Settlers in settlers:
-		if unit.building != Building.NONE and not node.has_worksite(unit.id):
-			node.add_worksite(unit.id, unit.building, unit.building_place, building_yaw(
-				_map, unit.building, unit.building_place, unit.building_turn
+	var standing: Array[int] = []
+	for site: Worksite in sites:
+		if site.kind != Worksite.Kind.BUILDING:
+			continue
+		standing.append(site.id)
+		if not node.has_worksite(site.id):
+			node.add_worksite(site.id, site.building, site.place, building_yaw(
+				_map, site.building, site.place, site.turn
 			))
-			ground_taken.emit(unit.building_place, balance.building_radius)
-		elif unit.building == Building.NONE:
-			node.remove_worksite(unit.id)
-		if node.has_worksite(unit.id):
-			node.show_worksite(
-				unit.id, 1.0 - unit.building_time_left / balance.work_time_of(
-					unit.owner_id, balance.building_time
-				)
-			)
+			ground_taken.emit(site.place, balance.building_radius)
+		node.show_worksite(site.id, site.progress())
+	node.keep_worksites(standing)
 
 
 ## À faire avant de poser les modèles sur le sol.
-func _level_town(port: Port, settlers: Array[Settlers], harvest_range: float) -> void:
+func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> void:
 	var places: PackedVector2Array = port.building_places.duplicate()
 	for goods: int in port.opened:
 		places.append(_map.farmhouse_place(
 			_map.deposit_for(port.position, harvest_range, goods)
 		))
-	for unit: Settlers in settlers:
-		if unit.building != Building.NONE and unit.building_place not in places:
-			places.append(unit.building_place)
+	for site: Worksite in sites:
+		if site.kind == Worksite.Kind.BUILDING and site.place not in places:
+			places.append(site.place)
 	if _towns.get(port.id, PackedVector2Array()) != places:
 		_towns[port.id] = places
 		town_changed.emit(port.id, places)
