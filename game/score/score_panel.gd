@@ -93,7 +93,7 @@ func show_event(event: MatchEvent) -> void:
 			))
 		WhaleRamSystem.RAMMED:
 			if event.data["owner_id"] == _view.player_id:
-				show_notice("%s expérimenté%s a heurté ton navire : -%d points de coque. Reste à distance" % [
+				show_notice("%s expérimenté%s a heurté votre navire : -%d points de coque. Restez à distance" % [
 					WhaleBreed.WITH_ARTICLES[event.data["breed"]],
 					"" if event.data["breed"] == WhaleBreed.SPERM else "e",
 					roundi(event.data["damage"] as float),
