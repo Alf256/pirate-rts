@@ -58,7 +58,7 @@ func show_view(view: PlayerView) -> void:
 		_nodes[ship.id].show_flensing(ship.flensing)
 		var soldiers: Soldiers = view.soldiers_aboard(ship.id)
 		_nodes[ship.id].show_soldiers("" if soldiers == null else Soldiers.describe(
-			soldiers.count, view.players[soldiers.owner_id].faction, soldiers.weapon
+			soldiers.count, soldiers.faction, soldiers.weapon
 		))
 		_nodes[ship.id].show_explorer(ship.has_explorer)
 		var faction: int = view.faction_of(ship.owner_id)

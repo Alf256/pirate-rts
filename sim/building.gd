@@ -11,6 +11,7 @@ enum {
 	ROYAL_ARSENAL, MINT, WRECKERS_LIGHT,
 	LIGHTHOUSE,
 	SAWMILL,
+	SMUGGLERS_POST,
 }
 
 const NONE: int = -1
@@ -39,6 +40,9 @@ const BARRACKS: Dictionary[int, int] = {
 ## Camps qui commercent avec leur métropole. `TradingPostSystem` donne l'effet du comptoir.
 ## Ils bâtissent aussi le phare ; les pirates ont celui des naufrageurs.
 const TRADERS: Array[int] = [Faction.FRENCH, Faction.SPANISH]
+## Bâtiments qu'une compétence débloque, et son nom. Pris par un joueur qui ne l'a pas, ils
+## n'ont pas d'effet.
+const UNLOCKED: Dictionary[int, StringName] = {SMUGGLERS_POST: &"smugglers_post"}
 ## Ce que fabriquent les bâtiments de raffinage.
 const PRODUCTS: Dictionary[int, int] = {
 	DISTILLERY: Goods.RUM,
@@ -63,6 +67,7 @@ const NAMES: Dictionary[int, String] = {
 	WRECKERS_LIGHT: "Phare des naufrageurs",
 	LIGHTHOUSE: "Phare",
 	SAWMILL: "Scierie",
+	SMUGGLERS_POST: "Comptoir pirate",
 }
 
 
@@ -93,12 +98,27 @@ static func is_supplied(building: int) -> bool:
 ## Camp dont ce bâtiment a l'allure : un bâtiment unique ou une taverne pris gardent celle
 ## de leur camp.
 static func style_of(building: int, faction: int) -> int:
-	if building == TAVERN:
+	if building in [TAVERN, SMUGGLERS_POST]:
 		return Faction.PIRATE
 	return UNIQUE.get(building, faction)
 
 
-## Tout ce que ce camp peut construire.
+## Tout ce que ce joueur peut construire, avec ce que ses compétences débloquent.
+static func of_player(balance: Balance, player_id: int, faction: int) -> Array[int]:
+	var buildings: Array[int] = of_faction(faction)
+	for building: int in UNLOCKED:
+		if is_unlocked(balance, player_id, building):
+			buildings.append(building)
+	return buildings
+
+
+static func is_unlocked(balance: Balance, player_id: int, building: int) -> bool:
+	return (
+		not UNLOCKED.has(building) or balance.skill_bonus(player_id, UNLOCKED[building]) > 0
+	)
+
+
+## Tout ce que ce camp peut construire sans compétence.
 static func of_faction(faction: int) -> Array[int]:
 	var buildings: Array[int] = COMMON.duplicate()
 	if faction in TRADERS:

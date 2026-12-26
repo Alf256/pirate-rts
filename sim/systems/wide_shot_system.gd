@@ -79,9 +79,10 @@ func _fire(state: Match, ship: Ship, to_larboard: bool, is_alone: bool = false) 
 	# Seul un tir que le joueur a choisi vise les baleinières.
 	if not is_alone:
 		BoardingSystem.repel_boats(state, ship, to_larboard)
-	var damage: float = state.balance.wide_shot_damage * state.balance.factor_of(ship, &"shot_damage")
 	for target: Ship in (_foes if is_alone else _targets).call(state, ship, to_larboard):
-		target.take_shot(state.balance, damage, ship.id)
+		target.take_shot(state.balance, state.balance.wide_shot_damage_of(
+			ship, ship.position.distance_to(target.position)
+		), ship.id)
 		ConvoySystem.provoke(state, target, ship.owner_id)
 		state.emit_event(MatchEvent.create(HIT, {
 			"ship_id": ship.id,

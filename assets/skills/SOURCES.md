@@ -2,7 +2,7 @@
 
 Les trois scènes (`plate_*.webp`), le bureau (`desk_*.webp`), les icônes et le livre fermé sont des rendus faits pour le jeu avec Blender, puis repassés au pinceau et à l'encre par un script. Les voûtes, bannières, tambour, écus, lingots, table, cabine et tricorne galonné ont été modélisés pour le jeu ; les cachets sont dessinés par un script. Aucun modèle ne vient d'un autre jeu ou d'un film.
 
-Les huit icônes propres aux Français (`royal_shipwrights`, `heavy_guns`, `tall_decks`, `letter_of_marque`, `boarding_hooks`, `prize_share`, `company_ship`, `royal_charter`) sont provisoires, en attendant #313 : un script assemble les icônes et les cachets de ce dossier, et dessine le parchemin et le grappin.
+Les six icônes propres aux pirates (`smugglers_post`, `night_runs`, `hidden_holds`, `point_blank`, `plunder`, `deserters`) et les huit propres aux Français (`royal_shipwrights`, `heavy_guns`, `tall_decks`, `letter_of_marque`, `boarding_hooks`, `prize_share`, `company_ship`, `royal_charter`) sont provisoires, en attendant #313 : un script assemble les icônes et les cachets de ce dossier, et dessine le parchemin et le grappin.
 
 ## Modèles d'autres auteurs
 

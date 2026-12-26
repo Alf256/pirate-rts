@@ -82,7 +82,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		state.ports_of(player_id, port.id), port.commission.price()
 	)
 	var ship: Ship = send_trader(state, port)
-	_fill(ship, Goods.GOLD, port.commission.gold)
+	fill(ship, Goods.GOLD, port.commission.gold)
 	port.commission.ship_id = ship.id
 
 
@@ -90,7 +90,7 @@ func tick(state: Match, delta: float) -> void:
 	for port: Port in state.ports.values():
 		_work(state, port, delta)
 	for ship: Ship in state.ships.values():
-		if ship.is_trader and not ship.is_company:
+		if ship.is_trader and not ship.is_company and not ship.is_smuggler:
 			_sail(state, ship, delta)
 
 
@@ -210,7 +210,7 @@ func _trade(state: Match, port: Port, ship: Ship) -> void:
 	var done: Commission = port.commission
 	for _load: int in done.gold:
 		port.add_goods(Goods.GOLD)
-	_fill(ship, done.goods, done.count)
+	fill(ship, done.goods, done.count)
 	ship.trade_port_id = 0
 	ship.quay_time_left = state.balance.trader_quay_time
 	ship.has_destination = false
@@ -218,7 +218,7 @@ func _trade(state: Match, port: Port, ship: Ship) -> void:
 	state.emit_event(MatchEvent.create(DELIVERED, done.to_dict()), [port.owner_id])
 
 
-func _fill(ship: Ship, goods: int, count: int) -> void:
+static func fill(ship: Ship, goods: int, count: int) -> void:
 	ship.hold.clear()
 	for _load: int in count:
 		ship.hold.append(goods)

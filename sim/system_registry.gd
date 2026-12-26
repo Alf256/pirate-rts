@@ -37,6 +37,7 @@ static func create_all() -> Array[GameSystem]:
 		LightSystem.new(),
 		TradingPostSystem.new(),
 		CompanySystem.new(),
+		SmugglerSystem.new(),
 		# Après ce qui fait avancer une quête : ateliers et chasse à la baleine.
 		QuestSystem.new(),
 		StormSystem.new(),
@@ -61,6 +62,7 @@ static func create_all() -> Array[GameSystem]:
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.
 		SoldiersSystem.new(),
+		DesertersSystem.new(),
 		# Après la marche et les combats à terre.
 		PortCaptureSystem.new(),
 		# Après les naufrages et les départs, qui libèrent un emplacement réservé.

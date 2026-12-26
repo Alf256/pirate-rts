@@ -31,6 +31,7 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.MINT: &"upgrade_mint",
 	Building.WRECKERS_LIGHT: &"upgrade_wreckers_light",
 	Building.LIGHTHOUSE: &"upgrade_lighthouse",
+	Building.SMUGGLERS_POST: &"upgrade_smugglers_post",
 }
 ## Un bouton par bâtiment abîmé, à la place de son amélioration.
 const REPAIRS: Dictionary[int, StringName] = {
@@ -49,6 +50,7 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.MINT: &"repair_mint",
 	Building.WRECKERS_LIGHT: &"repair_wreckers_light",
 	Building.LIGHTHOUSE: &"repair_lighthouse",
+	Building.SMUGGLERS_POST: &"repair_smugglers_post",
 	Building.SAWMILL: &"repair_sawmill",
 }
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
@@ -63,6 +65,7 @@ const OPENINGS: Dictionary[int, StringName] = {
 const SHORT_NAMES: Dictionary[int, String] = {
 	Building.FUR_HOUSE: "Fourrures",
 	Building.TRADING_POST: "Comptoir",
+	Building.SMUGGLERS_POST: "Comptoir",
 	Building.ROYAL_ARSENAL: "Arsenal",
 	Building.MINT: "Monnaies",
 	Building.WRECKERS_LIGHT: "Phare",
@@ -146,7 +149,9 @@ func _refresh() -> void:
 		_upgrade_action(port, Building.NONE, port.position, port.level),
 	]
 	var upgrades: Array[BarAction] = []
-	var offered: Array[int] = Building.of_faction(_view.players[port.owner_id].faction)
+	var offered: Array[int] = Building.of_player(
+		_view.balance(), port.owner_id, _view.players[port.owner_id].faction
+	)
 	for building: int in port.buildings:
 		# Un port pris garde le bâtiment unique, la taverne et le phare de l'autre camp.
 		if Building.is_lighthouse(building):
@@ -422,6 +427,12 @@ func _describe_level(building: int, level: int) -> String:
 			)
 		Building.LIGHTHOUSE:
 			return _describe_light(level)
+		Building.SMUGGLERS_POST:
+			if not Building.is_unlocked(_view.balance(), _view.player_id, building):
+				return "Sans effet : il faut la compétence « Comptoir pirate »"
+			return "Un contrebandier paie %d or et %d points par cargaison volée" % [
+				_balance.smugglers_gold[level - 1], _balance.smuggled_points,
+			]
 		Building.FORT, Building.TAVERN:
 			return BarracksMenu.describe(_balance, building, level, _faction())
 	return "%d places par ressource, %d charrettes de chantier, tirs à %s dégâts" % [
@@ -484,6 +495,10 @@ func _describe_effect(building: int) -> String:
 		return (
 			"Comptoir commercial : la métropole y commande vos ressources"
 			+ "\nSon navire vient les chercher contre de l'or"
+		)
+	if building == Building.SMUGGLERS_POST:
+		return "Comptoir pirate : garde les épices, fourrures et rhum pris à l'abordage\n%s" % (
+			_describe_level(building, 1)
 		)
 	if building == Building.LIGHTHOUSE:
 		return "Phare : à bâtir au bord de l'eau, à %d unités du port au plus\n%s" % [

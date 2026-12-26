@@ -78,6 +78,10 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/building_trading_post_spanish.glb"),
 		Faction.PIRATE: preload("res://assets/models/building_trading_post_pirate.glb"),
 	},
+	# Celui du comptoir commercial, que les pirates ne bâtissent pas.
+	Building.SMUGGLERS_POST: {
+		Faction.PIRATE: preload("res://assets/models/building_trading_post_pirate.glb"),
+	},
 	# En attendant ses propres modèles (#302).
 	Building.FORT: {
 		Faction.ENGLISH: preload("res://assets/models/building_presidio_spanish.glb"),
@@ -145,6 +149,9 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 	},
 	Building.MINT: {
 		Faction.SPANISH: preload("res://assets/models/site_mint_spanish.glb"),
+	},
+	Building.SMUGGLERS_POST: {
+		Faction.PIRATE: preload("res://assets/models/site_trading_post_pirate.glb"),
 	},
 	Building.WRECKERS_LIGHT: {
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
@@ -261,6 +268,7 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.ROYAL_ARSENAL: UNIQUE_UPGRADES,
 	Building.MINT: UNIQUE_UPGRADES,
 	Building.WRECKERS_LIGHT: UNIQUE_UPGRADES,
+	Building.SMUGGLERS_POST: UNIQUE_UPGRADES,
 	Building.LIGHTHOUSE: UNIQUE_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
