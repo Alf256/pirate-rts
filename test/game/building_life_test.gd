@@ -86,6 +86,21 @@ func test_a_stopped_workshop_is_empty_until_it_works_again() -> void:
 	assert_array(_who_lives(_shown_to(1, state, port))).is_equal([true, true])
 
 
+func test_a_captured_building_keeps_its_own_people() -> void:
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var state := Match.new(Balance.new(), 1000)
+		state.add_player(1, faction)
+		var port: Port = state.add_port(1, Vector2.ZERO)
+		for building: int in Building.NAMES:
+			port.add_building(building, Vector2(15 * building + 15, 0))
+		_displays.clear()
+		var node: PortNode = _shown_to(1, state, port)
+		assert_int(node.building_count()).is_equal(Building.NAMES.size())
+		for index: int in node.building_count():
+			var life: TownLife = node.model_at(index).find_children("*", "TownLife", true, false)[0]
+			assert_int(_people_in(life)).is_greater_equal(2)
+
+
 func test_the_tavern_fills_up_at_night() -> void:
 	var model: Node3D = _model_of(Building.TAVERN, Faction.PIRATE)
 	var life: TownLife = TownLife.animate(model, Faction.PIRATE, ModelScale.BUILDING)

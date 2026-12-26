@@ -98,7 +98,9 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 		FactionModels.building_scene(building, _faction, _buildings.count(building))
 	)
 	_add_to_town(model, place, yaw)
-	_lives.append(TownLife.animate(model, _faction, ModelScale.BUILDING))
+	# Un bâtiment unique ou une caserne pris gardent leurs gens, comme leur allure.
+	var people: int = Building.style_of(building, _faction)
+	_lives.append(TownLife.animate(model, people, ModelScale.BUILDING))
 	LanternGlow.light(model, ModelScale.BUILDING)
 	NightLamp.hang(model)
 	if building == Building.TAVERN:
