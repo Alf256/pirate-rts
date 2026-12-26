@@ -19,7 +19,7 @@ func before_test() -> void:
 	_far = state.add_ship(PLAYER_ID, Vector2(25, 0)).id
 	_enemy = state.add_ship(ENEMY_ID, Vector2(12, 0)).id
 	var client: MatchClient = auto_free(MatchClient.new())
-	var scene: MatchScene = preload("res://game/match_scene.tscn").instantiate()
+	var scene: MatchScene = TestMatchScene.create()
 	scene.setup(client, SeaMap.open_sea())
 	add_child(auto_free(scene))
 	client.view_received.emit(PlayerView.capture(state, PLAYER_ID))

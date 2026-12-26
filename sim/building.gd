@@ -11,6 +11,9 @@ enum {
 }
 
 const NONE: int = -1
+## Un cran de rotation, et combien font un tour.
+const TURN_ANGLE: float = TAU / 24.0
+const TURNS: int = 24
 ## Ceux de tous les camps, dans l'ordre du menu.
 const COMMON: Array[int] = [
 	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
@@ -61,6 +64,11 @@ const NAMES: Dictionary[int, String] = {
 
 static func is_barracks(building: int) -> bool:
 	return building in BARRACKS.values()
+
+
+## Faux pour un chantier naval : sa cale reste face à l'eau.
+static func can_turn(building: int) -> bool:
+	return building != SHIPYARD
 
 
 ## Vrai si des porteurs lui apportent des ressources par une route.

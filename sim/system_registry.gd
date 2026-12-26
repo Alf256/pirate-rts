@@ -30,6 +30,8 @@ static func create_all() -> Array[GameSystem]:
 		WhalingSystem.new(),
 		OilUnloadingSystem.new(),
 		TradingPostSystem.new(),
+		# Après ce qui fait avancer une quête : ateliers et chasse à la baleine.
+		QuestSystem.new(),
 		StormSystem.new(),
 		WindSystem.new(),
 		MovementSystem.new(),

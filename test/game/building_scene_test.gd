@@ -22,7 +22,7 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	TestMaps.open_everything(simulation)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
-	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	var scene: MatchScene = TestMatchScene.create()
 	scene.setup(client, SeaMap.open_sea())
 	var root: Node = auto_free(Node.new())
 	for node: Node in [client, scene, host]:
@@ -122,9 +122,7 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	var port: Port = state.add_port(1, Vector2.ZERO)
 	port.add_building(Building.TOWER, Vector2(-12, 0))
 	var client: SilentClient = auto_free(SilentClient.new())
-	var scene: MatchScene = auto_free(
-		(load("res://game/match_scene.tscn") as PackedScene).instantiate()
-	)
+	var scene: MatchScene = auto_free(TestMatchScene.create())
 	scene.setup(client, SeaMap.open_sea())
 	add_child(scene)
 	client.view_received.emit(PlayerView.capture(state, 1))
@@ -153,6 +151,42 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	assert_array(orders).has_size(1)
 
 
+func test_the_wheel_turns_the_building_instead_of_zooming() -> void:
+	var state := Match.new(Balance.new(), 1000)
+	state.add_player(1, Faction.ENGLISH)
+	state.add_port(1, Vector2.ZERO)
+	var client: SilentClient = auto_free(SilentClient.new())
+	var scene: MatchScene = auto_free(TestMatchScene.create())
+	scene.setup(client, SeaMap.open_sea())
+	add_child(scene)
+	client.view_received.emit(PlayerView.capture(state, 1))
+	await await_idle_frame()
+	var placement: BuildingPlacement = scene.get_node("BuildingPlacement")
+	var camera: MatchCamera = scene.get_node("MatchCamera")
+	var orders: Array[Order] = []
+	placement.order_given.connect(func(order: Order) -> void: orders.append(order))
+	var unit: Settlers = state.settlers.values()[0]
+	for building: int in [Building.HOUSE, Building.SHIPYARD]:
+		placement.start(building, unit.id)
+		_click(scene, PLACE, MOUSE_BUTTON_WHEEL_UP)
+		var before: float = placement._ghost.rotation.y
+		for button: MouseButton in [
+			MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_DOWN,
+		]:
+			_click(scene, PLACE, button)
+		var turned: float = 3.0 * Building.TURN_ANGLE if building == Building.HOUSE else 0.0
+		assert_float(angle_difference(placement._ghost.rotation.y, before)).is_equal_approx(
+			turned, 0.001
+		)
+		if building == Building.HOUSE:
+			_click(scene, PLACE)
+	assert_int(orders[0].goods).is_equal(Building.TURNS - 2)
+	assert_float(camera._wanted_size).is_equal(0.0)
+	placement.stop()
+	_click(scene, PLACE, MOUSE_BUTTON_WHEEL_UP)
+	assert_float(camera._wanted_size).is_greater(0.0)
+
+
 func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> void:
 	var state := Match.new(Balance.new(), 1000)
 	state.add_player(1, Faction.SPANISH)
@@ -160,6 +194,7 @@ func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> voi
 	var unit: Settlers = state.settlers.values()[0]
 	unit.building = Building.HOUSE
 	unit.building_place = PLACE
+	unit.building_turn = 6
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
 	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 1.0)
@@ -167,12 +202,22 @@ func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> voi
 	var shown: PortNode = display.node_for(port.id)
 	assert_bool(shown.has_worksite(unit.id)).is_true()
 	var scaffold: Vector3 = (shown._sites[unit.id] as Node3D).global_position
+	var yaw: float = (shown._sites[unit.id] as Node3D).rotation.y
+	var usual: float = PortDisplay.building_yaw(
+		SeaMap.open_sea(), Vector2.ZERO, Building.HOUSE, PLACE
+	)
+	assert_float(angle_difference(usual, yaw)).is_equal_approx(PI / 2.0, 0.001)
 	assert_vector(scaffold).is_equal_approx(Vector3(PLACE.x, 1.0, PLACE.y), Vector3.ONE * 0.01)
 	unit.building = Building.NONE
-	port.add_building(Building.HOUSE, PLACE)
+	port.add_building(Building.HOUSE, PLACE, 6)
 	display.show_view(PlayerView.capture(state, 1))
 	assert_bool(shown.has_worksite(unit.id)).is_false()
-	assert_vector(shown.building_model(Building.HOUSE).global_position).is_equal(scaffold)
+	var house: Node3D = shown.building_model(Building.HOUSE)
+	assert_vector(house.global_position).is_equal(scaffold)
+	assert_float(house.rotation.y).is_equal_approx(yaw, 0.001)
+	port.building_levels[0] = 3
+	display.show_view(PlayerView.capture(state, 1))
+	assert_float(shown.building_model(Building.HOUSE).rotation.y).is_equal_approx(yaw, 0.001)
 
 
 func _click(scene: MatchScene, point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:

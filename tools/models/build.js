@@ -31,7 +31,9 @@ const server = http.createServer((request, response) => {
   fs.createReadStream(file).pipe(response);
 }).listen(0);
 
-fs.mkdirSync(output, { recursive: true });
+/** Les outils des personnages n'entrent pas dans le jeu tels quels : `free_people.py` les reprend. */
+const folderOf = (name) => (name.startsWith('kit_') ? path.join(root, 'kits') : output);
+for (const folder of [output, folderOf('kit_')]) fs.mkdirSync(folder, { recursive: true });
 await fetchModels(path.join(root, 'sources'));
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -56,7 +58,7 @@ const names = await page.evaluate(() => Object.keys(window.models));
 for (const name of names.filter((n) => !wanted.length || wanted.includes(n))) {
   const { data, triangles } = await page.evaluate((n) => window.exportModel(n), name);
   const bytes = Buffer.from(data, 'base64');
-  fs.writeFileSync(path.join(output, `${name}.glb`), bytes);
+  fs.writeFileSync(path.join(folderOf(name), `${name}.glb`), bytes);
   console.log(`${name}.glb : ${triangles} triangles, ${Math.round(bytes.length / 1024)} Ko`);
 }
 await browser.close();

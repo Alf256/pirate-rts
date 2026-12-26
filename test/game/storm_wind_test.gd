@@ -50,8 +50,11 @@ func test_the_wind_goes_where_the_storm_goes_and_stops_with_it() -> void:
 
 ## Une matière qui n'écoute pas le vent resterait immobile dans la tempête.
 func test_everything_that_should_move_listens_to_the_wind() -> void:
-	for material: String in ["cloth", "foliage", "atlas", "people", "soldiers"]:
-		var shader: Shader = (FactionModels.MATERIALS[material] as ShaderMaterial).shader
+	var shaders: Dictionary[String, Shader] = FactionModels.PEOPLE.duplicate()
+	for material: String in ["cloth", "foliage", "atlas"]:
+		shaders[material] = (FactionModels.MATERIALS[material] as ShaderMaterial).shader
+	for material: String in shaders:
+		var shader: Shader = shaders[material]
 		assert_str(shader.code + _included(shader.code)).override_failure_message(
 			"%s n'écoute pas le vent" % material
 		).contains("wind.gdshaderinc")
@@ -144,5 +147,6 @@ func _rock(node: ShipNode, from: float, seconds: float) -> Vector2:
 func _included(code: String) -> String:
 	var found: String = ""
 	for part: String in code.split("#include \"").slice(1):
-		found += (load(part.get_slice("\"", 0)) as ShaderInclude).code
+		var include: String = (load(part.get_slice("\"", 0)) as ShaderInclude).code
+		found += include + _included(include)
 	return found

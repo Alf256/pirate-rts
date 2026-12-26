@@ -26,7 +26,7 @@ func before_test() -> void:
 	_state.add_player(ENEMY_ID, Faction.PIRATE)
 	_ship = _state.add_ship(PLAYER_ID, Vector2.ZERO).id
 	_client = auto_free(RecordingClient.new())
-	_scene = preload("res://game/match_scene.tscn").instantiate()
+	_scene = TestMatchScene.create()
 	_scene.setup(_client, CaribbeanMap.create())
 	add_child(auto_free(_scene))
 	_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))

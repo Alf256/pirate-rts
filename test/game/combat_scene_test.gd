@@ -72,7 +72,7 @@ func _ship_after_click(faction: int, enemy_faction: int, ctrl: bool) -> Ship:
 	var client := LocalMatchClient.new(host, 1)
 	var views: Array[PlayerView] = []
 	client.view_received.connect(func(view: PlayerView) -> void: views.append(view))
-	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	var scene: MatchScene = TestMatchScene.create()
 	scene.setup(client, SeaMap.open_sea())
 	var root := Node.new()
 	for node: Node in [client, scene, host]:

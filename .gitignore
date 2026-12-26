@@ -4,3 +4,5 @@ build/
 *.tmp
 tools/models/node_modules/
 tools/models/sources/
+tools/models/kits/
+__pycache__/
