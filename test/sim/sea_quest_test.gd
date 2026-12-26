@@ -272,7 +272,6 @@ func test_convoys_and_galleons_never_get_stuck_on_the_real_map(
 func _start(map: SeaMap, homes: Array[Vector2]) -> void:
 	_balance = Balance.new()
 	_balance.storm_count = 0
-	_balance.whale_count = 0
 	_balance.quest_first_wait = INF
 	_balance.sea_quest_first_wait = WAIT
 	_balance.quest_wait = 1000.0
