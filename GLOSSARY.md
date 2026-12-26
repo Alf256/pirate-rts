@@ -186,6 +186,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
+| Angle de la vue | `MatchCamera.yaw` | Angle dont le joueur a tourné la caméra, 0 au nord. Les shaders le lisent dans `view_turn` |
 | Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, exploitations, agrandissement, stock, charrettes, travaux et raffinage |
 | Menu d'un bâtiment | `BuildingMenu` | Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier : niveau, effet, travaux, amélioration, réparation, arrêt d'un atelier (`BuildingActions` : ses boutons). Le Fort et la taverne ont `BarracksMenu` |
 | Groupe du menu | `PortActions.Group` | Bâtir, agrandir ou exploiter : les actions que montre le cercle |

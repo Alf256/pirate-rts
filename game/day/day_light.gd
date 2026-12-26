@@ -5,6 +5,7 @@ extends Node
 ## les fenêtres, les lanternes et le brouillard lisent la nuit dans le réglage `night` des
 ## shaders. Le plein jour garde les réglages de match_scene.tscn.
 
+const SUN_WAY: StringName = &"sun_way"
 const NIGHT: StringName = &"night"
 ## Soleil bas : sa hauteur, et de combien il a tourné. L'aurore vient de l'autre côté.
 const LOW_SUN_HEIGHT: float = -13.0
@@ -95,6 +96,7 @@ func show_night(night: float, is_morning: bool = false) -> void:
 		_sun.light_color = MOON
 		_sun.light_energy = MOON_ENERGY * rising
 		_sun.rotation_degrees = MOON_ANGLES
+	RenderingServer.global_shader_parameter_set(SUN_WAY, _sun.basis.z)
 	_environment.ambient_light_color = _tint(
 		_day_ambient, DAWN_AMBIENTS if is_morning else DUSK_AMBIENTS
 	).lerp(NIGHT_AMBIENT, rising)

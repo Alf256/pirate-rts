@@ -598,7 +598,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
 - Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les unités terrestres : voir « Soldats ».
 - Au départ, un joueur a un port, deux charrettes de chantier et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : tout se bâtit.
-- La caméra va de quelques ouvriers à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
+- La caméra va de quelques ouvriers à une île entière. La molette zoome en douceur vers le pointeur. Glisser avec le clic molette fait tourner la vue autour du centre de l'écran, sans changer ni l'inclinaison ni le zoom ; la touche N la remet au nord. La petite carte et la rose des vents tournent avec elle, et le trait rouge de la rose montre le nord. Les bâtiments et les parois sont placés pour être vus depuis le nord de départ : sous un autre angle, une montagne peut les cacher. Les textes et les icônes gardent leur taille à l'écran.
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
@@ -869,7 +869,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Quand on zoome, le pinceau s'efface : le sol montre ses brins et ses grains, avec des herbes, des fleurs, des cailloux et du bois mort. La mer ne montre plus que ses vraies vagues, sans touches. Ces détails du sol sont du décor : rien n'y pousse sous un bâtiment.
 - L'écume et la trace d'un navire laissent voir les vagues au travers.
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Ouvriers et soldats restent nets, sans trait : à leur taille, il les noircirait.
-- Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
+- Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace, et tournent avec elle.
 - L'écran de lancement a le même rendu.
 
 ### Écran de lancement

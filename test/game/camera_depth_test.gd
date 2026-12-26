@@ -33,10 +33,13 @@ func test_nothing_on_the_screen_is_cut(size: float, _test_parameters := [[5.0], 
 	var seen: int = 0
 	for view: int in 60:
 		var center: Vector2 = _map.all_ports()[view % _map.all_ports().size()]
+		_camera.turn_to(random.randf() * TAU)
 		_camera.look_at_map(center + Vector2.from_angle(random.randf() * TAU) * random.randf() * 90.0)
 		for index: int in 60:
-			var spot: Vector2 = _camera.center() + Vector2.ONE * random.randf_range(-size, size + 100.0) \
+			var spot: Vector2 = _camera.center() + (
+				Vector2.ONE * random.randf_range(-size, size + 100.0)
 				+ Vector2(1.0, -1.0) * random.randf_range(-size, size)
+			).rotated(-_camera.yaw())
 			var ground := MapSpace.to_scene(spot) + Vector3.UP * _map.height_at(spot)
 			if not screen.has_point(_camera.unproject_position(ground)):
 				continue

@@ -8,6 +8,11 @@ render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, fog_dis
 const int MOST_SHIPS = 32;
 
 // Rouge et bleu : opacité des deux bancs ; vert et alpha : lumière qu'ils reçoivent.
+// Droite de l'écran sur la carte. Voir MatchCamera.
+global uniform vec4 view_turn;
+// Avancée vers la caméra par unité de hauteur.
+const float LEAN = 1.4142136;
+
 uniform sampler2D banks : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 shade : source_color = vec3(0.075, 0.105, 0.15);
@@ -26,18 +31,22 @@ varying vec2 place;
 varying vec2 below;
 varying float distance_view;
 
+vec2 towards_camera() {
+	return vec2(-view_turn.y, view_turn.x) * LEAN;
+}
+
 void vertex() {
 	place = VERTEX.xz;
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	// La caméra plonge vers -X et -Z : point de la mer que ce nuage cache.
-	below = world.xz - vec2(world.y);
+	// Point de la mer que ce nuage cache.
+	below = world.xz - towards_camera() * world.y;
 	// La caméra est orthographique : l'échelle de projection donne le zoom.
 	distance_view = smoothstep(32.0, 100.0, 2.0 / abs(PROJECTION_MATRIX[1][1]));
 }
 
 // Distance à la coque et à ses mâts, qui montent à l'écran.
 float gap_to(vec2 ship) {
-	vec2 masts = -vec2(ship_height);
+	vec2 masts = -towards_camera() * ship_height;
 	float along = clamp(dot(below - ship, masts) / dot(masts, masts), 0.0, 1.0);
 	return length(below - ship - masts * along);
 }

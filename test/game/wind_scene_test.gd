@@ -15,8 +15,12 @@ func test_the_rose_shows_the_way_and_the_time_left() -> void:
 	for heading: float in [0.0, 1.0, PI, 5.0]:
 		simulation._state.wind.heading = heading
 		rose.show_view(simulation.view_for(1))
-		var expected: Vector2 = MatchCamera.screen_from_map() * Vector2.from_angle(heading)
+		var expected: Vector2 = MatchCamera.screen_at(0.0) * Vector2.from_angle(heading)
 		assert_float(rose.arrow().dot(expected.normalized())).is_equal_approx(1.0, 0.001)
+		rose.show_turn(MatchCamera.screen_at(2.0))
+		expected = MatchCamera.screen_at(2.0) * Vector2.from_angle(heading)
+		assert_float(rose.arrow().dot(expected.normalized())).is_equal_approx(1.0, 0.001)
+		rose.show_turn(MatchCamera.screen_at(0.0))
 	assert_str((rose.get_node("%WindTime") as Label).text).is_equal("42 s")
 	assert_str(rose.tooltip_text).contains("25 % plus vite")
 

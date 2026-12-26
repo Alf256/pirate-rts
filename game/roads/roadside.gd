@@ -152,11 +152,9 @@ func _raise_lamps(piece: StringName) -> void:
 		NightLamp.post(lamp, lamp.basis * _flames[piece])
 		var mark := Node3D.new()
 		lamp.add_child(mark)
+		mark.position = _flames[piece]
 		# Vers la caméra : sinon la lanterne cache son halo.
-		mark.position = _flames[piece] + lamp.basis.inverse() * (
-			MatchCamera.OFFSET.normalized() * HALO_LIFT
-		)
-		LanternGlow.halo(mark, LanternGlow.WIDTH)
+		LanternGlow.halo(mark, LanternGlow.WIDTH).set_instance_shader_parameter(&"lift", HALO_LIFT)
 
 
 func _raise_bornes(piece: StringName) -> void:

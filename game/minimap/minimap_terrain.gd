@@ -1,7 +1,7 @@
 class_name MinimapTerrain
-extends Control
+extends Node2D
 ## Mer et îles de la minimap, sous la même carte au trésor que la partie. Redessinées
-## seulement au départ ; le brouillard suit les navires par son shader.
+## seulement au départ : quand la vue tourne, seule leur transformation change. Le brouillard suit les navires par son shader.
 
 const SEA_COLOR: Color = Color("2391a6")
 const BEACH_COLOR: Color = Color("ecd49a")
@@ -9,7 +9,6 @@ const LAND_COLOR: Color = Color("86a847")
 const BEACH_WIDTH: float = 18.0
 
 var _map: SeaMap
-var _from_map: Transform2D
 
 
 static func corners_of(rect: Rect2) -> PackedVector2Array:
@@ -21,10 +20,10 @@ static func corners_of(rect: Rect2) -> PackedVector2Array:
 	]
 
 
-func show_map(map: SeaMap, from_map: Transform2D) -> void:
-	_map = map
-	_from_map = from_map
-	queue_redraw()
+func show_map(map: SeaMap) -> void:
+	if map != _map:
+		_map = map
+		queue_redraw()
 
 
 func show_seen(fog: FogDisplay) -> void:
@@ -34,7 +33,6 @@ func show_seen(fog: FogDisplay) -> void:
 func _draw() -> void:
 	if _map == null:
 		return
-	draw_set_transform_matrix(_from_map)
 	var sea: PackedVector2Array = corners_of(_map.bounds)
 	_draw_area(sea, SEA_COLOR)
 	for island: PackedVector2Array in _map.islands:
