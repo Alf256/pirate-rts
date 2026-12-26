@@ -79,6 +79,35 @@ var skill_bonuses: Dictionary[int, Dictionary] = {
 ## Compétences acquises, par joueur. `Match` les y met toutes ; la vue d'un joueur, les
 ## siennes seulement.
 var skills: Dictionary[int, Array] = {}
+## Camp de chaque joueur, mis par `Match` et par sa vue.
+var factions: Dictionary[int, int] = {}
+
+# Quêtes
+## Attente avant la première quête de la colonie, puis après chacune, à `quest_wait_spread`
+## près.
+var quest_first_wait: float = 120.0
+var quest_wait: float = 240.0
+var quest_wait_spread: float = 30.0  # Repère
+var quests: Array[QuestKind] = [
+	QuestKind.create(
+		&"tavern_feast", [Faction.PIRATE], "Fête à la taverne",
+		"L'équipage a soif, capitaine, et la taverne est à sec. Remplissez les tonneaux :"
+		+ " chacun paiera son écot.",
+		QuestKind.Goal.PRODUCE, 4, 2, 1, {Goods.GOLD: 10}, Goods.RUM
+	),
+	QuestKind.create(
+		&"governor_feast", [Faction.FRENCH], "Fête du gouverneur",
+		"Le gouverneur donne une fête et veut une haie d'honneur. Présentez-lui vos"
+		+ " mousquetaires en rang : il saura s'en souvenir.",
+		QuestKind.Goal.MUSTER, 3, 1, 1, {Goods.GOLD: 10}
+	),
+	QuestKind.create(
+		&"sardine_feast", [Faction.SPANISH], "Fête de la sardine",
+		"Pour la fête de la sardine, tout le port attend une belle prise. Une sardine ?"
+		+ " Non : une baleine !",
+		QuestKind.Goal.WHALE, 1, 1, 1, {Goods.FOOD: 10}
+	),
+]  # Repère
 
 # Jour et nuit
 var day_duration: float = 300.0  # Repère
@@ -202,6 +231,8 @@ var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55, 0.7, 0.85]  # Repèr
 ## Ressources de moins pour chaque module, puis ressources manquantes que remplace 1 or.
 var royal_arsenal_discount: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
 var mint_gold_worth: Array[int] = [2, 3, 4, 5, 6]  # Repère après le niveau 1
+## Les pirates, qui ne vendent pas leur or, s'en servent même sans hôtel des monnaies.
+var pirate_gold_worth: int = 1
 ## Phare des naufrageurs : portée, et part de vitesse perdue par un navire ennemi éclairé.
 var wreckers_light_range: Array[float] = [120.0, 160.0, 200.0, 240.0, 280.0]  # Repère après le niveau 1
 var wreckers_light_slowdown: float = 0.2
@@ -570,6 +601,9 @@ static func trial() -> Balance:
 	balance.porters_shelter_time /= TRIAL_SPEED
 	balance.commission_delay /= TRIAL_SPEED
 	balance.trader_quay_time /= TRIAL_SPEED
+	balance.quest_first_wait /= TRIAL_SPEED
+	balance.quest_wait /= TRIAL_SPEED
+	balance.quest_wait_spread /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED
@@ -605,6 +639,19 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 	for threshold: int in thresholds:
 		level += int(experience >= threshold)
 	return level
+
+
+func quest_kind(id: StringName) -> QuestKind:
+	return quests[quests.find_custom(func(kind: QuestKind) -> bool: return kind.id == id)]
+
+
+func soldiers_highest_level() -> int:
+	return soldiers_level_experience.size() + 1
+
+
+## Ressources manquantes que remplace 1 or dans un prix, sans hôtel des monnaies.
+func gold_worth_of(player_id: int) -> int:
+	return pirate_gold_worth if factions.get(player_id) == Faction.PIRATE else 0
 
 
 ## Ce que les compétences de ce joueur multiplient, ou 1.

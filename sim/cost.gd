@@ -1,7 +1,7 @@
 class_name Cost
 extends RefCounted
 ## Prix en ressources, par exemple `{Goods.WOOD: 2}`. Il se paie avec le stock de
-## tous les ports du joueur, par `refusal` puis `pay` : l'hôtel des monnaies y compte.
+## tous les ports du joueur, par `refusal` puis `pay` : l'or y remplace ce qui manque.
 ## `missing` et `take` prennent les ressources telles quelles, pour une recette ou une
 ## livraison.
 
@@ -63,8 +63,8 @@ static func pay(
 	return take(ports, settled(balance, ports, price))
 
 
-## Ce que ces ports versent vraiment pour ce prix : avec un hôtel des monnaies, de l'or y
-## remplace ce qui manque. Le prix reste tel quel si leur or n'y suffit pas.
+## Ce que ces ports versent vraiment pour ce prix : chez les pirates ou avec un hôtel des
+## monnaies, de l'or y remplace ce qui manque. Le prix reste tel quel si leur or n'y suffit pas.
 static func settled(
 	balance: Balance, ports: Array[Port], price: Dictionary[int, int]
 ) -> Dictionary[int, int]:
