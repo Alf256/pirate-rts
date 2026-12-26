@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { worker } from './benches.js';
 import { random } from './shared.js';
 import { GROUND } from './ports.js';
 import {
@@ -248,7 +249,13 @@ export function tavern(b, style, { x, z, plan: { w, d } }) {
   netHeap(b, 2.25, Y, -0.55, 0.6);
   anchor(b, -0.02, Y, -1.98, -0.1, 0.3);
   pot(b, 0.35, Y, 1.15, 3);
-  b.mark('stand_merchant', 0.62, Y, -1.28);
+  b.mark('stand_merchant', 0.38, Y, -1.28);
   b.mark('stand_guard', 2.05, Y, -1.1, 0);
-  b.route('woman', [[0.62, Y, 0.55], [0.85, Y, 0.95], [2.35, Y, 0.95]]);
+  worker(b, 'drinker', 0.92, 1.66, -0.2);
+  worker(b, 'fiddler', 0.66, -0.42);
+  worker(b, 'dancer', 1.4, -0.5);
+  // La nuit, il y a du monde.
+  b.mark('night_reveller', 1.75, Y, -0.5, Math.PI);
+  b.mark('night_tippler', 2.55, Y, 1.4, Math.PI - 0.2);
+  b.route('woman', [[0.62, Y, 0.55], [0.85, Y, 0.95], [2, Y, 0.95]]);
 }

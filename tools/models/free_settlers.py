@@ -1,4 +1,4 @@
-"""Colons, marins et habitants de chaque camp, d'après des modèles libres. Usage : voir `free_people.py`."""
+"""Colons, marins, habitants et figurants de chaque camp, d'après des modèles libres. Usage : voir `free_people.py`."""
 import sys
 from functools import partial
 from pathlib import Path
@@ -135,8 +135,46 @@ def residents(camp, is_pirate):
     ]
 
 
+def friar(d, camp):
+    """Robe de bure et capuce."""
+    body(d, BROWN, LINEN, True)
+    d.under_skirt()
+    d.chemise(BROWN)
+    d.dress(BROWN, BROWN, BROWN)
+
+
+def workers(camp, is_pirate):
+    """Figurants d'un seul geste, devant chaque bâtiment : `town_life.gd` les place et les anime."""
+    roles = {
+        'sawyer': (partial(craftsman, index=1), 'sawyer'),
+        'pounder': (partial(farmer, index=2), 'pounder'),
+        'weaver': (woman, None),
+        'stirrer': (partial(craftsman, index=2, is_bearded=False), 'stirrer'),
+        'stacker': (partial(farmer, index=1), 'stacker'),
+        'clerk': (merchant, 'clerk'),
+        'cooper': (partial(craftsman, index=0), 'cooper'),
+        'sweeper': (woman, 'sweeper'),
+    }
+    if camp is CAMPS['french']:
+        roles['tanner'] = (partial(craftsman, index=1), None)
+    if camp is CAMPS['spanish']:
+        roles['friar'] = (friar, None)
+    if is_pirate:
+        roles |= {
+            'drinker': (partial(deckhand, index=1), 'drinker'),
+            'tippler': (brute, 'drinker'),
+            'fiddler': (partial(deckhand, index=2, hat='tricorne'), 'fiddler'),
+            'dancer': (woman, None),
+            'reveller': (partial(deckhand, index=0), None),
+        }
+    return [
+        (partial(dress, camp=camp), tool, [(role, (i - 6) * 2.2, 0)])
+        for i, (role, (dress, tool)) in enumerate(roles.items())
+    ]
+
+
 # Tenues, part des triangles gardés, côté de l'image d'un personnage et matière du jeu.
-KINDS = {'settlers': (settlers, 0.5, 512, 'people'), 'sailors': (sailors, 0.3, 384, 'sailors'), 'residents': (residents, 0.4, 384, 'people')}
+KINDS = {'settlers': (settlers, 0.5, 512, 'people'), 'sailors': (sailors, 0.3, 384, 'sailors'), 'residents': (residents, 0.4, 384, 'people'), 'workers': (workers, 0.35, 384, 'people')}
 
 
 if __name__ == '__main__':

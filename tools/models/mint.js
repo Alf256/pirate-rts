@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { coinBench } from './benches.js';
 import { doorAt, onWalls } from './houses.js';
 import { GROUND } from './ports.js';
 import { banner, barrel, flagpole, lantern, pot, shrub } from './props.js';
@@ -184,7 +185,8 @@ export function mint(b, style, hall) {
   for (const z of [-0.72, 0.74]) pot(b, 0.32, GROUND, z, 4 + z);
   shrub(b, -2.4, GROUND, 1.75, 0.42, 5, true);
   lantern(b, 0.24, GROUND + 1.72, 1.2);
-  b.mark('stand_merchant', 1.75, Y, 1.62, -2.4);
+  b.mark('stand_merchant', 1.57, Y, 1.6, -2.4);
   b.mark('stand_guard', 0.45, Y, -0.45, 0);
-  b.route('docker', [[1.75, Y, -1.45], [1.65, Y, -0.35], [1.75, Y, 0.3]]);
+  coinBench(b, 0.75, 0.4, 0);
+  b.route('docker', [[1.66, Y, -1], [1.65, Y, -0.35], [1.75, Y, 0.3]]);
 }

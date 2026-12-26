@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 stencil_mode write, compare_always, 3;
 #include "res://assets/models/people_painted.gdshaderinc"
-// Colons et habitants : des bras et des jambes qui bougent. UV2 dit combien le point suit
+// Colons, habitants et figurants : des bras et des jambes qui bougent. UV2 dit combien le point suit
 // son membre, puis le numéro de ce membre (free_people.py).
 
 // Un colon porte tous les outils et toutes les charges ; seuls ceux du moment se
@@ -13,8 +13,8 @@ instance uniform float walk : hint_range(0.0, 1.0) = 0.0;
 instance uniform float work : hint_range(0.0, 1.0) = 0.0;
 instance uniform float carry : hint_range(0.0, 1.0) = 0.0;
 instance uniform float phase = 0.0;
-// Geste : 0 hache, 1 pioche, 2 faux, 3 cueillette, 4 chasse, 5 marteau.
-// -1 : geste commun des habitants.
+// Geste : 0 hache, 1 pioche, 2 faux, 3 cueillette, 4 chasse, 5 marteau, puis ceux des
+// figurants des bâtiments, dans l'ordre de `TownLife.Task`. -1 : geste commun des habitants.
 instance uniform int task = -1;
 // Ressource portée, une valeur de `Goods`.
 instance uniform int cargo = -1;
@@ -30,8 +30,25 @@ const int SCYTHE = 2;
 const int BASKET = 3;
 const int GUN = 4;
 const int HAMMER = 5;
+const int SAW = 6;
+const int POUND = 7;
+const int WEAVE = 8;
+const int STIR = 9;
+const int STACK = 10;
+const int COUNT = 11;
+const int ROLL = 12;
+const int SWEEP = 13;
+const int TOAST = 14;
+const int FIDDLE = 15;
+const int DANCE = 16;
+const int PRAY = 17;
 // Longueur d'un bras, de l'épaule à la main.
 const float ARM = 0.3 * HEIGHT;
+// Main d'un bras au repos, et fût que l'on roule : `HAND` et `BARREL` dans kits.js.
+const vec2 PALM = vec2(0.125, 0.475) * HEIGHT;
+const vec2 BARREL = vec2(0.43, 0.17) * HEIGHT;
+// Tour du fût pour une foulée : `TownLife.STRIDE` et son rayon.
+const float ROLLING = 0.73;
 
 // Avancement du geste, de 0 à 1. `pace` : nombre de gestes par double pas.
 float cycle(float pace) {
@@ -74,6 +91,65 @@ vec4 gesture(out vec2 inward) {
 		inward = vec2(0.25, 0.5);
 		return vec4(mix(0.65, 1.75, up), 0.85, mix(-0.42, -0.25, up), 0.0);
 	}
+	if (task == SAW) {
+		inward = vec2(0.45, 0.3);
+		return vec4(0.62 + 0.34 * sin(phase * 0.9), 0.75, -0.3 - 0.05 * sin(phase * 0.9), 0.0);
+	}
+	if (task == POUND) {
+		float up = swing(cycle(0.7));
+		inward = vec2(0.85);
+		return vec4(mix(0.75, 1.6, up), mix(0.55, 1.4, up), mix(-0.22, 0.0, up), 0.0);
+	}
+	if (task == WEAVE) {
+		float side = sin(phase * 0.5);
+		inward = vec2(0.35 + 0.3 * side, 0.35 - 0.3 * side);
+		return vec4(1.2 + 0.28 * side, 1.2 - 0.28 * side, -0.14, 0.16 * side);
+	}
+	if (task == STIR) {
+		inward = vec2(0.85);
+		return vec4(0.95 + 0.22 * sin(phase * 0.5), 0.75 + 0.22 * sin(phase * 0.5), -0.16, 0.34 * cos(phase * 0.5));
+	}
+	if (task == STACK) {
+		// La caisse, prise au sol à droite, monte puis se pose sur la pile, et de même au retour.
+		float time = cycle(0.12);
+		float up = smoothstep(0.05, 0.28, time) - smoothstep(0.72, 0.95, time);
+		float over = smoothstep(0.24, 0.42, time) - smoothstep(0.58, 0.76, time);
+		inward = vec2(0.15);
+		return vec4(vec2(mix(0.75, 1.55, up)), mix(-0.85, 0.04, up), mix(1.45, 0.0, over));
+	}
+	if (task == COUNT) {
+		float nib = step(0.4, fract(phase * 0.05)) * sin(phase * 1.6);
+		inward = vec2(0.75 + 0.06 * nib, 0.35);
+		return vec4(1.12 + 0.05 * nib, 1.05, -0.05, 0.3 * sin(phase * 0.12));
+	}
+	if (task == ROLL) {
+		inward = vec2(0.2);
+		return vec4(vec2(0.95 + 0.12 * sin(phase)) * carry, -0.42 * carry, 0.0);
+	}
+	if (task == SWEEP) {
+		inward = vec2(0.3, 0.75);
+		return vec4(0.68, 0.95, -0.12, sin(phase * 0.42) * 0.5);
+	}
+	if (task == TOAST) {
+		// La chope attend, se lève, puis se vide.
+		float time = cycle(0.07);
+		float raised = smoothstep(0.35, 0.45, time) - smoothstep(0.9, 1.0, time);
+		float drunk = smoothstep(0.6, 0.68, time) - smoothstep(0.82, 0.9, time);
+		inward = vec2(0.1 + 0.55 * drunk, 0.3);
+		return vec4(0.95 + 0.65 * raised + 0.3 * drunk, 0.12, 0.12 * drunk, 0.12 * sin(phase * 0.2));
+	}
+	if (task == FIDDLE) {
+		inward = vec2(0.5, 0.1);
+		return vec4(1.5 + 0.1 * sin(phase * 1.1), 1.62, 0.03, 0.12 * sin(phase * 0.28));
+	}
+	if (task == DANCE) {
+		inward = vec2(-0.35, -0.55);
+		return vec4(2.5 + 0.3 * sin(phase), 1.0 + 0.4 * sin(phase * 0.5), 0.05 * sin(phase), 0.25 * sin(phase * 0.5));
+	}
+	if (task == PRAY) {
+		inward = vec2(0.92);
+		return vec4(1.0, 1.0, -0.07, 0.0);
+	}
 	inward = vec2(0.0);
 	// Le coup part lentement vers le haut puis retombe vite.
 	float blow = pow(0.5 + 0.5 * sin(phase * 0.55), 0.6);
@@ -109,6 +185,12 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 		closing = mix(closing, SHELTER_INWARD, cover);
 		spot.z -= side * closing * distance(place, vec2(0.0, SHOULDER));
 		place = turned(place, vec2(0.0, SHOULDER), angle);
+	} else if (limb == RESIDENT_LOAD && task == ROLL) {
+		angle = -phase * ROLLING;
+		place = turned(place, BARREL, angle);
+	} else if (limb == RESIDENT_LOAD && task > HAMMER) {
+		// Ce qu'on tient à deux mains, ou une chope pleine : la main le porte sans le pencher.
+		place += work * (turned(PALM, vec2(0.0, SHOULDER), pose.x) - PALM);
 	} else if (tool >= 0 && tool != BASKET && tool != GUN) {
 		// L'outil suit la main droite.
 		angle = work * pose.x;
@@ -116,13 +198,14 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 		place = turned(place, vec2(0.0, SHOULDER), angle);
 	}
 	// Le buste se penche sur l'ouvrage, et tout le corps se balance en marchant.
-	if (limb != 1 && limb != 2) {
+	bool is_rolling = limb == RESIDENT_LOAD && task == ROLL;
+	if (limb != 1 && limb != 2 && !is_rolling) {
 		float lean = work * pose.z - walk * 0.06 - carry * 0.12;
 		lean -= gale * (CROUCH + shiver * 0.05) * (1.0 - work * 0.6);
 		place = turned(place, vec2(0.0, HIP), lean);
 		normal.xy = turned(normal.xy, vec2(0.0), lean);
 	}
-	place.y += abs(cos(phase)) * 0.11 * walk - gale * 0.035 * HEIGHT;
+	place.y += abs(cos(phase)) * 0.11 * walk * float(!is_rolling) - gale * 0.035 * HEIGHT;
 	normal.xy = turned(normal.xy, vec2(0.0), angle);
 	spot.xy = place;
 	if (limb != 1 && limb != 2) {
