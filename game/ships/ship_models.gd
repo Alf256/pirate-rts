@@ -75,7 +75,10 @@ const HULLS: Dictionary[String, Dictionary] = {
 }
 const SMOKE: PackedScene = preload("res://game/ports/chimney_smoke.tscn")
 
-## Toiles de chaque camp : la même image, une colonne plus loin.
+## Navires aux voiles de lin brut.
+const LINEN: Array[Look] = [Look.FRIGATE]
+
+## Toiles de chaque camp : la même image, une colonne plus loin. Le lin brut est à part.
 static var _cloths: Dictionary[int, ShaderMaterial] = {}
 
 
@@ -97,16 +100,18 @@ static func create(look: Look, faction: int) -> Node3D:
 		if HULLS.has(part.name):
 			part.material_override = HULLS[part.name][faction]
 		elif part.name == &"cloth":
-			part.material_override = cloth_of(faction)
+			part.material_override = cloth_of(faction, look in LINEN)
 	return model
 
 
-static func cloth_of(faction: int) -> ShaderMaterial:
-	if not _cloths.has(faction):
+static func cloth_of(faction: int, is_linen: bool = false) -> ShaderMaterial:
+	var key: int = faction * 2 + int(is_linen)
+	if not _cloths.has(key):
 		var cloth: ShaderMaterial = FactionModels.MATERIALS["cloth"].duplicate()
 		cloth.set_shader_parameter("faction_column", FlagshipPennant.FACTION_COLUMNS[faction])
-		_cloths[faction] = cloth
-	return _cloths[faction]
+		cloth.set_shader_parameter("linen", float(is_linen))
+		_cloths[key] = cloth
+	return _cloths[key]
 
 
 ## Places repérées dans le modèle par `ships.js`, dans leur ordre.
