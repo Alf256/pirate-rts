@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c01fpgklsgloi"
-path="res://.godot/imported/plate_economic.webp-9ba5a5dae05273b098018af117d5e438.ctex"
+uid="uid://c8dvnskss0i0u"
+path="res://.godot/imported/plate_royal_navy.webp-f4a11d4f6e1dded18ab8730305759f25.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skills/plate_economic.webp"
-dest_files=["res://.godot/imported/plate_economic.webp-9ba5a5dae05273b098018af117d5e438.ctex"]
+source_file="res://assets/skills/plate_royal_navy.webp"
+dest_files=["res://.godot/imported/plate_royal_navy.webp-f4a11d4f6e1dded18ab8730305759f25.ctex"]
 
 [params]
 
