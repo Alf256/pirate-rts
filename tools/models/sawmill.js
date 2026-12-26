@@ -85,7 +85,8 @@ function trestles(b, x, z) {
     for (const side of [-1, 1]) {
       for (const lean of [-1, 1]) b.beam('darkPlanks', [lean * 0.75, 0, side * 0.45], [0, AXLE + 0.08, side * 0.42], 0.13);
     }
-    b.mark('turn_wheel', 0, AXLE, 0);
+    // Pas « wheel » : Godot en ferait une roue de véhicule.
+    b.mark('turn_mill', 0, AXLE, 0);
   });
 }
 
