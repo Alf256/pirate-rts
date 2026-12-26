@@ -1,7 +1,7 @@
 class_name RoadSystem
 extends GameSystem
 ## Une route relie la porte de l'entrepôt, ou du port s'il n'y en a pas, à celle de chaque
-## bâtiment et de chaque exploitation. Deux porteurs apportent aux bâtiments qui en
+## bâtiment et de chaque exploitation. Une charrette apporte aux bâtiments qui en
 ## consomment le chargement d'une recette, d'un navire ou d'une recrue : le travail commence
 ## quand il est arrivé. Sans chemin à pied, il n'y a ni route ni porteurs et le bâtiment
 ## n'attend rien.
@@ -190,7 +190,7 @@ func _walk(balance: Balance, porters: Porters, delta: float) -> void:
 	if porters.road.is_empty():
 		return
 	var length: float = length_of(porters.road)
-	var pace: float = balance.porters_speed * balance.skill_factor(porters.owner_id, &"porters_speed")
+	var pace: float = balance.cart_speed_of(porters.owner_id)
 	match porters.step:
 		Porters.Step.HOME:
 			if porters.is_supplying() and not porters.is_fleeing():
@@ -210,7 +210,7 @@ func _walk(balance: Balance, porters: Porters, delta: float) -> void:
 			if porters.walked == 0.0:
 				porters.carried = Goods.NONE
 				porters.step = Porters.Step.HOME
-	porters.position = _point_at(porters.road, porters.walked)
+	porters.position = point_at(porters.road, porters.walked)
 
 
 static func length_of(road: PackedVector2Array) -> float:
@@ -220,7 +220,8 @@ static func length_of(road: PackedVector2Array) -> float:
 	return total
 
 
-static func _point_at(road: PackedVector2Array, distance: float) -> Vector2:
+## Point de la route à cette distance du dépôt.
+static func point_at(road: PackedVector2Array, distance: float) -> Vector2:
 	for index: int in range(1, road.size()):
 		var stretch: float = road[index - 1].distance_to(road[index])
 		if distance <= stretch:

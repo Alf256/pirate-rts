@@ -1,8 +1,7 @@
 class_name SettlersSelection
 extends Node3D
 ## Unités de colons choisies, entourées au sol, comme les arbres qu'elles abattent. Un
-## clic gauche ou un rectangle les choisit, un clic droit sur un gisement ou un arbre
-## les y envoie.
+## clic gauche ou un rectangle les choisit, un clic droit sur un arbre les y envoie.
 
 ## Première des unités choisies : la barre montre son port.
 signal picked(settlers_id: int)
@@ -11,6 +10,7 @@ signal grouped(settlers_ids: Array[int])
 signal order_given(order: Order)
 signal sent(message: String)
 
+const ALONE: String = "Cette exploitation travaille seule, avec ses ouvriers et sa charrette"
 const RING_SCENE: PackedScene = preload("res://game/selection/selection_ring.tscn")
 ## Le cercle suit le zoom, mais entoure toujours l'unité.
 const RING_SCALE: float = 0.4
@@ -146,44 +146,33 @@ func _unhandled_input(event: InputEvent) -> void:
 	if units.is_empty():
 		return
 	var deposit: Deposit = _deposits.deposit_under(click.position)
-	var tree: int = _tree_under(click.position) if deposit == null else Forest.NO_TREE
 	if deposit != null:
-		# L'ordre ne nomme qu'une ressource : un autre port en a peut-être un gisement à lui.
-		units = _able_or_all(units, func(port: Port) -> bool:
-			return deposit.goods in port.harvestable and (
-				deposit in _map.deposits_within(port.position, _view.balance().harvest_range)
-			)
+		# Ses ouvriers et sa charrette n'attendent pas de colons.
+		sent.emit(
+			ALONE if deposit.goods in _view.ports[units[0].port_id].opened
+			else OpeningSystem.explain(deposit.goods)
 		)
-	elif tree != Forest.NO_TREE:
-		units = _able_or_all(units, func(port: Port) -> bool:
-			return tree in _map.forest().reachable(port.position, _view.balance().harvest_range)
-		)
-	var unit: Settlers = units[0]
-	var sentence: String = "Vos colons vont %s"
-	if unit.is_travelling() and not unit.is_outbound:
-		sentence = "Après ce trajet, vos colons iront %s"
-	if deposit != null and OpeningSystem.is_needed(
-		_view.ports[unit.port_id], _view.settlers_of(unit.port_id), deposit.goods
-	):
-		sent.emit(OpeningSystem.explain(deposit.goods))
+		return
+	var tree: int = _tree_under(click.position)
+	if tree == Forest.NO_TREE:
+		return
+	units = _able_or_all(units, tree)
+	var is_returning: bool = units[0].is_travelling() and not units[0].is_outbound
+	sent.emit(
+		"Après ce trajet, vos colons iront abattre ces arbres" if is_returning
+		else "Vos colons vont abattre ces arbres"
+	)
 	# L'hôte refuse ce qui est hors de portée, et dit pourquoi.
-	elif deposit != null:
-		sent.emit(sentence % ("chercher : %s" % GoodsNames.NAMES[deposit.goods].to_lower()))
-		for sent_unit: Settlers in units:
-			order_given.emit(HarvestSystem.assign_order(sent_unit.id, deposit.goods))
-	elif tree != Forest.NO_TREE:
-		sent.emit(sentence % "abattre ces arbres")
-		for sent_unit: Settlers in units:
-			order_given.emit(
-				WoodcuttingSystem.cut_order(sent_unit.id, _map.forest().position_of(tree))
-			)
+	for unit: Settlers in units:
+		order_given.emit(WoodcuttingSystem.cut_order(unit.id, _map.forest().position_of(tree)))
 
 
-## Unités dont le port permet ce travail. S'il n'y en a aucune, toutes, pour que l'hôte
-## dise pourquoi il refuse.
-func _able_or_all(units: Array[Settlers], is_able: Callable) -> Array[Settlers]:
-	var able: Array[Settlers] = units.filter(
-		func(unit: Settlers) -> bool: return is_able.call(_view.ports[unit.port_id])
+## Unités dont le port est assez près de cet arbre. S'il n'y en a aucune, toutes, pour que
+## l'hôte dise pourquoi il refuse.
+func _able_or_all(units: Array[Settlers], tree: int) -> Array[Settlers]:
+	var able: Array[Settlers] = units.filter(func(unit: Settlers) -> bool:
+		var place: Vector2 = _view.ports[unit.port_id].position
+		return tree in _map.forest().reachable(place, _view.balance().harvest_range)
 	)
 	return units if able.is_empty() else able
 

@@ -39,28 +39,29 @@ func test_each_player_starts_with_one_port_and_only_merchants_have_stock() -> vo
 
 
 func test_merchant_port_produces_until_its_stock_is_full() -> void:
+	# La première charrette n'a que l'aller à faire, puis il en arrive une par récolte.
+	_wait_for_stock(_balance.starting_stockpile + 1)
 	_simulation.advance(_balance.harvest_time - 1.0)
-	assert_int(_stock(FRENCH_ID)).is_equal(_balance.starting_stockpile)
-	assert_float(_settlers_time_left()).is_equal_approx(1.0, 0.01)
-	_simulation.advance(1.0)
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.starting_stockpile + 1)
-	_simulation.advance(_balance.harvest_time * (_balance.max_stockpile + 1))
+	_simulation.advance(2.0)
+	assert_int(_stock(FRENCH_ID)).is_equal(_balance.starting_stockpile + 2)
+	_simulation.advance(_balance.harvest_time * _balance.max_stockpile)
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile)
 
 
-func test_production_starts_again_from_zero_once_a_full_stock_is_used() -> void:
-	_simulation.advance(_balance.harvest_time * _balance.max_stockpile)
+func test_a_cart_that_waited_brings_its_load_as_soon_as_there_is_room() -> void:
+	_simulation.advance(_balance.harvest_time * (_balance.max_stockpile + 1))
+	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile)
 	_order_load()
 	_wait_for_cargo()
+	_simulation.advance(Simulation.STEP)
+	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile)
+	# Puis elle repart de zéro.
+	_port_in_state().take_goods(Goods.GOLD)
+	_simulation.advance(_balance.harvest_time - 2.0)
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile - 1)
-	assert_float(_settlers_time_left()).is_equal_approx(
-		_balance.harvest_time, 1.0
-	)
-
-
-func test_pirate_port_never_gets_what_can_be_exported() -> void:
-	_simulation.advance(_balance.harvest_time * 2.0)
-	assert_int(_stock(PIRATE_ID)).is_equal(0)
+	_simulation.advance(3.0)
+	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile)
 
 
 func test_ship_loads_one_cargo_at_its_port() -> void:
@@ -75,19 +76,17 @@ func test_ship_loads_one_cargo_at_its_port() -> void:
 
 func test_the_ship_takes_the_goods_it_was_sent_for() -> void:
 	_start([Goods.GOLD, Goods.FURS])
-	_harvest(Goods.FURS)
 	_simulation.advance(_balance.harvest_time)
 	var port_id: int = _port_of(FRENCH_ID).id
 	assert_str(_submit_load(FRENCH_ID, port_id, Goods.FURS)).is_empty()
 	_wait_for_cargo()
 	assert_int(_ship_of(FRENCH_ID).cargo).is_equal(Goods.FURS)
 	assert_int(_stock(FRENCH_ID, Goods.FURS)).is_equal(0)
-	assert_int(_stock(FRENCH_ID, Goods.GOLD)).is_equal(1)
+	assert_int(_stock(FRENCH_ID, Goods.GOLD)).is_equal(_balance.starting_stockpile + 1)
 
 
 func test_goods_for_the_port_and_missing_goods_are_refused_with_a_reason() -> void:
 	_start([Goods.WOOD, Goods.GOLD])
-	_harvest(Goods.WOOD)
 	_simulation.advance(_balance.harvest_time)
 	var port_id: int = _port_of(FRENCH_ID).id
 	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_greater_equal(1)
@@ -169,7 +168,6 @@ func test_every_start_can_load_on_the_real_map() -> void:
 		)
 		TestMaps.open_everything(_simulation)
 		var goods: int = _port_of(FRENCH_ID).harvestable.filter(Goods.is_exportable)[0]
-		_harvest(goods)
 		assert_str(_submit_load(FRENCH_ID, _port_of(FRENCH_ID).id, goods)).is_empty()
 		_simulation.advance(_balance.harvest_time)
 		assert_int(_ship_of(FRENCH_ID).cargo).is_equal(goods)
@@ -185,13 +183,15 @@ func _submit_load(player_id: int, port_id: int, goods: int = Goods.GOLD) -> Stri
 	)
 
 
-func _harvest(goods: int) -> void:
-	var unit: Settlers = _simulation.view_for(FRENCH_ID).settlers_of(_port_of(FRENCH_ID).id)[0]
-	assert_str(_simulation.submit(FRENCH_ID, HarvestSystem.assign_order(unit.id, goods))).is_empty()
+func _wait_for_stock(stock: int) -> void:
+	for step: int in ceili(_balance.harvest_time / Simulation.STEP):
+		if _stock(FRENCH_ID) >= stock:
+			return
+		_simulation.advance(Simulation.STEP)
 
 
-func _settlers_time_left() -> float:
-	return _simulation.view_for(FRENCH_ID).settlers_of(_port_of(FRENCH_ID).id)[0].time_left
+func _port_in_state() -> Port:
+	return _simulation._state.ports[_port_of(FRENCH_ID).id]
 
 
 func _stock(player_id: int, goods: int = Goods.GOLD) -> int:

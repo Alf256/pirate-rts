@@ -16,7 +16,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le premier à atteindre le score fixé avant la partie gagne. Par défaut : 2 000.
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
-- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, retour des porteurs, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
+- L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, retour des charrettes, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 20 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 30 de chaque au niveau 1.
 
 ### Paliers
 
@@ -54,7 +54,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | --- | --- | --- | --- |
 | 1 | Marche forcée : soldats 15 % plus rapides | Bon vent : navires 8 % plus rapides | Bonnes récoltes : récolte 15 % plus rapide |
 | 1 | Solde : renforts 40 % plus rapides | Charpentiers : 1 bois répare 75 points de coque au lieu de 50 | Entrepôts pleins : 1 place de plus par ressource dans chaque port |
-| 1 | Remparts : bâtiments 25 % plus solides | Cales sèches : navires construits 25 % plus vite | Bonnes routes : porteurs 40 % plus rapides |
+| 1 | Remparts : bâtiments 25 % plus solides | Cales sèches : navires construits 25 % plus vite | Bonnes routes : charrettes 40 % plus rapides |
 | 2 | Tir groupé : tirs des soldats 15 % plus forts | Canonniers : tirs large et long rechargés 15 % plus vite | Ateliers : recettes 25 % plus rapides |
 | 2 | Vétérans : une recrue commence au moins au niveau 2 | Chêne massif : 15 % de coque en plus | Négoce : la commande suivante arrive deux fois plus tôt |
 | 2 | Siège : un port se prend 40 % plus vite | Manœuvre : la capacité revient deux fois plus tôt | Contremaîtres : chantiers des colons 30 % plus rapides |
@@ -106,7 +106,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Ports
 
-- Un port ne produit rien seul : ses colons remplissent son stock.
+- Un port ne produit rien seul : ses exploitations et ses colons remplissent son stock.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».
@@ -130,14 +130,10 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 ### Colons
 
 - 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 7 au maximum, sans compter les compétences.
-- Le joueur choisit une unité d'un clic sur la carte ou dans le menu du port, puis l'envoie sur un gisement ou sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
-- Le joueur choisit ce que récolte chaque unité à portée du port, et peut en changer. À l'aller, l'unité change de route aussitôt ; une fois sur place, elle finit d'abord son trajet, pour ne rien perdre.
-- Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, sans jamais lancer de chantier : d'abord ce qui s'exporte, puis le bois, la nourriture et la pierre. Au départ, elle va donc au bois.
-- Un aller-retour vers un gisement rapporte une cargaison toutes les 4 minutes au niveau 1, quelle que soit la distance. Le bois suit la règle de l'abattage.
-- Une unité gagne 1 point d'expérience par cargaison rapportée, quelle que soit la ressource. Niveau 2 à 3 points, niveau 3 à 8 points : récolte 15 % plus rapide à chaque niveau. Elle les garde en changeant de gisement. Seul son propriétaire les voit.
-- Stock plein : l'unité attend au port. Elle repart dès qu'une place se libère.
-- Les colons pirates récoltent le bois, la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
-- Au travail, ils font le geste de leur tâche : hache pour le bois, pioche pour la pierre et l'or, faux pour la nourriture, panier pour les épices, fusil pour les fourrures, marteau sur un chantier. Le geste suit ce qu'ils font, pas le dernier ordre reçu. Au retour, leur chargement se voit sur leur dos.
+- Le joueur choisit une unité d'un clic sur la carte ou dans le menu du port, puis l'envoie sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
+- Les colons abattent des arbres et bâtissent. Sans consigne, une unité va au bois. Elle ne récolte rien d'autre : les exploitations travaillent seules, voir « Exploitations ». Les colons n'ont pas d'expérience.
+- Stock de bois plein : l'unité attend au port. Elle repart dès qu'une place se libère.
+- Au travail, ils font le geste de leur tâche : hache pour le bois, marteau sur un chantier. Le geste suit ce qu'ils font, pas le dernier ordre reçu. Au retour, leur chargement se voit sur leur dos.
 - Un adversaire voit les colons, leur geste et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock : à l'aller, leurs mains sont vides.
 
 ### Soldats
@@ -266,7 +262,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Rien ne repousse à moins de 12 unités d'un port, d'un bâtiment, d'un chantier ou d'une exploitation : une pousse déjà là disparaît. Si le bâtiment est détruit, la forêt reprend sa place.
 - Un arbre attend que les colons et les soldats posés à sa place soient partis.
 - Une forêt rasée d'un coup repousse par morceaux, 150 arbres par seconde au plus.
-- Un gisement de gibier a 6 animaux. Chaque cargaison de fourrures en prend un, quand les colons repartent du gisement. Il revient après 5 minutes. S'il n'en reste plus, les colons attendent au port.
+- Un gisement de gibier a 6 animaux. Chaque cargaison de fourrures en prend un, quand la charrette est chargée. Il revient après 5 minutes. S'il n'en reste plus, les trappeurs attendent.
 - Le nombre d'animaux affichés est ce qui reste à prendre. Un joueur le connaît autour de ses ports et là où il voit ; ailleurs, il garde ce qu'il a vu en dernier.
 - Dans une partie d'essai, ces durées sont divisées par 3, et le terrain dégagé au départ autour des ports le reste.
 
@@ -314,7 +310,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | --- | --- | --- | --- |
 | Maison des fourrures | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30, 40, 50 et 60 points de plus |
 | Arsenal royal | Français | 3 bois, 3 pierres | Un navire y change un module déjà posé ; tout module y coûte 1, 2, 3, 4 et 5 ressources de moins |
-| Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40, 55, 70 et 85 % plus vite |
+| Mission | Espagnols | 2 bois, 3 pierres | La mine d'or de ce port produit 25, 40, 55, 70 et 85 % plus vite |
 | Hôtel des monnaies | Espagnols | 3 pierres, 2 or | 1 or remplace 2, 3, 4, 5 et 6 ressources manquantes dans un prix |
 | Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Un phare, et les navires ennemis à moins de 120, 160, 200, 240 et 280 unités sont 20 % plus lents |
 
@@ -351,14 +347,16 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Un remboursement va aux ports qui ont payé ; si l'un d'eux a été pris entre-temps, à celui du comptoir.
 - Un comptoir pris par les pirates reste fermé.
 
-### Routes et porteurs
+### Routes et charrettes
 
 - Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche ; aux champs, du côté de la ville. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
 - Une route qui va du même côté qu'une autre la suit, puis s'en détache à un croisement : la ville n'a qu'un réseau, sans routes côte à côte. Suivre une autre route ne rallonge pas le chemin de plus de 70 %.
 - Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
-- Deux porteurs apportent à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, caserne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
-- Ce ne sont pas des colons du joueur : ils ne comptent pas dans ses unités et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
-- Des soldats ennemis tirent sur les porteurs à leur portée. Touchés, ils rentrent en courant avec leur chargement et reviennent après 60 secondes. Aucun ne meurt, mais le bâtiment attend. Ce qui était déjà arrivé continue de servir.
+- Des porteurs apportent, avec une charrette tirée par une mule, à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, caserne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
+- Chaque exploitation a aussi sa charrette, qui porte ses cargaisons au dépôt : voir « Exploitations ».
+- Ce ne sont pas des colons du joueur : les charrettes ne comptent pas dans ses unités et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
+- On reconnaît la ressource dans la charrette : grumes, pierres taillées, coffres d'or, sacs et maïs, paniers d'épices, peaux, ou caisses et tonneaux pour ce qui se fabrique. La couverture de la mule est aux couleurs du camp. Pour repartir, l'attelage pivote autour de ses roues ; roues et sabots suivent le chemin parcouru, sans glisser, à toutes les vitesses.
+- Des soldats ennemis tirent sur les charrettes à leur portée. Touchée, une charrette rentre en hâte avec son chargement, au dépôt ou à son exploitation, et repart après 60 secondes. Personne ne meurt, mais le bâtiment ou l'exploitation attend. Ce qui était déjà arrivé continue de servir.
 - Un bâtiment détruit rend au port les ressources qu'il attendait ou travaillait. Sans chantier naval, le navire commencé se finit au port. Un port pris rembourse un navire et une recrue à ceux qui les ont payés ; le reste suit le port.
 - Une caserne prépare une seule recrue à la fois. Une recrue gratuite, une arme et des renforts n'attendent pas de porteurs.
 - Sans chemin à pied, il n'y a ni route ni porteurs, et le bâtiment n'attend rien.
@@ -372,7 +370,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Poudrière | 1 bois et 1 pierre → 1 poudre noire |
 
 - Le bâtiment travaille seul avec le stock de son port, une recette par minute, sans occuper de colons.
-- Des porteurs lui apportent d'abord les ressources : voir « Routes et porteurs ». S'il en manque, ou si le produit n'a plus de place dans le stock, il s'arrête et repart seul où il en était.
+- Des porteurs lui apportent d'abord les ressources : voir « Routes et charrettes ». S'il en manque, ou si le produit n'a plus de place dans le stock, il s'arrête et repart seul où il en était.
 - Le joueur peut arrêter et relancer chaque bâtiment, pour garder ses ressources.
 - Seul le propriétaire voit ce qui se fabrique. Tous voient le bâtiment.
 - Les pirates distillent du rhum mais, comme pour le reste, ne l'exportent pas.
@@ -460,9 +458,14 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Les gisements sont fixes et inépuisables, sauf le gibier, qui met du temps à revenir. Ils se découvrent en explorant la carte.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
-- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent bâtir l'exploitation avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.
-- Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. Les mêmes colons récoltent ensuite. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
-- Envoyer des colons sur un gisement sauvage ne dépense rien : un message dit quoi bâtir. Pendant le chantier, une autre unité peut y être envoyée ; elle attend la fin des travaux.
+- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent d'abord bâtir l'exploitation : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.
+- Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. Les colons retournent ensuite au bois. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
+- **Une exploitation bâtie travaille seule**, sans que le joueur y envoie personne. Ses ouvriers, qui sont un décor, chargent sa charrette ; elle porte la cargaison au dépôt par la route, et la ressource n'entre dans le stock qu'à l'arrivée.
+- Une exploitation donne une cargaison toutes les 4 minutes, quelle que soit la longueur de sa route : plus la route est longue, plus le chargement est court. Il dure au moins 10 secondes, donc une route de plus de 230 unités ralentit la récolte. « Bonnes routes » raccourcit le trajet.
+- Stock plein : la charrette attend chargée devant le dépôt, et l'exploitation avec elle. Tout repart dès qu'une place se libère.
+- Sans chemin à pied jusqu'au dépôt, l'exploitation produit quand même, sans charrette sur la carte.
+- Les pirates exploitent la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
+- Un clic droit de colons sur un gisement ne fait que l'expliquer : sauvage, un message dit quoi bâtir ; bâti, qu'il travaille seul.
 - Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
 - Le premier port de chaque joueur commence avec 2 bois, de quoi bâtir une première exploitation. Le bois se récolte sans rien payer : personne ne reste bloqué.
@@ -494,6 +497,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Buisson à épices | hauteur | 0,55 |
 | Épi de maïs | hauteur | 0,75 |
 | Colon | hauteur | 0,8 |
+| Mule et sa charrette | longueur | 2,2 |
 | Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |
 | Latanier | hauteur moyenne | 2,2 |
@@ -561,7 +565,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Ordres de RTS : clic pour se déplacer ou attaquer.
 - Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble, ou colons entre eux, même de ports différents. S'il y a un navire ou des soldats dans le rectangle, les colons n'en font pas partie.
 - Un clic droit s'adresse à tout le groupe. À terre, les soldats marchent et les navires restent où ils sont, sauf ceux qui ont des soldats à débarquer. En mer, seuls les navires partent. Sur un navire du joueur, l'unité la plus proche embarque et les autres restent à terre.
-- Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart. Plusieurs unités de colons vont au même gisement, ou abattent des arbres voisins ; celles dont le port est trop loin restent à leur travail.
+- Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart. Plusieurs unités de colons abattent des arbres voisins ; celles dont le port est trop loin restent à leur travail.
 - Un navire porte au plus une cargaison, deux pour un galion, quatre pour un baleinier, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
 - Au chargement, le joueur choisit parmi les ressources qui s'exportent.
 - Tout le monde voit ce que porte un navire en vue.

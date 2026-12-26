@@ -17,6 +17,7 @@ import {
 import { dormer } from './roofs.js';
 import { scan } from './scans.js';
 import { gable } from './shared.js';
+import { sawmillParts, sawmillYard } from './sawmill.js';
 import { tower } from './towers.js';
 import { slipway, SLIP } from './slipways.js';
 import { tavern } from './tavern.js';
@@ -48,6 +49,11 @@ const HALLS = {
     french: { plan: { w: 3.3, isPlain: false } },
     spanish: { plan: { w: 2.3, d: 1.8, storeys: 2 } },
     pirate: { x: -1.5, plan: { w: 2.9, d: 1.7, roof: 'canvas' } },
+  },
+  sawmill: {
+    deck: [6, 5], x: -1.35, z: 0.35, plan: { w: 3.7, d: 1.7, storeys: 1, tall: 1.75, isOpen: true, chimney: false },
+    french: { plan: { roof: 'steep' } },
+    pirate: { plan: { roof: 'thatch' } },
   },
   cottage: {
     plan: { w: 2.9, d: 1.9, chimney: true, dress: 1 },
@@ -353,7 +359,15 @@ function manor(b, style) {
   b.route('woman', [[2.75, 0, 0.4], [2.6, 0, 1.45], [0.35, 0, 1.45], [-2.2, 0, 1.45]]);
 }
 
-const KINDS = { warehouse, shipyard, tower: watchtower, cottage, manor,
+/** Scierie : une halle ouverte, sa grande scie et ses grumes. */
+function sawmill(b, style) {
+  const hall = hallOf('sawmill', style);
+  hallBuilding(b, 'sawmill', style);
+  sawmillYard(b, style, (draw) => atHall(b, hall, () => draw(hall.plan)));
+}
+
+const KINDS = {
+  sawmill, warehouse, shipyard, tower: watchtower, cottage, manor,
   distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill, trading_post: tradingPost,
 };
 
@@ -368,6 +382,7 @@ const COMPLETE = {
 };
 
 export const buildings = {
+  ...sawmillParts(SCALE),
   ...Object.fromEntries(
     Object.entries(KINDS).flatMap(([kind, draw]) => Object.keys(STYLES).map((faction) => [
       `building_${kind}_${faction}`,

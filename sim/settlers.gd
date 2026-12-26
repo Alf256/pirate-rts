@@ -7,10 +7,6 @@ var id: int
 var owner_id: int
 var port_id: int
 var position: Vector2
-## Cargaisons rapportées, toutes ressources confondues, et niveau à partir de 1.
-## Connus du propriétaire seul.
-var experience: int = 0
-var level: int = 1
 ## Ressource rapportée en ce moment, une valeur de `Goods`. Visible par tous.
 var carried: int = Goods.NONE
 ## Ressource choisie, récoltée dès le prochain départ.
@@ -100,12 +96,6 @@ func stop_working() -> void:
 	is_working = false
 
 
-func change_goods(wanted: int) -> void:
-	if goods != wanted:
-		goods = wanted
-		turn_back()
-
-
 ## Abandonne un trajet où rien n'est encore récolté.
 func turn_back() -> void:
 	if is_outbound:
@@ -173,11 +163,6 @@ func walk_to(place: Vector2, distance: float) -> bool:
 	return position == place
 
 
-func gain_experience(balance: Balance) -> void:
-	experience += 1
-	level = Balance.level_for(experience, balance.settlers_level_experience)
-
-
 ## Un adversaire voit les colons et ce qu'ils portent, pas leurs consignes.
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
@@ -188,8 +173,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"count": count, "shelter_time": shelter_time if for_owner else signf(shelter_time),
 	}
 	if for_owner:
-		data["experience"] = experience
-		data["level"] = level
 		data["goods"] = goods
 		data["trip_goods"] = trip_goods
 		data["time_left"] = time_left
@@ -219,8 +202,6 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.work_goods = data["work_goods"]
 	settlers.count = data["count"]
 	settlers.shelter_time = data["shelter_time"]
-	settlers.experience = data.get("experience", 0)
-	settlers.level = data.get("level", 1)
 	settlers.goods = data.get("goods", Goods.NONE)
 	settlers.trip_goods = data.get("trip_goods", Goods.NONE)
 	settlers.time_left = data.get("time_left", 0.0)

@@ -1,7 +1,7 @@
 class_name HuntingSystem
 extends GameSystem
 ## Le gibier d'un gisement n'est pas sans fin : chaque cargaison de fourrures prend un
-## animal, qui revient plus tard. Sans gibier, les colons attendent au port.
+## animal, qui revient plus tard. Sans gibier, l'exploitation attend.
 
 
 ## Animaux encore à prendre sur ce gisement, désigné par son rang sur la carte.
@@ -16,15 +16,17 @@ static func deposit_of(state: Match, port: Port) -> int:
 	)
 
 
-## Vrai s'il reste un animal qu'aucune autre unité n'est partie chercher.
+## Vrai s'il reste un animal qu'aucun autre trappeur ne chasse déjà ici.
 static func has_game(state: Match, port: Port) -> bool:
-	var left: int = game_left(state, deposit_of(state, port))
-	for unit: Settlers in state.settlers_of(port):
-		left -= int(unit.trip_goods == Goods.FURS and unit.carried == Goods.NONE)
+	var deposit: int = deposit_of(state, port)
+	var left: int = game_left(state, deposit)
+	for cart: FarmCart in state.farm_carts.values():
+		if cart.goods == Goods.FURS and cart.is_loading:
+			left -= int(cart.place.is_equal_approx(state.map.deposits[deposit].position))
 	return left > 0
 
 
-## Quand les colons repartent du gisement avec leur cargaison.
+## Quand la charrette est chargée.
 static func take_animal(state: Match, port: Port) -> void:
 	var deposit: int = deposit_of(state, port)
 	var returns: PackedFloat32Array = state.hunted.get(deposit, PackedFloat32Array())

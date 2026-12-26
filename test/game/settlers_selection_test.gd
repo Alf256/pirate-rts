@@ -68,18 +68,19 @@ func test_a_right_click_on_a_wild_deposit_only_says_what_to_build() -> void:
 	assert_array(said).contains_exactly([OpeningSystem.explain(Goods.FOOD)])
 
 
-func test_a_right_click_on_a_deposit_sends_them_there() -> void:
+## Bâtie, elle a ses ouvriers et sa charrette : personne n'y va.
+func test_a_right_click_on_an_exploitation_only_says_that_it_works_alone() -> void:
 	(_state.ports.values()[0] as Port).opened.append(Goods.FOOD)
 	_show()
+	var said: Array[String] = []
+	(_scene.get_node("SettlersSelection") as SettlersSelection).sent.connect(said.append)
 	_click(FOOD_PLACE, MOUSE_BUTTON_RIGHT)
-	assert_array(_client.orders).is_empty()
+	assert_array(said).is_empty()
 	_click(_units[1].position, MOUSE_BUTTON_LEFT)
 	_click(FOOD_PLACE, MOUSE_BUTTON_RIGHT)
-	assert_array(_client.orders).has_size(1)
-	assert_int(_client.orders[0].target_id).is_equal(_units[1].id)
-	assert_int(_client.orders[0].goods).is_equal(Goods.FOOD)
 	_click(Vector2(-60, -10), MOUSE_BUTTON_RIGHT)
-	assert_array(_client.orders).has_size(1)
+	assert_array(_client.orders).is_empty()
+	assert_array(said).contains_exactly([SettlersSelection.ALONE])
 
 
 func test_a_right_click_on_a_tree_sends_them_to_cut_it() -> void:

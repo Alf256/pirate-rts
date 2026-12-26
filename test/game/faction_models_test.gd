@@ -32,7 +32,7 @@ func test_the_pier_points_to_the_sea() -> void:
 func test_every_part_of_a_port_or_building_has_a_shared_material() -> void:
 	var scenes: Array = FactionModels.PORTS.values() + [
 		FactionModels.PORT_SITE,
-	]
+	] + FactionModels.SAWMILLS.values() + FactionModels.SAWMILL_SITES.values()
 	for models: Dictionary in FactionModels.BUILDINGS.values():
 		scenes.append_array(models.values())
 	for houses: Array in FactionModels.HOUSES.values():

@@ -24,11 +24,9 @@ func before_test() -> void:
 	), _balance)
 	TestMaps.open_everything(_simulation)
 	_port().stockpile.clear()
-	for unit: Settlers in _simulation._state.settlers_of(_port()):
-		unit.goods = Goods.FURS
 
 
-func test_each_load_takes_an_animal_then_settlers_wait_for_one_to_return() -> void:
+func test_each_load_takes_an_animal_then_the_camp_waits_for_one_to_return() -> void:
 	assert_dict(_left(FRENCH_ID)).is_equal({1: 2})
 	_simulation.advance(_balance.harvest_time / 2.0)
 	assert_dict(_left(FRENCH_ID)).is_equal({1: 2})
@@ -37,23 +35,12 @@ func test_each_load_takes_an_animal_then_settlers_wait_for_one_to_return() -> vo
 	_simulation.advance(_balance.harvest_time * 2.0)
 	assert_dict(_left(FRENCH_ID)).is_equal({1: 0})
 	assert_int(_port().stock_of(Goods.FURS)).is_equal(2)
-	assert_bool(_unit().is_travelling()).is_false()
+	assert_bool(_cart().is_loading).is_false()
 	# Le premier animal pris est de retour.
 	_simulation.advance(_balance.harvest_time * 2.0)
-	assert_bool(_unit().is_travelling()).is_true()
+	assert_bool(_cart().is_loading).is_true()
 	_simulation.advance(_balance.harvest_time)
 	assert_int(_port().stock_of(Goods.FURS)).is_greater_equal(3)
-
-
-func test_two_units_never_leave_for_the_same_animal() -> void:
-	_balance.herd_size = 1
-	var second: Settlers = _simulation._state.add_settlers(_port())
-	second.goods = Goods.FURS
-	_simulation.advance(1.0)
-	assert_int(int(_unit().is_travelling()) + int(second.is_travelling())).is_equal(1)
-	_simulation.advance(_balance.harvest_time * 2.0)
-	assert_int(_port().stock_of(Goods.FURS)).is_equal(1)
-	assert_dict(_left(FRENCH_ID)).is_equal({1: 0})
 
 
 ## Le gibier pris trahirait des colons que l'adversaire ne voit pas.
@@ -73,5 +60,5 @@ func _port() -> Port:
 	return _simulation._state.ports.values()[0]
 
 
-func _unit() -> Settlers:
-	return _simulation._state.settlers_of(_port())[0]
+func _cart() -> FarmCart:
+	return _simulation._state.farm_cart_for(_port(), Goods.FURS)

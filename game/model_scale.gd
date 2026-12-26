@@ -20,6 +20,8 @@ const PORT: float = 0.7
 const BUILDING: float = 0.7
 const DEPOSIT: float = 0.9
 const SETTLER: float = 0.27
+## La mule et sa charrette, en mètres, à la taille du conducteur.
+const CART: float = 0.47
 ## Un peu plus grands que les colons : on doit lire une unité d'un coup d'œil.
 const SOLDIER: float = 0.34
 const DEER: float = 0.3

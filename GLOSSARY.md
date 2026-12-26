@@ -30,7 +30,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection`, `SoldiersSelection`, `SettlersSelection` | Unités du joueur qui recevront le prochain ordre : navires et soldats ensemble, ou colons entre eux |
 | Coque | `Hull` | Points de vie d'un navire |
-| Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
+| Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui abat des arbres et bâtit pour lui |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
 | Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
@@ -49,7 +49,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Réparation d'un bâtiment | `BuildingRepairSystem` | Travail d'une unité de colons sur un bâtiment abîmé, contre du bois |
 | Prise d'un port | `PortCaptureSystem`, `capturer_id` | Des soldats tiennent à côté d'un port ennemi, qui change de camp ; un navire, lui, s'aborde |
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
-| Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
+| Récolte | `Harvest` | Aller-retour des colons entre le port et des arbres |
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
 | Extension du port | `PortExtension`, `SeaMap.extension_places` | Bâtiment accolé au port, à une place fixe : entrepôt vers les terres (`INLAND`), chantier naval sur la côte (`SHORE`). Le côté `HEADLAND` attend le Fort |
@@ -76,7 +76,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Porte | `Doorway` | Où s'arrête la route d'un bâtiment, d'un port ou d'une exploitation, et la direction par laquelle on en sort (`outward`) |
 | Réseau de routes | `RoadNetwork`, `RoadMesh` | Les routes d'un port réunies en une seule chaussée : tronçons (`branches`), croisements et petites places (`squares`) |
 | Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |
-| Porteurs | `Porters` | Deux personnes par bâtiment qui consomme des ressources, qui apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue ; ce ne sont pas des colons |
+| Porteurs | `Porters` | Ceux qui mènent la charrette d'un bâtiment qui consomme des ressources, et apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue ; ce ne sont pas des colons |
+| Charrette | `Cart`, `CartNode` | Attelage d'une mule et de son conducteur, qui transporte une ressource à la fois sur les routes ; ce n'est pas un colon |
+| Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle charge (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
@@ -105,7 +107,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Végétation | `Vegetation` | Arbres, plantes et rochers affichés |
 | Détails du sol | `GroundCover` | Herbes, fleurs, cailloux et bois mort, affichés de près seulement |
 | Gisement | `Deposit` | Lieu d'une île où se trouve une ressource autre que le bois. Sauvage au départ (`WILD`) |
-| Exploitation | `OpeningSystem` | Ce que les colons bâtissent sur un gisement avant de récolter : champ, carrière, mine, camp de trappeurs ou plantation. Le joueur la choisit dans le menu du port, puis montre le gisement (`OpeningPlacement`). Le port retient les siennes (`Port.opened`) |
+| Exploitation | `OpeningSystem`, `ExploitationSystem` | Ce que les colons bâtissent sur un gisement : champ, carrière, mine, camp de trappeurs ou plantation. Elle travaille ensuite seule, avec ses ouvriers et sa charrette. Le joueur la choisit dans le menu du port, puis montre le gisement (`OpeningPlacement`). Le port retient les siennes (`Port.opened`) |
 | Paroi | `Deposit.rock` | Rocher qui domine un gisement de pierre ou d'or ; purement visuel |
 | Stock | `Stockpile` | Cargaisons en attente dans un port, comptées par ressource |
 | Réparation | `Repair` | Coque rendue à un navire proche d'un de ses ports : très lente et gratuite, ou rapide et payante sur ordre |
@@ -127,7 +129,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Tir long | `LongShot` | Attaque chargée puis visée par le joueur ; ses boulets volent et peuvent être esquivés |
 | Charge | `long_charge` | Temps passé à préparer un tir long ; il fixe sa portée |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
-| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires, les colons et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
+| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |

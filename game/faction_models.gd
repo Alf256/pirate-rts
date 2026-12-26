@@ -197,6 +197,19 @@ const HOUSE_SITES: Dictionary[int, Array] = {
 		preload("res://assets/models/site_manor_pirate.glb"),
 	],
 }
+## La scierie bâtie, puis son chantier, par couches comme les bâtiments.
+const SAWMILLS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/building_sawmill_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/building_sawmill_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/building_sawmill_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/building_sawmill_pirate.glb"),
+}
+const SAWMILL_SITES: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/site_sawmill_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/site_sawmill_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/site_sawmill_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/site_sawmill_pirate.glb"),
+}
 const SETTLERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/settlers_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/settlers_french.glb"),
@@ -338,6 +351,11 @@ const PEOPLE: Dictionary[String, Shader] = {
 	"sailors": preload("res://assets/models/sailors.gdshader"),
 	"soldiers": preload("res://assets/models/soldiers.gdshader"),
 }
+## Attelages, peints de la même façon. Le vent ne les fait pas bouger.
+const HARNESS: Dictionary[String, Shader] = {
+	"mule": preload("res://game/carts/mule.gdshader"),
+	"cart": preload("res://game/carts/cart.gdshader"),
+}
 const PAINT: StringName = &"paint"
 
 
@@ -361,12 +379,13 @@ static func soldiers_scene(faction: int, weapon: int) -> PackedScene:
 ## `null` : le modèle garde son propre matériau.
 static func material_of(mesh: Mesh) -> Material:
 	var own: Material = mesh.surface_get_material(0)
-	if not PEOPLE.has(own.resource_name):
+	var shader: Shader = PEOPLE.get(own.resource_name, HARNESS.get(own.resource_name))
+	if shader == null:
 		return MATERIALS.get(own.resource_name)
 	# Rangé avec le modèle : toutes les troupes d'un camp partagent le même matériau.
 	if not own.has_meta(PAINT):
 		var painted := ShaderMaterial.new()
-		painted.shader = PEOPLE[own.resource_name]
+		painted.shader = shader
 		painted.set_shader_parameter(PAINT, (own as BaseMaterial3D).albedo_texture)
 		own.set_meta(PAINT, painted)
 	return own.get_meta(PAINT)

@@ -14,7 +14,7 @@ const LOST: StringName = &"land_unit_lost"
 ## Envoyé au seul joueur attaqué.
 const ALERT: StringName = &"under_attack"
 
-enum Kind { SOLDIERS, SETTLERS, SHIP, BUILDING, PORT, PORTERS }
+enum Kind { SOLDIERS, SETTLERS, SHIP, BUILDING, PORT, CART }
 
 ## Autour du point visé, là où l'on cherche l'ennemi désigné : il a pu bouger.
 const PICK_REACH: float = 8.0
@@ -133,9 +133,9 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 	for unit: Settlers in state.settlers.values():
 		if unit.owner_id != player_id and unit.position != state.ports[unit.port_id].position:
 			found.append(Foe.create(Kind.SETTLERS, unit.id, unit.owner_id, unit.position))
-	for pair: Porters in state.porters.values():
-		if pair.owner_id != player_id and pair.is_outside() and not pair.is_fleeing():
-			found.append(Foe.create(Kind.PORTERS, pair.id, pair.owner_id, pair.position))
+	for cart: Cart in state.carts():
+		if cart.owner_id != player_id and cart.is_outside() and not cart.is_fleeing():
+			found.append(Foe.create(Kind.CART, cart.id, cart.owner_id, cart.position))
 	for ship: Ship in state.ships.values():
 		if (
 			ship.owner_id != player_id and not ship.is_out_of_combat() and ship.hull > 0.0
@@ -286,8 +286,8 @@ func _fire(
 			unit.count = maxi(unit.count - fallen, 0)
 			unit.end_trip()
 			unit.shelter_time = state.balance.settlers_shelter_time
-		Kind.PORTERS:
-			state.porters[foe.id].flee(state.balance.porters_shelter_time)
+		Kind.CART:
+			state.cart(foe.id).flee(state.balance.cart_shelter_time)
 		Kind.SHIP:
 			var ship: Ship = state.ships[foe.id]
 			var was_afloat: bool = ship.hull > 0.0
