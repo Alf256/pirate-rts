@@ -50,7 +50,6 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Prise d'un port | `PortCaptureSystem`, `capturer_id` | Des soldats tiennent à côté d'un port ennemi, qui change de camp ; un navire, lui, s'aborde |
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Abattage | `Woodcutting` | Coupe des arbres par une scierie, qui en tire du bois, ou à la place d'un chantier |
-| Bois flotté | `DriftwoodSystem` | Bois que ramasse un joueur sans scierie ni de quoi en payer une |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres tombent au début du chantier |
 | Extension du port | `PortExtension`, `SeaMap.extension_places` | Bâtiment accolé au port, à une place fixe : entrepôt vers les terres (`INLAND`), chantier naval sur la côte (`SHORE`). Le côté `HEADLAND` attend le Fort |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |

@@ -383,8 +383,6 @@ var sawmill_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var sawmill_reach: float = 20.0  # Repère
 var max_sawmills: int = 2  # Repère
 var sawmill_time: float = 120.0  # Repère
-## Secondes pour ramasser un bois flotté, quand un joueur ne peut plus bâtir de scierie.
-var driftwood_time: float = 60.0  # Repère
 ## Travail des ouvriers pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
@@ -817,7 +815,6 @@ static func trial() -> Balance:
 	balance.flagship_free_rebuild_time /= TRIAL_SPEED
 	balance.opening_time /= TRIAL_SPEED
 	balance.sawmill_time /= TRIAL_SPEED
-	balance.driftwood_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
 	balance.cart_shelter_time /= TRIAL_SPEED

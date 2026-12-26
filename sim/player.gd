@@ -28,8 +28,6 @@ var quests_done: Dictionary[StringName, int] = {}
 ## Dernière attaque à terre dont il a été prévenu.
 var alert_time: float = -INF
 var alert_position: Vector2
-## Secondes déjà passées à chercher le prochain bois flotté.
-var driftwood_search: float = 0.0
 
 
 func has_quest_from(origin: QuestKind.Origin, balance: Balance) -> bool:
