@@ -245,6 +245,7 @@ func test_a_royal_charter_pays_commissions_better() -> void:
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
 		port.stockpile[Goods.WOOD] = 20
+		_state.map.deposits.append(Deposit.create(Goods.FURS, port.position + Vector2(0, 40)))
 		port.harvestable.append(Goods.FURS)
 		port.opened.append(Goods.FURS)
 		port.add_building(Building.TRADING_POST, port.position + Vector2(15, 0))
