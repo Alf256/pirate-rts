@@ -16,15 +16,20 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      # Un lot en échec n'empêche pas de lire le résultat des autres.
+      fail-fast: false
+      matrix:
+        lot: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
         with:
           path: ~/.cache/pirate-rts
           key: godot-${{ runner.os }}-${{ hashFiles('scripts/godot.sh') }}
-      - run: scripts/test.sh
+      - run: scripts/test.sh --lot ${{ matrix.lot }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: rapport-tests
+          name: rapport-tests-${{ strategy.job-index }}
           path: reports/

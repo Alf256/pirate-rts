@@ -833,7 +833,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 ## Tests
 
-- GdUnit4, sans écran, lancés par GitHub Actions sur chaque PR.
+- GdUnit4, sans écran, lancés par GitHub Actions sur chaque PR, en six lots simultanés (`scripts/test.sh --lot 2/6`).
 - Un bon test joue une situation par le point d'entrée de la simulation et vérifie ce qu'un joueur verrait, pas les détails internes.
 - Les tests lisent les valeurs dans `Balance`, pour qu'un réglage changé ne casse rien.
 
