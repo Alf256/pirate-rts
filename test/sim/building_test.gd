@@ -173,6 +173,26 @@ func test_the_chosen_angle_is_kept_and_seen_by_everyone() -> void:
 			assert_array(_view(player_id).ports[port_id].building_turns).is_equal([turn])
 
 
+func test_an_extension_has_only_one_place_next_to_the_port() -> void:
+	for building: int in PortExtension.SIDES:
+		_create(Vector2(600, 0))
+		assert_str(_build(FRENCH_ID, building)).is_empty()
+		assert_vector(_unit(FRENCH_ID).building_place).is_equal(PortExtension.place_of(
+			_simulation._state.map, _port(FRENCH_ID).position, building
+		))
+
+
+func test_the_place_of_an_extension_stays_free() -> void:
+	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = EVERYTHING
+	for building: int in PortExtension.SIDES:
+		var place: Vector2 = PortExtension.place_of(
+			_simulation._state.map, _port(FRENCH_ID).position, building
+		)
+		assert_str(_simulation.submit(FRENCH_ID, BuildingSystem.build_order(
+			_unit(FRENCH_ID).id, Building.TOWER, place + Vector2(3, 3)
+		))).contains("agrandir le port")
+
+
 func test_a_destroyed_building_leaves_the_angle_of_the_others() -> void:
 	var port := Port.new()
 	port.add_building(Building.TOWER, Vector2(0, 10), 3)

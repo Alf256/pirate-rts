@@ -1,7 +1,8 @@
 class_name BuildingSystem
 extends GameSystem
 ## Une unité de colons construit un bâtiment près de son port, à la place choisie
-## par le joueur, au lieu de récolter. L'effet commence à la fin du chantier.
+## par le joueur, au lieu de récolter. Une extension du port n'a qu'une place, que le
+## joueur ne choisit pas. L'effet commence à la fin du chantier.
 
 ## Un type d'ordre par bâtiment. La cible est l'unité de colons.
 const ORDERS: Dictionary[int, StringName] = {
@@ -70,14 +71,16 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return refusal
 	return BuildingGround.rejection_for(
 		state.balance, state.map, state.felled, port.position,
-		port.taken_places(state.settlers_of(port)), building, order.target
+		port.taken_places(state.settlers_of(port)), building, _place_for(state, port, building, order)
 	)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var settlers: Settlers = state.settlers[order.target_id]
 	settlers.building = ORDERS.find_key(order.type)
-	settlers.building_place = order.target
+	settlers.building_place = _place_for(
+		state, state.ports[settlers.port_id], settlers.building, order
+	)
 	settlers.building_turn = (
 		maxi(order.goods, 0) % Building.TURNS if Building.can_turn(settlers.building) else 0
 	)
@@ -111,6 +114,12 @@ static func work(state: Match, settlers: Settlers, delta: float) -> bool:
 	settlers.work_place = settlers.building_place
 	settlers.building_time_left = maxf(settlers.building_time_left - delta, 0.0)
 	return settlers.building_time_left <= TIME_MARGIN
+
+
+func _place_for(state: Match, port: Port, building: int, order: Order) -> Vector2:
+	if PortExtension.is_extension(building):
+		return PortExtension.place_of(state.map, port.position, building)
+	return order.target
 
 
 func _cost(state: Match, player_id: int, building: int) -> Dictionary[int, int]:

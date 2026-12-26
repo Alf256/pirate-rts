@@ -21,10 +21,14 @@ static func rejection_for(
 	for other: Vector2 in taken:
 		if other.distance_to(place) < balance.building_radius * 2.0:
 			return "Un autre bâtiment occupe cette place"
+	if not PortExtension.is_extension(building):
+		for reserved: Vector2 in PortExtension.reserved_places(map, port):
+			if reserved.distance_to(place) < balance.building_radius * 2.0:
+				return "Cette place est gardée pour agrandir le port"
 	for deposit: Deposit in map.deposits:
 		if deposit.position.distance_to(place) < Forest.DEPOSIT_CLEARING:
 			return "Une ressource occupe cette place"
-	var refusal: String = _refusal_of_ground(balance, map, building, place)
+	var refusal: String = refusal_of_ground(balance, map, building, place)
 	if not refusal.is_empty():
 		return refusal
 	var standing: int = trees_on(balance, map, felled, place)
@@ -43,8 +47,8 @@ static func trees_on(
 	return standing
 
 
-## Sans île, la carte d'essai n'a pas de relief à vérifier.
-static func _refusal_of_ground(
+## Ce que le relief empêche. Sans île, la carte d'essai n'en a pas.
+static func refusal_of_ground(
 	balance: Balance, map: SeaMap, building: int, place: Vector2
 ) -> String:
 	if map.islands.is_empty():
