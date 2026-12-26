@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Lance les tests sans écran. Sans argument : tous. Sinon : les fichiers ou
 # dossiers donnés, par exemple `scripts/test.sh test/sim/movement_test.gd`.
+# `scripts/test.sh --lot 2/6` : le deuxième de six lots, à lancer en même temps.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [ "${1:-}" = --lot ]; then
+  number=${2%/*} count=${2#*/}
+  # Un fichier sur `count` : les plus longs, voisins dans la liste, se répartissent.
+  set -- $(find test -name '*_test.gd' | LC_ALL=C sort | awk -v n="$number" -v c="$count" 'NR % c == n % c')
+fi
 [ $# -gt 0 ] || set -- test
 targets=()
 for path in "$@"; do
