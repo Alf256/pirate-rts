@@ -43,6 +43,7 @@ static func create_all() -> Array[GameSystem]:
 		# Après tous les déplacements : écarte les coques qui se touchent.
 		CollisionSystem.new(),
 		WakeSystem.new(),
+		WhaleTrailSystem.new(),
 		RepairSystem.new(),
 		FlagshipSystem.new(),
 		WreckSystem.new(),
