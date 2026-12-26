@@ -150,8 +150,8 @@ export function lighthouse(b, style) {
   planksPile(b, 1.55, Y, 2, 0.12, 1.1);
   coil(b, 1.35, Y, 0.95);
   flagpole(b, style.faction, 1.95, Y, -0.85, 3.1);
-  b.mark('stand_guard', TOWER[0] + 1, GROUND + GALLERY + 0.1, TOWER[2] + 0.1, 0);
-  b.route('docker', [[1.6, Y, -1.1], [1.1, Y, -0.6], [0.75, Y, -0.95]]);
+  b.mark('stand_guard', TOWER[0] + (style.faction === 'spanish' ? 0.89 : 1), GROUND + GALLERY + 0.1, TOWER[2] + 0.1, 0);
+  b.route('docker', [[1.5, Y, -0.25], [1.38, Y, -0.6], [1.22, Y, -0.9]]);
 }
 
 /** Feu de port : trois pieux liés au bout du quai et leur grosse lanterne, le pied dans l'eau. */
