@@ -8,8 +8,6 @@ const int SLABS = 1;
 const int EARTH = 2;
 // Unités de carte couvertes par une image de chaque revêtement.
 const float TILES[] = { 2.6, 3.0, 5.0 };
-// Vers la caméra : le sol ne perce pas la route. Assez peu pour ne pas couvrir les roues.
-const float LIFT = 0.04;
 // Le revêtement s'arrête sous la bordure.
 const float KERB = 0.1;
 
@@ -23,7 +21,6 @@ varying vec3 ground;
 
 void vertex() {
 	ground = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) + vec4(0.0, 0.0, LIFT, 0.0));
 }
 
 void fragment() {

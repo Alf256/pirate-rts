@@ -70,8 +70,8 @@ func _lay(port: Port, view: PlayerView) -> void:
 	if port.roads.is_empty():
 		return
 	var faction: int = view.players[port.owner_id].faction
-	var network := RoadNetwork.new(port.roads)
-	var surface: Node3D = RoadMesh.build(network, _ground, faction)
+	var network := RoadNetwork.new(port.roads, faction)
+	var surface: Node3D = RoadMesh.build(network, _ground)
 	var side := Roadside.new()
 	surface.add_child(side)
 	side.dress(network, _ground, _walls_of(port, view.balance()), faction)
@@ -108,7 +108,7 @@ func _show_cart(cart: Cart, view: PlayerView, is_home: bool) -> void:
 func height_at(point: Vector2) -> float:
 	var height: float = -INF
 	for network: RoadNetwork in _networks.values():
-		height = maxf(height, RoadMesh.height_at(network, _ground, point))
+		height = maxf(height, RoadMesh.tread_at(network, _ground, point))
 	return height if height > -INF else _ground.call(point) as float
 
 
