@@ -121,7 +121,7 @@ export function sawmillYard(b, style, inHall) {
   b.cylinder('darkPlanks', [0.2, 0.23, 0.36, 9], 2.75, GROUND + 0.18, 0.35);
   b.box('planks', [0.035, 0.5, 0.035], 2.86, GROUND + 0.56, 0.35, 0, 0, -0.55);
   b.box('steel', [0.15, 0.1, 0.025], 2.74, GROUND + 0.39, 0.35, 0, 0, -0.55);
-  b.route('docker', [[2.3, Y, 0.3], [1.7, Y, 0.1], [1.55, Y, -0.6], [0.7, Y, -0.85]]);
+  b.route('docker', [[2.3, Y, 0.15], [1.7, Y, 0], [1.5, Y, -0.45], [0.75, Y, -0.55]]);
 }
 
 /** Ce qui bouge dans une scierie, partagé par tous les camps. `scale` : celle des bâtiments. */

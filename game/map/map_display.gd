@@ -10,6 +10,7 @@ const GROUND: ShaderMaterial = preload("res://game/map/island.tres")
 const BARE_RADIUS: float = 10.0
 const HARBOR_RADIUS: float = 30.0
 const FIELD_RADIUS: float = 12.0
+const YARD_RADIUS: float = 7.0
 ## Hauteur de vue au-delà de laquelle l'herbe et les fougères ne se voient plus.
 const LOW_PLANTS_ZOOM: float = 70.0
 ## Au-delà, les arbres ne sont plus que des silhouettes.
@@ -184,6 +185,7 @@ func _paint_landscapes(map: SeaMap) -> void:
 	for deposit: Deposit in map.deposits:
 		if deposit.goods in Forest.FIELDS:
 			_mark(marks, deposit.position, FIELD_RADIUS, 0.0)
+		_mark(marks, map.farmhouse_place(deposit), YARD_RADIUS, 0.0)
 	GROUND.set_shader_parameter(&"marks", ImageTexture.create_from_image(marks))
 	GROUND.set_shader_parameter(
 		&"moisture_map", ImageTexture.create_from_image(Landscape.moisture_image(area))

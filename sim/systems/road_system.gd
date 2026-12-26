@@ -171,16 +171,16 @@ static func _walls_around(state: Match, port: Port) -> PackedVector3Array:
 		for deposit: Deposit in _farms_of(state, other):
 			for wall: Vector3 in _farm_walls(state.map, deposit, other.position):
 				add.call(Vector2(wall.x, wall.y), wall.z)
-			add.call(
-				state.map.farmhouse_place(deposit), state.balance.building_radius * Doorway.WALL
-			)
 	return walls
 
 
 static func _farm_walls(map: SeaMap, deposit: Deposit, port: Vector2) -> PackedVector3Array:
+	var walls: PackedVector3Array = map.farm_yard(deposit).walls()
 	if deposit.rock == Vector2.ZERO:
-		return FarmGate.walls(deposit, map.gate_turn(deposit, port))
-	return [Vector3(deposit.position.x, deposit.position.y, Doorway.FARM_WALL)]
+		walls.append_array(FarmGate.walls(deposit, map.gate_turn(deposit, port)))
+	else:
+		walls.append(Vector3(deposit.position.x, deposit.position.y, Doorway.FARM_WALL))
+	return walls
 
 
 ## Gisements où ce port a bâti une exploitation.

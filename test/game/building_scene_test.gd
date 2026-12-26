@@ -89,15 +89,12 @@ func test_an_extension_is_ordered_at_once_without_choosing_a_place() -> void:
 
 
 func test_every_faction_has_its_own_buildings() -> void:
-	var balance := Balance.new()
 	var scenes: Array[PackedScene] = []
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
 			if building == Building.LIGHTHOUSE:
 				continue  # Il attend ses modèles (#247).
-			# Les deux scieries d'un port se ressemblent.
-			for copy: int in 1 if building == Building.SAWMILL else balance.building_limit(building):
-				scenes.append(FactionModels.building_scene(building, faction, copy))
+			scenes.append(FactionModels.building_scene(building, faction))
 	for scene: PackedScene in scenes:
 		assert_int(scenes.count(scene)).is_equal(1)
 

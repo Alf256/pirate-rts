@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { court, GROUND } from './courts.js';
 import {
-  barrel, cannon, cannonballs, crate, lantern, sacks, shrub,
+  barrel, cannon, cannonballs, crate, lantern, sacks,
 } from './props.js';
 import { dome } from './roofs.js';
 import { gable } from './shared.js';
@@ -214,55 +214,6 @@ function refineryFifth() {
   return b;
 }
 
-/** Pigeonnier rond et ses pigeons. */
-function houseFourth() {
-  const b = new Builder();
-  b.at(-3.3, 0, -1.2, 0, () => {
-    b.cylinder('stone', [0.95, 1.05, 1.2, 12], 0, 0.1, 0);
-    b.cylinder('whitePlaster', [0.86, 0.95, 2.7, 12], 0, 1.95, 0);
-    b.cylinder('paleStone', [1.02, 1.02, 0.12, 12], 0, 2.5, 0);
-    for (let i = 0; i < 6; i++) {
-      const turn = i * 1.047 + 0.3;
-      b.box('shadow', [0.16, 0.2, 0.06], Math.sin(turn) * 0.87, 2.85, Math.cos(turn) * 0.87, 0, turn);
-      b.box('pale', [0.24, 0.05, 0.16], Math.sin(turn) * 0.93, 2.72, Math.cos(turn) * 0.93, 0, turn);
-    }
-    cone(b, 'redRoof', 0, 3.32, 0, 1.12, 1.15);
-    for (const [x, y, z] of [[0.62, 3.95, 0.35], [-0.2, 4.1, 0.55], [0.98, 2.6, 0.1]]) {
-      b.add('whiteCloth', new THREE.SphereGeometry(0.1, 6, 5).scale(1.6, 1, 1), x, y, z);
-      b.add('whiteCloth', new THREE.SphereGeometry(0.06, 5, 4), x + 0.13, y + 0.09, z);
-    }
-    b.box('darkPlanks', [0.05, 0.75, 0.42], 0.98, 0.5, 0);
-  });
-  return b;
-}
-
-/** Arbre fruitier taillé en boule. */
-function fruitTree(b, x, z, seed) {
-  b.cylinder('darkPlanks', [0.07, 0.11, 1.1, 6], x, 0.5, z);
-  shrub(b, x, 0.85, z, 1.05, seed);
-  for (let i = 0; i < 9; i++) {
-    const turn = i * 2.4 + seed;
-    b.add('terracotta', new THREE.SphereGeometry(0.075, 6, 5), x + Math.cos(turn) * 0.5, 1.55 - i * 0.07, z + Math.sin(turn) * 0.5);
-  }
-}
-
-/** Verger clos : un muret, un portail et des orangers. */
-function houseFifth() {
-  const b = new Builder();
-  for (const side of [-1, 1]) {
-    b.box('whitePlaster', [0.24, 1.7, 1.55], 4.05, -0.1, side * 1.5);
-    b.box('terracotta', [0.36, 0.09, 1.65], 4.05, 0.78, side * 1.5);
-    b.box('whitePlaster', [1.75, 1.7, 0.24], 3.1, -0.1, side * 2.3);
-    b.box('terracotta', [1.85, 0.09, 0.36], 3.1, 0.78, side * 2.3);
-    b.box('paleStone', [0.4, 2.7, 0.4], 4.05, 0.4, side * 0.72);
-    b.add('terracotta', new THREE.SphereGeometry(0.2, 8, 6), 4.05, 1.88, side * 0.72);
-    lantern(b, 4.3, 1.3, side * 0.72);
-  }
-  for (const [x, z, seed] of [[3.1, 1.5, 1], [3.1, -1.5, 2.2]]) fruitTree(b, x, z, seed);
-  for (const [x, z, seed] of [[2.55, 0.85, 4], [2.55, -0.85, 5]]) shrub(b, x, 0, z, 0.42, seed, true);
-  return b;
-}
-
 /** Kiosque à colonnes, sa coupole dorée au faîte. */
 function landmarkFourth() {
   const b = new Builder();
@@ -351,7 +302,6 @@ export const late = {
   warehouse: [warehouseFourth, warehouseFifth],
   shipyard: [shipyardFourth, shipyardFifth],
   tower: [towerFourth, towerFifth],
-  house: [houseFourth, houseFifth],
   refinery: [refineryFourth, refineryFifth],
   landmark: [landmarkFourth, landmarkFifth],
 };

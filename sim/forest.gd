@@ -16,7 +16,8 @@ const PLANT_SCALE: float = 1.55
 const PORT_CLEARING: float = 7.0
 const DEPOSIT_CLEARING: float = 7.5
 const FIELD_CLEARING: float = 11.0
-const FARMHOUSE_CLEARING: float = 4.6
+## Autour de la cour d'une exploitation.
+const YARD_ROOM: float = 0.6
 ## Aucun arbre ne cache un champ à la caméra : demi-largeur et demi-profondeur du champ,
 ## hauteur d'un grand arbre, et distance où il ne gêne plus.
 const FIELD_ROOM: float = 9.0
@@ -272,7 +273,8 @@ static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
 			clearings[deposit.position] = (
 				HERD_CLEARING if deposit.goods == Goods.FURS else DEPOSIT_CLEARING
 			)
-		clearings[map.farmhouse_place(deposit)] = FARMHOUSE_CLEARING
+		var yard: FarmYard = map.farm_yard(deposit)
+		clearings[yard.place] = yard.reach() + YARD_ROOM
 	return clearings
 
 

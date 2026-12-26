@@ -75,6 +75,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Route | `Port.roads`, `RoadSystem`, `RoadGround` | Chemin de la porte du dépôt (entrepôt ou port) à celle d'un bâtiment ou d'une exploitation |
 | Porte | `Doorway` | Où s'arrête la route d'un bâtiment, d'un port ou d'une exploitation, et la direction par laquelle on en sort (`outward`) |
 | Ouverture | `FarmGate`, `SeaMap.gate_turn` | Passage dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs, tourné vers la ville ; la route s'arrête devant |
+| Cour | `FarmYard`, `SeaMap.farm_yard` | Place de la maison d'une exploitation, dans la même clôture que l'ouvrage ; gardée libre dès le début |
 | Récolte visible | `CropHarvest` | Ouvriers qui coupent les plantes rang par rang, et plantes qui repoussent (`reaped`) ; un décor, sans lien avec les cargaisons |
 | Réseau de routes | `RoadNetwork`, `RoadMesh` | Les routes d'un port réunies en une seule chaussée : tronçons (`branches`), croisements et petites places (`squares`) |
 | Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |

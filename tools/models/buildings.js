@@ -12,7 +12,7 @@ import { GROUND, platform } from './courts.js';
 import { SCALE } from './ports.js';
 import { presidio } from './presidio.js';
 import {
-  anchor, banner, barrel, cannonballs, cart, coil, crate, lampPost, planksPile, pot, sacks, shrub,
+  anchor, banner, barrel, cannonballs, cart, coil, crate, lampPost, planksPile, sacks, shrub,
 } from './props.js';
 import { dormer } from './roofs.js';
 import { scan } from './scans.js';
@@ -22,7 +22,7 @@ import { tower } from './towers.js';
 import { slipway, SLIP } from './slipways.js';
 import { tavern } from './tavern.js';
 import { wreckersLight } from './wreckers_light.js';
-import { cask, fence, laundry, vegetables, woodpile } from './yards.js';
+import { cask } from './yards.js';
 
 /** Bâtiments ajoutés à côté d'un port. +X regarde la mer, comme lui. */
 const TOWARDS_SEA = Math.PI / 2;
@@ -55,12 +55,6 @@ const HALLS = {
     french: { plan: { roof: 'steep' } },
     pirate: { plan: { roof: 'thatch' } },
   },
-  cottage: {
-    plan: { w: 2.9, d: 1.9, chimney: true, dress: 1 },
-    spanish: { plan: { w: 3.2, d: 1.8, dress: 0 } },
-    pirate: { plan: { roof: 'thatch' } },
-  },
-  manor: { plan: { w: 3.9, d: 2.1, chimney: true, dormers: [-1.2, 1.2], dress: 2 } },
   trading_post: {
     deck: [5.6, 4.1], x: -1.5, z: 0.55, plan: { w: 2.8, d: 1.7, storeys: 2, isPlain: true, hasDoor: false, chimney: true },
   },
@@ -315,50 +309,6 @@ function tradingPost(b, style) {
   countingHouse(b, style, hallOf('trading_post', style));
 }
 
-/** Clôture autour d'une maison, ouverte devant la porte. */
-function yard(b, [left, right], front, back) {
-  const gate = 0.5;
-  fence(b, [left, back], [left, front], 3);
-  fence(b, [left, front], [-gate, front], 4);
-  fence(b, [gate, front], [right, front], 5);
-  fence(b, [right, front], [right, back], 6);
-  fence(b, [right, back], [left, back], 7);
-}
-
-/** Maisons de la ville, posées à même le sol. */
-function cottage(b, style) {
-  hallBuilding(b, 'cottage', style, ({ w, d }) => {
-    if (style.faction === 'spanish') b.at(0, 0, d / 2, 0, () => porch(b, style, w - 0.3, { depth: 0.5 }));
-  });
-  barrel(b, 1.68, 0, 0.62);
-  shrub(b, 1.75, 0, -0.75, 0.5, 5, true);
-  woodpile(b, -1.72, -0.15, -TOWARDS_SEA);
-  vegetables(b, 2.75, 0.35, 1.25, 1.9);
-  vegetables(b, -0.75, -1.95, 1.9, 1.1, 8);
-  laundry(b, -2.7, 0.2, 2, style.faction);
-  yard(b, [-3.2, 3.6], 1.72, -2.75);
-  for (const [x, z, turn] of [[-1.05, 1.42, 0.6], [-1.7, 1.2, 2.5], [1.55, 1.35, 1.9]]) b.mark('stand_hen', x, 0, z, turn);
-  for (const [x, z, turn] of [[1, -1.6, 0.6], [1.5, -2.1, 3.4]]) b.mark('stand_hen', x, 0, z, turn);
-  b.mark('stand_gardener', 2, 0, 0.5, 0.1);
-  b.mark('stand_gardener', -0.6, 0, -2.6, TOWARDS_SEA);
-}
-
-function manor(b, style) {
-  hallBuilding(b, 'manor', style);
-  shrub(b, -2.2, 0, 0.8, 0.5, 8, true);
-  pot(b, 1.6, 0, 1.35, 3);
-  barrel(b, 2.3, 0, -0.85);
-  woodpile(b, 2.3, 0.15, TOWARDS_SEA);
-  vegetables(b, -3.05, 0.35, 1.05, 1.9, 9);
-  laundry(b, 3.1, 0.25, 1.9, style.faction, 11);
-  vegetables(b, 1.55, -2, 2.1, 1.1, 12);
-  b.at(-1.3, 0, -1.95, TOWARDS_SEA, () => laundry(b, 0, 0, 2.2, style.faction, 15));
-  yard(b, [-3.75, 3.6], 1.72, -2.75);
-  for (const [x, z, turn] of [[1.2, 1.5, 0.4], [1.95, 1.3, 2.9], [0, -1.6, 0.8], [-0.2, -2.3, 2.6]]) b.mark('stand_hen', x, 0, z, turn);
-  b.mark('stand_gardener', -2.25, 0, 0.1, Math.PI);
-  b.route('woman', [[2.75, 0, 0.4], [2.6, 0, 1.45], [0.35, 0, 1.45], [-2.2, 0, 1.45]]);
-}
-
 /** Scierie : une halle ouverte, sa grande scie et ses grumes. */
 function sawmill(b, style) {
   const hall = hallOf('sawmill', style);
@@ -367,7 +317,7 @@ function sawmill(b, style) {
 }
 
 const KINDS = {
-  sawmill, warehouse, shipyard, tower: watchtower, cottage, manor,
+  sawmill, warehouse, shipyard, tower: watchtower,
   distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill, trading_post: tradingPost,
 };
 

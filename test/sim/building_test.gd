@@ -188,12 +188,16 @@ func _without_sawmill(faction: int) -> Array[int]:
 
 func _create(pirate_ship: Vector2, goods: Array[int] = [Goods.GOLD]) -> void:
 	var ports: Array[Vector2] = [Vector2.ZERO, Vector2(1000, 0)]
+	var map: SeaMap = TestMaps.open_sea_with(goods, ports)
+	# Loin des places où l'on bâtit.
+	for deposit: Deposit in map.deposits:
+		deposit.position += Vector2(0, -50)
 	_simulation = Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],
 			[Vector2(-600, 0), pirate_ship],
 			_balance.target_score,
-			TestMaps.open_sea_with(goods, ports),
+			map,
 			ports
 		),
 		_balance
