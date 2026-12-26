@@ -8,7 +8,8 @@ import { landmarks } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
 import { mint } from './mint.js';
 import { musketeersHall } from './musketeers_hall.js';
-import { GROUND, quay, SCALE } from './ports.js';
+import { GROUND, platform } from './courts.js';
+import { SCALE } from './ports.js';
 import { presidio } from './presidio.js';
 import {
   anchor, banner, barrel, cannonballs, cart, coil, crate, lampPost, planksPile, pot, sacks, shrub,
@@ -27,7 +28,7 @@ const TOWARDS_SEA = Math.PI / 2;
 const Y = GROUND + 0.02;
 
 /**
- * Corps de logis de chaque bâtiment, sa place sur la plate-forme et la taille de celle-ci.
+ * Corps de logis de chaque bâtiment, sa place dans la cour et la taille de celle-ci.
  * Une civilisation change ce qui la distingue : `plan` complète alors celui de tous.
  */
 const HALLS = {
@@ -40,7 +41,7 @@ const HALLS = {
   distillery: {
     deck: [5.4, 3.9], x: -1.2, z: -0.1, plan: { w: 3, d: 2.1, storeys: 1, isBarn: true, isPlain: true, chimney: true },
     spanish: { plan: { w: 3.1, roof: 'flat', chimney: false } },
-    pirate: { x: -0.8, z: 0, plan: { w: 3.1, d: 2.9, roof: 'thatch', isOpen: true, chimney: false } },
+    pirate: { x: -1.15, plan: { d: 1.9, tall: 1.6, roof: 'thatch', chimney: false } },
   },
   cloth_workshop: {
     deck: [5.4, 3.9], x: -1.25, z: 0, plan: { w: 2.9, d: 1.9, storeys: 1, dress: 1, isPlain: true, chimney: false },
@@ -88,23 +89,19 @@ export function hallOf(kind, { faction }) {
   return { turn: TOWARDS_SEA, ...hall, ...own, plan: { ...plan, ...own.plan } };
 }
 
-/** Plates-formes des bâtiments sans corps de logis. */
+/** Cours des bâtiments sans corps de logis. */
 export const DECKS = {
   shipyard: [7, 3.8], tower: [3.9, 3.9], powder_mill: [5.4, 3.9], wreckers_light: [5, 4.1],
   presidio: [5.8, 4.5],
 };
 
-/** Dessine dans le repère du corps de logis : sa porte vers la mer s'il est sur une plate-forme. */
+/** Dessine dans le repère du corps de logis : sa porte vers la mer s'il a une cour. */
 export function atHall(b, { deck, x, z, turn }, draw) {
   if (deck) b.at(x, GROUND, z, turn, draw);
   else draw();
 }
 
-export function platform(b, style, width, depth) {
-  quay(b, style, [-width / 2, width / 2, depth / 2], { hasFenders: false });
-}
-
-/** Corps de logis et sa plate-forme. `draw` complète la façade, dans son repère. */
+/** Corps de logis et sa cour. `draw` complète la façade, dans son repère. */
 function hallBuilding(b, kind, style, draw = () => {}) {
   const hall = hallOf(kind, style);
   if (hall.deck) platform(b, style, ...hall.deck);
@@ -115,11 +112,11 @@ function hallBuilding(b, kind, style, draw = () => {}) {
 }
 
 /** Lucarne de levage d'un grenier : sa poutre, son palan et la caisse qui monte. */
-function hoist(b, style, y, front) {
-  dormer(b, style, style.faction, 0, y, front - 0.06);
-  b.beam('darkPlanks', [0, y + 0.72, front - 0.6], [0, y + 0.72, front + 0.75], 0.09);
-  b.line([0, y + 0.7, front + 0.68], [0, y - 0.5, front + 0.68], 0.018);
-  crate(b, 0, y - 0.92, front + 0.68, 0.36, 0.4);
+function hoist(b, style, x, y, front) {
+  dormer(b, style, style.faction, x, y, front - 0.06);
+  b.beam('darkPlanks', [x, y + 0.72, front - 0.6], [x, y + 0.72, front + 0.75], 0.09);
+  b.line([x, y + 0.7, front + 0.68], [x, y - 0.5, front + 0.68], 0.018);
+  crate(b, x, y - 0.92, front + 0.68, 0.36, 0.4);
 }
 
 function warehouse(b, style) {
@@ -128,19 +125,18 @@ function warehouse(b, style) {
       b.at(0, 0, d / 2, 0, () => porch(b, style, w - 0.1, { depth: 0.7, count: 4 }));
       return;
     }
-    if (style.faction === 'french') hoist(b, style, 1.5, d / 2);
+    if (style.faction === 'french') hoist(b, style, 1, 1.5, d / 2);
     const [y, z] = [style.faction === 'french' ? 1.3 : 1.36, d / 2 + 0.03];
     b.at(style.faction === 'english' ? 0 : -w / 2 + 0.42, 0, z, 0, () => banner(b, style.faction, 0, y, 0, 0.4, 0.9));
   });
-  // Marchandises qui attendent dehors.
-  for (const [x, z, size, turn, up] of [[2.1, -1.2, 0.6, 0.2, 0], [2.15, -0.55, 0.52, 0.5, 0], [2.05, -1.05, 0.44, 0.7, 0.6],
-    [1.45, -1.35, 0.46, 0.1, 0]]) crate(b, x, Y + up, z, size, turn);
-  for (const [x, z] of [[2.2, 0.75], [1.8, 0.95], [2.2, 1.2], [1.75, 1.45]]) barrel(b, x, Y, z);
-  sacks(b, 1.35, Y, 0.55, 0.3);
+  // Marchandises qui attendent dehors, de chaque côté du passage.
+  for (const [x, z, size, turn, up] of [[2.1, -1.4, 0.6, 0.2, 0], [1.45, -1.5, 0.46, 0.1, 0], [2, -1.35, 0.44, 0.7, 0.6]]) crate(b, x, Y + up, z, size, turn);
+  for (const [x, z] of [[2.3, 1.05], [1.85, 1.15], [2.3, 1.5], [1.85, 1.6]]) barrel(b, x, Y, z);
+  sacks(b, 1.3, Y, 1, 0.3);
   if (style.faction === 'english') cart(b, -0.2, Y, 1.62, 3.1);
-  b.route('docker', [[1.15, Y, -0.75], [1.3, Y, -0.1], [1.7, Y, 0.27]]);
-  worker(b, 'clerk', 2.28, 0.2, TOWARDS_SEA);
-  pile(b, 1.3, 1.55, Math.PI);
+  b.route('docker', [[1.15, Y, -0.85], [1.5, Y, -0.3], [2.3, Y, 0]]);
+  worker(b, 'clerk', 1.75, 0.62, TOWARDS_SEA);
+  pile(b, 1.25, 1.6, Math.PI);
 }
 
 function shipyard(b, style) {
@@ -206,14 +202,13 @@ function oven(b, style, x, z) {
 function distillery(b, style) {
   hallBuilding(b, 'distillery', style);
   if (style.faction === 'pirate') {
-    // Tout bout sous le chaume, à l'abri des murs absents.
-    still(b, -1.1, -0.75, 0.3);
-    still(b, -0.9, 0.7, 0.1);
-    b.at(1.2, GROUND, -1, 0, () => cask(b, 0.6, 1.1));
+    still(b, 0.95, 1.25, -0.2);
+    b.at(1.2, GROUND, -1.25, 0, () => cask(b, 0.6, 1.1));
   } else {
-    still(b, 1, -1, 0.5);
-    if (style.faction === 'spanish') oven(b, style, 0.95, 0.7);
-    else still(b, 0.75, 0.75, -0.2);
+    // La porte s'ouvre entre les deux.
+    still(b, 1.15, -1.35, 0.5);
+    if (style.faction === 'spanish') oven(b, style, 1, 1.15);
+    else still(b, 0.95, 1.2, -0.2);
   }
   if (style.faction === 'french') {
     // Lanterne d'aération sur le faîte.
@@ -222,27 +217,26 @@ function distillery(b, style) {
     for (const side of [-1, 1]) for (const up of [-0.08, 0.06]) b.box('darkPlanks', [0.04, 0.06, 0.6], -1.2 + side * 0.26, y + up, -0.1);
     b.at(-1.2, y + 0.2, -0.1, TOWARDS_SEA, () => b.add(style.roof, gable(1, 0.3, 0.75), 0, 0, 0));
   }
-  for (const [x, up, z] of [[2.44, 0, 0], [2.44, 0, -0.5], [2.44, 0.62, -0.25], [2.25, 0, 1.55], [1.8, 0, 1.6]]) barrel(b, x, Y + up, z);
-  sacks(b, 0.35, Y, -1.6, 0.4);
-  b.route('docker', [[2.25, Y, -1.28], [1.92, Y, -0.7], [1.92, Y, 0.1]]);
-  vat(b, 2.2, 1.1, TOWARDS_SEA);
+  for (const [x, up, z] of [[2.44, 0, -1.2], [2.44, 0, -1.68], [2.44, 0.62, -1.44], [2.4, 0, 1.6], [2, 0, 1.72]]) barrel(b, x, Y + up, z);
+  b.route('docker', [[2.1, Y, -0.95], [1.6, Y, -0.45], [1, Y, -0.1]]);
+  vat(b, 2.2, 0.75, TOWARDS_SEA);
 }
 
 /** Toiles tendues sur des portiques, face à la mer. */
 function racks(b, tiles) {
   tiles.forEach((tile, i) => {
-    b.at(0.55 + i * 0.75, GROUND, -0.55, 0, () => {
-      for (const z of [-1.05, 1.05]) b.cylinder('darkPlanks', [0.05, 0.06, 1.95, 6], 0, 0.97, z);
-      b.beam('darkPlanks', [0, 1.9, -1.15], [0, 1.9, 1.15], 0.07);
-      b.box(tile, [0.05, 1.45, 1.8], 0, 1.14, 0, 0, 0, i % 2 ? 0.05 : -0.05);
+    b.at(0.7 + i * 0.75, GROUND, 1.3, 0, () => {
+      for (const z of [-0.64, 0.64]) b.cylinder('darkPlanks', [0.05, 0.06, 1.7, 6], 0, 0.85, z);
+      b.beam('darkPlanks', [0, 1.65, -0.72], [0, 1.65, 0.72], 0.07);
+      b.box(tile, [0.05, 1.25, 1.1], 0, 0.98, 0, 0, 0, i % 2 ? 0.05 : -0.05);
     });
   });
 }
 
-/** Longues pièces teintes qui pendent de fils, de la maison au bord du quai. */
+/** Longues pièces teintes qui pendent de fils, de la maison au bord de la cour. */
 function clothesLines(b) {
   const tiles = ['redCloth', 'yellowCloth', 'whiteCloth'];
-  [-1.35, -0.55, 0.25].forEach((z, row) => {
+  [-1.5, 0.95, 1.6].forEach((z, row) => {
     const [from, to, height] = [-0.25, 2.4, 2.45 - row * 0.25];
     b.cylinder('darkPlanks', [0.05, 0.07, height, 6], to, GROUND + height / 2, z, 0.02, 0, -0.05);
     b.line([from, GROUND + height, z], [to, GROUND + height - 0.05, z], 0.02);
@@ -255,17 +249,17 @@ function clothesLines(b) {
 
 /** Grande voile rapiécée qui pend de sa vergue, entre deux mâts de fortune. */
 function mendedSail(b) {
-  b.at(1.05, GROUND, -0.35, 0.22, () => {
-    for (const side of [-1, 1]) b.beam('darkPlanks', [0.1, 0, side * 1.45], [-0.05, 3.5, side * 1.2], 0.13);
-    b.beam('planks', [0, 3.25, -1.6], [0, 3.25, 1.6], 0.11);
-    const at = (u, v) => [0.34 * Math.sin(v * Math.PI) + 0.12 * v, 3.2 - v * 2.55, (u - 0.5) * (2.3 + v * 0.35)];
+  b.at(1, GROUND, 1.36, 0.12, () => {
+    for (const side of [-1, 1]) b.beam('darkPlanks', [0.1, 0, side * 0.78], [-0.05, 3.1, side * 0.66], 0.13);
+    b.beam('planks', [0, 2.85, -0.9], [0, 2.85, 0.9], 0.11);
+    const at = (u, v) => [0.34 * Math.sin(v * Math.PI) + 0.12 * v, 2.8 - v * 2.15, (u - 0.5) * (1.2 + v * 0.2)];
     const sail = grid(8, 8, (u, v) => [at(u, v), [u, v]]);
     b.add('linen', sail);
-    for (const [u, v, size, tile] of [[0.3, 0.3, 0.55, 'wine'], [0.68, 0.55, 0.62, 'sack'], [0.35, 0.72, 0.42, 'sack'], [0.75, 0.2, 0.36, 'wine']]) {
+    for (const [u, v, size, tile] of [[0.3, 0.3, 0.45, 'wine'], [0.68, 0.55, 0.5, 'sack'], [0.35, 0.72, 0.42, 'sack'], [0.75, 0.2, 0.36, 'wine']]) {
       const [x, y, z] = at(u, v);
       b.box(tile, [0.03, size, size * 0.9], x + 0.03, y, z, 0.12, 0, (0.5 - v) * 0.8);
     }
-    for (const side of [0, 1]) b.line(at(side, 1), [0.6, 0.05, (side - 0.5) * 3], 0.018);
+    for (const side of [0, 1]) b.line(at(side, 1), [0.6, 0.05, (side - 0.5) * 1.6], 0.018);
   });
 }
 
@@ -274,19 +268,18 @@ function clothWorkshop(b, style) {
   hallBuilding(b, 'cloth_workshop', style);
   if (style.faction === 'pirate') {
     mendedSail(b);
-    worker(b, 'weaver', 1.92, -0.15, Math.PI);
+    worker(b, 'weaver', 1.95, 1.05, Math.PI);
   } else {
     if (style.faction === 'spanish') clothesLines(b);
     else racks(b, style.faction === 'french' ? ['blueCloth', 'whiteCloth', 'blueCloth'] : ['whiteCloth', 'yellowCloth', 'whiteCloth']);
-    loom(b, 1.9, 1.5, Math.PI, style.faction === 'spanish' ? 'redCloth' : 'linen');
+    loom(b, 2.05, -0.95, Math.PI, style.faction === 'spanish' ? 'redCloth' : 'linen');
   }
-  const rolls = style.faction === 'pirate' ? 1.4 : 0.76;
   for (const [y, z] of [[0.18, 0], [0.18, 0.37], [0.5, 0.185]]) {
-    b.cylinder('whiteCloth', [0.18, 0.18, 1.5, 9], 1.55, GROUND + y, rolls + z, 0, 0, Math.PI / 2);
+    b.cylinder('whiteCloth', [0.18, 0.18, 1.5, 9], 1.2, GROUND + y, z - 1.8, 0, 0, Math.PI / 2);
   }
   scan(b, 'basket', 0.4, Y, 1.35, 0.4, 1.2);
   scan(b, 'basket', 0.05, Y, 1.6, 1.9, 1.1);
-  b.route('woman', [[0.32, Y, -1.3], [0.32, Y, 0.95]]);
+  b.route('woman', [[0.9, Y, -1.05], [1.1, Y, -0.35], [1.5, Y, 0.1]]);
 }
 
 /** Poudrière : son magasin, loin de tout feu, et sa meule. */
@@ -303,8 +296,8 @@ function powderMill(b, style) {
     b.beam('darkPlanks', [-0.95, 0.74, 0], [0.75, 0.74, 0], 0.08);
   });
   for (const [x, up, z] of [[1, 0, 0.95], [1.5, 0, 0.95], [1.25, 0, 1.4], [1.25, 0.62, 1.1], [1.74, 0, 1.44]]) barrel(b, x, Y + up, z);
-  cannonballs(b, 2.15, Y, 0.35);
-  sacks(b, 2.1, Y, -0.1, 0.8);
+  cannonballs(b, 2.3, Y, 1.6);
+  sacks(b, 2.35, Y, -1.4, 0.8);
   b.route('docker', [[0.75, Y, 0.1], [1.7, Y, 0.1], [0.75, Y, 0.45]]);
   mortar(b, 2, 0.78, -TOWARDS_SEA);
 }

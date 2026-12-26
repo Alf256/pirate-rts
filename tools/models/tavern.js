@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { worker } from './benches.js';
 import { random } from './shared.js';
-import { GROUND } from './ports.js';
+import { GROUND } from './courts.js';
 import {
   anchor, barrel, coil, crate, lantern, pot, sacks,
 } from './props.js';

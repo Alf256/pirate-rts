@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { coinBench } from './benches.js';
 import { doorAt, onWalls } from './houses.js';
-import { GROUND } from './ports.js';
+import { GROUND } from './courts.js';
 import { banner, barrel, flagpole, lantern, pot, shrub } from './props.js';
 import { chimney } from './roofs.js';
 import { random } from './shared.js';

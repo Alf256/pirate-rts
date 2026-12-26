@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { worker } from './benches.js';
 import { arcade, doorAt, porch } from './houses.js';
-import { bellTower, cupola, GROUND } from './ports.js';
+import { GROUND } from './courts.js';
+import { bellTower, cupola } from './ports.js';
 import { flagpole, pot, shrub, stall } from './props.js';
 
 /** Bâtiment unique de chaque civilisation : ce qui s'ajoute à son corps de logis. */
