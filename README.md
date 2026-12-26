@@ -105,7 +105,7 @@ Un rendu un peu réaliste, avec des proportions de dessin animé : bois, tuiles 
 
 Ces images sont des références. Les modèles 3D sont fabriqués pour le jeu, ou viennent de [Poly Haven](https://polyhaven.com), dans le domaine public : navires, forts, pontons, marchandises, falaises, rochers et une partie des plantes. Leur liste et leurs auteurs sont dans [`tools/models/README.md`](tools/models/README.md). Les ressources et leurs exploitations réutilisent deux objets et deux roches du même site : Wicker Basket 01 (Kuutti Siitonen), Wooden Crate 01 (James Ray Cock), Marble Cliff 01 et Marble Cliff 04 (Amal Kumar). Le détail est dans [`assets/v3/models/SOURCES.md`](assets/v3/models/SOURCES.md).
 
-Le titre et les boutons de l'écran de lancement utilisent la police IM Fell English SC d'Igino Marini, d'après des caractères du XVIIe siècle ([licence OFL](assets/fonts/im_fell_english_sc_LICENSE.txt)).
+Le titre et les boutons de l'écran de lancement utilisent la police IM Fell English SC d'Igino Marini, d'après des caractères du XVIIe siècle ([licence OFL](assets/fonts/im_fell_english_sc_LICENSE.txt)). Les parchemins utilisent IM Fell English, du même auteur ([licence OFL](assets/fonts/im_fell_english_LICENSE.txt)), et l'écriture à la main Homemade Apple de Font Diner ([licence Apache 2.0](assets/fonts/homemade_apple_LICENSE.txt)).
 
 ## Première version jouable
 
