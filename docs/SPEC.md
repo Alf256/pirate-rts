@@ -85,6 +85,24 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 - Le voyageur attend sur le quai et un parchemin s'ouvre en haut à droite. Replié, il laisse une ligne qui dit où en est la quête et le rouvre d'un clic.
 - Toutes les quêtes sont dans une liste de `Balance` : origine, camps, but et récompense. En ajouter une demande une entrée et son test. Un nouveau but demande aussi un appel à `QuestSystem.advance`.
 
+### Quêtes maritimes
+
+- Chacun reçoit aussi des quêtes maritimes : la première 4 minutes après le début, puis environ toutes les 4 minutes. Un joueur en a une seule à la fois, en plus de sa quête de la colonie. Elles reviennent telles quelles, sauf celle des fourrures, qui en demande 2 de plus à chaque fois.
+
+| Quête | Camp | But | Récompense |
+| --- | --- | --- | --- |
+| Intercepter un convoi | Pirates | Couler ou aborder un navire du convoi | 1 PC |
+| Défendre un galion | Espagnols | Un galion de la métropole arrive au port | 1 PC |
+| Expédier des fourrures | Français | 5 fourrures exportées en Europe | 1 PC et 10 or |
+
+- **Convoi** : à l'acceptation, deux galions anglais, 2 or chacun, et une frégate d'escorte traversent la carte d'un bord au bord opposé. S'ils en sortent, ou si un autre les coule tous, la quête est perdue et une autre viendra.
+- **Galion** : à l'acceptation, il part du bord Europe vers le port de la quête, et deux corsaires l'attaquent en chemin. À quai, la quête est gagnée et il repart. S'il coule ou s'il est pris, elle est perdue. Si le port change de camp, il va à l'autre port de la quête, ou rentre s'il n'y en a plus.
+- **Fourrures** : toutes comptent à partir de l'acceptation, d'où qu'elles viennent, y compris celles d'une commande de la métropole.
+- La route du convoi ou du galion est dessinée à l'encre sur la mer et sur la petite carte de celui qui a la quête. Elle ne dit pas où sont les navires : comme les autres, ils se voient à portée de vue seulement, et personne n'apprend un combat ou un naufrage qu'il ne voit pas.
+- Ces navires n'appartiennent à aucun joueur. Tout le monde peut les attaquer. Ils ne tirent que sur qui les attaque, sauf les corsaires, déjà ennemis du galion et de son joueur. Un navire laissé seul, un port ou des soldats ne tirent pas les premiers sur eux.
+- Couler un de ces navires ne rapporte aucun point. L'aborder rapporte autant qu'un navire marchand : 50 points, et 50 par cargaison à bord.
+- Une quête abandonnée ne fait pas disparaître ses navires : ils finissent leur route.
+
 ### Ports
 
 - Un port ne produit rien seul : ses colons remplissent son stock.
