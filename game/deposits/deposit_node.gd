@@ -23,7 +23,7 @@ const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
 const SINK: float = 0.12
-## Où les colons travaillent dans chaque exploitation : au milieu du carré moissonné
+## Où ses ouvriers travaillent dans chaque exploitation : au milieu du carré moissonné
 ## d'un champ, ou devant la roche, qui les cacherait.
 const WORK_SPOTS: Dictionary[int, Vector2] = {
 	Goods.FOOD: Vector2(2.4, 2.5),
@@ -46,10 +46,14 @@ const CHOICE_WIDTH: float = 0.7
 const CHOICE_BEAT: float = 4.0
 const CHOICE_SWELL: float = 0.05
 const GHOST: float = 0.4
+const WORKERS_SCENE: PackedScene = preload("res://game/settlers/settlers_node.tscn")
 
 var _goods: int
 var _state: int = -1
 var _ghost: Node3D
+var _ground: Callable
+var _workers: SettlersNode
+var _workers_faction: int = -1
 
 @onready var _body: Node3D = $Body
 @onready var _ring: RangeRing = $Ring
@@ -59,6 +63,11 @@ func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.DEPOSIT
 	_ring.show_range(RING_RADIUS, RING_COLOR, RING_WIDTH)
 	set_process(false)
+
+
+## `ground` donne la hauteur du sol en un point de la carte.
+func setup(ground: Callable) -> void:
+	_ground = ground
 
 
 func show_deposit(deposit: Deposit) -> void:
@@ -73,6 +82,8 @@ func show_state(state: int) -> void:
 	if state == _state:
 		return
 	_state = state
+	if state != OPENED:
+		_dismiss_workers()
 	for model: Node in _body.get_children():
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
@@ -83,11 +94,38 @@ func show_state(state: int) -> void:
 	_body.add_child(FactionModels.create(scene))
 
 
-## Poste de travail sur la carte, puis direction du regard.
-func work_spot() -> PackedVector2Array:
+## Ses ouvriers, du camp de son propriétaire, et s'ils travaillent en ce moment. Ils
+## s'arrêtent quand la charrette est pleine.
+func show_workers(faction: int, is_working: bool) -> void:
+	if faction != _workers_faction:
+		_dismiss_workers()
+		_workers = WORKERS_SCENE.instantiate()
+		_workers.is_plain = true
+		add_child(_workers)
+		_workers.top_level = true
+		_workers.set_faction(faction)
+		_workers_faction = faction
+		_workers.position = _work_place()
 	var turn: float = -_body.rotation.y
-	var direction: Vector2 = TO_GAME if _goods == Goods.FURS else TO_WORK
-	return [MapSpace.to_map(position) + WORK_SPOTS[_goods].rotated(turn), direction.rotated(turn)]
+	var direction: Vector2 = (TO_GAME if _goods == Goods.FURS else TO_WORK).rotated(turn)
+	_workers.show_work(_work_place(), direction, _goods)
+	_workers.set_process(is_working)
+
+
+func workers() -> SettlersNode:
+	return _workers
+
+
+func _work_place() -> Vector3:
+	var place: Vector2 = MapSpace.to_map(position) + WORK_SPOTS[_goods].rotated(-_body.rotation.y)
+	return MapSpace.to_scene(place) + Vector3.UP * maxf(_ground.call(place) as float, 0.0)
+
+
+func _dismiss_workers() -> void:
+	if _workers != null:
+		_workers.queue_free()
+		_workers = null
+		_workers_faction = -1
 
 
 func state() -> int:

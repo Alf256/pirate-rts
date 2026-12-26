@@ -533,7 +533,7 @@ func _describe(port: Port, ship_action: BarAction) -> String:
 	if port.is_building():
 		var porters: Porters = _view.porters_for(port, Building.SHIPYARD)
 		if porters != null and porters.is_supplying():
-			return "Navire : les porteurs apportent les ressources"
+			return "Navire : une charrette apporte les ressources"
 		return "Navire prêt dans %s" % Countdown.text(port.build_time_left)
 	if not ship_action.refusal.is_empty():
 		return ship_action.refusal

@@ -33,7 +33,7 @@ func _describe(port: Port, balance: Balance, faction: int, porters: Porters) -> 
 	if not RefiningSystem.has_room(port, product, balance):
 		return "stock plein"
 	if porters != null and porters.is_supplying():
-		return "porteurs en fuite" if porters.is_fleeing() else "porteurs en route"
+		return "charrette en fuite" if porters.is_fleeing() else "charrette en route"
 	var lacking: Dictionary[int, int] = RefiningSystem.missing(port, product, balance, faction)
 	if not lacking.is_empty() and (porters == null or not porters.is_delivered):
 		return "manque %s" % Cost.text(lacking)

@@ -1,6 +1,6 @@
 class_name RoadDisplay
 extends Node3D
-## Affiche les routes des ports, et la charrette des porteurs de la vue reçue.
+## Affiche les routes des ports et les charrettes de la vue reçue.
 
 ## Une route passe maintenant ici.
 signal ground_taken(center: Vector2, radius: float)
@@ -12,7 +12,7 @@ var _ground: Callable
 var _surfaces: Dictionary[int, Node3D] = {}
 var _roads: Dictionary[int, Array] = {}
 var _pavers: Dictionary[int, int] = {}
-var _porters: Dictionary[int, CartNode] = {}
+var _carts: Dictionary[int, CartNode] = {}
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
@@ -24,12 +24,15 @@ func show_view(view: PlayerView) -> void:
 	for port: Port in view.ports.values():
 		if _roads.get(port.id, []) != port.roads or _pavers.get(port.id) != port.owner_id:
 			_lay(port, view)
-	for porters_id: int in _porters.keys():
-		if not view.porters.has(porters_id):
-			_porters[porters_id].queue_free()
-			_porters.erase(porters_id)
+	for cart_id: int in _carts.keys():
+		if not view.porters.has(cart_id) and not view.farm_carts.has(cart_id):
+			_carts[cart_id].queue_free()
+			_carts.erase(cart_id)
 	for porters: Porters in view.porters.values():
-		_show_porters(porters, view.players[porters.owner_id].faction)
+		_show_cart(porters, view, not porters.is_outside())
+	for cart: FarmCart in view.farm_carts.values():
+		# Pendant qu'on la charge, elle attend devant l'exploitation.
+		_show_cart(cart, view, not cart.has_road)
 
 
 ## Le sol vient de changer ici : les routes qui y passent seront refaites à la prochaine vue.
@@ -82,20 +85,18 @@ static func _walls_of(port: Port, balance: Balance) -> PackedVector3Array:
 	return walls
 
 
-func _show_porters(porters: Porters, faction: int) -> void:
-	if not _porters.has(porters.id):
+func _show_cart(cart: Cart, view: PlayerView, is_home: bool) -> void:
+	if not _carts.has(cart.id):
 		var node := CartNode.new()
 		node.setup(_ground)
 		add_child(node)
-		node.set_faction(faction)
-		_porters[porters.id] = node
-	_porters[porters.id].show_state(
-		MapSpace.to_scene(porters.position), porters.carried, not porters.is_outside()
-	)
+		node.set_faction(view.players[cart.owner_id].faction)
+		_carts[cart.id] = node
+	_carts[cart.id].show_state(MapSpace.to_scene(cart.position), cart.carried, is_home)
 
 
-func porters_node(porters_id: int) -> CartNode:
-	return _porters.get(porters_id)
+func cart_node(cart_id: int) -> CartNode:
+	return _carts.get(cart_id)
 
 
 ## La chaussée de ce port, ou null s'il n'a pas de route.

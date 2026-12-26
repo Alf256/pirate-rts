@@ -24,7 +24,7 @@ func before_test() -> void:
 	_balance.wind_effect = 0.0
 	_balance.port_cannon_damage = 0.0
 	_balance.port_cannon_soldiers_hit = 0.0
-	_balance.porters_speed = 1000.0  # Testés à part.
+	_balance.cart_speed = 1000.0  # Testés à part.
 	_start()
 
 

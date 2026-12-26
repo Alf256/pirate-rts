@@ -20,6 +20,7 @@ func show_deposits(map: SeaMap, ground: Callable) -> void:
 	_map = map
 	for deposit: Deposit in map.deposits:
 		var node: DepositNode = DEPOSIT_SCENE.instantiate()
+		node.setup(ground)
 		var height: float = ground.call(deposit.position)
 		node.position = MapSpace.to_scene(deposit.position) + Vector3.UP * height
 		add_child(node)
@@ -38,15 +39,12 @@ func show_view(view: PlayerView) -> void:
 		for goods: int in port.opened:
 			var opened: Deposit = _map.deposit_for(port.position, _harvest_range, goods)
 			states[opened] = DepositNode.OPENED
+			var cart: FarmCart = view.farm_cart_for(port, goods)
+			_nodes[opened].show_workers(
+				view.players[port.owner_id].faction, cart == null or cart.is_loading
+			)
 	for deposit: Deposit in _nodes:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
-
-
-## Poste de travail et direction du regard des colons qui récoltent ici, ou rien si
-## ce n'est pas un gisement.
-func work_spot(place: Vector2) -> PackedVector2Array:
-	var deposit: Deposit = _deposit_at(place)
-	return PackedVector2Array() if deposit == null else _nodes[deposit].work_spot()
 
 
 ## 0 : aucun port sélectionné.

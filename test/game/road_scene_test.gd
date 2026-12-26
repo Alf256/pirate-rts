@@ -35,10 +35,10 @@ func test_the_road_and_its_porters_appear_then_go_with_the_building() -> void:
 	_show()
 	assert_object(roads.surface_of(_port.id)).is_not_null()
 	var porters: Porters = _state.porters.values()[0]
-	var node: CartNode = roads.porters_node(porters.id)
+	var node: CartNode = roads.cart_node(porters.id)
 	assert_int(node.carried()).is_equal(Goods.FOOD)
 	assert_bool(node.visible).is_true()
-	_simulation.advance(RoadSystem.length_of(_port.roads[0]) / _state.balance.porters_speed)
+	_simulation.advance(RoadSystem.length_of(_port.roads[0]) / _state.balance.cart_speed)
 	_show()
 	assert_int(node.carried()).is_equal(Goods.NONE)
 	assert_bool(node.visible).is_true()
@@ -46,7 +46,7 @@ func test_the_road_and_its_porters_appear_then_go_with_the_building() -> void:
 	_simulation.advance(0.1)
 	_show()
 	assert_object(roads.surface_of(_port.id)).is_null()
-	assert_object(roads.porters_node(porters.id)).is_null()
+	assert_object(roads.cart_node(porters.id)).is_null()
 
 
 func test_the_surface_follows_the_road_on_the_ground() -> void:

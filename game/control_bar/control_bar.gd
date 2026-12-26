@@ -50,7 +50,6 @@ func _ready() -> void:
 	_port_menu.place_wanted.connect(place_wanted.emit)
 	_port_menu.deposit_wanted.connect(deposit_wanted.emit)
 	_barracks_menu.order_given.connect(order_given.emit)
-	_settlers_panel.order_given.connect(order_given.emit)
 	_ship_panel.order_given.connect(order_given.emit)
 	_soldiers_panel.order_given.connect(order_given.emit)
 

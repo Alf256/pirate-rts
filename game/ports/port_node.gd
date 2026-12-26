@@ -241,7 +241,7 @@ func show_level(level: int) -> void:
 func show_construction(port: Port, is_awaited: bool = false) -> void:
 	_build_label.visible = port.is_building()
 	_build_label.text = (
-		"Navire : porteurs en route" if is_awaited
+		"Navire : charrette en route" if is_awaited
 		else "Navire prêt dans %s" % Countdown.text(port.build_time_left)
 	)
 	if port.is_building():

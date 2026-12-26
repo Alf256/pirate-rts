@@ -11,6 +11,7 @@ signal grouped(settlers_ids: Array[int])
 signal order_given(order: Order)
 signal sent(message: String)
 
+const ALONE: String = "Cette exploitation travaille seule, avec ses ouvriers et sa charrette"
 const RING_SCENE: PackedScene = preload("res://game/selection/selection_ring.tscn")
 ## Le cercle suit le zoom, mais entoure toujours l'unité.
 const RING_SCALE: float = 0.4
@@ -148,13 +149,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var deposit: Deposit = _deposits.deposit_under(click.position)
 	var tree: int = _tree_under(click.position) if deposit == null else Forest.NO_TREE
 	if deposit != null:
-		# L'ordre ne nomme qu'une ressource : un autre port en a peut-être un gisement à lui.
-		units = _able_or_all(units, func(port: Port) -> bool:
-			return deposit.goods in port.harvestable and (
-				deposit in _map.deposits_within(port.position, _view.balance().harvest_range)
-			)
+		# Ses ouvriers et sa charrette n'attendent pas de colons.
+		sent.emit(
+			ALONE if deposit.goods in _view.ports[units[0].port_id].opened
+			else OpeningSystem.explain(deposit.goods)
 		)
-	elif tree != Forest.NO_TREE:
+		return
+	if tree != Forest.NO_TREE:
 		units = _able_or_all(units, func(port: Port) -> bool:
 			return tree in _map.forest().reachable(port.position, _view.balance().harvest_range)
 		)
@@ -162,16 +163,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var sentence: String = "Vos colons vont %s"
 	if unit.is_travelling() and not unit.is_outbound:
 		sentence = "Après ce trajet, vos colons iront %s"
-	if deposit != null and OpeningSystem.is_needed(
-		_view.ports[unit.port_id], _view.settlers_of(unit.port_id), deposit.goods
-	):
-		sent.emit(OpeningSystem.explain(deposit.goods))
 	# L'hôte refuse ce qui est hors de portée, et dit pourquoi.
-	elif deposit != null:
-		sent.emit(sentence % ("chercher : %s" % GoodsNames.NAMES[deposit.goods].to_lower()))
-		for sent_unit: Settlers in units:
-			order_given.emit(HarvestSystem.assign_order(sent_unit.id, deposit.goods))
-	elif tree != Forest.NO_TREE:
+	if tree != Forest.NO_TREE:
 		sent.emit(sentence % "abattre ces arbres")
 		for sent_unit: Settlers in units:
 			order_given.emit(
