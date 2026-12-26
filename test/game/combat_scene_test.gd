@@ -20,7 +20,7 @@ func test_effects_play_then_disappear() -> void:
 	var display: CombatDisplay = auto_free(CombatDisplay.new())
 	add_child(display)
 	var fired: MatchEvent = MatchEvent.create(
-		WideShotSystem.FIRED, {"from": Vector2.ZERO, "flank": Vector2.DOWN, "range": 30.0}
+		WideShotSystem.FIRED, {"from": Vector2.ZERO, "flank": Vector2.DOWN, "range": 30.0, "arc": PI}
 	)
 	var hit: MatchEvent = MatchEvent.create(WideShotSystem.HIT, {"position": Vector2(0, 20)})
 	var long_fired: MatchEvent = MatchEvent.create(

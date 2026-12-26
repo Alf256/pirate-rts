@@ -61,6 +61,25 @@ func test_the_wide_shot_leaves_from_the_side_of_the_pointer() -> void:
 	assert_str(_gauge("Larboard")).is_equal("Bâbord (E)")
 
 
+## Les deux arcs tournent avec le navire ; les autres classes gardent un cercle.
+func test_a_whaler_shows_two_arcs_instead_of_a_circle() -> void:
+	await _wait(0.0)
+	_attacks._show_ranges()
+	assert_object(_attacks._ranges[1]).is_instanceof(RangeRing)
+	_attacks._ranges[1].free()
+	_attacks._ranges.clear()
+	_simulation._state.ships[1].ship_class = ShipClass.WHALER
+	await _wait(0.1)
+	_attacks._show_ranges()
+	var arcs: ShotArcs = _attacks._ranges[1]
+	var node: ShipNode = (_scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
+	assert_float(arcs.rotation.y).is_equal(node.rotation.y)
+	# Rien devant ni derrière : le contour tient dans l'arc.
+	var box: AABB = arcs.mesh.get_aabb()
+	assert_float(box.end.z).is_equal_approx(_balance.wide_shot_range, 0.1)
+	assert_float(box.end.x).is_less(_balance.wide_shot_range * 0.75)
+
+
 func test_keys_do_nothing_without_a_ship_or_while_writing() -> void:
 	var editor := LineEdit.new()
 	_scene.get_node("Interface").add_child(editor)

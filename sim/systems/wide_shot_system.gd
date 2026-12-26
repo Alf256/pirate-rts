@@ -1,7 +1,7 @@
 class_name WideShotSystem
 extends GameSystem
 ## Tir large : un flanc entier tire d'un coup et touche aussitôt tous les ennemis
-## proches, sur 180°. Le joueur le déclenche ; un navire que personne ne pilote
+## proches, sur 180°, ou 90° au milieu du flanc pour un baleinier. Le joueur le déclenche ; un navire que personne ne pilote
 ## s'en sert seul pour se défendre. SinkingSystem retire ensuite les navires détruits.
 
 const WIDE_SHOT: StringName = &"wide_shot"
@@ -74,6 +74,7 @@ func _fire(state: Match, ship: Ship, to_larboard: bool, is_alone: bool = false) 
 		"from": ship.position,
 		"flank": ship.larboard() if to_larboard else -ship.larboard(),
 		"range": state.balance.wide_shot_range,
+		"arc": state.balance.wide_shot_arc_of(ship),
 	}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
 	var damage: float = state.balance.wide_shot_damage * state.balance.factor_of(ship, &"shot_damage")
 	for target: Ship in (_foes if is_alone else _targets).call(state, ship, to_larboard):
@@ -93,6 +94,8 @@ func _targets(state: Match, ship: Ship, to_larboard: bool) -> Array[Ship]:
 			continue
 		if ship.is_larboard_of(other.position) != to_larboard:
 			continue
+		if not is_in_arc(state.balance, ship, other.position):
+			continue
 		if can_be_hit(state, ship.owner_id, other):
 			found.append(other)
 	return found
@@ -102,6 +105,15 @@ func _foes(state: Match, ship: Ship, to_larboard: bool) -> Array[Ship]:
 	return _targets(state, ship, to_larboard).filter(func(other: Ship) -> bool:
 		return not ConvoySystem.is_spared(state, ship.owner_id, ship, other)
 	)
+
+
+## Vrai si ce point est dans l'arc de l'un des deux flancs de ce navire.
+static func is_in_arc(balance: Balance, ship: Ship, point: Vector2) -> bool:
+	var arc: float = balance.wide_shot_arc_of(ship)
+	if arc >= PI or point == ship.position:
+		return true
+	var flank: Vector2 = ship.larboard() if ship.is_larboard_of(point) else -ship.larboard()
+	return absf(flank.angle_to(point - ship.position)) <= arc / 2.0
 
 
 ## Vrai si un tir de ce joueur touche ce navire. Un navire qu'il capture est épargné.
