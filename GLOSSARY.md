@@ -58,6 +58,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Commande de la métropole | `Commission` | Cargaisons que l'Europe demande à un port contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
 | Équipage | `ShipCrew` | Marins visibles à bord. Du décor : ils ne se comptent pas et ne changent aucune règle |
+| Capitaine | `ShipCaptain` | Celui qui tient la barre d'un navire. Du décor, comme l'équipage |
 | Pont | `ShipDeck` | Points d'un navire où ses marins marchent, et leurs postes |
 | Service | `ShipCrew.Duty` | Ce qui occupe tout l'équipage : mer, repos, tempête ou combat |
 | Équipage reposé | `crew_rest` | Navire réparé dans un port qui a une taverne : il aborde plus vite jusqu'à sa prochaine prise |

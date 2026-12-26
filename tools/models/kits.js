@@ -151,6 +151,13 @@ const DECK_HAND = [0.05, SHOULDER - 0.32, 0.165];
 /** Tolet, vu du banc : `OARLOCK` dans `sailors.gdshader`. */
 const OARLOCK = [0.34, 0.64, 0.56];
 
+/** Longue-vue, déjà dans l'axe du regard une fois le bras levé. */
+const spyglass = (b) => b.tilted([DECK_HAND[0], DECK_HAND[1], DECK_HAND[2] - 0.06], [0, 0, -2.0], () => {
+  b.cylinder('leather', [0.026, 0.026, 0.13, 8], 0.02, 0, 0, 0, 0, -Math.PI / 2);
+  b.cylinder('gold', [0.021, 0.021, 0.13, 8], 0.14, 0, 0, 0, 0, -Math.PI / 2);
+  b.cylinder('gold', [0.03, 0.03, 0.02, 8], -0.05, 0, 0, 0, 0, -Math.PI / 2);
+});
+
 /** Dans l'ordre des outils de `sailors.gdshader`. */
 const SAILOR_TOOLS = [
   // Balai à pont, la brosse au ras des planches une fois le bras avancé.
@@ -159,12 +166,7 @@ const SAILOR_TOOLS = [
     b.box('darkPlanks', [0.07, 0.05, 0.2], 0, 0.57, 0);
     b.box('straw', [0.06, 0.09, 0.19], 0, 0.63, 0);
   }),
-  // Longue-vue, déjà dans l'axe du regard une fois le bras levé.
-  (b) => b.tilted([DECK_HAND[0], DECK_HAND[1], DECK_HAND[2] - 0.06], [0, 0, -2.0], () => {
-    b.cylinder('leather', [0.026, 0.026, 0.13, 8], 0.02, 0, 0, 0, 0, -Math.PI / 2);
-    b.cylinder('gold', [0.021, 0.021, 0.13, 8], 0.14, 0, 0, 0, 0, -Math.PI / 2);
-    b.cylinder('gold', [0.03, 0.03, 0.02, 8], -0.05, 0, 0, 0, 0, -Math.PI / 2);
-  }),
+  spyglass,
   // Écouvillon, tenu à l'horizontale devant soi.
   (b) => b.tilted(DECK_HAND, [0, 0, -1.2], () => {
     b.beam('planks', [-0.35, 0, 0], [0.7, 0, 0], 0.026);
@@ -199,6 +201,9 @@ const SAILOR_TOOLS = [
     b.add('iron', new THREE.ConeGeometry(0.036, 0.12, 4), 0.9, 0, 0, 0, 0, -Math.PI / 2);
   }),
 ];
+
+/** Un amiral n'a que sa longue-vue, sous le même numéro que celle des marins. */
+const admiral = (b) => at(b, FIRST_TOOL + SAILOR_TOOLS.indexOf(spyglass), () => spyglass(b));
 
 const sailor = (b) => SAILOR_TOOLS.forEach((draw, tool) => at(b, FIRST_TOOL + tool, () => draw(b)));
 
@@ -387,11 +392,12 @@ function bomber(b, reach) {
   inHand(b, LIMB.blade, TORCH.up, () => torch(b));
 }
 
-/** Un dessin par tenue, dans l'ordre des tenues de `free_soldiers.py` et de `free_settlers.py`. */
+/** Un dessin par tenue, dans l'ordre des tenues de `free_soldiers.py`, `free_settlers.py` et `free_captains.py`. */
 const KITS = {
   soldiers: { musketeer, conquistador, buccaneer },
   settlers: { settler },
   sailors: { sailor },
+  captains: { admiral },
   residents: RESIDENTS,
   gunners: {
     chief: (b) => inHand(b, LIMB.blade, 0.5, () => linstock(b)),

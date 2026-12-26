@@ -423,7 +423,8 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Îles et échelles
 
-- L'équipage vit sur le pont : une dizaine à une quinzaine de marins par navire, plus quatre gabiers sur les vergues. Chacun marche jusqu'à un poste, y travaille quelques secondes, puis en change. En mer : barre, cordages, vigie, balai et seau. À l'arrêt : sacs, balai et bavardages. Dans une tempête : tous aux cordages. Pendant 14 secondes après un tir : aux canons du côté qui tire. Cela ne change aucune règle.
+- L'équipage vit sur le pont : une dizaine à une quinzaine de marins par navire, plus quatre gabiers sur les vergues. Chacun marche jusqu'à un poste, y travaille quelques secondes, puis en change. En mer : cordages, vigie, balai et seau. À l'arrêt : sacs, balai et bavardages. Dans une tempête : tous aux cordages. Pendant 14 secondes après un tir : aux canons du côté qui tire. Cela ne change aucune règle.
+- Chaque navire a son capitaine à la barre, aux couleurs du camp qui le mène : une roue sur un gros navire, une barre franche sur un petit. La barre et ses mains suivent les virages. Il montre du doigt celui sur qui son navire tire, s'accroche dans une tempête, et à l'arrêt il scrute l'horizon et donne ses ordres. Celui du navire amiral porte la cape, la plume et la longue-vue. Un navire pris change de capitaine ; un radeau n'en a pas. Cela ne change aucune règle.
 - Le modèle du navire contient le tracé de son pont (`deck`) et ses postes (`post_…`) : aucun marin ne traverse un mât, un canon ou le bord.
 - Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons ; les soldats sont un peu plus grands, pour se lire de loin.
 - Au zoom de départ, un navire se reconnaît sans zoomer.

@@ -43,6 +43,7 @@ var _goods := GoodsIcon.new(16.0, 4.0)
 var _model: Node3D
 var _fittings: ShipFittings
 var _crew: ShipCrew
+var _captain: ShipCaptain
 var _pennant: FlagshipPennant
 var _shown_time: float = 0.0
 ## Avancée du balancement. Le départ au hasard évite que deux navires se balancent ensemble.
@@ -111,24 +112,32 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	_fittings = ShipFittings.create(_model, faction)
 	_model.add_child(_fittings)
 	_crew = ShipCrew.board(_model, faction, ShipModels.CREW[look])
+	_captain = ShipCaptain.board(_model, faction)
 
 
 func show_modules(modules: Array[int]) -> void:
 	_fittings.show_modules(modules)
 
 
-## Une bordée part de ce côté : l'équipage court aux canons.
+## Une bordée part de ce côté : l'équipage court aux canons, le capitaine montre l'ennemi.
 func show_broadside(direction: Vector2) -> void:
 	if _crew == null:
 		return
 	_fight_left = CREW_FIGHT
 	var facing: float = _samples[-1].heading
 	_crew.show_duty(ShipCrew.Duty.FIGHT, Vector2.from_angle(facing).cross(direction) < 0.0)
+	_captain.show_duty(ShipCrew.Duty.FIGHT)
+	_captain.point(MapSpace.to_yaw(direction.angle() - facing))
 
 
 ## Rien sur un radeau.
 func crew() -> ShipCrew:
 	return _crew
+
+
+## Personne sur un radeau.
+func captain() -> ShipCaptain:
+	return _captain
 
 
 ## À la place de `set_look`, tant que le navire amiral est un radeau.
@@ -137,6 +146,7 @@ func set_raft_look() -> void:
 		_model.queue_free()
 	_pennant = null
 	_crew = null
+	_captain = null
 	_fit_parts(ModelScale.SHIP)
 	_model = RaftModel.new()
 	_model.scale = Vector3.ONE * ModelScale.SHIP
@@ -149,6 +159,8 @@ func set_raft_look() -> void:
 ## Une couronne près de la barre de coque, et une grande flamme au mât.
 func show_flagship(ship: Ship, faction: int) -> void:
 	_flagship_icon.visible = ship.is_flagship
+	if _captain != null:
+		_captain.wear(ship.is_flagship)
 	if ship.is_flagship and not ship.is_raft and _pennant == null:
 		_pennant = FlagshipPennant.create(faction, FlagshipPennant.MASTS[ship.type])
 		_model.add_child(_pennant)
@@ -246,34 +258,35 @@ func show_at(time: float) -> void:
 	var from: Sample = _samples[0]
 	if _samples.size() == 1 or time <= from.time:
 		_speed = 0.0
-		_command(elapsed)
+		_command(elapsed, 0.0)
 		_show(from.position, from.heading)
 		_wake.follow(0.0, 0.0, elapsed)
 		return
 	var to: Sample = _samples[1]
 	var span: float = to.time - from.time
 	_speed = from.position.distance_to(to.position) / span
-	_command(elapsed)
-	_wake.follow(
-		_speed,
-		angle_difference(from.heading, to.heading) / span,
-		elapsed
-	)
+	var turning: float = angle_difference(from.heading, to.heading) / span
+	_command(elapsed, turning)
+	_wake.follow(_speed, turning, elapsed)
 	var weight: float = inverse_lerp(from.time, to.time, time)
 	_show(from.position.lerp(to.position, weight), lerp_angle(from.heading, to.heading, weight))
 
 
-## Donne à l'équipage le service du moment.
-func _command(elapsed: float) -> void:
+## Donne à l'équipage le service du moment. `turning` : virage, en radians par seconde.
+func _command(elapsed: float, turning: float) -> void:
 	_fight_left -= elapsed
-	if _crew == null or _fight_left > 0.0:
+	if _crew == null:
 		return
+	_captain.steer(turning)
+	if _fight_left > 0.0:
+		return
+	var duty: ShipCrew.Duty = ShipCrew.Duty.SAILING
 	if _gale > CREW_GALE:
-		_crew.show_duty(ShipCrew.Duty.STORM)
+		duty = ShipCrew.Duty.STORM
 	elif _speed < CREW_STILL:
-		_crew.show_duty(ShipCrew.Duty.RESTING)
-	else:
-		_crew.show_duty(ShipCrew.Duty.SAILING)
+		duty = ShipCrew.Duty.RESTING
+	_crew.show_duty(duty)
+	_captain.show_duty(duty)
 
 
 func _show(map_position: Vector2, heading: float) -> void:
