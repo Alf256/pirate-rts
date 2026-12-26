@@ -52,6 +52,10 @@ var loading_goods: int = Goods.NONE
 var unloading_port_id: int = 0
 ## Baleine à chasser, ou 0.
 var hunt_target_id: int = 0
+## Baleinières chavirées : secondes avant de les repêcher, puis celles qu'il reste à réparer
+## avec du bois. Connues du propriétaire seul.
+var boats_adrift: Array[float] = []
+var broken_boats: int = 0
 ## Navire à aborder, ou 0, et temps de contact déjà passé, connu de l'hôte seul.
 var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
@@ -115,8 +119,8 @@ func forward() -> Vector2:
 	return Vector2.from_angle(heading)
 
 
-func gain_experience(balance: Balance) -> void:
-	experience += 1
+func gain_experience(balance: Balance, points: int = 1) -> void:
+	experience += points
 	level = Balance.level_for(experience, balance.ship_level_experience)
 
 
@@ -140,6 +144,13 @@ func is_ability_active() -> bool:
 
 func has_room(balance: Balance) -> bool:
 	return hold.size() < balance.holds_of(self)
+
+
+## Baleinières prêtes à partir.
+func ready_boats(balance: Balance) -> int:
+	if ship_class != ShipClass.WHALER:
+		return 0
+	return maxi(balance.whaleboats - boats_adrift.size() - broken_boats, 0)
 
 
 ## Dégâts après l'effet de la capacité du galion.
@@ -214,6 +225,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["is_repair_ordered"] = is_repair_ordered
 		data["repair_credit"] = repair_credit
 		data["crew_rest"] = crew_rest
+		data["boats_adrift"] = PackedFloat32Array(boats_adrift)
+		data["broken_boats"] = broken_boats
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
 		data["long_reload"] = long_reload
@@ -254,6 +267,10 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)
 	ship.repair_credit = data.get("repair_credit", 0.0)
 	ship.crew_rest = data.get("crew_rest", 0)
+	ship.boats_adrift.assign(Array(
+		data.get("boats_adrift", PackedFloat32Array()) as PackedFloat32Array
+	))
+	ship.broken_boats = data.get("broken_boats", 0)
 	ship.larboard_reload = data.get("larboard_reload", 0.0)
 	ship.starboard_reload = data.get("starboard_reload", 0.0)
 	ship.long_reload = data.get("long_reload", 0.0)

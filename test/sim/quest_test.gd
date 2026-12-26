@@ -289,7 +289,9 @@ func _catch_a_whale(player_id: int) -> void:
 		player_id, place - Vector2(20, 0), 0.0, ShipClass.WHALER
 	)
 	assert_str(_submit(player_id, WhalingSystem.hunt_order([whaler.id], whale.id))).is_empty()
-	_simulation.advance(_balance.whale_hunt_time + 10.0)
+	_balance.harpoon_chance_base = 5.0
+	assert_str(_submit(player_id, WhalingSystem.launch_order([whaler.id]))).is_empty()
+	_simulation.advance(_balance.whaleboat_time + 0.1)
 	assert_dict(_state.whales).not_contains_keys([whale.id])
 	_state.ships.erase(whaler.id)
 

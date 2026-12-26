@@ -1,15 +1,20 @@
 class_name WhalingSystem
 extends GameSystem
 ## Les baleines et leur chasse. Elles naissent au large, en bancs, à une place qui ne
-## dépend d'aucun navire. Un baleinier envoyé sur l'une d'elles la suit et la harponne dès
-## qu'il est à portée. Elle ne réagit qu'à ses harpons, et une baleine harponnée n'est
-## montrée qu'à ceux qui voient son chasseur : elle ne trahit donc jamais un navire.
+## dépend d'aucun navire. Un baleinier envoyé sur l'une d'elles la traque ; son joueur choisit
+## quand lâcher les baleinières. Dès lors, la baleine n'est montrée qu'à ceux qui voient son
+## chasseur : elle ne trahit donc jamais un navire.
 
 const HUNT: StringName = &"hunt"
+const LAUNCH: StringName = &"launch_whaleboats"
 
 ## Envoyés au propriétaire du baleinier.
 const CAUGHT: StringName = &"whale_caught"
 const ESCAPED: StringName = &"whale_escaped"
+## Une baleinière a chaviré. Envoyé à ceux qui voient l'endroit et le baleinier.
+const CAPSIZED: StringName = &"whaleboat_capsized"
+## À cette part du chemin entre la baleine et le navire.
+const CAPSIZE_SHARE: float = 0.25
 
 const MAX_TRIES: int = 200
 ## Une baleine regarde la mer à cette distance devant elle, pour éviter les côtes.
@@ -24,8 +29,37 @@ static func hunt_order(ship_ids: Array[int], whale_id: int) -> Order:
 	return Order.create(HUNT, ship_ids, Vector2.ZERO, whale_id)
 
 
+## Chaque baleinier vise la baleine qu'il traque.
+static func launch_order(ship_ids: Array[int]) -> Order:
+	return Order.create(LAUNCH, ship_ids)
+
+
+## Pourquoi ce baleinier ne peut pas lâcher ses baleinières sur `whale`, ou vide. Le client
+## s'en sert aussi, avec ce qu'il voit.
+static func launch_refusal(balance: Balance, ship: Ship, whale: Whale) -> String:
+	if whale == null:
+		return "Traque d'abord une baleine : clic droit sur elle"
+	if whale.hunter_id != 0:
+		return (
+			"Tes baleinières sont déjà parties" if whale.hunter_id == ship.id
+			else "Un autre baleinier la chasse déjà"
+		)
+	if ship.ready_boats(balance) == 0:
+		return (
+			"Il faut du bois à bord pour réparer une baleinière" if ship.broken_boats > 0
+			else "Tes baleinières ont chaviré : attends de les repêcher"
+		)
+	if not ship.has_room(balance):
+		return "La cale est pleine"
+	if whale.is_under:
+		return "Elle est sous l'eau : attends qu'elle remonte"
+	if ship.position.distance_to(whale.position) > balance.harpoon_range:
+		return "Trop loin : laisse le baleinier s'approcher"
+	return ""
+
+
 func order_types() -> Array[StringName]:
-	return [HUNT]
+	return [HUNT, LAUNCH]
 
 
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
@@ -36,11 +70,13 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	)
 	if whalers.is_empty():
 		return "Seul un baleinier peut chasser la baleine"
+	if order.type == LAUNCH:
+		return _launch_rejection(state, whalers)
 	var whale: Whale = state.whales.get(order.target_id)
 	if whale == null or not FogOfWar.sees_whale(state, player_id, whale):
 		return "La baleine a plongé"
 	if whale.hunter_id != 0 and whale.hunter_id not in whalers:
-		return "Un autre baleinier la harponne déjà"
+		return "Un autre baleinier la chasse déjà"
 	if whalers.all(func(id: int) -> bool: return not state.ships[id].has_room(state.balance)):
 		return "La cale est pleine"
 	return ""
@@ -48,6 +84,10 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 
 ## Les autres navires du groupe, et les baleiniers pleins, gardent leur ordre en cours.
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
+	if order.type == LAUNCH:
+		for ship_id: int in order.ship_ids:
+			_launch(state, state.ships[ship_id])
+		return
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
 		if (
@@ -58,17 +98,39 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 			ship.hunt_target_id = order.target_id
 
 
+## Un seul baleinier prêt suffit ; sinon, la raison du premier.
+func _launch_rejection(state: Match, whalers: Array[int]) -> String:
+	var reasons: Array = whalers.map(func(id: int) -> String:
+		var ship: Ship = state.ships[id]
+		return launch_refusal(state.balance, ship, state.whales.get(ship.hunt_target_id))
+	)
+	return "" if "" in reasons else reasons[0]
+
+
+func _launch(state: Match, ship: Ship) -> void:
+	var whale: Whale = state.whales.get(ship.hunt_target_id)
+	if ship.ship_class != ShipClass.WHALER or (
+		not launch_refusal(state.balance, ship, whale).is_empty()
+	):
+		return
+	whale.hunter_id = ship.id
+	whale.boats = ship.ready_boats(state.balance)
+	whale.progress = 0.0
+	whale.chance = state.balance.harpoon_chance(ship, whale)
+
+
 func tick(state: Match, delta: float) -> void:
 	if state.map.has_weather:
 		_populate(state, delta)
 		_drift(state, delta)
 	_bring_back(state, delta)
 	for ship: Ship in state.ships.values():
+		_mend_boats(state.balance, ship, delta)
 		if ship.hunt_target_id != 0:
 			_chase(state, ship)
 	for whale: Whale in state.whales.values():
 		if whale.hunter_id != 0:
-			_harpoon(state, whale, delta)
+			_row(state, whale, delta)
 		if state.whales.has(whale.id):
 			_breathe(state.balance, whale, delta)
 			_swim(state, whale, delta)
@@ -256,41 +318,67 @@ func _chase(state: Match, ship: Ship) -> void:
 	var distance: float = ship.position.distance_to(whale.position)
 	ship.has_destination = distance > state.balance.whale_approach
 	ship.destination = state.navigation.nearest_navigable(whale.position)
-	if whale.hunter_id == 0 and not whale.is_under and distance <= state.balance.harpoon_range:
-		whale.hunter_id = ship.id
-		whale.time_loose = 0.0
-		whale.phase_left = state.balance.whale_flight_surface_time
 
 
-func _harpoon(state: Match, whale: Whale, delta: float) -> void:
+## Les baleinières rament, puis lancent. Le navire les rappelle s'il change d'ordre.
+func _row(state: Match, whale: Whale, delta: float) -> void:
 	var balance: Balance = state.balance
 	var hunter: Ship = state.ships.get(whale.hunter_id)
-	if hunter == null:
-		_let_go(state, whale, 0)
+	if hunter == null or hunter.hunt_target_id != whale.id:
+		_let_go(state, whale, 0 if hunter == null else hunter.owner_id)
 		return
-	if hunter.hunt_target_id != whale.id or (
-		hunter.position.distance_to(whale.position) > balance.harpoon_range
-	):
-		whale.time_loose += delta
-		if whale.time_loose >= balance.whale_escape_time:
-			_let_go(state, whale, hunter.owner_id)
-		return
-	whale.time_loose = 0.0
-	whale.progress += delta / balance.whale_hunt_time
+	whale.progress += delta / balance.whaleboat_time
 	# La marge absorbe les arrondis du compte.
-	if whale.progress > 0.999:
+	if whale.progress < 0.999:
+		return
+	if randf() < whale.chance:
 		_catch(state, whale, hunter)
+		return
+	hunter.gain_experience(balance, balance.whale_miss_experience)
+	var is_capsized: bool = randf() < balance.whaleboat_capsize_chance
+	if is_capsized:
+		_capsize(state, whale, hunter)
+	_let_go(state, whale, hunter.owner_id, is_capsized)
 
 
-## Elle plonge, disparaît de la carte et en sort plus méfiante.
-func _let_go(state: Match, whale: Whale, player_id: int) -> void:
+func _capsize(state: Match, whale: Whale, hunter: Ship) -> void:
+	hunter.boats_adrift.append(state.balance.whaleboat_recovery_time)
+	var place: Vector2 = whale.position.lerp(hunter.position, CAPSIZE_SHARE)
+	state.emit_event(
+		MatchEvent.create(CAPSIZED, {
+			"position": place, "whale_id": whale.id, "owner_id": hunter.owner_id,
+		}),
+		FogOfWar.witnesses(state, [place, hunter.position], [hunter.owner_id])
+	)
+
+
+## Repêche les baleinières chavirées, puis les répare tant qu'il y a du bois à bord.
+func _mend_boats(balance: Balance, ship: Ship, delta: float) -> void:
+	for index: int in range(ship.boats_adrift.size() - 1, -1, -1):
+		ship.boats_adrift[index] -= delta
+		if ship.boats_adrift[index] <= 0.0:
+			ship.boats_adrift.remove_at(index)
+			ship.broken_boats += 1
+	while ship.broken_boats > 0 and (
+		ship.hold.count(Goods.WOOD) >= balance.whaleboat_repair_wood
+	):
+		for _wood: int in balance.whaleboat_repair_wood:
+			ship.hold.erase(Goods.WOOD)
+		ship.broken_boats -= 1
+
+
+## Elle plonge, disparaît de la carte et en sort plus méfiante. `has_lost_boat` : une
+## baleinière a chaviré.
+func _let_go(
+	state: Match, whale: Whale, player_id: int, has_lost_boat: bool = false
+) -> void:
 	for ship: Ship in state.ships.values():
 		if ship.hunt_target_id == whale.id:
 			ship.hunt_target_id = 0
 			ship.has_destination = false
 	whale.hunter_id = 0
+	whale.boats = 0
 	whale.progress = 0.0
-	whale.time_loose = 0.0
 	whale.pod = null
 	whale.escapes += 1
 	whale.level = state.balance.whale_level(whale.escapes)
@@ -298,7 +386,7 @@ func _let_go(state: Match, whale: Whale, player_id: int) -> void:
 	state.whales.erase(whale.id)
 	state.whales_away.append(whale)
 	if player_id != 0:
-		state.emit_event(MatchEvent.create(ESCAPED), [player_id])
+		state.emit_event(MatchEvent.create(ESCAPED, {"has_lost_boat": has_lost_boat}), [player_id])
 
 
 ## Ce qui ne tient pas dans la cale est perdu.
@@ -311,41 +399,37 @@ func _catch(state: Match, whale: Whale, hunter: Ship) -> void:
 	state.whales.erase(whale.id)
 	hunter.hunt_target_id = 0
 	hunter.has_destination = false
+	hunter.gain_experience(state.balance, state.balance.whale_catch_experience)
+	var points: int = state.balance.points_of_whale(whale)
+	state.add_score(hunter.owner_id, points)
 	state.emit_event(MatchEvent.create(CAUGHT, {
+		"position": whale.position, "points": points,
 		"breed": whale.breed, "oil": taken.count(Goods.WHALE_OIL), "food": taken.count(Goods.FOOD),
 	}), [hunter.owner_id])
 	QuestSystem.advance(state, hunter.owner_id, QuestKind.Goal.WHALE)
 
 
-## Harponnée, elle plonge plus souvent, mais jamais longtemps.
+## Elle ne plonge pas pendant que les baleinières rament.
 func _breathe(balance: Balance, whale: Whale, delta: float) -> void:
+	if whale.hunter_id != 0:
+		return
 	whale.phase_left -= delta
 	if whale.phase_left > 0.0:
 		return
 	whale.is_under = not whale.is_under
-	if whale.hunter_id != 0:
-		whale.phase_left = (
-			balance.whale_flight_dive_time if whale.is_under else balance.whale_flight_surface_time
-		)
-	else:
-		whale.phase_left = _dive_time(balance) if whale.is_under else _surface_time(balance)
+	whale.phase_left = _dive_time(balance) if whale.is_under else _surface_time(balance)
 
 
 func _swim(state: Match, whale: Whale, delta: float) -> void:
 	var balance: Balance = state.balance
-	var speed: float = balance.whale_speed
-	var turn: float = balance.whale_turn_rate
 	var wanted: float = whale.heading + PI / 2.0
 	if whale.position.distance_to(whale.home) > balance.whale_roaming:
 		wanted = whale.position.angle_to_point(whale.home)
-	var hunter: Ship = state.ships.get(whale.hunter_id)
-	if hunter != null:
-		speed = balance.whale_flight_speed
-		turn = balance.whale_flight_turn_rate
-		wanted = hunter.position.angle_to_point(whale.position)
 	wanted = _clear_heading(state, whale.position, wanted)
-	whale.heading = rotate_toward(whale.heading, wanted, turn * delta)
-	var next: Vector2 = whale.position + Vector2.from_angle(whale.heading) * speed * delta
+	whale.heading = rotate_toward(whale.heading, wanted, balance.whale_turn_rate * delta)
+	var next: Vector2 = whale.position + (
+		Vector2.from_angle(whale.heading) * balance.whale_speed * delta
+	)
 	if state.navigation.is_navigable(next):
 		whale.position = next
 

@@ -16,6 +16,7 @@ var _camera_placed: bool = false
 @onready var _deposits: DepositDisplay = $DepositDisplay
 @onready var _wildlife: Wildlife = $Wildlife
 @onready var _whales: WhaleDisplay = $WhaleDisplay
+@onready var _whaleboats: WhaleboatDisplay = $WhaleboatDisplay
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _roads: RoadDisplay = $RoadDisplay
@@ -67,7 +68,7 @@ func _ready() -> void:
 	_soldiers.setup(_map_display.ground_height)
 	_barrels.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
-	_whales.setup(_fleet)
+	_whaleboats.setup(_fleet, _whales)
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height)
 	_ports.ground_taken.connect(_map_display.build_on)
@@ -107,6 +108,7 @@ func _ready() -> void:
 	_attacks.setup(_fleet)
 	_attacks.order_given.connect(_client.send_order)
 	_selection.changed.connect(_attacks.set_selected)
+	_selection.changed.connect(_whaleboats.set_selected)
 	_selection.changed.connect(_control_bar.set_selected)
 	_selection.missed.connect(_on_ships_missed)
 	_selection.framed.connect(_on_framed)
@@ -130,6 +132,7 @@ func _ready() -> void:
 	_client.event_received.connect(_wildlife.show_event)
 	_client.event_received.connect(_combat.show_event)
 	_client.event_received.connect(_fleet.show_event)
+	_client.event_received.connect(_whaleboats.show_event)
 	_client.event_received.connect(_score.show_event)
 	_client.event_received.connect(_soldiers.show_event)
 	_client.event_received.connect(_barrels.show_event)
@@ -179,6 +182,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_deposits.show_view(view)
 	_wildlife.show_view(view)
 	_whales.show_view(view)
+	_whaleboats.show_view(view)
 	_roads.show_view(view)
 	_settlers.show_view(view)
 	_soldiers.show_view(view)

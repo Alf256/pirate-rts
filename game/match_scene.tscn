@@ -39,6 +39,7 @@
 [ext_resource type="Script" path="res://game/wind/wind_display.gd" id="wind"]
 [ext_resource type="Script" path="res://game/wrecks/wreck_display.gd" id="wrecks"]
 [ext_resource type="Script" path="res://game/wildlife/whale_display.gd" id="whales"]
+[ext_resource type="Script" path="res://game/wildlife/whaleboat_display.gd" id="whaleboats"]
 [ext_resource type="PackedScene" path="res://game/skills/skills_screen.tscn" id="skills"]
 [ext_resource type="PackedScene" path="res://game/quests/quest_panel.tscn" id="quests"]
 
@@ -138,6 +139,9 @@ script = ExtResource("light_display")
 
 [node name="WhaleDisplay" type="Node3D" parent="."]
 script = ExtResource("whales")
+
+[node name="WhaleboatDisplay" type="Node3D" parent="."]
+script = ExtResource("whaleboats")
 
 [node name="WreckDisplay" type="Node3D" parent="."]
 script = ExtResource("wrecks")

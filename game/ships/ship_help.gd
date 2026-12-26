@@ -38,7 +38,7 @@ func _refresh() -> void:
 		if not unloaded.is_empty():
 			targets.append("ton port : %s" % " et ".join(unloaded))
 	if ships.any(func(id: int) -> bool: return _view.ships[id].ship_class == ShipClass.WHALER):
-		targets.append("baleine : chasser")
+		targets.append("baleine : la traquer")
 	if ships.any(func(id: int) -> bool: return _view.ships[id].has_explorer):
 		targets.append("emplacement libre : fonder un port")
 	if ships.any(func(id: int) -> bool: return _view.soldiers_aboard(id) != null):

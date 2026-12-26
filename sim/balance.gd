@@ -197,7 +197,7 @@ var whale_food: Dictionary[int, int] = {
 	WhaleBreed.HUMPBACK: 2, WhaleBreed.BLUE: 4, WhaleBreed.SPERM: 1,
 }
 var smuggled_oil_points: int = 25
-## Harpons à éviter pour atteindre les niveaux 2 à 5. Chacun ajoute `whale_level_goods`
+## Lâchers auxquels échapper pour atteindre les niveaux 2 à 5. Chacun ajoute `whale_level_goods`
 ## cargaisons de sa ressource principale.
 var whale_level_escapes: Array[int] = [1, 3, 6, 10]
 var whale_level_goods: int = 1
@@ -224,17 +224,29 @@ var whale_surface_min: float = 25.0  # Repère
 var whale_surface_max: float = 50.0  # Repère
 var whale_dive_min: float = 8.0  # Repère
 var whale_dive_max: float = 20.0  # Repère
-## Le baleinier s'arrête à `whale_approach` et harponne à `harpoon_range`, assez longtemps
-## pour la prendre. Hors de portée pendant `whale_escape_time`, elle s'échappe.
-var harpoon_range: float = 28.0  # Repère
+## Le baleinier suit sa baleine et s'arrête à `whale_approach`. Il lâche ses baleinières
+## jusqu'à `harpoon_range` ; elles rament `whaleboat_time`, puis lancent.
+var harpoon_range: float = 36.0  # Repère
 var whale_approach: float = 16.0  # Repère
-var whale_hunt_time: float = 20.0
-var whale_escape_time: float = 5.0  # Repère
-## Harponnée, elle fuit : moins vite qu'un baleinier, même chargé face au vent.
-var whale_flight_speed: float = 6.5  # Repère
-var whale_flight_turn_rate: float = 0.9  # Repère
-var whale_flight_surface_time: float = 5.0  # Repère
-var whale_flight_dive_time: float = 3.0  # Repère
+var whaleboat_time: float = 5.0  # Repère
+## Chance de harponner : elle suit le niveau du baleinier et celui de la baleine. Hors de
+## la bonne distance, elle est multipliée par `harpoon_bad_distance`.
+var harpoon_chance_base: float = 0.5
+var harpoon_level_chance: float = 0.08
+var harpoon_good_min: float = 14.0
+var harpoon_good_max: float = 24.0
+var harpoon_bad_distance: float = 1.0 / 3.0
+## Une baleine prise, et ce que chaque niveau de la baleine y ajoute.
+var whale_points: int = 50
+var whale_level_points: int = 10
+var whale_catch_experience: int = 3
+var whale_miss_experience: int = 1
+## Baleinières d'un baleinier. Un lancer manqué en chavire parfois une : elle est repêchée
+## après un temps, puis réparée avec du bois pris à bord.
+var whaleboats: int = 2
+var whaleboat_capsize_chance: float = 0.25
+var whaleboat_recovery_time: float = 30.0
+var whaleboat_repair_wood: int = 1
 ## Travail et prix pour bâtir l'exploitation d'un gisement. Du bois seulement : tous
 ## les camps en ont à portée, donc personne n'est jamais bloqué.
 var opening_time: float = 45.0  # Repère
@@ -831,6 +843,23 @@ func holds_of(ship: Ship) -> int:
 
 func whale_level(escapes: int) -> int:
 	return 1 + whale_level_escapes.filter(func(needed: int) -> bool: return escapes >= needed).size()
+
+
+## Chance que les baleinières de ce navire harponnent cette baleine, de 0 à 1.
+func harpoon_chance(ship: Ship, whale: Whale) -> float:
+	var chance: float = clampf(
+		harpoon_chance_base + (ship.level - whale.level) * harpoon_level_chance, 0.0, 1.0
+	)
+	return chance if is_good_harpoon_distance(ship, whale) else chance * harpoon_bad_distance
+
+
+func is_good_harpoon_distance(ship: Ship, whale: Whale) -> bool:
+	var distance: float = ship.position.distance_to(whale.position)
+	return distance >= harpoon_good_min and distance <= harpoon_good_max
+
+
+func points_of_whale(whale: Whale) -> int:
+	return whale_points + whale.level * whale_level_points
 
 
 ## Tout ce que donne une baleine, l'huile d'abord : elle seule rapporte des points.
