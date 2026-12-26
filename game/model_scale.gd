@@ -30,5 +30,6 @@ const GULL: float = 0.45
 const PARROT: float = 0.38
 ## Plus grands que nature, pour se voir au zoom de jeu.
 const WHALE: float = 0.62
+const WHALEBOAT: float = 0.33
 const DOLPHIN: float = 0.6
 const FISH: float = 0.7

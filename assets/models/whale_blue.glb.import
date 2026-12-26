@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ci1q1004xxmtx"
-path="res://.godot/imported/whale.glb-0cf683ee1279a0d7f20efe88f3c49745.scn"
+uid="uid://cu3h4e4eym8ye"
+path="res://.godot/imported/whale_blue.glb-56a18b5a3dc74f05a7798cbb4a362c02.scn"
 
 [deps]
 
-source_file="res://assets/models/whale.glb"
-dest_files=["res://.godot/imported/whale.glb-0cf683ee1279a0d7f20efe88f3c49745.scn"]
+source_file="res://assets/models/whale_blue.glb"
+dest_files=["res://.godot/imported/whale_blue.glb-56a18b5a3dc74f05a7798cbb4a362c02.scn"]
 
 [params]
 

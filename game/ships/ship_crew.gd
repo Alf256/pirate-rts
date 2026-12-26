@@ -7,7 +7,7 @@ extends Node3D
 ## Ce que fait le navire, donc ce que font ses marins.
 enum Duty { SAILING, RESTING, STORM, FIGHT }
 ## Gestes, dans l'ordre du shader.
-enum Task { HELM, HAUL, SCRUB, LOOKOUT, RAM, BUCKET, SACK, FURL, TALK }
+enum Task { HELM, HAUL, SCRUB, LOOKOUT, RAM, BUCKET, SACK, FURL, TALK, ROW, HARPOON, SWIM }
 
 const LOOKS: int = 3
 ## Hauteur d'un marin dans son modèle.

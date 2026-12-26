@@ -384,6 +384,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - 6 baleines vivent au large, à 70 unités au moins des côtes quand elles arrivent. Elles tournent lentement autour d'un même endroit, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
 - Une baleine se voit à portée de vue. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard.
+- Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
 - Seul un baleinier la chasse, par un clic droit. Pour les autres navires, un message le dit. Il la suit, même sous l'eau, et la harponne à moins de 28 unités dès qu'elle est en surface.
 - Harponnée, elle fuit à 6,5 unités par seconde et plonge plus souvent. 20 secondes à portée suffisent pour la prendre ; un pourcentage au-dessus d'elle montre l'avancement. Si le baleinier s'éloigne ou change d'ordre, elle s'échappe après 5 secondes et tout est à refaire.
 - Un seul baleinier harponne une baleine à la fois.
@@ -440,7 +441,10 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Poisson | longueur | 2,1 |
 | Ara, ailes ouvertes | envergure | 1,5 |
 | Dauphin | longueur | 2,5 |
-| Baleine | longueur | 7,8 |
+| Baleine à bosse | longueur | 8,0 |
+| Baleine bleue | longueur | 11,2 |
+| Cachalot | longueur | 9,2 |
+| Baleinière | longueur de la coque | 2,8 |
 | Navire amiral | longueur | 8,4 |
 | Petit navire | longueur | 5,4 |
 | Frégate | longueur | 8,0 |
