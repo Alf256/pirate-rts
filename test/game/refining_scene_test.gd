@@ -53,6 +53,15 @@ func test_a_click_stops_the_work_and_another_resumes_it() -> void:
 	assert_int(orders[0].target_id).is_equal(_port.id)
 
 
+func test_a_workshop_stopped_by_the_night_says_so() -> void:
+	_port.add_building(Building.DISTILLERY, Vector2(15, 0))
+	_port.stockpile = {Goods.FOOD: 2}
+	_state.time = _state.balance.day_duration + _state.balance.twilight_duration
+	_show()
+	assert_str(_status(0)).is_equal("arrêt de nuit")
+	assert_str(_rows()[0].tooltip_text).contains("pour la nuit, il reprend dans 4:00")
+
+
 func _show() -> void:
 	_menu.show_view(PlayerView.capture(_state, 1))
 

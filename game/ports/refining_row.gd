@@ -20,9 +20,10 @@ func show_product(p_product: int, port: Port, view: PlayerView) -> void:
 	var is_paused: bool = product in port.paused_products
 	_status.text = _describe(port, view, porters)
 	modulate = PAUSED if is_paused else Color.WHITE
-	tooltip_text = "%s : %s → 1 cargaison en %s\nCliquez pour %s." % [
+	tooltip_text = "%s : %s → 1 cargaison en %s\n%sCliquez pour %s." % [
 		GoodsNames.NAMES[product], Cost.text(balance.recipe(product, faction)),
 		Countdown.text(port.refining_time(balance, product)),
+		_night_text(view),
 		"reprendre" if is_paused else "arrêter et garder vos ressources",
 	]
 
@@ -31,6 +32,8 @@ func _describe(port: Port, view: PlayerView, porters: Porters) -> String:
 	var balance: Balance = view.balance()
 	if product in port.paused_products:
 		return "arrêté"
+	if not DayCycle.is_work_time(balance, view.time):
+		return "arrêt de nuit"
 	if not RefiningSystem.has_room(port, product, balance):
 		return "stock plein"
 	if porters != null and porters.is_supplying():
@@ -43,3 +46,8 @@ func _describe(port: Port, view: PlayerView, porters: Porters) -> String:
 	return "dans %s" % Countdown.text(
 		port.refining.get(product, port.refining_time(balance, product))
 	)
+
+
+static func _night_text(view: PlayerView) -> String:
+	var wait: float = DayCycle.time_to_work(view.balance(), view.time)
+	return "Arrêté pour la nuit, il reprend dans %s\n" % Countdown.text(wait) if wait > 0.0 else ""
