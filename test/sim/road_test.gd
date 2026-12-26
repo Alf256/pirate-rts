@@ -118,7 +118,8 @@ func test_a_road_reaches_each_farm_and_goes_around_the_others() -> void:
 	assert_int(port.roads.size()).is_equal(2)
 	for deposit: Deposit in map.deposits:
 		var road: PackedVector2Array = port.road_to(deposit.position)
-		assert_float(road[-1].distance_to(deposit.position)).is_equal_approx(Doorway.FARM_WALL, 0.1)
+		var door: Doorway = Doorway.of_deposit(map, deposit, port.position)[0]
+		assert_vector(road[-1]).is_equal_approx(door.place, Vector2.ONE * 0.1)
 		for point: Vector2 in road:
 			assert_float(point.distance_to(Vector2(30, 0))).is_greater(Doorway.FARM_WALL - 1.0)
 	port.opened = [Goods.FOOD]
