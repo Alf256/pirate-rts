@@ -73,6 +73,12 @@ const LOWERED: float = 6.0
 const THRUSTS: Array[float] = [2.8, 4.4]
 const HEN: StringName = &"hen"
 const GUARD: StringName = &"guard"
+## Roue de la scierie, en radians par seconde, et course de ses lames.
+const WHEEL: PackedScene = preload("res://assets/models/sawmill_wheel.glb")
+const BLADES: PackedScene = preload("res://assets/models/sawmill_blades.glb")
+const WHEEL_PACE: float = 0.9
+const BLADES_PACE: float = 7.0
+const BLADES_REACH: float = 0.17
 
 var _time: float = 0.0
 ## Échelle du modèle : ses habitants gardent la taille des colons.
@@ -80,6 +86,9 @@ var _scale: float = 1.0
 var _walkers: Array[Walker] = []
 var _standers: Array[Stander] = []
 var _is_stopped: bool = false
+## Une roue et des lames, ou rien.
+var _wheels: Array[Node3D] = []
+var _blades: Dictionary[Node3D, float] = {}
 
 
 ## Peuple `model`, affiché à l'échelle `model_scale`.
@@ -95,6 +104,8 @@ static func animate(model: Node3D, faction: int, model_scale: float) -> TownLife
 		match words[0]:
 			"smoke":
 				life._add_smoke(place.origin)
+			"turn", "saw":
+				life._add_machine(model, words[0] == "turn", place)
 			"stand", "night":
 				life._add_stander(cast.get_node(words[1]), place, words[0] == "night")
 			"walk":
@@ -142,6 +153,10 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_time += delta
+	for wheel: Node3D in _wheels:
+		wheel.rotate_object_local(Vector3.BACK, -WHEEL_PACE * delta)
+	for blades: Node3D in _blades:
+		blades.position.y = _blades[blades] + sin(_time * BLADES_PACE) * BLADES_REACH
 	for walker: Walker in _walkers:
 		_walk(walker, delta)
 	var moment: float = _time
@@ -208,6 +223,17 @@ func _drill(figure: MeshInstance3D, weapon: int) -> void:
 		for blow: float in THRUSTS:
 			thrust += smoothstep(blow, blow + 0.15, moment) - smoothstep(blow + 0.35, blow + 0.9, moment)
 		figure.set_instance_shader_parameter(&"strike", thrust)
+
+
+## Elle reste en place quand l'atelier s'arrête : elle appartient au bâtiment.
+func _add_machine(model: Node3D, is_wheel: bool, place: Transform3D) -> void:
+	var machine: Node3D = FactionModels.create(WHEEL if is_wheel else BLADES)
+	machine.transform = place
+	model.add_child(machine)
+	if is_wheel:
+		_wheels.append(machine)
+	else:
+		_blades[machine] = place.origin.y
 
 
 func _add_smoke(place: Vector3) -> void:

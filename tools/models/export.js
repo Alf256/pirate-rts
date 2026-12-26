@@ -2,6 +2,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { animals } from './animals.js';
 import { artillery } from './artillery.js';
 import { buildings } from './buildings.js';
+import { cartLoads } from './cart_loads.js';
 import { compass } from './compass.js';
 import { farms } from './farms.js';
 import { nature } from './nature.js';
@@ -34,4 +35,4 @@ window.exportModel = async (name) => {
 };
 const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...artillery, ...buildings, ...farms, ...kits, ...nature, ...ports, ...portUpgrades, ...ships, ...slips, ...upgrades, ...worksites };
+window.models = { ...animals, ...artillery, ...buildings, ...cartLoads, ...farms, ...kits, ...nature, ...ports, ...portUpgrades, ...ships, ...slips, ...upgrades, ...worksites };

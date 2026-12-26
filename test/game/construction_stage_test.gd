@@ -31,7 +31,7 @@ func test_the_stage_follows_the_progress() -> void:
 
 func test_every_site_changes_at_each_of_its_four_stages() -> void:
 	var scenes: Array[PackedScene] = []
-	scenes.assign(ShipModels.SLIPS.values())
+	scenes.assign(ShipModels.SLIPS.values() + FactionModels.SAWMILL_SITES.values())
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
 			for copy: int in Balance.new().building_limit(building):
