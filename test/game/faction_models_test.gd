@@ -53,7 +53,7 @@ func test_each_fort_has_its_own_stone_and_pirates_keep_their_wood() -> void:
 	for faction: int in FactionModels.PORTS:
 		var model: Node3D = auto_free(FactionModels.create(FactionModels.PORTS[faction]))
 		var forts: Array[Node] = model.find_children("fort_*", "MeshInstance3D", true, false)
-		assert_int(forts.size()).is_equal(0 if faction == Faction.PIRATE else 1)
+		assert_bool(forts.is_empty()).is_equal(faction == Faction.PIRATE)
 		for fort: MeshInstance3D in forts:
 			stones[fort.material_override] = true
 	assert_int(stones.size()).is_equal(3)

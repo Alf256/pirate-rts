@@ -54,8 +54,11 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Abattage | `Woodcutting` | Coupe des arbres par une scierie, qui en tire du bois, ou à la place d'un chantier |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres tombent au début du chantier |
-| Extension du port | `PortExtension`, `SeaMap.extension_places` | Bâtiment accolé au port, à une place fixe : entrepôt vers les terres (`INLAND`), chantier naval sur la côte (`SHORE`). Fort sur la côte, de l'autre côté (`HEADLAND`) |
-| Cale | `Slipway`, `ShipSlip` | Là où un port construit son navire : au bout du chantier naval, sinon à côté du port |
+| Extension du port | `PortExtension` | Bâtiment qui agrandit le port au lieu de se poser en ville : entrepôt et chantier naval le long du rivage, Fort derrière le port |
+| Aile du port | `PortWing`, `WingModel` | Ce qu'une extension ajoute au port : un quai (`quay`) et un deuxième rang vers les terres (`yard`), faits de tronçons |
+| Plan du port | `PortPlan`, `SeaMap.port_plan` | Place de chaque aile et du Fort, propre à chaque port et déduite de la carte |
+| Rivage | `Waterfront` | Ligne douce qui suit la côte des deux côtés d'un port ; ses ailes la longent |
+| Cale du port | `Slipway` | Là où un port construit son navire : sur la rampe du chantier naval (`slipways.js`, `launchways.js`), sinon à côté du port |
 | Mise à l'eau | `Launching`, `LaunchSystem` | Trajet d'un navire neuf, de sa cale à la mer. Intouchable et sans ordres jusqu'au bout |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), scierie (`SAWMILL`), comptoir commercial (`TRADING_POST`), Fort (`FORT`) ou taverne (`TAVERN`), ajouté à un port par ses charrettes et ses ouvriers |

@@ -143,8 +143,9 @@ func test_every_house_has_a_good_yard_on_the_real_map() -> void:
 		)).is_empty()
 		for port: Vector2 in map.all_ports():
 			assert_float(yard.distance_to(port)).is_greater_equal(_balance.port_radius)
-			for reserved: Vector2 in map.extension_places(port):
-				assert_float(yard.distance_to(reserved)).is_greater_equal(_balance.building_radius)
+			for wing: PortWing in map.port_plan(port).wings.values():
+				for point: Vector2 in wing.spine():
+					assert_float(yard.distance_to(point)).is_greater(PortPlan.WING_DEPTH)
 
 
 ## La maison et le champ sont une seule ferme : la cour touche la clôture, sans vide.

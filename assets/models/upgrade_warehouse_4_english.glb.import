@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c8m5yjfjrgj8j"
-path="res://.godot/imported/upgrade_warehouse_5.glb-d0fdbd4bf17d6d377ef432084c1433e2.scn"
+uid="uid://blmimesmy6u16"
+path="res://.godot/imported/upgrade_warehouse_4_english.glb-cd4de53ee497c4b34fdbba95bde2d649.scn"
 
 [deps]
 
-source_file="res://assets/models/upgrade_warehouse_5.glb"
-dest_files=["res://.godot/imported/upgrade_warehouse_5.glb-d0fdbd4bf17d6d377ef432084c1433e2.scn"]
+source_file="res://assets/models/upgrade_warehouse_4_english.glb"
+dest_files=["res://.godot/imported/upgrade_warehouse_4_english.glb-cd4de53ee497c4b34fdbba95bde2d649.scn"]
 
 [params]
 

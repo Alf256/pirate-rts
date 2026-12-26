@@ -27,8 +27,7 @@ var planted: PackedVector2Array = []
 ## Calculés à la première demande : la carte ne doit plus changer ensuite.
 var _reliefs: Array[Relief] = []
 var _forest: Forest
-## Places des extensions de chaque port.
-var _extension_places: Dictionary[Vector2, PackedVector2Array] = {}
+var _port_plans: Dictionary[Vector2, PortPlan] = {}
 var _farm_yards: Dictionary[Deposit, FarmYard] = {}
 ## Par gisement, puis par place de port.
 var _gate_turns: Dictionary[Deposit, Dictionary] = {}
@@ -92,11 +91,22 @@ func forest() -> Forest:
 	return _forest
 
 
-## Une place par côté du port, dans l'ordre de `PortExtension.Side`.
-func extension_places(port: Vector2) -> PackedVector2Array:
-	if not _extension_places.has(port):
-		_extension_places[port] = PortExtension.find_places(self, port)
-	return _extension_places[port]
+## Comment ce port s'étendra le long de sa côte.
+func port_plan(port: Vector2) -> PortPlan:
+	if not _port_plans.has(port):
+		_port_plans[port] = PortPlan.create(self, port)
+	return _port_plans[port]
+
+
+## Le plan du port le plus proche. Une mer d'essai ne connaît que les plans déjà demandés.
+func port_plan_near(place: Vector2) -> PortPlan:
+	if not all_ports().is_empty():
+		return port_plan(nearest_port(place))
+	var nearest: Vector2 = Vector2.ZERO
+	for port: Vector2 in _port_plans:
+		if port.distance_squared_to(place) < nearest.distance_squared_to(place):
+			nearest = port
+	return port_plan(nearest)
 
 
 ## Où se bâtit la maison de cette exploitation.

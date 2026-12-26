@@ -256,7 +256,7 @@ const BARRACKS_UPGRADES: Array = [
 	preload("res://assets/models/upgrade_barracks_5.glb"),
 ]
 ## Détails ajoutés au modèle, du niveau 2 au dernier. `Building.NONE` : le port. Une scierie
-## change plutôt de logis (`FarmhouseModels`).
+## change plutôt de logis (`FarmhouseModels`). Un modèle pour tous les camps, ou un par camp.
 const UPGRADES: Dictionary[int, Array] = {
 	Building.DISTILLERY: REFINERY_UPGRADES,
 	Building.CLOTH_WORKSHOP: REFINERY_UPGRADES,
@@ -273,13 +273,28 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),
-		preload("res://assets/models/upgrade_warehouse_4.glb"),
-		preload("res://assets/models/upgrade_warehouse_5.glb"),
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_warehouse_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_warehouse_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_warehouse_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_warehouse_4_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_warehouse_5_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_warehouse_5_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_warehouse_5_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_warehouse_5_pirate.glb"),
+		},
 	],
 	Building.SHIPYARD: [
 		preload("res://assets/models/upgrade_shipyard_2.glb"),
 		preload("res://assets/models/upgrade_shipyard_3.glb"),
-		preload("res://assets/models/upgrade_shipyard_4.glb"),
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_shipyard_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_shipyard_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_shipyard_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_shipyard_4_pirate.glb"),
+		},
 		preload("res://assets/models/upgrade_shipyard_5.glb"),
 	],
 	Building.TOWER: [
@@ -292,7 +307,12 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
 		preload("res://assets/models/upgrade_port_3.glb"),
-		preload("res://assets/models/upgrade_port_4.glb"),
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_port_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_port_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_port_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_port_4_pirate.glb"),
+		},
 		preload("res://assets/models/upgrade_port_5.glb"),
 	],
 }
@@ -334,6 +354,12 @@ static func building_scene(building: int, faction: int) -> PackedScene:
 
 static func building_site_scene(building: int, faction: int) -> PackedScene:
 	return BUILDING_SITES[building][faction]
+
+
+## Détail ajouté à ce bâtiment quand il atteint ce niveau.
+static func upgrade_scene(building: int, level: int, faction: int) -> PackedScene:
+	var detail: Variant = UPGRADES[building][level - 2]
+	return detail[faction] if detail is Dictionary else detail
 
 
 static func soldiers_scene(faction: int, weapon: int) -> PackedScene:

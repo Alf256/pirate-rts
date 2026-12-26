@@ -11,6 +11,8 @@ const HALF_WIDTH: float = 1.6
 ## Hauteur du tablier au-dessus de la mer, et de la coque au-dessus du tablier.
 const DECK_HEIGHT: float = 0.8
 const HULL_HEIGHT: float = 0.62
+## Milieu du navire sur la rampe du chantier naval, en mètres vers la mer (`PortWing.PIECES`).
+const ON_WAYS: float = 5.2
 ## Un bâtiment plus proche que cela gêne la cale.
 const CLEARANCE: float = 7.5
 ## La caméra regarde toujours depuis là : du côté opposé, le port cacherait la cale.
@@ -24,18 +26,26 @@ var heading: float
 var height: float
 
 
-## Au bout du chantier naval, sinon à côté du port. `town` : places bâties ou en chantier.
+## Sur la rampe du chantier naval, sinon à côté du port. `town` : places bâties ou en chantier.
 static func of(map: SeaMap, port: Port, town: PackedVector2Array) -> Slipway:
-	var shipyard: int = port.buildings.find(Building.SHIPYARD)
-	if shipyard != -1:
-		var yard: Vector2 = port.building_places[shipyard]
-		var way: Vector2 = map.seaward(yard).normalized()
-		return _at(map, yard + way * (Balance.new().building_radius + HALF_LENGTH), way.angle())
-	return _beside(map, port.position, town)
+	var wings: Dictionary[int, PortWing] = map.port_plan(port.position).wings
+	var yard: PortWing = wings[Building.SHIPYARD]
+	if _stands(yard, town):
+		return _at(map, yard.place_in(&"ways", ON_WAYS), yard.heading().angle())
+	var warehouse: PortWing = wings[Building.WAREHOUSE]
+	return _beside(map, port.position, town + warehouse.spine() if _stands(warehouse, town) else town)
 
 
 func forward() -> Vector2:
 	return Vector2.from_angle(heading)
+
+
+## Vrai si cette aile est bâtie ou en chantier.
+static func _stands(wing: PortWing, town: PackedVector2Array) -> bool:
+	for place: Vector2 in town:
+		if place.distance_to(wing.heart()) < 1.0:
+			return true
+	return false
 
 
 static func _at(map: SeaMap, p_place: Vector2, p_heading: float) -> Slipway:

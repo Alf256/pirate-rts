@@ -486,6 +486,7 @@ var building_radius: float = 3.4  # Repère
 var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
 var building_steepest_ground: float = 1.2  # Repère
+var lighthouse_steepest_ground: float = 1.8  # Repère : une côte est plus raide
 var shipyard_shore_range: float = 10.0  # Repère
 
 # Niveaux d'un bâtiment. Chaque liste commence au niveau 1.
@@ -1319,6 +1320,11 @@ func building_repair_price(lost: float) -> Dictionary[int, int]:
 			ceili(lost / building_repair_step - 0.001), 1
 		)
 	return price
+
+
+## Écart de hauteur permis sous ce bâtiment.
+func steepest_ground_for(building: int) -> float:
+	return lighthouse_steepest_ground if Building.is_lighthouse(building) else building_steepest_ground
 
 
 ## Distance au port où ce bâtiment peut se poser.

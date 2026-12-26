@@ -13,6 +13,9 @@ static func rejection_for(
 	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], port: Vector2,
 	taken: PackedVector2Array, building: int, place: Vector2
 ) -> String:
+	# Une aile du port a sa place, toujours bonne.
+	if PortExtension.is_extension(building):
+		return ""
 	var distance: float = place.distance_to(port)
 	if distance > balance.building_reach(building):
 		return "C'est trop loin du port"
@@ -21,10 +24,8 @@ static func rejection_for(
 	for other: Vector2 in taken:
 		if other.distance_to(place) < balance.building_radius * 2.0:
 			return "Un autre bâtiment occupe cette place"
-	if not PortExtension.is_extension(building):
-		for reserved: Vector2 in PortExtension.reserved_places(map, port):
-			if reserved.distance_to(place) < balance.building_radius * 2.0:
-				return "Cette place est gardée pour agrandir le port"
+	if map.port_plan(port).is_reserved(place, balance.building_radius):
+		return "Cette place est gardée pour agrandir le port"
 	for deposit: Deposit in map.deposits:
 		if deposit.position.distance_to(place) < Forest.DEPOSIT_CLEARING:
 			return "Une ressource occupe cette place"
@@ -69,11 +70,8 @@ static func refusal_of_ground(
 			is_by_the_sea = true
 	if lowest < balance.building_lowest_ground:
 		return "Il faut bâtir sur la terre ferme"
-	if highest - lowest > balance.building_steepest_ground:
+	if highest - lowest > balance.steepest_ground_for(building):
 		return "Le sol est trop en pente"
-	if not is_by_the_sea:
-		if building == Building.SHIPYARD:
-			return "Un chantier naval se bâtit au bord de l'eau"
-		if Building.is_lighthouse(building):
-			return "Un phare se bâtit au bord de l'eau"
+	if Building.is_lighthouse(building) and not is_by_the_sea:
+		return "Un phare se bâtit au bord de l'eau"
 	return ""

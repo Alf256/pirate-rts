@@ -30,7 +30,9 @@ func before_test() -> void:
 func test_a_road_goes_from_the_port_to_each_building() -> void:
 	for index: int in Building.NAMES.size():
 		if index != Building.WAREHOUSE:
-			_port.add_building(index, PLACE.rotated(TAU * index / Building.NAMES.size()))
+			_port.add_building(index, _wing(index) if PortExtension.is_extension(index) else (
+				PLACE.rotated(TAU * index / Building.NAMES.size())
+			))
 	_simulation.advance(0.1)
 	var served: Array = _state.porters.values().map(
 		func(porters: Porters) -> int: return porters.building
@@ -43,6 +45,8 @@ func test_a_road_goes_from_the_port_to_each_building() -> void:
 	for index: int in _port.buildings.size():
 		var road: PackedVector2Array = _port.road_to(_port.building_places[index])
 		assert_vector(road[0]).is_equal(_road()[0])
+		if PortExtension.is_extension(_port.buildings[index]):
+			continue  # Ses portes sont dans port_extension_test.
 		assert_float(road[-1].distance_to(_port.building_places[index])).is_equal_approx(
 			_balance.building_radius * Doorway.WALL, 0.1
 		)
@@ -65,13 +69,13 @@ func test_a_road_reaches_the_front_door() -> void:
 
 
 func test_the_warehouse_becomes_the_start_of_the_road() -> void:
-	_port.add_building(Building.DISTILLERY, PLACE)
+	_port.add_building(Building.DISTILLERY, -PLACE)
 	_simulation.advance(0.1)
-	var before: float = RoadSystem.length_of(_road())
-	_port.add_building(Building.WAREHOUSE, PLACE + Vector2(0, 12))
+	var place: Vector2 = _wing(Building.WAREHOUSE)
+	assert_float(_road()[0].distance_to(place)).is_greater(_balance.building_radius)
+	_port.add_building(Building.WAREHOUSE, place)
 	_simulation.advance(0.1)
-	assert_float(_road()[0].distance_to(PLACE + Vector2(0, 12))).is_less(_balance.building_radius)
-	assert_float(RoadSystem.length_of(_road())).is_less(before)
+	assert_float(_road()[0].distance_to(place)).is_less(_balance.building_radius)
 
 
 func test_two_roads_going_the_same_way_are_one_until_they_part() -> void:
@@ -155,10 +159,13 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 				for step: int in 5:
 					var point: Vector2 = road[index - 1].lerp(road[index], step / 4.0)
 					assert_float(map.height_at(point)).is_greater(0.0)
-					for building: Vector2 in port.building_places:
-						assert_float(point.distance_to(building)).is_greater(
-							_balance.building_radius * 0.6
-						)
+					for building: int in port.buildings.size():
+						for wall: Vector3 in Doorway.walls_of(
+							map, port.buildings[building], port.building_places[building], _balance
+						):
+							assert_float(point.distance_to(Vector2(wall.x, wall.y))).is_greater(
+								wall.z * 0.8
+							)
 				var climb: float = absf(map.height_at(road[index]) - map.height_at(road[index - 1]))
 				assert_float(climb).is_less_equal(
 					maxf(road[index].distance_to(road[index - 1]), 0.5) * 0.8
@@ -322,3 +329,8 @@ static func _shared(first: PackedVector2Array, second: PackedVector2Array) -> fl
 			break
 		length += second[index - 1].distance_to(second[index])
 	return length
+
+
+## Où ce port reçoit cette aile.
+func _wing(building: int) -> Vector2:
+	return PortExtension.place_of(_state.map, _port.position, building)

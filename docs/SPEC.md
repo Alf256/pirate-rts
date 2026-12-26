@@ -345,17 +345,20 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Extensions du port
 
-- L'entrepôt, le chantier naval et le Fort ne se posent pas en ville : ils s'accolent au port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
+- L'entrepôt, le chantier naval et le Fort ne se posent pas en ville : ils agrandissent le port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
 - Le reste suit les règles des bâtiments : 1 min 30 de travail, une solidité et cinq niveaux, et un port pris les garde.
 
-| Extension | Coût | Côté du port | Effet, dès la fin du chantier |
+| Extension | Coût | Ce qui s'ajoute au port | Effet, dès la fin du chantier |
 | --- | --- | --- | --- |
-| Entrepôt | 2 bois, 1 fourrure | Derrière, vers les terres | 2 places de plus pour chaque ressource |
-| Chantier naval | 3 bois, 1 pierre | Sur la côte, sa cale face à l'eau | Un navire se construit en 30 s au lieu de 45 s |
-| Fort | 3 bois, 3 pierres | Sur la côte, de l'autre côté | Un canon de plus, et les soldats des Français et des Espagnols : voir « Fort et taverne » |
+| Entrepôt | 2 bois, 1 fourrure | Trois magasins, une grue et la porte de la ville | 2 places de plus pour chaque ressource |
+| Chantier naval | 3 bois, 1 pierre | Une cale en partie dans l'eau, une halle et un parc à bois | Un navire se construit en 30 s au lieu de 45 s |
+| Fort | 3 bois, 3 pierres | Derrière le port, une place forte qui le domine | Un canon de plus, et les soldats des Français et des Espagnols : voir « Fort et taverne » |
 
-- Chaque port de la carte a trois places, calculées d'après la côte et le relief, à 20 unités au plus : vers les terres, sur la côte avec la mer libre devant la cale, et sur la côte de l'autre côté. Rien n'y pousse, et on ne peut rien bâtir d'autre sur celles qui servent.
-- Ajouter une extension demande une ligne dans `PortExtension.SIDES`, avec un côté encore libre.
+- Le port s'étend lui-même : l'entrepôt et le chantier naval sont deux ailes qui prolongent son quai d'un côté, en suivant la forme de la côte. Au bord de l'eau, le quai porte les magasins ou la cale ; derrière lui, une rue puis un deuxième rang de bâtiments vers les terres. Un port neuf n'a aucune aile, et elles grandissent avec les travaux puis avec chaque niveau.
+- Deux ports ne se ressemblent pas. Le côté de chaque aile, l'ordre de ses bâtiments, leur écart et la placette au bord de l'eau se déduisent de la place du port : les mêmes chez tous les joueurs, à chaque partie. Le chantier naval prend toujours une place d'où un navire part vers le large, et un navire se construit sur sa rampe dès le début de ses travaux.
+- Rien ne pousse et on ne peut rien bâtir où une aile viendra, ni à la place du Fort, derrière le port.
+- Les routes et les soldats contournent les ailes. On y entre par la grande porte, côté terres, ou par les marches au bout du quai.
+- Ajouter une aile demande une ligne dans `PortExtension.ALL`, ses bâtiments et ses plans dans `PortWing`, et leurs modèles dans `tools/models/port_wings.js`.
 
 ### Architecture et bâtiments uniques
 
@@ -380,7 +383,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Phares
 
-- **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
+- **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port, même sur un sol un peu raide. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
 - **Feu de port** : une amélioration du port à partir du niveau 3, pour 2 pierres et 1 bois et 90 secondes de travail. Le port garde la nuit sa vue de jour, 170 unités. Il marche sans phare, et le phare sans lui.
 - Chacun brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port, le phare d'abord. De jour, il n'en faut pas.
 - Sans huile, il s'éteint et son propriétaire est prévenu : un phare ne voit plus rien, un port voit comme les autres. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
@@ -879,7 +882,7 @@ Ces points n'ont pas été discutés. Ce sont des choix par défaut, faciles à 
 - Le navire vide d'un joueur marchand ne peut pas partir en Europe.
 - Un navire en construction se voit sur sa cale, pour son propriétaire seulement. Il passe par quatre stades, un par quart de la durée : quille, membrures, coque, mâts et voiles.
 - **Mise à l'eau** : une fois fini, le navire ne surgit pas en mer. En 8 secondes, il quitte sa cale, glisse, entre dans l'eau dans une gerbe d'écume, tangue et s'arrête au large de la cale. Jusque-là, il n'obéit pas et rien ne peut le viser ni le toucher. Tous ceux qui voient l'endroit voient la mise à l'eau ; les autres n'en savent rien.
-- La cale est au bout du chantier naval s'il y en a un, sinon à côté du port.
+- La cale est sur la rampe du chantier naval, dès que ses travaux commencent. Sans chantier naval, elle est à côté du port, loin des bâtiments.
 - Un navire en construction ne compte pas comme un navire pour l'arrivée du secours, mais il réserve une place dans la limite de flotte.
 - Un port construit un navire à la fois.
 - Un joueur dont le navire de fondation s'éloigne ou coule libère l'emplacement réservé.

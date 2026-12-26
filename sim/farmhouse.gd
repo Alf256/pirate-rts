@@ -76,8 +76,7 @@ static func _faults(map: SeaMap, balance: Balance, deposit: Deposit, yard: FarmY
 		if port.distance_to(deposit.position) > balance.harvest_range:
 			continue
 		faults += int(yard.distance_to(port) < balance.port_radius)
-		for reserved: Vector2 in map.extension_places(port):
-			faults += int(yard.distance_to(reserved) < balance.building_radius)
+		faults += int(map.port_plan(port).is_reserved(yard.place, yard.reach()))
 	for other: Deposit in map.deposits:
 		faults += int(
 			other != deposit and yard.distance_to(other.position) < Forest.DEPOSIT_CLEARING

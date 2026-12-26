@@ -35,11 +35,10 @@ static func of_building(map: SeaMap, port: Port, index: int, balance: Balance) -
 static func of_site(
 	map: SeaMap, building: int, place: Vector2, turn: int, balance: Balance
 ) -> Array[Doorway]:
-	var front: float = heading_of(map, building, place, turn)
-	# La façade d'un chantier naval est sa cale : on y entre par la terre.
-	if building == Building.SHIPYARD:
-		front += PI
-	return _around(place, front, balance.building_radius * WALL)
+	var wing: PortWing = PortExtension.wing_at(map, building, place)
+	if wing != null:
+		return wing.doors()
+	return _around(place, heading_of(map, building, place, turn), balance.building_radius * WALL)
 
 
 ## Portes du port, dos à la mer.
@@ -57,14 +56,24 @@ static func of_deposit(map: SeaMap, deposit: Deposit, port: Vector2) -> Array[Do
 	return _around(deposit.position, (-deposit.rock).angle(), FARM_WALL)
 
 
-## Direction de la façade d'un bâtiment : l'eau pour un chantier naval, sinon le joueur,
-## puis les crans choisis. L'entrepôt ne tourne jamais sa façade contre le mur du port.
+## Ce que les routes contournent autour de ce bâtiment : x et y, puis le rayon.
+static func walls_of(
+	map: SeaMap, building: int, place: Vector2, balance: Balance
+) -> PackedVector3Array:
+	var wing: PortWing = PortExtension.wing_at(map, building, place)
+	if wing != null:
+		return wing.walls()
+	return [Vector3(place.x, place.y, balance.building_radius * WALL)]
+
+
+## Direction de la façade d'un bâtiment : le joueur, puis les crans choisis. Une aile du
+## port regarde la mer, et la porte du Fort donne sur le port.
 static func heading_of(map: SeaMap, building: int, place: Vector2, turn: int = 0) -> float:
-	if building == Building.SHIPYARD:
-		return map.seaward(place).angle()
-	if PortExtension.is_extension(building):
-		var outward: float = PortExtension.port_beside(map, place).angle_to_point(place)
-		return outward + clampf(angle_difference(outward, FRONT), -PI / 2.0, PI / 2.0)
+	var wing: PortWing = PortExtension.wing_at(map, building, place)
+	if wing != null:
+		return wing.heading().angle()
+	if building == Building.FORT:
+		return map.port_plan_near(place).shore.sea().angle()
 	return FRONT - turn * Building.TURN_ANGLE
 
 

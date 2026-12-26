@@ -156,7 +156,7 @@ func test_the_chosen_angle_is_kept_and_seen_by_everyone() -> void:
 
 
 func test_an_extension_has_only_one_place_next_to_the_port() -> void:
-	for building: int in PortExtension.SIDES:
+	for building: int in PortExtension.ALL:
 		_create(Vector2(600, 0))
 		assert_str(_build(FRENCH_ID, building)).is_empty()
 		assert_vector(_site(FRENCH_ID).place).is_equal(PortExtension.place_of(
@@ -166,12 +166,11 @@ func test_an_extension_has_only_one_place_next_to_the_port() -> void:
 
 func test_the_place_of_an_extension_stays_free() -> void:
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = EVERYTHING
-	for building: int in PortExtension.SIDES:
-		var place: Vector2 = PortExtension.place_of(
-			_simulation._state.map, _port(FRENCH_ID).position, building
-		)
+	for building: int in PortExtension.ALL:
+		var port: Vector2 = _port(FRENCH_ID).position
+		var place: Vector2 = PortExtension.place_of(_simulation._state.map, port, building)
 		assert_str(_simulation.submit(FRENCH_ID, BuildingSystem.build_order(
-			_port(FRENCH_ID).id, Building.TOWER, place + Vector2(3, 3)
+			_port(FRENCH_ID).id, Building.TOWER, place + port.direction_to(place) * 4.0
 		))).contains("agrandir le port")
 
 
