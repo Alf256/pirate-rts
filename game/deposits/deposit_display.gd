@@ -39,6 +39,9 @@ func show_view(view: PlayerView) -> void:
 		for goods: int in port.opened:
 			var opened: Deposit = _map.deposit_for(port.position, _harvest_range, goods)
 			states[opened] = DepositNode.OPENED
+			_nodes[opened].show_state(DepositNode.OPENED)
+			if opened.rock == Vector2.ZERO:
+				_nodes[opened].show_turn(_map.gate_turn(opened, port.position))
 			var cart: FarmCart = view.farm_cart_for(port, goods)
 			_nodes[opened].show_workers(
 				view.players[port.owner_id].faction, cart == null or cart.is_loading

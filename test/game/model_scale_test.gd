@@ -151,7 +151,7 @@ func _length(model: PackedScene, scale: float) -> float:
 func _crop_height(scene: PackedScene) -> float:
 	var model: Node = auto_free(scene.instantiate())
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		if part.mesh.surface_get_material(0).resource_name == "foliage":
+		if part.mesh.surface_get_material(0).resource_name in ["foliage", "crops"]:
 			return part.get_aabb().end.y * ModelScale.DEPOSIT
 	return 0.0
 
