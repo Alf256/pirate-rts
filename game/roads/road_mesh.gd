@@ -9,6 +9,8 @@ const PAVINGS: Dictionary[int, int] = {
 }
 ## Le milieu de la chaussée est un peu bombé.
 const CAMBER: float = 0.05
+## Au-dessus du sol, qui ne perce donc pas la chaussée là où il change de pente.
+const THICKNESS: float = 0.04
 
 static var _materials: Dictionary[int, ShaderMaterial] = {}
 
@@ -42,10 +44,30 @@ static func build(network: RoadNetwork, ground: Callable, faction: int) -> MeshI
 
 static func _add_point(tool: SurfaceTool, corner: Vector2i, edge: float, ground: Callable) -> void:
 	var point: Vector2 = Vector2(corner) * RoadNetwork.CELL
-	var height: float = maxf(ground.call(point) as float, 0.0)
-	height += CAMBER * smoothstep(0.0, -RoadNetwork.HALF_WIDTH, edge)
 	tool.set_uv(Vector2(edge, 0.0))
-	tool.add_vertex(MapSpace.to_scene(point) + Vector3.UP * height)
+	tool.add_vertex(MapSpace.to_scene(point) + Vector3.UP * _height_of(corner, edge, ground))
+
+
+static func _height_of(corner: Vector2i, edge: float, ground: Callable) -> float:
+	var height: float = maxf(ground.call(Vector2(corner) * RoadNetwork.CELL) as float, 0.0)
+	return height + THICKNESS + CAMBER * smoothstep(0.0, -RoadNetwork.HALF_WIDTH, edge)
+
+
+## Hauteur de la chaussée en ce point, ou -INF à côté.
+static func height_at(network: RoadNetwork, ground: Callable, point: Vector2) -> float:
+	var place: Vector2 = point / RoadNetwork.CELL
+	var corner := Vector2i(place.floor())
+	var edges: Array[float] = []
+	for index: int in 4:
+		edges.append(network.edge_of(corner + Vector2i(index % 2, index / 2)))
+	if edges.min() >= RoadNetwork.SHOULDER:
+		return -INF
+	var heights: Array[float] = []
+	for index: int in 4:
+		heights.append(_height_of(corner + Vector2i(index % 2, index / 2), edges[index], ground))
+	return IslandMesh.triangle_height(
+		heights[0], heights[1], heights[2], heights[3], place - Vector2(corner)
+	)
 
 
 static func _material_of(paving: int) -> ShaderMaterial:

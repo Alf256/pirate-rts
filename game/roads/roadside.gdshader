@@ -2,7 +2,7 @@ shader_type spatial;
 // Pièces posées au bord d'une route : pierre, bois et fer.
 
 // Un peu plus que `road.gdshader` : la chaussée ne recouvre pas sa bordure.
-const float LIFT = 0.45;
+const float LIFT = 0.12;
 
 uniform sampler2D albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;

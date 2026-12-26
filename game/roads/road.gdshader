@@ -8,8 +8,8 @@ const int SLABS = 1;
 const int EARTH = 2;
 // Unités de carte couvertes par une image de chaque revêtement.
 const float TILES[] = { 2.6, 3.0, 5.0 };
-// Vers la caméra : le sol affiché ne perce pas la route.
-const float LIFT = 0.35;
+// Vers la caméra : le sol ne perce pas la route. Assez peu pour ne pas couvrir les roues.
+const float LIFT = 0.04;
 // Le revêtement s'arrête sous la bordure.
 const float KERB = 0.1;
 

@@ -16,6 +16,13 @@ const LOADS: Dictionary[int, PackedScene] = {
 	Goods.SPICES: preload("res://assets/models/cart_load_spices.glb"),
 	Goods.FURS: preload("res://assets/models/cart_load_furs.glb"),
 }
+## Peinture, ferrures et bâche aux couleurs de chaque camp.
+const DRESSES: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/cart_dress_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/cart_dress_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/cart_dress_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/cart_dress_pirate.glb"),
+}
 ## Tout ce qui se fabrique voyage en caisses et en tonneaux.
 const CRATES: PackedScene = preload("res://assets/models/cart_load_goods.glb")
 
@@ -24,6 +31,10 @@ const CRATES: PackedScene = preload("res://assets/models/cart_load_goods.glb")
 const SHAFTS: float = 2.4
 const WHEEL_RADIUS: float = 0.467
 const HALF_TRACK: float = 0.8
+## Sabots, d'arrière en avant du milieu de la mule, puis de chaque côté.
+const HIND_HOOVES: float = -0.75
+const FORE_HOOVES: float = 0.5
+const HALF_HOOVES: float = 0.17
 ## Chemin parcouru en un tour de pas : `STRIDE` de `mule.gdshader`.
 const STRIDE: float = 1.35
 const DRIVER_PLACE: Vector3 = Vector3(0.5, 0.0, -0.78)
@@ -65,6 +76,7 @@ var _walk: float = 0.0
 var _roll: Vector2
 var _carried: int = Goods.NONE
 var _load: Node3D
+var _dress: Node3D
 var _mule: Node3D
 var _cart: Node3D
 var _driver: MeshInstance3D
@@ -75,13 +87,16 @@ func _ready() -> void:
 	_cart = _model(CART)
 
 
-## `ground` donne la hauteur du sol en un point de la carte.
+## `ground` donne la hauteur du sol que l'on voit en un point de la carte, route comprise.
 func setup(ground: Callable) -> void:
 	_ground = ground
 
 
 func set_faction(faction: int) -> void:
 	_set_all(_mule, &"cloth", FactionColors.HULL[faction])
+	_set_all(_cart, &"wheels", FactionColors.HULL[faction])
+	_dress = FactionModels.create(DRESSES[faction])
+	_cart.add_child(_dress)
 	var crowd: Node3D = FactionModels.create(FactionModels.LABOURERS[faction])
 	_driver = crowd.find_children("*", "MeshInstance3D", true, false)[0]
 	_driver.owner = null
@@ -217,8 +232,10 @@ func _turn_wheels(ahead: float, turn: float) -> void:
 
 func _stand() -> void:
 	var mule_way: Vector2 = _heading.rotated(_bend)
-	_lay(_mule, _mule_place, mule_way, 0.8)
-	_lay(_cart, _axle, _heading, SHAFTS)
+	var hind: Vector2 = mule_way * HIND_HOOVES * ModelScale.CART
+	_lay(_mule, _mule_place + hind, mule_way, FORE_HOOVES - HIND_HOOVES, HALF_HOOVES)
+	_mule.position -= _mule.basis.x * HIND_HOOVES
+	_lay(_cart, _axle, _heading, SHAFTS, HALF_TRACK)
 	_cart.position.y += absf(sin(_roll.x * 1.7)) * JOLT * _walk
 	_set_all(_mule, &"gait", _gait)
 	_set_all(_mule, &"walk", _walk)
@@ -233,15 +250,17 @@ func _stand() -> void:
 	_driver.set_instance_shader_parameter(&"phase", _gait * TAU)
 
 
-## Pose un modèle sur la pente, qu'il lit `reach` mètres devant lui.
-func _lay(model: Node3D, place: Vector2, way: Vector2, reach: float) -> void:
-	var ahead: Vector2 = way * reach * ModelScale.CART
-	var aside: Vector2 = way.orthogonal() * HALF_TRACK * ModelScale.CART
-	var here: Vector3 = _on_ground(place)
-	var front: Vector3 = _on_ground(place + ahead)
-	var side: Vector3 = _on_ground(place - aside) - _on_ground(place + aside)
+## Pose un modèle sur ce qui touche le sol à cette place, puis sur ce qui le touche `reach` mètres
+## plus loin dans `way`. `half` : écart de chaque côté.
+func _lay(model: Node3D, place: Vector2, way: Vector2, reach: float, half: float) -> void:
+	var aside: Vector2 = way.rotated(PI / 2.0) * half * ModelScale.CART
+	var right: Vector3 = _on_ground(place + aside)
+	var left: Vector3 = _on_ground(place - aside)
+	var here: Vector3 = (right + left) / 2.0
+	var ahead: Vector2 = place + way * reach * ModelScale.CART
+	var front: Vector3 = (_on_ground(ahead + aside) + _on_ground(ahead - aside)) / 2.0
 	var forward: Vector3 = (front - here).normalized()
-	var up: Vector3 = side.cross(forward).normalized()
+	var up: Vector3 = (right - left).cross(forward).normalized()
 	model.transform = Transform3D(
 		Basis(forward, up, forward.cross(up)).scaled(Vector3.ONE * ModelScale.CART), here
 	)

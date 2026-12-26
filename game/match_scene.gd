@@ -66,7 +66,7 @@ func _ready() -> void:
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_worksites.setup(_map, _map_display.ground_height)
-	_roads.setup(_map_display.ground_height)
+	_roads.setup(_map_display.surface_height)
 	_soldiers.setup(_map_display.ground_height)
 	_soldiers_hover.setup(_soldiers)
 	$Interface.add_child(_soldiers_hover)

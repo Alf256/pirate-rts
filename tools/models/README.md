@@ -76,6 +76,7 @@ Les couleurs, tricornes, chapeaux de paille, fichus, armes, outils et charges so
 |---|---|
 | `foliage.js` | Feuilles, palmes, écorces et herbes peintes |
 | `cart_loads.js` | Ce que porte une charrette, un modèle par ressource |
+| `cart_dress.js` | Peinture, ferrures, bâche et blason d'une charrette, un modèle par camp |
 | `sawmill.js` | La cour de la scierie, sa roue et ses lames qui bougent |
 | `farms.js` | Champs de maïs et plantations d'épices, sauvages et exploités, à la taille des fermiers |
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |

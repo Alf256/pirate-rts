@@ -59,6 +59,20 @@ func test_the_surface_follows_the_road_on_the_ground() -> void:
 	assert_float(box.size.z).is_between(8.0, 8.0 + RoadNetwork.SQUARE * 3.0)
 
 
+## Une charrette roule sur la chaussée dessinée, plus haute que la terre autour.
+func test_carts_know_the_height_of_the_surface() -> void:
+	var road: PackedVector2Array = [Vector2.ZERO, Vector2(20, 0)]
+	var ground: Callable = func(point: Vector2) -> float: return 1.0 + point.x * 0.2
+	var network := RoadNetwork.new([road])
+	var surface: MeshInstance3D = auto_free(RoadMesh.build(network, ground, Faction.FRENCH))
+	for point: Vector3 in surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var place: Vector2 = MapSpace.to_map(point) + Vector2.ONE * 0.0001
+		if network.edge_at(place) < 0.0:
+			assert_float(RoadMesh.height_at(network, ground, place)).is_equal_approx(point.y, 0.001)
+			assert_float(point.y).is_greater(ground.call(place) as float)
+	assert_float(RoadMesh.height_at(network, ground, Vector2(10, 4))).is_equal(-INF)
+
+
 func test_two_roads_that_share_their_start_meet_without_a_seam() -> void:
 	var trunk: PackedVector2Array = [Vector2.ZERO, Vector2(20, 0)]
 	var branch: PackedVector2Array = [Vector2.ZERO, Vector2(8, 0), Vector2(11, 1), Vector2(16, 9)]
