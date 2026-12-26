@@ -29,7 +29,7 @@ func before_test() -> void:
 
 
 func test_each_building_goes_from_level_one_to_five_by_paying() -> void:
-	for building: int in _upgradable(Faction.FRENCH):
+	for building: int in Building.of_faction(Faction.FRENCH):
 		var place: Vector2 = Vector2.from_angle(building) * 15.0
 		_state_port(FRENCH_ID).add_building(building, place)
 		for level: int in range(1, Balance.MAX_LEVEL):
@@ -61,7 +61,7 @@ func test_the_port_itself_goes_to_level_five_and_lodges_more_settlers() -> void:
 
 func test_each_level_improves_the_effect() -> void:
 	var port: Port = _state_port(FRENCH_ID)
-	for building: int in _upgradable(Faction.FRENCH):
+	for building: int in Building.of_faction(Faction.FRENCH):
 		port.add_building(building, Vector2.from_angle(building) * 15.0)
 	var previous: Array[float] = []
 	for level: int in range(1, Balance.MAX_LEVEL + 1):
@@ -116,10 +116,10 @@ func test_everyone_sees_the_level_but_not_the_work() -> void:
 ## Ni or, ni fourrures, ni épices : ils ne les ont qu'en volant.
 func test_pirates_upgrade_everything_without_stealing() -> void:
 	var home: Vector2 = _port(PIRATE_ID).position
-	for building: int in _upgradable(Faction.PIRATE):
+	for building: int in Building.of_faction(Faction.PIRATE):
 		_state_port(PIRATE_ID).add_building(building, home + Vector2.from_angle(building) * 15.0)
 	for level: int in range(1, Balance.MAX_LEVEL):
-		for building: int in _upgradable(Faction.PIRATE):
+		for building: int in Building.of_faction(Faction.PIRATE):
 			for goods: int in _balance.upgrade_cost(building, level):
 				assert_bool(Goods.can_obtain(Faction.PIRATE, goods)).is_true()
 			var place: Vector2 = home + Vector2.from_angle(building) * 15.0
@@ -195,13 +195,6 @@ func _view(player_id: int) -> PlayerView:
 
 func _port(player_id: int) -> Port:
 	return _view(player_id).own_ports()[0]
-
-
-## Une scierie n'a qu'un niveau.
-func _upgradable(faction: int) -> Array[int]:
-	return Building.of_faction(faction).filter(
-		func(building: int) -> bool: return building != Building.SAWMILL
-	)
 
 
 func _state_port(player_id: int) -> Port:
