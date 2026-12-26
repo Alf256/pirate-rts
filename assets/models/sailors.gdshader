@@ -21,9 +21,20 @@ const int RAM = 4;
 const int BUCKET = 5;
 const int SACK = 6;
 const int FURL = 7;
+const int TALK = 8;
+// À bord d'une baleinière : ramer, harponner, puis nager si elle chavire.
+const int ROW = 9;
+const int HARPOON = 10;
+const int SWIM = 11;
 // Tâche qui sort chaque outil.
-const int TOOL_TASKS[6] = { SCRUB, LOOKOUT, RAM, BUCKET, SACK, HAUL };
+const int TOOL_TASKS[8] = { SCRUB, LOOKOUT, RAM, BUCKET, SACK, HAUL, ROW, HARPOON };
+const int OAR_TOOL = 6;
+const int HARPOON_TOOL = 7;
+// Tolet de l'aviron, dans le dessin du marin (sailors.js).
+const vec3 OARLOCK = vec3(0.34, 0.64, 0.56) * HEIGHT;
 const float ARM = 0.3 * HEIGHT;
+// Cuisses d'un rameur assis, presque à plat.
+const float SEATED = 1.35;
 
 // Bras droit, bras gauche, buste penché, buste tourné. `inward` : part de chaque bras
 // dont la main va vers le milieu du corps.
@@ -63,6 +74,22 @@ vec4 gesture(int task, float phase, out vec2 inward) {
 		inward = vec2(0.2);
 		return vec4(1.2 + beat * 0.4, 1.2 - beat * 0.4, -0.55, slow * 0.2);
 	}
+	if (task == ROW) {
+		// Il se penche vers l'avant, puis tire en se couchant en arrière.
+		inward = vec2(0.32);
+		float pull = cos(phase * 0.5);
+		return vec4(1.32 + pull * 0.16, 1.32 + pull * 0.16, -0.08 - pull * 0.34, 0.0);
+	}
+	if (task == HARPOON) {
+		// `phase` va de 0, le bras armé derrière la tête, à 1, le harpon parti.
+		inward = vec2(0.05, 0.1);
+		float thrown = smoothstep(0.0, 1.0, phase);
+		return vec4(mix(2.75, 0.9, thrown), mix(1.45, -0.5, thrown), mix(0.16, -0.42, thrown), mix(0.55, -0.35, thrown));
+	}
+	if (task == SWIM) {
+		inward = vec2(-0.25);
+		return vec4(1.75 + beat * 0.8, 1.75 - beat * 0.8, -0.3, beat * 0.12);
+	}
 	// Bavarder.
 	inward = vec2(0.15, 0.3);
 	return vec4(0.75 + slow * 0.5, 0.35 + beat * 0.15, 0.03, slow * 0.15);
@@ -78,7 +105,10 @@ void vertex() {
 	int tool = limb - FIRST_TOOL;
 	bool is_leg = limb == 1 || limb == 2;
 	bool is_arm = limb == 3 || limb == RIGHT_ARM;
-	bool is_rope = tool == ROPE_TOOL;
+	bool is_rope = tool == ROPE_TOOL || tool == OAR_TOOL;
+	// Un rameur dont l'aviron est à gauche donne une marche négative.
+	float oar_side = walk < 0.0 ? -1.0 : 1.0;
+	walk = max(walk, 0.0);
 	float stride = sin(phase);
 	float side = limb == 1 || limb == RIGHT_ARM ? 1.0 : -1.0;
 	vec2 inward;
@@ -92,12 +122,27 @@ void vertex() {
 			place = turned(place, vec2(0.0, KNEE), -bend);
 		}
 		angle = stride * side * STRIDE * walk + KNEEL * 0.3 * gale;
+		if (task == ROW) {
+			place = turned(VERTEX.xy, vec2(0.0, KNEE), -SEATED * step(VERTEX.y, KNEE));
+			angle = SEATED;
+		}
 		place = turned(place, vec2(0.0, HIP), angle);
 	} else if (is_arm) {
 		angle = stride * side * 0.5 * walk * (1.0 - work) + work * (limb == RIGHT_ARM ? pose.x : pose.y);
 		VERTEX.z -= side * work * (limb == RIGHT_ARM ? inward.x : inward.y) * distance(place, vec2(0.0, SHOULDER));
 		place = turned(place, vec2(0.0, SHOULDER), angle);
-	} else if (tool >= 0 && tool <= BUCKET_TOOL) {
+	} else if (tool == OAR_TOOL) {
+		// La pale plonge pendant la traction et sort de l'eau au retour.
+		vec3 reach = VERTEX - OARLOCK;
+		float sweep = -cos(phase * 0.5) * 0.5;
+		float dip = -0.27 + 0.17 * sin(phase * 0.5);
+		reach.yz = turned(reach.yz, vec2(0.0), dip * -1.0);
+		reach.xz = turned(reach.xz, vec2(0.0), sweep);
+		VERTEX = OARLOCK + reach;
+		VERTEX.z *= oar_side;
+		NORMAL.z *= oar_side;
+		place = VERTEX.xy;
+	} else if (tool >= 0 && (tool <= BUCKET_TOOL || tool == HARPOON_TOOL)) {
 		// L'outil suit la main droite ; un seau reste droit.
 		angle = work * pose.x;
 		VERTEX.z -= work * inward.x * ARM;
@@ -122,7 +167,8 @@ void vertex() {
 		NORMAL.xz = turned(NORMAL.xz, vec2(0.0), twist);
 	}
 	// L'outil qui ne sert pas maintenant se réduit à un point.
-	if (tool >= 0 && (work < 0.5 || TOOL_TASKS[tool] != task)) {
+	bool is_thrown = tool == HARPOON_TOOL && phase > 0.55;
+	if (tool >= 0 && (work < 0.5 || TOOL_TASKS[tool] != task || is_thrown)) {
 		VERTEX = vec3(0.0, SHOULDER, 0.0);
 	}
 }

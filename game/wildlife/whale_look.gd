@@ -1,0 +1,29 @@
+class_name WhaleLook
+## Ce qui distingue une race de baleine d'une autre à l'écran : modèle, taille et souffle.
+
+const MODELS: Dictionary[int, PackedScene] = {
+	WhaleBreed.HUMPBACK: preload("res://assets/models/whale_humpback.glb"),
+	WhaleBreed.BLUE: preload("res://assets/models/whale_blue.glb"),
+	WhaleBreed.SPERM: preload("res://assets/models/whale_sperm.glb"),
+}
+## Par rapport à la baleine à bosse.
+const SIZES: Dictionary[int, float] = {
+	WhaleBreed.HUMPBACK: 1.0, WhaleBreed.BLUE: 1.4, WhaleBreed.SPERM: 1.15,
+}
+## Rayon et hauteur du souffle : large et touffu, haut et droit, court.
+const BLOWS: Dictionary[int, Vector2] = {
+	WhaleBreed.HUMPBACK: Vector2(3.4, 9.0),
+	WhaleBreed.BLUE: Vector2(1.7, 15.0),
+	WhaleBreed.SPERM: Vector2(2.2, 7.5),
+}
+## Celui du cachalot sort au bout de la tête, penché vers l'avant et la gauche.
+const BLOWHOLES: Dictionary[int, float] = {
+	WhaleBreed.HUMPBACK: 2.9, WhaleBreed.BLUE: 2.8, WhaleBreed.SPERM: 5.0,
+}
+const LEANS: Dictionary[int, Vector2] = {
+	WhaleBreed.HUMPBACK: Vector2.ZERO, WhaleBreed.BLUE: Vector2.ZERO, WhaleBreed.SPERM: Vector2(0.9, -0.35),
+}
+## Les longues nageoires de la baleine à bosse battent lentement, celles des autres à peine.
+const FINS: Dictionary[int, float] = {
+	WhaleBreed.HUMPBACK: 0.22, WhaleBreed.BLUE: 0.08, WhaleBreed.SPERM: 0.1,
+}

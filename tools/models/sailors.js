@@ -12,6 +12,8 @@ const SIDES = 7;
 const FIRST_TOOL = 6;
 /** Main droite, bras au repos. */
 const HAND = [0.05, SHOULDER - 0.32, 0.165];
+/** Tolet, vu du banc : `OARLOCK` dans `sailors.gdshader`. */
+const OARLOCK = [0.34, 0.64, 0.56];
 
 const LOOKS = {
   english: { stripe: 'blueCloth', sash: 'redCloth', trousers: ['whiteCloth', 'linen', 'darkCloth'], hat: 'darkCloth' },
@@ -81,6 +83,18 @@ const KIT = [
     b.beam('rope', [0.26, 0.02, 0], [0.3, 2.3, 0], 0.024);
     b.add('rope', new THREE.TorusGeometry(0.1, 0.02, 4, 9), 0.27, 0.03, 0.04, Math.PI / 2);
   },
+  // Aviron d'un rameur assis, à plat vers la droite : le shader le fait tourner sur son tolet.
+  (b) => {
+    const [x, y, z] = OARLOCK;
+    b.beam('planks', [x, y, z - 0.52], [x, y, z + 1.5], 0.036);
+    b.box('planks', [0.1, 0.022, 0.5], x, y, z + 1.72);
+  },
+  // Harpon brandi, déjà pointé vers l'avant une fois le bras levé.
+  (b) => b.tilted(HAND, [0, 0, -2.75], () => {
+    b.beam('planks', [-0.75, 0, 0], [0.45, 0, 0], 0.028);
+    b.beam('iron', [0.45, 0, 0], [0.86, 0, 0], 0.016);
+    b.add('iron', new THREE.ConeGeometry(0.036, 0.12, 4), 0.9, 0, 0, 0, 0, -Math.PI / 2);
+  }),
 ];
 
 function sailor(b, faction, index) {

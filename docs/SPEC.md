@@ -438,7 +438,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Poisson | longueur | 2,1 |
 | Ara, ailes ouvertes | envergure | 1,5 |
 | Dauphin | longueur | 2,5 |
-| Baleine | longueur | 7,8 |
+| Baleine à bosse, bleue, cachalot | longueur | 8,0, 11,2, 9,2 |
 | Navire amiral | longueur | 8,4 |
 | Petit navire | longueur | 5,4 |
 | Frégate | longueur | 8,0 |

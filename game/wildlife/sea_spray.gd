@@ -19,13 +19,18 @@ class Burst:
 	## Rayon du rond d'écume et hauteur de la gerbe.
 	var radius: float
 	var height: float
+	## Penchant de la gerbe, vers l'avant et sur le côté, par unité de hauteur.
+	var lean: Vector2
 
-	static func create(where: Vector2, how_old: float, width: float, top: float) -> Burst:
+	static func create(
+		where: Vector2, how_old: float, width: float, top: float, slant: Vector2 = Vector2.ZERO
+	) -> Burst:
 		var burst := Burst.new()
 		burst.place = where
 		burst.age = how_old
 		burst.radius = width
 		burst.height = top
+		burst.lean = slant
 		return burst
 
 
@@ -56,7 +61,10 @@ func show_bursts(bursts: Array[Burst]) -> void:
 	for index: int in multimesh.visible_instance_count:
 		var burst: Burst = bursts[index]
 		multimesh.set_instance_transform(
-			index, Transform3D(Basis.IDENTITY, MapSpace.to_scene(burst.place))
+			index, Transform3D(
+				Basis(Vector3.RIGHT, Vector3(burst.lean.x, 1.0, burst.lean.y), Vector3.BACK),
+				MapSpace.to_scene(burst.place)
+			)
 		)
 		multimesh.set_instance_custom_data(
 			index, Color(burst.age, burst.radius, burst.height, burst.place.x * 0.37)

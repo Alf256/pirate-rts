@@ -101,19 +101,6 @@ function dolphin() {
   ]);
 }
 
-function whale() {
-  const back = '#465a6d';
-  const skin = (x, y) => (y < -0.7 ? 1.4 : 0.85 + 0.14 * y);
-  return painted([
-    part(body(11, 1.75, 1.7, [0.1, 0.24, 0.45, 0.72, 0.94, 1, 0.95, 0.72, 0.3]), back, skin),
-    part(blade([-1.2, 1.35, 0], [-2.3, 2.1, 0], [-2.5, 1.1, 0]), back),
-    ...[-1, 1].map((side) => part(
-      blade([2.4, -0.5, side * 1.4], [0.7, -0.9, side * 3.6], [0.9, -0.6, side * 1.5]), back,
-    )),
-    ...flukes(-5.5, 2.5, 1.9, back),
-  ]);
-}
-
 /** Dorade coryphène, bleu-vert et or : ses couleurs se voient quand elle saute. */
 function fish() {
   const back = '#2f8f8a';
@@ -131,5 +118,5 @@ function fish() {
 }
 
 export const animals = {
-  deer, sheep, dolphin, whale, fish,
+  deer, sheep, dolphin, fish,
 };
