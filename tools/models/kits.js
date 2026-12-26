@@ -9,7 +9,7 @@ import { cutlass, grenade, gun, sword } from './weapons.js';
  * le numéro du membre qui la tient. `free_people.py` les pose sur les corps, faits de modèles
  * libres ; les shaders des personnages ne montrent que l'objet du moment.
  */
-const LIMB = { body: 0, rightArm: 4, load: 5, gun: 6, blade: 7, grenade: 8, pike: 11 };
+const LIMB = { body: 0, leftArm: 3, rightArm: 4, load: 5, gun: 6, blade: 7, grenade: 8, pike: 11 };
 const HIP = 0.45;
 const SHOULDER = 0.755;
 /** Hauteur d'un personnage dans son modèle, avant l'échelle commune du jeu. */
@@ -274,6 +274,91 @@ const RESIDENTS = {
   hen,
 };
 
+/* Figurants des bâtiments */
+
+/** Main gauche, bras au repos. */
+const LEFT_HAND = [HAND[0], HAND[1], -HAND[2]];
+/** Ce que `people.gdshader` fait suivre aux mains sans le pencher. */
+const upright = (b, draw) => at(b, LIMB.load, draw);
+
+/** Petit fût couché en travers : le shader le fait rouler autour de `BARREL`. */
+const BARREL = { x: 0.43, radius: 0.17 };
+
+function rollingBarrel(b) {
+  b.tilted([BARREL.x, BARREL.radius, 0], [Math.PI / 2, 0, 0], () => {
+    const staves = 14;
+    b.add('planks', surface(staves, 6, (u, v) => {
+      const radius = BARREL.radius * (0.8 + 0.2 * Math.sin(v * Math.PI));
+      return [new THREE.Vector3(Math.cos(u * Math.PI * 2) * radius, 0.22 - v * 0.44, Math.sin(u * Math.PI * 2) * radius), 0.8 + 0.3 * (Math.round(u * staves) % 3) / 2];
+    }, { isClosed: true }));
+    for (const end of [-1, 1]) {
+      b.cylinder('darkPlanks', [0.13, 0.13, 0.012, staves], 0, end * 0.205, 0);
+      b.box('planks', [0.22, 0.012, 0.03], 0, end * 0.214, 0);
+      for (const y of [0.09, 0.19]) b.cylinder('iron', [0.172 - y * 0.12, 0.172 - y * 0.12, 0.022, staves], 0, end * y, 0);
+    }
+  });
+}
+
+/** Violon calé sous le menton, son archet dans la main droite. */
+function fiddle(b) {
+  b.tilted([0.1, 0.79, -0.05], [0, 0.42, 0.08], () => {
+    b.add('terracotta', new THREE.IcosahedronGeometry(0.06, 1).scale(1.1, 0.35, 1), 0.02, 0, 0);
+    b.add('terracotta', new THREE.IcosahedronGeometry(0.05, 1).scale(1.1, 0.4, 1), 0.095, 0, 0);
+    b.box('darkPlanks', [0.2, 0.014, 0.02], 0.2, 0.012, 0);
+    b.add('darkPlanks', new THREE.IcosahedronGeometry(0.018, 0), 0.305, 0.012, 0);
+  });
+  at(b, LIMB.rightArm, () => {
+    const [x, y, z] = HAND;
+    b.beam('darkPlanks', [x, y, z + 0.03], [x, y, z - 0.4], 0.01);
+    b.beam('pale', [x + 0.018, y, z + 0.01], [x + 0.018, y, z - 0.39], 0.005);
+  });
+}
+
+/** Ce que tient chaque figurant de `free_settlers.py` ; les autres ont les mains vides. */
+const WORKERS = {
+  // Scie à main, la lame vers l'avant une fois le bras levé.
+  sawyer: (b) => at(b, LIMB.rightArm, () => held(b, -2.25, () => {
+    b.box('planks', [0.1, 0.09, 0.03], 0, 0.02, 0);
+    b.box('steel', [0.1, 0.24, 0.008], -0.01, 0.18, 0);
+    b.box('steel', [0.07, 0.2, 0.008], -0.024, 0.38, 0);
+  })),
+  // Pilon à deux mains.
+  pounder: (b) => upright(b, () => {
+    b.beam('planks', [0.2, 0.12, 0], [0.2, 0.86, 0], 0.036);
+    b.cylinder('darkPlanks', [0.05, 0.042, 0.2, 8], 0.2, 0.06, 0);
+  }),
+  // Longue palette de brasseur.
+  stirrer: (b) => upright(b, () => {
+    b.beam('planks', [0.2, -0.06, 0], [0.2, 0.92, 0], 0.03);
+    b.box('planks', [0.03, 0.16, 0.12], 0.2, -0.08, 0);
+  }),
+  stacker: (b) => upright(b, () => {
+    b.box('planks', [0.26, 0.24, 0.27], 0.25, 0.47, 0);
+    for (const y of [0.365, 0.575]) b.box('darkPlanks', [0.275, 0.035, 0.285], 0.25, y, 0);
+  }),
+  // Registre ouvert sur l'avant-bras gauche, plume dans la main droite.
+  clerk: (b) => {
+    at(b, LIMB.leftArm, () => b.tilted(LEFT_HAND, [0, 0, -0.6], () => {
+      b.box('leather', [0.2, 0.014, 0.27], 0.04, 0.025, 0.05);
+      for (const side of [-1, 1]) b.box('linen', [0.18, 0.018, 0.122], 0.04, 0.038, 0.05 + side * 0.063, side * 0.08);
+    }));
+    at(b, LIMB.rightArm, () => b.tilted(HAND, [0, 0, -0.5], () => b.beam('pale', [0, -0.02, 0], [-0.05, 0.17, 0.02], 0.008, 0.03)));
+  },
+  cooper: (b) => upright(b, () => rollingBarrel(b)),
+  sweeper: (b) => at(b, LIMB.rightArm, () => held(b, -3.4, () => {
+    b.beam('planks', [0, -0.4, 0], [0, 0.42, 0], 0.026);
+    b.cylinder('straw', [0.075, 0.03, 0.2, 8], 0, 0.5, 0);
+    b.cylinder('strawBand', [0.04, 0.034, 0.03, 8], 0, 0.42, 0);
+  })),
+  drinker: (b) => upright(b, () => {
+    const [x, y, z] = [HAND[0] + 0.05, HAND[1] + 0.02, HAND[2]];
+    b.cylinder('darkPlanks', [0.042, 0.046, 0.105, 9], x, y, z);
+    for (const up of [-0.03, 0.03]) b.cylinder('iron', [0.047, 0.047, 0.012, 9], x, y + up, z);
+    b.cylinder('pale', [0.038, 0.038, 0.014, 9], x, y + 0.056, z);
+  }),
+  fiddler: fiddle,
+};
+
 /* Soldats */
 
 /** Talon du fusil porté sur l'épaule, dans la main droite, et sa pente. */
@@ -399,6 +484,7 @@ const KITS = {
   sailors: { sailor },
   captains: { admiral },
   residents: RESIDENTS,
+  workers: WORKERS,
   gunners: {
     chief: (b) => inHand(b, LIMB.blade, 0.5, () => linstock(b)),
     servant: (b) => inHand(b, LIMB.blade, 1.2, () => rammer(b)),

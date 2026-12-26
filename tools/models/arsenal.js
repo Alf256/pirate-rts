@@ -135,6 +135,7 @@ export function royalArsenal(b, style, hall) {
   planksPile(b, 2.35, Y, -1.55, Math.PI / 2, 1.2);
   sacks(b, 0.42, Y, -1.72, 0.3);
   b.mark('stand_carpenter', 1, Y, 1.22, -TOWARDS_SEA);
-  b.mark('stand_guard', 0.72, Y, -0.66, 0);
-  b.route('docker', [[1.55, Y, 0.3], [2.15, Y, -0.45], [2.3, Y, -0.9]]);
+  b.mark('stand_guard', 0.62, Y, -0.66, 0);
+  b.route('cooper', [[1.5, Y, -1.8], [1.5, Y, -0.35]]);
+  b.route('docker', [[1.55, Y, 0.3], [2.12, Y, -0.45], [2.2, Y, -0.8]]);
 }

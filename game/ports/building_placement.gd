@@ -147,7 +147,7 @@ func _follow(pointer: Vector2) -> void:
 	)
 	position = MapSpace.to_scene(_place) + Vector3.UP * maxf(_map.height_at(_place), 0.0)
 	_ghost.rotation.y = PortDisplay.building_yaw(
-		_map, port.position, _building, _place, _turn
+		_map, _building, _place, _turn
 	)
 	for color: Color in _outlines:
 		_outlines[color].visible = color == (FREE if _refusal.is_empty() else BLOCKED)

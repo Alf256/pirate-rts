@@ -70,6 +70,11 @@ var cannon_reload: float = 0.0
 var last_commission_goods: int = Goods.NONE
 
 
+## Vrai si le joueur a arrêté cet atelier. Seul le propriétaire le sait.
+func is_stopped(index: int) -> bool:
+	return Building.PRODUCTS.get(buildings[index], Goods.NONE) in paused_products
+
+
 func stock_of(goods: int) -> int:
 	return stockpile.get(goods, 0)
 
