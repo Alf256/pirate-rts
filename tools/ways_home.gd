@@ -210,6 +210,7 @@ func _add_ways(
 	for key: String in stops:
 		if ways.has(key):
 			continue
+		var title: String = "%s %s" % [place.title, key]
 		var best: Array[Vector3] = []
 		var is_from_end: bool = false
 		for shelter: int in [0] + SHELTERS:
@@ -226,11 +227,14 @@ func _add_ways(
 					break
 			if not best.is_empty():
 				if shelter > 0:
-					_sheltered.append("%s %s (%d) %.1f" % [place.title, key, shelter, _length(best)])
+					_sheltered.append(title)
 				break
 		_girth = GIRTHS[0]
 		_step_up = STEPS_UP[0]
 		_shelter = 0
+		if best.size() == 1 and title not in _sheltered:
+			# Déjà devant sa porte : un pas suffit.
+			best.append(best[0] + _toward_door(place, best[0]) * 0.06)
 		# Déjà hors de vue : il n'a pas à marcher.
 		if best.size() < 2:
 			_missing.append("%s %s (%d portes)" % [place.title, key, place.doors.size()])
@@ -314,6 +318,15 @@ func _is_doorstep(place: Place, spot: Vector3) -> bool:
 		))
 
 
+static func _toward_door(place: Place, spot: Vector3) -> Vector3:
+	var nearest: Door = place.doors[0]
+	for door: Door in place.doors:
+		if door.center.distance_to(spot) < nearest.center.distance_to(spot):
+			nearest = door
+	var way: Vector3 = nearest.center - spot
+	return Vector3(way.x, 0.0, way.z).normalized()
+
+
 func _hidden_sides(place: Place, spot: Vector3) -> int:
 	var middle: Vector3 = spot + Vector3.UP * HEIGHT * ModelScale.TOWNSFOLK / place.scale * 0.6
 	if place.solid.intersect_ray(middle, Vector3.UP).is_empty():
@@ -388,6 +401,7 @@ func _add_plan(scene: PackedScene, scale: float) -> void:
 	box = Rect2(box.position * scale, box.size * scale).grow(FarmPath.CELL)
 	var first := Vector2i((box.position / FarmPath.CELL).floor())
 	var last := Vector2i((box.end / FarmPath.CELL).ceil())
+	_girth = GIRTHS[1]
 	var rows: PackedStringArray = []
 	for row: int in range(first.y, last.y + 1):
 		var line: String = ""
@@ -395,13 +409,39 @@ func _add_plan(scene: PackedScene, scale: float) -> void:
 			var spot := Vector3(column, 0.0, row) * FarmPath.CELL / scale
 			line += "." if _is_free(place, spot) else "#"
 		rows.append(line.rstrip("."))
+	_girth = GIRTHS[0]
 	var doors: Array = []
 	for door: Door in place.doors:
-		var step: Vector3 = (door.center + door.outward * 0.45) * scale
-		if door.center.y < 0.6:
-			doors.append(Vector2(step.x, step.z).snappedf(0.01))
+		if door.center.y > 0.6:
+			continue
+		# Devant la porte, ou devant l'auvent si l'on ne passe pas entre ses poteaux.
+		for reach: int in range(3, 25):
+			var step: Vector3 = (door.center + door.outward * reach * 0.1) * scale
+			if _is_outside(rows, Vector2i((Vector2(step.x, step.z) / FarmPath.CELL).round()) - first):
+				doors.append(Vector2(step.x, step.z).snappedf(0.01))
+				break
 	_plans[_name_of(scene)] = [first, rows, doors]
 	place.model.free()
+
+
+## Vrai si l'on sort du plan depuis cette case.
+static func _is_outside(rows: PackedStringArray, start: Vector2i) -> bool:
+	var seen: Dictionary[Vector2i, bool] = {start: true}
+	var waiting: Array[Vector2i] = [start]
+	while not waiting.is_empty():
+		var cell: Vector2i = waiting.pop_back()
+		if cell.x < 0 or cell.y < 0 or cell.y >= rows.size():
+			return true
+		if cell.x >= rows[cell.y].length():
+			if cell.x > 200:
+				return true
+		elif rows[cell.y][cell.x] == "#":
+			continue
+		for step: Vector2i in NEIGHBOURS.slice(0, 4):
+			if not seen.has(cell + step):
+				seen[cell + step] = true
+				waiting.append(cell + step)
+	return false
 
 
 func _write() -> void:

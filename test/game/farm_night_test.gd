@@ -105,7 +105,10 @@ func _solid_of(node: DepositNode) -> TriangleMesh:
 		for part: MeshInstance3D in holder.find_children("*", "MeshInstance3D", true, false):
 			var is_person: bool = part.find_parent("*TownLife*") != null or part.get_parent() is TownLife
 			var material: Material = part.mesh.surface_get_material(0)
-			if is_person or part is LanternGlow or (
+			# Le modèle sauvage s'en va à la fin de l'image.
+			var is_leaving: bool = node.get_node("Body").get_children().any(func(model: Node) -> bool:
+				return model.is_queued_for_deletion() and model.is_ancestor_of(part))
+			if is_person or is_leaving or part is LanternGlow or (
 				material != null and material.resource_name == DepositNode.CROPS
 			):
 				continue
