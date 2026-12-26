@@ -352,6 +352,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Chacun brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port, le phare d'abord. De jour, il n'en faut pas.
 - Sans huile, il s'éteint et son propriétaire est prévenu : un phare ne voit plus rien, un port voit comme les autres. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
 - Un port pirate qui a un phare ou un feu garde 3 huiles et revend le reste.
+- Aspect : tour ronde de pierre blanche sous un toit d'ardoise pour les Français, tour carrée à crépi blanc et beffroi à coupole pour les Espagnols, celui des naufrageurs pour les pirates. La nuit, un faisceau tourne autour des deux premiers. Le feu de port est une lanterne sur trois pieux, au bout du quai. Une lumière sans huile n'a ni flamme, ni halo, ni faisceau.
 - La nuit, une lumière allumée se voit de partout, sur la mer et sur la petite carte, même là où l'on n'est jamais allé.
 
 ### Comptoir commercial

@@ -350,7 +350,7 @@ static func repair_action(view: PlayerView, port: Port, index: int) -> BarAction
 ## Le feu de port se bâtit une fois pour toutes, sur le port lui-même.
 func _harbour_light_action(port: Port) -> BarAction:
 	var action := BarAction.create(
-		HARBOUR_LIGHT, "Feu de port", Portraits.building(Building.LIGHTHOUSE, Faction.PIRATE),
+		HARBOUR_LIGHT, "Feu de port", Portraits.HARBOUR_LIGHT,
 		"Feu de port : la nuit, ce port voit aussi loin que le jour, contre 1 huile de baleine"
 		+ "\nTravaux : %s" % Countdown.text(
 			_balance.work_time_of(_view.player_id, _balance.building_time)

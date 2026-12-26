@@ -20,13 +20,14 @@ static func light(model: Node3D, model_scale: float, width: float = WIDTH) -> vo
 
 
 ## Halo de cette largeur, à la place de ce repère.
-static func halo(mark: Node3D, width: float) -> void:
+static func halo(mark: Node3D, width: float) -> LanternGlow:
 	var glow := LanternGlow.new()
 	glow.mesh = _shared_quad()
 	glow.scale = Vector3.ONE * width
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	glow.position = mark.position
 	mark.get_parent().add_child(glow)
+	return glow
 
 
 static func _shared_quad() -> QuadMesh:

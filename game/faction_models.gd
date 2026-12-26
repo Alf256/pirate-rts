@@ -65,11 +65,11 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WRECKERS_LIGHT: {
 		Faction.PIRATE: preload("res://assets/models/building_wreckers_light_pirate.glb"),
 	},
-	# En attendant ses propres modèles (#247).
 	Building.LIGHTHOUSE: {
-		Faction.ENGLISH: preload("res://assets/models/building_wreckers_light_pirate.glb"),
-		Faction.FRENCH: preload("res://assets/models/building_wreckers_light_pirate.glb"),
-		Faction.SPANISH: preload("res://assets/models/building_wreckers_light_pirate.glb"),
+		Faction.ENGLISH: preload("res://assets/models/building_lighthouse_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_lighthouse_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_lighthouse_spanish.glb"),
+		# Un phare pris par des pirates devient le leur.
 		Faction.PIRATE: preload("res://assets/models/building_wreckers_light_pirate.glb"),
 	},
 	Building.TRADING_POST: {
@@ -148,11 +148,11 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 	Building.WRECKERS_LIGHT: {
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 	},
-	# En attendant ses propres modèles (#247).
 	Building.LIGHTHOUSE: {
-		Faction.ENGLISH: preload("res://assets/models/site_wreckers_light_pirate.glb"),
-		Faction.FRENCH: preload("res://assets/models/site_wreckers_light_pirate.glb"),
-		Faction.SPANISH: preload("res://assets/models/site_wreckers_light_pirate.glb"),
+		Faction.ENGLISH: preload("res://assets/models/site_lighthouse_english.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_lighthouse_french.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_lighthouse_spanish.glb"),
+		# Un phare pris par des pirates devient le leur.
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 	},
 	Building.MUSKETEERS_HALL: {
