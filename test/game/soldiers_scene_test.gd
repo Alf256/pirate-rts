@@ -141,7 +141,7 @@ func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> vo
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	assert_bool(port_menu.visible).is_false()
 	assert_bool(_barracks().visible).is_true()
-	assert_str((_barracks().get_node("%BarracksTitle") as Label).text).is_equal("Presidio")
+	assert_str((_barracks().get_node("%BarracksTitle") as Label).text).is_equal("Fort")
 	assert_str((_barracks().get_node("%BarracksEffect") as Label).text).contains("2 fois plus vite")
 	_click(EMPTY_PLACE, MOUSE_BUTTON_LEFT)
 	assert_bool(_barracks().visible).is_false()
