@@ -249,7 +249,7 @@ func test_a_unit_refills_near_a_barracks_for_food() -> void:
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_empty()
 	assert_bool(_view(FRENCH_ID).soldiers[unit.id].is_refilling).is_true()
 	_simulation.advance(80.0)
-	assert_float(unit.position.distance_to(Barracks.place_of(port))).is_less(_balance.soldiers_refill_range)
+	assert_float(unit.position.distance_to(Barracks.place_of(_balance, port))).is_less(_balance.soldiers_refill_range)
 	assert_int(unit.count).is_equal(5)
 	assert_int(port.stock_of(Goods.FOOD)).is_equal(0)
 	assert_bool(unit.is_refilling).is_false()

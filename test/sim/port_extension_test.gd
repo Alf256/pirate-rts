@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Places où l'entrepôt et le chantier naval s'accolent au port, sur la vraie carte.
+## Places où l'entrepôt, le chantier naval et le Fort s'accolent au port, sur la vraie carte.
 
 var _map: SeaMap = CaribbeanMap.create()
 var _balance := Balance.new()
@@ -25,3 +25,14 @@ func test_the_shipyard_always_launches_into_open_water() -> void:
 		assert_bool(PortExtension.has_launch_run(_map, place, _balance.building_radius)).override_failure_message(
 			"port %s, chantier %s" % [port, place]
 		).is_true()
+
+
+func test_no_farmhouse_takes_the_place_of_the_fort() -> void:
+	for port: Vector2 in _map.all_ports():
+		var felled: Dictionary[int, bool] = {}
+		for tree: int in _map.forest().near(port, 60.0):
+			felled[tree] = true
+		assert_str(BuildingGround.rejection_for(
+			_balance, _map, felled, port, [], Building.FORT,
+			PortExtension.place_of(_map, port, Building.FORT)
+		)).override_failure_message("port %s" % port).is_empty()

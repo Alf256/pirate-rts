@@ -59,7 +59,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | 2 | Vétérans : une recrue commence au moins au niveau 2 | Chêne massif : 15 % de coque en plus | Négoce : la commande suivante arrive deux fois plus tôt |
 | 2 | Siège : un port se prend 40 % plus vite | Manœuvre : la capacité revient deux fois plus tôt | Contremaîtres : chantiers des colons 30 % plus rapides |
 | 3 | Grande armée : une unité de soldats de plus | Amirauté : un navire de plus, à tous les paliers | Colonie prospère : une unité de colons de plus par port |
-| 3 | Élite : unités spéciales dès la caserne de niveau 1 | Longue-vue : navires voient 30 % plus loin | Compagnie des Indes : 10 points de plus par export, commande ou abordage |
+| 3 | Élite : unités spéciales dès le niveau 1 du Fort ou de la taverne | Longue-vue : navires voient 30 % plus loin | Compagnie des Indes : 10 points de plus par export, commande ou abordage |
 
 - L'effet est immédiat et vaut pour tout ce que le joueur possède, même acquis ensuite. Ce qu'il perd suit les compétences de son nouveau joueur.
 - Une coque ou un bâtiment renforcés gardent la même part de dégâts.
@@ -139,7 +139,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 ### Soldats
 
 - Chaque camp a deux sortes d'unités terrestres. L'ordinaire, de 6 soldats : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. La spéciale : voir « Unités spéciales ». Une unité agit d'un bloc. 3 au maximum par joueur, toutes sortes confondues.
-- Une caserne recrute l'unité du camp de son propriétaire contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce bâtiment. Un port sans caserne ne recrute pas.
+- Un Fort français ou espagnol, ou une taverne pirate, recrute l'unité de son camp contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce bâtiment. Un port sans ce bâtiment ne recrute pas : voir « Fort et taverne ».
 - Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 5 unités par seconde. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
 - Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
@@ -150,23 +150,24 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 - Un soldat perdu tombe sur place ; son corps reste quelques secondes, puis disparaît. C'est un décor.
 - Les soldats d'un joueur absent s'arrêtent, mais se défendent.
 
-### Caserne
+### Fort et taverne
 
-Une par port, 3 bois et 2 pierres, cinq niveaux. Chaque camp a la sienne, avec une petite fonction.
+Les Français et les Espagnols recrutent au **Fort**, une extension du port. Les pirates recrutent à la **taverne**, un bâtiment à poser ; leur Fort n'a que ses canons. Un de chaque par port au plus, cinq niveaux.
 
-| Caserne | Camp | Fonction aux niveaux 1 à 5 |
-| --- | --- | --- |
-| Hôtel des mousquetaires | Français | Une recrue commence avec 2, 3, 4, 5 et 6 points d'expérience |
-| Presidio | Espagnols | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
-| Taverne | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
+| Bâtiment | Camp | Coût | Fonction aux niveaux 1 à 5 |
+| --- | --- | --- | --- |
+| Fort | Tous | 3 bois, 3 pierres | 1, 2, 3, 4 et 5 canons de plus, qui s'ajoutent à ceux de la tour |
+| Fort | Français | | Une recrue commence avec 2, 3, 4, 5 et 6 points d'expérience |
+| Fort | Espagnols | | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
+| Taverne | Pirates | 3 bois, 2 pierres | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
 
-- Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, et pour la taverne, salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
-- Recruter, changer d'arme et recevoir des renforts se font à la caserne.
-- Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
+- En attendant ses modèles (#302), le Fort des Français est une cour à guérites sous une tourelle au toit bleu ; celui des autres camps, un fort blanc à tourelles. La taverne : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
+- Recruter, changer d'arme et recevoir des renforts se font là où l'on recrute.
+- Un clic sur le Fort ou la taverne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. Le bâtir, l'améliorer et le réparer se fait dans le menu du port.
+- Dans un port pris, le Fort reste et sert les unités du nouveau camp, avec la fonction de ce camp. Un camp recrute seulement dans son propre bâtiment : un pirate qui prend un Fort garde ses canons et doit bâtir une taverne, un Français ou un Espagnol qui prend une taverne doit bâtir un Fort. Le menu du bâtiment pris le dit.
+- Détruit, le Fort perd ses canons et sa fonction, et on peut le rebâtir. Sans lieu de recrutement, plus de recrues ni de renforts. Un soldat déjà payé arrive dès que l'unité en retrouve un.
 - Taverne : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quelle taverne du joueur, et seul lui la voit.
 - Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
-- Dans un port pris, le nouveau propriétaire recrute les unités de son camp et garde la fonction du bâtiment. Il ne peut pas bâtir une deuxième caserne à côté.
-- Détruite, la caserne arrête le recrutement et les renforts. Un soldat déjà payé arrive dès que l'unité retrouve une caserne.
 
 ### Combat terrestre
 
@@ -186,7 +187,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Des soldats peuvent viser et couler un navire à portée du rivage, sauf un navire de secours protégé ou un navire que leur camp aborde. Un navire ne tire pas sur des soldats.
 - Des colons touchés lâchent leur travail et leur chargement, et courent à leur port, à 6 unités par seconde. À l'intérieur, rien ne les atteint. Ils y restent 20 secondes, puis repartent au complet. Un chantier commencé les attend.
 - Une unité de colons perdue est remplacée gratuitement après 2 minutes. Son chantier en cours est perdu.
-- Renforts : le bouton du panneau envoie l'unité à sa caserne la plus proche. À moins de 30 unités d'elle, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
+- Renforts : le bouton du panneau envoie l'unité à son lieu de recrutement le plus proche. À moins de 30 unités de lui, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
 - Un joueur attaqué hors de son écran est prévenu : une annonce, un cercle rouge sur la minimap, et Espace pour y aller. Au plus une alerte toutes les 20 secondes au même endroit. Elle dit où il est touché, pas d'où l'on tire.
 
 ### Armes et niveaux des soldats
@@ -201,7 +202,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Sabre | Pirates | 5 | 2 s | 0,18 | 0,5 et rien | 6,5 |
 
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
-- Changer d'arme : un bouton du panneau ou du menu de la caserne, à moins de 30 unités d'une de ses casernes. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
+- Changer d'arme : un bouton du panneau ou du menu du Fort ou de la taverne, à moins de 30 unités de là où l'on recrute. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Les colons n'en rapportent pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
@@ -209,7 +210,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 
 ### Unités spéciales
 
-Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son propriétaire.
+Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi l'unité spéciale de leur camp.
 
 | Unité | Camp | Hommes | Prix | Rôle |
 | --- | --- | --- | --- | --- |
@@ -287,13 +288,14 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Extensions du port
 
-- L'entrepôt et le chantier naval ne se posent pas en ville : ils s'accolent au port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
+- L'entrepôt, le chantier naval et le Fort ne se posent pas en ville : ils s'accolent au port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
 - Le reste suit les règles des bâtiments : une unité de colons y travaille 1 min 30, ils ont une solidité et cinq niveaux, et un port pris les garde.
 
 | Extension | Coût | Côté du port | Effet, dès la fin du chantier |
 | --- | --- | --- | --- |
 | Entrepôt | 2 bois, 1 fourrure | Derrière, vers les terres | 2 places de plus pour chaque ressource |
 | Chantier naval | 3 bois, 1 pierre | Sur la côte, sa cale face à l'eau | Un navire se construit en 30 s au lieu de 45 s |
+| Fort | 3 bois, 3 pierres | Sur la côte, de l'autre côté | Un canon de plus, et les soldats des Français et des Espagnols : voir « Fort et taverne » |
 
 - Chaque port de la carte a trois places, calculées d'après la côte et le relief, à 20 unités au plus : vers les terres, sur la côte avec la mer libre devant la cale, et sur la côte de l'autre côté. Rien n'y pousse, et on ne peut rien bâtir d'autre sur celles qui servent.
 - Ajouter une extension demande une ligne dans `PortExtension.SIDES`, avec un côté encore libre.
@@ -303,7 +305,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
 - Aucun bâtiment n'a de socle : il est posé au sol, et sa porte s'ouvre de plain-pied sur la route. Les détails des niveaux 2 à 5 se placent sur les côtés, au-dessus ou à l'arrière, jamais devant la porte.
 - Sur une pente, le terrain s'aplatit en douceur sous chaque bâtiment et chaque chantier, sur 3,4 unités, puis rejoint le relief à 6,5 unités. Il reprend sa forme si le bâtiment disparaît. C'est un dessin : les règles gardent la hauteur d'origine.
-- Chaque camp est seul à pouvoir construire certains bâtiments, un de chaque par port, aux mêmes conditions que les autres : deux pour les Français et les Espagnols, un pour les Pirates, dont la taverne est la caserne. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
+- Chaque camp est seul à pouvoir construire certains bâtiments, un de chaque par port, aux mêmes conditions que les autres : deux pour les Français et les Espagnols, un pour les Pirates, qui recrutent à leur taverne. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
 
 | Bâtiment unique | Camp | Coût | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
@@ -357,7 +359,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - On reconnaît la ressource dans la charrette : grumes, pierres taillées, coffres d'or, sacs et maïs, paniers d'épices, peaux, ou caisses et tonneaux pour ce qui se fabrique. La couverture de la mule est aux couleurs du camp. Pour repartir, l'attelage pivote autour de ses roues ; roues et sabots suivent le chemin parcouru, sans glisser, à toutes les vitesses.
 - Des soldats ennemis tirent sur les charrettes à leur portée. Touchée, une charrette rentre en hâte avec son chargement, au dépôt ou à son exploitation, et repart après 60 secondes. Personne ne meurt, mais le bâtiment ou l'exploitation attend. Ce qui était déjà arrivé continue de servir.
 - Un bâtiment détruit rend au port les ressources qu'il attendait ou travaillait. Sans chantier naval, le navire commencé se finit au port. Un port pris rembourse un navire et une recrue à ceux qui les ont payés ; le reste suit le port.
-- Une caserne prépare une seule recrue à la fois. Une recrue gratuite, une arme et des renforts n'attendent pas de porteurs.
+- Un Fort ou une taverne prépare une seule recrue à la fois. Une recrue gratuite, une arme et des renforts n'attendent pas de porteurs.
 - Sans chemin à pied, il n'y a ni route ni porteurs, et le bâtiment n'attend rien.
 
 ### Raffinage
@@ -386,6 +388,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4, 6, 8 et 10 places de plus pour chaque ressource |
 | Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30, 22, 15, 12 et 10 s |
 | Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2, 3, 4 et 5 canons de plus |
+| Fort, taverne | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Fort et taverne » |
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 60, 45, 30, 24 et 20 s |
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
 | Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or de plus que la commande |

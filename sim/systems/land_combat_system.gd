@@ -419,7 +419,7 @@ func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
 	if _barracks_near(state, soldiers) == null and (
 		_way_to_barracks(state, soldiers) == LandNavigation.NOWHERE
 	):
-		return "Aucune de vos casernes n'est accessible à pied"
+		return "Aucun de vos lieux de recrutement n'est accessible à pied"
 	return ""
 
 
@@ -464,11 +464,13 @@ func _barracks_near(state: Match, soldiers: Soldiers) -> Port:
 
 ## Devant la caserne la plus proche où l'on va à pied, ou `NOWHERE`.
 func _way_to_barracks(state: Match, soldiers: Soldiers) -> Vector2:
-	var ports: Array[Port] = state.ports_of(soldiers.owner_id).filter(Barracks.is_in)
+	var ports: Array[Port] = state.ports_of(soldiers.owner_id).filter(
+		func(port: Port) -> bool: return Barracks.is_in(state.balance, port)
+	)
 	ports.sort_custom(func(a: Port, b: Port) -> bool:
 		return (
-			Barracks.place_of(a).distance_squared_to(soldiers.position)
-			< Barracks.place_of(b).distance_squared_to(soldiers.position)
+			Barracks.place_of(state.balance, a).distance_squared_to(soldiers.position)
+			< Barracks.place_of(state.balance, b).distance_squared_to(soldiers.position)
 		)
 	)
 	for port: Port in ports:

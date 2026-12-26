@@ -28,41 +28,66 @@ func before_test() -> void:
 func test_each_side_builds_its_own_barracks_once_then_recruits() -> void:
 	for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
 		var port: Port = _port(player_id)
-		assert_str(_recruit(player_id)).is_equal("Ce port n'a pas de caserne")
-		for building: int in Building.BARRACKS.values():
-			if building != _own(player_id):
-				assert_str(_build(player_id, building)).contains("Un autre camp")
+		assert_str(_recruit(player_id)).is_equal(Barracks.advice(_balance, player_id))
+		if player_id != PIRATE_ID:
+			assert_str(_build(player_id, Building.TAVERN)).contains("Un autre camp")
 		assert_str(_build(player_id, _own(player_id))).is_empty()
 		assert_int(port.stock_of(Goods.WOOD)).is_equal(20 - 3)
-		assert_int(port.stock_of(Goods.STONE)).is_equal(20 - 2)
+		assert_int(port.stock_of(Goods.STONE)).is_equal(20 - (2 if player_id == PIRATE_ID else 3))
 	_simulation.advance(_balance.building_time + 30.0)
 	for player_id: int in [FRENCH_ID, SPANISH_ID, PIRATE_ID]:
 		assert_array(_port(player_id).buildings).is_equal([_own(player_id)])
-		assert_str(_build(player_id, _own(player_id))).contains("déjà une caserne")
+		assert_str(_build(player_id, _own(player_id))).contains("a déjà ce bâtiment")
 		assert_str(_recruit(player_id)).is_empty()
 		_simulation.advance(1.0)
 		assert_float(_unit(player_id).position.distance_to(
-			_port(player_id).position + PLACE
+			Barracks.place_of(_balance, _port(player_id))
 		)).is_less(_balance.building_radius + SoldiersSystem.AIM_REACH)
+
+
+func test_a_fort_adds_its_cannons_to_those_of_the_tower_until_it_falls() -> void:
+	var port: Port = _port(PIRATE_ID)
+	assert_int(port.cannons(_balance)).is_equal(1)
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
+		_give(PIRATE_ID, Building.FORT, level)
+		assert_int(port.cannons(_balance)).is_equal(1 + level)
+	port.add_building(Building.TOWER, port.position + Vector2(20, 0))
+	assert_int(port.cannons(_balance)).is_equal(1 + Balance.MAX_LEVEL + 1)
+	var target: Ship = _state.add_ship(FRENCH_ID, port.position + Vector2(0, 60))
+	var hull: float = target.hull
+	_simulation.advance(Simulation.STEP)
+	assert_float(target.hull).is_equal_approx(
+		hull - 7.0 * _balance.port_cannon_damage_at(port.level), 0.01
+	)
+	port.remove_building(0)
+	assert_int(port.cannons(_balance)).is_equal(2)
+	assert_str(_build(PIRATE_ID, Building.FORT)).is_empty()
+
+
+func test_a_pirate_fort_does_not_recruit_and_a_tavern_does_not_need_it() -> void:
+	_give(PIRATE_ID, Building.FORT, 5)
+	assert_str(_recruit(PIRATE_ID)).contains("Bâtissez une taverne")
+	_port(PIRATE_ID).add_building(Building.TAVERN, _port(PIRATE_ID).position + PLACE)
+	assert_str(_recruit(PIRATE_ID)).is_empty()
 
 
 func test_a_french_recruit_has_already_fought() -> void:
 	for level: int in range(1, Balance.MAX_LEVEL + 1):
-		_give(FRENCH_ID, Building.MUSKETEERS_HALL, level)
+		_give(FRENCH_ID, Building.FORT, level)
 		assert_str(_recruit(FRENCH_ID)).is_empty()
 		assert_int(_unit(FRENCH_ID).experience).is_equal(
-			_balance.musketeers_hall_experience[level - 1]
+			_balance.fort_recruit_experience[level - 1]
 		)
 		_state.soldiers.clear()
-	assert_int(_balance.musketeers_hall_experience[0]).is_equal(2)
-	_give(SPANISH_ID, Building.PRESIDIO, 1)
+	assert_int(_balance.fort_recruit_experience[0]).is_equal(2)
+	_give(SPANISH_ID, Building.FORT, 1)
 	_recruit(SPANISH_ID)
 	assert_int(_unit(SPANISH_ID).experience).is_equal(0)
 
 
-func test_refills_arrive_twice_as_fast_at_a_presidio() -> void:
-	_give(FRENCH_ID, Building.MUSKETEERS_HALL, 1)
-	_give(SPANISH_ID, Building.PRESIDIO, 1)
+func test_refills_arrive_twice_as_fast_at_a_spanish_fort() -> void:
+	_give(FRENCH_ID, Building.FORT, 1)
+	_give(SPANISH_ID, Building.FORT, 1)
 	for player_id: int in [FRENCH_ID, SPANISH_ID]:
 		_recruit(player_id)
 		_unit(player_id).count = 1
@@ -102,34 +127,36 @@ func test_a_tavern_recruits_arms_refills_and_trains_the_special_unit() -> void:
 	assert_bool(Building.is_supplied(Building.TAVERN)).is_true()
 
 
-func test_a_captured_tavern_recruits_for_its_new_owner_and_blocks_another_barracks() -> void:
-	var port: Port = _port(PIRATE_ID)
-	_give(PIRATE_ID, Building.TAVERN, 1)
-	_state.transfer_port(port, FRENCH_ID)
-	assert_str(_build(FRENCH_ID, Building.MUSKETEERS_HALL, port)).contains("déjà une caserne")
-	assert_str(_simulation.submit(FRENCH_ID, SoldiersSystem.recruit_order(port.id))).is_empty()
-	assert_int(_unit(FRENCH_ID).weapon).is_equal(SoldiersWeapon.MUSKET)
-	port.remove_building(0)
-	assert_str(
-		_simulation.submit(FRENCH_ID, SoldiersSystem.recruit_order(port.id))
-	).is_equal("Ce port n'a pas de caserne")
-
-
-func test_a_captured_barracks_keeps_its_function_and_recruits_for_its_new_owner() -> void:
+func test_a_captured_fort_serves_the_units_of_its_new_side() -> void:
 	var port: Port = _port(FRENCH_ID)
-	_give(FRENCH_ID, Building.MUSKETEERS_HALL, 1)
+	_give(FRENCH_ID, Building.FORT, 1)
 	_state.transfer_port(port, SPANISH_ID)
-	assert_str(_build(SPANISH_ID, Building.PRESIDIO, port)).contains("déjà une caserne")
-	assert_str(
-		_simulation.submit(SPANISH_ID, SoldiersSystem.recruit_order(port.id))
-	).is_empty()
+	assert_str(_build(SPANISH_ID, Building.FORT, port)).contains("a déjà ce bâtiment")
+	assert_str(_simulation.submit(SPANISH_ID, SoldiersSystem.recruit_order(port.id))).is_empty()
 	assert_int(_unit(SPANISH_ID).weapon).is_equal(SoldiersWeapon.ARQUEBUS)
-	assert_int(_unit(SPANISH_ID).experience).is_equal(2)
+	assert_int(_unit(SPANISH_ID).experience).is_equal(0)
+	assert_float(Barracks.refill_time(_balance, port)).is_equal(_balance.soldiers_refill_time / 2.0)
+
+
+func test_a_captured_port_recruits_only_where_its_new_side_does() -> void:
+	var fort: Port = _port(FRENCH_ID)
+	_give(FRENCH_ID, Building.FORT, 1)
+	_state.transfer_port(fort, PIRATE_ID)
+	assert_int(fort.cannons(_balance)).is_equal(2)
+	assert_str(_simulation.submit(PIRATE_ID, SoldiersSystem.recruit_order(fort.id))) \
+		.contains("Bâtissez une taverne")
+	var tavern: Port = _port(PIRATE_ID)
+	if tavern == fort:
+		tavern = _state.ports_of(PIRATE_ID)[1]
+	tavern.add_building(Building.TAVERN, tavern.position + PLACE)
+	_state.transfer_port(tavern, SPANISH_ID)
+	assert_str(_simulation.submit(SPANISH_ID, SoldiersSystem.recruit_order(tavern.id))) \
+		.contains("Bâtissez un Fort")
 
 
 func test_a_destroyed_barracks_stops_everything_but_a_paid_soldier_is_not_lost() -> void:
 	var port: Port = _port(FRENCH_ID)
-	_give(FRENCH_ID, Building.MUSKETEERS_HALL, 1)
+	_give(FRENCH_ID, Building.FORT, 1)
 	_recruit(FRENCH_ID)
 	var unit: Soldiers = _unit(FRENCH_ID)
 	unit.count = 5
@@ -139,10 +166,10 @@ func test_a_destroyed_barracks_stops_everything_but_a_paid_soldier_is_not_lost()
 	port.remove_building(0)
 	_simulation.advance(20.0)
 	assert_int(unit.count).is_equal(5)
-	assert_str(_recruit(FRENCH_ID)).is_equal("Ce port n'a pas de caserne")
-	assert_str(_refill(FRENCH_ID)).contains("Aucune de vos casernes")
+	assert_str(_recruit(FRENCH_ID)).contains("Bâtissez un Fort")
+	assert_str(_refill(FRENCH_ID)).contains("Aucun de vos lieux de recrutement")
 	# Rebâtie, elle envoie le soldat déjà payé.
-	_give(FRENCH_ID, Building.MUSKETEERS_HALL, 1)
+	_give(FRENCH_ID, Building.FORT, 1)
 	assert_str(_refill(FRENCH_ID)).is_empty()
 	_simulation.advance(20.0)
 	assert_int(unit.count).is_equal(6)

@@ -148,7 +148,7 @@ func test_forced_march() -> void:
 func test_steady_pay() -> void:
 	_master(Skill.STEADY_PAY)
 	for player_id: int in BOTH:
-		_build(player_id, Building.MUSKETEERS_HALL)
+		_build(player_id, Building.FORT)
 		var unit: Soldiers = _recruit(player_id)
 		unit.count = 1
 		_submit(player_id, LandCombatSystem.refill_order(unit.id))
@@ -191,7 +191,7 @@ func test_volley_fire() -> void:
 func test_veterans() -> void:
 	_master(Skill.VETERANS)
 	for player_id: int in BOTH:
-		_build(player_id, Building.MUSKETEERS_HALL)
+		_build(player_id, Building.FORT)
 	assert_int(_recruit(LEARNED_ID).level).is_equal(2)
 	assert_int(_recruit(OTHER_ID).level).is_equal(1)
 
@@ -209,7 +209,7 @@ func test_siege() -> void:
 func test_grand_army() -> void:
 	_master(Skill.GRAND_ARMY)
 	for player_id: int in BOTH:
-		var port: Port = _build(player_id, Building.MUSKETEERS_HALL)
+		var port: Port = _build(player_id, Building.FORT)
 		for _unit_index: int in _balance.max_soldiers:
 			_state.add_soldiers(player_id, FIELDS[player_id])
 		var refusal: String = _submit(player_id, SoldiersSystem.recruit_order(port.id))
@@ -222,7 +222,7 @@ func test_grand_army() -> void:
 func test_elite() -> void:
 	_master(Skill.ELITE)
 	for player_id: int in BOTH:
-		var port: Port = _build(player_id, Building.MUSKETEERS_HALL)
+		var port: Port = _build(player_id, Building.FORT)
 		var refusal: String = _submit(player_id, SoldiersSystem.recruit_special_order(port.id))
 		if player_id == LEARNED_ID:
 			assert_str(refusal).is_empty()

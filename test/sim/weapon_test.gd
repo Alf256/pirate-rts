@@ -45,7 +45,7 @@ func test_a_weapon_is_changed_at_a_barracks_for_free() -> void:
 	var unit: Soldiers = _add(FRENCH_ID, Vector2(100, 0))
 	var order: Order = WeaponSystem.equip_order(unit.id, SoldiersWeapon.GRENADES)
 	_port.stockpile = {}
-	assert_str(_simulation.submit(FRENCH_ID, order)).contains("près d'une de vos casernes")
+	assert_str(_simulation.submit(FRENCH_ID, order)).contains("près d'un de vos lieux de recrutement")
 	unit.position = Vector2(20, 0)
 	assert_str(_simulation.submit(PIRATE_ID, order)).is_equal("Ces soldats ne sont pas à vous")
 	assert_str(_simulation.submit(

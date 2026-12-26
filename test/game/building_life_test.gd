@@ -135,7 +135,7 @@ func test_the_tavern_fills_up_at_night() -> void:
 
 
 func test_recruits_raise_their_arms_together() -> void:
-	var model: Node3D = _model_of(Building.MUSKETEERS_HALL, Faction.FRENCH)
+	var model: Node3D = _model_of(Building.FORT, Faction.FRENCH)
 	var life: TownLife = TownLife.animate(model, Faction.FRENCH, ModelScale.BUILDING)
 	var squad: Array[Node] = life.find_children("musketeer*", "", true, false)
 	assert_int(squad.size()).is_equal(3)
@@ -152,8 +152,8 @@ func test_recruits_raise_their_arms_together() -> void:
 func _builders_of(building: int) -> Array[int]:
 	if Building.UNIQUE.has(building):
 		return [Building.UNIQUE[building]]
-	if Building.is_barracks(building):
-		return [Building.BARRACKS.find_key(building)]
+	if building == Building.TAVERN:
+		return [Faction.PIRATE]
 	return [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
 
 

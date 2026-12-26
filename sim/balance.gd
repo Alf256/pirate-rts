@@ -285,7 +285,8 @@ var harbour_light_level: int = 3
 ## Huile qu'un port pirate garde pour eux.
 var light_oil_kept: int = 3
 var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
-var barracks_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
+var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
+var fort_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval ou d'un
 ## phare, qui peut être plus loin du port.
@@ -301,6 +302,7 @@ var shipyard_shore_range: float = 10.0  # Repère
 var warehouse_stockpile: Array[int] = [2, 4, 6, 8, 10]  # Repère : places de plus pour chaque ressource
 var shipyard_build_time: Array[float] = [30.0, 22.0, 15.0, 12.0, 10.0]  # Repère : remplace `ship_build_time`
 var tower_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus
+var fort_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus, avec ceux de la tour
 ## Part de vitesse gagnée par une exploitation, selon le niveau de sa maison.
 var exploitation_speed: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.6]
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
@@ -320,10 +322,11 @@ var wreckers_light_slowdown: float = 0.2
 var lighthouse_vision: Array[float] = [400.0, 460.0, 520.0, 580.0, 640.0]  # Repère
 ## Comptoir commercial : or gagné en plus du nombre de cargaisons livrées.
 var trading_post_profit: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
-## Casernes : expérience d'une recrue, vitesse des renforts, puis recrues gratuites que l'on
+## Expérience d'une recrue à un Fort français, vitesse des renforts à un Fort espagnol, puis
+## recrues gratuites que l'on
 ## peut garder.
-var musketeers_hall_experience: Array[int] = [2, 3, 4, 5, 6]  # Repère après le niveau 1
-var presidio_refill_speed: Array[float] = [2.0, 2.5, 3.0, 3.5, 4.0]  # Repère après le niveau 1
+var fort_recruit_experience: Array[int] = [2, 3, 4, 5, 6]  # Repère après le niveau 1
+var fort_refill_speed: Array[float] = [2.0, 2.5, 3.0, 3.5, 4.0]  # Repère après le niveau 1
 var tavern_free_recruits: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
 ## Commandes de la métropole : cargaisons demandées, attente avant la suivante, et temps
 ## que le navire marchand passe à quai.
@@ -967,8 +970,10 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return lighthouse_cost
 		Building.TRADING_POST:
 			return trading_post_cost
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
-			return barracks_cost
+		Building.FORT:
+			return fort_cost
+		Building.TAVERN:
+			return tavern_cost
 	return tower_cost
 
 
@@ -1035,7 +1040,7 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = exploitation_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
+		Building.FORT, Building.TAVERN:
 			costs = barracks_upgrade_cost
 	if building in [Building.TRADING_POST, Building.LIGHTHOUSE] or Building.UNIQUE.has(building):
 		costs = unique_upgrade_cost

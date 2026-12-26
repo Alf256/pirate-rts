@@ -87,7 +87,7 @@ func test_small_payments_get_the_whole_worth_of_the_gold() -> void:
 
 func test_reinforcements_get_the_whole_worth_of_the_gold() -> void:
 	_set_mint(_port, 1)
-	_port.add_building(Building.PRESIDIO, Vector2(0, 20))
+	_port.add_building(Building.FORT, Vector2(0, 20))
 	_port.stockpile = {Goods.GOLD: 3}
 	var unit: Soldiers = _state.add_soldiers(SPANISH_ID, Vector2(0, 26))
 	unit.count = _balance.unit_size_of(unit) - 4

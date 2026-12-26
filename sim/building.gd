@@ -6,7 +6,7 @@ extends RefCounted
 enum {
 	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
 	FUR_HOUSE, MISSION, TAVERN,
-	MUSKETEERS_HALL, PRESIDIO,
+	FORT,
 	TRADING_POST,
 	ROYAL_ARSENAL, MINT, WRECKERS_LIGHT,
 	LIGHTHOUSE,
@@ -19,7 +19,7 @@ const TURN_ANGLE: float = TAU / 24.0
 const TURNS: int = 24
 ## Ceux de tous les camps, dans l'ordre du menu.
 const COMMON: Array[int] = [
-	WAREHOUSE, SHIPYARD, TOWER, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL, SAWMILL,
+	WAREHOUSE, SHIPYARD, FORT, TOWER, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL, SAWMILL,
 ]
 ## Bâtiments qu'un camp est seul à construire, et ce camp. `UniqueBuilding` en donne l'effet.
 const UNIQUE: Dictionary[int, int] = {
@@ -29,10 +29,11 @@ const UNIQUE: Dictionary[int, int] = {
 	MINT: Faction.SPANISH,
 	WRECKERS_LIGHT: Faction.PIRATE,
 }
-## Caserne de chaque camp, une par port. `Barracks` en donne l'effet.
+## Où chaque camp recrute, un par port. `Barracks` en donne l'effet.
 const BARRACKS: Dictionary[int, int] = {
-	Faction.FRENCH: MUSKETEERS_HALL,
-	Faction.SPANISH: PRESIDIO,
+	Faction.ENGLISH: FORT,
+	Faction.FRENCH: FORT,
+	Faction.SPANISH: FORT,
 	Faction.PIRATE: TAVERN,
 }
 ## Camps qui commercent avec leur métropole. `TradingPostSystem` donne l'effet du comptoir.
@@ -55,8 +56,7 @@ const NAMES: Dictionary[int, String] = {
 	FUR_HOUSE: "Maison des fourrures",
 	MISSION: "Mission",
 	TAVERN: "Taverne",
-	MUSKETEERS_HALL: "Hôtel des mousquetaires",
-	PRESIDIO: "Presidio",
+	FORT: "Fort",
 	TRADING_POST: "Comptoir commercial",
 	ROYAL_ARSENAL: "Arsenal royal",
 	MINT: "Hôtel des monnaies",
@@ -90,11 +90,11 @@ static func is_supplied(building: int) -> bool:
 	return building == SHIPYARD or building in PRODUCTS or is_barracks(building)
 
 
-## Camp dont ce bâtiment a l'allure : un bâtiment unique ou une caserne pris gardent celle
+## Camp dont ce bâtiment a l'allure : un bâtiment unique ou une taverne pris gardent celle
 ## de leur camp.
 static func style_of(building: int, faction: int) -> int:
-	if is_barracks(building):
-		return BARRACKS.find_key(building)
+	if building == TAVERN:
+		return Faction.PIRATE
 	return UNIQUE.get(building, faction)
 
 
@@ -104,8 +104,8 @@ static func of_faction(faction: int) -> Array[int]:
 	if faction in TRADERS:
 		buildings.append(TRADING_POST)
 		buildings.append(LIGHTHOUSE)
-	if BARRACKS.has(faction):
-		buildings.append(BARRACKS[faction])
+	if faction == Faction.PIRATE:
+		buildings.append(TAVERN)
 	for building: int in UNIQUE:
 		if UNIQUE[building] == faction:
 			buildings.append(building)
