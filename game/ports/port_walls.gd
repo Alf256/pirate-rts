@@ -104,7 +104,7 @@ func _build() -> void:
 			_raise_wall(rampart[index - 1], rampart[index])
 			_store(rampart[index - 1], rampart[index])
 			if index < rampart.size() - 1 or _enclosure.quay.size() > 0:
-				_mark_corner(rampart[index])
+				_mark_corner(rampart[index], index % 2 == 1)
 
 
 func _raise_wall(from: Vector2, to: Vector2) -> void:
@@ -172,12 +172,13 @@ func _line_quay(from: Vector2, to: Vector2) -> void:
 			_place(GUN, (start + end) / 2.0 + inward * 0.9, -inward)
 
 
-func _mark_corner(corner: Vector2) -> void:
+## Une tour sur deux porte un pavillon : là où elles se serrent, il y en aurait trop.
+func _mark_corner(corner: Vector2, has_flag: bool) -> void:
 	if _level < TOWER_LEVEL:
 		_stand(&"post", corner, Vector2.RIGHT)
 		return
 	_stand(&"tower", corner, Vector2.RIGHT)
-	if _level >= FLAG_LEVEL:
+	if has_flag and _level >= FLAG_LEVEL:
 		_stand(&"flag", corner, Vector2.RIGHT)
 
 
