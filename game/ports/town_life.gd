@@ -103,6 +103,8 @@ var _standers: Array[Stander] = []
 var _is_stopped: bool = false
 ## Les gens de la taverne et les gardes restent dehors la nuit.
 var _goes_home: bool = false
+## Faux tant que personne ne les regarde.
+var _is_settled: bool = false
 ## Une roue et des lames, ou rien.
 var _wheels: Array[Node3D] = []
 var _blades: Dictionary[Node3D, float] = {}
@@ -205,11 +207,11 @@ static func _cast_of(faction: int) -> Node3D:
 
 func _process(delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
-	var was_seen: bool = visible and _time > 0.0
 	visible = not _is_stopped and (camera == null or camera.size < FARTHEST_ZOOM)
 	if not visible:
+		_is_settled = false
 		return
-	if not was_seen:
+	if not _is_settled:
 		_settle()
 	_time += delta
 	for wheel: Node3D in _wheels:
@@ -232,6 +234,7 @@ func _process(delta: float) -> void:
 
 ## Personne ne regardait : chacun est déjà là où l'heure le veut.
 func _settle() -> void:
+	_is_settled = true
 	for walker: Walker in _walkers:
 		if walker.trip != null and DayLight.is_rest:
 			walker.clock = _departure(walker)

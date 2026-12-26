@@ -76,7 +76,9 @@ func run() -> void:
 				scenes.append(FarmhouseModels.sawyer_scene(faction, Balance.MAX_LEVEL))
 			if PortWing.PIECES.has(building):
 				for face: int in PortWing.FACES:
-					_add_ways(scenes, ModelScale.BUILDING, _wing_of(building, face))
+					var wing: PortWing = _wing_of(building, face)
+					for piece: StringName in wing.quay + wing.yard:
+						_add_ways(scenes, ModelScale.BUILDING, wing, piece)
 			else:
 				_add_ways(scenes, ModelScale.BUILDING)
 	for faction: int in FarmhouseModels.HOUSES:
@@ -118,7 +120,10 @@ func _name_of(scene: PackedScene) -> String:
 	return scene.resource_path.get_file().get_basename()
 
 
-func _place(scenes: Array, scale: float, wing: PortWing = null) -> Place:
+## `piece` : ne garde que ce tronçon d'une aile, dont les voisins changent d'un port à l'autre.
+func _place(
+	scenes: Array, scale: float, wing: PortWing = null, piece: StringName = &""
+) -> Place:
 	var place := Place.new()
 	place.title = _name_of(scenes[0])
 	place.scale = scale
@@ -129,6 +134,9 @@ func _place(scenes: Array, scale: float, wing: PortWing = null) -> Place:
 		if wing != null:
 			model.scale = Vector3.ONE * ModelScale.BUILDING
 			WingModel.follow(model, model.global_transform, wing)
+			for part: Node in WingModel._parts_of(model, WingModel.WALLS + WingModel.GROUNDS):
+				if part.name.split("_")[1] != piece:
+					part.free()
 		var into: Transform3D = model.global_transform.affine_inverse()
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			var here: Transform3D = into * part.global_transform
@@ -184,8 +192,10 @@ func _is_door(a: Vector2, b: Vector2, c: Vector2) -> bool:
 	return true
 
 
-func _add_ways(scenes: Array, scale: float, wing: PortWing = null) -> void:
-	var place: Place = _place(scenes, scale, wing)
+func _add_ways(
+	scenes: Array, scale: float, wing: PortWing = null, piece: StringName = &""
+) -> void:
+	var place: Place = _place(scenes, scale, wing, piece)
 	var ways: Dictionary = _ways.get_or_add(place.title, {})
 	var stops: Dictionary[String, Array] = {}
 	for mark: Node in place.model.find_children("*_*", "Node3D", true, false):
@@ -221,7 +231,8 @@ func _add_ways(scenes: Array, scale: float, wing: PortWing = null) -> void:
 		_girth = GIRTHS[0]
 		_step_up = STEPS_UP[0]
 		_shelter = 0
-		if best.is_empty():
+		# Déjà hors de vue : il n'a pas à marcher.
+		if best.size() < 2:
 			_missing.append("%s %s (%d portes)" % [place.title, key, place.doors.size()])
 			continue
 		ways[key] = [is_from_end, best.map(func(point: Vector3) -> Array: return _anchored(place, point))]
