@@ -27,6 +27,8 @@ var planted: PackedVector2Array = []
 ## Calculés à la première demande : la carte ne doit plus changer ensuite.
 var _reliefs: Array[Relief] = []
 var _forest: Forest
+## Places des extensions de chaque port.
+var _extension_places: Dictionary[Vector2, PackedVector2Array] = {}
 
 
 ## Mer sans île, pour jouer une règle sans la géographie.
@@ -74,6 +76,13 @@ func forest() -> Forest:
 	if _forest == null:
 		_forest = Forest.new(self)
 	return _forest
+
+
+## Une place par côté du port, dans l'ordre de `PortExtension.Side`.
+func extension_places(port: Vector2) -> PackedVector2Array:
+	if not _extension_places.has(port):
+		_extension_places[port] = PortExtension.find_places(self, port)
+	return _extension_places[port]
 
 
 ## Hauteur du sol, négative sous la mer.

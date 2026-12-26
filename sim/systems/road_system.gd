@@ -1,17 +1,15 @@
 class_name RoadSystem
 extends GameSystem
-## Une route de terre relie l'entrepôt, ou le port s'il n'y en a pas, à chaque bâtiment
-## qui consomme des ressources. Deux porteurs y apportent le chargement d'une recette,
-## d'un navire ou d'une recrue : le travail commence quand il est arrivé.
-## Sans chemin à pied, il n'y a ni route ni porteurs et le bâtiment n'attend rien.
+## Une route relie la porte de l'entrepôt, ou du port s'il n'y en a pas, à celle de chaque
+## bâtiment et de chaque exploitation. Deux porteurs apportent aux bâtiments qui en
+## consomment le chargement d'une recette, d'un navire ou d'une recrue : le travail commence
+## quand il est arrivé. Sans chemin à pied, il n'y a ni route ni porteurs et le bâtiment
+## n'attend rien.
 
-## Un mur occupe cette part du rayon : une route s'y arrête, et une ruelle entre deux
-## bâtiments voisins laisse passer les porteurs.
-const WALL: float = 0.75
-## De même pour le port, dont le quai est plus étroit que la place qu'il réserve.
-const QUAY: float = 0.6
-
-var _obstacles: PackedVector3Array = []
+## Bâtiments et exploitations de la partie, pour savoir quand les routes changent.
+var _layout: PackedVector3Array = []
+## Murs autour de chaque port à sa dernière route.
+var _walls: Dictionary[int, PackedVector3Array] = {}
 ## Le sol autour de chaque port, découpé à sa première route.
 var _grounds: Dictionary[int, RoadGround] = {}
 
@@ -38,9 +36,7 @@ static func release(state: Match, port: Port, building: int) -> void:
 
 
 func tick(state: Match, delta: float) -> void:
-	var obstacles: PackedVector3Array = LandNavigation.obstacles_of(state)
-	var has_changed: bool = obstacles != _obstacles
-	_obstacles = obstacles
+	var has_changed: bool = false
 	for porters: Porters in state.porters.values():
 		var port: Port = state.ports[porters.port_id]
 		if port.owner_id != porters.owner_id or port.building_at(porters.place) < 0:
@@ -53,11 +49,24 @@ func tick(state: Match, delta: float) -> void:
 			if Building.is_supplied(building) and state.porters_for(port, building) == null:
 				_hire(state, port, building, port.building_places[index])
 				has_changed = true
-	if has_changed:
+	var layout: PackedVector3Array = _layout_of(state)
+	if has_changed or layout != _layout:
+		_layout = layout
 		for port: Port in state.ports.values():
-			_trace(state, port)
+			var walls: PackedVector3Array = _walls_around(state, port)
+			if has_changed or walls != _walls.get(port.id):
+				_walls[port.id] = walls
+				_trace(state, port)
 	for porters: Porters in state.porters.values():
 		_walk(state.balance, porters, delta)
+
+
+static func _layout_of(state: Match) -> PackedVector3Array:
+	var layout: PackedVector3Array = LandNavigation.obstacles_of(state)
+	for port: Port in state.ports.values():
+		for goods: int in port.opened:
+			layout.append(Vector3(port.id, goods, 0.0))
+	return layout
 
 
 func _hire(state: Match, port: Port, building: int, place: Vector2) -> void:
@@ -80,66 +89,100 @@ func _give_back(port: Port, porters: Porters) -> void:
 			port.add_goods(goods)
 
 
-## Refait les routes de ce port autour de ses bâtiments.
+## Refait les routes de ce port, de la porte de l'entrepôt à celle de chaque bâtiment et
+## de chaque exploitation.
 func _trace(state: Match, port: Port) -> void:
 	port.roads.clear()
+	port.road_ends.clear()
+	# Découper le terrain prend du temps : pas pour un port où rien n'est bâti.
+	if port.buildings.is_empty() and port.opened.is_empty():
+		return
+	var ground: RoadGround = _ground_of(state, port)
+	ground.close_walls(_walls_around(state, port))
+	var depots: Array[Doorway] = Doorway.of_port(state.map, port.position, state.balance)
+	var warehouse: int = port.buildings.find(Building.WAREHOUSE)
+	if warehouse >= 0:
+		depots = Doorway.of_building(state.map, port, warehouse, state.balance)
+	for index: int in port.buildings.size():
+		if index != warehouse:
+			_lay(port, ground, depots, port.building_places[index], Doorway.of_building(
+				state.map, port, index, state.balance
+			))
+	for deposit: Deposit in _farms_of(state, port):
+		_lay(port, ground, depots, deposit.position, Doorway.of_deposit(
+			deposit, depots[0].place
+		))
+	ground.open_walls()
 	for porters: Porters in state.porters.values():
 		if porters.port_id != port.id:
 			continue
-		porters.road = _road_to(state, port, porters.place, port.roads)
+		porters.road = port.road_to(porters.place)
 		if porters.road.is_empty():
 			porters.is_delivered = not porters.cargo.is_empty()
 			porters.step = Porters.Step.HOME
 			porters.walked = 0.0
-		else:
-			port.roads.append(porters.road)
 
 
-## `laid` : les routes déjà tracées dans ce port, que celle-ci suit quand elle peut.
-func _road_to(
-	state: Match, port: Port, place: Vector2, laid: Array[PackedVector2Array]
-) -> PackedVector2Array:
-	var balance: Balance = state.balance
+## Va à la porte principale ou, si rien n'y mène, à la plus proche des autres. Toutes les
+## routes partent de la même porte du dépôt : la première route tracée la choisit.
+func _lay(
+	port: Port, ground: RoadGround, depots: Array[Doorway], end: Vector2, doors: Array[Doorway]
+) -> void:
+	for depot: Doorway in depots:
+		if not port.roads.is_empty() and not port.roads[0][0].is_equal_approx(depot.place):
+			continue
+		var road: PackedVector2Array = ground.find_road(depot, doors[0], port.roads)
+		if road.is_empty():
+			for door: Doorway in doors.slice(1):
+				var other: PackedVector2Array = ground.find_road(depot, door, port.roads)
+				if road.is_empty() or (not other.is_empty() and length_of(other) < length_of(road)):
+					road = other
+		if not road.is_empty():
+			port.roads.append(road)
+			port.road_ends.append(end)
+			return
+
+
+func _ground_of(state: Match, port: Port) -> RoadGround:
 	if not _grounds.has(port.id):
-		_grounds[port.id] = RoadGround.new(state.map, port.position)
-	var quay := Vector3(port.position.x, port.position.y, balance.port_radius * QUAY)
-	var depot: Vector3 = quay
-	var others: PackedVector3Array = []
-	for index: int in port.buildings.size():
-		var wall := Vector3(
-			port.building_places[index].x, port.building_places[index].y,
-			balance.building_radius * WALL
+		var deposits: Array[Deposit] = []
+		for goods: int in Goods.ALL:
+			var deposit: Deposit = state.map.deposit_for(
+				port.position, state.balance.harvest_range, goods
+			)
+			if deposit != null:
+				deposits.append(deposit)
+		_grounds[port.id] = RoadGround.new(state.map, port.position, deposits)
+	return _grounds[port.id]
+
+
+## Tout ce qu'une route contourne autour de ce port, même chez un autre joueur : x et y,
+## puis le rayon.
+static func _walls_around(state: Match, port: Port) -> PackedVector3Array:
+	var walls: PackedVector3Array = []
+	var reach: float = state.balance.harvest_range + RoadGround.DEPOSIT_REACH
+	var add: Callable = func(place: Vector2, radius: float) -> void:
+		if place.distance_to(port.position) < reach + radius:
+			walls.append(Vector3(place.x, place.y, radius))
+	for other: Port in state.ports.values():
+		add.call(other.position, state.balance.port_radius * Doorway.QUAY)
+		for place: Vector2 in other.building_places:
+			add.call(place, state.balance.building_radius * Doorway.WALL)
+		for deposit: Deposit in _farms_of(state, other):
+			add.call(deposit.position, Doorway.FARM_WALL)
+	return walls
+
+
+## Gisements où ce port a bâti une exploitation.
+static func _farms_of(state: Match, port: Port) -> Array[Deposit]:
+	var farms: Array[Deposit] = []
+	for goods: int in port.opened:
+		var deposit: Deposit = state.map.deposit_for(
+			port.position, state.balance.harvest_range, goods
 		)
-		if port.buildings[index] == Building.WAREHOUSE:
-			others.append(depot)
-			depot = wall
-		elif not port.building_places[index].is_equal_approx(place):
-			others.append(wall)
-	var road: PackedVector2Array = _grounds[port.id].find_road(
-		Vector2(depot.x, depot.y), place, others, laid
-	)
-	road = _outside(road, Vector2(depot.x, depot.y), depot.z)
-	road.reverse()
-	road = _outside(road, place, balance.building_radius * WALL)
-	road.reverse()
-	return road
-
-
-## Retire ce que le mur du premier bout recouvre.
-static func _outside(
-	road: PackedVector2Array, center: Vector2, radius: float
-) -> PackedVector2Array:
-	# Une route qui en suit une autre commence déjà au pied du mur.
-	if not road.is_empty() and road[0].distance_to(center) > radius - 0.01:
-		return road
-	for index: int in range(1, road.size()):
-		if road[index].distance_to(center) > radius:
-			var inside: float = road[index - 1].distance_to(center)
-			var share: float = (radius - inside) / (road[index].distance_to(center) - inside)
-			var kept: PackedVector2Array = [road[index - 1].lerp(road[index], share)]
-			kept.append_array(road.slice(index))
-			return kept
-	return []
+		if deposit != null:
+			farms.append(deposit)
+	return farms
 
 
 func _walk(balance: Balance, porters: Porters, delta: float) -> void:

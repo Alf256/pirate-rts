@@ -6,8 +6,6 @@ extends Node3D
 signal ground_taken(center: Vector2, radius: float)
 
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
-## De trois quarts face à la caméra : c'est devant sa façade qu'un bâtiment vit.
-const FRONT_YAW: float = -0.6
 
 var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
@@ -117,9 +115,7 @@ func _show_construction(node: PortNode, port: Port, is_awaited: bool) -> void:
 ## Orientation d'un bâtiment : sa façade et ses gens font face au joueur, sauf un chantier
 ## naval, tourné vers l'eau la plus proche. Puis les crans du joueur.
 static func building_yaw(map: SeaMap, building: int, place: Vector2, turn: int = 0) -> float:
-	if building == Building.SHIPYARD:
-		return MapSpace.to_yaw(map.seaward(place).angle())
-	return FRONT_YAW + turn * Building.TURN_ANGLE
+	return MapSpace.to_yaw(Doorway.heading_of(map, building, place, turn))
 
 
 ## 0 : aucun port sélectionné.

@@ -8,7 +8,8 @@ const PIRATE_ID: int = 3
 const FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
 const PORTS: Array[Vector2] = [Vector2.ZERO, Vector2(0, 900), Vector2(0, -900)]
 const PLACE: Vector2 = Vector2(15, 0)
-const PLACES: Array[Vector2] = [PLACE, Vector2(-15, 0)]
+## Entre les places gardées pour agrandir le port.
+const PLACES: Array[Vector2] = [PLACE, Vector2(18.5, -7.7)]
 const PLENTY: int = 99
 
 var _balance: Balance

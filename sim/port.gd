@@ -43,9 +43,11 @@ var build_payment: Dictionary[int, Dictionary] = {}
 var recruit_order: StringName = &""
 var recruit_payment: Dictionary[int, Dictionary] = {}
 
-## Routes du dépôt à chaque bâtiment servi par des porteurs. Visibles par tous, comme
-## les bâtiments.
+## Routes de la porte du dépôt à celle de chaque bâtiment et de chaque exploitation.
+## Visibles par tous, comme les bâtiments.
 var roads: Array[PackedVector2Array] = []
+## Milieu de ce que chacune dessert, dans le même ordre. Reste chez l'hôte.
+var road_ends: PackedVector2Array = []
 
 ## Raffinage, par ressource fabriquée : secondes avant la prochaine cargaison, et ce
 ## que le joueur a arrêté. Seul le propriétaire les connaît.
@@ -223,6 +225,14 @@ func is_building() -> bool:
 
 func is_recruiting() -> bool:
 	return not recruit_order.is_empty()
+
+
+## Route qui mène à ce bâtiment ou à ce gisement, ou rien.
+func road_to(place: Vector2) -> PackedVector2Array:
+	for index: int in road_ends.size():
+		if road_ends[index].is_equal_approx(place):
+			return roads[index]
+	return []
 
 
 ## Part du navire déjà construite, de 0 à 1.

@@ -1,0 +1,73 @@
+class_name Doorway
+extends RefCounted
+## Porte d'un bâtiment, d'un port ou d'une exploitation : là où sa route s'arrête, et la
+## direction par laquelle on en sort.
+
+## Façade d'un bâtiment que personne n'a tourné : vers le joueur, comme son modèle.
+const FRONT: float = 0.6
+## Un mur occupe cette part du rayon : une ruelle passe entre deux bâtiments voisins.
+const WALL: float = 0.75
+## De même pour le port, dont le quai est plus étroit que la place qu'il réserve.
+const QUAY: float = 0.6
+## Du milieu d'une exploitation à son entrée.
+const FARM_WALL: float = 6.0
+
+var place: Vector2
+var outward: Vector2
+
+
+static func create(center: Vector2, direction: Vector2, radius: float) -> Doorway:
+	var door := Doorway.new()
+	door.outward = direction.normalized()
+	door.place = center + door.outward * radius
+	return door
+
+
+## Portes de ce bâtiment : celle de sa façade, puis les côtés et l'arrière, au cas où rien
+## ne mène à la première.
+static func of_building(map: SeaMap, port: Port, index: int, balance: Balance) -> Array[Doorway]:
+	var building: int = port.buildings[index]
+	var place: Vector2 = port.building_places[index]
+	var front: float = heading_of(map, building, place, port.building_turns[index])
+	# La façade d'un chantier naval est sa cale : on y entre par la terre.
+	if building == Building.SHIPYARD:
+		front += PI
+	return _around(place, front, balance.building_radius * WALL)
+
+
+## Portes du port, dos à la mer.
+static func of_port(map: SeaMap, port: Vector2, balance: Balance) -> Array[Doorway]:
+	var sea: Vector2 = map.seaward(port)
+	return _around(port, 0.0 if sea == Vector2.ZERO else sea.angle() + PI, balance.port_radius * QUAY)
+
+
+## Entrées d'une exploitation : dos à la roche, ou du côté de `from`, d'où vient la route.
+static func of_deposit(deposit: Deposit, from: Vector2) -> Array[Doorway]:
+	var front: float = (
+		(-deposit.rock).angle() if deposit.rock != Vector2.ZERO
+		else deposit.position.angle_to_point(from)
+	)
+	return _around(deposit.position, front, FARM_WALL)
+
+
+## Direction de la façade d'un bâtiment : l'eau pour un chantier naval, sinon le joueur,
+## puis les crans choisis. L'entrepôt ne tourne jamais sa façade contre le mur du port.
+static func heading_of(map: SeaMap, building: int, place: Vector2, turn: int = 0) -> float:
+	if building == Building.SHIPYARD:
+		return map.seaward(place).angle()
+	if PortExtension.is_extension(building):
+		var outward: float = PortExtension.port_beside(map, place).angle_to_point(place)
+		return outward + clampf(angle_difference(outward, FRONT), -PI / 2.0, PI / 2.0)
+	return FRONT - turn * Building.TURN_ANGLE
+
+
+## Un pas dehors, face à la porte.
+func step_out(distance: float) -> Vector2:
+	return place + outward * distance
+
+
+static func _around(center: Vector2, front: float, radius: float) -> Array[Doorway]:
+	var doors: Array[Doorway] = []
+	for turn: float in [0.0, PI / 2.0, -PI / 2.0, PI]:
+		doors.append(create(center, Vector2.from_angle(front + turn), radius))
+	return doors

@@ -1,14 +1,15 @@
 class_name PortActions
 extends Control
-## Ce que peut faire le port sélectionné, en trois groupes : construire un navire ou un
-## bâtiment, exploiter une ressource, améliorer ou réparer ce qui existe. L'unité de colons
-## choisie fait le travail ; le joueur désigne ensuite la place ou le gisement.
+## Ce que peut faire le port sélectionné, en quatre groupes : construire un navire ou un
+## bâtiment, agrandir le port, exploiter une ressource, améliorer ou réparer la ville.
+## L'unité de colons choisie fait le travail ; le joueur désigne ensuite la place ou le
+## gisement. Une extension du port a déjà la sienne.
 
 signal order_given(order: Order)
 signal place_wanted(building: int, settlers_id: int)
 signal deposit_wanted(goods: int, settlers_id: int)
 
-enum Group { BUILD, HARVEST, UPGRADE }
+enum Group { BUILD, EXTEND, HARVEST, UPGRADE }
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
@@ -139,7 +140,9 @@ func ring_size() -> Vector2:
 func _on_order_given(order: Order) -> void:
 	if order.type == OpeningSystem.OPEN:
 		deposit_wanted.emit(order.goods, _builder_id)
-	elif order.type in BuildingSystem.ORDERS.values():
+	elif order.type in BuildingSystem.ORDERS.values() and not PortExtension.is_extension(
+		BuildingSystem.ORDERS.find_key(order.type)
+	):
 		place_wanted.emit(BuildingSystem.ORDERS.find_key(order.type), _builder_id)
 	else:
 		order_given.emit(order)
@@ -152,10 +155,10 @@ func _refresh() -> void:
 		return
 	var ship: BarAction = _cancel_action(port) if port.is_building() else _ship_action(port)
 	var buildings: Array[BarAction] = [ship]
-	var upgrades: Array[BarAction] = [
+	var extensions: Array[BarAction] = [
 		_upgrade_action(port, Building.NONE, port.position, port.level),
-		_harbour_light_action(port),
 	]
+	var upgrades: Array[BarAction] = []
 	var offered: Array[int] = Building.of_faction(_view.players[port.owner_id].faction)
 	for building: int in port.buildings:
 		# Un port pris garde le bâtiment unique, la caserne et le phare de l'autre camp.
@@ -167,6 +170,9 @@ func _refresh() -> void:
 		if building not in offered:
 			offered.append(building)
 	for building: int in offered:
+		if PortExtension.is_extension(building):
+			extensions.append(_extension_action(port, building))
+			continue
 		var index: int = _next_upgrade(port, building)
 		if index < 0 or port.buildings.count(building) < _balance.building_limit(building):
 			buildings.append(_building_action(building, port))
@@ -177,8 +183,10 @@ func _refresh() -> void:
 			upgrades.append(_upgrade_action(
 				port, building, port.building_places[index], port.building_levels[index]
 			))
+	extensions.append(_harbour_light_action(port))
 	_offers = {
-		Group.BUILD: buildings, Group.HARVEST: _opening_actions(port), Group.UPGRADE: upgrades,
+		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
+		Group.UPGRADE: upgrades,
 	}
 	_actions.show_actions(_offers[_group])
 	for group: int in _tabs.size():
@@ -186,6 +194,16 @@ func _refresh() -> void:
 	_status.text = _describe(port, ship)
 	_progress.visible = port.is_building()
 	_progress.value = port.build_progress()
+
+
+## Un seul bouton : la bâtir, puis l'améliorer, ou la réparer si elle est abîmée.
+func _extension_action(port: Port, building: int) -> BarAction:
+	var index: int = port.buildings.find(building)
+	if index < 0:
+		return _building_action(building, port)
+	if port.damage_of(index) > 0.0:
+		return _repair_action(port, index)
+	return _upgrade_action(port, building, port.building_places[index], port.building_levels[index])
 
 
 func _opening_actions(port: Port) -> Array[BarAction]:
