@@ -16,7 +16,7 @@ var _state: Match
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.endless_day()
 	_start(12)
 
 

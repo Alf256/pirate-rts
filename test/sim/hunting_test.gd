@@ -10,7 +10,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.endless_day()
 	_balance.herd_size = 2
 	_balance.max_stockpile = 20
 	# Aucun retour pendant les premières récoltes.

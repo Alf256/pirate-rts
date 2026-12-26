@@ -49,6 +49,7 @@ func test_a_loaded_cart_still_delivers_then_rests() -> void:
 	_port.opened = [Goods.FOOD]
 	_simulation.advance(1.0)
 	var cart: FarmCart = _state.farm_cart_for(_port, Goods.FOOD)
+	_balance.cart_speed = 5.0
 	cart.time_left = 0.05
 	_simulation.advance(0.2)
 	assert_int(cart.carried).is_equal(Goods.FOOD)
@@ -98,6 +99,7 @@ func _start(balance: Balance) -> void:
 	_balance.storm_count = 0
 	_balance.quest_earliest = INF
 	_balance.cart_speed = 100.0
+	_balance.sawmill_cost = {}
 	var map := SeaMap.open_sea()
 	map.islands.clear()
 	map.islands.append(PackedVector2Array([

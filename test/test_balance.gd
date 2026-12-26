@@ -16,3 +16,10 @@ static func free_wood() -> Balance:
 	var balance := Balance.new()
 	balance.sawmill_cost = {}
 	return balance
+
+
+## La nuit ne tombe jamais : pour mesurer une production sans son repos, testé dans
+## night_rest_test.
+static func endless_day(balance: Balance = Balance.new()) -> Balance:
+	balance.day_duration = INF
+	return balance
