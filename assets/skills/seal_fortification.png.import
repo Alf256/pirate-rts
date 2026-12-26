@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drshkoo0k4wos"
-path="res://.godot/imported/seal_naval.png-1b1d8674d8dfa5b73174d207fff09673.ctex"
+uid="uid://b0b8ueden8b5u"
+path="res://.godot/imported/seal_fortification.png-a968ccf0db780e03467403e528e67015.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skills/seal_naval.png"
-dest_files=["res://.godot/imported/seal_naval.png-1b1d8674d8dfa5b73174d207fff09673.ctex"]
+source_file="res://assets/skills/seal_fortification.png"
+dest_files=["res://.godot/imported/seal_fortification.png-a968ccf0db780e03467403e528e67015.ctex"]
 
 [params]
 

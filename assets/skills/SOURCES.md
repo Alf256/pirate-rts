@@ -1,6 +1,6 @@
 # Sources des images du livre de bord
 
-Les trois scènes (`plate_*.webp`), le bureau (`desk_*.webp`), les icônes et le livre fermé sont des rendus faits pour le jeu avec Blender, puis repassés au pinceau et à l'encre par un script. Les voûtes, bannières, tambour, écus, lingots, table, cabine et tricorne galonné ont été modélisés pour le jeu ; les cachets sont dessinés par un script. Aucun modèle ne vient d'un autre jeu ou d'un film.
+Les neuf scènes (`plate_*.webp`), une par spécialité, le bureau (`desk_*.webp`), les icônes et le livre fermé sont des rendus faits pour le jeu avec Blender, puis repassés au pinceau et à l'encre par un script. Les voûtes, bannières, pavillons, plans, étagères, vases, épices, tissus, autel, vitrail, canons du rempart, tambour, écus, lingots, table, cabine et tricorne galonné ont été modélisés pour le jeu ; les cachets sont dessinés par un script. Aucun modèle ne vient d'un autre jeu ou d'un film.
 
 Les six icônes propres aux pirates (`smugglers_post`, `night_runs`, `hidden_holds`, `point_blank`, `plunder`, `deserters`) et les huit propres aux Français (`royal_shipwrights`, `heavy_guns`, `tall_decks`, `letter_of_marque`, `boarding_hooks`, `prize_share`, `company_ship`, `royal_charter`) sont provisoires, en attendant #313 : un script assemble les icônes et les cachets de ce dossier, et dessine le parchemin et le grappin.
 
@@ -20,6 +20,7 @@ Publiés sur Sketchfab et repris de la collection [Objaverse](https://huggingfac
 | [Inkwell from Bell Rock Lighthouse](https://sketchfab.com/3d-models/8063692b097e48329a7f78069557f92c) | Scottish Maritime Museum | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Medieval Anchor (Free)](https://sketchfab.com/3d-models/5896ac54d63e4b84bd32e0b232619dfd) | wolfgar74 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Money bag - Anil](https://sketchfab.com/3d-models/f742275b6b1842b0af59c3950d422081) | aniljaco | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Old books](https://sketchfab.com/3d-models/762764cc5a9f4f9d8e099eb2d493a2b9) | JonParrish | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Old Boot (Left)](https://sketchfab.com/3d-models/5f6fe088c3934c619e8925f3e49f9e80) | Sirenko | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Old Chest](https://sketchfab.com/3d-models/d280b6c1a64d4fd2a1872e232ea1581a) | SebastianSosnowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Old Chest](https://sketchfab.com/3d-models/efc357374ecf4d17a36e85f1237e624c) | 2Garin | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -27,6 +28,7 @@ Publiés sur Sketchfab et repris de la collection [Objaverse](https://huggingfac
 | [Old key](https://sketchfab.com/3d-models/69e71d81492548de88edb7f81065d80c) | SusanKing | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Old Map 3D Model](https://sketchfab.com/3d-models/c8f056e093f74be99b2e83034099c40a) | Johana-PS | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Old Musket](https://sketchfab.com/3d-models/48f60e8cc54f4e64961f2e3ebcac5432) | Lathander | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Old Rowboat](https://sketchfab.com/3d-models/9922d5678af84adeb1c9b479856446ca) | TooManyDemons | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Old Shovel](https://sketchfab.com/3d-models/5ea945cb4d9a4bd387fb9d6ed74527f1) | Oliver Triplett | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Pineapple](https://sketchfab.com/3d-models/fe9b39e004c34ed9b953ad2e91538b68) | Nevena Knežević | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Quill](https://sketchfab.com/3d-models/67771bc3f8024e6faea9af9f6f7d6bfb) | FlukierJupiter | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -39,4 +41,4 @@ Publiés sur Sketchfab et repris de la collection [Objaverse](https://huggingfac
 
 ## Poly Haven
 
-Domaine public ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), sur [polyhaven.com](https://polyhaven.com) : Bananas, Brass Candleholders, Brass Goblets, Cannon 01, Castle Brick 07, Cross Pein Hammer, Dark Wooden Planks, Dutch Ship Large 02, Handsaw Wood, Medieval Wall 01, Old Planks 02, Rustic Stone Wall, Seadogs Compass, Ship Pinnace, Treasure Chest, Wicker Basket 01, Wine Barrel 01, Wooden Axe, Wooden Handle Saber, Wooden Lantern 01.
+Domaine public ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), sur [polyhaven.com](https://polyhaven.com) : Bananas, Brass Candleholders, Brass Goblets, Cannon 01, Castle Brick 07, Cobblestone Floor 08, Cross Pein Hammer, Dark Wooden Planks, Dutch Ship Large 02, Handsaw Wood, Medieval Wall 01, Old Planks 02, Ornate Medieval Dagger, Ornate War Hammer, Rustic Stone Wall, Seadogs Compass, Ship Pinnace, Slab Tiles, Stone Pathway 02, Treasure Chest, Wicker Basket 01, Wine Barrel 01, Wooden Axe, Wooden Handle Saber, Wooden Lantern 01.
