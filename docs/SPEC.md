@@ -184,7 +184,8 @@ Propres aux Espagnols :
 ### Ports
 
 - Un port ne produit rien seul : ses exploitations et ses ateliers remplissent son stock.
-- Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre. Les chantiers, le chantier naval et le recrutement continuent la nuit.
+- Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre.
+- Au crépuscule, les ouvriers des exploitations rentrent à pied dans la maison de l'exploitation, et ceux des ateliers et des quais dans leur bâtiment. Ils ressortent à l'aurore. Restent dehors les gardes, les recrues, les gens de la taverne et les ouvriers d'un chantier, qui continue la nuit. C'est un décor. Les chantiers, le chantier naval et le recrutement continuent la nuit.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».

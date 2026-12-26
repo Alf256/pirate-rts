@@ -62,7 +62,7 @@ func test_nobody_walks_home_through_a_wall() -> void:
 			for step: int in ceili(trip.length / STRIDE):
 				figure.position = trip._at(step * STRIDE)
 				if _is_blocked(figure, solids):
-					blocked["%s %.1f/%.1f %s" % [figure.name, step * STRIDE, trip.length, figure.position]] = true
+					blocked[figure.name] = true
 		assert_array(blocked.keys()).override_failure_message(
 			"%s : %s" % [home.title, ", ".join(blocked.keys())]
 		).is_empty()
