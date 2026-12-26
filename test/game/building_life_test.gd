@@ -171,7 +171,7 @@ func _homes() -> Array[Home]:
 			if building == Building.SAWMILL:
 				# Le plus grand logis prend la place de tous les autres.
 				home.scenes.append(FarmhouseModels.sawyer_scene(faction, Balance.MAX_LEVEL))
-			if PortExtension.is_extension(building):
+			if PortWing.PIECES.has(building):
 				homes.append_array(_wings_like(home, building))
 			else:
 				homes.append(home)

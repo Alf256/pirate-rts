@@ -370,7 +370,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Phares
 
-- **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
+- **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port, même sur un sol un peu raide. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
 - **Feu de port** : une amélioration du port à partir du niveau 3, pour 2 pierres et 1 bois et 90 secondes de travail. Le port garde la nuit sa vue de jour, 170 unités. Il marche sans phare, et le phare sans lui.
 - Chacun brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port, le phare d'abord. De jour, il n'en faut pas.
 - Sans huile, il s'éteint et son propriétaire est prévenu : un phare ne voit plus rien, un port voit comme les autres. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.

@@ -31,11 +31,9 @@ static func plant(map: SeaMap, start: Vector2, count: int = 60) -> void:
 ## Place où ce port peut bâtir sur une mer sans île ; une par rang, derrière ses extensions,
 ## qui longent le rivage du nord au sud.
 static func building_place(port: Vector2, rank: int) -> Vector2:
-	if rank < 3:
-		return port + Vector2.from_angle(PI + (rank - 1) * deg_to_rad(50.0)) * 20.0
-	if rank < 8:
-		return port + Vector2.from_angle(PI + (rank - 5) * deg_to_rad(30.0)) * 30.0
-	return port + Vector2.from_angle(PI + (rank - 11) * deg_to_rad(20.0)) * 40.0
+	if rank < 5:
+		return port + Vector2.from_angle(PI + (rank - 2) * deg_to_rad(30.0)) * 30.0
+	return port + Vector2.from_angle(PI + (rank - 9) * deg_to_rad(20.0)) * 39.0
 
 
 ## Donne une caserne à chaque port, pour tester la suite.

@@ -70,11 +70,8 @@ static func refusal_of_ground(
 			is_by_the_sea = true
 	if lowest < balance.building_lowest_ground:
 		return "Il faut bâtir sur la terre ferme"
-	if highest - lowest > balance.building_steepest_ground:
+	if highest - lowest > balance.steepest_ground_for(building):
 		return "Le sol est trop en pente"
-	if not is_by_the_sea:
-		if building == Building.SHIPYARD:
-			return "Un chantier naval se bâtit au bord de l'eau"
-		if Building.is_lighthouse(building):
-			return "Un phare se bâtit au bord de l'eau"
+	if Building.is_lighthouse(building) and not is_by_the_sea:
+		return "Un phare se bâtit au bord de l'eau"
 	return ""

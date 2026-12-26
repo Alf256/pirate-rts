@@ -117,7 +117,7 @@ func test_soldiers_see_around_them_ashore() -> void:
 func test_a_building_stops_the_shots() -> void:
 	var ours: Soldiers = _add(FRENCH_ID, FIELD)
 	var theirs: Soldiers = _add(PIRATE_ID, FIELD + Vector2(18, 0))
-	_state.ports_of(PIRATE_ID)[0].add_building(Building.WAREHOUSE, FIELD + Vector2(9, 0))
+	_state.ports_of(PIRATE_ID)[0].add_building(Building.SAWMILL, FIELD + Vector2(9, 0))
 	_simulation.advance(20.0)
 	assert_int(ours.count + theirs.count).is_equal(2 * _balance.soldiers_per_unit)
 	# Désignée, la cible se contourne.
