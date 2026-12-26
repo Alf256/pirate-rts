@@ -35,11 +35,17 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	_assert_size(_height(DEER_MODEL, ModelScale.DEER), 1.05)
 	_assert_size(_height(SETTLERS_MODEL, ModelScale.SETTLER), 0.8)
 	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.4)
-	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.19)
+	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.29)
 	_assert_size(_length(Shoal.MODEL, ModelScale.FISH), 2.1)
-	_assert_size(_length(Parrots.MODELS[0], ModelScale.PARROT), 3.0)
+	_assert_size(_length(Parrots.MODELS[0], ModelScale.PARROT), 1.5)
 	_assert_size(_length(Pod.MODEL, ModelScale.DOLPHIN), 2.5)
-	_assert_size(_length(WhaleNode.MODEL, ModelScale.WHALE), 7.8)
+	var whales: Dictionary[int, float] = {
+		WhaleBreed.HUMPBACK: 8.0, WhaleBreed.BLUE: 11.2, WhaleBreed.SPERM: 9.2,
+	}
+	for breed: int in whales:
+		_assert_size(
+			_length(WhaleLook.MODELS[breed], ModelScale.WHALE * WhaleLook.SIZES[breed]), whales[breed]
+		)
 
 
 ## Un épi arrive à l'épaule d'un colon, un buisson d'épices à sa taille.

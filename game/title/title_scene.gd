@@ -12,9 +12,9 @@ const PORT_ANGLE: float = 1.62
 const CAMERA_OUT: float = 19.0
 const CAMERA_AHEAD: float = 0.03
 const CAMERA_HEIGHT: float = 4.6
-## Point visé : à gauche du navire, pour laisser la place du menu.
-const AIM_AHEAD: float = 5.5
-const AIM_HEIGHT: float = 5.4
+## Point visé : un peu en avant du navire, au milieu du dessin.
+const AIM_AHEAD: float = 1.2
+const AIM_HEIGHT: float = 4.6
 ## Au lancement, la caméra descend du ciel jusqu'à sa place.
 const ARRIVAL: float = 5.0
 const ARRIVAL_HEIGHT: float = 26.0

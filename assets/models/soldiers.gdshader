@@ -1,10 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled;
 stencil_mode write, compare_always, 3;
-#include "res://assets/models/people_surface.gdshaderinc"
+#include "res://assets/models/people_painted.gdshaderinc"
 // Soldats : marche, attente, tir et chute. Chaque soldat porte toutes les armes de
-// son camp, et seule celle de `stance` se voit. UV2.y : numéro du membre, puis après la
-// virgule l'avancée le long du membre, le coude ou le genou à mi-chemin ; voir soldiers.js.
+// son camp, et seule celle de `stance` se voit. UV2.x : combien le point suit son membre
+// plutôt que le buste. UV2.y : numéro du membre, puis après la virgule l'avancée le long du
+// membre, le coude ou le genou à mi-chemin ; voir free_people.py.
 
 // Réglés par SoldiersNode pour chaque soldat.
 // 0 : fusil, 1 : lame, torche ou outil, 2 : grenade, 3 : pique.
@@ -113,10 +114,8 @@ void reach(
 	normal = mix(swung(normal, upper_from, upper_to), swung(normal, fore_from, fore_to), bent);
 }
 
-void vertex() {
-	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
-	int limb = int(floor(UV2.y + 0.001));
-	float along = UV2.y - float(limb);
+// Met un point du corps au repos dans la pose du moment.
+void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal) {
 	bool has_gun = stance == 0;
 	bool has_pike = stance == PIKE_STANCE;
 	// Une arme longue se tient à deux mains, le corps de profil.
@@ -124,7 +123,7 @@ void vertex() {
 	vec3 thrust = vec3(has_pike ? strike * THRUST : 0.0, 0.0, 0.0);
 	float down = abs(fall);
 	// Au combat ou à terre, il oublie la tempête.
-	float gale = smoothstep(0.05, 0.6, gale_at(NODE_POSITION_WORLD.xz).z) * (1.0 - aim) * (1.0 - down);
+	float gale = smoothstep(0.05, 0.6, gale_at(where.xz).z) * (1.0 - aim) * (1.0 - down);
 	float shiver = sin(TIME * 7.0 + rhythm * 3.0) * gale;
 	float still = (1.0 - walk) * (1.0 - aim) * (1.0 - down) * (1.0 - gale);
 	float breath = sin(phase * 0.17 + rhythm);
@@ -135,8 +134,7 @@ void vertex() {
 	float long_aim = is_long ? aim : 0.0;
 	// Une lame qui s'abat entraîne l'épaule droite.
 	float twist = long_aim * TWIST + (is_long ? 0.0 : aim * mix(-0.35, 0.45, strike)) - step * 0.1;
-	vec3 place = VERTEX / HEIGHT;
-	vec3 normal = NORMAL;
+	place /= HEIGHT;
 
 	if (limb == LEFT_LEG || limb == RIGHT_LEG) {
 		float side = limb == LEFT_LEG ? 1.0 : -1.0;
@@ -260,6 +258,20 @@ void vertex() {
 	bool is_away = limb >= GUN && limb <= GRENADE && limb != GUN + stance;
 	if (is_away || (limb == GRENADE && strike > 0.5)) {
 		place = vec3(0.0, hip, 0.0);
+	}
+}
+
+void vertex() {
+	int limb = int(floor(UV2.y + 0.001));
+	vec3 place = VERTEX;
+	vec3 normal = NORMAL;
+	pose(NODE_POSITION_WORLD, limb, UV2.y - float(limb), place, normal);
+	if (UV2.x < 0.99) {
+		vec3 trunk_place = VERTEX;
+		vec3 trunk_normal = NORMAL;
+		pose(NODE_POSITION_WORLD, 0, 0.0, trunk_place, trunk_normal);
+		place = mix(trunk_place, place, UV2.x);
+		normal = mix(trunk_normal, normal, UV2.x);
 	}
 	VERTEX = place;
 	NORMAL = normalize(normal);

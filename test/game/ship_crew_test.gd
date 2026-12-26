@@ -51,6 +51,8 @@ func test_no_sailor_stays_idle_or_leaves_the_deck() -> void:
 
 
 func test_sailors_change_places_and_tasks() -> void:
+	# Leurs tâches se tirent au sort : toujours les mêmes ici.
+	seed(1)
 	var crew: ShipCrew = _crew_of(ShipModels.Look.FRIGATE)
 	var tasks: Dictionary[ShipCrew.Sailor, Dictionary] = {}
 	var places: Dictionary[ShipCrew.Sailor, Vector3] = {}

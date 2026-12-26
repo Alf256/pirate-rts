@@ -17,11 +17,23 @@ var free_recruits: int = 0
 var specialty: int = Skill.Specialty.NONE
 var skill_points: int = 0
 var skills: Array[int] = []
+## Quêtes proposées ou en cours. Connues de lui seul.
+var quests: Array[Quest] = []
 
 # Reste chez l'hôte :
+## Secondes avant la prochaine quête de la colonie, et combien de fois chaque sorte de
+## quête a été finie.
+var quest_wait: float = 0.0
+var quests_done: Dictionary[StringName, int] = {}
 ## Dernière attaque à terre dont il a été prévenu.
 var alert_time: float = -INF
 var alert_position: Vector2
+
+
+func has_quest_from(origin: QuestKind.Origin, balance: Balance) -> bool:
+	return quests.any(func(quest: Quest) -> bool:
+		return balance.quest_kind(quest.kind_id).origin == origin
+	)
 
 
 func to_dict() -> Dictionary:
@@ -36,6 +48,7 @@ func to_dict() -> Dictionary:
 		"specialty": specialty,
 		"skill_points": skill_points,
 		"skills": PackedInt64Array(skills),
+		"quests": quests.map(func(quest: Quest) -> Dictionary: return quest.to_dict()),
 	}
 
 
@@ -46,6 +59,7 @@ func hide_secrets(balance: Balance) -> void:
 	specialty = Skill.Specialty.NONE
 	skill_points = 0
 	skills = []
+	quests = []
 	max_ships = balance.tier_for(score).max_ships
 
 
@@ -61,4 +75,5 @@ static func from_dict(data: Dictionary) -> Player:
 	player.specialty = data["specialty"]
 	player.skill_points = data["skill_points"]
 	player.skills.assign(Array(data["skills"] as PackedInt64Array))
+	player.quests.assign((data["quests"] as Array).map(Quest.from_dict))
 	return player

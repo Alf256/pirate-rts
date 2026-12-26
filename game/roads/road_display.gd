@@ -6,12 +6,13 @@ extends Node3D
 signal ground_taken(center: Vector2, radius: float)
 
 const PORTERS_SCENE: PackedScene = preload("res://game/settlers/settlers_node.tscn")
-const CLEARING: float = 1.4
+const CLEARING: float = 1.1
 
 var _ground: Callable
-## Par port : ses rubans, et les routes qu'ils montrent.
-var _ribbons: Dictionary[int, Node3D] = {}
+## Par port : sa chaussée, les routes qu'elle montre et le camp qui l'a pavée.
+var _surfaces: Dictionary[int, Node3D] = {}
 var _roads: Dictionary[int, Array] = {}
+var _pavers: Dictionary[int, int] = {}
 var _porters: Dictionary[int, SettlersNode] = {}
 
 
@@ -22,8 +23,8 @@ func setup(ground: Callable) -> void:
 
 func show_view(view: PlayerView) -> void:
 	for port: Port in view.ports.values():
-		if _roads.get(port.id, []) != port.roads:
-			_lay(port)
+		if _roads.get(port.id, []) != port.roads or _pavers.get(port.id) != port.owner_id:
+			_lay(port, view)
 	for porters_id: int in _porters.keys():
 		if not view.porters.has(porters_id):
 			_porters[porters_id].queue_free()
@@ -32,16 +33,35 @@ func show_view(view: PlayerView) -> void:
 		_show_porters(porters, view.players[porters.owner_id].faction)
 
 
-func _lay(port: Port) -> void:
-	if _ribbons.has(port.id):
-		_ribbons[port.id].queue_free()
-	_ribbons[port.id] = Node3D.new()
-	add_child(_ribbons[port.id])
+func _lay(port: Port, view: PlayerView) -> void:
+	if _surfaces.has(port.id):
+		_surfaces[port.id].queue_free()
+		_surfaces.erase(port.id)
 	_roads[port.id] = port.roads
-	for road: PackedVector2Array in port.roads:
-		_ribbons[port.id].add_child(RoadMesh.build(road, _ground))
-		for point: Vector2 in RoadMesh.spread(road, CLEARING):
+	_pavers[port.id] = port.owner_id
+	if port.roads.is_empty():
+		return
+	var faction: int = view.players[port.owner_id].faction
+	var network := RoadNetwork.new(port.roads)
+	var surface: Node3D = RoadMesh.build(network, _ground, faction)
+	var side := Roadside.new()
+	surface.add_child(side)
+	side.dress(network, _ground, _walls_of(port, view.balance()), faction)
+	_surfaces[port.id] = surface
+	add_child(surface)
+	for branch: PackedVector2Array in network.branches:
+		for point: Vector2 in RoadNetwork.spread(branch, CLEARING):
 			ground_taken.emit(point, CLEARING)
+
+
+## Le quai et les bâtiments, où rien ne se pose : x et y, puis le rayon.
+static func _walls_of(port: Port, balance: Balance) -> PackedVector3Array:
+	var walls: PackedVector3Array = [Vector3(
+		port.position.x, port.position.y, balance.port_radius * RoadSystem.QUAY
+	)]
+	for place: Vector2 in port.building_places:
+		walls.append(Vector3(place.x, place.y, balance.building_radius * RoadSystem.WALL))
+	return walls
 
 
 func _show_porters(porters: Porters, faction: int) -> void:
@@ -63,5 +83,6 @@ func porters_node(porters_id: int) -> SettlersNode:
 	return _porters.get(porters_id)
 
 
-func road_count(port_id: int) -> int:
-	return _ribbons[port_id].get_child_count() if _ribbons.has(port_id) else 0
+## La chaussée de ce port, ou null s'il n'a pas de route.
+func surface_of(port_id: int) -> MeshInstance3D:
+	return _surfaces.get(port_id)

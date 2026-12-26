@@ -1,9 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled;
 stencil_mode write, compare_always, 3;
-#include "res://assets/models/people_surface.gdshaderinc"
-// Colons : mêmes matières que les bâtiments, avec des bras et des jambes qui
-// bougent. UV2 contient la lumière reçue, puis le numéro du membre (people.js).
+#include "res://assets/models/people_painted.gdshaderinc"
+// Colons et habitants : des bras et des jambes qui bougent. UV2 dit combien le point suit
+// son membre, puis le numéro de ce membre (free_people.py).
 
 // Un colon porte tous les outils et toutes les charges ; seuls ceux du moment se
 // voient. Les habitants des ports n'ont que leur outil et leur charge à eux.
@@ -81,18 +81,17 @@ vec4 gesture(out vec2 inward) {
 	return vec4(angle, angle * 0.85, -mix(0.42, 0.02, blow), 0.0);
 }
 
-void vertex() {
-	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
-	int limb = int(round(UV2.y));
+// Met un point du corps au repos dans le geste du moment.
+void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 	int tool = limb >= FIRST_TOOL && limb < FIRST_LOAD ? limb - FIRST_TOOL : -1;
 	float stride = sin(phase);
 	float side = limb == 1 || limb == RIGHT_ARM ? 1.0 : -1.0;
 	vec2 inward;
 	vec4 pose = gesture(inward);
-	vec2 place = VERTEX.xy;
+	vec2 place = spot.xy;
 	float angle = 0.0;
-	float gale = smoothstep(0.05, 0.6, gale_at(NODE_POSITION_WORLD.xz).z);
-	float shiver = sin(TIME * 7.0 + NODE_POSITION_WORLD.x * 9.0) * gale;
+	float gale = smoothstep(0.05, 0.6, gale_at(where.xz).z);
+	float shiver = sin(TIME * 7.0 + where.x * 9.0) * gale;
 	if (limb == 1 || limb == 2) {
 		float bend = max(0.0, cos(phase) * side) * 0.9 * walk + KNEEL * gale;
 		if (place.y < KNEE) {
@@ -108,12 +107,12 @@ void vertex() {
 		angle = mix(angle, SHELTER + shiver * 0.08, cover);
 		float closing = work * (limb == RIGHT_ARM ? inward.x : inward.y);
 		closing = mix(closing, SHELTER_INWARD, cover);
-		VERTEX.z -= side * closing * distance(place, vec2(0.0, SHOULDER));
+		spot.z -= side * closing * distance(place, vec2(0.0, SHOULDER));
 		place = turned(place, vec2(0.0, SHOULDER), angle);
 	} else if (tool >= 0 && tool != BASKET && tool != GUN) {
 		// L'outil suit la main droite.
 		angle = work * pose.x;
-		VERTEX.z -= work * inward.x * ARM;
+		spot.z -= work * inward.x * ARM;
 		place = turned(place, vec2(0.0, SHOULDER), angle);
 	}
 	// Le buste se penche sur l'ouvrage, et tout le corps se balance en marchant.
@@ -121,22 +120,38 @@ void vertex() {
 		float lean = work * pose.z - walk * 0.06 - carry * 0.12;
 		lean -= gale * (CROUCH + shiver * 0.05) * (1.0 - work * 0.6);
 		place = turned(place, vec2(0.0, HIP), lean);
-		NORMAL.xy = turned(NORMAL.xy, vec2(0.0), lean);
+		normal.xy = turned(normal.xy, vec2(0.0), lean);
 	}
 	place.y += abs(cos(phase)) * 0.11 * walk - gale * 0.035 * HEIGHT;
-	NORMAL.xy = turned(NORMAL.xy, vec2(0.0), angle);
-	VERTEX.xy = place;
+	normal.xy = turned(normal.xy, vec2(0.0), angle);
+	spot.xy = place;
 	if (limb != 1 && limb != 2) {
 		// Le bas du corps suit moins que les épaules.
 		float twist = work * pose.w * smoothstep(HIP * 0.7, SHOULDER, limb == 0 ? place.y : SHOULDER);
-		VERTEX.xz = turned(VERTEX.xz, vec2(0.0), twist);
-		NORMAL.xz = turned(NORMAL.xz, vec2(0.0), twist);
+		spot.xz = turned(spot.xz, vec2(0.0), twist);
+		normal.xz = turned(normal.xz, vec2(0.0), twist);
 	}
 	// Ce qui ne sert pas maintenant se réduit à un point.
 	bool is_away = (tool >= 0 && (tool != task || work < 0.5))
 			|| (limb == RESIDENT_LOAD && carry < 0.5)
 			|| (limb >= FIRST_LOAD && (carry < 0.5 || cargo != limb - FIRST_LOAD));
 	if (is_away) {
-		VERTEX = vec3(0.0, SHOULDER, 0.0);
+		spot = vec3(0.0, SHOULDER, 0.0);
 	}
+}
+
+void vertex() {
+	vec3 spot = VERTEX;
+	vec3 normal = NORMAL;
+	pose_limb(NODE_POSITION_WORLD, int(floor(UV2.y + 0.001)), spot, normal);
+	if (UV2.x < 0.99) {
+		// Près de l'épaule et de la hanche, un point suit aussi le buste.
+		vec3 trunk_spot = VERTEX;
+		vec3 trunk_normal = NORMAL;
+		pose_limb(NODE_POSITION_WORLD, 0, trunk_spot, trunk_normal);
+		spot = mix(trunk_spot, spot, UV2.x);
+		normal = mix(trunk_normal, normal, UV2.x);
+	}
+	VERTEX = spot;
+	NORMAL = normalize(normal);
 }

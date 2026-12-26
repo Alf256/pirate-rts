@@ -49,6 +49,10 @@ func show_view(view: PlayerView) -> void:
 		_nodes[port.id].show_capture(port.capturer_id, port.capture_time_left)
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_stockpile(port)
+			_nodes[port.id].show_traveller(view.players[port.owner_id].quests.any(
+				func(quest: Quest) -> bool:
+					return quest.port_id == port.id and not quest.is_accepted
+			))
 			var porters: Porters = view.porters_for(port, Building.SHIPYARD)
 			_show_construction(
 				_nodes[port.id], port, porters != null and porters.is_supplying()
@@ -75,7 +79,9 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 	for index: int in range(node.building_count(), port.buildings.size()):
 		var building: int = port.buildings[index]
 		var place: Vector2 = port.building_places[index]
-		node.add_building(building, place, building_yaw(_map, port.position, building, place))
+		node.add_building(building, place, building_yaw(
+			_map, port.position, building, place, port.building_turns[index]
+		))
 		ground_taken.emit(place, balance.building_radius)
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
@@ -87,7 +93,7 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 	for unit: Settlers in settlers:
 		if unit.building != Building.NONE and not node.has_worksite(unit.id):
 			node.add_worksite(unit.id, unit.building, unit.building_place, building_yaw(
-				_map, port.position, unit.building, unit.building_place
+				_map, port.position, unit.building, unit.building_place, unit.building_turn
 			))
 			ground_taken.emit(unit.building_place, balance.building_radius)
 		elif unit.building == Building.NONE:
@@ -108,12 +114,15 @@ func _show_construction(node: PortNode, port: Port, is_awaited: bool) -> void:
 
 
 ## Orientation d'un bâtiment : celle de son port, sauf un chantier naval, tourné vers l'eau
-## la plus proche, et une caserne, tournée vers le joueur.
-static func building_yaw(map: SeaMap, port: Vector2, building: int, place: Vector2) -> float:
+## la plus proche, et une caserne, tournée vers le joueur. Puis les crans du joueur.
+static func building_yaw(
+	map: SeaMap, port: Vector2, building: int, place: Vector2, turn: int = 0
+) -> float:
+	var added: float = turn * Building.TURN_ANGLE
 	if Building.is_barracks(building):
-		return BARRACKS_YAW
+		return BARRACKS_YAW + added
 	var direction: Vector2 = map.seaward(place if building == Building.SHIPYARD else port)
-	return MapSpace.to_yaw(direction.angle())
+	return MapSpace.to_yaw(direction.angle()) + added
 
 
 ## 0 : aucun port sélectionné.

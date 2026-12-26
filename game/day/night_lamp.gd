@@ -17,6 +17,9 @@ const SHIP_PLACE: Vector3 = Vector3(2.4, 1.9, 2.4)
 const CARRIED_ENERGY: float = 3.5
 const CARRIED_REACH: float = 5.5
 const CARRIED_PLACE: Vector3 = Vector3(0.7, 1.5, 0.7)
+## Lanterne plantée au bord d'une route : elle n'éclaire que la chaussée autour d'elle.
+const POST_ENERGY: float = 4.0
+const POST_REACH: float = 5.5
 
 ## Lampes des ports et de leurs bâtiments, qui se partagent la lumière.
 const TOWN: StringName = &"town_lamps"
@@ -38,6 +41,11 @@ static func sail(model: Node3D) -> void:
 
 static func carry(group: Node3D) -> void:
 	_light(group, CARRIED_ENERGY, CARRIED_REACH, CARRIED_PLACE)
+
+
+## `flame` : place de la flamme par rapport au pied de la lanterne.
+static func post(lantern: Node3D, flame: Vector3) -> void:
+	_light(lantern, POST_ENERGY, POST_REACH, flame)
 
 
 static func _light(

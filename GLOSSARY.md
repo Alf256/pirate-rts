@@ -47,6 +47,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
+| Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), comptoir commercial (`TRADING_POST`) ou caserne, ajouté à un port par ses colons |
 | Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, phare des naufrageurs (`WRECKERS_LIGHT`) pirate |
 | Valeur de l'or | `gold_worth` | Ressources manquantes que remplace 1 or dans un prix, grâce à l'hôtel des monnaies |
@@ -60,7 +61,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Pont | `ShipDeck` | Points d'un navire où ses marins marchent, et leurs postes |
 | Service | `ShipCrew.Duty` | Ce qui occupe tout l'équipage : mer, repos, tempête ou combat |
 | Équipage reposé | `crew_rest` | Navire réparé dans un port qui a une taverne : il aborde plus vite jusqu'à sa prochaine prise |
-| Route | `Port.roads`, `RoadSystem`, `RoadGround` | Chemin de terre du dépôt (entrepôt ou port) à un bâtiment qui consomme des ressources |
+| Route | `Port.roads`, `RoadSystem`, `RoadGround` | Chemin du dépôt (entrepôt ou port) à un bâtiment qui consomme des ressources |
+| Réseau de routes | `RoadNetwork`, `RoadMesh` | Les routes d'un port réunies en une seule chaussée : tronçons (`branches`), croisements et petites places (`squares`) |
+| Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |
 | Porteurs | `Porters` | Deux personnes par route, qui apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue ; ce ne sont pas des colons |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
@@ -76,6 +79,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
 | Baleine | `Whale` | Animal du large qu'un baleinier chasse (`WhalingSystem`) ; harponnée, elle fuit son chasseur (`hunter_id`) jusqu'à être prise ou lâchée |
+| Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`). `WhaleLook` dit ce qui les distingue à l'écran |
+| Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur |
+| Carcasse | `Carcass` | Baleine prise, amarrée le long du baleinier pendant qu'on la dépèce |
 | Contrebande | `OilUnloadingSystem` | Vente immédiate de l'huile de baleine déchargée dans un port pirate |
 | Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |
 | Paysage | `Landscape` | Palmeraie (`PALMS`), forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
@@ -105,7 +111,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Tir long | `LongShot` | Attaque chargée puis visée par le joueur ; ses boulets volent et peuvent être esquivés |
 | Charge | `long_charge` | Temps passé à préparer un tir long ; il fixe sa portée |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
-| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires, les colons et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète |
+| Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires, les colons et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate |
@@ -121,6 +127,10 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois : militaire (`MILITARY`), navale (`NAVAL`) ou économique (`ECONOMIC`) |
 | Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. À ne pas confondre avec la capacité d'un navire |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
+| Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
+| Quête | `Quest`, `QuestSystem` | But proposé à un joueur contre une récompense ; lui seul la connaît |
+| Sorte de quête | `QuestKind` | Entrée de la liste des quêtes : origine (`Origin`), camps, but (`Goal`) et récompense |
+| Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
 | Étage | `Skill.STAGES` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
 | Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie, sans effet sur les règles |
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
@@ -130,7 +140,8 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Groupe du menu | `PortActions.Group` | Bâtir, exploiter ou améliorer : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
-| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
+| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons à l'encre sur un parchemin, avec un dessin qui bouge (`TitleScene`) |
+| Table du capitaine | `CaptainDesk` | Décor de l'écran de lancement et du salon : le parchemin, la bougie qui l'éclaire et ce qui traîne autour |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |
 | Exploration | `Exploration` | Ce qu'un joueur a déjà vu de la carte, dessiné à l'encre une fois hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |

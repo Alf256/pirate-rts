@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { surface, tube } from './tailor.js';
+import { surface, tube } from './tubes.js';
 
 /** Armes des soldats, en mètres pour un homme d'un mètre. */
 
@@ -91,13 +91,4 @@ export function grenade(b) {
   b.cylinder('bronze', [0.011, 0.014, 0.022, 7], 0.01, 0.04, 0);
   b.add('rope', tube([[0.01, 0.045, 0, 0.004], [0.02, 0.068, 0.004, 0.004], [0.036, 0.078, 0.01, 0.004]], 4));
   b.add('glow', new THREE.IcosahedronGeometry(0.013, 0), 0.039, 0.081, 0.011);
-}
-
-/** Pistolet passé à la ceinture, canon vers -Y. */
-export function pistol(b) {
-  b.add('planks', tube([[0.028, 0.055, 0, 0.012, 0.014], [0.006, 0.045, 0, 0.009, 0.011], [0, 0.01, 0, 0.009, 0.011], [0, -0.07, 0, 0.007, 0.008]], 6));
-  b.add('gold', new THREE.IcosahedronGeometry(0.014, 1), 0.033, 0.058, 0);
-  b.cylinder('iron', [0.0085, 0.007, 0.14, 6], -0.007, -0.04, 0);
-  b.box('steel', [0.008, 0.035, 0.006], -0.003, 0.01, 0.011);
-  b.beam('steel', [-0.012, 0.024, 0.012], [-0.028, 0.03, 0.012], 0.006);
 }

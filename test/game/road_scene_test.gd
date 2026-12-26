@@ -28,12 +28,12 @@ func before_test() -> void:
 func test_the_road_and_its_porters_appear_then_go_with_the_building() -> void:
 	var roads: RoadDisplay = _scene.get_node("RoadDisplay")
 	_show()
-	assert_int(roads.road_count(_port.id)).is_equal(0)
+	assert_object(roads.surface_of(_port.id)).is_null()
 	_port.add_building(Building.DISTILLERY, PLACE)
 	_port.stockpile = {Goods.FOOD: 2}
 	_simulation.advance(3.0)
 	_show()
-	assert_int(roads.road_count(_port.id)).is_equal(1)
+	assert_object(roads.surface_of(_port.id)).is_not_null()
 	var porters: Porters = _state.porters.values()[0]
 	var node: SettlersNode = roads.porters_node(porters.id)
 	assert_int(node.standing_count()).is_equal(Porters.COUNT)
@@ -46,18 +46,48 @@ func test_the_road_and_its_porters_appear_then_go_with_the_building() -> void:
 	_port.remove_building(0)
 	_simulation.advance(0.1)
 	_show()
-	assert_int(roads.road_count(_port.id)).is_equal(0)
+	assert_object(roads.surface_of(_port.id)).is_null()
 	assert_object(roads.porters_node(porters.id)).is_null()
 
 
-func test_the_ribbon_follows_the_road_on_the_ground() -> void:
+func test_the_surface_follows_the_road_on_the_ground() -> void:
 	var road: PackedVector2Array = [Vector2.ZERO, Vector2(10, 0), Vector2(10, 8)]
-	var ribbon: MeshInstance3D = auto_free(
-		RoadMesh.build(road, func(point: Vector2) -> float: return point.x)
-	)
-	var box: AABB = ribbon.get_aabb()
-	assert_float(box.end.y).is_between(10.0, 10.0 + RoadMesh.HALF_WIDTH)
-	assert_float(box.size.z).is_between(8.0, 8.0 + RoadMesh.HALF_WIDTH * 2.0)
+	var surface: MeshInstance3D = auto_free(RoadMesh.build(
+		RoadNetwork.new([road]), func(point: Vector2) -> float: return point.x, Faction.FRENCH
+	))
+	var box: AABB = surface.get_aabb()
+	assert_float(box.end.y).is_between(10.0, 10.0 + RoadNetwork.SQUARE * 2.0)
+	assert_float(box.size.z).is_between(8.0, 8.0 + RoadNetwork.SQUARE * 3.0)
+
+
+func test_two_roads_that_share_their_start_meet_without_a_seam() -> void:
+	var trunk: PackedVector2Array = [Vector2.ZERO, Vector2(20, 0)]
+	var branch: PackedVector2Array = [Vector2.ZERO, Vector2(8, 0), Vector2(11, 1), Vector2(16, 9)]
+	var network := RoadNetwork.new([trunk, branch])
+	assert_int(network.branches.size()).is_equal(2)
+	assert_vector(network.branches[1][0]).is_equal(Vector2(8, 0))
+	# Tout le croisement est pavé, et le reste garde la largeur d'une seule route.
+	for point: Vector2 in [Vector2(8, 0), Vector2(10, 0.5), Vector2(11, 0.5)]:
+		assert_float(network.edge_at(point)).is_less(-0.2)
+	assert_float(network.edge_at(Vector2(4, RoadNetwork.HALF_WIDTH + 0.1))).is_greater(0.0)
+
+
+func test_each_faction_has_its_own_paving_and_lanterns() -> void:
+	var road: PackedVector2Array = [Vector2.ZERO, Vector2(30, 0)]
+	var network := RoadNetwork.new([road])
+	var flat: Callable = func(_point: Vector2) -> float: return 1.0
+	var pavings: Array = []
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var surface: MeshInstance3D = auto_free(RoadMesh.build(network, flat, faction))
+		pavings.append((surface.material_override as ShaderMaterial).get_shader_parameter(&"paving"))
+		var side: Roadside = auto_free(Roadside.new())
+		side.dress(network, flat, [Vector3(30, 0, 2.5)], faction)
+		assert_int(side.lamp_count()).is_greater(1)
+		for piece: Node in side.get_children():
+			if piece is MeshInstance3D:
+				var place: Vector2 = MapSpace.to_map((piece as Node3D).position)
+				assert_float(network.edge_at(place)).is_greater(0.0)
+	assert_array(pavings).contains_exactly([0, 1, 2])
 
 
 func test_the_menus_say_that_the_porters_are_on_their_way() -> void:

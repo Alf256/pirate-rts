@@ -19,7 +19,7 @@ class Tier:
 
 
 ## Dernier niveau d'un port et de ses bâtiments.
-const MAX_LEVEL: int = 3
+const MAX_LEVEL: int = 5
 
 ## Partie d'essai : attentes divisées et réserves pleines, pour tester vite.
 const TRIAL_SPEED: float = 3.0
@@ -79,6 +79,35 @@ var skill_bonuses: Dictionary[int, Dictionary] = {
 ## Compétences acquises, par joueur. `Match` les y met toutes ; la vue d'un joueur, les
 ## siennes seulement.
 var skills: Dictionary[int, Array] = {}
+## Camp de chaque joueur, mis par `Match` et par sa vue.
+var factions: Dictionary[int, int] = {}
+
+# Quêtes
+## Attente avant la première quête de la colonie, puis après chacune, à `quest_wait_spread`
+## près.
+var quest_first_wait: float = 120.0
+var quest_wait: float = 240.0
+var quest_wait_spread: float = 30.0  # Repère
+var quests: Array[QuestKind] = [
+	QuestKind.create(
+		&"tavern_feast", [Faction.PIRATE], "Fête à la taverne",
+		"L'équipage a soif, capitaine, et la taverne est à sec. Remplissez les tonneaux :"
+		+ " chacun paiera son écot.",
+		QuestKind.Goal.PRODUCE, 4, 2, 1, {Goods.GOLD: 10}, Goods.RUM
+	),
+	QuestKind.create(
+		&"governor_feast", [Faction.FRENCH], "Fête du gouverneur",
+		"Le gouverneur donne une fête et veut une haie d'honneur. Présentez-lui vos"
+		+ " mousquetaires en rang : il saura s'en souvenir.",
+		QuestKind.Goal.MUSTER, 3, 1, 1, {Goods.GOLD: 10}
+	),
+	QuestKind.create(
+		&"sardine_feast", [Faction.SPANISH], "Fête de la sardine",
+		"Pour la fête de la sardine, tout le port attend une belle prise. Une sardine ?"
+		+ " Non : une baleine !",
+		QuestKind.Goal.WHALE, 1, 1, 1, {Goods.FOOD: 10}
+	),
+]  # Repère
 
 # Jour et nuit
 var day_duration: float = 300.0  # Repère
@@ -188,28 +217,31 @@ var shipyard_shore_range: float = 10.0  # Repère
 var max_houses: int = 2
 
 # Niveaux d'un bâtiment. Chaque liste commence au niveau 1.
-var warehouse_stockpile: Array[int] = [2, 4, 6]  # Repère : places de plus pour chaque ressource
-var shipyard_build_time: Array[float] = [30.0, 22.0, 15.0]  # Repère : remplace `ship_build_time`
-var tower_cannons: Array[int] = [1, 2, 3]  # Repère : canons de plus
-var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2]  # Repère : part de vitesse gagnée par tout le port
+var warehouse_stockpile: Array[int] = [2, 4, 6, 8, 10]  # Repère : places de plus pour chaque ressource
+var shipyard_build_time: Array[float] = [30.0, 22.0, 15.0, 12.0, 10.0]  # Repère : remplace `ship_build_time`
+var tower_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus
+## Part de vitesse gagnée par tout le port.
+var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2, 0.3, 0.4]  # Repère
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
 ## sur l'or, puis à l'abordage par un équipage reposé.
-var fur_house_points: Array[int] = [20, 30, 40]  # Repère
-var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
-var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55]  # Repère
+var fur_house_points: Array[int] = [20, 30, 40, 50, 60]  # Repère
+var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55, 0.7, 0.85]  # Repère
+var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55, 0.7, 0.85]  # Repère
 ## Ressources de moins pour chaque module, puis ressources manquantes que remplace 1 or.
-var royal_arsenal_discount: Array[int] = [1, 2, 3]  # Repère après le niveau 1
-var mint_gold_worth: Array[int] = [2, 3, 4]  # Repère après le niveau 1
+var royal_arsenal_discount: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
+var mint_gold_worth: Array[int] = [2, 3, 4, 5, 6]  # Repère après le niveau 1
+## Les pirates, qui ne vendent pas leur or, s'en servent même sans hôtel des monnaies.
+var pirate_gold_worth: int = 1
 ## Phare des naufrageurs : portée, et part de vitesse perdue par un navire ennemi éclairé.
-var wreckers_light_range: Array[float] = [120.0, 160.0, 200.0]  # Repère après le niveau 1
+var wreckers_light_range: Array[float] = [120.0, 160.0, 200.0, 240.0, 280.0]  # Repère après le niveau 1
 var wreckers_light_slowdown: float = 0.2
 ## Comptoir commercial : or gagné en plus du nombre de cargaisons livrées.
-var trading_post_profit: Array[int] = [1, 2, 3]  # Repère après le niveau 1
+var trading_post_profit: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
 ## Casernes : expérience d'une recrue, vitesse des renforts, puis recrues gratuites que l'on
 ## peut garder.
-var musketeers_hall_experience: Array[int] = [2, 3, 4]  # Repère après le niveau 1
-var presidio_refill_speed: Array[float] = [2.0, 2.5, 3.0]  # Repère après le niveau 1
-var tavern_free_recruits: Array[int] = [1, 2, 3]  # Repère après le niveau 1
+var musketeers_hall_experience: Array[int] = [2, 3, 4, 5, 6]  # Repère après le niveau 1
+var presidio_refill_speed: Array[float] = [2.0, 2.5, 3.0, 3.5, 4.0]  # Repère après le niveau 1
+var tavern_free_recruits: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
 ## Commandes de la métropole : cargaisons demandées, attente avant la suivante, et temps
 ## que le navire marchand passe à quai.
 var commission_smallest: int = 2
@@ -221,18 +253,26 @@ var commission_delay: float = 60.0
 var trader_quay_time: float = 12.0  # Repère
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
 ## niveau du bâtiment.
-var refining_time: Array[float] = [60.0, 45.0, 30.0]  # Repère
+var refining_time: Array[float] = [60.0, 45.0, 30.0, 24.0, 20.0]  # Repère
 var rum_recipe: Dictionary[int, int] = {Goods.FOOD: 2}
 var cloth_recipe: Dictionary[int, int] = {Goods.FURS: 2}
 var gunpowder_recipe: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 1}
 ## Les pirates n'ont pas de fourrures sans voler : ils tissent le chanvre des champs.
 var pirate_cloth_recipe: Dictionary[int, int] = {Goods.FOOD: 2}  # Repère
-## Travail d'une unité de colons pour passer au niveau 2, puis 3.
-var upgrade_time: Array[float] = [60.0, 90.0]  # Repère
-## Prix du niveau 2, puis 3. Chaque prix tient dans le stock d'un port
-## seul, avec ce qu'il a toujours à portée.
+## Travail d'une unité de colons pour passer au niveau 2, puis à chaque suivant.
+var upgrade_time: Array[float] = [60.0, 90.0, 120.0, 150.0]  # Repère
+## Prix du niveau 2, puis 3, que chaque port paie avec ce qu'il a toujours à portée. Les
+## niveaux 4 et 5 demandent aussi ce que fabriquent ses ateliers. Chaque prix tient dans le
+## stock d'un port seul du même niveau.
 var port_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 2, Goods.STONE: 2}, {Goods.WOOD: 3, Goods.STONE: 3, Goods.FOOD: 1},
+	{Goods.WOOD: 4, Goods.STONE: 4, Goods.FOOD: 2, Goods.RUM: 1},
+	{Goods.WOOD: 5, Goods.STONE: 5, Goods.FOOD: 3, Goods.CLOTH: 1},
+]  # Repère
+## Prix des niveaux 4 et 5, le même pour tous les bâtiments.
+var late_upgrade_cost: Array[Dictionary] = [
+	{Goods.WOOD: 5, Goods.STONE: 4, Goods.RUM: 1},
+	{Goods.WOOD: 6, Goods.STONE: 5, Goods.RUM: 1, Goods.CLOTH: 1},
 ]  # Repère
 var warehouse_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.STONE: 1}, {Goods.WOOD: 4, Goods.STONE: 2},
@@ -552,6 +592,9 @@ static func trial() -> Balance:
 	balance.porters_shelter_time /= TRIAL_SPEED
 	balance.commission_delay /= TRIAL_SPEED
 	balance.trader_quay_time /= TRIAL_SPEED
+	balance.quest_first_wait /= TRIAL_SPEED
+	balance.quest_wait /= TRIAL_SPEED
+	balance.quest_wait_spread /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED
@@ -587,6 +630,19 @@ static func level_for(experience: int, thresholds: Array[int]) -> int:
 	for threshold: int in thresholds:
 		level += int(experience >= threshold)
 	return level
+
+
+func quest_kind(id: StringName) -> QuestKind:
+	return quests[quests.find_custom(func(kind: QuestKind) -> bool: return kind.id == id)]
+
+
+func soldiers_highest_level() -> int:
+	return soldiers_level_experience.size() + 1
+
+
+## Ressources manquantes que remplace 1 or dans un prix, sans hôtel des monnaies.
+func gold_worth_of(player_id: int) -> int:
+	return pirate_gold_worth if factions.get(player_id) == Faction.PIRATE else 0
 
 
 ## Ce que les compétences de ce joueur multiplient, ou 1.
@@ -799,6 +855,8 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = barracks_upgrade_cost
 	if building == Building.TRADING_POST or Building.UNIQUE.has(building):
 		costs = unique_upgrade_cost
+	if building != Building.NONE:
+		costs = costs + late_upgrade_cost
 	var cost: Dictionary[int, int] = {}
 	cost.assign(costs[level - 1])
 	return cost

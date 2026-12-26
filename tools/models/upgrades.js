@@ -1,40 +1,15 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
+import { late } from './late_upgrades.js';
 import { GROUND, SCALE } from './ports.js';
 import {
   barrel, cannon, cannonballs, coil, crate, lampPost, lantern, planksPile, pot, rowboat, sacks, shrub,
 } from './props.js';
 import { gable } from './shared.js';
+import { mast, pennant, shed, Y } from './upgrade_parts.js';
 
-/** Détails ajoutés à un bâtiment ou à un port quand il change de niveau, dans le
- *  repère de son modèle. Les mêmes pour toutes les civilisations. */
-const Y = GROUND + 0.02;
-
-/** Fanion au bout d'un mât. */
-function pennant(b, x, y, z, tile, length = 1.1) {
-  const shape = new THREE.BufferGeometry();
-  const [a, c, d] = [[0, 0.28, 0], [0, -0.28, 0], [length, 0, 0.12]];
-  shape.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...c, ...d, ...a, ...d, ...c], 3));
-  shape.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0.5, 0, 1, 1, 0.5, 0, 0], 2));
-  shape.computeVertexNormals();
-  b.add(tile, shape, x, y, z, 0, -Math.PI / 4);
-}
-
-function mast(b, x, y, z, height, tile) {
-  b.cylinder('darkPlanks', [0.05, 0.09, height, 7], x, y + height / 2, z);
-  pennant(b, x, y + height - 0.35, z, tile);
-}
-
-/** Appentis sur poteaux, son toit à deux pans. */
-function shed(b, x, y, z, width, depth, height) {
-  for (const i of [-1, 1]) {
-    for (const k of [-1, 1]) {
-      b.cylinder('darkPlanks', [0.07, 0.08, height + 0.6, 6], x + (i * width) / 2, y + height / 2 - 0.3, z + (k * depth) / 2);
-    }
-  }
-  b.add('greyPlanks', gable(width + 0.4, 0.6, depth + 0.4), x, y + height, z);
-}
-
+/** Détails ajoutés à un bâtiment ou à un port aux niveaux 2 et 3, dans le repère de son
+ *  modèle. Les mêmes pour toutes les civilisations. Niveaux 4 et 5 : `late_upgrades.js`. */
 function warehouseSecond() {
   const b = new Builder();
   b.box('darkPlanks', [4.6, 2.6, 1.9], 0, GROUND - 1.32, -2.85);
@@ -340,7 +315,7 @@ const DETAILS = {
 };
 
 export const upgrades = Object.fromEntries(
-  Object.entries(DETAILS).flatMap(([kind, levels]) => levels.map((draw, i) => [
+  Object.entries(DETAILS).flatMap(([kind, levels]) => [...levels, ...late[kind]].map((draw, i) => [
     `upgrade_${kind}_${i + 2}`, () => draw().build(SCALE),
   ])),
 );

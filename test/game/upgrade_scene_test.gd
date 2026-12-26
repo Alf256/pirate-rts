@@ -45,9 +45,14 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 	actions.show_view(PlayerView.capture(_state, 1))
 	assert_str(tower.tooltip_text).contains("Des colons y travaillent")
 	unit.is_upgrading = false
-	_port.building_levels[0] = 3
+	_port.building_levels[0] = 4
 	actions.show_view(PlayerView.capture(_state, 1))
-	assert_str(tower.tooltip_text).contains("Niveau maximum").contains("3 canons")
+	assert_str(tower.tooltip_text).contains("Tour niv. 5").contains("2:30").contains(
+		"Prix : 6 bois, 5 pierres, 1 rhum, 1 toile"
+	).contains("5 canons de plus").contains("4 canons de plus")
+	_port.building_levels[0] = 5
+	actions.show_view(PlayerView.capture(_state, 1))
+	assert_str(tower.tooltip_text).contains("Niveau maximum").contains("5 canons")
 
 
 func test_of_two_houses_the_one_nobody_works_on_is_offered() -> void:
@@ -69,7 +74,7 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 1.0)
 	for building: int in Building.of_faction(Faction.FRENCH):
 		_port.add_building(building, Vector2.from_angle(building) * 14.0)
-	for level: int in [1, 2, 3]:
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		_port.level = level
 		_port.building_levels.fill(level)
 		for _repeat: int in 2:
