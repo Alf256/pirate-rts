@@ -546,6 +546,12 @@ var attack_distance: float = 20.0  # Repère, distance gardée pendant une attaq
 var boarding_hull_ratio: float = 0.5
 var boarding_time: float = 5.0
 var boarding_range: float = 11.0  # Repère
+## Abordage à la chaloupe : un baleinier envoie ses baleinières à `boat_boarding_range`, et
+## s'arrête à `boat_boarding_halt`, hors de portée d'un abordage. Au-delà de
+## `boat_boarding_reach`, elles ne rattrapent plus leur cible.
+var boat_boarding_range: float = 30.0
+var boat_boarding_halt: float = 20.0  # Repère
+var boat_boarding_reach: float = 40.0
 
 # Europe
 var voyage_time: float = 60.0

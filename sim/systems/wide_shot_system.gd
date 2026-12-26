@@ -76,6 +76,9 @@ func _fire(state: Match, ship: Ship, to_larboard: bool, is_alone: bool = false) 
 		"range": state.balance.wide_shot_range,
 		"arc": state.balance.wide_shot_arc_of(ship),
 	}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
+	# Seul un tir que le joueur a choisi vise les baleinières.
+	if not is_alone:
+		BoardingSystem.repel_boats(state, ship, to_larboard)
 	var damage: float = state.balance.wide_shot_damage * state.balance.factor_of(ship, &"shot_damage")
 	for target: Ship in (_foes if is_alone else _targets).call(state, ship, to_larboard):
 		target.take_shot(state.balance, damage, ship.id)
