@@ -220,7 +220,13 @@ func _recruit(player_id: int) -> String:
 
 func _add_unit(player_id: int) -> Soldiers:
 	_port(player_id).stockpile = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}
+	var count: int = _state.soldiers.size()
 	assert_str(_recruit(player_id)).is_empty()
+	# Une fois sa route tracée, la caserne attend ce que les porteurs lui apportent.
+	for _second: int in int(LONGEST_WALK):
+		if _state.soldiers.size() > count:
+			break
+		_simulation.advance(1.0)
 	return _state.soldiers.values().back()
 
 
