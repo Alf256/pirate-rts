@@ -11,6 +11,7 @@ var _ground: Callable
 ## Par port : sa chaussée, les routes qu'elle montre et le camp qui l'a pavée.
 var _surfaces: Dictionary[int, Node3D] = {}
 var _roads: Dictionary[int, Array] = {}
+var _networks: Dictionary[int, RoadNetwork] = {}
 var _pavers: Dictionary[int, int] = {}
 var _carts: Dictionary[int, CartNode] = {}
 
@@ -63,17 +64,19 @@ func _lay(port: Port, view: PlayerView) -> void:
 	if _surfaces.has(port.id):
 		_surfaces[port.id].queue_free()
 		_surfaces.erase(port.id)
+		_networks.erase(port.id)
 	_roads[port.id] = port.roads
 	_pavers[port.id] = port.owner_id
 	if port.roads.is_empty():
 		return
 	var faction: int = view.players[port.owner_id].faction
-	var network := RoadNetwork.new(port.roads)
-	var surface: Node3D = RoadMesh.build(network, _ground, faction)
+	var network := RoadNetwork.new(port.roads, faction)
+	var surface: Node3D = RoadMesh.build(network, _ground)
 	var side := Roadside.new()
 	surface.add_child(side)
 	side.dress(network, _ground, _walls_of(port, view.balance()), faction)
 	_surfaces[port.id] = surface
+	_networks[port.id] = network
 	add_child(surface)
 	for branch: PackedVector2Array in network.branches:
 		for point: Vector2 in RoadNetwork.spread(branch, CLEARING):
@@ -94,11 +97,19 @@ static func _walls_of(port: Port, balance: Balance) -> PackedVector3Array:
 func _show_cart(cart: Cart, view: PlayerView, is_home: bool) -> void:
 	if not _carts.has(cart.id):
 		var node := CartNode.new()
-		node.setup(_ground)
+		node.setup(height_at)
 		add_child(node)
 		node.set_faction(view.players[cart.owner_id].faction)
 		_carts[cart.id] = node
 	_carts[cart.id].show_state(MapSpace.to_scene(cart.position), cart.carried, is_home)
+
+
+## Hauteur du sol que l'on voit : la chaussée, ou la terre à côté.
+func height_at(point: Vector2) -> float:
+	var height: float = -INF
+	for network: RoadNetwork in _networks.values():
+		height = maxf(height, RoadMesh.tread_at(network, _ground, point))
+	return height if height > -INF else _ground.call(point) as float
 
 
 func cart_node(cart_id: int) -> CartNode:

@@ -64,6 +64,40 @@ static func build(relief: Relief, cells: Rect2i, ground: LevelledGround) -> Arra
 	return built
 
 
+## Hauteur du sol dessiné en ce point : celle du triangle qui le couvre.
+static func height_at(relief: Relief, ground: LevelledGround, point: Vector2) -> float:
+	var origin: Vector2 = relief.area().position
+	var cell := Vector2i(((point - origin) / STEP).floor())
+	var size: Vector2i = relief.grid_size()
+	if not Rect2i(Vector2i.ZERO, size - Vector2i.ONE).has_point(cell):
+		return Relief.SEABED
+	var corner: Vector2 = origin + Vector2(cell) * STEP
+	if ground.touches(Rect2(corner, Vector2.ONE * STEP)):
+		var fine: float = STEP / FINE
+		var square: Vector2 = corner + ((point - corner) / fine).floor() * fine
+		var around: Array[float] = []
+		for index: int in 4:
+			var place: Vector2 = square + Vector2(index % 2, index / 2) * fine
+			around.append(ground.height_at(place, relief.height_at(place)))
+		return triangle_height(around[0], around[1], around[2], around[3], (point - square) / fine)
+	var heights: PackedFloat32Array = relief.heights()
+	var first: int = cell.y * size.x + cell.x
+	return triangle_height(
+		heights[first], heights[first + 1], heights[first + size.x], heights[first + size.x + 1],
+		(point - corner) / STEP
+	)
+
+
+## Hauteur dans un carré coupé en deux triangles, d'après ses quatre coins. `share` : place dans
+## le carré, de 0 à 1.
+static func triangle_height(
+	corner: float, right: float, below: float, across: float, share: Vector2
+) -> float:
+	if share.x + share.y <= 1.0:
+		return corner + (right - corner) * share.x + (below - corner) * share.y
+	return across + (below - across) * (1.0 - share.x) + (right - across) * (1.0 - share.y)
+
+
 ## Un carré que touche un sol aplani, plus finement découpé. Ses bords suivent ceux des
 ## carrés voisins restés entiers.
 static func _add_fine_cell(

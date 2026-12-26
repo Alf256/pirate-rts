@@ -52,11 +52,41 @@ func test_the_road_and_its_porters_appear_then_go_with_the_building() -> void:
 func test_the_surface_follows_the_road_on_the_ground() -> void:
 	var road: PackedVector2Array = [Vector2.ZERO, Vector2(10, 0), Vector2(10, 8)]
 	var surface: MeshInstance3D = auto_free(RoadMesh.build(
-		RoadNetwork.new([road]), func(point: Vector2) -> float: return point.x, Faction.FRENCH
+		RoadNetwork.new([road]), func(point: Vector2) -> float: return point.x
 	))
 	var box: AABB = surface.get_aabb()
 	assert_float(box.end.y).is_between(10.0, 10.0 + RoadNetwork.SQUARE * 2.0)
 	assert_float(box.size.z).is_between(8.0, 8.0 + RoadNetwork.SQUARE * 3.0)
+
+
+## Une charrette roule sur la chaussée dessinée, plus haute que la terre autour.
+func test_carts_know_the_height_of_the_surface() -> void:
+	var road: PackedVector2Array = [Vector2.ZERO, Vector2(20, 0)]
+	var ground: Callable = func(point: Vector2) -> float: return 1.0 + point.x * 0.2
+	var network := RoadNetwork.new([road])
+	var surface: MeshInstance3D = auto_free(RoadMesh.build(network, ground))
+	for point: Vector3 in surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var place: Vector2 = MapSpace.to_map(point) + Vector2.ONE * 0.0001
+		if network.edge_at(place) < 0.0:
+			assert_float(RoadMesh.height_at(network, ground, place)).is_equal_approx(point.y, 0.001)
+			assert_float(point.y).is_greater(ground.call(place) as float)
+	assert_float(RoadMesh.height_at(network, ground, Vector2(10, 4))).is_equal(-INF)
+
+
+## Chez les pirates, une roue se pose sur les planches et ne passe jamais au travers.
+func test_no_plank_rises_above_the_wheels() -> void:
+	var ground: Callable = func(point: Vector2) -> float: return 1.0 + point.x * 0.2
+	var network := RoadNetwork.new([PackedVector2Array([Vector2.ZERO, Vector2(20, 6)])], Faction.PIRATE)
+	var side: Roadside = auto_free(Roadside.new())
+	side.dress(network, ground, [], Faction.PIRATE)
+	var planks: MultiMesh = (side.get_node("plank") as MultiMeshInstance3D).multimesh
+	var top: float = planks.mesh.get_aabb().end.y
+	assert_int(side.places_of[&"plank"].size()).is_greater(10)
+	for place: Transform3D in side.places_of[&"plank"]:
+		for across: float in [-0.4, 0.0, 0.4]:
+			var point: Vector3 = place * Vector3(0.0, top, across)
+			var tread: float = RoadMesh.tread_at(network, ground, MapSpace.to_map(point))
+			assert_float(tread - point.y).is_between(-0.004, 0.02)
 
 
 func test_two_roads_that_share_their_start_meet_without_a_seam() -> void:
@@ -77,7 +107,7 @@ func test_each_faction_has_its_own_paving_and_lanterns() -> void:
 	var flat: Callable = func(_point: Vector2) -> float: return 1.0
 	var pavings: Array = []
 	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
-		var surface: MeshInstance3D = auto_free(RoadMesh.build(network, flat, faction))
+		var surface: MeshInstance3D = auto_free(RoadMesh.build(RoadNetwork.new([road], faction), flat))
 		pavings.append((surface.material_override as ShaderMaterial).get_shader_parameter(&"paving"))
 		var side: Roadside = auto_free(Roadside.new())
 		side.dress(network, flat, [Vector3(30, 0, 2.5)], faction)
@@ -108,9 +138,9 @@ func test_nothing_stands_before_an_entrance() -> void:
 
 func _pieces_of(side: Roadside) -> PackedVector2Array:
 	var places: PackedVector2Array = []
-	for rows: MultiMeshInstance3D in side.find_children("*", "MultiMeshInstance3D", true, false):
-		for index: int in rows.multimesh.instance_count:
-			places.append(MapSpace.to_map(rows.multimesh.get_instance_transform(index).origin))
+	for pieces: Array in side.places_of.values():
+		for place: Transform3D in pieces:
+			places.append(MapSpace.to_map(place.origin))
 	for lamp: MeshInstance3D in side.find_children("lamp_*", "MeshInstance3D", false, false):
 		places.append(MapSpace.to_map(lamp.position))
 	return places
