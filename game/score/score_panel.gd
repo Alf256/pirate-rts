@@ -54,7 +54,7 @@ func _announce_night(before: PlayerView, now: PlayerView) -> void:
 	if was == 0.0 and share > 0.0:
 		show_notice("La nuit tombe : tout le monde voit moins loin")
 	elif was == 1.0 and share < 1.0:
-		show_notice("L'aube se lève : la vue revient")
+		show_notice("L'aurore se lève : la vue revient")
 
 
 func show_event(event: MatchEvent) -> void:
