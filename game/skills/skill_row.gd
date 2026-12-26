@@ -5,7 +5,7 @@ extends Button
 ## Opacité d'une compétence encore verrouillée.
 const LOCKED_ALPHA: float = 0.6
 
-var _skill: int
+var _skill: Skill
 
 @onready var _icon: TextureRect = $Icon
 @onready var _name: Label = $Name
@@ -13,17 +13,17 @@ var _skill: int
 @onready var _mark: SkillMark = $Mark
 
 
-func setup(skill: int, balance: Balance) -> void:
+func setup(skill: Skill) -> void:
 	_skill = skill
-	_icon.texture = SkillArt.ICONS[skill]
-	_name.text = SkillText.NAMES[skill]
-	_effect.text = SkillText.effect(skill, balance)
+	_icon.texture = SkillArt.icon(skill)
+	_name.text = skill.title
+	_effect.text = skill.effect_text()
 
 
 func show_player(player: Player, balance: Balance, is_open: bool) -> void:
 	var refusal: String = SkillSystem.learn_refusal(balance, player, _skill)
 	var state: SkillMark.State = SkillMark.State.AVAILABLE
-	if _skill in player.skills:
+	if _skill.id in player.skills:
 		state = SkillMark.State.LEARNED
 	elif not is_open:
 		state = SkillMark.State.LOCKED
@@ -35,6 +35,6 @@ func show_player(player: Player, balance: Balance, is_open: bool) -> void:
 	for part: CanvasItem in [_icon, _name, _effect]:
 		part.modulate.a = LOCKED_ALPHA if state == SkillMark.State.LOCKED else 1.0
 	_mark.show_state(
-		state, SkillText.price(balance.skill_costs[Skill.stage_of(_skill)]),
-		SkillArt.SEALS[Skill.specialty_of(_skill)]
+		state, SkillText.price(balance.skill_costs[_skill.stage]),
+		SkillArt.SEALS[player.specialty]
 	)

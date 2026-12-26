@@ -1,6 +1,7 @@
 class_name SpecialtyChoice
 extends Control
-## Les trois feuilles du début de partie. Rien ne presse : « Plus tard » les range.
+## Les trois feuilles du début de partie, celles du camp du joueur. Rien ne presse :
+## « Plus tard » les range.
 
 signal order_given(order: Order)
 signal closed
@@ -16,6 +17,11 @@ func _ready() -> void:
 		sheet.signed.connect(func(specialty: int) -> void:
 			order_given.emit(SkillSystem.specialty_order(specialty))
 		)
+
+
+func show_faction(faction: int, balance: Balance) -> void:
+	for index: int in _sheets.size():
+		(_sheets[index] as SpecialtySheet).show_specialty(Skill.SPECIALTIES[faction][index], balance)
 
 
 func _forget() -> void:
