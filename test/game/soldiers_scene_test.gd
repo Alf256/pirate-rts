@@ -149,6 +149,8 @@ func test_hovering_an_enemy_tells_how_many_they_are() -> void:
 	enemy.count = 4
 	_show()
 	var hover: SoldiersHover = _scene._soldiers_hover
+	# Sinon la vue glisse : la souris du système est au bord de l'écran.
+	_camera.set_process(false)
 	await _hover(enemy.position)
 	assert_bool(hover.visible).is_true()
 	assert_str(hover._text.text).is_equal("4 boucaniers  ·  Niv. 2")
@@ -360,8 +362,7 @@ func test_the_weapon_and_level_are_seen_on_the_map() -> void:
 		assert_int(node._figures[0].mesh.get_instance_shader_parameter(&"stance")).is_equal(
 			SoldiersDisplay.STANCES[weapon]
 		)
-		var labels: Array[Node] = node.find_children("*", "Label3D", true, false)
-		assert_str((labels[0] as Label3D).text).contains("Niv. 3")
+		assert_str(SoldiersHover.describe(enemy, _state_view())).contains("Niv. 3")
 
 
 func test_an_attack_out_of_sight_warns_and_space_goes_there() -> void:
