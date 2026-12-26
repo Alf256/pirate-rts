@@ -20,6 +20,9 @@ var port_sites: Dictionary[int, PortSite] = {}
 var settlers: Dictionary[int, Settlers] = {}
 var porters: Dictionary[int, Porters] = {}
 var farm_carts: Dictionary[int, FarmCart] = {}
+var site_carts: Dictionary[int, SiteCart] = {}
+## Travaux en cours dans les ports.
+var worksites: Dictionary[int, Worksite] = {}
 ## Unités de soldats, à terre et en mer.
 var soldiers: Dictionary[int, Soldiers] = {}
 var storms: Dictionary[int, Storm] = {}
@@ -123,12 +126,14 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 
 
 ## Change le port de camp, avec son stock, ses bâtiments et ses exploitations. Les
-## colons de l'ancien camp laissent la place à ceux du nouveau, et leurs chantiers sont
+## colons de l'ancien camp laissent la place à ceux du nouveau, et les chantiers sont
 ## perdus. Un navire en construction est annulé et remboursé, comme une commande de la
 ## métropole en cours.
 func transfer_port(port: Port, new_owner_id: int) -> void:
 	for unit: Settlers in settlers_of(port):
 		settlers.erase(unit.id)
+	for site: Worksite in worksites_of(port):
+		worksites.erase(site.id)
 	if port.is_building():
 		port.build_time_left = 0.0
 		Cost.give_back(ports, port.build_payment)
@@ -201,6 +206,19 @@ func settlers_of(port: Port) -> Array[Settlers]:
 	)
 
 
+## Travaux de ce port, les plus anciens d'abord.
+func worksites_of(port: Port) -> Array[Worksite]:
+	return worksites.values().filter(
+		func(site: Worksite) -> bool: return site.port_id == port.id
+	)
+
+
+func site_carts_of(port: Port) -> Array[SiteCart]:
+	return site_carts.values().filter(
+		func(cart: SiteCart) -> bool: return cart.port_id == port.id
+	)
+
+
 ## Ceux qui servent ce bâtiment du port, ou null.
 func porters_for(port: Port, building: int) -> Porters:
 	for pair: Porters in porters.values():
@@ -209,15 +227,15 @@ func porters_for(port: Port, building: int) -> Porters:
 	return null
 
 
-## Toutes les charrettes : celles des bâtiments, puis celles des exploitations.
+## Toutes les charrettes : celles des bâtiments, des exploitations, puis des chantiers.
 func carts() -> Array[Cart]:
 	var all: Array[Cart] = []
-	all.assign(porters.values() + farm_carts.values())
+	all.assign(porters.values() + farm_carts.values() + site_carts.values())
 	return all
 
 
 func cart(id: int) -> Cart:
-	return porters[id] if porters.has(id) else farm_carts[id]
+	return porters.get(id, farm_carts.get(id, site_carts.get(id)))
 
 
 ## Charrette de l'exploitation bâtie à cette place, ou null.

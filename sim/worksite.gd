@@ -1,0 +1,113 @@
+class_name Worksite
+extends RefCounted
+## Travaux d'un port : un bâtiment, une exploitation, une amélioration, une réparation ou
+## un feu de port. Des charrettes y portent une à une les ressources du prix, déjà payées,
+## et l'ouvrage avance avec ce qui est arrivé. `WorksiteSystem` le fait vivre.
+
+enum Kind { BUILDING, EXPLOITATION, UPGRADE, REPAIR, HARBOUR_LIGHT }
+
+## Absorbe les arrondis du temps de travail.
+const MARGIN: float = 0.001
+
+var id: int
+var owner_id: int
+var port_id: int
+var kind: Kind
+## Place du bâtiment, du gisement ou de la maison d'une exploitation, ou celle du port.
+var place: Vector2
+## Bâtiment à construire, et crans dont le joueur l'a tourné.
+var building: int = Building.NONE
+var turn: int = 0
+## Exploitation à bâtir ou à améliorer, ou NONE.
+var goods: int = Goods.NONE
+## Secondes de travail en tout, et déjà faites. Visibles par ceux qui voient le chantier.
+var work_time: float = 0.0
+var work_done: float = 0.0
+## Vrai tant que des ouvriers y travaillent : faux si une livraison manque.
+var is_working: bool = false
+## Ce que les charrettes doivent apporter, et ce qui est arrivé. Seul le propriétaire les
+## connaît.
+var price: Dictionary[int, int] = {}
+var brought: Dictionary[int, int] = {}
+
+# Reste chez l'hôte :
+## Bout de la route qui y mène.
+var road_end: Vector2
+## Travail déjà compté dans la solidité du bâtiment réparé.
+var repaired: float = 0.0
+
+
+static func create(p_kind: Kind, p_place: Vector2, p_work_time: float) -> Worksite:
+	var site := Worksite.new()
+	site.kind = p_kind
+	site.place = p_place
+	site.road_end = p_place
+	site.work_time = p_work_time
+	return site
+
+
+## Part de l'ouvrage déjà faite, de 0 à 1.
+func progress() -> float:
+	return work_done / work_time if work_time > 0.0 else 1.0
+
+
+func time_left() -> float:
+	return work_time - work_done
+
+
+## Ce qui n'est pas encore arrivé.
+func awaited() -> Dictionary[int, int]:
+	var left: Dictionary[int, int] = {}
+	for wanted: int in price:
+		var count: int = price[wanted] - brought.get(wanted, 0)
+		if count > 0:
+			left[wanted] = count
+	return left
+
+
+func bring(delivered: int) -> void:
+	brought[delivered] = brought.get(delivered, 0) + 1
+
+
+## Les ouvriers vont aussi loin que les livraisons le permettent.
+func work(delta: float) -> void:
+	var total: int = Cost.units(price)
+	var share: float = Cost.units(brought) / float(total) if total > 0 else 1.0
+	var before: float = work_done
+	work_done = minf(work_done + delta, work_time * share)
+	is_working = work_done > before
+
+
+func is_done() -> bool:
+	return time_left() <= MARGIN and awaited().is_empty()
+
+
+## Un adversaire voit l'ouvrage monter, pas ce qu'il attend.
+func to_dict(for_owner: bool) -> Dictionary:
+	var data: Dictionary = {
+		"id": id, "owner_id": owner_id, "port_id": port_id, "kind": kind, "place": place,
+		"building": building, "turn": turn, "goods": goods, "work_time": work_time,
+		"work_done": work_done, "is_working": is_working,
+	}
+	if for_owner:
+		data["price"] = price.duplicate()
+		data["brought"] = brought.duplicate()
+	return data
+
+
+static func from_dict(data: Dictionary) -> Worksite:
+	var site := Worksite.new()
+	site.id = data["id"]
+	site.owner_id = data["owner_id"]
+	site.port_id = data["port_id"]
+	site.kind = data["kind"]
+	site.place = data["place"]
+	site.building = data["building"]
+	site.turn = data["turn"]
+	site.goods = data["goods"]
+	site.work_time = data["work_time"]
+	site.work_done = data["work_done"]
+	site.is_working = data["is_working"]
+	site.price.assign(data.get("price", {}) as Dictionary)
+	site.brought.assign(data.get("brought", {}) as Dictionary)
+	return site
