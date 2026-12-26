@@ -43,7 +43,10 @@ func tick(state: Match, delta: float) -> void:
 
 
 func _can_leave(state: Match, ship: Ship) -> bool:
-	if ship.is_trader or not ship.hold.any(Goods.EXPORTED.has):
+	if (
+		ship.is_trader or Neutral.is_neutral(ship.owner_id)
+		or not ship.hold.any(Goods.EXPORTED.has)
+	):
 		return false
 	return (
 		Faction.is_merchant(state.players[ship.owner_id].faction)
@@ -61,6 +64,7 @@ func _leave(state: Match, ship: Ship) -> void:
 	for goods: int in ship.hold.filter(Goods.EXPORTED.has):
 		points += UniqueBuilding.export_points(state, ship.owner_id, goods)
 		ship.gain_experience(state.balance)
+		QuestSystem.advance(state, ship.owner_id, QuestKind.Goal.EXPORT, goods)
 	state.add_score(ship.owner_id, points)
 	state.emit_event(MatchEvent.create(
 		EXPORTED, {"position": ship.position, "points": points}

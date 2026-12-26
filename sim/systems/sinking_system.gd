@@ -17,7 +17,7 @@ func tick(state: Match, _delta: float) -> void:
 		state.emit_event(MatchEvent.create(SUNK, {
 			"ship_id": ship.id,
 			"owner_id": ship.owner_id,
-			"faction": state.players[ship.owner_id].faction,
+			"faction": state.faction_of(ship.owner_id),
 			"type": ship.type,
 			"ship_class": ship.ship_class,
 			"is_flagship": ship.is_flagship,
@@ -28,6 +28,7 @@ func tick(state: Match, _delta: float) -> void:
 		var winner: Ship = state.ships.get(ship.sunk_by_id)
 		if winner != null:
 			winner.gain_experience(state.balance)
+		ConvoySystem.lose(state, ship, ship.last_foe_id)
 		if ship.is_flagship:
 			FlagshipSystem.become_raft(state, ship)
 		else:

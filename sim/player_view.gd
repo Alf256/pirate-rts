@@ -229,6 +229,11 @@ func balance() -> Balance:
 	return rules
 
 
+## Un navire peut n'avoir aucun joueur : voir `Neutral`.
+func faction_of(owner_id: int) -> int:
+	return Neutral.faction_of(owner_id, players)
+
+
 ## Ceux que le joueur commande : pas un navire marchand.
 func own_ships() -> Array[Ship]:
 	var own: Array[Ship] = []

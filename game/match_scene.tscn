@@ -1,6 +1,7 @@
 [gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://game/lights/light_display.gd" id="light_display"]
+[ext_resource type="PackedScene" path="res://game/quests/sea_route.tscn" id="sea_route"]
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
 [ext_resource type="Script" path="res://game/match_scene.gd" id="1"]
@@ -127,6 +128,8 @@ script = ExtResource("11")
 
 [node name="LightDisplay" type="Node3D" parent="."]
 script = ExtResource("light_display")
+
+[node name="SeaRoute" parent="." instance=ExtResource("sea_route")]
 
 [node name="WakeTrailDisplay" parent="." instance=ExtResource("wake_trails")]
 

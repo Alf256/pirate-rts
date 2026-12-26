@@ -47,8 +47,8 @@ func tick(state: Match, delta: float) -> void:
 		if ship.is_out_of_combat() or not _defends_itself(state, ship):
 			continue
 		for to_larboard: bool in [true, false]:
-			if _is_ready(ship, to_larboard) and not _targets(state, ship, to_larboard).is_empty():
-				_fire(state, ship, to_larboard)
+			if _is_ready(ship, to_larboard) and not _foes(state, ship, to_larboard).is_empty():
+				_fire(state, ship, to_larboard, true)
 
 
 ## Envoyé au combat, ou sans ordre récent. Juste après un ordre, le joueur est aux
@@ -63,7 +63,8 @@ func _is_ready(ship: Ship, to_larboard: bool) -> bool:
 	return (ship.larboard_reload if to_larboard else ship.starboard_reload) <= RELOAD_MARGIN
 
 
-func _fire(state: Match, ship: Ship, to_larboard: bool) -> void:
+## Un tir que le joueur n'a pas demandé (`is_alone`) épargne les navires sans joueur en paix.
+func _fire(state: Match, ship: Ship, to_larboard: bool, is_alone: bool = false) -> void:
 	if to_larboard:
 		ship.larboard_reload = state.balance.wide_shot_reload_time_of(ship)
 	else:
@@ -75,8 +76,9 @@ func _fire(state: Match, ship: Ship, to_larboard: bool) -> void:
 		"range": state.balance.wide_shot_range,
 	}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
 	var damage: float = state.balance.wide_shot_damage * state.balance.factor_of(ship, &"shot_damage")
-	for target: Ship in _targets(state, ship, to_larboard):
+	for target: Ship in (_foes if is_alone else _targets).call(state, ship, to_larboard):
 		target.take_shot(state.balance, damage, ship.id)
+		ConvoySystem.provoke(state, target, ship.owner_id)
 		state.emit_event(MatchEvent.create(HIT, {
 			"ship_id": ship.id,
 			"target_id": target.id,
@@ -94,6 +96,12 @@ func _targets(state: Match, ship: Ship, to_larboard: bool) -> Array[Ship]:
 		if can_be_hit(state, ship.owner_id, other):
 			found.append(other)
 	return found
+
+
+func _foes(state: Match, ship: Ship, to_larboard: bool) -> Array[Ship]:
+	return _targets(state, ship, to_larboard).filter(func(other: Ship) -> bool:
+		return not ConvoySystem.is_spared(state, ship.owner_id, ship, other)
+	)
 
 
 ## Vrai si un tir de ce joueur touche ce navire. Un navire qu'il capture est épargné.

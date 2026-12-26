@@ -50,7 +50,7 @@ func show_view(view: PlayerView) -> void:
 			soldiers.count, view.players[soldiers.owner_id].faction, soldiers.weapon
 		))
 		_nodes[ship.id].show_explorer(ship.has_explorer)
-		var faction: int = view.players[ship.owner_id].faction
+		var faction: int = view.faction_of(ship.owner_id)
 		if _looks.get(ship.id) != [ship.owner_id, ship.is_raft, ship.ship_class]:
 			_looks[ship.id] = [ship.owner_id, ship.is_raft, ship.ship_class]
 			if ship.is_raft:
