@@ -401,13 +401,13 @@ func test_foremen() -> void:
 		var unit: Settlers = _state.settlers_of(port)[0]
 		unit.end_trip()
 		assert_str(_submit(player_id, BuildingSystem.build_order(
-			unit.id, Building.HOUSE, port.position + PLACE
+			unit.id, Building.TOWER, port.position + PLACE
 		))).is_empty()
-	_time_until(func() -> bool: return _port(LEARNED_ID).has_building(Building.HOUSE))
-	assert_bool(_port(OTHER_ID).has_building(Building.HOUSE)).is_false()
+	_time_until(func() -> bool: return _port(LEARNED_ID).has_building(Building.TOWER))
+	assert_bool(_port(OTHER_ID).has_building(Building.TOWER)).is_false()
 	# Autant de chemin pour les deux ; seul le travail est plus court.
 	assert_float(
-		_time_until(func() -> bool: return _port(OTHER_ID).has_building(Building.HOUSE))
+		_time_until(func() -> bool: return _port(OTHER_ID).has_building(Building.TOWER))
 	).is_equal_approx(_balance.building_time * (1.0 - 1.0 / 1.3), 0.5)
 
 
