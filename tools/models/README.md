@@ -93,7 +93,9 @@ Les couleurs, tricornes, chapeaux de paille, fichus, armes, outils et charges so
 | `slipways.js`, `magazines.js` | Outillage du chantier naval et magasin de la poudrière, selon la civilisation |
 | `landmarks.js` | Bâtiments uniques : maison des fourrures française, mission espagnole |
 | `arsenal.js`, `mint.js`, `wreckers_light.js` | Arsenal royal, hôtel des monnaies et phare des naufrageurs. Ce qui y porte `Shell` ou `Tower` monte pendant le chantier |
-| `musketeers_hall.js`, `presidio.js`, `tavern.js` | Là où chaque camp recrute : hôtel des mousquetaires, fort espagnol et taverne des pirates. Ce qui y porte `Shell` ou `Top` monte pendant le chantier |
+| `fort.js` | Fort de chaque civilisation, son chantier et ses niveaux 2 à 5. `GUNS` place un canon par niveau |
+| `racks.js` | Mousquets et piques rangés dans la cour d'un fort |
+| `tavern.js` | Taverne des pirates. Ce qui y porte `Shell` monte pendant le chantier |
 | `counting_house.js` | Comptoir commercial : tour de guet, guichet, coffre et marchandises |
 | `courts.js` | Cour de chaque bâtiment, au ras du sol : `GROUND` est la hauteur de son seuil, `court` un sol aux bords irréguliers, sans bloc dessous |
 | `worksites.js` | Chantier de chaque bâtiment, en couches : fondations, charpente, murs, toit |

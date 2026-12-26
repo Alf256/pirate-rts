@@ -131,12 +131,19 @@ func test_the_fort_stands_behind_the_port() -> void:
 		var plan: PortPlan = _map.port_plan(port)
 		var place: Vector2 = PortExtension.place_of(_map, port, Building.FORT)
 		assert_bool(_map.is_land(place)).override_failure_message("port %s" % port).is_true()
+		assert_float(place.distance_to(port)).is_between(
+			PortPlan.CITADEL_NEAREST - 0.01, PortPlan.CITADEL_FARTHEST + 0.01
+		)
 		assert_bool(plan.is_reserved(place, _balance.building_radius)).is_true()
-		assert_array(Array(_map.forest().near(place, _balance.building_radius))).is_empty()
+		assert_array(Array(_map.forest().near(place, Balance.FORT_RADIUS))).is_empty()
+		# Le même sol plat sous le milieu et sous chaque bastion, au-dessus de la mer.
+		for point: Vector2 in plan.citadel_ground():
+			assert_float(_map.height_at(point)).override_failure_message("port %s" % port).is_greater(0.0)
+			assert_float(plan.level_at(_map, point)).is_equal(_map.height_at(place))
 		var gate: Doorway = Doorway.of_site(_map, Building.FORT, place, 0, _balance)[0]
 		assert_float(gate.outward.dot((port - place).normalized())).is_greater(0.99)
 		for wing: PortWing in plan.wings.values():
 			for wall: Vector3 in wing.walls():
 				assert_float(place.distance_to(Vector2(wall.x, wall.y))).override_failure_message(
 					"port %s, aile %d" % [port, wing.building]
-				).is_greater(wall.z + _balance.building_radius * Doorway.WALL)
+				).is_greater(wall.z + Balance.FORT_RADIUS)

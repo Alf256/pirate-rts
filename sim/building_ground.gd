@@ -41,12 +41,12 @@ static func rejection_for(
 	return ""
 
 
-## Arbres encore debout à cette place.
+## Arbres que ce bâtiment fait tomber à cette place.
 static func trees_on(
-	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], place: Vector2
+	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], building: int, place: Vector2
 ) -> PackedInt32Array:
 	var standing: PackedInt32Array = []
-	for tree: int in map.forest().near(place, balance.building_radius):
+	for tree: int in map.forest().near(place, balance.felling_radius_of(building)):
 		if not felled.has(tree):
 			standing.append(tree)
 	return standing
@@ -70,7 +70,7 @@ static func refusal_of_ground(
 			is_by_the_sea = true
 	if lowest < balance.building_lowest_ground:
 		return "Il faut bâtir sur la terre ferme"
-	if highest - lowest > balance.steepest_ground_for(building):
+	if highest - lowest > balance.building_steepest_ground:
 		return "Le sol est trop en pente"
 	if Building.is_lighthouse(building) and not is_by_the_sea:
 		return "Un phare se bâtit au bord de l'eau"

@@ -7,10 +7,8 @@ import { leaning, levelsOf, roof, STYLES, walls } from './houses.js';
 import { missionShell } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
 import { mintShell } from './mint.js';
-import { musketeersShell } from './musketeers_hall.js';
 import { GROUND, platform } from './courts.js';
 import { SCALE } from './ports.js';
-import { presidioAt, presidioShell, presidioTop } from './presidio.js';
 import { tower } from './towers.js';
 import { footings, layered, places, scaffold, stakes, supplies, wallTop } from './worksite_parts.js';
 import { lightTower } from './wreckers_light.js';
@@ -78,7 +76,6 @@ const SHELLS = {
   mission: { draw: missionShell, cuts: [1.9, 2.6] },
   royal_arsenal: { draw: arsenalShell, cuts: [1.7, 3.1] },
   mint: { draw: mintShell, cuts: [2.05, 3.1] },
-  musketeers_hall: { draw: musketeersShell, cuts: [2.1, 3.75] },
 };
 
 /** Chantier d'un bâtiment dont le corps de logis est une maison. */
@@ -217,24 +214,8 @@ function lightSite(style) {
   });
 }
 
-function presidioSite(style) {
-  return risingSite(style, {
-    deck: DECKS.presidio,
-    at: presidioAt,
-    size: [4.7, 3.9],
-    supply: [0.1, GROUND + 0.02, 0.35, 0],
-    cuts: [0.55, 1.05, 2.3],
-    draw: presidioShell,
-    top: (b, y) => { if (y < 1.4) presidioTop(b, y); },
-    frame: (b) => {
-      b.at(2.35, 0, 0, Math.PI / 2, () => scaffold(b, 3.4, 1.9));
-      b.at(-1.5, 0, -0.45, 0, () => scaffold(b, 1.4, 2.9, { hasLadder: false, reach: 0.45 }));
-    },
-  });
-}
-
 /** Chantiers des bâtiments uniques sans corps de logis. */
-const RISING = { wreckers_light: lightSite, presidio: presidioSite };
+const RISING = { wreckers_light: lightSite };
 const OTHERS = { tower: towerSite, powder_mill: magazineSite };
 
 export const worksites = Object.fromEntries(

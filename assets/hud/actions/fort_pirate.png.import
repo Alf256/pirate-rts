@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2ve7u7incjhh"
-path="res://.godot/imported/musketeers_hall_french.png-2145f3fbd0a265c0ba6273cfd00f592e.ctex"
+uid="uid://lshu1w444ikm"
+path="res://.godot/imported/fort_pirate.png-941b5cd92117b06cbe375515015e0f56.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/actions/musketeers_hall_french.png"
-dest_files=["res://.godot/imported/musketeers_hall_french.png-2145f3fbd0a265c0ba6273cfd00f592e.ctex"]
+source_file="res://assets/hud/actions/fort_pirate.png"
+dest_files=["res://.godot/imported/fort_pirate.png-941b5cd92117b06cbe375515015e0f56.ctex"]
 
 [params]
 

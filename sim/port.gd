@@ -205,6 +205,18 @@ func ship_build_time(balance: Balance) -> float:
 	return balance.ship_build_time_at(owner_id, building_level(Building.SHIPYARD))
 
 
+## Du milieu du bâtiment qui se dresse là à ses murs.
+func radius_at(balance: Balance, place: Vector2) -> float:
+	var index: int = building_at(place)
+	return balance.radius_of(buildings[index] if index >= 0 else Building.NONE)
+
+
+## D'où partent ses boulets : du Fort, dès qu'il en a un.
+func battery() -> Vector2:
+	var fort: int = buildings.find(Building.FORT)
+	return building_places[fort] if fort >= 0 else position
+
+
 func cannons(balance: Balance) -> int:
 	var tower: int = building_level(Building.TOWER)
 	var fort: int = building_level(Building.FORT)
