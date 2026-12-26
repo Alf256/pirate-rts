@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg75h7xfni50k"
-path="res://.godot/imported/gull_0.png-238e69511d59a18c1135b200b4498407.ctex"
+uid="uid://bgcvguxn7jtsn"
+path="res://.godot/imported/parrot_blue_paint.webp-70fb96e6f35cd5671164003aed5f30ed.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "23ee6ca260d7258e8a570069f699b056"
+"md5": "1626a4a70ffb6fe85cf8609ba47b0225"
 }
 
 [deps]
 
-source_file="res://assets/models/gull_0.png"
-dest_files=["res://.godot/imported/gull_0.png-238e69511d59a18c1135b200b4498407.ctex"]
+source_file="res://assets/models/parrot_blue_paint.webp"
+dest_files=["res://.godot/imported/parrot_blue_paint.webp-70fb96e6f35cd5671164003aed5f30ed.ctex"]
 
 [params]
 

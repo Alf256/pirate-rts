@@ -103,7 +103,7 @@ Un rendu un peu réaliste, avec des proportions de dessin animé : bois, tuiles 
 
 ![Bataille navale au coucher du soleil](docs/style/ambiance-bataille.jpg)
 
-Ces images sont des références. Les modèles 3D sont fabriqués pour le jeu, ou viennent de [Poly Haven](https://polyhaven.com), dans le domaine public : navires, forts, pontons, marchandises, falaises, rochers et une partie des plantes. Leur liste et leurs auteurs sont dans [`tools/models/README.md`](tools/models/README.md). Les ressources et leurs exploitations réutilisent deux objets et deux roches du même site : Wicker Basket 01 (Kuutti Siitonen), Wooden Crate 01 (James Ray Cock), Marble Cliff 01 et Marble Cliff 04 (Amal Kumar). Le détail est dans [`assets/v3/models/SOURCES.md`](assets/v3/models/SOURCES.md).
+Ces images sont des références. Les modèles 3D sont fabriqués pour le jeu, ou viennent de [Poly Haven](https://polyhaven.com), dans le domaine public : navires, forts, pontons, marchandises, falaises, rochers et une partie des plantes. Les aras, les blaireaux et les mouettes viennent de Sketchfab (licence CC BY 4.0). Leur liste et leurs auteurs sont dans [`tools/models/README.md`](tools/models/README.md). Les ressources et leurs exploitations réutilisent deux objets et deux roches du même site : Wicker Basket 01 (Kuutti Siitonen), Wooden Crate 01 (James Ray Cock), Marble Cliff 01 et Marble Cliff 04 (Amal Kumar). Le détail est dans [`assets/v3/models/SOURCES.md`](assets/v3/models/SOURCES.md).
 
 Les images du livre de bord et la table de l'écran de lancement sont des rendus faits pour le jeu, avec des modèles libres dont les auteurs sont dans [`assets/skills/SOURCES.md`](assets/skills/SOURCES.md) et [`assets/title/SOURCES.md`](assets/title/SOURCES.md).
 

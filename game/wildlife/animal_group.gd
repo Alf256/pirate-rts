@@ -7,6 +7,8 @@ const SHADER: Shader = preload("res://game/wildlife/animal.gdshader")
 const SURFACE_DETAIL: TextureLayered = preload("res://assets/models/surface_detail.webp")
 ## Grain de peau des animaux marins, au lieu de la fourrure (surface_detail.gdshaderinc).
 const SKIN: float = 8.0
+## Une image plus large est peinte pour l'animal : ce n'est pas une palette.
+const WIDEST_PALETTE: int = 128
 
 var _time: float = 0.0
 var _spray: SeaSpray
@@ -19,7 +21,10 @@ func gather(model: PackedScene, count: int, reach: float, motion: Dictionary[Str
 	var painted: BaseMaterial3D = found.mesh.surface_get_material(0)
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
-	material.set_shader_parameter(&"palette", painted.albedo_texture)
+	var image: Texture2D = painted.albedo_texture
+	var is_painted: bool = image.get_width() > WIDEST_PALETTE
+	material.set_shader_parameter(&"is_painted", is_painted)
+	material.set_shader_parameter(&"paint" if is_painted else &"palette", image)
 	material.set_shader_parameter(&"surface_detail", SURFACE_DETAIL)
 	for parameter: StringName in motion:
 		material.set_shader_parameter(parameter, motion[parameter])

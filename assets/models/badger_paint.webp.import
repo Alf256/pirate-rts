@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b36t1lohp0y6n"
-path="res://.godot/imported/badger_0.png-5b216e42cba126a8af17aa61b97ff905.ctex"
+uid="uid://b0onbxcad01fp"
+path="res://.godot/imported/badger_paint.webp-57e2d027f137385b1ae25f9917276883.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "38ce9960c1a1369fd56bb6238e404bf7"
+"md5": "ead69c21fc53bf2b120ce45d8b1efdc7"
 }
 
 [deps]
 
-source_file="res://assets/models/badger_0.png"
-dest_files=["res://.godot/imported/badger_0.png-5b216e42cba126a8af17aa61b97ff905.ctex"]
+source_file="res://assets/models/badger_paint.webp"
+dest_files=["res://.godot/imported/badger_paint.webp-57e2d027f137385b1ae25f9917276883.ctex"]
 
 [params]
 

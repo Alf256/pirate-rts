@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://boeajk821aw03"
-path="res://.godot/imported/parrot_red_0.png-b740e5afecb633e93c255edc32e5ca2c.ctex"
+uid="uid://1acca4erc4ew"
+path="res://.godot/imported/parrot_green_paint.webp-cdcbc03944e9aa87170ed497c7a09da5.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d37d31bd9aab6ee152c07e3973f492c1"
+"md5": "bd1a1cb4e09a8ae23a649989d96a81c5"
 }
 
 [deps]
 
-source_file="res://assets/models/parrot_red_0.png"
-dest_files=["res://.godot/imported/parrot_red_0.png-b740e5afecb633e93c255edc32e5ca2c.ctex"]
+source_file="res://assets/models/parrot_green_paint.webp"
+dest_files=["res://.godot/imported/parrot_green_paint.webp-cdcbc03944e9aa87170ed497c7a09da5.ctex"]
 
 [params]
 
