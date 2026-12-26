@@ -1,8 +1,8 @@
 class_name RoadGround
 extends RefCounted
 ## Le sol autour d'un port, découpé assez fin pour y tracer des routes. Elles
-## contournent la mer, les pentes, le port et les bâtiments, et préfèrent le plat aux
-## arbres et aux gisements.
+## contournent la mer, les pentes, le port et les bâtiments, préfèrent le plat aux arbres
+## et aux gisements, et suivent une route déjà tracée quand elle va du même côté.
 
 const CELL: float = 1.0
 ## Du port au bord du terrain découpé : au-delà des bâtiments les plus lointains.
@@ -13,10 +13,18 @@ const STEEPEST: float = 0.75
 const CLIMB_COST: float = 8.0
 const TREE_COST: float = 3.0
 const DEPOSIT_COST: float = 6.0
+## Au pied d'une falaise, sous cette hauteur, des rochers encombrent le passage.
+const CLIFF_COST: float = 6.0
+const CLIFF_FOOT: float = 3.5
+## Ce que coûte le sol nu, comparé à une route déjà tracée.
+const OFF_ROAD: float = 1.7
+## Un croisement commence cette distance avant de quitter l'autre route : l'embranchement
+## se détache en courbe.
+const FORK: float = 3.0
 ## Un raccourci ne traverse que du terrain facile.
-const EASY: float = 2.5
+const EASY: float = 2.5 * OFF_ROAD
 ## Chaque tour arrondit les virages.
-const ROUNDING: int = 2
+const ROUNDING: int = 3
 
 var _grid := AStarGrid2D.new()
 var _origin: Vector2
@@ -30,6 +38,7 @@ func _init(map: SeaMap, center: Vector2) -> void:
 	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.update()
+	_grid.fill_weight_scale_region(_grid.region, OFF_ROAD)
 	# La mer d'essai, sans île, n'a pas de relief.
 	if map.islands.is_empty():
 		return
@@ -41,27 +50,83 @@ func _init(map: SeaMap, center: Vector2) -> void:
 
 
 ## Route d'un centre à l'autre, ou rien. Les deux bouts sont traversés, `others` est
-## contourné : x et y, puis le rayon.
-func find_road(from: Vector2, to: Vector2, others: PackedVector3Array) -> PackedVector2Array:
+## contourné : x et y, puis le rayon. `laid` contient les routes déjà tracées depuis ce
+## départ : celle qui va du même côté est suivie jusqu'à un croisement.
+func find_road(
+	from: Vector2, to: Vector2, others: PackedVector3Array, laid: Array[PackedVector2Array] = []
+) -> PackedVector2Array:
 	var closed: Array[Vector2i] = []
 	for other: Vector3 in others:
 		for cell: Vector2i in _cells_around(Vector2(other.x, other.y), other.z):
 			if not _grid.is_point_solid(cell):
 				_grid.set_point_solid(cell)
 				closed.append(cell)
+	var trodden: Dictionary[Vector2i, float] = _tread(laid)
 	var cells: Array[Vector2i] = []
 	if _grid.is_in_boundsv(_cell_at(from)) and _grid.is_in_boundsv(_cell_at(to)):
 		cells = _grid.get_id_path(_cell_at(from), _cell_at(to))
 	var road: PackedVector2Array = []
 	if not cells.is_empty():
+		var last: int = cells.rfind_custom(func(cell: Vector2i) -> bool: return cell in trodden)
 		var points: PackedVector2Array = [from]
-		for cell: Vector2i in cells.slice(1, -1):
+		if last >= 0:
+			road = _fork(laid, _center_of(cells[last]))
+			points = [road[-1]]
+			road = _shortened(road, FORK)
+		for cell: Vector2i in cells.slice(last + 1 if last >= 0 else 1, -1):
 			points.append(_center_of(cell))
 		points.append(to)
-		road = _rounded(_straightened(points))
+		points = _straightened(points)
+		if last >= 0:
+			points.insert(0, road[-1])
+		road = road.slice(0, -1) + _rounded(points)
 	for cell: Vector2i in closed:
 		_grid.set_point_solid(cell, false)
+	for cell: Vector2i in trodden:
+		_grid.set_point_weight_scale(cell, trodden[cell])
 	return road
+
+
+## Rend ces routes plus faciles que le sol nu. Renvoie ce que valaient leurs cases.
+func _tread(laid: Array[PackedVector2Array]) -> Dictionary[Vector2i, float]:
+	var trodden: Dictionary[Vector2i, float] = {}
+	for road: PackedVector2Array in laid:
+		for index: int in range(1, road.size()):
+			var samples: int = ceili(road[index - 1].distance_to(road[index]) / (CELL / 2.0))
+			for sample: int in samples + 1:
+				var cell: Vector2i = _cell_at(
+					road[index - 1].lerp(road[index], sample / maxf(samples, 1.0))
+				)
+				if cell not in trodden and not _grid.is_point_solid(cell):
+					trodden[cell] = _grid.get_point_weight_scale(cell)
+					_grid.set_point_weight_scale(cell, 1.0)
+	return trodden
+
+
+## La route tracée la plus proche de ce point, jusqu'à lui.
+func _fork(laid: Array[PackedVector2Array], point: Vector2) -> PackedVector2Array:
+	var best: PackedVector2Array = []
+	var nearest: float = INF
+	for road: PackedVector2Array in laid:
+		for index: int in range(1, road.size()):
+			var foot: Vector2 = Geometry2D.get_closest_point_to_segment(
+				point, road[index - 1], road[index]
+			)
+			if foot.distance_to(point) < nearest - 0.01:
+				nearest = foot.distance_to(point)
+				best = road.slice(0, index)
+				best.append(foot)
+	return best
+
+
+## La même route, plus courte de cette longueur, sans perdre son premier tronçon.
+static func _shortened(road: PackedVector2Array, length: float) -> PackedVector2Array:
+	var points: PackedVector2Array = road.duplicate()
+	while points.size() > 2 and points[-1].distance_to(points[-2]) <= length:
+		length -= points[-1].distance_to(points[-2])
+		points.remove_at(points.size() - 1)
+	points[-1] = points[-1].move_toward(points[-2], minf(length, points[-1].distance_to(points[-2]) * 0.5))
+	return points
 
 
 func _survey(map: SeaMap, side: int) -> void:
@@ -85,12 +150,15 @@ func _survey(map: SeaMap, side: int) -> void:
 			if lowest < LandNavigation.LOWEST_GROUND or climb > STEEPEST:
 				_grid.set_point_solid(cell)
 			else:
-				_grid.set_point_weight_scale(cell, 1.0 + climb * CLIMB_COST)
+				var cost: float = climb * CLIMB_COST
+				if lowest < CLIFF_FOOT:
+					cost += Landscape.cliff(_center_of(cell)) * CLIFF_COST
+				_grid.set_point_weight_scale(cell, (1.0 + cost) * OFF_ROAD)
 
 
 func _weigh(center: Vector2, radius: float, cost: float) -> void:
 	for cell: Vector2i in _cells_around(center, radius):
-		_grid.set_point_weight_scale(cell, maxf(_grid.get_point_weight_scale(cell), 1.0 + cost))
+		_grid.set_point_weight_scale(cell, maxf(_grid.get_point_weight_scale(cell), (1.0 + cost) * OFF_ROAD))
 
 
 func _cells_around(center: Vector2, radius: float) -> Array[Vector2i]:

@@ -86,7 +86,7 @@ func _trace(state: Match, port: Port) -> void:
 	for porters: Porters in state.porters.values():
 		if porters.port_id != port.id:
 			continue
-		porters.road = _road_to(state, port, porters.place)
+		porters.road = _road_to(state, port, porters.place, port.roads)
 		if porters.road.is_empty():
 			porters.is_delivered = not porters.cargo.is_empty()
 			porters.step = Porters.Step.HOME
@@ -95,7 +95,10 @@ func _trace(state: Match, port: Port) -> void:
 			port.roads.append(porters.road)
 
 
-func _road_to(state: Match, port: Port, place: Vector2) -> PackedVector2Array:
+## `laid` : les routes déjà tracées dans ce port, que celle-ci suit quand elle peut.
+func _road_to(
+	state: Match, port: Port, place: Vector2, laid: Array[PackedVector2Array]
+) -> PackedVector2Array:
 	var balance: Balance = state.balance
 	if not _grounds.has(port.id):
 		_grounds[port.id] = RoadGround.new(state.map, port.position)
@@ -113,21 +116,26 @@ func _road_to(state: Match, port: Port, place: Vector2) -> PackedVector2Array:
 		elif not port.building_places[index].is_equal_approx(place):
 			others.append(wall)
 	var road: PackedVector2Array = _grounds[port.id].find_road(
-		Vector2(depot.x, depot.y), place, others
+		Vector2(depot.x, depot.y), place, others, laid
 	)
-	road = _outside(road, depot.z)
+	road = _outside(road, Vector2(depot.x, depot.y), depot.z)
 	road.reverse()
-	road = _outside(road, balance.building_radius * WALL)
+	road = _outside(road, place, balance.building_radius * WALL)
 	road.reverse()
 	return road
 
 
-## Retire ce qui se trouve dans le mur du premier bout.
-static func _outside(road: PackedVector2Array, radius: float) -> PackedVector2Array:
+## Retire ce que le mur du premier bout recouvre.
+static func _outside(
+	road: PackedVector2Array, center: Vector2, radius: float
+) -> PackedVector2Array:
+	# Une route qui en suit une autre commence déjà au pied du mur.
+	if not road.is_empty() and road[0].distance_to(center) > radius - 0.01:
+		return road
 	for index: int in range(1, road.size()):
-		if road[index].distance_to(road[0]) > radius:
-			var inside: float = road[index - 1].distance_to(road[0])
-			var share: float = (radius - inside) / (road[index].distance_to(road[0]) - inside)
+		if road[index].distance_to(center) > radius:
+			var inside: float = road[index - 1].distance_to(center)
+			var share: float = (radius - inside) / (road[index].distance_to(center) - inside)
 			var kept: PackedVector2Array = [road[index - 1].lerp(road[index], share)]
 			kept.append_array(road.slice(index))
 			return kept

@@ -1,16 +1,22 @@
 shader_type spatial;
 render_mode depth_draw_never;
-// Terre battue posée sur le sol de l'île, avec la même image que lui : deux ornières,
-// des bords mangés par l'herbe. UV.x va d'un bord à l'autre, de -1 à 1.
+// Chaussée d'un port : pavés, dalles ou terre battue selon le camp, puis un bas-côté de
+// terre tassée mangé par l'herbe. UV.x est la distance au bord, négative sur la chaussée.
 
-const int EARTH = 5;
-// Comme island.gdshader.
-const float TILE = 12.0;
+const int COBBLES = 0;
+const int SLABS = 1;
+const int EARTH = 2;
+// Unités de carte couvertes par une image de chaque revêtement.
+const float TILES[] = { 2.6, 3.0, 5.0 };
 // Vers la caméra : le sol affiché ne perce pas la route.
 const float LIFT = 0.35;
+// Le revêtement s'arrête sous la bordure.
+const float KERB = 0.1;
 
+uniform int paving = 0;
 uniform sampler2D noise : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2DArray grounds : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray pavings : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+// Rouge et vert : relief. Bleu : rugosité.
 uniform sampler2DArray surfaces : filter_linear_mipmap_anisotropic, repeat_enable;
 
 varying vec3 ground;
@@ -21,19 +27,33 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 place = ground.xz / TILE;
+	float edge = UV.x;
 	float broad = texture(noise, ground.xz * 0.043).r;
 	float fine = texture(noise, ground.xz * 0.19).g;
-	vec3 surface = texture(surfaces, vec3(place * 1.7, float(EARTH))).rgb;
-	vec3 color = texture(grounds, vec3(place * 1.7, float(EARTH))).rgb;
-	float across = abs(UV.x);
-	float rut = smoothstep(0.2, 0.0, abs(across - 0.38 - (broad - 0.5) * 0.12));
-	color *= mix(vec3(1.5, 1.42, 1.3), vec3(1.0, 0.92, 0.84), rut * 0.85);
-	color *= mix(0.86, 1.14, fine);
-	ALBEDO = color;
-	ROUGHNESS = clamp(surface.g, 0.6, 1.0);
-	SPECULAR = 0.2;
-	// Les cailloux du bord gardent des contours nets, l'herbe grignote le reste.
-	float edge = across + (broad - 0.5) * 0.7 + (fine - 0.5) * 0.35;
-	ALPHA = (1.0 - smoothstep(0.62, 0.86, edge)) * 0.95;
+	vec3 place = vec3(ground.xz / TILES[paving], float(paving));
+	vec3 earth_place = vec3(ground.xz / TILES[EARTH], float(EARTH));
+	vec3 earth = texture(pavings, earth_place).rgb * mix(0.8, 1.2, fine);
+	vec3 color = texture(pavings, place).rgb;
+	vec3 surface = texture(surfaces, place).rgb;
+	float worn = (broad - 0.5) * 0.5 + (fine - 0.5) * 0.35;
+	float paved;
+	if (paving == EARTH) {
+		// Deux ornières et un bord irrégulier.
+		float rut = smoothstep(0.16, 0.0, abs(edge + 0.42 + worn * 0.15));
+		color *= mix(vec3(1.18, 1.14, 1.08), vec3(0.82, 0.78, 0.74), rut * 0.8);
+		paved = 1.0 - smoothstep(-0.18, 0.12, edge + worn * 0.7);
+	} else {
+		// La terre remonte dans les joints près du bord.
+		float dust = smoothstep(-0.45, 0.0, edge + worn * 0.5);
+		color = mix(color, color * earth * 2.2, dust * 0.55);
+		color *= mix(0.88, 1.12, fine);
+		paved = 1.0 - smoothstep(-KERB, -KERB + 0.06, edge);
+	}
+	ALBEDO = mix(earth * vec3(1.1, 1.12, 1.14), color, paved);
+	ROUGHNESS = clamp(mix(0.95, surface.b, paved), 0.55, 1.0);
+	SPECULAR = 0.25;
+	vec2 slope = (surface.rg * 2.0 - 1.0) * vec2(1.0, -1.0) * paved;
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz * 0.9);
+	// L'herbe grignote le bas-côté.
+	ALPHA = mix((1.0 - smoothstep(-0.02, 0.26, edge + worn * 0.7)) * 0.6, 1.0, paved);
 }
