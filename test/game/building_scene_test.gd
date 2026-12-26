@@ -135,7 +135,7 @@ func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:
 	var effects: Dictionary[int, String] = {
 		Building.FUR_HOUSE: "20 points de plus pour chaque fourrure",
 		Building.ROYAL_ARSENAL: "Tout module y coûte 1 ressource de moins",
-		Building.MISSION: "l'or 25 % plus vite",
+		Building.MISSION: "mine d'or de ce port produit 25 % plus vite",
 		Building.MINT: "1 or remplace 2 ressources manquantes",
 		Building.WRECKERS_LIGHT: "moins de 120 unités sont 20 % plus lents",
 	}
