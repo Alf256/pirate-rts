@@ -67,13 +67,12 @@ func test_the_land_cleared_around_what_is_built_stays_clear() -> void:
 
 func test_a_building_site_and_an_exploitation_keep_the_ground_clear() -> void:
 	_fell(GROVE)
-	var builders: Settlers = _state().add_settlers(_port())
-	builders.building = Building.TOWER
-	builders.building_place = GROVE + Vector2(5, 0)
-	builders.building_time_left = INF
+	var site: Worksite = Worksite.create(Worksite.Kind.BUILDING, GROVE + Vector2(5, 0), INF)
+	site.building = Building.TOWER
+	WorksiteSystem.start(_state(), _port(), site, {})
 	_simulation.advance(_balance.tree_regrowth_time * 1.5)
 	assert_dict(_state().growth).is_empty()
-	_state().settlers.clear()
+	_state().worksites.clear()
 	_map.deposits.append(Deposit.create(Goods.STONE, GROVE + Vector2(-9, 0)))
 	_port().opened.append(Goods.STONE)
 	_simulation.advance(_balance.tree_regrowth_time * 1.5)

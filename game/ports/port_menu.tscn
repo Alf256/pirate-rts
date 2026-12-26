@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://game/ports/port_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/ports/port_actions.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/ports/port_panel.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/ports/refining_panel.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/ports/commission_panel.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/worksites/worksites_panel.tscn" id="6"]
 
 [node name="PortMenu" type="Control"]
 visible = false
@@ -42,6 +43,10 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
+
+[node name="WorksitesPanel" parent="Side/SideLines" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="CommissionPanel" parent="Side/SideLines" instance=ExtResource("5")]
 unique_name_in_owner = true

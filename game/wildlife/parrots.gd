@@ -50,6 +50,8 @@ const SIGHT_STEP: float = 4.0
 const SPEED: float = 7.5
 ## Hauteur gardée au-dessus du sol en vol, au-dessus des plus grands arbres.
 const CLEARANCE: float = 9.0
+## Part de la courbe où il a pris toute sa hauteur : 0,2 puis 0,8 du trajet.
+const TAKE_OFF_ARC: float = 0.16
 ## Repos entre deux vols, en secondes, et chance que le vol suivant traverse l'île.
 const SHORTEST_REST: float = 9.0
 const LONGEST_REST: float = 30.0
@@ -290,11 +292,14 @@ func _fly(bird: Bird, center: Vector2, leaves_at: float) -> void:
 ## De combien relever la courbe pour passer au-dessus des arbres et des montagnes.
 func _find_lift(bird: Bird) -> float:
 	var lift: float = 0.0
-	for step: int in range(2, 9):
-		var share: float = step / 10.0
+	for step: int in range(1, 20):
+		var share: float = step / 20.0
+		var arc: float = share * (1.0 - share)
 		var point: Vector3 = bird.from.bezier_interpolate(bird.rise, bird.fall, bird.to, share)
 		var ground: float = _ground.call(Vector2(point.x, point.z))
-		lift = maxf(lift, (ground + CLEARANCE - point.y) / (3.0 * share * (1.0 - share)))
+		# Près d'un arbre, l'ara est encore bas : la marge grandit avec la distance.
+		var margin: float = CLEARANCE * minf(arc / TAKE_OFF_ARC, 1.0)
+		lift = maxf(lift, (ground + margin - point.y) / (3.0 * arc))
 	return lift
 
 

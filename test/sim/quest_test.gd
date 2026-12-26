@@ -311,7 +311,7 @@ func test_pirate_gold_replaces_one_missing_resource() -> void:
 		var port: Port = _port(player_id)
 		port.stockpile = {Goods.WOOD: 1, Goods.GOLD: 5}
 		var refusal: String = _submit(player_id, BuildingSystem.build_order(
-			_state.settlers_of(port)[0].id, Building.SHIPYARD, port.position + PLACE
+			port.id, Building.SHIPYARD, port.position + PLACE
 		))
 		if player_id == PIRATE_ID:
 			assert_str(refusal).is_empty()

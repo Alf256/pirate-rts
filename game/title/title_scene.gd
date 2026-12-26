@@ -27,8 +27,8 @@ const DEEP_WATER: Color = Color(0.0, 0.46, 0.55)
 const CLEAR_WATER: Color = Color(0.05, 0.66, 0.68)
 
 const HOUSES: Array[int] = [
-	Building.TOWER, Building.HOUSE, Building.TAVERN, Building.WAREHOUSE, Building.HOUSE,
-	Building.SHIPYARD,
+	Building.TOWER, Building.DISTILLERY, Building.TAVERN, Building.WAREHOUSE,
+	Building.CLOTH_WORKSHOP, Building.SHIPYARD,
 ]
 
 static var _map: SeaMap

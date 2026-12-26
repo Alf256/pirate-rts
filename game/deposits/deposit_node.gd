@@ -19,6 +19,15 @@ const OPENED_MODELS: Dictionary[int, PackedScene] = {
 	Goods.GOLD: preload("res://assets/v3/models/gold_built.glb"),
 	Goods.FURS: preload("res://assets/v3/models/furs_built.glb"),
 }
+## La clôture d'un champ ou d'un camp entoure aussi la cour de sa maison, selon le côté où
+## elle est : en face de l'ouverture, à gauche ou à droite.
+const FENCES: Dictionary[int, PackedScene] = {
+	2: preload("res://assets/models/farm_fence_back.glb"),
+	1: preload("res://assets/models/farm_fence_left.glb"),
+	3: preload("res://assets/models/farm_fence_right.glb"),
+}
+## Devant une roche, elle n'entoure que la cour.
+const ROCK_FENCE: PackedScene = preload("res://assets/models/farm_fence_rock.glb")
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
@@ -28,7 +37,7 @@ const SINK: float = 0.12
 const WORK_SPOTS: Dictionary[int, Vector2] = {
 	Goods.STONE: Vector2(5.4, 0.6),
 	Goods.GOLD: Vector2(3.4, 1.0),
-	Goods.FURS: Vector2(1.5, 5.5),
+	Goods.FURS: Vector2(0.6, 3.2),
 }
 ## Ils font face à l'ouvrage, un peu de côté pour qu'on voie leur geste. Les
 ## chasseurs visent hors du camp.
@@ -134,13 +143,33 @@ func reaped() -> float:
 	return 0.0 if _harvest == null else _harvest.reaped
 
 
-## Sa maison, à cette place de la carte, dans l'architecture de son propriétaire.
-func show_house(faction: int, level: int, place: Vector2) -> void:
+## Sa maison, au milieu de cette cour, dans l'architecture de son propriétaire. À montrer
+## après `show_turn`.
+func show_house(faction: int, level: int, yard: FarmYard) -> void:
 	if _house == null:
 		_house = FarmhouseNode.new()
 		add_child(_house)
-		_house.global_position = _on_ground(place)
-	_house.show_house(faction, level)
+		_house.global_position = _on_ground(yard.place)
+		_house.stand_in(yard)
+		_enclose(yard)
+	_house.show_house(faction, level, _goods)
+
+
+## Une seule clôture : la maison et l'ouvrage font une même ferme.
+func _enclose(yard: FarmYard) -> void:
+	if _goods in Deposit.IN_THE_ROCK:
+		var fence: Node3D = FactionModels.create(ROCK_FENCE)
+		_body.add_child(fence)
+		fence.top_level = true
+		# Sans l'échelle du gisement.
+		fence.transform = Transform3D(
+			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), _on_ground(yard.place)
+		)
+		return
+	var side: float = angle_difference(
+		-_body.rotation.y, Vector2.DOWN.angle_to(yard.outward)
+	)
+	_body.add_child(FactionModels.create(FENCES[posmod(roundi(side / (PI / 2.0)), 4)]))
 
 
 func house() -> FarmhouseNode:
