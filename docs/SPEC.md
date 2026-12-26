@@ -377,6 +377,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Fort | 3 bois, 3 pierres | Derrière le port, une place forte qui le domine | Un canon de plus, et les soldats des Français et des Espagnols : voir « Fort et taverne » |
 
 - Le port s'étend lui-même : l'entrepôt et le chantier naval sont deux ailes qui prolongent son quai d'un côté, en suivant la forme de la côte. Au bord de l'eau, le quai porte les magasins ou la cale ; derrière lui, une rue puis un deuxième rang de bâtiments vers les terres. Un port neuf n'a aucune aile, et elles grandissent avec les travaux puis avec chaque niveau.
+- Le sol d'une aile est d'un seul tenant, du bord de l'eau au fond des cours, avec une bordure nette et sans pointe. Ses dalles, ou ses planches chez les pirates, ont partout la taille et le sens de celles du port.
 - Deux ports ne se ressemblent pas. Le côté de chaque aile, l'ordre de ses bâtiments, leur écart et la placette au bord de l'eau se déduisent de la place du port : les mêmes chez tous les joueurs, à chaque partie. Le chantier naval prend toujours une place d'où un navire part vers le large, et un navire se construit sur sa rampe dès le début de ses travaux.
 - Rien ne pousse et on ne peut rien bâtir où une aile viendra, ni à la place du Fort, derrière le port.
 - Les routes et les soldats contournent les ailes. On y entre par la grande porte, côté terres, ou par les marches au bout du quai.

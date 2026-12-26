@@ -5,7 +5,7 @@ import { GROUND as FLOOR } from './courts.js';
 import { arcade, house, levelsOf, STYLES } from './houses.js';
 import { shipyardSails, shipyardSpars } from './late_upgrades.js';
 import { wayDecks, wayFrame, wayPiles } from './launchways.js';
-import { bellTower, crane, cupola, GROUND, quay, QUAY, SCALE } from './ports.js';
+import { bellTower, crane, cupola, GROUND, QUAY, SCALE, wharfDeck } from './ports.js';
 import {
   anchor, banner, barrel, cannonballs, cart, coil, crate, flagpole, lampPost, planksPile, pot,
   rowboat, sacks, shrub, stall,
@@ -21,7 +21,8 @@ import { fishRack, netHeap, woodpile } from './yards.js';
  * Ailes du port : l'entrepôt d'un côté du quai, le chantier naval de l'autre. Chaque aile
  * est une suite de tronçons de quai, dans l'axe du port : +X vers la mer, +Z en s'éloignant
  * de lui. Le jeu choisit leur ordre pour chaque port et les pose le long du rivage
- * (`PortWing`) : le sol `quay_*` se courbe avec la côte, les murs `body_*` la suivent.
+ * (`PortWing`) : le tablier `quay_*` se courbe avec la côte, les murs `body_*` la suivent.
+ * Le sol n'est pas ici : le jeu le découpe pour chaque côte (`WingFloor`).
  */
 const TOWARDS_SEA = Math.PI / 2;
 const { back: BACK, front: FRONT, half: HALF } = QUAY;
@@ -50,34 +51,13 @@ const PIECES = {
   },
 };
 const QUAY_BACK = -6.4;
-/** Passage entre deux bâtiments du deuxième rang (`PortWing.ALLEY`). */
-const ALLEY = 1.4;
 
-const edgeOf = ({ faction }) => (faction === 'pirate' ? 'darkPlanks' : 'paleStone');
-
-/** Quai d'un tronçon, par petites longueurs qui se courbent ensemble. */
-function strip(b, style, { length }, isLast) {
+/** Tablier d'un tronçon de quai, par petites longueurs qui se courbent ensemble. */
+function strip(b, style, { length }) {
   const count = Math.round(length / 1.3);
   for (let i = 0; i < count; i++) {
-    b.at(0, 0, ((i + 0.5) / count - 0.5) * length, 0, () => quay(b, style, [QUAY_BACK, FRONT, length / count / 2], { sides: [] }));
+    b.at(0, 0, ((i + 0.5) / count - 0.5) * length, 0, () => wharfDeck(b, style, FRONT, length / count / 2));
   }
-  if (isLast) b.box(edgeOf(style), [FRONT - QUAY_BACK, 0.16, 0.3], (QUAY_BACK + FRONT) / 2, GROUND + 0.03, length / 2 - 0.13);
-}
-
-/** Cour d'un bâtiment du deuxième rang et la rue devant lui, jusqu'au quai. */
-function court(b, style, { length, back }) {
-  const isWooden = style.faction === 'pirate';
-  const [front, whole] = [FRONT + 0.3, length + ALLEY];
-  const count = Math.round(whole / 1.3);
-  const half = whole / count / 2;
-  for (let i = 0; i < count; i++) {
-    b.at(0, 0, ((i + 0.5) / count - 0.5) * whole, 0, () => {
-      b.box(isWooden ? 'darkPlanks' : style.ground, [front - back, 4.6, half * 2], (front + back) / 2, GROUND - 2.34, 0);
-      b.sheet(isWooden ? 'greyPlanks' : 'paving', [[back, GROUND - 0.02, half], [front, GROUND - 0.02, half], [front, GROUND - 0.02, -half], [back, GROUND - 0.02, -half]]);
-      b.box(edgeOf(style), [0.34, 0.16, half * 2], back + 0.13, GROUND + 0.02, 0);
-    });
-  }
-  for (const side of [-1, 1]) b.box(edgeOf(style), [front - back - 0.6, 0.14, 0.26], (back + front) / 2, GROUND + 0.01, side * (whole / 2 - 0.11));
 }
 
 /** Lucarne de levage d'un grenier : sa poutre, son palan et la caisse qui monte. */
@@ -332,17 +312,11 @@ function open() {
 
 /** Ce qu'un tronçon n'a qu'au bord de l'eau. */
 const DOCKS = { warehouse: { twin: twinDock }, shipyard: {} };
-/** Tronçons qui peuvent être au bord de l'eau, puis au deuxième rang. */
-const ROWS = {
-  warehouse: { quay: ['wharf', 'long', 'twin', 'tip'], court: ['long', 'gate', 'twin'] },
-  shipyard: { quay: ['wharf', 'ways', 'tip'], court: ['hall', 'timber'] },
-};
-const GROUNDS = { quay: strip, court };
+/** Tronçons qui peuvent être au bord de l'eau. */
+const BERTHS = { warehouse: ['wharf', 'long', 'twin', 'tip'], shipyard: ['wharf', 'ways', 'tip'] };
 
-/** Le sol de chaque tronçon, aux rangs où il peut être : [nom, dessin]. */
-const groundsOf = (kind, style) => Object.entries(GROUNDS).flatMap(([row, draw]) => (
-  ROWS[kind][row].map((name) => [`${row}_${name}`, (b) => draw(b, style, PIECES[kind][name], name === 'tip')])
-));
+/** Le tablier de chaque tronçon, s'il est au bord de l'eau : [nom, dessin]. */
+const decksOf = (kind, style) => BERTHS[kind].map((name) => [`quay_${name}`, (b) => strip(b, style, PIECES[kind][name])]);
 
 /** Tronçon auquel appartiennent ces murs. */
 const pieceOf = (name) => name.split('_')[0];
@@ -378,7 +352,7 @@ const built = (draw, rank = 0) => {
 
 function wing(kind, style) {
   return assemble(kind, [
-    ...groundsOf(kind, style).map(([name, draw]) => [name, built(draw)]),
+    ...decksOf(kind, style).map(([name, draw]) => [name, built(draw)]),
     ...Object.entries(DOCKS[kind]).map(([name, draw]) => [`dock_${name}`, built((b) => draw(b, style))]),
     ...Object.entries(SHELLS[kind]).map(([name, draw], i) => [`body_${name}`, built((b) => draw(b, style, PIECES[kind][pieceOf(name)]), i)]),
   ]);
@@ -505,7 +479,7 @@ function siteLayers(style, name, draw) {
 
 /** Le quai s'allonge d'abord, un tronçon à chaque stade, puis les murs montent. */
 function site(kind, style) {
-  const parts = groundsOf(kind, style).map(([name, draw]) => [name, layered({ [`1_4_${kind}_${name}`]: draw }, SCALE)]);
+  const parts = decksOf(kind, style).map(([name, draw]) => [name, layered({ [`1_4_${kind}_${name}`]: draw }, SCALE)]);
   for (const name of Object.keys(PIECES[kind])) {
     const draw = SHELLS[kind][name];
     if (!draw) continue;
