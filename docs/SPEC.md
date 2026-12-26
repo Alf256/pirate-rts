@@ -269,7 +269,6 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Chaque arbre de la carte peut tomber, chez tous les joueurs au même moment, puis il repousse. Personne ne l'abat à la main : une scierie coupe ceux qui l'entourent, et un chantier dégage sa place, sans donner de bois.
 - Les rochers, les buissons et l'herbe ne donnent rien.
-- **Bois flotté** : un joueur sans scierie, ni debout ni en chantier, et sans de quoi en payer une, ramasse 1 bois par minute dans son plus ancien port, jusqu'à pouvoir la bâtir. Une scierie détruite ne le laisse donc jamais bloqué.
 
 ### Repousse et gibier
 

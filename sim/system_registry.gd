@@ -19,7 +19,6 @@ static func create_all() -> Array[GameSystem]:
 		# Après les routes, que les charrettes suivent.
 		WorksiteSystem.new(),
 		ExploitationSystem.new(),
-		DriftwoodSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
 		AbilitySystem.new(),
