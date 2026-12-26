@@ -20,8 +20,9 @@ func _ready() -> void:
 
 
 func show_faction(faction: int, balance: Balance) -> void:
-	for index: int in _sheets.size():
-		(_sheets[index] as SpecialtySheet).show_specialty(Skill.SPECIALTIES[faction][index], balance)
+	var own: Array = Skill.SPECIALTIES[faction]
+	for index: int in own.size():
+		(_sheets[index] as SpecialtySheet).show_specialty(own[index], balance)
 
 
 func _forget() -> void:

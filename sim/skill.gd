@@ -12,8 +12,9 @@ enum Specialty {
 }
 
 const STAGE_COUNT: int = 3
-## Les trois spécialités de chaque camp, dans l'ordre des feuilles à signer.
+## Les trois spécialités de chaque camp jouable, dans l'ordre des feuilles à signer.
 const SPECIALTIES: Dictionary[int, Array] = {
+	Faction.ENGLISH: [],
 	Faction.PIRATE: [Specialty.SMUGGLING, Specialty.PIRACY, Specialty.MILITARY],
 	Faction.FRENCH: [
 		Specialty.ROYAL_NAVY, Specialty.PRIVATEERING, Specialty.EAST_INDIA_TREATY,
