@@ -1,6 +1,7 @@
 import {
   addYards, figurehead, gaffSail, gaffTopsail, jib, lateenSail, mast, shrouds, spar,
 } from './rigs.js';
+import { sternGalleries } from './galleries.js';
 import {
   addCasks, addHarpoonGun, addTryworks, addWhaleboats,
 } from './whaling.js';
@@ -169,21 +170,24 @@ export const PLANS = {
     gear: 3,
     lanterns: { stern: null, sides: [-6.6, 5.2] },
   },
-  // Vaisseau de ligne : une frégate à la muraille relevée d'un pont de canons.
+  // Vaisseau de ligne : la coque de la frégate, à la muraille relevée pour trois rangées de
+  // canons, la poupe haute à galeries, des hunes rondes, une latine et des voiles d'étai.
   shipOfTheLine: {
-    stormJib: [[-2.2, 13.4], [-11, 20.6], [-9.6, 12.4]],
+    stormJib: [[19.6, 12.4], [9.9, 26.4], [11.3, 11.4]],
     hold: [1.3, 1.4],
     source: 'ship_pinnace',
     image: 'pinnace',
     paint: 'line',
-    raise: { from: 4, over: 0.45, by: 2.1, sheer: 0.005 },
+    raise: { from: 4, over: 0.45, by: 2.4, sheer: 0.005, poop: [-12.5, -17, 1.3] },
     stretch: [1, 1.14],
     size: [-18.9, 20.9],
     middle: -0.25,
     water: 0.75,
     share: 0.6,
-    rope: 0.014,
-    ropeShare: 0.55,
+    rope: 0.02,
+    ropeShare: 0.5,
+    bowsprit: [12.2, 0.24],
+    full: 1.3,
     yards: {
       main: yard(-1.42, 11.55, 4.65),
       mainTop: yard(-1.28, 18.2, 3.8),
@@ -194,27 +198,47 @@ export const PLANS = {
       mizzen: yard(-11.3, 12.05, 3.85),
       mizzenTop: yard(-11.22, 17.75, 3.3),
       mizzenHigh: yard(-11.4, 21.55, 2.35),
+      sprit: yard(20.1, 12.6, 2),
+      spritTop: yard(20.1, 15.4, 1.5),
     },
-    sails: [['main', 9.2], ['mainTop', 'main'], ['mainHigh', 'mainTop'], ['fore', 9.2], ['foreTop', 'fore'],
-      ['foreHigh', 'foreTop'], ['mizzenTop', 'mizzen'], ['mizzenHigh', 'mizzenTop']],
+    sails: [['main', 9.6], ['mainTop', 'main'], ['mainHigh', 'mainTop'], ['fore', 9.6], ['foreTop', 'fore'],
+      ['foreHigh', 'foreTop'], ['mizzenTop', 'mizzen'], ['mizzenHigh', 'mizzenTop'],
+      ['sprit', 12.4], ['spritTop', 'sprit']],
     marked: ['main', 'mainTop', 'foreTop', 'mizzenTop'],
-    draw(b, faction) {
-      jib(b, faction, [[9.9, 21.2], [20.2, 10.5], [13.2, 9.4]]);
-      jib(b, faction, [[9.8, 17.6], [17.6, 9.2], [11.8, 8.6]]);
-      gaffSail(b, faction, [[-11.7, 13.4], [-17.6, 16.6], [-11.7, 10.6], [-19, 11.2]], 0.24, false);
+    draw(b, faction, rail) {
+      const { sprit, spritTop } = this.yards;
+      mast(b, [19.7, 12, 0], [19.9, 19.2, 0], 0.16);
+      addYards(b, { sprit, spritTop });
+      b.flag(faction, 19.9, 19.2, 0, 2.6, 1.7, Math.PI - 0.5);
+      jib(b, faction, [[9.9, 22], [18.9, 12], [13.4, 10.9]]);
+      // Voiles d'étai entre les mâts, et latine d'artimon.
+      jib(b, faction, [[1.9, 20.6], [8.7, 14.2], [2.6, 13.4]]);
+      jib(b, faction, [[-8.6, 19.4], [-2.6, 14.4], [-8, 13.2]]);
+      lateenSail(b, faction, [[-7.4, 11.6], [-17.4, 20.2], [-18, 12.4]], 0.24);
+      shrouds(b, rail, [-1.6, 3, 0], [-1.6, 27.4, 0], 0.55, [-0.4, -1.3, -2.2, -3.1]);
+      shrouds(b, rail, [9.2, 4, 0], [9.6, 24.4, 0], 0.5, [-0.4, -1.2, -2]);
+      shrouds(b, rail, [-11.2, 6, 0], [-11.4, 24.4, 0], 0.5, [-0.4, -1.1, -1.8]);
+      // Hunes rondes.
+      for (const [x, y] of [[-1.7, 17.5], [9.35, 15], [-11.3, 16.6]]) {
+        b.cylinder('darkPlanks', [1.25, 0.85, 0.8, 14], x, y, 0);
+        b.cylinder('planks', [1.32, 1.32, 0.14, 14], x, y + 0.42, 0);
+      }
+      sternGalleries(b);
+      figurehead(b, [16.6, 7], 1.25);
     },
     heads: { main: [-1.66, 30], fore: [9.5, 22.55], mizzen: [-11.45, 23.35] },
     staff: [-18.75, 14.3],
-    bower: [11.8, 5],
-    guns: [
-      ...[-13.2, -11.1, -9, -6.9, -4.8, -2.7, -0.6, 1.5, 3.6, 5.7, 7.8, 9.9].map((x) => [x, 3.35 + 0.0052 * x * x]),
-      ...[-12.1, -10, -7.9, -5.8, -3.7, -1.6, 2.6, 4.7, 6.8, 8.9, 11].map((x) => [x, 5.4 + 0.0052 * x * x]),
-    ],
+    bower: [11.8, 5.2],
+    // Trois rangées ; celle du haut s'arrête au passavant, où la muraille est ouverte.
+    guns: [[2.5, -12.1, 10], [4, -13.2, 10], [5.55, -12.1, 11]].flatMap(([height, aft, fore]) => (
+      Array.from({ length: Math.floor((fore - aft) / 2.1 + 1.01) }, (_, i) => aft + i * 2.1)
+        .filter((x) => height < 5 || x < -1 || x > 2)
+        .map((x) => [x, height + 0.0055 * x * x]))),
     crew: [[-15, 1.2], [-9.6, 1.6], [-4.6, 1.5], [1.6, 2.4], [2.6, -2.5], [6.8, -1.8], [10.8, 1.5]],
     scale: 0.82,
     helm: [-10.15, 0],
     deckGuns: [-7, 5.6],
-    lanterns: { stern: [-18.4, 11], sides: [-14.6, -6, 8.6] },
+    lanterns: { stern: [-18.7, 14.2], sides: [-14.6, -6, 8.6] },
   },
   // Baleinier : ventru et ras, trois mâts, ses chaloupes pendues aux flancs.
   whaler: {
