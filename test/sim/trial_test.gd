@@ -41,7 +41,8 @@ func test_every_building_can_be_built_at_once_without_cutting_trees() -> void:
 		var port: Port = view.own_ports()[0]
 		var taken: PackedVector2Array = []
 		for building: int in [
-			Building.SHIPYARD, Building.WAREHOUSE, Building.TOWER, Building.HOUSE, Building.HOUSE,
+			Building.SHIPYARD, Building.WAREHOUSE, Building.TOWER, Building.DISTILLERY,
+			Building.CLOTH_WORKSHOP,
 		]:
 			var place: Variant = TestMaps.free_place(
 				_balance, CaribbeanMap.create(), _simulation._state.felled, port.position,
