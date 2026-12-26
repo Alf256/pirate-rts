@@ -94,8 +94,6 @@ func _init(
 	var distances: PackedFloat32Array = _refine(_shore_distances, columns, rows)
 	_raise_ground(distances, noise)
 	_raise_mountains(distances, noise_seed, terraces, plains, quarries)
-	for port: Vector2 in _ports:
-		_level_ground(port, PORT_RADIUS)
 	var rocks: Dictionary[Vector2, Vector2] = {}
 	for quarry: Deposit in quarries:
 		rocks[quarry.position] = quarry.rock
@@ -103,6 +101,9 @@ func _init(
 		_level_ground(terrace, TERRACE_RADIUS, rocks.get(terrace, Vector2.ZERO))
 	for plain: Plain in plains:
 		_level_ground(plain.position, plain.radius)
+	# Les ports en dernier : le terrain voisin ne remonte pas sur leurs extensions.
+	for port: Vector2 in _ports:
+		_level_ground(port, PORT_RADIUS)
 
 
 ## Mer représentée autour de cette carte, calée sur la grille.
