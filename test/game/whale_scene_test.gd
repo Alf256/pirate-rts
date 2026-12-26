@@ -247,6 +247,9 @@ func test_a_sign_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
 	_whale.level = 4
 	display.show_view(_simulation.view_for(1))
 	assert_bool(display.node_for(_whale.id).is_old).is_true()
+	assert_str(display._labels[_whale.id].text).contains("dangereuse")
+	assert_object(display._labels[_whale.id].modulate).is_equal(WhaleDisplay.DANGER_COLOR)
+	assert_bool(display._dangers[_whale.id].visible).is_true()
 	_ship.position = Vector2(220, -_state.balance.ship_vision - 20.0)
 	display.show_view(_simulation.view_for(1))
 	assert_dict(display._labels).is_empty()
