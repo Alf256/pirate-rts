@@ -119,7 +119,7 @@ func level_town(port_id: int, places: PackedVector2Array) -> PackedVector2Array:
 	return changed
 
 
-## Écarte les plantes sur le passage des colons. Les arbres restent.
+## Écarte les plantes. Les arbres restent.
 func clear_ground(center: Vector2, radius: float) -> void:
 	for plants: Vegetation in _forests:
 		plants.clear(center, radius)
@@ -138,14 +138,14 @@ func build_on(center: Vector2, radius: float) -> void:
 
 
 func show_event(event: MatchEvent) -> void:
-	if event.type == WoodcuttingSystem.FELLED:
-		var trees: PackedInt32Array = event.data[WoodcuttingSystem.TREES]
+	if event.type == Woodcutting.FELLED:
+		var trees: PackedInt32Array = event.data[Woodcutting.TREES]
 		for tree: int in trees:
 			felled[tree] = true
 			_remove_tree(tree, trees.size() <= MOST_FALLING)
 	elif event.type == RegrowthSystem.GROWN:
 		var stage: int = event.data[RegrowthSystem.STAGE]
-		for tree: int in event.data[WoodcuttingSystem.TREES] as PackedInt32Array:
+		for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
 			_grow_tree(tree, stage)
 
 

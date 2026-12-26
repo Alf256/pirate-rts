@@ -41,8 +41,8 @@ func test_most_ports_stand_among_palms() -> void:
 	assert_int(lush).is_greater(ports.size() / 2)
 
 
-## Les colons ne nagent pas jusqu'à une autre île.
-func test_settlers_never_swim_to_a_tree() -> void:
+## Une scierie n'a que les arbres de son île.
+func test_the_trees_of_a_port_are_never_across_the_water() -> void:
 	var port: Vector2 = _map.start_ports[0]
 	for tree: int in _forest.reachable(port, Balance.new().harvest_range):
 		for step: int in range(3, 10):

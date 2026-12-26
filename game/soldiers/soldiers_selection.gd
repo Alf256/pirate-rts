@@ -27,7 +27,7 @@ var _view: PlayerView
 var _map: SeaMap
 var _soldiers: SoldiersDisplay
 var _fleet: FleetDisplay
-var _settlers: SettlersDisplay
+var _roads: RoadDisplay
 var _ports: PortDisplay
 ## Un cercle par unité choisie, et un là où elle va.
 var _rings: Dictionary[int, Node3D] = {}
@@ -35,11 +35,11 @@ var _targets: Dictionary[int, RangeRing] = {}
 
 
 func setup(
-	map: SeaMap, soldiers: SoldiersDisplay, fleet: FleetDisplay, settlers: SettlersDisplay,
+	map: SeaMap, soldiers: SoldiersDisplay, fleet: FleetDisplay, roads: RoadDisplay,
 	ports: PortDisplay
 ) -> void:
 	_ports = ports
-	_settlers = settlers
+	_roads = roads
 	_map = map
 	_soldiers = soldiers
 	_fleet = fleet
@@ -223,9 +223,10 @@ func _enemy_under(camera: Camera3D, pointer: Vector2) -> Variant:
 	for unit: Soldiers in _view.soldiers.values():
 		if unit.owner_id != _view.player_id and _soldiers.node_for(unit.id) != null:
 			places[_soldiers.node_for(unit.id)] = unit.position
-	for unit: Settlers in _view.settlers.values():
-		if unit.owner_id != _view.player_id and _settlers.node_for(unit.id).is_outside():
-			places[_settlers.node_for(unit.id)] = unit.position
+	for cart: Cart in _view.carts():
+		if cart.owner_id != _view.player_id and cart.is_outside() and not cart.is_fleeing():
+			for body: Node3D in _roads.cart_node(cart.id).bodies():
+				places[body] = cart.position
 	for ship: Ship in _view.ships.values():
 		if ship.owner_id != _view.player_id and not is_with_ships:
 			places[_fleet.node_for(ship.id)] = ship.position

@@ -22,11 +22,6 @@ func before_test() -> void:
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, 5), Vector2(1000, 5)],
 		_balance.target_score, _map, [FRENCH_PORT, Vector2(1000, 0)]
 	), _balance)
-	# Les colons abattraient aussitôt ce qui repousse.
-	_state().settlers.clear()
-	for port: Port in _state().ports.values():
-		port.settlers_due.resize(9)
-		port.settlers_due.fill(INF)
 
 
 func test_a_tree_grows_back_at_the_same_place_at_the_same_time_for_everyone() -> void:
@@ -104,7 +99,7 @@ func test_a_forest_felled_at_once_grows_back_without_a_slow_step() -> void:
 	state.add_player(FRENCH_ID, Faction.FRENCH)
 	state.add_port(FRENCH_ID, map.start_ports[0])
 	var trees: PackedInt32Array = range(mini(map.forest().size(), 5000))
-	WoodcuttingSystem.fell(state, trees)
+	Woodcutting.fell(state, trees)
 	var system := RegrowthSystem.new()
 	var longest: int = 0
 	var stages: float = _balance.tree_regrowth_time + 3.0 * trees.size() / _balance.tree_regrowth_batch
@@ -139,7 +134,7 @@ func _port() -> Port:
 
 
 func _fell(place: Vector2) -> void:
-	WoodcuttingSystem.fell(_state(), [_tree_at(place)])
+	Woodcutting.fell(_state(), [_tree_at(place)])
 
 
 func _tree_at(place: Vector2) -> int:
@@ -155,6 +150,6 @@ func _grown(player_id: int) -> Array:
 	var grown: Array = []
 	for event: MatchEvent in _simulation.take_events(player_id):
 		if event.type == RegrowthSystem.GROWN:
-			for tree: int in event.data[WoodcuttingSystem.TREES] as PackedInt32Array:
+			for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
 				grown.append([tree, event.data[RegrowthSystem.STAGE]])
 	return grown

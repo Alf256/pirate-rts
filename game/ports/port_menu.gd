@@ -1,7 +1,7 @@
 class_name PortMenu
 extends Control
 ## Menu en cercle autour du port sélectionné : ses constructions et ses améliorations
-## sur le cercle, son niveau et son stock au centre, ses travaux, ses colons, son raffinage
+## sur le cercle, son niveau et son stock au centre, ses charrettes et ses travaux, son raffinage
 ## et les commandes de la métropole à côté.
 ## Il suit le port quand la carte bouge, sans jamais sortir de l'écran.
 
@@ -32,7 +32,6 @@ var _port_id: int = 0
 @onready var _commission: CommissionPanel = %CommissionPanel
 @onready var _wheel: Control = %Wheel
 @onready var _side: PanelContainer = %Side
-@onready var _side_lines: VBoxContainer = %SideLines
 
 
 func _ready() -> void:
@@ -59,16 +58,11 @@ func select(port_id: int) -> void:
 	_panel.select(port_id)
 
 
-## Place les lignes des colons à côté du cercle.
-func host(lines: Control) -> void:
-	lines.reparent(_side_lines, false)
-
-
 func port_id() -> int:
 	return _port_id
 
 
-## `kept_free` : partie de l'écran que les colons ne couvrent pas.
+## `kept_free` : partie de l'écran que ces lignes ne couvrent pas.
 func open(kept_free: Rect2) -> void:
 	_kept_free = kept_free
 	if visible:
@@ -125,7 +119,7 @@ func _place() -> void:
 	var center: Vector2 = port.clamp(free.position + half, free.end - half)
 	_wheel.size = half * 2.0
 	_wheel.position = (center - half).round()
-	# Les colons vont du côté qui a de la place, à droite de préférence.
+	# Les lignes vont du côté qui a de la place, à droite de préférence.
 	_side.reset_size()
 	var place := Vector2(center.x + half.x + MARGIN, center.y - _side.size.y / 2.0)
 	if place.x + _side.size.x > free.end.x:

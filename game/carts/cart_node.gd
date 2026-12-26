@@ -4,7 +4,7 @@ extends Node3D
 ## l'hôte, les roues suivent dans la ligne des brancards : rien ne glisse, à aucune vitesse.
 ## Pour repartir en arrière, l'attelage pivote autour de ses roues.
 ##
-## Même usage que `SettlersNode` : `set_faction`, puis `show_state` à chaque vue.
+## `set_faction`, puis `show_state` à chaque vue.
 
 const MULE: PackedScene = preload("res://assets/models/mule.glb")
 const CART: PackedScene = preload("res://assets/models/cart.glb")
@@ -82,12 +82,12 @@ func setup(ground: Callable) -> void:
 
 func set_faction(faction: int) -> void:
 	_set_all(_mule, &"cloth", FactionColors.HULL[faction])
-	var crowd: Node3D = FactionModels.create(FactionModels.SETTLERS[faction])
+	var crowd: Node3D = FactionModels.create(FactionModels.LABOURERS[faction])
 	_driver = crowd.find_children("*", "MeshInstance3D", true, false)[0]
 	_driver.owner = null
 	_driver.get_parent().remove_child(_driver)
 	crowd.free()
-	_driver.scale = Vector3.ONE * ModelScale.SETTLER
+	_driver.scale = Vector3.ONE * ModelScale.TOWNSFOLK
 	add_child(_driver)
 
 
@@ -110,6 +110,11 @@ func carried() -> int:
 ## Milieu de la mule, puis de l'essieu, sur la carte.
 func places() -> PackedVector2Array:
 	return [_mule_place, _axle]
+
+
+## La mule et la charrette : on clique sur l'une ou l'autre.
+func bodies() -> Array[Node3D]:
+	return [_mule, _cart]
 
 
 func is_turning() -> bool:

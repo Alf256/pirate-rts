@@ -19,7 +19,7 @@ func _init(faction: int) -> void:
 	var residents: Node3D = FactionModels.create(FactionModels.RESIDENTS[faction])
 	_figure = residents.find_child(FIGURE, true, false).duplicate()
 	residents.free()
-	_figure.scale = Vector3.ONE * ModelScale.SETTLER / ModelScale.PORT
+	_figure.scale = Vector3.ONE * ModelScale.TOWNSFOLK / ModelScale.PORT
 	_figure.position = QUAY_END
 	add_child(_figure)
 

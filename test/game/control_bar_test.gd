@@ -206,15 +206,19 @@ func test_a_port_builds_several_works_at_once() -> void:
 	assert_str(warehouse.tooltip_text).contains(PortActions.UNDER_WAY)
 
 
-func test_five_units_fit_beside_the_menu() -> void:
-	for index: int in 4:
-		_state.add_settlers(_state.ports[_port_id])
+func test_five_works_fit_beside_the_menu() -> void:
+	for index: int in 5:
+		TestMaps.start_works(
+			_state, _state.ports[_port_id], Worksite.Kind.BUILDING,
+			PORT_PLACE + Vector2(20 * index, 20), Building.TOWER
+		)
 	_show()
 	_click(PORT_PLACE)
 	await await_millis(100)
-	var settlers: SettlersPanel = _bar.get_node("%SettlersPanel")
-	assert_int(settlers.find_children("*", "SettlersRow", false, false).size()).is_equal(5)
-	assert_float(settlers.get_combined_minimum_size().y).is_less_equal(settlers.size.y)
+	var works: WorksitesPanel = _bar.get_node("%PortMenu/%WorksitesPanel")
+	# Une ligne chacun, sous celle des charrettes.
+	assert_int(works.get_child_count()).is_equal(6)
+	assert_float(works.get_combined_minimum_size().y).is_less_equal(works.size.y)
 	var covered: Rect2 = (_bar.get_node("%PortMenu") as PortMenu).side_rect()
 	assert_bool(_scene.get_viewport().get_visible_rect().encloses(covered)).is_true()
 	assert_bool(covered.intersects(_bar.minimap.get_global_rect())).is_false()

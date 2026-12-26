@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://otxidg10pwjm"
-path="res://.godot/imported/settlers_french.glb-2124ca36c399b27776d48485e5835ad8.scn"
+uid="uid://e6udbbkck6s5"
+path="res://.godot/imported/labourers_english.glb-d34bdd7153ff5a1afbedda3d66b8afc4.scn"
 
 [deps]
 
-source_file="res://assets/models/settlers_french.glb"
-dest_files=["res://.godot/imported/settlers_french.glb-2124ca36c399b27776d48485e5835ad8.scn"]
+source_file="res://assets/models/labourers_english.glb"
+dest_files=["res://.godot/imported/labourers_english.glb-d34bdd7153ff5a1afbedda3d66b8afc4.scn"]
 
 [params]
 
