@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://1b6rfwtexd7w"
-path="res://.godot/imported/site_musketeers_hall_french.glb-e30b25b18835c7ec6fafb6de22c6d22b.scn"
+uid="uid://wjhfmqp0acvg"
+path="res://.godot/imported/upgrade_fort_5_pirate.glb-c69cb014a94e1db2a8e1f69a519a0b33.scn"
 
 [deps]
 
-source_file="res://assets/models/site_musketeers_hall_french.glb"
-dest_files=["res://.godot/imported/site_musketeers_hall_french.glb-e30b25b18835c7ec6fafb6de22c6d22b.scn"]
+source_file="res://assets/models/upgrade_fort_5_pirate.glb"
+dest_files=["res://.godot/imported/upgrade_fort_5_pirate.glb-c69cb014a94e1db2a8e1f69a519a0b33.scn"]
 
 [params]
 

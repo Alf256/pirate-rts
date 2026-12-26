@@ -230,7 +230,8 @@ func _land_rejection(state: Match, order: Order) -> String:
 ## Devant la caserne de ce port, qui doit en avoir une.
 static func exit_of(state: Match, port: Port) -> Vector2:
 	return state.land.nearest_walkable(
-		Barracks.place_of(state.balance, port), state.balance.building_radius + AIM_REACH
+		Barracks.place_of(state.balance, port),
+		state.balance.radius_of(Barracks.kind_for(state.balance, port.owner_id)) + AIM_REACH
 	)
 
 

@@ -85,8 +85,9 @@ static func _walls_of(port: Port, balance: Balance) -> PackedVector3Array:
 	var walls: PackedVector3Array = [Vector3(
 		port.position.x, port.position.y, balance.port_radius * Doorway.QUAY
 	)]
-	for place: Vector2 in port.building_places:
-		walls.append(Vector3(place.x, place.y, balance.building_radius * Doorway.WALL))
+	for index: int in port.buildings.size():
+		var place: Vector2 = port.building_places[index]
+		walls.append(Vector3(place.x, place.y, Doorway.wall_of(port.buildings[index], balance)))
 	return walls
 
 

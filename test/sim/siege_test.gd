@@ -229,6 +229,40 @@ func test_port_guns_and_towers_shoot_soldiers() -> void:
 	assert_array(_types(PIRATE_ID)).contains([LandCombatSystem.LOST])
 
 
+func test_the_guns_of_a_port_with_a_fort_fire_from_the_fort() -> void:
+	_port.add_building(Building.FORT, -PLACE)
+	_add(PIRATE_ID, Vector2(0, 45))
+	_simulation.advance(0.1)
+	var shots: Array[MatchEvent] = _simulation.take_events(FRENCH_ID).filter(
+		func(event: MatchEvent) -> bool: return event.type == PortCannonSystem.FIRED
+	)
+	assert_int(shots.size()).is_equal(_port.cannons(_balance))
+	for shot: MatchEvent in shots:
+		assert_vector(shot.data["from"] as Vector2).is_equal(-PLACE)
+
+
+## Le Fort est plus large qu'un autre bâtiment.
+func test_blades_and_barrels_reach_the_walls_of_a_fort() -> void:
+	_balance.weapon_effects = Balance.new().weapon_effects
+	_port.add_building(Building.FORT, PLACE)
+	for weapon: int in [SoldiersWeapon.SWORD, SoldiersWeapon.POWDER_BARREL]:
+		var unit: Soldiers = _add(PIRATE_ID, Vector2.ZERO)
+		unit.weapon = weapon
+		unit.position = PLACE + Vector2(
+			Balance.FORT_RADIUS + _balance.soldiers_range_of(unit) - 0.1, 0
+		)
+		var start: Vector2 = unit.position
+		assert_str(_attack(unit, PLACE)).is_empty()
+		_simulation.advance(0.1)
+		assert_vector(unit.position).is_equal(start)
+		if weapon == SoldiersWeapon.SWORD:
+			assert_float(_port.damage_of(0)).is_greater(0.0)
+		else:
+			var barrel: PowderBarrel = _state.barrels.values()[0]
+			assert_float(barrel.position.distance_to(PLACE)).is_equal_approx(Balance.FORT_RADIUS, 0.01)
+		_state.soldiers.erase(unit.id)
+
+
 func test_a_player_without_port_or_explorer_gets_a_rescue_ship() -> void:
 	_take_events()
 	for ship: Ship in _state.ships.values():

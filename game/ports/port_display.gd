@@ -114,7 +114,7 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 func _clear(port: Port, building: int, place: Vector2, balance: Balance) -> void:
 	var wing: PortWing = _wing_of(port, building)
 	if wing == null:
-		ground_taken.emit(place, balance.building_radius)
+		ground_taken.emit(place, balance.radius_of(building))
 		return
 	for point: Vector2 in wing.spine():
 		ground_taken.emit(point, WING_CLEARING)
@@ -143,6 +143,8 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 
 
 func _ground_of(port: Port, building: int, place: Vector2) -> PackedVector2Array:
+	if building == Building.FORT:
+		return _map.port_plan(port.position).citadel_ground()
 	var wing: PortWing = _wing_of(port, building)
 	return PackedVector2Array([place]) if wing == null else wing.spine()
 

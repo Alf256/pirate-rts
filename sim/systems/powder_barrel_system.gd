@@ -15,7 +15,9 @@ static func place(state: Match, soldiers: Soldiers, port_id: int, building_place
 	var barrel := PowderBarrel.new()
 	barrel.id = state.new_id()
 	barrel.owner_id = soldiers.owner_id
-	barrel.position = building_place.move_toward(soldiers.position, state.balance.building_radius)
+	barrel.position = building_place.move_toward(
+		soldiers.position, state.ports[port_id].radius_at(state.balance, building_place)
+	)
 	barrel.time_left = state.balance.barrel_fuse_time
 	barrel.port_id = port_id
 	barrel.building_place = building_place

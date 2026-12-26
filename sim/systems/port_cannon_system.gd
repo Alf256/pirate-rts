@@ -36,7 +36,7 @@ func _fire(state: Match, port: Port) -> void:
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
 		"target_id": target.id,
-		"from": port.position,
+		"from": port.battery(),
 		"to": target.position,
 	}), FogOfWar.witnesses(
 		state, [port.position, target.position], [port.owner_id, target.owner_id]
@@ -48,7 +48,7 @@ func _fire_at_soldiers(state: Match, port: Port, soldiers: Soldiers) -> void:
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
 		"target_id": soldiers.id,
-		"from": port.position,
+		"from": port.battery(),
 		"to": soldiers.position,
 	}), FogOfWar.witnesses(
 		state, [port.position, soldiers.position], [port.owner_id, soldiers.owner_id]

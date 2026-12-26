@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cil372hx8km5u"
-path="res://.godot/imported/presidio_spanish.png-a55764d323d94a4aaba57f9ff7199d8a.ctex"
+uid="uid://ckqmnx8aij2wv"
+path="res://.godot/imported/fort_french.png-937263d82cdd1c4a4a2a9a64eb8eadd2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/actions/presidio_spanish.png"
-dest_files=["res://.godot/imported/presidio_spanish.png-a55764d323d94a4aaba57f9ff7199d8a.ctex"]
+source_file="res://assets/hud/actions/fort_french.png"
+dest_files=["res://.godot/imported/fort_french.png-937263d82cdd1c4a4a2a9a64eb8eadd2.ctex"]
 
 [params]
 
