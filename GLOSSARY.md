@@ -55,7 +55,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
 | Extension du port | `PortExtension`, `SeaMap.extension_places` | Bâtiment accolé au port, à une place fixe : entrepôt vers les terres (`INLAND`), chantier naval sur la côte (`SHORE`). Le côté `HEADLAND` attend le Fort |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
-| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), comptoir commercial (`TRADING_POST`) ou caserne, ajouté à un port par ses colons |
+| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), scierie (`SAWMILL`), comptoir commercial (`TRADING_POST`) ou caserne, ajouté à un port par ses colons |
 | Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, phare des naufrageurs (`WRECKERS_LIGHT`) pirate |
 | Valeur de l'or | `gold_worth` | Ressources manquantes que remplace 1 or dans un prix, grâce à l'hôtel des monnaies |
 | Prix versé | `Cost.settled` | Ce que des ports donnent vraiment pour un prix, l'or remplaçant ce qui manque |
@@ -80,6 +80,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Porteurs | `Porters` | Ceux qui mènent la charrette d'un bâtiment qui consomme des ressources, et apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue ; ce ne sont pas des colons |
 | Charrette | `Cart`, `CartNode` | Attelage d'une mule et de son conducteur, qui transporte une ressource à la fois sur les routes ; ce n'est pas un colon |
 | Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle charge (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) |
+| Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
+| Maison | `Farmhouse`, `Building.HOUSE` | Celle d'une exploitation, bâtie avec elle ; son niveau est celui de l'exploitation (`Port.opened_levels`), de la cabane au manoir agricole. Ce n'est pas un bâtiment du port |
+| Bois gardé | `Sawmill.kept_wood` | Prix de la première scierie, qu'aucune autre dépense ne peut prendre |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |

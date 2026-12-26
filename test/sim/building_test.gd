@@ -14,6 +14,7 @@ func before_test() -> void:
 	# Assez de place pour construire dès le départ.
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.starting_wood = 0
+	_balance.sawmill_cost = {}  # Le bois gardé est testé dans sawmill_test.
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_create(Vector2(600, 0))
 
@@ -46,7 +47,7 @@ func test_the_price_is_paid_and_missing_goods_are_named() -> void:
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile.clear()
 	assert_str(_build(FRENCH_ID, Building.TOWER)).contains("pierres").contains("or")
 	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
-	for building: int in Building.of_faction(Faction.FRENCH):
+	for building: int in _without_sawmill(Faction.FRENCH):
 		_create(Vector2(600, 0))
 		var cost: Dictionary[int, int] = _balance.building_cost(building)
 		_simulation._state.ports[_port(FRENCH_ID).id].stockpile = cost.duplicate()
@@ -60,7 +61,7 @@ func test_pirates_never_pay_what_can_be_exported() -> void:
 	for goods: int in Goods.ALL:
 		stockpile[goods] = 0 if Goods.is_exportable(goods) else EVERYTHING
 	_simulation._state.ports[_port(PIRATE_ID).id].stockpile = stockpile
-	for building: int in Building.of_faction(Faction.PIRATE):
+	for building: int in _without_sawmill(Faction.PIRATE):
 		var before: Dictionary[int, int] = _port(PIRATE_ID).stockpile.duplicate()
 		assert_str(_build(PIRATE_ID, building)).is_empty()
 		for goods: int in Goods.ALL:
@@ -69,7 +70,7 @@ func test_pirates_never_pay_what_can_be_exported() -> void:
 				before.get(goods, 0) - (0 if Goods.is_exportable(goods) else price)
 			)
 		_finish(PIRATE_ID)
-	assert_array(_port(PIRATE_ID).buildings).is_equal(Building.of_faction(Faction.PIRATE))
+	assert_array(_port(PIRATE_ID).buildings).is_equal(_without_sawmill(Faction.PIRATE))
 
 
 func test_a_second_copy_or_a_busy_unit_is_refused() -> void:
@@ -98,32 +99,6 @@ func test_the_warehouse_enlarges_the_stock_once_finished() -> void:
 	_simulation.advance(_balance.harvest_time * 12.0)
 	port = _port(FRENCH_ID)
 	assert_int(port.stock_of(Goods.GOLD)).is_equal(port.stockpile_limit(_balance))
-
-
-func test_a_house_lodges_one_more_unit_as_soon_as_it_is_finished() -> void:
-	assert_int(_units(FRENCH_ID).size()).is_equal(1)
-	_build(FRENCH_ID, Building.HOUSE)
-	_simulation.advance(_unit(FRENCH_ID).time_left + _balance.building_time - 1.0)
-	assert_int(_units(FRENCH_ID).size()).is_equal(1)
-	_simulation.advance(_walk_time() + 2.0)
-	assert_int(_units(FRENCH_ID).size()).is_equal(2)
-
-
-func test_a_port_has_two_houses_at_most() -> void:
-	var state_port: Port = _simulation._state.ports[_port(FRENCH_ID).id]
-	state_port.level = 3
-	_simulation.advance(1.0)
-	var units: Array[Settlers] = _units(FRENCH_ID)
-	assert_int(units.size()).is_equal(3)
-	for unit: Settlers in units.slice(0, 2):
-		assert_str(_simulation.submit(
-			FRENCH_ID, BuildingSystem.build_order(unit.id, Building.HOUSE, _place(FRENCH_ID))
-		)).is_empty()
-	var third: Order = BuildingSystem.build_order(units[2].id, Building.HOUSE, _place(FRENCH_ID))
-	assert_str(_simulation.submit(FRENCH_ID, third)).contains("en chantier")
-	_simulation.advance(_balance.harvest_time + _balance.building_time + _walk_time())
-	assert_str(_simulation.submit(FRENCH_ID, third)).contains("2 maisons")
-	assert_int(_units(FRENCH_ID).size()).is_equal(5)
 
 
 func test_the_shipyard_builds_ships_faster() -> void:
@@ -199,9 +174,16 @@ func test_the_place_of_an_extension_stays_free() -> void:
 func test_a_destroyed_building_leaves_the_angle_of_the_others() -> void:
 	var port := Port.new()
 	port.add_building(Building.TOWER, Vector2(0, 10), 3)
-	port.add_building(Building.HOUSE, Vector2(0, 20), 7)
+	port.add_building(Building.WAREHOUSE, Vector2(0, 20), 7)
 	port.remove_building(0)
 	assert_array(port.building_turns).is_equal([7])
+
+
+## Une scierie demande des arbres : voir sawmill_test.
+func _without_sawmill(faction: int) -> Array[int]:
+	return Building.of_faction(faction).filter(
+		func(building: int) -> bool: return not Building.is_exploitation(building)
+	)
 
 
 func _create(pirate_ship: Vector2, goods: Array[int] = [Goods.GOLD]) -> void:

@@ -16,7 +16,7 @@ var _port: Port
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	_balance.storm_count = 0
 	for weapon: int in _balance.weapon_effects:
 		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.
@@ -59,11 +59,11 @@ func test_a_destroyed_building_loses_its_effect_and_frees_its_place() -> void:
 	assert_int(_port.cannons(_balance)).is_equal(1)
 	assert_array(_port.products()).is_empty()
 	assert_bool(_port.refining.has(Goods.RUM)).is_false()
-	_port.stockpile = {Goods.WOOD: 9, Goods.FOOD: 9}
+	_port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.GOLD: 9}
 	var unit: Settlers = _state.settlers_of(_port)[0]
 	unit.end_trip()
 	assert_str(_simulation.submit(
-		FRENCH_ID, BuildingSystem.build_order(unit.id, Building.HOUSE, PLACE)
+		FRENCH_ID, BuildingSystem.build_order(unit.id, Building.TOWER, PLACE)
 	)).is_empty()
 
 
@@ -74,15 +74,6 @@ func test_a_better_building_lasts_longer() -> void:
 	assert_bool(_port.has_building(Building.TOWER)).is_true()
 	BuildingRepairSystem.damage(_state, _port, PLACE, _balance.building_solidity_per_level)
 	assert_bool(_port.has_building(Building.TOWER)).is_false()
-
-
-func test_a_destroyed_house_lodges_nobody() -> void:
-	_port.add_building(Building.HOUSE, PLACE)
-	_simulation.advance(0.1)
-	assert_array(_state.settlers_of(_port)).has_size(2)
-	_destroy(PLACE)
-	_simulation.advance(0.1)
-	assert_array(_state.settlers_of(_port)).has_size(1)
 
 
 func test_soldiers_spare_buildings_without_an_order() -> void:
@@ -129,7 +120,7 @@ func test_work_on_a_destroyed_building_stops() -> void:
 
 
 func test_soldiers_beside_a_port_take_it_with_its_stock_and_buildings() -> void:
-	_port.add_building(Building.HOUSE, PLACE)
+	_port.add_building(Building.DISTILLERY, PLACE)
 	_port.add_building(Building.FUR_HOUSE, Vector2(-30, 0))
 	_port.stockpile = {Goods.GOLD: 2, Goods.WOOD: 1}
 	_state.settlers_of(_port)[0].goods = Goods.NONE
@@ -142,12 +133,12 @@ func test_soldiers_beside_a_port_take_it_with_its_stock_and_buildings() -> void:
 	for player_id: int in [FRENCH_ID, PIRATE_ID, SPANISH_ID]:
 		var view: PlayerView = _view(player_id)
 		assert_int(view.ports[_port.id].owner_id).is_equal(PIRATE_ID)
-		assert_array(view.ports[_port.id].buildings).is_equal([Building.HOUSE, Building.FUR_HOUSE])
+		assert_array(view.ports[_port.id].buildings).is_equal([Building.DISTILLERY, Building.FUR_HOUSE])
 		assert_array(_types(player_id)).contains([PortCaptureSystem.CAPTURED])
 	assert_int(_port.stock_of(Goods.GOLD)).is_equal(2)
 	assert_array(_port.harvestable).is_equal([Goods.FOOD])
 	var settlers: Array[Settlers] = _state.settlers_of(_port)
-	assert_array(settlers).has_size(2)
+	assert_array(settlers).has_size(1)
 	for unit: Settlers in settlers:
 		assert_int(unit.owner_id).is_equal(PIRATE_ID)
 	assert_str(_simulation.submit(

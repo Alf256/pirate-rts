@@ -28,7 +28,7 @@ func test_the_panel_counts_experience_then_offers_the_four_classes() -> void:
 	assert_str((panel.get_node("%Level") as Label).text).contains("Goélette")
 	assert_str((panel.get_node("%Modules") as Label).text).contains("1 point d'expérience")
 	_ship.experience = 3
-	_simulation._state.ports_of(1)[0].stockpile = {Goods.WOOD: 3, Goods.STONE: 2, Goods.CLOTH: 1}
+	_simulation._state.ports_of(1)[0].stockpile = {Goods.WOOD: 5, Goods.STONE: 2, Goods.CLOTH: 1}
 	panel.show_view(_simulation.view_for(1))
 	assert_bool(choice.visible).is_true()
 	assert_int(choice.get_child_count()).is_equal(4)

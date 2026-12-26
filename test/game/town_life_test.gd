@@ -48,10 +48,16 @@ func test_a_built_house_brings_its_own_life() -> void:
 	_port.set_faction(Faction.ENGLISH)
 	var before: int = _smokes(_port).size()
 	_port.face(Vector2.RIGHT, func(_place: Vector2) -> float: return 0.0)
-	_port.add_building(Building.HOUSE, Vector2(12, 0), 0.0)
+	_port.add_building(Building.DISTILLERY, Vector2(12, 0), 0.0)
 	assert_int(_smokes(_port).size()).is_greater(before)
-	assert_object(_figure(_port, "hen")).is_not_null()
-	assert_object(_figure(_port, "gardener")).is_not_null()
+
+
+func test_a_farmhouse_has_its_hens_and_its_gardener() -> void:
+	var house: FarmhouseNode = auto_free(FarmhouseNode.new())
+	add_child(house)
+	house.show_house(Faction.FRENCH, 2)
+	assert_object(_figure(house, "hen")).is_not_null()
+	assert_object(_figure(house, "gardener")).is_not_null()
 
 
 func test_town_life_rests_when_seen_from_far_away() -> void:
@@ -72,6 +78,6 @@ func _smokes(port: PortNode) -> Array[Node]:
 	return port.find_children("*", "CPUParticles3D", true, false)
 
 
-func _figure(port: PortNode, role: String) -> MeshInstance3D:
-	var found: Array[Node] = port.find_children(role + "*", "MeshInstance3D", true, false)
+func _figure(place: Node3D, role: String) -> MeshInstance3D:
+	var found: Array[Node] = place.find_children(role + "*", "MeshInstance3D", true, false)
 	return null if found.is_empty() else found[0]

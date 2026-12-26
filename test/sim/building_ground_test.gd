@@ -22,7 +22,7 @@ func test_every_port_has_room_for_all_its_buildings_once_the_trees_are_cut() -> 
 			felled[tree] = true
 		var taken: PackedVector2Array = []
 		for building: int in [
-			Building.SHIPYARD, Building.WAREHOUSE, Building.TOWER, Building.HOUSE, Building.HOUSE,
+			Building.SHIPYARD, Building.WAREHOUSE, Building.TOWER, Building.TOWER, Building.TOWER,
 		]:
 			var place: Variant = TestMaps.free_place(_balance, _map, felled, port, taken, building)
 			assert_object(place).override_failure_message(
@@ -44,21 +44,21 @@ func test_every_port_has_room_for_a_lighthouse_by_the_sea() -> void:
 
 func test_standing_trees_must_be_cut_first() -> void:
 	var place: Vector2 = _wooded_place()
-	assert_str(_refusal(_nothing, Building.HOUSE, place)).contains("à abattre")
-	assert_str(_refusal(_everything, Building.HOUSE, place)).is_empty()
+	assert_str(_refusal(_nothing, Building.TOWER, place)).contains("à abattre")
+	assert_str(_refusal(_everything, Building.TOWER, place)).is_empty()
 
 
 func test_the_sea_the_port_and_faraway_places_are_refused() -> void:
 	var seaward: Vector2 = _map.seaward(_port).normalized()
-	assert_str(_refusal(_everything, Building.HOUSE, _port + seaward * 20.0)).contains("terre")
-	assert_str(_refusal(_everything, Building.HOUSE, _port + Vector2.ONE)).contains("Le port")
-	assert_str(_refusal(_everything, Building.HOUSE, _port - seaward * 60.0)).contains("trop loin")
+	assert_str(_refusal(_everything, Building.TOWER, _port + seaward * 20.0)).contains("terre")
+	assert_str(_refusal(_everything, Building.TOWER, _port + Vector2.ONE)).contains("Le port")
+	assert_str(_refusal(_everything, Building.TOWER, _port - seaward * 60.0)).contains("trop loin")
 
 
 func test_a_shipyard_needs_the_shore() -> void:
 	var inland: int = 0
 	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
-		if _refusal(_everything, Building.HOUSE, place).is_empty():
+		if _refusal(_everything, Building.TOWER, place).is_empty():
 			inland += int(not _refusal(_everything, Building.SHIPYARD, place).is_empty())
 	assert_int(inland).is_greater(0)
 
@@ -71,7 +71,7 @@ func _wooded_place() -> Vector2:
 	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
 		if (
 			BuildingGround.trees_on(_balance, _map, _nothing, place) > 1
-			and _refusal(_everything, Building.HOUSE, place).is_empty()
+			and _refusal(_everything, Building.TOWER, place).is_empty()
 		):
 			return place
 	return Vector2.ZERO

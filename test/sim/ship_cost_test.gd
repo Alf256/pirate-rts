@@ -9,7 +9,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	# Assez de place pour construire dès le départ.
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.ship_cost = {Goods.WOOD: 2, Goods.FOOD: 1}

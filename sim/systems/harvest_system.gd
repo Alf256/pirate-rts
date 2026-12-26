@@ -2,7 +2,7 @@ class_name HarvestSystem
 extends GameSystem
 ## Les colons vont du port aux arbres, les abattent, puis rapportent une cargaison de
 ## bois. Ils ne partent que si elle aura sa place dans le stock. Un port a une unité par
-## niveau et par maison. Les exploitations travaillent sans eux : `ExploitationSystem`.
+## niveau. Les exploitations travaillent sans eux : `ExploitationSystem`.
 
 ## Absorbe les arrondis du compte à rebours.
 const TIME_MARGIN: float = 0.001

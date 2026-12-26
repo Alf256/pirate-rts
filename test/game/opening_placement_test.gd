@@ -62,7 +62,7 @@ func test_the_menu_offers_the_five_and_says_why_one_is_not_possible() -> void:
 	assert_str(_button(Goods.FOOD).tooltip_text).contains("Il manque 2 bois")
 
 
-func test_a_built_one_and_a_worksite_are_not_offered_again() -> void:
+func test_a_built_one_is_improved_and_a_worksite_is_not_offered_again() -> void:
 	_port.opened.append(Goods.FOOD)
 	var unit: Settlers = _state.settlers_of(_port)[0]
 	unit.is_opening = true
@@ -70,7 +70,7 @@ func test_a_built_one_and_a_worksite_are_not_offered_again() -> void:
 	unit.building_time_left = 20.0
 	unit.building_place = QUARRY
 	_show()
-	assert_str(_button(Goods.FOOD).tooltip_text).contains("l'a déjà")
+	assert_str(_button(Goods.FOOD).tooltip_text).contains("Champ niv. 2")
 	assert_str(_button(Goods.STONE).tooltip_text).contains("Des colons y travaillent")
 
 

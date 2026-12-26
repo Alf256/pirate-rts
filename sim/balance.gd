@@ -159,7 +159,7 @@ var settlers_speed: float = 3.0  # Repère : 30 secondes jusqu'au gisement le pl
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
-## Bois du premier port : de quoi bâtir une première exploitation tout de suite.
+## Bois du premier port : de quoi bâtir tout de suite sa première scierie.
 var starting_wood: int = 2  # Repère
 ## Départ du premier port : cargaisons de chaque ressource que son camp peut se
 ## procurer sans voler, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
@@ -259,12 +259,17 @@ var whaleboat_repair_wood: int = 1
 ## les camps en ont à portée, donc personne n'est jamais bloqué.
 var opening_time: float = 45.0  # Repère
 var opening_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
+## Scierie : son prix, gardé pour la première, sa portée, combien par port, et la durée d'une
+## cargaison, trajet de la charrette compris.
+var sawmill_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
+var sawmill_reach: float = 20.0  # Repère
+var max_sawmills: int = 2  # Repère
+var sawmill_time: float = 120.0  # Repère
 ## Travail d'une unité de colons pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
 var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var tower_cost: Dictionary[int, int] = {Goods.STONE: 2, Goods.GOLD: 2}  # Repère
-var house_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 var distillery_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 1}  # Repère
 var cloth_workshop_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var powder_mill_cost: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 3}  # Repère
@@ -291,15 +296,13 @@ var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
 var building_steepest_ground: float = 1.2  # Repère
 var shipyard_shore_range: float = 10.0  # Repère
-## Chaque maison loge une unité de colons de plus.
-var max_houses: int = 2
 
 # Niveaux d'un bâtiment. Chaque liste commence au niveau 1.
 var warehouse_stockpile: Array[int] = [2, 4, 6, 8, 10]  # Repère : places de plus pour chaque ressource
 var shipyard_build_time: Array[float] = [30.0, 22.0, 15.0, 12.0, 10.0]  # Repère : remplace `ship_build_time`
 var tower_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus
-## Part de vitesse gagnée par tout le port.
-var house_harvest_speed: Array[float] = [0.0, 0.1, 0.2, 0.3, 0.4]  # Repère
+## Part de vitesse gagnée par une exploitation, selon le niveau de sa maison.
+var exploitation_speed: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.6]
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
 ## sur l'or, puis à l'abordage par un équipage reposé.
 var fur_house_points: Array[int] = [20, 30, 40, 50, 60]  # Repère
@@ -363,7 +366,8 @@ var shipyard_upgrade_cost: Array[Dictionary] = [
 var tower_upgrade_cost: Array[Dictionary] = [
 	{Goods.STONE: 3, Goods.WOOD: 1}, {Goods.STONE: 4, Goods.WOOD: 2},
 ]  # Repère
-var house_upgrade_cost: Array[Dictionary] = [
+## Maison d'une exploitation, scierie comprise.
+var exploitation_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
 ]  # Repère
 var refinery_upgrade_cost: Array[Dictionary] = [
@@ -694,6 +698,7 @@ static func trial() -> Balance:
 	balance.flagship_rebuild_time /= TRIAL_SPEED
 	balance.flagship_free_rebuild_time /= TRIAL_SPEED
 	balance.opening_time /= TRIAL_SPEED
+	balance.sawmill_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
 	balance.cart_shelter_time /= TRIAL_SPEED
@@ -728,12 +733,19 @@ func cart_speed_of(player_id: int) -> float:
 	return cart_speed * skill_factor(player_id, &"cart_speed")
 
 
+## Durée d'une cargaison au niveau 1, trajet de la charrette compris.
+func whole_loading_time(goods: int) -> float:
+	return sawmill_time if goods == Goods.WOOD else harvest_time
+
+
 ## Travail d'une cargaison au bout d'une route de cette longueur. Une route plus longue
 ## laisse moins de temps sur place : la durée totale est la même. Une charrette plus
 ## rapide que l'ordinaire fait donc gagner du temps.
-func loading_time_of(port: Port, goods: int, road_length: float) -> float:
+func loading_time_of(
+	port: Port, goods: int, road_length: float, house_level: int = 1
+) -> float:
 	return maxf(
-		harvest_time / port.harvest_speed(self, goods) - 2.0 * road_length / cart_speed,
+		whole_loading_time(goods) / port.harvest_speed(self, goods, house_level) - 2.0 * road_length / cart_speed,
 		shortest_loading_time
 	)
 
@@ -933,8 +945,8 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return warehouse_cost
 		Building.SHIPYARD:
 			return shipyard_cost
-		Building.HOUSE:
-			return house_cost
+		Building.SAWMILL:
+			return sawmill_cost
 		Building.DISTILLERY:
 			return distillery_cost
 		Building.CLOTH_WORKSHOP:
@@ -1019,8 +1031,8 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = shipyard_upgrade_cost
 		Building.TOWER:
 			costs = tower_upgrade_cost
-		Building.HOUSE:
-			costs = house_upgrade_cost
+		Building.HOUSE, Building.SAWMILL:
+			costs = exploitation_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
@@ -1058,7 +1070,17 @@ func building_reach(building: int) -> float:
 
 ## Exemplaires de ce bâtiment qu'un port peut avoir.
 func building_limit(building: int) -> int:
-	return max_houses if building == Building.HOUSE else 1
+	match building:
+		Building.SAWMILL:
+			return max_sawmills
+	return 1
+
+
+## Travail des colons pour bâtir ceci : une exploitation demande moins de temps.
+func building_time_of(player_id: int, building: int) -> float:
+	return work_time_of(
+		player_id, opening_time if Building.is_exploitation(building) else building_time
+	)
 
 
 ## Sans compter l'entrepôt : voir `Port.stockpile_limit`.
