@@ -1,7 +1,8 @@
 class_name LoadingMenu
 extends PanelContainer
 ## Choix de la ressource à embarquer, ouvert par un clic droit sur un port. Quand
-## le port n'en a qu'une à exporter, l'ordre part sans rien demander.
+## le port n'en a qu'une à exporter, l'ordre part sans rien demander. Un baleinier peut aussi
+## prendre du bois pour ses baleinières.
 
 signal order_given(order: Order)
 
@@ -16,7 +17,7 @@ var _buttons: Dictionary[int, Button] = {}
 
 
 func _ready() -> void:
-	for goods: int in Goods.EXPORTED:
+	for goods: int in Goods.EXPORTED + [Goods.WOOD]:
 		var button := Button.new()
 		button.icon = GoodsIcon.TEXTURES[goods]
 		button.expand_icon = true
@@ -37,16 +38,17 @@ func show_view(view: PlayerView) -> void:
 func open(ship_ids: Array[int], port_id: int, at: Vector2) -> void:
 	_ship_ids = ship_ids.duplicate()
 	_port_id = port_id
-	var exportable: Array[int] = _view.ports[port_id].offered_goods().filter(Goods.is_exportable)
-	if exportable.size() < 2:
-		_choose(exportable[0] if exportable.size() == 1 else Goods.NONE)
+	var choices: Array[int] = _choices_at(_view.ports[port_id])
+	# Le bois sert à réparer : on ne le prend jamais sans l'avoir choisi.
+	if choices.size() < 2 and Goods.WOOD not in choices:
+		_choose(choices[0] if choices.size() == 1 else Goods.NONE)
 		return
 	_refresh()
 	reset_size()
 	position = at.min(get_viewport_rect().size - size)
 
 
-## Rien pour une ressource qui ne s'exporte pas.
+## Rien pour une ressource qu'aucun navire n'embarque.
 func button_for(goods: int) -> Button:
 	return _buttons.get(goods)
 
@@ -64,9 +66,28 @@ func _refresh() -> void:
 	visible = port != null and port.owner_id == _view.player_id and not _ship_ids.is_empty()
 	if not visible:
 		return
+	var choices: Array[int] = _choices_at(port)
 	for goods: int in _buttons:
-		_buttons[goods].visible = goods in port.offered_goods()
+		_buttons[goods].visible = goods in choices
 		_buttons[goods].text = "%s  ·  %s" % [GoodsNames.NAMES[goods], _describe(port, goods)]
+
+
+func _choices_at(port: Port) -> Array[int]:
+	var is_merchant: bool = Faction.is_merchant(_view.players[_view.player_id].faction)
+	return port.offered_goods().filter(func(goods: int) -> bool:
+		if goods == Goods.WOOD:
+			return takes_wood(_view, _ship_ids)
+		return is_merchant and Goods.is_exportable(goods)
+	)
+
+
+## Vrai si l'un de ces navires manque de bois pour ses baleinières.
+static func takes_wood(view: PlayerView, ship_ids: Array[int]) -> bool:
+	return ship_ids.any(func(id: int) -> bool:
+		return view.ships.has(id) and (
+			LoadingSystem.room_for(view.balance(), view.ships[id], Goods.WOOD) > 0
+		)
+	)
 
 
 func _describe(port: Port, goods: int) -> String:
