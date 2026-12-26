@@ -129,8 +129,9 @@ func test_a_taken_mint_serves_its_new_owner_only() -> void:
 func _build() -> String:
 	if _port.has_building(Building.SHIPYARD):
 		_port.remove_building(_port.buildings.find(Building.SHIPYARD))
+	_state.worksites.clear()
 	return _simulation.submit(SPANISH_ID, BuildingSystem.build_order(
-		_state.settlers_of(_port)[0].id, Building.SHIPYARD, Vector2(0, 20)
+		_port.id, Building.SHIPYARD, Vector2(0, 20)
 	))
 
 

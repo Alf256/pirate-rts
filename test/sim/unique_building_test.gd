@@ -129,9 +129,8 @@ func _own(player_id: int) -> Array[int]:
 
 
 func _build(player_id: int, building: int, place: Vector2 = PLACE) -> String:
-	var unit: Settlers = _simulation._state.settlers_of(_port(player_id))[0]
 	return _simulation.submit(player_id, BuildingSystem.build_order(
-		unit.id, building, _port(player_id).position + place
+		_port(player_id).id, building, _port(player_id).position + place
 	))
 
 

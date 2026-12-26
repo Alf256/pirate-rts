@@ -8,10 +8,10 @@ signal order_given(order: Order)
 signal port_selected(port_id: int)
 ## Port dont le menu est ouvert, ou 0.
 signal port_opened(port_id: int)
-## Le joueur doit choisir où ces colons bâtiront.
-signal place_wanted(building: int, settlers_id: int)
-## Le joueur doit choisir le gisement où ces colons bâtiront une exploitation.
-signal deposit_wanted(goods: int, settlers_id: int)
+## Le joueur doit choisir où ce port bâtira.
+signal place_wanted(building: int, port_id: int)
+## Le joueur doit choisir le gisement où ce port bâtira une exploitation.
+signal deposit_wanted(goods: int, port_id: int)
 ## 0 : aucune unité de colons choisie.
 signal settlers_chosen(settlers_id: int)
 
@@ -44,7 +44,6 @@ var _settlers_count: int = 1
 
 func _ready() -> void:
 	_port_menu.selected.connect(_on_port_selected)
-	_settlers_panel.builder_changed.connect(_port_menu.set_builder)
 	_settlers_panel.chosen_changed.connect(_on_settlers_chosen)
 	_port_menu.order_given.connect(order_given.emit)
 	_port_menu.place_wanted.connect(place_wanted.emit)

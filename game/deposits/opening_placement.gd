@@ -17,7 +17,7 @@ var _map: SeaMap
 var _deposits: DepositDisplay
 var _view: PlayerView
 var _goods: int = Goods.NONE
-var _settlers_id: int = 0
+var _port_id: int = 0
 var _label := Label3D.new()
 
 
@@ -48,10 +48,10 @@ func show_view(view: PlayerView) -> void:
 		stop()
 
 
-func start(goods: int, settlers_id: int) -> void:
+func start(goods: int, port_id: int) -> void:
 	stop()
 	_goods = goods
-	_settlers_id = settlers_id
+	_port_id = port_id
 	var site: Deposit = _site()
 	if site == null:
 		return
@@ -85,21 +85,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if click.button_index == MOUSE_BUTTON_RIGHT:
 		stop()
 	elif _deposits.deposit_under(click.position) == _site():
-		order_given.emit(OpeningSystem.open_order(_settlers_id, _goods))
+		order_given.emit(OpeningSystem.open_order(_port_id, _goods))
 		stop()
 	else:
 		refused.emit("Cliquez sur le gisement allumé en vert")
 
 
-## Gisement où ces colons peuvent bâtir, ou rien si le choix n'a plus de sens.
+## Gisement où ce port peut bâtir, ou rien si le choix n'a plus de sens.
 func _site() -> Deposit:
-	if _view == null or not _view.settlers.has(_settlers_id):
-		return null
-	var unit: Settlers = _view.settlers[_settlers_id]
-	if unit.is_building() or not OpeningSystem.is_needed(
-		_view.ports[unit.port_id], _view.settlers_of(unit.port_id), _goods
+	var port: Port = _view.ports.get(_port_id) if _view != null else null
+	if port == null or port.owner_id != _view.player_id or not OpeningSystem.is_needed(
+		port, _view.worksites_of(_port_id), _goods
 	):
 		return null
-	return OpeningSystem.site_of(
-		_map, _view.ports[unit.port_id], _view.balance().harvest_range, _goods
-	)
+	return OpeningSystem.site_of(_map, port, _view.balance().harvest_range, _goods)

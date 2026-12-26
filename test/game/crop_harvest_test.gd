@@ -75,7 +75,7 @@ func test_the_fence_opens_where_the_road_ends() -> void:
 	display.show_view(simulation.view_for(1))
 	var node: DepositNode = display.node_for(map.deposits[0])
 	var opening: Vector3 = (node.get_node("Body") as Node3D).global_transform.orthonormalized() * (
-		MapSpace.to_scene(FarmGate.FIELD_OPENING + Vector2.DOWN * FarmGate.ROOM)
+		MapSpace.to_scene(FarmGate.OPENING + Vector2.DOWN * FarmGate.ROOM)
 	)
 	var road: PackedVector2Array = simulation.view_for(1).own_ports()[0].roads[0]
 	assert_float(MapSpace.to_map(opening).distance_to(road[-1])).is_less(0.1)

@@ -15,24 +15,6 @@ var goods: int = Goods.NONE
 var trip_goods: int = Goods.NONE
 ## Secondes avant de rapporter cette ressource.
 var time_left: float = 0.0
-## Bâtiment à construire, une valeur de `Building`, sa place et secondes de travail
-## restantes.
-var building: int = Building.NONE
-var building_place: Vector2
-## Crans dont le joueur a tourné le bâtiment à construire.
-var building_turn: int = 0
-var building_time_left: float = 0.0
-## Vrai pour améliorer ce que `building_place` désigne : un bâtiment, une exploitation ou
-## le port.
-var is_upgrading: bool = false
-## Vrai pour réparer le bâtiment posé à `building_place`.
-var is_repairing: bool = false
-## Vrai pour bâtir le feu de leur port, à `building_place`.
-var is_lighting: bool = false
-## Vrai pour bâtir l'exploitation du gisement de `opening_goods`.
-var is_opening: bool = false
-## Exploitation qu'ils bâtissent ou améliorent, ou NONE.
-var opening_goods: int = Goods.NONE
 ## Encore à l'aller : rien n'est récolté, un nouvel ordre est suivi aussitôt.
 var is_outbound: bool = false
 ## Arbres à abattre pendant ce trajet, dans l'ordre.
@@ -40,8 +22,7 @@ var trees: PackedInt32Array = []
 ## Au travail sur place, tournés vers `work_place`. Visible par tous.
 var is_working: bool = false
 var work_place: Vector2
-## Ressource qu'ils sont en train de récolter, ou NONE s'ils bâtissent. Visible par
-## tous, comme leur geste.
+## Ressource qu'ils sont en train de récolter. Visible par tous, comme leur geste.
 var work_goods: int = Goods.NONE
 ## Colons encore debout. Visible par tous.
 var count: int = 4
@@ -72,30 +53,6 @@ func is_travelling() -> bool:
 
 func is_fleeing() -> bool:
 	return shelter_time > 0.0
-
-
-## Loin de leur chantier : en trajet, ou en fuite.
-func is_away() -> bool:
-	return is_travelling() or is_fleeing()
-
-
-## Occupés à bâtir, à améliorer ou à réparer : ils ne récoltent pas.
-func is_building() -> bool:
-	return building != Building.NONE or is_upgrading or is_repairing or is_lighting or is_opening
-
-
-## Vrai s'ils améliorent, réparent ou éclairent ce qui se trouve à cette place.
-func is_working_on(place: Vector2) -> bool:
-	return (is_upgrading or is_repairing or is_lighting) and building_place.is_equal_approx(place)
-
-
-## Fin d'une amélioration ou d'une réparation, réussie ou non.
-func stop_working() -> void:
-	is_upgrading = false
-	is_repairing = false
-	is_lighting = false
-	building_time_left = 0.0
-	is_working = false
 
 
 ## Abandonne un trajet où rien n'est encore récolté.
@@ -178,15 +135,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["goods"] = goods
 		data["trip_goods"] = trip_goods
 		data["time_left"] = time_left
-		data["building"] = building
-		data["building_place"] = building_place
-		data["building_turn"] = building_turn
-		data["building_time_left"] = building_time_left
-		data["is_upgrading"] = is_upgrading
-		data["is_repairing"] = is_repairing
-		data["is_lighting"] = is_lighting
-		data["is_opening"] = is_opening
-		data["opening_goods"] = opening_goods
 		data["trees"] = trees
 		data["is_outbound"] = is_outbound
 	return data
@@ -207,15 +155,6 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.goods = data.get("goods", Goods.NONE)
 	settlers.trip_goods = data.get("trip_goods", Goods.NONE)
 	settlers.time_left = data.get("time_left", 0.0)
-	settlers.building = data.get("building", Building.NONE)
-	settlers.building_time_left = data.get("building_time_left", 0.0)
-	settlers.is_upgrading = data.get("is_upgrading", false)
-	settlers.is_repairing = data.get("is_repairing", false)
-	settlers.is_lighting = data.get("is_lighting", false)
-	settlers.is_opening = data.get("is_opening", false)
-	settlers.opening_goods = data.get("opening_goods", Goods.NONE)
 	settlers.is_outbound = data.get("is_outbound", false)
-	settlers.building_place = data.get("building_place", Vector2.ZERO)
-	settlers.building_turn = data.get("building_turn", 0)
 	settlers.trees = data.get("trees", PackedInt32Array())
 	return settlers

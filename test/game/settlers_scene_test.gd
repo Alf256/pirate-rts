@@ -38,36 +38,6 @@ func test_settlers_are_shown_walking_and_the_panel_says_what_they_do() -> void:
 	assert_bool(panel.visible).is_false()
 
 
-func test_busy_settlers_are_shown_at_work_beside_their_building_site() -> void:
-	var simulation := Simulation.new(
-		MatchConfig.create([Faction.FRENCH], [Vector2(-60, 0)], 1000, SeaMap.open_sea(), [Vector2.ZERO])
-	)
-	var host := MatchHost.new(simulation)
-	var client := LocalMatchClient.new(host, 1)
-	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
-	scene.setup(client, SeaMap.open_sea())
-	var root: Node = auto_free(Node.new())
-	for node: Node in [client, scene, host]:
-		root.add_child(node)
-	add_child(root)
-	await await_millis(100)
-	var unit: Settlers = simulation.view_for(1).settlers.values()[0]
-	var shown: SettlersNode = (scene.get_node("SettlersDisplay") as SettlersDisplay).node_for(unit.id)
-	assert_bool(shown.is_working()).is_false()
-
-	for goods: int in Goods.ALL:
-		simulation._state.ports[unit.port_id].stockpile[goods] = 9
-	client.send_order(BuildingSystem.build_order(unit.id, Building.TOWER, Vector2(14, 0)))
-	simulation.advance(6.0)
-	await await_millis(800)
-	assert_bool(shown.is_working()).is_true()
-	assert_bool((shown.get_node("Figures") as Node3D).visible).is_true()
-	assert_float(shown.position.length()).is_greater(3.0)
-	simulation.advance(Balance.new().building_time + 1.0)
-	await await_millis(200)
-	assert_bool(shown.is_working()).is_false()
-
-
 func test_each_resource_has_its_own_gesture_and_building_uses_a_hammer() -> void:
 	var expected: Dictionary[int, SettlersNode.Task] = {
 		Goods.WOOD: SettlersNode.Task.AXE,

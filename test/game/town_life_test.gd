@@ -55,7 +55,7 @@ func test_a_built_house_brings_its_own_life() -> void:
 func test_a_farmhouse_has_its_hens_and_its_gardener() -> void:
 	var house: FarmhouseNode = auto_free(FarmhouseNode.new())
 	add_child(house)
-	house.show_house(Faction.FRENCH, 2)
+	house.show_house(Faction.FRENCH, 2, Goods.FOOD)
 	assert_object(_figure(house, "hen")).is_not_null()
 	assert_object(_figure(house, "gardener")).is_not_null()
 

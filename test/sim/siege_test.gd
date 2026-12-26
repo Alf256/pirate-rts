@@ -60,10 +60,8 @@ func test_a_destroyed_building_loses_its_effect_and_frees_its_place() -> void:
 	assert_array(_port.products()).is_empty()
 	assert_bool(_port.refining.has(Goods.RUM)).is_false()
 	_port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.GOLD: 9}
-	var unit: Settlers = _state.settlers_of(_port)[0]
-	unit.end_trip()
 	assert_str(_simulation.submit(
-		FRENCH_ID, BuildingSystem.build_order(unit.id, Building.TOWER, PLACE)
+		FRENCH_ID, BuildingSystem.build_order(_port.id, Building.TOWER, PLACE)
 	)).is_empty()
 
 
@@ -83,40 +81,45 @@ func test_soldiers_spare_buildings_without_an_order() -> void:
 	assert_float(_port.building_damage[0]).is_equal(0.0)
 
 
-func test_settlers_repair_a_damaged_building_for_goods() -> void:
-	var unit: Settlers = _state.settlers_of(_port)[0]
-	var order: Order = BuildingRepairSystem.repair_order(unit.id, PLACE)
-	unit.goods = Goods.NONE
+func test_a_port_repairs_a_damaged_building_for_goods() -> void:
+	var order: Order = BuildingRepairSystem.repair_order(_port.id, PLACE)
+	_state.settlers.clear()
+	_port.settlers_due = [9999.0]
 	_port.stockpile = {}
 	_port.add_building(Building.TOWER, PLACE)
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_equal("Bâtiment intact")
 	BuildingRepairSystem.damage(_state, _port, PLACE, 40.0)
 	assert_dict(_balance.building_repair_price(40.0)).is_equal({Goods.WOOD: 2})
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_equal("Il manque 2 bois")
-	assert_str(_simulation.submit(PIRATE_ID, order)).is_equal("Ces colons ne sont pas à vous")
+	assert_str(_simulation.submit(PIRATE_ID, order)).is_equal("Ce port n'est pas à vous")
 	_port.stockpile = {Goods.WOOD: 3}
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_empty()
 	assert_int(_port.stock_of(Goods.WOOD)).is_equal(1)
-	assert_bool(_view(FRENCH_ID).settlers[unit.id].is_repairing).is_true()
-	assert_str(_simulation.submit(FRENCH_ID, order)).is_equal("Ces colons travaillent déjà")
+	assert_int(_view(FRENCH_ID).worksites_of(_port.id)[0].kind).is_equal(Worksite.Kind.REPAIR)
+	assert_str(_simulation.submit(FRENCH_ID, order)).is_equal("Des travaux y sont déjà en cours")
 	_simulation.advance(20.0)
 	assert_float(_port.building_damage[0]).is_between(1.0, 39.0)
-	_simulation.advance(20.0)
+	TestMaps.finish_works(_simulation)
 	assert_float(_port.building_damage[0]).is_equal(0.0)
-	assert_bool(unit.is_building()).is_false()
 
 
-## Sinon l'amélioration d'un bâtiment écroulé passerait au port.
+## Sinon l'amélioration d'un bâtiment écroulé passerait au port. Ce qui n'était pas arrivé
+## reste au port.
 func test_work_on_a_destroyed_building_stops() -> void:
-	var unit: Settlers = _state.settlers_of(_port)[0]
 	_port.add_building(Building.TOWER, PLACE)
-	unit.is_upgrading = true
-	unit.building_place = PLACE
-	unit.building_time_left = 5.0
+	var price: Dictionary[int, int] = _balance.upgrade_cost(Building.TOWER, 1)
+	_port.stockpile = price.duplicate()
+	assert_str(_simulation.submit(
+		FRENCH_ID, UpgradeSystem.building_order(_port.id, PLACE)
+	)).is_empty()
+	_simulation.advance(1.0)
+	assert_int(Cost.units(_port.stockpile)).is_equal(0)
 	_destroy(PLACE)
+	assert_dict(_state.worksites).is_empty()
+	assert_int(Cost.units(_port.stockpile)).is_equal(Cost.units(price))
 	_simulation.advance(30.0)
-	assert_bool(unit.is_building()).is_false()
 	assert_int(_port.level).is_equal(1)
+	assert_int(Cost.units(_port.stockpile)).is_greater_equal(Cost.units(price))
 
 
 func test_soldiers_beside_a_port_take_it_with_its_stock_and_buildings() -> void:

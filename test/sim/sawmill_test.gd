@@ -20,12 +20,12 @@ func before_test() -> void:
 	_start(12)
 
 
-func test_settlers_build_it_then_it_works_alone() -> void:
+func test_the_port_builds_it_then_it_works_alone() -> void:
 	assert_str(_build(PLACE)).is_empty()
 	assert_int(_port().stock_of(Goods.WOOD)).is_equal(
 		_balance.starting_wood - _balance.sawmill_cost[Goods.WOOD]
 	)
-	_simulation.advance(_walk(PLACE) + _balance.opening_time + 1.0)
+	TestMaps.finish_works(_simulation)
 	assert_array(_port().buildings).contains_exactly([Building.SAWMILL])
 	_dismiss_settlers()
 	var cart: FarmCart = _cart()
@@ -76,9 +76,10 @@ func test_it_says_once_that_the_trees_are_missing_then_waits_for_them() -> void:
 func test_a_port_has_two_at_most_each_with_its_own_trees() -> void:
 	_port().stockpile[Goods.WOOD] = 9
 	assert_str(_build(PLACE)).is_empty()
-	_simulation.advance(_walk(PLACE) + _balance.opening_time + 1.0)
+	TestMaps.finish_works(_simulation)
 	assert_str(_build(PLACE + Vector2(12, 0))).is_empty()
-	_simulation.advance(_walk(PLACE) + _balance.opening_time + 20.0)
+	TestMaps.finish_works(_simulation)
+	_simulation.advance(1.0)
 	assert_int(_port().buildings.count(Building.SAWMILL)).is_equal(2)
 	assert_str(_build(PLACE - Vector2(12, 0))).contains("ses 2 scieries")
 	var one: FarmCart = _state.farm_cart_at(_port().building_places[0])
@@ -94,7 +95,7 @@ func test_a_place_without_enough_trees_around_is_refused() -> void:
 
 
 func test_the_wood_of_the_first_sawmill_cannot_be_spent() -> void:
-	var opening: Order = OpeningSystem.open_order(_unit().id, Goods.FOOD)
+	var opening: Order = OpeningSystem.open_order(_port().id, Goods.FOOD)
 	assert_str(_simulation.submit(FRENCH_ID, opening)).is_equal(
 		"Gardez 2 bois pour votre première scierie : bâtissez-la d'abord"
 	)
@@ -162,7 +163,7 @@ func _start(trees: int) -> void:
 
 func _build(place: Vector2) -> String:
 	return _simulation.submit(
-		FRENCH_ID, BuildingSystem.build_order(_unit().id, Building.SAWMILL, place)
+		FRENCH_ID, BuildingSystem.build_order(_port().id, Building.SAWMILL, place)
 	)
 
 
@@ -191,14 +192,6 @@ func _cart() -> FarmCart:
 
 func _distance(tree: int) -> float:
 	return _state.map.forest().position_of(tree).distance_to(PLACE)
-
-
-func _walk(place: Vector2) -> float:
-	return place.length() / _balance.settlers_speed
-
-
-func _unit() -> Settlers:
-	return _state.settlers_of(_port())[0]
 
 
 func _port() -> Port:

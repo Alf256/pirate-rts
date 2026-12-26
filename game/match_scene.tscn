@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://game/orders/loading_menu.tscn" id="loading_menu"]
 [ext_resource type="PackedScene" path="res://game/control_bar/control_bar.tscn" id="control_bar"]
 [ext_resource type="Script" path="res://game/settlers/settlers_display.gd" id="settlers_display"]
+[ext_resource type="Script" path="res://game/worksites/worksite_display.gd" id="worksite_display"]
 [ext_resource type="Script" path="res://game/soldiers/soldiers_display.gd" id="soldiers_display"]
 [ext_resource type="Script" path="res://game/soldiers/barrel_display.gd" id="barrels"]
 [ext_resource type="Script" path="res://game/soldiers/soldiers_selection.gd" id="soldiers_selection"]
@@ -109,6 +110,9 @@ script = ExtResource("9")
 
 [node name="SettlersDisplay" type="Node3D" parent="."]
 script = ExtResource("settlers_display")
+
+[node name="WorksiteDisplay" type="Node3D" parent="."]
+script = ExtResource("worksite_display")
 
 [node name="SettlersSelection" type="Node3D" parent="."]
 script = ExtResource("settlers_selection")

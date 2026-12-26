@@ -10,6 +10,8 @@ const HULL_BAR_SCENE: PackedScene = preload("res://game/ships/hull_bar.tscn")
 ## Hauteur de la barre de solidité au-dessus du sol, et du bâtiment qu'elle surmonte.
 const BAR_HEIGHT: float = 9.0
 const BUILDING_HEIGHT: float = 5.0
+## Logis du scieur, ajouté au modèle de la scierie.
+const SAWYER: String = "Sawyer"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
@@ -95,7 +97,7 @@ func building_places() -> PackedVector2Array:
 ## `place` : point de la carte.
 func add_building(building: int, place: Vector2, yaw: float) -> void:
 	var model: Node3D = FactionModels.create(
-		FactionModels.building_scene(building, _faction, _buildings.count(building))
+		FactionModels.building_scene(building, _faction)
 	)
 	_add_to_town(model, place, yaw)
 	# Un bâtiment unique ou une caserne pris gardent leurs gens, comme leur allure.
@@ -104,7 +106,7 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	LanternGlow.light(model, ModelScale.BUILDING)
 	NightLamp.hang(model)
 	if building == Building.TAVERN:
-		var roof: Vector3 = Perches.summit_of(FactionModels.building_scene(building, _faction, 0))
+		var roof: Vector3 = Perches.summit_of(FactionModels.building_scene(building, _faction))
 		Mascot.perch_on(model, roof, ModelScale.BUILDING, 1)
 	if Building.is_lighthouse(building):
 		_beacon = Beacon.light(model, ModelScale.BUILDING)
@@ -116,11 +118,16 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	_models.append(model)
 	_places.append(place)
 	_model_levels.append(1)
+	if building == Building.SAWMILL:
+		_show_sawyer(model, 1)
 
 
 ## Chaque niveau au-dessus du premier ajoute un détail au modèle.
 func show_building_level(index: int, level: int) -> void:
-	_add_details(_models[index], _buildings[index], _model_levels[index], level)
+	if _buildings[index] != Building.SAWMILL:
+		_add_details(_models[index], _buildings[index], _model_levels[index], level)
+	elif level > _model_levels[index]:
+		_show_sawyer(_models[index], level)
 	_model_levels[index] = maxi(_model_levels[index], level)
 	if _buildings[index] == Building.WRECKERS_LIGHT:
 		_beacon.show_range(_balance.wreckers_light_range[level - 1])
@@ -160,6 +167,19 @@ func show_capture(capturer_id: int, time_left: float) -> void:
 	_capture_label.text = "Port pris dans %s" % Countdown.text(time_left)
 
 
+## Le logis du scieur remplace celui du niveau d'avant.
+func _show_sawyer(sawmill: Node3D, level: int) -> void:
+	var old: Node = sawmill.get_node_or_null(SAWYER)
+	if old != null:
+		sawmill.remove_child(old)
+		old.queue_free()
+	var house: Node3D = FactionModels.create(FarmhouseModels.sawyer_scene(_faction, level))
+	house.name = SAWYER
+	sawmill.add_child(house)
+	TownLife.animate(house, _faction, ModelScale.BUILDING)
+	LanternGlow.light(house, ModelScale.BUILDING)
+
+
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 	for reached: int in range(from + 1, to + 1):
 		var detail: Node3D = FactionModels.create(FactionModels.UPGRADES[building][reached - 2])
@@ -184,31 +204,30 @@ func face(direction: Vector2, ground: Callable) -> void:
 	_ground = ground
 
 
-## Chantier de l'unité de colons `settlers_id`.
-func add_worksite(settlers_id: int, building: int, place: Vector2, yaw: float) -> void:
-	# Une deuxième maison en chantier n'a pas la forme de la première.
-	var copy: int = _buildings.count(building) + _site_buildings.values().count(building)
-	_sites[settlers_id] = FactionModels.create(
-		FactionModels.building_site_scene(building, _faction, copy)
+func add_worksite(site_id: int, building: int, place: Vector2, yaw: float) -> void:
+	_sites[site_id] = FactionModels.create(
+		FactionModels.building_site_scene(building, _faction)
 	)
-	_site_buildings[settlers_id] = building
-	_add_to_town(_sites[settlers_id], place, yaw)
+	_site_buildings[site_id] = building
+	_add_to_town(_sites[site_id], place, yaw)
 
 
 ## `progress` : part du travail déjà faite, de 0 à 1.
-func show_worksite(settlers_id: int, progress: float) -> void:
-	ConstructionStage.show_layers(_sites[settlers_id], ConstructionStage.of(progress))
+func show_worksite(site_id: int, progress: float) -> void:
+	ConstructionStage.show_layers(_sites[site_id], ConstructionStage.of(progress))
 
 
-func has_worksite(settlers_id: int) -> bool:
-	return _sites.has(settlers_id)
+func has_worksite(site_id: int) -> bool:
+	return _sites.has(site_id)
 
 
-func remove_worksite(settlers_id: int) -> void:
-	if _sites.has(settlers_id):
-		_sites[settlers_id].queue_free()
-		_sites.erase(settlers_id)
-		_site_buildings.erase(settlers_id)
+## Les autres chantiers sont finis ou perdus.
+func keep_worksites(site_ids: Array[int]) -> void:
+	for site_id: int in _sites.keys():
+		if site_id not in site_ids:
+			_sites[site_id].queue_free()
+			_sites.erase(site_id)
+			_site_buildings.erase(site_id)
 
 
 func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:

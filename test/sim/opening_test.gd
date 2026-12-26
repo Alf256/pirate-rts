@@ -1,6 +1,5 @@
 extends GdUnitTestSuite
-## Les gisements sont sauvages : les colons bâtissent une exploitation, qui travaille ensuite
-## seule.
+## Les gisements sont sauvages : un port bâtit une exploitation, qui travaille ensuite seule.
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
@@ -40,21 +39,18 @@ func test_no_deposit_of_the_real_map_is_ready() -> void:
 		)
 
 
-func test_settlers_build_the_field_then_it_works_alone() -> void:
+func test_the_port_builds_the_field_then_it_works_alone() -> void:
 	assert_str(_open(FRENCH_ID, Goods.FOOD)).is_empty()
 	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(
 		_balance.starting_wood - _balance.opening_cost[Goods.WOOD]
 	)
-	_simulation.advance(_walk(FIELD) + _balance.opening_time - 2.0)
-	assert_bool(_unit(FRENCH_ID).is_working).is_true()
-	assert_vector(_unit(FRENCH_ID).work_place).is_equal(FIELD)
-	# Ils bâtissent encore, ils ne récoltent pas.
-	assert_int(_unit(FRENCH_ID).work_goods).is_equal(Goods.NONE)
+	_simulation.advance(_balance.opening_time - 2.0)
+	var site: Worksite = _simulation.view_for(FRENCH_ID).worksites_of(_port(FRENCH_ID).id)[0]
+	assert_bool(site.is_working).is_true()
+	assert_vector(site.place).is_equal(FIELD)
 	assert_array(_port(FRENCH_ID).opened).is_empty()
-	_simulation.advance(4.0)
+	TestMaps.finish_works(_simulation)
 	assert_array(_port(FRENCH_ID).opened).contains_exactly([Goods.FOOD])
-	# Eux retournent au bois.
-	assert_int(_unit(FRENCH_ID).trip_goods).is_equal(Goods.WOOD)
 	_simulation.advance(_balance.harvest_time)
 	assert_int(_port(FRENCH_ID).stock_of(Goods.FOOD)).is_equal(1)
 	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_greater(0)
@@ -67,13 +63,12 @@ func test_only_a_wild_deposit_in_reach_can_be_opened() -> void:
 	assert_str(_open(FRENCH_ID, Goods.RUM)).contains("se fabrique")
 	assert_str(_open(PIRATE_ID, Goods.GOLD)).contains("pirates")
 	assert_str(_simulation.submit(
-		PIRATE_ID, OpeningSystem.open_order(_unit(FRENCH_ID).id, Goods.FOOD)
+		PIRATE_ID, OpeningSystem.open_order(_port(FRENCH_ID).id, Goods.FOOD)
 	)).contains("pas à vous")
 	assert_str(_open(FRENCH_ID, Goods.FOOD)).is_empty()
-	var second: Settlers = _simulation._state.add_settlers(_state_port(FRENCH_ID))
-	var order: Order = OpeningSystem.open_order(second.id, Goods.FOOD)
+	var order: Order = OpeningSystem.open_order(_port(FRENCH_ID).id, Goods.FOOD)
 	assert_str(_simulation.submit(FRENCH_ID, order)).contains("déjà en chantier")
-	_simulation.advance(_walk(FIELD) + _balance.opening_time + 2.0)
+	TestMaps.finish_works(_simulation)
 	assert_str(_simulation.submit(FRENCH_ID, order)).contains("l'a déjà")
 	assert_int(_state_port(FRENCH_ID).stock_of(Goods.WOOD)).is_greater_equal(7)
 
@@ -82,7 +77,7 @@ func test_without_wood_the_order_says_what_is_missing() -> void:
 	_state_port(FRENCH_ID).stockpile.clear()
 	assert_str(_open(FRENCH_ID, Goods.GOLD)).contains("2 bois")
 	assert_int(_unit(FRENCH_ID).goods).is_equal(Goods.WOOD)
-	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
+	assert_dict(_simulation.view_for(FRENCH_ID).worksites).is_empty()
 
 
 func test_wood_from_the_trees_always_allows_another_one() -> void:
@@ -91,16 +86,18 @@ func test_wood_from_the_trees_always_allows_another_one() -> void:
 	assert_str(_open(FRENCH_ID, Goods.GOLD)).is_empty()
 
 
-func test_settlers_at_work_do_not_start_another_site() -> void:
+func test_a_port_opens_several_deposits_at_once() -> void:
 	_state_port(FRENCH_ID).stockpile[Goods.WOOD] = 9
-	_open(FRENCH_ID, Goods.FOOD)
-	assert_str(_open(FRENCH_ID, Goods.GOLD)).contains("travaillent déjà")
-	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(7)
+	assert_str(_open(FRENCH_ID, Goods.FOOD)).is_empty()
+	assert_str(_open(FRENCH_ID, Goods.GOLD)).is_empty()
+	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(5)
+	TestMaps.finish_works(_simulation)
+	assert_array(_port(FRENCH_ID).opened).contains_exactly_in_any_order([Goods.FOOD, Goods.GOLD])
 
 
 func test_everyone_sees_what_is_built_but_not_the_orders() -> void:
 	_open(FRENCH_ID, Goods.FOOD)
-	_simulation.advance(_walk(FIELD) + _balance.opening_time + 2.0)
+	TestMaps.finish_works(_simulation)
 	var port_id: int = _port(FRENCH_ID).id
 	var seen: PlayerView = PlayerView.from_dict(_simulation.view_for(PIRATE_ID).to_dict())
 	assert_array(seen.ports[port_id].opened).contains_exactly([Goods.FOOD])
@@ -127,12 +124,8 @@ func _create() -> void:
 	), _balance)
 
 
-func _walk(place: Vector2) -> float:
-	return place.length() / _balance.settlers_speed
-
-
 func _open(player_id: int, goods: int) -> String:
-	return _simulation.submit(player_id, OpeningSystem.open_order(_unit(player_id).id, goods))
+	return _simulation.submit(player_id, OpeningSystem.open_order(_port(player_id).id, goods))
 
 
 func _port(player_id: int) -> Port:

@@ -149,7 +149,7 @@ func _port_to_upgrade(view: PlayerView) -> Port:
 		var is_early: bool = port.level == 1 and view.fleet_places_used() >= 3
 		if port.level >= LAST_PORT_LEVEL or not (is_early or not view.has_fleet_room()):
 			continue
-		if not UpgradeSystem.is_under_way(view.settlers_of(port.id), port.position):
+		if not WorksiteSystem.is_under_way(view.worksites_of(port.id), port.position):
 			return port
 	return null
 
@@ -158,14 +158,11 @@ func _upgrade(view: PlayerView) -> void:
 	var port: Port = _port_to_upgrade(view)
 	if port == null or not _missing().is_empty():
 		return
-	for unit: Settlers in view.settlers_of(port.id):
-		if not unit.is_building():
-			_submit(UpgradeSystem.port_order(unit.id))
-			return
+	_submit(UpgradeSystem.port_order(port.id))
 
 
 ## Bâtit les exploitations une à une : d'abord ce qui manque pour la prochaine dépense, puis
-## ce qui s'exporte. Elles travaillent ensuite seules, et les colons retournent au bois.
+## ce qui s'exporte. Elles travaillent ensuite seules.
 func _open_deposits() -> void:
 	var view: PlayerView = _view()
 	if Sawmill.kept_wood(_balance, view.own_ports()) > 0:
@@ -178,32 +175,29 @@ func _open_deposits() -> void:
 	if not is_reckless:
 		lacking = _missing()
 	for port: Port in view.own_ports():
-		var units: Array[Settlers] = view.settlers_of(port.id)
+		var sites: Array[Worksite] = view.worksites_of(port.id)
 		var wild: Array[int] = port.harvestable.filter(
-			func(goods: int) -> bool: return OpeningSystem.is_needed(port, units, goods)
+			func(goods: int) -> bool: return OpeningSystem.is_needed(port, sites, goods)
 		)
 		var needed: Array[int] = wild.filter(
 			func(goods: int) -> bool: return lacking.has(goods)
 		)
 		var wanted: Array[int] = needed + wild.filter(Goods.is_exportable)
-		for unit: Settlers in units:
-			if not wanted.is_empty() and not unit.is_building():
-				_submit(OpeningSystem.open_order(unit.id, wanted[0]))
-				return
+		if not wanted.is_empty():
+			_submit(OpeningSystem.open_order(port.id, wanted[0]))
+			return
 
 
 ## La première scierie passe avant tout : son bois est gardé.
 func _build_sawmill(view: PlayerView) -> void:
 	for port: Port in view.own_ports():
-		var units: Array[Settlers] = view.settlers_of(port.id)
 		var place: Variant = TestMaps.free_place(
-			_balance, _map, _simulation._state.felled, port.position, port.taken_places(units),
-			Building.SAWMILL
+			_balance, _map, _simulation._state.felled, port.position,
+			port.taken_places(view.worksites_of(port.id)), Building.SAWMILL
 		)
-		for unit: Settlers in units:
-			if place != null and not unit.is_building():
-				_submit(BuildingSystem.build_order(unit.id, Building.SAWMILL, place as Vector2))
-				return
+		if place != null:
+			_submit(BuildingSystem.build_order(port.id, Building.SAWMILL, place as Vector2))
+			return
 
 
 ## Ce qui manque pour la prochaine dépense : un port à améliorer, sinon un navire.
