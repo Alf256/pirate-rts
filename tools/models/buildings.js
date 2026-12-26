@@ -121,8 +121,9 @@ function hallBuilding(b, kind, style, draw = () => {}) {
 function hoist(b, style, x, y, front) {
   dormer(b, style, style.faction, x, y, front - 0.06);
   b.beam('darkPlanks', [x, y + 0.72, front - 0.6], [x, y + 0.72, front + 0.75], 0.09);
-  b.line([x, y + 0.7, front + 0.68], [x, y - 0.5, front + 0.68], 0.018);
-  crate(b, x, y - 0.92, front + 0.68, 0.36, 0.4);
+  // Assez haut pour qu'on passe dessous.
+  b.line([x, y + 0.7, front + 0.68], [x, y - 0.02, front + 0.68], 0.018);
+  crate(b, x, y - 0.4, front + 0.68, 0.36, 0.4);
 }
 
 function warehouse(b, style) {
@@ -209,7 +210,7 @@ function distillery(b, style) {
   hallBuilding(b, 'distillery', style);
   if (style.faction === 'pirate') {
     still(b, 0.95, 1.25, -0.2);
-    b.at(1.2, GROUND, -1.25, 0, () => cask(b, 0.6, 1.1));
+    b.at(1.05, GROUND, -1.35, 0, () => cask(b, 0.6, 1.1));
   } else {
     // La porte s'ouvre entre les deux.
     still(b, 1.15, -1.35, 0.5);

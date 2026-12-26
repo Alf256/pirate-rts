@@ -133,9 +133,12 @@ func _repair(ship: Ship) -> bool:
 	return _submit(RepairSystem.repair_order([ship.id]))
 
 
+## Le premier navire commandé peut faire passer un port à améliorer avant le suivant.
 func _build(view: PlayerView) -> void:
 	for port: Port in view.own_ports():
-		if not port.is_building() and _view().has_fleet_room() and _missing().is_empty():
+		if _port_to_upgrade(_view()) != null or not _missing().is_empty():
+			return
+		if not port.is_building() and _view().has_fleet_room():
 			_submit(ConstructionSystem.build_order(port.id))
 
 
