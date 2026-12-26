@@ -4,6 +4,8 @@ extends Node3D
 
 ## Un bâtiment occupe maintenant cette place.
 signal ground_taken(center: Vector2, radius: float)
+## Le sol doit être aplani à ces places, les seules bâties par ce port.
+signal town_changed(port_id: int, places: PackedVector2Array)
 
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
 
@@ -11,6 +13,8 @@ var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
 var _nodes: Dictionary[int, PortNode] = {}
 var _own_ids: Array[int] = []
+## Places bâties ou en chantier de chaque port.
+var _towns: Dictionary[int, PackedVector2Array] = {}
 ## Camp montré pour chaque port.
 var _owners: Dictionary[int, int] = {}
 var _selected_id: int = 0
@@ -74,6 +78,7 @@ func _remove(port_id: int) -> void:
 
 func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) -> void:
 	var node: PortNode = _nodes[port.id]
+	_level_town(port, settlers)
 	for index: int in range(node.building_count(), port.buildings.size()):
 		var building: int = port.buildings[index]
 		var place: Vector2 = port.building_places[index]
@@ -103,6 +108,17 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 					unit.owner_id, balance.building_time
 				)
 			)
+
+
+## À faire avant de poser les modèles sur le sol.
+func _level_town(port: Port, settlers: Array[Settlers]) -> void:
+	var places: PackedVector2Array = port.building_places.duplicate()
+	for unit: Settlers in settlers:
+		if unit.building != Building.NONE and unit.building_place not in places:
+			places.append(unit.building_place)
+	if _towns.get(port.id, PackedVector2Array()) != places:
+		_towns[port.id] = places
+		town_changed.emit(port.id, places)
 
 
 func _show_construction(node: PortNode, port: Port, is_awaited: bool) -> void:

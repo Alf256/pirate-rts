@@ -72,6 +72,7 @@ func _ready() -> void:
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height)
 	_ports.ground_taken.connect(_map_display.build_on)
+	_ports.town_changed.connect(_level_town)
 	_roads.ground_taken.connect(_map_display.build_on)
 	_settlers.ground_taken.connect(_map_display.clear_ground)
 	_camera.limit_to(_map.bounds)
@@ -173,6 +174,12 @@ func _has_troops() -> bool:
 func _fit_camera() -> void:
 	_camera.fit_below(_score.bar_height())
 	_control_bar.fit_below(_score.bar_height())
+
+
+## Les routes proches suivent le sol : elles se redessinent ensuite, avec la même vue.
+func _level_town(port_id: int, places: PackedVector2Array) -> void:
+	for place: Vector2 in _map_display.level_town(port_id, places):
+		_roads.forget_around(place, LevelledGround.REACH)
 
 
 func _on_view_received(view: PlayerView) -> void:

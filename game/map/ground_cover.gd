@@ -30,6 +30,7 @@ const DETAILS: Dictionary[int, Dictionary] = {
 }
 
 var _reliefs: Array[Relief] = []
+var _ground: LevelledGround
 ## Rayon laissé nu autour de chaque port, gisement et bâtiment.
 var _clearings: Dictionary[Vector2, float] = {}
 ## Île de chaque carré déjà regardé ; null en pleine mer.
@@ -41,7 +42,8 @@ var _waiting: Array[Vector2i] = []
 var _seen := Rect2()
 
 
-func setup(map: SeaMap) -> void:
+func setup(map: SeaMap, ground: LevelledGround) -> void:
+	_ground = ground
 	Vegetation.load_models()
 	_reliefs = map.reliefs()
 	for port: Vector2 in map.all_ports():
@@ -79,6 +81,14 @@ func clear(center: Vector2, radius: float) -> void:
 	_clearings[center] = maxf(radius, _clearings.get(center, 0.0))
 	for tile: Vector2i in _grown.keys():
 		if _area_of(tile).grow(radius * Forest.CLEARING_EDGE).has_point(center):
+			_remove(tile)
+			_waiting.append(tile)
+
+
+## Le sol de cette partie de la carte vient d'être aplani : ses détails repoussent dessus.
+func relevel(area: Rect2) -> void:
+	for tile: Vector2i in _grown.keys():
+		if _area_of(tile).intersects(area):
 			_remove(tile)
 			_waiting.append(tile)
 
@@ -131,8 +141,16 @@ func _grow(tile: Vector2i) -> void:
 	random.seed = hash(tile)
 	var details: Dictionary[StringName, Array] = Forest.sow(grove, random, DETAILS, SPACING, true)
 	var plants := Node3D.new()
+	var is_levelled: bool = _ground.touches(grove.area)
 	for model: StringName in details:
-		plants.add_child(Vegetation.stand(model, details[model]))
+		var places: Array = details[model]
+		if is_levelled:
+			places = places.map(func(place: Transform3D) -> Transform3D:
+				var natural: float = grove.relief.height_at(MapSpace.to_map(place.origin))
+				place.origin.y += _ground.height_at(MapSpace.to_map(place.origin), natural) - natural
+				return place
+			)
+		plants.add_child(Vegetation.stand(model, places))
 	add_child(plants)
 	_grown[tile] = plants
 
