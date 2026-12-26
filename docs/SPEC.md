@@ -145,6 +145,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
 - Un navire coulé ou capturé emporte les soldats à bord. Pendant un voyage en Europe, ils restent à bord.
 - Un adversaire ne voit des soldats qu'à portée de vue de ses navires et de ses ports. À bord, leur nombre s'affiche au-dessus du navire. Il ne sait jamais où ils vont.
+- Rien n'est écrit au-dessus d'une unité à terre. Une barre dit combien restent debout quand elle est choisie, ou pendant 5 secondes après une perte. Le nombre se lit dans la barre de commande, ou en passant la souris sur l'unité, à soi comme à l'ennemi.
 - À terre, une unité voit à 60 unités autour d'elle.
 - Chaque unité se reconnaît à sa tenue : casaque bleue à croix blanche et chapeau à plume, morion et cuirasse, manteaux et foulards dépareillés. Une troupe marche au pas et tire ensemble, des boucaniers non.
 - Un soldat perdu tombe sur place ; son corps reste quelques secondes, puis disparaît. C'est un décor.

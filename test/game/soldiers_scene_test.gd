@@ -102,7 +102,7 @@ func test_special_units_carry_their_gear_and_a_barrel_counts_down() -> void:
 		_show()
 		assert_int(display.node_for(unit.id).standing_count()).is_equal(unit.count)
 		assert_bool(display.node_for(unit.id)._cannon != null).is_equal(weapon == SoldiersWeapon.CANNON)
-		assert_str(display._labels[unit.id].text).is_equal(
+		assert_str(SoldiersHover.describe(unit, _state_view())).is_equal(
 			"%d %s" % [unit.count, Soldiers.SPECIAL_NAMES[weapon].to_lower()]
 		)
 	var barrel := PowderBarrel.new()
@@ -117,6 +117,48 @@ func test_special_units_carry_their_gear_and_a_barrel_counts_down() -> void:
 	_state.barrels.clear()
 	_show()
 	assert_object(barrels.node_for(900)).is_null()
+
+
+func test_nothing_is_written_above_soldiers_ashore() -> void:
+	_state.add_soldiers(ENEMY_ID, Vector2(30, 14))
+	_show()
+	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
+	assert_array(display.find_children("*", "Label3D", true, false)).is_empty()
+
+
+func test_a_bar_shows_who_is_chosen_or_just_hit() -> void:
+	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
+	var bar: HullBar = display._bars[_unit.id]
+	assert_bool(bar.visible).is_false()
+	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	assert_bool(bar.visible).is_true()
+	_click(EMPTY_PLACE, MOUSE_BUTTON_LEFT)
+	assert_bool(bar.visible).is_false()
+	_unit.count -= 3
+	_show()
+	assert_bool(bar.visible).is_true()
+	assert_float(bar.get_instance_shader_parameter(&"ratio") as float).is_equal_approx(0.5, 0.01)
+	_state.time += SoldiersDisplay.HIT_TIME + 1.0
+	_show()
+	assert_bool(bar.visible).is_false()
+
+
+func test_hovering_an_enemy_tells_how_many_they_are() -> void:
+	var enemy: Soldiers = _state.add_soldiers(ENEMY_ID, Vector2(34, 14))
+	enemy.level = 2
+	enemy.count = 4
+	_show()
+	var hover: SoldiersHover = _scene._soldiers_hover
+	await _hover(enemy.position)
+	assert_bool(hover.visible).is_true()
+	assert_str(hover._text.text).is_equal("4 boucaniers  ·  Niv. 2")
+	await _hover(EMPTY_PLACE)
+	assert_bool(hover.visible).is_false()
+	# Sur l'interface, rien : le mouvement ne revient pas à la carte.
+	await _hover(enemy.position)
+	hover._input(InputEventMouseMotion.new())
+	await await_idle_frame()
+	assert_bool(hover.visible).is_false()
 
 
 func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> void:
@@ -379,6 +421,18 @@ func _is_panel_shown() -> bool:
 
 func _show() -> void:
 	_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))
+
+
+func _state_view() -> PlayerView:
+	return PlayerView.capture(_state, PLAYER_ID)
+
+
+func _hover(point: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = _camera.unproject_position(MapSpace.to_scene(point))
+	get_viewport().push_input(motion, true)
+	await await_idle_frame()
+	await await_idle_frame()
 
 
 func _click(point: Vector2, button: MouseButton) -> void:
