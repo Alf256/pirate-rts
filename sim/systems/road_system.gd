@@ -110,7 +110,7 @@ func _trace(state: Match, port: Port) -> void:
 			))
 	for deposit: Deposit in _farms_of(state, port):
 		_lay(port, ground, depots, deposit.position, Doorway.of_deposit(
-			deposit, depots[0].place
+			state.map, deposit, port.position
 		))
 	ground.open_walls()
 	for porters: Porters in state.porters.values():
@@ -169,11 +169,18 @@ static func _walls_around(state: Match, port: Port) -> PackedVector3Array:
 		for place: Vector2 in other.building_places:
 			add.call(place, state.balance.building_radius * Doorway.WALL)
 		for deposit: Deposit in _farms_of(state, other):
-			add.call(deposit.position, Doorway.FARM_WALL)
+			for wall: Vector3 in _farm_walls(state.map, deposit, other.position):
+				add.call(Vector2(wall.x, wall.y), wall.z)
 			add.call(
 				state.map.farmhouse_place(deposit), state.balance.building_radius * Doorway.WALL
 			)
 	return walls
+
+
+static func _farm_walls(map: SeaMap, deposit: Deposit, port: Vector2) -> PackedVector3Array:
+	if deposit.rock == Vector2.ZERO:
+		return FarmGate.walls(deposit, map.gate_turn(deposit, port))
+	return [Vector3(deposit.position.x, deposit.position.y, Doorway.FARM_WALL)]
 
 
 ## Gisements où ce port a bâti une exploitation.

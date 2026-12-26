@@ -346,6 +346,7 @@ const MATERIALS: Dictionary[String, Material] = {
 	"goods": preload("res://assets/models/goods.tres"),
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
+	"crops": preload("res://assets/models/crops.tres"),
 }
 ## Personnages, tous modèles libres : chaque fichier a son image peinte, et son genre un shader
 ## qui fait bouger les membres.
