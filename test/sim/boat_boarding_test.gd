@@ -29,6 +29,8 @@ func before_test() -> void:
 
 
 func test_whalers_of_every_side_capture_from_afar() -> void:
+	# Une place libre dans la flotte, sinon la prise est sabordée.
+	_state.ships.erase(_whaler.id)
 	for player_id: int in [FRENCH_ID, PIRATE_ID]:
 		var whaler: Ship = _state.add_ship(player_id, PLACE + Vector2(200, 0), 0.0, ShipClass.WHALER)
 		var target: Ship = _state.add_ship(
