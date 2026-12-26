@@ -28,6 +28,8 @@ func bar_height() -> float:
 
 
 func show_view(view: PlayerView) -> void:
+	if _view != null:
+		_announce_night(_view, view)
 	_view = view
 	for player: Player in view.players.values():
 		if not _score_labels.has(player.id):
@@ -44,6 +46,15 @@ func show_view(view: PlayerView) -> void:
 	_limits.text = "Navires %d/%d\nPorts %d/%d" % [
 		view.fleet_size(), own.max_ships, view.own_ports().size(), own.max_ports
 	]
+
+
+func _announce_night(before: PlayerView, now: PlayerView) -> void:
+	var was: float = DayCycle.night_share(before.balance(), before.time)
+	var share: float = DayCycle.night_share(now.balance(), now.time)
+	if was == 0.0 and share > 0.0:
+		show_notice("La nuit tombe : tout le monde voit moins loin")
+	elif was == 1.0 and share < 1.0:
+		show_notice("L'aube se lève : la vue revient")
 
 
 func show_event(event: MatchEvent) -> void:

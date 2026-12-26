@@ -58,6 +58,27 @@ func test_a_free_site_shows_no_sign_before_it_is_found() -> void:
 		assert_bool(sites.node_for(site.id).visible).is_equal(_fog.is_known(site.position))
 
 
+func test_the_edge_tightens_smoothly_at_night_and_the_moon_says_so() -> void:
+	var balance: Balance = _state.balance
+	var sign: NightSign = _scene.find_child("NightSign", true, false)
+	assert_bool(sign.visible).is_false()
+	assert_float(_widest()).is_equal(balance.port_vision)
+	_state.time = balance.day_duration
+	_show()
+	var last: float = _widest()
+	for _frame: int in 60:
+		_fog._process(0.5)
+		assert_float(last - _widest()).is_between(-0.001, 2.0)
+		last = _widest()
+	assert_float(last).is_equal_approx(balance.port_vision * balance.night_vision, 0.01)
+	_state.time = balance.day_duration + balance.twilight_duration + 5.0
+	_show()
+	assert_bool(sign.visible).is_true()
+	assert_str((sign.get_node("%VisionShare") as Label).text).is_equal("vue 50 %")
+	assert_str(sign.tooltip_text).contains("moins loin").contains("175 s")
+	assert_str((_scene.find_child("Notice", true, false) as Label).text).contains("La nuit tombe")
+
+
 ## Le fond du parchemin est rendu à travers les réglages d'image de la partie.
 func test_the_paper_knows_the_film_settings() -> void:
 	var environment: Environment = (_scene.get_node("Environment") as WorldEnvironment).environment
@@ -83,3 +104,10 @@ func _port_of(player_id: int) -> int:
 		if port.owner_id == player_id:
 			return port.id
 	return 0
+
+
+func _widest() -> float:
+	var widest: float = 0.0
+	for source: Vector3 in _fog.sources():
+		widest = maxf(widest, source.z)
+	return widest
