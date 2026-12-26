@@ -118,7 +118,7 @@ func test_nobody_fires_without_being_attacked() -> void:
 	_accept(PIRATE_ID)
 	var target: Ship = _merchants()[0]
 	var idle: Ship = _state.add_ship(FRENCH_ID, target.position + target.larboard() * 20.0, target.heading)
-	_state.add_port(SPANISH_ID, target.position + Vector2(20, 0))
+	_state.add_port(FRENCH_ID, target.position + Vector2(20, 0))
 	var before: Dictionary[int, float] = {}
 	for ship: Ship in _neutral_ships():
 		before[ship.id] = ship.hull

@@ -263,8 +263,11 @@ func _lead_galleon(state: Match, convoy: Convoy) -> void:
 	var quest: Quest = _quest_of(state, convoy)
 	var port: Port = null if quest == null else state.ports[quest.port_id]
 	# Quête abandonnée, déjà finie ou sans port où aller : il rentre en Europe.
-	if convoy.has_landed or port == null or port.owner_id != convoy.player_id:
+	if convoy.has_landed or port == null or state.ports_of(convoy.player_id).is_empty():
 		_sail_out(state, convoy, galleon)
+	elif port.owner_id != convoy.player_id:
+		# Port perdu : la quête en choisit un autre ce pas-ci, et il garde son cap d'ici là.
+		return
 	elif galleon.position.distance_to(port.position) <= state.balance.port_loading_range:
 		convoy.has_landed = true
 		galleon.hold.clear()
