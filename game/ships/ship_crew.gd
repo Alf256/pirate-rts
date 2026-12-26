@@ -1,13 +1,13 @@
 class_name ShipCrew
 extends Node3D
 ## Équipage d'un navire : chaque marin marche sur le pont, travaille à un poste quelques
-## secondes, puis en change. Du décor, sans effet sur les règles. `sailors.gdshader`
-## bouge leurs membres ; trois dessins suffisent à tout l'équipage.
+## secondes, puis en change ; la barre est au capitaine (`ShipCaptain`). Du décor, sans effet
+## sur les règles. `sailors.gdshader` bouge leurs membres ; trois dessins suffisent à tous.
 
 ## Ce que fait le navire, donc ce que font ses marins.
 enum Duty { SAILING, RESTING, STORM, FIGHT }
 ## Gestes, dans l'ordre du shader.
-enum Task { HELM, HAUL, SCRUB, LOOKOUT, RAM, BUCKET, SACK, FURL, TALK, ROW, HARPOON, SWIM }
+enum Task { HELM, HAUL, SCRUB, LOOKOUT, RAM, BUCKET, SACK, FURL, TALK, ROW, HARPOON, SWIM, TILLER, POINT }
 
 const LOOKS: int = 3
 ## Hauteur d'un marin dans son modèle.
@@ -18,9 +18,8 @@ const HURRY: float = 1.9
 const STEP_RATE: float = 9.4
 const TURN_SPEED: float = 7.0
 const EASE: float = 5.0
-## Durée d'une tâche, en secondes, et d'un quart à la barre.
+## Durée d'une tâche, en secondes.
 const TASK_TIME: Vector2 = Vector2(3.5, 8.0)
-const HELM_TIME: float = 25.0
 ## Un nouveau service interrompt la tâche en cours dans ce délai.
 const REACTION_TIME: float = 1.2
 ## Les gestes reprennent à l'identique après ce temps : le shader garde un petit nombre.
@@ -79,7 +78,7 @@ func show_duty(duty: Duty, is_larboard: bool = _is_larboard) -> void:
 	_duty = duty
 	_is_larboard = is_larboard
 	for sailor: Sailor in _sailors:
-		if sailor.yard < 0 and (sailor.task != Task.HELM or duty == Duty.RESTING):
+		if sailor.yard < 0:
 			sailor.left = minf(sailor.left, randf() * REACTION_TIME)
 
 
@@ -205,11 +204,6 @@ func _move_along_yard(sailor: Sailor, delta: float) -> void:
 func _choose(sailor: Sailor) -> void:
 	sailor.station = null
 	sailor.left = randf_range(TASK_TIME.x, TASK_TIME.y)
-	# Celui qui quitte la barre la laisse à un autre.
-	var is_relieved: bool = sailor.task == Task.HELM
-	if _duty != Duty.RESTING and not is_relieved and _take(sailor, ShipDeck.Post.HELM, Task.HELM):
-		sailor.left = HELM_TIME
-		return
 	if _duty == Duty.FIGHT:
 		var guns: ShipDeck.Post = (
 			ShipDeck.Post.LARBOARD_GUN if _is_larboard else ShipDeck.Post.STARBOARD_GUN
