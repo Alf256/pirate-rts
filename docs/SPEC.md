@@ -201,6 +201,7 @@ Propres aux Espagnols :
 - Ce qui est bâti se gère sur place : un clic sur un de ses bâtiments ouvre son propre menu en cercle, avec son niveau, son effet, l'amélioration et, s'il est abîmé, la réparation. Un atelier s'y arrête et s'y relance. Ce menu s'ouvre aussi sur un chantier : il dit où en sont les travaux et les ressources qui manquent encore. Un bouton grisé dit pourquoi.
 - L'entrepôt et le chantier naval touchent le port : un clic sur eux ouvre leur menu, un clic au milieu du port ouvre celui du port. Un clic sur un bâtiment adverse n'ouvre rien.
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
+- Le bouton survolé grandit et passe devant tout le reste, dans tous les menus en cercle.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut tient sur une seule ligne fine : le total des dix ressources dans tous les ports du joueur, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.

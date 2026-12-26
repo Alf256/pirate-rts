@@ -216,6 +216,20 @@ func test_a_fort_is_improved_from_its_own_menu() -> void:
 	assert_str(_client.orders[0].type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
 
 
+func test_the_hovered_action_comes_to_the_front() -> void:
+	_port.add_building(Building.DISTILLERY, DISTILLERY_PLACE)
+	_show()
+	_click(DISTILLERY_PLACE)
+	var button: ActionButton = _menu.button_for(BuildingActions.UPGRADES[Building.DISTILLERY])
+	var other: ActionButton = _menu.button_for(BuildingActions.SWITCH)
+	button.mouse_entered.emit()
+	assert_int(button.z_index).is_greater(other.z_index)
+	assert_float(button.scale.x).is_greater(1.0)
+	button.mouse_exited.emit()
+	assert_int(button.z_index).is_equal(other.z_index)
+	assert_vector(button.scale).is_equal(Vector2.ONE)
+
+
 func test_an_enemy_building_says_nothing() -> void:
 	var enemy: Port = _state.ports_of(ENEMY_ID)[0]
 	enemy.add_building(Building.TOWER, ENEMY_PORT + Vector2(20, -20))
