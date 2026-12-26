@@ -207,7 +207,11 @@ func ship_build_time(balance: Balance) -> float:
 
 func cannons(balance: Balance) -> int:
 	var tower: int = building_level(Building.TOWER)
-	return 1 + (balance.tower_cannons[tower - 1] if tower > 0 else 0)
+	var fort: int = building_level(Building.FORT)
+	return (
+		1 + (balance.tower_cannons[tower - 1] if tower > 0 else 0)
+		+ (balance.fort_cannons[fort - 1] if fort > 0 else 0)
+	)
 
 
 ## Vitesse d'une de ses exploitations, dont la maison est à ce niveau. La mission

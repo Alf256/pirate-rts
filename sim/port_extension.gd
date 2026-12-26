@@ -1,10 +1,11 @@
 class_name PortExtension
 extends RefCounted
-## Bâtiments qui agrandissent le port au lieu de se poser en ville : chacun est une aile de
-## son quai (`PortWing`). La place dépend seulement de la côte : la même chez tous les joueurs,
-## elle reste libre jusqu'aux travaux.
+## Bâtiments qui agrandissent le port au lieu de se poser en ville. L'entrepôt et le chantier
+## naval sont des ailes de son quai (`PortWing`), le Fort se dresse derrière lui. La place
+## dépend seulement de la côte : la même chez tous les joueurs, elle reste libre jusqu'aux
+## travaux.
 
-const ALL: Array[int] = [Building.WAREHOUSE, Building.SHIPYARD]
+const ALL: Array[int] = [Building.WAREHOUSE, Building.SHIPYARD, Building.FORT]
 
 
 static func is_extension(building: int) -> bool:
@@ -13,9 +14,10 @@ static func is_extension(building: int) -> bool:
 
 ## Où ce port reçoit cette extension.
 static func place_of(map: SeaMap, port: Vector2, building: int) -> Vector2:
-	return map.port_plan(port).wings[building].heart()
+	var plan: PortPlan = map.port_plan(port)
+	return plan.citadel() if building == Building.FORT else plan.wings[building].heart()
 
 
-## L'aile bâtie à cette place : celle du port voisin.
+## L'aile bâtie à cette place : celle du port voisin. Null pour les autres bâtiments.
 static func wing_at(map: SeaMap, building: int, place: Vector2) -> PortWing:
-	return map.port_plan_near(place).wings[building]
+	return map.port_plan_near(place).wings.get(building)

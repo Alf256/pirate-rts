@@ -45,6 +45,36 @@ func test_night_lights_the_lanterns_and_changes_the_sky() -> void:
 	assert_bool(_environment.glow_enabled).is_false()
 
 
+## Orange puis violet le soir, rose puis doré le matin, sans saut au milieu de la nuit.
+func test_dusk_and_dawn_have_their_own_colours() -> void:
+	var balance: Balance = _state.balance
+	var dusk: float = balance.day_duration
+	var dawn: float = dusk + balance.twilight_duration + balance.night_duration
+	var colours: Array[Color] = []
+	for time: float in [
+		dusk + balance.twilight_duration * 0.25, dusk + balance.twilight_duration * 0.5,
+		dawn + balance.twilight_duration * 0.5, dawn + balance.twilight_duration * 0.75,
+	]:
+		await _show_at(time)
+		colours.append(_environment.background_color)
+	for index: int in 4:
+		for other: int in index:
+			assert_float(_distance(colours[index], colours[other])).is_greater(0.15)
+	# Violet : plus de bleu que de rouge. Orange, rose et or : l'inverse.
+	assert_float(colours[1].b).is_greater(colours[1].r)
+	for warm: int in [0, 2, 3]:
+		assert_float(colours[warm].r).is_greater(colours[warm].b)
+	var light: DayLight = _scene.get_node("DayLight")
+	light.show_night(1.0, false)
+	var before: Color = _environment.ambient_light_color
+	light.show_night(1.0, true)
+	assert_that(_environment.ambient_light_color).is_equal(before)
+
+
+func _distance(first: Color, second: Color) -> float:
+	return Vector3(first.r, first.g, first.b).distance_to(Vector3(second.r, second.g, second.b))
+
+
 func test_leaving_the_match_brings_the_day_back() -> void:
 	await _show_at(_state.balance.day_duration + _state.balance.twilight_duration + 5.0)
 	assert_float(DayLight.lamps).is_equal(1.0)

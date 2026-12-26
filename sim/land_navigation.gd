@@ -54,7 +54,7 @@ static func obstacles_of(state: Match) -> PackedVector3Array:
 		found.append(Vector3(port.position.x, port.position.y, state.balance.port_radius))
 		for index: int in port.buildings.size():
 			var place: Vector2 = port.building_places[index]
-			if PortExtension.is_extension(port.buildings[index]):
+			if PortWing.PIECES.has(port.buildings[index]):
 				found.append_array(Doorway.walls_of(
 					state.map, port.buildings[index], place, state.balance
 				))

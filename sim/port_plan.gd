@@ -10,7 +10,7 @@ const LAUNCH_STEP: float = 2.0
 const LAUNCH_ENOUGH: float = 16.0
 ## Du milieu du chantier naval au bout de sa cale.
 const LAUNCH_START: float = 7.4
-## Derrière le port, la place du fort (#301), qui le domine.
+## Derrière le port, la place du Fort, qui le domine.
 const CITADEL_BEHIND: float = 11.0
 ## Le quai et ses bâtiments s'écartent de cette distance de leur milieu.
 const WING_DEPTH: float = 3.4
@@ -42,7 +42,7 @@ static func create(map: SeaMap, port: Vector2) -> PortPlan:
 	return plan
 
 
-## Où se bâtit le fort.
+## Où se bâtit le Fort.
 func citadel() -> Vector2:
 	return _port - shore.sea() * CITADEL_BEHIND
 

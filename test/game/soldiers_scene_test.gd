@@ -32,7 +32,7 @@ func before_test() -> void:
 	_state.add_player(ENEMY_ID, Faction.PIRATE)
 	_ship = _state.add_ship(PLAYER_ID, SHIP_PLACE)
 	_port = _state.add_port(PLAYER_ID, Vector2.ZERO)
-	_port.add_building(Building.PRESIDIO, BARRACKS)
+	_port.add_building(Building.FORT, BARRACKS)
 	_unit = _state.add_soldiers(PLAYER_ID, Vector2(20, 14))
 	_client = auto_free(RecordingClient.new())
 	_scene = TestMatchScene.create()
@@ -43,6 +43,17 @@ func before_test() -> void:
 	_camera = _scene.get_node("MatchCamera")
 	_camera.look_at_map(Vector2.ZERO)
 	_bar = _scene.get_node("Interface/ControlBar")
+
+
+func test_a_building_where_this_side_does_not_recruit_says_what_to_build() -> void:
+	_port.remove_building(0)
+	_port.add_building(Building.TAVERN, BARRACKS)
+	_show()
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	_show()
+	assert_bool(_barracks().visible).is_true()
+	assert_bool(_recruit_button().disabled).is_true()
+	assert_str(_recruit_button().tooltip_text).contains("Bâtissez un Fort")
 
 
 func test_a_barracks_offers_the_unit_of_its_side_and_its_price() -> void:
@@ -102,7 +113,7 @@ func test_special_units_carry_their_gear_and_a_barrel_counts_down() -> void:
 		_show()
 		assert_int(display.node_for(unit.id).standing_count()).is_equal(unit.count)
 		assert_bool(display.node_for(unit.id)._cannon != null).is_equal(weapon == SoldiersWeapon.CANNON)
-		assert_str(display._labels[unit.id].text).is_equal(
+		assert_str(SoldiersHover.describe(unit, _state_view())).is_equal(
 			"%d %s" % [unit.count, Soldiers.SPECIAL_NAMES[weapon].to_lower()]
 		)
 	var barrel := PowderBarrel.new()
@@ -119,6 +130,50 @@ func test_special_units_carry_their_gear_and_a_barrel_counts_down() -> void:
 	assert_object(barrels.node_for(900)).is_null()
 
 
+func test_nothing_is_written_above_soldiers_ashore() -> void:
+	_state.add_soldiers(ENEMY_ID, Vector2(30, 14))
+	_show()
+	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
+	assert_array(display.find_children("*", "Label3D", true, false)).is_empty()
+
+
+func test_a_bar_shows_who_is_chosen_or_just_hit() -> void:
+	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
+	var bar: HullBar = display._bars[_unit.id]
+	assert_bool(bar.visible).is_false()
+	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	assert_bool(bar.visible).is_true()
+	_click(EMPTY_PLACE, MOUSE_BUTTON_LEFT)
+	assert_bool(bar.visible).is_false()
+	_unit.count -= 3
+	_show()
+	assert_bool(bar.visible).is_true()
+	assert_float(bar.get_instance_shader_parameter(&"ratio") as float).is_equal_approx(0.5, 0.01)
+	_state.time += SoldiersDisplay.HIT_TIME + 1.0
+	_show()
+	assert_bool(bar.visible).is_false()
+
+
+func test_hovering_an_enemy_tells_how_many_they_are() -> void:
+	var enemy: Soldiers = _state.add_soldiers(ENEMY_ID, Vector2(34, 14))
+	enemy.level = 2
+	enemy.count = 4
+	_show()
+	var hover: SoldiersHover = _scene._soldiers_hover
+	# Sinon la vue glisse : la souris du système est au bord de l'écran.
+	_camera.set_process(false)
+	await _hover(enemy.position)
+	assert_bool(hover.visible).is_true()
+	assert_str(hover._text.text).is_equal("4 boucaniers  ·  Niv. 2")
+	await _hover(EMPTY_PLACE)
+	assert_bool(hover.visible).is_false()
+	# Sur l'interface, rien : le mouvement ne revient pas à la carte.
+	await _hover(enemy.position)
+	hover._input(InputEventMouseMotion.new())
+	await await_idle_frame()
+	assert_bool(hover.visible).is_false()
+
+
 func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> void:
 	var port_menu: PortMenu = _bar.get_node("%PortMenu")
 	_click(_port.position, MOUSE_BUTTON_LEFT)
@@ -130,7 +185,7 @@ func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> vo
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	assert_bool(port_menu.visible).is_false()
 	assert_bool(_barracks().visible).is_true()
-	assert_str((_barracks().get_node("%BarracksTitle") as Label).text).is_equal("Presidio")
+	assert_str((_barracks().get_node("%BarracksTitle") as Label).text).is_equal("Fort")
 	assert_str((_barracks().get_node("%BarracksEffect") as Label).text).contains("2 fois plus vite")
 	_click(EMPTY_PLACE, MOUSE_BUTTON_LEFT)
 	assert_bool(_barracks().visible).is_false()
@@ -323,8 +378,7 @@ func test_the_weapon_and_level_are_seen_on_the_map() -> void:
 		assert_int(node._figures[0].mesh.get_instance_shader_parameter(&"stance")).is_equal(
 			SoldiersDisplay.STANCES[weapon]
 		)
-		var labels: Array[Node] = node.find_children("*", "Label3D", true, false)
-		assert_str((labels[0] as Label3D).text).contains("Niv. 3")
+		assert_str(SoldiersHover.describe(enemy, _state_view())).contains("Niv. 3")
 
 
 func test_an_attack_out_of_sight_warns_and_space_goes_there() -> void:
@@ -383,6 +437,18 @@ func _is_panel_shown() -> bool:
 
 func _show() -> void:
 	_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))
+
+
+func _state_view() -> PlayerView:
+	return PlayerView.capture(_state, PLAYER_ID)
+
+
+func _hover(point: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = _camera.unproject_position(MapSpace.to_scene(point))
+	get_viewport().push_input(motion, true)
+	await await_idle_frame()
+	await await_idle_frame()
 
 
 func _click(point: Vector2, button: MouseButton) -> void:

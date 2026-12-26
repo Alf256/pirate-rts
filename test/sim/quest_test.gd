@@ -17,23 +17,98 @@ var _state: Match
 func before_test() -> void:
 	_balance = TestBalance.free_wood()
 	_balance.storm_count = 0
-	_balance.quest_first_wait = WAIT
-	# Les quêtes maritimes ont leur propre test.
-	_balance.sea_quest_first_wait = INF
-	_balance.quest_wait = WAIT * 2.0
-	_balance.quest_wait_spread = 0.0
+	# Une seule tranche, sans fin : chaque test choisit ses heures.
+	_balance.quest_slice = 1.0e9
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE, Faction.SPANISH],
 		[Vector2(40, 0), Vector2(40, 1000), Vector2(40, 2000)], 1000, SeaMap.open_sea(),
 		[Vector2.ZERO, Vector2(0, 1000), Vector2(0, 2000)]
 	), _balance)
 	_state = _simulation._state
+	for player_id: int in PLAYERS:
+		_plan(player_id, WAIT)
+		# Les quêtes maritimes ont leur propre test.
+		_player(player_id).quest_times[QuestKind.Origin.SEA] = INF
 
 
-func test_the_first_quest_comes_after_two_minutes_then_every_four() -> void:
+## Une de chaque origine par tranche de 10 minutes, jamais avant 3 minutes, à des moments
+## différents d'un joueur et d'une partie à l'autre.
+func test_each_slice_brings_one_quest_of_each_origin(
+	trial: bool, _test_parameters := [[false], [true]]
+) -> void:
+	var balance: Balance = Balance.trial() if trial else Balance.new()
+	var speed: float = Balance.TRIAL_SPEED if trial else 1.0
+	assert_float(balance.quest_slice).is_equal_approx(600.0 / speed, 0.001)
+	assert_float(balance.quest_earliest).is_equal_approx(180.0 / speed, 0.001)
+	var system := QuestSystem.new()
+	var moments: Array[float] = []
+	for _match: int in 5:
+		var state := Match.new(balance, 100000, SeaMap.open_sea())
+		for player_id: int in PLAYERS:
+			state.add_player(player_id, [Faction.FRENCH, Faction.PIRATE, Faction.SPANISH][player_id - 1])
+			state.add_port(player_id, Vector2(0, 1000 * player_id))
+		system.setup(state, null)
+		var counts: Dictionary[Vector3i, int] = {}
+		while state.time < balance.quest_slice * 3.0:
+			state.time += 0.5
+			system.tick(state, 0.5)
+			for player: Player in state.players.values():
+				for quest: Quest in player.quests:
+					assert_float(state.time).is_greater_equal(balance.quest_earliest)
+					var origin: int = balance.quest_kind(quest.kind_id).origin
+					var key := Vector3i(player.id, origin, floori((state.time - 0.5) / balance.quest_slice))
+					counts[key] = counts.get(key, 0) + 1
+					moments.append(state.time)
+				player.quests.clear()
+		assert_int(counts.size()).is_equal(3 * 2 * 3)
+		assert_array(counts.values().filter(func(count: int) -> bool: return count != 1)).is_empty()
+	var different: Dictionary[float, bool] = {}
+	for moment: float in moments:
+		different[moment] = true
+	assert_int(different.size()).is_greater(moments.size() / 2)
+
+
+func test_a_quest_due_at_the_very_end_of_a_slice_does_not_skip_the_next_one() -> void:
 	var balance := Balance.new()
-	assert_float(balance.quest_first_wait).is_equal(120.0)
-	assert_float(balance.quest_wait).is_equal(240.0)
+	var state := Match.new(balance, 100000, SeaMap.open_sea())
+	var player: Player = state.add_player(1, Faction.FRENCH)
+	state.add_port(1, Vector2.ZERO)
+	var system := QuestSystem.new()
+	system.setup(state, null)
+	player.quest_times[QuestKind.Origin.COLONY] = balance.quest_slice - 0.01
+	state.time = balance.quest_slice
+	system.tick(state, 0.05)
+	assert_int(player.quests.size()).is_greater(0)
+	assert_float(player.quest_times[QuestKind.Origin.COLONY]) \
+		.is_between(balance.quest_slice, balance.quest_slice * 2.0)
+
+
+func test_a_late_quest_comes_as_soon_as_the_previous_one_ends() -> void:
+	_simulation.advance(WAIT + 0.5)
+	var first: int = _quest(FRENCH_ID).id
+	_plan(FRENCH_ID, WAIT * 2.0)
+	_simulation.advance(WAIT * 2.0)
+	assert_int(_quest(FRENCH_ID).id).is_equal(first)
+	_submit(FRENCH_ID, QuestSystem.decline_order(first))
+	_simulation.advance(0.1)
+	assert_int(_quest(FRENCH_ID).id).is_not_equal(first)
+
+
+func test_a_finished_quest_gives_score_shown_at_its_port() -> void:
+	_accept(FRENCH_ID)
+	_simulation.take_events(FRENCH_ID)
+	_simulation.take_events(PIRATE_ID)
+	var before: int = _player(FRENCH_ID).score
+	for index: int in 3:
+		_muster(FRENCH_ID)
+	_simulation.advance(0.5)
+	assert_int(_player(FRENCH_ID).score - before).is_equal(25)
+	var completed: Array[MatchEvent] = _simulation.take_events(FRENCH_ID).filter(
+		func(event: MatchEvent) -> bool: return event.type == QuestSystem.COMPLETED
+	)
+	assert_int(completed[0].data["points"]).is_equal(25)
+	assert_vector(completed[0].data["position"]).is_equal(_port(FRENCH_ID).position)
+	assert_array(_events(PIRATE_ID)).not_contains([QuestSystem.COMPLETED])
 
 
 func test_a_traveller_offers_each_faction_its_quest() -> void:
@@ -139,6 +214,7 @@ func test_a_refused_quest_leaves_and_another_comes_later() -> void:
 	var quest_id: int = _quest(FRENCH_ID).id
 	assert_str(_submit(FRENCH_ID, QuestSystem.decline_order(quest_id))).is_empty()
 	assert_array(_quests(FRENCH_ID)).is_empty()
+	_plan(FRENCH_ID, _state.time + WAIT * 2.0)
 	_simulation.advance(WAIT * 2.0 - 1.0)
 	assert_array(_quests(FRENCH_ID)).is_empty()
 	_simulation.advance(1.5)
@@ -177,10 +253,12 @@ func test_only_its_player_can_answer_and_knows_of_it() -> void:
 func test_a_finished_quest_returns_with_a_bigger_goal() -> void:
 	_accept(SPANISH_ID)
 	_catch_a_whale(SPANISH_ID)
+	_plan(SPANISH_ID, _state.time + WAIT)
 	_simulation.advance(WAIT * 2.0 + 0.5)
 	assert_int(_quest(SPANISH_ID).count).is_equal(2)
 	_player(PIRATE_ID).quests_done[&"tavern_feast"] = 1
 	_player(PIRATE_ID).quests.clear()
+	_plan(PIRATE_ID, _state.time)
 	_simulation.advance(WAIT)
 	assert_int(_quest(PIRATE_ID).count).is_equal(6)
 
@@ -192,6 +270,7 @@ func test_the_governor_then_wants_seasoned_units() -> void:
 	for index: int in 3:
 		units.append(_muster(FRENCH_ID))
 	_accept(FRENCH_ID)
+	_plan(FRENCH_ID, _state.time + WAIT)
 	_simulation.advance(WAIT * 2.0 + 1.0)
 	_accept(FRENCH_ID)
 	assert_int(_quest(FRENCH_ID).level).is_equal(2)
@@ -202,6 +281,7 @@ func test_the_governor_then_wants_seasoned_units() -> void:
 	_simulation.advance(0.5)
 	assert_array(_quests(FRENCH_ID)).is_empty()
 	_player(FRENCH_ID).quests_done[&"governor_feast"] = _balance.soldiers_highest_level()
+	_plan(FRENCH_ID, _state.time)
 	_simulation.advance(WAIT * 3.0)
 	assert_array(_quests(FRENCH_ID)).is_empty()
 
@@ -260,6 +340,10 @@ func test_every_quest_of_the_list_can_be_finished() -> void:
 				assert_bool(Goods.is_natural(kind.goods)).is_false()
 			if kind.goal == QuestKind.Goal.MUSTER:
 				assert_int(kind.count).is_less_equal(_balance.max_soldiers)
+
+
+func _plan(player_id: int, time: float) -> void:
+	_player(player_id).quest_times[QuestKind.Origin.COLONY] = time
 
 
 func _worth_seen_by(player_id: int) -> int:

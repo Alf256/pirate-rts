@@ -34,9 +34,11 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor |
 | Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
+| Survol d'une unité | `SoldiersHover` | Nombre, sorte et niveau des soldats sous le pointeur |
 | Unité spéciale | `SoldiersWeapon.is_special` | Canonniers (`CANNON`), piquiers (`PIKE`) ou artificiers (`POWDER_BARREL`) : leur arme les définit et ne change pas |
 | Baril de poudre | `PowderBarrel` | Posé par des artificiers contre un bâtiment ; il explose, ou un défenseur l'éteint (`snuffed`) |
-| Caserne | `Barracks` | Bâtiment où l'on recrute, arme et complète les soldats : hôtel des mousquetaires (`MUSKETEERS_HALL`), presidio (`PRESIDIO`) ou taverne (`TAVERN`), selon le camp |
+| Caserne | `Barracks` | Bâtiment où un camp recrute, arme et complète ses soldats : le Fort (`FORT`) pour les Français et les Espagnols, la taverne (`TAVERN`) pour les pirates. Le joueur lit « lieu de recrutement » |
+| Fort | `FORT` | Extension du port, pour tous les camps : des canons (`fort_cannons`) et, sauf chez les pirates, la caserne |
 | Arme | `SoldiersWeapon`, `WeaponSystem` | Ce que porte une unité de soldats, deux au choix par camp : mousquet ou grenades, arquebuse ou épée, long fusil ou sabre. Elle en change (`equip`) gratuitement près d'une caserne |
 | Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |
 | Combat terrestre | `LandCombatSystem` | Tirs des soldats sur des soldats, des charrettes, un bâtiment ou un navire près du rivage |
@@ -51,13 +53,14 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Abattage | `Woodcutting` | Coupe des arbres par une scierie, qui en tire du bois, ou à la place d'un chantier |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres tombent au début du chantier |
-| Extension du port | `PortExtension` | Bâtiment qui agrandit le port au lieu de se poser en ville : entrepôt, chantier naval |
+| Extension du port | `PortExtension` | Bâtiment qui agrandit le port au lieu de se poser en ville : entrepôt et chantier naval le long du rivage, Fort derrière le port |
 | Aile du port | `PortWing`, `WingModel` | Ce qu'une extension ajoute au port : un quai (`quay`) et un deuxième rang vers les terres (`yard`), faits de tronçons |
 | Plan du port | `PortPlan`, `SeaMap.port_plan` | Place de chaque aile et du Fort, propre à chaque port et déduite de la carte |
 | Rivage | `Waterfront` | Ligne douce qui suit la côte des deux côtés d'un port ; ses ailes la longent |
-| Cale du chantier naval | `slipways.js`, `launchways.js` | Rampe du chantier naval, ses rails et ses pilotis dans l'eau |
+| Cale du port | `Slipway` | Là où un port construit son navire : sur la rampe du chantier naval (`slipways.js`, `launchways.js`), sinon à côté du port |
+| Mise à l'eau | `Launching`, `LaunchSystem` | Trajet d'un navire neuf, de sa cale à la mer. Intouchable et sans ordres jusqu'au bout |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
-| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), scierie (`SAWMILL`), comptoir commercial (`TRADING_POST`) ou caserne, ajouté à un port par ses charrettes et ses ouvriers |
+| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), scierie (`SAWMILL`), comptoir commercial (`TRADING_POST`), Fort (`FORT`) ou taverne (`TAVERN`), ajouté à un port par ses charrettes et ses ouvriers |
 | Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, phare des naufrageurs (`WRECKERS_LIGHT`) pirate |
 | Valeur de l'or | `gold_worth` | Ressources manquantes que remplace 1 or dans un prix, grâce à l'hôtel des monnaies |
 | Prix versé | `Cost.settled` | Ce que des ports donnent vraiment pour un prix, l'or remplaçant ce qui manque |
@@ -70,6 +73,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |
 | Commande de la métropole | `Commission` | Cargaisons que l'Europe demande à un port contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
+| Navire de la Compagnie | `CompanySystem`, `Ship.is_company` | Navire marchand qui vient seul vendre le trop-plein d'un port (`surplus`), avec la compétence du même nom |
 | Équipage | `ShipCrew` | Marins visibles à bord. Du décor : ils ne se comptent pas et ne changent aucune règle |
 | Capitaine | `ShipCaptain` | Celui qui tient la barre d'un navire. Du décor, comme l'équipage |
 | Pont | `ShipDeck` | Points d'un navire où ses marins marchent, et leurs postes |
@@ -144,7 +148,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
-| Abordage | `Boarding` | Capture d'un navire par un pirate, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
+| Abordage | `Boarding` | Capture d'un navire par un pirate, par un corsaire qui a une lettre de marque, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
 | Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
@@ -154,11 +158,14 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Radeau | `Raft` | Ce qui reste du navire amiral jusqu'à sa reconstruction (`rebuild`) dans un port ; personne ne peut l'attaquer |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
+| Lettre de marque | `letter_of_marque` | Compétence des corsaires français : leurs navires abordent comme ceux des pirates |
+| Gros navire | `ShipClass.is_big` | Navire qui a choisi sa classe : frégate, galion, vaisseau de ligne ou baleinier |
 | Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Compagnie des Indes (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
 | Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. À ne pas confondre avec la capacité d'un navire |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
 | Quête | `Quest`, `QuestSystem` | But proposé à un joueur contre une récompense ; lui seul la connaît |
+| Tranche de quêtes | `quest_slice` | Durée de jeu qui apporte à chaque joueur une quête de chaque origine, à un moment tiré au sort |
 | Sorte de quête | `QuestKind` | Entrée de la liste des quêtes : origine (`Origin`), camps, but (`Goal`) et récompense |
 | Quête maritime | `QuestKind.Origin.SEA` | Quête qui se joue en mer : convoi, galion ou fourrures. Un joueur peut l'avoir en plus d'une quête de la colonie |
 | Navire sans joueur | `Neutral` | Navire d'une quête maritime, au `owner_id` négatif : convoi (`CONVOY`), galion (`GALLEON`) ou corsaires (`CORSAIRS`). Un navire marchand, lui, a un joueur |
@@ -166,7 +173,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Route d'une quête | `Quest.route`, `SeaRoute` | Trajet dessiné à l'encre pour celui qui a la quête ; il ne dit pas où sont les navires |
 | Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
 | Étage | `Skill.stage` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
-| Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie. La nuit réduit la vue de tous (`vision_share`) ; la lune de l'écran le rappelle (`NightSign`) |
+| Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie : jour, crépuscule (`dusk`), nuit, aurore (`dawn`). La nuit réduit la vue de tous (`vision_share`) ; la lune de l'écran le rappelle (`NightSign`) |
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
@@ -187,7 +194,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Client | `MatchClient` | Lien entre l'affichage d'un joueur et l'hôte |
 | Configuration de partie | `MatchConfig` | Choix faits avant le départ : civilisations, départs, score à atteindre |
 | Salon | `Lobby` | Attente avant la partie : civilisations choisies et score à atteindre |
-| Partie d'essai | `is_trial` | Partie aux attentes divisées et aux réserves pleines, pour tester vite |
+| Partie d'essai | `is_trial` | Partie aux attentes divisées, aux réserves pleines et avec un navire de chaque classe (`starting_fleet`), pour tester vite |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
 | Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |
 | Jeton de retour | `RejoinTokens` | Secret donné à un invité au départ, qui seul rend sa place |

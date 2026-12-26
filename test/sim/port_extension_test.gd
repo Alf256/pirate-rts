@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Ailes que l'entrepôt et le chantier naval ajoutent au port, sur la vraie carte.
+## Ce que l'entrepôt, le chantier naval et le Fort ajoutent au port, sur la vraie carte.
 
 ## Un navire en construction sort de sa cale avec au moins cette longueur d'eau.
 const SHORTEST_LAUNCH: float = 12.0
@@ -106,7 +106,7 @@ func test_every_player_sees_the_same_plan() -> void:
 ## On entre dans une aile par la terre, hors des murs.
 func test_the_doors_of_a_wing_open_on_the_land_side() -> void:
 	for port: Vector2 in _map.all_ports():
-		for building: int in PortExtension.ALL:
+		for building: int in PortWing.PIECES:
 			var place: Vector2 = PortExtension.place_of(_map, port, building)
 			var walls: PackedVector3Array = Doorway.walls_of(_map, building, place, _balance)
 			var doors: Array[Doorway] = Doorway.of_site(_map, building, place, 0, _balance)
@@ -123,3 +123,20 @@ func test_nothing_grows_nor_is_built_where_a_wing_will_stand() -> void:
 			for point: Vector2 in wing.spine():
 				assert_array(Array(_map.forest().near(point, 3.0))).is_empty()
 				assert_bool(plan.is_reserved(point, _balance.building_radius)).is_true()
+
+
+## Le Fort domine le port : sur la terre ferme, sa porte vers lui, hors des deux ailes.
+func test_the_fort_stands_behind_the_port() -> void:
+	for port: Vector2 in _map.all_ports():
+		var plan: PortPlan = _map.port_plan(port)
+		var place: Vector2 = PortExtension.place_of(_map, port, Building.FORT)
+		assert_bool(_map.is_land(place)).override_failure_message("port %s" % port).is_true()
+		assert_bool(plan.is_reserved(place, _balance.building_radius)).is_true()
+		assert_array(Array(_map.forest().near(place, _balance.building_radius))).is_empty()
+		var gate: Doorway = Doorway.of_site(_map, Building.FORT, place, 0, _balance)[0]
+		assert_float(gate.outward.dot((port - place).normalized())).is_greater(0.99)
+		for wing: PortWing in plan.wings.values():
+			for wall: Vector3 in wing.walls():
+				assert_float(place.distance_to(Vector2(wall.x, wall.y))).override_failure_message(
+					"port %s, aile %d" % [port, wing.building]
+				).is_greater(wall.z + _balance.building_radius * Doorway.WALL)

@@ -37,7 +37,33 @@ func test_nights_are_shorter_than_days() -> void:
 	assert_float(_balance.night_duration).is_less(_balance.day_duration)
 
 
+func test_durations_are_those_alf_asked_for() -> void:
+	assert_float(_balance.day_duration).is_equal(300.0)
+	assert_float(_balance.twilight_duration).is_equal(60.0)
+	assert_float(_balance.night_duration).is_equal(240.0)
+
+
+func test_sight_changes_during_the_whole_minute() -> void:
+	var dawn: float = _balance.day_duration + _balance.twilight_duration + _balance.night_duration
+	for start: float in [_balance.day_duration, dawn]:
+		for second: int in 60:
+			assert_float(absf(
+				DayCycle.vision_share(_balance, start + second + 1)
+				- DayCycle.vision_share(_balance, start + second)
+			)).is_equal_approx((1.0 - _balance.night_vision) / 60.0, 0.0001)
+
+
+func test_morning_runs_from_the_middle_of_the_night() -> void:
+	var middle: float = (
+		_balance.day_duration + _balance.twilight_duration + _balance.night_duration / 2.0
+	)
+	assert_bool(DayCycle.is_morning(_balance, middle - 1.0)).is_false()
+	assert_bool(DayCycle.is_morning(_balance, middle + 1.0)).is_true()
+	assert_bool(DayCycle.is_morning(_balance, _balance.day_duration + 1.0)).is_false()
+
+
 func test_a_trial_shortens_days_and_nights() -> void:
 	var trial: Balance = Balance.trial()
+	assert_float(trial.twilight_duration).is_equal_approx(20.0, 0.001)
 	assert_float(trial.day_duration).is_equal_approx(_balance.day_duration / 3.0, 0.001)
 	assert_float(trial.night_duration).is_equal_approx(_balance.night_duration / 3.0, 0.001)

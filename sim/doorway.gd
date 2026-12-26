@@ -35,8 +35,9 @@ static func of_building(map: SeaMap, port: Port, index: int, balance: Balance) -
 static func of_site(
 	map: SeaMap, building: int, place: Vector2, turn: int, balance: Balance
 ) -> Array[Doorway]:
-	if PortExtension.is_extension(building):
-		return PortExtension.wing_at(map, building, place).doors()
+	var wing: PortWing = PortExtension.wing_at(map, building, place)
+	if wing != null:
+		return wing.doors()
 	return _around(place, heading_of(map, building, place, turn), balance.building_radius * WALL)
 
 
@@ -59,16 +60,20 @@ static func of_deposit(map: SeaMap, deposit: Deposit, port: Vector2) -> Array[Do
 static func walls_of(
 	map: SeaMap, building: int, place: Vector2, balance: Balance
 ) -> PackedVector3Array:
-	if PortExtension.is_extension(building):
-		return PortExtension.wing_at(map, building, place).walls()
+	var wing: PortWing = PortExtension.wing_at(map, building, place)
+	if wing != null:
+		return wing.walls()
 	return [Vector3(place.x, place.y, balance.building_radius * WALL)]
 
 
 ## Direction de la façade d'un bâtiment : le joueur, puis les crans choisis. Une aile du
-## port regarde la mer.
+## port regarde la mer, et la porte du Fort donne sur le port.
 static func heading_of(map: SeaMap, building: int, place: Vector2, turn: int = 0) -> float:
-	if PortExtension.is_extension(building):
-		return PortExtension.wing_at(map, building, place).heading().angle()
+	var wing: PortWing = PortExtension.wing_at(map, building, place)
+	if wing != null:
+		return wing.heading().angle()
+	if building == Building.FORT:
+		return map.port_plan_near(place).shore.sea().angle()
 	return FRONT - turn * Building.TURN_ANGLE
 
 

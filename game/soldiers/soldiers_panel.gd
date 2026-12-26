@@ -110,7 +110,7 @@ static func refill_action(units: Array[Soldiers], view: PlayerView) -> BarAction
 	var action := BarAction.create(
 		LandCombatSystem.REFILL, "Renforts",
 		Portraits.SOLDIERS[view.players[view.player_id].faction],
-		"L'unité rejoint votre caserne la plus proche. Un soldat y arrive toutes les %s secondes." % (
+		"L'unité rejoint votre lieu de recrutement le plus proche. Un soldat y arrive toutes les %s secondes." % (
 			String.num(delay, 1).trim_suffix(".0").replace(".", ",")
 		),
 		LandCombatSystem.refill_order(0 if units.is_empty() else units[0].id)
@@ -133,8 +133,8 @@ static func refill_action(units: Array[Soldiers], view: PlayerView) -> BarAction
 		if Cost.missing(view.own_ports(), balance.soldiers_refill_cost).is_empty():
 			# De quoi commencer suffit.
 			action.refusal = ""
-		if not view.own_ports().any(Barracks.is_in):
-			action.refusal = "Il faut une caserne"
+		if not view.own_ports().any(func(own: Port) -> bool: return Barracks.is_in(balance, own)):
+			action.refusal = Barracks.advice(balance, view.player_id)
 	return action
 
 

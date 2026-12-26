@@ -21,6 +21,8 @@ static func are_touching(balance: Balance, ship: Ship, other: Ship) -> bool:
 
 func _part(state: Match, ship: Ship, other: Ship, delta: float) -> void:
 	var balance: Balance = state.balance
+	if ship.launching != null or other.launching != null:
+		return
 	if ship.position.distance_to(other.position) >= balance.ship_length:
 		return
 	var gap: Vector2 = _gap(balance, ship, other)

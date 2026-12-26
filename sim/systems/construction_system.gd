@@ -8,9 +8,6 @@ const CANCEL: StringName = &"cancel_build"
 
 ## Absorbe les arrondis du compte à rebours.
 const TIME_MARGIN: float = 0.001
-const PLACES_AROUND: int = 8
-## Du port au navire neuf, pour qu'il ne sorte pas sous le quai.
-const LAUNCH_DISTANCE: float = 18.0
 
 
 static func build_order(port_id: int) -> Order:
@@ -72,34 +69,4 @@ func tick(state: Match, delta: float) -> void:
 			port.build_time_left = 0.0
 			port.build_payment = {}
 			RoadSystem.release(state, port, Building.SHIPYARD)
-			var place: Vector2 = _launch_place(state, port)
-			state.add_ship(
-				port.owner_id, place, port.position.angle_to_point(place), ShipClass.SMALL
-			)
-
-
-## En mer devant le port, à côté des navires déjà là s'il reste une place libre.
-func _launch_place(state: Match, port: Port) -> Vector2:
-	var shore: Vector2 = state.navigation.nearest_navigable(port.position)
-	var seaward: Vector2 = port.position.direction_to(shore)
-	if seaward == Vector2.ZERO:
-		seaward = Vector2.DOWN
-	var front: Vector2 = state.navigation.nearest_navigable(
-		port.position + seaward * LAUNCH_DISTANCE
-	)
-	if _is_free(state, front):
-		return front
-	for ring: int in [1, 2]:
-		for index: int in PLACES_AROUND:
-			var offset := Vector2.from_angle(TAU * index / PLACES_AROUND)
-			var place: Vector2 = front + offset * ring * state.balance.formation_spacing
-			if state.navigation.is_clear(front, place) and _is_free(state, place):
-				return place
-	return front
-
-
-func _is_free(state: Match, place: Vector2) -> bool:
-	for ship: Ship in state.ships.values():
-		if ship.position.distance_to(place) < state.balance.formation_spacing * 0.9:
-			return false
-	return true
+			LaunchSystem.launch(state, port, ShipClass.SMALL)
