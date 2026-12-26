@@ -13,7 +13,7 @@ func before_test() -> void:
 	))
 	var host := MatchHost.new(_simulation)
 	var client := LocalMatchClient.new(host, 1)
-	_scene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	_scene = TestMatchScene.create()
 	_scene.setup(client, map)
 	var root: Node = auto_free(Node.new())
 	for node: Node in [client, _scene, host]:

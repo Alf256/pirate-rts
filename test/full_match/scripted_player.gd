@@ -6,6 +6,8 @@ extends RefCounted
 ## Seul refus normal : le brouillard cache qu'un autre a réservé l'emplacement.
 const EXPECTED_REFUSAL: String = "déjà réservé"
 const REPAIR_BELOW: float = 0.4
+## Il n'a pas d'atelier, et les niveaux suivants demandent du rhum et de la toile.
+const LAST_PORT_LEVEL: int = 3
 const PATROL_X: float = 420.0
 const PATROL_HEIGHTS: Array[float] = [-60.0, 200.0, 60.0, -200.0]
 
@@ -142,7 +144,7 @@ func _build(view: PlayerView) -> void:
 func _port_to_upgrade(view: PlayerView) -> Port:
 	for port: Port in view.own_ports():
 		var is_early: bool = port.level == 1 and view.fleet_places_used() >= 3
-		if port.level >= Balance.MAX_LEVEL or not (is_early or not view.has_fleet_room()):
+		if port.level >= LAST_PORT_LEVEL or not (is_early or not view.has_fleet_room()):
 			continue
 		if not UpgradeSystem.is_under_way(view.settlers_of(port.id), port.position):
 			return port

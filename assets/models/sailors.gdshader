@@ -1,9 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled;
 stencil_mode write, compare_always, 3;
-#include "res://assets/models/people_surface.gdshaderinc"
-// Marins : un même dessin pour tout l'équipage d'un navire. UV2 contient la lumière
-// reçue, puis le numéro du membre (sailors.js).
+#include "res://assets/models/people_painted.gdshaderinc"
+// Marins : un même dessin pour tout l'équipage d'un navire. UV2 dit combien le point suit
+// son membre, puis le numéro de ce membre (free_people.py).
 
 // Réglé par ShipCrew pour chaque marin (INSTANCE_CUSTOM) : marche et travail de 0 à 1,
 // avancement du pas, puis tâche, dans l'ordre de `ShipCrew.Task`.
@@ -21,9 +21,20 @@ const int RAM = 4;
 const int BUCKET = 5;
 const int SACK = 6;
 const int FURL = 7;
+const int TALK = 8;
+// À bord d'une baleinière : ramer, harponner, puis nager si elle chavire.
+const int ROW = 9;
+const int HARPOON = 10;
+const int SWIM = 11;
 // Tâche qui sort chaque outil.
-const int TOOL_TASKS[6] = { SCRUB, LOOKOUT, RAM, BUCKET, SACK, HAUL };
+const int TOOL_TASKS[8] = { SCRUB, LOOKOUT, RAM, BUCKET, SACK, HAUL, ROW, HARPOON };
+const int OAR_TOOL = 6;
+const int HARPOON_TOOL = 7;
+// Tolet de l'aviron, dans le dessin du marin (sailors.js).
+const vec3 OARLOCK = vec3(0.34, 0.64, 0.56) * HEIGHT;
 const float ARM = 0.3 * HEIGHT;
+// Cuisses d'un rameur assis, presque à plat.
+const float SEATED = 1.35;
 
 // Bras droit, bras gauche, buste penché, buste tourné. `inward` : part de chaque bras
 // dont la main va vers le milieu du corps.
@@ -63,44 +74,77 @@ vec4 gesture(int task, float phase, out vec2 inward) {
 		inward = vec2(0.2);
 		return vec4(1.2 + beat * 0.4, 1.2 - beat * 0.4, -0.55, slow * 0.2);
 	}
+	if (task == ROW) {
+		// Il se penche vers l'avant, puis tire en se couchant en arrière.
+		inward = vec2(0.32);
+		float pull = cos(phase * 0.5);
+		return vec4(1.32 + pull * 0.16, 1.32 + pull * 0.16, -0.08 - pull * 0.34, 0.0);
+	}
+	if (task == HARPOON) {
+		// `phase` va de 0, le bras armé derrière la tête, à 1, le harpon parti.
+		inward = vec2(0.05, 0.1);
+		float thrown = smoothstep(0.0, 1.0, phase);
+		return vec4(mix(2.75, 0.9, thrown), mix(1.45, -0.5, thrown), mix(0.16, -0.42, thrown), mix(0.55, -0.35, thrown));
+	}
+	if (task == SWIM) {
+		inward = vec2(-0.25);
+		return vec4(1.75 + beat * 0.8, 1.75 - beat * 0.8, -0.3, beat * 0.12);
+	}
 	// Bavarder.
 	inward = vec2(0.15, 0.3);
 	return vec4(0.75 + slow * 0.5, 0.35 + beat * 0.15, 0.03, slow * 0.15);
 }
 
-void vertex() {
-	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
-	float walk = INSTANCE_CUSTOM.x;
-	float work = INSTANCE_CUSTOM.y;
-	float phase = INSTANCE_CUSTOM.z;
-	int task = int(round(INSTANCE_CUSTOM.w));
-	int limb = int(round(UV2.y));
+// Met un point du corps au repos dans le geste du moment. `order` : order.
+void pose_limb(vec3 where, vec4 order, int limb, inout vec3 spot, inout vec3 normal) {
+	float walk = order.x;
+	float work = order.y;
+	float phase = order.z;
+	int task = int(round(order.w));
 	int tool = limb - FIRST_TOOL;
 	bool is_leg = limb == 1 || limb == 2;
 	bool is_arm = limb == 3 || limb == RIGHT_ARM;
-	bool is_rope = tool == ROPE_TOOL;
+	bool is_rope = tool == ROPE_TOOL || tool == OAR_TOOL;
+	// Un rameur dont l'aviron est à gauche donne une marche négative.
+	float oar_side = walk < 0.0 ? -1.0 : 1.0;
+	walk = max(walk, 0.0);
 	float stride = sin(phase);
 	float side = limb == 1 || limb == RIGHT_ARM ? 1.0 : -1.0;
 	vec2 inward;
 	vec4 pose = gesture(task, phase, inward);
-	vec2 place = VERTEX.xy;
+	vec2 place = spot.xy;
 	float angle = 0.0;
-	float gale = smoothstep(0.05, 0.6, gale_at(NODE_POSITION_WORLD.xz).z);
+	float gale = smoothstep(0.05, 0.6, gale_at(where.xz).z);
 	if (is_leg) {
 		float bend = max(0.0, cos(phase) * side) * 0.9 * walk + KNEEL * 0.6 * gale;
 		if (place.y < KNEE) {
 			place = turned(place, vec2(0.0, KNEE), -bend);
 		}
 		angle = stride * side * STRIDE * walk + KNEEL * 0.3 * gale;
+		if (task == ROW) {
+			place = turned(spot.xy, vec2(0.0, KNEE), -SEATED * step(spot.y, KNEE));
+			angle = SEATED;
+		}
 		place = turned(place, vec2(0.0, HIP), angle);
 	} else if (is_arm) {
 		angle = stride * side * 0.5 * walk * (1.0 - work) + work * (limb == RIGHT_ARM ? pose.x : pose.y);
-		VERTEX.z -= side * work * (limb == RIGHT_ARM ? inward.x : inward.y) * distance(place, vec2(0.0, SHOULDER));
+		spot.z -= side * work * (limb == RIGHT_ARM ? inward.x : inward.y) * distance(place, vec2(0.0, SHOULDER));
 		place = turned(place, vec2(0.0, SHOULDER), angle);
-	} else if (tool >= 0 && tool <= BUCKET_TOOL) {
+	} else if (tool == OAR_TOOL) {
+		// La pale plonge pendant la traction et sort de l'eau au retour.
+		vec3 reach = spot - OARLOCK;
+		float sweep = -cos(phase * 0.5) * 0.5;
+		float dip = -0.27 + 0.17 * sin(phase * 0.5);
+		reach.yz = turned(reach.yz, vec2(0.0), dip * -1.0);
+		reach.xz = turned(reach.xz, vec2(0.0), sweep);
+		spot = OARLOCK + reach;
+		spot.z *= oar_side;
+		normal.z *= oar_side;
+		place = spot.xy;
+	} else if (tool >= 0 && (tool <= BUCKET_TOOL || tool == HARPOON_TOOL)) {
 		// L'outil suit la main droite ; un seau reste droit.
 		angle = work * pose.x;
-		VERTEX.z -= work * inward.x * ARM;
+		spot.z -= work * inward.x * ARM;
 		vec2 hand = vec2(0.05, 0.435) * HEIGHT;
 		vec2 held = turned(hand, vec2(0.0, SHOULDER), angle);
 		place = tool == BUCKET_TOOL ? place + held - hand : turned(place, vec2(0.0, SHOULDER), angle);
@@ -108,21 +152,38 @@ void vertex() {
 	if (!is_leg && !is_rope) {
 		float lean = work * pose.z - walk * 0.06 - gale * CROUCH * 0.5 * (1.0 - work * 0.6);
 		place = turned(place, vec2(0.0, HIP), lean);
-		NORMAL.xy = turned(NORMAL.xy, vec2(0.0), lean);
+		normal.xy = turned(normal.xy, vec2(0.0), lean);
 	}
 	if (!is_rope) {
 		place.y += abs(cos(phase)) * 0.11 * walk - gale * 0.02 * HEIGHT;
 	}
-	NORMAL.xy = turned(NORMAL.xy, vec2(0.0), angle);
-	VERTEX.xy = place;
+	normal.xy = turned(normal.xy, vec2(0.0), angle);
+	spot.xy = place;
 	if (!is_leg && !is_rope) {
 		// Le bas du corps suit moins que les épaules.
 		float twist = work * pose.w * smoothstep(HIP * 0.7, SHOULDER, limb == 0 ? place.y : SHOULDER);
-		VERTEX.xz = turned(VERTEX.xz, vec2(0.0), twist);
-		NORMAL.xz = turned(NORMAL.xz, vec2(0.0), twist);
+		spot.xz = turned(spot.xz, vec2(0.0), twist);
+		normal.xz = turned(normal.xz, vec2(0.0), twist);
 	}
 	// L'outil qui ne sert pas maintenant se réduit à un point.
-	if (tool >= 0 && (work < 0.5 || TOOL_TASKS[tool] != task)) {
-		VERTEX = vec3(0.0, SHOULDER, 0.0);
+	bool is_thrown = tool == HARPOON_TOOL && phase > 0.55;
+	if (tool >= 0 && (work < 0.5 || TOOL_TASKS[tool] != task || is_thrown)) {
+		spot = vec3(0.0, SHOULDER, 0.0);
 	}
+}
+
+void vertex() {
+	vec3 spot = VERTEX;
+	vec3 normal = NORMAL;
+	pose_limb(NODE_POSITION_WORLD, INSTANCE_CUSTOM, int(floor(UV2.y + 0.001)), spot, normal);
+	if (UV2.x < 0.99) {
+		// Près de l'épaule et de la hanche, un point suit aussi le buste.
+		vec3 trunk_spot = VERTEX;
+		vec3 trunk_normal = NORMAL;
+		pose_limb(NODE_POSITION_WORLD, INSTANCE_CUSTOM, 0, trunk_spot, trunk_normal);
+		spot = mix(trunk_spot, spot, UV2.x);
+		normal = mix(trunk_normal, normal, UV2.x);
+	}
+	VERTEX = spot;
+	NORMAL = normalize(normal);
 }

@@ -1,0 +1,37 @@
+import * as THREE from 'three';
+import { GROUND } from './ports.js';
+import { gable } from './shared.js';
+
+/** Pièces communes aux détails des niveaux, dans le repère des modèles. */
+export const Y = GROUND + 0.02;
+
+/** Fanion au bout d'un mât. */
+export function pennant(b, x, y, z, tile, length = 1.1) {
+  const shape = new THREE.BufferGeometry();
+  const [a, c, d] = [[0, 0.28, 0], [0, -0.28, 0], [length, 0, 0.12]];
+  shape.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...c, ...d, ...a, ...d, ...c], 3));
+  shape.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0.5, 0, 1, 1, 0.5, 0, 0], 2));
+  shape.computeVertexNormals();
+  b.add(tile, shape, x, y, z, 0, -Math.PI / 4);
+}
+
+/** Mât et son fanion. */
+export function mast(b, x, y, z, height, tile) {
+  b.cylinder('darkPlanks', [0.05, 0.09, height, 7], x, y + height / 2, z);
+  pennant(b, x, y + height - 0.35, z, tile);
+}
+
+/** Appentis sur poteaux, son toit à deux pans. */
+export function shed(b, x, y, z, width, depth, height) {
+  for (const i of [-1, 1]) {
+    for (const k of [-1, 1]) {
+      b.cylinder('darkPlanks', [0.07, 0.08, height + 0.6, 6], x + (i * width) / 2, y + height / 2 - 0.3, z + (k * depth) / 2);
+    }
+  }
+  b.add('greyPlanks', gable(width + 0.4, 0.6, depth + 0.4), x, y + height, z);
+}
+
+/** Terre-plein qui descend sous un terrain en pente. */
+export function terrace(b, tile, x, z, width, depth) {
+  b.box(tile, [width, 2.6, depth], x, GROUND - 1.32, z);
+}

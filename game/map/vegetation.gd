@@ -6,6 +6,8 @@ extends Node3D
 
 ## Écart moyen entre deux plantes basses.
 const PLANT_SPACING: float = 2.4
+## Un pan de falaise déborde d'autant autour de son pied.
+const CLIFF_BREADTH: float = 4.0
 
 const MATERIAL: ShaderMaterial = preload("res://assets/models/foliage.tres")
 const MODELS: Dictionary[StringName, PackedScene] = {
@@ -97,6 +99,8 @@ var _low_plants: Array[MultiMeshInstance3D] = []
 var _tall_plants: Dictionary[MultiMeshInstance3D, StringName] = {}
 ## Où se trouve chaque plante encore debout. Les arbres sont à part.
 var _places: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
+## De même pour les pans de falaise et leurs blocs, que les colons n'écartent pas.
+var _cliffs: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
 ## Rang dans la forêt de chaque arbre encore debout, dans l'ordre où il est dessiné.
 var _trees: Dictionary[MultiMeshInstance3D, PackedInt32Array] = {}
 ## Premier et dernier rang des arbres de chaque espèce, debout ou non.
@@ -140,7 +144,7 @@ func grow(forest: Forest, grove: Forest.Grove) -> void:
 	for model: StringName in cliffs:
 		var rocks: MultiMeshInstance3D = _plant(model, cliffs[model])
 		_tall_plants[rocks] = model
-		# On n'écarte pas une falaise.
+		_cliffs[rocks] = _places[rocks]
 		_places.erase(rocks)
 
 
@@ -188,10 +192,22 @@ func grow_back(tree: int, place: Transform3D) -> bool:
 
 ## Écarte tout ce qui pousse dans ce rayon, sauf les arbres.
 func clear(center: Vector2, radius: float) -> void:
+	_clear(_places, center, radius)
+
+
+## Retire les pans de falaise dressés ici : une route ou un bâtiment prend leur place.
+func break_cliffs(center: Vector2, radius: float) -> void:
+	_clear(_cliffs, center, radius + CLIFF_BREADTH)
+
+
+func _clear(
+	standing_places: Dictionary[MultiMeshInstance3D, PackedVector2Array], center: Vector2,
+	radius: float
+) -> void:
 	if not _tile.grow(radius).has_point(center):
 		return
-	for plants: MultiMeshInstance3D in _places:
-		var places: PackedVector2Array = _places[plants]
+	for plants: MultiMeshInstance3D in standing_places:
+		var places: PackedVector2Array = standing_places[plants]
 		var standing: int = places.size()
 		for index: int in range(standing - 1, -1, -1):
 			if places[index].distance_squared_to(center) < radius * radius:
@@ -200,7 +216,7 @@ func clear(center: Vector2, radius: float) -> void:
 				_uproot(plants, index, standing)
 		if standing < places.size():
 			places.resize(standing)
-			_places[plants] = places
+			standing_places[plants] = places
 
 
 ## La dernière plante debout prend la place `index` : seules les premières sont

@@ -16,8 +16,8 @@ func test_each_side_has_its_own_soldiers() -> void:
 	for faction: int in FACTIONS:
 		var node: SoldiersNode = _unit(faction)
 		assert_int(node.standing_count()).is_equal(Balance.new().soldiers_per_unit)
-		assert_object(node._figures[0].mesh.material_override).is_same(
-			FactionModels.MATERIALS["soldiers"]
+		assert_object((node._figures[0].mesh.material_override as ShaderMaterial).shader).is_same(
+			FactionModels.PEOPLE["soldiers"]
 		)
 		var box: AABB = node._figures[0].mesh.mesh.get_aabb()
 		assert_array(looks).not_contains([box])
@@ -39,8 +39,8 @@ func test_each_special_unit_has_its_own_men() -> void:
 		var node: SoldiersNode = _special(weapon)
 		assert_int(node.standing_count()).is_equal(balance.special_unit_sizes[weapon])
 		assert_object(node._figures[0].mesh.mesh).is_not_same(ordinary._figures[0].mesh.mesh)
-		assert_object(node._figures[0].mesh.material_override).is_same(
-			FactionModels.MATERIALS["soldiers"]
+		assert_object((node._figures[0].mesh.material_override as ShaderMaterial).shader).is_same(
+			FactionModels.PEOPLE["soldiers"]
 		)
 		assert_int(_triangles(node)).is_less_equal(_triangles(ordinary) * 6 / 5)
 

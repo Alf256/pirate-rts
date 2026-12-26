@@ -1,6 +1,7 @@
 class_name WhaleDisplay
 extends Node3D
-## Baleines que le joueur voit, leur race et leur niveau, et filin de harpon qui relie une baleine à son chasseur.
+## Baleines que le joueur voit, leur race et leur niveau, et filin de harpon qui relie une
+## baleine à son chasseur.
 
 const LINE_COLOR: Color = Color(0.16, 0.11, 0.07)
 const LINE_RADIUS: float = 0.09
@@ -8,6 +9,8 @@ const LINE_RADIUS: float = 0.09
 const DECK_HEIGHT: float = 3.0 * ModelScale.SHIP
 const BACK_HEIGHT: float = 0.3
 const LABEL_HEIGHT: float = 7.0
+## À partir de ce niveau, elle porte des cicatrices et de vieux harpons.
+const OLD_LEVEL: int = 4
 const LABEL_COLOR: Color = Color(1.0, 0.86, 0.45)
 
 var _nodes: Dictionary[int, WhaleNode] = {}
@@ -44,10 +47,14 @@ func show_view(view: PlayerView) -> void:
 	for whale: Whale in view.whales.values():
 		if not _nodes.has(whale.id):
 			var node := WhaleNode.new()
-			node.scale = Vector3.ONE * ModelScale.WHALE
 			node.position = MapSpace.to_scene(whale.position)
 			add_child(node)
 			_nodes[whale.id] = node
+		# De loin, on ne sait pas encore laquelle c'est.
+		if not whale.is_far:
+			if _nodes[whale.id].breed != whale.breed:
+				_nodes[whale.id].wear(whale.breed)
+			_nodes[whale.id].is_old = whale.level >= OLD_LEVEL
 		_nodes[whale.id].show_whale(whale, view.time)
 	for id: int in _hunters.keys():
 		if not view.whales.has(id) or view.whales[id].hunter_id == 0:

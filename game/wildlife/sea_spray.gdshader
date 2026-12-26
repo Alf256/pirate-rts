@@ -19,7 +19,8 @@ void vertex() {
 	if (is_upright > 0.5) {
 		float width = burst.y * 0.55 + burst.z * 0.3;
 		point = center + INV_VIEW_MATRIX[0].xyz * VERTEX.x * width * scale;
-		point.y += UV.y * burst.z * scale;
+		// Le repère de la gerbe porte son penchant.
+		point += MODEL_MATRIX[1].xyz * UV.y * burst.z;
 	}
 	world = point.xz;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(point, 1.0)).xyz;

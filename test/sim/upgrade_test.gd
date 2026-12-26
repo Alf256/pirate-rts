@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
-const PLENTY: int = 99
+const PLENTY: int = 999
 const PLACE: Vector2 = Vector2(15, 0)
 
 var _balance: Balance
@@ -20,17 +20,19 @@ func before_test() -> void:
 	), _balance)
 	_state_port(FRENCH_ID).stockpile = {
 		Goods.WOOD: PLENTY, Goods.FOOD: PLENTY, Goods.STONE: PLENTY,
+		Goods.RUM: PLENTY, Goods.CLOTH: PLENTY,
 	}
 	_state_port(PIRATE_ID).stockpile = {
 		Goods.WOOD: PLENTY, Goods.FOOD: PLENTY, Goods.STONE: PLENTY,
+		Goods.RUM: PLENTY, Goods.CLOTH: PLENTY,
 	}
 
 
-func test_each_building_goes_from_level_one_to_three_by_paying() -> void:
+func test_each_building_goes_from_level_one_to_five_by_paying() -> void:
 	for building: int in Building.of_faction(Faction.FRENCH):
 		var place: Vector2 = Vector2.from_angle(building) * 15.0
 		_state_port(FRENCH_ID).add_building(building, place)
-		for level: int in [1, 2]:
+		for level: int in range(1, Balance.MAX_LEVEL):
 			assert_int(_level(building)).is_equal(level)
 			var before: Port = _port(FRENCH_ID)
 			assert_str(_upgrade(FRENCH_ID, place)).is_empty()
@@ -41,11 +43,12 @@ func test_each_building_goes_from_level_one_to_three_by_paying() -> void:
 				)
 			_finish(level)
 			assert_int(_level(building)).is_equal(level + 1)
+		assert_int(_level(building)).is_equal(5)
 		assert_str(_upgrade(FRENCH_ID, place)).contains("maximum")
 
 
-func test_the_port_itself_goes_to_level_three_and_lodges_more_settlers() -> void:
-	for level: int in [1, 2]:
+func test_the_port_itself_goes_to_level_five_and_lodges_more_settlers() -> void:
+	for level: int in range(1, Balance.MAX_LEVEL):
 		assert_str(_submit(FRENCH_ID, UpgradeSystem.port_order(_unit(FRENCH_ID).id))).is_empty()
 		_finish(level)
 		_simulation.advance(1.0)
@@ -61,7 +64,7 @@ func test_each_level_improves_the_effect() -> void:
 	for building: int in Building.of_faction(Faction.FRENCH):
 		port.add_building(building, Vector2.from_angle(building) * 15.0)
 	var previous: Array[float] = []
-	for level: int in [1, 2, 3]:
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		port.building_levels.fill(level)
 		var seen: Port = _port(FRENCH_ID)
 		var effects: Array[float] = [
@@ -124,13 +127,15 @@ func test_everyone_sees_the_level_but_not_the_work() -> void:
 	assert_int(_view(PIRATE_ID).ports[port_id].building_level(Building.TOWER)).is_equal(2)
 
 
-## Ni or, ni fourrures, ni épices, ni rhum : ils ne les ont qu'en volant.
-func test_pirates_upgrade_everything_with_what_they_harvest() -> void:
+## Ni or, ni fourrures, ni épices : ils ne les ont qu'en volant.
+func test_pirates_upgrade_everything_without_stealing() -> void:
 	var home: Vector2 = _port(PIRATE_ID).position
 	for building: int in Building.of_faction(Faction.PIRATE):
 		_state_port(PIRATE_ID).add_building(building, home + Vector2.from_angle(building) * 15.0)
-	for level: int in [1, 2]:
+	for level: int in range(1, Balance.MAX_LEVEL):
 		for building: int in Building.of_faction(Faction.PIRATE):
+			for goods: int in _balance.upgrade_cost(building, level):
+				assert_bool(Goods.can_obtain(Faction.PIRATE, goods)).is_true()
 			var place: Vector2 = home + Vector2.from_angle(building) * 15.0
 			var wood: int = _port(PIRATE_ID).stock_of(Goods.WOOD)
 			assert_str(_upgrade(PIRATE_ID, place)).is_empty()
@@ -138,15 +143,15 @@ func test_pirates_upgrade_everything_with_what_they_harvest() -> void:
 			_finish(level)
 		assert_str(_submit(PIRATE_ID, UpgradeSystem.port_order(_unit(PIRATE_ID).id))).is_empty()
 		_finish(level)
-	assert_int(_port(PIRATE_ID).level).is_equal(3)
+	assert_int(_port(PIRATE_ID).level).is_equal(5)
 	assert_bool(Array(_port(PIRATE_ID).building_levels).all(
-		func(level: int) -> bool: return level == 3
+		func(level: int) -> bool: return level == 5
 	)).is_true()
 
 
-## Sinon, un joueur qui n'a qu'un port ne pourrait jamais payer.
+## Sinon, un joueur qui n'a qu'un port ne pourrait jamais payer. Sans même un entrepôt.
 func test_one_port_can_store_the_price_of_every_level() -> void:
-	for level: int in [1, 2]:
+	for level: int in range(1, Balance.MAX_LEVEL):
 		for building: int in [Building.NONE] + Building.NAMES.keys():
 			var cost: Dictionary[int, int] = _balance.upgrade_cost(building, level)
 			assert_int(cost.values().max()).is_less_equal(_balance.stockpile_limit(level))
@@ -155,11 +160,12 @@ func test_one_port_can_store_the_price_of_every_level() -> void:
 
 func test_a_trial_match_divides_the_work_time() -> void:
 	var trial: Balance = Balance.trial()
-	for step: int in 2:
+	for step: int in Balance.MAX_LEVEL - 1:
 		assert_float(trial.upgrade_time[step]).is_equal_approx(_balance.upgrade_time[step] / 3.0, 0.01)
-	assert_float(trial.shipyard_build_time[2]).is_equal_approx(
-		_balance.shipyard_build_time[2] / 3.0, 0.01
-	)
+	for level: int in Balance.MAX_LEVEL:
+		assert_float(trial.shipyard_build_time[level]).is_equal_approx(
+			_balance.shipyard_build_time[level] / 3.0, 0.01
+		)
 
 
 func test_impossible_upgrades_are_refused() -> void:

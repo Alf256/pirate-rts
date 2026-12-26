@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const DETAIL: TextureLayered = preload("res://assets/models/surface_detail.webp")
 const MATERIALS: Array[String] = [
-	"atlas", "cloth", "people", "foliage", "goods",
+	"atlas", "cloth", "foliage", "goods",
 	"fort_english", "fort_french", "fort_spanish",
 	"galleon_french", "galleon_spanish", "galleon_pirate", "galleon_rigging",
 	"pinnace_english", "pinnace_french", "pinnace_pirate", "pinnace_rigging",
@@ -27,7 +27,7 @@ func test_all_model_materials_bind_the_detail_array() -> void:
 func test_surface_shaders_expose_the_shared_detail_uniform() -> void:
 	for path: String in [
 		"assets/models/solid.gdshader", "assets/models/ship.gdshader",
-		"assets/models/cloth.gdshader", "assets/models/people.gdshader",
+		"assets/models/cloth.gdshader",
 		"game/map/foliage.gdshader", "game/wildlife/animal.gdshader",
 	]:
 		var shader := load("res://" + path) as Shader

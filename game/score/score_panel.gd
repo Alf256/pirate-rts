@@ -102,6 +102,11 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Le navire marchand a laissé %s à ton port" % (
 				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int)
 			))
+		QuestSystem.OFFERED:
+			show_notice("Un voyageur débarque : %s" % _quest_kind(event).title)
+		QuestSystem.COMPLETED:
+			var kind: QuestKind = _quest_kind(event)
+			show_notice("%s : quête finie, %s" % [kind.title, QuestText.reward(kind)])
 		TradingPostSystem.LOST:
 			show_notice("Navire marchand perdu avant ton port : ta commande est remboursée")
 		BuildingRepairSystem.DESTROYED:
@@ -109,6 +114,10 @@ func show_event(event: MatchEvent) -> void:
 				show_notice("Bâtiment détruit : %s" % (
 					Building.NAMES[event.data["building"]].to_lower()
 				))
+
+
+func _quest_kind(event: MatchEvent) -> QuestKind:
+	return _view.balance().quest_kind(event.data["kind_id"] as StringName)
 
 
 func _describe_capture(from_id: int, to_id: int) -> String:

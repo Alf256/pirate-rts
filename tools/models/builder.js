@@ -175,8 +175,6 @@ export class Builder {
     // Teinte [r, g, b] des pièces suivantes. Si `null`, le modèle n'a pas de couleurs de sommets.
     this.tint = null;
     this.top = Infinity;
-    // À partir de ce membre, les pièces ne font pas d'ombre : elles sont souvent cachées.
-    this.firstHidden = Infinity;
     this.marks = [];
     this.routes = 0;
   }
@@ -395,17 +393,12 @@ export class Builder {
     this.matrix.copy(saved);
   }
 
-  /** Les pièces de ce membre assombrissent-elles leurs voisines ? */
-  isShading(limb) {
-    return !(limb >= this.firstHidden);
-  }
-
   /** `occlusion` : réglages de `bakeOcclusion`. */
   build(scale = 1, occlusion = {}) {
     const model = new THREE.Group();
     const solids = Object.entries(this.parts)
       .filter(([name]) => name !== 'cloth').flatMap(([, geometries]) => geometries);
-    if (solids.length) bakeOcclusion(solids.filter((piece) => this.isShading(piece.userData.limb)), solids, occlusion);
+    if (solids.length) bakeOcclusion(solids, solids);
     for (const [name, geometries] of Object.entries(this.parts)) {
       const merged = mergeGeometries(geometries).scale(scale, scale, scale);
       const held = merged.attributes.uv1;

@@ -54,6 +54,31 @@ func test_the_warehouse_becomes_the_start_of_the_road() -> void:
 	assert_float(RoadSystem.length_of(_road())).is_less(before)
 
 
+func test_two_roads_going_the_same_way_are_one_until_they_part() -> void:
+	_port.add_building(Building.DISTILLERY, PLACE)
+	_port.add_building(Building.CLOTH_WORKSHOP, PLACE + Vector2(4, 14))
+	_port.add_building(Building.POWDER_MILL, -PLACE)
+	_simulation.advance(0.1)
+	var first: PackedVector2Array = _port.roads[0]
+	assert_float(_shared(first, _port.roads[1])).is_greater(8.0)
+	assert_float(_shared(first, _port.roads[2])).is_equal(0.0)
+	# Un détour, mais pas plus long que ce que vaut une route toute faite.
+	assert_float(RoadSystem.length_of(_port.roads[1])).is_less(
+		_port.roads[1][0].distance_to(_port.roads[1][-1]) * RoadGround.OFF_ROAD
+	)
+
+
+func test_a_road_turns_softly() -> void:
+	_port.add_building(Building.TOWER, PLACE / 2.0)
+	_port.add_building(Building.DISTILLERY, PLACE)
+	_port.add_building(Building.CLOTH_WORKSHOP, PLACE + Vector2(4, 14))
+	_simulation.advance(0.1)
+	for road: PackedVector2Array in _port.roads:
+		for index: int in range(1, road.size() - 1):
+			var turn: float = (road[index] - road[index - 1]).angle_to(road[index + 1] - road[index])
+			assert_float(absf(turn)).is_less(PI / 7.0)
+
+
 ## Sur la vraie carte, avec toute la ville du plus petit au plus grand port.
 func test_roads_avoid_buildings_and_slopes() -> void:
 	var map: SeaMap = CaribbeanMap.create()
@@ -236,3 +261,16 @@ func _view(player_id: int) -> PlayerView:
 
 func _seen(player_id: int) -> Port:
 	return _view(player_id).ports[_port.id]
+
+
+## Longueur du début commun à ces deux routes.
+static func _shared(first: PackedVector2Array, second: PackedVector2Array) -> float:
+	var length: float = 0.0
+	for index: int in range(1, mini(first.size(), second.size())):
+		var foot: Vector2 = Geometry2D.get_closest_point_to_segment(
+			second[index], first[index - 1], first[index]
+		)
+		if not second[index - 1].is_equal_approx(first[index - 1]) or foot.distance_to(second[index]) > 0.01:
+			break
+		length += second[index - 1].distance_to(second[index])
+	return length

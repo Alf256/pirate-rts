@@ -1,0 +1,61 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://ui/captain_desk.gdshader" id="light"]
+[ext_resource type="Shader" path="res://ui/candle_flame.gdshader" id="flame"]
+[ext_resource type="Texture2D" path="res://assets/title/desk_moonlight.webp" id="moonlight"]
+[ext_resource type="Texture2D" path="res://assets/title/desk_upright.webp" id="upright"]
+[ext_resource type="Texture2D" path="res://assets/title/desk_leaning.webp" id="leaning"]
+[ext_resource type="Texture2D" path="res://assets/title/desk_rising.webp" id="rising"]
+
+[sub_resource type="ShaderMaterial" id="lit"]
+shader = ExtResource("light")
+shader_parameter/moonlight = ExtResource("moonlight")
+shader_parameter/upright = ExtResource("upright")
+shader_parameter/leaning = ExtResource("leaning")
+shader_parameter/rising = ExtResource("rising")
+
+[sub_resource type="ShaderMaterial" id="burning"]
+shader = ExtResource("flame")
+
+[node name="CaptainDesk" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dark" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.035, 0.022, 0.015, 1)
+
+[node name="Table" type="TextureRect" parent="."]
+material = SubResource("lit")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -930.0
+offset_top = -446.0
+offset_right = 930.0
+offset_bottom = 446.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("upright")
+expand_mode = 1
+
+[node name="Flame" type="ColorRect" parent="Table"]
+material = SubResource("burning")
+offset_left = 165.5
+offset_top = 99.5
+offset_right = 537.5
+offset_bottom = 471.5
+mouse_filter = 2

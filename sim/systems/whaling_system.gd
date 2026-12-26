@@ -314,6 +314,7 @@ func _catch(state: Match, whale: Whale, hunter: Ship) -> void:
 	state.emit_event(MatchEvent.create(CAUGHT, {
 		"breed": whale.breed, "oil": taken.count(Goods.WHALE_OIL), "food": taken.count(Goods.FOOD),
 	}), [hunter.owner_id])
+	QuestSystem.advance(state, hunter.owner_id, QuestKind.Goal.WHALE)
 
 
 ## Harponnée, elle plonge plus souvent, mais jamais longtemps.

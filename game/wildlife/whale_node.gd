@@ -2,9 +2,9 @@ class_name WhaleNode
 extends AnimalGroup
 ## Une baleine que le joueur voit. Elle nage en surface et souffle ; quand elle
 ## disparaît de la vue, elle plonge en montrant sa queue. Elle remonte ensuite, et
-## jaillit parfois hors de l'eau. De loin, seul son souffle se montre.
+## jaillit parfois hors de l'eau. De loin, seul son souffle se montre. `WhaleLook` dit ce qui
+## distingue les races.
 
-const MODEL: PackedScene = preload("res://assets/models/whale.glb")
 const PERIOD: float = 24.0
 ## Dans le cycle, fin de la nage en surface, puis arrivée au fond.
 const DIVE_START: float = 8.0
@@ -13,10 +13,6 @@ const BOTTOM: float = 17.6
 const CLIMBS_PER_BREACH: int = 3
 ## De loin, le souffle est dessiné plus grand.
 const FAR_BLOW: float = 1.8
-## Taille de chaque race, par rapport au modèle.
-const SIZES: Dictionary[int, float] = {
-	WhaleBreed.HUMPBACK: 1.0, WhaleBreed.BLUE: 1.4, WhaleBreed.SPERM: 1.15,
-}
 ## Harponnée, elle fait tout plus vite.
 const FLIGHT_PACE: float = 3.0
 ## Instant du cycle, hauteur du corps et inclinaison en degrés.
@@ -33,8 +29,15 @@ const BREACH: Array[Vector3] = [
 	Vector3(21.2, 2.6, 14.0), Vector3(21.9, -1.8, -4.0), Vector3(22.8, -2.0, 2.0),
 	Vector3(24.0, 0.3, 4.0),
 ]
-## Avant du corps, où se trouve l'évent.
-const BLOWHOLE: float = 3.4
+## Instant du cycle et courbure du corps : le dos s'arrondit, puis la queue se dresse.
+const BENDS: Array[Vector2] = [
+	Vector2(0.0, 0.0), Vector2(8.0, 0.0), Vector2(9.5, 0.03), Vector2(11.2, -0.028),
+	Vector2(12.8, -0.02), Vector2(15.0, 0.0), Vector2(19.0, 0.0), Vector2(20.4, -0.022),
+	Vector2(21.8, 0.012), Vector2(24.0, 0.0),
+]
+## Moments où elle souffle, et durée d'un souffle.
+const BLOW_MOMENTS: Array[float] = [0.8, 4.6]
+const BLOW_TIME: float = 3.4
 
 
 class Splash:
@@ -56,11 +59,7 @@ class Splash:
 		along = forward
 
 
-static var _blows: Array[Splash] = [
-	Splash.new(0.8, 3.4, 2.4, 13.0, BLOWHOLE),
-	Splash.new(4.6, 3.4, 2.4, 13.0, BLOWHOLE),
-	Splash.new(11.2, 2.4, 5.5, 2.0, -3.0),
-]
+static var _dive := Splash.new(11.2, 2.4, 5.5, 2.0, -3.0)
 static var _breach: Array[Splash] = [
 	Splash.new(19.6, 2.0, 6.0, 5.0, 2.0),
 	Splash.new(21.4, 2.8, 11.0, 7.5, 0.0),
@@ -69,6 +68,12 @@ static var _breach: Array[Splash] = [
 ## Instant du cycle, de 0 à `PERIOD`. Elle arrive toujours par le fond.
 var cycle: float = BOTTOM
 var is_breaching: bool = false
+var breed: int = WhaleBreed.HUMPBACK
+## Expérimentée, elle porte des cicatrices et de vieux harpons.
+var is_old: bool = false:
+	set(value):
+		is_old = value
+		(material_override as ShaderMaterial).set_shader_parameter(&"is_old", value)
 
 var _is_under: bool = false
 var _has_left: bool = false
@@ -79,8 +84,20 @@ var _places: Array[Vector3] = []
 
 
 func _init() -> void:
-	gather(MODEL, 1, 16.0, {&"rate": 1.6, &"tail": 0.08, &"detail_layer": SKIN})
-	splash(4)
+	gather(
+		WhaleLook.MODELS[breed], 1, 16.0,
+		{&"rate": 1.6, &"tail": 0.08, &"detail_layer": SKIN}
+	)
+	(material_override as ShaderMaterial).set_shader_parameter(&"has_scars", true)
+	splash(5)
+	wear(breed)
+
+
+func wear(new_breed: int) -> void:
+	breed = new_breed
+	dress(WhaleLook.MODELS[breed])
+	(material_override as ShaderMaterial).set_shader_parameter(&"fin", WhaleLook.FINS[breed])
+	scale = Vector3.ONE * ModelScale.WHALE * WhaleLook.SIZES[breed]
 
 
 ## `WhaleDisplay` la fait avancer, même hors de l'écran.
@@ -93,8 +110,6 @@ func show_whale(whale: Whale, time: float) -> void:
 	_has_left = false
 	_pace = FLIGHT_PACE if whale.hunter_id != 0 else 1.0
 	multimesh.visible_instance_count = 0 if whale.is_far else 1
-	if not whale.is_far:
-		scale = Vector3.ONE * ModelScale.WHALE * SIZES[whale.breed]
 	_spray.show_over_fog(whale.is_far)
 	_spray.scale = Vector3.ONE * (FAR_BLOW if whale.is_far else 1.0)
 	_times.append(time)
@@ -165,9 +180,26 @@ func pose(_index: int, at: float) -> Transform3D:
 	return facing(Vector3(0.0, body.y, 0.0), Vector3(cos(tilt), sin(tilt), 0.0))
 
 
+func bend(_index: int, at: float) -> float:
+	var next: int = 1
+	while next < BENDS.size() - 1 and BENDS[next].x < at:
+		next += 1
+	return lerpf(
+		BENDS[next - 1].y, BENDS[next].y, smoothstep(BENDS[next - 1].x, BENDS[next].x, at)
+	)
+
+
 func bursts(at: float) -> Array[SeaSpray.Burst]:
 	var found: Array[SeaSpray.Burst] = []
-	var splashes: Array[Splash] = _blows.duplicate()
+	for moment: float in BLOW_MOMENTS:
+		var age: float = (at - moment) / BLOW_TIME
+		if age >= 0.0 and age < 1.0:
+			var blowhole: Vector3 = pose(0, moment) * Vector3(WhaleLook.BLOWHOLES[breed], 0.0, 0.0)
+			var blow: Vector2 = WhaleLook.BLOWS[breed]
+			found.append(SeaSpray.Burst.create(
+				Vector2(blowhole.x, blowhole.z), age, blow.x, blow.y, WhaleLook.LEANS[breed]
+			))
+	var splashes: Array[Splash] = [_dive]
 	if is_breaching:
 		splashes.append_array(_breach)
 	for sprayed: Splash in splashes:
