@@ -1,8 +1,7 @@
 class_name ControlBar
 extends Control
-## La minimap en bas à droite et, selon la sélection, le menu en cercle d'un port, celui
-## d'une caserne ou un
-## petit panneau en bas à gauche pour des navires, des colons ou des soldats.
+## La minimap en bas à droite et, selon la sélection, le menu en cercle d'un port, d'une
+## caserne ou d'une exploitation, ou un petit panneau en bas à gauche pour des navires, des colons ou des soldats.
 ## Seuls les navires et les soldats s'y montrent ensemble.
 
 signal order_given(order: Order)
@@ -29,6 +28,7 @@ var _settlers_count: int = 1
 @onready var minimap: Minimap = %Minimap
 @onready var _port_menu: PortMenu = %PortMenu
 @onready var _barracks_menu: BarracksMenu = %BarracksMenu
+@onready var exploitation_menu: ExploitationMenu = %ExploitationMenu
 @onready var _zones: HBoxContainer = %Zones
 @onready var _settlers_zone: VBoxContainer = %Settlers
 @onready var _settlers_panel: SettlersPanel = %SettlersPanel
@@ -50,6 +50,7 @@ func _ready() -> void:
 	_port_menu.place_wanted.connect(place_wanted.emit)
 	_port_menu.deposit_wanted.connect(deposit_wanted.emit)
 	_barracks_menu.order_given.connect(order_given.emit)
+	exploitation_menu.order_given.connect(order_given.emit)
 	_ship_panel.order_given.connect(order_given.emit)
 	_soldiers_panel.order_given.connect(order_given.emit)
 
@@ -58,6 +59,7 @@ func show_view(view: PlayerView) -> void:
 	_view = view
 	_port_menu.show_view(view)
 	_barracks_menu.show_view(view)
+	exploitation_menu.show_view(view)
 	_settlers_panel.show_view(view)
 	_soldiers_panel.show_view(view)
 	_ship_panel.show_view(view)
@@ -73,6 +75,7 @@ func set_selected(ship_ids: Array[int]) -> void:
 	if not ship_ids.is_empty():
 		_port_menu.select(0)
 		_barracks_menu.select(0)
+		exploitation_menu.close()
 	_ship_panel.set_selected(ship_ids)
 	_attack_gauges.set_selected(ship_ids)
 	_ship_help.set_selected(ship_ids)
@@ -98,6 +101,7 @@ func select_soldiers(soldiers_ids: Array[int]) -> void:
 	if not soldiers_ids.is_empty():
 		_port_menu.select(0)
 		_barracks_menu.select(0)
+		exploitation_menu.close()
 	_soldiers_panel.show_selected(soldiers_ids)
 	_refresh_panel()
 
@@ -112,12 +116,14 @@ func set_placing(is_placing: bool) -> void:
 func fit_below(top: float) -> void:
 	_port_menu.top = top
 	_barracks_menu.top = top
+	exploitation_menu.top = top
 
 
 func _on_port_selected(port_id: int) -> void:
 	_is_port_open = port_id != 0
 	if port_id != 0:
 		_barracks_menu.select(0)
+		exploitation_menu.close()
 	_settlers_panel.show_selected(port_id)
 	port_selected.emit(port_id)
 	_refresh_panel()

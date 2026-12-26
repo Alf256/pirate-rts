@@ -177,7 +177,7 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	placement.refused.connect(func(reason: String) -> void: refusals.append(reason))
 	var unit: Settlers = state.settlers.values()[0]
 
-	placement.start(Building.HOUSE, unit.id)
+	placement.start(Building.DISTILLERY, unit.id)
 	for blocked: Vector2 in [Vector2.ZERO, Vector2(-11, 1), Vector2(60, 0)]:
 		_click(scene, blocked)
 	assert_array(orders).is_empty()
@@ -188,7 +188,7 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	assert_vector(orders[0].target).is_equal_approx(PLACE, Vector2.ONE * 0.2)
 	assert_bool(placement.visible).is_false()
 
-	placement.start(Building.HOUSE, unit.id)
+	placement.start(Building.DISTILLERY, unit.id)
 	_click(scene, PLACE, MOUSE_BUTTON_RIGHT)
 	assert_bool(placement.visible).is_false()
 	assert_array(orders).has_size(1)
@@ -229,7 +229,7 @@ func test_the_trees_a_sawmill_will_cut_light_up_while_it_is_placed() -> void:
 	assert_array(orders).has_size(1)
 	assert_str(orders[0].type).is_equal(BuildingSystem.ORDERS[Building.SAWMILL])
 	# Une maison n'éclaire aucun arbre.
-	placement.start(Building.HOUSE, unit.id)
+	placement.start(Building.DISTILLERY, unit.id)
 	assert_bool(placement._trees.is_visible_in_tree()).is_false()
 
 
@@ -248,7 +248,7 @@ func test_the_wheel_turns_the_building_instead_of_zooming() -> void:
 	var orders: Array[Order] = []
 	placement.order_given.connect(func(order: Order) -> void: orders.append(order))
 	var unit: Settlers = state.settlers.values()[0]
-	for building: int in [Building.HOUSE, Building.SHIPYARD]:
+	for building: int in [Building.DISTILLERY, Building.SHIPYARD]:
 		placement.start(building, unit.id)
 		_click(scene, PLACE, MOUSE_BUTTON_WHEEL_UP)
 		var before: float = placement._ghost.rotation.y
@@ -256,11 +256,11 @@ func test_the_wheel_turns_the_building_instead_of_zooming() -> void:
 			MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_DOWN,
 		]:
 			_click(scene, PLACE, button)
-		var turned: float = 3.0 * Building.TURN_ANGLE if building == Building.HOUSE else 0.0
+		var turned: float = 3.0 * Building.TURN_ANGLE if building == Building.DISTILLERY else 0.0
 		assert_float(angle_difference(placement._ghost.rotation.y, before)).is_equal_approx(
 			turned, 0.001
 		)
-		if building == Building.HOUSE:
+		if building == Building.DISTILLERY:
 			_click(scene, PLACE)
 	assert_int(orders[0].goods).is_equal(Building.TURNS - 2)
 	assert_float(camera._wanted_size).is_equal(0.0)
@@ -274,7 +274,7 @@ func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> voi
 	state.add_player(1, Faction.SPANISH)
 	var port: Port = state.add_port(1, Vector2.ZERO)
 	var unit: Settlers = state.settlers.values()[0]
-	unit.building = Building.HOUSE
+	unit.building = Building.DISTILLERY
 	unit.building_place = PLACE
 	unit.building_turn = 6
 	var display: PortDisplay = auto_free(PortDisplay.new())
@@ -286,20 +286,20 @@ func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> voi
 	var scaffold: Vector3 = (shown._sites[unit.id] as Node3D).global_position
 	var yaw: float = (shown._sites[unit.id] as Node3D).rotation.y
 	var usual: float = PortDisplay.building_yaw(
-		SeaMap.open_sea(), Building.HOUSE, PLACE
+		SeaMap.open_sea(), Building.DISTILLERY, PLACE
 	)
 	assert_float(angle_difference(usual, yaw)).is_equal_approx(PI / 2.0, 0.001)
 	assert_vector(scaffold).is_equal_approx(Vector3(PLACE.x, 1.0, PLACE.y), Vector3.ONE * 0.01)
 	unit.building = Building.NONE
-	port.add_building(Building.HOUSE, PLACE, 6)
+	port.add_building(Building.DISTILLERY, PLACE, 6)
 	display.show_view(PlayerView.capture(state, 1))
 	assert_bool(shown.has_worksite(unit.id)).is_false()
-	var house: Node3D = shown.building_model(Building.HOUSE)
+	var house: Node3D = shown.building_model(Building.DISTILLERY)
 	assert_vector(house.global_position).is_equal(scaffold)
 	assert_float(house.rotation.y).is_equal_approx(yaw, 0.001)
 	port.building_levels[0] = 3
 	display.show_view(PlayerView.capture(state, 1))
-	assert_float(shown.building_model(Building.HOUSE).rotation.y).is_equal_approx(yaw, 0.001)
+	assert_float(shown.building_model(Building.DISTILLERY).rotation.y).is_equal_approx(yaw, 0.001)
 
 
 func _click(scene: MatchScene, point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:

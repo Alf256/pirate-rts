@@ -29,6 +29,7 @@ var _reliefs: Array[Relief] = []
 var _forest: Forest
 ## Places des extensions de chaque port.
 var _extension_places: Dictionary[Vector2, PackedVector2Array] = {}
+var _farmhouse_places: Dictionary[Deposit, Vector2] = {}
 
 
 ## Mer sans île, pour jouer une règle sans la géographie.
@@ -83,6 +84,13 @@ func extension_places(port: Vector2) -> PackedVector2Array:
 	if not _extension_places.has(port):
 		_extension_places[port] = PortExtension.find_places(self, port)
 	return _extension_places[port]
+
+
+## Où se bâtit la maison de cette exploitation.
+func farmhouse_place(deposit: Deposit) -> Vector2:
+	if not _farmhouse_places.has(deposit):
+		_farmhouse_places[deposit] = Farmhouse.find_place(self, deposit)
+	return _farmhouse_places[deposit]
 
 
 ## Hauteur du sol, négative sous la mer.
