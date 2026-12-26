@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { barrel, planksPile } from './props.js';
 import { random } from './shared.js';
 import { hullOf } from './ships.js';
-import { layered } from './worksites.js';
+import { layered } from './worksite_parts.js';
 
 /**
  * Navires en construction sur leur cale : quille, puis membrures. Elles suivent la

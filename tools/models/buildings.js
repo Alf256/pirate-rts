@@ -34,12 +34,6 @@ const Y = GROUND + 0.02;
  * Une civilisation change ce qui la distingue : `plan` complète alors celui de tous.
  */
 const HALLS = {
-  warehouse: {
-    deck: [5.4, 3.8], x: -0.85, z: 0, plan: { w: 3, d: 2.9, storeys: 1, isBarn: true, isPlain: true, chimney: false },
-    french: { x: -1, plan: { w: 3.2, d: 2.4, roof: 'steep' } },
-    spanish: { x: -1.35, plan: { w: 3.4, d: 1.9 } },
-    pirate: { x: -1, plan: { d: 2.3, roof: 'hull' } },
-  },
   distillery: {
     deck: [5.4, 3.9], x: -1.2, z: -0.1, plan: { w: 3, d: 2.1, storeys: 1, isBarn: true, isPlain: true, chimney: true },
     spanish: { plan: { w: 3.1, roof: 'flat', chimney: false } },
@@ -92,7 +86,7 @@ export function hallOf(kind, { faction }) {
 
 /** Cours des bâtiments sans corps de logis. */
 export const DECKS = {
-  shipyard: [7, 3.8], tower: [3.9, 3.9], powder_mill: [5.4, 3.9], wreckers_light: [5, 4.1],
+  tower: [3.9, 3.9], powder_mill: [5.4, 3.9], wreckers_light: [5, 4.1],
   presidio: [5.8, 4.5],
 };
 
@@ -110,51 +104,6 @@ function hallBuilding(b, kind, style, draw = () => {}) {
     house(b, style, hall.plan);
     draw(hall.plan);
   });
-}
-
-/** Lucarne de levage d'un grenier : sa poutre, son palan et la caisse qui monte. */
-function hoist(b, style, x, y, front) {
-  dormer(b, style, style.faction, x, y, front - 0.06);
-  b.beam('darkPlanks', [x, y + 0.72, front - 0.6], [x, y + 0.72, front + 0.75], 0.09);
-  // Assez haut pour qu'on passe dessous.
-  b.line([x, y + 0.7, front + 0.68], [x, y - 0.02, front + 0.68], 0.018);
-  crate(b, x, y - 0.4, front + 0.68, 0.36, 0.4);
-}
-
-function warehouse(b, style) {
-  hallBuilding(b, 'warehouse', style, ({ w, d }) => {
-    if (style.faction === 'spanish') {
-      b.at(0, 0, d / 2, 0, () => porch(b, style, w - 0.1, { depth: 0.7, count: 4 }));
-      return;
-    }
-    if (style.faction === 'french') hoist(b, style, 1, 1.5, d / 2);
-    const [y, z] = [style.faction === 'french' ? 1.3 : 1.36, d / 2 + 0.03];
-    b.at(style.faction === 'english' ? 0 : -w / 2 + 0.42, 0, z, 0, () => banner(b, style.faction, 0, y, 0, 0.4, 0.9));
-  });
-  // Marchandises qui attendent dehors, de chaque côté du passage.
-  for (const [x, z, size, turn, up] of [[2.1, -1.4, 0.6, 0.2, 0], [1.45, -1.5, 0.46, 0.1, 0], [2, -1.35, 0.44, 0.7, 0.6]]) crate(b, x, Y + up, z, size, turn);
-  for (const [x, z] of [[2.3, 1.05], [1.85, 1.15], [2.3, 1.5], [1.85, 1.6]]) barrel(b, x, Y, z);
-  sacks(b, 1.3, Y, 1, 0.3);
-  if (style.faction === 'english') cart(b, -0.2, Y, 1.62, 3.1);
-  b.route('docker', [[1.15, Y, -0.85], [1.5, Y, -0.3], [2.3, Y, 0]]);
-  worker(b, 'clerk', 1.75, 0.62, TOWARDS_SEA);
-  pile(b, 1.25, 1.6, Math.PI);
-}
-
-function shipyard(b, style) {
-  platform(b, style, ...DECKS.shipyard);
-  slipway(b, style);
-  launchWays(b, style);
-  planksPile(b, 1.5, Y, -1.4, 0.03, 2.2);
-  barrel(b, 3.1, Y, -1.55);
-  barrel(b, 2.85, Y, -1.2);
-  b.mark('stand_carpenter', 0.88, GROUND + 0.03, SLIP - 1.25, -Math.PI / 2);
-  b.mark('stand_carpenter', -0.9, GROUND + 1.39, SLIP + 1.35, Math.PI / 2);
-  sawhorse(b, 2.55, 0.72, -TOWARDS_SEA);
-  b.route('docker', [[2.6, Y, -0.4], [2.2, Y, -0.1], [1.6, Y, -0.12], [1.15, Y, -0.45]]);
-  coil(b, 3.2, Y, 1.5);
-  anchor(b, 3.1, Y, -0.4, 1.3);
-  lampPost(b, -3.2, Y, 1.55, 0.6);
 }
 
 /** Dessine au pied de la tour, sa porte vers la mer. */
@@ -319,7 +268,7 @@ function sawmill(b, style) {
 }
 
 const KINDS = {
-  sawmill, warehouse, shipyard, tower: watchtower,
+  sawmill, tower: watchtower,
   distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill, trading_post: tradingPost,
 };
 

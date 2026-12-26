@@ -3,19 +3,19 @@ import { barrel, coil, crate, lampPost, rowboat } from './props.js';
 import { SLIP } from './slipways.js';
 
 /**
- * Avant-cale d'un chantier naval : ses rails descendent de la cour jusque sous l'eau, entre
- * deux appontements sur pilotis. +X regarde la mer, et son bord est entre 4,8 et 8,4 mètres.
+ * Avant-cale d'un chantier naval : ses rails descendent du quai jusque sous l'eau, entre
+ * deux appontements sur pilotis. +X regarde la mer.
  */
 
-const [TOP, END] = [3.1, 11.2];
-const [HIGH, LOW] = [0.14, -1.75];
-/** Niveau de la mer, vu d'une cour posée sur la plage. */
-const SEA = -1.15;
-const DEPTH = 3.6;
+const [TOP, END] = [2.75, 9.8];
+const [HIGH, LOW] = [0.14, -2.35];
+/** Niveau de la mer, vu du quai du port. */
+const SEA = -1.61;
+const DEPTH = 4;
 const heightAt = (x) => HIGH + ((x - TOP) / (END - TOP)) * (LOW - HIGH);
 
 /** Appontements : début, fin, milieu et largeur. */
-const JETTIES = [[3.3, 9.6, -1.5, 0.95], [3.3, 7.4, 2.15, 0.8]];
+const JETTIES = [[2.55, 8.2, -1.5, 0.95], [2.55, 6.4, 2.15, 0.8]];
 
 /** Pilotis de la cale et des appontements. */
 export function wayPiles(b) {
@@ -78,7 +78,7 @@ export function wayDecks(b, style) {
   for (let i = 0; i < 5; i++) b.box('planks', [0.05, 0.05, 0.36], far + 0.14 + i * 0.02, GROUND - 0.1 - i * 0.27, left);
   rowboat(b, far - 1.6, SEA + 0.1, left - 1.25, 0.06, true);
   // Bois de mâture mis à tremper.
-  for (const [x, z, long, turn] of [[8.6, 1.95, 2.9, 0.06], [8.5, 2.35, 3.2, 0.02], [8.75, 2.74, 2.7, -0.05]]) {
+  for (const [x, z, long, turn] of [[7.9, 1.95, 2.9, 0.06], [7.8, 2.35, 3.2, 0.02], [8.05, 2.74, 2.7, -0.05]]) {
     b.cylinder('greyPlanks', [0.14, 0.17, long, 8], x, SEA + 0.04, z, 0, turn, Math.PI / 2);
   }
 }

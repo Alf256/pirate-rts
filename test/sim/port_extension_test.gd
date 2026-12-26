@@ -1,27 +1,125 @@
 extends GdUnitTestSuite
-## Places où l'entrepôt et le chantier naval s'accolent au port, sur la vraie carte.
+## Ailes que l'entrepôt et le chantier naval ajoutent au port, sur la vraie carte.
+
+## Un navire en construction sort de sa cale avec au moins cette longueur d'eau.
+const SHORTEST_LAUNCH: float = 12.0
+## Écart permis entre le bord du quai et celui de l'eau.
+const FARTHEST_FROM_WATER: float = 4.0
+## Un port s'étend sur la côte sans la couvrir.
+const LONGEST_QUAY: float = 20.0
 
 var _map: SeaMap = CaribbeanMap.create()
 var _balance := Balance.new()
 
 
-func test_every_port_of_the_map_has_a_sound_place_for_each_side() -> void:
+func test_the_quay_starts_at_the_port_and_has_no_gap() -> void:
 	for port: Vector2 in _map.all_ports():
-		var places: PackedVector2Array = _map.extension_places(port)
-		assert_int(places.size()).is_equal(PortExtension.Side.size())
-		for side: int in places.size():
-			var kind: int = Building.SHIPYARD if side == PortExtension.Side.SHORE else Building.WAREHOUSE
-			assert_str(BuildingGround.refusal_of_ground(_balance, _map, kind, places[side])).override_failure_message(
-				"port %s, côté %d : %s" % [port, side, places[side]]
-			).is_empty()
-			assert_float(places[side].distance_to(port)).is_between(PortExtension.NEAREST - 0.01, PortExtension.FARTHEST)
-			for other: int in side:
-				assert_float(places[side].distance_to(places[other])).is_greater(_balance.building_radius * 2.0)
+		for wing: PortWing in _map.port_plan(port).wings.values():
+			var edge: float = PortWing.PORT_EDGE
+			for piece: StringName in wing.quay:
+				assert_float(wing.middles[piece] - wing.length_of(piece) / 2.0).is_equal_approx(edge, 0.001)
+				edge += wing.length_of(piece)
+			assert_float(edge).is_equal_approx(wing.end(), 0.001).is_less(LONGEST_QUAY)
+			assert_array(wing.quay + wing.yard).contains_exactly_in_any_order(
+				PortWing.PIECES[wing.building].keys()
+			)
+
+
+## Au deuxième rang, une ruelle sépare les bâtiments, et une rue les sépare du quai.
+func test_the_second_row_leaves_room_between_buildings() -> void:
+	for port: Vector2 in _map.all_ports():
+		for wing: PortWing in _map.port_plan(port).wings.values():
+			var gap: float = (wing.middles[wing.yard[1]] - wing.length_of(wing.yard[1]) / 2.0) - (
+				wing.middles[wing.yard[0]] + wing.length_of(wing.yard[0]) / 2.0
+			)
+			assert_float(gap).is_equal_approx(PortWing.ALLEY * PortWing.METRE, 0.001)
+			assert_float(wing.middles[wing.yard[0]] - wing.length_of(wing.yard[0]) / 2.0).is_greater_equal(
+				PortWing.PORT_EDGE - 0.001
+			)
+			for piece: StringName in wing.yard:
+				var place: Vector2 = wing.place_in(piece, 0.0)
+				for other: StringName in wing.quay:
+					assert_float(place.distance_to(wing.place_in(other, 0.0))).is_greater(6.0)
+
+
+## Il prend la forme de la côte : ni au large, ni dans les terres.
+func test_the_quay_follows_the_water() -> void:
+	for port: Vector2 in _map.all_ports():
+		for wing: PortWing in _map.port_plan(port).wings.values():
+			for piece: StringName in wing.quay:
+				var point: Vector2 = wing.place_in(piece, -1.5)
+				var sea: Vector2 = _map.port_plan(port).shore.sea()
+				var is_wet: bool = false
+				var is_dry: bool = false
+				for step: int in range(-8, 9):
+					var height: float = _map.height_at(
+						point + sea * (step / 8.0) * (FARTHEST_FROM_WATER + 3.0)
+					)
+					is_wet = is_wet or height < 0.0
+					is_dry = is_dry or height >= 0.0
+				assert_bool(is_wet and is_dry).override_failure_message(
+					"port %s, quai %s" % [port, point]
+				).is_true()
+
+
+func test_the_two_wings_leave_the_port_on_opposite_sides() -> void:
+	for port: Vector2 in _map.all_ports():
+		var plan: PortPlan = _map.port_plan(port)
+		assert_int(plan.wings[Building.WAREHOUSE].side).is_equal(
+			-plan.wings[Building.SHIPYARD].side
+		)
 
 
 func test_the_shipyard_always_launches_into_open_water() -> void:
 	for port: Vector2 in _map.all_ports():
-		var place: Vector2 = PortExtension.place_of(_map, port, Building.SHIPYARD)
-		assert_bool(PortExtension.has_launch_run(_map, place, _balance.building_radius)).override_failure_message(
-			"port %s, chantier %s" % [port, place]
-		).is_true()
+		assert_float(
+			PortPlan.launch_run(_map, _map.port_plan(port).wings[Building.SHIPYARD])
+		).override_failure_message("port %s" % port).is_greater_equal(SHORTEST_LAUNCH)
+
+
+## Côté, ordre des tronçons, quai ouvert et forme de la côte : deux ports ne se ressemblent pas.
+func test_every_port_has_its_own_plan() -> void:
+	var plans: Dictionary[String, Vector2] = {}
+	for port: Vector2 in _map.all_ports():
+		var plan: PortPlan = _map.port_plan(port)
+		var words: PackedStringArray = []
+		for wing: PortWing in plan.wings.values():
+			words.append("%d %d %.1f %s %s" % [
+				wing.side, wing.face, wing.stretch, wing.quay, wing.yard,
+			])
+		var key: String = " ".join(words)
+		assert_bool(plans.has(key)).override_failure_message(
+			"%s comme %s" % [port, plans.get(key)]
+		).is_false()
+		plans[key] = port
+
+
+func test_every_player_sees_the_same_plan() -> void:
+	var other: SeaMap = CaribbeanMap.create()
+	for port: Vector2 in _map.start_ports:
+		for building: int in PortExtension.ALL:
+			assert_vector(PortExtension.place_of(other, port, building)).is_equal(
+				PortExtension.place_of(_map, port, building)
+			)
+
+
+## On entre dans une aile par la terre, hors des murs.
+func test_the_doors_of_a_wing_open_on_the_land_side() -> void:
+	for port: Vector2 in _map.all_ports():
+		for building: int in PortExtension.ALL:
+			var place: Vector2 = PortExtension.place_of(_map, port, building)
+			var walls: PackedVector3Array = Doorway.walls_of(_map, building, place, _balance)
+			var doors: Array[Doorway] = Doorway.of_site(_map, building, place, 0, _balance)
+			assert_float(doors[0].outward.dot(_map.port_plan(port).shore.sea())).is_less(-0.3)
+			for door: Doorway in doors:
+				for wall: Vector3 in walls:
+					assert_float(door.place.distance_to(Vector2(wall.x, wall.y))).is_greater(wall.z)
+
+
+func test_nothing_grows_nor_is_built_where_a_wing_will_stand() -> void:
+	for port: Vector2 in _map.all_ports():
+		var plan: PortPlan = _map.port_plan(port)
+		for wing: PortWing in plan.wings.values():
+			for point: Vector2 in wing.spine():
+				assert_array(Array(_map.forest().near(point, 3.0))).is_empty()
+				assert_bool(plan.is_reserved(point, _balance.building_radius)).is_true()

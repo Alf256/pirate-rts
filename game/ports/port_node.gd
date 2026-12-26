@@ -10,6 +10,9 @@ const HULL_BAR_SCENE: PackedScene = preload("res://game/ships/hull_bar.tscn")
 ## Hauteur de la barre de solidité au-dessus du sol, et du bâtiment qu'elle surmonte.
 const BAR_HEIGHT: float = 9.0
 const BUILDING_HEIGHT: float = 5.0
+## Bords du modèle du port, qu'une aile remplace.
+const LEFT_EDGE: String = "edge_left"
+const RIGHT_EDGE: String = "edge_right"
 ## Logis du scieur, ajouté au modèle de la scierie.
 const SAWYER: String = "Sawyer"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
@@ -31,10 +34,10 @@ var _ground: Callable
 ## Chantier de chaque bâtiment en travaux, et ce qui s'y bâtit.
 var _sites: Dictionary[int, Node3D] = {}
 var _site_buildings: Dictionary[int, int] = {}
+## Ailes du port, par bâtiment.
+var _wings: Dictionary[int, PortWing] = {}
 ## Navire en construction, ou null.
 var _slip: ShipSlip
-## Cour et murs qui relient chaque extension au port.
-var _walls: Dictionary[int, PortWalls] = {}
 ## Feu de son phare, ou null.
 var _beacon: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
@@ -96,12 +99,15 @@ func building_places() -> PackedVector2Array:
 	return _places
 
 
-## `place` : point de la carte.
-func add_building(building: int, place: Vector2, yaw: float) -> void:
+## `place` : point de la carte. `wing` : l'aile du port que ce bâtiment devient, ou null.
+func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = null) -> void:
 	var model: Node3D = FactionModels.create(
 		FactionModels.building_scene(building, _faction)
 	)
-	_add_to_town(model, place, yaw)
+	_add_to_town(model, place, yaw, wing)
+	if wing != null:
+		_wings[building] = wing
+		(_body.find_child(RIGHT_EDGE if wing.side > 0 else LEFT_EDGE, true, false) as Node3D).hide()
 	# Un bâtiment unique ou une caserne pris gardent leurs gens, comme leur allure.
 	var people: int = Building.style_of(building, _faction)
 	_lives.append(TownLife.animate(model, people, ModelScale.BUILDING))
@@ -184,9 +190,13 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 	for reached: int in range(from + 1, to + 1):
-		var detail: Node3D = FactionModels.create(FactionModels.UPGRADES[building][reached - 2])
+		var detail: Node3D = FactionModels.create(
+			FactionModels.upgrade_scene(building, reached, _faction)
+		)
 		detail.name = "Level%d" % reached
 		model.add_child(detail)
+		if _wings.has(building):
+			WingModel.follow(detail, model.global_transform, _wings[building])
 		LanternGlow.light(detail, ModelScale.BUILDING)
 
 
@@ -206,12 +216,14 @@ func face(direction: Vector2, ground: Callable) -> void:
 	_ground = ground
 
 
-func add_worksite(site_id: int, building: int, place: Vector2, yaw: float) -> void:
+func add_worksite(
+	site_id: int, building: int, place: Vector2, yaw: float, wing: PortWing = null
+) -> void:
 	_sites[site_id] = FactionModels.create(
 		FactionModels.building_site_scene(building, _faction)
 	)
 	_site_buildings[site_id] = building
-	_add_to_town(_sites[site_id], place, yaw)
+	_add_to_town(_sites[site_id], place, yaw, wing)
 
 
 ## `progress` : part du travail déjà faite, de 0 à 1.
@@ -232,42 +244,18 @@ func keep_worksites(site_ids: Array[int]) -> void:
 			_site_buildings.erase(site_id)
 
 
-## `progress` : part des travaux de cette extension déjà faite, de 0 à 1.
-func show_walls(
-	building: int, enclosure: Callable, roads: Array[PackedVector2Array], level: int, progress: float
-) -> void:
-	if not _walls.has(building):
-		_walls[building] = PortWalls.new()
-		add_child(_walls[building])
-		_walls[building].global_transform = Transform3D.IDENTITY
-		_walls[building].setup(enclosure.call(), _faction, _ground)
-	_walls[building].show_state(roads, level, progress)
-
-
-func walls_of(building: int) -> PortWalls:
-	return _walls.get(building)
-
-
-## Les autres extensions sont détruites, ou leurs travaux perdus.
-func keep_walls(buildings: Array[int]) -> void:
-	for building: int in _walls.keys():
-		if building not in buildings:
-			_walls[building].queue_free()
-			_walls.erase(building)
-
-
-func forget_ground() -> void:
-	for walls: PortWalls in _walls.values():
-		walls.forget_ground()
-
-
-func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:
+## Une aile est à la hauteur du quai. À gauche du port, son modèle se retourne.
+func _add_to_town(model: Node3D, place: Vector2, yaw: float, wing: PortWing) -> void:
 	add_child(model)
-	model.scale = Vector3.ONE * ModelScale.BUILDING
 	model.rotation.y = yaw
-	model.global_position = MapSpace.to_scene(place) + (
-		Vector3.UP * maxf(_ground.call(place) as float, 0.0)
-	)
+	model.scale = Vector3.ONE * ModelScale.BUILDING
+	model.global_position = MapSpace.to_scene(place)
+	if wing == null:
+		model.global_position.y = maxf(_ground.call(place) as float, 0.0)
+		return
+	model.scale.z *= wing.side
+	model.global_position.y = _body.global_position.y
+	WingModel.follow(model, model.global_transform, wing)
 
 
 ## Des caisses sur le quai : une par cargaison en stock.

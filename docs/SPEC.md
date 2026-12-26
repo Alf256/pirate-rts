@@ -312,17 +312,19 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Extensions du port
 
-- L'entrepôt et le chantier naval ne se posent pas en ville : ils s'accolent au port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
+- L'entrepôt et le chantier naval ne se posent pas en ville : ils agrandissent le port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
 - Le reste suit les règles des bâtiments : 1 min 30 de travail, une solidité et cinq niveaux, et un port pris les garde.
 
-| Extension | Coût | Côté du port | Effet, dès la fin du chantier |
+| Extension | Coût | Ce qui s'ajoute au port | Effet, dès la fin du chantier |
 | --- | --- | --- | --- |
-| Entrepôt | 2 bois, 1 fourrure | Derrière, vers les terres | 2 places de plus pour chaque ressource |
-| Chantier naval | 3 bois, 1 pierre | Sur la côte, sa cale face à l'eau | Un navire se construit en 30 s au lieu de 45 s |
+| Entrepôt | 2 bois, 1 fourrure | Trois magasins, une grue et la porte de la ville | 2 places de plus pour chaque ressource |
+| Chantier naval | 3 bois, 1 pierre | Une cale en partie dans l'eau, une halle et un parc à bois | Un navire se construit en 30 s au lieu de 45 s |
 
-- Chaque port de la carte a trois places, calculées d'après la côte et le relief, à 20 unités au plus : vers les terres, sur la côte avec la mer libre devant la cale, et sur la côte de l'autre côté. Rien n'y pousse, et on ne peut rien bâtir d'autre sur celles qui servent.
-- Ajouter une extension demande une ligne dans `PortExtension.SIDES`, avec un côté encore libre.
-- L'entrepôt et le chantier naval se voient attachés au port : une cour ceinte de murs les relie à lui, avec un quai jusqu'au chantier naval et une cale qui descend dans l'eau entre deux jetées. L'enceinte monte avec le chantier de l'extension, s'ouvre là où passe une route et grandit avec le port : tours au niveau 3, pavillons au niveau 4, canons au niveau 5. Pierre pour les Français et les Espagnols, palissade pour les Pirates. Elle ne change aucune règle : on la traverse et on ne la détruit pas.
+- Le port s'étend lui-même : chaque extension est une aile qui prolonge son quai d'un côté, en suivant la forme de la côte. Au bord de l'eau, le quai porte les magasins ou la cale ; derrière lui, une rue puis un deuxième rang de bâtiments vers les terres. Un port neuf n'a aucune aile, et elles grandissent avec les travaux puis avec chaque niveau.
+- Deux ports ne se ressemblent pas. Le côté de chaque aile, l'ordre de ses bâtiments, leur écart et la placette au bord de l'eau se déduisent de la place du port : les mêmes chez tous les joueurs, à chaque partie. Le chantier naval prend toujours une place d'où un navire part vers le large.
+- Rien ne pousse et on ne peut rien bâtir où une aile viendra, ni derrière le port, où la place du Fort est gardée.
+- Les routes et les soldats contournent les ailes. On y entre par la grande porte, côté terres, ou par les marches au bout du quai.
+- Ajouter une extension demande une ligne dans `PortExtension.ALL`, ses bâtiments et ses plans dans `PortWing`, et leurs modèles dans `tools/models/port_wings.js`.
 
 ### Architecture et bâtiments uniques
 

@@ -100,8 +100,8 @@ func test_a_building_shows_its_front_wherever_the_shore_is() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	for port: Vector2 in map.start_ports:
 		for building: int in Building.NAMES:
-			if building == Building.SHIPYARD:
-				continue  # Sa cale regarde l'eau.
+			if PortExtension.is_extension(building):
+				continue  # Une aile est tournée comme son port.
 			var yaw: float = PortDisplay.building_yaw(map, building, port + PLACE)
 			var front: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, yaw)
 			var to_camera := Vector3(MatchCamera.OFFSET.x, 0.0, MatchCamera.OFFSET.z).normalized()

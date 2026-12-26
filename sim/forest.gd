@@ -14,6 +14,7 @@ const PLANT_SCALE: float = 1.55
 ## Laissé libre au départ : juste la place du port, puis du gisement. Le joueur
 ## abat le reste.
 const PORT_CLEARING: float = 7.0
+const QUAY_CLEARING: float = 6.0
 const DEPOSIT_CLEARING: float = 7.5
 const FIELD_CLEARING: float = 11.0
 ## Autour de la cour d'une exploitation.
@@ -264,8 +265,11 @@ static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
 	var clearings: Dictionary[Vector2, float] = {}
 	for port: Vector2 in map.all_ports():
 		clearings[port] = PORT_CLEARING
-		for place: Vector2 in map.extension_places(port):
-			clearings[place] = PORT_CLEARING
+		var plan: PortPlan = map.port_plan(port)
+		clearings[plan.citadel()] = PORT_CLEARING
+		for wing: PortWing in plan.wings.values():
+			for place: Vector2 in wing.spine():
+				clearings[place] = QUAY_CLEARING
 	for deposit: Deposit in map.deposits:
 		if deposit.goods in FIELDS:
 			clearings[deposit.position] = FIELD_CLEARING

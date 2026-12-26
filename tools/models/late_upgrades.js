@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { court, GROUND } from './courts.js';
 import {
-  barrel, cannon, cannonballs, crate, lantern, sacks,
+  barrel, cannon, cannonballs, lantern, sacks,
 } from './props.js';
 import { dome } from './roofs.js';
 import { gable } from './shared.js';
@@ -27,76 +27,17 @@ function pillar(b, x, z, height, tile = 'paleStone', side = 0.46) {
   b.box('stone', [side + 0.16, 0.12, side + 0.16], x, GROUND + height, z);
 }
 
-/** Grenier sur piliers, à l'abri des rats. */
-function warehouseFourth() {
-  const b = new Builder();
-  court(b, 'stone', -3.45, 0, 1.9, 3.6);
-  b.at(-3.45, GROUND, 0, 0, () => {
-    for (const x of [-0.6, 0.6]) {
-      for (const z of [-1.25, 0, 1.25]) {
-        b.cylinder('paleStone', [0.12, 0.17, 0.75, 8], x, 0.37, z);
-        b.cylinder('stone', [0.24, 0.24, 0.08, 8], x, 0.77, z);
-      }
-    }
-    b.box('darkPlanks', [1.62, 0.14, 3.15], 0, 0.88, 0);
-    b.box('planks', [1.45, 1.75, 2.95], 0, 1.8, 0);
-    for (const z of [-1.47, 0, 1.47]) b.box('darkPlanks', [1.52, 1.75, 0.1], 0, 1.8, z);
-    b.at(0, 2.66, 0, Math.PI / 2, () => b.add('shingles', gable(3.45, 0.95, 2.05)));
-    b.box('darkPlanks', [0.05, 0.9, 0.72], 0.75, 1.55, 0.72);
-    for (const z of [0.5, 0.95]) b.beam('darkPlanks', [1.35, 0, z], [0.72, 1, z], 0.06);
-    for (const share of [0.2, 0.45, 0.7, 0.95]) b.box('planks', [0.08, 0.05, 0.5], 1.35 - 0.63 * share, share, 0.72);
-  });
-  sacks(b, -2.7, Y, -1.1, 0.7);
-  return b;
-}
-
-/** Grue à roue, assez forte pour les plus gros ballots. */
-function warehouseFifth() {
-  const b = new Builder();
-  court(b, 'stone', 3.3, -2.2, 1.9, 3);
-  court(b, 'stone', 3.2, 1.85, 1.9, 1.7);
-  // Sur le côté : la porte et sa route restent libres.
-  b.at(3.25, GROUND, -2.35, 0, () => {
-    for (const x of [-0.42, 0.42]) {
-      for (const side of [-1, 1]) b.beam('darkPlanks', [x, 0, side * 0.85], [x, 1.6, 0], 0.12);
-      b.add('darkPlanks', new THREE.TorusGeometry(1.15, 0.07, 5, 18), x * 0.75, 1.45, 0, 0, Math.PI / 2);
-    }
-    for (let i = 0; i < 12; i++) {
-      const turn = (i * Math.PI) / 6;
-      b.box('planks', [0.66, 0.05, 0.5], 0, 1.45 + Math.cos(turn) * 1.12, Math.sin(turn) * 1.12, turn);
-      if (i % 3 === 0) b.beam('darkPlanks', [0.3, 1.45, 0], [0.3, 1.45 + Math.cos(turn) * 1.12, Math.sin(turn) * 1.12], 0.07);
-    }
-    b.cylinder('darkPlanks', [0.1, 0.1, 1.3, 8], 0, 1.45, 0, 0, 0, Math.PI / 2);
-    b.beam('darkPlanks', [0, 1.4, 0.3], [0, 4.5, 1.5], 0.2);
-    b.beam('darkPlanks', [0, 0, 0.95], [0, 3, 0.95], 0.16);
-    b.line([0, 1.6, 0], [0, 4.5, 1.5], 0.03);
-    b.line([0, 4.45, 1.5], [0, 1.75, 1.5], 0.03);
-    b.cylinder('iron', [0.16, 0.16, 0.1, 10], 0, 4.45, 1.5, 0, 0, Math.PI / 2);
-    crate(b, 0, 1.05, 1.5, 0.66, 0.3);
-    pennant(b, 0, 4.7, 1.4, 'redCloth', 1.2);
-  });
-  for (const [z, up, size] of [[1.5, 0, 0.66], [2.2, 0, 0.6]]) crate(b, 2.75, Y + up, z, size, z);
-  barrel(b, 3.8, Y, 2.1);
-  barrel(b, 3.75, Y, 1.6);
-  return b;
-}
-
-/** Bigue à trois jambes et bois de mâture. */
-function shipyardFourth() {
-  const b = new Builder();
-  court(b, 'wood', -3.9, 0, 1.8, 4.2);
-  b.at(-3.9, GROUND, 0, 0, () => {
-    const top = [0.7, 5.6, 0];
-    for (const foot of [[-0.5, 0, -1.3], [-0.5, 0, 1.3], [0.55, 0, 0]]) b.beam('planks', foot, top, 0.17);
-    b.beam('darkPlanks', [-0.2, 1.6, -0.95], [-0.2, 1.6, 0.95], 0.1);
-    b.cylinder('rope', [0.2, 0.2, 0.35, 8], 0.68, 5.45, 0);
-    b.line([0.85, 5.4, 0], [0.95, 2.4, 0], 0.03);
-    b.cylinder('planks', [0.13, 0.13, 2.4, 8], 0.95, 2.3, 0, Math.PI / 2);
-    b.cylinder('planks', [0.18, 0.18, 1, 8], -0.35, 0.7, 0, Math.PI / 2);
-    pennant(b, 0.7, 5.6, 0, 'blueCloth', 1.1);
-  });
-  for (const [x, up] of [[-4.45, 0.16], [-4.1, 0.16], [-4.28, 0.44]]) b.cylinder('planks', [0.15, 0.17, 3.4, 8], x, GROUND + up, 0.1, Math.PI / 2);
-  return b;
+/** La coque reçoit ses mâts. */
+export function shipyardSpars(b) {
+  const center = 0.35;
+  for (const [x, height] of [[-1.2, 4.4], [0.7, 5]]) {
+    b.at(x, GROUND + 0.6, center, 0, () => {
+      b.cylinder('planks', [0.07, 0.12, height, 8], 0, height / 2, 0);
+      for (const y of [height * 0.55, height * 0.82]) b.beam('darkPlanks', [0, y, -0.95], [0, y, 0.95], 0.08);
+      for (const side of [-1, 1]) b.line([0, height * 0.9, 0], [-0.4, 1.3, side * 0.9], 0.02);
+      pennant(b, 0, height - 0.1, 0, 'yellowCloth', 0.9);
+    });
+  }
 }
 
 /** Voile gonflée entre deux vergues, face à l'arrière. */
@@ -112,8 +53,7 @@ function sail(b, x, bottom, top, half) {
 }
 
 /** Le navire en cale reçoit ses voiles, et une forge se monte à côté. */
-function shipyardFifth() {
-  const b = new Builder();
+export function shipyardSails(b) {
   const base = GROUND + 0.6;
   b.at(0, 0, 0.35, 0, () => {
     for (const [x, height] of [[-1.2, 4.4], [0.7, 5]]) {
@@ -126,7 +66,6 @@ function shipyardFifth() {
     b.line([0.7, base + 4.6, 0], [3.3, base + 1.5, 0], 0.025);
     b.add('gold', new THREE.SphereGeometry(0.13, 8, 6), 3.35, base + 1.52, 0);
   });
-  court(b, 'stone', 0.9, 3.2, 2.7, 1.5);
   b.at(0.9, GROUND, 3.2, 0, () => {
     b.box('stone', [0.95, 0.75, 0.8], -0.55, 0.37, 0);
     b.box('glow', [0.5, 0.06, 0.45], -0.55, 0.77, 0);
@@ -134,7 +73,6 @@ function shipyardFifth() {
     b.box('darkPlanks', [0.3, 0.5, 0.3], 0.55, 0.25, 0.1);
     b.box('iron', [0.62, 0.2, 0.24], 0.55, 0.6, 0.1);
   });
-  return b;
 }
 
 /** Bastion devant la tour : deux murets à créneaux, leurs canons, et le passage vers la porte. */
@@ -299,8 +237,6 @@ function barracksFifth() {
 
 export const late = {
   barracks: [barracksFourth, barracksFifth],
-  warehouse: [warehouseFourth, warehouseFifth],
-  shipyard: [shipyardFourth, shipyardFifth],
   tower: [towerFourth, towerFifth],
   refinery: [refineryFourth, refineryFifth],
   landmark: [landmarkFourth, landmarkFifth],

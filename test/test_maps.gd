@@ -28,9 +28,14 @@ static func plant(map: SeaMap, start: Vector2, count: int = 60) -> void:
 		map.planted.append(start + Vector2(index * 0.5, 0.0))
 
 
-## Place où ce port peut bâtir sur une mer sans île ; une par rang, entre ses extensions.
+## Place où ce port peut bâtir sur une mer sans île ; une par rang, derrière ses extensions,
+## qui longent le rivage du nord au sud.
 static func building_place(port: Vector2, rank: int) -> Vector2:
-	return port + Vector2.from_angle(TAU * (rank + 0.5) / 8.0) * (20.0 if rank < 8 else 30.0)
+	if rank < 3:
+		return port + Vector2.from_angle(PI + (rank - 1) * deg_to_rad(50.0)) * 20.0
+	if rank < 8:
+		return port + Vector2.from_angle(PI + (rank - 5) * deg_to_rad(30.0)) * 30.0
+	return port + Vector2.from_angle(PI + (rank - 11) * deg_to_rad(20.0)) * 40.0
 
 
 ## Donne une caserne à chaque port, pour tester la suite.
@@ -47,6 +52,8 @@ static func free_place(
 	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], port: Vector2,
 	taken: PackedVector2Array, building: int
 ) -> Variant:
+	if PortExtension.is_extension(building):
+		return PortExtension.place_of(map, port, building)
 	for place: Vector2 in places_around(port, balance.building_reach(building)):
 		if BuildingGround.rejection_for(
 			balance, map, felled, port, taken, building, place

@@ -100,7 +100,7 @@ static func animate(model: Node3D, faction: int, model_scale: float) -> TownLife
 	var routes: Dictionary[String, Walker] = {}
 	for mark: Node in model.find_children("*_*", "Node3D", true, false):
 		var words: PackedStringArray = mark.name.split("_")
-		var place: Transform3D = (mark as Node3D).transform
+		var place: Transform3D = _within(model, mark as Node3D)
 		match words[0]:
 			"smoke":
 				life._add_smoke(place.origin)
@@ -119,6 +119,16 @@ static func animate(model: Node3D, faction: int, model_scale: float) -> TownLife
 	cast.free()
 	life._process(0.0)
 	return life
+
+
+## Place de ce repère dans le modèle : une aile du port le range avec les murs d'un tronçon.
+static func _within(model: Node3D, mark: Node3D) -> Transform3D:
+	var place: Transform3D = mark.transform
+	var holder: Node = mark.get_parent()
+	while holder != model:
+		place = (holder as Node3D).transform * place
+		holder = holder.get_parent()
+	return place
 
 
 ## Un atelier arrêté se vide, et ne fume plus.

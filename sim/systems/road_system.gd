@@ -38,7 +38,7 @@ static func can_reach(
 	state: Match, port: Port, building: int, place: Vector2, turn: int
 ) -> bool:
 	var walls: PackedVector3Array = _walls_around(state, port)
-	walls.append(Vector3(place.x, place.y, state.balance.building_radius * Doorway.WALL))
+	walls.append_array(Doorway.walls_of(state.map, building, place, state.balance))
 	var ground: RoadGround = _ground_of(state, port, place)
 	ground.close_walls(walls)
 	var doors: Array[Doorway] = Doorway.of_site(state.map, building, place, turn, state.balance)
@@ -131,7 +131,7 @@ func _trace(state: Match, port: Port) -> void:
 				state.map, port, index, state.balance
 			))
 	for site: Worksite in sites:
-		if site.kind == Worksite.Kind.BUILDING:
+		if site.kind == Worksite.Kind.BUILDING and site.building != Building.WAREHOUSE:
 			_lay(port, ground, depots, site.place, Doorway.of_site(
 				state.map, site.building, site.place, site.turn, state.balance
 			))
@@ -170,11 +170,15 @@ func _lay(
 			return
 
 
-## Portes d'où partent les routes : celles de l'entrepôt ou, sans lui, celles du port.
+## Portes d'où partent les routes : celles de l'entrepôt, dès son chantier, puisqu'il ferme
+## celle du port ; sinon celles du port.
 static func _depots_of(state: Match, port: Port) -> Array[Doorway]:
 	var warehouse: int = port.buildings.find(Building.WAREHOUSE)
 	if warehouse >= 0:
 		return Doorway.of_building(state.map, port, warehouse, state.balance)
+	for site: Worksite in state.worksites_of(port):
+		if site.kind == Worksite.Kind.BUILDING and site.building == Building.WAREHOUSE:
+			return Doorway.of_site(state.map, site.building, site.place, 0, state.balance)
 	return Doorway.of_port(state.map, port.position, state.balance)
 
 
@@ -204,16 +208,19 @@ static func _walls_around(state: Match, port: Port) -> PackedVector3Array:
 	var add: Callable = func(place: Vector2, radius: float) -> void:
 		if place.distance_to(port.position) < reach + radius:
 			walls.append(Vector3(place.x, place.y, radius))
+	var close: Callable = func(building: int, place: Vector2) -> void:
+		for wall: Vector3 in Doorway.walls_of(state.map, building, place, state.balance):
+			add.call(Vector2(wall.x, wall.y), wall.z)
 	for other: Port in state.ports.values():
 		add.call(other.position, state.balance.port_radius * Doorway.QUAY)
-		for place: Vector2 in other.building_places:
-			add.call(place, state.balance.building_radius * Doorway.WALL)
+		for index: int in other.buildings.size():
+			close.call(other.buildings[index], other.building_places[index])
 		for deposit: Deposit in _farms_of(state, other):
 			for wall: Vector3 in _farm_walls(state.map, deposit, other.position):
 				add.call(Vector2(wall.x, wall.y), wall.z)
 	for site: Worksite in state.worksites.values():
 		if site.kind == Worksite.Kind.BUILDING:
-			add.call(site.place, state.balance.building_radius * Doorway.WALL)
+			close.call(site.building, site.place)
 	return walls
 
 

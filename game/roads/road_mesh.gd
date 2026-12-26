@@ -35,7 +35,7 @@ static func build(network: RoadNetwork, ground: Callable, faction: int) -> MeshI
 	tool.generate_normals()
 	var surface := MeshInstance3D.new()
 	surface.mesh = tool.commit()
-	surface.material_override = material_of(faction)
+	surface.material_override = _material_of(PAVINGS[faction])
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return surface
 
@@ -48,8 +48,7 @@ static func _add_point(tool: SurfaceTool, corner: Vector2i, edge: float, ground:
 	tool.add_vertex(MapSpace.to_scene(point) + Vector3.UP * height)
 
 
-static func material_of(faction: int) -> ShaderMaterial:
-	var paving: int = PAVINGS[faction]
+static func _material_of(paving: int) -> ShaderMaterial:
 	if not _materials.has(paving):
 		_materials[paving] = MATERIAL.duplicate()
 		_materials[paving].set_shader_parameter(&"paving", paving)

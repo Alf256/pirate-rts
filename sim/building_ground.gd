@@ -13,6 +13,9 @@ static func rejection_for(
 	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], port: Vector2,
 	taken: PackedVector2Array, building: int, place: Vector2
 ) -> String:
+	# Une aile du port a sa place, toujours bonne.
+	if PortExtension.is_extension(building):
+		return ""
 	var distance: float = place.distance_to(port)
 	if distance > balance.building_reach(building):
 		return "C'est trop loin du port"
@@ -21,10 +24,8 @@ static func rejection_for(
 	for other: Vector2 in taken:
 		if other.distance_to(place) < balance.building_radius * 2.0:
 			return "Un autre bâtiment occupe cette place"
-	if not PortExtension.is_extension(building):
-		for reserved: Vector2 in PortExtension.reserved_places(map, port):
-			if reserved.distance_to(place) < balance.building_radius * 2.0:
-				return "Cette place est gardée pour agrandir le port"
+	if map.port_plan(port).is_reserved(place, balance.building_radius):
+		return "Cette place est gardée pour agrandir le port"
 	for deposit: Deposit in map.deposits:
 		if deposit.position.distance_to(place) < Forest.DEPOSIT_CLEARING:
 			return "Une ressource occupe cette place"
