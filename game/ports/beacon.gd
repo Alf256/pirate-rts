@@ -14,7 +14,8 @@ const RING_COLOR: Color = Color(1.0, 0.62, 0.2, 0.55)
 var _model: Node3D
 var _flames: MeshInstance3D
 var _is_out: bool = false
-var _ring := RangeRing.new()
+## Cercle du phare des naufrageurs, ou null.
+var _ring: RangeRing
 var _flicker: float = randf() * TAU
 
 
@@ -43,7 +44,8 @@ static func light(model: Node3D, model_scale: float) -> Beacon:
 
 ## Cercle au ras de l'eau, de rayon `radius`.
 func show_range(radius: float) -> void:
-	if _ring.get_parent() == null:
+	if _ring == null:
+		_ring = RangeRing.new()
 		# Hors du feu, qui s'éteint le jour.
 		_ring.name = "LightRing"
 		_ring.top_level = true
@@ -53,7 +55,8 @@ func show_range(radius: float) -> void:
 
 
 func show_ring(is_shown: bool) -> void:
-	_ring.visible = is_shown
+	if _ring != null:
+		_ring.visible = is_shown
 
 
 func show_out(is_out: bool) -> void:

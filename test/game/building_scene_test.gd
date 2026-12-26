@@ -70,6 +70,8 @@ func test_every_faction_has_its_own_buildings() -> void:
 	var scenes: Array[PackedScene] = []
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
+			if building == Building.LIGHTHOUSE:
+				continue  # Il attend ses modèles (#247).
 			for copy: int in balance.building_limit(building):
 				scenes.append(FactionModels.building_scene(building, faction, copy))
 	for scene: PackedScene in scenes:

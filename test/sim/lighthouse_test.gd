@@ -30,7 +30,7 @@ func test_a_lighthouse_is_built_farther_than_other_buildings() -> void:
 	assert_dict(_balance.building_cost(Building.LIGHTHOUSE)).is_equal(
 		{Goods.WOOD: 3, Goods.STONE: 4}
 	)
-	assert_str(_build(FRENCH_ID, Building.TOWER, PLACE)).contains("trop loin")
+	assert_str(_build(FRENCH_ID, Building.DISTILLERY, PLACE)).contains("trop loin")
 	assert_str(_build(FRENCH_ID, Building.LIGHTHOUSE, Vector2(0, 85))).contains("trop loin")
 	assert_str(_build(FRENCH_ID, Building.WRECKERS_LIGHT, PLACE)).contains("autre camp")
 	assert_str(_build(PIRATE_ID, Building.LIGHTHOUSE, PLACE)).contains("autre camp")
