@@ -23,7 +23,7 @@ func show_product(p_product: int, port: Port, view: PlayerView) -> void:
 	tooltip_text = "%s : %s → 1 cargaison en %s\nClique pour %s." % [
 		GoodsNames.NAMES[product], Cost.text(balance.recipe(product, faction)),
 		Countdown.text(port.refining_time(balance, product)),
-		"reprendre" if is_paused else "arrêter et garder tes ressources",
+		"reprendre" if is_paused else "arrêter et garder vos ressources",
 	]
 
 

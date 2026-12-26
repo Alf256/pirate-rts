@@ -1,18 +1,20 @@
 class_name ScorePanel
 extends VBoxContainer
-## Barre du haut : les dix ressources sur une ligne, les navires et les ports du
-## joueur, puis les scores de tous.
+## Barre du haut, sur une seule ligne : les dix ressources, les navires et les ports du
+## joueur, puis les scores de tous, le sien en doré, et le score à atteindre.
 ## Affiche dessous les annonces et les refus d'ordres.
 
 const NOTICE_TIME: float = 6.0
-const SCORE_SIZE: int = 13
+const SCORE_SIZE: int = 12
+const OWN_COLOR: Color = Color(1.0, 0.82, 0.4)
 
 var _score_labels: Dictionary[int, Label] = {}
 var _view: PlayerView
 
 @onready var _background: PanelContainer = $Background
 @onready var _totals: GoodsCounts = %Totals
-@onready var _scores: GridContainer = %Scores
+@onready var _scores: HBoxContainer = %Scores
+@onready var _target: Label = %Target
 @onready var _limits: Label = %Limits
 @onready var _notice: Label = %Notice
 @onready var _notice_timer: Timer = $NoticeTimer
@@ -33,17 +35,15 @@ func show_view(view: PlayerView) -> void:
 	_view = view
 	for player: Player in view.players.values():
 		if not _score_labels.has(player.id):
-			_add_score(player.id, player.faction)
-		var you: String = " (toi)" if player.id == view.player_id else ""
-		_score_labels[player.id].text = "%s%s  %d / %d" % [
-			FactionNames.PLURAL[player.faction], you, player.score, view.target_score
-		]
+			_add_score(player.id, player.faction, player.id == view.player_id)
+		_score_labels[player.id].text = "%s %d" % [FactionNames.PLURAL[player.faction], player.score]
+	_target.text = "Objectif %d" % view.target_score
 	var own: Player = view.players[view.player_id]
 	var totals: Dictionary[int, String] = {}
 	for goods: int in Goods.ALL:
 		totals[goods] = str(Cost.available(view.own_ports(), goods))
 	_totals.show_counts(totals)
-	_limits.text = "Navires %d/%d\nPorts %d/%d" % [
+	_limits.text = "Navires %d/%d   Ports %d/%d" % [
 		view.fleet_size(), own.max_ships, view.own_ports().size(), own.max_ports
 	]
 
@@ -70,16 +70,16 @@ func show_event(event: MatchEvent) -> void:
 				else "Plus aucun navire : un navire de secours arrive d'Europe"
 			)
 		FlagshipSystem.LOST:
-			show_notice("Ton navire amiral est perdu : ramène son radeau dans un de tes ports%s" % (
-				", puis reviens à son épave" if event.data["has_wreck"] else ""
+			show_notice("Votre navire amiral est perdu : ramenez son radeau dans un de vos ports%s" % (
+				", puis revenez à son épave" if event.data["has_wreck"] else ""
 			))
 		FlagshipSystem.REBUILT:
 			show_notice(
-				"Ton navire amiral est reconstruit : ses améliorations t'attendent à son épave"
-				if _view.wrecks.has(_view.player_id) else "Ton navire amiral est reconstruit"
+				"Votre navire amiral est reconstruit : ses améliorations vous attendent à son épave"
+				if _view.wrecks.has(_view.player_id) else "Votre navire amiral est reconstruit"
 			)
 		WhalingSystem.CAUGHT:
-			show_notice("%s pris%s : +%d points. Ton baleinier la dépèce pendant %d s" % [
+			show_notice("%s pris%s : +%d points. Votre baleinier la dépèce pendant %d s" % [
 				WhaleBreed.NAMES[event.data["breed"]],
 				"" if event.data["breed"] == WhaleBreed.SPERM else "e",
 				event.data["points"], roundi(event.data["time"] as float),
@@ -100,7 +100,7 @@ func show_event(event: MatchEvent) -> void:
 		OilUnloadingSystem.SOLD:
 			show_notice("Huile vendue en contrebande : +%d points" % event.data["points"])
 		WreckSystem.RECOVERED:
-			show_notice("Ton navire amiral a retrouvé ses améliorations")
+			show_notice("Votre navire amiral a retrouvé ses améliorations")
 		FoundingSystem.REFUSED, PortCaptureSystem.REFUSED:
 			show_notice(event.data["reason"] as String)
 		PortCaptureSystem.CAPTURED:
@@ -111,7 +111,7 @@ func show_event(event: MatchEvent) -> void:
 				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int),
 			])
 		TradingPostSystem.DELIVERED:
-			show_notice("Le navire marchand a laissé %s à ton port" % (
+			show_notice("Le navire marchand a laissé %s à votre port" % (
 				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int)
 			))
 		QuestSystem.OFFERED:
@@ -122,7 +122,7 @@ func show_event(event: MatchEvent) -> void:
 		QuestSystem.FAILED:
 			show_notice("%s : quête perdue, une autre viendra" % _quest_kind(event).title)
 		TradingPostSystem.LOST:
-			show_notice("Navire marchand perdu avant ton port : ta commande est remboursée")
+			show_notice("Navire marchand perdu avant votre port : votre commande est remboursée")
 		LightSystem.WENT_OUT:
 			show_notice("Plus d'huile de baleine : %s" % (
 				"le phare et le feu de port s'éteignent"
@@ -144,10 +144,10 @@ func _quest_kind(event: MatchEvent) -> QuestKind:
 func _describe_capture(from_id: int, to_id: int) -> String:
 	var winner: String = FactionNames.PLURAL[_view.players[to_id].faction]
 	if from_id == _view.player_id:
-		return "Les %s ont pris un de tes ports" % winner
+		return "Les %s ont pris un de vos ports" % winner
 	var loser: String = FactionNames.PLURAL[_view.players[from_id].faction]
 	if to_id == _view.player_id:
-		return "Tu as pris un port aux %s" % loser
+		return "Vous avez pris un port aux %s" % loser
 	return "Les %s ont pris un port aux %s" % [winner, loser]
 
 
@@ -157,19 +157,23 @@ func show_notice(text: String) -> void:
 	_notice_timer.start(NOTICE_TIME)
 
 
-func _add_score(player_id: int, faction: int) -> void:
+func _add_score(player_id: int, faction: int, is_own: bool) -> void:
+	var item := HBoxContainer.new()
+	item.add_theme_constant_override(&"separation", 4)
+	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scores.add_child(item)
 	var swatch := ColorRect.new()
 	swatch.color = FactionColors.HULL[faction]
-	swatch.custom_minimum_size = Vector2(13, 13)
+	swatch.custom_minimum_size = Vector2(10, 10)
 	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_scores.add_child(swatch)
+	item.add_child(swatch)
 	var label := Label.new()
 	label.add_theme_font_size_override(&"font_size", SCORE_SIZE)
-	_scores.add_child(label)
+	if is_own:
+		label.add_theme_color_override(&"font_color", OWN_COLOR)
+	item.add_child(label)
 	_score_labels[player_id] = label
-	# Deux lignes de scores, quel que soit le nombre de joueurs.
-	_scores.columns = ceili(_score_labels.size() / 2.0) * 2
 
 
 func _describe_flensing(data: Dictionary) -> String:
