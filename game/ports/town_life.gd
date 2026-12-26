@@ -3,7 +3,7 @@ extends Node3D
 ## Vie d'un port et de ses bâtiments : fumée des cheminées, habitants et figurants, posés sur
 ## les repères de chaque modèle (`tools/models`) : `stand_<rôle>` reste à sa place, `night_<rôle>`
 ## ne sort que la nuit et `walk_<rôle>_<chemin>` va et vient. C'est un décor : on ne sélectionne
-## pas ces gens.
+## pas ces gens. Au crépuscule, ouvriers et habitants rentrent par les chemins de `WaysHome`.
 
 ## Gestes des figurants, dans l'ordre de `people.gdshader`, après ceux des ouvriers.
 enum Task {
@@ -18,6 +18,12 @@ class Walker:
 	var length: float = 0.0
 	## Avance sur les autres porteurs du même modèle, en secondes.
 	var head_start: float = 0.0
+	## Son horloge s'arrête quand il est chez lui.
+	var clock: float = 0.0
+	## Son chemin jusqu'à chez lui, ou null, et s'il part du bout de son va-et-vient.
+	var trip: HomeTrip
+	var is_from_end: bool = false
+	var work: float = 0.0
 
 
 ## Reste à sa place, tourné comme son repère.
@@ -27,6 +33,11 @@ class Stander:
 	var role: StringName
 	var yaw: float = 0.0
 	var is_nocturnal: bool = false
+	## Son chemin jusqu'à chez lui, ou null.
+	var trip: HomeTrip
+	## Ce qu'il fait de ses mains quand il est à sa place.
+	var work: float = 0.0
+	var carry: float = 0.0
 
 
 const SMOKE: PackedScene = preload("res://game/ports/chimney_smoke.tscn")
@@ -71,6 +82,10 @@ const DRILL: float = 9.0
 const RAISED: float = 1.5
 const LOWERED: float = 6.0
 const THRUSTS: Array[float] = [2.8, 4.4]
+## Ils rentrent l'un après l'autre, en unités de carte.
+const LAG: float = 0.5
+## Celui qui n'a pas de chemin s'efface dans le noir.
+const DARK: float = 0.95
 const HEN: StringName = &"hen"
 const GUARD: StringName = &"guard"
 ## Roue de la scierie, en radians par seconde, et course de ses lames.
@@ -86,6 +101,8 @@ var _scale: float = 1.0
 var _walkers: Array[Walker] = []
 var _standers: Array[Stander] = []
 var _is_stopped: bool = false
+## Les gens de la taverne et les gardes restent dehors la nuit.
+var _goes_home: bool = false
 ## Une roue et des lames, ou rien.
 var _wheels: Array[Node3D] = []
 var _blades: Dictionary[Node3D, float] = {}
@@ -98,6 +115,8 @@ static func animate(model: Node3D, faction: int, model_scale: float) -> TownLife
 	model.add_child(life)
 	var cast: Node3D = _cast_of(faction)
 	var routes: Dictionary[String, Walker] = {}
+	var ways: Dictionary = WaysHome.TOWN.get(model.scene_file_path.get_file().get_basename(), {})
+	life._goes_home = not ways.is_empty()
 	for mark: Node in model.find_children("*_*", "Node3D", true, false):
 		var words: PackedStringArray = mark.name.split("_")
 		var place: Transform3D = _within(model, mark as Node3D)
@@ -107,11 +126,17 @@ static func animate(model: Node3D, faction: int, model_scale: float) -> TownLife
 			"turn", "saw":
 				life._add_machine(model, words[0] == "turn", place)
 			"stand", "night":
-				life._add_stander(cast.get_node(words[1]), place, words[0] == "night")
+				var stander: Stander = life._add_stander(
+					cast.get_node(words[1]), place, words[0] == "night"
+				)
+				stander.trip = life._trip_home(model, ways, _key_of(mark, mark.name))
 			"walk":
 				var route: String = words[1] + words[2]
 				if not routes.has(route):
 					routes[route] = life._add_walker(cast.get_node(words[1]))
+					var key: String = _key_of(mark, "walk_%s_%s" % [words[1], words[2]])
+					routes[route].trip = life._trip_home(model, ways, key)
+					routes[route].is_from_end = ways.has(key) and ways[key][0]
 				routes[route].stops.append(place.origin)
 	for walker: Walker in life._walkers:
 		for index: int in walker.stops.size() - 1:
@@ -129,6 +154,27 @@ static func _within(model: Node3D, mark: Node3D) -> Transform3D:
 		place = (holder as Node3D).transform * place
 		holder = holder.get_parent()
 	return place
+
+
+## Repère dans `WaysHome.TOWN` : le tronçon d'une aile de port, puis son nom.
+static func _key_of(mark: Node, title: String) -> String:
+	var holder: String = mark.get_parent().name
+	return "%s/%s" % [holder if holder.begins_with("body_") else "", title]
+
+
+func _trip_home(model: Node3D, ways: Dictionary, key: String) -> HomeTrip:
+	if not ways.has(key):
+		return null
+	var points: Array[Vector3] = []
+	for point: Array in ways[key][1]:
+		var place: Vector3 = point[1]
+		if point[0] != "":
+			var part: Node = model.find_child(point[0], true, false)
+			if part == null:
+				return null
+			place = _within(model, part as Node3D) * place
+		points.append(place)
+	return HomeTrip.along(points, get_child_count() % 5 * LAG / _scale)
 
 
 ## Un atelier arrêté se vide, et ne fume plus.
@@ -159,26 +205,87 @@ static func _cast_of(faction: int) -> Node3D:
 
 func _process(delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var was_seen: bool = visible and _time > 0.0
 	visible = not _is_stopped and (camera == null or camera.size < FARTHEST_ZOOM)
 	if not visible:
 		return
+	if not was_seen:
+		_settle()
 	_time += delta
 	for wheel: Node3D in _wheels:
 		wheel.rotate_object_local(Vector3.BACK, -WHEEL_PACE * delta)
 	for blades: Node3D in _blades:
 		blades.position.y = _blades[blades] + sin(_time * BLADES_PACE) * BLADES_REACH
 	for walker: Walker in _walkers:
-		_walk(walker, delta)
+		if not _head_home(walker, delta):
+			walker.clock += delta
+			walker.figure.set_instance_shader_parameter(&"work", walker.work)
+			_walk(walker, delta)
 	var moment: float = _time
 	for stander: Stander in _standers:
-		_stand(stander, moment)
+		if stander.trip == null or not _travel(stander.trip, stander.figure, delta):
+			_stand(stander, moment)
+			stander.figure.set_instance_shader_parameter(&"work", stander.work)
+			stander.figure.set_instance_shader_parameter(&"carry", stander.carry)
 		moment += PHASE_GAP
+
+
+## Personne ne regardait : chacun est déjà là où l'heure le veut.
+func _settle() -> void:
+	for walker: Walker in _walkers:
+		if walker.trip != null and DayLight.is_rest:
+			walker.clock = _departure(walker)
+			walker.trip.finish()
+		elif walker.trip != null:
+			walker.trip.advance(INF, false)
+	for stander: Stander in _standers:
+		if stander.trip != null and DayLight.is_rest:
+			stander.trip.finish()
+		elif stander.trip != null:
+			stander.trip.advance(INF, false)
+
+
+## Moment de son va-et-vient où il arrive au bout d'où part le chemin de sa maison.
+func _departure(walker: Walker) -> float:
+	var trip: float = walker.length / PACE * _scale
+	return (trip if walker.is_from_end else 2.0 * trip + REST) - walker.head_start
+
+
+## Vrai s'il est en route ou chez lui. La nuit, il finit d'abord son trajet.
+func _head_home(walker: Walker, delta: float) -> bool:
+	if walker.trip == null:
+		return false
+	var lap: float = 2.0 * (walker.length / PACE * _scale + REST)
+	var since: float = fposmod(walker.clock - _departure(walker), lap)
+	if not walker.trip.is_away() and (not DayLight.is_rest or since > REST):
+		return false
+	return _travel(walker.trip, walker.figure, delta)
+
+
+## Fait un pas vers la maison, ou en revient. Faux s'il est à sa place.
+func _travel(trip: HomeTrip, figure: MeshInstance3D, delta: float) -> bool:
+	var is_homeward: bool = DayLight.is_rest
+	trip.advance(delta * PACE / _scale, is_homeward)
+	figure.visible = not trip.is_inside()
+	if not trip.is_away():
+		figure.set_instance_shader_parameter(&"walk", 0.0)
+		return false
+	figure.position = trip.place()
+	var way: Vector3 = trip.heading(is_homeward)
+	figure.rotation.y = lerp_angle(
+		figure.rotation.y, atan2(-way.z, way.x), minf(HomeTrip.TURN_SPEED * delta, 1.0)
+	)
+	figure.set_instance_shader_parameter(&"walk", 1.0)
+	figure.set_instance_shader_parameter(&"work", 0.0)
+	figure.set_instance_shader_parameter(&"carry", 0.0)
+	figure.set_instance_shader_parameter(&"phase", trip.travelled() * _scale * STRIDE)
+	return true
 
 
 func _walk(walker: Walker, delta: float) -> void:
 	var pace: float = PACE / _scale
 	var trip: float = walker.length / pace
-	var moment: float = fmod(_time + walker.head_start, 2.0 * (trip + REST))
+	var moment: float = fposmod(walker.clock + walker.head_start, 2.0 * (trip + REST))
 	var is_back: bool = moment >= trip + REST
 	var travelled: float = minf(fmod(moment, trip + REST), trip) * pace
 	var is_moving: bool = travelled < walker.length
@@ -205,6 +312,8 @@ func _stand(stander: Stander, moment: float) -> void:
 	var figure: MeshInstance3D = stander.figure
 	var yaw: float = stander.yaw
 	figure.visible = not stander.is_nocturnal or DayLight.lamps > 0.0
+	if stander.trip == null and _goes_home and not _is_outdoors(stander):
+		figure.visible = DayLight.lamps < DARK
 	if stander.role == HEN:
 		# Elle picore, puis relève la tête et se tourne.
 		var pecking: float = maxf(sin(moment * 0.9), 0.0) * (0.5 + 0.5 * sin(moment * 9.0))
@@ -219,6 +328,10 @@ func _stand(stander: Stander, moment: float) -> void:
 	else:
 		figure.rotation.y = yaw + sin(moment * 0.5) * 0.12
 		figure.set_instance_shader_parameter(&"phase", moment * WORK_PACE)
+
+
+static func _is_outdoors(stander: Stander) -> bool:
+	return stander.is_nocturnal or stander.role in [HEN, GUARD] or RECRUITS.has(stander.role)
 
 
 ## Tous ensemble, au même commandement.
@@ -252,7 +365,7 @@ func _add_smoke(place: Vector3) -> void:
 	add_child(smoke)
 
 
-func _add_stander(source: Node, place: Transform3D, is_nocturnal: bool) -> void:
+func _add_stander(source: Node, place: Transform3D, is_nocturnal: bool) -> Stander:
 	var stander := Stander.new()
 	stander.figure = _add_figure(source)
 	stander.figure.position = place.origin
@@ -260,13 +373,19 @@ func _add_stander(source: Node, place: Transform3D, is_nocturnal: bool) -> void:
 	stander.role = source.name
 	stander.yaw = stander.figure.rotation.y
 	stander.is_nocturnal = is_nocturnal
+	var trade: Task = TRADES.get(stander.role, Task.SAW)
+	var is_trade: bool = TRADES.has(stander.role)
+	stander.work = 1.0 if is_trade else WORK.get(stander.role, 0.0)
+	stander.carry = float(is_trade and trade in LADEN)
 	_standers.append(stander)
+	return stander
 
 
 func _add_walker(source: Node) -> Walker:
 	var walker := Walker.new()
 	walker.figure = _add_figure(source)
 	walker.head_start = _walkers.size() * 7.3
+	walker.work = 1.0 if TRADES.has(source.name) else WORK.get(StringName(source.name), 0.0)
 	_walkers.append(walker)
 	return walker
 
