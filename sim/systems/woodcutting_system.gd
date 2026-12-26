@@ -33,7 +33,7 @@ static func fell(state: Match, trees: PackedInt32Array, is_for_good: bool = fals
 		state.felled[tree] = true
 	if not is_for_good:
 		RegrowthSystem.plan(state, trees)
-	_announce(state, trees, [])
+	_announce(state, trees, state.players.keys())
 
 
 ## Arbres du prochain trajet, du plus proche au plus éloigné de celui désigné. Vide
