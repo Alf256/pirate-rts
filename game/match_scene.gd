@@ -74,6 +74,7 @@ func _ready() -> void:
 	_roads.ground_taken.connect(_map_display.build_on)
 	_settlers.ground_taken.connect(_map_display.clear_ground)
 	_camera.limit_to(_map.bounds)
+	_camera.show_ground(_map)
 	get_viewport().size_changed.connect(_fit_camera)
 	_score.resized.connect(_fit_camera)
 	_fit_camera()

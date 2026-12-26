@@ -87,34 +87,58 @@ vec2 form_direction(vec2 uv, vec2 texel) {
 	return vec2(cos(angle), sin(angle));
 }
 
+// Distance à la caméra de ce qui se voit en un point de l'écran.
+float distance_at(vec2 uv, mat4 inverse_projection) {
+	return -view_position(uv, texture(depth_texture, uv).r, inverse_projection).z;
+}
+
+// Écart de distance qu'une même surface peut prendre en `pixels` pixels, pente comprise.
+// Au-delà, le voisin est un autre objet.
+float same_surface(float pixels, float pixel) {
+	return (pixels * 2.5 + 1.5) * pixel + 0.05;
+}
+
 // Touche de couleur : la moyenne du quartier le plus uni autour du pixel, étiré le long
-// de `along`.
-vec3 dab(vec2 uv, vec2 texel, vec2 along, float radius) {
+// de `along`. Elle ne prend rien à un objet dressé à côté : sa couleur baverait autour de
+// lui. `alone` : part des voisins qui sont sur la même surface.
+vec3 dab(
+	vec2 uv, vec2 texel, vec2 along, float radius, float here, float pixel,
+	mat4 inverse_projection, out float alone
+) {
 	vec3 sums[4] = {vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0)};
 	float squares[4] = {0.0, 0.0, 0.0, 0.0};
+	float counts[4] = {0.0, 0.0, 0.0, 0.0};
+	float kept = 0.0;
 	vec2 step_along = along * texel * radius * 0.4;
 	vec2 step_across = vec2(-along.y, along.x) * texel * radius * 0.32;
 	float blur = max(log2(radius * 0.34), 0.0);
 	for (int y = -3; y <= 3; y++) {
 		for (int x = -3; x <= 3; x++) {
-			vec3 color = screen_color(uv + float(x) * step_along + float(y) * step_across, blur);
+			vec2 spot = uv + float(x) * step_along + float(y) * step_across;
+			float pixels = length(vec2(float(x) * 0.4, float(y) * 0.32)) * radius;
+			if (abs(distance_at(spot, inverse_projection) - here) > same_surface(pixels, pixel)) {
+				continue;
+			}
+			kept += 1.0;
+			vec3 color = screen_color(spot, blur);
 			float square = brightness(color);
 			square *= square;
-			if (x <= 0 && y <= 0) { sums[0] += color; squares[0] += square; }
-			if (x >= 0 && y <= 0) { sums[1] += color; squares[1] += square; }
-			if (x <= 0 && y >= 0) { sums[2] += color; squares[2] += square; }
-			if (x >= 0 && y >= 0) { sums[3] += color; squares[3] += square; }
+			if (x <= 0 && y <= 0) { sums[0] += color; squares[0] += square; counts[0] += 1.0; }
+			if (x >= 0 && y <= 0) { sums[1] += color; squares[1] += square; counts[1] += 1.0; }
+			if (x <= 0 && y >= 0) { sums[2] += color; squares[2] += square; counts[2] += 1.0; }
+			if (x >= 0 && y >= 0) { sums[3] += color; squares[3] += square; counts[3] += 1.0; }
 		}
 	}
 	vec3 mixed = vec3(0.0);
 	float total = 0.0;
 	for (int k = 0; k < 4; k++) {
-		vec3 mean = sums[k] / 16.0;
+		vec3 mean = sums[k] / max(counts[k], 1.0);
 		float light = brightness(mean);
-		float spread = max(squares[k] / 16.0 - light * light, 0.0) + 0.002;
-		float weight = 1.0 / (spread * spread);
+		float spread = max(squares[k] / max(counts[k], 1.0) - light * light, 0.0) + 0.002;
+		float weight = counts[k] / (spread * spread);
 		mixed += mean * weight;
 		total += weight;
 	}
-	return mixed / total;
+	alone = kept / 49.0;
+	return mixed / max(total, 1.0);
 }
