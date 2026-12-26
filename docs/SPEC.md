@@ -62,6 +62,9 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 - L'effet est immédiat et vaut pour tout ce que le joueur possède, même acquis ensuite. Ce qu'il perd suit les compétences de son nouveau joueur.
 - Une coque ou un bâtiment renforcés gardent la même part de dégâts.
+- Tout se lit dans le livre de bord, qui couvre l'écran sans arrêter la partie. Au début, il montre trois feuilles, une par spécialité, avec sa scène peinte. On signe d'un cachet de cire, en deux clics pour éviter une erreur, ou on remet à plus tard.
+- Ensuite, le bouton du livre, en haut à droite, ou la touche K ouvre l'arbre : la scène à gauche, les compétences à droite. Acquise, elle porte un cachet ; disponible, son prix est entouré ; verrouillée, elle a un cadenas, et son étage dit combien de compétences il attend. Échap referme le livre.
+- Le bouton brille et affiche les PC tant qu'il en reste.
 - Les adversaires ne reçoivent ni la spécialité, ni les PC, ni les compétences. La coque et les dégâts d'un bâtiment leur arrivent sans le bonus, pour ne pas le trahir.
 
 ### Ports
