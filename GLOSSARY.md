@@ -28,6 +28,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Coque | `Hull` | Points de vie d'un navire |
 | Colons | `Settlers` | Unité de 4 colons rattachée à un port, qui récolte pour lui |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor, à ne pas confondre avec les colons |
+| Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
 | Unité spéciale | `SoldiersWeapon.is_special` | Canonniers (`CANNON`), piquiers (`PIKE`) ou artificiers (`POWDER_BARREL`) : leur arme les définit et ne change pas |
 | Baril de poudre | `PowderBarrel` | Posé par des artificiers contre un bâtiment ; il explose, ou un défenseur l'éteint (`snuffed`) |

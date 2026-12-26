@@ -172,7 +172,8 @@ export function musketeersHall(b, style, hall) {
   shrub(b, 2.2, Y, 1.75, 0.42, 4);
   shrub(b, 2.2, Y, -1.75, 0.42, 6, true);
   pot(b, -0.35, Y, 1.02, 3);
-  b.mark('stand_guard', 2.42, Y, -0.98, 0);
-  b.mark('stand_guard', 2.42, Y, 0.98, 0);
-  b.route('guard', [[1.55, Y, -1.4], [1.55, Y, 0], [1.6, Y, 1.1]]);
+  b.mark('stand_guard', 2.29, Y, -0.98, 0);
+  b.mark('stand_guard', 2.29, Y, 0.98, 0);
+  b.route('guard', [[1.52, Y, -1.65], [1.52, Y, -0.65]]);
+  for (const z of [-0.28, 0.2, 0.68]) b.mark('stand_musketeer', 0.95, Y, z, 0);
 }
