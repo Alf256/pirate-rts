@@ -107,7 +107,7 @@ Ces images sont des références. Les modèles 3D sont fabriqués pour le jeu, o
 
 Les images du livre de bord sont des rendus faits pour le jeu, avec des modèles libres dont les auteurs sont dans [`assets/skills/SOURCES.md`](assets/skills/SOURCES.md).
 
-Le titre et les boutons de l'écran de lancement utilisent la police IM Fell English SC d'Igino Marini, d'après des caractères du XVIIe siècle ([licence OFL](assets/fonts/im_fell_english_sc_LICENSE.txt)).
+Le titre et les boutons de l'écran de lancement utilisent la police IM Fell English SC d'Igino Marini, d'après des caractères du XVIIe siècle ([licence OFL](assets/fonts/im_fell_english_sc_LICENSE.txt)). Les parchemins utilisent IM Fell English, du même auteur ([licence OFL](assets/fonts/im_fell_english_LICENSE.txt)), et l'écriture à la main Homemade Apple de Font Diner ([licence Apache 2.0](assets/fonts/homemade_apple_LICENSE.txt)).
 
 ## Première version jouable
 

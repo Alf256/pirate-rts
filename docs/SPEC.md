@@ -67,6 +67,24 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 - Le bouton brille et affiche les PC tant qu'il en reste.
 - Les adversaires ne reçoivent ni la spécialité, ni les PC, ni les compétences. La coque et les dégâts d'un bâtiment leur arrivent sans le bonus, pour ne pas le trahir.
 
+### Quêtes
+
+- Un voyageur débarque au port avec une quête 2 minutes après le début, puis environ toutes les 4 minutes : 30 secondes de plus ou de moins. Il choisit le premier comptoir commercial du joueur, sinon son premier port.
+- Un joueur a une seule quête de la colonie à la fois. Il l'accepte, la refuse ou l'ignore, sans limite de temps : la suivante attend que celle-ci soit finie, refusée ou abandonnée. Rien d'autre n'attend sa réponse.
+
+| Quête | Camp | But | Récompense | À chaque retour |
+| --- | --- | --- | --- | --- |
+| Fête à la taverne | Pirates | Fabriquer 4 cargaisons de rhum | 1 PC et 10 or | 2 rhums de plus |
+| Fête du gouverneur | Français | Avoir 3 unités de mousquetaires, celles déjà formées comprises | 1 PC et 10 or | Un niveau de plus, jusqu'au dernier |
+| Fête de la sardine | Espagnols | Chasser une baleine | 1 PC et 10 nourriture | 1 baleine de plus |
+
+- Le rhum et les baleines comptent à partir de l'acceptation. Une unité spéciale n'est pas une unité de mousquetaires.
+- La récompense arrive une seule fois, dans le port du voyageur, même au-delà de la limite du stock. Si ce port est perdu, la quête suit le joueur dans un autre de ses ports ; s'il n'en a plus, elle attend.
+- Les pirates ne vendent pas leur or : chez eux, 1 or remplace 1 ressource manquante dans un prix, comme avec un hôtel des monnaies.
+- Les adversaires ne savent rien des quêtes d'un joueur.
+- Le voyageur attend sur le quai et un parchemin s'ouvre en haut à droite. Replié, il laisse une ligne qui dit où en est la quête et le rouvre d'un clic.
+- Toutes les quêtes sont dans une liste de `Balance` : origine, camps, but et récompense. En ajouter une demande une entrée et son test. Un nouveau but demande aussi un appel à `QuestSystem.advance`.
+
 ### Ports
 
 - Un port ne produit rien seul : ses colons remplissent son stock.

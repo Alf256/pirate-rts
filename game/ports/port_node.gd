@@ -31,6 +31,8 @@ var _site_buildings: Dictionary[int, int] = {}
 var _slip: ShipSlip
 ## Feu de son phare des naufrageurs, ou null.
 var _beacon: Beacon
+## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
+var _traveller: Traveller
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
@@ -69,6 +71,15 @@ func set_faction(faction: int) -> void:
 	TownLife.animate(model, faction, ModelScale.PORT)
 	LanternGlow.light(model, ModelScale.PORT)
 	NightLamp.hang(model)
+
+
+func show_traveller(is_waiting: bool) -> void:
+	if is_waiting and _traveller == null:
+		_traveller = Traveller.new(_faction)
+		_body.add_child(_traveller)
+	elif not is_waiting and _traveller != null:
+		_traveller.leave()
+		_traveller = null
 
 
 func building_count() -> int:

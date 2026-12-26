@@ -49,6 +49,10 @@ func show_view(view: PlayerView) -> void:
 		_nodes[port.id].show_capture(port.capturer_id, port.capture_time_left)
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_stockpile(port)
+			_nodes[port.id].show_traveller(view.players[port.owner_id].quests.any(
+				func(quest: Quest) -> bool:
+					return quest.port_id == port.id and not quest.is_accepted
+			))
 			var porters: Porters = view.porters_for(port, Building.SHIPYARD)
 			_show_construction(
 				_nodes[port.id], port, porters != null and porters.is_supplying()

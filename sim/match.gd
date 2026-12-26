@@ -67,6 +67,7 @@ func add_player(id: int, faction: int) -> Player:
 	players[id] = player
 	# La même liste : ce qu'il apprend compte aussitôt.
 	balance.skills[id] = player.skills
+	balance.factions[id] = faction
 	_events[id] = []
 	apply_limits(player)
 	return player

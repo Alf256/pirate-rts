@@ -225,6 +225,7 @@ static func from_dict(data: Dictionary) -> PlayerView:
 func balance() -> Balance:
 	var rules: Balance = Balance.trial() if is_trial else Balance.new()
 	rules.skills[player_id] = players[player_id].skills
+	rules.factions[player_id] = players[player_id].faction
 	return rules
 
 
