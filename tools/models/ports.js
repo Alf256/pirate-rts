@@ -19,6 +19,8 @@ const PIER = 1;
 export const QUAY = { back: -6.3, front: 1.7, half: 5.7 };
 const { back: BACK, front: FRONT, half: HALF } = QUAY;
 const TOWARDS_SEA = Math.PI / 2;
+/** Largeur du tablier de bois. */
+const DECK = 1.5;
 /** Place de la porte dans le rempart ou la palissade : `Doorway.PORT_GATE` dans le jeu. */
 const GATE = -1.75;
 
@@ -28,7 +30,7 @@ export function quay(b, style, [back, front, half], { hasFenders = true, sides =
   const isWooden = style.faction === 'pirate';
   const wall = isWooden ? 'darkPlanks' : style.ground;
   b.box(wall, [width, 4.6, half * 2], middle, GROUND - 2.32, 0);
-  const deck = hasFenders ? 1.5 : 0;
+  const deck = hasFenders ? DECK : 0;
   const top = (tile, from, to, y, isUpright) => b.sheet(tile, [
     [from, y, half], [to, y, half], [to, y, -half], [from, y, -half],
   ], isUpright);
@@ -41,6 +43,12 @@ export function quay(b, style, [back, front, half], { hasFenders = true, sides =
     b.box(edge, [0.34, 0.16, half * 2], front - 0.13, GROUND + 0.03, 0);
     return;
   }
+  wharfDeck(b, style, front, half);
+}
+
+/** Tablier de bois au bord de l'eau, sur ses pieux. */
+export function wharfDeck(b, style, front, half, deck = DECK) {
+  const isWooden = style.faction === 'pirate';
   const { range } = random(13);
   const count = Math.round((half * 2) / 0.4);
   for (let i = 0; i < count; i++) {
@@ -60,7 +68,7 @@ export function quay(b, style, [back, front, half], { hasFenders = true, sides =
 }
 
 /** Bordure d'un flanc du quai. */
-function quayEdge(b, style, [back, front, half], side, deck = 1.5) {
+function quayEdge(b, style, [back, front, half], side, deck = DECK) {
   b.box(style.faction === 'pirate' ? 'darkPlanks' : 'paleStone', [front - back - deck, 0.16, 0.34],
     (back + front - deck) / 2, GROUND + 0.03, side * (half - 0.13));
 }
