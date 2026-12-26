@@ -51,6 +51,15 @@ theme_override_font_sizes/font_size = 12
 toggle_mode = true
 text = "Bâtir"
 
+[node name="Extend" type="Button" parent="Groups"]
+layout_mode = 2
+tooltip_text = "Agrandir le port : son niveau, son entrepôt, son chantier naval et son feu"
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Agrandir"
+
 [node name="Harvest" type="Button" parent="Groups"]
 layout_mode = 2
 tooltip_text = "Exploiter une ressource : champ, carrière, plantation, trappeurs, mine"
@@ -62,7 +71,7 @@ text = "Exploiter"
 
 [node name="Upgrade" type="Button" parent="Groups"]
 layout_mode = 2
-tooltip_text = "Améliorer ou réparer le port et ses bâtiments"
+tooltip_text = "Améliorer ou réparer les bâtiments de la ville"
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 12

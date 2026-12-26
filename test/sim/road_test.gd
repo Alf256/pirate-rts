@@ -28,7 +28,7 @@ func before_test() -> void:
 	_port = _state.ports_of(FRENCH_ID)[0]
 
 
-func test_a_road_goes_from_the_port_to_each_building_that_uses_goods() -> void:
+func test_a_road_goes_from_the_port_to_each_building() -> void:
 	for index: int in Building.NAMES.size():
 		if index != Building.WAREHOUSE:
 			_port.add_building(index, PLACE.rotated(TAU * index / Building.NAMES.size()))
@@ -40,8 +40,29 @@ func test_a_road_goes_from_the_port_to_each_building_that_uses_goods() -> void:
 		Building.SHIPYARD, Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL,
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN,
 	])
-	assert_int(_seen(PIRATE_ID).roads.size()).is_equal(served.size())
-	assert_float(_road()[0].length()).is_less(_balance.port_radius)
+	assert_int(_seen(PIRATE_ID).roads.size()).is_equal(_port.buildings.size())
+	for index: int in _port.buildings.size():
+		var road: PackedVector2Array = _port.road_to(_port.building_places[index])
+		assert_vector(road[0]).is_equal(_road()[0])
+		assert_float(road[-1].distance_to(_port.building_places[index])).is_equal_approx(
+			_balance.building_radius * Doorway.WALL, 0.1
+		)
+	assert_float(_road()[0].length()).is_equal_approx(_balance.port_radius * Doorway.QUAY, 0.1)
+
+
+## La route finit devant la façade et suit le bâtiment qu'on tourne.
+func test_a_road_reaches_the_front_door() -> void:
+	for turn: int in 3:
+		_port.buildings.clear()
+		_port.building_places.clear()
+		_port.building_turns.clear()
+		_port.add_building(Building.TOWER, PLACE, turn)
+		_port.add_building(Building.TAVERN, -PLACE + Vector2(0, turn))
+		_simulation.advance(0.1)
+		var road: PackedVector2Array = _port.road_to(PLACE)
+		var facing := Vector2.from_angle(Doorway.FRONT - turn * Building.TURN_ANGLE)
+		assert_float(absf(facing.angle_to(road[-1] - PLACE))).is_less(0.01)
+		assert_float(absf(facing.angle_to(road[-2] - road[-1]))).is_less(0.2)
 
 
 func test_the_warehouse_becomes_the_start_of_the_road() -> void:
@@ -61,7 +82,8 @@ func test_two_roads_going_the_same_way_are_one_until_they_part() -> void:
 	_simulation.advance(0.1)
 	var first: PackedVector2Array = _port.roads[0]
 	assert_float(_shared(first, _port.roads[1])).is_greater(8.0)
-	assert_float(_shared(first, _port.roads[2])).is_equal(0.0)
+	# Toutes partent de la même porte.
+	assert_float(_shared(first, _port.roads[2])).is_less(4.0)
 	# Un détour, mais pas plus long que ce que vaut une route toute faite.
 	assert_float(RoadSystem.length_of(_port.roads[1])).is_less(
 		_port.roads[1][0].distance_to(_port.roads[1][-1]) * RoadGround.OFF_ROAD
@@ -76,10 +98,35 @@ func test_a_road_turns_softly() -> void:
 	for road: PackedVector2Array in _port.roads:
 		for index: int in range(1, road.size() - 1):
 			var turn: float = (road[index] - road[index - 1]).angle_to(road[index + 1] - road[index])
-			assert_float(absf(turn)).is_less(PI / 7.0)
+			# Devant une porte, la place manque pour un grand virage.
+			var room: float = minf(road[index].distance_to(road[0]), road[index].distance_to(road[-1]))
+			assert_float(absf(turn)).is_less(PI / 4.0 if room < 5.0 else PI / 6.0)
 
 
-## Sur la vraie carte, avec toute la ville du plus petit au plus grand port.
+func test_a_road_reaches_each_farm_and_goes_around_the_others() -> void:
+	var map := SeaMap.open_sea()
+	map.deposits.append(Deposit.create(Goods.FOOD, Vector2(30, 0)))
+	map.deposits.append(Deposit.create(Goods.STONE, Vector2(60, 0)))
+	var state := Match.new(_balance, 1000, map)
+	state.add_player(FRENCH_ID, Faction.FRENCH)
+	var port: Port = state.add_port(FRENCH_ID, Vector2.ZERO)
+	var roads := RoadSystem.new()
+	roads.tick(state, 0.1)
+	assert_array(port.roads).is_empty()
+	port.opened = [Goods.STONE, Goods.FOOD]
+	roads.tick(state, 0.1)
+	assert_int(port.roads.size()).is_equal(2)
+	for deposit: Deposit in map.deposits:
+		var road: PackedVector2Array = port.road_to(deposit.position)
+		assert_float(road[-1].distance_to(deposit.position)).is_equal_approx(Doorway.FARM_WALL, 0.1)
+		for point: Vector2 in road:
+			assert_float(point.distance_to(Vector2(30, 0))).is_greater(Doorway.FARM_WALL - 1.0)
+	port.opened = [Goods.FOOD]
+	roads.tick(state, 0.1)
+	assert_int(port.roads.size()).is_equal(1)
+
+
+## Sur la vraie carte, avec toute la ville et toutes les exploitations de chaque port.
 func test_roads_avoid_buildings_and_slopes() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	var state := Match.new(_balance, 1000, map)
@@ -99,8 +146,10 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 			)
 			if free != null:
 				port.add_building(building, free as Vector2)
+		port.opened = port.harvestable.filter(func(goods: int) -> bool: return goods != Goods.WOOD)
 		roads.tick(state, 0.1)
-		lonely += port.buildings.filter(Building.is_supplied).size() - port.roads.size()
+		# L'entrepôt est le départ des autres routes.
+		lonely += port.buildings.size() - 1 + port.opened.size() - port.roads.size()
 		for road: PackedVector2Array in port.roads:
 			for index: int in range(1, road.size()):
 				for step: int in 5:
@@ -114,8 +163,7 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 				assert_float(climb).is_less_equal(
 					maxf(road[index].distance_to(road[index - 1]), 0.5) * 0.8
 				)
-	# Une seule place, de l'autre côté d'une falaise, n'a pas de chemin.
-	assert_int(lonely).is_less_equal(1)
+	assert_int(lonely).is_equal(0)
 
 
 func test_a_workshop_starts_once_loaded_porters_have_arrived() -> void:
@@ -153,7 +201,8 @@ func test_a_ship_and_a_recruit_wait_for_the_porters() -> void:
 	assert_dict(_state.soldiers).is_empty()
 	assert_bool(_seen(FRENCH_ID).is_recruiting()).is_true()
 	assert_bool(_seen(PIRATE_ID).is_recruiting()).is_false()
-	_simulation.advance(RoadSystem.length_of(_road()) / _balance.porters_speed)
+	var longest: float = _port.roads.map(RoadSystem.length_of).max()
+	_simulation.advance(longest / _balance.porters_speed)
 	assert_float(_port.build_time_left).is_less(_balance.shipyard_build_time[0])
 	assert_int(_state.soldiers.size()).is_equal(1)
 	assert_bool(_port.is_recruiting()).is_false()

@@ -5,8 +5,12 @@ extends RefCounted
 ## et aux gisements, et suivent une route déjà tracée quand elle va du même côté.
 
 const CELL: float = 1.0
-## Du port au bord du terrain découpé : au-delà des bâtiments les plus lointains.
-const REACH: float = 48.0
+## Du port au bord du terrain découpé, puis d'un gisement de ce port au même bord : la place
+## d'un détour.
+const TOWN_REACH: float = 48.0
+const DEPOSIT_REACH: float = 18.0
+## Une route arrive de face : ces derniers pas sont droits.
+const THRESHOLD: float = 2.0
 ## Montée la plus raide, pour une unité de carte.
 const STEEPEST: float = 0.75
 ## Ce que coûtent une montée, un arbre et un gisement, comparés à une case plate.
@@ -25,15 +29,21 @@ const FORK: float = 3.0
 const EASY: float = 2.5 * OFF_ROAD
 ## Chaque tour arrondit les virages.
 const ROUNDING: int = 3
+## Un point aussi près du trait de ses voisins ne sert à rien.
+const STRAIGHT: float = 0.01
 
 var _grid := AStarGrid2D.new()
-var _origin: Vector2
+var _area: Rect2
+## Cases fermées par des murs, pas par le terrain.
+var _closed: Array[Vector2i] = []
 
 
-func _init(map: SeaMap, center: Vector2) -> void:
-	_origin = center - Vector2.ONE * REACH
-	var side: int = ceili(REACH * 2.0 / CELL)
-	_grid.region = Rect2i(0, 0, side, side)
+## `deposits` : ce que ce port peut exploiter.
+func _init(map: SeaMap, center: Vector2, deposits: Array[Deposit]) -> void:
+	_area = Rect2(center, Vector2.ZERO).grow(TOWN_REACH)
+	for deposit: Deposit in deposits:
+		_area = _area.merge(Rect2(deposit.position, Vector2.ZERO).grow(DEPOSIT_REACH))
+	_grid.region = Rect2i(Vector2i.ZERO, Vector2i((_area.size / CELL).ceil()))
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
@@ -42,49 +52,63 @@ func _init(map: SeaMap, center: Vector2) -> void:
 	# La mer d'essai, sans île, n'a pas de relief.
 	if map.islands.is_empty():
 		return
-	_survey(map, side)
-	for deposit: Deposit in map.deposits_within(center, REACH):
+	_survey(map)
+	var middle: Vector2 = _area.get_center()
+	var reach: float = _area.size.length() / 2.0
+	for deposit: Deposit in map.deposits_within(middle, reach):
 		_weigh(deposit.position, Forest.DEPOSIT_CLEARING, DEPOSIT_COST)
-	for tree: int in map.forest().near(center, REACH):
+	for tree: int in map.forest().near(middle, reach):
 		_weigh(map.forest().position_of(tree), CELL, TREE_COST)
 
 
-## Route d'un centre à l'autre, ou rien. Les deux bouts sont traversés, `others` est
-## contourné : x et y, puis le rayon. `laid` contient les routes déjà tracées depuis ce
-## départ : celle qui va du même côté est suivie jusqu'à un croisement.
-func find_road(
-	from: Vector2, to: Vector2, others: PackedVector3Array, laid: Array[PackedVector2Array] = []
-) -> PackedVector2Array:
-	var closed: Array[Vector2i] = []
-	for other: Vector3 in others:
-		for cell: Vector2i in _cells_around(Vector2(other.x, other.y), other.z):
+## Ferme ces murs jusqu'à `open_walls` : x et y, puis le rayon.
+func close_walls(walls: PackedVector3Array) -> void:
+	for wall: Vector3 in walls:
+		for cell: Vector2i in _cells_around(Vector2(wall.x, wall.y), wall.z):
 			if not _grid.is_point_solid(cell):
 				_grid.set_point_solid(cell)
-				closed.append(cell)
+				_closed.append(cell)
+
+
+func open_walls() -> void:
+	for cell: Vector2i in _closed:
+		_grid.set_point_solid(cell, false)
+	_closed.clear()
+
+
+## Route d'une porte à l'autre, ou rien. `laid` contient les routes déjà tracées depuis
+## cette porte : celle qui va du même côté est suivie jusqu'à un croisement.
+func find_road(
+	from: Doorway, to: Doorway, laid: Array[PackedVector2Array] = []
+) -> PackedVector2Array:
+	var first: Vector2i = _cell_at(from.step_out(THRESHOLD))
+	var goal: Vector2i = _cell_at(to.step_out(THRESHOLD))
+	if not _is_free(first) or not _is_free(goal):
+		return []
 	var trodden: Dictionary[Vector2i, float] = _tread(laid)
-	var cells: Array[Vector2i] = []
-	if _grid.is_in_boundsv(_cell_at(from)) and _grid.is_in_boundsv(_cell_at(to)):
-		cells = _grid.get_id_path(_cell_at(from), _cell_at(to))
+	var cells: Array[Vector2i] = _grid.get_id_path(first, goal)
 	var road: PackedVector2Array = []
 	if not cells.is_empty():
 		var last: int = cells.rfind_custom(func(cell: Vector2i) -> bool: return cell in trodden)
-		var points: PackedVector2Array = [from]
+		var points: PackedVector2Array = [from.step_out(THRESHOLD)]
 		if last >= 0:
 			road = _fork(laid, _center_of(cells[last]))
 			points = [road[-1]]
 			road = _shortened(road, FORK)
 		for cell: Vector2i in cells.slice(last + 1 if last >= 0 else 1, -1):
 			points.append(_center_of(cell))
-		points.append(to)
+		points.append(to.step_out(THRESHOLD))
 		points = _straightened(points)
-		if last >= 0:
-			points.insert(0, road[-1])
-		road = road.slice(0, -1) + _rounded(points)
-	for cell: Vector2i in closed:
-		_grid.set_point_solid(cell, false)
+		points.insert(0, road[-1] if last >= 0 else from.place)
+		points.append(to.place)
+		road = road.slice(0, -1) + _lightened(_rounded(points))
 	for cell: Vector2i in trodden:
 		_grid.set_point_weight_scale(cell, trodden[cell])
 	return road
+
+
+func _is_free(cell: Vector2i) -> bool:
+	return _grid.is_in_boundsv(cell) and not _grid.is_point_solid(cell)
 
 
 ## Rend ces routes plus faciles que le sol nu. Renvoie ce que valaient leurs cases.
@@ -129,17 +153,18 @@ static func _shortened(road: PackedVector2Array, length: float) -> PackedVector2
 	return points
 
 
-func _survey(map: SeaMap, side: int) -> void:
+func _survey(map: SeaMap) -> void:
 	var heights: PackedFloat32Array = []
-	for row: int in side + 1:
-		for column: int in side + 1:
-			heights.append(map.height_at(_origin + Vector2(column, row) * CELL))
-	for row: int in side:
-		for column: int in side:
-			var corner: int = row * (side + 1) + column
+	var width: int = _grid.region.size.x + 1
+	for row: int in _grid.region.size.y + 1:
+		for column: int in width:
+			heights.append(map.height_at(_area.position + Vector2(column, row) * CELL))
+	for row: int in _grid.region.size.y:
+		for column: int in _grid.region.size.x:
+			var corner: int = row * width + column
 			var corners: Array[float] = [
 				heights[corner], heights[corner + 1],
-				heights[corner + side + 1], heights[corner + side + 2],
+				heights[corner + width], heights[corner + width + 1],
 			]
 			var lowest: float = corners.min()
 			var climb: float = Vector2(
@@ -204,9 +229,26 @@ static func _rounded(points: PackedVector2Array) -> PackedVector2Array:
 	return points
 
 
+## La même courbe avec le moins de points possible : une route voyage dans chaque vue.
+static func _lightened(points: PackedVector2Array) -> PackedVector2Array:
+	var road: PackedVector2Array = [points[0]]
+	var first: int = 0
+	for index: int in range(1, points.size() - 1):
+		for between: int in range(first + 1, index + 1):
+			var foot: Vector2 = Geometry2D.get_closest_point_to_segment(
+				points[between], points[first], points[index + 1]
+			)
+			if foot.distance_to(points[between]) > STRAIGHT:
+				road.append(points[index])
+				first = index
+				break
+	road.append(points[-1])
+	return road
+
+
 func _cell_at(point: Vector2) -> Vector2i:
-	return Vector2i(((point - _origin) / CELL).floor())
+	return Vector2i(((point - _area.position) / CELL).floor())
 
 
 func _center_of(cell: Vector2i) -> Vector2:
-	return _origin + (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
+	return _area.position + (Vector2(cell) + Vector2(0.5, 0.5)) * CELL

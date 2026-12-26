@@ -257,6 +257,8 @@ static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
 	var clearings: Dictionary[Vector2, float] = {}
 	for port: Vector2 in map.all_ports():
 		clearings[port] = PORT_CLEARING
+		for place: Vector2 in map.extension_places(port):
+			clearings[place] = PORT_CLEARING
 	for deposit: Deposit in map.deposits:
 		if deposit.goods in FIELDS:
 			clearings[deposit.position] = FIELD_CLEARING

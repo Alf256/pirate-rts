@@ -57,10 +57,10 @@ func _lay(port: Port, view: PlayerView) -> void:
 ## Le quai et les bâtiments, où rien ne se pose : x et y, puis le rayon.
 static func _walls_of(port: Port, balance: Balance) -> PackedVector3Array:
 	var walls: PackedVector3Array = [Vector3(
-		port.position.x, port.position.y, balance.port_radius * RoadSystem.QUAY
+		port.position.x, port.position.y, balance.port_radius * Doorway.QUAY
 	)]
 	for place: Vector2 in port.building_places:
-		walls.append(Vector3(place.x, place.y, balance.building_radius * RoadSystem.WALL))
+		walls.append(Vector3(place.x, place.y, balance.building_radius * Doorway.WALL))
 	return walls
 
 
