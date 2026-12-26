@@ -16,7 +16,7 @@ var _port: Port
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	_balance.storm_count = 0
 	_balance.port_cannon_damage = 0.0
 	_balance.port_cannon_soldiers_hit = 0.0

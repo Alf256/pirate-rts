@@ -14,14 +14,14 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_create(Balance.new())
+	_create(TestBalance.free_wood())
 
 
 func test_each_building_turns_the_stock_of_its_port_into_its_product() -> void:
 	for player_id: int in [FRENCH_ID, PIRATE_ID]:
 		var faction: int = [Faction.FRENCH, Faction.PIRATE][player_id - 1]
 		for building: int in REFINERIES:
-			_create(Balance.new())
+			_create(TestBalance.free_wood())
 			var product: int = Building.PRODUCTS[building]
 			var recipe: Dictionary[int, int] = _balance.recipe(product, faction)
 			_equip(player_id, building, recipe)

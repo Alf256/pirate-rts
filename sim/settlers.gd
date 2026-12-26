@@ -22,7 +22,8 @@ var building_place: Vector2
 ## Crans dont le joueur a tourné le bâtiment à construire.
 var building_turn: int = 0
 var building_time_left: float = 0.0
-## Vrai pour améliorer ce que `building_place` désigne : un bâtiment, ou le port.
+## Vrai pour améliorer ce que `building_place` désigne : un bâtiment, une exploitation ou
+## le port.
 var is_upgrading: bool = false
 ## Vrai pour réparer le bâtiment posé à `building_place`.
 var is_repairing: bool = false
@@ -30,6 +31,7 @@ var is_repairing: bool = false
 var is_lighting: bool = false
 ## Vrai pour bâtir l'exploitation du gisement de `opening_goods`.
 var is_opening: bool = false
+## Exploitation qu'ils bâtissent ou améliorent, ou NONE.
 var opening_goods: int = Goods.NONE
 ## Encore à l'aller : rien n'est récolté, un nouvel ordre est suivi aussitôt.
 var is_outbound: bool = false

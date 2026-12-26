@@ -168,7 +168,7 @@ func _model_of(building: int, faction: int) -> Node3D:
 ## Le bâtiment et tout ce que ses niveaux y ajoutent.
 func _solids_of(model: Node3D, building: int) -> Array[TriangleMesh]:
 	var scenes: Array[Node3D] = [model]
-	for upgrade: PackedScene in FactionModels.UPGRADES[building]:
+	for upgrade: PackedScene in FactionModels.UPGRADES.get(building, []):
 		scenes.append(auto_free(upgrade.instantiate()))
 	var solids: Array[TriangleMesh] = []
 	for scene: Node3D in scenes:

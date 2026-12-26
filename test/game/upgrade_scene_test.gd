@@ -24,12 +24,12 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 
 	_port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.FOOD: 9}
 	_port.add_building(Building.TOWER, PLACE)
-	_port.add_building(Building.HOUSE, -PLACE)
+	_port.add_building(Building.SAWMILL, -PLACE)
 	actions.show_view(PlayerView.capture(_state, 1))
 	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.TOWER])).is_null()
-	# Une deuxième maison ou une meilleure : au joueur de choisir.
-	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.HOUSE])).is_not_null()
-	assert_object(actions.button_for(PortActions.UPGRADES[Building.HOUSE])).is_not_null()
+	# Une deuxième scierie ou une meilleure : au joueur de choisir.
+	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.SAWMILL])).is_not_null()
+	assert_object(actions.button_for(ExploitationActions.UPGRADE)).is_not_null()
 
 	var orders: Array[Order] = []
 	actions.order_given.connect(func(order: Order) -> void: orders.append(order))
@@ -55,16 +55,16 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 	assert_str(tower.tooltip_text).contains("Niveau maximum").contains("5 canons")
 
 
-func test_of_two_houses_the_one_nobody_works_on_is_offered() -> void:
-	_port.add_building(Building.HOUSE, PLACE)
-	_port.add_building(Building.HOUSE, -PLACE)
+func test_of_two_sawmills_the_one_nobody_works_on_is_offered() -> void:
+	_port.add_building(Building.SAWMILL, PLACE)
+	_port.add_building(Building.SAWMILL, -PLACE)
 	var unit: Settlers = _state.settlers.values()[0]
 	unit.is_upgrading = true
 	unit.building_place = PLACE
 	var actions: PortActions = _actions()
 	var orders: Array[Order] = []
 	actions.order_given.connect(func(order: Order) -> void: orders.append(order))
-	actions.button_for(PortActions.UPGRADES[Building.HOUSE]).pressed.emit()
+	actions.button_for(ExploitationActions.UPGRADE).pressed.emit()
 	assert_vector(orders[0].target).is_equal(-PLACE)
 
 
@@ -72,7 +72,8 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
 	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 1.0)
-	for building: int in Building.of_faction(Faction.FRENCH):
+	var buildings: Array[int] = Building.of_faction(Faction.FRENCH)
+	for building: int in buildings:
 		_port.add_building(building, Vector2.from_angle(building) * 14.0)
 	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		_port.level = level
@@ -81,7 +82,7 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 			display.show_view(PlayerView.capture(_state, 1))
 		var shown: PortNode = display.node_for(_port.id)
 		var models: Array[Node3D] = [shown.get_node("Body")]
-		for building: int in Building.of_faction(Faction.FRENCH):
+		for building: int in buildings:
 			models.append(shown.building_model(building))
 		for model: Node3D in models:
 			var details: Array[Node] = model.get_children().filter(

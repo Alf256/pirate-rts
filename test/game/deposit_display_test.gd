@@ -70,7 +70,7 @@ func test_no_text_covers_the_map_around_a_selected_port() -> void:
 
 
 func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
-	var balance := Balance.new()
+	var balance: Balance = TestBalance.free_wood()
 	var field := Deposit.create(Goods.FOOD, Vector2(balance.harvest_range - 1.0, 0))
 	var map := SeaMap.open_sea()
 	map.deposits = [field]
@@ -106,6 +106,7 @@ func test_workers_stand_at_the_edge_of_each_exploitation() -> void:
 	for deposit: Deposit in map.deposits:
 		var node: DepositNode = display.node_for(deposit)
 		assert_object(node.workers()).is_null()
+		node.show_state(DepositNode.OPENED)
 		node.show_workers(Faction.FRENCH, true)
 		var place: Vector2 = MapSpace.to_map(node.workers().global_position)
 		assert_float(place.distance_to(deposit.position)).is_between(2.5, 7.0)

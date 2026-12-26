@@ -14,6 +14,15 @@ var has_road: bool = false
 ## propriétaire connaît le temps.
 var is_loading: bool = false
 var time_left: float = 0.0
+## Vrai si le gibier ou les arbres manquent. Seul le propriétaire le sait.
+var is_short: bool = false
+
+# Reste chez l'hôte :
+var loading_time: float = 0.0
+## Arbres que la scierie abat pour cette cargaison, le prochain d'abord.
+var trees: PackedInt32Array = []
+## Son propriétaire a déjà appris que les arbres manquent.
+var has_warned: bool = false
 
 
 func is_outside() -> bool:
@@ -39,6 +48,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	data["is_loading"] = is_loading
 	if for_owner:
 		data["time_left"] = time_left
+		data["is_short"] = is_short
 		data["walked"] = walked
 	return data
 
@@ -51,5 +61,6 @@ static func from_dict(data: Dictionary) -> FarmCart:
 	cart.has_road = data["has_road"]
 	cart.is_loading = data["is_loading"]
 	cart.time_left = data.get("time_left", 0.0)
+	cart.is_short = data.get("is_short", false)
 	cart.walked = data.get("walked", 1.0)
 	return cart

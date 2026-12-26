@@ -9,7 +9,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	_balance.storm_count = 0
 	_balance.starting_wood = 0
 	_simulation = Simulation.new(MatchConfig.create(

@@ -10,6 +10,7 @@ const PORTS: Dictionary[int, PackedScene] = {
 	Faction.PIRATE: preload("res://assets/models/port_pirate.glb"),
 }
 const BUILDINGS: Dictionary[int, Dictionary] = {
+	Building.SAWMILL: SAWMILLS,
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/models/building_warehouse_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/building_warehouse_french.glb"),
@@ -105,6 +106,7 @@ const HOUSES: Dictionary[int, Array] = {
 }
 ## Chantiers des mêmes bâtiments. `ConstructionStage` choisit les couches à montrer.
 const BUILDING_SITES: Dictionary[int, Dictionary] = {
+	Building.SAWMILL: SAWMILL_SITES,
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/models/site_warehouse_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/site_warehouse_french.glb"),
@@ -300,6 +302,7 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.MINT: UNIQUE_UPGRADES,
 	Building.WRECKERS_LIGHT: UNIQUE_UPGRADES,
 	Building.LIGHTHOUSE: UNIQUE_UPGRADES,
+	Building.SAWMILL: REFINERY_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),
@@ -343,6 +346,7 @@ const MATERIALS: Dictionary[String, Material] = {
 	"goods": preload("res://assets/models/goods.tres"),
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
+	"crops": preload("res://assets/models/crops.tres"),
 }
 ## Personnages, tous modèles libres : chaque fichier a son image peinte, et son genre un shader
 ## qui fait bouger les membres.

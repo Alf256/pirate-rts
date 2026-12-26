@@ -16,6 +16,7 @@ const PLANT_SCALE: float = 1.55
 const PORT_CLEARING: float = 7.0
 const DEPOSIT_CLEARING: float = 7.5
 const FIELD_CLEARING: float = 11.0
+const FARMHOUSE_CLEARING: float = 4.6
 ## Aucun arbre ne cache un champ à la caméra : demi-largeur et demi-profondeur du champ,
 ## hauteur d'un grand arbre, et distance où il ne gêne plus.
 const FIELD_ROOM: float = 9.0
@@ -139,13 +140,18 @@ func near(center: Vector2, reach: float) -> PackedInt32Array:
 func reachable(port: Vector2, reach: float) -> PackedInt32Array:
 	var key := Vector3(port.x, port.y, reach)
 	if not _reachable.has(key):
-		var relief: Relief = _relief_at(port)
-		var found: PackedInt32Array = []
-		for tree: int in near(port, reach):
-			if relief == null or _is_dry(relief, port, _positions[tree]):
-				found.append(tree)
-		_reachable[key] = found
+		_reachable[key] = within_walk(port, reach)
 	return _reachable[key]
+
+
+## La même chose sans rien retenir, pour une place qui bouge avec le pointeur.
+func within_walk(center: Vector2, reach: float) -> PackedInt32Array:
+	var relief: Relief = _relief_at(center)
+	var found: PackedInt32Array = []
+	for tree: int in near(center, reach):
+		if relief == null or _is_dry(relief, center, _positions[tree]):
+			found.append(tree)
+	return found
 
 
 ## Carrés de terre d'une île.
@@ -266,6 +272,7 @@ static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
 			clearings[deposit.position] = (
 				HERD_CLEARING if deposit.goods == Goods.FURS else DEPOSIT_CLEARING
 			)
+		clearings[map.farmhouse_place(deposit)] = FARMHOUSE_CLEARING
 	return clearings
 
 

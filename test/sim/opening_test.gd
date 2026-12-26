@@ -13,7 +13,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	_balance.starting_stockpile = 0
 	_create()
 
