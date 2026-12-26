@@ -34,6 +34,10 @@ static func rejection_for(
 	var standing: int = trees_on(balance, map, felled, place)
 	if standing > 0:
 		return "Il reste %d arbre%s à abattre ici" % [standing, "s" if standing > 1 else ""]
+	if building == Building.SAWMILL and (
+		Sawmill.trees_around(balance, map, felled, place).size() < balance.trees_per_load
+	):
+		return Sawmill.NO_TREES
 	return ""
 
 

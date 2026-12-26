@@ -20,11 +20,16 @@ static func resume_order(port_id: int, product: int) -> Order:
 	return _order(RESUME, port_id, product)
 
 
-## Ce qui manque au stock du port pour une cargaison.
+## Ce qui manque au stock du port pour une cargaison. `ports` : tous ceux du joueur, qui
+## gardent le bois de leur première scierie.
 static func missing(
-	port: Port, product: int, balance: Balance, faction: int
+	port: Port, product: int, balance: Balance, faction: int, ports: Array[Port]
 ) -> Dictionary[int, int]:
-	return Cost.missing([port], balance.recipe(product, faction))
+	var recipe: Dictionary[int, int] = balance.recipe(product, faction)
+	var lacking: Dictionary[int, int] = Cost.missing([port], recipe)
+	if lacking.is_empty() and Sawmill.is_breaking_reserve(balance, ports, recipe):
+		lacking[Goods.WOOD] = recipe[Goods.WOOD]
+	return lacking
 
 
 static func has_room(port: Port, product: int, balance: Balance) -> bool:
@@ -63,7 +68,9 @@ func tick(state: Match, delta: float) -> void:
 				if porters.is_delivered:
 					time_left -= delta
 				elif porters.cargo.is_empty() and (
-					missing(port, product, state.balance, faction).is_empty()
+					missing(
+						port, product, state.balance, faction, state.ports_of(port.owner_id)
+					).is_empty()
 				):
 					var recipe: Dictionary[int, int] = state.balance.recipe(product, faction)
 					Cost.take([port], recipe)

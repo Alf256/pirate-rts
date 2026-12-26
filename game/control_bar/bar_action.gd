@@ -34,7 +34,10 @@ static func create(
 
 
 ## Fixe le prix, et refuse l'action si les ports du joueur ne peuvent pas payer.
-func ask_price(cost: Dictionary[int, int], view: PlayerView) -> void:
+## `is_sawmill` : voir `Cost.refusal`.
+func ask_price(
+	cost: Dictionary[int, int], view: PlayerView, is_sawmill: bool = false
+) -> void:
 	var ports: Array[Port] = view.own_ports()
 	var full_price: Dictionary[int, int] = Cost.for_faction(
 		cost, view.players[view.player_id].faction
@@ -44,8 +47,7 @@ func ask_price(cost: Dictionary[int, int], view: PlayerView) -> void:
 		{} as Dictionary[int, int]
 	)
 	lacking = Cost.missing(ports, price)
-	if not lacking.is_empty():
-		refusal = "Il manque %s" % Cost.text(lacking)
+	refusal = Cost.refusal(view.balance(), ports, full_price, is_sawmill)
 
 
 func description() -> String:

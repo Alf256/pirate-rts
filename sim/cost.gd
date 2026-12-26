@@ -48,12 +48,18 @@ static func take(ports: Array[Port], cost: Dictionary[int, int]) -> Dictionary[i
 	return paid
 
 
-## Raison pour laquelle ces ports ne peuvent pas payer, ou vide.
+## Raison pour laquelle ces ports, tous ceux d'un joueur, ne peuvent pas payer, ou vide.
+## `is_sawmill` : seule une scierie peut prendre le bois gardé pour la première.
 static func refusal(
-	balance: Balance, ports: Array[Port], price: Dictionary[int, int]
+	balance: Balance, ports: Array[Port], price: Dictionary[int, int], is_sawmill: bool = false
 ) -> String:
-	var lacking: Dictionary[int, int] = missing(ports, settled(balance, ports, price))
-	return "" if lacking.is_empty() else "Il manque %s" % text(lacking)
+	var owed: Dictionary[int, int] = settled(balance, ports, price)
+	var lacking: Dictionary[int, int] = missing(ports, owed)
+	if not lacking.is_empty():
+		return "Il manque %s" % text(lacking)
+	if not is_sawmill and Sawmill.is_breaking_reserve(balance, ports, owed):
+		return Sawmill.kept_text(balance)
+	return ""
 
 
 ## Paie ce prix, comme `take`.

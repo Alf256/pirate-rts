@@ -139,13 +139,18 @@ func near(center: Vector2, reach: float) -> PackedInt32Array:
 func reachable(port: Vector2, reach: float) -> PackedInt32Array:
 	var key := Vector3(port.x, port.y, reach)
 	if not _reachable.has(key):
-		var relief: Relief = _relief_at(port)
-		var found: PackedInt32Array = []
-		for tree: int in near(port, reach):
-			if relief == null or _is_dry(relief, port, _positions[tree]):
-				found.append(tree)
-		_reachable[key] = found
+		_reachable[key] = within_walk(port, reach)
 	return _reachable[key]
+
+
+## La même chose sans rien retenir, pour une place qui bouge avec le pointeur.
+func within_walk(center: Vector2, reach: float) -> PackedInt32Array:
+	var relief: Relief = _relief_at(center)
+	var found: PackedInt32Array = []
+	for tree: int in near(center, reach):
+		if relief == null or _is_dry(relief, center, _positions[tree]):
+			found.append(tree)
+	return found
 
 
 ## Carrés de terre d'une île.

@@ -18,7 +18,7 @@ func show_product(p_product: int, port: Port, view: PlayerView) -> void:
 	var porters: Porters = view.porters_for(port, Building.PRODUCTS.find_key(product))
 	_icon.texture = GoodsIcon.TEXTURES[product]
 	var is_paused: bool = product in port.paused_products
-	_status.text = _describe(port, balance, faction, porters)
+	_status.text = _describe(port, view, porters)
 	modulate = PAUSED if is_paused else Color.WHITE
 	tooltip_text = "%s : %s → 1 cargaison en %s\nCliquez pour %s." % [
 		GoodsNames.NAMES[product], Cost.text(balance.recipe(product, faction)),
@@ -27,14 +27,17 @@ func show_product(p_product: int, port: Port, view: PlayerView) -> void:
 	]
 
 
-func _describe(port: Port, balance: Balance, faction: int, porters: Porters) -> String:
+func _describe(port: Port, view: PlayerView, porters: Porters) -> String:
+	var balance: Balance = view.balance()
 	if product in port.paused_products:
 		return "arrêté"
 	if not RefiningSystem.has_room(port, product, balance):
 		return "stock plein"
 	if porters != null and porters.is_supplying():
 		return "charrette en fuite" if porters.is_fleeing() else "charrette en route"
-	var lacking: Dictionary[int, int] = RefiningSystem.missing(port, product, balance, faction)
+	var lacking: Dictionary[int, int] = RefiningSystem.missing(
+		port, product, balance, view.players[port.owner_id].faction, view.own_ports()
+	)
 	if not lacking.is_empty() and (porters == null or not porters.is_delivered):
 		return "manque %s" % Cost.text(lacking)
 	return "dans %s" % Countdown.text(

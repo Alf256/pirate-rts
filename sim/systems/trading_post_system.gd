@@ -57,10 +57,20 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Le navire marchand est déjà en route"
 	if order.type == DECLINE:
 		return ""
-	var lacking: Dictionary[int, int] = Cost.missing(
-		state.ports_of(player_id), port.commission.price()
-	)
-	return "" if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	return payment_refusal(state.balance, state.ports_of(player_id), port.commission)
+
+
+## Raison pour laquelle ces ports ne peuvent pas livrer cette commande, ou vide. L'or n'y
+## remplace rien.
+static func payment_refusal(
+	balance: Balance, ports: Array[Port], commission: Commission
+) -> String:
+	var lacking: Dictionary[int, int] = Cost.missing(ports, commission.price())
+	if not lacking.is_empty():
+		return "Il manque %s" % Cost.text(lacking)
+	if Sawmill.is_breaking_reserve(balance, ports, commission.price()):
+		return Sawmill.kept_text(balance)
+	return ""
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
