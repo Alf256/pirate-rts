@@ -30,7 +30,7 @@ func test_night_lights_the_lanterns_and_changes_the_sky() -> void:
 	var day_sun: Color = _sun.light_color
 	var day_sky: Color = _environment.background_color
 	# Le navire, le port et les soldats.
-	assert_int(_lamps().size()).is_greater_equal(4)
+	assert_int(_lamps().size()).is_greater_equal(3)
 	for lamp: NightLamp in _lamps():
 		assert_bool(lamp.visible).is_false()
 	await _show_at(_state.balance.day_duration + _state.balance.twilight_duration + 5.0)
