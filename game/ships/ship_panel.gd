@@ -69,7 +69,7 @@ func _show_details(ship: Ship) -> void:
 	_portrait.texture = (
 		RAFT_ICON if ship.is_raft
 		else Portraits.ship(
-			ship.type, _view.players[ship.owner_id].faction, ship.ship_class
+			ship.type, _view.faction_of(ship.owner_id), ship.ship_class
 		)
 	)
 	_flagship.visible = ship.is_flagship

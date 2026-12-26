@@ -191,7 +191,10 @@ func _building_at(state: Match, player_id: int, place: Vector2) -> Foe:
 func _nearest_foe(state: Match, soldiers: Soldiers) -> Foe:
 	var in_range: Array[Foe] = foes_of(state, soldiers.owner_id).filter(
 		func(foe: Foe) -> bool:
-			return soldiers.position.distance_to(foe.position) <= _reach(state, soldiers, foe)
+			return soldiers.position.distance_to(foe.position) <= _reach(state, soldiers, foe) and not (
+				foe.kind == Kind.SHIP
+				and ConvoySystem.is_spared(state, soldiers.owner_id, null, state.ships[foe.id])
+			)
 	)
 	in_range.sort_custom(func(a: Foe, b: Foe) -> bool:
 		if (a.kind == Kind.SOLDIERS) != (b.kind == Kind.SOLDIERS):
@@ -288,6 +291,7 @@ func _fire(
 		Kind.SHIP:
 			var ship: Ship = state.ships[foe.id]
 			var was_afloat: bool = ship.hull > 0.0
+			ConvoySystem.provoke(state, ship, soldiers.owner_id)
 			ship.take_shot(state.balance, power * state.balance.soldiers_ship_damage * (
 				state.balance.weapon_factor(soldiers, &"ship")
 			), 0)
@@ -377,6 +381,8 @@ static func _announce_loss(
 ## Une fois par attaque : la suivante s'annonce plus tard, ou ailleurs. L'attaqué
 ## apprend où il est touché, pas d'où l'on tire.
 static func _alert(state: Match, foe: Foe) -> void:
+	if Neutral.is_neutral(foe.owner_id):
+		return
 	var player: Player = state.players[foe.owner_id]
 	if (
 		state.time - player.alert_time < state.balance.alert_delay

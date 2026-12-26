@@ -118,6 +118,8 @@ func show_event(event: MatchEvent) -> void:
 		QuestSystem.COMPLETED:
 			var kind: QuestKind = _quest_kind(event)
 			show_notice("%s : quête finie, %s" % [kind.title, QuestText.reward(kind)])
+		QuestSystem.FAILED:
+			show_notice("%s : quête perdue, une autre viendra" % _quest_kind(event).title)
 		TradingPostSystem.LOST:
 			show_notice("Navire marchand perdu avant ton port : ta commande est remboursée")
 		BuildingRepairSystem.DESTROYED:

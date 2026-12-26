@@ -133,6 +133,10 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
 | Quête | `Quest`, `QuestSystem` | But proposé à un joueur contre une récompense ; lui seul la connaît |
 | Sorte de quête | `QuestKind` | Entrée de la liste des quêtes : origine (`Origin`), camps, but (`Goal`) et récompense |
+| Quête maritime | `QuestKind.Origin.SEA` | Quête qui se joue en mer : convoi, galion ou fourrures. Un joueur peut l'avoir en plus d'une quête de la colonie |
+| Navire sans joueur | `Neutral` | Navire d'une quête maritime, au `owner_id` négatif : convoi (`CONVOY`), galion (`GALLEON`) ou corsaires (`CORSAIRS`). Un navire marchand, lui, a un joueur |
+| Convoi | `Convoy`, `ConvoySystem` | Groupe de navires sans joueur envoyés pour une quête maritime, galion et corsaires compris. Connu de l'hôte seul |
+| Route d'une quête | `Quest.route`, `SeaRoute` | Trajet dessiné à l'encre pour celui qui a la quête ; il ne dit pas où sont les navires |
 | Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
 | Étage | `Skill.STAGES` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
 | Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie. La nuit réduit la vue de tous (`vision_share`) ; la lune de l'écran le rappelle (`NightSign`) |

@@ -31,6 +31,7 @@ func _fire(state: Match, port: Port) -> void:
 	if target == null:
 		return
 	target.take_shot(state.balance, state.balance.port_cannon_damage_at(port.level), 0)
+	ConvoySystem.provoke(state, target, port.owner_id)
 	port.cannon_reload = state.balance.port_cannon_reload_time
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
@@ -81,7 +82,9 @@ func _nearest_enemy(state: Match, port: Port) -> Ship:
 		# Déjà coulé par l'autre canon.
 		if ship.hull <= 0.0:
 			continue
-		if BoardingSystem.is_spared_by(state, port.owner_id, ship):
+		if BoardingSystem.is_spared_by(state, port.owner_id, ship) or (
+			ConvoySystem.is_spared(state, port.owner_id, null, ship)
+		):
 			continue
 		nearest = ship
 		nearest_distance = distance

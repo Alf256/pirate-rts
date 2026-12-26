@@ -73,7 +73,7 @@ func _grow(state: Match, trees: PackedInt32Array) -> void:
 			delayed.append(tree)
 	_wait(state, delayed, balance.tree_regrowth_time / TREE)
 	for stage: int in by_stage:
-		_announce(state, by_stage[stage], stage, [])
+		_announce(state, by_stage[stage], stage, state.players.keys())
 
 
 ## Ports, bâtiments, chantiers et exploitations. Les routes s'ajouteront ici.

@@ -83,9 +83,10 @@ var skills: Dictionary[int, Array] = {}
 var factions: Dictionary[int, int] = {}
 
 # Quêtes
-## Attente avant la première quête de la colonie, puis après chacune, à `quest_wait_spread`
-## près.
+## Attente avant la première quête de la colonie et la première quête maritime, puis après
+## chacune, à `quest_wait_spread` près.
 var quest_first_wait: float = 120.0
+var sea_quest_first_wait: float = 240.0  # Repère
 var quest_wait: float = 240.0
 var quest_wait_spread: float = 30.0  # Repère
 var quests: Array[QuestKind] = [
@@ -107,7 +108,34 @@ var quests: Array[QuestKind] = [
 		+ " Non : une baleine !",
 		QuestKind.Goal.WHALE, 1, 1, 1, {Goods.FOOD: 10}
 	),
+	QuestKind.create(
+		&"convoy", [Faction.PIRATE], "Intercepter un convoi",
+		"Un convoi anglais traverse nos eaux, les cales pleines d'or et une frégate sur le"
+		+ " flanc. J'ai vu sa route : la voici, à l'encre.",
+		QuestKind.Goal.INTERCEPT, 1, 0, 1, {}, Goods.NONE, QuestKind.Origin.SEA
+	),
+	QuestKind.create(
+		&"galleon", [Faction.SPANISH], "Défendre un galion",
+		"Un galion du roi fait voile vers ce port, et deux corsaires l'attendent en chemin."
+		+ " Allez à sa rencontre, ou nous ne le reverrons pas.",
+		QuestKind.Goal.ESCORT, 1, 0, 1, {}, Goods.NONE, QuestKind.Origin.SEA
+	),
+	QuestKind.create(
+		&"furs", [Faction.FRENCH], "Expédier des fourrures",
+		"À Paris, tout le monde veut son chapeau de castor. Envoyez des fourrures en Europe,"
+		+ " d'où qu'elles viennent.",
+		QuestKind.Goal.EXPORT, 5, 2, 1, {Goods.GOLD: 10}, Goods.FURS, QuestKind.Origin.SEA
+	),
 ]  # Repère
+## Navires d'un convoi, cargaisons de chaque navire marchand, et distance au-delà de
+## laquelle l'escorte revient vers lui.
+var convoy_merchants: int = 2
+var convoy_escorts: int = 1
+var convoy_goods: int = 2  # Repère
+var escort_leash: float = 90.0  # Repère
+## Corsaires qui guettent le galion, et leur écart à sa route au départ.
+var corsairs: int = 2
+var corsair_spread: float = 60.0  # Repère
 
 # Jour et nuit
 var day_duration: float = 300.0  # Repère
@@ -616,6 +644,7 @@ static func trial() -> Balance:
 	balance.commission_delay /= TRIAL_SPEED
 	balance.trader_quay_time /= TRIAL_SPEED
 	balance.quest_first_wait /= TRIAL_SPEED
+	balance.sea_quest_first_wait /= TRIAL_SPEED
 	balance.quest_wait /= TRIAL_SPEED
 	balance.quest_wait_spread /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED

@@ -167,6 +167,8 @@ func _reward(state: Match, ship: Ship) -> void:
 		ship.hold.size() - state.balance.commission_smallest
 	) + state.balance.skill_bonus(ship.owner_id, &"points")
 	state.add_score(ship.owner_id, points)
+	for goods: int in ship.hold:
+		QuestSystem.advance(state, ship.owner_id, QuestKind.Goal.EXPORT, goods)
 	state.emit_event(MatchEvent.create(
 		SHIPPED, {"position": ship.position, "points": points}
 	), [ship.owner_id])

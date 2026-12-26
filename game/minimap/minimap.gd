@@ -13,6 +13,10 @@ const STORM_POINTS: int = 32
 const STORM_COLOR: Color = Color(0.75, 0.8, 0.86, 0.4)
 const OWN_COLOR: Color = Color.WHITE
 const ENEMY_COLOR: Color = Color("e5483b")
+## Navire sans joueur.
+const NEUTRAL_COLOR: Color = Color("e8d9a8")
+const ROUTE_COLOR: Color = Color("33190f")
+const ROUTE_DASH: float = 4.0
 const DEPOSIT_OUTLINE: Color = Color(0.0, 0.0, 0.0, 0.8)
 const DEPOSIT_COLORS: Dictionary[int, Color] = {
 	Goods.WOOD: Color("7be04a"),
@@ -137,6 +141,10 @@ func _draw_view() -> void:
 			storm.outline(STORM_POINTS), Color(STORM_COLOR, STORM_COLOR.a * storm.strength)
 		)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	for route: PackedVector2Array in SeaRoute.routes_of(_view):
+		var points: PackedVector2Array = _from_map * route
+		for index: int in points.size() - 1:
+			draw_dashed_line(points[index], points[index + 1], ROUTE_COLOR, 1.5, ROUTE_DASH, true, true)
 	for port: Port in _view.ports.values():
 		if not _fog.is_known(port.position):
 			continue
@@ -168,10 +176,12 @@ func _square(point: Vector2, side: float) -> Rect2:
 
 
 func _faction_color(player_id: int) -> Color:
-	return FactionColors.HULL[_view.players[player_id].faction]
+	return FactionColors.HULL[_view.faction_of(player_id)]
 
 
 func _outline_color(player_id: int) -> Color:
+	if Neutral.is_neutral(player_id):
+		return NEUTRAL_COLOR
 	return OWN_COLOR if player_id == _view.player_id else ENEMY_COLOR
 
 
