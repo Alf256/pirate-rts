@@ -29,3 +29,19 @@ static func time_to_day(balance: Balance, time: float) -> float:
 		balance.day_duration + balance.night_duration + 2.0 * balance.twilight_duration
 	)
 	return length - fmod(time, length)
+
+
+## Vrai du début de l'aurore au début du crépuscule : exploitations et ateliers produisent.
+static func is_work_time(balance: Balance, time: float) -> bool:
+	var to_day: float = time_to_day(balance, time)
+	return (
+		to_day <= balance.twilight_duration
+		or to_day > balance.night_duration + 2.0 * balance.twilight_duration
+	)
+
+
+## Secondes avant que le travail reprenne, ou 0 s'il n'est pas arrêté.
+static func time_to_work(balance: Balance, time: float) -> float:
+	if is_work_time(balance, time):
+		return 0.0
+	return time_to_day(balance, time) - balance.twilight_duration

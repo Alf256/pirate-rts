@@ -12,7 +12,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.endless_day()
 	_start([Goods.GOLD])
 
 

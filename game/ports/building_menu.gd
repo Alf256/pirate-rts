@@ -292,6 +292,9 @@ func _show_farm(port: Port, index: int) -> void:
 	_title.text = ExploitationActions.title(_goods)
 	_level.text = "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
 	_effect.text = ExploitationActions.cadence(_view.balance(), port, _goods, level)
+	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
+	if wait > 0.0:
+		_effect.text = "Arrêt de nuit, reprise dans %s" % Countdown.text(wait)
 	var actions: Array[BarAction] = []
 	if index < 0:
 		actions.append(ExploitationActions.upgrade(_view, port, _goods))

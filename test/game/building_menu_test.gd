@@ -62,6 +62,13 @@ func test_a_click_on_the_field_or_its_house_opens_the_menu() -> void:
 		assert_bool(_menu.visible).is_false()
 
 
+func test_an_exploitation_stopped_by_the_night_says_so() -> void:
+	_click(FIELD)
+	_state.time = _state.balance.day_duration + _state.balance.twilight_duration
+	_show()
+	assert_str(_text("BuildingEffect")).is_equal("Arrêt de nuit, reprise dans 4:00")
+
+
 func test_the_house_is_improved_from_there() -> void:
 	_click(FIELD)
 	var button: ActionButton = _menu.button_for(ExploitationActions.UPGRADE)
