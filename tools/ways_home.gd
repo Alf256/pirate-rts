@@ -452,7 +452,7 @@ func _add_plan(scene: PackedScene, scale: float, ground: float = 0.0) -> void:
 ## Toute la case, pour ne manquer ni un piquet ni un poteau.
 func _is_cell_free(place: Place, spot: Vector3) -> bool:
 	for index: int in 9:
-		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL * 0.4 / place.scale
+		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL * 0.45 / place.scale
 		if not _is_free(place, spot + shift):
 			return false
 	return true
