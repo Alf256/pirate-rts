@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://8pt5ienngjp6"
-path="res://.godot/imported/plate_naval.webp-f3fd5c60cf2d80ab9034c45820a83ec7.ctex"
+uid="uid://cpaibh2c88060"
+path="res://.godot/imported/plate_treasure_fleet.webp-134a9e496739a174bac31b0cd0f11708.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skills/plate_naval.webp"
-dest_files=["res://.godot/imported/plate_naval.webp-f3fd5c60cf2d80ab9034c45820a83ec7.ctex"]
+source_file="res://assets/skills/plate_treasure_fleet.webp"
+dest_files=["res://.godot/imported/plate_treasure_fleet.webp-134a9e496739a174bac31b0cd0f11708.ctex"]
 
 [params]
 
