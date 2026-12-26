@@ -8,11 +8,14 @@ Repère de travail : l'avant vers +X, la gauche vers +Y, le haut vers +Z, un hom
 `soldiers.gdshader` plie les membres autour des mêmes articulations : garder `JOINTS` pareil.
 """
 import math
+import tempfile
+from pathlib import Path
 
 import bpy
 import bmesh  # après bpy, qui le fournit
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 from PIL import Image
 from scipy import ndimage
@@ -349,6 +352,12 @@ def is_blue(pixels):
     return (pixels[:, 2] > pixels[:, 0] * 1.5) & (pixels[:, 2] > 0.12)
 
 
+def with_scarf(color):
+    """Peau hâlée ; le foulard bleu du soldat libre prend cette couleur."""
+    scarf = dyed(color, 1.2, is_blue)
+    return lambda pixels: np.where(is_blue(pixels)[:, None], scarf(pixels), warm(pixels))
+
+
 def is_red(pixels):
     return (pixels[:, 0] > pixels[:, 2] * 1.6) & (pixels[:, 0] > pixels[:, 1] * 2)
 
@@ -418,9 +427,10 @@ def shown_only(*parts):
 
 
 def projected(source, part, size):
-    """Couleur du modèle détaillé, relevée sur la surface du modèle allégé."""
+    """Couleur du modèle détaillé, relevée sur la surface du modèle allégé ; `nan` là où rien n'est trouvé."""
     image = bpy.data.images.new('projected', size, size, alpha=True, float_buffer=True)
     image.colorspace_settings.name = 'Non-Color'
+    image.pixels.foreach_set(np.zeros(size * size * 4, dtype='float32'))
     for slot in source.material_slots:
         shows_its_color(slot.material, 'UVMap')
     target = bpy.data.materials.new('target')
@@ -437,67 +447,58 @@ def projected(source, part, size):
     select(source, part)
     bpy.context.view_layer.objects.active = part
     bpy.ops.object.bake(
-        type='EMIT', use_selected_to_active=True, cage_extrusion=0.012, max_ray_distance=0.03, margin=0,
+        type='EMIT', use_selected_to_active=True, cage_extrusion=0.03, max_ray_distance=0.06, margin=0,
     )
     pixels = np.array(image.pixels[:], dtype='float32').reshape(size, size, 4)
-    # Un rayon perdu laisse du noir pur : ce point prendra la couleur de son voisin.
+    # Un rayon perdu laisse du noir pur.
     is_found = (pixels[..., 3:] > 0.5) & (pixels[..., :3].sum(2, keepdims=True) > 1e-4)
-    print('manquants', round(float(1 - is_found.sum() / max((pixels[..., 3] > 0.5).sum(), 1)), 3))
     return np.where(is_found, encoded(pixels[..., :3]), np.nan)
 
 
-def filled(color):
-    """Bouche les trous avec la couleur la plus proche."""
-    holes = np.isnan(color[..., 0])
-    near = ndimage.distance_transform_edt(holes, return_distances=False, return_indices=True)
-    return color[tuple(near)]
+def filled(color, place, is_inside):
+    """Bouche les trous : sur la surface, avec le point le plus proche du corps ; autour, avec le bord de l'image."""
+    color = color.copy()
+    is_found = ~np.isnan(color[..., 0])
+    is_hole = is_inside & ~is_found
+    if is_hole.any():
+        near = cKDTree(place[is_found]).query(place[is_hole])[1]
+        color[is_hole] = color[is_found][near]
+    outside = ndimage.distance_transform_edt(~(is_inside | is_found), return_distances=False, return_indices=True)
+    return color[tuple(outside)]
 
 
 def finished(parts, kits, name, size):
-    """Un seul maillage, son image peinte et ses membres dans le second jeu d'UV."""
+    """Le corps allégé et son image peinte, puis les outils, qui gardent les matières du jeu."""
     for part in (*parts, *kits):
         tidied(part)
+    for kit in kits:
+        kit.data.uv_layers[0].name = 'atlas'
+    if not parts:
+        return None, joined(kits), None
     lights = [lightened(part) for part in parts]
     print(name, *(f'{part.name}:{len(part.data.polygons)}' for part in (*lights, *kits)))
-    count = sum(len(part.data.vertices) for part in lights)
-    part = joined(lights + kits)
-    source = joined(parts)
-    part.data.normals_split_custom_set_from_vertices([(0, 0, 0)] * len(part.data.vertices))
-    member, follow = recalled(part, 'member'), recalled(part, 'follow')
-    original = unwrapped(part)
-    is_body = np.arange(len(part.data.vertices)) < count
-    bodies, held = duplicate(part), duplicate(part)
-    kept(bodies, is_body)
-    kept(held, ~is_body)
-    # Outils et armes ne font pas d'ombre sur le corps : un seul à la fois se voit.
-    shown_only(bodies)
-    shade = baked(bodies, original, 'shade', size, 8)
-    color = projected(source, bodies, size)
-    layers = {'shade': np.where(shade.sum(2, keepdims=True) > 0, shade, 1.0)}
-    if len(held.data.polygons):
-        shown_only(held)
-        tools = baked(held, original, 'color', size)
-        color = np.where(tools.sum(2, keepdims=True) > 0, tools, color)
-    shown_only(part)
-    layers['normal'] = baked(part, original, 'normal', size)
-    for other in (source, bodies, held):
-        bpy.data.objects.remove(other)
-    for other in [layer.name for layer in part.data.uv_layers if layer.name != 'atlas']:
-        part.data.uv_layers.remove(part.data.uv_layers[other])
-    corners = np.zeros(len(part.data.loops), dtype='int32')
-    part.data.loops.foreach_get('vertex_index', corners)
-    # L'export retourne l'axe vertical des UV.
-    limb = part.data.uv_layers.new(name='limb')
-    limb.data.foreach_set('uv', np.stack([follow[corners], 1 - member[corners]], 1).ravel())
-    for other in ('member', 'follow', 'stripe'):
-        if other in part.data.attributes:
-            part.data.attributes.remove(part.data.attributes[other])
-    for other in list(part.data.color_attributes):
-        part.data.color_attributes.remove(other)
-    part.data.materials.clear()
-    part.name = part.data.name = name
-    return part, lit(filled(color), layers, 0.45)
+    ends = np.cumsum([0] + [len(part.data.vertices) for part in lights])
+    body = joined(lights)
+    body.data.normals_split_custom_set_from_vertices([(0, 0, 0)] * len(body.data.vertices))
+    original = unwrapped(body)
+    index = np.arange(len(body.data.vertices))
+    color = np.full((size, size, 3), np.nan, dtype='float32')
+    for source, start, end in zip(parts, ends, ends[1:]):
+        piece = duplicate(body)
+        kept(piece, (index >= start) & (index < end))
+        found = projected(source, piece, size)
+        color = np.where(np.isnan(found), color, found)
+        bpy.data.objects.remove(piece)
+        bpy.data.objects.remove(source)
+    shown_only(body)
+    shade, normal, place = (baked(body, original, kind, size, samples) for kind, samples in (('shade', 8), ('normal', 1), ('place', 1)))
+    layers = {'shade': np.where(shade.sum(2, keepdims=True) > 0, shade, 1.0), 'normal': normal}
+    color = lit(filled(color, place, np.abs(normal).sum(2) > 0), layers, 0.45)
+    body.data.uv_layers.remove(body.data.uv_layers[original])
+    return body, joined(kits) if kits else None, color
 
+
+ATLAS = Path('assets/models/atlas.jpg')
 
 # Modèles repris ; auteurs et licences dans le README.
 REDCOAT = '98747e8ba0e547eaba65136919734bf2'
@@ -652,6 +653,12 @@ class Dresser:
         leg = np.where(points[:, 1] > 0, LIMB['leftLeg'], LIMB['rightLeg'])
         remember(part, np.where(is_skirt, leg, member), np.where(is_skirt, share, recalled(part, 'follow')))
 
+    def chemise(self, color):
+        """Manches de la chemise, sous une robe à manches courtes."""
+        part = self.wear(JACKET, 420, dyed(color, 0.5))
+        limb = np.floor(recalled(part, 'member') + 0.001)
+        kept(part, np.isin(limb, (LIMB['leftArm'], LIMB['rightArm'])) & (recalled(part, 'follow') > 0.9))
+
     def under_skirt(self):
         """Sous une jupe on ne voit que le bas des jambes, et les pas sont plus courts."""
         for part in self.parts:
@@ -671,21 +678,33 @@ class Dresser:
         self.on_head(part, 0.236, (-0.004, 0, 0.764))
 
     def morion(self):
+        self.under_hat()
         part = self.model(MORION, 700)
         repainted(part, lambda pixels: pixels * 0 + np.array((0.60, 0.61, 0.62)))
         self.on_head(part, (0.150, 0.150, 0.150), (-0.004, 0, 0.905))
 
+    def under_hat(self, line=0.925):
+        """Tasse le haut du crâne et les cheveux, qui perceraient la coiffe."""
+        for part in self.parts:
+            points = points_of(part)
+            is_over = (np.floor(recalled(part, 'member') + 0.001) == LIMB['head']) & (points[:, 2] > line)
+            points[is_over] = [0, 0, line] + (points[is_over] - [0, 0, line]) * [0.92, 0.92, 0.7]
+            put(part, points)
+
     def cap(self, color, size=1.0, high=0.918):
+        self.under_hat()
         part = self.model(CAP, 300)
         repainted(part, dyed(color, 1.2))
         self.on_head(part, 0.080 * size, (-0.006, 0, high))
 
     def tricorne(self, size=0.215, high=0.95, **colors):
+        self.under_hat()
         for part in tricorne(size, (0.0, 0, high), **colors):
             remember(part, LIMB['head'], 1.0)
             self.parts.append(part)
 
     def straw_hat(self, high=0.945, color=(0.86, 0.72, 0.45), band=(0.45, 0.2, 0.12)):
+        self.under_hat()
         for part in straw_hat(high, color, band):
             remember(part, LIMB['head'], 1.0)
             self.parts.append(part)
@@ -788,6 +807,13 @@ class Dresser:
         part = joined(list(found.values()))
         self.lighten(part, faces)
         names, weights = rigged(points_of(part), BUCCANEER_BONES)
+        # Ceinture et foulard pendent près de la main gauche : ils ne la suivent pas.
+        number = pieces(part)
+        is_arm = np.array([name.startswith(('upperarm', 'lowerarm', 'hand')) for name in names])
+        pull = np.bincount(number, weights[:, is_arm].sum(1)) / np.bincount(number)
+        is_loose = (pull[number] < 0.5) & (np.bincount(number)[number] < len(number) / 4)
+        weights[np.ix_(is_loose, is_arm)] = 0
+        weights /= weights.sum(1, keepdims=True)
         skeleton = Skeleton(BUCCANEER_BONES, 0.055, 0.731, BUCCANEER_HEIGHTS)
         put(part, skeleton.place(points_of(part)))
         joints = {limb: list(points) for limb, points in self.joints.items()}
@@ -803,20 +829,12 @@ class Dresser:
         posed(part, names, weights, moves, joints)
         self.parts.append(part)
 
-    def kit(self, path, index, limbs, atlas):
-        """Armes et outils faits pour le jeu, pris dans le modèle de `build.js`."""
-        if not self.is_soldier:
-            # Colons et marins n'ont ni tête ni pans à part : leurs numéros sont ceux d'outils.
-            for part in self.parts:
-                member = recalled(part, 'member')
-                is_apart = member >= LIMB['head'] - 0.001
-                remember(part, np.where(is_apart, 0, member), np.where(is_apart, 1, recalled(part, 'follow')))
+    def kit(self, path, name):
+        """Armes et outils faits pour le jeu, pris dans le modèle de `kits.js`."""
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=str(path))
         found = [o for o in bpy.data.objects if o not in before]
-        part = sorted((o for o in found if o.type == 'MESH'), key=lambda o: o.name)[index]
-        place = part.matrix_world.translation.copy()
-        name = part.name.split('.')[0]
+        part = next(o for o in found if o.type == 'MESH' and o.name.split('.')[0] == name)
         part.parent = None
         for other in found:
             if other is not part:
@@ -831,20 +849,50 @@ class Dresser:
         member[corners] = np.round(1 - second[1::2], 3)
         put(part, points_of(part) / HEIGHT)
         remember(part, member, 1.0)
-        kept(part, np.isin(np.floor(member + 0.001), limbs))
         mesh.uv_layers.remove(mesh.uv_layers[1])
-        mesh.uv_layers[0].name = 'UVMap'
-        paint = bpy.data.materials.new('atlas')
-        paint.use_nodes = True
-        paint.node_tree.nodes.new('ShaderNodeTexImage').image = bpy.data.images.load(str(atlas), check_existing=True)
-        mesh.materials.clear()
-        mesh.materials.append(paint)
-        for polygon in mesh.polygons:
-            polygon.material_index = 0
         self.kits.append(part)
-        return name, place
+
+    def straps(self, depth, color=(0.55, 0.45, 0.30)):
+        """Bretelles de corde qui tiennent une charge à `depth` derrière le dos, tendues sur le buste."""
+        points, faces = [], []
+        for part in self.parts:
+            is_arm = np.isin(np.floor(recalled(part, 'member') + 0.001), (LIMB['leftArm'], LIMB['rightArm'], LIMB['head']))
+            faces += [[v + len(points) for v in f.vertices] for f in part.data.polygons if not any(is_arm[v] for v in f.vertices)]
+            points += points_of(part).tolist()
+        skin = BVHTree.FromPolygons(points, faces)
+
+        def touched(start, way):
+            place = skin.ray_cast(Vector(start), Vector(way))[0]
+            return place - Vector(way) * 0.008 if place else None
+        for side in (-1, 1):
+            line = [Vector((depth + 0.06, side * 0.05, 0.63)), Vector((depth + 0.06, side * 0.05, 0.79))]
+            line.append(touched((-0.01, side * 0.062, 1.2), (0, 0, -1)))
+            line += [touched((0.6, side * (0.066 + 0.03 * share), 0.785 - 0.15 * share), (-1, 0, 0)) for share in (0, 0.25, 0.5, 0.75, 1)]
+            line.append(touched((0.0, side * 0.5, 0.62), (0, -side, 0)))
+            part = rope([place for place in line if place], 0.0065, color)
+            remember(part, 0, 1.0)
+            self.parts.append(part)
+
+    def sit(self, joints):
+        """À appeler avant d'habiller : tout prendra cette pose."""
+        self.joints = joints
+        self.moves = bone_moves(self.skeleton, joints, HANDS, {'rightArm': 0.95, 'leftArm': 0.95})
+
+    def seated(self, depth):
+        """Assis au bord d'un quai : les jambes ne marchent plus, les hanches descendent de `depth`."""
+        for part in self.parts:
+            member = recalled(part, 'member')
+            is_leg = np.isin(np.floor(member + 0.001), (LIMB['leftLeg'], LIMB['rightLeg']))
+            remember(part, np.where(is_leg, 0, member), np.where(is_leg, 1, recalled(part, 'follow')))
+            put(part, points_of(part) - [0, 0, depth])
 
     def done(self, name, size):
+        if not self.is_soldier:
+            # Colons et marins n'ont ni tête ni pans à part : leurs numéros sont ceux d'outils.
+            for part in self.parts:
+                member = recalled(part, 'member')
+                is_apart = member >= LIMB['head'] - 0.001
+                remember(part, np.where(is_apart, 0, member), np.where(is_apart, 1, recalled(part, 'follow')))
         for unused in self.found.values():
             bpy.data.objects.remove(unused)
         return finished(self.parts, self.kits, name, size)
@@ -955,37 +1003,92 @@ def straw_hat(high, color, band):
     return [crown, ribbon]
 
 
-def exported(figures, name, side, out):
-    """Écrit les personnages dans un seul fichier, leurs images côte à côte."""
+def packed(part, place, size):
+    """Range les UV d'un morceau dans sa case de l'image."""
+    layer = part.data.uv_layers['atlas'].data
+    flat = np.zeros(len(layer) * 2, dtype='float32')
+    layer.foreach_get('uv', flat)
+    flat = (flat.reshape(-1, 2) * size + place).astype('float32')
+    layer.foreach_set('uv', flat.ravel())
+
+
+def exported(figures, name, side, out, material_name):
+    """Écrit les personnages dans un seul fichier : leurs images côte à côte, celle des outils au-dessus."""
     columns = math.ceil(math.sqrt(len(figures)))
     rows = math.ceil(len(figures) / columns)
-    picture = np.zeros((rows * side, columns * side, 3))
-    for index, (part, color, place) in enumerate(figures):
+    wide, high = columns * side, rows * side
+    tools = min(wide, 512)
+    size = np.array([wide, high + tools])
+    picture = np.zeros((high + tools, wide, 3))
+    sheet = Image.open(ATLAS).convert('RGB').resize((tools, tools), Image.LANCZOS)
+    picture[high:, :tools] = np.asarray(sheet)[::-1] / 255
+    parts = []
+    for index, (part, kit, color, places) in enumerate(figures):
         row, column = divmod(index, columns)
-        picture[row * side:(row + 1) * side, column * side:(column + 1) * side] = color
-        layer = part.data.uv_layers['atlas'].data
-        flat = np.zeros(len(layer) * 2, dtype='float32')
-        layer.foreach_get('uv', flat)
-        flat = ((flat.reshape(-1, 2) + [column, row]) / [columns, rows]).astype('float32')
-        layer.foreach_set('uv', flat.ravel())
+        if color is not None:
+            picture[row * side:(row + 1) * side, column * side:(column + 1) * side] = color
+            packed(part, np.array([column, row]) * side / size, side / size)
+        if kit:
+            packed(kit, np.array([0, high]) / size, tools / size)
+            part = joined([part, kit] if part else [kit])
+        corners = np.zeros(len(part.data.loops), dtype='int32')
+        part.data.loops.foreach_get('vertex_index', corners)
+        member, follow = recalled(part, 'member'), recalled(part, 'follow')
+        # L'export retourne l'axe vertical des UV.
+        limb = part.data.uv_layers.new(name='limb')
+        limb.data.foreach_set('uv', np.stack([follow[corners], 1 - member[corners]], 1).ravel())
+        for other in ('member', 'follow', 'stripe'):
+            if other in part.data.attributes:
+                part.data.attributes.remove(part.data.attributes[other])
+        for other in list(part.data.color_attributes):
+            part.data.color_attributes.remove(other)
+        part.data.materials.clear()
         put(part, points_of(part) * HEIGHT)
-        part.location = place
-    path = out / f'{name}_paint.png'
+        part.data.validate(clean_customdata=False)
+        for number, (label, x, z) in enumerate(places):
+            # Deux personnages pareils partagent leur maillage.
+            copy = part.copy() if number else part
+            if number:
+                bpy.context.collection.objects.link(copy)
+            copy.name = label
+            copy.location = game(x, 0, z)
+            parts.append(copy)
+        part.data.name = places[0][0]
+    path = out / 'paint.png'
     Image.fromarray((np.clip(picture[::-1], 0, 1) * 255).astype('uint8')).save(path)
-    material = bpy.data.materials.new('people')
+    material = bpy.data.materials.new(material_name)
     material.use_nodes = True
     node = material.node_tree.nodes.new('ShaderNodeTexImage')
     node.image = bpy.data.images.load(str(path))
     node.image.name = 'paint'
     shade = next(n for n in material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     material.node_tree.links.new(node.outputs[0], shade.inputs['Base Color'])
-    for part, _, _ in figures:
+    for part in parts:
+        if part.data.materials:
+            continue
         part.data.materials.append(material)
         for polygon in part.data.polygons:
             polygon.material_index = 0
             polygon.use_smooth = True
-    select(*[part for part, _, _ in figures])
+    select(*parts)
     bpy.ops.export_scene.gltf(
         filepath=str(OUT / f'{name}.glb'), use_selection=True, export_image_format='WEBP',
         export_image_quality=88, export_animations=False, export_tangents=False,
     )
+
+
+def build(name, figures, folder, kits, side, material_name, **options):
+    """Un fichier de personnages. `figures` : pour chacun, sa tenue, ses outils et ses places [nom, x, z]."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    finished_figures = []
+    for index, (dress, tool, places) in enumerate(figures):
+        dresser = Dresser(folder, **options)
+        dress(dresser)
+        if tool:
+            dresser.kit(kits, tool)
+        finished_figures.append((*dresser.done(f'{name}_{index}', side), places))
+    with tempfile.TemporaryDirectory() as made:
+        exported(finished_figures, name, side, Path(made), material_name)

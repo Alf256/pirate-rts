@@ -1,118 +1,158 @@
 """Soldats de chaque camp, d'après des modèles libres. Usage : voir `free_people.py`."""
 import sys
-import tempfile
+from functools import partial
 from pathlib import Path
-
-import bpy
-import numpy as np
 
 import free_people as people
 from free_people import (
-    BUTTONS, HANDS_PART, HEAD, JACKET, SHOES, TROUSERS, WEBBING, Dresser, dyed, exported, is_blue, striped, warm,
+    HANDS_PART, HEAD, JACKET, SHOES, TROUSERS, WEBBING, build, dyed, is_blue, striped, warm, with_scarf,
 )
 
-ATLAS = Path('assets/models/atlas.jpg')
 SIDE = 512
-ARMS = (6, 7, 8, 11)
+# Part des triangles gardés : une unité reste sous 40 000.
+DETAIL = 0.8
 ROYAL = (0.16, 0.27, 0.62)
-CREAM = (0.86, 0.82, 0.73)
 RED = (0.62, 0.12, 0.10)
+SAFFRON = (0.74, 0.50, 0.16)
+LINEN = (0.84, 0.79, 0.68)
+BLACK_LEATHER = (0.16, 0.14, 0.13)
 
 
-def fusilier(d, index):
-    """Habit bleu à brandebourgs, basques longues, culotte blanche et tricorne."""
-    d.wear(JACKET, change=dyed(ROYAL, 1.6, is_blue))
-    d.wear(TROUSERS, change=lambda p: p * 1.08)
-    d.wear(SHOES)
+def face(d, scarf, is_bearded):
     d.wear(HANDS_PART, change=warm)
+    if is_bearded:
+        d.beard(warm)
+    else:
+        d.wear(HEAD, change=with_scarf(scarf))
+
+
+def fusilier(d, coat, breeches=None, scarf=LINEN, is_bearded=False):
+    """Habit à brandebourgs, buffleteries, culotte claire et tricorne."""
+    d.wear(JACKET, change=dyed(coat, 1.6, is_blue))
+    d.wear(TROUSERS, change=dyed(breeches, 1.2) if breeches else lambda pixels: pixels * 1.08)
+    d.wear(SHOES)
     d.wear(WEBBING)
     d.buttons()
-    if index % 2:
-        d.beard(warm)
-    else:
-        d.wear(HEAD, change=warm)
+    face(d, scarf, is_bearded)
     d.tricorne()
 
 
-def french_officer(d, index):
-    d.officer(ROYAL, boots=(0.16, 0.14, 0.13))
-    d.wear(HANDS_PART, change=warm)
-    d.wear(HEAD, change=warm)
-    d.tricorne(0.235, trim=people.GOLD)
+def officer(d, coat, scarf=LINEN, is_bearded=False, has_epaulettes=True, boots=BLACK_LEATHER, hat=None, **colors):
+    """Grand habit galonné et bottes."""
+    d.officer(coat, has_epaulettes=has_epaulettes, boots=boots, **colors)
+    face(d, scarf, is_bearded)
+    d.tricorne(0.235 if has_epaulettes else 0.215, **(hat or {}))
 
 
-def french_soldier(d, index):
-    d.officer(ROYAL, has_epaulettes=False, boots=(0.16, 0.14, 0.13))
-    d.wear(HANDS_PART, change=warm)
-    d.beard(warm)
-    d.tricorne()
+GILT = {'trim': people.GOLD}
+SPANISH_HAT = {'felt': (0.13, 0.08, 0.07), 'trim': people.GOLD, 'cockade': ((0.8, 0.62, 0.2), (0.6, 0.1, 0.08))}
+PIRATE_HAT = {'felt': (0.09, 0.08, 0.08), 'trim': people.GOLD, 'cockade': ((0.75, 0.7, 0.6), (0.5, 0.08, 0.08))}
 
 
-def halberdier(d, index):
-    """Cuirasse, morion, manches et chausses rouges."""
-    d.wear(JACKET, change=dyed(RED, 1.4, is_blue))
-    d.wear(TROUSERS, change=dyed((0.55, 0.13, 0.10), 1.2))
+def halberdier(d, sleeves=RED, hose=(0.55, 0.13, 0.10), is_bearded=False):
+    """Cuirasse, morion, manches et chausses de couleur."""
+    d.wear(JACKET, change=dyed(sleeves, 1.4, is_blue))
+    d.wear(TROUSERS, change=dyed(hose, 1.2))
     d.wear(SHOES)
-    d.wear(HANDS_PART, change=warm)
     d.breastplate()
-    if index % 2:
-        d.beard(warm)
-    else:
-        d.wear(HEAD, change=warm)
+    face(d, LINEN, is_bearded)
     d.morion()
 
 
-def spanish_captain(d, index):
-    d.officer((0.42, 0.08, 0.08), white=(0.84, 0.74, 0.52), boots=(0.20, 0.13, 0.10))
-    d.wear(HANDS_PART, change=warm)
-    d.beard(warm)
-    d.tricorne(0.235, felt=(0.13, 0.08, 0.07), trim=people.GOLD, cockade=((0.8, 0.62, 0.2), (0.6, 0.1, 0.08)))
-
-
-def buccaneer(d, index):
+def buccaneer(d):
     d.buccaneer()
 
 
-def pirate_captain(d, index):
-    d.officer((0.11, 0.11, 0.12), white=(0.78, 0.70, 0.55), boots=(0.13, 0.11, 0.10))
-    d.wear(HANDS_PART, change=warm)
-    d.beard(warm)
-    d.tricorne(0.235, felt=(0.09, 0.08, 0.08), trim=people.GOLD, cockade=((0.75, 0.7, 0.6), (0.5, 0.08, 0.08)))
-
-
-def freebooter(d, index):
-    """Tricot à rayures, culotte brune et bonnet."""
-    striped(d.wear(JACKET), (0.84, 0.79, 0.68), (0.55, 0.12, 0.11))
-    d.wear(TROUSERS, change=dyed((0.30, 0.25, 0.20), 1.2))
+def freebooter(d, stripes=(0.55, 0.12, 0.11), breeches=(0.30, 0.25, 0.20), cap=(0.55, 0.10, 0.10), is_bearded=False):
+    """Tricot à rayures, bandoulières de cuir et bonnet."""
+    striped(d.wear(JACKET), LINEN, stripes)
+    d.wear(TROUSERS, change=dyed(breeches, 1.2))
     d.wear(SHOES)
-    d.wear(HANDS_PART, change=warm)
     d.wear(WEBBING, change=dyed((0.34, 0.22, 0.13), 0.8))
-    d.wear(HEAD, change=warm)
-    d.cap((0.55, 0.10, 0.10), 1.12)
+    face(d, cap, is_bearded)
+    d.cap(cap, 1.18, 0.915)
 
+
+def servant(d, is_bearded=False):
+    """Servant d'une pièce : gilet bleu sur la chemise, bonnet rouge."""
+    d.wear(JACKET, change=dyed(LINEN, 0.5))
+    d.wear(TROUSERS, change=dyed(LINEN, 1.2))
+    d.wear(SHOES)
+    face(d, RED, is_bearded)
+    d.tunic(ROYAL)
+    d.cap(RED, 1.18, 0.915)
+
+
+def bomber(d, coat=(0.22, 0.18, 0.17), cap=(0.13, 0.12, 0.12)):
+    """Artificier : veste sombre, barbe, et un baril de poudre sur le dos."""
+    d.wear(JACKET, change=dyed(coat, 0.8))
+    d.wear(TROUSERS, change=dyed((0.36, 0.33, 0.24), 1.2))
+    d.wear(SHOES)
+    face(d, RED, True)
+    d.cap(cap, 1.18, 0.915)
+    d.straps(-0.185)
+
+
+def brute(d):
+    d.buccaneer()
+    d.straps(-0.27)
+
+
+def placed(places, *numbers):
+    return [(f'soldier_{number}', *places[number]) for number in numbers]
+
+
+# Deux rangs serrés pour une troupe, une bande éparse pour les pirates.
+RANKS = [(1, -1.75), (1, 0), (1, 1.75), (-1.05, -1.75), (-1.05, 0), (-1.05, 1.75)]
+BAND = [(1.45, -0.55), (0.7, 1.35), (0.25, -1.95), (-0.75, 0.15), (-1.25, 1.95), (-1.65, -1.25)]
+SQUARE = [(1.05, -1.9), (1.05, 0), (1.05, 1.9), (-1.05, -1.9), (-1.05, 0), (-1.05, 1.9)]
+# Le chef et trois servants autour de la pièce, puis la bande des artificiers.
+CREW = [(-2.2, 1.45), (0.5, -2.05), (-1.3, -1.85), (0.2, 2.15)]
+GANG = [(1.2, -0.7), (0.4, 1.55), (-0.75, -1.75), (-1.4, 0.45)]
 
 TROOPS = {
-    'soldiers_french': [french_officer, fusilier, french_soldier],
-    'soldiers_spanish': [spanish_captain, halberdier, halberdier],
-    'soldiers_pirate': [buccaneer, pirate_captain, freebooter],
+    'soldiers_french': ('soldiers', [
+        (partial(officer, coat=ROYAL, scarf=ROYAL, hat=GILT), 'musketeer', placed(RANKS, 1)),
+        (partial(fusilier, coat=ROYAL, scarf=ROYAL), 'musketeer', placed(RANKS, 0, 5)),
+        (partial(fusilier, coat=ROYAL, is_bearded=True), 'musketeer', placed(RANKS, 2, 4)),
+        (partial(officer, coat=ROYAL, is_bearded=True, has_epaulettes=False), 'musketeer', placed(RANKS, 3)),
+    ]),
+    'soldiers_spanish': ('soldiers', [
+        (partial(officer, coat=(0.42, 0.08, 0.08), is_bearded=True, boots=(0.20, 0.13, 0.10), hat=SPANISH_HAT, white=(0.84, 0.74, 0.52)), 'conquistador', placed(RANKS, 1)),
+        (halberdier, 'conquistador', placed(RANKS, 0, 5)),
+        (partial(halberdier, is_bearded=True), 'conquistador', placed(RANKS, 2, 4)),
+        (partial(halberdier, sleeves=SAFFRON, is_bearded=True), 'conquistador', placed(RANKS, 3)),
+    ]),
+    'soldiers_pirate': ('soldiers', [
+        (buccaneer, 'buccaneer', placed(BAND, 0, 5)),
+        (partial(officer, coat=(0.11, 0.11, 0.12), is_bearded=True, boots=(0.13, 0.11, 0.10), hat=PIRATE_HAT, white=(0.78, 0.70, 0.55)), 'buccaneer', placed(BAND, 1)),
+        (freebooter, 'buccaneer', placed(BAND, 2, 4)),
+        (partial(freebooter, stripes=(0.14, 0.13, 0.13), breeches=(0.36, 0.33, 0.24), cap=(0.13, 0.12, 0.12), is_bearded=True), 'buccaneer', placed(BAND, 3)),
+    ]),
+    'soldiers_english': ('soldiers', [
+        (partial(officer, coat=RED, hat=GILT), 'musketeer', placed(RANKS, 1)),
+        (partial(fusilier, coat=RED), 'musketeer', placed(RANKS, 0, 2, 4)),
+        (partial(fusilier, coat=RED, is_bearded=True), 'musketeer', placed(RANKS, 3, 5)),
+    ]),
+    'gunners': ('gunners', [
+        (partial(officer, coat=ROYAL, scarf=RED, has_epaulettes=False, hat=GILT), 'chief', placed(CREW, 0)),
+        (servant, 'servant', placed(CREW, 1, 3)),
+        (partial(servant, is_bearded=True), 'servant', placed(CREW, 2)),
+    ]),
+    'pikemen': ('pikemen', [
+        (partial(halberdier, sleeves=SAFFRON, hose=RED, is_bearded=True), 'ensign', placed(SQUARE, 1, 3, 5)),
+        (partial(halberdier, sleeves=SAFFRON, hose=RED), 'pikeman', placed(SQUARE, 0, 2, 4)),
+    ]),
+    'bombers': ('bombers', [
+        (brute, 'brute', placed(GANG, 0, 3)),
+        (bomber, 'bomber', placed(GANG, 1)),
+        (partial(bomber, coat=(0.42, 0.12, 0.11), cap=RED), 'bomber', placed(GANG, 2)),
+    ]),
 }
 
 
-def build(name, folder, kits, scratch):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    scene.render.engine = 'CYCLES'
-    scene.cycles.device = 'CPU'
-    figures = []
-    for index, dress in enumerate(TROOPS[name]):
-        dresser = Dresser(folder)
-        dress(dresser, index)
-        label, place = dresser.kit(kits / f'{name}.glb', index, ARMS, ATLAS)
-        figures.append((*dresser.done(label, SIDE), place))
-    exported(figures, name, SIDE, scratch)
-
-
 if __name__ == '__main__':
-    with tempfile.TemporaryDirectory() as made:
-        for wanted in sys.argv[3:] or TROOPS:
-            build(wanted, Path(sys.argv[1]), Path(sys.argv[2]), Path(made))
+    models, kits = Path(sys.argv[1]), Path('tools/models/kits')
+    for wanted in sys.argv[2:] or TROOPS:
+        kit, figures = TROOPS[wanted]
+        build(wanted, figures, models, kits / f'kit_{kit}.glb', SIDE, 'soldiers', detail=DETAIL)
