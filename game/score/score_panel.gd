@@ -84,12 +84,16 @@ func show_event(event: MatchEvent) -> void:
 				var count: int = event.data["oil" if goods == Goods.WHALE_OIL else "food"]
 				if count > 0:
 					taken.append(GoodsNames.counted(goods, count))
-			show_notice("%s pris%s : %s à bord" % [
+			show_notice("%s pris%s : +%d points, %s à bord" % [
 				WhaleBreed.NAMES[event.data["breed"]],
-				"" if event.data["breed"] == WhaleBreed.SPERM else "e", ", ".join(taken),
+				"" if event.data["breed"] == WhaleBreed.SPERM else "e", event.data["points"],
+				", ".join(taken),
 			])
 		WhalingSystem.ESCAPED:
-			show_notice("La baleine s'est échappée : elle reparaîtra ailleurs, plus expérimentée")
+			show_notice("La baleine s'est échappée : elle reparaîtra ailleurs, plus expérimentée%s" % (
+				". Une baleinière a chaviré : il faudra du bois à bord pour la réparer"
+				if event.data["has_lost_boat"] else ""
+			))
 		FoundingSystem.FOUNDED:
 			show_notice("Port fondé : +%d points" % event.data["points"])
 		VoyageSystem.EXPORTED:

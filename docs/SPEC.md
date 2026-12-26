@@ -39,9 +39,10 @@ Peu de navires, mais précieux : le port sert à les soutenir. On commence avec 
 | Port fondé | 50 |
 | Navire abordé (pirates) | 50 |
 | Cargaison à bord du navire abordé (pirates) | 50 de plus |
+| Baleine prise | 50, et 10 par niveau de la baleine |
 | Navire coulé | 0 |
 
-Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au quai, au nouveau port, au navire abordé.
+Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au quai, au nouveau port, au navire abordé, à la baleine prise.
 
 ### Spécialité et compétences
 
@@ -417,18 +418,24 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - 5 bancs de 2 à 4 baleines d'une même race vivent au large, à 70 unités au moins des côtes. Les trois races sont toujours présentes au départ. Un banc entièrement pris est remplacé ailleurs après 5 minutes, par la race qui a le moins de bancs.
 - Un banc reste autour d'un même endroit et ses baleines nagent de concert, sans se croiser. Un banc de cachalots va vers la tempête la plus proche, à 1,2 unité par seconde, sans s'approcher des côtes.
-- Une baleine a un niveau, de 1 à 5. Elle l'atteint en échappant à 1, 3, 6 puis 10 harpons. Chaque niveau ajoute 1 cargaison de sa ressource principale.
+- Une baleine a un niveau, de 1 à 5. Elle l'atteint en échappant à 1, 3, 6 puis 10 lâchers de baleinières. Chaque niveau ajoute 1 cargaison de sa ressource principale.
 - Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
 - Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
 - Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
-- Seul un baleinier la chasse, par un clic droit. Pour les autres navires, un message le dit. Il la suit, même sous l'eau, et la harponne à moins de 28 unités dès qu'elle est en surface.
-- Harponnée, elle fuit à 6,5 unités par seconde et plonge plus souvent. 20 secondes à portée suffisent pour la prendre ; un pourcentage au-dessus d'elle montre l'avancement. Si le baleinier s'éloigne, change d'ordre ou coule, elle s'échappe après 5 secondes au plus. Elle disparaît de la carte et reparaît une minute plus tard, à 300 unités au moins, dans un autre banc de sa race qui a de la place, ou seule. Elle garde sa race et son niveau.
-- Un seul baleinier harponne une baleine à la fois.
+- Seul un baleinier la chasse. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités. Pour les autres navires, un message le dit.
+- Le joueur choisit quand lâcher les baleinières, avec le bouton du navire ou la touche H : la baleine doit être en surface, à 36 unités au plus. Elles rament 5 secondes, puis lancent leur harpon.
+- Chance de la prendre : 50 %, 8 points de plus par niveau du baleinier et 8 de moins par niveau de la baleine. À niveaux égaux, elle est donc de 50 %. La bonne distance est entre 14 et 24 unités ; en dehors, la chance est divisée par 3. Seul l'instant du lâcher compte.
+- Deux cercles autour de la baleine traquée bordent la bonne distance ; ils sont verts quand le baleinier y est. Le bouton montre la chance en pourcentage, ou pourquoi il faut attendre.
+- Une baleine prise rapporte 50 points et 10 par niveau de la baleine, et 3 points d'expérience au baleinier. Un lancer manqué rapporte 1 point d'expérience.
+- Manquée, la baleine s'échappe. Elle s'échappe aussi, sans rien rapporter, si le baleinier change d'ordre ou coule avant le lancer. Elle disparaît de la carte et reparaît une minute plus tard, à 300 unités au moins, dans un autre banc de sa race qui a de la place, ou seule. Elle garde sa race et son niveau.
+- Un baleinier a deux baleinières, qui partent ensemble ; une seule suffit pour chasser, avec la même chance. Un lancer manqué sur quatre en chavire une. Elle est repêchée après 30 secondes, puis réparée aussitôt avec 1 bois pris à bord. Sans bois, elle reste inutilisable, et la fiche du navire le dit.
+- Un baleinier de n'importe quel camp charge du bois dans un de ses ports, par un clic droit, jusqu'à en avoir 2 à bord.
+- Un seul baleinier chasse une baleine à la fois.
 - Une baleine prise remplit la cale du baleinier, l'huile d'abord, puis la nourriture. Ce qui n'y tient pas est perdu.
 - L'huile s'exporte comme l'or. L'Europe n'achète pas la nourriture : elle reste à bord et ne rapporte rien.
 - Un clic droit d'un baleinier sur un port de son joueur y décharge les deux. Un autre navire peut alors emmener l'huile en Europe.
 - Un port pirate garde la nourriture, mais pas l'huile : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
-- Une baleine ne réagit qu'aux harpons, pas à l'approche d'un navire. Harponnée, elle disparaît comme si elle plongeait pour tous ceux qui ne voient pas son chasseur : elle ne révèle jamais un navire caché.
+- Une baleine ne réagit pas à l'approche d'un navire. Dès que des baleinières rament vers elle, elle disparaît comme si elle plongeait pour tous ceux qui ne voient pas le baleinier : elle ne révèle jamais un navire caché.
 
 ### Gisements
 
@@ -542,7 +549,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Tout le monde voit ce que porte un navire en vue.
 - Une cale qui n'est pas vide réduit la vitesse de 25 %.
 - Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire voient son nom. Un navire capturé garde le sien.
-- Un navire gagne 1 point d'expérience par cargaison exportée, par navire coulé et par navire abordé. Niveau 2 à 2 points, niveau 3 à 5 points : 10 % de vitesse en plus à chaque niveau.
+- Un navire gagne 1 point d'expérience par cargaison exportée, par navire coulé et par navire abordé. La chasse en rapporte aussi : voir « Baleines ». Niveau 2 à 2 points, niveau 3 à 5 points : 10 % de vitesse en plus à chaque niveau.
 - Le tir fatal d'un navire lui donne le point ; celui d'un port n'en donne à personne.
 - Tous voient le niveau d'un navire, son propriétaire voit aussi son expérience. Il les garde en Europe et s'il est capturé.
 
@@ -712,15 +719,14 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - L'écume et la trace d'un navire laissent voir les vagues au travers.
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Colons et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
-- Le dessin de l'écran de lancement montre les mêmes modèles, repassés à la plume.
+- L'écran de lancement a le même rendu.
 
 ### Écran de lancement
 
 - Pendant le chargement, l'emblème et le titre du jeu, à la place du logo de Godot.
-- Puis la table du capitaine, la nuit : un parchemin déroulé, une bougie, un tricorne, une plume, une boussole et des écus. La flamme bouge, et la lumière et les ombres de la table bougent avec elle, sans gêner la lecture.
-- Sur le parchemin, écrits à l'encre : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Au survol, l'encre rougit et un trait se dessine sous le bouton. Les boutons répondent dès la première seconde.
-- Au milieu, un dessin à l'encre qui bouge, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
-- Le salon est écrit sur la même table. Le dessin s'arrête en y entrant.
+- Puis un décor animé, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, suivi au ras de l'eau, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
+- Par-dessus : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Les boutons répondent dès la première seconde.
+- Le décor s'arrête en entrant dans le salon.
 
 ## Technique
 

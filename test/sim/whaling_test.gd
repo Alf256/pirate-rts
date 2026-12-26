@@ -25,24 +25,132 @@ func before_test() -> void:
 	_whaler = _add_whaler(FRENCH_ID, WHALE_PLACE - Vector2(80, 0))
 
 
-func test_a_whaler_hunts_a_whale_and_fills_its_hold() -> void:
-	var start: Vector2 = _whale.position
+func test_a_whaler_tracks_a_whale_until_its_player_launches_the_boats() -> void:
 	assert_str(_hunt(FRENCH_ID, _whaler)).is_empty()
-	_simulation.advance(10.0)
-	assert_int(_whale.hunter_id).is_equal(_whaler.id)
-	assert_float(_view(FRENCH_ID).whales[_whale.id].progress).is_greater(0.0)
+	_simulation.advance(60.0)
 	assert_int(_view(FRENCH_ID).ships[_whaler.id].hunt_target_id).is_equal(_whale.id)
-	_simulation.advance(_balance.whale_hunt_time - 9.0)
-	assert_dict(_state.whales).contains_keys([_whale.id])
-	_simulation.advance(6.0)
+	assert_int(_whale.hunter_id).is_equal(0)
+	assert_float(_whaler.position.distance_to(_whale.position)).is_less(_balance.harpoon_range)
+	assert_array(_whaler.hold).is_empty()
+
+
+func test_the_boats_catch_the_whale_and_the_whaler_fills_its_hold() -> void:
+	_balance.harpoon_chance_base = 2.0
+	_launch_on_the_whale(FRENCH_ID, _whaler)
+	_simulation.advance(_balance.whaleboat_time / 2.0)
+	var seen: Whale = _view(FRENCH_ID).whales[_whale.id]
+	assert_int(seen.hunter_id).is_equal(_whaler.id)
+	assert_int(seen.boats).is_equal(_balance.whaleboats)
+	assert_float(seen.progress).is_between(0.4, 0.6)
+	_simulation.advance(_balance.whaleboat_time)
 	assert_dict(_state.whales).is_empty()
-	assert_float(_whale.position.distance_to(start)).is_greater(60.0)
 	assert_array(_view(FRENCH_ID).ships[_whaler.id].hold).is_equal(
 		[Goods.WHALE_OIL, Goods.WHALE_OIL, Goods.FOOD, Goods.FOOD]
 	)
 	assert_int(_whaler.hunt_target_id).is_equal(0)
+	assert_int(_whaler.experience).is_equal(_balance.whale_catch_experience)
+	assert_int(_whaler.ready_boats(_balance)).is_equal(_balance.whaleboats)
 	assert_array(_events(FRENCH_ID)).contains([WhalingSystem.CAUGHT])
 	assert_array(_events(PIRATE_ID)).not_contains([WhalingSystem.CAUGHT])
+
+
+func test_a_whale_gives_more_points_with_its_level() -> void:
+	_balance.harpoon_chance_base = 2.0
+	_whale.level = 3
+	_launch_on_the_whale(FRENCH_ID, _whaler)
+	_simulation.advance(_balance.whaleboat_time + 0.1)
+	assert_int(_state.players[FRENCH_ID].score).is_equal(80)
+
+
+func test_the_chance_follows_the_distance_and_both_levels() -> void:
+	_whaler.position = WHALE_PLACE - Vector2(19, 0)
+	assert_float(_balance.harpoon_chance(_whaler, _whale)).is_equal_approx(0.5, 0.001)
+	_whaler.level = 3
+	assert_float(_balance.harpoon_chance(_whaler, _whale)).is_equal_approx(0.66, 0.001)
+	_whale.level = 5
+	assert_float(_balance.harpoon_chance(_whaler, _whale)).is_equal_approx(0.34, 0.001)
+	_whaler.level = 1
+	_whale.level = 1
+	for distance: float in [10.0, 30.0]:
+		_whaler.position = WHALE_PLACE - Vector2(distance, 0)
+		assert_float(_balance.harpoon_chance(_whaler, _whale)).is_equal_approx(0.5 / 3.0, 0.001)
+
+
+## La même graine donne la même chasse, et le hasard suit la chance annoncée.
+func test_the_harpoons_follow_the_shown_chance() -> void:
+	_balance.whaleboat_time = 0.05
+	var results: Array[int] = []
+	for _round: int in 2:
+		seed(11)
+		var caught: int = 0
+		for _throw: int in 300:
+			caught += int(_throw_once())
+		results.append(caught)
+	assert_int(results[0]).is_equal(results[1])
+	assert_float(results[0] / 300.0).is_between(0.42, 0.58)
+
+
+func test_the_boats_do_not_leave_without_a_good_reason() -> void:
+	assert_str(_launch(FRENCH_ID, _whaler)).contains("Traque d'abord")
+	_hunt(FRENCH_ID, _whaler)
+	assert_str(_launch(FRENCH_ID, _whaler)).contains("Trop loin")
+	_whaler.position = WHALE_PLACE - Vector2(19, 0)
+	_whale.is_under = true
+	assert_str(_launch(FRENCH_ID, _whaler)).contains("sous l'eau")
+	_whale.is_under = false
+	assert_str(_launch(FRENCH_ID, _whaler)).is_empty()
+	assert_str(_launch(FRENCH_ID, _whaler)).contains("déjà parties")
+	var frigate: Ship = _state.add_ship(FRENCH_ID, WHALE_PLACE, 0.0, ShipClass.FRIGATE)
+	assert_str(_launch(FRENCH_ID, frigate)).contains("Seul un baleinier")
+
+
+func test_a_capsized_boat_is_recovered_then_repaired_with_wood() -> void:
+	_balance.harpoon_chance_base = -2.0
+	_balance.whaleboat_capsize_chance = 1.0
+	_launch_on_the_whale(FRENCH_ID, _whaler)
+	_simulation.advance(_balance.whaleboat_time + 0.1)
+	assert_int(_whaler.experience).is_equal(_balance.whale_miss_experience)
+	assert_array(_events(FRENCH_ID)).contains([WhalingSystem.ESCAPED, WhalingSystem.CAPSIZED])
+	var seen: Ship = _view(FRENCH_ID).ships[_whaler.id]
+	assert_int(seen.ready_boats(_balance)).is_equal(1)
+	assert_int(seen.boats_adrift.size()).is_equal(1)
+	_whaler.hold = [Goods.WOOD]
+	_simulation.advance(_balance.whaleboat_recovery_time - 1.0)
+	assert_array(_whaler.hold).is_equal([Goods.WOOD])
+	_simulation.advance(1.5)
+	assert_array(_whaler.hold).is_empty()
+	assert_int(_whaler.ready_boats(_balance)).is_equal(2)
+
+
+func test_without_wood_a_broken_boat_stays_useless() -> void:
+	_whaler.broken_boats = 2
+	_whaler.position = WHALE_PLACE - Vector2(19, 0)
+	_simulation.advance(60.0)
+	_hunt(FRENCH_ID, _whaler)
+	assert_int(_view(FRENCH_ID).ships[_whaler.id].broken_boats).is_equal(2)
+	assert_str(_launch(FRENCH_ID, _whaler)).contains("bois à bord")
+
+
+## De quoi réparer ses deux baleinières, pas plus, dans tous les camps.
+func test_a_whaler_loads_wood_for_its_boats() -> void:
+	for player_id: int in [FRENCH_ID, PIRATE_ID]:
+		var port: Port = _state.ports_of(player_id)[0]
+		port.stockpile[Goods.WOOD] = 5
+		var ship: Ship = _add_whaler(player_id, port.position + Vector2(15, 0))
+		ship.broken_boats = 1
+		var order: Order = LoadingSystem.load_order([ship.id], port.id, Goods.WOOD)
+		assert_str(_simulation.submit(player_id, order)).is_empty()
+		_simulation.advance(0.2)
+		assert_int(ship.ready_boats(_balance)).is_equal(2)
+		assert_int(ship.hold.count(Goods.WOOD)).is_less_equal(2)
+		ship.hold = [Goods.WOOD, Goods.WOOD]
+		assert_str(_simulation.submit(player_id, order)).contains("assez de bois")
+		var frigate: Ship = _state.add_ship(
+			player_id, port.position + Vector2(15, 0), 0.0, ShipClass.FRIGATE
+		)
+		assert_str(_simulation.submit(
+			player_id, LoadingSystem.load_order([frigate.id], port.id, Goods.WOOD)
+		)).is_not_empty()
 
 
 func test_only_a_whaler_can_hunt() -> void:
@@ -78,36 +186,37 @@ func test_a_full_or_blind_whaler_is_refused() -> void:
 
 
 func test_a_half_full_whaler_takes_what_fits_and_the_oil_first() -> void:
+	_balance.harpoon_chance_base = 2.0
 	_whaler.hold = [Goods.GOLD]
-	_hunt(FRENCH_ID, _whaler)
-	_simulation.advance(60.0)
+	_launch_on_the_whale(FRENCH_ID, _whaler)
+	_simulation.advance(_balance.whaleboat_time + 0.1)
 	assert_array(_whaler.hold).is_equal(
 		[Goods.GOLD, Goods.WHALE_OIL, Goods.WHALE_OIL, Goods.FOOD]
 	)
 
 
-func test_a_whale_escapes_when_the_whaler_sails_away() -> void:
-	# Elle plonge pour longtemps : sinon, elle serait parfois déjà remontée.
-	_balance.whale_dive_min = 60.0
-	_balance.whale_dive_max = 60.0
-	_hunt(FRENCH_ID, _whaler)
-	_simulation.advance(15.0)
-	assert_float(_whale.progress).is_greater(0.2)
+func test_a_whale_escapes_when_the_whaler_calls_its_boats_back() -> void:
+	_balance.harpoon_chance_base = 2.0
+	_launch_on_the_whale(FRENCH_ID, _whaler)
+	_simulation.advance(1.0)
+	assert_float(_whale.progress).is_greater(0.1)
 	_simulation.submit(
 		FRENCH_ID, MovementSystem.move_order([_whaler.id], _whaler.position - Vector2(900, 0))
 	)
-	_simulation.advance(15.0)
+	_simulation.advance(0.1)
 	assert_float(_whale.progress).is_equal(0.0)
 	assert_int(_whale.hunter_id).is_equal(0)
 	assert_dict(_state.whales).is_empty()
 	assert_array(_state.whales_away).is_equal([_whale])
 	assert_int(_whale.level).is_equal(2)
+	assert_int(_whaler.experience).is_equal(0)
+	assert_int(_whaler.ready_boats(_balance)).is_equal(2)
 	assert_array(_events(FRENCH_ID)).contains([WhalingSystem.ESCAPED])
 
 
 func test_a_whale_is_free_again_when_its_hunter_sinks() -> void:
-	_hunt(FRENCH_ID, _whaler)
-	_simulation.advance(10.0)
+	_launch_on_the_whale(FRENCH_ID, _whaler)
+	_simulation.advance(1.0)
 	assert_int(_whale.hunter_id).is_equal(_whaler.id)
 	_whaler.hull = 0.0
 	_simulation.advance(0.2)
@@ -117,8 +226,7 @@ func test_a_whale_is_free_again_when_its_hunter_sinks() -> void:
 
 func test_two_whalers_do_not_share_a_whale() -> void:
 	var other: Ship = _add_whaler(PIRATE_ID, WHALE_PLACE + Vector2(0, 90))
-	_hunt(FRENCH_ID, _whaler)
-	_simulation.advance(10.0)
+	_launch_on_the_whale(FRENCH_ID, _whaler)
 	assert_str(_hunt(PIRATE_ID, other)).contains("Un autre baleinier")
 
 
@@ -156,8 +264,10 @@ func test_a_whale_never_betrays_a_hidden_hunter() -> void:
 	# La poursuite seule ne change rien à ce qu'il voit.
 	assert_dict(_view(PIRATE_ID).whales[_whale.id].to_dict(true)).is_equal(before)
 	_whaler.hunt_target_id = 0
+	_balance.whaleboat_time = 15.0
 	_hunt(FRENCH_ID, _whaler)
-	for _step: int in 150:
+	assert_str(_launch(FRENCH_ID, _whaler)).is_empty()
+	for _step: int in 140:
 		_simulation.advance(0.1)
 		var view: PlayerView = _view(PIRATE_ID)
 		if _whale.hunter_id != 0:
@@ -262,8 +372,8 @@ func test_a_whale_gains_levels_with_each_escape() -> void:
 func test_a_whale_that_fled_comes_back_elsewhere_with_its_experience() -> void:
 	_whale.breed = WhaleBreed.SPERM
 	_whale.escapes = 2
-	_hunt(FRENCH_ID, _whaler)
-	_simulation.advance(10.0)
+	_launch_on_the_whale(FRENCH_ID, _whaler)
+	_simulation.advance(1.0)
 	assert_int(_whale.hunter_id).is_equal(_whaler.id)
 	_whaler.hull = 0.0
 	_simulation.advance(0.2)
@@ -448,6 +558,40 @@ func _flee(state: Match, breed: int) -> Whale:
 
 func _hunt(player_id: int, ship: Ship) -> String:
 	return _simulation.submit(player_id, WhalingSystem.hunt_order([ship.id], _whale.id))
+
+
+func _launch(player_id: int, ship: Ship) -> String:
+	return _simulation.submit(player_id, WhalingSystem.launch_order([ship.id]))
+
+
+## Traque la baleine et lâche les baleinières dès la bonne distance.
+func _launch_on_the_whale(player_id: int, ship: Ship) -> void:
+	assert_str(_hunt(player_id, ship)).is_empty()
+	for _step: int in 300:
+		if _balance.is_good_harpoon_distance(ship, _whale):
+			break
+		_simulation.advance(0.1)
+	assert_str(_launch(player_id, ship)).is_empty()
+
+
+## Une chasse à la bonne distance, avec une baleine et un baleinier neufs. Vrai si elle réussit.
+## Le score repart de zéro : sinon, la partie finirait avant le test.
+func _throw_once() -> bool:
+	_state.whales.clear()
+	_state.whales_away.clear()
+	_whale = _add_whale(WHALE_PLACE)
+	_whaler.position = WHALE_PLACE - Vector2(19, 0)
+	_whaler.experience = 0
+	_whaler.level = 1
+	_whaler.hold = []
+	_whaler.boats_adrift = []
+	_state.players[FRENCH_ID].score = 0
+	_whaler.broken_boats = 0
+	_whaler.cancel_orders()
+	_hunt(FRENCH_ID, _whaler)
+	_launch(FRENCH_ID, _whaler)
+	_simulation.advance(0.1)
+	return not _whaler.hold.is_empty()
 
 
 func _unload(player_id: int, ship: Ship, port: Port) -> String:

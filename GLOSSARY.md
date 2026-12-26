@@ -86,10 +86,10 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
-| Baleine | `Whale` | Animal du large qu'un baleinier chasse (`WhalingSystem`) ; harponnée, elle fuit son chasseur (`hunter_id`) jusqu'à être prise ou lâchée. Lâchée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
+| Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
 | Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`) : ce qu'elle donne en dépend. `WhaleLook` dit ce qui les distingue à l'écran |
 | Banc | `WhalePod` | Baleines d'une même race qui vivent autour d'un même endroit. `Pod`, dans le décor, est un groupe de dauphins |
-| Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur |
+| Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur. Le joueur les lâche (`LAUNCH`) à la bonne distance ; une baleinière qui chavire est repêchée (`boats_adrift`), puis réparée avec du bois (`broken_boats`) |
 | Carcasse | `Carcass` | Baleine prise, amarrée le long du baleinier pendant qu'on la dépèce |
 | Contrebande | `OilUnloadingSystem` | Vente immédiate de l'huile de baleine déchargée dans un port pirate. Le même système met la nourriture d'un baleinier dans le stock |
 | Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |
@@ -153,8 +153,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Groupe du menu | `PortActions.Group` | Bâtir, exploiter ou améliorer : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
-| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons à l'encre sur un parchemin, avec un dessin qui bouge (`TitleScene`) |
-| Table du capitaine | `CaptainDesk` | Décor de l'écran de lancement et du salon : le parchemin, la bougie qui l'éclaire et ce qui traîne autour |
+| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |
 | Exploration | `Exploration` | Ce qu'un joueur a déjà vu de la carte, dessiné à l'encre une fois hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |

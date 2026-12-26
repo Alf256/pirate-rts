@@ -13,7 +13,7 @@ func test_right_click_on_the_port_offers_goods_then_loads_the_chosen_one() -> vo
 	_click(ship, MOUSE_BUTTON_LEFT)
 	_click(port, MOUSE_BUTTON_RIGHT)
 	assert_bool(menu.visible).is_true()
-	assert_object(menu.button_for(Goods.WOOD)).is_null()
+	assert_bool(menu.button_for(Goods.WOOD).visible).is_false()
 	assert_bool(menu.button_for(Goods.FURS).visible).is_false()
 	menu.button_for(Goods.GOLD).pressed.emit()
 	assert_bool(menu.visible).is_false()
