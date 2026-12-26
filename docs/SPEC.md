@@ -312,7 +312,9 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Routes et porteurs
 
-- Une route de terre se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment qui consomme des ressources : chantier naval, distillerie, atelier de toile, poudrière, caserne. Elle contourne la mer, les pentes, le port et les autres bâtiments, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
+- Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment qui consomme des ressources : chantier naval, distillerie, atelier de toile, poudrière, caserne. Elle contourne la mer, les pentes, le port et les autres bâtiments, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
+- Une route qui va du même côté qu'une autre la suit, puis s'en détache à un croisement : la ville n'a qu'un réseau, sans routes côte à côte. Le détour reste court, moins de deux fois la ligne droite.
+- Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
 - Deux porteurs par route apportent, à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
 - Ce ne sont pas des colons du joueur : ils ne comptent pas dans ses unités et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
 - Des soldats ennemis tirent sur les porteurs à leur portée. Touchés, ils rentrent en courant avec leur chargement et reviennent après 60 secondes. Aucun ne meurt, mais le bâtiment attend. Ce qui était déjà arrivé continue de servir.

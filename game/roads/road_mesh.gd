@@ -1,48 +1,55 @@
 class_name RoadMesh
 extends RefCounted
-## Ruban de terre qui suit le relief du sol.
+## Chaussée posée sur le relief du sol, pavée à la façon de chaque camp.
 
 const MATERIAL: ShaderMaterial = preload("res://game/roads/road.tres")
-const HALF_WIDTH: float = 1.5
-## Distance entre deux rangées de points, et points d'un bord à l'autre.
-const STEP: float = 0.75
-const ACROSS: int = 5
+## Rang de chaque revêtement dans `assets/roads/paving.webp`.
+const PAVINGS: Dictionary[int, int] = {
+	Faction.FRENCH: 0, Faction.SPANISH: 1, Faction.PIRATE: 2, Faction.ENGLISH: 0,
+}
+## Le milieu de la chaussée est un peu bombé.
+const CAMBER: float = 0.05
+
+static var _materials: Dictionary[int, ShaderMaterial] = {}
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
-static func build(road: PackedVector2Array, ground: Callable) -> MeshInstance3D:
-	var points: PackedVector2Array = spread(road, STEP)
+static func build(network: RoadNetwork, ground: Callable, faction: int) -> MeshInstance3D:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for index: int in points.size():
-		var ahead: Vector2 = (
-			points[mini(index + 1, points.size() - 1)] - points[maxi(index - 1, 0)]
-		).normalized()
-		for column: int in ACROSS:
-			var share: float = column * 2.0 / (ACROSS - 1) - 1.0
-			var point: Vector2 = points[index] + ahead.orthogonal() * share * HALF_WIDTH
-			tool.set_uv(Vector2(share, index * STEP))
-			tool.add_vertex(
-				MapSpace.to_scene(point) + Vector3.UP * maxf(ground.call(point) as float, 0.0)
-			)
-	for index: int in points.size() - 1:
-		for column: int in ACROSS - 1:
-			var corner: int = index * ACROSS + column
-			for offset: int in [0, 1, ACROSS, 1, ACROSS + 1, ACROSS]:
-				tool.add_index(corner + offset)
+	var ranks: Dictionary[Vector2i, int] = {}
+	for corner: Vector2i in network.corners():
+		var square: Array[Vector2i] = [
+			corner, corner + Vector2i(1, 0), corner + Vector2i(0, 1), corner + Vector2i(1, 1),
+		]
+		if square.all(
+			func(point: Vector2i) -> bool: return network.edge_of(point) >= RoadNetwork.SHOULDER
+		):
+			continue
+		for point: Vector2i in square:
+			if point not in ranks:
+				ranks[point] = ranks.size()
+				_add_point(tool, point, network.edge_of(point), ground)
+		for index: int in [0, 1, 2, 1, 3, 2]:
+			tool.add_index(ranks[square[index]])
 	tool.generate_normals()
-	var ribbon := MeshInstance3D.new()
-	ribbon.mesh = tool.commit()
-	ribbon.material_override = MATERIAL
-	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return ribbon
+	var surface := MeshInstance3D.new()
+	surface.mesh = tool.commit()
+	surface.material_override = _material_of(PAVINGS[faction])
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return surface
 
 
-## La même route, avec un point tous les `step`.
-static func spread(road: PackedVector2Array, step: float) -> PackedVector2Array:
-	var points: PackedVector2Array = [road[0]]
-	for index: int in range(1, road.size()):
-		while points[-1].distance_to(road[index]) > step:
-			points.append(points[-1].move_toward(road[index], step))
-	points.append(road[-1])
-	return points
+static func _add_point(tool: SurfaceTool, corner: Vector2i, edge: float, ground: Callable) -> void:
+	var point: Vector2 = Vector2(corner) * RoadNetwork.CELL
+	var height: float = maxf(ground.call(point) as float, 0.0)
+	height += CAMBER * smoothstep(0.0, -RoadNetwork.HALF_WIDTH, edge)
+	tool.set_uv(Vector2(edge, 0.0))
+	tool.add_vertex(MapSpace.to_scene(point) + Vector3.UP * height)
+
+
+static func _material_of(paving: int) -> ShaderMaterial:
+	if not _materials.has(paving):
+		_materials[paving] = MATERIAL.duplicate()
+		_materials[paving].set_shader_parameter(&"paving", paving)
+	return _materials[paving]

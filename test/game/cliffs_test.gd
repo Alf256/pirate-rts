@@ -22,7 +22,7 @@ func test_rock_faces_stand_on_steep_shores_and_look_at_the_sea() -> void:
 	assert_int(count).is_greater(5)
 
 
-func test_colonists_never_cut_a_cliff() -> void:
+func test_colonists_never_cut_a_cliff_but_a_road_does() -> void:
 	var forest: Forest = CaribbeanMap.create().forest()
 	Vegetation.load_models()
 	var count: int = 0
@@ -34,6 +34,9 @@ func test_colonists_never_cut_a_cliff() -> void:
 		var before: int = _panels_of(vegetation)
 		vegetation.clear(grove.area.get_center(), grove.area.size.length())
 		assert_int(_panels_of(vegetation)).is_equal(before)
+		# Mais une route ou un bâtiment s'y ouvre un passage.
+		vegetation.break_cliffs(grove.area.get_center(), grove.area.size.length())
+		assert_int(_panels_of(vegetation)).is_equal(0)
 		count += before
 		if count > 5:
 			break
