@@ -73,14 +73,14 @@ def merchant(d, camp):
     d.officer(camp['coat'], has_epaulettes=False, boots=(0.20, 0.15, 0.12))
     d.wear(HANDS_PART, change=warm)
     d.wear(HEAD, change=with_scarf(LINEN))
-    d.tricorne(0.215)
+    d.tricorne(0.215, cockade=(LINEN, camp['cap']))
 
 
 def guard(d, camp):
     d.wear(JACKET, change=dyed(camp['coat'], 0.8))
     body(d, LINEN, LINEN, True)
     d.wear(WEBBING)
-    d.tricorne(0.215)
+    d.tricorne(0.215, cockade=(LINEN, camp['cap']))
 
 
 def fisher(d, camp):

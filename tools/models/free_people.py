@@ -518,6 +518,8 @@ JACKET, TROUSERS, SHOES, HANDS_PART, HEAD, WEBBING, BUTTONS = (
 HEIGHTS = ([0, 0.317, 0.562, 0.812, 0.846, 1], [0, 0.265, 0.505, 0.777, 0.814, 1])
 FACES = {JACKET: 1300, TROUSERS: 800, SHOES: 360, HANDS_PART: 800, HEAD: 1300, WEBBING: 700}
 GOLD = (0.86, 0.66, 0.25)
+# Part des triangles qu'il faut laisser au grand habit : ses mille petits galons en prennent beaucoup.
+COAT_DETAIL = 0.8
 WAIST = 0.6
 
 
@@ -766,7 +768,7 @@ class Dresser:
             layer.data.foreach_set('value', is_boot.astype('float32'))
             if boots:
                 self.split_boots(part, boots if name == 'Object_5' else None)
-            self.lighten(part, faces_of[name])
+            self.lighten(part, faces_of[name] * max(COAT_DETAIL / self.detail, 1))
             is_boot = recalled(part, 'boot') > 0.5
             part.data.attributes.remove(part.data.attributes['boot'])
             if name == 'Object_6':
