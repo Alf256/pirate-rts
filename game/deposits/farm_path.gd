@@ -7,8 +7,9 @@ extends RefCounted
 const CELL: float = 0.25
 ## Autour de l'exploitation et de sa maison.
 const MARGIN: float = 9.0
-## Une case occupée cède sa place à la première libre, à tant de cases au plus.
-const NUDGE: int = 4
+## Une case occupée ou enfermée cède sa place à la plus proche d'où l'on passe, à tant de cases
+## au plus.
+const NUDGE: int = 5
 
 var _grid := AStarGrid2D.new()
 var _doors: Array[Vector2i] = []
@@ -33,12 +34,18 @@ static func across(pieces: Dictionary[PackedScene, Transform3D], spots: Array[Ve
 
 ## Points de la carte, de `from` à la porte la plus proche, ou rien.
 func from(place: Vector2) -> PackedVector2Array:
-	var start: Vector2i = _free_near(_cell_of(place))
 	var best: Array[Vector2i] = []
-	for door: Vector2i in _doors:
-		var way: Array[Vector2i] = _grid.get_id_path(start, _free_near(door))
-		if not way.is_empty() and (best.is_empty() or way.size() < best.size()):
-			best = way
+	for start: Vector2i in _free_near(_cell_of(place)):
+		for door: Vector2i in _doors:
+			for step: Vector2i in _free_near(door):
+				var way: Array[Vector2i] = _grid.get_id_path(start, step)
+				if way.is_empty():
+					continue
+				if best.is_empty() or way.size() < best.size():
+					best = way
+				break
+		if not best.is_empty():
+			break
 	if best.is_empty():
 		return []
 	var points: PackedVector2Array = [place]
@@ -81,14 +88,18 @@ static func _cell_of(place: Vector2) -> Vector2i:
 	return Vector2i((place / CELL).round())
 
 
-func _free_near(cell: Vector2i) -> Vector2i:
+## De la plus proche à la plus lointaine.
+func _free_near(cell: Vector2i) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
 	for reach: int in NUDGE + 1:
 		for y: int in range(-reach, reach + 1):
 			for x: int in range(-reach, reach + 1):
 				var other: Vector2i = cell + Vector2i(x, y)
-				if _grid.is_in_boundsv(other) and not _grid.is_point_solid(other):
-					return other
-	return cell
+				if maxi(absi(x), absi(y)) < reach or not _grid.is_in_boundsv(other):
+					continue
+				if not _grid.is_point_solid(other):
+					found.append(other)
+	return found
 
 
 func _is_straight(one: Vector2i, other: Vector2i) -> bool:

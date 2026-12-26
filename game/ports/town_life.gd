@@ -257,6 +257,7 @@ func _departure(walker: Walker) -> float:
 ## Vrai s'il est en route ou chez lui. La nuit, il finit d'abord son trajet.
 func _head_home(walker: Walker, delta: float) -> bool:
 	if walker.trip == null:
+		walker.figure.visible = not _goes_home or DayLight.lamps < DARK
 		return false
 	var lap: float = 2.0 * (walker.length / PACE * _scale + REST)
 	var since: float = fposmod(walker.clock - _departure(walker), lap)

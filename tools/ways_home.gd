@@ -91,7 +91,12 @@ func run() -> void:
 	for sizes: Array in [FarmhouseModels.CROPS, FarmhouseModels.FORGE, FarmhouseModels.FURS]:
 		for scene: PackedScene in sizes:
 			_add_plan(scene, ModelScale.BUILDING)
-	for scene: PackedScene in DepositNode.OPENED_MODELS.values() + DepositNode.FENCES.values():
+	for goods: int in DepositNode.OPENED_MODELS:
+		var is_rooted: bool = goods in Forest.FIELDS
+		_add_plan(
+			DepositNode.OPENED_MODELS[goods], ModelScale.DEPOSIT, 0.0 if is_rooted else DepositNode.SINK
+		)
+	for scene: PackedScene in DepositNode.FENCES.values():
 		_add_plan(scene, ModelScale.DEPOSIT)
 	_add_plan(DepositNode.ROCK_FENCE, 1.0)
 	_write()
@@ -390,8 +395,9 @@ func _is_straight(place: Place, points: Array[Vector3], from: int, to: int) -> b
 	return true
 
 
-## Plan au sol, en unités de carte : ce qu'un ouvrier contourne, et les portes.
-func _add_plan(scene: PackedScene, scale: float) -> void:
+## Plan au sol, en unités de carte : ce qu'un ouvrier contourne, et les portes. `ground` : le
+## sol de l'île dans ce modèle, qui peut être enfoncé.
+func _add_plan(scene: PackedScene, scale: float, ground: float = 0.0) -> void:
 	if _plans.has(_name_of(scene)):
 		return
 	var place: Place = _place([scene], scale)
@@ -409,6 +415,7 @@ func _add_plan(scene: PackedScene, scale: float) -> void:
 		var line: String = ""
 		for column: int in range(first.x, last.x + 1):
 			var spot := Vector3(column, 0.0, row) * FarmPath.CELL / scale
+			spot.y = ground
 			line += "." if _is_cell_free(place, spot) else "#"
 		rows.append(line.rstrip("."))
 	_girth = GIRTHS[0]
@@ -429,7 +436,7 @@ func _add_plan(scene: PackedScene, scale: float) -> void:
 ## Toute la case, pour ne manquer ni un piquet ni un poteau.
 func _is_cell_free(place: Place, spot: Vector3) -> bool:
 	for index: int in 9:
-		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL / 3.0 / place.scale
+		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL * 0.45 / place.scale
 		if not _is_free(place, spot + shift):
 			return false
 	return true
