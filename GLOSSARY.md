@@ -32,7 +32,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
 | Unité spéciale | `SoldiersWeapon.is_special` | Canonniers (`CANNON`), piquiers (`PIKE`) ou artificiers (`POWDER_BARREL`) : leur arme les définit et ne change pas |
 | Baril de poudre | `PowderBarrel` | Posé par des artificiers contre un bâtiment ; il explose, ou un défenseur l'éteint (`snuffed`) |
-| Caserne | `Barracks` | Bâtiment où l'on recrute, arme et complète les soldats : hôtel des mousquetaires (`MUSKETEERS_HALL`), presidio (`PRESIDIO`) ou repaire (`HIDEOUT`), selon le camp |
+| Caserne | `Barracks` | Bâtiment où l'on recrute, arme et complète les soldats : hôtel des mousquetaires (`MUSKETEERS_HALL`), presidio (`PRESIDIO`) ou taverne (`TAVERN`), selon le camp |
 | Arme | `SoldiersWeapon`, `WeaponSystem` | Ce que porte une unité de soldats, deux au choix par camp : mousquet ou grenades, arquebuse ou épée, long fusil ou sabre. Elle en change (`equip`) gratuitement près d'une caserne |
 | Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |
 | Combat terrestre | `LandCombatSystem` | Tirs des soldats sur des soldats, des colons ou un navire près du rivage |
@@ -50,7 +50,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), comptoir commercial (`TRADING_POST`) ou caserne, ajouté à un port par ses colons |
-| Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, taverne (`TAVERN`) et phare des naufrageurs (`WRECKERS_LIGHT`) pirates |
+| Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, phare des naufrageurs (`WRECKERS_LIGHT`) pirate |
 | Valeur de l'or | `gold_worth` | Ressources manquantes que remplace 1 or dans un prix, grâce à l'hôtel des monnaies |
 | Prix versé | `Cost.settled` | Ce que des ports donnent vraiment pour un prix, l'or remplaçant ce qui manque |
 | Changer un module | `ShipModule.swaps` | Remplacer un module déjà posé par l'autre choix du même niveau, dans un arsenal royal |

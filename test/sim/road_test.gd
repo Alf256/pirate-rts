@@ -38,7 +38,7 @@ func test_a_road_goes_from_the_port_to_each_building_that_uses_goods() -> void:
 	)
 	assert_array(served).contains_exactly_in_any_order([
 		Building.SHIPYARD, Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL,
-		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.HIDEOUT,
+		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN,
 	])
 	assert_int(_seen(PIRATE_ID).roads.size()).is_equal(served.size())
 	assert_float(_road()[0].length()).is_less(_balance.port_radius)

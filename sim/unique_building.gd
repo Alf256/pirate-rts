@@ -3,8 +3,7 @@ extends RefCounted
 ## Effet des bâtiments que chaque camp est seul à construire. Il dépend de leur niveau et
 ## profite à qui tient le port, même s'il l'a pris.
 ## Maison des fourrures : chaque fourrure exportée rapporte plus. Mission : les colons de son port
-## récoltent l'or plus vite. Taverne : un navire réparé dans son port repart avec un
-## équipage reposé, qui aborde plus vite jusqu'à sa prochaine prise.
+## récoltent l'or plus vite.
 ## Arsenal royal : un module coûte moins cher et peut se changer. Hôtel des monnaies : de
 ## l'or remplace ce qui manque dans un prix. Phare des naufrageurs : il voit les navires au
 ## loin et ralentit ceux des ennemis.
@@ -28,7 +27,8 @@ static func harvest_speed(balance: Balance, port: Port, goods: int) -> float:
 	return balance.mission_gold_speed[level - 1] if goods == Goods.GOLD and level > 0 else 0.0
 
 
-## À la fin d'une réparation dans ce port.
+## À la fin d'une réparation dans ce port. Seule la taverne, caserne des pirates, repose un
+## équipage : il aborde plus vite jusqu'à sa prochaine prise.
 static func rest_crew(ship: Ship, port: Port) -> void:
 	ship.crew_rest = maxi(ship.crew_rest, port.building_level(Building.TAVERN))
 
