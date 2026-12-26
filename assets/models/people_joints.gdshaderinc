@@ -1,5 +1,5 @@
 #include "res://game/storms/wind.gdshaderinc"
-// Commun aux colons, aux marins et aux soldats : articulations et abri dans la tempête.
+// Commun aux ouvriers, aux marins et aux soldats : articulations et abri dans la tempête.
 
 const float HEIGHT = 2.9;
 const float HIP = 0.45 * HEIGHT;

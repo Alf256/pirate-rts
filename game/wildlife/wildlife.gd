@@ -83,9 +83,9 @@ func show_view(view: PlayerView) -> void:
 
 ## À appeler après `MapDisplay.show_event`, qui tient la liste des arbres abattus.
 func show_event(event: MatchEvent) -> void:
-	if event.type == WoodcuttingSystem.FELLED:
+	if event.type == Woodcutting.FELLED:
 		for flock: Parrots in _parrots:
-			flock.lose_trees(event.data[WoodcuttingSystem.TREES], Parrots.now())
+			flock.lose_trees(event.data[Woodcutting.TREES], Parrots.now())
 
 
 func _settle_parrots(map: SeaMap, ground: Callable, felled: Dictionary[int, bool]) -> void:

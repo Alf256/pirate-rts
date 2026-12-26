@@ -1,7 +1,6 @@
 class_name Goods
 extends RefCounted
-## Les dix ressources. Sans consigne, les colons d'un port récoltent la première
-## de cette liste qu'ils ont à portée : ce qui s'exporte passe avant, puis le bois.
+## Les dix ressources, celles qui s'exportent d'abord.
 
 enum { GOLD, SPICES, FURS, RUM, WOOD, FOOD, STONE, CLOTH, GUNPOWDER, WHALE_OIL }
 

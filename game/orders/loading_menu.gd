@@ -93,8 +93,6 @@ static func takes_wood(view: PlayerView, ship_ids: Array[int]) -> bool:
 func _describe(port: Port, goods: int) -> String:
 	if port.stock_of(goods) > 0:
 		return "%d en stock" % port.stock_of(goods)
-	if goods == Goods.WOOD and not _view.settlers_of(port.id).is_empty():
-		return "attendre la prochaine"
 	if _view.farm_cart_for(port, goods) != null:
 		return "attendre la charrette"
 	return "aucune exploitation"

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Chaque île a une plaine où deux groupes de 50 soldats tiennent face à face.
 
-## Un groupe : 10 de front sur 5 rangs, un soldat ayant la taille d'un colon.
+## Un groupe : 10 de front sur 5 rangs, un soldat ayant la taille d'un fermier.
 const FRONT: int = 10
 const RANKS: int = 5
 const SOLDIER_SPACING: float = 1.25
@@ -62,14 +62,14 @@ func test_plains_are_flat() -> void:
 			assert_float(_display.ground_height(point)).is_equal_approx(level, SLOPE)
 
 
-## Alf : pas de grand espace vide, les colons coupent les arbres pour bâtir.
+## Alf : pas de grand espace vide, on coupe les arbres pour bâtir.
 func test_trees_cover_the_plains_until_someone_cuts_them() -> void:
 	for plain: Plain in _map.plains:
 		assert_int(_trees_within(plain.position, plain.radius).size()).is_greater(20)
 	var cleared: Plain = _map.plains[0]
 	var trees: PackedInt32Array = _map.forest().near(cleared.position, 5.0)
 	_display.show_event(MatchEvent.create(
-		WoodcuttingSystem.FELLED, {WoodcuttingSystem.TREES: trees}
+		Woodcutting.FELLED, {Woodcutting.TREES: trees}
 	))
 	assert_array(_trees_within(cleared.position, 5.0)).is_empty()
 	assert_array(_trees_within(cleared.position, cleared.radius)).is_not_empty()

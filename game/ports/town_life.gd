@@ -3,9 +3,9 @@ extends Node3D
 ## Vie d'un port et de ses bâtiments : fumée des cheminées, habitants et figurants, posés sur
 ## les repères de chaque modèle (`tools/models`) : `stand_<rôle>` reste à sa place, `night_<rôle>`
 ## ne sort que la nuit et `walk_<rôle>_<chemin>` va et vient. C'est un décor : on ne sélectionne
-## pas ces gens, et ils ne comptent pas parmi les colons.
+## pas ces gens.
 
-## Gestes des figurants, dans l'ordre de `people.gdshader`, après ceux des colons.
+## Gestes des figurants, dans l'ordre de `people.gdshader`, après ceux des ouvriers.
 enum Task {
 	SAW = 6, POUND, WEAVE, STIR, STACK, COUNT, ROLL, SWEEP, TOAST, FIDDLE, DANCE, PRAY,
 }
@@ -81,7 +81,7 @@ const BLADES_PACE: float = 7.0
 const BLADES_REACH: float = 0.17
 
 var _time: float = 0.0
-## Échelle du modèle : ses habitants gardent la taille des colons.
+## Échelle du modèle : ses habitants gardent leur taille.
 var _scale: float = 1.0
 var _walkers: Array[Walker] = []
 var _standers: Array[Stander] = []
@@ -265,7 +265,7 @@ func _add_figure(source: Node) -> MeshInstance3D:
 	var role: StringName = source.name
 	var figure: MeshInstance3D = source.duplicate()
 	var is_recruit: bool = RECRUITS.has(role)
-	figure.scale = Vector3.ONE * (ModelScale.SOLDIER if is_recruit else ModelScale.SETTLER) / _scale
+	figure.scale = Vector3.ONE * (ModelScale.SOLDIER if is_recruit else ModelScale.TOWNSFOLK) / _scale
 	add_child(figure, true)
 	if is_recruit:
 		figure.set_instance_shader_parameter(&"stance", STANCES[RECRUITS[role]])
