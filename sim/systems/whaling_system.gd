@@ -1,7 +1,7 @@
 class_name WhalingSystem
 extends GameSystem
-## Les baleines et leur chasse. Elles naissent au large, à une place qui ne dépend
-## d'aucun navire. Un baleinier envoyé sur l'une d'elles la suit et la harponne dès
+## Les baleines et leur chasse. Elles naissent au large, en bancs, à une place qui ne
+## dépend d'aucun navire. Un baleinier envoyé sur l'une d'elles la suit et la harponne dès
 ## qu'il est à portée. Elle ne réagit qu'à ses harpons, et une baleine harponnée n'est
 ## montrée qu'à ceux qui voient son chasseur : elle ne trahit donc jamais un navire.
 
@@ -14,6 +14,8 @@ const ESCAPED: StringName = &"whale_escaped"
 const MAX_TRIES: int = 200
 ## Une baleine regarde la mer à cette distance devant elle, pour éviter les côtes.
 const LOOK_AHEAD: float = 30.0
+## Un banc de cachalots avance par pas de cette durée : chercher la côte coûte cher.
+const DRIFT_STEP: float = 1.0
 
 var _last_id: int = 0
 
@@ -57,7 +59,10 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 
 
 func tick(state: Match, delta: float) -> void:
-	_populate(state, delta)
+	if state.map.has_weather:
+		_populate(state, delta)
+		_drift(state, delta)
+	_bring_back(state, delta)
 	for ship: Ship in state.ships.values():
 		if ship.hunt_target_id != 0:
 			_chase(state, ship)
@@ -69,52 +74,176 @@ func tick(state: Match, delta: float) -> void:
 			_swim(state, whale, delta)
 
 
-## Pose une baleine en surface.
-func add_whale(state: Match, place: Vector2) -> Whale:
-	var whale := Whale.new()
-	_last_id -= 1
-	whale.id = _last_id
-	whale.position = place
-	whale.home = place
+## Pose un banc en surface.
+func add_pod(state: Match, place: Vector2, breed: int, count: int) -> WhalePod:
+	var pod := WhalePod.new()
+	pod.breed = breed
+	pod.home = place
+	state.pods.append(pod)
+	for _index: int in count:
+		var whale := Whale.new()
+		_last_id -= 1
+		whale.id = _last_id
+		whale.breed = breed
+		whale.phase_left = _surface_time(state.balance)
+		_join(state, whale, pod)
+	return pod
+
+
+static func members(state: Match, pod: WhalePod) -> Array[Whale]:
+	var found: Array[Whale] = []
+	for whale: Whale in state.whales.values():
+		if whale.pod == pod:
+			found.append(whale)
+	return found
+
+
+## Elle prend la première place libre autour du milieu du banc. Toutes nagent de concert :
+## même cap, chacune à sa place, donc elles ne se croisent pas.
+func _join(state: Match, whale: Whale, pod: WhalePod) -> void:
+	var taken: Array[Whale] = members(state, pod)
+	for index: int in state.balance.whale_pod_max:
+		whale.slot = (
+			Vector2.from_angle(TAU * index / state.balance.whale_pod_max)
+			* state.balance.whale_slot_distance
+		)
+		if taken.all(func(other: Whale) -> bool: return other.slot != whale.slot):
+			break
+	whale.pod = pod
+	whale.home = pod.home + whale.slot
+	whale.position = whale.home
 	whale.heading = randf() * TAU
-	whale.phase_left = _surface_time(state.balance)
+	for other: Whale in taken:
+		var beside: Vector2 = other.position - other.slot + whale.slot
+		if other.hunter_id == 0 and state.navigation.is_navigable(beside):
+			whale.position = beside
+			whale.heading = other.heading
+			break
 	state.whales[whale.id] = whale
-	return whale
 
 
-## Une prise fait naître une autre baleine plus tard. Celles qui n'ont pas trouvé de
-## place réessaient au pas suivant.
+## Un banc vide disparaît, et un autre naît plus tard. Ceux qui n'ont pas trouvé de place
+## réessaient au pas suivant.
 func _populate(state: Match, delta: float) -> void:
-	for index: int in range(state.whales_due.size() - 1, -1, -1):
-		state.whales_due[index] -= delta
-	if not state.map.has_weather:
-		return
-	if state.whales.is_empty() and state.whales_due.is_empty():
-		state.whales_due.resize(state.balance.whale_count)
-	for index: int in range(state.whales_due.size() - 1, -1, -1):
-		if state.whales_due[index] <= 0.0:
+	var balance: Balance = state.balance
+	state.pods.assign(state.pods.filter(func(pod: WhalePod) -> bool:
+		return not members(state, pod).is_empty()
+	))
+	for index: int in state.pods_due.size():
+		state.pods_due[index] -= delta
+	while state.pods.size() + state.pods_due.size() < balance.whale_pods:
+		state.pods_due.append(0.0 if _last_id == 0 else balance.whale_return_time)
+	for index: int in range(state.pods_due.size() - 1, -1, -1):
+		if state.pods_due[index] <= 0.0:
 			var place: Variant = _open_sea_place(state)
 			if place != null:
-				state.whales_due.remove_at(index)
-				add_whale(state, place as Vector2)
+				state.pods_due.remove_at(index)
+				add_pod(
+					state, place as Vector2, _rarest_breed(state),
+					randi_range(balance.whale_pod_min, balance.whale_pod_max)
+				)
 
 
-func _open_sea_place(state: Match) -> Variant:
-	var balance: Balance = state.balance
-	var area: Rect2 = state.map.bounds.grow(-balance.whale_edge_margin)
+## Celle qui a le moins de bancs : les trois races vivent toujours sur la carte.
+func _rarest_breed(state: Match) -> int:
+	var breeds: Array[int] = WhaleBreed.ALL.duplicate()
+	breeds.shuffle()
+	var rarest: int = breeds[0]
+	for breed: int in breeds:
+		if _pods_of(state, breed).size() < _pods_of(state, rarest).size():
+			rarest = breed
+	return rarest
+
+
+func _pods_of(state: Match, breed: int) -> Array[WhalePod]:
+	return state.pods.filter(func(pod: WhalePod) -> bool: return pod.breed == breed)
+
+
+## Les cachalots vont vers la tempête la plus proche. Tous les joueurs la voient : leur
+## trajet ne leur apprend rien.
+func _drift(state: Match, delta: float) -> void:
+	for pod: WhalePod in state.pods:
+		pod.drift_wait -= delta
+		if pod.breed != WhaleBreed.SPERM or pod.drift_wait > 0.0:
+			continue
+		pod.drift_wait = DRIFT_STEP
+		var storm: Storm = _nearest_storm(state, pod.home)
+		if storm == null or (
+			storm.position.distance_to(pod.home) <= state.balance.pod_storm_distance
+		):
+			continue
+		var toward: float = pod.home.angle_to_point(storm.position)
+		for turn: float in [0.0, PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
+			var next: Vector2 = pod.home + (
+				Vector2.from_angle(toward + turn) * state.balance.pod_drift_speed * DRIFT_STEP
+			)
+			if _is_open_sea(state, next):
+				pod.home = next
+				break
+		for whale: Whale in members(state, pod):
+			whale.home = pod.home + whale.slot
+
+
+func _nearest_storm(state: Match, place: Vector2) -> Storm:
+	var nearest: Storm = null
+	for storm: Storm in state.storms.values():
+		if nearest == null or (
+			storm.position.distance_to(place) < nearest.position.distance_to(place)
+		):
+			nearest = storm
+	return nearest
+
+
+## Une baleine qui a fui remonte loin de là, dans un banc de sa race qui a de la place,
+## ou seule.
+func _bring_back(state: Match, delta: float) -> void:
+	for whale: Whale in state.whales_away.duplicate():
+		whale.away_left -= delta
+		if whale.away_left > 0.0:
+			continue
+		var fled_from: Vector2 = whale.position
+		var pods: Array[WhalePod] = _pods_of(state, whale.breed).filter(func(pod: WhalePod) -> bool:
+			return (
+				pod.home.distance_to(fled_from) >= state.balance.whale_away_distance
+				and members(state, pod).size() < state.balance.whale_pod_max
+			)
+		)
+		if pods.is_empty():
+			var place: Variant = _open_sea_place(state, fled_from, state.balance.whale_away_distance)
+			if place == null:
+				continue
+			pods.append(add_pod(state, place as Vector2, whale.breed, 0))
+		state.whales_away.erase(whale)
+		whale.is_under = true
+		whale.phase_left = _dive_time(state.balance)
+		_join(state, whale, pods.pick_random() as WhalePod)
+
+
+## `far_from` : la place est au moins à `distance` de ce point.
+func _open_sea_place(
+	state: Match, far_from: Vector2 = Vector2.ZERO, distance: float = 0.0
+) -> Variant:
+	var area: Rect2 = state.map.bounds.grow(-state.balance.whale_edge_margin)
 	for _try: int in MAX_TRIES:
 		var place: Vector2 = area.position + area.size * Vector2(randf(), randf())
-		if state.whales.values().any(func(other: Whale) -> bool:
-			return other.position.distance_to(place) < balance.whale_spacing
+		if place.distance_to(far_from) < distance or state.pods.any(func(pod: WhalePod) -> bool:
+			return pod.home.distance_to(place) < state.balance.whale_spacing
 		):
 			continue
-		if state.map.is_land(place):
-			continue
-		if state.map.islands.is_empty() or (
-			state.map.closest_coast_point(place).distance_to(place) >= balance.whale_coast_distance
-		):
+		if _is_open_sea(state, place):
 			return place
 	return null
+
+
+func _is_open_sea(state: Match, place: Vector2) -> bool:
+	var balance: Balance = state.balance
+	if not state.map.bounds.grow(-balance.whale_edge_margin).has_point(place):
+		return false
+	if state.map.is_land(place):
+		return false
+	return state.map.islands.is_empty() or (
+		state.map.closest_coast_point(place).distance_to(place) >= balance.whale_coast_distance
+	)
 
 
 func _chase(state: Match, ship: Ship) -> void:
@@ -153,6 +282,7 @@ func _harpoon(state: Match, whale: Whale, delta: float) -> void:
 		_catch(state, whale, hunter)
 
 
+## Elle plonge, disparaît de la carte et en sort plus méfiante.
 func _let_go(state: Match, whale: Whale, player_id: int) -> void:
 	for ship: Ship in state.ships.values():
 		if ship.hunt_target_id == whale.id:
@@ -161,24 +291,29 @@ func _let_go(state: Match, whale: Whale, player_id: int) -> void:
 	whale.hunter_id = 0
 	whale.progress = 0.0
 	whale.time_loose = 0.0
-	whale.home = whale.position
-	whale.is_under = true
-	whale.phase_left = _dive_time(state.balance)
+	whale.pod = null
+	whale.escapes += 1
+	whale.level = state.balance.whale_level(whale.escapes)
+	whale.away_left = state.balance.whale_away_time
+	state.whales.erase(whale.id)
+	state.whales_away.append(whale)
 	if player_id != 0:
 		state.emit_event(MatchEvent.create(ESCAPED), [player_id])
 
 
 ## Ce qui ne tient pas dans la cale est perdu.
 func _catch(state: Match, whale: Whale, hunter: Ship) -> void:
-	var count: int = 0
-	while count < state.balance.whale_oil and hunter.has_room(state.balance):
-		hunter.hold.append(Goods.WHALE_OIL)
-		count += 1
+	var taken: Array[int] = []
+	for goods: int in state.balance.whale_goods(whale):
+		if hunter.has_room(state.balance):
+			hunter.hold.append(goods)
+			taken.append(goods)
 	state.whales.erase(whale.id)
-	state.whales_due.append(state.balance.whale_return_time)
 	hunter.hunt_target_id = 0
 	hunter.has_destination = false
-	state.emit_event(MatchEvent.create(CAUGHT, {"count": count}), [hunter.owner_id])
+	state.emit_event(MatchEvent.create(CAUGHT, {
+		"breed": whale.breed, "oil": taken.count(Goods.WHALE_OIL), "food": taken.count(Goods.FOOD),
+	}), [hunter.owner_id])
 	QuestSystem.advance(state, hunter.owner_id, QuestKind.Goal.WHALE)
 
 

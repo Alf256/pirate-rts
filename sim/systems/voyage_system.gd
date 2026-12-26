@@ -43,7 +43,7 @@ func tick(state: Match, delta: float) -> void:
 
 
 func _can_leave(state: Match, ship: Ship) -> bool:
-	if ship.is_trader or not ship.has_cargo:
+	if ship.is_trader or not ship.hold.any(Goods.EXPORTED.has):
 		return false
 	return (
 		Faction.is_merchant(state.players[ship.owner_id].faction)
@@ -55,16 +55,17 @@ static func is_at_europe_edge(state: Match, ship: Ship) -> bool:
 	return ship.position.x >= state.map.europe_edge_x() - state.balance.europe_edge_width
 
 
+## L'Europe n'achète pas la nourriture d'un baleinier : elle reste à bord.
 func _leave(state: Match, ship: Ship) -> void:
 	var points: int = 0
-	for goods: int in ship.hold:
+	for goods: int in ship.hold.filter(Goods.EXPORTED.has):
 		points += UniqueBuilding.export_points(state, ship.owner_id, goods)
 		ship.gain_experience(state.balance)
 	state.add_score(ship.owner_id, points)
 	state.emit_event(MatchEvent.create(
 		EXPORTED, {"position": ship.position, "points": points}
 	), [ship.owner_id])
-	ship.cargo = Goods.NONE
+	ship.hold.assign(ship.hold.filter(func(goods: int) -> bool: return goods not in Goods.EXPORTED))
 	ship.cancel_orders()
 	ship.stop_charging()
 	ship.route.clear()

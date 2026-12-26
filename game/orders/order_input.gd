@@ -150,12 +150,12 @@ func _loading_port_at(point: Vector2) -> int:
 	return 0
 
 
-## Port du joueur sous le pointeur où la sélection peut laisser son huile, ou 0. Un autre
+## Port du joueur sous le pointeur où la sélection peut laisser sa pêche, ou 0. Un autre
 ## navire marchand qui en porte l'emmène en Europe : il ne la rend pas au port.
 func _oil_port_at(point: Vector2) -> int:
 	var has_oil: bool = _selected_ids.any(func(id: int) -> bool:
 		var ship: Ship = _view.ships.get(id)
-		return ship != null and Goods.WHALE_OIL in ship.hold and (
+		return ship != null and not OilUnloadingSystem.catch_aboard(ship).is_empty() and (
 			_is_pirate() or ship.ship_class == ShipClass.WHALER
 		)
 	)
