@@ -22,7 +22,11 @@ void fragment() {
 	vec3 sharp = screen_color(SCREEN_UV, 0.0);
 	// De près, les touches s'effacent et laissent la place aux vraies vagues.
 	float far = smoothstep(0.03, 0.17, pixel);
-	vec3 color = mix(sharp, dab(SCREEN_UV, texel, vec2(1.0, 0.0), mix(2.0, 6.0, far)), mix(0.3, 0.65, far));
+	float alone;
+	vec3 touch = dab(
+		SCREEN_UV, texel, vec2(1.0, 0.0), mix(2.0, 6.0, far), -view.z, pixel, INV_PROJECTION_MATRIX, alone
+	);
+	vec3 color = mix(sharp, touch, mix(0.3, 0.65, far));
 	// Les touches dérivent d'un bloc : la houle passe dessous sans les tordre.
 	world.xz += vec2(0.5, -0.3) * TIME * 0.4;
 	vec3 stroke = stroke_at(world, pixel, -1.0) * far;

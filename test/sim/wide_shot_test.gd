@@ -33,6 +33,18 @@ func test_it_hits_every_enemy_over_the_whole_side_and_nobody_on_the_other() -> v
 		assert_float(_hull(simulation, PIRATE_ID)).is_equal(_balance.max_hull)
 
 
+## Un baleinier ne couvre que 90 degrés, au milieu de chaque flanc.
+func test_a_whaler_only_hits_abeam() -> void:
+	_nobody_defends_itself()
+	for degrees: float in [-10.0, -40.0, -50.0, -90.0, -130.0, -140.0, 40.0, 50.0, 90.0, 140.0]:
+		var place: Vector2 = Vector2.from_angle(deg_to_rad(degrees)) * _near
+		var simulation: Simulation = _simulation([Vector2.ZERO, place])
+		(simulation._state.ships.values()[0] as Ship).ship_class = ShipClass.WHALER
+		assert_str(_fire(simulation, place)).is_empty()
+		var is_abeam: bool = absf(absf(degrees) - 90.0) < 45.0
+		assert_bool(_hull(simulation, PIRATE_ID) < _balance.max_hull).is_equal(is_abeam)
+
+
 func test_it_does_not_reach_further_than_its_range() -> void:
 	_nobody_defends_itself()
 	var simulation: Simulation = _simulation(

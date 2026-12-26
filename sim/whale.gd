@@ -34,6 +34,8 @@ var pod: WhalePod
 var slot: Vector2
 ## Lâchers de baleinières auxquels elle a échappé.
 var escapes: int = 0
+## Avant de pouvoir heurter un autre navire, en secondes.
+var ram_wait: float = 0.0
 ## Avant de reparaître au large, en secondes, une fois qu'elle a fui.
 var away_left: float = 0.0
 

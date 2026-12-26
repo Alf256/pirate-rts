@@ -176,6 +176,74 @@ func test_the_button_tells_the_chance_or_why_not() -> void:
 	assert_bool(button.visible).is_false()
 
 
+func test_a_caught_whale_moves_alongside_then_sinks() -> void:
+	var fleet: FleetDisplay = auto_free(FleetDisplay.new())
+	add_child(fleet)
+	var display: WhaleDisplay = _create_display()
+	_whale.hunter_id = _ship.id
+	display.show_view(_simulation.view_for(1))
+	_play(display, 5.0)
+	_ship.flensing = Flensing.create(_state.balance, _whale, _ship)
+	_state.whales.clear()
+	display.show_view(_simulation.view_for(1))
+	_play(display, 0.1)
+	assert_object(display.node_for(_whale.id)).is_null()
+	fleet.show_view(_simulation.view_for(1))
+	var node: ShipNode = fleet.node_for(_ship.id)
+	assert_int(node.carcass().breed).is_equal(_whale.breed)
+	_ship.flensing.elapsed = _ship.flensing.time / 2.0
+	fleet.show_view(_simulation.view_for(1))
+	assert_float(node.carcass()._left).is_equal_approx(0.5, 0.01)
+	_ship.flensing = null
+	fleet.show_view(_simulation.view_for(1))
+	node.carcass().advance(Carcass.SINK_TIME + 0.1)
+	fleet.show_view(_simulation.view_for(1))
+	assert_object(node.carcass()).is_null()
+
+
+func test_the_button_cuts_the_ropes_while_flensing() -> void:
+	var panel: ShipPanel = auto_free(
+		(load("res://game/ships/ship_panel.tscn") as PackedScene).instantiate()
+	)
+	add_child(panel)
+	var orders: Array[Order] = []
+	panel.order_given.connect(func(order: Order) -> void: orders.append(order))
+	_ship.flensing = Flensing.create(_state.balance, _whale, _ship)
+	_ship.flensing.elapsed = 4.0
+	panel.set_selected([_ship.id])
+	panel.show_view(_simulation.view_for(1))
+	var button: ActionButton = panel.get_node("%Whaleboats")
+	assert_bool(button.disabled).is_false()
+	assert_str((button.get_node("Content/Note") as Label).text).is_equal("encore 8 s")
+	button.pressed.emit()
+	assert_str(orders[0].type).is_equal(FlensingSystem.CUT)
+
+
+func test_a_whaler_picks_an_upgrade_from_its_panel() -> void:
+	var panel: ShipPanel = auto_free(
+		(load("res://game/ships/ship_panel.tscn") as PackedScene).instantiate()
+	)
+	add_child(panel)
+	var orders: Array[Order] = []
+	panel.order_given.connect(func(order: Order) -> void: orders.append(order))
+	panel.set_selected([_ship.id])
+	panel.show_view(_simulation.view_for(1))
+	var choice: WhalerUpgradeChoice = panel.get_node("%WhalerUpgradeChoice")
+	assert_bool(choice.visible).is_false()
+	_ship.gain_experience(_state.balance, 9)
+	_ship.upgrades = [WhalerUpgrade.HOLD, WhalerUpgrade.HOLD]
+	panel.show_view(_simulation.view_for(1))
+	assert_bool(choice.visible).is_true()
+	assert_str((panel.get_node("%Modules") as Label).text).contains("Grande cale ×2").contains(
+		"choisissez 1 amélioration"
+	)
+	assert_str((panel.get_node("%Level") as Label).text).contains("9/14")
+	var button: ActionButton = choice.get_child(1)
+	assert_str(button.tooltip_text).contains("Vitesse +10 %")
+	button.pressed.emit()
+	assert_str(orders[0].type).is_equal(WhalerUpgradeSystem.ORDERS[WhalerUpgrade.WINDWARD])
+
+
 ## Le bois se choisit toujours : un clic sur le port n'en prend pas de lui-même.
 func test_a_whaler_is_offered_wood_at_the_port() -> void:
 	var menu: LoadingMenu = auto_free(
@@ -204,6 +272,9 @@ func test_a_sign_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
 	_whale.level = 4
 	display.show_view(_simulation.view_for(1))
 	assert_bool(display.node_for(_whale.id).is_old).is_true()
+	assert_str(display._labels[_whale.id].text).contains("dangereuse")
+	assert_object(display._labels[_whale.id].modulate).is_equal(WhaleDisplay.DANGER_COLOR)
+	assert_bool(display._dangers[_whale.id].visible).is_true()
 	_ship.position = Vector2(220, -_state.balance.ship_vision - 20.0)
 	display.show_view(_simulation.view_for(1))
 	assert_dict(display._labels).is_empty()

@@ -38,6 +38,8 @@ func show_event(event: MatchEvent) -> void:
 				event.data["to"] as Vector2,
 				VolleyEffect.PORT_GUNS_HEIGHT
 			))
+		WhaleRamSystem.RAMMED:
+			add_child(ImpactEffect.create(event.data["position"] as Vector2, true))
 		BuildingRepairSystem.DESTROYED:
 			add_child(CollapseEffect.create(event.data["position"] as Vector2, _ground))
 		SinkingSystem.SUNK:
@@ -62,6 +64,7 @@ func show_event(event: MatchEvent) -> void:
 func _show_wide_shot(event: MatchEvent) -> void:
 	var from: Vector2 = event.data["from"]
 	var flank: Vector2 = event.data["flank"]
+	var share: float = (event.data["arc"] as float) / PI
 	for angle: float in FAN:
-		var to: Vector2 = from + flank.rotated(angle) * (event.data["range"] as float)
+		var to: Vector2 = from + flank.rotated(angle * share) * (event.data["range"] as float)
 		add_child(VolleyEffect.create_miss(from, to))
