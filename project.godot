@@ -36,6 +36,10 @@ anti_aliasing/quality/msaa_3d=2
 
 [shader_globals]
 
+sun_way={
+"type": "vec3",
+"value": Vector3(-0.714, 0.588, 0.38)
+}
 view_turn={
 "type": "vec4",
 "value": Vector4(0.70710678, -0.70710678, 0, 0)
