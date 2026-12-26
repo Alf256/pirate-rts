@@ -25,8 +25,13 @@ void fragment() {
 	// De près, le pinceau s'allège et laisse voir le sol.
 	float far = smoothstep(0.02, 0.12, pixel);
 	vec3 sharp = screen_color(SCREEN_UV, 0.0);
-	vec3 color = mix(sharp, dab(SCREEN_UV, texel, along, mix(2.4, 5.0, far)), mix(0.25, 0.85, far));
-	color += (sharp - screen_color(SCREEN_UV, 2.0)) * mix(0.55, 0.3, far);
+	float alone;
+	vec3 touch = dab(
+		SCREEN_UV, texel, along, mix(2.4, 5.0, far), -view.z, pixel, INV_PROJECTION_MATRIX, alone
+	);
+	vec3 color = mix(sharp, touch, mix(0.25, 0.85, far));
+	// Près d'un objet, ce contraste dessinerait un halo de sa couleur.
+	color += (sharp - screen_color(SCREEN_UV, 2.0)) * mix(0.55, 0.3, far) * smoothstep(0.8, 1.0, alone);
 	float green = smoothstep(0.0, 0.05, min(color.g - color.r * 1.01, color.g - color.b * 1.03));
 	color = pow(max(color, 0.0), vec3(mix(0.92, 0.8, green)));
 	// Bouquets de couleur, du doré au vert sombre.

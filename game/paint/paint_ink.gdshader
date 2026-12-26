@@ -13,10 +13,6 @@ void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
 }
 
-float distance_at(vec2 uv, mat4 inverse_projection) {
-	return -view_position(uv, texture(depth_texture, uv).r, inverse_projection).z;
-}
-
 void fragment() {
 	vec2 texel = vec2(VIEWPORT_SIZE.y / SCREEN_HEIGHT) / VIEWPORT_SIZE;
 	float depth = texture(depth_texture, SCREEN_UV).r;
