@@ -12,6 +12,7 @@ import { SCALE } from './ports.js';
 import { tower } from './towers.js';
 import { footings, layered, places, scaffold, stakes, supplies, wallTop } from './worksite_parts.js';
 import { lightTower } from './wreckers_light.js';
+import { lighthouseAt, lighthouseTower } from './lighthouse.js';
 
 /**
  * Chantiers des bâtiments : fondations, charpente, murs, toit. Chaque couche porte
@@ -214,6 +215,33 @@ function lightSite(style) {
   });
 }
 
+function lighthouseSite(style) {
+  const isSquare = style.faction === 'spanish';
+  return risingSite(style, {
+    deck: DECKS.lighthouse,
+    at: lighthouseAt,
+    size: [2.5, 2.5],
+    supply: [1.2, GROUND + 0.02, 1.2, Math.PI / 2],
+    cuts: [1.6, 3.8, 5.9],
+    draw: lighthouseTower,
+    top: (b, y) => {
+      if (isSquare) {
+        const side = y < 2.5 ? 2.3 : y < 4.6 ? 2 : 1.72;
+        wallTop(b, style.wall, side, side, y);
+        return;
+      }
+      const radius = 1.14 - y * 0.056;
+      b.cylinder('darkPlanks', [radius - 0.05, radius - 0.05, 0.05, 18], 0, y - 0.03, 0);
+      b.cylinder('shadow', [radius - 0.22, radius - 0.22, 0.05, 18], 0, y, 0);
+    },
+    frame: (b) => {
+      for (const turn of [0, Math.PI / 2]) {
+        b.at(0, 0, 0, turn, () => b.at(0, 0, 1.36, 0, () => scaffold(b, 2.5, 5.7, { hasLadder: !turn, reach: 0.5 })));
+      }
+    },
+  });
+}
+
 /** Chantiers des bâtiments uniques sans corps de logis. */
 const RISING = { wreckers_light: lightSite };
 const OTHERS = { tower: towerSite, powder_mill: magazineSite };
@@ -227,5 +255,6 @@ export const worksites = Object.fromEntries(
       () => RISING[kind]?.(STYLES[faction]) ?? hallSite(kind, STYLES[faction]),
     ]),
     ...Object.entries(OTHERS).map(([kind, draw]) => [`site_${kind}_${faction}`, () => draw(STYLES[faction])]),
+    ...(faction === 'pirate' ? [] : [[`site_lighthouse_${faction}`, () => lighthouseSite(STYLES[faction])]]),
   ]),
 );

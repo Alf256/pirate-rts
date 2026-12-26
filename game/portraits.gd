@@ -138,11 +138,10 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WRECKERS_LIGHT: {
 		Faction.PIRATE: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
 	},
-	# En attendant ses propres modèles (#247).
 	Building.LIGHTHOUSE: {
-		Faction.ENGLISH: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
-		Faction.FRENCH: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
-		Faction.SPANISH: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
+		Faction.ENGLISH: preload("res://assets/hud/actions/lighthouse_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/actions/lighthouse_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/actions/lighthouse_spanish.png"),
 		Faction.PIRATE: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
 	},
 	Building.SAWMILL: {
@@ -159,6 +158,8 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	},
 }
 
+## Lanterne du bout du quai, la même pour tous les camps.
+const HARBOUR_LIGHT: Texture2D = preload("res://assets/hud/actions/harbour_light.png")
 ## Ce que l'on bâtit sur chaque gisement, le même pour tous les camps.
 const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.FOOD: preload("res://assets/hud/actions/field.png"),

@@ -15,6 +15,9 @@ const LEFT_EDGE: String = "edge_left"
 const RIGHT_EDGE: String = "edge_right"
 ## Logis du scieur, ajouté au modèle de la scierie.
 const SAWYER: String = "Sawyer"
+## Feu de port : son modèle, et sa place au bout du quai dans le repère du port.
+const HARBOUR_LIGHT: PackedScene = preload("res://assets/models/harbour_light.glb")
+const QUAY_END: Vector3 = Vector3(7.35, 0.0, -0.35)
 const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
@@ -43,6 +46,8 @@ var _slip: ShipSlip
 var _slip_town: PackedVector2Array = []
 ## Feu de son phare, ou null.
 var _beacon: Beacon
+## Lanterne du bout du quai, ou null.
+var _harbour_light: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
 var _traveller: Traveller
 
@@ -115,12 +120,17 @@ func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = nu
 	var people: int = Building.style_of(building, _faction)
 	_lives.append(TownLife.animate(model, people, ModelScale.BUILDING))
 	LanternGlow.light(model, ModelScale.BUILDING)
-	NightLamp.hang(model)
+	# Un phare n'a que son feu : sans huile, il doit rester dans le noir.
+	if not Building.is_lighthouse(building):
+		NightLamp.hang(model)
 	if building == Building.TAVERN:
 		var roof: Vector3 = Perches.summit_of(FactionModels.building_scene(building, _faction))
 		Mascot.perch_on(model, roof, ModelScale.BUILDING, 1)
 	if Building.is_lighthouse(building):
-		_beacon = Beacon.light(model, ModelScale.BUILDING)
+		if _faction == Faction.PIRATE or building == Building.WRECKERS_LIGHT:
+			_beacon = Beacon.light(model, ModelScale.BUILDING)
+		else:
+			_beacon = Beacon.light_tower(model, ModelScale.BUILDING)
 		# Seul celui des naufrageurs ralentit les navires dans son cercle.
 		if building == Building.WRECKERS_LIGHT:
 			_beacon.show_range(_balance.wreckers_light_range[0])
@@ -158,6 +168,19 @@ func show_grand_fort() -> void:
 func show_light_out(is_out: bool) -> void:
 	if _beacon != null:
 		_beacon.show_out(is_out)
+
+
+## Le feu de port se dresse au bout du quai, et s'éteint comme un phare.
+func show_harbour_light(is_built: bool, is_out: bool) -> void:
+	if not is_built:
+		return
+	if _harbour_light == null:
+		var post: Node3D = FactionModels.create(HARBOUR_LIGHT)
+		post.name = "HarbourLight"
+		post.position = QUAY_END
+		_body.add_child(post)
+		_harbour_light = Beacon.light_quay(post, ModelScale.PORT)
+	_harbour_light.show_out(is_out)
 
 
 ## Un atelier que le joueur a arrêté n'a plus d'ouvriers.

@@ -6,6 +6,7 @@ import { countingHouse } from './counting_house.js';
 import { house, porch, STYLES } from './houses.js';
 import { landmarks } from './landmarks.js';
 import { launchWays } from './launchways.js';
+import { harbourLight, lighthouse, LIGHTHOUSE_DECK } from './lighthouse.js';
 import { atMagazine, magazine } from './magazines.js';
 import { mint } from './mint.js';
 import { GROUND, platform } from './courts.js';
@@ -81,7 +82,7 @@ export function hallOf(kind, { faction }) {
 
 /** Cours des bâtiments sans corps de logis. */
 export const DECKS = {
-  tower: [3.9, 3.9], powder_mill: [5.4, 3.9], wreckers_light: [5, 4.1],
+  tower: [3.9, 3.9], powder_mill: [5.4, 3.9], wreckers_light: [5, 4.1], lighthouse: LIGHTHOUSE_DECK,
 };
 
 /** Dessine dans le repère du corps de logis : sa porte vers la mer s'il a une cour. */
@@ -276,7 +277,24 @@ const COMPLETE = {
   ...landmarks, tavern, royal_arsenal: royalArsenal, mint, wreckers_light: wreckersLight,
 };
 
+/** Les pirates ont leur propre phare, celui des naufrageurs. */
+const LIGHTHOUSES = ['english', 'french', 'spanish'];
+
 export const buildings = {
+  harbour_light: () => {
+    const b = new Builder();
+    harbourLight(b);
+    return b.build(SCALE);
+  },
+  ...Object.fromEntries(LIGHTHOUSES.map((faction) => [
+    `building_lighthouse_${faction}`,
+    () => {
+      const [b, style] = [new Builder(), STYLES[faction]];
+      platform(b, style, ...DECKS.lighthouse);
+      lighthouse(b, style);
+      return b.build(SCALE);
+    },
+  ])),
   ...sawmillParts(SCALE),
   ...Object.fromEntries(
     Object.entries(KINDS).flatMap(([kind, draw]) => Object.keys(STYLES).map((faction) => [
