@@ -73,7 +73,7 @@ function ridges(b, [x0, x1], [z0, z1], gap, isFree = () => false) {
 }
 
 /** Gerbe de blé d'Inde mise à sécher debout. */
-function sheaf(b, x, z, seed) {
+export function sheaf(b, x, z, seed) {
   const { range } = random(seed * 53);
   for (let i = 0; i < 9; i++) {
     const angle = (i / 9) * Math.PI * 2;
@@ -83,7 +83,7 @@ function sheaf(b, x, z, seed) {
   b.add('strawBand', new THREE.TorusGeometry(0.1, 0.025, 4, 8), x, 0.33, z, Math.PI / 2);
 }
 
-function haystack(b, x, z, size) {
+export function haystack(b, x, z, size) {
   b.add('thatch', new THREE.LatheGeometry(
     [[0, 1.25], [0.12, 1.12], [0.5, 0.72], [0.64, 0.36], [0.58, 0]].map(([r, y]) => new THREE.Vector2(r * size, y * size)).reverse(), 11,
   ), x, 0, z);
@@ -163,7 +163,8 @@ function enclosure(b, x, z) {
   fence(b, [3, z], [x, z], 11);
 }
 
-const HUT = { ...STYLES.pirate, faction: 'english', wall: 'greyPlanks', ground: 'stone' };
+/** Bâti de planches d'une ferme, le même pour tous les camps. */
+export const HUT = { ...STYLES.pirate, faction: 'english', wall: 'greyPlanks', ground: 'stone' };
 
 /** Réunit le bâti et les plants, à l'échelle attendue par le jeu. */
 function assemble(plants, draw) {
