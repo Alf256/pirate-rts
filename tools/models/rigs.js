@@ -10,12 +10,12 @@ const vector = (point) => new THREE.Vector3(...point);
 const between = (from, to, share) => from.map((value, k) => value + (to[k] - value) * share);
 
 /** Voile carrée entre deux lignes, gonflée vers l'avant. */
-function squareSail(b, faction, [left, right], [lowLeft, lowRight], isMarked) {
+function squareSail(b, faction, [left, right], [lowLeft, lowRight], isMarked, full = 1) {
   const [a, c, d, e] = [left, right, lowLeft, lowRight].map(vector);
   const along = c.clone().sub(a).normalize();
   const forward = new THREE.Vector3(along.z, 0, -along.x);
   const height = a.y - d.y;
-  const belly = Math.min(height * 0.32, 1.9);
+  const belly = Math.min(height * 0.32, 1.9) * full;
   const geometry = grid(10, 8, (u, v) => {
     const point = d.clone().lerp(e, u).lerp(a.clone().lerp(c, u), v);
     const arch = Math.sin(Math.PI * u);
@@ -27,8 +27,8 @@ function squareSail(b, faction, [left, right], [lowLeft, lowRight], isMarked) {
   b.raw('cloth', fitUv(geometry, clothRegion(faction, isMarked ? 0 : 1)), { yard: a.clone().lerp(c, 0.5).toArray() });
 }
 
-/** Voiles carrées d'un plan. `marked` : celles qui portent la marque du camp. */
-export function addSquareSails(b, faction, { yards = {}, sails = [], marked }) {
+/** Voiles carrées d'un plan. `marked` : celles qui portent la marque du camp. `full` : leur gonflement. */
+export function addSquareSails(b, faction, { yards = {}, sails = [], marked, full }) {
   const inward = ([a, c], share, drop) => [a, c].map((point, i) => {
     const other = i ? a : c;
     return point.map((value, k) => (value + other[k]) / 2 + ((value - other[k]) / 2) * share - (k === 1 ? drop : 0));
@@ -39,7 +39,7 @@ export function addSquareSails(b, faction, { yards = {}, sails = [], marked }) {
     const foot = isCourse
       ? inward(yards[name], 0.97, yards[name][0][1] - low)
       : inward(yards[low], 0.92, -0.35);
-    squareSail(b, faction, head, foot, marked?.includes(name) ?? (!isCourse && name.endsWith('Top')));
+    squareSail(b, faction, head, foot, marked?.includes(name) ?? (!isCourse && name.endsWith('Top')), full);
     // Écoutes des basses voiles, vers la muraille.
     if (isCourse) for (const [x, y, z] of foot) b.line([x + 0.25, y, z], [x - 4.2, y - 2.6, z * 0.96], 0.04);
   }
@@ -148,6 +148,22 @@ export function jib(b, faction, [head, tack, clew]) {
   b.line([...head, 0], [...tack, 0], 0.045);
   threeCorners(b, faction, [[...head, 0], [...tack, 0], [...clew, 0.7]], 0.9);
   b.line([...clew, 0.7], [clew[0] - 2.2, clew[1] - 1.3, 1.4], 0.04);
+}
+
+/** Femme dorée sous le beaupré, penchée vers l'avant, au bout de l'étrave [x, y]. */
+export function figurehead(b, [x, y], size) {
+  b.tilted([x, y, 0], [0, 0, -0.55], () => {
+    const ball = (radius, ...place) => b.add('gold', new THREE.SphereGeometry(radius * size, 10, 7), ...place.map((value) => value * size));
+    b.cylinder('gold', [0.2 * size, 0.42 * size, 1.3 * size, 10], 0, 0.3 * size, 0);
+    ball(0.3, 0, 1.12, 0);
+    ball(0.21, 0.08, 1.62, 0);
+    ball(0.17, -0.12, 1.7, 0);
+    for (const side of [-1, 1]) {
+      spar(b, [0, 1.25 * size, side * 0.25 * size], [-0.5 * size, 0.55 * size, side * 0.55 * size], 0.1 * size, 0.07 * size, 'gold');
+      // Volutes de l'étrave.
+      spar(b, [-0.1 * size, -0.1 * size, side * 0.2 * size], [-2 * size, -0.35 * size, side * 0.62 * size], 0.12 * size, 0.05 * size, 'gold');
+    }
+  });
 }
 
 /** Vergues que le modèle d'origine n'a pas. */

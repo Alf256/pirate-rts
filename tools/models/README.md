@@ -10,7 +10,7 @@ Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf
 | Brigantin | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) |
 | Goélette, chébec, patache, aviso | coque de [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium), gréement fait pour le jeu |
 
-Le deuxième pont du vaisseau de ligne et l'équipement du baleinier sont faits pour le jeu.
+Le deuxième pont du vaisseau de ligne, l'équipement du baleinier, et de la frégate les voiles, le petit mât du beaupré, les haubans ajoutés et la figure de proue sont faits pour le jeu.
 
 Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran pour le gréement de la pinasse.
 

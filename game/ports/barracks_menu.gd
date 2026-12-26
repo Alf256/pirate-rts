@@ -1,8 +1,8 @@
 class_name BarracksMenu
 extends Control
 ## Menu en cercle autour d'une caserne du joueur, ouvert par un clic sur elle : recruter,
-## puis armer et compléter les unités à sa portée. Au centre, son nom et sa fonction. Il
-## suit la caserne quand la carte bouge, sans jamais sortir de l'écran.
+## armer et compléter les unités à sa portée, l'améliorer et le réparer. Au centre, son nom, sa
+## fonction et ses travaux. Il suit la caserne quand la carte bouge, sans jamais sortir de l'écran.
 ## Un Fort ou une taverne où ce camp ne recrute pas s'ouvre aussi : il dit quoi bâtir.
 
 signal selected(port_id: int)
@@ -30,6 +30,8 @@ var _building: int = Building.NONE
 @onready var _level: Label = %BarracksLevel
 @onready var _effect: Label = %BarracksEffect
 @onready var _units: Label = %BarracksUnits
+@onready var _works: Label = %BarracksWorks
+@onready var _progress: ProgressBar = %BarracksProgress
 
 
 func _ready() -> void:
@@ -131,16 +133,38 @@ func _refresh() -> void:
 		_view.balance(), _building, port.building_levels[index],
 		_view.players[_view.player_id].faction
 	)
+	_show_works(port, index)
 	_units.visible = _recruits_here()
 	if not _recruits_here():
-		_actions.show_actions([_elsewhere_action(port)] as Array[BarAction])
+		_actions.show_actions(
+			([_elsewhere_action(port)] as Array[BarAction]) + _upkeep_actions(port, index)
+		)
 		return
 	_units.text = "%d unité%s à portée" % [near.size(), "s" if near.size() > 1 else ""]
 	var actions: Array[BarAction] = [_recruit_action(port), _special_action(port)]
 	for weapon: int in SoldiersWeapon.of_faction(_view.players[_view.player_id].faction):
 		actions.append(_weapon_action(weapon, near))
 	actions.append(_refill_action(near))
-	_actions.show_actions(actions)
+	_actions.show_actions(actions + _upkeep_actions(port, index))
+
+
+## L'améliorer, et le réparer s'il est abîmé.
+func _upkeep_actions(port: Port, index: int) -> Array[BarAction]:
+	var actions: Array[BarAction] = [BuildingActions.upgrade_of(_view, port, index)]
+	if port.damage_of(index) > 0.0:
+		actions.append(BuildingActions.repair(_view, port, index))
+	return actions
+
+
+func _show_works(port: Port, index: int) -> void:
+	_works.hide()
+	_progress.hide()
+	for site: Worksite in _view.worksites_of(port.id):
+		if site.place.is_equal_approx(port.building_places[index]):
+			_works.text = WorksitesPanel.works_text(site, port)
+			_works.show()
+			_progress.value = site.progress()
+			_progress.show()
 
 
 ## Ce camp recrute ailleurs dans ce port, ou doit d'abord bâtir de quoi le faire.
@@ -268,7 +292,10 @@ func _refill_action(near: Array[Soldiers]) -> BarAction:
 
 ## Une arme et des renforts valent pour toutes les unités à portée.
 func _on_order_given(order: Order) -> void:
-	if order.type in [SoldiersSystem.RECRUIT, SoldiersSystem.RECRUIT_SPECIAL]:
+	if order.type in [
+		SoldiersSystem.RECRUIT, SoldiersSystem.RECRUIT_SPECIAL,
+		UpgradeSystem.UPGRADE_BUILDING, BuildingRepairSystem.REPAIR,
+	]:
 		order_given.emit(order)
 	elif order.type == LandCombatSystem.REFILL:
 		for unit: Soldiers in SoldiersPanel.to_refill(_units_near(), _view):
