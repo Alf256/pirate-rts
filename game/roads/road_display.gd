@@ -1,11 +1,10 @@
 class_name RoadDisplay
 extends Node3D
-## Affiche les routes des ports et les porteurs de la vue reçue.
+## Affiche les routes des ports, et la charrette des porteurs de la vue reçue.
 
 ## Une route passe maintenant ici.
 signal ground_taken(center: Vector2, radius: float)
 
-const PORTERS_SCENE: PackedScene = preload("res://game/settlers/settlers_node.tscn")
 const CLEARING: float = 1.1
 
 var _ground: Callable
@@ -13,7 +12,7 @@ var _ground: Callable
 var _surfaces: Dictionary[int, Node3D] = {}
 var _roads: Dictionary[int, Array] = {}
 var _pavers: Dictionary[int, int] = {}
-var _porters: Dictionary[int, SettlersNode] = {}
+var _porters: Dictionary[int, CartNode] = {}
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
@@ -84,21 +83,18 @@ static func _walls_of(port: Port, balance: Balance) -> PackedVector3Array:
 
 
 func _show_porters(porters: Porters, faction: int) -> void:
-	var place: Vector3 = MapSpace.to_scene(porters.position) + (
-		Vector3.UP * maxf(_ground.call(porters.position) as float, 0.0)
-	)
 	if not _porters.has(porters.id):
-		var node: SettlersNode = PORTERS_SCENE.instantiate()
-		node.is_plain = true
+		var node := CartNode.new()
+		node.setup(_ground)
 		add_child(node)
-		node.position = place
 		node.set_faction(faction)
-		node.show_count(Porters.COUNT, true)
 		_porters[porters.id] = node
-	_porters[porters.id].show_state(place, porters.carried, not porters.is_outside())
+	_porters[porters.id].show_state(
+		MapSpace.to_scene(porters.position), porters.carried, not porters.is_outside()
+	)
 
 
-func porters_node(porters_id: int) -> SettlersNode:
+func porters_node(porters_id: int) -> CartNode:
 	return _porters.get(porters_id)
 
 

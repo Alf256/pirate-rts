@@ -356,8 +356,9 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche ; aux champs, du côté de la ville. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
 - Une route qui va du même côté qu'une autre la suit, puis s'en détache à un croisement : la ville n'a qu'un réseau, sans routes côte à côte. Suivre une autre route ne rallonge pas le chemin de plus de 70 %.
 - Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
-- Deux porteurs apportent à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, caserne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
+- Des porteurs apportent, avec une charrette tirée par une mule, à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, caserne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
 - Ce ne sont pas des colons du joueur : ils ne comptent pas dans ses unités et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
+- On reconnaît la ressource dans la charrette : grumes, pierres taillées, coffres d'or, sacs et maïs, paniers d'épices, peaux, ou caisses et tonneaux pour ce qui se fabrique. La couverture de la mule est aux couleurs du camp. Pour repartir, l'attelage pivote autour de ses roues ; roues et sabots suivent le chemin parcouru, sans glisser, à toutes les vitesses.
 - Des soldats ennemis tirent sur les porteurs à leur portée. Touchés, ils rentrent en courant avec leur chargement et reviennent après 60 secondes. Aucun ne meurt, mais le bâtiment attend. Ce qui était déjà arrivé continue de servir.
 - Un bâtiment détruit rend au port les ressources qu'il attendait ou travaillait. Sans chantier naval, le navire commencé se finit au port. Un port pris rembourse un navire et une recrue à ceux qui les ont payés ; le reste suit le port.
 - Une caserne prépare une seule recrue à la fois. Une recrue gratuite, une arme et des renforts n'attendent pas de porteurs.
@@ -494,6 +495,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Buisson à épices | hauteur | 0,55 |
 | Épi de maïs | hauteur | 0,75 |
 | Colon | hauteur | 0,8 |
+| Mule et sa charrette | longueur | 2,2 |
 | Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |
 | Latanier | hauteur moyenne | 2,2 |
