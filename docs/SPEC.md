@@ -796,7 +796,9 @@ Ces points n'ont pas été discutés. Ce sont des choix par défaut, faciles à 
 
 - Charger une cargaison demande un ordre explicite vers le port, pour qu'une escorte ne charge pas par erreur.
 - Le navire vide d'un joueur marchand ne peut pas partir en Europe.
-- Un navire en construction se voit sur une cale de construction à côté du port, pour son propriétaire seulement. Il passe par quatre stades, un par quart de la durée : quille, membrures, coque, mâts et voiles.
+- Un navire en construction se voit sur sa cale, pour son propriétaire seulement. Il passe par quatre stades, un par quart de la durée : quille, membrures, coque, mâts et voiles.
+- **Mise à l'eau** : une fois fini, le navire ne surgit pas en mer. En 8 secondes, il quitte sa cale, glisse, entre dans l'eau dans une gerbe d'écume, tangue et s'arrête au large de la cale. Jusque-là, il n'obéit pas et rien ne peut le viser ni le toucher. Tous ceux qui voient l'endroit voient la mise à l'eau ; les autres n'en savent rien.
+- La cale est au bout du chantier naval s'il y en a un, sinon à côté du port.
 - Un navire en construction ne compte pas comme un navire pour l'arrivée du secours, mais il réserve une place dans la limite de flotte.
 - Un port construit un navire à la fois.
 - Un joueur dont le navire de fondation s'éloigne ou coule libère l'emplacement réservé.

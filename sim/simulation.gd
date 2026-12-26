@@ -35,6 +35,8 @@ func submit(player_id: int, order: Order) -> String:
 			return "Ce navire n'est pas à vous"
 		if _state.ships[ship_id].is_trader:
 			return "Un navire marchand ne suit que les ordres de la métropole"
+		if _state.ships[ship_id].launching != null:
+			return "Ce navire n'est pas encore à l'eau"
 	# Même réponse que pour un navire disparu : un refus ne doit rien révéler.
 	var target: Ship = _state.ships.get(order.target_id)
 	if target != null and not FogOfWar.sees_ship(_state, player_id, target):
