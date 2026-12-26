@@ -23,7 +23,7 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.LIGHTHOUSE: &"upgrade_lighthouse",
 	Building.SMUGGLERS_POST: &"upgrade_smugglers_post",
 }
-## Un bouton par bâtiment abîmé, à la place de son amélioration.
+## Un bouton par bâtiment abîmé, à côté de son amélioration.
 const REPAIRS: Dictionary[int, StringName] = {
 	Building.WAREHOUSE: &"repair_warehouse",
 	Building.SHIPYARD: &"repair_shipyard",
