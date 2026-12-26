@@ -156,6 +156,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
 | Quête | `Quest`, `QuestSystem` | But proposé à un joueur contre une récompense ; lui seul la connaît |
+| Tranche de quêtes | `quest_slice` | Durée de jeu qui apporte à chaque joueur une quête de chaque origine, à un moment tiré au sort |
 | Sorte de quête | `QuestKind` | Entrée de la liste des quêtes : origine (`Origin`), camps, but (`Goal`) et récompense |
 | Quête maritime | `QuestKind.Origin.SEA` | Quête qui se joue en mer : convoi, galion ou fourrures. Un joueur peut l'avoir en plus d'une quête de la colonie |
 | Navire sans joueur | `Neutral` | Navire d'une quête maritime, au `owner_id` négatif : convoi (`CONVOY`), galion (`GALLEON`) ou corsaires (`CORSAIRS`). Un navire marchand, lui, a un joueur |

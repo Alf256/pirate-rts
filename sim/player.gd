@@ -21,9 +21,9 @@ var skills: Array[StringName] = []
 var quests: Array[Quest] = []
 
 # Reste chez l'hôte :
-## Secondes avant la prochaine quête, par `QuestKind.Origin`, et combien de fois chaque
-## sorte de quête a été finie.
-var quest_waits: Dictionary[int, float] = {}
+## Heure de la prochaine quête, par `QuestKind.Origin`, et combien de fois chaque sorte de
+## quête a été finie.
+var quest_times: Dictionary[int, float] = {}
 var quests_done: Dictionary[StringName, int] = {}
 ## Dernière attaque à terre dont il a été prévenu.
 var alert_time: float = -INF

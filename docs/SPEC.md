@@ -41,9 +41,10 @@ Peu de navires, mais précieux : le port sert à les soutenir. On commence avec 
 | Navire abordé (pirates et baleiniers) | 50 |
 | Cargaison à bord du navire abordé (pirates et baleiniers) | 50 de plus |
 | Baleine prise | 50, et 10 par niveau de la baleine |
+| Quête réussie | 25 |
 | Navire coulé | 0 |
 
-Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au quai, au nouveau port, au navire abordé, à la baleine prise.
+Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au quai, au nouveau port, au navire abordé, à la baleine prise, au port d'une quête réussie.
 
 ### Spécialité et compétences
 
@@ -100,8 +101,8 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Quêtes
 
-- Un voyageur débarque au port avec une quête 2 minutes après le début, puis environ toutes les 4 minutes : 30 secondes de plus ou de moins. Il choisit le premier comptoir commercial du joueur, sinon son premier port.
-- Un joueur a une seule quête de la colonie à la fois. Il l'accepte, la refuse ou l'ignore, sans limite de temps : la suivante attend que celle-ci soit finie, refusée ou abandonnée. Rien d'autre n'attend sa réponse.
+- Chaque tranche de 10 minutes de jeu apporte à chaque joueur une quête de la colonie, à un moment tiré au sort pour lui, mais jamais avant 3 minutes. Un voyageur débarque alors au port avec elle. Ces durées sont divisées par 3 dans une partie d'essai. Il choisit le premier comptoir commercial du joueur, sinon son premier port.
+- Un joueur a une seule quête de la colonie à la fois. Il l'accepte, la refuse ou l'ignore, sans limite de temps. Si l'heure de la suivante passe entre-temps, elle arrive dès que celle-ci est finie, refusée ou abandonnée. Rien d'autre n'attend sa réponse.
 
 | Quête | Camp | But | Récompense | À chaque retour |
 | --- | --- | --- | --- | --- |
@@ -110,6 +111,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | Fête de la sardine | Espagnols | Chasser une baleine | 1 PC et 10 nourriture | 1 baleine de plus |
 
 - Le rhum et les baleines comptent à partir de l'acceptation. Une unité spéciale n'est pas une unité de mousquetaires.
+- Toute quête réussie, maritime comprise, donne aussi 25 points de score, qui s'élèvent au-dessus du port de la récompense. Ses adversaires ne voient que son score monter.
 - La récompense arrive une seule fois, dans le port du voyageur, même au-delà de la limite du stock. Si ce port est perdu, la quête suit le joueur dans un autre de ses ports ; s'il n'en a plus, elle attend.
 - Les pirates ne vendent pas leur or : chez eux, 1 or remplace 1 ressource manquante dans un prix, comme avec un hôtel des monnaies.
 - Les adversaires ne savent rien des quêtes d'un joueur.
@@ -118,7 +120,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Quêtes maritimes
 
-- Chacun reçoit aussi des quêtes maritimes : la première 4 minutes après le début, puis environ toutes les 4 minutes. Un joueur en a une seule à la fois, en plus de sa quête de la colonie. Elles reviennent telles quelles, sauf celle des fourrures, qui en demande 2 de plus à chaque fois.
+- Chacun reçoit aussi des quêtes maritimes : une par tranche de 10 minutes de jeu, à un autre moment tiré au sort, à 1 minute au moins de celui de sa quête de la colonie. Un joueur en a une seule à la fois, en plus de sa quête de la colonie. Elles reviennent telles quelles, sauf celle des fourrures, qui en demande 2 de plus à chaque fois.
 
 | Quête | Camp | But | Récompense |
 | --- | --- | --- | --- |
