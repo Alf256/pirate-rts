@@ -5,6 +5,8 @@ extends RefCounted
 const GROVE: Vector2 = Vector2(0.0, 30.0)
 ## Caserne d'un port, à l'opposé des bosquets.
 const BARRACKS_OFFSET: Vector2 = Vector2(0.0, -15.0)
+## Secondes au bout desquelles des travaux sont bloqués.
+const LONGEST_WORKS: int = 1200
 
 
 ## Mer sans île où chacun de ces ports a toutes ces ressources à portée. Pour le
@@ -60,6 +62,24 @@ static func places_around(port: Vector2, reach: float) -> PackedVector2Array:
 		for angle: int in 24:
 			places.append(port + Vector2.from_angle(TAU * angle / 24.0) * distance)
 	return places
+
+
+## Lance des travaux gratuits, sans passer par un ordre.
+static func start_works(
+	state: Match, port: Port, kind: Worksite.Kind, place: Vector2, building: int = Building.NONE
+) -> Worksite:
+	var site: Worksite = Worksite.create(kind, place, state.balance.building_time)
+	site.building = building
+	WorksiteSystem.start(state, port, site, {})
+	return site
+
+
+## Avance jusqu'à la fin de tous les travaux, livraisons comprises.
+static func finish_works(simulation: Simulation) -> void:
+	for _second: int in LONGEST_WORKS:
+		if simulation._state.worksites.is_empty():
+			return
+		simulation.advance(1.0)
 
 
 ## Bâtit toutes les exploitations, pour tester la suite.

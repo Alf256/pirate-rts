@@ -25,7 +25,10 @@ func show_view(view: PlayerView) -> void:
 		if _roads.get(port.id, []) != port.roads or _pavers.get(port.id) != port.owner_id:
 			_lay(port, view)
 	for cart_id: int in _carts.keys():
-		if not view.porters.has(cart_id) and not view.farm_carts.has(cart_id):
+		if not (
+			view.porters.has(cart_id) or view.farm_carts.has(cart_id)
+			or view.site_carts.has(cart_id)
+		):
 			_carts[cart_id].queue_free()
 			_carts.erase(cart_id)
 	for porters: Porters in view.porters.values():
@@ -33,6 +36,8 @@ func show_view(view: PlayerView) -> void:
 	for cart: FarmCart in view.farm_carts.values():
 		# Pendant qu'on la charge, elle attend devant l'exploitation.
 		_show_cart(cart, view, not cart.has_road)
+	for cart: SiteCart in view.site_carts.values():
+		_show_cart(cart, view, not cart.is_outside())
 
 
 ## Le sol vient de changer ici : les routes qui y passent seront refaites à la prochaine vue.

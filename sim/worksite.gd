@@ -46,6 +46,11 @@ static func create(p_kind: Kind, p_place: Vector2, p_work_time: float) -> Worksi
 	return site
 
 
+## Vrai si rien ne s'y dressait : une route s'y trace.
+func is_new_place() -> bool:
+	return kind == Kind.BUILDING or kind == Kind.EXPLOITATION
+
+
 ## Part de l'ouvrage déjà faite, de 0 à 1.
 func progress() -> float:
 	return work_done / work_time if work_time > 0.0 else 1.0

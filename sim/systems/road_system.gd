@@ -1,7 +1,7 @@
 class_name RoadSystem
 extends GameSystem
 ## Une route relie la porte de l'entrepôt, ou du port s'il n'y en a pas, à celle de chaque
-## bâtiment et de chaque exploitation. Une charrette apporte aux bâtiments qui en
+## bâtiment et de chaque exploitation, dès le début de leur chantier. Une charrette apporte aux bâtiments qui en
 ## consomment le chargement d'une recette, d'un navire ou d'une recrue : le travail commence
 ## quand il est arrivé. Sans chemin à pied, il n'y a ni route ni porteurs et le bâtiment
 ## n'attend rien.
@@ -10,8 +10,6 @@ extends GameSystem
 var _layout: PackedVector3Array = []
 ## Murs autour de chaque port à sa dernière route.
 var _walls: Dictionary[int, PackedVector3Array] = {}
-## Le sol autour de chaque port, découpé à sa première route.
-var _grounds: Dictionary[int, RoadGround] = {}
 
 
 ## Envoie ce chargement, déjà payé, à ce bâtiment.
@@ -33,6 +31,24 @@ static func release(state: Match, port: Port, building: int) -> void:
 	var porters: Porters = state.porters_for(port, building)
 	if porters != null:
 		porters.unload()
+
+
+## Vrai si une charrette irait du port à ce bâtiment, une fois bâti à cette place.
+static func can_reach(
+	state: Match, port: Port, building: int, place: Vector2, turn: int
+) -> bool:
+	var walls: PackedVector3Array = _walls_around(state, port)
+	walls.append(Vector3(place.x, place.y, state.balance.building_radius * Doorway.WALL))
+	var ground: RoadGround = _ground_of(state, port, place)
+	ground.close_walls(walls)
+	var doors: Array[Doorway] = Doorway.of_site(state.map, building, place, turn, state.balance)
+	var is_reached: bool = _depots_of(state, port).any(func(depot: Doorway) -> bool:
+		return doors.any(func(door: Doorway) -> bool:
+			return not ground.find_road(depot, door).is_empty()
+		)
+	)
+	ground.open_walls()
+	return is_reached
 
 
 func tick(state: Match, delta: float) -> void:
@@ -66,6 +82,9 @@ static func _layout_of(state: Match) -> PackedVector3Array:
 	for port: Port in state.ports.values():
 		for goods: int in port.opened:
 			layout.append(Vector3(port.id, goods, 0.0))
+	for site: Worksite in state.worksites.values():
+		if site.is_new_place():
+			layout.append(Vector3(site.place.x, site.place.y, -site.port_id))
 	return layout
 
 
@@ -90,23 +109,31 @@ func _give_back(port: Port, porters: Porters) -> void:
 
 
 ## Refait les routes de ce port, de la porte de l'entrepôt à celle de chaque bâtiment et
-## de chaque exploitation.
+## de chaque exploitation, debout ou en chantier.
 func _trace(state: Match, port: Port) -> void:
 	port.roads.clear()
 	port.road_ends.clear()
 	# Découper le terrain prend du temps : pas pour un port où rien n'est bâti.
-	if port.buildings.is_empty() and port.opened.is_empty():
+	var sites: Array[Worksite] = state.worksites_of(port).filter(
+		func(site: Worksite) -> bool: return site.is_new_place()
+	)
+	if port.buildings.is_empty() and port.opened.is_empty() and sites.is_empty():
 		return
-	var ground: RoadGround = _ground_of(state, port)
+	var ground: RoadGround = _ground_of(state, port, port.position)
+	for place: Vector2 in port.taken_places(sites):
+		ground = _ground_of(state, port, place)
 	ground.close_walls(_walls_around(state, port))
-	var depots: Array[Doorway] = Doorway.of_port(state.map, port.position, state.balance)
+	var depots: Array[Doorway] = _depots_of(state, port)
 	var warehouse: int = port.buildings.find(Building.WAREHOUSE)
-	if warehouse >= 0:
-		depots = Doorway.of_building(state.map, port, warehouse, state.balance)
 	for index: int in port.buildings.size():
 		if index != warehouse:
 			_lay(port, ground, depots, port.building_places[index], Doorway.of_building(
 				state.map, port, index, state.balance
+			))
+	for site: Worksite in sites:
+		if site.kind == Worksite.Kind.BUILDING:
+			_lay(port, ground, depots, site.place, Doorway.of_site(
+				state.map, site.building, site.place, site.turn, state.balance
 			))
 	for deposit: Deposit in _farms_of(state, port):
 		_lay(port, ground, depots, deposit.position, Doorway.of_deposit(
@@ -143,17 +170,30 @@ func _lay(
 			return
 
 
-func _ground_of(state: Match, port: Port) -> RoadGround:
-	if not _grounds.has(port.id):
-		var deposits: Array[Deposit] = []
+## Portes d'où partent les routes : celles de l'entrepôt ou, sans lui, celles du port.
+static func _depots_of(state: Match, port: Port) -> Array[Doorway]:
+	var warehouse: int = port.buildings.find(Building.WAREHOUSE)
+	if warehouse >= 0:
+		return Doorway.of_building(state.map, port, warehouse, state.balance)
+	return Doorway.of_port(state.map, port.position, state.balance)
+
+
+## Le terrain couvre la ville et ses gisements. Un phare peut se bâtir plus loin : il est
+## alors découpé de nouveau, plus grand.
+static func _ground_of(state: Match, port: Port, place: Vector2) -> RoadGround:
+	var ground: RoadGround = state.road_grounds.get(port.id)
+	if ground == null or not ground.covers(place):
+		var ends: PackedVector2Array = port.building_places.duplicate()
+		ends.append(place)
 		for goods: int in Goods.ALL:
 			var deposit: Deposit = state.map.deposit_for(
 				port.position, state.balance.harvest_range, goods
 			)
 			if deposit != null:
-				deposits.append(deposit)
-		_grounds[port.id] = RoadGround.new(state.map, port.position, deposits)
-	return _grounds[port.id]
+				ends.append(deposit.position)
+		ground = RoadGround.new(state.map, port.position, ends)
+		state.road_grounds[port.id] = ground
+	return ground
 
 
 ## Tout ce qu'une route contourne autour de ce port, même chez un autre joueur : x et y,
@@ -171,6 +211,9 @@ static func _walls_around(state: Match, port: Port) -> PackedVector3Array:
 		for deposit: Deposit in _farms_of(state, other):
 			for wall: Vector3 in _farm_walls(state.map, deposit, other.position):
 				add.call(Vector2(wall.x, wall.y), wall.z)
+	for site: Worksite in state.worksites.values():
+		if site.kind == Worksite.Kind.BUILDING:
+			add.call(site.place, state.balance.building_radius * Doorway.WALL)
 	return walls
 
 
@@ -183,10 +226,14 @@ static func _farm_walls(map: SeaMap, deposit: Deposit, port: Vector2) -> PackedV
 	return walls
 
 
-## Gisements où ce port a bâti une exploitation.
+## Gisements où ce port a une exploitation, debout ou en chantier.
 static func _farms_of(state: Match, port: Port) -> Array[Deposit]:
+	var opened: Array[int] = port.opened.duplicate()
+	for site: Worksite in state.worksites_of(port):
+		if site.kind == Worksite.Kind.EXPLOITATION:
+			opened.append(site.goods)
 	var farms: Array[Deposit] = []
-	for goods: int in port.opened:
+	for goods: int in opened:
 		var deposit: Deposit = state.map.deposit_for(
 			port.position, state.balance.harvest_range, goods
 		)

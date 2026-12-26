@@ -31,10 +31,11 @@ func show_deposits(map: SeaMap, ground: Callable) -> void:
 func show_view(view: PlayerView) -> void:
 	_ports = view.ports
 	var states: Dictionary[Deposit, int] = {}
-	for unit: Settlers in view.settlers.values():
-		var worked: Deposit = _deposit_at(unit.work_place) if unit.is_working else null
-		if worked != null:
-			states[worked] = DepositNode.WORKSITE
+	for site: Worksite in view.worksites.values():
+		if site.kind == Worksite.Kind.EXPLOITATION:
+			states[_map.deposit_for(
+				view.ports[site.port_id].position, _harvest_range, site.goods
+			)] = DepositNode.WORKSITE
 	for port: Port in view.ports.values():
 		for goods: int in port.opened:
 			var opened: Deposit = _map.deposit_for(port.position, _harvest_range, goods)
@@ -87,13 +88,6 @@ func deposit_under(pointer: Vector2) -> Deposit:
 			closest = distance
 			found = deposit
 	return found
-
-
-func _deposit_at(place: Vector2) -> Deposit:
-	for deposit: Deposit in _nodes:
-		if deposit.position.is_equal_approx(place):
-			return deposit
-	return null
 
 
 func node_for(deposit: Deposit) -> DepositNode:

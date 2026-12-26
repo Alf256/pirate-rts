@@ -40,7 +40,7 @@ func test_only_the_french_and_the_spanish_build_one() -> void:
 	for player_id: int in [FRENCH_ID, SPANISH_ID]:
 		assert_str(_build(player_id)).is_empty()
 	assert_str(_build(PIRATE_ID)).contains("autre camp")
-	_simulation.advance(_balance.building_time + 30.0)
+	TestMaps.finish_works(_simulation)
 	for player_id: int in [FRENCH_ID, SPANISH_ID]:
 		assert_array(_port(player_id).buildings).is_equal([Building.TRADING_POST])
 		assert_str(_build(player_id)).contains("déjà")
@@ -327,9 +327,8 @@ func _accept(player_id: int) -> String:
 
 
 func _build(player_id: int) -> String:
-	var unit: Settlers = _state().settlers_of(_port(player_id))[0]
 	return _simulation.submit(player_id, BuildingSystem.build_order(
-		unit.id, Building.TRADING_POST, _port(player_id).position + PLACE
+		_port(player_id).id, Building.TRADING_POST, _port(player_id).position + PLACE
 	))
 
 

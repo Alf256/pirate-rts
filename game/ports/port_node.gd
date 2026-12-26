@@ -204,29 +204,30 @@ func face(direction: Vector2, ground: Callable) -> void:
 	_ground = ground
 
 
-## Chantier de l'unité de colons `settlers_id`.
-func add_worksite(settlers_id: int, building: int, place: Vector2, yaw: float) -> void:
-	_sites[settlers_id] = FactionModels.create(
+func add_worksite(site_id: int, building: int, place: Vector2, yaw: float) -> void:
+	_sites[site_id] = FactionModels.create(
 		FactionModels.building_site_scene(building, _faction)
 	)
-	_site_buildings[settlers_id] = building
-	_add_to_town(_sites[settlers_id], place, yaw)
+	_site_buildings[site_id] = building
+	_add_to_town(_sites[site_id], place, yaw)
 
 
 ## `progress` : part du travail déjà faite, de 0 à 1.
-func show_worksite(settlers_id: int, progress: float) -> void:
-	ConstructionStage.show_layers(_sites[settlers_id], ConstructionStage.of(progress))
+func show_worksite(site_id: int, progress: float) -> void:
+	ConstructionStage.show_layers(_sites[site_id], ConstructionStage.of(progress))
 
 
-func has_worksite(settlers_id: int) -> bool:
-	return _sites.has(settlers_id)
+func has_worksite(site_id: int) -> bool:
+	return _sites.has(site_id)
 
 
-func remove_worksite(settlers_id: int) -> void:
-	if _sites.has(settlers_id):
-		_sites[settlers_id].queue_free()
-		_sites.erase(settlers_id)
-		_site_buildings.erase(settlers_id)
+## Les autres chantiers sont finis ou perdus.
+func keep_worksites(site_ids: Array[int]) -> void:
+	for site_id: int in _sites.keys():
+		if site_id not in site_ids:
+			_sites[site_id].queue_free()
+			_sites.erase(site_id)
+			_site_buildings.erase(site_id)
 
 
 func _add_to_town(model: Node3D, place: Vector2, yaw: float) -> void:

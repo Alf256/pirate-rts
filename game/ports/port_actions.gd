@@ -2,12 +2,11 @@ class_name PortActions
 extends Control
 ## Ce que peut faire le port sélectionné, en quatre groupes : construire un navire ou un
 ## bâtiment, agrandir le port, exploiter une ressource, améliorer ou réparer la ville.
-## L'unité de colons choisie fait le travail ; le joueur désigne ensuite la place ou le
-## gisement. Une extension du port a déjà la sienne.
+## Le joueur désigne ensuite la place ou le gisement. Une extension du port a déjà la sienne.
 
 signal order_given(order: Order)
-signal place_wanted(building: int, settlers_id: int)
-signal deposit_wanted(goods: int, settlers_id: int)
+signal place_wanted(building: int, port_id: int)
+signal deposit_wanted(goods: int, port_id: int)
 
 enum Group { BUILD, EXTEND, HARVEST, UPGRADE }
 
@@ -72,13 +71,12 @@ const SHORT_NAMES: Dictionary[int, String] = {
 	Building.MINT: "Monnaies",
 	Building.WRECKERS_LIGHT: "Phare",
 }
-const NO_SETTLERS: String = "Tous les colons de ce port travaillent déjà"
+const UNDER_WAY: String = "Des ouvriers y travaillent"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
 
 var _balance := Balance.new()
 var _view: PlayerView
 var _port_id: int = 0
-var _builder_id: int = 0
 var _group: int = Group.BUILD
 ## Actions de chaque groupe.
 var _offers: Dictionary[int, Array] = {}
@@ -110,12 +108,6 @@ func show_selected(port_id: int) -> void:
 	_refresh()
 
 
-## Unité de colons qui travaillera, ou 0 si toutes sont prises.
-func set_builder(settlers_id: int) -> void:
-	_builder_id = settlers_id
-	_refresh()
-
-
 func show_group(group: int) -> void:
 	_group = group
 	_refresh()
@@ -138,11 +130,11 @@ func ring_size() -> Vector2:
 ## Un bâtiment attend que le joueur choisisse sa place, une exploitation son gisement.
 func _on_order_given(order: Order) -> void:
 	if order.type == OpeningSystem.OPEN:
-		deposit_wanted.emit(order.goods, _builder_id)
+		deposit_wanted.emit(order.goods, _port_id)
 	elif order.type in BuildingSystem.ORDERS.values() and not PortExtension.is_extension(
 		BuildingSystem.ORDERS.find_key(order.type)
 	):
-		place_wanted.emit(BuildingSystem.ORDERS.find_key(order.type), _builder_id)
+		place_wanted.emit(BuildingSystem.ORDERS.find_key(order.type), _port_id)
 	else:
 		order_given.emit(order)
 
@@ -180,9 +172,9 @@ func _refresh() -> void:
 			buildings.append(_building_action(building, port))
 		var damaged: int = _most_damaged(port, building)
 		if damaged >= 0:
-			upgrades.append(repair_action(_view, port, damaged, _builder_id))
+			upgrades.append(repair_action(_view, port, damaged))
 		elif index >= 0 and Building.is_exploitation(building):
-			upgrades.append(ExploitationActions.upgrade_sawmill(_view, port, index, _builder_id))
+			upgrades.append(ExploitationActions.upgrade_sawmill(_view, port, index))
 		elif index >= 0:
 			upgrades.append(_upgrade_action(
 				port, building, port.building_places[index], port.building_levels[index]
@@ -206,7 +198,7 @@ func _extension_action(port: Port, building: int) -> BarAction:
 	if index < 0:
 		return _building_action(building, port)
 	if port.damage_of(index) > 0.0:
-		return repair_action(_view, port, index, _builder_id)
+		return repair_action(_view, port, index)
 	return _upgrade_action(port, building, port.building_places[index], port.building_levels[index])
 
 
@@ -223,29 +215,27 @@ func _opening_actions(port: Port) -> Array[BarAction]:
 ## Un seul bouton : la bâtir, puis l'améliorer.
 func _opening_action(port: Port, goods: int) -> BarAction:
 	if goods in port.opened and goods in port.harvestable:
-		var upgrade: BarAction = ExploitationActions.upgrade(_view, port, goods, _builder_id)
+		var upgrade: BarAction = ExploitationActions.upgrade(_view, port, goods)
 		upgrade.key = OPENINGS[goods]
 		return upgrade
 	var action := BarAction.create(
 		OPENINGS[goods], ExploitationActions.short_title(goods),
 		Portraits.EXPLOITATIONS[goods],
-		"%s : %s toutes les %s, puis plus besoin de colons\nTravail des colons : %s" % [
+		"%s : %s toutes les %s\nTravaux : %s" % [
 			Deposit.EXPLOITATIONS[goods], GoodsNames.counted(goods, 1),
 			Countdown.text(_balance.harvest_time),
 			Countdown.text(_balance.work_time_of(_view.player_id, _balance.opening_time)),
 		],
-		OpeningSystem.open_order(_builder_id, goods)
+		OpeningSystem.open_order(port.id, goods)
 	)
 	if goods not in port.harvestable:
 		action.note = "hors portée"
 		action.refusal = "Aucun gisement à portée de ce port"
-	elif not OpeningSystem.is_needed(port, _view.settlers_of(port.id), goods):
+	elif not OpeningSystem.is_needed(port, _view.worksites_of(port.id), goods):
 		action.note = "en chantier"
-		action.refusal = "Des colons y travaillent"
+		action.refusal = UNDER_WAY
 	else:
 		action.ask_price(_balance.opening_cost, _view)
-		if _builder_id == 0:
-			action.refusal = NO_SETTLERS
 	return action
 
 
@@ -285,7 +275,7 @@ func _building_action(building: int, port: Port) -> BarAction:
 		_title_of(building),
 		Portraits.building(building, _view.players[port.owner_id].faction),
 		_describe_effect(building),
-		BuildingSystem.build_order(_builder_id, building, Vector2.ZERO)
+		BuildingSystem.build_order(port.id, building, Vector2.ZERO)
 	)
 	var limit: int = _balance.building_limit(building)
 	var count: int = port.buildings.count(building)
@@ -293,22 +283,18 @@ func _building_action(building: int, port: Port) -> BarAction:
 		action.note = "construit" if limit == 1 else "%d/%d" % [count, limit]
 		action.refusal = "Ce port l'a déjà" if limit == 1 else "%d par port au maximum" % limit
 		return action
-	for unit: Settlers in _view.settlers_of(port.id):
-		count += int(unit.building == building)
-	if count >= limit:
+	if count + BuildingSystem.sites_for(_view.worksites_of(port.id), building) >= limit:
 		action.note = "en chantier"
-		action.refusal = "Des colons y travaillent"
+		action.refusal = UNDER_WAY
 		return action
 	action.ask_price(
 		_balance.building_cost(building), _view, building == Building.SAWMILL
 	)
-	if _builder_id == 0:
-		action.refusal = NO_SETTLERS
 	return action
 
 
 ## Rang de l'exemplaire à améliorer, ou -1 s'il n'y en a aucun : le moins avancé,
-## et plutôt un autre que celui où des colons travaillent.
+## et plutôt un autre que celui où des ouvriers travaillent.
 func _next_upgrade(port: Port, building: int) -> int:
 	var best: int = -1
 	var best_rank: int = 0
@@ -316,7 +302,7 @@ func _next_upgrade(port: Port, building: int) -> int:
 		if port.buildings[index] != building:
 			continue
 		var rank: int = port.building_levels[index]
-		if UpgradeSystem.is_under_way(_view.settlers_of(port.id), port.building_places[index]):
+		if WorksiteSystem.is_under_way(_view.worksites_of(port.id), port.building_places[index]):
 			rank += Balance.MAX_LEVEL
 		if best < 0 or rank < best_rank:
 			best = index
@@ -336,9 +322,7 @@ func _most_damaged(port: Port, building: int) -> int:
 
 
 ## Réparer le bâtiment de ce rang. Le menu d'une scierie montre la même chose.
-static func repair_action(
-	view: PlayerView, port: Port, index: int, builder_id: int
-) -> BarAction:
+static func repair_action(view: PlayerView, port: Port, index: int) -> BarAction:
 	var balance: Balance = view.balance()
 	var building: int = port.buildings[index]
 	var place: Vector2 = port.building_places[index]
@@ -348,20 +332,18 @@ static func repair_action(
 		REPAIRS[building],
 		"Réparer",
 		Portraits.building(building, view.players[port.owner_id].faction),
-		"%s : solidité %d/%d\nTravail des colons : %s" % [
+		"%s : solidité %d/%d\nTravaux : %s" % [
 			Building.NAMES[building],
 			ceili(solidity - lost), roundi(solidity),
 			Countdown.text(lost / balance.building_repair_per_second),
 		],
-		BuildingRepairSystem.repair_order(builder_id, place)
+		BuildingRepairSystem.repair_order(port.id, place)
 	)
-	if UpgradeSystem.is_under_way(view.settlers_of(port.id), place):
+	if WorksiteSystem.is_under_way(view.worksites_of(port.id), place):
 		action.note = "en travaux"
-		action.refusal = "Des colons y travaillent"
+		action.refusal = UNDER_WAY
 		return action
 	action.ask_price(balance.building_repair_price(lost), view)
-	if builder_id == 0:
-		action.refusal = NO_SETTLERS
 	return action
 
 
@@ -370,10 +352,10 @@ func _harbour_light_action(port: Port) -> BarAction:
 	var action := BarAction.create(
 		HARBOUR_LIGHT, "Feu de port", Portraits.building(Building.LIGHTHOUSE, Faction.PIRATE),
 		"Feu de port : la nuit, ce port voit aussi loin que le jour, contre 1 huile de baleine"
-		+ "\nTravail des colons : %s" % Countdown.text(
+		+ "\nTravaux : %s" % Countdown.text(
 			_balance.work_time_of(_view.player_id, _balance.building_time)
 		),
-		LightSystem.harbour_light_order(_builder_id)
+		LightSystem.harbour_light_order(port.id)
 	)
 	if port.has_harbour_light:
 		action.note = "éteint" if port.is_harbour_light_out else "construit"
@@ -381,13 +363,11 @@ func _harbour_light_action(port: Port) -> BarAction:
 	elif port.level < _balance.harbour_light_level:
 		action.note = "port niv. %d" % _balance.harbour_light_level
 		action.refusal = "Il faut un port de niveau %d" % _balance.harbour_light_level
-	elif UpgradeSystem.is_under_way(_view.settlers_of(port.id), port.position):
+	elif WorksiteSystem.is_under_way(_view.worksites_of(port.id), port.position):
 		action.note = "en travaux"
-		action.refusal = "Des colons y travaillent"
+		action.refusal = UNDER_WAY
 	else:
 		action.ask_price(_balance.harbour_light_cost, _view)
-		if _builder_id == 0:
-			action.refusal = NO_SETTLERS
 	return action
 
 
@@ -401,8 +381,8 @@ func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> B
 		title,
 		Portraits.PORTS[faction] if is_port else Portraits.building(building, faction),
 		"",
-		UpgradeSystem.port_order(_builder_id) if is_port
-			else UpgradeSystem.building_order(_builder_id, place)
+		UpgradeSystem.port_order(port.id) if is_port
+			else UpgradeSystem.building_order(port.id, place)
 	)
 	if level >= Balance.MAX_LEVEL:
 		action.effect = _describe_level(building, level)
@@ -411,20 +391,18 @@ func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> B
 		action.refusal = "Niveau maximum"
 		return action
 	action.level = level + 1
-	action.effect = "%s\nAujourd'hui : %s\nTravail des colons : %s" % [
+	action.effect = "%s\nAujourd'hui : %s\nTravaux : %s" % [
 		_describe_level(building, level + 1),
 		_describe_level(building, level).to_lower(),
 		Countdown.text(
 			_balance.work_time_of(_view.player_id, _balance.upgrade_time[level - 1])
 		),
 	]
-	if UpgradeSystem.is_under_way(_view.settlers_of(port.id), place):
+	if WorksiteSystem.is_under_way(_view.worksites_of(port.id), place):
 		action.note = "en travaux"
-		action.refusal = "Des colons y travaillent"
+		action.refusal = UNDER_WAY
 		return action
 	action.ask_price(_balance.upgrade_cost(building, level), _view)
-	if _builder_id == 0:
-		action.refusal = NO_SETTLERS
 	return action
 
 
@@ -533,7 +511,7 @@ func _describe_effect(building: int) -> String:
 		Building.SAWMILL:
 			return (
 				"Scierie : à poser près des arbres. Elle les abat seule et donne 1 bois toutes les %s"
-				+ "\nIl lui faut %d arbres par cargaison\nTravail des colons : %s"
+				+ "\nIl lui faut %d arbres par cargaison\nTravaux : %s"
 			) % [
 				Countdown.text(_balance.sawmill_time), _balance.trees_per_load,
 				Countdown.text(_balance.building_time_of(_view.player_id, building)),

@@ -22,7 +22,7 @@ var _map: SeaMap
 var _felled: Dictionary[int, bool]
 var _view: PlayerView
 var _building: int = Building.NONE
-var _settlers_id: int = 0
+var _port_id: int = 0
 var _refusal: String = ""
 var _place: Vector2
 ## Crans de rotation choisis.
@@ -71,10 +71,10 @@ func show_view(view: PlayerView) -> void:
 		stop()
 
 
-func start(building: int, settlers_id: int) -> void:
+func start(building: int, port_id: int) -> void:
 	stop()
 	_building = building
-	_settlers_id = settlers_id
+	_port_id = port_id
 	_turn = 0
 	if not _can_build():
 		return
@@ -127,7 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _refusal.is_empty():
 		refused.emit(_refusal)
 		return
-	order_given.emit(BuildingSystem.build_order(_settlers_id, _building, _place, _turn))
+	order_given.emit(BuildingSystem.build_order(_port_id, _building, _place, _turn))
 	stop()
 
 
@@ -146,7 +146,7 @@ func _follow(pointer: Vector2) -> void:
 	var port: Port = _port()
 	_refusal = BuildingGround.rejection_for(
 		_view.balance(), _map, _felled, port.position,
-		port.taken_places(_view.settlers_of(port.id)), _building, _place
+		port.taken_places(_view.worksites_of(port.id)), _building, _place
 	)
 	position = MapSpace.to_scene(_place) + Vector3.UP * maxf(_map.height_at(_place), 0.0)
 	_ghost.rotation.y = PortDisplay.building_yaw(
@@ -173,11 +173,8 @@ func _show_trees() -> void:
 
 
 func _can_build() -> bool:
-	return (
-		_view != null and _view.settlers.has(_settlers_id)
-		and not _view.settlers[_settlers_id].is_building()
-	)
+	return _view != null and _port() != null and _port().owner_id == _view.player_id
 
 
 func _port() -> Port:
-	return _view.ports[_view.settlers[_settlers_id].port_id]
+	return _view.ports.get(_port_id)

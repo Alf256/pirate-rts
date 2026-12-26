@@ -81,7 +81,7 @@ func _hire(state: Match, port: Port) -> SiteCart:
 ## anciens d'abord.
 func _send(state: Match, port: Port, cart: SiteCart, carts: Array[SiteCart]) -> void:
 	var chosen: Worksite = null
-	var load: int = Goods.NONE
+	var cargo: int = Goods.NONE
 	var fewest: int = carts.size()
 	for site: Worksite in state.worksites_of(port):
 		var left: Dictionary[int, int] = site.awaited()
@@ -94,18 +94,18 @@ func _send(state: Match, port: Port, cart: SiteCart, carts: Array[SiteCart]) -> 
 		if not wanted.is_empty() and busy < fewest:
 			fewest = busy
 			chosen = site
-			load = wanted[0]
+			cargo = wanted[0]
 	if chosen == null:
 		return
 	port.cart_wait = state.balance.cart_departure_gap
 	cart.road = port.road_to(chosen.road_end)
 	if cart.road.is_empty():
 		# Travaux au dépôt même, ou à une place imposée où aucun chemin ne mène.
-		chosen.bring(load)
+		chosen.bring(cargo)
 		return
 	cart.site_id = chosen.id
 	cart.place = chosen.road_end
-	cart.carried = load
+	cart.carried = cargo
 	cart.walked = 0.0
 	cart.step = SiteCart.Step.OUT
 	cart.position = cart.road[0]

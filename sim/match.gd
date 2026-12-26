@@ -53,6 +53,8 @@ var growth: Dictionary[int, int] = {}
 var regrowth: Dictionary[int, PackedInt32Array] = {}
 ## Heures de retour des animaux pris, par rang de leur gisement sur la carte.
 var hunted: Dictionary[int, PackedFloat32Array] = {}
+## Sol autour de chaque port, découpé à sa première route.
+var road_grounds: Dictionary[int, RoadGround] = {}
 ## Voyages en cours, par identifiant de navire.
 var voyages: Dictionary[int, Voyage] = {}
 
