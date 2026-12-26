@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://game/settlers/settlers_selection.gd" id="settlers_selection"]
 [ext_resource type="PackedScene" path="res://game/wakes/wake_trail_display.tscn" id="wake_trails"]
@@ -36,6 +36,7 @@
 [ext_resource type="Script" path="res://game/wind/wind_display.gd" id="wind"]
 [ext_resource type="Script" path="res://game/wrecks/wreck_display.gd" id="wrecks"]
 [ext_resource type="Script" path="res://game/wildlife/whale_display.gd" id="whales"]
+[ext_resource type="PackedScene" path="res://game/skills/skills_screen.tscn" id="skills"]
 [ext_resource type="PackedScene" path="res://game/quests/quest_panel.tscn" id="quests"]
 
 [sub_resource type="Environment" id="environment"]
@@ -154,6 +155,9 @@ script = ExtResource("wind")
 [node name="ScorePanel" parent="Interface" instance=ExtResource("12")]
 
 [node name="QuestPanel" parent="Interface" instance=ExtResource("quests")]
+
+[node name="SkillsScreen" parent="Interface" instance=ExtResource("skills")]
+layout_mode = 3
 
 [node name="BuildingPlacement" type="Node3D" parent="."]
 script = ExtResource("building_placement")
