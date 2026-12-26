@@ -22,7 +22,7 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	TestMaps.open_everything(simulation)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
-	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	var scene: MatchScene = TestMatchScene.create()
 	scene.setup(client, SeaMap.open_sea())
 	var root: Node = auto_free(Node.new())
 	for node: Node in [client, scene, host]:
@@ -122,9 +122,7 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	var port: Port = state.add_port(1, Vector2.ZERO)
 	port.add_building(Building.TOWER, Vector2(-12, 0))
 	var client: SilentClient = auto_free(SilentClient.new())
-	var scene: MatchScene = auto_free(
-		(load("res://game/match_scene.tscn") as PackedScene).instantiate()
-	)
+	var scene: MatchScene = auto_free(TestMatchScene.create())
 	scene.setup(client, SeaMap.open_sea())
 	add_child(scene)
 	client.view_received.emit(PlayerView.capture(state, 1))
@@ -158,9 +156,7 @@ func test_the_wheel_turns_the_building_instead_of_zooming() -> void:
 	state.add_player(1, Faction.ENGLISH)
 	state.add_port(1, Vector2.ZERO)
 	var client: SilentClient = auto_free(SilentClient.new())
-	var scene: MatchScene = auto_free(
-		(load("res://game/match_scene.tscn") as PackedScene).instantiate()
-	)
+	var scene: MatchScene = auto_free(TestMatchScene.create())
 	scene.setup(client, SeaMap.open_sea())
 	add_child(scene)
 	client.view_received.emit(PlayerView.capture(state, 1))

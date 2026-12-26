@@ -37,7 +37,7 @@ func before_test() -> void:
 	_port = _state.add_port(PLAYER_ID, PORT_PLACE)
 	_port.stockpile = {Goods.WOOD: 9}
 	_client = auto_free(RecordingClient.new())
-	_scene = preload("res://game/match_scene.tscn").instantiate()
+	_scene = TestMatchScene.create()
 	_scene.setup(_client, _map)
 	add_child(auto_free(_scene))
 	_show()
