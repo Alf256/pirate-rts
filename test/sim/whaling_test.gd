@@ -575,6 +575,7 @@ func _launch_on_the_whale(player_id: int, ship: Ship) -> void:
 
 
 ## Une chasse à la bonne distance, avec une baleine et un baleinier neufs. Vrai si elle réussit.
+## Le score repart de zéro : sinon, la partie finirait avant le test.
 func _throw_once() -> bool:
 	_state.whales.clear()
 	_state.whales_away.clear()
@@ -584,6 +585,7 @@ func _throw_once() -> bool:
 	_whaler.level = 1
 	_whaler.hold = []
 	_whaler.boats_adrift = []
+	_state.players[FRENCH_ID].score = 0
 	_whaler.broken_boats = 0
 	_whaler.cancel_orders()
 	_hunt(FRENCH_ID, _whaler)
