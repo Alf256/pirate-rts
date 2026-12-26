@@ -30,6 +30,8 @@ var wind := Wind.new()
 var barrels: Dictionary[int, PowderBarrel] = {}
 ## Épaves des navires amiraux, par identifiant de leur propriétaire.
 var wrecks: Dictionary[int, Wreck] = {}
+## Reliques à rapporter, par identifiant de leur propriétaire.
+var relics: Dictionary[int, Relic] = {}
 ## Navires sans joueur des quêtes maritimes.
 var convoys: Dictionary[int, Convoy] = {}
 var whales: Dictionary[int, Whale] = {}

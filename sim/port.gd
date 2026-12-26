@@ -31,6 +31,9 @@ var is_awaiting_sawmill: bool = false
 ## Feu de port, qui garde la vue du port la nuit. Visible par tous, comme ce qui est
 ## éteint faute d'huile : une lumière se voit de loin.
 var has_harbour_light: bool = false
+## Son Fort est agrandi par la compétence « Grand fort ». Visible de tous ; tenu à jour par
+## `PlayerView`.
+var has_grand_fort: bool = false
 var is_light_out: bool = false
 var is_harbour_light_out: bool = false
 ## Secondes avant la fin du navire en construction, ou 0.
@@ -217,12 +220,20 @@ func battery() -> Vector2:
 	return building_places[fort] if fort >= 0 else position
 
 
+## Le joueur du port a la compétence « Grand fort » et un Fort à agrandir.
+func is_fort_grand(balance: Balance) -> bool:
+	return has_building(Building.FORT) and balance.skill_bonus(owner_id, &"fort_cannons") > 0
+
+
 func cannons(balance: Balance) -> int:
 	var tower: int = building_level(Building.TOWER)
 	var fort: int = building_level(Building.FORT)
 	return (
 		1 + (balance.tower_cannons[tower - 1] if tower > 0 else 0)
-		+ (balance.fort_cannons[fort - 1] if fort > 0 else 0)
+		+ (
+			balance.fort_cannons[fort - 1] + balance.skill_bonus(owner_id, &"fort_cannons")
+			if fort > 0 else 0
+		)
 	)
 
 
@@ -270,6 +281,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
 		"has_harbour_light": has_harbour_light, "is_light_out": is_light_out,
+		"has_grand_fort": has_grand_fort,
 		"is_harbour_light_out": is_harbour_light_out,
 	}
 	if for_owner:
@@ -302,6 +314,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.capture_time_left = data["capture_time_left"]
 	port.roads.assign(data["roads"] as Array)
 	port.has_harbour_light = data["has_harbour_light"]
+	port.has_grand_fort = data["has_grand_fort"]
 	port.is_light_out = data["is_light_out"]
 	port.is_harbour_light_out = data["is_harbour_light_out"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))

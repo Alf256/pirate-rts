@@ -15,6 +15,7 @@ const LEFT_EDGE: String = "edge_left"
 const RIGHT_EDGE: String = "edge_right"
 ## Logis du scieur, ajouté au modèle de la scierie.
 const SAWYER: String = "Sawyer"
+const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
@@ -141,6 +142,16 @@ func show_building_level(index: int, level: int) -> void:
 	_model_levels[index] = maxi(_model_levels[index], level)
 	if _buildings[index] == Building.WRECKERS_LIGHT:
 		_beacon.show_range(_balance.wreckers_light_range[level - 1])
+
+
+## Le Fort s'agrandit quand son joueur acquiert la compétence.
+func show_grand_fort() -> void:
+	var fort: Node3D = building_model(Building.FORT)
+	if fort == null or fort.has_node(GRAND_FORT):
+		return
+	var batteries: Node3D = FactionModels.create(FactionModels.grand_fort_scene(_faction))
+	batteries.name = GRAND_FORT
+	fort.add_child(batteries)
 
 
 ## Un phare sans huile n'a plus ni flammes ni éclat.

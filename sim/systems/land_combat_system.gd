@@ -270,7 +270,7 @@ func _fire(
 			var unit: Soldiers = state.soldiers[foe.id]
 			counts.get_or_add(unit.id, unit.count)
 			hits *= _advantage(state.balance, soldiers, unit)
-			soldiers.gain_experience(state.balance, _wound(state.balance, unit, hits))
+			soldiers.gain_experience(state.balance, _wound(state, unit, hits))
 		Kind.CART:
 			state.cart(foe.id).flee(state.balance.cart_shelter_time)
 		Kind.SHIP:
@@ -312,20 +312,32 @@ static func _advantage(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> f
 static func hit_by_cannon(state: Match, unit: Soldiers, hits: float) -> void:
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
-	_wound(state.balance, unit, hits)
+	_wound(state, unit, hits)
 	if unit.count == 0:
 		_announce_loss(state, unit, count)
 		state.soldiers.erase(unit.id)
 
 
 ## Renvoie combien sont tombés.
-static func _wound(balance: Balance, unit: Soldiers, hits: float) -> int:
+static func _wound(state: Match, unit: Soldiers, hits: float) -> int:
 	var before: int = unit.count
-	unit.wounds += hits * balance.weapon_factor(unit, &"wounds")
+	unit.wounds += hits * state.balance.weapon_factor(unit, &"wounds") * _shelter(state, unit)
 	var fallen: int = floori(unit.wounds + MARGIN)
 	unit.wounds -= fallen
 	unit.count = maxi(unit.count - fallen, 0)
 	return before - unit.count
+
+
+## Part des coups qui passent : moins pour des soldats près d'un de leurs Forts, avec les
+## casemates.
+static func _shelter(state: Match, unit: Soldiers) -> float:
+	for port: Port in state.ports_of(unit.owner_id):
+		var fort: int = port.buildings.find(Building.FORT)
+		if fort >= 0 and (
+			unit.position.distance_to(port.building_places[fort]) <= state.balance.casemates_range
+		):
+			return state.balance.skill_factor(unit.owner_id, &"fort_wounds")
+	return 1.0
 
 
 func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:

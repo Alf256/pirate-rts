@@ -243,7 +243,8 @@ func show_rescue(ship: Ship) -> void:
 	if ship.is_trader:
 		_rescue_label.text = (
 			"Navire de la Compagnie" if ship.is_company
-			else "Contrebandier" if ship.is_smuggler else "Navire marchand"
+			else "Contrebandier" if ship.is_smuggler
+			else "Flotte des Indes" if ship.is_treasure else "Navire marchand"
 		)
 	if is_neutral:
 		_rescue_label.text = Neutral.NAMES[ship.owner_id]
