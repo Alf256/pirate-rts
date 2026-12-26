@@ -30,8 +30,6 @@ const TRIAL_FLEET: Array[int] = [
 const TRIAL_RESERVE: int = 20
 const TRIAL_MAX_STOCKPILE: int = 30
 const TRIAL_CLEARING: float = 25.0
-## De quoi acquérir tout un arbre.
-const TRIAL_SKILL_POINTS: int = 10
 
 # Partie
 var is_trial: bool = false
@@ -45,41 +43,163 @@ var tiers: Array[Tier] = [
 ]
 
 # Compétences
-var starting_skill_points: int = 1
+var starting_skill_points: int = 3
 ## Prix d'une compétence de chaque étage, et combien il en faut à l'étage précédent.
 var skill_costs: Array[int] = [1, 1, 2]
 var skill_stage_needs: Array[int] = [0, 1, 2]
-## Ce que chaque compétence multiplie. `hull`, `speed` et `wide_shot_reload` sont ceux de
-## `ShipStats` ; une vitesse divise le temps qu'elle raccourcit.
-var skill_effects: Dictionary[int, Dictionary] = {
-	Skill.FORCED_MARCH: {&"soldiers_speed": 1.15},
-	Skill.STEADY_PAY: {&"refill_speed": 1.4},
-	Skill.RAMPARTS: {&"solidity": 1.25},
-	Skill.VOLLEY_FIRE: {&"soldiers_strength": 1.15},
-	Skill.SIEGE: {&"capture_speed": 1.4},
-	Skill.FAIR_WIND: {&"speed": 1.08},
-	Skill.DRY_DOCKS: {&"ship_build_speed": 1.25},
-	Skill.GUNNERS: {&"wide_shot_reload": 1.0 / 1.15, &"long_shot_reload": 1.0 / 1.15},
-	Skill.SOLID_OAK: {&"hull": 1.15},
-	Skill.HANDLING: {&"ability_reload": 0.5},
-	Skill.SPYGLASS: {&"ship_vision": 1.3},
-	Skill.GOOD_HARVESTS: {&"harvest_speed": 1.15},
-	Skill.GOOD_ROADS: {&"cart_speed": 1.4},
-	Skill.WORKSHOPS: {&"refining_speed": 1.25},
-	Skill.TRADE: {&"commission_delay": 0.5},
-	Skill.FOREMEN: {&"work_speed": 1.3},
-}  # Repère
-## Ce que chacune ajoute.
-var skill_bonuses: Dictionary[int, Dictionary] = {
-	Skill.CARPENTERS: {&"repair_hull": 25},
-	Skill.VETERANS: {&"recruit_level": 1},
-	Skill.GRAND_ARMY: {&"max_soldiers": 1},
-	Skill.ELITE: {&"special_unit_level": -1},
-	Skill.ADMIRALTY: {&"max_ships": 1},
-	Skill.FULL_STORES: {&"stockpile": 1},
-	Skill.THRIVING_COLONY: {&"settlers": 1},
-	Skill.EAST_INDIA_COMPANY: {&"points": 10},
-}  # Repère
+## La même liste pour toutes les parties, dans l'ordre du livre de bord : nom, effet, étage,
+## spécialités, ce qu'elle multiplie et ce qu'elle ajoute. `hull`, `speed` et
+## `wide_shot_reload` sont ceux de `ShipStats`.
+static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
+	Skill.create(
+		&"forced_march", "Marche forcée", "Soldats %d %% plus rapides", 0,
+		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING, Skill.Specialty.FAITH],
+		{&"soldiers_speed": 1.15}
+	),
+	Skill.create(
+		&"steady_pay", "Solde", "Renforts %d %% plus rapides", 0,
+		[
+			Skill.Specialty.MILITARY,
+			Skill.Specialty.PRIVATEERING,
+			Skill.Specialty.FAITH,
+			Skill.Specialty.FORTIFICATION,
+		],
+		{&"refill_speed": 1.4}
+	),
+	Skill.create(
+		&"ramparts", "Remparts", "Bâtiments %d %% plus solides", 0,
+		[Skill.Specialty.MILITARY, Skill.Specialty.FORTIFICATION],
+		{&"solidity": 1.25}
+	),
+	Skill.create(
+		&"fair_wind", "Bon vent", "Navires %d %% plus rapides", 0,
+		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.PRIVATEERING],
+		{&"speed": 1.08}
+	),
+	Skill.create(
+		&"carpenters", "Charpentiers", "1 bois répare %d points de plus", 0,
+		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.FORTIFICATION],
+		{}, {&"repair_hull": 25}
+	),
+	Skill.create(
+		&"dry_docks", "Cales sèches", "Navires construits %d %% plus vite", 0,
+		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.TREASURE_FLEET],
+		{&"ship_build_speed": 1.25}
+	),
+	Skill.create(
+		&"good_harvests", "Bonnes récoltes", "Récolte %d %% plus rapide", 0,
+		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.FAITH],
+		{&"harvest_speed": 1.15}
+	),
+	Skill.create(
+		&"full_stores", "Entrepôts pleins", "%d place de plus par ressource", 0,
+		[
+			Skill.Specialty.SMUGGLING,
+			Skill.Specialty.EAST_INDIA_TREATY,
+			Skill.Specialty.TREASURE_FLEET,
+		],
+		{}, {&"stockpile": 1}
+	),
+	Skill.create(
+		&"good_roads", "Bonnes routes", "Charrettes %d %% plus rapides", 0,
+		[
+			Skill.Specialty.SMUGGLING,
+			Skill.Specialty.EAST_INDIA_TREATY,
+			Skill.Specialty.TREASURE_FLEET,
+		],
+		{&"cart_speed": 1.4}
+	),
+	Skill.create(
+		&"volley_fire", "Tir groupé", "Tirs des soldats %d %% plus forts", 1,
+		[Skill.Specialty.MILITARY, Skill.Specialty.FORTIFICATION],
+		{&"soldiers_strength": 1.15}
+	),
+	Skill.create(
+		&"veterans", "Vétérans", "Recrues %d niveau plus haut", 1,
+		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING, Skill.Specialty.FAITH],
+		{}, {&"recruit_level": 1}
+	),
+	Skill.create(
+		&"siege", "Siège", "Ports pris %d %% plus vite", 1,
+		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING],
+		{&"capture_speed": 1.4}
+	),
+	Skill.create(
+		&"gunners", "Canonniers", "Canons rechargés %d %% plus vite", 1,
+		[
+			Skill.Specialty.PIRACY,
+			Skill.Specialty.ROYAL_NAVY,
+			Skill.Specialty.TREASURE_FLEET,
+			Skill.Specialty.FORTIFICATION,
+		],
+		{&"wide_shot_reload": 1.0 / 1.15, &"long_shot_reload": 1.0 / 1.15}
+	),
+	Skill.create(
+		&"solid_oak", "Chêne massif", "%d %% de coque en plus", 1,
+		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.TREASURE_FLEET],
+		{&"hull": 1.15}
+	),
+	Skill.create(
+		&"handling", "Manœuvre", "Capacité de retour %d %% plus vite", 1,
+		[
+			Skill.Specialty.SMUGGLING,
+			Skill.Specialty.PIRACY,
+			Skill.Specialty.ROYAL_NAVY,
+			Skill.Specialty.PRIVATEERING,
+		],
+		{&"ability_reload": 0.5}
+	),
+	Skill.create(
+		&"workshops", "Ateliers", "Recettes %d %% plus rapides", 1,
+		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.FAITH],
+		{&"refining_speed": 1.25}
+	),
+	Skill.create(
+		&"trade", "Négoce", "Commandes %d %% plus fréquentes", 1,
+		[Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.TREASURE_FLEET],
+		{&"commission_delay": 0.5}
+	),
+	Skill.create(
+		&"foremen", "Contremaîtres", "Chantiers %d %% plus rapides", 1,
+		[
+			Skill.Specialty.SMUGGLING,
+			Skill.Specialty.EAST_INDIA_TREATY,
+			Skill.Specialty.FAITH,
+			Skill.Specialty.FORTIFICATION,
+		],
+		{&"work_speed": 1.3}
+	),
+	Skill.create(
+		&"grand_army", "Grande armée", "%d unité de soldats de plus", 2,
+		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING, Skill.Specialty.FORTIFICATION],
+		{}, {&"max_soldiers": 1}
+	),
+	Skill.create(
+		&"elite", "Élite", "Unités spéciales %d niveau plus tôt", 2,
+		[Skill.Specialty.MILITARY, Skill.Specialty.PRIVATEERING, Skill.Specialty.FAITH],
+		{}, {&"special_unit_level": -1}
+	),
+	Skill.create(
+		&"admiralty", "Amirauté", "%d navire de plus", 2,
+		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.TREASURE_FLEET],
+		{}, {&"max_ships": 1}
+	),
+	Skill.create(
+		&"spyglass", "Longue-vue", "Navires voient %d %% plus loin", 2,
+		[Skill.Specialty.SMUGGLING, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.FORTIFICATION],
+		{&"ship_vision": 1.3}
+	),
+	Skill.create(
+		&"thriving_colony", "Colonie prospère", "%d charrette de chantier de plus par port", 2,
+		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.FAITH],
+		{}, {&"site_carts": 1}
+	),
+	Skill.create(
+		&"good_deals", "Bonnes affaires", "%d points de plus par export", 2,
+		[Skill.Specialty.PIRACY, Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.TREASURE_FLEET],
+		{}, {&"points": 10}
+	),
+])  # Repère
 ## Compétences acquises, par joueur. `Match` les y met toutes ; la vue d'un joueur, les
 ## siennes seulement.
 var skills: Dictionary[int, Array] = {}
@@ -159,7 +279,6 @@ var stolen_cargo_points: int = 50
 var harvest_time: float = 240.0
 ## Temps de travail le plus court, si la route est très longue.
 var shortest_loading_time: float = 10.0  # Repère
-var settlers_speed: float = 3.0  # Repère : 30 secondes jusqu'au gisement le plus lointain
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
@@ -176,9 +295,8 @@ var starting_clearing: float = 0.0
 var ship_build_time: float = 45.0  # Repère
 ## Un camp ne paie que les ressources qu'il peut se procurer sans voler : voir `Cost`.
 var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
-## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
+## Arbres d'une cargaison de bois.
 var trees_per_load: int = 4
-var felling_time: float = 25.0  # Repère
 ## Un arbre abattu repousse en trois stades égaux, jamais aussi près de ce qui est bâti.
 var tree_regrowth_time: float = 480.0
 var regrowth_clearance: float = 12.0
@@ -274,7 +392,7 @@ var sawmill_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var sawmill_reach: float = 20.0  # Repère
 var max_sawmills: int = 2  # Repère
 var sawmill_time: float = 120.0  # Repère
-## Travail d'une unité de colons pour un bâtiment.
+## Travail des ouvriers pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
 var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
@@ -351,7 +469,7 @@ var cloth_recipe: Dictionary[int, int] = {Goods.FURS: 2}
 var gunpowder_recipe: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 1}
 ## Les pirates n'ont pas de fourrures sans voler : ils tissent le chanvre des champs.
 var pirate_cloth_recipe: Dictionary[int, int] = {Goods.FOOD: 2}  # Repère
-## Travail d'une unité de colons pour passer au niveau 2, puis à chaque suivant.
+## Travail des ouvriers pour passer au niveau 2, puis à chaque suivant.
 var upgrade_time: Array[float] = [60.0, 90.0, 120.0, 150.0]  # Repère
 ## Prix du niveau 2, puis 3, que chaque port paie avec ce qu'il a toujours à portée. Les
 ## niveaux 4 et 5 demandent aussi ce que fabriquent ses ateliers. Chaque prix tient dans le
@@ -634,14 +752,10 @@ var soldiers_wreck_experience: int = 2  # Repère
 var soldiers_refill_cost: Dictionary[int, int] = {Goods.FOOD: 1}  # Repère
 var soldiers_refill_time: float = 6.0  # Repère
 var soldiers_refill_range: float = 30.0  # Repère
-## Colons attaqués : vitesse de fuite, temps à l'abri, et délai avant qu'une unité
-## perdue soit remplacée.
-var settlers_per_unit: int = 4
-var settlers_flee_speed: float = 6.0  # Repère
-var settlers_shelter_time: float = 20.0  # Repère
-var settlers_return_time: float = 120.0  # Repère
-## Charrettes : vitesse, et temps avant qu'elles reviennent après une attaque.
+## Charrettes : vitesse, vitesse de fuite, et temps avant qu'elles reviennent après une
+## attaque.
 var cart_speed: float = 2.0  # Repère
+var cart_flee_speed: float = 6.0  # Repère
 var cart_shelter_time: float = 60.0
 ## Charrettes de chantier d'un port, selon son niveau, et secondes entre deux départs.
 var site_carts: Array[int] = [2, 3, 4, 5, 6]  # Repère
@@ -649,7 +763,7 @@ var cart_departure_gap: float = 1.5  # Repère
 ## Une nouvelle alerte seulement après ce temps, ou à cette distance de la dernière.
 var alert_delay: float = 20.0  # Repère
 var alert_distance: float = 60.0  # Repère
-var soldiers_speed: float = 5.0  # Repère : plus vite que des colons chargés
+var soldiers_speed: float = 5.0  # Repère : plus vite qu'une charrette
 ## Entre un navire et la plage où l'on embarque ou débarque.
 var landing_range: float = 25.0  # Repère
 ## Autour de la côte visée, là où l'on cherche une plage.
@@ -701,7 +815,6 @@ static func trial() -> Balance:
 		balance.refining_time[level] /= TRIAL_SPEED
 	for step: int in MAX_LEVEL - 1:
 		balance.upgrade_time[step] /= TRIAL_SPEED
-	balance.felling_time /= TRIAL_SPEED
 	balance.tree_regrowth_time /= TRIAL_SPEED
 	balance.herd_return_time /= TRIAL_SPEED
 	balance.whale_return_time /= TRIAL_SPEED
@@ -729,7 +842,6 @@ static func trial() -> Balance:
 	balance.day_duration /= TRIAL_SPEED
 	balance.night_duration /= TRIAL_SPEED
 	balance.twilight_duration /= TRIAL_SPEED
-	balance.starting_skill_points = TRIAL_SKILL_POINTS
 	balance.max_stockpile = TRIAL_MAX_STOCKPILE
 	balance.starting_reserve = TRIAL_RESERVE
 	balance.starting_fleet = TRIAL_FLEET
@@ -788,19 +900,31 @@ func gold_worth_of(player_id: int) -> int:
 ## Ce que les compétences de ce joueur multiplient, ou 1.
 func skill_factor(player_id: int, effect: StringName) -> float:
 	var factor: float = 1.0
-	for skill: int in skills.get(player_id, []):
-		if skill_effects.has(skill):
-			factor *= skill_effects[skill].get(effect, 1.0)
+	for skill_id: StringName in skills.get(player_id, []):
+		factor *= skill_list[skill_id].factors.get(effect, 1.0)
 	return factor
 
 
 ## Ce que les compétences de ce joueur ajoutent, ou 0.
 func skill_bonus(player_id: int, effect: StringName) -> int:
 	var bonus: int = 0
-	for skill: int in skills.get(player_id, []):
-		if skill_bonuses.has(skill):
-			bonus += skill_bonuses[skill].get(effect, 0)
+	for skill_id: StringName in skills.get(player_id, []):
+		bonus += skill_list[skill_id].bonuses.get(effect, 0)
 	return bonus
+
+
+## Compétences qu'offre un étage de cette spécialité.
+func skills_in(specialty: int, stage: int) -> Array[Skill]:
+	return skill_list.values().filter(
+		func(skill: Skill) -> bool: return skill.stage == stage and specialty in skill.specialties
+	)
+
+
+## Combien ce joueur en a déjà de cet étage.
+func learned_in(player: Player, stage: int) -> int:
+	return player.skills.filter(
+		func(skill_id: StringName) -> bool: return skill_list[skill_id].stage == stage
+	).size()
 
 
 ## Valeur de ce navire pour une statistique de `ShipStats` : son type, ses modules, puis
@@ -1020,7 +1144,7 @@ func commission_delay_of(player_id: int) -> float:
 	return commission_delay * skill_factor(player_id, &"commission_delay")
 
 
-## Durée d'un chantier de colons de ce joueur, s'il prend `time` aux autres.
+## Durée d'un chantier de ce joueur, s'il prend `time` aux autres.
 func work_time_of(player_id: int, time: float) -> float:
 	return time / skill_factor(player_id, &"work_speed")
 
@@ -1090,7 +1214,7 @@ func building_limit(building: int) -> int:
 	return 1
 
 
-## Travail des colons pour bâtir ceci : une exploitation demande moins de temps.
+## Travail des ouvriers pour bâtir ceci : une exploitation demande moins de temps.
 func building_time_of(player_id: int, building: int) -> float:
 	return work_time_of(
 		player_id, opening_time if Building.is_exploitation(building) else building_time

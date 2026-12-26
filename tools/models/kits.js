@@ -21,9 +21,9 @@ const at = (b, limb, draw) => {
   b.limb = LIMB.body;
 };
 
-/* Colons */
+/* Ouvriers et fermiers */
 
-/** Outils des colons, dans l'ordre de `people.gdshader`. */
+/** Leurs outils, dans l'ordre de `people.gdshader`. */
 const FIRST_TOOL = 6;
 /** Charges, dans l'ordre de `Goods` : or, épices, fourrures, rhum, bois, nourriture, pierre. */
 const FIRST_LOAD = 12;
@@ -33,7 +33,7 @@ const HAND = [0.125, SHOULDER - 0.28, 0.165];
 /** Outil tenu en main : le manche part vers +Y, penché de `turn` bras au repos. */
 const held = (b, turn, draw) => b.tilted(HAND, [0, 0, turn], draw);
 
-const SETTLER_TOOLS = [
+const LABOURER_TOOLS = [
   // Hache : le tranchant vers la gauche, pour frapper le tronc de côté.
   (b) => held(b, -2.4, () => {
     b.box('planks', [0.032, 0.54, 0.032], 0, 0.15, 0);
@@ -82,7 +82,7 @@ const straps = (b) => {
   for (const side of [-1, 1]) b.beam('leather', [-0.1, 0.8, side * 0.08], [0.085, 0.72, side * 0.075], 0.022, 0.012);
 };
 
-/** Ce que les colons rapportent sur le dos, par numéro de `Goods`. */
+/** Ce qu'ils portent sur le dos, par numéro de `Goods`. */
 const LOADS = {
   0: (b) => {
     b.box('darkPlanks', [0.2, 0.22, 0.32], -0.21, 0.62, 0);
@@ -136,8 +136,8 @@ const LOADS = {
   },
 };
 
-function settler(b) {
-  SETTLER_TOOLS.forEach((draw, index) => at(b, FIRST_TOOL + index, () => draw(b)));
+function labourer(b) {
+  LABOURER_TOOLS.forEach((draw, index) => at(b, FIRST_TOOL + index, () => draw(b)));
   Object.entries(LOADS).forEach(([goods, draw]) => at(b, FIRST_LOAD + Number(goods), () => {
     draw(b);
     straps(b);
@@ -314,7 +314,7 @@ function fiddle(b) {
   });
 }
 
-/** Ce que tient chaque figurant de `free_settlers.py` ; les autres ont les mains vides. */
+/** Ce que tient chaque figurant de `free_townsfolk.py` ; les autres ont les mains vides. */
 const WORKERS = {
   // Scie à main, la lame vers l'avant une fois le bras levé.
   sawyer: (b) => at(b, LIMB.rightArm, () => held(b, -2.25, () => {
@@ -477,10 +477,10 @@ function bomber(b, reach) {
   inHand(b, LIMB.blade, TORCH.up, () => torch(b));
 }
 
-/** Un dessin par tenue, dans l'ordre des tenues de `free_soldiers.py`, `free_settlers.py` et `free_captains.py`. */
+/** Un dessin par tenue, dans l'ordre des tenues de `free_soldiers.py`, `free_townsfolk.py` et `free_captains.py`. */
 const KITS = {
   soldiers: { musketeer, conquistador, buccaneer },
-  settlers: { settler },
+  labourers: { labourer },
   sailors: { sailor },
   captains: { admiral },
   residents: RESIDENTS,

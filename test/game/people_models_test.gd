@@ -53,7 +53,7 @@ func test_residents_keep_the_names_that_town_life_looks_for() -> void:
 func _scenes() -> Array[PackedScene]:
 	var scenes: Array[PackedScene] = []
 	for group: Dictionary in [
-		FactionModels.SETTLERS, FactionModels.SAILORS, FactionModels.SOLDIERS,
+		FactionModels.LABOURERS, FactionModels.SAILORS, FactionModels.SOLDIERS,
 		FactionModels.SPECIALISTS, FactionModels.RESIDENTS, FactionModels.CAPTAINS,
 	]:
 		for scene: PackedScene in group.values():

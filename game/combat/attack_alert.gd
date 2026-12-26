@@ -6,7 +6,6 @@ extends Node
 const KEY: Key = KEY_SPACE
 const TEXTS: Dictionary[int, String] = {
 	LandCombatSystem.Kind.SOLDIERS: "Vos soldats sont attaqués",
-	LandCombatSystem.Kind.SETTLERS: "Vos colons sont attaqués",
 	LandCombatSystem.Kind.CART: "Votre charrette est attaquée",
 	LandCombatSystem.Kind.SHIP: "Des soldats tirent sur votre navire",
 	LandCombatSystem.Kind.BUILDING: "Vos bâtiments sont attaqués",

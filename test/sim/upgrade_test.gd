@@ -47,13 +47,15 @@ func test_each_building_goes_from_level_one_to_five_by_paying() -> void:
 		assert_str(_upgrade(FRENCH_ID, place)).contains("maximum")
 
 
-func test_the_port_itself_goes_to_level_five_and_lodges_more_settlers() -> void:
+func test_the_port_itself_goes_to_level_five_and_has_more_carts() -> void:
 	for level: int in range(1, Balance.MAX_LEVEL):
 		assert_str(_submit(FRENCH_ID, UpgradeSystem.port_order(_port(FRENCH_ID).id))).is_empty()
 		TestMaps.finish_works(_simulation)
 		_simulation.advance(1.0)
 		assert_int(_port(FRENCH_ID).level).is_equal(level + 1)
-		assert_int(_view(FRENCH_ID).settlers_of(_port(FRENCH_ID).id).size()).is_equal(level + 1)
+		assert_int(_view(FRENCH_ID).site_carts_of(_port(FRENCH_ID).id).size()).is_equal(
+			_balance.site_carts[level]
+		)
 	assert_str(
 		_submit(FRENCH_ID, UpgradeSystem.port_order(_port(FRENCH_ID).id))
 	).contains("maximum")

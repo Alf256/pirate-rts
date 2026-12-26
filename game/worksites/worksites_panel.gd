@@ -1,14 +1,16 @@
 class_name WorksitesPanel
 extends VBoxContainer
-## Travaux du port sélectionné : ce que ses charrettes ont déjà apporté, et le temps qu'il
-## reste aux ouvriers.
+## Charrettes de chantier du port sélectionné, puis ses travaux : ce qu'elles ont déjà
+## apporté, et le temps qu'il reste aux ouvriers.
 
 var _lines: Dictionary[int, Label] = {}
+
+@onready var _carts: Label = %Carts
 
 
 func show_port(port: Port, view: PlayerView) -> void:
 	var sites: Array[Worksite] = view.worksites_of(port.id)
-	visible = not sites.is_empty()
+	_carts.text = carts_text(view.site_carts_of(port.id))
 	var ids: Array = sites.map(func(site: Worksite) -> int: return site.id)
 	for site_id: int in _lines.keys():
 		if site_id not in ids:
@@ -26,6 +28,16 @@ func show_port(port: Port, view: PlayerView) -> void:
 
 func line_for(site_id: int) -> Label:
 	return _lines.get(site_id)
+
+
+static func carts_text(carts: Array[SiteCart]) -> String:
+	var free: int = carts.filter(func(cart: SiteCart) -> bool:
+		return not cart.is_outside() and not cart.is_fleeing()
+	).size()
+	var busy: int = carts.size() - free
+	return "Charrettes de chantier : %d libre%s, %d occupée%s" % [
+		free, "s" if free > 1 else "", busy, "s" if busy > 1 else ""
+	]
 
 
 ## Ce qui se bâtit, ou le niveau visé par une amélioration.

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2tfjk7k38qxq"
-path="res://.godot/imported/settlers_english_paint.webp-c9fd64a9d9956c097a52babb9efea98c.ctex"
+uid="uid://di4tq6xg3g347"
+path="res://.godot/imported/labourers_french_paint.webp-96e5a34a4f709172bf20ba4721d9584e.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d87a4a0447db6a77cbedf22c006b18ed"
+"md5": "f305a02094af2ff7b77686b2915f189a"
 }
 
 [deps]
 
-source_file="res://assets/models/settlers_english_paint.webp"
-dest_files=["res://.godot/imported/settlers_english_paint.webp-c9fd64a9d9956c097a52babb9efea98c.ctex"]
+source_file="res://assets/models/labourers_french_paint.webp"
+dest_files=["res://.godot/imported/labourers_french_paint.webp-96e5a34a4f709172bf20ba4721d9584e.ctex"]
 
 [params]
 

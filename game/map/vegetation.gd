@@ -2,7 +2,7 @@ class_name Vegetation
 extends Node3D
 ## Arbres, plantes basses, rochers et falaises d'un carré de terre, selon son paysage. Un
 ## carré hors de l'écran n'est pas dessiné. Les arbres viennent de `Forest`, ne
-## tombent que sous la hache et repoussent ; les colons écartent le reste sur leur passage.
+## tombent que sous la hache et repoussent ; le reste s'écarte devant ce qui est bâti.
 
 ## Écart moyen entre deux plantes basses.
 const PLANT_SPACING: float = 2.4
@@ -99,7 +99,7 @@ var _low_plants: Array[MultiMeshInstance3D] = []
 var _tall_plants: Dictionary[MultiMeshInstance3D, StringName] = {}
 ## Où se trouve chaque plante encore debout. Les arbres sont à part.
 var _places: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
-## De même pour les pans de falaise et leurs blocs, que les colons n'écartent pas.
+## De même pour les pans de falaise et leurs blocs, qui s'ouvrent seulement devant une route ou un bâtiment.
 var _cliffs: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
 ## Rang dans la forêt de chaque arbre encore debout, dans l'ordre où il est dessiné.
 var _trees: Dictionary[MultiMeshInstance3D, PackedInt32Array] = {}

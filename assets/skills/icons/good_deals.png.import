@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bepycdfrmbtt1"
-path="res://.godot/imported/settlers_spanish_paint.webp-2acd55c4f5f7a0db1d19180d6822c52c.ctex"
+uid="uid://db44d7tnwgc2a"
+path="res://.godot/imported/good_deals.png-633666a0c419572a39e69d118bfec888.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "b952657f635d3dd89ff3f3eccb9ca81f"
 }
 
 [deps]
 
-source_file="res://assets/models/settlers_spanish_paint.webp"
-dest_files=["res://.godot/imported/settlers_spanish_paint.webp-2acd55c4f5f7a0db1d19180d6822c52c.ctex"]
+source_file="res://assets/skills/icons/good_deals.png"
+dest_files=["res://.godot/imported/good_deals.png-633666a0c419572a39e69d118bfec888.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

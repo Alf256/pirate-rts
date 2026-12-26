@@ -22,7 +22,7 @@ func setup(state: Match, config: MatchConfig) -> void:
 	for index: int in config.factions.size():
 		var port: Port = state.add_port(index + 1, config.start_ports[index])
 		if state.balance.starting_clearing > 0.0:
-			WoodcuttingSystem.fell(
+			Woodcutting.fell(
 				state, state.map.forest().near(port.position, state.balance.starting_clearing),
 				true
 			)

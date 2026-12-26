@@ -47,24 +47,53 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Spécialité et compétences
 
-- Chaque joueur choisit une spécialité : militaire, navale ou économique. Le choix est définitif, mais peut attendre : sans lui, on joue normalement.
-- Une compétence s'achète avec des points de compétence (PC). Chacun commence avec 1 PC, et les quêtes en donnent d'autres. Une partie d'essai en donne 10 au départ, de quoi remplir un arbre.
+- Chaque joueur choisit une des trois spécialités de son camp. Le choix est définitif, mais peut attendre : sans lui, on joue normalement.
+- Une compétence s'achète avec des points de compétence (PC). Chacun commence avec 3 PC, dans toute partie, d'essai ou non, et les quêtes en donnent d'autres.
 - Chaque arbre a huit compétences sur trois étages. Il en faut une du premier pour ouvrir le deuxième, et deux du deuxième pour ouvrir le troisième. Elles coûtent 1, 1 puis 2 PC.
 
-| Étage | Militaire | Navale | Économique |
-| --- | --- | --- | --- |
-| 1 | Marche forcée : soldats 15 % plus rapides | Bon vent : navires 8 % plus rapides | Bonnes récoltes : récolte 15 % plus rapide |
-| 1 | Solde : renforts 40 % plus rapides | Charpentiers : 1 bois répare 75 points de coque au lieu de 50 | Entrepôts pleins : 1 place de plus par ressource dans chaque port |
-| 1 | Remparts : bâtiments 25 % plus solides | Cales sèches : navires construits 25 % plus vite | Bonnes routes : charrettes 40 % plus rapides |
-| 2 | Tir groupé : tirs des soldats 15 % plus forts | Canonniers : tirs large et long rechargés 15 % plus vite | Ateliers : recettes 25 % plus rapides |
-| 2 | Vétérans : une recrue commence au moins au niveau 2 | Chêne massif : 15 % de coque en plus | Négoce : la commande suivante arrive deux fois plus tôt |
-| 2 | Siège : un port se prend 40 % plus vite | Manœuvre : la capacité revient deux fois plus tôt | Contremaîtres : chantiers 30 % plus rapides |
-| 3 | Grande armée : une unité de soldats de plus | Amirauté : un navire de plus, à tous les paliers | Colonie prospère : une unité de colons de plus par port |
-| 3 | Élite : unités spéciales dès la caserne de niveau 1 | Longue-vue : navires voient 30 % plus loin | Compagnie des Indes : 10 points de plus par export, commande ou abordage |
+| Camp | Spécialité | Étage 1 | Étage 2 | Étage 3 |
+| --- | --- | --- | --- | --- |
+| Pirates | Contrebande | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Manœuvre, Ateliers, Contremaîtres | Longue-vue, Colonie prospère |
+| Pirates | Piraterie | Bon vent, Charpentiers, Cales sèches | Canonniers, Chêne massif, Manœuvre | Amirauté, Bonnes affaires |
+| Pirates | Militaire | Marche forcée, Solde, Remparts | Tir groupé, Vétérans, Siège | Grande armée, Élite |
+| Français | Marine royale | Bon vent, Charpentiers, Cales sèches | Canonniers, Chêne massif, Manœuvre | Amirauté, Longue-vue |
+| Français | Corsaire | Marche forcée, Solde, Bon vent | Vétérans, Siège, Manœuvre | Grande armée, Élite |
+| Français | Compagnie des Indes | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Ateliers, Négoce, Contremaîtres | Colonie prospère, Bonnes affaires |
+| Espagnols | Flotte au trésor | Cales sèches, Entrepôts pleins, Bonnes routes | Canonniers, Chêne massif, Négoce | Amirauté, Bonnes affaires |
+| Espagnols | Foi | Marche forcée, Solde, Bonnes récoltes | Vétérans, Ateliers, Contremaîtres | Élite, Colonie prospère |
+| Espagnols | Fortification | Solde, Remparts, Charpentiers | Tir groupé, Canonniers, Contremaîtres | Grande armée, Longue-vue |
 
+| Étage | Compétence | Effet |
+| --- | --- | --- |
+| 1 | Marche forcée | Soldats 15 % plus rapides |
+| 1 | Solde | Renforts 40 % plus rapides |
+| 1 | Remparts | Bâtiments 25 % plus solides |
+| 1 | Bon vent | Navires 8 % plus rapides |
+| 1 | Charpentiers | 1 bois répare 75 points de coque au lieu de 50 |
+| 1 | Cales sèches | Navires construits 25 % plus vite |
+| 1 | Bonnes récoltes | Récolte 15 % plus rapide |
+| 1 | Entrepôts pleins | 1 place de plus par ressource dans chaque port |
+| 1 | Bonnes routes | Charrettes 40 % plus rapides |
+| 2 | Tir groupé | Tirs des soldats 15 % plus forts |
+| 2 | Vétérans | Une recrue commence au moins au niveau 2 |
+| 2 | Siège | Un port se prend 40 % plus vite |
+| 2 | Canonniers | Tirs large et long rechargés 15 % plus vite |
+| 2 | Chêne massif | 15 % de coque en plus |
+| 2 | Manœuvre | La capacité revient deux fois plus tôt |
+| 2 | Ateliers | Recettes 25 % plus rapides |
+| 2 | Négoce | La commande suivante arrive deux fois plus tôt |
+| 2 | Contremaîtres | Chantiers 30 % plus rapides |
+| 3 | Grande armée | Une unité de soldats de plus |
+| 3 | Élite | Unités spéciales dès la caserne de niveau 1 |
+| 3 | Amirauté | Un navire de plus, à tous les paliers |
+| 3 | Longue-vue | Navires voient 30 % plus loin |
+| 3 | Colonie prospère | Une charrette de chantier de plus par port |
+| 3 | Bonnes affaires | 10 points de plus par export, commande ou abordage |
+
+- Une compétence peut servir plusieurs spécialités. Toutes sont dans `Balance.skill_list` : en ajouter une demande une entrée dans cette liste, son icône et son test.
 - L'effet est immédiat et vaut pour tout ce que le joueur possède, même acquis ensuite. Ce qu'il perd suit les compétences de son nouveau joueur.
 - Une coque ou un bâtiment renforcés gardent la même part de dégâts.
-- Tout se lit dans le livre de bord, qui couvre l'écran sans arrêter la partie. Au début, il montre trois feuilles, une par spécialité, avec sa scène peinte. On signe d'un cachet de cire, en deux clics pour éviter une erreur, ou on remet à plus tard.
+- Tout se lit dans le livre de bord, qui couvre l'écran sans arrêter la partie. Au début, il montre trois feuilles, une par spécialité du camp, avec sa scène peinte. On signe d'un cachet de cire, en deux clics pour éviter une erreur, ou on remet à plus tard.
 - Ensuite, le bouton du livre, en haut à droite, ou la touche K ouvre l'arbre : la scène à gauche, les compétences à droite. Acquise, elle porte un cachet ; disponible, son prix est entouré ; verrouillée, elle a un cadenas, et son étage dit combien de compétences il attend. Échap referme le livre.
 - Le bouton brille et affiche les PC tant qu'il en reste.
 - Les adversaires ne reçoivent ni la spécialité, ni les PC, ni les compétences. La coque et les dégâts d'un bâtiment leur arrivent sans le bonus, pour ne pas le trahir.
@@ -107,7 +136,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Ports
 
-- Un port ne produit rien seul : ses exploitations et ses colons remplissent son stock.
+- Un port ne produit rien seul : ses exploitations et ses ateliers remplissent son stock.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».
@@ -116,26 +145,16 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 - Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre.
 - Un port ne se détruit pas, il se prend : voir « Attaque des ports ».
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 5 : voir « Améliorations ».
-- Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une unité de colons. Tous voient le niveau d'un port.
+- Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une charrette de chantier. Tous voient le niveau d'un port.
 
 ### Menu d'un port
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
 - Ce menu a quatre groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port, ses extensions et son feu), « Exploiter » (champ, carrière, plantation, trappeurs, mine) et « Améliorer » (améliorations et réparations de la ville). Il s'ouvre sur « Bâtir ».
-- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses chantiers et leurs livraisons, ses colons, ce que fabriquent ses bâtiments et la commande de la métropole.
+- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
-- Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut tient sur une seule ligne fine : le total des dix ressources dans tous les ports du joueur, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
-
-### Colons
-
-- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau, donc 5 au maximum, sans compter les compétences.
-- Le joueur choisit une unité d'un clic sur la carte ou dans le menu du port, puis l'envoie sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
-- Les colons abattent des arbres et ne font rien d'autre : le port bâtit sans eux, voir « Chantiers », et les exploitations travaillent seules, voir « Exploitations ». Les colons n'ont pas d'expérience.
-- Stock de bois plein : l'unité attend au port. Elle repart dès qu'une place se libère.
-- Au travail, ils font le geste de leur tâche : hache pour le bois, marteau sur un chantier. Le geste suit ce qu'ils font, pas le dernier ordre reçu. Au retour, leur chargement se voit sur leur dos.
-- Un adversaire voit les colons, leur geste et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock : à l'aller, leurs mains sont vides.
 
 ### Soldats
 
@@ -177,22 +196,21 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | --- | --- |
 | Portée | 22 |
 | Une salve | toutes les 4 secondes |
-| Effet par soldat et par salve | 0,2 soldat ou colon à terre, ou 1 point de coque |
+| Effet par soldat et par salve | 0,2 soldat à terre, ou 1 point de coque ; une charrette fuit au premier coup |
 | Renforts | 1 nourriture et 6 secondes par soldat |
 
-- À l'arrêt, une unité tire seule sur l'ennemi le plus proche : d'abord les soldats, puis les colons et les navires. **En marche, elle ne tire pas** : battre en retraite sauve les survivants, mais sous le feu.
+- À l'arrêt, une unité tire seule sur l'ennemi le plus proche : d'abord les soldats, puis les charrettes et les navires. **En marche, elle ne tire pas** : battre en retraite sauve les survivants, mais sous le feu.
 - Clic droit sur un ennemi : l'unité s'approche jusqu'à portée, s'arrête, tire sur lui et le suit s'il bouge. Elle abandonne s'il sort de vue ou s'il n'y a pas de chemin. Concentrer les tirs de deux unités fait gagner un combat égal.
 - Une unité perd ses soldats un par un et tire moins fort à mesure. Toutes les salves d'un même instant partent ensemble : deux unités peuvent s'anéantir.
 - Une montagne, une falaise, un port ou un bâtiment arrête les tirs ; les arbres, non.
 - Des soldats peuvent viser et couler un navire à portée du rivage, sauf un navire de secours protégé ou un navire que leur camp aborde. Un navire ne tire pas sur des soldats.
-- Des colons touchés lâchent leur travail et leur chargement, et courent à leur port, à 6 unités par seconde. À l'intérieur, rien ne les atteint. Ils y restent 20 secondes, puis repartent au complet.
-- Une unité de colons perdue est remplacée gratuitement après 2 minutes.
+- Une charrette touchée rentre en hâte, à 6 unités par seconde : voir « Routes et charrettes ».
 - Renforts : le bouton du panneau envoie l'unité à sa caserne la plus proche. À moins de 30 unités d'elle, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
 - Un joueur attaqué hors de son écran est prévenu : une annonce, un cercle rouge sur la minimap, et Espace pour y aller. Au plus une alerte toutes les 20 secondes au même endroit. Elle dit où il est touché, pas d'où l'on tire.
 
 ### Armes et niveaux des soldats
 
-| Arme | Camp | Portée | Une attaque toutes les | Effet sur soldats et colons | Bâtiments et navires | Marche |
+| Arme | Camp | Portée | Une attaque toutes les | Effet sur des soldats | Bâtiments et navires | Marche |
 | --- | --- | --- | --- | --- | --- | --- |
 | Mousquet | Français | 22 | 4 s | 0,2 | 1 et 1 | 5 |
 | Grenades | Français | 12 | 5 s | 0,15 | 3,75 et 2 | 5 |
@@ -204,7 +222,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
 - Changer d'arme : un bouton du panneau ou du menu de la caserne, à moins de 30 unités d'une de ses casernes. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
-- Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Les colons n'en rapportent pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
+- Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Une charrette n'en rapporte pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
 - Tous voient l'arme et le niveau d'une unité ; son propriétaire voit aussi son expérience.
 
@@ -243,25 +261,21 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Les canons du port et de ses tours tirent sur les soldats à portée, sauf derrière une montagne.
 - Des soldats à côté d'un port ennemi le prennent en 30 secondes. Des soldats d'un autre camp tout proches arrêtent le compte ; si les assaillants partent ou tombent, il repart de zéro.
 - Le propriétaire est prévenu dès la première seconde, où qu'il regarde. Lui et l'assaillant lisent le temps restant au-dessus du port.
-- Le port pris change de camp pour tous, avec son niveau, son stock, ses bâtiments et ses exploitations. De nouveaux colons remplacent les anciens, et les chantiers en cours sont perdus. Un navire en construction est annulé et remboursé aux ports qui l'ont payé.
+- Le port pris change de camp pour tous, avec son niveau, son stock, ses bâtiments et ses exploitations. Les chantiers en cours sont perdus. Un navire en construction est annulé et remboursé aux ports qui l'ont payé.
 - Un bâtiment unique pris garde son effet et s'améliore, même si son nouveau camp ne sait pas en construire.
 - Prendre un port ne rapporte aucun point. Un joueur à sa limite de ports ne peut pas en prendre : il est prévenu à l'arrivée.
 - Une prise en cours et les dégâts ne parviennent pas aux joueurs qui ne voient pas le port : ils trahiraient des soldats cachés.
 
-### Abattage
+### Forêt
 
-- Chaque arbre de la carte se récolte et disparaît chez tous les joueurs, puis repousse. La forêt n'a pas de point de récolte : c'est en choisissant les arbres que le joueur dégage le terrain qu'il veut.
-- Un clic droit sur un arbre y envoie l'unité choisie. Elle abat cet arbre et les 3 plus proches, un par colon, puis rapporte 1 bois au port. Un arbre demande 25 secondes au niveau 1, à quoi s'ajoute la marche : abattre près du port va plus vite.
-- Elle continue ensuite avec les arbres voisins, jusqu'à un nouvel ordre. Deux unités n'abattent jamais le même arbre.
-- Les arbres sont à la même portée que les gisements, et les colons ne traversent pas la mer.
-- Un ordre d'abattage s'exécute même si le stock de bois est plein : le bois en trop est perdu. Ensuite, l'unité attend une place comme pour les autres ressources.
+- Chaque arbre de la carte peut tomber, chez tous les joueurs au même moment, puis il repousse. Personne ne l'abat à la main : une scierie coupe ceux qui l'entourent, et un chantier dégage sa place, sans donner de bois.
 - Les rochers, les buissons et l'herbe ne donnent rien.
 
 ### Repousse et gibier
 
 - Un arbre repousse au même endroit 8 minutes après sa coupe, au même moment pour tous : on voit une pousse, un jeune arbre, puis l'arbre, à intervalles égaux. Seul l'arbre entier se récolte et empêche de bâtir.
 - Rien ne repousse à moins de 12 unités d'un port, d'un bâtiment, d'un chantier ou d'une exploitation : une pousse déjà là disparaît. Si le bâtiment est détruit, la forêt reprend sa place.
-- Un arbre attend que les colons et les soldats posés à sa place soient partis.
+- Un arbre attend que les soldats posés à sa place soient partis.
 - Une forêt rasée d'un coup repousse par morceaux, 150 arbres par seconde au plus.
 - Un gisement de gibier a 6 animaux. Chaque cargaison de fourrures en prend un, quand la charrette est chargée. Il revient après 5 minutes. S'il n'en reste plus, les trappeurs attendent.
 - Le nombre d'animaux affichés est ce qui reste à prendre. Un joueur le connaît autour de ses ports et là où il voit ; ailleurs, il garde ce qu'il a vu en dernier.
@@ -365,7 +379,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
 - Des porteurs apportent, avec une charrette tirée par une mule, à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, caserne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
 - Chaque exploitation a aussi sa charrette, qui porte ses cargaisons au dépôt : voir « Exploitations ».
-- Ce ne sont pas des colons du joueur : les charrettes ne comptent pas dans ses unités et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
+- Les charrettes ne comptent pas dans les unités du joueur et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
 - On reconnaît la ressource dans la charrette : grumes, pierres taillées, coffres d'or, sacs et maïs, paniers d'épices, peaux, ou caisses et tonneaux pour ce qui se fabrique. La couverture de la mule est aux couleurs du camp. Pour repartir, l'attelage pivote autour de ses roues ; roues et sabots suivent le chemin parcouru, sans glisser, à toutes les vitesses.
 - Des soldats ennemis tirent sur les charrettes à leur portée. Touchée, une charrette rentre en hâte avec son chargement, au dépôt ou à son exploitation, et repart après 60 secondes. Personne ne meurt, mais le bâtiment ou l'exploitation attend. Ce qui était déjà arrivé continue de servir.
 - Un bâtiment détruit rend au port les ressources qu'il attendait ou travaillait. Sans chantier naval, le navire commencé se finit au port. Un port pris rembourse un navire et une recrue à ceux qui les ont payés ; le reste suit le port.
@@ -394,7 +408,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 | Ouvrage | Niveau 2 | Niveau 3 | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
-| Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4, 5, 6 et 7 places par ressource ; 1, 2, 3, 4 et 5 unités de colons ; tirs à 5, 7,5, 10, 12,5 et 15 dégâts |
+| Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4, 5, 6 et 7 places par ressource ; 2, 3, 4, 5 et 6 charrettes de chantier ; tirs à 5, 7,5, 10, 12,5 et 15 dégâts |
 | Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4, 6, 8 et 10 places de plus pour chaque ressource |
 | Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30, 22, 15, 12 et 10 s |
 | Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2, 3, 4 et 5 canons de plus |
@@ -469,7 +483,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Les gisements sont fixes et inépuisables, sauf le gibier, qui met du temps à revenir. Ils se découvrent en explorant la carte.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
-- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Il faut d'abord bâtir l'exploitation : champ, carrière, mine, camp de trappeurs ou plantation. Le bois vient des arbres : des colons les abattent, ou une scierie.
+- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Il faut d'abord bâtir l'exploitation : champ, carrière, mine, camp de trappeurs ou plantation. Le bois vient des arbres, qu'une scierie abat.
 - Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
 - **Une exploitation bâtie travaille seule**, sans que le joueur y envoie personne. Ses ouvriers, qui sont un décor, chargent sa charrette ; elle porte la cargaison au dépôt par la route, et la ressource n'entre dans le stock qu'à l'arrivée.
 - Une exploitation donne une cargaison toutes les 4 minutes, quelle que soit la longueur de sa route : plus la route est longue, plus le chargement est court. Il dure au moins 10 secondes, donc une route de plus de 230 unités ralentit la récolte. « Bonnes routes » raccourcit le trajet.
@@ -477,7 +491,6 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Stock plein : la charrette attend chargée devant le dépôt, et l'exploitation avec elle. Tout repart dès qu'une place se libère.
 - Sans chemin à pied jusqu'au dépôt, l'exploitation produit quand même, sans charrette sur la carte.
 - Les pirates exploitent la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
-- Un clic droit de colons sur un gisement ne fait que l'expliquer : sauvage, un message dit quoi bâtir ; bâti, qu'il travaille seul.
 - Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
 - **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut à moins de 40 unités de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
@@ -501,13 +514,13 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - L'équipage vit sur le pont : une dizaine à une quinzaine de marins par navire, plus quatre gabiers sur les vergues. Chacun marche jusqu'à un poste, y travaille quelques secondes, puis en change. En mer : cordages, vigie, balai et seau. À l'arrêt : sacs, balai et bavardages. Dans une tempête : tous aux cordages. Pendant 14 secondes après un tir : aux canons du côté qui tire. Cela ne change aucune règle.
 - Chaque navire a son capitaine à la barre, aux couleurs du camp qui le mène : une roue sur un gros navire, une barre franche sur un petit. La barre et ses mains suivent les virages. Il montre du doigt celui sur qui son navire tire, s'accroche dans une tempête, et à l'arrêt il scrute l'horizon et donne ses ordres. Celui du navire amiral porte la cape, la plume et la longue-vue. Un navire pris change de capitaine ; un radeau n'en a pas. Cela ne change aucune règle.
 - Le modèle du navire contient le tracé de son pont (`deck`) et ses postes (`post_…`) : aucun marin ne traverse un mât, un canon ou le bord.
-- Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons ; les soldats sont un peu plus grands, pour se lire de loin.
+- Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des ouvriers ; les soldats sont un peu plus grands, pour se lire de loin.
 - Au zoom de départ, un navire se reconnaît sans zoomer.
 - La carte mesure 2 700 × 2 340 unités, soit 321 longueurs de navire d'ouest en est. La grande île du centre en fait 85 de long.
 - Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
 - Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les unités terrestres : voir « Soldats ».
-- Au départ, un joueur a un port, des colons et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : tout se bâtit.
-- La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
+- Au départ, un joueur a un port, deux charrettes de chantier et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : tout se bâtit.
+- La caméra va de quelques ouvriers à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
@@ -515,7 +528,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Mouton | hauteur | 0,4 |
 | Buisson à épices | hauteur | 0,55 |
 | Épi de maïs | hauteur | 0,75 |
-| Colon | hauteur | 0,8 |
+| Ouvrier | hauteur | 0,8 |
 | Mule et sa charrette | longueur | 2,2 |
 | Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |
@@ -559,7 +572,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 - Les montagnes attrapent la pluie : leurs pentes sont plus vertes que la plaine, et leurs sommets sont de roche nue.
 - Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.
-- Les colons ouvrent un sentier dans la forêt en marchant sans toucher aux arbres. Ceux-ci ne tombent que sous la hache.
+- Les arbres ne tombent que sous la hache d'une scierie, ou à la place d'un bâtiment.
 
 ### Navires
 
@@ -583,9 +596,9 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un navire mesure 8,4 unités de long. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
 - Deux navires ne se traversent pas. Leurs coques se repoussent et glissent l'une contre l'autre, sans dégâts. Un groupe se range avec 18 unités entre deux navires.
 - Ordres de RTS : clic pour se déplacer ou attaquer.
-- Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble, ou colons entre eux, même de ports différents. S'il y a un navire ou des soldats dans le rectangle, les colons n'en font pas partie.
+- Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble.
 - Un clic droit s'adresse à tout le groupe. À terre, les soldats marchent et les navires restent où ils sont, sauf ceux qui ont des soldats à débarquer. En mer, seuls les navires partent. Sur un navire du joueur, l'unité la plus proche embarque et les autres restent à terre.
-- Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart. Plusieurs unités de colons abattent des arbres voisins ; celles dont le port est trop loin restent à leur travail.
+- Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart.
 - Un navire porte au plus une cargaison, deux pour un galion, quatre pour un baleinier, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
 - Au chargement, le joueur choisit parmi les ressources qui s'exportent.
 - Tout le monde voit ce que porte un navire en vue.
@@ -714,7 +727,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
   - **à portée de vue** : en couleurs, avec un bord à l'encre.
 - Un endroit se découvre dès qu'il est à portée de vue d'un navire, d'un port ou de soldats à terre du joueur, et le reste pour toute la partie. Un joueur qui se reconnecte redécouvre la carte.
 - La découverte ne change aucun ordre : un navire peut partir vers l'inconnu.
-- Les navires, soldats et colons ennemis ne sont visibles qu'à portée de vue d'un navire, d'un port ou de soldats à terre du joueur.
+- Les navires, soldats et charrettes ennemis ne sont visibles qu'à portée de vue d'un navire, d'un port ou de soldats à terre du joueur.
 
 ### Sillage
 
@@ -752,12 +765,12 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Tout ce qu'elle croise réagit, sans rien changer aux règles, et reprend son allure normale quand elle s'éloigne. Le vent souffle dans le sens où elle avance et faiblit près du bord.
   - Navires : les voiles se gonflent, puis se replient sur leurs vergues ; les drapeaux se couchent et la coque tangue plus fort.
   - Ports et bâtiments : les volets se ferment, les lanternes s'allument, le linge et les drapeaux claquent, les palmiers plient.
-  - Colons, soldats et habitants : ils se courbent et se protègent la tête. Un soldat qui tire et un colon qui travaille gardent leur geste.
+  - Ouvriers, soldats et habitants : ils se courbent et se protègent la tête. Un soldat qui tire et un ouvrier qui travaille gardent leur geste.
 
 ### Jour et nuit
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 30 de crépuscule, 150 de nuit et 30 d'aube. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
-- La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe de colons ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
+- La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe d'ouvriers ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
 - En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant le crépuscule et revient pendant l'aube. Un phare et un feu de port gardent leur portée tant qu'ils ont de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
 - Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu. Un tir long part dans une direction, donc il peut toujours partir à l'aveugle ; le tireur n'apprend un impact que s'il le voit.
 - Une annonce prévient à la tombée de la nuit et à l'aube. Entre les deux, une lune au-dessus de la rose des vents donne la part de vue qui reste et le temps avant le plein jour.
@@ -774,7 +787,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Les arbres et les plantes restent nets. Chaque arbre a sa nuance, une cime au soleil et un trait d'encre qui le détache de ses voisins.
 - Quand on zoome, le pinceau s'efface : le sol montre ses brins et ses grains, avec des herbes, des fleurs, des cailloux et du bois mort. La mer ne montre plus que ses vraies vagues, sans touches. Ces détails du sol sont du décor : rien n'y pousse sous un bâtiment.
 - L'écume et la trace d'un navire laissent voir les vagues au travers.
-- Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Colons et soldats restent nets, sans trait : à leur taille, il les noircirait.
+- Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Ouvriers et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
 - L'écran de lancement a le même rendu.
 

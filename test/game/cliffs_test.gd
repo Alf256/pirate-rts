@@ -22,7 +22,7 @@ func test_rock_faces_stand_on_steep_shores_and_look_at_the_sea() -> void:
 	assert_int(count).is_greater(5)
 
 
-func test_colonists_never_cut_a_cliff_but_a_road_does() -> void:
+func test_clearing_plants_never_cuts_a_cliff_but_a_road_does() -> void:
 	var forest: Forest = CaribbeanMap.create().forest()
 	Vegetation.load_models()
 	var count: int = 0

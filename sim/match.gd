@@ -17,7 +17,6 @@ var players: Dictionary[int, Player] = {}
 var ships: Dictionary[int, Ship] = {}
 var ports: Dictionary[int, Port] = {}
 var port_sites: Dictionary[int, PortSite] = {}
-var settlers: Dictionary[int, Settlers] = {}
 var porters: Dictionary[int, Porters] = {}
 var farm_carts: Dictionary[int, FarmCart] = {}
 var site_carts: Dictionary[int, SiteCart] = {}
@@ -123,17 +122,13 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.position = position
 	_find_harvestable(port)
 	ports[port.id] = port
-	add_settlers(port)
 	return port
 
 
 ## Change le port de camp, avec son stock, ses bâtiments et ses exploitations. Les
-## colons de l'ancien camp laissent la place à ceux du nouveau, et les chantiers sont
-## perdus. Un navire en construction est annulé et remboursé, comme une commande de la
+## chantiers sont perdus. Un navire en construction est annulé et remboursé, comme une commande de la
 ## métropole en cours.
 func transfer_port(port: Port, new_owner_id: int) -> void:
-	for unit: Settlers in settlers_of(port):
-		settlers.erase(unit.id)
 	for site: Worksite in worksites_of(port):
 		worksites.erase(site.id)
 	if port.is_building():
@@ -156,13 +151,10 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 	for index: int in port.building_damage.size():
 		port.building_damage[index] *= solidity
 	port.owner_id = new_owner_id
-	port.settlers_due.clear()
 	port.refining.clear()
 	port.paused_products.clear()
 	port.end_capture()
 	_find_harvestable(port)
-	for _unit: int in port.max_settlers(balance):
-		add_settlers(port)
 
 
 func _move_share(payment: Dictionary[int, Dictionary], from_id: int, to_id: int) -> void:
@@ -175,7 +167,7 @@ func _move_share(payment: Dictionary[int, Dictionary], from_id: int, to_id: int)
 		kept[goods] = kept.get(goods, 0) + share[goods]
 
 
-## Ce que les colons de ce port peuvent récolter dépend aussi de leur camp.
+## Ce que l'on peut exploiter autour de ce port dépend aussi de son camp.
 func _find_harvestable(port: Port) -> void:
 	port.harvestable.clear()
 	for deposit: Deposit in map.deposits_within(port.position, balance.harvest_range):
@@ -186,26 +178,6 @@ func _find_harvestable(port: Port) -> void:
 	if not map.forest().reachable(port.position, balance.harvest_range).is_empty():
 		port.harvestable.append(Goods.WOOD)
 	port.harvestable.sort()
-
-
-## Sans consigne, ils abattent les arbres : les exploitations travaillent seules.
-func add_settlers(port: Port) -> Settlers:
-	var unit := Settlers.new()
-	unit.id = new_id()
-	unit.owner_id = port.owner_id
-	unit.port_id = port.id
-	unit.position = port.position
-	unit.aim = port.position
-	if Goods.WOOD in port.harvestable:
-		unit.goods = Goods.WOOD
-	settlers[unit.id] = unit
-	return unit
-
-
-func settlers_of(port: Port) -> Array[Settlers]:
-	return settlers.values().filter(
-		func(unit: Settlers) -> bool: return unit.port_id == port.id
-	)
 
 
 ## Travaux de ce port, les plus anciens d'abord.
