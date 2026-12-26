@@ -27,7 +27,7 @@ func show_result(event: MatchEvent) -> void:
 		for other: Dictionary in ranking:
 			rank += int(other["score"] > line["score"])
 		lines.append("%d.  %s%s  —  %d points" % [
-			rank, faction_name, " (toi)" if is_own else "", line["score"]
+			rank, faction_name, " (vous)" if is_own else "", line["score"]
 		])
 	if winners.size() > 1:
 		%Title.text = "Égalité entre %s" % " et ".join(winners)

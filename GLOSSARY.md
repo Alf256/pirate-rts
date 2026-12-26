@@ -2,6 +2,8 @@
 
 Documents en français, code en anglais. Un concept a un seul nom dans le code : celui de ce tableau. Un nouveau concept s'ajoute ici dans la même PR que son code.
 
+Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bouton reste à l'infinitif : « Bâtir ». `formal_address_test.gd` le vérifie.
+
 | Français | Code | Définition |
 | --- | --- | --- |
 | Partie | `Match` | Une session de jeu, du départ à la victoire |
@@ -49,6 +51,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Récolte | `Harvest` | Aller-retour des colons entre le port et un gisement ou des arbres |
 | Abattage | `Woodcutting` | Coupe des arbres désignés par le joueur, qui donne du bois et dégage la place |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres doivent être abattus |
+| Extension du port | `PortExtension`, `SeaMap.extension_places` | Bâtiment accolé au port, à une place fixe : entrepôt vers les terres (`INLAND`), chantier naval sur la côte (`SHORE`). Le côté `HEADLAND` attend le Fort |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
 | Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), maison (`HOUSE`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), comptoir commercial (`TRADING_POST`) ou caserne, ajouté à un port par ses colons |
 | Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, phare des naufrageurs (`WRECKERS_LIGHT`) pirate |
@@ -152,8 +155,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Groupe du menu | `PortActions.Group` | Bâtir, exploiter ou améliorer : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
-| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons à l'encre sur un parchemin, avec un dessin qui bouge (`TitleScene`) |
-| Table du capitaine | `CaptainDesk` | Décor de l'écran de lancement et du salon : le parchemin, la bougie qui l'éclaire et ce qui traîne autour |
+| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |
 | Exploration | `Exploration` | Ce qu'un joueur a déjà vu de la carte, dessiné à l'encre une fois hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |

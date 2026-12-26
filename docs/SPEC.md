@@ -120,12 +120,12 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 ### Menu d'un port
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
-- Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Exploiter » (champ, carrière, plantation, trappeurs, mine) et « Améliorer » (améliorations et réparations). Il s'ouvre sur « Bâtir ».
+- Ce menu a quatre groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port, ses extensions et son feu), « Exploiter » (champ, carrière, plantation, trappeurs, mine) et « Améliorer » (améliorations et réparations de la ville). Il s'ouvre sur « Bâtir ».
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons, ce que fabriquent ses bâtiments et la commande de la métropole.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
-- La barre du haut montre sur une ligne le total des dix ressources dans tous les ports du joueur.
+- La barre du haut tient sur une seule ligne fine : le total des dix ressources dans tous les ports du joueur, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
 
 ### Colons
 
@@ -273,13 +273,11 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 ### Bâtiments
 
 - Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
-- Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment. Un chantier naval se pose au bord de l'eau.
+- Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment.
 - Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
-| Entrepôt | 2 bois, 1 fourrure | 2 places de plus pour chaque ressource |
-| Chantier naval | 3 bois, 1 pierre | Un navire se construit en 30 s au lieu de 45 s |
 | Tour | 2 pierres, 2 or | Un deuxième canon, qui tire en même temps que le premier |
 | Maison, 2 par port au maximum | 2 bois, 1 nourriture | Une unité de colons de plus dans ce port |
 | Distillerie | 2 bois, 1 pierre | Fabrique du rhum |
@@ -291,6 +289,19 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours, avec ses colons au travail.
 - Un chantier passe par quatre stades, un par quart du travail : fondations, charpente, murs, toit. C'est visuel : la durée ne change pas.
+
+### Extensions du port
+
+- L'entrepôt et le chantier naval ne se posent pas en ville : ils s'accolent au port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
+- Le reste suit les règles des bâtiments : une unité de colons y travaille 1 min 30, ils ont une solidité et cinq niveaux, et un port pris les garde.
+
+| Extension | Coût | Côté du port | Effet, dès la fin du chantier |
+| --- | --- | --- | --- |
+| Entrepôt | 2 bois, 1 fourrure | Derrière, vers les terres | 2 places de plus pour chaque ressource |
+| Chantier naval | 3 bois, 1 pierre | Sur la côte, sa cale face à l'eau | Un navire se construit en 30 s au lieu de 45 s |
+
+- Chaque port de la carte a trois places, calculées d'après la côte et le relief, à 20 unités au plus : vers les terres, sur la côte avec la mer libre devant la cale, et sur la côte de l'autre côté. Rien n'y pousse, et on ne peut rien bâtir d'autre sur celles qui servent.
+- Ajouter une extension demande une ligne dans `PortExtension.SIDES`, avec un côté encore libre.
 
 ### Architecture et bâtiments uniques
 
@@ -728,15 +739,14 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - L'écume et la trace d'un navire laissent voir les vagues au travers.
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Colons et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
-- Le dessin de l'écran de lancement montre les mêmes modèles, repassés à la plume.
+- L'écran de lancement a le même rendu.
 
 ### Écran de lancement
 
 - Pendant le chargement, l'emblème et le titre du jeu, à la place du logo de Godot.
-- Puis la table du capitaine, la nuit : un parchemin déroulé, une bougie, un tricorne, une plume, une boussole et des écus. La flamme bouge, et la lumière et les ombres de la table bougent avec elle, sans gêner la lecture.
-- Sur le parchemin, écrits à l'encre : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Au survol, l'encre rougit et un trait se dessine sous le bouton. Les boutons répondent dès la première seconde.
-- Au milieu, un dessin à l'encre qui bouge, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
-- Le salon est écrit sur la même table. Le dessin s'arrête en y entrant.
+- Puis un décor animé, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, suivi au ras de l'eau, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
+- Par-dessus : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Les boutons répondent dès la première seconde.
+- Le décor s'arrête en entrant dans le salon.
 
 ## Technique
 

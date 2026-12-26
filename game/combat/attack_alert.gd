@@ -5,12 +5,12 @@ extends Node
 
 const KEY: Key = KEY_SPACE
 const TEXTS: Dictionary[int, String] = {
-	LandCombatSystem.Kind.SOLDIERS: "Tes soldats sont attaqués",
-	LandCombatSystem.Kind.SETTLERS: "Tes colons sont attaqués",
-	LandCombatSystem.Kind.PORTERS: "Tes porteurs sont attaqués",
-	LandCombatSystem.Kind.SHIP: "Des soldats tirent sur ton navire",
-	LandCombatSystem.Kind.BUILDING: "Tes bâtiments sont attaqués",
-	LandCombatSystem.Kind.PORT: "On prend ton port : chasse ces soldats",
+	LandCombatSystem.Kind.SOLDIERS: "Vos soldats sont attaqués",
+	LandCombatSystem.Kind.SETTLERS: "Vos colons sont attaqués",
+	LandCombatSystem.Kind.PORTERS: "Vos porteurs sont attaqués",
+	LandCombatSystem.Kind.SHIP: "Des soldats tirent sur votre navire",
+	LandCombatSystem.Kind.BUILDING: "Vos bâtiments sont attaqués",
+	LandCombatSystem.Kind.PORT: "On prend votre port : chassez ces soldats",
 }
 
 var _camera: MatchCamera

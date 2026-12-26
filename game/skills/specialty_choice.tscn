@@ -71,7 +71,7 @@ offset_bottom = 38.0
 theme_override_colors/font_color = Color(0.97, 0.9, 0.74, 1)
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("dark")
-text = "Quel capitaine seras-tu ? Une seule page à signer."
+text = "Quel capitaine serez-vous ? Une seule page à signer."
 horizontal_alignment = 1
 
 [node name="Later" type="Button" parent="Desk/Board"]

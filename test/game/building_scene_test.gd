@@ -35,12 +35,12 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	var unit: Settlers = simulation.view_for(1).settlers_of(port.id)[0]
 	var row: SettlersRow = (scene.get_node("Interface/ControlBar/%SettlersPanel") as SettlersPanel).row_for(unit.id)
 	var button: ActionButton = (scene.get_node("Interface/ControlBar/%PortMenu/%PortActions") as PortActions).button_for(
-		BuildingSystem.ORDERS[Building.WAREHOUSE]
+		BuildingSystem.ORDERS[Building.DISTILLERY]
 	)
 	assert_bool(button.disabled).is_true()
-	assert_str(button.tooltip_text).contains("Il manque 2 bois, 1 fourrure")
+	assert_str(button.tooltip_text).contains("Il manque 2 bois, 1 pierre")
 
-	simulation._state.ports[port.id].stockpile = {Goods.WOOD: 2, Goods.FURS: 1}
+	simulation._state.ports[port.id].stockpile = {Goods.WOOD: 2, Goods.STONE: 1}
 	await await_millis(150)
 	assert_bool(button.disabled).is_false()
 	button.pressed.emit()
@@ -50,19 +50,41 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	# Le trajet commencé se termine d'abord.
 	simulation.advance(simulation.view_for(1).settlers_of(port.id)[0].time_left)
 	await await_millis(200)
-	assert_str((row.get_node("Status") as Label).text).contains("Entrepôt dans")
+	assert_str((row.get_node("Status") as Label).text).contains("Distillerie dans")
 	var shown: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(port.id)
-	assert_object(shown.building_model(Building.WAREHOUSE)).is_null()
+	assert_object(shown.building_model(Building.DISTILLERY)).is_null()
 	simulation.advance(PLACE.length() / balance.settlers_speed + balance.building_time)
 	await await_millis(200)
-	var model: Node3D = shown.building_model(Building.WAREHOUSE)
+	var model: Node3D = shown.building_model(Building.DISTILLERY)
 	assert_object(model).is_not_null()
 	assert_vector(Vector2(model.global_position.x, model.global_position.z)).is_equal_approx(
 		PLACE, Vector2.ONE * 0.2
 	)
 	var actions: PortActions = scene.get_node("Interface/ControlBar/%PortMenu/%PortActions")
-	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.WAREHOUSE])).is_null()
-	assert_object(actions.button_for(PortActions.UPGRADES[Building.WAREHOUSE])).is_not_null()
+	assert_object(actions.button_for(BuildingSystem.ORDERS[Building.DISTILLERY])).is_null()
+	assert_object(actions.button_for(PortActions.UPGRADES[Building.DISTILLERY])).is_not_null()
+
+
+func test_an_extension_is_ordered_at_once_without_choosing_a_place() -> void:
+	var state := Match.new(Balance.new(), 1000)
+	state.add_player(1, Faction.FRENCH)
+	var port: Port = state.add_port(1, Vector2.ZERO)
+	var unit: Settlers = state.settlers_of(port)[0] if not state.settlers_of(port).is_empty() else state.add_settlers(port)
+	port.stockpile = {Goods.WOOD: 2, Goods.FURS: 1}
+	var actions: PortActions = auto_free(preload("res://game/ports/port_actions.tscn").instantiate())
+	add_child(actions)
+	var orders: Array[Order] = []
+	var places: Array[int] = []
+	actions.order_given.connect(func(order: Order) -> void: orders.append(order))
+	actions.place_wanted.connect(func(building: int, _unit: int) -> void: places.append(building))
+	actions.show_view(PlayerView.capture(state, 1))
+	actions.show_selected(port.id)
+	actions.set_builder(unit.id)
+	actions.show_group(PortActions.Group.EXTEND)
+	actions.button_for(BuildingSystem.ORDERS[Building.WAREHOUSE]).pressed.emit()
+	assert_array(places).is_empty()
+	assert_int(orders.size()).is_equal(1)
+	assert_str(orders[0].type).is_equal(BuildingSystem.ORDERS[Building.WAREHOUSE])
 
 
 func test_every_faction_has_its_own_buildings() -> void:

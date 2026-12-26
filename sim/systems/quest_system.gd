@@ -62,7 +62,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var quest: Quest = _find(state, player_id, order)
 	if quest == null:
 		return "Cette quête n'est plus proposée"
-	return "Tu as déjà accepté cette quête" if order.type == ACCEPT and quest.is_accepted else ""
+	return "Vous avez déjà accepté cette quête" if order.type == ACCEPT and quest.is_accepted else ""
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:

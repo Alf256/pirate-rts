@@ -17,7 +17,7 @@ func order_types() -> Array[StringName]:
 
 func rejection_for(state: Match, _player_id: int, order: Order) -> String:
 	if order.ship_ids.size() != 1:
-		return "Choisis un seul navire à renommer"
+		return "Choisissez un seul navire à renommer"
 	var ship_name: String = _clean(order.text)
 	if ship_name.is_empty():
 		return "Le nom du navire ne peut pas être vide"
