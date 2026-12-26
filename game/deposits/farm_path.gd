@@ -10,9 +10,14 @@ const MARGIN: float = 9.0
 ## Une case occupée ou enfermée cède sa place à la plus proche d'où l'on passe, à tant de cases
 ## au plus.
 const NUDGE: int = 5
+## On s'arrête au plus à tant de cases de la porte : au portail d'un manoir, s'il est trop étroit.
+const DOORSTEP: float = 10.0
 
 var _grid := AStarGrid2D.new()
 var _doors: Array[Vector2i] = []
+## Pour chaque modèle posé, ses rangées et le passage de la grille à son plan.
+var _plans: Array[Array] = []
+var _placings: Array[Transform2D] = []
 
 
 ## `pieces` : chaque modèle posé, et sa place sans son échelle. `spots` : l'exploitation et sa
@@ -42,7 +47,7 @@ func from(place: Vector2) -> PackedVector2Array:
 			if steps.is_empty():
 				continue
 			var way: Array[Vector2i] = _grid.get_id_path(start, steps[0], true)
-			if way.is_empty() or Vector2(way[-1] - door).length() > NUDGE:
+			if way.is_empty() or Vector2(way[-1] - door).length() > DOORSTEP:
 				continue
 			if best.is_empty() or way.size() < best.size():
 				best = way
@@ -75,14 +80,13 @@ func _add(plan: String, placed: Transform3D) -> void:
 		MapSpace.to_map(into * MapSpace.to_scene(Vector2(region.position) * CELL)) / CELL
 		- Vector2(first) + Vector2.ONE * 0.5
 	)
+	_plans.append(rows)
+	_placings.append(Transform2D(across, down, corner - across * region.position.x - down * region.position.y))
 	for y: int in region.size.y:
 		var spot: Vector2 = corner + down * y
 		for x: int in region.size.x:
-			var row: int = floori(spot.y)
-			if row >= 0 and row < rows.size() and spot.x >= 0.0:
-				var line: String = rows[row]
-				if int(spot.x) < line.length() and line[int(spot.x)] == "#":
-					_grid.set_point_solid(region.position + Vector2i(x, y))
+			if _is_marked(rows, spot):
+				_grid.set_point_solid(region.position + Vector2i(x, y))
 			spot += across
 
 
@@ -105,9 +109,17 @@ func _free_near(cell: Vector2i) -> Array[Vector2i]:
 
 
 func _is_straight(one: Vector2i, other: Vector2i) -> bool:
-	var steps: int = maxi(absi(other.x - one.x), absi(other.y - one.y)) * 6
+	var steps: int = maxi(absi(other.x - one.x), absi(other.y - one.y)) * 4
 	for step: int in range(1, steps):
 		var spot: Vector2 = Vector2(one).lerp(Vector2(other), float(step) / steps)
-		if _grid.is_point_solid(Vector2i(spot.round())):
-			return false
+		for index: int in _plans.size():
+			if _is_marked(_plans[index], _placings[index] * spot):
+				return false
 	return true
+
+
+static func _is_marked(rows: Array, spot: Vector2) -> bool:
+	if spot.x < 0.0 or spot.y < 0.0 or spot.y >= rows.size():
+		return false
+	var line: String = rows[int(spot.y)]
+	return int(spot.x) < line.length() and line[int(spot.x)] == "#"
