@@ -144,7 +144,7 @@ func _build(view: PlayerView) -> void:
 
 
 ## Port à améliorer maintenant, ou null. Un port de niveau 2 passe avant un troisième
-## navire : il loge des colons de plus. Le niveau 3 attend que la flotte soit pleine.
+## navire : il a des charrettes de plus. Le niveau 3 attend que la flotte soit pleine.
 func _port_to_upgrade(view: PlayerView) -> Port:
 	for port: Port in view.own_ports():
 		var is_early: bool = port.level == 1 and view.fleet_places_used() >= 3

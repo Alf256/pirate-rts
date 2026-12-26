@@ -27,7 +27,6 @@ func test_the_port_builds_it_then_it_works_alone() -> void:
 	)
 	TestMaps.finish_works(_simulation)
 	assert_array(_port().buildings).contains_exactly([Building.SAWMILL])
-	_dismiss_settlers()
 	var cart: FarmCart = _cart()
 	assert_int(cart.goods).is_equal(Goods.WOOD)
 	assert_bool(cart.is_loading).is_true()
@@ -126,7 +125,6 @@ func test_its_site_frees_the_wood_and_only_its_owner_knows() -> void:
 func test_a_powder_mill_leaves_the_kept_wood() -> void:
 	_port().add_building(Building.POWDER_MILL, Vector2(-20, 0))
 	_port().stockpile = {Goods.WOOD: 2, Goods.STONE: 3}
-	_dismiss_settlers()
 	_simulation.advance(20.0)
 	assert_int(_port().stock_of(Goods.WOOD)).is_equal(2)
 	_port().stockpile[Goods.WOOD] = 3
@@ -170,14 +168,6 @@ func _build(place: Vector2) -> String:
 func _add_sawmill() -> void:
 	_port().add_building(Building.SAWMILL, PLACE)
 	_port().stockpile.clear()
-	_dismiss_settlers()
-
-
-## Sans eux, tout le bois vient de la scierie.
-func _dismiss_settlers() -> void:
-	_state.settlers.clear()
-	for port: Port in _state.ports.values():
-		port.settlers_due = [9999.0]
 
 
 func _warnings(player_id: int) -> int:

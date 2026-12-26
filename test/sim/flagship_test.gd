@@ -150,8 +150,6 @@ func test_a_raft_without_a_port_founds_one_or_waits_for_help() -> void:
 	_sink()
 	var port: Port = _state.ports_of(FRENCH_ID)[0]
 	_state.ports.erase(port.id)
-	for unit: Settlers in _state.settlers_of(port):
-		_state.settlers.erase(unit.id)
 	var site: PortSite = _state.add_port_site(_ship.position + Vector2(10, 0))
 	_simulation.advance(1.0)
 	assert_int(_state.fleet_size(FRENCH_ID)).is_equal(1)
@@ -162,7 +160,6 @@ func test_a_raft_without_a_port_founds_one_or_waits_for_help() -> void:
 	assert_int(_state.ports_of(FRENCH_ID).size()).is_equal(1)
 	assert_bool(_ship.has_explorer).is_false()
 	_state.ports.erase(_state.ports_of(FRENCH_ID)[0].id)
-	_state.settlers.clear()
 	_simulation.advance(1.0)
 	var rescue: Ship = _view(FRENCH_ID).own_ships().filter(
 		func(ship: Ship) -> bool: return ship.is_rescue

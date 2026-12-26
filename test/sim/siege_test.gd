@@ -83,8 +83,6 @@ func test_soldiers_spare_buildings_without_an_order() -> void:
 
 func test_a_port_repairs_a_damaged_building_for_goods() -> void:
 	var order: Order = BuildingRepairSystem.repair_order(_port.id, PLACE)
-	_state.settlers.clear()
-	_port.settlers_due = [9999.0]
 	_port.stockpile = {}
 	_port.add_building(Building.TOWER, PLACE)
 	assert_str(_simulation.submit(FRENCH_ID, order)).is_equal("Bâtiment intact")
@@ -126,7 +124,6 @@ func test_soldiers_beside_a_port_take_it_with_its_stock_and_buildings() -> void:
 	_port.add_building(Building.DISTILLERY, PLACE)
 	_port.add_building(Building.FUR_HOUSE, Vector2(-30, 0))
 	_port.stockpile = {Goods.GOLD: 2, Goods.WOOD: 1}
-	_state.settlers_of(_port)[0].goods = Goods.NONE
 	assert_array(_port.harvestable).contains([Goods.GOLD])
 	_take_events()
 	_add(PIRATE_ID, Vector2(0, 20))
@@ -140,10 +137,10 @@ func test_soldiers_beside_a_port_take_it_with_its_stock_and_buildings() -> void:
 		assert_array(_types(player_id)).contains([PortCaptureSystem.CAPTURED])
 	assert_int(_port.stock_of(Goods.GOLD)).is_equal(2)
 	assert_array(_port.harvestable).is_equal([Goods.FOOD])
-	var settlers: Array[Settlers] = _state.settlers_of(_port)
-	assert_array(settlers).has_size(1)
-	for unit: Settlers in settlers:
-		assert_int(unit.owner_id).is_equal(PIRATE_ID)
+	var carts: Array[SiteCart] = _state.site_carts_of(_port)
+	assert_array(carts).has_size(_port.max_site_carts(_balance))
+	for cart: SiteCart in carts:
+		assert_int(cart.owner_id).is_equal(PIRATE_ID)
 	assert_str(_simulation.submit(
 		FRENCH_ID, SoldiersSystem.recruit_order(_port.id)
 	)).is_equal("Ce port n'est pas à vous")
@@ -189,7 +186,6 @@ func test_a_capture_or_damage_never_betrays_hidden_soldiers() -> void:
 func test_the_port_limit_still_applies() -> void:
 	_state.add_port(PIRATE_ID, Vector2(600, 300))
 	assert_int(_state.players[PIRATE_ID].max_ports).is_equal(2)
-	_state.settlers_of(_port)[0].goods = Goods.NONE
 	_take_events()
 	_add(PIRATE_ID, Vector2(0, 20))
 	_simulation.advance(_balance.port_capture_time + 10.0)

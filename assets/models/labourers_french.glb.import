@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://by1cjxatpqkt6"
-path="res://.godot/imported/settlers_pirate.glb-a817bc17966b20ca3a22d290a85bbacb.scn"
+uid="uid://otxidg10pwjm"
+path="res://.godot/imported/labourers_french.glb-5f8312f941e0378d08524f3944e29a66.scn"
 
 [deps]
 
-source_file="res://assets/models/settlers_pirate.glb"
-dest_files=["res://.godot/imported/settlers_pirate.glb-a817bc17966b20ca3a22d290a85bbacb.scn"]
+source_file="res://assets/models/labourers_french.glb"
+dest_files=["res://.godot/imported/labourers_french.glb-5f8312f941e0378d08524f3944e29a66.scn"]
 
 [params]
 

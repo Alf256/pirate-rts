@@ -28,7 +28,7 @@ var _bars: Dictionary[int, HullBar] = {}
 var _model_levels: Array[int] = []
 var _port_level: int = 1
 var _ground: Callable
-## Chantier de chaque unité de colons qui bâtit, et ce qu'elle bâtit.
+## Chantier de chaque bâtiment en travaux, et ce qui s'y bâtit.
 var _sites: Dictionary[int, Node3D] = {}
 var _site_buildings: Dictionary[int, int] = {}
 ## Navire en construction, ou null.

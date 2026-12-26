@@ -56,7 +56,7 @@ func tick(state: Match, delta: float) -> void:
 			state.site_carts.erase(cart.id)
 	for port: Port in state.ports.values():
 		var carts: Array[SiteCart] = state.site_carts_of(port)
-		while carts.size() < state.balance.site_carts[port.level - 1]:
+		while carts.size() < port.max_site_carts(state.balance):
 			carts.append(_hire(state, port))
 		port.cart_wait = maxf(port.cart_wait - delta, 0.0)
 		for cart: SiteCart in carts:
@@ -131,7 +131,7 @@ func _drive(state: Match, port: Port, cart: SiteCart, delta: float) -> void:
 			cart.step = SiteCart.Step.BACK
 	else:
 		if cart.is_fleeing():
-			pace = state.balance.settlers_flee_speed * delta
+			pace = state.balance.cart_flee_speed * delta
 		cart.walked = clampf(cart.walked - pace, 0.0, length)
 		if cart.walked == 0.0:
 			cart.carried = Goods.NONE

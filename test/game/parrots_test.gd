@@ -85,7 +85,7 @@ func test_the_event_of_a_felled_tree_makes_them_fly() -> void:
 	var tree: int = flock.perch(0, Parrots.now())
 	_fell([tree])
 	_wildlife.show_event(MatchEvent.create(
-		WoodcuttingSystem.FELLED, {WoodcuttingSystem.TREES: PackedInt32Array([tree])}
+		Woodcutting.FELLED, {Woodcutting.TREES: PackedInt32Array([tree])}
 	))
 	assert_bool(flock.is_flying(0, Parrots.now() + 1.0)).is_true()
 

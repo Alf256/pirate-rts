@@ -261,7 +261,7 @@ func _walk(balance: Balance, porters: Porters, delta: float) -> void:
 				porters.step = Porters.Step.BACK
 		Porters.Step.BACK:
 			var speed: float = (
-				balance.settlers_flee_speed if porters.is_fleeing() else pace
+				balance.cart_flee_speed if porters.is_fleeing() else pace
 			)
 			porters.walked = clampf(porters.walked - speed * delta, 0.0, length)
 			if porters.walked == 0.0:

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://iswfesj7gd7"
-path="res://.godot/imported/settlers_spanish.glb-ae38af5ae7b8ccf5a607fe72ed7bdf4e.scn"
+path="res://.godot/imported/labourers_spanish.glb-4afacab54e1b37c13fbd95b8e7f1e274.scn"
 
 [deps]
 
-source_file="res://assets/models/settlers_spanish.glb"
-dest_files=["res://.godot/imported/settlers_spanish.glb-ae38af5ae7b8ccf5a607fe72ed7bdf4e.scn"]
+source_file="res://assets/models/labourers_spanish.glb"
+dest_files=["res://.godot/imported/labourers_spanish.glb-4afacab54e1b37c13fbd95b8e7f1e274.scn"]
 
 [params]
 

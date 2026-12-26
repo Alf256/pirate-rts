@@ -19,7 +19,7 @@ const HILL_SLOPE: float = 0.5
 const MAX_HEIGHT: float = 24.0
 const PEAK_HEIGHT: float = 88.0
 ## Une montagne commence à cette distance de la côte, des ports, des gisements et des
-## plaines : les colons gardent du terrain facile.
+## plaines : il reste du terrain facile à bâtir.
 const PEAK_INLAND: float = 14.0
 const PEAK_FROM_PORT: float = 58.0
 const PEAK_FROM_TERRACE: float = 24.0
