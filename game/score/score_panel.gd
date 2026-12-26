@@ -79,21 +79,25 @@ func show_event(event: MatchEvent) -> void:
 				if _view.wrecks.has(_view.player_id) else "Votre navire amiral est reconstruit"
 			)
 		WhalingSystem.CAUGHT:
-			var taken: PackedStringArray = []
-			for goods: int in [Goods.WHALE_OIL, Goods.FOOD]:
-				var count: int = event.data["oil" if goods == Goods.WHALE_OIL else "food"]
-				if count > 0:
-					taken.append(GoodsNames.counted(goods, count))
-			show_notice("%s pris%s : +%d points, %s à bord" % [
+			show_notice("%s pris%s : +%d points. Votre baleinier la dépèce pendant %d s" % [
 				WhaleBreed.NAMES[event.data["breed"]],
-				"" if event.data["breed"] == WhaleBreed.SPERM else "e", event.data["points"],
-				", ".join(taken),
+				"" if event.data["breed"] == WhaleBreed.SPERM else "e",
+				event.data["points"], roundi(event.data["time"] as float),
 			])
+		FlensingSystem.FINISHED:
+			show_notice(_describe_flensing(event.data))
 		WhalingSystem.ESCAPED:
 			show_notice("La baleine s'est échappée : elle reparaîtra ailleurs, plus expérimentée%s" % (
 				". Une baleinière a chaviré : il faudra du bois à bord pour la réparer"
 				if event.data["has_lost_boat"] else ""
 			))
+		WhaleRamSystem.RAMMED:
+			if event.data["owner_id"] == _view.player_id:
+				show_notice("%s expérimenté%s a heurté votre navire : -%d points de coque. Restez à distance" % [
+					WhaleBreed.WITH_ARTICLES[event.data["breed"]],
+					"" if event.data["breed"] == WhaleBreed.SPERM else "e",
+					roundi(event.data["damage"] as float),
+				])
 		FoundingSystem.FOUNDED:
 			show_notice("Port fondé : +%d points" % event.data["points"])
 		VoyageSystem.EXPORTED:
@@ -177,3 +181,18 @@ func _add_score(player_id: int, faction: int, is_own: bool) -> void:
 		label.add_theme_color_override(&"font_color", OWN_COLOR)
 	item.add_child(label)
 	_score_labels[player_id] = label
+
+
+func _describe_flensing(data: Dictionary) -> String:
+	var taken: PackedStringArray = []
+	for goods: int in [Goods.WHALE_OIL, Goods.FOOD]:
+		var count: int = data["oil" if goods == Goods.WHALE_OIL else "food"]
+		if count > 0:
+			taken.append(GoodsNames.counted(goods, count))
+	var lost: int = data["lost"]
+	return "Baleine dépecée : %s à bord%s" % [
+		"rien" if taken.is_empty() else ", ".join(taken),
+		"" if lost == 0 else ", %d cargaison%s perdue%s" % [
+			lost, "s" if lost > 1 else "", "s" if lost > 1 else ""
+		],
+	]

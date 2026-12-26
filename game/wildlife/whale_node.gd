@@ -67,6 +67,8 @@ static var _breach: Array[Splash] = [
 var cycle: float = BOTTOM
 var is_breaching: bool = false
 var breed: int = WhaleBreed.HUMPBACK
+## Navire dont les baleinières rament vers elle, ou 0.
+var hunter_id: int = 0
 ## Expérimentée, elle porte des cicatrices et de vieux harpons.
 var is_old: bool = false:
 	set(value):
@@ -75,7 +77,6 @@ var is_old: bool = false:
 
 var _is_under: bool = false
 var _has_left: bool = false
-var _is_hunted: bool = false
 ## Vues reçues : l'heure, puis la place et le cap.
 var _times: PackedFloat32Array = []
 var _places: Array[Vector3] = []
@@ -106,7 +107,7 @@ func _process(_delta: float) -> void:
 func show_whale(whale: Whale, time: float) -> void:
 	_is_under = whale.is_under
 	_has_left = false
-	_is_hunted = whale.hunter_id != 0
+	hunter_id = whale.hunter_id
 	multimesh.visible_instance_count = 0 if whale.is_far else 1
 	_spray.show_over_fog(whale.is_far)
 	_spray.scale = Vector3.ONE * (FAR_BLOW if whale.is_far else 1.0)
@@ -118,6 +119,12 @@ func show_whale(whale: Whale, time: float) -> void:
 func leave() -> void:
 	_is_under = true
 	_has_left = true
+
+
+## Elle a été prise : elle ne plonge pas.
+func vanish() -> void:
+	leave()
+	cycle = BOTTOM
 
 
 func is_gone() -> bool:
@@ -156,7 +163,7 @@ func _live(delta: float) -> void:
 		if _is_under:
 			cycle = BOTTOM
 		else:
-			is_breaching = not _is_hunted and randi() % CLIMBS_PER_BREACH == 0
+			is_breaching = hunter_id == 0 and randi() % CLIMBS_PER_BREACH == 0
 	elif cycle >= PERIOD:
 		cycle -= PERIOD
 

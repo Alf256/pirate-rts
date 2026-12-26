@@ -107,6 +107,7 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 		Barracks.reward_boarding(state, ship.owner_id)
 	ship.crew_rest = 0
 	target.crew_rest = 0
+	target.flensing = null
 	target.cargo = Goods.NONE
 	target.boarding_progress = 0.0
 	target.is_trader = false

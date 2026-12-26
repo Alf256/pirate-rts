@@ -7,9 +7,13 @@ const LABEL_HEIGHT: float = 7.0
 ## À partir de ce niveau, elle porte des cicatrices et de vieux harpons.
 const OLD_LEVEL: int = 4
 const LABEL_COLOR: Color = Color(1.0, 0.86, 0.45)
+## Assez vieille pour heurter les navires : un nom rouge, et un cercle à ne pas franchir.
+const DANGER_COLOR: Color = Color(1.0, 0.38, 0.28)
+const RING_HEIGHT: float = 0.4
 
 var _nodes: Dictionary[int, WhaleNode] = {}
 var _labels: Dictionary[int, Label3D] = {}
+var _dangers: Dictionary[int, RangeRing] = {}
 var _clock := ViewClock.new()
 
 
@@ -26,8 +30,15 @@ func _process(delta: float) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_clock.receive(view.time)
+	var balance: Balance = view.balance()
 	for id: int in _nodes:
-		if not view.whales.has(id):
+		if view.whales.has(id):
+			continue
+		var hunter: Ship = view.ships.get(_nodes[id].hunter_id)
+		if hunter != null and hunter.flensing != null:
+			# Prise : elle est maintenant le long du navire.
+			_nodes[id].vanish()
+		else:
 			_nodes[id].leave()
 	for whale: Whale in view.whales.values():
 		if not _nodes.has(whale.id):
@@ -49,6 +60,7 @@ func show_view(view: PlayerView) -> void:
 			if not _labels.has(whale.id):
 				_add_label(whale.id)
 			_labels[whale.id].text = "%s\nniveau %d" % [WhaleBreed.NAMES[whale.breed], whale.level]
+			_show_danger(whale, balance)
 
 
 func node_for(whale_id: int) -> WhaleNode:
@@ -73,6 +85,23 @@ func _add_label(id: int) -> void:
 	_labels[id] = label
 
 
+## Le cercle suit la baleine avec son nom.
+func _show_danger(whale: Whale, balance: Balance) -> void:
+	var is_dangerous: bool = balance.whale_ram_damage.has(whale.level)
+	_labels[whale.id].modulate = DANGER_COLOR if is_dangerous else LABEL_COLOR
+	if is_dangerous:
+		_labels[whale.id].text += "  ·  dangereuse"
+	if is_dangerous and not _dangers.has(whale.id):
+		var ring := RangeRing.new()
+		ring.show_range(balance.whale_ram_range, Color(DANGER_COLOR, 0.6), 0.35)
+		ring.position.y = RING_HEIGHT
+		_labels[whale.id].get_parent().add_child(ring)
+		_dangers[whale.id] = ring
+	if _dangers.has(whale.id):
+		_dangers[whale.id].visible = is_dangerous and not whale.is_under
+
+
 func _drop_label(id: int) -> void:
+	_dangers.erase(id)
 	_labels[id].get_parent().queue_free()
 	_labels.erase(id)
