@@ -172,7 +172,7 @@ func test_attacked_settlers_run_home_then_go_back_to_work() -> void:
 func test_a_worksite_waits_for_the_settlers_who_fled() -> void:
 	var unit: Settlers = _settlers(FRENCH_ID)
 	unit.end_trip()
-	unit.building = Building.HOUSE
+	unit.building = Building.TOWER
 	unit.building_place = Vector2(-30, 0)
 	unit.building_time_left = 60.0
 	_simulation.advance(15.0)
@@ -184,7 +184,7 @@ func test_a_worksite_waits_for_the_settlers_who_fled() -> void:
 	_simulation.advance(10.0)
 	assert_float(unit.building_time_left).is_equal(left)
 	_simulation.advance(_balance.settlers_shelter_time + 80.0)
-	assert_bool(_state.ports_of(FRENCH_ID)[0].has_building(Building.HOUSE)).is_true()
+	assert_bool(_state.ports_of(FRENCH_ID)[0].has_building(Building.TOWER)).is_true()
 
 
 func test_a_lost_settlers_unit_is_replaced_later() -> void:

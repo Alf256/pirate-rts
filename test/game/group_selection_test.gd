@@ -174,6 +174,7 @@ func test_a_group_stays_chosen_when_one_unit_opens_a_wild_deposit() -> void:
 	var port: Port = _state.ports_of(PLAYER_ID)[0]
 	port.opened.clear()
 	port.stockpile = {Goods.WOOD: 3}
+	port.add_building(Building.SAWMILL, port.position + Vector2(-30, 0))
 	_show()
 	_frame([_settlers[0].position, _settlers[1].position])
 	_client.send_order(OpeningSystem.open_order(_settlers[0].id, Goods.FOOD))

@@ -13,7 +13,7 @@ var _port: Port
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE, Faction.SPANISH],

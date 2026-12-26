@@ -130,7 +130,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Colons
 
-- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 7 au maximum, sans compter les compétences.
+- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau, donc 5 au maximum, sans compter les compétences.
 - Le joueur choisit une unité d'un clic sur la carte ou dans le menu du port, puis l'envoie sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
 - Les colons abattent des arbres et bâtissent. Sans consigne, une unité va au bois. Elle ne récolte rien d'autre : les exploitations travaillent seules, voir « Exploitations ». Les colons n'ont pas d'expérience.
 - Stock de bois plein : l'unité attend au port. Elle repart dès qu'une place se libère.
@@ -238,7 +238,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Boulet d'un port ou d'une tour | 0,3 soldat |
 
 - Clic droit sur un bâtiment ennemi : les soldats l'abîment, puis le détruisent. Ils n'y tirent jamais sans ordre : un port pris debout vaut mieux que des ruines.
-- Un bâtiment abîmé garde son effet. Détruit, il le perd et sa place redevient libre. Les colons qui y travaillaient arrêtent, sans remboursement. Une maison détruite fait partir une unité de colons.
+- Un bâtiment abîmé garde son effet. Détruit, il le perd et sa place redevient libre. Les colons qui y travaillaient arrêtent, sans remboursement.
 - Une unité de colons répare un bâtiment. Le prix, affiché, se paie au départ. Le bouton remplace celui de l'amélioration tant que le bâtiment est abîmé.
 - Les canons du port et de ses tours tirent sur les soldats à portée, sauf derrière une montagne.
 - Des soldats à côté d'un port ennemi le prennent en 30 secondes. Des soldats d'un autre camp tout proches arrêtent le compte ; si les assaillants partent ou tombent, il repart de zéro.
@@ -269,14 +269,13 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Bâtiments
 
-- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
+- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la scierie. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
 - Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment.
 - Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
 | Tour | 2 pierres, 2 or | Un deuxième canon, qui tire en même temps que le premier |
-| Maison, 2 par port au maximum | 2 bois, 1 nourriture | Une unité de colons de plus dans ce port |
 | Distillerie | 2 bois, 1 pierre | Fabrique du rhum |
 | Atelier de toile | 3 bois, 1 pierre | Fabrique de la toile |
 | Poudrière | 1 bois, 3 pierres | Fabrique de la poudre noire |
@@ -316,7 +315,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Un phare, et les navires ennemis à moins de 120, 160, 200, 240 et 280 unités sont 20 % plus lents |
 
 - Maison des fourrures : la meilleure du joueur compte, d'où que vienne la fourrure. Deux maisons ne s'ajoutent pas.
-- Mission : son effet s'ajoute à celui des maisons.
+- Mission : son effet s'ajoute à celui de la maison de la mine.
 - Arsenal royal : il sert les navires à moins de 55 unités de son port. Le nouveau module prend la place de l'autre choix du même niveau, qui est perdu sans remboursement. La réduction porte sur la ressource la plus demandée et laisse toujours 1 ressource à payer. Une grande cale trop pleine se décharge d'abord, et perdre une coque doublée ne coule jamais le navire.
 - Hôtel des monnaies : le meilleur du joueur sert tous ses ports. Le stock paie d'abord ; l'or ne complète que ce qui manque, arrondi à l'or supérieur, et seulement s'il suffit. Le menu affiche ce qui sera vraiment payé. Il vaut pour tous les prix, réparations et renforts compris, mais pas pour une recette d'atelier ni pour une commande de la métropole, qui veut les marchandises elles-mêmes. Un remboursement rend l'or versé.
 - Phare des naufrageurs : c'est le phare des pirates, avec la même portée et la même règle de l'huile. Il ralentit les navires même éteint. Deux phares ne ralentissent pas davantage. Le cercle où il ralentit se voit avec celui des canons du port, et la fiche d'un navire ralenti le dit.
@@ -378,7 +377,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Améliorations
 
-- Une unité de colons du port améliore un bâtiment, ou le port lui-même, jusqu'au niveau 5. Elle finit d'abord son trajet, marche jusqu'à l'ouvrage, puis travaille sans récolter : 1 min pour le niveau 2, 1 min 30 pour le niveau 3, 2 min pour le niveau 4 et 2 min 30 pour le niveau 5.
+- Une unité de colons du port améliore un bâtiment, une exploitation ou le port lui-même, jusqu'au niveau 5. Elle finit d'abord son trajet, marche jusqu'à l'ouvrage, puis travaille sans récolter : 1 min pour le niveau 2, 1 min 30 pour le niveau 3, 2 min pour le niveau 4 et 2 min 30 pour le niveau 5.
 - Le prix se paie à la commande et une amélioration ne s'annule pas. Une seule unité à la fois travaille sur un même ouvrage.
 - L'ouvrage garde l'effet de son niveau pendant le travail.
 
@@ -391,11 +390,11 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 60, 45, 30, 24 et 20 s |
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
 | Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or de plus que la commande |
-| Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10, 20, 30 et 40 % plus vite, et deux maisons s'ajoutent |
+| Exploitation, scierie comprise | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Cette exploitation travaille 0, 15, 30, 45 et 60 % plus vite |
 
 | Prix | Niveau 4 | Niveau 5 |
 | --- | --- | --- |
-| Tout bâtiment | 5 bois, 4 pierres, 1 rhum | 6 bois, 5 pierres, 1 rhum, 1 toile |
+| Tout bâtiment, toute exploitation | 5 bois, 4 pierres, 1 rhum | 6 bois, 5 pierres, 1 rhum, 1 toile |
 | Port | 4 bois, 4 pierres, 2 nourriture, 1 rhum | 5 bois, 5 pierres, 3 nourriture, 1 toile |
 
 - Les niveaux 2 et 3 ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter. Les niveaux 4 et 5 demandent en plus du rhum et de la toile, que tous les camps savent fabriquer.
@@ -459,7 +458,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Les gisements sont fixes et inépuisables, sauf le gibier, qui met du temps à revenir. Ils se découvrent en explorant la carte.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
-- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent d'abord bâtir l'exploitation : champ, carrière, mine, camp de trappeurs ou plantation. Le bois n'en a pas besoin, il vient des arbres.
+- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent d'abord bâtir l'exploitation : champ, carrière, mine, camp de trappeurs ou plantation. Le bois vient des arbres : des colons les abattent, ou une scierie.
 - Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. Les colons retournent ensuite au bois. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
 - **Une exploitation bâtie travaille seule**, sans que le joueur y envoie personne. Ses ouvriers, qui sont un décor, chargent sa charrette ; elle porte la cargaison au dépôt par la route, et la ressource n'entre dans le stock qu'à l'arrivée.
 - Une exploitation donne une cargaison toutes les 4 minutes, quelle que soit la longueur de sa route : plus la route est longue, plus le chargement est court. Il dure au moins 10 secondes, donc une route de plus de 230 unités ralentit la récolte. « Bonnes routes » raccourcit le trajet.
@@ -469,7 +468,12 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Un clic droit de colons sur un gisement ne fait que l'expliquer : sauvage, un message dit quoi bâtir ; bâti, qu'il travaille seul.
 - Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
-- Le premier port de chaque joueur commence avec 2 bois, de quoi bâtir une première exploitation. Le bois se récolte sans rien payer : personne ne reste bloqué.
+- **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut à moins de 40 unités de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
+- Une scierie abat les arbres qui l'entourent, les plus proches d'abord, un à un pendant que sa charrette se remplit. 4 arbres font 1 bois, toutes les 2 minutes trajet compris. S'il reste moins de 4 arbres, elle attend qu'ils repoussent : son propriétaire l'apprend une fois, puis le lit dans le menu du port. Elle a une solidité, se répare et se prend comme un bâtiment.
+- **Maison** : chaque exploitation, scierie comprise, a la sienne, bâtie avec elle et sans rien payer de plus. C'est une petite cabane au niveau 1, puis une chaumière, une ferme, une grande ferme et un manoir agricole au niveau 5. Son niveau est celui de l'exploitation : il raccourcit la durée d'une cargaison de cette exploitation seulement. Seules la mission, pour l'or, et les compétences comptent pour toutes celles d'un port ou d'un joueur.
+- Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Le menu du port la propose aussi. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.
+- La maison se tient à côté du gisement, à une place que la carte garde libre dès le début : ni arbre, ni bâtiment.
+- Le premier port de chaque joueur commence avec 2 bois : de quoi bâtir sa première scierie, et rien d'autre. **Ce bois est gardé** : tant qu'un joueur n'a ni scierie ni chantier de scierie, dans aucun de ses ports, toute autre dépense qui le laisserait avec moins de 2 bois est refusée, avec la raison. Cela vaut aussi pour les recettes, les commandes de la métropole et le bois des baleiniers. Personne ne reste donc bloqué sans bois.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, dauphins et poissons sont du décor : les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.

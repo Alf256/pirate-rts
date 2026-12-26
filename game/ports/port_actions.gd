@@ -20,7 +20,6 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.WAREHOUSE: &"upgrade_warehouse",
 	Building.SHIPYARD: &"upgrade_shipyard",
 	Building.TOWER: &"upgrade_tower",
-	Building.HOUSE: &"upgrade_house",
 	Building.DISTILLERY: &"upgrade_distillery",
 	Building.CLOTH_WORKSHOP: &"upgrade_cloth_workshop",
 	Building.POWDER_MILL: &"upgrade_powder_mill",
@@ -40,7 +39,6 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.WAREHOUSE: &"repair_warehouse",
 	Building.SHIPYARD: &"repair_shipyard",
 	Building.TOWER: &"repair_tower",
-	Building.HOUSE: &"repair_house",
 	Building.DISTILLERY: &"repair_distillery",
 	Building.CLOTH_WORKSHOP: &"repair_cloth_workshop",
 	Building.POWDER_MILL: &"repair_powder_mill",
@@ -54,6 +52,7 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.MINT: &"repair_mint",
 	Building.WRECKERS_LIGHT: &"repair_wreckers_light",
 	Building.LIGHTHOUSE: &"repair_lighthouse",
+	Building.SAWMILL: &"repair_sawmill",
 }
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
 const OPENINGS: Dictionary[int, StringName] = {
@@ -174,11 +173,16 @@ func _refresh() -> void:
 			extensions.append(_extension_action(port, building))
 			continue
 		var index: int = _next_upgrade(port, building)
-		if index < 0 or port.buildings.count(building) < _balance.building_limit(building):
+		if not Building.is_exploitation(building) and (
+			index < 0 or
+			port.buildings.count(building) < _balance.building_limit(building)
+		):
 			buildings.append(_building_action(building, port))
 		var damaged: int = _most_damaged(port, building)
 		if damaged >= 0:
-			upgrades.append(_repair_action(port, damaged))
+			upgrades.append(repair_action(_view, port, damaged, _builder_id))
+		elif index >= 0 and Building.is_exploitation(building):
+			upgrades.append(ExploitationActions.upgrade_sawmill(_view, port, index, _builder_id))
 		elif index >= 0:
 			upgrades.append(_upgrade_action(
 				port, building, port.building_places[index], port.building_levels[index]
@@ -202,12 +206,13 @@ func _extension_action(port: Port, building: int) -> BarAction:
 	if index < 0:
 		return _building_action(building, port)
 	if port.damage_of(index) > 0.0:
-		return _repair_action(port, index)
+		return repair_action(_view, port, index, _builder_id)
 	return _upgrade_action(port, building, port.building_places[index], port.building_levels[index])
 
 
 func _opening_actions(port: Port) -> Array[BarAction]:
-	var actions: Array[BarAction] = []
+	# Sans bois, rien ne se bâtit : la scierie d'abord.
+	var actions: Array[BarAction] = [_building_action(Building.SAWMILL, port)]
 	var faction: int = _view.players[port.owner_id].faction
 	for goods: int in OPENINGS:
 		if Goods.can_harvest(faction, goods):
@@ -215,11 +220,14 @@ func _opening_actions(port: Port) -> Array[BarAction]:
 	return actions
 
 
+## Un seul bouton : la bâtir, puis l'améliorer.
 func _opening_action(port: Port, goods: int) -> BarAction:
+	if goods in port.opened and goods in port.harvestable:
+		var upgrade: BarAction = ExploitationActions.upgrade(_view, port, goods, _builder_id)
+		upgrade.key = OPENINGS[goods]
+		return upgrade
 	var action := BarAction.create(
-		OPENINGS[goods],
-		# Trop long pour un bouton : son infobulle le donne en entier.
-		"Trappeurs" if goods == Goods.FURS else Deposit.EXPLOITATIONS[goods],
+		OPENINGS[goods], ExploitationActions.short_title(goods),
 		Portraits.EXPLOITATIONS[goods],
 		"%s : %s toutes les %s, puis plus besoin de colons\nTravail des colons : %s" % [
 			Deposit.EXPLOITATIONS[goods], GoodsNames.counted(goods, 1),
@@ -231,9 +239,6 @@ func _opening_action(port: Port, goods: int) -> BarAction:
 	if goods not in port.harvestable:
 		action.note = "hors portée"
 		action.refusal = "Aucun gisement à portée de ce port"
-	elif not OpeningSystem.is_wild(port, goods):
-		action.note = "bâti"
-		action.refusal = "Ce port l'a déjà"
 	elif not OpeningSystem.is_needed(port, _view.settlers_of(port.id), goods):
 		action.note = "en chantier"
 		action.refusal = "Des colons y travaillent"
@@ -294,7 +299,9 @@ func _building_action(building: int, port: Port) -> BarAction:
 		action.note = "en chantier"
 		action.refusal = "Des colons y travaillent"
 		return action
-	action.ask_price(_balance.building_cost(building), _view)
+	action.ask_price(
+		_balance.building_cost(building), _view, building == Building.SAWMILL
+	)
 	if _builder_id == 0:
 		action.refusal = NO_SETTLERS
 	return action
@@ -328,28 +335,32 @@ func _most_damaged(port: Port, building: int) -> int:
 	return worst
 
 
-func _repair_action(port: Port, index: int) -> BarAction:
+## Réparer le bâtiment de ce rang. Le menu d'une scierie montre la même chose.
+static func repair_action(
+	view: PlayerView, port: Port, index: int, builder_id: int
+) -> BarAction:
+	var balance: Balance = view.balance()
 	var building: int = port.buildings[index]
 	var place: Vector2 = port.building_places[index]
 	var lost: float = port.damage_of(index)
-	var solidity: float = _balance.building_solidity(port.owner_id, port.building_levels[index])
+	var solidity: float = balance.building_solidity(port.owner_id, port.building_levels[index])
 	var action := BarAction.create(
 		REPAIRS[building],
 		"Réparer",
-		Portraits.building(building, _view.players[port.owner_id].faction),
+		Portraits.building(building, view.players[port.owner_id].faction),
 		"%s : solidité %d/%d\nTravail des colons : %s" % [
 			Building.NAMES[building],
 			ceili(solidity - lost), roundi(solidity),
-			Countdown.text(lost / _balance.building_repair_per_second),
+			Countdown.text(lost / balance.building_repair_per_second),
 		],
-		BuildingRepairSystem.repair_order(_builder_id, place)
+		BuildingRepairSystem.repair_order(builder_id, place)
 	)
-	if UpgradeSystem.is_under_way(_view.settlers_of(port.id), place):
+	if UpgradeSystem.is_under_way(view.settlers_of(port.id), place):
 		action.note = "en travaux"
 		action.refusal = "Des colons y travaillent"
 		return action
-	action.ask_price(_balance.building_repair_price(lost), _view)
-	if _builder_id == 0:
+	action.ask_price(balance.building_repair_price(lost), view)
+	if builder_id == 0:
 		action.refusal = NO_SETTLERS
 	return action
 
@@ -433,12 +444,6 @@ func _describe_level(building: int, level: int) -> String:
 		Building.TOWER:
 			var cannons: int = _balance.tower_cannons[level - 1]
 			return "%d canon%s de plus" % [cannons, "s" if cannons > 1 else ""]
-		Building.HOUSE:
-			var gain: int = roundi(_balance.house_harvest_speed[level - 1] * 100.0)
-			var lodged: String = "Une unité de colons de plus"
-			return lodged if gain == 0 else (
-				"%s, et récolte du port %d %% plus rapide" % [lodged, gain]
-			)
 		Building.TRADING_POST:
 			return "La métropole paie chaque commande %d or de plus que ses cargaisons" % (
 				_balance.trading_post_profit[level - 1]
@@ -525,8 +530,14 @@ func _describe_effect(building: int) -> String:
 				Countdown.text(_balance.ship_build_time_at(_view.player_id, 1)),
 				Countdown.text(_balance.ship_build_time_at(_view.player_id, 0)),
 			]
-		Building.HOUSE:
-			return "Une unité de colons de plus dans ce port, %d maisons au maximum" % _balance.max_houses
+		Building.SAWMILL:
+			return (
+				"Scierie : à poser près des arbres. Elle les abat seule et donne 1 bois toutes les %s"
+				+ "\nIl lui faut %d arbres par cargaison\nTravail des colons : %s"
+			) % [
+				Countdown.text(_balance.sawmill_time), _balance.trees_per_load,
+				Countdown.text(_balance.building_time_of(_view.player_id, building)),
+			]
 	return "Un canon de plus contre les navires et les soldats"
 
 
@@ -536,6 +547,10 @@ func _describe(port: Port, ship_action: BarAction) -> String:
 		if porters != null and porters.is_supplying():
 			return "Navire : une charrette apporte les ressources"
 		return "Navire prêt dans %s" % Countdown.text(port.build_time_left)
+	if _view.farm_carts.values().any(func(cart: FarmCart) -> bool:
+		return cart.port_id == port.id and cart.goods == Goods.WOOD and cart.is_short
+	):
+		return "Scierie : plus assez d'arbres, elle attend qu'ils repoussent"
 	if not ship_action.refusal.is_empty():
 		return ship_action.refusal
 	return "Flotte : %d/%d navires" % [

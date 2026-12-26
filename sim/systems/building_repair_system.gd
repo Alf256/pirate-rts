@@ -33,7 +33,6 @@ static func damage(state: Match, port: Port, place: Vector2, amount: float) -> v
 	for unit: Settlers in state.settlers_of(port):
 		if unit.is_working_on(place):
 			unit.stop_working()
-	_evict(state, port)
 
 
 func order_types() -> Array[StringName]:
@@ -87,18 +86,3 @@ func tick(state: Match, delta: float) -> void:
 		port.building_damage[index] = left if left > MARGIN else 0.0
 		if is_done or left <= MARGIN:
 			settlers.stop_working()
-
-
-## Une maison détruite ne loge plus personne : une unité attendue, sinon une unité
-## sans chantier, quitte le port.
-static func _evict(state: Match, port: Port) -> void:
-	while state.settlers_of(port).size() + port.settlers_due.size() > port.max_settlers(state.balance):
-		if not port.settlers_due.is_empty():
-			port.settlers_due.remove_at(port.settlers_due.size() - 1)
-			continue
-		var units: Array[Settlers] = state.settlers_of(port)
-		var leaving: Settlers = units[-1]
-		for unit: Settlers in units:
-			if not unit.is_building():
-				leaving = unit
-		state.settlers.erase(leaving.id)

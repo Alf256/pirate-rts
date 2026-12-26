@@ -9,7 +9,6 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.WAREHOUSE: &"build_warehouse",
 	Building.SHIPYARD: &"build_shipyard",
 	Building.TOWER: &"build_tower",
-	Building.HOUSE: &"build_house",
 	Building.DISTILLERY: &"build_distillery",
 	Building.CLOTH_WORKSHOP: &"build_cloth_workshop",
 	Building.POWDER_MILL: &"build_powder_mill",
@@ -23,6 +22,7 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.MINT: &"build_mint",
 	Building.WRECKERS_LIGHT: &"build_wreckers_light",
 	Building.LIGHTHOUSE: &"build_lighthouse",
+	Building.SAWMILL: &"build_sawmill",
 }
 
 ## Absorbe les arrondis du compte à rebours.
@@ -59,13 +59,16 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var limit: int = state.balance.building_limit(building)
 	var count: int = port.buildings.count(building)
 	if count >= limit:
-		return "Ce port a déjà ce bâtiment" if limit == 1 else "Ce port a déjà ses %d maisons" % limit
+		return "Ce port a déjà ce bâtiment" if limit == 1 else "Ce port a déjà ses %d %ss" % [
+			limit, Building.NAMES[building].to_lower()
+		]
 	for other: Settlers in state.settlers_of(port):
 		count += int(other.building == building)
 	if count >= limit:
 		return "Ce bâtiment est déjà en chantier"
 	var refusal: String = Cost.refusal(
-		state.balance, state.ports_of(player_id), _cost(state, player_id, building)
+		state.balance, state.ports_of(player_id), _cost(state, player_id, building),
+		building == Building.SAWMILL
 	)
 	if not refusal.is_empty():
 		return refusal
@@ -84,12 +87,13 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	settlers.building_turn = (
 		maxi(order.goods, 0) % Building.TURNS if Building.can_turn(settlers.building) else 0
 	)
-	settlers.building_time_left = state.balance.work_time_of(player_id, state.balance.building_time)
+	settlers.building_time_left = state.balance.building_time_of(player_id, settlers.building)
 	settlers.turn_back()
 	Cost.pay(
 		state.balance, state.ports_of(player_id, settlers.port_id),
 		_cost(state, player_id, settlers.building)
 	)
+	_note_sawmills(state)
 
 
 func tick(state: Match, delta: float) -> void:
@@ -101,6 +105,15 @@ func tick(state: Match, delta: float) -> void:
 				settlers.building, settlers.building_place, settlers.building_turn
 			)
 			settlers.building = Building.NONE
+	_note_sawmills(state)
+
+
+## Un chantier perdu ne compte plus.
+func _note_sawmills(state: Match) -> void:
+	for port: Port in state.ports.values():
+		port.is_awaiting_sawmill = state.settlers_of(port).any(
+			func(unit: Settlers) -> bool: return unit.building == Building.SAWMILL
+		)
 
 
 ## Va jusqu'à l'ouvrage et y travaille. Vrai une fois le travail fini.
