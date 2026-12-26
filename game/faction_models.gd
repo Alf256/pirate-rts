@@ -64,6 +64,13 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WRECKERS_LIGHT: {
 		Faction.PIRATE: preload("res://assets/models/building_wreckers_light_pirate.glb"),
 	},
+	# En attendant ses propres modèles (#247).
+	Building.LIGHTHOUSE: {
+		Faction.ENGLISH: preload("res://assets/models/building_wreckers_light_pirate.glb"),
+		Faction.FRENCH: preload("res://assets/models/building_wreckers_light_pirate.glb"),
+		Faction.SPANISH: preload("res://assets/models/building_wreckers_light_pirate.glb"),
+		Faction.PIRATE: preload("res://assets/models/building_wreckers_light_pirate.glb"),
+	},
 	Building.TRADING_POST: {
 		Faction.ENGLISH: preload("res://assets/models/building_trading_post_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/building_trading_post_french.glb"),
@@ -156,6 +163,13 @@ const BUILDING_SITES: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/models/site_mint_spanish.glb"),
 	},
 	Building.WRECKERS_LIGHT: {
+		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
+	},
+	# En attendant ses propres modèles (#247).
+	Building.LIGHTHOUSE: {
+		Faction.ENGLISH: preload("res://assets/models/site_wreckers_light_pirate.glb"),
+		Faction.FRENCH: preload("res://assets/models/site_wreckers_light_pirate.glb"),
+		Faction.SPANISH: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 		Faction.PIRATE: preload("res://assets/models/site_wreckers_light_pirate.glb"),
 	},
 	Building.MUSKETEERS_HALL: {
@@ -272,6 +286,7 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.ROYAL_ARSENAL: UNIQUE_UPGRADES,
 	Building.MINT: UNIQUE_UPGRADES,
 	Building.WRECKERS_LIGHT: UNIQUE_UPGRADES,
+	Building.LIGHTHOUSE: UNIQUE_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),

@@ -122,6 +122,13 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("%s : quête perdue, une autre viendra" % _quest_kind(event).title)
 		TradingPostSystem.LOST:
 			show_notice("Navire marchand perdu avant ton port : ta commande est remboursée")
+		LightSystem.WENT_OUT:
+			show_notice("Plus d'huile de baleine : %s" % (
+				"le phare et le feu de port s'éteignent"
+				if event.data["lighthouse"] and event.data["harbour_light"]
+				else "le phare s'éteint" if event.data["lighthouse"]
+				else "le feu de port s'éteint"
+			))
 		BuildingRepairSystem.DESTROYED:
 			if event.data["owner_id"] == _view.player_id:
 				show_notice("Bâtiment détruit : %s" % (

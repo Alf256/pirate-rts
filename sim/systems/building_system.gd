@@ -21,6 +21,7 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.ROYAL_ARSENAL: &"build_royal_arsenal",
 	Building.MINT: &"build_mint",
 	Building.WRECKERS_LIGHT: &"build_wreckers_light",
+	Building.LIGHTHOUSE: &"build_lighthouse",
 }
 
 ## Absorbe les arrondis du compte à rebours.
@@ -52,6 +53,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var port: Port = state.ports[settlers.port_id]
 	if Building.is_barracks(building) and Barracks.is_in(port):
 		return "Ce port a déjà une caserne"
+	if Building.is_lighthouse(building) and Lighthouse.is_in(port):
+		return "Ce port a déjà un phare"
 	var limit: int = state.balance.building_limit(building)
 	var count: int = port.buildings.count(building)
 	if count >= limit:

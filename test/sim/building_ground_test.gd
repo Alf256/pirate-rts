@@ -32,6 +32,16 @@ func test_every_port_has_room_for_all_its_buildings_once_the_trees_are_cut() -> 
 				taken.append(place as Vector2)
 
 
+func test_every_port_has_room_for_a_lighthouse_by_the_sea() -> void:
+	for port: Vector2 in _map.all_ports():
+		var felled: Dictionary[int, bool] = {}
+		for tree: int in _map.forest().near(port, _balance.lighthouse_reach + 10.0):
+			felled[tree] = true
+		assert_object(TestMaps.free_place(
+			_balance, _map, felled, port, [], Building.LIGHTHOUSE
+		)).override_failure_message("Pas de place pour un phare au port %s" % port).is_not_null()
+
+
 func test_standing_trees_must_be_cut_first() -> void:
 	var place: Vector2 = _wooded_place()
 	assert_str(_refusal(_nothing, Building.HOUSE, place)).contains("à abattre")

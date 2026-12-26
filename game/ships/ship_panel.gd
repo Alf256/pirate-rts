@@ -101,7 +101,7 @@ func _show_details(ship: Ship) -> void:
 		lines.append("Équipage reposé : abordage %d %% plus rapide" % roundi(
 			UniqueBuilding.boarding_speed(_balance, ship) * 100.0
 		))
-	if UniqueBuilding.is_slowed(_balance, _view.ports, ship):
+	if Lighthouse.is_slowed(_balance, _view.ports, ship):
 		lines.append("Pris dans le feu des naufrageurs : %d %% plus lent" % roundi(
 			_balance.wreckers_light_slowdown * 100.0
 		))

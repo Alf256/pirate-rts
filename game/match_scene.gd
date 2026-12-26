@@ -33,6 +33,7 @@ var _camera_placed: bool = false
 @onready var _quests: QuestPanel = $Interface/QuestPanel
 @onready var _sea_route: SeaRoute = $SeaRoute
 @onready var _combat: CombatDisplay = $CombatDisplay
+@onready var _lights: LightDisplay = $LightDisplay
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
 @onready var _attacks: AttackInput = $AttackInput
@@ -189,6 +190,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_quests.show_view(view)
 	_sea_route.show_view(view)
 	_voyage_markers.show_view(view)
+	_lights.show_view(view)
 	_wake_trails.show_view(view)
 	_storms.show_view(view)
 	_wrecks.show_view(view)

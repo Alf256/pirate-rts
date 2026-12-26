@@ -13,6 +13,8 @@ const STORM_POINTS: int = 32
 const STORM_COLOR: Color = Color(0.75, 0.8, 0.86, 0.4)
 const OWN_COLOR: Color = Color.WHITE
 const ENEMY_COLOR: Color = Color("e5483b")
+const LIGHT_COLOR: Color = Color(1.0, 0.72, 0.25)
+const LIGHT_RADIUS: float = 7.0
 ## Navire sans joueur.
 const NEUTRAL_COLOR: Color = Color("e8d9a8")
 const ROUTE_COLOR: Color = Color("33190f")
@@ -141,6 +143,10 @@ func _draw_view() -> void:
 			storm.outline(STORM_POINTS), Color(STORM_COLOR, STORM_COLOR.a * storm.strength)
 		)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	# Une lumière se voit de loin la nuit, même là où l'on n'est jamais allé.
+	for place: Vector2 in LightDisplay.lights_of(_view):
+		for share: float in [1.0, 0.6]:
+			draw_circle(position_of(place), LIGHT_RADIUS * share, Color(LIGHT_COLOR, 0.35))
 	for route: PackedVector2Array in SeaRoute.routes_of(_view):
 		var points: PackedVector2Array = _from_map * route
 		for index: int in points.size() - 1:

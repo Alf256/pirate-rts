@@ -54,7 +54,11 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Valeur de l'or | `gold_worth` | Ressources manquantes que remplace 1 or dans un prix, grâce à l'hôtel des monnaies |
 | Prix versé | `Cost.settled` | Ce que des ports donnent vraiment pour un prix, l'or remplaçant ce qui manque |
 | Changer un module | `ShipModule.swaps` | Remplacer un module déjà posé par l'autre choix du même niveau, dans un arsenal royal |
-| Feu du phare | `Beacon` | Flammes, éclat et cercle du phare des naufrageurs |
+| Phare | `LIGHTHOUSE`, `Lighthouse` | Bâtiment qui voit très loin, contre de l'huile la nuit. Les pirates ont celui des naufrageurs |
+| Feu de port | `Port.has_harbour_light` | Amélioration du port, qui garde sa vue de jour la nuit contre de l'huile |
+| Huile des lumières | `LightSystem` | Ce que brûlent le phare et le feu de port : 1 huile chacun par nuit |
+| Feu du phare | `Beacon` | Flammes et éclat d'un phare, et cercle de celui des naufrageurs |
+| Lueur | `LightDisplay` | Lumière allumée que tous voient de loin la nuit |
 | Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |
 | Commande de la métropole | `Commission` | Cargaisons que l'Europe demande à un port contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |

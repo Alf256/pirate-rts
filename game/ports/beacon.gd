@@ -1,7 +1,7 @@
 class_name Beacon
 extends OmniLight3D
-## Grand feu du phare des naufrageurs : ses flammes, son éclat la nuit, et le cercle où il
-## ralentit les navires ennemis. Le repère `fire` du modèle donne sa place.
+## Grand feu d'un phare : ses flammes, son éclat la nuit et, pour celui des naufrageurs, le
+## cercle où il ralentit les navires ennemis. Le repère `fire` du modèle donne sa place.
 
 const FLAME_SHADER: Shader = preload("res://game/ports/beacon.gdshader")
 ## Taille des flammes et du halo, en unités de carte.
@@ -12,7 +12,10 @@ const REACH: float = 24.0
 const RING_COLOR: Color = Color(1.0, 0.62, 0.2, 0.55)
 
 var _model: Node3D
-var _ring := RangeRing.new()
+var _flames: MeshInstance3D
+var _is_out: bool = false
+## Cercle du phare des naufrageurs, ou null.
+var _ring: RangeRing
 var _flicker: float = randf() * TAU
 
 
@@ -32,6 +35,7 @@ static func light(model: Node3D, model_scale: float) -> Beacon:
 	flames.position = fire.position
 	flames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fire.get_parent().add_child(flames)
+	beacon._flames = flames
 	LanternGlow.halo(fire, HALO_WIDTH / model_scale)
 	beacon.position = fire.position + Vector3.UP * FLAMES.y / model_scale
 	fire.get_parent().add_child(beacon)
@@ -40,7 +44,8 @@ static func light(model: Node3D, model_scale: float) -> Beacon:
 
 ## Cercle au ras de l'eau, de rayon `radius`.
 func show_range(radius: float) -> void:
-	if _ring.get_parent() == null:
+	if _ring == null:
+		_ring = RangeRing.new()
 		# Hors du feu, qui s'éteint le jour.
 		_ring.name = "LightRing"
 		_ring.top_level = true
@@ -50,11 +55,17 @@ func show_range(radius: float) -> void:
 
 
 func show_ring(is_shown: bool) -> void:
-	_ring.visible = is_shown
+	if _ring != null:
+		_ring.visible = is_shown
+
+
+func show_out(is_out: bool) -> void:
+	_is_out = is_out
+	_flames.visible = not is_out
 
 
 func _process(delta: float) -> void:
-	visible = DayLight.lamps > 0.0
+	visible = DayLight.lamps > 0.0 and not _is_out
 	_flicker += delta
 	light_energy = ENERGY * DayLight.lamps * (
 		1.0 + 0.09 * sin(_flicker * 8.0) + 0.06 * sin(_flicker * 19.0)

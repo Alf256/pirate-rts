@@ -5,8 +5,7 @@ extends RefCounted
 ## Maison des fourrures : chaque fourrure exportée rapporte plus. Mission : les colons de son port
 ## récoltent l'or plus vite.
 ## Arsenal royal : un module coûte moins cher et peut se changer. Hôtel des monnaies : de
-## l'or remplace ce qui manque dans un prix. Phare des naufrageurs : il voit les navires au
-## loin et ralentit ceux des ennemis.
+## l'or remplace ce qui manque dans un prix. Phare des naufrageurs : voir `Lighthouse`.
 
 
 ## Points que rapporte cette cargaison à l'export. La meilleure maison des
@@ -76,28 +75,3 @@ static func gold_worth(balance: Balance, ports: Array[Port]) -> int:
 	if level > 0:
 		return balance.mint_gold_worth[level - 1]
 	return 0 if ports.is_empty() else balance.gold_worth_of(ports[0].owner_id)
-
-
-## Place sur la carte du phare de ce port, puis sa portée, qui vaut 0 s'il n'en a pas.
-static func light_of(balance: Balance, port: Port) -> Vector3:
-	var index: int = port.buildings.find(Building.WRECKERS_LIGHT)
-	if index < 0:
-		return Vector3.ZERO
-	var place: Vector2 = port.building_places[index]
-	return Vector3(
-		place.x, place.y, balance.wreckers_light_range[port.building_levels[index] - 1]
-	)
-
-
-## Vrai si le phare de ce port éclaire ce point. `beyond` s'ajoute à sa portée.
-static func is_lit(balance: Balance, port: Port, point: Vector2, beyond: float = 0.0) -> bool:
-	var light: Vector3 = light_of(balance, port)
-	return light.z > 0.0 and Vector2(light.x, light.y).distance_to(point) <= light.z + beyond
-
-
-## Vrai si le phare d'un ennemi ralentit ce navire. Deux phares ne le ralentissent pas
-## davantage.
-static func is_slowed(balance: Balance, ports: Dictionary[int, Port], ship: Ship) -> bool:
-	return ports.values().any(func(port: Port) -> bool:
-		return port.owner_id != ship.owner_id and is_lit(balance, port, ship.position)
-	)

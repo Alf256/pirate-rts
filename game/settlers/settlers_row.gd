@@ -81,6 +81,8 @@ func _work_name(settlers: Settlers, port: Port) -> String:
 		return Deposit.EXPLOITATIONS[settlers.opening_goods]
 	if settlers.building != Building.NONE:
 		return Building.NAMES[settlers.building]
+	if settlers.is_lighting:
+		return "Feu de port"
 	var index: int = port.building_at(settlers.building_place)
 	if settlers.is_repairing:
 		return "Réparation" if index < 0 else "%s à réparer" % Building.NAMES[port.buildings[index]]
