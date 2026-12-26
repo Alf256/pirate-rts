@@ -38,8 +38,8 @@ Peu de navires, mais précieux : le port sert à les soutenir. On commence avec 
 | Cargaison exportée (marchands) | 50 |
 | Commande de la métropole expédiée (marchands) | 50, et 10 par cargaison au-delà de la deuxième |
 | Port fondé | 50 |
-| Navire abordé (pirates et baleiniers) | 50 |
-| Cargaison à bord du navire abordé (pirates et baleiniers) | 50 de plus |
+| Navire abordé (pirates, corsaires et baleiniers) | 50 |
+| Cargaison à bord du navire abordé (pirates, corsaires et baleiniers) | 50 de plus |
 | Baleine prise | 50, et 10 par niveau de la baleine |
 | Quête réussie | 25 |
 | Navire coulé | 0 |
@@ -57,9 +57,9 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | Pirates | Contrebande | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Manœuvre, Ateliers, Contremaîtres | Longue-vue, Colonie prospère |
 | Pirates | Piraterie | Bon vent, Charpentiers, Cales sèches | Canonniers, Chêne massif, Manœuvre | Amirauté, Bonnes affaires |
 | Pirates | Militaire | Marche forcée, Solde, Remparts | Tir groupé, Vétérans, Siège | Grande armée, Élite |
-| Français | Marine royale | Bon vent, Charpentiers, Cales sèches | Canonniers, Chêne massif, Manœuvre | Amirauté, Longue-vue |
-| Français | Corsaire | Marche forcée, Solde, Bon vent | Vétérans, Siège, Manœuvre | Grande armée, Élite |
-| Français | Compagnie des Indes | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Ateliers, Négoce, Contremaîtres | Colonie prospère, Bonnes affaires |
+| Français | Marine royale | Bon vent, Charpentiers, Ingénieurs du roi | Canonniers, Chêne massif, Grosses pièces | Amirauté, Hauts bords |
+| Français | Corsaire | Lettre de marque, Marche forcée, Bon vent | Crochets d'abordage, Siège, Manœuvre | Part de prise, Élite |
+| Français | Compagnie des Indes | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Navire de la Compagnie, Ateliers, Négoce | Privilège royal, Bonnes affaires |
 | Espagnols | Flotte au trésor | Cales sèches, Entrepôts pleins, Bonnes routes | Canonniers, Chêne massif, Négoce | Amirauté, Bonnes affaires |
 | Espagnols | Foi | Marche forcée, Solde, Bonnes récoltes | Vétérans, Ateliers, Contremaîtres | Élite, Colonie prospère |
 | Espagnols | Fortification | Solde, Remparts, Charpentiers | Tir groupé, Canonniers, Contremaîtres | Grande armée, Longue-vue |
@@ -90,6 +90,21 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | 3 | Longue-vue | Navires voient 30 % plus loin |
 | 3 | Colonie prospère | Une charrette de chantier de plus par port |
 | 3 | Bonnes affaires | 10 points de plus par export, commande ou abordage |
+
+Propres aux Français :
+
+| Étage | Compétence | Effet |
+| --- | --- | --- |
+| 1 | Ingénieurs du roi | Un vaisseau de ligne coûte 2 ressources de moins, prises sur la plus demandée |
+| 1 | Lettre de marque | Tous les navires du joueur peuvent aborder, comme ceux des pirates |
+| 2 | Grosses pièces | Tirs des gros navires 20 % plus forts |
+| 2 | Crochets d'abordage | Abordages 40 % plus rapides |
+| 2 | Navire de la Compagnie | Un navire vient vendre le trop-plein des ports : voir « Navire de la Compagnie » |
+| 3 | Hauts bords | 20 % de coque en plus aux gros navires |
+| 3 | Part de prise | 25 points de plus par abordage |
+| 3 | Privilège royal | 2 or de plus par commande de la métropole |
+
+- Un gros navire est un navire qui a choisi sa classe : le navire amiral et les petits navires n'en sont pas.
 
 - Une compétence peut servir plusieurs spécialités. Toutes sont dans `Balance.skill_list` : en ajouter une demande une entrée dans cette liste, son icône et son test.
 - L'effet est immédiat et vaut pour tout ce que le joueur possède, même acquis ensuite. Ce qu'il perd suit les compétences de son nouveau joueur.
@@ -374,6 +389,14 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Un remboursement va aux ports qui ont payé ; si l'un d'eux a été pris entre-temps, à celui du comptoir.
 - Un comptoir pris par les pirates reste fermé.
+
+### Navire de la Compagnie
+
+- Demande la compétence du même nom, mais pas de comptoir commercial. Quand le stock d'un port est plein d'une ressource que l'Europe achète, un navire marchand part du bord Europe pour ce port. Le joueur n'a rien à faire.
+- Il charge en 12 secondes jusqu'à 2 cargaisons de ce qui est plein, et repart. Il ne touche pas au reste : le joueur garde de quoi bâtir. Si plus rien n'est plein à son arrivée, il repart à vide.
+- Chaque cargaison rapporte autant qu'un export, et 10 points de plus, quand il quitte le quai chargé. Elle compte pour une quête d'export.
+- Il n'y en a qu'un à la fois par joueur. Le suivant part au plus tôt 120 secondes après la disparition du précédent, 40 dans une partie d'essai.
+- Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Coulé ou abordé, il perd seulement ce qu'il porte. Si son port est pris, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
 
 ### Routes et charrettes
 
@@ -695,7 +718,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 ### Abordage
 
-- Réservé aux pirates et aux baleiniers de tous les camps : cible sous 50 % de coque, puis 5 secondes de contact, 1,75 seconde pour un brigantin. Une séparation remet le compte à zéro.
+- Réservé aux pirates, aux corsaires français qui ont une lettre de marque et aux baleiniers de tous les camps : cible sous 50 % de coque, puis 5 secondes de contact, 1,75 seconde pour un brigantin. Une séparation remet le compte à zéro.
 - Un baleinier aborde avec ses baleinières, sans s'approcher. Il les envoie à 30 unités, s'arrête à 20, et elles rament 5 secondes avant le temps de contact. Il lui en faut au moins une en état ; il ne peut pas aborder pendant qu'il dépèce une baleine.
 - Cet abordage échoue si la cible s'éloigne à plus de 40 unités, ou si son joueur tire son tir large du côté des baleinières. L'une d'elles chavire alors : elle se repêche et se répare comme à la chasse. Un tir que le navire fait seul ne les vise pas. Changer d'ordre les rappelle sans perte.
 - Un clic droit d'un baleinier sur un ennemi l'aborde ; avec Ctrl, il l'attaque pour le couler. Dans un groupe, ceux qui ne peuvent pas aborder attaquent. Tous ceux qui voient les deux navires voient les baleinières.

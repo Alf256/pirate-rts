@@ -118,7 +118,7 @@ func test_a_new_order_calls_the_boats_back_without_loss() -> void:
 
 func test_a_merchant_needs_a_whaler_with_a_ready_boat() -> void:
 	var frigate: Ship = _state.add_ship(FRENCH_ID, PLACE, 0.0, ShipClass.FRIGATE)
-	assert_str(_board(FRENCH_ID, frigate, _target)).contains("pirates et les baleiniers")
+	assert_str(_board(FRENCH_ID, frigate, _target)).contains("les corsaires et les baleiniers")
 	_whaler.broken_boats = 2
 	assert_str(_board(FRENCH_ID, _whaler, _target)).contains("baleinière en état")
 	_whaler.broken_boats = 1

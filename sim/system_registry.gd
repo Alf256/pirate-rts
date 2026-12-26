@@ -36,6 +36,7 @@ static func create_all() -> Array[GameSystem]:
 		# Après l'huile déchargée : elle peut servir aussitôt.
 		LightSystem.new(),
 		TradingPostSystem.new(),
+		CompanySystem.new(),
 		# Après ce qui fait avancer une quête : ateliers et chasse à la baleine.
 		QuestSystem.new(),
 		StormSystem.new(),
