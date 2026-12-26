@@ -1,6 +1,6 @@
 class_name Beacon
 extends OmniLight3D
-## Feu d'un phare : ses flammes, son éclat la nuit, le faisceau des phares de
+## Feu d'un phare : ses flammes, son éclat la nuit au sommet de la tour, le faisceau des phares de
 ## pierre et, pour celui des naufrageurs, le cercle où il ralentit les navires ennemis. Le
 ## repère `fire` du modèle donne sa place.
 
@@ -9,7 +9,8 @@ const FLAME_SHADER: Shader = preload("res://game/ports/beacon.gdshader")
 const FLAMES: Vector2 = Vector2(2.1, 3.0)
 const HALO_WIDTH: float = 11.0
 const ENERGY: float = 9.0
-const REACH: float = 24.0
+## La lampe est en haut : son éclat s'arrête sous la galerie, le pied reste dans la nuit.
+const REACH: float = 3.4
 ## Dans la lanterne d'un phare de pierre : part de cette taille.
 const TOWER_SHARE: float = 0.55
 const RING_COLOR: Color = Color(1.0, 0.62, 0.2, 0.55)
@@ -45,7 +46,7 @@ static func _kindle(model: Node3D, model_scale: float, share: float) -> Beacon:
 	var beacon := Beacon.new()
 	beacon._model = model
 	beacon.light_color = NightLamp.FLAME
-	beacon.omni_range = REACH * maxf(share, 0.5)
+	beacon.omni_range = REACH
 	beacon.light_specular = 0.2
 	beacon.visible = false
 	var fire: Node3D = model.find_children("fire_*", "Node3D", true, false)[0]
@@ -58,7 +59,7 @@ static func _kindle(model: Node3D, model_scale: float, share: float) -> Beacon:
 	fire.get_parent().add_child(flames)
 	beacon._flames = flames
 	beacon._halo = LanternGlow.halo(fire, HALO_WIDTH * maxf(share, 0.4) / model_scale)
-	beacon.position = fire.position + Vector3.UP * FLAMES.y * share / model_scale
+	beacon.position = fire.position + Vector3.UP * FLAMES.y * 0.5 * share / model_scale
 	fire.get_parent().add_child(beacon)
 	return beacon
 
