@@ -9,3 +9,10 @@ static func same_ships() -> Balance:
 	for type: int in ShipType.ALL:
 		balance.ship_stats[type] = ShipStats.new()
 	return balance
+
+
+## Rien n'est gardé pour la première scierie : cette règle est testée dans sawmill_test.
+static func free_wood() -> Balance:
+	var balance := Balance.new()
+	balance.sawmill_cost = {}
+	return balance

@@ -168,6 +168,9 @@ func _upgrade(view: PlayerView) -> void:
 ## ce qui s'exporte. Elles travaillent ensuite seules, et les colons retournent au bois.
 func _open_deposits() -> void:
 	var view: PlayerView = _view()
+	if Sawmill.kept_wood(_balance, view.own_ports()) > 0:
+		_build_sawmill(view)
+		return
 	# Un seul nouveau chantier à la fois : le même bois ne paie pas deux fois.
 	if not Cost.missing(view.own_ports(), _balance.opening_cost).is_empty():
 		return
@@ -186,6 +189,20 @@ func _open_deposits() -> void:
 		for unit: Settlers in units:
 			if not wanted.is_empty() and not unit.is_building():
 				_submit(OpeningSystem.open_order(unit.id, wanted[0]))
+				return
+
+
+## La première scierie passe avant tout : son bois est gardé.
+func _build_sawmill(view: PlayerView) -> void:
+	for port: Port in view.own_ports():
+		var units: Array[Settlers] = view.settlers_of(port.id)
+		var place: Variant = TestMaps.free_place(
+			_balance, _map, _simulation._state.felled, port.position, port.taken_places(units),
+			Building.SAWMILL
+		)
+		for unit: Settlers in units:
+			if place != null and not unit.is_building():
+				_submit(BuildingSystem.build_order(unit.id, Building.SAWMILL, place as Vector2))
 				return
 
 

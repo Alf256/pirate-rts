@@ -43,7 +43,7 @@ static func kept_wood(balance: Balance, ports: Array[Port]) -> int:
 	for port: Port in ports:
 		if port.has_building(Building.SAWMILL) or port.is_awaiting_sawmill:
 			return 0
-	return balance.building_cost(Building.SAWMILL)[Goods.WOOD]
+	return balance.sawmill_cost.get(Goods.WOOD, 0)
 
 
 ## Vrai si payer ce prix entame le bois gardé.
@@ -55,4 +55,4 @@ static func is_breaking_reserve(
 
 
 static func kept_text(balance: Balance) -> String:
-	return KEPT % Cost.text(balance.building_cost(Building.SAWMILL))
+	return KEPT % Cost.text(balance.sawmill_cost)

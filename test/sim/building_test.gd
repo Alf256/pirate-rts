@@ -14,6 +14,7 @@ func before_test() -> void:
 	# Assez de place pour construire dès le départ.
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.starting_wood = 0
+	_balance.sawmill_cost = {}  # Le bois gardé est testé dans sawmill_test.
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_create(Vector2(600, 0))
 
