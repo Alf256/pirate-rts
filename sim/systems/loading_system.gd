@@ -27,7 +27,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if not Faction.is_merchant(state.players[player_id].faction):
 		return "Les pirates n'exportent rien vers l'Europe"
 	if not Goods.is_exportable(order.goods):
-		return "Cette ressource ne s'exporte pas : elle sert dans tes ports"
+		return "Cette ressource ne s'exporte pas : elle sert dans vos ports"
 	if order.goods not in state.ports[order.target_id].offered_goods():
 		return "Ce port n'a pas cette ressource"
 	for ship_id: int in order.ship_ids:

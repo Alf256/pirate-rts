@@ -123,7 +123,7 @@ func test_a_ship_near_its_port_chooses_between_two_modules() -> void:
 	var choice: ModuleChoice = _bar.get_node("%ShipPanel/%ModuleChoice")
 	assert_int(choice.get_child_count()).is_equal(2)
 	var hold: ActionButton = choice.get_child(0)
-	assert_str(hold.tooltip_text).contains("Approche-le")
+	assert_str(hold.tooltip_text).contains("Approchez-le")
 	ship.position = port.position + Vector2(15, 0)
 	_show()
 	assert_bool(hold.disabled).is_false()

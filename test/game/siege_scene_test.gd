@@ -101,7 +101,7 @@ func test_a_captured_port_changes_side_and_can_be_used() -> void:
 	_state.transfer_port(_enemy, PLAYER_ID)
 	_client.event_received.emit(_captured(ENEMY_ID, PLAYER_ID))
 	_show()
-	assert_str(_notice()).is_equal("Tu as pris un port aux Pirates")
+	assert_str(_notice()).is_equal("Vous avez pris un port aux Pirates")
 	assert_bool(_ports.node_for(_enemy.id).get_node("CannonRing").visible).is_false()
 	_camera.look_at_map(OTHER_PLACE)
 	_click(OTHER_PLACE, MOUSE_BUTTON_LEFT)
@@ -120,7 +120,7 @@ func test_a_lost_port_closes_its_menu() -> void:
 	_client.event_received.emit(_captured(PLAYER_ID, ENEMY_ID))
 	_show()
 	assert_bool(menu.visible).is_false()
-	assert_str(_notice()).is_equal("Les Pirates ont pris un de tes ports")
+	assert_str(_notice()).is_equal("Les Pirates ont pris un de vos ports")
 	_show()
 
 
@@ -129,7 +129,7 @@ func test_the_owner_is_warned_even_when_looking_at_the_port() -> void:
 	_client.event_received.emit(MatchEvent.create(LandCombatSystem.ALERT, {
 		"kind": LandCombatSystem.Kind.PORT, "position": _own.position,
 	}))
-	assert_str(_notice()).contains("On prend ton port")
+	assert_str(_notice()).contains("On prend votre port")
 
 
 func _captured(from_id: int, to_id: int) -> MatchEvent:

@@ -7,8 +7,8 @@ const FACE_COLOR: Color = Color(0.05, 0.08, 0.17, 0.88)
 const RIM_COLOR: Color = Color("c79a4b")
 const MOON_COLOR: Color = Color("f7ecd0")
 const HELP: String = (
-	"La nuit, tes navires, tes ports et tes soldats voient moins loin.\n"
-	+ "Tes adversaires aussi. Plein jour dans %d s."
+	"La nuit, vos navires, vos ports et vos soldats voient moins loin.\n"
+	+ "Vos adversaires aussi. Plein jour dans %d s."
 )
 
 @onready var _share: Label = %VisionShare

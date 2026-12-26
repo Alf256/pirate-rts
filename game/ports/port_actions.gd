@@ -487,7 +487,7 @@ func _describe_effect(building: int) -> String:
 		return "%s\n%s" % [Building.NAMES[building], _describe_unique(building, 1)]
 	if building == Building.TRADING_POST:
 		return (
-			"Comptoir commercial : la métropole y commande tes ressources"
+			"Comptoir commercial : la métropole y commande vos ressources"
 			+ "\nSon navire vient les chercher contre de l'or"
 		)
 	if building == Building.LIGHTHOUSE:
@@ -495,7 +495,7 @@ func _describe_effect(building: int) -> String:
 			roundi(_balance.building_reach(building)), _describe_light(1)
 		]
 	if Building.is_barracks(building):
-		return "%s : recrute, arme et complète tes soldats\n%s" % [
+		return "%s : recrute, arme et complète vos soldats\n%s" % [
 			Building.NAMES[building], BarracksMenu.describe(_balance, building, 1)
 		]
 	match building:

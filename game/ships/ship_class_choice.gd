@@ -62,5 +62,5 @@ func _action(ship: Ship, ship_class: int, view: PlayerView) -> BarAction:
 	)
 	action.ask_price(balance.class_cost, view)
 	if ModuleSystem.port_near(balance, ship, view.own_ports()) == null:
-		action.refusal = "Approche-le d'un de tes ports"
+		action.refusal = "Approchez-le d'un de vos ports"
 	return action
