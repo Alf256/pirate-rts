@@ -142,6 +142,12 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 		Faction.SPANISH: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
 		Faction.PIRATE: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
 	},
+	Building.SAWMILL: {
+		Faction.ENGLISH: preload("res://assets/hud/actions/sawmill_english.png"),
+		Faction.FRENCH: preload("res://assets/hud/actions/sawmill_french.png"),
+		Faction.SPANISH: preload("res://assets/hud/actions/sawmill_spanish.png"),
+		Faction.PIRATE: preload("res://assets/hud/actions/sawmill_pirate.png"),
+	},
 	Building.MUSKETEERS_HALL: {
 		Faction.FRENCH: preload("res://assets/hud/actions/musketeers_hall_french.png"),
 	},

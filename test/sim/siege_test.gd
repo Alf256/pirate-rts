@@ -16,7 +16,7 @@ var _port: Port
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	_balance.storm_count = 0
 	for weapon: int in _balance.weapon_effects:
 		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.

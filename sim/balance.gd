@@ -159,7 +159,7 @@ var settlers_speed: float = 3.0  # Repère : 30 secondes jusqu'au gisement le pl
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
-## Bois du premier port : de quoi bâtir une première exploitation tout de suite.
+## Bois du premier port : de quoi bâtir tout de suite sa première scierie.
 var starting_wood: int = 2  # Repère
 ## Départ du premier port : cargaisons de chaque ressource que son camp peut se
 ## procurer sans voler, et distance où ses arbres sont abattus. Rien hors d'une partie d'essai.
@@ -259,6 +259,12 @@ var whaleboat_repair_wood: int = 1
 ## les camps en ont à portée, donc personne n'est jamais bloqué.
 var opening_time: float = 45.0  # Repère
 var opening_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
+## Scierie : son prix, gardé pour la première, sa portée, combien par port, et la durée d'une
+## cargaison, trajet de la charrette compris.
+var sawmill_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
+var sawmill_reach: float = 20.0  # Repère
+var max_sawmills: int = 2  # Repère
+var sawmill_time: float = 120.0  # Repère
 ## Travail d'une unité de colons pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
@@ -694,6 +700,7 @@ static func trial() -> Balance:
 	balance.flagship_rebuild_time /= TRIAL_SPEED
 	balance.flagship_free_rebuild_time /= TRIAL_SPEED
 	balance.opening_time /= TRIAL_SPEED
+	balance.sawmill_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
 	balance.cart_shelter_time /= TRIAL_SPEED
@@ -732,8 +739,9 @@ func cart_speed_of(player_id: int) -> float:
 ## laisse moins de temps sur place : la durée totale est la même. Une charrette plus
 ## rapide que l'ordinaire fait donc gagner du temps.
 func loading_time_of(port: Port, goods: int, road_length: float) -> float:
+	var whole_time: float = sawmill_time if goods == Goods.WOOD else harvest_time
 	return maxf(
-		harvest_time / port.harvest_speed(self, goods) - 2.0 * road_length / cart_speed,
+		whole_time / port.harvest_speed(self, goods) - 2.0 * road_length / cart_speed,
 		shortest_loading_time
 	)
 
@@ -935,6 +943,8 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return shipyard_cost
 		Building.HOUSE:
 			return house_cost
+		Building.SAWMILL:
+			return sawmill_cost
 		Building.DISTILLERY:
 			return distillery_cost
 		Building.CLOTH_WORKSHOP:
@@ -1058,7 +1068,19 @@ func building_reach(building: int) -> float:
 
 ## Exemplaires de ce bâtiment qu'un port peut avoir.
 func building_limit(building: int) -> int:
-	return max_houses if building == Building.HOUSE else 1
+	match building:
+		Building.HOUSE:
+			return max_houses
+		Building.SAWMILL:
+			return max_sawmills
+	return 1
+
+
+## Travail des colons pour bâtir ceci : une exploitation demande moins de temps.
+func building_time_of(player_id: int, building: int) -> float:
+	return work_time_of(
+		player_id, opening_time if Building.is_exploitation(building) else building_time
+	)
 
 
 ## Sans compter l'entrepôt : voir `Port.stockpile_limit`.

@@ -80,7 +80,7 @@ func tick(state: Match, _delta: float) -> void:
 		if ship.position.distance_to(port.position) > state.balance.port_loading_range:
 			continue
 		ship.has_destination = false
-		while port.stock_of(ship.loading_goods) > 0 and (
+		while _can_give(state, port, ship.loading_goods) and (
 			room_for(state.balance, ship, ship.loading_goods) > 0
 		):
 			port.take_goods(ship.loading_goods)
@@ -88,3 +88,10 @@ func tick(state: Match, _delta: float) -> void:
 		if room_for(state.balance, ship, ship.loading_goods) == 0:
 			ship.loading_port_id = 0
 			ship.loading_goods = Goods.NONE
+
+
+## Le bois gardé pour la première scierie reste au port.
+func _can_give(state: Match, port: Port, goods: int) -> bool:
+	return port.stock_of(goods) > 0 and not Sawmill.is_breaking_reserve(
+		state.balance, state.ports_of(port.owner_id), {goods: 1}
+	)

@@ -54,6 +54,7 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.MINT: &"repair_mint",
 	Building.WRECKERS_LIGHT: &"repair_wreckers_light",
 	Building.LIGHTHOUSE: &"repair_lighthouse",
+	Building.SAWMILL: &"repair_sawmill",
 }
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
 const OPENINGS: Dictionary[int, StringName] = {
@@ -173,6 +174,10 @@ func _refresh() -> void:
 		if PortExtension.is_extension(building):
 			extensions.append(_extension_action(port, building))
 			continue
+		if Building.is_exploitation(building):
+			if _most_damaged(port, building) >= 0:
+				upgrades.append(_repair_action(port, _most_damaged(port, building)))
+			continue
 		var index: int = _next_upgrade(port, building)
 		if index < 0 or port.buildings.count(building) < _balance.building_limit(building):
 			buildings.append(_building_action(building, port))
@@ -207,7 +212,8 @@ func _extension_action(port: Port, building: int) -> BarAction:
 
 
 func _opening_actions(port: Port) -> Array[BarAction]:
-	var actions: Array[BarAction] = []
+	# Sans bois, rien ne se bâtit : la scierie d'abord.
+	var actions: Array[BarAction] = [_building_action(Building.SAWMILL, port)]
 	var faction: int = _view.players[port.owner_id].faction
 	for goods: int in OPENINGS:
 		if Goods.can_harvest(faction, goods):
@@ -294,7 +300,9 @@ func _building_action(building: int, port: Port) -> BarAction:
 		action.note = "en chantier"
 		action.refusal = "Des colons y travaillent"
 		return action
-	action.ask_price(_balance.building_cost(building), _view)
+	action.ask_price(
+		_balance.building_cost(building), _view, building == Building.SAWMILL
+	)
 	if _builder_id == 0:
 		action.refusal = NO_SETTLERS
 	return action
@@ -527,6 +535,14 @@ func _describe_effect(building: int) -> String:
 			]
 		Building.HOUSE:
 			return "Une unité de colons de plus dans ce port, %d maisons au maximum" % _balance.max_houses
+		Building.SAWMILL:
+			return (
+				"Scierie : à poser près des arbres. Elle les abat seule et donne 1 bois toutes les %s"
+				+ "\nIl lui faut %d arbres par cargaison\nTravail des colons : %s"
+			) % [
+				Countdown.text(_balance.sawmill_time), _balance.trees_per_load,
+				Countdown.text(_balance.building_time_of(_view.player_id, building)),
+			]
 	return "Un canon de plus contre les navires et les soldats"
 
 
@@ -536,6 +552,10 @@ func _describe(port: Port, ship_action: BarAction) -> String:
 		if porters != null and porters.is_supplying():
 			return "Navire : une charrette apporte les ressources"
 		return "Navire prêt dans %s" % Countdown.text(port.build_time_left)
+	if _view.farm_carts.values().any(func(cart: FarmCart) -> bool:
+		return cart.port_id == port.id and cart.goods == Goods.WOOD and cart.is_short
+	):
+		return "Scierie : plus assez d'arbres, elle attend qu'ils repoussent"
 	if not ship_action.refusal.is_empty():
 		return ship_action.refusal
 	return "Flotte : %d/%d navires" % [

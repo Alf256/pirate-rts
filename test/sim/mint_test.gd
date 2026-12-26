@@ -14,6 +14,7 @@ var _port: Port
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
 	_balance.storm_count = 0
+	_balance.sawmill_cost = {}  # Le bois gardé est testé dans sawmill_test.
 	_balance.port_repair_per_second = 0.0
 	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.SPANISH, Faction.FRENCH], [Vector2(20, 0), Vector2(20, 900)],
