@@ -125,10 +125,11 @@ static func describe(balance: Balance, building: int, level: int) -> String:
 			return "Les renforts arrivent %s fois plus vite" % String.num(
 				balance.presidio_refill_speed[level - 1], 1
 			).trim_suffix(".0").replace(".", ",")
-	var most: int = balance.hideout_free_recruits[level - 1]
-	return "Un abordage offre une recrue" if most == 1 else (
-		"Un abordage offre une recrue, %d d'avance au plus" % most
-	)
+	var most: int = balance.tavern_free_recruits[level - 1]
+	return "Un abordage offre une recrue%s. Un navire réparé ici aborde %d %% plus vite" % [
+		"" if most == 1 else ", %d d'avance au plus" % most,
+		roundi(balance.tavern_boarding_speed[level - 1] * 100.0),
+	]
 
 
 ## Unités du joueur que cette caserne peut armer et compléter.

@@ -3,7 +3,8 @@ extends RefCounted
 ## La caserne : le bâtiment où l'on recrute, arme et complète les soldats. Chaque camp a
 ## la sienne, avec une petite fonction que garde celui qui la prend.
 ## Hôtel des mousquetaires : une recrue a déjà de l'expérience. Presidio : les renforts
-## arrivent plus vite. Repaire : un abordage offre une recrue.
+## arrivent plus vite. Taverne : un abordage offre une recrue, et les équipages s'y reposent
+## (`UniqueBuilding.rest_crew`).
 
 
 ## Rang de la caserne de ce port, ou -1.
@@ -48,7 +49,7 @@ static func trains_special(balance: Balance, port: Port) -> bool:
 
 
 static func is_recruit_free(player: Player, port: Port) -> bool:
-	return player.free_recruits > 0 and port.has_building(Building.HIDEOUT)
+	return player.free_recruits > 0 and port.has_building(Building.TAVERN)
 
 
 static func recruit_experience(balance: Balance, port: Port) -> int:
@@ -69,12 +70,12 @@ static func refill_time(balance: Balance, port: Port) -> float:
 	)
 
 
-## Après un abordage. Le meilleur repaire du joueur fixe combien de recrues il garde.
+## Après un abordage. La meilleure taverne du joueur fixe combien de recrues il garde.
 static func reward_boarding(state: Match, player_id: int) -> void:
 	var most: int = 0
 	for port: Port in state.ports_of(player_id):
-		var level: int = port.building_level(Building.HIDEOUT)
+		var level: int = port.building_level(Building.TAVERN)
 		if level > 0:
-			most = maxi(most, state.balance.hideout_free_recruits[level - 1])
+			most = maxi(most, state.balance.tavern_free_recruits[level - 1])
 	var player: Player = state.players[player_id]
 	player.free_recruits = maxi(player.free_recruits, mini(player.free_recruits + 1, most))

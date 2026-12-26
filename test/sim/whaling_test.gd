@@ -87,6 +87,9 @@ func test_a_half_full_whaler_takes_what_fits_and_the_oil_first() -> void:
 
 
 func test_a_whale_escapes_when_the_whaler_sails_away() -> void:
+	# Elle plonge pour longtemps : sinon, elle serait parfois déjà remontée.
+	_balance.whale_dive_min = 60.0
+	_balance.whale_dive_max = 60.0
 	_hunt(FRENCH_ID, _whaler)
 	_simulation.advance(15.0)
 	assert_float(_whale.progress).is_greater(0.2)

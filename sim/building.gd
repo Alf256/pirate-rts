@@ -5,7 +5,7 @@ extends RefCounted
 enum {
 	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
 	FUR_HOUSE, MISSION, TAVERN,
-	MUSKETEERS_HALL, PRESIDIO, HIDEOUT,
+	MUSKETEERS_HALL, PRESIDIO,
 	TRADING_POST,
 	ROYAL_ARSENAL, MINT, WRECKERS_LIGHT,
 }
@@ -24,14 +24,13 @@ const UNIQUE: Dictionary[int, int] = {
 	ROYAL_ARSENAL: Faction.FRENCH,
 	MISSION: Faction.SPANISH,
 	MINT: Faction.SPANISH,
-	TAVERN: Faction.PIRATE,
 	WRECKERS_LIGHT: Faction.PIRATE,
 }
 ## Caserne de chaque camp, une par port. `Barracks` en donne l'effet.
 const BARRACKS: Dictionary[int, int] = {
 	Faction.FRENCH: MUSKETEERS_HALL,
 	Faction.SPANISH: PRESIDIO,
-	Faction.PIRATE: HIDEOUT,
+	Faction.PIRATE: TAVERN,
 }
 ## Camps qui commercent avec leur métropole. `TradingPostSystem` donne l'effet du comptoir.
 const TRADERS: Array[int] = [Faction.FRENCH, Faction.SPANISH]
@@ -54,7 +53,6 @@ const NAMES: Dictionary[int, String] = {
 	TAVERN: "Taverne",
 	MUSKETEERS_HALL: "Hôtel des mousquetaires",
 	PRESIDIO: "Presidio",
-	HIDEOUT: "Repaire",
 	TRADING_POST: "Comptoir commercial",
 	ROYAL_ARSENAL: "Arsenal royal",
 	MINT: "Hôtel des monnaies",
