@@ -302,6 +302,7 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.MINT: UNIQUE_UPGRADES,
 	Building.WRECKERS_LIGHT: UNIQUE_UPGRADES,
 	Building.LIGHTHOUSE: UNIQUE_UPGRADES,
+	Building.SAWMILL: REFINERY_UPGRADES,
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),

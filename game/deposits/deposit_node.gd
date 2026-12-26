@@ -54,6 +54,7 @@ var _ghost: Node3D
 var _ground: Callable
 var _workers: SettlersNode
 var _workers_faction: int = -1
+var _house: FarmhouseNode
 
 @onready var _body: Node3D = $Body
 @onready var _ring: RangeRing = $Ring
@@ -84,6 +85,9 @@ func show_state(state: int) -> void:
 	_state = state
 	if state != OPENED:
 		_dismiss_workers()
+		if _house != null:
+			_house.queue_free()
+			_house = null
 	for model: Node in _body.get_children():
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
@@ -112,12 +116,30 @@ func show_workers(faction: int, is_working: bool) -> void:
 	_workers.set_process(is_working)
 
 
+## Sa maison, à cette place de la carte, dans l'architecture de son propriétaire.
+func show_house(faction: int, level: int, place: Vector2) -> void:
+	if _house == null:
+		_house = FarmhouseNode.new()
+		add_child(_house)
+		_house.global_position = _on_ground(place)
+	_house.show_house(faction, level)
+
+
+func house() -> FarmhouseNode:
+	return _house
+
+
 func workers() -> SettlersNode:
 	return _workers
 
 
 func _work_place() -> Vector3:
-	var place: Vector2 = MapSpace.to_map(position) + WORK_SPOTS[_goods].rotated(-_body.rotation.y)
+	return _on_ground(
+		MapSpace.to_map(position) + WORK_SPOTS[_goods].rotated(-_body.rotation.y)
+	)
+
+
+func _on_ground(place: Vector2) -> Vector3:
 	return MapSpace.to_scene(place) + Vector3.UP * maxf(_ground.call(place) as float, 0.0)
 
 

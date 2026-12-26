@@ -11,6 +11,8 @@ var level: int = 1
 var harvestable: Array[int] = []
 ## Parmi elles, celles dont l'exploitation est bâtie. Visibles par tous.
 var opened: Array[int] = []
+## Niveau de chacune, par ressource : absente, elle est au niveau 1. Visible par tous.
+var opened_levels: Dictionary[int, int] = {}
 ## Cargaisons en attente, par ressource.
 var stockpile: Dictionary[int, int] = {}
 ## Bâtiments terminés, valeurs de `Building`. Visibles par tous.
@@ -127,9 +129,9 @@ func has_building(building: int) -> bool:
 	return building in buildings
 
 
-## Unités de colons que ce port peut loger : une par niveau et une par maison.
+## Unités de colons que ce port peut loger : une par niveau.
 func max_settlers(balance: Balance) -> int:
-	return level + buildings.count(Building.HOUSE) + balance.skill_bonus(owner_id, &"settlers")
+	return level + balance.skill_bonus(owner_id, &"settlers")
 
 
 func await_settlers(delta: float) -> void:
@@ -137,6 +139,12 @@ func await_settlers(delta: float) -> void:
 		settlers_due[index] -= delta
 		if settlers_due[index] <= 0.0:
 			settlers_due.remove_at(index)
+
+
+## Niveau de l'exploitation de cette ressource. Celui d'une scierie est dans
+## `building_levels`.
+func opened_level(goods: int) -> int:
+	return opened_levels.get(goods, 1)
 
 
 func add_building(building: int, place: Vector2, turn: int = 0) -> void:
@@ -211,14 +219,16 @@ func cannons(balance: Balance) -> int:
 	return 1 + (balance.tower_cannons[tower - 1] if tower > 0 else 0)
 
 
-## Vitesse de ses exploitations : chaque maison améliorée compte, et la mission
-## pour l'or.
-func harvest_speed(balance: Balance, goods: int = Goods.NONE) -> float:
-	var speed: float = 1.0 + UniqueBuilding.harvest_speed(balance, self, goods)
-	for index: int in buildings.size():
-		if buildings[index] == Building.HOUSE:
-			speed += balance.house_harvest_speed[building_levels[index] - 1]
-	return speed * balance.skill_factor(owner_id, &"harvest_speed")
+## Vitesse d'une de ses exploitations, dont la maison est à ce niveau. La mission
+## s'y ajoute pour l'or.
+func harvest_speed(balance: Balance, goods: int = Goods.NONE, house_level: int = 1) -> float:
+	return (
+		(
+			1.0 + balance.exploitation_speed[house_level - 1]
+			+ UniqueBuilding.harvest_speed(balance, self, goods)
+		)
+		* balance.skill_factor(owner_id, &"harvest_speed")
+	)
 
 
 func is_building() -> bool:
@@ -249,6 +259,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"buildings": PackedInt64Array(buildings), "building_places": building_places,
 		"building_turns": building_turns,
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
+		"opened_levels": opened_levels.duplicate(),
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
 		"has_harbour_light": has_harbour_light, "is_light_out": is_light_out,
@@ -288,6 +299,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.is_light_out = data["is_light_out"]
 	port.is_harbour_light_out = data["is_harbour_light_out"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
+	port.opened_levels.assign(data["opened_levels"] as Dictionary)
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.is_awaiting_sawmill = data.get("is_awaiting_sawmill", false)
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)

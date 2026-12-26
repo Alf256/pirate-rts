@@ -69,7 +69,7 @@ func test_each_level_improves_the_effect() -> void:
 		var seen: Port = _port(FRENCH_ID)
 		var effects: Array[float] = [
 			seen.stockpile_limit(_balance), -seen.ship_build_time(_balance),
-			seen.cannons(_balance), seen.harvest_speed(_balance),
+			seen.cannons(_balance), seen.harvest_speed(_balance, Goods.FOOD, level),
 			-seen.refining_time(_balance, Goods.RUM),
 		]
 		for index: int in previous.size():
@@ -77,7 +77,7 @@ func test_each_level_improves_the_effect() -> void:
 		previous = effects
 
 
-func test_a_better_tower_and_a_better_house_really_act() -> void:
+func test_a_better_tower_really_acts() -> void:
 	_balance.port_cannon_damage = 5.0
 	var port: Port = _state_port(FRENCH_ID)
 	port.add_building(Building.TOWER, PLACE)
@@ -86,20 +86,6 @@ func test_a_better_tower_and_a_better_house_really_act() -> void:
 	_simulation.advance(Simulation.STEP)
 	assert_float(_view(PIRATE_ID).ships[2].hull).is_equal(
 		_balance.max_hull - 5.0 * (1 + _balance.tower_cannons[2])
-	)
-	var times: Array[float] = []
-	for level: int in [1, 3]:
-		var simulation := Simulation.new(MatchConfig.create(
-			[Faction.FRENCH], [Vector2(-600, 0)], 1000,
-			TestMaps.open_sea_with([Goods.GOLD], [Vector2.ZERO]), [Vector2.ZERO]
-		), _balance)
-		var home: Port = simulation._state.ports.values()[0]
-		home.add_building(Building.HOUSE, PLACE)
-		home.building_levels[0] = level
-		simulation.advance(Simulation.STEP)
-		times.append((simulation._state.settlers.values()[0] as Settlers).time_left)
-	assert_float(times[1]).is_equal_approx(
-		times[0] / (1.0 + _balance.house_harvest_speed[2]), 0.1
 	)
 
 

@@ -28,6 +28,8 @@ static func rejection_for(
 	for deposit: Deposit in map.deposits:
 		if deposit.position.distance_to(place) < Forest.DEPOSIT_CLEARING:
 			return "Une ressource occupe cette place"
+		if map.farmhouse_place(deposit).distance_to(place) < balance.building_radius * 2.0:
+			return "Cette place est gardée pour la maison d'une exploitation"
 	var refusal: String = refusal_of_ground(balance, map, building, place)
 	if not refusal.is_empty():
 		return refusal

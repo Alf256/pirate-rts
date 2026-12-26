@@ -1,6 +1,7 @@
 class_name Building
 extends RefCounted
-## Bâtiments qu'une unité de colons peut ajouter à son port.
+## Bâtiments qu'une unité de colons peut ajouter à son port. `HOUSE` désigne la maison
+## d'une exploitation, bâtie avec elle : voir `Farmhouse`.
 
 enum {
 	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
@@ -18,7 +19,7 @@ const TURN_ANGLE: float = TAU / 24.0
 const TURNS: int = 24
 ## Ceux de tous les camps, dans l'ordre du menu.
 const COMMON: Array[int] = [
-	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL, SAWMILL,
+	WAREHOUSE, SHIPYARD, TOWER, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL, SAWMILL,
 ]
 ## Bâtiments qu'un camp est seul à construire, et ce camp. `UniqueBuilding` en donne l'effet.
 const UNIQUE: Dictionary[int, int] = {
@@ -79,7 +80,7 @@ static func can_turn(building: int) -> bool:
 	return building != SHIPYARD
 
 
-## Une scierie se choisit avec les exploitations. Elle n'a pas encore d'améliorations.
+## Une scierie se choisit avec les exploitations et s'améliore comme elles.
 static func is_exploitation(building: int) -> bool:
 	return building == SAWMILL
 

@@ -101,32 +101,6 @@ func test_the_warehouse_enlarges_the_stock_once_finished() -> void:
 	assert_int(port.stock_of(Goods.GOLD)).is_equal(port.stockpile_limit(_balance))
 
 
-func test_a_house_lodges_one_more_unit_as_soon_as_it_is_finished() -> void:
-	assert_int(_units(FRENCH_ID).size()).is_equal(1)
-	_build(FRENCH_ID, Building.HOUSE)
-	_simulation.advance(_unit(FRENCH_ID).time_left + _balance.building_time - 1.0)
-	assert_int(_units(FRENCH_ID).size()).is_equal(1)
-	_simulation.advance(_walk_time() + 2.0)
-	assert_int(_units(FRENCH_ID).size()).is_equal(2)
-
-
-func test_a_port_has_two_houses_at_most() -> void:
-	var state_port: Port = _simulation._state.ports[_port(FRENCH_ID).id]
-	state_port.level = 3
-	_simulation.advance(1.0)
-	var units: Array[Settlers] = _units(FRENCH_ID)
-	assert_int(units.size()).is_equal(3)
-	for unit: Settlers in units.slice(0, 2):
-		assert_str(_simulation.submit(
-			FRENCH_ID, BuildingSystem.build_order(unit.id, Building.HOUSE, _place(FRENCH_ID))
-		)).is_empty()
-	var third: Order = BuildingSystem.build_order(units[2].id, Building.HOUSE, _place(FRENCH_ID))
-	assert_str(_simulation.submit(FRENCH_ID, third)).contains("en chantier")
-	_simulation.advance(_balance.harvest_time + _balance.building_time + _walk_time())
-	assert_str(_simulation.submit(FRENCH_ID, third)).contains("2 maisons")
-	assert_int(_units(FRENCH_ID).size()).is_equal(5)
-
-
 func test_the_shipyard_builds_ships_faster() -> void:
 	_build(FRENCH_ID, Building.SHIPYARD)
 	_finish(FRENCH_ID)
@@ -200,7 +174,7 @@ func test_the_place_of_an_extension_stays_free() -> void:
 func test_a_destroyed_building_leaves_the_angle_of_the_others() -> void:
 	var port := Port.new()
 	port.add_building(Building.TOWER, Vector2(0, 10), 3)
-	port.add_building(Building.HOUSE, Vector2(0, 20), 7)
+	port.add_building(Building.WAREHOUSE, Vector2(0, 20), 7)
 	port.remove_building(0)
 	assert_array(port.building_turns).is_equal([7])
 

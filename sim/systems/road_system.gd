@@ -170,6 +170,9 @@ static func _walls_around(state: Match, port: Port) -> PackedVector3Array:
 			add.call(place, state.balance.building_radius * Doorway.WALL)
 		for deposit: Deposit in _farms_of(state, other):
 			add.call(deposit.position, Doorway.FARM_WALL)
+			add.call(
+				state.map.farmhouse_place(deposit), state.balance.building_radius * Doorway.WALL
+			)
 	return walls
 
 
