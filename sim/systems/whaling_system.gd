@@ -44,6 +44,8 @@ static func launch_refusal(balance: Balance, ship: Ship, whale: Whale) -> String
 			"Vos baleinières sont déjà parties" if whale.hunter_id == ship.id
 			else "Un autre baleinier la chasse déjà"
 		)
+	if ship.flensing != null:
+		return "Finissez de dépecer votre baleine, ou larguez-la"
 	if ship.ready_boats(balance) == 0:
 		return (
 			"Il faut du bois à bord pour réparer une baleinière" if ship.broken_boats > 0
@@ -389,13 +391,9 @@ func _let_go(
 		state.emit_event(MatchEvent.create(ESCAPED, {"has_lost_boat": has_lost_boat}), [player_id])
 
 
-## Ce qui ne tient pas dans la cale est perdu.
+## Il l'amarre le long de son bord : `FlensingSystem` remplit la cale.
 func _catch(state: Match, whale: Whale, hunter: Ship) -> void:
-	var taken: Array[int] = []
-	for goods: int in state.balance.whale_goods(whale):
-		if hunter.has_room(state.balance):
-			hunter.hold.append(goods)
-			taken.append(goods)
+	hunter.flensing = Flensing.create(state.balance, whale, hunter)
 	state.whales.erase(whale.id)
 	hunter.hunt_target_id = 0
 	hunter.has_destination = false
@@ -404,7 +402,7 @@ func _catch(state: Match, whale: Whale, hunter: Ship) -> void:
 	state.add_score(hunter.owner_id, points)
 	state.emit_event(MatchEvent.create(CAUGHT, {
 		"position": whale.position, "points": points,
-		"breed": whale.breed, "oil": taken.count(Goods.WHALE_OIL), "food": taken.count(Goods.FOOD),
+		"breed": whale.breed, "time": hunter.flensing.time,
 	}), [hunter.owner_id])
 	QuestSystem.advance(state, hunter.owner_id, QuestKind.Goal.WHALE)
 

@@ -34,7 +34,7 @@ func test_a_whaler_tracks_a_whale_until_its_player_launches_the_boats() -> void:
 	assert_array(_whaler.hold).is_empty()
 
 
-func test_the_boats_catch_the_whale_and_the_whaler_fills_its_hold() -> void:
+func test_the_boats_catch_the_whale() -> void:
 	_balance.harpoon_chance_base = 2.0
 	_launch_on_the_whale(FRENCH_ID, _whaler)
 	_simulation.advance(_balance.whaleboat_time / 2.0)
@@ -44,9 +44,7 @@ func test_the_boats_catch_the_whale_and_the_whaler_fills_its_hold() -> void:
 	assert_float(seen.progress).is_between(0.4, 0.6)
 	_simulation.advance(_balance.whaleboat_time)
 	assert_dict(_state.whales).is_empty()
-	assert_array(_view(FRENCH_ID).ships[_whaler.id].hold).is_equal(
-		[Goods.WHALE_OIL, Goods.WHALE_OIL, Goods.FOOD, Goods.FOOD]
-	)
+	assert_object(_whaler.flensing).is_not_null()
 	assert_int(_whaler.hunt_target_id).is_equal(0)
 	assert_int(_whaler.experience).is_equal(_balance.whale_catch_experience)
 	assert_int(_whaler.ready_boats(_balance)).is_equal(_balance.whaleboats)
@@ -183,16 +181,6 @@ func test_a_full_or_blind_whaler_is_refused() -> void:
 	assert_str(_simulation.submit(
 		FRENCH_ID, WhalingSystem.hunt_order([_whaler.id], -99)
 	)).contains("plongé")
-
-
-func test_a_half_full_whaler_takes_what_fits_and_the_oil_first() -> void:
-	_balance.harpoon_chance_base = 2.0
-	_whaler.hold = [Goods.GOLD]
-	_launch_on_the_whale(FRENCH_ID, _whaler)
-	_simulation.advance(_balance.whaleboat_time + 0.1)
-	assert_array(_whaler.hold).is_equal(
-		[Goods.GOLD, Goods.WHALE_OIL, Goods.WHALE_OIL, Goods.FOOD]
-	)
 
 
 func test_a_whale_escapes_when_the_whaler_calls_its_boats_back() -> void:
@@ -583,7 +571,7 @@ func _throw_once() -> bool:
 	_whaler.position = WHALE_PLACE - Vector2(19, 0)
 	_whaler.experience = 0
 	_whaler.level = 1
-	_whaler.hold = []
+	_whaler.flensing = null
 	_whaler.boats_adrift = []
 	_state.players[FRENCH_ID].score = 0
 	_whaler.broken_boats = 0
@@ -591,7 +579,7 @@ func _throw_once() -> bool:
 	_hunt(FRENCH_ID, _whaler)
 	_launch(FRENCH_ID, _whaler)
 	_simulation.advance(0.1)
-	return not _whaler.hold.is_empty()
+	return _whaler.flensing != null
 
 
 func _unload(player_id: int, ship: Ship, port: Port) -> String:

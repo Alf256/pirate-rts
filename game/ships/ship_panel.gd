@@ -8,6 +8,7 @@ const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
 const CARDS_PER_LINE: int = 5
 const REPAIR_ICON: Texture2D = preload("res://assets/hud/ship.png")
 const WHALEBOAT_ICON: Texture2D = preload("res://assets/hud/whaleboat.svg")
+const CUT_ICON: Texture2D = preload("res://assets/hud/whale_oil.svg")
 const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
 ## Écart compris.
 const CARD_WIDTH: float = 123.0
@@ -28,6 +29,7 @@ var _selected: Array[int] = []
 @onready var _modules: Label = %Modules
 @onready var _module_choice: ModuleChoice = %ModuleChoice
 @onready var _class_choice: ShipClassChoice = %ShipClassChoice
+@onready var _upgrade_choice: WhalerUpgradeChoice = %WhalerUpgradeChoice
 @onready var _repair: ActionButton = %Repair
 @onready var _whaleboats: ActionButton = %Whaleboats
 @onready var _cards: HFlowContainer = %Cards
@@ -39,6 +41,7 @@ func _ready() -> void:
 	_whaleboats.chosen.connect(order_given.emit)
 	_module_choice.order_given.connect(order_given.emit)
 	_class_choice.order_given.connect(order_given.emit)
+	_upgrade_choice.order_given.connect(order_given.emit)
 
 
 func set_selected(ship_ids: Array[int]) -> void:
@@ -110,12 +113,15 @@ func _show_details(ship: Ship) -> void:
 		))
 	_whaleboats.visible = ship.ship_class == ShipClass.WHALER
 	if _whaleboats.visible:
-		_whaleboats.show_action(_whaleboats_action(ship))
+		_whaleboats.show_action(
+			_whaleboats_action(ship) if ship.flensing == null else _cut_action(ship)
+		)
 		lines.append_array(_describe_boats(ship))
 	_hold_text.text = "  ·  ".join(lines)
 	_repair.show_action(_rebuild_action(ship) if ship.is_raft else _repair_action(ship))
 	_module_choice.show_ship(ship, _view)
 	_class_choice.show_ship(ship, _view)
+	_upgrade_choice.show_ship(ship, _balance)
 	_modules.text = _describe_modules(ship)
 
 
@@ -164,6 +170,19 @@ func _whaleboats_action(ship: Ship) -> BarAction:
 		action.note = "%d %%" % roundi(_balance.harpoon_chance(ship, whale) * 100.0)
 	else:
 		action.note = "attends"
+	return action
+
+
+func _cut_action(ship: Ship) -> BarAction:
+	var action := BarAction.create(
+		FlensingSystem.CUT, "Larguer", CUT_ICON,
+		(
+			"Le baleinier ne bouge pas tant qu'il dépèce sa baleine, mais il peut tirer."
+			+ " Couper les amarres le libère : il garde ce qui est à bord et perd le reste."
+		),
+		FlensingSystem.cut_order([ship.id])
+	)
+	action.note = "encore %d s" % ceili(ship.flensing.time - ship.flensing.elapsed)
 	return action
 
 
@@ -222,10 +241,11 @@ func _describe_level(ship: Ship) -> String:
 		kind = "Radeau" if ship.is_raft else "%s amiral%s" % [
 			kind, "e" if ship.type == ShipType.FRIGATE else ""
 		]
-	if ship.level > _balance.ship_level_experience.size():
+	var thresholds: Array[int] = _balance.level_experience_of(ship)
+	if ship.level > thresholds.size():
 		return "%s  ·  Niveau %d (maximum)" % [kind, ship.level]
 	return "%s  ·  Niveau %d  ·  expérience %d/%d" % [
-		kind, ship.level, ship.experience, _balance.ship_level_experience[ship.level - 1]
+		kind, ship.level, ship.experience, thresholds[ship.level - 1]
 	]
 
 
@@ -237,6 +257,11 @@ func _describe_modules(ship: Ship) -> String:
 		parts.append("choisissez un module")
 	elif parts.is_empty():
 		parts.append("Aucun module")
+	if not ship.upgrades.is_empty():
+		parts.append(WhalerUpgradeChoice.describe_all(ship))
+	var choices: int = WhalerUpgrade.open_count(ship)
+	if choices > 0:
+		parts.append("choisissez %d amélioration%s" % [choices, "s" if choices > 1 else ""])
 	if ship.ship_class == ShipClass.SMALL:
 		var missing: int = ShipClassSystem.missing_experience(_balance, ship)
 		parts.append("choisissez sa classe" if missing == 0 else "gros navire dans %d point%s d'expérience" % [

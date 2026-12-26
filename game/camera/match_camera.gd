@@ -9,8 +9,14 @@ const MAX_SIZE: float = 480.0
 const ZOOM_STEP: float = 1.2
 ## Part du zoom demandé rattrapée en une seconde, pour un mouvement doux.
 const ZOOM_SPEED: float = 11.0
-## Marge devant et derrière le sol visible, pour les sommets et les mâts.
-const DEPTH_MARGIN: float = 130.0
+## Place gardée au-dessus du sol pour ce qui s'y dresse : arbres, toits, mâts, oiseaux.
+const HEADROOM: float = 26.0
+## Pas de la grille où se lit la hauteur du sol affiché.
+const GROUND_STEP: float = 6.0
+## Au-delà, l'écran montre assez de carte pour contenir une montagne entière.
+const WIDEST_CLOSE_VIEW: float = 60.0
+## La profondeur change par paliers : les ombres ne tremblent pas quand la vue glisse.
+const DEPTH_STEP: float = 12.0
 ## Part de la hauteur visible parcourue en une seconde.
 const PAN_SPEED: float = 0.9
 const SCREEN_EDGE: float = 6.0
@@ -27,11 +33,21 @@ var _zoom_pointer: Vector2 = Vector2.ZERO
 var _covered_top: float = 0.0
 ## Faux tant que la souris n'est pas entrée dans la fenêtre.
 var _pointer_inside: bool = false
+var _map: SeaMap
+## Hauteurs déjà lues, par case de la grille.
+var _ground: Dictionary[Vector2i, float] = {}
 
 
 func limit_to(bounds: Rect2) -> void:
 	_bounds = bounds
 	look_at_map(_center)
+
+
+## Donne le relief : la profondeur se resserre autour de ce que l'écran montre.
+func show_ground(map: SeaMap) -> void:
+	_map = map
+	_ground.clear()
+	_fit_depth()
 
 
 ## Centre la vue sous la barre du haut, dont voici la hauteur.
@@ -126,13 +142,44 @@ func _zoom_to(new_size: float, pointer: Vector2) -> void:
 		look_at_map(_center + (before as Vector2) - (after as Vector2))
 
 
-## Ne garde que la profondeur utile : les ombres y gagnent en finesse, et rien
-## n'est dessiné pour des arbres hors de l'écran.
+## Ne garde que la profondeur utile. La carte des ombres couvre toute cette profondeur :
+## trop grande, elle fait baver les ombres au pied de tout ce qui se voit de près.
 func _fit_depth() -> void:
 	var direction: Vector3 = OFFSET.normalized()
 	var reach: float = (size / 2.0 + absf(v_offset)) * Vector2(direction.x, direction.z).length() / direction.y
-	near = maxf(OFFSET.length() - reach - DEPTH_MARGIN, 0.05)
-	far = OFFSET.length() + reach + DEPTH_MARGIN
+	var top: float = ceilf(highest_ground_in_view() / DEPTH_STEP) * DEPTH_STEP + HEADROOM
+	near = maxf(OFFSET.length() - reach - top / direction.y, 0.05)
+	far = OFFSET.length() + reach - Relief.SEABED / direction.y
+
+
+## Hauteur du plus haut sol affiché, 0 en pleine mer. Une montagne au premier plan compte,
+## même si son pied est plus bas que l'écran.
+func highest_ground_in_view() -> float:
+	if _map == null or size > WIDEST_CLOSE_VIEW:
+		return Relief.PEAK_HEIGHT
+	var direction: Vector3 = OFFSET.normalized()
+	var rise: float = Vector2(direction.x, direction.z).length()
+	var view: Rect2 = visible_area().grow(GROUND_STEP)
+	var to_map: Transform2D = screen_from_map().affine_inverse()
+	var highest: float = 0.0
+	var y: float = view.position.y
+	while y < view.end.y + Relief.PEAK_HEIGHT * rise:
+		var x: float = view.position.x
+		while x < view.end.x:
+			var height: float = _ground_height(to_map * Vector2(x, y))
+			if height > highest and y - height * rise < view.end.y:
+				highest = height
+			x += GROUND_STEP
+		# La mer est vue en biais : le même pas y est plus court à l'écran.
+		y += GROUND_STEP * direction.y
+	return highest
+
+
+func _ground_height(point: Vector2) -> float:
+	var cell := Vector2i((point / GROUND_STEP).round())
+	if not _ground.has(cell):
+		_ground[cell] = _map.height_at(Vector2(cell) * GROUND_STEP)
+	return _ground[cell]
 
 
 func _place_below_bar() -> void:

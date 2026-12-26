@@ -25,6 +25,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
 | Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale |
 | Module | `ShipModule` | Équipement d'un navire, un par niveau : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), canons longs (`LONG_GUNS`), affûts légers (`LIGHT_CARRIAGES`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
+| Amélioration | `WhalerUpgrade` | Bonus gratuit qu'un baleinier choisit à chaque niveau, en plus de ses modules : Grande cale (`HOLD`), À contre-vent (`WINDWARD`), Tuer Willy (`HARPOON`) |
 | Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection`, `SoldiersSelection`, `SettlersSelection` | Unités du joueur qui recevront le prochain ordre : navires et soldats ensemble, ou colons entre eux |
@@ -90,10 +91,12 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
 | Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
+| Baleine dangereuse | `WhaleRamSystem` | Baleine de niveau 4 ou 5 : elle heurte (`RAMMED`) les navires qui passent trop près |
 | Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`) : ce qu'elle donne en dépend. `WhaleLook` dit ce qui les distingue à l'écran |
 | Banc | `WhalePod` | Baleines d'une même race qui vivent autour d'un même endroit. `Pod`, dans le décor, est un groupe de dauphins |
 | Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur. Le joueur les lâche (`LAUNCH`) à la bonne distance ; une baleinière qui chavire est repêchée (`boats_adrift`), puis réparée avec du bois (`broken_boats`) |
 | Carcasse | `Carcass` | Baleine prise, amarrée le long du baleinier pendant qu'on la dépèce |
+| Dépeçage | `Flensing` | Travail du baleinier sur sa carcasse (`FlensingSystem`) : il ne bouge pas, et les cargaisons montent une par une. Le joueur peut couper les amarres (`CUT`) |
 | Contrebande | `OilUnloadingSystem` | Vente immédiate de l'huile de baleine déchargée dans un port pirate. Le même système met la nourriture d'un baleinier dans le stock |
 | Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |
 | Paysage | `Landscape` | Palmeraie (`PALMS`), forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |

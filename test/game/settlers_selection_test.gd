@@ -55,7 +55,7 @@ func test_a_click_on_settlers_shows_their_port_and_circles_them() -> void:
 	assert_bool(_is_pressed(_units[0])).is_false()
 	assert_float(_ring().global_position.x).is_equal_approx(_units[1].position.x, 0.5)
 	assert_float(_ring().global_position.z).is_equal_approx(_units[1].position.y, 0.5)
-	assert_int(_builder_of_a_warehouse()).is_equal(_units[1].id)
+	assert_int(_builder_of_a_distillery()).is_equal(_units[1].id)
 
 
 ## Les exploitations se bâtissent depuis le menu du port.
@@ -110,7 +110,7 @@ func test_working_settlers_can_be_selected_and_a_free_unit_builds() -> void:
 	var node: SettlersNode = (_scene.get_node("SettlersDisplay") as SettlersDisplay).node_for(_units[1].id)
 	_push(_camera.unproject_position(node.global_position), MOUSE_BUTTON_LEFT)
 	assert_bool(_is_pressed(_units[1])).is_true()
-	assert_int(_builder_of_a_warehouse()).is_equal(_units[0].id)
+	assert_int(_builder_of_a_distillery()).is_equal(_units[0].id)
 
 
 func test_a_ship_or_an_empty_click_drops_the_settlers() -> void:
@@ -134,13 +134,13 @@ func test_enemy_settlers_cannot_be_selected() -> void:
 	assert_bool((_bar.get_node("%Panel") as Control).visible).is_false()
 
 
-## Unité à qui la barre confierait un entrepôt.
-func _builder_of_a_warehouse() -> int:
+## Unité à qui la barre confierait une distillerie.
+func _builder_of_a_distillery() -> int:
 	var builders: Array[int] = []
 	var note: Callable = func(_building: int, settlers_id: int) -> void: builders.append(settlers_id)
 	_bar.place_wanted.connect(note)
 	(_bar.get_node("%PortMenu/%PortActions") as PortActions).button_for(
-		BuildingSystem.ORDERS[Building.WAREHOUSE]
+		BuildingSystem.ORDERS[Building.DISTILLERY]
 	).pressed.emit()
 	_bar.place_wanted.disconnect(note)
 	return builders[0]
