@@ -70,8 +70,6 @@ func test_every_faction_has_its_own_buildings() -> void:
 	var scenes: Array[PackedScene] = []
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
-			if building == Building.HIDEOUT:
-				continue  # Elle a l'allure de la taverne, qui la remplacera (#252).
 			for copy: int in balance.building_limit(building):
 				scenes.append(FactionModels.building_scene(building, faction, copy))
 	for scene: PackedScene in scenes:
@@ -91,13 +89,30 @@ func test_a_building_shows_its_front_wherever_the_shore_is() -> void:
 			assert_float(front.dot(to_camera)).is_greater(0.9)
 
 
+func test_the_tavern_tells_both_its_effects() -> void:
+	var state := Match.new(Balance.new(), 1000)
+	state.add_player(1, Faction.PIRATE)
+	var port: Port = state.add_port(1, Vector2.ZERO)
+	var actions: PortActions = auto_free(
+		(load("res://game/ports/port_actions.tscn") as PackedScene).instantiate()
+	)
+	add_child(actions)
+	actions.show_view(PlayerView.capture(state, 1))
+	actions.show_selected(port.id)
+	assert_str(
+		actions.button_for(BuildingSystem.ORDERS[Building.TAVERN]).tooltip_text
+	).contains("recrute").contains("offre une recrue").contains("aborde 25 % plus vite")
+	assert_str(BarracksMenu.describe(state.balance, Building.TAVERN, 3)).contains(
+		"3 d'avance"
+	).contains("55 %")
+
+
 func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:
 	var effects: Dictionary[int, String] = {
 		Building.FUR_HOUSE: "20 points de plus pour chaque fourrure",
 		Building.ROYAL_ARSENAL: "Tout module y coûte 1 ressource de moins",
 		Building.MISSION: "l'or 25 % plus vite",
 		Building.MINT: "1 or remplace 2 ressources manquantes",
-		Building.TAVERN: "aborde 25 % plus vite",
 		Building.WRECKERS_LIGHT: "moins de 120 unités sont visibles et 20 % plus lents",
 	}
 	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
