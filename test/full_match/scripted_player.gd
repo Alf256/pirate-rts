@@ -171,7 +171,9 @@ func _open_deposits() -> void:
 	# Un seul nouveau chantier à la fois : le même bois ne paie pas deux fois.
 	if not Cost.missing(view.own_ports(), _balance.opening_cost).is_empty():
 		return
-	var lacking: Dictionary[int, int] = {} if is_reckless else _missing()
+	var lacking: Dictionary[int, int] = {}
+	if not is_reckless:
+		lacking = _missing()
 	for port: Port in view.own_ports():
 		var units: Array[Settlers] = view.settlers_of(port.id)
 		var wild: Array[int] = port.harvestable.filter(

@@ -19,12 +19,15 @@ func before_test() -> void:
 
 
 func test_settlers_finish_their_trip_then_build_without_harvesting() -> void:
-	_simulation.advance(10.0)
+	_create(Vector2(600, 0), [Goods.WOOD])
+	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.WOOD] = 2
+	_simulation.advance(20.0)
+	assert_bool(_unit(FRENCH_ID).is_working).is_true()
 	assert_str(_build(FRENCH_ID, Building.WAREHOUSE)).is_empty()
 	var trip: float = _unit(FRENCH_ID).time_left
 	assert_float(trip).is_greater(0.0)
 	_simulation.advance(trip + 1.0)
-	assert_int(_port(FRENCH_ID).stock_of(Goods.GOLD)).is_equal(1)
+	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_equal(1)
 	assert_bool(_unit(FRENCH_ID).is_travelling()).is_false()
 	var place: Vector2 = _unit(FRENCH_ID).building_place
 	_simulation.advance(_balance.building_time - 3.0)
@@ -201,21 +204,21 @@ func test_a_destroyed_building_leaves_the_angle_of_the_others() -> void:
 	assert_array(port.building_turns).is_equal([7])
 
 
-func _create(pirate_ship: Vector2) -> void:
+func _create(pirate_ship: Vector2, goods: Array[int] = [Goods.GOLD]) -> void:
 	var ports: Array[Vector2] = [Vector2.ZERO, Vector2(1000, 0)]
 	_simulation = Simulation.new(
 		MatchConfig.create(
 			[Faction.FRENCH, Faction.PIRATE],
 			[Vector2(-600, 0), pirate_ship],
 			_balance.target_score,
-			TestMaps.open_sea_with([Goods.GOLD], ports),
+			TestMaps.open_sea_with(goods, ports),
 			ports
 		),
 		_balance
 	)
-	for goods: int in Goods.ALL:
-		if goods != Goods.GOLD:
-			_simulation._state.ports[_port(FRENCH_ID).id].stockpile[goods] = EVERYTHING
+	for owned: int in Goods.ALL:
+		if owned != Goods.GOLD:
+			_simulation._state.ports[_port(FRENCH_ID).id].stockpile[owned] = EVERYTHING
 	_simulation._state.ports[_port(FRENCH_ID).id].stockpile[Goods.GOLD] = 0
 	TestMaps.open_everything(_simulation)
 	_balance.starting_stockpile = 0

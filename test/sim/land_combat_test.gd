@@ -8,7 +8,7 @@ const FRENCH_PORT: Vector2 = Vector2(0, 0)
 const PIRATE_PORT: Vector2 = Vector2(600, 0)
 ## Loin de tout.
 const FIELD: Vector2 = Vector2(300, 300)
-const MINE: Vector2 = Vector2(0, 50)
+const WOODS: Vector2 = Vector2(0, 50)
 
 var _balance: Balance
 var _simulation: Simulation
@@ -21,12 +21,11 @@ func before_test() -> void:
 	for weapon: int in _balance.weapon_effects:
 		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.
 	var map := SeaMap.open_sea()
-	map.deposits.append(Deposit.create(Goods.GOLD, MINE))
+	TestMaps.plant(map, WOODS, 12)
 	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, -300), Vector2(600, -300)],
 		1000, map, [FRENCH_PORT, PIRATE_PORT]
 	), _balance))
-	TestMaps.open_everything(_simulation)
 	_state = _simulation._state
 
 
@@ -152,10 +151,9 @@ func test_a_mountain_stops_the_shots() -> void:
 
 func test_attacked_settlers_run_home_then_go_back_to_work() -> void:
 	var unit: Settlers = _settlers(FRENCH_ID)
-	unit.goods = Goods.GOLD
 	_simulation.advance(40.0)
-	assert_vector(unit.position).is_equal(MINE)
-	var raiders: Soldiers = _add(PIRATE_ID, MINE + Vector2(0, 15))
+	assert_bool(unit.is_working).is_true()
+	var raiders: Soldiers = _add(PIRATE_ID, WOODS + Vector2(0, 15))
 	_simulation.advance(0.2)
 	assert_bool(unit.is_fleeing()).is_true()
 	assert_int(unit.count).is_equal(3)
@@ -168,7 +166,7 @@ func test_attacked_settlers_run_home_then_go_back_to_work() -> void:
 	_simulation.advance(_balance.settlers_shelter_time)
 	assert_bool(unit.is_fleeing()).is_false()
 	assert_int(unit.count).is_equal(_balance.settlers_per_unit)
-	assert_int(unit.trip_goods).is_equal(Goods.GOLD)
+	assert_int(unit.trip_goods).is_equal(Goods.WOOD)
 
 
 func test_a_worksite_waits_for_the_settlers_who_fled() -> void:
@@ -192,10 +190,9 @@ func test_a_worksite_waits_for_the_settlers_who_fled() -> void:
 func test_a_lost_settlers_unit_is_replaced_later() -> void:
 	var port: Port = _state.ports_of(FRENCH_ID)[0]
 	var unit: Settlers = _settlers(FRENCH_ID)
-	unit.goods = Goods.GOLD
 	_simulation.advance(40.0)
 	unit.count = 1
-	_add(PIRATE_ID, MINE + Vector2(0, 15))
+	_add(PIRATE_ID, WOODS + Vector2(0, 15))
 	_simulation.advance(0.2)
 	assert_array(_state.settlers_of(port)).is_empty()
 	assert_float(_view(FRENCH_ID).ports[port.id].settlers_due[0]).is_greater(100.0)
@@ -223,13 +220,12 @@ func test_they_hit_a_ship_near_the_shore_and_can_sink_it() -> void:
 
 func test_an_attacked_player_is_warned_once_without_learning_who_shoots() -> void:
 	var unit: Settlers = _settlers(FRENCH_ID)
-	unit.goods = Goods.GOLD
 	_simulation.advance(40.0)
 	_simulation.take_events(FRENCH_ID)
 	_simulation.take_events(PIRATE_ID)
 	# Personne ne les voit tirer.
 	_balance.port_vision = 5.0
-	_add(PIRATE_ID, MINE + Vector2(0, 15))
+	_add(PIRATE_ID, WOODS + Vector2(0, 15))
 	_simulation.advance(6.0)
 	var types: Array = _simulation.take_events(FRENCH_ID).map(
 		func(event: MatchEvent) -> StringName: return event.type
