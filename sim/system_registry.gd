@@ -31,6 +31,7 @@ static func create_all() -> Array[GameSystem]:
 		BoardingSystem.new(),
 		LoadingSystem.new(),
 		WhalingSystem.new(),
+		FlensingSystem.new(),
 		OilUnloadingSystem.new(),
 		# Après l'huile déchargée : elle peut servir aussitôt.
 		LightSystem.new(),

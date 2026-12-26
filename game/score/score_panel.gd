@@ -79,16 +79,13 @@ func show_event(event: MatchEvent) -> void:
 				if _view.wrecks.has(_view.player_id) else "Ton navire amiral est reconstruit"
 			)
 		WhalingSystem.CAUGHT:
-			var taken: PackedStringArray = []
-			for goods: int in [Goods.WHALE_OIL, Goods.FOOD]:
-				var count: int = event.data["oil" if goods == Goods.WHALE_OIL else "food"]
-				if count > 0:
-					taken.append(GoodsNames.counted(goods, count))
-			show_notice("%s pris%s : +%d points, %s à bord" % [
+			show_notice("%s pris%s : +%d points. Ton baleinier la dépèce pendant %d s" % [
 				WhaleBreed.NAMES[event.data["breed"]],
-				"" if event.data["breed"] == WhaleBreed.SPERM else "e", event.data["points"],
-				", ".join(taken),
+				"" if event.data["breed"] == WhaleBreed.SPERM else "e",
+				event.data["points"], roundi(event.data["time"] as float),
 			])
+		FlensingSystem.FINISHED:
+			show_notice(_describe_flensing(event.data))
 		WhalingSystem.ESCAPED:
 			show_notice("La baleine s'est échappée : elle reparaîtra ailleurs, plus expérimentée%s" % (
 				". Une baleinière a chaviré : il faudra du bois à bord pour la réparer"
@@ -180,3 +177,18 @@ func _add_score(player_id: int, faction: int) -> void:
 	_score_labels[player_id] = label
 	# Deux lignes de scores, quel que soit le nombre de joueurs.
 	_scores.columns = ceili(_score_labels.size() / 2.0) * 2
+
+
+func _describe_flensing(data: Dictionary) -> String:
+	var taken: PackedStringArray = []
+	for goods: int in [Goods.WHALE_OIL, Goods.FOOD]:
+		var count: int = data["oil" if goods == Goods.WHALE_OIL else "food"]
+		if count > 0:
+			taken.append(GoodsNames.counted(goods, count))
+	var lost: int = data["lost"]
+	return "Baleine dépecée : %s à bord%s" % [
+		"rien" if taken.is_empty() else ", ".join(taken),
+		"" if lost == 0 else ", %d cargaison%s perdue%s" % [
+			lost, "s" if lost > 1 else "", "s" if lost > 1 else ""
+		],
+	]

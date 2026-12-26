@@ -58,6 +58,8 @@ var hunt_target_id: int = 0
 ## avec du bois. Connues du propriétaire seul.
 var boats_adrift: Array[float] = []
 var broken_boats: int = 0
+## Baleine prise qu'il dépèce, sans bouger, ou null. Visible par tous.
+var flensing: Flensing
 ## Navire à aborder, ou 0, et temps de contact déjà passé, connu de l'hôte seul.
 var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
@@ -226,6 +228,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"is_raft": is_raft,
 		"is_trader": is_trader,
 	}
+	if flensing != null:
+		data["flensing"] = flensing.to_dict()
 	if for_owner:
 		data["experience"] = experience
 		data["rebuild_progress"] = rebuild_progress
@@ -273,6 +277,8 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.ability_reload = data.get("ability_reload", 0.0)
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
+	if data.has("flensing"):
+		ship.flensing = Flensing.from_dict(data["flensing"] as Dictionary)
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)
 	ship.repair_credit = data.get("repair_credit", 0.0)
 	ship.crew_rest = data.get("crew_rest", 0)

@@ -8,6 +8,7 @@ const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
 const CARDS_PER_LINE: int = 5
 const REPAIR_ICON: Texture2D = preload("res://assets/hud/ship.png")
 const WHALEBOAT_ICON: Texture2D = preload("res://assets/hud/whaleboat.svg")
+const CUT_ICON: Texture2D = preload("res://assets/hud/whale_oil.svg")
 const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
 ## Écart compris.
 const CARD_WIDTH: float = 123.0
@@ -112,7 +113,9 @@ func _show_details(ship: Ship) -> void:
 		))
 	_whaleboats.visible = ship.ship_class == ShipClass.WHALER
 	if _whaleboats.visible:
-		_whaleboats.show_action(_whaleboats_action(ship))
+		_whaleboats.show_action(
+			_whaleboats_action(ship) if ship.flensing == null else _cut_action(ship)
+		)
 		lines.append_array(_describe_boats(ship))
 	_hold_text.text = "  ·  ".join(lines)
 	_repair.show_action(_rebuild_action(ship) if ship.is_raft else _repair_action(ship))
@@ -167,6 +170,19 @@ func _whaleboats_action(ship: Ship) -> BarAction:
 		action.note = "%d %%" % roundi(_balance.harpoon_chance(ship, whale) * 100.0)
 	else:
 		action.note = "attends"
+	return action
+
+
+func _cut_action(ship: Ship) -> BarAction:
+	var action := BarAction.create(
+		FlensingSystem.CUT, "Larguer", CUT_ICON,
+		(
+			"Le baleinier ne bouge pas tant qu'il dépèce sa baleine, mais il peut tirer."
+			+ " Couper les amarres le libère : il garde ce qui est à bord et perd le reste."
+		),
+		FlensingSystem.cut_order([ship.id])
+	)
+	action.note = "encore %d s" % ceili(ship.flensing.time - ship.flensing.elapsed)
 	return action
 
 
