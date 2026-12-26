@@ -6,7 +6,7 @@ const FRENCH_ID: int = 1
 const SPANISH_ID: int = 2
 const PIRATE_ID: int = 3
 const FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
-const PLACE: Vector2 = Vector2(0, -15)
+const PLACE: Vector2 = Vector2(15, -15)
 
 var _balance: Balance
 var _simulation: Simulation

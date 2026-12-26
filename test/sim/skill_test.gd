@@ -7,7 +7,7 @@ const OTHER_ID: int = 2
 const SPANISH_ID: int = 3
 const BOTH: Array[int] = [LEARNED_ID, OTHER_ID]
 const PORTS: Array[Vector2] = [Vector2(-600, 0), Vector2(600, 0), Vector2(0, 900)]
-const PLACE: Vector2 = Vector2(0, -15)
+const PLACE: Vector2 = Vector2(15, -15)
 ## Loin de tout port, un terrain par joueur.
 const FIELDS: Dictionary[int, Vector2] = {1: Vector2(-600, 500), 2: Vector2(600, 500)}
 const PLENTY: int = 20
