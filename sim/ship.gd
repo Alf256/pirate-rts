@@ -18,6 +18,8 @@ var ship_class: int = ShipClass.NONE
 ## Valeurs de `ShipModule`, dans l'ordre des niveaux. Gardés même capturé, visibles par
 ## tous : ils changent la coque et l'allure.
 var modules: Array[int] = []
+## Valeurs de `WhalerUpgrade`, dans l'ordre des choix. Gardées même capturé, visibles par tous.
+var upgrades: Array[int] = []
 ## Ressources à bord, une par cargaison. Visibles par tous.
 var hold: Array[int] = []
 ## La première cargaison. L'écrire remplace tout ce qui est à bord.
@@ -123,7 +125,12 @@ func forward() -> Vector2:
 
 func gain_experience(balance: Balance, points: int = 1) -> void:
 	experience += points
-	level = Balance.level_for(experience, balance.ship_level_experience)
+	update_level(balance)
+
+
+## À appeler aussi quand sa classe change : un baleinier monte plus haut.
+func update_level(balance: Balance) -> void:
+	level = Balance.level_for(experience, balance.level_experience_of(self))
 
 
 func is_charging() -> bool:
@@ -208,6 +215,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"type": type,
 		"ship_class": ship_class,
 		"modules": PackedInt64Array(modules),
+		"upgrades": PackedInt64Array(upgrades),
 		"hold": PackedInt64Array(hold),
 		"ability_left": ability_left if for_owner else signf(ability_left),
 		"level": level,
@@ -263,6 +271,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.type = data["type"]
 	ship.ship_class = data["ship_class"]
 	ship.modules.assign(Array(data["modules"] as PackedInt64Array))
+	ship.upgrades.assign(Array(data["upgrades"] as PackedInt64Array))
 	ship.hold.assign(Array(data["hold"] as PackedInt64Array))
 	ship.ability_left = data["ability_left"]
 	ship.ability_reload = data.get("ability_reload", 0.0)

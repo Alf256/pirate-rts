@@ -55,5 +55,6 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	))
 	var max_hull: float = balance.max_hull_of(ship)
 	ship.ship_class = ORDERS.find_key(order.type)
+	ship.update_level(balance)
 	# La coque plus grande arrive avec ses nouveaux points.
 	ship.hull += balance.max_hull_of(ship) - max_hull

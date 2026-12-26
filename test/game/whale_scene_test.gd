@@ -219,6 +219,31 @@ func test_the_button_cuts_the_ropes_while_flensing() -> void:
 	assert_str(orders[0].type).is_equal(FlensingSystem.CUT)
 
 
+func test_a_whaler_picks_an_upgrade_from_its_panel() -> void:
+	var panel: ShipPanel = auto_free(
+		(load("res://game/ships/ship_panel.tscn") as PackedScene).instantiate()
+	)
+	add_child(panel)
+	var orders: Array[Order] = []
+	panel.order_given.connect(func(order: Order) -> void: orders.append(order))
+	panel.set_selected([_ship.id])
+	panel.show_view(_simulation.view_for(1))
+	var choice: WhalerUpgradeChoice = panel.get_node("%WhalerUpgradeChoice")
+	assert_bool(choice.visible).is_false()
+	_ship.gain_experience(_state.balance, 9)
+	_ship.upgrades = [WhalerUpgrade.HOLD, WhalerUpgrade.HOLD]
+	panel.show_view(_simulation.view_for(1))
+	assert_bool(choice.visible).is_true()
+	assert_str((panel.get_node("%Modules") as Label).text).contains("Grande cale ×2").contains(
+		"choisissez 1 amélioration"
+	)
+	assert_str((panel.get_node("%Level") as Label).text).contains("9/14")
+	var button: ActionButton = choice.get_child(1)
+	assert_str(button.tooltip_text).contains("Vitesse +10 %")
+	button.pressed.emit()
+	assert_str(orders[0].type).is_equal(WhalerUpgradeSystem.ORDERS[WhalerUpgrade.WINDWARD])
+
+
 ## Le bois se choisit toujours : un clic sur le port n'en prend pas de lui-même.
 func test_a_whaler_is_offered_wood_at_the_port() -> void:
 	var menu: LoadingMenu = auto_free(

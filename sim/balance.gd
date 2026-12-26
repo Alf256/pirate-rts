@@ -514,6 +514,13 @@ var ship_name_max_length: int = 20
 ## Points à atteindre pour les niveaux 2 et 3.
 var ship_level_experience: Array[int] = [2, 5]  # Repère
 var ship_speed_per_level: float = 0.1  # Repère : part de vitesse gagnée à chaque niveau
+## Niveaux 2 à 7 d'un baleinier. Au-delà du dernier niveau des autres navires, il ne gagne plus
+## de vitesse : seules ses améliorations comptent.
+var whaler_level_experience: Array[int] = [2, 5, 9, 14, 20, 27]
+## Ce qu'ajoute chaque amélioration d'un baleinier : cargaisons, part de vitesse, et chance.
+var upgrade_hold: int = 1
+var upgrade_speed: float = 0.1
+var upgrade_harpoon: float = 0.1
 
 # Combat
 ## Tir large : touche tous les ennemis proches, sur tout un côté du navire.
@@ -764,7 +771,18 @@ func factor_of(ship: Ship, stat: StringName) -> float:
 	var factor: float = stats.get(stat)
 	for module: int in ship.modules:
 		factor *= module_effects[module].get(stat, 1.0)
+	if stat == &"speed":
+		factor *= 1.0 + ship.upgrades.count(WhalerUpgrade.WINDWARD) * upgrade_speed
 	return factor * skill_factor(ship.owner_id, stat)
+
+
+func level_experience_of(ship: Ship) -> Array[int]:
+	return whaler_level_experience if ship.ship_class == ShipClass.WHALER else ship_level_experience
+
+
+## Part de vitesse que son niveau lui donne en plus.
+func level_speed_of(ship: Ship) -> float:
+	return mini(ship.level - 1, ship_level_experience.size()) * ship_speed_per_level
 
 
 func stats_of(ship: Ship) -> ShipStats:
@@ -846,7 +864,10 @@ func special_unit_level_of(player_id: int) -> int:
 func holds_of(ship: Ship) -> int:
 	if ship.is_raft:
 		return 0
-	return stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
+	return (
+		stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
+		+ ship.upgrades.count(WhalerUpgrade.HOLD) * upgrade_hold
+	)
 
 
 func whale_level(escapes: int) -> int:
@@ -856,7 +877,8 @@ func whale_level(escapes: int) -> int:
 ## Chance que les baleinières de ce navire harponnent cette baleine, de 0 à 1.
 func harpoon_chance(ship: Ship, whale: Whale) -> float:
 	var chance: float = clampf(
-		harpoon_chance_base + (ship.level - whale.level) * harpoon_level_chance, 0.0, 1.0
+		harpoon_chance_base + (ship.level - whale.level) * harpoon_level_chance
+		+ ship.upgrades.count(WhalerUpgrade.HARPOON) * upgrade_harpoon, 0.0, 1.0
 	)
 	return chance if is_good_harpoon_distance(ship, whale) else chance * harpoon_bad_distance
 
