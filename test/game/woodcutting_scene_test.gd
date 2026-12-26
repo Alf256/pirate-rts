@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Les colons abattent les arbres désignés d'un clic droit, et le joueur les voit tomber.
 
 const PORT: Vector2 = Vector2.ZERO
-const DEPOSIT: Vector2 = Vector2(0, 45)
+const DEPOSIT: Vector2 = Vector2(32, 32)
 
 var _map: SeaMap
 var _scene: MatchScene
