@@ -89,7 +89,7 @@ func test_the_harpoons_follow_the_shown_chance() -> void:
 
 
 func test_the_boats_do_not_leave_without_a_good_reason() -> void:
-	assert_str(_launch(FRENCH_ID, _whaler)).contains("Traque d'abord")
+	assert_str(_launch(FRENCH_ID, _whaler)).contains("Traquez d'abord")
 	_hunt(FRENCH_ID, _whaler)
 	assert_str(_launch(FRENCH_ID, _whaler)).contains("Trop loin")
 	_whaler.position = WHALE_PLACE - Vector2(19, 0)
