@@ -40,7 +40,8 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	assert_bool(button.disabled).is_true()
 	assert_str(button.tooltip_text).contains("Il manque 2 bois, 1 pierre")
 
-	simulation._state.ports[port.id].stockpile = {Goods.WOOD: 2, Goods.STONE: 1}
+	# En plus du bois gardé pour la première scierie.
+	simulation._state.ports[port.id].stockpile = {Goods.WOOD: 4, Goods.STONE: 1}
 	await await_millis(150)
 	assert_bool(button.disabled).is_false()
 	button.pressed.emit()
@@ -70,7 +71,7 @@ func test_an_extension_is_ordered_at_once_without_choosing_a_place() -> void:
 	state.add_player(1, Faction.FRENCH)
 	var port: Port = state.add_port(1, Vector2.ZERO)
 	var unit: Settlers = state.settlers_of(port)[0] if not state.settlers_of(port).is_empty() else state.add_settlers(port)
-	port.stockpile = {Goods.WOOD: 2, Goods.FURS: 1}
+	port.stockpile = {Goods.WOOD: 4, Goods.FURS: 1}
 	var actions: PortActions = auto_free(preload("res://game/ports/port_actions.tscn").instantiate())
 	add_child(actions)
 	var orders: Array[Order] = []
@@ -94,7 +95,8 @@ func test_every_faction_has_its_own_buildings() -> void:
 		for building: int in Building.of_faction(faction):
 			if building == Building.LIGHTHOUSE:
 				continue  # Il attend ses modèles (#247).
-			for copy: int in balance.building_limit(building):
+			# Les deux scieries d'un port se ressemblent.
+			for copy: int in 1 if building == Building.SAWMILL else balance.building_limit(building):
 				scenes.append(FactionModels.building_scene(building, faction, copy))
 	for scene: PackedScene in scenes:
 		assert_int(scenes.count(scene)).is_equal(1)
@@ -190,6 +192,45 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	_click(scene, PLACE, MOUSE_BUTTON_RIGHT)
 	assert_bool(placement.visible).is_false()
 	assert_array(orders).has_size(1)
+
+
+## Une scierie montre d'avance ce qu'elle coupera.
+func test_the_trees_a_sawmill_will_cut_light_up_while_it_is_placed() -> void:
+	var map := SeaMap.open_sea()
+	var grove: Vector2 = PLACE + Vector2(8, 0)
+	for index: int in 6:
+		map.planted.append(grove + Vector2(0, 2 * index))
+	var far := Vector2(-25, -20)
+	var state := Match.new(Balance.new(), 1000, map)
+	state.add_player(1, Faction.FRENCH)
+	state.add_port(1, Vector2.ZERO)
+	var client: SilentClient = auto_free(SilentClient.new())
+	var scene: MatchScene = auto_free(TestMatchScene.create())
+	scene.setup(client, map)
+	add_child(scene)
+	client.view_received.emit(PlayerView.capture(state, 1))
+	await await_idle_frame()
+	var placement: BuildingPlacement = scene.get_node("BuildingPlacement")
+	var orders: Array[Order] = []
+	placement.order_given.connect(func(order: Order) -> void: orders.append(order))
+	var refusals: Array[String] = []
+	placement.refused.connect(func(reason: String) -> void: refusals.append(reason))
+	var unit: Settlers = state.settlers.values()[0]
+	placement.start(Building.SAWMILL, unit.id)
+	_click(scene, far)
+	assert_array(refusals).contains_exactly([Sawmill.NO_TREES])
+	assert_int(placement._trees.multimesh.instance_count).is_equal(0)
+	placement._follow((scene.get_node("MatchCamera") as Camera3D).unproject_position(
+		MapSpace.to_scene(PLACE)
+	))
+	assert_bool(placement._trees.is_visible_in_tree()).is_true()
+	assert_int(placement._trees.multimesh.instance_count).is_equal(6)
+	_click(scene, PLACE)
+	assert_array(orders).has_size(1)
+	assert_str(orders[0].type).is_equal(BuildingSystem.ORDERS[Building.SAWMILL])
+	# Une maison n'éclaire aucun arbre.
+	placement.start(Building.HOUSE, unit.id)
+	assert_bool(placement._trees.is_visible_in_tree()).is_false()
 
 
 func test_the_wheel_turns_the_building_instead_of_zooming() -> void:

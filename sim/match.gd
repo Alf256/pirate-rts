@@ -220,6 +220,14 @@ func cart(id: int) -> Cart:
 	return porters[id] if porters.has(id) else farm_carts[id]
 
 
+## Charrette de l'exploitation bâtie à cette place, ou null.
+func farm_cart_at(place: Vector2) -> FarmCart:
+	for cart: FarmCart in farm_carts.values():
+		if cart.place.is_equal_approx(place):
+			return cart
+	return null
+
+
 ## Charrette de cette exploitation du port, ou null.
 func farm_cart_for(port: Port, goods: int) -> FarmCart:
 	for cart: FarmCart in farm_carts.values():

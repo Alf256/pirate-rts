@@ -30,6 +30,8 @@ var _turn: int = 0
 var _ghost: Node3D
 var _outlines: Dictionary[Color, RangeRing] = {}
 var _reach := RangeRing.new()
+## Ce que coupera une scierie posée ici.
+var _trees := TreeMarks.new()
 var _label := Label3D.new()
 
 
@@ -48,6 +50,7 @@ func _ready() -> void:
 		_outlines[color] = ring
 	_reach.top_level = true
 	add_child(_reach)
+	add_child(_trees)
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
 	# Par-dessus le feuillage.
@@ -84,6 +87,7 @@ func start(building: int, settlers_id: int) -> void:
 		mesh.transparency = GHOST
 	add_child(_ghost)
 	_reach.show_range(_view.balance().building_reach(building), REACH_COLOR)
+	_trees.visible = building == Building.SAWMILL
 	_reach.position = MapSpace.to_scene(port.position) + Vector3.UP * 0.4
 	show()
 	_follow(get_viewport().get_mouse_position())
@@ -151,12 +155,22 @@ func _follow(pointer: Vector2) -> void:
 	)
 	for color: Color in _outlines:
 		_outlines[color].visible = color == (FREE if _refusal.is_empty() else BLOCKED)
+	if _building == Building.SAWMILL:
+		_show_trees()
 	_label.text = _refusal
 	if _refusal.is_empty():
 		_label.text = "Clic gauche : bâtir ici"
 		if Building.can_turn(_building):
 			_label.text += "\nMolette : tourner"
+		if _building == Building.SAWMILL:
+			_label.text += "\n%d arbres à couper" % _trees.multimesh.instance_count
 	_label.modulate = Color.WHITE if _refusal.is_empty() else BLOCKED.lightened(0.7)
+
+
+func _show_trees() -> void:
+	_trees.show_trees(_map.forest(), Sawmill.trees_around(
+		_view.balance(), _map, _felled, _place
+	))
 
 
 func _can_build() -> bool:

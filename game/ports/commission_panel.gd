@@ -46,15 +46,17 @@ func show_port(port: Port, view: PlayerView) -> void:
 		GoodsNames.counted(commission.goods, commission.count),
 		GoodsNames.counted(Goods.GOLD, commission.gold),
 	]
-	var lacking: Dictionary[int, int] = Cost.missing(view.own_ports(), commission.price())
-	_accept.disabled = not lacking.is_empty()
+	var refusal: String = TradingPostSystem.payment_refusal(
+		view.balance(), view.own_ports(), commission
+	)
+	_accept.disabled = not refusal.is_empty()
 	_accept.tooltip_text = (
 		"Mettez %s de côté : un navire marchand vient d'Europe les chercher et laisse %s ici.\n"
 		+ "S'il est coulé ou pris avant votre port, vos ressources vous sont rendues."
 	) % [
 		GoodsNames.counted(commission.goods, commission.count),
 		GoodsNames.counted(Goods.GOLD, commission.gold),
-	] if lacking.is_empty() else "Il manque %s" % Cost.text(lacking)
+	] if refusal.is_empty() else refusal
 	_decline.tooltip_text = "Une autre commande arrive dans %s" % Countdown.text(
 		view.balance().commission_delay_of(view.player_id)
 	)

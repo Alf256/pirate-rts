@@ -37,6 +37,10 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var place: Vector2 = _place(port, order)
 	if order.type == UPGRADE_BUILDING and port.building_at(place) < 0:
 		return "Il n'y a pas de bâtiment de ce port ici"
+	if order.type == UPGRADE_BUILDING and Building.is_exploitation(
+		port.buildings[port.building_at(place)]
+	):
+		return "Une scierie ne s'améliore pas"
 	if _level(port, place) >= Balance.MAX_LEVEL:
 		return "Niveau maximum atteint"
 	if is_under_way(state.settlers_of(port), place):

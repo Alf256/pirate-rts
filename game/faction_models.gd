@@ -10,6 +10,7 @@ const PORTS: Dictionary[int, PackedScene] = {
 	Faction.PIRATE: preload("res://assets/models/port_pirate.glb"),
 }
 const BUILDINGS: Dictionary[int, Dictionary] = {
+	Building.SAWMILL: SAWMILLS,
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/models/building_warehouse_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/building_warehouse_french.glb"),
@@ -105,6 +106,7 @@ const HOUSES: Dictionary[int, Array] = {
 }
 ## Chantiers des mêmes bâtiments. `ConstructionStage` choisit les couches à montrer.
 const BUILDING_SITES: Dictionary[int, Dictionary] = {
+	Building.SAWMILL: SAWMILL_SITES,
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/models/site_warehouse_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/site_warehouse_french.glb"),

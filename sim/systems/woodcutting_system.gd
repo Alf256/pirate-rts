@@ -36,13 +36,22 @@ static func fell(state: Match, trees: PackedInt32Array, is_for_good: bool = fals
 	_announce(state, trees, state.players.keys())
 
 
+## Arbres que des colons ou une scierie vont déjà abattre.
+static func taken_trees(state: Match) -> Dictionary[int, bool]:
+	var taken: Dictionary[int, bool] = {}
+	for settlers: Settlers in state.settlers.values():
+		for tree: int in settlers.trees:
+			taken[tree] = true
+	for cart: FarmCart in state.farm_carts.values():
+		for tree: int in cart.trees:
+			taken[tree] = true
+	return taken
+
+
 ## Arbres du prochain trajet, du plus proche au plus éloigné de celui désigné. Vide
 ## s'il n'en reste aucun à portée.
 static func choose_trees(state: Match, settlers: Settlers, port: Port) -> PackedInt32Array:
-	var taken: Dictionary[int, bool] = {}
-	for other: Settlers in state.settlers.values():
-		for tree: int in other.trees:
-			taken[tree] = true
+	var taken: Dictionary[int, bool] = taken_trees(state)
 	var forest: Forest = state.map.forest()
 	var chosen: PackedInt32Array = []
 	var distances: PackedFloat32Array = []

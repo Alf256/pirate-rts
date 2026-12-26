@@ -112,6 +112,10 @@ func show_event(event: MatchEvent) -> void:
 			show_notice(event.data["reason"] as String)
 		PortCaptureSystem.CAPTURED:
 			show_notice(_describe_capture(event.data["from_id"] as int, event.data["to_id"] as int))
+		ExploitationSystem.OUT_OF_TREES:
+			show_notice("Votre scierie n'a plus assez d'arbres : ils repoussent en %d minutes" % roundi(
+				_view.balance().tree_regrowth_time / 60.0
+			))
 		TradingPostSystem.OFFERED:
 			show_notice("Commande de la métropole : %s contre %s" % [
 				GoodsNames.counted(event.data["goods"] as int, event.data["count"] as int),

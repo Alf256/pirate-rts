@@ -9,6 +9,7 @@ enum {
 	TRADING_POST,
 	ROYAL_ARSENAL, MINT, WRECKERS_LIGHT,
 	LIGHTHOUSE,
+	SAWMILL,
 }
 
 const NONE: int = -1
@@ -17,7 +18,7 @@ const TURN_ANGLE: float = TAU / 24.0
 const TURNS: int = 24
 ## Ceux de tous les camps, dans l'ordre du menu.
 const COMMON: Array[int] = [
-	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL,
+	WAREHOUSE, SHIPYARD, TOWER, HOUSE, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL, SAWMILL,
 ]
 ## Bâtiments qu'un camp est seul à construire, et ce camp. `UniqueBuilding` en donne l'effet.
 const UNIQUE: Dictionary[int, int] = {
@@ -60,6 +61,7 @@ const NAMES: Dictionary[int, String] = {
 	MINT: "Hôtel des monnaies",
 	WRECKERS_LIGHT: "Phare des naufrageurs",
 	LIGHTHOUSE: "Phare",
+	SAWMILL: "Scierie",
 }
 
 
@@ -75,6 +77,11 @@ static func is_barracks(building: int) -> bool:
 ## Faux pour un chantier naval : sa cale reste face à l'eau.
 static func can_turn(building: int) -> bool:
 	return building != SHIPYARD
+
+
+## Une scierie se choisit avec les exploitations. Elle n'a pas encore d'améliorations.
+static func is_exploitation(building: int) -> bool:
+	return building == SAWMILL
 
 
 ## Vrai si des porteurs lui apportent des ressources par une route.

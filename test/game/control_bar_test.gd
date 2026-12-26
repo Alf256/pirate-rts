@@ -117,6 +117,7 @@ func test_a_ship_near_its_port_chooses_between_two_modules() -> void:
 	var ship: Ship = _state.ships[_ships[0]]
 	var port: Port = _state.ports[_port_id]
 	port.stockpile = {Goods.WOOD: 3, Goods.STONE: 1}
+	port.add_building(Building.SAWMILL, port.position + Vector2(-20, 0))
 	ship.position = port.position + Vector2(_state.balance.port_repair_range * 2.0, 0)
 	_show()
 	_select([_ships[0]])
@@ -167,6 +168,7 @@ func test_the_price_shows_the_gold_really_paid() -> void:
 	var port: Port = _state.ports[_port_id]
 	port.stockpile = {Goods.GOLD: 5, Goods.WOOD: 1}
 	port.add_building(Building.MINT, port.position + Vector2(-20, 0))
+	port.add_building(Building.SAWMILL, port.position + Vector2(-20, 20))
 	var action := BarAction.new()
 	action.ask_price({Goods.WOOD: 3, Goods.STONE: 1}, PlayerView.capture(_state, 1))
 	assert_str(action.refusal).is_empty()
