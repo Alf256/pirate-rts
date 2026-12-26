@@ -215,7 +215,7 @@ function greatFarm(b, style) {
   lowWall(b, style, [1.35, 2.65], [3.3, 2.45]);
   hens(b, [[0.2, 1.5, 0.6], [0.8, 2.1, 2.5], [1.3, 1.1, 1.9], [-0.2, 0.8, 0.4]]);
   b.mark('stand_gardener', 2.3, 0, -2.8, Math.PI);
-  b.route('woman', [[1.6, 0, 1.2], [0.6, 0, 1.3], [-0.05, 0, 1.75]]);
+  b.route('woman', [[1.35, 0, 1.15], [0.7, 0, 1.25], [0.35, 0, 1.75]]);
 }
 
 function manor(b, style) {
@@ -279,7 +279,7 @@ function sawyersHouse(b, style, level) {
   if (level > 1) {
     // Hangar des grumes, puis celui des planches.
     shed(b, 2.02, GROUND, 1.6, 2.1, 1.9, 2);
-    if (level > 3) shed(b, 1.72, GROUND, -1.6, 2.1, 1.25, 1.5);
+    if (level > 3) shed(b, 1.72, GROUND, -1.72, 2.1, 1.15, 1.5);
   }
   if (level < 4) return;
   flagpole(b, faction, -3.2, 0, 2.45, 4.2);

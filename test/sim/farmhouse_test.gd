@@ -128,26 +128,43 @@ func test_the_house_cannot_be_built_alone_any_more() -> void:
 	assert_bool(BuildingSystem.ORDERS.has(Building.HOUSE)).is_false()
 
 
-## Sur la vraie carte : à côté du gisement, sur un sol où bâtir, sans gêner personne.
-func test_every_house_has_a_good_place_on_the_real_map() -> void:
+## Sur la vraie carte : contre le gisement, sur un sol où bâtir, sans gêner personne.
+func test_every_house_has_a_good_yard_on_the_real_map() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	for deposit: Deposit in map.deposits:
-		var place: Vector2 = map.farmhouse_place(deposit)
-		assert_float(place.distance_to(deposit.position)).is_equal_approx(
-			Farmhouse.DISTANCE, 0.01
-		)
+		var yard: FarmYard = map.farm_yard(deposit)
 		assert_str(BuildingGround.refusal_of_ground(
-			_balance, map, Building.HOUSE, place
+			_balance, map, Building.HOUSE, yard.place
 		)).is_empty()
-		assert_array(map.forest().near(place, _balance.building_radius)).is_empty()
-		for port: Vector2 in map.all_ports():
-			assert_float(port.distance_to(place)).is_greater(
-				_balance.port_radius + _balance.building_radius
+		for edge: Vector2 in yard.edges():
+			assert_float(map.height_at(edge)).is_greater(Farmhouse.LOWEST)
+		assert_array(Array(map.forest().near(yard.place, yard.reach())).filter(
+			func(tree: int) -> bool: return is_zero_approx(
+				yard.distance_to(map.forest().position_of(tree))
 			)
+		)).is_empty()
+		for port: Vector2 in map.all_ports():
+			assert_float(yard.distance_to(port)).is_greater_equal(_balance.port_radius)
 			for reserved: Vector2 in map.extension_places(port):
-				assert_float(reserved.distance_to(place)).is_greater_equal(
-					_balance.building_radius * 2.0
-				)
+				assert_float(yard.distance_to(reserved)).is_greater_equal(_balance.building_radius)
+
+
+## La maison et le champ sont une seule ferme : la cour touche la clôture, sans vide.
+func test_the_yard_of_a_house_touches_its_field() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for deposit: Deposit in map.deposits:
+		if deposit.rock != Vector2.ZERO:
+			continue
+		var yard: FarmYard = map.farm_yard(deposit)
+		var port: Vector2 = map.nearest_port(deposit.position)
+		var outward: Vector2 = yard.outward.rotated(-map.gate_turn(deposit, port))
+		# Un des trois côtés sans ouverture.
+		assert_float(outward.dot(Vector2.DOWN)).is_less(0.01)
+		var reach: float = absf(outward.dot(FarmGate.FENCE))
+		assert_float(yard.distance_to(deposit.position)).is_equal_approx(reach, 0.01)
+		assert_float(yard.width).is_equal_approx(
+			2.0 * absf(outward.orthogonal().dot(FarmGate.FENCE)), 0.01
+		)
 
 
 func test_nothing_is_built_on_the_place_of_a_house() -> void:

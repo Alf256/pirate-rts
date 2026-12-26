@@ -172,7 +172,7 @@ func _homes() -> Array[Home]:
 		for level: int in range(1, Balance.MAX_LEVEL + 1):
 			for goods: int in [Goods.FOOD, Goods.STONE, Goods.FURS]:
 				var home := Home.new()
-				home.title = "%s, camp %d, %s" % [Farmhouse.title(level), faction, Goods.NAMES[goods]]
+				home.title = "maison %d, camp %d, ressource %d" % [level, faction, goods]
 				home.faction = faction
 				home.scenes.append(FarmhouseModels.house_scene(faction, level))
 				home.scenes.append(FarmhouseModels.trade_scene(goods, level))

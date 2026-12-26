@@ -3,7 +3,7 @@ import { Builder } from './builder.js';
 import { Plant } from './nature.js';
 import { barrel, crate, sacks } from './props.js';
 import { lump, random } from './shared.js';
-import { fence } from './yards.js';
+import { fence, vegetables, woodpile } from './yards.js';
 
 /**
  * Champs et plantations d'épices, sauvages puis exploités. Tout est à la taille des
@@ -21,6 +21,8 @@ const SPICE = { tile: 'spiceBush', width: 0.66, height: 0.56, stub: 0.45 };
  */
 const FIELD = { half: 5.2, back: -5.03, pass: 2.24, passes: 4 };
 const FENCE = { x: 6.2, z: 5.2, gate: [0.4, 3.2] };
+/** `FarmYard` : la cour de la maison, contre la clôture ou la roche. */
+const YARD = { depth: 7, width: 8.4 };
 
 /** Moment du tour où l'on récolte le plant qui pousse là, de 0 à 1. */
 function harvestedAt(x, z) {
@@ -164,14 +166,47 @@ function garlands(b, x, z, turn) {
   });
 }
 
-/** Tout autour, avec une ouverture à l'avant. */
-function enclosure(b) {
+/**
+ * La clôture d'une exploitation, d'un seul tenant autour du champ et de la cour de sa
+ * maison. `side` : le côté de la cour. Rien ne les sépare.
+ */
+function enclosure(side) {
+  const b = new Builder();
   const { x, z, gate: [left, right] } = FENCE;
-  fence(b, [-x, -z], [x, -z], 3);
-  fence(b, [x, -z], [x, z], 5);
-  fence(b, [-x, -z], [-x, z], 7);
-  fence(b, [-x, z], [left, z], 9);
-  fence(b, [right, z], [x, z], 11);
+  const line = (points, seed) => points.slice(1).forEach((to, i) => fence(b, points[i], to, seed + i * 2));
+  const far = side === 'back' ? z + YARD.depth : x + YARD.depth;
+  line({
+    back: [[-x, z], [-x, -far], [x, -far], [x, z]],
+    left: [[-x, z], [-far, z], [-far, -z], [x, -z], [x, z]],
+    right: [[-x, z], [-x, -z], [far, -z], [far, z], [x, z]],
+  }[side], 3);
+  // Du côté de l'ouverture, la cour prolonge la même clôture.
+  fence(b, [-x, z], [left, z], 13);
+  fence(b, [right, z], [x, z], 15);
+  // Autour de la maison : le potager, le bois et les meules, dans les coins de la cour.
+  if (side === 'back') {
+    vegetables(b, -5.05, -10.35, 1.7, 2.6, 4);
+    haystack(b, -5.2, -7.4, 0.8);
+    haystack(b, 5.1, -11.1, 1.05);
+    haystack(b, 4.5, -9.9, 0.75);
+    townScale(b, () => woodpile(b, 7.8, -11.2, Math.PI / 2));
+  } else {
+    const out = side === 'left' ? -1 : 1;
+    vegetables(b, 11.4 * out, -4.5, 2.6, 0.9, 4);
+    haystack(b, 8.1 * out, -4.35, 0.75);
+    haystack(b, 12.4 * out, 4.3, 0.85);
+  }
+  return b.build(1 / DEPOSIT);
+}
+
+/** Celle d'une carrière ou d'une mine s'ouvre sur l'ouvrage. Le fond de la cour est vers -Z. */
+function rockYard() {
+  const b = new Builder();
+  const [x, z] = [YARD.width / 2, YARD.depth / 2];
+  fence(b, [-x, z], [-x, -z], 3);
+  fence(b, [-x, -z], [x, -z], 5);
+  fence(b, [x, -z], [x, z], 7);
+  return b.build(1);
 }
 
 /** Réunit le bâti et les plants, à l'échelle attendue par le jeu. */
@@ -201,7 +236,6 @@ function field() {
   const lines = rows(p, CORN, 4, 0.36);
   return assemble(p, (b) => {
     ridges(b, lines);
-    enclosure(b);
     haystack(b, -5.3, 4.5, 0.72);
     [[-4.3, 4.5], [-3.8, 4.7], [-3.9, 4.25], [5.4, 4.6]].forEach(([x, z], i) => sheaf(b, x, z, i + 2));
     pumpkins(b, 4.35, 4.55, 4);
@@ -220,7 +254,6 @@ function plantation() {
   const lines = rows(p, SPICE, 3, 0.56);
   return assemble(p, (b) => {
     ridges(b, lines);
-    enclosure(b);
     rack(b, -5, 4.5, 0.05, ['yellowCloth', 'redCloth', 'strawBand']);
     rack(b, -3.2, 4.55, -0.05, ['redCloth', 'terracotta', 'yellowCloth']);
     garlands(b, 4.9, 4.6, 0.1);
@@ -251,4 +284,7 @@ function wildSpices() {
   return assemble(p);
 }
 
-export const farms = { field, plantation, field_wild: wildField, plantation_wild: wildSpices };
+export const farms = {
+  field, plantation, field_wild: wildField, plantation_wild: wildSpices, farm_fence_rock: rockYard,
+  ...Object.fromEntries(['back', 'left', 'right'].map((side) => [`farm_fence_${side}`, () => enclosure(side)])),
+};

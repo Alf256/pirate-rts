@@ -19,8 +19,9 @@ func test_each_level_is_a_bigger_house_of_its_own() -> void:
 	assert_int(seen.size()).is_equal(FACTIONS.size() * Balance.MAX_LEVEL)
 
 
-## La place gardée à côté du gisement (`Forest.FARMHOUSE_CLEARING`) suffit au manoir.
-func test_every_house_keeps_within_its_clearing() -> void:
+## Large comme la cour d'une carrière au plus, et moins profonde que la clôture.
+func test_every_house_keeps_inside_its_fence() -> void:
+	var yard: Vector2 = Vector2(FarmYard.WIDTH, FarmYard.DEPTH) / 2.0
 	for faction: int in FACTIONS:
 		for level: int in range(1, Balance.MAX_LEVEL + 1):
 			for goods: int in FarmhouseModels.TRADES:
@@ -28,7 +29,35 @@ func test_every_house_keeps_within_its_clearing() -> void:
 					FarmhouseModels.house_scene(faction, level),
 					FarmhouseModels.trade_scene(goods, level),
 				]:
-					assert_float(_reach_of(scene)).is_less(Forest.FARMHOUSE_CLEARING)
+					var box: AABB = _box_of(scene)
+					var farthest: Vector3 = box.position.abs().max(box.end.abs()) * ModelScale.BUILDING
+					assert_float(farthest.x).is_less(yard.x)
+					assert_float(farthest.z).is_less(yard.y)
+
+
+## Une seule clôture entoure le champ et la maison, qui le regarde.
+func test_the_house_and_its_field_are_one_farm() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for deposit: Deposit in map.deposits:
+		var node: DepositNode = auto_free(
+			(load("res://game/deposits/deposit_node.tscn") as PackedScene).instantiate()
+		)
+		node.setup(func(_place: Vector2) -> float: return 1.0)
+		node.position = MapSpace.to_scene(deposit.position)
+		add_child(node)
+		node.show_deposit(deposit)
+		node.show_state(DepositNode.OPENED)
+		if deposit.rock == Vector2.ZERO:
+			node.show_turn(map.gate_turn(deposit, map.nearest_port(deposit.position)))
+		var yard: FarmYard = map.farm_yard(deposit)
+		node.show_house(Faction.FRENCH, 1, yard)
+		var posts: Array[Vector2] = _fence_of(node)
+		for corner: int in [0, 2]:
+			var edge: Vector2 = yard.edges()[corner]
+			assert_bool(posts.any(func(post: Vector2) -> bool: return post.distance_to(edge) < 0.3)).is_true()
+		assert_bool(posts.any(func(post: Vector2) -> bool:
+			return yard.distance_to(post) < 0.01 and yard.place.distance_to(post) < 2.5
+		)).override_failure_message("Une clôture coupe la cour").is_false()
 
 
 ## Un manoir n'est pas un château : trois ou quatre fois la hauteur de ses gens.
@@ -67,13 +96,13 @@ func test_a_better_sawmill_changes_its_sawyers_house() -> void:
 	port.set_faction(Faction.FRENCH)
 	port.face(Vector2.RIGHT, func(_place: Vector2) -> float: return 0.0)
 	port.add_building(Building.SAWMILL, Vector2(12, 0), 0.0)
-	var cabin: Node = port.building_model(Building.SAWMILL).get_node(String(PortNode.SAWYER))
+	var cabin: Node = port.building_model(Building.SAWMILL).get_node(PortNode.SAWYER)
 	port.show_building_level(0, 3)
-	var farm: Node = port.building_model(Building.SAWMILL).get_node(String(PortNode.SAWYER))
+	var farm: Node = port.building_model(Building.SAWMILL).get_node(PortNode.SAWYER)
 	assert_object(farm).is_not_same(cabin)
 	port.show_building_level(0, 3)
 	assert_object(
-		port.building_model(Building.SAWMILL).get_node(String(PortNode.SAWYER))
+		port.building_model(Building.SAWMILL).get_node(PortNode.SAWYER)
 	).is_same(farm)
 
 
@@ -85,12 +114,11 @@ func _box_of(scene: PackedScene) -> AABB:
 	return box
 
 
-## Du milieu de la place au point le plus loin, à l'échelle du jeu.
-func _reach_of(scene: PackedScene) -> float:
-	var model: Node3D = auto_free(scene.instantiate())
-	var farthest: float = 0.0
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+## Où sont les piquets et les lisses de la clôture, sur la carte.
+func _fence_of(node: DepositNode) -> Array[Vector2]:
+	var fence: Node3D = node.get_node("Body").get_child(-1)
+	var points: Array[Vector2] = []
+	for part: MeshInstance3D in fence.find_children("*", "MeshInstance3D", true, false):
 		for point: Vector3 in part.mesh.get_faces():
-			var place: Vector3 = part.transform * point
-			farthest = maxf(farthest, Vector2(place.x, place.z).length())
-	return farthest * ModelScale.BUILDING
+			points.append(MapSpace.to_map(part.global_transform * point))
+	return points

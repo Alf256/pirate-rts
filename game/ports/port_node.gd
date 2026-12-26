@@ -11,7 +11,7 @@ const HULL_BAR_SCENE: PackedScene = preload("res://game/ships/hull_bar.tscn")
 const BAR_HEIGHT: float = 9.0
 const BUILDING_HEIGHT: float = 5.0
 ## Logis du scieur, ajouté au modèle de la scierie.
-const SAWYER: StringName = &"Sawyer"
+const SAWYER: String = "Sawyer"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
@@ -174,7 +174,7 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 		sawmill.remove_child(old)
 		old.queue_free()
 	var house: Node3D = FactionModels.create(FarmhouseModels.sawyer_scene(_faction, level))
-	house.name = String(SAWYER)
+	house.name = SAWYER
 	sawmill.add_child(house)
 	TownLife.animate(house, _faction, ModelScale.BUILDING)
 	LanternGlow.light(house, ModelScale.BUILDING)

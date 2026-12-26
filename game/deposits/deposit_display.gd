@@ -48,7 +48,7 @@ func show_view(view: PlayerView) -> void:
 			)
 			_nodes[opened].show_house(
 				view.players[port.owner_id].faction, port.opened_level(goods),
-				_map.farmhouse_place(opened)
+				_map.farm_yard(opened)
 			)
 	for deposit: Deposit in _nodes:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
