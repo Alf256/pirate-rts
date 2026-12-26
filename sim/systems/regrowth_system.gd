@@ -88,9 +88,8 @@ static func _built_places(state: Match) -> PackedVector2Array:
 			)
 			if deposit != null:
 				places.append(deposit.position)
-	for unit: Settlers in state.settlers.values():
-		if unit.is_building():
-			places.append(unit.building_place)
+	for site: Worksite in state.worksites.values():
+		places.append(site.place)
 	return places
 
 

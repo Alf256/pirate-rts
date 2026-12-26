@@ -11,7 +11,7 @@ class SilentClient:
 		pass
 
 
-func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
+func test_a_port_builds_from_the_bar_and_the_building_appears() -> void:
 	var balance := Balance.new()
 	balance.building_time = 0.6
 	balance.starting_stockpile = 0
@@ -32,8 +32,7 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 
 	var port: Port = simulation.view_for(1).own_ports()[0]
 	(scene.get_node("Interface/ControlBar/%PortMenu/%PortPanel") as PortPanel).select(port.id)
-	var unit: Settlers = simulation.view_for(1).settlers_of(port.id)[0]
-	var row: SettlersRow = (scene.get_node("Interface/ControlBar/%SettlersPanel") as SettlersPanel).row_for(unit.id)
+	var works: WorksitesPanel = scene.get_node("Interface/ControlBar/%PortMenu/%WorksitesPanel")
 	var button: ActionButton = (scene.get_node("Interface/ControlBar/%PortMenu/%PortActions") as PortActions).button_for(
 		BuildingSystem.ORDERS[Building.DISTILLERY]
 	)
@@ -48,14 +47,14 @@ func test_a_unit_builds_from_the_bar_and_the_building_appears() -> void:
 	assert_bool(scene.get_node("BuildingPlacement").visible).is_true()
 	_click(scene, PLACE)
 	assert_bool(scene.get_node("BuildingPlacement").visible).is_false()
-	# Le trajet commencé se termine d'abord.
-	simulation.advance(simulation.view_for(1).settlers_of(port.id)[0].time_left)
 	await await_millis(200)
-	assert_str((row.get_node("Status") as Label).text).contains("Distillerie dans")
+	assert_bool(works.visible).is_true()
+	assert_str((works.get_child(0) as Label).text).contains("Distillerie : 0/")
 	var shown: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(port.id)
 	assert_object(shown.building_model(Building.DISTILLERY)).is_null()
-	simulation.advance(PLACE.length() / balance.settlers_speed + balance.building_time)
+	TestMaps.finish_works(simulation)
 	await await_millis(200)
+	assert_bool(works.visible).is_false()
 	var model: Node3D = shown.building_model(Building.DISTILLERY)
 	assert_object(model).is_not_null()
 	assert_vector(Vector2(model.global_position.x, model.global_position.z)).is_equal_approx(
@@ -70,17 +69,15 @@ func test_an_extension_is_ordered_at_once_without_choosing_a_place() -> void:
 	var state := Match.new(Balance.new(), 1000)
 	state.add_player(1, Faction.FRENCH)
 	var port: Port = state.add_port(1, Vector2.ZERO)
-	var unit: Settlers = state.settlers_of(port)[0] if not state.settlers_of(port).is_empty() else state.add_settlers(port)
 	port.stockpile = {Goods.WOOD: 4, Goods.FURS: 1}
 	var actions: PortActions = auto_free(preload("res://game/ports/port_actions.tscn").instantiate())
 	add_child(actions)
 	var orders: Array[Order] = []
 	var places: Array[int] = []
 	actions.order_given.connect(func(order: Order) -> void: orders.append(order))
-	actions.place_wanted.connect(func(building: int, _unit: int) -> void: places.append(building))
+	actions.place_wanted.connect(func(building: int, _port_id: int) -> void: places.append(building))
 	actions.show_view(PlayerView.capture(state, 1))
 	actions.show_selected(port.id)
-	actions.set_builder(unit.id)
 	actions.show_group(PortActions.Group.EXTEND)
 	actions.button_for(BuildingSystem.ORDERS[Building.WAREHOUSE]).pressed.emit()
 	assert_array(places).is_empty()
@@ -89,15 +86,12 @@ func test_an_extension_is_ordered_at_once_without_choosing_a_place() -> void:
 
 
 func test_every_faction_has_its_own_buildings() -> void:
-	var balance := Balance.new()
 	var scenes: Array[PackedScene] = []
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
 			if building == Building.LIGHTHOUSE:
 				continue  # Il attend ses modèles (#247).
-			# Les deux scieries d'un port se ressemblent.
-			for copy: int in 1 if building == Building.SAWMILL else balance.building_limit(building):
-				scenes.append(FactionModels.building_scene(building, faction, copy))
+			scenes.append(FactionModels.building_scene(building, faction))
 	for scene: PackedScene in scenes:
 		assert_int(scenes.count(scene)).is_equal(1)
 
@@ -175,9 +169,9 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	placement.order_given.connect(func(order: Order) -> void: orders.append(order))
 	var refusals: Array[String] = []
 	placement.refused.connect(func(reason: String) -> void: refusals.append(reason))
-	var unit: Settlers = state.settlers.values()[0]
+	var port_id: int = state.ports.keys()[0]
 
-	placement.start(Building.DISTILLERY, unit.id)
+	placement.start(Building.DISTILLERY, port_id)
 	for blocked: Vector2 in [Vector2.ZERO, Vector2(-11, 1), Vector2(60, 0)]:
 		_click(scene, blocked)
 	assert_array(orders).is_empty()
@@ -188,7 +182,7 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	assert_vector(orders[0].target).is_equal_approx(PLACE, Vector2.ONE * 0.2)
 	assert_bool(placement.visible).is_false()
 
-	placement.start(Building.DISTILLERY, unit.id)
+	placement.start(Building.DISTILLERY, port_id)
 	_click(scene, PLACE, MOUSE_BUTTON_RIGHT)
 	assert_bool(placement.visible).is_false()
 	assert_array(orders).has_size(1)
@@ -215,8 +209,8 @@ func test_the_trees_a_sawmill_will_cut_light_up_while_it_is_placed() -> void:
 	placement.order_given.connect(func(order: Order) -> void: orders.append(order))
 	var refusals: Array[String] = []
 	placement.refused.connect(func(reason: String) -> void: refusals.append(reason))
-	var unit: Settlers = state.settlers.values()[0]
-	placement.start(Building.SAWMILL, unit.id)
+	var port_id: int = state.ports.keys()[0]
+	placement.start(Building.SAWMILL, port_id)
 	_click(scene, far)
 	assert_array(refusals).contains_exactly([Sawmill.NO_TREES])
 	assert_int(placement._trees.multimesh.instance_count).is_equal(0)
@@ -229,7 +223,7 @@ func test_the_trees_a_sawmill_will_cut_light_up_while_it_is_placed() -> void:
 	assert_array(orders).has_size(1)
 	assert_str(orders[0].type).is_equal(BuildingSystem.ORDERS[Building.SAWMILL])
 	# Une maison n'éclaire aucun arbre.
-	placement.start(Building.DISTILLERY, unit.id)
+	placement.start(Building.DISTILLERY, port_id)
 	assert_bool(placement._trees.is_visible_in_tree()).is_false()
 
 
@@ -247,9 +241,9 @@ func test_the_wheel_turns_the_building_instead_of_zooming() -> void:
 	var camera: MatchCamera = scene.get_node("MatchCamera")
 	var orders: Array[Order] = []
 	placement.order_given.connect(func(order: Order) -> void: orders.append(order))
-	var unit: Settlers = state.settlers.values()[0]
+	var port_id: int = state.ports.keys()[0]
 	for building: int in [Building.DISTILLERY, Building.SHIPYARD]:
-		placement.start(building, unit.id)
+		placement.start(building, port_id)
 		_click(scene, PLACE, MOUSE_BUTTON_WHEEL_UP)
 		var before: float = placement._ghost.rotation.y
 		for button: MouseButton in [
@@ -273,27 +267,27 @@ func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> voi
 	var state := Match.new(Balance.new(), 1000)
 	state.add_player(1, Faction.SPANISH)
 	var port: Port = state.add_port(1, Vector2.ZERO)
-	var unit: Settlers = state.settlers.values()[0]
-	unit.building = Building.DISTILLERY
-	unit.building_place = PLACE
-	unit.building_turn = 6
+	var site: Worksite = TestMaps.start_works(
+		state, port, Worksite.Kind.BUILDING, PLACE, Building.DISTILLERY
+	)
+	site.turn = 6
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
 	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 1.0)
 	display.show_view(PlayerView.capture(state, 1))
 	var shown: PortNode = display.node_for(port.id)
-	assert_bool(shown.has_worksite(unit.id)).is_true()
-	var scaffold: Vector3 = (shown._sites[unit.id] as Node3D).global_position
-	var yaw: float = (shown._sites[unit.id] as Node3D).rotation.y
+	assert_bool(shown.has_worksite(site.id)).is_true()
+	var scaffold: Vector3 = (shown._sites[site.id] as Node3D).global_position
+	var yaw: float = (shown._sites[site.id] as Node3D).rotation.y
 	var usual: float = PortDisplay.building_yaw(
 		SeaMap.open_sea(), Building.DISTILLERY, PLACE
 	)
 	assert_float(angle_difference(usual, yaw)).is_equal_approx(PI / 2.0, 0.001)
 	assert_vector(scaffold).is_equal_approx(Vector3(PLACE.x, 1.0, PLACE.y), Vector3.ONE * 0.01)
-	unit.building = Building.NONE
+	state.worksites.clear()
 	port.add_building(Building.DISTILLERY, PLACE, 6)
 	display.show_view(PlayerView.capture(state, 1))
-	assert_bool(shown.has_worksite(unit.id)).is_false()
+	assert_bool(shown.has_worksite(site.id)).is_false()
 	var house: Node3D = shown.building_model(Building.DISTILLERY)
 	assert_vector(house.global_position).is_equal(scaffold)
 	assert_float(house.rotation.y).is_equal_approx(yaw, 0.001)

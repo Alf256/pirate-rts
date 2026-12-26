@@ -82,10 +82,8 @@ func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
 	display.show_deposits(map, func(_point: Vector2) -> float: return 0.0)
 	display.show_view(simulation.view_for(1))
 	assert_int(display.node_for(field).state()).is_equal(DepositNode.WILD)
-	var unit: Settlers = simulation.view_for(1).settlers.values()[0]
-	assert_str(simulation.submit(1, OpeningSystem.open_order(unit.id, Goods.FOOD))).is_empty()
-	while not (simulation.view_for(1).settlers[unit.id] as Settlers).is_working:
-		simulation.advance(1.0)
+	var port_id: int = simulation.view_for(1).own_ports()[0].id
+	assert_str(simulation.submit(1, OpeningSystem.open_order(port_id, Goods.FOOD))).is_empty()
 	display.show_view(simulation.view_for(1))
 	assert_int(display.node_for(field).state()).is_equal(DepositNode.WORKSITE)
 	while simulation.view_for(1).own_ports()[0].opened.is_empty():

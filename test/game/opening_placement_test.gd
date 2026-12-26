@@ -64,14 +64,12 @@ func test_the_menu_offers_the_five_and_says_why_one_is_not_possible() -> void:
 
 func test_a_built_one_is_improved_and_a_worksite_is_not_offered_again() -> void:
 	_port.opened.append(Goods.FOOD)
-	var unit: Settlers = _state.settlers_of(_port)[0]
-	unit.is_opening = true
-	unit.opening_goods = Goods.STONE
-	unit.building_time_left = 20.0
-	unit.building_place = QUARRY
+	TestMaps.start_works(
+		_state, _port, Worksite.Kind.EXPLOITATION, QUARRY
+	).goods = Goods.STONE
 	_show()
 	assert_str(_button(Goods.FOOD).tooltip_text).contains("Champ niv. 2")
-	assert_str(_button(Goods.STONE).tooltip_text).contains("Des colons y travaillent")
+	assert_str(_button(Goods.STONE).tooltip_text).contains(PortActions.UNDER_WAY)
 
 
 func test_only_the_possible_deposit_lights_up_and_a_click_on_it_builds() -> void:
@@ -87,7 +85,7 @@ func test_only_the_possible_deposit_lights_up_and_a_click_on_it_builds() -> void
 	assert_array(_client.orders).has_size(1)
 	assert_str(_client.orders[0].type).is_equal(OpeningSystem.OPEN)
 	assert_int(_client.orders[0].goods).is_equal(Goods.FOOD)
-	assert_int(_client.orders[0].target_id).is_equal(_state.settlers_of(_port)[0].id)
+	assert_int(_client.orders[0].target_id).is_equal(_port.id)
 	assert_array(_lit()).is_empty()
 	# Le port reste sélectionné : ses gisements retrouvent leur cercle.
 	assert_array(_ringed()).contains_exactly_in_any_order([FIELD, QUARRY])

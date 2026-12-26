@@ -25,38 +25,36 @@ func after_test() -> void:
 
 func test_nobody_walks_through_a_wall_or_a_crate() -> void:
 	DayLight.lamps = 1.0
-	for building: int in Building.NAMES:
-		for faction: int in _builders_of(building):
-			var model: Node3D = _model_of(building, faction)
-			var solids: Array[TriangleMesh] = _solids_of(model, building)
-			var life: TownLife = TownLife.animate(model, faction, ModelScale.BUILDING)
-			life.set_process(false)
-			var blocked: Dictionary[String, bool] = {}
-			for step: int in WATCHED:
-				life._process(STEP)
-				for figure: Node in life.get_children():
-					if figure is MeshInstance3D and _is_blocked(figure as MeshInstance3D, solids):
-						blocked[figure.name] = true
-			assert_array(blocked.keys()).override_failure_message("%s, camp %d : %s" % [
-				Building.NAMES[building], faction, ", ".join(blocked.keys())
-			]).is_empty()
+	for home: Home in _homes():
+		var model: Node3D = _added(home.scenes[0])
+		var solids: Array[TriangleMesh] = _solids_of(home)
+		var life: TownLife = TownLife.animate(model, home.faction, ModelScale.BUILDING)
+		life.set_process(false)
+		var blocked: Dictionary[String, bool] = {}
+		for step: int in WATCHED:
+			life._process(STEP)
+			for figure: Node in life.get_children():
+				if figure is MeshInstance3D and _is_blocked(figure as MeshInstance3D, solids):
+					blocked[figure.name] = true
+		assert_array(blocked.keys()).override_failure_message(
+			"%s : %s" % [home.title, ", ".join(blocked.keys())]
+		).is_empty()
 
 
 func test_everyone_stands_on_the_ground() -> void:
 	DayLight.lamps = 1.0
-	for building: int in Building.NAMES:
-		for faction: int in _builders_of(building):
-			var model: Node3D = _model_of(building, faction)
-			var solids: Array[TriangleMesh] = _solids_of(model, building)
-			var life: TownLife = TownLife.animate(model, faction, ModelScale.BUILDING)
-			life.set_process(false)
-			for step: int in WATCHED:
-				life._process(STEP)
-				for figure: Node in life.get_children():
-					if figure is MeshInstance3D and (figure as Node3D).position.y > 0.1:
-						assert_float(_drop_under(figure as Node3D, solids)).override_failure_message(
-							"%s, camp %d : %s" % [Building.NAMES[building], faction, figure.name]
-						).is_less(0.1)
+	for home: Home in _homes():
+		var model: Node3D = _added(home.scenes[0])
+		var solids: Array[TriangleMesh] = _solids_of(home)
+		var life: TownLife = TownLife.animate(model, home.faction, ModelScale.BUILDING)
+		life.set_process(false)
+		for step: int in WATCHED:
+			life._process(STEP)
+			for figure: Node in life.get_children():
+				if figure is MeshInstance3D and (figure as Node3D).position.y > 0.1:
+					assert_float(_drop_under(figure as Node3D, solids)).override_failure_message(
+						"%s : %s" % [home.title, figure.name]
+					).is_less(0.1)
 
 
 func test_a_sawmill_turns_its_wheel_and_nobody_is_in_the_way() -> void:
@@ -84,7 +82,7 @@ func test_a_sawmill_turns_its_wheel_and_nobody_is_in_the_way() -> void:
 
 
 func test_every_building_has_its_own_scene() -> void:
-	for building: int in Building.NAMES:
+	for building: int in _buildings():
 		for faction: int in _builders_of(building):
 			var model: Node3D = _model_of(building, faction)
 			var life: TownLife = TownLife.animate(model, faction, ModelScale.BUILDING)
@@ -115,11 +113,11 @@ func test_a_captured_building_keeps_its_own_people() -> void:
 		var state := Match.new(Balance.new(), 1000)
 		state.add_player(1, faction)
 		var port: Port = state.add_port(1, Vector2.ZERO)
-		for building: int in Building.NAMES:
+		for building: int in _buildings():
 			port.add_building(building, Vector2(15 * building + 15, 0))
 		_displays.clear()
 		var node: PortNode = _shown_to(1, state, port)
-		assert_int(node.building_count()).is_equal(Building.NAMES.size())
+		assert_int(node.building_count()).is_equal(_buildings().size())
 		for index: int in node.building_count():
 			var life: TownLife = node.model_at(index).find_children("*", "TownLife", true, false)[0]
 			assert_int(_people_in(life)).is_greater_equal(2)
@@ -149,6 +147,46 @@ func test_recruits_raise_their_arms_together() -> void:
 	assert_float(highest).is_equal(1.0)
 
 
+## Un bâtiment et ce que ses niveaux y ajoutent, ou une maison d'exploitation et ses
+## dépendances. Les gens sont dans la première scène.
+class Home:
+	var title: String
+	var faction: int
+	var scenes: Array[PackedScene] = []
+
+
+func _homes() -> Array[Home]:
+	var homes: Array[Home] = []
+	for building: int in _buildings():
+		for faction: int in _builders_of(building):
+			var home := Home.new()
+			home.title = "%s, camp %d" % [Building.NAMES[building], faction]
+			home.faction = faction
+			home.scenes.append(FactionModels.building_scene(building, faction))
+			home.scenes.append_array(FactionModels.UPGRADES.get(building, []))
+			if building == Building.SAWMILL:
+				# Le plus grand logis prend la place de tous les autres.
+				home.scenes.append(FarmhouseModels.sawyer_scene(faction, Balance.MAX_LEVEL))
+			homes.append(home)
+	for faction: int in FarmhouseModels.HOUSES:
+		for level: int in range(1, Balance.MAX_LEVEL + 1):
+			for goods: int in [Goods.FOOD, Goods.STONE, Goods.FURS]:
+				var home := Home.new()
+				home.title = "maison %d, camp %d, ressource %d" % [level, faction, goods]
+				home.faction = faction
+				home.scenes.append(FarmhouseModels.house_scene(faction, level))
+				home.scenes.append(FarmhouseModels.trade_scene(goods, level))
+				homes.append(home)
+	return homes
+
+
+## La maison d'une exploitation a ses propres modèles, un par niveau.
+static func _buildings() -> Array[int]:
+	return Building.NAMES.keys().filter(
+		func(building: int) -> bool: return building != Building.HOUSE
+	)
+
+
 func _builders_of(building: int) -> Array[int]:
 	if Building.UNIQUE.has(building):
 		return [Building.UNIQUE[building]]
@@ -158,20 +196,19 @@ func _builders_of(building: int) -> Array[int]:
 
 
 func _model_of(building: int, faction: int) -> Node3D:
-	var model: Node3D = auto_free(
-		FactionModels.create(FactionModels.building_scene(building, faction))
-	)
+	return _added(FactionModels.building_scene(building, faction))
+
+
+func _added(scene: PackedScene) -> Node3D:
+	var model: Node3D = auto_free(FactionModels.create(scene))
 	add_child(model)
 	return model
 
 
-## Le bâtiment et tout ce que ses niveaux y ajoutent.
-func _solids_of(model: Node3D, building: int) -> Array[TriangleMesh]:
-	var scenes: Array[Node3D] = [model]
-	for upgrade: PackedScene in FactionModels.UPGRADES.get(building, []):
-		scenes.append(auto_free(upgrade.instantiate()))
+func _solids_of(home: Home) -> Array[TriangleMesh]:
 	var solids: Array[TriangleMesh] = []
-	for scene: Node3D in scenes:
+	for source: PackedScene in home.scenes:
+		var scene: Node3D = auto_free(source.instantiate())
 		var faces := PackedVector3Array()
 		for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 			faces.append_array(part.transform * part.mesh.get_faces())

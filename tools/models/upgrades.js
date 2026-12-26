@@ -6,7 +6,6 @@ import { SCALE } from './ports.js';
 import {
   barrel, cannon, cannonballs, coil, crate, lantern, planksPile, pot, sacks, shrub,
 } from './props.js';
-import { gable } from './shared.js';
 import { mast, pennant, shed, Y } from './upgrade_parts.js';
 
 /** Détails ajoutés à un bâtiment ou à un port aux niveaux 2 et 3, dans le repère de son
@@ -115,38 +114,6 @@ function refineryThird() {
     b.cylinder('planks', [0.68, 0.75, 1.6, 14], 0, 0.85, 0);
     for (const y of [0.4, 1.3]) b.cylinder('iron', [0.75, 0.75, 0.08, 14], 0, y, 0);
     b.cylinder('darkPlanks', [0.1, 0.78, 0.4, 14], 0, 1.85, 0);
-  });
-  return b;
-}
-
-/** Puits et massifs. */
-function houseSecond() {
-  const b = new Builder();
-  b.at(-2.35, 0, 2.45, 0.3, () => {
-    b.cylinder('stone', [0.52, 0.56, 0.75, 10], 0, 0.3, 0);
-    b.cylinder('iron', [0.4, 0.4, 0.03, 10], 0, 0.69, 0);
-    for (const side of [-1, 1]) b.cylinder('darkPlanks', [0.05, 0.05, 1.3, 5], side * 0.5, 1.1, 0);
-    b.add('terracotta', gable(1.4, 0.4, 0.95), 0, 1.7, 0);
-    b.cylinder('planks', [0.08, 0.08, 0.9, 6], 0, 1.45, 0, 0, 0, Math.PI / 2);
-  });
-  for (const [x, z, seed] of [[-1, 2.2, 2], [1, 2.2, 3], [1.9, 2.4, 6]]) shrub(b, x, 0, z, 0.55, seed, true);
-  pot(b, 0.75, 0, 2.7, 5);
-  return b;
-}
-
-/** Moulin à vent derrière la maison. */
-function houseThird() {
-  const b = new Builder();
-  b.at(3.6, 0, -2.6, -0.5, () => {
-    b.cylinder('stone', [0.95, 1.05, 0.9, 10], 0, 0.2, 0);
-    b.cylinder('paleStone', [0.6, 0.92, 2.9, 10], 0, 2, 0);
-    b.cylinder('greyPlanks', [0, 0.8, 0.9, 10], 0, 3.9, 0);
-    b.cylinder('darkPlanks', [0.08, 0.08, 0.6, 6], 0, 3.35, 0.8, Math.PI / 2);
-    for (let i = 0; i < 4; i++) {
-      const [c, s] = [Math.cos(i * Math.PI / 2 + 0.4), Math.sin(i * Math.PI / 2 + 0.4)];
-      b.beam('darkPlanks', [0, 3.35, 1.1], [c * 2, 3.35 + s * 2, 1.1], 0.09);
-      b.box('sack', [1.45, 0.5, 0.03], c * 1.2 - s * 0.27, 3.35 + s * 1.2 + c * 0.27, 1.12, 0, 0, i * Math.PI / 2 + 0.4);
-    }
   });
   return b;
 }
@@ -270,7 +237,6 @@ const DETAILS = {
   warehouse: [warehouseSecond, warehouseThird],
   shipyard: [shipyardSecond, shipyardThird],
   tower: [towerSecond, towerThird],
-  house: [houseSecond, houseThird],
   refinery: [refinerySecond, refineryThird],
   landmark: [landmarkSecond, landmarkThird],
 };

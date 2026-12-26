@@ -168,7 +168,7 @@ func _give(player_id: int, building: int, level: int) -> void:
 
 func _build(player_id: int, building: int, port: Port = _port(player_id)) -> String:
 	return _simulation.submit(player_id, BuildingSystem.build_order(
-		_state.settlers_of(port)[0].id, building, port.position + Vector2(PLACE.x, PLACE.y)
+		port.id, building, port.position + Vector2(PLACE.x, PLACE.y)
 	))
 
 

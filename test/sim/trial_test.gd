@@ -35,7 +35,7 @@ func test_ports_start_full_of_what_their_faction_can_get_without_stealing() -> v
 		)
 
 
-func test_every_building_can_be_built_at_once_without_cutting_trees() -> void:
+func test_every_building_can_be_built_at_once() -> void:
 	for owner_id: int in [FRENCH_ID, PIRATE_ID]:
 		var view: PlayerView = _simulation.view_for(owner_id)
 		var port: Port = view.own_ports()[0]
@@ -51,10 +51,9 @@ func test_every_building_can_be_built_at_once_without_cutting_trees() -> void:
 			assert_object(place).is_not_null()
 			taken.append(place as Vector2)
 			assert_str(_simulation.submit(owner_id, BuildingSystem.build_order(
-				view.settlers_of(port.id)[0].id, building, place as Vector2
+				port.id, building, place as Vector2
 			))).is_empty()
-			# Le trajet commencé se termine d'abord.
-			_simulation.advance(_balance.harvest_time + _balance.building_time + 15.0)
+		TestMaps.finish_works(_simulation)
 		assert_int(_port(_simulation, owner_id).buildings.size()).is_equal(5)
 
 

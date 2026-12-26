@@ -34,8 +34,7 @@ func test_every_site_changes_at_each_of_its_four_stages() -> void:
 	scenes.assign(ShipModels.SLIPS.values() + FactionModels.SAWMILL_SITES.values())
 	for faction: int in FactionModels.PORTS:
 		for building: int in Building.of_faction(faction):
-			for copy: int in Balance.new().building_limit(building):
-				scenes.append(FactionModels.building_site_scene(building, faction, copy))
+			scenes.append(FactionModels.building_site_scene(building, faction))
 	for scene: PackedScene in scenes:
 		var model: Node3D = auto_free(FactionModels.create(scene))
 		var seen: Array[Array] = []
@@ -50,19 +49,19 @@ func test_every_site_changes_at_each_of_its_four_stages() -> void:
 
 
 func test_a_building_rises_with_the_work_done() -> void:
-	var unit: Settlers = _state.settlers.values()[0]
-	unit.building = Building.WAREHOUSE
-	unit.building_place = PLACE
+	var site: Worksite = TestMaps.start_works(
+		_state, _port, Worksite.Kind.BUILDING, PLACE, Building.WAREHOUSE
+	)
 	var seen: Array[Array] = []
 	for progress: float in PROGRESS:
-		unit.building_time_left = _state.balance.building_time * (1.0 - progress)
+		site.work_done = site.work_time * progress
 		_show(_display)
-		seen.append(_shown_layers(_site(_display, unit)))
+		seen.append(_shown_layers(_site(_display, site)))
 		assert_int(seen.count(seen[-1])).is_equal(1)
 		# Un joueur revenu en cours de partie voit le même stade.
 		var late: PortDisplay = _new_display()
 		_show(late)
-		assert_array(_shown_layers(_site(late, unit))).is_equal(seen[-1])
+		assert_array(_shown_layers(_site(late, site))).is_equal(seen[-1])
 
 
 func test_a_ship_grows_on_its_slip_beside_the_port() -> void:
@@ -96,16 +95,16 @@ func test_the_slip_leaves_room_for_the_buildings() -> void:
 	).is_greater_equal(ShipSlip.CLEARANCE)
 
 
-func test_an_enemy_sees_neither_the_ship_nor_the_building() -> void:
+func test_an_enemy_sees_the_building_but_not_the_ship() -> void:
 	_port.build_duration = 60.0
 	_port.build_time_left = 30.0
-	var unit: Settlers = _state.settlers.values()[0]
-	unit.building = Building.TOWER
-	unit.building_place = PLACE
+	var site: Worksite = TestMaps.start_works(
+		_state, _port, Worksite.Kind.BUILDING, PLACE, Building.TOWER
+	)
 	_state.add_ship(ENEMY_ID, Vector2(20, 0))
 	_display.show_view(PlayerView.capture(_state, ENEMY_ID))
 	assert_object(_node(_display).slip()).is_null()
-	assert_bool(_node(_display).has_worksite(unit.id)).is_false()
+	assert_bool(_node(_display).has_worksite(site.id)).is_true()
 
 
 func _new_display() -> PortDisplay:
@@ -123,8 +122,8 @@ func _node(display: PortDisplay) -> PortNode:
 	return display.node_for(_port.id)
 
 
-func _site(display: PortDisplay, unit: Settlers) -> Node3D:
-	return _node(display)._sites[unit.id]
+func _site(display: PortDisplay, site: Worksite) -> Node3D:
+	return _node(display)._sites[site.id]
 
 
 func _shown_layers(model: Node3D) -> Array:

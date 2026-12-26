@@ -58,7 +58,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | 1 | Remparts : bâtiments 25 % plus solides | Cales sèches : navires construits 25 % plus vite | Bonnes routes : charrettes 40 % plus rapides |
 | 2 | Tir groupé : tirs des soldats 15 % plus forts | Canonniers : tirs large et long rechargés 15 % plus vite | Ateliers : recettes 25 % plus rapides |
 | 2 | Vétérans : une recrue commence au moins au niveau 2 | Chêne massif : 15 % de coque en plus | Négoce : la commande suivante arrive deux fois plus tôt |
-| 2 | Siège : un port se prend 40 % plus vite | Manœuvre : la capacité revient deux fois plus tôt | Contremaîtres : chantiers des colons 30 % plus rapides |
+| 2 | Siège : un port se prend 40 % plus vite | Manœuvre : la capacité revient deux fois plus tôt | Contremaîtres : chantiers 30 % plus rapides |
 | 3 | Grande armée : une unité de soldats de plus | Amirauté : un navire de plus, à tous les paliers | Colonie prospère : une unité de colons de plus par port |
 | 3 | Élite : unités spéciales dès la caserne de niveau 1 | Longue-vue : navires voient 30 % plus loin | Compagnie des Indes : 10 points de plus par export, commande ou abordage |
 
@@ -122,7 +122,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
 - Ce menu a quatre groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port, ses extensions et son feu), « Exploiter » (champ, carrière, plantation, trappeurs, mine) et « Améliorer » (améliorations et réparations de la ville). Il s'ouvre sur « Bâtir ».
-- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses colons, ce que fabriquent ses bâtiments et la commande de la métropole.
+- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses chantiers et leurs livraisons, ses colons, ce que fabriquent ses bâtiments et la commande de la métropole.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Choisir des colons sur la carte n'ouvre pas ce menu : une ligne en bas de l'écran suffit, et les arbres autour du port restent libres.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
@@ -132,7 +132,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 - 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau, donc 5 au maximum, sans compter les compétences.
 - Le joueur choisit une unité d'un clic sur la carte ou dans le menu du port, puis l'envoie sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
-- Les colons abattent des arbres et bâtissent. Sans consigne, une unité va au bois. Elle ne récolte rien d'autre : les exploitations travaillent seules, voir « Exploitations ». Les colons n'ont pas d'expérience.
+- Les colons abattent des arbres et ne font rien d'autre : le port bâtit sans eux, voir « Chantiers », et les exploitations travaillent seules, voir « Exploitations ». Les colons n'ont pas d'expérience.
 - Stock de bois plein : l'unité attend au port. Elle repart dès qu'une place se libère.
 - Au travail, ils font le geste de leur tâche : hache pour le bois, marteau sur un chantier. Le geste suit ce qu'ils font, pas le dernier ordre reçu. Au retour, leur chargement se voit sur leur dos.
 - Un adversaire voit les colons, leur geste et ce qu'ils portent seulement à portée de vue. Il ne connaît ni leurs consignes ni le stock : à l'aller, leurs mains sont vides.
@@ -185,8 +185,8 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Une unité perd ses soldats un par un et tire moins fort à mesure. Toutes les salves d'un même instant partent ensemble : deux unités peuvent s'anéantir.
 - Une montagne, une falaise, un port ou un bâtiment arrête les tirs ; les arbres, non.
 - Des soldats peuvent viser et couler un navire à portée du rivage, sauf un navire de secours protégé ou un navire que leur camp aborde. Un navire ne tire pas sur des soldats.
-- Des colons touchés lâchent leur travail et leur chargement, et courent à leur port, à 6 unités par seconde. À l'intérieur, rien ne les atteint. Ils y restent 20 secondes, puis repartent au complet. Un chantier commencé les attend.
-- Une unité de colons perdue est remplacée gratuitement après 2 minutes. Son chantier en cours est perdu.
+- Des colons touchés lâchent leur travail et leur chargement, et courent à leur port, à 6 unités par seconde. À l'intérieur, rien ne les atteint. Ils y restent 20 secondes, puis repartent au complet.
+- Une unité de colons perdue est remplacée gratuitement après 2 minutes.
 - Renforts : le bouton du panneau envoie l'unité à sa caserne la plus proche. À moins de 30 unités d'elle, elle retrouve ses soldats un par un, payés au fur et à mesure, sauf pendant qu'elle tire. Un autre ordre l'arrête.
 - Un joueur attaqué hors de son écran est prévenu : une annonce, un cercle rouge sur la minimap, et Espace pour y aller. Au plus une alerte toutes les 20 secondes au même endroit. Elle dit où il est touché, pas d'où l'on tire.
 
@@ -238,12 +238,12 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Boulet d'un port ou d'une tour | 0,3 soldat |
 
 - Clic droit sur un bâtiment ennemi : les soldats l'abîment, puis le détruisent. Ils n'y tirent jamais sans ordre : un port pris debout vaut mieux que des ruines.
-- Un bâtiment abîmé garde son effet. Détruit, il le perd et sa place redevient libre. Les colons qui y travaillaient arrêtent, sans remboursement.
-- Une unité de colons répare un bâtiment. Le prix, affiché, se paie au départ. Le bouton remplace celui de l'amélioration tant que le bâtiment est abîmé.
+- Un bâtiment abîmé garde son effet. Détruit, il le perd et sa place redevient libre. Les travaux en cours y sont perdus, avec ce qui était déjà livré ; le port garde le reste du prix.
+- Un port répare ses bâtiments, comme un chantier : voir « Chantiers ». Le prix, affiché, se paie au départ, et la solidité revient à mesure du travail. Le bouton remplace celui de l'amélioration tant que le bâtiment est abîmé.
 - Les canons du port et de ses tours tirent sur les soldats à portée, sauf derrière une montagne.
 - Des soldats à côté d'un port ennemi le prennent en 30 secondes. Des soldats d'un autre camp tout proches arrêtent le compte ; si les assaillants partent ou tombent, il repart de zéro.
 - Le propriétaire est prévenu dès la première seconde, où qu'il regarde. Lui et l'assaillant lisent le temps restant au-dessus du port.
-- Le port pris change de camp pour tous, avec son niveau, son stock, ses bâtiments et ses exploitations. De nouveaux colons remplacent les anciens, dont les chantiers sont perdus. Un navire en construction est annulé et remboursé aux ports qui l'ont payé.
+- Le port pris change de camp pour tous, avec son niveau, son stock, ses bâtiments et ses exploitations. De nouveaux colons remplacent les anciens, et les chantiers en cours sont perdus. Un navire en construction est annulé et remboursé aux ports qui l'ont payé.
 - Un bâtiment unique pris garde son effet et s'améliore, même si son nouveau camp ne sait pas en construire.
 - Prendre un port ne rapporte aucun point. Un joueur à sa limite de ports ne peut pas en prendre : il est prévenu à l'arrivée.
 - Une prise en cours et les dégâts ne parviennent pas aux joueurs qui ne voient pas le port : ils trahiraient des soldats cachés.
@@ -267,10 +267,21 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Le nombre d'animaux affichés est ce qui reste à prendre. Un joueur le connaît autour de ses ports et là où il voit ; ailleurs, il garde ce qu'il a vu en dernier.
 - Dans une partie d'essai, ces durées sont divisées par 3, et le terrain dégagé au départ autour des ports le reste.
 
+### Chantiers
+
+- Un bâtiment, une exploitation, une extension, une amélioration, une réparation et un feu de port sont des chantiers. Le prix se paie à la commande, puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
+- L'ouvrage avance avec ce qui est arrivé : la moitié du prix permet la moitié du travail. Sans livraison, les ouvriers attendent.
+- Un port a 2, 3, 4, 5 et 6 charrettes de chantier aux niveaux 1 à 5. Deux charrettes partent à 1,5 seconde d'intervalle au moins. Plusieurs chantiers se les partagent : la suivante va à celui que le moins de charrettes servent. Le nombre de chantiers n'a pas de limite.
+- Ces charrettes sont celles des routes : même vitesse, 2 unités par seconde, et elles fuient de même sous le feu, avec leur chargement. Le chantier attend alors leur retour.
+- Les travaux du port lui-même n'ont pas de trajet : le dépôt est sur place.
+- Les arbres à la place d'un bâtiment tombent dès la commande, sans donner de bois.
+- Si aucune charrette ne peut aller du port à la place choisie, elle est refusée. Un gisement ou une extension, dont la place est imposée, se bâtit quand même : ses ressources arrivent alors sans charrette.
+- Les ouvriers d'un chantier ne sont pas des unités du joueur : personne ne les commande ni ne les vise. À portée de vue, un adversaire voit le chantier et ses charrettes, sans savoir ce qu'il attend.
+
 ### Bâtiments
 
-- Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la scierie. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
-- Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment.
+- Un port construit un exemplaire de chaque bâtiment, sauf la scierie, en 1 min 30 de travail : voir « Chantiers ».
+- Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans autre bâtiment, là où une charrette peut aller.
 - Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
@@ -283,13 +294,13 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Phare, Français et Espagnols | 3 bois, 4 pierres | Voit très loin : voir « Phares » |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
-- Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours, avec ses colons au travail.
+- Tous voient les bâtiments terminés.
 - Un chantier passe par quatre stades, un par quart du travail : fondations, charpente, murs, toit. C'est visuel : la durée ne change pas.
 
 ### Extensions du port
 
 - L'entrepôt et le chantier naval ne se posent pas en ville : ils s'accolent au port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
-- Le reste suit les règles des bâtiments : une unité de colons y travaille 1 min 30, ils ont une solidité et cinq niveaux, et un port pris les garde.
+- Le reste suit les règles des bâtiments : 1 min 30 de travail, une solidité et cinq niveaux, et un port pris les garde.
 
 | Extension | Coût | Côté du port | Effet, dès la fin du chantier |
 | --- | --- | --- | --- |
@@ -323,7 +334,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 ### Phares
 
 - **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
-- **Feu de port** : une amélioration du port à partir du niveau 3, pour 2 pierres et 1 bois et 90 secondes de travail des colons. Le port garde la nuit sa vue de jour, 170 unités. Il marche sans phare, et le phare sans lui.
+- **Feu de port** : une amélioration du port à partir du niveau 3, pour 2 pierres et 1 bois et 90 secondes de travail. Le port garde la nuit sa vue de jour, 170 unités. Il marche sans phare, et le phare sans lui.
 - Chacun brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port, le phare d'abord. De jour, il n'en faut pas.
 - Sans huile, il s'éteint et son propriétaire est prévenu : un phare ne voit plus rien, un port voit comme les autres. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
 - Un port pirate qui a un phare ou un feu garde 3 huiles et revend le reste.
@@ -349,7 +360,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Routes et charrettes
 
-- Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche. Un champ, une plantation et un camp de trappeurs tournent leur ouverture vers la ville : la route s'arrête juste devant, sans toucher ni traverser la clôture. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
+- Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche. Un champ, une plantation et un camp de trappeurs ont une clôture et tournent son ouverture vers la ville : la route s'arrête juste devant, sans toucher ni traverser la clôture. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
 - Une route qui va du même côté qu'une autre la suit, puis s'en détache à un croisement : la ville n'a qu'un réseau, sans routes côte à côte. Suivre une autre route ne rallonge pas le chemin de plus de 70 %.
 - Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
 - Des porteurs apportent, avec une charrette tirée par une mule, à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, caserne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
@@ -369,7 +380,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Atelier de toile | 2 fourrures → 1 toile ; chez les pirates, 2 nourriture (le chanvre des champs) |
 | Poudrière | 1 bois et 1 pierre → 1 poudre noire |
 
-- Le bâtiment travaille seul avec le stock de son port, une recette par minute, sans occuper de colons.
+- Le bâtiment travaille seul avec le stock de son port, une recette par minute.
 - Des porteurs lui apportent d'abord les ressources : voir « Routes et charrettes ». S'il en manque, ou si le produit n'a plus de place dans le stock, il s'arrête et repart seul où il en était.
 - Le joueur peut arrêter et relancer chaque bâtiment, pour garder ses ressources.
 - Seul le propriétaire voit ce qui se fabrique. Tous voient le bâtiment.
@@ -377,8 +388,8 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Améliorations
 
-- Une unité de colons du port améliore un bâtiment, une exploitation ou le port lui-même, jusqu'au niveau 5. Elle finit d'abord son trajet, marche jusqu'à l'ouvrage, puis travaille sans récolter : 1 min pour le niveau 2, 1 min 30 pour le niveau 3, 2 min pour le niveau 4 et 2 min 30 pour le niveau 5.
-- Le prix se paie à la commande et une amélioration ne s'annule pas. Une seule unité à la fois travaille sur un même ouvrage.
+- Un port améliore un bâtiment, une exploitation ou lui-même, jusqu'au niveau 5 : voir « Chantiers ». Le travail dure 1 min pour le niveau 2, 1 min 30 pour le niveau 3, 2 min pour le niveau 4 et 2 min 30 pour le niveau 5.
+- Le prix se paie à la commande et une amélioration ne s'annule pas. Un seul chantier à la fois par ouvrage.
 - L'ouvrage garde l'effet de son niveau pendant le travail.
 
 | Ouvrage | Niveau 2 | Niveau 3 | Effet aux niveaux 1 à 5 |
@@ -458,8 +469,8 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Les gisements sont fixes et inépuisables, sauf le gibier, qui met du temps à revenir. Ils se découvrent en explorant la carte.
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
-- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Les colons doivent d'abord bâtir l'exploitation : champ, carrière, mine, camp de trappeurs ou plantation. Le bois vient des arbres : des colons les abattent, ou une scierie.
-- Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. Les colons retournent ensuite au bois. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
+- Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Il faut d'abord bâtir l'exploitation : champ, carrière, mine, camp de trappeurs ou plantation. Le bois vient des arbres : des colons les abattent, ou une scierie.
+- Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
 - **Une exploitation bâtie travaille seule**, sans que le joueur y envoie personne. Ses ouvriers, qui sont un décor, chargent sa charrette ; elle porte la cargaison au dépôt par la route, et la ressource n'entre dans le stock qu'à l'arrivée.
 - Une exploitation donne une cargaison toutes les 4 minutes, quelle que soit la longueur de sa route : plus la route est longue, plus le chargement est court. Il dure au moins 10 secondes, donc une route de plus de 230 unités ralentit la récolte. « Bonnes routes » raccourcit le trajet.
 - Dans un champ ou une plantation, quatre ouvriers avancent ensemble le long des rangs, au milieu des plantes. Celles qu'ils passent sont coupées, puis repoussent : quand ils ont fait le tour du champ, elles sont de nouveau mûres. C'est un décor, qui dure 2 minutes et demie : il ne dit pas où en est la cargaison.
@@ -473,7 +484,9 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Une scierie abat les arbres qui l'entourent, les plus proches d'abord, un à un pendant que sa charrette se remplit. 4 arbres font 1 bois, toutes les 2 minutes trajet compris. S'il reste moins de 4 arbres, elle attend qu'ils repoussent : son propriétaire l'apprend une fois, puis le lit dans le menu du port. Elle a une solidité, se répare et se prend comme un bâtiment.
 - **Maison** : chaque exploitation, scierie comprise, a la sienne, bâtie avec elle et sans rien payer de plus. C'est une petite cabane au niveau 1, puis une chaumière, une ferme, une grande ferme et un manoir agricole au niveau 5. Son niveau est celui de l'exploitation : il raccourcit la durée d'une cargaison de cette exploitation seulement. Seules la mission, pour l'or, et les compétences comptent pour toutes celles d'un port ou d'un joueur.
 - Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Le menu du port la propose aussi. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.
-- La maison se tient à côté du gisement, à une place que la carte garde libre dès le début : ni arbre, ni bâtiment.
+- **La maison et l'ouvrage font une seule ferme.** Au champ, à la plantation et au camp de trappeurs, la cour de la maison touche les rangs ou les tentes, sur l'un des trois côtés sans ouverture, et une seule clôture entoure les deux. À la carrière et à la mine, la cour est clôturée elle aussi et s'ouvre sur l'ouvrage, à côté de la roche. La carte garde la place de la cour dès le début : ni arbre, ni bâtiment, ni route.
+- La cour est derrière l'ouvrage, vue du joueur, chaque fois que le sol le permet : la maison ne cache pas les rangs. Sa façade regarde l'exploitation.
+- La maison a cinq modèles par camp, dans son architecture, et ce que fait l'exploitation se voit à côté d'elle : charrue puis grange au champ, enclume puis forge à la mine et à la carrière, cadre puis séchoir à peaux chez les trappeurs. À la scierie, le logis du scieur grandit derrière la halle, avec ses hangars.
 - Le premier port de chaque joueur commence avec 2 bois : de quoi bâtir sa première scierie, et rien d'autre. **Ce bois est gardé** : tant qu'un joueur n'a ni scierie ni chantier de scierie, dans aucun de ses ports, toute autre dépense qui le laisserait avec moins de 2 bois est refusée, avec la raison. Cela vaut aussi pour les recettes, les commandes de la métropole et le bois des baleiniers. Personne ne reste donc bloqué sans bois.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
@@ -493,7 +506,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - La carte mesure 2 700 × 2 340 unités, soit 321 longueurs de navire d'ouest en est. La grande île du centre en fait 85 de long.
 - Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
 - Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les unités terrestres : voir « Soldats ».
-- Au départ, un joueur a un port, des colons et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : les colons bâtissent tout.
+- Au départ, un joueur a un port, des colons et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : tout se bâtit.
 - La caméra va de quelques colons à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
 
 | Modèle | Mesure | Unités |
@@ -506,9 +519,10 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Mule et sa charrette | longueur | 2,2 |
 | Soldat | hauteur, sans l'arme ni la plume | 1,0 |
 | Cerf, bois compris | hauteur | 1,05 |
+| Cabane d'une exploitation | hauteur | 2,0 |
 | Latanier | hauteur moyenne | 2,2 |
 | Palmier | hauteur moyenne | 2,9 |
-| Maison | hauteur | 3,3 |
+| Manoir agricole | hauteur | 3,5 |
 | Arbre de la forêt vierge | hauteur moyenne | 3,6 |
 | Palmier royal | hauteur moyenne | 4,3 |
 | Fromager, le plus grand arbre | hauteur moyenne | 5,6 |

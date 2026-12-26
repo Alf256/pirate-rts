@@ -41,7 +41,7 @@ func test_each_building_goes_from_level_one_to_five_by_paying() -> void:
 				assert_int(before.stock_of(goods) - _port(FRENCH_ID).stock_of(goods)).is_equal(
 					cost.get(goods, 0)
 				)
-			_finish(level)
+			TestMaps.finish_works(_simulation)
 			assert_int(_level(building)).is_equal(level + 1)
 		assert_int(_level(building)).is_equal(5)
 		assert_str(_upgrade(FRENCH_ID, place)).contains("maximum")
@@ -49,13 +49,13 @@ func test_each_building_goes_from_level_one_to_five_by_paying() -> void:
 
 func test_the_port_itself_goes_to_level_five_and_lodges_more_settlers() -> void:
 	for level: int in range(1, Balance.MAX_LEVEL):
-		assert_str(_submit(FRENCH_ID, UpgradeSystem.port_order(_unit(FRENCH_ID).id))).is_empty()
-		_finish(level)
+		assert_str(_submit(FRENCH_ID, UpgradeSystem.port_order(_port(FRENCH_ID).id))).is_empty()
+		TestMaps.finish_works(_simulation)
 		_simulation.advance(1.0)
 		assert_int(_port(FRENCH_ID).level).is_equal(level + 1)
 		assert_int(_view(FRENCH_ID).settlers_of(_port(FRENCH_ID).id).size()).is_equal(level + 1)
 	assert_str(
-		_submit(FRENCH_ID, UpgradeSystem.port_order(_unit(FRENCH_ID).id))
+		_submit(FRENCH_ID, UpgradeSystem.port_order(_port(FRENCH_ID).id))
 	).contains("maximum")
 
 
@@ -94,22 +94,21 @@ func test_the_building_keeps_its_effect_during_the_work() -> void:
 	var limit: int = _port(FRENCH_ID).stockpile_limit(_balance)
 	_upgrade(FRENCH_ID, PLACE)
 	_simulation.advance(_balance.upgrade_time[0] / 2.0)
-	assert_bool(_unit(FRENCH_ID).is_building()).is_true()
-	assert_bool(_unit(FRENCH_ID).is_working).is_true()
+	assert_bool(_view(FRENCH_ID).worksites_of(_port(FRENCH_ID).id)[0].is_working).is_true()
 	assert_int(_port(FRENCH_ID).stockpile_limit(_balance)).is_equal(limit)
-	_finish(1)
+	TestMaps.finish_works(_simulation)
 	assert_int(_port(FRENCH_ID).stockpile_limit(_balance)).is_greater(limit)
-	assert_bool(_unit(FRENCH_ID).is_building()).is_false()
+	assert_dict(_view(FRENCH_ID).worksites).is_empty()
 
 
-func test_everyone_sees_the_level_but_not_the_work() -> void:
+func test_everyone_sees_the_level_but_not_the_price() -> void:
 	_state_port(FRENCH_ID).add_building(Building.TOWER, PLACE)
 	_upgrade(FRENCH_ID, PLACE)
 	var port_id: int = _port(FRENCH_ID).id
 	_simulation._state.ships[2].position = Vector2(0, 80)
-	assert_bool(_view(PIRATE_ID).settlers[_unit(FRENCH_ID).id].is_building()).is_false()
+	assert_dict(_view(PIRATE_ID).worksites_of(port_id)[0].price).is_empty()
 	assert_int(_view(PIRATE_ID).ports[port_id].building_level(Building.TOWER)).is_equal(1)
-	_finish(1)
+	TestMaps.finish_works(_simulation)
 	assert_int(_view(PIRATE_ID).ports[port_id].building_level(Building.TOWER)).is_equal(2)
 
 
@@ -126,9 +125,9 @@ func test_pirates_upgrade_everything_without_stealing() -> void:
 			var wood: int = _port(PIRATE_ID).stock_of(Goods.WOOD)
 			assert_str(_upgrade(PIRATE_ID, place)).is_empty()
 			assert_int(_port(PIRATE_ID).stock_of(Goods.WOOD)).is_less(wood)
-			_finish(level)
-		assert_str(_submit(PIRATE_ID, UpgradeSystem.port_order(_unit(PIRATE_ID).id))).is_empty()
-		_finish(level)
+			TestMaps.finish_works(_simulation)
+		assert_str(_submit(PIRATE_ID, UpgradeSystem.port_order(_port(PIRATE_ID).id))).is_empty()
+		TestMaps.finish_works(_simulation)
 	assert_int(_port(PIRATE_ID).level).is_equal(5)
 	assert_bool(Array(_port(PIRATE_ID).building_levels).all(
 		func(level: int) -> bool: return level == 5
@@ -157,17 +156,13 @@ func test_a_trial_match_divides_the_work_time() -> void:
 func test_impossible_upgrades_are_refused() -> void:
 	assert_str(_upgrade(FRENCH_ID, PLACE)).contains("pas de bâtiment")
 	_state_port(FRENCH_ID).add_building(Building.TOWER, PLACE)
-	var second: Settlers = _simulation._state.add_settlers(_state_port(FRENCH_ID))
 	assert_str(
-		_submit(PIRATE_ID, UpgradeSystem.building_order(second.id, PLACE))
+		_submit(PIRATE_ID, UpgradeSystem.building_order(_port(FRENCH_ID).id, PLACE))
 	).contains("pas à vous")
 	assert_str(_upgrade(FRENCH_ID, PLACE)).is_empty()
-	assert_str(_upgrade(FRENCH_ID, PLACE)).contains("travaillent déjà")
-	assert_str(
-		_submit(FRENCH_ID, UpgradeSystem.building_order(second.id, PLACE))
-	).contains("travaillent déjà")
+	assert_str(_upgrade(FRENCH_ID, PLACE)).contains("déjà en cours")
 	_state_port(FRENCH_ID).stockpile.clear()
-	assert_str(_submit(FRENCH_ID, UpgradeSystem.port_order(second.id))).contains("bois")
+	assert_str(_submit(FRENCH_ID, UpgradeSystem.port_order(_port(FRENCH_ID).id))).contains("bois")
 
 
 func _submit(player_id: int, order: Order) -> String:
@@ -175,14 +170,7 @@ func _submit(player_id: int, order: Order) -> String:
 
 
 func _upgrade(player_id: int, place: Vector2) -> String:
-	return _submit(player_id, UpgradeSystem.building_order(_unit(player_id).id, place))
-
-
-## Marche jusqu'à l'ouvrage comprise.
-func _finish(level: int) -> void:
-	_simulation.advance(
-		_balance.upgrade_time[level - 1] + _balance.building_range * 2.0 / _balance.settlers_speed
-	)
+	return _submit(player_id, UpgradeSystem.building_order(_port(player_id).id, place))
 
 
 func _level(building: int) -> int:
@@ -199,7 +187,3 @@ func _port(player_id: int) -> Port:
 
 func _state_port(player_id: int) -> Port:
 	return _simulation._state.ports[_port(player_id).id]
-
-
-func _unit(player_id: int) -> Settlers:
-	return _view(player_id).settlers_of(_port(player_id).id)[0]
