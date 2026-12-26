@@ -148,7 +148,7 @@ func _recruit_action(port: Port) -> BarAction:
 	var player: Player = _view.players[_view.player_id]
 	var action := BarAction.create(
 		SoldiersSystem.RECRUIT, Soldiers.NAMES[player.faction], Portraits.SOLDIERS[player.faction],
-		"%d soldats, qui marchent et prennent la mer sur tes navires" % balance.soldiers_per_unit,
+		"%d soldats, qui marchent et prennent la mer sur vos navires" % balance.soldiers_per_unit,
 		SoldiersSystem.recruit_order(port.id)
 	)
 	var count: int = SoldiersSystem.count_of(_view.soldiers, _view.player_id)
@@ -181,7 +181,7 @@ func _special_action(port: Port) -> BarAction:
 	if not Barracks.trains_special(balance, port):
 		var level: int = balance.special_unit_level_of(_view.player_id)
 		action.note = "niveau %d" % level
-		action.refusal = "Améliore cette caserne au niveau %d" % level
+		action.refusal = "Améliorez cette caserne au niveau %d" % level
 	elif port.is_recruiting():
 		_await_porters(action)
 	elif count >= most:
@@ -207,7 +207,7 @@ func _weapon_action(weapon: int, near: Array[Soldiers]) -> BarAction:
 		action.refusal = "Une unité spéciale garde son arme"
 	elif taking.is_empty():
 		action.note = "équipé"
-		action.refusal = "Tes unités à portée la portent déjà"
+		action.refusal = "Vos unités à portée la portent déjà"
 	return action
 
 
