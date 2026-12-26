@@ -17,10 +17,9 @@ func before_test() -> void:
 	_create()
 
 
-func test_nothing_is_built_at_the_start_and_settlers_cut_wood() -> void:
+func test_nothing_is_built_at_the_start_and_nothing_comes_in() -> void:
 	for player_id: int in [FRENCH_ID, PIRATE_ID]:
 		assert_array(_port(player_id).opened).is_empty()
-		assert_int(_unit(player_id).goods).is_equal(Goods.WOOD)
 	_simulation.advance(_balance.harvest_time * 2.0)
 	assert_int(_port(FRENCH_ID).stock_of(Goods.FOOD)).is_equal(0)
 	assert_int(_port(FRENCH_ID).stock_of(Goods.GOLD)).is_equal(0)
@@ -53,7 +52,6 @@ func test_the_port_builds_the_field_then_it_works_alone() -> void:
 	assert_array(_port(FRENCH_ID).opened).contains_exactly([Goods.FOOD])
 	_simulation.advance(_balance.harvest_time)
 	assert_int(_port(FRENCH_ID).stock_of(Goods.FOOD)).is_equal(1)
-	assert_int(_port(FRENCH_ID).stock_of(Goods.WOOD)).is_greater(0)
 
 
 func test_only_a_wild_deposit_in_reach_can_be_opened() -> void:
@@ -76,14 +74,7 @@ func test_only_a_wild_deposit_in_reach_can_be_opened() -> void:
 func test_without_wood_the_order_says_what_is_missing() -> void:
 	_state_port(FRENCH_ID).stockpile.clear()
 	assert_str(_open(FRENCH_ID, Goods.GOLD)).contains("2 bois")
-	assert_int(_unit(FRENCH_ID).goods).is_equal(Goods.WOOD)
 	assert_dict(_simulation.view_for(FRENCH_ID).worksites).is_empty()
-
-
-func test_wood_from_the_trees_always_allows_another_one() -> void:
-	_state_port(FRENCH_ID).stockpile.clear()
-	_simulation.advance(_balance.harvest_time * 2.0)
-	assert_str(_open(FRENCH_ID, Goods.GOLD)).is_empty()
 
 
 func test_a_port_opens_several_deposits_at_once() -> void:
@@ -136,5 +127,3 @@ func _state_port(player_id: int) -> Port:
 	return _simulation._state.ports[_port(player_id).id]
 
 
-func _unit(player_id: int) -> Settlers:
-	return _simulation.view_for(player_id).settlers_of(_port(player_id).id)[0]

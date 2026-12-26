@@ -149,42 +149,6 @@ func test_a_mountain_stops_the_shots() -> void:
 	assert_int(clear).is_greater(50)
 
 
-func test_attacked_settlers_run_home_then_go_back_to_work() -> void:
-	var unit: Settlers = _settlers(FRENCH_ID)
-	_simulation.advance(40.0)
-	assert_bool(unit.is_working).is_true()
-	var raiders: Soldiers = _add(PIRATE_ID, WOODS + Vector2(0, 15))
-	_simulation.advance(0.2)
-	assert_bool(unit.is_fleeing()).is_true()
-	assert_int(unit.count).is_equal(3)
-	assert_int(unit.trip_goods).is_equal(Goods.NONE)
-	assert_bool(_view(PIRATE_ID).settlers[unit.id].is_fleeing()).is_true()
-	_simulation.advance(10.0)
-	assert_vector(unit.position).is_equal(FRENCH_PORT)
-	assert_int(unit.count).is_greater(0)
-	_state.soldiers.erase(raiders.id)
-	_simulation.advance(_balance.settlers_shelter_time)
-	assert_bool(unit.is_fleeing()).is_false()
-	assert_int(unit.count).is_equal(_balance.settlers_per_unit)
-	assert_int(unit.trip_goods).is_equal(Goods.WOOD)
-
-
-func test_a_lost_settlers_unit_is_replaced_later() -> void:
-	var port: Port = _state.ports_of(FRENCH_ID)[0]
-	var unit: Settlers = _settlers(FRENCH_ID)
-	_simulation.advance(40.0)
-	unit.count = 1
-	_add(PIRATE_ID, WOODS + Vector2(0, 15))
-	_simulation.advance(0.2)
-	assert_array(_state.settlers_of(port)).is_empty()
-	assert_float(_view(FRENCH_ID).ports[port.id].settlers_due[0]).is_greater(100.0)
-	assert_array(Array(_view(PIRATE_ID).ports[port.id].settlers_due)).is_empty()
-	_simulation.advance(_balance.settlers_return_time - 2.0)
-	assert_array(_state.settlers_of(port)).is_empty()
-	_simulation.advance(3.0)
-	assert_array(_state.settlers_of(port)).has_size(1)
-
-
 func test_they_hit_a_ship_near_the_shore_and_can_sink_it() -> void:
 	var ship: Ship = _state.ships.values()[0]
 	ship.position = FIELD + Vector2(15, 0)
@@ -201,8 +165,7 @@ func test_they_hit_a_ship_near_the_shore_and_can_sink_it() -> void:
 
 
 func test_an_attacked_player_is_warned_once_without_learning_who_shoots() -> void:
-	var unit: Settlers = _settlers(FRENCH_ID)
-	_simulation.advance(40.0)
+	_send_cart(WOODS)
 	_simulation.take_events(FRENCH_ID)
 	_simulation.take_events(PIRATE_ID)
 	# Personne ne les voit tirer.
@@ -262,8 +225,14 @@ func _total(player_id: int) -> int:
 	return total
 
 
-func _settlers(player_id: int) -> Settlers:
-	return _state.settlers_of(_state.ports_of(player_id)[0])[0]
+## Une charrette de chantier du port français, sur le chemin du retour.
+func _send_cart(place: Vector2) -> void:
+	_simulation.advance(0.1)
+	var cart: SiteCart = _state.site_carts_of(_state.ports_of(FRENCH_ID)[0])[0]
+	cart.road = [place, FRENCH_PORT]
+	cart.walked = 0.1
+	cart.step = SiteCart.Step.OUT
+	cart.position = place
 
 
 func _view(player_id: int) -> PlayerView:

@@ -2,13 +2,13 @@ shader_type spatial;
 render_mode cull_disabled;
 stencil_mode write, compare_always, 3;
 #include "res://assets/models/people_painted.gdshaderinc"
-// Colons, habitants et figurants : des bras et des jambes qui bougent. UV2 dit combien le point suit
+// Ouvriers, habitants et figurants : des bras et des jambes qui bougent. UV2 dit combien le point suit
 // son membre, puis le numéro de ce membre (free_people.py).
 
-// Un colon porte tous les outils et toutes les charges ; seuls ceux du moment se
+// Un ouvrier porte tous les outils et toutes les charges ; seuls ceux du moment se
 // voient. Les habitants des ports n'ont que leur outil et leur charge à eux.
 
-// Réglés par SettlersNode pour chaque colon.
+// Réglés par LabourersNode pour chaque ouvrier.
 instance uniform float walk : hint_range(0.0, 1.0) = 0.0;
 instance uniform float work : hint_range(0.0, 1.0) = 0.0;
 instance uniform float carry : hint_range(0.0, 1.0) = 0.0;

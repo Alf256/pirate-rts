@@ -4,7 +4,7 @@ extends GameSystem
 ## que l'on peut de nouveau abattre. Tous les joueurs l'apprennent au même moment. Le
 ## terrain dégagé autour de ce qui est bâti le reste.
 
-## Annonce des arbres qui grandissent, sous les clés `WoodcuttingSystem.TREES` et `STAGE`.
+## Annonce des arbres qui grandissent, sous les clés `Woodcutting.TREES` et `STAGE`.
 const GROWN: StringName = &"trees_grown"
 const STAGE: String = "stage"
 
@@ -95,8 +95,6 @@ static func _built_places(state: Match) -> PackedVector2Array:
 
 static func _unit_places(state: Match) -> PackedVector2Array:
 	var places: PackedVector2Array = []
-	for unit: Settlers in state.settlers.values():
-		places.append(unit.position)
 	for unit: Soldiers in state.soldiers.values():
 		if not unit.is_aboard():
 			places.append(unit.position)
@@ -124,5 +122,5 @@ static func _announce(
 ) -> void:
 	if not trees.is_empty():
 		state.emit_event(
-			MatchEvent.create(GROWN, {WoodcuttingSystem.TREES: trees, STAGE: stage}), audience
+			MatchEvent.create(GROWN, {Woodcutting.TREES: trees, STAGE: stage}), audience
 		)

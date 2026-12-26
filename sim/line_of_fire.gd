@@ -7,7 +7,7 @@ extends RefCounted
 const EYE_HEIGHT: float = 2.5
 ## Distance entre deux mesures du sol.
 const STEP: float = 2.0
-## Des colons travaillent au pied d'un mur : on doit pouvoir les viser de leur côté.
+## Une charrette passe au pied d'un mur : on doit pouvoir la viser de son côté.
 const WALL_SHARE: float = 0.9
 
 

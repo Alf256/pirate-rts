@@ -156,7 +156,7 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	},
 }
 
-## Ce que les colons bâtissent sur chaque gisement, le même pour tous les camps.
+## Ce que l'on bâtit sur chaque gisement, le même pour tous les camps.
 const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.FOOD: preload("res://assets/hud/actions/field.png"),
 	Goods.STONE: preload("res://assets/hud/actions/quarry.png"),

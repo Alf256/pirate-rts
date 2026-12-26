@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Le rendu peint reconnaît les îles, la mer et les plantes à leur pochoir. Navires et bâtiments
-## restent nets et cernés d'encre ; colons et soldats, trop petits pour le trait, intacts.
+## restent nets et cernés d'encre ; ouvriers et soldats, trop petits pour le trait, intacts.
 
 const LAND: int = 1
 const SEA: int = 2

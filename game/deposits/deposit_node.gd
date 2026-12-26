@@ -55,13 +55,13 @@ const CHOICE_SWELL: float = 0.05
 const GHOST: float = 0.4
 ## Matériau des plants que l'on récolte.
 const CROPS: String = "crops"
-const WORKERS_SCENE: PackedScene = preload("res://game/settlers/settlers_node.tscn")
+const WORKERS_SCENE: PackedScene = preload("res://game/labourers/labourers_node.tscn")
 
 var _goods: int
 var _state: int = -1
 var _ghost: Node3D
 var _ground: Callable
-var _workers: SettlersNode
+var _workers: LabourersNode
 var _workers_faction: int = -1
 var _house: FarmhouseNode
 var _harvest: CropHarvest
@@ -122,7 +122,7 @@ func show_workers(faction: int, is_working: bool) -> void:
 	if faction != _workers_faction:
 		_dismiss_workers()
 		_workers = WORKERS_SCENE.instantiate()
-		_workers.is_plain = true
+		_workers.has_lantern = false
 		add_child(_workers)
 		_workers.top_level = true
 		_workers.set_faction(faction)
@@ -176,7 +176,7 @@ func house() -> FarmhouseNode:
 	return _house
 
 
-func workers() -> SettlersNode:
+func workers() -> LabourersNode:
 	return _workers
 
 

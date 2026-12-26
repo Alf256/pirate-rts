@@ -16,7 +16,7 @@ var free_recruits: int = 0
 ## acquises. Connus de lui seul.
 var specialty: int = Skill.Specialty.NONE
 var skill_points: int = 0
-var skills: Array[int] = []
+var skills: Array[StringName] = []
 ## Quêtes proposées ou en cours. Connues de lui seul.
 var quests: Array[Quest] = []
 
@@ -47,7 +47,7 @@ func to_dict() -> Dictionary:
 		"free_recruits": free_recruits,
 		"specialty": specialty,
 		"skill_points": skill_points,
-		"skills": PackedInt64Array(skills),
+		"skills": PackedStringArray(skills),
 		"quests": quests.map(func(quest: Quest) -> Dictionary: return quest.to_dict()),
 	}
 
@@ -74,6 +74,6 @@ static func from_dict(data: Dictionary) -> Player:
 	player.free_recruits = data["free_recruits"]
 	player.specialty = data["specialty"]
 	player.skill_points = data["skill_points"]
-	player.skills.assign(Array(data["skills"] as PackedInt64Array))
+	player.skills.assign(Array(data["skills"] as PackedStringArray))
 	player.quests.assign((data["quests"] as Array).map(Quest.from_dict))
 	return player

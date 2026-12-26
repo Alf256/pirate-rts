@@ -15,7 +15,7 @@ const SHIP_LENGTHS: Dictionary[int, float] = {
 const DEER_MODEL: PackedScene = preload("res://assets/models/deer.glb")
 const SHEEP_MODEL: PackedScene = preload("res://assets/models/sheep.glb")
 const BADGER_MODEL: PackedScene = preload("res://assets/models/badger.glb")
-const SETTLERS_MODEL: PackedScene = preload("res://assets/models/settlers_english.glb")
+const LABOURERS_MODEL: PackedScene = preload("res://assets/models/labourers_english.glb")
 
 
 func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
@@ -35,7 +35,7 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	_assert_size(_height(Vegetation.MODELS[&"jungle_tree"], Forest.PLANT_SCALE), 3.6)
 	_assert_size(_height(Vegetation.MODELS[&"kapok"], Forest.PLANT_SCALE), 5.6)
 	_assert_size(_height(DEER_MODEL, ModelScale.DEER), 1.05)
-	_assert_size(_height(SETTLERS_MODEL, ModelScale.SETTLER), 0.8)
+	_assert_size(_height(LABOURERS_MODEL, ModelScale.TOWNSFOLK), 0.8)
 	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.4)
 	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.29)
 	_assert_size(_length(Shoal.MODEL, ModelScale.FISH), 2.1)
@@ -50,19 +50,19 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 		)
 
 
-## Un épi arrive à l'épaule d'un colon, un buisson d'épices à sa taille.
-func test_crops_never_hide_a_settler() -> void:
-	var settler: float = _height(SETTLERS_MODEL, ModelScale.SETTLER)
+## Un épi arrive à l'épaule d'un fermier, un buisson d'épices à sa taille.
+func test_crops_never_hide_a_farmer() -> void:
+	var farmer: float = _height(LABOURERS_MODEL, ModelScale.TOWNSFOLK)
 	for models: Dictionary in [DepositNode.WILD_MODELS, DepositNode.OPENED_MODELS]:
 		for goods: int in Forest.FIELDS:
-			assert_float(_crop_height(models[goods])).is_between(settler * 0.5, settler)
+			assert_float(_crop_height(models[goods])).is_between(farmer * 0.5, farmer)
 	_assert_size(_crop_height(DepositNode.OPENED_MODELS[Goods.FOOD]), 0.75)
 	_assert_size(_crop_height(DepositNode.OPENED_MODELS[Goods.SPICES]), 0.55)
 
 
-func test_from_the_settler_to_the_island_each_is_larger_than_the_one_before() -> void:
+func test_from_the_farmer_to_the_island_each_is_larger_than_the_one_before() -> void:
 	var sizes: Array[float] = [
-		_height(SETTLERS_MODEL, ModelScale.SETTLER),
+		_height(LABOURERS_MODEL, ModelScale.TOWNSFOLK),
 		_height(DEER_MODEL, ModelScale.DEER),
 		_height(FarmhouseModels.house_scene(Faction.FRENCH, 1), ModelScale.BUILDING),
 		_height(Vegetation.MODELS[&"jungle_tree"], Forest.PLANT_SCALE),

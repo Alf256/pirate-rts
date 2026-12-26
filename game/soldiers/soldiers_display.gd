@@ -64,7 +64,7 @@ func show_view(view: PlayerView) -> void:
 func show_event(event: MatchEvent) -> void:
 	if event.type == LandCombatSystem.FIRED:
 		_show_shots(event)
-	elif event.type == LandCombatSystem.LOST and event.data["kind"] == LandCombatSystem.Kind.SOLDIERS:
+	elif event.type == LandCombatSystem.LOST:
 		_show_loss(event)
 
 

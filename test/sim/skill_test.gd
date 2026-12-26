@@ -31,66 +31,93 @@ func before_test() -> void:
 # Règles
 
 func test_a_specialty_is_chosen_once_whenever_the_player_wants() -> void:
-	assert_int(_player(LEARNED_ID).skill_points).is_equal(1)
-	assert_str(_learn(Skill.FAIR_WIND)).contains("spécialité")
+	assert_int(_player(LEARNED_ID).skill_points).is_equal(3)
+	assert_str(_learn(&"fair_wind")).contains("spécialité")
 	# Sans avoir choisi, on joue comme d'habitude.
 	assert_str(_submit(LEARNED_ID, MovementSystem.move_order(
 		[_ship(LEARNED_ID).id], FIELDS[LEARNED_ID]
 	))).is_empty()
 	_simulation.advance(60.0)
-	assert_str(_choose(Skill.Specialty.NAVAL)).is_empty()
-	assert_str(_choose(Skill.Specialty.MILITARY)).contains("déjà choisie")
-	assert_int(_player(LEARNED_ID).specialty).is_equal(Skill.Specialty.NAVAL)
-	assert_str(_learn(Skill.TRADE)).contains("autre spécialité")
-	assert_str(_learn(Skill.FAIR_WIND)).is_empty()
-	assert_int(_player(LEARNED_ID).skill_points).is_equal(0)
+	assert_str(_choose(Skill.Specialty.ROYAL_NAVY)).is_empty()
+	assert_str(_choose(Skill.Specialty.PRIVATEERING)).contains("déjà choisie")
+	assert_int(_player(LEARNED_ID).specialty).is_equal(Skill.Specialty.ROYAL_NAVY)
+	assert_str(_learn(&"trade")).contains("autre spécialité")
+	assert_str(_learn(&"treasure_map")).contains("inconnue")
+	assert_str(_learn(&"fair_wind")).is_empty()
+	assert_int(_player(LEARNED_ID).skill_points).is_equal(2)
+
+
+func test_each_faction_chooses_among_its_own_three_specialties() -> void:
+	var chosen: Array[int] = []
+	for faction: int in [Faction.PIRATE, Faction.FRENCH, Faction.SPANISH]:
+		var own: Array = Skill.SPECIALTIES[faction]
+		assert_array(own).has_size(3)
+		for specialty: int in Skill.Specialty.values():
+			_start(faction)
+			var refusal: String = _choose(specialty)
+			if specialty in own:
+				assert_str(refusal).is_empty()
+				chosen.append(specialty)
+			else:
+				assert_str(refusal).contains("votre camp")
+				assert_int(_player(LEARNED_ID).specialty).is_equal(Skill.Specialty.NONE)
+	assert_array(chosen).has_size(9)
+	var order: Order = SkillSystem.specialty_order(Skill.Specialty.FAITH)
+	order.text = "n'importe quoi"
+	assert_str(_submit(LEARNED_ID, order)).contains("votre camp")
 
 
 func test_a_player_never_spends_points_it_does_not_have() -> void:
-	_choose(Skill.Specialty.NAVAL)
-	_learn(Skill.FAIR_WIND)
-	assert_str(_learn(Skill.CARPENTERS)).is_equal("Il manque 1 point de compétence")
-	assert_str(_learn(Skill.FAIR_WIND)).contains("déjà")
-	assert_array(_player(LEARNED_ID).skills).is_equal([Skill.FAIR_WIND])
+	_choose(Skill.Specialty.ROYAL_NAVY)
+	_state.players[LEARNED_ID].skill_points = 1
+	_learn(&"fair_wind")
+	assert_str(_learn(&"carpenters")).is_equal("Il manque 1 point de compétence")
+	assert_str(_learn(&"fair_wind")).contains("déjà")
+	assert_array(_player(LEARNED_ID).skills).is_equal([&"fair_wind"])
 	SkillSystem.award(_state, LEARNED_ID, 1)
 	assert_array(_simulation.take_events(LEARNED_ID).map(
 		func(event: MatchEvent) -> StringName: return event.type
 	)).contains([SkillSystem.POINTS_EARNED])
-	assert_str(_learn(Skill.CARPENTERS)).is_empty()
+	assert_str(_learn(&"carpenters")).is_empty()
 	assert_int(_player(LEARNED_ID).skill_points).is_equal(0)
 
 
 func test_no_stage_can_be_skipped() -> void:
-	for specialty: int in Skill.STAGES:
-		_start()
-		_state.players[LEARNED_ID].skill_points = 10
-		_choose(specialty)
-		var stages: Array = Skill.STAGES[specialty]
-		for skill: int in stages[1] + stages[2]:
-			assert_str(_learn(skill)).contains("Il faut d'abord")
-		assert_str(_learn(stages[0][1])).is_empty()
-		assert_str(_learn(stages[1][0])).is_empty()
-		assert_str(_learn(stages[2][0])).is_equal(
-			"Il faut d'abord 2 compétences de l'étage précédent"
-		)
-		assert_str(_learn(stages[1][2])).is_empty()
-		assert_int(_player(LEARNED_ID).skill_points).is_equal(10 - 3)
-		assert_str(_learn(stages[2][0])).is_empty()
-		assert_int(_player(LEARNED_ID).skill_points).is_equal(10 - 3 - 2)
+	for faction: int in Skill.SPECIALTIES:
+		for specialty: int in Skill.SPECIALTIES[faction]:
+			_start(faction)
+			_state.players[LEARNED_ID].skill_points = 10
+			_choose(specialty)
+			var stages: Array[Array] = _stages_of(specialty)
+			for skill_id: StringName in stages[1] + stages[2]:
+				assert_str(_learn(skill_id)).contains("Il faut d'abord")
+			assert_str(_learn(stages[0][1])).is_empty()
+			assert_str(_learn(stages[1][0])).is_empty()
+			assert_str(_learn(stages[2][0])).is_equal(
+				"Il faut d'abord 2 compétences de l'étage précédent"
+			)
+			assert_str(_learn(stages[1][2])).is_empty()
+			assert_int(_player(LEARNED_ID).skill_points).is_equal(10 - 3)
+			assert_str(_learn(stages[2][0])).is_empty()
+			assert_int(_player(LEARNED_ID).skill_points).is_equal(10 - 3 - 2)
 
 
-func test_every_skill_has_one_order_one_place_and_one_effect() -> void:
-	for skill: int in SkillSystem.ORDERS:
-		assert_bool(
-			_balance.skill_effects.has(skill) != _balance.skill_bonuses.has(skill)
-		).is_true()
-		assert_bool(skill in Skill.STAGES[Skill.specialty_of(skill)][Skill.stage_of(skill)]).is_true()
-	assert_int(SkillSystem.ORDERS.size()).is_equal(24)
+## Une entrée dans la liste suffit : tout le reste s'en déduit.
+func test_each_tree_has_eight_skills_and_each_skill_an_effect() -> void:
+	for faction: int in Skill.SPECIALTIES:
+		for specialty: int in Skill.SPECIALTIES[faction]:
+			assert_array(_stages_of(specialty).map(
+				func(stage: Array) -> int: return stage.size()
+			)).is_equal([3, 3, 2])
+	for skill: Skill in Balance.skill_list.values():
+		assert_array(skill.specialties).is_not_empty()
+		assert_bool(skill.factors.is_empty() != skill.bonuses.is_empty()).is_true()
 
 
 func test_an_opponent_learns_nothing_about_it() -> void:
-	_master(Skill.SOLID_OAK)
-	_master(Skill.ADMIRALTY)
+	_choose(Skill.Specialty.ROYAL_NAVY)
+	_master(&"solid_oak")
+	_master(&"admiralty")
 	_ship(LEARNED_ID).position = _ship(OTHER_ID).position + Vector2(30, 0)
 	var port: Port = _build(LEARNED_ID, Building.HOUSE)
 	port.building_damage[0] = 10.0
@@ -110,13 +137,14 @@ func test_an_opponent_learns_nothing_about_it() -> void:
 
 ## Une vue suffit à reprendre la partie après une coupure.
 func test_everything_is_found_again_after_a_reconnection() -> void:
-	_master(Skill.SOLID_OAK)
+	_choose(Skill.Specialty.ROYAL_NAVY)
+	_master(&"solid_oak")
 	_simulation.set_absent(LEARNED_ID, true)
 	_simulation.advance(5.0)
 	_simulation.set_absent(LEARNED_ID, false)
 	var view: PlayerView = _view(LEARNED_ID)
 	var player: Player = view.players[LEARNED_ID]
-	assert_int(player.specialty).is_equal(Skill.Specialty.NAVAL)
+	assert_int(player.specialty).is_equal(Skill.Specialty.ROYAL_NAVY)
 	assert_array(player.skills).is_equal(_state.players[LEARNED_ID].skills)
 	assert_int(player.skill_points).is_equal(_state.players[LEARNED_ID].skill_points)
 	# Le jeu calcule les mêmes valeurs que l'hôte.
@@ -125,19 +153,16 @@ func test_everything_is_found_again_after_a_reconnection() -> void:
 	)
 
 
-func test_a_trial_match_can_fill_a_whole_tree() -> void:
+func test_a_trial_match_starts_with_the_same_points() -> void:
 	_balance = Balance.trial()
 	_start()
-	_choose(Skill.Specialty.MILITARY)
-	for stage: Array in Skill.STAGES[Skill.Specialty.MILITARY]:
-		for skill: int in stage:
-			assert_str(_learn(skill)).is_empty()
+	assert_int(_player(LEARNED_ID).skill_points).is_equal(3)
 
 
-# Militaire
+# À terre
 
 func test_forced_march() -> void:
-	_master(Skill.FORCED_MARCH)
+	_master(&"forced_march")
 	for player_id: int in BOTH:
 		var unit: Soldiers = _state.add_soldiers(player_id, FIELDS[player_id])
 		_submit(player_id, SoldiersSystem.move_order(unit.id, unit.position + Vector2(90, 0)))
@@ -146,7 +171,7 @@ func test_forced_march() -> void:
 
 
 func test_steady_pay() -> void:
-	_master(Skill.STEADY_PAY)
+	_master(&"steady_pay")
 	for player_id: int in BOTH:
 		_build(player_id, Building.MUSKETEERS_HALL)
 		var unit: Soldiers = _recruit(player_id)
@@ -158,7 +183,7 @@ func test_steady_pay() -> void:
 
 
 func test_ramparts() -> void:
-	_master(Skill.RAMPARTS)
+	_master(&"ramparts")
 	assert_float(_time_to_destroy(LEARNED_ID) / _time_to_destroy(OTHER_ID)).is_equal_approx(
 		1.25, 0.1
 	)
@@ -166,7 +191,7 @@ func test_ramparts() -> void:
 
 ## Un port pris garde la même part de dégâts, sans la solidité de son ancien joueur.
 func test_a_captured_building_loses_the_ramparts() -> void:
-	_master(Skill.RAMPARTS)
+	_master(&"ramparts")
 	var port: Port = _build(LEARNED_ID, Building.HOUSE)
 	port.building_damage[0] = _balance.building_solidity(LEARNED_ID, 1) * 0.9
 	_state.transfer_port(port, SPANISH_ID)
@@ -176,7 +201,7 @@ func test_a_captured_building_loses_the_ramparts() -> void:
 
 
 func test_volley_fire() -> void:
-	_master(Skill.VOLLEY_FIRE)
+	_master(&"volley_fire")
 	var damage: Array[float] = []
 	for player_id: int in BOTH:
 		var port: Port = _build(SPANISH_ID, Building.HOUSE)
@@ -189,7 +214,7 @@ func test_volley_fire() -> void:
 
 
 func test_veterans() -> void:
-	_master(Skill.VETERANS)
+	_master(&"veterans")
 	for player_id: int in BOTH:
 		_build(player_id, Building.MUSKETEERS_HALL)
 	assert_int(_recruit(LEARNED_ID).level).is_equal(2)
@@ -197,7 +222,7 @@ func test_veterans() -> void:
 
 
 func test_siege() -> void:
-	_master(Skill.SIEGE)
+	_master(&"siege")
 	var port: Port = _port(SPANISH_ID)
 	_state.add_soldiers(LEARNED_ID, port.position + Vector2(0, 20))
 	_simulation.advance(_balance.port_capture_time / 1.4 - 1.0)
@@ -207,7 +232,7 @@ func test_siege() -> void:
 
 
 func test_grand_army() -> void:
-	_master(Skill.GRAND_ARMY)
+	_master(&"grand_army")
 	for player_id: int in BOTH:
 		var port: Port = _build(player_id, Building.MUSKETEERS_HALL)
 		for _unit_index: int in _balance.max_soldiers:
@@ -220,7 +245,7 @@ func test_grand_army() -> void:
 
 
 func test_elite() -> void:
-	_master(Skill.ELITE)
+	_master(&"elite")
 	for player_id: int in BOTH:
 		var port: Port = _build(player_id, Building.MUSKETEERS_HALL)
 		var refusal: String = _submit(player_id, SoldiersSystem.recruit_special_order(port.id))
@@ -230,10 +255,10 @@ func test_elite() -> void:
 			assert_str(refusal).contains("niveau 2")
 
 
-# Navale
+# En mer
 
 func test_fair_wind() -> void:
-	_master(Skill.FAIR_WIND)
+	_master(&"fair_wind")
 	for player_id: int in BOTH:
 		_ship(player_id).position = FIELDS[player_id]
 		_submit(player_id, MovementSystem.move_order(
@@ -247,7 +272,7 @@ func test_fair_wind() -> void:
 
 
 func test_carpenters() -> void:
-	_master(Skill.CARPENTERS)
+	_master(&"carpenters")
 	for player_id: int in BOTH:
 		var ship: Ship = _ship(player_id)
 		ship.position = _port(player_id).position + Vector2(20, 0)
@@ -261,7 +286,7 @@ func test_carpenters() -> void:
 
 
 func test_dry_docks() -> void:
-	_master(Skill.DRY_DOCKS)
+	_master(&"dry_docks")
 	for player_id: int in BOTH:
 		assert_str(
 			_submit(player_id, ConstructionSystem.build_order(_port(player_id).id))
@@ -273,7 +298,7 @@ func test_dry_docks() -> void:
 
 
 func test_gunners() -> void:
-	_master(Skill.GUNNERS)
+	_master(&"gunners")
 	for is_long: bool in [false, true]:
 		var waits: Array[float] = []
 		for player_id: int in BOTH:
@@ -297,7 +322,7 @@ func test_gunners() -> void:
 func test_solid_oak() -> void:
 	var damaged: Ship = _state.add_ship(LEARNED_ID, FIELDS[LEARNED_ID])
 	damaged.hull *= 0.5
-	_master(Skill.SOLID_OAK)
+	_master(&"solid_oak")
 	assert_float(_ship(LEARNED_ID).hull).is_equal_approx(_balance.max_hull * 1.15, 0.01)
 	assert_float(damaged.hull).is_equal_approx(_balance.max_hull * 1.15 * 0.5, 0.01)
 	assert_float(_state.add_ship(LEARNED_ID, Vector2.ZERO).hull).is_equal_approx(
@@ -307,7 +332,7 @@ func test_solid_oak() -> void:
 
 
 func test_handling() -> void:
-	_master(Skill.HANDLING)
+	_master(&"handling")
 	var waits: Array[float] = []
 	for player_id: int in BOTH:
 		var use: Order = AbilitySystem.use_order([_ship(player_id).id])
@@ -317,7 +342,7 @@ func test_handling() -> void:
 
 
 func test_admiralty() -> void:
-	_master(Skill.ADMIRALTY)
+	_master(&"admiralty")
 	assert_int(_player(LEARNED_ID).max_ships).is_equal(_player(OTHER_ID).max_ships + 1)
 	# Un palier gagné ne reprend pas cette place.
 	for player_id: int in BOTH:
@@ -326,7 +351,7 @@ func test_admiralty() -> void:
 
 
 func test_spyglass() -> void:
-	_master(Skill.SPYGLASS)
+	_master(&"spyglass")
 	var mine: Ship = _ship(LEARNED_ID)
 	var other: Ship = _ship(OTHER_ID)
 	mine.position = Vector2.ZERO
@@ -335,10 +360,10 @@ func test_spyglass() -> void:
 	assert_bool(_view(OTHER_ID).ships.has(mine.id)).is_false()
 
 
-# Économique
+# Au port
 
 func test_good_harvests() -> void:
-	_master(Skill.GOOD_HARVESTS)
+	_master(&"good_harvests")
 	var times: Array[float] = []
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
@@ -350,7 +375,7 @@ func test_good_harvests() -> void:
 
 
 func test_full_stores() -> void:
-	_master(Skill.FULL_STORES)
+	_master(&"full_stores")
 	_balance.harvest_time = 5.0
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
@@ -363,7 +388,7 @@ func test_full_stores() -> void:
 func test_good_roads() -> void:
 	_balance = Balance.new()
 	_start()
-	_master(Skill.GOOD_ROADS)
+	_master(&"good_roads")
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
 		port.add_building(Building.DISTILLERY, port.position + Vector2(0, -40))
@@ -375,7 +400,7 @@ func test_good_roads() -> void:
 
 
 func test_workshops() -> void:
-	_master(Skill.WORKSHOPS)
+	_master(&"workshops")
 	for player_id: int in BOTH:
 		_build(player_id, Building.DISTILLERY).stockpile[Goods.RUM] = 0
 	_simulation.advance(_balance.refining_time[0] / 1.25 + 0.5)
@@ -384,7 +409,7 @@ func test_workshops() -> void:
 
 
 func test_trade() -> void:
-	_master(Skill.TRADE)
+	_master(&"trade")
 	for player_id: int in BOTH:
 		var port: Port = _build(player_id, Building.TRADING_POST)
 		_simulation.advance(0.1)
@@ -395,7 +420,7 @@ func test_trade() -> void:
 
 
 func test_foremen() -> void:
-	_master(Skill.FOREMEN)
+	_master(&"foremen")
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
 		assert_str(_submit(player_id, BuildingSystem.build_order(
@@ -410,16 +435,16 @@ func test_foremen() -> void:
 
 
 func test_thriving_colony() -> void:
-	_master(Skill.THRIVING_COLONY)
+	_master(&"thriving_colony")
 	var founded: Port = _state.add_port(LEARNED_ID, FIELDS[LEARNED_ID])
 	_simulation.advance(0.1)
-	assert_array(_state.settlers_of(_port(LEARNED_ID))).has_size(2)
-	assert_array(_state.settlers_of(founded)).has_size(2)
-	assert_array(_state.settlers_of(_port(OTHER_ID))).has_size(1)
+	assert_array(_state.site_carts_of(_port(LEARNED_ID))).has_size(_balance.site_carts[0] + 1)
+	assert_array(_state.site_carts_of(founded)).has_size(_balance.site_carts[0] + 1)
+	assert_array(_state.site_carts_of(_port(OTHER_ID))).has_size(_balance.site_carts[0])
 
 
-func test_east_india_company() -> void:
-	_master(Skill.EAST_INDIA_COMPANY)
+func test_good_deals() -> void:
+	_master(&"good_deals")
 	for player_id: int in BOTH:
 		assert_int(_points_for(player_id, _export)).is_equal(
 			_balance.export_points + (10 if player_id == LEARNED_ID else 0)
@@ -430,7 +455,7 @@ func test_east_india_company() -> void:
 		)
 	# Seuls les pirates abordent.
 	_start(Faction.PIRATE)
-	_master(Skill.EAST_INDIA_COMPANY)
+	_master(&"good_deals")
 	for player_id: int in BOTH:
 		assert_int(_points_for(player_id, _board)).is_equal(
 			_balance.boarding_points + (10 if player_id == LEARNED_ID else 0)
@@ -452,29 +477,40 @@ func _start(faction: int = Faction.FRENCH) -> void:
 		port.harvestable.append(Goods.GOLD)
 		port.opened.append(Goods.GOLD)
 		_fill(port)
-		# Personne ne récolte sans ordre.
-		for unit: Settlers in _state.settlers_of(port):
-			unit.goods = Goods.NONE
 
 
 func _choose(specialty: int) -> String:
 	return _submit(LEARNED_ID, SkillSystem.specialty_order(specialty))
 
 
-func _learn(skill: int) -> String:
+func _learn(skill_id: StringName) -> String:
+	var order: Order = Order.create(SkillSystem.LEARN)
+	order.text = skill_id
 	# Comme par le réseau.
-	return _submit(LEARNED_ID, Order.from_dict(SkillSystem.learn_order(skill).to_dict()))
+	return _submit(LEARNED_ID, Order.from_dict(order.to_dict()))
 
 
-## Apprend cette compétence et ce qu'il faut avant elle.
-func _master(skill: int) -> void:
-	_state.players[LEARNED_ID].skill_points += 10
-	_choose(Skill.specialty_of(skill))
-	var stages: Array = Skill.STAGES[Skill.specialty_of(skill)]
-	for stage: int in Skill.stage_of(skill):
+func _stages_of(specialty: int) -> Array[Array]:
+	var stages: Array[Array] = []
+	for stage: int in Skill.STAGE_COUNT:
+		stages.append(_balance.skills_in(specialty, stage).map(
+			func(skill: Skill) -> StringName: return skill.id
+		))
+	return stages
+
+
+## Apprend cette compétence et ce qu'il faut avant elle, quel que soit le camp du joueur.
+func _master(skill_id: StringName) -> void:
+	var skill: Skill = Balance.skill_list[skill_id]
+	var player: Player = _state.players[LEARNED_ID]
+	player.skill_points += 10
+	if player.specialty not in skill.specialties:
+		player.specialty = skill.specialties[0]
+	var stages: Array[Array] = _stages_of(player.specialty)
+	for stage: int in skill.stage:
 		for needed: int in _balance.skill_stage_needs[stage + 1]:
 			_learn(stages[stage][-1 - needed])
-	assert_str(_learn(skill)).is_empty()
+	assert_str(_learn(skill_id)).is_empty()
 
 
 func _submit(player_id: int, order: Order) -> String:

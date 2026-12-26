@@ -41,7 +41,7 @@ func _write(specialty: int, balance: Balance) -> void:
 	for stage: SkillStage in _stages:
 		stage.queue_free()
 	_stages.clear()
-	for index: int in Skill.STAGES[specialty].size():
+	for index: int in Skill.STAGE_COUNT:
 		var stage: SkillStage = STAGE_SCENE.instantiate()
 		_page.add_child(stage)
 		stage.setup(specialty, index, balance)
