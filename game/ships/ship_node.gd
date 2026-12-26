@@ -45,6 +45,7 @@ var _fittings: ShipFittings
 var _crew: ShipCrew
 var _captain: ShipCaptain
 var _pennant: FlagshipPennant
+var _carcass: Carcass
 var _shown_time: float = 0.0
 ## Avancée du balancement. Le départ au hasard évite que deux navires se balancent ensemble.
 var _swing: float = randf() * TAU
@@ -117,6 +118,26 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 
 func show_modules(modules: Array[int]) -> void:
 	_fittings.show_modules(modules)
+
+
+## La baleine qu'il dépèce, le long de son bord. À la fin, ce qui reste coule.
+func show_flensing(flensing: Flensing) -> void:
+	if _carcass != null and _carcass.is_gone():
+		_carcass.queue_free()
+		_carcass = null
+	if flensing == null:
+		if _carcass != null:
+			_carcass.sink()
+		return
+	if _carcass == null:
+		_carcass = Carcass.moor(flensing.breed, flensing.is_larboard)
+		add_child(_carcass)
+	_carcass.show_left(flensing.left())
+
+
+## Rien si aucune baleine n'est amarrée.
+func carcass() -> Carcass:
+	return _carcass
 
 
 ## Une bordée part de ce côté : l'équipage court aux canons, le capitaine montre l'ennemi.

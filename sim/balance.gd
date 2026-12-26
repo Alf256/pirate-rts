@@ -239,6 +239,9 @@ var harpoon_bad_distance: float = 1.0 / 3.0
 ## Une baleine prise, et ce que chaque niveau de la baleine y ajoute.
 var whale_points: int = 50
 var whale_level_points: int = 10
+## Dépeçage : une baleine de niveau 1, puis chaque niveau de plus.
+var flensing_time: float = 12.0
+var flensing_level_time: float = 2.0
 var whale_catch_experience: int = 3
 var whale_miss_experience: int = 1
 ## Baleinières d'un baleinier. Un lancer manqué en chavire parfois une : elle est repêchée
@@ -846,6 +849,10 @@ func harpoon_chance(ship: Ship, whale: Whale) -> float:
 func is_good_harpoon_distance(ship: Ship, whale: Whale) -> bool:
 	var distance: float = ship.position.distance_to(whale.position)
 	return distance >= harpoon_good_min and distance <= harpoon_good_max
+
+
+func flensing_time_of(whale: Whale) -> float:
+	return flensing_time + (whale.level - 1) * flensing_level_time
 
 
 func points_of_whale(whale: Whale) -> int:

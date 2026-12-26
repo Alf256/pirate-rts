@@ -27,7 +27,13 @@ func _process(delta: float) -> void:
 func show_view(view: PlayerView) -> void:
 	_clock.receive(view.time)
 	for id: int in _nodes:
-		if not view.whales.has(id):
+		if view.whales.has(id):
+			continue
+		var hunter: Ship = view.ships.get(_nodes[id].hunter_id)
+		if hunter != null and hunter.flensing != null:
+			# Prise : elle est maintenant le long du navire.
+			_nodes[id].vanish()
+		else:
 			_nodes[id].leave()
 	for whale: Whale in view.whales.values():
 		if not _nodes.has(whale.id):
