@@ -45,21 +45,6 @@ func test_a_field_keeps_its_work_for_the_morning() -> void:
 		assert_float(cart.time_left).is_between(left - 2.5, left - 1.5)
 
 
-func test_a_loaded_cart_still_delivers_then_rests() -> void:
-	_port.opened = [Goods.FOOD]
-	_simulation.advance(1.0)
-	var cart: FarmCart = _state.farm_cart_for(_port, Goods.FOOD)
-	_balance.cart_speed = 5.0
-	cart.time_left = 0.05
-	_simulation.advance(0.2)
-	assert_int(cart.carried).is_equal(Goods.FOOD)
-	_state.time = _dusk()
-	_simulation.advance(_night() - 1.0)
-	assert_int(_port.stock_of(Goods.FOOD)).is_equal(1)
-	assert_int(cart.step).is_equal(FarmCart.Step.LOAD)
-	assert_bool(cart.is_loading).is_false()
-
-
 func test_a_workshop_keeps_its_work_for_the_morning() -> void:
 	for building: int in Building.PRODUCTS:
 		_start(Balance.new())

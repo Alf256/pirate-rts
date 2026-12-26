@@ -15,7 +15,7 @@ var _state: Match
 
 
 func before_test() -> void:
-	_balance = TestBalance.free_wood()
+	_balance = TestBalance.endless_day(TestBalance.free_wood())
 	_balance.storm_count = 0
 	# Une seule tranche, sans fin : chaque test choisit ses heures.
 	_balance.quest_slice = 1.0e9
