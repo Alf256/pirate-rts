@@ -1,0 +1,188 @@
+extends GdUnitTestSuite
+## Chaque bâtiment a sa scène : ses gens y travaillent sans traverser un mur ni un objet, et
+## quittent l'atelier que le joueur arrête.
+
+const PORT: PackedScene = preload("res://game/ports/port_node.tscn")
+const STEP: float = 0.25
+## Un aller et retour du plus long chemin.
+const WATCHED: int = 100
+## Encombrement d'un passant, de la cheville au front, en tailles d'homme.
+const GIRTH: float = 0.12
+const ANKLE: float = 0.3
+const BROW: float = 0.9
+const HEIGHT: float = 2.9
+## Le fût que roule le tonnelier, devant lui.
+const BARREL_REACH: float = 0.6
+const BARREL_HEIGHT: float = 0.17
+
+var _displays: Dictionary[int, PortDisplay] = {}
+
+
+func after_test() -> void:
+	_displays.clear()
+	DayLight.lamps = 0.0
+
+
+func test_nobody_walks_through_a_wall_or_a_crate() -> void:
+	DayLight.lamps = 1.0
+	for building: int in Building.NAMES:
+		for faction: int in _builders_of(building):
+			var model: Node3D = _model_of(building, faction)
+			var solids: Array[TriangleMesh] = _solids_of(model, building)
+			var life: TownLife = TownLife.animate(model, faction, ModelScale.BUILDING)
+			life.set_process(false)
+			var blocked: Dictionary[String, bool] = {}
+			for step: int in WATCHED:
+				life._process(STEP)
+				for figure: Node in life.get_children():
+					if figure is MeshInstance3D and _is_blocked(figure as MeshInstance3D, solids):
+						blocked[figure.name] = true
+			assert_array(blocked.keys()).override_failure_message("%s, camp %d : %s" % [
+				Building.NAMES[building], faction, ", ".join(blocked.keys())
+			]).is_empty()
+
+
+func test_everyone_stands_on_the_ground() -> void:
+	DayLight.lamps = 1.0
+	for building: int in Building.NAMES:
+		for faction: int in _builders_of(building):
+			var model: Node3D = _model_of(building, faction)
+			var solids: Array[TriangleMesh] = _solids_of(model, building)
+			var life: TownLife = TownLife.animate(model, faction, ModelScale.BUILDING)
+			life.set_process(false)
+			for step: int in WATCHED:
+				life._process(STEP)
+				for figure: Node in life.get_children():
+					if figure is MeshInstance3D and (figure as Node3D).position.y > 0.1:
+						assert_float(_drop_under(figure as Node3D, solids)).override_failure_message(
+							"%s, camp %d : %s" % [Building.NAMES[building], faction, figure.name]
+						).is_less(0.1)
+
+
+func test_every_building_has_its_own_scene() -> void:
+	for building: int in Building.NAMES:
+		for faction: int in _builders_of(building):
+			var model: Node3D = _model_of(building, faction)
+			var life: TownLife = TownLife.animate(model, faction, ModelScale.BUILDING)
+			assert_int(_people_in(life)).override_failure_message(
+				"%s, camp %d" % [Building.NAMES[building], faction]
+			).is_greater_equal(2)
+
+
+func test_a_stopped_workshop_is_empty_until_it_works_again() -> void:
+	var state := Match.new(Balance.new(), 1000)
+	state.add_player(1, Faction.FRENCH)
+	state.add_player(2, Faction.SPANISH)
+	var port: Port = state.add_port(1, Vector2.ZERO)
+	port.add_building(Building.DISTILLERY, Vector2(15, 0))
+	port.add_building(Building.WAREHOUSE, Vector2(0, 15))
+	var own: PortNode = _shown_to(1, state, port)
+	assert_array(_who_lives(own)).is_equal([true, true])
+	port.paused_products = [Goods.RUM]
+	assert_array(_who_lives(_shown_to(1, state, port))).is_equal([false, true])
+	# Un adversaire n'en sait rien.
+	assert_array(_who_lives(_shown_to(2, state, port))).is_equal([true, true])
+	port.paused_products = []
+	assert_array(_who_lives(_shown_to(1, state, port))).is_equal([true, true])
+
+
+func test_the_tavern_fills_up_at_night() -> void:
+	var model: Node3D = _model_of(Building.TAVERN, Faction.PIRATE)
+	var life: TownLife = TownLife.animate(model, Faction.PIRATE, ModelScale.BUILDING)
+	var by_day: int = _people_in(life)
+	DayLight.lamps = 1.0
+	life._process(STEP)
+	assert_int(_people_in(life)).is_greater(by_day)
+
+
+func test_recruits_raise_their_arms_together() -> void:
+	var model: Node3D = _model_of(Building.MUSKETEERS_HALL, Faction.FRENCH)
+	var life: TownLife = TownLife.animate(model, Faction.FRENCH, ModelScale.BUILDING)
+	var squad: Array[Node] = life.find_children("musketeer*", "", true, false)
+	assert_int(squad.size()).is_equal(3)
+	var highest: float = 0.0
+	for step: int in roundi(TownLife.DRILL / STEP):
+		life._process(STEP)
+		var aims: Array = squad.map(func(recruit: MeshInstance3D) -> float:
+			return recruit.get_instance_shader_parameter(&"aim"))
+		assert_float(aims.max()).is_equal(aims.min())
+		highest = maxf(highest, aims.max())
+	assert_float(highest).is_equal(1.0)
+
+
+func _builders_of(building: int) -> Array[int]:
+	if Building.UNIQUE.has(building):
+		return [Building.UNIQUE[building]]
+	if Building.is_barracks(building):
+		return [Building.BARRACKS.find_key(building)]
+	return [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
+
+
+func _model_of(building: int, faction: int) -> Node3D:
+	var model: Node3D = auto_free(
+		FactionModels.create(FactionModels.building_scene(building, faction))
+	)
+	add_child(model)
+	return model
+
+
+## Le bâtiment et tout ce que ses niveaux y ajoutent.
+func _solids_of(model: Node3D, building: int) -> Array[TriangleMesh]:
+	var scenes: Array[Node3D] = [model]
+	for upgrade: PackedScene in FactionModels.UPGRADES[building]:
+		scenes.append(auto_free(upgrade.instantiate()))
+	var solids: Array[TriangleMesh] = []
+	for scene: Node3D in scenes:
+		var faces := PackedVector3Array()
+		for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			faces.append_array(part.transform * part.mesh.get_faces())
+		var solid := TriangleMesh.new()
+		solid.create_from_faces(faces)
+		solids.append(solid)
+	return solids
+
+
+func _is_blocked(figure: MeshInstance3D, solids: Array[TriangleMesh]) -> bool:
+	if figure.name.begins_with(TownLife.HEN):
+		return false
+	var size: float = HEIGHT * figure.scale.x
+	var segments: Array[Array] = []
+	for side: int in 8:
+		var foot: Vector3 = figure.position + Vector3.RIGHT.rotated(Vector3.UP, side * PI / 4.0) * GIRTH * size
+		segments.append([foot + Vector3.UP * ANKLE * size, foot + Vector3.UP * BROW * size])
+	if figure.name.begins_with("cooper") and figure.get_instance_shader_parameter(&"carry") > 0.5:
+		var middle: Vector3 = figure.position + Vector3.UP * BARREL_HEIGHT * size
+		segments.append([middle, middle + figure.basis.x.normalized() * BARREL_REACH * size])
+	return segments.any(func(ends: Array) -> bool:
+		return solids.any(func(solid: TriangleMesh) -> bool:
+			return not solid.intersect_segment(ends[0], ends[1]).is_empty()))
+
+
+func _drop_under(figure: Node3D, solids: Array[TriangleMesh]) -> float:
+	var from: Vector3 = figure.position + Vector3.UP * 0.15
+	var hit: Dictionary = solids[0].intersect_ray(from, Vector3.DOWN)
+	return INF if hit.is_empty() else absf((hit["position"] as Vector3).y - figure.position.y)
+
+
+func _people_in(life: TownLife) -> int:
+	return life.get_children().filter(func(child: Node) -> bool:
+		return child is MeshInstance3D and (child as MeshInstance3D).visible).size()
+
+
+func _shown_to(player_id: int, state: Match, port: Port) -> PortNode:
+	if not _displays.has(player_id):
+		_displays[player_id] = auto_free(PortDisplay.new())
+		add_child(_displays[player_id])
+		_displays[player_id].setup(state.map, func(_place: Vector2) -> float: return 0.0)
+	_displays[player_id].show_view(PlayerView.capture(state, player_id))
+	return _displays[player_id].node_for(port.id)
+
+
+## Pour chaque bâtiment du port, vrai si ses gens se voient.
+func _who_lives(node: PortNode) -> Array[bool]:
+	var lives: Array[bool] = []
+	for index: int in node.building_count():
+		var life: TownLife = node.model_at(index).find_children("*", "TownLife", true, false)[0]
+		life._process(0.0)
+		lives.append(life.visible)
+	return lives

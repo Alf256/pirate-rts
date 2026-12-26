@@ -17,6 +17,8 @@ var _faction: int
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
 var _models: Array[Node3D] = []
+## Les gens de chaque bâtiment, dans le même ordre.
+var _lives: Array[TownLife] = []
 var _places: PackedVector2Array = []
 ## Barre de chaque bâtiment déjà abîmé, par son rang.
 var _bars: Dictionary[int, HullBar] = {}
@@ -96,7 +98,7 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 		FactionModels.building_scene(building, _faction, _buildings.count(building))
 	)
 	_add_to_town(model, place, yaw)
-	TownLife.animate(model, _faction, ModelScale.BUILDING)
+	_lives.append(TownLife.animate(model, _faction, ModelScale.BUILDING))
 	LanternGlow.light(model, ModelScale.BUILDING)
 	NightLamp.hang(model)
 	if building == Building.TAVERN:
@@ -118,6 +120,11 @@ func show_building_level(index: int, level: int) -> void:
 	_model_levels[index] = maxi(_model_levels[index], level)
 	if _buildings[index] == Building.WRECKERS_LIGHT:
 		_beacon.show_range(_balance.wreckers_light_range[level - 1])
+
+
+## Un atelier que le joueur a arrêté n'a plus d'ouvriers.
+func show_stopped(index: int, is_stopped: bool) -> void:
+	_lives[index].show_stopped(is_stopped)
 
 
 ## `ratio` : part de solidité restante. Un bâtiment intact n'a pas de barre.

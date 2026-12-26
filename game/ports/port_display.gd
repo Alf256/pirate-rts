@@ -85,6 +85,7 @@ func _show_buildings(port: Port, settlers: Array[Settlers], balance: Balance) ->
 		ground_taken.emit(place, balance.building_radius)
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
+		node.show_stopped(index, port.is_stopped(index))
 		node.show_solidity(
 			index, 1.0 - port.damage_of(index) / balance.building_solidity(
 				port.owner_id, port.building_levels[index]
