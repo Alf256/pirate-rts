@@ -201,6 +201,11 @@ var smuggled_oil_points: int = 25
 ## cargaisons de sa ressource principale.
 var whale_level_escapes: Array[int] = [1, 3, 6, 10]
 var whale_level_goods: int = 1
+## Dégâts d'une vieille baleine, par niveau, à un navire qui passe à cette distance. Elle
+## attend ensuite avant de recommencer.
+var whale_ram_damage: Dictionary[int, float] = {4: 15.0, 5: 25.0}
+var whale_ram_range: float = 8.0
+var whale_ram_wait: float = 20.0
 ## Une baleine qui a fui reparaît après ce temps, au moins à cette distance.
 var whale_away_time: float = 60.0  # Repère
 var whale_away_distance: float = 300.0  # Repère
@@ -239,6 +244,9 @@ var harpoon_bad_distance: float = 1.0 / 3.0
 ## Une baleine prise, et ce que chaque niveau de la baleine y ajoute.
 var whale_points: int = 50
 var whale_level_points: int = 10
+## Dépeçage : une baleine de niveau 1, puis chaque niveau de plus.
+var flensing_time: float = 12.0
+var flensing_level_time: float = 2.0
 var whale_catch_experience: int = 3
 var whale_miss_experience: int = 1
 ## Baleinières d'un baleinier. Un lancer manqué en chavire parfois une : elle est repêchée
@@ -506,6 +514,13 @@ var ship_name_max_length: int = 20
 ## Points à atteindre pour les niveaux 2 et 3.
 var ship_level_experience: Array[int] = [2, 5]  # Repère
 var ship_speed_per_level: float = 0.1  # Repère : part de vitesse gagnée à chaque niveau
+## Niveaux 2 à 7 d'un baleinier. Au-delà du dernier niveau des autres navires, il ne gagne plus
+## de vitesse : seules ses améliorations comptent.
+var whaler_level_experience: Array[int] = [2, 5, 9, 14, 20, 27]
+## Ce qu'ajoute chaque amélioration d'un baleinier : cargaisons, part de vitesse, et chance.
+var upgrade_hold: int = 1
+var upgrade_speed: float = 0.1
+var upgrade_harpoon: float = 0.1
 
 # Combat
 ## Tir large : touche tous les ennemis proches, sur tout un côté du navire.
@@ -756,7 +771,18 @@ func factor_of(ship: Ship, stat: StringName) -> float:
 	var factor: float = stats.get(stat)
 	for module: int in ship.modules:
 		factor *= module_effects[module].get(stat, 1.0)
+	if stat == &"speed":
+		factor *= 1.0 + ship.upgrades.count(WhalerUpgrade.WINDWARD) * upgrade_speed
 	return factor * skill_factor(ship.owner_id, stat)
+
+
+func level_experience_of(ship: Ship) -> Array[int]:
+	return whaler_level_experience if ship.ship_class == ShipClass.WHALER else ship_level_experience
+
+
+## Part de vitesse que son niveau lui donne en plus.
+func level_speed_of(ship: Ship) -> float:
+	return mini(ship.level - 1, ship_level_experience.size()) * ship_speed_per_level
 
 
 func stats_of(ship: Ship) -> ShipStats:
@@ -838,7 +864,10 @@ func special_unit_level_of(player_id: int) -> int:
 func holds_of(ship: Ship) -> int:
 	if ship.is_raft:
 		return 0
-	return stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
+	return (
+		stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
+		+ ship.upgrades.count(WhalerUpgrade.HOLD) * upgrade_hold
+	)
 
 
 func whale_level(escapes: int) -> int:
@@ -848,7 +877,8 @@ func whale_level(escapes: int) -> int:
 ## Chance que les baleinières de ce navire harponnent cette baleine, de 0 à 1.
 func harpoon_chance(ship: Ship, whale: Whale) -> float:
 	var chance: float = clampf(
-		harpoon_chance_base + (ship.level - whale.level) * harpoon_level_chance, 0.0, 1.0
+		harpoon_chance_base + (ship.level - whale.level) * harpoon_level_chance
+		+ ship.upgrades.count(WhalerUpgrade.HARPOON) * upgrade_harpoon, 0.0, 1.0
 	)
 	return chance if is_good_harpoon_distance(ship, whale) else chance * harpoon_bad_distance
 
@@ -856,6 +886,10 @@ func harpoon_chance(ship: Ship, whale: Whale) -> float:
 func is_good_harpoon_distance(ship: Ship, whale: Whale) -> bool:
 	var distance: float = ship.position.distance_to(whale.position)
 	return distance >= harpoon_good_min and distance <= harpoon_good_max
+
+
+func flensing_time_of(whale: Whale) -> float:
+	return flensing_time + (whale.level - 1) * flensing_level_time
 
 
 func points_of_whale(whale: Whale) -> int:

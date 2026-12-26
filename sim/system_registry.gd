@@ -24,12 +24,14 @@ static func create_all() -> Array[GameSystem]:
 		AbilitySystem.new(),
 		ModuleSystem.new(),
 		ShipClassSystem.new(),
+		WhalerUpgradeSystem.new(),
 		# Avant les poursuites et les déplacements, qui suivent son cap.
 		ConvoySystem.new(),
 		AttackSystem.new(),
 		BoardingSystem.new(),
 		LoadingSystem.new(),
 		WhalingSystem.new(),
+		FlensingSystem.new(),
 		OilUnloadingSystem.new(),
 		# Après l'huile déchargée : elle peut servir aussitôt.
 		LightSystem.new(),
@@ -51,6 +53,7 @@ static func create_all() -> Array[GameSystem]:
 		PortCannonSystem.new(),
 		WeaponSystem.new(),
 		LandCombatSystem.new(),
+		WhaleRamSystem.new(),
 		PowderBarrelSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),

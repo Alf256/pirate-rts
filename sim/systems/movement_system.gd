@@ -36,7 +36,8 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
-		if ship.has_destination:
+		# Une baleine amarrée le retient : il partira ensuite.
+		if ship.has_destination and ship.flensing == null:
 			_sail(state, ship, delta)
 
 
@@ -59,7 +60,7 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 	var speed: float = balance.ship_speed * balance.factor_of(ship, &"speed") * maxf(alignment, MIN_TURNING_SPEED)
 	if ship.type == ShipType.BRIG and ship.is_ability_active():
 		speed *= stats.ability_effect
-	speed *= 1.0 + balance.ship_speed_per_level * (ship.level - 1)
+	speed *= 1.0 + balance.level_speed_of(ship)
 	if ship.has_cargo:
 		speed *= balance.loaded_speed_factor
 	if ship.is_raft:
