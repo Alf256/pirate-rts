@@ -66,7 +66,7 @@ func test_the_edge_tightens_smoothly_at_night_and_the_moon_says_so() -> void:
 	_state.time = balance.day_duration
 	_show()
 	var last: float = _widest()
-	for _frame: int in 60:
+	for _frame: int in 130:
 		_fog._process(0.5)
 		assert_float(last - _widest()).is_between(-0.001, 2.0)
 		last = _widest()
@@ -75,7 +75,7 @@ func test_the_edge_tightens_smoothly_at_night_and_the_moon_says_so() -> void:
 	_show()
 	assert_bool(sign.visible).is_true()
 	assert_str((sign.get_node("%VisionShare") as Label).text).is_equal("vue 50 %")
-	assert_str(sign.tooltip_text).contains("moins loin").contains("175 s")
+	assert_str(sign.tooltip_text).contains("moins loin").contains("295 s")
 	assert_str((_scene.find_child("Notice", true, false) as Label).text).contains("La nuit tombe")
 
 

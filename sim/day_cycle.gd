@@ -1,6 +1,6 @@
 class_name DayCycle
 extends RefCounted
-## Jour, crépuscule, nuit, aube : l'heure se déduit du temps de la partie, le même pour
+## Jour, crépuscule, nuit, aurore : l'heure se déduit du temps de la partie, le même pour
 ## tous les joueurs. La nuit réduit la vue de tous.
 
 
@@ -11,6 +11,11 @@ static func night_share(balance: Balance, time: float) -> float:
 	var since_dusk: float = hour - balance.day_duration
 	var since_dawn: float = since_dusk - twilight - balance.night_duration
 	return clampf(since_dusk / twilight, 0.0, 1.0) - clampf(since_dawn / twilight, 0.0, 1.0)
+
+
+## Vrai du milieu de la nuit au plein jour : la lumière qui revient est celle de l'aurore.
+static func is_morning(balance: Balance, time: float) -> bool:
+	return time_to_day(balance, time) < balance.night_duration / 2.0 + balance.twilight_duration
 
 
 ## Part de la portée de vue à cette heure : 1 de jour, `night_vision` en pleine nuit.

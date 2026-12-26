@@ -160,7 +160,7 @@ func test_the_button_tells_the_chance_or_why_not() -> void:
 	var button: ActionButton = panel.get_node("%Whaleboats")
 	assert_bool(button.visible).is_true()
 	assert_bool(button.disabled).is_true()
-	assert_str(button.tooltip_text).contains("Traque d'abord")
+	assert_str(button.tooltip_text).contains("Traquez d'abord")
 	_ship.hunt_target_id = _whale.id
 	panel.show_view(_simulation.view_for(1))
 	assert_bool(button.disabled).is_false()

@@ -7,6 +7,8 @@ const SHIP_SCENE: PackedScene = preload("res://game/ships/ship_node.tscn")
 var _nodes: Dictionary[int, ShipNode] = {}
 ## Camp et forme montrés par chaque navire : propriétaire, radeau ou non, puis classe.
 var _looks: Dictionary[int, Array] = {}
+## Cale de chaque navire en train d'être mis à l'eau.
+var _launches: Dictionary[int, LaunchEffect] = {}
 var _clock := ViewClock.new()
 
 
@@ -14,6 +16,10 @@ func _process(delta: float) -> void:
 	_clock.advance(delta)
 	for node: ShipNode in _nodes.values():
 		node.show_at(_clock.now)
+	for ship_id: int in _launches:
+		var node: ShipNode = _nodes[ship_id]
+		if node.is_afloat():
+			_launches[ship_id].splash(MapSpace.to_map(node.position), -node.rotation.y)
 
 
 func show_view(view: PlayerView) -> void:
@@ -24,6 +30,10 @@ func show_view(view: PlayerView) -> void:
 			_nodes[ship_id].queue_free()
 			_nodes.erase(ship_id)
 			_looks.erase(ship_id)
+	for ship_id: int in _launches.keys():
+		if not view.ships.has(ship_id) or view.ships[ship_id].launching == null:
+			_launches[ship_id].queue_free()
+			_launches.erase(ship_id)
 	for ship: Ship in view.ships.values():
 		if not _nodes.has(ship.id):
 			var node: ShipNode = SHIP_SCENE.instantiate()
@@ -60,6 +70,11 @@ func show_view(view: PlayerView) -> void:
 				_nodes[ship.id].set_look(ship.type, faction, ship.ship_class)
 		_nodes[ship.id].show_flagship(ship, faction)
 		_nodes[ship.id].show_modules(ship.modules)
+		if ship.launching != null and not _launches.has(ship.id):
+			_launches[ship.id] = LaunchEffect.create(
+				ship.launching, ship.type, faction, ship.ship_class
+			)
+			add_child(_launches[ship.id])
 		_nodes[ship.id].show_gale(StormWind.strength_at(view.storms.values(), ship.position))
 
 

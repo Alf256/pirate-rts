@@ -54,7 +54,7 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			var copy: Ship = Ship.from_dict(ship.to_dict(ship.owner_id == p_player_id))
 			if ship.owner_id != p_player_id:
 				# Une coque trop solide trahirait les compétences de l'adversaire.
-				copy.hull /= state.balance.skill_factor(ship.owner_id, &"hull")
+				copy.hull /= state.balance.ship_skill_factor(ship, &"hull")
 			view.ships[ship.id] = copy
 	for ship: Ship in view.ships.values():
 		# Ces baleinières trahiraient un navire que le joueur ne voit pas.

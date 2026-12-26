@@ -2,7 +2,7 @@ class_name PortCannonSystem
 extends GameSystem
 ## Un port tire sur l'ennemi le plus proche, navire ou soldats à terre, dans toutes les
 ## directions. Une tour
-## ajoute des canons.
+## et un Fort ajoutent des canons.
 ## SinkingSystem retire ensuite les navires détruits.
 
 const FIRED: StringName = &"port_fired"

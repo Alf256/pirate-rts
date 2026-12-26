@@ -77,8 +77,8 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 				state.balance, state.ports_of(player_id, port.id), price
 			)
 			if order.type == RECRUIT:
-				player.free_recruits -= int(Barracks.is_recruit_free(player, port))
-			RoadSystem.send(state, port, port.buildings[Barracks.index_in(port)], price)
+				player.free_recruits -= int(Barracks.is_recruit_free(state.balance, player, port))
+			RoadSystem.send(state, port, port.buildings[Barracks.index_in(state.balance, port)], price)
 			_muster(state, port)
 		LAND:
 			for ship_id: int in order.ship_ids:
@@ -106,7 +106,7 @@ func tick(state: Match, delta: float) -> void:
 		return
 	state.land.set_obstacles(LandNavigation.obstacles_of(state))
 	for port: Port in recruiting:
-		if Barracks.is_in(port):
+		if Barracks.is_in(state.balance, port):
 			_muster(state, port)
 		else:
 			cancel_recruit(state, port)
@@ -130,7 +130,7 @@ static func cancel_recruit(state: Match, port: Port) -> void:
 
 ## La recrue sort de la caserne une fois son équipement arrivé.
 func _muster(state: Match, port: Port) -> void:
-	var building: int = port.buildings[Barracks.index_in(port)]
+	var building: int = port.buildings[Barracks.index_in(state.balance, port)]
 	var place: Vector2 = exit_of(state, port)
 	if RoadSystem.is_awaited(state, port, building) or place == LandNavigation.NOWHERE:
 		return
@@ -161,10 +161,10 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 	var port: Port = state.ports.get(order.target_id)
 	if port == null or port.owner_id != player_id:
 		return "Ce port n'est pas à vous"
-	if not Barracks.is_in(port):
-		return "Ce port n'a pas de caserne"
+	if not Barracks.is_in(state.balance, port):
+		return Barracks.advice(state.balance, player_id)
 	if order.type == RECRUIT_SPECIAL and not Barracks.trains_special(state.balance, port):
-		return "Il faut une caserne de niveau %d" % (
+		return "Améliorez d'abord ce bâtiment au niveau %d" % (
 			state.balance.special_unit_level_of(player_id)
 		)
 	if port.is_recruiting():
@@ -181,7 +181,7 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 	if not refusal.is_empty():
 		return refusal
 	if exit_of(state, port) == LandNavigation.NOWHERE:
-		return "Pas de place à terre près de cette caserne"
+		return "Pas de place à terre devant ce bâtiment"
 	return ""
 
 
@@ -225,7 +225,7 @@ func _land_rejection(state: Match, order: Order) -> String:
 ## Devant la caserne de ce port, qui doit en avoir une.
 static func exit_of(state: Match, port: Port) -> Vector2:
 	return state.land.nearest_walkable(
-		Barracks.place_of(port), state.balance.building_radius + AIM_REACH
+		Barracks.place_of(state.balance, port), state.balance.building_radius + AIM_REACH
 	)
 
 

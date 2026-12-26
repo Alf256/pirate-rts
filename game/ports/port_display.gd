@@ -125,9 +125,9 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 
 func _show_construction(node: PortNode, port: Port, is_awaited: bool) -> void:
 	var is_new: bool = node.slip() == null
-	node.show_construction(port, is_awaited)
+	node.show_construction(_map, port, is_awaited)
 	if is_new and node.slip() != null:
-		ground_taken.emit(MapSpace.to_map(node.slip().global_position), ShipSlip.HALF_LENGTH)
+		ground_taken.emit(MapSpace.to_map(node.slip().global_position), Slipway.HALF_LENGTH)
 
 
 ## Orientation d'un bâtiment : sa façade et ses gens font face au joueur, sauf un chantier

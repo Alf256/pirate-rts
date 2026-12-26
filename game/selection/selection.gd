@@ -40,7 +40,9 @@ func selected_ids() -> Array[int]:
 func show_view(view: PlayerView) -> void:
 	_own_ship_ids.clear()
 	for ship: Ship in view.own_ships():
-		_own_ship_ids.append(ship.id)
+		# Sur sa cale, il n'obéit pas encore.
+		if ship.launching == null:
+			_own_ship_ids.append(ship.id)
 	var kept: Array[int] = selected_ids().filter(
 		func(id: int) -> bool: return _own_ship_ids.has(id)
 	)

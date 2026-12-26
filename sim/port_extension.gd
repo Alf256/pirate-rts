@@ -17,6 +17,7 @@ enum Side {
 const SIDES: Dictionary[int, int] = {
 	Building.WAREHOUSE: Side.INLAND,
 	Building.SHIPYARD: Side.SHORE,
+	Building.FORT: Side.HEADLAND,
 }
 
 ## Directions et distances essayées autour du port.

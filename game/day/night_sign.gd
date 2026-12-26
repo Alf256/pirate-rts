@@ -1,6 +1,6 @@
 class_name NightSign
 extends Control
-## Lune au-dessus de la rose des vents, du crépuscule à l'aube : elle rappelle que tous
+## Lune au-dessus de la rose des vents, du crépuscule à l'aurore : elle rappelle que tous
 ## voient moins loin, et de combien.
 
 const FACE_COLOR: Color = Color(0.05, 0.08, 0.17, 0.88)

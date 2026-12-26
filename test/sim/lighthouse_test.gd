@@ -16,7 +16,7 @@ var _state: Match
 func before_test() -> void:
 	_balance = Balance.new()
 	_balance.storm_count = 0
-	_balance.quest_first_wait = INF
+	_balance.quest_earliest = INF
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, 3000), Vector2(5000, 3000)], 100000,
 		SeaMap.open_sea(), PORTS

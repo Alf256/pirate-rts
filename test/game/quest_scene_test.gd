@@ -27,7 +27,7 @@ func test_an_offered_quest_opens_its_parchment() -> void:
 	assert_bool(_sheet().visible).is_true()
 	assert_str(_text("%Title")).is_equal("Fête à la taverne")
 	assert_str(_text("%Goal")).is_equal("Fabriquez 4 cargaisons de rhum")
-	assert_str(_text("%Reward")).is_equal("1 point de compétence et 10 or")
+	assert_str(_text("%Reward")).is_equal("1 point de compétence, 10 or et 25 points de score")
 	assert_str(_strip().text).contains("Nouvelle quête")
 
 
@@ -78,7 +78,7 @@ func test_each_goal_has_its_sentence() -> void:
 			assert_str(QuestText.goal(quest, kind, kind.factions[0])).contains(str(quest.count))
 	var governor: QuestKind = balance.quest_kind(&"governor_feast")
 	assert_str(QuestText.goal(governor.quest_after(1, 3), governor, Faction.FRENCH)).is_equal(
-		"Réunis 3 unités de mousquetaires de niveau 2"
+		"Réunissez 3 unités de mousquetaires de niveau 2"
 	)
 
 
