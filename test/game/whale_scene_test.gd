@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## La baleine à l'écran : son souffle, sa plongée, le filin et le clic droit.
+## La baleine à l'écran : son souffle, sa plongée, les baleinières et le clic droit.
 
 var _simulation: Simulation
 var _state: Match
@@ -93,23 +93,104 @@ func test_only_the_blow_shows_from_afar() -> void:
 	assert_int(node.multimesh.visible_instance_count).is_equal(1)
 
 
-func test_a_line_ties_a_harpooned_whale_to_its_hunter() -> void:
-	var fleet: FleetDisplay = auto_free(FleetDisplay.new())
-	add_child(fleet)
-	var display: WhaleDisplay = _create_display()
-	display.setup(fleet)
-	_simulation.submit(1, WhalingSystem.hunt_order([_ship.id], _whale.id))
-	_simulation.advance(8.0)
-	fleet.show_view(_simulation.view_for(1))
-	display.show_view(_simulation.view_for(1))
-	_play(display, 0.5)
-	assert_bool(display._lines[_whale.id].visible).is_true()
-	assert_str(display._labels[_whale.id].text).contains("Harponnée").contains("%")
-	assert_float(display._lines[_whale.id].basis.y.length()).is_less(_state.balance.harpoon_range + 5.0)
+func test_the_boats_row_throw_then_come_back_to_the_whaler() -> void:
+	var boats: WhaleboatDisplay = _create_hunt()
+	assert_int(boats._trips[_whale.id].boats.size()).is_equal(2)
+	var boat: Whaleboat = boats._trips[_whale.id].boats[0]
+	var whale: Vector3 = MapSpace.to_scene(_whale.position)
+	var start: float = boat.position.distance_to(whale)
+	for _step: int in 24:
+		boats._process(0.2)
+	assert_float(boat.position.distance_to(whale)).is_less(start - 5.0)
+	assert_bool(boats._trips[_whale.id].has_thrown).is_true()
 	_whale.hunter_id = 0
-	display.show_view(_simulation.view_for(1))
-	assert_dict(display._lines).is_empty()
-	assert_str(display._labels[_whale.id].text).not_contains("Harponnée")
+	boats.show_view(_simulation.view_for(1))
+	assert_dict(boats._trips).is_empty()
+	for _step: int in 100:
+		boats._process(0.1)
+	assert_array(boats._returning).is_empty()
+
+
+## L'annonce arrive avant ou après la vue qui montre la baleine enfuie.
+func test_a_capsized_boat_stays_until_it_is_recovered() -> void:
+	for is_view_first: bool in [true, false]:
+		_whale.hunter_id = 0
+		var boats: WhaleboatDisplay = _create_hunt()
+		var capsized := MatchEvent.create(WhalingSystem.CAPSIZED, {
+			"position": Vector2(215, 0), "whale_id": _whale.id, "owner_id": 1,
+		})
+		if not is_view_first:
+			boats.show_event(capsized)
+		_whale.hunter_id = 0
+		boats.show_view(_simulation.view_for(1))
+		if is_view_first:
+			boats.show_event(capsized)
+		assert_int(boats._returning[0].boats.size()).is_equal(1)
+		assert_bool(boats._capsized[0].boat.is_capsized()).is_true()
+		boats._process(_state.balance.whaleboat_recovery_time - 1.0)
+		assert_int(boats._capsized.size()).is_equal(1)
+		boats._process(1.5)
+		assert_array(boats._capsized).is_empty()
+
+
+func test_two_circles_show_the_good_distance_of_the_tracked_whale() -> void:
+	var boats: WhaleboatDisplay = _create_boats()
+	boats.set_selected([_ship.id])
+	boats.show_view(_simulation.view_for(1))
+	assert_dict(boats._distances).is_empty()
+	_ship.hunt_target_id = _whale.id
+	boats.show_view(_simulation.view_for(1))
+	assert_bool(boats._distances[_whale.id].is_good).is_true()
+	_ship.position = Vector2(190, 0)
+	boats.show_view(_simulation.view_for(1))
+	assert_bool(boats._distances[_whale.id].is_good).is_false()
+	boats.set_selected([])
+	assert_dict(boats._distances).is_empty()
+
+
+func test_the_button_tells_the_chance_or_why_not() -> void:
+	var panel: ShipPanel = auto_free(
+		(load("res://game/ships/ship_panel.tscn") as PackedScene).instantiate()
+	)
+	add_child(panel)
+	var orders: Array[Order] = []
+	panel.order_given.connect(func(order: Order) -> void: orders.append(order))
+	panel.set_selected([_ship.id])
+	panel.show_view(_simulation.view_for(1))
+	var button: ActionButton = panel.get_node("%Whaleboats")
+	assert_bool(button.visible).is_true()
+	assert_bool(button.disabled).is_true()
+	assert_str(button.tooltip_text).contains("Traque d'abord")
+	_ship.hunt_target_id = _whale.id
+	panel.show_view(_simulation.view_for(1))
+	assert_bool(button.disabled).is_false()
+	assert_str((button.get_node("Content/Note") as Label).text).is_equal("50 %")
+	button.pressed.emit()
+	assert_str(orders[0].type).is_equal(WhalingSystem.LAUNCH)
+	_ship.broken_boats = 2
+	panel.show_view(_simulation.view_for(1))
+	assert_bool(button.disabled).is_true()
+	assert_str((panel.get_node("%HoldText") as Label).text).contains("2 à réparer")
+	_ship.ship_class = ShipClass.FRIGATE
+	panel.show_view(_simulation.view_for(1))
+	assert_bool(button.visible).is_false()
+
+
+## Le bois se choisit toujours : un clic sur le port n'en prend pas de lui-même.
+func test_a_whaler_is_offered_wood_at_the_port() -> void:
+	var menu: LoadingMenu = auto_free(
+		(load("res://game/orders/loading_menu.tscn") as PackedScene).instantiate()
+	)
+	add_child(menu)
+	var port: Port = _state.ports_of(1)[0]
+	port.stockpile[Goods.WOOD] = 3
+	menu.show_view(_simulation.view_for(1))
+	menu.open([_ship.id], port.id, Vector2.ZERO)
+	assert_bool(menu.visible).is_true()
+	assert_bool(menu.button_for(Goods.WOOD).visible).is_true()
+	_ship.hold = [Goods.WOOD, Goods.WOOD]
+	menu.show_view(_simulation.view_for(1))
+	assert_bool(menu.button_for(Goods.WOOD).visible).is_false()
 
 
 func test_a_sign_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
@@ -164,13 +245,34 @@ func test_the_help_line_tells_what_a_whaler_can_do() -> void:
 	add_child(help)
 	help.set_selected([_ship.id])
 	help.show_view(_simulation.view_for(1))
-	assert_str(help.text).contains("baleine : chasser").contains("votre port : charger")
+	assert_str(help.text).contains("baleine : la traquer").contains("votre port : charger")
 	_ship.hold = [Goods.WHALE_OIL]
 	help.show_view(_simulation.view_for(1))
 	assert_str(help.text).contains("décharger l'huile")
 	_ship.hold = [Goods.WHALE_OIL, Goods.FOOD]
 	help.show_view(_simulation.view_for(1))
 	assert_str(help.text).contains("décharger l'huile et la nourriture")
+
+
+## Baleinières déjà parties vers la baleine.
+func _create_hunt() -> WhaleboatDisplay:
+	_ship.hunt_target_id = _whale.id
+	assert_str(_simulation.submit(1, WhalingSystem.launch_order([_ship.id]))).is_empty()
+	return _create_boats()
+
+
+func _create_boats() -> WhaleboatDisplay:
+	var fleet: FleetDisplay = auto_free(FleetDisplay.new())
+	add_child(fleet)
+	fleet.show_view(_simulation.view_for(1))
+	var whales: WhaleDisplay = _create_display()
+	whales.show_view(_simulation.view_for(1))
+	var boats: WhaleboatDisplay = auto_free(WhaleboatDisplay.new())
+	add_child(boats)
+	boats.set_process(false)
+	boats.setup(fleet, whales)
+	boats.show_view(_simulation.view_for(1))
+	return boats
 
 
 func _create_display() -> WhaleDisplay:

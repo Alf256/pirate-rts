@@ -3,7 +3,7 @@ extends Node3D
 ## Clic droit : les navires sélectionnés attaquent l'ennemi visé, demandent quoi
 ## charger au port visé, fondent un port sur l'emplacement visé, débarquent
 ## leurs soldats à terre, ou se rendent à cet endroit. Un pirate aborde l'ennemi ; avec
-## Ctrl, il l'attaque pour le couler. Un baleinier chasse la baleine visée et décharge son
+## Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée et décharge son
 ## huile au port. Des soldats choisis avec eux prennent les clics à terre.
 
 signal order_given(order: Order)
@@ -135,7 +135,8 @@ func _founding_site_at(point: Vector2) -> int:
 
 ## Port du joueur sous le pointeur où la sélection peut charger, ou 0.
 func _loading_port_at(point: Vector2) -> int:
-	if _is_pirate():
+	var is_pirate: bool = _is_pirate()
+	if is_pirate and not LoadingMenu.takes_wood(_view, _selected_ids):
 		return 0
 	var can_load: bool = _selected_ids.any(
 		func(id: int) -> bool: return _view.ships.has(id) and (
@@ -145,7 +146,9 @@ func _loading_port_at(point: Vector2) -> int:
 	if not can_load:
 		return 0
 	for port: Port in _view.own_ports():
-		if port.position.distance_to(point) <= PORT_PICK_RADIUS:
+		if port.position.distance_to(point) <= PORT_PICK_RADIUS and (
+			not is_pirate or Goods.WOOD in port.offered_goods()
+		):
 			return port.id
 	return 0
 
