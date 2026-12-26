@@ -8,11 +8,9 @@ const LAUNCH_DISTANCE: float = 20.0
 
 
 static func launch(state: Match, port: Port, ship_class: int) -> Ship:
-	var town: PackedVector2Array = port.building_places.duplicate()
-	for unit: Settlers in state.settlers_of(port):
-		if unit.building != Building.NONE:
-			town.append(unit.building_place)
-	var slipway: Slipway = Slipway.of(state.map, port, town)
+	var slipway: Slipway = Slipway.of(
+		state.map, port, port.taken_places(state.worksites_of(port))
+	)
 	var launching := Launching.new()
 	launching.from = slipway.place
 	launching.heading = slipway.heading
