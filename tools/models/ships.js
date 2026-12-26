@@ -8,7 +8,7 @@ import {
   PINNACE_CELLS, PINNACE_SHEET, WHOLE, loadHull, mover, placeOf, reshape,
 } from './hulls.js';
 import {
-  anchor, barrel, cannon, cannonballs, coil, crate, helmWheel, lantern, sacks,
+  WHEEL_HUB, anchor, barrel, cannon, cannonballs, coil, crate, helmStand, helmWheel, lantern, sacks,
 } from './props.js';
 import { addFlags, addLateen, addSquareSails } from './rigs.js';
 import { PLANS } from './ship_plans.js';
@@ -151,10 +151,50 @@ function addLanterns(b, solid, { lanterns: { stern, sides }, }, size) {
   }
 }
 
+/** Longueur de la barre franche et hauteur de sa poignée, en tailles de marin : `TILLER` dans `sailors.gdshader`. */
+const TILLER = 1.2;
+const TILLER_GRIP = 0.455;
+
+/**
+ * La barre, que le jeu fait tourner : une roue, ou une barre franche tenue de la main gauche sur
+ * un petit navire. Elle tourne autour de son origine. Rend la pièce et les places prises.
+ */
+function addHelm(b, floor, { helm: [x, z], hasTiller }, size, height) {
+  const part = new Builder();
+  b.mark('captain', x, floor.floor(x, z), z);
+  const place = [x, z, 0.2 * height];
+  if (!hasTiller) {
+    const [wheel, scale] = [x + 0.75 * size, 1.7 * size];
+    const deck = floor.floor(wheel, z);
+    sized(b, [wheel, deck, z], 0, scale, () => helmStand(b));
+    sized(part, [0, 0, 0], 0, scale, () => helmWheel(part));
+    const [ahead, up, across] = WHEEL_HUB.map((value) => value * scale);
+    return { turning: pivoting(part, 'wheel_helm', [wheel + ahead, deck + up, z + across]), taken: [place, [wheel, z, 0.35 * size]] };
+  }
+  const [grip, astern] = [x + 0.13 * height, x + (0.13 - TILLER) * height];
+  const head = floor.floor(astern, 0) + 0.12 * height;
+  // Tête du gouvernail, qui sort du pont.
+  b.cylinder('darkPlanks', [0.05 * height, 0.06 * height, 0.24 * height, 8], astern, head - 0.06 * height, 0);
+  b.cylinder('iron', [0.056 * height, 0.056 * height, 0.03 * height, 8], astern, head, 0);
+  const rise = floor.floor(x, z) + TILLER_GRIP * height - head;
+  const along = (share) => [share * (grip - astern), rise * share ** 1.6, 0];
+  for (let i = 0; i < 5; i++) part.beam('darkPlanks', along(i / 5), along((i + 1.05) / 5), (0.07 - i * 0.007) * height);
+  part.add('gold', new THREE.IcosahedronGeometry(0.034 * height, 1), ...along(1));
+  const swept = [0, 0.25, 0.5, 0.75, 1].map((share) => [astern + along(share)[0], 0, 0.05 * height]);
+  return { turning: pivoting(part, 'tiller_helm', [astern, head, 0]), taken: [place, ...swept] };
+}
+
+/** Pièce que le jeu tourne autour de ce point. Godot remplacerait un nom fini par « _wheel ». */
+function pivoting(part, name, [x, y, z]) {
+  const model = part.build();
+  model.name = name;
+  model.position.set(x, y, z);
+  return model;
+}
+
 /** Postes de travail et vergues, que `ship_deck.gd` lit par leur nom. */
 function markPosts(b, deck, plan, guns) {
   const post = (kind, [x, y, z], turn) => b.mark(`post_${kind}`, x, y, z, turn);
-  post('helm', deck.points[deck.add(plan.helm)], 0);
   const reached = new Set();
   for (const { side, x: gun, y, z: middle } of guns) {
     for (const along of [-0.75, 0.75]) {
@@ -192,7 +232,7 @@ export async function hullOf(name) {
   return hull.applyMatrix4(placeOf(SHIPS[name]));
 }
 
-/** Tout ce qu'on pose sur la coque nue. `masts` : ceux du modèle d'origine. Rend le pont où marche l'équipage. */
+/** Tout ce qu'on pose sur la coque nue. `masts` : ceux du modèle d'origine. Rend le pont où marche l'équipage, et la barre. */
 function furnish(b, hull, masts, plan, rail) {
   const size = plan.scale;
   const height = 2.3 * size;
@@ -202,17 +242,15 @@ function furnish(b, hull, masts, plan, rail) {
   fixed.push(...plan.fit?.(b, rail, (...place) => floor.floor(...place)) ?? []);
   const bare = new Deck(floor, solid, plan, height, fixed, plan.crew);
   const guns = addDeckGuns(b, bare, plan, size);
-  const [x, z] = plan.helm;
-  const wheel = [x + 0.75 * size, z];
-  sized(b, [wheel[0], floor.floor(...wheel), z], 0, 1.7 * size, () => helmWheel(b, 0, 0, 0));
-  const taken = [...fixed, [...wheel, 0.35 * size], ...guns.map((gun) => [gun.x, gun.z, 0.45 * size])];
-  taken.push(...addGear(b, bare, plan, 1.6 * size, [plan.helm, ...taken]));
+  const helm = addHelm(b, floor, plan, size, height);
+  const taken = [...fixed, ...helm.taken, ...guns.map((gun) => [gun.x, gun.z, 0.45 * size])];
+  taken.push(...addGear(b, bare, plan, 1.6 * size, taken));
   addAnchors(b, hull, plan, 1.6 * size);
   addLanterns(b, floor, plan, size);
   const deck = new Deck(floor, solid, plan, height, taken, bare.points.map(([a, , c]) => [a, c]));
   markPosts(b, deck, plan, guns);
   markFittings(b, plan, floor);
-  return deck;
+  return { deck, helm: helm.turning };
 }
 
 /** Repères que le jeu lit par leur nom : voiles renforcées, caisses et fanion de l'explorateur. */
@@ -259,7 +297,7 @@ async function ship(source) {
   const masts = rigging ? [toGeometry([{
     part: keepPieces(rigging, (piece) => piece.columns[0] > ROPE_COLUMN), region: WHOLE,
   }])] : [];
-  const deck = furnish(b, solid, masts, plan, rail);
+  const { deck, helm } = furnish(b, solid, masts, plan, rail);
   const model = b.build();
   const meshes = [[plan.paint ?? plan.image, hull]];
   if (rigging) {
@@ -285,6 +323,10 @@ async function ship(source) {
     else part.position.applyMatrix4(place);
     if (part.name === 'cloth') moveHolds(part.geometry, place);
   }
+  // Une roue reste ronde, même sur une coque étirée.
+  helm.position.applyMatrix4(place);
+  helm.scale.setScalar(place.elements[0]);
+  model.add(helm);
   return model;
 }
 

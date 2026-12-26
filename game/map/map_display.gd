@@ -90,9 +90,12 @@ func clear_ground(center: Vector2, radius: float) -> void:
 		plants.clear(center, radius)
 
 
-## Un bâtiment occupe maintenant cette place : rien n'y pousse plus, pas même l'herbe.
+## Un bâtiment ou une route occupe maintenant cette place : rien n'y pousse plus, pas même
+## l'herbe, et la falaise s'ouvre.
 func build_on(center: Vector2, radius: float) -> void:
 	clear_ground(center, radius)
+	for plants: Vegetation in _forests:
+		plants.break_cliffs(center, radius)
 	_cover.clear(center, radius)
 	for tree: int in _map.forest().near(center, radius):
 		if felled.has(tree):

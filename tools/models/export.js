@@ -1,17 +1,15 @@
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { animals } from './animals.js';
+import { artillery } from './artillery.js';
 import { buildings } from './buildings.js';
 import { compass } from './compass.js';
 import { farms } from './farms.js';
 import { nature } from './nature.js';
-import { people } from './people.js';
+import { kits } from './kits.js';
 import { ports } from './ports.js';
-import { crews } from './sailors.js';
 import { scanTextures } from './scans.js';
 import { shipTextures, ships } from './ships.js';
 import { slips } from './slips.js';
-import { soldiers } from './soldiers.js';
-import { specialists } from './specialists.js';
 import { textures } from './textures.js';
 import { upgrades } from './upgrades.js';
 import { worksites } from './worksites.js';
@@ -35,4 +33,4 @@ window.exportModel = async (name) => {
 };
 const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...buildings, ...crews, ...farms, ...nature, ...people, ...ports, ...ships, ...slips, ...soldiers, ...specialists, ...upgrades, ...worksites };
+window.models = { ...animals, ...artillery, ...buildings, ...farms, ...kits, ...nature, ...ports, ...ships, ...slips, ...upgrades, ...worksites };

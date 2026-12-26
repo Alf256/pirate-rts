@@ -1,32 +1,28 @@
 class_name HomeScreen
 extends Control
-## Écran de lancement : le titre et les boutons, posés sur le décor animé de `TitleScene`.
+## Écran de lancement : sur la table du capitaine, un parchemin porte le titre, les menus
+## et un dessin à l'encre qui bouge. Ce dessin montre le décor de `TitleScene`.
 
 signal host_requested
 signal join_requested(address: String)
 signal join_cancelled
 signal quit_requested
 
-## Balancement de l'emblème, en radians et en radians par seconde.
-const EMBLEM_SWAY: float = 0.025
-const EMBLEM_BEAT: float = 0.9
-## Fondus : du fond de l'image de démarrage vers le décor, puis le titre, puis les boutons.
-const VEIL_TIME: float = 1.6
-const TITLE_DELAY: float = 0.7
-const MENU_DELAY: float = 1.3
-const FADE_TIME: float = 0.9
-
-var _time: float = 0.0
+## Fondus : du fond de l'image de démarrage vers la table, puis le dessin, puis les menus.
+const VEIL_TIME: float = 1.4
+const TITLE_DELAY: float = 0.5
+const MENU_DELAY: float = 0.8
+const FADE_TIME: float = 0.8
 
 @onready var _host_button: Button = %HostButton
 @onready var _join_button: Button = %JoinButton
 @onready var _cancel_button: Button = %CancelButton
 @onready var _address: LineEdit = %Address
 @onready var _message: Label = %Message
-@onready var _emblem: TextureRect = %Emblem
 
 
 func _ready() -> void:
+	(%Drawing as TextureRect).texture = ($Model as SubViewport).get_texture()
 	%Version.text = "Version %s" % GameVersion.current()
 	_host_button.pressed.connect(host_requested.emit)
 	_join_button.pressed.connect(_request_join)
@@ -35,12 +31,6 @@ func _ready() -> void:
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
 	show_message("")
 	_appear()
-
-
-func _process(delta: float) -> void:
-	_time += delta
-	_emblem.pivot_offset = _emblem.size / 2.0
-	_emblem.rotation = sin(_time * EMBLEM_BEAT) * EMBLEM_SWAY
 
 
 func propose_address(address: String) -> void:

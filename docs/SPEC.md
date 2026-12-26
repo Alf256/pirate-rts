@@ -62,7 +62,28 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 - L'effet est immédiat et vaut pour tout ce que le joueur possède, même acquis ensuite. Ce qu'il perd suit les compétences de son nouveau joueur.
 - Une coque ou un bâtiment renforcés gardent la même part de dégâts.
+- Tout se lit dans le livre de bord, qui couvre l'écran sans arrêter la partie. Au début, il montre trois feuilles, une par spécialité, avec sa scène peinte. On signe d'un cachet de cire, en deux clics pour éviter une erreur, ou on remet à plus tard.
+- Ensuite, le bouton du livre, en haut à droite, ou la touche K ouvre l'arbre : la scène à gauche, les compétences à droite. Acquise, elle porte un cachet ; disponible, son prix est entouré ; verrouillée, elle a un cadenas, et son étage dit combien de compétences il attend. Échap referme le livre.
+- Le bouton brille et affiche les PC tant qu'il en reste.
 - Les adversaires ne reçoivent ni la spécialité, ni les PC, ni les compétences. La coque et les dégâts d'un bâtiment leur arrivent sans le bonus, pour ne pas le trahir.
+
+### Quêtes
+
+- Un voyageur débarque au port avec une quête 2 minutes après le début, puis environ toutes les 4 minutes : 30 secondes de plus ou de moins. Il choisit le premier comptoir commercial du joueur, sinon son premier port.
+- Un joueur a une seule quête de la colonie à la fois. Il l'accepte, la refuse ou l'ignore, sans limite de temps : la suivante attend que celle-ci soit finie, refusée ou abandonnée. Rien d'autre n'attend sa réponse.
+
+| Quête | Camp | But | Récompense | À chaque retour |
+| --- | --- | --- | --- | --- |
+| Fête à la taverne | Pirates | Fabriquer 4 cargaisons de rhum | 1 PC et 10 or | 2 rhums de plus |
+| Fête du gouverneur | Français | Avoir 3 unités de mousquetaires, celles déjà formées comprises | 1 PC et 10 or | Un niveau de plus, jusqu'au dernier |
+| Fête de la sardine | Espagnols | Chasser une baleine | 1 PC et 10 nourriture | 1 baleine de plus |
+
+- Le rhum et les baleines comptent à partir de l'acceptation. Une unité spéciale n'est pas une unité de mousquetaires.
+- La récompense arrive une seule fois, dans le port du voyageur, même au-delà de la limite du stock. Si ce port est perdu, la quête suit le joueur dans un autre de ses ports ; s'il n'en a plus, elle attend.
+- Les pirates ne vendent pas leur or : chez eux, 1 or remplace 1 ressource manquante dans un prix, comme avec un hôtel des monnaies.
+- Les adversaires ne savent rien des quêtes d'un joueur.
+- Le voyageur attend sur le quai et un parchemin s'ouvre en haut à droite. Replié, il laisse une ligne qui dit où en est la quête et le rouvre d'un clic.
+- Toutes les quêtes sont dans une liste de `Balance` : origine, camps, but et récompense. En ajouter une demande une entrée et son test. Un nouveau but demande aussi un appel à `QuestSystem.advance`.
 
 ### Ports
 
@@ -74,7 +95,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices ni de fourrures.
 - Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre.
 - Un port ne se détruit pas, il se prend : voir « Attaque des ports ».
-- Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 3 : voir « Améliorations ».
+- Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 5 : voir « Améliorations ».
 - Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une unité de colons. Tous voient le niveau d'un port.
 
 ### Menu d'un port
@@ -89,7 +110,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Colons
 
-- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 5 au maximum.
+- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 7 au maximum, sans compter les compétences.
 - Le joueur choisit une unité d'un clic sur la carte ou dans le menu du port, puis l'envoie sur un gisement ou sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
 - Le joueur choisit ce que récolte chaque unité à portée du port, et peut en changer. À l'aller, l'unité change de route aussitôt ; une fois sur place, elle finit d'abord son trajet, pour ne rien perdre.
 - Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, sans jamais lancer de chantier : d'abord ce qui s'exporte, puis le bois, la nourriture et la pierre. Au départ, elle va donc au bois.
@@ -116,15 +137,15 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Caserne
 
-Une par port, 3 bois et 2 pierres, trois niveaux. Chaque camp a la sienne, avec une petite fonction.
+Une par port, 3 bois et 2 pierres, cinq niveaux. Chaque camp a la sienne, avec une petite fonction.
 
-| Caserne | Camp | Fonction aux niveaux 1, 2 et 3 |
+| Caserne | Camp | Fonction aux niveaux 1 à 5 |
 | --- | --- | --- |
-| Hôtel des mousquetaires | Français | Une recrue commence avec 2, 3 et 4 points d'expérience |
-| Presidio | Espagnols | Les renforts arrivent 2, 2,5 et 3 fois plus vite |
-| Repaire | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2 et 3 d'avance |
+| Hôtel des mousquetaires | Français | Une recrue commence avec 2, 3, 4, 5 et 6 points d'expérience |
+| Presidio | Espagnols | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
+| Repaire | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance |
 
-- Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, la taverne des pirates pour le repaire : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie.
+- Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, la taverne des pirates pour le repaire : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
 - Recruter, changer d'arme et recevoir des renforts se font à la caserne.
 - Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec le prix ou la raison du refus. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
 - Repaire : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quel repaire du joueur, et seul lui la voit.
@@ -233,6 +254,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
 - Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment. Un chantier naval se pose au bord de l'eau.
+- Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, il suit l'orientation du port, et une caserne fait face au joueur. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
@@ -254,14 +276,14 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
 - Chaque camp est seul à pouvoir construire deux bâtiments, un de chaque par port, aux mêmes conditions que les autres. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
 
-| Bâtiment unique | Camp | Coût | Effet aux niveaux 1, 2 et 3 |
+| Bâtiment unique | Camp | Coût | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
-| Maison des fourrures | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30 et 40 points de plus |
-| Arsenal royal | Français | 3 bois, 3 pierres | Un navire y change un module déjà posé ; tout module y coûte 1, 2 et 3 ressources de moins |
-| Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40 et 55 % plus vite |
-| Hôtel des monnaies | Espagnols | 3 pierres, 2 or | 1 or remplace 2, 3 et 4 ressources manquantes dans un prix |
-| Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40 et 55 % plus vite, jusqu'à sa prochaine prise |
-| Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Les navires ennemis à moins de 120, 160 et 200 unités sont visibles et 20 % plus lents |
+| Maison des fourrures | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30, 40, 50 et 60 points de plus |
+| Arsenal royal | Français | 3 bois, 3 pierres | Un navire y change un module déjà posé ; tout module y coûte 1, 2, 3, 4 et 5 ressources de moins |
+| Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40, 55, 70 et 85 % plus vite |
+| Hôtel des monnaies | Espagnols | 3 pierres, 2 or | 1 or remplace 2, 3, 4, 5 et 6 ressources manquantes dans un prix |
+| Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
+| Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Les navires ennemis à moins de 120, 160, 200, 240 et 280 unités sont visibles et 20 % plus lents |
 
 - Maison des fourrures : la meilleure du joueur compte, d'où que vienne la fourrure. Deux maisons ne s'ajoutent pas.
 - Mission : son effet s'ajoute à celui des maisons.
@@ -274,7 +296,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que les ports du joueur peuvent déjà fournir, jamais de l'or.
 - Accepter met ces cargaisons de côté aussitôt, prises dans tous les ports du joueur, celui du comptoir d'abord. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
-- Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus. Il en apporte 2 et 3 de plus avec un comptoir de niveau 2 et 3.
+- Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus par niveau du comptoir.
 - À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. La commande rapporte ses points quand il quitte le quai chargé, même s'il est coulé ensuite ; coulé à quai, il n'en rapporte aucun. L'or, exporté ensuite, en rapporte aussi. La suivante arrive 60 secondes après.
 - Personne ne lui donne d'ordre. Il ne compte pas dans la flotte, ne remplace pas un navire de secours et voyage même si son joueur est absent. Il a la coque et les canons d'un galion et se défend seul.
 - Les adversaires le voient à portée de vue seulement, avec ce qu'il porte. Ils ne savent rien de la commande.
@@ -290,7 +312,9 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Routes et porteurs
 
-- Une route de terre se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment qui consomme des ressources : chantier naval, distillerie, atelier de toile, poudrière, caserne. Elle contourne la mer, les pentes, le port et les autres bâtiments, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
+- Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment qui consomme des ressources : chantier naval, distillerie, atelier de toile, poudrière, caserne. Elle contourne la mer, les pentes, le port et les autres bâtiments, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
+- Une route qui va du même côté qu'une autre la suit, puis s'en détache à un croisement : la ville n'a qu'un réseau, sans routes côte à côte. Le détour reste court, moins de deux fois la ligne droite.
+- Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
 - Deux porteurs par route apportent, à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
 - Ce ne sont pas des colons du joueur : ils ne comptent pas dans ses unités et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
 - Des soldats ennemis tirent sur les porteurs à leur portée. Touchés, ils rentrent en courant avec leur chargement et reviennent après 60 secondes. Aucun ne meurt, mais le bâtiment attend. Ce qui était déjà arrivé continue de servir.
@@ -314,23 +338,29 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Améliorations
 
-- Une unité de colons du port améliore un bâtiment, ou le port lui-même, jusqu'au niveau 3. Elle finit d'abord son trajet, marche jusqu'à l'ouvrage, puis travaille sans récolter : 1 min pour le niveau 2, 1 min 30 pour le niveau 3.
+- Une unité de colons du port améliore un bâtiment, ou le port lui-même, jusqu'au niveau 5. Elle finit d'abord son trajet, marche jusqu'à l'ouvrage, puis travaille sans récolter : 1 min pour le niveau 2, 1 min 30 pour le niveau 3, 2 min pour le niveau 4 et 2 min 30 pour le niveau 5.
 - Le prix se paie à la commande et une amélioration ne s'annule pas. Une seule unité à la fois travaille sur un même ouvrage.
 - L'ouvrage garde l'effet de son niveau pendant le travail.
 
-| Ouvrage | Niveau 2 | Niveau 3 | Effet aux niveaux 1, 2 et 3 |
+| Ouvrage | Niveau 2 | Niveau 3 | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
-| Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4 et 5 places par ressource ; 1, 2 et 3 unités de colons ; tirs à 5, 7,5 et 10 dégâts |
-| Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4 et 6 places de plus pour chaque ressource |
-| Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30 s, 22 s et 15 s |
-| Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
-| Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 1 min, 45 s et 30 s |
+| Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4, 5, 6 et 7 places par ressource ; 1, 2, 3, 4 et 5 unités de colons ; tirs à 5, 7,5, 10, 12,5 et 15 dégâts |
+| Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4, 6, 8 et 10 places de plus pour chaque ressource |
+| Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30, 22, 15, 12 et 10 s |
+| Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2, 3, 4 et 5 canons de plus |
+| Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 60, 45, 30, 24 et 20 s |
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
-| Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2 et 3 or de plus que la commande |
-| Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10 et 20 % plus vite, et deux maisons s'ajoutent |
+| Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or de plus que la commande |
+| Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10, 20, 30 et 40 % plus vite, et deux maisons s'ajoutent |
 
-- Ces prix ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter.
-- Chaque niveau ajoute un détail au modèle, que tous voient. Seul le propriétaire voit qu'une amélioration est en cours.
+| Prix | Niveau 4 | Niveau 5 |
+| --- | --- | --- |
+| Tout bâtiment | 5 bois, 4 pierres, 1 rhum | 6 bois, 5 pierres, 1 rhum, 1 toile |
+| Port | 4 bois, 4 pierres, 2 nourriture, 1 rhum | 5 bois, 5 pierres, 3 nourriture, 1 toile |
+
+- Les niveaux 2 et 3 ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter. Les niveaux 4 et 5 demandent en plus du rhum et de la toile, que tous les camps savent fabriquer.
+- Un port seul peut toujours contenir le prix du niveau suivant, même sans entrepôt, à condition d'être lui-même au niveau du bâtiment à améliorer.
+- Chaque niveau ajoute un détail au modèle, que tous voient. Le niveau 4 bâtit derrière, le niveau 5 devant ou en hauteur : une aile, une tour ou une porte de plus change la silhouette. Seul le propriétaire voit qu'une amélioration est en cours.
 
 ### Ressources
 
@@ -354,6 +384,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - 6 baleines vivent au large, à 70 unités au moins des côtes quand elles arrivent. Elles tournent lentement autour d'un même endroit, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
 - Une baleine se voit à portée de vue. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard.
+- Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
 - Seul un baleinier la chasse, par un clic droit. Pour les autres navires, un message le dit. Il la suit, même sous l'eau, et la harponne à moins de 28 unités dès qu'elle est en surface.
 - Harponnée, elle fuit à 6,5 unités par seconde et plonge plus souvent. 20 secondes à portée suffisent pour la prendre ; un pourcentage au-dessus d'elle montre l'avancement. Si le baleinier s'éloigne ou change d'ordre, elle s'échappe après 5 secondes et tout est à refaire.
 - Un seul baleinier harponne une baleine à la fois.
@@ -376,13 +407,14 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, dauphins et poissons sont du décor : les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
-- Des aras rouges, bleus ou verts vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
+- Trois espèces d'aras, rouge, bleue et jaune, ou verte au front rouge, vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
 
 ### Îles et échelles
 
-- L'équipage vit sur le pont : une dizaine à une quinzaine de marins par navire, plus quatre gabiers sur les vergues. Chacun marche jusqu'à un poste, y travaille quelques secondes, puis en change. En mer : barre, cordages, vigie, balai et seau. À l'arrêt : sacs, balai et bavardages. Dans une tempête : tous aux cordages. Pendant 14 secondes après un tir : aux canons du côté qui tire. Cela ne change aucune règle.
+- L'équipage vit sur le pont : une dizaine à une quinzaine de marins par navire, plus quatre gabiers sur les vergues. Chacun marche jusqu'à un poste, y travaille quelques secondes, puis en change. En mer : cordages, vigie, balai et seau. À l'arrêt : sacs, balai et bavardages. Dans une tempête : tous aux cordages. Pendant 14 secondes après un tir : aux canons du côté qui tire. Cela ne change aucune règle.
+- Chaque navire a son capitaine à la barre, aux couleurs du camp qui le mène : une roue sur un gros navire, une barre franche sur un petit. La barre et ses mains suivent les virages. Il montre du doigt celui sur qui son navire tire, s'accroche dans une tempête, et à l'arrêt il scrute l'horizon et donne ses ordres. Celui du navire amiral porte la cape, la plume et la longue-vue. Un navire pris change de capitaine ; un radeau n'en a pas. Cela ne change aucune règle.
 - Le modèle du navire contient le tracé de son pont (`deck`) et ses postes (`post_…`) : aucun marin ne traverse un mât, un canon ou le bord.
 - Une unité de carte vaut environ 4 mètres pour un navire. L'équipage a la taille des colons ; les soldats sont un peu plus grands, pour se lire de loin.
 - Au zoom de départ, un navire se reconnaît sans zoomer.
@@ -394,7 +426,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
-| Blaireau | hauteur | 0,19 |
+| Blaireau | hauteur | 0,29 |
 | Mouton | hauteur | 0,4 |
 | Buisson à épices | hauteur | 0,55 |
 | Épi de maïs | hauteur | 0,75 |
@@ -408,9 +440,12 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Palmier royal | hauteur moyenne | 4,3 |
 | Fromager, le plus grand arbre | hauteur moyenne | 5,6 |
 | Poisson | longueur | 2,1 |
-| Ara, ailes ouvertes | envergure | 3,0 |
+| Ara, ailes ouvertes | envergure | 1,5 |
 | Dauphin | longueur | 2,5 |
-| Baleine | longueur | 7,8 |
+| Baleine à bosse | longueur | 8,0 |
+| Baleine bleue | longueur | 11,2 |
+| Cachalot | longueur | 9,2 |
+| Baleinière | longueur de la coque | 2,8 |
 | Navire amiral | longueur | 8,4 |
 | Petit navire | longueur | 5,4 |
 | Frégate | longueur | 8,0 |
@@ -639,14 +674,15 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - L'écume et la trace d'un navire laissent voir les vagues au travers.
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Colons et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
-- L'écran de lancement a le même rendu.
+- Le dessin de l'écran de lancement montre les mêmes modèles, repassés à la plume.
 
 ### Écran de lancement
 
 - Pendant le chargement, l'emblème et le titre du jeu, à la place du logo de Godot.
-- Puis un décor animé, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, suivi au ras de l'eau, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
-- Par-dessus : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Les boutons répondent dès la première seconde.
-- Le décor s'arrête en entrant dans le salon.
+- Puis la table du capitaine, la nuit : un parchemin déroulé, une bougie, un tricorne, une plume, une boussole et des écus. La flamme bouge, et la lumière et les ombres de la table bougent avec elle, sans gêner la lecture.
+- Sur le parchemin, écrits à l'encre : le titre, **Héberger une partie**, **Rejoindre** avec l'adresse de l'hôte, et **Quitter**. Au survol, l'encre rougit et un trait se dessine sous le bouton. Les boutons répondent dès la première seconde.
+- Au milieu, un dessin à l'encre qui bouge, fait avec les modèles du jeu : un navire pirate fait le tour d'une île habitée, avec d'autres navires, des mouettes, des dauphins et des nuages. Il tourne sans fin et ne lance aucune partie.
+- Le salon est écrit sur la même table. Le dessin s'arrête en y entrant.
 
 ## Technique
 

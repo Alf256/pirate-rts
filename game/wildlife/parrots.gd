@@ -30,7 +30,9 @@ const MODELS: Array[PackedScene] = [
 ]
 const FEWEST: int = 2
 const MOST: int = 6
-const MOTION: Dictionary[StringName, float] = {&"rate": 11.0, &"flap": 0.42, &"fold": 0.12}
+const MOTION: Dictionary[StringName, float] = {
+	&"rate": 11.0, &"flap": 0.42, &"fold": 0.12, &"bodies": 2.0,
+}
 ## Arbres assez hauts pour que la volée se voie.
 const SPECIES: Array[StringName] = [
 	&"palm", &"palm_cluster", &"palm_royal", &"jungle_tree", &"fig", &"island_tree", &"kapok",

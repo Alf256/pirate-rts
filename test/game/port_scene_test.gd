@@ -60,7 +60,7 @@ func test_left_click_on_the_port_builds_then_cancels() -> void:
 	# Un premier abordage ouvre une deuxième place dans la flotte.
 	host._simulation._state.add_score(1, balance.boarding_points)
 	var client := LocalMatchClient.new(host, 1)
-	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	var scene: MatchScene = TestMatchScene.create()
 	scene.setup(client, SeaMap.open_sea())
 	var root: Node = auto_free(Node.new())
 	for node: Node in [client, scene, host]:
@@ -104,7 +104,7 @@ func _merchant_scene(goods: Array[int]) -> MatchScene:
 	TestMaps.open_everything(simulation)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
-	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
+	var scene: MatchScene = TestMatchScene.create()
 	scene.setup(client, map)
 	var root: Node = auto_free(Node.new())
 	for node: Node in [client, scene, host]:

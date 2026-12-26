@@ -71,6 +71,7 @@ func tick(state: Match, delta: float) -> void:
 				if time_left <= TIME_MARGIN:
 					porters.unload()
 					port.add_goods(product)
+					QuestSystem.advance(state, port.owner_id, QuestKind.Goal.PRODUCE, product)
 					time_left = whole_time
 			port.refining[product] = time_left
 

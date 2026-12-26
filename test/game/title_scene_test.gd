@@ -29,8 +29,8 @@ func test_the_ship_sails_and_the_camera_follows_it(
 		farthest = maxf(farthest, hero.position.distance_to(start))
 		var on_screen: Vector2 = camera.unproject_position(hero.position + Vector3.UP * 4.0)
 		assert_bool(camera.is_position_behind(hero.position)).is_false()
-		# À droite du menu, et entier.
-		assert_float(on_screen.x / size.x).is_between(0.52, 0.82)
+		# Au milieu du dessin, et entier.
+		assert_float(on_screen.x / size.x).is_between(0.35, 0.65)
 		assert_float(on_screen.y / size.y).is_between(0.3, 0.9)
 	assert_float(farthest).is_greater(TitleScene.HERO_RADIUS * 1.9)
 

@@ -29,7 +29,7 @@ func before_test() -> void:
 		_ships.append(_state.add_ship(PLAYER_ID, Vector2(-14 * index, 14 * index)).id)
 	_port_id = _state.add_port(PLAYER_ID, PORT_PLACE).id
 	_client = auto_free(RecordingClient.new())
-	_scene = preload("res://game/match_scene.tscn").instantiate()
+	_scene = TestMatchScene.create()
 	_scene.setup(_client, SeaMap.open_sea())
 	add_child(auto_free(_scene))
 	_show()

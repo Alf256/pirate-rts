@@ -23,6 +23,8 @@ var time_left: float = 0.0
 ## restantes.
 var building: int = Building.NONE
 var building_place: Vector2
+## Crans dont le joueur a tourné le bâtiment à construire.
+var building_turn: int = 0
 var building_time_left: float = 0.0
 ## Vrai pour améliorer ce que `building_place` désigne : un bâtiment, ou le port.
 var is_upgrading: bool = false
@@ -190,6 +192,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["time_left"] = time_left
 		data["building"] = building
 		data["building_place"] = building_place
+		data["building_turn"] = building_turn
 		data["building_time_left"] = building_time_left
 		data["is_upgrading"] = is_upgrading
 		data["is_repairing"] = is_repairing
@@ -225,5 +228,6 @@ static func from_dict(data: Dictionary) -> Settlers:
 	settlers.opening_goods = data.get("opening_goods", Goods.NONE)
 	settlers.is_outbound = data.get("is_outbound", false)
 	settlers.building_place = data.get("building_place", Vector2.ZERO)
+	settlers.building_turn = data.get("building_turn", 0)
 	settlers.trees = data.get("trees", PackedInt32Array())
 	return settlers
