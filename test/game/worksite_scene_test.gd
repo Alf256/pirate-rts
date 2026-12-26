@@ -25,7 +25,7 @@ func test_workers_hammer_beside_each_kind_of_work() -> void:
 	_port.opened.append(Goods.FOOD)
 	var places: Dictionary[Worksite.Kind, Vector2] = {
 		Worksite.Kind.BUILDING: PLACE, Worksite.Kind.EXPLOITATION: FIELD,
-		Worksite.Kind.UPGRADE: -PLACE, Worksite.Kind.HARBOUR_LIGHT: _port.position,
+		Worksite.Kind.UPGRADE: -PLACE,
 	}
 	for kind: Worksite.Kind in places:
 		var site: Worksite = TestMaps.start_works(

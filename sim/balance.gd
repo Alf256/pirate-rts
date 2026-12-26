@@ -499,11 +499,8 @@ var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Rep�
 var royal_arsenal_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 var mint_cost: Dictionary[int, int] = {Goods.STONE: 3, Goods.GOLD: 2}  # Repère
 var wreckers_light_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
-## Phare, et feu de port, qu'un port peut avoir à partir de ce niveau.
 var lighthouse_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 4}  # Repère
-var harbour_light_cost: Dictionary[int, int] = {Goods.STONE: 2, Goods.WOOD: 1}  # Repère
-var harbour_light_level: int = 3
-## Huile qu'un port pirate garde pour eux.
+## Huile qu'un port pirate garde pour son phare.
 var light_oil_kept: int = 3
 var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}

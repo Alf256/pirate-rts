@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Phare et feu de port : leur vue, et l'huile qu'ils brûlent. Le joueur 1 est français, le
+## Phare : sa vue, son interrupteur et l'huile qu'il brûle. Le joueur 1 est français, le
 ## 2 pirate. Leurs ports sont trop loin pour se voir.
 
 const FRENCH_ID: int = 1
@@ -71,7 +71,6 @@ func test_without_oil_it_goes_out_and_the_player_is_told_once() -> void:
 	_simulation.advance(3.0)
 	var told: Array[MatchEvent] = _events(FRENCH_ID)
 	assert_int(told.size()).is_equal(1)
-	assert_dict(told[0].data).is_equal({"lighthouse": true, "harbour_light": false})
 	assert_array(_events(PIRATE_ID)).is_empty()
 	_go_to(0.0)
 	assert_bool(_sees(FRENCH_ID, PLACE + Vector2(0, 399))).is_true()
@@ -86,48 +85,78 @@ func test_oil_brought_at_night_lights_it_again() -> void:
 	assert_bool(_sees(FRENCH_ID, PLACE + Vector2(0, 399))).is_true()
 
 
-func test_the_harbour_light_is_an_upgrade_of_a_grown_port() -> void:
-	var port: Port = _port(FRENCH_ID)
-	port.level = 2
-	assert_str(_build_harbour_light(FRENCH_ID)).contains("niveau 3")
-	port.level = 3
-	assert_str(_build_harbour_light(FRENCH_ID)).is_empty()
-	assert_int(port.stock_of(Goods.STONE)).is_equal(PLENTY - 2)
-	assert_int(port.stock_of(Goods.WOOD)).is_equal(PLENTY - 1)
-	TestMaps.finish_works(_simulation)
-	assert_bool(port.has_harbour_light).is_true()
-	assert_array(port.buildings).is_empty()
-	assert_int(port.level).is_equal(3)
-	assert_str(_build_harbour_light(FRENCH_ID)).contains("déjà")
-
-
-func test_a_harbour_light_keeps_the_day_sight_of_its_port() -> void:
-	var port: Port = _port(FRENCH_ID)
-	var edge := Vector2(_balance.port_vision - 1.0, 0)
-	port.has_harbour_light = true
-	port.stockpile[Goods.WHALE_OIL] = 1
-	_go_to(_midnight())
-	assert_int(port.stock_of(Goods.WHALE_OIL)).is_equal(0)
-	assert_bool(_sees(FRENCH_ID, edge)).is_true()
-	_go_to(0.0)
-	_go_to(_midnight())
-	assert_bool(_sees(FRENCH_ID, edge)).is_false()
-	assert_bool(_sees(FRENCH_ID, edge * 0.5)).is_true()
-	assert_dict(_events(FRENCH_ID)[0].data).is_equal({"lighthouse": false, "harbour_light": true})
-
-
-func test_each_light_works_without_the_other() -> void:
+func test_its_owner_turns_it_off_and_on() -> void:
 	var port: Port = _lighthouse(FRENCH_ID)
-	port.has_harbour_light = true
-	port.stockpile[Goods.WHALE_OIL] = 1
-	_go_to(_midnight())
-	assert_bool(port.is_light_out).is_false()
-	assert_bool(port.is_harbour_light_out).is_true()
-	_go_to(0.0)
+	var far: Vector2 = PLACE + Vector2(0, 399)
+	assert_bool(_sees(FRENCH_ID, far)).is_true()
+	assert_str(_simulation.submit(PIRATE_ID, LightSystem.turn_off_order(port.id))).contains(
+		"pas à vous"
+	)
+	assert_str(_simulation.submit(
+		PIRATE_ID, LightSystem.turn_off_order(_port(PIRATE_ID).id)
+	)).contains("pas de phare")
+	_turn(FRENCH_ID, false)
+	assert_bool(_sees(FRENCH_ID, far)).is_false()
+	_turn(FRENCH_ID, true)
+	assert_bool(_sees(FRENCH_ID, far)).is_true()
+
+
+func test_turned_off_at_dusk_it_burns_nothing() -> void:
+	var port: Port = _lighthouse(FRENCH_ID)
 	port.stockpile[Goods.WHALE_OIL] = 2
+	_turn(FRENCH_ID, false)
+	_go_to(_dusk())
 	_go_to(_midnight())
-	assert_int(port.stock_of(Goods.WHALE_OIL)).is_equal(0)
-	assert_bool(port.is_harbour_light_out).is_false()
+	assert_int(port.stock_of(Goods.WHALE_OIL)).is_equal(2)
+	assert_bool(_sees(FRENCH_ID, PLACE + Vector2(0, 100))).is_false()
+	assert_array(Array(Lighthouse.shining(port))).is_empty()
+	assert_array(_events(FRENCH_ID)).is_empty()
+
+
+func test_lit_again_twice_the_same_night_it_burns_one_oil() -> void:
+	var port: Port = _lighthouse(FRENCH_ID)
+	port.stockpile[Goods.WHALE_OIL] = 3
+	_turn(FRENCH_ID, false)
+	_go_to(_midnight())
+	for _time: int in 2:
+		_turn(FRENCH_ID, true)
+		assert_int(port.stock_of(Goods.WHALE_OIL)).is_equal(2)
+		assert_bool(_sees(FRENCH_ID, PLACE + Vector2(0, 399))).is_true()
+		_turn(FRENCH_ID, false)
+	_turn(FRENCH_ID, true)
+	_go_to(0.0)
+	_go_to(_midnight())
+	assert_int(port.stock_of(Goods.WHALE_OIL)).is_equal(1)
+
+
+func test_without_oil_turning_it_on_tells_its_owner() -> void:
+	_lighthouse(FRENCH_ID)
+	_turn(FRENCH_ID, false)
+	_go_to(_midnight())
+	assert_array(_events(FRENCH_ID)).is_empty()
+	_turn(FRENCH_ID, true)
+	assert_int(_events(FRENCH_ID).size()).is_equal(1)
+
+
+func test_a_new_lighthouse_is_lit() -> void:
+	var port: Port = _lighthouse(FRENCH_ID)
+	_turn(FRENCH_ID, false)
+	port.remove_building(0)
+	_simulation.advance(0.1)
+	_lighthouse(FRENCH_ID)
+	_simulation.advance(0.1)
+	assert_bool(_sees(FRENCH_ID, PLACE + Vector2(0, 399))).is_true()
+
+
+func test_only_its_owner_knows_it_was_turned_off() -> void:
+	var port: Port = _lighthouse(FRENCH_ID)
+	_turn(FRENCH_ID, false)
+	for player_id: int in [FRENCH_ID, PIRATE_ID]:
+		var seen: Port = PlayerView.from_dict(
+			_simulation.view_for(player_id).to_dict()
+		).ports[port.id]
+		assert_bool(seen.is_light_out).is_true()
+		assert_bool(seen.is_light_turned_off).is_equal(player_id == FRENCH_ID)
 
 
 func test_a_pirate_port_with_a_light_keeps_three_oils() -> void:
@@ -135,7 +164,7 @@ func test_a_pirate_port_with_a_light_keeps_three_oils() -> void:
 	_unload(PIRATE_ID, 2)
 	assert_int(port.stock_of(Goods.WHALE_OIL)).is_equal(0)
 	assert_int(_state.players[PIRATE_ID].score).is_equal(2 * _balance.smuggled_oil_points)
-	port.has_harbour_light = true
+	port.add_building(Building.WRECKERS_LIGHT, port.position + PLACE)
 	_unload(PIRATE_ID, 4)
 	assert_int(port.stock_of(Goods.WHALE_OIL)).is_equal(3)
 	assert_int(_state.players[PIRATE_ID].score).is_equal(3 * _balance.smuggled_oil_points)
@@ -154,7 +183,6 @@ func test_a_lost_lighthouse_stops_lighting_at_once() -> void:
 
 func test_everyone_knows_which_lights_shine() -> void:
 	var port: Port = _lighthouse(FRENCH_ID)
-	port.has_harbour_light = true
 	port.stockpile[Goods.WHALE_OIL] = 1
 	_go_to(_midnight())
 	var seen: Port = PlayerView.from_dict(
@@ -180,8 +208,12 @@ func _build(player_id: int, building: int, place: Vector2) -> String:
 	))
 
 
-func _build_harbour_light(player_id: int) -> String:
-	return _simulation.submit(player_id, LightSystem.harbour_light_order(_port(player_id).id))
+func _turn(player_id: int, is_on: bool) -> void:
+	var port_id: int = _port(player_id).id
+	assert_str(_simulation.submit(player_id, (
+		LightSystem.turn_on_order(port_id) if is_on else LightSystem.turn_off_order(port_id)
+	))).is_empty()
+	_simulation.advance(0.1)
 
 
 func _unload(player_id: int, count: int) -> void:

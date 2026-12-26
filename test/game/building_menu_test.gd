@@ -147,6 +147,24 @@ func test_a_workshop_stops_and_starts_from_its_menu() -> void:
 	)
 
 
+func test_a_lighthouse_is_turned_off_then_on_from_its_menu() -> void:
+	_port.add_building(Building.LIGHTHOUSE, DISTILLERY_PLACE)
+	_show()
+	_click(DISTILLERY_PLACE)
+	var button: ActionButton = _menu.button_for(BuildingActions.SWITCH_LIGHT)
+	assert_str(button.tooltip_text).contains("Éteint, il")
+	button.pressed.emit()
+	_port.is_light_turned_off = true
+	_port.is_light_out = true
+	_show()
+	button = _menu.button_for(BuildingActions.SWITCH_LIGHT)
+	assert_str(button.tooltip_text).contains("Allumé, il")
+	button.pressed.emit()
+	assert_array(_client.orders.map(func(order: Order) -> StringName: return order.type)).is_equal(
+		[LightSystem.TURN_OFF, LightSystem.TURN_ON]
+	)
+
+
 func test_a_site_shows_its_progress_then_becomes_the_building() -> void:
 	var site: Worksite = TestMaps.start_works(
 		_state, _port, Worksite.Kind.BUILDING, DISTILLERY_PLACE, Building.DISTILLERY

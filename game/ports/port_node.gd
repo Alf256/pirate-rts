@@ -15,9 +15,6 @@ const LEFT_EDGE: String = "edge_left"
 const RIGHT_EDGE: String = "edge_right"
 ## Logis du scieur, ajouté au modèle de la scierie.
 const SAWYER: String = "Sawyer"
-## Feu de port : son modèle, et sa place au bout du quai dans le repère du port.
-const HARBOUR_LIGHT: PackedScene = preload("res://assets/models/harbour_light.glb")
-const QUAY_END: Vector3 = Vector3(7.35, 0.0, -0.35)
 const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
@@ -46,8 +43,6 @@ var _slip: ShipSlip
 var _slip_town: PackedVector2Array = []
 ## Feu de son phare, ou null.
 var _beacon: Beacon
-## Lanterne du bout du quai, ou null.
-var _harbour_light: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
 var _traveller: Traveller
 
@@ -164,23 +159,10 @@ func show_grand_fort() -> void:
 	fort.add_child(batteries)
 
 
-## Un phare sans huile n'a plus ni flammes ni éclat.
+## Un phare éteint n'a plus ni flammes ni éclat.
 func show_light_out(is_out: bool) -> void:
 	if _beacon != null:
 		_beacon.show_out(is_out)
-
-
-## Le feu de port se dresse au bout du quai, et s'éteint comme un phare.
-func show_harbour_light(is_built: bool, is_out: bool) -> void:
-	if not is_built:
-		return
-	if _harbour_light == null:
-		var post: Node3D = FactionModels.create(HARBOUR_LIGHT)
-		post.name = "HarbourLight"
-		post.position = QUAY_END
-		_body.add_child(post)
-		_harbour_light = Beacon.light_quay(post, ModelScale.PORT)
-	_harbour_light.show_out(is_out)
 
 
 ## Un atelier que le joueur a arrêté n'a plus d'ouvriers.

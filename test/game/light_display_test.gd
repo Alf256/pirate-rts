@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Lueur des phares, menu du feu de port et brouillard.
+## Lueur des phares, la nuit et sans huile.
 
 var _state: Match
 var _port: Port
@@ -25,21 +25,6 @@ func test_an_enemy_sees_the_glow_only_at_night_and_only_if_it_burns() -> void:
 	display.show_view(PlayerView.capture(_state, 2))
 	await await_idle_frame()
 	assert_int(display.get_child_count()).is_equal(0)
-
-
-func test_the_menu_offers_the_harbour_light_to_a_grown_port() -> void:
-	var actions: PortActions = auto_free(
-		(load("res://game/ports/port_actions.tscn") as PackedScene).instantiate()
-	)
-	add_child(actions)
-	actions.show_view(PlayerView.capture(_state, 1))
-	actions.show_selected(_port.id)
-	assert_str(actions.button_for(PortActions.HARBOUR_LIGHT).tooltip_text).contains("niveau 3")
-	_port.level = 3
-	actions.show_view(PlayerView.capture(_state, 1))
-	assert_str(actions.button_for(PortActions.HARBOUR_LIGHT).tooltip_text).contains(
-		"aussi loin que le jour"
-	).contains("Prix")
 
 
 func test_a_captured_port_offers_no_second_lighthouse() -> void:
@@ -88,17 +73,6 @@ func test_the_wreckers_light_has_no_beam() -> void:
 	var node: PortNode = _node_of(Faction.PIRATE)
 	node.add_building(Building.WRECKERS_LIGHT, Vector2(20, 5), 0.0)
 	assert_array(node.find_children("Beam", "", true, false)).is_empty()
-
-
-func test_the_harbour_light_stands_at_the_end_of_the_quay() -> void:
-	var node: PortNode = _node_of(Faction.SPANISH)
-	node.show_harbour_light(false, false)
-	assert_array(node.find_children("HarbourLight", "", true, false)).is_empty()
-	node.show_harbour_light(true, false)
-	node.show_harbour_light(true, true)
-	var posts: Array[Node] = node.find_children("HarbourLight", "", true, false)
-	assert_int(posts.size()).is_equal(1)
-	assert_bool((posts[0].find_children("Flames", "", true, false)[0] as Node3D).visible).is_false()
 
 
 func _node_of(faction: int) -> PortNode:

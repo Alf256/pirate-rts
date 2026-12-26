@@ -48,8 +48,6 @@ static func title(site: Worksite, port: Port) -> String:
 			return Building.NAMES[site.building]
 		Worksite.Kind.EXPLOITATION:
 			return Deposit.EXPLOITATIONS[site.goods]
-		Worksite.Kind.HARBOUR_LIGHT:
-			return "Feu de port"
 		Worksite.Kind.REPAIR:
 			return "Réparation" if index < 0 else "%s à réparer" % Building.NAMES[port.buildings[index]]
 	if site.goods != Goods.NONE:

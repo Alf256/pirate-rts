@@ -1,9 +1,10 @@
 class_name BuildingMenu
 extends Control
 ## Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier du joueur, ouvert
-## par un clic dessus : l'améliorer, le réparer, arrêter ou relancer un atelier. Au centre, son
-## nom, son niveau, son effet et ses travaux. Il suit l'ouvrage quand la carte bouge, sans
-## jamais sortir de l'écran. Un Fort et une taverne ont le leur (`BarracksMenu`).
+## par un clic dessus : l'améliorer, le réparer, arrêter ou relancer un atelier, allumer ou
+## éteindre un phare. Au centre, son nom, son niveau, son effet et ses travaux. Il suit
+## l'ouvrage quand la carte bouge, sans jamais sortir de l'écran. Un Fort et une taverne ont
+## le leur (`BarracksMenu`).
 
 signal selected(port_id: int)
 signal order_given(order: Order)
@@ -280,6 +281,8 @@ func _show_building(port: Port, index: int) -> void:
 		actions.append(BuildingActions.repair(_view, port, index))
 	if Building.PRODUCTS.has(building):
 		actions.append(BuildingActions.switch(port, Building.PRODUCTS[building]))
+	if Building.is_lighthouse(building):
+		actions.append(BuildingActions.switch_light(_view, port))
 	_actions.show_actions(actions)
 
 

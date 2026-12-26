@@ -50,7 +50,6 @@ func show_view(view: PlayerView) -> void:
 		_nodes[port.id].show_level(port.level)
 		_show_buildings(port, view.worksites_of(port.id), balance)
 		_nodes[port.id].show_light_out(port.is_light_out)
-		_nodes[port.id].show_harbour_light(port.has_harbour_light, port.is_harbour_light_out)
 		_nodes[port.id].show_capture(port.capturer_id, port.capture_time_left)
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_stockpile(port)
