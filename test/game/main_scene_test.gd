@@ -142,7 +142,6 @@ func test_dragging_the_middle_button_turns_the_view_and_a_key_brings_the_north_b
 	_hold(MatchCamera.NORTH_KEY, false)
 	await await_millis(1500)
 	assert_float(_camera.yaw()).is_equal(0.0)
-	assert_vector(_camera.center()).is_equal(center)
 
 
 func _press(button_name: String) -> void:

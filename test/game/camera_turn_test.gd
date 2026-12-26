@@ -16,10 +16,6 @@ func before_test() -> void:
 	_camera.look_at_map(PLACE)
 
 
-func after_test() -> void:
-	_camera.get_parent().remove_child(_camera)
-
-
 func test_the_screen_plane_matches_what_is_shown() -> void:
 	var pixels: float = _camera.get_viewport().get_visible_rect().size.y / _camera.size
 	var middle: Vector2 = _camera.unproject_position(MapSpace.to_scene(PLACE))
