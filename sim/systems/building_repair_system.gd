@@ -1,10 +1,10 @@
 class_name BuildingRepairSystem
 extends GameSystem
 ## Un bâtiment abîmé par des soldats perd de la solidité, puis disparaît avec son
-## effet : sa place redevient libre. Une unité de colons du port le répare contre des
-## ressources, payées au départ.
+## effet : sa place redevient libre. Son port le répare contre des ressources, payées au
+## départ et portées par ses charrettes.
 
-## La cible est l'unité de colons, le point est la place du bâtiment.
+## La cible est le port, le point est la place du bâtiment.
 const REPAIR: StringName = &"repair_building"
 ## Un bâtiment vient de s'écrouler.
 const DESTROYED: StringName = &"building_destroyed"
@@ -13,8 +13,8 @@ const DESTROYED: StringName = &"building_destroyed"
 const MARGIN: float = 0.001
 
 
-static func repair_order(settlers_id: int, place: Vector2) -> Order:
-	return Order.create(REPAIR, [], place, settlers_id)
+static func repair_order(port_id: int, place: Vector2) -> Order:
+	return Order.create(REPAIR, [], place, port_id)
 
 
 ## Abîme le bâtiment posé à cette place, s'il est encore debout.
@@ -30,9 +30,7 @@ static func damage(state: Match, port: Port, place: Vector2, amount: float) -> v
 		"building": port.buildings[index], "owner_id": port.owner_id, "position": place,
 	}), FogOfWar.witnesses(state, [place], [port.owner_id]))
 	port.remove_building(index)
-	for unit: Settlers in state.settlers_of(port):
-		if unit.is_working_on(place):
-			unit.stop_working()
+	WorksiteSystem.abandon(state, port, place)
 
 
 func order_types() -> Array[StringName]:
@@ -40,49 +38,40 @@ func order_types() -> Array[StringName]:
 
 
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
-	var settlers: Settlers = state.settlers.get(order.target_id)
-	if settlers == null or settlers.owner_id != player_id:
-		return "Ces colons ne sont pas à vous"
-	if settlers.is_building():
-		return "Ces colons travaillent déjà"
-	var port: Port = state.ports[settlers.port_id]
+	var port: Port = state.ports.get(order.target_id)
+	if port == null or port.owner_id != player_id:
+		return "Ce port n'est pas à vous"
 	var index: int = port.building_at(order.target)
 	if index < 0:
 		return "Il n'y a pas de bâtiment de ce port ici"
 	if port.building_damage[index] <= MARGIN:
 		return "Bâtiment intact"
-	if UpgradeSystem.is_under_way(state.settlers_of(port), order.target):
-		return "Des colons y travaillent déjà"
+	if WorksiteSystem.is_under_way(state.worksites_of(port), order.target):
+		return "Des travaux y sont déjà en cours"
 	return Cost.refusal(
 		state.balance, state.ports_of(player_id),
 		state.balance.building_repair_price(port.building_damage[index])
 	)
 
 
-func apply_order(state: Match, player_id: int, order: Order) -> void:
-	var settlers: Settlers = state.settlers[order.target_id]
-	var port: Port = state.ports[settlers.port_id]
+func apply_order(state: Match, _player_id: int, order: Order) -> void:
+	var port: Port = state.ports[order.target_id]
 	var lost: float = port.building_damage[port.building_at(order.target)]
-	Cost.pay(
-		state.balance, state.ports_of(player_id, port.id), state.balance.building_repair_price(lost)
-	)
-	settlers.is_repairing = true
-	settlers.building_place = order.target
-	settlers.building_time_left = lost / state.balance.building_repair_per_second
-	settlers.turn_back()
+	WorksiteSystem.start(state, port, Worksite.create(
+		Worksite.Kind.REPAIR, order.target, lost / state.balance.building_repair_per_second
+	), state.balance.building_repair_price(lost))
 
 
-func tick(state: Match, delta: float) -> void:
-	for settlers: Settlers in state.settlers.values():
-		if not settlers.is_repairing or settlers.is_away():
+## La solidité revient à mesure que les ouvriers avancent.
+func tick(state: Match, _delta: float) -> void:
+	for site: Worksite in state.worksites.values():
+		if site.kind != Worksite.Kind.REPAIR:
 			continue
-		var before: float = settlers.building_time_left
-		var is_done: bool = BuildingSystem.work(state, settlers, delta)
-		var port: Port = state.ports[settlers.port_id]
-		var index: int = port.building_at(settlers.building_place)
-		var left: float = port.building_damage[index] - (
-			(before - settlers.building_time_left) * state.balance.building_repair_per_second
+		var damage_left: PackedFloat32Array = state.ports[site.port_id].building_damage
+		var index: int = state.ports[site.port_id].building_at(site.place)
+		var left: float = damage_left[index] - (
+			(site.work_done - site.repaired) * state.balance.building_repair_per_second
 		)
-		port.building_damage[index] = left if left > MARGIN else 0.0
-		if is_done or left <= MARGIN:
-			settlers.stop_working()
+		site.repaired = site.work_done
+		state.ports[site.port_id].building_damage[index] = left if left > MARGIN else 0.0
+	WorksiteSystem.finish(state, Worksite.Kind.REPAIR)
