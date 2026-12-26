@@ -141,35 +141,60 @@ def unwrapped(part):
     return original
 
 
+def shows_its_color(material, uv):
+    """La matière n'émet plus que sa couleur, lue avec les UV `uv`."""
+    tree = material.node_tree
+    pictures = [
+        n for n in tree.nodes
+        if n.type == 'TEX_IMAGE' and n.image and n.image.colorspace_settings.name == 'sRGB'
+    ]
+    plain = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    link = next(iter(plain.inputs['Base Color'].links), None)
+    mixed_color = link and link.from_socket
+    # L'image qui donne la couleur, et non celle de l'éclat ou du relief.
+    while link and link.from_node.type != 'TEX_IMAGE' and any(entry.links for entry in link.from_node.inputs):
+        link = next(entry.links[0] for entry in link.from_node.inputs if entry.links)
+    if link and link.from_node.type == 'TEX_IMAGE':
+        pictures = [link.from_node]
+    emission = tree.nodes.new('ShaderNodeEmission')
+    if pictures:
+        place = tree.nodes.new('ShaderNodeUVMap')
+        place.uv_map = uv
+        tree.links.new(place.outputs[0], pictures[0].inputs[0])
+        tree.links.new(pictures[0].outputs[0], emission.inputs[0])
+    elif mixed_color:
+        tree.links.new(mixed_color, emission.inputs[0])
+    else:
+        emission.inputs[0].default_value = plain.inputs['Base Color'].default_value
+    output = next(n for n in tree.nodes if n.type == 'OUTPUT_MATERIAL')
+    tree.links.new(emission.outputs[0], output.inputs[0])
+
+
+def encoded(pixels):
+    """De la lumière aux couleurs d'une image."""
+    return np.where(pixels <= 0.0031308, pixels * 12.92, 1.055 * np.maximum(pixels, 1e-6) ** (1 / 2.4) - 0.055)
+
+
 def baked(part, original, kind, size, samples=1):
     """Image de la couleur, de l'ombre des creux, de la place ou de l'orientation."""
     image = bpy.data.images.new(kind, size, size, float_buffer=True)
     image.colorspace_settings.name = 'Non-Color'
     for slot in part.material_slots:
         tree = slot.material.node_tree
-        pictures = [
-            n for n in tree.nodes
-            if n.type == 'TEX_IMAGE' and n.image and n.image.colorspace_settings.name == 'sRGB'
-        ]
-        emission = tree.nodes.new('ShaderNodeEmission')
-        if kind == 'color' and pictures:
-            place = tree.nodes.new('ShaderNodeUVMap')
-            place.uv_map = original
-            tree.links.new(place.outputs[0], pictures[0].inputs[0])
-            tree.links.new(pictures[0].outputs[0], emission.inputs[0])
-        elif kind == 'color':
-            plain = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
-            emission.inputs[0].default_value = plain.inputs['Base Color'].default_value
-        elif kind == 'shade':
-            shade = tree.nodes.new('ShaderNodeAmbientOcclusion')
-            shade.inputs['Distance'].default_value = 0.35
-            shade.samples = 8
-            tree.links.new(shade.outputs['AO'], emission.inputs[0])
+        if kind == 'color':
+            shows_its_color(slot.material, original)
         else:
-            geometry = tree.nodes.new('ShaderNodeNewGeometry')
-            tree.links.new(geometry.outputs['Position' if kind == 'place' else 'Normal'], emission.inputs[0])
-        output = next(n for n in tree.nodes if n.type == 'OUTPUT_MATERIAL')
-        tree.links.new(emission.outputs[0], output.inputs[0])
+            emission = tree.nodes.new('ShaderNodeEmission')
+            if kind == 'shade':
+                shade = tree.nodes.new('ShaderNodeAmbientOcclusion')
+                shade.inputs['Distance'].default_value = 0.35
+                shade.samples = 8
+                tree.links.new(shade.outputs['AO'], emission.inputs[0])
+            else:
+                geometry = tree.nodes.new('ShaderNodeNewGeometry')
+                tree.links.new(geometry.outputs['Position' if kind == 'place' else 'Normal'], emission.inputs[0])
+            output = next(n for n in tree.nodes if n.type == 'OUTPUT_MATERIAL')
+            tree.links.new(emission.outputs[0], output.inputs[0])
         target = tree.nodes.new('ShaderNodeTexImage')
         target.image = image
         tree.nodes.active = target
@@ -177,7 +202,7 @@ def baked(part, original, kind, size, samples=1):
     select(part)
     bpy.ops.object.bake(type='EMIT', margin=6)
     pixels = np.array(image.pixels[:], dtype='float32').reshape(size, size, 4)[..., :3]
-    return np.where(pixels <= 0.0031308, pixels * 12.92, 1.055 * np.maximum(pixels, 1e-6) ** (1 / 2.4) - 0.055) if kind == 'color' else pixels
+    return encoded(pixels) if kind == 'color' else pixels
 
 
 def layers_of(part, size=SIZE):

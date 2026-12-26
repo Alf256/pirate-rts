@@ -308,10 +308,15 @@ const MATERIALS: Dictionary[String, Material] = {
 	"goods": preload("res://assets/models/goods.tres"),
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
-	"people": preload("res://assets/models/people.tres"),
-	"sailors": preload("res://assets/models/sailors.tres"),
-	"soldiers": preload("res://assets/models/soldiers.tres"),
 }
+## Personnages, tous modèles libres : chaque fichier a son image peinte, et son genre un shader
+## qui fait bouger les membres.
+const PEOPLE: Dictionary[String, Shader] = {
+	"people": preload("res://assets/models/people.gdshader"),
+	"sailors": preload("res://assets/models/sailors.gdshader"),
+	"soldiers": preload("res://assets/models/soldiers.gdshader"),
+}
+const PAINT: StringName = &"paint"
 
 
 ## `copy` : 0 pour le premier exemplaire dans ce port.
@@ -331,6 +336,20 @@ static func soldiers_scene(faction: int, weapon: int) -> PackedScene:
 	return SPECIALISTS.get(weapon, SOLDIERS[faction])
 
 
+## `null` : le modèle garde son propre matériau.
+static func material_of(mesh: Mesh) -> Material:
+	var own: Material = mesh.surface_get_material(0)
+	if not PEOPLE.has(own.resource_name):
+		return MATERIALS.get(own.resource_name)
+	# Rangé avec le modèle : toutes les troupes d'un camp partagent le même matériau.
+	if not own.has_meta(PAINT):
+		var painted := ShaderMaterial.new()
+		painted.shader = PEOPLE[own.resource_name]
+		painted.set_shader_parameter(PAINT, (own as BaseMaterial3D).albedo_texture)
+		own.set_meta(PAINT, painted)
+	return own.get_meta(PAINT)
+
+
 static func create(scene: PackedScene) -> Node3D:
 	var model: Node3D = scene.instantiate()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -339,5 +358,5 @@ static func create(scene: PackedScene) -> Node3D:
 			model.set_meta(DECK, part.mesh)
 			part.free()
 			continue
-		part.material_override = MATERIALS.get(part.mesh.surface_get_material(0).resource_name)
+		part.material_override = material_of(part.mesh)
 	return model
