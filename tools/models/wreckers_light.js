@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { sawhorse } from './benches.js';
 import { doorAt } from './houses.js';
-import { GROUND } from './ports.js';
+import { GROUND } from './courts.js';
 import { barrel, coil, crate, flagpole, lantern, rocks } from './props.js';
 import { lump, random } from './shared.js';
 import { netHeap } from './yards.js';

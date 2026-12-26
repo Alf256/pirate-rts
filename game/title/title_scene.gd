@@ -107,18 +107,22 @@ func _found_town(map: SeaMap) -> void:
 	port.show_level(3)
 	var balance := Balance.new()
 	var taken: PackedVector2Array = []
+	var houses: PackedInt32Array = []
 	var felled: Dictionary[int, bool] = {}
 	for tree: int in map.forest().near(place, balance.building_range):
 		felled[tree] = true
 	for building: int in HOUSES:
 		for spot: Vector2 in _spots_around(place, balance.building_range):
 			if BuildingGround.rejection_for(balance, map, felled, place, taken, building, spot).is_empty():
-				# On les voit du large : leur façade regarde l'eau.
-				var shore: Vector2 = spot if building == Building.SHIPYARD else place
-				port.add_building(building, spot, MapSpace.to_yaw(map.seaward(shore).angle()))
+				houses.append(building)
 				taken.append(spot)
 				break
-	for spot: Vector2 in taken:
+	_map_display.level_town(0, taken)
+	for index: int in taken.size():
+		var spot: Vector2 = taken[index]
+		# On les voit du large : leur façade regarde l'eau.
+		var shore: Vector2 = spot if houses[index] == Building.SHIPYARD else place
+		port.add_building(houses[index], spot, MapSpace.to_yaw(map.seaward(shore).angle()))
 		_map_display.build_on(spot, balance.building_radius)
 
 

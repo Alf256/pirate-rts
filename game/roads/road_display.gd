@@ -33,6 +33,25 @@ func show_view(view: PlayerView) -> void:
 		_show_porters(porters, view.players[porters.owner_id].faction)
 
 
+## Le sol vient de changer ici : les routes qui y passent seront refaites à la prochaine vue.
+func forget_around(center: Vector2, radius: float) -> void:
+	for port_id: int in _roads:
+		for road: PackedVector2Array in _roads[port_id]:
+			if _passes_by(road, center, radius):
+				_pavers.erase(port_id)
+				break
+
+
+static func _passes_by(road: PackedVector2Array, center: Vector2, radius: float) -> bool:
+	for index: int in range(1, road.size()):
+		var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(
+			center, road[index - 1], road[index]
+		)
+		if nearest.distance_to(center) < radius:
+			return true
+	return false
+
+
 func _lay(port: Port, view: PlayerView) -> void:
 	if _surfaces.has(port.id):
 		_surfaces[port.id].queue_free()

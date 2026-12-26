@@ -71,33 +71,41 @@ function archOver(b, tile, x, y, radius, fill) {
   }
 }
 
-export function doorAt(b, style, x, { w = 0.54, h = 1, hasLantern = true, isArched = false } = {}) {
-  b.picture('door', style.faction, w, h, x, h / 2 + 0.06, 0.025);
-  for (const side of [-1, 1]) b.box(style.door, [0.1, h + 0.06, 0.11], x + side * (w / 2 + 0.03), h / 2 + 0.05, 0.03);
-  if (isArched) archOver(b, style.door, x, h + 0.06, w / 2, 'darkPlanks');
-  else b.box(style.door, [w + 0.28, 0.12, 0.13], x, h + 0.12, 0.04);
-  b.box(style.ground === 'greyPlanks' ? 'planks' : 'paleStone', [w + 0.36, 0.1, 0.36], x, 0.03, 0.18);
+export function doorAt(b, style, x, { w = 0.68, h = 1.08, hasLantern = true, isArched = false } = {}) {
+  b.picture('door', style.faction, w, h, x, h / 2 + 0.04, 0.025);
+  for (const side of [-1, 1]) b.box(style.door, [0.13, h + 0.06, 0.16], x + side * (w / 2 + 0.05), h / 2 + 0.03, 0.05);
+  if (isArched) archOver(b, style.door, x, h + 0.04, w / 2, 'darkPlanks');
+  else b.box(style.door, [w + 0.36, 0.13, 0.19], x, h + 0.1, 0.06);
+  doorstep(b, style, x, w);
   if (hasLantern) {
     b.box('iron', [0.03, 0.03, 0.18], x + w / 2 + 0.2, h + 0.02, 0.09);
     lantern(b, x + w / 2 + 0.2, h - 0.12, 0.17);
   }
 }
 
-/** Grande porte d'entrepôt, ses deux battants ouverts. */
+/** Seuil de plain-pied : une large dalle, ou des planches chez les pirates. */
+function doorstep(b, style, x, w) {
+  b.box(style.ground === 'greyPlanks' ? 'planks' : 'paleStone', [w + 0.46, 0.07, 0.52], x, 0.015, 0.27);
+}
+
+/** Grande porte d'entrepôt, ses deux battants ouverts de chaque côté. */
 function barnDoorAt(b, style, x) {
-  const [w, h] = [0.88, 1];
-  b.box('shadow', [w, h, 0.03], x, h / 2 + 0.05, 0.02);
+  const [w, h] = [1.04, 1.1];
+  const leaf = w / 2;
+  b.box('shadow', [w, h, 0.03], x, h / 2 + 0.03, 0.02);
+  // Une lanterne allumée au fond : l'entrée se voit même à l'ombre du toit.
+  b.box('glow', [0.13, 0.17, 0.02], x, h - 0.2, 0.045);
   for (const side of [-1, 1]) {
-    b.box('darkPlanks', [0.1, h + 0.1, 0.12], x + side * (w / 2 + 0.04), h / 2 + 0.05, 0.04);
-    b.at(x + side * (w / 2 + 0.06), 0, 0.1, side * -0.5, () => {
-      b.sheet('planks', [0, 1, 2, 3].map((i) => [side * (i === 1 || i === 2 ? 1 : 0) * 0.42, 0.08 + (i > 1 ? h - 0.06 : 0), 0]), true);
-      b.box('planks', [0.42, h - 0.06, 0.04], side * 0.21, h / 2 + 0.05, -0.025);
-      for (const y of [0.2, h - 0.14]) b.box('darkPlanks', [0.42, 0.08, 0.03], side * 0.21, y, 0.01);
-      b.beam('darkPlanks', [side * 0.03, 0.24, 0.01], [side * 0.39, h - 0.18, 0.01], 0.07, 0.03);
+    b.box(style.door, [0.13, h + 0.06, 0.18], x + side * (w / 2 + 0.05), h / 2 + 0.03, 0.05);
+    b.at(x + side * (w / 2 + 0.1), 0, 0.14, side * -0.35, () => {
+      b.sheet('planks', [0, 1, 2, 3].map((i) => [side * (i === 1 || i === 2 ? 1 : 0) * leaf, 0.06 + (i > 1 ? h - 0.06 : 0), 0]), true);
+      b.box('planks', [leaf, h - 0.06, 0.04], (side * leaf) / 2, h / 2 + 0.03, -0.025);
+      for (const y of [0.18, h - 0.14]) b.box(style.door, [leaf, 0.09, 0.03], (side * leaf) / 2, y, 0.01);
+      b.beam(style.door, [side * 0.03, 0.22, 0.01], [side * (leaf - 0.03), h - 0.18, 0.01], 0.08, 0.03);
     });
   }
-  b.box('darkPlanks', [w + 0.36, 0.13, 0.15], x, h + 0.12, 0.05);
-  sacks(b, x + 0.1, 0.05, 0.22, 0.6);
+  b.box(style.door, [w + 0.4, 0.14, 0.2], x, h + 0.1, 0.06);
+  doorstep(b, style, x, w);
 }
 
 /** Milieu de chaque baie d'un mur. */
@@ -174,11 +182,11 @@ const FLOORS = {
     onWalls(b, w, d, (length, name) => bays(length).forEach((x, i, all) => {
       if (hasDoor && name === 'front' && i === all.length >> 1) {
         b.at(0, from - PLINTH, 0, 0, () => {
-          door(b, style, x, { w: 0.6, h: 1.02 });
+          door(b, style, x);
           if (door !== doorAt) return;
           // Fronton.
-          b.sheet('paleStone', [[x - 0.46, 1.23, 0.1], [x + 0.46, 1.23, 0.1], [x, 1.42, 0.1]]);
-          for (const side of [-1, 1]) b.beam('pale', [x, 1.45, 0.07], [x + side * 0.5, 1.24, 0.07], 0.16, 0.05);
+          b.sheet('paleStone', [[x - 0.54, 1.24, 0.12], [x + 0.54, 1.24, 0.12], [x, 1.46, 0.12]]);
+          for (const side of [-1, 1]) b.beam('pale', [x, 1.49, 0.09], [x + side * 0.58, 1.25, 0.09], 0.18, 0.05);
         });
       } else {
         windowAt(b, style, x, from + height * 0.52, { w: 0.32, h: 0.6 });
@@ -193,7 +201,7 @@ const FLOORS = {
     onWalls(b, w, d, (length, name) => bays(length, 1.05).forEach((x, i, all) => {
       const isMiddle = i === all.length >> 1;
       if (hasDoor && name === 'front' && isMiddle) {
-        b.at(0, from - PLINTH, 0, 0, () => door(b, style, x, { w: 0.58, h: 0.88, isArched: true }));
+        b.at(0, from - PLINTH, 0, 0, () => door(b, style, x, { w: 0.66, h: 0.9, isArched: true }));
         return;
       }
       const isBalcony = level > 0 && name === 'front' && isMiddle;

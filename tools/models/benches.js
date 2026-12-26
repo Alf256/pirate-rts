@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GROUND } from './ports.js';
+import { GROUND } from './courts.js';
 import { crate } from './props.js';
 
 /**
