@@ -76,7 +76,7 @@ static func action_for(weapon: int, taking: Array[Soldiers], view: PlayerView) -
 		WeaponSystem.equip_order(0 if taking.is_empty() else taking[0].id, weapon)
 	)
 	if _at_barracks(taking, view).is_empty():
-		action.refusal = "Approche-les d'une de tes casernes"
+		action.refusal = "Approchez-les d'une de vos casernes"
 	return action
 
 

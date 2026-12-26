@@ -7,6 +7,7 @@ signal order_given(order: Order)
 const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
 const CARDS_PER_LINE: int = 5
 const REPAIR_ICON: Texture2D = preload("res://assets/hud/ship.png")
+const WHALEBOAT_ICON: Texture2D = preload("res://assets/hud/whaleboat.svg")
 const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
 ## Écart compris.
 const CARD_WIDTH: float = 123.0
@@ -28,12 +29,14 @@ var _selected: Array[int] = []
 @onready var _module_choice: ModuleChoice = %ModuleChoice
 @onready var _class_choice: ShipClassChoice = %ShipClassChoice
 @onready var _repair: ActionButton = %Repair
+@onready var _whaleboats: ActionButton = %Whaleboats
 @onready var _cards: HFlowContainer = %Cards
 
 
 func _ready() -> void:
 	_name_editor.order_given.connect(order_given.emit)
 	_repair.chosen.connect(order_given.emit)
+	_whaleboats.chosen.connect(order_given.emit)
 	_module_choice.order_given.connect(order_given.emit)
 	_class_choice.order_given.connect(order_given.emit)
 
@@ -105,6 +108,10 @@ func _show_details(ship: Ship) -> void:
 		lines.append("Pris dans le feu des naufrageurs : %d %% plus lent" % roundi(
 			_balance.wreckers_light_slowdown * 100.0
 		))
+	_whaleboats.visible = ship.ship_class == ShipClass.WHALER
+	if _whaleboats.visible:
+		_whaleboats.show_action(_whaleboats_action(ship))
+		lines.append_array(_describe_boats(ship))
 	_hold_text.text = "  ·  ".join(lines)
 	_repair.show_action(_rebuild_action(ship) if ship.is_raft else _repair_action(ship))
 	_module_choice.show_ship(ship, _view)
@@ -116,7 +123,7 @@ func _rebuild_action(ship: Ship) -> BarAction:
 	var action := BarAction.create(
 		FlagshipSystem.REBUILD, "Reconstruire", REPAIR_ICON,
 		(
-			"Ton navire amiral revient en %d s, avec son nom et son niveau mais sans ses modules.\n"
+			"Votre navire amiral revient en %d s, avec son nom et son niveau mais sans ses modules.\n"
 			+ "Sans payer, il se reconstruit aussi près d'un port, en %d s."
 		) % [
 			roundi(_balance.flagship_rebuild_time), roundi(_balance.flagship_free_rebuild_time)
@@ -125,19 +132,59 @@ func _rebuild_action(ship: Ship) -> BarAction:
 	)
 	if ship.is_rebuild_paid:
 		action.note = "payé"
-		action.refusal = "Laisse le radeau près d'un port"
+		action.refusal = "Laissez le radeau près d'un port"
 		return action
 	action.ask_price(_balance.flagship_rebuild_cost, _view)
 	if ModuleSystem.port_near(_balance, ship, _view.own_ports()) == null:
-		action.refusal = "Amène le radeau près d'un de tes ports"
+		action.refusal = "Amenez le radeau près d'un de vos ports"
 	return action
+
+
+## La chance est celle d'un lâcher à cet instant.
+func _whaleboats_action(ship: Ship) -> BarAction:
+	var whale: Whale = _view.whales.get(ship.hunt_target_id)
+	var action := BarAction.create(
+		WhalingSystem.LAUNCH, "Baleinières", WHALEBOAT_ICON,
+		(
+			"Touche H. Elles rament vers la baleine traquée et la harponnent. La bonne distance"
+			+ " est entre %d et %d unités, entre les deux cercles : hors de là, la chance est"
+			+ " divisée par %d. Votre niveau l'augmente, celui de la baleine la réduit."
+		) % [
+			roundi(_balance.harpoon_good_min), roundi(_balance.harpoon_good_max),
+			roundi(1.0 / _balance.harpoon_bad_distance),
+		],
+		WhalingSystem.launch_order([ship.id])
+	)
+	action.refusal = WhalingSystem.launch_refusal(_balance, ship, whale)
+	if whale == null:
+		action.note = "aucune baleine"
+	elif whale.hunter_id == ship.id:
+		action.note = "en chasse"
+	elif action.refusal.is_empty():
+		action.note = "%d %%" % roundi(_balance.harpoon_chance(ship, whale) * 100.0)
+	else:
+		action.note = "attends"
+	return action
+
+
+func _describe_boats(ship: Ship) -> PackedStringArray:
+	var lines: PackedStringArray = [
+		"Baleinières %d/%d" % [ship.ready_boats(_balance), _balance.whaleboats]
+	]
+	if not ship.boats_adrift.is_empty():
+		lines.append("une repêchée dans %d s" % ceili(ship.boats_adrift.min()))
+	if ship.broken_boats > 0:
+		lines.append("%d à réparer : charge %d bois dans un port" % [
+			ship.broken_boats, ship.broken_boats * _balance.whaleboat_repair_wood
+		])
+	return lines
 
 
 ## Le prix est celui d'une remise à neuf, mais il se paie au fur et à mesure.
 func _repair_action(ship: Ship) -> BarAction:
 	var action := BarAction.create(
 		RepairSystem.REPAIR, "Réparer", REPAIR_ICON,
-		"Le navire rejoint ton port le plus proche et s'y répare. Tu paies au fur et à mesure.",
+		"Le navire rejoint votre port le plus proche et s'y répare. Vous payez au fur et à mesure.",
 		RepairSystem.repair_order([ship.id])
 	)
 	if not RepairSystem.is_damaged(_balance, ship):
@@ -145,7 +192,7 @@ func _repair_action(ship: Ship) -> BarAction:
 		action.refusal = "Rien à réparer"
 	elif ship.is_repair_ordered:
 		action.note = "en cours" if ship.is_repairing else "en route"
-		action.refusal = "Donne-lui un autre ordre pour arrêter"
+		action.refusal = "Donnez-lui un autre ordre pour arrêter"
 	else:
 		action.ask_price(_balance.repair_price(ship), _view)
 		if action.price.is_empty():
@@ -187,12 +234,12 @@ func _describe_modules(ship: Ship) -> String:
 		return "Ses modules l'attendent à son épave" if _view.wrecks.has(ship.owner_id) else "Sans modules"
 	var parts: Array = ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module])
 	if _module_choice.visible:
-		parts.append("choisis un module")
+		parts.append("choisissez un module")
 	elif parts.is_empty():
 		parts.append("Aucun module")
 	if ship.ship_class == ShipClass.SMALL:
 		var missing: int = ShipClassSystem.missing_experience(_balance, ship)
-		parts.append("choisis sa classe" if missing == 0 else "gros navire dans %d point%s d'expérience" % [
+		parts.append("choisissez sa classe" if missing == 0 else "gros navire dans %d point%s d'expérience" % [
 			missing, "s" if missing > 1 else ""
 		])
 	return "  ·  ".join(parts)

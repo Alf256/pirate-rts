@@ -1,7 +1,7 @@
 class_name AttackInput
 extends Node3D
 ## Attaques des navires sélectionnés, au clavier. E : tir large du côté du pointeur.
-## R : capacité du navire. F maintenue : charger un tir long, viser à la souris, relâcher pour tirer.
+## R : capacité du navire. H : lâcher les baleinières. F maintenue : charger un tir long, viser à la souris, relâcher pour tirer.
 
 signal order_given(order: Order)
 
@@ -9,6 +9,7 @@ signal order_given(order: Order)
 const WIDE_KEY: Key = KEY_E
 const LONG_KEY: Key = KEY_F
 const ABILITY_KEY: Key = KEY_R
+const WHALEBOATS_KEY: Key = KEY_H
 const AIM_COLOR: Color = Color(1.0, 0.86, 0.45, 0.45)
 const FULL_COLOR: Color = Color(1.0, 0.5, 0.25, 0.6)
 const RANGE_COLOR: Color = Color(1.0, 0.95, 0.8, 0.3)
@@ -115,6 +116,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			order_given.emit(WideShotSystem.wide_shot_order(ships, point as Vector2))
 	elif key.physical_keycode == ABILITY_KEY:
 		order_given.emit(AbilitySystem.use_order(ships))
+	elif key.physical_keycode == WHALEBOATS_KEY:
+		order_given.emit(WhalingSystem.launch_order(ships))
 	elif key.physical_keycode == LONG_KEY and not is_aiming():
 		order_given.emit(LongShotSystem.charge_order(ships))
 		_aiming = ships.filter(

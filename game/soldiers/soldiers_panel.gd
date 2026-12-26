@@ -110,7 +110,7 @@ static func refill_action(units: Array[Soldiers], view: PlayerView) -> BarAction
 	var action := BarAction.create(
 		LandCombatSystem.REFILL, "Renforts",
 		Portraits.SOLDIERS[view.players[view.player_id].faction],
-		"L'unité rejoint ta caserne la plus proche. Un soldat y arrive toutes les %s secondes." % (
+		"L'unité rejoint votre caserne la plus proche. Un soldat y arrive toutes les %s secondes." % (
 			String.num(delay, 1).trim_suffix(".0").replace(".", ",")
 		),
 		LandCombatSystem.refill_order(0 if units.is_empty() else units[0].id)
@@ -121,7 +121,7 @@ static func refill_action(units: Array[Soldiers], view: PlayerView) -> BarAction
 		action.refusal = "Aucun soldat ne manque"
 	elif to_refill(units, view).is_empty():
 		action.note = "en cours"
-		action.refusal = "Donne-leur un autre ordre pour arrêter"
+		action.refusal = "Donnez-leur un autre ordre pour arrêter"
 	else:
 		var missing: int = 0
 		for unit: Soldiers in lacking:

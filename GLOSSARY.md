@@ -2,6 +2,8 @@
 
 Documents en français, code en anglais. Un concept a un seul nom dans le code : celui de ce tableau. Un nouveau concept s'ajoute ici dans la même PR que son code.
 
+Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bouton reste à l'infinitif : « Bâtir ». `formal_address_test.gd` le vérifie.
+
 | Français | Code | Définition |
 | --- | --- | --- |
 | Partie | `Match` | Une session de jeu, du départ à la victoire |
@@ -84,10 +86,10 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
-| Baleine | `Whale` | Animal du large qu'un baleinier chasse (`WhalingSystem`) ; harponnée, elle fuit son chasseur (`hunter_id`) jusqu'à être prise ou lâchée. Lâchée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
+| Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
 | Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`) : ce qu'elle donne en dépend. `WhaleLook` dit ce qui les distingue à l'écran |
 | Banc | `WhalePod` | Baleines d'une même race qui vivent autour d'un même endroit. `Pod`, dans le décor, est un groupe de dauphins |
-| Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur |
+| Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur. Le joueur les lâche (`LAUNCH`) à la bonne distance ; une baleinière qui chavire est repêchée (`boats_adrift`), puis réparée avec du bois (`broken_boats`) |
 | Carcasse | `Carcass` | Baleine prise, amarrée le long du baleinier pendant qu'on la dépèce |
 | Contrebande | `OilUnloadingSystem` | Vente immédiate de l'huile de baleine déchargée dans un port pirate. Le même système met la nourriture d'un baleinier dans le stock |
 | Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |

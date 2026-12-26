@@ -26,19 +26,19 @@ func _refresh() -> void:
 	var targets: PackedStringArray = ["mer : y aller"]
 	var unloaded: PackedStringArray = _unloaded(ships)
 	if ships.all(func(id: int) -> bool: return _view.ships[id].is_raft):
-		targets.append("ton port : t'y reconstruire")
+		targets.append("votre port : s'y reconstruire")
 	elif Faction.is_merchant(_view.players[_view.player_id].faction):
 		if not unloaded.is_empty():
-			targets.append("ton port : décharger %s" % " et ".join(unloaded))
+			targets.append("votre port : décharger %s" % " et ".join(unloaded))
 		else:
-			targets.append("ton port : charger")
+			targets.append("votre port : charger")
 		targets.append("ennemi : attaquer")
 	else:
 		targets.append("ennemi : aborder, ou couler avec Ctrl")
 		if not unloaded.is_empty():
-			targets.append("ton port : %s" % " et ".join(unloaded))
+			targets.append("votre port : %s" % " et ".join(unloaded))
 	if ships.any(func(id: int) -> bool: return _view.ships[id].ship_class == ShipClass.WHALER):
-		targets.append("baleine : chasser")
+		targets.append("baleine : la traquer")
 	if ships.any(func(id: int) -> bool: return _view.ships[id].has_explorer):
 		targets.append("emplacement libre : fonder un port")
 	if ships.any(func(id: int) -> bool: return _view.soldiers_aboard(id) != null):

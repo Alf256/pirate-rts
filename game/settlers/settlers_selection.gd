@@ -159,9 +159,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return tree in _map.forest().reachable(port.position, _view.balance().harvest_range)
 		)
 	var unit: Settlers = units[0]
-	var sentence: String = "Tes colons vont %s"
+	var sentence: String = "Vos colons vont %s"
 	if unit.is_travelling() and not unit.is_outbound:
-		sentence = "Après ce trajet, tes colons iront %s"
+		sentence = "Après ce trajet, vos colons iront %s"
 	if deposit != null and OpeningSystem.is_needed(
 		_view.ports[unit.port_id], _view.settlers_of(unit.port_id), deposit.goods
 	):

@@ -37,7 +37,7 @@ theme_override_constants/separation = 22
 [node name="Totals" type="GridContainer" parent="Background/Wood/Line"]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Ressources de tous tes ports"
+tooltip_text = "Ressources de tous vos ports"
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 0
 columns = 10
