@@ -3,6 +3,7 @@
 Usage, depuis la racine du dépôt, avec les modules de `free_models.py` :
     python3 tools/models/free_soldiers.py dossier_des_modeles
     python3 tools/models/free_settlers.py dossier_des_modeles
+    python3 tools/models/free_captains.py dossier_des_modeles
 
 Repère de travail : l'avant vers +X, la gauche vers +Y, le haut vers +Z, un homme haut de 1.
 `soldiers.gdshader` plie les membres autour des mêmes articulations : garder `JOINTS` pareil.
@@ -705,6 +706,19 @@ class Dresser:
             remember(part, LIMB['head'], 1.0)
             self.parts.append(part)
 
+    def plume(self, color, high=0.985):
+        """Plume d'autruche piquée à gauche du tricorne, qui retombe vers l'arrière."""
+        part = plume(color)
+        put(part, points_of(part) + np.array([0.035, 0.068, high]))
+        remember(part, LIMB['head'], 1.0)
+        self.parts.append(part)
+
+    def cape(self, color, lining, length=0.52, is_ragged=False):
+        """Cape jetée sur les épaules, ouverte devant."""
+        for part in cape(color, lining, length, is_ragged):
+            remember(part, LIMB['body'], 1.0)
+            self.parts.append(part)
+
     def straw_hat(self, high=0.945, color=(0.86, 0.72, 0.45), band=(0.45, 0.2, 0.12)):
         self.under_hat()
         for part in straw_hat(high, color, band):
@@ -959,6 +973,48 @@ def tricorne(size, place, felt=(0.10, 0.11, 0.14), trim=(0.88, 0.85, 0.75), cock
         parts.append(plain('cockade', color, [*disc, at + out * (lift + 0.02)], [(i, (i + 1) % 9, 9) for i in range(9)]))
     for part in parts:
         put(part, points_of(part) * size / 2 + np.array(place))
+    return parts
+
+
+def plume(color):
+    """Deux lames croisées, dentelées, le long d'une courbe."""
+    count = 13
+    points, faces = [], []
+    for blade in range(2):
+        first = len(points)
+        for i in range(count):
+            share = i / (count - 1)
+            angle = 0.35 + share * 2.5
+            middle = np.array([-0.012 + 0.105 * (math.cos(angle) - 1), 0.010 + 0.03 * share, 0.085 * math.sin(angle)])
+            wide = 0.030 * math.sin(math.pi * min(1, 0.12 + share * 0.95)) * (1 if i % 2 else 0.72)
+            out = np.array([math.cos(angle), 0, math.sin(angle)]) if blade else np.array([0, 1, 0])
+            points += [middle - out * wide, middle + out * wide]
+        faces += [(first + 2 * i, first + 2 * i + 1, first + 2 * i + 3, first + 2 * i + 2) for i in range(count - 1)]
+    return plain('plume', color, points, faces)
+
+
+def cape(color, lining, length, is_ragged):
+    """L'étoffe et sa doublure, un peu en dessous. De l'épaule droite à la gauche, par le dos."""
+    around, rows, top = 26, 9, 0.812
+    parts = []
+    for name, paint, inside in (('cape', color, 0.0), ('lining', lining, 0.006)):
+        points = []
+        for j in range(rows + 1):
+            down = j / rows
+            for i in range(around + 1):
+                turn = i / around * 2 - 1
+                angle = math.pi + turn * math.radians(104 - 22 * down)
+                fold = 0.013 * down * math.cos(turn * 15)
+                deep, wide = 0.082 + 0.105 * down + fold - inside, 0.136 + 0.062 * down ** 0.8 + fold - inside
+                # Le col tombe des épaules, puis l'étoffe pend.
+                slope = 0.045 * abs(math.sin(angle)) ** 2 * (1 - down)
+                hem = 0.05 * (math.sin(i * 2.4) * math.sin(i * 1.1 + 1)) * down ** 4 if is_ragged else 0
+                points.append((deep * math.cos(angle) - 0.004, wide * math.sin(angle), top - slope - length * down + hem))
+        width = around + 1
+        faces = [
+            (j * width + i, j * width + i + 1, (j + 1) * width + i + 1, (j + 1) * width + i) for j in range(rows) for i in range(around)
+        ]
+        parts.append(plain(name, paint, points, faces))
     return parts
 
 
