@@ -21,6 +21,10 @@ const MAX_TRIES: int = 200
 const LOOK_AHEAD: float = 30.0
 ## Un banc de cachalots avance par pas de cette durée : chercher la côte coûte cher.
 const DRIFT_STEP: float = 1.0
+## Pas entre les places essayées autour d'un port, et nombre de directions.
+const NEAR_STEP: float = 20.0
+const NEAR_REACH: float = 600.0
+const NEAR_DIRECTIONS: int = 24
 
 var _last_id: int = 0
 
@@ -38,7 +42,7 @@ static func launch_order(ship_ids: Array[int]) -> Order:
 ## s'en sert aussi, avec ce qu'il voit.
 static func launch_refusal(balance: Balance, ship: Ship, whale: Whale) -> String:
 	if whale == null:
-		return "Traque d'abord une baleine : clic droit sur elle"
+		return "Traquez d'abord une baleine : clic droit sur elle"
 	if whale.hunter_id != 0:
 		return (
 			"Vos baleinières sont déjà parties" if whale.hunter_id == ship.id
@@ -136,6 +140,32 @@ func tick(state: Match, delta: float) -> void:
 		if state.whales.has(whale.id):
 			_breathe(state.balance, whale, delta)
 			_swim(state, whale, delta)
+
+
+## Les autres bancs naissent aussitôt, comme dans une partie normale.
+func setup(state: Match, config: MatchConfig) -> void:
+	if not state.balance.has_whales_near_ports:
+		return
+	for port: Vector2 in config.start_ports:
+		var place: Variant = _place_near(state, port)
+		if place != null:
+			add_pod(state, place as Vector2, _rarest_breed(state), state.balance.whale_pod_max)
+	for _index: int in state.balance.whale_pods - state.pods.size():
+		state.pods_due.append(0.0)
+
+
+## La place au large la plus proche de ce port, ou null.
+func _place_near(state: Match, port: Vector2) -> Variant:
+	for distance: float in range(NEAR_STEP, NEAR_REACH, NEAR_STEP):
+		for index: int in NEAR_DIRECTIONS:
+			var place: Vector2 = port + (
+				Vector2.from_angle(TAU * index / NEAR_DIRECTIONS) * distance
+			)
+			if _is_open_sea(state, place) and state.pods.all(func(pod: WhalePod) -> bool:
+				return pod.home.distance_to(place) >= state.balance.whale_spacing
+			):
+				return place
+	return null
 
 
 ## Pose un banc en surface.

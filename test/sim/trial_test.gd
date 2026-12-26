@@ -65,6 +65,61 @@ func test_an_ordinary_match_does_not_change() -> void:
 	assert_bool(ordinary.view_for(FRENCH_ID).is_trial).is_false()
 
 
+func test_each_player_starts_with_a_ship_of_every_class() -> void:
+	for player_id: int in [FRENCH_ID, PIRATE_ID]:
+		var view: PlayerView = _simulation.view_for(player_id)
+		var classes: Array = view.own_ships().map(func(ship: Ship) -> int: return ship.ship_class)
+		assert_array(classes).contains_exactly_in_any_order([
+			ShipClass.NONE, ShipClass.SMALL, ShipClass.FRIGATE, ShipClass.GALLEON,
+			ShipClass.SHIP_OF_THE_LINE, ShipClass.WHALER,
+		])
+		for ship: Ship in view.own_ships():
+			assert_bool(_simulation._state.navigation.is_navigable(ship.position)).is_true()
+			assert_str(_simulation.submit(player_id, MovementSystem.move_order(
+				[ship.id], ship.position + Vector2(30, 0)
+			))).is_empty()
+	_simulation.advance(5.0)
+	assert_int(_simulation.view_for(FRENCH_ID).own_ships().size()).is_equal(6)
+
+
+func test_these_ships_leave_the_usual_room_to_build() -> void:
+	var usual: Simulation = _create(Balance.new())
+	for player_id: int in [FRENCH_ID, PIRATE_ID]:
+		var view: PlayerView = _simulation.view_for(player_id)
+		var before: PlayerView = usual.view_for(player_id)
+		assert_int(view.players[player_id].max_ships - view.fleet_size()).is_equal(
+			before.players[player_id].max_ships - before.fleet_size()
+		)
+		# Ce que voit l'adversaire ne trahit rien.
+		var other: PlayerView = _simulation.view_for(3 - player_id)
+		assert_int(other.players[player_id].max_ships).is_equal(view.players[player_id].max_ships)
+	assert_int(usual.view_for(FRENCH_ID).own_ships().size()).is_equal(1)
+
+
+func test_whales_live_less_than_a_minute_from_every_starting_port() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	var simulation: Simulation = Simulation.new(MatchConfig.create(
+		[Faction.FRENCH, Faction.SPANISH, Faction.PIRATE], map.start_positions.slice(0, 3),
+		1000, map, map.start_ports.slice(0, 3)
+	), _balance)
+	var state: Match = simulation._state
+	for player_id: int in [1, 2, 3]:
+		var whaler: Ship = state.ships.values().filter(func(ship: Ship) -> bool:
+			return ship.owner_id == player_id and ship.ship_class == ShipClass.WHALER
+		)[0]
+		var shortest: float = INF
+		for pod: WhalePod in state.pods:
+			var length: float = 0.0
+			var from: Vector2 = whaler.position
+			for step: Vector2 in state.navigation.find_route(whaler.position, pod.home):
+				length += from.distance_to(step)
+				from = step
+			shortest = minf(shortest, length)
+		assert_float(shortest / _balance.ship_speed).is_less(60.0)
+	simulation.advance(0.1)
+	assert_int(state.pods.size()).is_equal(_balance.whale_pods)
+
+
 func test_players_are_told_so_that_they_see_the_right_durations() -> void:
 	var view: PlayerView = PlayerView.from_dict(_simulation.view_for(FRENCH_ID).to_dict())
 	assert_bool(view.is_trial).is_true()
