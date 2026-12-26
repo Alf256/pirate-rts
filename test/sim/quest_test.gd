@@ -49,14 +49,14 @@ func test_each_slice_brings_one_quest_of_each_origin(
 			state.add_port(player_id, Vector2(0, 1000 * player_id))
 		system.setup(state, null)
 		var counts: Dictionary[Vector3i, int] = {}
-		while state.time < balance.quest_slice * 3.0 - 1.0:
+		while state.time < balance.quest_slice * 3.0:
 			state.time += 0.5
 			system.tick(state, 0.5)
 			for player: Player in state.players.values():
 				for quest: Quest in player.quests:
 					assert_float(state.time).is_greater_equal(balance.quest_earliest)
 					var origin: int = balance.quest_kind(quest.kind_id).origin
-					var key := Vector3i(player.id, origin, floori(state.time / balance.quest_slice))
+					var key := Vector3i(player.id, origin, floori((state.time - 0.5) / balance.quest_slice))
 					counts[key] = counts.get(key, 0) + 1
 					moments.append(state.time)
 				player.quests.clear()
@@ -66,6 +66,21 @@ func test_each_slice_brings_one_quest_of_each_origin(
 	for moment: float in moments:
 		different[moment] = true
 	assert_int(different.size()).is_greater(moments.size() / 2)
+
+
+func test_a_quest_due_at_the_very_end_of_a_slice_does_not_skip_the_next_one() -> void:
+	var balance := Balance.new()
+	var state := Match.new(balance, 100000, SeaMap.open_sea())
+	var player: Player = state.add_player(1, Faction.FRENCH)
+	state.add_port(1, Vector2.ZERO)
+	var system := QuestSystem.new()
+	system.setup(state, null)
+	player.quest_times[QuestKind.Origin.COLONY] = balance.quest_slice - 0.01
+	state.time = balance.quest_slice
+	system.tick(state, 0.05)
+	assert_int(player.quests.size()).is_greater(0)
+	assert_float(player.quest_times[QuestKind.Origin.COLONY]) \
+		.is_between(balance.quest_slice, balance.quest_slice * 2.0)
 
 
 func test_a_late_quest_comes_as_soon_as_the_previous_one_ends() -> void:

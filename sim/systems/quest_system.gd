@@ -75,7 +75,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		state.players[player_id].quests.erase(quest)
 
 
-func tick(state: Match, _delta: float) -> void:
+func tick(state: Match, delta: float) -> void:
 	for player: Player in state.players.values():
 		var ports: Array[Port] = state.ports_of(player.id)
 		# Sans port, personne ne l'apporte ni ne la paie : elle attend le prochain.
@@ -89,7 +89,10 @@ func tick(state: Match, _delta: float) -> void:
 			# Celle d'avant n'est pas finie : la suivante arrive dès qu'elle l'est.
 			if not player.has_quest_from(origin, state.balance):
 				_offer_from(state, player, ports, origin)
-				_plan(state, player, origin, floori(state.time / state.balance.quest_slice) + 1)
+				# À l'heure, elle compte pour la tranche de son tirage, même si ce pas en sort.
+				var due: float = player.quest_times[origin]
+				var counted: float = state.time if state.time - due > delta else due
+				_plan(state, player, origin, floori(counted / state.balance.quest_slice) + 1)
 
 
 ## Tire l'heure de la quête de cette tranche.

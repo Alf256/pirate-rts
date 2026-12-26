@@ -52,7 +52,7 @@ func test_sinking_one_ship_of_the_convoy_wins_the_quest() -> void:
 	assert_dict(_state.ships).not_contains_keys([target.id])
 	assert_array(_done(PIRATE_ID)).contains_exactly([&"convoy"])
 	assert_int(_state.players[PIRATE_ID].skill_points).is_equal(points + 1)
-	assert_int(_state.players[PIRATE_ID].score).is_equal(score)
+	assert_int(_state.players[PIRATE_ID].score).is_equal(score + _balance.quest_points)
 
 
 func test_boarding_a_convoy_ship_pays_like_a_merchant_ship() -> void:
@@ -68,9 +68,10 @@ func test_boarding_a_convoy_ship_pays_like_a_merchant_ship() -> void:
 	assert_int(target.owner_id).is_equal(PIRATE_ID)
 	assert_int(target.convoy_id).is_equal(0)
 	assert_array(_done(PIRATE_ID)).contains_exactly([&"convoy"])
-	# Comme un navire marchand qui porte la plus petite commande.
+	# Comme un navire marchand qui porte la plus petite commande, et la quête en plus.
 	assert_int(_state.players[PIRATE_ID].score).is_equal(
 		_balance.boarding_points + _balance.stolen_cargo_points * _balance.commission_smallest
+		+ _balance.quest_points
 	)
 	assert_str(_submit(
 		PIRATE_ID, MovementSystem.move_order([target.id], Vector2.ZERO)
