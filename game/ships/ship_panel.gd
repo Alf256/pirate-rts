@@ -261,7 +261,7 @@ func _describe_modules(ship: Ship) -> String:
 		parts.append(WhalerUpgradeChoice.describe_all(ship))
 	var choices: int = WhalerUpgrade.open_count(ship)
 	if choices > 0:
-		parts.append("choisis %d amélioration%s" % [choices, "s" if choices > 1 else ""])
+		parts.append("choisissez %d amélioration%s" % [choices, "s" if choices > 1 else ""])
 	if ship.ship_class == ShipClass.SMALL:
 		var missing: int = ShipClassSystem.missing_experience(_balance, ship)
 		parts.append("choisissez sa classe" if missing == 0 else "gros navire dans %d point%s d'expérience" % [

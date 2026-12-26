@@ -54,7 +54,7 @@ func _action(ship: Ship, upgrade: int, balance: Balance) -> BarAction:
 	var count: int = ship.upgrades.count(upgrade)
 	var action := BarAction.create(
 		WhalerUpgradeSystem.ORDERS[upgrade], WhalerUpgrade.NAMES[upgrade], ICONS[upgrade],
-		"%s. Gratuit, et tu peux reprendre la même à un autre niveau.%s" % [
+		"%s. Gratuit, et vous pouvez reprendre la même à un autre niveau.%s" % [
 			describe(balance, upgrade), " Déjà prise %d fois." % count if count > 0 else ""
 		],
 		WhalerUpgradeSystem.choose_order(ship.id, upgrade)

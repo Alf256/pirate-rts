@@ -235,7 +235,7 @@ func test_a_whaler_picks_an_upgrade_from_its_panel() -> void:
 	panel.show_view(_simulation.view_for(1))
 	assert_bool(choice.visible).is_true()
 	assert_str((panel.get_node("%Modules") as Label).text).contains("Grande cale ×2").contains(
-		"choisis 1 amélioration"
+		"choisissez 1 amélioration"
 	)
 	assert_str((panel.get_node("%Level") as Label).text).contains("9/14")
 	var button: ActionButton = choice.get_child(1)
