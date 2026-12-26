@@ -6,7 +6,7 @@ extends SceneTree
 const TARGET: String = "res://game/ports/ways_home.gd"
 ## Encombrement d'un passant, comme dans `building_life_test.gd`, avec un peu de marge.
 const HEIGHT: float = 2.9
-const GIRTHS: Array[float] = [0.145, 0.127]
+const GIRTHS: Array[float] = [0.145, 0.13]
 const ANKLE: float = 0.28
 const BROW: float = 0.9
 ## Pas de la recherche, en unités du modèle, et plus haute marche.
@@ -296,8 +296,8 @@ func _way_from(place: Place, from: Vector3) -> Array[Vector3]:
 				if is_nan(floor_height) or not _is_free(place, _point(from, next, floor_height)):
 					continue
 				var there: Vector3 = _point(from, next, floor_height)
-				if not range(1, 6).all(func(part: int) -> bool:
-					return _is_free(place, here.lerp(there, part / 6.0))):
+				if not range(1, 12).all(func(part: int) -> bool:
+					return _is_free(place, here.lerp(there, part / 12.0))):
 					continue
 				costs[next] = cost
 				heights[next] = floor_height
@@ -436,7 +436,7 @@ func _add_plan(scene: PackedScene, scale: float, ground: float = 0.0) -> void:
 ## Toute la case, pour ne manquer ni un piquet ni un poteau.
 func _is_cell_free(place: Place, spot: Vector3) -> bool:
 	for index: int in 9:
-		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL * 0.45 / place.scale
+		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL * 0.5 / place.scale
 		if not _is_free(place, spot + shift):
 			return false
 	return true

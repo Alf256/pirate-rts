@@ -37,13 +37,15 @@ func from(place: Vector2) -> PackedVector2Array:
 	var best: Array[Vector2i] = []
 	for start: Vector2i in _free_near(_cell_of(place)):
 		for door: Vector2i in _doors:
-			for step: Vector2i in _free_near(door):
-				var way: Array[Vector2i] = _grid.get_id_path(start, step)
-				if way.is_empty():
-					continue
-				if best.is_empty() or way.size() < best.size():
-					best = way
-				break
+			# Au plus près de la porte, si un auvent la ferme.
+			var steps: Array[Vector2i] = _free_near(door)
+			if steps.is_empty():
+				continue
+			var way: Array[Vector2i] = _grid.get_id_path(start, steps[0], true)
+			if way.is_empty() or Vector2(way[-1] - door).length() > NUDGE:
+				continue
+			if best.is_empty() or way.size() < best.size():
+				best = way
 		if not best.is_empty():
 			break
 	if best.is_empty():
@@ -103,7 +105,7 @@ func _free_near(cell: Vector2i) -> Array[Vector2i]:
 
 
 func _is_straight(one: Vector2i, other: Vector2i) -> bool:
-	var steps: int = maxi(absi(other.x - one.x), absi(other.y - one.y)) * 3
+	var steps: int = maxi(absi(other.x - one.x), absi(other.y - one.y)) * 6
 	for step: int in range(1, steps):
 		var spot: Vector2 = Vector2(one).lerp(Vector2(other), float(step) / steps)
 		if _grid.is_point_solid(Vector2i(spot.round())):
