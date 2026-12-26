@@ -26,8 +26,8 @@ const server = http.createServer((request, response) => {
     response.writeHead(404);
     return response.end();
   }
-  const isScript = /\.m?js$/.test(file);
-  response.writeHead(200, { 'content-type': isScript ? 'text/javascript' : 'application/octet-stream' });
+  const type = { js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml' }[file.split('.').pop()];
+  response.writeHead(200, { 'content-type': type ?? 'application/octet-stream' });
   fs.createReadStream(file).pipe(response);
 }).listen(0);
 

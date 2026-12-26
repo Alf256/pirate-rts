@@ -6,7 +6,7 @@ import { countingHouse } from './counting_house.js';
 import { house, porch, STYLES } from './houses.js';
 import { landmarks } from './landmarks.js';
 import { launchWays } from './launchways.js';
-import { harbourLight, lighthouse, LIGHTHOUSE_DECK } from './lighthouse.js';
+import { lighthouse, LIGHTHOUSE_DECK } from './lighthouse.js';
 import { atMagazine, magazine } from './magazines.js';
 import { mint } from './mint.js';
 import { GROUND, platform } from './courts.js';
@@ -281,11 +281,6 @@ const COMPLETE = {
 const LIGHTHOUSES = ['english', 'french', 'spanish'];
 
 export const buildings = {
-  harbour_light: () => {
-    const b = new Builder();
-    harbourLight(b);
-    return b.build(SCALE);
-  },
   ...Object.fromEntries(LIGHTHOUSES.map((faction) => [
     `building_lighthouse_${faction}`,
     () => {

@@ -62,6 +62,13 @@ func test_a_click_on_the_field_or_its_house_opens_the_menu() -> void:
 		assert_bool(_menu.visible).is_false()
 
 
+func test_an_exploitation_stopped_by_the_night_says_so() -> void:
+	_click(FIELD)
+	_state.time = _state.balance.day_duration + _state.balance.twilight_duration
+	_show()
+	assert_str(_text("BuildingEffect")).is_equal("Arrêt de nuit, reprise dans 4:00")
+
+
 func test_the_house_is_improved_from_there() -> void:
 	_click(FIELD)
 	var button: ActionButton = _menu.button_for(ExploitationActions.UPGRADE)
@@ -144,6 +151,24 @@ func test_a_workshop_stops_and_starts_from_its_menu() -> void:
 	_menu.button_for(BuildingActions.SWITCH).pressed.emit()
 	assert_array(_client.orders.map(func(order: Order) -> StringName: return order.type)).is_equal(
 		[RefiningSystem.PAUSE, RefiningSystem.RESUME]
+	)
+
+
+func test_a_lighthouse_is_turned_off_then_on_from_its_menu() -> void:
+	_port.add_building(Building.LIGHTHOUSE, DISTILLERY_PLACE)
+	_show()
+	_click(DISTILLERY_PLACE)
+	var button: ActionButton = _menu.button_for(BuildingActions.SWITCH_LIGHT)
+	assert_str(button.tooltip_text).contains("Éteint, il")
+	button.pressed.emit()
+	_port.is_light_turned_off = true
+	_port.is_light_out = true
+	_show()
+	button = _menu.button_for(BuildingActions.SWITCH_LIGHT)
+	assert_str(button.tooltip_text).contains("Allumé, il")
+	button.pressed.emit()
+	assert_array(_client.orders.map(func(order: Order) -> StringName: return order.type)).is_equal(
+		[LightSystem.TURN_OFF, LightSystem.TURN_ON]
 	)
 
 

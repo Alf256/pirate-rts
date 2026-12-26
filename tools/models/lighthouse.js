@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { GROUND } from './courts.js';
 import { arcade, doorAt, house, onWalls, windowAt } from './houses.js';
 import { banner, barrel, coil, crate, flagpole, planksPile, rocks } from './props.js';
@@ -7,7 +6,7 @@ import { random } from './shared.js';
 
 /**
  * Phares de pierre : tour ronde blanche et ardoise des Français, tour carrée à crépi blanc des
- * Espagnols, et la maison du gardien contre elle. Plus la lanterne du feu de port.
+ * Espagnols, et la maison du gardien contre elle.
  */
 
 const Y = GROUND + 0.02;
@@ -152,25 +151,4 @@ export function lighthouse(b, style) {
   flagpole(b, style.faction, 1.95, Y, -0.85, 3.1);
   b.mark('stand_guard', TOWER[0] + (style.faction === 'spanish' ? 0.89 : 1), GROUND + GALLERY + 0.1, TOWER[2] + 0.1, 0);
   b.route('docker', [[1.5, Y, -0.25], [1.38, Y, -0.6], [1.22, Y, -0.9]]);
-}
-
-/** Feu de port : trois pieux liés au bout du quai et leur grosse lanterne, le pied dans l'eau. */
-export function harbourLight(b) {
-  const top = 1.55;
-  for (const angle of [0.4, 2.5, 4.6]) {
-    const [x, z] = [Math.cos(angle), Math.sin(angle)];
-    b.beam('darkPlanks', [x * 0.5, -1.6, z * 0.5], [x * 0.17, top, z * 0.17], 0.2);
-  }
-  for (const y of [0.75, 1.32]) b.cylinder('rope', [0.33, 0.37, 0.14, 9], 0, y, 0);
-  b.cylinder('planks', [0.42, 0.42, 0.08, 9], 0, top + 0.02, 0);
-  b.cylinder('darkPlanks', [0.07, 0.09, 1.15, 7], 0, top + 0.6, 0);
-  b.at(0, top + 1.15, 0, 0.3, () => {
-    b.box('iron', [0.46, 0.06, 0.46], 0, 0.02, 0);
-    for (const x of [-1, 1]) for (const z of [-1, 1]) b.box('iron', [0.045, 0.52, 0.045], x * 0.19, 0.3, z * 0.19);
-    b.box('glow', [0.2, 0.3, 0.2], 0, 0.24, 0);
-    b.box('iron', [0.46, 0.05, 0.46], 0, 0.57, 0);
-    b.cylinder('iron', [0.05, 0.36, 0.26, 4], 0, 0.72, 0, 0, Math.PI / 4);
-    b.add('iron', new THREE.TorusGeometry(0.07, 0.02, 4, 8), 0, 0.92, 0);
-    b.mark('fire', 0, 0.12, 0);
-  });
 }

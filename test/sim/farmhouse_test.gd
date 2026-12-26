@@ -17,7 +17,7 @@ var _state: Match
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.endless_day()
 	_balance.port_cannon_damage = 0.0
 	var map := SeaMap.open_sea()
 	map.deposits.append(Deposit.create(Goods.FOOD, FIELD))

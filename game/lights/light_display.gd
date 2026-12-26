@@ -1,6 +1,6 @@
 class_name LightDisplay
 extends Node3D
-## Lueur des phares et des feux de port allumés, la nuit. Tous la voient de loin, par-dessus
+## Lueur des phares allumés, la nuit. Tous la voient de loin, par-dessus
 ## le brouillard : c'est le prix de leur lumière.
 
 const COLOR: Color = Color(1.0, 0.7, 0.28, 0.75)

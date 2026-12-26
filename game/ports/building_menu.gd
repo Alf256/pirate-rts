@@ -1,9 +1,10 @@
 class_name BuildingMenu
 extends Control
 ## Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier du joueur, ouvert
-## par un clic dessus : l'améliorer, le réparer, arrêter ou relancer un atelier. Au centre, son
-## nom, son niveau, son effet et ses travaux. Il suit l'ouvrage quand la carte bouge, sans
-## jamais sortir de l'écran. Un Fort et une taverne ont le leur (`BarracksMenu`).
+## par un clic dessus : l'améliorer, le réparer, arrêter ou relancer un atelier, allumer ou
+## éteindre un phare. Au centre, son nom, son niveau, son effet et ses travaux. Il suit
+## l'ouvrage quand la carte bouge, sans jamais sortir de l'écran. Un Fort et une taverne ont
+## le leur (`BarracksMenu`).
 
 signal selected(port_id: int)
 signal order_given(order: Order)
@@ -280,6 +281,8 @@ func _show_building(port: Port, index: int) -> void:
 		actions.append(BuildingActions.repair(_view, port, index))
 	if Building.PRODUCTS.has(building):
 		actions.append(BuildingActions.switch(port, Building.PRODUCTS[building]))
+	if Building.is_lighthouse(building):
+		actions.append(BuildingActions.switch_light(_view, port))
 	_actions.show_actions(actions)
 
 
@@ -289,6 +292,9 @@ func _show_farm(port: Port, index: int) -> void:
 	_title.text = ExploitationActions.title(_goods)
 	_level.text = "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
 	_effect.text = ExploitationActions.cadence(_view.balance(), port, _goods, level)
+	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
+	if wait > 0.0:
+		_effect.text = "Arrêt de nuit, reprise dans %s" % Countdown.text(wait)
 	var actions: Array[BarAction] = []
 	if index < 0:
 		actions.append(ExploitationActions.upgrade(_view, port, _goods))

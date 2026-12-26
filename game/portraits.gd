@@ -158,8 +158,6 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	},
 }
 
-## Lanterne du bout du quai, la même pour tous les camps.
-const HARBOUR_LIGHT: Texture2D = preload("res://assets/hud/actions/harbour_light.png")
 ## Ce que l'on bâtit sur chaque gisement, le même pour tous les camps.
 const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.FOOD: preload("res://assets/hud/actions/field.png"),

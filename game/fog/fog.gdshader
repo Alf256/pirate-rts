@@ -17,13 +17,12 @@ uniform vec4 shore_area = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float shore_reach = 45.0;
 
 global uniform float night;
+// Droite de l'écran sur la carte, puis décalage des motifs. Voir MatchCamera.
+global uniform vec4 view_turn;
 
 const vec3 STAIN = vec3(0.3, 0.17, 0.07);
 const vec3 RED_INK = vec3(0.553, 0.231, 0.133);
 const vec3 SEA_TINT = vec3(0.86, 0.92, 0.82);
-// Droite de l'écran et bas de l'écran, à plat sur la carte.
-const vec2 RIGHT = vec2(0.70710678, -0.70710678);
-const vec2 DOWN = vec2(0.70710678, 0.70710678);
 // Avancée du bas de l'écran par unité de hauteur, pour la caméra de la partie.
 const float LEAN = 1.4142136;
 // Côté d'un motif de vagues à ce zoom, et côté des cases qui reçoivent chacune un dessin.
@@ -161,7 +160,9 @@ void fragment() {
 		ALPHA = 0.0;
 	} else {
 		// Le papier est à plat : il ne suit pas le relief.
-		vec2 place = vec2(dot(point, RIGHT), dot(point, DOWN) - world.y * LEAN);
+		vec2 place = view_turn.zw + vec2(
+			dot(point, view_turn.xy), dot(point, vec2(-view_turn.y, view_turn.x)) - world.y * LEAN
+		);
 		vec3 pattern = chart_at(place, pixel);
 		float blank = smoothstep(-5.0 * rough, 4.0 * rough, memory_edge);
 		vec3 color = vec3(0.0);

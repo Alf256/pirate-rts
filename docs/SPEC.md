@@ -184,6 +184,7 @@ Propres aux Espagnols :
 ### Ports
 
 - Un port ne produit rien seul : ses exploitations et ses ateliers remplissent son stock.
+- Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre. Les chantiers, le chantier naval et le recrutement continuent la nuit.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».
@@ -337,7 +338,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Chantiers
 
-- Un bâtiment, une exploitation, une extension, une amélioration, une réparation et un feu de port sont des chantiers. Le prix se paie à la commande, puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
+- Un bâtiment, une exploitation, une extension, une amélioration et une réparation sont des chantiers. Le prix se paie à la commande, puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
 - L'ouvrage avance avec ce qui est arrivé : la moitié du prix permet la moitié du travail. Sans livraison, les ouvriers attendent.
 - Un port a 2, 3, 4, 5 et 6 charrettes de chantier aux niveaux 1 à 5. Deux charrettes partent à 1,5 seconde d'intervalle au moins. Plusieurs chantiers se les partagent : la suivante va à celui que le moins de charrettes servent. Le nombre de chantiers n'a pas de limite.
 - Ces charrettes sont celles des routes : même vitesse, 2 unités par seconde, et elles fuient de même sous le feu, avec leur chargement. Le chantier attend alors leur retour.
@@ -407,11 +408,11 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 ### Phares
 
 - **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port, même sur un sol un peu raide. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
-- **Feu de port** : une amélioration du port à partir du niveau 3, pour 2 pierres et 1 bois et 90 secondes de travail. Le port garde la nuit sa vue de jour, 170 unités. Il marche sans phare, et le phare sans lui.
-- Chacun brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port, le phare d'abord. De jour, il n'en faut pas.
-- Sans huile, il s'éteint et son propriétaire est prévenu : un phare ne voit plus rien, un port voit comme les autres. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
-- Un port pirate qui a un phare ou un feu garde 3 huiles et revend le reste.
-- Aspect : tour ronde de pierre blanche sous un toit d'ardoise pour les Français, tour carrée à crépi blanc et beffroi à coupole pour les Espagnols, celui des naufrageurs pour les pirates. La nuit, un faisceau tourne autour des deux premiers. Le feu de port est une lanterne sur trois pieux, au bout du quai. Une lumière sans huile n'a ni flamme, ni halo, ni faisceau.
+- Il brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port. De jour, il n'en faut pas.
+- Son propriétaire l'allume et l'éteint dans le menu du phare, ouvert par un clic dessus. Un phare neuf est allumé. Éteint, de jour comme de nuit, il ne voit plus rien et ne brûle pas d'huile. Rallumé en pleine nuit, il prend 1 huile, sauf s'il a déjà payé cette nuit.
+- Sans huile, il s'éteint et son propriétaire est prévenu : il ne voit plus rien. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
+- Un port pirate qui a un phare garde 3 huiles et revend le reste.
+- Aspect : tour ronde de pierre blanche sous un toit d'ardoise pour les Français, tour carrée à crépi blanc et beffroi à coupole pour les Espagnols, celui des naufrageurs pour les pirates. La nuit, un faisceau tourne autour des deux premiers. Un phare éteint n'a ni flamme, ni halo, ni faisceau.
 - La nuit, une lumière allumée se voit de partout, sur la mer et sur la petite carte, même là où l'on n'est jamais allé.
 
 ### Comptoir commercial
@@ -450,9 +451,9 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Routes et charrettes
 
-- Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche. Un champ, une plantation et un camp de trappeurs ont une clôture et tournent son ouverture vers la ville : la route s'arrête juste devant, sans toucher ni traverser la clôture. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
+- Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt, ou de la porte dans le rempart ou la palissade du port, et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche. Un champ, une plantation et un camp de trappeurs ont une clôture et tournent son ouverture vers la ville : la route s'arrête juste devant, sans toucher ni traverser la clôture. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
 - Une route qui va du même côté qu'une autre la suit, puis s'en détache à un croisement : la ville n'a qu'un réseau, sans routes côte à côte. Suivre une autre route ne rallonge pas le chemin de plus de 70 %.
-- Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
+- Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. La chaussée va jusqu'au seuil et reste ouverte : ni bordure, ni galet, ni planche, ni borne, ni lanterne devant une entrée. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
 - Des porteurs apportent, avec une charrette tirée par une mule, à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, Fort, taverne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
 - Chaque exploitation a aussi sa charrette, qui porte ses cargaisons au dépôt : voir « Exploitations ».
 - Les charrettes ne comptent pas dans les unités du joueur et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
@@ -583,7 +584,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, dauphins et poissons sont du décor : les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Trois espèces d'aras, rouge, bleue et jaune, ou verte au front rouge, vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
-- Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
+- Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois, percée elle aussi d'une porte. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner, et ils ne comptent pas dans la population.
 - Chaque type de bâtiment a sa propre scène, avec au moins deux figurants : scieur et porteurs au chantier naval, commis et manutentionnaires à l'entrepôt, distillateur à sa cuve, tisserande à son métier, poudrier à son mortier, peaussier à la maison des fourrures, moine et balayeuse à la mission, tonnelier et commis au comptoir commercial, recrues à l'exercice et patrouille devant le Fort et la taverne, violoniste, danseuse et buveurs à la taverne. La taverne se remplit la nuit. Un atelier arrêté par son propriétaire se vide, mais seulement pour lui : un adversaire n'en apprend rien.
 
@@ -598,7 +599,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
 - Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les unités terrestres : voir « Soldats ».
 - Au départ, un joueur a un port, deux charrettes de chantier et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : tout se bâtit.
-- La caméra va de quelques ouvriers à une île entière. La molette zoome en douceur vers le pointeur. Les textes et les icônes gardent leur taille à l'écran.
+- La caméra va de quelques ouvriers à une île entière. La molette zoome en douceur vers le pointeur. Glisser avec le clic molette fait tourner la vue autour du centre de l'écran, sans changer ni l'inclinaison ni le zoom ; la touche N la remet au nord. La petite carte et la rose des vents tournent avec elle, et le trait rouge de la rose montre le nord. Les bâtiments et les parois sont placés pour être vus depuis le nord de départ : sous un autre angle, une montagne peut les cacher. Les textes et les icônes gardent leur taille à l'écran.
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
@@ -709,6 +710,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Dans des combats simulés à un contre un, le galion bat plus souvent la frégate, le vaisseau de ligne bat le galion, et la frégate use de loin le vaisseau de ligne, qui ne la rattrape pas. Le baleinier perd contre les trois.
 - Le navire amiral n'a pas de classe : il garde son type et ses règles.
 - Chaque petit navire et chaque classe a son modèle, reconnaissable à sa silhouette : deux voiles en pointe pour l'aviso, deux mâts pour la goélette, trois voiles latines pour le chébec, un grand mât carré et un artimon pour la patache ; deux ponts de canons pour le vaisseau de ligne ; des chaloupes, des fourneaux qui fument et un canon à harpon pour le baleinier.
+- La frégate a des voiles de lin brut très gonflées, deux voiles carrées au bout du beaupré, un foc, une large bande claire le long des canons, un liseré à la couleur du camp et une figure de proue dorée.
 - Un modèle sert à tous les camps : `ShipModels` lui donne au vol la coque, les voiles et le pavillon du sien. Un navire abordé garde donc sa forme et change de couleurs.
 
 ### Modules
@@ -830,6 +832,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Un navire va 25 % plus vite vent arrière et 25 % moins vite vent de face. Entre les deux, l'effet suit l'angle ; vent de travers, il est nul.
 - L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau, modules et capacité. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
 - Une rose des vents, dans le coin de la minimap et tournée comme elle, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
+- Chaque camp a un seul drapeau, sur ses navires, ses ports, son fort et ses bâtiments : croix de Saint-Georges pour les Anglais, trois lys d'or sur bleu pour les Français, croix de Bourgogne rouge sur or pour les Espagnols, crâne et deux sabres sur noir pour les pirates.
 - Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.
 
 ### Tempêtes
@@ -849,7 +852,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 60 de crépuscule, 240 de nuit et 60 d'aurore. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe d'ouvriers ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
-- En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare et un feu de port gardent leur portée tant qu'ils ont de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
+- En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare garde sa portée tant qu'il est allumé et a de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
 - Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu. Un tir long part dans une direction, donc il peut toujours partir à l'aveugle ; le tireur n'apprend un impact que s'il le voit.
 - Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté.
 - Une annonce prévient à la tombée de la nuit et à l'aurore. Entre les deux, une lune au-dessus de la rose des vents donne la part de vue qui reste et le temps avant le plein jour.
@@ -867,7 +870,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Quand on zoome, le pinceau s'efface : le sol montre ses brins et ses grains, avec des herbes, des fleurs, des cailloux et du bois mort. La mer ne montre plus que ses vraies vagues, sans touches. Ces détails du sol sont du décor : rien n'y pousse sous un bâtiment.
 - L'écume et la trace d'un navire laissent voir les vagues au travers.
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Ouvriers et soldats restent nets, sans trait : à leur taille, il les noircirait.
-- Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace.
+- Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace, et tournent avec elle.
 - L'écran de lancement a le même rendu.
 
 ### Écran de lancement

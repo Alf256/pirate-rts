@@ -266,7 +266,7 @@ function markFittings(b, plan, floor) {
 function riggingOf({ rigging }, plan) {
   if (plan.hasOwnRig) return null;
   return reshape(keepPieces(rigging, (piece) => (
-    !(piece.columns[0] > 0.3 && piece.box.max.x - piece.box.min.x > 5) && (plan.isKept?.(piece) ?? true))), plan);
+    !(piece.columns[0] > 0.3 && piece.box.max.x - piece.box.min.x > 5) && (plan.isKept?.(piece) ?? true))), { ...plan, steeve: plan.bowsprit });
 }
 
 /** Le gréement suit la coque : vergues et têtes de mât se donnent sur le navire d'origine. */

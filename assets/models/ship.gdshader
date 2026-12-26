@@ -24,6 +24,9 @@ uniform float band_strength : hint_range(0.0, 1.0) = 0.0;
 // Bas et haut de la bande, au milieu de la coque, puis d'une deuxième bande : un
 // vaisseau de ligne en a une par pont de canons. Deux hauteurs égales n'en font pas.
 uniform vec4 band_heights = vec4(0.98, 1.32, 0.0, 0.0);
+// La deuxième bande peut avoir sa propre couleur : le liseré du camp sur une frégate.
+uniform bool has_trim = false;
+uniform vec3 trim : source_color = vec3(1.0);
 // Hauteurs du modèle, au milieu de la coque.
 const float TAR_TOP = 0.42;
 const float PLANK = 0.17;
@@ -59,8 +62,9 @@ void fragment() {
 	color = mix(color, paint * min(gray * 12.0, 1.4), is_red * paint_strength);
 	float side = smoothstep(0.35, 0.6, hull_side) * band_strength;
 	float joint = smoothstep(0.36, 0.5, abs(fract(hull_height / PLANK) - 0.5));
-	float in_band = max(between(hull_height, band_heights.xy), between(hull_height, band_heights.zw));
-	color = mix(color, band * clamp(gray * 9.0, 0.7, 1.25), in_band * side * 0.95);
+	float in_trim = between(hull_height, band_heights.zw);
+	float in_band = max(between(hull_height, band_heights.xy), in_trim);
+	color = mix(color, (has_trim ? mix(band, trim, in_trim) : band) * clamp(gray * 9.0, 0.7, 1.25), in_band * side * 0.95);
 	color *= mix(vec3(1.0), vec3(0.24, 0.21, 0.2), smoothstep(TAR_TOP + 0.05, TAR_TOP - 0.05, hull_height) * side);
 	color *= 1.0 - joint * side * 0.6;
 	float light = smoothstep(0.1, 0.92, UV2.x);

@@ -27,6 +27,8 @@ const TUFT_STEP: float = 0.9
 const VERGE: float = 0.22
 ## De part et d'autre d'une pièce, pour mesurer la pente.
 const SLOPE_STEP: float = 0.25
+## Une lanterne ou une borne laisse aussi libres les abords d'une entrée.
+const DOOR_ROOM: float = 0.8
 const HALO_LIFT: float = 0.8
 
 static var _meshes: Dictionary[StringName, Mesh] = {}
@@ -69,7 +71,10 @@ func _lay_kerbs(piece: StringName) -> void:
 	var places: Array[Transform3D] = []
 	for start: Vector2 in _border(step * 0.5):
 		var point: Vector2 = _on_edge(start)
-		if not is_finite(point.x) or _is_near(point, laid, step * 0.94):
+		if (
+			not is_finite(point.x) or _network.is_before_door(point)
+			or _is_near(point, laid, step * 0.94)
+		):
 			continue
 		laid[Vector2i((point / (step * 0.94)).floor())] = point
 		var along: Vector2 = _network.away_at(point).orthogonal()
@@ -121,7 +126,10 @@ func _lay_planks() -> void:
 			# Des passages de planches, puis de la terre battue.
 			if sin(index * 0.42 + patch) < -0.35 or _random.randf() < 0.08:
 				continue
-			if _is_walled(point) or _is_near(point, laid, PLANK_STEP * 0.85):
+			if (
+				_is_walled(point) or _network.is_before_door(point)
+				or _is_near(point, laid, PLANK_STEP * 0.85)
+			):
 				continue
 			laid[Vector2i((point / (PLANK_STEP * 0.85)).floor())] = point
 			var heading: float = (path[index + 1] - path[index - 1]).angle()
@@ -152,11 +160,9 @@ func _raise_lamps(piece: StringName) -> void:
 		NightLamp.post(lamp, lamp.basis * _flames[piece])
 		var mark := Node3D.new()
 		lamp.add_child(mark)
+		mark.position = _flames[piece]
 		# Vers la caméra : sinon la lanterne cache son halo.
-		mark.position = _flames[piece] + lamp.basis.inverse() * (
-			MatchCamera.OFFSET.normalized() * HALO_LIFT
-		)
-		LanternGlow.halo(mark, LanternGlow.WIDTH)
+		LanternGlow.halo(mark, LanternGlow.WIDTH).set_instance_shader_parameter(&"lift", HALO_LIFT)
 
 
 func _raise_bornes(piece: StringName) -> void:
@@ -183,7 +189,7 @@ func _posts(step: float, start: float) -> Array[Array]:
 		while next < path.size() - 1:
 			var across: Vector2 = (path[next + 1] - path[next]).normalized().orthogonal() * side
 			var point: Vector2 = _on_edge(path[next] + across * RoadNetwork.HALF_WIDTH, VERGE)
-			if is_finite(point.x):
+			if is_finite(point.x) and not _network.is_before_door(point, DOOR_ROOM):
 				posts.append([point, -across])
 			next += roundi(step / 0.25)
 			side = -side
@@ -198,7 +204,7 @@ func _sow() -> void:
 		if _random.randf() < 0.45:
 			continue
 		var point: Vector2 = _on_edge(start, VERGE + _random.randf_range(0.0, 0.2))
-		if is_finite(point.x):
+		if is_finite(point.x) and not _network.is_before_door(point):
 			var model: StringName = [&"grass", &"grass", &"herbs", &"wildflowers", &"pebbles"][
 				_random.randi() % 5
 			]

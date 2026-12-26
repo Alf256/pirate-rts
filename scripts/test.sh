@@ -13,7 +13,8 @@ if [ "${1:-}" = --lot ]; then
     find test -name '*_test.gd' | awk '
       BEGIN {
         # Secondes mesurées sur GitHub ; 4 pour les autres.
-        long["test/full_match/full_match_test.gd"] = 256
+        long["test/full_match/full_match_test.gd"] = 260
+        long["test/full_match/peaceful_match_test.gd"] = 220
         long["test/sim/navigation_test.gd"] = 110
         long["test/game/main_scene_test.gd"] = 50
         long["test/sim/upgrade_test.gd"] = 49

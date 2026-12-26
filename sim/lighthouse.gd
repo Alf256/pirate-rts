@@ -1,8 +1,7 @@
 class_name Lighthouse
 extends RefCounted
-## Ce qui éclaire la nuit : le phare, un par port, et le feu de port, une amélioration du
-## port. `LightSystem` les nourrit d'huile. Le phare des naufrageurs est celui des pirates :
-## il ralentit aussi les navires ennemis, éteint ou non.
+## Le phare, un par port, qui éclaire la nuit. `LightSystem` le nourrit d'huile. Celui des
+## naufrageurs est celui des pirates : il ralentit aussi les navires ennemis, éteint ou non.
 
 
 ## Rang du phare de ce port, ou -1.
@@ -33,13 +32,6 @@ static func is_lit(balance: Balance, port: Port, point: Vector2, beyond: float =
 	return light.z > 0.0 and Vector2(light.x, light.y).distance_to(point) <= light.z + beyond
 
 
-## Portée de vue du port lui-même. `share` : ce que la nuit en laisse. Son feu la garde
-## entière.
-static func port_vision(balance: Balance, port: Port, share: float) -> float:
-	var is_kept: bool = port.has_harbour_light and not port.is_harbour_light_out
-	return balance.port_vision * (1.0 if is_kept else share)
-
-
 ## Vrai si le phare des naufrageurs d'un ennemi ralentit ce navire. Deux phares ne le
 ## ralentissent pas davantage.
 static func is_slowed(balance: Balance, ports: Dictionary[int, Port], ship: Ship) -> bool:
@@ -52,12 +44,10 @@ static func is_slowed(balance: Balance, ports: Dictionary[int, Port], ship: Ship
 	)
 
 
-## Points d'où une lumière brille en ce moment, si c'est la nuit.
+## Point où le phare de ce port brille en ce moment, si c'est la nuit. Vide s'il est éteint.
 static func shining(port: Port) -> PackedVector2Array:
 	var places := PackedVector2Array()
 	var index: int = index_in(port)
 	if index >= 0 and not port.is_light_out:
 		places.append(port.building_places[index])
-	if port.has_harbour_light and not port.is_harbour_light_out:
-		places.append(port.position)
 	return places

@@ -16,7 +16,7 @@ static func sees(state: Match, player_id: int, point: Vector2, beyond: float = 0
 			return true
 	for port: Port in state.ports.values():
 		if port.owner_id == player_id and (
-			_within(port.position, point, Lighthouse.port_vision(state.balance, port, light) + beyond)
+			_within(port.position, point, state.balance.port_vision * light + beyond)
 			or Lighthouse.is_lit(state.balance, port, point, beyond)
 		):
 			return true
@@ -92,7 +92,7 @@ static func _in_sight(state: Match, player_id: int, pieces: Array) -> Array:
 	for port: Port in state.ports.values():
 		if port.owner_id == player_id:
 			places.append(port.position)
-			ranges.append(Lighthouse.port_vision(state.balance, port, light) ** 2)
+			ranges.append((state.balance.port_vision * light) ** 2)
 			var lit: Vector3 = Lighthouse.light_of(state.balance, port)
 			if lit.z > 0.0:
 				places.append(Vector2(lit.x, lit.y))

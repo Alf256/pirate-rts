@@ -28,7 +28,7 @@ func show_event(event: MatchEvent) -> void:
 	if event.type != LandCombatSystem.ALERT:
 		return
 	var place: Vector2 = event.data["position"]
-	if _camera.visible_area().has_point(MatchCamera.screen_from_map() * place):
+	if _camera.visible_area().has_point(_camera.screen_from_map() * place):
 		if event.data["kind"] == LandCombatSystem.Kind.PORT:
 			_score.show_notice(TEXTS[LandCombatSystem.Kind.PORT])
 		return

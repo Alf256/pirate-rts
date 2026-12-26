@@ -89,6 +89,33 @@ func test_each_faction_has_its_own_paving_and_lanterns() -> void:
 	assert_array(pavings).contains_exactly([0, 1, 2])
 
 
+## Aux deux bouts d'une route, la chaussée touche l'entrée et rien n'en barre le passage.
+func test_nothing_stands_before_an_entrance() -> void:
+	var road: PackedVector2Array = [Vector2.ZERO, Vector2(12, 0), Vector2(20, 6), Vector2(20, 14)]
+	var network := RoadNetwork.new([road])
+	var flat: Callable = func(_point: Vector2) -> float: return 1.0
+	assert_float(network.edge_at(road[-1] + Vector2(0, 1.3))).is_less(0.0)
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var side: Roadside = auto_free(Roadside.new())
+		side.dress(network, flat, [], faction)
+		var pieces: PackedVector2Array = _pieces_of(side)
+		assert_int(pieces.size()).is_greater(20)
+		for piece: Vector2 in pieces:
+			# Un demi-pas de marge : une bordure a une épaisseur.
+			assert_bool(piece.y > 14.1 and absf(piece.x - 20.0) < 1.5).is_false()
+			assert_bool(piece.x < -0.1 and absf(piece.y) < 1.5).is_false()
+
+
+func _pieces_of(side: Roadside) -> PackedVector2Array:
+	var places: PackedVector2Array = []
+	for rows: MultiMeshInstance3D in side.find_children("*", "MultiMeshInstance3D", true, false):
+		for index: int in rows.multimesh.instance_count:
+			places.append(MapSpace.to_map(rows.multimesh.get_instance_transform(index).origin))
+	for lamp: MeshInstance3D in side.find_children("lamp_*", "MeshInstance3D", false, false):
+		places.append(MapSpace.to_map(lamp.position))
+	return places
+
+
 func test_the_menus_say_that_the_cart_is_on_its_way() -> void:
 	_port.add_building(Building.DISTILLERY, PLACE)
 	_port.add_building(Building.SHIPYARD, -PLACE)

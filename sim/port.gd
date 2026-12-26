@@ -28,14 +28,14 @@ var building_levels: PackedInt32Array = []
 var building_damage: PackedFloat32Array = []
 ## Vrai pendant qu'on y bâtit une scierie. Seul le propriétaire le sait.
 var is_awaiting_sawmill: bool = false
-## Feu de port, qui garde la vue du port la nuit. Visible par tous, comme ce qui est
-## éteint faute d'huile : une lumière se voit de loin.
-var has_harbour_light: bool = false
 ## Son Fort est agrandi par la compétence « Grand fort ». Visible de tous ; tenu à jour par
 ## `PlayerView`.
 var has_grand_fort: bool = false
+## Son phare est éteint, faute d'huile ou par son propriétaire. Visible de tous : une lumière
+## se voit de loin.
 var is_light_out: bool = false
-var is_harbour_light_out: bool = false
+## Son propriétaire a éteint son phare. Lui seul le sait.
+var is_light_turned_off: bool = false
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
 ## Durée fixée à la commande : un chantier naval fini entre-temps n'y change rien.
@@ -76,9 +76,9 @@ var capture_time_left: float = 0.0
 var cart_wait: float = 0.0
 ## Dernière prise dont le propriétaire a été prévenu.
 var capture_alert_time: float = -INF
-## Le phare et le feu de port ont brûlé leur huile pour cette nuit.
+## Le phare a pris son huile pour cette nuit, ou en manque.
 var is_light_fed: bool = false
-var is_harbour_light_fed: bool = false
+var is_light_starved: bool = false
 ## Recharge restante des canons, en secondes.
 var cannon_reload: float = 0.0
 ## Ressource de la dernière commande : la suivante en demande une autre.
@@ -280,13 +280,13 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"opened_levels": opened_levels.duplicate(),
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
-		"has_harbour_light": has_harbour_light, "is_light_out": is_light_out,
+		"is_light_out": is_light_out,
 		"has_grand_fort": has_grand_fort,
-		"is_harbour_light_out": is_harbour_light_out,
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
 		data["is_awaiting_sawmill"] = is_awaiting_sawmill
+		data["is_light_turned_off"] = is_light_turned_off
 		data["stockpile"] = stockpile.duplicate()
 		data["build_time_left"] = build_time_left
 		data["build_duration"] = build_duration
@@ -313,14 +313,13 @@ static func from_dict(data: Dictionary) -> Port:
 	port.capturer_id = data["capturer_id"]
 	port.capture_time_left = data["capture_time_left"]
 	port.roads.assign(data["roads"] as Array)
-	port.has_harbour_light = data["has_harbour_light"]
 	port.has_grand_fort = data["has_grand_fort"]
 	port.is_light_out = data["is_light_out"]
-	port.is_harbour_light_out = data["is_harbour_light_out"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.opened_levels.assign(data["opened_levels"] as Dictionary)
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.is_awaiting_sawmill = data.get("is_awaiting_sawmill", false)
+	port.is_light_turned_off = data.get("is_light_turned_off", false)
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.build_time_left = data.get("build_time_left", 0.0)
 	port.build_duration = data.get("build_duration", 0.0)

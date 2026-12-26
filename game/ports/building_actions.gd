@@ -1,9 +1,10 @@
 class_name BuildingActions
 extends RefCounted
 ## Ce que l'on peut faire d'un bâtiment debout : l'améliorer, le réparer, arrêter ou relancer
-## un atelier. Dit aussi ce qu'il fait à chaque niveau.
+## un atelier, allumer ou éteindre un phare. Dit aussi ce qu'il fait à chaque niveau.
 
 const SWITCH: StringName = &"switch_refining"
+const SWITCH_LIGHT: StringName = &"switch_light"
 ## Un bouton par bâtiment à améliorer.
 const UPGRADES: Dictionary[int, StringName] = {
 	Building.WAREHOUSE: &"upgrade_warehouse",
@@ -224,3 +225,22 @@ static func switch(port: Port, product: int) -> BarAction:
 		RefiningSystem.resume_order(port.id, product) if is_paused
 			else RefiningSystem.pause_order(port.id, product)
 	)
+
+
+## Allumer ou éteindre le phare de ce port, qui en a un.
+static func switch_light(view: PlayerView, port: Port) -> BarAction:
+	var building: int = port.buildings[Lighthouse.index_in(port)]
+	var is_off: bool = port.is_light_turned_off
+	var action := BarAction.create(
+		SWITCH_LIGHT, "Allumer" if is_off else "Éteindre",
+		Portraits.building(building, view.players[port.owner_id].faction),
+		"%s\n%s" % [Building.NAMES[building], (
+			"Allumé, il voit au loin. La nuit, il brûle 1 huile de baleine et tous voient son feu"
+			if is_off
+			else "Éteint, il ne voit plus rien, ne brûle pas d'huile et personne ne voit son feu"
+		)],
+		LightSystem.turn_on_order(port.id) if is_off else LightSystem.turn_off_order(port.id)
+	)
+	if port.is_light_out:
+		action.note = "éteint" if is_off else "sans huile"
+	return action

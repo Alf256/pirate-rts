@@ -2,7 +2,7 @@ class_name RefiningSystem
 extends GameSystem
 ## Une distillerie, un atelier de toile ou une poudrière transforme seul le stock de
 ## son port. Des porteurs y apportent les ressources, puis le travail commence. Arrêté,
-## il reprend où il en était. `RoadSystem` rend les ressources d'un atelier perdu.
+## il reprend où il en était. La nuit les arrête tous, jusqu'à l'aurore. `RoadSystem` rend les ressources d'un atelier perdu.
 
 ## La cible est le port, `goods` est la ressource fabriquée.
 const PAUSE: StringName = &"pause_refining"
@@ -84,7 +84,10 @@ func tick(state: Match, delta: float) -> void:
 
 
 func _is_wanted(state: Match, port: Port, product: int) -> bool:
-	return product not in port.paused_products and has_room(port, product, state.balance)
+	return (
+		product not in port.paused_products and has_room(port, product, state.balance)
+		and DayCycle.is_work_time(state.balance, state.time)
+	)
 
 
 static func _order(type: StringName, port_id: int, product: int) -> Order:

@@ -12,7 +12,6 @@ enum Group { BUILD, EXTEND, HARVEST }
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
-const HARBOUR_LIGHT: StringName = LightSystem.BUILD_HARBOUR_LIGHT
 const UPGRADE_PORT: StringName = UpgradeSystem.UPGRADE_PORT
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
 const OPENINGS: Dictionary[int, StringName] = {
@@ -115,7 +114,6 @@ func _refresh() -> void:
 			extensions.append(_building_action(building, port))
 		elif not Building.is_exploitation(building) and not port.has_building(building):
 			buildings.append(_building_action(building, port))
-	extensions.append(_harbour_light_action(port))
 	_offers = {
 		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
 	}
@@ -209,30 +207,6 @@ func _building_action(building: int, port: Port) -> BarAction:
 	action.ask_price(
 		_balance.building_cost(building), _view, building == Building.SAWMILL
 	)
-	return action
-
-
-## Le feu de port se bâtit une fois pour toutes, sur le port lui-même.
-func _harbour_light_action(port: Port) -> BarAction:
-	var action := BarAction.create(
-		HARBOUR_LIGHT, "Feu de port", Portraits.HARBOUR_LIGHT,
-		"Feu de port : la nuit, ce port voit aussi loin que le jour, contre 1 huile de baleine"
-		+ "\nTravaux : %s" % Countdown.text(
-			_balance.work_time_of(_view.player_id, _balance.building_time)
-		),
-		LightSystem.harbour_light_order(port.id)
-	)
-	if port.has_harbour_light:
-		action.note = "éteint" if port.is_harbour_light_out else "construit"
-		action.refusal = "Ce port l'a déjà"
-	elif port.level < _balance.harbour_light_level:
-		action.note = "port niv. %d" % _balance.harbour_light_level
-		action.refusal = "Il faut un port de niveau %d" % _balance.harbour_light_level
-	elif WorksiteSystem.is_under_way(_view.worksites_of(port.id), port.position):
-		action.note = "en travaux"
-		action.refusal = UNDER_WAY
-	else:
-		action.ask_price(_balance.harbour_light_cost, _view)
 	return action
 
 

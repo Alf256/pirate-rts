@@ -33,8 +33,9 @@ function along(curve, x) {
  * - `raise` : { from, over, by, sheer } étire la muraille de `by` à partir de `from`, sur `over`
  *   de haut, pour un pont de plus. `sheer` suit le relèvement de la proue et de la poupe.
  * - `beak` : [début, part] raccourcit ce qui dépasse à l'avant.
+ * - `steeve` : [début, pente] relève le beaupré et ses cordages.
  */
-export function mover({ sheer, raise, beak }) {
+export function mover({ sheer, raise, beak, steeve }) {
   return ([x, y, z]) => {
     let height = y;
     if (sheer && y > sheer.from) {
@@ -45,13 +46,14 @@ export function mover({ sheer, raise, beak }) {
       const share = (height - raise.from - raise.sheer * x * x) / raise.over;
       height += raise.by * Math.min(1, Math.max(0, share));
     }
+    if (steeve) height += Math.max(0, x - steeve[0]) * steeve[1];
     return [beak && x > beak[0] ? beak[0] + (x - beak[0]) * beak[1] : x, height, z];
   };
 }
 
 /** Refaçonne une pièce du navire d'origine, normales comprises. */
 export function reshape(part, plan) {
-  if (!plan.sheer && !plan.raise && !plan.beak) return part;
+  if (!plan.sheer && !plan.raise && !plan.beak && !plan.steeve) return part;
   const move = mover(plan);
   const [position, normal] = [part.position.slice(), part.normal.slice()];
   const STEP = 0.01;

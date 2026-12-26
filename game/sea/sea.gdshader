@@ -28,8 +28,20 @@ uniform vec3 crest : source_color;
 uniform vec3 foam : source_color;
 
 global uniform float night;
+// Droite de l'écran sur la carte. Voir MatchCamera.
+global uniform vec4 view_turn;
+// Vers le soleil ou la lune. Voir DayLight.
+global uniform vec3 sun_way;
 
 varying vec2 place;
+
+// Face au soleil, toute la mer lui servirait de miroir et blanchirait. La vue du nord garde
+// son éclat.
+float glare_kept(vec3 viewer) {
+	float mirror = smoothstep(0.8, 0.95, normalize(viewer + sun_way).y);
+	float turned = smoothstep(0.02, 0.3, 1.0 - dot(view_turn.xy, vec2(0.70710678, -0.70710678)));
+	return 1.0 - 0.9 * mirror * turned;
+}
 
 void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
@@ -124,7 +136,7 @@ void fragment() {
 	EMISSION = vec3(0.02, 0.5, 0.52) * line * night * 0.5;
 	ALBEDO *= mix(vec3(1.0), vec3(0.9, 0.8, 0.55), night);
 	ROUGHNESS = mix(0.24, 0.9, line);
-	SPECULAR = 0.5;
+	SPECULAR = 0.5 * glare_kept(INV_VIEW_MATRIX[2].xyz);
 	vec2 ripple = texture(ripples, place * 0.12 + vec2(-TIME * 0.02, TIME * 0.026)).xy - 0.5;
 	ripple += texture(ripples, place.yx * 0.31 + vec2(TIME * 0.05, -TIME * 0.041)).xy - 0.5;
 	vec2 tilt = slope * 0.55 + vec2(-ripple.x, ripple.y) * 0.34;

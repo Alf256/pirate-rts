@@ -9,11 +9,17 @@ const FRONT: float = 0.6
 const WALL: float = 0.75
 ## De même pour le port, dont le quai est plus étroit que la place qu'il réserve.
 const QUAY: float = 0.6
+## Place de la porte dans le rempart d'un port, à droite de son milieu pour qui regarde la
+## mer : `GATE` dans tools/models/ports.js, à la taille du jeu.
+const PORT_GATE: float = -1.75 * PortWing.METRE
 ## Du milieu d'une exploitation à son entrée.
 const FARM_WALL: float = 6.0
 
 var place: Vector2
 var outward: Vector2
+## Vrai si le modèle montre une porte ici. Sinon la route s'arrête au pied d'un mur, faute
+## de mieux.
+var is_drawn: bool = false
 
 
 static func create(center: Vector2, direction: Vector2, radius: float) -> Doorway:
@@ -38,13 +44,22 @@ static func of_site(
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:
 		return wing.doors()
-	return _around(place, heading_of(map, building, place, turn), wall_of(building, balance))
+	var doors: Array[Doorway] = _around(
+		place, heading_of(map, building, place, turn), wall_of(building, balance)
+	)
+	# Le Fort a une porte vers le port et une autre vers les terres.
+	doors[-1].is_drawn = building == Building.FORT
+	return doors
 
 
-## Portes du port, dos à la mer.
+## Portes du port : celle de son rempart, dos à la mer, puis les autres côtés.
 static func of_port(map: SeaMap, port: Vector2, balance: Balance) -> Array[Doorway]:
 	var sea: Vector2 = map.seaward(port)
-	return _around(port, 0.0 if sea == Vector2.ZERO else sea.angle() + PI, balance.port_radius * QUAY)
+	var doors: Array[Doorway] = _around(
+		port, 0.0 if sea == Vector2.ZERO else sea.angle() + PI, balance.port_radius * QUAY
+	)
+	doors[0].place += doors[0].outward.rotated(-PI / 2.0) * PORT_GATE
+	return doors
 
 
 ## Entrées de l'exploitation bâtie par ce port : dos à la roche, ou l'ouverture de sa clôture.
@@ -91,4 +106,5 @@ static func _around(center: Vector2, front: float, radius: float) -> Array[Doorw
 	var doors: Array[Doorway] = []
 	for turn: float in [0.0, PI / 2.0, -PI / 2.0, PI]:
 		doors.append(create(center, Vector2.from_angle(front + turn), radius))
+	doors[0].is_drawn = true
 	return doors
