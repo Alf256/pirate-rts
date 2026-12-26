@@ -276,6 +276,7 @@ func _home_added(scene: PackedScene, home: Home) -> Node3D:
 	if home.wing != null:
 		model.scale = Vector3.ONE * ModelScale.BUILDING
 		WingModel.follow(model, model.global_transform, home.wing)
+		WingFloor.lay(model, home.wing, home.faction)
 	return model
 
 

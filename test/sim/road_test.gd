@@ -50,7 +50,22 @@ func test_a_road_goes_from_the_port_to_each_building() -> void:
 		assert_float(road[-1].distance_to(_port.building_places[index])).is_equal_approx(
 			_balance.building_radius * Doorway.WALL, 0.1
 		)
-	assert_float(_road()[0].length()).is_equal_approx(_balance.port_radius * Doorway.QUAY, 0.1)
+
+
+## Le rempart d'un port a une seule porte, à côté de son milieu : la route en part, quel que
+## soit le côté où il voit la mer.
+func test_a_road_leaves_through_the_gate_of_the_port() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for site: Vector2 in map.port_sites:
+		var sea: Vector2 = map.seaward(site).normalized()
+		var door: Doorway = Doorway.of_port(map, site, _balance)[0]
+		var from_port: Vector2 = door.place - site
+		assert_float(from_port.dot(-sea)).is_equal_approx(_balance.port_radius * Doorway.QUAY, 0.01)
+		assert_float(from_port.dot(sea.rotated(PI / 2.0))).is_equal_approx(Doorway.PORT_GATE, 0.01)
+		assert_vector(door.outward).is_equal_approx(-sea, Vector2.ONE * 0.01)
+	_port.add_building(Building.DISTILLERY, PLACE)
+	_simulation.advance(0.1)
+	assert_vector(_road()[0]).is_equal(Doorway.of_port(_state.map, Vector2.ZERO, _balance)[0].place)
 
 
 ## La route finit devant la façade et suit le bâtiment qu'on tourne.
@@ -66,6 +81,27 @@ func test_a_road_reaches_the_front_door() -> void:
 		var facing := Vector2.from_angle(Doorway.FRONT - turn * Building.TURN_ANGLE)
 		assert_float(absf(facing.angle_to(road[-1] - PLACE))).is_less(0.01)
 		assert_float(absf(facing.angle_to(road[-2] - road[-1]))).is_less(0.2)
+
+
+## Entre les ailes du port, sa porte vers la mer peut être fermée : reste celle des terres.
+func test_the_road_to_a_fort_reaches_one_of_its_two_gates() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	var served: int = 0
+	for site: Vector2 in map.port_sites:
+		var state := Match.new(_balance, 1000, map)
+		state.add_player(FRENCH_ID, Faction.FRENCH)
+		var port: Port = state.add_port(FRENCH_ID, site)
+		for building: int in PortExtension.ALL:
+			port.add_building(building, PortExtension.place_of(map, site, building))
+		RoadSystem.new().tick(state, 0.0)
+		var place: Vector2 = map.port_plan(site).citadel()
+		var road: PackedVector2Array = port.road_to(place)
+		if road.is_empty():
+			continue
+		served += 1
+		var facing: Vector2 = map.port_plan(site).shore.sea().normalized()
+		assert_float(absf((road[-1] - place).normalized().dot(facing))).is_greater(0.99)
+	assert_int(served).is_greater(map.port_sites.size() / 2)
 
 
 func test_the_warehouse_becomes_the_start_of_the_road() -> void:

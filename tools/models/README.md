@@ -10,7 +10,7 @@ Tout est fabriqué par ces scripts, d'après les planches de `docs/style/`, sauf
 | Brigantin | [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium) |
 | Goélette, chébec, patache, aviso | coque de [Dutch Ship Medium](https://polyhaven.com/a/dutch_ship_medium), gréement fait pour le jeu |
 
-Le deuxième pont du vaisseau de ligne, l'équipement du baleinier, et de la frégate les voiles, le petit mât du beaupré, les haubans ajoutés et la figure de proue sont faits pour le jeu.
+Les ponts ajoutés, les galeries et le gréement du vaisseau de ligne, l'équipement du baleinier, et de la frégate les voiles, le petit mât du beaupré, les haubans ajoutés et la figure de proue sont faits pour le jeu.
 
 Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran pour le gréement de la pinasse.
 
@@ -84,6 +84,7 @@ Les couleurs, tricornes, chapeaux de paille, fichus, armes, outils et charges so
 | `ships.js` | Assemble un navire d'après son plan ; l'avant regarde +X. Il y laisse des repères que le jeu lit par leur nom : postes, lanternes, voiles renforcées, caisses, fanion, fumée |
 | `ship_plans.js` | Plan de chaque navire : coque d'origine, proportions, mâts, voiles, canons, lanternes |
 | `hulls.js` | Coques : lecture, étirement, gaillards abaissés ou relevés |
+| `galleries.js` | Galeries de la poupe du vaisseau de ligne |
 | `rigs.js` | Mâts, vergues, haubans, voiles et pavillons |
 | `whaling.js` | Chaloupes, fourneaux, canon à harpon et barils du baleinier |
 | `sources.js` | Téléchargement des modèles de Poly Haven |

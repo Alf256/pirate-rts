@@ -31,7 +31,8 @@ function along(curve, x) {
  * - `sheer` : { from, cap, shares } abaisse les gaillards. Entre `from` et `cap`, la hauteur
  *   est multipliée par la part donnée le long du navire ; plus haut, tout descend d'autant.
  * - `raise` : { from, over, by, sheer } étire la muraille de `by` à partir de `from`, sur `over`
- *   de haut, pour un pont de plus. `sheer` suit le relèvement de la proue et de la poupe.
+ *   de haut, pour des ponts de plus. `sheer` suit le relèvement de la proue et de la poupe ;
+ *   `poop` : [début, fin, hauteur] relève encore la poupe.
  * - `beak` : [début, part] raccourcit ce qui dépasse à l'avant.
  * - `steeve` : [début, pente] relève le beaupré et ses cordages.
  */
@@ -44,7 +45,12 @@ export function mover({ sheer, raise, beak, steeve }) {
     }
     if (raise) {
       const share = (height - raise.from - raise.sheer * x * x) / raise.over;
-      height += raise.by * Math.min(1, Math.max(0, share));
+      const step = Math.min(1, Math.max(0, share));
+      height += raise.by * step;
+      if (raise.poop) {
+        const [from, to, by] = raise.poop;
+        height += by * step * Math.min(1, Math.max(0, (x - from) / (to - from)));
+      }
     }
     if (steeve) height += Math.max(0, x - steeve[0]) * steeve[1];
     return [beak && x > beak[0] ? beak[0] + (x - beak[0]) * beak[1] : x, height, z];
