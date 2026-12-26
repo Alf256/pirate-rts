@@ -120,7 +120,9 @@ func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = nu
 	var people: int = Building.style_of(building, _faction)
 	_lives.append(TownLife.animate(model, people, ModelScale.BUILDING))
 	LanternGlow.light(model, ModelScale.BUILDING)
-	NightLamp.hang(model)
+	# Un phare n'a que son feu : sans huile, il doit rester dans le noir.
+	if not Building.is_lighthouse(building):
+		NightLamp.hang(model)
 	if building == Building.TAVERN:
 		var roof: Vector3 = Perches.summit_of(FactionModels.building_scene(building, _faction))
 		Mascot.perch_on(model, roof, ModelScale.BUILDING, 1)

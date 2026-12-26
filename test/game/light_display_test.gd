@@ -64,6 +64,15 @@ func test_a_light_without_oil_loses_its_flames() -> void:
 	assert_bool(flames.visible).is_false()
 
 
+func test_a_lighthouse_has_no_other_lamp_than_its_fire() -> void:
+	var node: PortNode = _node_of(Faction.FRENCH)
+	var lamps: int = node.find_children("*", "NightLamp", true, false).size()
+	node.add_building(Building.LIGHTHOUSE, Vector2(20, 5), 0.0)
+	assert_int(node.find_children("*", "NightLamp", true, false).size()).is_equal(lamps)
+	node.add_building(Building.TOWER, Vector2(-20, 5), 0.0)
+	assert_int(node.find_children("*", "NightLamp", true, false).size()).is_equal(lamps + 1)
+
+
 func test_the_beam_turns_while_the_lighthouse_burns() -> void:
 	var node: PortNode = _node_of(Faction.FRENCH)
 	node.add_building(Building.LIGHTHOUSE, Vector2(20, 5), 0.0)
