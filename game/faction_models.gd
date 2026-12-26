@@ -197,6 +197,19 @@ const HOUSE_SITES: Dictionary[int, Array] = {
 		preload("res://assets/models/site_manor_pirate.glb"),
 	],
 }
+## La scierie bâtie, puis son chantier, par couches comme les bâtiments.
+const SAWMILLS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/building_sawmill_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/building_sawmill_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/building_sawmill_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/building_sawmill_pirate.glb"),
+}
+const SAWMILL_SITES: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/site_sawmill_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/site_sawmill_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/site_sawmill_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/site_sawmill_pirate.glb"),
+}
 const SETTLERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/settlers_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/settlers_french.glb"),
@@ -331,12 +344,14 @@ const MATERIALS: Dictionary[String, Material] = {
 	"cloth": preload("res://assets/models/cloth.tres"),
 	"foliage": preload("res://assets/models/foliage.tres"),
 }
-## Personnages, tous modèles libres : chaque fichier a son image peinte, et son genre un shader
-## qui fait bouger les membres.
+## Personnages et attelages, tous modèles libres : chaque fichier a son image peinte, et son
+## genre un shader qui fait bouger les membres et les roues.
 const PEOPLE: Dictionary[String, Shader] = {
 	"people": preload("res://assets/models/people.gdshader"),
 	"sailors": preload("res://assets/models/sailors.gdshader"),
 	"soldiers": preload("res://assets/models/soldiers.gdshader"),
+	"mule": preload("res://game/carts/mule.gdshader"),
+	"cart": preload("res://game/carts/cart.gdshader"),
 }
 const PAINT: StringName = &"paint"
 

@@ -59,6 +59,30 @@ func test_everyone_stands_on_the_ground() -> void:
 						).is_less(0.1)
 
 
+func test_a_sawmill_turns_its_wheel_and_nobody_is_in_the_way() -> void:
+	for faction: int in FactionModels.SAWMILLS:
+		var model: Node3D = auto_free(FactionModels.create(FactionModels.SAWMILLS[faction]))
+		add_child(model)
+		var solid := TriangleMesh.new()
+		var faces := PackedVector3Array()
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			faces.append_array(part.transform * part.mesh.get_faces())
+		solid.create_from_faces(faces)
+		var life: TownLife = TownLife.animate(model, faction, ModelScale.BUILDING)
+		life.set_process(false)
+		assert_int(_people_in(life)).is_greater_equal(2)
+		var wheel: Node3D = life._wheels[0]
+		var before: Basis = wheel.basis
+		for step: int in WATCHED:
+			life._process(STEP)
+			for figure: Node in life.get_children():
+				if figure is MeshInstance3D:
+					assert_bool(_is_blocked(figure as MeshInstance3D, [solid])).override_failure_message(
+						"camp %d : %s" % [faction, figure.name]
+					).is_false()
+		assert_bool(wheel.basis.is_equal_approx(before)).is_false()
+
+
 func test_every_building_has_its_own_scene() -> void:
 	for building: int in Building.NAMES:
 		for faction: int in _builders_of(building):
