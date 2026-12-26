@@ -53,7 +53,7 @@ directional_shadow_max_distance = 220.0
 
 [node name="Camera" type="Camera3D" parent="."]
 current = true
-fov = 33.0
+fov = 42.0
 near = 0.5
 far = 2600.0
 
