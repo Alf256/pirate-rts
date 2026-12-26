@@ -92,7 +92,7 @@ func test_the_slip_leaves_room_for_the_buildings() -> void:
 	_show(other)
 	assert_float(
 		MapSpace.to_map(_node(other).slip().global_position).distance_to(usual)
-	).is_greater_equal(ShipSlip.CLEARANCE)
+	).is_greater_equal(Slipway.CLEARANCE)
 
 
 func test_an_enemy_sees_the_building_but_not_the_ship() -> void:

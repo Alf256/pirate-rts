@@ -48,7 +48,7 @@ func test_new_ship_appears_at_sea_on_the_real_map() -> void:
 		MatchConfig.create([Faction.FRENCH], positions, 1000, map, ports), _balance
 	)
 	_build(FRENCH_ID)
-	_simulation.advance(_balance.ship_build_time)
+	_simulation.advance(_balance.ship_build_time + _balance.ship_launch_time + 0.1)
 	var ship: Ship = _view(FRENCH_ID).own_ships()[1]
 	var navigation := Navigation.new(map, _balance.ship_coast_clearance)
 	assert_bool(navigation.is_navigable(ship.position)).is_true()

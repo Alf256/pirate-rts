@@ -33,6 +33,8 @@ var _sites: Dictionary[int, Node3D] = {}
 var _site_buildings: Dictionary[int, int] = {}
 ## Navire en construction, ou null.
 var _slip: ShipSlip
+## Places bâties quand la cale a été posée.
+var _slip_town: PackedVector2Array = []
 ## Feu de son phare, ou null.
 var _beacon: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
@@ -257,7 +259,7 @@ func show_level(level: int) -> void:
 
 
 ## `is_awaited` : des porteurs apportent encore de quoi commencer.
-func show_construction(port: Port, is_awaited: bool = false) -> void:
+func show_construction(map: SeaMap, port: Port, is_awaited: bool = false) -> void:
 	_build_label.visible = port.is_building()
 	_build_label.text = (
 		"Navire : charrette en route" if is_awaited
@@ -268,7 +270,10 @@ func show_construction(port: Port, is_awaited: bool = false) -> void:
 			_slip = ShipSlip.new()
 			add_child(_slip)
 			_slip.build(_faction)
-			_slip.settle(_body.rotation.y, _ground, _town_places())
+		var town: PackedVector2Array = _town_places()
+		if town != _slip_town or not _slip.is_settled:
+			_slip_town = town
+			_slip.settle(Slipway.of(map, port, town))
 		_slip.show_progress(port.build_progress())
 	elif _slip != null:
 		_slip.queue_free()

@@ -420,6 +420,8 @@ var barracks_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
 ## phare, qui peut être plus loin du port.
 var building_range: float = 40.0  # Repère
 var lighthouse_reach: float = 80.0  # Repère
+## Mise à l'eau, de la cale à la place devant le port.
+var ship_launch_time: float = 8.0
 var building_radius: float = 3.4  # Repère
 var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
