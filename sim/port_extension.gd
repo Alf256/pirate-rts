@@ -56,6 +56,15 @@ static func place_of(map: SeaMap, port: Vector2, building: int) -> Vector2:
 	return map.extension_places(port)[SIDES[building]]
 
 
+## Le port auquel tient l'extension posée ici.
+static func port_beside(map: SeaMap, place: Vector2) -> Vector2:
+	var nearest: Vector2 = Vector2.ZERO
+	for port: Vector2 in map.all_ports():
+		if port.distance_squared_to(place) < nearest.distance_squared_to(place):
+			nearest = port
+	return nearest
+
+
 ## Places que ce port garde libres.
 static func reserved_places(map: SeaMap, port: Vector2) -> PackedVector2Array:
 	var places: PackedVector2Array = []
