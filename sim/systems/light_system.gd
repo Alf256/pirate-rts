@@ -2,9 +2,10 @@ class_name LightSystem
 extends GameSystem
 ## Le phare et le feu de port brûlent chacun 1 huile par nuit, prise au crépuscule dans le
 ## stock de leur port, le phare d'abord. Sans huile, ils s'éteignent, et se rallument dès
-## qu'il en arrive. De jour, il n'en faut pas. Des colons bâtissent le feu de port.
+## qu'il en arrive. De jour, il n'en faut pas. Le feu de port se bâtit comme une
+## extension.
 
-## La cible est l'unité de colons.
+## La cible est le port.
 const BUILD_HARBOUR_LIGHT: StringName = &"build_harbour_light"
 
 ## Envoyé au propriétaire quand une lumière s'éteint : `lighthouse` et `harbour_light`
@@ -12,8 +13,8 @@ const BUILD_HARBOUR_LIGHT: StringName = &"build_harbour_light"
 const WENT_OUT: StringName = &"light_went_out"
 
 
-static func harbour_light_order(settlers_id: int) -> Order:
-	return Order.create(BUILD_HARBOUR_LIGHT, [], Vector2.ZERO, settlers_id)
+static func harbour_light_order(port_id: int) -> Order:
+	return Order.create(BUILD_HARBOUR_LIGHT, [], Vector2.ZERO, port_id)
 
 
 ## Huile qu'un port pirate garde au lieu de la revendre.
@@ -26,38 +27,29 @@ func order_types() -> Array[StringName]:
 
 
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
-	var settlers: Settlers = state.settlers.get(order.target_id)
-	if settlers == null or settlers.owner_id != player_id:
-		return "Ces colons ne sont pas à vous"
-	if settlers.is_building():
-		return "Ces colons travaillent déjà"
-	var port: Port = state.ports[settlers.port_id]
+	var port: Port = state.ports.get(order.target_id)
+	if port == null or port.owner_id != player_id:
+		return "Ce port n'est pas à vous"
 	if port.has_harbour_light:
 		return "Ce port a déjà son feu"
 	if port.level < state.balance.harbour_light_level:
 		return "Il faut un port de niveau %d" % state.balance.harbour_light_level
-	if UpgradeSystem.is_under_way(state.settlers_of(port), port.position):
-		return "Des colons y travaillent déjà"
+	if WorksiteSystem.is_under_way(state.worksites_of(port), port.position):
+		return "Des travaux y sont déjà en cours"
 	return Cost.refusal(state.balance, state.ports_of(player_id), _cost(state, player_id))
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
-	var settlers: Settlers = state.settlers[order.target_id]
-	var port: Port = state.ports[settlers.port_id]
-	Cost.pay(state.balance, state.ports_of(player_id, port.id), _cost(state, player_id))
-	settlers.is_lighting = true
-	settlers.building_place = port.position
-	settlers.building_time_left = state.balance.work_time_of(player_id, state.balance.building_time)
-	settlers.turn_back()
+	var port: Port = state.ports[order.target_id]
+	WorksiteSystem.start(state, port, Worksite.create(
+		Worksite.Kind.HARBOUR_LIGHT, port.position,
+		state.balance.work_time_of(player_id, state.balance.building_time)
+	), _cost(state, player_id))
 
 
-func tick(state: Match, delta: float) -> void:
-	for settlers: Settlers in state.settlers.values():
-		if settlers.is_lighting and not settlers.is_away() and (
-			BuildingSystem.work(state, settlers, delta)
-		):
-			state.ports[settlers.port_id].has_harbour_light = true
-			settlers.is_lighting = false
+func tick(state: Match, _delta: float) -> void:
+	for site: Worksite in WorksiteSystem.finish(state, Worksite.Kind.HARBOUR_LIGHT):
+		state.ports[site.port_id].has_harbour_light = true
 	var is_night: bool = DayCycle.night_share(state.balance, state.time) > 0.0
 	for port: Port in state.ports.values():
 		_burn(state, port, is_night)

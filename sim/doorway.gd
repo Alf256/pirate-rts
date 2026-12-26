@@ -26,9 +26,16 @@ static func create(center: Vector2, direction: Vector2, radius: float) -> Doorwa
 ## Portes de ce bâtiment : celle de sa façade, puis les côtés et l'arrière, au cas où rien
 ## ne mène à la première.
 static func of_building(map: SeaMap, port: Port, index: int, balance: Balance) -> Array[Doorway]:
-	var building: int = port.buildings[index]
-	var place: Vector2 = port.building_places[index]
-	var front: float = heading_of(map, building, place, port.building_turns[index])
+	return of_site(
+		map, port.buildings[index], port.building_places[index], port.building_turns[index], balance
+	)
+
+
+## De même pour un bâtiment qui n'est pas encore debout.
+static func of_site(
+	map: SeaMap, building: int, place: Vector2, turn: int, balance: Balance
+) -> Array[Doorway]:
+	var front: float = heading_of(map, building, place, turn)
 	# La façade d'un chantier naval est sa cale : on y entre par la terre.
 	if building == Building.SHIPYARD:
 		front += PI

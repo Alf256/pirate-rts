@@ -1,0 +1,58 @@
+class_name WorksitesPanel
+extends VBoxContainer
+## Travaux du port sélectionné : ce que ses charrettes ont déjà apporté, et le temps qu'il
+## reste aux ouvriers.
+
+var _lines: Dictionary[int, Label] = {}
+
+
+func show_port(port: Port, view: PlayerView) -> void:
+	var sites: Array[Worksite] = view.worksites_of(port.id)
+	visible = not sites.is_empty()
+	var ids: Array = sites.map(func(site: Worksite) -> int: return site.id)
+	for site_id: int in _lines.keys():
+		if site_id not in ids:
+			remove_child(_lines[site_id])
+			_lines[site_id].queue_free()
+			_lines.erase(site_id)
+	for site: Worksite in sites:
+		if not _lines.has(site.id):
+			var line := Label.new()
+			line.add_theme_font_size_override(&"font_size", 12)
+			add_child(line)
+			_lines[site.id] = line
+		_lines[site.id].text = "%s : %s" % [title(site, port), progress_of(site)]
+
+
+func line_for(site_id: int) -> Label:
+	return _lines.get(site_id)
+
+
+## Ce qui se bâtit, ou le niveau visé par une amélioration.
+static func title(site: Worksite, port: Port) -> String:
+	var index: int = port.building_at(site.place)
+	match site.kind:
+		Worksite.Kind.BUILDING:
+			return Building.NAMES[site.building]
+		Worksite.Kind.EXPLOITATION:
+			return Deposit.EXPLOITATIONS[site.goods]
+		Worksite.Kind.HARBOUR_LIGHT:
+			return "Feu de port"
+		Worksite.Kind.REPAIR:
+			return "Réparation" if index < 0 else "%s à réparer" % Building.NAMES[port.buildings[index]]
+	if site.goods != Goods.NONE:
+		return "%s niv. %d" % [
+			Deposit.EXPLOITATIONS[site.goods], port.opened_level(site.goods) + 1
+		]
+	if index < 0:
+		return "Port niv. %d" % (port.level + 1)
+	return "%s niv. %d" % [Building.NAMES[port.buildings[index]], port.building_levels[index] + 1]
+
+
+static func progress_of(site: Worksite) -> String:
+	var wanted: int = Cost.units(site.price)
+	var brought: int = Cost.units(site.brought)
+	if brought == wanted:
+		return Countdown.text(site.time_left())
+	var deliveries: String = "%d/%d livraison%s" % [brought, wanted, "s" if wanted > 1 else ""]
+	return deliveries if site.is_working else "%s, les ouvriers attendent" % deliveries

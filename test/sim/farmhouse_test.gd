@@ -43,7 +43,7 @@ func test_an_exploitation_goes_from_level_one_to_five_by_paying() -> void:
 		assert_int(wood - _port().stock_of(Goods.WOOD)).is_equal(
 			_balance.upgrade_cost(Building.HOUSE, level)[Goods.WOOD]
 		)
-		_finish(level)
+		TestMaps.finish_works(_simulation)
 	assert_int(_port().opened_level(Goods.FOOD)).is_equal(5)
 	assert_int(_port().opened_level(Goods.GOLD)).is_equal(1)
 	assert_str(_upgrade(Goods.FOOD)).contains("maximum")
@@ -71,24 +71,23 @@ func test_a_sawmill_improves_the_same_way() -> void:
 		_balance.upgrade_cost(Building.HOUSE, 1)
 	)
 	assert_str(_simulation.submit(
-		FRENCH_ID, UpgradeSystem.building_order(_unit().id, SAWMILL_PLACE)
+		FRENCH_ID, UpgradeSystem.building_order(_port().id, SAWMILL_PLACE)
 	)).is_empty()
-	_finish(1)
+	TestMaps.finish_works(_simulation)
 	assert_int(_port().building_level(Building.SAWMILL)).is_equal(2)
 	_port().stockpile[Goods.WOOD] = 0
 	_simulation.advance(_balance.sawmill_time + 5.0)
 	assert_float(_whole_time(Goods.WOOD)).is_equal_approx(_balance.sawmill_time / 1.15, 0.01)
 
 
-func test_everyone_sees_the_level_but_not_the_work() -> void:
+func test_everyone_sees_the_level_but_not_the_price() -> void:
 	_state.add_soldiers(PIRATE_ID, FIELD + Vector2(30, 0))
 	assert_str(_upgrade(Goods.FOOD)).is_empty()
 	_simulation.advance(30.0)
-	assert_bool(_view(FRENCH_ID).settlers[_unit().id].is_upgrading).is_true()
-	assert_int(_view(FRENCH_ID).settlers[_unit().id].opening_goods).is_equal(Goods.FOOD)
-	for unit: Settlers in _view(PIRATE_ID).settlers.values():
-		assert_bool(unit.is_upgrading).is_false()
-		assert_int(unit.opening_goods).is_equal(Goods.NONE)
+	assert_int(_view(FRENCH_ID).worksites_of(_port().id)[0].goods).is_equal(Goods.FOOD)
+	assert_dict(_view(FRENCH_ID).worksites_of(_port().id)[0].price).is_not_empty()
+	for site: Worksite in _view(PIRATE_ID).worksites.values():
+		assert_dict(site.price).is_empty()
 	_port().opened_levels[Goods.FOOD] = 3
 	assert_int(_seen(PIRATE_ID).opened_level(Goods.FOOD)).is_equal(3)
 
@@ -112,13 +111,12 @@ func test_a_destroyed_sawmill_loses_its_level() -> void:
 func test_impossible_upgrades_are_refused() -> void:
 	assert_str(_upgrade(Goods.STONE)).contains("pas cette exploitation")
 	assert_str(_upgrade(Goods.WOOD)).contains("pas cette exploitation")
-	var second: Settlers = _state.add_settlers(_port())
 	assert_str(_upgrade(Goods.FOOD)).is_empty()
 	assert_str(_simulation.submit(
-		FRENCH_ID, UpgradeSystem.exploitation_order(second.id, Goods.FOOD)
-	)).contains("travaillent déjà")
+		FRENCH_ID, UpgradeSystem.exploitation_order(_port().id, Goods.FOOD)
+	)).contains("déjà en cours")
 	assert_str(_simulation.submit(
-		FRENCH_ID, UpgradeSystem.exploitation_order(second.id, Goods.GOLD)
+		FRENCH_ID, UpgradeSystem.exploitation_order(_port().id, Goods.GOLD)
 	)).is_empty()
 
 
@@ -170,17 +168,12 @@ func test_the_yard_of_a_house_touches_its_field() -> void:
 func test_nothing_is_built_on_the_place_of_a_house() -> void:
 	var place: Vector2 = _state.map.farmhouse_place(_state.map.deposits[0])
 	assert_str(_simulation.submit(
-		FRENCH_ID, BuildingSystem.build_order(_unit().id, Building.DISTILLERY, place)
+		FRENCH_ID, BuildingSystem.build_order(_port().id, Building.DISTILLERY, place)
 	)).contains("maison")
 
 
 func _upgrade(goods: int) -> String:
-	return _simulation.submit(FRENCH_ID, UpgradeSystem.exploitation_order(_unit().id, goods))
-
-
-## Marche jusqu'à l'ouvrage comprise.
-func _finish(level: int) -> void:
-	_simulation.advance(_balance.upgrade_time[level - 1] + 120.0 / _balance.settlers_speed)
+	return _simulation.submit(FRENCH_ID, UpgradeSystem.exploitation_order(_port().id, goods))
 
 
 ## Durée d'une cargaison, du chargement au retour de la charrette.
@@ -190,10 +183,6 @@ func _whole_time(goods: int) -> float:
 		else _state.farm_cart_for(_port(), goods)
 	)
 	return cart.loading_time + 2.0 * RoadSystem.length_of(cart.road) / _balance.cart_speed
-
-
-func _unit() -> Settlers:
-	return _state.settlers_of(_port())[0]
 
 
 func _port() -> Port:

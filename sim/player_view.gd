@@ -14,6 +14,8 @@ var settlers: Dictionary[int, Settlers] = {}
 ## Ceux du joueur, et ceux des autres qui marchent là où il voit.
 var porters: Dictionary[int, Porters] = {}
 var farm_carts: Dictionary[int, FarmCart] = {}
+var site_carts: Dictionary[int, SiteCart] = {}
+var worksites: Dictionary[int, Worksite] = {}
 ## Visibles par tous, même à travers le brouillard.
 ## À terre ou à bord, là où le joueur voit.
 var soldiers: Dictionary[int, Soldiers] = {}
@@ -87,6 +89,14 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			cart.has_road and FogOfWar.sees(state, p_player_id, cart.position)
 		):
 			view.farm_carts[cart.id] = FarmCart.from_dict(cart.to_dict(cart.owner_id == p_player_id))
+	for cart: SiteCart in state.site_carts.values():
+		if cart.owner_id == p_player_id or (
+			cart.is_outside() and FogOfWar.sees(state, p_player_id, cart.position)
+		):
+			view.site_carts[cart.id] = SiteCart.from_dict(cart.to_dict(cart.owner_id == p_player_id))
+	for site: Worksite in state.worksites.values():
+		if site.owner_id == p_player_id or FogOfWar.sees(state, p_player_id, site.place):
+			view.worksites[site.id] = Worksite.from_dict(site.to_dict(site.owner_id == p_player_id))
 	for unit: Soldiers in state.soldiers.values():
 		if FogOfWar.sees_soldiers(state, p_player_id, unit):
 			view.soldiers[unit.id] = Soldiers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
@@ -141,6 +151,12 @@ func to_dict() -> Dictionary:
 	var farm_carts_data: Array[Dictionary] = []
 	for cart: FarmCart in farm_carts.values():
 		farm_carts_data.append(cart.to_dict(cart.owner_id == player_id))
+	var site_carts_data: Array[Dictionary] = []
+	for cart: SiteCart in site_carts.values():
+		site_carts_data.append(cart.to_dict(cart.owner_id == player_id))
+	var worksites_data: Array[Dictionary] = []
+	for site: Worksite in worksites.values():
+		worksites_data.append(site.to_dict(site.owner_id == player_id))
 	var soldiers_data: Array[Dictionary] = []
 	for unit: Soldiers in soldiers.values():
 		soldiers_data.append(unit.to_dict(unit.owner_id == player_id))
@@ -174,6 +190,8 @@ func to_dict() -> Dictionary:
 		"settlers": settlers_data,
 		"porters": porters_data,
 		"farm_carts": farm_carts_data,
+		"site_carts": site_carts_data,
+		"worksites": worksites_data,
 		"soldiers": soldiers_data,
 		"storms": storms_data,
 		"wind": wind.to_dict(),
@@ -212,6 +230,12 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for porters_data: Dictionary in data["porters"]:
 		var pair: Porters = Porters.from_dict(porters_data)
 		view.porters[pair.id] = pair
+	for cart_data: Dictionary in data["site_carts"]:
+		var cart: SiteCart = SiteCart.from_dict(cart_data)
+		view.site_carts[cart.id] = cart
+	for site_data: Dictionary in data["worksites"]:
+		var site: Worksite = Worksite.from_dict(site_data)
+		view.worksites[site.id] = site
 	for cart_data: Dictionary in data["farm_carts"]:
 		var cart: FarmCart = FarmCart.from_dict(cart_data)
 		view.farm_carts[cart.id] = cart
@@ -285,6 +309,13 @@ func has_fleet_room() -> bool:
 func settlers_of(port_id: int) -> Array[Settlers]:
 	return settlers.values().filter(
 		func(unit: Settlers) -> bool: return unit.port_id == port_id
+	)
+
+
+## Travaux de ce port, les plus anciens d'abord.
+func worksites_of(port_id: int) -> Array[Worksite]:
+	return worksites.values().filter(
+		func(site: Worksite) -> bool: return site.port_id == port_id
 	)
 
 

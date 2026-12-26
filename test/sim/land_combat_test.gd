@@ -169,24 +169,6 @@ func test_attacked_settlers_run_home_then_go_back_to_work() -> void:
 	assert_int(unit.trip_goods).is_equal(Goods.WOOD)
 
 
-func test_a_worksite_waits_for_the_settlers_who_fled() -> void:
-	var unit: Settlers = _settlers(FRENCH_ID)
-	unit.end_trip()
-	unit.building = Building.TOWER
-	unit.building_place = Vector2(-30, 0)
-	unit.building_time_left = 60.0
-	_simulation.advance(15.0)
-	assert_bool(unit.is_working).is_true()
-	var raiders: Soldiers = _add(PIRATE_ID, Vector2(-42, 0))
-	_simulation.advance(0.2)
-	_state.soldiers.erase(raiders.id)
-	var left: float = unit.building_time_left
-	_simulation.advance(10.0)
-	assert_float(unit.building_time_left).is_equal(left)
-	_simulation.advance(_balance.settlers_shelter_time + 80.0)
-	assert_bool(_state.ports_of(FRENCH_ID)[0].has_building(Building.TOWER)).is_true()
-
-
 func test_a_lost_settlers_unit_is_replaced_later() -> void:
 	var port: Port = _state.ports_of(FRENCH_ID)[0]
 	var unit: Settlers = _settlers(FRENCH_ID)

@@ -1,16 +1,16 @@
 class_name PortMenu
 extends Control
 ## Menu en cercle autour du port sélectionné : ses constructions et ses améliorations
-## sur le cercle, son niveau et son stock au centre, ses colons, son raffinage et les
-## commandes de la métropole à côté.
+## sur le cercle, son niveau et son stock au centre, ses travaux, ses colons, son raffinage
+## et les commandes de la métropole à côté.
 ## Il suit le port quand la carte bouge, sans jamais sortir de l'écran.
 
 signal selected(port_id: int)
 signal order_given(order: Order)
-## Le joueur doit choisir où ces colons bâtiront.
-signal place_wanted(building: int, settlers_id: int)
+## Le joueur doit choisir où ce port bâtira.
+signal place_wanted(building: int, port_id: int)
 ## De même pour une exploitation.
-signal deposit_wanted(goods: int, settlers_id: int)
+signal deposit_wanted(goods: int, port_id: int)
 
 const MARGIN: float = 8.0
 const FADE_TIME: float = 0.15
@@ -27,6 +27,7 @@ var _port_id: int = 0
 
 @onready var _panel: PortPanel = %PortPanel
 @onready var _actions: PortActions = %PortActions
+@onready var _worksites: WorksitesPanel = %WorksitesPanel
 @onready var _refining: RefiningPanel = %RefiningPanel
 @onready var _commission: CommissionPanel = %CommissionPanel
 @onready var _wheel: Control = %Wheel
@@ -56,10 +57,6 @@ func show_view(view: PlayerView) -> void:
 ## 0 : aucun port.
 func select(port_id: int) -> void:
 	_panel.select(port_id)
-
-
-func set_builder(settlers_id: int) -> void:
-	_actions.set_builder(settlers_id)
 
 
 ## Place les lignes des colons à côté du cercle.
@@ -111,6 +108,7 @@ func _on_port_selected(port_id: int) -> void:
 func _show_side() -> void:
 	var port: Port = _view.ports.get(_port_id) if _view != null else null
 	if port != null:
+		_worksites.show_port(port, _view)
 		_refining.show_port(port, _view)
 		_commission.show_port(port, _view)
 

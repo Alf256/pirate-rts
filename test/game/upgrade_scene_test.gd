@@ -39,12 +39,10 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 	assert_str(orders[0].type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
 	assert_vector(orders[0].target).is_equal(PLACE)
 
-	var unit: Settlers = _state.settlers.values()[0]
-	unit.is_upgrading = true
-	unit.building_place = PLACE
+	TestMaps.start_works(_state, _port, Worksite.Kind.UPGRADE, PLACE)
 	actions.show_view(PlayerView.capture(_state, 1))
-	assert_str(tower.tooltip_text).contains("Des colons y travaillent")
-	unit.is_upgrading = false
+	assert_str(tower.tooltip_text).contains(PortActions.UNDER_WAY)
+	_state.worksites.clear()
 	_port.building_levels[0] = 4
 	actions.show_view(PlayerView.capture(_state, 1))
 	assert_str(tower.tooltip_text).contains("Tour niv. 5").contains("2:30").contains(
@@ -58,9 +56,7 @@ func test_the_price_the_time_and_the_gain_are_read_before_paying() -> void:
 func test_of_two_sawmills_the_one_nobody_works_on_is_offered() -> void:
 	_port.add_building(Building.SAWMILL, PLACE)
 	_port.add_building(Building.SAWMILL, -PLACE)
-	var unit: Settlers = _state.settlers.values()[0]
-	unit.is_upgrading = true
-	unit.building_place = PLACE
+	TestMaps.start_works(_state, _port, Worksite.Kind.UPGRADE, PLACE)
 	var actions: PortActions = _actions()
 	var orders: Array[Order] = []
 	actions.order_given.connect(func(order: Order) -> void: orders.append(order))
@@ -99,5 +95,4 @@ func _actions() -> PortActions:
 	add_child(actions)
 	actions.show_view(PlayerView.capture(_state, 1))
 	actions.show_selected(_port.id)
-	actions.set_builder((_state.settlers.values()[0] as Settlers).id)
 	return actions

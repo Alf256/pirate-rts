@@ -35,7 +35,7 @@ func test_a_lighthouse_is_built_farther_than_other_buildings() -> void:
 	assert_str(_build(FRENCH_ID, Building.WRECKERS_LIGHT, PLACE)).contains("autre camp")
 	assert_str(_build(PIRATE_ID, Building.LIGHTHOUSE, PLACE)).contains("autre camp")
 	assert_str(_build(FRENCH_ID, Building.LIGHTHOUSE, PLACE)).is_empty()
-	_simulation.advance(_balance.building_time + 60.0)
+	TestMaps.finish_works(_simulation)
 	assert_bool(Lighthouse.is_in(_port(FRENCH_ID))).is_true()
 	assert_str(_build(FRENCH_ID, Building.LIGHTHOUSE, -PLACE)).contains("déjà un phare")
 
@@ -94,7 +94,7 @@ func test_the_harbour_light_is_an_upgrade_of_a_grown_port() -> void:
 	assert_str(_build_harbour_light(FRENCH_ID)).is_empty()
 	assert_int(port.stock_of(Goods.STONE)).is_equal(PLENTY - 2)
 	assert_int(port.stock_of(Goods.WOOD)).is_equal(PLENTY - 1)
-	_simulation.advance(_balance.building_time + 1.0)
+	TestMaps.finish_works(_simulation)
 	assert_bool(port.has_harbour_light).is_true()
 	assert_array(port.buildings).is_empty()
 	assert_int(port.level).is_equal(3)
@@ -176,16 +176,12 @@ func _lighthouse(player_id: int) -> Port:
 
 func _build(player_id: int, building: int, place: Vector2) -> String:
 	return _simulation.submit(player_id, BuildingSystem.build_order(
-		_settlers(player_id), building, _port(player_id).position + place
+		_port(player_id).id, building, _port(player_id).position + place
 	))
 
 
 func _build_harbour_light(player_id: int) -> String:
-	return _simulation.submit(player_id, LightSystem.harbour_light_order(_settlers(player_id)))
-
-
-func _settlers(player_id: int) -> int:
-	return _state.settlers_of(_port(player_id))[0].id
+	return _simulation.submit(player_id, LightSystem.harbour_light_order(_port(player_id).id))
 
 
 func _unload(player_id: int, count: int) -> void:

@@ -12,7 +12,6 @@ static func create_all() -> Array[GameSystem]:
 		RegrowthSystem.new(),
 		# Avant la récolte : un animal de retour peut se prendre aussitôt.
 		HuntingSystem.new(),
-		# Avant la récolte : des colons au travail ne repartent pas.
 		BuildingSystem.new(),
 		UpgradeSystem.new(),
 		BuildingRepairSystem.new(),
@@ -20,6 +19,7 @@ static func create_all() -> Array[GameSystem]:
 		HarvestSystem.new(),
 		RoadSystem.new(),
 		# Après les routes, que les charrettes suivent.
+		WorksiteSystem.new(),
 		ExploitationSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
