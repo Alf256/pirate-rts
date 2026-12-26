@@ -157,6 +157,8 @@ def humpback(folder, target):
         is_fin = (out > 0) & (points[:, 0] > -2)
         points[is_fin, 1] += np.sign(points[is_fin, 1]) * out[is_fin] * 0.45
         points[is_fin, 0] -= out[is_fin] * 0.35
+        # Relevées, leurs bouts blancs sortent de l'eau.
+        points[is_fin, 2] += out[is_fin] * 0.38
         hump = np.exp(-(((points[:, 0] + 1.9) / 0.75) ** 2)) * step(0.6, 0.0, np.abs(points[:, 1]))
         points[:, 2] += hump * step(-0.2, 0.8, points[:, 2]) * 0.35
         return points

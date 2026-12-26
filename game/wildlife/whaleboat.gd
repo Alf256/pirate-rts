@@ -160,29 +160,41 @@ func _enlist(faction: int) -> void:
 
 
 func _show_crew() -> void:
-	for index: int in ROWERS.size():
-		var seat: Vector4 = ROWERS[index]
-		_draw(index, Vector3(seat.x, seat.y, seat.z), PI, Color(
-			seat.w, 1.0, _stroke, ShipCrew.Task.ROW
-		))
-	var thrown: float = clampf(_since_throw / THROW_TIME, 0.0, 1.0)
-	_draw(4, HARPOONER, 0.0, Color(0.0, _aim, thrown, ShipCrew.Task.HARPOON))
-	_draw(5, STEERSMAN, 0.0, Color(0.0, 1.0, _time, ShipCrew.Task.HELM))
+	for index: int in SWIMMERS.size():
+		var drawing: MultiMesh = _drawings[index % ShipCrew.LOOKS]
+		drawing.set_instance_transform(index / ShipCrew.LOOKS, place_of(index))
+		drawing.set_instance_custom_data(index / ShipCrew.LOOKS, gesture_of(index))
 
 
-func _draw(index: int, place: Vector3, yaw: float, gesture: Color) -> void:
+## Les rameurs d'abord, puis le harponneur et le barreur.
+func place_of(index: int) -> Transform3D:
+	var place: Vector3 = STEERSMAN if index > ROWERS.size() else HARPOONER
+	var yaw: float = 0.0
+	if index < ROWERS.size():
+		place = Vector3(ROWERS[index].x, ROWERS[index].y, ROWERS[index].z)
+		yaw = PI
 	if is_capsized():
 		# Projetés à l'eau, puis tournés vers la coque.
+		var there: Vector3 = SWIMMERS[index]
 		var fallen: float = smoothstep(0.1, 0.7, _since_capsize / CAPSIZE_TIME)
-		place = place.lerp(SWIMMERS[index], fallen)
+		place = place.lerp(there, fallen)
 		place.y += sin(fallen * PI) * 0.6 + sin(_time * 2.0 + index) * 0.07 * fallen
-		yaw = lerp_angle(yaw, atan2(SWIMMERS[index].z, -SWIMMERS[index].x * 0.3), fallen)
-		gesture = Color(0.0, 1.0, fmod(_time * 7.0 + index * 1.9, 8.0 * PI), ShipCrew.Task.SWIM)
-	var drawing: MultiMesh = _drawings[index % ShipCrew.LOOKS]
-	drawing.set_instance_transform(index / ShipCrew.LOOKS, Transform3D(
+		yaw = lerp_angle(yaw, atan2(there.z, -there.x * 0.3), fallen)
+	return Transform3D(
 		Basis(Vector3.UP, yaw).scaled(Vector3.ONE * MAN / ShipCrew.MODEL_HEIGHT), place
-	))
-	drawing.set_instance_custom_data(index / ShipCrew.LOOKS, gesture)
+	)
+
+
+## Dans l'ordre de `sailors.gdshader` : marche, travail, avancement, puis tâche.
+func gesture_of(index: int) -> Color:
+	if is_capsized():
+		return Color(0.0, 1.0, fmod(_time * 7.0 + index * 1.9, 8.0 * PI), ShipCrew.Task.SWIM)
+	if index < ROWERS.size():
+		return Color(ROWERS[index].w, 1.0, _stroke, ShipCrew.Task.ROW)
+	if index == ROWERS.size():
+		var thrown: float = clampf(_since_throw / THROW_TIME, 0.0, 1.0)
+		return Color(0.0, _aim, thrown, ShipCrew.Task.HARPOON)
+	return Color(0.0, 1.0, _time, ShipCrew.Task.HELM)
 
 
 func _show_harpoon() -> void:

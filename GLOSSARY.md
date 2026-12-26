@@ -77,6 +77,9 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
 | Baleine | `Whale` | Animal du large qu'un baleinier chasse (`WhalingSystem`) ; harponnée, elle fuit son chasseur (`hunter_id`) jusqu'à être prise ou lâchée |
+| Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`). `WhaleLook` dit ce qui les distingue à l'écran |
+| Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur |
+| Carcasse | `Carcass` | Baleine prise, amarrée le long du baleinier pendant qu'on la dépèce |
 | Contrebande | `OilUnloadingSystem` | Vente immédiate de l'huile de baleine déchargée dans un port pirate |
 | Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |
 | Paysage | `Landscape` | Palmeraie (`PALMS`), forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
