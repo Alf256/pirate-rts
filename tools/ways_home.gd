@@ -6,15 +6,19 @@ extends SceneTree
 const TARGET: String = "res://game/ports/ways_home.gd"
 ## Encombrement d'un passant, comme dans `building_life_test.gd`, avec un peu de marge.
 const HEIGHT: float = 2.9
-const GIRTH: float = 0.14
+const GIRTHS: Array[float] = [0.14, 0.122]
 const ANKLE: float = 0.28
 const BROW: float = 0.9
 ## Pas de la recherche, en unités du modèle, et plus haute marche.
 const CELL: float = 0.18
-const STEP_UP: float = 0.32
-const FARTHEST: float = 16.0
+const STEPS_UP: Array[float] = [0.32, 0.62]
+const FARTHEST: float = 18.0
 ## Le pas de la porte : où l'on s'arrête devant elle.
 const DOORSTEP: float = 0.95
+## Un hangar ouvert n'a pas de porte : on y entre jusqu'à ne plus se voir, sous le toit. De
+## combien de côtés sur huit il doit cacher quelqu'un, de la hauteur de la caméra.
+const SHELTERS: Array[int] = [8, 7, 6]
+const VIEW_SLOPE: float = 0.9
 ## Les portes de l'atlas (`tools/models/pictures.js`).
 const DOOR: Rect2 = Rect2(208.0 / 512.0, 0.0, 200.0 / 512.0, 380.0 / 512.0)
 const COLUMNS: int = 4
@@ -45,6 +49,12 @@ class Place:
 var _ways: Dictionary[String, Dictionary] = {}
 var _plans: Dictionary[String, Array] = {}
 var _missing: PackedStringArray = []
+var _sheltered: PackedStringArray = []
+## Réglages de la recherche en cours.
+var _girth: float = GIRTHS[0]
+var _step_up: float = STEPS_UP[0]
+## 0 : on cherche une porte.
+var _shelter: int = 0
 
 
 func _init() -> void:
@@ -84,6 +94,7 @@ func run() -> void:
 	_add_plan(DepositNode.ROCK_FENCE, 1.0)
 	_write()
 	print("SANS PORTE ", _missing.size(), "\n", "\n".join(_missing))
+	print("SOUS UN TOIT ", _sheltered.size(), "\n", "\n".join(_sheltered))
 	quit()
 
 
@@ -191,11 +202,25 @@ func _add_ways(scenes: Array, scale: float, wing: PortWing = null) -> void:
 			continue
 		var best: Array[Vector3] = []
 		var is_from_end: bool = false
-		for end: int in mini(stops[key].size(), 2):
-			var found: Array[Vector3] = _way_from(place, stops[key][-end])
-			if not found.is_empty() and (best.is_empty() or _length(found) < _length(best)):
-				best = found
-				is_from_end = end == 1
+		for shelter: int in [0] + SHELTERS:
+			_shelter = shelter
+			for looseness: int in GIRTHS.size():
+				_girth = GIRTHS[looseness]
+				_step_up = STEPS_UP[looseness]
+				for end: int in mini(stops[key].size(), 2):
+					var found: Array[Vector3] = _way_from(place, stops[key][-end])
+					if not found.is_empty() and (best.is_empty() or _length(found) < _length(best)):
+						best = found
+						is_from_end = end == 1
+				if not best.is_empty():
+					break
+			if not best.is_empty():
+				if shelter > 0:
+					_sheltered.append("%s %s (%d) %.1f" % [place.title, key, shelter, _length(best)])
+				break
+		_girth = GIRTHS[0]
+		_step_up = STEPS_UP[0]
+		_shelter = 0
 		if best.is_empty():
 			_missing.append("%s %s (%d portes)" % [place.title, key, place.doors.size()])
 			continue
@@ -267,6 +292,8 @@ static func _point(from: Vector3, cell: Vector2i, height: float) -> Vector3:
 
 
 func _is_doorstep(place: Place, spot: Vector3) -> bool:
+	if _shelter > 0:
+		return _hidden_sides(place, spot) >= _shelter
 	return place.doors.any(func(door: Door) -> bool:
 		var gap: Vector3 = spot - door.center
 		return (
@@ -276,19 +303,30 @@ func _is_doorstep(place: Place, spot: Vector3) -> bool:
 		))
 
 
+func _hidden_sides(place: Place, spot: Vector3) -> int:
+	var middle: Vector3 = spot + Vector3.UP * HEIGHT * ModelScale.TOWNSFOLK / place.scale * 0.6
+	if place.solid.intersect_ray(middle, Vector3.UP).is_empty():
+		return 0
+	var hidden: int = 0
+	for side: int in 8:
+		var toward: Vector3 = Vector3(1.0, VIEW_SLOPE, 0.0).normalized().rotated(Vector3.UP, side * PI / 4.0)
+		hidden += int(not place.solid.intersect_ray(middle, toward).is_empty())
+	return hidden
+
+
 ## Hauteur du sol sous ce point, à une marche près, ou NAN. L'île est à zéro.
 func _floor_at(place: Place, spot: Vector3) -> float:
-	var hit: Dictionary = place.solid.intersect_ray(spot + Vector3.UP * STEP_UP, Vector3.DOWN)
+	var hit: Dictionary = place.solid.intersect_ray(spot + Vector3.UP * _step_up, Vector3.DOWN)
 	var height: float = -INF if hit.is_empty() else (hit["position"] as Vector3).y
 	if spot.y < 0.1:
 		height = maxf(height, 0.0)
-	return height if absf(height - spot.y) <= STEP_UP else NAN
+	return height if absf(height - spot.y) <= _step_up else NAN
 
 
 func _is_free(place: Place, spot: Vector3) -> bool:
 	var size: float = HEIGHT * ModelScale.TOWNSFOLK / place.scale
 	for side: int in 8:
-		var foot: Vector3 = spot + Vector3.RIGHT.rotated(Vector3.UP, side * PI / 4.0) * GIRTH * size
+		var foot: Vector3 = spot + Vector3.RIGHT.rotated(Vector3.UP, side * PI / 4.0) * _girth * size
 		if not place.solid.intersect_segment(
 			foot + Vector3.UP * ANKLE * size, foot + Vector3.UP * BROW * size
 		).is_empty():
