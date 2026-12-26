@@ -505,14 +505,6 @@ var weapon_effects: Dictionary[int, Dictionary] = {
 	},
 	SoldiersWeapon.POWDER_BARREL: {&"range": 0.23, &"reload": 0.5, &"hit": 0.8, &"speed": 1.4},
 }  # Repère
-var weapon_cost: Dictionary[int, Dictionary] = {
-	SoldiersWeapon.MUSKET: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
-	SoldiersWeapon.GRENADES: _cost({Goods.STONE: 1, Goods.GUNPOWDER: 1}),
-	SoldiersWeapon.ARQUEBUS: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
-	SoldiersWeapon.SWORD: _cost({Goods.WOOD: 1, Goods.STONE: 1}),
-	SoldiersWeapon.LONG_RIFLE: _cost({Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
-	SoldiersWeapon.SABRE: _cost({Goods.WOOD: 1, Goods.STONE: 1}),
-}  # Repère
 ## Sous cette distance, un canon pointe mal.
 var cannon_close_range: float = 12.0  # Repère
 ## Expérience : un point par soldat abattu, davantage pour un bâtiment ou un navire
