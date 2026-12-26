@@ -77,11 +77,13 @@ func test_every_faction_has_its_own_buildings() -> void:
 
 
 ## L'effet se lit avant de payer.
-func test_a_barracks_shows_its_front_wherever_the_shore_is() -> void:
+func test_a_building_shows_its_front_wherever_the_shore_is() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	for port: Vector2 in map.start_ports:
-		for barracks: int in Building.BARRACKS.values():
-			var yaw: float = PortDisplay.building_yaw(map, port, barracks, port + PLACE)
+		for building: int in Building.NAMES:
+			if building == Building.SHIPYARD:
+				continue  # Sa cale regarde l'eau.
+			var yaw: float = PortDisplay.building_yaw(map, building, port + PLACE)
 			var front: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, yaw)
 			var to_camera := Vector3(MatchCamera.OFFSET.x, 0.0, MatchCamera.OFFSET.z).normalized()
 			assert_float(front.dot(to_camera)).is_greater(0.9)
@@ -219,7 +221,7 @@ func test_a_scaffold_holds_the_place_of_a_building_until_it_is_finished() -> voi
 	var scaffold: Vector3 = (shown._sites[unit.id] as Node3D).global_position
 	var yaw: float = (shown._sites[unit.id] as Node3D).rotation.y
 	var usual: float = PortDisplay.building_yaw(
-		SeaMap.open_sea(), Vector2.ZERO, Building.HOUSE, PLACE
+		SeaMap.open_sea(), Building.HOUSE, PLACE
 	)
 	assert_float(angle_difference(usual, yaw)).is_equal_approx(PI / 2.0, 0.001)
 	assert_vector(scaffold).is_equal_approx(Vector3(PLACE.x, 1.0, PLACE.y), Vector3.ONE * 0.01)

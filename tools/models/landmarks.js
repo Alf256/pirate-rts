@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { worker } from './benches.js';
 import { arcade, doorAt, porch } from './houses.js';
 import { bellTower, cupola, GROUND } from './ports.js';
 import { flagpole, pot, shrub, stall } from './props.js';
@@ -51,14 +52,16 @@ function furHouse(b, style, { x, plan: { w, d } }) {
     cupola(b, style, 3.5);
     flagpole(b, style.faction, 0, 4.9, 0, 1.7);
   });
-  b.at(1.15, GROUND, -1.2, TOWARDS_SEA, () => stall(b, style.faction, 0, 0, 0));
+  b.at(1.15, GROUND, -1.33, TOWARDS_SEA, () => stall(b, style.faction, 0, 0, 0));
   pelt(b, 1.95, 0.1, TOWARDS_SEA - 0.2, 'leather');
   pelt(b, 1.75, 1.45, TOWARDS_SEA + 0.35, 'brownCloth');
-  scales(b, 0.95, 0.5);
+  scales(b, 1, 0.5);
   for (const [i, up, k, turn, tile] of [[2.3, 0, -1.55, 0.1], [2.3, 0, -1.05, -0.1, 'leather'], [2.3, 0.4, -1.3, 0.2],
     [0.55, 0, 1.62, 0.3, 'leather'], [1.15, 0, 1.66, -0.1]]) bale(b, i, Y + up, k, turn, tile);
-  b.mark('stand_merchant', 0.8, Y, -1.2);
-  b.route('docker', [[2.2, Y, -0.55], [0.35, Y, -0.35], [0.35, Y, 1.2]]);
+  b.mark('stand_merchant', 0.8, Y, -1.33);
+  b.route('docker', [[2.2, Y, -0.58], [1.7, Y, -0.44], [0.385, Y, -0.32], [0.385, Y, 1.2]]);
+  worker(b, 'tanner', 2.36, 0.18, Math.PI + 0.2);
+  worker(b, 'clerk', 1.4, 0.75, 2.63);
 }
 
 /** Clocher-mur : le pignon monte plus haut que la nef et porte deux cloches. */
@@ -128,7 +131,8 @@ function mission(b, style, hall) {
   for (const [x, z, size, seed] of [[2.35, -1.65, 0.5, 4], [1.15, -1.7, 0.42, 6], [2.35, 1.6, 0.52, 8], [1.35, 1.65, 0.4, 2]]) shrub(b, x, GROUND, z, size, seed, true);
   for (const z of [-0.35, 0.05]) pot(b, 2.4, GROUND, z, 3 + z);
   b.mark('stand_gardener', 1.95, Y, 1.35, -0.4);
-  b.route('woman', [[1.35, Y, 0.2], [1.3, Y, -0.55], [0.4, Y, -0.85]]);
+  b.route('friar', [[1.35, Y, 1.15], [1.35, Y, -0.35]]);
+  worker(b, 'sweeper', 0.72, -0.82);
 }
 
 export const landmarks = { fur_house: furHouse, mission };

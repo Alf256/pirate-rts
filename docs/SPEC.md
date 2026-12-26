@@ -255,7 +255,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Une unité de colons peut construire un bâtiment dans son port, un exemplaire de chaque par port, sauf la maison. Elle finit d'abord son trajet, marche jusqu'au chantier, puis travaille 1 min 30 sans récolter.
 - Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans arbre debout ni autre bâtiment. Un chantier naval se pose au bord de l'eau.
-- Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, il suit l'orientation du port, et une caserne fait face au joueur. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
+- Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
@@ -408,7 +408,8 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, dauphins et poissons sont du décor : les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Trois espèces d'aras, rouge, bleue et jaune, ou verte au front rouge, vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
-- Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
+- Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner, et ils ne comptent pas dans la population.
+- Chaque type de bâtiment a sa propre scène, avec au moins deux figurants : scieur et porteurs au chantier naval, commis et manutentionnaires à l'entrepôt, distillateur à sa cuve, tisserande à son métier, poudrier à son mortier, peaussier à la maison des fourrures, moine et balayeuse à la mission, tonnelier et commis au comptoir commercial, recrues à l'exercice et patrouille devant les casernes, violoniste, danseuse et buveurs à la taverne. La taverne se remplit la nuit. Un atelier arrêté par son propriétaire se vide, mais seulement pour lui : un adversaire n'en apprend rien.
 
 ### Îles et échelles
 

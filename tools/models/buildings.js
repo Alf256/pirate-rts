@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { royalArsenal } from './arsenal.js';
+import { loom, mortar, pile, sawhorse, vat, worker } from './benches.js';
 import { Builder, grid } from './builder.js';
 import { countingHouse } from './counting_house.js';
 import { house, porch, STYLES } from './houses.js';
@@ -137,7 +138,9 @@ function warehouse(b, style) {
   for (const [x, z] of [[2.2, 0.75], [1.8, 0.95], [2.2, 1.2], [1.75, 1.45]]) barrel(b, x, Y, z);
   sacks(b, 1.35, Y, 0.55, 0.3);
   if (style.faction === 'english') cart(b, -0.2, Y, 1.62, 3.1);
-  b.route('docker', [[1.15, Y, -0.75], [0.85, Y, 0], [1.7, Y, 0.3]]);
+  b.route('docker', [[1.15, Y, -0.75], [1.3, Y, -0.1], [1.7, Y, 0.27]]);
+  worker(b, 'clerk', 2.28, 0.2, TOWARDS_SEA);
+  pile(b, 1.3, 1.55, Math.PI);
 }
 
 function shipyard(b, style) {
@@ -146,9 +149,11 @@ function shipyard(b, style) {
   planksPile(b, 1.5, Y, -1.4, 0.03, 2.2);
   barrel(b, 3.1, Y, -1.55);
   barrel(b, 2.85, Y, -1.2);
-  b.mark('stand_carpenter', 0.75, GROUND + 0.03, SLIP - 1.25, -Math.PI / 2);
+  b.mark('stand_carpenter', 0.88, GROUND + 0.03, SLIP - 1.25, -Math.PI / 2);
   b.mark('stand_carpenter', -0.9, GROUND + 1.39, SLIP + 1.35, Math.PI / 2);
-  coil(b, 2.9, Y, 1.55);
+  sawhorse(b, 2.55, 0.72, -TOWARDS_SEA);
+  b.route('docker', [[2.6, Y, -0.4], [2.2, Y, -0.1], [1.6, Y, -0.12], [1.15, Y, -0.45]]);
+  coil(b, 3.2, Y, 1.5);
   anchor(b, 3.1, Y, -0.4, 1.3);
   lampPost(b, -3.2, Y, 1.55, 0.6);
 }
@@ -166,6 +171,7 @@ function watchtower(b, style) {
   barrel(b, 1.6, Y, 1.6);
   crate(b, 1.55, Y, 1.1, 0.4, 0.3);
   cannonballs(b, 1.4, Y, -1.15);
+  b.mark('stand_guard', 1.62, Y, -0.72, 0);
 }
 
 /** Alambic de cuivre sur son foyer, et le serpentin qui rejoint un tonneau. */
@@ -216,9 +222,10 @@ function distillery(b, style) {
     for (const side of [-1, 1]) for (const up of [-0.08, 0.06]) b.box('darkPlanks', [0.04, 0.06, 0.6], -1.2 + side * 0.26, y + up, -0.1);
     b.at(-1.2, y + 0.2, -0.1, TOWARDS_SEA, () => b.add(style.roof, gable(1, 0.3, 0.75), 0, 0, 0));
   }
-  for (const [x, up, z] of [[2.3, 0, 0], [2.3, 0, -0.5], [2.3, 0.62, -0.25], [2.25, 0, 1.55], [1.8, 0, 1.6]]) barrel(b, x, Y + up, z);
+  for (const [x, up, z] of [[2.44, 0, 0], [2.44, 0, -0.5], [2.44, 0.62, -0.25], [2.25, 0, 1.55], [1.8, 0, 1.6]]) barrel(b, x, Y + up, z);
   sacks(b, 0.35, Y, -1.6, 0.4);
-  b.route('docker', [[0.4, Y, -0.1], [1.75, Y, 0], [1.75, Y, -0.6]]);
+  b.route('docker', [[2.25, Y, -1.28], [1.92, Y, -0.7], [1.92, Y, 0.1]]);
+  vat(b, 2.2, 1.1, TOWARDS_SEA);
 }
 
 /** Toiles tendues sur des portiques, face à la mer. */
@@ -241,7 +248,7 @@ function clothesLines(b) {
     b.line([from, GROUND + height, z], [to, GROUND + height - 0.05, z], 0.02);
     for (let i = 0; i < 3; i++) {
       const length = 1.5 - ((i + row) % 3) * 0.22;
-      b.box(tiles[(i + row) % 3], [0.66, length, 0.035], from + 0.5 + i * 0.78, GROUND + height - 0.06 - length / 2, z, row * 0.03 - 0.03, 0, 0);
+      b.box(tiles[(i + row) % 3], [0.58, length, 0.035], from + 1 + i * 0.63, GROUND + height - 0.06 - length / 2, z, row * 0.03 - 0.03, 0, 0);
     }
   });
 }
@@ -265,15 +272,21 @@ function mendedSail(b) {
 /** Atelier de toile : chaque civilisation sèche ses pièces à sa façon. */
 function clothWorkshop(b, style) {
   hallBuilding(b, 'cloth_workshop', style);
-  if (style.faction === 'pirate') mendedSail(b);
-  else if (style.faction === 'spanish') clothesLines(b);
-  else racks(b, style.faction === 'french' ? ['blueCloth', 'whiteCloth', 'blueCloth'] : ['whiteCloth', 'yellowCloth', 'whiteCloth']);
-  for (const [y, z] of [[0.18, 1.1], [0.18, 1.48], [0.5, 1.29]]) {
-    b.cylinder('whiteCloth', [0.18, 0.18, 1.5, 9], 1.55, GROUND + y, z, 0, 0, Math.PI / 2);
+  if (style.faction === 'pirate') {
+    mendedSail(b);
+    worker(b, 'weaver', 1.92, -0.15, Math.PI);
+  } else {
+    if (style.faction === 'spanish') clothesLines(b);
+    else racks(b, style.faction === 'french' ? ['blueCloth', 'whiteCloth', 'blueCloth'] : ['whiteCloth', 'yellowCloth', 'whiteCloth']);
+    loom(b, 1.9, 1.5, Math.PI, style.faction === 'spanish' ? 'redCloth' : 'linen');
+  }
+  const rolls = style.faction === 'pirate' ? 1.4 : 0.76;
+  for (const [y, z] of [[0.18, 0], [0.18, 0.37], [0.5, 0.185]]) {
+    b.cylinder('whiteCloth', [0.18, 0.18, 1.5, 9], 1.55, GROUND + y, rolls + z, 0, 0, Math.PI / 2);
   }
   scan(b, 'basket', 0.4, Y, 1.35, 0.4, 1.2);
   scan(b, 'basket', 0.05, Y, 1.6, 1.9, 1.1);
-  b.route('woman', [[0.2, Y, -1.3], [0.2, Y, 0.9], [2.45, Y, 0.85]]);
+  b.route('woman', [[0.32, Y, -1.3], [0.32, Y, 0.95]]);
 }
 
 /** Poudrière : son magasin, loin de tout feu, et sa meule. */
@@ -289,10 +302,11 @@ function powderMill(b, style) {
     b.cylinder('darkPlanks', [0.06, 0.06, 1.35, 6], 0, 0.85, 0);
     b.beam('darkPlanks', [-0.95, 0.74, 0], [0.75, 0.74, 0], 0.08);
   });
-  for (const [x, up, z] of [[1, 0, 0.95], [1.5, 0, 0.95], [1.25, 0, 1.4], [1.25, 0.62, 1.1], [2.05, 0, 1.2]]) barrel(b, x, Y + up, z);
+  for (const [x, up, z] of [[1, 0, 0.95], [1.5, 0, 0.95], [1.25, 0, 1.4], [1.25, 0.62, 1.1], [1.74, 0, 1.44]]) barrel(b, x, Y + up, z);
   cannonballs(b, 2.15, Y, 0.35);
   sacks(b, 2.1, Y, -0.1, 0.8);
   b.route('docker', [[0.75, Y, 0.1], [1.7, Y, 0.1], [0.75, Y, 0.45]]);
+  mortar(b, 2, 0.78, -TOWARDS_SEA);
 }
 
 /** Comptoir commercial, où la métropole vient acheter. */
@@ -341,6 +355,7 @@ function manor(b, style) {
   b.at(-1.3, 0, -1.95, TOWARDS_SEA, () => laundry(b, 0, 0, 2.2, style.faction, 15));
   yard(b, [-3.75, 3.6], 1.72, -2.75);
   for (const [x, z, turn] of [[1.2, 1.5, 0.4], [1.95, 1.3, 2.9], [0, -1.6, 0.8], [-0.2, -2.3, 2.6]]) b.mark('stand_hen', x, 0, z, turn);
+  b.mark('stand_gardener', -2.25, 0, 0.1, Math.PI);
   b.route('woman', [[2.75, 0, 0.4], [2.6, 0, 1.45], [0.35, 0, 1.45], [-2.2, 0, 1.45]]);
 }
 
