@@ -83,12 +83,14 @@ var skills: Dictionary[int, Array] = {}
 var factions: Dictionary[int, int] = {}
 
 # Quêtes
-## Attente avant la première quête de la colonie et la première quête maritime, puis après
-## chacune, à `quest_wait_spread` près.
-var quest_first_wait: float = 120.0
-var sea_quest_first_wait: float = 240.0  # Repère
-var quest_wait: float = 240.0
-var quest_wait_spread: float = 30.0  # Repère
+## Chaque tranche de `quest_slice` secondes de jeu apporte à chaque joueur une quête de la
+## colonie et une quête maritime, à des moments tirés au sort : jamais avant
+## `quest_earliest`, et à `quest_gap` au moins l'une de l'autre.
+var quest_slice: float = 600.0
+var quest_earliest: float = 180.0
+var quest_gap: float = 60.0  # Repère
+## Points de score d'une quête réussie, en plus de sa récompense.
+var quest_points: int = 25
 var quests: Array[QuestKind] = [
 	QuestKind.create(
 		&"tavern_feast", [Faction.PIRATE], "Fête à la taverne",
@@ -704,10 +706,9 @@ static func trial() -> Balance:
 	balance.cart_shelter_time /= TRIAL_SPEED
 	balance.commission_delay /= TRIAL_SPEED
 	balance.trader_quay_time /= TRIAL_SPEED
-	balance.quest_first_wait /= TRIAL_SPEED
-	balance.sea_quest_first_wait /= TRIAL_SPEED
-	balance.quest_wait /= TRIAL_SPEED
-	balance.quest_wait_spread /= TRIAL_SPEED
+	balance.quest_slice /= TRIAL_SPEED
+	balance.quest_earliest /= TRIAL_SPEED
+	balance.quest_gap /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED

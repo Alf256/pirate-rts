@@ -136,7 +136,10 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Un voyageur débarque : %s" % _quest_kind(event).title)
 		QuestSystem.COMPLETED:
 			var kind: QuestKind = _quest_kind(event)
-			show_notice("%s : quête finie, %s" % [kind.title, QuestText.reward(kind)])
+			show_notice("%s : quête finie, %s" % [
+				kind.title,
+				QuestText.reward(kind, event.data["points"] as int)
+			])
 		QuestSystem.FAILED:
 			show_notice("%s : quête perdue, une autre viendra" % _quest_kind(event).title)
 		TradingPostSystem.LOST:

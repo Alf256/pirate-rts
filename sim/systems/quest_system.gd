@@ -13,6 +13,9 @@ const OFFERED: StringName = &"quest_offered"
 const COMPLETED: StringName = &"quest_completed"
 const FAILED: StringName = &"quest_failed"
 
+## Tirages au plus pour éloigner les deux quêtes d'une même tranche.
+const MAX_TRIES: int = 20
+
 
 static func accept_order(quest_id: int) -> Order:
 	return Order.create(ACCEPT, [], Vector2.ZERO, quest_id)
@@ -42,16 +45,14 @@ static func advance(
 
 ## Le but n'est plus possible : la quête part, et une autre viendra.
 static func fail(state: Match, player: Player, quest: Quest) -> void:
-	_close(state, player, quest)
+	player.quests.erase(quest)
 	state.emit_event(MatchEvent.create(FAILED, quest.to_dict()), [player.id])
 
 
 func setup(state: Match, _config: MatchConfig) -> void:
 	for player: Player in state.players.values():
-		player.quest_waits = {
-			QuestKind.Origin.COLONY: state.balance.quest_first_wait,
-			QuestKind.Origin.SEA: state.balance.sea_quest_first_wait,
-		}
+		for origin: QuestKind.Origin in QuestKind.Origin.values():
+			_plan(state, player, origin, 0)
 
 
 func order_types() -> Array[StringName]:
@@ -71,10 +72,10 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		quest.is_accepted = true
 		ConvoySystem.send(state, quest, player_id)
 	else:
-		_close(state, state.players[player_id], quest)
+		state.players[player_id].quests.erase(quest)
 
 
-func tick(state: Match, delta: float) -> void:
+func tick(state: Match, _delta: float) -> void:
 	for player: Player in state.players.values():
 		var ports: Array[Port] = state.ports_of(player.id)
 		# Sans port, personne ne l'apporte ni ne la paie : elle attend le prochain.
@@ -82,11 +83,31 @@ func tick(state: Match, delta: float) -> void:
 			continue
 		for quest: Quest in player.quests.duplicate():
 			_follow(state, player, quest, ports)
-		for origin: QuestKind.Origin in player.quest_waits:
+		for origin: QuestKind.Origin in player.quest_times:
+			if state.time < player.quest_times[origin]:
+				continue
+			# Celle d'avant n'est pas finie : la suivante arrive dès qu'elle l'est.
 			if not player.has_quest_from(origin, state.balance):
-				player.quest_waits[origin] -= delta
-				if player.quest_waits[origin] <= 0.0:
-					_offer_from(state, player, ports, origin)
+				_offer_from(state, player, ports, origin)
+				_plan(state, player, origin, floori(state.time / state.balance.quest_slice) + 1)
+
+
+## Tire l'heure de la quête de cette tranche.
+func _plan(state: Match, player: Player, origin: QuestKind.Origin, slice: int) -> void:
+	var balance: Balance = state.balance
+	var from: float = maxf(slice * balance.quest_slice, balance.quest_earliest)
+	var to: float = (slice + 1) * balance.quest_slice
+	player.quest_times[origin] = from
+	if from >= to:
+		return
+	for _try: int in MAX_TRIES:
+		player.quest_times[origin] = randf_range(from, to)
+		if player.quest_times.keys().all(func(other: int) -> bool:
+			return other == origin or (
+				absf(player.quest_times[other] - player.quest_times[origin]) >= balance.quest_gap
+			)
+		):
+			return
 
 
 func _find(state: Match, player_id: int, order: Order) -> Quest:
@@ -119,22 +140,17 @@ func _mustered(state: Match, player_id: int, level: int) -> int:
 
 
 func _reward(state: Match, player: Player, quest: Quest, kind: QuestKind) -> void:
-	_close(state, player, quest)
+	player.quests.erase(quest)
 	player.quests_done[kind.id] = player.quests_done.get(kind.id, 0) + 1
 	for goods: int in kind.reward:
 		for _load: int in kind.reward[goods]:
 			state.ports[quest.port_id].add_goods(goods)
 	SkillSystem.award(state, player.id, kind.skill_points)
-	state.emit_event(MatchEvent.create(COMPLETED, quest.to_dict()), [player.id])
-
-
-## La prochaine quête de la même origine se fait attendre.
-static func _close(state: Match, player: Player, quest: Quest) -> void:
-	player.quests.erase(quest)
-	var spread: float = state.balance.quest_wait_spread
-	player.quest_waits[state.balance.quest_kind(quest.kind_id).origin] = (
-		state.balance.quest_wait + randf_range(-spread, spread)
-	)
+	var data: Dictionary = quest.to_dict()
+	data["points"] = state.balance.quest_points
+	data["position"] = state.ports[quest.port_id].position
+	state.emit_event(MatchEvent.create(COMPLETED, data), [player.id])
+	state.add_score(player.id, state.balance.quest_points)
 
 
 func _offer_from(
