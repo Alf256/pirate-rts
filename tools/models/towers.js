@@ -59,7 +59,7 @@ function squareTower(b, style) {
   for (const y of [1.65, FLOOR - 0.06]) b.box('ochrePlaster', [side + 0.12, 0.12, side + 0.12], 0, y, 0);
   onWalls(b, side, side, (length, name) => {
     if (name === 'front') {
-      doorAt(b, style, 0, { w: 0.58, h: 0.95, isArched: true });
+      doorAt(b, style, 0, { w: 0.7, h: 1, isArched: true });
       banner(b, style.faction, 0, 2.92, 0.03, 0.62, 1.2);
     } else {
       windowAt(b, style, 0, 2.3, { w: 0.26, h: 0.46, hasShutters: false });
@@ -79,6 +79,21 @@ function squareTower(b, style) {
   flagpole(b, style.faction, 0, FLOOR + 1.8, 0, 2.1);
 }
 
+/** Corps de garde en planches, entre les pieds de la tour, et sa porte. */
+function guardroom(b, style) {
+  const [side, height] = [1.9, 1.62];
+  b.box('darkPlanks', [side, height, side], 0, height / 2, 0);
+  b.box('greyPlanks', [side + 0.3, 0.09, side + 0.3], 0, height, 0, 0.03, 0, 0.02);
+  onWalls(b, side, side, (length, name) => {
+    for (let i = 0; i < 9; i++) {
+      const isLong = i % 3 === 1;
+      b.box(isLong ? 'greyPlanks' : 'planks', [length / 9 - 0.02, height - (isLong ? 0.02 : 0.1), 0.04], ((i + 0.5) / 9 - 0.5) * length, height / 2, 0.01);
+    }
+    if (name === 'front') doorAt(b, style, 0, { w: 0.68, h: 1.08 });
+    else windowAt(b, style, 0, 0.95, { w: 0.3, h: 0.34, hasShutters: false });
+  });
+}
+
 /** Tour de guet sur pilotis, à l'échelle des pirates. */
 function woodenTower(b, style) {
   const top = 3.35;
@@ -91,12 +106,16 @@ function woodenTower(b, style) {
     for (const turn of [0, 1, 2, 3]) {
       b.at(0, 0, 0, (turn * Math.PI) / 2, () => {
         const at = (side, y) => [side * (1.18 - (y / (top + 1.35)) * 0.26), y, 1.18 - (y / (top + 1.35)) * 0.26];
-        b.beam('greyPlanks', at(-1, low), at(1, high), 0.09);
-        b.beam('greyPlanks', at(1, low), at(-1, high), 0.09);
+        // Rien ne barre la porte du corps de garde.
+        if (turn || low > 1) {
+          b.beam('greyPlanks', at(-1, low), at(1, high), 0.09);
+          b.beam('greyPlanks', at(1, low), at(-1, high), 0.09);
+        }
         b.beam('darkPlanks', at(-1, high), at(1, high), 0.12);
       });
     }
   }
+  guardroom(b, style);
   b.box('greyPlanks', [2.7, 0.12, 2.7], 0, top, 0);
   onWalls(b, 2.6, 2.6, (length, name) => {
     for (const y of [0.3, 0.55]) b.box('darkPlanks', [length + 0.1, 0.08, 0.07], 0, top + y, -0.03, 0, 0, name === 'front' ? 0.015 : -0.01);

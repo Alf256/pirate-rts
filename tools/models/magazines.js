@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { windowAt } from './houses.js';
-import { GROUND } from './ports.js';
+import { doorAt, windowAt } from './houses.js';
+import { GROUND } from './courts.js';
 import { sacks } from './props.js';
 import { dome } from './roofs.js';
 import { lump, random } from './shared.js';
@@ -9,9 +9,12 @@ import { lump, random } from './shared.js';
 
 export const atMagazine = (b, draw) => b.at(-1.1, GROUND, 0, 0, draw);
 
-function irons(b, x, width = 0.85) {
-  b.box('darkPlanks', [0.08, 1.15, width], x, 0.6, 0);
-  for (const y of [0.35, 0.9]) b.box('iron', [0.1, 0.07, width], x + 0.01, y, 0);
+/** Porte bardée de fer, vers la mer. */
+function ironDoor(b, style, x, w = 0.85) {
+  b.at(x, 0, 0, Math.PI / 2, () => {
+    doorAt(b, style, 0, { w, h: 1.02, hasLantern: false });
+    for (const y of [0.3, 0.8]) b.box('iron', [w, 0.07, 0.04], 0, y, 0.03);
+  });
 }
 
 /** Longue voûte ; les Français la couvrent d'ardoise. */
@@ -28,7 +31,7 @@ function vaulted(b, style) {
     }
   }
   for (const side of [-1, 1]) for (const x of [-0.85, 0, 0.85]) b.box('paleStone', [0.3, 1.35, 0.35], x, 0.67, side * 1.55);
-  irons(b, 1.32);
+  ironDoor(b, style, 1.31);
 }
 
 /** Rotonde blanche sous sa coupole de tuiles. */
@@ -44,11 +47,11 @@ function rotunda(b, style) {
   }
   b.box(style.wall, [0.5, 1.45, 1.2], 1.25, 0.72, 0);
   b.box('ochrePlaster', [0.56, 0.12, 1.3], 1.26, 1.46, 0);
-  b.at(0.18, 0, 0, 0, () => irons(b, 1.33, 0.72));
+  b.at(0.18, 0, 0, 0, () => ironDoor(b, style, 1.33, 0.72));
 }
 
 /** Abri de rondins, à demi couvert de terre et d'herbe. */
-function dugout(b) {
+function dugout(b, style) {
   const { range } = random(97);
   const [w, d] = [2.5, 2.5];
   for (let row = 0; row < 7; row++) {
@@ -68,7 +71,7 @@ function dugout(b) {
       2.32 - reach * reach * 0.36, Math.sin(angle) * reach, range(-0.3, 0.3), 0, range(-0.3, 0.3));
   }
   for (let i = 0; i < 9; i++) b.cylinder('greyPlanks', [0.1, 0.1, 0.7, 6], 1.2, 1.5, (i - 4) * 0.27, range(0, 3), 0, Math.PI / 2);
-  irons(b, 1.38, 0.8);
+  ironDoor(b, style, 1.4, 0.8);
   for (const side of [-1, 1]) sacks(b, 1.55, 0, side * 0.95, side);
 }
 
