@@ -316,7 +316,7 @@ func test_the_help_line_tells_what_a_whaler_can_do() -> void:
 	add_child(help)
 	help.set_selected([_ship.id])
 	help.show_view(_simulation.view_for(1))
-	assert_str(help.text).contains("baleine : la traquer").contains("ton port : charger")
+	assert_str(help.text).contains("baleine : la traquer").contains("votre port : charger")
 	_ship.hold = [Goods.WHALE_OIL]
 	help.show_view(_simulation.view_for(1))
 	assert_str(help.text).contains("décharger l'huile")

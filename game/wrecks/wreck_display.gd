@@ -55,6 +55,6 @@ func _add(wreck: Wreck, view: PlayerView) -> void:
 static func _describe(wreck: Wreck) -> String:
 	if wreck.search_progress > 0.0:
 		return "Améliorations  ·  %d %%" % roundi(wreck.search_progress * 100.0)
-	return "Ton épave : %d amélioration%s" % [
+	return "Votre épave : %d amélioration%s" % [
 		wreck.modules.size(), "s" if wreck.modules.size() > 1 else ""
 	]

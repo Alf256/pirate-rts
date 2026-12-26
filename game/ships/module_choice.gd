@@ -69,5 +69,5 @@ func _action(ship: Ship, module: int, view: PlayerView) -> BarAction:
 		var refusal: String = ModuleSystem.swap_refusal(balance, ship, module, faction)
 		action.refusal = action.refusal if refusal.is_empty() else refusal
 	if ModuleSystem.port_near(balance, ship, view.own_ports()) == null:
-		action.refusal = "Approche-le d'un de tes ports"
+		action.refusal = "Approchez-le d'un de vos ports"
 	return action

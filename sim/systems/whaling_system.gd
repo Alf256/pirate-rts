@@ -41,22 +41,22 @@ static func launch_refusal(balance: Balance, ship: Ship, whale: Whale) -> String
 		return "Traque d'abord une baleine : clic droit sur elle"
 	if whale.hunter_id != 0:
 		return (
-			"Tes baleinières sont déjà parties" if whale.hunter_id == ship.id
+			"Vos baleinières sont déjà parties" if whale.hunter_id == ship.id
 			else "Un autre baleinier la chasse déjà"
 		)
 	if ship.flensing != null:
-		return "Finis de dépecer ta baleine, ou largue-la"
+		return "Finissez de dépecer votre baleine, ou larguez-la"
 	if ship.ready_boats(balance) == 0:
 		return (
 			"Il faut du bois à bord pour réparer une baleinière" if ship.broken_boats > 0
-			else "Tes baleinières ont chaviré : attends de les repêcher"
+			else "Vos baleinières ont chaviré : attendez de les repêcher"
 		)
 	if not ship.has_room(balance):
 		return "La cale est pleine"
 	if whale.is_under:
-		return "Elle est sous l'eau : attends qu'elle remonte"
+		return "Elle est sous l'eau : attendez qu'elle remonte"
 	if ship.position.distance_to(whale.position) > balance.harpoon_range:
-		return "Trop loin : laisse le baleinier s'approcher"
+		return "Trop loin : laissez le baleinier s'approcher"
 	return ""
 
 

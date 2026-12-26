@@ -49,7 +49,7 @@ static func swap_refusal(balance: Balance, ship: Ship, module: int, faction: int
 	if old == ShipModule.LARGE_HOLD and (
 		ship.hold.size() > balance.holds_of(ship) - balance.large_hold
 	):
-		return "Décharge d'abord sa grande cale"
+		return "Déchargez d'abord sa grande cale"
 	return ""
 
 
@@ -62,7 +62,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Il faut choisir un seul navire"
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	if ship.is_raft:
-		return "Reconstruis d'abord ce navire"
+		return "Reconstruisez d'abord ce navire"
 	var faction: int = state.players[player_id].faction
 	var module: int = ORDERS.find_key(order.type)
 	var is_swap: bool = module in ShipModule.swaps(ship, faction)
