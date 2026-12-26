@@ -527,6 +527,9 @@ var upgrade_harpoon: float = 0.1
 var wide_shot_damage: float = 12.0  # Repère
 var wide_shot_reload_time: float = 6.0  # Pour chaque flanc
 var wide_shot_range: float = 30.0
+## Angle couvert, au milieu de chaque flanc : tout le côté, sauf pour un baleinier.
+var wide_shot_arc: float = PI
+var whaler_shot_arc: float = PI / 2.0
 ## Tir long : porte de `min` à `max` selon la charge, et touche le premier ennemi.
 var long_shot_damage: float = 20.0  # Repère
 var long_shot_charge_time: float = 2.0
@@ -774,6 +777,10 @@ func factor_of(ship: Ship, stat: StringName) -> float:
 	if stat == &"speed":
 		factor *= 1.0 + ship.upgrades.count(WhalerUpgrade.WINDWARD) * upgrade_speed
 	return factor * skill_factor(ship.owner_id, stat)
+
+
+func wide_shot_arc_of(ship: Ship) -> float:
+	return whaler_shot_arc if ship.ship_class == ShipClass.WHALER else wide_shot_arc
 
 
 func level_experience_of(ship: Ship) -> Array[int]:
