@@ -90,6 +90,9 @@ var is_raft: bool = false
 ## Navire marchand : la métropole l'envoie chercher une commande. Son propriétaire ne le
 ## commande pas et ne le compte pas dans sa flotte. Visible par tous.
 var is_trader: bool = false
+## Navire marchand de la Compagnie des Indes : voir `CompanySystem`. Connu de son propriétaire
+## seul, car il trahit sa spécialité.
+var is_company: bool = false
 ## Port où il apporte son or, ou 0 sur le chemin du retour, et temps qu'il passe encore à
 ## quai. Connus de l'hôte seul.
 var trade_port_id: int = 0
@@ -248,6 +251,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	if flensing != null:
 		data["flensing"] = flensing.to_dict()
 	if for_owner:
+		data["is_company"] = is_company
 		data["experience"] = experience
 		data["rebuild_progress"] = rebuild_progress
 		data["is_rebuild_paid"] = is_rebuild_paid
@@ -318,6 +322,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.is_flagship = data["is_flagship"]
 	ship.is_raft = data["is_raft"]
 	ship.is_trader = data["is_trader"]
+	ship.is_company = data.get("is_company", false)
 	ship.rebuild_progress = data.get("rebuild_progress", 0.0)
 	ship.is_rebuild_paid = data.get("is_rebuild_paid", false)
 	ship.has_destination = data.has("destination")

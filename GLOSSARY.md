@@ -66,6 +66,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |
 | Commande de la métropole | `Commission` | Cargaisons que l'Europe demande à un port contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
+| Navire de la Compagnie | `CompanySystem`, `Ship.is_company` | Navire marchand qui vient seul vendre le trop-plein d'un port (`surplus`), avec la compétence du même nom |
 | Équipage | `ShipCrew` | Marins visibles à bord. Du décor : ils ne se comptent pas et ne changent aucune règle |
 | Capitaine | `ShipCaptain` | Celui qui tient la barre d'un navire. Du décor, comme l'équipage |
 | Pont | `ShipDeck` | Points d'un navire où ses marins marchent, et leurs postes |
@@ -140,7 +141,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
-| Abordage | `Boarding` | Capture d'un navire par un pirate, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
+| Abordage | `Boarding` | Capture d'un navire par un pirate, par un corsaire qui a une lettre de marque, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
 | Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
@@ -150,6 +151,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Radeau | `Raft` | Ce qui reste du navire amiral jusqu'à sa reconstruction (`rebuild`) dans un port ; personne ne peut l'attaquer |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
+| Lettre de marque | `letter_of_marque` | Compétence des corsaires français : leurs navires abordent comme ceux des pirates |
+| Gros navire | `ShipClass.is_big` | Navire qui a choisi sa classe : frégate, galion, vaisseau de ligne ou baleinier |
 | Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Compagnie des Indes (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
 | Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. À ne pas confondre avec la capacité d'un navire |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |

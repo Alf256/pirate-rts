@@ -60,7 +60,7 @@ func _action(ship: Ship, ship_class: int, view: PlayerView) -> BarAction:
 		],
 		ShipClassSystem.choose_order(ship.id, ship_class)
 	)
-	action.ask_price(balance.class_cost, view)
+	action.ask_price(balance.class_cost_of(ship.owner_id, ship_class), view)
 	if ModuleSystem.port_near(balance, ship, view.own_ports()) == null:
 		action.refusal = "Approchez-le d'un de vos ports"
 	return action

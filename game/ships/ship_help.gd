@@ -32,7 +32,9 @@ func _refresh() -> void:
 			targets.append("votre port : décharger %s" % " et ".join(unloaded))
 		else:
 			targets.append("votre port : charger")
-		if ships.any(_sends_boats):
+		if BoardingSystem.has_letter_of_marque(_view.balance(), _view.player_id):
+			targets.append("ennemi : aborder, ou couler avec Ctrl")
+		elif ships.any(_sends_boats):
 			targets.append("ennemi : aborder avec les baleinières, ou couler avec Ctrl")
 		else:
 			targets.append("ennemi : attaquer")

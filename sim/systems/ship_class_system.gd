@@ -40,21 +40,23 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var ports: Array[Port] = state.ports_of(player_id)
 	if ModuleSystem.port_near(state.balance, ship, ports) == null:
 		return "Le navire doit être près d'un de vos ports"
-	return Cost.refusal(
-		state.balance, ports,
-		Cost.for_faction(state.balance.class_cost, state.players[player_id].faction)
-	)
+	return Cost.refusal(state.balance, ports, _price(state, player_id, order))
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var balance: Balance = state.balance
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	var port: Port = ModuleSystem.port_near(balance, ship, state.ports_of(player_id))
-	Cost.pay(balance, state.ports_of(player_id, port.id), Cost.for_faction(
-		balance.class_cost, state.players[player_id].faction
-	))
+	Cost.pay(balance, state.ports_of(player_id, port.id), _price(state, player_id, order))
 	var max_hull: float = balance.max_hull_of(ship)
 	ship.ship_class = ORDERS.find_key(order.type)
 	ship.update_level(balance)
 	# La coque plus grande arrive avec ses nouveaux points.
 	ship.hull += balance.max_hull_of(ship) - max_hull
+
+
+func _price(state: Match, player_id: int, order: Order) -> Dictionary[int, int]:
+	return Cost.for_faction(
+		state.balance.class_cost_of(player_id, ORDERS.find_key(order.type)),
+		state.players[player_id].faction
+	)
