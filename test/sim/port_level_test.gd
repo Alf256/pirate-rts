@@ -27,7 +27,7 @@ func test_a_port_does_not_grow_by_itself() -> void:
 
 
 func test_each_level_enlarges_the_stock() -> void:
-	for level: int in [1, 2, 3]:
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		_simulation = _create(Vector2(0, 2000))
 		_port_state(_simulation, FRENCH_ID).level = level
 		_simulation.advance(_balance.harvest_time * 8.0)
@@ -35,13 +35,12 @@ func test_each_level_enlarges_the_stock() -> void:
 		assert_int(port.level).is_greater_equal(level)
 		assert_int(port.stock_of(Goods.GOLD)).is_equal(_balance.stockpile_limit(port.level))
 	assert_int(_balance.stockpile_limit(1)).is_equal(_balance.max_stockpile)
-	assert_int(_balance.stockpile_limit(3)).is_greater(_balance.stockpile_limit(2))
-	assert_int(_balance.stockpile_limit(2)).is_greater(_balance.stockpile_limit(1))
+	assert_int(_balance.stockpile_limit(5)).is_equal(_balance.max_stockpile + 4)
 
 
 func test_each_level_makes_the_cannons_stronger() -> void:
 	var previous: float = 0.0
-	for level: int in [1, 2, 3]:
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		_simulation = _create(Vector2(45, 0))
 		_port_state(_simulation, FRENCH_ID).level = level
 		_simulation.advance(Simulation.STEP)

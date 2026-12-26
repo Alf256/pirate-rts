@@ -74,7 +74,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices ni de fourrures.
 - Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre.
 - Un port ne se détruit pas, il se prend : voir « Attaque des ports ».
-- Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 3 : voir « Améliorations ».
+- Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 5 : voir « Améliorations ».
 - Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une unité de colons. Tous voient le niveau d'un port.
 
 ### Menu d'un port
@@ -89,7 +89,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Colons
 
-- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 5 au maximum.
+- 4 colons forment une unité, rattachée pour toujours à son port. Un port a une unité par niveau et une par maison, donc 7 au maximum, sans compter les compétences.
 - Le joueur choisit une unité d'un clic sur la carte ou dans le menu du port, puis l'envoie sur un gisement ou sur un arbre d'un clic droit. Une unité déjà au travail peut être choisie, mais c'est une unité libre du même port qui bâtit.
 - Le joueur choisit ce que récolte chaque unité à portée du port, et peut en changer. À l'aller, l'unité change de route aussitôt ; une fois sur place, elle finit d'abord son trajet, pour ne rien perdre.
 - Sans consigne, une unité récolte ce que les autres ne récoltent pas encore, sans jamais lancer de chantier : d'abord ce qui s'exporte, puis le bois, la nourriture et la pierre. Au départ, elle va donc au bois.
@@ -116,15 +116,15 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 ### Caserne
 
-Une par port, 3 bois et 2 pierres, trois niveaux. Chaque camp a la sienne, avec une petite fonction.
+Une par port, 3 bois et 2 pierres, cinq niveaux. Chaque camp a la sienne, avec une petite fonction.
 
-| Caserne | Camp | Fonction aux niveaux 1, 2 et 3 |
+| Caserne | Camp | Fonction aux niveaux 1 à 5 |
 | --- | --- | --- |
-| Hôtel des mousquetaires | Français | Une recrue commence avec 2, 3 et 4 points d'expérience |
-| Presidio | Espagnols | Les renforts arrivent 2, 2,5 et 3 fois plus vite |
-| Repaire | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2 et 3 d'avance |
+| Hôtel des mousquetaires | Français | Une recrue commence avec 2, 3, 4, 5 et 6 points d'expérience |
+| Presidio | Espagnols | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
+| Repaire | Pirates | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance |
 
-- Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, la taverne des pirates pour le repaire : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie.
+- Reconnaissables de loin : une tourelle au toit bleu et une cour à guérites pour l'hôtel, un fort blanc à tourelles et sa tour de garde pour le presidio, la taverne des pirates pour le repaire : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Leur façade regarde toujours le joueur. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
 - Recruter, changer d'arme et recevoir des renforts se font à la caserne.
 - Un clic sur la caserne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec le prix ou la raison du refus. Armes et renforts valent pour toutes les unités à portée. La bâtir, l'améliorer et la réparer se fait dans le menu du port.
 - Repaire : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quel repaire du joueur, et seul lui la voit.
@@ -255,14 +255,14 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
 - Chaque camp est seul à pouvoir construire deux bâtiments, un de chaque par port, aux mêmes conditions que les autres. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
 
-| Bâtiment unique | Camp | Coût | Effet aux niveaux 1, 2 et 3 |
+| Bâtiment unique | Camp | Coût | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
-| Maison des fourrures | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30 et 40 points de plus |
-| Arsenal royal | Français | 3 bois, 3 pierres | Un navire y change un module déjà posé ; tout module y coûte 1, 2 et 3 ressources de moins |
-| Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40 et 55 % plus vite |
-| Hôtel des monnaies | Espagnols | 3 pierres, 2 or | 1 or remplace 2, 3 et 4 ressources manquantes dans un prix |
-| Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40 et 55 % plus vite, jusqu'à sa prochaine prise |
-| Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Les navires ennemis à moins de 120, 160 et 200 unités sont visibles et 20 % plus lents |
+| Maison des fourrures | Français | 3 bois, 2 pierres | Chaque fourrure exportée rapporte 20, 30, 40, 50 et 60 points de plus |
+| Arsenal royal | Français | 3 bois, 3 pierres | Un navire y change un module déjà posé ; tout module y coûte 1, 2, 3, 4 et 5 ressources de moins |
+| Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40, 55, 70 et 85 % plus vite |
+| Hôtel des monnaies | Espagnols | 3 pierres, 2 or | 1 or remplace 2, 3, 4, 5 et 6 ressources manquantes dans un prix |
+| Taverne | Pirates | 3 bois, 2 nourriture | Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
+| Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Les navires ennemis à moins de 120, 160, 200, 240 et 280 unités sont visibles et 20 % plus lents |
 
 - Maison des fourrures : la meilleure du joueur compte, d'où que vienne la fourrure. Deux maisons ne s'ajoutent pas.
 - Mission : son effet s'ajoute à celui des maisons.
@@ -275,7 +275,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 - Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que les ports du joueur peuvent déjà fournir, jamais de l'or.
 - Accepter met ces cargaisons de côté aussitôt, prises dans tous les ports du joueur, celui du comptoir d'abord. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
-- Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus. Il en apporte 2 et 3 de plus avec un comptoir de niveau 2 et 3.
+- Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus par niveau du comptoir.
 - À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. La commande rapporte ses points quand il quitte le quai chargé, même s'il est coulé ensuite ; coulé à quai, il n'en rapporte aucun. L'or, exporté ensuite, en rapporte aussi. La suivante arrive 60 secondes après.
 - Personne ne lui donne d'ordre. Il ne compte pas dans la flotte, ne remplace pas un navire de secours et voyage même si son joueur est absent. Il a la coque et les canons d'un galion et se défend seul.
 - Les adversaires le voient à portée de vue seulement, avec ce qu'il porte. Ils ne savent rien de la commande.
@@ -315,23 +315,29 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 ### Améliorations
 
-- Une unité de colons du port améliore un bâtiment, ou le port lui-même, jusqu'au niveau 3. Elle finit d'abord son trajet, marche jusqu'à l'ouvrage, puis travaille sans récolter : 1 min pour le niveau 2, 1 min 30 pour le niveau 3.
+- Une unité de colons du port améliore un bâtiment, ou le port lui-même, jusqu'au niveau 5. Elle finit d'abord son trajet, marche jusqu'à l'ouvrage, puis travaille sans récolter : 1 min pour le niveau 2, 1 min 30 pour le niveau 3, 2 min pour le niveau 4 et 2 min 30 pour le niveau 5.
 - Le prix se paie à la commande et une amélioration ne s'annule pas. Une seule unité à la fois travaille sur un même ouvrage.
 - L'ouvrage garde l'effet de son niveau pendant le travail.
 
-| Ouvrage | Niveau 2 | Niveau 3 | Effet aux niveaux 1, 2 et 3 |
+| Ouvrage | Niveau 2 | Niveau 3 | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
-| Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4 et 5 places par ressource ; 1, 2 et 3 unités de colons ; tirs à 5, 7,5 et 10 dégâts |
-| Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4 et 6 places de plus pour chaque ressource |
-| Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30 s, 22 s et 15 s |
-| Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2 et 3 canons de plus |
-| Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 1 min, 45 s et 30 s |
+| Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4, 5, 6 et 7 places par ressource ; 1, 2, 3, 4 et 5 unités de colons ; tirs à 5, 7,5, 10, 12,5 et 15 dégâts |
+| Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4, 6, 8 et 10 places de plus pour chaque ressource |
+| Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30, 22, 15, 12 et 10 s |
+| Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2, 3, 4 et 5 canons de plus |
+| Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 60, 45, 30, 24 et 20 s |
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
-| Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2 et 3 or de plus que la commande |
-| Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10 et 20 % plus vite, et deux maisons s'ajoutent |
+| Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or de plus que la commande |
+| Maison | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Toujours une unité de colons ; tout le port récolte et abat 0, 10, 20, 30 et 40 % plus vite, et deux maisons s'ajoutent |
 
-- Ces prix ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter.
-- Chaque niveau ajoute un détail au modèle, que tous voient. Seul le propriétaire voit qu'une amélioration est en cours.
+| Prix | Niveau 4 | Niveau 5 |
+| --- | --- | --- |
+| Tout bâtiment | 5 bois, 4 pierres, 1 rhum | 6 bois, 5 pierres, 1 rhum, 1 toile |
+| Port | 4 bois, 4 pierres, 2 nourriture, 1 rhum | 5 bois, 5 pierres, 3 nourriture, 1 toile |
+
+- Les niveaux 2 et 3 ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter. Les niveaux 4 et 5 demandent en plus du rhum et de la toile, que tous les camps savent fabriquer.
+- Un port seul peut toujours contenir le prix du niveau suivant, même sans entrepôt, à condition d'être lui-même au niveau du bâtiment à améliorer.
+- Chaque niveau ajoute un détail au modèle, que tous voient. Le niveau 4 bâtit derrière, le niveau 5 devant ou en hauteur : une aile, une tour ou une porte de plus change la silhouette. Seul le propriétaire voit qu'une amélioration est en cours.
 
 ### Ressources
 
