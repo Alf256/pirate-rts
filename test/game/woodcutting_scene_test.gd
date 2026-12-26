@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## Les colons abattent les arbres désignés d'un clic droit, et le joueur les voit tomber.
 
 const PORT: Vector2 = Vector2.ZERO
-const DEPOSIT: Vector2 = Vector2(32, 32)
+## Coin de forêt éloigné du port.
+const FAR: Vector2 = Vector2(28, 28)
 
 var _map: SeaMap
 var _scene: MatchScene
@@ -15,7 +16,6 @@ func before_test() -> void:
 		Vector2(-80, -80), Vector2(80, -80), Vector2(80, 80), Vector2(-80, 80),
 	])]
 	_map.start_ports = [PORT]
-	_map.deposits.append(Deposit.create(Goods.FURS, DEPOSIT))
 	_simulation = Simulation.new(
 		MatchConfig.create([Faction.FRENCH], [Vector2(-160, 0)], 1000, _map, [PORT])
 	)
@@ -51,11 +51,14 @@ func test_a_right_click_on_a_tree_opens_a_clearing() -> void:
 
 func test_walking_settlers_leave_the_trees_standing_but_open_a_trail() -> void:
 	var display: MapDisplay = _scene.get_node("MapDisplay")
-	assert_int(_plants_along_the_way(display)).is_greater(0)
-	TestMaps.open_everything(_simulation)
-	_simulation.advance(Balance.new().harvest_time_at(1) / 2.0)
+	assert_int(_plants_along_the_way(display, FAR)).is_greater(0)
+	assert_str(_simulation.submit(1, WoodcuttingSystem.cut_order(
+		_unit().id, _map.forest().position_of(_map.forest().near(FAR, 5.0)[0])
+	))).is_empty()
+	_simulation.advance(FAR.length() / Balance.new().settlers_speed + 1.0)
 	await await_millis(200)
-	assert_int(_plants_along_the_way(display)).is_equal(0)
+	assert_bool(_unit().is_working).is_true()
+	assert_int(_plants_along_the_way(display, _unit().position)).is_equal(0)
 	assert_bool(_is_shown(_nearest_tree())).is_true()
 
 
@@ -91,14 +94,14 @@ func _is_shown(tree: int) -> bool:
 	return false
 
 
-func _plants_along_the_way(display: MapDisplay) -> int:
+func _plants_along_the_way(display: MapDisplay, end: Vector2) -> int:
 	var count: int = 0
 	for plants: Vegetation in display._forests:
 		for places: PackedVector2Array in plants._places.values():
 			for place: Vector2 in places:
 				count += int(
 					Geometry2D.get_closest_point_to_segment(
-						place, PORT.move_toward(DEPOSIT, 8.0), PORT.move_toward(DEPOSIT, 36.0)
+						place, PORT.move_toward(end, 8.0), PORT.move_toward(end, 30.0)
 					).distance_to(place) < 0.8
 				)
 	return count

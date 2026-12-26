@@ -343,11 +343,8 @@ func test_good_harvests() -> void:
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
 		port.stockpile.clear()
-		var unit: Settlers = _state.settlers_of(port)[0]
-		unit.end_trip()
-		assert_str(
-			_submit(player_id, HarvestSystem.assign_order(unit.id, Goods.GOLD))
-		).is_empty()
+		# Au même début de travail pour les deux.
+		_state.farm_carts.clear()
 		times.append(_time_until(func() -> bool: return port.stock_of(Goods.GOLD) > 0))
 	assert_float(times[1] / times[0]).is_equal_approx(1.15, 0.02)
 
@@ -358,7 +355,6 @@ func test_full_stores() -> void:
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
 		port.stockpile.clear()
-		_submit(player_id, HarvestSystem.assign_order(_state.settlers_of(port)[0].id, Goods.GOLD))
 	_simulation.advance(120.0)
 	assert_int(_port(OTHER_ID).stock_of(Goods.GOLD)).is_equal(_balance.stockpile_limit(1))
 	assert_int(_port(LEARNED_ID).stock_of(Goods.GOLD)).is_equal(_balance.stockpile_limit(1) + 1)

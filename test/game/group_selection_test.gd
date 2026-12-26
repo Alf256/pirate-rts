@@ -7,7 +7,6 @@ const SHIP_PLACE: Vector2 = Vector2(-45, 0)
 const LAND_PLACE: Vector2 = Vector2(10, -15)
 const SEA_PLACE: Vector2 = Vector2(-50, 25)
 const FOOD_PLACE: Vector2 = Vector2(30, 24)
-const FAR_FOOD_PLACE: Vector2 = Vector2(30, -190)
 const TREE_PLACE: Vector2 = Vector2(4, 22)
 
 var _state: Match
@@ -26,7 +25,7 @@ class RecordingClient:
 	## Applique aussi les ordres acceptés, comme l'hôte.
 	var state: Match
 	var systems: Array[GameSystem] = [
-		HarvestSystem.new(), SoldiersSystem.new(), OpeningSystem.new(),
+		SoldiersSystem.new(), OpeningSystem.new(),
 	]
 	var refusals: Array[String] = []
 
@@ -50,8 +49,6 @@ func before_test() -> void:
 		Vector2(-25, -80), Vector2(120, -80), Vector2(120, 80), Vector2(-25, 80)
 	])]
 	map.deposits.append(Deposit.create(Goods.FOOD, FOOD_PLACE))
-	# Pour un second port, qui a la même ressource de son côté.
-	map.deposits.append(Deposit.create(Goods.FOOD, FAR_FOOD_PLACE))
 	map.planted = [TREE_PLACE]
 	_state = Match.new(Balance.new(), 1000, map)
 	_state.add_player(PLAYER_ID, Faction.FRENCH)
@@ -167,10 +164,6 @@ func test_a_rectangle_takes_settlers_when_there_is_nothing_else() -> void:
 	assert_int(_visible_rings("SettlersSelection")).is_equal(2)
 	_show()
 	assert_array(_chosen_settlers()).has_size(2)
-	_order(FOOD_PLACE)
-	assert_array(_types()).contains_exactly([HarvestSystem.ASSIGN, HarvestSystem.ASSIGN])
-	assert_array(_targets()).contains_exactly_in_any_order(_settlers_ids())
-	_client.orders.clear()
 	_order(TREE_PLACE)
 	assert_array(_types()).contains_exactly([WoodcuttingSystem.CUT, WoodcuttingSystem.CUT])
 	assert_array(_targets()).contains_exactly_in_any_order(_settlers_ids())
@@ -190,14 +183,12 @@ func test_a_group_stays_chosen_when_one_unit_opens_a_wild_deposit() -> void:
 	_show()
 	assert_array(_chosen_settlers()).contains_exactly_in_any_order(_settlers_ids())
 	_client.orders.clear()
-	_order(FOOD_PLACE)
+	_order(TREE_PLACE)
 	assert_array(_client.orders).has_size(2)
 
 
 func test_settlers_of_a_port_too_far_keep_their_work() -> void:
 	var far_port: Port = _state.add_port(PLAYER_ID, Vector2(20, -190))
-	assert_array(far_port.harvestable).contains([Goods.FOOD])
-	far_port.opened.append(Goods.FOOD)
 	var far: Settlers = _state.settlers_of(far_port)[0]
 	far.position = Vector2(26, 8)
 	far.trip_goods = Goods.WOOD
@@ -207,7 +198,7 @@ func test_settlers_of_a_port_too_far_keep_their_work() -> void:
 	_click(_settlers[0].position)
 	_click(far.position, true)
 	assert_array(_chosen_settlers()).contains_exactly([_settlers[0].id, far.id])
-	_order(FOOD_PLACE)
+	_order(TREE_PLACE)
 	assert_array(_targets()).contains_exactly([_settlers[0].id])
 
 
@@ -222,7 +213,7 @@ func test_the_nearest_unit_embarks_and_the_other_stays_chosen() -> void:
 	assert_int(_units[1].boarding_ship_id).is_equal(0)
 	assert_array(_client.refusals).has_size(1)
 	for _step: int in 400:
-		_client.systems[1].tick(_state, 0.05)
+		_client.systems[0].tick(_state, 0.05)
 	_show()
 	assert_int(_units[0].ship_id).is_equal(_ship.id)
 	assert_array(_soldiers()).contains_exactly([_units[1].id])

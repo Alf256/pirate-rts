@@ -2,14 +2,12 @@ extends GdUnitTestSuite
 ## Les colons à l'écran et leur panneau, du bouton jusqu'à l'hôte.
 
 
-func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking() -> void:
+func test_settlers_are_shown_walking_and_the_panel_says_what_they_do() -> void:
 	var map := SeaMap.open_sea()
-	map.deposits.append(Deposit.create(Goods.GOLD, Vector2(0, 40)))
-	TestMaps.plant(map, Vector2(40, 0))
+	TestMaps.plant(map, Vector2(0, 40))
 	var simulation := Simulation.new(
 		MatchConfig.create([Faction.FRENCH], [Vector2(-60, 0)], 1000, map, [Vector2.ZERO])
 	)
-	TestMaps.open_everything(simulation)
 	var host := MatchHost.new(simulation)
 	var client := LocalMatchClient.new(host, 1)
 	var scene: MatchScene = (load("res://game/match_scene.tscn") as PackedScene).instantiate()
@@ -34,16 +32,8 @@ func test_the_panel_sends_settlers_to_another_deposit_and_they_are_shown_walking
 	(scene.get_node("Interface/ControlBar/%PortMenu/%PortPanel") as PortPanel).select(unit.port_id)
 	assert_bool(panel.visible).is_true()
 	var row: SettlersRow = panel.row_for(unit.id)
-	assert_bool(row.button_for(Goods.GOLD).button_pressed).is_true()
-	assert_bool(row.button_for(Goods.FURS).visible).is_false()
-	row.button_for(Goods.WOOD).pressed.emit()
-	await await_millis(200)
-	assert_bool(row.button_for(Goods.WOOD).button_pressed).is_true()
 	assert_str((row.get_node("Status") as Label).text).contains("Bois dans")
-	assert_str((row.get_node("Name") as Button).text).contains("Niv. 1")
-	assert_str((row.get_node("Name") as Button).tooltip_text).contains(
-		"0/%d" % Balance.new().settlers_level_experience[0]
-	)
+	assert_str((row.get_node("Name") as Button).text).is_equal("Colons 1")
 	(scene.get_node("Interface/ControlBar/%PortMenu/%PortPanel") as PortPanel).select(0)
 	assert_bool(panel.visible).is_false()
 

@@ -45,7 +45,6 @@ func test_settlers_cut_the_chosen_trees_one_by_one_then_bring_the_wood() -> void
 	assert_int(_port().stock_of(Goods.WOOD)).is_equal(0)
 	_simulation.advance(_walk_time())
 	assert_int(_port().stock_of(Goods.WOOD)).is_equal(1)
-	assert_int(_unit().experience).is_equal(1)
 	assert_int(_simulation._state.felled.size()).is_equal(_balance.trees_per_load)
 
 
@@ -103,10 +102,6 @@ func test_everyone_sees_the_trees_fall_even_after_coming_back() -> void:
 	_simulation.take_events(PIRATE_ID)
 	_simulation.set_absent(PIRATE_ID, false)
 	assert_array(_felled(PIRATE_ID)).contains([_tree_at(SOUTH)])
-
-
-func test_experienced_settlers_cut_faster() -> void:
-	assert_float(_balance.felling_time_at(3)).is_less(_balance.felling_time_at(1))
 
 
 func _cut(place: Vector2) -> String:

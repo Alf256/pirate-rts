@@ -221,8 +221,9 @@ func _opening_action(port: Port, goods: int) -> BarAction:
 		# Trop long pour un bouton : son infobulle le donne en entier.
 		"Trappeurs" if goods == Goods.FURS else Deposit.EXPLOITATIONS[goods],
 		Portraits.EXPLOITATIONS[goods],
-		"%s : les colons y récoltent %s\nTravail des colons : %s" % [
-			Deposit.EXPLOITATIONS[goods], GoodsNames.NAMES[goods].to_lower(),
+		"%s : %s toutes les %s, puis plus besoin de colons\nTravail des colons : %s" % [
+			Deposit.EXPLOITATIONS[goods], GoodsNames.counted(goods, 1),
+			Countdown.text(_balance.harvest_time),
 			Countdown.text(_balance.work_time_of(_view.player_id, _balance.opening_time)),
 		],
 		OpeningSystem.open_order(_builder_id, goods)
@@ -470,7 +471,7 @@ func _describe_unique(building: int, level: int) -> String:
 				_balance.fur_house_points[level - 1]
 			)
 		Building.MISSION:
-			return "Les colons de ce port récoltent l'or %d %% plus vite" % roundi(
+			return "La mine d'or de ce port produit %d %% plus vite" % roundi(
 				_balance.mission_gold_speed[level - 1] * 100.0
 			)
 		Building.ROYAL_ARSENAL:

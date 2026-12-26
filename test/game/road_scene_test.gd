@@ -89,7 +89,7 @@ func test_each_faction_has_its_own_paving_and_lanterns() -> void:
 	assert_array(pavings).contains_exactly([0, 1, 2])
 
 
-func test_the_menus_say_that_the_porters_are_on_their_way() -> void:
+func test_the_menus_say_that_the_cart_is_on_its_way() -> void:
 	_port.add_building(Building.DISTILLERY, PLACE)
 	_port.add_building(Building.SHIPYARD, -PLACE)
 	_port.add_building(Building.MUSKETEERS_HALL, PLACE.orthogonal())
@@ -106,18 +106,18 @@ func test_the_menus_say_that_the_porters_are_on_their_way() -> void:
 	var menu: PortMenu = bar.get_node("%PortMenu")
 	menu.select(_port.id)
 	var row: RefiningRow = menu.get_node("%RefiningPanel").get_child(0)
-	assert_str((row.get_node("Content/Status") as Label).text).is_equal("porteurs en route")
-	assert_str((menu.get_node("%PortActions/%Status") as Label).text).contains("porteurs")
+	assert_str((row.get_node("Content/Status") as Label).text).is_equal("charrette en route")
+	assert_str((menu.get_node("%PortActions/%Status") as Label).text).contains("charrette")
 	menu.select(0)
 	var barracks: BarracksMenu = _scene.find_children("*", "BarracksMenu", true, false)[0]
 	barracks.select(_port.id)
 	var recruit: ActionButton = barracks.button_for(SoldiersSystem.RECRUIT)
 	assert_bool(recruit.disabled).is_true()
-	assert_str(recruit.tooltip_text).contains("porteurs")
+	assert_str(recruit.tooltip_text).contains("charrette")
 	_state.porters_for(_port, Building.DISTILLERY).flee(9.0)
 	_show()
 	menu.select(_port.id)
-	assert_str((row.get_node("Content/Status") as Label).text).is_equal("porteurs en fuite")
+	assert_str((row.get_node("Content/Status") as Label).text).is_equal("charrette en fuite")
 
 
 func _show() -> void:
