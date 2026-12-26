@@ -42,9 +42,9 @@ func test_every_port_has_room_for_a_lighthouse_by_the_sea() -> void:
 		)).override_failure_message("Pas de place pour un phare au port %s" % port).is_not_null()
 
 
-func test_standing_trees_must_be_cut_first() -> void:
+func test_standing_trees_do_not_stop_a_building() -> void:
 	var place: Vector2 = _wooded_place()
-	assert_str(_refusal(_nothing, Building.TOWER, place)).contains("à abattre")
+	assert_str(_refusal(_nothing, Building.TOWER, place)).is_empty()
 	assert_str(_refusal(_everything, Building.TOWER, place)).is_empty()
 
 
@@ -70,7 +70,7 @@ func _refusal(felled: Dictionary[int, bool], building: int, place: Vector2) -> S
 func _wooded_place() -> Vector2:
 	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
 		if (
-			BuildingGround.trees_on(_balance, _map, _nothing, place) > 1
+			BuildingGround.trees_on(_balance, _map, _nothing, place).size() > 1
 			and _refusal(_everything, Building.TOWER, place).is_empty()
 		):
 			return place
