@@ -10,12 +10,14 @@ const NIGHT: StringName = &"night"
 const LOW_SUN_HEIGHT: float = -13.0
 const DAWN_TURN: float = 100.0
 ## Chaque passage a deux teintes : près du jour, puis près de la nuit.
-const DUSK_SUNS: Array[Color] = [Color(1.0, 0.5, 0.16), Color(0.86, 0.3, 0.5)]
-const DUSK_AMBIENTS: Array[Color] = [Color(0.95, 0.58, 0.4), Color(0.56, 0.36, 0.86)]
+const DUSK_SUNS: Array[Color] = [Color(1.0, 0.56, 0.34), Color(0.88, 0.42, 0.66)]
+const DUSK_AMBIENTS: Array[Color] = [Color(0.92, 0.62, 0.72), Color(0.74, 0.5, 0.9)]
 const DUSK_SKIES: Array[Color] = [Color(0.72, 0.38, 0.2), Color(0.32, 0.18, 0.46)]
-const DAWN_SUNS: Array[Color] = [Color(1.0, 0.84, 0.44), Color(1.0, 0.56, 0.62)]
-const DAWN_AMBIENTS: Array[Color] = [Color(1.0, 0.86, 0.62), Color(0.96, 0.6, 0.76)]
+const DAWN_SUNS: Array[Color] = [Color(1.0, 0.84, 0.56), Color(1.0, 0.62, 0.7)]
+const DAWN_AMBIENTS: Array[Color] = [Color(1.0, 0.84, 0.78), Color(0.98, 0.68, 0.84)]
 const DAWN_SKIES: Array[Color] = [Color(0.82, 0.68, 0.42), Color(0.66, 0.38, 0.5)]
+## Clarté ajoutée quand le soleil est couché mais que le ciel luit encore.
+const TWILIGHT_GLOW: float = 0.45
 ## Parts de nuit où la première teinte, puis la seconde, est pleine.
 const NEAR_DAY: float = 0.25
 const NEAR_NIGHT: float = 0.5
@@ -96,7 +98,9 @@ func show_night(night: float, is_morning: bool = false) -> void:
 	_environment.ambient_light_color = _tint(
 		_day_ambient, DAWN_AMBIENTS if is_morning else DUSK_AMBIENTS
 	).lerp(NIGHT_AMBIENT, rising)
-	_environment.ambient_light_energy = lerpf(_day_ambient_energy, NIGHT_AMBIENT_ENERGY, rising)
+	_environment.ambient_light_energy = lerpf(
+		_day_ambient_energy + TWILIGHT_GLOW * setting, NIGHT_AMBIENT_ENERGY, rising
+	)
 	_environment.background_color = _tint(
 		_day_sky, DAWN_SKIES if is_morning else DUSK_SKIES
 	).lerp(NIGHT_SKY, rising)
