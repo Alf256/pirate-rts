@@ -424,7 +424,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
 - Seul un baleinier la chasse. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités. Pour les autres navires, un message le dit.
 - Le joueur choisit quand lâcher les baleinières, avec le bouton du navire ou la touche H : la baleine doit être en surface, à 36 unités au plus. Elles rament 5 secondes, puis lancent leur harpon.
-- Chance de la prendre : 50 %, 8 points de plus par niveau du baleinier et 8 de moins par niveau de la baleine. À niveaux égaux, elle est donc de 50 %. La bonne distance est entre 14 et 24 unités ; en dehors, la chance est divisée par 3. Seul l'instant du lâcher compte.
+- Chance de la prendre : 50 %, 8 points de plus par niveau du baleinier et 8 de moins par niveau de la baleine. « Tuer Willy » en ajoute 10 à chaque fois. À niveaux égaux, elle est donc de 50 %. La bonne distance est entre 14 et 24 unités ; en dehors, la chance est divisée par 3. Seul l'instant du lâcher compte.
 - Deux cercles autour de la baleine traquée bordent la bonne distance ; ils sont verts quand le baleinier y est. Le bouton montre la chance en pourcentage, ou pourquoi il faut attendre.
 - Une baleine prise rapporte 50 points et 10 par niveau de la baleine, et 3 points d'expérience au baleinier. Un lancer manqué rapporte 1 point d'expérience.
 - Manquée, la baleine s'échappe. Elle s'échappe aussi, sans rien rapporter, si le baleinier change d'ordre ou coule avant le lancer. Elle disparaît de la carte et reparaît une minute plus tard, à 300 unités au moins, dans un autre banc de sa race qui a de la place, ou seule. Elle garde sa race et son niveau.
@@ -549,7 +549,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Tout le monde voit ce que porte un navire en vue.
 - Une cale qui n'est pas vide réduit la vitesse de 25 %.
 - Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire voient son nom. Un navire capturé garde le sien.
-- Un navire gagne 1 point d'expérience par cargaison exportée, par navire coulé et par navire abordé. La chasse en rapporte aussi : voir « Baleines ». Niveau 2 à 2 points, niveau 3 à 5 points : 10 % de vitesse en plus à chaque niveau.
+- Un navire gagne 1 point d'expérience par cargaison exportée, par navire coulé et par navire abordé. La chasse en rapporte aussi : voir « Baleines ». Niveau 2 à 2 points, niveau 3 à 5 points : 10 % de vitesse en plus à chaque niveau. Le niveau 3 est le dernier, sauf pour un baleinier.
 - Le tir fatal d'un navire lui donne le point ; celui d'un port n'en donne à personne.
 - Tous voient le niveau d'un navire, son propriétaire voit aussi son expérience. Il les garde en Europe et s'il est capturé.
 
@@ -558,6 +558,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un port ne construit que le petit navire de son camp : **goélette** pour les Français, **chébec** pour les Pirates, **patache** pour les Espagnols. Les Anglais auront l'aviso. Un navire de secours est aussi un petit navire.
 - À 3 points d'expérience, il choisit une des quatre classes à moins de 55 unités d'un de ses ports, contre 3 bois, 2 pierres et 1 toile. Le choix est définitif. Il garde son nom, son expérience, son niveau et ses modules ; la coque en plus arrive aussitôt.
 - La barre du navire dit combien de points il manque, puis montre les quatre classes avec leur prix et leur effet.
+- Un baleinier monte jusqu'au niveau 7 : 2, 5, 9, 14, 20 et 27 points d'expérience. Au-delà du niveau 3, son niveau ne le rend plus plus rapide, mais il augmente toujours sa chance de harponner.
+- À chaque niveau gagné, y compris avant de devenir baleinier, il choisit une amélioration : **Grande cale**, 1 cargaison de plus ; **À contre-vent**, 10 % de vitesse de plus ; **Tuer Willy**, 10 points de chance de harponner de plus. Le choix est gratuit, se fait en mer et reste acquis, même capturé. On peut reprendre la même : elles s'additionnent. Les modules restent à part.
 
 | | Petit navire | Frégate | Galion | Vaisseau de ligne | Baleinier |
 | --- | --- | --- | --- | --- | --- |
