@@ -60,7 +60,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if soldiers == null or soldiers.owner_id != player_id:
 		return "Ces soldats ne sont pas à vous"
 	if soldiers.is_aboard():
-		return "Ces soldats sont en mer : débarque-les d'abord"
+		return "Ces soldats sont en mer : débarquez-les d'abord"
 	if order.type == REFILL:
 		return _refill_rejection(state, soldiers)
 	var foe: Foe = _foe_near(state, player_id, order.target)
@@ -419,7 +419,7 @@ func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
 	if _barracks_near(state, soldiers) == null and (
 		_way_to_barracks(state, soldiers) == LandNavigation.NOWHERE
 	):
-		return "Aucune de tes casernes n'est accessible à pied"
+		return "Aucune de vos casernes n'est accessible à pied"
 	return ""
 
 

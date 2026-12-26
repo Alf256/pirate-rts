@@ -2,6 +2,8 @@
 
 Documents en français, code en anglais. Un concept a un seul nom dans le code : celui de ce tableau. Un nouveau concept s'ajoute ici dans la même PR que son code.
 
+Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bouton reste à l'infinitif : « Bâtir ». `formal_address_test.gd` le vérifie.
+
 | Français | Code | Définition |
 | --- | --- | --- |
 | Partie | `Match` | Une session de jeu, du départ à la victoire |
@@ -12,6 +14,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Carte des côtes | `ShoreMap` | Distance à la côte lue par l'affichage de la mer ; sans effet sur les règles |
 | Sillage | `Wake` | Écume autour et derrière un navire ; sans effet sur les règles |
 | Trace, sillage qu'on peut suivre | `WakeTrail` | Morceau de sillage qui reste sur l'eau, vu seulement à portée de vue |
+| Trace de baleine | `WhaleTrail` | Rond lisse, ou écume d'un souffle (`is_blow`), laissé par une baleine et propre à sa race |
 | Navigation | `Navigation` | Dit où un navire peut aller et par quel chemin |
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
@@ -151,8 +154,7 @@ Documents en français, code en anglais. Un concept a un seul nom dans le code :
 | Groupe du menu | `PortActions.Group` | Bâtir, exploiter ou améliorer : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires, des colons ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
-| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons à l'encre sur un parchemin, avec un dessin qui bouge (`TitleScene`) |
-| Table du capitaine | `CaptainDesk` | Décor de l'écran de lancement et du salon : le parchemin, la bougie qui l'éclaire et ce qui traîne autour |
+| Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |
 | Exploration | `Exploration` | Ce qu'un joueur a déjà vu de la carte, dessiné à l'encre une fois hors de vue |
 | Hôte | `Host` | Machine du joueur qui calcule la partie |

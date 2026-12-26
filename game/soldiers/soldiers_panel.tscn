@@ -39,7 +39,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.776, 0.596, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "Clic droit  —  terre : y aller  ·  ennemi ou bâtiment : attaquer  ·  ton navire près d'une plage : embarquer
+text = "Clic droit  —  terre : y aller  ·  ennemi ou bâtiment : attaquer  ·  votre navire près d'une plage : embarquer
 En marche, ils n'attaquent pas  ·  30 secondes à côté d'un port ennemi : le prendre"
 
 [node name="Weapons" type="HBoxContainer" parent="."]

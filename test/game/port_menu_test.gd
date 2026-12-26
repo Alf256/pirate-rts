@@ -139,6 +139,18 @@ func test_the_top_bar_counts_the_ten_goods_on_one_line() -> void:
 	assert_float(bar.get_combined_minimum_size().x).is_less_equal(1280.0)
 
 
+func test_the_top_bar_stays_thin_with_a_full_stock_and_high_scores() -> void:
+	for goods: int in Goods.ALL:
+		_state.ports[_port_id].stockpile[goods] = 88
+	for player: Player in _state.players.values():
+		player.score = 1999
+	_show()
+	await await_idle_frame()
+	var panel: ScorePanel = _scene.get_node("Interface/ScorePanel")
+	assert_float(panel.bar_height()).is_less_equal(32.0)
+	assert_float(panel.get_combined_minimum_size().x).is_less_equal(1280.0)
+
+
 func _show() -> void:
 	_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))
 
