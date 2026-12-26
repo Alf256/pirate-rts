@@ -13,8 +13,6 @@ const BOTTOM: float = 17.6
 const CLIMBS_PER_BREACH: int = 3
 ## De loin, le souffle est dessiné plus grand.
 const FAR_BLOW: float = 1.8
-## Harponnée, elle fait tout plus vite.
-const FLIGHT_PACE: float = 3.0
 ## Instant du cycle, hauteur du corps et inclinaison en degrés.
 const SWIM: Array[Vector3] = [
 	Vector3(0.0, 0.3, 4.0), Vector3(3.2, -0.5, -2.0), Vector3(5.2, 0.4, 5.0),
@@ -77,7 +75,7 @@ var is_old: bool = false:
 
 var _is_under: bool = false
 var _has_left: bool = false
-var _pace: float = 1.0
+var _is_hunted: bool = false
 ## Vues reçues : l'heure, puis la place et le cap.
 var _times: PackedFloat32Array = []
 var _places: Array[Vector3] = []
@@ -108,7 +106,7 @@ func _process(_delta: float) -> void:
 func show_whale(whale: Whale, time: float) -> void:
 	_is_under = whale.is_under
 	_has_left = false
-	_pace = FLIGHT_PACE if whale.hunter_id != 0 else 1.0
+	_is_hunted = whale.hunter_id != 0
 	multimesh.visible_instance_count = 0 if whale.is_far else 1
 	_spray.show_over_fog(whale.is_far)
 	_spray.scale = Vector3.ONE * (FAR_BLOW if whale.is_far else 1.0)
@@ -148,7 +146,7 @@ func advance(delta: float, time: float) -> void:
 ## En surface, le début du cycle recommence. Au fond, elle attend.
 func _live(delta: float) -> void:
 	var before: float = cycle
-	cycle += delta * _pace
+	cycle += delta
 	if before < DIVE_START:
 		if _is_under:
 			cycle = maxf(cycle, DIVE_START)
@@ -158,7 +156,7 @@ func _live(delta: float) -> void:
 		if _is_under:
 			cycle = BOTTOM
 		else:
-			is_breaching = _pace == 1.0 and randi() % CLIMBS_PER_BREACH == 0
+			is_breaching = not _is_hunted and randi() % CLIMBS_PER_BREACH == 0
 	elif cycle >= PERIOD:
 		cycle -= PERIOD
 

@@ -7,6 +7,7 @@ signal order_given(order: Order)
 const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
 const CARDS_PER_LINE: int = 5
 const REPAIR_ICON: Texture2D = preload("res://assets/hud/ship.png")
+const WHALEBOAT_ICON: Texture2D = preload("res://assets/hud/whaleboat.svg")
 const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
 ## Écart compris.
 const CARD_WIDTH: float = 123.0
@@ -28,12 +29,14 @@ var _selected: Array[int] = []
 @onready var _module_choice: ModuleChoice = %ModuleChoice
 @onready var _class_choice: ShipClassChoice = %ShipClassChoice
 @onready var _repair: ActionButton = %Repair
+@onready var _whaleboats: ActionButton = %Whaleboats
 @onready var _cards: HFlowContainer = %Cards
 
 
 func _ready() -> void:
 	_name_editor.order_given.connect(order_given.emit)
 	_repair.chosen.connect(order_given.emit)
+	_whaleboats.chosen.connect(order_given.emit)
 	_module_choice.order_given.connect(order_given.emit)
 	_class_choice.order_given.connect(order_given.emit)
 
@@ -105,6 +108,10 @@ func _show_details(ship: Ship) -> void:
 		lines.append("Pris dans le feu des naufrageurs : %d %% plus lent" % roundi(
 			_balance.wreckers_light_slowdown * 100.0
 		))
+	_whaleboats.visible = ship.ship_class == ShipClass.WHALER
+	if _whaleboats.visible:
+		_whaleboats.show_action(_whaleboats_action(ship))
+		lines.append_array(_describe_boats(ship))
 	_hold_text.text = "  ·  ".join(lines)
 	_repair.show_action(_rebuild_action(ship) if ship.is_raft else _repair_action(ship))
 	_module_choice.show_ship(ship, _view)
@@ -131,6 +138,46 @@ func _rebuild_action(ship: Ship) -> BarAction:
 	if ModuleSystem.port_near(_balance, ship, _view.own_ports()) == null:
 		action.refusal = "Amène le radeau près d'un de tes ports"
 	return action
+
+
+## La chance est celle d'un lâcher à cet instant.
+func _whaleboats_action(ship: Ship) -> BarAction:
+	var whale: Whale = _view.whales.get(ship.hunt_target_id)
+	var action := BarAction.create(
+		WhalingSystem.LAUNCH, "Baleinières", WHALEBOAT_ICON,
+		(
+			"Touche H. Elles rament vers la baleine traquée et la harponnent. La bonne distance"
+			+ " est entre %d et %d unités, entre les deux cercles : hors de là, la chance est"
+			+ " divisée par %d. Ton niveau l'augmente, celui de la baleine la réduit."
+		) % [
+			roundi(_balance.harpoon_good_min), roundi(_balance.harpoon_good_max),
+			roundi(1.0 / _balance.harpoon_bad_distance),
+		],
+		WhalingSystem.launch_order([ship.id])
+	)
+	action.refusal = WhalingSystem.launch_refusal(_balance, ship, whale)
+	if whale == null:
+		action.note = "aucune baleine"
+	elif whale.hunter_id == ship.id:
+		action.note = "en chasse"
+	elif action.refusal.is_empty():
+		action.note = "%d %%" % roundi(_balance.harpoon_chance(ship, whale) * 100.0)
+	else:
+		action.note = "attends"
+	return action
+
+
+func _describe_boats(ship: Ship) -> PackedStringArray:
+	var lines: PackedStringArray = [
+		"Baleinières %d/%d" % [ship.ready_boats(_balance), _balance.whaleboats]
+	]
+	if not ship.boats_adrift.is_empty():
+		lines.append("une repêchée dans %d s" % ceili(ship.boats_adrift.min()))
+	if ship.broken_boats > 0:
+		lines.append("%d à réparer : charge %d bois dans un port" % [
+			ship.broken_boats, ship.broken_boats * _balance.whaleboat_repair_wood
+		])
+	return lines
 
 
 ## Le prix est celui d'une remise à neuf, mais il se paie au fur et à mesure.
