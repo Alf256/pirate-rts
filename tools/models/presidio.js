@@ -182,8 +182,7 @@ export function presidio(b, style) {
   crate(b, 2.58, Y, -2, 0.42, 0.3);
   cannonballs(b, 2.5, Y, -1.58);
   b.mark('stand_guard', SHIFT + WALLS.x - 0.26, GROUND + WALLS.height + 0.02, 1.22, 0);
-  // Devant la porte, la garde se tient sur la bordure du quai, plus haute que la cour.
-  const kerb = GROUND + 0.11;
-  b.route('guard', [[2.72, kerb, -0.15], [2.72, kerb, 1]]);
-  for (const z of [-0.6, -1.1]) b.mark('stand_pikeman', 2.72, kerb, z, 0);
+  // La garde se tient devant la porte.
+  b.route('guard', [[2.72, Y, -0.15], [2.72, Y, 1]]);
+  for (const z of [-0.6, -1.1]) b.mark('stand_pikeman', 2.72, Y, z, 0);
 }
