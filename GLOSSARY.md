@@ -72,10 +72,11 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Pont | `ShipDeck` | Points d'un navire où ses marins marchent, et leurs postes |
 | Service | `ShipCrew.Duty` | Ce qui occupe tout l'équipage : mer, repos, tempête ou combat |
 | Équipage reposé | `crew_rest` | Navire réparé dans un port qui a une taverne : il aborde plus vite jusqu'à sa prochaine prise |
-| Route | `Port.roads`, `RoadSystem`, `RoadGround` | Chemin du dépôt (entrepôt ou port) à un bâtiment qui consomme des ressources |
+| Route | `Port.roads`, `RoadSystem`, `RoadGround` | Chemin de la porte du dépôt (entrepôt ou port) à celle d'un bâtiment ou d'une exploitation |
+| Porte | `Doorway` | Où s'arrête la route d'un bâtiment, d'un port ou d'une exploitation, et la direction par laquelle on en sort (`outward`) |
 | Réseau de routes | `RoadNetwork`, `RoadMesh` | Les routes d'un port réunies en une seule chaussée : tronçons (`branches`), croisements et petites places (`squares`) |
 | Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |
-| Porteurs | `Porters` | Deux personnes par route, qui apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue ; ce ne sont pas des colons |
+| Porteurs | `Porters` | Deux personnes par bâtiment qui consomme des ressources, qui apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue ; ce ne sont pas des colons |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources, par ses colons |
 | Port | `Port` | Stocke, construit, répare et tire |
@@ -87,7 +88,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Ressource | `Goods` | Donnée par les îles (`NATURAL`) : `WOOD` (bois), `FOOD` (nourriture), `STONE` (pierre), `GOLD` (or), `FURS` (fourrures), `SPICES` (épices) ; ou fabriquée au port : `RUM` (rhum), `CLOTH` (toile), `GUNPOWDER` (poudre noire) ; ou tirée des baleines : `WHALE_OIL` (huile de baleine). `EXPORTED` : celles que l'Europe achète |
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
-| Relief | `Relief` | Hauteur du sol d'une île, la même pour les règles et l'affichage |
+| Relief | `Relief` | Hauteur du sol d'une île, pour les règles. L'affichage y ajoute les sols aplatis |
+| Sol aplati | `LevelledGround`, `IslandGround` | Terrain mis à plat sous un bâtiment, pour l'affichage seulement |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
 | Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
 | Baleine dangereuse | `WhaleRamSystem` | Baleine de niveau 4 ou 5 : elle heurte (`RAMMED`) les navires qui passent trop près |

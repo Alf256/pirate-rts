@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { arcade, doorAt, windowAt } from './houses.js';
-import { GROUND } from './ports.js';
+import { GROUND } from './courts.js';
 import { banner, barrel, cannonballs, crate, flagpole, lantern, pot, sacks } from './props.js';
 import { hipRoof } from './roofs.js';
 import { sentryBox } from './towers.js';

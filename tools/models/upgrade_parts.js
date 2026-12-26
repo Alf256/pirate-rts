@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GROUND } from './ports.js';
+import { GROUND } from './courts.js';
 import { gable } from './shared.js';
 
 /** Pièces communes aux détails des niveaux, dans le repère des modèles. */
@@ -31,7 +31,9 @@ export function shed(b, x, y, z, width, depth, height) {
   b.add('greyPlanks', gable(width + 0.4, 0.6, depth + 0.4), x, y + height, z);
 }
 
-/** Terre-plein qui descend sous un terrain en pente. */
-export function terrace(b, tile, x, z, width, depth) {
-  b.box(tile, [width, 2.6, depth], x, GROUND - 1.32, z);
+/** Toit conique et sa boule. */
+export function cone(b, tile, x, y, z, radius, height, sides = 12) {
+  b.cylinder('darkPlanks', [radius * 1.02, radius * 0.96, 0.08, sides], x, y, z);
+  b.cylinder(tile, [0.05, radius * 1.06, height, sides], x, y + height / 2 + 0.03, z);
+  b.add('gold', new THREE.SphereGeometry(0.08, 7, 5), x, y + height + 0.09, z);
 }

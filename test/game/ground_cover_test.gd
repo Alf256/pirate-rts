@@ -24,7 +24,7 @@ func before_test() -> void:
 	_camera.limit_to(SEA)
 	_cover = auto_free(GroundCover.new())
 	add_child(_cover)
-	_cover.setup(_map)
+	_cover.setup(_map, LevelledGround.new())
 
 
 func test_details_cover_the_ground_around_the_camera() -> void:

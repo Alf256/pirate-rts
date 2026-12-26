@@ -26,6 +26,10 @@ var shore: ShoreMap
 ## Arbres abattus, par leur rang dans la forêt.
 var felled: Dictionary[int, bool] = {}
 var _map: SeaMap
+var _ground := LevelledGround.new()
+## Sols aplanis pour les bâtiments de chaque port.
+var _towns: Dictionary[int, PackedVector2Array] = {}
+var _lands: Array[IslandGround] = []
 ## Un par bosquet de la forêt, dans le même ordre.
 var _forests: Array[Vegetation] = []
 var _details := Vector2i(1, 1)
@@ -44,17 +48,16 @@ func show_map(map: SeaMap) -> void:
 	_paint_landscapes(map)
 	for relief: Relief in map.reliefs():
 		shore.add_island(relief)
-		var island := MeshInstance3D.new()
-		island.mesh = IslandMesh.build(relief)
-		island.material_override = GROUND
-		_islands.add_child(island)
+		var land := IslandGround.new(relief, _ground)
+		_lands.append(land)
+		_islands.add_child(land)
 	Vegetation.load_models()
 	for grove: Forest.Grove in map.forest().groves:
 		var plants := Vegetation.new()
 		plants.grow(map.forest(), grove)
 		_forests.append(plants)
 		_islands.add_child(plants)
-	_cover.setup(map)
+	_cover.setup(map, _ground)
 	_place_europe(map)
 	_place_outside(map.bounds)
 
@@ -81,7 +84,38 @@ func hide_limits() -> void:
 
 ## Hauteur affichée du sol, à appeler après `show_map`.
 func ground_height(point: Vector2) -> float:
-	return _map.height_at(point)
+	return _ground.height_at(point, _map.height_at(point))
+
+
+## Aplanit le sol sous les bâtiments et les chantiers de ce port, et le rend là où il n'y en
+## a plus. Renvoie les centres des sols qui ont changé.
+func level_town(port_id: int, places: PackedVector2Array) -> PackedVector2Array:
+	var changed: PackedVector2Array = []
+	for place: Vector2 in _towns.get(port_id, PackedVector2Array()):
+		if place not in places:
+			_ground.remove(place)
+			changed.append(place)
+	for place: Vector2 in places:
+		if not _ground.has(place):
+			_ground.add(place, _map.height_at(place))
+			changed.append(place)
+	_towns[port_id] = places
+	if changed.is_empty():
+		return changed
+	var area := Rect2(changed[0], Vector2.ZERO)
+	for place: Vector2 in changed:
+		area = area.expand(place)
+		clear_ground(place, LevelledGround.REACH)
+		for tree: int in _map.forest().near(place, LevelledGround.REACH):
+			var standing: Vector3 = _place_of(tree).origin
+			for plants: Vegetation in _forests:
+				if plants.settle(tree, standing.y):
+					break
+	area = area.grow(LevelledGround.REACH)
+	_cover.relevel(area)
+	for land: IslandGround in _lands:
+		land.relevel(area)
+	return changed
 
 
 ## Écarte les plantes sur le passage des colons. Les arbres restent.
@@ -120,12 +154,18 @@ func _grow_tree(tree: int, stage: int) -> void:
 	if not GROWTH_SIZES.has(stage):
 		_remove_tree(tree, false)
 		return
-	var place: Transform3D = _map.forest().place_of(tree).scaled_local(
-		Vector3.ONE * GROWTH_SIZES[stage]
-	)
+	var place: Transform3D = _place_of(tree).scaled_local(Vector3.ONE * GROWTH_SIZES[stage])
 	for plants: Vegetation in _forests:
 		if plants.grow_back(tree, place):
 			break
+
+
+## Place d'un arbre, sur le sol affiché.
+func _place_of(tree: int) -> Transform3D:
+	var place: Transform3D = _map.forest().place_of(tree)
+	var natural: float = _map.height_at(MapSpace.to_map(place.origin))
+	place.origin.y += _ground.height_at(MapSpace.to_map(place.origin), natural) - natural
+	return place
 
 
 func _remove_tree(tree: int, is_seen: bool) -> void:

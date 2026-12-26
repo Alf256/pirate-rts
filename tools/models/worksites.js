@@ -2,14 +2,15 @@ import * as THREE from 'three';
 import { arsenalShell } from './arsenal.js';
 import { Builder } from './builder.js';
 import {
-  atHall, atTower, DECKS, HALL_KINDS, hallOf, LANDMARKS, platform,
+  atHall, atTower, DECKS, HALL_KINDS, hallOf, LANDMARKS,
 } from './buildings.js';
 import { leaning, levelsOf, roof, STYLES, walls } from './houses.js';
 import { missionShell } from './landmarks.js';
 import { atMagazine, magazine } from './magazines.js';
 import { mintShell } from './mint.js';
 import { musketeersShell } from './musketeers_hall.js';
-import { GROUND, SCALE } from './ports.js';
+import { GROUND, platform } from './courts.js';
+import { SCALE } from './ports.js';
 import { presidioAt, presidioShell, presidioTop } from './presidio.js';
 import { barrel, planksPile, sacks } from './props.js';
 import { random } from './shared.js';

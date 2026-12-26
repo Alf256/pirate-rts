@@ -190,6 +190,20 @@ func grow_back(tree: int, place: Transform3D) -> bool:
 	return false
 
 
+## Pose cet arbre à cette hauteur. Renvoie faux s'il ne pousse pas ici.
+func settle(tree: int, height: float) -> bool:
+	if tree < _first_tree or tree > _last_tree:
+		return false
+	for trees: MultiMeshInstance3D in _trees:
+		var index: int = _trees[trees].find(tree)
+		if index >= 0:
+			var place: Transform3D = trees.multimesh.get_instance_transform(index)
+			place.origin.y = height
+			trees.multimesh.set_instance_transform(index, place)
+			return true
+	return false
+
+
 ## Écarte tout ce qui pousse dans ce rayon, sauf les arbres.
 func clear(center: Vector2, radius: float) -> void:
 	_clear(_places, center, radius)

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { worker } from './benches.js';
 import { doorAt, onWalls, windowAt } from './houses.js';
-import { crane, GROUND } from './ports.js';
+import { GROUND } from './courts.js';
+import { crane } from './ports.js';
 import {
   awning, banner, barrel, crate, flagpole, lantern, pot, sacks, shrub,
 } from './props.js';
