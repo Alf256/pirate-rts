@@ -153,6 +153,14 @@ static func count_of(soldiers: Dictionary[int, Soldiers], player_id: int) -> int
 	return count
 
 
+## Une recrue qui attend son équipement a déjà sa place.
+static func has_room(state: Match, player_id: int) -> bool:
+	var coming: int = 0
+	for port: Port in state.ports_of(player_id):
+		coming += int(port.is_recruiting())
+	return count_of(state.soldiers, player_id) + coming < state.balance.max_soldiers_of(player_id)
+
+
 static func full_text(balance: Balance, player_id: int) -> String:
 	return "%d unités de soldats au maximum" % balance.max_soldiers_of(player_id)
 
@@ -169,10 +177,7 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 		)
 	if port.is_recruiting():
 		return RECRUITING
-	var coming: int = 0
-	for other: Port in state.ports_of(player_id):
-		coming += int(other.is_recruiting())
-	if count_of(state.soldiers, player_id) + coming >= state.balance.max_soldiers_of(player_id):
+	if not has_room(state, player_id):
 		return full_text(state.balance, player_id)
 	var refusal: String = Cost.refusal(
 		state.balance, state.ports_of(player_id),

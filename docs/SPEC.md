@@ -54,9 +54,9 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 
 | Camp | Spécialité | Étage 1 | Étage 2 | Étage 3 |
 | --- | --- | --- | --- | --- |
-| Pirates | Contrebande | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Manœuvre, Ateliers, Contremaîtres | Longue-vue, Colonie prospère |
-| Pirates | Piraterie | Bon vent, Charpentiers, Cales sèches | Canonniers, Chêne massif, Manœuvre | Amirauté, Bonnes affaires |
-| Pirates | Militaire | Marche forcée, Solde, Remparts | Tir groupé, Vétérans, Siège | Grande armée, Élite |
+| Pirates | Contrebande | Comptoir pirate, Entrepôts pleins, Bonnes routes | Passages de nuit, Manœuvre, Ateliers | Doubles fonds, Longue-vue |
+| Pirates | Piraterie | À bout portant, Bon vent, Charpentiers | Crochets d'abordage, Canonniers, Manœuvre | Part du butin, Amirauté |
+| Pirates | Militaire | Marche forcée, Solde, Remparts | Déserteurs, Tir groupé, Siège | Grande armée, Élite |
 | Français | Marine royale | Bon vent, Charpentiers, Ingénieurs du roi | Canonniers, Chêne massif, Grosses pièces | Amirauté, Hauts bords |
 | Français | Corsaire | Lettre de marque, Marche forcée, Bon vent | Crochets d'abordage, Siège, Manœuvre | Part de prise, Élite |
 | Français | Compagnie des Indes | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Navire de la Compagnie, Ateliers, Négoce | Privilège royal, Bonnes affaires |
@@ -90,6 +90,18 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | 3 | Longue-vue | Navires voient 30 % plus loin |
 | 3 | Colonie prospère | Une charrette de chantier de plus par port |
 | 3 | Bonnes affaires | 10 points de plus par export, commande ou abordage |
+
+Propres aux pirates :
+
+| Étage | Compétence | Effet |
+| --- | --- | --- |
+| 1 | Comptoir pirate | Débloque ce bâtiment : voir « Comptoir pirate » |
+| 1 | À bout portant | Tir large 25 % plus fort à moins de 15 unités |
+| 2 | Passages de nuit | Contrebandiers 50 % plus fréquents |
+| 2 | Crochets d'abordage | Abordages 40 % plus rapides, comme chez les corsaires français |
+| 2 | Déserteurs | Des soldats d'élite rejoignent le joueur : voir « Unités spéciales » |
+| 3 | Doubles fonds | Un contrebandier prend 2 cargaisons de plus |
+| 3 | Part du butin | 25 points de plus par cargaison à bord d'un navire abordé |
 
 Propres aux Français :
 
@@ -262,6 +274,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - La recrue gratuite d'une taverne est toujours une unité ordinaire.
 - Chacune a ses propres modèles. Canonniers : gilet bleu, tablier de cuir, bonnet et écouvillon autour d'un canon de campagne, sous les ordres d'un officier. Piquiers : cuirasse et casque d'acier, longues piques à flamme. Artificiers : baril sur le dos, torche à la main.
 - Le canon roule avec ses servants, recule et fume à chaque tir. Les piquiers baissent leurs piques et poussent. En tempête, tous se courbent et tiennent leur coiffure, comme les autres soldats.
+- Déserteurs : avec cette compétence, un pirate reçoit toutes les 6 minutes une unité de canonniers français ou de piquiers espagnols, tirée au sort. Elle arrive gratuitement dans son premier port, au niveau 2, et garde sa tenue et son arme. Si l'armée est au complet, elle attend qu'une place se libère. La première arrive 6 minutes après l'achat.
 
 ### Attaque des ports
 
@@ -400,6 +413,14 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Il n'y en a qu'un à la fois par joueur. Le suivant part au plus tôt 120 secondes après la disparition du précédent, 40 dans une partie d'essai.
 - Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Coulé ou abordé, il perd seulement ce qu'il porte. Si son port est pris, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
 
+### Comptoir pirate
+
+- Un par port, 3 bois et 2 pierres. Il faut la compétence du même nom : sans elle, le menu ne le montre pas. Pris par un joueur qui ne l'a pas, il ne sert à rien.
+- Un contrebandier vient d'Europe toutes les 5 minutes, si le port a de quoi lui vendre : épices, fourrures ou rhum. Un seul à la fois par joueur, qui n'a rien à faire.
+- Il achète 2 cargaisons du port et laisse 1, 2, 3, 4 ou 5 or pour chacune, selon le niveau du comptoir, même au-delà de la limite du stock. Chacune rapporte aussi 25 points quand il quitte le quai chargé. S'il en trouve moins, il paie seulement celles-là ; s'il n'en trouve aucune, il repart avec son or.
+- Les épices, fourrures et rhum pris à l'abordage vont au stock de ce port, s'il a de la place. Ils rapportent toujours leurs points d'abordage.
+- Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Il porte de l'or à l'aller et des marchandises au retour. Si le port est pris ou le comptoir détruit, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
+
 ### Routes et charrettes
 
 - Une route se trace seule entre l'entrepôt, ou le port s'il n'y en a pas, et chaque bâtiment et chaque exploitation. Elle va de porte à porte : elle part de la façade du dépôt et arrive de face devant celle du bâtiment, même tourné. Au chantier naval, on entre par la terre ; à la carrière et à la mine, du côté opposé à la roche. Un champ, une plantation et un camp de trappeurs ont une clôture et tournent son ouverture vers la ville : la route s'arrête juste devant, sans toucher ni traverser la clôture. Si rien ne mène à cette porte, la route va à la plus proche des trois autres côtés. Elle contourne la mer, les pentes, le port, les autres bâtiments et les exploitations, et préfère le plat aux arbres et aux gisements. Elle se refait quand la ville change. Tous la voient, comme les bâtiments.
@@ -443,6 +464,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Fort, taverne | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Fort et taverne » |
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 60, 45, 30, 24 et 20 s |
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
+| Comptoir pirate | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or par cargaison volée |
 | Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or de plus que la commande |
 | Exploitation, scierie comprise | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Cette exploitation travaille 0, 15, 30, 45 et 60 % plus vite |
 

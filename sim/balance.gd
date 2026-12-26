@@ -82,12 +82,12 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"dry_docks", "Cales sèches", "Navires construits %d %% plus vite", 0,
-		[Skill.Specialty.PIRACY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.TREASURE_FLEET],
 		{&"ship_build_speed": 1.25}
 	),
 	Skill.create(
 		&"good_harvests", "Bonnes récoltes", "Récolte %d %% plus rapide", 0,
-		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.FAITH],
+		[Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.FAITH],
 		{&"harvest_speed": 1.15}
 	),
 	Skill.create(
@@ -115,7 +115,7 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"veterans", "Vétérans", "Recrues %d niveau plus haut", 1,
-		[Skill.Specialty.MILITARY, Skill.Specialty.FAITH],
+		[Skill.Specialty.FAITH],
 		{}, {&"recruit_level": 1}
 	),
 	Skill.create(
@@ -135,7 +135,7 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"solid_oak", "Chêne massif", "%d %% de coque en plus", 1,
-		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.ROYAL_NAVY, Skill.Specialty.TREASURE_FLEET],
 		{&"hull": 1.15}
 	),
 	Skill.create(
@@ -160,7 +160,6 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	Skill.create(
 		&"foremen", "Contremaîtres", "Chantiers %d %% plus rapides", 1,
 		[
-			Skill.Specialty.SMUGGLING,
 			Skill.Specialty.FAITH,
 			Skill.Specialty.FORTIFICATION,
 		],
@@ -188,13 +187,38 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"thriving_colony", "Colonie prospère", "%d charrette de chantier de plus par port", 2,
-		[Skill.Specialty.SMUGGLING, Skill.Specialty.FAITH],
+		[Skill.Specialty.FAITH],
 		{}, {&"site_carts": 1}
 	),
 	Skill.create(
 		&"good_deals", "Bonnes affaires", "%d points de plus par export", 2,
-		[Skill.Specialty.PIRACY, Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.TREASURE_FLEET],
 		{}, {&"points": 10}
+	),
+	# Propres aux pirates. Les crochets d'abordage servent aussi aux corsaires.
+	Skill.create(
+		&"smugglers_post", "Comptoir pirate", "Débloque ce bâtiment", 0,
+		[Skill.Specialty.SMUGGLING], {}, {&"smugglers_post": 1}
+	),
+	Skill.create(
+		&"night_runs", "Passages de nuit", "Contrebandiers %d %% plus fréquents", 1,
+		[Skill.Specialty.SMUGGLING], {&"smuggler_frequency": 1.5}
+	),
+	Skill.create(
+		&"hidden_holds", "Doubles fonds", "Un contrebandier prend %d cargaisons de plus", 2,
+		[Skill.Specialty.SMUGGLING], {}, {&"smuggler_load": 2}
+	),
+	Skill.create(
+		&"point_blank", "À bout portant", "Tirs larges de près %d %% plus forts", 0,
+		[Skill.Specialty.PIRACY], {&"point_blank_damage": 1.25}
+	),
+	Skill.create(
+		&"plunder", "Part du butin", "%d points de plus par cargaison abordée", 2,
+		[Skill.Specialty.PIRACY], {}, {&"stolen_cargo_points": 25}
+	),
+	Skill.create(
+		&"deserters", "Déserteurs", "Des soldats d'élite vous rejoignent", 1,
+		[Skill.Specialty.MILITARY], {}, {&"deserters": 1}
 	),
 	# Propres aux Français. Un gros navire est un navire qui a choisi sa classe.
 	Skill.create(
@@ -215,7 +239,7 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"boarding_hooks", "Crochets d'abordage", "Abordages %d %% plus rapides", 1,
-		[Skill.Specialty.PRIVATEERING], {&"boarding_time": 1.0 / 1.4}
+		[Skill.Specialty.PRIVATEERING, Skill.Specialty.PIRACY], {&"boarding_time": 1.0 / 1.4}
 	),
 	Skill.create(
 		&"prize_share", "Part de prise", "%d points de plus par abordage", 2,
@@ -449,6 +473,7 @@ var harbour_light_level: int = 3
 var light_oil_kept: int = 3
 var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var tavern_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
+var smugglers_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
 var fort_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval ou d'un
@@ -507,6 +532,13 @@ var trader_quay_time: float = 12.0  # Repère
 var company_load: int = 2  # Repère
 var company_extra_points: int = 10  # Repère
 var company_delay: float = 120.0  # Repère
+## Contrebandier : cargaisons qu'il prend, or et points pour chacune, et temps entre deux.
+var smuggler_load: int = 2
+var smugglers_gold: Array[int] = [1, 2, 3, 4, 5]  # Repère : selon le niveau du comptoir pirate
+var smuggled_points: int = 25
+var smuggler_delay: float = 300.0
+## Temps entre deux arrivées de déserteurs.
+var deserters_delay: float = 360.0
 ## Raffinage : ce qu'il faut pour une cargaison, et le temps de la fabriquer selon le
 ## niveau du bâtiment.
 var refining_time: Array[float] = [60.0, 45.0, 30.0, 24.0, 20.0]  # Repère
@@ -704,6 +736,8 @@ var upgrade_harpoon: float = 0.1
 var wide_shot_damage: float = 12.0  # Repère
 var wide_shot_reload_time: float = 6.0  # Pour chaque flanc
 var wide_shot_range: float = 30.0
+## Distance où un pirate tire « à bout portant », avec la compétence.
+var point_blank_range: float = 15.0  # Repère
 ## Angle couvert, au milieu de chaque flanc : tout le côté, sauf pour un baleinier.
 var wide_shot_arc: float = PI
 var whaler_shot_arc: float = PI / 2.0
@@ -879,6 +913,8 @@ static func trial() -> Balance:
 	balance.quest_earliest /= TRIAL_SPEED
 	balance.quest_gap /= TRIAL_SPEED
 	balance.company_delay /= TRIAL_SPEED
+	balance.smuggler_delay /= TRIAL_SPEED
+	balance.deserters_delay /= TRIAL_SPEED
 	balance.storm_duration /= TRIAL_SPEED
 	balance.storm_calm_min /= TRIAL_SPEED
 	balance.storm_calm_max /= TRIAL_SPEED
@@ -1170,6 +1206,8 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return fort_cost
 		Building.TAVERN:
 			return tavern_cost
+		Building.SMUGGLERS_POST:
+			return smugglers_post_cost
 	return tower_cost
 
 
@@ -1207,6 +1245,23 @@ func commission_delay_of(player_id: int) -> float:
 	return commission_delay * skill_factor(player_id, &"commission_delay")
 
 
+## Dégâts d'une bordée de ce navire sur une cible à cette distance.
+func wide_shot_damage_of(ship: Ship, distance: float) -> float:
+	var damage: float = wide_shot_damage * factor_of(ship, &"shot_damage")
+	if distance <= point_blank_range:
+		damage *= skill_factor(ship.owner_id, &"point_blank_damage")
+	return damage
+
+
+## Cargaisons qu'un contrebandier achète à ce joueur, et temps entre deux passages.
+func smuggler_load_of(player_id: int) -> int:
+	return smuggler_load + skill_bonus(player_id, &"smuggler_load")
+
+
+func smuggler_delay_of(player_id: int) -> float:
+	return smuggler_delay / skill_factor(player_id, &"smuggler_frequency")
+
+
 ## Durée d'un chantier de ce joueur, s'il prend `time` aux autres.
 func work_time_of(player_id: int, time: float) -> float:
 	return time / skill_factor(player_id, &"work_speed")
@@ -1238,7 +1293,9 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = refinery_upgrade_cost
 		Building.FORT, Building.TAVERN:
 			costs = barracks_upgrade_cost
-	if building in [Building.TRADING_POST, Building.LIGHTHOUSE] or Building.UNIQUE.has(building):
+	if building in [
+		Building.TRADING_POST, Building.LIGHTHOUSE, Building.SMUGGLERS_POST,
+	] or Building.UNIQUE.has(building):
 		costs = unique_upgrade_cost
 	if building != Building.NONE:
 		costs = costs + late_upgrade_cost

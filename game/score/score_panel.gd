@@ -111,6 +111,15 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Cargaison partie pour l'Europe : +%d points" % event.data["points"])
 		TradingPostSystem.SHIPPED:
 			show_notice("Commande de la métropole expédiée : +%d points" % event.data["points"])
+		SmugglerSystem.CALLED:
+			show_notice("Un contrebandier fait voile vers votre comptoir pirate")
+		SmugglerSystem.SOLD:
+			show_notice("Vendu au contrebandier : +%d points" % event.data["points"])
+		DesertersSystem.JOINED:
+			show_notice("Des déserteurs vous rejoignent : %s" % Soldiers.describe(
+				event.data["count"] as int, event.data["faction"] as int,
+				event.data["weapon"] as int
+			))
 		CompanySystem.CALLED:
 			show_notice("Un port déborde : un navire de la Compagnie vient charger")
 		CompanySystem.SOLD:

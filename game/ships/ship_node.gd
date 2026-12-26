@@ -241,7 +241,10 @@ func show_rescue(ship: Ship) -> void:
 	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
 	_rescue_label.offset.y = RAFT_LABEL_DROP if ship.is_raft else 0.0
 	if ship.is_trader:
-		_rescue_label.text = "Navire de la Compagnie" if ship.is_company else "Navire marchand"
+		_rescue_label.text = (
+			"Navire de la Compagnie" if ship.is_company
+			else "Contrebandier" if ship.is_smuggler else "Navire marchand"
+		)
 	if is_neutral:
 		_rescue_label.text = Neutral.NAMES[ship.owner_id]
 	if ship.is_raft:

@@ -198,7 +198,10 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 		+ state.balance.skill_bonus(ship.owner_id, &"boarding_points")
 	)
 	if target.has_cargo:
-		points += state.balance.stolen_cargo_points * target.hold.size()
+		points += target.hold.size() * (
+			state.balance.stolen_cargo_points
+			+ state.balance.skill_bonus(ship.owner_id, &"stolen_cargo_points")
+		)
 	if target.is_rescue:
 		points = 0
 	ship.gain_experience(state.balance)
@@ -207,10 +210,12 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	ship.crew_rest = 0
 	target.crew_rest = 0
 	target.flensing = null
+	SmugglerSystem.stash(state, ship.owner_id, target.hold)
 	target.cargo = Goods.NONE
 	target.boarding_progress = 0.0
 	target.is_trader = false
 	target.is_company = false
+	target.is_smuggler = false
 	ConvoySystem.lose(state, target, ship.owner_id)
 	target.cancel_orders()
 	target.stop_charging()

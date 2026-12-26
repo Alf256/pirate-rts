@@ -20,6 +20,8 @@ const SPECIAL_NAMES: Dictionary[int, String] = {
 
 var id: int
 var owner_id: int
+## Camp dont ils ont la tenue. Des déserteurs gardent la leur. Visible par tous.
+var faction: int
 ## À bord, celle du navire.
 var position: Vector2
 ## Soldats encore en vie. Visible par tous.
@@ -98,7 +100,7 @@ static func describe(p_count: int, faction: int, p_weapon: int = SoldiersWeapon.
 ## Un adversaire ne sait pas où ils vont.
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
-		"id": id, "owner_id": owner_id, "position": position, "count": count,
+		"id": id, "owner_id": owner_id, "faction": faction, "position": position, "count": count,
 		"ship_id": ship_id, "weapon": weapon, "level": level,
 	}
 	if not for_owner:
@@ -119,6 +121,7 @@ static func from_dict(data: Dictionary) -> Soldiers:
 	var soldiers := Soldiers.new()
 	soldiers.id = data["id"]
 	soldiers.owner_id = data["owner_id"]
+	soldiers.faction = data["faction"]
 	soldiers.position = data["position"]
 	soldiers.count = data["count"]
 	soldiers.ship_id = data["ship_id"]

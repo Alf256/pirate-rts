@@ -15,9 +15,9 @@ const SPECIALTIES: Dictionary[int, String] = {
 	Skill.Specialty.FORTIFICATION: "Fortification",
 }
 const PROMISES: Dictionary[int, String] = {
-	Skill.Specialty.SMUGGLING: "Des ports riches, des navires qui filent",
-	Skill.Specialty.PIRACY: "Une flotte vive et de belles prises",
-	Skill.Specialty.MILITARY: "Une armée plus rapide et plus dure",
+	Skill.Specialty.SMUGGLING: "Du butin écoulé en secret vers l'Europe",
+	Skill.Specialty.PIRACY: "De près, sans pitié, et de belles prises",
+	Skill.Specialty.MILITARY: "Une armée dure, rejointe par des déserteurs",
 	Skill.Specialty.ROYAL_NAVY: "De gros navires, solides et bien armés",
 	Skill.Specialty.PRIVATEERING: "Aborder l'ennemi et garder ses navires",
 	Skill.Specialty.EAST_INDIA_TREATY: "Un riche commerce, sans le voyage",

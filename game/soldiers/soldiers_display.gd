@@ -66,9 +66,8 @@ func show_view(view: PlayerView) -> void:
 		if soldiers.is_aboard():
 			continue
 		var place: Vector3 = _place_at(soldiers.position)
-		var faction: int = view.players[soldiers.owner_id].faction
 		if not _nodes.has(soldiers.id):
-			_add(soldiers, place, faction)
+			_add(soldiers, place)
 		_nodes[soldiers.id].show_place(place)
 		_nodes[soldiers.id].show_count(soldiers.count)
 		_nodes[soldiers.id].show_weapon(STANCES[soldiers.weapon])
@@ -131,11 +130,11 @@ func node_for(soldiers_id: int) -> SoldiersNode:
 	return _nodes.get(soldiers_id)
 
 
-func _add(soldiers: Soldiers, place: Vector3, faction: int) -> void:
+func _add(soldiers: Soldiers, place: Vector3) -> void:
 	var node: SoldiersNode = SOLDIERS_SCENE.instantiate()
 	add_child(node)
 	node.position = place
-	node.set_unit(faction, soldiers.weapon)
+	node.set_unit(soldiers.faction, soldiers.weapon)
 	node.show_count(soldiers.count, true)
 	var bar: HullBar = BAR_SCENE.instantiate()
 	bar.position.y = BAR_HEIGHT

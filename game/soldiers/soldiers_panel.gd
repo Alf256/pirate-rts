@@ -49,11 +49,10 @@ func _refresh() -> void:
 	visible = not units.is_empty()
 	if units.is_empty():
 		return
-	var faction: int = _view.players[units[0].owner_id].faction
-	_portrait.texture = Portraits.SPECIALISTS.get(units[0].weapon, Portraits.SOLDIERS[faction])
+	_portrait.texture = Portraits.SPECIALISTS.get(units[0].weapon, Portraits.SOLDIERS[units[0].faction])
 	var names: Array[String] = []
 	for unit: Soldiers in units:
-		var unit_name: String = Soldiers.name_of(faction, unit.weapon)
+		var unit_name: String = Soldiers.name_of(unit.faction, unit.weapon)
 		if unit_name not in names:
 			names.append(unit_name)
 	_name.text = ", ".join(names)

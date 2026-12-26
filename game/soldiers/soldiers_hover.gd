@@ -54,7 +54,7 @@ func _process(_delta: float) -> void:
 ## « 6 mousquetaires  ·  Niv. 2 »
 static func describe(unit: Soldiers, view: PlayerView) -> String:
 	var text: String = Soldiers.describe(
-		unit.count, view.players[unit.owner_id].faction, unit.weapon
+		unit.count, unit.faction, unit.weapon
 	)
 	return text if unit.level == 1 else text + "  ·  Niv. %d" % unit.level
 

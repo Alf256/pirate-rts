@@ -343,7 +343,7 @@ func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
 static func _announce_loss(state: Match, unit: Soldiers, count: int) -> void:
 	state.emit_event(MatchEvent.create(LOST, {
 		"owner_id": unit.owner_id,
-		"faction": state.players[unit.owner_id].faction,
+		"faction": unit.faction,
 		"position": unit.position,
 		"count": count,
 		"weapon": unit.weapon,

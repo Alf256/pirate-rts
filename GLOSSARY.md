@@ -36,6 +36,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
 | Survol d'une unité | `SoldiersHover` | Nombre, sorte et niveau des soldats sous le pointeur |
 | Unité spéciale | `SoldiersWeapon.is_special` | Canonniers (`CANNON`), piquiers (`PIKE`) ou artificiers (`POWDER_BARREL`) : leur arme les définit et ne change pas |
+| Déserteurs | `DesertersSystem`, `Soldiers.faction` | Unité spéciale européenne qui rejoint un pirate et garde sa tenue |
 | Baril de poudre | `PowderBarrel` | Posé par des artificiers contre un bâtiment ; il explose, ou un défenseur l'éteint (`snuffed`) |
 | Caserne | `Barracks` | Bâtiment où un camp recrute, arme et complète ses soldats : le Fort (`FORT`) pour les Français et les Espagnols, la taverne (`TAVERN`) pour les pirates. Le joueur lit « lieu de recrutement » |
 | Fort | `FORT` | Extension du port, pour tous les camps : des canons (`fort_cannons`) et, sauf chez les pirates, la caserne |
@@ -70,6 +71,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |
 | Commande de la métropole | `Commission` | Cargaisons que l'Europe demande à un port contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
+| Comptoir pirate | `SMUGGLERS_POST`, `SmugglerSystem` | Bâtiment débloqué par la Contrebande (`Building.UNLOCKED`), où les pirates vendent leurs cargaisons volées |
+| Contrebandier | `Ship.is_smuggler` | Navire marchand qui vient commercer avec un comptoir pirate |
 | Navire de la Compagnie | `CompanySystem`, `Ship.is_company` | Navire marchand qui vient seul vendre le trop-plein d'un port (`surplus`), avec la compétence du même nom |
 | Équipage | `ShipCrew` | Marins visibles à bord. Du décor : ils ne se comptent pas et ne changent aucune règle |
 | Capitaine | `ShipCaptain` | Celui qui tient la barre d'un navire. Du décor, comme l'équipage |
