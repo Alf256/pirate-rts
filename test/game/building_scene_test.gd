@@ -113,7 +113,7 @@ func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:
 		Building.ROYAL_ARSENAL: "Tout module y coûte 1 ressource de moins",
 		Building.MISSION: "l'or 25 % plus vite",
 		Building.MINT: "1 or remplace 2 ressources manquantes",
-		Building.WRECKERS_LIGHT: "moins de 120 unités sont visibles et 20 % plus lents",
+		Building.WRECKERS_LIGHT: "moins de 120 unités sont 20 % plus lents",
 	}
 	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
 		var state := Match.new(Balance.new(), 1000)

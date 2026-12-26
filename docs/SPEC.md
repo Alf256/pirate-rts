@@ -267,6 +267,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Atelier de toile | 3 bois, 1 pierre | Fabrique de la toile |
 | Poudrière | 1 bois, 3 pierres | Fabrique de la poudre noire |
 | Comptoir commercial, Français et Espagnols | 3 bois, 2 pierres | Reçoit les commandes de la métropole : voir « Comptoir commercial » |
+| Phare, Français et Espagnols | 3 bois, 4 pierres | Voit très loin : voir « Phares » |
 
 - Le prix se paie à la commande, comme pour un navire. Les pirates ne paient ni l'or ni les fourrures. Un chantier ne s'annule pas.
 - Tous voient les bâtiments terminés. Seul le propriétaire voit un chantier en cours, avec ses colons au travail.
@@ -283,13 +284,22 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Arsenal royal | Français | 3 bois, 3 pierres | Un navire y change un module déjà posé ; tout module y coûte 1, 2, 3, 4 et 5 ressources de moins |
 | Mission | Espagnols | 2 bois, 3 pierres | Les colons de ce port récoltent l'or 25, 40, 55, 70 et 85 % plus vite |
 | Hôtel des monnaies | Espagnols | 3 pierres, 2 or | 1 or remplace 2, 3, 4, 5 et 6 ressources manquantes dans un prix |
-| Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Les navires ennemis à moins de 120, 160, 200, 240 et 280 unités sont visibles et 20 % plus lents |
+| Phare des naufrageurs | Pirates | 2 bois, 3 pierres | Un phare, et les navires ennemis à moins de 120, 160, 200, 240 et 280 unités sont 20 % plus lents |
 
 - Maison des fourrures : la meilleure du joueur compte, d'où que vienne la fourrure. Deux maisons ne s'ajoutent pas.
 - Mission : son effet s'ajoute à celui des maisons.
 - Arsenal royal : il sert les navires à moins de 55 unités de son port. Le nouveau module prend la place de l'autre choix du même niveau, qui est perdu sans remboursement. La réduction porte sur la ressource la plus demandée et laisse toujours 1 ressource à payer. Une grande cale trop pleine se décharge d'abord, et perdre une coque doublée ne coule jamais le navire.
 - Hôtel des monnaies : le meilleur du joueur sert tous ses ports. Le stock paie d'abord ; l'or ne complète que ce qui manque, arrondi à l'or supérieur, et seulement s'il suffit. Le menu affiche ce qui sera vraiment payé. Il vaut pour tous les prix, réparations et renforts compris, mais pas pour une recette d'atelier ni pour une commande de la métropole, qui veut les marchandises elles-mêmes. Un remboursement rend l'or versé.
-- Phare des naufrageurs : il éclaire aussi loin de jour que de nuit et voit tout ce que verrait un navire à cet endroit. Deux phares ne ralentissent pas davantage. Son cercle se voit avec celui des canons du port, et la fiche d'un navire ralenti le dit.
+- Phare des naufrageurs : c'est le phare des pirates, avec la même portée et la même règle de l'huile. Il ralentit les navires même éteint. Deux phares ne ralentissent pas davantage. Le cercle où il ralentit se voit avec celui des canons du port, et la fiche d'un navire ralenti le dit.
+
+### Phares
+
+- **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
+- **Feu de port** : une amélioration du port à partir du niveau 3, pour 2 pierres et 1 bois et 90 secondes de travail des colons. Le port garde la nuit sa vue de jour, 170 unités. Il marche sans phare, et le phare sans lui.
+- Chacun brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port, le phare d'abord. De jour, il n'en faut pas.
+- Sans huile, il s'éteint et son propriétaire est prévenu : un phare ne voit plus rien, un port voit comme les autres. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
+- Un port pirate qui a un phare ou un feu garde 3 huiles et revend le reste.
+- La nuit, une lumière allumée se voit de partout, sur la mer et sur la petite carte, même là où l'on n'est jamais allé.
 
 ### Comptoir commercial
 
@@ -666,7 +676,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 30 de crépuscule, 150 de nuit et 30 d'aube. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe de colons ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
-- En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant le crépuscule et revient pendant l'aube. Un phare des naufrageurs éclaire toujours aussi loin. Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
+- En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant le crépuscule et revient pendant l'aube. Un phare et un feu de port gardent leur portée tant qu'ils ont de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
 - Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu. Un tir long part dans une direction, donc il peut toujours partir à l'aveugle ; le tireur n'apprend un impact que s'il le voit.
 - Une annonce prévient à la tombée de la nuit et à l'aube. Entre les deux, une lune au-dessus de la rose des vents donne la part de vue qui reste et le temps avant le plein jour.
 - La vitesse et la force des tirs ne changent pas.

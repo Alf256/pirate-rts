@@ -13,6 +13,8 @@ const STORM_POINTS: int = 32
 const STORM_COLOR: Color = Color(0.75, 0.8, 0.86, 0.4)
 const OWN_COLOR: Color = Color.WHITE
 const ENEMY_COLOR: Color = Color("e5483b")
+const LIGHT_COLOR: Color = Color(1.0, 0.72, 0.25)
+const LIGHT_RADIUS: float = 7.0
 const DEPOSIT_OUTLINE: Color = Color(0.0, 0.0, 0.0, 0.8)
 const DEPOSIT_COLORS: Dictionary[int, Color] = {
 	Goods.WOOD: Color("7be04a"),
@@ -137,6 +139,10 @@ func _draw_view() -> void:
 			storm.outline(STORM_POINTS), Color(STORM_COLOR, STORM_COLOR.a * storm.strength)
 		)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	# Une lumière se voit de loin la nuit, même là où l'on n'est jamais allé.
+	for place: Vector2 in LightDisplay.lights_of(_view):
+		for share: float in [1.0, 0.6]:
+			draw_circle(position_of(place), LIGHT_RADIUS * share, Color(LIGHT_COLOR, 0.35))
 	for port: Port in _view.ports.values():
 		if not _fog.is_known(port.position):
 			continue

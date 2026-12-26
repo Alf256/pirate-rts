@@ -26,10 +26,10 @@ func before_test() -> void:
 	_port = _state.ports_of(PIRATE_ID)[0]
 
 
-func test_it_shows_the_enemy_ships_within_its_range() -> void:
+func test_it_shows_the_enemy_ships_as_far_as_any_lighthouse() -> void:
 	for level: int in [0, 1, 2, 3]:
 		_set_light(level)
-		var reach: float = _balance.wreckers_light_range[level - 1] if level > 0 else 0.0
+		var reach: float = _balance.lighthouse_vision[level - 1] if level > 0 else 0.0
 		assert_bool(_sees_enemy_at(reach + 6.0)).is_false()
 		if level > 0:
 			assert_bool(_sees_enemy_at(reach - 1.0)).is_true()

@@ -24,6 +24,11 @@ var building_levels: PackedInt32Array = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
 ## par ceux qui voient le port ; vide pour les autres.
 var building_damage: PackedFloat32Array = []
+## Feu de port, qui garde la vue du port la nuit. Visible par tous, comme ce qui est
+## éteint faute d'huile : une lumière se voit de loin.
+var has_harbour_light: bool = false
+var is_light_out: bool = false
+var is_harbour_light_out: bool = false
 ## Secondes avant la fin du navire en construction, ou 0.
 var build_time_left: float = 0.0
 ## Durée fixée à la commande : un chantier naval fini entre-temps n'y change rien.
@@ -64,6 +69,9 @@ var capture_time_left: float = 0.0
 # Reste chez l'hôte :
 ## Dernière prise dont le propriétaire a été prévenu.
 var capture_alert_time: float = -INF
+## Le phare et le feu de port ont brûlé leur huile pour cette nuit.
+var is_light_fed: bool = false
+var is_harbour_light_fed: bool = false
 ## Recharge restante des canons, en secondes.
 var cannon_reload: float = 0.0
 ## Ressource de la dernière commande : la suivante en demande une autre.
@@ -231,6 +239,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
+		"has_harbour_light": has_harbour_light, "is_light_out": is_light_out,
+		"is_harbour_light_out": is_harbour_light_out,
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
@@ -261,6 +271,9 @@ static func from_dict(data: Dictionary) -> Port:
 	port.capturer_id = data["capturer_id"]
 	port.capture_time_left = data["capture_time_left"]
 	port.roads.assign(data["roads"] as Array)
+	port.has_harbour_light = data["has_harbour_light"]
+	port.is_light_out = data["is_light_out"]
+	port.is_harbour_light_out = data["is_harbour_light_out"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)

@@ -12,6 +12,7 @@ enum Group { BUILD, HARVEST, UPGRADE }
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
+const HARBOUR_LIGHT: StringName = LightSystem.BUILD_HARBOUR_LIGHT
 const UPGRADE_PORT: StringName = UpgradeSystem.UPGRADE_PORT
 ## Un bouton par bâtiment à améliorer.
 const UPGRADES: Dictionary[int, StringName] = {
@@ -31,6 +32,7 @@ const UPGRADES: Dictionary[int, StringName] = {
 	Building.ROYAL_ARSENAL: &"upgrade_royal_arsenal",
 	Building.MINT: &"upgrade_mint",
 	Building.WRECKERS_LIGHT: &"upgrade_wreckers_light",
+	Building.LIGHTHOUSE: &"upgrade_lighthouse",
 }
 ## Un bouton par bâtiment abîmé, à la place de son amélioration.
 const REPAIRS: Dictionary[int, StringName] = {
@@ -50,6 +52,7 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.ROYAL_ARSENAL: &"repair_royal_arsenal",
 	Building.MINT: &"repair_mint",
 	Building.WRECKERS_LIGHT: &"repair_wreckers_light",
+	Building.LIGHTHOUSE: &"repair_lighthouse",
 }
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
 const OPENINGS: Dictionary[int, StringName] = {
@@ -151,10 +154,14 @@ func _refresh() -> void:
 	var buildings: Array[BarAction] = [ship]
 	var upgrades: Array[BarAction] = [
 		_upgrade_action(port, Building.NONE, port.position, port.level),
+		_harbour_light_action(port),
 	]
 	var offered: Array[int] = Building.of_faction(_view.players[port.owner_id].faction)
 	for building: int in port.buildings:
-		# Un port pris garde le bâtiment unique et la caserne de l'autre camp.
+		# Un port pris garde le bâtiment unique, la caserne et le phare de l'autre camp.
+		if Building.is_lighthouse(building):
+			offered.erase(Building.LIGHTHOUSE)
+			offered.erase(Building.WRECKERS_LIGHT)
 		if Building.is_barracks(building):
 			offered.erase(Building.BARRACKS.get(_view.players[port.owner_id].faction))
 		if building not in offered:
@@ -328,6 +335,32 @@ func _repair_action(port: Port, index: int) -> BarAction:
 	return action
 
 
+## Le feu de port se bâtit une fois pour toutes, sur le port lui-même.
+func _harbour_light_action(port: Port) -> BarAction:
+	var action := BarAction.create(
+		HARBOUR_LIGHT, "Feu de port", Portraits.building(Building.LIGHTHOUSE, Faction.PIRATE),
+		"Feu de port : la nuit, ce port voit aussi loin que le jour, contre 1 huile de baleine"
+		+ "\nTravail des colons : %s" % Countdown.text(
+			_balance.work_time_of(_view.player_id, _balance.building_time)
+		),
+		LightSystem.harbour_light_order(_builder_id)
+	)
+	if port.has_harbour_light:
+		action.note = "éteint" if port.is_harbour_light_out else "construit"
+		action.refusal = "Ce port l'a déjà"
+	elif port.level < _balance.harbour_light_level:
+		action.note = "port niv. %d" % _balance.harbour_light_level
+		action.refusal = "Il faut un port de niveau %d" % _balance.harbour_light_level
+	elif UpgradeSystem.is_under_way(_view.settlers_of(port.id), port.position):
+		action.note = "en travaux"
+		action.refusal = "Des colons y travaillent"
+	else:
+		action.ask_price(_balance.harbour_light_cost, _view)
+		if _builder_id == 0:
+			action.refusal = NO_SETTLERS
+	return action
+
+
 ## `Building.NONE` : le port lui-même.
 func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> BarAction:
 	var is_port: bool = building == Building.NONE
@@ -391,6 +424,8 @@ func _describe_level(building: int, level: int) -> String:
 			return "La métropole paie chaque commande %d or de plus que ses cargaisons" % (
 				_balance.trading_post_profit[level - 1]
 			)
+		Building.LIGHTHOUSE:
+			return _describe_light(level)
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
 			return BarracksMenu.describe(_balance, building, level)
 	var settlers: int = level + _balance.skill_bonus(_view.player_id, &"settlers")
@@ -432,10 +467,17 @@ func _describe_unique(building: int, level: int) -> String:
 			return "1 or remplace %d ressources manquantes dans n'importe quel prix" % (
 				_balance.mint_gold_worth[level - 1]
 			)
-	return "Les navires ennemis à moins de %d unités sont visibles et %d %% plus lents" % [
+	return "%s\nLes navires ennemis à moins de %d unités sont %d %% plus lents" % [
+		_describe_light(level),
 		roundi(_balance.wreckers_light_range[level - 1]),
 		roundi(_balance.wreckers_light_slowdown * 100.0),
 	]
+
+
+func _describe_light(level: int) -> String:
+	return "Voit à %d unités ; la nuit, il brûle 1 huile de baleine et tous voient son feu" % roundi(
+		_balance.lighthouse_vision[level - 1]
+	)
 
 
 func _describe_effect(building: int) -> String:
@@ -448,6 +490,10 @@ func _describe_effect(building: int) -> String:
 			"Comptoir commercial : la métropole y commande tes ressources"
 			+ "\nSon navire vient les chercher contre de l'or"
 		)
+	if building == Building.LIGHTHOUSE:
+		return "Phare : à bâtir au bord de l'eau, à %d unités du port au plus\n%s" % [
+			roundi(_balance.building_reach(building)), _describe_light(1)
+		]
 	if Building.is_barracks(building):
 		return "%s : recrute, arme et complète tes soldats\n%s" % [
 			Building.NAMES[building], BarracksMenu.describe(_balance, building, 1)

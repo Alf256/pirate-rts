@@ -225,11 +225,19 @@ var mission_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Rep�
 var royal_arsenal_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 var mint_cost: Dictionary[int, int] = {Goods.STONE: 3, Goods.GOLD: 2}  # Repère
 var wreckers_light_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.STONE: 3}  # Repère
+## Phare, et feu de port, qu'un port peut avoir à partir de ce niveau.
+var lighthouse_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 4}  # Repère
+var harbour_light_cost: Dictionary[int, int] = {Goods.STONE: 2, Goods.WOOD: 1}  # Repère
+var harbour_light_level: int = 3
+## Huile qu'un port pirate garde pour eux.
+var light_oil_kept: int = 3
 var trading_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}  # Repère
 var barracks_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
-## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval.
+## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval ou d'un
+## phare, qui peut être plus loin du port.
 var building_range: float = 40.0  # Repère
+var lighthouse_reach: float = 80.0  # Repère
 var building_radius: float = 3.4  # Repère
 var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
@@ -257,6 +265,8 @@ var pirate_gold_worth: int = 1
 ## Phare des naufrageurs : portée, et part de vitesse perdue par un navire ennemi éclairé.
 var wreckers_light_range: Array[float] = [120.0, 160.0, 200.0, 240.0, 280.0]  # Repère après le niveau 1
 var wreckers_light_slowdown: float = 0.2
+## Portée de vue de tous les phares.
+var lighthouse_vision: Array[float] = [400.0, 460.0, 520.0, 580.0, 640.0]  # Repère
 ## Comptoir commercial : or gagné en plus du nombre de cargaisons livrées.
 var trading_post_profit: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
 ## Casernes : expérience d'une recrue, vitesse des renforts, puis recrues gratuites que l'on
@@ -820,6 +830,8 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return mint_cost
 		Building.WRECKERS_LIGHT:
 			return wreckers_light_cost
+		Building.LIGHTHOUSE:
+			return lighthouse_cost
 		Building.TRADING_POST:
 			return trading_post_cost
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
@@ -892,7 +904,7 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = refinery_upgrade_cost
 		Building.MUSKETEERS_HALL, Building.PRESIDIO, Building.TAVERN:
 			costs = barracks_upgrade_cost
-	if building == Building.TRADING_POST or Building.UNIQUE.has(building):
+	if building in [Building.TRADING_POST, Building.LIGHTHOUSE] or Building.UNIQUE.has(building):
 		costs = unique_upgrade_cost
 	if building != Building.NONE:
 		costs = costs + late_upgrade_cost
@@ -916,6 +928,11 @@ func building_repair_price(lost: float) -> Dictionary[int, int]:
 			ceili(lost / building_repair_step - 0.001), 1
 		)
 	return price
+
+
+## Distance au port où ce bâtiment peut se poser.
+func building_reach(building: int) -> float:
+	return lighthouse_reach if Building.is_lighthouse(building) else building_range
 
 
 ## Exemplaires de ce bâtiment qu'un port peut avoir.

@@ -2,7 +2,7 @@ class_name OilUnloadingSystem
 extends GameSystem
 ## Un navire envoyé décharger sa pêche rejoint un port de son joueur. Chez un marchand,
 ## l'huile entre dans le stock, d'où un autre navire l'emmène en Europe. Un port pirate la
-## revend aussitôt en contrebande. La nourriture d'un baleinier entre dans le stock.
+## revend aussitôt en contrebande, sauf ce que gardent son phare et son feu. La nourriture d'un baleinier entre dans le stock.
 
 const UNLOAD: StringName = &"unload_oil"
 
@@ -71,7 +71,13 @@ func tick(state: Match, _delta: float) -> void:
 		ship.has_destination = false
 		for goods: int in catch_aboard(ship):
 			if _is_smuggled(state, port, goods):
-				_sell(state, ship)
+				while goods in ship.hold and (
+					port.stock_of(goods) < LightSystem.oil_kept(state.balance, port)
+				):
+					ship.hold.erase(goods)
+					port.add_goods(goods)
+				if goods in ship.hold:
+					_sell(state, ship)
 			while goods in ship.hold and _is_wanted(state, port, goods):
 				ship.hold.erase(goods)
 				port.add_goods(goods)

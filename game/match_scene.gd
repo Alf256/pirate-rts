@@ -32,6 +32,7 @@ var _camera_placed: bool = false
 @onready var _skills: SkillsScreen = $Interface/SkillsScreen
 @onready var _quests: QuestPanel = $Interface/QuestPanel
 @onready var _combat: CombatDisplay = $CombatDisplay
+@onready var _lights: LightDisplay = $LightDisplay
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
 @onready var _attacks: AttackInput = $AttackInput
@@ -187,6 +188,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_skills.show_view(view)
 	_quests.show_view(view)
 	_voyage_markers.show_view(view)
+	_lights.show_view(view)
 	_wake_trails.show_view(view)
 	_storms.show_view(view)
 	_wrecks.show_view(view)

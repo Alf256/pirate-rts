@@ -31,7 +31,7 @@ var _sites: Dictionary[int, Node3D] = {}
 var _site_buildings: Dictionary[int, int] = {}
 ## Navire en construction, ou null.
 var _slip: ShipSlip
-## Feu de son phare des naufrageurs, ou null.
+## Feu de son phare, ou null.
 var _beacon: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
 var _traveller: Traveller
@@ -106,9 +106,11 @@ func add_building(building: int, place: Vector2, yaw: float) -> void:
 	if building == Building.TAVERN:
 		var roof: Vector3 = Perches.summit_of(FactionModels.building_scene(building, _faction, 0))
 		Mascot.perch_on(model, roof, ModelScale.BUILDING, 1)
-	if building == Building.WRECKERS_LIGHT:
+	if Building.is_lighthouse(building):
 		_beacon = Beacon.light(model, ModelScale.BUILDING)
-		_beacon.show_range(_balance.wreckers_light_range[0])
+		# Seul celui des naufrageurs ralentit les navires dans son cercle.
+		if building == Building.WRECKERS_LIGHT:
+			_beacon.show_range(_balance.wreckers_light_range[0])
 		_show_light_ring()
 	_buildings.append(building)
 	_models.append(model)
@@ -122,6 +124,12 @@ func show_building_level(index: int, level: int) -> void:
 	_model_levels[index] = maxi(_model_levels[index], level)
 	if _buildings[index] == Building.WRECKERS_LIGHT:
 		_beacon.show_range(_balance.wreckers_light_range[level - 1])
+
+
+## Un phare sans huile n'a plus ni flammes ni éclat.
+func show_light_out(is_out: bool) -> void:
+	if _beacon != null:
+		_beacon.show_out(is_out)
 
 
 ## Un atelier que le joueur a arrêté n'a plus d'ouvriers.

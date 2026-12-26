@@ -135,6 +135,13 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WRECKERS_LIGHT: {
 		Faction.PIRATE: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
 	},
+	# En attendant ses propres modèles (#247).
+	Building.LIGHTHOUSE: {
+		Faction.ENGLISH: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
+		Faction.FRENCH: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
+		Faction.SPANISH: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
+		Faction.PIRATE: preload("res://assets/hud/actions/wreckers_light_pirate.png"),
+	},
 	Building.MUSKETEERS_HALL: {
 		Faction.FRENCH: preload("res://assets/hud/actions/musketeers_hall_french.png"),
 	},

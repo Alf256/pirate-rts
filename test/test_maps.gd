@@ -45,7 +45,7 @@ static func free_place(
 	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], port: Vector2,
 	taken: PackedVector2Array, building: int
 ) -> Variant:
-	for place: Vector2 in places_around(port, balance.building_range):
+	for place: Vector2 in places_around(port, balance.building_reach(building)):
 		if BuildingGround.rejection_for(
 			balance, map, felled, port, taken, building, place
 		).is_empty():

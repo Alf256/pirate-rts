@@ -8,6 +8,7 @@ enum {
 	MUSKETEERS_HALL, PRESIDIO,
 	TRADING_POST,
 	ROYAL_ARSENAL, MINT, WRECKERS_LIGHT,
+	LIGHTHOUSE,
 }
 
 const NONE: int = -1
@@ -33,6 +34,7 @@ const BARRACKS: Dictionary[int, int] = {
 	Faction.PIRATE: TAVERN,
 }
 ## Camps qui commercent avec leur métropole. `TradingPostSystem` donne l'effet du comptoir.
+## Ils bâtissent aussi le phare ; les pirates ont celui des naufrageurs.
 const TRADERS: Array[int] = [Faction.FRENCH, Faction.SPANISH]
 ## Ce que fabriquent les bâtiments de raffinage.
 const PRODUCTS: Dictionary[int, int] = {
@@ -57,7 +59,13 @@ const NAMES: Dictionary[int, String] = {
 	ROYAL_ARSENAL: "Arsenal royal",
 	MINT: "Hôtel des monnaies",
 	WRECKERS_LIGHT: "Phare des naufrageurs",
+	LIGHTHOUSE: "Phare",
 }
+
+
+## `Lighthouse` en donne l'effet.
+static func is_lighthouse(building: int) -> bool:
+	return building in [LIGHTHOUSE, WRECKERS_LIGHT]
 
 
 static func is_barracks(building: int) -> bool:
@@ -87,6 +95,7 @@ static func of_faction(faction: int) -> Array[int]:
 	var buildings: Array[int] = COMMON.duplicate()
 	if faction in TRADERS:
 		buildings.append(TRADING_POST)
+		buildings.append(LIGHTHOUSE)
 	if BARRACKS.has(faction):
 		buildings.append(BARRACKS[faction])
 	for building: int in UNIQUE:

@@ -14,7 +14,7 @@ static func rejection_for(
 	taken: PackedVector2Array, building: int, place: Vector2
 ) -> String:
 	var distance: float = place.distance_to(port)
-	if distance > balance.building_range:
+	if distance > balance.building_reach(building):
 		return "C'est trop loin du port"
 	if distance < balance.port_radius:
 		return "Le port occupe cette place"
@@ -63,6 +63,9 @@ static func _refusal_of_ground(
 		return "Il faut bâtir sur la terre ferme"
 	if highest - lowest > balance.building_steepest_ground:
 		return "Le sol est trop en pente"
-	if building == Building.SHIPYARD and not is_by_the_sea:
-		return "Un chantier naval se bâtit au bord de l'eau"
+	if not is_by_the_sea:
+		if building == Building.SHIPYARD:
+			return "Un chantier naval se bâtit au bord de l'eau"
+		if Building.is_lighthouse(building):
+			return "Un phare se bâtit au bord de l'eau"
 	return ""

@@ -46,7 +46,6 @@ func _ready() -> void:
 		ring.show_range(balance.building_radius, color, 0.25)
 		add_child(ring)
 		_outlines[color] = ring
-	_reach.show_range(balance.building_range, REACH_COLOR)
 	_reach.top_level = true
 	add_child(_reach)
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -84,6 +83,7 @@ func start(building: int, settlers_id: int) -> void:
 	for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
 		mesh.transparency = GHOST
 	add_child(_ghost)
+	_reach.show_range(_view.balance().building_reach(building), REACH_COLOR)
 	_reach.position = MapSpace.to_scene(port.position) + Vector3.UP * 0.4
 	show()
 	_follow(get_viewport().get_mouse_position())

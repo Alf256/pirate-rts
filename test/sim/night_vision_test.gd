@@ -73,8 +73,9 @@ func test_a_ship_hidden_by_the_night_is_never_sent() -> void:
 
 func test_the_wreckers_light_shines_as_far_at_night() -> void:
 	var port: Port = _state.ports_of(PIRATE_ID)[0]
+	port.is_light_fed = true
 	port.add_building(Building.WRECKERS_LIGHT, port.position + Vector2(0, 30))
-	var reach: float = _balance.wreckers_light_range[0]
+	var reach: float = _balance.lighthouse_vision[0]
 	var place: Vector2 = port.position + Vector2(0, 30.0 + reach - 1.0)
 	for time: float in [0.0, _midnight()]:
 		_state.time = time
