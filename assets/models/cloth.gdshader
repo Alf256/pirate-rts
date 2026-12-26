@@ -13,6 +13,10 @@ uniform float sail_breath = 0.09;
 // Colonne du camp, pour les navires : leur modèle porte la première.
 uniform float faction_column = 0.0;
 
+// Lin brut des grands navires : toile plus sombre, coutures et rangées de garcettes marquées.
+uniform float linen : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 linen_color : source_color = vec3(0.8, 0.73, 0.64);
+
 const float COLUMNS = 4.0;
 const float ROWS = 3.0;
 const float SAIL_PANELS = 7.0;
@@ -73,6 +77,10 @@ void fragment() {
 		ALBEDO *= mix(vec3(1.0), vec3(0.62, 0.55, 0.45), max(seam * 0.8, reef * 0.65));
 		ALBEDO *= mix(0.88, 1.06, panel) * (1.0 + stain * 0.7);
 		ALBEDO *= mix(vec3(1.0), vec3(0.86, 0.78, 0.64), smoothstep(0.55, 1.0, cell.y) * 0.7);
+		// Garcettes : bouts de cordage pendus aux bandes de ris.
+		float row = fract(cell.y * 3.0 + 0.5) - 0.5;
+		float tie = step(abs(fract(cell.x * 14.0) - 0.5), 0.13) * step(0.0, row) * step(row, 0.24) * step(cell.y, 0.75);
+		ALBEDO *= mix(vec3(1.0), linen_color * mix(1.0, 0.55, max(tie, seam * 0.4)), linen);
 	}
 	NORMAL_MAP = surface_normal(vec3(0.5, 0.5, 1.0), detail, 0.20);
 	NORMAL_MAP_DEPTH = 0.75;

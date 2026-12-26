@@ -1,58 +1,18 @@
 class_name PortActions
 extends Control
-## Ce que peut faire le port sélectionné, en quatre groupes : construire un navire ou un
-## bâtiment, agrandir le port, exploiter une ressource, améliorer ou réparer la ville.
+## Ce que peut faire le port sélectionné, en trois groupes : construire un navire ou un
+## bâtiment, agrandir le port, exploiter une ressource. Ce qui est bâti a son propre menu.
 ## Le joueur désigne ensuite la place ou le gisement. Une extension du port a déjà la sienne.
 
 signal order_given(order: Order)
 signal place_wanted(building: int, port_id: int)
 signal deposit_wanted(goods: int, port_id: int)
 
-enum Group { BUILD, EXTEND, HARVEST, UPGRADE }
+enum Group { BUILD, EXTEND, HARVEST }
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
-const SWITCH_LIGHT: StringName = &"switch_light"
 const UPGRADE_PORT: StringName = UpgradeSystem.UPGRADE_PORT
-## Un bouton par bâtiment à améliorer.
-const UPGRADES: Dictionary[int, StringName] = {
-	Building.WAREHOUSE: &"upgrade_warehouse",
-	Building.SHIPYARD: &"upgrade_shipyard",
-	Building.TOWER: &"upgrade_tower",
-	Building.DISTILLERY: &"upgrade_distillery",
-	Building.CLOTH_WORKSHOP: &"upgrade_cloth_workshop",
-	Building.POWDER_MILL: &"upgrade_powder_mill",
-	Building.FUR_HOUSE: &"upgrade_fur_house",
-	Building.MISSION: &"upgrade_mission",
-	Building.TAVERN: &"upgrade_tavern",
-	Building.FORT: &"upgrade_fort",
-	Building.TRADING_POST: &"upgrade_trading_post",
-	Building.ROYAL_ARSENAL: &"upgrade_royal_arsenal",
-	Building.MINT: &"upgrade_mint",
-	Building.WRECKERS_LIGHT: &"upgrade_wreckers_light",
-	Building.LIGHTHOUSE: &"upgrade_lighthouse",
-	Building.SMUGGLERS_POST: &"upgrade_smugglers_post",
-}
-## Un bouton par bâtiment abîmé, à la place de son amélioration.
-const REPAIRS: Dictionary[int, StringName] = {
-	Building.WAREHOUSE: &"repair_warehouse",
-	Building.SHIPYARD: &"repair_shipyard",
-	Building.TOWER: &"repair_tower",
-	Building.DISTILLERY: &"repair_distillery",
-	Building.CLOTH_WORKSHOP: &"repair_cloth_workshop",
-	Building.POWDER_MILL: &"repair_powder_mill",
-	Building.FUR_HOUSE: &"repair_fur_house",
-	Building.MISSION: &"repair_mission",
-	Building.TAVERN: &"repair_tavern",
-	Building.FORT: &"repair_fort",
-	Building.TRADING_POST: &"repair_trading_post",
-	Building.ROYAL_ARSENAL: &"repair_royal_arsenal",
-	Building.MINT: &"repair_mint",
-	Building.WRECKERS_LIGHT: &"repair_wreckers_light",
-	Building.LIGHTHOUSE: &"repair_lighthouse",
-	Building.SMUGGLERS_POST: &"repair_smugglers_post",
-	Building.SAWMILL: &"repair_sawmill",
-}
 ## Un bouton par exploitation, du plus utile au départ au plus précieux.
 const OPENINGS: Dictionary[int, StringName] = {
 	Goods.FOOD: &"open_field",
@@ -61,16 +21,10 @@ const OPENINGS: Dictionary[int, StringName] = {
 	Goods.FURS: &"open_trappers_camp",
 	Goods.GOLD: &"open_mine",
 }
-## Noms trop longs pour un bouton : son infobulle les donne en entier.
-const SHORT_NAMES: Dictionary[int, String] = {
-	Building.FUR_HOUSE: "Fourrures",
-	Building.TRADING_POST: "Comptoir",
-	Building.SMUGGLERS_POST: "Comptoir",
-	Building.ROYAL_ARSENAL: "Arsenal",
-	Building.MINT: "Monnaies",
-	Building.WRECKERS_LIGHT: "Phare",
-}
 const UNDER_WAY: String = "Des ouvriers y travaillent"
+## Ce qui est bâti s'améliore depuis son propre menu.
+const IMPROVE_BUILDING: String = "Déjà bâti : cliquez dessus pour l'améliorer"
+const IMPROVE_EXPLOITATION: String = "Déjà bâtie : cliquez dessus pour l'améliorer"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
 
 var _balance := Balance.new()
@@ -146,43 +100,22 @@ func _refresh() -> void:
 	var ship: BarAction = _cancel_action(port) if port.is_building() else _ship_action(port)
 	var buildings: Array[BarAction] = [ship]
 	var extensions: Array[BarAction] = [
-		_upgrade_action(port, Building.NONE, port.position, port.level),
+		BuildingActions.upgrade(_view, port, Building.NONE, port.position, port.level),
 	]
-	var upgrades: Array[BarAction] = []
 	var offered: Array[int] = Building.of_player(
 		_view.balance(), port.owner_id, _view.players[port.owner_id].faction
 	)
-	for building: int in port.buildings:
-		# Un port pris garde le bâtiment unique, la taverne et le phare de l'autre camp.
-		if Building.is_lighthouse(building):
-			offered.erase(Building.LIGHTHOUSE)
-			offered.erase(Building.WRECKERS_LIGHT)
-		if building not in offered:
-			offered.append(building)
+	if port.buildings.any(Building.is_lighthouse):
+		# Un port pris garde le phare de l'autre camp.
+		offered.erase(Building.LIGHTHOUSE)
+		offered.erase(Building.WRECKERS_LIGHT)
 	for building: int in offered:
 		if PortExtension.is_extension(building):
-			extensions.append(_extension_action(port, building))
-			continue
-		var index: int = _next_upgrade(port, building)
-		if not Building.is_exploitation(building) and (
-			index < 0 or
-			port.buildings.count(building) < _balance.building_limit(building)
-		):
+			extensions.append(_building_action(building, port))
+		elif not Building.is_exploitation(building) and not port.has_building(building):
 			buildings.append(_building_action(building, port))
-		var damaged: int = _most_damaged(port, building)
-		if damaged >= 0:
-			upgrades.append(repair_action(_view, port, damaged))
-		elif index >= 0 and Building.is_exploitation(building):
-			upgrades.append(ExploitationActions.upgrade_sawmill(_view, port, index))
-		elif index >= 0:
-			upgrades.append(_upgrade_action(
-				port, building, port.building_places[index], port.building_levels[index]
-			))
-	if Lighthouse.is_in(port):
-		upgrades.append(light_action(_view, port))
 	_offers = {
 		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
-		Group.UPGRADE: upgrades,
 	}
 	_actions.show_actions(_offers[_group])
 	for group: int in _tabs.size():
@@ -190,16 +123,6 @@ func _refresh() -> void:
 	_status.text = _describe(port, ship)
 	_progress.visible = port.is_building()
 	_progress.value = port.build_progress()
-
-
-## Un seul bouton : la bâtir, puis l'améliorer, ou la réparer si elle est abîmée.
-func _extension_action(port: Port, building: int) -> BarAction:
-	var index: int = port.buildings.find(building)
-	if index < 0:
-		return _building_action(building, port)
-	if port.damage_of(index) > 0.0:
-		return repair_action(_view, port, index)
-	return _upgrade_action(port, building, port.building_places[index], port.building_levels[index])
 
 
 func _opening_actions(port: Port) -> Array[BarAction]:
@@ -212,12 +135,7 @@ func _opening_actions(port: Port) -> Array[BarAction]:
 	return actions
 
 
-## Un seul bouton : la bâtir, puis l'améliorer.
 func _opening_action(port: Port, goods: int) -> BarAction:
-	if goods in port.opened and goods in port.harvestable:
-		var upgrade: BarAction = ExploitationActions.upgrade(_view, port, goods)
-		upgrade.key = OPENINGS[goods]
-		return upgrade
 	var action := BarAction.create(
 		OPENINGS[goods], ExploitationActions.short_title(goods),
 		Portraits.EXPLOITATIONS[goods],
@@ -228,7 +146,10 @@ func _opening_action(port: Port, goods: int) -> BarAction:
 		],
 		OpeningSystem.open_order(port.id, goods)
 	)
-	if goods not in port.harvestable:
+	if goods in port.opened and goods in port.harvestable:
+		action.note = "construit"
+		action.refusal = IMPROVE_EXPLOITATION
+	elif goods not in port.harvestable:
 		action.note = "hors portée"
 		action.refusal = "Aucun gisement à portée de ce port"
 	elif not OpeningSystem.is_needed(port, _view.worksites_of(port.id), goods):
@@ -265,14 +186,10 @@ func _cancel_action(port: Port) -> BarAction:
 	return action
 
 
-func _title_of(building: int) -> String:
-	return SHORT_NAMES.get(building, Building.NAMES[building])
-
-
 func _building_action(building: int, port: Port) -> BarAction:
 	var action := BarAction.create(
 		BuildingSystem.ORDERS[building],
-		_title_of(building),
+		BuildingActions.title(building),
 		Portraits.building(building, _view.players[port.owner_id].faction),
 		_describe_effect(building),
 		BuildingSystem.build_order(port.id, building, Vector2.ZERO)
@@ -281,7 +198,7 @@ func _building_action(building: int, port: Port) -> BarAction:
 	var count: int = port.buildings.count(building)
 	if count >= limit:
 		action.note = "construit" if limit == 1 else "%d/%d" % [count, limit]
-		action.refusal = "Ce port l'a déjà" if limit == 1 else "%d par port au maximum" % limit
+		action.refusal = IMPROVE_BUILDING if limit == 1 else "%d par port au maximum" % limit
 		return action
 	if count + BuildingSystem.sites_for(_view.worksites_of(port.id), building) >= limit:
 		action.note = "en chantier"
@@ -293,200 +210,11 @@ func _building_action(building: int, port: Port) -> BarAction:
 	return action
 
 
-## Rang de l'exemplaire à améliorer, ou -1 s'il n'y en a aucun : le moins avancé,
-## et plutôt un autre que celui où des ouvriers travaillent.
-func _next_upgrade(port: Port, building: int) -> int:
-	var best: int = -1
-	var best_rank: int = 0
-	for index: int in port.buildings.size():
-		if port.buildings[index] != building:
-			continue
-		var rank: int = port.building_levels[index]
-		if WorksiteSystem.is_under_way(_view.worksites_of(port.id), port.building_places[index]):
-			rank += Balance.MAX_LEVEL
-		if best < 0 or rank < best_rank:
-			best = index
-			best_rank = rank
-	return best
-
-
-## Rang de l'exemplaire le plus abîmé, ou -1 si tous sont intacts.
-func _most_damaged(port: Port, building: int) -> int:
-	var worst: int = -1
-	for index: int in port.buildings.size():
-		if port.buildings[index] == building and port.damage_of(index) > 0.0 and (
-			worst < 0 or port.damage_of(index) > port.damage_of(worst)
-		):
-			worst = index
-	return worst
-
-
-## Réparer le bâtiment de ce rang. Le menu d'une scierie montre la même chose.
-static func repair_action(view: PlayerView, port: Port, index: int) -> BarAction:
-	var balance: Balance = view.balance()
-	var building: int = port.buildings[index]
-	var place: Vector2 = port.building_places[index]
-	var lost: float = port.damage_of(index)
-	var solidity: float = balance.building_solidity(port.owner_id, port.building_levels[index])
-	var action := BarAction.create(
-		REPAIRS[building],
-		"Réparer",
-		Portraits.building(building, view.players[port.owner_id].faction),
-		"%s : solidité %d/%d\nTravaux : %s" % [
-			Building.NAMES[building],
-			ceili(solidity - lost), roundi(solidity),
-			Countdown.text(lost / balance.building_repair_per_second),
-		],
-		BuildingRepairSystem.repair_order(port.id, place)
-	)
-	if WorksiteSystem.is_under_way(view.worksites_of(port.id), place):
-		action.note = "en travaux"
-		action.refusal = UNDER_WAY
-		return action
-	action.ask_price(balance.building_repair_price(lost), view)
-	return action
-
-
-## Allumer ou éteindre le phare de ce port, qui en a un.
-static func light_action(view: PlayerView, port: Port) -> BarAction:
-	var building: int = port.buildings[Lighthouse.index_in(port)]
-	var is_off: bool = port.is_light_turned_off
-	var action := BarAction.create(
-		SWITCH_LIGHT, "Allumer" if is_off else "Éteindre",
-		Portraits.building(building, view.players[port.owner_id].faction),
-		"%s\n%s" % [Building.NAMES[building], (
-			"Allumé, il voit au loin. La nuit, il brûle 1 huile de baleine et tous voient son feu"
-			if is_off
-			else "Éteint, il ne voit plus rien, ne brûle pas d'huile et personne ne voit son feu"
-		)],
-		LightSystem.turn_on_order(port.id) if is_off else LightSystem.turn_off_order(port.id)
-	)
-	if port.is_light_out:
-		action.note = "éteint" if is_off else "sans huile"
-	return action
-
-
-## `Building.NONE` : le port lui-même.
-func _upgrade_action(port: Port, building: int, place: Vector2, level: int) -> BarAction:
-	var is_port: bool = building == Building.NONE
-	var faction: int = _view.players[port.owner_id].faction
-	var title: String = "Port" if is_port else _title_of(building)
-	var action := BarAction.create(
-		UPGRADE_PORT if is_port else UPGRADES[building],
-		title,
-		Portraits.PORTS[faction] if is_port else Portraits.building(building, faction),
-		"",
-		UpgradeSystem.port_order(port.id) if is_port
-			else UpgradeSystem.building_order(port.id, place)
-	)
-	if level >= Balance.MAX_LEVEL:
-		action.effect = _describe_level(building, level)
-		action.level = level
-		action.note = "maximum"
-		action.refusal = "Niveau maximum"
-		return action
-	action.level = level + 1
-	action.effect = "%s\nAujourd'hui : %s\nTravaux : %s" % [
-		_describe_level(building, level + 1),
-		_describe_level(building, level).to_lower(),
-		Countdown.text(
-			_balance.work_time_of(_view.player_id, _balance.upgrade_time[level - 1])
-		),
-	]
-	if WorksiteSystem.is_under_way(_view.worksites_of(port.id), place):
-		action.note = "en travaux"
-		action.refusal = UNDER_WAY
-		return action
-	action.ask_price(_balance.upgrade_cost(building, level), _view)
-	return action
-
-
-## Effet d'un bâtiment, ou du port, à ce niveau.
-func _describe_level(building: int, level: int) -> String:
-	if Building.PRODUCTS.has(building):
-		return _describe_refining(building, level)
-	if Building.UNIQUE.has(building):
-		return _describe_unique(building, level)
-	match building:
-		Building.WAREHOUSE:
-			return "%d places de plus pour chaque ressource" % _balance.warehouse_stockpile[level - 1]
-		Building.SHIPYARD:
-			return "Un navire en %s" % Countdown.text(
-				_balance.ship_build_time_at(_view.player_id, level)
-			)
-		Building.TOWER:
-			var cannons: int = _balance.tower_cannons[level - 1]
-			return "%d canon%s de plus" % [cannons, "s" if cannons > 1 else ""]
-		Building.TRADING_POST:
-			return "La métropole paie chaque commande %d or de plus que ses cargaisons" % (
-				_balance.trading_post_profit[level - 1]
-			)
-		Building.LIGHTHOUSE:
-			return _describe_light(level)
-		Building.SMUGGLERS_POST:
-			if not Building.is_unlocked(_view.balance(), _view.player_id, building):
-				return "Sans effet : il faut la compétence « Comptoir pirate »"
-			return "Un contrebandier paie %d or et %d points par cargaison volée" % [
-				_balance.smugglers_gold[level - 1], _balance.smuggled_points,
-			]
-		Building.FORT, Building.TAVERN:
-			return BarracksMenu.describe(_balance, building, level, _faction())
-	return "%d places par ressource, %d charrettes de chantier, tirs à %s dégâts" % [
-		_balance.stockpile_limit(level) + _balance.skill_bonus(_view.player_id, &"stockpile"),
-		_balance.site_carts[level - 1] + _balance.skill_bonus(_view.player_id, &"site_carts"),
-		String.num(_balance.port_cannon_damage_at(level)).trim_suffix(".0").replace(".", ","),
-	]
-
-
-func _describe_refining(building: int, level: int) -> String:
-	var product: int = Building.PRODUCTS[building]
-	return "%s → %s, en %s" % [
-		Cost.text(_balance.recipe(product, _view.players[_view.player_id].faction)),
-		GoodsNames.counted(product, 1),
-		Countdown.text(_balance.refining_time_at(_view.player_id, level)),
-	]
-
-
-func _describe_unique(building: int, level: int) -> String:
-	match building:
-		Building.FUR_HOUSE:
-			return "%d points de plus pour chaque fourrure exportée" % (
-				_balance.fur_house_points[level - 1]
-			)
-		Building.MISSION:
-			return "La mine d'or de ce port produit %d %% plus vite" % roundi(
-				_balance.mission_gold_speed[level - 1] * 100.0
-			)
-		Building.ROYAL_ARSENAL:
-			var discount: int = _balance.royal_arsenal_discount[level - 1]
-			return (
-				"Un navire proche peut y changer un module déjà posé"
-				+ "\nTout module y coûte %d ressource%s de moins" % [
-					discount, "s" if discount > 1 else ""
-				]
-			)
-		Building.MINT:
-			return "1 or remplace %d ressources manquantes dans n'importe quel prix" % (
-				_balance.mint_gold_worth[level - 1]
-			)
-	return "%s\nLes navires ennemis à moins de %d unités sont %d %% plus lents" % [
-		_describe_light(level),
-		roundi(_balance.wreckers_light_range[level - 1]),
-		roundi(_balance.wreckers_light_slowdown * 100.0),
-	]
-
-
-func _describe_light(level: int) -> String:
-	return "Voit à %d unités ; la nuit, il brûle 1 huile de baleine et tous voient son feu" % roundi(
-		_balance.lighthouse_vision[level - 1]
-	)
-
-
 func _describe_effect(building: int) -> String:
 	if Building.PRODUCTS.has(building):
-		return _describe_refining(building, 1)
+		return BuildingActions.describe_level(_view, building, 1)
 	if Building.UNIQUE.has(building):
-		return "%s\n%s" % [Building.NAMES[building], _describe_unique(building, 1)]
+		return "%s\n%s" % [Building.NAMES[building], BuildingActions.describe_level(_view, building, 1)]
 	if building == Building.TRADING_POST:
 		return (
 			"Comptoir commercial : la métropole y commande vos ressources"
@@ -494,11 +222,11 @@ func _describe_effect(building: int) -> String:
 		)
 	if building == Building.SMUGGLERS_POST:
 		return "Comptoir pirate : garde les épices, fourrures et rhum pris à l'abordage\n%s" % (
-			_describe_level(building, 1)
+			BuildingActions.describe_level(_view, building, 1)
 		)
 	if building == Building.LIGHTHOUSE:
 		return "Phare : à bâtir au bord de l'eau, à %d unités du port au plus\n%s" % [
-			roundi(_balance.building_reach(building)), _describe_light(1)
+			roundi(_balance.building_reach(building)), BuildingActions.describe_light(_balance, 1)
 		]
 	if Building.is_barracks(building):
 		var effect: String = BarracksMenu.describe(_balance, building, 1, _faction())

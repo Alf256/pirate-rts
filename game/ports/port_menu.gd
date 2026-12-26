@@ -1,6 +1,6 @@
 class_name PortMenu
 extends Control
-## Menu en cercle autour du port sélectionné : ses constructions et ses améliorations
+## Menu en cercle autour du port sélectionné : ses constructions et son agrandissement
 ## sur le cercle, son niveau et son stock au centre, ses charrettes et ses travaux, son raffinage
 ## et les commandes de la métropole à côté.
 ## Il suit le port quand la carte bouge, sans jamais sortir de l'écran.
@@ -56,6 +56,11 @@ func show_view(view: PlayerView) -> void:
 ## 0 : aucun port.
 func select(port_id: int) -> void:
 	_panel.select(port_id)
+
+
+## `is_elsewhere` dit si le pointeur désigne un ouvrage qui a son propre menu.
+func yield_to(is_elsewhere: Callable) -> void:
+	_panel.is_elsewhere = is_elsewhere
 
 
 func port_id() -> int:

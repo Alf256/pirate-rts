@@ -186,10 +186,11 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
-| Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, exploitations, améliorations, stock, charrettes, travaux et raffinage |
-| Groupe du menu | `PortActions.Group` | Bâtir, exploiter ou améliorer : les actions que montre le cercle |
+| Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, exploitations, agrandissement, stock, charrettes, travaux et raffinage |
+| Menu d'un bâtiment | `BuildingMenu` | Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier : niveau, effet, travaux, amélioration, réparation, arrêt d'un atelier (`BuildingActions` : ses boutons). Le Fort et la taverne ont `BarracksMenu` |
+| Groupe du menu | `PortActions.Group` | Bâtir, agrandir ou exploiter : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires ou des soldats sont sélectionnés, leur état et leurs actions |
-| Action | `BarAction` | Bouton du menu du port qui donne un ordre (`ActionRing` : le cercle de boutons) |
+| Action | `BarAction` | Bouton d'un menu en cercle qui donne un ordre (`ActionRing` : le cercle de boutons) |
 | Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |
 | Exploration | `Exploration` | Ce qu'un joueur a déjà vu de la carte, dessiné à l'encre une fois hors de vue |

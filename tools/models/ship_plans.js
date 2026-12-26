@@ -1,5 +1,5 @@
 import {
-  addYards, gaffSail, gaffTopsail, jib, lateenSail, mast, shrouds, spar,
+  addYards, figurehead, gaffSail, gaffTopsail, jib, lateenSail, mast, shrouds, spar,
 } from './rigs.js';
 import {
   addCasks, addHarpoonGun, addTryworks, addWhaleboats,
@@ -75,9 +75,10 @@ export const PLANS = {
     deckGuns: [-0.2, 6.4],
     lanterns: { stern: null, sides: [-9, 7.4] },
   },
-  // Frégate : longue et basse, trois mâts à trois étages de voiles.
+  // Frégate : longue et basse, trois mâts à trois étages de voiles très gonflées, et deux
+  // voiles carrées sur un petit mât au bout du beaupré.
   frigate: {
-    stormJib: [[20.6, 8], [9.9, 24.4], [11.1, 8.7]],
+    stormJib: [[19.6, 9.9], [9.9, 24.4], [11.1, 8.7]],
     hold: [1.3, 1.4],
     source: 'ship_pinnace',
     image: 'pinnace',
@@ -85,8 +86,10 @@ export const PLANS = {
     middle: -0.25,
     water: 0.45,
     share: 0.6,
-    rope: 0.012,
-    ropeShare: 0.55,
+    rope: 0.02,
+    ropeShare: 0.5,
+    bowsprit: [12.2, 0.24],
+    full: 1.45,
     yards: {
       main: yard(-1.42, 11.55, 4.65),
       mainTop: yard(-1.28, 18.2, 3.8),
@@ -97,9 +100,30 @@ export const PLANS = {
       mizzen: yard(-11.3, 12.05, 3.85),
       mizzenTop: yard(-11.22, 17.75, 3.3),
       mizzenHigh: yard(-11.4, 21.55, 2.35),
+      sprit: yard(20.2, 13.2, 2.5),
+      spritTop: yard(20.2, 16.6, 1.9),
     },
     sails: [['main', 7.6], ['mainTop', 'main'], ['mainHigh', 'mainTop'], ['fore', 7.6], ['foreTop', 'fore'],
-      ['foreHigh', 'foreTop'], ['mizzenTop', 'mizzen'], ['mizzenHigh', 'mizzenTop']],
+      ['foreHigh', 'foreTop'], ['mizzenTop', 'mizzen'], ['mizzenHigh', 'mizzenTop'],
+      ['sprit', 9.9], ['spritTop', 'sprit']],
+    marked: ['mainTop', 'foreTop', 'mizzenTop'],
+    draw(b, faction, rail) {
+      const { sprit, spritTop } = this.yards;
+      mast(b, [19.7, 9.5, 0], [19.9, 18, 0], 0.16);
+      addYards(b, { sprit, spritTop });
+      b.flag(faction, 19.9, 18, 0, 2.6, 1.7, Math.PI - 0.5);
+      jib(b, faction, [[9.9, 19.6], [19.2, 9.7], [14, 8.6]]);
+      gaffSail(b, faction, [[-11.7, 11.3], [-17.6, 14.5], [-11.7, 8.5], [-19, 9.1]], 0.24, false);
+      // Haubans, et étais d'un mât à l'autre.
+      shrouds(b, rail, [-1.6, 3, 0], [-1.6, 25, 0], 0.55, [-0.4, -1.3, -2.2, -3.1]);
+      shrouds(b, rail, [9.2, 4, 0], [9.6, 22, 0], 0.5, [-0.4, -1.2, -2]);
+      shrouds(b, rail, [-11.2, 6, 0], [-11.4, 22, 0], 0.5, [-0.4, -1.1, -1.8]);
+      for (const [from, to] of [
+        [[-1.6, 25], [9.4, 14.4]], [[-1.7, 29], [9.6, 21.6]], [[-11.4, 21.8], [-1.7, 15.2]],
+        [[9.6, 24.6], [19.9, 17.6]], [[19.9, 17], [9.5, 14.6]],
+      ]) b.line([...from, 0], [...to, 0], 0.045);
+      figurehead(b, [16.6, 4.7], 1.25);
+    },
     heads: { main: [-1.66, 30], fore: [9.5, 22.55], mizzen: [-11.45, 23.35] },
     staff: [-18.75, 14.3],
     bower: [11.8, 4.6],

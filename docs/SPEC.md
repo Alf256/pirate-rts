@@ -197,8 +197,11 @@ Propres aux Espagnols :
 ### Menu d'un port
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
-- Ce menu a quatre groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port, ses extensions et son feu), « Exploiter » (champ, carrière, plantation, trappeurs, mine) et « Améliorer » (améliorations et réparations de la ville). Il s'ouvre sur « Bâtir ».
+- Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port, ses extensions et son feu) et « Exploiter » (champ, carrière, plantation, trappeurs, mine). Il s'ouvre sur « Bâtir ».
+- Ce qui est bâti se gère sur place : un clic sur un de ses bâtiments ouvre son propre menu en cercle, avec son niveau, son effet, l'amélioration et, s'il est abîmé, la réparation. Un atelier s'y arrête et s'y relance. Ce menu s'ouvre aussi sur un chantier : il dit où en sont les travaux et les ressources qui manquent encore. Un bouton grisé dit pourquoi.
+- L'entrepôt et le chantier naval touchent le port : un clic sur eux ouvre leur menu, un clic au milieu du port ouvre celui du port. Un clic sur un bâtiment adverse n'ouvre rien.
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
+- Le bouton survolé grandit et passe devant tout le reste, dans tous les menus en cercle.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut tient sur une seule ligne fine : le total des dix ressources dans tous les ports du joueur, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
@@ -232,7 +235,7 @@ Les Français et les Espagnols recrutent au **Fort**, une extension du port. Les
 - Le Fort est une étoile à quatre bastions, derrière le port, qui tire par-dessus lui. Murs de pierre et toits d'ardoise chez les Français, murs blancs et tuiles chez les Espagnols, pieux, plateformes et toits de paille chez les pirates. Chaque niveau montre un canon de plus : le niveau 2 ajoute la poudrière, le niveau 3 des guérites vers la mer, le niveau 4 une haute tour, le niveau 5 un belvédère et des guérites vers les terres.
 - La taverne : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
 - Recruter, changer d'arme et recevoir des renforts se font là où l'on recrute.
-- Un clic sur le Fort ou la taverne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. Le bâtir, l'améliorer et le réparer se fait dans le menu du port.
+- Un clic sur le Fort ou la taverne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. On l'y améliore et on l'y répare aussi ; on le bâtit dans le menu du port.
 - Dans un port pris, le Fort reste et sert les unités du nouveau camp, avec la fonction de ce camp. Un camp recrute seulement dans son propre bâtiment : un pirate qui prend un Fort garde ses canons et doit bâtir une taverne, un Français ou un Espagnol qui prend une taverne doit bâtir un Fort. Le menu du bâtiment pris le dit.
 - Détruit, le Fort perd ses canons et sa fonction, et on peut le rebâtir. Sans lieu de recrutement, plus de recrues ni de renforts. Un soldat déjà payé arrive dès que l'unité en retrouve un.
 - Taverne : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quelle taverne du joueur, et seul lui la voit.
@@ -364,7 +367,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Extensions du port
 
-- L'entrepôt, le chantier naval et le Fort ne se posent pas en ville : ils agrandissent le port. On les commande, on les améliore et on les répare dans le groupe « Agrandir » de son menu, sans choisir de place.
+- L'entrepôt, le chantier naval et le Fort ne se posent pas en ville : ils agrandissent le port. On les commande dans le groupe « Agrandir » de son menu, sans choisir de place, puis on les améliore et on les répare en cliquant dessus.
 - Le reste suit les règles des bâtiments : 1 min 30 de travail, une solidité et cinq niveaux, et un port pris les garde.
 
 | Extension | Coût | Ce qui s'ajoute au port | Effet, dès la fin du chantier |
@@ -404,7 +407,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 - **Phare** : un par port, au bord de l'eau, jusqu'à 80 unités du port, même sur un sol un peu raide. Il voit à 400 unités, et 60 de plus par niveau. Pris avec son port, il sert son nouveau propriétaire, et le port ne peut pas en avoir un second.
 - Il brûle 1 huile de baleine par nuit, prise au crépuscule dans le stock de son port. De jour, il n'en faut pas.
-- Son propriétaire l'allume et l'éteint dans le menu du port. Un phare neuf est allumé. Éteint, de jour comme de nuit, il ne voit plus rien et ne brûle pas d'huile. Rallumé en pleine nuit, il prend 1 huile, sauf s'il a déjà payé cette nuit.
+- Son propriétaire l'allume et l'éteint dans le menu du phare, ouvert par un clic dessus. Un phare neuf est allumé. Éteint, de jour comme de nuit, il ne voit plus rien et ne brûle pas d'huile. Rallumé en pleine nuit, il prend 1 huile, sauf s'il a déjà payé cette nuit.
 - Sans huile, il s'éteint et son propriétaire est prévenu : il ne voit plus rien. S'il arrive de l'huile pendant la nuit, il la prend et se rallume.
 - Un port pirate qui a un phare garde 3 huiles et revend le reste.
 - Aspect : tour ronde de pierre blanche sous un toit d'ardoise pour les Français, tour carrée à crépi blanc et beffroi à coupole pour les Espagnols, celui des naufrageurs pour les pirates. La nuit, un faisceau tourne autour des deux premiers. Un phare éteint n'a ni flamme, ni halo, ni faisceau.
@@ -468,7 +471,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 - Le bâtiment travaille seul avec le stock de son port, une recette par minute.
 - Des porteurs lui apportent d'abord les ressources : voir « Routes et charrettes ». S'il en manque, ou si le produit n'a plus de place dans le stock, il s'arrête et repart seul où il en était.
-- Le joueur peut arrêter et relancer chaque bâtiment, pour garder ses ressources.
+- Le joueur peut arrêter et relancer chaque atelier, pour garder ses ressources, dans son menu ou dans celui du port.
 - Seul le propriétaire voit ce qui se fabrique. Tous voient le bâtiment.
 - Les pirates distillent du rhum mais, comme pour le reste, ne l'exportent pas.
 
@@ -570,7 +573,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut à moins de 40 unités de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
 - Une scierie abat les arbres qui l'entourent, les plus proches d'abord, un à un pendant que sa charrette se remplit. 4 arbres font 1 bois, toutes les 2 minutes trajet compris. S'il reste moins de 4 arbres, elle attend qu'ils repoussent : son propriétaire l'apprend une fois, puis le lit dans le menu du port. Elle a une solidité, se répare et se prend comme un bâtiment.
 - **Maison** : chaque exploitation, scierie comprise, a la sienne, bâtie avec elle et sans rien payer de plus. C'est une petite cabane au niveau 1, puis une chaumière, une ferme, une grande ferme et un manoir agricole au niveau 5. Son niveau est celui de l'exploitation : il raccourcit la durée d'une cargaison de cette exploitation seulement. Seules la mission, pour l'or, et les compétences comptent pour toutes celles d'un port ou d'un joueur.
-- Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Le menu du port la propose aussi. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.
+- Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.
 - **La maison et l'ouvrage font une seule ferme.** Au champ, à la plantation et au camp de trappeurs, la cour de la maison touche les rangs ou les tentes, sur l'un des trois côtés sans ouverture, et une seule clôture entoure les deux. À la carrière et à la mine, la cour est clôturée elle aussi et s'ouvre sur l'ouvrage, à côté de la roche. La carte garde la place de la cour dès le début : ni arbre, ni bâtiment, ni route.
 - La cour est derrière l'ouvrage, vue du joueur, chaque fois que le sol le permet : la maison ne cache pas les rangs. Sa façade regarde l'exploitation.
 - La maison a cinq modèles par camp, dans son architecture, et ce que fait l'exploitation se voit à côté d'elle : charrue puis grange au champ, enclume puis forge à la mine et à la carrière, cadre puis séchoir à peaux chez les trappeurs. À la scierie, le logis du scieur grandit derrière la halle, avec ses hangars.
@@ -705,6 +708,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Dans des combats simulés à un contre un, le galion bat plus souvent la frégate, le vaisseau de ligne bat le galion, et la frégate use de loin le vaisseau de ligne, qui ne la rattrape pas. Le baleinier perd contre les trois.
 - Le navire amiral n'a pas de classe : il garde son type et ses règles.
 - Chaque petit navire et chaque classe a son modèle, reconnaissable à sa silhouette : deux voiles en pointe pour l'aviso, deux mâts pour la goélette, trois voiles latines pour le chébec, un grand mât carré et un artimon pour la patache ; deux ponts de canons pour le vaisseau de ligne ; des chaloupes, des fourneaux qui fument et un canon à harpon pour le baleinier.
+- La frégate a des voiles de lin brut très gonflées, deux voiles carrées au bout du beaupré, un foc, une large bande claire le long des canons, un liseré à la couleur du camp et une figure de proue dorée.
 - Un modèle sert à tous les camps : `ShipModels` lui donne au vol la coque, les voiles et le pavillon du sien. Un navire abordé garde donc sa forme et change de couleurs.
 
 ### Modules

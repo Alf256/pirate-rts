@@ -66,3 +66,23 @@ static func progress_of(site: Worksite) -> String:
 		return Countdown.text(site.time_left())
 	var deliveries: String = "%d/%d livraison%s" % [brought, wanted, "s" if wanted > 1 else ""]
 	return deliveries if site.is_working else "%s, les ouvriers attendent" % deliveries
+
+
+## L'avancée d'un ouvrage, puis ce que les charrettes doivent encore apporter.
+static func works_text(site: Worksite, port: Port) -> String:
+	var lines: PackedStringArray = ["%s : %s" % [_aim_of(site, port), progress_of(site)]]
+	if not site.awaited().is_empty():
+		lines.append("À livrer : %s" % Cost.text(site.awaited()))
+	return "\n".join(lines)
+
+
+static func _aim_of(site: Worksite, port: Port) -> String:
+	if site.kind == Worksite.Kind.REPAIR:
+		return "Réparation"
+	if site.kind != Worksite.Kind.UPGRADE:
+		return "Chantier"
+	var index: int = port.building_at(site.place)
+	var level: int = port.building_levels[index] if site.goods == Goods.NONE else (
+		port.opened_level(site.goods)
+	)
+	return "Vers le niveau %d" % (level + 1)

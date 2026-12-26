@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Lueur des phares, et leur interrupteur dans le menu du port.
+## Lueur des phares, la nuit et sans huile.
 
 var _state: Match
 var _port: Port
@@ -25,30 +25,6 @@ func test_an_enemy_sees_the_glow_only_at_night_and_only_if_it_burns() -> void:
 	display.show_view(PlayerView.capture(_state, 2))
 	await await_idle_frame()
 	assert_int(display.get_child_count()).is_equal(0)
-
-
-func test_the_menu_turns_the_lighthouse_off_then_on() -> void:
-	var actions: PortActions = auto_free(
-		(load("res://game/ports/port_actions.tscn") as PackedScene).instantiate()
-	)
-	add_child(actions)
-	var given: Array[Order] = []
-	actions.order_given.connect(func(order: Order) -> void: given.append(order))
-	actions.show_view(PlayerView.capture(_state, 1))
-	actions.show_selected(_port.id)
-	assert_str(actions.button_for(PortActions.SWITCH_LIGHT).tooltip_text).contains("Éteint, il")
-	actions.button_for(PortActions.SWITCH_LIGHT).pressed.emit()
-	_port.is_light_turned_off = true
-	_port.is_light_out = true
-	actions.show_view(PlayerView.capture(_state, 1))
-	assert_str(actions.button_for(PortActions.SWITCH_LIGHT).tooltip_text).contains("Allumé, il")
-	actions.button_for(PortActions.SWITCH_LIGHT).pressed.emit()
-	assert_array(given.map(func(order: Order) -> StringName: return order.type)).is_equal(
-		[LightSystem.TURN_OFF, LightSystem.TURN_ON]
-	)
-	_port.remove_building(0)
-	actions.show_view(PlayerView.capture(_state, 1))
-	assert_object(actions.button_for(PortActions.SWITCH_LIGHT)).is_null()
 
 
 func test_a_captured_port_offers_no_second_lighthouse() -> void:

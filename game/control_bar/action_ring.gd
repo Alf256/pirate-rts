@@ -11,8 +11,9 @@ const RADIUS: float = 162.0
 ## Du centre d'un bouton à celui du suivant, au moins : même en diagonale, ils ne se
 ## chevauchent pas. Avec beaucoup de boutons, le cercle s'agrandit.
 const SPACING: float = 108.0
-## Largeur de la bande qui porte les boutons.
-const BAND: float = 84.0
+## Largeur de la bande qui porte les boutons, plus fine qu'eux, et place qu'ils demandent.
+const BAND: float = 26.0
+const ROOM: float = 84.0
 const BAND_COLOR: Color = Color(0.11, 0.07, 0.04, 0.6)
 const EDGE_COLOR: Color = Color(0.78, 0.604, 0.294, 0.9)
 
@@ -24,6 +25,8 @@ func show_actions(actions: Array[BarAction]) -> void:
 		var button: ActionButton = BUTTON_SCENE.instantiate()
 		add_child(button)
 		button.chosen.connect(order_given.emit)
+		button.mouse_entered.connect(_raise.bind(button, true))
+		button.mouse_exited.connect(_raise.bind(button, false))
 	for index: int in get_child_count():
 		var button: ActionButton = get_child(index)
 		button.visible = index < actions.size()
@@ -47,7 +50,7 @@ func button_for(key: StringName) -> ActionButton:
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2.ONE * (_radius * 2.0 + BAND)
+	return Vector2.ONE * (_radius * 2.0 + ROOM)
 
 
 func _notification(what: int) -> void:
@@ -75,4 +78,13 @@ func _arrange() -> void:
 		var button: ActionButton = buttons[index]
 		var area: Vector2 = button.get_combined_minimum_size()
 		var way: Vector2 = Vector2.UP.rotated(TAU * index / buttons.size())
+		# Un conteneur rend sa taille normale à ce qu'il range.
+		var grown: Vector2 = button.scale
 		fit_child_in_rect(button, Rect2(size / 2.0 + way * _radius - area / 2.0, area))
+		button.scale = grown
+
+
+## Les boutons passent devant le texte du centre, et celui que l'on survole devant tous.
+func _raise(button: ActionButton, is_raised: bool) -> void:
+	z_index = 1 if is_raised else 0
+	button.show_raised(is_raised)
