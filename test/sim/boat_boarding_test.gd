@@ -128,8 +128,8 @@ func test_a_merchant_needs_a_whaler_with_a_ready_boat() -> void:
 
 
 func test_a_flagship_boarded_by_boats_becomes_a_raft() -> void:
-	var flagship: Ship = _state.ships_of(SPANISH_ID).filter(
-		func(ship: Ship) -> bool: return ship.is_flagship
+	var flagship: Ship = _state.ships.values().filter(
+		func(ship: Ship) -> bool: return ship.is_flagship and ship.owner_id == SPANISH_ID
 	)[0]
 	flagship.position = PLACE + Vector2(300, 25)
 	flagship.hull = 10.0
