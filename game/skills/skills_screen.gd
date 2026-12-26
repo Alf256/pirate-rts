@@ -8,8 +8,10 @@ signal order_given(order: Order)
 
 const KEY: Key = KEY_K
 
+## Les feuilles ne s'ouvrent d'elles-mêmes qu'une fois.
+var is_proposed: bool = false
+
 var _player: Player
-var _is_proposed: bool = false
 
 @onready var _button: SkillsButton = $SkillsButton
 @onready var _choice: SpecialtyChoice = $SpecialtyChoice
@@ -32,9 +34,9 @@ func show_view(view: PlayerView) -> void:
 			# Il vient de signer : son livre s'ouvre.
 			_choice.hide()
 			_tree.show()
-	elif not _is_proposed:
+	elif not is_proposed:
 		_choice.show()
-	_is_proposed = true
+	is_proposed = true
 
 
 func is_open() -> bool:

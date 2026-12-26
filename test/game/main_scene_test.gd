@@ -17,6 +17,8 @@ func _host_alone() -> void:
 	(factions.get_child(0) as Button).pressed.emit()
 	_press("StartButton")
 	await _runner.simulate_frames(5)
+	# Les feuilles des spécialités couvrent la carte.
+	_press("Later")
 	_camera = _runner.find_child("MatchCamera", true, false)
 	_ship = (_runner.find_child("FleetDisplay", true, false) as FleetDisplay).node_for(1)
 

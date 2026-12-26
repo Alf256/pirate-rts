@@ -19,7 +19,7 @@ var _is_asking: bool = false
 
 func _ready() -> void:
 	($Plate as TextureRect).texture = SkillArt.PLATES[specialty]
-	($Title as Label).text = SkillText.SPECIALTIES[specialty]
+	($Specialty as Label).text = SkillText.SPECIALTIES[specialty]
 	($Promise as Label).text = SkillText.PROMISES[specialty]
 	($Examples as Label).text = "%s…" % ", ".join(
 		(Skill.STAGES[specialty][0] as Array).map(

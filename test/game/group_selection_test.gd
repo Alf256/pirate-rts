@@ -71,7 +71,7 @@ func before_test() -> void:
 	]
 	_enemy = _state.add_soldiers(ENEMY_ID, Vector2(9, -5))
 	_client = auto_free(RecordingClient.new())
-	_scene = preload("res://game/match_scene.tscn").instantiate()
+	_scene = TestMatchScene.create()
 	_scene.setup(_client, map)
 	add_child(auto_free(_scene))
 	_show()
