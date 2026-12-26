@@ -196,6 +196,13 @@ const SAILORS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/sailors_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/sailors_pirate.glb"),
 }
+## Deux capitaines par camp : celui d'un navire ordinaire, puis celui du navire amiral.
+const CAPTAINS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/captains_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/captains_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/captains_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/captains_pirate.glb"),
+}
 ## Groupes de six soldats, un maillage par soldat.
 const SOLDIERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/soldiers_english.glb"),

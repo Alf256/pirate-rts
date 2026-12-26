@@ -26,6 +26,9 @@ const int TALK = 8;
 const int ROW = 9;
 const int HARPOON = 10;
 const int SWIM = 11;
+// Le capitaine : la main gauche sur une barre franche, ou le doigt vers l'ennemi.
+const int TILLER = 12;
+const int POINT = 13;
 // Tâche qui sort chaque outil.
 const int TOOL_TASKS[8] = { SCRUB, LOOKOUT, RAM, BUCKET, SACK, HAUL, ROW, HARPOON };
 const int OAR_TOOL = 6;
@@ -89,6 +92,15 @@ vec4 gesture(int task, float phase, out vec2 inward) {
 	if (task == SWIM) {
 		inward = vec2(-0.25);
 		return vec4(1.75 + beat * 0.8, 1.75 - beat * 0.8, -0.3, beat * 0.12);
+	}
+	if (task == TILLER) {
+		// `phase` : angle de la barre, longue de 1,2 fois sa taille ; la main suit la poignée.
+		inward = vec2(0.0, -0.25 - 4.0 * sin(phase));
+		return vec4(0.05, 0.35, 0.0, 0.0);
+	}
+	if (task == POINT) {
+		inward = vec2(0.1, 0.0);
+		return vec4(1.55 + slow * 0.05, 0.05, -0.05, 0.12);
 	}
 	// Bavarder.
 	inward = vec2(0.15, 0.3);
