@@ -244,6 +244,49 @@ func test_a_whaler_picks_an_upgrade_from_its_panel() -> void:
 	assert_str(orders[0].type).is_equal(WhalerUpgradeSystem.ORDERS[WhalerUpgrade.WINDWARD])
 
 
+func test_the_boats_row_to_the_ship_they_board() -> void:
+	var enemy: Ship = _state.add_ship(2, Vector2(200, 25), 0.0, ShipClass.FRIGATE)
+	_ship.boats_out = 2
+	_ship.boats_target_id = enemy.id
+	_ship.boats_share = 0.1
+	var boats: WhaleboatDisplay = _create_boats()
+	var boat: Whaleboat = boats._trips[_ship.id].boats[0]
+	for _step: int in 60:
+		boats._process(0.1)
+	assert_float(boat.position.distance_to(MapSpace.to_scene(enemy.position))).is_less(6.0)
+	assert_bool(boats._trips[_ship.id].has_thrown).is_true()
+	assert_bool(boat.has_struck()).is_false()
+	boats.show_event(MatchEvent.create(BoardingSystem.REPELLED, {
+		"ship_id": _ship.id, "owner_id": 1, "target_owner_id": 2, "position": Vector2(200, 20),
+	}))
+	assert_bool(boats._capsized[0].boat.is_capsized()).is_true()
+	_ship.recall_boats()
+	boats.show_view(_simulation.view_for(1))
+	assert_dict(boats._trips).is_empty()
+	assert_int(boats._returning[0].boats.size()).is_equal(1)
+
+
+func test_a_right_click_boards_with_a_whaler_and_attacks_with_ctrl() -> void:
+	var enemy: Ship = _state.add_ship(2, Vector2(200, 25), 0.0, ShipClass.FRIGATE)
+	var frigate: Ship = _state.add_ship(1, Vector2(180, 0), 0.0, ShipClass.FRIGATE)
+	var input: OrderInput = auto_free(
+		(load("res://game/orders/order_input.tscn") as PackedScene).instantiate()
+	)
+	add_child(input)
+	var orders: Array[Order] = []
+	input.order_given.connect(func(order: Order) -> void: orders.append(order))
+	input.set_selected([_ship.id, frigate.id])
+	input.show_view(_simulation.view_for(1))
+	input._fight(enemy.id, false)
+	assert_array(orders.map(func(order: Order) -> StringName: return order.type)).is_equal(
+		[BoardingSystem.BOARD, AttackSystem.ATTACK]
+	)
+	assert_array(orders[0].ship_ids).is_equal([_ship.id])
+	input._fight(enemy.id, true)
+	assert_str(orders[2].type).is_equal(AttackSystem.ATTACK)
+	assert_array(orders[2].ship_ids).is_equal([_ship.id, frigate.id])
+
+
 ## Le bois se choisit toujours : un clic sur le port n'en prend pas de lui-même.
 func test_a_whaler_is_offered_wood_at_the_port() -> void:
 	var menu: LoadingMenu = auto_free(

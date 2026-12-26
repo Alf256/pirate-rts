@@ -58,6 +58,11 @@ var hunt_target_id: int = 0
 ## avec du bois. Connues du propriétaire seul.
 var boats_adrift: Array[float] = []
 var broken_boats: int = 0
+## Baleinières parties à l'abordage, leur cible, et la part du chemin faite, de 0 à 1.
+## Visibles par tous ceux qui voient les deux navires.
+var boats_out: int = 0
+var boats_target_id: int = 0
+var boats_share: float = 0.0
 ## Baleine prise qu'il dépèce, sans bouger, ou null. Visible par tous.
 var flensing: Flensing
 ## Navire à aborder, ou 0, et temps de contact déjà passé, connu de l'hôte seul.
@@ -184,6 +189,7 @@ func cancel_orders() -> void:
 	attack_target_id = 0
 	boarding_target_id = 0
 	boarding_elapsed = 0.0
+	recall_boats()
 	loading_port_id = 0
 	loading_goods = Goods.NONE
 	unloading_port_id = 0
@@ -191,6 +197,13 @@ func cancel_orders() -> void:
 	founding_site_id = 0
 	is_repair_ordered = false
 	is_landing = false
+
+
+## Les baleinières parties à l'abordage rentrent, sans perte.
+func recall_boats() -> void:
+	boats_out = 0
+	boats_target_id = 0
+	boats_share = 0.0
 
 
 ## Direction du flanc gauche. Le flanc droit est à l'opposé.
@@ -228,6 +241,10 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"is_raft": is_raft,
 		"is_trader": is_trader,
 	}
+	if boats_out > 0:
+		data["boats_out"] = boats_out
+		data["boats_target_id"] = boats_target_id
+		data["boats_share"] = boats_share
 	if flensing != null:
 		data["flensing"] = flensing.to_dict()
 	if for_owner:
@@ -277,6 +294,9 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.ability_reload = data.get("ability_reload", 0.0)
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
+	ship.boats_out = data.get("boats_out", 0)
+	ship.boats_target_id = data.get("boats_target_id", 0)
+	ship.boats_share = data.get("boats_share", 0.0)
 	if data.has("flensing"):
 		ship.flensing = Flensing.from_dict(data["flensing"] as Dictionary)
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)

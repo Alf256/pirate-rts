@@ -1,6 +1,7 @@
 class_name WhaleboatDisplay
 extends Node3D
-## Baleinières qui rament vers une baleine, lancent leur harpon, puis rentrent ou chavirent.
+## Baleinières qui rament vers une baleine, lancent leur harpon, puis rentrent ou chavirent ;
+## ou qui vont aborder un navire.
 ## Autour de la baleine que traque un baleinier sélectionné, deux cercles bordent la bonne
 ## distance.
 
@@ -10,6 +11,8 @@ const RING_HEIGHT: float = 0.4
 ## Elles s'arrêtent à cette distance de la baleine, et partent de celle-ci du navire.
 const STRIKE_DISTANCE: float = 5.0
 const BOARD_DISTANCE: float = 2.0
+## Le long du navire abordé.
+const ALONGSIDE_DISTANCE: float = 3.0
 ## Écart entre deux baleinières.
 const SPACING: float = 2.6
 const BACK_HEIGHT: float = 0.3
@@ -42,8 +45,11 @@ class GoodDistance:
 ## Baleinières d'un même lâcher.
 class Trip:
 	extends RefCounted
-	var whale_id: int
+	## Baleine chassée ou, pour un abordage, navire qui les a envoyées.
+	var key: int
 	var ship_id: int
+	## Navire à aborder, ou 0 pour une chasse.
+	var target_id: int = 0
 	var boats: Array[Whaleboat] = []
 	## Part du chemin faite, de 0 à 1.
 	var share: float = 0.0
@@ -62,7 +68,7 @@ var _whales: WhaleDisplay
 var _view: PlayerView
 var _balance := Balance.new()
 var _selected: Array[int] = []
-## Par baleine.
+## Par baleine, ou par baleinier pour un abordage : les baleines ont un numéro négatif.
 var _trips: Dictionary[int, Trip] = {}
 var _distances: Dictionary[int, GoodDistance] = {}
 var _capsized: Array[Capsized] = []
@@ -86,21 +92,40 @@ func show_view(view: PlayerView) -> void:
 	_balance = view.balance()
 	_show_distances()
 	for id: int in _trips.keys():
-		if not view.whales.has(id) or view.whales[id].hunter_id != _trips[id].ship_id:
+		if not _is_on(_trips[id]):
 			_bring_home(id)
 	for whale: Whale in view.whales.values():
 		if whale.hunter_id == 0 or not view.ships.has(whale.hunter_id):
 			continue
 		if not _trips.has(whale.id):
-			_trips[whale.id] = _send(whale, view.faction_of(view.ships[whale.hunter_id].owner_id))
+			_trips[whale.id] = _send(whale.id, whale.hunter_id, whale.boats)
 		_trips[whale.id].share = maxf(_trips[whale.id].share, whale.progress)
+	for ship: Ship in view.ships.values():
+		if ship.boats_out == 0 or not view.ships.has(ship.boats_target_id):
+			continue
+		if not _trips.has(ship.id):
+			_trips[ship.id] = _send(ship.id, ship.id, ship.boats_out)
+			_trips[ship.id].target_id = ship.boats_target_id
+		_trips[ship.id].share = maxf(_trips[ship.id].share, ship.boats_share)
+
+
+func _is_on(trip: Trip) -> bool:
+	if trip.target_id == 0:
+		return _view.whales.has(trip.key) and _view.whales[trip.key].hunter_id == trip.ship_id
+	var ship: Ship = _view.ships.get(trip.ship_id)
+	return ship != null and ship.boats_target_id == trip.target_id and (
+		_view.ships.has(trip.target_id)
+	)
 
 
 func show_event(event: MatchEvent) -> void:
-	if event.type != WhalingSystem.CAPSIZED or _view == null:
+	if event.type not in [WhalingSystem.CAPSIZED, BoardingSystem.REPELLED] or _view == null:
 		return
+	var key: int = event.data[
+		"whale_id" if event.type == WhalingSystem.CAPSIZED else "ship_id"
+	]
 	var wreck := Capsized.new()
-	wreck.boat = _take_boat(event.data["whale_id"] as int)
+	wreck.boat = _take_boat(key)
 	if wreck.boat == null:
 		wreck.boat = Whaleboat.create(_view.faction_of(event.data["owner_id"] as int))
 		wreck.boat.position = MapSpace.to_scene(event.data["position"] as Vector2)
@@ -117,8 +142,11 @@ func _process(delta: float) -> void:
 			_distances[whale_id].position = (
 				MapSpace.to_scene(MapSpace.to_map(node.position)) + Vector3.UP * RING_HEIGHT
 			)
-	for whale_id: int in _trips:
-		_row(_trips[whale_id], _whales.node_for(whale_id), delta)
+	for trip: Trip in _trips.values():
+		var target: Node3D = _whales.node_for(trip.key)
+		if trip.target_id != 0:
+			target = _fleet.node_for(trip.target_id)
+		_row(trip, target, delta)
 	for trip: Trip in _returning.duplicate():
 		_row_home(trip, delta)
 	for wreck: Capsized in _capsized.duplicate():
@@ -153,30 +181,34 @@ func _show_distances() -> void:
 		)
 
 
-func _send(whale: Whale, faction: int) -> Trip:
+func _send(key: int, ship_id: int, count: int) -> Trip:
 	var trip := Trip.new()
-	trip.whale_id = whale.id
-	trip.ship_id = whale.hunter_id
-	for _index: int in whale.boats:
-		var boat: Whaleboat = Whaleboat.create(faction)
-		boat.position = MapSpace.to_scene(_view.ships[whale.hunter_id].position)
+	trip.key = key
+	trip.ship_id = ship_id
+	var ship: Ship = _view.ships[ship_id]
+	for _index: int in count:
+		var boat: Whaleboat = Whaleboat.create(_view.faction_of(ship.owner_id))
+		boat.position = MapSpace.to_scene(ship.position)
 		add_child(boat)
 		trip.boats.append(boat)
 	return trip
 
 
-func _row(trip: Trip, whale: WhaleNode, delta: float) -> void:
+func _row(trip: Trip, target: Node3D, delta: float) -> void:
 	var ship: ShipNode = _fleet.node_for(trip.ship_id)
-	if ship == null or whale == null:
+	if ship == null or target == null:
 		return
 	trip.share = minf(trip.share + delta / _balance.whaleboat_time, 1.0)
 	var from: Vector2 = MapSpace.to_map(ship.position)
-	var to: Vector2 = MapSpace.to_map(whale.position)
+	var to: Vector2 = MapSpace.to_map(target.position)
 	var way: Vector2 = from.direction_to(to)
 	var start: Vector2 = from + way * BOARD_DISTANCE
-	var end: Vector2 = to - way * STRIKE_DISTANCE
+	var is_boarding: bool = trip.target_id != 0
+	var end: Vector2 = to - way * (ALONGSIDE_DISTANCE if is_boarding else STRIKE_DISTANCE)
 	# Elles sont arrivées quand le harpon part, et il touche à la fin du chemin.
-	var throw_share: float = 1.0 - Whaleboat.FLIGHT_TIME / _balance.whaleboat_time
+	var throw_share: float = 1.0
+	if not is_boarding:
+		throw_share -= Whaleboat.FLIGHT_TIME / _balance.whaleboat_time
 	var place: Vector2 = start.lerp(end, minf(trip.share / throw_share, 1.0))
 	var back: Vector3 = MapSpace.to_scene(to) + Vector3.UP * BACK_HEIGHT
 	for index: int in trip.boats.size():
@@ -184,7 +216,9 @@ func _row(trip: Trip, whale: WhaleNode, delta: float) -> void:
 		var aside: float = (index - (trip.boats.size() - 1) / 2.0) * SPACING
 		boat.position = MapSpace.to_scene(place + way.orthogonal() * aside)
 		boat.rotation.y = MapSpace.to_yaw(way.angle())
-		if trip.share < throw_share:
+		if is_boarding:
+			boat.is_rowing = trip.share < 1.0
+		elif trip.share < throw_share:
 			boat.aim()
 		elif not trip.has_thrown:
 			boat.is_rowing = false
@@ -194,9 +228,9 @@ func _row(trip: Trip, whale: WhaleNode, delta: float) -> void:
 	trip.has_thrown = trip.share >= throw_share
 
 
-func _bring_home(whale_id: int) -> void:
-	var trip: Trip = _trips[whale_id]
-	_trips.erase(whale_id)
+func _bring_home(key: int) -> void:
+	var trip: Trip = _trips[key]
+	_trips.erase(key)
 	for boat: Whaleboat in trip.boats:
 		boat.let_go()
 		boat.is_rowing = true
@@ -218,10 +252,10 @@ func _row_home(trip: Trip, delta: float) -> void:
 		_returning.erase(trip)
 
 
-## Une baleinière de la chasse à cette baleine, en route ou sur le retour, ou null.
-func _take_boat(whale_id: int) -> Whaleboat:
+## Une baleinière de ce lâcher, en route ou sur le retour, ou null.
+func _take_boat(key: int) -> Whaleboat:
 	for trip: Trip in _trips.values() + _returning:
-		if trip.whale_id == whale_id and not trip.boats.is_empty():
+		if trip.key == key and not trip.boats.is_empty():
 			var boat: Whaleboat = trip.boats.pop_back()
 			return boat
 	return null
