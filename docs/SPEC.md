@@ -404,7 +404,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, dauphins et poissons sont du décor : les dauphins et les poissons sautent. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
-- Des aras rouges, bleus ou verts vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
+- Trois espèces d'aras, rouge, bleue et jaune, ou verte au front rouge, vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner.
 
@@ -422,7 +422,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
-| Blaireau | hauteur | 0,19 |
+| Blaireau | hauteur | 0,29 |
 | Mouton | hauteur | 0,4 |
 | Buisson à épices | hauteur | 0,55 |
 | Épi de maïs | hauteur | 0,75 |
@@ -436,7 +436,7 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 | Palmier royal | hauteur moyenne | 4,3 |
 | Fromager, le plus grand arbre | hauteur moyenne | 5,6 |
 | Poisson | longueur | 2,1 |
-| Ara, ailes ouvertes | envergure | 3,0 |
+| Ara, ailes ouvertes | envergure | 1,5 |
 | Dauphin | longueur | 2,5 |
 | Baleine | longueur | 7,8 |
 | Navire amiral | longueur | 8,4 |
