@@ -78,7 +78,7 @@ func test_a_felled_tree_grows_back_in_three_sizes_at_its_place() -> void:
 	assert_bool(vegetation.grow_back(map.forest().size(), Transform3D.IDENTITY)).is_false()
 
 
-func test_passing_settlers_push_plants_aside_but_never_a_tree() -> void:
+func test_what_is_built_pushes_plants_aside_but_never_a_tree() -> void:
 	var vegetation: Vegetation = _grow(_map_with([]))[0]
 	var trees: Array[int] = _standing(vegetation)
 	vegetation.clear(vegetation._tile.get_center(), vegetation._tile.size.length())

@@ -3,13 +3,13 @@ extends Node3D
 ## Montre les ouvriers des travaux de la vue reçue. Personne ne les commande : ils
 ## travaillent avec ce que les charrettes apportent, et attendent sinon.
 
-const WORKERS_SCENE: PackedScene = preload("res://game/settlers/settlers_node.tscn")
+const WORKERS_SCENE: PackedScene = preload("res://game/labourers/labourers_node.tscn")
 ## De la maison d'une exploitation à ses ouvriers.
 const YARD_STEP: float = 3.2
 
 var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
-var _crews: Dictionary[int, SettlersNode] = {}
+var _crews: Dictionary[int, LabourersNode] = {}
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
@@ -29,7 +29,7 @@ func show_view(view: PlayerView) -> void:
 			Vector3.UP * maxf(_ground.call(spot.place) as float, 0.0)
 		)
 		if not _crews.has(site.id):
-			var crew: SettlersNode = WORKERS_SCENE.instantiate()
+			var crew: LabourersNode = WORKERS_SCENE.instantiate()
 			add_child(crew)
 			crew.position = place
 			crew.set_faction(view.players[site.owner_id].faction)
@@ -37,10 +37,10 @@ func show_view(view: PlayerView) -> void:
 		if site.is_working:
 			_crews[site.id].show_work(place, -spot.outward)
 		else:
-			_crews[site.id].show_state(place, Goods.NONE, false)
+			_crews[site.id].show_wait(place)
 
 
-func crew_for(site_id: int) -> SettlersNode:
+func crew_for(site_id: int) -> LabourersNode:
 	return _crews.get(site_id)
 
 

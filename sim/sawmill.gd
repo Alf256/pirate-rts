@@ -28,7 +28,7 @@ static func trees_around(
 
 ## Arbres de sa prochaine cargaison, que personne d'autre n'abat. Vide s'il en manque un.
 static func choose_trees(state: Match, place: Vector2) -> PackedInt32Array:
-	var taken: Dictionary[int, bool] = WoodcuttingSystem.taken_trees(state)
+	var taken: Dictionary[int, bool] = Woodcutting.taken_trees(state)
 	var chosen: PackedInt32Array = []
 	for tree: int in trees_around(state.balance, state.map, state.felled, place):
 		if not taken.has(tree):

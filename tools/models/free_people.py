@@ -2,7 +2,7 @@
 
 Usage, depuis la racine du dépôt, avec les modules de `free_models.py` :
     python3 tools/models/free_soldiers.py dossier_des_modeles
-    python3 tools/models/free_settlers.py dossier_des_modeles
+    python3 tools/models/free_townsfolk.py dossier_des_modeles
     python3 tools/models/free_captains.py dossier_des_modeles
 
 Repère de travail : l'avant vers +X, la gauche vers +Y, le haut vers +Z, un homme haut de 1.
@@ -50,7 +50,7 @@ HANDS = {
 CURL = {'rightArm': 0.95, 'leftArm': 0.35}
 
 
-# Colons, marins et habitants : bras le long du corps, articulations de `people_joints`.
+# Ouvriers, marins et habitants : bras le long du corps, articulations de `people_joints`.
 PLAIN_JOINTS = {
     'rightArm': [game(0, 0.752, 0.112), game(0.006, 0.612, 0.146), game(0.052, 0.488, 0.158)],
     'leftArm': [game(0, 0.752, -0.112), game(0.006, 0.612, -0.146), game(0.052, 0.488, -0.158)],
@@ -904,7 +904,7 @@ class Dresser:
 
     def done(self, name, size):
         if not self.is_soldier:
-            # Colons et marins n'ont ni tête ni pans à part : leurs numéros sont ceux d'outils.
+            # Ouvriers et marins n'ont ni tête ni pans à part : leurs numéros sont ceux d'outils.
             for part in self.parts:
                 member = recalled(part, 'member')
                 is_apart = member >= LIMB['head'] - 0.001

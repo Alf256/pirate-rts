@@ -413,9 +413,9 @@ func test_thriving_colony() -> void:
 	_master(Skill.THRIVING_COLONY)
 	var founded: Port = _state.add_port(LEARNED_ID, FIELDS[LEARNED_ID])
 	_simulation.advance(0.1)
-	assert_array(_state.settlers_of(_port(LEARNED_ID))).has_size(2)
-	assert_array(_state.settlers_of(founded)).has_size(2)
-	assert_array(_state.settlers_of(_port(OTHER_ID))).has_size(1)
+	assert_array(_state.site_carts_of(_port(LEARNED_ID))).has_size(_balance.site_carts[0] + 1)
+	assert_array(_state.site_carts_of(founded)).has_size(_balance.site_carts[0] + 1)
+	assert_array(_state.site_carts_of(_port(OTHER_ID))).has_size(_balance.site_carts[0])
 
 
 func test_east_india_company() -> void:
@@ -452,9 +452,6 @@ func _start(faction: int = Faction.FRENCH) -> void:
 		port.harvestable.append(Goods.GOLD)
 		port.opened.append(Goods.GOLD)
 		_fill(port)
-		# Personne ne récolte sans ordre.
-		for unit: Settlers in _state.settlers_of(port):
-			unit.goods = Goods.NONE
 
 
 func _choose(specialty: int) -> String:

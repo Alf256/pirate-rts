@@ -360,7 +360,7 @@ const banana = plant(43, (p) => {
 const fern = plant(47, (p) => p.scan('fernLeaf', WILD_SHAPES.fern, { size: 0.95, sway: 0.8, low: 0.45 }));
 const anthurium = plant(49, (p) => p.scan('anthurium', WILD_SHAPES.anthurium, { size: 0.95, sway: 0.6, low: 0.45 }));
 const calathea = plant(51, (p) => p.scan('calathea', WILD_SHAPES.calathea, { size: 1.05, sway: 0.6, low: 0.45 }));
-/** Jeune pachira, haut comme un colon. */
+/** Jeune pachira, haut comme un homme. */
 const pachira = plant(53, (p) => {
   const [leaves, bark] = WILD_SHAPES.pachira;
   p.scan('pachira', leaves, { size: 0.85, sway: 0.9, low: 0.5 });

@@ -311,7 +311,7 @@ static func _has_rock_room(
 	map: SeaMap, deposit: Deposit, port: Vector2, place: Vector2, rock: Vector2,
 	share: float
 ) -> bool:
-	# Les colons n'ont pas à passer derrière la paroi.
+	# Personne n'a à passer derrière la paroi.
 	if place.direction_to(port).dot(rock) > (0.15 if share > 0.5 else 0.35):
 		return false
 	var middle: Vector2 = place + rock * ROCK_MIDDLE

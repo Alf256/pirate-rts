@@ -107,7 +107,7 @@ func test_the_camera_goes_to_a_deposit_out_of_the_screen() -> void:
 	assert_bool(get_viewport().get_visible_rect().has_point(place)).is_true()
 
 
-## Le chantier vient d'être lancé d'une autre façon, ou les colons sont morts.
+## Le chantier vient d'être lancé d'une autre façon.
 func test_the_choice_ends_when_it_makes_no_sense_any_more() -> void:
 	_button(Goods.FOOD).pressed.emit()
 	_port.opened.append(Goods.FOOD)

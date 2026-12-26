@@ -1,7 +1,7 @@
 class_name Cart
 extends RefCounted
 ## Charrette d'un port, sur la route qui va de son dépôt, l'entrepôt ou le port, à un
-## bâtiment ou à une exploitation. Personne ne la commande : ce ne sont pas des colons.
+## bâtiment ou à une exploitation. Personne ne la commande.
 
 var id: int
 var owner_id: int

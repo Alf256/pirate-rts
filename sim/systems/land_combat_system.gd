@@ -2,19 +2,19 @@ class_name LandCombatSystem
 extends GameSystem
 ## Les soldats à terre et à l'arrêt attaquent seuls l'ennemi à portée de leur arme. Le joueur
 ## choisit une cible, une position ou la retraite : en marche, ils ne tirent pas.
-## Des colons ou des porteurs touchés courent s'abriter. Une unité se reconstitue près
+## Une charrette touchée court s'abriter. Une unité se reconstitue près
 ## d'un port, contre de la nourriture.
 ## SinkingSystem retire ensuite les navires détruits.
 
 const ATTACK: StringName = &"attack_with_soldiers"
 const REFILL: StringName = &"refill_soldiers"
 const FIRED: StringName = &"soldiers_fired"
-## Une unité entière est tombée, soldats ou colons.
+## Une unité entière est tombée.
 const LOST: StringName = &"land_unit_lost"
 ## Envoyé au seul joueur attaqué.
 const ALERT: StringName = &"under_attack"
 
-enum Kind { SOLDIERS, SETTLERS, SHIP, BUILDING, PORT, CART }
+enum Kind { SOLDIERS, SHIP, BUILDING, PORT, CART }
 
 ## Autour du point visé, là où l'on cherche l'ennemi désigné : il a pu bouger.
 const PICK_REACH: float = 8.0
@@ -93,9 +93,6 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 
 
 func tick(state: Match, delta: float) -> void:
-	for settlers: Settlers in state.settlers.values():
-		if settlers.is_fleeing():
-			_flee(state, settlers, delta)
 	if state.soldiers.is_empty():
 		return
 	state.land.set_obstacles(LandNavigation.obstacles_of(state))
@@ -123,16 +120,13 @@ func tick(state: Match, delta: float) -> void:
 	_remove_lost(state, counts)
 
 
-## Ennemis que ce joueur voit et peut viser : à terre, au travail ou sur l'eau. Des
-## colons rentrés au port y sont à l'abri.
+## Ennemis que ce joueur voit et peut viser : soldats à terre, charrettes sur les routes et
+## navires.
 static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 	var found: Array[Foe] = []
 	for unit: Soldiers in state.soldiers.values():
 		if unit.owner_id != player_id and not unit.is_aboard():
 			found.append(Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
-	for unit: Settlers in state.settlers.values():
-		if unit.owner_id != player_id and unit.position != state.ports[unit.port_id].position:
-			found.append(Foe.create(Kind.SETTLERS, unit.id, unit.owner_id, unit.position))
 	for cart: Cart in state.carts():
 		if cart.owner_id != player_id and cart.is_outside() and not cart.is_fleeing():
 			found.append(Foe.create(Kind.CART, cart.id, cart.owner_id, cart.position))
@@ -277,15 +271,6 @@ func _fire(
 			counts.get_or_add(unit.id, unit.count)
 			hits *= _advantage(state.balance, soldiers, unit)
 			soldiers.gain_experience(state.balance, _wound(state.balance, unit, hits))
-		Kind.SETTLERS:
-			var unit: Settlers = state.settlers[foe.id]
-			counts.get_or_add(unit.id, unit.count)
-			unit.wounds += hits
-			var fallen: int = floori(unit.wounds + MARGIN)
-			unit.wounds -= fallen
-			unit.count = maxi(unit.count - fallen, 0)
-			unit.end_trip()
-			unit.shelter_time = state.balance.settlers_shelter_time
 		Kind.CART:
 			state.cart(foe.id).flee(state.balance.cart_shelter_time)
 		Kind.SHIP:
@@ -329,7 +314,7 @@ static func hit_by_cannon(state: Match, unit: Soldiers, hits: float) -> void:
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
 	_wound(state.balance, unit, hits)
 	if unit.count == 0:
-		_announce_loss(state, Kind.SOLDIERS, unit.owner_id, unit.position, count, unit.weapon)
+		_announce_loss(state, unit, count)
 		state.soldiers.erase(unit.id)
 
 
@@ -345,37 +330,24 @@ static func _wound(balance: Balance, unit: Soldiers, hits: float) -> int:
 
 func _remove_lost(state: Match, counts: Dictionary[int, int]) -> void:
 	# Annoncés avant d'être retirés : ils comptent encore comme témoins.
-	var lost_soldiers: Array[Soldiers] = state.soldiers.values().filter(
+	var lost: Array[Soldiers] = state.soldiers.values().filter(
 		func(unit: Soldiers) -> bool: return unit.count <= 0
 	)
-	var lost_settlers: Array[Settlers] = state.settlers.values().filter(
-		func(unit: Settlers) -> bool: return unit.count <= 0
-	)
-	for unit: Soldiers in lost_soldiers:
-		_announce_loss(
-			state, Kind.SOLDIERS, unit.owner_id, unit.position, counts[unit.id], unit.weapon
-		)
-	for unit: Settlers in lost_settlers:
-		_announce_loss(state, Kind.SETTLERS, unit.owner_id, unit.position, counts[unit.id])
-	for unit: Soldiers in lost_soldiers:
+	for unit: Soldiers in lost:
+		_announce_loss(state, unit, counts[unit.id])
+	for unit: Soldiers in lost:
 		state.soldiers.erase(unit.id)
-	for unit: Settlers in lost_settlers:
-		state.settlers.erase(unit.id)
-		state.ports[unit.port_id].settlers_due.append(state.balance.settlers_return_time)
 
 
-static func _announce_loss(
-	state: Match, kind: Kind, owner_id: int, position: Vector2, count: int,
-	weapon: int = SoldiersWeapon.MUSKET
-) -> void:
+## `count` : ils étaient encore autant avant ce coup.
+static func _announce_loss(state: Match, unit: Soldiers, count: int) -> void:
 	state.emit_event(MatchEvent.create(LOST, {
-		"kind": kind,
-		"owner_id": owner_id,
-		"faction": state.players[owner_id].faction,
-		"position": position,
+		"owner_id": unit.owner_id,
+		"faction": state.players[unit.owner_id].faction,
+		"position": unit.position,
 		"count": count,
-		"weapon": weapon,
-	}), FogOfWar.witnesses(state, [position], [owner_id]))
+		"weapon": unit.weapon,
+	}), FogOfWar.witnesses(state, [unit.position], [unit.owner_id]))
 
 
 ## Une fois par attaque : la suivante s'annonce plus tard, ou ailleurs. L'attaqué
@@ -394,17 +366,6 @@ static func _alert(state: Match, foe: Foe) -> void:
 	state.emit_event(MatchEvent.create(ALERT, {
 		"kind": foe.kind, "position": foe.position,
 	}), [foe.owner_id])
-
-
-## Au port, ils attendent la fin du danger, puis repartent au complet.
-func _flee(state: Match, settlers: Settlers, delta: float) -> void:
-	var home: Vector2 = state.ports[settlers.port_id].position
-	if not settlers.walk_to(home, state.balance.settlers_flee_speed * delta):
-		return
-	settlers.shelter_time = maxf(settlers.shelter_time - delta, 0.0)
-	if not settlers.is_fleeing():
-		settlers.count = state.balance.settlers_per_unit
-		settlers.wounds = 0.0
 
 
 func _refill_rejection(state: Match, soldiers: Soldiers) -> String:

@@ -43,7 +43,7 @@ func test_each_load_takes_an_animal_then_the_camp_waits_for_one_to_return() -> v
 	assert_int(_port().stock_of(Goods.FURS)).is_greater_equal(3)
 
 
-## Le gibier pris trahirait des colons que l'adversaire ne voit pas.
+## Le gibier pris trahirait des trappeurs que l'adversaire ne voit pas.
 func test_an_opponent_only_knows_the_game_he_sees() -> void:
 	assert_dict(_left(PIRATE_ID)).is_empty()
 	for ship: Ship in _simulation._state.ships.values():

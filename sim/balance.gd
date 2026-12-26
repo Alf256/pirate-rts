@@ -73,7 +73,7 @@ var skill_bonuses: Dictionary[int, Dictionary] = {
 	Skill.ELITE: {&"special_unit_level": -1},
 	Skill.ADMIRALTY: {&"max_ships": 1},
 	Skill.FULL_STORES: {&"stockpile": 1},
-	Skill.THRIVING_COLONY: {&"settlers": 1},
+	Skill.THRIVING_COLONY: {&"site_carts": 1},
 	Skill.EAST_INDIA_COMPANY: {&"points": 10},
 }  # Repère
 ## Compétences acquises, par joueur. `Match` les y met toutes ; la vue d'un joueur, les
@@ -155,7 +155,6 @@ var stolen_cargo_points: int = 50
 var harvest_time: float = 240.0
 ## Temps de travail le plus court, si la route est très longue.
 var shortest_loading_time: float = 10.0  # Repère
-var settlers_speed: float = 3.0  # Repère : 30 secondes jusqu'au gisement le plus lointain
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
@@ -169,9 +168,8 @@ var starting_clearing: float = 0.0
 var ship_build_time: float = 45.0  # Repère
 ## Un camp ne paie que les ressources qu'il peut se procurer sans voler : voir `Cost`.
 var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
-## Un arbre par colon fait une cargaison de bois. Travail de l'unité pour un arbre.
+## Arbres d'une cargaison de bois.
 var trees_per_load: int = 4
-var felling_time: float = 25.0  # Repère
 ## Un arbre abattu repousse en trois stades égaux, jamais aussi près de ce qui est bâti.
 var tree_regrowth_time: float = 480.0
 var regrowth_clearance: float = 12.0
@@ -265,7 +263,9 @@ var sawmill_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var sawmill_reach: float = 20.0  # Repère
 var max_sawmills: int = 2  # Repère
 var sawmill_time: float = 120.0  # Repère
-## Travail d'une unité de colons pour un bâtiment.
+## Secondes pour ramasser un bois flotté, quand un joueur ne peut plus bâtir de scierie.
+var driftwood_time: float = 60.0  # Repère
+## Travail des ouvriers pour un bâtiment.
 var building_time: float = 90.0  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
 var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
@@ -342,7 +342,7 @@ var cloth_recipe: Dictionary[int, int] = {Goods.FURS: 2}
 var gunpowder_recipe: Dictionary[int, int] = {Goods.WOOD: 1, Goods.STONE: 1}
 ## Les pirates n'ont pas de fourrures sans voler : ils tissent le chanvre des champs.
 var pirate_cloth_recipe: Dictionary[int, int] = {Goods.FOOD: 2}  # Repère
-## Travail d'une unité de colons pour passer au niveau 2, puis à chaque suivant.
+## Travail des ouvriers pour passer au niveau 2, puis à chaque suivant.
 var upgrade_time: Array[float] = [60.0, 90.0, 120.0, 150.0]  # Repère
 ## Prix du niveau 2, puis 3, que chaque port paie avec ce qu'il a toujours à portée. Les
 ## niveaux 4 et 5 demandent aussi ce que fabriquent ses ateliers. Chaque prix tient dans le
@@ -625,14 +625,10 @@ var soldiers_wreck_experience: int = 2  # Repère
 var soldiers_refill_cost: Dictionary[int, int] = {Goods.FOOD: 1}  # Repère
 var soldiers_refill_time: float = 6.0  # Repère
 var soldiers_refill_range: float = 30.0  # Repère
-## Colons attaqués : vitesse de fuite, temps à l'abri, et délai avant qu'une unité
-## perdue soit remplacée.
-var settlers_per_unit: int = 4
-var settlers_flee_speed: float = 6.0  # Repère
-var settlers_shelter_time: float = 20.0  # Repère
-var settlers_return_time: float = 120.0  # Repère
-## Charrettes : vitesse, et temps avant qu'elles reviennent après une attaque.
+## Charrettes : vitesse, vitesse de fuite, et temps avant qu'elles reviennent après une
+## attaque.
 var cart_speed: float = 2.0  # Repère
+var cart_flee_speed: float = 6.0  # Repère
 var cart_shelter_time: float = 60.0
 ## Charrettes de chantier d'un port, selon son niveau, et secondes entre deux départs.
 var site_carts: Array[int] = [2, 3, 4, 5, 6]  # Repère
@@ -640,7 +636,7 @@ var cart_departure_gap: float = 1.5  # Repère
 ## Une nouvelle alerte seulement après ce temps, ou à cette distance de la dernière.
 var alert_delay: float = 20.0  # Repère
 var alert_distance: float = 60.0  # Repère
-var soldiers_speed: float = 5.0  # Repère : plus vite que des colons chargés
+var soldiers_speed: float = 5.0  # Repère : plus vite qu'une charrette
 ## Entre un navire et la plage où l'on embarque ou débarque.
 var landing_range: float = 25.0  # Repère
 ## Autour de la côte visée, là où l'on cherche une plage.
@@ -692,7 +688,6 @@ static func trial() -> Balance:
 		balance.refining_time[level] /= TRIAL_SPEED
 	for step: int in MAX_LEVEL - 1:
 		balance.upgrade_time[step] /= TRIAL_SPEED
-	balance.felling_time /= TRIAL_SPEED
 	balance.tree_regrowth_time /= TRIAL_SPEED
 	balance.herd_return_time /= TRIAL_SPEED
 	balance.whale_return_time /= TRIAL_SPEED
@@ -702,6 +697,7 @@ static func trial() -> Balance:
 	balance.flagship_free_rebuild_time /= TRIAL_SPEED
 	balance.opening_time /= TRIAL_SPEED
 	balance.sawmill_time /= TRIAL_SPEED
+	balance.driftwood_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
 	balance.cart_shelter_time /= TRIAL_SPEED
@@ -1009,7 +1005,7 @@ func commission_delay_of(player_id: int) -> float:
 	return commission_delay * skill_factor(player_id, &"commission_delay")
 
 
-## Durée d'un chantier de colons de ce joueur, s'il prend `time` aux autres.
+## Durée d'un chantier de ce joueur, s'il prend `time` aux autres.
 func work_time_of(player_id: int, time: float) -> float:
 	return time / skill_factor(player_id, &"work_speed")
 
@@ -1079,7 +1075,7 @@ func building_limit(building: int) -> int:
 	return 1
 
 
-## Travail des colons pour bâtir ceci : une exploitation demande moins de temps.
+## Travail des ouvriers pour bâtir ceci : une exploitation demande moins de temps.
 func building_time_of(player_id: int, building: int) -> float:
 	return work_time_of(
 		player_id, opening_time if Building.is_exploitation(building) else building_time

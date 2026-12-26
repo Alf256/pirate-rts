@@ -11,7 +11,7 @@ func test_every_goods_has_its_own_icon() -> void:
 		assert_int(GoodsIcon.TEXTURES.values().count(texture)).is_equal(1)
 
 
-func test_the_port_menu_shows_the_stock_of_what_its_settlers_can_harvest(
+func test_the_port_menu_shows_the_stock_of_what_it_can_harvest(
 	faction: int, sees_spices: bool,
 	_test_parameters := [
 		[Faction.ENGLISH, true], [Faction.FRENCH, true],

@@ -68,7 +68,7 @@ const EFFECTS: Dictionary[int, String] = {
 	Skill.WORKSHOPS: "Recettes %d %% plus rapides",
 	Skill.TRADE: "Commandes %d %% plus fréquentes",
 	Skill.FOREMEN: "Chantiers %d %% plus rapides",
-	Skill.THRIVING_COLONY: "%d unité de colons de plus par port",
+	Skill.THRIVING_COLONY: "%d charrette de chantier de plus par port",
 	Skill.EAST_INDIA_COMPANY: "%d points de plus par export",
 }
 const STAGES: Array[String] = ["I", "II", "III"]

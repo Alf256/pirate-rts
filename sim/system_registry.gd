@@ -8,19 +8,18 @@ static func create_all() -> Array[GameSystem]:
 		StartSystem.new(),
 		NamingSystem.new(),
 		SkillSystem.new(),
-		WoodcuttingSystem.new(),
 		RegrowthSystem.new(),
-		# Avant la récolte : un animal de retour peut se prendre aussitôt.
+		# Avant les exploitations : un animal de retour peut se prendre aussitôt.
 		HuntingSystem.new(),
 		BuildingSystem.new(),
 		UpgradeSystem.new(),
 		BuildingRepairSystem.new(),
 		OpeningSystem.new(),
-		HarvestSystem.new(),
 		RoadSystem.new(),
 		# Après les routes, que les charrettes suivent.
 		WorksiteSystem.new(),
 		ExploitationSystem.new(),
+		DriftwoodSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
 		AbilitySystem.new(),

@@ -1,4 +1,4 @@
-"""Colons, marins, habitants et figurants de chaque camp, d'après des modèles libres. Usage : voir `free_people.py`."""
+"""Ouvriers, marins, habitants et figurants de chaque camp, d'après des modèles libres. Usage : voir `free_people.py`."""
 import sys
 from functools import partial
 from pathlib import Path
@@ -105,10 +105,10 @@ SEATED_JOINTS = {
 PLACES = [(1.15, -0.95), (0.75, 1.1), (-0.95, -0.7), (-1.2, 0.95)]
 
 
-def settlers(camp, is_pirate):
+def labourers(camp, is_pirate):
     last = brute if is_pirate else partial(farmer, index=3)
     dresses = [partial(farmer, index=0), partial(craftsman, index=1), woman, last]
-    return [(partial(dress, camp=camp), 'settler', [(f'settler_{i}', *PLACES[i])]) for i, dress in enumerate(dresses)]
+    return [(partial(dress, camp=camp), 'labourer', [(f'labourer_{i}', *PLACES[i])]) for i, dress in enumerate(dresses)]
 
 
 def sailors(camp, is_pirate):
@@ -174,7 +174,7 @@ def workers(camp, is_pirate):
 
 
 # Tenues, part des triangles gardés, côté de l'image d'un personnage et matière du jeu.
-KINDS = {'settlers': (settlers, 0.5, 512, 'people'), 'sailors': (sailors, 0.3, 384, 'sailors'), 'residents': (residents, 0.4, 384, 'people'), 'workers': (workers, 0.35, 384, 'people')}
+KINDS = {'labourers': (labourers, 0.5, 512, 'people'), 'sailors': (sailors, 0.3, 384, 'sailors'), 'residents': (residents, 0.4, 384, 'people'), 'workers': (workers, 0.35, 384, 'people')}
 
 
 if __name__ == '__main__':
