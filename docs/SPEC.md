@@ -435,6 +435,8 @@ Une caserne de niveau 2 recrute aussi l'unité spéciale du camp de son proprié
 - L'huile s'exporte comme l'or. L'Europe n'achète pas la nourriture : elle reste à bord et ne rapporte rien.
 - Un clic droit d'un baleinier sur un port de son joueur y décharge les deux. Un autre navire peut alors emmener l'huile en Europe.
 - Un port pirate garde la nourriture, mais pas l'huile : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
+- Une baleine de niveau 4 ou 5 est dangereuse. En surface, elle heurte le navire le plus proche à moins de 8 unités : 15 points de dégâts au niveau 4, 25 au niveau 5, une fois toutes les 20 secondes. Elle ne poursuit personne. Un radeau et un navire de secours ne craignent rien, et une baleine que des baleinières approchent ne heurte plus. Un navire coulé ainsi ne rapporte rien à personne.
+- On la reconnaît dès qu'on la voit : son nom est rouge, avec « dangereuse », et un cercle rouge montre sa portée. Un message dit à son propriétaire ce qui a heurté son navire.
 - Une baleine ne réagit pas à l'approche d'un navire. Dès que des baleinières rament vers elle, elle disparaît comme si elle plongeait pour tous ceux qui ne voient pas le baleinier : elle ne révèle jamais un navire caché.
 
 ### Gisements
