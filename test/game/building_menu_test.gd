@@ -1,0 +1,247 @@
+extends GdUnitTestSuite
+## Un clic sur un bâtiment, une exploitation ou un chantier ouvre son menu en cercle.
+
+const PLAYER_ID: int = 1
+const ENEMY_ID: int = 2
+const FIELD: Vector2 = Vector2(30, -18)
+const ENEMY_PORT: Vector2 = Vector2(140, 0)
+const ENEMY_FIELD: Vector2 = Vector2(112, 18)
+const SAWMILL_PLACE: Vector2 = Vector2(-24, 14)
+const DISTILLERY_PLACE: Vector2 = Vector2(-26, -14)
+const EMPTY_GROUND: Vector2 = Vector2(-20, -40)
+
+var _map: SeaMap
+var _state: Match
+var _client: RecordingClient
+var _scene: MatchScene
+var _menu: BuildingMenu
+var _port: Port
+
+
+class RecordingClient:
+	extends MatchClient
+	var orders: Array[Order] = []
+
+	func send_order(order: Order) -> void:
+		orders.append(order)
+
+
+func before_test() -> void:
+	_map = SeaMap.open_sea()
+	_map.deposits = [
+		Deposit.create(Goods.FOOD, FIELD), Deposit.create(Goods.FOOD, ENEMY_FIELD),
+	]
+	_state = Match.new(Balance.new(), 1000, _map)
+	_state.add_player(PLAYER_ID, Faction.FRENCH)
+	_state.add_player(ENEMY_ID, Faction.SPANISH)
+	_port = _state.add_port(PLAYER_ID, Vector2.ZERO)
+	_port.opened = [Goods.FOOD]
+	_port.add_building(Building.SAWMILL, SAWMILL_PLACE)
+	_port.stockpile = {Goods.WOOD: 9, Goods.FOOD: 9}
+	_state.add_port(ENEMY_ID, ENEMY_PORT).opened = [Goods.FOOD]
+	_client = auto_free(RecordingClient.new())
+	_scene = TestMatchScene.create()
+	_scene.setup(_client, _map)
+	add_child(auto_free(_scene))
+	_show()
+	await await_idle_frame()
+	_menu = _scene.get_node("Interface/ControlBar/%BuildingMenu")
+
+
+func test_a_click_on_the_field_or_its_house_opens_the_menu() -> void:
+	for place: Vector2 in [FIELD, _map.farmhouse_place(_map.deposits[0])]:
+		_click(place)
+		assert_bool(_menu.visible).is_true()
+		assert_str(_text("BuildingTitle")).is_equal("Champ")
+		assert_str(_text("BuildingLevel")).is_equal("Cabane, niveau 1 sur 5")
+		assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 4:00")
+		# Le menu suit la caméra avant le clic suivant, sinon il le reçoit.
+		(_scene.get_node("MatchCamera") as MatchCamera).look_at_map(EMPTY_GROUND)
+		await await_idle_frame()
+		_click(EMPTY_GROUND)
+		assert_bool(_menu.visible).is_false()
+
+
+func test_the_house_is_improved_from_there() -> void:
+	_click(FIELD)
+	var button: ActionButton = _menu.button_for(ExploitationActions.UPGRADE)
+	assert_str(button.tooltip_text).contains("Champ niv. 2").contains(
+		"Chaumière : 1 nourriture toutes les 3:29"
+	).contains("Aujourd'hui, cabane").contains("Prix : 3 bois, 1 nourriture")
+	button.pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(UpgradeSystem.UPGRADE_EXPLOITATION)
+	assert_int(_client.orders[0].goods).is_equal(Goods.FOOD)
+	TestMaps.start_works(_state, _port, Worksite.Kind.UPGRADE, FIELD).goods = Goods.FOOD
+	_show()
+	assert_bool(button.disabled).is_true()
+	assert_str(button.tooltip_text).contains(PortActions.UNDER_WAY)
+	_state.worksites.clear()
+	_port.opened_levels[Goods.FOOD] = 5
+	_show()
+	assert_str(_text("BuildingLevel")).is_equal("Manoir agricole, niveau 5 sur 5")
+	assert_str(button.tooltip_text).contains("Niveau maximum")
+
+
+func test_a_sawmill_opens_the_same_menu_with_its_repair() -> void:
+	_click(SAWMILL_PLACE)
+	assert_str(_text("BuildingTitle")).is_equal("Scierie")
+	assert_object(_menu.button_for(BuildingActions.REPAIRS[Building.SAWMILL])).is_null()
+	_menu.button_for(ExploitationActions.UPGRADE).pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
+	assert_vector(_client.orders[0].target).is_equal(SAWMILL_PLACE)
+	_port.building_damage[0] = 20.0
+	_show()
+	assert_object(_menu.button_for(BuildingActions.REPAIRS[Building.SAWMILL])).is_not_null()
+	_port.remove_building(0)
+	_show()
+	assert_bool(_menu.visible).is_false()
+
+
+func test_an_enemy_exploitation_has_no_menu_but_shows_its_level() -> void:
+	var enemy: Port = _state.ports_of(ENEMY_ID)[0]
+	enemy.opened_levels[Goods.FOOD] = 4
+	_show()
+	_click(ENEMY_FIELD)
+	assert_bool(_menu.visible).is_false()
+	var deposits: DepositDisplay = _scene.get_node("DepositDisplay")
+	assert_int(deposits.node_for(_map.deposits[1]).house().level()).is_equal(4)
+	assert_int(deposits.node_for(_map.deposits[0]).house().level()).is_equal(1)
+
+
+func test_only_one_menu_is_open_at_a_time() -> void:
+	var port_menu: PortMenu = _scene.get_node("Interface/ControlBar/%PortMenu")
+	_click(FIELD)
+	_click(Vector2.ZERO)
+	assert_bool(_menu.visible).is_false()
+	assert_bool(port_menu.visible).is_true()
+	_click(FIELD)
+	assert_bool(_menu.visible).is_true()
+	assert_bool(port_menu.visible).is_false()
+
+
+func test_a_click_on_a_building_opens_its_menu_and_improves_it() -> void:
+	_port.add_building(Building.DISTILLERY, DISTILLERY_PLACE)
+	_port.stockpile = {Goods.WOOD: 3, Goods.STONE: 2}
+	_show()
+	_click(DISTILLERY_PLACE)
+	assert_str(_text("BuildingTitle")).is_equal("Distillerie")
+	assert_str(_text("BuildingLevel")).is_equal("Niveau 1 sur 5")
+	assert_str(_text("BuildingEffect")).contains("1 rhum")
+	assert_str(_text("BuildingWorks")).is_equal("Rhum : manque 2 nourriture")
+	_menu.button_for(BuildingActions.UPGRADES[Building.DISTILLERY]).pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
+	assert_vector(_client.orders[0].target).is_equal(DISTILLERY_PLACE)
+
+
+func test_a_workshop_stops_and_starts_from_its_menu() -> void:
+	_port.add_building(Building.DISTILLERY, DISTILLERY_PLACE)
+	_show()
+	_click(DISTILLERY_PLACE)
+	_menu.button_for(BuildingActions.SWITCH).pressed.emit()
+	_port.paused_products = [Goods.RUM]
+	_show()
+	assert_str(_text("BuildingWorks")).is_equal("Rhum : arrêté")
+	_menu.button_for(BuildingActions.SWITCH).pressed.emit()
+	assert_array(_client.orders.map(func(order: Order) -> StringName: return order.type)).is_equal(
+		[RefiningSystem.PAUSE, RefiningSystem.RESUME]
+	)
+
+
+func test_a_site_shows_its_progress_then_becomes_the_building() -> void:
+	var site: Worksite = TestMaps.start_works(
+		_state, _port, Worksite.Kind.BUILDING, DISTILLERY_PLACE, Building.DISTILLERY
+	)
+	site.price = {Goods.WOOD: 2, Goods.STONE: 1}
+	site.brought = {Goods.WOOD: 1}
+	site.is_working = true
+	site.work_time = 90.0
+	site.work_done = 30.0
+	_show()
+	_click(DISTILLERY_PLACE)
+	assert_str(_text("BuildingTitle")).is_equal("Distillerie")
+	assert_str(_text("BuildingLevel")).is_equal("En chantier")
+	assert_str(_text("BuildingWorks")).contains("1/3 livraisons").contains("À livrer : 1 bois, 1 pierre")
+	assert_float((_menu.get_node("%BuildingProgress") as ProgressBar).value).is_equal_approx(0.333, 0.01)
+	_state.worksites.clear()
+	_port.add_building(Building.DISTILLERY, DISTILLERY_PLACE)
+	_show()
+	assert_bool(_menu.visible).is_true()
+	assert_str(_text("BuildingLevel")).is_equal("Niveau 1 sur 5")
+	assert_bool((_menu.get_node("%BuildingProgress") as ProgressBar).visible).is_false()
+
+
+func test_works_on_a_standing_building_are_read_there() -> void:
+	_port.add_building(Building.TOWER, DISTILLERY_PLACE)
+	var site: Worksite = TestMaps.start_works(_state, _port, Worksite.Kind.UPGRADE, DISTILLERY_PLACE)
+	site.price = {Goods.STONE: 3}
+	_show()
+	_click(DISTILLERY_PLACE)
+	assert_str(_text("BuildingWorks")).contains("Vers le niveau 2").contains("À livrer : 3 pierres")
+	assert_bool(_menu.button_for(BuildingActions.UPGRADES[Building.TOWER]).disabled).is_true()
+
+
+## L'entrepôt et le chantier naval touchent le port, mais s'ouvrent à part.
+func test_the_wings_of_the_port_open_apart_from_it() -> void:
+	var port_menu: PortMenu = _scene.get_node("Interface/ControlBar/%PortMenu")
+	for building: int in [Building.WAREHOUSE, Building.SHIPYARD]:
+		_port.add_building(building, PortExtension.place_of(_map, _port.position, building))
+	_show()
+	for building: int in [Building.WAREHOUSE, Building.SHIPYARD]:
+		var wing: PortWing = _map.port_plan(_port.position).wings[building]
+		for spot: Vector2 in wing.spine():
+			if spot.distance_to(_port.position) < 9.0:
+				continue
+			_click(spot)
+			assert_str(_text("BuildingTitle")).is_equal(Building.NAMES[building])
+			assert_bool(_menu.visible).is_true()
+			assert_bool(port_menu.visible).is_false()
+			_menu.close()
+	_click(_port.position)
+	assert_bool(port_menu.visible).is_true()
+	assert_bool(_menu.visible).is_false()
+
+
+func test_a_fort_is_improved_from_its_own_menu() -> void:
+	var place: Vector2 = PortExtension.place_of(_map, _port.position, Building.FORT)
+	_port.add_building(Building.FORT, place)
+	_port.stockpile = {Goods.WOOD: 3, Goods.STONE: 2}
+	_port.building_damage[-1] = 10.0
+	_show()
+	_click(place)
+	var fort: BarracksMenu = _scene.get_node("Interface/ControlBar/%BarracksMenu")
+	assert_bool(fort.visible).is_true()
+	assert_bool(_menu.visible).is_false()
+	assert_object(fort.button_for(BuildingActions.REPAIRS[Building.FORT])).is_not_null()
+	fort.button_for(BuildingActions.UPGRADES[Building.FORT]).pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
+
+
+func test_an_enemy_building_says_nothing() -> void:
+	var enemy: Port = _state.ports_of(ENEMY_ID)[0]
+	enemy.add_building(Building.TOWER, ENEMY_PORT + Vector2(20, -20))
+	TestMaps.start_works(
+		_state, enemy, Worksite.Kind.BUILDING, ENEMY_PORT + Vector2(24, 20), Building.DISTILLERY
+	)
+	_show()
+	for place: Vector2 in [Vector2(20, -20), Vector2(24, 20)]:
+		_click(ENEMY_PORT + place)
+		assert_bool(_menu.visible).is_false()
+
+
+func _show() -> void:
+	_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))
+
+
+func _text(label: String) -> String:
+	return (_menu.get_node("%%%s" % label) as Label).text
+
+
+func _click(place: Vector2) -> void:
+	var camera: MatchCamera = _scene.get_node("MatchCamera")
+	camera.look_at_map(place)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = camera.unproject_position(MapSpace.to_scene(place))
+	for is_pressed: bool in [true, false]:
+		click.pressed = is_pressed
+		get_viewport().push_input(click.duplicate(), true)
