@@ -28,6 +28,8 @@ var _energy: float
 ## Part de cette énergie quand d'autres lampes éclairent le même endroit.
 var _share: float = 1.0
 var _place: Vector3
+## Reste du côté de la caméra quand la vue tourne.
+var _faces_camera: bool = true
 var _flicker: float = randf() * TAU
 
 
@@ -45,12 +47,12 @@ static func carry(group: Node3D) -> void:
 
 ## `flame` : place de la flamme par rapport au pied de la lanterne.
 static func post(lantern: Node3D, flame: Vector3) -> void:
-	_light(lantern, POST_ENERGY, POST_REACH, flame)
+	_light(lantern, POST_ENERGY, POST_REACH, flame)._faces_camera = false
 
 
 static func _light(
 	bearer: Node3D, energy: float, reach: float, place: Vector3, group: StringName = &""
-) -> void:
+) -> NightLamp:
 	var lamp := NightLamp.new()
 	lamp._energy = energy
 	lamp._place = place
@@ -62,6 +64,7 @@ static func _light(
 	if not group.is_empty():
 		lamp.add_to_group(group)
 	bearer.add_child(lamp)
+	return lamp
 
 
 func _enter_tree() -> void:
@@ -99,4 +102,6 @@ func _process(delta: float) -> void:
 		return
 	_flicker += delta
 	light_energy = _energy * _share * DayLight.lamps * (1.0 + 0.05 * sin(_flicker * 7.0) + 0.04 * sin(_flicker * 17.0))
-	global_position = (get_parent() as Node3D).global_position + _place
+	var camera := get_viewport().get_camera_3d() as MatchCamera
+	var turn: float = camera.yaw() if _faces_camera and camera != null else 0.0
+	global_position = (get_parent() as Node3D).global_position + _place.rotated(Vector3.UP, turn)

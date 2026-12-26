@@ -71,8 +71,10 @@ func test_strokes_follow_the_match_camera() -> void:
 	add_child(camera)
 	camera.look_at_map(Vector2(120, -40))
 	var code: String = FileAccess.get_file_as_string("res://game/paint/paint.gdshaderinc")
-	assert_vector(_constant(code, "PAINT_RIGHT")).is_equal_approx(camera.basis.x, Vector3.ONE * 0.001)
-	assert_vector(_constant(code, "PAINT_UP")).is_equal_approx(camera.basis.y, Vector3.ONE * 0.001)
+	assert_float(_constant(code, "PAINT_RISE")).is_equal_approx(camera.basis.y.y, 0.001)
+	assert_float(_constant(code, "PAINT_LEAN")).is_equal_approx(
+		MapSpace.to_map(camera.basis.y).length(), 0.001
+	)
 
 
 func _code(path: String) -> String:
@@ -87,7 +89,5 @@ func _read(reference: int) -> String:
 	return "stencil_mode read, compare_equal, %d;" % reference
 
 
-func _constant(code: String, constant: String) -> Vector3:
-	var numbers: String = code.get_slice("%s = vec3(" % constant, 1).get_slice(")", 0)
-	var values: PackedFloat64Array = numbers.split_floats(", ")
-	return Vector3(values[0], values[1], values[2])
+func _constant(code: String, constant: String) -> float:
+	return code.get_slice("%s = " % constant, 1).get_slice(";", 0).to_float()

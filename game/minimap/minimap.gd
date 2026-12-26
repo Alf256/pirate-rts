@@ -63,6 +63,7 @@ func setup(map: SeaMap, camera: MatchCamera, fog: FogDisplay) -> void:
 	_camera = camera
 	_fog = fog
 	resized.connect(_refit)
+	_camera.turned.connect(_refit.unbind(1))
 	_refit()
 
 
@@ -135,7 +136,7 @@ func _draw() -> void:
 	var corners: PackedVector2Array = _from_map * MinimapTerrain.corners_of(_map.bounds)
 	corners.append(corners[0])
 	draw_polyline(corners, BORDER_COLOR, BORDER_WIDTH, true)
-	var to_minimap: Transform2D = _from_map * MatchCamera.screen_from_map().affine_inverse()
+	var to_minimap: Transform2D = _from_map * _camera.screen_from_map().affine_inverse()
 	draw_rect(to_minimap * _camera_area, CAMERA_COLOR, false, 1.5)
 
 
@@ -197,20 +198,25 @@ func _outline_color(player_id: int) -> Color:
 
 func _refit() -> void:
 	_from_map = _fit(_map.bounds)
-	_terrain.show_map(_map, _from_map)
+	_terrain.show_map(_map)
+	_terrain.transform = _from_map
 	queue_redraw()
 
 
-## Place toute la carte dans ce contrôle, vue sous l'angle de la caméra.
+## Place toute la carte dans ce contrôle, vue sous l'angle de la caméra. Son échelle est
+## celle de la vue au nord, où la carte prend le plus de place : elle ne change pas quand
+## la vue tourne.
 func _fit(bounds: Rect2) -> Transform2D:
-	var on_screen: Transform2D = MatchCamera.screen_from_map()
+	var on_screen: Transform2D = MatchCamera.screen_at(0.0)
 	var area := Rect2(on_screen * bounds.get_center(), Vector2.ZERO)
 	for corner: Vector2 in MinimapTerrain.corners_of(bounds):
 		area = area.expand(on_screen * corner)
 	var room: Vector2 = size - Vector2.ONE * 2.0 * BORDER_WIDTH
 	var ratio: float = minf(room.x / area.size.x, room.y / area.size.y)
-	var centered := Transform2D(0.0, Vector2.ONE * ratio, 0.0, size / 2.0 - area.get_center() * ratio)
-	return centered * on_screen
+	on_screen = _camera.screen_from_map()
+	return Transform2D(
+		0.0, Vector2.ONE * ratio, 0.0, size / 2.0 - on_screen * bounds.get_center() * ratio
+	) * on_screen
 
 
 ## Là où elle attend, ou sur l'unité qui la porte.

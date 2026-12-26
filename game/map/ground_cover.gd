@@ -40,6 +40,7 @@ var _grown: Dictionary[Vector2i, Node3D] = {}
 ## Carrés à l'écran qui attendent leur tour.
 var _waiting: Array[Vector2i] = []
 var _seen := Rect2()
+var _on_screen := Transform2D()
 
 
 func setup(map: SeaMap, ground: LevelledGround) -> void:
@@ -59,16 +60,17 @@ func _process(_delta: float) -> void:
 	visible = camera.size < ZOOM
 	if not visible:
 		return
-	show_area(camera.visible_area())
+	show_area(camera.visible_area(), camera.screen_from_map())
 	for _turn: int in mini(TILES_PER_FRAME, _waiting.size()):
 		_grow(_waiting.pop_back())
 
 
-## Partie du plan de l'écran à garnir, petit à petit.
-func show_area(area: Rect2) -> void:
-	if area == _seen:
+## Partie du plan de l'écran à garnir, petit à petit. `on_screen` : de la carte vers ce plan.
+func show_area(area: Rect2, on_screen: Transform2D) -> void:
+	if area == _seen and on_screen == _on_screen:
 		return
 	_seen = area
+	_on_screen = on_screen
 	var wanted: Array[Vector2i] = _tiles_in(area)
 	for tile: Vector2i in _grown.keys():
 		if tile not in wanted:
@@ -97,9 +99,8 @@ func relevel(area: Rect2) -> void:
 ## descend donc plus bas que l'écran.
 func _tiles_in(area: Rect2) -> Array[Vector2i]:
 	var rise: float = Vector2(MatchCamera.OFFSET.x, MatchCamera.OFFSET.z).length() / MatchCamera.OFFSET.length()
-	var from_map: Transform2D = MatchCamera.screen_from_map()
 	var reach: Rect2 = area.grow(TILE * 0.75)
-	var searched: Rect2 = from_map.affine_inverse() * reach.grow_side(
+	var searched: Rect2 = _on_screen.affine_inverse() * reach.grow_side(
 		SIDE_BOTTOM, Relief.PEAK_HEIGHT * rise
 	)
 	var found: Array[Vector2i] = []
@@ -111,7 +112,7 @@ func _tiles_in(area: Rect2) -> Array[Vector2i]:
 			if relief == null:
 				continue
 			var middle: Vector2 = _area_of(tile).get_center()
-			var on_screen: Vector2 = from_map * middle
+			var on_screen: Vector2 = _on_screen * middle
 			on_screen.y -= maxf(relief.height_at(middle), 0.0) * rise
 			if reach.has_point(on_screen):
 				found.append(tile)

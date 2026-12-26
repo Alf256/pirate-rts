@@ -1,8 +1,13 @@
 class_name MatchCamera
 extends Camera3D
-## Vue isométrique centrée sur un point de la carte. Se déplace avec les flèches,
-## ZQSD, les bords de l'écran ou le clic du milieu ; la molette zoome.
+## Vue isométrique centrée sur un point de la carte. Se déplace avec les flèches, ZQSD ou
+## les bords de l'écran ; la molette zoome. Glisser avec le clic du milieu la fait tourner
+## autour de ce point, et une touche la remet au nord.
 
+## La vue vient de tourner. `on_screen` : de la carte vers le plan de l'écran.
+signal turned(on_screen: Transform2D)
+
+## Du point regardé vers la caméra, tant qu'elle n'a pas tourné.
 const OFFSET: Vector3 = Vector3(600.0, 600.0, 600.0)
 const MIN_SIZE: float = 5.0
 const MAX_SIZE: float = 480.0
@@ -20,6 +25,14 @@ const DEPTH_STEP: float = 12.0
 ## Part de la hauteur visible parcourue en une seconde.
 const PAN_SPEED: float = 0.9
 const SCREEN_EDGE: float = 6.0
+## Angle parcouru en traversant tout l'écran avec la souris.
+const TURN_PER_SCREEN: float = PI
+## Part du retour au nord faite en une seconde, pour un mouvement doux.
+const NORTH_SPEED: float = 9.0
+const NORTH_KEY: Key = KEY_N
+## Donne aux shaders la droite de l'écran sur la carte, puis le décalage qui garde leurs
+## motifs en place quand la vue tourne.
+const VIEW_TURN: StringName = &"view_turn"
 const LEFT_KEYS: Array[Key] = [KEY_A, KEY_LEFT]
 const RIGHT_KEYS: Array[Key] = [KEY_D, KEY_RIGHT]
 const UP_KEYS: Array[Key] = [KEY_W, KEY_UP]
@@ -27,6 +40,10 @@ const DOWN_KEYS: Array[Key] = [KEY_S, KEY_DOWN]
 
 var _bounds: Rect2 = SeaMap.open_sea().bounds
 var _center: Vector2 = Vector2.ZERO
+## Angle dont la vue a tourné, 0 au nord.
+var _yaw: float = 0.0
+var _is_going_north: bool = false
+var _pattern_shift: Vector2 = Vector2.ZERO
 var _wanted_size: float = 0.0
 var _zoom_pointer: Vector2 = Vector2.ZERO
 ## Part de la hauteur de l'écran cachée par la barre du haut.
@@ -60,7 +77,7 @@ func look_at_map(point: Vector2) -> void:
 	_center = point.clamp(_bounds.position, _bounds.end)
 	_place_below_bar()
 	var center: Vector3 = MapSpace.to_scene(_center)
-	look_at_from_position(center + OFFSET, center)
+	look_at_from_position(center + OFFSET.rotated(Vector3.UP, _yaw), center)
 	_fit_depth()
 
 
@@ -68,13 +85,57 @@ func center() -> Vector2:
 	return _center
 
 
+func yaw() -> float:
+	return _yaw
+
+
+## Tourne la vue autour du point regardé.
+func turn_to(new_yaw: float) -> void:
+	var before: Vector2 = _flat_axes(_yaw) * _center
+	_yaw = wrapf(new_yaw, -PI, PI)
+	_pattern_shift += before - _flat_axes(_yaw) * _center
+	look_at_map(_center)
+	_tell_shaders()
+	turned.emit(screen_from_map())
+
+
 ## De la carte vers le plan de l'écran : X vers la droite, Y vers le bas.
-static func screen_from_map() -> Transform2D:
-	var down := Vector2(OFFSET.x, OFFSET.z).normalized()
+func screen_from_map() -> Transform2D:
+	return screen_at(_yaw)
+
+
+## La même chose pour une vue tournée de cet angle.
+static func screen_at(turn: float) -> Transform2D:
+	var down: Vector2 = _down_at(turn)
 	var right := Vector2(down.y, -down.x)
 	# La mer est vue en biais : une même distance y paraît plus courte en hauteur.
 	down *= OFFSET.normalized().y
 	return Transform2D(Vector2(right.x, down.x), Vector2(right.y, down.y), Vector2.ZERO)
+
+
+## Bas de l'écran, à plat sur la carte.
+static func _down_at(turn: float) -> Vector2:
+	return Vector2(OFFSET.x, OFFSET.z).normalized().rotated(-turn)
+
+
+## Droite et bas de l'écran, à plat sur la carte, sans l'aplatissement de la vue.
+static func _flat_axes(turn: float) -> Transform2D:
+	var down: Vector2 = _down_at(turn)
+	return Transform2D(Vector2(down.y, down.x), Vector2(-down.x, down.y), Vector2.ZERO)
+
+
+func _tell_shaders() -> void:
+	var down: Vector2 = _down_at(_yaw)
+	RenderingServer.global_shader_parameter_set(
+		VIEW_TURN, Vector4(down.y, -down.x, _pattern_shift.x, _pattern_shift.y)
+	)
+
+
+## Les shaders servent aussi hors d'une partie, sous l'angle de départ.
+func _exit_tree() -> void:
+	_yaw = 0.0
+	_pattern_shift = Vector2.ZERO
+	_tell_shaders()
 
 
 ## Partie de la mer affichée, dans le plan de l'écran.
@@ -88,6 +149,8 @@ func visible_area() -> Rect2:
 func _process(delta: float) -> void:
 	if _wanted_size > 0.0:
 		_approach_zoom(delta)
+	if _is_going_north:
+		_approach_north(delta)
 	var direction: Vector2 = _keyboard_direction() + _screen_edge_direction()
 	if direction != Vector2.ZERO:
 		_pan(direction.limit_length() * PAN_SPEED * size * delta)
@@ -106,7 +169,13 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
-		_pan(-motion.relative * size / get_viewport().get_visible_rect().size.y)
+		_is_going_north = false
+		turn_to(_yaw - motion.relative.x / get_viewport().get_visible_rect().size.x * TURN_PER_SCREEN)
+		return
+	var key := event as InputEventKey
+	if key != null and key.pressed and key.physical_keycode == NORTH_KEY:
+		_is_going_north = true
+		get_viewport().set_input_as_handled()
 		return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed:
@@ -115,6 +184,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_ask_zoom(1.0 / ZOOM_STEP, click.position)
 	elif click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		_ask_zoom(ZOOM_STEP, click.position)
+
+
+## Par le chemin le plus court.
+func _approach_north(delta: float) -> void:
+	var next: float = _yaw * (1.0 - minf(NORTH_SPEED * delta, 1.0))
+	_is_going_north = absf(next) > 0.002
+	turn_to(next if _is_going_north else 0.0)
 
 
 func _ask_zoom(factor: float, pointer: Vector2) -> void:
@@ -210,7 +286,8 @@ func _any_pressed(keys: Array[Key]) -> int:
 
 
 func _screen_edge_direction() -> Vector2:
-	if not _pointer_inside:
+	# En tournant la vue, le pointeur touche souvent un bord.
+	if not _pointer_inside or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 		return Vector2.ZERO
 	var pointer: Vector2 = get_viewport().get_mouse_position()
 	var screen: Vector2 = get_viewport().get_visible_rect().size

@@ -128,16 +128,21 @@ func test_keyboard_moves_the_camera(
 	assert_float(moved.normalized().dot(direction.normalized())).is_greater(0.99)
 
 
-func test_dragging_the_middle_button_moves_the_map_with_the_pointer() -> void:
+func test_dragging_the_middle_button_turns_the_view_and_a_key_brings_the_north_back() -> void:
 	await _host_alone()
-	var grabbed: Vector2 = MapSpace.under_pointer(_camera, Vector2(600, 300))
+	var center: Vector2 = _camera.center()
 	var motion := InputEventMouseMotion.new()
 	motion.button_mask = MOUSE_BUTTON_MASK_MIDDLE
 	motion.position = Vector2(650, 340)
-	motion.relative = Vector2(50, 40)
+	motion.relative = Vector2(200, 40)
 	_camera.get_viewport().push_input(motion, true)
-	var moved: Vector2 = MapSpace.under_pointer(_camera, Vector2(650, 340))
-	assert_vector(moved).is_equal_approx(grabbed, Vector2(0.5, 0.5))
+	assert_float(absf(_camera.yaw())).is_greater(0.3)
+	assert_vector(_camera.center()).is_equal(center)
+	_hold(MatchCamera.NORTH_KEY, true)
+	_hold(MatchCamera.NORTH_KEY, false)
+	await await_millis(1500)
+	assert_float(_camera.yaw()).is_equal(0.0)
+	assert_vector(_camera.center()).is_equal(center)
 
 
 func _press(button_name: String) -> void:

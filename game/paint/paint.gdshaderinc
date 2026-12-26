@@ -10,10 +10,12 @@ const float STROKE_DIRECTIONS = 8.0;
 const float SEA_STROKES = 8.0;
 // Les tailles en pixels valent pour un écran de cette hauteur.
 const float SCREEN_HEIGHT = 900.0;
-// Droite et haut de l'écran dans le monde, pour la caméra de la partie : les touches
-// restent collées au décor quand elle se déplace.
-const vec3 PAINT_RIGHT = vec3(0.70710678, 0.0, -0.70710678);
-const vec3 PAINT_UP = vec3(-0.40824829, 0.81649658, -0.40824829);
+// Inclinaison de la vue : haut de l'écran sur la verticale, puis à plat sur la carte.
+const float PAINT_RISE = 0.81649658;
+const float PAINT_LEAN = 0.57735027;
+// Droite de l'écran sur la carte, puis décalage des motifs : les touches restent collées au
+// décor quand la caméra se déplace, et tournent avec elle sans glisser. Voir MatchCamera.
+global uniform vec4 view_turn;
 
 // Geste oblique, en angle doublé.
 const vec2 IDLE_GESTURE = vec2(-0.22, 0.18);
@@ -46,7 +48,10 @@ vec3 stroke_layer(vec2 spot, vec2 dx, vec2 dy, float layer) {
 // Touches à la même taille sur l'écran à tous les zooms : deux tailles se relaient.
 // `pixel` : taille d'un pixel dans le monde.
 vec3 stroke_at(vec3 world, float pixel, float layer) {
-	vec2 place = vec2(dot(world, PAINT_RIGHT), -dot(world, PAINT_UP)) / STROKE_SIZE;
+	vec2 flat_place = vec2(
+		dot(world.xz, view_turn.xy), dot(world.xz, vec2(-view_turn.y, view_turn.x))
+	) + view_turn.zw;
+	vec2 place = vec2(flat_place.x, flat_place.y * PAINT_LEAN - world.y * PAINT_RISE) / STROKE_SIZE;
 	float zoom = log2(pixel);
 	float size = exp2(floor(zoom));
 	vec2 dx = dFdx(place) / size;

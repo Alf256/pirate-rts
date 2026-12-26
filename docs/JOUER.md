@@ -55,7 +55,7 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 
 Clique sur ton port : un **menu en cercle** s'ouvre autour de lui. C'est là que tu lis son stock, ce que tu peux bâtir ou améliorer, et à côté ses charrettes et ses travaux. Un clic ailleurs ou **Échap** le ferme. Sélectionne un navire ou des soldats : la **barre de commande** apparaît en bas à gauche, avec leur état et ce que tu peux faire. Sans sélection, tout disparaît. La minimap reste en bas à droite. En haut, tu vois les ressources de tous tes ports et les scores. Laisse la souris sur un bouton pour lire son effet et son prix.
 
-- **Molette** : zoomer vers la souris, jusqu'à voir les ouvriers de près. **ZQSD**, **flèches** ou clic molette : déplacer la carte.
+- **Molette** : zoomer vers la souris, jusqu'à voir les ouvriers de près. **ZQSD**, **flèches** ou bords de l'écran : déplacer la carte. **Glisser avec le clic molette** : tourner la vue ; **N** la remet au nord.
 - **Explorer** : la carte est un parchemin vierge au départ. Envoie un navire vers l'inconnu : ce que tu as déjà vu reste dessiné à l'encre, ce qui est à portée de vue est en couleurs.
 - **Nuit** : elle tombe après 5 minutes et dure 4 minutes, entre un crépuscule et une aurore d'une minute. Tout le monde voit alors deux fois moins loin, toi comme tes adversaires : c'est le moment de passer sans être vu. La lune, au-dessus de la rose des vents, dit quand le jour revient.
 - **Clic gauche** sur une unité, ou rectangle autour de plusieurs : sélectionner. **Maj** ajoute à la sélection. Navires et soldats se choisissent ensemble. **Clic droit** : chacun fait ce qu'il peut à cet endroit, les soldats à terre, les navires en mer.

@@ -40,7 +40,12 @@ func test_the_whole_map_fits_in_the_minimap() -> void:
 		assert_bool(Rect2(Vector2.ZERO, _minimap.size).has_point(_minimap.position_of(corner))).is_true()
 
 
-func test_the_minimap_is_turned_like_the_camera() -> void:
+func test_the_minimap_is_turned_like_the_camera(
+	yaw: float, _test_parameters := [[0.0], [0.8], [2.0], [PI], [-1.6]]
+) -> void:
+	_camera.turn_to(yaw)
+	for corner: Vector2 in MinimapTerrain.corners_of(CaribbeanMap.create().bounds):
+		assert_bool(Rect2(Vector2.ZERO, _minimap.size).has_point(_minimap.position_of(corner))).is_true()
 	var center: Vector2 = _camera.center()
 	for offset: Vector2 in [Vector2(20, 0), Vector2(0, 20)]:
 		var on_screen: Vector2 = (
