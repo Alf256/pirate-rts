@@ -6,7 +6,7 @@ extends SceneTree
 const TARGET: String = "res://game/ports/ways_home.gd"
 ## Encombrement d'un passant, comme dans `building_life_test.gd`, avec un peu de marge.
 const HEIGHT: float = 2.9
-const GIRTHS: Array[float] = [0.14, 0.122]
+const GIRTHS: Array[float] = [0.145, 0.127]
 const ANKLE: float = 0.28
 const BROW: float = 0.9
 ## Pas de la recherche, en unités du modèle, et plus haute marche.
@@ -290,7 +290,9 @@ func _way_from(place: Place, from: Vector3) -> Array[Vector3]:
 				var floor_height: float = _floor_at(place, _point(from, next, heights[cell]))
 				if is_nan(floor_height) or not _is_free(place, _point(from, next, floor_height)):
 					continue
-				if not _is_free(place, (here + _point(from, next, floor_height)) / 2.0):
+				var there: Vector3 = _point(from, next, floor_height)
+				if not range(1, 6).all(func(part: int) -> bool:
+					return _is_free(place, here.lerp(there, part / 6.0))):
 					continue
 				costs[next] = cost
 				heights[next] = floor_height
@@ -380,8 +382,8 @@ func _straightened(
 
 func _is_straight(place: Place, points: Array[Vector3], from: int, to: int) -> bool:
 	var span: float = points[from].distance_to(points[to])
-	for step: int in range(1, ceili(span / 0.06)):
-		var spot: Vector3 = points[from].lerp(points[to], step * 0.06 / span)
+	for step: int in range(1, ceili(span / 0.03)):
+		var spot: Vector3 = points[from].lerp(points[to], step * 0.03 / span)
 		var ground: float = _floor_at(place, spot)
 		if is_nan(ground) or absf(ground - spot.y) > 0.05 or not _is_free(place, spot):
 			return false
@@ -407,7 +409,7 @@ func _add_plan(scene: PackedScene, scale: float) -> void:
 		var line: String = ""
 		for column: int in range(first.x, last.x + 1):
 			var spot := Vector3(column, 0.0, row) * FarmPath.CELL / scale
-			line += "." if _is_free(place, spot) else "#"
+			line += "." if _is_cell_free(place, spot) else "#"
 		rows.append(line.rstrip("."))
 	_girth = GIRTHS[0]
 	var doors: Array = []
@@ -422,6 +424,15 @@ func _add_plan(scene: PackedScene, scale: float) -> void:
 				break
 	_plans[_name_of(scene)] = [first, rows, doors]
 	place.model.free()
+
+
+## Toute la case, pour ne manquer ni un piquet ni un poteau.
+func _is_cell_free(place: Place, spot: Vector3) -> bool:
+	for index: int in 9:
+		var shift := Vector3(index % 3 - 1, 0.0, index / 3 - 1) * FarmPath.CELL / 3.0 / place.scale
+		if not _is_free(place, spot + shift):
+			return false
+	return true
 
 
 ## Vrai si l'on sort du plan depuis cette case.
@@ -461,7 +472,7 @@ const TOWN: Dictionary[String, Dictionary] = {
 			var points: PackedStringArray = []
 			for point: Array in _ways[title][key][1]:
 				var at: Vector3 = point[1]
-				points.append("[\"%s\", Vector3(%.2f, %.2f, %.2f)]" % [point[0], at.x, at.y, at.z])
+				points.append("[\"%s\", Vector3(%.3f, %.3f, %.3f)]" % [point[0], at.x, at.y, at.z])
 			text += "\t\t\"%s\": [%s, [%s]],\n" % [key, _ways[title][key][0], ", ".join(points)]
 		text += "\t},\n"
 	text += "}\n## Plan au sol des exploitations : première case, rangées (`#` : obstacle) et portes.\nconst PLANS: Dictionary[String, Array] = {\n"

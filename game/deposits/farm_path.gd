@@ -4,7 +4,7 @@ extends RefCounted
 ## clôture, un mur ni un tas de foin. Les plans au sol viennent de `WaysHome`.
 
 ## Case des plans au sol, en unités de carte.
-const CELL: float = 0.3
+const CELL: float = 0.25
 ## Autour de l'exploitation et de sa maison.
 const MARGIN: float = 9.0
 ## Une case occupée cède sa place à la première libre, à tant de cases au plus.
