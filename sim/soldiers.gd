@@ -49,6 +49,8 @@ var is_refilling: bool = false
 var is_fighting: bool = false
 
 # Reste chez l'hôte :
+## Colonie qui les a recrutés, ou 0.
+var home_port_id: int = 0
 ## Étapes restantes, et obstacles connus quand elles ont été calculées.
 var route: Array[Vector2] = []
 var known_obstacles: PackedVector3Array = []

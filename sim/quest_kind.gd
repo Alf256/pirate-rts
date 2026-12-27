@@ -5,8 +5,9 @@ extends RefCounted
 
 ## D'où elle vient. Un joueur a une seule quête de chaque origine à la fois.
 enum Origin { COLONY, SEA }
-## PRODUCE : fabriquer `count` cargaisons de `goods`. MUSTER : avoir `count` unités de
-## soldats ordinaires, celles déjà formées comprises. WHALE : prendre `count` baleines.
+## PRODUCE : fabriquer `count` cargaisons de `goods` dans la colonie de la quête.
+## MUSTER : avoir `count` unités de soldats ordinaires recrutées dans cette colonie, celles
+## déjà formées comprises. WHALE : prendre `count` baleines.
 ## INTERCEPT : couler ou aborder `count` navires d'un convoi. ESCORT : voir un galion
 ## arriver au port. EXPORT : exporter `count` cargaisons de `goods`.
 enum Goal { PRODUCE, MUSTER, WHALE, INTERCEPT, ESCORT, EXPORT }

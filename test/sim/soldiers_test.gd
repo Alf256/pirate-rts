@@ -42,6 +42,7 @@ func test_a_barracks_recruits_the_unit_of_its_side_for_food_and_gunpowder() -> v
 		assert_int(port.stock_of(Goods.FOOD) + port.stock_of(Goods.GUNPOWDER)).is_equal(0)
 		var unit: Soldiers = _unit(player_id)
 		assert_int(unit.count).is_equal(_balance.soldiers_per_unit)
+		assert_int(unit.home_port_id).is_equal(port.id)
 		assert_bool(_state.land.is_walkable(unit.position)).is_true()
 	assert_str(Soldiers.describe(6, Faction.FRENCH)).is_equal("6 mousquetaires")
 	assert_str(Soldiers.describe(1, Faction.PIRATE)).is_equal("1 boucanier")

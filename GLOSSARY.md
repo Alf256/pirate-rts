@@ -184,7 +184,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. À ne pas confondre avec la capacité d'un navire |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
-| Quête | `Quest`, `QuestSystem` | But proposé à un joueur contre une récompense ; lui seul la connaît |
+| Quête | `Quest`, `QuestSystem` | But proposé à un joueur, pour une de ses colonies (`port_id`), contre une récompense ; lui seul la connaît |
+| Colonie d'origine | `Soldiers.home_port_id` | Colonie dont la caserne a recruté une unité. Connue de l'hôte seul |
 | Tranche de quêtes | `quest_slice` | Durée de jeu qui apporte à chaque joueur une quête de chaque origine, à un moment tiré au sort |
 | Sorte de quête | `QuestKind` | Entrée de la liste des quêtes : origine (`Origin`), camps, but (`Goal`) et récompense |
 | Quête maritime | `QuestKind.Origin.SEA` | Quête qui se joue en mer : convoi, galion ou fourrures. Un joueur peut l'avoir en plus d'une quête de la colonie |

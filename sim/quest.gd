@@ -5,7 +5,8 @@ extends RefCounted
 
 var id: int
 var kind_id: StringName
-## Port où le voyageur attend, et où la récompense arrive.
+## Colonie que la quête concerne : le voyageur y attend, ce qui se fait à terre s'y fait, et
+## la récompense y arrive. 0 quand le joueur n'a plus de port : elle attend le prochain.
 var port_id: int
 var count: int
 ## Niveau que doivent avoir les unités à réunir.

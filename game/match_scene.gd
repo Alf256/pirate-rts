@@ -149,6 +149,7 @@ func _ready() -> void:
 	_client.event_received.connect(_alert.show_event)
 	_client.order_rejected.connect(_score.show_notice)
 	_orders.order_given.connect(_client.send_order)
+	_orders.advised.connect(_score.show_notice)
 	_orders.exchange_requested.connect(_exchange.open)
 	_exchange.order_given.connect(_client.send_order)
 	_control_bar.order_given.connect(_client.send_order)
@@ -163,6 +164,7 @@ func _ready() -> void:
 	_naming.order_given.connect(_client.send_order)
 	_client.event_received.connect(_naming.show_event)
 	_quests.order_given.connect(_client.send_order)
+	_quests.shown_on_map.connect(_camera.look_at_map)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
 
 
