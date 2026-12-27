@@ -1,7 +1,7 @@
 class_name MinimapTerrain
 extends Node2D
 ## Mer et îles de la minimap, sous la même carte au trésor que la partie. Redessinées
-## seulement au départ : quand la vue tourne, seule leur transformation change. Le brouillard suit les navires par son shader.
+## seulement au départ. Le brouillard suit les navires par son shader.
 
 const SEA_COLOR: Color = Color("2391a6")
 const BEACH_COLOR: Color = Color("ecd49a")
