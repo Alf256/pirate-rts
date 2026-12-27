@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sawhorse } from './benches.js';
-import { Builder } from './builder.js';
+import { Builder, PAVERS } from './builder.js';
 import { GROUND as FLOOR } from './courts.js';
 import { arcade, house, levelsOf, STYLES } from './houses.js';
 import { shipyardSails, shipyardSpars } from './late_upgrades.js';
@@ -229,8 +229,9 @@ function gatehouse(b, style) {
 function gatePiece(b, style) {
   gatehouse(b, style);
   const tile = style.faction === 'pirate' ? 'greyPlanks' : 'paving';
-  b.sheet(tile, [[-5.9, LAND, 0.85], [-4.75, TOP, 0.85], [-4.75, TOP, -0.85], [-5.9, LAND, -0.85]]);
-  b.box(style.faction === 'pirate' ? 'sand' : 'paving', [1.6, 0.06, 1.7], -6.6, LAND, 0);
+  b.sheet(tile, [[-5.9, LAND, 0.85], [-4.75, TOP, 0.85], [-4.75, TOP, -0.85], [-5.9, LAND, -0.85]], false, style.faction === 'pirate' ? undefined : PAVERS);
+  if (style.faction === 'pirate') b.box('sand', [1.6, 0.06, 1.7], -6.6, LAND, 0);
+  else b.paved([1.6, 0.06, 1.7], -6.6, LAND, 0);
   cart(b, -2.7, TOP, 1, 0.35);
   lampPost(b, 0.9, TOP, -1.2, 0.6);
   b.mark('stand_clerk', -3.3, TOP, -0.7, 0.4);
