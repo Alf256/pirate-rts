@@ -3,12 +3,12 @@ extends RefCounted
 
 
 ## Réglages où tous les types de navires se valent : pour tester une règle commune.
-## Leurs différences sont testées dans ship_type_test.
+## Leurs différences sont testées dans ship_type_test. Un abordage y réussit toujours.
 static func same_ships() -> Balance:
 	var balance := Balance.new()
 	for type: int in ShipType.ALL:
 		balance.ship_stats[type] = ShipStats.new()
-	return balance
+	return sure_boarding(balance)
 
 
 ## Rien n'est gardé pour la première scierie : cette règle est testée dans sawmill_test.
@@ -33,6 +33,14 @@ static func sure_shots(balance: Balance) -> Balance:
 	for gun: GunStats in balance.gun_stats.values():
 		gun.near_damage = 1.0
 		gun.far_damage = 1.0
+	return balance
+
+
+## Un abordage mené à son terme réussit toujours : le tirage au sort est testé dans
+## boarding_chance_test.
+static func sure_boarding(balance: Balance) -> Balance:
+	balance.boarding_chance_min = 1.0
+	balance.boarding_chance_max = 1.0
 	return balance
 
 
