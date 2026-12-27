@@ -846,7 +846,7 @@ class Dresser:
         skeleton = Skeleton(LONG_COAT_BONES, 0, 1, LONG_COAT_HEIGHTS, is_turned=True)
         moves = bone_moves(skeleton, self.joints, HANDS if self.is_soldier else PLAIN_HANDS, {'rightArm': 0, 'leftArm': 0})
         colors = {'coat': (coat, 1.0), 'shirt': (cravat, 0.8), 'breeches': (breeches, 0.8), 'cravat': (cravat, 0.3)}
-        for kind, faces in (('breeches', 520), ('shirt', 700), ('coat', 2700), ('cravat', 160), ('tabs', None)):
+        for kind, faces in (('breeches', 400), ('shirt', 430), ('coat', 1700), ('cravat', 160), ('tabs', None)):
             part = parts[kind][0]
             if kind in colors:
                 welded(part)
@@ -876,6 +876,13 @@ class Dresser:
                 is_pan = ~is_arm & (points_of(part)[:, 2] < WAIST)
                 remember(part, np.where(is_arm, member, np.where(is_pan, LIMB['coat'], 0)), np.where(is_arm, follow, 1.0))
             self.parts.append(part)
+
+    def stock(self, color=(0.90, 0.88, 0.82)):
+        """Col de toile noué haut, qui ferme l'encolure de l'habit."""
+        part = turned_shape('stock', color, [(0.066, -0.030), (0.054, -0.012), (0.050, 0.014), (0.044, 0.018)], 14, 1.05)
+        put(part, points_of(part) + np.array([-0.010, 0, 0.815]))
+        remember(part, 0, 1.0)
+        self.parts.append(part)
 
     def second_color(self, part, material, color, where):
         """Teint autrement les faces dont tous les points sont dans `where`."""
