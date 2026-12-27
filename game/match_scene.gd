@@ -27,7 +27,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _soldiers: SoldiersDisplay = $SoldiersDisplay
 @onready var _barrels: BarrelDisplay = $BarrelDisplay
 @onready var _soldiers_selection: SoldiersSelection = $SoldiersSelection
-@onready var _loading_menu: LoadingMenu = $Interface/LoadingMenu
+@onready var _exchange: ExchangePanel = $Interface/ExchangePanel
 @onready var _port_sites: PortSiteDisplay = $PortSiteDisplay
 @onready var _voyages: VoyagePanel = $Interface/VoyagePanel
 @onready var _voyage_markers: VoyageMarkers = $VoyageMarkers
@@ -145,8 +145,8 @@ func _ready() -> void:
 	_client.event_received.connect(_alert.show_event)
 	_client.order_rejected.connect(_score.show_notice)
 	_orders.order_given.connect(_client.send_order)
-	_orders.loading_requested.connect(_loading_menu.open)
-	_loading_menu.order_given.connect(_client.send_order)
+	_orders.exchange_requested.connect(_exchange.open)
+	_exchange.order_given.connect(_client.send_order)
 	_control_bar.order_given.connect(_client.send_order)
 	_control_bar.port_selected.connect(_ports.show_selected)
 	_control_bar.port_opened.connect(_ports.show_opened)
@@ -181,7 +181,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_soldiers.show_view(view)
 	_soldiers_hover.show_view(view)
 	_barrels.show_view(view)
-	_loading_menu.show_view(view)
+	_exchange.show_view(view)
 	_port_sites.show_view(view)
 	_score.show_view(view)
 	_voyages.show_view(view)
