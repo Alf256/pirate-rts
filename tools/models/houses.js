@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { cornice, drainpipes, frenchChimney, frenchFloor, frenchRoof, frenchWindow, slates } from './chateau.js';
 import { awning, banner, lantern, pot, sacks } from './props.js';
-import { chimney, dormer, flatRoof, gableRoof, hipRoof, hullRoof, mansardRoof } from './roofs.js';
+import { chimney, dormer, flatRoof, gableRoof, hipRoof, hullRoof } from './roofs.js';
 import { random } from './shared.js';
 import { sign } from './yards.js';
 
@@ -36,6 +37,10 @@ export function onWalls(b, w, d, draw) {
 
 /** Fenêtre centrée en (x, y), avec son cadre, son appui et ses volets ouverts. */
 export function windowAt(b, style, x, y, { w = 0.32, h = 0.46, hasShutters = true, flowers = 0 } = {}) {
+  if (style.faction === 'french' && !style.isBoarded) {
+    frenchWindow(b, x, y, { w, h, shutters: hasShutters });
+    return;
+  }
   b.picture('window', style.faction, w, h, x, y, 0.02);
   for (const side of [-1, 1]) b.box(style.frame, [0.055, h + 0.06, 0.07], x + side * (w / 2 + 0.02), y, 0.02);
   b.box(style.frame, [w + 0.14, 0.07, 0.09], x, y + h / 2 + 0.03, 0.03);
@@ -135,21 +140,6 @@ function timbers(b, length, from, height, isUpper) {
   });
 }
 
-/** Chaînages d'angle, en pierres alternées. */
-function quoins(b, w, d, from, height) {
-  const count = Math.round(height / 0.21);
-  for (const x of [-1, 1]) {
-    for (const z of [-1, 1]) {
-      for (let i = 0; i < count; i++) {
-        const isLong = i % 2 === 0;
-        const [a, c] = isLong ? [0.3, 0.18] : [0.18, 0.3];
-        b.box('pale', [a, height / count - 0.018, c],
-          x * (w / 2 - a / 2 + 0.03), from + ((i + 0.5) * height) / count, z * (d / 2 - c / 2 + 0.03));
-      }
-    }
-  }
-}
-
 function band(b, tile, w, d, y, reach, height = 0.09) {
   b.box(tile, [w + reach * 2, height, d + reach * 2], 0, y, 0);
 }
@@ -175,24 +165,8 @@ const FLOORS = {
       }
     });
   },
-  french(b, style, { w, d, from, height, level, hasDoor, door }) {
-    b.box(style.wall, [w, height, d], 0, from + height / 2, 0);
-    quoins(b, w, d, from, height);
-    if (level) band(b, 'paleStone', w, d, from, 0.05);
-    onWalls(b, w, d, (length, name) => bays(length).forEach((x, i, all) => {
-      if (hasDoor && name === 'front' && i === all.length >> 1) {
-        b.at(0, from - PLINTH, 0, 0, () => {
-          door(b, style, x);
-          if (door !== doorAt) return;
-          // Fronton.
-          b.sheet('paleStone', [[x - 0.54, 1.24, 0.12], [x + 0.54, 1.24, 0.12], [x, 1.46, 0.12]]);
-          for (const side of [-1, 1]) b.beam('pale', [x, 1.49, 0.09], [x + side * 0.58, 1.25, 0.09], 0.18, 0.05);
-        });
-      } else {
-        windowAt(b, style, x, from + height * 0.52, { w: 0.32, h: 0.6 });
-        b.box('paleStone', [0.09, 0.14, 0.12], x, from + height * 0.52 + 0.36, 0.04);
-      }
-    }));
+  french(b, style, { w, d, from, height, level, hasDoor, door, isPlain }) {
+    frenchFloor(b, { w, d, from, height, level, hasDoor, door: (x) => door(b, style, x), onWalls, bays, plinth: PLINTH, isPlain });
   },
   spanish(b, style, { w, d, from, height, level, hasDoor, door }) {
     b.box(style.wall, [w, height, d], 0, from + height / 2, 0);
@@ -282,19 +256,12 @@ const ROOFS = {
     return roof.ridge;
   },
   french(b, style, { w, d, y, options }) {
-    for (const [reach, height, up] of [[0.08, 0.08, 0.03], [0.15, 0.07, 0.1]]) band(b, 'paleStone', w, d, y + up, reach, height);
-    if (options.isPlain) {
-      return hipRoof(b, style, w, d, y + 0.12, { pitch: 0.44, over: 0.24 }).ridge;
-    }
-    const roof = mansardRoof(b, style, w, d, y + 0.16);
-    onWalls(b, w, d, (length, name) => {
-      const places = bays(length).filter((_, i, all) => name === 'front' || name === 'back' || all.length % 2 === 0 || i === all.length >> 1);
-      for (const x of places) dormer(b, style, 'french', x, y + 0.3, 0.02);
-    });
-    if (options.chimney) {
-      for (const side of [-1, 1]) chimney(b, 'paleStone', side * (w / 2 - 0.5), y + 0.7, -d * 0.1, roof.ridge + 0.22, 0.32);
-    }
-    return roof.ridge;
+    if (!options.isPlain) return frenchRoof(b, { w, d, y, options, onWalls, bays });
+    const base = cornice(b, w, d, y, onWalls, 0.42);
+    drainpipes(b, w, d, 0.05, base);
+    const { ridge } = hipRoof(b, style, w, d, base, { pitch: 0.46, over: 0.24 });
+    if (options.chimney) frenchChimney(b, -w * 0.24, base + 0.1, -d * 0.14, ridge + 0.3);
+    return ridge;
   },
   spanish(b, style, { w, d, y, options }) {
     onWalls(b, w, d, (length) => {
@@ -336,7 +303,8 @@ const ROOFS = {
 const SHAPES = {
   steep(b, style, { w, d, y, options }) {
     const roof = gableRoof(b, style, w, d, y, { pitch: 0.95, over: 0.2 });
-    if (options.chimney) chimney(b, style.wall, -w * 0.3, y + 0.4, -d * 0.12, roof.ridge + 0.3);
+    if (options.chimney && style.faction === 'french') frenchChimney(b, -w * 0.3, y + 0.4, -d * 0.12, roof.ridge + 0.3);
+    else if (options.chimney) chimney(b, style.wall, -w * 0.3, y + 0.4, -d * 0.12, roof.ridge + 0.3);
     return roof.ridge;
   },
   /** Toit bas à deux pans d'une église. */
@@ -385,7 +353,8 @@ export function porch(b, style, length, { height = 1.02, depth = 0.6, count = 3 
   b.box('paving', [length + 0.1, 0.12, depth + 0.1], 0, 0.04, depth / 2);
   b.at(0, 0.06, depth, 0, () => arcade(b, style, length, height, count));
   const [low, high, half, out] = [height + 0.08, height + 0.34, length / 2 + 0.14, depth + 0.18];
-  b.sheet(style.roof, [[-half, low, out], [half, low, out], [half, high, 0], [-half, high, 0]]);
+  if (style.faction === 'french') slates(b, [[-half, low, out], [half, low, out]], [[-half, high, 0], [half, high, 0]]);
+  else b.sheet(style.roof, [[-half, low, out], [half, low, out], [half, high, 0], [-half, high, 0]]);
   b.sheet('darkPlanks', [[half, low - 0.05, out], [-half, low - 0.05, out], [-half, high - 0.05, 0], [half, high - 0.05, 0]]);
   for (const side of [-1, 1]) {
     const x = side * (length / 2);
@@ -423,7 +392,7 @@ function openWalls(b, { w, d, from, height }) {
 
 /** Soubassement et murs, sans le toit. */
 export function walls(b, style, plan) {
-  const { w, d, hasDoor = true, isBarn = false, isOpen = false, base } = plan;
+  const { w, d, hasDoor = true, isBarn = false, isOpen = false, base, isPlain } = plan;
   b.box(style.isBoarded ? 'darkPlanks' : style.ground, [w + 0.12, 0.7, d + 0.12], 0, PLINTH - 0.35, 0);
   if (isOpen) {
     openWalls(b, levelsOf(style, plan)[0]);
@@ -431,7 +400,7 @@ export function walls(b, style, plan) {
   }
   for (const floor of levelsOf(style, plan)) {
     FLOORS[style.faction](b, style, {
-      ...floor, hasDoor: hasDoor && !floor.level, door: isBarn ? barnDoorAt : doorAt, base,
+      ...floor, hasDoor: hasDoor && !floor.level, door: isBarn ? barnDoorAt : doorAt, base, isPlain,
     });
   }
 }

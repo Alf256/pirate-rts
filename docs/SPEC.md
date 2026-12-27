@@ -184,7 +184,8 @@ Propres aux Espagnols :
 ### Ports
 
 - Un port ne produit rien seul : ses exploitations et ses ateliers remplissent son stock.
-- Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre. Les chantiers, le chantier naval et le recrutement continuent la nuit.
+- Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre.
+- Au crépuscule, les ouvriers des exploitations rentrent à pied dans la maison de l'exploitation, et ceux des ateliers et des quais dans leur bâtiment. Ils ressortent à l'aurore. Restent dehors les gardes, les recrues, les gens de la taverne et les ouvriers d'un chantier, qui continue la nuit. C'est un décor. Les chantiers, le chantier naval et le recrutement continuent la nuit.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».
@@ -387,7 +388,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Architecture et bâtiments uniques
 
-- Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
+- Chaque camp a ses propres modèles pour tous les bâtiments, chantiers compris, et ses images dans le menu. Français : pierre claire et ardoise bleue, avec des ardoises posées rang par rang, des bossages au rez-de-chaussée, des corniches et des lucarnes à fronton. Espagnols : crépi blanc, tuiles et coupoles. Pirates : bois de récupération, chaume, voiles et vieilles coques. Une même coque attend sur la cale de tous les chantiers navals, l'outillage change.
 - Aucun bâtiment n'a de socle : il est posé au sol, et sa porte s'ouvre de plain-pied sur la route. Les détails des niveaux 2 à 5 se placent sur les côtés, au-dessus ou à l'arrière, jamais devant la porte.
 - Sur une pente, le terrain s'aplatit en douceur sous chaque bâtiment et chaque chantier, sur 3,4 unités, puis rejoint le relief à 6,5 unités. Il reprend sa forme si le bâtiment disparaît. C'est un dessin : les règles gardent la hauteur d'origine.
 - Chaque camp est seul à pouvoir construire certains bâtiments, un de chaque par port, aux mêmes conditions que les autres : deux pour les Français et les Espagnols, un pour les Pirates, qui recrutent à leur taverne. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
@@ -712,7 +713,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un navire abordé garde son type et sa classe. Au-dessus d'un gros navire, tous lisent sa classe.
 - Dans des combats simulés à un contre un, le galion bat plus souvent la frégate, le vaisseau de ligne bat le galion, et la frégate use de loin le vaisseau de ligne, qui ne la rattrape pas. Le baleinier perd contre les trois.
 - Le navire amiral n'a pas de classe : il garde son type et ses règles.
-- Chaque petit navire et chaque classe a son modèle, reconnaissable à sa silhouette : deux voiles en pointe pour l'aviso, deux mâts pour la goélette, trois voiles latines pour le chébec, un grand mât carré et un artimon pour la patache ; coque noire à trois bandes ocre, une par rangée de canons, haute poupe à galeries dorées et voiles d'étai pour le vaisseau de ligne ; des chaloupes, des fourneaux qui fument et un canon à harpon pour le baleinier.
+- Chaque petit navire et chaque classe a son modèle, reconnaissable à sa silhouette : deux voiles en pointe pour l'aviso, deux mâts pour la goélette, trois voiles latines pour le chébec, un grand mât carré et un artimon pour la patache ; coque noire à trois bandes ocre, une par rangée de canons, haute poupe à galeries dorées et voiles d'étai pour le vaisseau de ligne ; des chaloupes, des fourneaux qui fument et un canon à harpon pour le baleinier. Les voiles des pirates sont noires et trouées, avec un crâne sur deux sabres gris clair sur celles du milieu, navires capturés compris.
 - La frégate a des voiles de lin brut très gonflées, deux voiles carrées au bout du beaupré, un foc, une large bande claire le long des canons, un liseré à la couleur du camp et une figure de proue dorée.
 - Un modèle sert à tous les camps : `ShipModels` lui donne au vol la coque, les voiles et le pavillon du sien. Un navire abordé garde donc sa forme et change de couleurs.
 

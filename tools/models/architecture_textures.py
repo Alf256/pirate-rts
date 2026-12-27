@@ -173,7 +173,7 @@ def clay(rng, base):
     return rgb,h,rough,ao
 
 def shingles(rng,base,wooden):
-    rows,cols=(7,9) if wooden else (8,9)
+    rows,cols=(7,9) if wooden else (12,14)
     broad=fnoise(rng,[6,21,49],[.45,.35,.2])-.5
     grain=fnoise(rng,[(90,125),(185,245)],[.62,.38])-.5 if not wooden else field(rng,12,175)-.5
     edge,tint,tone,along,_=courses(rng,rows,cols,.29,.008 if wooden else .004,True)
@@ -243,7 +243,7 @@ def make(name,seed):
     elif name=="greyPlanks": result=wood(rng,[111,105,87],silver=.73)
     elif name=="stone": result=masonry(rng,[138,129,112],6,4)
     elif name=="redRoof": result=clay(rng,[143,74,54])
-    elif name=="blueRoof": result=shingles(rng,[50,84,150],False)
+    elif name=="blueRoof": result=shingles(rng,[54,86,146],False)
     elif name=="orangeRoof": result=clay(rng,[174,104,61])
     elif name=="shingles": result=shingles(rng,[111,96,74],True)
     elif name=="plaster": result=plaster(rng,[219,207,181])

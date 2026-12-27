@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { grid } from './builder.js';
+import { slatedLathe, slatedTiers, slates } from './chateau.js';
 
-/** Toits, cheminées et lucarnes. La pente suit toujours les tuiles. */
+/** Toits, cheminées et lucarnes. La pente suit toujours les tuiles. L'ardoise se pose rang par rang. */
+const SLATE = 'blueRoof';
 
 const caps = (b, tile, from, to, radius = 0.075) => {
   const [start, end] = [from, to].map((point) => new THREE.Vector3(...point));
@@ -32,7 +34,9 @@ export function gableRoof(b, style, w, d, y, { pitch = 0.6, over = 0.26, wall = 
     for (let i = 0; i < 2; i++) {
       const [[z0, y0], [z1, y1]] = [profile[i], profile[i + 1]];
       const at = (x, height, z) => [side * x, height, side * z];
-      b.sheet(style.roof, [at(-half, y1, z1), at(half, y1, z1), at(half, y0, z0), at(-half, y0, z0)]);
+      const [foot, head] = [[at(-half, y1, z1), at(half, y1, z1)], [at(-half, y0, z0), at(half, y0, z0)]];
+      if (style.roof === SLATE) slates(b, foot, head);
+      else b.sheet(style.roof, [...foot, head[1], head[0]]);
       b.sheet('darkPlanks', [at(half, y1 - 0.07, z1), at(-half, y1 - 0.07, z1), at(-half, y0 - 0.07, z0), at(half, y0 - 0.07, z0)]);
       for (const end of [-1, 1]) {
         b.beam(style.trim, [end * half, y0 - 0.05, side * z0], [end * half, y1 - 0.05, side * z1], 0.07, 0.15);
@@ -46,7 +50,8 @@ export function gableRoof(b, style, w, d, y, { pitch = 0.6, over = 0.26, wall = 
     const end = side * (w / 2);
     b.sheet(wall, [[end, y, side * (d / 2)], [end, y, -side * (d / 2)], [end, y + rise, 0]], style.isBoarded);
   }
-  caps(b, style.roof, [-half - 0.02, line(0) + 0.01, 0], [half + 0.02, line(0) + 0.01, 0]);
+  if (style.roof === SLATE) b.cylinder('steel', [0.06, 0.06, half * 2 + 0.06, 7], 0, line(0) + 0.02, 0, 0, 0, Math.PI / 2);
+  else caps(b, style.roof, [-half - 0.02, line(0) + 0.01, 0], [half + 0.02, line(0) + 0.01, 0]);
   return { rise, eave, ridge: line(0), heightAt: line };
 }
 
@@ -54,7 +59,8 @@ export function gableRoof(b, style, w, d, y, { pitch = 0.6, over = 0.26, wall = 
 export function tieredRoof(b, tile, levels, { cap = tile, soffit = 'darkPlanks' } = {}) {
   const corner = ([x, z, y], [i, k]) => [i * x, y, k * z];
   const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
-  for (let level = 0; level + 1 < levels.length; level++) {
+  if (tile === SLATE) slatedTiers(b, levels);
+  else for (let level = 0; level + 1 < levels.length; level++) {
     const [low, high] = [levels[level], levels[level + 1]];
     corners.forEach((from, i) => {
       const to = corners[(i + 1) % 4];
@@ -68,7 +74,8 @@ export function tieredRoof(b, tile, levels, { cap = tile, soffit = 'darkPlanks' 
   const [x, z, y] = levels[0];
   b.box(soffit, [x * 2 - 0.03, 0.07, z * 2 - 0.03], 0, y - 0.04, 0);
   const [ridge, , top] = levels.at(-1);
-  if (ridge > 0.1) caps(b, cap, [-ridge, top + 0.02, 0], [ridge, top + 0.02, 0]);
+  if (ridge > 0.1 && tile === SLATE) b.cylinder('steel', [0.05, 0.05, ridge * 2 + 0.06, 7], 0, top + 0.01, 0, 0, 0, Math.PI / 2);
+  else if (ridge > 0.1) caps(b, cap, [-ridge, top + 0.02, 0], [ridge, top + 0.02, 0]);
 }
 
 /** Toit à quatre pans, faîte dans la longueur, avec un avant-toit adouci. */
@@ -137,23 +144,11 @@ export function hullRoof(b, w, d, y) {
 
 /** Cône d'ardoise d'une tour ronde. */
 export function coneRoof(b, tile, y, radius, height) {
-  const shell = new THREE.LatheGeometry([[1.12, 0], [0.8, 0.24], [0.4, 0.62], [0.02, 1]]
-    .map(([r, h]) => new THREE.Vector2(r * radius, h * height)), 14);
-  b.add(tile, shell, 0, y, 0);
+  const profile = [[1.12, 0], [0.8, 0.24], [0.4, 0.62], [0.02, 1]].map(([r, h]) => [r * radius, h * height]);
+  if (tile === SLATE) b.at(0, y, 0, 0, () => slatedLathe(b, profile));
+  else b.add(tile, new THREE.LatheGeometry(profile.map((point) => new THREE.Vector2(...point)), 14), 0, y, 0);
   b.cylinder('darkPlanks', [radius * 1.08, radius * 1.02, 0.07, 14], 0, y - 0.03, 0);
   b.cylinder('gold', [0.03, 0.07, 0.4, 6], 0, y + height + 0.12, 0);
-}
-
-/** Comble à la française : brisis raide, terrasson presque plat. */
-export function mansardRoof(b, style, w, d, y, height = 0.92) {
-  const inner = [w / 2 - 0.2, d / 2 - 0.2];
-  tieredRoof(b, style.roof, [
-    [w / 2 + 0.2, d / 2 + 0.2, y],
-    [w / 2 + 0.02, d / 2 + 0.02, y + 0.22],
-    [...inner, y + height],
-    [Math.max(0, inner[0] - inner[1]), 0, y + height + d * 0.17],
-  ], { cap: style.ridge, soffit: 'paleStone' });
-  return { ridge: y + height + d * 0.17 };
 }
 
 /** Lucarne tournée vers +Z, dont le mur est au point donné. */
@@ -166,8 +161,14 @@ export function dormer(b, style, faction, x, y, z, turn = 0) {
     b.box(style.frame, [w, 0.05, 0.09], x, y + 0.04, z + 0.02);
     const [top, half, front, back] = [y + h + 0.24, w / 2 + 0.09, z + 0.1, z - depth];
     b.sheet(style.wall, [[x - w / 2, y + h, z], [x + w / 2, y + h, z], [x, y + h + 0.2, z]]);
-    b.sheet(style.roof, [[x + half, y + h - 0.04, front], [x + half, y + h - 0.04, back], [x, top, back], [x, top, front]]);
-    b.sheet(style.roof, [[x - half, y + h - 0.04, back], [x - half, y + h - 0.04, front], [x, top, front], [x, top, back]]);
+    const eave = y + h - 0.04;
+    for (const [foot, head] of [
+      [[[x + half, eave, front], [x + half, eave, back]], [[x, top, front], [x, top, back]]],
+      [[[x - half, eave, back], [x - half, eave, front]], [[x, top, back], [x, top, front]]],
+    ]) {
+      if (style.roof === SLATE) slates(b, foot, head);
+      else b.sheet(style.roof, [...foot, head[1], head[0]]);
+    }
     for (const side of [-1, 1]) {
       b.beam(style.trim, [x, top - 0.03, front], [x + side * half, y + h - 0.07, front], 0.04, 0.07);
     }
@@ -188,17 +189,15 @@ export function chimney(b, tile, x, y, z, top, width = 0.36) {
 /** Coupole sur son tambour, avec un épi doré. */
 export function dome(b, tile, x, y, z, radius) {
   const profile = [[1.12, 0], [1, 0.12], [0.93, 0.42], [0.72, 0.72], [0.4, 0.94], [0.1, 1.04]];
-  const shell = new THREE.LatheGeometry(
-    profile.map(([r, h]) => new THREE.Vector2(r * radius, h * radius)), 12,
-  );
-  b.add(tile, shell, x, y, z);
+  if (tile === SLATE) b.at(x, y, z, 0, () => slatedLathe(b, profile.map(([r, h]) => [r * radius, h * radius]), 12));
+  else b.add(tile, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * radius, h * radius)), 12), x, y, z);
   for (let i = 0; i < 6; i++) {
     const angle = (i / 6) * Math.PI * 2;
     for (let k = 1; k + 1 < profile.length; k++) {
       const [from, to] = [profile[k], profile[k + 1]].map(([r, h]) => [
         x + Math.cos(angle) * r * radius * 1.01, y + h * radius + 0.01, z + Math.sin(angle) * r * radius * 1.01,
       ]);
-      b.beam(tile, from, to, 0.05, 0.05);
+      b.beam(tile === SLATE ? 'steel' : tile, from, to, 0.05, 0.05);
     }
   }
   b.cylinder('gold', [0.07, 0.1, 0.12, 7], x, y + radius * 1.06, z);

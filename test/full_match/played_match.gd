@@ -8,7 +8,8 @@ const FRENCH_ID: int = 1
 const PIRATE_ID: int = 3
 const DECISION_STEPS: int = 20
 ## Au-delà, la partie est considérée comme bloquée.
-const TIME_LIMIT: float = 3.0 * 3600.0
+## Une partie dure de 2 h à 2 h 45, au hasard des combats ; la CI en joue une heure en 95 secondes.
+const TIME_LIMIT: float = 4.0 * 3600.0
 
 var _balance: Balance
 var _simulation: Simulation
