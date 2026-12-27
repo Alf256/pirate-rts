@@ -1,11 +1,12 @@
 class_name ShipGuns
 extends Node3D
-## Canons équipés d'un navire, posés sur les repères de son modèle : ceux du pont, puis ceux
-## des sabords, du milieu vers les bouts. Chaque flanc montre les canons qu'il tire. Se pose
+## Canons équipés d'un navire, posés sur les repères de son modèle : ceux des sabords, puis
+## ceux du pont, du milieu vers les bouts. Chaque flanc montre les canons qu'il tire. Se pose
 ## sur le modèle et se balance avec lui.
 
 const DECK_SCENE: PackedScene = preload("res://assets/models/ship_cannon.glb")
 const PORT_SCENE: PackedScene = preload("res://assets/models/ship_barrel.glb")
+const LID_SCENE: PackedScene = preload("res://assets/models/ship_lid.glb")
 const WISP: PackedScene = preload("res://game/combat/gun_wisp.tscn")
 ## Un canon à longue portée a un tube plus long.
 const LONG_STRETCH: float = 1.35
@@ -41,6 +42,8 @@ var _starboard: Array[Mount] = []
 var _broadside: Dictionary[int, int] = {}
 var _deck: MultiMesh
 var _ports: MultiMesh
+## Le mantelet de chaque sabord armé, ouvert.
+var _lids: MultiMesh
 var _deck_muzzle: Vector3
 var _port_muzzle: Vector3
 
@@ -58,11 +61,12 @@ static func create(model: Node3D) -> ShipGuns:
 	for side: Array[Mount] in [guns._larboard, guns._starboard]:
 		side.sort_custom(func(one: Mount, other: Mount) -> bool:
 			if one.is_deck != other.is_deck:
-				return one.is_deck
+				return other.is_deck
 			return absf(one.place.origin.x) < absf(other.place.origin.x)
 		)
 	guns._deck = guns._add_drawing(DECK_SCENE)
 	guns._ports = guns._add_drawing(PORT_SCENE)
+	guns._lids = guns._add_drawing(LID_SCENE)
 	guns._deck_muzzle = _muzzle_of(DECK_SCENE)
 	guns._port_muzzle = _muzzle_of(PORT_SCENE)
 	guns.set_process(false)
@@ -88,9 +92,12 @@ func show_guns(broadside: Dictionary[int, int]) -> void:
 			mount.index = ranks[int(mount.is_deck)]
 			ranks[int(mount.is_deck)] += 1
 	_ports.instance_count = ranks[0]
+	_lids.instance_count = ranks[0]
 	_deck.instance_count = ranks[1]
 	for mount: Mount in _shown(true) + _shown(false):
 		_draw(mount)
+		if not mount.is_deck:
+			_lids.set_instance_transform(mount.index, mount.place)
 
 
 ## Bouches, dans la scène, des canons de ce flanc qui tirent. Les plus longs portent le plus

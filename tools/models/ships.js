@@ -47,7 +47,7 @@ function probe(hull, [x, y, z], direction) {
   throw new Error(`Rien à toucher depuis ${x}, ${y}, ${z}`);
 }
 
-/** Sabords ouverts et leurs mantelets relevés. Le jeu pose un canon sur les repères des canons embarqués. */
+/** Sabords vides. Sur leurs repères, le jeu pose les canons embarqués et leurs mantelets relevés. */
 function addGuns(b, hull, { guns }, size) {
   for (const side of [-1, 1]) {
     for (const [x, y] of guns) {
@@ -57,7 +57,6 @@ function addGuns(b, hull, { guns }, size) {
         const m = size;
         b.box('darkPlanks', [0.84 * m, 0.8 * m, 0.14], 0, 0, 0);
         b.box('shadow', [0.62 * m, 0.58 * m, 0.16], 0, 0, 0.01);
-        b.box('wine', [0.62 * m, 0.5 * m, 0.08], 0, 0.6 * m, 0.24 * m, -1.05);
         b.mark('gunport', 0, -0.03, 0, -Math.PI / 2);
       });
     }
