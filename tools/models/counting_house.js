@@ -145,8 +145,10 @@ function cargo(b) {
 }
 
 export function countingHouse(b, style, { x, z, plan: { w, d } }) {
+  // Les fenêtres françaises ressortent du mur : le guichet laisse la place du marchand.
+  const gap = style.faction === 'french' ? 0.06 : 0;
   b.at(x, GROUND, z, TOWARDS_SEA, () => {
-    b.at(0.18, 0.02, d / 2, 0, () => counter(b, style, 1.7));
+    b.at(0.18, 0.02, d / 2 + gap, 0, () => counter(b, style, 1.7));
     // Chez les Espagnols, il pend au balcon.
     if (style.faction === 'spanish') b.at(0, 0, d / 2 + 0.5, 0, () => crest(b, style, 1.62));
     else b.at(0.18, 0, d / 2 + 0.03, 0, () => crest(b, style, 1.86));
@@ -159,7 +161,7 @@ export function countingHouse(b, style, { x, z, plan: { w, d } }) {
   cargo(b);
   sacks(b, 0.35, Y, -1.62, 0.5);
   shrub(b, -2.3, GROUND, 1.72, 0.45, 6, true);
-  b.mark('stand_merchant', x + d / 2 + 0.185, Y, z - 0.4);
+  b.mark('stand_merchant', x + d / 2 + 0.185 + gap * 1.2, Y, z - (gap ? 0.465 : 0.4));
   worker(b, 'clerk', 1.75, -0.25, -TOWARDS_SEA);
   b.route('docker', [[1.05, Y, -0.45], [1.25, Y, 0.35], [1.15, Y, 1]]);
   b.route('cooper', [[0.5, Y, -0.75], [0.5, Y, 0.5]]);
