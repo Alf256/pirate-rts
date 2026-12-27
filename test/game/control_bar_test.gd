@@ -93,19 +93,27 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	assert_int(_shown_cards(panel).size()).is_equal(2)
 
 
-## Près d'un chantier naval : une ligne pour les canons, une pour les munitions.
-func test_the_yard_only_adds_two_lines_to_the_bar() -> void:
+## Les lignes des canons et des munitions tiennent dans l'onglet : la barre ne grandit pas.
+func test_the_bar_keeps_its_size_near_a_yard() -> void:
 	var port: Port = _state.ports[_port_id]
 	port.add_building(Building.SHIPYARD, PORT_PLACE + Vector2(0, -12))
 	port.armory = {GunType.HEAVY_CANNON: 5, GunType.GREAT_CULVERIN: 5}
 	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
 	_show()
 	_bar.set_selected(_ships.slice(0, 1))
-	await await_idle_frame()
-	await await_idle_frame()
-	assert_bool((_bar.get_node("%ShipPanel").get_node("%GunRack") as Control).visible).is_true()
-	assert_float(_panel().size.x).is_less_equal(560.0)
-	assert_float(_panel().size.y).is_less_equal(174.0)
+	for tab: ShipPanel.Tab in ShipPanel.Tab.values():
+		_bar.get_node("%ShipPanel").show_tab(tab)
+		await await_idle_frame()
+		await await_idle_frame()
+		assert_bool((_bar.get_node("%ShipPanel/%GunRack") as Control).is_visible_in_tree()).is_equal(
+			tab == ShipPanel.Tab.ARMS
+		)
+		assert_float(_panel().size.x).override_failure_message(
+			"%d : %s" % [tab, _panel().size]
+		).is_less_equal(560.0)
+		assert_float(_panel().size.y).override_failure_message(
+			"%d : %s" % [tab, _panel().size]
+		).is_less_equal(126.0)
 
 
 func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
