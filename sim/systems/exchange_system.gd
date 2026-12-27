@@ -35,13 +35,10 @@ static func is_docked(balance: Balance, ship: Ship, port: Port) -> bool:
 
 
 ## Raison pour laquelle ce navire ne peut pas emporter cette ressource, ou vide.
-## `ports` : ceux de son joueur.
-static func take_refusal(
-	balance: Balance, ship: Ship, port: Port, ports: Array[Port], goods: int
-) -> String:
+static func take_refusal(balance: Balance, ship: Ship, port: Port, goods: int) -> String:
 	if port.stock_of(goods) == 0:
 		return "Ce port n'en a pas en stock"
-	if Sawmill.is_breaking_reserve(balance, ports, {goods: 1}):
+	if Sawmill.is_breaking_reserve(balance, port, {goods: 1}):
 		return Sawmill.kept_text(balance)
 	if ship.room_for(balance, goods) == 0:
 		return "La cale est pleine"
@@ -97,7 +94,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if order.type == TAKE:
 		if order.goods not in Goods.ALL:
 			return "Ressource inconnue"
-		return take_refusal(state.balance, ship, port, state.ports_of(player_id), order.goods)
+		return take_refusal(state.balance, ship, port, order.goods)
 	return _drop_rejection(state, ship, port, order.goods)
 
 
@@ -157,8 +154,7 @@ func _drop_rejection(state: Match, ship: Ship, port: Port, goods: int) -> String
 
 
 func _take(state: Match, ship: Ship, port: Port, goods: int, is_all: bool) -> void:
-	var ports: Array[Port] = state.ports_of(port.owner_id)
-	while take_refusal(state.balance, ship, port, ports, goods).is_empty():
+	while take_refusal(state.balance, ship, port, goods).is_empty():
 		port.take_goods(goods)
 		ship.hold.append(goods)
 		if not is_all:

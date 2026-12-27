@@ -41,12 +41,16 @@ func test_only_an_arsenal_changes_a_module() -> void:
 
 
 func test_an_arsenal_out_of_reach_does_not_count() -> void:
-	_simulation._state.add_port(FRENCH_ID, Vector2(300, 0))
+	var near: Port = _simulation._state.add_port(FRENCH_ID, Vector2(300, 0))
 	_give_arsenal(_port, 3)
 	_ship.position = Vector2(300, 0)
 	assert_str(_install(ShipModule.REINFORCED_SAILS)).contains("arsenal royal")
+	# Le port où mouille le navire paie seul, au prix plein.
+	assert_str(_install(ShipModule.DOUBLED_HULL)).contains("Il manque")
+	near.stockpile = _balance.module_cost[ShipModule.DOUBLED_HULL].duplicate()
 	assert_str(_install(ShipModule.DOUBLED_HULL)).is_empty()
-	assert_int(_spent()).is_equal(Cost.units(_balance.module_cost[ShipModule.DOUBLED_HULL]))
+	assert_int(near.stock_of(Goods.WOOD)).is_equal(0)
+	assert_int(_spent()).is_equal(0)
 
 
 func test_each_level_lowers_the_price_but_never_to_nothing() -> void:
