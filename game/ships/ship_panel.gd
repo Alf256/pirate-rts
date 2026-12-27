@@ -16,7 +16,7 @@ const CUT_ICON: Texture2D = preload("res://assets/hud/whale_oil.svg")
 const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
 ## Écart compris.
 const CARD_WIDTH: float = 104.0
-## Un choix attend dans cet onglet.
+## Un choix peut se faire tout de suite dans cet onglet.
 const WAITING_COLOR: Color = Color(1.0, 0.85, 0.4)
 
 var _balance := Balance.new()
@@ -134,9 +134,7 @@ func _show_stats(ship: Ship) -> void:
 	if _upgrade_choice.visible:
 		_module_choice.hide()
 	_modules.text = _describe_modules(ship)
-	var is_waiting: bool = (
-		_upgrade_choice.visible or _module_choice.visible or _class_choice.visible
-	)
+	var is_waiting: bool = [_upgrade_choice, _module_choice, _class_choice].any(_can_choose)
 	(_tabs[Tab.STATS] as Button).modulate = WAITING_COLOR if is_waiting else Color.WHITE
 	var lines: PackedStringArray = _describe_state(ship)
 	_whaleboats.visible = ship.ship_class == ShipClass.WHALER and not ship.is_raft
@@ -147,6 +145,13 @@ func _show_stats(ship: Ship) -> void:
 		lines.append_array(_describe_boats(ship))
 	_state.text = "  ·  ".join(lines)
 	_state.visible = not lines.is_empty()
+
+
+## Vrai si un de ces boutons peut servir tout de suite.
+func _can_choose(choice: Control) -> bool:
+	return choice.visible and choice.get_children().any(
+		func(button: ActionButton) -> bool: return button.visible and not button.disabled
+	)
 
 
 ## Ce qui change un moment ce que vaut le navire.
@@ -170,10 +175,9 @@ func _describe_state(ship: Ship) -> PackedStringArray:
 func _describe_traits(ship: Ship) -> String:
 	if ship.is_raft:
 		return "Intouchable, sans canons ni cale"
-	var holds: int = _balance.holds_of(ship)
-	return "Vitesse %d  ·  %d place%s de cale  ·  %d canons au plus" % [
+	return "Vitesse %d  ·  Cale %d  ·  Canons %d/%d" % [
 		roundi(_balance.ship_speed * _balance.factor_of(ship, &"speed")),
-		holds, "s" if holds > 1 else "", _balance.gun_limit_of(ship),
+		_balance.holds_of(ship), ship.gun_count(), _balance.gun_limit_of(ship),
 	]
 
 
