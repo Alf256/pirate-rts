@@ -690,8 +690,10 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Le joueur déclenche la capacité de ses navires sélectionnés. L'attente court dès le déclenchement. Tous ceux qui voient le navire voient que sa capacité est active ; seul son propriétaire sait quand elle finit et quand elle revient.
 - Un navire capturé garde son type : le pirate gagne un galion lent et solide, ou une frégate, à ses couleurs. Il aborde alors avec le temps de contact de ce type, 5 secondes.
 - Dans des combats simulés à un contre un, la frégate bat souvent le brigantin, le brigantin bat plus souvent le galion et le galion bat plus souvent la frégate, sans qu'aucun ne gagne à chaque fois.
-- Un navire mesure 8,4 unités de long. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
-- Deux navires ne se traversent pas. Leurs coques se repoussent et glissent l'une contre l'autre, sans dégâts. Un groupe se range avec 18 unités entre deux navires.
+- Un navire amiral mesure 9,4 unités de long et 3 de large, voiles et beaupré compris. Les autres suivent la taille de leur modèle : 64 % pour un petit navire, 88 % pour un baleinier, 95 % pour une frégate, 108 % pour un galion, 125 % pour un vaisseau de ligne. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
+- **Évitement** : un navire en route change un peu de cap avant d'en toucher un autre, puis reprend sa route. Il prévoit 6 secondes à l'avance et contourne aussi les navires à l'arrêt. Face à face, chacun s'écarte sur tribord ; quand deux routes se coupent, celui qui voit l'autre à tribord passe derrière.
+- Il ne s'écarte jamais vers une côte, ni de sa cible, ni de celui qui le poursuit. Il ignore un navire que son joueur ne voit pas : son détour ne peut pas le trahir.
+- Deux navires ne se traversent pas. Si leurs coques se touchent quand même, elles se repoussent et glissent l'une contre l'autre, sans dégâts. Un groupe se range avec 18 unités entre deux navires.
 - Ordres de RTS : clic pour se déplacer ou attaquer.
 - Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble.
 - Un clic droit s'adresse à tout le groupe. À terre, les soldats marchent et les navires restent où ils sont, sauf ceux qui ont des soldats à débarquer. En mer, seuls les navires partent. Sur un navire du joueur, l'unité la plus proche embarque et les autres restent à terre.

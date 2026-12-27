@@ -16,17 +16,23 @@ func tick(state: Match, delta: float) -> void:
 
 ## Vrai si les coques de ces deux navires se touchent.
 static func are_touching(balance: Balance, ship: Ship, other: Ship) -> bool:
-	return _gap(balance, ship, other).length() < balance.ship_beam
+	return _gap(balance, ship, other).length() < contact_of(balance, ship, other)
+
+
+## Écart entre deux quilles quand les coques se touchent.
+static func contact_of(balance: Balance, ship: Ship, other: Ship) -> float:
+	return (balance.beam_of(ship) + balance.beam_of(other)) / 2.0
 
 
 func _part(state: Match, ship: Ship, other: Ship, delta: float) -> void:
 	var balance: Balance = state.balance
 	if ship.launching != null or other.launching != null:
 		return
-	if ship.position.distance_to(other.position) >= balance.ship_length:
+	var reach: float = (balance.length_of(ship) + balance.length_of(other)) / 2.0
+	if ship.position.distance_to(other.position) >= reach:
 		return
 	var gap: Vector2 = _gap(balance, ship, other)
-	var overlap: float = balance.ship_beam - gap.length()
+	var overlap: float = contact_of(balance, ship, other) - gap.length()
 	if overlap <= 0.0:
 		return
 	var ship_slip: Vector2 = _side_away_from(ship, other.position)
@@ -55,11 +61,14 @@ func _side_away_from(ship: Ship, point: Vector2) -> Vector2:
 
 ## Du navire vers l'autre, entre les points les plus proches de leurs quilles.
 static func _gap(balance: Balance, ship: Ship, other: Ship) -> Vector2:
-	var reach: float = (balance.ship_length - balance.ship_beam) / 2.0
-	var keel: Vector2 = ship.forward() * reach
-	var other_keel: Vector2 = other.forward() * reach
+	var keel: Vector2 = _half_keel(balance, ship)
+	var other_keel: Vector2 = _half_keel(balance, other)
 	var closest: PackedVector2Array = Geometry2D.get_closest_points_between_segments(
 		ship.position - keel, ship.position + keel,
 		other.position - other_keel, other.position + other_keel
 	)
 	return closest[1] - closest[0]
+
+
+static func _half_keel(balance: Balance, ship: Ship) -> Vector2:
+	return ship.forward() * (balance.length_of(ship) - balance.beam_of(ship)) / 2.0
