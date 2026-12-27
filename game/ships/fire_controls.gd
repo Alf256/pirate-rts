@@ -5,6 +5,8 @@ extends HBoxContainer
 
 signal order_given(order: Order)
 
+## La barre est étroite : le nom entier se lit dans l'infobulle.
+const CAPTIONS: Array[String] = ["À volonté", "Sur ordre", "Cessez"]
 const HINTS: Array[String] = [
 	"Les canons tirent seuls sur tout navire hostile ou neutre à portée.",
 	"Les canons ne tirent que lorsque vous appuyez sur « Feu ! », ou sur F.",
@@ -21,8 +23,8 @@ var _selected: Array[int] = []
 func _ready() -> void:
 	for stance: int in FireStance.ALL:
 		var button: Button = _stances[stance]
-		button.text = FireStance.NAMES[stance]
-		button.tooltip_text = HINTS[stance]
+		button.text = CAPTIONS[stance]
+		button.tooltip_text = "%s\n%s" % [FireStance.NAMES[stance], HINTS[stance]]
 		button.pressed.connect(func() -> void:
 			order_given.emit(FireStanceSystem.set_order(_ids(_ships()), stance))
 			_refresh()

@@ -33,6 +33,22 @@ static func taken_trees(state: Match) -> Dictionary[int, bool]:
 	return taken
 
 
+## Arbres que chaque scierie abat en ce moment, par sa place. Ceux d'un autre joueur ne se
+## savent que s'ils sont en vue.
+static func seen_by(state: Match, player_id: int) -> Dictionary[Vector2, PackedInt32Array]:
+	var seen: Dictionary[Vector2, PackedInt32Array] = {}
+	for cart: FarmCart in state.farm_carts.values():
+		var trees: PackedInt32Array = []
+		for tree: int in cart.trees:
+			if cart.owner_id == player_id or FogOfWar.sees(
+				state, player_id, state.map.forest().position_of(tree)
+			):
+				trees.append(tree)
+		if not trees.is_empty():
+			seen[cart.place] = trees
+	return seen
+
+
 static func _announce(state: Match, trees: PackedInt32Array, audience: Array[int]) -> void:
 	if not trees.is_empty():
 		state.emit_event(MatchEvent.create(FELLED, {TREES: trees}), audience)

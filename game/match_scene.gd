@@ -24,6 +24,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _roads: RoadDisplay = $RoadDisplay
 @onready var _worksites: WorksiteDisplay = $WorksiteDisplay
+@onready var _woodcutters: WoodcutterDisplay = $WoodcutterDisplay
 @onready var _soldiers: SoldiersDisplay = $SoldiersDisplay
 @onready var _barrels: BarrelDisplay = $BarrelDisplay
 @onready var _soldiers_selection: SoldiersSelection = $SoldiersSelection
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_sea.show_shore(_map_display.shore)
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_worksites.setup(_map, _map_display.ground_height)
+	_woodcutters.setup(_map, _map_display.ground_height, _fog.is_in_sight)
 	_roads.setup(_map_display.surface_height)
 	_soldiers.setup(_map_display.ground_height)
 	_soldiers_hover.setup(_soldiers)
@@ -179,6 +181,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_whaleboats.show_view(view)
 	_roads.show_view(view)
 	_worksites.show_view(view)
+	_woodcutters.show_view(view)
 	_soldiers.show_view(view)
 	_soldiers_hover.show_view(view)
 	_barrels.show_view(view)

@@ -15,4 +15,5 @@ func show_ship(ship: Ship, balance: Balance) -> void:
 	_hull.value = ship.rebuild_progress if ship.is_raft else ship.hull / balance.max_hull_of(ship)
 	if ship.is_flagship:
 		tooltip_text += ", navire amiral" + (" en radeau" if ship.is_raft else "")
+	_cargo.visible = ship.has_cargo
 	_cargo.texture = GoodsIcon.TEXTURES[ship.cargo] if ship.has_cargo else null

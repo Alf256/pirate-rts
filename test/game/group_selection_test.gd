@@ -69,7 +69,7 @@ func test_a_rectangle_takes_ships_and_soldiers_but_leaves_enemies() -> void:
 	assert_bool(_is_shown("%ShipPanel")).is_true()
 	assert_str(_text("%SoldiersPanel/%SoldiersName")).contains("2 unités")
 	assert_str(_text("%SoldiersPanel/%SoldiersState")).contains("12/12")
-	assert_bool(_is_shown("%SoldiersPanel/%SoldiersHelp")).is_false()
+	assert_bool(_is_shown("%SoldiersPanel/%SoldiersHelp")).is_true()
 	await await_millis(60)
 	assert_int(_visible_rings("SoldiersSelection")).is_equal(2)
 
