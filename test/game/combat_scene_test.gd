@@ -126,3 +126,19 @@ func _ship_after_click(faction: int, enemy_faction: int, ctrl: bool) -> Ship:
 	var ship: Ship = views.back().ships[1]
 	root.free()
 	return ship
+
+
+func test_a_ball_on_a_whale_raises_water_not_splinters() -> void:
+	var display: CombatDisplay = auto_free(CombatDisplay.new())
+	add_child(display)
+	var hits := PackedByteArray([1, 0])
+	for target_id: int in [2, -5]:
+		display.show_event(MatchEvent.create(BroadsideSystem.LANDED, {
+			"target_id": target_id, "position": Vector2(0, 20), "from": Vector2.ZERO,
+			"places": PackedVector2Array([Vector2(0, 20), Vector2(4, 28)]), "hits": hits,
+		}))
+	var ship_balls: Array = (display.get_child(0) as BroadsideEffect)._balls
+	var whale_balls: Array = (display.get_child(1) as BroadsideEffect)._balls
+	assert_bool(ship_balls[0].is_hit).is_true()
+	assert_bool(whale_balls[0].is_hit).is_false()
+	assert_int(hits[0]).is_equal(1)

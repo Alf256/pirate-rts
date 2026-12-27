@@ -94,6 +94,31 @@ func test_the_boarding_chance_shows_before_the_order() -> void:
 	assert_str(_chance()).is_equal("25 % d'aborder")
 
 
+## Un pirate peut aborder un navire, jamais une baleine : seule la chance de toucher se lit.
+func test_the_chance_shows_above_a_whale() -> void:
+	_simulation._state.players[1].faction = Faction.PIRATE
+	_place_enemy(Vector2(-400, 0))
+	var whale := Whale.new()
+	whale.id = -1001
+	whale.position = Vector2(0, 15)
+	whale.home = whale.position
+	whale.phase_left = 1000.0
+	_simulation._state.whales[whale.id] = whale
+	await _wait(0.0)
+	_point_at(whale.position)
+	await await_idle_frame()
+	assert_str(_chance()).is_equal("17 % de toucher")
+	_point_at(Vector2(-60, -40))
+	await await_idle_frame()
+	assert_bool((_preview.get_node("Sign") as Node3D).visible).is_false()
+	assert_str(_simulation.submit(1, AttackSystem.attack_order([1], whale.id))).is_empty()
+	await _wait(0.0)
+	assert_str(_chance()).is_equal("17 % de toucher")
+	whale.is_under = true
+	await _wait(0.0)
+	assert_bool((_preview.get_node("Sign") as Node3D).visible).is_false()
+
+
 func test_a_ship_without_guns_shows_no_circle() -> void:
 	await _wait(0.0)
 	assert_object(_preview._ranges[1]).is_instanceof(RangeRing)
