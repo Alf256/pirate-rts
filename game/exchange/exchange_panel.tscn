@@ -22,7 +22,7 @@ theme_override_constants/separation = 8
 [node name="Header" type="HBoxContainer" parent="Rows"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Rows/Header"]
+[node name="ExchangeTitle" type="Label" parent="Rows/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
