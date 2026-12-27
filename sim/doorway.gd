@@ -12,6 +12,9 @@ const QUAY: float = 0.6
 ## Place de la porte dans le rempart d'un port, à droite de son milieu pour qui regarde la
 ## mer : `GATE` dans tools/models/ports.js, à la taille du jeu.
 const PORT_GATE: float = -1.75 * PortWing.METRE
+## Du milieu d'un Fort à celui de ses bastions, qui dépassent de ses murs.
+const BASTION: float = 6.0
+const BASTION_RADIUS: float = 1.7
 ## Du milieu d'une exploitation à son entrée.
 const FARM_WALL: float = 6.0
 
@@ -77,7 +80,13 @@ static func walls_of(
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:
 		return wing.walls()
-	return [Vector3(place.x, place.y, wall_of(building, balance))]
+	var walls: PackedVector3Array = [Vector3(place.x, place.y, wall_of(building, balance))]
+	if building == Building.FORT:
+		var front: float = heading_of(map, building, place) + PI / 4.0
+		for corner: int in 4:
+			var bastion: Vector2 = place + Vector2.from_angle(front + corner * PI / 2.0) * BASTION
+			walls.append(Vector3(bastion.x, bastion.y, BASTION_RADIUS))
+	return walls
 
 
 ## Du milieu d'un bâtiment à son mur. Le Fort remplit sa place.

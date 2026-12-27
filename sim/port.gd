@@ -214,7 +214,7 @@ func radius_at(balance: Balance, place: Vector2) -> float:
 	return balance.radius_of(buildings[index] if index >= 0 else Building.NONE)
 
 
-## D'où partent ses boulets : du Fort, dès qu'il en a un.
+## D'où partent ses boulets : des murs du Fort, dès qu'il en a un.
 func battery() -> Vector2:
 	var fort: int = buildings.find(Building.FORT)
 	return building_places[fort] if fort >= 0 else position

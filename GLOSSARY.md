@@ -41,7 +41,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Déserteurs | `DesertersSystem`, `Soldiers.faction` | Unité spéciale européenne qui rejoint un pirate et garde sa tenue |
 | Baril de poudre | `PowderBarrel` | Posé par des artificiers contre un bâtiment ; il explose, ou un défenseur l'éteint (`snuffed`) |
 | Caserne | `Barracks` | Bâtiment où un camp recrute, arme et complète ses soldats : le Fort (`FORT`) pour les Français et les Espagnols, la taverne (`TAVERN`) pour les pirates. Le joueur lit « lieu de recrutement » |
-| Fort | `FORT` | Extension du port, pour tous les camps : des canons (`fort_cannons`) et, sauf chez les pirates, la caserne |
+| Fort | `FORT` | Le port transformé, pour tous les camps : des murs, des canons (`fort_cannons`) et, sauf chez les pirates, la caserne |
 | Arme | `SoldiersWeapon`, `WeaponSystem` | Ce que porte une unité de soldats, deux au choix par camp : mousquet ou grenades, arquebuse ou épée, long fusil ou sabre. Elle en change (`equip`) gratuitement près d'une caserne |
 | Embarquer, débarquer | `embark`, `land` | Passage de soldats d'une plage à un navire (`ship_id`), et retour (`landing_beach`) |
 | Combat terrestre | `LandCombatSystem` | Tirs des soldats sur des soldats, des charrettes, un bâtiment ou un navire près du rivage |
@@ -56,9 +56,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chemins à terre | `LandNavigation` | Dit où des soldats peuvent marcher et par quel chemin |
 | Abattage | `Woodcutting` | Coupe des arbres par une scierie, qui en tire du bois, ou à la place d'un chantier |
 | Place d'un bâtiment | `BuildingGround` | Lieu choisi par le joueur près d'un port ; ses arbres tombent au début du chantier |
-| Extension du port | `PortExtension` | Bâtiment qui agrandit le port au lieu de se poser en ville : entrepôt et chantier naval le long du rivage, Fort derrière le port |
+| Extension du port | `PortExtension` | Bâtiment qui agrandit le port au lieu de se poser en ville : entrepôt et chantier naval le long du rivage, Fort autour du port |
 | Aile du port | `PortWing`, `WingModel` | Ce qu'une extension ajoute au port : un quai (`quay`) et un deuxième rang vers les terres (`yard`), faits de tronçons |
-| Plan du port | `PortPlan`, `SeaMap.port_plan` | Place de chaque aile et du Fort, propre à chaque port et déduite de la carte |
+| Plan du port | `PortPlan`, `SeaMap.port_plan` | Place de chaque aile et des murs du Fort, propre à chaque port et déduite de la carte |
 | Rivage | `Waterfront` | Ligne douce qui suit la côte des deux côtés d'un port ; ses ailes la longent |
 | Cale du port | `Slipway` | Là où un port construit son navire : sur la rampe du chantier naval (`slipways.js`, `launchways.js`), sinon à côté du port |
 | Mise à l'eau | `Launching`, `LaunchSystem` | Trajet d'un navire neuf, de sa cale à la mer. Intouchable et sans ordres jusqu'au bout |
@@ -190,7 +190,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
 | Angle de la vue | `MatchCamera.yaw` | Angle dont le joueur a tourné la caméra, 0 au nord. Les shaders le lisent dans `view_turn` |
 | Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, exploitations, agrandissement, stock, charrettes, travaux et raffinage |
-| Menu d'un bâtiment | `BuildingMenu` | Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier : niveau, effet, travaux, amélioration, réparation, arrêt d'un atelier (`BuildingActions` : ses boutons). Le Fort et la taverne ont `BarracksMenu` |
+| Menu d'un bâtiment | `BuildingMenu` | Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier : niveau, effet, travaux, amélioration, réparation, arrêt d'un atelier (`BuildingActions` : ses boutons). La taverne a `BarracksMenu`, le Fort est dans celui du port (`PortActions`) ; `BarracksActions` : leurs boutons communs |
 | Groupe du menu | `PortActions.Group` | Bâtir, agrandir ou exploiter : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires ou des soldats sont sélectionnés, leur état et leurs actions |
 | Action | `BarAction` | Bouton d'un menu en cercle qui donne un ordre (`ActionRing` : le cercle de boutons) |
