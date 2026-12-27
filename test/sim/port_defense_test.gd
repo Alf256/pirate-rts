@@ -10,6 +10,7 @@ var _balance: Balance
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
+	_balance.port_gun_level = 1  # Un port neuf a déjà son canon.
 
 
 func test_port_fires_in_every_direction() -> void:
@@ -20,6 +21,44 @@ func test_port_fires_in_every_direction() -> void:
 		assert_float(_hull(simulation, PIRATE_ID)).is_equal(
 			_balance.max_hull - _balance.port_cannon_damage
 		)
+
+
+## Règle d'Alf : jamais de boulet sans canon visible.
+func test_a_port_without_cannon_does_not_fire() -> void:
+	_balance.port_gun_level = 3
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
+		var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(45, 0))
+		var port: Port = simulation._state.ports_of(FRENCH_ID)[0]
+		port.level = level
+		simulation.advance(Simulation.STEP)
+		assert_bool(_hull(simulation, PIRATE_ID) < _balance.max_hull).is_equal(level >= 3)
+
+
+## Un boulet par canon : la petite tour, le Fort et la Tour tirent chacun de chez eux.
+func test_each_cannon_fires_its_own_ball() -> void:
+	_balance.port_gun_level = 3
+	_balance.port_cannon_damage_per_level = 0.0
+	var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(45, 0))
+	var port: Port = simulation._state.ports_of(FRENCH_ID)[0]
+	port.level = 3
+	port.add_building(Building.FORT, Vector2(-9, 0))
+	port.add_building(Building.TOWER, Vector2(0, 25))
+	port.building_levels = [2, 3]
+	simulation.advance(Simulation.STEP)
+	var shots: Array[String] = []
+	for event: MatchEvent in simulation.take_events(FRENCH_ID):
+		if event.type == PortCannonSystem.FIRED:
+			assert_vector(event.data["from"] as Vector2).is_equal(
+				port.gun_place(event.data["building"] as int)
+			)
+			shots.append("%d/%d" % [event.data["building"], event.data["gun"]])
+	assert_array(shots).contains_exactly_in_any_order([
+		"%d/0" % Building.NONE, "%d/0" % Building.FORT, "%d/1" % Building.FORT,
+		"%d/0" % Building.TOWER, "%d/1" % Building.TOWER, "%d/2" % Building.TOWER,
+	])
+	assert_float(_hull(simulation, PIRATE_ID)).is_equal(
+		_balance.max_hull - 6.0 * _balance.port_cannon_damage
+	)
 
 
 func test_port_reloads_between_shots() -> void:

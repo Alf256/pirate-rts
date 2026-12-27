@@ -1,8 +1,8 @@
 class_name PortCannonSystem
 extends GameSystem
 ## Un port tire sur l'ennemi le plus proche, navire ou soldats à terre, dans toutes les
-## directions. Une tour
-## et un Fort ajoutent des canons.
+## directions, avec les canons qu'on voit : ceux de sa petite tour, de son Fort et de sa Tour.
+## Sans canon, il ne tire pas.
 ## SinkingSystem retire ensuite les navires détruits.
 
 const FIRED: StringName = &"port_fired"
@@ -16,17 +16,20 @@ func tick(state: Match, delta: float) -> void:
 		port.cannon_reload = maxf(port.cannon_reload - delta, 0.0)
 		if port.cannon_reload > RELOAD_MARGIN:
 			continue
-		for cannon: int in port.cannons(state.balance):
-			_fire(state, port)
+		var batteries: Dictionary[int, int] = port.batteries(state.balance)
+		for building: int in batteries:
+			for gun: int in batteries[building]:
+				_fire(state, port, building, gun)
 
 
-func _fire(state: Match, port: Port) -> void:
+## `building` porte ce canon, `Building.NONE` pour la petite tour. `gun` : son rang parmi eux.
+func _fire(state: Match, port: Port, building: int, gun: int) -> void:
 	var target: Ship = _nearest_enemy(state, port)
 	var soldiers: Soldiers = _nearest_soldiers(state, port)
 	if soldiers != null and (target == null or (
 		soldiers.position.distance_to(port.position) < target.position.distance_to(port.position)
 	)):
-		_fire_at_soldiers(state, port, soldiers)
+		_fire_at_soldiers(state, port, soldiers, building, gun)
 		return
 	if target == null:
 		return
@@ -36,21 +39,25 @@ func _fire(state: Match, port: Port) -> void:
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
 		"target_id": target.id,
-		"from": port.battery(),
-		"is_fort": port.has_building(Building.FORT),
+		"from": port.gun_place(building),
+		"building": building,
+		"gun": gun,
 		"to": target.position,
 	}), FogOfWar.witnesses(
 		state, [port.position, target.position], [port.owner_id, target.owner_id]
 	))
 
 
-func _fire_at_soldiers(state: Match, port: Port, soldiers: Soldiers) -> void:
+func _fire_at_soldiers(
+	state: Match, port: Port, soldiers: Soldiers, building: int, gun: int
+) -> void:
 	port.cannon_reload = state.balance.port_cannon_reload_time_of(port.owner_id)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
 		"target_id": soldiers.id,
-		"from": port.battery(),
-		"is_fort": port.has_building(Building.FORT),
+		"from": port.gun_place(building),
+		"building": building,
+		"gun": gun,
 		"to": soldiers.position,
 	}), FogOfWar.witnesses(
 		state, [port.position, soldiers.position], [port.owner_id, soldiers.owner_id]

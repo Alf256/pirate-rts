@@ -7,6 +7,7 @@ import {
 import { dome } from './roofs.js';
 import { gable } from './shared.js';
 import { raggedLathe, shakes } from './shanty.js';
+import { towerGun } from './towers.js';
 import { cone, mast, pennant, Y } from './upgrade_parts.js';
 
 /** Détails des niveaux 4 et 5, ajoutés à ceux des niveaux 2 et 3. Le niveau 4 bâtit
@@ -34,11 +35,11 @@ function towerFourth() {
   court(b, 'stone', 3, 0, 1.7, 4.6);
   for (const side of [-1, 1]) {
     crenels(b, 3.75, side * 1.5, 1.6);
-    for (const z of [1.1, 1.9]) cannon(b, 3.05, Y, side * z);
   }
   for (const side of [-1, 1]) mast(b, 3.6, GROUND, side * 2.15, 3.3, 'redCloth');
   cannonballs(b, 2.45, Y, 0.95);
   cannonballs(b, 2.45, Y, -0.95);
+  towerGun(b, 3.05, Y, 1.5);
   return b;
 }
 
@@ -57,6 +58,7 @@ function towerFifth() {
     pennant(b, x, GROUND + 4.1, z, 'yellowCloth', 0.95);
     b.cylinder('darkPlanks', [0.03, 0.04, 0.9, 5], x, GROUND + 4, z);
   }
+  towerGun(b, 3.05, Y, -1.5);
   return b;
 }
 

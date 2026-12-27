@@ -214,6 +214,7 @@ func test_casemates_shelter_soldiers_near_their_fort() -> void:
 
 func test_dry_powder_reloads_port_cannons_sooner() -> void:
 	_learn(&"dry_powder")
+	_balance.port_gun_level = 1
 	for player_id: int in BOTH:
 		_state.add_ship(PIRATE_ID, _port(player_id).position + Vector2(-20, 0)).hull = 1000.0
 	_simulation.advance(0.1)
@@ -225,10 +226,10 @@ func test_a_grand_fort_has_more_cannons_and_everyone_sees_it() -> void:
 	_learn(&"grand_fort")
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
-		assert_int(port.cannons(_balance)).is_equal(1)
+		assert_int(port.cannons(_balance)).is_equal(0)
 		port.add_building(Building.FORT, port.position + PLACE)
-	assert_int(_port(OTHER_ID).cannons(_balance)).is_equal(1 + 1)
-	assert_int(_port(LEARNED_ID).cannons(_balance)).is_equal(1 + 1 + 2)
+	assert_int(_port(OTHER_ID).cannons(_balance)).is_equal(1)
+	assert_int(_port(LEARNED_ID).cannons(_balance)).is_equal(1 + 2)
 	for viewer: int in [LEARNED_ID, OTHER_ID, PIRATE_ID]:
 		var view: PlayerView = _view(viewer)
 		assert_bool(view.ports[_port(LEARNED_ID).id].has_grand_fort).is_true()

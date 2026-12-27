@@ -214,10 +214,10 @@ func radius_at(balance: Balance, place: Vector2) -> float:
 	return balance.radius_of(buildings[index] if index >= 0 else Building.NONE)
 
 
-## D'où partent ses boulets : des murs du Fort, dès qu'il en a un.
-func battery() -> Vector2:
-	var fort: int = buildings.find(Building.FORT)
-	return building_places[fort] if fort >= 0 else position
+## D'où tirent les canons de ce bâtiment. `Building.NONE` : la petite tour du port.
+func gun_place(building: int) -> Vector2:
+	var index: int = buildings.find(building)
+	return building_places[index] if index >= 0 else position
 
 
 ## Le joueur du port a la compétence « Grand fort » et un Fort à agrandir.
@@ -226,15 +226,27 @@ func is_fort_grand(balance: Balance) -> bool:
 
 
 func cannons(balance: Balance) -> int:
-	var tower: int = building_level(Building.TOWER)
+	var count: int = 0
+	for guns: int in batteries(balance).values():
+		count += guns
+	return count
+
+
+## Ses canons, tous visibles, par endroit : sa petite tour (`Building.NONE`), le Fort et la Tour.
+## Un port sans aucun des trois ne tire pas.
+func batteries(balance: Balance) -> Dictionary[int, int]:
+	var guns: Dictionary[int, int] = {}
+	if level >= balance.port_gun_level:
+		guns[Building.NONE] = 1
 	var fort: int = building_level(Building.FORT)
-	return (
-		1 + (balance.tower_cannons[tower - 1] if tower > 0 else 0)
-		+ (
+	if fort > 0:
+		guns[Building.FORT] = (
 			balance.fort_cannons[fort - 1] + balance.skill_bonus(owner_id, &"fort_cannons")
-			if fort > 0 else 0
 		)
-	)
+	var tower: int = building_level(Building.TOWER)
+	if tower > 0:
+		guns[Building.TOWER] = balance.tower_cannons[tower - 1]
+	return guns
 
 
 ## Vitesse d'une de ses exploitations, dont la maison est à ce niveau. La mission

@@ -48,6 +48,7 @@ func show_view(view: PlayerView) -> void:
 				node.show_selected(port.id == _selected_id)
 				node.show_signs(port.id != _opened_id)
 		_nodes[port.id].show_level(port.level)
+		_nodes[port.id].show_guns(port.cannons(balance) > 0)
 		_show_buildings(port, view.worksites_of(port.id), balance)
 		_nodes[port.id].show_light_out(port.is_light_out)
 		_nodes[port.id].show_capture(port.capturer_id, port.capture_time_left)
@@ -185,10 +186,10 @@ func show_known(is_known: Callable) -> void:
 		node.visible = is_known.call(MapSpace.to_map(node.position))
 
 
-## D'où tire ce port sans Fort : le canon de sa petite tour, ou `null`.
-func gun_of(port_id: int) -> Variant:
+## Bouche de ce canon du port, dans la scène, ou `null` : voir `PortNode.gun`.
+func gun_of(port_id: int, building: int, gun: int) -> Variant:
 	var node: PortNode = node_for(port_id)
-	return null if node == null else node.gun()
+	return null if node == null else node.gun(building, gun)
 
 
 func node_for(port_id: int) -> PortNode:

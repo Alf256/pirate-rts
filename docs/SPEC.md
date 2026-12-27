@@ -191,7 +191,8 @@ Propres aux Espagnols :
 - Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».
 - Il coûte 2 bois et 1 nourriture, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices ni de fourrures.
-- Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre.
+- Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre, mais seulement avec les canons qu'on voit : la petite tour de son quai à partir du niveau 3, et ceux de son Fort. Avant, il ne tire pas. La Tour, bâtiment à poser, tire avec les siens depuis sa place, même dans un port de niveau 1.
+- Chaque canon visible tire un boulet, qui part de sa bouche. Le cercle de portée ne se montre que si le port a au moins un canon.
 - Un port ne se détruit pas, il se prend : voir « Attaque des ports ».
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 5 : voir « Améliorations ».
 - Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une charrette de chantier. Tous voient le niveau d'un port.
@@ -358,7 +359,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
-| Tour | 2 pierres, 2 or | Un deuxième canon, qui tire en même temps que le premier |
+| Tour | 2 pierres, 2 or | Un canon, qui tire depuis la Tour en même temps que ceux du port |
 | Distillerie | 2 bois, 1 pierre | Fabrique du rhum |
 | Atelier de toile | 3 bois, 1 pierre | Fabrique de la toile |
 | Poudrière | 1 bois, 3 pierres | Fabrique de la poudre noire |
@@ -494,7 +495,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Port | 2 bois, 2 pierres | 3 bois, 3 pierres, 1 nourriture | 3, 4, 5, 6 et 7 places par ressource ; 2, 3, 4, 5 et 6 charrettes de chantier ; tirs à 5, 7,5, 10, 12,5 et 15 dégâts |
 | Entrepôt | 3 bois, 1 pierre | 4 bois, 2 pierres | 2, 4, 6, 8 et 10 places de plus pour chaque ressource |
 | Chantier naval | 3 bois, 2 pierres | 4 bois, 3 pierres | Un navire en 30, 22, 15, 12 et 10 s |
-| Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2, 3, 4 et 5 canons de plus |
+| Tour | 3 pierres, 1 bois | 4 pierres, 2 bois | 1, 2, 3, 4 et 5 canons, tous visibles sur elle ou à son pied |
 | Fort, taverne | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Fort et taverne » |
 | Distillerie, atelier de toile, poudrière | 3 bois, 2 pierres | 4 bois, 3 pierres | Une cargaison en 60, 45, 30, 24 et 20 s |
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
@@ -510,7 +511,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Les niveaux 2 et 3 ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter. Les niveaux 4 et 5 demandent en plus du rhum et de la toile, que tous les camps savent fabriquer.
 - Un port seul peut toujours contenir le prix du niveau suivant, même sans entrepôt, à condition d'être lui-même au niveau du bâtiment à améliorer.
 - Chaque niveau ajoute un détail au modèle, que tous voient. Le niveau 4 bâtit derrière, le niveau 5 devant ou en hauteur : une aile, une tour ou une porte de plus change la silhouette. Seul le propriétaire voit qu'une amélioration est en cours.
-- Le niveau 3 du port ajoute une petite tour à canon au coin du quai, au style du camp. Sans Fort, les boulets du port partent de là ; portée et dégâts ne changent pas.
+- Le niveau 3 du port ajoute une petite tour à canon au coin du quai, au style du camp. Elle a un canon, qui tire même quand le port a un Fort.
 
 ### Ressources
 

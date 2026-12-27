@@ -53,10 +53,10 @@ func test_a_destroyed_building_loses_its_effect_and_frees_its_place() -> void:
 	_port.add_building(Building.TOWER, PLACE)
 	_port.add_building(Building.DISTILLERY, Vector2(-30, 0))
 	_port.refining[Goods.RUM] = 5.0
-	assert_int(_port.cannons(_balance)).is_equal(2)
+	assert_int(_port.cannons(_balance)).is_equal(1)
 	_destroy(PLACE)
 	_destroy(Vector2(-30, 0))
-	assert_int(_port.cannons(_balance)).is_equal(1)
+	assert_int(_port.cannons(_balance)).is_equal(0)
 	assert_array(_port.products()).is_empty()
 	assert_bool(_port.refining.has(Goods.RUM)).is_false()
 	_port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.GOLD: 9}
@@ -217,6 +217,7 @@ func test_a_lost_port_refunds_the_ship_it_was_building() -> void:
 
 func test_port_guns_and_towers_shoot_soldiers() -> void:
 	_balance.port_cannon_soldiers_hit = 1.0
+	_port.level = _balance.port_gun_level
 	var bare: Soldiers = _add(PIRATE_ID, Vector2(0, 45))
 	_simulation.advance(0.1)
 	assert_int(bare.count).is_equal(_balance.soldiers_per_unit - 1)

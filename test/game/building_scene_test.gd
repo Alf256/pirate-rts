@@ -112,6 +112,23 @@ func test_a_fort_shows_as_many_guns_as_it_fires() -> void:
 		)
 
 
+## La Tour aussi : un canon de plus à chaque niveau, et il tire.
+func test_a_tower_shows_as_many_guns_as_it_fires() -> void:
+	var balance := Balance.new()
+	for faction: int in FactionModels.PORTS:
+		var guns: int = 0
+		for level: int in range(1, Balance.MAX_LEVEL + 1):
+			var scene: PackedScene = (
+				FactionModels.building_scene(Building.TOWER, faction) if level == 1
+				else FactionModels.upgrade_scene(Building.TOWER, level, faction)
+			)
+			var model: Node3D = auto_free(scene.instantiate())
+			guns += model.find_children("gun_*", "Node3D", true, false).size()
+			assert_int(guns).override_failure_message(
+				"camp %d, niveau %d" % [faction, level]
+			).is_equal(balance.tower_cannons[level - 1])
+
+
 ## L'effet se lit avant de payer.
 func test_a_building_shows_its_front_wherever_the_shore_is() -> void:
 	var map: SeaMap = CaribbeanMap.create()

@@ -7,19 +7,20 @@ import { cover } from './roofs.js';
 import {
   barrel, cannon, cannonballs, crate, lantern, pot, sacks, shrub,
 } from './props.js';
+import { towerGun } from './towers.js';
 import { mast, pennant, shed, Y } from './upgrade_parts.js';
 
 /** Détails ajoutés à un bâtiment ou à un port aux niveaux 2 et 3, dans le repère de son
  *  modèle. Les mêmes pour toutes les civilisations. Niveaux 4 et 5 : `late_upgrades.js`. */
-/** Batterie basse au pied de la tour. */
+/** Batterie basse au pied de la tour : un canon ici, l'autre place attend le niveau 3. */
 function towerSecond() {
   const b = new Builder();
   for (const side of [-1, 1]) {
     court(b, 'stone', 0.4, side * 2.6, 2.6, 1.5);
     b.box('paleStone', [0.3, 0.42, 1.5], 1.6, GROUND + 0.36, side * 2.6);
-    cannon(b, 0.95, GROUND + 0.2, side * 2.6);
     cannonballs(b, 0, GROUND + 0.2, side * 2.6);
   }
+  towerGun(b, 0.95, GROUND + 0.2, 2.6);
   return b;
 }
 
@@ -35,6 +36,7 @@ function towerThird() {
     b.add('glow', new THREE.ConeGeometry(0.3, 0.85, 7), 0, 7.3, 0);
     pennant(b, 0, 5.4, 0, 'yellowCloth', 1.3);
   });
+  towerGun(b, 0.95, GROUND + 0.2, -2.6);
   return b;
 }
 

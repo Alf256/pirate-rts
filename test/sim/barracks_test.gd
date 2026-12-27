@@ -47,20 +47,20 @@ func test_each_side_builds_its_own_barracks_once_then_recruits() -> void:
 
 func test_a_fort_adds_its_cannons_to_those_of_the_tower_until_it_falls() -> void:
 	var port: Port = _port(PIRATE_ID)
-	assert_int(port.cannons(_balance)).is_equal(1)
+	assert_int(port.cannons(_balance)).is_equal(0)
 	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		_give(PIRATE_ID, Building.FORT, level)
-		assert_int(port.cannons(_balance)).is_equal(1 + level)
+		assert_int(port.cannons(_balance)).is_equal(level)
 	port.add_building(Building.TOWER, port.position + Vector2(20, 0))
-	assert_int(port.cannons(_balance)).is_equal(1 + Balance.MAX_LEVEL + 1)
+	assert_int(port.cannons(_balance)).is_equal(Balance.MAX_LEVEL + 1)
 	var target: Ship = _state.add_ship(FRENCH_ID, port.position + Vector2(0, 60))
 	var hull: float = target.hull
 	_simulation.advance(Simulation.STEP)
 	assert_float(target.hull).is_equal_approx(
-		hull - 7.0 * _balance.port_cannon_damage_at(port.level), 0.01
+		hull - 6.0 * _balance.port_cannon_damage_at(port.level), 0.01
 	)
 	port.remove_building(0)
-	assert_int(port.cannons(_balance)).is_equal(2)
+	assert_int(port.cannons(_balance)).is_equal(1)
 	assert_str(_build(PIRATE_ID, Building.FORT)).is_empty()
 
 
@@ -142,7 +142,7 @@ func test_a_captured_port_recruits_only_where_its_new_side_does() -> void:
 	var fort: Port = _port(FRENCH_ID)
 	_give(FRENCH_ID, Building.FORT, 1)
 	_state.transfer_port(fort, PIRATE_ID)
-	assert_int(fort.cannons(_balance)).is_equal(2)
+	assert_int(fort.cannons(_balance)).is_equal(1)
 	assert_str(_simulation.submit(PIRATE_ID, SoldiersSystem.recruit_order(fort.id))) \
 		.contains("Bâtissez une taverne")
 	var tavern: Port = _port(PIRATE_ID)
