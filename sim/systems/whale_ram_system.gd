@@ -32,7 +32,7 @@ func _ram(state: Match, whale: Whale) -> void:
 	whale.ram_wait = state.balance.whale_ram_wait
 	var before: float = struck.hull
 	# Personne n'y gagne rien si le navire coule.
-	struck.take_shot(state.balance, state.balance.whale_ram_damage[whale.level], 0)
+	struck.take_shot(state.balance.whale_ram_damage[whale.level], 0)
 	struck.last_foe_id = 0
 	state.emit_event(MatchEvent.create(RAMMED, {
 		"ship_id": struck.id, "owner_id": struck.owner_id, "position": struck.position,

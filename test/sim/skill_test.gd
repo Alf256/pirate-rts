@@ -323,12 +323,17 @@ func test_solid_oak() -> void:
 
 func test_handling() -> void:
 	_master(&"handling")
-	var waits: Array[float] = []
+	var turns: Array[float] = []
 	for player_id: int in BOTH:
-		var use: Order = AbilitySystem.use_order([_ship(player_id).id])
-		assert_str(_submit(player_id, use)).is_empty()
-		waits.append(_time_until(func() -> bool: return _submit(player_id, use).is_empty()))
-	assert_float(waits[1] / waits[0]).is_equal_approx(2.0, 0.05)
+		var ship: Ship = _ship(player_id)
+		var before: float = ship.heading
+		assert_str(_submit(player_id, MovementSystem.move_order(
+			[ship.id], ship.position - ship.forward() * 300.0 + ship.larboard() * 5.0
+		))).is_empty()
+		_simulation.advance(1.0)
+		turns.append(absf(angle_difference(before, ship.heading)))
+	assert_float(turns[1]).is_greater(0.0)
+	assert_float(turns[0] / turns[1]).is_equal_approx(1.2, 0.01)
 
 
 func test_admiralty() -> void:

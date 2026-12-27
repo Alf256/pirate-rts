@@ -24,7 +24,6 @@ var _is_placing: bool = false
 @onready var building_menu: BuildingMenu = %BuildingMenu
 @onready var _soldiers_panel: SoldiersPanel = %SoldiersPanel
 @onready var _ship_panel: ShipPanel = %ShipPanel
-@onready var _attack_gauges: AttackGauges = %AttackGauges
 @onready var _ammo_choice: AmmoChoice = %AmmoChoice
 @onready var _fire_controls: FireControls = %FireControls
 @onready var _ship_help: ShipHelp = %ShipHelp
@@ -55,7 +54,6 @@ func show_view(view: PlayerView) -> void:
 	building_menu.show_view(view)
 	_soldiers_panel.show_view(view)
 	_ship_panel.show_view(view)
-	_attack_gauges.show_view(view)
 	_ammo_choice.show_view(view)
 	_fire_controls.show_view(view)
 	_ship_help.show_view(view)
@@ -71,7 +69,6 @@ func set_selected(ship_ids: Array[int]) -> void:
 		_barracks_menu.select(0)
 		building_menu.close()
 	_ship_panel.set_selected(ship_ids)
-	_attack_gauges.set_selected(ship_ids)
 	_ammo_choice.set_selected(ship_ids)
 	_fire_controls.set_selected(ship_ids)
 	_ship_help.set_selected(ship_ids)
@@ -123,6 +120,7 @@ func _refresh_panel() -> void:
 	_ships.visible = _ship_panel.visible
 	# À côté des soldats, la barre passerait sous la boussole.
 	_ammo_choice.set_squeezed(_soldiers_panel.visible)
+	_ship_panel.set_squeezed(_soldiers_panel.visible)
 	var is_wanted: bool = _ship_panel.visible or _soldiers_panel.visible
 	if is_wanted and not _panel.visible:
 		_panel.modulate.a = 0.0

@@ -11,12 +11,6 @@ const NAMES: Dictionary[int, String] = {
 	GALLEON: "Galion",
 	BRIG: "Brigantin",
 }
-## Capacité unique, déclenchée par le joueur.
-const ABILITIES: Dictionary[int, String] = {
-	FRIGATE: "Virement de bord",
-	GALLEON: "Muraille",
-	BRIG: "Toutes voiles dehors",
-}
 
 
 static func of_faction(faction: int) -> int:

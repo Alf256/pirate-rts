@@ -78,7 +78,6 @@ var _fight_left: float = 0.0
 @onready var _level_label: Label3D = $LevelLabel
 @onready var _repair_label: Label3D = $RepairLabel
 @onready var _rescue_label: Label3D = $RescueLabel
-@onready var _ability_label: Label3D = $AbilityLabel
 @onready var _flagship_icon: Sprite3D = $FlagshipIcon
 @onready var _explorer_place: Transform3D = _explorer.transform
 @onready var _crates: Node3D = $Cargo/Crates
@@ -91,7 +90,7 @@ func _ready() -> void:
 	_fit_parts(ModelScale.SHIP)
 	_signs.append(SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
-		_ability_label, _soldiers_label, _flagship_icon,
+		_soldiers_label, _flagship_icon,
 	], MODEL_HEIGHT))
 	_signs.append(SignScale.follow(_cargo, [_goods], MODEL_HEIGHT))
 	_signs.append(SignScale.follow(self, [_hold_label], MODEL_HEIGHT))
@@ -241,12 +240,6 @@ func show_name(ship_name: String) -> void:
 ## Part de la coque qui reste, de 0 à 1.
 func show_hull(ratio: float) -> void:
 	_hull_bar.show_ratio(ratio)
-
-
-## Tous voient qu'un navire se sert de sa capacité : l'adversaire peut y répondre.
-func show_ability(ship: Ship) -> void:
-	_ability_label.visible = ship.is_ability_active()
-	_ability_label.text = ShipType.ABILITIES[ship.type]
 
 
 ## Le niveau 1, le plus courant, ne s'affiche pas pour ne pas charger l'écran. Une grosse

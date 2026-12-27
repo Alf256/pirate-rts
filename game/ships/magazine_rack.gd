@@ -64,3 +64,14 @@ func show_ship(ship: Ship, view: PlayerView) -> void:
 		],
 		MagazineSystem.powder_refusal(balance, ship, ports)
 	)
+
+
+## « 120 boulets pleins, 30 boulets chaînés, poudre pour 150 tirs »
+static func describe(ship: Ship) -> String:
+	var parts: PackedStringArray = []
+	for ammo: int in ship.shots:
+		parts.append("%d %s" % [ship.shots[ammo], Ammo.NAMES[ammo].to_lower()])
+	parts.append("poudre pour %d tirs" % ship.powder if ship.powder > 0 else "aucune poudre")
+	if ship.shots.is_empty():
+		parts.insert(0, "aucun boulet")
+	return ", ".join(parts)

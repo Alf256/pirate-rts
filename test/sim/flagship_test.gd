@@ -88,7 +88,6 @@ func test_a_raft_is_slow_and_can_do_nothing_but_sail() -> void:
 	_state.ports_of(FRENCH_ID)[0].stockpile = {Goods.FURS: 2}
 	var refused: Array[Order] = [
 		AttackSystem.attack_order([_ship.id], _pirate.id),
-		AbilitySystem.use_order([_ship.id]),
 		LoadingSystem.load_order([_ship.id], _state.ports_of(FRENCH_ID)[0].id, Goods.FURS),
 	]
 	for order: Order in refused:
