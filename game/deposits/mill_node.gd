@@ -23,9 +23,10 @@ func show_mill(goods: int, faction: int, level: int, outward: Vector2) -> void:
 		FarmhouseModels.mill_scene(faction, level) if goods == Goods.FOOD
 		else FarmhouseModels.indigo_scene(level)
 	)
-	model.scale = Vector3.ONE * ModelScale.BUILDING
+	var size: float = ModelScale.MILL if goods == Goods.FOOD else ModelScale.BUILDING
+	model.scale = Vector3.ONE * size
 	add_child(model)
-	TownLife.animate(model, faction, ModelScale.BUILDING)
+	TownLife.animate(model, faction, size)
 
 
 ## Ses bassins suivent la clôture, du côté qui les montre le mieux au joueur.
