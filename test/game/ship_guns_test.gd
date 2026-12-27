@@ -26,7 +26,7 @@ func test_every_ship_shows_the_guns_it_carries_and_no_others() -> void:
 
 
 func test_a_long_gun_has_a_longer_barrel() -> void:
-	var ship: Ship = _ship(ShipType.FRIGATE, ShipClass.SMALL)
+	var ship: Ship = _ship(ShipType.FRIGATE, ShipClass.FRIGATE)
 	ship.guns = {GunType.HEAVY_CANNON: 2}
 	var node: ShipNode = _node(ship)
 	var short_mouth: Vector3 = node.muzzles(ship.larboard(), 1)[0]
