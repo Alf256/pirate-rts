@@ -56,13 +56,18 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	ship.hull += balance.max_hull_of(ship) - max_hull
 
 
-## Un baleinier ne porte aucun canon : ceux du petit navire restent au port.
+## Un baleinier ne porte aucun canon : ceux du petit navire et ses boulets restent au port. Sa
+## poudre est perdue.
 func _unload_guns(balance: Balance, ship: Ship, port: Port) -> void:
 	if balance.gun_limit_of(ship) > 0:
 		return
 	for gun: int in ship.guns.keys():
-		port.store_guns(gun, ship.guns[gun])
+		port.store_arms(gun, ship.guns[gun])
+	for kind: int in ship.shots.keys():
+		port.store_arms(kind, ship.shots[kind])
 	ship.guns.clear()
+	ship.shots.clear()
+	ship.powder = 0
 
 
 func _price(state: Match, player_id: int, order: Order) -> Dictionary[int, int]:

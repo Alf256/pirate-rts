@@ -53,7 +53,7 @@ func show_ship(ship: Ship, view: PlayerView) -> void:
 	var guns: Array[int] = []
 	if yard != null and not ship.is_raft and balance.gun_limit_of(ship) > 0:
 		guns = GunType.ALL.filter(func(gun: int) -> bool:
-			return ship.guns.has(gun) or yard.guns_in_store(gun) > 0
+			return ship.guns.has(gun) or yard.in_armory(gun) > 0
 		)
 	visible = not guns.is_empty()
 	while get_child_count() < guns.size():
@@ -67,11 +67,11 @@ func show_ship(ship: Ship, view: PlayerView) -> void:
 		row.gun = gun
 		row.title.text = GunType.SHORT_NAMES[gun]
 		row.aboard.text = str(ship.guns.get(gun, 0))
-		row.stored.text = "au port : %d" % yard.guns_in_store(gun)
-		_show_button(
+		row.stored.text = "au port : %d" % yard.in_armory(gun)
+		show_button(
 			row.unmount, "Débarquer un canon", GunsmithSystem.unmount_refusal(balance, ship, ports, gun)
 		)
-		_show_button(
+		show_button(
 			row.mount, "Embarquer un canon. Les canons à bord ralentissent le navire de %d %%" % (
 				roundi(ship.gun_count() * balance.gun_weight * 100.0)
 			),
@@ -86,7 +86,7 @@ static func describe(balance: Balance, ship: Ship) -> String:
 	return "%d/%d canons" % [ship.gun_count(), balance.gun_limit_of(ship)]
 
 
-func _show_button(button: Button, effect: String, refusal: String) -> void:
+static func show_button(button: Button, effect: String, refusal: String) -> void:
 	button.disabled = not refusal.is_empty()
 	button.tooltip_text = "%s\n%s" % [effect, ALL_HINT] if refusal.is_empty() else refusal
 
@@ -95,12 +95,12 @@ func _add_row() -> void:
 	var row := Row.new()
 	add_child(row)
 	row.mount.pressed.connect(func() -> void:
-		order_given.emit(GunsmithSystem.mount_order(_ship_id, row.gun, _is_all()))
+		order_given.emit(GunsmithSystem.mount_order(_ship_id, row.gun, is_all()))
 	)
 	row.unmount.pressed.connect(func() -> void:
-		order_given.emit(GunsmithSystem.unmount_order(_ship_id, row.gun, _is_all()))
+		order_given.emit(GunsmithSystem.unmount_order(_ship_id, row.gun, is_all()))
 	)
 
 
-func _is_all() -> bool:
+static func is_all() -> bool:
 	return Input.is_key_pressed(KEY_SHIFT)

@@ -20,6 +20,13 @@ var modules: Array[int] = []
 var upgrades: Array[int] = []
 ## Canons à bord, par sorte (`GunType`). Gardés même capturé, visibles par tous.
 var guns: Dictionary[int, int] = {}
+## Soute à armement : boulets par sorte (`Ammo`), poudre en tirs, et boulets que le joueur a
+## choisi de tirer. Connus du propriétaire seul.
+var shots: Dictionary[int, int] = {}
+var powder: int = 0
+var ammo: int = Ammo.ROUND_SHOT
+## Le propriétaire sait déjà qu'il n'a plus de quoi tirer. Reste chez l'hôte.
+var is_dry_told: bool = false
 ## Trouble de l'équipage touché par des pierriers, de 0 à 1 : il vise et aborde d'autant moins
 ## bien. Connu du propriétaire seul.
 var shaken: float = 0.0
@@ -162,6 +169,33 @@ func gun_count() -> int:
 	return count
 
 
+func shot_count() -> int:
+	var count: int = 0
+	for kind: int in shots:
+		count += shots[kind]
+	return count
+
+
+## Un nombre négatif en retire.
+func add_shots(kind: int, count: int) -> void:
+	shots[kind] = shots.get(kind, 0) + count
+	assert(shots[kind] >= 0)
+	if shots[kind] == 0:
+		shots.erase(kind)
+
+
+## Boulets du prochain tir : ceux que le joueur a choisis, sinon les autres, ou `Ammo.NONE`.
+func loaded_ammo() -> int:
+	if shots.has(ammo):
+		return ammo
+	return Ammo.NONE if shots.is_empty() else shots.keys()[0]
+
+
+## Des canons, des boulets et de la poudre.
+func can_fire() -> bool:
+	return not guns.is_empty() and not shots.is_empty() and powder > 0
+
+
 ## Un nombre négatif en retire.
 func add_guns(gun: int, count: int) -> void:
 	guns[gun] = guns.get(gun, 0) + count
@@ -298,6 +332,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["repair_credit"] = repair_credit
 		data["crew_rest"] = crew_rest
 		data["shaken"] = shaken
+		data["shots"] = shots.duplicate()
+		data["powder"] = powder
+		data["ammo"] = ammo
 		data["boats_adrift"] = PackedFloat32Array(boats_adrift)
 		data["broken_boats"] = broken_boats
 		data["larboard_reload"] = larboard_reload
@@ -349,6 +386,9 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)
 	ship.repair_credit = data.get("repair_credit", 0.0)
 	ship.shaken = data.get("shaken", 0.0)
+	ship.shots.assign(data.get("shots", {}) as Dictionary)
+	ship.powder = data.get("powder", 0)
+	ship.ammo = data.get("ammo", Ammo.ROUND_SHOT)
 	ship.crew_rest = data.get("crew_rest", 0)
 	ship.boats_adrift.assign(Array(
 		data.get("boats_adrift", PackedFloat32Array()) as PackedFloat32Array

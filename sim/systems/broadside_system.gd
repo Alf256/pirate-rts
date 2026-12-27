@@ -23,13 +23,18 @@ func tick(state: Match, delta: float) -> void:
 		ship.larboard_reload = maxf(ship.larboard_reload - delta, 0.0)
 		ship.starboard_reload = maxf(ship.starboard_reload - delta, 0.0)
 		ship.shaken = maxf(ship.shaken - delta * state.balance.crew_recovery, 0.0)
-		if ship.is_out_of_combat():
+		var is_loaded: bool = ship.can_fire()
+		ship.is_dry_told = ship.is_dry_told and not is_loaded
+		# Sans rien pour tirer, il ne cherche une cible que pour prévenir une fois.
+		if ship.is_out_of_combat() or ship.guns.is_empty() or ship.is_dry_told:
 			continue
 		for to_larboard: bool in [true, false]:
 			if (ship.larboard_reload if to_larboard else ship.starboard_reload) > RELOAD_MARGIN:
 				continue
 			var target: Ship = _target(state, ship, to_larboard)
-			if target != null:
+			if target != null and not ship.can_fire():
+				MagazineSystem.warn(state, ship)
+			elif target != null:
 				_fire(state, ship, target, to_larboard)
 
 
@@ -77,8 +82,12 @@ func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
 		if distance > balance.gun_reach(ship, gun):
 			continue
 		var chance: float = balance.hit_chance(ship, gun, distance)
-		var damage: float = balance.ball_damage(ship, gun, balance.ammo_of(ship), distance)
 		for _ball: int in broadside[gun]:
+			if not ship.can_fire():
+				break
+			var damage: float = balance.ball_damage(ship, gun, ship.loaded_ammo(), distance)
+			ship.add_shots(ship.loaded_ammo(), -1)
+			ship.powder -= 1
 			var is_hit: bool = state.dice.randf() < chance
 			hits.append(int(is_hit))
 			if is_hit:

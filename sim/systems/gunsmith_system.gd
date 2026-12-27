@@ -1,9 +1,10 @@
 class_name GunsmithSystem
 extends GameSystem
-## Un chantier naval fabrique des canons, par lots, et les garde au port. Un navire proche de
-## ce port en embarque ou en débarque, sans attendre et sans payer.
+## Un chantier naval fabrique des canons et des boulets, par lots, et les garde au port. Un
+## navire proche de ce port embarque ou débarque des canons, sans attendre et sans payer. Ses
+## boulets et sa poudre sont dans `MagazineSystem`.
 
-## La cible est le port, `goods` est la sorte de canon.
+## La cible est le port, `goods` est la sorte de canon ou de boulet.
 const FORGE: StringName = &"forge_guns"
 ## `goods` est la sorte de canon. Le port est le plus proche qui a un chantier naval.
 const MOUNT: StringName = &"mount_guns"
@@ -36,21 +37,38 @@ static func yard_near(balance: Balance, ship: Ship, ports: Array[Port]) -> Port:
 	))
 
 
-## Raison pour laquelle ce port ne peut pas fabriquer ce canon, sans regarder le prix, ou vide.
-static func forge_refusal(balance: Balance, port: Port, gun: int, faction: int) -> String:
+## Raison pour laquelle ce port ne peut pas fabriquer ces canons ou ces boulets, sans regarder le prix, ou vide.
+static func forge_refusal(balance: Balance, port: Port, item: int, faction: int) -> String:
 	if not port.has_building(Building.SHIPYARD):
 		return "Il faut un chantier naval dans ce port"
-	if gun not in GunType.of_faction(faction):
+	if item not in GunType.of_faction(faction) and item not in Ammo.ALL:
 		return "Votre camp ne fabrique pas ce canon"
-	if port.gun_queue.size() >= balance.gun_queue_limit:
-		return "Ce chantier a déjà %d lots à fabriquer" % balance.gun_queue_limit
+	if port.forge_queue.size() >= balance.forge_queue_limit:
+		return "Ce chantier a déjà %d lots à fabriquer" % balance.forge_queue_limit
 	return ""
+
+
+## Prix d'un lot, avant que le camp n'en retire ce qu'il ne peut pas se procurer.
+static func batch_cost(balance: Balance, item: int) -> Dictionary[int, int]:
+	var cost: Dictionary[int, int] = {}
+	cost.assign(
+		balance.ammo_cost[item] if item in Ammo.ALL else balance.gun_cost[GunType.range_of(item)]
+	)
+	return cost
+
+
+static func batch_size(balance: Balance, item: int) -> int:
+	return balance.ammo_batch if item in Ammo.ALL else balance.gun_batch
+
+
+static func short_name(item: int) -> String:
+	return Ammo.SHORT_NAMES[item] if item in Ammo.ALL else GunType.SHORT_NAMES[item]
 
 
 ## Raison pour laquelle ce navire ne peut pas embarquer ce canon, ou vide. `ports` : ceux de
 ## son joueur.
 static func mount_refusal(balance: Balance, ship: Ship, ports: Array[Port], gun: int) -> String:
-	var refusal: String = _yard_refusal(balance, ship, ports)
+	var refusal: String = yard_refusal(balance, ship, ports)
 	if not refusal.is_empty():
 		return refusal
 	var limit: int = balance.gun_limit_of(ship)
@@ -58,7 +76,7 @@ static func mount_refusal(balance: Balance, ship: Ship, ports: Array[Port], gun:
 		return "Un baleinier ne porte pas de canon"
 	if ship.gun_count() >= limit:
 		return "%d canons au maximum sur ce navire" % limit
-	if yard_near(balance, ship, ports).guns_in_store(gun) == 0:
+	if yard_near(balance, ship, ports).in_armory(gun) == 0:
 		return "Ce port n'a pas ce canon en réserve"
 	return ""
 
@@ -67,10 +85,11 @@ static func mount_refusal(balance: Balance, ship: Ship, ports: Array[Port], gun:
 static func unmount_refusal(balance: Balance, ship: Ship, ports: Array[Port], gun: int) -> String:
 	if ship.guns.get(gun, 0) == 0:
 		return "Ce navire n'a pas ce canon"
-	return _yard_refusal(balance, ship, ports)
+	return yard_refusal(balance, ship, ports)
 
 
-static func _yard_refusal(balance: Balance, ship: Ship, ports: Array[Port]) -> String:
+## Raison pour laquelle aucun chantier naval ne peut armer ce navire, ou vide.
+static func yard_refusal(balance: Balance, ship: Ship, ports: Array[Port]) -> String:
 	if ship.is_raft:
 		return "Reconstruisez d'abord ce navire"
 	if yard_near(balance, ship, ports) == null:
@@ -90,7 +109,7 @@ func order_types() -> Array[StringName]:
 
 
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
-	if order.goods not in GunType.ALL:
+	if order.goods not in GunType.ALL and (order.type != FORGE or order.goods not in Ammo.ALL):
 		return "Canon inconnu"
 	var balance: Balance = state.balance
 	var ports: Array[Port] = state.ports_of(player_id)
@@ -118,33 +137,34 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		Cost.pay(balance, state.ports_of(player_id, port.id), _price(
 			balance, order.goods, state.players[player_id].faction
 		))
-		if port.gun_queue.is_empty():
-			port.gun_time_left = balance.gun_batch_time
-		port.gun_queue.append(order.goods)
+		if port.forge_queue.is_empty():
+			port.forge_time_left = balance.gun_batch_time
+		port.forge_queue.append(order.goods)
 		return
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	var yard: Port = yard_near(balance, ship, state.ports_of(player_id))
 	var count: int = ship.guns.get(order.goods, 0)
 	if order.type == MOUNT:
-		count = mini(yard.guns_in_store(order.goods), balance.gun_limit_of(ship) - ship.gun_count())
+		count = mini(yard.in_armory(order.goods), balance.gun_limit_of(ship) - ship.gun_count())
 	if order.text != ALL:
 		count = 1
 	if order.type == UNMOUNT:
 		count = -count
 	ship.add_guns(order.goods, count)
-	yard.store_guns(order.goods, -count)
+	yard.store_arms(order.goods, -count)
 
 
 ## Sans chantier naval debout, le travail attend.
 func tick(state: Match, delta: float) -> void:
 	for port: Port in state.ports.values():
-		if port.gun_queue.is_empty() or not port.has_building(Building.SHIPYARD):
+		if port.forge_queue.is_empty() or not port.has_building(Building.SHIPYARD):
 			continue
-		port.gun_time_left -= delta
-		if port.gun_time_left <= TIME_MARGIN:
-			port.store_guns(port.gun_queue.pop_front() as int, state.balance.gun_batch)
-			port.gun_time_left = 0.0 if port.gun_queue.is_empty() else state.balance.gun_batch_time
+		port.forge_time_left -= delta
+		if port.forge_time_left <= TIME_MARGIN:
+			var item: int = port.forge_queue.pop_front()
+			port.store_arms(item, batch_size(state.balance, item))
+			port.forge_time_left = 0.0 if port.forge_queue.is_empty() else state.balance.gun_batch_time
 
 
 func _price(balance: Balance, gun: int, faction: int) -> Dictionary[int, int]:
-	return Cost.for_faction(balance.gun_cost[GunType.range_of(gun)], faction)
+	return Cost.for_faction(batch_cost(balance, gun), faction)

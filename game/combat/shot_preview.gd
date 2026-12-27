@@ -62,7 +62,7 @@ func _gunships() -> Array[Ship]:
 		var ship: Ship = _view.ships.get(ship_id)
 		if (
 			ship != null and ship.owner_id == _view.player_id and not ship.is_out_of_combat()
-			and _balance.gun_reach_of(ship) > 0.0
+			and ship.can_fire()
 		):
 			ships.append(ship)
 	return ships

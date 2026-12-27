@@ -30,7 +30,7 @@ func test_the_bar_mounts_and_unmounts_guns_near_a_yard() -> void:
 	var rack: GunRack = _panel.get_node("%GunRack")
 	assert_bool(rack.visible).is_false()
 	assert_str(_text()).contains("Sans canon")
-	_port.gun_store = {GunType.SWIVEL_GUN: 2, GunType.SAKER: 5}
+	_port.armory = {GunType.SWIVEL_GUN: 2, GunType.SAKER: 5}
 	_show()
 	assert_bool(rack.visible).is_true()
 	var row: GunRack.Row = rack.get_child(0)

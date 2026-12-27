@@ -34,19 +34,19 @@ func test_every_side_forges_mounts_and_unmounts_its_own_guns() -> void:
 		for gun: int in GunType.of_faction(_state.players[player_id].faction):
 			names.append(GunType.NAMES[gun])
 			assert_str(_forge(player_id, gun)).is_empty()
-			assert_int(_seen_port(player_id).guns_in_store(gun)).is_equal(0)
+			assert_int(_seen_port(player_id).in_armory(gun)).is_equal(0)
 			_simulation.advance(_balance.gun_batch_time + 0.1)
-			assert_int(_seen_port(player_id).guns_in_store(gun)).is_equal(_balance.gun_batch)
+			assert_int(_seen_port(player_id).in_armory(gun)).is_equal(_balance.gun_batch)
 			assert_str(_mount(ship, gun)).is_empty()
 			assert_dict(_seen(player_id, ship).guns).is_equal({gun: 1})
 			assert_str(_mount(ship, gun, true)).is_empty()
 			assert_dict(_seen(player_id, ship).guns).is_equal({gun: 5})
 			assert_str(_unmount(ship, gun)).is_empty()
 			assert_int(ship.guns[gun]).is_equal(4)
-			assert_int(_port(player_id).guns_in_store(gun)).is_equal(1)
+			assert_int(_port(player_id).in_armory(gun)).is_equal(1)
 			assert_str(_unmount(ship, gun, true)).is_empty()
 			assert_dict(ship.guns).is_empty()
-			assert_int(_port(player_id).guns_in_store(gun)).is_equal(5)
+			assert_int(_port(player_id).in_armory(gun)).is_equal(5)
 			assert_str(_unmount(ship, gun)).contains("n'a pas ce canon")
 	assert_array(names).is_equal([
 		"Canon de 24 livres", "Grande couleuvrine", "Pierrier", "Sacre", "Pedrero", "Culebrina",
@@ -61,10 +61,10 @@ func test_batches_are_paid_at_once_and_made_one_after_the_other() -> void:
 	assert_int(_port(FRENCH_ID).stock_of(Goods.STONE)).is_equal(0)
 	assert_str(_forge(FRENCH_ID, GunType.HEAVY_CANNON)).contains("Il manque")
 	_simulation.advance(_balance.gun_batch_time + 0.1)
-	assert_dict(_port(FRENCH_ID).gun_store).is_equal({GunType.HEAVY_CANNON: 5})
+	assert_dict(_port(FRENCH_ID).armory).is_equal({GunType.HEAVY_CANNON: 5})
 	_simulation.advance(_balance.gun_batch_time + 0.1)
-	assert_int(_port(FRENCH_ID).guns_in_store(GunType.GREAT_CULVERIN)).is_equal(5)
-	assert_array(_port(FRENCH_ID).gun_queue).is_empty()
+	assert_int(_port(FRENCH_ID).in_armory(GunType.GREAT_CULVERIN)).is_equal(5)
+	assert_array(_port(FRENCH_ID).forge_queue).is_empty()
 
 
 ## Aucun prix ne demande ce que ce camp ne peut pas se procurer.
@@ -82,7 +82,7 @@ func test_a_ship_never_carries_more_guns_than_its_class_allows() -> void:
 	}
 	for ship_class: int in limits:
 		var ship: Ship = _bare(FRENCH_ID, ship_class)
-		_port(FRENCH_ID).gun_store = {GunType.HEAVY_CANNON: 4, GunType.GREAT_CULVERIN: 40}
+		_port(FRENCH_ID).armory = {GunType.HEAVY_CANNON: 4, GunType.GREAT_CULVERIN: 40}
 		_mount(ship, GunType.HEAVY_CANNON, true)
 		_mount(ship, GunType.GREAT_CULVERIN, true)
 		assert_int(ship.gun_count()).is_equal(limits[ship_class])
@@ -143,7 +143,7 @@ func test_a_built_ship_leaves_the_yard_without_guns() -> void:
 func test_nothing_works_without_a_shipyard() -> void:
 	var ship: Ship = _bare(FRENCH_ID)
 	var port: Port = _port(FRENCH_ID)
-	port.gun_store = {GunType.HEAVY_CANNON: 5}
+	port.armory = {GunType.HEAVY_CANNON: 5}
 	assert_str(_mount(ship, GunType.HEAVY_CANNON)).is_empty()
 	port.remove_building(port.buildings.find(Building.SHIPYARD))
 	for refusal: String in [
@@ -155,7 +155,7 @@ func test_nothing_works_without_a_shipyard() -> void:
 
 func test_a_ship_far_from_the_yard_cannot_be_armed() -> void:
 	var ship: Ship = _bare(FRENCH_ID, ShipClass.SMALL, SEA)
-	_port(FRENCH_ID).gun_store = {GunType.HEAVY_CANNON: 5}
+	_port(FRENCH_ID).armory = {GunType.HEAVY_CANNON: 5}
 	assert_str(_mount(ship, GunType.HEAVY_CANNON)).contains("près d'un de vos ports")
 	assert_str(_simulation.submit(
 		PIRATE_ID, GunsmithSystem.mount_order(ship.id, GunType.HEAVY_CANNON)
@@ -168,24 +168,24 @@ func test_work_waits_for_a_standing_shipyard() -> void:
 	_forge(FRENCH_ID, GunType.HEAVY_CANNON)
 	port.remove_building(port.buildings.find(Building.SHIPYARD))
 	_simulation.advance(_balance.gun_batch_time * 2.0)
-	assert_dict(port.gun_store).is_empty()
+	assert_dict(port.armory).is_empty()
 	port.add_building(Building.SHIPYARD, port.position + Vector2(-8, 0))
 	_simulation.advance(_balance.gun_batch_time + 0.1)
-	assert_int(port.guns_in_store(GunType.HEAVY_CANNON)).is_equal(5)
+	assert_int(port.in_armory(GunType.HEAVY_CANNON)).is_equal(5)
 
 
 func test_a_rival_sees_the_guns_of_a_ship_but_not_those_of_a_port() -> void:
 	var port: Port = _port(FRENCH_ID)
-	port.gun_store = {GunType.HEAVY_CANNON: 5}
+	port.armory = {GunType.HEAVY_CANNON: 5}
 	_forge(FRENCH_ID, GunType.GREAT_CULVERIN)
 	var ship: Ship = _state.add_ship(FRENCH_ID, SEA)
 	var rival: PlayerView = _view(PIRATE_ID)
 	assert_int(rival.ships[ship.id].gun_count()).is_equal(15)
-	assert_dict(rival.ports[port.id].gun_store).is_empty()
-	assert_array(rival.ports[port.id].gun_queue).is_empty()
-	assert_float(rival.ports[port.id].gun_time_left).is_equal(0.0)
-	assert_dict(port.to_dict(false)).not_contains_keys(["gun_store", "gun_queue", "gun_time_left"])
-	assert_array(_seen_port(FRENCH_ID).gun_queue).is_equal([GunType.GREAT_CULVERIN])
+	assert_dict(rival.ports[port.id].armory).is_empty()
+	assert_array(rival.ports[port.id].forge_queue).is_empty()
+	assert_float(rival.ports[port.id].forge_time_left).is_equal(0.0)
+	assert_dict(port.to_dict(false)).not_contains_keys(["armory", "forge_queue", "forge_time_left"])
+	assert_array(_seen_port(FRENCH_ID).forge_queue).is_equal([GunType.GREAT_CULVERIN])
 
 
 func test_a_captured_ship_keeps_its_guns_and_a_captured_port_its_store() -> void:
@@ -199,10 +199,10 @@ func test_a_captured_ship_keeps_its_guns_and_a_captured_port_its_store() -> void
 	assert_dict(prey.guns).is_equal({GunType.PEDRERO: 15})
 	var port: Port = _port(FRENCH_ID)
 	_forge(FRENCH_ID, GunType.HEAVY_CANNON)
-	port.gun_store = {GunType.HEAVY_CANNON: 5}
+	port.armory = {GunType.HEAVY_CANNON: 5}
 	_state.transfer_port(port, PIRATE_ID)
-	assert_dict(port.gun_store).is_equal({GunType.HEAVY_CANNON: 5})
-	assert_array(port.gun_queue).is_empty()
+	assert_dict(port.armory).is_equal({GunType.HEAVY_CANNON: 5})
+	assert_array(port.forge_queue).is_empty()
 
 
 func test_a_new_whaler_leaves_its_guns_at_the_port() -> void:
@@ -214,7 +214,7 @@ func test_a_new_whaler_leaves_its_guns_at_the_port() -> void:
 		FRENCH_ID, ShipClassSystem.choose_order(ship.id, ShipClass.WHALER)
 	)).is_empty()
 	assert_dict(ship.guns).is_empty()
-	assert_dict(_port(FRENCH_ID).gun_store).is_equal(
+	assert_dict(_port(FRENCH_ID).armory).is_equal(
 		{GunType.HEAVY_CANNON: 3, GunType.GREAT_CULVERIN: 2}
 	)
 

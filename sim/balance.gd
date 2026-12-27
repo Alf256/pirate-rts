@@ -808,9 +808,24 @@ var gun_cost: Dictionary[int, Dictionary] = {
 	GunType.LONG: _cost({Goods.WOOD: 1, Goods.STONE: 2}),
 }  # Repère
 var gun_batch_time: float = 15.0  # Repère
-var gun_queue_limit: int = 6  # Repère
+var forge_queue_limit: int = 6  # Repère
 ## Ce que chaque munition multiplie : dégâts de près, puis au bout de la portée.
-var ammo_damage: Dictionary[int, Array] = {Ammo.ROUND_SHOT: [1.0, 1.0]}
+var ammo_damage: Dictionary[int, Array] = {
+	Ammo.ROUND_SHOT: [1.0, 1.0],
+	Ammo.CHAIN_SHOT: [1.6, 0.4],
+}  # Repère
+## Soute à armement, en boulets et en tirs de poudre pour chaque canon que le navire peut porter.
+var shots_per_gun: int = 20  # Repère
+## Boulets d'un lot et son prix, tirs d'une poudre noire, et prix de la même charge pour un
+## joueur qui n'a pas de poudre. Un clic déplace `shots_moved` boulets.
+var ammo_batch: int = 100  # Repère
+var ammo_cost: Dictionary[int, Dictionary] = {
+	Ammo.ROUND_SHOT: _cost({Goods.STONE: 1}),
+	Ammo.CHAIN_SHOT: _cost({Goods.WOOD: 1, Goods.STONE: 1}),
+}  # Repère
+var shots_per_powder: int = 100  # Repère
+var bought_powder_cost: Dictionary[int, int] = _cost({Goods.WOOD: 2, Goods.STONE: 2})  # Repère
+var shots_moved: int = 50
 ## Chance d'un boulet au niveau 1, à bonne distance, et ce qu'ajoute chaque niveau du navire.
 ## Hors de la bonne distance, elle est multipliée par `hit_bad_distance`.
 var hit_chance_base: float = 0.5
@@ -822,6 +837,8 @@ var boat_hit_chance: float = 0.15  # Repère
 var point_blank_range: float = 15.0  # Repère
 ## Pendant une attaque, le navire se tient à cette part de la bonne distance de ses canons.
 var attack_distance_share: float = 0.8  # Repère
+## Avec des boulets chaînés, il s'approche davantage.
+var chain_distance_share: float = 0.5  # Repère
 
 # Abordage
 var boarding_hull_ratio: float = 0.5
@@ -1154,6 +1171,21 @@ func standard_guns(ship: Ship, faction: int) -> Dictionary[int, int]:
 	return guns
 
 
+## Tirs que contient sa soute à armement.
+func magazine_of(ship: Ship) -> int:
+	return gun_limit_of(ship) * shots_per_gun
+
+
+## Un navire qui arrive déjà armé : ses canons, et une soute pleine de poudre et de boulets
+## pleins.
+func arm(ship: Ship, faction: int) -> void:
+	ship.guns = standard_guns(ship, faction)
+	ship.powder = magazine_of(ship)
+	ship.shots.clear()
+	if ship.powder > 0:
+		ship.shots[Ammo.ROUND_SHOT] = ship.powder
+
+
 ## Portée et dégâts de ce canon.
 func stats_of_gun(gun: int) -> GunStats:
 	return gun_stats[GunType.range_of(gun)]
@@ -1165,11 +1197,6 @@ func broadside_of(ship: Ship) -> Dictionary[int, int]:
 	for gun: int in guns:
 		guns[gun] = ceili(guns[gun] / 2.0)
 	return guns
-
-
-## Munition chargée. Chaque navire a des boulets pleins, sans limite.
-func ammo_of(_ship: Ship) -> int:
-	return Ammo.ROUND_SHOT
 
 
 ## Au-delà, ce canon ne tire pas.
@@ -1233,7 +1260,10 @@ func attack_distance_of(ship: Ship) -> float:
 	if ship.guns.is_empty():
 		return 0.0
 	var main: int = ship.guns.find_key(ship.guns.values().max())
-	return lerpf(stats_of_gun(main).good_min, stats_of_gun(main).good_max, attack_distance_share)
+	return lerpf(
+		stats_of_gun(main).good_min, stats_of_gun(main).good_max,
+		chain_distance_share if ship.loaded_ammo() == Ammo.CHAIN_SHOT else attack_distance_share
+	)
 
 
 func ability_reload_time_of(ship: Ship) -> float:

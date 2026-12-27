@@ -46,11 +46,11 @@ var build_duration: float = 0.0
 ## l'hôte.
 var build_payment: Dictionary[int, Dictionary] = {}
 
-## Canons finis, gardés ici, par sorte. Ceux à fabriquer, un lot par entrée, le premier en
+## Canons et boulets finis, gardés ici, par sorte. Ceux à fabriquer, un lot par entrée, le premier en
 ## cours, et secondes avant la fin de ce lot. Seul le propriétaire les connaît.
-var gun_store: Dictionary[int, int] = {}
-var gun_queue: Array[int] = []
-var gun_time_left: float = 0.0
+var armory: Dictionary[int, int] = {}
+var forge_queue: Array[int] = []
+var forge_time_left: float = 0.0
 
 ## Recrue déjà payée, dont les porteurs apportent l'équipement à la caserne : le type de
 ## son ordre, ou "". Seul le propriétaire la connaît. Ce que chaque port a payé pour elle
@@ -111,16 +111,16 @@ func take_goods(goods: int) -> void:
 	stockpile[goods] -= 1
 
 
-func guns_in_store(gun: int) -> int:
-	return gun_store.get(gun, 0)
+func in_armory(gun: int) -> int:
+	return armory.get(gun, 0)
 
 
 ## Un nombre négatif en retire.
-func store_guns(gun: int, count: int) -> void:
-	assert(guns_in_store(gun) + count >= 0)
-	gun_store[gun] = guns_in_store(gun) + count
-	if gun_store[gun] == 0:
-		gun_store.erase(gun)
+func store_arms(gun: int, count: int) -> void:
+	assert(in_armory(gun) + count >= 0)
+	armory[gun] = in_armory(gun) + count
+	if armory[gun] == 0:
+		armory.erase(gun)
 
 
 ## Ressources que ce port peut fournir, maintenant ou plus tard.
@@ -317,9 +317,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["stockpile"] = stockpile.duplicate()
 		data["build_time_left"] = build_time_left
 		data["build_duration"] = build_duration
-		data["gun_store"] = gun_store.duplicate()
-		data["gun_queue"] = PackedInt64Array(gun_queue)
-		data["gun_time_left"] = gun_time_left
+		data["armory"] = armory.duplicate()
+		data["forge_queue"] = PackedInt64Array(forge_queue)
+		data["forge_time_left"] = forge_time_left
 		data["recruit_order"] = recruit_order
 		data["refining"] = refining.duplicate()
 		data["paused_products"] = PackedInt64Array(paused_products)
@@ -354,9 +354,9 @@ static func from_dict(data: Dictionary) -> Port:
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.build_time_left = data.get("build_time_left", 0.0)
 	port.build_duration = data.get("build_duration", 0.0)
-	port.gun_store.assign(data.get("gun_store", {}) as Dictionary)
-	port.gun_queue.assign(Array(data.get("gun_queue", PackedInt64Array()) as PackedInt64Array))
-	port.gun_time_left = data.get("gun_time_left", 0.0)
+	port.armory.assign(data.get("armory", {}) as Dictionary)
+	port.forge_queue.assign(Array(data.get("forge_queue", PackedInt64Array()) as PackedInt64Array))
+	port.forge_time_left = data.get("forge_time_left", 0.0)
 	port.recruit_order = data.get("recruit_order", &"")
 	port.refining.assign(data.get("refining", {}) as Dictionary)
 	port.paused_products.assign(

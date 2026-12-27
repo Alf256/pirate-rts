@@ -10,6 +10,8 @@ static func same_ships() -> Balance:
 		balance.ship_stats[type] = ShipStats.new()
 	balance.gun_damage = {}
 	balance.gun_shock = {}
+	# Les munitions sont testées dans magazine_test.
+	balance.shots_per_gun = 1000000
 	return balance
 
 

@@ -17,7 +17,7 @@ var _balance := Balance.new()
 var _view: PlayerView
 var _selected: Array[int] = []
 
-## La ligne des canons, puis les détails.
+## La ligne des canons, celle des munitions, puis les détails.
 @onready var _single: VBoxContainer = %Single
 @onready var _portrait: TextureRect = %Portrait
 @onready var _name_editor: ShipNameEditor = %ShipNameEditor
@@ -32,6 +32,7 @@ var _selected: Array[int] = []
 @onready var _class_choice: ShipClassChoice = %ShipClassChoice
 @onready var _upgrade_choice: WhalerUpgradeChoice = %WhalerUpgradeChoice
 @onready var _gun_rack: GunRack = %GunRack
+@onready var _magazine_rack: MagazineRack = %MagazineRack
 @onready var _repair: ActionButton = %Repair
 @onready var _whaleboats: ActionButton = %Whaleboats
 @onready var _cards: HFlowContainer = %Cards
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_whaleboats.chosen.connect(order_given.emit)
 	_module_choice.order_given.connect(order_given.emit)
 	_gun_rack.order_given.connect(order_given.emit)
+	_magazine_rack.order_given.connect(order_given.emit)
 	_class_choice.order_given.connect(order_given.emit)
 	_upgrade_choice.order_given.connect(order_given.emit)
 
@@ -129,6 +131,7 @@ func _show_details(ship: Ship) -> void:
 	_module_choice.show_ship(ship, _view)
 	_class_choice.show_ship(ship, _view)
 	_gun_rack.show_ship(ship, _view)
+	_magazine_rack.show_ship(ship, _view)
 	_upgrade_choice.show_ship(ship, _balance)
 	_modules.text = _describe_modules(ship)
 

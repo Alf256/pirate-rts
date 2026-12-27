@@ -85,7 +85,7 @@ func add_player(id: int, faction: int) -> Player:
 	return player
 
 
-## Il porte d'office tous ses canons, à courte portée. `LaunchSystem` les retire à un navire
+## Il porte d'office tous ses canons, à courte portée, et une soute pleine. `LaunchSystem` les retire à un navire
 ## construit.
 func add_ship(
 	owner_id: int, position: Vector2, heading: float = 0.0, ship_class: int = ShipClass.NONE
@@ -99,7 +99,7 @@ func add_ship(
 	ship.type = ShipType.of_faction(faction_of(owner_id))
 	ship.ship_class = ship_class
 	ship.hull = balance.max_hull_of(ship)
-	ship.guns = balance.standard_guns(ship, faction_of(owner_id))
+	balance.arm(ship, faction_of(owner_id))
 	ships[ship.id] = ship
 	return ship
 
@@ -160,8 +160,8 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 	port.owner_id = new_owner_id
 	port.refining.clear()
 	port.paused_products.clear()
-	port.gun_queue.clear()
-	port.gun_time_left = 0.0
+	port.forge_queue.clear()
+	port.forge_time_left = 0.0
 	port.end_capture()
 	_find_harvestable(port)
 

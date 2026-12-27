@@ -97,7 +97,7 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 func test_the_guns_only_add_a_line_to_the_bar() -> void:
 	var port: Port = _state.ports[_port_id]
 	port.add_building(Building.SHIPYARD, PORT_PLACE + Vector2(0, -12))
-	port.gun_store = {GunType.HEAVY_CANNON: 5, GunType.GREAT_CULVERIN: 5}
+	port.armory = {GunType.HEAVY_CANNON: 5, GunType.GREAT_CULVERIN: 5}
 	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
 	_show()
 	_bar.set_selected(_ships.slice(0, 1))
