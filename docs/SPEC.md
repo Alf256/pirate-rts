@@ -194,7 +194,7 @@ Propres aux Espagnols :
 - Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre, mais seulement avec les canons qu'on voit : la petite tour de son quai à partir du niveau 3, et ceux de son Fort. Avant, il ne tire pas. La Tour, bâtiment à poser, tire avec les siens depuis sa place, même dans un port de niveau 1.
 - Chaque canon visible tire un boulet, qui part de sa bouche, sur l'ennemi le plus proche de lui.
 - Un canon ne tire que devant lui, dans un arc de 110°, à 60 unités au plus. La petite tour ne couvre que la mer ; les canons du Fort suivent ses côtés, et ceux de l'arrière gardent les terres sans jamais tirer vers la mer. La Tour tourne avec la molette au moment de la poser : ses canons tournent avec elle.
-- L'arc de chaque canon se dessine au sol quand on choisit son port, toujours pour un port ennemi, et pendant qu'on pose une Tour. Un port sans canon n'en montre aucun.
+- L'arc de chaque canon se dessine au sol quand on choisit son port, toujours pour un port ennemi, et pendant qu'on pose une Tour. Un clic sur une de ses Tours montre les arcs de ses canons, et en vert celui du canon qu'ajoutera le niveau suivant. Un port sans canon n'en montre aucun.
 - Un canonnier sert chaque canon. Il abaisse son boutefeu quand le coup part, puis le canon fume 3 à 4 secondes. Les Français ont leur unité de canonniers ; les autres camps, leurs propres soldats. Ce n'est qu'un décor : il ne se blesse pas.
 - Un port ne se détruit pas, il se prend : voir « Attaque des ports ».
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 5 : voir « Améliorations ».

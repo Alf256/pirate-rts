@@ -8,6 +8,8 @@ extends Control
 
 signal selected(port_id: int)
 signal order_given(order: Order)
+## La Tour dont le menu est ouvert, à ce niveau : 0 en chantier, -1 si ce n'est pas une Tour.
+signal tower_shown(balance: Balance, place: Vector2, turn: int, level: int)
 
 ## Ce qu'un clic peut désigner : ses endroits, chacun avec le rayon où il se touche.
 class Target:
@@ -222,9 +224,11 @@ func _site() -> Worksite:
 
 func _refresh() -> void:
 	if _port_id == 0 or _view == null:
+		tower_shown.emit(null, Vector2.ZERO, 0, -1)
 		return
 	var port: Port = _view.ports[_port_id]
 	var site: Worksite = _site()
+	_show_tower(port, site)
 	_show_works(port, site)
 	if not _is_built(port):
 		_show_site(port, site)
@@ -232,6 +236,18 @@ func _refresh() -> void:
 		_show_building(port, port.building_at(_place))
 	else:
 		_show_farm(port, port.building_at(_place) if _goods == Goods.WOOD else -1)
+
+
+func _show_tower(port: Port, site: Worksite) -> void:
+	var index: int = -1 if _is_farm() else port.building_at(_place)
+	if index >= 0 and port.buildings[index] == Building.TOWER:
+		tower_shown.emit(
+			_view.balance(), _place, port.building_turns[index], port.building_levels[index]
+		)
+	elif index < 0 and site != null and site.building == Building.TOWER:
+		tower_shown.emit(_view.balance(), _place, site.turn, 0)
+	else:
+		tower_shown.emit(null, Vector2.ZERO, 0, -1)
 
 
 func _show_works(port: Port, site: Worksite) -> void:
