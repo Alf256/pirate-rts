@@ -8,7 +8,7 @@ JADE, RED, GOLD, BONE = '#1fa58a', '#d9432b', '#ffc22e', '#f6e8c0'
 INK = '#3a2210'
 
 
-def roof(t, cx, top, base, w, rows, lobes):
+def roof(t, cx, top, base, w, rows, lobes, color=THATCH):
     """Grosses mèches de paille en quelques rangs."""
     h = base - top
     half = lambda k: w * (.13 + .87 * k ** .86)
@@ -34,15 +34,15 @@ def roof(t, cx, top, base, w, rows, lobes):
                 pts.append((x - 4, y - 20))
 
         def locks():
-            lo = mix(THATCH, '#2a1030', .36)
+            lo = mix(color, '#2a1030', .36)
             t.flat([(cx - a - 30, y0 - 20, 1), (cx + a + 30, y0 - 20, 1), (cx + a + 26, y0 + h / rows * .5), (cx, y0 + h / rows * .5 + a * .24 + 10), (cx - a - 26, y0 + h / rows * .5)], lo)
             t.flat([(cx + a * .35, y0, 1), (cx + b * .42, y1 + bow), (cx + b * .46, y1 + 80, 1), (cx + b * 1.3, y1 + 60, 1), (cx + a * 1.4, y0, 1)], lo)
             for u, x, y in cuts:
                 x0 = cx + u * a
                 t.line([(x0 + (x - x0) * .45, y0 + (y - y0) * .45), (x, y - 14)], 6, INK, .8)
                 if u < .3:
-                    t.line([(x0 + (x - x0) * .55 - b / n * .75, y0 + (y - y0) * .6), (x - b / n * .75, y - 4)], 9, '#f8d98a')
-        t.form(pts, THATCH, ink=INK, w=9, cast=(0, 0), rim=0, inner=locks)
+                    t.line([(x0 + (x - x0) * .55 - b / n * .75, y0 + (y - y0) * .6), (x - b / n * .75, y - 4)], 9, mix(color, '#fff3c0', .5))
+        t.form(pts, color, ink=INK, w=9, cast=(0, 0), rim=0, inner=locks)
 
 
 def sun(t, x, y, r, back=JADE):
@@ -52,14 +52,14 @@ def sun(t, x, y, r, back=JADE):
     t.raw(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{GOLD}"/><circle cx="{x - r * .15}" cy="{y - r * .18}" r="{r * .55}" fill="#fff0a0"/>')
 
 
-def hut(t, cx, base, w, h, rise, rows, lobes, band, door=0):
+def hut(t, cx, base, w, h, rise, rows, lobes, band, door=0, thatch=THATCH, walls=WALL):
     bow = w * .2
     wall = [(cx - w, base - h, 1), (cx + w, base - h, 1), (cx + w * .96, base, 1), (cx, base + bow * 1.5), (cx - w * .96, base, 1)]
 
     def cane():
         for i in range(1, 9):
             u = -1 + i / 4.5
-            t.line([(cx + u * w, base - h), (cx + u * w * .97, base + bow * 1.2 * (1 - u * u) + 4)], 5, mix(WALL, INK, .55))
+            t.line([(cx + u * w, base - h), (cx + u * w * .97, base + bow * 1.2 * (1 - u * u) + 4)], 5, mix(walls, INK, .55))
         t.raw(f'<path d="M{cx - w * 1.1} {base - h * .5}Q{cx} {base - h * .5 + bow * 2.2} {cx + w * 1.1} {base - h * .5}" fill="none" stroke="{INK}" stroke-width="40"/><path d="M{cx - w * 1.1} {base - h * .5}Q{cx} {base - h * .5 + bow * 2.2} {cx + w * 1.1} {base - h * .5}" fill="none" stroke="{band}" stroke-width="28"/>')
         for i in range(9):
             u = -.9 + i * .225
@@ -67,11 +67,11 @@ def hut(t, cx, base, w, h, rise, rows, lobes, band, door=0):
             t.flat([(x - 10, y + 10, 1), (x, y - 9, 1), (x + 10, y + 10, 1)], BONE)
         t.flat([(cx - w * 1.1, base - h * 1.1, 1), (cx + w * 1.1, base - h * 1.1, 1), (cx + w * 1.1, base - h * .72, 1), (cx, base - h * .6 + bow), (cx - w * 1.1, base - h * .72, 1)], '#2a1030', .42)
         t.flat([(cx + w * .5, base - h, 1), (cx + w * .54, base + bow * 2, 1), (cx + w * 1.2, base + bow * 2, 1), (cx + w * 1.2, base - h, 1)], '#2a1030', .33)
-    t.form(wall, WALL, ink=INK, w=10, cast=(0, 0), rim=0, inner=cane)
+    t.form(wall, walls, ink=INK, w=10, cast=(0, 0), rim=0, inner=cane)
     x, y, a, b = cx + door * w, base + bow * .75 * (1 - door * door) + 3, w * .31, h * .98
     t.form([(x - a, y, 1), (x - a * .9, y - b * .7), (x, y - b), (x + a * .9, y - b * .7), (x + a, y, 1), (x, y + 7)], '#3b1f17', [], ink=INK, w=9, cast=(0, 0), rim=0)
     t.form([(x - a * .85, y - b * .75), (x, y - b * .98), (x + a * .85, y - b * .75), (x + a * .55, y - b * .3, 1), (x + a * .2, y - b * .52, 1), (x - a * .2, y - b * .28, 1), (x - a * .72, y - b * .46, 1)], RED, ink=INK, w=6, cast=(7, 5), rim=4)
-    roof(t, cx, base - h - rise, base - h + 14, w * 1.42, rows, lobes)
+    roof(t, cx, base - h - rise, base - h + 14, w * 1.42, rows, lobes, thatch)
     top = base - h - rise
     for k in (-1, 1, 0):
         t.log(cx + k * 6, top + 22, cx + k * 26, top - 40 + abs(k) * 12, 9, w=7)

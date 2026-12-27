@@ -1,212 +1,159 @@
-"""Bâtiments : le village, les chasseurs, les cueilleurs et les pêcheurs."""
-from draw import *
-
-MANGO = ('#ffb03a', '#d0621f', '#ffe9a0')
-GUAVA = ('#ee5a4c', '#a12a30', '#ffc0a0')
-PLUM = ('#a24f9a', '#5d2763', '#e3a3d6')
+"""Chasseurs, cueilleurs et pêcheurs, troisième style."""
+from props import *
 
 
-def stage(a, x0, y0, x1, y1, w):
-    """Ponton de rondins, du rivage vers le large."""
-    n = 9
-    for i in (0, 3, 6, 9):
-        t = i / n
-        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        for side in (-1, 1):
-            a.log(x + side * w * .92, y + 4, x + side * w * .92, y + 50, 15)
-            a.foam(x + side * w * .92, y + 54, 17)
-    for i in range(n + 1):
-        t = i / n
-        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        a.limb(f'M{x - w} {y + rnd.uniform(-3, 3)}L{x + w} {y + rnd.uniform(-3, 3)}', *rnd.choice([(WOOD, WOOD_D, WOOD_L), ('#b5764a', '#6f4128', '#e2ab72')]), 19, 4.5)
+def rack(t, x, y, w, h, color):
+    """Peau tendue sur son cadre."""
+    for a in (-1, 1):
+        t.log(x + a * w, y, x + a * w * .92, y - h, 11)
+    t.log(x - w * 1.2, y - h * .92, x + w * 1.2, y - h * .92, 11)
+    top, low = y - h * .82, y - h * .1
+    t.form([(x - w * .62, top, 1), (x, top + 16), (x + w * .62, top, 1), (x + w * .46, top + h * .22), (x + w * .74, low, 1), (x + w * .3, low - 14), (x, low + 20, 1), (x - w * .3, low - 14), (x - w * .74, low, 1), (x - w * .46, top + h * .22)], color,
+           [[(x + w * .16, top, 1), (x + w * .1, low + 40, 1), (x + w * 1.2, low + 40, 1), (x + w * 1.2, top, 1)]], ink=INK, w=9, cast=(0, 0), rim=6)
+    for k in (.3, .46):
+        t.line([(x - w * .24, top + h * k), (x, top + h * k + 12), (x + w * .2, top + h * k)], 7, mix(color, INK, .6))
+    for a, yy in ((-1, top + 6), (1, top + 6), (-1, low - 4), (1, low - 4)):
+        t.line([(x + a * w * .62, yy), (x + a * w * .96, yy - 6)], 6, INK)
 
 
-def banner(a, x, y, h):
-    a.log(x, y, x, y - h, 11)
-    a.cel(f'M{x + 5} {y - h + 8}L{x + 62} {y - h + 14}L{x + 56} {y - h + 100}L{x + 34} {y - h + 82}L{x + 8} {y - h + 104}Z', JADE, JADE_D, JADE_L, (9, 6), 5,
-          lambda: sun(a, x + 33, y - h + 46, 13))
-    for k, t in ((-24, (CORAL, CORAL_D, CORAL_L)), (24, (SUN, SUN_D, SUN_L)), (0, (JADE, JADE_D, JADE_L))):
-        a.feather(x, y - h + 4, k, 44, t)
-
-
-def sun(a, x, y, r, color=SUN_L):
-    for i in range(8):
-        t = math.tau * i / 8
-        a.line(f'M{x + math.cos(t) * r * 1.35} {y + math.sin(t) * r * 1.35}L{x + math.cos(t) * r * 1.85} {y + math.sin(t) * r * 1.85}', color, r * .32)
-    a.raw(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}"/><circle cx="{x}" cy="{y}" r="{r * .45}" fill="{CORAL}"/>')
-
-
-def pueblo():
-    a = Art(3)
-    a.water(450, 640, 420, 190)
-    a.ground(500, 455, 430, 215)
-    a.flat(blob(520, 540, 250, 90), '#e2bd7a', .9)
-    a.palm(150, 420, 225, -16, 1.0)
-    a.palm(858, 420, 240, 14, 1.05)
-    a.hut(250, 435, 82, 74, 1.3, CORAL, .12, 4, (JADE, JADE_D, JADE_L))
-    a.hut(755, 440, 84, 74, 1.3, SUN_D, -.12, 4, (JADE, JADE_D, JADE_L))
-    a.hut(500, 470, 140, 104, 1.4, JADE, 0, 6)
-    sun(a, 500, 338, 17)
-    banner(a, 672, 575, 170)
-    a.fire(520, 592, 25)
-    a.pot(380, 585, 28)
-    a.pot(335, 602, 21, (JADE, JADE_D, JADE_L))
-    a.basket(765, 590, 36, 38, (MANGO, GUAVA, MANGO))
-    a.bush(862, 540, 58)
-    a.bush(130, 560, 54)
-    stage(a, 330, 625, 300, 742, 46)
-    a.group(560, 742, .5)
-    hull(a, 260)
-    a.end()
-    return a
-
-
-def hull(a, w, low=46, band=JADE):
-    """Coque creusée dans un tronc, aux bouts relevés, centrée sur sa ligne d'eau."""
-    d = f'M{-w} {-low * 1.75}Q{-w * .82} {-low * .55} {-w * .5} {-low * .5}L{w * .5} {-low * .5}Q{w * .82} {-low * .55} {w} {-low * 1.75}Q{w * .98} {low * .5} {w * .55} {low * .8}Q0 {low * 1.15} {-w * .55} {low * .8}Q{-w * .98} {low * .5} {-w} {-low * 1.75}Z'
-
-    def deco():
-        a.line(f'M{-w} {-low * .75}Q{-w * .75} {-low * .05} {-w * .5} {-low * .06}L{w * .5} {-low * .06}Q{w * .75} {-low * .05} {w} {-low * .75}', band, 19)
-        n = int(w / 13)
-        a.line('M' + 'L'.join(f'{-w * .62 + w * 1.24 * i / n:.1f} {-low * .06 + (6 if i % 2 else -6):.1f}' for i in range(n + 1)), CREAM_L, 4)
-        for y in (.3, .6):
-            a.line(f'M{-w * .7} {low * y}Q0 {low * (y + .3)} {w * .6} {low * y}', WOOD_D, 4, .6)
-    a.cel(d, WOOD, WOOD_D, WOOD_L, (8, 16), 7, deco)
-
-
-def hide(a, x, y, w, h, tones):
-    """Une peau tendue sur son cadre."""
-    a.log(x - w, y, x - w, y - h * 1.12, 11)
-    a.log(x + w, y, x + w, y - h * 1.12, 11)
-    a.log(x - w * 1.15, y - h, x + w * 1.15, y - h, 11)
-    t, b = y - h * .88, y - h * .14
-    d = f'M{x - w * .62} {t}Q{x} {t + 14} {x + w * .62} {t}L{x + w * .5} {t + h * .22}Q{x + w * .42} {t + h * .4} {x + w * .7} {b}Q{x + w * .3} {b - 10} {x} {b + 10}Q{x - w * .3} {b - 10} {x - w * .7} {b}Q{x - w * .42} {t + h * .4} {x - w * .5} {t + h * .22}Z'
-    a.cel(d, *tones, (9, 6), 5)
-    for sx, yy in ((-1, t), (1, t), (-1, b), (1, b)):
-        a.line(f'M{x + sx * w * .6} {yy}L{x + sx * w} {yy - 8}', INK, 4)
-    a.line(f'M{x - w * .25} {t + h * .3}q{w * .25} 14 {w * .5} 0M{x - w * .2} {t + h * .45}q{w * .2} 12 {w * .4} 0', tones[1], 4, .8)
-
-
-def shelter(a, x, y, s, flip=False):
-    """Abri incliné de palmes, ouvert devant."""
-    a.group(x, y, s, flip)
-    a.raw('<ellipse cx="20" cy="8" rx="165" ry="36" fill="#1d3a22" opacity=".35"/>')
-    a.flat('M-120 0L-96 -120L90 -170L130 0Z', '#4a2a22')
-    a.line('M-120 0L-96 -120L90 -170L130 0Z', INK, 6)
-    a.cel('M-70 2Q-60 -26 0 -24L74 -26Q96 -22 92 4Q10 18 -70 2Z', CORAL, CORAL_D, CORAL_L, (6, 8), 5, lambda: a.line('M-40 -26L-34 10M10 -26L14 12M58 -26L62 8', CREAM_L, 6))
-    a.log(-122, 6, -100, -140, 15)
-    a.log(118, 10, 96, -178, 15)
-    for row in range(4):
-        y0 = -262 + row * 42
-        x0, x1 = -66 - row * 24, 162 - row * 12
-        for i in range(8):
-            t = i / 7
-            px, py = x0 + (x1 - x0) * t, y0 + 34 - t * 26
-            a.cel(f'M{px - 22} {py - 8}Q{px - 32} {py + 40} {px - 18 + rnd.uniform(-4, 4)} {py + 66 + rnd.uniform(-6, 8)}Q{px + 18} {py + 42} {px + 24} {py - 10}Z', *((LEAF, LEAF_D, LEAF_L) if (i + row) % 4 else (STRAW, STRAW_D, STRAW_L)), (7, 6), 4.5, lambda: a.line(f'M{px} {py - 4}L{px - 10} {py + 54}', LEAF_L, 3, .7))
-    a.log(-98, -228, 188, -266, 13)
-    a.end()
+def stake(t, x, y, h):
+    t.form([(x - 20, y, 1), (x - 21, y - h, 1), (x, y - h - 40, 1), (x + 21, y - h, 1), (x + 20, y, 1)], WOOD, [[(x + 4, y + 4, 1), (x + 4, y - h - 50, 1), (x + 40, y - h, 1), (x + 40, y + 4, 1)]], [[(x - 13, y - 14), (x - 13, y - h), (x - 6, y - h), (x - 6, y - 14)]], ink=INK, w=8, **FLAT)
 
 
 def hunters():
-    a = Art(11)
-    a.ground(500, 500, 440, 240, '#7db04a', '#3f7a3b')
-    a.flat(blob(520, 570, 260, 95), '#d9b072', .9)
-    a.tree(150, 420, 95, 90)
-    a.tree(870, 430, 105, 95, tones=('#4d9850', '#235a3c', '#90ce69'))
-    a.tree(720, 330, 80, 70)
-    shelter(a, 375, 505, 1.12)
-    shelter(a, 700, 480, .86, True)
-    hide(a, 215, 655, 62, 150, ('#c98a4b', '#7d4a28', '#f0c284'))
-    hide(a, 800, 650, 66, 158, ('#8b5a3c', '#4e2d20', '#c08a62'))
-    a.fire(515, 640, 32)
-    a.log(445, 652, 458, 540, 10)
-    a.log(588, 652, 575, 540, 10)
-    a.log(440, 548, 594, 548, 9)
-    for x in (486, 520, 552):
-        a.cel(f'M{x - 11} {552}Q{x - 15} {586} {x} {592}Q{x + 15} {586} {x + 11} {552}Z', CORAL, CORAL_D, CORAL_L, (5, 4), 4)
-    a.spear(640, 700, 668, 520)
-    a.spear(672, 704, 676, 512)
-    a.spear(704, 700, 684, 522)
-    a.lash(675, 590, 20)
-    a.basket(335, 715, 40, 40, ())
-    a.cel('M305 676Q335 640 366 676Q336 692 305 676Z', '#8b5a3c', '#4e2d20', '#c08a62', (5, 5), 5)
-    a.bush(905, 600, 56)
-    a.bush(110, 575, 58)
-    return a
+    t = Toon(1100, 1180, 11)
+    t.meadow()
+    path(t)
+    dirt(t, 550, 830, 460, 200)
+    t.flat([(230, 850), (520, 940), (870, 890), (1000, 810), (900, 740), (300, 740)], '#8b5d33')
+    for i, h in enumerate((120, 150, 172, 190)):
+        stake(t, 142 + i * 48, 742 + i * 8, h)
+        stake(t, 958 - i * 48, 742 + i * 8, h)
+    for a, b in (((116, 690), (316, 700)), ((984, 690), (784, 700))):
+        t.line([a, b], 22, INK)
+        t.line([a, b], 11, '#e3c98d')
+    hut(t, 550, 836, 220, 158, 340, 4, 6, RED, 0, LEAF, HIDE)
+    # Lances croisées derrière l'emblème.
+    spear(t, 420, 640, 676, 366, 1.15)
+    spear(t, 680, 640, 424, 366, 1.15)
+    emblem(t, 550, 512, .95, lambda: [t.flat([(-34, 32), (-26, 2), (0, -14), (28, 2), (36, 32), (16, 44), (0, 36), (-16, 44)], GOLD)]
+           + [t.raw(f'<ellipse cx="{x}" cy="{y}" rx="11" ry="15" transform="rotate({x * .6} {x} {y})" fill="{GOLD}"/>') for x, y in ((-42, -8), (-18, -36), (18, -36), (44, -8))])
+    rack(t, 232, 990, 84, 208, '#cf9155')
+    rack(t, 868, 990, 84, 208, '#8d5a3a')
+    # Le boucan.
+    t.log(446, 1022, 462, 878, 12)
+    t.log(666, 1022, 650, 878, 12)
+    fire(t, 556, 1008, 1.15)
+    t.log(426, 890, 686, 890, 11)
+    for x in (506, 556, 606):
+        t.form([(x - 17, 892, 1), (x + 17, 892, 1), (x + 24, 932), (x, 962), (x - 24, 932)], '#c63f28', [[(x + 3, 880, 1), (x + 4, 975, 1), (x + 40, 960, 1), (x + 40, 880, 1)]], [[(x - 14, 904), (x - 8, 904), (x - 9, 932), (x - 15, 930)]], ink=INK, w=8, **FLAT)
+    t.rock(100, 900, 34)
+    t.rock(1010, 890, 38)
+    t.bush(70, 780, 48)
+    t.bush(1034, 770, 48)
+    return t
 
 
-def orchard():
-    a = Art(21)
-    a.ground(500, 490, 455, 250, '#a5cf55', '#5f9a3f', '#dcee86')
-    a.flat(blob(500, 600, 200, 70), '#e2bd7a', .9)
-    a.hut(500, 405, 88, 74, 1.25, SUN_D, 0, 4, (JADE, JADE_D, JADE_L))
-    a.tree(245, 430, 112, 88, MANGO, count=10)
-    a.tree(765, 425, 116, 92, GUAVA, ('#4d9850', '#235a3c', '#90ce69'), 11)
-    a.tree(120, 590, 88, 66, PLUM, ('#7cb53a', '#3b7034', '#c6e566'), 9)
-    a.tree(880, 600, 92, 70, MANGO, count=9)
-    # Échelle de bambou contre le grand arbre.
-    a.log(300, 575, 268, 330, 11)
-    a.log(348, 570, 306, 330, 11)
+def fruit_tree(t, x, y, s, color, leaf='#4f9a2c', seed=1):
+    t.push(x, y, 0, s, s)
+    t.flat(jag(16, 4, 130, 34, 11, .14, seed), '#55890f')
+    t.form([(-34, -190, 1), (-32, -60), (-66, 6, 1), (-18, -8), (10, 14, 1), (30, -8), (66, 2, 1), (36, -60), (38, -190, 1)], '#7a5337', [[(8, -200, 1), (10, -60), (30, 30, 1), (100, 20, 1), (80, -200, 1)]], ink=INK, w=10, cast=(0, 0), rim=6)
+    balls = ((-104, -230, 82), (108, -226, 84), (0, -322, 112), (-58, -286, 92), (66, -282, 92), (0, -216, 92))
+    for a, b, r in balls:
+        t.raw(f'<circle cx="{a}" cy="{b}" r="{r + 9}" fill="#1d3d14"/>')
+    for a, b, r in balls:
+        t.raw(f'<circle cx="{a}" cy="{b}" r="{r}" fill="{mix(leaf, "#0b2a20", .4)}"/>')
+    for a, b, r in balls:
+        t.raw(f'<circle cx="{a - 9}" cy="{b - 16}" r="{r * .84}" fill="{leaf}"/>')
+    for a, b in ((-40, -372), (-132, -262), (84, -272), (-60, -300), (30, -316)):
+        t.raw(f'<ellipse cx="{a}" cy="{b}" rx="26" ry="14" fill="{mix(leaf, "#e6f77a", .45)}"/>')
+    for a, b in ((-118, -210), (-62, -236), (-6, -262), (52, -228), (118, -214), (-84, -318), (4, -356), (84, -322), (-20, -184)):
+        fruit(t, a, b, 23, color)
+    t.pop()
+
+
+def gatherers():
+    t = Toon(1100, 1180, 21)
+    t.meadow()
+    path(t)
+    dirt(t, 550, 870, 440, 180)
+    fruit_tree(t, 226, 800, 1.12, MANGO, '#5aa52c', 1)
+    fruit_tree(t, 874, 800, 1.12, GUAVA, '#3f8f3a', 2)
+    t.flat([(330, 860), (540, 940), (800, 890), (820, 820), (400, 800)], '#8b5d33')
+    hut(t, 550, 846, 166, 134, 312, 4, 6, GOLD)
+    emblem(t, 548, 530, .84, lambda: [t.flat([(-4, -30, 1), (26, -62), (56, -50, 1), (30, -24)], '#a5dc4a'), fruit(t, 0, 10, 38, MANGO)])
+    # Échelle sur le manguier.
+    for x in (292, 356):
+        t.log(x, 940, x - 32, 560, 11)
     for i in range(6):
-        t = .1 + i * .15
-        a.log(300 - 32 * t, 575 - 245 * t, 348 - 42 * t, 570 - 240 * t, 8)
-    a.basket(415, 640, 46, 48, (MANGO, GUAVA, PLUM, MANGO))
-    a.basket(515, 675, 52, 54, (GUAVA, MANGO, GUAVA, MANGO, PLUM))
-    a.basket(620, 640, 44, 46, (PLUM, MANGO, GUAVA))
-    # Séchoir à fruits.
-    for x in (690, 800):
-        a.log(x, 690, x, 610, 11)
-    a.cel('M668 604L822 604L806 632L684 632Z', STRAW, STRAW_D, STRAW_L, (6, 6), 5)
-    for i, t in enumerate((MANGO, GUAVA, MANGO, PLUM, GUAVA)):
-        a.ball(696 + i * 25, 606, 11, *t)
-    for x, y, t in ((300, 660, MANGO), (330, 676, GUAVA), (720, 540, GUAVA)):
-        a.ball(x, y, 10, *t)
-    a.bush(235, 700, 46)
-    return a
+        y = 900 - i * 58
+        t.log(284 - (940 - y) * .084, y, 358 - (940 - y) * .084, y - 4, 9, '#b9814e')
+    # Étal et paniers.
+    for x in (742, 948):
+        t.log(x, 1010, x, 930, 12)
+    t.form([(706, 916, 1), (984, 916, 1), (966, 954, 1), (724, 954, 1)], WOOD, ink=INK, w=10, cast=(0, 14), rim=6)
+    for i, c in enumerate((GUAVA, MANGO, PLUM, GUAVA, MANGO, PLUM)):
+        fruit(t, 744 + i * 40, 902 - (i % 2) * 8, 23, c)
+    basket(t, 460, 1016, 74, 92, (MANGO, GUAVA, MANGO, PLUM))
+    basket(t, 612, 1046, 84, 104, (GUAVA, PLUM, MANGO, GUAVA))
+    basket(t, 196, 986, 60, 76, (PLUM, PLUM, GUAVA))
+    for x, y, c in ((318, 1024, MANGO), (352, 1040, GUAVA), (712, 1052, PLUM)):
+        fruit(t, x, y, 18, c)
+    t.bush(60, 860, 46)
+    t.rock(1026, 1000, 32)
+    return t
+
+
+def deck(t, x, y, w):
+    for i, a in enumerate((-.86, -.3, .3, .86)):
+        t.line([(x + a * w - 34, y + 158), (x + a * w, y + 166), (x + a * w + 34, y + 156)], 10, '#c9f5e6')
+        t.log(x + a * w, y + 148, x + a * w, y - 10, 18)
+    t.form([(x - w * 1.08, y - 34, 1), (x + w * 1.08, y - 34, 1), (x + w * 1.16, y + 22, 1), (x, y + 44), (x - w * 1.16, y + 22, 1)], '#a56d42', [[(x - w * 1.3, y + 6, 1), (x, y + 24), (x + w * 1.3, y + 6, 1), (x + w * 1.3, y + 80, 1), (x - w * 1.3, y + 80, 1)]], ink=INK, w=10, cast=(0, 0), rim=5,
+           inner=lambda: [t.line([(x + w * a, y - 40), (x + w * a * 1.08, y + 50)], 6, INK, .8) for a in (-.85, -.6, -.35, -.1, .15, .4, .65, .9)])
 
 
 def fishers():
-    a = Art(31)
-    a.water(500, 560, 465, 255)
-    a.ground(560, 330, 330, 115, '#efd79a', '#c9a263', '#fff0c4')
-    a.palm(300, 330, 200, -34, .95)
-    a.palm(845, 345, 225, 30, 1.0)
-    for cx, base, w, band, door in ((400, 455, 84, JADE, .1), (690, 470, 92, CORAL, -.1)):
-        for dx in (-.95, -.35, .35, .95):
-            a.log(cx + dx * w, base + 8, cx + dx * w * 1.05, base + 92, 15)
-            a.foam(cx + dx * w * 1.05, base + 96, 17)
-        a.cel(f'M{cx - w * 1.35} {base - 4}L{cx + w * 1.35} {base - 4}L{cx + w * 1.45} {base + 30}Q{cx} {base + 44} {cx - w * 1.45} {base + 30}Z', WOOD, WOOD_D, WOOD_L, (6, 10), 6)
-        a.hut(cx, base - 4, w, 68, 1.25, band, door, 4, (SUN, SUN_D, SUN_L))
+    t = Toon(1100, 1180, 31)
+    t.meadow()
+    edge = [(-20, 540, 1)] + [(x + rnd.uniform(-14, 14), 540 + math.sin(x * .009) * 30 + (rnd.uniform(4, 30) if i % 2 else -rnd.uniform(0, 14)), 1) for i, x in enumerate(range(20, 1110, 40))] + [(1130, 540, 1), (1130, 1220, 1), (-20, 1220, 1)]
+    for dy, c in ((-24, '#4d7d0e'), (-8, '#a9793a'), (12, '#e6c56b')):
+        t.flat([(x, y + dy, 1) for x, y, _ in edge], c)
+    t.flat([(x, y + 56) for x, y, _ in edge], '#9fe6d6')
+    t.flat([(x, y + 72) for x, y, _ in edge], '#2bb3bd')
+    t.flat([(-20, 960), (260, 930), (560, 976), (840, 930), (1130, 964, 1), (1130, 1220, 1), (-20, 1220, 1)], '#1b8fa6')
+    for x, y, s in ((90, 780, 36), (1010, 760, 34), (130, 1120, 44), (930, 1130, 48), (520, 1140, 40), (60, 960, 30)):
+        wave(t, x, y, s)
+    t.flat([(360, 890), (600, 940), (960, 880), (900, 830), (420, 830)], '#14788f')
+    # Passerelle vers la plage.
     for i in range(5):
-        x = 494 + i * 22
-        a.limb(f'M{x} {466 + (i % 2) * 3}L{x + 2} {498}', '#b5764a', '#6f4128', '#e2ab72', 15, 4)
-    # Séchoir à poissons.
-    a.log(160, 660, 168, 500, 13)
-    a.log(330, 672, 322, 508, 13)
-    a.log(145, 512, 345, 520, 11)
-    a.foam(160, 664, 18)
-    a.foam(330, 676, 18)
-    for i, t in enumerate(((SEA, SEA_D, SEA_L), (CORAL, CORAL_D, CORAL_L), (SEA, SEA_D, SEA_L), (SUN, SUN_D, SUN_L), (CORAL, CORAL_D, CORAL_L))):
-        a.line(f'M{186 + i * 30} 516L{186 + i * 30} 540', INK, 4)
-        a.fish(186 + i * 30, 566, .92, 90, t)
-    # Filet qui sèche.
-    a.log(800, 690, 806, 540, 12)
-    a.log(935, 660, 925, 520, 12)
-    a.foam(800, 694, 18)
-    a.foam(935, 664, 18)
-    for i in range(8):
-        t = i / 7
-        a.line(f'M{806 + 119 * t} {546 - 22 * t + math.sin(t * math.pi) * 34}L{803 + 128 * t} {640 - 24 * t + math.sin(t * math.pi) * 30}', CREAM, 4)
-    for i in range(6):
-        y = 546 + i * 19
-        a.line(f'M805 {y}Q865 {y + 52} 927 {y - 24}', CREAM, 4)
-    for i in range(5):
-        t = i / 4
-        a.ball(805 + 122 * t, 644 - 24 * t + math.sin(t * math.pi) * 30, 7, CORAL, CORAL_D, CORAL_L)
-    a.group(540, 712, .62)
-    hull(a, 230, 44, SUN_D)
-    a.end()
-    a.basket(505, 694, 26, 28, ())
-    a.fish(505, 662, .75, -14)
-    a.foam(540, 748, 110)
-    return a
+        t.form([(226 - i * 4, 622 + i * 26, 1), (348 + i * 2, 620 + i * 26, 1), (352 + i * 2, 644 + i * 26, 1), (222 - i * 4, 646 + i * 26, 1)], WOOD if i % 2 else '#a56d42', ink=INK, w=8, cast=(0, 9), rim=0)
+    deck(t, 300, 800, 158)
+    hut(t, 300, 772, 108, 100, 184, 3, 5, GOLD, .1)
+    deck(t, 660, 850, 270)
+    hut(t, 660, 806, 192, 142, 340, 4, 6, JADE)
+    emblem(t, 658, 502, .95, lambda: fish(t, 2, 2, .74, -14, GOLD))
+    # Séchoir.
+    t.log(92, 1080, 104, 900, 13)
+    t.log(330, 1090, 318, 906, 13)
+    t.log(70, 914, 352, 918, 12)
+    for x, c in ((140, '#3fb4c9'), (212, '#f07b3c'), (284, '#3fb4c9')):
+        t.line([(x, 922), (x, 948)], 7, INK)
+        fish(t, x, 996, .82, 90, c)
+    wave(t, 92, 1090, 34)
+    wave(t, 330, 1100, 34)
+    # Filet.
+    t.log(860, 1100, 868, 900, 13)
+    t.log(1052, 1080, 1040, 890, 13)
+    net = [(872, 916), (956, 962), (1038, 906), (1046, 1010), (1010, 1052), (956, 1072), (900, 1060), (866, 1024)]
+    t.form(net, '#2592a3', ink=INK, w=7, **FLAT, inner=lambda: [t.line([(800 + i * 34, 890), (900 + i * 34, 1090)], 6, BONE) or t.line([(1120 - i * 34, 890), (1020 - i * 34, 1090)], 6, BONE) for i in range(10)])
+    for x, y in ((868, 1030), (906, 1064), (956, 1076), (1008, 1056), (1046, 1014)):
+        fruit(t, x, y, 14, RED)
+    wave(t, 860, 1110, 32)
+    wave(t, 1052, 1090, 32)
+    canoe(t, 590, 1086, .92, GOLD)
+    return t
+
+
+if __name__ == '__main__':
+    for name, draw in (('camp-chasseurs', hunters), ('camp-cueilleurs', gatherers), ('village-peche', fishers)):
+        (Path(__file__).parent / f'{name}.svg').write_text(draw().svg())
