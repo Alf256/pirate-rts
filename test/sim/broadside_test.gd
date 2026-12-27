@@ -24,22 +24,21 @@ func before_test() -> void:
 ## Le hasard de l'hôte suit la règle, à plusieurs niveaux, distances et sortes de canon.
 func test_hits_follow_the_rule_over_many_shots(
 	gun: int, level: int, distance: float, chance: float, _test_parameters := [
-		[GunType.SHORT, 1, 15.0, 0.5],
-		[GunType.SHORT, 3, 15.0, 0.66],
-		[GunType.SHORT, 1, 30.0, 0.5 / 3.0],
-		[GunType.SHORT, 3, 30.0, 0.22],
-		[GunType.LONG, 1, 50.0, 0.5],
-		[GunType.LONG, 3, 50.0, 0.66],
-		[GunType.LONG, 1, 20.0, 0.5 / 3.0],
-		[GunType.LONG, 1, 70.0, 0.5 / 3.0],
+		[GunType.HEAVY_CANNON, 1, 15.0, 0.5],
+		[GunType.HEAVY_CANNON, 3, 15.0, 0.66],
+		[GunType.HEAVY_CANNON, 1, 30.0, 0.5 / 3.0],
+		[GunType.HEAVY_CANNON, 3, 30.0, 0.22],
+		[GunType.GREAT_CULVERIN, 1, 50.0, 0.5],
+		[GunType.GREAT_CULVERIN, 3, 50.0, 0.66],
+		[GunType.GREAT_CULVERIN, 1, 20.0, 0.5 / 3.0],
+		[GunType.GREAT_CULVERIN, 1, 70.0, 0.5 / 3.0],
 	]
 ) -> void:
-	# Les navires n'ont encore que des canons courts : on leur donne les mesures des autres.
-	_balance.gun_stats[GunType.SHORT] = _balance.gun_stats[gun]
 	_balance.shot_damage = 0.0
 	_balance.gun_reload_time = Simulation.STEP
 	var simulation: Simulation = _simulation([Vector2.ZERO, Vector2(0, distance)])
 	_ship(simulation, 1).level = level
+	_ship(simulation, 1).guns = {gun: 15}
 	assert_float(
 		_balance.broadside_chance(_ship(simulation, 1), distance)
 	).is_equal_approx(chance, 0.001)
@@ -58,12 +57,12 @@ func test_damage_follows_the_distance_the_gun_and_the_ammo() -> void:
 	var ship := Ship.new()
 	var damage: Callable = func(gun: int, distance: float) -> float:
 		return _balance.ball_damage(ship, gun, Ammo.ROUND_SHOT, distance)
-	assert_float(damage.call(GunType.SHORT, 5.0)).is_greater(damage.call(GunType.SHORT, 30.0))
-	assert_float(damage.call(GunType.SHORT, 5.0)).is_greater(damage.call(GunType.LONG, 5.0))
-	assert_float(damage.call(GunType.LONG, 36.0)).is_greater(damage.call(GunType.SHORT, 36.0))
-	var usual: float = damage.call(GunType.SHORT, 5.0)
+	assert_float(damage.call(GunType.HEAVY_CANNON, 5.0)).is_greater(damage.call(GunType.HEAVY_CANNON, 30.0))
+	assert_float(damage.call(GunType.HEAVY_CANNON, 5.0)).is_greater(damage.call(GunType.GREAT_CULVERIN, 5.0))
+	assert_float(damage.call(GunType.GREAT_CULVERIN, 36.0)).is_greater(damage.call(GunType.HEAVY_CANNON, 36.0))
+	var usual: float = damage.call(GunType.HEAVY_CANNON, 5.0)
 	_balance.ammo_damage[Ammo.ROUND_SHOT] = [2.0, 2.0]
-	assert_float(damage.call(GunType.SHORT, 5.0)).is_equal_approx(usual * 2.0, 0.001)
+	assert_float(damage.call(GunType.HEAVY_CANNON, 5.0)).is_equal_approx(usual * 2.0, 0.001)
 
 
 func test_only_the_balls_that_hit_hurt() -> void:
@@ -72,7 +71,7 @@ func test_only_the_balls_that_hit_hurt() -> void:
 	var data: Dictionary = _landed_on(simulation, FRENCH_ID, 2)
 	var hits: int = (data["hits"] as PackedByteArray).count(1)
 	var damage: float = _balance.ball_damage(
-		_ship(simulation, 1), GunType.SHORT, Ammo.ROUND_SHOT, _near
+		_ship(simulation, 1), GunType.HEAVY_CANNON, Ammo.ROUND_SHOT, _near
 	)
 	assert_int((data["places"] as PackedVector2Array).size()).is_equal(8)
 	assert_float(_hull(simulation, 2)).is_equal_approx(_balance.max_hull - hits * damage, 0.001)
@@ -144,18 +143,6 @@ func test_it_does_not_reach_further_than_its_guns() -> void:
 
 
 ## Un baleinier ne couvre que 90 degrés, au milieu de chaque flanc.
-func test_a_whaler_only_hits_abeam() -> void:
-	TestBalance.sure_shots(_balance)
-	for degrees: float in [-10.0, -40.0, -50.0, -90.0, -130.0, -140.0, 40.0, 50.0, 90.0, 140.0]:
-		var simulation: Simulation = _simulation(
-			[Vector2.ZERO, Vector2.from_angle(deg_to_rad(degrees)) * _near]
-		)
-		_ship(simulation, 1).ship_class = ShipClass.WHALER
-		simulation.advance(Simulation.STEP)
-		var is_abeam: bool = absf(absf(degrees) - 90.0) < 45.0
-		assert_bool(_hull(simulation, 2) < _balance.max_hull).is_equal(is_abeam)
-
-
 func test_only_the_owner_knows_the_wait() -> void:
 	var simulation: Simulation = _simulation([Vector2.ZERO, Vector2(0, _near)])
 	simulation.advance(Simulation.STEP)

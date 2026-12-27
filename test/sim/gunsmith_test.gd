@@ -184,7 +184,7 @@ func test_a_rival_sees_the_guns_of_a_ship_but_not_those_of_a_port() -> void:
 	assert_dict(rival.ports[port.id].gun_store).is_empty()
 	assert_array(rival.ports[port.id].gun_queue).is_empty()
 	assert_float(rival.ports[port.id].gun_time_left).is_equal(0.0)
-	assert_str(str(_simulation.view_for(PIRATE_ID).to_dict()["ports"])).not_contains("gun_")
+	assert_dict(port.to_dict(false)).not_contains_keys(["gun_store", "gun_queue", "gun_time_left"])
 	assert_array(_seen_port(FRENCH_ID).gun_queue).is_equal([GunType.GREAT_CULVERIN])
 
 

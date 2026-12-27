@@ -157,7 +157,10 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Contour d'une tempête | `lobes`, `reach`, `outline` | Forme exacte de la zone, qui change avec le temps |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de tous les canons chargés d'un flanc, un boulet par canon |
-| Sorte de canon | `GunType`, `GunStats` | Courte ou longue portée : bonne distance, portée et dégâts |
+| Sorte de canon | `GunType`, `GunStats` | Pierrier (`SWIVEL_GUN`), sacre (`SAKER`), pedrero (`PEDRERO`), culebrina (`CULEBRINA`), canon de 24 livres (`HEAVY_CANNON`) ou grande couleuvrine (`GREAT_CULVERIN`) : chacune à courte (`SHORT`) ou longue (`LONG`) portée |
+| Lot de canons | `gun_batch`, `gun_queue` | Canons qu'un chantier naval fabrique ensemble (`GunsmithSystem`), puis garde au port (`gun_store`) |
+| Embarquer, débarquer un canon | `mount`, `unmount` | Passer un canon du port au navire, ou l'inverse (`GunRack` : les boutons) |
+| Équipage troublé | `shaken` | Touché par des pierriers, il tire et aborde moins bien quelques secondes |
 | Bonne distance | `good_min`, `good_max` | Distance où un canon a toute sa chance de toucher |
 | Chance de toucher | `hit_chance` | Chance d'un boulet, selon le niveau du navire, la distance et la sorte de canon |
 | Munition | `Ammo` | Ce que tirent les canons : le boulet plein pour l'instant |
