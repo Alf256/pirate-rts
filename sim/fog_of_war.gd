@@ -4,6 +4,9 @@ extends RefCounted
 ## à terre. La nuit, chacun voit moins loin. La carte, les emplacements et les ports sont
 ## connus de tous.
 
+## Finesse du contour d'une tempête, pour savoir si on la voit.
+const STORM_POINTS: int = 48
+
 
 ## Vrai si un navire, un port ou des soldats du joueur voient ce point de la carte.
 ## `beyond` s'ajoute à la portée de chacun.
@@ -62,6 +65,25 @@ static func sees_founding(state: Match, player_id: int, site: PortSite) -> bool:
 	return ship != null and sees_ship(state, player_id, ship)
 
 
+## Dès qu'une partie de sa zone est à portée de vue, ou qu'une unité du joueur est dedans.
+static func sees_storm(state: Match, player_id: int, storm: Storm) -> bool:
+	var outline := PackedVector2Array()
+	for lookout: Vector3 in _lookouts(state, player_id):
+		var place := Vector2(lookout.x, lookout.y)
+		if not _within(storm.position, place, lookout.z + storm.radius):
+			continue
+		if storm.covers(place) or _within(storm.position, place, lookout.z):
+			return true
+		if outline.is_empty():
+			outline = storm.outline(STORM_POINTS)
+		for index: int in outline.size():
+			if _within(Geometry2D.get_closest_point_to_segment(
+				place, outline[index - 1], outline[index]
+			), place, lookout.z):
+				return true
+	return false
+
+
 ## Seulement les morceaux à portée de vue : ils n'indiquent pas où est le navire.
 static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
 	var seen: Array[WakeTrail] = []
@@ -75,25 +97,11 @@ static func _in_sight(state: Match, player_id: int, pieces: Array) -> Array:
 		return []
 	# Des centaines de morceaux à trier par vue : on ne cherche ce qui
 	# voit qu'une fois, et le dernier qui a vu un morceau voit souvent le suivant.
-	var light: float = DayCycle.vision_share(state.balance, state.time)
 	var places := PackedVector2Array()
 	var ranges := PackedFloat32Array()
-	for ship: Ship in state.ships.values():
-		if ship.owner_id == player_id:
-			places.append(ship.position)
-			ranges.append((state.balance.ship_vision_of(ship) * light) ** 2)
-	for port: Port in state.ports.values():
-		if port.owner_id == player_id:
-			places.append(port.position)
-			ranges.append((state.balance.port_vision * light) ** 2)
-			var lit: Vector3 = Lighthouse.light_of(state.balance, port)
-			if lit.z > 0.0:
-				places.append(Vector2(lit.x, lit.y))
-				ranges.append(lit.z ** 2)
-	for unit: Soldiers in state.soldiers.values():
-		if unit.owner_id == player_id and not unit.is_aboard():
-			places.append(unit.position)
-			ranges.append((state.balance.soldiers_vision * light) ** 2)
+	for lookout: Vector3 in _lookouts(state, player_id):
+		places.append(Vector2(lookout.x, lookout.y))
+		ranges.append(lookout.z ** 2)
 	var seen: Array = []
 	var last: int = 0
 	for piece: RefCounted in pieces:
@@ -107,6 +115,29 @@ static func _in_sight(state: Match, player_id: int, pieces: Array) -> Array:
 				last = index
 				break
 	return seen
+
+
+## Place et portée de tout ce qui voit pour ce joueur, à cette heure.
+static func _lookouts(state: Match, player_id: int) -> PackedVector3Array:
+	var light: float = DayCycle.vision_share(state.balance, state.time)
+	var found := PackedVector3Array()
+	for ship: Ship in state.ships.values():
+		if ship.owner_id == player_id:
+			found.append(_lookout(ship.position, state.balance.ship_vision_of(ship) * light))
+	for port: Port in state.ports.values():
+		if port.owner_id == player_id:
+			found.append(_lookout(port.position, state.balance.port_vision * light))
+			var lit: Vector3 = Lighthouse.light_of(state.balance, port)
+			if lit.z > 0.0:
+				found.append(lit)
+	for unit: Soldiers in state.soldiers.values():
+		if unit.owner_id == player_id and not unit.is_aboard():
+			found.append(_lookout(unit.position, state.balance.soldiers_vision * light))
+	return found
+
+
+static func _lookout(place: Vector2, reach: float) -> Vector3:
+	return Vector3(place.x, place.y, reach)
 
 
 ## Destinataires d'un événement qui révèle des positions : les joueurs concernés

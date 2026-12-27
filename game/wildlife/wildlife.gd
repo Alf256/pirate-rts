@@ -33,8 +33,11 @@ var _parrots: Array[Parrots] = []
 
 
 ## `ground` donne la hauteur du sol en un point de la carte. `felled` est la liste vivante des
-## arbres abattus, celle de `MapDisplay`.
-func show_wildlife(map: SeaMap, ground: Callable, felled: Dictionary[int, bool]) -> void:
+## arbres abattus, celle de `MapDisplay`. `sight` dit si le joueur voit un point : dauphins et
+## poissons ne se montrent que là.
+func show_wildlife(
+	map: SeaMap, ground: Callable, felled: Dictionary[int, bool], sight: Callable = Callable()
+) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 5
 	for index: int in map.deposits.size():
@@ -58,6 +61,7 @@ func show_wildlife(map: SeaMap, ground: Callable, felled: Dictionary[int, bool])
 	)
 	for place: Vector2 in pods:
 		var pod := Pod.new()
+		pod.show_only_in(sight)
 		_place(pod, place)
 		pod.scale = Vector3.ONE * ModelScale.DOLPHIN
 		pod.dive()
@@ -65,6 +69,7 @@ func show_wildlife(map: SeaMap, ground: Callable, felled: Dictionary[int, bool])
 		map, random, SHOALS, SHOAL_NEAREST, SHOAL_FARTHEST, SHOAL_SPACING
 	):
 		var shoal := Shoal.new()
+		shoal.show_only_in(sight)
 		_place(shoal, place)
 		shoal.scale = Vector3.ONE * ModelScale.FISH
 		shoal.swim(random.randf() * 60.0)

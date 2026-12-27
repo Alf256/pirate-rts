@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 func test_storm_is_drawn_on_its_zone_then_leaves() -> void:
 	var state := Match.new(Balance.new(), 1000)
 	state.add_player(1, Faction.FRENCH)
+	state.add_ship(1, Vector2(300, 200))
 	var storm := Storm.new()
 	storm.id = 1
 	storm.position = Vector2(300, 200)
@@ -119,3 +120,16 @@ func _started_storm() -> StormNode:
 	node.start(storm)
 	await await_idle_frame()
 	return node
+
+
+## Sous le voile, qui cache ce que le joueur ne voit pas, et au-dessus de la mer peinte.
+func test_every_part_is_drawn_under_the_fog() -> void:
+	var node: StormNode = await _started_storm()
+	var fog: Node3D = auto_free((load("res://game/fog/fog_display.tscn") as PackedScene).instantiate())
+	var veil: int = (fog as MeshInstance3D).material_override.render_priority
+	for part: String in [".", "Clouds", "Rain", "Bolt"]:
+		var drawn: MeshInstance3D = node.get_node(part)
+		var material: Material = drawn.material_override
+		if material == null:
+			material = drawn.mesh.surface_get_material(0)
+		assert_int(material.render_priority).is_between(veil - 9, veil - 1)

@@ -30,6 +30,7 @@ func test_under_two_storms_the_strongest_counts() -> void:
 
 func test_the_wind_goes_where_the_storm_goes_and_stops_with_it() -> void:
 	var state: Match = _match()
+	state.add_ship(PLAYER_ID, Vector2(300, 200))
 	state.storms[1] = _storm(Vector2(300, 200))
 	state.storms[1].velocity = Vector2(0, 4)
 	var display: StormDisplay = auto_free(StormDisplay.new())

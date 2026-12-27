@@ -15,9 +15,9 @@ var porters: Dictionary[int, Porters] = {}
 var farm_carts: Dictionary[int, FarmCart] = {}
 var site_carts: Dictionary[int, SiteCart] = {}
 var worksites: Dictionary[int, Worksite] = {}
-## Visibles par tous, même à travers le brouillard.
 ## À terre ou à bord, là où le joueur voit.
 var soldiers: Dictionary[int, Soldiers] = {}
+## Celles dont il voit au moins une partie.
 var storms: Dictionary[int, Storm] = {}
 ## Le même pour tous.
 var wind := Wind.new()
@@ -100,7 +100,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 		if FogOfWar.sees_soldiers(state, p_player_id, unit):
 			view.soldiers[unit.id] = Soldiers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
 	for storm: Storm in state.storms.values():
-		view.storms[storm.id] = Storm.from_dict(storm.to_dict())
+		if FogOfWar.sees_storm(state, p_player_id, storm):
+			view.storms[storm.id] = Storm.from_dict(storm.to_dict())
 	view.wind = Wind.from_dict(state.wind.to_dict())
 	for trail: WakeTrail in FogOfWar.seen_trails(state, p_player_id):
 		view.wake_trails.append(trail.copy())

@@ -72,7 +72,7 @@ func _ready() -> void:
 	$Interface.add_child(_soldiers_hover)
 	_barrels.setup(_map_display.ground_height)
 	_relics.setup(_map_display.ground_height)
-	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
+	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled, _fog.is_in_sight)
 	_whaleboats.setup(_fleet, _whales)
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height, _ports.fire_gun)
