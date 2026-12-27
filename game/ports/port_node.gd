@@ -122,6 +122,10 @@ func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = nu
 		FactionModels.sawmill_at(_faction, place) if building == Building.SAWMILL
 		else FactionModels.building_scene(building, _faction)
 	)
+	if Building.is_exploitation(building):
+		model.add_child(FactionModels.create(
+			ReserveModels.scene(_faction, Building.HARVESTS[building], building)
+		))
 	_add_to_town(model, place, yaw, wing)
 	PortCannon.mount(model, _faction)
 	if wing != null:
