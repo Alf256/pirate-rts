@@ -129,3 +129,13 @@ Les toiles réagissent aux tempêtes : `Builder.raw('cloth', …, { mast })` ou 
 Une nouvelle matière décale les autres dans `atlas.jpg` : refais alors tous les modèles avec `npm run build`.
 
 Les fichiers produits sont versionnés : il n'y a rien à lancer pour jouer.
+
+## Chemins du soir
+
+La nuit, chacun rentre par un chemin calculé à partir des modèles. Après avoir changé un bâtiment, un port, une maison d'exploitation ou une clôture, relancez, depuis la racine du dépôt :
+
+```sh
+scripts/godot.sh --headless -s tools/ways_home.gd
+```
+
+Il refait `game/ports/ways_home.gd` en une à deux minutes. `building_life_test.gd` et `farm_night_test.gd` échouent si un chemin traverse un mur.
