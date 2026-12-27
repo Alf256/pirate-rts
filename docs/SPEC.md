@@ -199,7 +199,7 @@ Propres aux Espagnols :
 ### Menu d'un port
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
-- Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port, ses extensions et son feu) et « Exploiter » (champ, carrière, plantation, trappeurs, mine). Il s'ouvre sur « Bâtir ».
+- Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port et ses extensions) et « Exploiter » (champ, carrière, plantation, trappeurs, mine). Un port devenu Fort en a un quatrième, « Soldats » : voir « Fort et taverne ». Il s'ouvre sur « Bâtir ».
 - Ce qui est bâti se gère sur place : un clic sur un de ses bâtiments ouvre son propre menu en cercle, avec son niveau, son effet, l'amélioration et, s'il est abîmé, la réparation. Un atelier s'y arrête et s'y relance. Ce menu s'ouvre aussi sur un chantier : il dit où en sont les travaux et les ressources qui manquent encore. Un bouton grisé dit pourquoi.
 - L'entrepôt et le chantier naval touchent le port : un clic sur eux ouvre leur menu, un clic au milieu du port ouvre celui du port. Un clic sur un bâtiment adverse n'ouvre rien.
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
@@ -225,7 +225,7 @@ Propres aux Espagnols :
 
 ### Fort et taverne
 
-Les Français et les Espagnols recrutent au **Fort**, une extension du port. Les pirates recrutent à la **taverne**, un bâtiment à poser ; leur Fort n'a que ses canons. Un de chaque par port au plus, cinq niveaux.
+Le **Fort** n'est pas un bâtiment de plus : c'est le port qui se transforme, au même endroit. Il garde son quai, son entrepôt et son chantier naval, bâtis avant ou après, et s'entoure de murs et de canons. Les Français et les Espagnols y recrutent. Les pirates recrutent à la **taverne**, un bâtiment à poser ; leur Fort n'a que ses canons. Un de chaque par port au plus, cinq niveaux.
 
 | Bâtiment | Camp | Coût | Fonction aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
@@ -234,12 +234,12 @@ Les Français et les Espagnols recrutent au **Fort**, une extension du port. Les
 | Fort | Espagnols | | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
 | Taverne | Pirates | 3 bois, 2 pierres | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
 
-- Le Fort est une étoile à quatre bastions, derrière le port, qui tire par-dessus lui. Murs de pierre et toits d'ardoise chez les Français, murs blancs et tuiles chez les Espagnols, pieux, plateformes et toits de paille chez les pirates. Chaque niveau montre un canon de plus : le niveau 2 ajoute la poudrière, le niveau 3 des guérites vers la mer, le niveau 4 une haute tour, le niveau 5 un belvédère et des guérites vers les terres.
+- Les murs du Fort sont une étoile à quatre bastions, collée au rempart du port, entre ses deux ailes, d'où il tire. Murs de pierre et toits d'ardoise chez les Français, murs blancs et tuiles chez les Espagnols, pieux, plateformes et toits de paille chez les pirates. Chaque niveau montre un canon de plus : le niveau 2 ajoute la poudrière, le niveau 3 des guérites vers la mer, le niveau 4 une haute tour, le niveau 5 un belvédère et des guérites vers les terres.
 - La taverne : salle de pierre, étage à galerie, table où l'on s'engage et cour aux lanternes. Le niveau 2 ajoute un terrain d'exercice, le niveau 3 une armurerie, le niveau 4 une tour de guet et le niveau 5 une porte fortifiée.
 - Recruter, changer d'arme et recevoir des renforts se font là où l'on recrute.
-- Un clic sur le Fort ou la taverne ouvre son menu, en cercle comme celui du port. Il montre l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. On l'y améliore et on l'y répare aussi ; on le bâtit dans le menu du port.
+- Le port et son Fort n'ont qu'un menu : un clic sur l'un ou l'autre l'ouvre, et son groupe « Soldats » apparaît avec le Fort. Un clic sur la taverne ouvre le sien, en cercle lui aussi. Les deux montrent l'unité à recruter, les armes et les renforts, avec la raison du refus et, sauf pour une arme, le prix. Armes et renforts valent pour toutes les unités à portée. On y améliore et on y répare aussi le bâtiment ; on le bâtit dans le menu du port.
 - Dans un port pris, le Fort reste et sert les unités du nouveau camp, avec la fonction de ce camp. Un camp recrute seulement dans son propre bâtiment : un pirate qui prend un Fort garde ses canons et doit bâtir une taverne, un Français ou un Espagnol qui prend une taverne doit bâtir un Fort. Le menu du bâtiment pris le dit.
-- Détruit, le Fort perd ses canons et sa fonction, et on peut le rebâtir. Sans lieu de recrutement, plus de recrues ni de renforts. Un soldat déjà payé arrive dès que l'unité en retrouve un.
+- Détruit, le Fort perd ses murs, ses canons et sa fonction : il redevient le port d'avant, avec ses ailes, et on peut le rebâtir. Sans lieu de recrutement, plus de recrues ni de renforts. Un soldat déjà payé arrive dès que l'unité en retrouve un.
 - Taverne : l'abordage d'un navire de secours ne compte pas. La recrue gratuite se prend dans n'importe quelle taverne du joueur, et seul lui la voit.
 - Taverne : l'équipage est reposé quand la coque est de nouveau entière, réparation payante ou non. Seul le propriétaire le voit, sur la fiche du navire. Un navire pris perd ce repos.
 
@@ -275,7 +275,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 | Sabre | Pirates | 5 | 2 s | 0,18 | 0,5 et rien | 6,5 |
 
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
-- Changer d'arme : un bouton du panneau ou du menu du Fort ou de la taverne, à moins de 30 unités de là où l'on recrute. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
+- Changer d'arme : un bouton du panneau, du menu du port devenu Fort ou de celui de la taverne, à moins de 30 unités de là où l'on recrute. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Une charrette n'en rapporte pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
@@ -369,20 +369,21 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Extensions du port
 
-- L'entrepôt, le chantier naval et le Fort ne se posent pas en ville : ils agrandissent le port. On les commande dans le groupe « Agrandir » de son menu, sans choisir de place, puis on les améliore et on les répare en cliquant dessus.
+- L'entrepôt, le chantier naval et le Fort ne se posent pas en ville : ils agrandissent le port. On les commande dans le groupe « Agrandir » de son menu, sans choisir de place. On améliore et on répare ensuite les deux premiers en cliquant dessus, et le Fort dans le menu du port.
 - Le reste suit les règles des bâtiments : 1 min 30 de travail, une solidité et cinq niveaux, et un port pris les garde.
 
 | Extension | Coût | Ce qui s'ajoute au port | Effet, dès la fin du chantier |
 | --- | --- | --- | --- |
 | Entrepôt | 2 bois, 1 fourrure | Trois magasins, une grue et la porte de la ville | 2 places de plus pour chaque ressource |
 | Chantier naval | 3 bois, 1 pierre | Une cale en partie dans l'eau, une halle et un parc à bois | Un navire se construit en 30 s au lieu de 45 s |
-| Fort | 3 bois, 3 pierres | Derrière le port, une place forte qui le domine | Un canon de plus, et les soldats des Français et des Espagnols : voir « Fort et taverne » |
+| Fort | 3 bois, 3 pierres | Le port entier devient un Fort : des murs et une cour, collés à son rempart | Un canon de plus, et les soldats des Français et des Espagnols : voir « Fort et taverne » |
 
 - Le port s'étend lui-même : l'entrepôt et le chantier naval sont deux ailes qui prolongent son quai d'un côté, en suivant la forme de la côte. Au bord de l'eau, le quai porte les magasins ou la cale ; derrière lui, une rue puis un deuxième rang de bâtiments vers les terres. Un port neuf n'a aucune aile, et elles grandissent avec les travaux puis avec chaque niveau.
 - Le sol d'une aile est d'un seul tenant, du bord de l'eau au fond des cours, avec une bordure nette et sans pointe. Ses dalles, ou ses planches chez les pirates, ont partout la taille et le sens de celles du port.
 - Deux ports ne se ressemblent pas. Le côté de chaque aile, l'ordre de ses bâtiments, leur écart et la placette au bord de l'eau se déduisent de la place du port : les mêmes chez tous les joueurs, à chaque partie. Le chantier naval prend toujours une place d'où un navire part vers le large, et un navire se construit sur sa rampe dès le début de ses travaux.
-- Rien ne pousse et on ne peut rien bâtir où une aile viendra, ni à la place du Fort, derrière le port.
-- Les routes et les soldats contournent les ailes. On y entre par la grande porte, côté terres, ou par les marches au bout du quai.
+- Rien ne pousse et on ne peut rien bâtir où une aile viendra, ni là où viendront les murs du Fort, à 11 unités du port, et jusqu'à 14,5 si ses ailes manquent de place.
+- Les routes et les soldats contournent les ailes et les murs du Fort. On entre dans une aile par la grande porte, côté terres, ou par les marches au bout du quai.
+- Un Fort ferme la porte du rempart : sans entrepôt, les routes partent de la sienne, vers les terres, dès le début de ses travaux. Les ressources de ses travaux et de ses recrues sont alors déjà sur place, sans charrette.
 - Ajouter une aile demande une ligne dans `PortExtension.ALL`, ses bâtiments et ses plans dans `PortWing`, et leurs modèles dans `tools/models/port_wings.js`.
 
 ### Architecture et bâtiments uniques

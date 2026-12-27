@@ -125,8 +125,9 @@ func test_nothing_grows_nor_is_built_where_a_wing_will_stand() -> void:
 				assert_bool(plan.is_reserved(point, _balance.building_radius)).is_true()
 
 
-## Le Fort domine le port : sur la terre ferme, sa porte vers lui, hors des deux ailes.
-func test_the_fort_stands_behind_the_port() -> void:
+## Le Fort est le port lui-même, entouré de murs : contre son rempart, entre les deux ailes, et
+## sa porte vers les terres.
+func test_the_fort_walls_in_the_port() -> void:
 	for port: Vector2 in _map.all_ports():
 		var plan: PortPlan = _map.port_plan(port)
 		var place: Vector2 = PortExtension.place_of(_map, port, Building.FORT)
@@ -141,7 +142,7 @@ func test_the_fort_stands_behind_the_port() -> void:
 			assert_float(_map.height_at(point)).override_failure_message("port %s" % port).is_greater(0.0)
 			assert_float(plan.level_at(_map, point)).is_equal(_map.height_at(place))
 		var gate: Doorway = Doorway.of_site(_map, Building.FORT, place, 0, _balance)[0]
-		assert_float(gate.outward.dot((port - place).normalized())).is_greater(0.99)
+		assert_float(gate.outward.dot((place - port).normalized())).is_greater(0.99)
 		for wing: PortWing in plan.wings.values():
 			for wall: Vector3 in wing.walls():
 				assert_float(place.distance_to(Vector2(wall.x, wall.y))).override_failure_message(

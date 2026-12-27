@@ -12,6 +12,9 @@ const QUAY: float = 0.6
 ## Place de la porte dans le rempart d'un port, à droite de son milieu pour qui regarde la
 ## mer : `GATE` dans tools/models/ports.js, à la taille du jeu.
 const PORT_GATE: float = -1.75 * PortWing.METRE
+## Du milieu d'un Fort à celui de ses bastions, qui dépassent de ses murs.
+const BASTION: float = 6.0
+const BASTION_RADIUS: float = 2.0
 ## Du milieu d'une exploitation à son entrée.
 const FARM_WALL: float = 6.0
 
@@ -44,12 +47,11 @@ static func of_site(
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:
 		return wing.doors()
-	var doors: Array[Doorway] = _around(
-		place, heading_of(map, building, place, turn), wall_of(building, balance)
+	var front: float = heading_of(map, building, place, turn)
+	# Le Fort s'ouvre vers les terres : son autre porte donne dans le port.
+	return _around(
+		place, front + PI if building == Building.FORT else front, wall_of(building, balance)
 	)
-	# Le Fort a une porte vers le port et une autre vers les terres.
-	doors[-1].is_drawn = building == Building.FORT
-	return doors
 
 
 ## Portes du port : celle de son rempart, dos à la mer, puis les autres côtés.
@@ -78,7 +80,20 @@ static func walls_of(
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:
 		return wing.walls()
+	if building == Building.FORT:
+		return walls_of_fort(place, heading_of(map, building, place))
 	return [Vector3(place.x, place.y, wall_of(building, balance))]
+
+
+## `front` : direction du large.
+static func walls_of_fort(place: Vector2, front: float) -> PackedVector3Array:
+	var walls: PackedVector3Array = [Vector3(place.x, place.y, Balance.FORT_RADIUS)]
+	for corner: int in 4:
+		var bastion: Vector2 = (
+			place + Vector2.from_angle(front + PI / 4.0 + corner * PI / 2.0) * BASTION
+		)
+		walls.append(Vector3(bastion.x, bastion.y, BASTION_RADIUS))
+	return walls
 
 
 ## Du milieu d'un bâtiment à son mur. Le Fort remplit sa place.
@@ -87,7 +102,7 @@ static func wall_of(building: int, balance: Balance) -> float:
 
 
 ## Direction de la façade d'un bâtiment : le joueur, puis les crans choisis. Une aile du
-## port regarde la mer, et la porte du Fort donne sur le port.
+## port et le Fort regardent la mer.
 static func heading_of(map: SeaMap, building: int, place: Vector2, turn: int = 0) -> float:
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:

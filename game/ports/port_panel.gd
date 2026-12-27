@@ -54,12 +54,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _own_port_at(point: Vector2) -> int:
 	if BarracksMenu.port_at(_view, point) != 0:
-		# Un Fort et une taverne ont leur propre menu.
+		# Une taverne a son propre menu.
 		return 0
 	for port: Port in _view.own_ports():
-		if port.position.distance_to(point) <= PICK_RADIUS:
+		if port.position.distance_to(point) <= PICK_RADIUS or is_on_fort(port, point):
 			return port.id
 	return 0
+
+
+## Vrai si ce point est dans les murs du Fort de ce port.
+static func is_on_fort(port: Port, point: Vector2) -> bool:
+	var fort: int = port.buildings.find(Building.FORT)
+	return fort >= 0 and port.building_places[fort].distance_to(point) <= Balance.FORT_RADIUS
 
 
 func _refresh() -> void:

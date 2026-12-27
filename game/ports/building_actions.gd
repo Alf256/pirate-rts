@@ -135,7 +135,7 @@ static func describe_level(view: PlayerView, building: int, level: int) -> Strin
 				balance.smugglers_gold[level - 1], balance.smuggled_points,
 			]
 		Building.FORT, Building.TAVERN:
-			return BarracksMenu.describe(balance, building, level, view.players[view.player_id].faction)
+			return BarracksActions.describe(balance, building, level, view.players[view.player_id].faction)
 	return "%d places par ressource, %d charrettes de chantier, tirs à %s dégâts" % [
 		balance.stockpile_limit(level) + balance.skill_bonus(view.player_id, &"stockpile"),
 		balance.site_carts[level - 1] + balance.skill_bonus(view.player_id, &"site_carts"),

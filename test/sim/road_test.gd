@@ -41,8 +41,12 @@ func test_a_road_goes_from_the_port_to_each_building() -> void:
 		Building.SHIPYARD, Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL,
 		Building.FORT, Building.TAVERN,
 	])
-	assert_int(_seen(PIRATE_ID).roads.size()).is_equal(_port.buildings.size())
+	# Le Fort est le port lui-même : les routes en partent.
+	assert_int(_seen(PIRATE_ID).roads.size()).is_equal(_port.buildings.size() - 1)
 	for index: int in _port.buildings.size():
+		if _port.buildings[index] == Building.FORT:
+			assert_array(_port.road_to(_port.building_places[index])).is_empty()
+			continue
 		var road: PackedVector2Array = _port.road_to(_port.building_places[index])
 		assert_vector(road[0]).is_equal(_road()[0])
 		if PortExtension.is_extension(_port.buildings[index]):
@@ -50,6 +54,47 @@ func test_a_road_goes_from_the_port_to_each_building() -> void:
 		assert_float(road[-1].distance_to(_port.building_places[index])).is_equal_approx(
 			_balance.building_radius * Doorway.WALL, 0.1
 		)
+
+
+## Un Fort ferme la porte du rempart : les routes partent de la sienne, vers les terres. Détruit,
+## il rend au port sa porte.
+func test_roads_leave_through_the_gate_of_the_fort() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	var state := Match.new(_balance, 1000, map)
+	state.add_player(FRENCH_ID, Faction.FRENCH)
+	var roads := RoadSystem.new()
+	for site: Vector2 in map.start_ports:
+		var port: Port = state.add_port(FRENCH_ID, site)
+		port.opened = port.harvestable.filter(func(goods: int) -> bool: return goods != Goods.WOOD)
+		roads.tick(state, 0.1)
+		var before: Array = port.roads.duplicate(true)
+		var fort: Vector2 = PortExtension.place_of(map, site, Building.FORT)
+		port.add_building(Building.FORT, fort)
+		roads.tick(state, 0.1)
+		assert_int(port.roads.size()).is_equal(before.size())
+		var gate: Doorway = Doorway.of_building(map, port, 0, _balance)[0]
+		assert_float(gate.outward.dot((fort - site).normalized())).is_greater(0.99)
+		for road: PackedVector2Array in port.roads:
+			assert_vector(road[0]).is_equal(gate.place)
+		port.remove_building(0)
+		roads.tick(state, 0.1)
+		assert_array(port.roads).is_equal(before)
+
+
+## Sans entrepôt, tout est déjà dans les murs : personne n'a de chemin à faire.
+func test_a_recruit_of_the_fort_waits_for_a_cart_only_from_the_warehouse() -> void:
+	_give(Building.FORT, _wing(Building.FORT))
+	_simulation.advance(0.1)
+	assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
+	_simulation.advance(0.1)
+	assert_int(_state.soldiers.size()).is_equal(1)
+	_give(Building.WAREHOUSE, _wing(Building.WAREHOUSE))
+	_simulation.advance(0.1)
+	assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
+	_simulation.advance(0.1)
+	assert_int(_state.soldiers.size()).is_equal(1)
+	_simulation.advance(RoadSystem.length_of(_port.roads[0]) / _balance.cart_speed + 1.0)
+	assert_int(_state.soldiers.size()).is_equal(2)
 
 
 ## Le rempart d'un port a une seule porte, à côté de son milieu : la route en part, quel que
@@ -83,10 +128,11 @@ func test_a_road_reaches_the_front_door() -> void:
 		assert_float(absf(facing.angle_to(road[-2] - road[-1]))).is_less(0.2)
 
 
-## Entre les ailes du port, sa porte vers la mer peut être fermée : reste celle des terres.
-func test_the_road_to_a_fort_reaches_one_of_its_two_gates() -> void:
+## Ses bastions ne ferment jamais la porte d'une aile. Au pied d'une montagne, la route peut
+## finir contre un flanc.
+func test_the_warehouse_reaches_the_gate_of_every_fort() -> void:
 	var map: SeaMap = CaribbeanMap.create()
-	var served: int = 0
+	var by_the_gate: int = 0
 	for site: Vector2 in map.port_sites:
 		var state := Match.new(_balance, 1000, map)
 		state.add_player(FRENCH_ID, Faction.FRENCH)
@@ -96,12 +142,12 @@ func test_the_road_to_a_fort_reaches_one_of_its_two_gates() -> void:
 		RoadSystem.new().tick(state, 0.0)
 		var place: Vector2 = map.port_plan(site).citadel()
 		var road: PackedVector2Array = port.road_to(place)
+		assert_array(road).override_failure_message("port %s" % site).is_not_empty()
 		if road.is_empty():
 			continue
-		served += 1
-		var facing: Vector2 = map.port_plan(site).shore.sea().normalized()
-		assert_float(absf((road[-1] - place).normalized().dot(facing))).is_greater(0.99)
-	assert_int(served).is_greater(map.port_sites.size() / 2)
+		var gate: Doorway = Doorway.of_site(map, Building.FORT, place, 0, _balance)[0]
+		by_the_gate += int(road[-1].is_equal_approx(gate.place))
+	assert_int(by_the_gate).is_greater_equal(map.port_sites.size() - 1)
 
 
 func test_the_warehouse_becomes_the_start_of_the_road() -> void:
@@ -190,18 +236,26 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 		roads.tick(state, 0.1)
 		# L'entrepôt est le départ des autres routes.
 		lonely += port.buildings.size() - 1 + port.opened.size() - port.roads.size()
+		var walls: PackedVector3Array = []
+		for building: int in port.buildings.size():
+			walls.append_array(Doorway.walls_of(
+				map, port.buildings[building], port.building_places[building], _balance
+			))
 		for road: PackedVector2Array in port.roads:
+			var lowest: float = INF
+			# Un virage arrondi peut entamer un peu un mur, comme celui d'un bâtiment ordinaire.
+			var deepest: float = 0.0
 			for index: int in range(1, road.size()):
 				for step: int in 5:
 					var point: Vector2 = road[index - 1].lerp(road[index], step / 4.0)
-					assert_float(map.height_at(point)).is_greater(0.0)
-					for building: int in port.buildings.size():
-						for wall: Vector3 in Doorway.walls_of(
-							map, port.buildings[building], port.building_places[building], _balance
-						):
-							assert_float(point.distance_to(Vector2(wall.x, wall.y))).is_greater(
-								wall.z * 0.8
-							)
+					lowest = minf(lowest, map.height_at(point))
+					for wall: Vector3 in walls:
+						deepest = maxf(deepest, wall.z - point.distance_to(Vector2(wall.x, wall.y)))
+			assert_float(lowest).is_greater(0.0)
+			assert_float(deepest).override_failure_message(
+				"port %s : %.2f dans un mur" % [place, deepest]
+			).is_less(_balance.building_radius * Doorway.WALL * 0.2)
+			for index: int in range(1, road.size()):
 				var climb: float = absf(map.height_at(road[index]) - map.height_at(road[index - 1]))
 				assert_float(climb).is_less_equal(
 					maxf(road[index].distance_to(road[index - 1]), 0.5) * 0.8
@@ -232,6 +286,7 @@ func test_a_workshop_starts_once_loaded_porters_have_arrived() -> void:
 
 
 func test_a_ship_and_a_recruit_wait_for_the_porters() -> void:
+	_give(Building.WAREHOUSE, PLACE.orthogonal())
 	_give(Building.SHIPYARD)
 	_give(Building.FORT, -PLACE)
 	_simulation.advance(0.1)
@@ -281,6 +336,7 @@ func test_an_opponent_only_sees_porters_within_sight() -> void:
 
 ## Le trajet, puis le travail : rien ne se perd et rien ne se compte deux fois.
 func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
+	_give(Building.WAREHOUSE, PLACE.orthogonal())
 	for wait: float in [3.0, 40.0]:
 		for building: int in [Building.DISTILLERY, Building.FORT, Building.SHIPYARD]:
 			_port.stockpile = STOCK.duplicate()
@@ -292,7 +348,7 @@ func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
 			elif building == Building.FORT and wait < 10.0:
 				assert_str(_submit(SoldiersSystem.recruit_order(_port.id))).is_empty()
 			_simulation.advance(wait)
-			_port.remove_building(0)
+			_port.remove_building(1)
 			_simulation.advance(0.1)
 			# Un navire commencé se finit au port : on peut encore l'annuler.
 			if _port.is_building():
@@ -305,6 +361,7 @@ func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
 
 
 func test_a_captured_port_keeps_everything_once() -> void:
+	_give(Building.WAREHOUSE, PLACE.orthogonal())
 	_give(Building.DISTILLERY)
 	_give(Building.FORT, -PLACE)
 	_simulation.advance(0.1)

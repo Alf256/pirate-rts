@@ -53,7 +53,7 @@ text = "Bâtir"
 
 [node name="Extend" type="Button" parent="Groups"]
 layout_mode = 2
-tooltip_text = "Agrandir le port : son niveau, son entrepôt, son chantier naval et son feu"
+tooltip_text = "Agrandir le port : son niveau, son entrepôt, son chantier naval et son Fort"
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 12
@@ -68,6 +68,16 @@ theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 12
 toggle_mode = true
 text = "Exploiter"
+
+[node name="Soldiers" type="Button" parent="Groups"]
+visible = false
+layout_mode = 2
+tooltip_text = "Le Fort : recruter, armer et compléter vos soldats, l'améliorer et le réparer"
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Soldats"
 
 [node name="Status" type="Label" parent="."]
 unique_name_in_owner = true

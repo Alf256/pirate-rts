@@ -150,6 +150,7 @@ func test_the_menus_say_that_the_cart_is_on_its_way() -> void:
 	_port.add_building(Building.DISTILLERY, PLACE)
 	_port.add_building(Building.SHIPYARD, -PLACE)
 	_port.add_building(Building.FORT, PLACE.orthogonal())
+	_port.add_building(Building.WAREHOUSE, -PLACE.orthogonal())
 	for goods: int in Goods.ALL:
 		_port.stockpile[goods] = 9
 	_port.stockpile[Goods.RUM] = 0
@@ -165,10 +166,7 @@ func test_the_menus_say_that_the_cart_is_on_its_way() -> void:
 	var row: RefiningRow = menu.get_node("%RefiningPanel").get_child(0)
 	assert_str((row.get_node("Content/Status") as Label).text).is_equal("charrette en route")
 	assert_str((menu.get_node("%PortActions/%Status") as Label).text).contains("charrette")
-	menu.select(0)
-	var barracks: BarracksMenu = _scene.find_children("*", "BarracksMenu", true, false)[0]
-	barracks.select(_port.id)
-	var recruit: ActionButton = barracks.button_for(SoldiersSystem.RECRUIT)
+	var recruit: ActionButton = (menu.get_node("%PortActions") as PortActions).button_for(SoldiersSystem.RECRUIT)
 	assert_bool(recruit.disabled).is_true()
 	assert_str(recruit.tooltip_text).contains("charrette")
 	_state.porters_for(_port, Building.DISTILLERY).flee(9.0)
