@@ -56,11 +56,11 @@ func test_a_cart_that_waited_brings_its_load_as_soon_as_there_is_room() -> void:
 	_wait_for_cargo()
 	_simulation.advance(Simulation.STEP)
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile)
-	# Puis elle repart de zéro.
+	# Puis elle rapporte celle que la réserve gardait : un aller et retour suffit.
 	_port_in_state().take_goods(Goods.GOLD)
-	_simulation.advance(_balance.harvest_time - 2.0)
+	_simulation.advance(Simulation.STEP)
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile - 1)
-	_simulation.advance(3.0)
+	_simulation.advance(_balance.harvest_time / 2.0)
 	assert_int(_stock(FRENCH_ID)).is_equal(_balance.max_stockpile)
 
 
