@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const CAMPS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
 ## Du bout de la route à la porte qui la reçoit, en mètres des maquettes.
-const TO_THE_GATE: float = 3.6
+const TO_THE_GATE: float = 4.0
 
 var _map: SeaMap = CaribbeanMap.create()
 
@@ -31,6 +31,10 @@ func test_walls_never_stand_on_a_wing() -> void:
 				if piece[0] != &"wall":
 					continue
 				var origin: Vector3 = (piece[1] as Transform3D) * Vector3(0.6, 0.0, 0.0)
+				# Le dernier pan entre dans le bastion, au-dessus du coin du quai.
+				var keep: Vector2 = FortWalls.keep_of(plan)
+				if absf(origin.z - keep.y) < FortWalls.KEEP + 1.5 and absf(origin.x - keep.x) < FortWalls.KEEP:
+					continue
 				for wing: PortWing in wings:
 					assert_bool(Geometry2D.is_point_in_polygon(
 						Vector2(origin.x, origin.z), WingFloor.outline_of(wing)

@@ -45,6 +45,23 @@ func test_effects_play_then_disappear() -> void:
 	assert_int(display.get_child_count()).is_equal(0)
 
 
+func test_a_fort_fires_over_its_port() -> void:
+	var from := Vector2(-12, 0)
+	var sea := Vector2(26, 0)
+	var display: CombatDisplay = auto_free(CombatDisplay.new())
+	display.setup(func(_place: Vector2) -> float: return 1.0)
+	add_child(display)
+	var heights: Array[float] = []
+	for is_fort: bool in [false, true]:
+		display.show_event(MatchEvent.create(
+			PortCannonSystem.FIRED, {"from": from, "to": sea, "is_fort": is_fort}
+		))
+		var volley: VolleyEffect = display.get_child(-1)
+		volley._fly(0.25)
+		heights.append((volley._balls[0] as Node3D).position.y)
+	assert_float(heights[1]).is_greater(heights[0] + 1.5)
+
+
 func test_points_rise_where_they_are_earned(
 	type: StringName, words: String, _test_parameters := [
 		[FoundingSystem.FOUNDED, "+50"],

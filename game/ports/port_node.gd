@@ -166,6 +166,7 @@ func show_walls(plan: PortPlan) -> void:
 		return
 	_walls_shown = shown
 	if _walls != null:
+		remove_child(_walls)
 		_walls.queue_free()
 		_walls = null
 	if level >= 0:

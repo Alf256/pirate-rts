@@ -20,9 +20,11 @@ import { footings, layered, scaffold, stakes, supplies } from './worksite_parts.
  * canon de plus se montre à chaque niveau, comme dans `Balance.fort_cannons`.
  */
 const TOWARDS_SEA = Math.PI / 2;
-const Y = GROUND + 0.02;
-/** Chemin de ronde, et pied des murs sous la pente. */
-const WALK = 2.35;
+/** La cour est plus haute que la ville : des murs pleins la portent. */
+const LIFT = 1.5;
+const Y = GROUND + LIFT + 0.02;
+/** Chemin de ronde, d'où les boulets passent au-dessus du port, et pied des murs. */
+const WALK = 4.2;
 const FOOT = -1.4;
 /** Dessus de la porte des terres. */
 const HIGH = WALK + 0.8;
@@ -89,7 +91,7 @@ function logWalls(b, top = WALK) {
       if (top >= WALK) b.cylinder('greyPlanks', [0, 0.16, 0.34, 7], x, FOOT + height + 0.17, z);
     }
     if (top < WALK) continue;
-    for (const y of [0.7, 1.5]) b.beam('darkPlanks', [x0 * 0.965, y, z0 * 0.965], [x1 * 0.965, y, z1 * 0.965], 0.09);
+    for (const y of [0.9, 2.1, 3.3]) b.beam('darkPlanks', [x0 * 0.965, y, z0 * 0.965], [x1 * 0.965, y, z1 * 0.965], 0.09);
   }
 }
 
@@ -110,9 +112,10 @@ function terraces(b, style) {
       b.box(trimOf(style), [0.22, 0.1, YARD * 2], YARD + 0.05, WALK + 0.02, 0);
     });
   }
-  b.box(isWooden ? 'sand' : 'paving', [YARD * 2, 0.06, YARD * 2], 0, GROUND - 0.02, 0);
+  b.box(isWooden ? 'sand' : 'paving', [YARD * 2, 0.06, YARD * 2], 0, GROUND + LIFT - 0.02, 0);
   // Un escalier monte de la cour au bastion.
-  for (let i = 0; i < 9; i++) b.box(isWooden ? 'planks' : 'paleStone', [0.3, (i + 1) * 0.25, 0.8], 0.1 + i * 0.3, ((i + 1) * 0.25) / 2, -YARD + 0.4);
+  const step = (WALK - LIFT) / 9;
+  for (let i = 0; i < 9; i++) b.box(isWooden ? 'planks' : 'paleStone', [0.3, (i + 1) * step, 0.8], 0.1 + i * 0.3, LIFT + ((i + 1) * step) / 2, -YARD + 0.4);
 }
 
 /** Porte fortifiée au milieu d'une courtine : celle des terres, haute, ou celle du port. */
@@ -127,14 +130,14 @@ function gate(b, style, side, height) {
       if (side < 0) b.box('greyPlanks', [2.3, 0.12, 1.5], 0, height + 0.3, -0.2);
       b.box('darkPlanks', [2.5, 0.2, 0.2], 0, height + 0.16, 0.42);
       b.box('greyPlanks', [2.3, 0.5, 0.08], 0, height + 0.6, 0.5);
-      b.at(0, 0, 0.4, 0, () => doorAt(b, style, 0, { w: 1.2, h: 1.45, hasLantern: false }));
+      b.at(0, 0, 0.4, 0, () => doorAt(b, style, 0, { w: 1.35, h: 2.1, hasLantern: false }));
       return;
     }
     block(b, wallOf(style), [-1.05, 1.05], [-0.475, 0.475], [-1.4, height]);
     b.box(trimOf(style), [2.26, 0.14, 1.1], 0, height, 0);
     for (const x of [-1, 1]) b.box(trimOf(style), [0.24, height + 1.2, 0.14], x * 0.93, (height + 1.2) / 2 - 1.2, 0.48);
-    b.at(0, 0, 0.48, 0, () => doorAt(b, style, 0, { w: 1.05, h: 1.4, isArched: true, hasLantern: false }));
-    for (const x of [-1, 1]) lantern(b, x * 0.72, 1.35, 0.6);
+    b.at(0, 0, 0.48, 0, () => doorAt(b, style, 0, { w: 1.2, h: 2, isArched: true, hasLantern: false }));
+    for (const x of [-1, 1]) lantern(b, x * 0.78, 1.7, 0.6);
   });
 }
 
@@ -176,10 +179,10 @@ function fort(style) {
   gate(b, style, -1, HIGH);
   gate(b, style, 1, WALK);
   causeways(b, style);
-  b.at(-BACK, GROUND, 0, TOWARDS_SEA, () => house(b, style, barracks(style)));
+  b.at(-BACK, GROUND + LIFT, 0, TOWARDS_SEA, () => house(b, style, barracks(style)));
   gunAt(b, 1);
   flagpole(b, style.faction, 3.6, WALK, 2.5, 4.6);
-  for (const z of [-0.78, 0.78]) b.at(-SIDE - 0.42, 0, z, -TOWARDS_SEA, () => banner(b, style.faction, 0, HIGH - 0.15, 0, 0.45, 1.1));
+  for (const z of [-0.78, 0.78]) b.at(-SIDE - 0.42, 0, z, -TOWARDS_SEA, () => banner(b, style.faction, 0, HIGH - 0.15, 0, 0.5, 1.7));
   if (isPirate) tent(b, 'pirate', 1.8, Y, 2.2, -0.9, 0.85);
   else if (style.faction === 'french') for (const z of [1.3, 2.2]) stackedArms(b, 2.3, Y, z, z);
   else pikeRack(b, 2.75, Y, 1.6, -TOWARDS_SEA);
@@ -310,19 +313,21 @@ const detail = (draw, style) => {
 /** Chantier : le tracé, le pied des murs, puis les murs et le logis. */
 function site(style) {
   const plan = barracks(style);
-  const inYard = (b, draw) => b.at(-BACK, GROUND, 0, TOWARDS_SEA, draw);
+  const onSoil = (b, draw) => b.at(-BACK, GROUND, 0, TOWARDS_SEA, draw);
+  const inYard = (b, draw) => b.at(-BACK, GROUND + LIFT, 0, TOWARDS_SEA, draw);
   const cut = (height) => (b) => {
     shell(b, style, height);
     b.below(height, () => inYard(b, () => house(b, style, plan)));
   };
   return layered({
-    '1_1': (b) => { stakes(b, POINT * 1.7, POINT * 1.7); inYard(b, () => stakes(b, plan.w, plan.d)); },
-    '1_2': (b) => inYard(b, () => footings(b, plan.w, plan.d)),
-    '1_4': (b) => { supplies(b, 1.4, Y, 1.4, 0.4); causeways(b, style); },
-    '2_2': cut(0.6),
-    '3_3': cut(1.55),
-    '4_4': (b) => { shell(b, style); terraces(b, style); gate(b, style, 1, WALK); b.below(3.2, () => inYard(b, () => house(b, style, plan))); },
-    '2_4': (b) => inYard(b, () => b.at(0, 0, plan.d / 2, 0, () => scaffold(b, plan.w - 0.4, 2.1))),
+    '1_1': (b) => { stakes(b, POINT * 1.7, POINT * 1.7); onSoil(b, () => stakes(b, plan.w, plan.d)); },
+    '1_2': (b) => onSoil(b, () => footings(b, plan.w, plan.d)),
+    '1_3': (b) => supplies(b, 1.4, GROUND, 1.4, 0.4),
+    '1_4': (b) => causeways(b, style),
+    '2_2': cut(1.1),
+    '3_3': cut(2.8),
+    '4_4': (b) => { shell(b, style); terraces(b, style); gate(b, style, 1, WALK); supplies(b, 1.4, Y, 1.4, 0.4); b.below(4.9, () => inYard(b, () => house(b, style, plan))); },
+    '2_4': (b) => onSoil(b, () => b.at(0, 0, plan.d / 2, 0, () => scaffold(b, plan.w - 0.4, 3.8))),
   }, SCALE);
 }
 
