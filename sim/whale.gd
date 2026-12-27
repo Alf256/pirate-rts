@@ -36,6 +36,8 @@ var slot: Vector2
 var escapes: int = 0
 ## Avant de pouvoir heurter un autre navire, en secondes.
 var ram_wait: float = 0.0
+## Dégâts reçus au canon. Ils restent quand elle plonge.
+var wounds: float = 0.0
 ## Avant de reparaître au large, en secondes, une fois qu'elle a fui.
 var away_left: float = 0.0
 

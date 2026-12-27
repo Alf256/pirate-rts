@@ -552,7 +552,11 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
 - Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
 - Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
-- Seul un baleinier la chasse. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités. Pour les autres navires, un message le dit.
+- Seul un baleinier la chasse au harpon. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités.
+- Les autres navires la canonnent. Un clic droit sur elle les fait approcher, et tirer selon leur attitude de tir. La chance de toucher est divisée par 3 ; elle s'affiche au-dessus de la baleine.
+- Elle coule après 30 points de dégâts, qui restent quand elle plonge. Tuée au canon, elle ne donne rien : ni huile, ni nourriture, ni points, ni expérience. Elle ne reparaît pas.
+- Sous l'eau, elle ne se vise pas : le navire va jusqu'au dernier endroit où il l'a vue, et son ordre s'arrête.
+- Sans ordre, un navire ne tire sur une baleine que s'il n'a aucun navire à viser. Il épargne celles que traque un baleinier de son joueur. Un baleinier, un navire neutre et un navire de joueur absent ne tirent jamais sur elles.
 - Le joueur choisit quand lâcher les baleinières, avec le bouton du navire ou la touche H : la baleine doit être en surface, à 36 unités au plus. Elles rament 5 secondes, puis lancent leur harpon.
 - Chance de la prendre : 50 %, 8 points de plus par niveau du baleinier et 8 de moins par niveau de la baleine. « Tuer Willy » en ajoute 10 à chaque fois. À niveaux égaux, elle est donc de 50 %. La bonne distance est entre 14 et 24 unités ; en dehors, la chance est divisée par 3. Seul l'instant du lâcher compte.
 - Deux cercles autour de la baleine traquée bordent la bonne distance ; ils sont verts quand le baleinier y est. Le bouton montre la chance en pourcentage, ou pourquoi il faut attendre.
@@ -790,7 +794,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et la place de ses navires ; **leurs canons rechargent seuls et tirent selon leur attitude de tir**.
 
 - **Attitude de tir** : chaque navire a la sienne, réglée dans la barre du bas pour un navire ou un groupe.
-  - **Feu à volonté**, celle d'un navire neuf ou capturé : il tire dès qu'il peut sur tout navire hostile ou neutre à portée. Il épargne celui que son joueur aborde et le galion que son joueur protège.
+  - **Feu à volonté**, celle d'un navire neuf ou capturé : il tire dès qu'il peut sur tout navire hostile ou neutre à portée, ou à défaut sur une baleine en surface. Il épargne celui que son joueur aborde et le galion que son joueur protège.
   - **À mon commandement** : il ne tire que sur ordre : bouton « Feu ! » ou touche F. Chaque ordre fait partir une fois les flancs chargés qui ont une cible.
   - **Cessez le feu** : il ne tire jamais, même attaqué ou envoyé sur une cible.
   - Seul son propriétaire connaît ce réglage. Il reste pendant un voyage. Les navires d'un joueur absent tirent à volonté, et retrouvent leur réglage à son retour.
