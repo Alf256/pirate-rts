@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://game/skills/specialty_choice.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/parchment/parchment_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/skills/desk_choice.webp" id="desk"]
 [ext_resource type="PackedScene" path="res://game/skills/specialty_sheet.tscn" id="sheet"]
+[ext_resource type="PackedScene" path="res://game/skills/coins.tscn" id="coins"]
 
 [sub_resource type="StyleBoxFlat" id="dark"]
 content_margin_left = 22.0
@@ -111,3 +112,5 @@ offset_top = 61.0
 offset_right = 1214.0
 offset_bottom = 661.0
 rotation = -0.0244
+
+[node name="Coins" parent="Desk/Board" instance=ExtResource("coins")]

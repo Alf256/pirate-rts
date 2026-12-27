@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://game/skills/skill_tree.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/parchment/parchment_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/skills/desk_tree.webp" id="desk"]
+[ext_resource type="PackedScene" path="res://game/skills/coins.tscn" id="coins"]
 
 [node name="SkillTree" type="Control"]
 layout_mode = 3
@@ -102,3 +103,5 @@ offset_right = 1160.0
 offset_bottom = 668.0
 mouse_filter = 2
 theme_override_constants/separation = 6
+
+[node name="Coins" parent="Desk/Board" instance=ExtResource("coins")]
