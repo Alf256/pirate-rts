@@ -40,6 +40,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. On commence avec 
 | Port fondé | 50 |
 | Navire abordé (pirates, corsaires et baleiniers) | 50 |
 | Place de cale occupée du navire abordé (pirates, corsaires et baleiniers) | 50 de plus |
+| Cargaison d'indigo du navire abordé | encore 50 de plus |
 | Baleine prise | 50, et 10 par niveau de la baleine |
 | Quête réussie | 25 |
 | Navire coulé | 0 |
@@ -213,7 +214,7 @@ Propres aux Espagnols :
 - Le bouton survolé grandit et passe devant tout le reste, dans tous les menus en cercle.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
-- La barre du haut tient sur une seule ligne fine : le nom et les dix ressources de la colonie sélectionnée, ou de la première, avec le total du joueur au survol, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
+- La barre du haut tient sur une seule ligne fine : le nom et les onze ressources de la colonie sélectionnée, ou de la première, avec le total du joueur au survol, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
 - La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
 - Un navire seul y a trois **onglets**. Son nom, sa coque et ses réglages de tir restent visibles dans tous.
   - **Caractéristiques** : classe, niveau, expérience, vitesse, modules et améliorations, avec les choix à faire, la réparation et les baleinières. L'onglet porte un « ! » quand un choix peut se faire tout de suite.
@@ -540,6 +541,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Fourrures | gibier | oui |
 | Épices | plantation | oui |
 | Rhum | fabriqué dans un port | oui |
+| Indigo | indigoterie d'une carrière française | oui |
 | Toile | fabriquée dans un port | non |
 | Poudre noire | fabriquée dans un port | non |
 | Huile de baleine | chasse à la baleine, par un baleinier | oui |
@@ -605,9 +607,11 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - **Deux exploitations ne se ressemblent pas.** Le champ, la plantation et le camp de trappeurs ont trois dispositions, la mine, la carrière et la scierie deux : grange ou séchoir au milieu des rangs, parcelles croisées autour d'un grenier, huttes et boucan, cabane de rondins et sa barque, échafaudage, rampe de lavage, sciage à bras. La carte seule décide, et l'endroit pour une scierie : tous les joueurs voient la même. C'est un décor, qui ne change ni la place prise ni la cadence.
 - Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans ce port, puis 45 secondes de travail sur place. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
 - **Une exploitation bâtie travaille seule**, sans que le joueur y envoie personne. Ses ouvriers préparent les cargaisons et les mettent en réserve ; sa charrette les prend une à une et les porte au dépôt par la route. La ressource n'entre dans le stock qu'à l'arrivée.
-- **Extensions** : une exploitation bâtie démarre simple. Dès son niveau 1, le joueur lui ajoute une réserve et, au champ de nourriture, un moulin, depuis son menu en cercle. Chacune monte jusqu'au niveau 5, sans dépendre du niveau de la maison. La bâtir coûte 2 bois et 45 secondes de travail ; chaque niveau suivant, le prix et la durée d'une amélioration de la maison. Une exploitation n'a que des travaux à la fois. Tous voient ces niveaux aux modèles.
+- **Extensions** : une exploitation bâtie démarre simple. Dès son niveau 1, le joueur lui ajoute une réserve et, au champ de nourriture, un moulin ou, à la carrière des Français, une indigoterie, depuis son menu en cercle. Chacune monte jusqu'au niveau 5, sans dépendre du niveau de la maison. La bâtir coûte 2 bois et 45 secondes de travail ; chaque niveau suivant, le prix et la durée d'une amélioration de la maison. Une exploitation n'a que des travaux à la fois. Tous voient ces niveaux aux modèles.
 - **Réserve** : elle garde 1 cargaison par niveau, donc 5 au niveau 5. Les ouvriers préparent la cargaison suivante pendant que la charrette est en route ou attend devant un stock plein ; réserve pleine, l'exploitation s'arrête. Sans réserve, ils attendent le retour de la charrette. Le menu de l'exploitation dit combien de cargaisons attendent ; un adversaire n'en sait rien. Une exploitation prise garde sa réserve bâtie mais perd ce qu'elle contient ; une scierie ou une cabane détruite perd tout.
 - **Moulin** : il ajoute 10 % de production par niveau à son champ, donc 50 % au niveau 5, en plus de ce que donne la maison. La cabane de pêcheur n'en profite pas.
+- **Indigoterie** : extension de la carrière, que seuls les Français savent bâtir et améliorer. Elle donne 1 indigo toutes les 6 minutes au niveau 1, et gagne à chaque niveau autant de vitesse qu'une exploitation. Elle travaille à part de la carrière, avec sa propre charrette et sans réserve, et s'arrête la nuit. Elle se dresse dans la cour, dont la clôture s'agrandit de 6 unités ; la carte garde cette place dès le début, à toutes les carrières.
+- **Indigo** : la teinture bleue que les autres convoitent. Exporté, il rapporte 50 points, comme l'or. Pris à l'abordage, il en rapporte 100 au lieu de 50. Qui prend une colonie garde son indigoterie, et elle travaille pour lui au niveau où elle est.
 - Le champ, la maison et le moulin forment un seul domaine agricole. Le moulin est à côté de la maison, sans la toucher : quand on le bâtit, la clôture de la cour s'agrandit de 6 unités de ce côté. La carte garde cette place dès le début : ni arbre, ni bâtiment, ni route. Tour de moellons des Antilles, tour à la chaux ou moulin de planches sur pivot selon le camp, il a un modèle par niveau : plus grand, puis des sacs, un balcon, un appentis et un pavillon. Ses ailes tournent le jour et s'arrêtent la nuit.
 - On voit la réserve à côté de l'exploitation, aux couleurs du camp, plus grande à chaque niveau : un grenier sur pilotis au champ, un abri ouvert ailleurs, garni d'épices, de pierres taillées, de coffres, de peaux, de bois ou de poisson. Elle ne dit pas combien de cargaisons attendent.
 - Une exploitation donne une cargaison toutes les 4 minutes, quelle que soit la longueur de sa route : la réserve ne change pas cette cadence. La préparation dure au moins 10 secondes de plus que le trajet, donc une route de plus de 230 unités ralentit la récolte. « Bonnes routes » raccourcit le trajet.
@@ -735,7 +739,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart.
 - Un navire a une place de cale, deux pour un galion, quatre pour un baleinier, et peut porter un explorateur. Une place contient 1 cargaison, ou 4 de bois, de pierre ou de nourriture. Elle ne mélange pas deux ressources. Chaque cargaison vendue compte ; à l'abordage, c'est chaque place occupée.
 - **Échange** : avec un navire sélectionné, le curseur devient deux flèches au-dessus d'un port du joueur. Un clic droit y envoie le navire, qui reste à quai jusqu'à son prochain ordre. À son arrivée, une interface montre le stock du port et la cale. Un clic sur une ressource la fait changer de côté, Maj + clic en déplace tout ce qui tient, et un bouton dépose tout.
-- Les dix ressources voyagent, dans tous les camps : c'est ainsi qu'on ravitaille une autre colonie. Le port garde le bois de sa première scierie et refuse ce qui dépasse la limite de son stock.
+- Les onze ressources voyagent, dans tous les camps : c'est ainsi qu'on ravitaille une autre colonie. Le port garde le bois de sa première scierie et refuse ce qui dépasse la limite de son stock.
 - Un clic sur une ressource épuisée que le port produit fait attendre le navire : il charge les prochaines jusqu'à être plein, ou repart avant sur ordre.
 - L'interface se ferme quand le navire part ou coule, ou avec sa croix. S'il y a plusieurs navires à quai, un bouton par navire choisit la cale montrée.
 - Tout le monde voit ce que porte un navire en vue.

@@ -15,6 +15,7 @@ const LOADS: Dictionary[int, PackedScene] = {
 	Goods.FOOD: preload("res://assets/models/cart_load_food.glb"),
 	Goods.SPICES: preload("res://assets/models/cart_load_spices.glb"),
 	Goods.FURS: preload("res://assets/models/cart_load_furs.glb"),
+	Goods.INDIGO: preload("res://assets/models/cart_load_indigo.glb"),
 }
 ## Peinture, ferrures et bâche aux couleurs de chaque camp.
 const DRESSES: Dictionary[int, PackedScene] = {
