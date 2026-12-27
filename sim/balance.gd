@@ -495,8 +495,6 @@ var opening_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var sawmill_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var fishing_hut_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var sawmill_reach: float = 20.0  # Repère
-## Les arbres tombent jusque-là : sa scie à eau et sa pépinière se bâtissent sur ses côtés.
-var sawmill_clearing: float = 5.0  # Repère
 var max_sawmills: int = 2  # Repère
 var sawmill_time: float = 120.0  # Repère
 ## Travail des ouvriers pour un bâtiment.
@@ -557,6 +555,7 @@ var building_radius: float = 3.4  # Repère
 var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
 var building_steepest_ground: float = 1.8  # Repère : les travaux l'aplanissent
+var sawmill_yard_steepest_ground: float = 3.0  # Repère : les côtés du domaine d'une scierie
 var shipyard_shore_range: float = 10.0  # Repère
 var fishing_shore_range: float = 5.5  # Repère : la moitié du ponton est dans l'eau
 var fishing_clearing: float = 5.0  # Repère : arbres abattus autour de la cour et du ponton
@@ -1691,7 +1690,7 @@ func felling_radius_of(building: int) -> float:
 	if building == Building.FISHING_HUT:
 		return fishing_clearing
 	if building == Building.SAWMILL:
-		return sawmill_clearing
+		return SawmillYard.RADIUS
 	return FORT_GLACIS if building == Building.FORT else building_radius
 
 

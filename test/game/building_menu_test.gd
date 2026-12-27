@@ -136,6 +136,8 @@ func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
 	var sawmill: Node3D = (_scene.get_node("PortDisplay") as PortDisplay).node_for(_port.id).model_at(0)
 	assert_bool(sawmill.has_node("WaterSaw5")).is_true()
 	assert_bool(sawmill.has_node("Nursery1")).is_true()
+	# La clôture agrandie des deux côtés.
+	assert_bool(sawmill.has_node("Fence4")).is_true()
 
 
 func test_a_sawmill_opens_the_same_menu_with_its_repair() -> void:

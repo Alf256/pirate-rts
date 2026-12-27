@@ -119,7 +119,7 @@ const WHEEL_PACE: float = 0.9
 const BLADES_PACE: float = 7.0
 const BLADES_REACH: float = 0.17
 ## Roue d'une scie à eau : son rayon à chaque niveau, et ses radians par seconde.
-const WATER_WHEEL_SIZES: Array[float] = [0.66, 0.74, 0.82, 0.9, 1.0]
+const WATER_WHEEL_SIZES: Array[float] = [0.8, 0.88, 0.96, 1.05, 1.15]
 const WATER_WHEEL_PACE: float = 1.1
 ## Ailes d'un moulin à vent, en radians par seconde. Elles ralentissent le soir, en secondes.
 const VANES: PackedScene = preload("res://assets/models/farm_mill_sails.glb")

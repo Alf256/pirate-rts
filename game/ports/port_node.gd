@@ -17,6 +17,7 @@ const RIGHT_EDGE: String = "edge_right"
 const RESERVE: String = "Reserve"
 const WATER_SAW: String = "WaterSaw"
 const NURSERY: String = "Nursery"
+const FENCE: String = "Fence"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
@@ -176,8 +177,14 @@ func show_reserve(index: int, level: int) -> void:
 		))
 
 
-## La scie à eau et la pépinière d'une scierie, un modèle par niveau.
+## La scie à eau et la pépinière d'une scierie, un modèle par niveau, dans une même clôture.
 func show_sawmill_extensions(index: int, saw_level: int, nursery_level: int) -> void:
+	if _buildings[index] != Building.SAWMILL:
+		return
+	var fence: PackedScene = FarmhouseModels.sawmill_fence(saw_level > 0, nursery_level > 0)
+	var fence_size: int = 1 + FarmhouseModels.SAWMILL_FENCES.find(fence)
+	if _is_new_annex(index, FENCE, fence_size):
+		_add_annex(index, FENCE, fence_size, FactionModels.create(fence))
 	if _is_new_annex(index, WATER_SAW, saw_level):
 		var saw: Node3D = FactionModels.create(FarmhouseModels.water_saw_scene(_faction, saw_level))
 		_add_annex(index, WATER_SAW, saw_level, saw)

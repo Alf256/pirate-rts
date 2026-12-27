@@ -104,8 +104,11 @@ func surface_height(point: Vector2) -> float:
 
 
 ## Aplanit le sol sous les bâtiments et les chantiers de ce port, et le rend là où il n'y en
-## a plus. Renvoie les centres des sols qui ont changé.
-func level_town(port_id: int, places: PackedVector2Array) -> PackedVector2Array:
+## a plus. `levels` : le sol dont une place prend la hauteur, pour un domaine d'un seul tenant.
+## Renvoie les centres des sols qui ont changé.
+func level_town(
+	port_id: int, places: PackedVector2Array, levels: Dictionary[Vector2, Vector2] = {}
+) -> PackedVector2Array:
 	var changed: PackedVector2Array = []
 	for place: Vector2 in _towns.get(port_id, PackedVector2Array()):
 		if place not in places:
@@ -113,7 +116,8 @@ func level_town(port_id: int, places: PackedVector2Array) -> PackedVector2Array:
 			changed.append(place)
 	for place: Vector2 in places:
 		if not _ground.has(place):
-			_ground.add(place, _map.port_plan_near(place).level_at(_map, place))
+			var leader: Vector2 = levels.get(place, place)
+			_ground.add(place, _map.port_plan_near(leader).level_at(_map, leader))
 			changed.append(place)
 	_towns[port_id] = places
 	if changed.is_empty():

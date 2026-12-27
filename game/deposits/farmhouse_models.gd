@@ -108,6 +108,14 @@ const MILLS: Dictionary[int, Array] = {
 }
 ## Taille de ces dépendances à chaque niveau de la maison.
 const TRADE_SIZES: Array[int] = [0, 0, 1, 2, 2]
+## La clôture du domaine d'une scierie : seule, agrandie pour la scie à eau, pour la pépinière,
+## puis pour les deux (`sawmill_extensions.js`).
+const SAWMILL_FENCES: Array[PackedScene] = [
+	preload("res://assets/models/sawmill_fence_0.glb"),
+	preload("res://assets/models/sawmill_fence_1.glb"),
+	preload("res://assets/models/sawmill_fence_2.glb"),
+	preload("res://assets/models/sawmill_fence_3.glb"),
+]
 ## La scie à eau et la pépinière d'une scierie, dans le repère de celle-ci (`sawmill_extensions.js`).
 const WATER_SAWS: Dictionary[int, Array] = {
 	Faction.FRENCH: [
@@ -180,6 +188,10 @@ static func mill_scene(faction: int, level: int) -> PackedScene:
 ## Un camp que personne ne joue prend l'allure des Français.
 static func _of(models: Dictionary[int, Array], faction: int) -> Array:
 	return models.get(faction, models[Faction.FRENCH])
+
+
+static func sawmill_fence(has_saw: bool, has_nursery: bool) -> PackedScene:
+	return SAWMILL_FENCES[int(has_saw) + 2 * int(has_nursery)]
 
 
 static func water_saw_scene(faction: int, level: int) -> PackedScene:

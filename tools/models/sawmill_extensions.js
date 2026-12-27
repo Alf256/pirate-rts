@@ -5,23 +5,28 @@ import { SCALE } from './ports.js';
 import { barrel, crate, pot } from './props.js';
 import { gableRoof } from './roofs.js';
 import { lump, random } from './shared.js';
+import { fence } from './yards.js';
 
 /**
- * Les deux extensions d'une scierie, un modèle par camp et par niveau, dans le repère de la
- * scierie : la scie à eau d'un côté de la cour, la pépinière de l'autre.
+ * Le domaine d'une scierie (`SawmillYard`), dans le repère de celle-ci : sa clôture, la scie à
+ * eau d'un côté de la cour et la pépinière de l'autre, un modèle par camp et par niveau.
  */
 
 /** Sous le sol, pour suivre la pente. */
 const ROOT = -0.45;
 const FACTIONS = ['french', 'spanish', 'pirate'];
-const SAW_AT = [0.2, -3.75];
-const NURSERY_AT = [0.1, 3.95];
+const SAW_AT = [0.3, -4.95];
+const SAW_SCALE = 1.12;
+const NURSERY_AT = [-0.5, 4.85];
+/** La clôture : l'arrière, la façade, les côtés seuls, les côtés agrandis, et l'entrée. */
+const FENCE = { back: -5.4, front: 3.35, sides: [-3.55, 3.2], wide: [-7.25, 6.6], gate: 1.35 };
 
 /** Rayon de la roue à chaque niveau. `town_life.gd` l'accroche au repère `water_<niveau>`. */
-const RADII = [0.66, 0.74, 0.82, 0.9, 1.0];
+const RADII = [0.8, 0.88, 0.96, 1.05, 1.15];
 const WHEEL_WIDTH = 0.42;
-/** À côté du toit de la scie, pour que le joueur la voie tourner. */
-const WHEEL_ASIDE = -0.55;
+const STORE_X = -1.35;
+/** La roue et la lame sont côte à côte, devant : rien ne les cache au joueur. */
+const WHEEL_ASIDE = -0.62;
 
 /** Roue à augets, de rayon 1, son essieu selon X. */
 function waterWheel(b) {
@@ -129,7 +134,7 @@ function canopy(b, style, x, z, width, depth, tall) {
 function waterSaw(b, style, level) {
   const radius = RADII[level - 1];
   const axle = radius * 0.86;
-  const [wheelX, sawX] = [-0.55, 1.05];
+  const [wheelX, sawX] = [0.95, 0.75];
   const top = axle + radius + 0.2;
   b.at(0, 0, WHEEL_ASIDE, 0, () => {
     // Le coursier où l'eau repart, sous la roue.
@@ -153,19 +158,20 @@ function waterSaw(b, style, level) {
     flume(b, [tankX + 0.3, top + 0.03, back], [wheelX, top, back]);
     flume(b, [wheelX, top, back - 0.12], [wheelX, top - 0.03, -0.02]);
     for (const z of [0.05, 0.12]) b.box('tealShutter', [0.2, 0.3, 0.02], wheelX, top - 0.16, z, 0.25);
-    // L'arbre qui mène la lame, et son engrenage.
-    b.beam('darkPlanks', [wheelX, axle, 0], [sawX - 0.35, axle, 0], 0.1);
-    b.cylinder('planks', [0.3, 0.3, 0.07, 12], sawX - 0.42, axle, 0, 0, 0, Math.PI / 2);
+    // Le rouet qui mène la lame, derrière la roue.
+    b.beam('darkPlanks', [wheelX - 0.62, axle, 0], [wheelX, axle, 0], 0.1);
+    b.cylinder('planks', [0.3, 0.3, 0.07, 12], wheelX - 0.52, axle, 0, 0, 0, Math.PI / 2);
     for (let i = 0; i < 10; i++) {
       const turn = (i * Math.PI) / 5;
-      b.box('darkPlanks', [0.13, 0.05, 0.05], sawX - 0.42, axle + Math.sin(turn) * 0.31, Math.cos(turn) * 0.31, turn);
+      b.box('darkPlanks', [0.13, 0.05, 0.05], wheelX - 0.52, axle + Math.sin(turn) * 0.31, Math.cos(turn) * 0.31, turn);
     }
   });
-  sawFrame(b, sawX + 0.15, 0.4, 1.4 + level * 0.1);
-  if (level >= 2) boards(b, sawX + 1.35, 0.42, level + 1);
-  if (level >= 3) canopy(b, style, sawX + 0.15, 0.4, 1.6 + level * 0.05, 1.3, 1.85);
-  if (level >= 4) for (const [y, z] of [[0.14, -0.4], [0.14, -0.72], [0.42, -0.56]]) trunk(b, sawX + 0.45, y, z, 1.6, 0.16);
-  b.add('straw', new THREE.ConeGeometry(0.3, 0.16, 10), sawX + 0.05, 0.07, 0.85);
+  sawFrame(b, sawX, 0.5, 1.4 + level * 0.1);
+  b.add('straw', new THREE.ConeGeometry(0.28, 0.16, 10), sawX + 0.25, 0.07, 0.92);
+  // Les planches derrière, puis leur abri, et les grumes qui attendent.
+  if (level >= 2) boards(b, STORE_X, 0.35, level + 1);
+  if (level >= 3) canopy(b, style, STORE_X, 0.35, 1.5, 1.1, 1.25);
+  if (level >= 4) for (const [y, z] of [[0.14, -0.62], [0.14, -0.94], [0.42, -0.78]]) trunk(b, STORE_X - 0.25, y, z, 1.5, 0.16);
 }
 
 /** Jeune plant : une tige et deux houppes, ou une couronne de palmes. */
@@ -179,13 +185,13 @@ function seedling(b, x, y, z, tall, seed, isPalm) {
       const spot = (out, up, aside) => [x + Math.cos(turn) * out - Math.sin(turn) * aside, y + tall + up, z + Math.sin(turn) * out + Math.cos(turn) * aside];
       const [root, wide, tip] = [spot(0, 0, 0), reach * 0.24, spot(reach, -reach * 0.25, 0)];
       const [left, right] = [spot(reach * 0.55, reach * 0.3, -wide), spot(reach * 0.55, reach * 0.3, wide)];
-      b.sheet(i % 2 ? 'leaf' : 'leafDark', [root, left, tip, right]);
-      b.sheet(i % 2 ? 'leaf' : 'leafDark', [right, tip, left, root]);
+      b.sheet(i % 3 ? 'leaf' : 'leafDark', [root, left, tip, right]);
+      b.sheet(i % 3 ? 'leaf' : 'leafDark', [right, tip, left, root]);
     }
     return;
   }
   const round = 0.1 + tall * 0.24;
-  b.add(seed % 3 ? 'leaf' : 'leafDark', lump(seed, 1, 0.35).scale(round, round * 1.1, round), x, y + tall, z);
+  b.add(seed % 5 ? 'leaf' : 'leafDark', lump(seed, 1, 0.35).scale(round, round * 1.1, round), x, y + tall, z);
   b.add('leaf', lump(seed + 1, 1, 0.35).scale(round * 0.75, round * 0.8, round * 0.75), x + round * 0.3, y + tall + round * 0.7, z);
 }
 
@@ -208,7 +214,7 @@ function bed(b, style, x, z, width, depth, tall, seed, isPalm) {
 }
 
 /** Claie qui donne de l'ombre aux plus jeunes. */
-function shade(b, style, x, z, width, depth, tall) {
+function shade(b, x, z, width, depth, tall) {
   for (const i of [-1, 1]) {
     for (const k of [-1, 1]) b.beam('darkPlanks', [x + (i * width) / 2, ROOT, z + (k * depth) / 2], [x + (i * width) / 2, tall + (k < 0 ? 0.16 : 0), z + (k * depth) / 2], 0.06);
   }
@@ -220,33 +226,13 @@ function shade(b, style, x, z, width, depth, tall) {
   }
 }
 
-/** Clôture basse, ouverte vers l'entrée de la scierie : le côté +X. */
-function hedge(b, style, width, depth) {
-  const { range } = random(83);
-  const run = (from, to) => {
-    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    b.at((from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2, -Math.atan2(to[1] - from[1], to[0] - from[0]), () => {
-      if (style.faction === 'spanish') {
-        b.box('whitePlaster', [length + 0.1, 0.36 - ROOT, 0.12], 0, (0.36 + ROOT) / 2, 0);
-        b.box('paleStone', [length + 0.14, 0.06, 0.17], 0, 0.38, 0);
-        return;
-      }
-      const isPirate = style.faction === 'pirate';
-      const count = Math.round(length / (isPirate ? 0.2 : 0.17));
-      for (let i = 0; i <= count; i++) {
-        const tall = isPirate ? range(0.32, 0.56) : 0.44;
-        b.box(isPirate ? ['greyPlanks', 'planks', 'darkPlanks'][i % 3] : 'whitePlaster', [isPirate ? 0.12 : 0.075, tall - ROOT, 0.03],
-          (i / count - 0.5) * length, (tall + ROOT) / 2, 0, 0, 0, isPirate ? range(-0.08, 0.08) : 0);
-      }
-      for (const y of [0.14, 0.32]) b.box(isPirate ? 'darkPlanks' : 'whitePlaster', [length, 0.045, 0.03], 0, y, -0.03);
-    });
-  };
-  const [w, d] = [width / 2, depth / 2];
-  run([-w, -d], [w, -d]);
-  run([-w, d], [w, d]);
-  run([-w, -d], [-w, d]);
-  run([w, -d], [w, -0.28]);
-  run([w, 0.32], [w, d]);
+/** D'un seul tenant autour du domaine, et plus grande du côté de chaque extension bâtie. */
+function enclosure(b, hasSaw, hasNursery) {
+  const { back, front, sides, wide, gate } = FENCE;
+  const [low, high] = [hasSaw ? wide[0] : sides[0], hasNursery ? wide[1] : sides[1]];
+  // À l'envers, pour que les jambes de force et les traverses tombées soient dehors.
+  const line = [[front, gate], [front, high], [back, high], [back, low], [front, low], [front, -gate]];
+  line.slice(1).forEach((from, i) => fence(b, from, line[i], 5 + i * 2));
 }
 
 /** Cabane du pépiniériste. */
@@ -265,26 +251,25 @@ function shed(b, style, x, z) {
 
 function nursery(b, style, level) {
   // Le terrain de chaque niveau, et ses planches.
-  const width = [2.2, 2.9, 3.6, 4.2, 4.6][level - 1];
-  const depth = [1.25, 1.4, 1.6, 1.75, 1.85][level - 1];
-  const inner = depth / 2 - 0.42;
-  const rows = level === 1 ? [0] : [-inner, inner];
-  hedge(b, style, width, depth);
-  const start = -width / 2 + (level >= 4 ? 1.35 : 0.2);
-  const length = width / 2 - 0.35 - start;
+  const width = [2.8, 3.8, 4.8, 5.6, 6.2][level - 1];
+  const depth = [1.3, 1.9, 2.1, 2.4, 2.6][level - 1];
+  const across = depth / 2 - 0.42;
+  const rows = level === 1 ? [0] : [-across, across];
+  const start = -width / 2 + (level >= 4 ? 1.35 : 0);
+  const length = width / 2 - start;
   for (const [k, z] of rows.entries()) {
     const parts = level >= 3 ? 2 : 1;
     for (let i = 0; i < parts; i++) {
-      const wide = length / parts - 0.12;
-      const tall = [[0.3, 0.42], [0.28, 0.72]][(i + k) % 2][level >= 2 ? k : 0] + level * 0.035;
-      bed(b, style, start + (i + 0.5) * (length / parts), z, wide, level === 1 ? 0.75 : 0.62, tall, 3 + i * 5 + k * 11, (i + k) % 2 === 1);
+      const wide = length / parts - 0.18;
+      const tall = [[0.3, 0.42], [0.28, 0.72]][(i + k) % 2][level >= 2 ? k : 0] + level * 0.05;
+      bed(b, style, start + (i + 0.5) * (length / parts), z, wide, 0.84, tall, 3 + i * 5 + k * 11, (i + k) % 2 === 1);
     }
   }
-  if (level >= 3) shade(b, style, start + length * (level === 5 ? 0.75 : 0.25), inner, length / 2 - 0.1, 0.72, 0.95);
-  if (level >= 4) shed(b, style, -width / 2 + 0.68, -0.05);
-  barrel(b, width / 2 - 0.24, 0, -depth / 2 + 0.26, 0.8);
-  if (level >= 2) pot(b, width / 2 - 0.2, 0, depth / 2 - 0.24);
-  if (level === 5) crate(b, -width / 2 + 1.28, 0, 0.62, 0.3, 0.2);
+  if (level >= 3) shade(b, start + length * (level === 5 ? 0.75 : 0.25), across, length / 2 - 0.1, 0.95, 1.05);
+  if (level >= 4) shed(b, style, -width / 2 + 0.55, 0);
+  barrel(b, width / 2 + 0.25, 0, -0.3, 0.8);
+  if (level >= 2) pot(b, width / 2 + 0.22, 0, 0.35);
+  if (level === 5) crate(b, -width / 2 + 0.5, 0, 0.85, 0.3, 0.2);
 }
 
 const built = (scale, draw) => () => {
@@ -295,8 +280,12 @@ const built = (scale, draw) => () => {
 
 export const sawmillExtensions = {
   water_wheel: built(SCALE, waterWheel),
+  ...Object.fromEntries([0, 1, 2, 3].map((sides) => [`sawmill_fence_${sides}`, built(SCALE, (b) => enclosure(b, sides & 1, sides & 2))])),
   ...Object.fromEntries(FACTIONS.flatMap((faction) => [1, 2, 3, 4, 5].flatMap((level) => [
-    [`water_saw_${faction}_${level}`, built(SCALE, (b) => b.at(SAW_AT[0], 0, SAW_AT[1], 0, () => waterSaw(b, STYLES[faction], level)))],
+    [`water_saw_${faction}_${level}`, built(SCALE, (b) => b.at(SAW_AT[0], 0, SAW_AT[1], 0, () => {
+      b.matrix.scale(new THREE.Vector3(SAW_SCALE, SAW_SCALE, SAW_SCALE));
+      waterSaw(b, STYLES[faction], level);
+    }))],
     [`nursery_${faction}_${level}`, built(SCALE, (b) => b.at(NURSERY_AT[0], 0, NURSERY_AT[1], 0, () => nursery(b, STYLES[faction], level)))],
   ]))),
 };

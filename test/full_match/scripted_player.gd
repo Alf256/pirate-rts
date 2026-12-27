@@ -319,7 +319,7 @@ func _open_deposits() -> void:
 ## La première scierie passe avant tout : son bois est gardé. Comme un vrai joueur, il la pose
 ## là où elle a le plus d'arbres : ceux tout près d'elle ne repoussent pas.
 func _build_sawmill(view: PlayerView, port: Port) -> bool:
-	var taken: PackedVector2Array = port.taken_places(view.worksites_of(port.id))
+	var taken: PackedVector2Array = BuildingGround.taken_by(_map, port, view.worksites_of(port.id))
 	var best: Variant = null
 	var most: int = 0
 	for place: Vector2 in TestMaps.places_around(

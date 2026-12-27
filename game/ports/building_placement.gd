@@ -152,7 +152,7 @@ func _follow(pointer: Vector2) -> void:
 	var port: Port = _port()
 	_refusal = BuildingGround.rejection_for(
 		_view.balance(), _map, _felled, port.position,
-		port.taken_places(_view.worksites_of(port.id)), _building, _place
+		BuildingGround.taken_by(_map, port, _view.worksites_of(port.id)), _building, _place, _turn
 	)
 	position = MapSpace.to_scene(_place) + Vector3.UP * maxf(_map.height_at(_place), 0.0)
 	_ghost.rotation.y = PortDisplay.building_yaw(
