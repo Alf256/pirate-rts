@@ -80,7 +80,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | 2 | Siège | Un port se prend 40 % plus vite |
 | 2 | Canonniers | Canons rechargés 15 % plus vite |
 | 2 | Chêne massif | 15 % de coque en plus |
-| 2 | Manœuvre | La capacité revient deux fois plus tôt |
+| 2 | Manœuvre | Navires : virage 20 % plus rapide |
 | 2 | Ateliers | Recettes 25 % plus rapides |
 | 2 | Négoce | La commande suivante arrive deux fois plus tôt |
 | 2 | Contremaîtres | Chantiers 30 % plus rapides |
@@ -96,7 +96,7 @@ Propres aux pirates :
 | Étage | Compétence | Effet |
 | --- | --- | --- |
 | 1 | Comptoir pirate | Débloque ce bâtiment : voir « Comptoir pirate » |
-| 1 | À bout portant | Tirs 25 % plus forts à moins de 15 unités |
+| 1 | À bout portant | Tirs 25 % plus forts à 24 unités ou moins, la bonne distance d'un canon à courte portée |
 | 2 | Passages de nuit | Contrebandiers 50 % plus fréquents |
 | 2 | Crochets d'abordage | 10 points de chance de plus à l'abordage, comme chez les corsaires français |
 | 2 | Déserteurs | Des soldats d'élite rejoignent le joueur : voir « Unités spéciales » |
@@ -690,7 +690,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Navires
 
-- Chaque faction a son type de navire. Il donne au navire amiral toutes ses valeurs, et à tous les autres leur capacité et leur temps d'abordage. Les Anglais, hors du prototype, ont la frégate.
+- Chaque faction a son type de navire. Il donne au navire amiral toutes ses valeurs, et à tous les autres leur temps d'abordage. Les Anglais, hors du prototype, ont la frégate.
 
 | | Frégate (Français) | Galion (Espagnols) | Brigantin (Pirates) |
 | --- | --- | --- | --- |
@@ -701,10 +701,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Recharge d'un flanc | 5 s | 5,75 s | 5 s |
 | Contact pour aborder | | | 1,75 s |
 | Cargaisons | 1 | 2 | 1 |
-| Capacité (R) | Virement de bord : vire 4 fois plus vite pendant 3 s | Muraille : moitié moins de dégâts pendant 5 s | Toutes voiles dehors : 50 % plus vite pendant 5 s |
-| Attente entre deux capacités | 20 s | 30 s | 25 s |
 
-- Le joueur déclenche la capacité de ses navires sélectionnés. L'attente court dès le déclenchement. Tous ceux qui voient le navire voient que sa capacité est active ; seul son propriétaire sait quand elle finit et quand elle revient.
 - Un navire capturé garde son type : le pirate gagne un galion lent et solide, ou une frégate, à ses couleurs. Il aborde alors avec le temps de contact de ce type, 5 secondes.
 - Dans des combats simulés à un contre un, la frégate bat souvent le brigantin, le brigantin bat plus souvent le galion et le galion bat plus souvent la frégate, sans qu'aucun ne gagne à chaque fois.
 - Un navire amiral mesure 9,4 unités de long et 3 de large, voiles et beaupré compris. Les autres suivent la taille de leur modèle : 64 % pour un petit navire, 88 % pour un baleinier, 95 % pour une frégate, 108 % pour un galion, 125 % pour un vaisseau de ligne. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
@@ -744,7 +741,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Recharge d'un flanc | 5 s | 4 s | 5 s | 8 s | 5 s |
 | Cargaisons | 1 | 1 | 2 | 1 | 4 |
 
-- Les quatre classes sont ouvertes à tous les camps. La capacité (R) reste celle du type, donc du camp qui a construit le navire.
+- Les quatre classes sont ouvertes à tous les camps.
 - Un navire abordé garde son type et sa classe. Au-dessus d'un gros navire, tous lisent sa classe.
 - Dans des combats simulés à un contre un, le galion bat plus souvent la frégate, le vaisseau de ligne bat le galion, et la frégate bat le baleinier. Ces combats se jouent avec tous les canons d'office, à courte portée : aucune classe ne bat alors le vaisseau de ligne, mais les autres, bien plus rapides, peuvent le fuir.
 - Le navire amiral n'a pas de classe : il garde son type et ses règles.
@@ -886,7 +883,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - Il ne quitte jamais la partie. Coulé ou abordé, il devient un **radeau** au même endroit et garde sa place dans la flotte.
 - Il perd sa cargaison et les soldats à bord. Ses modules restent dans son épave. Il garde son nom, son expérience, son niveau et son explorateur.
 - Abordé, il rapporte les mêmes points qu'un autre navire, mais ne change pas de camp.
-- Le radeau avance de 5 unités par seconde, sans effet du niveau. Navires, ports et soldats ne peuvent pas l'attaquer. Il ne tire pas, n'aborde pas, n'a pas de capacité et ne porte ni cargaison ni soldats. Avec un explorateur, il peut fonder un port.
+- Le radeau avance de 5 unités par seconde, sans effet du niveau. Navires, ports et soldats ne peuvent pas l'attaquer. Il ne tire pas, n'aborde pas et ne porte ni cargaison ni soldats. Avec un explorateur, il peut fonder un port.
 - À moins de 55 unités d'un de ses ports, il se reconstruit : 60 secondes pour 3 bois et 1 pierre, payés à l'ordre. Sans payer, il se reconstruit aussi, en 240 secondes : un joueur ruiné n'est jamais bloqué. Loin d'un port, le travail attend sans rien perdre. Ces durées sont divisées par 3 dans une partie d'essai.
 
 - **Épave** : elle marque l'endroit de la destruction, tant qu'il reste des modules à y reprendre. Une seule par joueur : détruit de nouveau, le navire amiral perd ce que gardait l'ancienne.
@@ -923,7 +920,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - Un seul vent souffle sur toute la carte, le même pour tous. L'hôte le calcule.
 - Il change de cap toutes les 90 secondes, en tournant peu à peu pendant 15 secondes, de 45 à 144 degrés d'un côté ou de l'autre. Ces durées sont divisées par 3 dans une partie d'essai.
 - Un navire va 25 % plus vite vent arrière et 25 % moins vite vent de face. Entre les deux, l'effet suit l'angle ; vent de travers, il est nul.
-- L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau, modules et capacité. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
+- L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau et modules. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
 - Une rose des vents, à côté de la minimap et tournée comme la vue, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
 - Chaque camp a un seul drapeau, sur ses navires, ses ports, son fort et ses bâtiments : croix de Saint-Georges pour les Anglais, trois lys d'or sur bleu pour les Français, croix de Bourgogne rouge sur or pour les Espagnols, crâne et deux sabres sur noir pour les pirates.
 - Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.

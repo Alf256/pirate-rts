@@ -1,7 +1,7 @@
 class_name ShipClass
 extends RefCounted
 ## Classe d'un navire. Un port ne construit que le petit navire ; assez expérimenté, il
-## devient, pour toujours, un des quatre gros. Le type du navire, lui, donne sa capacité.
+## devient, pour toujours, un des quatre gros. Le type du navire, lui, donne son temps d'abordage.
 
 ## `NONE` : le navire amiral, qui garde les valeurs de son type.
 enum { NONE, SMALL, FRIGATE, GALLEON, SHIP_OF_THE_LINE, WHALER }

@@ -279,7 +279,7 @@ func _fire(
 			var ship: Ship = state.ships[foe.id]
 			var was_afloat: bool = ship.hull > 0.0
 			ConvoySystem.provoke(state, ship, soldiers.owner_id)
-			ship.take_shot(state.balance, power * state.balance.soldiers_ship_damage * (
+			ship.take_shot(power * state.balance.soldiers_ship_damage * (
 				state.balance.weapon_factor(soldiers, &"ship")
 			), 0)
 			if was_afloat and ship.hull <= 0.0:

@@ -74,7 +74,7 @@ func test_an_experienced_small_ship_chooses_its_class_for_good() -> void:
 	)).contains("déjà sa classe")
 
 
-func test_every_side_can_take_every_class_and_keeps_its_ability() -> void:
+func test_every_side_can_take_every_class_and_keeps_its_type() -> void:
 	for player_id: int in [FRENCH_ID, PIRATE_ID, SPANISH_ID]:
 		var port: Port = _state.ports_of(player_id)[0]
 		for ship_class: int in ShipClass.CHOICES:

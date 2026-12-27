@@ -133,6 +133,7 @@ func test_every_skill_has_its_name_icon_and_true_number() -> void:
 		assert_bool(skill.effect_text().contains("%d")).is_false()
 	assert_str(_effect_of(&"fair_wind")).is_equal("Navires 8 % plus rapides")
 	assert_str(_effect_of(&"gunners")).is_equal("Canons rechargés 15 % plus vite")
+	assert_str(_effect_of(&"handling")).is_equal("Navires : virage 20 % plus rapide")
 	assert_str(_effect_of(&"carpenters")).is_equal("1 bois répare 25 points de plus")
 	assert_str(_effect_of(&"elite")).is_equal("Unités spéciales 1 niveau plus tôt")
 	assert_str(Skill.create(
