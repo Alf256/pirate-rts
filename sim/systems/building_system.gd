@@ -103,6 +103,10 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	_note_sawmills(state)
 
 
+func setup(state: Match, _config: MatchConfig) -> void:
+	_note_sawmills(state)
+
+
 func tick(state: Match, _delta: float) -> void:
 	for site: Worksite in WorksiteSystem.finish(state, Worksite.Kind.BUILDING):
 		state.ports[site.port_id].add_building(site.building, site.place, site.turn)
