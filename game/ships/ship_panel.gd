@@ -113,9 +113,11 @@ func _show_details(ship: Ship) -> void:
 	if ship.shaken > 0.0:
 		lines.append("Équipage troublé : vise et aborde %d %% moins bien" % roundi(ship.shaken * 100.0))
 	if ship.crew_rest > 0:
-		lines.append("Équipage reposé : abordage %d %% plus rapide" % roundi(
-			UniqueBuilding.boarding_speed(_balance, ship) * 100.0
+		lines.append("Équipage reposé : +%d %% de chance d'aborder" % roundi(
+			UniqueBuilding.rested_crew_chance(_balance, ship) * 100.0
 		))
+	if ship.boarding_wait > 0.0:
+		lines.append("Équipage repoussé, %d s" % ceili(ship.boarding_wait))
 	if Lighthouse.is_slowed(_balance, _view.ports, ship):
 		lines.append("Pris dans le feu des naufrageurs : %d %% plus lent" % roundi(
 			_balance.wreckers_light_slowdown * 100.0

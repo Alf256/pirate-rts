@@ -10,7 +10,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_balance.port_cannon_damage = 0.0
@@ -97,15 +97,6 @@ func test_the_large_hold_carries_one_more_cargo() -> void:
 	_simulation.submit(FRENCH_ID, LoadingSystem.load_order([1], port.id, Goods.FURS))
 	_simulation.advance(1.0)
 	assert_array(_seen(FRENCH_ID, 1).hold).is_equal([Goods.FURS, Goods.FURS])
-
-
-func test_grapnels_shorten_a_boarding() -> void:
-	_install(PIRATE_ID, ShipModule.GRAPNELS)
-	_ship(1).hull = 10.0
-	_ship(1).position = _ship(3).position + Vector2(5, 0)
-	_simulation.submit(PIRATE_ID, BoardingSystem.board_order([3], 1))
-	_simulation.advance(_balance.boarding_time * _balance.ship_stats[ShipType.BRIG].boarding_time * 0.6 + 0.1)
-	assert_int(_ship(1).owner_id).is_equal(PIRATE_ID)
 
 
 func test_long_guns_shoot_farther() -> void:

@@ -12,7 +12,7 @@ var _whaler: Ship
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.shot_damage = 0.0
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(40, 0), Vector2(0, 1960)], 1000,

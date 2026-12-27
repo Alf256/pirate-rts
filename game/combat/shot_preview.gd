@@ -1,7 +1,7 @@
 class_name ShotPreview
 extends Node3D
 ## Avant de tirer : la chance de toucher des navires sélectionnés, au-dessus de l'ennemi que
-## vise le pointeur ou qu'ils attaquent, et la bonne distance de leurs canons autour d'eux.
+## vise le pointeur ou qu'ils attaquent, celle de l'aborder, et la bonne distance de leurs canons autour d'eux.
 
 const RANGE_COLOR: Color = Color(1.0, 0.95, 0.8, 0.3)
 const GOOD_COLOR: Color = Color(0.72, 1.0, 0.6)
@@ -51,21 +51,27 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if _view == null:
 		return
-	var ships: Array[Ship] = _gunships()
+	var ships: Array[Ship] = _fighters()
 	_show_chance(ships)
-	_show_ranges(ships)
+	_show_ranges(ships.filter(_is_armed))
 
 
-func _gunships() -> Array[Ship]:
+## Ceux qui peuvent tirer ou aborder.
+func _fighters() -> Array[Ship]:
+	var faction: int = _view.players[_view.player_id].faction
 	var ships: Array[Ship] = []
 	for ship_id: int in _selected:
 		var ship: Ship = _view.ships.get(ship_id)
 		if (
 			ship != null and ship.owner_id == _view.player_id and not ship.is_out_of_combat()
-			and ship.is_armed()
+			and (_is_armed(ship) or BoardingSystem.can_board(_balance, ship, faction))
 		):
 			ships.append(ship)
 	return ships
+
+
+func _is_armed(ship: Ship) -> bool:
+	return ship.is_armed()
 
 
 ## Pour un groupe, celle du navire qui a le plus de chances.
@@ -83,14 +89,31 @@ func _show_chance(ships: Array[Ship]) -> void:
 			best = ship
 			chance = own
 	if chance <= 0.0:
-		_label.text = "Hors de portée"
+		_label.text = (
+			("Hors de portée" if ships.any(_is_armed) else "") + _boarding_line(ships, target)
+		).strip_edges()
 		_label.modulate = FAR_COLOR
 		return
-	_label.text = "%d %% de toucher" % roundi(chance * 100.0)
+	_label.text = "%d %% de toucher" % roundi(chance * 100.0) + _boarding_line(ships, target)
 	var is_good: bool = best.guns.keys().any(func(gun: int) -> bool:
 		return _balance.is_good_gun_distance(best, gun, _distance(best, target))
 	)
 	_label.modulate = GOOD_COLOR if is_good else BAD_COLOR
+
+
+## La chance d'aborder du navire le mieux placé, ou vide si aucun ne le peut.
+func _boarding_line(ships: Array[Ship], target: Ship) -> String:
+	var faction: int = _view.players[_view.player_id].faction
+	var chance: float = 0.0
+	for ship: Ship in ships:
+		if BoardingSystem.can_board(_balance, ship, faction):
+			chance = maxf(chance, _balance.boarding_chance(ship, faction, target))
+	if chance <= 0.0:
+		return ""
+	var line: String = "\n%d %% d'aborder" % roundi(chance * 100.0)
+	if BoardingSystem.is_boardable(_balance, target):
+		return line
+	return line + ", sous %d %% de coque" % roundi(_balance.boarding_hull_ratio * 100.0)
 
 
 ## L'ennemi sous le pointeur, sinon celui qu'attaque un des navires sélectionnés, ou null.

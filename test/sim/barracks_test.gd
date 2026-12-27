@@ -14,7 +14,7 @@ var _state: Match
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.port_cannon_arc = TAU  # Testé dans `port_defense_test.gd`.
 	_balance.cart_speed = 1000.0  # Leur trajet est testé à part.
 	_simulation = Simulation.new(MatchConfig.create(

@@ -10,7 +10,7 @@ var _balance: Balance
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.port_cannon_damage = 0.0
 	_balance.port_repair_per_second = 0.0
 	_balance.ship_vision = 9000.0  # Le brouillard est testé à part.

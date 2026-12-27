@@ -9,9 +9,10 @@ script = ExtResource("1")
 visible = false
 
 [node name="Chance" type="Label3D" parent="Sign"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.7, 0)
 pixel_size = 0.06
 billboard = 1
 no_depth_test = true
 font_size = 40
 outline_size = 12
+vertical_alignment = 2

@@ -174,6 +174,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Évitement | `Avoidance` | Petit changement de cap d'un navire pour ne pas en toucher un autre |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate, par un corsaire qui a une lettre de marque, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
+| Chance d'aborder | `boarding_chance` | Chance de prendre la cible au bout du contact, selon le niveau des deux navires |
+| Équipage repoussé | `FAILED`, `boarding_wait` | Abordage raté, et attente avant le prochain essai |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
 | Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
