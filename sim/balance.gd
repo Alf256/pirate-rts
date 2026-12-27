@@ -484,6 +484,7 @@ var opening_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 ## Scierie : son prix, gardé pour la première, sa portée, combien par port, et la durée d'une
 ## cargaison, trajet de la charrette compris.
 var sawmill_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
+var fishing_hut_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var sawmill_reach: float = 20.0  # Repère
 var max_sawmills: int = 2  # Repère
 var sawmill_time: float = 120.0  # Repère
@@ -509,10 +510,10 @@ var smugglers_post_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
 var fort_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval ou d'un
-## phare, qui peut être plus loin du port.
+## bâtiment du bord de l'eau, qui peut être plus loin du port.
 var building_range: float = 85.0  # Repère : rayon de la zone, dont le milieu est à
 var building_inland: float = 45.0  # Repère : cette distance du port, vers les terres
-var lighthouse_reach: float = 80.0  # Repère
+var coastal_reach: float = 80.0  # Repère
 ## Mise à l'eau, de la cale à la place devant le port.
 var ship_launch_time: float = 8.0
 var building_radius: float = 3.4  # Repère
@@ -520,6 +521,9 @@ var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
 var building_steepest_ground: float = 1.8  # Repère : les travaux l'aplanissent
 var shipyard_shore_range: float = 10.0  # Repère
+var fishing_shore_range: float = 5.5  # Repère : la moitié du ponton est dans l'eau
+var fishing_clearing: float = 5.0  # Repère : arbres abattus autour de la cour et du ponton
+var fishing_lowest_ground: float = -0.6  # Repère : l'avant de la cour est sur pieux
 
 # Niveaux d'un bâtiment. Chaque liste commence au niveau 1.
 var warehouse_stockpile: Array[int] = [2, 4, 6, 8, 10]  # Repère : places de plus pour chaque ressource
@@ -1426,6 +1430,8 @@ func building_cost(building: int) -> Dictionary[int, int]:
 			return shipyard_cost
 		Building.SAWMILL:
 			return sawmill_cost
+		Building.FISHING_HUT:
+			return fishing_hut_cost
 		Building.DISTILLERY:
 			return distillery_cost
 		Building.CLOTH_WORKSHOP:
@@ -1523,7 +1529,7 @@ func upgrade_cost(building: int, level: int) -> Dictionary[int, int]:
 			costs = shipyard_upgrade_cost
 		Building.TOWER:
 			costs = tower_upgrade_cost
-		Building.HOUSE, Building.SAWMILL:
+		Building.HOUSE, Building.SAWMILL, Building.FISHING_HUT:
 			costs = exploitation_upgrade_cost
 		Building.DISTILLERY, Building.CLOTH_WORKSHOP, Building.POWDER_MILL:
 			costs = refinery_upgrade_cost
@@ -1568,13 +1574,15 @@ func radius_of(building: int) -> float:
 
 ## Les arbres tombent jusque-là quand ses travaux commencent.
 func felling_radius_of(building: int) -> float:
+	if building == Building.FISHING_HUT:
+		return fishing_clearing
 	return FORT_GLACIS if building == Building.FORT else building_radius
 
 
 ## Distance au port où ce bâtiment peut se poser, au plus loin : vers les terres.
 func building_reach(building: int) -> float:
-	if Building.is_lighthouse(building):
-		return lighthouse_reach
+	if Building.is_coastal(building):
+		return coastal_reach
 	return building_range + building_inland
 
 

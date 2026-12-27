@@ -360,9 +360,9 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Bâtiments
 
-- Un port construit un exemplaire de chaque bâtiment, sauf la scierie, en 1 min 30 de travail : voir « Chantiers ».
+- Un port construit un exemplaire de chaque bâtiment, sauf la scierie, en 1 min 30 de travail (45 secondes pour une exploitation) : voir « Chantiers ».
 - Le joueur choisit la place : dans la zone du port, sur la terre ferme et à peu près plate, sans autre bâtiment, là où une charrette peut aller. Cette zone est un cercle de 85 unités de rayon, tourné vers les terres : elle va à 130 unités du port vers l'intérieur de l'île, à 70 environ le long de la côte. Pendant qu'il choisit, un cercle posé sur le relief montre cette limite.
-- Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
+- Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau. Une cabane de pêcheur non plus : elle regarde le large.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
@@ -509,7 +509,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
 | Comptoir pirate | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or par cargaison volée |
 | Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or de plus que la commande |
-| Exploitation, scierie comprise | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Cette exploitation travaille 0, 15, 30, 45 et 60 % plus vite |
+| Exploitation, scierie et cabane de pêcheur comprises | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Cette exploitation travaille 0, 15, 30, 45 et 60 % plus vite |
 
 | Prix | Niveau 4 | Niveau 5 |
 | --- | --- | --- |
@@ -596,6 +596,9 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
 - **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut dans la zone de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
 - Une scierie abat les arbres qui l'entourent, les plus proches d'abord, un à un pendant que sa charrette se remplit. 4 arbres font 1 bois, toutes les 2 minutes trajet compris. S'il reste moins de 4 arbres, elle attend qu'ils repoussent : son propriétaire l'apprend une fois, puis le lit dans le menu du port. Elle a une solidité, se répare et se prend comme un bâtiment.
+- **Cabane de pêcheur** : l'exploitation du rivage, dans le même groupe « Exploiter », pour tous les camps. Une par port, au bord de l'eau, jusqu'à 80 unités du port. Elle regarde le large et ne se tourne pas : l'avant de sa cour et son ponton sont au-dessus de l'eau. Elle coûte 2 bois et 45 secondes de travail.
+- Elle rapporte de la nourriture sans dépendre d'un gisement, au rythme d'un champ, et sa charrette la porte au stock de sa colonie. Le champ et la cabane travaillent chacun de leur côté. Elle s'arrête la nuit, a une solidité, s'améliore, se répare et se prend comme une scierie ; détruite, elle perd son niveau.
+- Aspect : les Français ont un étal à toile rayée et un réverbère sur le ponton, les Espagnols un ponton en T, une voile qui sèche et des jarres, les Pirates un ponton de planches de naufrage et un requin pendu. Les niveaux ajoutent des claies de séchage, un abri à bateau et un second ponton, un fumoir, puis une vigie. Un pêcheur se tient au bout du ponton le jour et rentre le soir : c'est un décor.
 - Les quatre bûcherons d'une scierie prennent chacun un arbre de la cargaison en cours : ils y marchent, le frappent à la hache jusqu'à ce qu'il tombe, puis rentrent. Ils passent la nuit à la scierie. C'est un décor : personne ne les commande et ils ne changent pas la cadence. Un adversaire ne les voit, et n'apprend quels arbres sont entamés, qu'à portée de vue.
 - **Maison** : chaque exploitation, scierie comprise, a la sienne, bâtie avec elle et sans rien payer de plus. C'est une petite cabane au niveau 1, puis une chaumière, une ferme, une grande ferme et un manoir agricole au niveau 5. Son niveau est celui de l'exploitation : il raccourcit la durée d'une cargaison de cette exploitation seulement. Seules la mission, pour l'or, et les compétences comptent pour toutes celles d'un port ou d'un joueur.
 - Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.

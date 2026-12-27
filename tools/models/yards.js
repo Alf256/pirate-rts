@@ -97,7 +97,8 @@ export function woodpile(b, x, z, turn = 0) {
   });
 }
 
-function fish(b, x, y, z, turn = 0) {
+/** Poisson pendu par la queue. */
+export function fish(b, x, y, z, turn = 0) {
   b.tilted([x, y, z], [0, turn, 0], () => {
     b.add('steel', new THREE.OctahedronGeometry(0.1, 1).scale(0.36, 1.1, 0.16), 0, 0, 0);
     b.add('steel', new THREE.ConeGeometry(0.05, 0.07, 4).scale(1, 1, 0.3), 0, -0.13, 0);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
+import { fishingUpgrades } from './fishing_hut.js';
 import { late } from './late_upgrades.js';
 import { court, GROUND } from './courts.js';
 import { SCALE } from './ports.js';
@@ -157,10 +158,11 @@ const DETAILS = {
   barracks: [barracksSecond, barracksThird],
   refinery: [refinerySecond, refineryThird],
   landmark: [landmarkSecond, landmarkThird],
+  fishing_hut: fishingUpgrades,
 };
 
 export const upgrades = Object.fromEntries(
-  Object.entries(DETAILS).flatMap(([kind, levels]) => [...levels, ...late[kind]].map((draw, i) => [
+  Object.entries(DETAILS).flatMap(([kind, levels]) => [...levels, ...(late[kind] ?? [])].map((draw, i) => [
     `upgrade_${kind}_${i + 2}`, () => draw().build(SCALE),
   ])),
 );

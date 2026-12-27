@@ -115,7 +115,9 @@ func _is_trader_coming(state: Match, commission: Commission) -> bool:
 ## Cargaisons de cette ressource que ce port peut réunir à lui seul : son stock plein s'il
 ## la produit ou peut l'exploiter, sinon ce qu'il en a déjà.
 static func supply_of(balance: Balance, port: Port, goods: int) -> int:
-	if goods in port.harvestable or goods in port.products():
+	if (
+		goods in port.harvestable or goods in port.products() or goods in port.harvests()
+	):
 		return maxi(port.stockpile_limit(balance), port.stock_of(goods))
 	return port.stock_of(goods)
 
