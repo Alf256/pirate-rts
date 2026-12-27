@@ -7,6 +7,8 @@ const SEA_COLOR: Color = Color("2391a6")
 const BEACH_COLOR: Color = Color("ecd49a")
 const LAND_COLOR: Color = Color("86a847")
 const BEACH_WIDTH: float = 18.0
+## La mer et les côtes continuent hors de la carte, jusque sous le cadre rond.
+const POINTS: int = 64
 
 var _map: SeaMap
 
@@ -27,13 +29,21 @@ func show_map(map: SeaMap) -> void:
 
 
 func show_seen(fog: FogDisplay) -> void:
-	fog.show_on(material as ShaderMaterial)
+	var veil := material as ShaderMaterial
+	fog.show_on(veil)
+	if _map != null:
+		veil.set_shader_parameter(&"low", _map.bounds.position)
+		veil.set_shader_parameter(&"high", _map.bounds.end)
 
 
 func _draw() -> void:
 	if _map == null:
 		return
-	var sea: PackedVector2Array = corners_of(_map.bounds)
+	var middle: Vector2 = _map.bounds.get_center()
+	var radius: float = _map.bounds.size.length() / 2.0
+	var sea: PackedVector2Array = []
+	for step: int in POINTS:
+		sea.append(middle + Vector2.from_angle(TAU * step / POINTS) * radius)
 	_draw_area(sea, SEA_COLOR)
 	for island: PackedVector2Array in _map.islands:
 		for beach: PackedVector2Array in Geometry2D.intersect_polygons(island, sea):

@@ -4,10 +4,14 @@ shader_type canvas_item;
 // couleurs. Les UV donnent le point de la carte.
 
 uniform float edge = 6.0;
+// Bords de la carte : au-delà, on sait ce que l'on sait du bord.
+uniform vec2 low;
+uniform vec2 high;
 
 void fragment() {
-	float unseen = smoothstep(-edge, edge, out_of_sight(UV));
-	float blank = smoothstep(-edge, edge, out_of_memory(UV));
+	vec2 place = clamp(UV, low, high);
+	float unseen = smoothstep(-edge, edge, out_of_sight(place));
+	float blank = smoothstep(-edge, edge, out_of_memory(place));
 	float light = dot(COLOR.rgb, vec3(0.3, 0.59, 0.11));
 	vec3 drawn = PAPER * mix(vec3(1.0), COLOR.rgb + 0.25, 0.4) * (0.55 + 0.6 * light);
 	COLOR.rgb = mix(COLOR.rgb, mix(drawn, PAPER, blank), unseen);
