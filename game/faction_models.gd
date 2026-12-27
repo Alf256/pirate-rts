@@ -11,6 +11,7 @@ const PORTS: Dictionary[int, PackedScene] = {
 }
 const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.SAWMILL: SAWMILLS,
+	Building.FISHING_HUT: FISHING_HUTS,
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/models/building_warehouse_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/building_warehouse_french.glb"),
@@ -92,6 +93,7 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 ## Chantiers des mêmes bâtiments. `ConstructionStage` choisit les couches à montrer.
 const BUILDING_SITES: Dictionary[int, Dictionary] = {
 	Building.SAWMILL: SAWMILL_SITES,
+	Building.FISHING_HUT: FISHING_HUT_SITES,
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/models/site_warehouse_english.glb"),
 		Faction.FRENCH: preload("res://assets/models/site_warehouse_french.glb"),
@@ -181,6 +183,19 @@ const SAWMILL_SITES: Dictionary[int, PackedScene] = {
 	Faction.FRENCH: preload("res://assets/models/site_sawmill_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/site_sawmill_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/site_sawmill_pirate.glb"),
+}
+## De même pour la cabane de pêcheur.
+const FISHING_HUTS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/building_fishing_hut_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/building_fishing_hut_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/building_fishing_hut_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/building_fishing_hut_pirate.glb"),
+}
+const FISHING_HUT_SITES: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/site_fishing_hut_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/site_fishing_hut_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/site_fishing_hut_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/site_fishing_hut_pirate.glb"),
 }
 ## Ceux des champs et des chantiers, qui conduisent aussi les charrettes.
 const LABOURERS: Dictionary[int, PackedScene] = {
@@ -274,6 +289,12 @@ const UPGRADES: Dictionary[int, Array] = {
 	Building.WRECKERS_LIGHT: UNIQUE_UPGRADES,
 	Building.SMUGGLERS_POST: UNIQUE_UPGRADES,
 	Building.LIGHTHOUSE: UNIQUE_UPGRADES,
+	Building.FISHING_HUT: [
+		preload("res://assets/models/upgrade_fishing_hut_2.glb"),
+		preload("res://assets/models/upgrade_fishing_hut_3.glb"),
+		preload("res://assets/models/upgrade_fishing_hut_4.glb"),
+		preload("res://assets/models/upgrade_fishing_hut_5.glb"),
+	],
 	Building.WAREHOUSE: [
 		preload("res://assets/models/upgrade_warehouse_2.glb"),
 		preload("res://assets/models/upgrade_warehouse_3.glb"),

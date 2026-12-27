@@ -64,7 +64,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Cale du port | `Slipway` | Là où un port construit son navire : sur la rampe du chantier naval (`slipways.js`, `launchways.js`), sinon à côté du port |
 | Mise à l'eau | `Launching`, `LaunchSystem` | Trajet d'un navire neuf, de sa cale à la mer. Intouchable et sans ordres jusqu'au bout |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
-| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), scierie (`SAWMILL`), comptoir commercial (`TRADING_POST`), Fort (`FORT`) ou taverne (`TAVERN`), ajouté à un port par ses charrettes et ses ouvriers |
+| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), scierie (`SAWMILL`), cabane de pêcheur (`FISHING_HUT`), comptoir commercial (`TRADING_POST`), Fort (`FORT`) ou taverne (`TAVERN`), ajouté à un port par ses charrettes et ses ouvriers |
 | Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, phare des naufrageurs (`WRECKERS_LIGHT`) pirate |
 | Valeur de l'or | `gold_worth` | Ressources manquantes que remplace 1 or dans un prix, dans la colonie de l'hôtel des monnaies |
 | Prix versé | `Cost.settled` | Ce qu'un port donne vraiment pour un prix, l'or remplaçant ce qui manque |
@@ -106,6 +106,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle charge (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) |
 | Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
+| Cabane de pêcheur | `Building.FISHING_HUT` | Exploitation du rivage, qui rapporte de la nourriture sans gisement ; bâtie au bord de l'eau (`Building.is_coastal`), elle regarde le large. `Building.HARVESTS` dit ce que rapporte un bâtiment qui est une exploitation |
 | Maison | `Farmhouse`, `Building.HOUSE` | Celle d'une exploitation, bâtie avec elle ; son niveau est celui de l'exploitation (`Port.opened_levels`), de la cabane au manoir agricole. Ce n'est pas un bâtiment du port |
 | Bois gardé | `Sawmill.kept_wood` | Prix de la première scierie, que la plus ancienne colonie garde, et qu'aucune autre dépense ne peut prendre |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
@@ -212,6 +213,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Menu d'un bâtiment | `BuildingMenu` | Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier : niveau, effet, travaux, amélioration, réparation, arrêt d'un atelier (`BuildingActions` : ses boutons). La taverne a `BarracksMenu`, le Fort est dans celui du port (`PortActions`) ; `BarracksActions` : leurs boutons communs |
 | Groupe du menu | `PortActions.Group` | Bâtir, agrandir ou exploiter : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires ou des soldats sont sélectionnés, leur état et leurs actions |
+| Onglet d'un navire | `ShipPanel.Tab` | Page de la barre d'un navire : caractéristiques (`STATS`), cale (`HOLD`) ou armes (`ARMS`) |
 | Action | `BarAction` | Bouton d'un menu en cercle qui donne un ordre (`ActionRing` : le cercle de boutons) |
 | Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |

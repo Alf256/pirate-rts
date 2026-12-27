@@ -31,7 +31,7 @@ func test_the_panel_tells_what_is_missing_for_the_next_level() -> void:
 	assert_bool(panel.visible).is_true()
 	var levels: Label = panel.get_node("%Level")
 	assert_str(levels.text).contains("1/%d" % balance.ship_level_experience[0])
-	var state: Label = panel.get_node("%HoldText")
+	var state: Label = panel.get_node("%State")
 	assert_str(state.text).not_contains("reposé")
 	ship.crew_rest = 1
 	panel.show_view(view)

@@ -67,4 +67,4 @@ func _show() -> void:
 
 
 func _text() -> String:
-	return (_panel.get_node("%HoldText") as Label).text
+	return (_panel.get_node("%GunsText") as Label).text
