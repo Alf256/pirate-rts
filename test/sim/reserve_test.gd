@@ -29,7 +29,7 @@ func test_the_next_load_is_prepared_while_the_cart_is_on_the_road() -> void:
 func test_a_full_stock_then_a_full_reserve_stop_the_work_and_nothing_is_lost() -> void:
 	_port().stockpile[Goods.FOOD] = _limit()
 	_simulation.advance(_balance.harvest_time * 5.0)
-	assert_int(_balance.reserve_limit).is_equal(2)
+	assert_array(_balance.reserve_limits).is_equal([1, 2, 3, 4, 5])
 	assert_bool(_cart().is_waiting()).is_true()
 	assert_int(_cart().carried).is_equal(Goods.FOOD)
 	assert_int(_cart().stored).is_equal(2)
@@ -45,6 +45,26 @@ func test_a_full_stock_then_a_full_reserve_stop_the_work_and_nothing_is_lost() -
 	_port().stockpile[Goods.FOOD] = 0
 	_simulation.advance(4.0 * walk + 2.0)
 	assert_int(_port().stock_of(Goods.FOOD) + _cart().stored + int(_cart().carried != Goods.NONE)).is_equal(2)
+
+
+func test_without_a_reserve_the_workers_wait_for_the_cart() -> void:
+	_port().reserve_levels.clear()
+	while _cart().step == FarmCart.Step.LOAD:
+		_simulation.advance(1.0)
+	while _cart().step != FarmCart.Step.LOAD:
+		assert_bool(_cart().is_loading).is_false()
+		_simulation.advance(1.0)
+	_simulation.advance(1.0)
+	assert_bool(_cart().is_loading).is_true()
+	assert_int(_cart().stored).is_equal(0)
+
+
+func test_each_level_keeps_one_more_load() -> void:
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
+		_port().reserve_levels[Goods.FOOD] = level
+		_port().stockpile[Goods.FOOD] = _limit()
+		_simulation.advance(_balance.harvest_time * 3.0)
+		assert_int(_cart().stored).is_equal(level)
 
 
 func test_the_pace_stays_the_same_over_many_trips() -> void:
@@ -107,6 +127,7 @@ func _start(balance: Balance) -> void:
 	_state = _simulation._state
 	_port().stockpile.clear()
 	_port().opened = [Goods.FOOD]
+	_port().reserve_levels[Goods.FOOD] = 2
 	_simulation.advance(Simulation.STEP)
 
 

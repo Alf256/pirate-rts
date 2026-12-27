@@ -1,0 +1,157 @@
+extends GdUnitTestSuite
+## Les extensions d'une exploitation : la réserve et le moulin, de 0 à cinq niveaux chacun,
+## sans dépendre du niveau de la maison.
+
+const FRENCH_ID: int = 1
+const PIRATE_ID: int = 2
+const FIELD: Vector2 = Vector2(0, 45)
+const QUARRY: Vector2 = Vector2(45, 0)
+const SAWMILL_PLACE: Vector2 = Vector2(-30, 0)
+const HUT_PLACE: Vector2 = Vector2(-30, 30)
+const PLENTY: int = 999
+const RESERVE: StringName = FarmExtensionSystem.EXTEND_RESERVE
+const MILL: StringName = FarmExtensionSystem.EXTEND_MILL
+
+var _balance: Balance
+var _simulation: Simulation
+var _state: Match
+
+
+func before_test() -> void:
+	_balance = TestBalance.endless_day()
+	var map := SeaMap.open_sea()
+	map.deposits.append(Deposit.create(Goods.FOOD, FIELD))
+	map.deposits.append(Deposit.create(Goods.STONE, QUARRY))
+	_simulation = Simulation.new(MatchConfig.create(
+		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, 300), Vector2(1000, 300)],
+		_balance.target_score, map, [Vector2.ZERO, Vector2(1000, 0)]
+	), _balance)
+	_state = _simulation._state
+	_port().opened = [Goods.FOOD]
+	_port().add_building(Building.SAWMILL, SAWMILL_PLACE)
+	_port().add_building(Building.FISHING_HUT, HUT_PLACE)
+	for goods: int in [Goods.WOOD, Goods.FOOD, Goods.STONE, Goods.RUM, Goods.CLOTH]:
+		_port().stockpile[goods] = PLENTY
+	_simulation.advance(Simulation.STEP)
+
+
+func test_a_level_one_field_gets_both_up_to_level_five_by_paying() -> void:
+	for type: StringName in [RESERVE, MILL]:
+		for level: int in Balance.MAX_LEVEL:
+			assert_int(_level(type)).is_equal(level)
+			var wood: int = _port().stock_of(Goods.WOOD)
+			assert_str(_extend(type, Goods.FOOD)).is_empty()
+			assert_int(wood - _port().stock_of(Goods.WOOD)).is_equal(
+				_balance.extension_cost(level)[Goods.WOOD]
+			)
+			TestMaps.finish_works(_simulation)
+		assert_int(_level(type)).is_equal(5)
+		assert_str(_extend(type, Goods.FOOD)).contains("maximum")
+	assert_int(_port().opened_level(Goods.FOOD)).is_equal(1)
+
+
+func test_after_the_first_level_the_price_is_that_of_the_house() -> void:
+	assert_dict(_balance.extension_cost(0)).is_equal({Goods.WOOD: 2})
+	for level: int in range(1, Balance.MAX_LEVEL):
+		assert_dict(_balance.extension_cost(level)).is_equal(
+			_balance.upgrade_cost(Building.HOUSE, level)
+		)
+		assert_float(_balance.extension_time(level)).is_equal(_balance.upgrade_time[level - 1])
+
+
+func test_each_level_of_the_mill_speeds_up_the_field_by_a_tenth() -> void:
+	assert_array(_balance.mill_speed).is_equal([0.1, 0.2, 0.3, 0.4, 0.5])
+	var cart: FarmCart = _state.farm_cart_for(_port(), Goods.FOOD)
+	for level: int in Balance.MAX_LEVEL + 1:
+		_port().mill_level = level
+		_port().stockpile[Goods.FOOD] = 0
+		cart.is_loading = false
+		cart.step = FarmCart.Step.LOAD
+		cart.carried = Goods.NONE
+		_simulation.advance(Simulation.STEP)
+		var walk: float = 2.0 * RoadSystem.length_of(cart.road) / _balance.cart_speed
+		assert_float(cart.loading_time + walk).is_equal_approx(
+			_balance.harvest_time / (1.0 + level * 0.1), 0.01
+		)
+
+
+func test_the_mill_does_nothing_for_the_fishing_hut() -> void:
+	_port().mill_level = 5
+	var cart: FarmCart = _state.farm_cart_at(HUT_PLACE)
+	cart.is_loading = false
+	_simulation.advance(Simulation.STEP)
+	assert_float(cart.loading_time).is_equal_approx(_balance.loading_time_of(
+		_port(), Goods.FOOD, RoadSystem.length_of(cart.road)
+	), 0.01)
+
+
+func test_only_a_field_gets_a_mill() -> void:
+	_port().opened.append(Goods.STONE)
+	assert_str(_extend(MILL, Goods.STONE)).contains("champ")
+	for place: Vector2 in [SAWMILL_PLACE, HUT_PLACE]:
+		assert_str(_extend_building(MILL, place)).contains("champ")
+
+
+func test_a_sawmill_and_a_hut_each_get_their_own_reserve() -> void:
+	assert_str(_extend_building(RESERVE, SAWMILL_PLACE)).is_empty()
+	TestMaps.finish_works(_simulation)
+	assert_array(Array(_port().building_reserves)).is_equal([1, 0])
+	assert_str(_extend_building(RESERVE, HUT_PLACE)).is_empty()
+	TestMaps.finish_works(_simulation)
+	assert_array(Array(_port().building_reserves)).is_equal([1, 1])
+	assert_int(_level(RESERVE)).is_equal(0)
+	# Une scierie détruite perd la sienne, et l'autre garde sa place.
+	_port().building_reserves[1] = 3
+	_port().remove_building(0)
+	assert_array(Array(_port().building_reserves)).is_equal([3])
+
+
+func test_an_exploitation_has_one_site_at_a_time() -> void:
+	assert_str(_extend(RESERVE, Goods.FOOD)).is_empty()
+	assert_str(_extend(MILL, Goods.FOOD)).contains("en cours")
+	assert_str(_simulation.submit(
+		FRENCH_ID, UpgradeSystem.exploitation_order(_port().id, Goods.FOOD)
+	)).contains("en cours")
+
+
+func test_refusals() -> void:
+	assert_str(_extend(RESERVE, Goods.STONE)).contains("n'a pas cette exploitation")
+	assert_str(_extend_building(RESERVE, Vector2(5, 5))).contains("pas d'exploitation")
+	assert_str(_simulation.submit(
+		PIRATE_ID, FarmExtensionSystem.farm_order(RESERVE, _port().id, Goods.FOOD)
+	)).contains("pas à vous")
+	_port().stockpile = {}
+	assert_str(_extend(RESERVE, Goods.FOOD)).is_not_empty()
+
+
+func test_everyone_sees_the_levels() -> void:
+	_port().mill_level = 2
+	_port().reserve_levels[Goods.FOOD] = 3
+	_port().building_reserves[0] = 4
+	var seen: Port = Port.from_dict(_port().to_dict(false))
+	assert_int(seen.mill_level).is_equal(2)
+	assert_int(FarmExtension.level_of(seen, FarmExtension.RESERVE, Goods.FOOD, -1)).is_equal(3)
+	assert_int(FarmExtension.level_of(seen, FarmExtension.RESERVE, Goods.WOOD, 0)).is_equal(4)
+	assert_int(FarmExtension.level_of(seen, FarmExtension.MILL, Goods.FOOD, 1)).is_equal(0)
+
+
+func _extend(type: StringName, goods: int) -> String:
+	return _simulation.submit(
+		FRENCH_ID, FarmExtensionSystem.farm_order(type, _port().id, goods)
+	)
+
+
+func _extend_building(type: StringName, place: Vector2) -> String:
+	return _simulation.submit(
+		FRENCH_ID, FarmExtensionSystem.building_order(type, _port().id, place)
+	)
+
+
+func _level(type: StringName) -> int:
+	return FarmExtension.level_of(
+		_port(), FarmExtensionSystem.EXTENSIONS[type], Goods.FOOD, -1
+	)
+
+
+func _port() -> Port:
+	return _state.ports.values()[0]

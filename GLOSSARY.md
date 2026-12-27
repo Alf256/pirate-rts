@@ -38,7 +38,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chaland | `lighter` | Barque à fond plat amarrée au quai d'un port, que des porteurs déchargent ; un décor |
 | Tournée | `TownLife.Rounder` | Habitant qui travaille à un poste puis marche au suivant (`round_<rôle>`) |
 | Poules | `HenFlock` | Volaille d'une cour, libre dans son terrain (`pen_hen`) ; un décor |
-| Moulin à vent | `FarmhouseModels.MILLS`, repère `vane` | Bâti d'un champ de nourriture dès le niveau 3 ; un décor. Rien à voir avec la poudrière (`POWDER_MILL`) |
+| Moulin à vent | `FarmExtension.MILL`, `Port.mill_level`, `FarmYard.mill_place`, `MillNode` | Extension d'un champ de nourriture, qui accélère sa production ; il se dresse dans la cour de la ferme, agrandie de son côté. Rien à voir avec la poudrière (`POWDER_MILL`) |
 | Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
 | Survol d'une unité | `SoldiersHover` | Nombre, sorte et niveau des soldats sous le pointeur |
@@ -120,7 +120,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources |
 | Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
-| Réserve, grenier | `FarmCart.stored`, `Balance.reserve_limit`, `ReserveModels` | Cargaisons prêtes d'une exploitation, qui attendent sa charrette ; le grenier du champ ou l'abri des autres |
+| Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve ou moulin, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
+| Réserve, grenier | `FarmExtension.RESERVE`, `Port.reserve_levels`, `Port.building_reserves`, `FarmCart.stored`, `ReserveModels` | Extension qui garde les cargaisons prêtes d'une exploitation, en attendant sa charrette ; le grenier du champ ou l'abri des autres |
 | Charrette de chantier | `SiteCart` | Charrette d'un port qui porte une ressource à l'un de ses chantiers, puis revient à vide |
 | Ouvriers | `WorksiteDisplay` | Personnages au marteau devant un chantier ; un décor, pas une unité du joueur |
 | Port | `Port` | Stocke, construit, répare et tire |

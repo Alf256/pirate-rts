@@ -47,7 +47,9 @@ func show_view(view: PlayerView) -> void:
 				_nodes[opened].show_turn(_map.gate_turn(opened, port.position))
 			_nodes[opened].show_house(
 				view.players[port.owner_id].faction, port.opened_level(goods),
-				_map.farm_yard(opened)
+				_map.farm_yard(opened),
+				FarmExtension.level_of(port, FarmExtension.RESERVE, goods, -1),
+				FarmExtension.level_of(port, FarmExtension.MILL, goods, -1)
 			)
 			_nodes[opened].show_workers(view.players[port.owner_id].faction, is_rest)
 	for deposit: Deposit in _nodes:
