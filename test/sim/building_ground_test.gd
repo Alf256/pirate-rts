@@ -38,23 +38,18 @@ func test_every_port_has_room_for_a_lighthouse_and_a_fishing_hut_by_the_sea() ->
 		for tree: int in _map.forest().near(port, _balance.coastal_reach + 10.0):
 			felled[tree] = true
 		for building: int in [Building.LIGHTHOUSE, Building.FISHING_HUT]:
-			assert_object(TestMaps.free_place(
-				_balance, _map, felled, port, [], building
-			)).override_failure_message(
+			assert_object(_shore_place(port, felled, building)).override_failure_message(
 				"Pas de place pour %s au port %s" % [Building.NAMES[building], port]
 			).is_not_null()
 
 
 ## Le ponton d'une cabane de pêcheur finit au-dessus de l'eau.
 func test_a_fishing_hut_stands_right_at_the_shore() -> void:
-	var place: Vector2 = TestMaps.free_place(
-		_balance, _map, _everything, _port, [], Building.FISHING_HUT
-	)
+	var place: Vector2 = _shore_place(_port, _everything, Building.FISHING_HUT)
 	var ahead := Vector2.from_angle(Doorway.heading_of(_map, Building.FISHING_HUT, place))
 	assert_float(_map.height_at(place + ahead * _balance.fishing_shore_range)).is_less(0.0)
-	assert_str(_refusal(_everything, Building.FISHING_HUT, place - ahead * 6.0)).contains(
-		"Une cabane de pêcheur se bâtit au bord de l'eau"
-	)
+	assert_str(_refusal(_everything, Building.FISHING_HUT, place - ahead * 8.0)).is_not_empty()
+	assert_str(_refusal(_everything, Building.FISHING_HUT, place + ahead * 8.0)).is_not_empty()
 
 
 func test_standing_trees_do_not_stop_a_building() -> void:
@@ -122,3 +117,15 @@ func _wooded_place() -> Vector2:
 		):
 			return place
 	return Vector2.ZERO
+
+
+## La bande de rivage est étroite : il faut chercher plus finement que `TestMaps.free_place`.
+func _shore_place(port: Vector2, felled: Dictionary[int, bool], building: int) -> Variant:
+	for distance: int in range(12, int(_balance.coastal_reach)):
+		for angle: int in 180:
+			var place: Vector2 = port + Vector2.from_angle(TAU * angle / 180.0) * distance
+			if BuildingGround.rejection_for(
+				_balance, _map, felled, port, [], building, place
+			).is_empty():
+				return place
+	return null

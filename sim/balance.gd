@@ -520,7 +520,7 @@ var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
 var building_steepest_ground: float = 1.8  # Repère : les travaux l'aplanissent
 var shipyard_shore_range: float = 10.0  # Repère
-var fishing_shore_range: float = 4.5  # Repère : la moitié du ponton est dans l'eau
+var fishing_shore_range: float = 5.5  # Repère : la moitié du ponton est dans l'eau
 var fishing_clearing: float = 5.0  # Repère : arbres abattus autour de la cour et du ponton
 var fishing_lowest_ground: float = -0.6  # Repère : l'avant de la cour est sur pieux
 

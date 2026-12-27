@@ -165,6 +165,11 @@ func test_a_building_shows_its_front_wherever_the_shore_is() -> void:
 				continue  # Une extension est tournée comme son port.
 			var yaw: float = PortDisplay.building_yaw(map, building, port + PLACE)
 			var front: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, yaw)
+			if building == Building.FISHING_HUT:
+				# Son ponton va vers le large.
+				var sea: Vector2 = map.seaward(port + PLACE).normalized()
+				assert_float(front.dot(Vector3(sea.x, 0.0, sea.y))).is_greater(0.9)
+				continue
 			var to_camera := Vector3(MatchCamera.OFFSET.x, 0.0, MatchCamera.OFFSET.z).normalized()
 			assert_float(front.dot(to_camera)).is_greater(0.9)
 
