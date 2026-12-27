@@ -216,6 +216,7 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - **Bonheur** : un seul compteur pour tout le peuple, connu de son joueur seul. Il monte d'un point toutes les 30 secondes. Chaque exploitation au travail ajoute 10 secondes à cette attente ; celles que la nuit, un stock plein, le manque d'arbres ou de gibier arrêtent n'ajoutent rien. Durées divisées par 3 dans une partie d'essai, qui commence avec 20 points.
 - Un chantier, amélioration et réparation comprises, arrête le compte tant qu'il dure. Plusieurs ne l'arrêtent qu'une fois, et il reprend où il en était. Construire un navire ne l'arrête pas.
 - Le bonheur se paie comme une ressource, depuis n'importe quel village. Il ne se stocke pas, ne se transporte pas, ne se remplace pas par de l'or et ne se vole pas : qui prend un village n'en reçoit pas.
+- Leur barre du haut ne montre l'or, les épices et ce qui se fabrique qu'une fois volés.
 - La barre du haut le montre par un soleil, pâle pendant un chantier. Au survol : le temps avant le prochain point et ce qui le rallonge.
 - Pas encore de soldats, de spécialité ni de quête.
 - Leur entrepôt est un grenier sur pilotis, posé à terre près des huttes : il ne prolonge pas le quai.

@@ -44,6 +44,27 @@ func test_a_price_in_happiness_shows_on_a_button() -> void:
 	assert_str(counts.text_for(Goods.HAPPINESS)).is_equal("5")
 
 
+func test_the_top_bar_fits_the_screen_and_shows_stolen_goods() -> void:
+	var state: Match = _match(Faction.ISLANDER)
+	state.add_player(2, Faction.PIRATE)
+	state.add_player(3, Faction.SPANISH)
+	for id: int in [1, 2, 3]:
+		state.add_score(id, 1850)
+	var port: Port = state.ports_of(1)[0]
+	port.port_name = "Pueblo del Colibrí"
+	port.stockpile[Goods.GOLD] = 12
+	var panel: ScorePanel = auto_free(preload("res://game/score/score_panel.tscn").instantiate())
+	add_child(panel)
+	panel.show_view(PlayerView.capture(state, 1))
+	var counts: GoodsCounts = panel.get_node("%Totals")
+	assert_str(counts.text_for(Goods.GOLD)).is_equal("12")
+	assert_str(counts.text_for(Goods.FOOD)).is_equal("0")
+	assert_str(counts.text_for(Goods.RUM)).is_empty()
+	assert_float(
+		(panel.get_node("Background") as Control).get_combined_minimum_size().x
+	).is_less_equal(1280.0)
+
+
 func _match(faction: int) -> Match:
 	var state := Match.new(Balance.new(), 1000)
 	state.add_player(1, faction)
