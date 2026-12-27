@@ -227,13 +227,27 @@ func _open_deposits() -> void:
 			return
 
 
-## La première scierie passe avant tout : son bois est gardé.
+## La première scierie passe avant tout : son bois est gardé. Comme un vrai joueur, il la pose
+## là où elle a le plus d'arbres : ceux tout près d'elle ne repoussent pas.
 func _build_sawmill(view: PlayerView, port: Port) -> bool:
-	var place: Variant = TestMaps.free_place(
-		_balance, _map, _simulation._state.felled, port.position,
-		port.taken_places(view.worksites_of(port.id)), Building.SAWMILL
+	var taken: PackedVector2Array = port.taken_places(view.worksites_of(port.id))
+	var best: Variant = null
+	var most: int = 0
+	for place: Vector2 in TestMaps.places_around(
+		port.position, _balance.building_reach(Building.SAWMILL)
+	):
+		var trees: int = Sawmill.trees_around(
+			_balance, _map, _simulation._state.felled, place
+		).size()
+		if trees > most and BuildingGround.rejection_for(
+			_balance, _map, _simulation._state.felled, port.position, taken,
+			Building.SAWMILL, place
+		).is_empty():
+			best = place
+			most = trees
+	return best != null and _submit(
+		BuildingSystem.build_order(port.id, Building.SAWMILL, best as Vector2)
 	)
-	return place != null and _submit(BuildingSystem.build_order(port.id, Building.SAWMILL, place as Vector2))
 
 
 ## Ce qui manque à cette colonie pour sa prochaine dépense : son amélioration, sinon un navire.
