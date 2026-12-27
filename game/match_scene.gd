@@ -151,6 +151,7 @@ func _ready() -> void:
 	_control_bar.port_selected.connect(_ports.show_selected)
 	_control_bar.port_opened.connect(_ports.show_opened)
 	_control_bar.port_selected.connect(_deposits.show_selected)
+	_control_bar.port_selected.connect(_score.select_port)
 	_voyages.order_given.connect(_client.send_order)
 	_skills.order_given.connect(_client.send_order)
 	_quests.order_given.connect(_client.send_order)

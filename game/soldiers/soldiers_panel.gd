@@ -100,9 +100,7 @@ func _describe_level(unit: Soldiers) -> String:
 ## Le bouton vaut pour toutes les unités incomplètes.
 static func refill_action(units: Array[Soldiers], view: PlayerView) -> BarAction:
 	var balance: Balance = view.balance()
-	var port: Port = null if units.is_empty() else Barracks.port_near(
-		balance, units[0], view.own_ports()
-	)
+	var port: Port = null if units.is_empty() else _refill_port(units[0], view)
 	var delay: float = (
 		balance.soldiers_refill_time if port == null else Barracks.refill_time(balance, port)
 	)
@@ -128,13 +126,29 @@ static func refill_action(units: Array[Soldiers], view: PlayerView) -> BarAction
 		var price: Dictionary[int, int] = {}
 		for goods: int in balance.soldiers_refill_cost:
 			price[goods] = balance.soldiers_refill_cost[goods] * missing
-		action.ask_price(price, view)
-		if Cost.missing(view.own_ports(), balance.soldiers_refill_cost).is_empty():
+		action.ask_price(price, view, port)
+		if port == null:
+			action.refusal = Barracks.advice(balance, view.player_id)
+		elif Cost.missing(port, balance.soldiers_refill_cost).is_empty():
 			# De quoi commencer suffit.
 			action.refusal = ""
-		if not view.own_ports().any(func(own: Port) -> bool: return Barracks.is_in(balance, own)):
-			action.refusal = Barracks.advice(balance, view.player_id)
 	return action
+
+
+## Le port où cette unité se complète et qui paie, ou null : à portée, sinon le plus proche.
+static func _refill_port(unit: Soldiers, view: PlayerView) -> Port:
+	var balance: Balance = view.balance()
+	var best: Port = Barracks.port_near(balance, unit, view.own_ports())
+	if best != null:
+		return best
+	for port: Port in view.own_ports():
+		if Barracks.is_in(balance, port) and (
+			best == null
+			or Barracks.place_of(balance, port).distance_to(unit.position)
+			< Barracks.place_of(balance, best).distance_to(unit.position)
+		):
+			best = port
+	return best
 
 
 ## Unités incomplètes qui n'attendent pas encore de renforts.

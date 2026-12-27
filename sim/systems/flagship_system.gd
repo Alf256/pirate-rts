@@ -53,18 +53,16 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Seul un radeau se reconstruit"
 	if ship.is_rebuild_paid:
 		return "La reconstruction est déjà payée"
-	var ports: Array[Port] = state.ports_of(player_id)
-	if ModuleSystem.port_near(state.balance, ship, ports) == null:
+	var port: Port = ModuleSystem.port_near(state.balance, ship, state.ports_of(player_id))
+	if port == null:
 		return "Le radeau doit être près d'un de vos ports"
-	return Cost.refusal(state.balance, ports, state.balance.flagship_rebuild_cost)
+	return Cost.refusal(state.balance, port, state.balance.flagship_rebuild_cost)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	var port: Port = ModuleSystem.port_near(state.balance, ship, state.ports_of(player_id))
-	Cost.pay(
-		state.balance, state.ports_of(player_id, port.id), state.balance.flagship_rebuild_cost
-	)
+	Cost.pay(state.balance, port, state.balance.flagship_rebuild_cost)
 	ship.is_rebuild_paid = true
 
 

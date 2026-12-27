@@ -122,7 +122,7 @@ func test_a_taken_mint_serves_its_new_owner_only() -> void:
 	other.stockpile = {Goods.GOLD: 5}
 	_state.transfer_port(_port, FRENCH_ID)
 	assert_str(_simulation.submit(FRENCH_ID, ConstructionSystem.build_order(other.id))).is_empty()
-	assert_int(UniqueBuilding.gold_worth(_balance, _state.ports_of(SPANISH_ID))).is_equal(0)
+	assert_int(UniqueBuilding.gold_worth(_balance, _state.ports_of(SPANISH_ID)[0])).is_equal(0)
 
 
 ## Un chantier de plus, chaque fois à la même place.

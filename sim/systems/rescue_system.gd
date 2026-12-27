@@ -63,6 +63,10 @@ func _send(state: Match, player_id: int) -> void:
 	ship.has_explorer = true
 	ship.is_rescue = true
 	ship.is_protected = true
+	if port == null:
+		# De quoi bâtir une scierie dans le port à fonder : sans elle, plus jamais de bois.
+		for _load: int in state.balance.sawmill_cost.get(Goods.WOOD, 0):
+			ship.hold.append(Goods.WOOD)
 	if port != null:
 		ship.has_destination = true
 		ship.destination = state.navigation.nearest_navigable(port.position)

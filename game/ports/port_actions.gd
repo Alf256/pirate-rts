@@ -171,7 +171,7 @@ func _opening_action(port: Port, goods: int) -> BarAction:
 		action.note = "en chantier"
 		action.refusal = UNDER_WAY
 	else:
-		action.ask_price(_balance.opening_cost, _view)
+		action.ask_price(_balance.opening_cost, _view, port)
 	return action
 
 
@@ -184,7 +184,7 @@ func _ship_action(port: Port) -> BarAction:
 		],
 		ConstructionSystem.build_order(port.id)
 	)
-	action.ask_price(_balance.ship_cost, _view)
+	action.ask_price(_balance.ship_cost, _view, port)
 	if not _view.has_fleet_room():
 		action.refusal = ConstructionSystem.fleet_full_text(
 			_view.players[_view.player_id].max_ships
@@ -222,7 +222,7 @@ func _building_action(building: int, port: Port) -> BarAction:
 		action.refusal = UNDER_WAY
 		return action
 	action.ask_price(
-		_balance.building_cost(building), _view, building == Building.SAWMILL
+		_balance.building_cost(building), _view, port, building == Building.SAWMILL
 	)
 	return action
 

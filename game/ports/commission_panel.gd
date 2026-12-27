@@ -47,7 +47,7 @@ func show_port(port: Port, view: PlayerView) -> void:
 		GoodsNames.counted(Goods.GOLD, commission.gold),
 	]
 	var refusal: String = TradingPostSystem.payment_refusal(
-		view.balance(), view.own_ports(), commission
+		view.balance(), port, commission
 	)
 	_accept.disabled = not refusal.is_empty()
 	_accept.tooltip_text = (

@@ -344,6 +344,17 @@ func soldiers_aboard(ship_id: int) -> Soldiers:
 	return null
 
 
+## Le port du joueur le plus proche de ce point, ou null.
+func nearest_own_port(place: Vector2) -> Port:
+	var nearest: Port = null
+	for port: Port in own_ports():
+		if nearest == null or (
+			port.position.distance_to(place) < nearest.position.distance_to(place)
+		):
+			nearest = port
+	return nearest
+
+
 func own_ports() -> Array[Port]:
 	var own: Array[Port] = []
 	for port: Port in ports.values():
