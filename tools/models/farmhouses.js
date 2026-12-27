@@ -241,7 +241,8 @@ function manor(b, style) {
   b.at(2.75, 0, 1, -Math.PI / 2, () => {
     house(b, style, { w: 1.9, d: 1.4, storeys: 2, tall: 0.98, isPlain: true, chimney: true });
   });
-  dovecote(b, style, -1.95, -2.35);
+  // Assez loin du moulin d'un champ (`farm_mills.js`) pour que ses ailes passent.
+  dovecote(b, style, -1.2, -3.26);
   court(b, style.isBoarded ? 'wood' : style.ground, 0.4, 1.35, 3, 2.3);
   // Jardin : une allée d'orangers entre la véranda et le portail.
   for (const [x, z, seed] of [[-0.75, 1.05, 1], [-0.8, 2.15, 2.2], [1.5, 2.3, 3.1]]) fruitTree(b, x, z, seed, 0.8);
