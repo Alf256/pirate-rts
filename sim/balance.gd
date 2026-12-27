@@ -959,6 +959,10 @@ var wind_change_time: float = 90.0  # Repère
 var wind_turn_time: float = 15.0  # Repère
 var wind_turn_min: float = PI / 4.0  # Repère
 var wind_turn_max: float = PI * 0.8  # Repère
+## Dérive d'un petit navire vide, en unités par seconde, et distance d'une côte où il reste au
+## mouillage : au moins `landing_range`, pour que des soldats puissent le rejoindre.
+var drift_speed: float = 0.6  # Repère
+var mooring_distance: float = 30.0  # Repère
 
 # Tempêtes
 var storm_count: int = 2  # Repère : au plus à la fois

@@ -45,6 +45,7 @@ static func create_all() -> Array[GameSystem]:
 		StormSystem.new(),
 		WindSystem.new(),
 		MovementSystem.new(),
+		DriftSystem.new(),
 		LaunchSystem.new(),
 		# Après tous les déplacements : écarte les coques qui se touchent.
 		CollisionSystem.new(),
