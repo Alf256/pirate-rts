@@ -213,7 +213,7 @@ Propres aux Espagnols :
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut tient sur une seule ligne fine : le total des dix ressources dans tous les ports du joueur, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
-- La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Près d'un chantier naval, une ligne de plus montre les canons à embarquer ou à débarquer. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
+- La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Près d'un chantier naval, deux lignes de plus montrent les canons et les munitions à embarquer ou à débarquer. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
 
 ### Soldats
 
@@ -767,11 +767,28 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - **Équiper** : un navire à moins de 55 unités d'un port qui a un chantier naval embarque ou débarque ses canons aussitôt, gratuitement, depuis la barre du navire. Maj + clic déplace tout ce qui tient. Un canon débarqué rejoint la réserve de ce port. Un navire peut mélanger les deux sortes.
 - Sans chantier naval, on ne fabrique ni n'équipe. S'il est détruit, les lots en cours attendent qu'il soit rebâti.
 - Chaque canon à bord ralentit le navire de 0,4 % : 2 % pour un petit navire plein, 6 % pour une frégate, 12 % pour un vaisseau de ligne.
-- Un navire construit sort **sans canon**. Le navire amiral, les navires de secours, marchands, d'escorte et sans joueur arrivent avec tous les leurs, à courte portée. Le navire amiral garde ses canons quand il est reconstruit.
-- Un baleinier ne porte aucun canon : ceux d'un petit navire qui le devient restent au port.
-- Un navire capturé garde ses canons, même s'ils viennent d'un autre camp. Un port pris garde sa réserve, mais perd les lots en fabrication.
+- Un navire construit sort **sans canon ni munition**. Le navire amiral, les navires de secours, marchands, d'escorte et sans joueur arrivent avec tous les leurs, à courte portée, et une soute pleine de poudre et de boulets pleins. Le navire amiral garde ses canons quand il est reconstruit.
+- Un baleinier ne porte aucun canon : ceux d'un petit navire qui le devient restent au port, avec ses boulets. Sa poudre est perdue.
+- Un navire capturé garde ses canons et sa soute, même s'ils viennent d'un autre camp. Un port pris garde sa réserve, mais perd les lots en fabrication.
 - **Pierrier** : il vise l'équipage. Son boulet fait 20 % de dégâts en moins, mais trouble l'équipage touché, qui tire et aborde moins bien : 8 % par boulet, 50 % au plus. Il s'en remet en 6 secondes environ.
 - Qui voit un navire connaît ses canons. Seul le propriétaire d'un port sait ceux qu'il garde ou fabrique, et si son équipage est troublé.
+
+### Munitions
+
+- Chaque boulet tiré coûte un boulet et une charge de poudre. Les deux sont dans la **soute à armement**, qui ne prend pas de place dans la cale : 20 boulets et 20 charges pour chaque canon que le navire peut porter, donc 100 pour un petit navire, 300 pour une frégate, 600 pour un vaisseau de ligne.
+
+| Boulet | Dégâts de près | Au bout de la portée | Un lot de 100 |
+| --- | --- | --- | --- |
+| Plein | normaux | normaux | 1 pierre |
+| Chaîné | 60 % de plus | 60 % de moins | 1 bois, 1 pierre |
+
+- Les deux se valent à la moitié de la portée du canon : 18 unités pour un canon court, 40 pour un long.
+- **Fabriquer** : les boulets se font au chantier naval, dans la même file que les canons, et restent dans la réserve du port.
+- **Embarquer** : à moins de 55 unités d'un port qui a un chantier naval, 50 boulets par clic, ou tout ce qui tient avec Maj. Ils se débarquent de même.
+- **Poudre** : 1 poudre noire donne 100 charges, prise dans le stock de tous les ports, le plus proche d'abord. Un joueur qui n'a plus de poudre noire paie la même charge 2 bois et 2 pierres : sans poudrière, il n'est jamais bloqué, mais paie deux fois plus.
+- Le joueur choisit le boulet que tirent ses navires, dans leur barre. Quand il n'y en a plus, ils passent à l'autre.
+- S'il manque des munitions pour tous les canons, seuls les premiers tirent. Un navire qui a un ennemi à portée mais plus de quoi tirer prévient son propriétaire, une fois. Ce qui manque est en rouge dans sa barre.
+- Seul le propriétaire connaît la soute d'un navire et la réserve d'un port.
 
 ### Europe
 
@@ -799,7 +816,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 
 - **Bordée** : chaque flanc tire à son tour, dès qu'il est chargé, sur la cible désignée par le joueur ou, à défaut, sur l'ennemi le plus proche de ce côté. Recharge : 5 secondes par flanc, puis selon le type de navire. Un navire en route tire aussi.
 - Un flanc couvre tout son côté (180°). La moitié des canons, arrondie au-dessus, tire de chaque côté.
-- Un navire sans canon ne tire pas et ne peut pas recevoir l'ordre d'attaquer.
+- Un navire sans canon, sans boulet ou sans poudre ne tire pas et ne peut pas recevoir l'ordre d'attaquer.
 - **Chance de toucher** : chaque canon tire un boulet, et l'hôte tire au sort pour chacun. À bonne distance, 50 % au niveau 1, et 8 points de plus par niveau du navire. Hors de la bonne distance, trois fois moins.
 - **Dégâts d'un boulet** : 3 au plus près. Ils baissent avec la distance, selon le canon et la munition.
 - Un boulet manqué tombe à l'eau, tout autour de la cible, et n'abîme personne.
@@ -809,12 +826,11 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 | Courte portée | de 0 à 24 | 36 | 3 | 1,8 |
 | Longue portée | de 36 à 64 | 80 | 2,4 | 1,8 |
 
-- Les boulets pleins sont sans limite pour l'instant.
 - La chance se lit avant de tirer : au-dessus de l'ennemi que vise le pointeur, ou de celui qu'attaquent les navires sélectionnés. Verte à bonne distance, orange au-delà, « Hors de portée » sinon. Pour un groupe, c'est celle du navire le mieux placé. Quand un ennemi approche, un cercle autour du navire montre la bonne distance.
-- Un navire qui attaque se tient bord à bord avec sa cible, d'un seul côté, à la bonne distance de sa sorte de canon la plus nombreuse : environ 19 unités avec des canons courts, 58 avec des longs.
+- Un navire qui attaque se tient bord à bord avec sa cible, d'un seul côté, à la bonne distance de sa sorte de canon la plus nombreuse : environ 19 unités avec des canons courts, 58 avec des longs. Avec des boulets chaînés, il s'approche à 12 et à 50.
 - Convois, corsaires, navires marchands et flotte au trésor suivent les mêmes règles.
 - Seul le propriétaire voit la recharge. Qui voit le tireur voit la fumée sur son flanc ; qui voit la cible voit les boulets toucher ou tomber à l'eau. Il faut voir les deux navires pour voir d'où viennent les boulets : un tireur caché le reste.
-- Une bordée entière n'emporte jamais plus de la moitié de la coque d'un petit navire, sauf avec une compétence : un pirate a le temps d'aborder.
+- Avec des boulets pleins, une bordée entière n'emporte jamais plus de la moitié de la coque d'un petit navire, sauf avec une compétence : un pirate a le temps d'aborder.
 
 ### Abordage
 

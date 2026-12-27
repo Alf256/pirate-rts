@@ -274,6 +274,8 @@ func _bare(
 		0.0, ship_class
 	)
 	ship.guns.clear()
+	if ship_class == ShipClass.SMALL:
+		ship.shots.clear()
 	return ship
 
 

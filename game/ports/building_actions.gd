@@ -234,9 +234,10 @@ static func forge(view: PlayerView, port: Port, item: int) -> BarAction:
 	var balance: Balance = view.balance()
 	var is_ammo: bool = item in Ammo.ALL
 	var kind: int = item if is_ammo else GunType.range_of(item)
-	var effect: String = _describe_gun(balance, item)
-	if is_ammo:
-		effect = "Un lot de %d\n%s" % [balance.ammo_batch, AmmoChoice.describe(balance, item)]
+	var effect: String = (
+		"Un lot de %d\n%s" % [balance.ammo_batch, AmmoChoice.describe(balance, item)] if is_ammo
+		else _describe_gun(balance, item)
+	)
 	var action := BarAction.create(
 		FORGES[kind], GunsmithSystem.short_name(item), FORGE_ICONS[kind],
 		"%s\nÀ embarquer sur un navire près de ce port\nTravaux : %s" % [
