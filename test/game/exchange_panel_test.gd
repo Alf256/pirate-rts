@@ -84,5 +84,29 @@ func test_each_docked_ship_has_its_button() -> void:
 	assert_str((_panel.get_node("%ShipName") as Label).text).is_equal(second.ship_name)
 
 
+func test_the_cursor_changes_only_over_its_own_ports() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.look_at_from_position(Vector3(0.0, 100.0, 0.0), Vector3.ZERO, Vector3.FORWARD)
+	camera.make_current()
+	var input: OrderInput = auto_free(
+		(load("res://game/orders/order_input.tscn") as PackedScene).instantiate()
+	)
+	add_child(input)
+	_panel.close()
+	_port.position = MapSpace.under_pointer(camera, get_viewport().get_mouse_position()) as Vector2
+	input.show_view(_simulation.view_for(PLAYER_ID))
+	input._process(0.0)
+	assert_bool(input.is_exchange_shown).is_false()
+	input.set_selected([_ship.id])
+	input._process(0.0)
+	assert_bool(input.is_exchange_shown).is_true()
+	_port.owner_id = PLAYER_ID + 1
+	input.show_view(_simulation.view_for(PLAYER_ID))
+	input._process(0.0)
+	assert_bool(input.is_exchange_shown).is_false()
+
+
 func _show() -> void:
 	_panel.show_view(_simulation.view_for(PLAYER_ID))

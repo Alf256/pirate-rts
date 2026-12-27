@@ -557,7 +557,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une baleine prise rapporte 50 points et 10 par niveau de la baleine, et 3 points d'expérience au baleinier. Un lancer manqué rapporte 1 point d'expérience.
 - Manquée, la baleine s'échappe. Elle s'échappe aussi, sans rien rapporter, si le baleinier change d'ordre ou coule avant le lancer. Elle disparaît de la carte et reparaît une minute plus tard, à 300 unités au moins, dans un autre banc de sa race qui a de la place, ou seule. Elle garde sa race et son niveau.
 - Un baleinier a deux baleinières, qui partent ensemble ; une seule suffit pour chasser, avec la même chance. Un lancer manqué sur quatre en chavire une. Elle est repêchée après 30 secondes, puis réparée aussitôt avec 1 bois pris à bord. Sans bois, elle reste inutilisable, et la fiche du navire le dit.
-- Un baleinier prend ce bois dans un de ses ports, par l'échange. S'il doit l'attendre, il repart de l'attente avec 2 bois.
+- Un baleinier prend ce bois dans un de ses ports, par l'échange. S'il l'attend à quai, il s'arrête à 2.
 - Un seul baleinier chasse une baleine à la fois.
 - Une baleine prise est amarrée le long du baleinier, qui la dépèce : 12 secondes au niveau 1, 2 de plus par niveau. Pendant ce temps, il ne bouge pas et ne chasse pas, mais peut tirer. Un ordre reçu entre-temps s'exécute ensuite.
 - Les cargaisons montent une par une, l'huile d'abord, puis la nourriture. Ce qui ne tient pas dans la cale est perdu.

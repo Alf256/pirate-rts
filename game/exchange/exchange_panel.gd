@@ -19,6 +19,7 @@ var _hold_tiles: Array[GoodsTile] = []
 @onready var _ships: HBoxContainer = %Ships
 @onready var _stock: GridContainer = %Stock
 @onready var _hold: GridContainer = %Hold
+@onready var _port_name: Label = %PortName
 @onready var _ship_name: Label = %ShipName
 @onready var _drop_all: Button = %DropAll
 
@@ -107,6 +108,7 @@ func _select(ship_id: int) -> void:
 
 ## Une ressource épuisée que le port produit s'attend à quai, par l'ordre de chargement.
 func _show_stock(port: Port, ship: Ship) -> void:
+	_port_name.text = port.port_name
 	var limit: int = port.stockpile_limit(_view.balance())
 	var offered: Array[int] = port.offered_goods()
 	for goods: int in _stock_tiles:
