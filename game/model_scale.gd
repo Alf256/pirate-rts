@@ -19,6 +19,8 @@ const GUN_SMOKE: float = 0.42
 const PORT: float = 0.7
 ## Maisons et autres bâtiments de la ville, camp d'un emplacement libre.
 const BUILDING: float = 0.7
+## Plus grand que nature : ses ailes dominent la ferme et se voient de loin.
+const MILL: float = BUILDING * 1.6
 const DEPOSIT: float = 0.9
 ## Ouvriers, fermiers et habitants.
 const TOWNSFOLK: float = 0.27
