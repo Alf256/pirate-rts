@@ -12,9 +12,10 @@ const LANDED: StringName = &"broadside_landed"
 
 ## Absorbe les arrondis du compte à rebours.
 const RELOAD_MARGIN: float = 0.001
-## Un boulet manqué tombe tout autour de la cible : derrière elle, il dirait d'où il vient.
-const MISS_MIN: float = 5.0
-const MISS_MAX: float = 9.0
+## Un boulet manqué tombe tout autour de la cible, plus loin que la proue du plus long
+## navire. Toujours derrière elle, il dirait d'où il vient.
+const MISS_MIN: float = 7.0
+const MISS_MAX: float = 11.0
 
 
 func tick(state: Match, delta: float) -> void:

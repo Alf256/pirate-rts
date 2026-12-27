@@ -182,6 +182,7 @@ func test_capture_is_announced_to_witnesses_only() -> void:
 
 
 func test_attack_order_still_sinks() -> void:
+	TestBalance.sure_shots(_balance)
 	var simulation: Simulation = _simulation(Vector2(0, 30))
 	_submit(simulation, AttackSystem.attack_order([PIRATE_SHIP], FRENCH_SHIP))
 	for _second: int in 90:
