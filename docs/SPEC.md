@@ -908,9 +908,17 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - Le radeau avance de 5 unités par seconde, sans effet du niveau. Navires, ports et soldats ne peuvent pas l'attaquer. Il ne tire pas, n'aborde pas et ne porte ni cargaison ni soldats. Avec un explorateur, il peut fonder un port.
 - À moins de 55 unités d'un de ses ports, il se reconstruit : 60 secondes pour 3 bois et 1 pierre, payés à l'ordre. Sans payer, il se reconstruit aussi, en 240 secondes : un joueur ruiné n'est jamais bloqué. Loin d'un port, le travail attend sans rien perdre. Ces durées sont divisées par 3 dans une partie d'essai.
 
-- **Épave** : elle marque l'endroit de la destruction, tant qu'il reste des modules à y reprendre. Une seule par joueur : détruit de nouveau, le navire amiral perd ce que gardait l'ancienne.
+- **Épave** (celle du navire amiral, à ne pas confondre avec les « Épaves à explorer ») : elle marque l'endroit de la destruction, tant qu'il reste des modules à y reprendre. Une seule par joueur : détruit de nouveau, le navire amiral perd ce que gardait l'ancienne.
 - Son propriétaire la voit toujours, sur la carte et par une croix sur la minimap. Les autres la voient à portée de vue ; ils ne peuvent ni la piller, ni savoir ce qu'elle garde.
 - Reconstruit, le navire amiral reprend ses modules en s'arrêtant 5 secondes à moins de 15 unités d'elle. Chacun retrouve son emplacement. Un module posé entre-temps au même emplacement est remplacé, sans remboursement.
+
+### Épaves à explorer
+
+- De vieux navires échoués attendent en mer dès le début, trois par joueur, à 210, 290 et 370 unités de son port de départ. Chacun en a donc autant, aux mêmes distances, et jamais plus près d'un adversaire. Leur place est tirée au sort à chaque partie.
+- On les découvre en explorant : le joueur retient celles qu'il a vues, sur la carte et par un losange sur la minimap.
+- Un navire arrêté à moins de 15 unités, avec de la place dans sa cale, l'explore en 10 secondes. L'avancement s'affiche au-dessus d'elle. S'il part avant la fin, tout est à refaire. Le premier arrêté garde la main tant qu'il reste.
+- Elle garde de 1 à 3 cargaisons tirées au sort : bois, pierre, nourriture, or ou épices. Elles vont dans la cale. Ce qui n'y tient pas reste dans l'épave, pour un autre voyage ou pour un autre joueur.
+- Vidée, elle disparaît et ne rapporte plus rien à personne. Un adversaire ne l'apprend qu'en revenant la voir. Les navires neutres n'y touchent pas.
 
 ### Navire de secours
 

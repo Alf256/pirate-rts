@@ -196,6 +196,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
 | Navire amiral | `Flagship` | Premier navire d'un joueur ; il devient un radeau au lieu de disparaître |
+| Épave à explorer | `Derelict`, `DerelictSystem` | Vieux navire échoué en mer dès le début, que le premier navire arrêté à côté vide de ses cargaisons. Rien à voir avec `Wreck` |
 | Épave | `Wreck` | Lieu où le navire amiral a été détruit ; il y reprend ses modules une fois reconstruit |
 | Radeau | `Raft` | Ce qui reste du navire amiral jusqu'à sa reconstruction (`rebuild`) dans un port ; personne ne peut l'attaquer |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |
