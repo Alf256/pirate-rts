@@ -6,7 +6,7 @@ extends HBoxContainer
 signal order_given(order: Order)
 
 const FONT_SIZE: int = 11
-const ICON_SIZE: int = 15
+const ICON_SIZE: int = 14
 const CHOSEN: Color = Color(1.0, 0.9, 0.55)
 const OTHER: Color = Color(0.82, 0.78, 0.7)
 const EMPTY: Color = Color(1.0, 0.5, 0.4)
@@ -36,7 +36,8 @@ func _add_button(icon: Texture2D) -> Button:
 	button.icon = icon
 	button.add_theme_font_size_override(&"font_size", FONT_SIZE)
 	button.add_theme_constant_override(&"icon_max_width", ICON_SIZE)
-	button.add_theme_constant_override(&"h_separation", 3)
+	button.add_theme_constant_override(&"h_separation", 2)
+	button.add_theme_color_override(&"icon_disabled_color", Color.WHITE)
 	add_child(button)
 	_show_state(button, OTHER, false)
 	return button
@@ -48,8 +49,8 @@ func _show_state(button: Button, color: Color, is_chosen: bool) -> void:
 	frame.border_color = CHOSEN
 	frame.set_border_width_all(1 if is_chosen else 0)
 	frame.set_corner_radius_all(4)
-	frame.content_margin_left = 4.0
-	frame.content_margin_right = 4.0
+	frame.content_margin_left = 2.0
+	frame.content_margin_right = 2.0
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 		button.add_theme_stylebox_override(state, frame)
 	for state: StringName in [
