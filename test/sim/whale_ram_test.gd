@@ -14,7 +14,7 @@ var _whale: Whale
 
 func before_test() -> void:
 	_balance = Balance.new()
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	# Elle reste sur place : seule la distance compte ici.
 	_balance.whale_speed = 0.0
 	_simulation = Simulation.new(MatchConfig.create(
