@@ -154,10 +154,10 @@ func _opening_actions(port: Port) -> Array[BarAction]:
 
 func _opening_action(port: Port, goods: int) -> BarAction:
 	var action := BarAction.create(
-		OPENINGS[goods], ExploitationActions.short_title(goods),
-		Portraits.EXPLOITATIONS[goods],
+		OPENINGS[goods], ExploitationActions.short_title(goods, _faction()),
+		Portraits.exploitation(goods, _faction()),
 		"%s : %s toutes les %s\nTravaux : %s" % [
-			Deposit.EXPLOITATIONS[goods], GoodsNames.counted(goods, 1),
+			Deposit.exploitation(goods, _faction()), GoodsNames.counted(goods, 1),
 			Countdown.text(_balance.harvest_time),
 			Countdown.text(_balance.work_time_of(_view.player_id, _balance.opening_time)),
 		],
@@ -206,7 +206,7 @@ func _cancel_action(port: Port) -> BarAction:
 func _building_action(building: int, port: Port) -> BarAction:
 	var action := BarAction.create(
 		BuildingSystem.ORDERS[building],
-		BuildingActions.title(building),
+		BuildingActions.title(building, _faction()),
 		Portraits.building(building, _view.players[port.owner_id].faction),
 		_describe_effect(building),
 		BuildingSystem.build_order(port.id, building, Vector2.ZERO)
@@ -270,10 +270,10 @@ func _describe_effect(building: int) -> String:
 			]
 		Building.FISHING_HUT:
 			return (
-				"Cabane de pêcheur : à bâtir au bord de l'eau, à %d unités du port au plus"
+				"%s : à bâtir au bord de l'eau, à %d unités du port au plus"
 				+ "\nElle pêche seule et donne 1 nourriture toutes les %s\nTravaux : %s"
 			) % [
-				roundi(_balance.building_reach(building)),
+				Building.title(building, _faction()), roundi(_balance.building_reach(building)),
 				Countdown.text(_balance.whole_loading_time(Goods.FOOD)),
 				Countdown.text(_balance.building_time_of(_view.player_id, building)),
 			]

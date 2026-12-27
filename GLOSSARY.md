@@ -11,6 +11,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE`, `ISLANDER` (Indigènes) |
 | El pueblo | `FactionModels.PUEBLO`, `Building.VILLAGE` | Le port des Indigènes, et ce qu'il sait bâtir |
 | Bonheur | `Happiness`, `Goods.HAPPINESS`, `HappinessSystem` | Ce que les Indigènes gagnent en vivant bien, et dépensent comme une ressource |
+| Camp des cueilleurs | `Deposit.VILLAGE_CAMPS` | Exploitation de nourriture des Indigènes, un verger. Ses règles sont celles d'un champ |
+| Camp de chasseurs | `Deposit.VILLAGE_CAMPS` | Exploitation de fourrures des Indigènes. Ses règles sont celles d'un camp de trappeurs |
+| Village de pêche | `Building.FISHING_HUT` | Cabane de pêcheur des Indigènes |
 | Allure d'emprunt | `FactionLook` | Camp dont un autre prend les modèles tant qu'il n'a pas les siens |
 | Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, gisements, emplacements et départs |
 | Île | `Island` | Terre que les navires contournent ; les côtes du continent en font partie |

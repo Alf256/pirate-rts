@@ -445,6 +445,7 @@ const PUEBLO: PackedScene = preload("res://assets/models/islander_pueblo.glb")
 ## Leurs bâtiments déjà dessinés. Les autres ont l'allure que donne `FactionLook`.
 const VILLAGE: Dictionary[int, PackedScene] = {
 	Building.WAREHOUSE: preload("res://assets/models/islander_storehouse.glb"),
+	Building.FISHING_HUT: preload("res://assets/models/islander_fishing_village.glb"),
 }
 ## Matières des modèles indigènes, peints sommet par sommet et entourés d'encre.
 const TOON: Dictionary[String, Material] = {

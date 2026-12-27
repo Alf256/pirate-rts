@@ -42,6 +42,9 @@ func show_view(view: PlayerView) -> void:
 		for goods: int in port.opened:
 			var opened: Deposit = _map.deposit_for(port.position, _harvest_range, goods)
 			states[opened] = DepositNode.OPENED
+			_nodes[opened].set_village(
+				view.players[port.owner_id].faction == Faction.ISLANDER
+			)
 			_nodes[opened].show_state(DepositNode.OPENED)
 			if opened.rock == Vector2.ZERO:
 				_nodes[opened].show_turn(_map.gate_turn(opened, port.position))

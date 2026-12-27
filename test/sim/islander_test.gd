@@ -104,3 +104,9 @@ func _port(player_id: int) -> Port:
 func _fill(port: Port) -> void:
 	for goods: int in Goods.ALL:
 		port.stockpile[goods] = 20
+
+
+func test_gatherers_have_no_mill_but_a_reserve() -> void:
+	assert_bool(FarmExtension.is_known_by(Faction.ISLANDER, FarmExtension.MILL)).is_false()
+	assert_bool(FarmExtension.is_known_by(Faction.PIRATE, FarmExtension.MILL)).is_true()
+	assert_bool(FarmExtension.is_known_by(Faction.ISLANDER, FarmExtension.RESERVE)).is_true()

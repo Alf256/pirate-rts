@@ -41,6 +41,21 @@ const WORKS_FENCES: Dictionary[int, PackedScene] = {
 	-1: preload("res://assets/models/farm_fence_rock_1.glb"),
 	1: preload("res://assets/models/farm_fence_rock_2.glb"),
 }
+## Ce que les Indigènes bâtissent sur un gisement, d'un seul tenant : ni ferme, ni clôture.
+## Leur carrière garde l'allure des autres.
+const VILLAGE_CAMPS: Dictionary[int, PackedScene] = {
+	Goods.FOOD: preload("res://assets/models/islander_gatherers_camp.glb"),
+	Goods.FURS: preload("res://assets/models/islander_hunters_camp.glb"),
+}
+## Leur ouverture regarde +X ; celle d'une exploitation, +Z.
+const CAMP_TURN: float = -PI / 2.0
+## Où leurs gens travaillent, et la porte de la hutte où ils dorment.
+const CAMP_SPOTS: Dictionary[int, Vector2] = {
+	Goods.FOOD: Vector2(-0.9, 1.5), Goods.FURS: Vector2(1.1, 3.4),
+}
+const CAMP_DOORS: Dictionary[int, Vector2] = {
+	Goods.FOOD: Vector2(0.0, 0.5), Goods.FURS: Vector2(0.0, 0.7),
+}
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
@@ -67,6 +82,9 @@ var _goods: int
 ## Une des dispositions de `DepositLayouts`.
 var _layout: int = 0
 var _state: int = -1
+var _is_village: bool = false
+var _granary: Node3D
+var _granary_level: int = 0
 var _ghost: Node3D
 var _ground: Callable
 var _workers: LabourersNode
@@ -107,11 +125,25 @@ func show_deposit(deposit: Deposit, p_layout: int = 0) -> void:
 	show_state(WILD)
 
 
+## Le camp de qui l'exploite, à dire avant `show_state`.
+func set_village(is_village: bool) -> void:
+	if is_village == _is_village:
+		return
+	show_state(WILD)
+	_is_village = is_village
+
+
+func _is_camp() -> bool:
+	return _is_village and VILLAGE_CAMPS.has(_goods)
+
+
 func show_state(state: int) -> void:
 	if state == _state:
 		return
 	_state = state
-	_harvest = CropHarvest.create(_layout) if state == OPENED and _goods in Forest.FIELDS else null
+	_harvest = CropHarvest.create(_layout) if (
+		state == OPENED and _goods in Forest.FIELDS and not _is_camp()
+	) else null
 	_plants = null
 	if state != OPENED:
 		_show_reaping(false)
@@ -125,14 +157,21 @@ func show_state(state: int) -> void:
 			_mill = null
 		_fence = null
 		_fence_scene = null
+		if _granary != null:
+			_granary.queue_free()
+			_granary = null
+			_granary_level = 0
 	for model: Node in _body.get_children():
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
 	if state != WILD:
 		scene = _opened_model() if state == OPENED else WORKSITE_MODEL
-	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE
+	var is_camp: bool = state == OPENED and _is_camp()
+	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE and not is_camp
 	_body.position.y = 0.0 if is_rooted else -SINK * _body.scale.y
 	var model: Node3D = FactionModels.create(scene)
+	if is_camp:
+		model.rotation.y = CAMP_TURN
 	_body.add_child(model)
 	if _harvest != null:
 		_plants = _plants_of(model)
@@ -179,6 +218,9 @@ func reaped() -> float:
 func show_house(
 	faction: int, level: int, yard: FarmYard, reserve_level: int = 0, mill_level: int = 0
 ) -> void:
+	if _is_camp():
+		_show_granary(yard, reserve_level)
+		return
 	if _house == null:
 		_house = FarmhouseNode.new()
 		add_child(_house)
@@ -191,6 +233,19 @@ func show_house(
 	if _path == null or _path_levels != levels:
 		_path = _find_path(faction, levels, yard)
 		_path_levels = levels
+
+
+## La réserve d'un camp indigène, un petit grenier sur pilotis dans sa cour.
+func _show_granary(yard: FarmYard, level: int) -> void:
+	if level == _granary_level:
+		return
+	_granary_level = level
+	if _granary != null:
+		_granary.queue_free()
+	_granary = ReserveModels.create_granary(level)
+	add_child(_granary)
+	_granary.global_position = _on_ground(yard.place)
+	_granary.rotation.y = MapSpace.to_yaw((-yard.outward).angle())
 
 
 func _show_mill(faction: int, level: int, yard: FarmYard) -> void:
@@ -258,6 +313,9 @@ func _find_path(faction: int, levels: Array[int], yard: FarmYard) -> FarmPath:
 
 func _way_home() -> Array[Vector3]:
 	var way: Array[Vector3] = []
+	if _is_camp():
+		var door: Vector2 = CAMP_DOORS[_goods].rotated(-_body.rotation.y)
+		return [_workers.position, _on_ground(MapSpace.to_map(position) + door)]
 	if _path != null:
 		for point: Vector2 in _path.from(MapSpace.to_map(_workers.position)):
 			way.append(_on_ground(point))
@@ -283,7 +341,11 @@ func _send_to_work() -> void:
 
 
 func _work_place() -> Vector3:
-	var spot: Vector2 = _harvest.stand if _harvest != null else DepositLayouts.WORK_SPOTS[_goods][_layout]
+	var spot: Vector2
+	if _is_camp():
+		spot = CAMP_SPOTS[_goods]
+	else:
+		spot = _harvest.stand if _harvest != null else DepositLayouts.WORK_SPOTS[_goods][_layout]
 	return _on_ground(MapSpace.to_map(position) + spot.rotated(-_body.rotation.y))
 
 
@@ -315,6 +377,8 @@ func layout() -> int:
 
 
 func _opened_model() -> PackedScene:
+	if _is_camp():
+		return VILLAGE_CAMPS[_goods]
 	return DepositLayouts.MODELS[_goods][_layout]
 
 
@@ -335,6 +399,8 @@ func show_choice(is_choice: bool) -> void:
 		_ring.show_range(RING_RADIUS, BuildingPlacement.FREE, CHOICE_WIDTH)
 		_ghost = FactionModels.create(_opened_model())
 		_ghost.transform = _body.transform
+		if _is_camp():
+			_ghost.rotate_object_local(Vector3.UP, CAMP_TURN)
 		for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
 			mesh.transparency = GHOST
 		add_child(_ghost)

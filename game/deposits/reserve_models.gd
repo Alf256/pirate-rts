@@ -38,6 +38,9 @@ const FISH_STORES: Dictionary[int, PackedScene] = {
 }
 
 
+## Le grenier du village, en plus petit.
+const GRANARY_SHARE: float = 0.6
+
 ## Taille de la réserve à chaque niveau.
 const SIZES: Array[float] = [0.68, 0.76, 0.84, 0.92, 1.0]
 
@@ -55,6 +58,13 @@ static func create(
 	reserve.scale = Vector3.ONE * SIZES[level - 1]
 	reserve.position = foot * (1.0 - SIZES[level - 1])
 	return reserve
+
+
+## La réserve d'une exploitation indigène, à l'échelle de la carte.
+static func create_granary(level: int) -> Node3D:
+	var granary: Node3D = FactionModels.create(FactionModels.VILLAGE[Building.WAREHOUSE])
+	granary.scale = Vector3.ONE * ModelScale.BUILDING * GRANARY_SHARE * SIZES[level - 1]
+	return granary
 
 
 ## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement. Un camp

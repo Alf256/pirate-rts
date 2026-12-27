@@ -71,7 +71,9 @@ const SHORT_NAMES: Dictionary[int, String] = {
 
 
 ## Assez court pour un bouton.
-static func title(building: int) -> String:
+static func title(building: int, faction: int) -> String:
+	if building == Building.FISHING_HUT and faction == Faction.ISLANDER:
+		return "Pêcheurs"
 	return SHORT_NAMES.get(building, Building.NAMES[building])
 
 
@@ -89,7 +91,7 @@ static func upgrade(
 	var balance: Balance = view.balance()
 	var is_port: bool = building == Building.NONE
 	var faction: int = view.players[port.owner_id].faction
-	var name: String = "Port" if is_port else title(building)
+	var name: String = "Port" if is_port else title(building, faction)
 	var action := BarAction.create(
 		PortActions.UPGRADE_PORT if is_port else UPGRADES[building],
 		name,

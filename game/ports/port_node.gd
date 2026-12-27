@@ -24,6 +24,7 @@ const GRAND_FORT: String = "GrandFort"
 const PIER_START := Vector3(2.0, 1.37, 0.52)
 const PIER_STEP: float = 1.35
 ## Chantier du grenier d'un village : celui de l'entrepôt suit le quai d'un port.
+const VILLAGE_RESERVE: Vector3 = Vector3(-2.4, 0.0, -3.6)
 const VILLAGE_SITE: int = Building.DISTILLERY
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
@@ -192,10 +193,25 @@ func show_building_level(index: int, level: int) -> void:
 
 ## La réserve d'une scierie ou d'une cabane de pêcheur, qui grandit avec son niveau.
 func show_reserve(index: int, level: int) -> void:
-	if _is_new_annex(index, RESERVE, level):
+	if not _is_new_annex(index, RESERVE, level):
+		return
+	if _is_village and _buildings[index] == Building.FISHING_HUT:
+		_add_annex(index, RESERVE, level, _village_reserve(index, level))
+	else:
 		_add_annex(index, RESERVE, level, ReserveModels.create(
 			_faction, Building.HARVESTS[_buildings[index]], level, _buildings[index]
 		))
+
+
+## Celle d'un village de pêche : un petit grenier derrière ses huttes, à terre.
+func _village_reserve(index: int, level: int) -> Node3D:
+	var granary: Node3D = ReserveModels.create_granary(level)
+	granary.scale /= ModelScale.BUILDING
+	granary.position = VILLAGE_RESERVE
+	var spot: Vector3 = _models[index].global_transform * VILLAGE_RESERVE
+	var ground: float = maxf(_ground.call(MapSpace.to_map(spot)) as float, 0.0)
+	granary.position.y = (ground - _models[index].global_position.y) / ModelScale.BUILDING
+	return granary
 
 
 ## La scie à eau et la pépinière d'une scierie, un modèle par niveau, dans une même clôture.

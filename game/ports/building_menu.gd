@@ -277,9 +277,11 @@ func _show_works(port: Port, site: Worksite) -> void:
 
 ## Rien n'est encore debout : l'effet qu'il aura, et ses travaux.
 func _show_site(port: Port, site: Worksite) -> void:
+	var faction: int = _view.faction_of(port.owner_id)
 	var goods: int = _goods if _is_farm() else Building.HARVESTS.get(site.building, Goods.NONE)
 	_title.text = (
-		Deposit.EXPLOITATIONS[goods] if _is_farm() else Building.NAMES[site.building]
+		Deposit.exploitation(goods, faction) if _is_farm()
+		else Building.title(site.building, faction)
 	)
 	_level.text = "En chantier"
 	_effect.text = (
@@ -288,8 +290,8 @@ func _show_site(port: Port, site: Worksite) -> void:
 	)
 	var action := BarAction.create(
 		WORKS, "Chantier",
-		Portraits.EXPLOITATIONS[goods] if _is_farm()
-			else Portraits.building(site.building, _view.players[port.owner_id].faction),
+		Portraits.exploitation(goods, faction) if _is_farm()
+			else Portraits.building(site.building, faction),
 		"Il s'améliorera une fois bâti", null
 	)
 	action.note = "en travaux"
@@ -300,7 +302,7 @@ func _show_site(port: Port, site: Worksite) -> void:
 func _show_building(port: Port, index: int) -> void:
 	var building: int = port.buildings[index]
 	var level: int = port.building_levels[index]
-	_title.text = Building.NAMES[building]
+	_title.text = Building.title(building, _view.faction_of(port.owner_id))
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL]
 	_effect.text = BuildingActions.describe_level(_view, building, level)
 	var actions: Array[BarAction] = [BuildingActions.upgrade_of(_view, port, index)]
@@ -318,12 +320,15 @@ func _show_building(port: Port, index: int) -> void:
 
 ## `index` : rang de la scierie ou de la cabane de pêcheur, ou -1 pour un gisement.
 func _show_farm(port: Port, index: int) -> void:
+	var faction: int = _view.faction_of(port.owner_id)
 	var level: int = port.opened_level(_goods) if index < 0 else port.building_levels[index]
 	var building: int = Building.NONE if index < 0 else port.buildings[index]
 	var goods: int = _goods if index < 0 else Building.HARVESTS[building]
-	_title.text = Deposit.EXPLOITATIONS[goods] if index < 0 else Building.NAMES[building]
+	_title.text = (
+		Deposit.exploitation(goods, faction) if index < 0 else Building.title(building, faction)
+	)
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL] if (
-		building == Building.FISHING_HUT
+		building == Building.FISHING_HUT or faction == Faction.ISLANDER
 	) else "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
 	_effect.text = ExploitationActions.cadence(
 		_view.balance(), port, goods, level,
@@ -340,7 +345,7 @@ func _show_farm(port: Port, index: int) -> void:
 		actions.append(ExploitationActions.upgrade_building(_view, port, index))
 	for extension: int in FarmExtension.NAMES:
 		if FarmExtension.is_allowed(extension, goods, index) and FarmExtension.is_known_by(
-			_view.players[port.owner_id].faction, extension
+			faction, extension
 		):
 			actions.append(ExploitationActions.extend(_view, port, goods, index, extension))
 	if index >= 0:
