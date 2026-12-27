@@ -198,7 +198,7 @@ Propres aux Espagnols :
 ### Menu d'un port
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
-- Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port, ses extensions et son feu) et « Exploiter » (champ, carrière, plantation, trappeurs, mine). Il s'ouvre sur « Bâtir ».
+- Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port et ses extensions) et « Exploiter » (champ, carrière, plantation, trappeurs, mine). Un port devenu Fort en a un quatrième, « Soldats » : voir « Fort et taverne ». Il s'ouvre sur « Bâtir ».
 - Ce qui est bâti se gère sur place : un clic sur un de ses bâtiments ouvre son propre menu en cercle, avec son niveau, son effet, l'amélioration et, s'il est abîmé, la réparation. Un atelier s'y arrête et s'y relance. Ce menu s'ouvre aussi sur un chantier : il dit où en sont les travaux et les ressources qui manquent encore. Un bouton grisé dit pourquoi.
 - L'entrepôt et le chantier naval touchent le port : un clic sur eux ouvre leur menu, un clic au milieu du port ouvre celui du port. Un clic sur un bâtiment adverse n'ouvre rien.
 - Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
