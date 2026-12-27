@@ -239,6 +239,8 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 		FlagshipSystem.become_raft(state, target)
 	elif state.has_fleet_room(ship.owner_id):
 		target.owner_id = ship.owner_id
+		# Son nouveau propriétaire n'apprend pas le réglage de l'ancien.
+		target.fire_stance = FireStance.FREE
 	else:
 		# Sabordé : SinkingSystem le retire à la fin de ce pas.
 		target.hull = 0.0

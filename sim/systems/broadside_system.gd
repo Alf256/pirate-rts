@@ -1,7 +1,7 @@
 class_name BroadsideSystem
 extends GameSystem
-## Bordées des navires. Chaque flanc recharge, puis tire seul sur la cible que son joueur a
-## désignée ou, à défaut, sur l'ennemi le plus proche de ce côté. Chaque canon a sa chance de
+## Bordées des navires. Chaque flanc recharge, puis tire selon l'attitude de tir du navire, sur
+## la cible que son joueur a désignée ou, à défaut, sur la plus proche de ce côté. Chaque canon a sa chance de
 ## toucher : l'hôte tire au sort. SinkingSystem retire ensuite les navires détruits.
 
 ## Envoyé à ceux qui voient le tireur : son flanc, jamais sa cible.
@@ -22,18 +22,44 @@ func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
 		ship.larboard_reload = maxf(ship.larboard_reload - delta, 0.0)
 		ship.starboard_reload = maxf(ship.starboard_reload - delta, 0.0)
-		if ship.is_out_of_combat():
+		var stance: int = FireStance.of(state, ship)
+		var may_fire: bool = stance == FireStance.FREE or (
+			stance == FireStance.ON_COMMAND and ship.is_fire_ordered
+		)
+		# Un ordre sans cible ne part pas plus tard.
+		ship.is_fire_ordered = false
+		if not may_fire:
 			continue
 		for to_larboard: bool in [true, false]:
-			if (ship.larboard_reload if to_larboard else ship.starboard_reload) > RELOAD_MARGIN:
-				continue
-			var target: Ship = _target(state, ship, to_larboard)
+			var target: Ship = _ready_target(state, ship, to_larboard)
 			if target != null:
 				_fire(state, ship, target, to_larboard)
 
 
-## La cible désignée si ce flanc la porte, sinon l'ennemi le plus proche.
-func _target(state: Match, ship: Ship, to_larboard: bool) -> Ship:
+## Vrai si un ordre de tir ferait partir au moins un flanc.
+static func can_fire(state: Match, ship: Ship) -> bool:
+	return (
+		_ready_target(state, ship, true) != null or _ready_target(state, ship, false) != null
+	)
+
+
+## Vrai si une cible est à portée d'un flanc, chargé ou non.
+static func has_target(state: Match, ship: Ship) -> bool:
+	return not ship.is_out_of_combat() and (
+		_target(state, ship, true) != null or _target(state, ship, false) != null
+	)
+
+
+## Ce que ce flanc peut toucher maintenant, ou null.
+static func _ready_target(state: Match, ship: Ship, to_larboard: bool) -> Ship:
+	var reload: float = ship.larboard_reload if to_larboard else ship.starboard_reload
+	if ship.is_out_of_combat() or reload > RELOAD_MARGIN:
+		return null
+	return _target(state, ship, to_larboard)
+
+
+## La cible désignée si ce flanc la porte, sinon la plus proche.
+static func _target(state: Match, ship: Ship, to_larboard: bool) -> Ship:
 	var wanted: Ship = state.ships.get(maxi(ship.attack_target_id, ship.boarding_target_id))
 	if wanted != null and _bears_on(state, ship, wanted, to_larboard):
 		return wanted
@@ -43,14 +69,22 @@ func _target(state: Match, ship: Ship, to_larboard: bool) -> Ship:
 		var distance: float = ship.position.distance_to(other.position)
 		if (
 			distance < nearest_distance and _bears_on(state, ship, other, to_larboard)
-			and not ConvoySystem.is_spared(state, ship.owner_id, ship, other)
+			and not _is_spared(state, ship, other)
 		):
 			nearest = other
 			nearest_distance = distance
 	return nearest
 
 
-func _bears_on(state: Match, ship: Ship, other: Ship, to_larboard: bool) -> bool:
+## Un navire sans personne pour le commander attend d'être attaqué par un navire neutre. Les
+## autres n'épargnent que le galion que leur joueur doit protéger.
+static func _is_spared(state: Match, ship: Ship, other: Ship) -> bool:
+	if ship.is_trader or Neutral.is_neutral(ship.owner_id):
+		return ConvoySystem.is_spared(state, ship.owner_id, ship, other)
+	return ConvoySystem.is_protege(state, ship.owner_id, other)
+
+
+static func _bears_on(state: Match, ship: Ship, other: Ship, to_larboard: bool) -> bool:
 	return (
 		other.owner_id != ship.owner_id
 		and ship.position.distance_to(other.position) <= state.balance.gun_reach_of(ship)
