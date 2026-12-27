@@ -112,6 +112,8 @@ func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
 	var port: Port = _state.ports[_port_id]
 	port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.CLOTH: 9}
 	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
+	# Le bouton de tir s'ajoute à la ligne : le cas le plus large.
+	_state.ships[_ships[0]].fire_stance = FireStance.ON_COMMAND
 	var units: Array[int] = []
 	for index: int in 2:
 		units.append(_state.add_soldiers(PLAYER_ID, PORT_PLACE + Vector2(0, 5 * index)).id)

@@ -1,13 +1,14 @@
 class_name AttackInput
 extends Node
 ## Actions des navires sélectionnés, au clavier. R : capacité du navire. H : lâcher les
-## baleinières. Les canons, eux, tirent seuls.
+## baleinières. F : la bordée de ceux qui attendent le commandement de leur joueur.
 
 signal order_given(order: Order)
 
 ## Touches physiques : les mêmes lettres sur un clavier QWERTY ou AZERTY.
 const ABILITY_KEY: Key = KEY_R
 const WHALEBOATS_KEY: Key = KEY_H
+const FIRE_KEY: Key = KEY_F
 
 var _view: PlayerView
 var _selected: Array[int] = []
@@ -37,3 +38,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		order_given.emit(AbilitySystem.use_order(ships))
 	elif key.physical_keycode == WHALEBOATS_KEY:
 		order_given.emit(WhalingSystem.launch_order(ships))
+	elif key.physical_keycode == FIRE_KEY and ships.any(func(id: int) -> bool:
+		return _view.ships[id].fire_stance == FireStance.ON_COMMAND
+	):
+		order_given.emit(FireStanceSystem.fire_order(ships))

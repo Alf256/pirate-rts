@@ -177,7 +177,7 @@ Propres aux Espagnols :
 - **Galion** : à l'acceptation, il part du bord Europe vers le port de la quête, et deux corsaires l'attaquent en chemin. À quai, la quête est gagnée et il repart. S'il coule ou s'il est pris, elle est perdue. Si le port change de camp, il va à l'autre port de la quête, ou rentre s'il n'y en a plus.
 - **Fourrures** : toutes comptent à partir de l'acceptation, d'où qu'elles viennent, y compris celles d'une commande de la métropole.
 - La route du convoi ou du galion est dessinée à l'encre sur la mer et sur la petite carte de celui qui a la quête. Elle ne dit pas où sont les navires : comme les autres, ils se voient à portée de vue seulement, et personne n'apprend un combat ou un naufrage qu'il ne voit pas.
-- Ces navires n'appartiennent à aucun joueur. Tout le monde peut les attaquer. Ils ne tirent que sur qui les attaque, sauf les corsaires, déjà ennemis du galion et de son joueur. Un navire laissé seul, un port ou des soldats ne tirent pas les premiers sur eux.
+- Ces navires n'appartiennent à aucun joueur. Tout le monde peut les attaquer. Ils ne tirent que sur qui les attaque, sauf les corsaires, déjà ennemis du galion et de son joueur. Un port, des soldats ou un navire marchand que personne ne commande ne tirent pas les premiers sur eux. Les autres navires le font s'ils sont en « Feu à volonté ».
 - Couler un de ces navires ne rapporte aucun point. L'aborder rapporte autant qu'un navire marchand : 50 points, et 50 par cargaison à bord.
 - Une quête abandonnée ne fait pas disparaître ses navires : ils finissent leur route.
 
@@ -795,9 +795,14 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Combat
 
-Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et la place de ses navires ; **leurs canons rechargent et tirent seuls**.
+Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et la place de ses navires ; **leurs canons rechargent seuls et tirent selon leur attitude de tir**.
 
-- **Bordée** : chaque flanc tire à son tour, dès qu'il est chargé, sur la cible désignée par le joueur ou, à défaut, sur l'ennemi le plus proche de ce côté. Recharge : 5 secondes par flanc, puis selon le type de navire. Un navire en route tire aussi.
+- **Attitude de tir** : chaque navire a la sienne, réglée dans la barre du bas pour un navire ou un groupe.
+  - **Feu à volonté**, celle d'un navire neuf ou capturé : il tire dès qu'il peut sur tout navire hostile ou neutre à portée. Il épargne celui que son joueur aborde et le galion que son joueur protège.
+  - **À mon commandement** : il ne tire que sur ordre : bouton « Feu ! » ou touche F. Chaque ordre fait partir une fois les flancs chargés qui ont une cible.
+  - **Cessez le feu** : il ne tire jamais, même attaqué ou envoyé sur une cible.
+  - Seul son propriétaire connaît ce réglage. Il reste pendant un voyage. Les navires d'un joueur absent tirent à volonté, et retrouvent leur réglage à son retour.
+- **Bordée** : chaque flanc tire à son tour, dès qu'il est chargé et que l'attitude de tir le permet, sur la cible désignée par le joueur ou, à défaut, sur la plus proche de ce côté. Recharge : 5 secondes par flanc, puis selon le type de navire. Un navire en route tire aussi.
 - Un flanc couvre tout son côté (180°). La moitié des canons, arrondie au-dessus, tire de chaque côté.
 - Un navire sans canon ne tire pas et ne peut pas recevoir l'ordre d'attaquer.
 - **Chance de toucher** : chaque canon tire un boulet, et l'hôte tire au sort pour chacun. À bonne distance, 50 % au niveau 1, et 8 points de plus par niveau du navire. Hors de la bonne distance, trois fois moins.
@@ -898,7 +903,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 
 ### Déconnexion
 
-- Joueur invité : la partie continue, ses navires s'arrêtent et se défendent. Il peut revenir et reprendre sa civilisation.
+- Joueur invité : la partie continue, ses navires s'arrêtent et tirent à volonté. Il peut revenir et reprendre sa civilisation.
 - Hôte : la partie s'arrête pour tous, avec un message clair.
 
 ### Rendu peint
