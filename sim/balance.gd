@@ -698,6 +698,16 @@ var flagship_free_rebuild_time: float = 240.0  # Repère
 ## Pour reprendre ses modules à son épave : arrêt, et distance.
 var wreck_search_time: float = 5.0
 var wreck_search_range: float = 15.0
+## Épaves à explorer. Une par joueur à chacune de ces distances de son port de départ : hors de
+## vue au début.
+var derelict_distances: Array[float] = [210.0, 290.0, 370.0]  # Repère
+var derelict_spacing: float = 90.0  # Repère
+var derelict_coast: float = 22.0  # Repère
+var derelict_edge: float = 45.0  # Repère
+var derelict_loads_min: int = 1
+var derelict_loads_max: int = 3
+var derelict_search_time: float = 10.0  # Repère
+var derelict_search_range: float = 15.0  # Repère
 ## Sur ordre : un prix répare `repair_hull` points de coque. La toile s'y ajoutera
 ## quand un port saura en fabriquer (#138).
 var repair_cost: Dictionary[int, int] = {Goods.WOOD: 1}  # Repère

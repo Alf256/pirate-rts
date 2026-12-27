@@ -45,6 +45,9 @@ const PORT_SIZE: float = 7.0
 const SHIP_RADIUS: float = 2.5
 const SOLDIERS_RADIUS: float = 1.8
 const WRECK_SIZE: float = 3.5
+## Épave à explorer.
+const DERELICT_COLOR: Color = Color("6b3f1d")
+const DERELICT_SIZE: float = 3.0
 ## Relique à rapporter : une croix d'or.
 const RELIC_COLOR: Color = Color(1.0, 0.83, 0.3)
 const RELIC_SIZE: float = 5.0
@@ -191,6 +194,14 @@ func _draw_view() -> void:
 			var place: Vector2 = position_of(unit.position)
 			draw_circle(place, SOLDIERS_RADIUS + OUTLINE, _outline_color(unit.owner_id))
 			draw_circle(place, SOLDIERS_RADIUS, _faction_color(unit.owner_id))
+	for derelict: Derelict in _view.derelicts.values():
+		# Un losange brun cerclé d'or, sous les navires.
+		for edge: float in [OUTLINE + DERELICT_SIZE, DERELICT_SIZE]:
+			var middle: Vector2 = marker_of(derelict.position)
+			draw_colored_polygon(PackedVector2Array([
+				middle + Vector2(0, -edge), middle + Vector2(edge, 0), middle + Vector2(0, edge),
+				middle + Vector2(-edge, 0),
+			]), RELIC_COLOR if edge > DERELICT_SIZE else DERELICT_COLOR)
 	for wreck: Wreck in _view.wrecks.values():
 		# Une croix, sous les navires.
 		for arm: Vector2 in [Vector2.ONE, Vector2(1.0, -1.0)]:

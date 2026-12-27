@@ -55,6 +55,8 @@ static func create_all() -> Array[GameSystem]:
 		RepairSystem.new(),
 		FlagshipSystem.new(),
 		WreckSystem.new(),
+		# Après les déplacements : un navire doit être arrêté.
+		DerelictSystem.new(),
 		FireStanceSystem.new(),
 		BroadsideSystem.new(),
 		PortCannonSystem.new(),
