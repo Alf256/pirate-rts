@@ -27,7 +27,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _soldiers: SoldiersDisplay = $SoldiersDisplay
 @onready var _barrels: BarrelDisplay = $BarrelDisplay
 @onready var _soldiers_selection: SoldiersSelection = $SoldiersSelection
-@onready var _loading_menu: LoadingMenu = $Interface/LoadingMenu
+@onready var _exchange: ExchangePanel = $Interface/ExchangePanel
 @onready var _port_sites: PortSiteDisplay = $PortSiteDisplay
 @onready var _voyages: VoyagePanel = $Interface/VoyagePanel
 @onready var _voyage_markers: VoyageMarkers = $VoyageMarkers
@@ -38,7 +38,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _combat: CombatDisplay = $CombatDisplay
 @onready var _lights: LightDisplay = $LightDisplay
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
-@onready var _long_shots: LongShotDisplay = $LongShotDisplay
+@onready var _shot_preview: ShotPreview = $ShotPreview
 @onready var _attacks: AttackInput = $AttackInput
 @onready var _wrecks: WreckDisplay = $WreckDisplay
 @onready var _relics: RelicDisplay = $RelicDisplay
@@ -115,7 +115,8 @@ func _ready() -> void:
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)
 	_selection.changed.connect(_orders.set_selected)
-	_attacks.setup(_fleet)
+	_shot_preview.setup(_fleet, _orders)
+	_selection.changed.connect(_shot_preview.set_selected)
 	_attacks.order_given.connect(_client.send_order)
 	_selection.changed.connect(_attacks.set_selected)
 	_selection.changed.connect(_whaleboats.set_selected)
@@ -145,8 +146,8 @@ func _ready() -> void:
 	_client.event_received.connect(_alert.show_event)
 	_client.order_rejected.connect(_score.show_notice)
 	_orders.order_given.connect(_client.send_order)
-	_orders.loading_requested.connect(_loading_menu.open)
-	_loading_menu.order_given.connect(_client.send_order)
+	_orders.exchange_requested.connect(_exchange.open)
+	_exchange.order_given.connect(_client.send_order)
 	_control_bar.order_given.connect(_client.send_order)
 	_control_bar.port_selected.connect(_ports.show_selected)
 	_control_bar.port_opened.connect(_ports.show_opened)
@@ -181,7 +182,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_soldiers.show_view(view)
 	_soldiers_hover.show_view(view)
 	_barrels.show_view(view)
-	_loading_menu.show_view(view)
+	_exchange.show_view(view)
 	_port_sites.show_view(view)
 	_score.show_view(view)
 	_voyages.show_view(view)
@@ -205,7 +206,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_selection.show_view(view)
 	_orders.show_view(view)
 	_attacks.show_view(view)
-	_long_shots.show_view(view)
+	_shot_preview.show_view(view)
 	if not _camera_placed and not view.own_ships().is_empty():
 		_camera.look_at_map(view.own_ships()[0].position)
 		_camera_placed = true

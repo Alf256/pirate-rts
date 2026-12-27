@@ -15,7 +15,7 @@ func before_test() -> void:
 	_balance.port_cannon_damage = 0.0
 	_balance.port_repair_per_second = 0.0
 	_balance.ship_vision = 5000.0  # Le brouillard a ses propres tests.
-	_near = _balance.wide_shot_range * 0.6
+	_near = _balance.gun_stats[GunType.SHORT].good_max * 0.8
 
 
 func test_attack_brings_a_flank_to_bear(
@@ -34,7 +34,7 @@ func test_attack_brings_a_flank_to_bear(
 	simulation.submit(PIRATE_ID, MovementSystem.move_order([enemy_ship.id], target_destination))
 	assert_str(_attack(simulation, PIRATE_ID)).is_empty()
 	simulation.advance(45.0)
-	var shots: Array[MatchEvent] = _events(simulation, WideShotSystem.FIRED).filter(
+	var shots: Array[MatchEvent] = _events(simulation, BroadsideSystem.FIRED).filter(
 		func(event: MatchEvent) -> bool: return event.data["ship_id"] == 1
 	)
 	assert_int(shots.size()).is_greater_equal(3)
@@ -69,9 +69,10 @@ func test_enemy_does_not_know_who_is_targeted() -> void:
 
 
 func test_equal_duel_sinks_both_ships_without_points() -> void:
+	TestBalance.sure_shots(_balance)
 	var simulation: Simulation = _simulation([Vector2.ZERO, Vector2(0, _near)])
-	var volleys: float = ceilf(_balance.max_hull / _balance.wide_shot_damage)
-	simulation.advance((volleys - 1.0) * _balance.wide_shot_reload_time - 1.0)
+	var volleys: float = ceilf(_balance.max_hull / TestBalance.volley(_balance))
+	simulation.advance((volleys - 1.0) * _balance.gun_reload_time - 1.0)
 	assert_int(simulation.view_for(FRENCH_ID).ships.size()).is_equal(2)
 	simulation.advance(2.0)
 	var view: PlayerView = simulation.view_for(FRENCH_ID)

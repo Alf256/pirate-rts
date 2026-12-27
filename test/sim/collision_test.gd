@@ -11,7 +11,7 @@ func before_test() -> void:
 	_balance = Balance.new()
 	_balance.ship_vision = 5000.0  # Le brouillard a ses propres tests.
 	_balance.storm_count = 0
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	_start(null, [Vector2.ZERO, Vector2(500, 0)], [])
 
 

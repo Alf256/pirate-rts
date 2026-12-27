@@ -15,7 +15,7 @@ var _whaler: Ship
 func before_test() -> void:
 	_balance = Balance.new()
 	_balance.port_cannon_damage = 0.0
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(40, 0), Vector2(0, 1960)], 1000,
 		SeaMap.open_sea(), [Vector2.ZERO, Vector2(0, 2000)]
@@ -143,12 +143,6 @@ func test_a_whaler_loads_wood_for_its_boats() -> void:
 		assert_int(ship.hold.count(Goods.WOOD)).is_less_equal(2)
 		ship.hold = [Goods.WOOD, Goods.WOOD]
 		assert_str(_simulation.submit(player_id, order)).contains("assez de bois")
-		var frigate: Ship = _state.add_ship(
-			player_id, port.position + Vector2(15, 0), 0.0, ShipClass.FRIGATE
-		)
-		assert_str(_simulation.submit(
-			player_id, LoadingSystem.load_order([frigate.id], port.id, Goods.WOOD)
-		)).is_not_empty()
 
 
 func test_only_a_whaler_can_hunt() -> void:
@@ -298,7 +292,7 @@ func test_a_merchant_exports_oil_like_any_other_goods() -> void:
 func test_a_merchant_can_leave_oil_at_a_port_for_another_ship() -> void:
 	var port: Port = _state.ports_of(FRENCH_ID)[0]
 	_whaler.position = Vector2(60, 0)
-	assert_str(_unload(FRENCH_ID, _whaler, port)).contains("Aucune huile")
+	assert_str(_unload(FRENCH_ID, _whaler, port)).contains("cale est vide")
 	_whaler.hold = [Goods.WHALE_OIL, Goods.WHALE_OIL]
 	assert_str(_unload(FRENCH_ID, _whaler, port)).is_empty()
 	_simulation.advance(10.0)
@@ -334,7 +328,7 @@ func test_a_pirate_port_smuggles_the_oil() -> void:
 	assert_int(_state.players[PIRATE_ID].score).is_equal(50)
 	assert_int(port.stock_of(Goods.WHALE_OIL)).is_equal(0)
 	assert_int(ship.experience).is_equal(2)
-	assert_array(_events(PIRATE_ID)).contains([OilUnloadingSystem.SOLD])
+	assert_array(_events(PIRATE_ID)).contains([ExchangeSystem.SOLD])
 	assert_str(_unload(PIRATE_ID, ship, _state.ports_of(FRENCH_ID)[0])).contains("pas à vous")
 
 
@@ -583,7 +577,15 @@ func _throw_once() -> bool:
 
 
 func _unload(player_id: int, ship: Ship, port: Port) -> String:
-	return _simulation.submit(player_id, OilUnloadingSystem.unload_order([ship.id], port.id))
+	var refusal: String = _simulation.submit(
+		player_id, ExchangeSystem.dock_order([ship.id], port.id)
+	)
+	if not refusal.is_empty():
+		return refusal
+	_simulation.advance(10.0)
+	return _simulation.submit(
+		player_id, ExchangeSystem.drop_order(ship.id, port.id, Goods.NONE)
+	)
 
 
 func _add_whaler(player_id: int, place: Vector2) -> Ship:

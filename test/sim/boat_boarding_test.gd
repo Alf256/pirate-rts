@@ -15,7 +15,8 @@ var _target: Ship
 
 func before_test() -> void:
 	_balance = Balance.new()
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
+	_balance.boat_hit_chance = 0.0
 	_balance.port_cannon_damage = 0.0
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.SPANISH, Faction.PIRATE],
@@ -83,27 +84,32 @@ func test_a_target_that_gets_away_costs_a_boat() -> void:
 	_check_failure()
 
 
-func test_a_shot_chosen_by_the_player_repels_the_boats() -> void:
+func test_a_broadside_may_repel_the_boats() -> void:
+	_balance.boat_hit_chance = 1.0
+	_target.larboard_reload = 1000.0
+	_target.starboard_reload = 1000.0
 	_board(FRENCH_ID, _whaler, _target)
 	_simulation.advance(3.0)
-	_target.larboard_reload = 0.0
-	_target.starboard_reload = 0.0
 	# De l'autre côté : rien.
-	_shoot(_target.position * 2.0 - _whaler.position)
+	_state.add_ship(PIRATE_ID, _target.position * 2.0 - _whaler.position)
+	var is_larboard: bool = _target.is_larboard_of(_whaler.position)
+	_target.set(&"starboard_reload" if is_larboard else &"larboard_reload", 0.0)
+	_simulation.advance(0.1)
 	assert_int(_whaler.boats_out).is_equal(2)
-	_shoot(_whaler.position)
+	_target.set(&"larboard_reload" if is_larboard else &"starboard_reload", 0.0)
+	_simulation.advance(0.1)
 	_check_failure()
 
 
-## Un navire que personne ne pilote tire sur le baleinier, pas sur ses chaloupes.
-func test_a_shot_fired_alone_does_not_repel_them() -> void:
+## La chance est petite : le plus souvent, les baleinières passent.
+func test_most_broadsides_miss_the_boats() -> void:
 	_board(FRENCH_ID, _whaler, _target)
-	_target.last_order_time = -INF
 	for _step: int in 200:
 		_simulation.advance(0.1)
 		if _target.owner_id == FRENCH_ID:
 			break
 	assert_int(_target.owner_id).is_equal(FRENCH_ID)
+	assert_float(Balance.new().boat_hit_chance).is_between(0.05, 0.25)
 
 
 func test_a_new_order_calls_the_boats_back_without_loss() -> void:
@@ -167,12 +173,6 @@ func _check_failure() -> void:
 
 func _board(player_id: int, ship: Ship, target: Ship) -> String:
 	return _simulation.submit(player_id, BoardingSystem.board_order([ship.id], target.id))
-
-
-func _shoot(point: Vector2) -> void:
-	assert_str(_simulation.submit(
-		SPANISH_ID, WideShotSystem.wide_shot_order([_target.id], point)
-	)).is_empty()
 
 
 func _view(player_id: int) -> PlayerView:

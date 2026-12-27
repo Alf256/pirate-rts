@@ -54,7 +54,7 @@ var skill_costs: Array[int] = [1, 1, 2]
 var skill_stage_needs: Array[int] = [0, 1, 2]
 ## La même liste pour toutes les parties, dans l'ordre du livre de bord : nom, effet, étage,
 ## spécialités, ce qu'elle multiplie et ce qu'elle ajoute. `hull`, `speed` et
-## `wide_shot_reload` sont ceux de `ShipStats`.
+## `gun_reload` sont ceux de `ShipStats`.
 static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	Skill.create(
 		&"forced_march", "Marche forcée", "Soldats %d %% plus rapides", 0,
@@ -131,7 +131,7 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 			Skill.Specialty.ROYAL_NAVY,
 			Skill.Specialty.TREASURE_FLEET,
 		],
-		{&"wide_shot_reload": 1.0 / 1.15, &"long_shot_reload": 1.0 / 1.15}
+		{&"gun_reload": 1.0 / 1.15}
 	),
 	Skill.create(
 		&"solid_oak", "Chêne massif", "%d %% de coque en plus", 1,
@@ -206,7 +206,7 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 		[Skill.Specialty.SMUGGLING], {}, {&"smuggler_load": 2}
 	),
 	Skill.create(
-		&"point_blank", "À bout portant", "Tirs larges de près %d %% plus forts", 0,
+		&"point_blank", "À bout portant", "Tirs de près %d %% plus forts", 0,
 		[Skill.Specialty.PIRACY], {&"point_blank_damage": 1.25}
 	),
 	Skill.create(
@@ -685,15 +685,15 @@ var max_hull: float = 150.0  # Repère
 ## Ce qui distingue chaque type : voir `ShipStats`.
 var ship_stats: Dictionary[int, ShipStats] = {
 	ShipType.FRIGATE: ShipStats.create({
-		&"turn_rate": 1.35, &"long_shot_range": 1.2, &"long_shot_speed": 1.15,
+		&"turn_rate": 1.35,
 		&"ability_effect": 4.0, &"ability_time": 3.0, &"ability_reload_time": 20.0,
 	}),
 	ShipType.GALLEON: ShipStats.create({
-		&"hull": 1.2, &"speed": 0.8, &"turn_rate": 0.75, &"wide_shot_reload": 1.6, &"holds": 2,
+		&"hull": 1.2, &"speed": 0.8, &"turn_rate": 0.75, &"gun_reload": 1.15, &"holds": 2,
 		&"ability_effect": 0.5, &"ability_time": 5.0, &"ability_reload_time": 30.0,
 	}),
 	ShipType.BRIG: ShipStats.create({
-		&"hull": 0.8, &"speed": 1.15, &"turn_rate": 1.1, &"wide_shot_reload": 0.8,
+		&"hull": 0.8, &"speed": 1.15, &"turn_rate": 1.1,
 		&"boarding_time": 0.35,
 		&"ability_effect": 1.5, &"ability_time": 5.0, &"ability_reload_time": 25.0,
 	}),
@@ -702,21 +702,18 @@ var ship_stats: Dictionary[int, ShipStats] = {
 ## tous la capacité et le temps d'abordage.
 var class_stats: Dictionary[int, ShipStats] = {
 	ShipClass.SMALL: ShipStats.create({
-		&"hull": 0.6, &"speed": 1.25, &"turn_rate": 1.2, &"shot_damage": 0.5,
+		&"hull": 0.6, &"speed": 1.25, &"turn_rate": 1.2, &"guns": 5,
 	}),
 	ShipClass.FRIGATE: ShipStats.create({
-		&"speed": 1.15, &"turn_rate": 1.35, &"wide_shot_reload": 0.9,
-		&"long_shot_range": 1.2, &"long_shot_speed": 1.15,
+		&"speed": 1.15, &"turn_rate": 1.35, &"gun_reload": 0.8,
 	}),
 	ShipClass.GALLEON: ShipStats.create({
-		&"hull": 1.35, &"speed": 0.8, &"turn_rate": 0.8, &"wide_shot_reload": 1.2, &"holds": 2,
-		&"long_shot_range": 1.2,
+		&"hull": 1.35, &"speed": 0.8, &"turn_rate": 0.8, &"holds": 2,
 	}),
 	ShipClass.SHIP_OF_THE_LINE: ShipStats.create({
-		&"hull": 1.6, &"speed": 0.65, &"turn_rate": 0.6, &"wide_shot_reload": 1.6, &"shot_damage": 1.5,
-		&"long_shot_range": 0.85,
+		&"hull": 1.6, &"speed": 0.65, &"turn_rate": 0.6, &"guns": 30, &"gun_reload": 1.6,
 	}),
-	ShipClass.WHALER: ShipStats.create({&"hull": 0.95, &"shot_damage": 0.6, &"holds": 4}),
+	ShipClass.WHALER: ShipStats.create({&"hull": 0.95, &"guns": 8, &"holds": 4}),
 }  # Repère
 ## Expérience et prix pour qu'un petit navire choisisse sa classe.
 var class_experience: int = 3  # Repère
@@ -726,12 +723,14 @@ var module_effects: Dictionary[int, Dictionary] = {
 	ShipModule.LARGE_HOLD: {&"speed": 0.9},
 	ShipModule.REINFORCED_SAILS: {&"speed": 1.15},
 	ShipModule.GRAPNELS: {&"boarding_time": 0.6},
-	ShipModule.LONG_GUNS: {&"long_shot_range": 1.25},
-	ShipModule.LIGHT_CARRIAGES: {&"wide_shot_reload": 0.75},
+	ShipModule.LONG_GUNS: {&"gun_reach": 1.25},
+	ShipModule.LIGHT_CARRIAGES: {&"gun_reload": 0.75},
 	ShipModule.DOUBLED_HULL: {&"hull": 1.25},
 	ShipModule.LARGE_RUDDER: {&"turn_rate": 1.4},
 }  # Repère
-## Cargaisons de plus avec une grande cale.
+## Cargaisons de bois, de pierre ou de nourriture dans une place de cale.
+var bulk_per_hold: int = 4
+## Places de plus avec une grande cale.
 var large_hold: int = 1
 var module_cost: Dictionary[int, Dictionary] = {
 	ShipModule.LARGE_HOLD: _cost({Goods.WOOD: 3, Goods.STONE: 1}),
@@ -771,26 +770,30 @@ var upgrade_speed: float = 0.1
 var upgrade_harpoon: float = 0.1
 
 # Combat
-## Tir large : touche tous les ennemis proches, sur tout un côté du navire.
-var wide_shot_damage: float = 12.0  # Repère
-var wide_shot_reload_time: float = 6.0  # Pour chaque flanc
-var wide_shot_range: float = 30.0
+## Bordée : chaque canon du flanc tire un boulet, qui touche ou tombe à l'eau.
+var shot_damage: float = 3.0  # Repère : un boulet, au plus près
+var gun_reload_time: float = 5.0  # Repère : pour chaque flanc
+## Bonne distance, portée, puis dégâts de près et au bout de la portée.
+var gun_stats: Dictionary[int, GunStats] = {
+	GunType.SHORT: GunStats.create(0.0, 24.0, 36.0, 1.0, 0.6),
+	GunType.LONG: GunStats.create(36.0, 64.0, 80.0, 0.8, 0.6),
+}  # Repère
+## Ce que chaque munition multiplie : dégâts de près, puis au bout de la portée.
+var ammo_damage: Dictionary[int, Array] = {Ammo.ROUND_SHOT: [1.0, 1.0]}
+## Chance d'un boulet au niveau 1, à bonne distance, et ce qu'ajoute chaque niveau du navire.
+## Hors de la bonne distance, elle est multipliée par `hit_bad_distance`.
+var hit_chance_base: float = 0.5
+var hit_level_chance: float = 0.08
+var hit_bad_distance: float = 1.0 / 3.0
+## Chance qu'une bordée chavire une baleinière partie à l'abordage de ce côté.
+var boat_hit_chance: float = 0.15  # Repère
 ## Distance où un pirate tire « à bout portant », avec la compétence.
 var point_blank_range: float = 15.0  # Repère
 ## Angle couvert, au milieu de chaque flanc : tout le côté, sauf pour un baleinier.
-var wide_shot_arc: float = PI
+var broadside_arc: float = PI
 var whaler_shot_arc: float = PI / 2.0
-## Tir long : porte de `min` à `max` selon la charge, et touche le premier ennemi.
-var long_shot_damage: float = 20.0  # Repère
-var long_shot_charge_time: float = 2.0
-var long_shot_min_range: float = 40.0
-var long_shot_max_range: float = 90.0
-var long_shot_reload_time: float = 5.0  # Repère
-var long_shot_speed: float = 45.0  # Repère : 2 secondes pour la plus longue portée
-var long_shot_radius: float = 3.0  # Repère : distance où les boulets touchent un navire
-## Sans ordre depuis ce temps, un navire se sert seul de son tir large.
-var self_defence_delay: float = 3.0  # Repère
-var attack_distance: float = 20.0  # Repère, distance gardée pendant une attaque
+## Pendant une attaque, le navire se tient à cette part de la bonne distance de ses canons.
+var attack_distance_share: float = 0.8  # Repère
 
 # Abordage
 var boarding_hull_ratio: float = 0.5
@@ -1080,8 +1083,8 @@ func class_cost_of(player_id: int, ship_class: int) -> Dictionary[int, int]:
 	return Cost.reduced(class_cost, skill_bonus(player_id, &"ship_of_the_line_discount"))
 
 
-func wide_shot_arc_of(ship: Ship) -> float:
-	return whaler_shot_arc if ship.ship_class == ShipClass.WHALER else wide_shot_arc
+func broadside_arc_of(ship: Ship) -> float:
+	return whaler_shot_arc if ship.ship_class == ShipClass.WHALER else broadside_arc
 
 
 func level_experience_of(ship: Ship) -> Array[int]:
@@ -1101,12 +1104,91 @@ func max_hull_of(ship: Ship) -> float:
 	return max_hull * factor_of(ship, &"hull")
 
 
-func wide_shot_reload_time_of(ship: Ship) -> float:
-	return wide_shot_reload_time * factor_of(ship, &"wide_shot_reload")
+func gun_reload_time_of(ship: Ship) -> float:
+	return gun_reload_time * factor_of(ship, &"gun_reload")
 
 
-func long_shot_reload_time_of(ship: Ship) -> float:
-	return long_shot_reload_time * skill_factor(ship.owner_id, &"long_shot_reload")
+## Canons à bord, par sorte. Chaque navire en porte d'office, tous à courte portée.
+func guns_of(ship: Ship) -> Dictionary[int, int]:
+	return {GunType.SHORT: stats_of(ship).guns}
+
+
+## Canons d'un flanc, par sorte.
+func broadside_of(ship: Ship) -> Dictionary[int, int]:
+	var guns: Dictionary[int, int] = guns_of(ship)
+	for gun: int in guns:
+		guns[gun] = ceili(guns[gun] / 2.0)
+	return guns
+
+
+## Munition chargée. Chaque navire a des boulets pleins, sans limite.
+func ammo_of(_ship: Ship) -> int:
+	return Ammo.ROUND_SHOT
+
+
+## Au-delà, ce canon ne tire pas.
+func gun_reach(ship: Ship, gun: int) -> float:
+	return gun_stats[gun].reach * factor_of(ship, &"gun_reach")
+
+
+## Portée du canon de ce navire qui tire le plus loin, ou 0 sans canon.
+func gun_reach_of(ship: Ship) -> float:
+	var reach: float = 0.0
+	for gun: int in guns_of(ship):
+		reach = maxf(reach, gun_reach(ship, gun))
+	return reach
+
+
+## Vrai si ce canon a toute sa chance de toucher à cette distance.
+func is_good_gun_distance(ship: Ship, gun: int, distance: float) -> bool:
+	return (
+		distance >= gun_stats[gun].good_min
+		and distance <= gun_stats[gun].good_max * factor_of(ship, &"gun_reach")
+	)
+
+
+## Chance de toucher d'un boulet de ce canon, de 0 à 1.
+func hit_chance(ship: Ship, gun: int, distance: float) -> float:
+	if distance > gun_reach(ship, gun):
+		return 0.0
+	var chance: float = clampf(hit_chance_base + (ship.level - 1) * hit_level_chance, 0.0, 1.0)
+	return chance if is_good_gun_distance(ship, gun, distance) else chance * hit_bad_distance
+
+
+## Chance moyenne d'un boulet de ce navire à cette distance, tous canons à portée compris.
+func broadside_chance(ship: Ship, distance: float) -> float:
+	var count: int = 0
+	var sum: float = 0.0
+	var guns: Dictionary[int, int] = broadside_of(ship)
+	for gun: int in guns:
+		if distance <= gun_reach(ship, gun):
+			count += guns[gun]
+			sum += guns[gun] * hit_chance(ship, gun, distance)
+	return sum / count if count > 0 else 0.0
+
+
+## Dégâts d'un boulet qui touche.
+func ball_damage(ship: Ship, gun: int, ammo: int, distance: float) -> float:
+	var way: float = clampf(distance / gun_reach(ship, gun), 0.0, 1.0)
+	var damage: float = (
+		shot_damage * factor_of(ship, &"shot_damage")
+		* lerpf(gun_stats[gun].near_damage, gun_stats[gun].far_damage, way)
+		* lerpf(ammo_damage[ammo][0] as float, ammo_damage[ammo][1] as float, way)
+	)
+	if distance <= point_blank_range:
+		damage *= skill_factor(ship.owner_id, &"point_blank_damage")
+	return damage
+
+
+## Distance où ce navire se tient de sa cible : la bonne distance du plus grand nombre de
+## ses canons.
+func attack_distance_of(ship: Ship) -> float:
+	var guns: Dictionary[int, int] = guns_of(ship)
+	var main: int = GunType.SHORT
+	for gun: int in guns:
+		if guns[gun] > guns.get(main, 0):
+			main = gun
+	return lerpf(gun_stats[main].good_min, gun_stats[main].good_max, attack_distance_share)
 
 
 func ability_reload_time_of(ship: Ship) -> float:
@@ -1115,10 +1197,6 @@ func ability_reload_time_of(ship: Ship) -> float:
 
 func ship_vision_of(ship: Ship) -> float:
 	return ship_vision * skill_factor(ship.owner_id, &"ship_vision")
-
-
-func long_shot_max_range_of(ship: Ship) -> float:
-	return long_shot_max_range * factor_of(ship, &"long_shot_range")
 
 
 func boarding_time_of(ship: Ship) -> float:
@@ -1176,6 +1254,11 @@ func holds_of(ship: Ship) -> int:
 		stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
 		+ ship.upgrades.count(WhalerUpgrade.HOLD) * upgrade_hold
 	)
+
+
+## Cargaisons de cette ressource dans une place de cale.
+func units_per_hold(goods: int) -> int:
+	return bulk_per_hold if goods in Goods.BULK else 1
 
 
 func whale_level(escapes: int) -> int:
@@ -1285,14 +1368,6 @@ func refining_time_at(player_id: int, level: int) -> float:
 
 func commission_delay_of(player_id: int) -> float:
 	return commission_delay * skill_factor(player_id, &"commission_delay")
-
-
-## Dégâts d'une bordée de ce navire sur une cible à cette distance.
-func wide_shot_damage_of(ship: Ship, distance: float) -> float:
-	var damage: float = wide_shot_damage * factor_of(ship, &"shot_damage")
-	if distance <= point_blank_range:
-		damage *= skill_factor(ship.owner_id, &"point_blank_damage")
-	return damage
 
 
 ## Cargaisons qu'un contrebandier achète à ce joueur, et temps entre deux passages.

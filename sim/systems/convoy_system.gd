@@ -88,7 +88,7 @@ func _watch(state: Match, ship: Ship) -> void:
 	var target_id: int = maxi(ship.attack_target_id, ship.boarding_target_id)
 	var target: Ship = state.ships.get(target_id)
 	if target != null and target.convoy_id != 0 and (
-		ship.position.distance_to(target.position) <= state.balance.wide_shot_range
+		ship.position.distance_to(target.position) <= state.balance.gun_reach_of(ship)
 	):
 		provoke(state, target, ship.owner_id)
 

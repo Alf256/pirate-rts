@@ -46,7 +46,7 @@ func _flense(state: Match, ship: Ship, delta: float) -> void:
 	)
 	while flensing.goods_count - flensing.goods.size() < due:
 		var goods: int = flensing.goods.pop_front()
-		if ship.has_room(state.balance):
+		if ship.room_for(state.balance, goods) > 0:
 			ship.hold.append(goods)
 			flensing.taken.append(goods)
 		else:

@@ -71,7 +71,6 @@ func _leave(state: Match, ship: Ship) -> void:
 	), [ship.owner_id])
 	ship.hold.assign(ship.hold.filter(func(goods: int) -> bool: return goods not in Goods.EXPORTED))
 	ship.cancel_orders()
-	ship.stop_charging()
 	ship.route.clear()
 	var voyage := Voyage.new()
 	voyage.ship = ship
