@@ -5,7 +5,7 @@ from pathlib import Path
 
 import free_people as people
 from free_people import (
-    HANDS_PART, HEAD, JACKET, SHOES, TROUSERS, WEBBING, build, dyed, is_blue, striped, warm, with_scarf,
+    HANDS_PART, HEAD, JACKET, SHOES, TROUSERS, build, dyed, is_blue, warm, with_scarf,
 )
 
 SIDE = 512
@@ -16,6 +16,7 @@ RED = (0.62, 0.12, 0.10)
 SAFFRON = (0.74, 0.50, 0.16)
 LINEN = (0.84, 0.79, 0.68)
 BUFF = (0.80, 0.68, 0.44)
+HIDE = (0.34, 0.22, 0.13)
 BLACK_LEATHER = (0.16, 0.14, 0.13)
 
 
@@ -78,33 +79,32 @@ def buccaneer(d):
     d.buccaneer()
 
 
-def freebooter(d, stripes=(0.55, 0.12, 0.11), breeches=(0.30, 0.25, 0.20), cap=(0.55, 0.10, 0.10), is_bearded=False):
-    """Tricot à rayures, bandoulières de cuir et bonnet."""
-    striped(d.wear(JACKET), LINEN, stripes)
-    d.wear(TROUSERS, change=dyed(breeches, 1.2))
+def shirtsleeves(d, shirt, waistcoat, breeches, stockings, scarf, sash, is_bearded=False):
+    """En manches de chemise : gilet, culotte, ceinture d'étoffe et foulard noué sur la tête."""
+    d.long_coat(LINEN, LINEN, waistcoat, breeches, cravat=shirt, without=('coat', 'cravat', 'tabs'))
+    d.under_shirt(shirt)
+    d.stockings(stockings)
     d.wear(SHOES)
-    d.wear(WEBBING, change=dyed((0.34, 0.22, 0.13), 0.8))
-    face(d, cap, is_bearded)
-    d.cap(cap, 1.18, 0.915)
+    d.sash(sash)
+    face(d, LINEN, is_bearded)
+    d.headscarf(scarf)
+
+
+def freebooter(d, belts=1, **outfit):
+    """Un ou deux baudriers de cuir par-dessus la chemise."""
+    shirtsleeves(d, **outfit)
+    for side in (1, -1)[:belts]:
+        d.baldric(HIDE, side)
 
 
 def servant(d, is_bearded=False):
-    """Servant d'une pièce : gilet bleu sur la chemise, bonnet rouge."""
-    d.wear(JACKET, change=dyed(LINEN, 0.5))
-    d.wear(TROUSERS, change=dyed(LINEN, 1.2))
-    d.wear(SHOES)
-    face(d, RED, is_bearded)
-    d.tunic(ROYAL)
-    d.cap(RED, 1.18, 0.915)
+    """Servant d'une pièce : gilet bleu sur la chemise, foulard rouge."""
+    shirtsleeves(d, LINEN, ROYAL, LINEN, LINEN, RED, RED, is_bearded)
 
 
-def bomber(d, coat=(0.22, 0.18, 0.17), cap=(0.13, 0.12, 0.12)):
-    """Artificier : veste sombre, barbe, et un baril de poudre sur le dos."""
-    d.wear(JACKET, change=dyed(coat, 0.8))
-    d.wear(TROUSERS, change=dyed((0.36, 0.33, 0.24), 1.2))
-    d.wear(SHOES)
-    face(d, RED, True)
-    d.cap(cap, 1.18, 0.915)
+def bomber(d, waistcoat=(0.22, 0.18, 0.17), scarf=(0.13, 0.12, 0.12)):
+    """Artificier : gilet sombre, barbe, et un baril de poudre sur le dos."""
+    shirtsleeves(d, (0.62, 0.55, 0.42), waistcoat, (0.36, 0.33, 0.24), (0.45, 0.38, 0.28), scarf, HIDE, True)
     d.straps(-0.185)
 
 
@@ -140,9 +140,17 @@ TROOPS = {
     ]),
     'soldiers_pirate': ('soldiers', [
         (buccaneer, 'buccaneer', placed(BAND, 0, 5)),
-        (partial(officer, coat=(0.11, 0.11, 0.12), is_bearded=True, boots=(0.13, 0.11, 0.10), hat=PIRATE_HAT, white=(0.78, 0.70, 0.55)), 'buccaneer', placed(BAND, 1)),
-        (freebooter, 'buccaneer', placed(BAND, 2, 4)),
-        (partial(freebooter, stripes=(0.14, 0.13, 0.13), breeches=(0.36, 0.33, 0.24), cap=(0.13, 0.12, 0.12), is_bearded=True), 'buccaneer', placed(BAND, 3)),
+        (partial(
+            guardsman, coat=(0.11, 0.11, 0.12), facing=(0.45, 0.08, 0.08), waistcoat=(0.45, 0.08, 0.08), breeches=(0.36, 0.33, 0.24),
+            belt=HIDE, is_bearded=True, hat=PIRATE_HAT,
+        ), 'buccaneer', placed(BAND, 1)),
+        (partial(
+            freebooter, shirt=LINEN, waistcoat=(0.42, 0.27, 0.15), breeches=(0.30, 0.25, 0.20), stockings=(0.72, 0.66, 0.54), scarf=RED, sash=RED,
+        ), 'buccaneer', placed(BAND, 2, 4)),
+        (partial(
+            freebooter, belts=2, shirt=(0.70, 0.62, 0.46), waistcoat=(0.20, 0.26, 0.24), breeches=(0.36, 0.33, 0.24), stockings=(0.45, 0.38, 0.28),
+            scarf=(0.16, 0.15, 0.16), sash=(0.72, 0.50, 0.16), is_bearded=True,
+        ), 'buccaneer', placed(BAND, 3)),
     ]),
     'soldiers_english': ('soldiers', [
         (partial(officer, coat=RED, hat=GILT), 'musketeer', placed(RANKS, 1)),
@@ -150,7 +158,7 @@ TROOPS = {
         (partial(guardsman, coat=RED, facing=BUFF, waistcoat=BUFF, is_bearded=True), 'musketeer', placed(RANKS, 3, 5)),
     ]),
     'gunners': ('gunners', [
-        (partial(officer, coat=ROYAL, scarf=RED, has_epaulettes=False, hat=GILT), 'chief', placed(CREW, 0)),
+        (partial(guardsman, coat=ROYAL, facing=RED, waistcoat=RED, hat=GILT), 'chief', placed(CREW, 0)),
         (servant, 'servant', placed(CREW, 1, 3)),
         (partial(servant, is_bearded=True), 'servant', placed(CREW, 2)),
     ]),
@@ -161,7 +169,7 @@ TROOPS = {
     'bombers': ('bombers', [
         (brute, 'brute', placed(GANG, 0, 3)),
         (bomber, 'bomber', placed(GANG, 1)),
-        (partial(bomber, coat=(0.42, 0.12, 0.11), cap=RED), 'bomber', placed(GANG, 2)),
+        (partial(bomber, waistcoat=(0.42, 0.12, 0.11), scarf=RED), 'bomber', placed(GANG, 2)),
     ]),
 }
 
