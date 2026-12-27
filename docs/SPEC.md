@@ -214,6 +214,7 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - Ils ne sont pas marchands : ni voyage en Europe, ni comptoir, ni cargaison de départ. L'or, les épices et ce qui se fabrique se volent. Leurs prix n'en demandent donc pas.
 - Un Fort ou une Tour pris gardent leurs canons.
 - Pas encore de soldats, de spécialité ni de quête.
+- Leur entrepôt est un grenier sur pilotis, posé à terre près des huttes : il ne prolonge pas le quai.
 - En attendant leurs modèles, leurs navires, leurs autres bâtiments, leurs routes et leurs gens ont l'allure de ceux des pirates (`FactionLook`).
 
 ### Menu d'un port

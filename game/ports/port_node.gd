@@ -17,6 +17,8 @@ const RIGHT_EDGE: String = "edge_right"
 const RESERVE: String = "Reserve"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
+## Chantier du grenier d'un village : celui de l'entrepôt suit le quai d'un port.
+const VILLAGE_SITE: int = Building.DISTILLERY
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
@@ -104,6 +106,10 @@ func set_faction(faction: int) -> void:
 	NightLamp.hang(model)
 
 
+func _own_faction() -> int:
+	return Faction.ISLANDER if _is_village else _faction
+
+
 func show_traveller(is_waiting: bool) -> void:
 	if is_waiting and _traveller == null:
 		_traveller = Traveller.new(_faction)
@@ -123,16 +129,18 @@ func building_places() -> PackedVector2Array:
 
 ## `place` : point de la carte. `wing` : l'aile du port que ce bâtiment devient, ou null.
 func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = null) -> void:
+	if _is_village:
+		# Son grenier se pose à terre, à la place de l'aile.
+		wing = null
 	var model: Node3D = FactionModels.create(
 		FactionModels.sawmill_at(_faction, place) if building == Building.SAWMILL
-		else FactionModels.building_scene(building, _faction)
+		else FactionModels.building_scene(building, _own_faction())
 	)
 	_add_to_town(model, place, yaw, wing)
 	PortCannon.mount(model, _faction)
 	if wing != null:
 		_wings[building] = wing
-		if not _is_village:
-			(_body.find_child(RIGHT_EDGE if wing.side > 0 else LEFT_EDGE, true, false) as Node3D).hide()
+		(_body.find_child(RIGHT_EDGE if wing.side > 0 else LEFT_EDGE, true, false) as Node3D).hide()
 	# Un bâtiment unique ou une taverne pris gardent leurs gens, comme leur allure.
 	var people: int = Building.style_of(building, _faction)
 	_lives.append(TownLife.animate(model, people, ModelScale.BUILDING))
@@ -278,7 +286,7 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
-	if _is_village and building == Building.NONE:
+	if _is_village and (building == Building.NONE or FactionModels.VILLAGE.has(building)):
 		return
 	for reached: int in range(from + 1, to + 1):
 		var detail: Node3D = FactionModels.create(
@@ -314,9 +322,12 @@ func face(direction: Vector2, ground: Callable) -> void:
 func add_worksite(
 	site_id: int, building: int, place: Vector2, yaw: float, wing: PortWing = null
 ) -> void:
-	_sites[site_id] = FactionModels.create(
-		FactionModels.building_site_scene(building, _faction)
-	)
+	var is_plain: bool = _is_village and building == Building.WAREHOUSE
+	if _is_village:
+		wing = null
+	_sites[site_id] = FactionModels.create(FactionModels.building_site_scene(
+		VILLAGE_SITE if is_plain else building, _faction
+	))
 	_site_buildings[site_id] = building
 	_add_to_town(_sites[site_id], place, yaw, wing)
 

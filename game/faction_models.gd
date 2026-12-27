@@ -442,6 +442,10 @@ const HARNESS: Dictionary[String, Shader] = {
 const PAINT: StringName = &"paint"
 ## El pueblo, le port des Indigènes : un modèle d'un seul tenant, sans mur ni aile.
 const PUEBLO: PackedScene = preload("res://assets/models/islander_pueblo.glb")
+## Leurs bâtiments déjà dessinés. Les autres ont l'allure que donne `FactionLook`.
+const VILLAGE: Dictionary[int, PackedScene] = {
+	Building.WAREHOUSE: preload("res://assets/models/islander_storehouse.glb"),
+}
 ## Matières des modèles indigènes, peints sommet par sommet et entourés d'encre.
 const TOON: Dictionary[String, Material] = {
 	"toon": preload("res://assets/models/toon.tres"),
@@ -454,6 +458,8 @@ static func port_scene(faction: int) -> PackedScene:
 
 
 static func building_scene(building: int, faction: int) -> PackedScene:
+	if faction == Faction.ISLANDER and VILLAGE.has(building):
+		return VILLAGE[building]
 	return BUILDINGS[building][FactionLook.of(Building.style_of(building, faction))]
 
 

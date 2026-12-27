@@ -79,6 +79,10 @@ const SPECIALISTS: Dictionary[int, Texture2D] = {
 	SoldiersWeapon.PIKE: preload("res://assets/hud/portraits/pikemen.jpg"),
 	SoldiersWeapon.POWDER_BARREL: preload("res://assets/hud/portraits/bombers.jpg"),
 }
+## Bâtiments indigènes, comme dans `FactionModels.VILLAGE`.
+const VILLAGE: Dictionary[int, Texture2D] = {
+	Building.WAREHOUSE: preload("res://assets/hud/actions/warehouse_islander.png"),
+}
 const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WAREHOUSE: {
 		Faction.ENGLISH: preload("res://assets/hud/actions/warehouse_english.png"),
@@ -213,6 +217,8 @@ static func ship(type: int, faction: int, ship_class: int = ShipClass.NONE) -> T
 
 
 static func building(kind: int, faction: int) -> Texture2D:
+	if faction == Faction.ISLANDER and VILLAGE.has(kind):
+		return VILLAGE[kind]
 	return BUILDINGS[kind][FactionLook.of(Building.style_of(kind, faction))]
 
 

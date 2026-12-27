@@ -46,6 +46,15 @@ func test_a_village_grows_and_extends_without_a_pirate_tower() -> void:
 	assert_object(_village().building_model(Building.WAREHOUSE)).is_not_null()
 
 
+func test_a_village_builds_its_storehouse_without_a_quay() -> void:
+	TestMaps.start_works(
+		_state, _state.ports_of(1)[0], Worksite.Kind.BUILDING,
+		PortExtension.place_of(_state.map, PORT, Building.WAREHOUSE), Building.WAREHOUSE
+	)
+	_show()
+	assert_array(_village().find_children("Floor", "", true, false)).is_empty()
+
+
 func test_a_village_and_a_fort_can_change_hands() -> void:
 	var village: Port = _state.ports_of(1)[0]
 	var fort: Port = _state.ports_of(2)[0]
