@@ -1,8 +1,6 @@
 class_name Ship
 extends RefCounted
 
-const NOT_CHARGING: float = -1.0
-
 var id: int
 var owner_id: int
 ## Visible par tous ceux qui voient le navire.
@@ -50,8 +48,8 @@ var attack_target_id: int = 0
 ## Port où charger une cargaison, ou 0, et ressource à y prendre.
 var loading_port_id: int = 0
 var loading_goods: int = Goods.NONE
-## Port où décharger son huile de baleine, ou 0. Connu de l'hôte seul.
-var unloading_port_id: int = 0
+## Port où il va échanger, ou se tient à quai, ou 0. Connu du propriétaire seul.
+var exchange_port_id: int = 0
 ## Baleine à chasser, ou 0.
 var hunt_target_id: int = 0
 ## Baleinières chavirées : secondes avant de les repêcher, puis celles qu'il reste à réparer
@@ -124,19 +122,13 @@ var founding_site_id: int = 0
 var is_landing: bool = false
 var landing_beach: Vector2
 var landing_target: Vector2
-## Recharge restante du tir large de chaque flanc, puis du tir long, en secondes.
-## Connues du propriétaire seul, comme la charge.
+## Recharge restante des canons de chaque flanc, en secondes. Connue du propriétaire seul.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
-var long_reload: float = 0.0
-## Durée de la charge du tir long, ou `NOT_CHARGING`.
-var long_charge: float = NOT_CHARGING
 ## Temps restant de la capacité, puis avant de pouvoir la reprendre. Tous voient
 ## qu'elle est active ; le reste n'est connu que du propriétaire.
 var ability_left: float = 0.0
 var ability_reload: float = 0.0
-## Heure du dernier ordre reçu. Connue de l'hôte seul.
-var last_order_time: float = -INF
 
 
 func forward() -> Vector2:
@@ -153,15 +145,6 @@ func update_level(balance: Balance) -> void:
 	level = Balance.level_for(experience, balance.level_experience_of(self))
 
 
-func is_charging() -> bool:
-	return long_charge >= 0.0
-
-
-## À part de `cancel_orders` : changer de cap ne fait pas perdre la charge.
-func stop_charging() -> void:
-	long_charge = NOT_CHARGING
-
-
 ## Ni cible, ni tireur : un secours protégé, un radeau ou un navire sur sa cale.
 func is_out_of_combat() -> bool:
 	return is_protected or is_raft or launching != null
@@ -172,7 +155,24 @@ func is_ability_active() -> bool:
 
 
 func has_room(balance: Balance) -> bool:
-	return hold.size() < balance.holds_of(self)
+	return used_holds(balance) < balance.holds_of(self)
+
+
+## Places de cale occupées : une place ne mélange pas deux ressources.
+func used_holds(balance: Balance) -> int:
+	var used: int = 0
+	for goods: int in Goods.ALL:
+		used += ceili(float(hold.count(goods)) / balance.units_per_hold(goods))
+	return used
+
+
+## Cargaisons de cette ressource qui tiennent encore à bord.
+func room_for(balance: Balance, goods: int) -> int:
+	var free: int = balance.holds_of(self) - used_holds(balance)
+	if free < 0:
+		return 0
+	var per_hold: int = balance.units_per_hold(goods)
+	return free * per_hold + posmod(-hold.count(goods), per_hold)
 
 
 ## Baleinières prêtes à partir.
@@ -209,7 +209,7 @@ func cancel_orders() -> void:
 	recall_boats()
 	loading_port_id = 0
 	loading_goods = Goods.NONE
-	unloading_port_id = 0
+	exchange_port_id = 0
 	hunt_target_id = 0
 	founding_site_id = 0
 	is_repair_ordered = false
@@ -280,8 +280,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["broken_boats"] = broken_boats
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
-		data["long_reload"] = long_reload
-		data["long_charge"] = long_charge
 		data["ability_reload"] = ability_reload
 	if for_owner and has_destination:
 		data["destination"] = destination
@@ -294,6 +292,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 	if for_owner and loading_port_id != 0:
 		data["loading_port_id"] = loading_port_id
 		data["loading_goods"] = loading_goods
+	if for_owner and exchange_port_id != 0:
+		data["exchange_port_id"] = exchange_port_id
 	if for_owner and founding_site_id != 0:
 		data["founding_site_id"] = founding_site_id
 	return data
@@ -332,8 +332,6 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.broken_boats = data.get("broken_boats", 0)
 	ship.larboard_reload = data.get("larboard_reload", 0.0)
 	ship.starboard_reload = data.get("starboard_reload", 0.0)
-	ship.long_reload = data.get("long_reload", 0.0)
-	ship.long_charge = data.get("long_charge", NOT_CHARGING)
 	ship.has_explorer = data["has_explorer"]
 	ship.boarding_progress = data["boarding_progress"]
 	ship.is_repairing = data["is_repairing"]
@@ -355,5 +353,6 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.hunt_target_id = data.get("hunt_target_id", 0)
 	ship.loading_port_id = data.get("loading_port_id", 0)
 	ship.loading_goods = data.get("loading_goods", Goods.NONE)
+	ship.exchange_port_id = data.get("exchange_port_id", 0)
 	ship.founding_site_id = data.get("founding_site_id", 0)
 	return ship

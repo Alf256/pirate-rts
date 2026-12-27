@@ -79,17 +79,11 @@ func show_view(view: PlayerView) -> void:
 
 
 func show_event(event: MatchEvent) -> void:
-	var direction: Vector2
-	match event.type:
-		WideShotSystem.FIRED:
-			direction = event.data["flank"]
-		LongShotSystem.FIRED:
-			direction = event.data["direction"]
-		_:
-			return
+	if event.type != BroadsideSystem.FIRED:
+		return
 	var node: ShipNode = node_for(event.data["ship_id"] as int)
 	if node != null:
-		node.show_broadside(direction)
+		node.show_broadside(event.data["flank"] as Vector2)
 
 
 func node_for(ship_id: int) -> ShipNode:

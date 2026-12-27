@@ -18,7 +18,7 @@ const ICONS: Dictionary[int, Texture2D] = {
 ## Ce que change chaque valeur, selon qu'elle augmente ou diminue.
 const EFFECTS: Dictionary[StringName, String] = {
 	&"speed": "vitesse", &"boarding_time": "temps d'abordage",
-	&"long_shot_range": "portée du tir long", &"wide_shot_reload": "attente du tir large",
+	&"gun_reach": "portée des canons", &"gun_reload": "recharge des canons",
 	&"hull": "coque", &"turn_rate": "vitesse de virage",
 }
 

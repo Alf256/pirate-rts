@@ -85,14 +85,10 @@ func test_the_ship_takes_the_goods_it_was_sent_for() -> void:
 	assert_int(_stock(FRENCH_ID, Goods.GOLD)).is_equal(_balance.starting_stockpile + 1)
 
 
-func test_goods_for_the_port_and_missing_goods_are_refused_with_a_reason() -> void:
+func test_missing_goods_are_refused_with_a_reason() -> void:
 	_start([Goods.WOOD, Goods.GOLD])
 	_simulation.advance(_balance.harvest_time)
 	var port_id: int = _port_of(FRENCH_ID).id
-	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_greater_equal(1)
-	for goods: int in [Goods.WOOD, Goods.STONE, Goods.FOOD, Goods.CLOTH, Goods.GUNPOWDER]:
-		_simulation._state.ports[port_id].add_goods(goods)
-		assert_str(_submit_load(FRENCH_ID, port_id, goods)).contains("ne s'exporte pas")
 	assert_str(_submit_load(FRENCH_ID, port_id, Goods.RUM)).is_not_empty()
 	assert_str(_submit_load(FRENCH_ID, port_id, Goods.NONE)).is_not_empty()
 	assert_str(_submit_load(FRENCH_ID, port_id, 99)).is_not_empty()
@@ -123,7 +119,7 @@ func test_a_new_order_cancels_loading() -> void:
 	assert_bool(_ship_of(FRENCH_ID).has_cargo).is_false()
 
 
-func test_only_a_merchant_can_load_and_only_at_its_own_port() -> void:
+func test_a_ship_loads_only_at_its_own_port() -> void:
 	var french_port: int = _port_of(FRENCH_ID).id
 	var pirate_port: int = _port_of(PIRATE_ID).id
 	assert_str(_submit_load(PIRATE_ID, french_port)).is_not_empty()

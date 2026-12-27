@@ -11,9 +11,9 @@ const BUTTON_WIDTH: float = 86.0
 ## Un nom entier déborderait du bouton.
 const SHORT_NAMES: Dictionary[int, String] = {ShipClass.SHIP_OF_THE_LINE: "Vaisseau"}
 const ROLES: Dictionary[int, String] = {
-	ShipClass.FRIGATE: "Rapide, vire bien et tire loin : elle chasse et choisit ses combats",
+	ShipClass.FRIGATE: "Rapide, vire bien et recharge vite : elle chasse et choisit ses combats",
 	ShipClass.GALLEON: "Solide et lent, pour le commerce",
-	ShipClass.SHIP_OF_THE_LINE: "La plus grosse coque et les plus gros tirs, mais très lent",
+	ShipClass.SHIP_OF_THE_LINE: "La plus grosse coque et le plus de canons, mais très lent",
 	ShipClass.WHALER: "Le seul qui chasse la baleine. Peu armé",
 }
 
@@ -38,14 +38,13 @@ func show_ship(ship: Ship, view: PlayerView) -> void:
 			)
 
 
-## « Coque 180, vitesse 13, 2 cargaisons, tirs normaux »
+## « Coque 180, vitesse 13, 2 cargaisons, 15 canons »
 static func describe(balance: Balance, ship_class: int) -> String:
 	var stats: ShipStats = balance.class_stats[ship_class]
-	return "Coque %d, vitesse %d, %d cargaison%s, tirs %s" % [
+	return "Coque %d, vitesse %d, %d cargaison%s, %d canons" % [
 		roundi(balance.max_hull * stats.hull), roundi(balance.ship_speed * stats.speed), stats.holds,
 		"s" if stats.holds > 1 else "",
-		"normaux" if is_equal_approx(stats.shot_damage, 1.0)
-		else "%+d %%" % roundi((stats.shot_damage - 1.0) * 100.0),
+		stats.guns,
 	]
 
 

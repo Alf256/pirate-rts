@@ -35,7 +35,6 @@ static func become_raft(state: Match, ship: Ship) -> void:
 	ship.boarding_progress = 0.0
 	ship.ability_left = 0.0
 	ship.cancel_orders()
-	ship.stop_charging()
 	state.emit_event(MatchEvent.create(LOST, {
 		"has_wreck": state.wrecks.has(ship.owner_id),
 	}), [ship.owner_id])

@@ -23,3 +23,19 @@ static func free_wood() -> Balance:
 static func endless_day(balance: Balance = Balance.new()) -> Balance:
 	balance.day_duration = INF
 	return balance
+
+
+## Chaque boulet touche, avec les mêmes dégâts à toute distance : le tirage au sort est testé
+## dans broadside_test.
+static func sure_shots(balance: Balance) -> Balance:
+	balance.hit_chance_base = 1.0
+	balance.hit_bad_distance = 1.0
+	for gun: GunStats in balance.gun_stats.values():
+		gun.near_damage = 1.0
+		gun.far_damage = 1.0
+	return balance
+
+
+## Dégâts d'une bordée de ce navire si chaque boulet touche.
+static func volley(balance: Balance, ship: Ship = Ship.new()) -> float:
+	return balance.broadside_of(ship)[GunType.SHORT] * balance.shot_damage

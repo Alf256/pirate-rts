@@ -32,7 +32,7 @@ static func create_all() -> Array[GameSystem]:
 		LoadingSystem.new(),
 		WhalingSystem.new(),
 		FlensingSystem.new(),
-		OilUnloadingSystem.new(),
+		ExchangeSystem.new(),
 		# Après l'huile déchargée : elle peut servir aussitôt.
 		LightSystem.new(),
 		TradingPostSystem.new(),
@@ -51,8 +51,7 @@ static func create_all() -> Array[GameSystem]:
 		RepairSystem.new(),
 		FlagshipSystem.new(),
 		WreckSystem.new(),
-		WideShotSystem.new(),
-		LongShotSystem.new(),
+		BroadsideSystem.new(),
 		PortCannonSystem.new(),
 		WeaponSystem.new(),
 		LandCombatSystem.new(),
