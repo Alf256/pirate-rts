@@ -13,7 +13,7 @@ export const SCANS = [
 /** Rochers et plantes, sous la même licence. */
 export const WILDS = [
   'coast_rocks_05', 'rock_moss_set_01', 'dead_tree_trunk_02', 'fern_02',
-  'anthurium_botany_01', 'calathea_orbifolia_01', 'pachira_aquatica_01', 'island_tree_02',
+  'anthurium_botany_01', 'calathea_orbifolia_01', 'pachira_aquatica_01', 'island_tree_02', 'nettle_plant',
 ];
 /** Boussole de l'écran d'accueil. */
 const COMPASS = 'seadogs_compass';

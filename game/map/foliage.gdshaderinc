@@ -44,7 +44,7 @@ void vertex() {
 	float grown = mix(1.0, mix(COLOR.g, 1.0, ripe), smoothstep(0.0, 0.008, age));
 	VERTEX.y = mix(MODEL_MATRIX[3].y, VERTEX.y, grown);
 	// Une jeune pousse est verte, un plant mûr tire sur l'or.
-	tint = mix(vec3(0.82, 1.18, 0.72), vec3(1.22, 1.04, 0.74), ripe);
+	tint = mix(vec3(0.82, 1.18, 0.72), vec3(1.14, 1.02, 0.76), ripe);
 #endif
 	// Le haut d'un arbre prend le soleil, son pied reste dans l'ombre : chacun se détache
 	// de son voisin.
