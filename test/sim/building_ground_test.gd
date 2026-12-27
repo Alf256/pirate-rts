@@ -32,14 +32,29 @@ func test_every_port_has_room_for_all_its_buildings_once_the_trees_are_cut() -> 
 				taken.append(place as Vector2)
 
 
-func test_every_port_has_room_for_a_lighthouse_by_the_sea() -> void:
+func test_every_port_has_room_for_a_lighthouse_and_a_fishing_hut_by_the_sea() -> void:
 	for port: Vector2 in _map.all_ports():
 		var felled: Dictionary[int, bool] = {}
-		for tree: int in _map.forest().near(port, _balance.lighthouse_reach + 10.0):
+		for tree: int in _map.forest().near(port, _balance.coastal_reach + 10.0):
 			felled[tree] = true
-		assert_object(TestMaps.free_place(
-			_balance, _map, felled, port, [], Building.LIGHTHOUSE
-		)).override_failure_message("Pas de place pour un phare au port %s" % port).is_not_null()
+		for building: int in [Building.LIGHTHOUSE, Building.FISHING_HUT]:
+			assert_object(TestMaps.free_place(
+				_balance, _map, felled, port, [], building
+			)).override_failure_message(
+				"Pas de place pour %s au port %s" % [Building.NAMES[building], port]
+			).is_not_null()
+
+
+## Le ponton d'une cabane de pêcheur finit au-dessus de l'eau.
+func test_a_fishing_hut_stands_right_at_the_shore() -> void:
+	var place: Vector2 = TestMaps.free_place(
+		_balance, _map, _everything, _port, [], Building.FISHING_HUT
+	)
+	var ahead := Vector2.from_angle(Doorway.heading_of(_map, Building.FISHING_HUT, place))
+	assert_float(_map.height_at(place + ahead * _balance.fishing_shore_range)).is_less(0.0)
+	assert_str(_refusal(_everything, Building.FISHING_HUT, place - ahead * 6.0)).contains(
+		"Une cabane de pêcheur se bâtit au bord de l'eau"
+	)
 
 
 func test_standing_trees_do_not_stop_a_building() -> void:

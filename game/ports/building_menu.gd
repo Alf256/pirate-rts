@@ -41,7 +41,7 @@ var _map: SeaMap
 var _ground: Callable
 var _view: PlayerView
 var _port_id: int = 0
-## Ressource de l'exploitation ouverte, ou NONE pour un bâtiment, et place de l'ouvrage.
+## Ressource du gisement ouvert, ou NONE pour un bâtiment, et place de l'ouvrage.
 var _goods: int = Goods.NONE
 var _place: Vector2
 
@@ -161,7 +161,6 @@ func _building_target(port: Port, building: int, place: Vector2) -> Target:
 	var target := Target.new()
 	target.port_id = port.id
 	target.place = place
-	target.goods = Goods.WOOD if building == Building.SAWMILL else Goods.NONE
 	target.spots[place] = HOUSE_RADIUS
 	if building in PortWing.PIECES:
 		for spot: Vector2 in PortExtension.wing_at(_map, building, place).spine():
@@ -203,9 +202,10 @@ func _is_standing() -> bool:
 	)
 
 
-## Champ, carrière, mine, plantation ou trappeurs. Une scierie est un bâtiment.
+## Champ, carrière, mine, plantation ou trappeurs. Une scierie ou une cabane
+## de pêcheur est un bâtiment.
 func _is_farm() -> bool:
-	return _goods != Goods.NONE and _goods != Goods.WOOD
+	return _goods != Goods.NONE
 
 
 func _is_built(port: Port) -> bool:
@@ -232,10 +232,12 @@ func _refresh() -> void:
 	_show_works(port, site)
 	if not _is_built(port):
 		_show_site(port, site)
-	elif _goods == Goods.NONE:
-		_show_building(port, port.building_at(_place))
+	elif _is_farm():
+		_show_farm(port, -1)
+	elif Building.is_exploitation(port.buildings[port.building_at(_place)]):
+		_show_farm(port, port.building_at(_place))
 	else:
-		_show_farm(port, port.building_at(_place) if _goods == Goods.WOOD else -1)
+		_show_building(port, port.building_at(_place))
 
 
 func _show_tower(port: Port, site: Worksite) -> void:
@@ -268,18 +270,18 @@ func _show_works(port: Port, site: Worksite) -> void:
 
 ## Rien n'est encore debout : l'effet qu'il aura, et ses travaux.
 func _show_site(port: Port, site: Worksite) -> void:
-	var is_exploitation: bool = _goods != Goods.NONE
+	var goods: int = _goods if _is_farm() else Building.HARVESTS.get(site.building, Goods.NONE)
 	_title.text = (
-		ExploitationActions.title(_goods) if is_exploitation else Building.NAMES[site.building]
+		Deposit.EXPLOITATIONS[goods] if _is_farm() else Building.NAMES[site.building]
 	)
 	_level.text = "En chantier"
 	_effect.text = (
-		ExploitationActions.cadence(_view.balance(), port, _goods, 1) if is_exploitation
+		ExploitationActions.cadence(_view.balance(), port, goods, 1) if goods != Goods.NONE
 		else BuildingActions.describe_level(_view, site.building, 1)
 	)
 	var action := BarAction.create(
 		WORKS, "Chantier",
-		ExploitationActions.portrait(_view, port, _goods) if is_exploitation
+		Portraits.EXPLOITATIONS[goods] if _is_farm()
 			else Portraits.building(site.building, _view.players[port.owner_id].faction),
 		"Il s'améliorera une fois bâti", null
 	)
@@ -304,12 +306,16 @@ func _show_building(port: Port, index: int) -> void:
 	_actions.show_actions(actions)
 
 
-## `index` : rang de la scierie, ou -1 pour une autre exploitation.
+## `index` : rang de la scierie ou de la cabane de pêcheur, ou -1 pour un gisement.
 func _show_farm(port: Port, index: int) -> void:
 	var level: int = port.opened_level(_goods) if index < 0 else port.building_levels[index]
-	_title.text = ExploitationActions.title(_goods)
-	_level.text = "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
-	_effect.text = ExploitationActions.cadence(_view.balance(), port, _goods, level)
+	var building: int = Building.NONE if index < 0 else port.buildings[index]
+	var goods: int = _goods if index < 0 else Building.HARVESTS[building]
+	_title.text = Deposit.EXPLOITATIONS[goods] if index < 0 else Building.NAMES[building]
+	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL] if (
+		building == Building.FISHING_HUT
+	) else "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
+	_effect.text = ExploitationActions.cadence(_view.balance(), port, goods, level)
 	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
 	if wait > 0.0:
 		_effect.text = "Arrêt de nuit, reprise dans %s" % Countdown.text(wait)
@@ -317,7 +323,7 @@ func _show_farm(port: Port, index: int) -> void:
 	if index < 0:
 		actions.append(ExploitationActions.upgrade(_view, port, _goods))
 	else:
-		actions.append(ExploitationActions.upgrade_sawmill(_view, port, index))
+		actions.append(ExploitationActions.upgrade_building(_view, port, index))
 		if port.damage_of(index) > 0.0:
 			actions.append(BuildingActions.repair(_view, port, index))
 	_actions.show_actions(actions)

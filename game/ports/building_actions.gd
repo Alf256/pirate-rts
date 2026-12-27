@@ -43,6 +43,7 @@ const REPAIRS: Dictionary[int, StringName] = {
 	Building.LIGHTHOUSE: &"repair_lighthouse",
 	Building.SMUGGLERS_POST: &"repair_smugglers_post",
 	Building.SAWMILL: &"repair_sawmill",
+	Building.FISHING_HUT: &"repair_fishing_hut",
 }
 ## Noms trop longs pour un bouton : son infobulle les donne en entier.
 const SHORT_NAMES: Dictionary[int, String] = {
@@ -52,6 +53,7 @@ const SHORT_NAMES: Dictionary[int, String] = {
 	Building.ROYAL_ARSENAL: "Arsenal",
 	Building.MINT: "Monnaies",
 	Building.WRECKERS_LIGHT: "Phare",
+	Building.FISHING_HUT: "Pêcheur",
 }
 
 

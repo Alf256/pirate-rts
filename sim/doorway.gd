@@ -48,9 +48,9 @@ static func of_site(
 	if wing != null:
 		return wing.doors()
 	var front: float = heading_of(map, building, place, turn)
-	# Le Fort s'ouvre vers les terres : son autre porte donne dans le port.
+	# Un Fort et une cabane de pêcheur s'ouvrent vers les terres.
 	return _around(
-		place, front + PI if building == Building.FORT else front, wall_of(building, balance)
+		place, front + PI if building in [Building.FORT, Building.FISHING_HUT] else front, wall_of(building, balance)
 	)
 
 
@@ -102,13 +102,16 @@ static func wall_of(building: int, balance: Balance) -> float:
 
 
 ## Direction de la façade d'un bâtiment : le joueur, puis les crans choisis. Une aile du
-## port et le Fort regardent la mer.
+## port, le Fort et une cabane de pêcheur regardent la mer.
 static func heading_of(map: SeaMap, building: int, place: Vector2, turn: int = 0) -> float:
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:
 		return wing.heading().angle()
 	if building == Building.FORT:
 		return map.port_plan_near(place).shore.sea().angle()
+	if building == Building.FISHING_HUT:
+		var sea: Vector2 = map.seaward(place)
+		return FRONT if sea.is_zero_approx() else sea.angle()
 	return FRONT - turn * Building.TURN_ANGLE
 
 
