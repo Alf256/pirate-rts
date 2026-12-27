@@ -320,23 +320,26 @@ func _open_deposits() -> void:
 ## là où elle a le plus d'arbres : ceux tout près d'elle ne repoussent pas.
 func _build_sawmill(view: PlayerView, port: Port) -> bool:
 	var taken: PackedVector2Array = BuildingGround.taken_by(_map, port, view.worksites_of(port.id))
-	var best: Variant = null
-	var most: int = 0
+	var trees: Dictionary[Vector2, int] = {}
 	for place: Vector2 in TestMaps.places_around(
 		port.position, _balance.building_reach(Building.SAWMILL)
 	):
-		var trees: int = Sawmill.trees_around(
-			_balance, _map, _simulation._state.felled, place
-		).size()
-		if trees > most and BuildingGround.rejection_for(
+		if BuildingGround.rejection_for(
 			_balance, _map, _simulation._state.felled, port.position, taken,
 			Building.SAWMILL, place
 		).is_empty():
-			best = place
-			most = trees
-	return best != null and _submit(
-		BuildingSystem.build_order(port.id, Building.SAWMILL, best as Vector2)
-	)
+			trees[place] = Sawmill.trees_around(
+				_balance, _map, _simulation._state.felled, place
+			).size()
+	var places: Array[Vector2] = trees.keys()
+	places.sort_custom(func(a: Vector2, b: Vector2) -> bool: return trees[a] > trees[b])
+	for place: Vector2 in places:
+		# Une charrette doit pouvoir y venir.
+		if trees[place] > 0 and RoadSystem.can_reach(
+			_simulation._state, _simulation._state.ports[port.id], Building.SAWMILL, place, 0
+		):
+			return _submit(BuildingSystem.build_order(port.id, Building.SAWMILL, place))
+	return false
 
 
 ## Ce qui manque à cette colonie pour sa prochaine dépense : armer un navire, son amélioration,
