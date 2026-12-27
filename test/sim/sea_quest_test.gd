@@ -59,9 +59,11 @@ func test_boarding_a_convoy_ship_pays_like_a_merchant_ship() -> void:
 	_accept(PIRATE_ID)
 	var target: Ship = _merchants()[0]
 	target.hull = 40.0
-	for escort: Ship in _neutral_ships(Neutral.CONVOY):
-		if escort.ship_class == ShipClass.FRIGATE:
-			_state.ships[escort.id].position = Vector2(0, 450)
+	# Le convoi part d'un bord au hasard : le reste passe au bord opposé, sinon il peut couler
+	# la prise.
+	for other: Ship in _neutral_ships(Neutral.CONVOY):
+		if other != target:
+			other.position = -other.position
 	var hunter: Ship = _state.add_ship(PIRATE_ID, target.position + target.larboard() * 6.0, target.heading)
 	assert_str(_submit(PIRATE_ID, BoardingSystem.board_order([hunter.id], target.id))).is_empty()
 	_simulation.advance(_balance.boarding_time + 6.0)
