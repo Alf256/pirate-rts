@@ -562,7 +562,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une baleine a un niveau, de 1 à 5. Elle l'atteint en échappant à 1, 3, 6 puis 10 lâchers de baleinières. Chaque niveau ajoute 1 cargaison de sa ressource principale.
 - Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
 - Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
-- Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
+- Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Le souffle sort de l'évent, jamais sous l'eau : grand quand elle perce la surface, petit ensuite. Une baleine expérimentée porte des cicatrices et de vieux harpons.
 - Seul un baleinier la chasse au harpon. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités.
 - Les autres navires la canonnent. Un clic droit sur elle les fait approcher, et tirer selon leur attitude de tir. La chance de toucher est divisée par 3 ; elle s'affiche au-dessus de la baleine.
 - Elle coule après 30 points de dégâts, qui restent quand elle plonge. Tuée au canon, elle ne donne rien : ni huile, ni nourriture, ni points, ni expérience. Elle ne reparaît pas.
@@ -678,7 +678,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Poisson | longueur | 2,1 |
 | Ara, ailes ouvertes | envergure | 1,5 |
 | Dauphin | longueur | 2,5 |
-| Baleine à bosse | longueur | 8,0 |
+| Baleine à bosse | longueur | 8,9 |
 | Baleine bleue | longueur | 11,2 |
 | Cachalot | longueur | 9,2 |
 | Baleinière | longueur de la coque | 2,8 |
