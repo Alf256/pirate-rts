@@ -16,7 +16,7 @@ var _view: PlayerView
 var _founded: Array[Vector2] = []
 var _port_id: int = 0
 
-@onready var _title: Label = %Title
+@onready var _title: Label = %ColonyTitle
 @onready var _name: LineEdit = %Name
 
 
