@@ -6,6 +6,8 @@ extends Node3D
 ## l'ennemi ; avec Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée. Des soldats choisis avec eux prennent les clics à terre.
 
 signal order_given(order: Order)
+## Conseil à montrer au joueur avant qu'un navire n'arrive.
+signal advised(text: String)
 signal exchange_requested(ship_ids: Array[int], port_id: int)
 
 ## Un clic à cette distance du milieu d'un navire le désigne.
@@ -13,6 +15,9 @@ const PICK_RADIUS: float = 6.0
 ## Vu de loin, un navire reste facile à viser : part de la hauteur visible.
 const PICK_SCREEN_SHARE: float = 0.03
 const PORT_PICK_RADIUS: float = 10.0
+const EMPTY_FOUNDING: String = (
+	"Cale vide : la nouvelle colonie n'aura rien. Pour l'aider, chargez du bois dans un port avant de la fonder"
+)
 const EXCHANGE_CURSOR: Texture2D = preload("res://assets/hud/exchange.svg")
 const SHIP_MIDDLE: Vector3 = Vector3(0.0, 2.5 * ModelScale.SHIP, 0.0)
 
@@ -104,6 +109,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	var site_id: int = _founding_site_at(point as Vector2)
 	if site_id != 0:
 		order_given.emit(FoundingSystem.found_order(_selected_ids, site_id))
+		var founder: Ship = FoundingSystem.nearest_with_explorer(
+			_view.ships, _selected_ids, _view.port_sites[site_id]
+		)
+		if founder.hold.is_empty():
+			advised.emit(EMPTY_FOUNDING)
 		return
 	var beach: Variant = _land_under_pointer(camera, click.position)
 	if beach != null:
