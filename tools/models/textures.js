@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { cross, lily } from './emblems.js';
-import { paintFlag } from './flags.js';
+import { flagDrawing, paintFlag } from './flags.js';
 import { foliage } from './foliage.js';
 import { paintPictures } from './pictures.js';
 import { canvas, fractal, Relief, shade } from './relief.js';
@@ -285,32 +285,46 @@ const SAIL_MARKS = {
     context.lineTo(s * 0.28, s * 0.72);
     context.stroke();
   },
-  pirate: () => {},
+  pirate: jollyRoger,
 };
 
-function sail(context, s, faction, marked) {
-  const isPirate = faction === 'pirate';
-  context.fillStyle = isPirate ? '#cdb98f' : '#efe2c2';
-  context.fillRect(0, 0, s, s);
-  if (isPirate) {
-    context.fillStyle = 'rgba(138,34,27,.88)';
-    for (let i = 0; i < 7; i += 2) context.fillRect((i * s) / 7, 0, s / 7, s);
+/** Le crâne au-dessus de deux sabres de Rackham (`flags/pirate.svg`), gris clair et usé. */
+async function jollyRoger(context, s) {
+  const [w, h] = [Math.round(s * 0.74), Math.round(s * 0.49)];
+  const emblem = canvas(w, h);
+  const ink = emblem.getContext('2d');
+  ink.drawImage(await flagDrawing('pirate', {}), 0, 0, w, h);
+  const image = ink.getImageData(0, 0, w, h);
+  for (let i = 0; i < w * h; i++) {
+    const wear = Math.max(0, fractal((i % w) / 16 + 7, Math.floor(i / w) / 16, 4) - 0.5);
+    const light = image.data[i * 4] / 255;
+    image.data.set([196, 190, 176, 255 * light * (0.92 - wear * 1.3)], i * 4);
   }
+  ink.putImageData(image, 0, 0);
+  context.drawImage(emblem, (s - w) / 2, s * 0.27);
+}
+
+async function sail(context, s, faction, marked) {
+  const isPirate = faction === 'pirate';
+  context.fillStyle = isPirate ? '#37342f' : '#efe2c2';
+  context.fillRect(0, 0, s, s);
+  // Sur le noir, le fil et les cordages se voient en clair.
+  const thread = (dark, light) => (isPirate ? light : dark);
   // Laizes cousues, bandes de ris et leurs garcettes.
   for (let i = 1; i < 9; i++) {
-    context.fillStyle = 'rgba(110,80,40,.3)';
+    context.fillStyle = thread('rgba(110,80,40,.3)', 'rgba(8,7,6,.6)');
     context.fillRect((i * s) / 9, 0, 2, s);
-    context.fillStyle = 'rgba(255,250,235,.3)';
+    context.fillStyle = thread('rgba(255,250,235,.3)', 'rgba(190,178,150,.42)');
     context.fillRect((i * s) / 9 + 2, 0, 2, s);
   }
   for (const y of [0.16, 0.3]) {
-    context.fillStyle = 'rgba(120,90,50,.28)';
+    context.fillStyle = thread('rgba(120,90,50,.28)', 'rgba(150,138,112,.26)');
     context.fillRect(0, s * y, s, s * 0.022);
-    context.fillStyle = 'rgba(90,62,32,.75)';
+    context.fillStyle = thread('rgba(90,62,32,.75)', 'rgba(188,166,124,.75)');
     for (let i = 0; i < 14; i++) context.fillRect(((i + 0.5) * s) / 14, s * y, 2.5, s * 0.055);
   }
   // Ralingue sur les bords.
-  context.strokeStyle = 'rgba(96,66,34,.7)';
+  context.strokeStyle = thread('rgba(96,66,34,.7)', 'rgba(158,134,94,.7)');
   context.lineWidth = s * 0.018;
   context.strokeRect(0, 0, s, s);
   speckle(context, s, s, 700, 0.06);
@@ -323,10 +337,11 @@ function sail(context, s, faction, marked) {
     for (let k = 0; k < 3; k++) image.data[i * 4 + k] *= 1 + fold * 0.5 - spot * (0.5 + k * 0.2);
   }
   context.putImageData(image, 0, 0);
-  if (marked) SAIL_MARKS[faction](context, s);
+  if (marked) await SAIL_MARKS[faction](context, s);
   if (isPirate) {
     // Voiles trouées et déchirées.
     context.globalCompositeOperation = 'destination-out';
+    context.fillStyle = '#000';
     for (const [x, y, r] of [[0.25, 0.62, 0.035], [0.7, 0.45, 0.045], [0.55, 0.8, 0.03]]) {
       context.beginPath();
       context.arc(x * s, y * s, r * s, 0, 7);
