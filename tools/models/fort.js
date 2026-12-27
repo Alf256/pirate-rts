@@ -77,6 +77,25 @@ function stoneWalls(b, style, top = WALK) {
   }
 }
 
+/** Rang de pierres au pied des murs, là où ils touchent les pavés : la cour, et le port en bas. */
+function hems(b) {
+  b.paving = GROUND;
+  for (const [from, to] of edges) {
+    const [x0, , z0] = spread(from, GROUND);
+    const [x1, , z1] = spread(to, GROUND);
+    // Côté terres, le Fort sort du dallage ; la porte du port coupe la courtine en deux.
+    if (Math.min(x0, x1) < 0) continue;
+    if (z0 * z1 < 0) {
+      const gate = Math.sign(z0) * 1.05;
+      b.hem([[x0, z0], [x0, gate]], GROUND);
+      b.hem([[x1, -gate], [x1, z1]], GROUND);
+    } else b.hem([[x0, z0], [x1, z1]], GROUND);
+  }
+  // La cour ensuite : le logis posé dessus a aussi son rang.
+  b.paving = GROUND + LIFT;
+  b.hem([[YARD, YARD], [-YARD, YARD], [-YARD, -YARD], [YARD, -YARD], [YARD, YARD]], b.paving);
+}
+
 /** Palissade : des pieux inégaux, liés par deux lisses. */
 function logWalls(b, top = WALK) {
   const { range } = random(23);
@@ -177,6 +196,7 @@ function fort(style) {
   const b = new Builder();
   const isPirate = style.faction === 'pirate';
   shell(b, style);
+  if (!isPirate) hems(b);
   terraces(b, style);
   gate(b, style, -1, HIGH);
   gate(b, style, 1, WALK);
