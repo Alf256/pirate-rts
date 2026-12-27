@@ -38,6 +38,7 @@ function portThird(b, style) {
 function portFourth(b, style) {
   const [side, tall, storeys] = [1.45, 1.3, 4];
   const top = tall * storeys + 0.16;
+  b.paving = GROUND;
   b.at(-3.15, GROUND, 4.85, 0, () => {
     house(b, style, { w: side, d: side, storeys, tall, hasDoor: false, isPlain: true, roof: 'flat' });
     // Un cadran sur chaque face.

@@ -401,6 +401,7 @@ function assemble(kind, parts) {
 /** `rank` : chaque tronçon numérote ses chemins à part, car le jeu les réunit. */
 const built = (draw, rank = 0) => {
   const b = new Builder();
+  b.paving = GROUND;
   b.routes = rank * 10;
   draw(b);
   return b.build(SCALE);
