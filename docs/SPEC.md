@@ -713,7 +713,6 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Coque | 90 | 150 | 202 | 240 | 142 |
 | Vitesse | 20 | 18,4 | 12,8 | 10,4 | 16 |
 | Manœuvre | 20 % de mieux | 35 % de mieux | 20 % de moins | 40 % de moins | normale |
-| Dégâts des tirs | moitié | normaux | normaux | 50 % de plus | 40 % de moins |
 | Canons, par flanc | 3 | 8 | 8 | 15 | 4 |
 | Recharge d'un flanc | 5 s | 4 s | 5 s | 8 s | 5 s |
 | Cargaisons | 1 | 1 | 2 | 1 | 4 |
