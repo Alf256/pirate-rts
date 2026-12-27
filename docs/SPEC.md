@@ -174,7 +174,7 @@ Propres aux Espagnols :
 | Expédier des fourrures | Français | 5 fourrures exportées en Europe | 1 PC et 10 or |
 
 - **Convoi** : à l'acceptation, deux galions anglais, 2 or chacun, et une frégate d'escorte traversent la carte d'un bord au bord opposé. S'ils en sortent, ou si un autre les coule tous, la quête est perdue et une autre viendra.
-- **Galion** : à l'acceptation, il part du bord Europe vers le port de la quête, et deux corsaires l'attaquent en chemin. À quai, la quête est gagnée et il repart. S'il coule ou s'il est pris, elle est perdue. Si le port change de camp, il va à l'autre port de la quête, ou rentre s'il n'y en a plus.
+- **Galion** : à l'acceptation, il part du bord Europe vers le port de la quête, et deux corsaires de niveau 3 l'attaquent en chemin : seul, il coule presque toujours. À quai, la quête est gagnée et il repart. S'il coule ou s'il est pris, elle est perdue. Si le port change de camp, il va à l'autre port de la quête, ou rentre s'il n'y en a plus.
 - **Fourrures** : toutes comptent à partir de l'acceptation, d'où qu'elles viennent, y compris celles d'une commande de la métropole.
 - La route du convoi ou du galion est dessinée à l'encre sur la mer et sur la petite carte de celui qui a la quête. Elle ne dit pas où sont les navires : comme les autres, ils se voient à portée de vue seulement, et personne n'apprend un combat ou un naufrage qu'il ne voit pas.
 - Ces navires n'appartiennent à aucun joueur. Tout le monde peut les attaquer. Ils ne tirent que sur qui les attaque, sauf les corsaires, déjà ennemis du galion et de son joueur. Un port, des soldats ou un navire marchand que personne ne commande ne tirent pas les premiers sur eux. Les autres navires le font s'ils sont en « Feu à volonté ».

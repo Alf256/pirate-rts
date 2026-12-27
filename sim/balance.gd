@@ -351,8 +351,9 @@ var convoy_merchants: int = 2
 var convoy_escorts: int = 1
 var convoy_goods: int = 2  # Repère
 var escort_leash: float = 90.0  # Repère
-## Corsaires qui guettent le galion, et leur écart à sa route au départ.
+## Corsaires qui guettent le galion, leur niveau, et leur écart à sa route au départ.
 var corsairs: int = 2
+var corsair_level: int = 3  # Repère
 var corsair_spread: float = 60.0  # Repère
 
 # Jour et nuit
