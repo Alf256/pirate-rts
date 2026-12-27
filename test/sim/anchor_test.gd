@@ -131,5 +131,10 @@ func test_a_raft_has_no_anchor() -> void:
 	assert_str(_drop()).contains("radeau")
 
 
+func test_a_fishing_boat_has_no_anchor() -> void:
+	_ship.ship_class = ShipClass.FISHING_BOAT
+	assert_str(_drop()).contains("barque")
+
+
 func _drop() -> String:
 	return _simulation.submit(PLAYER_ID, AnchorSystem.drop_order([1]))

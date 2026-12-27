@@ -33,6 +33,8 @@ var wrecks: Dictionary[int, Wreck] = {}
 var relic: Relic
 ## Baleines en surface qu'il voit ou dont il aperçoit le souffle.
 var whales: Dictionary[int, Whale] = {}
+## Bancs de poissons à portée de vue.
+var shoals: Dictionary[int, FishShoal] = {}
 ## Animaux restants des gisements de gibier que le joueur connaît, par leur rang sur la
 ## carte.
 var game_left: Dictionary[int, int] = {}
@@ -115,6 +117,9 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			view.whales[whale.id] = Whale.from_dict(
 				whale.to_dict(FogOfWar.sees(state, p_player_id, whale.position))
 			)
+	for shoal: FishShoal in state.shoals.values():
+		if FogOfWar.sees(state, p_player_id, shoal.position):
+			view.shoals[shoal.id] = FishShoal.from_dict(shoal.to_dict())
 	for wreck: Wreck in state.wrecks.values():
 		var is_own: bool = wreck.owner_id == p_player_id
 		if is_own or FogOfWar.sees(state, p_player_id, wreck.position):
@@ -164,6 +169,9 @@ func to_dict() -> Dictionary:
 	var wrecks_data: Array[Dictionary] = []
 	for wreck: Wreck in wrecks.values():
 		wrecks_data.append(wreck.to_dict(wreck.owner_id == player_id))
+	var shoals_data: Array[Dictionary] = []
+	for shoal: FishShoal in shoals.values():
+		shoals_data.append(shoal.to_dict())
 	var whales_data: Array[Dictionary] = []
 	for whale: Whale in whales.values():
 		whales_data.append(whale.to_dict(not whale.is_far))
@@ -193,6 +201,7 @@ func to_dict() -> Dictionary:
 		"wrecks": wrecks_data,
 		"relic": {} if relic == null else relic.to_dict(),
 		"whales": whales_data,
+		"shoals": shoals_data,
 		"voyages": voyages_data,
 	}
 
@@ -240,6 +249,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for barrel_data: Dictionary in data["barrels"]:
 		var barrel: PowderBarrel = PowderBarrel.from_dict(barrel_data)
 		view.barrels[barrel.id] = barrel
+	for shoal_data: Dictionary in data["shoals"]:
+		var shoal: FishShoal = FishShoal.from_dict(shoal_data)
+		view.shoals[shoal.id] = shoal
 	for whale_data: Dictionary in data["whales"]:
 		var whale: Whale = Whale.from_dict(whale_data)
 		view.whales[whale.id] = whale
@@ -276,9 +288,12 @@ func own_ships() -> Array[Ship]:
 	return own
 
 
-## Navires du joueur, y compris ceux en Europe.
+## Navires du joueur, y compris ceux en Europe, sans ses barques de pêche.
 func fleet_size() -> int:
-	return own_ships().size() + voyages.size()
+	var ships_counted: Array[Ship] = own_ships().filter(
+		func(ship: Ship) -> bool: return not ship.is_fishing_boat()
+	)
+	return ships_counted.size() + voyages.size()
 
 
 ## Places prises dans la limite de flotte, constructions comprises.

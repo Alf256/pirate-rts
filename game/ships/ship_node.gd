@@ -61,6 +61,8 @@ var _is_anchor_falling: bool = false
 var _furled: float = 0.0
 var _crew: ShipCrew
 var _captain: ShipCaptain
+## Ceux d'une barque de pêche, qui n'a ni pont ni capitaine.
+var _fishers: FishingCrew
 var _pennant: FlagshipPennant
 var _carcass: Carcass
 var _launch: float = 1.0
@@ -119,6 +121,7 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 		_model.queue_free()
 	_pennant = null
 	var look: ShipModels.Look = ShipModels.look_of(type, faction, ship_class)
+	_fishers = null
 	_model = ShipModels.create(look, faction)
 	_model.scale = Vector3.ONE * size
 	add_child(_model)
@@ -126,6 +129,16 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	NightLamp.sail(_model)
 	ShipModels.light_fires(_model)
 	_fit_parts(size)
+	if ship_class == ShipClass.FISHING_BOAT:
+		_guns = null
+		_anchor = null
+		_cloth = null
+		_crew = null
+		_captain = null
+		_fittings = ShipFittings.new()
+		_model.add_child(_fittings)
+		_fishers = FishingCrew.board(_model, faction)
+		return
 	_crates.position = ShipModels.places(_model, "hold")[0] * size
 	_explorer.position = ShipModels.places(_model, "explorer")[0] * size
 	_fittings = ShipFittings.create(_model, faction)
@@ -138,6 +151,12 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	_furled = 0.0
 	_crew = ShipCrew.board(_model, faction, ShipModels.CREW[look])
 	_captain = ShipCaptain.board(_model, faction)
+
+
+## Le pêcheur hale tant que le filet est à l'eau.
+func show_net(is_out: bool) -> void:
+	if _fishers != null:
+		_fishers.is_hauling = is_out
 
 
 func show_modules(modules: Array[int]) -> void:

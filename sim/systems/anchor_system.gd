@@ -66,6 +66,8 @@ func _refusal(state: Match, ship: Ship, type: StringName) -> String:
 		return "" if ship.is_anchoring else "L'ancre est déjà levée"
 	if ship.is_raft:
 		return "Un radeau n'a pas d'ancre"
+	if ship.is_fishing_boat():
+		return "Une barque de pêche n'a pas d'ancre"
 	if ship.is_anchoring:
 		return "Ce navire est déjà à l'ancre"
 	if ship.launching != null:

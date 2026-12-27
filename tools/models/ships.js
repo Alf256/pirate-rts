@@ -64,7 +64,7 @@ function addGuns(b, hull, { guns }, size) {
 }
 
 /** Dessine à `size` fois la taille des ports, posé en ce point. */
-function sized(b, [x, y, z], turn, size, draw) {
+export function sized(b, [x, y, z], turn, size, draw) {
   b.at(x, y, z, turn, () => {
     b.matrix.scale(new THREE.Vector3(size, size, size));
     draw();

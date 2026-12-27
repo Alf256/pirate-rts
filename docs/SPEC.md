@@ -585,6 +585,17 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - On la reconnaît dès qu'on la voit : son nom est rouge, avec « dangereuse », et un cercle rouge montre sa portée. Un message dit à son propriétaire ce qui a heurté son navire.
 - Une baleine ne réagit pas à l'approche d'un navire. Dès que des baleinières rament vers elle, elle disparaît comme si elle plongeait pour tous ceux qui ne voient pas le baleinier : elle ne révèle jamais un navire caché.
 
+### Pêche au filet
+
+- Une cabane de pêcheur de niveau 3 arme aussitôt une **barque de pêche**, une seule, sans rien demander. Elle se commande comme un navire et ne compte pas dans la limite de flotte.
+- La barque n'a ni canon, ni cale, ni module, ni expérience. Elle a 30 points de coque et la vue d'un navire. Elle n'aborde pas, ne se fait pas aborder et ne porte pas de soldats. Coulée, elle se refait à la cabane pour 1 bois. Elle disparaît avec sa cabane, ou si la colonie change de mains : le nouveau propriétaire reçoit la sienne.
+- Celle des Français et des Espagnols a une voile latine ; celle des Pirates est une pirogue à balancier, sous une voile noire en lambeaux. Seul l'aspect change.
+- Des bancs de poissons nagent près des côtes, et chaque port en a un à 120 unités au plus. Leurs places ne dépendent que de la carte. Ils ne se voient qu'à portée de vue, et dérivent lentement autour de leur place : 30 à 55 secondes en surface, puis 45 à 90 secondes au fond.
+- Un clic droit sur un banc le fait suivre par la barque. Le joueur choisit quand lancer le filet, avec le bouton du navire ou la touche H : le banc doit être en surface, à 24 unités au plus.
+- Chance de prise : 80 % entre 7 et 15 unités, divisée par trois ailleurs. Comme pour la baleine, deux cercles bordent la bonne distance, et le bouton montre la chance ou pourquoi il faut attendre.
+- Le filet reste 5 secondes à l'eau. Réussi, il ajoute 1 nourriture au stock de la colonie de la barque, sans trajet de retour. Un ordre reçu entre-temps le ramène vide. Réussi ou manqué, le banc plonge ensuite. Si le stock de nourriture est plein, le filet ne part pas.
+- La cabane continue de pêcher seule, au même rythme, que la barque sorte ou non.
+
 ### Gisements
 
 - Les gisements sont fixes et inépuisables, sauf le gibier, qui met du temps à revenir. Ils se découvrent en explorant la carte.
@@ -616,7 +627,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Le premier port de chaque joueur commence avec 2 bois : de quoi bâtir sa première scierie, et rien d'autre. **Ce bois est gardé** : tant qu'un joueur n'a ni scierie ni chantier de scierie, dans aucune de ses colonies, toute autre dépense qui laisserait moins de 2 bois à sa plus ancienne colonie est refusée, avec la raison. Cela vaut aussi pour les recettes, les commandes de la métropole et le bois des baleiniers. Personne ne reste donc bloqué sans bois.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
-- Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, dauphins et poissons sont du décor : les dauphins et les poissons sautent, et ne se voient qu'à portée de vue. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
+- Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes et dauphins sont du décor. Les dauphins et les poissons sautent, et ne se voient qu'à portée de vue. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Trois espèces d'aras, rouge, bleue et jaune, ou verte au front rouge, vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois, percée elle aussi d'une porte. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner, et ils ne comptent pas dans la population.
@@ -660,6 +671,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Baleine bleue | longueur | 11,2 |
 | Cachalot | longueur | 9,2 |
 | Baleinière | longueur de la coque | 2,8 |
+| Barque de pêche | longueur | 2,7 |
 | Navire amiral | longueur | 8,4 |
 | Petit navire | longueur | 5,4 |
 | Frégate | longueur | 8,0 |
@@ -704,9 +716,9 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 - Un navire capturé garde son type : le pirate gagne un galion lent et solide, ou une frégate, à ses couleurs. Il aborde alors avec le temps de contact de ce type, 5 secondes.
 - Dans des combats simulés à un contre un, la frégate bat souvent le brigantin, le brigantin bat plus souvent le galion et le galion bat plus souvent la frégate, sans qu'aucun ne gagne à chaque fois.
-- Un navire amiral mesure 9,4 unités de long et 3 de large, voiles et beaupré compris. Les autres suivent la taille de leur modèle : 64 % pour un petit navire, 88 % pour un baleinier, 95 % pour une frégate, 108 % pour un galion, 125 % pour un vaisseau de ligne. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
+- Un navire amiral mesure 9,4 unités de long et 3 de large, voiles et beaupré compris. Les autres suivent la taille de leur modèle : 32 % pour une barque de pêche, 64 % pour un petit navire, 88 % pour un baleinier, 95 % pour une frégate, 108 % pour un galion, 125 % pour un vaisseau de ligne. Il garde 11 unités avec les côtes : il ne touche ni la terre ni les pontons.
 - **Ancre** : à moins de 60 unités d'une côte, un bouton de la barre, absent au large, jette l'ancre, en 3 secondes. Le navire s'arrête, ne tangue presque plus et replie ses voiles, et son ancre de bâbord descend au bout de sa chaîne : tous ceux qui le voient le savent. Une fois l'ancre au fond, ses canons ont 10 points de chance de toucher de plus. Il tire et se défend normalement.
-- Pour repartir, il lève l'ancre en 6 secondes, sans bouger et sans cet avantage. Tout ordre qui le fait partir la lève, et il part ensuite sans autre ordre. Rien ne la jette à la place du joueur. Un radeau n'en a pas.
+- Pour repartir, il lève l'ancre en 6 secondes, sans bouger et sans cet avantage. Tout ordre qui le fait partir la lève, et il part ensuite sans autre ordre. Rien ne la jette à la place du joueur. Un radeau et une barque de pêche n'en ont pas.
 - **Évitement** : un navire en route change un peu de cap avant d'en toucher un autre, puis reprend sa route. Il prévoit 6 secondes à l'avance et contourne aussi les navires à l'arrêt. Face à face, chacun s'écarte sur tribord ; quand deux routes se coupent, celui qui voit l'autre à tribord passe derrière.
 - Il ne s'écarte jamais vers une côte, ni de sa cible, ni de celui qui le poursuit. Il ignore un navire que son joueur ne voit pas : son détour ne peut pas le trahir.
 - Deux navires ne se traversent pas. Si leurs coques se touchent quand même, elles se repoussent et glissent l'une contre l'autre, sans dégâts. Un groupe se range avec 18 unités entre deux navires.

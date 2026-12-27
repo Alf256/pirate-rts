@@ -78,7 +78,7 @@ func _ships() -> Array[Ship]:
 		var ship: Ship = _view.ships.get(ship_id) if _view != null else null
 		if (
 			ship != null and ship.owner_id == _view.player_id
-			and not ship.is_trader and not ship.is_raft
+			and not ship.is_trader and not ship.is_raft and not ship.is_fishing_boat()
 		):
 			ships.append(ship)
 	return ships

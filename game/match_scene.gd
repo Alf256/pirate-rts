@@ -20,6 +20,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _wildlife: Wildlife = $Wildlife
 @onready var _whales: WhaleDisplay = $WhaleDisplay
 @onready var _whaleboats: WhaleboatDisplay = $WhaleboatDisplay
+@onready var _fishing: FishingDisplay = $FishingDisplay
 @onready var _selection: Selection = $Interface/Selection
 @onready var _ports: PortDisplay = $PortDisplay
 @onready var _roads: RoadDisplay = $RoadDisplay
@@ -78,6 +79,7 @@ func _ready() -> void:
 	_relics.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled, _fog.is_in_sight)
 	_whaleboats.setup(_fleet, _whales)
+	_fishing.setup(_fleet)
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height, _ports.fire_gun, _fleet.muzzles)
 	_ports.ground_taken.connect(_map_display.build_on)
@@ -125,6 +127,7 @@ func _ready() -> void:
 	_attacks.order_given.connect(_client.send_order)
 	_selection.changed.connect(_attacks.set_selected)
 	_selection.changed.connect(_whaleboats.set_selected)
+	_selection.changed.connect(_fishing.set_selected)
 	_selection.changed.connect(_control_bar.set_selected)
 	_selection.missed.connect(_soldiers_selection.pick)
 	_selection.framed.connect(_soldiers_selection.frame)
@@ -195,6 +198,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_wildlife.show_view(view)
 	_whales.show_view(view)
 	_whaleboats.show_view(view)
+	_fishing.show_view(view)
 	_roads.show_view(view)
 	_worksites.show_view(view)
 	_woodcutters.show_view(view)

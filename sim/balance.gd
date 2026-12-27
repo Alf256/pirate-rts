@@ -490,6 +490,32 @@ var max_sawmills: int = 2  # Repère
 var sawmill_time: float = 120.0  # Repère
 ## Travail des ouvriers pour un bâtiment.
 var building_time: float = 90.0  # Repère
+## Barque de pêche : niveau de la cabane qui l'arme, et prix pour en refaire une.
+var fishing_boat_level: int = 3
+var fishing_boat_cost: Dictionary[int, int] = {Goods.WOOD: 1}
+## Bancs de poissons : leur nombre, leur distance à la côte et entre eux, le petit cercle où
+## ils nagent, et le temps qu'ils passent en surface puis au fond.
+var shoals: int = 26  # Repère
+var shoal_nearest: float = 28.0  # Repère
+var shoal_farthest: float = 55.0  # Repère
+var shoal_spacing: float = 90.0  # Repère
+var shoal_port_reach: float = 120.0  # Repère : chaque port en a un à cette distance au plus
+var shoal_roaming: float = 9.0  # Repère
+var shoal_speed: float = 1.2  # Repère
+var shoal_surface_min: float = 30.0  # Repère
+var shoal_surface_max: float = 55.0
+var shoal_dive_min: float = 45.0  # Repère
+var shoal_dive_max: float = 90.0
+## Filet : portée, bonne distance, chance de prendre, part qui en reste hors de la bonne
+## distance, temps dans l'eau, et nourriture prise.
+var net_range: float = 24.0  # Repère
+var net_good_min: float = 7.0  # Repère
+var net_good_max: float = 15.0  # Repère
+var net_approach: float = 11.0  # Repère
+var net_chance: float = 0.8  # Repère
+var net_bad_distance: float = 1.0 / 3.0
+var net_time: float = 5.0  # Repère
+var net_food: int = 1  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
 var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var tower_cost: Dictionary[int, int] = {Goods.STONE: 2, Goods.GOLD: 2}  # Repère
@@ -694,6 +720,7 @@ var class_sizes: Dictionary[int, float] = {
 	ShipClass.GALLEON: 1.08,
 	ShipClass.SHIP_OF_THE_LINE: 1.25,
 	ShipClass.WHALER: 0.88,
+	ShipClass.FISHING_BOAT: 0.32,
 }
 ## Évitement : un navire prévoit sa route sur ce temps, regarde les navires à moins de cette
 ## distance, et garde cette marge entre deux coques.
@@ -731,6 +758,9 @@ var class_stats: Dictionary[int, ShipStats] = {
 		&"hull": 1.6, &"speed": 0.65, &"turn_rate": 0.6, &"guns": 30, &"gun_reload": 1.6,
 	}),
 	ShipClass.WHALER: ShipStats.create({&"hull": 0.95, &"guns": 0, &"holds": 4}),
+	ShipClass.FISHING_BOAT: ShipStats.create({
+		&"hull": 0.2, &"speed": 0.95, &"turn_rate": 1.5, &"guns": 0, &"holds": 0,
+	}),
 }  # Repère
 ## Expérience et prix pour qu'un petit navire choisisse sa classe.
 var class_experience: int = 3  # Repère
@@ -1155,6 +1185,8 @@ func class_cost_of(player_id: int, ship_class: int) -> Dictionary[int, int]:
 
 
 func level_experience_of(ship: Ship) -> Array[int]:
+	if ship.is_fishing_boat():
+		return []
 	return whaler_level_experience if ship.ship_class == ShipClass.WHALER else ship_level_experience
 
 
@@ -1399,6 +1431,16 @@ func harpoon_chance(ship: Ship, whale: Whale) -> float:
 		+ ship.upgrades.count(ShipUpgrade.HARPOON) * upgrade_harpoon, 0.0, 1.0
 	)
 	return chance if is_good_harpoon_distance(ship, whale) else chance * harpoon_bad_distance
+
+
+## Chance qu'un filet lancé d'ici prenne du poisson.
+func net_chance_from(ship: Ship, shoal: FishShoal) -> float:
+	return net_chance * (1.0 if is_good_net_distance(ship, shoal) else net_bad_distance)
+
+
+func is_good_net_distance(ship: Ship, shoal: FishShoal) -> bool:
+	var distance: float = ship.position.distance_to(shoal.position)
+	return distance >= net_good_min and distance <= net_good_max
 
 
 func is_good_harpoon_distance(ship: Ship, whale: Whale) -> bool:

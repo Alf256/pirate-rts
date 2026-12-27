@@ -8,6 +8,9 @@ const NODE: PackedScene = preload("res://game/ships/ship_node.tscn")
 func test_every_ship_furls_its_sails_and_drops_its_anchor() -> void:
 	for look: int in ShipModels.SCENES:
 		var model: Node3D = auto_free(ShipModels.create(look as ShipModels.Look, Faction.FRENCH))
+		if look in ShipModels.FISHING_BOATS.values():
+			assert_object(model.find_child(ShipAnchor.PART, true, false)).is_null()
+			continue
 		var cloth: MeshInstance3D = model.find_child("cloth", true, false)
 		var before: AABB = cloth.mesh.get_aabb()
 		SailFurl.prepare(cloth)

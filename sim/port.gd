@@ -50,6 +50,9 @@ var build_payment: Dictionary[int, int] = {}
 ## cours, et secondes avant la fin de ce lot. Seul le propriétaire les connaît.
 var armory: Dictionary[int, int] = {}
 var forge_queue: Array[int] = []
+## Barque de pêche de sa cabane, ou 0 tant qu'il n'en a jamais eu. Coulée, elle garde son
+## numéro : `FishingSystem` la refait sur ordre. Connue du propriétaire seul.
+var boat_id: int = 0
 var forge_time_left: float = 0.0
 
 ## Recrue déjà payée, dont les porteurs apportent l'équipement à la caserne : le type de
@@ -337,6 +340,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["armory"] = armory.duplicate()
 		data["forge_queue"] = PackedInt64Array(forge_queue)
 		data["forge_time_left"] = forge_time_left
+		data["boat_id"] = boat_id
 		data["recruit_order"] = recruit_order
 		data["refining"] = refining.duplicate()
 		data["paused_products"] = PackedInt64Array(paused_products)
@@ -374,6 +378,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.armory.assign(data.get("armory", {}) as Dictionary)
 	port.forge_queue.assign(Array(data.get("forge_queue", PackedInt64Array()) as PackedInt64Array))
 	port.forge_time_left = data.get("forge_time_left", 0.0)
+	port.boat_id = data.get("boat_id", 0)
 	port.recruit_order = data.get("recruit_order", &"")
 	port.refining.assign(data.get("refining", {}) as Dictionary)
 	port.paused_products.assign(

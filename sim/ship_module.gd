@@ -35,8 +35,11 @@ static func choices(level: int, faction: int) -> Array[int]:
 
 
 ## Modules entre lesquels ce navire peut choisir maintenant. Vide : il n'a pas
-## d'emplacement libre. Un module en retard se choisit avant le suivant.
+## d'emplacement libre. Un module en retard se choisit avant le suivant. Une barque de pêche
+## n'en porte aucun.
 static func open_choices(ship: Ship, faction: int) -> Array[int]:
+	if ship.is_fishing_boat():
+		return []
 	var slot: int = ship.modules.size() + 1
 	return choices(slot, faction) if slot <= ship.level else ([] as Array[int])
 

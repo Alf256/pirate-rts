@@ -41,6 +41,7 @@
 [ext_resource type="Script" path="res://game/relics/relic_display.gd" id="relics"]
 [ext_resource type="Script" path="res://game/wildlife/whale_display.gd" id="whales"]
 [ext_resource type="Script" path="res://game/wildlife/whaleboat_display.gd" id="whaleboats"]
+[ext_resource type="Script" path="res://game/fishing/fishing_display.gd" id="fishing"]
 [ext_resource type="PackedScene" path="res://game/skills/skills_screen.tscn" id="skills"]
 [ext_resource type="PackedScene" path="res://game/quests/quest_panel.tscn" id="quests"]
 [ext_resource type="PackedScene" path="res://game/commissions/commission_strips.tscn" id="commission_strips"]
@@ -141,6 +142,9 @@ script = ExtResource("whales")
 
 [node name="WhaleboatDisplay" type="Node3D" parent="."]
 script = ExtResource("whaleboats")
+
+[node name="FishingDisplay" type="Node3D" parent="."]
+script = ExtResource("fishing")
 
 [node name="WreckDisplay" type="Node3D" parent="."]
 script = ExtResource("wrecks")
