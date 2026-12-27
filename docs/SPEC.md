@@ -863,7 +863,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
   - **Cessez le feu** : il ne tire jamais, même attaqué ou envoyé sur une cible.
   - Seul son propriétaire connaît ce réglage. Il reste pendant un voyage. Les navires d'un joueur absent tirent à volonté, et retrouvent leur réglage à son retour.
 - **Bordée** : chaque flanc tire à son tour, dès qu'il est chargé et que l'attitude de tir le permet, sur la cible désignée par le joueur ou, à défaut, sur la plus proche de ce côté. Recharge : 5 secondes par flanc, puis selon le type de navire. Un navire en route tire aussi.
-- **Angles morts** : un flanc ne tire que dans un arc de 110° autour de son travers, comme les canons des ports. Rien ne part devant la proue ni derrière la poupe, sur 70° de chaque côté. Un navire arrivé à sa place de combat tourne sur lui-même jusqu'à présenter un flanc à sa cible ; à l'ancre, il ne tourne pas.
+- **Angles morts** : un flanc ne tire que dans un arc de 110° autour de son travers, comme les canons des ports. Rien ne part devant la proue ni derrière la poupe : 70° devant, 70° derrière. Un navire arrivé à sa place de combat tourne sur lui-même jusqu'à présenter un flanc à sa cible ; à l'ancre, il ne tourne pas.
 - La moitié des canons, arrondie au-dessus, tire de chaque côté.
 - Un navire sans canon, sans boulet ou sans poudre ne tire pas et ne peut pas recevoir l'ordre d'attaquer.
 - **Chance de toucher** : chaque canon tire un boulet, et l'hôte tire au sort pour chacun. À bonne distance, 50 % au niveau 1, et 8 points de plus par niveau du navire. Hors de la bonne distance, trois fois moins.
