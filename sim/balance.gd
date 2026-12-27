@@ -817,6 +817,12 @@ var upgrade_harpoon: float = 0.1
 var upgrade_gun_reload: float = 0.85
 var upgrade_hit_chance: float = 0.1
 var close_distance: float = 24.0
+## Ancre : distance d'une côte où elle tient, secondes pour la jeter puis pour la lever, et
+## chance de toucher ajoutée quand elle est au fond.
+var anchor_range: float = 60.0  # Repère
+var anchor_drop_time: float = 3.0  # Repère
+var anchor_weigh_time: float = 6.0  # Repère
+var anchor_hit_chance: float = 0.1  # Repère
 
 # Combat
 ## Bordée : chaque canon du flanc tire un boulet, qui touche ou tombe à l'eau.
@@ -1285,6 +1291,8 @@ func hit_chance(ship: Ship, gun: int, distance: float) -> float:
 	var helpful: int = (
 		ShipUpgrade.GENEROUS_POWDER if distance <= close_distance else ShipUpgrade.BALLISTICS
 	)
+	if ship.anchor >= 1.0:
+		chance += anchor_hit_chance
 	return minf(chance + ship.upgrades.count(helpful) * upgrade_hit_chance, 1.0)
 
 

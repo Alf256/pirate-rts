@@ -55,6 +55,7 @@ func show_view(view: PlayerView) -> void:
 		_nodes[ship.id].show_rescue(ship)
 		_nodes[ship.id].show_hold(ship.hold)
 		_nodes[ship.id].show_flensing(ship.flensing)
+		_nodes[ship.id].show_anchor(ship.anchor)
 		var soldiers: Soldiers = view.soldiers_aboard(ship.id)
 		_nodes[ship.id].show_soldiers("" if soldiers == null else Soldiers.describe(
 			soldiers.count, soldiers.faction, soldiers.weapon

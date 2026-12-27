@@ -27,7 +27,7 @@ static func _is_light(state: Match, ship: Ship) -> bool:
 ## Ni en route, ni occupé, ni pris dans un abordage.
 static func _is_idle(ship: Ship) -> bool:
 	return (
-		not ship.has_destination and not ship.is_repairing and ship.launching == null
+		not ship.has_destination and ship.anchor <= 0.0 and not ship.is_repairing and ship.launching == null
 		and not ship.is_raft and not ship.is_trader
 		and ship.boarding_target_id == 0 and ship.boarding_progress <= 0.0
 		and ship.loading_port_id == 0 and ship.exchange_port_id == 0

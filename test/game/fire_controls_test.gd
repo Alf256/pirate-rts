@@ -20,6 +20,7 @@ func before_test() -> void:
 		(load("res://game/ships/fire_controls.tscn") as PackedScene).instantiate()
 	)
 	add_child(_controls)
+	_controls.setup(SeaMap.open_sea())
 	_controls.order_given.connect(func(order: Order) -> void: _orders.append(order))
 
 

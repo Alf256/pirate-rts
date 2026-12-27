@@ -45,6 +45,7 @@ static func create_all() -> Array[GameSystem]:
 		QuestSystem.new(),
 		StormSystem.new(),
 		WindSystem.new(),
+		AnchorSystem.new(),
 		MovementSystem.new(),
 		DriftSystem.new(),
 		LaunchSystem.new(),

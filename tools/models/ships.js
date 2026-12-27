@@ -115,12 +115,17 @@ function addGear(b, deck, { gear: count = 6 }, size, taken) {
   });
 }
 
-/** Une ancre pend à chaque bossoir. */
+/** Hauteur de l'anneau dans `anchor` : la chaîne s'y attache. */
+const ANCHOR_RING = 1.18;
+
+/** Une ancre pend à chaque bossoir. Rend celle de bâbord, que le jeu descend : son origine est à son anneau. */
 function addAnchors(b, hull, { bower: [x, y] }, size) {
-  for (const side of [-1, 1]) {
-    const { z } = probe(hull, [x, y, side * 30], [0, 0, -side]);
-    sized(b, [x, y - 1.2 * size, z + side * 0.25], 0, size * 1.5, () => anchor(b, 0, 0, 0, 0, 0));
-  }
+  const place = (side) => [x, y - 1.2 * size, probe(hull, [x, y, side * 30], [0, 0, -side]).z + side * 0.25];
+  sized(b, place(1), 0, size * 1.5, () => anchor(b, 0, 0, 0, 0, 0));
+  const part = new Builder();
+  sized(part, [0, -ANCHOR_RING * size * 1.5, 0], 0, size * 1.5, () => anchor(part, 0, 0, 0, 0, 0));
+  const [ahead, low, across] = place(-1);
+  return pivoting(part, 'bower_anchor', [ahead, low + ANCHOR_RING * size * 1.5, across]);
 }
 
 /** Haut du bord touché depuis le large, en descendant : [distance, hauteur]. */
@@ -243,12 +248,12 @@ function furnish(b, hull, masts, plan, rail) {
   const helm = addHelm(b, floor, plan, size, height);
   const taken = [...fixed, ...helm.taken, ...guns.map((gun) => [gun.x, gun.z, 0.45 * size])];
   taken.push(...addGear(b, bare, plan, 1.6 * size, taken));
-  addAnchors(b, hull, plan, 1.6 * size);
+  const bower = addAnchors(b, hull, plan, 1.6 * size);
   addLanterns(b, floor, plan, size);
   const deck = new Deck(floor, solid, plan, height, taken, bare.points.map(([a, , c]) => [a, c]));
   markPosts(b, deck, plan, guns);
   markFittings(b, plan, floor);
-  return { deck, helm: helm.turning };
+  return { deck, moving: [helm.turning, bower] };
 }
 
 /** Repères que le jeu lit par leur nom : voiles renforcées, caisses et fanion de l'explorateur. */
@@ -295,7 +300,7 @@ async function ship(source) {
   const masts = rigging ? [toGeometry([{
     part: keepPieces(rigging, (piece) => piece.columns[0] > ROPE_COLUMN), region: WHOLE,
   }])] : [];
-  const { deck, helm } = furnish(b, solid, masts, plan, rail);
+  const { deck, moving } = furnish(b, solid, masts, plan, rail);
   const model = b.build();
   const meshes = [[plan.paint ?? plan.image, hull]];
   if (rigging) {
@@ -325,10 +330,12 @@ async function ship(source) {
     else part.position.applyMatrix4(place);
     if (part.name === 'cloth') moveHolds(part.geometry, place);
   }
-  // Une roue reste ronde, même sur une coque étirée.
-  helm.position.applyMatrix4(place);
-  helm.scale.setScalar(place.elements[0]);
-  model.add(helm);
+  // Une roue et une ancre gardent leur forme, même sur une coque étirée.
+  for (const part of moving) {
+    part.position.applyMatrix4(place);
+    part.scale.setScalar(place.elements[0]);
+    model.add(part);
+  }
   return model;
 }
 
