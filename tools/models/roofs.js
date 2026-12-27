@@ -1,9 +1,14 @@
 import * as THREE from 'three';
 import { grid } from './builder.js';
 import { slatedLathe, slatedTiers, slates } from './chateau.js';
+import { tiledDome, tiledTiers, tiles } from './hacienda.js';
 
-/** Toits, cheminées et lucarnes. La pente suit toujours les tuiles. L'ardoise se pose rang par rang. */
+/** Toits, cheminées et lucarnes. La pente suit toujours les tuiles. L'ardoise et la tuile canal se posent rang par rang. */
 const SLATE = 'blueRoof';
+/** Ce qui couvre un pan, de son bas à son haut ; les autres matières restent à plat. */
+const COURSES = { blueRoof: slates, orangeRoof: tiles };
+const TIERS = { blueRoof: slatedTiers, orangeRoof: tiledTiers };
+export const cover = (b, tile, foot, head) => (COURSES[tile] ? COURSES[tile](b, foot, head) : b.sheet(tile, [...foot, head[1], head[0]]));
 
 const caps = (b, tile, from, to, radius = 0.075) => {
   const [start, end] = [from, to].map((point) => new THREE.Vector3(...point));
@@ -35,8 +40,7 @@ export function gableRoof(b, style, w, d, y, { pitch = 0.6, over = 0.26, wall = 
       const [[z0, y0], [z1, y1]] = [profile[i], profile[i + 1]];
       const at = (x, height, z) => [side * x, height, side * z];
       const [foot, head] = [[at(-half, y1, z1), at(half, y1, z1)], [at(-half, y0, z0), at(half, y0, z0)]];
-      if (style.roof === SLATE) slates(b, foot, head);
-      else b.sheet(style.roof, [...foot, head[1], head[0]]);
+      cover(b, style.roof, foot, head);
       b.sheet('darkPlanks', [at(half, y1 - 0.07, z1), at(-half, y1 - 0.07, z1), at(-half, y0 - 0.07, z0), at(half, y0 - 0.07, z0)]);
       for (const end of [-1, 1]) {
         b.beam(style.trim, [end * half, y0 - 0.05, side * z0], [end * half, y1 - 0.05, side * z1], 0.07, 0.15);
@@ -59,16 +63,16 @@ export function gableRoof(b, style, w, d, y, { pitch = 0.6, over = 0.26, wall = 
 export function tieredRoof(b, tile, levels, { cap = tile, soffit = 'darkPlanks' } = {}) {
   const corner = ([x, z, y], [i, k]) => [i * x, y, k * z];
   const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
-  if (tile === SLATE) slatedTiers(b, levels);
-  else for (let level = 0; level + 1 < levels.length; level++) {
+  TIERS[tile]?.(b, levels);
+  for (let level = 0; level + 1 < levels.length; level++) {
     const [low, high] = [levels[level], levels[level + 1]];
     corners.forEach((from, i) => {
       const to = corners[(i + 1) % 4];
       const face = [corner(low, from), corner(low, to), corner(high, to), corner(high, from)];
       const [, , right, left] = face;
       const isPoint = right.every((value, axis) => Math.abs(value - left[axis]) < 1e-4);
-      b.sheet(tile, isPoint ? face.slice(0, 3) : face);
-      caps(b, cap, corner(low, from), corner(high, from), 0.055);
+      if (!TIERS[tile]) b.sheet(tile, isPoint ? face.slice(0, 3) : face);
+      if (tile !== SLATE) caps(b, cap, corner(low, from), corner(high, from), 0.055);
     });
   }
   const [x, z, y] = levels[0];
@@ -95,6 +99,14 @@ export function hipRoof(b, style, w, d, y, { pitch = 0.42, over = 0.3 } = {}) {
 export function flatRoof(b, style, w, d, y) {
   const [over, height] = [0.05, 0.36];
   b.box('terracotta', [w - 0.1, 0.06, d - 0.1], 0, y + 0.05, 0);
+  // Joints clairs du carrelage.
+  for (const [length, isAlong] of [[w, true], [d, false]]) {
+    const joints = Math.round(length / 0.3);
+    for (let i = 1; i < joints; i++) {
+      const at = (i / joints - 0.5) * length;
+      b.box('ochrePlaster', isAlong ? [0.022, 0.01, d - 0.2] : [w - 0.2, 0.01, 0.022], isAlong ? at : 0, y + 0.084, isAlong ? 0 : at);
+    }
+  }
   for (const side of [-1, 1]) {
     b.box(style.wall, [w + over * 2, height, 0.16], 0, y + height / 2, side * (d / 2 - 0.03));
     b.box(style.wall, [0.16, height, d + over * 2], side * (w / 2 - 0.03), y + height / 2, 0);
@@ -166,8 +178,7 @@ export function dormer(b, style, faction, x, y, z, turn = 0) {
       [[[x + half, eave, front], [x + half, eave, back]], [[x, top, front], [x, top, back]]],
       [[[x - half, eave, back], [x - half, eave, front]], [[x, top, back], [x, top, front]]],
     ]) {
-      if (style.roof === SLATE) slates(b, foot, head);
-      else b.sheet(style.roof, [...foot, head[1], head[0]]);
+      cover(b, style.roof, foot, head);
     }
     for (const side of [-1, 1]) {
       b.beam(style.trim, [x, top - 0.03, front], [x + side * half, y + h - 0.07, front], 0.04, 0.07);
@@ -190,8 +201,9 @@ export function chimney(b, tile, x, y, z, top, width = 0.36) {
 export function dome(b, tile, x, y, z, radius) {
   const profile = [[1.12, 0], [1, 0.12], [0.93, 0.42], [0.72, 0.72], [0.4, 0.94], [0.1, 1.04]];
   if (tile === SLATE) b.at(x, y, z, 0, () => slatedLathe(b, profile.map(([r, h]) => [r * radius, h * radius]), 12));
+  else if (tile === 'orangeRoof') b.at(x, y, z, 0, () => tiledDome(b, profile.map(([r, h]) => [r * radius, h * radius]), radius > 0.45 ? 10 : 7));
   else b.add(tile, new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r * radius, h * radius)), 12), x, y, z);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; tile !== 'orangeRoof' && i < 6; i++) {
     const angle = (i / 6) * Math.PI * 2;
     for (let k = 1; k + 1 < profile.length; k++) {
       const [from, to] = [profile[k], profile[k + 1]].map(([r, h]) => [

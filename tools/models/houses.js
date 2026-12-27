@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { cornice, drainpipes, frenchChimney, frenchFloor, frenchRoof, frenchWindow, slates } from './chateau.js';
+import { cornice, drainpipes, frenchChimney, frenchFloor, frenchRoof, frenchWindow } from './chateau.js';
+import { corbels, spanishChimney, spanishFloor, spanishWindow } from './hacienda.js';
 import { awning, banner, lantern, pot, sacks } from './props.js';
-import { chimney, dormer, flatRoof, gableRoof, hipRoof, hullRoof } from './roofs.js';
+import { chimney, cover, dormer, flatRoof, gableRoof, hipRoof, hullRoof } from './roofs.js';
 import { random } from './shared.js';
 import { sign } from './yards.js';
 
@@ -39,6 +40,10 @@ export function onWalls(b, w, d, draw) {
 export function windowAt(b, style, x, y, { w = 0.32, h = 0.46, hasShutters = true, flowers = 0 } = {}) {
   if (style.faction === 'french' && !style.isBoarded) {
     frenchWindow(b, x, y, { w, h, shutters: hasShutters });
+    return;
+  }
+  if (style.faction === 'spanish' && !style.isBoarded && !flowers) {
+    spanishWindow(b, x, y, { w, h, shutters: hasShutters, isSimple: w < 0.3 });
     return;
   }
   b.picture('window', style.faction, w, h, x, y, 0.02);
@@ -168,27 +173,9 @@ const FLOORS = {
   french(b, style, { w, d, from, height, level, hasDoor, door, isPlain }) {
     frenchFloor(b, { w, d, from, height, level, hasDoor, door: (x) => door(b, style, x), onWalls, bays, plinth: PLINTH, isPlain });
   },
-  spanish(b, style, { w, d, from, height, level, hasDoor, door }) {
-    b.box(style.wall, [w, height, d], 0, from + height / 2, 0);
-    // Soubassement ocre au pied des murs blancs.
-    band(b, 'ochrePlaster', w, d, level ? from : from + 0.12, level ? 0.035 : 0.02, level ? 0.07 : 0.26);
-    onWalls(b, w, d, (length, name) => bays(length, 1.05).forEach((x, i, all) => {
-      const isMiddle = i === all.length >> 1;
-      if (hasDoor && name === 'front' && isMiddle) {
-        b.at(0, from - PLINTH, 0, 0, () => door(b, style, x, { w: 0.66, h: 0.9, isArched: true }));
-        return;
-      }
-      const isBalcony = level > 0 && name === 'front' && isMiddle;
-      const y = from + (isBalcony ? 0.44 : 0.52);
-      windowAt(b, style, x, y, { w: 0.34, h: isBalcony ? 0.74 : 0.44, hasShutters: level > 0 });
-      archOver(b, 'paleStone', x, y + (isBalcony ? 0.37 : 0.22), 0.17, 'glass');
-      if (isBalcony) balcony(b, x, from + 0.02);
-      else if (!level) {
-        // Grille de fer forgé.
-        for (const bar of [-0.1, 0, 0.1]) b.box('iron', [0.018, 0.5, 0.018], x + bar, y, 0.13);
-        for (const height_ of [-0.18, 0.16]) b.box('iron', [0.34, 0.018, 0.018], x, y + height_, 0.13);
-      }
-    }));
+  spanish(b, style, { w, d, from, height, level, hasDoor, door, isPlain }) {
+    const entrance = (x) => door(b, style, x, { w: 0.66, h: 0.9, isArched: true });
+    spanishFloor(b, { w, d, from, height, level, hasDoor, door: entrance, onWalls, bays, plinth: PLINTH, isPlain });
   },
   pirate(b, style, { w, d, from, height, level, hasDoor, door, base }) {
     const { range } = random(Math.round(w * 100 + d * 10 + level));
@@ -221,19 +208,6 @@ const FLOORS = {
   },
 };
 
-/** Balcon de bois devant une porte-fenêtre. */
-function balcony(b, x, y, width = 1) {
-  b.box('darkPlanks', [width, 0.07, 0.46], x, y, 0.24);
-  for (const side of [-1, 1]) {
-    b.beam('darkPlanks', [x + side * width * 0.36, y - 0.3, 0.02], [x + side * width * 0.36, y - 0.03, 0.36], 0.06);
-    b.box('darkPlanks', [0.05, 0.4, 0.05], x + side * (width / 2 - 0.03), y + 0.22, 0.44);
-    b.box('darkPlanks', [0.05, 0.05, 0.44], x + side * (width / 2 - 0.03), y + 0.4, 0.24);
-  }
-  b.box('darkPlanks', [width, 0.05, 0.06], x, y + 0.4, 0.44);
-  for (let i = 0; i < 7; i++) b.box('darkPlanks', [0.03, 0.36, 0.03], x + (i / 6 - 0.5) * (width - 0.1), y + 0.2, 0.44);
-  b.box('redCloth', [0.34, 0.3, 0.02], x + 0.2, y + 0.24, 0.475);
-}
-
 /** Chacun renvoie la hauteur de son faîte. */
 const ROOFS = {
   english(b, style, { w, d, y, options }) {
@@ -264,14 +238,9 @@ const ROOFS = {
     return ridge;
   },
   spanish(b, style, { w, d, y, options }) {
-    onWalls(b, w, d, (length) => {
-      const count = Math.round(length / 0.4);
-      for (let i = 0; i < count; i++) {
-        b.cylinder('darkPlanks', [0.045, 0.045, 0.36, 5], ((i + 0.5) / count - 0.5) * length, y - 0.08, 0.12, Math.PI / 2);
-      }
-    });
+    corbels(b, w, d, y, onWalls, options.isPlain ? 0.42 : 0.3);
     const roof = hipRoof(b, style, w, d, y + 0.05, { pitch: 0.36, over: 0.34 });
-    if (options.chimney) chimney(b, 'whitePlaster', -w * 0.24, y + 0.1, -d * 0.14, roof.ridge + 0.26, 0.32);
+    if (options.chimney) spanishChimney(b, -w * 0.24, y + 0.1, -d * 0.14, roof.ridge + 0.26);
     return roof.ridge;
   },
   pirate(b, style, { w, d, y, options }) {
@@ -353,8 +322,7 @@ export function porch(b, style, length, { height = 1.02, depth = 0.6, count = 3 
   b.box('paving', [length + 0.1, 0.12, depth + 0.1], 0, 0.04, depth / 2);
   b.at(0, 0.06, depth, 0, () => arcade(b, style, length, height, count));
   const [low, high, half, out] = [height + 0.08, height + 0.34, length / 2 + 0.14, depth + 0.18];
-  if (style.faction === 'french') slates(b, [[-half, low, out], [half, low, out]], [[-half, high, 0], [half, high, 0]]);
-  else b.sheet(style.roof, [[-half, low, out], [half, low, out], [half, high, 0], [-half, high, 0]]);
+  cover(b, style.roof, [[-half, low, out], [half, low, out]], [[-half, high, 0], [half, high, 0]]);
   b.sheet('darkPlanks', [[half, low - 0.05, out], [-half, low - 0.05, out], [-half, high - 0.05, 0], [half, high - 0.05, 0]]);
   for (const side of [-1, 1]) {
     const x = side * (length / 2);

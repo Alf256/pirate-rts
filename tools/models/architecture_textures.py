@@ -146,7 +146,7 @@ def masonry(rng, base, rows, columns, paving=False):
     return rgb,h,rough,ao
 
 def clay(rng, base):
-    cols,rows=8,7
+    cols,rows=10,8
     broad=fnoise(rng,[7,22,55],[.45,.35,.2])-.5
     grain=fnoise(rng,[65,125,240],[.44,.32,.24])-.5
     warp=field(rng,40)-.5
@@ -244,7 +244,7 @@ def make(name,seed):
     elif name=="stone": result=masonry(rng,[138,129,112],6,4)
     elif name=="redRoof": result=clay(rng,[143,74,54])
     elif name=="blueRoof": result=shingles(rng,[54,86,146],False)
-    elif name=="orangeRoof": result=clay(rng,[174,104,61])
+    elif name=="orangeRoof": result=clay(rng,[196,122,74])
     elif name=="shingles": result=shingles(rng,[111,96,74],True)
     elif name=="plaster": result=plaster(rng,[219,207,181])
     elif name=="whitePlaster": result=plaster(rng,[232,227,210])

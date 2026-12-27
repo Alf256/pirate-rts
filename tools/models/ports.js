@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder, grid } from './builder.js';
+import { harpedCorners } from './hacienda.js';
 import { arcade, doorAt, house, STYLES, windowAt, onWalls } from './houses.js';
 import {
   anchor, barrel, cannon, cannonballs, cart, coil, crate, lampPost, planksPile, pot, rocks,
@@ -123,6 +124,7 @@ export function bellTower(b, style) {
     windowAt(b, style, 0, 2.3, { w: 0.24, h: 0.5, hasShutters: false });
     if (name === 'front') doorAt(b, style, 0, { w: 0.5, h: 0.82, isArched: true, hasLantern: false });
   });
+  for (const [from, to] of [[0.3, 1.48], [1.62, height - 0.06]]) harpedCorners(b, side, side, from, to - from);
   // Chambre des cloches, ouverte sur quatre arcs.
   b.at(0, height + 0.06, 0, 0, () => {
     onWalls(b, side - 0.16, side - 0.16, (length) => arcade(b, style, length, 0.95, 1));

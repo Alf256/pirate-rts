@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { slatedLathe } from './chateau.js';
+import { tiledDome } from './hacienda.js';
 import { GROUND } from './courts.js';
 import { gable } from './shared.js';
 
@@ -36,6 +37,7 @@ export function shed(b, x, y, z, width, depth, height) {
 export function cone(b, tile, x, y, z, radius, height, sides = 12) {
   b.cylinder('darkPlanks', [radius * 1.02, radius * 0.96, 0.08, sides], x, y, z);
   if (tile === 'blueRoof') b.at(x, y + 0.03, z, 0, () => slatedLathe(b, [[radius * 1.06, 0], [0.05, height]], sides));
+  else if (tile === 'orangeRoof') b.at(x, y + 0.03, z, 0, () => tiledDome(b, [[radius * 1.06, 0], [0.05, height]], Math.min(sides, 10)));
   else b.cylinder(tile, [0.05, radius * 1.06, height, sides], x, y + height / 2 + 0.03, z);
   b.add('gold', new THREE.SphereGeometry(0.08, 7, 5), x, y + height + 0.09, z);
 }
