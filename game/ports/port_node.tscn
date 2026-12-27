@@ -14,23 +14,23 @@ script = ExtResource("1")
 [node name="Crates" type="Node3D" parent="Body"]
 
 [node name="First" parent="Body/Crates" instance=ExtResource("2")]
-transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, 0.35, 2.05, -1.55)
+transform = Transform3D(0, 0, 0.48, 0, 0.48, 0, -0.48, 0, 0, 0.96, 2.03, -1.05)
 visible = false
 
 [node name="Second" parent="Body/Crates" instance=ExtResource("2")]
-transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, 0.35, 2.05, -0.2)
+transform = Transform3D(0, 0, 0.48, 0, 0.48, 0, -0.48, 0, 0, 1.12, 2.03, 1.1)
 visible = false
 
 [node name="Third" parent="Body/Crates" instance=ExtResource("2")]
-transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, 0.35, 2.05, 1.15)
+transform = Transform3D(0.48, 0, 0, 0, 0.48, 0, 0, 0, 0.48, 1.56, 2.03, 3.3)
 visible = false
 
 [node name="Fourth" parent="Body/Crates" instance=ExtResource("2")]
-transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, 0.35, 3.8, -0.85)
+transform = Transform3D(0.48, 0, 0, 0, 0.48, 0, 0, 0, 0.48, 1.56, 2.03, 4.62)
 visible = false
 
 [node name="Fifth" parent="Body/Crates" instance=ExtResource("2")]
-transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, 0.35, 3.8, 0.45)
+transform = Transform3D(0.48, 0, 0, 0, 0.48, 0, 0, 0, 0.48, 7.4, 1.27, 2.62)
 visible = false
 
 [node name="Signs" type="Node3D" parent="."]

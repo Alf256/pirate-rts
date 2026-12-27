@@ -187,6 +187,8 @@ export class Builder {
     // Hauteur du sol pavé : `hem` y borde les murs. Sans pavés, il ne dessine rien.
     this.paving = null;
     this.marks = [];
+    /** Premier numéro de ses repères, pour un modèle posé sur un autre. */
+    this.firstMark = 0;
     this.routes = 0;
   }
 
@@ -495,7 +497,7 @@ export class Builder {
     }
     this.marks.forEach(([kind, matrix], i) => {
       const mark = new THREE.Object3D();
-      mark.name = `${kind}_${i}`;
+      mark.name = `${kind}_${this.firstMark + i}`;
       matrix.decompose(mark.position, mark.quaternion, mark.scale);
       mark.position.multiplyScalar(scale);
       model.add(mark);

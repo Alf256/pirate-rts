@@ -24,9 +24,11 @@ const TOWARDS_SEA = Math.PI / 2;
 const DECK = 1.5;
 /** Place de la porte dans le rempart ou la palissade : `Doorway.PORT_GATE` dans le jeu. */
 const GATE = -1.75;
+/** Où des porteurs débarquent, aux niveaux 2 à 4 : voir `port_bustle.js`. */
+const PASSAGES = [4.62, -1.45, -3.4];
 
 /** Soubassement, dallage, bordures et pontons d'accostage. */
-export function quay(b, style, [back, front, half], { hasFenders = true, sides = [-1, 1] } = {}) {
+export function quay(b, style, [back, front, half], { hasFenders = true, sides = [-1, 1], passages = [] } = {}) {
   const [width, middle] = [front - back, (front + back) / 2];
   const isWooden = style.faction === 'pirate';
   const wall = isWooden ? 'darkPlanks' : style.ground;
@@ -44,11 +46,11 @@ export function quay(b, style, [back, front, half], { hasFenders = true, sides =
     b.box(edge, [0.34, 0.16, half * 2], front - 0.13, GROUND + 0.03, 0);
     return;
   }
-  wharfDeck(b, style, front, half);
+  wharfDeck(b, style, front, half, DECK, passages);
 }
 
-/** Tablier de bois au bord de l'eau, sur ses pieux. */
-export function wharfDeck(b, style, front, half, deck = DECK) {
+/** Tablier de bois au bord de l'eau, sur ses pieux. `passages` : où l'on débarque, sans pieu. */
+export function wharfDeck(b, style, front, half, deck = DECK, passages = []) {
   const isWooden = style.faction === 'pirate';
   const { range } = random(13);
   const count = Math.round((half * 2) / 0.4);
@@ -61,7 +63,7 @@ export function wharfDeck(b, style, front, half, deck = DECK) {
   const posts = Math.round((half * 2) / 1.05);
   for (let i = 0; i <= posts; i++) {
     const z = (i / posts - 0.5) * (half * 2 - 0.2);
-    if (Math.abs(z) < 0.9) continue;
+    if (Math.abs(z) < 0.9 || passages.some((at) => Math.abs(z - at) < 0.4)) continue;
     const height = range(2.3, 2.65);
     b.cylinder('darkPlanks', [0.12, 0.14, height, 7], front + 0.2, GROUND + 0.42 - height / 2, z);
     if (i % 3 === 0) b.cylinder('rope', [0.145, 0.145, 0.16, 7], front + 0.2, GROUND + 0.2, z);
@@ -260,18 +262,17 @@ function goodsOnQuay(b, style) {
   scan(b, 'basket', -1.05, y, 0.35, 0.3, 1.1);
   scan(b, 'box', -0.95, y, -3.35, 1.1, 0.75);
   scan(b, 'chest', -2.05, y, 3.05 - (style.faction === 'pirate' ? 5.2 : 0), 1.9, style.faction === 'pirate' ? 0.8 : 0.6);
-  coil(b, 1.35, y + 0.04, -1.25);
-  coil(b, 1.3, y + 0.04, 4.15, 0.9);
+  coil(b, 1.35, y + 0.04, -2.75);
   planksPile(b, 0.75, y + 0.04, 5.1, 0.04, 1.4);
   cart(b, -2.35, y, -0.35, -0.7);
-  anchor(b, 1.25, y + 0.04, 3.5, 1.2);
-  lampPost(b, 1.4, y, 1.15, 0.4);
-  lampPost(b, 1.4, y, -3.5, 0.4);
+  anchor(b, 0.8, y + 0.04, 3.8, 1.2);
+  lampPost(b, 1.55, y, 1.45, 0.4);
+  lampPost(b, 1.4, y, -2.2, 0.4);
   b.mark('stand_merchant', -1.95, y, 1.35);
-  b.mark('stand_merchant', -2.15, y, -2.05);
-  // Du navire à la grange, et d'un étal à l'autre.
-  for (const [z, shift] of [[0.35, 0], [-0.35, -0.35]]) {
-    b.route('docker', [[6.1, PIER + 0.05, z], [2.35, PIER + 0.05, z], [1.45, y, z], [0.05, y, 0.4 + shift], [0.15 + shift, y, 3.6]]);
+  b.mark('stand_merchant', style.faction === 'pirate' ? -2.45 : -2.15, y, -2.05);
+  // Du navire à la grange, entre les piles du stock (`port_node.tscn`), et d'un étal à l'autre.
+  for (const [z, x, end] of [[0.35, 0.28, 3.3], [-0.35, -0.12, 2.15]]) {
+    b.route('docker', [[6.1, PIER + 0.05, z], [2.5, PIER + 0.05, z], [1.95, y, z], [x, y, z], [x, y, end]]);
   }
   b.route('woman', [[-0.55, y, 1.2], [-0.5, y, -1.9], [-0.35, y, -4.2]]);
   // Verdure au pied des murs.
@@ -297,7 +298,7 @@ function port(faction) {
     model.add(part);
   };
   layer('port', (b) => {
-    quay(b, style, [BACK, FRONT, HALF], { sides: [] });
+    quay(b, style, [BACK, FRONT, HALF], { sides: [], passages: PASSAGES });
     if (!isWooden) cornerTowers(b, style);
     quarters[faction](b, style);
     pier(b, style);

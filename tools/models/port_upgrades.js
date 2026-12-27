@@ -1,8 +1,11 @@
 import { Builder } from './builder.js';
+import {
+  firstLighter, numbered, secondBerth, secondLighter, thirdBerth,
+} from './port_bustle.js';
 import { house, STYLES } from './houses.js';
 import { GROUND, SCALE } from './ports.js';
 import {
-  barrel, crate, lampPost, rowboat, sacks,
+  barrel, crate, lampPost, rowboat,
 } from './props.js';
 import { gunTower } from './rampart.js';
 import { dome } from './roofs.js';
@@ -12,8 +15,7 @@ import { cone, mast, pennant } from './upgrade_parts.js';
 const Y = GROUND + 0.02;
 
 /** Second appontement, avec son mât et ses marchandises. */
-function portSecond() {
-  const b = new Builder();
+function portSecond(b) {
   b.at(3.3, GROUND, 5, 0, () => {
     b.box('planks', [3.4, 0.14, 1.7], 0, -0.1, 0);
     for (const x of [-1.4, 0, 1.4]) for (const z of [-0.75, 0.75]) b.cylinder('darkPlanks', [0.12, 0.14, 3.4, 7], x, -1.5, z);
@@ -26,12 +28,13 @@ function portSecond() {
   });
   lampPost(b, 4.8, GROUND, 4.4, 0.4);
   rowboat(b, 3.3, 0.12, 6.5, 0.1);
-  return b;
+  secondBerth(b);
 }
 
 /** Petite tour à canon au coin du quai : le port tire de là. */
 function portThird(b, style) {
   b.at(0.7, 0, -4.75, 0, () => gunTower(b, style));
+  firstLighter(b);
 }
 
 /** Tour de l'horloge, simple tour de guet sans cadran chez les pirates, qui monte entre les logis et la grange, et les ballots de la douane. */
@@ -57,26 +60,28 @@ function portFourth(b, style) {
     pennant(b, 0, top + 2.8, 0, 'yellowCloth', 1.1);
   });
   for (const [x, up, z, size] of [[-2.9, 0, 0.35, 0.6], [-2.35, 0, 0.75, 0.55], [-2.7, 0.6, 0.5, 0.46]]) crate(b, x, Y + up, z, size, x);
-  sacks(b, 0.1, Y, 1.9, 0.4);
+  thirdBerth(b);
 }
 
 /** Le grand mât du port. */
 function portFifth(b) {
   mast(b, 1.15, GROUND, -1.9, 7, 'redCloth');
   pennant(b, 1.15, GROUND + 6.8, -1.9, 'yellowCloth', 1.4);
+  secondLighter(b);
 }
 
 /** Ces deux tours changent d'une civilisation à l'autre. */
-const drawn = (draw, style) => () => {
+const drawn = (level, draw, style) => () => {
   const b = new Builder();
+  numbered(b, level);
   draw(b, style);
   return b.build(SCALE);
 };
 export const portUpgrades = {
-  upgrade_port_2: () => portSecond().build(SCALE),
+  upgrade_port_2: drawn(2, portSecond),
   ...Object.fromEntries(Object.entries(STYLES).flatMap(([faction, style]) => [
-    [`upgrade_port_3_${faction}`, drawn(portThird, style)],
-    [`upgrade_port_4_${faction}`, drawn(portFourth, style)],
+    [`upgrade_port_3_${faction}`, drawn(3, portThird, style)],
+    [`upgrade_port_4_${faction}`, drawn(4, portFourth, style)],
   ])),
-  upgrade_port_5: drawn(portFifth),
+  upgrade_port_5: drawn(5, portFifth),
 };
