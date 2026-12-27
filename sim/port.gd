@@ -19,6 +19,8 @@ var opened_levels: Dictionary[int, int] = {}
 ## tous, comme celui du moulin du champ.
 var reserve_levels: Dictionary[int, int] = {}
 var mill_level: int = 0
+## De même pour l'indigoterie de sa carrière.
+var indigo_level: int = 0
 ## Cargaisons en attente, par ressource.
 var stockpile: Dictionary[int, int] = {}
 ## Bâtiments terminés, valeurs de `Building`. Visibles par tous.
@@ -144,6 +146,7 @@ func offered_goods() -> Array[int]:
 			return (
 				goods in harvestable or stock_of(goods) > 0
 				or goods in products() or goods in harvests()
+				or goods == Goods.INDIGO and indigo_level > 0
 			)
 	)
 
@@ -336,6 +339,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
 		"opened_levels": opened_levels.duplicate(),
 		"reserve_levels": reserve_levels.duplicate(), "mill_level": mill_level,
+		"indigo_level": indigo_level,
 		"building_reserves": building_reserves,
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
@@ -383,6 +387,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.opened_levels.assign(data["opened_levels"] as Dictionary)
 	port.reserve_levels.assign(data["reserve_levels"] as Dictionary)
 	port.mill_level = data["mill_level"]
+	port.indigo_level = data["indigo_level"]
 	port.building_reserves = data["building_reserves"]
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.is_keeping_wood = data.get("is_keeping_wood", false)

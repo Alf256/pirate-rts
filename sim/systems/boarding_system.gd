@@ -235,6 +235,7 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 			state.balance.stolen_cargo_points
 			+ state.balance.skill_bonus(ship.owner_id, &"stolen_cargo_points")
 		)
+		points += target.hold.count(Goods.INDIGO) * state.balance.stolen_indigo_points
 	if target.is_rescue:
 		points = 0
 	ship.gain_experience(state.balance)

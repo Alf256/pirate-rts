@@ -242,13 +242,19 @@ function enclosure(side, mill = 0) {
   return b.build(1 / DEPOSIT);
 }
 
-/** Celle d'une carrière ou d'une mine s'ouvre sur l'ouvrage. Le fond de la cour est vers -Z. */
-function rockYard() {
+/**
+ * Celle d'une carrière ou d'une mine s'ouvre sur l'ouvrage. Le fond de la cour est vers -Z.
+ * `mill` : de même, pour l'indigoterie d'une carrière.
+ */
+function rockYard(mill = 0) {
   const b = new Builder();
   const [x, z] = [YARD.width / 2, YARD.depth / 2];
-  fence(b, [-x, -z], [-x, z], 3);
-  fence(b, [x, -z], [-x, -z], 5);
-  fence(b, [x, z], [x, -z], 7);
+  const [left, right] = [mill === 2 ? -x - YARD.mill : -x, mill === 1 ? x + YARD.mill : x];
+  fence(b, [left, -z], [left, z], 3);
+  fence(b, [right, -z], [left, -z], 5);
+  fence(b, [right, z], [right, -z], 7);
+  if (mill === 1) fence(b, [x, z], [right, z], 9);
+  if (mill === 2) fence(b, [left, z], [-x, z], 9);
   return b.build(1);
 }
 
@@ -418,7 +424,8 @@ function wildSpices() {
 export const farms = {
   field: () => field(0), field_barn: () => field(1), field_parcels: () => field(2),
   plantation: () => plantation(0), plantation_dryer: () => plantation(1), plantation_parcels: () => plantation(2),
-  field_wild: wildField, plantation_wild: wildSpices, farm_fence_rock: rockYard,
+  field_wild: wildField, plantation_wild: wildSpices, farm_fence_rock: () => rockYard(),
+  ...Object.fromEntries([1, 2].map((mill) => [`farm_fence_rock_${mill}`, () => rockYard(mill)])),
   ...Object.fromEntries(['back', 'left', 'right'].flatMap((side) => [
     [`farm_fence_${side}`, () => enclosure(side)],
     ...[1, 2].map((mill) => [`farm_fence_${side}_${mill}`, () => enclosure(side, mill)]),

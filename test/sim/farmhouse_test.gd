@@ -166,18 +166,19 @@ func test_the_yard_of_a_house_touches_its_field() -> void:
 		)
 
 
-## La cour d'un champ garde la place d'un moulin, à côté de la maison mais pas contre elle.
-func test_every_field_keeps_room_for_a_mill_on_the_real_map() -> void:
+## La cour d'un champ garde la place d'un moulin, celle d'une carrière la place d'une
+## indigoterie, à côté de la maison mais pas contre elle.
+func test_every_field_and_quarry_keeps_room_for_its_extension_on_the_real_map() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	for deposit: Deposit in map.deposits:
 		var yard: FarmYard = map.farm_yard(deposit)
-		assert_bool(yard.mill_side != 0).is_equal(deposit.goods == Goods.FOOD)
+		assert_bool(yard.mill_side != 0).is_equal(deposit.goods in [Goods.FOOD, Goods.STONE])
 		if yard.mill_side == 0:
 			continue
 		var place: Vector2 = yard.mill_place()
 		assert_float(yard.distance_to(place)).is_equal(0.0)
-		assert_float(place.distance_to(yard.place)).is_between(8.0, 9.5)
-		var why: String = "Moulin en %s" % place
+		assert_float(place.distance_to(yard.place)).is_between(7.0, 9.5)
+		var why: String = "Extension en %s" % place
 		# Une pente s'aplanit, mais rien ne cache la maison ni le moulin au joueur.
 		assert_float(map.height_at(place)).override_failure_message(why).is_greater(Farmhouse.LOWEST)
 		for spot: Vector2 in [yard.place, place]:

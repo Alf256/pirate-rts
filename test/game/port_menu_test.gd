@@ -113,7 +113,7 @@ func test_the_signs_of_the_port_hide_behind_its_open_menu() -> void:
 	assert_bool(signs.visible).is_true()
 
 
-func test_the_top_bar_counts_the_ten_goods_on_one_line() -> void:
+func test_the_top_bar_counts_the_eleven_goods_on_one_line() -> void:
 	_state.ports[_port_id].stockpile = {Goods.RUM: 2, Goods.GUNPOWDER: 1}
 	_show()
 	await await_idle_frame()
@@ -122,7 +122,7 @@ func test_the_top_bar_counts_the_ten_goods_on_one_line() -> void:
 	for item: Control in totals.get_children():
 		assert_bool(item.visible).is_true()
 		heights[item.position.y] = true
-	assert_int(totals.get_child_count()).is_equal(10)
+	assert_int(totals.get_child_count()).is_equal(11)
 	assert_int(heights.size()).is_equal(1)
 	assert_str(totals.text_for(Goods.RUM)).is_equal("2")
 	var bar: Control = _scene.get_node("Interface/ScorePanel")

@@ -34,6 +34,37 @@ func test_the_mill_stands_in_a_wider_yard_once_built() -> void:
 	)
 
 
+func test_an_indigo_works_stands_in_the_wider_yard_of_a_quarry() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for quarry: Deposit in map.deposits:
+		if quarry.goods != Goods.STONE:
+			continue
+		var node: DepositNode = auto_free(
+			(load("res://game/deposits/deposit_node.tscn") as PackedScene).instantiate()
+		)
+		add_child(node)
+		node.setup(map.height_at)
+		node.position = MapSpace.to_scene(quarry.position)
+		node.show_deposit(quarry)
+		node.show_state(DepositNode.OPENED)
+		var yard: FarmYard = map.farm_yard(quarry)
+		for level: int in [1, Balance.MAX_LEVEL]:
+			node.show_house(Faction.FRENCH, 1, yard, 0, level)
+			assert_object(node._fence_scene).is_same(DepositNode.WORKS_FENCES[yard.mill_side])
+			var works: MillNode = node.find_children("*", "MillNode", true, false)[0]
+			assert_int(works.level()).is_equal(level)
+			# Tout tient dans la clôture.
+			for part: MeshInstance3D in works.find_children("*", "MeshInstance3D", true, false):
+				if part.get_parent().is_queued_for_deletion():
+					continue
+				for corner: Vector3 in part.mesh.get_faces():
+					var spot: Vector2 = MapSpace.to_map(part.global_transform * corner)
+					if yard.distance_to(spot) > 0.0:
+						fail("%s dépasse de la cour en %s" % [level, spot - yard.mill_place()])
+						return
+		node.queue_free()
+
+
 func test_the_mill_and_its_sails_grow_at_each_level() -> void:
 	for faction: int in FACTIONS:
 		var height: float = 0.0
@@ -89,7 +120,7 @@ func test_the_sails_touch_nothing() -> void:
 func _mill(faction: int, level: int) -> MillNode:
 	var mill: MillNode = auto_free(MillNode.new())
 	add_child(mill)
-	mill.show_mill(faction, level)
+	mill.show_mill(Goods.FOOD, faction, level, Vector2.DOWN)
 	return mill
 
 
