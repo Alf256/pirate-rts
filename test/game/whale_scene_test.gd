@@ -90,6 +90,33 @@ func test_its_body_bends_as_it_dives() -> void:
 	assert_float(tail_top).is_greater(1.0)
 
 
+## Un sillage en surface, qui s'efface quand elle s'enfonce, et aucun de loin.
+func test_a_wake_follows_it_only_at_the_surface() -> void:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	add_child(node)
+	node.cycle = 0.0
+	var time: float = 0.0
+	for _step: int in 80:
+		time += 0.05
+		_whale.position.x += 0.12
+		node.show_whale(_whale, time)
+		node.advance(0.05, time)
+	assert_float(node._wake.strength).is_greater(0.7)
+	_whale.is_far = true
+	for _step: int in 60:
+		time += 0.05
+		_whale.position.x += 0.12
+		node.show_whale(_whale, time)
+		node.advance(0.05, time)
+	assert_bool(node._wake.visible).is_false()
+	_whale.is_far = false
+	node.show_whale(_whale, time)
+	node.leave()
+	for _step: int in 160:
+		node.advance(0.05, time)
+	assert_bool(node._wake.visible).is_false()
+
+
 ## Hors de vue, elle s'enfonce sur son élan au lieu de se figer.
 func test_it_keeps_gliding_when_it_leaves_the_view() -> void:
 	var node: WhaleNode = auto_free(WhaleNode.new())

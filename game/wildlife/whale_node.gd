@@ -38,14 +38,19 @@ const LINKS: int = 8
 const LINK: float = 2.0
 const MIDDLE: int = 4
 ## La tête mène et la queue suit : retard, en secondes, par unité de longueur.
-const LAG: float = 0.18
+const LAG: float = 0.23
 ## Le corps ne se plie jamais plus que cela, en degrés, devant puis derrière.
-const NECK: float = 16.0
-const BACK: float = 34.0
+const NECK: float = 22.0
+const BACK: float = 42.0
 const SUPPLE_TIME: float = 0.2
+## De côté, il épouse la courbe de sa route, sans se plier plus que cela par unité.
+const MOST_CURVE: float = 0.07
+const CURVE_TIME: float = 0.7
+## Vitesse, par seconde, où le sillage est entier.
+const FULL_WAKE: float = 2.0
 ## Nage : battements par seconde, en radians, et angle de la queue en degrés.
 const BEAT: float = 1.25
-const BEAT_ANGLE: float = 10.0
+const BEAT_ANGLE: float = 14.0
 ## Dans un saut, elle tourne sur elle-même d'un tour, et retombe sur le flanc.
 const SPIN_START: float = 19.4
 const SPIN_END: float = 23.4
@@ -117,7 +122,10 @@ var _turn: float = 0.0
 ## Angle de chaque point de la colonne par rapport au milieu, et phase de la nage.
 var _angles: PackedFloat32Array = []
 var _beat: float = randf() * TAU
+var _curve: float = 0.0
+var _wake := WhaleWake.new()
 var _is_under: bool = false
+var _is_far: bool = false
 var _has_left: bool = false
 ## Vues reçues : l'heure, puis la place et le cap.
 var _times: PackedFloat32Array = []
@@ -133,6 +141,7 @@ func _init() -> void:
 	(material_override as ShaderMaterial).set_shader_parameter(&"is_supple", true)
 	_angles.resize(LINKS)
 	splash(9)
+	add_child(_wake)
 	wear(breed)
 
 
@@ -154,6 +163,7 @@ func show_whale(whale: Whale, time: float) -> void:
 	_has_left = false
 	hunter_id = whale.hunter_id
 	multimesh.visible_instance_count = 0 if whale.is_far else 1
+	_is_far = whale.is_far
 	_spray.show_over_fog(whale.is_far)
 	_spray.scale = Vector3.ONE * (FAR_BLOW if whale.is_far else 1.0)
 	_times.append(time)
@@ -314,12 +324,24 @@ func _curl(delta: float) -> void:
 		var ahead: float = along * LAG
 		var most: float = NECK if along > 0.0 else BACK
 		var bent: float = _tilt_ahead(ahead) + _left_to_ease(ahead).y - tilt
-		var back: float = maxf(LINK - along, 0.0) / 9.4
+		var back: float = maxf(LINK * 2.0 - along, 0.0) / 11.4
 		var target: float = most * tanh(bent / most) + BEAT_ANGLE * back * back * sin(
 			_beat - back * 2.4
 		)
 		_angles[link] = lerpf(_angles[link], deg_to_rad(target), 1.0 - exp(-delta / SUPPLE_TIME))
-	(material_override as ShaderMaterial).set_shader_parameter(&"spine", spine())
+	var speed: float = _drift.length()
+	var curve: float = _turn * scale.x / maxf(speed, 1.0)
+	_curve = lerpf(
+		_curve, clampf(curve, -MOST_CURVE, MOST_CURVE), 1.0 - exp(-delta / CURVE_TIME)
+	)
+	var material: ShaderMaterial = material_override
+	material.set_shader_parameter(&"spine", spine())
+	material.set_shader_parameter(&"curve", _curve)
+	material.set_shader_parameter(&"stroke", _beat)
+	_wake.follow(
+		_body(cycle).x + _left_to_ease().x, 0.0 if _is_far else speed / FULL_WAKE, _curve,
+		Carcass.GIRTHS[breed] * WhaleLook.BUILDS[breed].z * 0.8, delta
+	)
 
 
 func _tilt_ahead(ahead: float) -> float:

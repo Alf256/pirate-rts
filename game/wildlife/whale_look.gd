@@ -31,7 +31,7 @@ const LEANS: Dictionary[int, Vector2] = {
 	WhaleBreed.BLUE: Vector2.ZERO,
 	WhaleBreed.SPERM: Vector2(0.9, -0.35),
 }
-## Les longues nageoires de la baleine à bosse battent lentement, celles des autres à peine.
+## Les longues nageoires de la baleine à bosse battent lentement, les autres sont plus courtes.
 const FINS: Dictionary[int, float] = {
-	WhaleBreed.HUMPBACK: 0.22, WhaleBreed.BLUE: 0.08, WhaleBreed.SPERM: 0.1,
+	WhaleBreed.HUMPBACK: 0.3, WhaleBreed.BLUE: 0.26, WhaleBreed.SPERM: 0.26,
 }
