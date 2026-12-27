@@ -4,22 +4,70 @@ import { lump, random } from './shared.js';
 
 /** Abords des maisons et des quais : jardins, clôtures, linge et pêche. */
 
-/** Clôture de bois entre deux points [x, z], plantée assez bas pour suivre la pente. */
+/** Ce qui dérange une clôture : une traverse tombée, une réparation, une jambe de force, une perche. */
+const MISHAPS = ['fallen', 'mended', 'propped', 'extra'];
+
+/**
+ * Clôture de bois entre deux points [x, z], plantée assez bas pour suivre la pente. Ses poteaux
+ * penchent et ses planches sont inégales, mais celles du bas la ferment d'un bout à l'autre et
+ * ses deux bouts restent droits : l'ouverture d'un champ ne bouge pas. Ce qui dépasse va du côté
+ * de +Z quand la clôture va vers +X : dehors, si on fait le tour dans ce sens.
+ */
 export function fence(b, from, to, seed = 3) {
-  const { range } = random(seed * 37);
+  const { range, next } = random(seed * 37);
   const [start, end] = [from, to].map(([x, z]) => new THREE.Vector2(x, z));
   const length = start.distanceTo(end);
-  const count = Math.max(1, Math.round(length / 0.62));
-  const at = (t) => start.clone().lerp(end, t);
-  for (let i = 0; i <= count; i++) {
-    const { x, y: z } = at(i / count);
-    const height = range(0.48, 0.58);
-    b.cylinder('greyPlanks', [0.032, 0.042, height + 0.6, 5], x, (height - 0.6) / 2, z, range(-0.05, 0.05), 0, range(-0.05, 0.05));
+  const along = end.clone().sub(start).divideScalar(length);
+  const side = new THREE.Vector2(-along.y, along.x);
+  const count = Math.max(1, Math.round(length / 0.64));
+  const posts = Array.from({ length: count + 1 }, (_, i) => {
+    const isEnd = i === 0 || i === count;
+    const slant = isEnd ? 0.04 : next() < 0.24 ? 0.42 : 0.17;
+    return {
+      at: (i / count) * length + (isEnd ? 0 : range(-0.13, 0.13)),
+      height: isEnd ? range(0.6, 0.66) : range(0.44, 0.76),
+      lean: [range(-slant, slant), range(-Math.min(slant, 0.12), slant)],
+      tile: next() < 0.16 ? 'darkPlanks' : 'greyPlanks',
+    };
+  });
+  /** Un point de la clôture, là où penche le poteau `i`, `past` plus loin. */
+  const on = (i, y, past = 0, out = 0) => {
+    const { at, lean } = posts[i];
+    const spot = start.clone().addScaledVector(along, at + lean[0] * y + past).addScaledVector(side, lean[1] * y + out);
+    return [spot.x, y, spot.y];
+  };
+  posts.forEach(({ height, tile }, i) => {
+    b.beam(tile, on(i, -0.5), on(i, height), i === 0 || i === count ? 0.085 : range(0.062, 0.095));
+  });
+  // Un accroc toutes les quatre à six travées, jamais deux fois de suite le même.
+  const mishaps = new Map();
+  let last = Math.floor(range(0, MISHAPS.length));
+  for (let i = 1 + Math.floor(range(0, 3)); i < count - 1; i += 4 + Math.floor(range(0, 3))) {
+    last = (last + 1 + Math.floor(range(0, MISHAPS.length - 1))) % MISHAPS.length;
+    mishaps.set(i, MISHAPS[last]);
   }
-  for (const height of [0.2, 0.4]) {
-    for (let i = 0; i < count; i++) {
-      const [a, c] = [at(i / count), at((i + 1) / count)];
-      b.beam('greyPlanks', [a.x, height + range(-0.03, 0.03), a.y], [c.x, height + range(-0.03, 0.03), c.y], 0.025, 0.06);
+  const rail = (i, low, high, tile = next() < 0.12 ? 'darkPlanks' : 'greyPlanks') => b.beam(
+    tile, on(i, low, -range(0.02, 0.15)), on(i + 1, high, range(0.02, 0.15)), 0.028, range(0.05, 0.085),
+  );
+  for (let i = 0; i < count; i++) {
+    const mishap = mishaps.get(i);
+    rail(i, 0.19 + range(-0.06, 0.06), 0.19 + range(-0.06, 0.06));
+    const top = [0.42 + range(-0.08, 0.08), 0.42 + range(-0.08, 0.08)];
+    if (mishap === 'fallen') {
+      // Elle ne tient plus que d'un côté ; l'autre bout est dans l'herbe.
+      b.beam('greyPlanks', on(i, top[0], -0.06, 0.03), on(i + 1, 0.03, -0.05, 0.24), 0.028, 0.07);
+      continue;
+    }
+    rail(i, ...top);
+    if (mishap === 'mended') {
+      // Deux planches neuves clouées en travers, et une corde autour du poteau.
+      b.beam('tan', on(i, 0.12, -0.14, 0.05), on(i + 1, 0.56, 0.18, 0.05), 0.03, 0.12);
+      b.beam('tan', on(i, 0.44, -0.14, 0.055), on(i, 0.38, 0.46, 0.055), 0.03, 0.11);
+      for (const y of [0.33, 0.37, 0.41]) b.beam('strawBand', on(i, y, -0.055), on(i, y, 0.055), 0.11, 0.025);
+    } else if (mishap === 'propped') {
+      b.beam('darkPlanks', on(i, 0.46), on(i, -0.05, range(-0.12, 0.12), 0.42), 0.05);
+    } else if (mishap === 'extra') {
+      b.beam('tan', on(i, 0.6, -0.3), on(i + 1, 0.56, 0.42), 0.055);
     }
   }
 }

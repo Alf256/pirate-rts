@@ -14,7 +14,7 @@ var _map: SeaMap = CaribbeanMap.create()
 
 func test_every_crew_finds_its_door_without_crossing_a_wall() -> void:
 	for deposit: Deposit in _map.deposits:
-		if not DepositNode.OPENED_MODELS.has(deposit.goods):
+		if not DepositLayouts.MODELS.has(deposit.goods):
 			continue
 		for level: int in [1, 3, 5]:
 			var node: DepositNode = _opened(deposit, [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE][level / 2], level)
@@ -84,7 +84,7 @@ func _opened(deposit: Deposit, faction: int, level: int) -> DepositNode:
 	node.setup(func(_place: Vector2) -> float: return 1.0)
 	node.position = MapSpace.to_scene(deposit.position) + Vector3.UP
 	add_child(node)
-	node.show_deposit(deposit)
+	node.show_deposit(deposit, DepositLayouts.of(_map, deposit))
 	node.show_state(DepositNode.OPENED)
 	if deposit.rock == Vector2.ZERO:
 		node.show_turn(_map.gate_turn(deposit, _map.nearest_port(deposit.position)))
