@@ -90,7 +90,7 @@ func test_he_points_at_the_target_then_takes_the_helm_again() -> void:
 	ship.heading = 0.5
 	node.add_sample(0.0, ship)
 	node.show_at(0.0)
-	node.show_broadside(ship.larboard())
+	node.show_broadside(ship.larboard(), 3)
 	_wait(node.captain(), 2.0)
 	assert_int(node.captain().task()).is_equal(ShipCrew.Task.POINT)
 	var side: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, node.captain().yaw() + MapSpace.to_yaw(ship.heading))

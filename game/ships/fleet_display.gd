@@ -70,6 +70,7 @@ func show_view(view: PlayerView) -> void:
 				_nodes[ship.id].set_look(ship.type, faction, ship.ship_class)
 		_nodes[ship.id].show_flagship(ship, faction)
 		_nodes[ship.id].show_modules(ship.modules)
+		_nodes[ship.id].show_guns(balance.broadside_of(ship))
 		if ship.launching != null and not _launches.has(ship.id):
 			_launches[ship.id] = LaunchEffect.create(
 				ship.launching, ship.type, faction, ship.ship_class
@@ -83,7 +84,13 @@ func show_event(event: MatchEvent) -> void:
 		return
 	var node: ShipNode = node_for(event.data["ship_id"] as int)
 	if node != null:
-		node.show_broadside(event.data["flank"] as Vector2)
+		node.show_broadside(event.data["flank"] as Vector2, event.data["count"] as int)
+
+
+## Bouches des canons que ce navire tire de ce côté. Vide s'il n'est pas affiché.
+func muzzles(ship_id: int, direction: Vector2, count: int) -> PackedVector3Array:
+	var node: ShipNode = node_for(ship_id)
+	return PackedVector3Array() if node == null else node.muzzles(direction, count)
 
 
 func node_for(ship_id: int) -> ShipNode:

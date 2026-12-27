@@ -87,6 +87,11 @@ func select_soldiers(soldiers_ids: Array[int]) -> void:
 	_refresh_panel()
 
 
+## Ouvre le menu de ce port, comme un clic sur lui.
+func open_port(port_id: int) -> void:
+	_port_menu.select(port_id)
+
+
 ## Le menu s'efface pendant que le joueur choisit la place d'un bâtiment.
 func set_placing(is_placing: bool) -> void:
 	_is_placing = is_placing

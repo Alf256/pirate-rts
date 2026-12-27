@@ -130,7 +130,7 @@ Propres aux Espagnols :
 | 3 | Reliquaire | 50 points par relique |
 | 3 | Grand fort | 2 canons de plus par Fort, sur deux batteries hautes que tous les joueurs voient |
 
-**Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
+**Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois par colonie, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
 
 **Reliques.** La première apparaît une minute après l'achat de la compétence, la suivante 5 minutes après la remise ou la perte de la précédente. Elle attend sur une île, à plus de 50 unités de tout port et de la relique d'avant, là où des soldats peuvent débarquer et marcher. Seul son joueur la voit, d'une croix d'or sur la minicarte. Une de ses unités la ramasse en passant et la porte à une de ses missions, contre 3 or. Les autres joueurs peuvent attaquer l'unité, sans savoir ce qu'elle porte : si elle tombe à terre, la relique reste là ; en mer, elle est perdue.
 
@@ -430,7 +430,8 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Comptoir commercial
 
-- Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que les ports du joueur peuvent déjà fournir, jamais de l'or.
+- Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que ce port peut réunir à lui seul, jamais de l'or : ce qu'il produit ou peut exploiter, dans la limite de son stock, ou ce qu'il a déjà. Deux colonies avec comptoir ont chacune leur commande.
+- Une commande qui attend une réponse laisse un petit parchemin en haut à droite, sous les quêtes : il nomme la colonie et dit l'échange. Un clic y mène la caméra et ouvre le menu du port. Il part avec la réponse.
 - Accepter met ces cargaisons de côté aussitôt, prises dans le port du comptoir. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
 - Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus par niveau du comptoir.
 - À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. La commande rapporte ses points quand il quitte le quai chargé, même s'il est coulé ensuite ; coulé à quai, il n'en rapporte aucun. L'or, exporté ensuite, en rapporte aussi. La suivante arrive 60 secondes après.
@@ -443,7 +444,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Coulé ou abordé | L'or est perdu, la commande est remboursée | Seul le chargement est perdu |
 | Port pris ou comptoir détruit | Il fait demi-tour avec son or, la commande est remboursée | Rien ne change : il repart |
 
-- Un remboursement va aux ports qui ont payé ; si l'un d'eux a été pris entre-temps, à celui du comptoir.
+- Un remboursement va au port du comptoir, le seul à avoir payé.
 - Un comptoir pris par les pirates reste fermé.
 
 ### Navire de la Compagnie
@@ -451,13 +452,13 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Demande la compétence du même nom, mais pas de comptoir commercial. Quand le stock d'un port est plein d'une ressource que l'Europe achète, un navire marchand part du bord Europe pour ce port. Le joueur n'a rien à faire.
 - Il charge en 12 secondes jusqu'à 2 cargaisons de ce qui est plein, et repart. Il ne touche pas au reste : le joueur garde de quoi bâtir. Si plus rien n'est plein à son arrivée, il repart à vide.
 - Chaque cargaison rapporte autant qu'un export, et 10 points de plus, quand il quitte le quai chargé. Elle compte pour une quête d'export.
-- Il n'y en a qu'un à la fois par joueur. Le suivant part au plus tôt 120 secondes après la disparition du précédent, 40 dans une partie d'essai.
+- Il n'y en a qu'un à la fois par colonie. Le suivant part au plus tôt 120 secondes après la disparition du précédent, 40 dans une partie d'essai.
 - Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Coulé ou abordé, il perd seulement ce qu'il porte. Si son port est pris, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
 
 ### Comptoir pirate
 
 - Un par port, 3 bois et 2 pierres. Il faut la compétence du même nom : sans elle, le menu ne le montre pas. Pris par un joueur qui ne l'a pas, il ne sert à rien.
-- Un contrebandier vient d'Europe toutes les 5 minutes, si le port a de quoi lui vendre : épices, fourrures ou rhum. Un seul à la fois par joueur, qui n'a rien à faire.
+- Un contrebandier vient d'Europe toutes les 5 minutes, si le port a de quoi lui vendre : épices, fourrures ou rhum. Un seul à la fois par colonie. Le joueur n'a rien à faire.
 - Il achète 2 cargaisons du port et laisse 1, 2, 3, 4 ou 5 or pour chacune, selon le niveau du comptoir, même au-delà de la limite du stock. Chacune rapporte aussi 25 points quand il quitte le quai chargé. S'il en trouve moins, il paie seulement celles-là ; s'il n'en trouve aucune, il repart avec son or.
 - Les épices, fourrures et rhum pris à l'abordage vont au stock de ce port, s'il a de la place. Ils rapportent toujours leurs points d'abordage.
 - Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Il porte de l'or à l'aller et des marchandises au retour. Si le port est pris ou le comptoir détruit, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
@@ -853,6 +854,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - La chance se lit avant de tirer : au-dessus de l'ennemi que vise le pointeur, ou de celui qu'attaquent les navires sélectionnés. Verte à bonne distance, orange au-delà, « Hors de portée » sinon. Pour un groupe, c'est celle du navire le mieux placé. Quand un ennemi approche, un cercle autour du navire montre la bonne distance.
 - Un navire qui attaque se tient bord à bord avec sa cible, d'un seul côté, à la bonne distance de sa sorte de canon la plus nombreuse : environ 19 unités avec des canons courts, 58 avec des longs. Avec des boulets chaînés, il s'approche à 12 et à 50.
 - Convois, corsaires, navires marchands et flotte au trésor suivent les mêmes règles.
+- **À l'écran** : les canons embarqués se voient à leur place, aux sabords puis sur le pont ; un sabord sans canon reste vide, sans mantelet. Chaque bord montre ceux qu'il tire, et ceux à longue portée ont un tube plus long. Un boulet part de la bouche de chaque canon qui tire, en trois salves rapprochées ; le canon recule et fume quelques secondes, et l'équipage sert ce bord. Touché : des éclats de bois volent de la coque. Manqué : une gerbe d'eau à côté. Un boulet chaîné vole en deux boulets reliés, qui tournent.
 - Seul le propriétaire voit la recharge. Qui voit le tireur voit la fumée sur son flanc ; qui voit la cible voit les boulets toucher ou tomber à l'eau. Il faut voir les deux navires pour voir d'où viennent les boulets : un tireur caché le reste.
 - Avec des boulets pleins, une bordée entière n'emporte jamais plus de la moitié de la coque d'un petit navire, sauf avec une compétence : un pirate a le temps d'aborder.
 
