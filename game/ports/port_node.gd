@@ -17,6 +17,9 @@ const RIGHT_EDGE: String = "edge_right"
 const RESERVE: String = "Reserve"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
+## Les caisses du stock sur le ponton d'un village, en deux files. Il est plus bas qu'un quai.
+const PIER_START := Vector3(2.0, 1.37, 0.52)
+const PIER_STEP: float = 1.35
 ## Chantier du grenier d'un village : celui de l'entrepôt suit le quai d'un port.
 const VILLAGE_SITE: int = Building.DISTILLERY
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
@@ -101,6 +104,11 @@ func set_faction(faction: int) -> void:
 	_is_village = faction == Faction.ISLANDER
 	var model: Node3D = FactionModels.create(FactionModels.port_scene(faction))
 	_body.add_child(model)
+	if _is_village:
+		for index: int in _crates.size():
+			(_crates[index] as Node3D).position = PIER_START * Vector3(
+				1.0, 1.0, 1.0 if index % 2 else -1.0
+			) + Vector3.RIGHT * PIER_STEP * index
 	TownLife.animate(model, faction, ModelScale.PORT)
 	LanternGlow.light(model, ModelScale.PORT)
 	NightLamp.hang(model)
