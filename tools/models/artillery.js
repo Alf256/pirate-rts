@@ -110,8 +110,8 @@ function powderBarrel() {
 /** Canon d'un sabord, vers +X : seul le tube dépasse, plus gros que nature pour se voir de loin. */
 function portBarrel() {
   const b = new Builder();
-  b.cylinder('brass', [0.17, 0.23, 1.4, 10], 0.6, 0, 0, 0, 0, -Math.PI / 2);
-  b.cylinder('brass', [0.23, 0.23, 0.16, 10], 1.24, 0, 0, 0, 0, -Math.PI / 2);
+  b.cylinder('gold', [0.17, 0.23, 1.4, 10], 0.6, 0, 0, 0, 0, -Math.PI / 2);
+  b.cylinder('gold', [0.23, 0.23, 0.16, 10], 1.24, 0, 0, 0, 0, -Math.PI / 2);
   b.cylinder('shadow', [0.11, 0.11, 0.02, 8], 1.325, 0, 0, 0, 0, -Math.PI / 2);
   b.mark('muzzle', 1.34, 0, 0);
   return b.build();
