@@ -193,6 +193,8 @@ func test_the_galleon_reaches_the_port_and_leaves() -> void:
 
 
 func test_corsairs_sink_a_galleon_left_alone() -> void:
+	seed(1)
+	_state.dice.seed = 1
 	_accept(SPANISH_ID)
 	assert_int(_neutral_ships(Neutral.CORSAIRS).size()).is_equal(2)
 	_wait_until_gone(400.0)
