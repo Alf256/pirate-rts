@@ -99,9 +99,9 @@ func test_a_captured_port_changes_side_and_can_be_used() -> void:
 	assert_bool(label.visible).is_true()
 	assert_str(label.text).contains("0:12")
 	_state.transfer_port(_enemy, PLAYER_ID)
-	_client.event_received.emit(_captured(ENEMY_ID, PLAYER_ID))
+	_client.event_received.emit(_captured(_enemy, ENEMY_ID, PLAYER_ID))
 	_show()
-	assert_str(_notice()).is_equal("Vous avez pris un port aux Pirates")
+	assert_str(_notice()).is_equal("Vous avez pris %s aux Pirates" % _enemy.port_name)
 	assert_bool(_ports.node_for(_enemy.id).get_node("GunArcs").visible).is_false()
 	_camera.look_at_map(OTHER_PLACE)
 	_click(OTHER_PLACE, MOUSE_BUTTON_LEFT)
@@ -119,24 +119,39 @@ func test_a_lost_port_closes_its_menu() -> void:
 	var menu: PortMenu = _bar.get_node("%PortMenu")
 	assert_bool(menu.visible).is_true()
 	_state.transfer_port(_own, ENEMY_ID)
-	_client.event_received.emit(_captured(PLAYER_ID, ENEMY_ID))
+	_client.event_received.emit(_captured(_own, PLAYER_ID, ENEMY_ID))
 	_show()
 	assert_bool(menu.visible).is_false()
-	assert_str(_notice()).is_equal("Les Pirates ont pris un de vos ports")
+	assert_str(_notice()).is_equal("Les Pirates vous ont pris %s" % _own.port_name)
 	_show()
+
+
+func test_a_click_on_its_name_renames_the_colony() -> void:
+	_camera.look_at_map(Vector2.ZERO)
+	_click(_own.position, MOUSE_BUTTON_LEFT)
+	var name_field: PortNameEditor = _bar.get_node("%PortMenu/%PortPanel/%PortName")
+	assert_str(name_field.text).is_equal(_own.port_name)
+	name_field.grab_focus()
+	name_field.text = "Belle-Rive"
+	_show()
+	assert_str(name_field.text).is_equal("Belle-Rive")
+	name_field.text_submitted.emit(name_field.text)
+	assert_str(_client.orders[0].type).is_equal(NamingSystem.RENAME_PORT)
+	assert_str(_client.orders[0].text).is_equal("Belle-Rive")
+	assert_int(_client.orders[0].target_id).is_equal(_own.id)
 
 
 func test_the_owner_is_warned_even_when_looking_at_the_port() -> void:
 	_camera.look_at_map(_own.position)
 	_client.event_received.emit(MatchEvent.create(LandCombatSystem.ALERT, {
-		"kind": LandCombatSystem.Kind.PORT, "position": _own.position,
+		"kind": LandCombatSystem.Kind.PORT, "position": _own.position, "port_name": _own.port_name,
 	}))
-	assert_str(_notice()).contains("On prend votre port")
+	assert_str(_notice()).contains("On prend %s" % _own.port_name)
 
 
-func _captured(from_id: int, to_id: int) -> MatchEvent:
+func _captured(port: Port, from_id: int, to_id: int) -> MatchEvent:
 	return MatchEvent.create(PortCaptureSystem.CAPTURED, {
-		"port_id": _enemy.id, "position": _enemy.position, "from_id": from_id, "to_id": to_id,
+		"port_id": port.id, "position": port.position, "from_id": from_id, "to_id": to_id,
 	})
 
 

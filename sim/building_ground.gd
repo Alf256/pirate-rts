@@ -17,7 +17,8 @@ static func rejection_for(
 	if PortExtension.is_extension(building):
 		return ""
 	var distance: float = place.distance_to(port)
-	if distance > balance.building_reach(building):
+	var zone: Vector3 = zone_of(balance, map, port, building)
+	if place.distance_to(Vector2(zone.x, zone.y)) > zone.z:
 		return "C'est trop loin du port"
 	if distance < balance.port_radius:
 		return "Le port occupe cette place"
@@ -39,6 +40,15 @@ static func rejection_for(
 	):
 		return Sawmill.NO_TREES
 	return ""
+
+
+## Où ce port peut poser ce bâtiment : le milieu du cercle, x et y, puis son rayon. La zone
+## s'étend surtout vers les terres ; celle d'un phare suit la côte, autour du port.
+static func zone_of(balance: Balance, map: SeaMap, port: Vector2, building: int) -> Vector3:
+	if Building.is_lighthouse(building):
+		return Vector3(port.x, port.y, balance.lighthouse_reach)
+	var center: Vector2 = port - map.port_plan(port).shore.sea() * balance.building_inland
+	return Vector3(center.x, center.y, balance.building_range)
 
 
 ## Arbres que ce bâtiment fait tomber à cette place.

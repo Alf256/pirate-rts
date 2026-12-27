@@ -3,6 +3,8 @@ extends RefCounted
 
 var id: int
 var owner_id: int
+## Nom de la colonie. Un adversaire ne le reçoit que s'il voit le port ; sinon, il est vide.
+var port_name: String = ""
 ## Sur la côte : un navire s'arrête au large, à portée de chargement.
 var position: Vector2
 ## À partir de 1. Il monte par une amélioration payée. Visible par tous.
@@ -280,6 +282,7 @@ func build_progress() -> float:
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "position": position, "level": level,
+		"port_name": port_name,
 		"buildings": PackedInt64Array(buildings), "building_places": building_places,
 		"building_turns": building_turns,
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
@@ -309,6 +312,7 @@ static func from_dict(data: Dictionary) -> Port:
 	var port := Port.new()
 	port.id = data["id"]
 	port.owner_id = data["owner_id"]
+	port.port_name = data["port_name"]
 	port.position = data["position"]
 	port.level = data["level"]
 	port.buildings.assign(Array(data["buildings"] as PackedInt64Array))

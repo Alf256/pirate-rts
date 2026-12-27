@@ -104,6 +104,29 @@ func test_a_sawmill_opens_the_same_menu_with_its_repair() -> void:
 	assert_bool(_menu.visible).is_false()
 
 
+func test_a_tower_shows_the_arc_of_each_gun_and_of_the_next_one() -> void:
+	var arcs: TowerArcs = _scene._tower_arcs
+	_click(SAWMILL_PLACE)
+	assert_bool(arcs.visible).is_false()
+	_port.remove_building(0)
+	var site: Worksite = TestMaps.start_works(
+		_state, _port, Worksite.Kind.BUILDING, DISTILLERY_PLACE, Building.TOWER
+	)
+	_show()
+	_click(DISTILLERY_PLACE)
+	assert_array([_arcs(arcs._guns), _arcs(arcs._coming)]).is_equal([0, 1])
+	_state.worksites.erase(site.id)
+	_port.add_building(Building.TOWER, DISTILLERY_PLACE, 3)
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
+		_port.building_levels[0] = level
+		_show()
+		assert_bool(arcs.visible).is_true()
+		assert_int(_arcs(arcs._guns)).is_equal(_state.balance.tower_cannons[level - 1])
+		assert_int(_arcs(arcs._coming)).is_equal(int(level < Balance.MAX_LEVEL))
+	_menu.close()
+	assert_bool(arcs.visible).is_false()
+
+
 func test_an_enemy_exploitation_has_no_menu_but_shows_its_level() -> void:
 	var enemy: Port = _state.ports_of(ENEMY_ID)[0]
 	enemy.opened_levels[Goods.FOOD] = 4
@@ -284,3 +307,8 @@ func _click(place: Vector2) -> void:
 	for is_pressed: bool in [true, false]:
 		click.pressed = is_pressed
 		get_viewport().push_input(click.duplicate(), true)
+
+
+## Arcs dessinés : la portée est toujours le premier élément.
+func _arcs(guns: GunArcs) -> int:
+	return maxi(guns._shown.size() - 1, 0)

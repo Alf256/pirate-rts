@@ -15,15 +15,14 @@ var porters: Dictionary[int, Porters] = {}
 var farm_carts: Dictionary[int, FarmCart] = {}
 var site_carts: Dictionary[int, SiteCart] = {}
 var worksites: Dictionary[int, Worksite] = {}
-## Visibles par tous, même à travers le brouillard.
 ## À terre ou à bord, là où le joueur voit.
 var soldiers: Dictionary[int, Soldiers] = {}
+## Celles dont il voit au moins une partie.
 var storms: Dictionary[int, Storm] = {}
 ## Le même pour tous.
 var wind := Wind.new()
 ## Morceaux de sillage à portée de vue, sans dire quel navire les a laissés.
 var wake_trails: Array[WakeTrail] = []
-var whale_trails: Array[WhaleTrail] = []
 ## Tirs longs en vol, là où le joueur voit.
 var shots: Dictionary[int, LongShot] = {}
 ## Barils de poudre qu'il voit.
@@ -70,6 +69,7 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			copy.end_capture()
 			if not FogOfWar.sees(state, p_player_id, port.position):
 				copy.building_damage = []
+				copy.port_name = ""
 			for index: int in copy.building_damage.size():
 				copy.building_damage[index] /= state.balance.skill_factor(port.owner_id, &"solidity")
 		view.ports[port.id] = copy
@@ -100,12 +100,11 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 		if FogOfWar.sees_soldiers(state, p_player_id, unit):
 			view.soldiers[unit.id] = Soldiers.from_dict(unit.to_dict(unit.owner_id == p_player_id))
 	for storm: Storm in state.storms.values():
-		view.storms[storm.id] = Storm.from_dict(storm.to_dict())
+		if FogOfWar.sees_storm(state, p_player_id, storm):
+			view.storms[storm.id] = Storm.from_dict(storm.to_dict())
 	view.wind = Wind.from_dict(state.wind.to_dict())
 	for trail: WakeTrail in FogOfWar.seen_trails(state, p_player_id):
 		view.wake_trails.append(trail.copy())
-	for trail: WhaleTrail in FogOfWar.seen_whale_trails(state, p_player_id):
-		view.whale_trails.append(trail.copy())
 	for shot: LongShot in state.shots.values():
 		if FogOfWar.sees(state, p_player_id, shot.position):
 			view.shots[shot.id] = LongShot.from_dict(shot.to_dict())
@@ -193,7 +192,6 @@ func to_dict() -> Dictionary:
 		"storms": storms_data,
 		"wind": wind.to_dict(),
 		"wake_trails": WakeTrail.pack(wake_trails),
-		"whale_trails": WhaleTrail.pack(whale_trails),
 		"shots": shots_data,
 		"game_left": game_left,
 		"barrels": barrels_data,
@@ -242,7 +240,6 @@ static func from_dict(data: Dictionary) -> PlayerView:
 		view.storms[storm.id] = storm
 	view.wind = Wind.from_dict(data["wind"] as Dictionary)
 	view.wake_trails = WakeTrail.unpack(data["wake_trails"] as PackedByteArray)
-	view.whale_trails = WhaleTrail.unpack(data["whale_trails"] as PackedByteArray)
 	for shot_data: Dictionary in data["shots"]:
 		var shot: LongShot = LongShot.from_dict(shot_data)
 		view.shots[shot.id] = shot

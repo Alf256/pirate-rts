@@ -91,13 +91,13 @@ func _work(state: Match, ship: Ship, site: PortSite, delta: float) -> void:
 	site.founding_time_left -= delta
 	if site.founding_time_left <= TIME_MARGIN:
 		state.port_sites.erase(site.id)
-		state.add_port(ship.owner_id, site.position)
+		var port: Port = state.add_port(ship.owner_id, site.position)
 		ship.has_explorer = false
 		ship.cancel_orders()
 		var points: int = state.balance.port_founding_points
 		state.add_score(ship.owner_id, points)
 		state.emit_event(MatchEvent.create(
-			FOUNDED, {"position": site.position, "points": points}
+			FOUNDED, {"position": site.position, "points": points, "port_name": port.port_name}
 		), [ship.owner_id])
 
 

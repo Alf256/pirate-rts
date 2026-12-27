@@ -14,7 +14,6 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Carte des côtes | `ShoreMap` | Distance à la côte lue par l'affichage de la mer ; sans effet sur les règles |
 | Sillage | `Wake` | Écume autour et derrière un navire ; sans effet sur les règles |
 | Trace, sillage qu'on peut suivre | `WakeTrail` | Morceau de sillage qui reste sur l'eau, vu seulement à portée de vue |
-| Trace de baleine | `WhaleTrail` | Rond lisse, ou écume d'un souffle (`is_blow`), laissé par une baleine et propre à sa race |
 | Navigation | `Navigation` | Dit où un navire peut aller et par quel chemin |
 | Marchand | `Merchant` | Toute civilisation sauf les pirates |
 | Navire | `Ship` | L'unique unité ; transporte, escorte et combat |
@@ -27,6 +26,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Module | `ShipModule` | Équipement d'un navire, un par niveau : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), canons longs (`LONG_GUNS`), affûts légers (`LIGHT_CARRIAGES`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
 | Amélioration | `WhalerUpgrade` | Bonus gratuit qu'un baleinier choisit à chaque niveau, en plus de ses modules : Grande cale (`HOLD`), À contre-vent (`WINDWARD`), Tuer Willy (`HARPOON`) |
 | Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
+| Colonie | `Port` | Un port et tout ce qui en dépend : stock, bâtiments, exploitations |
+| Nom d'une colonie | `port_name`, `PortNames`, `PortNameEditor` | Donné à la fondation, modifiable par le propriétaire dans le menu du port |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection`, `SoldiersSelection` | Unités du joueur qui recevront le prochain ordre : navires et soldats ensemble |
 | Coque | `Hull` | Points de vie d'un navire |
@@ -72,7 +73,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Interrupteur du phare | `LightSystem.TURN_ON`, `TURN_OFF`, `Port.is_light_turned_off` | Ce que choisit son propriétaire. Éteint faute d'huile ou par lui, le phare est `is_light_out` |
 | Huile du phare | `LightSystem` | Ce que brûle un phare allumé : 1 huile par nuit |
 | Feu du phare | `Beacon` | Flammes et éclat d'un phare, et cercle de celui des naufrageurs |
-| Canon d'un port | `PortGun` | Canon visible de la petite tour, du Fort ou de la Tour : sa place et l'arc où il tire (`PortCannon` : son modèle ; `GunArcs` : les arcs au sol) |
+| Canon d'un port | `PortGun` | Canon visible de la petite tour, du Fort ou de la Tour : sa place et l'arc où il tire (`PortCannon` : son modèle ; `GunArcs` : les arcs au sol ; `TowerArcs` : ceux d'une Tour dont le menu est ouvert) |
 | Canonnier d'un port | `Gunner` | Soldat de décor à la culasse d'un canon de port. À distinguer des canonniers, l'unité spéciale |
 | Faisceau | `LightBeam` | Lumière qui tourne autour d'un phare de pierre, la nuit |
 | Lueur | `LightDisplay` | Lumière allumée que tous voient de loin la nuit |
