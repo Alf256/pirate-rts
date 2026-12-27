@@ -14,7 +14,7 @@ const QUAY: float = 0.6
 const PORT_GATE: float = -1.75 * PortWing.METRE
 ## Du milieu d'un Fort à celui de ses bastions, qui dépassent de ses murs.
 const BASTION: float = 6.0
-const BASTION_RADIUS: float = 1.7
+const BASTION_RADIUS: float = 2.0
 ## Du milieu d'une exploitation à son entrée.
 const FARM_WALL: float = 6.0
 
