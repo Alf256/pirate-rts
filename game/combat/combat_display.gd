@@ -3,6 +3,8 @@ extends Node3D
 ## Montre les tirs, les naufrages et les captures. Chaque effet vit seul : quand l'événement
 ## arrive, le navire concerné peut déjà avoir disparu de la vue.
 
+## Au-dessus de la chance affichée sur la cible, en pixels du texte.
+const REPELLED_OFFSET: float = 260.0
 
 var _ground: Callable
 ## Tourne et fait fumer un canon du port et donne sa bouche, ou `null` : port, bâtiment, rang, cible.
@@ -41,6 +43,10 @@ func show_event(event: MatchEvent) -> void:
 			add_child(PointsEffect.create(
 				event.data["position"] as Vector2, event.data["points"] as int, "Abordé !"
 			))
+		BoardingSystem.FAILED:
+			var effect := PointsEffect.create(event.data["position"] as Vector2, 0, "Repoussé !")
+			effect.offset.y = REPELLED_OFFSET
+			add_child(effect)
 		FoundingSystem.FOUNDED, TradingPostSystem.SHIPPED, VoyageSystem.EXPORTED, \
 		ExchangeSystem.SOLD, WhalingSystem.CAUGHT, QuestSystem.COMPLETED, \
 		CompanySystem.SOLD, SmugglerSystem.SOLD, TreasureFleetSystem.SOLD:

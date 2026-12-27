@@ -12,7 +12,7 @@ var _whaler: Ship
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.shot_damage = 0.0
 	# La prise est sûre : la chance a ses propres tests.
 	_balance.harpoon_chance_base = 5.0

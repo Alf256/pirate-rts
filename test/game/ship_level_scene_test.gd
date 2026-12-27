@@ -35,7 +35,7 @@ func test_the_panel_tells_what_is_missing_for_the_next_level() -> void:
 	assert_str(state.text).not_contains("reposé")
 	ship.crew_rest = 1
 	panel.show_view(view)
-	assert_str(state.text).contains("Équipage reposé : abordage 25 % plus rapide")
+	assert_str(state.text).contains("Équipage reposé : +4 % de chance d'aborder")
 	while ship.level <= balance.ship_level_experience.size():
 		ship.gain_experience(balance)
 	panel.show_view(view)
