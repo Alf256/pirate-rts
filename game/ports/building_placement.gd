@@ -89,10 +89,11 @@ func start(building: int, port_id: int) -> void:
 		mesh.transparency = GHOST
 	PortCannon.mount(_ghost)
 	add_child(_ghost)
-	_reach.show_range(_view.balance().building_reach(building), REACH_COLOR)
+	_reach.show_on_ground(
+		_port().position, _view.balance().building_reach(building), REACH_COLOR, _map.height_at
+	)
 	_trees.visible = building == Building.SAWMILL
 	_gun_arcs.visible = building == Building.TOWER
-	_reach.position = MapSpace.to_scene(_port().position) + Vector3.UP * 0.4
 	show()
 	_follow(get_viewport().get_mouse_position())
 

@@ -232,7 +232,7 @@ func test_the_building_follows_the_pointer_and_only_fits_free_ground() -> void:
 	var port_id: int = state.ports.keys()[0]
 
 	placement.start(Building.DISTILLERY, port_id)
-	for blocked: Vector2 in [Vector2.ZERO, Vector2(-11, 1), Vector2(60, 0)]:
+	for blocked: Vector2 in [Vector2.ZERO, Vector2(-11, 1), Vector2(65, 0)]:
 		_click(scene, blocked)
 	assert_array(orders).is_empty()
 	assert_array(refusals).has_size(3)

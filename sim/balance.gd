@@ -509,7 +509,7 @@ var fort_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval ou d'un
 ## phare, qui peut être plus loin du port.
-var building_range: float = 40.0  # Repère
+var building_range: float = 60.0  # Repère
 var lighthouse_reach: float = 80.0  # Repère
 ## Mise à l'eau, de la cale à la place devant le port.
 var ship_launch_time: float = 8.0
