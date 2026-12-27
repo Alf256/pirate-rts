@@ -135,9 +135,9 @@ func _muster(state: Match, port: Port) -> void:
 	var weapon: int = -1
 	if port.recruit_order == RECRUIT_SPECIAL:
 		weapon = SoldiersWeapon.special_of(state.players[port.owner_id].faction)
-	state.add_soldiers(port.owner_id, place, weapon).gain_experience(
-		state.balance, Barracks.recruit_experience(state.balance, port)
-	)
+	var recruit: Soldiers = state.add_soldiers(port.owner_id, place, weapon)
+	recruit.home_port_id = port.id
+	recruit.gain_experience(state.balance, Barracks.recruit_experience(state.balance, port))
 	port.recruit_payment = {}
 	port.recruit_order = &""
 	RoadSystem.release(state, port, building)

@@ -26,7 +26,7 @@ func test_an_offered_quest_opens_its_parchment() -> void:
 	_offer(&"tavern_feast")
 	assert_bool(_sheet().visible).is_true()
 	assert_str(_text("%Title")).is_equal("Fête à la taverne")
-	assert_str(_text("%Goal")).is_equal("Fabriquez 4 cargaisons de rhum")
+	assert_str(_text("%Goal")).is_equal("Fabriquez-y 4 cargaisons de rhum")
 	assert_str(_text("%Reward")).is_equal("1 point de compétence, 10 or et 25 points de score")
 	assert_str(_strip().text).contains("Nouvelle quête")
 
@@ -62,6 +62,25 @@ func test_the_line_shows_the_progress_without_any_menu() -> void:
 	assert_str((_card().get_node("%Decline") as Button).text).is_equal("Abandonner")
 
 
+func test_the_quest_names_its_colony_and_a_click_goes_there() -> void:
+	var port: Port = _state.ports_of(1)[0]
+	port.port_name = "Port-Margot"
+	port.position = Vector2(120, 80)
+	_offer(&"tavern_feast")
+	var points: Array[Vector2] = []
+	_panel.shown_on_map.connect(func(point: Vector2) -> void: points.append(point))
+	var colony: Button = _card().get_node("%Colony")
+	assert_str(colony.text).is_equal("Quête pour Port-Margot")
+	assert_str(_strip().text).contains("Port-Margot")
+	colony.pressed.emit()
+	assert_array(points).is_equal([port.position])
+	# Replier la ligne laisse la caméra où elle est ; l'ouvrir l'emmène à la colonie.
+	_strip().pressed.emit()
+	assert_int(points.size()).is_equal(1)
+	_strip().pressed.emit()
+	assert_int(points.size()).is_equal(2)
+
+
 func test_a_finished_quest_leaves_the_screen() -> void:
 	_offer(&"tavern_feast")
 	_player.quests.clear()
@@ -78,7 +97,7 @@ func test_each_goal_has_its_sentence() -> void:
 			assert_str(QuestText.goal(quest, kind, kind.factions[0])).contains(str(quest.count))
 	var governor: QuestKind = balance.quest_kind(&"governor_feast")
 	assert_str(QuestText.goal(governor.quest_after(1, 3), governor, Faction.FRENCH)).is_equal(
-		"Réunissez 3 unités de mousquetaires de niveau 2"
+		"Recrutez-y 3 unités de mousquetaires de niveau 2"
 	)
 
 
