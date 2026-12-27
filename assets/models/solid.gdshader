@@ -24,8 +24,12 @@ const vec2 GLOW = vec2(0.0, 4.0);
 varying vec2 detail_position;
 varying float storm;
 varying float closing;
+// Un modèle retourné, comme l'aile gauche d'un port (`WingModel`), montre l'envers de ses faces au
+// moteur : sans cela, ses murs et ses toits seraient éclairés par-dessous.
+varying flat float facing;
 
 void vertex() {
+	facing = sign(determinant(mat3(MODEL_MATRIX)));
 	vec3 gale = gale_at(NODE_POSITION_WORLD.xz);
 	storm = gale.z;
 	closing = smoothstep(0.2, 0.55, storm);
@@ -43,6 +47,7 @@ void vertex() {
 }
 
 void fragment() {
+	NORMAL *= facing;
 	float light = smoothstep(0.1, 0.92, UV2.x);
 	vec2 atlas_uv = UV * vec2(4.0, 5.0);
 	vec2 cell = clamp(floor(atlas_uv), vec2(0.0), vec2(3.0, 4.0));
