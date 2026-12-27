@@ -1,14 +1,11 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { court, GROUND } from './courts.js';
-import {
-  barrel, cannon, cannonballs, lantern, sacks,
-} from './props.js';
+import { barrel, cannon, lantern, sacks } from './props.js';
 import { dome } from './roofs.js';
 import { gable } from './shared.js';
 import { raggedLathe, shakes } from './shanty.js';
-import { towerGun } from './towers.js';
-import { cone, mast, pennant, Y } from './upgrade_parts.js';
+import { pennant, Y } from './upgrade_parts.js';
 
 /** Détails des niveaux 4 et 5, ajoutés à ceux des niveaux 2 et 3. Le niveau 4 bâtit
  *  derrière (-X), le niveau 5 devant (+X) ou en hauteur : chacun change la silhouette. */
@@ -27,39 +24,6 @@ function pillar(b, x, z, height, tile = 'paleStone', side = 0.46) {
   b.box('stone', [side + 0.14, 0.3, side + 0.14], x, GROUND + 0.14, z);
   b.box(tile, [side, height, side], x, GROUND + height / 2, z);
   b.box('stone', [side + 0.16, 0.12, side + 0.16], x, GROUND + height, z);
-}
-
-/** Bastion devant la tour : deux murets à créneaux, leurs canons, et le passage vers la porte. */
-function towerFourth() {
-  const b = new Builder();
-  court(b, 'stone', 3, 0, 1.7, 4.6);
-  for (const side of [-1, 1]) {
-    crenels(b, 3.75, side * 1.5, 1.6);
-  }
-  for (const side of [-1, 1]) mast(b, 3.6, GROUND, side * 2.15, 3.3, 'redCloth');
-  cannonballs(b, 2.45, Y, 0.95);
-  cannonballs(b, 2.45, Y, -0.95);
-  towerGun(b, 3.05, Y, 1.5);
-  return b;
-}
-
-/** Quatre échauguettes coiffées, aux coins de la batterie. */
-function towerFifth() {
-  const b = new Builder();
-  for (const [x, z] of [[3.55, 2.75], [3.55, -2.75], [-1.5, 2.95], [-1.5, -2.95]]) {
-    b.cylinder('stone', [0.62, 0.78, 4.2, 10], x, GROUND - 0.55, z);
-    b.cylinder('paleStone', [0.78, 0.64, 0.24, 10], x, GROUND + 1.6, z);
-    b.cylinder('paleStone', [0.66, 0.66, 0.9, 10], x, GROUND + 2.1, z);
-    for (let i = 0; i < 5; i++) {
-      const turn = i * 1.257 + 0.4;
-      b.box('shadow', [0.12, 0.42, 0.1], x + Math.sin(turn) * 0.64, GROUND + 2.12, z + Math.cos(turn) * 0.64, 0, turn);
-    }
-    cone(b, 'redRoof', x, GROUND + 2.6, z, 0.8, 1.15, 10);
-    pennant(b, x, GROUND + 4.1, z, 'yellowCloth', 0.95);
-    b.cylinder('darkPlanks', [0.03, 0.04, 0.9, 5], x, GROUND + 4, z);
-  }
-  towerGun(b, 3.05, Y, -1.5);
-  return b;
 }
 
 /** Deux alambics de cuivre et leurs serpentins, sous un auvent. */
@@ -194,7 +158,6 @@ function barracksFifth() {
 
 export const late = {
   barracks: [barracksFourth, barracksFifth],
-  tower: [towerFourth, towerFifth],
   refinery: [refineryFourth, refineryFifth],
   landmark: [landmarkFourth, landmarkFifth],
 };

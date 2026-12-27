@@ -12,6 +12,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
+	_balance.port_cannon_arc = TAU  # Testé dans `port_defense_test.gd`.
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_balance.port_cannon_damage = 0.0
 	_simulation = Simulation.new(MatchConfig.create(

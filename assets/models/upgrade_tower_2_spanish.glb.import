@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dsorx684ayxug"
-path="res://.godot/imported/upgrade_tower_5.glb-c773b1eb12244f6a5647d4709e100f64.scn"
+uid="uid://bwcqxr8li8ibb"
+path="res://.godot/imported/upgrade_tower_2_spanish.glb-382457af079aeacdaf9249eae4c4047b.scn"
 
 [deps]
 
-source_file="res://assets/models/upgrade_tower_5.glb"
-dest_files=["res://.godot/imported/upgrade_tower_5.glb-c773b1eb12244f6a5647d4709e100f64.scn"]
+source_file="res://assets/models/upgrade_tower_2_spanish.glb"
+dest_files=["res://.godot/imported/upgrade_tower_2_spanish.glb-382457af079aeacdaf9249eae4c4047b.scn"]
 
 [params]
 

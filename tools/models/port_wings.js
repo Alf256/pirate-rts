@@ -477,12 +477,12 @@ function timberSecond(b) {
 function waysThird(b) {
   const top = [1.5, GROUND + 5.4, 0];
   for (const side of [-1, 1]) {
-    b.beam('planks', [0.5, GROUND, side * 1.95], [top[0], top[1], side * 0.1], 0.17);
-    b.box('iron', [0.3, 0.14, 0.3], 0.5, GROUND + 0.07, side * 1.95);
+    b.beam('planks', [0.5, GROUND, side * 2.4], [top[0], top[1], side * 0.1], 0.17);
+    b.box('iron', [0.3, 0.14, 0.3], 0.5, GROUND + 0.07, side * 2.4);
     b.line(top, [FACADE, GROUND + 3.2, side * 1.7], 0.022);
   }
   for (const share of [0.5, 0.75]) {
-    const [x, y, half] = [0.5 + share, GROUND + 5.4 * share, 1.95 * (1 - share) + 0.12];
+    const [x, y, half] = [0.5 + share, GROUND + 5.4 * share, 2.4 * (1 - share) + 0.12];
     b.beam('planks', [x, y, -half], [x, y, half], 0.11);
   }
   b.line(top, [top[0], GROUND + 3.3, 0], 0.025);

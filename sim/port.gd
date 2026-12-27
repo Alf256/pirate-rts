@@ -214,12 +214,6 @@ func radius_at(balance: Balance, place: Vector2) -> float:
 	return balance.radius_of(buildings[index] if index >= 0 else Building.NONE)
 
 
-## D'où tirent les canons de ce bâtiment. `Building.NONE` : la petite tour du port.
-func gun_place(building: int) -> Vector2:
-	var index: int = buildings.find(building)
-	return building_places[index] if index >= 0 else position
-
-
 ## Le joueur du port a la compétence « Grand fort » et un Fort à agrandir.
 func is_fort_grand(balance: Balance) -> bool:
 	return has_building(Building.FORT) and balance.skill_bonus(owner_id, &"fort_cannons") > 0

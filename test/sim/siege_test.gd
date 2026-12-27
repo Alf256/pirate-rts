@@ -17,6 +17,7 @@ var _port: Port
 
 func before_test() -> void:
 	_balance = TestBalance.free_wood()
+	_balance.port_cannon_arc = TAU  # Testé dans `port_defense_test.gd`.
 	_balance.storm_count = 0
 	for weapon: int in _balance.weapon_effects:
 		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.
@@ -239,7 +240,7 @@ func test_the_guns_of_a_port_with_a_fort_fire_from_the_fort() -> void:
 	)
 	assert_int(shots.size()).is_equal(_port.cannons(_balance))
 	for shot: MatchEvent in shots:
-		assert_vector(shot.data["from"] as Vector2).is_equal(-PLACE)
+		assert_float((shot.data["from"] as Vector2).distance_to(-PLACE)).is_less(6.0)
 
 
 ## Le Fort est plus large qu'un autre bâtiment.

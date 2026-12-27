@@ -16,6 +16,7 @@ var _state: Match
 
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
+	_balance.port_cannon_arc = TAU  # Testé dans `port_defense_test.gd`.
 	_balance.storm_count = 0
 	_balance.wind_effect = 0.0
 	_start(TestMaps.open_sea_with([], _ports()), _ports())

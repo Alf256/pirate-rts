@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bvoj6uemyacje"
-path="res://.godot/imported/upgrade_tower_3.glb-ac0a6c3d7cd0e8ea8cee8ddfc0cf4c0d.scn"
+uid="uid://bghhsit51dg1s"
+path="res://.godot/imported/upgrade_tower_4_pirate.glb-cfc762fac33de98b5c7113982a4b03b3.scn"
 
 [deps]
 
-source_file="res://assets/models/upgrade_tower_3.glb"
-dest_files=["res://.godot/imported/upgrade_tower_3.glb-ac0a6c3d7cd0e8ea8cee8ddfc0cf4c0d.scn"]
+source_file="res://assets/models/upgrade_tower_4_pirate.glb"
+dest_files=["res://.godot/imported/upgrade_tower_4_pirate.glb-cfc762fac33de98b5c7113982a4b03b3.scn"]
 
 [params]
 

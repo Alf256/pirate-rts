@@ -15,6 +15,7 @@ var _state: Match
 
 func before_test() -> void:
 	_balance = Balance.new()
+	_balance.port_cannon_arc = TAU  # Testé dans `port_defense_test.gd`.
 	_balance.cart_speed = 1000.0  # Leur trajet est testé à part.
 	_simulation = Simulation.new(MatchConfig.create(
 		FACTIONS, [Vector2(0, -300), Vector2(600, -300), Vector2(-600, -300)],
@@ -53,7 +54,7 @@ func test_a_fort_adds_its_cannons_to_those_of_the_tower_until_it_falls() -> void
 		assert_int(port.cannons(_balance)).is_equal(level)
 	port.add_building(Building.TOWER, port.position + Vector2(20, 0))
 	assert_int(port.cannons(_balance)).is_equal(Balance.MAX_LEVEL + 1)
-	var target: Ship = _state.add_ship(FRENCH_ID, port.position + Vector2(0, 60))
+	var target: Ship = _state.add_ship(FRENCH_ID, port.position + Vector2(15, 30))
 	var hull: float = target.hull
 	_simulation.advance(Simulation.STEP)
 	assert_float(target.hull).is_equal_approx(

@@ -9,14 +9,14 @@ const FAN: Array[float] = [-1.35, -0.7, 0.0, 0.7, 1.35]
 
 
 var _ground: Callable
-## Donne la bouche d'un canon du port, ou `null` : port, bâtiment qui le porte, rang.
-var _gun_of: Callable
+## Tourne et fait fumer un canon du port et donne sa bouche, ou `null` : port, bâtiment, rang, cible.
+var _fire_gun: Callable
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
-func setup(ground: Callable, gun_of: Callable = Callable()) -> void:
+func setup(ground: Callable, fire_gun: Callable = Callable()) -> void:
 	_ground = ground
-	_gun_of = gun_of
+	_fire_gun = fire_gun
 
 
 func show_event(event: MatchEvent) -> void:
@@ -67,8 +67,8 @@ func _show_port_shot(event: MatchEvent) -> void:
 	var target: Vector2 = event.data["to"]
 	var building: int = event.data.get("building", Building.NONE)
 	var muzzle: Variant = null
-	if _gun_of.is_valid():
-		muzzle = _gun_of.call(event.data["port_id"], building, event.data["gun"])
+	if _fire_gun.is_valid():
+		muzzle = _fire_gun.call(event.data["port_id"], building, event.data["gun"], target)
 	if muzzle == null:
 		muzzle = MapSpace.to_scene(place) + Vector3.UP * (
 			(_ground.call(place) as float) + VolleyEffect.PORT_GUNS_HEIGHT

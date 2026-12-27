@@ -75,7 +75,7 @@ func _ready() -> void:
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
 	_whaleboats.setup(_fleet, _whales)
 	_ports.setup(_map, _map_display.ground_height)
-	_combat.setup(_map_display.ground_height, _ports.gun_of)
+	_combat.setup(_map_display.ground_height, _ports.fire_gun)
 	_ports.ground_taken.connect(_map_display.build_on)
 	_ports.town_changed.connect(_level_town)
 	_roads.ground_taken.connect(_map_display.build_on)

@@ -112,6 +112,33 @@ func test_a_fort_shows_as_many_guns_as_it_fires() -> void:
 		)
 
 
+## Les règles et les modèles placent et tournent chaque canon au même endroit.
+func test_the_rules_know_where_each_gun_stands() -> void:
+	for faction: int in FactionModels.PORTS:
+		for building: int in PortGun.MOUNTS:
+			var model: Node3D = auto_free(Node3D.new())
+			add_child(model)
+			if building != Building.NONE:
+				model.add_child(FactionModels.building_scene(building, faction).instantiate())
+			for level: int in range(2, Balance.MAX_LEVEL + 1):
+				model.add_child(FactionModels.upgrade_scene(building, level, faction).instantiate())
+			if building == Building.FORT:
+				model.add_child(FactionModels.grand_fort_scene(faction).instantiate())
+			model.scale = Vector3.ONE * ModelScale.BUILDING
+			var marks: Array[Node] = model.find_children("gun_*", "Node3D", true, false)
+			var guns: Array[PortGun] = PortGun.on(building, Vector2.ZERO, 0.0, Balance.MAX_LEVEL, 99)
+			assert_int(guns.size()).is_equal(marks.size())
+			for index: int in guns.size():
+				var mark: Node3D = marks[index]
+				var ahead: Vector3 = mark.global_basis.x
+				assert_vector(MapSpace.to_map(mark.global_position)).override_failure_message(
+					"camp %d, bâtiment %d, canon %d" % [faction, building, index]
+				).is_equal_approx(guns[index].place, Vector2.ONE * 0.05)
+				assert_float(absf(angle_difference(
+					Vector2(ahead.x, ahead.z).angle(), guns[index].bearing
+				))).is_less(0.01)
+
+
 ## La Tour aussi : un canon de plus à chaque niveau, et il tire.
 func test_a_tower_shows_as_many_guns_as_it_fires() -> void:
 	var balance := Balance.new()

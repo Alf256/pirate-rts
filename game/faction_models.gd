@@ -307,10 +307,30 @@ const UPGRADES: Dictionary[int, Array] = {
 		},
 	],
 	Building.TOWER: [
-		preload("res://assets/models/upgrade_tower_2.glb"),
-		preload("res://assets/models/upgrade_tower_3.glb"),
-		preload("res://assets/models/upgrade_tower_4.glb"),
-		preload("res://assets/models/upgrade_tower_5.glb"),
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_tower_2_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_tower_2_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_tower_2_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_tower_2_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_tower_3_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_tower_3_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_tower_3_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_tower_3_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_tower_4_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_tower_4_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_tower_4_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_tower_4_pirate.glb"),
+		},
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_tower_5_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_tower_5_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_tower_5_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_tower_5_pirate.glb"),
+		},
 	],
 	Building.FORT: [
 		{

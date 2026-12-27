@@ -57,6 +57,7 @@ func _draw_all() -> void:
 		if building == Building.LIGHTHOUSE and faction == Faction.PIRATE:
 			continue
 		var model: Node3D = FactionModels.create(FactionModels.building_scene(building, faction))
+		PortCannon.mount(model)
 		if PIECES.has(building):
 			for part: Node in model.get_child(0).get_children():
 				(part as Node3D).visible = part.name == PIECES[building]

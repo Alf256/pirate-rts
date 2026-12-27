@@ -8,6 +8,7 @@ import { compass } from './compass.js';
 import { farmhouses } from './farmhouses.js';
 import { farms } from './farms.js';
 import { forts } from './fort.js';
+import { towerLevels } from './tower_levels.js';
 import { nature } from './nature.js';
 import { kits } from './kits.js';
 import { portUpgrades } from './port_upgrades.js';
@@ -42,4 +43,4 @@ window.exportModel = async (name) => {
 };
 const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...artillery, ...buildings, ...cartDresses, ...cartLoads, ...farmhouses, ...farms, ...forts, ...kits, ...nature, ...ports, ...portUpgrades, ...ramparts, ...relics, ...ships, ...slips, ...trades, ...upgrades, ...wings, ...worksites };
+window.models = { ...animals, ...artillery, ...buildings, ...cartDresses, ...cartLoads, ...farmhouses, ...farms, ...forts, ...kits, ...nature, ...ports, ...portUpgrades, ...ramparts, ...relics, ...ships, ...slips, ...towerLevels, ...trades, ...upgrades, ...wings, ...worksites };

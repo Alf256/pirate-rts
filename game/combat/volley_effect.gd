@@ -18,6 +18,8 @@ const SHIP_GUNS_HEIGHT: float = 1.4 * ModelScale.SHIP
 const PORT_GUNS_HEIGHT: float = 5.8 * ModelScale.PORT
 ## Les boulets du Fort passent au-dessus des toits du port.
 const FORT_ARC_HEIGHT: float = 7.0
+## Un seul canon fait moins de feu et de fumée qu'une bordée.
+const GUN_BLAST: float = 0.27
 const HULL_HEIGHT: float = 1.4 * ModelScale.SHIP
 ## Du centre du navire à la bouche des canons.
 const MUZZLE: float = 1.6 * ModelScale.SHIP
@@ -31,6 +33,7 @@ var _to: Vector3
 var _arc_height: float = ARC_HEIGHT
 var _ball_count: int = BALL_COUNT
 var _muzzle_reach: float = MUZZLE
+var _blast: float = 1.0
 var _balls: Array[MeshInstance3D] = []
 
 
@@ -46,6 +49,7 @@ static func create_from_gun(muzzle: Vector3, to: Vector2, is_high: bool) -> Voll
 	var effect: VolleyEffect = create(MapSpace.to_map(muzzle), to, muzzle.y)
 	effect._ball_count = 1
 	effect._muzzle_reach = 0.0
+	effect._blast = GUN_BLAST
 	if is_high:
 		effect._arc_height = FORT_ARC_HEIGHT
 	return effect
@@ -69,8 +73,8 @@ func _ready() -> void:
 		var ball: MeshInstance3D = _sphere(0.3 * ModelScale.SHIP, ball_material)
 		ball.set_meta(&"offset", offset)
 		_balls.append(ball)
-	_burst(FLASH_SCENE, _from + direction * _muzzle_reach)
-	_burst(SMOKE_SCENE, _from + direction * _muzzle_reach)
+	_burst(FLASH_SCENE, _from + direction * _muzzle_reach, _blast)
+	_burst(SMOKE_SCENE, _from + direction * _muzzle_reach, _blast)
 	_fly(0.0)
 	var tween: Tween = create_tween()
 	tween.tween_method(_fly, 0.0, 1.0, FLIGHT_TIME)
@@ -102,11 +106,14 @@ func _hit() -> void:
 
 
 ## Les scènes de particules partent vers +X.
-func _burst(scene: PackedScene, place: Vector3) -> void:
+func _burst(scene: PackedScene, place: Vector3, size: float = 1.0) -> void:
 	var burst: CPUParticles3D = scene.instantiate()
 	burst.position = place
 	burst.rotation.y = MapSpace.to_yaw(Vector2(_to.x - _from.x, _to.z - _from.z).angle())
-	burst.scale = Vector3.ONE * (ModelScale.GUN_SMOKE if scene == SMOKE_SCENE else ModelScale.SHIP)
+	burst.scale = Vector3.ONE * size * (ModelScale.GUN_SMOKE if scene == SMOKE_SCENE else ModelScale.SHIP)
+	# Les particules ne suivent pas l'échelle de leur scène.
+	burst.scale_amount_min *= size
+	burst.scale_amount_max *= size
 	add_child(burst)
 	burst.emitting = true
 

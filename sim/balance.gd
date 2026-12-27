@@ -671,6 +671,7 @@ var repair_hull: float = 50.0  # Repère
 var paid_repair_per_second: float = 5.0  # Repère
 var port_gun_level: int = 3  # Règle d'Alf : la petite tour à canon apparaît à ce niveau
 var port_cannon_range: float = 60.0  # Repère
+var port_cannon_arc: float = deg_to_rad(110.0)  # Repère : arc devant chaque canon
 var port_cannon_damage: float = 5.0  # Repère
 var port_cannon_damage_per_level: float = 2.5  # Repère
 var port_cannon_reload_time: float = 5.0  # Repère

@@ -32,19 +32,20 @@ func test_from_level_three_a_port_fires_from_its_small_tower() -> void:
 	add_child(ports)
 	ports.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 1.0)
 	var combat: CombatDisplay = auto_free(CombatDisplay.new())
-	combat.setup(func(_point: Vector2) -> float: return 1.0, ports.gun_of)
+	combat.setup(func(_point: Vector2) -> float: return 1.0, ports.fire_gun)
 	add_child(combat)
+	var target := Vector2(40, 10)
 	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		port.level = level
 		ports.show_view(PlayerView.capture(state, 1))
-		var gun: Variant = ports.gun_of(port.id, Building.NONE, 0)
+		var gun: Variant = ports.fire_gun(port.id, Building.NONE, 0, target)
 		assert_bool(gun != null).is_equal(level >= state.balance.port_gun_level)
 		assert_int(port.cannons(state.balance)).is_equal(0 if gun == null else 1)
 		if gun == null:
 			continue
 		combat.show_event(MatchEvent.create(PortCannonSystem.FIRED, {
 			"port_id": port.id, "building": Building.NONE, "gun": 0,
-			"from": port.position, "to": Vector2(40, 10),
+			"from": port.position, "to": target,
 		}))
 		var volley: VolleyEffect = combat.get_child(-1)
 		assert_vector(volley._from).is_equal_approx(gun as Vector3, Vector3.ONE * 0.01)
