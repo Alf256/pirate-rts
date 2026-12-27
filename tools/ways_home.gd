@@ -43,7 +43,8 @@ class Place:
 	var solid := TriangleMesh.new()
 	var doors: Array[Door] = []
 	var scale: float
-	var cells: Dictionary[Vector2i, float] = {}
+	## Le tronçon d'une aile et ses abords, vus de dessus ; vide ailleurs.
+	var limits := Rect2()
 
 
 var _ways: Dictionary[String, Dictionary] = {}
@@ -78,7 +79,7 @@ func run() -> void:
 				for face: int in PortWing.FACES:
 					var wing: PortWing = _wing_of(building, face)
 					for piece: StringName in wing.quay + wing.yard:
-						_add_ways(scenes, ModelScale.BUILDING, wing, piece)
+						_add_ways(scenes, ModelScale.BUILDING, wing, piece, faction)
 			else:
 				_add_ways(scenes, ModelScale.BUILDING)
 	for faction: int in FarmhouseModels.HOUSES:
@@ -127,7 +128,7 @@ func _name_of(scene: PackedScene) -> String:
 
 ## `piece` : ne garde que ce tronçon d'une aile, dont les voisins changent d'un port à l'autre.
 func _place(
-	scenes: Array, scale: float, wing: PortWing = null, piece: StringName = &""
+	scenes: Array, scale: float, wing: PortWing = null, piece: StringName = &"", faction: int = 0
 ) -> Place:
 	var place := Place.new()
 	place.title = _name_of(scenes[0])
@@ -139,7 +140,8 @@ func _place(
 		if wing != null:
 			model.scale = Vector3.ONE * ModelScale.BUILDING
 			WingModel.follow(model, model.global_transform, wing)
-			for part: Node in WingModel._parts_of(model, WingModel.WALLS + WingModel.GROUNDS):
+			WingFloor.lay(model, wing, faction)
+			for part: Node in WingModel._parts_of(model, WingModel.WALLS + WingModel.DECKS):
 				if part.name.split("_")[1] != piece:
 					part.free()
 		var into: Transform3D = model.global_transform.affine_inverse()
@@ -156,6 +158,16 @@ func _place(
 		else:
 			model.free()
 	place.solid.create_from_faces(faces)
+	if wing != null:
+		var body: Node3D = place.model.find_children("body_%s*" % piece, "Node3D", true, false)[0]
+		var metre: float = PortWing.METRE / ModelScale.BUILDING
+		var back: float = (
+			PortWing.QUAY_BACK if piece in wing.quay else (PortWing.PIECES[wing.building][piece] as Vector2).y
+		) * metre
+		var half: float = wing.length_of(piece) / ModelScale.BUILDING / 2.0
+		place.limits = Rect2(
+			body.position.x + back, body.position.z - half, PortWing.FRONT * metre - back, half * 2.0
+		)
 	return place
 
 
@@ -198,9 +210,9 @@ func _is_door(a: Vector2, b: Vector2, c: Vector2) -> bool:
 
 
 func _add_ways(
-	scenes: Array, scale: float, wing: PortWing = null, piece: StringName = &""
+	scenes: Array, scale: float, wing: PortWing = null, piece: StringName = &"", faction: int = 0
 ) -> void:
-	var place: Place = _place(scenes, scale, wing, piece)
+	var place: Place = _place(scenes, scale, wing, piece, faction)
 	var ways: Dictionary = _ways.get_or_add(place.title, {})
 	var stops: Dictionary[String, Array] = {}
 	for mark: Node in place.model.find_children("*_*", "Node3D", true, false):
@@ -347,6 +359,8 @@ func _hidden_sides(place: Place, spot: Vector3) -> int:
 
 ## Hauteur du sol sous ce point, à une marche près, ou NAN. L'île est à zéro.
 func _floor_at(place: Place, spot: Vector3) -> float:
+	if place.limits.has_area() and not place.limits.has_point(Vector2(spot.x, spot.z)):
+		return NAN
 	var hit: Dictionary = place.solid.intersect_ray(spot + Vector3.UP * _step_up, Vector3.DOWN)
 	var height: float = -INF if hit.is_empty() else (hit["position"] as Vector3).y
 	if spot.y < 0.1:
