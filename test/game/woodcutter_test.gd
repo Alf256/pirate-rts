@@ -74,16 +74,13 @@ func test_nobody_shows_out_of_sight() -> void:
 	assert_int(_shown()).is_equal(0)
 
 
+## Le sol monte vers les x : l'arbre est les pieds dans l'eau, le bûcheron non.
 func test_they_keep_their_feet_dry() -> void:
 	_start(Faction.FRENCH, TestBalance.endless_day())
-	_state.map.islands = [PackedVector2Array([
-		Vector2(-50, -50), Vector2(50, -50), Vector2(50, 50), Vector2(-50, 50),
-	])]
+	_crew()._ground = func(point: Vector2) -> float: return point.x
 	for angle: int in 8:
-		var fall := Vector2.from_angle(angle * TAU / 8.0)
-		for trunk: Vector2 in [Vector2(49.5, 0), Vector2(0, -49.5), Vector2(49.2, 49.2)]:
-			var aim: Vector2 = _crew()._side_of(trunk, fall)
-			assert_bool(_state.map.is_land(trunk - aim * WoodcutterCrew.REACH)).is_true()
+		var aim: Vector2 = _crew()._side_of(Vector2.ZERO, Vector2.from_angle(angle * TAU / 8.0))
+		assert_float((-aim * WoodcutterCrew.REACH).x).is_greater(WoodcutterCrew.DRY)
 
 
 ## Ils contournent la halle, même quand l'arbre est derrière.

@@ -5,8 +5,8 @@ extends Node3D
 
 ## Du tronc au bûcheron, en unités de carte.
 const REACH: float = 0.75
-## Le bord de l'eau reste plus loin que cela.
-const SHORE: float = 1.5
+## Hauteur du sol que l'eau ne couvre jamais.
+const DRY: float = 0.25
 ## Allure en unités par seconde. Un arbre lointain les presse : ils y sont en `HURRY` secondes.
 const PACE: float = 1.6
 const HURRY: float = 6.0
@@ -130,12 +130,19 @@ func _send(cutter: Woodcutter, tree: int) -> void:
 	cutter.trip.finish()
 
 
-## D'où frapper : à l'opposé de la chute, ou d'un autre côté s'il y a de l'eau.
+## D'où frapper : à l'opposé de la chute, ou du côté le plus haut s'il y a de l'eau.
 func _side_of(trunk: Vector2, fall: Vector2) -> Vector2:
+	var best: Vector2 = fall
+	var highest: float = -INF
 	for turn: float in [0.0, PI / 2.0, -PI / 2.0, PI]:
-		if _map.is_land(trunk - fall.rotated(turn) * SHORE):
-			return fall.rotated(turn)
-	return fall
+		var side: Vector2 = fall.rotated(turn)
+		var height: float = _ground.call(trunk - side * REACH)
+		if height > DRY:
+			return side
+		if height > highest:
+			highest = height
+			best = side
+	return best
 
 
 func _process(delta: float) -> void:
