@@ -69,7 +69,7 @@ func test_everyone_sees_a_guest_fight() -> void:
 	for seat: Seat in _seats:
 		seat.client.event_received.connect(
 			func(event: MatchEvent) -> void:
-				if event.type == WideShotSystem.FIRED:
+				if event.type == BroadsideSystem.FIRED:
 					witnesses.append(seat.view.player_id)
 		)
 	var guest: Seat = _seats[2]

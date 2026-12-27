@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://game/map/map_display.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://game/selection/selection.tscn" id="7"]
 [ext_resource type="Script" path="res://game/combat/combat_display.gd" id="8"]
-[ext_resource type="Script" path="res://game/combat/long_shot_display.gd" id="long_shots"]
+[ext_resource type="PackedScene" path="res://game/combat/shot_preview.tscn" id="shot_preview"]
 [ext_resource type="Script" path="res://game/combat/attack_input.gd" id="attack_input"]
 [ext_resource type="Script" path="res://game/ports/port_display.gd" id="9"]
 [ext_resource type="PackedScene" path="res://game/voyages/voyage_panel.tscn" id="10"]
@@ -93,13 +93,12 @@ script = ExtResource("4")
 [node name="CombatDisplay" type="Node3D" parent="."]
 script = ExtResource("8")
 
-[node name="LongShotDisplay" type="Node3D" parent="."]
-script = ExtResource("long_shots")
+[node name="ShotPreview" parent="." instance=ExtResource("shot_preview")]
 
 [node name="AttackAlert" type="Node" parent="."]
 script = ExtResource("attack_alert")
 
-[node name="AttackInput" type="Node3D" parent="."]
+[node name="AttackInput" type="Node" parent="."]
 script = ExtResource("attack_input")
 
 [node name="PortDisplay" type="Node3D" parent="."]

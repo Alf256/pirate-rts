@@ -24,8 +24,6 @@ var wind := Wind.new()
 ## Morceaux de sillage à portée de vue, sans dire quel navire les a laissés.
 var wake_trails: Array[WakeTrail] = []
 var whale_trails: Array[WhaleTrail] = []
-## Tirs longs en vol, là où le joueur voit.
-var shots: Dictionary[int, LongShot] = {}
 ## Barils de poudre qu'il voit.
 var barrels: Dictionary[int, PowderBarrel] = {}
 ## L'épave du joueur, où qu'elle soit, et celles qu'il voit, par propriétaire.
@@ -106,9 +104,6 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 		view.wake_trails.append(trail.copy())
 	for trail: WhaleTrail in FogOfWar.seen_whale_trails(state, p_player_id):
 		view.whale_trails.append(trail.copy())
-	for shot: LongShot in state.shots.values():
-		if FogOfWar.sees(state, p_player_id, shot.position):
-			view.shots[shot.id] = LongShot.from_dict(shot.to_dict())
 	for barrel: PowderBarrel in state.barrels.values():
 		if FogOfWar.sees(state, p_player_id, barrel.position):
 			view.barrels[barrel.id] = PowderBarrel.from_dict(barrel.to_dict())
@@ -161,9 +156,6 @@ func to_dict() -> Dictionary:
 	var storms_data: Array[Dictionary] = []
 	for storm: Storm in storms.values():
 		storms_data.append(storm.to_dict())
-	var shots_data: Array[Dictionary] = []
-	for shot: LongShot in shots.values():
-		shots_data.append(shot.to_dict())
 	var barrels_data: Array[Dictionary] = []
 	for barrel: PowderBarrel in barrels.values():
 		barrels_data.append(barrel.to_dict())
@@ -194,7 +186,6 @@ func to_dict() -> Dictionary:
 		"wind": wind.to_dict(),
 		"wake_trails": WakeTrail.pack(wake_trails),
 		"whale_trails": WhaleTrail.pack(whale_trails),
-		"shots": shots_data,
 		"game_left": game_left,
 		"barrels": barrels_data,
 		"wrecks": wrecks_data,
@@ -243,9 +234,6 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	view.wind = Wind.from_dict(data["wind"] as Dictionary)
 	view.wake_trails = WakeTrail.unpack(data["wake_trails"] as PackedByteArray)
 	view.whale_trails = WhaleTrail.unpack(data["whale_trails"] as PackedByteArray)
-	for shot_data: Dictionary in data["shots"]:
-		var shot: LongShot = LongShot.from_dict(shot_data)
-		view.shots[shot.id] = shot
 	view.game_left.assign(data["game_left"] as Dictionary)
 	for barrel_data: Dictionary in data["barrels"]:
 		var barrel: PowderBarrel = PowderBarrel.from_dict(barrel_data)

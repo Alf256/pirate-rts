@@ -1,8 +1,6 @@
 class_name Ship
 extends RefCounted
 
-const NOT_CHARGING: float = -1.0
-
 var id: int
 var owner_id: int
 ## Visible par tous ceux qui voient le navire.
@@ -124,19 +122,13 @@ var founding_site_id: int = 0
 var is_landing: bool = false
 var landing_beach: Vector2
 var landing_target: Vector2
-## Recharge restante du tir large de chaque flanc, puis du tir long, en secondes.
-## Connues du propriétaire seul, comme la charge.
+## Recharge restante des canons de chaque flanc, en secondes. Connue du propriétaire seul.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
-var long_reload: float = 0.0
-## Durée de la charge du tir long, ou `NOT_CHARGING`.
-var long_charge: float = NOT_CHARGING
 ## Temps restant de la capacité, puis avant de pouvoir la reprendre. Tous voient
 ## qu'elle est active ; le reste n'est connu que du propriétaire.
 var ability_left: float = 0.0
 var ability_reload: float = 0.0
-## Heure du dernier ordre reçu. Connue de l'hôte seul.
-var last_order_time: float = -INF
 
 
 func forward() -> Vector2:
@@ -151,15 +143,6 @@ func gain_experience(balance: Balance, points: int = 1) -> void:
 ## À appeler aussi quand sa classe change : un baleinier monte plus haut.
 func update_level(balance: Balance) -> void:
 	level = Balance.level_for(experience, balance.level_experience_of(self))
-
-
-func is_charging() -> bool:
-	return long_charge >= 0.0
-
-
-## À part de `cancel_orders` : changer de cap ne fait pas perdre la charge.
-func stop_charging() -> void:
-	long_charge = NOT_CHARGING
 
 
 ## Ni cible, ni tireur : un secours protégé, un radeau ou un navire sur sa cale.
@@ -280,8 +263,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["broken_boats"] = broken_boats
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
-		data["long_reload"] = long_reload
-		data["long_charge"] = long_charge
 		data["ability_reload"] = ability_reload
 	if for_owner and has_destination:
 		data["destination"] = destination
@@ -332,8 +313,6 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.broken_boats = data.get("broken_boats", 0)
 	ship.larboard_reload = data.get("larboard_reload", 0.0)
 	ship.starboard_reload = data.get("starboard_reload", 0.0)
-	ship.long_reload = data.get("long_reload", 0.0)
-	ship.long_charge = data.get("long_charge", NOT_CHARGING)
 	ship.has_explorer = data["has_explorer"]
 	ship.boarding_progress = data["boarding_progress"]
 	ship.is_repairing = data["is_repairing"]

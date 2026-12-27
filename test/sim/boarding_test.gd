@@ -31,7 +31,7 @@ func test_only_pirates_can_board() -> void:
 
 
 func test_contact_does_nothing_above_half_hull() -> void:
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	var simulation: Simulation = _simulation(Vector2(0, 4))
 	_board(simulation)
 	simulation.advance(_balance.boarding_time * 3.0)
@@ -193,7 +193,7 @@ func test_attack_order_still_sinks() -> void:
 ## Rend toute coque abordable et les canons inoffensifs.
 func _make_boardable() -> void:
 	_balance.boarding_hull_ratio = 1.1
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 
 
 func _simulation(pirate_position: Vector2) -> Simulation:

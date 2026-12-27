@@ -44,8 +44,8 @@ var pods_due: PackedFloat32Array = []
 var wake_trails: Array[WakeTrail] = []
 ## Marques laissées par les baleines, de la plus ancienne à la plus récente.
 var whale_trails: Array[WhaleTrail] = []
-## Tirs longs en vol.
-var shots: Dictionary[int, LongShot] = {}
+## Tire au sort ce que devient chaque boulet d'un navire.
+var dice := RandomNumberGenerator.new()
 ## Arbres abattus, par leur rang dans la forêt de la carte.
 var felled: Dictionary[int, bool] = {}
 ## Parmi eux, ceux que l'on revoit : leur stade, une valeur de `RegrowthSystem`.

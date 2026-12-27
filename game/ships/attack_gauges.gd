@@ -1,8 +1,6 @@
 class_name AttackGauges
 extends HBoxContainer
-## Attente de chaque attaque des navires sélectionnés et de leur capacité, et charge du
-## tir long. Pour
-## plusieurs navires, montre celui qui pourra tirer le premier.
+## Capacité des navires sélectionnés. Pour plusieurs, montre celui qui l'aura le premier.
 
 const READY_COLOR: Color = Color(1.0, 0.9, 0.55)
 const WAITING_COLOR: Color = Color(0.72, 0.68, 0.6)
@@ -11,9 +9,6 @@ var _view: PlayerView
 var _selected: Array[int] = []
 var _balance := Balance.new()
 
-@onready var _larboard: VBoxContainer = $Larboard
-@onready var _starboard: VBoxContainer = $Starboard
-@onready var _long: VBoxContainer = $Long
 @onready var _ability: VBoxContainer = $Ability
 
 
@@ -36,27 +31,11 @@ func _refresh() -> void:
 	visible = not ships.is_empty()
 	if not visible:
 		return
-	var larboard: float = INF
-	var starboard: float = INF
-	var long: float = INF
-	var charge: float = Ship.NOT_CHARGING
 	var ability: Ship = ships[0]
 	for ship: Ship in ships:
-		larboard = minf(larboard, ship.larboard_reload)
-		starboard = minf(starboard, ship.starboard_reload)
-		long = minf(long, ship.long_reload)
-		charge = maxf(charge, ship.long_charge)
 		if ship.ability_reload < ability.ability_reload:
 			ability = ship
-	var reload: float = _balance.wide_shot_reload_time_of(ships[0])
-	_show_wait(_larboard, "Bâbord (E)", larboard, reload)
-	_show_wait(_starboard, "Tribord (E)", starboard, reload)
 	_show_ability(ability)
-	if charge >= 0.0:
-		var ratio: float = charge / _balance.long_shot_charge_time
-		_show(_long, "Charge %d %%" % roundi(ratio * 100.0), ratio, READY_COLOR)
-	else:
-		_show_wait(_long, "Tir long (F)", long, _balance.long_shot_reload_time_of(ships[0]))
 
 
 func _show_ability(ship: Ship) -> void:

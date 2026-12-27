@@ -38,7 +38,7 @@ var _soldiers_hover := SoldiersHover.new()
 @onready var _lights: LightDisplay = $LightDisplay
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
 @onready var _whale_trails: WhaleTrailDisplay = $WhaleTrailDisplay
-@onready var _long_shots: LongShotDisplay = $LongShotDisplay
+@onready var _shot_preview: ShotPreview = $ShotPreview
 @onready var _attacks: AttackInput = $AttackInput
 @onready var _wrecks: WreckDisplay = $WreckDisplay
 @onready var _relics: RelicDisplay = $RelicDisplay
@@ -112,7 +112,8 @@ func _ready() -> void:
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)
 	_selection.changed.connect(_orders.set_selected)
-	_attacks.setup(_fleet)
+	_shot_preview.setup(_fleet, _orders)
+	_selection.changed.connect(_shot_preview.set_selected)
 	_attacks.order_given.connect(_client.send_order)
 	_selection.changed.connect(_attacks.set_selected)
 	_selection.changed.connect(_whaleboats.set_selected)
@@ -203,7 +204,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_selection.show_view(view)
 	_orders.show_view(view)
 	_attacks.show_view(view)
-	_long_shots.show_view(view)
+	_shot_preview.show_view(view)
 	if not _camera_placed and not view.own_ships().is_empty():
 		_camera.look_at_map(view.own_ships()[0].position)
 		_camera_placed = true
