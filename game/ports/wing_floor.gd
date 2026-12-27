@@ -26,6 +26,8 @@ const SHORTEST: float = 0.3
 const STEP: float = 0.6
 ## Côté d'une image de pierre ou de planches (`tools/models/builder.js`), puis son bord inutilisé.
 const TILE: float = 3.2
+## Côté d'une image de pavés : la même que `PAVERS` sur le quai du port.
+const PAVERS: float = 1.6
 const TILE_MARGIN: float = 0.01
 const ATLAS := Vector2(4.0, 5.0)
 const FAR: float = 60.0
@@ -244,9 +246,10 @@ static func _mesh_of(wing: PortWing, look: Array) -> ArrayMesh:
 	var outline: PackedVector2Array = outline_of(wing)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for cell: Rect2i in _cells(outline):
-		for part: PackedVector2Array in Geometry2D.intersect_polygons(outline, _tile_box(cell)):
-			_lay(tool, part, cell.position, look[0], GROUND)
+	var size: float = PAVERS if look[0] == PAVING else TILE
+	for cell: Rect2i in _cells(outline, size):
+		for part: PackedVector2Array in Geometry2D.intersect_polygons(outline, _tile_box(cell, size)):
+			_lay(tool, part, cell.position, look[0], GROUND, size)
 	for curb: Array in _curbs_of(wing, outline):
 		_lay(tool, curb[0], curb[1], look[1], GROUND + CURB)
 		_raise(tool, curb[0], look[1], GROUND, GROUND + CURB)
@@ -256,20 +259,20 @@ static func _mesh_of(wing: PortWing, look: Array) -> ArrayMesh:
 	return tool.commit()
 
 
-## Cases de `TILE` que touche ce polygone.
-static func _cells(polygon: PackedVector2Array) -> Array[Rect2i]:
+## Cases de ce côté que touche ce polygone.
+static func _cells(polygon: PackedVector2Array, size: float = TILE) -> Array[Rect2i]:
 	var box := Rect2(polygon[0], Vector2.ZERO)
 	for point: Vector2 in polygon:
 		box = box.expand(point)
 	var cells: Array[Rect2i] = []
-	for x: int in range(floori(box.position.x / TILE), ceili(box.end.x / TILE)):
-		for y: int in range(floori(box.position.y / TILE), ceili(box.end.y / TILE)):
+	for x: int in range(floori(box.position.x / size), ceili(box.end.x / size)):
+		for y: int in range(floori(box.position.y / size), ceili(box.end.y / size)):
 			cells.append(Rect2i(x, y, 1, 1))
 	return cells
 
 
-static func _tile_box(cell: Rect2i) -> PackedVector2Array:
-	return box(Rect2(Vector2(cell.position) * TILE, Vector2(cell.size) * TILE))
+static func _tile_box(cell: Rect2i, size: float = TILE) -> PackedVector2Array:
+	return box(Rect2(Vector2(cell.position) * size, Vector2(cell.size) * size))
 
 
 ## La bordure, par morceaux d'une case : [contour, case]. Le tablier et le bord qui touche le
@@ -299,7 +302,8 @@ static func _curbs_of(wing: PortWing, outline: PackedVector2Array) -> Array[Arra
 
 ## Dessus d'un morceau qui tient dans une case.
 static func _lay(
-	tool: SurfaceTool, polygon: PackedVector2Array, cell: Vector2i, image: Vector2, height: float
+	tool: SurfaceTool, polygon: PackedVector2Array, cell: Vector2i, image: Vector2, height: float,
+	size: float = TILE
 ) -> void:
 	var corners: PackedInt32Array = Geometry2D.triangulate_polygon(polygon)
 	for index: int in range(0, corners.size(), 3):
@@ -308,7 +312,7 @@ static func _lay(
 		for corner: int in 3:
 			var point: Vector2 = polygon[corners[index + corner]]
 			points.append(Vector3(point.x, height, point.y))
-			places.append(_place_in(image, point / TILE, cell))
+			places.append(_place_in(image, point / size, cell))
 		_add(tool, points, places, Vector3.UP)
 
 

@@ -55,6 +55,7 @@ func test_floors_never_cover_each_other() -> void:
 ## Une seule couche de dalles, toutes de la même taille et dans l'axe du port.
 func test_slabs_keep_their_size_and_direction() -> void:
 	for camp: int in CAMPS:
+		var size: float = WingFloor.TILE if camp == Faction.PIRATE else WingFloor.PAVERS
 		for wing: PortWing in _wings():
 			var paved: float = 0.0
 			var surface: Array = _mesh_of(wing, camp).surface_get_arrays(0)
@@ -69,7 +70,7 @@ func test_slabs_keep_their_size_and_direction() -> void:
 					continue
 				for corner: int in [1, 2]:
 					var b: int = corners[index + corner]
-					var gap: Vector3 = (points[b] - points[a]) / WingFloor.TILE * 0.98
+					var gap: Vector3 = (points[b] - points[a]) / size * 0.98
 					var place: Vector2 = (places[b] - places[a]) * WingFloor.ATLAS
 					assert_float(absf(place.x)).is_equal_approx(absf(gap.x), 0.005)
 					assert_float(absf(place.y)).is_equal_approx(absf(gap.z), 0.005)

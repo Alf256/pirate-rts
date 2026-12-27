@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Builder } from './builder.js';
+import { Builder, PAVERS } from './builder.js';
 import { STYLES } from './houses.js';
 import { banner, cannonballs, lantern } from './props.js';
 import { GROUND } from './ports.js';
@@ -65,7 +65,7 @@ function stoneWall(b, style, top = TOP) {
   const lean = 0.26;
   b.sheet(tile, [[THICK + lean, FOOT, half], [THICK + lean, FOOT, -half], [THICK, top, -half], [THICK, top, half]], false, STONES);
   b.sheet(tile, [[0, FOOT, -half], [0, FOOT, half], [0, top, half], [0, top, -half]], false, STONES);
-  b.sheet('paving', [[0, top, half], [THICK, top, half], [THICK, top, -half], [0, top, -half]]);
+  b.sheet('paving', [[0, top, half], [THICK, top, half], [THICK, top, -half], [0, top, -half]], false, PAVERS);
   if (top < TOP) return;
   b.box(trimOf(style), [0.1, 0.09, LENGTH], THICK + 0.02, TOP - 0.06, 0);
   merlons(b, style, THICK - 0.1, -half, half, TOP);
@@ -139,7 +139,7 @@ function stoneGate(b, style) {
     const [[y0, z0], [y1, z1]] = [arch[i], arch[i + 1]];
     b.sheet(tile, [[-0.25, y0, z0], [THICK + 0.25, y0, z0], [THICK + 0.25, y1, z1], [-0.25, y1, z1]].reverse(), false, STONES);
   }
-  b.sheet('paving', [[-0.25, top, GATE], [THICK + 0.25, top, GATE], [THICK + 0.25, top, -GATE], [-0.25, top, -GATE]]);
+  b.sheet('paving', [[-0.25, top, GATE], [THICK + 0.25, top, GATE], [THICK + 0.25, top, -GATE], [-0.25, top, -GATE]], false, PAVERS);
   b.box(trimOf(style), [THICK + 0.62, 0.1, GATE * 2 + 0.12], THICK / 2, top - 0.05, 0);
   merlons(b, style, THICK + 0.13, -GATE, GATE, top);
   merlons(b, style, -0.13, -GATE, GATE, top);
@@ -154,7 +154,8 @@ function stoneGate(b, style) {
 
 /** Le sol passe sous la porte et rejoint la route. */
 function causeway(b, tile) {
-  b.box(tile, [2.6, 0.1, 1.44], 0.75, GROUND - 0.03, 0);
+  if (tile === 'paving') b.paved([2.6, 0.1, 1.44], 0.75, GROUND - 0.03, 0);
+  else b.box(tile, [2.6, 0.1, 1.44], 0.75, GROUND - 0.03, 0);
   b.box(tile === 'paving' ? 'paleStone' : 'darkPlanks', [2.5, 1.2, 1.36], 0.75, GROUND - 0.68, 0);
 }
 
