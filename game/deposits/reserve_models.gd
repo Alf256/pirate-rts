@@ -47,14 +47,23 @@ static func create(
 	faction: int, goods: int, level: int, building: int = Building.NONE
 ) -> Node3D:
 	var reserve: Node3D = FactionModels.create(scene(faction, goods, building))
-	var box := AABB()
-	for part: MeshInstance3D in reserve.find_children("*", "MeshInstance3D", true, false):
-		var bounds: AABB = TownLife.within(reserve, part) * part.get_aabb()
-		box = bounds if box.size == Vector3.ZERO else box.merge(bounds)
-	var foot := Vector3(box.get_center().x, 0.0, box.get_center().z)
-	reserve.scale = Vector3.ONE * SIZES[level - 1]
-	reserve.position = foot * (1.0 - SIZES[level - 1])
+	fit(reserve, faction, goods, level, building)
 	return reserve
+
+
+## Met ce modèle, la réserve ou son chantier, à la taille de ce niveau, sans bouger son milieu.
+static func fit(
+	model: Node3D, faction: int, goods: int, level: int, building: int = Building.NONE
+) -> void:
+	var finished: Node3D = scene(faction, goods, building).instantiate()
+	var box := AABB()
+	for part: MeshInstance3D in finished.find_children("*", "MeshInstance3D", true, false):
+		var bounds: AABB = TownLife.within(finished, part) * part.get_aabb()
+		box = bounds if box.size == Vector3.ZERO else box.merge(bounds)
+	finished.free()
+	var foot := Vector3(box.get_center().x, 0.0, box.get_center().z)
+	model.scale = Vector3.ONE * SIZES[level - 1]
+	model.position = foot * (1.0 - SIZES[level - 1])
 
 
 ## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement. Un camp

@@ -11,6 +11,9 @@ const EDGE_ON: float = 0.35
 var _faction: int = -1
 var _level: int = 0
 var _reserve_level: int = 0
+var _model: Node3D
+## Le chantier de sa réserve, tant qu'elle n'est pas bâtie, ou null.
+var _reserve_site: Node3D
 
 
 ## Sa réserve est au niveau 0 tant qu'elle n'est pas bâtie.
@@ -25,12 +28,31 @@ func show_house(faction: int, level: int, goods: int, reserve_level: int = 0) ->
 	var model: Node3D = FactionModels.create(FarmhouseModels.house_scene(faction, level))
 	model.scale = Vector3.ONE * ModelScale.BUILDING
 	add_child(model)
+	_model = model
+	_reserve_site = null
 	model.add_child(FactionModels.create(FarmhouseModels.trade_scene(goods, level)))
 	if reserve_level > 0:
 		model.add_child(ReserveModels.create(faction, goods, reserve_level))
 	TownLife.animate(model, faction, ModelScale.BUILDING)
 	LanternGlow.light(model, ModelScale.BUILDING)
 	NightLamp.hang(model)
+
+
+## `progress` : part du travail déjà faite sur sa réserve, de 0 à 1, ou -1 sans chantier.
+func show_reserve_site(goods: int, progress: float) -> void:
+	if progress < 0.0:
+		if _reserve_site != null:
+			_reserve_site.queue_free()
+			_reserve_site = null
+		return
+	if _reserve_site == null:
+		_reserve_site = ExtensionSites.create(FarmExtension.RESERVE, _faction, goods)
+		_model.add_child(_reserve_site)
+	ConstructionStage.show_layers(_reserve_site, ConstructionStage.of(progress))
+
+
+func reserve_site() -> Node3D:
+	return _reserve_site
 
 
 ## D'équerre avec sa cour. Sa façade regarde l'exploitation, ou le joueur si elle lui

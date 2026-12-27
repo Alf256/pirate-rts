@@ -89,11 +89,21 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 			_map, building, place, port.building_turns[index]
 		), _wing_of(port, building))
 		_clear(port, building, place, balance)
+	var risen: Array[Worksite] = _new_extensions(port, sites)
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
 		node.show_reserve(index, port.building_reserves[index])
 		node.show_sawmill_extensions(
 			index, port.building_saws[index], port.building_nurseries[index]
+		)
+		var works: Array[int] = []
+		for site: Worksite in risen:
+			if port.building_at(site.place) == index:
+				works.append(site.extension)
+		node.show_sawmill_fence(
+			index,
+			port.building_saws[index] > 0 or FarmExtension.WATER_SAW in works,
+			port.building_nurseries[index] > 0 or FarmExtension.NURSERY in works
 		)
 		node.show_stopped(index, port.is_stopped(index))
 		node.show_solidity(
@@ -114,8 +124,26 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 			), _wing_of(port, site.building))
 			_clear(port, site.building, site.place, balance)
 		node.show_worksite(site.id, site.progress())
+	for site: Worksite in risen:
+		standing.append(site.id)
+		if not node.has_worksite(site.id):
+			node.add_extension_site(site.id, port.building_at(site.place), site.extension)
+		node.show_worksite(site.id, site.progress())
 	node.keep_worksites(standing)
 	node.show_walls(_map.port_plan(port.position))
+
+
+## Les extensions qui se bâtissent sur une scierie ou une cabane de pêcheur. Celle qui existe
+## déjà garde son modèle pendant qu'on l'améliore.
+func _new_extensions(port: Port, sites: Array[Worksite]) -> Array[Worksite]:
+	return sites.filter(func(site: Worksite) -> bool:
+		if site.kind != Worksite.Kind.EXTENSION or site.goods != Goods.NONE:
+			return false
+		var index: int = port.building_at(site.place)
+		return index >= 0 and FarmExtension.level_of(
+			port, site.extension, Building.HARVESTS[port.buildings[index]], index
+		) == 0
+	)
 
 
 ## Rien ne pousse plus là où l'on bâtit. Une aile du port dépasse la place d'un bâtiment.
@@ -146,7 +174,11 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 	for goods: int in port.opened:
 		var deposit: Deposit = _map.deposit_for(port.position, harvest_range, goods)
 		places.append(_map.farmhouse_place(deposit))
-		if FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1) > 0:
+		var in_yard: int = FarmExtension.in_yard(goods)
+		if FarmExtension.level_of(port, in_yard, goods, -1) > 0 or sites.any(
+			func(site: Worksite) -> bool:
+				return site.goods == goods and site.extension == in_yard and in_yard != FarmExtension.NONE
+		):
 			places.append(_map.mill_place(deposit))
 	for site: Worksite in sites:
 		if site.kind == Worksite.Kind.BUILDING and site.place not in port.building_places:

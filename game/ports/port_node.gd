@@ -177,14 +177,20 @@ func show_reserve(index: int, level: int) -> void:
 		))
 
 
-## La scie à eau et la pépinière d'une scierie, un modèle par niveau, dans une même clôture.
-func show_sawmill_extensions(index: int, saw_level: int, nursery_level: int) -> void:
+## La clôture d'une scierie, agrandie du côté de chaque extension, bâtie ou en chantier.
+func show_sawmill_fence(index: int, has_saw: bool, has_nursery: bool) -> void:
 	if _buildings[index] != Building.SAWMILL:
 		return
-	var fence: PackedScene = FarmhouseModels.sawmill_fence(saw_level > 0, nursery_level > 0)
+	var fence: PackedScene = FarmhouseModels.sawmill_fence(has_saw, has_nursery)
 	var fence_size: int = 1 + FarmhouseModels.SAWMILL_FENCES.find(fence)
 	if _is_new_annex(index, FENCE, fence_size):
 		_add_annex(index, FENCE, fence_size, FactionModels.create(fence))
+
+
+## La scie à eau et la pépinière d'une scierie, un modèle par niveau.
+func show_sawmill_extensions(index: int, saw_level: int, nursery_level: int) -> void:
+	if _buildings[index] != Building.SAWMILL:
+		return
 	if _is_new_annex(index, WATER_SAW, saw_level):
 		var saw: Node3D = FactionModels.create(FarmhouseModels.water_saw_scene(_faction, saw_level))
 		_add_annex(index, WATER_SAW, saw_level, saw)
@@ -341,10 +347,22 @@ func add_worksite(
 	_add_to_town(_sites[site_id], place, yaw, wing)
 
 
+## La première construction d'une extension de ce bâtiment (`FarmExtension`), à sa place.
+func add_extension_site(site_id: int, index: int, extension: int) -> void:
+	_sites[site_id] = ExtensionSites.create(
+		extension, _faction, Building.HARVESTS[_buildings[index]], _buildings[index]
+	)
+	_models[index].add_child(_sites[site_id])
+
+
 ## `progress` : part du travail déjà faite, de 0 à 1.
 func show_worksite(site_id: int, progress: float) -> void:
 	_stages[site_id] = ConstructionStage.of(progress)
 	ConstructionStage.show_layers(_sites[site_id], _stages[site_id])
+
+
+func worksite_model(site_id: int) -> Node3D:
+	return _sites.get(site_id)
 
 
 func has_worksite(site_id: int) -> bool:

@@ -15,10 +15,10 @@ import { fish } from './yards.js';
 
 /** Le coin libre de la cour d'une maison, derrière une scierie, à côté d'une cabane de pêcheur. */
 const YARD = [-3.6, 3.14];
-const PLACES = {
+export const PLACES = {
   food: [-3.5, -3.1], spices: YARD, stone: YARD, gold: YARD, furs: YARD, wood: [-4.4, -2.7], fish: [3.7, -1.5],
 };
-const [WIDTH, DEPTH] = [1.4, 1.1];
+export const [WIDTH, DEPTH] = [1.4, 1.1];
 /** Sous le sol, pour suivre la pente. */
 const ROOT = -0.45;
 /** Taille des chargements d'une charrette, une fois rangés. */
@@ -27,7 +27,7 @@ const STOWED = 0.56;
 const corners = (width, depth) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => [(x * width) / 2, (z * depth) / 2]);
 
 /** Grenier fermé, hors de portée des rats : chaque pilotis porte une pierre plate. */
-function granary(b, style) {
+function granary(b, style, isEmpty) {
   const isSpanish = style.faction === 'spanish';
   const isPirate = style.faction === 'pirate';
   const [floor, tall] = [0.72, 0.95];
@@ -52,12 +52,17 @@ function granary(b, style) {
   const foot = DEPTH / 2 + 0.42;
   for (const x of [-0.15, 0.15]) b.beam('planks', [x, -0.1, foot], [x, floor + 0.12, DEPTH / 2 + 0.06], 0.045);
   for (let i = 1; i < 5; i++) b.box('planks', [0.32, 0.035, 0.05], 0, (floor * i) / 5, foot - (0.36 * i) / 5);
-  sacks(b, -0.05, 0, -0.1, 0.3);
+  if (!isEmpty) sacks(b, -0.05, 0, -0.1, 0.3);
   return floor + tall + 0.06;
 }
 
+/** Au bord de l'eau, ses pieux descendent aussi bas que ceux du ponton. */
+export function piles(b) {
+  for (const [x, z] of corners(WIDTH, DEPTH)) b.cylinder('darkPlanks', [0.09, 0.09, 1.6, 7], x, -0.75, z);
+}
+
 /** Abri ouvert devant, fermé au fond et à mi-hauteur sur les côtés. */
-function shelter(b, style, load) {
+function shelter(b, style, load, isEmpty) {
   const isSpanish = style.faction === 'spanish';
   const tall = 1.35;
   const wall = isSpanish ? style.wall : style.faction === 'pirate' ? 'greyPlanks' : 'planks';
@@ -73,9 +78,9 @@ function shelter(b, style, load) {
     b.beam('darkPlanks', [(side * WIDTH) / 2, tall - 0.34, DEPTH / 2 - 0.02], [side * (WIDTH / 2 - 0.3), tall - 0.02, DEPTH / 2 - 0.02], 0.06);
   }
   b.box('darkPlanks', [WIDTH, 0.09, 0.09], 0, tall - 0.02, DEPTH / 2 - 0.02);
+  if (load === 'fish') piles(b);
+  if (isEmpty) return tall;
   if (load === 'fish') {
-    // Au bord de l'eau : ses pieux descendent aussi bas que ceux du ponton.
-    for (const [x, z] of corners(WIDTH, DEPTH)) b.cylinder('darkPlanks', [0.09, 0.09, 1.6, 7], x, -0.75, z);
     for (const [x, z] of [[-0.42, -0.2], [0.02, -0.24], [0.44, -0.18]]) barrel(b, x, 0.12, z, 0.85);
     crate(b, -0.3, 0.12, 0.3, 0.36, 0.1);
     crate(b, 0.3, 0.12, 0.3, 0.36, -0.12);
@@ -89,10 +94,11 @@ function shelter(b, style, load) {
   return tall;
 }
 
-function reserve(b, style, load) {
+/** `isEmpty` : encore en chantier, rien n'y est rangé. */
+export function reserve(b, style, load, isEmpty = false) {
   const [x, z] = PLACES[load];
   b.at(x, 0, z, 0, () => {
-    const top = load === 'food' ? granary(b, style) : shelter(b, style, load);
+    const top = load === 'food' ? granary(b, style, isEmpty) : shelter(b, style, load, isEmpty);
     const roof = style.faction === 'pirate' ? { ...style, roof: load === 'food' ? 'thatch' : 'shingles' } : style;
     gableRoof(b, { ...roof, wall: style.faction === 'spanish' ? style.wall : 'planks' }, WIDTH, DEPTH, top, { over: 0.16 });
   });

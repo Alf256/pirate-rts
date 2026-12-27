@@ -15,7 +15,7 @@ import { pennant } from './upgrade_parts.js';
  */
 
 /** Du sol au toit, et rayon du pied, à chaque niveau. */
-const SIZES = [
+export const SIZES = [
   { height: 2.05, radius: 0.62 }, { height: 2.3, radius: 0.68 }, { height: 2.55, radius: 0.74 },
   { height: 2.8, radius: 0.8 }, { height: 3.05, radius: 0.86 },
 ];
@@ -133,7 +133,7 @@ function postMill(b, level, { height, radius }) {
   if (level === 5) flagpole(b, 'pirate', 0, ridge - 0.1, back + 0.15, 1.3);
 }
 
-function mill(b, style, level) {
+export function mill(b, style, level) {
   const size = SIZES[level - 1];
   const { height, radius } = size;
   const isPirate = style.faction === 'pirate';
