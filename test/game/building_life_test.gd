@@ -67,7 +67,9 @@ func test_nobody_walks_home_through_a_wall() -> void:
 				if _is_blocked(figure, solids):
 					blocked[figure.name] = true
 		assert_array(blocked.keys()).override_failure_message(
-			"%s : %s" % [home.title, ", ".join(blocked.keys())]
+			"%s : %s. Modèle changé ? Relancez tools/ways_home.gd (tools/models/README.md)" % [
+				home.title, ", ".join(blocked.keys())
+			]
 		).is_empty()
 
 
