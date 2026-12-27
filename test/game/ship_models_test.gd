@@ -35,7 +35,7 @@ func test_every_ship_wears_the_colors_of_its_faction() -> void:
 				if part.name == &"cloth":
 					cloths[part.material_override] = true
 		# Une barque de pêche n'a pas de coque peinte : sa voile seule dit son camp.
-		if look != ShipModels.Look.FISHING_BOAT:
+		if look not in ShipModels.FISHING_BOATS.values():
 			assert_int(hulls.size()).is_equal(4)
 		assert_int(cloths.size()).is_equal(4)
 
@@ -155,3 +155,16 @@ func _armed_width(type: int) -> float:
 		width = maxf(width, absf(guns._muzzle(mount).z) * 2.0)
 	guns.free()
 	return width
+
+
+func test_each_camp_has_its_own_fishing_boat() -> void:
+	var looks: Dictionary[int, bool] = {}
+	for faction: int in FACTIONS:
+		var look: ShipModels.Look = ShipModels.look_of(
+			ShipType.of_faction(faction), faction, ShipClass.FISHING_BOAT
+		)
+		looks[look] = true
+		assert_object(Portraits.ship(
+			ShipType.of_faction(faction), faction, ShipClass.FISHING_BOAT
+		)).is_not_null()
+	assert_int(looks.size()).is_equal(FACTIONS.size())

@@ -2,7 +2,7 @@ class_name FishingCrew
 extends Node3D
 ## Les deux pêcheurs d'une barque : l'un à la barre, l'autre au filet. Du décor.
 
-## Agrandissement du modèle de la barque, que suivent les places à bord.
+## Agrandissement des modèles de barque, que suivent les places à bord.
 const BOAT: float = 1.43
 const MAN: float = 2.5
 const STEERSMAN: Vector3 = Vector3(-3.0, 0.75, 0.0)

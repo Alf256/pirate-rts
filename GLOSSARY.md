@@ -108,7 +108,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
 | Cabane de pêcheur | `Building.FISHING_HUT` | Exploitation du rivage, qui rapporte de la nourriture sans gisement ; bâtie au bord de l'eau (`Building.is_coastal`), elle regarde le large. `Building.HARVESTS` dit ce que rapporte un bâtiment qui est une exploitation |
-| Barque de pêche | `ShipClass.FISHING_BOAT`, `Port.boat_id` | Petit bateau d'une cabane de niveau 3, que son joueur mène aux bancs de poissons (`FishingSystem`) ; elle n'est pas de la flotte |
+| Barque de pêche | `ShipClass.FISHING_BOAT`, `Port.boat_id` | Petit bateau d'une cabane de niveau 3, que son joueur mène aux bancs de poissons (`FishingSystem`) ; elle n'est pas de la flotte. Chaloupe (`CHALOUPE`), falucho (`FALUCHO`) ou pirogue (`PIRAGUA`), selon le camp |
 | Banc de poissons | `FishShoal` | Poissons du rivage qu'une barque suit (`Ship.shoal_id`), en surface ou au fond ; `Shoal` est son dessin. À ne pas confondre avec un banc de baleines, `WhalePod` |
 | Filet | `net_place`, `net_progress` | Ce que la barque lance (`CAST`) sur le banc qu'elle suit ; sa chance dépend de la distance |
 | Maison | `Farmhouse`, `Building.HOUSE` | Celle d'une exploitation, bâtie avec elle ; son niveau est celui de l'exploitation (`Port.opened_levels`), de la cabane au manoir agricole. Ce n'est pas un bâtiment du port |

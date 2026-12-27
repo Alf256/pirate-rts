@@ -120,7 +120,7 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	NightLamp.sail(_model)
 	ShipModels.light_fires(_model)
 	_fit_parts(size)
-	if look == ShipModels.Look.FISHING_BOAT:
+	if ship_class == ShipClass.FISHING_BOAT:
 		_guns = null
 		_crew = null
 		_captain = null
