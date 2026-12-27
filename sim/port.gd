@@ -15,6 +15,12 @@ var harvestable: Array[int] = []
 var opened: Array[int] = []
 ## Niveau de chacune, par ressource : absente, elle est au niveau 1. Visible par tous.
 var opened_levels: Dictionary[int, int] = {}
+## Niveau de la réserve de chacune, par ressource : absente, elle n'est pas bâtie. Visible par
+## tous, comme celui du moulin du champ.
+var reserve_levels: Dictionary[int, int] = {}
+var mill_level: int = 0
+## De même pour l'indigoterie de sa carrière.
+var indigo_level: int = 0
 ## Cargaisons en attente, par ressource.
 var stockpile: Dictionary[int, int] = {}
 ## Bâtiments terminés, valeurs de `Building`. Visibles par tous.
@@ -25,6 +31,8 @@ var building_places: PackedVector2Array = []
 var building_turns: PackedInt32Array = []
 ## Niveau de chacun, à partir de 1, dans le même ordre.
 var building_levels: PackedInt32Array = []
+## Niveau de la réserve de chacun, dans le même ordre : 0 s'il n'en a pas.
+var building_reserves: PackedInt32Array = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
 ## par ceux qui voient le port ; vide pour les autres.
 var building_damage: PackedFloat32Array = []
@@ -138,6 +146,7 @@ func offered_goods() -> Array[int]:
 			return (
 				goods in harvestable or stock_of(goods) > 0
 				or goods in products() or goods in harvests()
+				or goods == Goods.INDIGO and indigo_level > 0
 			)
 	)
 
@@ -186,6 +195,7 @@ func add_building(building: int, place: Vector2, turn: int = 0) -> void:
 	building_places.append(place)
 	building_turns.append(turn)
 	building_levels.append(1)
+	building_reserves.append(0)
 	building_damage.append(0.0)
 
 
@@ -198,6 +208,7 @@ func remove_building(index: int) -> void:
 	building_places.remove_at(index)
 	building_turns.remove_at(index)
 	building_levels.remove_at(index)
+	building_reserves.remove_at(index)
 	building_damage.remove_at(index)
 
 
@@ -284,11 +295,13 @@ func batteries(balance: Balance) -> Dictionary[int, int]:
 
 
 ## Vitesse d'une de ses exploitations, dont la maison est à ce niveau. La mission
-## s'y ajoute pour l'or.
-func harvest_speed(balance: Balance, goods: int = Goods.NONE, house_level: int = 1) -> float:
+## s'y ajoute pour l'or, le moulin de ce niveau pour un champ.
+func harvest_speed(
+	balance: Balance, goods: int = Goods.NONE, house_level: int = 1, p_mill_level: int = 0
+) -> float:
 	return (
 		(
-			1.0 + balance.exploitation_speed[house_level - 1]
+			1.0 + balance.exploitation_speed[house_level - 1] + balance.mill_speed_at(p_mill_level)
 			+ UniqueBuilding.harvest_speed(balance, self, goods)
 		)
 		* balance.skill_factor(owner_id, &"harvest_speed")
@@ -325,6 +338,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"building_turns": building_turns,
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
 		"opened_levels": opened_levels.duplicate(),
+		"reserve_levels": reserve_levels.duplicate(), "mill_level": mill_level,
+		"indigo_level": indigo_level,
+		"building_reserves": building_reserves,
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
 		"is_light_out": is_light_out,
@@ -369,6 +385,10 @@ static func from_dict(data: Dictionary) -> Port:
 	port.is_light_out = data["is_light_out"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.opened_levels.assign(data["opened_levels"] as Dictionary)
+	port.reserve_levels.assign(data["reserve_levels"] as Dictionary)
+	port.mill_level = data["mill_level"]
+	port.indigo_level = data["indigo_level"]
+	port.building_reserves = data["building_reserves"]
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.is_keeping_wood = data.get("is_keeping_wood", false)
 	port.is_light_turned_off = data.get("is_light_turned_off", false)

@@ -4,7 +4,7 @@ extends RefCounted
 ## réparation. Des charrettes y portent une à une les ressources du prix, déjà payées,
 ## et l'ouvrage avance avec ce qui est arrivé. `WorksiteSystem` le fait vivre.
 
-enum Kind { BUILDING, EXPLOITATION, UPGRADE, REPAIR }
+enum Kind { BUILDING, EXPLOITATION, UPGRADE, REPAIR, EXTENSION }
 
 ## Absorbe les arrondis du temps de travail.
 const MARGIN: float = 0.001
@@ -18,8 +18,10 @@ var place: Vector2
 ## Bâtiment à construire, et crans dont le joueur l'a tourné.
 var building: int = Building.NONE
 var turn: int = 0
-## Exploitation à bâtir ou à améliorer, ou NONE.
+## Exploitation à bâtir, à améliorer ou à étendre, ou NONE.
 var goods: int = Goods.NONE
+## Ce que ces travaux ajoutent à l'exploitation, valeur de `FarmExtension`.
+var extension: int = FarmExtension.NONE
 ## Secondes de travail en tout, et déjà faites. Visibles par ceux qui voient le chantier.
 var work_time: float = 0.0
 var work_done: float = 0.0
@@ -91,7 +93,8 @@ func is_done() -> bool:
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "port_id": port_id, "kind": kind, "place": place,
-		"building": building, "turn": turn, "goods": goods, "work_time": work_time,
+		"building": building, "turn": turn, "goods": goods, "extension": extension,
+		"work_time": work_time,
 		"work_done": work_done, "is_working": is_working,
 	}
 	if for_owner:
@@ -110,6 +113,7 @@ static func from_dict(data: Dictionary) -> Worksite:
 	site.building = data["building"]
 	site.turn = data["turn"]
 	site.goods = data["goods"]
+	site.extension = data["extension"]
 	site.work_time = data["work_time"]
 	site.work_done = data["work_done"]
 	site.is_working = data["is_working"]

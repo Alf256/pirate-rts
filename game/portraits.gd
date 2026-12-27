@@ -181,6 +181,24 @@ const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.GOLD: preload("res://assets/hud/actions/mine.png"),
 }
 
+## Les extensions d'une exploitation : le moulin, le grenier d'un champ, la réserve des autres.
+const MILLS: Dictionary[int, Texture2D] = {
+	Faction.FRENCH: preload("res://assets/hud/actions/mill_french.png"),
+	Faction.SPANISH: preload("res://assets/hud/actions/mill_spanish.png"),
+	Faction.PIRATE: preload("res://assets/hud/actions/mill_pirate.png"),
+}
+const GRANARIES: Dictionary[int, Texture2D] = {
+	Faction.FRENCH: preload("res://assets/hud/actions/granary_french.png"),
+	Faction.SPANISH: preload("res://assets/hud/actions/granary_spanish.png"),
+	Faction.PIRATE: preload("res://assets/hud/actions/granary_pirate.png"),
+}
+const INDIGO_WORKS: Texture2D = preload("res://assets/hud/actions/indigo_works_french.png")
+const RESERVES: Dictionary[int, Texture2D] = {
+	Faction.FRENCH: preload("res://assets/hud/actions/reserve_french.png"),
+	Faction.SPANISH: preload("res://assets/hud/actions/reserve_spanish.png"),
+	Faction.PIRATE: preload("res://assets/hud/actions/reserve_pirate.png"),
+}
+
 
 ## Un navire amiral a le portrait de son type, même capturé ; les autres, la photo de leur modèle.
 static func ship(type: int, faction: int, ship_class: int = ShipClass.NONE) -> Texture2D:
@@ -193,3 +211,13 @@ static func ship(type: int, faction: int, ship_class: int = ShipClass.NONE) -> T
 
 static func building(kind: int, faction: int) -> Texture2D:
 	return BUILDINGS[kind][Building.style_of(kind, faction)]
+
+
+## `is_field` : le grenier d'un champ de nourriture, ou la réserve d'une autre exploitation.
+static func extension(kind: int, faction: int, is_field: bool) -> Texture2D:
+	var images: Dictionary[int, Texture2D] = GRANARIES if is_field else RESERVES
+	if kind == FarmExtension.INDIGO_WORKS:
+		return INDIGO_WORKS
+	if kind == FarmExtension.MILL:
+		images = MILLS
+	return images.get(faction, images[Faction.FRENCH])

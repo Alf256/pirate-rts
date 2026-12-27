@@ -35,8 +35,8 @@ func show_view(view: PlayerView) -> void:
 	for porters: Porters in view.porters.values():
 		_show_cart(porters, view, not porters.is_outside())
 	for cart: FarmCart in view.farm_carts.values():
-		# Pendant qu'on la charge, elle attend devant l'exploitation.
-		_show_cart(cart, view, not cart.has_road)
+		# Pendant qu'on la charge, elle attend devant l'exploitation. La nuit, elle est au dépôt.
+		_show_cart(cart, view, cart.is_resting or not cart.has_road)
 	for cart: SiteCart in view.site_carts.values():
 		_show_cart(cart, view, not cart.is_outside())
 

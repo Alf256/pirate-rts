@@ -11,11 +11,18 @@ const TURNS: int = 16
 ## La cour se tient sur le côté : ni contre la roche, ni devant l'entrée.
 const ROOM_FROM_ROCK: float = PI * 0.36
 const ROOM_FROM_ENTRANCE: float = PI * 0.24
+const ROOM_FROM_PORT: float = PI * 0.22
 ## Devant l'exploitation, la maison la cacherait au joueur.
 const VIEW_COST: float = 0.5
 const FAULT: float = 100.0
 ## Une cour ne descend pas dans l'eau.
 const LOWEST: float = 0.3
+## Une hauteur du côté du joueur cacherait la maison ou le moulin : pente de son regard, et jusqu'où la
+## chercher.
+const VIEWER: float = PI / 4.0
+const SIGHT_SLOPE: float = 0.7
+const SIGHT: float = 120.0
+const SIGHT_STEP: float = 2.0
 
 
 static func title(level: int) -> String:
@@ -44,18 +51,30 @@ static func _yards_around(map: SeaMap, deposit: Deposit) -> Array[FarmYard]:
 	var yards: Array[FarmYard] = []
 	if deposit.rock != Vector2.ZERO:
 		for turn: int in TURNS:
-			yards.append(FarmYard.create(
-				deposit.position, Vector2.from_angle(TAU * turn / TURNS), ROCK_SIDE, FarmYard.WIDTH
-			))
+			for mill_side: int in _mill_sides(deposit.goods):
+				var yard: FarmYard = FarmYard.create(
+					deposit.position, Vector2.from_angle(TAU * turn / TURNS), ROCK_SIDE, FarmYard.WIDTH
+				)
+				yard.mill_side = mill_side
+				yards.append(yard)
 		return yards
 	var gate: float = FarmGate.find_turn(map, deposit, map.nearest_port(deposit.position))
 	for side: float in [PI, PI / 2.0, -PI / 2.0]:
 		var outward: Vector2 = Vector2.DOWN.rotated(side)
-		yards.append(FarmYard.create(
-			deposit.position, outward.rotated(gate), absf(outward.dot(FarmGate.FENCE)),
-			absf(outward.orthogonal().dot(FarmGate.FENCE)) * 2.0
-		))
+		for mill_side: int in _mill_sides(deposit.goods):
+			var yard: FarmYard = FarmYard.create(
+				deposit.position, outward.rotated(gate), absf(outward.dot(FarmGate.FENCE)),
+				absf(outward.orthogonal().dot(FarmGate.FENCE)) * 2.0
+			)
+			yard.mill_side = mill_side
+			yards.append(yard)
 	return yards
+
+
+## Les côtés à essayer pour ce que la cour gagnera : le moulin d'un champ, l'indigoterie d'une
+## carrière. Les autres n'ont rien à ajouter.
+static func _mill_sides(goods: int) -> Array[int]:
+	return [0] if FarmExtension.in_yard(goods) == FarmExtension.NONE else [-1, 1]
 
 
 ## Ce qui empêche cette cour : le sol, la roche, l'entrée, le port ou un autre gisement.
@@ -66,22 +85,55 @@ static func _faults(map: SeaMap, balance: Balance, deposit: Deposit, yard: FarmY
 	if not map.islands.is_empty():
 		for edge: Vector2 in yard.edges():
 			faults += int(map.height_at(edge) < LOWEST)
+	if yard.mill_side != 0:
+		faults += int(not BuildingGround.refusal_of_ground(
+			balance, map, Building.HOUSE, yard.mill_place()
+		).is_empty())
+		for spot: Vector2 in [yard.place, yard.mill_place()]:
+			# Pire qu'une pente, que les travaux aplanissent.
+			faults += 2 * int(_is_hidden(map, spot))
 	if deposit.rock != Vector2.ZERO:
 		var direction: float = yard.outward.angle()
 		faults += int(absf(angle_difference(direction, deposit.rock.angle())) < ROOM_FROM_ROCK)
 		faults += int(
 			absf(angle_difference(direction, (-deposit.rock).angle())) < ROOM_FROM_ENTRANCE
 		)
+		if yard.mill_side != 0:
+			var aside: float = (yard.mill_place() - deposit.position).angle()
+			faults += int(
+				absf(angle_difference(aside, (-deposit.rock).angle())) < ROOM_FROM_ENTRANCE
+			)
+			# Agrandie, la cour barrerait la route du port.
+			var port: Vector2 = map.nearest_port(deposit.position) - deposit.position
+			var middle: Vector2 = yard.middle() - deposit.position
+			faults += int(absf(middle.angle_to(port)) < ROOM_FROM_PORT)
 	for port: Vector2 in map.all_ports():
 		if port.distance_to(deposit.position) > balance.harvest_range:
 			continue
 		faults += int(yard.distance_to(port) < balance.port_radius)
 		faults += int(map.port_plan(port).is_reserved(yard.place, yard.reach()))
+		if yard.mill_side != 0:
+			faults += int(map.port_plan(port).is_reserved(yard.mill_place(), FarmYard.MILL_ROOM))
 	for other: Deposit in map.deposits:
 		faults += int(
 			other != deposit and yard.distance_to(other.position) < Forest.DEPOSIT_CLEARING
 		)
 	return faults
+
+
+static func _is_hidden(map: SeaMap, place: Vector2) -> bool:
+	if map.islands.is_empty():
+		return false
+	var foot: float = map.height_at(place)
+	var towards: Vector2 = Vector2.from_angle(VIEWER)
+	for aside: float in [-FarmYard.MILL_ROOM, 0.0, FarmYard.MILL_ROOM]:
+		var from: Vector2 = place + towards.orthogonal() * aside
+		var walked: float = SIGHT_STEP
+		while walked <= SIGHT:
+			if map.height_at(from + towards * walked) > foot + walked * SIGHT_SLOPE:
+				return true
+			walked += SIGHT_STEP
+	return false
 
 
 static func _unevenness(map: SeaMap, yard: FarmYard) -> float:

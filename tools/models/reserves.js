@@ -16,7 +16,7 @@ import { fish } from './yards.js';
 /** Le coin libre de la cour d'une maison, derrière une scierie, à côté d'une cabane de pêcheur. */
 const YARD = [-3.6, 3.14];
 const PLACES = {
-  food: YARD, spices: YARD, stone: YARD, gold: YARD, furs: YARD, wood: [-4.4, -2.7], fish: [3.7, -1.5],
+  food: [-3.5, -3.1], spices: YARD, stone: YARD, gold: YARD, furs: YARD, wood: [-4.4, -2.7], fish: [3.7, -1.5],
 };
 const [WIDTH, DEPTH] = [1.4, 1.1];
 /** Sous le sol, pour suivre la pente. */

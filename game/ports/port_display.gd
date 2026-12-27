@@ -91,6 +91,7 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 		_clear(port, building, place, balance)
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
+		node.show_reserve(index, port.building_reserves[index])
 		node.show_stopped(index, port.is_stopped(index))
 		node.show_solidity(
 			index, 1.0 - port.damage_of(index) / balance.building_solidity(
@@ -135,9 +136,10 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 	for index: int in port.buildings.size():
 		places.append_array(_ground_of(port, port.buildings[index], port.building_places[index]))
 	for goods: int in port.opened:
-		places.append(_map.farmhouse_place(
-			_map.deposit_for(port.position, harvest_range, goods)
-		))
+		var deposit: Deposit = _map.deposit_for(port.position, harvest_range, goods)
+		places.append(_map.farmhouse_place(deposit))
+		if FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1) > 0:
+			places.append(_map.mill_place(deposit))
 	for site: Worksite in sites:
 		if site.kind == Worksite.Kind.BUILDING and site.place not in port.building_places:
 			places.append_array(_ground_of(port, site.building, site.place))

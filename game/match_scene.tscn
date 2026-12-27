@@ -38,6 +38,7 @@
 [ext_resource type="Script" path="res://game/day/day_light.gd" id="day_light"]
 [ext_resource type="Script" path="res://game/wind/wind_display.gd" id="wind"]
 [ext_resource type="Script" path="res://game/wrecks/wreck_display.gd" id="wrecks"]
+[ext_resource type="Script" path="res://game/wrecks/derelict_display.gd" id="derelicts"]
 [ext_resource type="Script" path="res://game/relics/relic_display.gd" id="relics"]
 [ext_resource type="Script" path="res://game/wildlife/whale_display.gd" id="whales"]
 [ext_resource type="Script" path="res://game/wildlife/whaleboat_display.gd" id="whaleboats"]
@@ -148,6 +149,9 @@ script = ExtResource("fishing")
 
 [node name="WreckDisplay" type="Node3D" parent="."]
 script = ExtResource("wrecks")
+
+[node name="DerelictDisplay" type="Node3D" parent="."]
+script = ExtResource("derelicts")
 
 [node name="RelicDisplay" type="Node3D" parent="."]
 script = ExtResource("relics")

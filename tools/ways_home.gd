@@ -95,15 +95,10 @@ func run() -> void:
 			for goods: int in [Goods.FOOD, Goods.STONE, Goods.FURS]:
 				scenes.append(FarmhouseModels.trade_scene(goods, level))
 				scenes.append(ReserveModels.scene(faction, goods))
-				if FarmhouseModels.mill_scene(faction, goods, level) != null:
-					scenes.append(FarmhouseModels.mill_scene(faction, goods, level))
 			_add_ways(scenes, ModelScale.BUILDING)
 			_add_plan(scenes[0], ModelScale.BUILDING)
 	for sizes: Array in [FarmhouseModels.CROPS, FarmhouseModels.FORGE, FarmhouseModels.FURS]:
 		for scene: PackedScene in sizes:
-			_add_plan(scene, ModelScale.BUILDING)
-	for faction: int in FarmhouseModels.MILLS:
-		for scene: PackedScene in FarmhouseModels.MILLS[faction]:
 			_add_plan(scene, ModelScale.BUILDING)
 	for stores: Dictionary in ReserveModels.STORES.values():
 		for goods: int in stores:
@@ -115,7 +110,12 @@ func run() -> void:
 			_add_plan(scene, ModelScale.DEPOSIT, 0.0 if is_rooted else DepositNode.SINK)
 	for scene: PackedScene in DepositNode.FENCES.values():
 		_add_plan(scene, ModelScale.DEPOSIT)
+	for sides: Dictionary in DepositNode.MILL_FENCES.values():
+		for scene: PackedScene in sides.values():
+			_add_plan(scene, ModelScale.DEPOSIT)
 	_add_plan(DepositNode.ROCK_FENCE, 1.0)
+	for scene: PackedScene in DepositNode.WORKS_FENCES.values():
+		_add_plan(scene, 1.0)
 	_write()
 	print("SANS PORTE ", _missing.size(), "\n", "\n".join(_missing))
 	print("SOUS UN TOIT ", _sheltered.size(), "\n", "\n".join(_sheltered))
@@ -173,7 +173,7 @@ func _place(
 			place.model = model
 		else:
 			for mark: Node in model.find_children("*_*", "Node3D", true, false):
-				place.newcomers.append([String(mark.name), TownLife._within(model, mark as Node3D).origin])
+				place.newcomers.append([String(mark.name), TownLife.within(model, mark as Node3D).origin])
 			model.free()
 	if scenes[0] in FactionModels.PORTS.values():
 		faces.append_array(_stock())
@@ -197,7 +197,7 @@ func _stock() -> PackedVector3Array:
 	var port: Node = (load("res://game/ports/port_node.tscn") as PackedScene).instantiate()
 	for pile: Node3D in port.get_node("Body/Crates").get_children():
 		for part: MeshInstance3D in pile.find_children("*", "MeshInstance3D", true, false):
-			faces.append_array(TownLife._within(port.get_node("Body"), part) * part.mesh.get_faces())
+			faces.append_array(TownLife.within(port.get_node("Body"), part) * part.mesh.get_faces())
 	port.free()
 	return faces
 
@@ -255,7 +255,7 @@ func _add_ways(
 	var ways: Dictionary = _ways.get_or_add(place.title, {})
 	var stops: Dictionary[String, Array] = {}
 	for mark: Node in place.model.find_children("*_*", "Node3D", true, false):
-		_add_stop(stops, mark.name, _part_of(mark, place.model), TownLife._within(place.model, mark as Node3D).origin)
+		_add_stop(stops, mark.name, _part_of(mark, place.model), TownLife.within(place.model, mark as Node3D).origin)
 	# Seul un port anime les gens de ses niveaux.
 	if scenes[0] in FactionModels.PORTS.values():
 		for newcomer: Array in place.newcomers:

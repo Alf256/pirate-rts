@@ -1,10 +1,11 @@
 class_name BuildingMenu
 extends Control
 ## Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier du joueur, ouvert
-## par un clic dessus : l'améliorer, le réparer, arrêter ou relancer un atelier, allumer ou
-## éteindre un phare, fabriquer des canons et des boulets. Au centre, son nom, son niveau, son effet et ses travaux. Il suit
-## l'ouvrage quand la carte bouge, sans jamais sortir de l'écran. Une taverne a le
-## sien (`BarracksMenu`), et le Fort est dans celui du port.
+## par un clic dessus : l'améliorer, lui ajouter une réserve ou un moulin, le réparer, arrêter
+## ou relancer un atelier, allumer ou éteindre un phare, fabriquer des canons et des boulets. Au
+## centre, son nom, son niveau, son effet et ses travaux. Il suit l'ouvrage quand la carte bouge,
+## sans jamais sortir de l'écran. Une taverne a le sien (`BarracksMenu`), et le Fort est dans
+## celui du port.
 
 signal selected(port_id: int)
 signal order_given(order: Order)
@@ -176,6 +177,8 @@ func _farm_target(port: Port, goods: int) -> Target:
 	target.place = deposit.position
 	target.spots[deposit.position] = FIELD_RADIUS
 	target.spots[_map.farmhouse_place(deposit)] = HOUSE_RADIUS
+	if FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1) > 0:
+		target.spots[_map.mill_place(deposit)] = HOUSE_RADIUS
 	return target
 
 
@@ -322,7 +325,10 @@ func _show_farm(port: Port, index: int) -> void:
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL] if (
 		building == Building.FISHING_HUT
 	) else "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
-	_effect.text = ExploitationActions.cadence(_view.balance(), port, goods, level)
+	_effect.text = ExploitationActions.cadence(
+		_view.balance(), port, goods, level,
+		FarmExtension.level_of(port, FarmExtension.MILL, goods, index)
+	)
 	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
 	if wait > 0.0:
 		_effect.text = "Arrêt de nuit, reprise dans %s" % Countdown.text(wait)
@@ -332,6 +338,12 @@ func _show_farm(port: Port, index: int) -> void:
 		actions.append(ExploitationActions.upgrade(_view, port, _goods))
 	else:
 		actions.append(ExploitationActions.upgrade_building(_view, port, index))
+	for extension: int in FarmExtension.NAMES:
+		if FarmExtension.is_allowed(extension, goods, index) and FarmExtension.is_known_by(
+			_view.players[port.owner_id].faction, extension
+		):
+			actions.append(ExploitationActions.extend(_view, port, goods, index, extension))
+	if index >= 0:
 		if port.damage_of(index) > 0.0:
 			actions.append(BuildingActions.repair(_view, port, index))
 		if building == Building.FISHING_HUT:

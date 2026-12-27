@@ -19,8 +19,28 @@ const FENCES: Dictionary[int, PackedScene] = {
 	1: preload("res://assets/models/farm_fence_left.glb"),
 	3: preload("res://assets/models/farm_fence_right.glb"),
 }
+## Avec un moulin, elle s'agrandit de son côté (`FarmYard.mill_side`).
+const MILL_FENCES: Dictionary[int, Dictionary] = {
+	2: {
+		-1: preload("res://assets/models/farm_fence_back_1.glb"),
+		1: preload("res://assets/models/farm_fence_back_2.glb"),
+	},
+	1: {
+		-1: preload("res://assets/models/farm_fence_left_1.glb"),
+		1: preload("res://assets/models/farm_fence_left_2.glb"),
+	},
+	3: {
+		-1: preload("res://assets/models/farm_fence_right_1.glb"),
+		1: preload("res://assets/models/farm_fence_right_2.glb"),
+	},
+}
 ## Devant une roche, elle n'entoure que la cour.
 const ROCK_FENCE: PackedScene = preload("res://assets/models/farm_fence_rock.glb")
+## Avec une indigoterie, de même.
+const WORKS_FENCES: Dictionary[int, PackedScene] = {
+	-1: preload("res://assets/models/farm_fence_rock_1.glb"),
+	1: preload("res://assets/models/farm_fence_rock_2.glb"),
+}
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
@@ -57,7 +77,11 @@ var _plants: MeshInstance3D
 var _is_reaping: bool = false
 ## Le chemin du retour, refait quand la maison ou la clôture change.
 var _path: FarmPath
-var _path_level: int = 0
+## Niveaux de la maison et de la réserve que ce chemin contourne, puis 1 avec un moulin.
+var _path_levels: Array[int] = []
+var _mill: MillNode
+var _fence: Node3D
+var _fence_scene: PackedScene
 
 @onready var _body: Node3D = $Body
 @onready var _ring: RangeRing = $Ring
@@ -96,6 +120,11 @@ func show_state(state: int) -> void:
 			_house.queue_free()
 			_house = null
 			_path = null
+		if _mill != null:
+			_mill.queue_free()
+			_mill = null
+		_fence = null
+		_fence_scene = null
 	for model: Node in _body.get_children():
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
@@ -146,31 +175,57 @@ func reaped() -> float:
 
 ## Sa maison, au milieu de cette cour, dans l'architecture de son propriétaire. À montrer
 ## après `show_turn`.
-func show_house(faction: int, level: int, yard: FarmYard) -> void:
+## `mill_level` : 0 tant que son moulin, ou son indigoterie, n'est pas bâti.
+func show_house(
+	faction: int, level: int, yard: FarmYard, reserve_level: int = 0, mill_level: int = 0
+) -> void:
 	if _house == null:
 		_house = FarmhouseNode.new()
 		add_child(_house)
 		_house.global_position = _on_ground(yard.place)
 		_house.stand_in(yard)
-		_enclose(yard)
-	_house.show_house(faction, level, _goods)
-	if _path == null or _path_level != level:
-		_path = _find_path(faction, level, yard)
-		_path_level = level
+	_enclose(yard, mill_level > 0)
+	_show_mill(faction, mill_level, yard)
+	_house.show_house(faction, level, _goods, reserve_level)
+	var levels: Array[int] = [level, reserve_level, mini(mill_level, 1)]
+	if _path == null or _path_levels != levels:
+		_path = _find_path(faction, levels, yard)
+		_path_levels = levels
+
+
+func _show_mill(faction: int, level: int, yard: FarmYard) -> void:
+	if level == 0:
+		return
+	if _mill == null:
+		_mill = MillNode.new()
+		add_child(_mill)
+		_mill.global_position = _on_ground(yard.mill_place())
+	_mill.show_mill(_goods, faction, level, yard.outward)
 
 
 ## Une seule clôture : la maison et l'ouvrage font une même ferme.
-func _enclose(yard: FarmYard) -> void:
+func _enclose(yard: FarmYard, has_mill: bool) -> void:
+	var scene: PackedScene = _fence_of(yard, has_mill)
+	if scene == _fence_scene:
+		return
+	if _fence != null:
+		_fence.queue_free()
+	_fence_scene = scene
+	_fence = FactionModels.create(scene)
+	_body.add_child(_fence)
 	if _goods in Deposit.IN_THE_ROCK:
-		var fence: Node3D = FactionModels.create(ROCK_FENCE)
-		_body.add_child(fence)
-		fence.top_level = true
 		# Sans l'échelle du gisement.
-		fence.transform = Transform3D(
+		_fence.top_level = true
+		_fence.transform = Transform3D(
 			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), _on_ground(yard.place)
 		)
-		return
-	_body.add_child(FactionModels.create(FENCES[_fence_side(yard)]))
+
+
+func _fence_of(yard: FarmYard, has_mill: bool) -> PackedScene:
+	if _goods in Deposit.IN_THE_ROCK:
+		return WORKS_FENCES[yard.mill_side] if has_mill else ROCK_FENCE
+	var side: int = _fence_side(yard)
+	return MILL_FENCES[side][yard.mill_side] if has_mill else FENCES[side]
 
 
 func _fence_side(yard: FarmYard) -> int:
@@ -181,24 +236,22 @@ func _fence_side(yard: FarmYard) -> int:
 
 
 ## Un modèle posé là, sans son échelle : les plans au sol sont en unités de carte.
-func _find_path(faction: int, level: int, yard: FarmYard) -> FarmPath:
+func _find_path(faction: int, levels: Array[int], yard: FarmYard) -> FarmPath:
 	var body := Transform3D(Basis(Vector3.UP, _body.rotation.y), position)
 	var home := Transform3D(Basis(Vector3.UP, _house.rotation.y), _house.position + position)
 	var pieces: Dictionary[PackedScene, Transform3D] = {
 		_opened_model(): body,
-		FarmhouseModels.house_scene(faction, level): home,
-		FarmhouseModels.trade_scene(_goods, level): home,
-		ReserveModels.scene(faction, _goods): home,
+		FarmhouseModels.house_scene(faction, levels[0]): home,
+		FarmhouseModels.trade_scene(_goods, levels[0]): home,
 	}
-	var mill: PackedScene = FarmhouseModels.mill_scene(faction, _goods, level)
-	if mill != null:
-		pieces[mill] = home
+	if levels[1] > 0:
+		pieces[ReserveModels.scene(faction, _goods)] = home
 	if _goods in Deposit.IN_THE_ROCK:
-		pieces[ROCK_FENCE] = Transform3D(
+		pieces[_fence_of(yard, levels[2] > 0)] = Transform3D(
 			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), home.origin
 		)
 	else:
-		pieces[FENCES[_fence_side(yard)]] = body
+		pieces[_fence_of(yard, levels[2] > 0)] = body
 	var spots: Array[Vector2] = [MapSpace.to_map(position), yard.place]
 	return FarmPath.across(pieces, spots)
 

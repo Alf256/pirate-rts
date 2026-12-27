@@ -50,6 +50,11 @@ static func title(site: Worksite, port: Port) -> String:
 			return Deposit.EXPLOITATIONS[site.goods]
 		Worksite.Kind.REPAIR:
 			return "Réparation" if index < 0 else "%s à réparer" % Building.NAMES[port.buildings[index]]
+		Worksite.Kind.EXTENSION:
+			var goods: int = site.goods if index < 0 else Building.HARVESTS[port.buildings[index]]
+			return "%s niv. %d" % [
+				FarmExtension.title(site.extension, goods, index), _next_level(site, port)
+			]
 	if site.goods != Goods.NONE:
 		return "%s niv. %d" % [
 			Deposit.EXPLOITATIONS[site.goods], port.opened_level(site.goods) + 1
@@ -57,6 +62,10 @@ static func title(site: Worksite, port: Port) -> String:
 	if index < 0:
 		return "Port niv. %d" % (port.level + 1)
 	return "%s niv. %d" % [Building.NAMES[port.buildings[index]], port.building_levels[index] + 1]
+
+
+static func _next_level(site: Worksite, port: Port) -> int:
+	return 1 + FarmExtension.level_of(port, site.extension, site.goods, port.building_at(site.place))
 
 
 static func progress_of(site: Worksite) -> String:
@@ -79,6 +88,8 @@ static func works_text(site: Worksite, port: Port) -> String:
 static func _aim_of(site: Worksite, port: Port) -> String:
 	if site.kind == Worksite.Kind.REPAIR:
 		return "Réparation"
+	if site.kind == Worksite.Kind.EXTENSION:
+		return title(site, port)
 	if site.kind != Worksite.Kind.UPGRADE:
 		return "Chantier"
 	var index: int = port.building_at(site.place)
