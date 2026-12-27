@@ -16,7 +16,7 @@ var ship_class: int = ShipClass.NONE
 ## Valeurs de `ShipModule`, dans l'ordre des niveaux. Gardés même capturé, visibles par
 ## tous : ils changent la coque et l'allure.
 var modules: Array[int] = []
-## Valeurs de `WhalerUpgrade`, dans l'ordre des choix. Gardées même capturé, visibles par tous.
+## Valeurs de `ShipUpgrade`, dans l'ordre des choix. Gardées même capturé, visibles par tous.
 var upgrades: Array[int] = []
 ## Ressources à bord, une par cargaison. Visibles par tous.
 var hold: Array[int] = []
