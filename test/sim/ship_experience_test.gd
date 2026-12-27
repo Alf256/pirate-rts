@@ -32,6 +32,7 @@ func test_levels_follow_the_thresholds() -> void:
 
 
 func test_each_level_makes_the_ship_faster() -> void:
+	_balance.gun_weight = 0.0  # Testé dans gunsmith_test.
 	var previous: float = 0.0
 	for level: int in [1, 2, 3]:
 		var simulation: Simulation = _simulation(Vector2(300, 0), Vector2(0, 900))

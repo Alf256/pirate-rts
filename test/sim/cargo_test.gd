@@ -129,6 +129,7 @@ func test_a_ship_loads_only_at_its_own_port() -> void:
 
 
 func test_loaded_ship_is_slower() -> void:
+	_balance.gun_weight = 0.0  # Testé dans gunsmith_test.
 	_order_load()
 	_wait_for_cargo()
 	_simulation.submit(FRENCH_ID, MovementSystem.move_order([1], Vector2(2000, 0)))

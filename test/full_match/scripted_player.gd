@@ -36,7 +36,9 @@ func play() -> void:
 	_cached_view = null
 	var view: PlayerView = _view()
 	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
-	if not is_reckless:
+	if not _arms_cost(view).is_empty():
+		_prepare_arms(view)
+	elif not is_reckless:
 		_upgrade(view)
 		if _port_to_upgrade(_view()) == null:
 			_build(_view())
@@ -49,6 +51,8 @@ func play() -> void:
 			_play_raft(ship)
 			continue
 		_equip(ship)
+		if not is_merchant and _arm(ship):
+			continue
 		if is_merchant:
 			_play_merchant(ship)
 		else:
@@ -68,6 +72,64 @@ func _play_raft(ship: Ship) -> void:
 		Cost.missing(ports, _balance.flagship_rebuild_cost).is_empty()
 	):
 		_submit(FlagshipSystem.rebuild_order(ship.id))
+
+
+## Ce que coûte la prochaine étape pour armer un navire pirate sorti du chantier sans canon : un
+## chantier naval, puis un lot. Vide s'il n'y a rien à payer.
+func _arms_cost(view: PlayerView) -> Dictionary[int, int]:
+	var faction: int = view.players[_player_id].faction
+	if Faction.is_merchant(faction) or view.own_ships().all(
+		func(ship: Ship) -> bool: return ship.gun_count() > 0
+	):
+		return {}
+	var yard: Port = _yard(view)
+	if yard != null:
+		if not yard.gun_queue.is_empty() or not yard.gun_store.is_empty():
+			return {}
+		return Cost.for_faction(_balance.gun_cost[GunType.SHORT], faction)
+	for port: Port in view.own_ports():
+		if BuildingSystem.sites_for(view.worksites_of(port.id), Building.SHIPYARD) > 0:
+			return {}
+	if view.own_ports().is_empty():
+		return {}
+	return Cost.for_faction(_balance.building_cost(Building.SHIPYARD), faction)
+
+
+func _prepare_arms(view: PlayerView) -> void:
+	var ports: Array[Port] = view.own_ports()
+	if not Cost.refusal(_balance, ports, _arms_cost(view)).is_empty():
+		return
+	var yard: Port = _yard(view)
+	if yard != null:
+		_submit(GunsmithSystem.forge_order(yard.id, _short_gun(view)))
+	else:
+		_submit(BuildingSystem.build_order(ports[0].id, Building.SHIPYARD, Vector2.ZERO))
+
+
+## Vrai si ce navire sans canon attend ou va chercher les siens.
+func _arm(ship: Ship) -> bool:
+	var view: PlayerView = _view()
+	var yard: Port = _yard(view)
+	if ship.gun_count() > 0 or yard == null:
+		return false
+	if GunsmithSystem.yard_near(_balance, ship, view.own_ports()) == null:
+		if not ship.has_destination:
+			_submit(MovementSystem.move_order([ship.id], yard.position))
+		return true
+	if yard.guns_in_store(_short_gun(view)) == 0:
+		return true
+	return not _submit(GunsmithSystem.mount_order(ship.id, _short_gun(view), true))
+
+
+func _yard(view: PlayerView) -> Port:
+	for port: Port in view.own_ports():
+		if port.has_building(Building.SHIPYARD):
+			return port
+	return null
+
+
+func _short_gun(view: PlayerView) -> int:
+	return GunType.of_faction(view.players[_player_id].faction)[0]
 
 
 ## Un module par niveau, une fois la flotte et les ports servis.
@@ -201,13 +263,16 @@ func _build_sawmill(view: PlayerView) -> void:
 			return
 
 
-## Ce qui manque pour la prochaine dépense : un port à améliorer, sinon un navire.
+## Ce qui manque pour la prochaine dépense : des canons, un port à améliorer, sinon un navire.
 func _missing() -> Dictionary[int, int]:
 	var view: PlayerView = _view()
 	var cost: Dictionary[int, int] = _balance.ship_cost
 	var port: Port = _port_to_upgrade(view)
 	if port != null:
 		cost = _balance.upgrade_cost(Building.NONE, port.level)
+	var arms: Dictionary[int, int] = _arms_cost(view)
+	if not arms.is_empty():
+		cost = arms
 	return Cost.missing(
 		view.own_ports(), Cost.for_faction(cost, view.players[_player_id].faction)
 	)
