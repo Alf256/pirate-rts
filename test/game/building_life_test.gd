@@ -299,6 +299,8 @@ func _homes() -> Array[Home]:
 				home.faction = faction
 				home.scenes.append(FarmhouseModels.house_scene(faction, level))
 				home.scenes.append(FarmhouseModels.trade_scene(goods, level))
+				if FarmhouseModels.mill_scene(faction, goods, level) != null:
+					home.scenes.append(FarmhouseModels.mill_scene(faction, goods, level))
 				homes.append(home)
 	return homes
 

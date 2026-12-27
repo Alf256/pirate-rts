@@ -5,7 +5,7 @@ extends Node3D
 ## ne sort que la nuit, `walk_<rôle>_<chemin>` va et vient et `round_<rôle>_<tournée>` travaille à
 ## un poste puis au suivant. `pen_hen` borde le terrain des poules. C'est un décor : on ne
 ## sélectionne pas ces gens. Au crépuscule, ouvriers et habitants rentrent par les chemins de
-## `WaysHome`.
+## `WaysHome`. Les machines tournent aussi : `turn` et `saw` à la scierie, `vane` au moulin à vent.
 
 ## Gestes des figurants, dans l'ordre de `people.gdshader`, après ceux des ouvriers.
 enum Task {
@@ -117,6 +117,11 @@ const BLADES: PackedScene = preload("res://assets/models/sawmill_blades.glb")
 const WHEEL_PACE: float = 0.9
 const BLADES_PACE: float = 7.0
 const BLADES_REACH: float = 0.17
+## Ailes d'un moulin à vent, en radians par seconde. Elles ralentissent le soir, en secondes.
+const VANES: PackedScene = preload("res://assets/models/farm_mill_sails.glb")
+const PIRATE_VANES: PackedScene = preload("res://assets/models/farm_mill_sails_pirate.glb")
+const VANES_PACE: float = 0.7
+const VANES_STOP: float = 6.0
 
 var _time: float = 0.0
 ## Échelle du modèle : ses habitants gardent leur taille.
@@ -133,6 +138,8 @@ var _is_settled: bool = false
 ## Une roue et des lames, ou rien.
 var _wheels: Array[Node3D] = []
 var _blades: Dictionary[Node3D, float] = {}
+var _vanes: Node3D
+var _vanes_pace: float = VANES_PACE
 
 
 ## Peuple `model`, affiché à l'échelle `model_scale`. `home` : le modèle sur lequel il est posé, dont
@@ -158,6 +165,8 @@ static func animate(
 				life._add_smoke(place.origin)
 			"turn", "saw":
 				life._add_machine(model, words[0] == "turn", place)
+			"vane":
+				life._add_vanes(model, faction, place)
 			"stand", "night":
 				var stander: Stander = life._add_stander(
 					cast.get_node(words[1]), place, words[0] == "night"
@@ -258,6 +267,11 @@ func _process(delta: float) -> void:
 	_time += delta
 	for wheel: Node3D in _wheels:
 		wheel.rotate_object_local(Vector3.BACK, -WHEEL_PACE * delta)
+	if _vanes != null:
+		_vanes_pace = move_toward(
+			_vanes_pace, 0.0 if DayLight.is_rest else VANES_PACE, VANES_PACE / VANES_STOP * delta
+		)
+		_vanes.rotate_object_local(Vector3.BACK, -_vanes_pace * delta)
 	for blades: Node3D in _blades:
 		blades.position.y = _blades[blades] + sin(_time * BLADES_PACE) * BLADES_REACH
 	for walker: Walker in _walkers:
@@ -282,6 +296,7 @@ func _process(delta: float) -> void:
 ## Personne ne regardait : chacun est déjà là où l'heure le veut.
 func _settle() -> void:
 	_is_settled = true
+	_vanes_pace = 0.0 if DayLight.is_rest else VANES_PACE
 	for walker: Walker in _walkers:
 		if walker.trip != null and DayLight.is_rest:
 			walker.clock = _departure(walker)
@@ -492,6 +507,12 @@ func _add_machine(model: Node3D, is_wheel: bool, place: Transform3D) -> void:
 		_wheels.append(machine)
 	else:
 		_blades[machine] = place.origin.y
+
+
+func _add_vanes(model: Node3D, faction: int, place: Transform3D) -> void:
+	_vanes = FactionModels.create(PIRATE_VANES if faction == Faction.PIRATE else VANES)
+	_vanes.transform = place
+	model.add_child(_vanes)
 
 
 func _add_smoke(place: Vector3) -> void:

@@ -92,10 +92,15 @@ func run() -> void:
 			var scenes: Array = [FarmhouseModels.house_scene(faction, level)]
 			for goods: int in [Goods.FOOD, Goods.STONE, Goods.FURS]:
 				scenes.append(FarmhouseModels.trade_scene(goods, level))
+				if FarmhouseModels.mill_scene(faction, goods, level) != null:
+					scenes.append(FarmhouseModels.mill_scene(faction, goods, level))
 			_add_ways(scenes, ModelScale.BUILDING)
 			_add_plan(scenes[0], ModelScale.BUILDING)
 	for sizes: Array in [FarmhouseModels.CROPS, FarmhouseModels.FORGE, FarmhouseModels.FURS]:
 		for scene: PackedScene in sizes:
+			_add_plan(scene, ModelScale.BUILDING)
+	for faction: int in FarmhouseModels.MILLS:
+		for scene: PackedScene in FarmhouseModels.MILLS[faction]:
 			_add_plan(scene, ModelScale.BUILDING)
 	for goods: int in DepositLayouts.MODELS:
 		var is_rooted: bool = goods in Forest.FIELDS

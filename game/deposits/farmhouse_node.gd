@@ -23,6 +23,9 @@ func show_house(faction: int, level: int, goods: int) -> void:
 	model.scale = Vector3.ONE * ModelScale.BUILDING
 	add_child(model)
 	model.add_child(FactionModels.create(FarmhouseModels.trade_scene(goods, level)))
+	var mill: PackedScene = FarmhouseModels.mill_scene(faction, goods, level)
+	if mill != null:
+		model.add_child(FactionModels.create(mill))
 	TownLife.animate(model, faction, ModelScale.BUILDING)
 	LanternGlow.light(model, ModelScale.BUILDING)
 	NightLamp.hang(model)

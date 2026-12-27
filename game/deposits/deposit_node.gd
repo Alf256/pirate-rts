@@ -189,6 +189,9 @@ func _find_path(faction: int, level: int, yard: FarmYard) -> FarmPath:
 		FarmhouseModels.house_scene(faction, level): home,
 		FarmhouseModels.trade_scene(_goods, level): home,
 	}
+	var mill: PackedScene = FarmhouseModels.mill_scene(faction, _goods, level)
+	if mill != null:
+		pieces[mill] = home
 	if _goods in Deposit.IN_THE_ROCK:
 		pieces[ROCK_FENCE] = Transform3D(
 			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), home.origin

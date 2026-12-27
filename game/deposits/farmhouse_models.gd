@@ -74,6 +74,22 @@ const TRADES: Dictionary[int, Array] = {
 	Goods.GOLD: FORGE,
 	Goods.FURS: FURS,
 }
+## Moulin à vent d'un champ de nourriture : au niveau 3, puis plus grand au manoir.
+const MILLS: Dictionary[int, Array] = {
+	Faction.FRENCH: [
+		preload("res://assets/models/farm_mill_french_1.glb"),
+		preload("res://assets/models/farm_mill_french_2.glb"),
+	],
+	Faction.SPANISH: [
+		preload("res://assets/models/farm_mill_spanish_1.glb"),
+		preload("res://assets/models/farm_mill_spanish_2.glb"),
+	],
+	Faction.PIRATE: [
+		preload("res://assets/models/farm_mill_pirate_1.glb"),
+		preload("res://assets/models/farm_mill_pirate_2.glb"),
+	],
+}
+const MILL_LEVEL: int = 3
 ## Taille de ces dépendances à chaque niveau de la maison.
 const TRADE_SIZES: Array[int] = [0, 0, 1, 2, 2]
 
@@ -88,6 +104,13 @@ static func sawyer_scene(faction: int, level: int) -> PackedScene:
 
 static func trade_scene(goods: int, level: int) -> PackedScene:
 	return TRADES[goods][TRADE_SIZES[level - 1]]
+
+
+## Son moulin, ou null.
+static func mill_scene(faction: int, goods: int, level: int) -> PackedScene:
+	if goods != Goods.FOOD or level < MILL_LEVEL:
+		return null
+	return _of(MILLS, faction)[int(level == Balance.MAX_LEVEL)]
 
 
 ## Un camp que personne ne joue prend l'allure des Français.
