@@ -98,7 +98,8 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
-theme_override_constants/margin_bottom = 88
+theme_override_constants/margin_right = 284
+theme_override_constants/margin_bottom = 0
 
 [node name="WindRose" parent="Bottom/WindCorner" instance=ExtResource("wind_rose")]
 unique_name_in_owner = true
@@ -109,7 +110,8 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
-theme_override_constants/margin_bottom = 160
+theme_override_constants/margin_right = 284
+theme_override_constants/margin_bottom = 72
 
 [node name="NightSign" parent="Bottom/NightCorner" instance=ExtResource("night_sign")]
 unique_name_in_owner = true

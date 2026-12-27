@@ -1,13 +1,27 @@
 class_name Minimap
 extends Control
-## Carte réduite, tournée comme la caméra. Clic gauche ou glisser : la caméra va à
-## cet endroit. Clic droit : les navires sélectionnés s'y rendent.
+## Carte réduite, ronde, dans le cadre de la faction jouée. Le nord y est toujours en haut,
+## comme sur le cadre ; c'est la part affichée qui tourne avec la caméra. Clic gauche ou
+## glisser : la caméra va à cet endroit. Clic droit : les navires sélectionnés s'y rendent.
 
 signal looked_at(point: Vector2)
 signal destination_chosen(point: Vector2)
 
-const BORDER_WIDTH: float = 2.0
-const BORDER_COLOR: Color = Color("c79a4b")
+const FRAMES: Dictionary[int, Texture2D] = {
+	Faction.FRENCH: preload("res://assets/hud/minimap/french.webp"),
+	Faction.SPANISH: preload("res://assets/hud/minimap/spanish.webp"),
+	Faction.PIRATE: preload("res://assets/hud/minimap/pirate.webp"),
+}
+## Milieu, rayon évidé et rayon extérieur du cadre, en part de son côté
+## (`tools/models/minimap_frames.py`).
+const MIDDLE: Vector2 = Vector2(625.5, 644.0) / 1254.0
+const HOLE: float = 376.0 / 1254.0
+const RIM: float = 570.0 / 1254.0
+## Part de la demi-diagonale de la carte qui se voit : le reste, quatre bouts de mer, passe
+## sous le cadre pour que la carte soit plus grande.
+const SHOWN: float = 0.875
+## Un navire dans un de ces bouts se montre au bord du cercle.
+const EDGE: float = 5.0
 const CAMERA_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
 const STORM_POINTS: int = 32
 const STORM_COLOR: Color = Color(0.75, 0.8, 0.86, 0.4)
@@ -51,11 +65,13 @@ var _fog: FogDisplay
 ## De la carte vers ce contrôle.
 var _from_map: Transform2D
 var _camera_area: Rect2
+var _camera_yaw: float = 0.0
 var _is_dragging: bool = false
 var _alert_place: Vector2
 var _alert_left: float = 0.0
 
 @onready var _terrain: MinimapTerrain = $Terrain
+@onready var _frame: TextureRect = $Frame
 
 
 func setup(map: SeaMap, camera: MatchCamera, fog: FogDisplay) -> void:
@@ -63,12 +79,12 @@ func setup(map: SeaMap, camera: MatchCamera, fog: FogDisplay) -> void:
 	_camera = camera
 	_fog = fog
 	resized.connect(_refit)
-	_camera.turned.connect(_refit.unbind(1))
 	_refit()
 
 
 func show_view(view: PlayerView) -> void:
 	_view = view
+	_frame.texture = FRAMES.get(view.faction_of(view.player_id), FRAMES[Faction.FRENCH])
 	_terrain.show_seen(_fog)
 	queue_redraw()
 
@@ -87,27 +103,38 @@ func position_of(point: Vector2) -> Vector2:
 	return _from_map * point
 
 
+## Le même endroit, ramené au bord du cercle si le cadre le cache.
+func marker_of(point: Vector2) -> Vector2:
+	var middle: Vector2 = size * MIDDLE
+	return middle + (position_of(point) - middle).limit_length(size.x * HOLE - EDGE)
+
+
 func _process(delta: float) -> void:
 	if is_alerting():
 		_alert_left -= delta
 		queue_redraw()
 	var area: Rect2 = _camera.visible_area()
-	if area != _camera_area:
+	if area != _camera_area or _camera.yaw() != _camera_yaw:
 		_camera_area = area
+		_camera_yaw = _camera.yaw()
 		queue_redraw()
 
 
-## Autour du losange, les clics passent à la mer.
+## Autour du cadre rond, les clics passent à la mer.
 func _has_point(point: Vector2) -> bool:
-	return _map.bounds.has_point(_from_map.affine_inverse() * point)
+	return point.distance_to(size * MIDDLE) <= size.x * RIM
 
 
 func _gui_input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouse
 	if mouse == null:
 		return
-	var point: Vector2 = _from_map.affine_inverse() * mouse.position
+	var point: Vector2 = (_from_map.affine_inverse() * mouse.position).clamp(
+		_map.bounds.position, _map.bounds.end
+	)
 	var click := event as InputEventMouseButton
+	if click != null and click.pressed and not _is_in_hole(mouse.position):
+		return
 	if click == null:
 		if _is_dragging:
 			looked_at.emit(point)
@@ -117,6 +144,11 @@ func _gui_input(event: InputEvent) -> void:
 			looked_at.emit(point)
 	elif click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
 		destination_chosen.emit(point)
+
+
+## Le cadre lui-même ne commande rien.
+func _is_in_hole(point: Vector2) -> bool:
+	return point.distance_to(size * MIDDLE) <= size.x * HOLE
 
 
 func _draw() -> void:
@@ -131,13 +163,14 @@ func _draw() -> void:
 	if is_alerting():
 		var share: float = fmod(_alert_left, ALERT_PULSE) / ALERT_PULSE
 		draw_arc(
-			position_of(_alert_place), lerpf(4.0, ALERT_RADIUS, share), 0.0, TAU, 32, ALERT_COLOR, 2.0, true
+			marker_of(_alert_place), lerpf(4.0, ALERT_RADIUS, share), 0.0, TAU, 32, ALERT_COLOR, 2.0, true
 		)
-	var corners: PackedVector2Array = _from_map * MinimapTerrain.corners_of(_map.bounds)
-	corners.append(corners[0])
-	draw_polyline(corners, BORDER_COLOR, BORDER_WIDTH, true)
-	var to_minimap: Transform2D = _from_map * _camera.screen_from_map().affine_inverse()
-	draw_rect(to_minimap * _camera_area, CAMERA_COLOR, false, 1.5)
+	var view_corners: PackedVector2Array = (
+		_from_map * _camera.screen_from_map().affine_inverse()
+		* MinimapTerrain.corners_of(_camera_area)
+	)
+	view_corners.append(view_corners[0])
+	draw_polyline(view_corners, CAMERA_COLOR, 1.5, true)
 
 
 func _draw_view() -> void:
@@ -169,7 +202,7 @@ func _draw_view() -> void:
 	for wreck: Wreck in _view.wrecks.values():
 		# Une croix, sous les navires.
 		for arm: Vector2 in [Vector2.ONE, Vector2(1.0, -1.0)]:
-			var place: Vector2 = position_of(wreck.position)
+			var place: Vector2 = marker_of(wreck.position)
 			for width: float in [4.0, 2.0]:
 				draw_line(
 					place - arm * WRECK_SIZE, place + arm * WRECK_SIZE,
@@ -177,7 +210,7 @@ func _draw_view() -> void:
 				)
 	_draw_relic()
 	for ship: Ship in _view.ships.values():
-		var center: Vector2 = position_of(ship.position)
+		var center: Vector2 = marker_of(ship.position)
 		draw_circle(center, SHIP_RADIUS + OUTLINE, _outline_color(ship.owner_id))
 		draw_circle(center, SHIP_RADIUS, _faction_color(ship.owner_id))
 
@@ -203,27 +236,19 @@ func _refit() -> void:
 	queue_redraw()
 
 
-## Place toute la carte dans ce contrôle, vue sous l'angle de la caméra. Son échelle est
-## celle de la vue au nord, où la carte prend le plus de place : elle ne change pas quand
-## la vue tourne.
+## Place la carte dans le cercle évidé, à plat et le nord en haut.
 func _fit(bounds: Rect2) -> Transform2D:
-	var on_screen: Transform2D = MatchCamera.screen_at(0.0)
-	var area := Rect2(on_screen * bounds.get_center(), Vector2.ZERO)
-	for corner: Vector2 in MinimapTerrain.corners_of(bounds):
-		area = area.expand(on_screen * corner)
-	var room: Vector2 = size - Vector2.ONE * 2.0 * BORDER_WIDTH
-	var ratio: float = minf(room.x / area.size.x, room.y / area.size.y)
-	on_screen = _camera.screen_from_map()
+	var ratio: float = size.x * HOLE / (bounds.size.length() / 2.0 * SHOWN)
 	return Transform2D(
-		0.0, Vector2.ONE * ratio, 0.0, size / 2.0 - on_screen * bounds.get_center() * ratio
-	) * on_screen
+		0.0, Vector2.ONE * ratio, 0.0, size * MIDDLE - bounds.get_center() * ratio
+	)
 
 
 ## Là où elle attend, ou sur l'unité qui la porte.
 func _draw_relic() -> void:
 	if _view.relic == null:
 		return
-	var place: Vector2 = position_of(_view.relic.position)
+	var place: Vector2 = marker_of(_view.relic.position)
 	for width: float in [5.0, 2.5]:
 		var color: Color = Color.BLACK if width > 3.0 else RELIC_COLOR
 		var edge: float = 1.0 if width > 3.0 else 0.0

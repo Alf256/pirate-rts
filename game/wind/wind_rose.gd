@@ -1,6 +1,6 @@
 class_name WindRose
 extends Control
-## Rose des vents, dans le coin de la minimap et tournée comme elle : sa flèche montre où
+## Rose des vents, à côté de la minimap et tournée comme la vue : sa flèche montre où
 ## le vent pousse, et le nombre les secondes avant qu'il tourne.
 
 const FACE_COLOR: Color = Color(0.13, 0.08, 0.05, 0.82)
