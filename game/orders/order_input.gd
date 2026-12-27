@@ -108,12 +108,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var site_id: int = _founding_site_at(point as Vector2)
 	if site_id != 0:
-		order_given.emit(FoundingSystem.found_order(_selected_ids, site_id))
+		# Le conseil d'abord : un refus de l'ordre le remplace à l'écran.
 		var founder: Ship = FoundingSystem.nearest_with_explorer(
 			_view.ships, _selected_ids, _view.port_sites[site_id]
 		)
 		if founder.hold.is_empty():
 			advised.emit(EMPTY_FOUNDING)
+		order_given.emit(FoundingSystem.found_order(_selected_ids, site_id))
 		return
 	var beach: Variant = _land_under_pointer(camera, click.position)
 	if beach != null:
