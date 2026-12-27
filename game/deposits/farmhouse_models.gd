@@ -26,6 +26,14 @@ const HOUSES: Dictionary[int, Array] = {
 		preload("res://assets/models/farmhouse_pirate_5.glb"),
 	],
 }
+## À côté d'une carrière. Celle que prend un autre camp reste française.
+const INDIGO_WORKS: Array[PackedScene] = [
+	preload("res://assets/models/indigo_works_1.glb"),
+	preload("res://assets/models/indigo_works_2.glb"),
+	preload("res://assets/models/indigo_works_3.glb"),
+	preload("res://assets/models/indigo_works_4.glb"),
+	preload("res://assets/models/indigo_works_5.glb"),
+]
 ## Derrière la halle d'une scierie, dans le repère de son modèle.
 const SAWYERS: Dictionary[int, Array] = {
 	Faction.FRENCH: [
@@ -112,6 +120,10 @@ static func sawyer_scene(faction: int, level: int) -> PackedScene:
 
 static func trade_scene(goods: int, level: int) -> PackedScene:
 	return TRADES[goods][TRADE_SIZES[level - 1]]
+
+
+static func indigo_scene(level: int) -> PackedScene:
+	return INDIGO_WORKS[level - 1]
 
 
 static func mill_scene(faction: int, level: int) -> PackedScene:

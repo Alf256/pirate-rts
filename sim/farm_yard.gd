@@ -2,7 +2,8 @@ class_name FarmYard
 extends RefCounted
 ## La cour d'une exploitation : la maison au milieu, collée au gisement. Une seule clôture
 ## entoure un champ et sa cour ; celle d'une carrière ou d'une mine s'arrête à la roche. Au champ
-## de nourriture, elle garde de quoi s'agrandir d'un côté, pour un moulin.
+## de nourriture, elle garde de quoi s'agrandir d'un côté, pour un moulin ; à la carrière, pour
+## une indigoterie, qui tient la même place.
 
 ## Du gisement au fond de la cour.
 const DEPTH: float = 7.0

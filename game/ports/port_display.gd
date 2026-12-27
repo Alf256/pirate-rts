@@ -138,7 +138,7 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 	for goods: int in port.opened:
 		var deposit: Deposit = _map.deposit_for(port.position, harvest_range, goods)
 		places.append(_map.farmhouse_place(deposit))
-		if goods == Goods.FOOD and port.mill_level > 0:
+		if FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1) > 0:
 			places.append(_map.mill_place(deposit))
 	for site: Worksite in sites:
 		if site.kind == Worksite.Kind.BUILDING and site.place not in port.building_places:

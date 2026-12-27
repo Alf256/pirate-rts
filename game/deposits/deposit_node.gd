@@ -36,6 +36,11 @@ const MILL_FENCES: Dictionary[int, Dictionary] = {
 }
 ## Devant une roche, elle n'entoure que la cour.
 const ROCK_FENCE: PackedScene = preload("res://assets/models/farm_fence_rock.glb")
+## Avec une indigoterie, de même.
+const WORKS_FENCES: Dictionary[int, PackedScene] = {
+	-1: preload("res://assets/models/farm_fence_rock_1.glb"),
+	1: preload("res://assets/models/farm_fence_rock_2.glb"),
+}
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
@@ -170,7 +175,7 @@ func reaped() -> float:
 
 ## Sa maison, au milieu de cette cour, dans l'architecture de son propriétaire. À montrer
 ## après `show_turn`.
-## `mill_level` : 0 tant que son moulin n'est pas bâti.
+## `mill_level` : 0 tant que son moulin, ou son indigoterie, n'est pas bâti.
 func show_house(
 	faction: int, level: int, yard: FarmYard, reserve_level: int = 0, mill_level: int = 0
 ) -> void:
@@ -195,7 +200,7 @@ func _show_mill(faction: int, level: int, yard: FarmYard) -> void:
 		_mill = MillNode.new()
 		add_child(_mill)
 		_mill.global_position = _on_ground(yard.mill_place())
-	_mill.show_mill(faction, level)
+	_mill.show_mill(_goods, faction, level, yard.outward)
 
 
 ## Une seule clôture : la maison et l'ouvrage font une même ferme.
@@ -218,7 +223,7 @@ func _enclose(yard: FarmYard, has_mill: bool) -> void:
 
 func _fence_of(yard: FarmYard, has_mill: bool) -> PackedScene:
 	if _goods in Deposit.IN_THE_ROCK:
-		return ROCK_FENCE
+		return WORKS_FENCES[yard.mill_side] if has_mill else ROCK_FENCE
 	var side: int = _fence_side(yard)
 	return MILL_FENCES[side][yard.mill_side] if has_mill else FENCES[side]
 
@@ -242,7 +247,7 @@ func _find_path(faction: int, levels: Array[int], yard: FarmYard) -> FarmPath:
 	if levels[1] > 0:
 		pieces[ReserveModels.scene(faction, _goods)] = home
 	if _goods in Deposit.IN_THE_ROCK:
-		pieces[ROCK_FENCE] = Transform3D(
+		pieces[_fence_of(yard, levels[2] > 0)] = Transform3D(
 			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), home.origin
 		)
 	else:

@@ -56,6 +56,9 @@ func from(place: Vector2) -> PackedVector2Array:
 	if best.is_empty():
 		return []
 	var points: PackedVector2Array = [place]
+	if best[0] != _cell_of(place):
+		# Il se dégage d'abord de son ouvrage.
+		points.append(Vector2(best[0]) * CELL)
 	var index: int = 0
 	while index < best.size() - 1:
 		var next: int = best.size() - 1
@@ -110,8 +113,8 @@ func _free_near(cell: Vector2i) -> Array[Vector2i]:
 
 func _is_straight(one: Vector2i, other: Vector2i) -> bool:
 	var steps: int = maxi(absi(other.x - one.x), absi(other.y - one.y)) * 4
-	# Une demi-case de chaque côté : une ligne en biais ne frôle pas un coin.
-	var aside: Vector2 = Vector2(other - one).normalized().orthogonal() * 0.5
+	# Un peu de large de chaque côté : une ligne en biais ne frôle pas un coin.
+	var aside: Vector2 = Vector2(other - one).normalized().orthogonal() * 0.75
 	for step: int in range(1, steps):
 		var spot: Vector2 = Vector2(one).lerp(Vector2(other), float(step) / steps)
 		for index: int in _plans.size():
