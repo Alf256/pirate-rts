@@ -29,7 +29,7 @@ var _selected: Array[int] = []
 @onready var _modules: Label = %Modules
 @onready var _module_choice: ModuleChoice = %ModuleChoice
 @onready var _class_choice: ShipClassChoice = %ShipClassChoice
-@onready var _upgrade_choice: WhalerUpgradeChoice = %WhalerUpgradeChoice
+@onready var _upgrade_choice: ShipUpgradeChoice = %ShipUpgradeChoice
 @onready var _repair: ActionButton = %Repair
 @onready var _whaleboats: ActionButton = %Whaleboats
 @onready var _cards: HFlowContainer = %Cards
@@ -124,6 +124,9 @@ func _show_details(ship: Ship) -> void:
 	_module_choice.show_ship(ship, _view)
 	_class_choice.show_ship(ship, _view)
 	_upgrade_choice.show_ship(ship, _balance)
+	# La barre reste étroite : l'amélioration, gratuite, se choisit avant le module.
+	if _upgrade_choice.visible:
+		_module_choice.hide()
 	_modules.text = _describe_modules(ship)
 
 
@@ -264,8 +267,8 @@ func _describe_modules(ship: Ship) -> String:
 	elif parts.is_empty():
 		parts.append("Aucun module")
 	if not ship.upgrades.is_empty():
-		parts.append(WhalerUpgradeChoice.describe_all(ship))
-	var choices: int = WhalerUpgrade.open_count(ship)
+		parts.append(ShipUpgradeChoice.describe_all(ship))
+	var choices: int = ShipUpgrade.open_count(ship)
 	if choices > 0:
 		parts.append("choisissez %d amélioration%s" % [choices, "s" if choices > 1 else ""])
 	if ship.ship_class == ShipClass.SMALL:

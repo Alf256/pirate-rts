@@ -1,25 +1,21 @@
 class_name ShipModule
 extends RefCounted
-## Équipement choisi pour un navire : un par niveau, gardé après une capture. Seul un arsenal
+## Équipement choisi pour un navire : un à chacun de ses deux premiers niveaux, gardé après une capture. Seul un arsenal
 ## royal peut en changer.
 ## Son prix et son effet sont dans `Balance`.
 
 enum {
-	LARGE_HOLD, REINFORCED_SAILS, GRAPNELS, LONG_GUNS, LIGHT_CARRIAGES, DOUBLED_HULL,
-	LARGE_RUDDER,
+	LARGE_HOLD, REINFORCED_SAILS, GRAPNELS, DOUBLED_HULL, LARGE_RUDDER,
 }
 
 const NONE: int = -1
 const ALL: Array[int] = [
-	LARGE_HOLD, REINFORCED_SAILS, GRAPNELS, LONG_GUNS, LIGHT_CARRIAGES, DOUBLED_HULL,
-	LARGE_RUDDER,
+	LARGE_HOLD, REINFORCED_SAILS, GRAPNELS, DOUBLED_HULL, LARGE_RUDDER,
 ]
 const NAMES: Dictionary[int, String] = {
 	LARGE_HOLD: "Grande cale",
 	REINFORCED_SAILS: "Voiles renforcées",
 	GRAPNELS: "Grappins",
-	LONG_GUNS: "Canons longs",
-	LIGHT_CARRIAGES: "Affûts légers",
 	DOUBLED_HULL: "Coque doublée",
 	LARGE_RUDDER: "Grand gouvernail",
 }
@@ -34,8 +30,6 @@ static func choices(level: int, faction: int) -> Array[int]:
 				LARGE_HOLD if Faction.is_merchant(faction) else GRAPNELS, REINFORCED_SAILS,
 			]
 		2:
-			return [LONG_GUNS, LIGHT_CARRIAGES]
-		3:
 			return [DOUBLED_HULL, LARGE_RUDDER]
 	return []
 

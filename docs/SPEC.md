@@ -536,7 +536,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Huile de baleine | chasse à la baleine, par un baleinier | oui |
 
 - Une cargaison exportée rapporte autant, quelle que soit la ressource, sauf les fourrures d'un joueur qui a une maison des fourrures.
-- Les six premières se récoltent. Le rhum, la toile et la poudre noire se fabriquent : voir « Raffinage ». L'huile vient de la mer : voir « Baleines ». La toile et la poudre noire paient des modules de navire ; aucun prix ne demande encore de rhum.
+- Les six premières se récoltent. Le rhum, la toile et la poudre noire se fabriquent : voir « Raffinage ». L'huile vient de la mer : voir « Baleines ». La toile paie des modules de navire, la poudre noire des soldats ; aucun prix ne demande encore de rhum.
 
 ### Baleines
 
@@ -736,9 +736,22 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - La frégate a des voiles de lin brut très gonflées, deux voiles carrées au bout du beaupré, un foc, une large bande claire le long des canons, un liseré à la couleur du camp et une figure de proue dorée.
 - Un modèle sert à tous les camps : `ShipModels` lui donne au vol la coque, les voiles et le pavillon du sien. Un navire abordé garde donc sa forme et change de couleurs.
 
+### Améliorations de combat
+
+- À chaque niveau gagné, un navire qui n'est pas un baleinier choisit une amélioration, comme le baleinier choisit les siennes. Le choix est gratuit, se fait en mer et reste acquis, même capturé. On peut reprendre la même. Les modules restent à part ; la barre les propose une fois les améliorations choisies.
+
+| Amélioration | Effet |
+| --- | --- |
+| Tir rapide | recharge des canons 15 % plus courte |
+| Poudre généreuse | 10 points de chance de toucher de plus, à 24 unités ou moins |
+| Balistique | 10 points de chance de toucher de plus, au-delà de 24 unités |
+
+- Les points s'ajoutent à la chance finale, même hors de la bonne distance d'un canon. La portée ne change pas.
+- Un petit navire devenu baleinier garde les améliorations déjà choisies, et prend celles du baleinier ensuite.
+
 ### Modules
 
-- Un navire a trois emplacements, un par niveau, dès le premier. Pour chacun, le joueur choisit entre deux modules. Le choix est définitif, sauf dans un arsenal royal ; un module en retard se choisit avant le suivant.
+- Un navire a deux emplacements : un dès le premier niveau, un au niveau 2. Pour chacun, le joueur choisit entre deux modules. Le choix est définitif, sauf dans un arsenal royal ; un module en retard se choisit avant le suivant.
 - Le choix se fait à moins de 55 unités d'un de ses ports, dans la barre du navire, avec le prix et l'effet affichés. Le module est posé aussitôt, payé avec le stock du port le plus proche.
 
 | Niveau | Module | Effet | Prix |
@@ -746,10 +759,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | 1, marchands | Grande cale | 1 cargaison de plus, 10 % moins rapide | 3 bois, 1 pierre |
 | 1, pirates | Grappins | 10 points de chance de plus à l'abordage | 2 bois, 1 pierre |
 | 1 | Voiles renforcées | 15 % plus rapide | 1 bois, 1 toile |
-| 2 | Canons longs | canons qui portent 25 % plus loin | 2 pierres, 1 poudre noire |
-| 2 | Affûts légers | recharge des canons 25 % plus courte | 3 bois, 1 pierre |
-| 3 | Coque doublée | 25 % de coque en plus, ajoutée aussitôt | 4 bois, 2 pierres |
-| 3 | Grand gouvernail | vire 40 % plus vite | 2 bois, 1 toile |
+| 2 | Coque doublée | 25 % de coque en plus, ajoutée aussitôt | 4 bois, 2 pierres |
+| 2 | Grand gouvernail | vire 40 % plus vite | 2 bois, 1 toile |
 
 - Les effets s'ajoutent à ceux du type et du niveau. Les voiles renforcées se voient : un grand foc à la proue.
 - Un navire capturé garde ses modules. S'il lui reste un emplacement, le pirate choisit parmi les siens.

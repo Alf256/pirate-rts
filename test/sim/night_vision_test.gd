@@ -99,8 +99,7 @@ func test_soldiers_never_shoot_at_what_the_night_hides() -> void:
 ## ennemi qui ne le voit pas.
 func test_ships_and_ports_shoot_and_board_within_their_night_sight() -> void:
 	var share: float = _balance.night_vision
-	var long_guns: float = _balance.module_effects[ShipModule.LONG_GUNS][&"gun_reach"]
-	assert_float(_balance.gun_stats[GunType.SHORT].reach * long_guns).is_less(_balance.ship_vision * share)
+	assert_float(_balance.gun_stats[GunType.SHORT].reach).is_less(_balance.ship_vision * share)
 	assert_float(_balance.boarding_range).is_less(_balance.ship_vision * share)
 	assert_float(_balance.harpoon_range).is_less(_balance.ship_vision * share)
 	assert_float(_balance.port_cannon_range).is_less(_balance.port_vision * share)

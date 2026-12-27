@@ -152,6 +152,8 @@ func test_the_escort_answers_only_its_attacker() -> void:
 	var hunter: Ship = _state.add_ship(PIRATE_ID, target.position + target.larboard() * 25.0, target.heading)
 	hunter.hull = 100000.0
 	var witness: Ship = _state.add_ship(FRENCH_ID, target.position - target.larboard() * 60.0)
+	# À volonté, il attaquerait le convoi quand sa route le rapproche, et l'escorte riposterait.
+	witness.fire_stance = FireStance.HOLD
 	_submit(PIRATE_ID, AttackSystem.attack_order([hunter.id], target.id))
 	_simulation.advance(10.0)
 	assert_float(hunter.hull).is_less(100000.0)
