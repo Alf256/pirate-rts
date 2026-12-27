@@ -45,7 +45,7 @@ func test_the_house_and_its_field_are_one_farm() -> void:
 		node.setup(func(_place: Vector2) -> float: return 1.0)
 		node.position = MapSpace.to_scene(deposit.position)
 		add_child(node)
-		node.show_deposit(deposit)
+		node.show_deposit(deposit, DepositLayouts.of(map, deposit))
 		node.show_state(DepositNode.OPENED)
 		if deposit.rock == Vector2.ZERO:
 			node.show_turn(map.gate_turn(deposit, map.nearest_port(deposit.position)))

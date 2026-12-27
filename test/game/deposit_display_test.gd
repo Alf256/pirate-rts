@@ -10,12 +10,13 @@ func test_every_goods_has_its_own_look_and_name() -> void:
 	var names: Array[String] = []
 	var looks: Array[PackedScene] = []
 	looks.append_array(DepositNode.WILD_MODELS.values())
-	looks.append_array(DepositNode.OPENED_MODELS.values())
-	assert_array(DepositNode.WILD_MODELS.keys()).is_equal(DepositNode.OPENED_MODELS.keys())
+	looks.append_array(_opened_models())
+	assert_array(DepositNode.WILD_MODELS.keys()).is_equal(DepositLayouts.MODELS.keys())
 	assert_array(DepositNode.WILD_MODELS.keys()).not_contains([Goods.WOOD])
 	for goods: int in DepositNode.WILD_MODELS:
 		assert_int(looks.count(DepositNode.WILD_MODELS[goods])).is_equal(1)
-		assert_int(looks.count(DepositNode.OPENED_MODELS[goods])).is_equal(1)
+		for look: PackedScene in DepositLayouts.MODELS[goods]:
+			assert_int(looks.count(look)).is_equal(1)
 		assert_array(names).not_contains([GoodsNames.NAMES[goods]])
 		names.append(GoodsNames.NAMES[goods])
 
@@ -24,11 +25,12 @@ func test_every_goods_has_its_own_look_and_name() -> void:
 func test_every_model_fits_the_flat_ground_and_hides_its_base() -> void:
 	var models: Array[PackedScene] = [DepositNode.WORKSITE_MODEL]
 	models.append_array(DepositNode.WILD_MODELS.values())
-	models.append_array(DepositNode.OPENED_MODELS.values())
+	models.append_array(_opened_models())
 	# Un champ pousse dans le sol de l'île : il n'a pas de socle.
 	var fields: Array[PackedScene] = []
 	for goods: int in Forest.FIELDS:
-		fields.append_array([DepositNode.WILD_MODELS[goods], DepositNode.OPENED_MODELS[goods]])
+		fields.append(DepositNode.WILD_MODELS[goods])
+		fields.append_array(DepositLayouts.MODELS[goods])
 	for scene: PackedScene in models:
 		var model: Node3D = auto_free(scene.instantiate())
 		var box := AABB()
@@ -95,7 +97,7 @@ func test_a_deposit_is_wild_then_a_worksite_then_built() -> void:
 ## Au centre d'une exploitation, les plants et la roche cacheraient les ouvriers.
 func test_workers_stand_at_the_edge_of_each_exploitation() -> void:
 	var map := SeaMap.open_sea()
-	var goods_with_deposit: Array = DepositNode.OPENED_MODELS.keys()
+	var goods_with_deposit: Array = DepositLayouts.MODELS.keys()
 	for index: int in goods_with_deposit.size():
 		map.deposits.append(Deposit.create(goods_with_deposit[index] as int, Vector2(index * 50, 0)))
 	var display: DepositDisplay = auto_free(DepositDisplay.new())
@@ -129,3 +131,10 @@ func test_the_ground_is_flat_and_clear_around_a_deposit() -> void:
 
 func _is_marked(display: DepositDisplay, deposit: Deposit) -> bool:
 	return (display.node_for(deposit).get_node("Ring") as Node3D).visible
+
+
+func _opened_models() -> Array[PackedScene]:
+	var models: Array[PackedScene] = []
+	for layouts: Array in DepositLayouts.MODELS.values():
+		models.append_array(layouts)
+	return models

@@ -104,23 +104,87 @@ function frameSaw(b, length) {
   for (const z of [-0.18, -0.06, 0.06, 0.18]) b.box('planks', [length * 0.3, 0.42 - Math.abs(z) * 0.9, 0.07], length * 0.17, 0.62, z);
 }
 
+/** Poutres équarries, empilées en long. */
+function squaredBeams(b, x, z, turn) {
+  const { range } = random(23);
+  b.at(x, GROUND, z, turn, () => {
+    for (const end of [-0.75, 0.75]) b.box('darkPlanks', [0.09, 0.1, 0.96], end, 0.05, 0);
+    for (let row = 0; row < 4; row++) {
+      for (let i = 0; i < 4 - (row >> 1); i++) {
+        const at = range(-0.08, 0.08);
+        b.box(row % 2 ? 'planks' : 'tan', [range(1.8, 2.1), 0.2, 0.2], at, 0.2 + row * 0.21, (i - (3 - (row >> 1)) / 2) * 0.235);
+      }
+    }
+  });
+}
+
+/** Planches dressées des deux côtés d'une perche, pour sécher debout. */
+function leaningBoards(b, x, z, turn) {
+  const { range } = random(41);
+  b.at(x, GROUND, z, turn, () => {
+    for (const end of [-0.85, 0.85]) {
+      for (const side of [-1, 1]) b.beam('darkPlanks', [end, 0, side * 0.28], [end, 1.22, 0], 0.07);
+    }
+    b.beam('darkPlanks', [-1.0, 1.16, 0], [1.0, 1.16, 0], 0.075);
+    for (let i = 0; i < 9; i++) {
+      const at = -0.72 + i * 0.18;
+      const side = i % 2 ? 1 : -1;
+      b.beam(i % 3 ? 'planks' : 'tan', [at + range(-0.04, 0.04), 0, side * 0.44], [at, range(1.22, 1.42), side * -0.04], 0.13);
+    }
+  });
+}
+
+/** Grosse grume sur chevalets, la scie de long restée dans son trait. */
+function pitSaw(b, x, z, turn) {
+  b.at(x, GROUND, z, turn, () => {
+    for (const end of [-0.7, 0.7]) {
+      for (const side of [-1, 1]) b.beam('darkPlanks', [end, 0, side * 0.36], [end, 0.74, side * -0.12], 0.09);
+    }
+    log(b, 0, 0.9, 0, 2.05, 0.25);
+    b.box('steel', [0.02, 1.15, 0.13], 0.38, 0.95, 0, 0, 0, 0.12);
+    for (const y of [0.4, 1.52]) b.box('planks', [0.05, 0.05, 0.5], 0.38 - (y - 0.95) * 0.12, y, 0);
+    b.add('straw', new THREE.ConeGeometry(0.34, 0.13, 10), 0.38, 0.06, 0);
+  });
+}
+
+/** La hache plantée dans son billot. */
+function choppingBlock(b, x, z) {
+  b.cylinder('darkPlanks', [0.2, 0.23, 0.36, 9], x, GROUND + 0.18, z);
+  b.box('planks', [0.035, 0.5, 0.035], x + 0.11, GROUND + 0.56, z, 0, 0, -0.55);
+  b.box('steel', [0.15, 0.1, 0.025], x - 0.01, GROUND + 0.39, z, 0, 0, -0.55);
+}
+
+/** Les grumes derrière, les planches à plat, la grue pour les lever. */
+function craneYard(b) {
+  logPile(b, 1.75, 1.6, { turn: 0.05 });
+  dryingBoards(b, 1.6, -1.6, -0.12);
+  b.at(0.35, GROUND, 2.25, 0.9, () => crane(b, 0, 0, 0));
+  crate(b, 0.35, Y, -1.55, 0.4, 0.4);
+  choppingBlock(b, 2.75, 0.35);
+}
+
+/** Sans grue : les grumes devant la halle, le sciage à bras et les planches debout. */
+function pitSawYard(b) {
+  logPile(b, -0.95, 2.05, { rows: 2, length: 1.9, turn: -0.04 });
+  leaningBoards(b, 1.75, 2.0, 0.03);
+  pitSaw(b, 1.7, 1.12, 0.03);
+  squaredBeams(b, 1.65, -1.7, 0.06);
+  choppingBlock(b, 0.42, 1.75);
+}
+
+/** Les dispositions de la cour ; `FactionModels.sawmill_at` en choisit une par scierie. */
+const YARDS = [craneYard, pitSawYard];
+
 /** `inHall` dessine dans le repère du corps de logis, sa porte vers +Z. */
-export function sawmillYard(b, style, inHall) {
+export function sawmillYard(b, layout, inHall) {
   inHall((plan) => {
     b.at(0, 0, 0.1, 0, () => frameSaw(b, plan.w * 0.95));
     b.add('straw', new THREE.ConeGeometry(0.55, 0.32, 11).scale(1, 1, 0.7), 0.35, 0.14, plan.d / 2 + 0.1);
   });
   trestles(b, -1.15, -2.55);
-  logPile(b, 1.75, 1.6, { turn: 0.05 });
-  dryingBoards(b, 1.6, -1.6, -0.12);
-  b.at(0.35, GROUND, 2.25, 0.9, () => crane(b, 0, 0, 0));
+  YARDS[layout](b);
   sawhorse(b, 0.45, 0.1, 0);
   pile(b, 2.65, -0.45, Math.PI);
-  crate(b, 0.35, Y, -1.55, 0.4, 0.4);
-  // La hache plantée dans son billot.
-  b.cylinder('darkPlanks', [0.2, 0.23, 0.36, 9], 2.75, GROUND + 0.18, 0.35);
-  b.box('planks', [0.035, 0.5, 0.035], 2.86, GROUND + 0.56, 0.35, 0, 0, -0.55);
-  b.box('steel', [0.15, 0.1, 0.025], 2.74, GROUND + 0.39, 0.35, 0, 0, -0.55);
   b.route('docker', [[2.3, Y, 0.15], [1.7, Y, 0], [1.5, Y, -0.45], [0.75, Y, -0.55]]);
 }
 

@@ -12,13 +12,6 @@ const WILD_MODELS: Dictionary[int, PackedScene] = {
 	Goods.GOLD: preload("res://assets/v3/models/gold_wild.glb"),
 	Goods.FURS: preload("res://assets/v3/models/furs_wild.glb"),
 }
-const OPENED_MODELS: Dictionary[int, PackedScene] = {
-	Goods.FOOD: preload("res://assets/models/field.glb"),
-	Goods.STONE: preload("res://assets/v3/models/stone_built.glb"),
-	Goods.SPICES: preload("res://assets/models/plantation.glb"),
-	Goods.GOLD: preload("res://assets/v3/models/gold_built.glb"),
-	Goods.FURS: preload("res://assets/v3/models/furs_built.glb"),
-}
 ## La clôture d'un champ ou d'un camp entoure aussi la cour de sa maison, selon le côté où
 ## elle est : en face de l'ouverture, à gauche ou à droite.
 const FENCES: Dictionary[int, PackedScene] = {
@@ -32,13 +25,6 @@ const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
 const SINK: float = 0.12
-## Où ses ouvriers travaillent dans chaque exploitation, devant la roche, qui les
-## cacherait. Dans un champ, ils suivent les rangs (`CropHarvest`).
-const WORK_SPOTS: Dictionary[int, Vector2] = {
-	Goods.STONE: Vector2(5.4, 0.6),
-	Goods.GOLD: Vector2(3.4, 1.0),
-	Goods.FURS: Vector2(0.6, 3.2),
-}
 ## Ils font face à l'ouvrage, un peu de côté pour qu'on voie leur geste. Les
 ## chasseurs visent hors du camp.
 const TO_WORK: Vector2 = Vector2(0.75, -0.66)
@@ -58,6 +44,8 @@ const CROPS: String = "crops"
 const WORKERS_SCENE: PackedScene = preload("res://game/labourers/labourers_node.tscn")
 
 var _goods: int
+## Une des dispositions de `DepositLayouts`.
+var _layout: int = 0
 var _state: int = -1
 var _ghost: Node3D
 var _ground: Callable
@@ -86,8 +74,9 @@ func setup(ground: Callable) -> void:
 	_ground = ground
 
 
-func show_deposit(deposit: Deposit) -> void:
+func show_deposit(deposit: Deposit, p_layout: int = 0) -> void:
 	_goods = deposit.goods
+	_layout = p_layout
 	if deposit.rock != Vector2.ZERO:
 		# Le dos de la carrière touche la paroi.
 		_body.rotation.y = atan2(-deposit.rock.x, -deposit.rock.y)
@@ -98,7 +87,7 @@ func show_state(state: int) -> void:
 	if state == _state:
 		return
 	_state = state
-	_harvest = CropHarvest.new() if state == OPENED and _goods in Forest.FIELDS else null
+	_harvest = CropHarvest.create(_layout) if state == OPENED and _goods in Forest.FIELDS else null
 	_plants = null
 	if state != OPENED:
 		_show_reaping(false)
@@ -111,7 +100,7 @@ func show_state(state: int) -> void:
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
 	if state != WILD:
-		scene = OPENED_MODELS[_goods] if state == OPENED else WORKSITE_MODEL
+		scene = _opened_model() if state == OPENED else WORKSITE_MODEL
 	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE
 	_body.position.y = 0.0 if is_rooted else -SINK * _body.scale.y
 	var model: Node3D = FactionModels.create(scene)
@@ -196,7 +185,7 @@ func _find_path(faction: int, level: int, yard: FarmYard) -> FarmPath:
 	var body := Transform3D(Basis(Vector3.UP, _body.rotation.y), position)
 	var home := Transform3D(Basis(Vector3.UP, _house.rotation.y), _house.position + position)
 	var pieces: Dictionary[PackedScene, Transform3D] = {
-		OPENED_MODELS[_goods]: body,
+		_opened_model(): body,
 		FarmhouseModels.house_scene(faction, level): home,
 		FarmhouseModels.trade_scene(_goods, level): home,
 	}
@@ -230,11 +219,14 @@ func _send_to_work() -> void:
 	var direction: Vector2 = TO_GAME if _goods == Goods.FURS else TO_WORK
 	if _harvest != null:
 		direction = _harvest.heading()
+	elif _goods in Deposit.IN_THE_ROCK and _layout == 1:
+		# L'ouvrage y est en miroir.
+		direction.x = -direction.x
 	_workers.show_work(_work_place(), direction.rotated(-_body.rotation.y), _goods)
 
 
 func _work_place() -> Vector3:
-	var spot: Vector2 = _harvest.stand if _harvest != null else WORK_SPOTS[_goods]
+	var spot: Vector2 = _harvest.stand if _harvest != null else DepositLayouts.WORK_SPOTS[_goods][_layout]
 	return _on_ground(MapSpace.to_map(position) + spot.rotated(-_body.rotation.y))
 
 
@@ -261,6 +253,14 @@ func _dismiss_workers() -> void:
 		_workers_faction = -1
 
 
+func layout() -> int:
+	return _layout
+
+
+func _opened_model() -> PackedScene:
+	return DepositLayouts.MODELS[_goods][_layout]
+
+
 func state() -> int:
 	return _state
 
@@ -276,7 +276,7 @@ func show_choice(is_choice: bool) -> void:
 	_body.visible = not is_choice
 	if is_choice:
 		_ring.show_range(RING_RADIUS, BuildingPlacement.FREE, CHOICE_WIDTH)
-		_ghost = FactionModels.create(OPENED_MODELS[_goods])
+		_ghost = FactionModels.create(_opened_model())
 		_ghost.transform = _body.transform
 		for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
 			mesh.transparency = GHOST

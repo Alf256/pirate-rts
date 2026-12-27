@@ -54,11 +54,12 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 ## Un épi arrive à l'épaule d'un fermier, un buisson d'épices à sa taille.
 func test_crops_never_hide_a_farmer() -> void:
 	var farmer: float = _height(LABOURERS_MODEL, ModelScale.TOWNSFOLK)
-	for models: Dictionary in [DepositNode.WILD_MODELS, DepositNode.OPENED_MODELS]:
-		for goods: int in Forest.FIELDS:
-			assert_float(_crop_height(models[goods])).is_between(farmer * 0.5, farmer)
-	_assert_size(_crop_height(DepositNode.OPENED_MODELS[Goods.FOOD]), 0.75)
-	_assert_size(_crop_height(DepositNode.OPENED_MODELS[Goods.SPICES]), 0.55)
+	var heights: Dictionary[int, float] = {Goods.FOOD: 0.75, Goods.SPICES: 0.55}
+	for goods: int in Forest.FIELDS:
+		assert_float(_crop_height(DepositNode.WILD_MODELS[goods])).is_between(farmer * 0.5, farmer)
+		for field: PackedScene in DepositLayouts.MODELS[goods]:
+			assert_float(_crop_height(field)).is_between(farmer * 0.5, farmer)
+			_assert_size(_crop_height(field), heights[goods])
 
 
 func test_from_the_farmer_to_the_island_each_is_larger_than_the_one_before() -> void:

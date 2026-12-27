@@ -5,39 +5,35 @@ const TICK: float = 0.1
 
 
 func test_the_workers_walk_along_every_row_and_start_again() -> void:
-	var harvest := CropHarvest.new()
-	var rows: Dictionary[float, bool] = {}
-	var headings: Dictionary[Vector2, bool] = {}
-	var laps: int = 0
-	for _tick: int in int(CropHarvest.LAP * 3.0 / TICK):
-		var before: float = harvest.reaped
-		harvest.advance(TICK)
-		laps += int(harvest.reaped < before)
-		# Ils restent dans la clôture.
-		assert_float(absf(harvest.stand.x)).is_less(FarmGate.FENCE.x)
-		assert_float(absf(harvest.stand.y)).is_less(FarmGate.FENCE.y)
-		rows[snappedf(harvest.stand.y, 0.01)] = true
-		headings[harvest.heading()] = true
-	assert_int(rows.size()).is_greater_equal(CropHarvest.PASSES)
-	assert_int(headings.size()).is_equal(2)
-	assert_int(laps).is_between(1, 2)
+	for layout: int in CropHarvest.LAYOUTS.size():
+		var harvest: CropHarvest = CropHarvest.create(layout)
+		var passes: Dictionary[int, bool] = {}
+		var laps: int = 0
+		for _tick: int in int(CropHarvest.LAP * 3.0 / TICK):
+			var before: float = harvest.reaped
+			harvest.advance(TICK)
+			laps += int(harvest.reaped < before)
+			# Ils restent dans la clôture.
+			assert_float(absf(harvest.stand.x)).is_less(FarmGate.FENCE.x)
+			assert_float(absf(harvest.stand.y)).is_less(FarmGate.FENCE.y)
+			passes[int(harvest._progress(harvest.reaped).x)] = true
+		assert_int(passes.size()).is_equal(harvest.pass_count())
+		assert_int(laps).is_between(1, 2)
 
 
 ## Ils coupent ce qui est devant eux, pas ce qu'ils ont déjà dépassé.
 func test_the_plants_are_cut_just_in_front_of_the_workers() -> void:
-	var harvest := CropHarvest.new()
-	for _tick: int in 600:
-		harvest.advance(TICK)
-		var share: float = harvest.reaped * CropHarvest.PASSES
-		var along: float = (fposmod(share, 1.0) * 2.0 - 1.0) * CropHarvest.HALF_LENGTH
-		if harvest.heading() == Vector2.LEFT:
-			along = -along
-		var ahead: float = (along - harvest.stand.x) * harvest.heading().x
-		var is_there: bool = is_equal_approx(
-			harvest.stand.y, CropHarvest.FIRST_PASS + int(share) * CropHarvest.PASS_WIDTH
-		)
-		if is_there:
-			assert_float(ahead).is_between(0.0, 2.2)
+	for layout: int in CropHarvest.LAYOUTS.size():
+		var harvest: CropHarvest = CropHarvest.create(layout)
+		var cuts: int = 0
+		for _tick: int in 1500:
+			harvest.advance(TICK)
+			var gap: Vector2 = harvest.edge() - harvest.stand
+			# Pendant qu'ils changent de rang, personne ne coupe.
+			if absf(gap.cross(harvest.heading())) < 0.01:
+				assert_float(gap.dot(harvest.heading())).is_between(0.0, 2.2)
+				cuts += 1
+		assert_int(cuts).is_greater(1000)
 
 
 func test_a_field_is_reaped_only_by_day() -> void:
