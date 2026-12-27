@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { frenchFloor, frenchRoof, slates } from './chateau.js';
 import { awning, banner, lantern, pot, sacks } from './props.js';
 import { chimney, dormer, flatRoof, gableRoof, hipRoof, hullRoof, mansardRoof } from './roofs.js';
 import { random } from './shared.js';
@@ -175,7 +176,11 @@ const FLOORS = {
       }
     });
   },
-  french(b, style, { w, d, from, height, level, hasDoor, door }) {
+  french(b, style, { w, d, from, height, level, hasDoor, door, isFine }) {
+    if (isFine) {
+      frenchFloor(b, { w, d, from, height, level, hasDoor, door: (x) => door(b, style, x), onWalls, bays, plinth: PLINTH });
+      return;
+    }
     b.box(style.wall, [w, height, d], 0, from + height / 2, 0);
     quoins(b, w, d, from, height);
     if (level) band(b, 'paleStone', w, d, from, 0.05);
@@ -282,6 +287,7 @@ const ROOFS = {
     return roof.ridge;
   },
   french(b, style, { w, d, y, options }) {
+    if (options.isFine) return frenchRoof(b, { w, d, y, options, onWalls, bays });
     for (const [reach, height, up] of [[0.08, 0.08, 0.03], [0.15, 0.07, 0.1]]) band(b, 'paleStone', w, d, y + up, reach, height);
     if (options.isPlain) {
       return hipRoof(b, style, w, d, y + 0.12, { pitch: 0.44, over: 0.24 }).ridge;
@@ -385,7 +391,8 @@ export function porch(b, style, length, { height = 1.02, depth = 0.6, count = 3 
   b.box('paving', [length + 0.1, 0.12, depth + 0.1], 0, 0.04, depth / 2);
   b.at(0, 0.06, depth, 0, () => arcade(b, style, length, height, count));
   const [low, high, half, out] = [height + 0.08, height + 0.34, length / 2 + 0.14, depth + 0.18];
-  b.sheet(style.roof, [[-half, low, out], [half, low, out], [half, high, 0], [-half, high, 0]]);
+  if (style.faction === 'french') slates(b, [[-half, low, out], [half, low, out]], [[-half, high, 0], [half, high, 0]]);
+  else b.sheet(style.roof, [[-half, low, out], [half, low, out], [half, high, 0], [-half, high, 0]]);
   b.sheet('darkPlanks', [[half, low - 0.05, out], [-half, low - 0.05, out], [-half, high - 0.05, 0], [half, high - 0.05, 0]]);
   for (const side of [-1, 1]) {
     const x = side * (length / 2);
@@ -423,7 +430,7 @@ function openWalls(b, { w, d, from, height }) {
 
 /** Soubassement et murs, sans le toit. */
 export function walls(b, style, plan) {
-  const { w, d, hasDoor = true, isBarn = false, isOpen = false, base } = plan;
+  const { w, d, hasDoor = true, isBarn = false, isOpen = false, base, isFine } = plan;
   b.box(style.isBoarded ? 'darkPlanks' : style.ground, [w + 0.12, 0.7, d + 0.12], 0, PLINTH - 0.35, 0);
   if (isOpen) {
     openWalls(b, levelsOf(style, plan)[0]);
@@ -431,7 +438,7 @@ export function walls(b, style, plan) {
   }
   for (const floor of levelsOf(style, plan)) {
     FLOORS[style.faction](b, style, {
-      ...floor, hasDoor: hasDoor && !floor.level, door: isBarn ? barnDoorAt : doorAt, base,
+      ...floor, hasDoor: hasDoor && !floor.level, door: isBarn ? barnDoorAt : doorAt, base, isFine,
     });
   }
 }

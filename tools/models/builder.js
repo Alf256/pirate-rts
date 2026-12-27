@@ -288,6 +288,15 @@ export class Builder {
     this.raw('atlas', fitUv(flatGeometry(position, uv, normal), region(tile)));
   }
 
+  /** Triangles dont les coordonnées de texture sont données dans l'image de cette matière. */
+  mapped(tile, position, uv) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geometry.computeVertexNormals();
+    this.raw('atlas', fitUv(geometry, region(tile)));
+  }
+
   /** Image d'une civilisation, centrée sur le point donné et tournée vers +Z. */
   picture(name, faction, width, height, x = 0, y = 0, z = 0) {
     const geometry = new THREE.PlaneGeometry(width, height).translate(x, y, z);
