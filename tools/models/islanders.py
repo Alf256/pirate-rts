@@ -99,14 +99,14 @@ def fire(m, x, z, s=1.0):
             m.lathe([(.12, .1), (.17, .3), (.01, .74 - .08 * (a % 2))], '#ff7512', 5, m.ink * .7, 20, x=math.cos(a * 1.57 + .5) * .3, z=math.sin(a * 1.57 + .5) * .3)
 
 
-def plinth(m, rx, rz, x=0.0, z=0.0):
+def plinth(m, rx, rz, x=0.0, z=0.0, deep=.66):
     """Terre battue, au bord en dents."""
     pts, n = [], 34
     for i in range(n):
         a, k = i / n * math.tau, 1 + (.05 if i % 2 else -.05) * m.rnd.uniform(.5, 1.4)
         pts.append((math.cos(a) * rx * k, math.sin(a) * rz * k))
-    with m.at(x, -.28, z, pitch=-90):
-        m.slab(pts, .66, DIRT, 0, edge='#a9793a')
+    with m.at(x, .05 - deep / 2, z, pitch=-90):
+        m.slab(pts, deep, DIRT, 0, edge='#a9793a')
     with m.at(x, -.27, z, pitch=-90):
         m.slab([(a * .8, b * .8) for a, b in pts], .68, '#c4924a', 0)
 
@@ -450,8 +450,10 @@ def monkey(m, sack=False):
 # Bâtiments.
 
 def el_pueblo():
-    m = Model(.075, 4)
-    plinth(m, 7.2, 4.6, 0, -.7)
+    m = Model(.05, 4)
+    # Le village domine la grève ; le ponton descend vers l'eau, à zéro.
+    m.moved = np.array([0, 1.0, -2.6])
+    plinth(m, 7.2, 4.6, 0, -.7, 2.2)
     hut(m, 0, -1.4, 2.7, 2.0, 4.9, 5, JADE)
     hut(m, -4.7, -.2, 1.55, 1.4, 2.6, 3, RED, door=-14, what=False)
     hut(m, 4.7, -.2, 1.55, 1.4, 2.6, 3, GOLD, door=14, what=False)
@@ -464,14 +466,15 @@ def el_pueblo():
         rock(m, x, z, r)
     bush(m, -6.6, -1.9, .85)
     bush(m, 6.7, -1.8, .95)
-    pier(m, 5.6, 2.2, 3.1)
-    with m.at(2.6, -.12, 6.6, 78):
+    m.moved = np.zeros(3)
+    pier(m, 7.4, 2.2, 1.0, .85)
+    with m.at(2.6, .4, 6.6, 78):
         Hull(2.1, .55, .55, .75).build(m, JADE)
     return m
 
 
 def hunters_camp():
-    m = Model(.065, 11)
+    m = Model(.045, 11)
     plinth(m, 4.6, 4.0, 0, .2)
     hut(m, 0, -.9, 2.05, 1.55, 3.3, 4, RED, thatch=LEAF, walls=HIDE, what=lambda: paw(m, .14))
     with m.at(0, 3.1, .98, 0, -34):
@@ -525,7 +528,7 @@ def fruit_tree(m, x, z, s, fruits, tone):
 
 
 def gatherers_camp():
-    m = Model(.065, 21)
+    m = Model(.045, 21)
     plinth(m, 4.8, 3.7, 0, .3)
     hut(m, 0, -.6, 1.6, 1.35, 3.0, 4, GOLD, count=7, what=lambda: (fruit(m, 0, -.08, .16, .38, MANGO), m.slab([(0, .3), (.34, .62), (.62, .46), (.3, .22)], .34, '#a5dc4a', 0)))
     fruit_tree(m, -3.3, -1.2, 1.12, MANGO, '#5aa52c')
@@ -553,7 +556,7 @@ def gatherers_camp():
 
 
 def fishing_village():
-    m = Model(.07, 31)
+    m = Model(.048, 31)
     top = .55
     # Passerelle depuis la grève, puis les deux planchers.
     for i in range(7):
@@ -590,7 +593,7 @@ def fishing_village():
     for u in (.1, .3, .5, .7, .9):
         fruit(m, *spot(u, 0), .15, RED)
     basket(m, 3.6, 4.3, .36, .5, y=top + .08)
-    with m.at(.7, -.12, 7.0, 6):
+    with m.at(.7, .4, 7.0, 6):
         Hull(2.0, .52, .5, .7).build(m, GOLD)
     return m
 
@@ -627,8 +630,8 @@ def rower(m, x, facing, reach):
 
 
 def outrigger_canoe():
-    m = Model(.075, 41)
-    m.moved = np.array([0, .2, 0])
+    m = Model(.055, 41)
+    m.moved = np.array([0, .3, 0])
     hull = Hull(5.6, .95, .95, 1.3)
     with m.at(y=.35):
         hull.build(m, JADE)
@@ -679,8 +682,8 @@ def outrigger_canoe():
 
 
 def fishing_canoe():
-    m = Model(.07, 51)
-    m.moved = np.array([0, .2, 0])
+    m = Model(.05, 51)
+    m.moved = np.array([0, .3, 0])
     with m.at(y=.32):
         Hull(4.2, .92, .9, 1.15).build(m, RED)
         for x in (-2.0, 1.9):
@@ -729,7 +732,7 @@ UNIT = .48
 
 
 def parrot_warrior():
-    m = Model(.115, 61)
+    m = Model(.09, 61)
     legs(m, GOLD)
     torso(m)
     kilt(m, BONE, 1.3)
@@ -811,7 +814,7 @@ def parrot_warrior():
 
 
 def marmoset_trainer():
-    m = Model(.115, 71)
+    m = Model(.09, 71)
     legs(m, JADE)
     torso(m)
     necklace(m)
