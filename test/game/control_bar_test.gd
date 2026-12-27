@@ -102,7 +102,7 @@ func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
 		units.append(_state.add_soldiers(PLAYER_ID, PORT_PLACE + Vector2(0, 5 * index)).id)
 	_show()
 	for choice: Array in [
-		[1, 0, Vector2(520, 116)], [3, 0, Vector2(450, 76)],
+		[1, 0, Vector2(560, 126)], [3, 0, Vector2(450, 76)],
 		[0, 1, Vector2(450, 80)], [0, 2, Vector2(450, 80)], [3, 2, Vector2(850, 80)],
 	]:
 		_bar.set_selected(_ships.slice(0, choice[0]))

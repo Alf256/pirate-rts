@@ -29,6 +29,7 @@ var _is_placing: bool = false
 @onready var wind_rose: WindRose = %WindRose
 @onready var _night_sign: NightSign = %NightSign
 @onready var _panel: PanelContainer = %Panel
+@onready var _ships: Control = %Ships
 
 
 func _ready() -> void:
@@ -106,6 +107,7 @@ func _refresh_panel() -> void:
 	else:
 		_port_menu.hide()
 	port_opened.emit(_port_menu.port_id() if _port_menu.visible else 0)
+	_ships.visible = _ship_panel.visible
 	var is_wanted: bool = _ship_panel.visible or _soldiers_panel.visible
 	if is_wanted and not _panel.visible:
 		_panel.modulate.a = 0.0
