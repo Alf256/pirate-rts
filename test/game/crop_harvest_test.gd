@@ -40,7 +40,7 @@ func test_the_plants_are_cut_just_in_front_of_the_workers() -> void:
 			assert_float(ahead).is_between(0.0, 2.2)
 
 
-func test_a_field_is_reaped_only_while_its_workers_work() -> void:
+func test_a_field_is_reaped_only_by_day() -> void:
 	var map := SeaMap.open_sea()
 	map.deposits = [Deposit.create(Goods.FOOD, Vector2(30, 0))]
 	var display: DepositDisplay = auto_free(DepositDisplay.new())
@@ -48,7 +48,7 @@ func test_a_field_is_reaped_only_while_its_workers_work() -> void:
 	display.show_deposits(map, func(_point: Vector2) -> float: return 0.0)
 	var node: DepositNode = display.node_for(map.deposits[0])
 	node.show_state(DepositNode.OPENED)
-	node.show_workers(Faction.FRENCH, true)
+	node.show_workers(Faction.FRENCH)
 	assert_bool(node.is_processing()).is_true()
 	for _tick: int in 50:
 		node._process(TICK)
@@ -56,7 +56,7 @@ func test_a_field_is_reaped_only_while_its_workers_work() -> void:
 	assert_float(
 		node._plants.get_instance_shader_parameter(&"reaped") as float
 	).is_equal_approx(node.reaped(), 0.0001)
-	node.show_workers(Faction.FRENCH, false)
+	node.show_workers(Faction.FRENCH, true)
 	assert_bool(node.is_processing()).is_false()
 
 

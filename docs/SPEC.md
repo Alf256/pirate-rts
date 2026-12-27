@@ -580,6 +580,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une exploitation donne une cargaison toutes les 4 minutes, quelle que soit la longueur de sa route : plus la route est longue, plus le chargement est court. Il dure au moins 10 secondes, donc une route de plus de 230 unités ralentit la récolte. « Bonnes routes » raccourcit le trajet.
 - Dans un champ ou une plantation, quatre ouvriers avancent ensemble le long des rangs, au milieu des plantes. Celles qu'ils passent sont coupées, puis repoussent : quand ils ont fait le tour du champ, elles sont de nouveau mûres. C'est un décor, qui dure 2 minutes et demie : il ne dit pas où en est la cargaison.
 - Stock plein : la charrette attend chargée devant le dépôt, et l'exploitation avec elle. Tout repart dès qu'une place se libère.
+- Les ouvriers d'une exploitation travaillent de l'aurore au crépuscule, même quand la charrette est en route, quand le stock est plein ou quand le gibier manque. C'est un décor : le menu dit ce qui retient la cargaison.
 - Sans chemin à pied jusqu'au dépôt, l'exploitation produit quand même, sans charrette sur la carte.
 - Les pirates exploitent la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
 - Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.

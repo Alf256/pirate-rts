@@ -120,9 +120,10 @@ func show_state(state: int) -> void:
 		_plants = _plants_of(model)
 
 
-## Ses ouvriers, du camp de son propriétaire, et s'ils travaillent en ce moment. Ils
-## s'arrêtent quand la charrette est pleine. `is_rest` : c'est la nuit, ils rentrent chez eux.
-func show_workers(faction: int, is_working: bool, is_rest: bool = false) -> void:
+## Ses ouvriers, du camp de son propriétaire. Ils travaillent toute la journée, même quand la
+## charrette est en route ou attend devant un dépôt plein. `is_rest` : c'est la nuit, ils
+## rentrent chez eux.
+func show_workers(faction: int, is_rest: bool = false) -> void:
 	var is_new: bool = faction != _workers_faction
 	if is_new:
 		_dismiss_workers()
@@ -141,8 +142,7 @@ func show_workers(faction: int, is_working: bool, is_rest: bool = false) -> void
 		_workers.go_home(_way_home(), is_new)
 	else:
 		_workers.come_back()
-	_workers.set_process(is_working or _workers.is_away())
-	_show_reaping(is_working and _harvest != null and not is_rest and not _workers.is_away())
+	_show_reaping(_harvest != null and not is_rest and not _workers.is_away())
 
 
 ## Un quart de tour ou plus : l'ouverture d'une exploitation sans paroi regarde son port.
