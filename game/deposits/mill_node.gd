@@ -8,6 +8,8 @@ const TURN: float = PI / 4.0 - 0.35
 
 var _faction: int = -1
 var _level: int = 0
+## Son chantier, tant qu'aucun niveau n'est bâti, ou null.
+var _site: Node3D
 
 
 ## `goods` : ressource du gisement. `outward` : vers le fond de la cour.
@@ -16,17 +18,40 @@ func show_mill(goods: int, faction: int, level: int, outward: Vector2) -> void:
 		return
 	_faction = faction
 	_level = level
-	rotation.y = TURN if goods == Goods.FOOD else _along_yard(outward)
+	_site = null
+	_turn(goods, outward)
 	for old: Node in get_children():
 		old.queue_free()
 	var model: Node3D = FactionModels.create(
 		FarmhouseModels.mill_scene(faction, level) if goods == Goods.FOOD
 		else FarmhouseModels.indigo_scene(level)
 	)
-	var size: float = ModelScale.MILL if goods == Goods.FOOD else ModelScale.BUILDING
+	var size: float = _size(goods)
 	model.scale = Vector3.ONE * size
 	add_child(model)
 	TownLife.animate(model, faction, size)
+
+
+## Le premier niveau en chantier. `progress` : part du travail déjà faite, de 0 à 1.
+func show_site(goods: int, faction: int, outward: Vector2, progress: float) -> void:
+	if _site == null:
+		_turn(goods, outward)
+		_site = ExtensionSites.create(FarmExtension.in_yard(goods), faction, goods)
+		_site.scale = Vector3.ONE * _size(goods)
+		add_child(_site)
+	ConstructionStage.show_layers(_site, ConstructionStage.of(progress))
+
+
+func site() -> Node3D:
+	return _site
+
+
+func _size(goods: int) -> float:
+	return ModelScale.MILL if goods == Goods.FOOD else ModelScale.BUILDING
+
+
+func _turn(goods: int, outward: Vector2) -> void:
+	rotation.y = TURN if goods == Goods.FOOD else _along_yard(outward)
 
 
 ## Ses bassins suivent la clôture, du côté qui les montre le mieux au joueur.

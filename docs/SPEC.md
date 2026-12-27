@@ -364,6 +364,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Les travaux du port lui-même n'ont pas de trajet : le dépôt est sur place.
 - Les arbres à la place d'un bâtiment tombent dès la commande, sans donner de bois. Autour d'un Fort, ils tombent jusqu'à 12 unités de son milieu. Aucun arbre ne pousse là où il le cacherait à l'écran.
 - Si aucune charrette ne peut aller du port à la place choisie, elle est refusée. Un gisement ou une extension, dont la place est imposée, se bâtit quand même : ses ressources arrivent alors sans charrette.
+- Un bâtiment monte en quatre étapes visibles : fondations, charpente, murs, toit. L'extension d'une exploitation aussi, à sa place, au premier niveau : la clôture du domaine s'agrandit dès le début, les ailes d'un moulin et la roue d'une scie à eau se posent à la fin, et une pépinière se borde, se remplit de terre, puis se plante. L'améliorer ensuite garde son modèle jusqu'à la fin des travaux.
 - Les ouvriers d'un chantier ne sont pas des unités du joueur : personne ne les commande ni ne les vise. À portée de vue, un adversaire voit le chantier et ses charrettes, sans savoir ce qu'il attend.
 
 ### Bâtiments

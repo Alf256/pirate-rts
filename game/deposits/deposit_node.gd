@@ -175,32 +175,51 @@ func reaped() -> float:
 
 ## Sa maison, au milieu de cette cour, dans l'architecture de son propriétaire. À montrer
 ## après `show_turn`.
-## `mill_level` : 0 tant que son moulin, ou son indigoterie, n'est pas bâti.
+## `mill_level` : 0 tant que son moulin, ou son indigoterie, n'est pas bâti. `site` : les
+## travaux d'une extension, ou null.
 func show_house(
-	faction: int, level: int, yard: FarmYard, reserve_level: int = 0, mill_level: int = 0
+	faction: int, level: int, yard: FarmYard, reserve_level: int = 0, mill_level: int = 0,
+	site: Worksite = null
 ) -> void:
 	if _house == null:
 		_house = FarmhouseNode.new()
 		add_child(_house)
 		_house.global_position = _on_ground(yard.place)
 		_house.stand_in(yard)
-	_enclose(yard, mill_level > 0)
-	_show_mill(faction, mill_level, yard)
+	var mill_site: Worksite = site if (
+		mill_level == 0 and site != null and site.extension == FarmExtension.in_yard(_goods)
+	) else null
+	var reserve_site: Worksite = site if (
+		reserve_level == 0 and site != null and site.extension == FarmExtension.RESERVE
+	) else null
+	# La cour s'agrandit dès le début des travaux.
+	var has_mill: bool = mill_level > 0 or mill_site != null
+	_enclose(yard, has_mill)
+	_show_mill(faction, mill_level, yard, mill_site)
 	_house.show_house(faction, level, _goods, reserve_level)
-	var levels: Array[int] = [level, reserve_level, mini(mill_level, 1)]
+	_house.show_reserve_site(_goods, -1.0 if reserve_site == null else reserve_site.progress())
+	var levels: Array[int] = [
+		level, 1 if reserve_site != null else reserve_level, int(has_mill)
+	]
 	if _path == null or _path_levels != levels:
 		_path = _find_path(faction, levels, yard)
 		_path_levels = levels
 
 
-func _show_mill(faction: int, level: int, yard: FarmYard) -> void:
-	if level == 0:
+func _show_mill(faction: int, level: int, yard: FarmYard, site: Worksite) -> void:
+	if level == 0 and site == null:
+		if _mill != null:
+			_mill.queue_free()
+			_mill = null
 		return
 	if _mill == null:
 		_mill = MillNode.new()
 		add_child(_mill)
 		_mill.global_position = _on_ground(yard.mill_place())
-	_mill.show_mill(_goods, faction, level, yard.outward)
+	if site != null:
+		_mill.show_site(_goods, faction, yard.outward, site.progress())
+	else:
+		_mill.show_mill(_goods, faction, level, yard.outward)
 
 
 ## Une seule clôture : la maison et l'ouvrage font une même ferme.
@@ -262,6 +281,11 @@ func _way_home() -> Array[Vector3]:
 		for point: Vector2 in _path.from(MapSpace.to_map(_workers.position)):
 			way.append(_on_ground(point))
 	return way
+
+
+## Son moulin ou son indigoterie, bâti ou en chantier, ou null.
+func mill() -> MillNode:
+	return _mill
 
 
 func house() -> FarmhouseNode:

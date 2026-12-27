@@ -18,6 +18,11 @@ const FACTIONS = ['french', 'spanish', 'pirate'];
 const SAW_AT = [0.3, -4.95];
 const SAW_SCALE = 1.12;
 const NURSERY_AT = [-0.5, 4.85];
+export const atSaw = (b, draw) => b.at(SAW_AT[0], 0, SAW_AT[1], 0, () => {
+  b.matrix.scale(new THREE.Vector3(SAW_SCALE, SAW_SCALE, SAW_SCALE));
+  draw();
+});
+export const atNursery = (b, draw) => b.at(NURSERY_AT[0], 0, NURSERY_AT[1], 0, draw);
 /** La clôture : l'arrière, la façade, les côtés seuls, les côtés agrandis, et l'entrée. */
 const FENCE = { back: -5.4, front: 3.35, sides: [-3.55, 3.2], wide: [-7.25, 6.6], gate: 1.35 };
 
@@ -131,7 +136,7 @@ function canopy(b, style, x, z, width, depth, tall) {
   });
 }
 
-function waterSaw(b, style, level) {
+export function waterSaw(b, style, level) {
   const radius = RADII[level - 1];
   const axle = radius * 0.86;
   const [wheelX, sawX] = [0.95, 0.75];
@@ -195,14 +200,18 @@ function seedling(b, x, y, z, tall, seed, isPalm) {
   b.add('leaf', lump(seed + 1, 1, 0.35).scale(round * 0.75, round * 0.8, round * 0.75), x + round * 0.3, y + tall + round * 0.7, z);
 }
 
-/** Planche de terre bordée de bois ou de pierre, et ses plants en rangs. */
-function bed(b, style, x, z, width, depth, tall, seed, isPalm) {
+/**
+ * Planche de terre bordée de bois ou de pierre, et ses plants en rangs. `stage` : en chantier, elle
+ * est bordée au deuxième stade, remplie au troisième, et plantée au dernier.
+ */
+function bed(b, style, x, z, width, depth, tall, seed, isPalm, stage) {
   const edge = style.faction === 'spanish' ? 'paleStone' : 'greyPlanks';
-  b.box('brownCloth', [width, 0.5, depth], x, -0.13, z);
+  if (stage > 2) b.box('brownCloth', [width, 0.5, depth], x, -0.13, z);
   for (const side of [-1, 1]) {
     b.box(edge, [width + 0.08, 0.55, 0.05], x, -0.12, z + (side * depth) / 2);
     b.box(edge, [0.05, 0.55, depth], x + (side * width) / 2, -0.12, z);
   }
+  if (stage < 4) return;
   const step = 0.2 + tall * 0.2;
   const [columns, rows] = [Math.max(2, Math.floor(width / step)), Math.max(1, Math.floor(depth / step))];
   const { range } = random(seed);
@@ -249,7 +258,7 @@ function shed(b, style, x, z) {
   });
 }
 
-function nursery(b, style, level) {
+export function nursery(b, style, level, stage = 4) {
   // Le terrain de chaque niveau, et ses planches.
   const width = [2.8, 3.8, 4.8, 5.6, 6.2][level - 1];
   const depth = [1.3, 1.9, 2.1, 2.4, 2.6][level - 1];
@@ -262,7 +271,7 @@ function nursery(b, style, level) {
     for (let i = 0; i < parts; i++) {
       const wide = length / parts - 0.18;
       const tall = [[0.3, 0.42], [0.28, 0.72]][(i + k) % 2][level >= 2 ? k : 0] + level * 0.05;
-      bed(b, style, start + (i + 0.5) * (length / parts), z, wide, 0.84, tall, 3 + i * 5 + k * 11, (i + k) % 2 === 1);
+      bed(b, style, start + (i + 0.5) * (length / parts), z, wide, 0.84, tall, 3 + i * 5 + k * 11, (i + k) % 2 === 1, stage);
     }
   }
   if (level >= 3) shade(b, start + length * (level === 5 ? 0.75 : 0.25), across, length / 2 - 0.1, 0.95, 1.05);
@@ -282,10 +291,7 @@ export const sawmillExtensions = {
   water_wheel: built(SCALE, waterWheel),
   ...Object.fromEntries([0, 1, 2, 3].map((sides) => [`sawmill_fence_${sides}`, built(SCALE, (b) => enclosure(b, sides & 1, sides & 2))])),
   ...Object.fromEntries(FACTIONS.flatMap((faction) => [1, 2, 3, 4, 5].flatMap((level) => [
-    [`water_saw_${faction}_${level}`, built(SCALE, (b) => b.at(SAW_AT[0], 0, SAW_AT[1], 0, () => {
-      b.matrix.scale(new THREE.Vector3(SAW_SCALE, SAW_SCALE, SAW_SCALE));
-      waterSaw(b, STYLES[faction], level);
-    }))],
-    [`nursery_${faction}_${level}`, built(SCALE, (b) => b.at(NURSERY_AT[0], 0, NURSERY_AT[1], 0, () => nursery(b, STYLES[faction], level)))],
+    [`water_saw_${faction}_${level}`, built(SCALE, (b) => atSaw(b, () => waterSaw(b, STYLES[faction], level)))],
+    [`nursery_${faction}_${level}`, built(SCALE, (b) => atNursery(b, () => nursery(b, STYLES[faction], level)))],
   ]))),
 };
