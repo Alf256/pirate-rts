@@ -16,7 +16,7 @@ const CITADEL_NEAREST: float = 11.0
 const CITADEL_FARTHEST: float = 14.5
 const CITADEL_STEP: float = 0.5
 ## Ses bastions laissent ce passage devant la porte d'une aile.
-const CITADEL_PASSAGE: float = 1.2
+const CITADEL_PASSAGE: float = 0.3
 ## Le quai et ses bâtiments s'écartent de cette distance de leur milieu.
 const WING_DEPTH: float = 3.4
 

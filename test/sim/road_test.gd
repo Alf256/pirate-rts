@@ -128,10 +128,11 @@ func test_a_road_reaches_the_front_door() -> void:
 		assert_float(absf(facing.angle_to(road[-2] - road[-1]))).is_less(0.2)
 
 
-## Entre les ailes du port, sa porte vers la mer peut être fermée : reste celle des terres.
-func test_the_road_to_a_fort_reaches_one_of_its_two_gates() -> void:
+## Ses bastions ne ferment jamais la porte d'une aile. Au pied d'une montagne, la route peut
+## finir contre un flanc.
+func test_the_warehouse_reaches_the_gate_of_every_fort() -> void:
 	var map: SeaMap = CaribbeanMap.create()
-	var served: int = 0
+	var by_the_gate: int = 0
 	for site: Vector2 in map.port_sites:
 		var state := Match.new(_balance, 1000, map)
 		state.add_player(FRENCH_ID, Faction.FRENCH)
@@ -141,12 +142,12 @@ func test_the_road_to_a_fort_reaches_one_of_its_two_gates() -> void:
 		RoadSystem.new().tick(state, 0.0)
 		var place: Vector2 = map.port_plan(site).citadel()
 		var road: PackedVector2Array = port.road_to(place)
+		assert_array(road).override_failure_message("port %s" % site).is_not_empty()
 		if road.is_empty():
 			continue
-		served += 1
-		var facing: Vector2 = map.port_plan(site).shore.sea().normalized()
-		assert_float(absf((road[-1] - place).normalized().dot(facing))).is_greater(0.99)
-	assert_int(served).is_greater(map.port_sites.size() / 2)
+		var gate: Doorway = Doorway.of_site(map, Building.FORT, place, 0, _balance)[0]
+		by_the_gate += int(road[-1].is_equal_approx(gate.place))
+	assert_int(by_the_gate).is_greater_equal(map.port_sites.size() - 1)
 
 
 func test_the_warehouse_becomes_the_start_of_the_road() -> void:
