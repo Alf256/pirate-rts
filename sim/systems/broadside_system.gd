@@ -164,7 +164,7 @@ func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
 	ConvoySystem.provoke(state, target, ship.owner_id)
 	var landed: Dictionary = _landing(target.id, target.position)
 	for hit: Hit in _roll(state, ship, landed, 1.0):
-		target.take_shot(state.balance, hit.damage, ship.id)
+		target.take_shot(hit.damage, ship.id)
 		target.shaken = minf(target.shaken + hit.shock, state.balance.max_shaken)
 	_land(
 		state, ship, landed, FogOfWar.witnesses(state, [target.position], [target.owner_id])

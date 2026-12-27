@@ -30,19 +30,15 @@ func before_test() -> void:
 	(_scene.get_node("Interface/Selection") as Selection)._select([1])
 
 
-## Les canons tirent seuls : les anciennes touches de tir n'ont plus d'effet, ni de jauge.
+## Les canons tirent seuls : les anciennes touches de tir n'ont plus d'effet,
+## pas plus que celle de l'ancienne capacité.
 func test_the_old_shot_keys_do_nothing() -> void:
 	var orders: Array[Order] = []
 	_attacks.order_given.connect(func(order: Order) -> void: orders.append(order))
-	for code: Key in [KEY_E, KEY_F]:
+	for code: Key in [KEY_E, KEY_F, KEY_R]:
 		_key(code, true)
 		_key(code, false)
 	assert_array(orders).is_empty()
-	_key(AttackInput.ABILITY_KEY, true)
-	assert_int(orders.size()).is_equal(1)
-	var gauges: Node = _scene.get_node("Interface/ControlBar/%AttackGauges")
-	for side: String in ["Larboard", "Starboard", "Long"]:
-		assert_bool(gauges.has_node(side)).is_false()
 
 
 func test_the_chance_shows_before_the_shot() -> void:
@@ -133,10 +129,10 @@ func test_keys_do_nothing_without_a_ship_or_while_writing() -> void:
 	var editor := LineEdit.new()
 	_scene.get_node("Interface").add_child(editor)
 	editor.grab_focus()
-	_key(AttackInput.ABILITY_KEY, true)
+	_key(AttackInput.WHALEBOATS_KEY, true)
 	editor.release_focus()
 	(_scene.get_node("Interface/Selection") as Selection)._select([])
-	_key(AttackInput.ABILITY_KEY, true)
+	_key(AttackInput.WHALEBOATS_KEY, true)
 	assert_array(orders).is_empty()
 
 

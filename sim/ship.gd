@@ -143,10 +143,6 @@ var landing_target: Vector2
 ## Recharge restante des canons de chaque flanc, en secondes. Connue du propriétaire seul.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
-## Temps restant de la capacité, puis avant de pouvoir la reprendre. Tous voient
-## qu'elle est active ; le reste n'est connu que du propriétaire.
-var ability_left: float = 0.0
-var ability_reload: float = 0.0
 
 
 func forward() -> Vector2:
@@ -210,10 +206,6 @@ func add_guns(gun: int, count: int) -> void:
 		guns.erase(gun)
 
 
-func is_ability_active() -> bool:
-	return ability_left > 0.0
-
-
 func has_room(balance: Balance) -> bool:
 	return used_holds(balance) < balance.holds_of(self)
 
@@ -242,19 +234,12 @@ func ready_boats(balance: Balance) -> int:
 	return maxi(balance.whaleboats - boats_adrift.size() - broken_boats, 0)
 
 
-## Dégâts après l'effet de la capacité du galion.
-func damage_taken(balance: Balance, damage: float) -> float:
-	if type == ShipType.GALLEON and is_ability_active():
-		return damage * balance.ship_stats[type].ability_effect
-	return damage
-
-
 ## Le tir qui vide la coque désigne son auteur. 0 : un port, qui n'y gagne rien.
-func take_shot(balance: Balance, damage: float, shooter_id: int) -> void:
+func take_shot(damage: float, shooter_id: int) -> void:
 	if launching != null:
 		return
 	var was_afloat: bool = hull > 0.0
-	hull -= damage_taken(balance, damage)
+	hull -= damage
 	if was_afloat and hull <= 0.0:
 		sunk_by_id = shooter_id
 
@@ -308,7 +293,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"upgrades": PackedInt64Array(upgrades),
 		"guns": guns.duplicate(),
 		"hold": PackedInt64Array(hold),
-		"ability_left": ability_left if for_owner else signf(ability_left),
 		"level": level,
 		"has_explorer": has_explorer,
 		"boarding_progress": boarding_progress,
@@ -347,7 +331,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["fire_stance"] = fire_stance
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
-		data["ability_reload"] = ability_reload
 	if for_owner and has_destination:
 		data["destination"] = destination
 	if for_owner and attack_target_id != 0:
@@ -380,8 +363,6 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.upgrades.assign(Array(data["upgrades"] as PackedInt64Array))
 	ship.guns.assign(data["guns"] as Dictionary)
 	ship.hold.assign(Array(data["hold"] as PackedInt64Array))
-	ship.ability_left = data["ability_left"]
-	ship.ability_reload = data.get("ability_reload", 0.0)
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
 	ship.boats_out = data.get("boats_out", 0)

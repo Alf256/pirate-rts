@@ -147,10 +147,14 @@ func test_boarded_cargo_goes_to_the_post_while_there_is_room() -> void:
 
 # Piraterie
 
+## Un navire qui attaque se tient à 19 unités avec des canons courts : elle doit y servir.
 func test_point_blank_only_helps_from_close() -> void:
+	assert_float(_balance.close_distance).is_greater(_balance.attack_distance_of(
+		_state.ships.values()[0]
+	))
 	TestBalance.sure_shots(_balance)
 	_learn(&"point_blank")
-	for distance: float in [12.0, 22.0]:
+	for distance: float in [12.0, 22.0, 28.0]:
 		var damage: Array[float] = []
 		for player_id: int in BOTH:
 			var shooter: Ship = _state.add_ship(player_id, FIELDS[player_id])
@@ -163,7 +167,7 @@ func test_point_blank_only_helps_from_close() -> void:
 			_state.ships.erase(shooter.id)
 			_state.ships.erase(target.id)
 		assert_float(damage[1]).is_greater(0.0)
-		assert_float(damage[0] / damage[1]).is_equal_approx(1.25 if distance < 15.0 else 1.0, 0.01)
+		assert_float(damage[0] / damage[1]).is_equal_approx(1.25 if distance < 24.0 else 1.0, 0.01)
 
 
 func test_plunder() -> void:

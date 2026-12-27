@@ -32,7 +32,7 @@ func _fire(state: Match, port: Port, gun: PortGun) -> void:
 		return
 	if target == null:
 		return
-	target.take_shot(state.balance, state.balance.port_cannon_damage_at(port.level), 0)
+	target.take_shot(state.balance.port_cannon_damage_at(port.level), 0)
 	ConvoySystem.provoke(state, target, port.owner_id)
 	_announce(state, port, gun, target.id, target.owner_id, target.position)
 
