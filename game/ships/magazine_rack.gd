@@ -54,7 +54,7 @@ func show_ship(ship: Ship, view: PlayerView) -> void:
 		)
 	var powder: GunRack.Row = _rows[Ammo.NONE]
 	powder.aboard.text = str(ship.powder)
-	var price: Dictionary[int, int] = MagazineSystem.powder_price(balance, ports)
+	var price: Dictionary[int, int] = MagazineSystem.powder_price(balance, yard)
 	powder.stored.text = Cost.text(price)
 	GunRack.show_button(
 		powder.mount,

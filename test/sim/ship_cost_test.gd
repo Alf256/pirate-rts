@@ -36,29 +36,27 @@ func test_building_is_refused_and_names_what_is_missing() -> void:
 	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(_balance.ship_cost[Goods.WOOD])
 
 
-func test_the_price_comes_from_every_port_and_the_building_one_pays_first() -> void:
-	_simulation._state.add_port(FRENCH_ID, Vector2(200, 0))
-	_give(FRENCH_ID, 0, Goods.WOOD, 1)
+func test_a_colony_only_builds_with_its_own_stock() -> void:
+	var other: Port = _simulation._state.add_port(FRENCH_ID, Vector2(200, 0))
 	_give(FRENCH_ID, 1, Goods.WOOD, 3)
 	_give(FRENCH_ID, 1, Goods.FOOD, 1)
-	assert_str(_build(FRENCH_ID)).is_empty()
-	assert_int(_ports(FRENCH_ID)[0].stock_of(Goods.WOOD)).is_equal(0)
-	assert_int(_ports(FRENCH_ID)[1].stock_of(Goods.WOOD)).is_equal(2)
-	assert_int(_ports(FRENCH_ID)[1].stock_of(Goods.FOOD)).is_equal(0)
+	assert_str(_build(FRENCH_ID)).contains("2 bois").contains("1 nourriture")
+	assert_str(_simulation.submit(FRENCH_ID, ConstructionSystem.build_order(other.id))).is_empty()
+	assert_int(other.stock_of(Goods.WOOD)).is_equal(1)
+	assert_int(other.stock_of(Goods.FOOD)).is_equal(0)
 
 
-func test_cancelling_gives_everything_back_to_the_ports_that_paid() -> void:
+func test_cancelling_gives_everything_back_to_the_colony_that_paid() -> void:
 	_simulation._state.add_port(FRENCH_ID, Vector2(200, 0))
-	_give(FRENCH_ID, 0, Goods.WOOD, 1)
-	_give(FRENCH_ID, 1, Goods.WOOD, 1)
-	_give(FRENCH_ID, 1, Goods.FOOD, 1)
-	_build(FRENCH_ID)
+	_give(FRENCH_ID, 0, Goods.WOOD, 2)
+	_give(FRENCH_ID, 0, Goods.FOOD, 1)
+	assert_str(_build(FRENCH_ID)).is_empty()
 	assert_int(_stock(FRENCH_ID, Goods.WOOD)).is_equal(0)
 	_simulation.advance(5.0)
 	_cancel(FRENCH_ID)
-	assert_int(_ports(FRENCH_ID)[0].stock_of(Goods.WOOD)).is_equal(1)
-	assert_int(_ports(FRENCH_ID)[1].stock_of(Goods.WOOD)).is_equal(1)
-	assert_int(_ports(FRENCH_ID)[1].stock_of(Goods.FOOD)).is_equal(1)
+	assert_int(_ports(FRENCH_ID)[0].stock_of(Goods.WOOD)).is_equal(2)
+	assert_int(_ports(FRENCH_ID)[0].stock_of(Goods.FOOD)).is_equal(1)
+	assert_dict(_ports(FRENCH_ID)[1].stockpile).is_empty()
 
 
 func test_a_finished_ship_is_paid_for_good() -> void:
@@ -127,7 +125,7 @@ func _give(player_id: int, port_index: int, goods: int, count: int) -> void:
 
 
 func _stock(player_id: int, goods: int) -> int:
-	return Cost.available(_ports(player_id), goods)
+	return _ports(player_id)[0].stock_of(goods)
 
 
 func _ports(player_id: int) -> Array[Port]:

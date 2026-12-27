@@ -184,7 +184,7 @@ func test_a_player_without_a_powder_mill_is_never_stuck() -> void:
 	_port.stockpile = {Goods.WOOD: 2, Goods.STONE: 2}
 	assert_str(_powder(ship)).is_empty()
 	assert_int(ship.powder).is_equal(_balance.shots_per_powder)
-	assert_dict(Cost.missing([_port], {Goods.STONE: 1})).is_equal({Goods.STONE: 1})
+	assert_int(_port.stock_of(Goods.WOOD) + _port.stock_of(Goods.STONE)).is_equal(0)
 	assert_str(_powder(ship)).contains("Il manque")
 	assert_int(Cost.units(_balance.bought_powder_cost)).is_greater(
 		Cost.units(_balance.gunpowder_recipe)

@@ -121,7 +121,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		var refusal: String = forge_refusal(balance, port, order.goods, faction)
 		if not refusal.is_empty():
 			return refusal
-		return Cost.refusal(balance, ports, _price(balance, order.goods, faction))
+		return Cost.refusal(balance, port, _price(balance, order.goods, faction))
 	if order.ship_ids.size() != 1:
 		return "Il faut choisir un seul navire"
 	var ship: Ship = state.ships[order.ship_ids[0]]
@@ -134,7 +134,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var balance: Balance = state.balance
 	if order.type == FORGE:
 		var port: Port = state.ports[order.target_id]
-		Cost.pay(balance, state.ports_of(player_id, port.id), _price(
+		Cost.pay(balance, port, _price(
 			balance, order.goods, state.players[player_id].faction
 		))
 		if port.forge_queue.is_empty():

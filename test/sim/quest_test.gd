@@ -348,7 +348,7 @@ func _plan(player_id: int, time: float) -> void:
 
 func _worth_seen_by(player_id: int) -> int:
 	var view: PlayerView = _view(player_id)
-	return UniqueBuilding.gold_worth(view.balance(), [view.ports[_port(player_id).id]])
+	return UniqueBuilding.gold_worth(view.balance(), view.ports[_port(player_id).id])
 
 
 func _accept(player_id: int) -> void:

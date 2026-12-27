@@ -34,6 +34,18 @@ func test_rescue_comes_from_europe_with_an_explorer_for_any_faction() -> void:
 		assert_int(arrivals).is_equal(1)
 
 
+## Sans ces 2 bois, la scierie du port qu'il va fonder ne se bâtirait jamais.
+func test_a_player_without_any_port_gets_the_wood_of_a_sawmill() -> void:
+	var simulation: Simulation = _simulation(Vector2(300, 0), Vector2(300, 30))
+	_sink_both(simulation)
+	assert_array(simulation.view_for(FRENCH_ID).own_ships()[0].hold).is_empty()
+	simulation = _simulation(Vector2(300, 0), Vector2(300, 30))
+	var state: Match = simulation._state
+	state.transfer_port(state.ports_of(FRENCH_ID)[0], PIRATE_ID)
+	_sink_both(simulation)
+	assert_array(simulation.view_for(FRENCH_ID).own_ships()[0].hold).is_equal([Goods.WOOD, Goods.WOOD])
+
+
 func test_only_one_rescue_at_a_time() -> void:
 	var simulation: Simulation = _simulation(Vector2(300, 0), Vector2(300, 30))
 	_sink_both(simulation)

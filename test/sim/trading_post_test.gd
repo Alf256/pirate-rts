@@ -77,17 +77,17 @@ func test_an_upgraded_trading_post_earns_more_gold() -> void:
 		)
 
 
-func test_a_commission_is_paid_with_every_port_and_only_if_nothing_lacks() -> void:
+func test_a_commission_is_paid_by_its_own_colony() -> void:
 	var other: Port = _state().add_port(FRENCH_ID, Vector2(-300, 0))
 	other.stockpile = {Goods.FURS: 2}
 	_port(FRENCH_ID).stockpile = {Goods.FURS: 1}
 	_open(FRENCH_ID)
-	_ask(FRENCH_ID, Goods.FURS, 4)
-	assert_str(_accept(FRENCH_ID)).is_equal("Il manque 1 fourrure")
-	assert_int(_view(FRENCH_ID).ports[other.id].stock_of(Goods.FURS)).is_equal(2)
 	_ask(FRENCH_ID, Goods.FURS, 3)
+	assert_str(_accept(FRENCH_ID)).is_equal("Il manque 2 fourrures")
+	_port(FRENCH_ID).stockpile = {Goods.FURS: 3}
 	assert_str(_accept(FRENCH_ID)).is_empty()
-	assert_int(Cost.available(_state().ports_of(FRENCH_ID), Goods.FURS)).is_equal(0)
+	assert_int(_port(FRENCH_ID).stock_of(Goods.FURS)).is_equal(0)
+	assert_int(other.stock_of(Goods.FURS)).is_equal(2)
 	assert_str(_accept(FRENCH_ID)).contains("déjà en route")
 	assert_str(_submit(TradingPostSystem.decline_order(_port(FRENCH_ID).id))).contains("déjà en route")
 	assert_str(_submit(TradingPostSystem.accept_order(_port(SPANISH_ID).id))).contains("pas à vous")
@@ -237,9 +237,7 @@ func test_pirates_board_it_like_any_other_ship() -> void:
 func test_losing_the_trading_post_or_the_port_refunds_and_turns_the_ship_back() -> void:
 	for is_port_lost: bool in [false, true]:
 		before_test()
-		var other: Port = _state().add_port(FRENCH_ID, Vector2(-300, 0))
-		other.stockpile = {Goods.FURS: 2}
-		_port(FRENCH_ID).stockpile = {Goods.FURS: 1}
+		_port(FRENCH_ID).stockpile = {Goods.FURS: 3}
 		var trader: Ship = _send(FRENCH_ID, Goods.FURS, 3)
 		var port: Port = _port(FRENCH_ID)
 		_simulation.advance(10.0)
@@ -249,8 +247,7 @@ func test_losing_the_trading_post_or_the_port_refunds_and_turns_the_ship_back() 
 			port.remove_building(0)
 			_simulation.advance(0.1)
 		assert_object(port.commission).is_null()
-		assert_int(port.stock_of(Goods.FURS)).is_equal(1)
-		assert_int(other.stock_of(Goods.FURS)).is_equal(2)
+		assert_int(port.stock_of(Goods.FURS)).is_equal(3)
 		_simulation.advance(0.1)
 		# Le nouveau propriétaire a sa propre commande, sans rapport avec ce navire.
 		assert_bool(port.commission != null).is_equal(is_port_lost)
@@ -267,16 +264,14 @@ func test_a_ship_already_loaded_leaves_whatever_happens_to_the_port() -> void:
 	assert_array(trader.hold).is_equal([Goods.FURS, Goods.FURS, Goods.FURS])
 
 
-func test_a_refund_never_goes_to_a_port_lost_in_the_meantime() -> void:
+func test_a_sunk_trader_refunds_the_colony_that_paid() -> void:
 	var other: Port = _state().add_port(FRENCH_ID, Vector2(-300, 0))
-	other.stockpile = {Goods.FURS: 2}
-	_port(FRENCH_ID).stockpile = {Goods.FURS: 1}
+	_port(FRENCH_ID).stockpile = {Goods.FURS: 3}
 	var trader: Ship = _send(FRENCH_ID, Goods.FURS, 3)
-	_state().transfer_port(other, SPANISH_ID)
 	trader.hull = 0.0
 	_simulation.advance(0.1)
 	assert_int(_port(FRENCH_ID).stock_of(Goods.FURS)).is_equal(3)
-	assert_int(other.stock_of(Goods.FURS)).is_equal(0)
+	assert_dict(other.stockpile).is_empty()
 
 
 func test_a_trading_post_taken_by_pirates_stays_closed() -> void:

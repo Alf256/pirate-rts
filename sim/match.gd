@@ -140,16 +140,10 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 		worksites.erase(site.id)
 	if port.is_building():
 		port.build_time_left = 0.0
-		Cost.give_back(ports, port.build_payment)
+		Cost.give_back(port, port.build_payment)
 		port.build_payment = {}
 	SoldiersSystem.cancel_recruit(self, port)
 	TradingPostSystem.cancel(self, port)
-	for other: Port in ports_of(port.owner_id):
-		# Annulés plus tard, un navire, une recrue ou une commande ne rembourseront pas le port perdu.
-		_move_share(other.build_payment, port.id, other.id)
-		_move_share(other.recruit_payment, port.id, other.id)
-		if other.commission != null:
-			_move_share(other.commission.payment, port.id, other.id)
 	# Une solidité gagnée ou perdue avec les compétences garde la même part de dégâts.
 	var solidity: float = (
 		balance.skill_factor(new_owner_id, &"solidity")
@@ -164,16 +158,6 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 	port.forge_time_left = 0.0
 	port.end_capture()
 	_find_harvestable(port)
-
-
-func _move_share(payment: Dictionary[int, Dictionary], from_id: int, to_id: int) -> void:
-	if not payment.has(from_id):
-		return
-	var share: Dictionary = payment[from_id]
-	payment.erase(from_id)
-	var kept: Dictionary = payment.get_or_add(to_id, {})
-	for goods: int in share:
-		kept[goods] = kept.get(goods, 0) + share[goods]
 
 
 ## Ce que l'on peut exploiter autour de ce port dépend aussi de son camp.
@@ -256,15 +240,11 @@ func soldiers_aboard(ship_id: int) -> Array[Soldiers]:
 	)
 
 
-## Ports du joueur. `first_id` passe en tête : ce port paie avant les autres.
-func ports_of(player_id: int, first_id: int = 0) -> Array[Port]:
-	var own: Array[Port] = ports.values().filter(
+## Ports du joueur, du plus ancien au plus récent.
+func ports_of(player_id: int) -> Array[Port]:
+	return ports.values().filter(
 		func(port: Port) -> bool: return port.owner_id == player_id
 	)
-	if first_id != 0:
-		own.erase(ports[first_id])
-		own.push_front(ports[first_id])
-	return own
 
 
 func add_port_site(position: Vector2) -> PortSite:

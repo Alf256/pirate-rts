@@ -64,10 +64,13 @@ func _action(ship: Ship, module: int, view: PlayerView) -> BarAction:
 		ModuleSystem.ORDERS[module], ShipModule.NAMES[module], ICONS[module],
 		"%s. %s" % [describe(balance, module), rule], ModuleSystem.install_order(ship.id, module)
 	)
-	action.ask_price(ModuleSystem.price(balance, ship, module, view.own_ports(), faction), view)
+	var port: Port = ModuleSystem.port_near(balance, ship, view.own_ports())
+	action.ask_price(
+		ModuleSystem.price(balance, ship, module, view.own_ports(), faction), view, port
+	)
 	if is_swap:
 		var refusal: String = ModuleSystem.swap_refusal(balance, ship, module, faction)
 		action.refusal = action.refusal if refusal.is_empty() else refusal
-	if ModuleSystem.port_near(balance, ship, view.own_ports()) == null:
+	if port == null:
 		action.refusal = "Approchez-le d'un de vos ports"
 	return action

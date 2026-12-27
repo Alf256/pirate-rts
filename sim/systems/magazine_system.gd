@@ -29,9 +29,9 @@ static func powder_order(ship_id: int, is_all: bool = false) -> Order:
 	return _order(LOAD_POWDER, [ship_id], Ammo.NONE, is_all)
 
 
-## Prix d'une charge de poudre. `ports` : tous ceux du joueur.
-static func powder_price(balance: Balance, ports: Array[Port]) -> Dictionary[int, int]:
-	if Cost.available(ports, Goods.GUNPOWDER) > 0:
+## Prix d'une charge de poudre, payée par ce port.
+static func powder_price(balance: Balance, port: Port) -> Dictionary[int, int]:
+	if port.stock_of(Goods.GUNPOWDER) > 0:
 		return {Goods.GUNPOWDER: 1}
 	return balance.bought_powder_cost
 
@@ -60,7 +60,8 @@ static func powder_refusal(balance: Balance, ship: Ship, ports: Array[Port]) -> 
 		return refusal
 	if ship.powder >= balance.magazine_of(ship):
 		return "La soute est pleine : de la poudre pour %d tirs" % balance.magazine_of(ship)
-	return Cost.refusal(balance, ports, powder_price(balance, ports))
+	var yard: Port = GunsmithSystem.yard_near(balance, ship, ports)
+	return Cost.refusal(balance, yard, powder_price(balance, yard))
 
 
 static func _magazine_refusal(balance: Balance, ship: Ship, ports: Array[Port]) -> String:
@@ -112,7 +113,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var yard: Port = GunsmithSystem.yard_near(balance, ship, state.ports_of(player_id))
 	var is_all: bool = order.text == GunsmithSystem.ALL
 	if order.type == LOAD_POWDER:
-		_load_powder(state, player_id, ship, yard, is_all)
+		_load_powder(balance, ship, yard, is_all)
 		return
 	var count: int = ship.shots.get(order.goods, 0)
 	if order.type == LOAD:
@@ -126,18 +127,16 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 
 
 ## Tout : tant qu'une charge entière tient et se paie avec la même chose.
-func _load_powder(state: Match, player_id: int, ship: Ship, yard: Port, is_all: bool) -> void:
-	var balance: Balance = state.balance
-	var ports: Array[Port] = state.ports_of(player_id, yard.id)
-	var price: Dictionary[int, int] = powder_price(balance, ports)
+func _load_powder(balance: Balance, ship: Ship, yard: Port, is_all: bool) -> void:
+	var price: Dictionary[int, int] = powder_price(balance, yard)
 	var room: int = balance.magazine_of(ship)
 	while true:
-		Cost.pay(balance, ports, price)
+		Cost.pay(balance, yard, price)
 		ship.powder = mini(ship.powder + balance.shots_per_powder, room)
 		if (
 			not is_all or ship.powder + balance.shots_per_powder > room
-			or powder_price(balance, ports) != price
-			or not Cost.refusal(balance, ports, price).is_empty()
+			or powder_price(balance, yard) != price
+			or not Cost.refusal(balance, yard, price).is_empty()
 		):
 			return
 

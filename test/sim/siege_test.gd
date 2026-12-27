@@ -203,17 +203,13 @@ func test_the_port_limit_still_applies() -> void:
 
 
 func test_a_lost_port_refunds_the_ship_it_was_building() -> void:
-	var other: Port = _state.add_port(FRENCH_ID, Vector2(0, 400))
 	_port.stockpile = {}
-	other.stockpile = {}
 	_port.build_time_left = 50.0
 	_port.build_duration = 90.0
-	_port.build_payment = {other.id: {Goods.WOOD: 3}}
-	other.build_payment = {_port.id: {Goods.FOOD: 2}}
+	_port.build_payment = {Goods.WOOD: 3}
 	_state.transfer_port(_port, PIRATE_ID)
 	assert_bool(_port.is_building()).is_false()
-	assert_int(other.stock_of(Goods.WOOD)).is_equal(3)
-	assert_dict(other.build_payment).is_equal({other.id: {Goods.FOOD: 2}})
+	assert_int(_port.stock_of(Goods.WOOD)).is_equal(3)
 
 
 func test_port_guns_and_towers_shoot_soldiers() -> void:

@@ -62,7 +62,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port l'a déjà"
 	if not is_needed(port, state.worksites_of(port), order.goods):
 		return "Cette exploitation est déjà en chantier"
-	return Cost.refusal(state.balance, state.ports_of(player_id), state.balance.opening_cost)
+	return Cost.refusal(state.balance, port, state.balance.opening_cost)
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
