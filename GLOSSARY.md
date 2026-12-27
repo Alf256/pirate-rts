@@ -125,7 +125,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Relief | `Relief` | Hauteur du sol d'une île, pour les règles. L'affichage y ajoute les sols aplatis |
 | Sol aplati | `LevelledGround`, `IslandGround` | Terrain mis à plat sous un bâtiment, pour l'affichage seulement |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
-| Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
+| Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`). Un autre navire peut la blesser au canon (`wounds`) et la couler (`KILLED`), sans rien y gagner |
 | Baleine dangereuse | `WhaleRamSystem` | Baleine de niveau 4 ou 5 : elle heurte (`RAMMED`) les navires qui passent trop près |
 | Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`) : ce qu'elle donne en dépend. `WhaleLook` dit ce qui les distingue à l'écran |
 | Banc | `WhalePod` | Baleines d'une même race qui vivent autour d'un même endroit. `Pod`, dans le décor, est un groupe de dauphins |

@@ -98,6 +98,11 @@ func show_event(event: MatchEvent) -> void:
 				". Une baleinière a chaviré : il faudra du bois à bord pour la réparer"
 				if event.data["has_lost_boat"] else ""
 			))
+		WhalingSystem.KILLED:
+			show_notice("%s coulé%s au canon : il n'y a rien à récupérer" % [
+				WhaleBreed.NAMES[event.data["breed"]],
+				"" if event.data["breed"] == WhaleBreed.SPERM else "e",
+			])
 		WhaleRamSystem.RAMMED:
 			if event.data["owner_id"] == _view.player_id:
 				show_notice("%s expérimenté%s a heurté votre navire : -%d points de coque. Restez à distance" % [

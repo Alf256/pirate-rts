@@ -800,6 +800,9 @@ var ammo_damage: Dictionary[int, Array] = {Ammo.ROUND_SHOT: [1.0, 1.0]}
 var hit_chance_base: float = 0.5
 var hit_level_chance: float = 0.08
 var hit_bad_distance: float = 1.0 / 3.0
+## Une baleine se touche mal au canon : sa part de la chance normale, et les dégâts qui la tuent.
+var whale_hit_share: float = 1.0 / 3.0
+var whale_hull: float = 30.0  # Repère
 ## Chance qu'une bordée chavire une baleinière partie à l'abordage de ce côté.
 var boat_hit_chance: float = 0.15  # Repère
 ## Distance où un pirate tire « à bout portant », avec la compétence.
@@ -1188,6 +1191,11 @@ func broadside_chance(ship: Ship, distance: float) -> float:
 			count += guns[gun]
 			sum += guns[gun] * hit_chance(ship, gun, distance)
 	return sum / count if count > 0 else 0.0
+
+
+## La même chance, sur une baleine.
+func whale_shot_chance(ship: Ship, distance: float) -> float:
+	return broadside_chance(ship, distance) * whale_hit_share
 
 
 ## Dégâts d'un boulet qui touche.

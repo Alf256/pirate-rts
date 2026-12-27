@@ -335,6 +335,18 @@ func test_a_right_click_hunts_the_whale_or_docks_at_the_port() -> void:
 	_click(input)
 	assert_str(orders[0].type).is_equal(WhalingSystem.HUNT)
 	assert_int(orders[0].target_id).is_equal(_whale.id)
+	# Dans un groupe, le baleinier la chasse et les autres la canonnent.
+	var frigate: Ship = _state.add_ship(1, Vector2(200, 20))
+	input.set_selected([_ship.id, frigate.id])
+	input.show_view(_simulation.view_for(1))
+	_click(input)
+	assert_str(orders[1].type).is_equal(WhalingSystem.HUNT)
+	assert_array(orders[1].ship_ids).is_equal([_ship.id])
+	assert_str(orders[2].type).is_equal(AttackSystem.ATTACK)
+	assert_array(orders[2].ship_ids).is_equal([frigate.id])
+	assert_int(orders[2].target_id).is_equal(_whale.id)
+	orders.resize(1)
+	input.set_selected([_ship.id])
 	_ship.hold = [Goods.WHALE_OIL]
 	_look_at(camera, Vector2.ZERO)
 	input.show_view(_simulation.view_for(1))
