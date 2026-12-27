@@ -50,14 +50,17 @@ static func _yards_around(map: SeaMap, deposit: Deposit) -> Array[FarmYard]:
 	var yards: Array[FarmYard] = []
 	if deposit.rock != Vector2.ZERO:
 		for turn: int in TURNS:
-			yards.append(FarmYard.create(
-				deposit.position, Vector2.from_angle(TAU * turn / TURNS), ROCK_SIDE, FarmYard.WIDTH
-			))
+			for mill_side: int in _mill_sides(deposit.goods):
+				var yard: FarmYard = FarmYard.create(
+					deposit.position, Vector2.from_angle(TAU * turn / TURNS), ROCK_SIDE, FarmYard.WIDTH
+				)
+				yard.mill_side = mill_side
+				yards.append(yard)
 		return yards
 	var gate: float = FarmGate.find_turn(map, deposit, map.nearest_port(deposit.position))
 	for side: float in [PI, PI / 2.0, -PI / 2.0]:
 		var outward: Vector2 = Vector2.DOWN.rotated(side)
-		for mill_side: int in ([-1, 1] if deposit.goods == Goods.FOOD else [0]):
+		for mill_side: int in _mill_sides(deposit.goods):
 			var yard: FarmYard = FarmYard.create(
 				deposit.position, outward.rotated(gate), absf(outward.dot(FarmGate.FENCE)),
 				absf(outward.orthogonal().dot(FarmGate.FENCE)) * 2.0
@@ -65,6 +68,12 @@ static func _yards_around(map: SeaMap, deposit: Deposit) -> Array[FarmYard]:
 			yard.mill_side = mill_side
 			yards.append(yard)
 	return yards
+
+
+## Les côtés à essayer pour ce que la cour gagnera : le moulin d'un champ, l'indigoterie d'une
+## carrière. Les autres n'ont rien à ajouter.
+static func _mill_sides(goods: int) -> Array[int]:
+	return [0] if FarmExtension.in_yard(goods) == FarmExtension.NONE else [-1, 1]
 
 
 ## Ce qui empêche cette cour : le sol, la roche, l'entrée, le port ou un autre gisement.

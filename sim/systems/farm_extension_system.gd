@@ -92,12 +92,15 @@ func _index(port: Port, order: Order) -> int:
 	return -1 if order.goods != Goods.NONE else port.building_at(order.target)
 
 
-## Celle du moulin, ou de la maison dont la réserve partage la cour.
+## Celle du moulin ou de l'indigoterie, ou de la maison dont la réserve partage la cour.
 func _place(state: Match, port: Port, order: Order) -> Vector2:
 	if order.goods == Goods.NONE:
 		return order.target
 	var deposit: Deposit = _deposit(state, port, order.goods)
-	return state.map.mill_place(deposit) if order.type == EXTEND_MILL else state.map.farmhouse_place(deposit)
+	return (
+		state.map.farmhouse_place(deposit) if order.type == EXTEND_RESERVE
+		else state.map.mill_place(deposit)
+	)
 
 
 func _deposit(state: Match, port: Port, goods: int) -> Deposit:

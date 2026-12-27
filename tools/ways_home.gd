@@ -114,6 +114,8 @@ func run() -> void:
 		for scene: PackedScene in sides.values():
 			_add_plan(scene, ModelScale.DEPOSIT)
 	_add_plan(DepositNode.ROCK_FENCE, 1.0)
+	for scene: PackedScene in DepositNode.WORKS_FENCES.values():
+		_add_plan(scene, 1.0)
 	_write()
 	print("SANS PORTE ", _missing.size(), "\n", "\n".join(_missing))
 	print("SOUS UN TOIT ", _sheltered.size(), "\n", "\n".join(_sheltered))

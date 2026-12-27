@@ -34,8 +34,15 @@ static func is_known_by(faction: int, extension: int) -> bool:
 	return extension != INDIGO_WORKS or Goods.can_obtain(faction, Goods.INDIGO)
 
 
+## Ce qui agrandit la cour de ce gisement : un moulin, une indigoterie, ou rien.
+static func in_yard(goods: int) -> int:
+	return {Goods.FOOD: MILL, Goods.STONE: INDIGO_WORKS}.get(goods, NONE)
+
+
 ## 0 tant qu'elle n'est pas bâtie.
 static func level_of(port: Port, extension: int, goods: int, index: int) -> int:
+	if extension == NONE:
+		return 0
 	if extension == MILL:
 		return port.mill_level if is_allowed(MILL, goods, index) else 0
 	if extension == INDIGO_WORKS:

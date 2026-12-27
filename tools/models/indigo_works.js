@@ -13,6 +13,8 @@ import { lump, random } from './shared.js';
  * sèche ensuite en pains sous un hangar, et les toiles teintes sèchent au vent.
  */
 
+/** Elle remplit la place que la cour lui garde. */
+const SPREAD = 1.2;
 const WALL = 0.13;
 /** Sous le sol, pour suivre la pente. */
 const ROOT = -0.45;
@@ -149,8 +151,14 @@ function cistern(b, x, z) {
   b.beam('darkPlanks', [x + 0.36, 1.42, z + 0.1], [x + 0.95, 1.24, z + 0.35], 0.12);
 }
 
+/** Son milieu est celui de la place que la cour lui garde. */
 function works(level) {
   const b = new Builder();
+  b.at(0.42, 0, 0.6, 0, () => draw(b, level));
+  return b.build(SCALE * SPREAD);
+}
+
+function draw(b, level) {
   const vats = BASINS.slice(0, level > 1 ? 3 : 2);
   for (const vat of vats) basin(b, vat);
   for (let i = 1; i < vats.length; i++) spout(b, vats[i - 1], vats[i], vats[i - 1].water);
@@ -165,7 +173,6 @@ function works(level) {
   if (level > 2) barrel(b, 1.68, 0, -0.28, 0.8);
   if (level > 3) sacks(b, 1.95, 0, -1.35, 0.4);
   if (level > 1) pot(b, -0.95, 0, 0.35);
-  return b.build(SCALE);
 }
 
 export const indigoWorks = Object.fromEntries([1, 2, 3, 4, 5].map((level) => [`indigo_works_${level}`, () => works(level)]));

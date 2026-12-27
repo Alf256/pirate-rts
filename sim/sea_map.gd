@@ -121,7 +121,8 @@ func farm_yard(deposit: Deposit) -> FarmYard:
 	return _farm_yards[deposit]
 
 
-## Où se bâtit le moulin de ce champ de nourriture, à côté de la maison.
+## Où se bâtit le moulin de ce champ de nourriture, ou l'indigoterie de cette carrière, à côté
+## de la maison.
 func mill_place(field: Deposit) -> Vector2:
 	return farm_yard(field).mill_place()
 

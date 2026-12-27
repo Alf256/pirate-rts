@@ -68,6 +68,7 @@ func _draw_all() -> void:
 	)
 	var extensions: Dictionary[String, PackedScene] = {
 		"mill": FarmhouseModels.mill_scene(faction, 3),
+		"indigo_works": FarmhouseModels.indigo_scene(4),
 		"granary": ReserveModels.scene(faction, Goods.FOOD),
 		"reserve": ReserveModels.scene(faction, Goods.WOOD),
 	}
