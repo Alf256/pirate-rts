@@ -17,7 +17,7 @@ const ICONS: Dictionary[int, Texture2D] = {
 }
 ## Ce que change chaque valeur, selon qu'elle augmente ou diminue.
 const EFFECTS: Dictionary[StringName, String] = {
-	&"speed": "vitesse", &"boarding_time": "temps d'abordage",
+	&"speed": "vitesse",
 	&"gun_reach": "portée des canons", &"gun_reload": "recharge des canons",
 	&"hull": "coque", &"turn_rate": "vitesse de virage",
 }
@@ -28,6 +28,8 @@ static func describe(balance: Balance, module: int) -> String:
 	var parts: PackedStringArray = []
 	if module == ShipModule.LARGE_HOLD:
 		parts.append("%d cargaison de plus" % balance.large_hold)
+	if module == ShipModule.GRAPNELS:
+		parts.append("%d points de chance de plus à l'abordage" % roundi(balance.grapnels_boarding_chance * 100.0))
 	for stat: StringName in balance.module_effects[module]:
 		var change: float = balance.module_effects[module][stat] - 1.0
 		parts.append("%s %+d %%" % [EFFECTS[stat], roundi(change * 100.0)])

@@ -98,7 +98,7 @@ Propres aux pirates :
 | 1 | Comptoir pirate | Débloque ce bâtiment : voir « Comptoir pirate » |
 | 1 | À bout portant | Tirs 25 % plus forts à moins de 15 unités |
 | 2 | Passages de nuit | Contrebandiers 50 % plus fréquents |
-| 2 | Crochets d'abordage | Abordages 40 % plus rapides, comme chez les corsaires français |
+| 2 | Crochets d'abordage | 10 points de chance de plus à l'abordage, comme chez les corsaires français |
 | 2 | Déserteurs | Des soldats d'élite rejoignent le joueur : voir « Unités spéciales » |
 | 3 | Doubles fonds | Un contrebandier prend 2 cargaisons de plus |
 | 3 | Part du butin | 25 points de plus par cargaison à bord d'un navire abordé |
@@ -110,7 +110,7 @@ Propres aux Français :
 | 1 | Ingénieurs du roi | Un vaisseau de ligne coûte 2 ressources de moins, prises sur la plus demandée |
 | 1 | Lettre de marque | Tous les navires du joueur peuvent aborder, comme ceux des pirates |
 | 2 | Grosses pièces | Tirs des gros navires 20 % plus forts |
-| 2 | Crochets d'abordage | Abordages 40 % plus rapides |
+| 2 | Crochets d'abordage | 10 points de chance de plus à l'abordage |
 | 2 | Navire de la Compagnie | Un navire vient vendre le trop-plein des ports : voir « Navire de la Compagnie » |
 | 3 | Hauts bords | 20 % de coque en plus aux gros navires |
 | 3 | Part de prise | 25 points de plus par abordage |
@@ -239,7 +239,7 @@ Le **Fort** n'est pas un bâtiment de plus : c'est le port qui se transforme, au
 | Fort | Tous | 3 bois, 3 pierres | 1, 2, 3, 4 et 5 canons de plus, qui s'ajoutent à ceux de la tour |
 | Fort | Français | | Une recrue commence avec 2, 3, 4, 5 et 6 points d'expérience |
 | Fort | Espagnols | | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
-| Taverne | Pirates | 3 bois, 2 pierres | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
+| Taverne | Pirates | 3 bois, 2 pierres | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port gagne 4, 8, 12, 16 et 20 points de chance à l'abordage, jusqu'à sa prochaine prise |
 
 - Les murs du Fort sont une étoile à quatre bastions, collée au rempart du port, entre ses deux ailes, d'où il tire. Murs de pierre et toits d'ardoise chez les Français, murs blancs et tuiles chez les Espagnols, pieux, plateformes et toits de paille chez les pirates. Chaque niveau montre un canon de plus : le niveau 2 ajoute la poudrière, le niveau 3 des guérites vers la mer, le niveau 4 une haute tour, le niveau 5 un belvédère et des guérites vers les terres.
 - Les murs de l'étoile sont plus hauts que ceux du port, et sa cour est surélevée. Ses canons tirent du parapet et leurs boulets passent au-dessus des toits du port. La portée et les dégâts ne changent pas.
@@ -743,7 +743,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Niveau | Module | Effet | Prix |
 | --- | --- | --- | --- |
 | 1, marchands | Grande cale | 1 cargaison de plus, 10 % moins rapide | 3 bois, 1 pierre |
-| 1, pirates | Grappins | contact pour aborder 40 % plus court | 2 bois, 1 pierre |
+| 1, pirates | Grappins | 10 points de chance de plus à l'abordage | 2 bois, 1 pierre |
 | 1 | Voiles renforcées | 15 % plus rapide | 1 bois, 1 toile |
 | 2 | Canons longs | canons qui portent 25 % plus loin | 2 pierres, 1 poudre noire |
 | 2 | Affûts légers | recharge des canons 25 % plus courte | 3 bois, 1 pierre |
@@ -798,6 +798,9 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 ### Abordage
 
 - Réservé aux pirates, aux corsaires français qui ont une lettre de marque et aux baleiniers de tous les camps : cible sous 50 % de coque, puis 5 secondes de contact, 1,75 seconde pour un brigantin. Une séparation remet le compte à zéro.
+- **Chance de réussir** : au bout du contact, l'hôte tire au sort. 50 % à niveau égal, 10 points de plus ou de moins par niveau d'écart entre les deux navires, 15 de plus pour un pirate, 15 de moins pour un baleinier. Les Grappins, les Crochets d'abordage et un équipage reposé en ajoutent. Jamais moins de 5 % ni plus de 95 %.
+- Elle se lit avant l'ordre, sous la chance de toucher, au-dessus de l'ennemi que vise le pointeur.
+- **Raté**, l'équipage est repoussé : le navire garde son ordre, se tient à distance de tir et recommence après 15 secondes. La cible ne perd rien, les baleinières rentrent sans perte. Les deux joueurs l'apprennent, et seul celui qui aborde lit sa chance.
 - Un baleinier aborde avec ses baleinières, sans s'approcher. Il les envoie à 30 unités, s'arrête à 20, et elles rament 5 secondes avant le temps de contact. Il lui en faut au moins une en état ; il ne peut pas aborder pendant qu'il dépèce une baleine.
 - Cet abordage échoue si la cible s'éloigne à plus de 40 unités, ou si une de ses bordées touche les baleinières : 15 % de chance pour chaque bordée tirée de leur côté. L'une d'elles chavire alors : elle se repêche et se répare comme à la chasse. Changer d'ordre les rappelle sans perte.
 - Un clic droit d'un baleinier sur un ennemi l'aborde ; avec Ctrl, il l'attaque pour le couler. Dans un groupe, ceux qui ne peuvent pas aborder attaquent. Tous ceux qui voient les deux navires voient les baleinières.

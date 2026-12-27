@@ -376,7 +376,7 @@ func test_full_stores() -> void:
 
 
 func test_good_roads() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_start()
 	_master(&"good_roads")
 	for player_id: int in BOTH:

@@ -11,7 +11,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_balance.storm_count = 0
 	_balance.wind_effect = 0.0

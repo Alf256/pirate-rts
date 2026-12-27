@@ -91,6 +91,13 @@ func show_event(event: MatchEvent) -> void:
 				)
 			elif event.data["target_owner_id"] == _view.player_id:
 				show_notice("Abordage repoussé : une baleinière ennemie a chaviré")
+		BoardingSystem.FAILED:
+			if event.data["owner_id"] == _view.player_id:
+				show_notice("Abordage repoussé (%d %% de chance) : votre équipage recommence dans %d s" % [
+					roundi(event.data["chance"] * 100.0), roundi(_view.balance().boarding_retry_time)
+				])
+			elif event.data["target_owner_id"] == _view.player_id:
+				show_notice("Votre équipage a repoussé un abordage : éloignez-vous avant le prochain")
 		FlensingSystem.FINISHED:
 			show_notice(_describe_flensing(event.data))
 		WhalingSystem.ESCAPED:
