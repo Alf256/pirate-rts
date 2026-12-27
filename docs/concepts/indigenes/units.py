@@ -62,8 +62,7 @@ def outrigger():
     paddler(t, 772, 604, .5)
     # Cargaison.
     basket(t, 376, 768, 60, 96, (MANGO, GUAVA, MANGO))
-    t.form([(588, 612, 1), (690, 612, 1), (694, 790, 1), (584, 790, 1)], WOOD, ink=DARK, w=10, cast=(18, 0), rim=6, inner=lambda: [t.line([(580, y), (700, y)], 7, INK) for y in (650, 692)])
-    t.form([(594, 612), (600, 560), (640, 540), (682, 562), (686, 612), (640, 622)], RED, ink=DARK, w=10, cast=(12, 6), rim=6)
+    basket(t, 622, 768, 60, 96, (PLUM, GUAVA, PLUM))
     hull(t, 500, 742, 1.0, JADE)
     # Balancier, devant.
     splash(t, 500, 928, 370)
