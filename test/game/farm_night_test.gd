@@ -18,7 +18,7 @@ func test_every_crew_finds_its_door_without_crossing_a_wall() -> void:
 			continue
 		for level: int in [1, 3, 5]:
 			var node: DepositNode = _opened(deposit, [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE][level / 2], level)
-			node.show_workers(Faction.FRENCH, true)
+			node.show_workers(Faction.FRENCH)
 			var title: String = "ressource %d en %s, niveau %d" % [deposit.goods, deposit.position, level]
 			var way: Array[Vector3] = node._way_home()
 			assert_array(way).override_failure_message("%s : pas de chemin" % title).is_not_empty()
@@ -38,13 +38,13 @@ func test_every_crew_finds_its_door_without_crossing_a_wall() -> void:
 func test_a_crew_goes_home_at_dusk_and_works_again_at_dawn() -> void:
 	for deposit: Deposit in [_first_of(Goods.FOOD), _first_of(Goods.STONE), _first_of(Goods.FURS)]:
 		var node: DepositNode = _opened(deposit, Faction.FRENCH, 2)
-		node.show_workers(Faction.FRENCH, true)
+		node.show_workers(Faction.FRENCH)
 		var crew: LabourersNode = node.workers()
 		crew.set_process(false)
 		for step: int in 20:
 			crew._process(STEP)
 		var places: Array[Vector3] = _places_of(crew)
-		node.show_workers(Faction.FRENCH, true, true)
+		node.show_workers(Faction.FRENCH, true)
 		crew.set_process(false)
 		crew._process(STEP)
 		assert_int(_seen(crew)).is_equal(4)
@@ -52,7 +52,7 @@ func test_a_crew_goes_home_at_dusk_and_works_again_at_dawn() -> void:
 		for step: int in DUSK:
 			crew._process(STEP)
 		assert_int(_seen(crew)).is_equal(0)
-		node.show_workers(Faction.FRENCH, true, false)
+		node.show_workers(Faction.FRENCH, false)
 		crew.set_process(false)
 		for step: int in DUSK:
 			crew._process(STEP)
@@ -63,16 +63,9 @@ func test_a_crew_goes_home_at_dusk_and_works_again_at_dawn() -> void:
 		node.free()
 
 
-## Une charrette pleine arrête le travail, mais pas le retour.
-func test_a_waiting_crew_goes_home_too_and_a_late_viewer_sees_nobody() -> void:
+func test_a_late_viewer_sees_nobody() -> void:
 	var node: DepositNode = _opened(_first_of(Goods.STONE), Faction.FRENCH, 1)
-	node.show_workers(Faction.FRENCH, false)
-	node.show_workers(Faction.FRENCH, false, true)
-	assert_bool(node.workers().is_away()).is_true()
-	assert_bool(node.workers().is_processing()).is_true()
-	node.free()
-	node = _opened(_first_of(Goods.STONE), Faction.FRENCH, 1)
-	node.show_workers(Faction.FRENCH, true, true)
+	node.show_workers(Faction.FRENCH, true)
 	node.workers()._process(0.01)
 	assert_int(_seen(node.workers())).is_equal(0)
 
