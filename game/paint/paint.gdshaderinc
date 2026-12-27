@@ -17,6 +17,9 @@ const float PAINT_LEAN = 0.57735027;
 // décor quand la caméra se déplace, et tournent avec elle sans glisser. Voir MatchCamera.
 global uniform vec4 view_turn;
 
+// Dépassement permis à la netteté : assez pour le grain, trop peu pour un halo.
+const float OVERSHOOT = 0.02;
+
 // Geste oblique, en angle doublé.
 const vec2 IDLE_GESTURE = vec2(-0.22, 0.18);
 
@@ -66,6 +69,21 @@ vec3 stroke_at(vec3 world, float pixel, float layer) {
 		broad = stroke_layer(place / size * 0.5, dx * 0.5, dy * 0.5, layer);
 	}
 	return (mix(fine, broad, smoothstep(0.25, 0.75, fract(zoom))) - 0.5) * 5.0;
+}
+
+// Netteté : creuse l'écart avec le flou `blur`. Au bord d'un objet, le fond dépasserait en
+// clair ou en sombre et dessinerait un halo : il reste dans les teintes de ses voisins.
+vec3 sharpened(vec2 uv, vec2 texel, vec3 color, float blur, float strength) {
+	vec3 low = color;
+	vec3 high = color;
+	for (int k = 0; k < 4; k++) {
+		vec2 way = k < 2 ? vec2(float(k * 2 - 1), 0.0) : vec2(0.0, float(k * 2 - 5));
+		vec3 near = screen_color(uv + way * texel, 0.0);
+		low = min(low, near);
+		high = max(high, near);
+	}
+	vec3 edge = (color - screen_color(uv, blur)) * strength;
+	return clamp(color + edge, low - OVERSHOOT, high + OVERSHOOT);
 }
 
 // Direction des formes autour d'un pixel.
