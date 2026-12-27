@@ -11,6 +11,7 @@ signal refused(reason: String)
 const FREE: Color = Color(0.5, 1.0, 0.5, 0.9)
 const BLOCKED: Color = Color(1.0, 0.4, 0.3, 0.9)
 const REACH_COLOR: Color = Color(1.0, 0.86, 0.45, 0.5)
+const LIMIT_COLOR: Color = Color(1.0, 0.9, 0.55, 0.85)
 const GHOST: float = 0.35
 const TURNING_BUTTONS: Dictionary[int, int] = {
 	MOUSE_BUTTON_WHEEL_UP: 1,
@@ -90,7 +91,7 @@ func start(building: int, port_id: int) -> void:
 	PortCannon.mount(_ghost)
 	add_child(_ghost)
 	_reach.show_on_ground(
-		_port().position, _view.balance().building_reach(building), REACH_COLOR, _map.height_at
+		_port().position, _view.balance().building_reach(building), LIMIT_COLOR, _map.height_at
 	)
 	_trees.visible = building == Building.SAWMILL
 	_gun_arcs.visible = building == Building.TOWER
