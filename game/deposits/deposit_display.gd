@@ -30,6 +30,8 @@ func show_deposits(map: SeaMap, ground: Callable) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_ports = view.ports
+	# Une exploitation dort la nuit, que sa charrette soit pleine ou non.
+	var is_rest: bool = not DayCycle.is_work_time(view.balance(), view.time)
 	var states: Dictionary[Deposit, int] = {}
 	for site: Worksite in view.worksites.values():
 		if site.kind == Worksite.Kind.EXPLOITATION:
@@ -44,12 +46,12 @@ func show_view(view: PlayerView) -> void:
 			if opened.rock == Vector2.ZERO:
 				_nodes[opened].show_turn(_map.gate_turn(opened, port.position))
 			var cart: FarmCart = view.farm_cart_for(port, goods)
-			_nodes[opened].show_workers(
-				view.players[port.owner_id].faction, cart == null or cart.is_loading
-			)
 			_nodes[opened].show_house(
 				view.players[port.owner_id].faction, port.opened_level(goods),
 				_map.farm_yard(opened)
+			)
+			_nodes[opened].show_workers(
+				view.players[port.owner_id].faction, cart == null or cart.is_loading, is_rest
 			)
 	for deposit: Deposit in _nodes:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))

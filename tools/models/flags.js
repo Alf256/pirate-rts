@@ -35,12 +35,17 @@ async function weave(w, h, tile = 200) {
   return light.map((value) => value / mean);
 }
 
+/** Le dessin d'un pavillon, ses couleurs remplacées par celles de `dyes`. */
+export async function flagDrawing(faction, dyes) {
+  let drawing = await (await fetch(`/flags/${faction}.svg`)).text();
+  for (const [from, to] of Object.entries(dyes)) drawing = drawing.replaceAll(new RegExp(`${from}\\b`, 'gi'), to);
+  return picture(`data:image/svg+xml,${encodeURIComponent(drawing)}`);
+}
+
 /** Dessine le pavillon dans ce contexte, du guindant à gauche au battant à droite. */
 export async function paintFlag(context, faction, w, h) {
   const { dyes, wear } = CLOTHS[faction];
-  let drawing = await (await fetch(`/flags/${faction}.svg`)).text();
-  for (const [from, to] of Object.entries(dyes)) drawing = drawing.replaceAll(new RegExp(`${from}\\b`, 'gi'), to);
-  context.drawImage(await picture(`data:image/svg+xml,${encodeURIComponent(drawing)}`), 0, 0, w, h);
+  context.drawImage(await flagDrawing(faction, dyes), 0, 0, w, h);
   // Ourlet piqué, puis la gaine de toile où passe le cordage.
   const hem = h * 0.035;
   context.fillStyle = 'rgba(20,12,6,.22)';
