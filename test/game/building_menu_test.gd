@@ -116,6 +116,28 @@ func test_the_reserve_and_the_mill_are_built_from_there() -> void:
 	assert_vector(_client.orders[0].target).is_equal(SAWMILL_PLACE)
 
 
+func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
+	_click(FIELD)
+	assert_object(_menu.button_for(FarmExtensionSystem.EXTEND_SAW)).is_null()
+	_click(SAWMILL_PLACE)
+	for type: StringName in [FarmExtensionSystem.EXTEND_SAW, FarmExtensionSystem.EXTEND_NURSERY]:
+		_client.orders.clear()
+		_menu.button_for(type).pressed.emit()
+		assert_str(_client.orders[0].type).is_equal(type)
+		assert_vector(_client.orders[0].target).is_equal(SAWMILL_PLACE)
+	assert_str(_menu.button_for(FarmExtensionSystem.EXTEND_NURSERY).tooltip_text).contains(
+		"les arbres repoussent 20 % plus vite"
+	)
+	assert_str(_text("BuildingEffect")).contains("1 bois toutes les 2:00")
+	_port.building_saws[0] = 5
+	_port.building_nurseries[0] = 1
+	_show()
+	assert_str(_text("BuildingEffect")).contains("1 bois toutes les 1:20")
+	var sawmill: Node3D = (_scene.get_node("PortDisplay") as PortDisplay).node_for(_port.id).model_at(0)
+	assert_bool(sawmill.has_node("WaterSaw5")).is_true()
+	assert_bool(sawmill.has_node("Nursery1")).is_true()
+
+
 func test_a_sawmill_opens_the_same_menu_with_its_repair() -> void:
 	_click(SAWMILL_PLACE)
 	assert_str(_text("BuildingTitle")).is_equal("Scierie")

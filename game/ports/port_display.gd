@@ -92,6 +92,9 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
 		node.show_reserve(index, port.building_reserves[index])
+		node.show_sawmill_extensions(
+			index, port.building_saws[index], port.building_nurseries[index]
+		)
 		node.show_stopped(index, port.is_stopped(index))
 		node.show_solidity(
 			index, 1.0 - port.damage_of(index) / balance.building_solidity(
@@ -119,7 +122,9 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 func _clear(port: Port, building: int, place: Vector2, balance: Balance) -> void:
 	var wing: PortWing = _wing_of(port, building)
 	if wing == null:
-		ground_taken.emit(place, balance.radius_of(building))
+		ground_taken.emit(place, (
+			balance.sawmill_clearing if building == Building.SAWMILL else balance.radius_of(building)
+		))
 		return
 	for point: Vector2 in wing.spine():
 		ground_taken.emit(point, WING_CLEARING)

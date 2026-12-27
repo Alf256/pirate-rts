@@ -108,6 +108,53 @@ const MILLS: Dictionary[int, Array] = {
 }
 ## Taille de ces dépendances à chaque niveau de la maison.
 const TRADE_SIZES: Array[int] = [0, 0, 1, 2, 2]
+## La scie à eau et la pépinière d'une scierie, dans le repère de celle-ci (`sawmill_extensions.js`).
+const WATER_SAWS: Dictionary[int, Array] = {
+	Faction.FRENCH: [
+		preload("res://assets/models/water_saw_french_1.glb"),
+		preload("res://assets/models/water_saw_french_2.glb"),
+		preload("res://assets/models/water_saw_french_3.glb"),
+		preload("res://assets/models/water_saw_french_4.glb"),
+		preload("res://assets/models/water_saw_french_5.glb"),
+	],
+	Faction.SPANISH: [
+		preload("res://assets/models/water_saw_spanish_1.glb"),
+		preload("res://assets/models/water_saw_spanish_2.glb"),
+		preload("res://assets/models/water_saw_spanish_3.glb"),
+		preload("res://assets/models/water_saw_spanish_4.glb"),
+		preload("res://assets/models/water_saw_spanish_5.glb"),
+	],
+	Faction.PIRATE: [
+		preload("res://assets/models/water_saw_pirate_1.glb"),
+		preload("res://assets/models/water_saw_pirate_2.glb"),
+		preload("res://assets/models/water_saw_pirate_3.glb"),
+		preload("res://assets/models/water_saw_pirate_4.glb"),
+		preload("res://assets/models/water_saw_pirate_5.glb"),
+	],
+}
+const NURSERIES: Dictionary[int, Array] = {
+	Faction.FRENCH: [
+		preload("res://assets/models/nursery_french_1.glb"),
+		preload("res://assets/models/nursery_french_2.glb"),
+		preload("res://assets/models/nursery_french_3.glb"),
+		preload("res://assets/models/nursery_french_4.glb"),
+		preload("res://assets/models/nursery_french_5.glb"),
+	],
+	Faction.SPANISH: [
+		preload("res://assets/models/nursery_spanish_1.glb"),
+		preload("res://assets/models/nursery_spanish_2.glb"),
+		preload("res://assets/models/nursery_spanish_3.glb"),
+		preload("res://assets/models/nursery_spanish_4.glb"),
+		preload("res://assets/models/nursery_spanish_5.glb"),
+	],
+	Faction.PIRATE: [
+		preload("res://assets/models/nursery_pirate_1.glb"),
+		preload("res://assets/models/nursery_pirate_2.glb"),
+		preload("res://assets/models/nursery_pirate_3.glb"),
+		preload("res://assets/models/nursery_pirate_4.glb"),
+		preload("res://assets/models/nursery_pirate_5.glb"),
+	],
+}
 
 
 static func house_scene(faction: int, level: int) -> PackedScene:
@@ -133,3 +180,11 @@ static func mill_scene(faction: int, level: int) -> PackedScene:
 ## Un camp que personne ne joue prend l'allure des Français.
 static func _of(models: Dictionary[int, Array], faction: int) -> Array:
 	return models.get(faction, models[Faction.FRENCH])
+
+
+static func water_saw_scene(faction: int, level: int) -> PackedScene:
+	return _of(WATER_SAWS, faction)[level - 1]
+
+
+static func nursery_scene(faction: int, level: int) -> PackedScene:
+	return _of(NURSERIES, faction)[level - 1]

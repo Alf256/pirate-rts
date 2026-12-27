@@ -193,6 +193,16 @@ const GRANARIES: Dictionary[int, Texture2D] = {
 	Faction.PIRATE: preload("res://assets/hud/actions/granary_pirate.png"),
 }
 const INDIGO_WORKS: Texture2D = preload("res://assets/hud/actions/indigo_works_french.png")
+const WATER_SAWS: Dictionary[int, Texture2D] = {
+	Faction.FRENCH: preload("res://assets/hud/actions/water_saw_french.png"),
+	Faction.SPANISH: preload("res://assets/hud/actions/water_saw_spanish.png"),
+	Faction.PIRATE: preload("res://assets/hud/actions/water_saw_pirate.png"),
+}
+const NURSERIES: Dictionary[int, Texture2D] = {
+	Faction.FRENCH: preload("res://assets/hud/actions/nursery_french.png"),
+	Faction.SPANISH: preload("res://assets/hud/actions/nursery_spanish.png"),
+	Faction.PIRATE: preload("res://assets/hud/actions/nursery_pirate.png"),
+}
 const RESERVES: Dictionary[int, Texture2D] = {
 	Faction.FRENCH: preload("res://assets/hud/actions/reserve_french.png"),
 	Faction.SPANISH: preload("res://assets/hud/actions/reserve_spanish.png"),
@@ -218,6 +228,11 @@ static func extension(kind: int, faction: int, is_field: bool) -> Texture2D:
 	var images: Dictionary[int, Texture2D] = GRANARIES if is_field else RESERVES
 	if kind == FarmExtension.INDIGO_WORKS:
 		return INDIGO_WORKS
-	if kind == FarmExtension.MILL:
-		images = MILLS
+	match kind:
+		FarmExtension.MILL:
+			images = MILLS
+		FarmExtension.WATER_SAW:
+			images = WATER_SAWS
+		FarmExtension.NURSERY:
+			images = NURSERIES
 	return images.get(faction, images[Faction.FRENCH])

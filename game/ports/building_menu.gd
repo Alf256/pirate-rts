@@ -327,7 +327,7 @@ func _show_farm(port: Port, index: int) -> void:
 	) else "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
 	_effect.text = ExploitationActions.cadence(
 		_view.balance(), port, goods, level,
-		FarmExtension.level_of(port, FarmExtension.MILL, goods, index)
+		FarmExtension.speed_level(port, goods, index)
 	)
 	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
 	if wait > 0.0:

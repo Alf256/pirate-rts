@@ -17,6 +17,10 @@ const BASTION: float = 6.0
 const BASTION_RADIUS: float = 2.0
 ## Du milieu d'une exploitation à son entrée.
 const FARM_WALL: float = 6.0
+## La scie à eau et la pépinière d'une scierie, de chaque côté de sa cour : leur distance à son
+## milieu et leur rayon. Les routes leur laissent la place, bâties ou non.
+const SAWMILL_ASIDE: float = 3.3
+const SAWMILL_WING: float = 1.2
 
 var place: Vector2
 var outward: Vector2
@@ -49,9 +53,13 @@ static func of_site(
 		return wing.doors()
 	var front: float = heading_of(map, building, place, turn)
 	# Un Fort et une cabane de pêcheur s'ouvrent vers les terres.
-	return _around(
+	var doors: Array[Doorway] = _around(
 		place, front + PI if building in [Building.FORT, Building.FISHING_HUT] else front, wall_of(building, balance)
 	)
+	if building == Building.SAWMILL:
+		# Sa scie à eau et sa pépinière tiennent ses côtés.
+		return [doors[0], doors[3]]
+	return doors
 
 
 ## Portes du port : celle de son rempart, dos à la mer, puis les autres côtés.
@@ -75,14 +83,21 @@ static func of_deposit(map: SeaMap, deposit: Deposit, port: Vector2) -> Array[Do
 
 ## Ce que les routes contournent autour de ce bâtiment : x et y, puis le rayon.
 static func walls_of(
-	map: SeaMap, building: int, place: Vector2, balance: Balance
+	map: SeaMap, building: int, place: Vector2, balance: Balance, turn: int = 0
 ) -> PackedVector3Array:
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:
 		return wing.walls()
 	if building == Building.FORT:
 		return walls_of_fort(place, heading_of(map, building, place))
-	return [Vector3(place.x, place.y, wall_of(building, balance))]
+	var walls: PackedVector3Array = [Vector3(place.x, place.y, wall_of(building, balance))]
+	if building == Building.SAWMILL:
+		for side: float in [-PI / 2.0, PI / 2.0]:
+			var annex: Vector2 = (
+				place + Vector2.from_angle(heading_of(map, building, place, turn) + side) * SAWMILL_ASIDE
+			)
+			walls.append(Vector3(annex.x, annex.y, SAWMILL_WING))
+	return walls
 
 
 ## `front` : direction du large.
