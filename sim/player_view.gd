@@ -23,7 +23,6 @@ var storms: Dictionary[int, Storm] = {}
 var wind := Wind.new()
 ## Morceaux de sillage à portée de vue, sans dire quel navire les a laissés.
 var wake_trails: Array[WakeTrail] = []
-var whale_trails: Array[WhaleTrail] = []
 ## Barils de poudre qu'il voit.
 var barrels: Dictionary[int, PowderBarrel] = {}
 ## L'épave du joueur, où qu'elle soit, et celles qu'il voit, par propriétaire.
@@ -102,8 +101,6 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	view.wind = Wind.from_dict(state.wind.to_dict())
 	for trail: WakeTrail in FogOfWar.seen_trails(state, p_player_id):
 		view.wake_trails.append(trail.copy())
-	for trail: WhaleTrail in FogOfWar.seen_whale_trails(state, p_player_id):
-		view.whale_trails.append(trail.copy())
 	for barrel: PowderBarrel in state.barrels.values():
 		if FogOfWar.sees(state, p_player_id, barrel.position):
 			view.barrels[barrel.id] = PowderBarrel.from_dict(barrel.to_dict())
@@ -185,7 +182,6 @@ func to_dict() -> Dictionary:
 		"storms": storms_data,
 		"wind": wind.to_dict(),
 		"wake_trails": WakeTrail.pack(wake_trails),
-		"whale_trails": WhaleTrail.pack(whale_trails),
 		"game_left": game_left,
 		"barrels": barrels_data,
 		"wrecks": wrecks_data,
@@ -233,7 +229,6 @@ static func from_dict(data: Dictionary) -> PlayerView:
 		view.storms[storm.id] = storm
 	view.wind = Wind.from_dict(data["wind"] as Dictionary)
 	view.wake_trails = WakeTrail.unpack(data["wake_trails"] as PackedByteArray)
-	view.whale_trails = WhaleTrail.unpack(data["whale_trails"] as PackedByteArray)
 	view.game_left.assign(data["game_left"] as Dictionary)
 	for barrel_data: Dictionary in data["barrels"]:
 		var barrel: PowderBarrel = PowderBarrel.from_dict(barrel_data)

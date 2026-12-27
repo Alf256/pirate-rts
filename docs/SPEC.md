@@ -580,6 +580,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une exploitation donne une cargaison toutes les 4 minutes, quelle que soit la longueur de sa route : plus la route est longue, plus le chargement est court. Il dure au moins 10 secondes, donc une route de plus de 230 unités ralentit la récolte. « Bonnes routes » raccourcit le trajet.
 - Dans un champ ou une plantation, quatre ouvriers avancent ensemble le long des rangs, au milieu des plantes. Celles qu'ils passent sont coupées, puis repoussent : quand ils ont fait le tour du champ, elles sont de nouveau mûres. C'est un décor, qui dure 2 minutes et demie : il ne dit pas où en est la cargaison.
 - Stock plein : la charrette attend chargée devant le dépôt, et l'exploitation avec elle. Tout repart dès qu'une place se libère.
+- Les ouvriers d'une exploitation travaillent de l'aurore au crépuscule, même quand la charrette est en route, quand le stock est plein ou quand le gibier manque. C'est un décor : le menu dit ce qui retient la cargaison.
 - Sans chemin à pied jusqu'au dépôt, l'exploitation produit quand même, sans charrette sur la carte.
 - Les pirates exploitent la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
 - Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.
@@ -831,15 +832,6 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - Des rides en V montrent le sens de la marche, et la trace pâlit en vieillissant.
 - Un joueur ne reçoit que les morceaux à portée de vue de ses navires et de ses ports. Ils ne disent ni quel navire les a laissés, ni à qui il est, ni où il se trouve maintenant.
 - Une tempête efface les traces qu'elle recouvre.
-- Une baleine laisse une tout autre trace : pas de V, mais une file de ronds lisses et une tache d'écume à chaque souffle. Elle dure 45 secondes et suit les mêmes règles de vue et de tempête.
-
-| Race | Ronds | Souffles |
-| --- | --- | --- |
-| Baleine à bosse | serrés, tous les 5 unités | large tache, toutes les 8 secondes |
-| Baleine bleue | grands et espacés, tous les 14 unités | petite tache ronde, toutes les 16 secondes |
-| Cachalot | tous les 8 unités, interrompus quand il plonge | tache étirée, devant lui à gauche, toutes les 6 secondes |
-
-- Une marque de baleine n'apparaît qu'après 8 secondes, quand la baleine est déjà plus loin. Une baleine chassée n'en laisse plus : la trace ne dit jamais où elle est, ni qu'un baleinier caché la poursuit.
 
 ### Vent
 

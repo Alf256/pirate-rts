@@ -13,19 +13,21 @@ const BOTTOM: float = 17.6
 const CLIMBS_PER_BREACH: int = 3
 ## De loin, le souffle est dessiné plus grand.
 const FAR_BLOW: float = 1.8
+## Hauteur du corps en surface : seul le dos sort de l'eau.
+const AFLOAT: float = -0.4
 ## Instant du cycle, hauteur du corps et inclinaison en degrés.
 const SWIM: Array[Vector3] = [
-	Vector3(0.0, 0.3, 4.0), Vector3(3.2, -0.5, -2.0), Vector3(5.2, 0.4, 5.0),
-	Vector3(8.0, 0.3, 4.0), Vector3(9.6, -1.5, -26.0), Vector3(11.0, -2.0, -46.0),
+	Vector3(0.0, AFLOAT, 4.0), Vector3(3.2, AFLOAT - 0.25, -2.0), Vector3(5.2, AFLOAT + 0.1, 5.0),
+	Vector3(8.0, AFLOAT, 4.0), Vector3(9.6, -1.5, -26.0), Vector3(11.0, -2.0, -46.0),
 	Vector3(12.8, -7.0, -52.0), Vector3(15.0, -11.0, -20.0), Vector3(17.6, -11.0, 0.0),
 ]
 const CLIMB: Array[Vector3] = [
-	Vector3(20.0, -7.0, 20.0), Vector3(22.2, -1.6, 14.0), Vector3(24.0, 0.3, 4.0),
+	Vector3(20.0, -7.0, 20.0), Vector3(22.2, -1.6, 14.0), Vector3(24.0, AFLOAT, 4.0),
 ]
 const BREACH: Array[Vector3] = [
 	Vector3(18.8, -8.0, 52.0), Vector3(19.7, -0.5, 60.0), Vector3(20.5, 4.2, 44.0),
 	Vector3(21.2, 2.6, 14.0), Vector3(21.9, -1.8, -4.0), Vector3(22.8, -2.0, 2.0),
-	Vector3(24.0, 0.3, 4.0),
+	Vector3(24.0, AFLOAT, 4.0),
 ]
 ## Instant du cycle et courbure du corps : le dos s'arrondit, puis la queue se dresse.
 const BENDS: Array[Vector2] = [

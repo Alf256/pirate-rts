@@ -42,8 +42,6 @@ var pods: Array[WhalePod] = []
 var pods_due: PackedFloat32Array = []
 ## Traces laissées par les navires, de la plus ancienne à la plus récente.
 var wake_trails: Array[WakeTrail] = []
-## Marques laissées par les baleines, de la plus ancienne à la plus récente.
-var whale_trails: Array[WhaleTrail] = []
 ## Tire au sort ce que devient chaque boulet d'un navire.
 var dice := RandomNumberGenerator.new()
 ## Arbres abattus, par leur rang dans la forêt de la carte.
