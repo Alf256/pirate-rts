@@ -5,8 +5,11 @@ extends RefCounted
 const STEP: float = Relief.STEP
 ## Plus bas, le sol est caché par la mer.
 const HIDDEN_DEPTH: float = -0.8
-## Un carré du relief se découpe en autant de bandes là où un bâtiment aplanit le sol.
+## Un carré du relief se découpe en autant de bandes là où un bâtiment aplanit le sol, et au
+## bord de l'eau : le rivage est une courbe.
 const FINE: int = 3
+## Sol à découper au bord de l'eau : les vagues montent et descendent dans cette bande.
+const SHORE := Vector2(-0.5, 0.6)
 ## Écart des mesures qui donnent la pente du sol aplani.
 const SLOPE_STEP: float = 0.5
 
@@ -34,7 +37,7 @@ static func build(relief: Relief, cells: Rect2i, ground: LevelledGround) -> Arra
 			):
 				continue
 			var area := Rect2(origin + Vector2(column, row) * STEP, Vector2.ONE * STEP)
-			if ground.touches(area):
+			if ground.touches(area) or _is_shore(heights, size, Vector2i(column, row)):
 				_add_fine_cell(relief, ground, Vector2i(column, row), vertices, normals, indices)
 				continue
 			var first: int = (row - cells.position.y) * width + column - cells.position.x
@@ -72,15 +75,20 @@ static func height_at(relief: Relief, ground: LevelledGround, point: Vector2) ->
 	if not Rect2i(Vector2i.ZERO, size - Vector2i.ONE).has_point(cell):
 		return Relief.SEABED
 	var corner: Vector2 = origin + Vector2(cell) * STEP
-	if ground.touches(Rect2(corner, Vector2.ONE * STEP)):
+	var heights: PackedFloat32Array = relief.heights()
+	if ground.touches(Rect2(corner, Vector2.ONE * STEP)) or _is_shore(heights, size, cell):
 		var fine: float = STEP / FINE
-		var square: Vector2 = corner + ((point - corner) / fine).floor() * fine
+		var spot: Vector2i = Vector2i(((point - corner) / fine).floor()).clampi(0, FINE - 1)
+		var square: Vector2 = corner + Vector2(spot) * fine
+		var natural: PackedFloat32Array = _natural_heights(heights, size, cell)
 		var around: Array[float] = []
 		for index: int in 4:
 			var place: Vector2 = square + Vector2(index % 2, index / 2) * fine
-			around.append(ground.height_at(place, relief.height_at(place)))
+			around.append(
+				natural[(spot.y + index / 2) * (FINE + 1) + spot.x + index % 2]
+				+ _rise_at(relief, ground, place)
+			)
 		return triangle_height(around[0], around[1], around[2], around[3], (point - square) / fine)
-	var heights: PackedFloat32Array = relief.heights()
 	var first: int = cell.y * size.x + cell.x
 	return triangle_height(
 		heights[first], heights[first + 1], heights[first + size.x], heights[first + size.x + 1],
@@ -98,7 +106,60 @@ static func triangle_height(
 	return across + (below - across) * (1.0 - share.x) + (right - across) * (1.0 - share.y)
 
 
-## Un carré que touche un sol aplani, plus finement découpé. Ses bords suivent ceux des
+## Vrai si le bord de l'eau traverse ce carré, ou le frôle.
+static func _is_shore(heights: PackedFloat32Array, size: Vector2i, cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.y < 0 or cell.x >= size.x - 1 or cell.y >= size.y - 1:
+		return false
+	var corner: int = cell.y * size.x + cell.x
+	var first: float = heights[corner]
+	var second: float = heights[corner + 1]
+	var third: float = heights[corner + size.x]
+	var fourth: float = heights[corner + size.x + 1]
+	return (
+		(first < SHORE.y or second < SHORE.y or third < SHORE.y or fourth < SHORE.y)
+		and (first > SHORE.x or second > SHORE.x or third > SHORE.x or fourth > SHORE.x)
+	)
+
+
+## Hauteurs avant tout chantier d'un carré finement découpé, rangée par rangée. Au bord de l'eau
+## elles suivent une courbe ; le long d'un carré resté droit, elles sont droites aussi.
+static func _natural_heights(
+	heights: PackedFloat32Array, size: Vector2i, cell: Vector2i
+) -> PackedFloat32Array:
+	var points: PackedFloat32Array = []
+	var last: int = FINE
+	var is_curved: bool = _is_shore(heights, size, cell)
+	var is_left_straight: bool = not _is_shore(heights, size, cell + Vector2i.LEFT)
+	var is_right_straight: bool = not _is_shore(heights, size, cell + Vector2i.RIGHT)
+	var is_top_straight: bool = not _is_shore(heights, size, cell + Vector2i.UP)
+	var is_bottom_straight: bool = not _is_shore(heights, size, cell + Vector2i.DOWN)
+	var around: PackedFloat32Array = []
+	for row: int in range(cell.y - 1, cell.y + 3):
+		for column: int in range(cell.x - 1, cell.x + 3):
+			around.append(_height(heights, size, column, row))
+	for row: int in FINE + 1:
+		var down: float = float(row) / FINE
+		var lines: PackedFloat32Array = []
+		for column: int in 4:
+			lines.append(cubic_interpolate(
+				around[4 + column], around[8 + column], around[column], around[12 + column], down
+			))
+		for column: int in FINE + 1:
+			var share: float = float(column) / FINE
+			if (
+				is_curved and not (column == 0 and is_left_straight)
+				and not (column == last and is_right_straight)
+				and not (row == 0 and is_top_straight) and not (row == last and is_bottom_straight)
+			):
+				points.append(cubic_interpolate(lines[1], lines[2], lines[0], lines[3], share))
+			else:
+				points.append(lerpf(
+					lerpf(around[5], around[6], share), lerpf(around[9], around[10], share), down
+				))
+	return points
+
+
+## Un carré que touche un sol aplani ou la mer, plus finement découpé. Ses bords suivent ceux des
 ## carrés voisins restés entiers.
 static func _add_fine_cell(
 	relief: Relief, ground: LevelledGround, cell: Vector2i, vertices: PackedVector3Array,
@@ -110,22 +171,25 @@ static func _add_fine_cell(
 	var slopes: Array[Vector3] = []
 	for index: int in 4:
 		slopes.append(_normal_at(heights, size, cell.x + index % 2, cell.y + index / 2))
+	var natural: PackedFloat32Array = _natural_heights(heights, size, cell)
+	var is_levelled: bool = ground.touches(Rect2(corner, Vector2.ONE * STEP))
 	var first: int = vertices.size()
 	for row: int in FINE + 1:
 		for column: int in FINE + 1:
 			var share := Vector2(column, row) / FINE
 			var point: Vector2 = corner + share * STEP
-			var rise: float = _rise_at(relief, ground, point)
-			vertices.append(Vector3(point.x, relief.height_at(point) + rise, point.y))
+			var rise: float = _rise_at(relief, ground, point) if is_levelled else 0.0
+			vertices.append(Vector3(point.x, natural[row * (FINE + 1) + column] + rise, point.y))
 			var slope: Vector3 = slopes[0].lerp(slopes[1], share.x).lerp(
 				slopes[2].lerp(slopes[3], share.x), share.y
 			)
-			slope.x -= slope.y / SLOPE_STEP * (
-				_rise_at(relief, ground, point + Vector2(SLOPE_STEP, 0.0)) - rise
-			)
-			slope.z -= slope.y / SLOPE_STEP * (
-				_rise_at(relief, ground, point + Vector2(0.0, SLOPE_STEP)) - rise
-			)
+			if is_levelled:
+				slope.x -= slope.y / SLOPE_STEP * (
+					_rise_at(relief, ground, point + Vector2(SLOPE_STEP, 0.0)) - rise
+				)
+				slope.z -= slope.y / SLOPE_STEP * (
+					_rise_at(relief, ground, point + Vector2(0.0, SLOPE_STEP)) - rise
+				)
 			normals.append(slope.normalized())
 	for row: int in FINE:
 		for column: int in FINE:
