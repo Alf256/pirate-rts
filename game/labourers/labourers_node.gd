@@ -66,7 +66,7 @@ func _ready() -> void:
 
 
 func set_faction(faction: int) -> void:
-	var model: Node3D = FactionModels.create(FactionModels.LABOURERS[faction])
+	var model: Node3D = FactionModels.create(FactionModels.LABOURERS[FactionLook.of(faction)])
 	_figures.add_child(model)
 	_meshes = model.find_children("*", "MeshInstance3D", true, false)
 	for mesh: MeshInstance3D in _meshes:

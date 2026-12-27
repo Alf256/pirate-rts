@@ -9,6 +9,7 @@ const NAMES: Dictionary[int, String] = {
 	Faction.FRENCH: "Mousquetaires",
 	Faction.SPANISH: "Conquistadors",
 	Faction.PIRATE: "Boucaniers",
+	Faction.ISLANDER: "Guerriers",
 }
 
 ## Unités spéciales, par arme.

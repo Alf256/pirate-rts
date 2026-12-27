@@ -14,6 +14,8 @@ const NATURAL: Array[int] = [GOLD, SPICES, FURS, WOOD, FOOD, STONE]
 const EXPORTED: Array[int] = [GOLD, SPICES, FURS, RUM, WHALE_OIL, INDIGO]
 ## Plusieurs cargaisons tiennent dans une place de cale : voir `Balance.units_per_hold`.
 const BULK: Array[int] = [WOOD, FOOD, STONE]
+## Ce que les Indigènes tirent de leur île. Ils volent le reste et ne fabriquent rien.
+const ISLANDER_GOODS: Array[int] = [WOOD, FOOD, STONE, FURS]
 
 
 static func is_natural(goods: int) -> bool:
@@ -30,6 +32,8 @@ static func is_exportable(goods: int) -> bool:
 static func can_obtain(faction: int, goods: int) -> bool:
 	if goods == INDIGO:
 		return faction == Faction.FRENCH
+	if faction == Faction.ISLANDER:
+		return goods in ISLANDER_GOODS
 	return goods in ALL and (
 		Faction.is_merchant(faction) or not is_exportable(goods) or not is_natural(goods)
 	)

@@ -20,7 +20,10 @@ const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
+## Camp dont il prend l'allure : voir `FactionLook`.
 var _faction: int
+## Vrai pour El pueblo : ni bord à remplacer par une aile, ni détail de niveau.
+var _is_village: bool = false
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
 var _models: Array[Node3D] = []
@@ -92,8 +95,9 @@ func show_guns(guns: Array[PortGun]) -> void:
 
 
 func set_faction(faction: int) -> void:
-	_faction = faction
-	var model: Node3D = FactionModels.create(FactionModels.PORTS[faction])
+	_faction = FactionLook.of(faction)
+	_is_village = faction == Faction.ISLANDER
+	var model: Node3D = FactionModels.create(FactionModels.port_scene(faction))
 	_body.add_child(model)
 	TownLife.animate(model, faction, ModelScale.PORT)
 	LanternGlow.light(model, ModelScale.PORT)
@@ -127,7 +131,8 @@ func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = nu
 	PortCannon.mount(model, _faction)
 	if wing != null:
 		_wings[building] = wing
-		(_body.find_child(RIGHT_EDGE if wing.side > 0 else LEFT_EDGE, true, false) as Node3D).hide()
+		if not _is_village:
+			(_body.find_child(RIGHT_EDGE if wing.side > 0 else LEFT_EDGE, true, false) as Node3D).hide()
 	# Un bâtiment unique ou une taverne pris gardent leurs gens, comme leur allure.
 	var people: int = Building.style_of(building, _faction)
 	_lives.append(TownLife.animate(model, people, ModelScale.BUILDING))
@@ -273,6 +278,8 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
+	if _is_village and building == Building.NONE:
+		return
 	for reached: int in range(from + 1, to + 1):
 		var detail: Node3D = FactionModels.create(
 			FactionModels.upgrade_scene(building, reached, _faction)

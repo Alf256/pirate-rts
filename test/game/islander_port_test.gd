@@ -1,0 +1,96 @@
+extends GdUnitTestSuite
+## El pueblo à l'écran, seul, agrandi, puis pris par un autre camp.
+
+const PORT: Vector2 = Vector2.ZERO
+
+var _state: Match
+var _simulation: Simulation
+var _ports: PortDisplay
+
+
+func before_test() -> void:
+	var map := SeaMap.open_sea()
+	map.islands = [PackedVector2Array([
+		Vector2(-80, -80), Vector2(0, -80), Vector2(0, 80), Vector2(-80, 80),
+	])]
+	_simulation = Simulation.new(MatchConfig.create(
+		[Faction.ISLANDER, Faction.FRENCH], [Vector2(40, 0), Vector2(60, 0)], 1000, map,
+		[PORT, Vector2(-60, 0)]
+	))
+	_state = _simulation._state
+	_ports = auto_free(PortDisplay.new())
+	add_child(_ports)
+	_ports.setup(map, func(_point: Vector2) -> float: return 1.0)
+
+
+func test_the_village_is_painted_and_inked() -> void:
+	_show()
+	var parts: Array[Node] = _village().find_children("*", "MeshInstance3D", true, false).filter(
+		func(part: MeshInstance3D) -> bool:
+			return part.get_surface_override_material_count() == 2 and (
+				part.get_surface_override_material(0) == FactionModels.TOON["toon"]
+				and part.get_surface_override_material(1) == FactionModels.TOON["ink"]
+			)
+	)
+	assert_array(parts).is_not_empty()
+
+
+func test_a_village_grows_and_extends_without_a_pirate_tower() -> void:
+	var port: Port = _state.ports_of(1)[0]
+	port.level = Balance.MAX_LEVEL
+	port.add_building(
+		Building.WAREHOUSE, PortExtension.place_of(_state.map, PORT, Building.WAREHOUSE)
+	)
+	_show()
+	assert_array(_village().find_children("Level*", "", true, false)).is_empty()
+	assert_object(_village().building_model(Building.WAREHOUSE)).is_not_null()
+
+
+func test_a_village_and_a_fort_can_change_hands() -> void:
+	var village: Port = _state.ports_of(1)[0]
+	var fort: Port = _state.ports_of(2)[0]
+	fort.level = Balance.MAX_LEVEL
+	fort.add_building(Building.FORT, fort.position)
+	fort.add_building(Building.MISSION, Vector2(-60, 25))
+	_show()
+	village.owner_id = 2
+	fort.owner_id = 1
+	_show()
+	assert_object(_village()).is_not_null()
+	assert_object(_ports.node_for(fort.id).building_model(Building.FORT)).is_not_null()
+
+
+func test_every_borrowed_look_exists() -> void:
+	for faction: int in Lobby.FACTIONS:
+		for building: int in Building.NAMES:
+			if building == Building.HOUSE:
+				continue
+			assert_object(Portraits.building(building, faction)).is_not_null()
+		var ship: Node3D = auto_free(ShipModels.create(
+			ShipModels.look_of(ShipType.of_faction(faction), faction, ShipClass.SMALL), faction
+		))
+		assert_object(ship).is_not_null()
+
+
+func test_islanders_have_no_logbook() -> void:
+	var scene: MatchScene = auto_free(TestMatchScene.create())
+	var client: MatchClient = auto_free(MatchClient.new())
+	add_child(client)
+	scene.setup(client, _state.map)
+	add_child(scene)
+	var skills: SkillsScreen = scene.get_node("Interface/SkillsScreen")
+	skills.is_proposed = false
+	client.view_received.emit(_simulation.view_for(1))
+	assert_bool(skills.is_open()).is_false()
+	skills.toggle()
+	assert_bool(skills.is_open()).is_false()
+
+
+func _show() -> void:
+	_ports.show_view(_simulation.view_for(1))
+
+
+func _village() -> PortNode:
+	return _ports.node_for(_state.ports.values().filter(
+		func(port: Port) -> bool: return port.position == PORT
+	)[0].id)

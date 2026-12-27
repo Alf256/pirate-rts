@@ -11,6 +11,7 @@ const FRAMES: Dictionary[int, Texture2D] = {
 	Faction.FRENCH: preload("res://assets/hud/minimap/french.webp"),
 	Faction.SPANISH: preload("res://assets/hud/minimap/spanish.webp"),
 	Faction.PIRATE: preload("res://assets/hud/minimap/pirate.webp"),
+	Faction.ISLANDER: preload("res://assets/hud/minimap/islander.webp"),
 }
 ## Milieu, rayon évidé et rayon extérieur du cadre, en part de son côté
 ## (`tools/models/minimap_frames.py`).

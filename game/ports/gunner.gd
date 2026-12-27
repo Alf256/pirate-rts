@@ -36,7 +36,7 @@ static func create(faction: int, rank: int, size: float) -> Gunner:
 	gunner.scale = Vector3.ONE * ModelScale.SOLDIER / size
 	var is_french: bool = faction == Faction.FRENCH
 	var squad: Node3D = FactionModels.create(
-		FactionModels.SPECIALISTS[SoldiersWeapon.CANNON] if is_french else FactionModels.SOLDIERS[faction]
+		FactionModels.SPECIALISTS[SoldiersWeapon.CANNON] if is_french else FactionModels.SOLDIERS[FactionLook.of(faction)]
 	)
 	var men: Array[Node] = squad.find_children("*", "MeshInstance3D", true, false)
 	var ranks: Array[int] = SERVANTS if is_french else PRIVATES

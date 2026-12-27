@@ -8,7 +8,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | --- | --- | --- |
 | Partie | `Match` | Une session de jeu, du départ à la victoire |
 | Joueur | `Player` | Un participant ; contrôle une seule civilisation |
-| Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE` |
+| Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE`, `ISLANDER` (Indigènes) |
+| El pueblo | `FactionModels.PUEBLO`, `Building.VILLAGE` | Le port des Indigènes, et ce qu'il sait bâtir |
+| Allure d'emprunt | `FactionLook` | Camp dont un autre prend les modèles tant qu'il n'a pas les siens |
 | Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, gisements, emplacements et départs |
 | Île | `Island` | Terre que les navires contournent ; les côtes du continent en font partie |
 | Carte des côtes | `ShoreMap` | Distance à la côte lue par l'affichage de la mer ; sans effet sur les règles |

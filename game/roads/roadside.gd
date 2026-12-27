@@ -57,12 +57,13 @@ func dress(
 	_walls = walls
 	# La même route garde les mêmes détails.
 	_random.seed = hash(network.squares)
-	if faction == Faction.PIRATE:
+	var look: int = FactionLook.of(faction)
+	if look == Faction.PIRATE:
 		_lay_planks()
 	else:
-		_lay_kerbs(KERBS[faction])
-	_raise_lamps(LAMPS[faction])
-	_raise_bornes(BORNES[faction])
+		_lay_kerbs(KERBS[look])
+	_raise_lamps(LAMPS[look])
+	_raise_bornes(BORNES[look])
 	_sow()
 
 

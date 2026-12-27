@@ -32,7 +32,7 @@ var _edges: Dictionary[Vector2i, float] = {}
 
 
 func _init(roads: Array[PackedVector2Array], paver: int = Faction.FRENCH) -> void:
-	faction = paver
+	faction = FactionLook.of(paver)
 	for road: PackedVector2Array in roads:
 		squares.append(road[-1])
 		if doors.is_empty():

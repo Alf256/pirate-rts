@@ -144,7 +144,7 @@ func _rock() -> void:
 
 
 func _enlist(faction: int) -> void:
-	var model: Node = FactionModels.SAILORS[faction].instantiate()
+	var model: Node = FactionModels.SAILORS[FactionLook.of(faction)].instantiate()
 	for look: int in ShipCrew.LOOKS:
 		var drawing := MultiMesh.new()
 		drawing.transform_format = MultiMesh.TRANSFORM_3D

@@ -11,12 +11,13 @@ extends RefCounted
 const ADVICE: Dictionary[int, String] = {
 	Building.FORT: "Bâtissez un Fort dans ce port pour y recruter",
 	Building.TAVERN: "Bâtissez une taverne dans ce port pour y recruter",
+	Building.NONE: "Votre peuple ne recrute pas de soldats",
 }
 
 
-## Le bâtiment où ce joueur recrute.
+## Le bâtiment où ce joueur recrute, ou `Building.NONE`.
 static func kind_for(balance: Balance, player_id: int) -> int:
-	return Building.BARRACKS[balance.factions[player_id]]
+	return Building.BARRACKS.get(balance.factions[player_id], Building.NONE)
 
 
 ## Rang de la caserne de ce port, ou -1.
