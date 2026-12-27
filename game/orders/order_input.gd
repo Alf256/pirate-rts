@@ -1,19 +1,19 @@
 class_name OrderInput
 extends Node3D
-## Clic droit : les navires sélectionnés attaquent l'ennemi visé, demandent quoi
-## charger au port visé, fondent un port sur l'emplacement visé, débarquent
+## Clic droit : les navires sélectionnés attaquent l'ennemi visé, vont échanger
+## au port visé, fondent un port sur l'emplacement visé, débarquent
 ## leurs soldats à terre, ou se rendent à cet endroit. Un pirate ou un baleinier aborde
-## l'ennemi ; avec Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée et décharge son
-## huile au port. Des soldats choisis avec eux prennent les clics à terre.
+## l'ennemi ; avec Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée. Des soldats choisis avec eux prennent les clics à terre.
 
 signal order_given(order: Order)
-signal loading_requested(ship_ids: Array[int], port_id: int, screen_position: Vector2)
+signal exchange_requested(ship_ids: Array[int], port_id: int)
 
 ## Un clic à cette distance du milieu d'un navire le désigne.
 const PICK_RADIUS: float = 6.0
 ## Vu de loin, un navire reste facile à viser : part de la hauteur visible.
 const PICK_SCREEN_SHARE: float = 0.03
 const PORT_PICK_RADIUS: float = 10.0
+const EXCHANGE_CURSOR: Texture2D = preload("res://assets/hud/exchange.svg")
 const SHIP_MIDDLE: Vector3 = Vector3(0.0, 2.5 * ModelScale.SHIP, 0.0)
 
 var _selected_ids: Array[int] = []
@@ -23,6 +23,8 @@ var _whale_positions: Dictionary[int, Vector2] = {}
 var _view: PlayerView
 var _map: SeaMap
 var _soldiers: SoldiersSelection
+## Vrai quand le curseur montre les flèches de l'échange.
+var is_exchange_shown: bool = false
 
 @onready var _marker: MeshInstance3D = $Marker
 
@@ -30,6 +32,14 @@ var _soldiers: SoldiersSelection
 func setup(map: SeaMap, soldiers: SoldiersSelection = null) -> void:
 	_map = map
 	_soldiers = soldiers
+
+
+func _process(_delta: float) -> void:
+	_show_exchange_cursor(_is_over_exchange_port())
+
+
+func _exit_tree() -> void:
+	_show_exchange_cursor(false)
 
 
 func set_selected(ship_ids: Array[int]) -> void:
@@ -86,13 +96,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var point: Variant = MapSpace.under_pointer(camera, click.position)
 	if point == null:
 		return
-	var oil_port_id: int = _oil_port_at(point as Vector2)
-	if oil_port_id != 0:
-		order_given.emit(OilUnloadingSystem.unload_order(_selected_ids, oil_port_id))
-		return
-	var port_id: int = _loading_port_at(point as Vector2)
+	var port_id: int = _exchange_port_at(point as Vector2)
 	if port_id != 0:
-		loading_requested.emit(_selected_ids, port_id, click.position)
+		order_given.emit(ExchangeSystem.dock_order(_selected_ids, port_id))
+		exchange_requested.emit(_selected_ids, port_id)
 		return
 	var site_id: int = _founding_site_at(point as Vector2)
 	if site_id != 0:
@@ -103,6 +110,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		order_given.emit(SoldiersSystem.land_order(_selected_ids, beach as Vector2))
 	elif _soldiers == null or not _soldiers.aims_at_land(click.position):
 		order_given.emit(MovementSystem.move_order(_selected_ids, point as Vector2))
+
+
+func _show_exchange_cursor(is_shown: bool) -> void:
+	if is_shown == is_exchange_shown:
+		return
+	is_exchange_shown = is_shown
+	Input.set_custom_mouse_cursor(
+		EXCHANGE_CURSOR if is_shown else null, Input.CURSOR_ARROW,
+		EXCHANGE_CURSOR.get_size() / 2.0 if is_shown else Vector2.ZERO
+	)
+
+
+## Rien au-dessus de l'interface, qui prend les clics.
+func _is_over_exchange_port() -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null or _view == null or _selected_ids.is_empty() or (
+		get_viewport().gui_get_hovered_control() != null
+	):
+		return false
+	var point: Variant = MapSpace.under_pointer(camera, get_viewport().get_mouse_position())
+	return point != null and _exchange_port_at(point as Vector2) != 0
 
 
 ## Ceux qui peuvent aborder abordent, les autres attaquent. `is_sinking` : tous attaquent.
@@ -132,10 +160,6 @@ func _land_under_pointer(camera: Camera3D, pointer: Vector2) -> Variant:
 	return ground if ground != null and _map.height_at(ground as Vector2) > 0.0 else null
 
 
-func _is_pirate() -> bool:
-	return not Faction.is_merchant(_view.players[_view.player_id].faction)
-
-
 ## Emplacement sous le pointeur si la sélection porte un explorateur, ou 0.
 func _founding_site_at(point: Vector2) -> int:
 	var has_explorer: bool = _selected_ids.any(
@@ -149,36 +173,12 @@ func _founding_site_at(point: Vector2) -> int:
 	return 0
 
 
-## Port du joueur sous le pointeur où la sélection peut charger, ou 0.
-func _loading_port_at(point: Vector2) -> int:
-	var is_pirate: bool = _is_pirate()
-	if is_pirate and not LoadingMenu.takes_wood(_view, _selected_ids):
-		return 0
-	var can_load: bool = _selected_ids.any(
-		func(id: int) -> bool: return _view.ships.has(id) and (
-			_view.ships[id].has_room(_view.balance())
-		)
+## Port du joueur à ce point, si la sélection a une cale pour y échanger, ou 0.
+func _exchange_port_at(point: Vector2) -> int:
+	var has_a_hold: bool = _selected_ids.any(func(id: int) -> bool:
+		return _view.ships.has(id) and _view.balance().holds_of(_view.ships[id]) > 0
 	)
-	if not can_load:
-		return 0
-	for port: Port in _view.own_ports():
-		if port.position.distance_to(point) <= PORT_PICK_RADIUS and (
-			not is_pirate or Goods.WOOD in port.offered_goods()
-		):
-			return port.id
-	return 0
-
-
-## Port du joueur sous le pointeur où la sélection peut laisser sa pêche, ou 0. Un autre
-## navire marchand qui en porte l'emmène en Europe : il ne la rend pas au port.
-func _oil_port_at(point: Vector2) -> int:
-	var has_oil: bool = _selected_ids.any(func(id: int) -> bool:
-		var ship: Ship = _view.ships.get(id)
-		return ship != null and not OilUnloadingSystem.catch_aboard(ship).is_empty() and (
-			_is_pirate() or ship.ship_class == ShipClass.WHALER
-		)
-	)
-	if has_oil:
+	if has_a_hold:
 		for port: Port in _view.own_ports():
 			if port.position.distance_to(point) <= PORT_PICK_RADIUS:
 				return port.id

@@ -67,7 +67,7 @@ func test_points_rise_where_they_are_earned(
 		[FoundingSystem.FOUNDED, "+50"],
 		[TradingPostSystem.SHIPPED, "+50"],
 		[VoyageSystem.EXPORTED, "+50"],
-		[OilUnloadingSystem.SOLD, "+50"],
+		[ExchangeSystem.SOLD, "+50"],
 		[BoardingSystem.CAPTURED, "Abordé ! +50"],
 	]
 ) -> void:

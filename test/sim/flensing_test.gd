@@ -50,13 +50,13 @@ func test_an_older_whale_takes_longer() -> void:
 
 
 func test_what_does_not_fit_is_lost() -> void:
-	_whaler.hold = [Goods.GOLD]
+	_whaler.hold = [Goods.GOLD, Goods.GOLD, Goods.GOLD]
 	_catch(1)
 	_simulation.advance(12.5)
 	assert_array(_whaler.hold).is_equal(
-		[Goods.GOLD, Goods.WHALE_OIL, Goods.WHALE_OIL, Goods.FOOD]
+		[Goods.GOLD, Goods.GOLD, Goods.GOLD, Goods.WHALE_OIL]
 	)
-	assert_dict(_finished()).is_equal({"oil": 2, "food": 1, "lost": 1})
+	assert_dict(_finished()).is_equal({"oil": 1, "food": 0, "lost": 3})
 
 
 func test_the_whaler_stays_still_then_follows_its_last_order() -> void:
