@@ -1,68 +1,87 @@
 extends GdUnitTestSuite
-## Vérifie les pans de roche dressés contre les côtes à pic.
+## Vérifie la paroi des côtes à pic : continue, tournée vers la mer, et ouverte devant ce qu'on bâtit.
 
-const MAP_SEED: int = 1
-
-
-func test_rock_faces_stand_on_steep_shores_and_look_at_the_sea() -> void:
-	var island: Relief = _first_steep_island()
-	var count: int = 0
-	for tile: Rect2 in Forest.tiles(island):
-		var places: Dictionary[StringName, Array] = Cliffs.places(island, tile, _random())
-		for panel: StringName in Cliffs.PANELS:
-			for place: Transform3D in places.get(panel, []):
-				count += 1
-				var foot := Vector2(place.origin.x, place.origin.z)
-				var facing := Vector2(place.basis.x.x, place.basis.x.z).normalized()
-				assert_float(island.height_at(foot + facing * 4.0)).is_less(
-					island.height_at(foot - facing * 4.0)
-				)
-				# Le bas du pan est sous la mer.
-				assert_float(place.origin.y).is_less(0.0)
-	assert_int(count).is_greater(5)
+var _map: SeaMap = CaribbeanMap.create()
 
 
-func test_clearing_plants_never_cuts_a_cliff_but_a_road_does() -> void:
-	var forest: Forest = CaribbeanMap.create().forest()
-	Vegetation.load_models()
-	var count: int = 0
-	for grove: Forest.Grove in forest.groves:
-		if Cliffs.places(grove.relief, grove.area, _random()).is_empty():
-			continue
-		var vegetation: Vegetation = auto_free(Vegetation.new())
-		vegetation.grow(forest, grove)
-		var before: int = _panels_of(vegetation)
-		vegetation.clear(grove.area.get_center(), grove.area.size.length())
-		assert_int(_panels_of(vegetation)).is_equal(before)
-		# Mais une route ou un bâtiment s'y ouvre un passage.
-		vegetation.break_cliffs(grove.area.get_center(), grove.area.size.length())
-		assert_int(_panels_of(vegetation)).is_equal(0)
-		count += before
-		if count > 5:
+func test_the_shore_is_followed_with_the_land_on_the_same_side() -> void:
+	for relief: Relief in _map.reliefs():
+		for shore: PackedVector2Array in Cliffs.shores(relief):
+			for index: int in range(1, shore.size() - 1):
+				assert_float(shore[index].distance_to(shore[index - 1])).is_less(Cliffs.COLUMN * 1.6)
+			for run: Cliffs.Run in _cliffs_of(relief)._runs:
+				for column: int in run.feet.size():
+					var foot: Vector2 = run.feet[column]
+					var inland: Vector2 = run.inland[column] * 5.0
+					assert_float(relief.height_at(foot + inland)).is_greater(relief.height_at(foot - inland))
 			break
-	assert_int(count).is_greater(5)
 
 
-static func _panels_of(vegetation: Vegetation) -> int:
+## Du pied au rebord, d'une colonne à l'autre et d'un morceau à l'autre : aucun trou, aucune pointe.
+func test_the_rock_face_is_one_surface_from_the_sea_to_the_grass() -> void:
 	var count: int = 0
-	for plants: MultiMeshInstance3D in vegetation._tall_plants:
-		if vegetation._tall_plants[plants] in Cliffs.PANELS:
-			var shown: int = plants.multimesh.visible_instance_count
-			count += plants.multimesh.instance_count if shown < 0 else shown
-	return count
+	for relief: Relief in _map.reliefs():
+		var cliffs: Cliffs = _cliffs_of(relief)
+		for run: Cliffs.Run in cliffs._runs:
+			assert_float(run.rise[0]).is_less(0.35)
+			assert_float(run.rise[-1]).is_less(0.35)
+			var last: int = Cliffs.RISERS + Cliffs.CREST
+			for column: int in run.feet.size():
+				if run.rise[column] < 1.0:
+					continue
+				count += 1
+				# Le pied est sous la mer, et le bout du rebord sous l'herbe.
+				assert_float(cliffs._point_at(run, column, 0).y).is_less(-1.0)
+				var end: Vector3 = cliffs._point_at(run, column, last)
+				assert_float(end.y).is_less(relief.height_at(MapSpace.to_map(end)))
+				for row: int in last:
+					var gap: float = cliffs._point_at(run, column, row).distance_to(
+						cliffs._point_at(run, column, row + 1)
+					)
+					assert_float(gap).is_less(5.0)
+	assert_int(count).is_greater(300)
 
 
-## Première île de la carte dont une côte est à pic.
-static func _first_steep_island() -> Relief:
-	var map: SeaMap = CaribbeanMap.create()
-	for outline: PackedVector2Array in map.islands:
-		for point: Vector2 in outline:
-			if Landscape.cliff(point) > 0.9:
-				return Relief.new(outline, MAP_SEED, map.bounds)
-	return null
+func test_pieces_share_their_edges() -> void:
+	for relief: Relief in _map.reliefs():
+		var cliffs: Cliffs = _cliffs_of(relief)
+		for index: int in range(1, cliffs._pieces.size()):
+			if cliffs._spans[index].x != cliffs._spans[index - 1].x:
+				continue
+			assert_int(cliffs._spans[index].y - cliffs._spans[index - 1].y).is_equal(Cliffs.PIECE)
+			var before: PackedVector3Array = _normals_at(cliffs, index - 1, cliffs._spans[index].y)
+			assert_array(_normals_at(cliffs, index, cliffs._spans[index].y)).is_equal(before)
+			return
 
 
-static func _random() -> RandomNumberGenerator:
-	var random := RandomNumberGenerator.new()
-	random.seed = MAP_SEED
-	return random
+func test_a_road_or_a_building_opens_the_cliff() -> void:
+	for relief: Relief in _map.reliefs():
+		var cliffs: Cliffs = _cliffs_of(relief)
+		for run: Cliffs.Run in cliffs._runs:
+			var column: int = run.rise.find(1.0)
+			if column < 0:
+				continue
+			var place: Vector2 = run.feet[column]
+			cliffs.open(place, 3.0)
+			assert_float(run.rise[column]).is_equal(0.0)
+			for row: int in Cliffs.RISERS + Cliffs.CREST + 1:
+				var point: Vector3 = cliffs._point_at(run, column, row)
+				assert_float(point.y).is_less(relief.height_at(MapSpace.to_map(point)))
+			# Plus loin, elle reste dressée.
+			for other: int in run.feet.size():
+				if run.feet[other].distance_to(place) > 25.0 and run.rise[other] == 1.0:
+					return
+	fail("Aucune paroi ne reste dressée")
+
+
+func _cliffs_of(relief: Relief) -> Cliffs:
+	return auto_free(Cliffs.new(relief))
+
+
+## Lumière de cette colonne, dans ce morceau.
+static func _normals_at(cliffs: Cliffs, index: int, column: int) -> PackedVector3Array:
+	var arrays: Array = cliffs._pieces[index].mesh.surface_get_arrays(0)
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var rows: int = Cliffs.RISERS + Cliffs.CREST + 1
+	var first: int = (column - maxi(cliffs._spans[index].y - 1, 0)) * rows
+	return normals.slice(first, first + rows)

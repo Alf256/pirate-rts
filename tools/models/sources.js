@@ -10,9 +10,9 @@ export const SCANS = [
   'modular_fort_01', 'modular_wooden_pier', 'large_castle_door', 'large_iron_gate', 'cannon_01', 'treasure_chest',
   'wine_barrel_01', 'wooden_crate_01', 'wooden_crate_02', 'wooden_lantern_01', 'wooden_bucket_01', 'wicker_basket_01',
 ];
-/** Falaises, rochers et plantes, sous la même licence. */
+/** Rochers et plantes, sous la même licence. */
 export const WILDS = [
-  'coastal_cliff_02', 'coast_rocks_05', 'rock_moss_set_01', 'dead_tree_trunk_02', 'fern_02',
+  'coast_rocks_05', 'rock_moss_set_01', 'dead_tree_trunk_02', 'fern_02',
   'anthurium_botany_01', 'calathea_orbifolia_01', 'pachira_aquatica_01', 'island_tree_02',
 ];
 /** Boussole de l'écran d'accueil. */
