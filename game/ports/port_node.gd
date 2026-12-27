@@ -274,6 +274,7 @@ func _add_to_town(model: Node3D, place: Vector2, yaw: float, wing: PortWing) -> 
 	model.scale.z *= wing.side
 	model.global_position.y = _body.global_position.y
 	WingModel.follow(model, model.global_transform, wing)
+	WingFloor.lay(model, wing, _faction)
 
 
 ## Des caisses sur le quai : une par cargaison en stock.

@@ -49,6 +49,23 @@ func test_a_light_without_oil_loses_its_flames() -> void:
 	assert_bool(flames.visible).is_false()
 
 
+## La lampe est en haut : son éclat n'atteint pas la moitié basse de la tour.
+func test_only_the_top_of_a_lighthouse_is_lit() -> void:
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var building: int = (
+			Building.WRECKERS_LIGHT if faction == Faction.PIRATE else Building.LIGHTHOUSE
+		)
+		var node: PortNode = _node_of(faction)
+		node.add_building(building, Vector2(20, 5), 0.0)
+		for level: int in range(1, Balance.MAX_LEVEL + 1):
+			node.show_building_level(0, level)
+			var beacon: Beacon = node.find_children("*", "Beacon", true, false)[0]
+			var flames: Node3D = node.find_children("Flames", "", true, false)[0]
+			var top: float = flames.global_position.y
+			assert_float(beacon.global_position.y).is_greater(top)
+			assert_float(beacon.global_position.y - beacon.omni_range).is_greater(top * 0.5)
+
+
 func test_a_lighthouse_has_no_other_lamp_than_its_fire() -> void:
 	var node: PortNode = _node_of(Faction.FRENCH)
 	var lamps: int = node.find_children("*", "NightLamp", true, false).size()

@@ -1,11 +1,11 @@
 class_name WingModel
 extends RefCounted
-## Pose le modèle d'une aile du port le long du rivage : le sol de chaque tronçon se courbe avec
-## la côte (`quay_<tronçon>` au bord de l'eau, `court_<tronçon>` au deuxième rang), ses murs se
-## tournent avec elle (`body_<tronçon>`, et `dock_<tronçon>` seulement au bord de l'eau).
+## Pose le modèle d'une aile du port le long du rivage : le tablier de bois du quai se courbe avec
+## la côte (`quay_<tronçon>`), les murs se tournent avec elle (`body_<tronçon>`, et
+## `dock_<tronçon>` seulement au bord de l'eau). Le sol vient de `WingFloor`.
 
 const WALLS: Array[String] = ["body", "dock"]
-const GROUNDS: Array[String] = ["quay", "court"]
+const DECKS: Array[String] = ["quay"]
 ## Visages du quai ouvert, dans l'ordre de `PortWing.face`.
 const FACES: Array[String] = ["market", "fishing", "garden"]
 ## Le rivage est relevé à ce pas, puis partagé par tous les points voisins.
@@ -40,15 +40,15 @@ static func follow(model: Node3D, root: Transform3D, wing: PortWing) -> void:
 				Vector3.ONE * ModelScale.BUILDING
 			), frame.origin + height
 		)
-	for part: Node in _parts_of(model, GROUNDS):
+	for part: Node in _parts_of(model, DECKS):
 		var words: PackedStringArray = part.name.split("_")
 		var piece := StringName(words[1])
-		if (words[0] == GROUNDS[0]) != (piece in wing.quay):
+		if piece not in wing.quay:
 			part.free()
 			continue
-		for ground: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
-			ground.mesh = _bend(ground.mesh, root, wing, piece)
-			ground.global_transform = root
+		for deck: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+			deck.mesh = _bend(deck.mesh, root, wing, piece)
+			deck.global_transform = root
 
 
 static func _parts_of(model: Node3D, kinds: Array[String]) -> Array[Node]:
@@ -58,7 +58,7 @@ static func _parts_of(model: Node3D, kinds: Array[String]) -> Array[Node]:
 	return parts
 
 
-## Les points du sol, un par un, à leur distance du port le long du rivage.
+## Les points du tablier, un par un, à leur distance du port le long du rivage.
 static func _bend(mesh: Mesh, root: Transform3D, wing: PortWing, piece: StringName) -> ArrayMesh:
 	var bent := ArrayMesh.new()
 	var into: Transform3D = root.affine_inverse()
@@ -93,7 +93,7 @@ static func _bend(mesh: Mesh, root: Transform3D, wing: PortWing, piece: StringNa
 	return bent
 
 
-## Les mêmes triangles dans l'autre sens : un sol en miroir garde sa face vers le ciel.
+## Les mêmes triangles dans l'autre sens : un tablier en miroir garde sa face vers le ciel.
 static func _turned_over(indices: PackedInt32Array) -> PackedInt32Array:
 	for corner: int in range(0, indices.size(), 3):
 		var second: int = indices[corner + 1]
