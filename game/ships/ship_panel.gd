@@ -11,6 +11,7 @@ enum Tab { STATS, HOLD, ARMS }
 const CARD_SCENE: PackedScene = preload("res://game/ships/ship_card.tscn")
 const CARDS_PER_LINE: int = 5
 const REPAIR_ICON: Texture2D = preload("res://assets/hud/ship.png")
+const NET_ICON: Texture2D = preload("res://assets/hud/net.svg")
 const WHALEBOAT_ICON: Texture2D = preload("res://assets/hud/whaleboat.svg")
 const CUT_ICON: Texture2D = preload("res://assets/hud/whale_oil.svg")
 const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
@@ -68,6 +69,10 @@ func _ready() -> void:
 
 func show_tab(tab: Tab) -> void:
 	_tab = tab
+	_open_page(tab)
+
+
+func _open_page(tab: Tab) -> void:
 	for index: int in _tabs.size():
 		(_tabs[index] as Button).set_pressed_no_signal(index == tab)
 		(_pages[index] as Control).visible = index == tab
@@ -126,6 +131,9 @@ func _show_details(ship: Ship) -> void:
 	if ship.is_raft:
 		_hull.value = ship.rebuild_progress
 		_hull_text.text = "Reconstruction %d %%" % floori(ship.rebuild_progress * 100.0)
+	# Une barque de pêche n'a ni cale ni canon : une seule page suffit.
+	(%Tabs as Control).visible = not ship.is_fishing_boat()
+	_open_page(Tab.STATS if ship.is_fishing_boat() else _tab)
 	_show_stats(ship)
 	_show_hold(ship)
 	_show_arms(ship)
@@ -155,6 +163,9 @@ func _show_stats(ship: Ship) -> void:
 			_whaleboats_action(ship) if ship.flensing == null else _cut_action(ship)
 		)
 		lines.append_array(_describe_boats(ship))
+	elif ship.is_fishing_boat():
+		_whaleboats.show()
+		_whaleboats.show_action(_net_action(ship))
 	_state.text = "  ·  ".join(lines)
 	_state.visible = not lines.is_empty()
 
@@ -187,6 +198,8 @@ func _describe_state(ship: Ship) -> PackedStringArray:
 func _describe_traits(ship: Ship) -> String:
 	if ship.is_raft:
 		return "Intouchable, sans canons ni cale"
+	if ship.is_fishing_boat():
+		return _describe_colony(ship)
 	var traits: String = "Vitesse %d  ·  Cale %d" % [
 		roundi(_balance.ship_speed * _balance.factor_of(ship, &"speed")), _balance.holds_of(ship)
 	]
@@ -268,6 +281,40 @@ func _rebuild_action(ship: Ship) -> BarAction:
 	action.ask_price(_balance.flagship_rebuild_cost, _view, port)
 	if port == null:
 		action.refusal = "Amenez le radeau près d'un de vos ports"
+	return action
+
+
+func _describe_colony(ship: Ship) -> String:
+	var port: Port = FishingSystem.port_of(_view.ports, ship)
+	return "Sans canon ni cale" + ("" if port == null else "  ·  pêche pour %s" % port.port_name)
+
+
+## La chance est celle d'un lancer à cet instant.
+func _net_action(ship: Ship) -> BarAction:
+	var shoal: FishShoal = _view.shoals.get(ship.shoal_id)
+	var action := BarAction.create(
+		FishingSystem.CAST, "Filet", NET_ICON,
+		(
+			"Touche H. Lance le filet sur le banc que suit la barque, pour %d nourriture. La bonne"
+			+ " distance est entre %d et %d unités, entre les deux cercles : hors de là, la chance"
+			+ " est divisée par %d. Le banc plonge ensuite quelque temps."
+		) % [
+			_balance.net_food, roundi(_balance.net_good_min), roundi(_balance.net_good_max),
+			roundi(1.0 / _balance.net_bad_distance),
+		],
+		FishingSystem.cast_order([ship.id])
+	)
+	action.refusal = FishingSystem.cast_refusal(
+		_balance, ship, shoal, FishingSystem.port_of(_view.ports, ship)
+	)
+	if ship.net_progress > 0.0:
+		action.note = "à l'eau"
+	elif shoal == null:
+		action.note = "aucun banc"
+	elif action.refusal.is_empty():
+		action.note = "%d %%" % roundi(_balance.net_chance_from(ship, shoal) * 100.0)
+	else:
+		action.note = "attends"
 	return action
 
 
@@ -369,6 +416,8 @@ func _describe_level(ship: Ship) -> String:
 		kind = "Radeau" if ship.is_raft else "%s amiral%s" % [
 			kind, "e" if ship.type == ShipType.FRIGATE else ""
 		]
+	if ship.is_fishing_boat():
+		return kind
 	var thresholds: Array[int] = _balance.level_experience_of(ship)
 	if ship.level > thresholds.size():
 		return "%s  ·  Niveau %d (maximum)" % [kind, ship.level]
@@ -380,6 +429,8 @@ func _describe_level(ship: Ship) -> String:
 func _describe_modules(ship: Ship) -> String:
 	if ship.is_raft:
 		return "Ses modules l'attendent à son épave" if _view.wrecks.has(ship.owner_id) else "Sans modules"
+	if ship.is_fishing_boat():
+		return "Hors de la limite de flotte"
 	var parts: Array = ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module])
 	if _module_choice.visible:
 		parts.append("choisissez un module")

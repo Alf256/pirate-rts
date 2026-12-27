@@ -2,10 +2,12 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { animals } from './animals.js';
 import { artillery } from './artillery.js';
 import { buildings } from './buildings.js';
+import { camps } from './camps.js';
 import { cartDresses } from './cart_dress.js';
 import { cartLoads } from './cart_loads.js';
 import { compass } from './compass.js';
 import { farmhouses } from './farmhouses.js';
+import { boats } from './fishing_boat.js';
 import { farms } from './farms.js';
 import { forts } from './fort.js';
 import { towerLevels } from './tower_levels.js';
@@ -43,4 +45,4 @@ window.exportModel = async (name) => {
 };
 const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...artillery, ...buildings, ...cartDresses, ...cartLoads, ...farmhouses, ...farms, ...forts, ...kits, ...nature, ...ports, ...portUpgrades, ...ramparts, ...relics, ...ships, ...slips, ...towerLevels, ...trades, ...upgrades, ...wings, ...worksites };
+window.models = { ...animals, ...artillery, ...boats, ...buildings, ...camps, ...cartDresses, ...cartLoads, ...farmhouses, ...farms, ...forts, ...kits, ...nature, ...ports, ...portUpgrades, ...ramparts, ...relics, ...ships, ...slips, ...towerLevels, ...trades, ...upgrades, ...wings, ...worksites };

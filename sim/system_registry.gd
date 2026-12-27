@@ -33,6 +33,7 @@ static func create_all() -> Array[GameSystem]:
 		LoadingSystem.new(),
 		WhalingSystem.new(),
 		FlensingSystem.new(),
+		FishingSystem.new(),
 		ExchangeSystem.new(),
 		# Après l'huile déchargée : elle peut servir aussitôt.
 		LightSystem.new(),
@@ -44,7 +45,9 @@ static func create_all() -> Array[GameSystem]:
 		QuestSystem.new(),
 		StormSystem.new(),
 		WindSystem.new(),
+		AnchorSystem.new(),
 		MovementSystem.new(),
+		DriftSystem.new(),
 		LaunchSystem.new(),
 		# Après tous les déplacements : écarte les coques qui se touchent.
 		CollisionSystem.new(),

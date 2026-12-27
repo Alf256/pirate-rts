@@ -84,7 +84,8 @@ Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers 
 | `cart_loads.js` | Ce que porte une charrette, un modèle par ressource |
 | `cart_dress.js` | Peinture, ferrures, bâche et blason d'une charrette, un modèle par camp |
 | `sawmill.js` | La cour de la scierie, sa roue et ses lames qui bougent |
-| `farms.js` | Champs de maïs et plantations d'épices, sauvages et exploités, à la taille des fermiers |
+| `farms.js` | Champs de maïs et plantations d'épices, sauvages et exploités, en trois dispositions, à la taille des fermiers |
+| `camps.js` | Ce que les autres dispositions ajoutent au camp de trappeurs, à la carrière et à la mine |
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `wilds.js` | Rochers et plantes de Poly Haven, allégés, de près et de loin |
 | `compass.js` | Image de la boussole de l'accueil |

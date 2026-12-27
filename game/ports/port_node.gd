@@ -119,7 +119,8 @@ func building_places() -> PackedVector2Array:
 ## `place` : point de la carte. `wing` : l'aile du port que ce bâtiment devient, ou null.
 func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = null) -> void:
 	var model: Node3D = FactionModels.create(
-		FactionModels.building_scene(building, _faction)
+		FactionModels.sawmill_at(_faction, place) if building == Building.SAWMILL
+		else FactionModels.building_scene(building, _faction)
 	)
 	_add_to_town(model, place, yaw, wing)
 	PortCannon.mount(model, _faction)

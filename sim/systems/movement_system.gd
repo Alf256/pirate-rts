@@ -36,8 +36,8 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 
 func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
-		# Une baleine amarrée le retient : il partira ensuite.
-		if ship.has_destination and ship.flensing == null:
+		# Une baleine amarrée ou une ancre le retient : il partira ensuite.
+		if ship.has_destination and ship.flensing == null and ship.anchor <= 0.0:
 			_sail(state, ship, delta)
 
 

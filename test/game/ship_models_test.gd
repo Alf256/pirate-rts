@@ -34,7 +34,9 @@ func test_every_ship_wears_the_colors_of_its_faction() -> void:
 					hulls[part.material_override] = true
 				if part.name == &"cloth":
 					cloths[part.material_override] = true
-		assert_int(hulls.size()).is_equal(4)
+		# Une barque de pêche n'a pas de coque peinte : sa voile seule dit son camp.
+		if look not in ShipModels.FISHING_BOATS.values():
+			assert_int(hulls.size()).is_equal(4)
 		assert_int(cloths.size()).is_equal(4)
 
 
@@ -72,7 +74,7 @@ func test_each_ship_has_its_own_silhouette() -> void:
 
 ## Voiles, pavillons, marins, lanternes : rien ne manque à aucun navire.
 func test_every_ship_has_sails_lanterns_a_crew_and_a_hold() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var model: Node3D = auto_free(ShipModels.create(look, Faction.FRENCH))
 		assert_object(model.find_child("cloth", true, false)).is_not_null()
 		assert_int(ShipModels.places(model, "lantern").size()).is_greater_equal(4)
@@ -153,3 +155,18 @@ func _armed_width(type: int) -> float:
 		width = maxf(width, absf(guns._muzzle(mount).z) * 2.0)
 	guns.free()
 	return width
+
+
+func test_the_pirates_fish_in_a_canoe_of_their_own() -> void:
+	var looks: Dictionary[int, bool] = {}
+	for faction: int in FACTIONS:
+		var look: ShipModels.Look = ShipModels.look_of(
+			ShipType.of_faction(faction), faction, ShipClass.FISHING_BOAT
+		)
+		looks[look] = true
+		assert_object(Portraits.ship(
+			ShipType.of_faction(faction), faction, ShipClass.FISHING_BOAT
+		)).is_not_null()
+	assert_array(looks.keys()).contains_exactly_in_any_order([
+		ShipModels.Look.FISHING_BOAT, ShipModels.Look.PIRAGUA,
+	])

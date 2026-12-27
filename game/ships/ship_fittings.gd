@@ -10,6 +10,7 @@ const BELLY: float = 0.55
 const STRIPS: int = 6
 
 var _jib := MeshInstance3D.new()
+var _head: Vector3
 
 
 func _init() -> void:
@@ -20,6 +21,9 @@ func _init() -> void:
 static func create(model: Node3D, faction: int) -> ShipFittings:
 	var fittings := ShipFittings.new()
 	fittings._jib.mesh = _sail(ShipModels.places(model, "jib"))
+	for corner: Vector3 in ShipModels.places(model, "jib"):
+		if fittings._head == Vector3.ZERO or corner.y > fittings._head.y:
+			fittings._head = corner
 	var cloth := StandardMaterial3D.new()
 	cloth.albedo_color = MERCHANT_COLOR if Faction.is_merchant(faction) else PIRATE_COLOR
 	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -32,6 +36,12 @@ static func create(model: Node3D, faction: int) -> ShipFittings:
 
 func show_modules(modules: Array[int]) -> void:
 	_jib.visible = _jib.mesh != null and ShipModule.REINFORCED_SAILS in modules
+
+
+## Voiles repliées, de 0 à 1 : la sienne se range contre son point le plus haut.
+func furl(share: float) -> void:
+	var size: float = maxf(1.0 - share, 0.02)
+	_jib.transform = Transform3D(Basis.from_scale(Vector3.ONE * size), _head * (1.0 - size))
 
 
 static func _sail(corners: PackedVector3Array) -> ArrayMesh:

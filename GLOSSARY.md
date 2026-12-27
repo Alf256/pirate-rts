@@ -95,6 +95,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Service | `ShipCrew.Duty` | Ce qui occupe tout l'équipage : mer, repos, tempête ou combat |
 | Équipage reposé | `crew_rest` | Navire réparé dans un port qui a une taverne : il aborde plus vite jusqu'à sa prochaine prise |
 | Route | `Port.roads`, `RoadSystem`, `RoadGround` | Chemin de la porte du dépôt (entrepôt ou port) à celle d'un bâtiment ou d'une exploitation |
+| Disposition | `DepositLayouts`, `FactionModels.sawmill_at` | Façon dont une exploitation est rangée ; un décor, que la carte seule choisit, donc le même pour tous |
 | Porte | `Doorway` | Où s'arrête la route d'un bâtiment, d'un port ou d'une exploitation, et la direction par laquelle on en sort (`outward`) |
 | Ouverture | `FarmGate`, `SeaMap.gate_turn` | Passage dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs, tourné vers la ville ; la route s'arrête devant |
 | Cour | `FarmYard`, `SeaMap.farm_yard` | Place de la maison d'une exploitation, dans la même clôture que l'ouvrage ; gardée libre dès le début |
@@ -107,6 +108,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
 | Cabane de pêcheur | `Building.FISHING_HUT` | Exploitation du rivage, qui rapporte de la nourriture sans gisement ; bâtie au bord de l'eau (`Building.is_coastal`), elle regarde le large. `Building.HARVESTS` dit ce que rapporte un bâtiment qui est une exploitation |
+| Barque de pêche | `ShipClass.FISHING_BOAT`, `Port.boat_id` | Petit bateau d'une cabane de niveau 3, que son joueur mène aux bancs de poissons (`FishingSystem`) ; elle n'est pas de la flotte. Celle des Pirates est une pirogue (`PIRAGUA`) |
+| Banc de poissons | `FishShoal` | Poissons du rivage qu'une barque suit (`Ship.shoal_id`), en surface ou au fond ; `Shoal` est son dessin. À ne pas confondre avec un banc de baleines, `WhalePod` |
+| Filet | `net_place`, `net_progress` | Ce que la barque lance (`CAST`) sur le banc qu'elle suit ; sa chance dépend de la distance |
 | Maison | `Farmhouse`, `Building.HOUSE` | Celle d'une exploitation, bâtie avec elle ; son niveau est celui de l'exploitation (`Port.opened_levels`), de la cabane au manoir agricole. Ce n'est pas un bâtiment du port |
 | Bois gardé | `Sawmill.kept_wood` | Prix de la première scierie, que la plus ancienne colonie garde, et qu'aucune autre dépense ne peut prendre |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
@@ -116,7 +120,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Ouvriers | `WorksiteDisplay` | Personnages au marteau devant un chantier ; un décor, pas une unité du joueur |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
-| Faune | `Wildlife` | Troupeaux des gisements de gibier, dont le nombre suit la partie, mouettes, aras, baleines, dauphins et poissons, qui sont du décor |
+| Faune | `Wildlife` | Troupeaux des gisements de gibier, dont le nombre suit la partie, mouettes, aras, baleines et dauphins, qui sont du décor |
 | Volée d'aras | `Parrots` | Deux à six aras qui se posent ensemble dans les arbres et s'envolent quand on les dérange. Décor |
 | Ara apprivoisé | `Mascot` | Perroquet du navire amiral et de la taverne des pirates. Décor |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord |
@@ -153,12 +157,14 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Vent | `Wind` | Souffle commun à toute la carte, qui tourne régulièrement ; il accélère ou ralentit les navires |
+| Dérive | `DriftSystem` | Lent déplacement, avec le vent, d'un petit navire vide et sans canon à l'arrêt en mer |
 | Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
 | Force d'une tempête | `strength` | De 0 à 1 : elle fixe la taille et le ralentissement |
 | Vent de tempête | `StormWind`, `gale` | Ce qui plie voiles, palmiers et passants pendant une tempête ; un décor, qui ne ralentit rien |
 | Contour d'une tempête | `lobes`, `reach`, `outline` | Forme exacte de la zone, qui change avec le temps |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de tous les canons chargés d'un flanc, un boulet par canon |
+| Ancre | `AnchorSystem`, `anchor` | Retient près d'une côte un navire dont le joueur l'a jetée ; `anchor` va de 0, levée, à 1, au fond |
 | Attitude de tir | `FireStance`, `fire_stance` | Ce qui décide les canons d'un navire à tirer : à volonté `FREE`, sur ordre `ON_COMMAND`, jamais `HOLD` |
 | Sorte de canon | `GunType`, `GunStats` | Pierrier (`SWIVEL_GUN`), sacre (`SAKER`), pedrero (`PEDRERO`), culebrina (`CULEBRINA`), canon de 24 livres (`HEAVY_CANNON`) ou grande couleuvrine (`GREAT_CULVERIN`) : chacune à courte (`SHORT`) ou longue (`LONG`) portée |
 | Lot | `gun_batch`, `ammo_batch`, `forge_queue` | Canons ou boulets qu'un chantier naval fabrique ensemble (`GunsmithSystem`), puis garde au port, dans sa réserve (`armory`) |

@@ -21,6 +21,10 @@ Les licences ont été vérifiées sur les fiches des modèles individuels. Les 
 
 À la demande d'Alf (25/12/2026), `stone_built` et `stone_wild` ne gardent de la livraison que le sol, la grue, les outils et l'herbe. Leur roche est refaite par `tools/models/quarry.py`, qui part des fichiers de la [PR 158](https://github.com/Alf256/pirate-rts/pull/158) : une paroi taillée bloc par bloc et des rochers éboulés, à poser contre la montagne.
 
+## Secondes dispositions
+
+`stone_mirrored` et `gold_mirrored` sont `stone_built` et `gold_built` vus dans un miroir par `tools/models/mirror.py`, avec les mêmes images. `assets/models/stone_scaffold.tscn` et `gold_sluice.tscn` y posent les ouvrages de `tools/models/camps.js`, faits pour le projet.
+
 ## Matières du projet
 
 Les textures originales du projet proposées dans la [PR 149](https://github.com/Alf256/pirate-rts/pull/149) ont servi de base (terre labourée, roche, gravats, minerai, toile de jute, feuilles). Elles ont été combinées à de nouvelles matières et géométries pour constituer des atlas PBR compacts. Les feuillages de maïs, manioc, poivre et piment sont majoritairement de vraies surfaces en volume ; les quelques cartes complémentaires de feuillage utilisent un alpha MASK, sans transparence progressive.

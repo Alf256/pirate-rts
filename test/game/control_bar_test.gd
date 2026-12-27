@@ -99,6 +99,7 @@ func test_the_bar_keeps_its_size_near_a_yard() -> void:
 	port.add_building(Building.SHIPYARD, PORT_PLACE + Vector2(0, -12))
 	port.armory = {GunType.HEAVY_CANNON: 5, GunType.GREAT_CULVERIN: 5}
 	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
+	_state.ships[_ships[0]].anchor = 0.5
 	_show()
 	_bar.set_selected(_ships.slice(0, 1))
 	for tab: ShipPanel.Tab in ShipPanel.Tab.values():
@@ -122,6 +123,8 @@ func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
 	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
 	# Le bouton de tir s'ajoute à la ligne des munitions : le cas le plus large.
 	_state.ships[_ships[0]].fire_stance = FireStance.ON_COMMAND
+	# Et celui de l'ancre, avec son attente.
+	_state.ships[_ships[0]].anchor = 0.5
 	var units: Array[int] = []
 	for index: int in 2:
 		units.append(_state.add_soldiers(PLAYER_ID, PORT_PLACE + Vector2(0, 5 * index)).id)
