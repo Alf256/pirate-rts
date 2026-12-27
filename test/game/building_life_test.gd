@@ -44,6 +44,32 @@ func test_nobody_walks_through_a_wall_or_a_crate() -> void:
 		).is_empty()
 
 
+## Les poules vont au hasard : aucun point de leur terrain ne doit toucher un mur.
+func test_a_hen_can_go_anywhere_in_its_pen() -> void:
+	for home: Home in _homes():
+		var model: Node3D = _home_added(home.scenes[0], home)
+		var pen := PackedVector2Array()
+		var height: float = 0.0
+		for corner: Node3D in model.find_children("pen_hen_*", "Node3D", true, false):
+			pen.append(Vector2(corner.position.x, corner.position.z))
+			height = corner.position.y
+		if pen.is_empty():
+			continue
+		assert_int(Geometry2D.convex_hull(pen).size() - 1).override_failure_message(
+			"%s : terrain non convexe" % home.title
+		).is_equal(pen.size())
+		var solids: Array[TriangleMesh] = _solids_of(home)
+		var blocked: PackedVector2Array = []
+		for column: int in range(-80, 81):
+			for row: int in range(-80, 81):
+				var place := Vector2(column, row) * 0.05
+				if Geometry2D.is_point_in_polygon(place, pen):
+					var foot := Vector3(place.x, height, place.y)
+					if _is_crossed(_hen_at(foot, Vector3.RIGHT) + _hen_at(foot, Vector3.BACK), solids):
+						blocked.append(place)
+		assert_array(Array(blocked)).override_failure_message("%s : %s" % [home.title, blocked]).is_empty()
+
+
 func test_everyone_stands_on_the_ground() -> void:
 	DayLight.lamps = 1.0
 	for home: Home in _homes():
@@ -277,10 +303,7 @@ func _is_blocked(figure: MeshInstance3D, solids: Array[TriangleMesh]) -> bool:
 	var size: float = HEIGHT * figure.scale.x
 	var segments: Array[Array] = []
 	if figure.name.begins_with(TownLife.HEN):
-		var side: Vector3 = figure.basis.x.normalized() * HEN_GIRTH
-		for foot: Vector3 in [figure.position - side, figure.position + side]:
-			segments.append([foot + Vector3.UP * HEN_BACK.x, foot + Vector3.UP * HEN_BACK.y])
-		return _is_crossed(segments, solids)
+		return _is_crossed(_hen_at(figure.position, figure.basis.x.normalized()), solids)
 	for side: int in 8:
 		var foot: Vector3 = figure.position + Vector3.RIGHT.rotated(Vector3.UP, side * PI / 4.0) * GIRTH * size
 		segments.append([foot + Vector3.UP * ANKLE * size, foot + Vector3.UP * BROW * size])
@@ -288,6 +311,13 @@ func _is_blocked(figure: MeshInstance3D, solids: Array[TriangleMesh]) -> bool:
 		var middle: Vector3 = figure.position + Vector3.UP * BARREL_HEIGHT * size
 		segments.append([middle, middle + figure.basis.x.normalized() * BARREL_REACH * size])
 	return _is_crossed(segments, solids)
+
+
+func _hen_at(foot: Vector3, way: Vector3) -> Array[Array]:
+	var segments: Array[Array] = []
+	for side: Vector3 in [-way * HEN_GIRTH, way * HEN_GIRTH]:
+		segments.append([foot + side + Vector3.UP * HEN_BACK.x, foot + side + Vector3.UP * HEN_BACK.y])
+	return segments
 
 
 func _is_crossed(segments: Array[Array], solids: Array[TriangleMesh]) -> bool:
