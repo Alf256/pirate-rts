@@ -28,8 +28,9 @@ var building_levels: PackedInt32Array = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
 ## par ceux qui voient le port ; vide pour les autres.
 var building_damage: PackedFloat32Array = []
-## Vrai pendant qu'on y bâtit une scierie. Seul le propriétaire le sait.
-var is_awaiting_sawmill: bool = false
+## Première colonie d'un joueur sans scierie ni chantier de scierie : elle garde de quoi en
+## bâtir une. Seul le propriétaire le sait.
+var is_keeping_wood: bool = false
 ## Son Fort est agrandi par la compétence « Grand fort ». Visible de tous ; tenu à jour par
 ## `PlayerView`.
 var has_grand_fort: bool = false
@@ -42,9 +43,8 @@ var is_light_turned_off: bool = false
 var build_time_left: float = 0.0
 ## Durée fixée à la commande : un chantier naval fini entre-temps n'y change rien.
 var build_duration: float = 0.0
-## Ce que chaque port a payé pour ce navire, à rendre s'il est annulé. Reste chez
-## l'hôte.
-var build_payment: Dictionary[int, Dictionary] = {}
+## Ce que le port a payé pour ce navire, à rendre s'il est annulé. Reste chez l'hôte.
+var build_payment: Dictionary[int, int] = {}
 
 ## Canons finis, gardés ici, par sorte. Ceux à fabriquer, un lot par entrée, le premier en
 ## cours, et secondes avant la fin de ce lot. Seul le propriétaire les connaît.
@@ -53,10 +53,10 @@ var gun_queue: Array[int] = []
 var gun_time_left: float = 0.0
 
 ## Recrue déjà payée, dont les porteurs apportent l'équipement à la caserne : le type de
-## son ordre, ou "". Seul le propriétaire la connaît. Ce que chaque port a payé pour elle
+## son ordre, ou "". Seul le propriétaire la connaît. Ce que le port a payé pour elle
 ## reste chez l'hôte.
 var recruit_order: StringName = &""
-var recruit_payment: Dictionary[int, Dictionary] = {}
+var recruit_payment: Dictionary[int, int] = {}
 
 ## Routes de la porte du dépôt à celle de chaque bâtiment et de chaque exploitation.
 ## Visibles par tous, comme les bâtiments.
@@ -312,7 +312,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
-		data["is_awaiting_sawmill"] = is_awaiting_sawmill
+		data["is_keeping_wood"] = is_keeping_wood
 		data["is_light_turned_off"] = is_light_turned_off
 		data["stockpile"] = stockpile.duplicate()
 		data["build_time_left"] = build_time_left
@@ -349,7 +349,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.opened_levels.assign(data["opened_levels"] as Dictionary)
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
-	port.is_awaiting_sawmill = data.get("is_awaiting_sawmill", false)
+	port.is_keeping_wood = data.get("is_keeping_wood", false)
 	port.is_light_turned_off = data.get("is_light_turned_off", false)
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)
 	port.build_time_left = data.get("build_time_left", 0.0)

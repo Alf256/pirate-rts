@@ -68,9 +68,9 @@ func _play_raft(ship: Ship) -> void:
 	elif ModuleSystem.port_near(_balance, ship, ports) == null:
 		if not ship.has_destination:
 			_submit(MovementSystem.move_order([ship.id], _nearest_port(ship).position))
-	elif not ship.is_rebuild_paid and (
-		Cost.missing(ports, _balance.flagship_rebuild_cost).is_empty()
-	):
+	elif not ship.is_rebuild_paid and Cost.missing(
+		ModuleSystem.port_near(_balance, ship, ports), _balance.flagship_rebuild_cost
+	).is_empty():
 		_submit(FlagshipSystem.rebuild_order(ship.id))
 
 
@@ -96,14 +96,13 @@ func _arms_cost(view: PlayerView) -> Dictionary[int, int]:
 
 
 func _prepare_arms(view: PlayerView) -> void:
-	var ports: Array[Port] = view.own_ports()
-	if not Cost.refusal(_balance, ports, _arms_cost(view)).is_empty():
+	if not Cost.refusal(_balance, _arms_port(view), _arms_cost(view)).is_empty():
 		return
 	var yard: Port = _yard(view)
 	if yard != null:
 		_submit(GunsmithSystem.forge_order(yard.id, _short_gun(view)))
 	else:
-		_submit(BuildingSystem.build_order(ports[0].id, Building.SHIPYARD, Vector2.ZERO))
+		_submit(BuildingSystem.build_order(_arms_port(view).id, Building.SHIPYARD, Vector2.ZERO))
 
 
 ## Vrai si ce navire sans canon attend ou va chercher les siens.
@@ -119,6 +118,12 @@ func _arm(ship: Ship) -> bool:
 	if yard.guns_in_store(_short_gun(view)) == 0:
 		return true
 	return not _submit(GunsmithSystem.mount_order(ship.id, _short_gun(view), true))
+
+
+## La colonie qui arme les navires : celle du chantier naval, ou la première.
+func _arms_port(view: PlayerView) -> Port:
+	var yard: Port = _yard(view)
+	return view.own_ports()[0] if yard == null else yard
 
 
 func _yard(view: PlayerView) -> Port:
@@ -137,18 +142,19 @@ func _equip(ship: Ship) -> void:
 	var view: PlayerView = _view()
 	if is_reckless or view.has_fleet_room() or _port_to_upgrade(view) != null:
 		return
-	if ModuleSystem.port_near(_balance, ship, view.own_ports()) == null:
+	var port: Port = ModuleSystem.port_near(_balance, ship, view.own_ports())
+	if port == null:
 		return
 	var faction: int = view.players[_player_id].faction
 	if ship.ship_class == ShipClass.SMALL and ShipClassSystem.missing_experience(_balance, ship) == 0:
-		if Cost.missing(view.own_ports(), _balance.class_cost).is_empty():
+		if Cost.missing(port, _balance.class_cost).is_empty():
 			_submit(ShipClassSystem.choose_order(
 				ship.id, ShipClass.GALLEON if Faction.is_merchant(faction) else ShipClass.FRIGATE
 			))
 			return
 	for module: int in ShipModule.open_choices(ship, faction):
 		var cost: Dictionary[int, int] = Cost.for_faction(_balance.module_cost[module], faction)
-		if Cost.missing(view.own_ports(), cost).is_empty():
+		if Cost.missing(port, cost).is_empty():
 			_submit(ModuleSystem.install_order(ship.id, module))
 			return
 
@@ -159,6 +165,8 @@ func _play_merchant(ship: Ship) -> void:
 	if ship.has_destination or ship.loading_port_id != 0:
 		return
 	if not ship.has_cargo and _repair(ship):
+		return
+	if not is_reckless and _supply(ship):
 		return
 	if ship.has_cargo:
 		_submit(MovementSystem.move_order([ship.id], Vector2(_map.europe_edge_x(), ship.position.y)))
@@ -187,11 +195,44 @@ func _play_pirate(ship: Ship) -> void:
 		_submit(MovementSystem.move_order([ship.id], Vector2(PATROL_X, height)))
 
 
+## Porte de quoi bâtir une scierie à une colonie qui n'en a pas : rien d'autre ne lui donne
+## de bois. Vrai si le navire s'en occupe.
+func _supply(ship: Ship) -> bool:
+	var view: PlayerView = _view()
+	var needed: int = _balance.sawmill_cost[Goods.WOOD]
+	var dry: Port = null
+	var source: Port = null
+	for port: Port in view.own_ports():
+		if _has_sawmill(view, port):
+			if port.stock_of(Goods.WOOD) >= needed:
+				source = port
+		elif port.stock_of(Goods.WOOD) < needed and not port.is_keeping_wood:
+			dry = port
+	var is_loaded: bool = ship.hold.count(Goods.WOOD) >= needed
+	if dry == null or (not is_loaded and (ship.has_cargo or source == null)):
+		return false
+	for other: Ship in view.own_ships():
+		if other.id != ship.id and (other.exchange_port_id != 0 or Goods.WOOD in other.hold):
+			return false
+	var goal: Port = dry if is_loaded else source
+	if not ExchangeSystem.is_docked(_balance, ship, goal):
+		return _submit(ExchangeSystem.dock_order([ship.id], goal.id))
+	if is_loaded:
+		return _submit(ExchangeSystem.drop_order(ship.id, goal.id, Goods.WOOD, true))
+	return _submit(ExchangeSystem.take_order(ship.id, goal.id, Goods.WOOD, true))
+
+
+func _has_sawmill(view: PlayerView, port: Port) -> bool:
+	return port.has_building(Building.SAWMILL) or (
+		BuildingSystem.sites_for(view.worksites_of(port.id), Building.SAWMILL) > 0
+	)
+
+
 ## Vrai si le navire part se faire réparer. Sinon il est solide, ou rien ne paie.
 func _repair(ship: Ship) -> bool:
 	if ship.hull >= _balance.max_hull_of(ship) * REPAIR_BELOW:
 		return false
-	if not Cost.missing(_view().own_ports(), _balance.repair_cost).is_empty():
+	if not Cost.missing(_nearest_port(ship), _balance.repair_cost).is_empty():
 		return false
 	return _submit(RepairSystem.repair_order([ship.id]))
 
@@ -199,9 +240,9 @@ func _repair(ship: Ship) -> bool:
 ## Le premier navire commandé peut faire passer un port à améliorer avant le suivant.
 func _build(view: PlayerView) -> void:
 	for port: Port in view.own_ports():
-		if _port_to_upgrade(_view()) != null or not _missing().is_empty():
+		if _port_to_upgrade(_view()) != null:
 			return
-		if not port.is_building() and _view().has_fleet_room():
+		if _missing(port).is_empty() and not port.is_building() and _view().has_fleet_room():
 			_submit(ConstructionSystem.build_order(port.id))
 
 
@@ -219,7 +260,7 @@ func _port_to_upgrade(view: PlayerView) -> Port:
 
 func _upgrade(view: PlayerView) -> void:
 	var port: Port = _port_to_upgrade(view)
-	if port == null or not _missing().is_empty():
+	if port == null or not _missing(port).is_empty():
 		return
 	_submit(UpgradeSystem.port_order(port.id))
 
@@ -228,16 +269,18 @@ func _upgrade(view: PlayerView) -> void:
 ## ce qui s'exporte. Elles travaillent ensuite seules.
 func _open_deposits() -> void:
 	var view: PlayerView = _view()
-	if Sawmill.kept_wood(_balance, view.own_ports()) > 0:
-		_build_sawmill(view)
-		return
-	# Un seul nouveau chantier à la fois : le même bois ne paie pas deux fois.
-	if not Cost.missing(view.own_ports(), _balance.opening_cost).is_empty():
-		return
-	var lacking: Dictionary[int, int] = {}
-	if not is_reckless:
-		lacking = _missing()
 	for port: Port in view.own_ports():
+		if port.is_keeping_wood or (
+			not _has_sawmill(view, port) and Cost.missing(port, _balance.sawmill_cost).is_empty()
+		):
+			if _build_sawmill(view, port) or port.is_keeping_wood:
+				return
+	for port: Port in view.own_ports():
+		if not Cost.missing(port, _balance.opening_cost).is_empty():
+			continue
+		var lacking: Dictionary[int, int] = {}
+		if not is_reckless:
+			lacking = _missing(port)
 		var sites: Array[Worksite] = view.worksites_of(port.id)
 		var wild: Array[int] = port.harvestable.filter(
 			func(goods: int) -> bool: return OpeningSystem.is_needed(port, sites, goods)
@@ -252,30 +295,25 @@ func _open_deposits() -> void:
 
 
 ## La première scierie passe avant tout : son bois est gardé.
-func _build_sawmill(view: PlayerView) -> void:
-	for port: Port in view.own_ports():
-		var place: Variant = TestMaps.free_place(
-			_balance, _map, _simulation._state.felled, port.position,
-			port.taken_places(view.worksites_of(port.id)), Building.SAWMILL
-		)
-		if place != null:
-			_submit(BuildingSystem.build_order(port.id, Building.SAWMILL, place as Vector2))
-			return
+func _build_sawmill(view: PlayerView, port: Port) -> bool:
+	var place: Variant = TestMaps.free_place(
+		_balance, _map, _simulation._state.felled, port.position,
+		port.taken_places(view.worksites_of(port.id)), Building.SAWMILL
+	)
+	return place != null and _submit(BuildingSystem.build_order(port.id, Building.SAWMILL, place as Vector2))
 
 
-## Ce qui manque pour la prochaine dépense : des canons, un port à améliorer, sinon un navire.
-func _missing() -> Dictionary[int, int]:
+## Ce qui manque à cette colonie pour sa prochaine dépense : armer un navire, son amélioration,
+## sinon un navire.
+func _missing(port: Port) -> Dictionary[int, int]:
 	var view: PlayerView = _view()
 	var cost: Dictionary[int, int] = _balance.ship_cost
-	var port: Port = _port_to_upgrade(view)
-	if port != null:
+	if port == _port_to_upgrade(view):
 		cost = _balance.upgrade_cost(Building.NONE, port.level)
 	var arms: Dictionary[int, int] = _arms_cost(view)
-	if not arms.is_empty():
+	if not arms.is_empty() and port.id == _arms_port(view).id:
 		cost = arms
-	return Cost.missing(
-		view.own_ports(), Cost.for_faction(cost, view.players[_player_id].faction)
-	)
+	return Cost.missing(port, Cost.for_faction(cost, view.players[_player_id].faction))
 
 
 ## Vrai si le navire part fonder un port.

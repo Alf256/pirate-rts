@@ -110,7 +110,7 @@ static func upgrade(
 		action.note = "en travaux"
 		action.refusal = PortActions.UNDER_WAY
 		return action
-	action.ask_price(balance.upgrade_cost(building, level), view)
+	action.ask_price(balance.upgrade_cost(building, level), view, port)
 	return action
 
 
@@ -221,7 +221,7 @@ static func repair(view: PlayerView, port: Port, index: int) -> BarAction:
 		action.note = "en travaux"
 		action.refusal = PortActions.UNDER_WAY
 		return action
-	action.ask_price(balance.building_repair_price(lost), view)
+	action.ask_price(balance.building_repair_price(lost), view, port)
 	return action
 
 
@@ -241,7 +241,7 @@ static func forge(view: PlayerView, port: Port, gun: int) -> BarAction:
 		],
 		GunsmithSystem.forge_order(port.id, gun)
 	)
-	action.ask_price(balance.gun_cost[reach], view)
+	action.ask_price(balance.gun_cost[reach], view, port)
 	var refusal: String = GunsmithSystem.forge_refusal(
 		balance, port, gun, view.players[view.player_id].faction
 	)

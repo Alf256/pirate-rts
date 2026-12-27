@@ -212,7 +212,7 @@ func test_the_price_shows_the_gold_really_paid() -> void:
 	port.add_building(Building.MINT, port.position + Vector2(-20, 0))
 	port.add_building(Building.SAWMILL, port.position + Vector2(-20, 20))
 	var action := BarAction.new()
-	action.ask_price({Goods.WOOD: 3, Goods.STONE: 1}, PlayerView.capture(_state, 1))
+	action.ask_price({Goods.WOOD: 3, Goods.STONE: 1}, PlayerView.capture(_state, 1), port)
 	assert_str(action.refusal).is_empty()
 	assert_str(action.description()).contains("Prix : 1 bois, 2 or").contains("remplace 2 bois, 1 pierre")
 
