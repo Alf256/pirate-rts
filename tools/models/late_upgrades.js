@@ -28,54 +28,6 @@ function pillar(b, x, z, height, tile = 'paleStone', side = 0.46) {
   b.box('stone', [side + 0.16, 0.12, side + 0.16], x, GROUND + height, z);
 }
 
-/** La coque reçoit ses mâts. */
-export function shipyardSpars(b) {
-  const center = 0.35;
-  for (const [x, height] of [[-1.2, 4.4], [0.7, 5]]) {
-    b.at(x, GROUND + 0.6, center, 0, () => {
-      b.cylinder('planks', [0.07, 0.12, height, 8], 0, height / 2, 0);
-      for (const y of [height * 0.55, height * 0.82]) b.beam('darkPlanks', [0, y, -0.95], [0, y, 0.95], 0.08);
-      for (const side of [-1, 1]) b.line([0, height * 0.9, 0], [-0.4, 1.3, side * 0.9], 0.02);
-      pennant(b, 0, height - 0.1, 0, 'yellowCloth', 0.9);
-    });
-  }
-}
-
-/** Voile gonflée entre deux vergues, face à l'arrière. */
-function sail(b, x, bottom, top, half) {
-  const [steps, swell] = [4, 0.42];
-  for (let i = 0; i < steps; i++) {
-    const [low, high] = [i / steps, (i + 1) / steps];
-    const at = (share) => [x + Math.sin(share * Math.PI) * swell, bottom + (top - bottom) * share, half * (1.12 - share * 0.2)];
-    const [a, c] = [at(low), at(high)];
-    b.sheet('linen', [[a[0], a[1], a[2]], [a[0], a[1], -a[2]], [c[0], c[1], -c[2]], [c[0], c[1], c[2]]]);
-    b.sheet('linen', [[a[0], a[1], -a[2]], [a[0], a[1], a[2]], [c[0], c[1], c[2]], [c[0], c[1], -c[2]]]);
-  }
-}
-
-/** Le navire en cale reçoit ses voiles, et une forge se monte à côté. */
-export function shipyardSails(b) {
-  const base = GROUND + 0.6;
-  b.at(0, 0, 0.35, 0, () => {
-    for (const [x, height] of [[-1.2, 4.4], [0.7, 5]]) {
-      sail(b, x + 0.1, base + height * 0.24, base + height * 0.54, 0.95);
-      sail(b, x + 0.1, base + height * 0.57, base + height * 0.81, 0.85);
-    }
-    b.beam('planks', [1.4, base + 0.6, 0], [3.3, base + 1.5, 0], 0.11);
-    b.sheet('linen', [[0.95, base + 4, 0], [3.1, base + 1.5, 0], [1.6, base + 1.05, 0], [0.95, base + 4, 0]]);
-    b.sheet('linen', [[0.95, base + 4, 0], [1.6, base + 1.05, 0], [3.1, base + 1.5, 0], [0.95, base + 4, 0]]);
-    b.line([0.7, base + 4.6, 0], [3.3, base + 1.5, 0], 0.025);
-    b.add('gold', new THREE.SphereGeometry(0.13, 8, 6), 3.35, base + 1.52, 0);
-  });
-  b.at(0.9, GROUND, 3.2, 0, () => {
-    b.box('stone', [0.95, 0.75, 0.8], -0.55, 0.37, 0);
-    b.box('glow', [0.5, 0.06, 0.45], -0.55, 0.77, 0);
-    b.box('stone', [0.5, 2.3, 0.5], -0.95, 1.2, -0.3);
-    b.box('darkPlanks', [0.3, 0.5, 0.3], 0.55, 0.25, 0.1);
-    b.box('iron', [0.62, 0.2, 0.24], 0.55, 0.6, 0.1);
-  });
-}
-
 /** Bastion devant la tour : deux murets à créneaux, leurs canons, et le passage vers la porte. */
 function towerFourth() {
   const b = new Builder();
