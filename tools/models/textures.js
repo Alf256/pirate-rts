@@ -306,7 +306,7 @@ async function jollyRoger(context, s) {
 
 async function sail(context, s, faction, marked) {
   const isPirate = faction === 'pirate';
-  context.fillStyle = isPirate ? '#37342f' : '#efe2c2';
+  context.fillStyle = isPirate ? '#2d2f32' : '#efe2c2';
   context.fillRect(0, 0, s, s);
   // Sur le noir, le fil et les cordages se voient en clair.
   const thread = (dark, light) => (isPirate ? light : dark);
