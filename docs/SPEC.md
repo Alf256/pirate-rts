@@ -357,7 +357,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 ### Bâtiments
 
 - Un port construit un exemplaire de chaque bâtiment, sauf la scierie, en 1 min 30 de travail : voir « Chantiers ».
-- Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans autre bâtiment, là où une charrette peut aller.
+- Le joueur choisit la place : dans la zone du port, sur la terre ferme et à peu près plate, sans autre bâtiment, là où une charrette peut aller. Cette zone est un cercle de 85 unités de rayon, tourné vers les terres : elle va à 130 unités du port vers l'intérieur de l'île, à 70 environ le long de la côte. Pendant qu'il choisit, un cercle posé sur le relief montre cette limite.
 - Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
@@ -585,7 +585,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Les pirates exploitent la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
 - Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
-- **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut à moins de 40 unités de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
+- **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut dans la zone de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
 - Une scierie abat les arbres qui l'entourent, les plus proches d'abord, un à un pendant que sa charrette se remplit. 4 arbres font 1 bois, toutes les 2 minutes trajet compris. S'il reste moins de 4 arbres, elle attend qu'ils repoussent : son propriétaire l'apprend une fois, puis le lit dans le menu du port. Elle a une solidité, se répare et se prend comme un bâtiment.
 - **Maison** : chaque exploitation, scierie comprise, a la sienne, bâtie avec elle et sans rien payer de plus. C'est une petite cabane au niveau 1, puis une chaumière, une ferme, une grande ferme et un manoir agricole au niveau 5. Son niveau est celui de l'exploitation : il raccourcit la durée d'une cargaison de cette exploitation seulement. Seules la mission, pour l'or, et les compétences comptent pour toutes celles d'un port ou d'un joueur.
 - Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.

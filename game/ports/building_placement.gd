@@ -11,6 +11,7 @@ signal refused(reason: String)
 const FREE: Color = Color(0.5, 1.0, 0.5, 0.9)
 const BLOCKED: Color = Color(1.0, 0.4, 0.3, 0.9)
 const REACH_COLOR: Color = Color(1.0, 0.86, 0.45, 0.5)
+const LIMIT_COLOR: Color = Color(1.0, 0.9, 0.55, 0.85)
 const GHOST: float = 0.35
 const TURNING_BUTTONS: Dictionary[int, int] = {
 	MOUSE_BUTTON_WHEEL_UP: 1,
@@ -89,10 +90,10 @@ func start(building: int, port_id: int) -> void:
 		mesh.transparency = GHOST
 	PortCannon.mount(_ghost)
 	add_child(_ghost)
-	_reach.show_range(_view.balance().building_reach(building), REACH_COLOR)
+	var zone: Vector3 = BuildingGround.zone_of(_view.balance(), _map, _port().position, building)
+	_reach.show_on_ground(Vector2(zone.x, zone.y), zone.z, LIMIT_COLOR, _map.height_at)
 	_trees.visible = building == Building.SAWMILL
 	_gun_arcs.visible = building == Building.TOWER
-	_reach.position = MapSpace.to_scene(_port().position) + Vector3.UP * 0.4
 	show()
 	_follow(get_viewport().get_mouse_position())
 
