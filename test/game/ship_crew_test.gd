@@ -16,7 +16,7 @@ const GUNNERS: Dictionary[int, int] = {
 
 
 func test_every_ship_gives_its_crew_a_deck_and_every_kind_of_post() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var crew: ShipCrew = _crew_of(look)
 		var deck: ShipDeck = ShipDeck.of(crew.get_parent() as Node3D)
 		assert_int(deck.size()).is_greater(60)
@@ -32,7 +32,7 @@ func test_every_ship_gives_its_crew_a_deck_and_every_kind_of_post() -> void:
 
 
 func test_no_sailor_stays_idle_or_leaves_the_deck() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var crew: ShipCrew = _crew_of(look)
 		var deck: ShipDeck = ShipDeck.of(crew.get_parent() as Node3D)
 		var idle: Dictionary[ShipCrew.Sailor, float] = {}
@@ -72,7 +72,7 @@ func test_sailors_change_places_and_tasks() -> void:
 
 
 func test_the_gun_crews_stand_on_the_firing_side() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		for is_larboard: bool in [true, false]:
 			var crew: ShipCrew = _crew_of(look)
 			crew.show_duty(ShipCrew.Duty.FIGHT, is_larboard)
@@ -109,7 +109,7 @@ func test_a_broadside_sends_the_crew_to_the_guns_then_back_to_work() -> void:
 
 
 func test_lanterns_hang_on_both_sides() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var model: Node3D = _crew_of(look).get_parent()
 		var sides: Dictionary[bool, int] = {true: 0, false: 0}
 		for lantern: Node3D in model.find_children("lantern_*", "Node3D", true, false):
@@ -122,7 +122,7 @@ func test_lanterns_hang_on_both_sides() -> void:
 ## Une lanterne se voit si la coque ne la cache pas à la caméra.
 func test_a_lantern_shows_from_all_eight_directions() -> void:
 	var to_camera: Vector3 = Vector3(1.0, sqrt(2.0) * Relief.SIGHT_SLOPE, 1.0).normalized()
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var model: Node3D = _crew_of(look).get_parent()
 		var hull: TriangleMesh = _hull_of(model)
 		for direction: int in 8:

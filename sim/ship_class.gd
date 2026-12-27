@@ -1,10 +1,11 @@
 class_name ShipClass
 extends RefCounted
 ## Classe d'un navire. Un port ne construit que le petit navire ; assez expérimenté, il
-## devient, pour toujours, un des quatre gros. Le type du navire, lui, donne son temps d'abordage.
+## devient, pour toujours, un des quatre gros. Une cabane de pêcheur arme la barque de pêche. Le type
+## du navire, lui, donne son temps d'abordage.
 
 ## `NONE` : le navire amiral, qui garde les valeurs de son type.
-enum { NONE, SMALL, FRIGATE, GALLEON, SHIP_OF_THE_LINE, WHALER }
+enum { NONE, SMALL, FRIGATE, GALLEON, SHIP_OF_THE_LINE, WHALER, FISHING_BOAT }
 
 const CHOICES: Array[int] = [FRIGATE, GALLEON, SHIP_OF_THE_LINE, WHALER]
 const NAMES: Dictionary[int, String] = {
@@ -12,6 +13,7 @@ const NAMES: Dictionary[int, String] = {
 	GALLEON: "Galion",
 	SHIP_OF_THE_LINE: "Vaisseau de ligne",
 	WHALER: "Baleinier",
+	FISHING_BOAT: "Barque de pêche",
 }
 ## Petit navire de chaque type.
 const SMALL_NAMES: Dictionary[int, String] = {

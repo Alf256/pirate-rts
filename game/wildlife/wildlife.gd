@@ -1,19 +1,14 @@
 class_name Wildlife
 extends Node3D
-## Peuple la carte : troupeaux des gisements de gibier, mouettes et poissons des côtes,
-## aras des forêts, dauphins au large. De la partie, il ne lit que ce que le
+## Peuple la carte : troupeaux des gisements de gibier, mouettes des côtes,
+## aras des forêts, dauphins au large. `FishingDisplay` montre les poissons. De la partie, il ne lit que ce que le
 ## joueur voit : gibier restant, arbres abattus et soldats.
 
 const COASTS_PER_ISLAND: int = 2
 const DOLPHIN_PODS: int = 8
-const SHOALS: int = 18
 ## Le grand large commence à cette distance des côtes.
 const OPEN_SEA: float = 70.0
 const POD_SPACING: float = 160.0
-## Les poissons restent en vue des plages, sans les toucher.
-const SHOAL_NEAREST: float = 18.0
-const SHOAL_FARTHEST: float = 48.0
-const SHOAL_SPACING: float = 100.0
 const EDGE_MARGIN: float = 45.0
 const ATTEMPTS: int = 600
 ## Part des carrés de forêt où vit une volée d'aras. Chaque île et chaque port ont la leur.
@@ -33,8 +28,8 @@ var _parrots: Array[Parrots] = []
 
 
 ## `ground` donne la hauteur du sol en un point de la carte. `felled` est la liste vivante des
-## arbres abattus, celle de `MapDisplay`. `sight` dit si le joueur voit un point : dauphins et
-## poissons ne se montrent que là.
+## arbres abattus, celle de `MapDisplay`. `sight` dit si le joueur voit un point : les
+## dauphins ne se montrent que là.
 func show_wildlife(
 	map: SeaMap, ground: Callable, felled: Dictionary[int, bool], sight: Callable = Callable()
 ) -> void:
@@ -65,14 +60,6 @@ func show_wildlife(
 		_place(pod, place)
 		pod.scale = Vector3.ONE * ModelScale.DOLPHIN
 		pod.dive()
-	for place: Vector2 in _sea_places(
-		map, random, SHOALS, SHOAL_NEAREST, SHOAL_FARTHEST, SHOAL_SPACING
-	):
-		var shoal := Shoal.new()
-		shoal.show_only_in(sight)
-		_place(shoal, place)
-		shoal.scale = Vector3.ONE * ModelScale.FISH
-		shoal.swim(random.randf() * 60.0)
 	_settle_parrots(map, ground, felled)
 
 

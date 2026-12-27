@@ -34,7 +34,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if ships.is_empty():
 		return
 	if key.physical_keycode == WHALEBOATS_KEY:
-		order_given.emit(WhalingSystem.launch_order(ships))
+		var boats: Array[int] = ships.filter(
+			func(id: int) -> bool: return _view.ships[id].is_fishing_boat()
+		)
+		if not boats.is_empty():
+			order_given.emit(FishingSystem.cast_order(boats))
+		if boats.size() < ships.size():
+			order_given.emit(WhalingSystem.launch_order(ships))
 	elif key.physical_keycode == FIRE_KEY and ships.any(func(id: int) -> bool:
 		return _view.ships[id].fire_stance == FireStance.ON_COMMAND
 	):
