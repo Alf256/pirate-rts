@@ -37,6 +37,8 @@ func _refresh() -> void:
 	else:
 		targets.append("ennemi : aborder, ou couler avec Ctrl")
 		targets.append("votre port : échanger")
+	if ships.any(func(id: int) -> bool: return _view.ships[id].is_fishing_boat()):
+		targets.append("banc de poissons : le suivre, puis lancer le filet")
 	if ships.any(func(id: int) -> bool: return _view.ships[id].ship_class == ShipClass.WHALER):
 		targets.append("baleine : la traquer")
 	if ships.any(func(id: int) -> bool: return _view.ships[id].has_explorer):

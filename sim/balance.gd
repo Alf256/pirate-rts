@@ -720,7 +720,7 @@ var class_sizes: Dictionary[int, float] = {
 	ShipClass.GALLEON: 1.08,
 	ShipClass.SHIP_OF_THE_LINE: 1.25,
 	ShipClass.WHALER: 0.88,
-	ShipClass.FISHING_BOAT: 0.45,
+	ShipClass.FISHING_BOAT: 0.32,
 }
 ## Évitement : un navire prévoit sa route sur ce temps, regarde les navires à moins de cette
 ## distance, et garde cette marge entre deux coques.

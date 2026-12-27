@@ -6,6 +6,8 @@ const TIMES: Array[float] = [0.0, 3.0, 7.5, 12.0, 20.0, 41.0]
 var _map: SeaMap
 var _relief: MapDisplay
 var _wildlife: Wildlife
+## Les bancs suivent la partie : `FishingDisplay` les montre.
+var _shoal: Shoal
 
 
 func before() -> void:
@@ -14,9 +16,13 @@ func before() -> void:
 	add_child(_relief)
 	_relief.show_map(_map)
 	_wildlife = _create()
+	_shoal = Shoal.new()
+	add_child(_shoal)
+	_shoal.swim(0.0)
 
 
 func after() -> void:
+	_shoal.free()
 	_wildlife.free()
 	_relief.free()
 
@@ -75,23 +81,9 @@ func test_dolphins_stay_offshore_and_come_up_for_air() -> void:
 		assert_float(lowest).is_less(-1.0)
 
 
-func test_fish_leap_along_the_coasts_and_never_over_land() -> void:
-	var shoals: Array[Node] = _groups(Shoal)
-	assert_int(shoals.size()).is_greater(Wildlife.SHOALS / 2)
-	for shoal: Shoal in shoals:
-		var leaps: int = 0
-		for step: int in 120:
-			var at: float = step * 0.1
-			for index: int in Shoal.SIZE:
-				var place: Vector3 = shoal.transform * shoal.pose(index, at).origin
-				leaps += int(place.y > 0.0)
-				assert_bool(_map.is_land(Vector2(place.x, place.z))).is_false()
-		assert_int(leaps).is_greater(Shoal.SIZE)
-
-
 ## Chaque éclaboussure est à l'endroit où l'animal perce la surface.
 func test_water_splashes_where_an_animal_breaks_the_surface() -> void:
-	for group: AnimalGroup in [_groups(Pod)[0], _groups(Shoal)[0]]:
+	for group: AnimalGroup in [_groups(Pod)[0], _shoal]:
 		var seen: int = 0
 		for step: int in 300:
 			var at: float = step * 0.05
@@ -132,14 +124,14 @@ func test_animals_depend_only_on_the_map_and_the_time() -> void:
 
 
 func test_sea_animals_have_skin_and_land_animals_have_fur() -> void:
-	for animal: AnimalGroup in _groups(Pod) + _groups(Shoal):
+	for animal: AnimalGroup in _groups(Pod) + [_shoal]:
 		assert_float(_grain_of(animal)).is_equal(AnimalGroup.SKIN)
 	for herd: AnimalGroup in _groups(Herd):
 		assert_object((herd.material_override as ShaderMaterial).get_shader_parameter(&"detail_layer")).is_null()
 
 
 func test_dolphins_and_fish_only_show_where_the_player_sees() -> void:
-	for group: AnimalGroup in [_groups(Pod)[0], _groups(Shoal)[0]]:
+	for group: AnimalGroup in [_groups(Pod)[0], _shoal]:
 		var middle: Vector2 = MapSpace.to_map(group.position)
 		group.show_only_in(func(point: Vector2, _margin: float) -> bool: return point.x > middle.x)
 		for time: float in TIMES:

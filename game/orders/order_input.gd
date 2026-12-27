@@ -4,7 +4,7 @@ extends Node3D
 ## au port visé, fondent un port sur l'emplacement visé, débarquent
 ## leurs soldats à terre, ou se rendent à cet endroit. Un pirate ou un baleinier aborde
 ## l'ennemi ; avec Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée, les
-## autres navires la canonnent. Des soldats choisis avec eux prennent les clics à terre.
+## autres navires la canonnent. Une barque de pêche suit le banc de poissons visé. Des soldats choisis avec eux prennent les clics à terre.
 
 signal order_given(order: Order)
 ## Conseil à montrer au joueur avant qu'un navire n'arrive.
@@ -16,6 +16,8 @@ const PICK_RADIUS: float = 6.0
 ## Vu de loin, un navire reste facile à viser : part de la hauteur visible.
 const PICK_SCREEN_SHARE: float = 0.03
 const PORT_PICK_RADIUS: float = 10.0
+## Un banc s'étale : un clic au milieu des poissons suffit.
+const SHOAL_PICK_RADIUS: float = 16.0
 const EMPTY_FOUNDING: String = (
 	"Cale vide : la nouvelle colonie n'aura rien. Pour l'aider, chargez du bois dans un port avant de la fonder"
 )
@@ -102,6 +104,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var point: Variant = MapSpace.under_pointer(camera, click.position)
 	if point == null:
 		return
+	var boats: Array[int] = _selected_ids.filter(func(id: int) -> bool:
+		return _view.ships.has(id) and _view.ships[id].is_fishing_boat()
+	)
+	var shoal_id: int = 0 if boats.is_empty() else _shoal_at(point as Vector2)
+	if shoal_id != 0:
+		order_given.emit(FishingSystem.fish_order(boats, shoal_id))
+		return
 	var port_id: int = _exchange_port_at(point as Vector2)
 	if port_id != 0:
 		order_given.emit(ExchangeSystem.dock_order(_selected_ids, port_id))
@@ -122,6 +131,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		order_given.emit(SoldiersSystem.land_order(_selected_ids, beach as Vector2))
 	elif _soldiers == null or not _soldiers.aims_at_land(click.position):
 		order_given.emit(MovementSystem.move_order(_selected_ids, point as Vector2))
+
+
+## Banc de poissons à ce point, même au fond, ou 0.
+func _shoal_at(point: Vector2) -> int:
+	for shoal: FishShoal in _view.shoals.values():
+		if shoal.position.distance_to(point) <= SHOAL_PICK_RADIUS:
+			return shoal.id
+	return 0
 
 
 func _show_exchange_cursor(is_shown: bool) -> void:

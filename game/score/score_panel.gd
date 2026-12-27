@@ -108,6 +108,16 @@ func show_event(event: MatchEvent) -> void:
 				"Votre navire amiral est reconstruit : ses améliorations vous attendent à son épave"
 				if _view.wrecks.has(_view.player_id) else "Votre navire amiral est reconstruit"
 			)
+		FishingSystem.CAUGHT:
+			show_notice("Bonne pêche : +%d nourriture pour %s" % [
+				event.data["food"], event.data["port_name"]
+			])
+		FishingSystem.MISSED:
+			show_notice("Le filet remonte vide : attendez que les poissons reviennent en surface")
+		FishingSystem.LAUNCHED:
+			show_notice("Barque de pêche armée, %s : clic droit sur un banc de poissons pour l'y mener" % (
+				event.data["port_name"]
+			))
 		WhalingSystem.CAUGHT:
 			show_notice("%s pris%s : +%d points. Votre baleinier la dépèce pendant %d s" % [
 				WhaleBreed.NAMES[event.data["breed"]],

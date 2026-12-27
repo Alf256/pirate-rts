@@ -70,6 +70,7 @@ func show_view(view: PlayerView) -> void:
 				_nodes[ship.id].set_look(ship.type, faction, ship.ship_class)
 		_nodes[ship.id].show_flagship(ship, faction)
 		_nodes[ship.id].show_modules(ship.modules)
+		_nodes[ship.id].show_net(ship.net_progress > 0.0)
 		if ship.launching != null and not _launches.has(ship.id):
 			_launches[ship.id] = LaunchEffect.create(
 				ship.launching, ship.type, faction, ship.ship_class

@@ -46,6 +46,10 @@ func test_it_takes_no_place_in_the_fleet_and_carries_no_gun() -> void:
 	assert_str(_simulation.submit(
 		FRENCH_ID, BoardingSystem.board_order([_boat().id], _enemy().id)
 	)).contains("barque de pêche")
+	assert_array(ShipModule.open_choices(_boat(), Faction.FRENCH)).is_empty()
+	assert_str(_simulation.submit(
+		FRENCH_ID, ModuleSystem.install_order(_boat().id, ShipModule.LARGE_HOLD)
+	)).contains("ne peut pas recevoir")
 
 
 func test_it_moves_like_a_ship() -> void:

@@ -34,7 +34,9 @@ func test_every_ship_wears_the_colors_of_its_faction() -> void:
 					hulls[part.material_override] = true
 				if part.name == &"cloth":
 					cloths[part.material_override] = true
-		assert_int(hulls.size()).is_equal(4)
+		# Une barque de pêche n'a pas de coque peinte : sa voile seule dit son camp.
+		if look != ShipModels.Look.FISHING_BOAT:
+			assert_int(hulls.size()).is_equal(4)
 		assert_int(cloths.size()).is_equal(4)
 
 
@@ -69,7 +71,7 @@ func test_each_ship_has_its_own_silhouette() -> void:
 
 ## Voiles, pavillons, marins, lanternes : rien ne manque à aucun navire.
 func test_every_ship_has_sails_lanterns_a_crew_and_a_hold() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var model: Node3D = auto_free(ShipModels.create(look, Faction.FRENCH))
 		assert_object(model.find_child("cloth", true, false)).is_not_null()
 		assert_int(ShipModels.places(model, "lantern").size()).is_greater_equal(4)
