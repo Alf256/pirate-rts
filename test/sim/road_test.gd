@@ -243,16 +243,18 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 			))
 		for road: PackedVector2Array in port.roads:
 			var lowest: float = INF
-			# Part du rayon d'un mur où la route s'en approche le plus.
-			var closest: float = INF
+			# Un virage arrondi peut entamer un peu un mur, comme celui d'un bâtiment ordinaire.
+			var deepest: float = 0.0
 			for index: int in range(1, road.size()):
 				for step: int in 5:
 					var point: Vector2 = road[index - 1].lerp(road[index], step / 4.0)
 					lowest = minf(lowest, map.height_at(point))
 					for wall: Vector3 in walls:
-						closest = minf(closest, point.distance_to(Vector2(wall.x, wall.y)) / wall.z)
+						deepest = maxf(deepest, wall.z - point.distance_to(Vector2(wall.x, wall.y)))
 			assert_float(lowest).is_greater(0.0)
-			assert_float(closest).override_failure_message("port %s" % place).is_greater(0.8)
+			assert_float(deepest).override_failure_message(
+				"port %s : %.2f dans un mur" % [place, deepest]
+			).is_less(_balance.building_radius * Doorway.WALL * 0.2)
 			for index: int in range(1, road.size()):
 				var climb: float = absf(map.height_at(road[index]) - map.height_at(road[index - 1]))
 				assert_float(climb).is_less_equal(
