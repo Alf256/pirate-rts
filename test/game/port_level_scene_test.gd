@@ -69,3 +69,22 @@ func test_the_panel_tells_the_level_and_the_last_one() -> void:
 	port.level = 5
 	panel.show_view(view)
 	assert_str(level.text).contains("maximum")
+
+
+## Alf : un canon ne tire pas tout seul.
+func test_a_gunner_lowers_his_linstock_when_his_cannon_fires() -> void:
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var model: Node3D = auto_free(FactionModels.create(FactionModels.building_scene(Building.TOWER, faction)))
+		add_child(model)
+		PortCannon.mount(model, faction)
+		var cannons: Array[Node] = model.find_children("PortCannon", "", true, false)
+		assert_int(cannons.size()).is_equal(1)
+		var gunner: Gunner = (cannons[0] as PortCannon)._gunner
+		var arm: MeshInstance3D = gunner._parts[0]
+		gunner._process(5.0)
+		assert_float(arm.get_instance_shader_parameter(&"aim") as float).is_equal(0.0)
+		(cannons[0] as PortCannon).fire()
+		gunner._process(0.1)
+		assert_float(arm.get_instance_shader_parameter(&"strike") as float).is_equal(1.0)
+		gunner._process(2.0)
+		assert_float(arm.get_instance_shader_parameter(&"aim") as float).is_equal(0.0)

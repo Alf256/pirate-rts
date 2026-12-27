@@ -1,7 +1,7 @@
 class_name Gunner
 extends Node3D
-## Canonnier d'un port, à la culasse de son canon : un soldat de son camp, sans fusil, qui tient
-## un boutefeu. Il l'abaisse quand le coup part.
+## Canonnier d'un port, à la culasse de son canon. Chez les Français, un servant de l'unité de
+## canonniers ; ailleurs, un soldat du camp sans son arme. Il abaisse son boutefeu quand le coup part.
 
 ## Sa place à côté du canon, dans l'unité du modèle qui le porte.
 const PLACE := Vector3(-0.5, 0.0, 0.42)
@@ -11,8 +11,9 @@ const TOOL_LIMB: int = 7
 ## Positions dans `soldiers.gdshader` : mains vides, puis outil en main.
 const BARE: int = 4
 const HOLDING: int = 1
-## Le premier soldat d'une troupe est un simple soldat, comme le troisième et le cinquième.
+## Rang de simples soldats dans une troupe, et des servants dans `gunners.glb`.
 const PRIVATES: Array[int] = [0, 2, 4]
+const SERVANTS: Array[int] = [1, 2, 3]
 const RHYTHM_GAP: float = 1.7
 const STEPS_PER_SECOND: float = 1.8
 
@@ -33,9 +34,13 @@ static func create(faction: int, rank: int, size: float) -> Gunner:
 	var gunner := Gunner.new()
 	gunner.position = PLACE
 	gunner.scale = Vector3.ONE * ModelScale.SOLDIER / size
-	var squad: Node3D = FactionModels.create(FactionModels.SOLDIERS[faction])
-	var soldiers: Array[Node] = squad.find_children("*", "MeshInstance3D", true, false)
-	gunner._take(soldiers[PRIVATES[rank % PRIVATES.size()]] as MeshInstance3D, BARE, rank)
+	var is_french: bool = faction == Faction.FRENCH
+	var squad: Node3D = FactionModels.create(
+		FactionModels.SPECIALISTS[SoldiersWeapon.CANNON] if is_french else FactionModels.SOLDIERS[faction]
+	)
+	var men: Array[Node] = squad.find_children("*", "MeshInstance3D", true, false)
+	var ranks: Array[int] = SERVANTS if is_french else PRIVATES
+	gunner._take(men[ranks[rank % ranks.size()]] as MeshInstance3D, BARE, rank)
 	squad.free()
 	var crew: Node3D = FactionModels.create(FactionModels.SPECIALISTS[SoldiersWeapon.CANNON])
 	var chief: MeshInstance3D = crew.find_children("*", "MeshInstance3D", true, false)[CHIEF]
