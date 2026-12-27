@@ -113,6 +113,7 @@ Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers 
 | `courts.js` | Cour de chaque bâtiment, au ras du sol : `GROUND` est la hauteur de son seuil, `court` un sol aux bords irréguliers, sans bloc dessous |
 | `worksites.js` | Chantier de chaque bâtiment, en couches : fondations, charpente, murs, toit |
 | `extension_sites.js` | Chantier de chaque extension d'une exploitation, aux mêmes étapes |
+| `upgrade_works.js` | Échafaudages et matériaux d'une amélioration : maisons d'exploitation, moulins et port. Ceux des bâtiments viennent de leur chantier |
 | `slips.js` | Quille et membrures de chaque petit navire sur sa cale, relevées sur sa vraie coque |
 | `upgrades.js`, `late_upgrades.js` | Détails ajoutés aux bâtiments et au port aux niveaux 2 et 3, puis 4 et 5, les mêmes pour toutes les civilisations. Ceux du port, à la hauteur de son quai : `port_upgrades.js`. Pièces communes : `upgrade_parts.js` |
 | `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |

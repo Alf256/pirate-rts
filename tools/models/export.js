@@ -29,6 +29,7 @@ import { shipTextures, ships } from './ships.js';
 import { slips } from './slips.js';
 import { textures } from './textures.js';
 import { trades } from './trades.js';
+import { upgradeWorks } from './upgrade_works.js';
 import { upgrades } from './upgrades.js';
 import { worksites } from './worksites.js';
 
@@ -51,4 +52,4 @@ window.exportModel = async (name) => {
 };
 const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...artillery, ...boats, ...buildings, ...camps, ...cartDresses, ...cartLoads, ...derelicts, ...extensionSites, ...farmhouses, ...farmMills, ...farms, ...forts, ...indigoWorks, ...kits, ...nature, ...ports, ...portUpgrades, ...ramparts, ...relics, ...reserves, ...sawmillExtensions, ...ships, ...slips, ...towerLevels, ...trades, ...upgrades, ...wings, ...worksites };
+window.models = { ...animals, ...artillery, ...boats, ...buildings, ...camps, ...cartDresses, ...cartLoads, ...derelicts, ...extensionSites, ...farmhouses, ...farmMills, ...farms, ...forts, ...indigoWorks, ...kits, ...nature, ...ports, ...portUpgrades, ...ramparts, ...relics, ...reserves, ...sawmillExtensions, ...ships, ...slips, ...towerLevels, ...trades, ...upgrades, ...upgradeWorks, ...wings, ...worksites };

@@ -125,9 +125,16 @@ func test_an_improved_extension_keeps_its_model() -> void:
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
 	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 0.0)
-	var site: Worksite = _start(state, port, FarmExtension.WATER_SAW, SAWMILL_PLACE)
 	display.show_view(PlayerView.capture(state, 1))
-	assert_bool(display.node_for(port.id).has_worksite(site.id)).is_false()
+	var sawmill: Node3D = display.node_for(port.id).building_model(Building.SAWMILL)
+	var site: Worksite = _start(state, port, FarmExtension.WATER_SAW, SAWMILL_PLACE)
+	site.work_done = site.work_time * PROGRESS[-1]
+	display.show_view(PlayerView.capture(state, 1))
+	assert_object(display.node_for(port.id).building_model(Building.SAWMILL)).is_same(sawmill)
+	# Des échafaudages l'entourent, sans murs ni toit de chantier.
+	var works: Node3D = display.node_for(port.id).worksite_model(site.id)
+	assert_array(works.find_children("stage_3*", "Node3D", true, false)).is_empty()
+	assert_array(works.find_children("stage_4*", "Node3D", true, false)).is_empty()
 
 
 func _new_match(map: SeaMap) -> Match:

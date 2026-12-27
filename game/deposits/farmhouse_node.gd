@@ -14,6 +14,8 @@ var _reserve_level: int = 0
 var _model: Node3D
 ## Le chantier de sa réserve, tant qu'elle n'est pas bâtie, ou null.
 var _reserve_site: Node3D
+## Ce qui entoure la maison ou sa réserve pendant une amélioration, ou null.
+var _works: Node3D
 
 
 ## Sa réserve est au niveau 0 tant qu'elle n'est pas bâtie.
@@ -30,6 +32,7 @@ func show_house(faction: int, level: int, goods: int, reserve_level: int = 0) ->
 	add_child(model)
 	_model = model
 	_reserve_site = null
+	_works = null
 	model.add_child(FactionModels.create(FarmhouseModels.trade_scene(goods, level)))
 	if reserve_level > 0:
 		model.add_child(ReserveModels.create(faction, goods, reserve_level))
@@ -49,6 +52,27 @@ func show_reserve_site(goods: int, progress: float) -> void:
 		_reserve_site = ExtensionSites.create(FarmExtension.RESERVE, _faction, goods)
 		_model.add_child(_reserve_site)
 	ConstructionStage.show_layers(_reserve_site, ConstructionStage.of(progress))
+
+
+## L'amélioration de la maison, ou de sa réserve si `is_reserve`. `progress` : de 0 à 1, ou -1
+## sans travaux.
+func show_works(goods: int, is_reserve: bool, progress: float) -> void:
+	if progress < 0.0:
+		if _works != null:
+			_works.queue_free()
+			_works = null
+		return
+	if _works == null:
+		_works = (
+			UpgradeWorks.of_extension(FarmExtension.RESERVE, _faction, goods, _reserve_level)
+			if is_reserve else UpgradeWorks.of_house(_level)
+		)
+		_model.add_child(_works)
+	ConstructionStage.show_layers(_works, ConstructionStage.of(progress))
+
+
+func works() -> Node3D:
+	return _works
 
 
 func reserve_site() -> Node3D:
