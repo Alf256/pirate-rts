@@ -121,6 +121,10 @@ func show_event(event: MatchEvent) -> void:
 				)
 			elif event.data["target_owner_id"] == _view.player_id:
 				show_notice("Abordage repoussé : une baleinière ennemie a chaviré")
+		MagazineSystem.DRY:
+			show_notice("%s n'a plus de %s : il ne peut plus tirer" % [
+				event.data["ship_name"], "boulets" if event.data["has_powder"] else "poudre"
+			])
 		BoardingSystem.FAILED:
 			if event.data["owner_id"] == _view.player_id:
 				show_notice("Abordage repoussé (%d %% de chance) : votre équipage recommence dans %d s" % [

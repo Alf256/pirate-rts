@@ -81,7 +81,7 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	assert_str((panel.get_node("%Hold") as GoodsCounts).text_for(Goods.RUM)).is_equal("Rhum")
 	assert_str((panel.get_node("%HoldText") as Label).text).contains("Explorateur")
 	_select(_ships)
-	assert_bool((panel.get_node("%Details") as Control).visible).is_false()
+	assert_bool((panel.get_node("%Single") as Control).visible).is_false()
 	var names: Array = _shown_cards(panel).map(
 		func(card: ShipCard) -> String: return (card.get_node("%Name") as Label).text
 	)
@@ -93,18 +93,33 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	assert_int(_shown_cards(panel).size()).is_equal(2)
 
 
+## Près d'un chantier naval : une ligne pour les canons, une pour les munitions.
+func test_the_yard_only_adds_two_lines_to_the_bar() -> void:
+	var port: Port = _state.ports[_port_id]
+	port.add_building(Building.SHIPYARD, PORT_PLACE + Vector2(0, -12))
+	port.armory = {GunType.HEAVY_CANNON: 5, GunType.GREAT_CULVERIN: 5}
+	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
+	_show()
+	_bar.set_selected(_ships.slice(0, 1))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool((_bar.get_node("%ShipPanel").get_node("%GunRack") as Control).visible).is_true()
+	assert_float(_panel().size.x).is_less_equal(560.0)
+	assert_float(_panel().size.y).is_less_equal(174.0)
+
+
 func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
 	var port: Port = _state.ports[_port_id]
 	port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.CLOTH: 9}
 	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
-	# Le bouton de tir s'ajoute à la ligne : le cas le plus large.
+	# Le bouton de tir s'ajoute à la ligne des munitions : le cas le plus large.
 	_state.ships[_ships[0]].fire_stance = FireStance.ON_COMMAND
 	var units: Array[int] = []
 	for index: int in 2:
 		units.append(_state.add_soldiers(PLAYER_ID, PORT_PLACE + Vector2(0, 5 * index)).id)
 	_show()
 	for choice: Array in [
-		[1, 0, Vector2(560, 126)], [3, 0, Vector2(470, 76)],
+		[1, 0, Vector2(560, 126)], [3, 0, Vector2(560, 76)],
 		[0, 1, Vector2(450, 80)], [0, 2, Vector2(450, 80)], [3, 2, Vector2(890, 80)],
 	]:
 		_bar.set_selected(_ships.slice(0, choice[0]))

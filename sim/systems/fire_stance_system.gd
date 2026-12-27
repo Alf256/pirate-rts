@@ -29,6 +29,9 @@ func rejection_for(state: Match, _player_id: int, order: Order) -> String:
 	var ships: Array[Ship] = _commanded(state, order)
 	if ships.is_empty():
 		return "Aucun navire n'attend votre commandement"
+	var refusal: String = AttackSystem.unarmed_refusal(ships)
+	if not refusal.is_empty():
+		return refusal
 	if ships.any(func(ship: Ship) -> bool: return BroadsideSystem.can_fire(state, ship)):
 		return ""
 	if ships.any(func(ship: Ship) -> bool: return BroadsideSystem.has_target(state, ship)):

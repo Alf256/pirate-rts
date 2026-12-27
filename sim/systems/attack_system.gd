@@ -28,6 +28,9 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Cible introuvable"
 	if state.ships[order.target_id].owner_id == player_id:
 		return "Ce navire est à vous"
+	var refusal: String = unarmed_refusal(_ships(state, order))
+	if not refusal.is_empty():
+		return refusal
 	return RescueSystem.combat_rejection(state, order)
 
 
@@ -40,13 +43,32 @@ func _whale_rejection(state: Match, player_id: int, order: Order) -> String:
 		return state.ships[id].ship_class == ShipClass.WHALER
 	):
 		return "Un baleinier chasse la baleine au harpon"
-	return RescueSystem.gunner_rejection(state, order)
+	var refusal: String = unarmed_refusal(_ships(state, order))
+	return RescueSystem.gunner_rejection(state, order) if refusal.is_empty() else refusal
+
+
+static func _ships(state: Match, order: Order) -> Array[Ship]:
+	var ships: Array[Ship] = []
+	for ship_id: int in order.ship_ids:
+		ships.append(state.ships[ship_id])
+	return ships
+
+
+## Raison pour laquelle aucun de ces navires n'a de quoi tirer, ou vide.
+static func unarmed_refusal(ships: Array[Ship]) -> String:
+	if ships.any(func(ship: Ship) -> bool: return ship.is_armed()):
+		return ""
+	if ships.size() > 1:
+		return "Aucun de ces navires n'a de quoi tirer"
+	if ships[0].gun_count() == 0:
+		return "Sans canon, impossible d'attaquer"
+	return "Plus de boulets à bord" if ships[0].shot_count() == 0 else "Plus de poudre à bord"
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
-		if ship.is_out_of_combat() or (
+		if ship.is_out_of_combat() or not ship.is_armed() or (
 			order.target_id < 0 and ship.ship_class == ShipClass.WHALER
 		):
 			continue

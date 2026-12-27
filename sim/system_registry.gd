@@ -21,6 +21,8 @@ static func create_all() -> Array[GameSystem]:
 		ExploitationSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
+		GunsmithSystem.new(),
+		MagazineSystem.new(),
 		AbilitySystem.new(),
 		ModuleSystem.new(),
 		ShipClassSystem.new(),

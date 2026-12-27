@@ -18,38 +18,51 @@ const MISS_MIN: float = 7.0
 const MISS_MAX: float = 11.0
 
 
+## Un boulet qui a touché : ses dégâts, et ce qu'il trouble l'équipage d'un navire.
+class Hit:
+	extends RefCounted
+	var damage: float
+	var shock: float
+
+
 func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
 		ship.larboard_reload = maxf(ship.larboard_reload - delta, 0.0)
 		ship.starboard_reload = maxf(ship.starboard_reload - delta, 0.0)
+		ship.shaken = maxf(ship.shaken - delta * state.balance.crew_recovery, 0.0)
 		var stance: int = FireStance.of(state, ship)
 		var may_fire: bool = stance == FireStance.FREE or (
 			stance == FireStance.ON_COMMAND and ship.is_fire_ordered
 		)
 		# Un ordre sans cible ne part pas plus tard.
 		ship.is_fire_ordered = false
-		if not may_fire:
+		if ship.is_armed():
+			ship.is_dry_told = false
+		# Sans rien pour tirer, il ne cherche une cible que pour prévenir une fois.
+		if not may_fire or ship.guns.is_empty() or ship.is_dry_told:
 			continue
 		for to_larboard: bool in [true, false]:
 			var target: Ship = _ready_target(state, ship, to_larboard)
-			if target != null:
+			var whale: Whale = _ready_whale(state, ship, to_larboard) if target == null else null
+			if not ship.is_armed():
+				if target != null or whale != null:
+					MagazineSystem.warn(state, ship)
+			elif target != null:
 				_fire(state, ship, target, to_larboard)
-				continue
-			var whale: Whale = _ready_whale(state, ship, to_larboard)
-			if whale != null:
+			elif whale != null:
 				_fire_on_whale(state, ship, whale, to_larboard)
 
 
 ## Vrai si un ordre de tir ferait partir au moins un flanc.
 static func can_fire(state: Match, ship: Ship) -> bool:
-	return [true, false].any(func(side: bool) -> bool:
+	return ship.is_armed() and [true, false].any(func(side: bool) -> bool:
 		return _ready_target(state, ship, side) != null or _ready_whale(state, ship, side) != null
 	)
 
 
 ## Vrai si une cible est à portée d'un flanc, chargé ou non.
 static func has_target(state: Match, ship: Ship) -> bool:
-	return not ship.is_out_of_combat() and [true, false].any(func(side: bool) -> bool:
+	return ship.is_armed() and not ship.is_out_of_combat() and [true, false].any(func(side: bool) -> bool:
 		return _target(state, ship, side) != null or _whale_target(state, ship, side) != null
 	)
 
@@ -102,7 +115,6 @@ static func _bears_on_whale(
 	return (
 		ship.position.distance_to(whale.position) <= state.balance.gun_reach_of(ship)
 		and ship.is_larboard_of(whale.position) == to_larboard
-		and is_in_arc(state.balance, ship, whale.position)
 		and FogOfWar.sees_whale_well(state, ship.owner_id, whale)
 	)
 
@@ -142,7 +154,6 @@ static func _bears_on(state: Match, ship: Ship, other: Ship, to_larboard: bool) 
 		other.owner_id != ship.owner_id
 		and ship.position.distance_to(other.position) <= state.balance.gun_reach_of(ship)
 		and ship.is_larboard_of(other.position) == to_larboard
-		and is_in_arc(state.balance, ship, other.position)
 		and can_be_hit(state, ship.owner_id, other)
 		and FogOfWar.sees_ship(state, ship.owner_id, other)
 	)
@@ -152,8 +163,9 @@ func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
 	_discharge(state, ship, to_larboard)
 	ConvoySystem.provoke(state, target, ship.owner_id)
 	var landed: Dictionary = _landing(target.id, target.position)
-	for damage: float in _roll(state, ship, landed, 1.0):
-		target.take_shot(state.balance, damage, ship.id)
+	for hit: Hit in _roll(state, ship, landed, 1.0):
+		target.take_shot(state.balance, hit.damage, ship.id)
+		target.shaken = minf(target.shaken + hit.shock, state.balance.max_shaken)
 	_land(
 		state, ship, landed, FogOfWar.witnesses(state, [target.position], [target.owner_id])
 	)
@@ -165,8 +177,8 @@ func _fire_on_whale(state: Match, ship: Ship, whale: Whale, to_larboard: bool) -
 	_discharge(state, ship, to_larboard)
 	var landed: Dictionary = _landing(whale.id, whale.position)
 	var damage: float = 0.0
-	for ball: float in _roll(state, ship, landed, state.balance.whale_hit_share):
-		damage += ball
+	for hit: Hit in _roll(state, ship, landed, state.balance.whale_hit_share):
+		damage += hit.damage
 	var witnesses: Array[int] = []
 	for player_id: int in state.players:
 		if FogOfWar.sees_whale_well(state, player_id, whale):
@@ -196,26 +208,32 @@ static func _landing(target_id: int, place: Vector2) -> Dictionary:
 	}
 
 
-## Tire au sort chaque boulet, note dans `landed` où il tombe, et donne les dégâts de ceux qui
-## touchent. `share` multiplie la chance de toucher.
-func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[float]:
+## Tire au sort chaque boulet, note dans `landed` où il tombe, et donne ceux qui touchent. `share` multiplie la chance de toucher.
+func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[Hit]:
 	var balance: Balance = state.balance
 	var target: Vector2 = landed["position"]
 	var distance: float = ship.position.distance_to(target)
 	var broadside: Dictionary[int, int] = balance.broadside_of(ship)
 	var places: PackedVector2Array = []
 	var hits: PackedByteArray = []
-	var damages: Array[float] = []
+	var landing: Array[Hit] = []
 	for gun: int in broadside:
 		if distance > balance.gun_reach(ship, gun):
 			continue
 		var chance: float = balance.hit_chance(ship, gun, distance) * share
-		var damage: float = balance.ball_damage(ship, gun, balance.ammo_of(ship), distance)
 		for _ball: int in broadside[gun]:
+			if not ship.is_armed():
+				break
+			var damage: float = balance.ball_damage(ship, gun, ship.loaded_ammo(), distance)
+			ship.add_shots(ship.loaded_ammo(), -1)
+			ship.powder -= 1
 			var is_hit: bool = state.dice.randf() < chance
 			hits.append(int(is_hit))
 			if is_hit:
-				damages.append(damage)
+				var ball := Hit.new()
+				ball.damage = damage
+				ball.shock = balance.gun_shock.get(gun, 0.0)
+				landing.append(ball)
 				places.append(target)
 			else:
 				places.append(target + Vector2.from_angle(
@@ -223,7 +241,7 @@ func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[
 				) * state.dice.randf_range(MISS_MIN, MISS_MAX))
 	landed["places"] = places
 	landed["hits"] = hits
-	return damages
+	return landing
 
 
 ## `witnesses` : ceux qui voient la cible.
@@ -237,15 +255,6 @@ func _land(state: Match, ship: Ship, landed: Dictionary, witnesses: Array[int]) 
 	landed = landed.duplicate()
 	landed["from"] = ship.position
 	state.emit_event(MatchEvent.create(LANDED, landed), both)
-
-
-## Vrai si ce point est dans l'arc de l'un des deux flancs de ce navire.
-static func is_in_arc(balance: Balance, ship: Ship, point: Vector2) -> bool:
-	var arc: float = balance.broadside_arc_of(ship)
-	if arc >= PI or point == ship.position:
-		return true
-	var flank: Vector2 = ship.larboard() if ship.is_larboard_of(point) else -ship.larboard()
-	return absf(flank.angle_to(point - ship.position)) <= arc / 2.0
 
 
 ## Vrai si un tir de ce joueur touche ce navire. Un navire qu'il capture est épargné.

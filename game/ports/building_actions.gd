@@ -5,6 +5,19 @@ extends RefCounted
 
 const SWITCH: StringName = &"switch_refining"
 const SWITCH_LIGHT: StringName = &"switch_light"
+## Un bouton par portée de canon et par sorte de boulet.
+const FORGES: Dictionary[int, StringName] = {
+	GunType.SHORT: &"forge_short_guns",
+	GunType.LONG: &"forge_long_guns",
+	Ammo.ROUND_SHOT: &"forge_round_shot",
+	Ammo.CHAIN_SHOT: &"forge_chain_shot",
+}
+const FORGE_ICONS: Dictionary[int, Texture2D] = {
+	GunType.SHORT: preload("res://assets/hud/modules/short_gun.svg"),
+	GunType.LONG: preload("res://assets/hud/modules/long_guns.svg"),
+	Ammo.ROUND_SHOT: preload("res://assets/hud/modules/round_shot.svg"),
+	Ammo.CHAIN_SHOT: preload("res://assets/hud/modules/chain_shot.svg"),
+}
 ## Un bouton par bâtiment à améliorer.
 const UPGRADES: Dictionary[int, StringName] = {
 	Building.WAREHOUSE: &"upgrade_warehouse",
@@ -136,10 +149,20 @@ static func describe_level(view: PlayerView, building: int, level: int) -> Strin
 			]
 		Building.FORT, Building.TAVERN:
 			return BarracksActions.describe(balance, building, level, view.players[view.player_id].faction)
-	return "%d places par ressource, %d charrettes de chantier, %stirs à %s dégâts" % [
+	return _describe_port(view, level)
+
+
+## Avant sa petite tour, un port ne tire pas : sa description n'en parle pas.
+static func _describe_port(view: PlayerView, level: int) -> String:
+	var balance: Balance = view.balance()
+	var text: String = "%d places par ressource, %d charrettes de chantier" % [
 		balance.stockpile_limit(level) + balance.skill_bonus(view.player_id, &"stockpile"),
 		balance.site_carts[level - 1] + balance.skill_bonus(view.player_id, &"site_carts"),
-		"une petite tour à canon, " if level == balance.port_gun_level else "",
+	]
+	if level < balance.port_gun_level:
+		return text
+	return "%s, %stirs à %s dégâts" % [
+		text, "une petite tour à canon, " if level == balance.port_gun_level else "",
 		String.num(balance.port_cannon_damage_at(level)).trim_suffix(".0").replace(".", ","),
 	]
 
@@ -214,6 +237,62 @@ static func repair(view: PlayerView, port: Port, index: int) -> BarAction:
 		return action
 	action.ask_price(balance.building_repair_price(lost), view, port)
 	return action
+
+
+## Fabriquer un lot de ces canons ou de ces boulets dans le chantier naval de ce port.
+static func forge(view: PlayerView, port: Port, item: int) -> BarAction:
+	var balance: Balance = view.balance()
+	var is_ammo: bool = item in Ammo.ALL
+	var kind: int = item if is_ammo else GunType.range_of(item)
+	var effect: String = (
+		"Un lot de %d\n%s" % [balance.ammo_batch, AmmoChoice.describe(balance, item)] if is_ammo
+		else _describe_gun(balance, item)
+	)
+	var action := BarAction.create(
+		FORGES[kind], GunsmithSystem.short_name(item), FORGE_ICONS[kind],
+		"%s\nÀ embarquer sur un navire près de ce port\nTravaux : %s" % [
+			effect, Countdown.text(balance.gun_batch_time)
+		],
+		GunsmithSystem.forge_order(port.id, item)
+	)
+	action.ask_price(GunsmithSystem.batch_cost(balance, item), view, port)
+	var refusal: String = GunsmithSystem.forge_refusal(
+		balance, port, item, view.players[view.player_id].faction
+	)
+	action.refusal = action.refusal if refusal.is_empty() else refusal
+	return action
+
+
+static func _describe_gun(balance: Balance, gun: int) -> String:
+	var stats: GunStats = balance.stats_of_gun(gun)
+	return "Un lot de %d : %s, %s, bonne distance de %d à %d%s" % [
+		balance.gun_batch, GunType.NAMES[gun],
+		"longue portée" if GunType.range_of(gun) == GunType.LONG else "courte portée",
+		roundi(stats.good_min), roundi(stats.good_max),
+		"\nIl trouble l'équipage visé, qui tire et aborde moins bien"
+			if balance.gun_shock.has(gun) else "",
+	]
+
+
+## Canons et boulets de ce port : ceux qu'il fabrique, puis ceux qu'il garde. Vide s'il n'en a
+## pas.
+static func describe_guns(balance: Balance, port: Port) -> String:
+	var lines: PackedStringArray = []
+	if not port.forge_queue.is_empty():
+		var item: int = port.forge_queue[0]
+		var line: String = "%d × %s dans %s" % [
+			GunsmithSystem.batch_size(balance, item), GunsmithSystem.short_name(item),
+			Countdown.text(port.forge_time_left)
+		]
+		if port.forge_queue.size() > 1:
+			line += ", %d lots au total" % port.forge_queue.size()
+		lines.append(line)
+	var stored: PackedStringArray = []
+	for item: int in port.armory:
+		stored.append("%d × %s" % [port.armory[item], GunsmithSystem.short_name(item)])
+	if not stored.is_empty():
+		lines.append("En réserve : %s" % ", ".join(stored))
+	return "\n".join(lines)
 
 
 ## Arrêter ou relancer l'atelier qui fabrique cette ressource.
