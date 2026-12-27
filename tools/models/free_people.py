@@ -693,6 +693,16 @@ class Dresser:
         limb = np.floor(recalled(part, 'member') + 0.001)
         kept(part, np.isin(limb, (LIMB['leftArm'], LIMB['rightArm'])) & (recalled(part, 'follow') > 0.9))
 
+    def under_shirt(self, color):
+        """Chemise entière, resserrée au buste pour tenir sous un gilet."""
+        part = self.wear(JACKET, 900, dyed(color, 0.5))
+        limb = np.floor(recalled(part, 'member') + 0.001)
+        points = points_of(part)
+        away = step(0.115, 0.085, np.abs(points[:, 1])) * ~np.isin(limb, (LIMB['leftArm'], LIMB['rightArm'])) * step(0.80, 0.77, points[:, 2])
+        points[:, 0] *= 1 - 0.28 * away
+        points[:, 1] *= 1 - 0.10 * away
+        put(part, points)
+
     def under_skirt(self):
         """Sous une jupe on ne voit que le bas des jambes, et les pas sont plus courts."""
         for part in self.parts:
@@ -823,7 +833,8 @@ class Dresser:
 
     def long_coat(self, coat, facing, waistcoat, breeches=(0.86, 0.83, 0.75), cravat=(0.90, 0.88, 0.82), gold=GOLD, without=()):
         """Justaucorps ouvert sur un gilet, à larges parements, et culotte serrée au genou.
-        `without` : pièces laissées de côté, comme la chemise sous une cuirasse.
+        `without` : pièces laissées de côté, comme la chemise sous une cuirasse ; sans habit,
+        la chemise devient un gilet, à passer sur `under_shirt`.
 
         Son modèle n'a pas de squelette : on lui en donne un.
         """
@@ -860,10 +871,13 @@ class Dresser:
                 own_images(plain_cloth)
                 repainted_material(material, dyed(*colors[kind]))
             self.lighten(part, faces or len(part.data.polygons) / self.detail)
-            if kind == 'shirt':
+            if kind == 'shirt' and 'coat' not in without:
                 # Sous l'habit, la chemise ne montre que son devant, son col et ses manchettes.
                 x, y, z = points_of(part).T
                 kept(part, (x > 0.012) & (np.abs(y) < 0.085) | (z > 0.885) & (np.abs(y) < 0.045) | (forearm(points_of(part)) > 0.62))
+            elif kind == 'shirt':
+                # Ses manches sont vides entre l'épaule et le poignet : il n'en reste qu'un gilet.
+                kept(part, np.abs(points_of(part)[:, 1]) < 0.092)
             names, weights = rigged(points_of(part), LONG_COAT_BONES)
             is_cuff = forearm(points_of(part)) > 0.30
             put(part, skeleton.place(points_of(part)))
@@ -874,12 +888,49 @@ class Dresser:
             if kind == 'coat':
                 self.second_color(part, plain_cloth, facing, is_arm & is_cuff)
             elif kind == 'shirt':
-                self.second_color(part, plain_cloth, waistcoat, ~is_arm)
+                self.second_color(part, plain_cloth, waistcoat, ~is_arm | ('coat' in without))
             if kind != 'breeches':
                 # Les pans se balancent d'une pièce, sans se coller aux jambes.
                 is_pan = ~is_arm & (points_of(part)[:, 2] < WAIST)
                 remember(part, np.where(is_arm, member, np.where(is_pan, LIMB['coat'], 0)), np.where(is_arm, follow, 1.0))
             self.parts.append(part)
+
+    def headscarf(self, color):
+        """Foulard serré sur le crâne, noué sur la nuque, dont les deux bouts pendent."""
+        self.under_hat(0.915)
+        profile = [(0.0625, -0.022), (0.0645, -0.012), (0.0635, 0.004), (0.057, 0.021), (0.043, 0.034), (0.022, 0.041), (0.001, 0.043)]
+        cloth = turned_shape('headscarf', color, profile, 18, 1.12)
+        points = points_of(cloth)
+        # Plus bas sur la nuque que sur le front, avec un pli ou deux.
+        points[:, 2] += (0.016 * step(0.0, 0.05, points[:, 0]) - 0.034 * step(0.02, -0.06, points[:, 0])) * step(0.015, -0.015, points[:, 2])
+        points[:, 2] += 0.0035 * np.sin(np.arctan2(points[:, 1], points[:, 0]) * 7)
+        put(cloth, points)
+        knot = turned_shape('knot', color, [(0.004, -0.012), (0.014, 0.0), (0.004, 0.012)], 7)
+        put(knot, points_of(knot) + np.array([-0.076, 0, -0.045]))
+        ends, faces = [], []
+        for side in (-1, 1):
+            first = len(ends)
+            ends += [(-0.080, side * 0.004, -0.043), (-0.100, side * 0.034, -0.082), (-0.106, side * 0.016, -0.118), (-0.092, side * 0.004, -0.088)]
+            faces += [(first, first + 1, first + 2, first + 3), (first + 3, first + 2, first + 1, first)]
+        for part in (cloth, knot, plain('ends', color, ends, faces)):
+            put(part, points_of(part) + np.array([-0.004, 0, 0.937]))
+            remember(part, LIMB['head'], 1.0)
+            self.parts.append(part)
+
+    def sash(self, color, high=0.530, wide=0.024):
+        """Ceinture d'étoffe nouée sur la hanche."""
+        skin, around, points = self.skin(), 26, []
+        for edge in (-wide, -wide * 0.3, wide * 0.4, wide):
+            for i in range(around):
+                way = Vector((math.cos(i / around * math.tau), math.sin(i / around * math.tau), 0))
+                place = skin.ray_cast(Vector((0, 0, high + edge)) + way * 0.5, -way)[0]
+                reach = min(Vector((place.x, place.y, 0)).length if place else 0.10, 0.15)
+                points.append(way * (reach + 0.008 - 0.004 * abs(edge) / wide) + Vector((0, 0, high + edge)))
+        part = plain('sash', color, points, rings(around, 3))
+        loose = plain('sash_end', color, [(0.060, 0.105, high), (0.085, 0.080, high), (0.092, 0.088, high - 0.13), (0.068, 0.118, high - 0.15)], [(0, 1, 2, 3), (3, 2, 1, 0)])
+        for piece, member in ((part, 0), (loose, LIMB['coat'])):
+            remember(piece, member, 1.0)
+            self.parts.append(piece)
 
     def stock(self, color=(0.90, 0.88, 0.82)):
         """Col de toile noué haut, qui ferme l'encolure de l'habit."""
