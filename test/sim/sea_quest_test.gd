@@ -304,7 +304,7 @@ func test_convoys_and_galleons_never_get_stuck_on_the_real_map(
 
 
 func _start(map: SeaMap, homes: Array[Vector2]) -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.storm_count = 0
 	# Une seule tranche, sans fin : chaque test choisit ses heures.
 	_balance.quest_slice = 1.0e9

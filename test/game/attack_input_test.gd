@@ -79,6 +79,21 @@ func test_the_chance_stays_above_the_attacked_ship() -> void:
 	assert_bool((_preview.get_node("Sign") as Node3D).visible).is_false()
 
 
+## Celle d'aborder se lit avant l'ordre, seulement pour un navire qui peut aborder.
+func test_the_boarding_chance_shows_before_the_order() -> void:
+	_simulation._state.ships[1].ship_class = ShipClass.WHALER
+	_simulation._state.ships[1].guns.clear()
+	_simulation._state.ships[2].level = 2
+	_place_enemy(Vector2(0, 50))
+	await _wait(0.0)
+	_point_at(Vector2(0, 50))
+	await await_idle_frame()
+	assert_str(_chance()).is_equal("25 % d'aborder, sous 50 % de coque")
+	_simulation._state.ships[2].hull = 20.0
+	await _wait(0.0)
+	assert_str(_chance()).is_equal("25 % d'aborder")
+
+
 func test_a_ship_without_guns_shows_no_circle() -> void:
 	await _wait(0.0)
 	assert_object(_preview._ranges[1]).is_instanceof(RangeRing)

@@ -235,8 +235,8 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 		[Skill.Specialty.PRIVATEERING], {}, {&"letter_of_marque": 1}
 	),
 	Skill.create(
-		&"boarding_hooks", "Crochets d'abordage", "Abordages %d %% plus rapides", 1,
-		[Skill.Specialty.PRIVATEERING, Skill.Specialty.PIRACY], {&"boarding_time": 1.0 / 1.4}
+		&"boarding_hooks", "Crochets d'abordage", "%d points de chance de plus à l'abordage", 1,
+		[Skill.Specialty.PRIVATEERING, Skill.Specialty.PIRACY], {}, {&"boarding_chance": 10}
 	),
 	Skill.create(
 		&"prize_share", "Part de prise", "%d points de plus par abordage", 2,
@@ -529,10 +529,10 @@ var fort_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus, avec
 ## Part de vitesse gagnée par une exploitation, selon le niveau de sa maison.
 var exploitation_speed: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.6]
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
-## sur l'or, puis à l'abordage par un équipage reposé.
+## sur l'or, puis chance gagnée à l'abordage par un équipage reposé.
 var fur_house_points: Array[int] = [20, 30, 40, 50, 60]  # Repère
 var mission_gold_speed: Array[float] = [0.25, 0.4, 0.55, 0.7, 0.85]  # Repère
-var tavern_boarding_speed: Array[float] = [0.25, 0.4, 0.55, 0.7, 0.85]  # Repère
+var tavern_boarding_chance: Array[float] = [0.04, 0.08, 0.12, 0.16, 0.2]  # Repère
 ## Ressources de moins pour chaque module, puis ressources manquantes que remplace 1 or.
 var royal_arsenal_discount: Array[int] = [1, 2, 3, 4, 5]  # Repère après le niveau 1
 var mint_gold_worth: Array[int] = [2, 3, 4, 5, 6]  # Repère après le niveau 1
@@ -738,7 +738,7 @@ var class_cost: Dictionary[int, int] = _cost({Goods.WOOD: 3, Goods.STONE: 2, Goo
 var module_effects: Dictionary[int, Dictionary] = {
 	ShipModule.LARGE_HOLD: {&"speed": 0.9},
 	ShipModule.REINFORCED_SAILS: {&"speed": 1.15},
-	ShipModule.GRAPNELS: {&"boarding_time": 0.6},
+	ShipModule.GRAPNELS: {},
 	ShipModule.LONG_GUNS: {&"gun_reach": 1.25},
 	ShipModule.LIGHT_CARRIAGES: {&"gun_reload": 0.75},
 	ShipModule.DOUBLED_HULL: {&"hull": 1.25},
@@ -827,6 +827,16 @@ var attack_distance_share: float = 0.8  # Repère
 # Abordage
 var boarding_hull_ratio: float = 0.5
 var boarding_time: float = 5.0
+## Chance de prendre la cible au bout du contact, à niveau égal, puis ce qui s'y ajoute.
+var boarding_chance_base: float = 0.5
+var boarding_chance_per_level: float = 0.1
+var boarding_chance_pirate: float = 0.15
+var boarding_chance_whaler: float = -0.15
+var grapnels_boarding_chance: float = 0.1  # Repère
+var boarding_chance_min: float = 0.05  # Repère
+var boarding_chance_max: float = 0.95  # Repère
+## Attente de l'équipage repoussé avant un autre essai.
+var boarding_retry_time: float = 15.0
 var boarding_range: float = 11.0  # Repère
 ## Abordage à la chaloupe : un baleinier envoie ses baleinières à `boat_boarding_range`, et
 ## s'arrête à `boat_boarding_halt`, hors de portée d'un abordage. Au-delà de
@@ -1243,6 +1253,22 @@ func ability_reload_time_of(ship: Ship) -> float:
 
 func ship_vision_of(ship: Ship) -> float:
 	return ship_vision * skill_factor(ship.owner_id, &"ship_vision")
+
+
+## Chance que ce navire, d'un joueur de ce camp, prenne cette cible au bout du contact.
+func boarding_chance(ship: Ship, faction: int, target: Ship) -> float:
+	var chance: float = (
+		boarding_chance_base + (ship.level - target.level) * boarding_chance_per_level
+		+ skill_bonus(ship.owner_id, &"boarding_chance") / 100.0
+		+ UniqueBuilding.rested_crew_chance(self, ship)
+	)
+	if faction == Faction.PIRATE:
+		chance += boarding_chance_pirate
+	if ship.ship_class == ShipClass.WHALER:
+		chance += boarding_chance_whaler
+	if ShipModule.GRAPNELS in ship.modules:
+		chance += grapnels_boarding_chance
+	return clampf(chance, boarding_chance_min, boarding_chance_max)
 
 
 func boarding_time_of(ship: Ship) -> float:
