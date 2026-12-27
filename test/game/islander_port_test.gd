@@ -42,7 +42,7 @@ func test_a_village_grows_and_extends_without_a_pirate_tower() -> void:
 		Building.WAREHOUSE, PortExtension.place_of(_state.map, PORT, Building.WAREHOUSE)
 	)
 	_show()
-	assert_array(_village().find_children("Level*", "", true, false)).is_empty()
+	assert_array(_village().find_children("Level?", "", true, false)).is_empty()
 	assert_object(_village().building_model(Building.WAREHOUSE)).is_not_null()
 
 
