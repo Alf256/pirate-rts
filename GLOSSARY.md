@@ -21,7 +21,6 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Classe | `ShipClass` | Petit navire (`SMALL`) : goélette, chébec ou patache ; puis frégate, galion, vaisseau de ligne (`SHIP_OF_THE_LINE`) ou baleinier (`WHALER`), choisi une fois pour toutes. Le navire amiral n'en a pas (`NONE`) |
 | Apparence d'un navire | `ShipModels.Look` | Modèle qui montre un navire : celui de son type pour un navire amiral, sinon celui de sa classe. L'aviso (`AVISO`) attend que les Anglais soient jouables |
 | Statistiques d'un navire | `ShipStats` | Ce qui distingue un type, en facteurs des valeurs communes de `Balance` |
-| Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
 | Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale. Une place contient 1 cargaison, ou 4 de bois, de pierre ou de nourriture (`units_per_hold`) |
 | Échange | `ExchangeSystem`, `ExchangePanel` | Ce qu'un navire à quai (`DOCK`) emporte (`TAKE`) ou dépose (`DROP`) dans un port de son joueur |
 | Module | `ShipModule` | Équipement d'un navire, un à chacun de ses deux premiers niveaux : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
@@ -109,6 +108,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
 | Cabane de pêcheur | `Building.FISHING_HUT` | Exploitation du rivage, qui rapporte de la nourriture sans gisement ; bâtie au bord de l'eau (`Building.is_coastal`), elle regarde le large. `Building.HARVESTS` dit ce que rapporte un bâtiment qui est une exploitation |
+| Barque de pêche | `ShipClass.FISHING_BOAT`, `Port.boat_id` | Petit bateau d'une cabane de niveau 3, que son joueur mène aux bancs de poissons (`FishingSystem`) ; elle n'est pas de la flotte. Celle des Pirates est une pirogue (`PIRAGUA`) |
+| Banc de poissons | `FishShoal` | Poissons du rivage qu'une barque suit (`Ship.shoal_id`), en surface ou au fond ; `Shoal` est son dessin. À ne pas confondre avec un banc de baleines, `WhalePod` |
+| Filet | `net_place`, `net_progress` | Ce que la barque lance (`CAST`) sur le banc qu'elle suit ; sa chance dépend de la distance |
 | Maison | `Farmhouse`, `Building.HOUSE` | Celle d'une exploitation, bâtie avec elle ; son niveau est celui de l'exploitation (`Port.opened_levels`), de la cabane au manoir agricole. Ce n'est pas un bâtiment du port |
 | Bois gardé | `Sawmill.kept_wood` | Prix de la première scierie, que la plus ancienne colonie garde, et qu'aucune autre dépense ne peut prendre |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
@@ -118,7 +120,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Ouvriers | `WorksiteDisplay` | Personnages au marteau devant un chantier ; un décor, pas une unité du joueur |
 | Port | `Port` | Stocke, construit, répare et tire |
 | Emplacement de port | `PortSite` | Lieu prévu sur la carte pour fonder un port |
-| Faune | `Wildlife` | Troupeaux des gisements de gibier, dont le nombre suit la partie, mouettes, aras, baleines, dauphins et poissons, qui sont du décor |
+| Faune | `Wildlife` | Troupeaux des gisements de gibier, dont le nombre suit la partie, mouettes, aras, baleines et dauphins, qui sont du décor |
 | Volée d'aras | `Parrots` | Deux à six aras qui se posent ensemble dans les arbres et s'envolent quand on les dérange. Décor |
 | Ara apprivoisé | `Mascot` | Perroquet du navire amiral et de la taverne des pirates. Décor |
 | Cargaison | `Cargo` | Une unité de ressource, au port ou à bord |
@@ -155,6 +157,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Vent | `Wind` | Souffle commun à toute la carte, qui tourne régulièrement ; il accélère ou ralentit les navires |
+| Dérive | `DriftSystem` | Lent déplacement, avec le vent, d'un petit navire vide et sans canon à l'arrêt en mer |
 | Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
 | Force d'une tempête | `strength` | De 0 à 1 : elle fixe la taille et le ralentissement |
 | Vent de tempête | `StormWind`, `gale` | Ce qui plie voiles, palmiers et passants pendant une tempête ; un décor, qui ne ralentit rien |
@@ -193,7 +196,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Lettre de marque | `letter_of_marque` | Compétence des corsaires français : leurs navires abordent comme ceux des pirates |
 | Gros navire | `ShipClass.is_big` | Navire qui a choisi sa classe : frégate, galion, vaisseau de ligne ou baleinier |
 | Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Compagnie des Indes (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
-| Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. À ne pas confondre avec la capacité d'un navire |
+| Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
 | Quête | `Quest`, `QuestSystem` | But proposé à un joueur, pour une de ses colonies (`port_id`), contre une récompense ; lui seul la connaît |

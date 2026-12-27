@@ -167,7 +167,7 @@ func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
 	var landing: Array[Hit] = _roll(state, ship, landed, 1.0)
 	_announce(state, ship, landed, to_larboard)
 	for hit: Hit in landing:
-		target.take_shot(state.balance, hit.damage, ship.id)
+		target.take_shot(hit.damage, ship.id)
 		target.shaken = minf(target.shaken + hit.shock, state.balance.max_shaken)
 	_land(
 		state, ship, landed, FogOfWar.witnesses(state, [target.position], [target.owner_id])

@@ -35,6 +35,8 @@ var relics: Dictionary[int, Relic] = {}
 ## Navires sans joueur des quêtes maritimes.
 var convoys: Dictionary[int, Convoy] = {}
 var whales: Dictionary[int, Whale] = {}
+## Bancs de poissons, par numéro.
+var shoals: Dictionary[int, FishShoal] = {}
 ## Baleines qui ont fui un harpon : elles reparaîtront ailleurs.
 var whales_away: Array[Whale] = []
 var pods: Array[WhalePod] = []
@@ -261,7 +263,9 @@ func add_port_site(position: Vector2) -> PortSite:
 func fleet_size(player_id: int) -> int:
 	var count: int = 0
 	for ship: Ship in ships.values():
-		count += int(ship.owner_id == player_id and not ship.is_trader)
+		count += int(
+			ship.owner_id == player_id and not ship.is_trader and not ship.is_fishing_boat()
+		)
 	for voyage: Voyage in voyages.values():
 		count += int(voyage.ship.owner_id == player_id)
 	return count

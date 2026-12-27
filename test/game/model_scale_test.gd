@@ -10,6 +10,7 @@ const SHIP_LENGTHS: Dictionary[int, float] = {
 	ShipClass.GALLEON: 9.1,
 	ShipClass.SHIP_OF_THE_LINE: 10.5,
 	ShipClass.WHALER: 7.4,
+	ShipClass.FISHING_BOAT: 2.7,
 }
 
 const DEER_MODEL: PackedScene = preload("res://assets/models/deer.glb")

@@ -139,13 +139,13 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 		{&"hull": 1.15}
 	),
 	Skill.create(
-		&"handling", "Manœuvre", "Capacité de retour %d %% plus vite", 1,
+		&"handling", "Manœuvre", "Navires : virage %d %% plus rapide", 1,
 		[
 			Skill.Specialty.SMUGGLING,
 			Skill.Specialty.PIRACY,
 			Skill.Specialty.PRIVATEERING,
 		],
-		{&"ability_reload": 0.5}
+		{&"turn_rate": 1.2}
 	),
 	Skill.create(
 		&"workshops", "Ateliers", "Recettes %d %% plus rapides", 1,
@@ -490,6 +490,32 @@ var max_sawmills: int = 2  # Repère
 var sawmill_time: float = 120.0  # Repère
 ## Travail des ouvriers pour un bâtiment.
 var building_time: float = 90.0  # Repère
+## Barque de pêche : niveau de la cabane qui l'arme, et prix pour en refaire une.
+var fishing_boat_level: int = 3
+var fishing_boat_cost: Dictionary[int, int] = {Goods.WOOD: 1}
+## Bancs de poissons : leur nombre, leur distance à la côte et entre eux, le petit cercle où
+## ils nagent, et le temps qu'ils passent en surface puis au fond.
+var shoals: int = 26  # Repère
+var shoal_nearest: float = 28.0  # Repère
+var shoal_farthest: float = 55.0  # Repère
+var shoal_spacing: float = 90.0  # Repère
+var shoal_port_reach: float = 120.0  # Repère : chaque port en a un à cette distance au plus
+var shoal_roaming: float = 9.0  # Repère
+var shoal_speed: float = 1.2  # Repère
+var shoal_surface_min: float = 30.0  # Repère
+var shoal_surface_max: float = 55.0
+var shoal_dive_min: float = 45.0  # Repère
+var shoal_dive_max: float = 90.0
+## Filet : portée, bonne distance, chance de prendre, part qui en reste hors de la bonne
+## distance, temps dans l'eau, et nourriture prise.
+var net_range: float = 24.0  # Repère
+var net_good_min: float = 7.0  # Repère
+var net_good_max: float = 15.0  # Repère
+var net_approach: float = 11.0  # Repère
+var net_chance: float = 0.8  # Repère
+var net_bad_distance: float = 1.0 / 3.0
+var net_time: float = 5.0  # Repère
+var net_food: int = 1  # Repère
 var warehouse_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FURS: 1}  # Repère
 var shipyard_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 1}  # Repère
 var tower_cost: Dictionary[int, int] = {Goods.STONE: 2, Goods.GOLD: 2}  # Repère
@@ -694,6 +720,7 @@ var class_sizes: Dictionary[int, float] = {
 	ShipClass.GALLEON: 1.08,
 	ShipClass.SHIP_OF_THE_LINE: 1.25,
 	ShipClass.WHALER: 0.88,
+	ShipClass.FISHING_BOAT: 0.32,
 }
 ## Évitement : un navire prévoit sa route sur ce temps, regarde les navires à moins de cette
 ## distance, et garde cette marge entre deux coques.
@@ -706,20 +733,17 @@ var max_hull: float = 150.0  # Repère
 var ship_stats: Dictionary[int, ShipStats] = {
 	ShipType.FRIGATE: ShipStats.create({
 		&"turn_rate": 1.35,
-		&"ability_effect": 4.0, &"ability_time": 3.0, &"ability_reload_time": 20.0,
 	}),
 	ShipType.GALLEON: ShipStats.create({
 		&"hull": 1.2, &"speed": 0.8, &"turn_rate": 0.75, &"gun_reload": 1.15, &"holds": 2,
-		&"ability_effect": 0.5, &"ability_time": 5.0, &"ability_reload_time": 30.0,
 	}),
 	ShipType.BRIG: ShipStats.create({
 		&"hull": 0.8, &"speed": 1.15, &"turn_rate": 1.1,
 		&"boarding_time": 0.35,
-		&"ability_effect": 1.5, &"ability_time": 5.0, &"ability_reload_time": 25.0,
 	}),
 }  # Repère
 ## Les classes, sauf le navire amiral, qui garde les valeurs de son type. Le type donne à
-## tous la capacité et le temps d'abordage.
+## tous le temps d'abordage.
 var class_stats: Dictionary[int, ShipStats] = {
 	ShipClass.SMALL: ShipStats.create({
 		&"hull": 0.6, &"speed": 1.25, &"turn_rate": 1.2, &"guns": 5,
@@ -734,6 +758,9 @@ var class_stats: Dictionary[int, ShipStats] = {
 		&"hull": 1.6, &"speed": 0.65, &"turn_rate": 0.6, &"guns": 30, &"gun_reload": 1.6,
 	}),
 	ShipClass.WHALER: ShipStats.create({&"hull": 0.95, &"guns": 0, &"holds": 4}),
+	ShipClass.FISHING_BOAT: ShipStats.create({
+		&"hull": 0.2, &"speed": 0.95, &"turn_rate": 1.5, &"guns": 0, &"holds": 0,
+	}),
 }  # Repère
 ## Expérience et prix pour qu'un petit navire choisisse sa classe.
 var class_experience: int = 3  # Repère
@@ -785,7 +812,8 @@ var upgrade_hold: int = 1
 var upgrade_speed: float = 0.1
 var upgrade_harpoon: float = 0.1
 ## Améliorations de combat : ce qui reste de la recharge, puis la chance de toucher ajoutée en
-## deçà ou au-delà de `close_distance`, la bonne distance d'un canon court.
+## deçà ou au-delà de `close_distance`, la bonne distance d'un canon court. Un pirate y tire
+## aussi « à bout portant », avec la compétence.
 var upgrade_gun_reload: float = 0.85
 var upgrade_hit_chance: float = 0.1
 var close_distance: float = 24.0
@@ -842,8 +870,6 @@ var whale_hit_share: float = 1.0 / 3.0
 var whale_hull: float = 30.0  # Repère
 ## Chance qu'une bordée chavire une baleinière partie à l'abordage de ce côté.
 var boat_hit_chance: float = 0.15  # Repère
-## Distance où un pirate tire « à bout portant », avec la compétence.
-var point_blank_range: float = 15.0  # Repère
 ## Pendant une attaque, le navire se tient à cette part de la bonne distance de ses canons.
 var attack_distance_share: float = 0.8  # Repère
 ## Avec des boulets chaînés, il s'approche davantage.
@@ -963,6 +989,10 @@ var wind_change_time: float = 90.0  # Repère
 var wind_turn_time: float = 15.0  # Repère
 var wind_turn_min: float = PI / 4.0  # Repère
 var wind_turn_max: float = PI * 0.8  # Repère
+## Dérive d'un petit navire vide, en unités par seconde, et distance d'une côte où il reste au
+## mouillage : au moins `landing_range`, pour que des soldats puissent le rejoindre.
+var drift_speed: float = 0.6  # Repère
+var mooring_distance: float = 30.0  # Repère
 
 # Tempêtes
 var storm_count: int = 2  # Repère : au plus à la fois
@@ -1149,6 +1179,8 @@ func class_cost_of(player_id: int, ship_class: int) -> Dictionary[int, int]:
 
 
 func level_experience_of(ship: Ship) -> Array[int]:
+	if ship.is_fishing_boat():
+		return []
 	return whaler_level_experience if ship.ship_class == ShipClass.WHALER else ship_level_experience
 
 
@@ -1281,7 +1313,7 @@ func ball_damage(ship: Ship, gun: int, ammo: int, distance: float) -> float:
 		* lerpf(stats_of_gun(gun).near_damage, stats_of_gun(gun).far_damage, way)
 		* lerpf(ammo_damage[ammo][0] as float, ammo_damage[ammo][1] as float, way)
 	)
-	if distance <= point_blank_range:
+	if distance <= close_distance:
 		damage *= skill_factor(ship.owner_id, &"point_blank_damage")
 	return damage
 
@@ -1296,10 +1328,6 @@ func attack_distance_of(ship: Ship) -> float:
 		stats_of_gun(main).good_min, stats_of_gun(main).good_max,
 		chain_distance_share if ship.loaded_ammo() == Ammo.CHAIN_SHOT else attack_distance_share
 	)
-
-
-func ability_reload_time_of(ship: Ship) -> float:
-	return ship_stats[ship.type].ability_reload_time * skill_factor(ship.owner_id, &"ability_reload")
 
 
 func ship_vision_of(ship: Ship) -> float:
@@ -1395,6 +1423,16 @@ func harpoon_chance(ship: Ship, whale: Whale) -> float:
 		+ ship.upgrades.count(ShipUpgrade.HARPOON) * upgrade_harpoon, 0.0, 1.0
 	)
 	return chance if is_good_harpoon_distance(ship, whale) else chance * harpoon_bad_distance
+
+
+## Chance qu'un filet lancé d'ici prenne du poisson.
+func net_chance_from(ship: Ship, shoal: FishShoal) -> float:
+	return net_chance * (1.0 if is_good_net_distance(ship, shoal) else net_bad_distance)
+
+
+func is_good_net_distance(ship: Ship, shoal: FishShoal) -> bool:
+	var distance: float = ship.position.distance_to(shoal.position)
+	return distance >= net_good_min and distance <= net_good_max
 
 
 func is_good_harpoon_distance(ship: Ship, whale: Whale) -> bool:

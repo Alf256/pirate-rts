@@ -45,7 +45,7 @@ func test_nobody_commands_nor_touches_it_before_it_floats() -> void:
 		AttackSystem.attack_order([enemy.id], ship.id), BoardingSystem.board_order([enemy.id], ship.id),
 	]:
 		assert_str(_simulation.submit(PIRATE_ID, order)).contains("pas encore à l'eau")
-	ship.take_shot(_balance, 50.0, enemy.id)
+	ship.take_shot(50.0, enemy.id)
 	_simulation.advance(3.0)
 	assert_float(ship.hull).is_equal(hull)
 

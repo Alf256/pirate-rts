@@ -38,7 +38,7 @@ static func is_spared_by(state: Match, player_id: int, target: Ship) -> bool:
 ## Vrai si ce navire peut aborder : tout navire pirate ou muni d'une lettre de marque, ou un
 ## baleinier qui a une baleinière prête. Le client s'en sert aussi.
 static func can_board(balance: Balance, ship: Ship, faction: int) -> bool:
-	return (
+	return not ship.is_fishing_boat() and (
 		not Faction.is_merchant(faction) or has_letter_of_marque(balance, ship.owner_id)
 		or sends_boats(balance, ship)
 	)
@@ -95,10 +95,14 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Cible introuvable"
 	if state.ships[order.target_id].owner_id == player_id:
 		return "Ce navire est à vous"
+	if state.ships[order.target_id].is_fishing_boat():
+		return "Une barque de pêche ne s'aborde pas : coulez-la"
 	return RescueSystem.combat_rejection(state, order)
 
 
 func _why_not(state: Match, order: Order) -> String:
+	if order.ship_ids.all(func(id: int) -> bool: return state.ships[id].is_fishing_boat()):
+		return "Une barque de pêche ne peut pas aborder"
 	for ship_id: int in order.ship_ids:
 		if state.ships[ship_id].ship_class == ShipClass.WHALER:
 			return (

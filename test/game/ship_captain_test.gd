@@ -9,7 +9,7 @@ const HAT: float = 1.12
 
 
 func test_every_ship_has_a_captain_with_room_to_stand() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var captain: ShipCaptain = _captain_of(look)
 		var model: Node3D = captain.get_parent()
 		var size: float = ShipDeck.of(model).sailor_size
@@ -34,7 +34,7 @@ func test_every_ship_has_a_captain_with_room_to_stand() -> void:
 
 
 func test_no_sailor_walks_through_the_captain() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var captain: ShipCaptain = _captain_of(look)
 		var model: Node3D = captain.get_parent()
 		var crew: ShipCrew = ShipCrew.board(model, Faction.PIRATE, ShipModels.CREW[look])
@@ -49,7 +49,7 @@ func test_no_sailor_walks_through_the_captain() -> void:
 
 
 func test_the_helm_follows_the_turn_and_comes_back() -> void:
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		var captain: ShipCaptain = _captain_of(look)
 		captain.steer(ShipCaptain.HARD_TURN)
 		_wait(captain, 2.0)
@@ -65,7 +65,7 @@ func test_the_helm_follows_the_turn_and_comes_back() -> void:
 
 func test_big_ships_have_a_wheel_and_small_ones_a_tiller() -> void:
 	var small: Array = ShipModels.SMALL_SHIPS.values() + [ShipModels.Look.AVISO]
-	for look: ShipModels.Look in ShipModels.SCENES:
+	for look: ShipModels.Look in ShipModels.CREW:
 		assert_int(_captain_of(look).task()).is_equal(
 			ShipCrew.Task.TILLER if look in small else ShipCrew.Task.HELM
 		)

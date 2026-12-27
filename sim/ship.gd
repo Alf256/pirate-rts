@@ -64,6 +64,13 @@ var loading_goods: int = Goods.NONE
 var exchange_port_id: int = 0
 ## Baleine à chasser, ou 0.
 var hunt_target_id: int = 0
+## Banc de poissons que suit cette barque de pêche, ou 0. Connu du propriétaire seul.
+var shoal_id: int = 0
+## Filet à l'eau : où, et part du temps passé, de 0 à 1. 0 : il est à bord. Visibles par tous.
+var net_place: Vector2
+var net_progress: float = 0.0
+## Chance de prendre, fixée au lancer. Reste chez l'hôte.
+var net_chance: float = 0.0
 ## Baleinières chavirées : secondes avant de les repêcher, puis celles qu'il reste à réparer
 ## avec du bois. Connues du propriétaire seul.
 var boats_adrift: Array[float] = []
@@ -145,14 +152,14 @@ var landing_target: Vector2
 ## Recharge restante des canons de chaque flanc, en secondes. Connue du propriétaire seul.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
-## Temps restant de la capacité, puis avant de pouvoir la reprendre. Tous voient
-## qu'elle est active ; le reste n'est connu que du propriétaire.
-var ability_left: float = 0.0
-var ability_reload: float = 0.0
 
 
 func forward() -> Vector2:
 	return Vector2.from_angle(heading)
+
+
+func is_fishing_boat() -> bool:
+	return ship_class == ShipClass.FISHING_BOAT
 
 
 func gain_experience(balance: Balance, points: int = 1) -> void:
@@ -212,10 +219,6 @@ func add_guns(gun: int, count: int) -> void:
 		guns.erase(gun)
 
 
-func is_ability_active() -> bool:
-	return ability_left > 0.0
-
-
 func has_room(balance: Balance) -> bool:
 	return used_holds(balance) < balance.holds_of(self)
 
@@ -244,19 +247,12 @@ func ready_boats(balance: Balance) -> int:
 	return maxi(balance.whaleboats - boats_adrift.size() - broken_boats, 0)
 
 
-## Dégâts après l'effet de la capacité du galion.
-func damage_taken(balance: Balance, damage: float) -> float:
-	if type == ShipType.GALLEON and is_ability_active():
-		return damage * balance.ship_stats[type].ability_effect
-	return damage
-
-
 ## Le tir qui vide la coque désigne son auteur. 0 : un port, qui n'y gagne rien.
-func take_shot(balance: Balance, damage: float, shooter_id: int) -> void:
+func take_shot(damage: float, shooter_id: int) -> void:
 	if launching != null:
 		return
 	var was_afloat: bool = hull > 0.0
-	hull -= damage_taken(balance, damage)
+	hull -= damage
 	if was_afloat and hull <= 0.0:
 		sunk_by_id = shooter_id
 
@@ -273,6 +269,8 @@ func cancel_orders() -> void:
 	loading_goods = Goods.NONE
 	exchange_port_id = 0
 	hunt_target_id = 0
+	shoal_id = 0
+	net_progress = 0.0
 	founding_site_id = 0
 	is_repair_ordered = false
 	is_landing = false
@@ -310,7 +308,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"upgrades": PackedInt64Array(upgrades),
 		"guns": guns.duplicate(),
 		"hold": PackedInt64Array(hold),
-		"ability_left": ability_left if for_owner else signf(ability_left),
 		"level": level,
 		"has_explorer": has_explorer,
 		"boarding_progress": boarding_progress,
@@ -325,6 +322,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["boats_out"] = boats_out
 		data["boats_target_id"] = boats_target_id
 		data["boats_share"] = boats_share
+	if net_progress > 0.0:
+		data["net_place"] = net_place
+		data["net_progress"] = net_progress
 	if launching != null:
 		data["launching"] = launching.to_dict()
 	if flensing != null:
@@ -349,7 +349,6 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["fire_stance"] = fire_stance
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
-		data["ability_reload"] = ability_reload
 	if for_owner and has_destination:
 		data["destination"] = destination
 	if for_owner and attack_target_id != 0:
@@ -358,6 +357,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["boarding_target_id"] = boarding_target_id
 	if for_owner and hunt_target_id != 0:
 		data["hunt_target_id"] = hunt_target_id
+	if for_owner and shoal_id != 0:
+		data["shoal_id"] = shoal_id
 	if for_owner and loading_port_id != 0:
 		data["loading_port_id"] = loading_port_id
 		data["loading_goods"] = loading_goods
@@ -382,8 +383,6 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.upgrades.assign(Array(data["upgrades"] as PackedInt64Array))
 	ship.guns.assign(data["guns"] as Dictionary)
 	ship.hold.assign(Array(data["hold"] as PackedInt64Array))
-	ship.ability_left = data["ability_left"]
-	ship.ability_reload = data.get("ability_reload", 0.0)
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
 	ship.boats_out = data.get("boats_out", 0)
@@ -427,6 +426,9 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.attack_target_id = data.get("attack_target_id", 0)
 	ship.boarding_target_id = data.get("boarding_target_id", 0)
 	ship.hunt_target_id = data.get("hunt_target_id", 0)
+	ship.shoal_id = data.get("shoal_id", 0)
+	ship.net_place = data.get("net_place", Vector2.ZERO)
+	ship.net_progress = data.get("net_progress", 0.0)
 	ship.loading_port_id = data.get("loading_port_id", 0)
 	ship.loading_goods = data.get("loading_goods", Goods.NONE)
 	ship.exchange_port_id = data.get("exchange_port_id", 0)

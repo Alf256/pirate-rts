@@ -65,12 +65,71 @@ func test_only_the_back_shows_while_it_swims() -> void:
 			assert_float(middle).is_greater(-0.5 * Carcass.GIRTHS[breed])
 
 
-func test_it_rounds_its_back_then_lifts_its_tail_to_dive() -> void:
+## La tête mène, la queue suit : le dos s'arrondit, puis la queue sort la dernière. À tout
+## moment de sa nage où elle plonge.
+func test_its_body_bends_as_it_dives() -> void:
+	for beat: float in _beats():
+		var dive: Vector2 = _dive(WhaleBreed.HUMPBACK, beat)
+		assert_float(rad_to_deg(dive.x)).is_greater(20.0)
+		assert_float(dive.y).is_greater(0.5)
+
+
+## La baleine à bosse fait le gros dos : elle se plie plus que la baleine bleue.
+func test_a_humpback_dives_with_a_rounder_back() -> void:
+	var humpback: float = 0.0
+	var blue: float = 0.0
+	for beat: float in _beats():
+		var round_bend: float = _dive(WhaleBreed.HUMPBACK, beat).x
+		var long_bend: float = _dive(WhaleBreed.BLUE, beat).x
+		assert_float(round_bend).is_greater(long_bend)
+		humpback += round_bend
+		blue += long_bend
+	assert_float(humpback / blue).is_greater(1.2)
+
+
+## Un sillage en surface, qui s'efface quand elle s'enfonce, et aucun de loin.
+func test_a_wake_follows_it_only_at_the_surface() -> void:
 	var node: WhaleNode = auto_free(WhaleNode.new())
 	add_child(node)
-	assert_float(node.bend(0, 4.0)).is_equal(0.0)
-	assert_float(node.bend(0, 9.5)).is_greater(0.0)
-	assert_float(node.bend(0, 11.2)).is_less(0.0)
+	node.cycle = 0.0
+	var time: float = 0.0
+	for _step: int in 80:
+		time += 0.05
+		_whale.position.x += 0.12
+		node.show_whale(_whale, time)
+		node.advance(0.05, time)
+	assert_float(node._wake.strength).is_greater(0.7)
+	_whale.is_far = true
+	for _step: int in 60:
+		time += 0.05
+		_whale.position.x += 0.12
+		node.show_whale(_whale, time)
+		node.advance(0.05, time)
+	assert_bool(node._wake.visible).is_false()
+	_whale.is_far = false
+	node.show_whale(_whale, time)
+	node.leave()
+	for _step: int in 160:
+		node.advance(0.05, time)
+	assert_bool(node._wake.visible).is_false()
+
+
+## Hors de vue, elle s'enfonce sur son élan au lieu de se figer.
+func test_it_keeps_gliding_when_it_leaves_the_view() -> void:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	add_child(node)
+	for step: int in 40:
+		_whale.position.x += 0.12
+		node.show_whale(_whale, step * 0.05)
+		node.advance(0.05, step * 0.05)
+	node.leave()
+	var from: Vector3 = node.position
+	var last: Vector3 = from
+	for _step: int in 80:
+		node.advance(0.1, 2.0)
+		assert_float(node.position.distance_to(last)).is_between(0.18, 0.3)
+		last = node.position
+	assert_float(last.distance_to(from)).is_greater(14.0)
 
 
 func test_it_comes_up_when_seen_and_dives_when_lost() -> void:
@@ -89,6 +148,46 @@ func test_it_comes_up_when_seen_and_dives_when_lost() -> void:
 	assert_object(display.node_for(_whale.id)).is_same(node)
 	_play(display, 12.0)
 	assert_object(display.node_for(_whale.id)).is_null()
+
+
+## D'une image à l'autre, le corps ne saute jamais, quel que soit l'instant de la plongée.
+func test_it_never_jerks_while_swimming_diving_or_leaping() -> void:
+	for dive_at: float in [0.3, 1.7, 3.2, 5.0, 7.9]:
+		for is_leap: bool in [false, true]:
+			var node: WhaleNode = auto_free(WhaleNode.new())
+			add_child(node)
+			node.show_whale(_whale, 0.0)
+			node.cycle = 0.0
+			var time: float = 0.0
+			var last: Vector3 = _bearing(node)
+			var speed: float = 0.0
+			while time < 45.0:
+				time += 1.0 / 60.0
+				node._is_under = time > 8.0 + dive_at and time < 24.0
+				node.advance(1.0 / 60.0, 0.0)
+				if node.cycle > WhaleNode.BOTTOM:
+					node.is_breaching = is_leap
+				var now: Vector3 = _bearing(node)
+				# Au fond, le saut se prépare hors de vue.
+				if now.x > -9.0 and last.x > -9.0:
+					assert_float(absf(now.y - last.y)).is_less(1.2)
+					assert_float(absf(now.x - last.x - speed)).is_less(0.03)
+				speed = now.x - last.x
+				last = now
+
+
+func test_a_blow_ends_even_if_the_whale_dives() -> void:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	add_child(node)
+	node.show_whale(_whale, 0.0)
+	node.cycle = 1.0
+	node._is_under = true
+	node.advance(0.1, 0.0)
+	assert_float(node.cycle).is_equal(WhaleNode.DIVE_START)
+	assert_int(node.bursts(node.cycle).size()).is_equal(1)
+	assert_float(node.bursts(node.cycle)[0].age).is_between(0.05, 0.3)
+	node.advance(1.0, 0.0)
+	assert_float(node.bursts(node.cycle)[0].age).is_greater(0.35)
 
 
 func test_only_the_blow_shows_from_afar() -> void:
@@ -413,3 +512,43 @@ func _click(input: OrderInput) -> void:
 	click.pressed = true
 	click.position = get_viewport().get_visible_rect().size / 2.0
 	input._unhandled_input(click)
+
+
+## Hauteur du corps, et son inclinaison en degrés.
+func _bearing(node: WhaleNode) -> Vector3:
+	var shown: Transform3D = node.pose(0, node.cycle)
+	return Vector3(shown.origin.y, rad_to_deg(asin(clampf(shown.basis.x.y, -1.0, 1.0))), 0.0)
+
+
+## Les moments de la nage, sinon tirés au hasard.
+func _beats() -> Array[float]:
+	var beats: Array[float] = []
+	for index: int in 8:
+		beats.append(TAU * index / 8.0)
+	return beats
+
+
+## Plongée d'une baleine : sa plus grande courbure, puis la plus grande hauteur de sa queue.
+func _dive(breed: int, beat: float) -> Vector2:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	add_child(node)
+	node.wear(breed)
+	_whale.breed = breed
+	node.show_whale(_whale, 0.0)
+	node._beat = beat
+	node.cycle = 7.0
+	node._is_under = true
+	var dive := Vector2(0.0, -INF)
+	while node.cycle < 13.0:
+		var before: PackedVector4Array = node.spine()
+		node.advance(1.0 / 60.0, 0.0)
+		var spine: PackedVector4Array = node.spine()
+		for link: int in WhaleNode.LINKS:
+			# Aucun point ne saute, et les vertèbres gardent leur longueur.
+			assert_float(spine[link].distance_to(before[link])).is_less(0.15)
+			if link > 0:
+				var bone := Vector2(spine[link].x - spine[link - 1].x, spine[link].y - spine[link - 1].y)
+				assert_float(bone.length()).is_equal_approx(WhaleNode.LINK, 0.001)
+		dive.x = maxf(dive.x, spine[0].z - spine[WhaleNode.LINKS - 1].z)
+		dive.y = maxf(dive.y, (node.pose(0, node.cycle) * Vector3(spine[0].x, spine[0].y, 0.0)).y)
+	return dive

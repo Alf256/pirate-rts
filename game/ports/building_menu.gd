@@ -333,6 +333,12 @@ func _show_farm(port: Port, index: int) -> void:
 		actions.append(ExploitationActions.upgrade_building(_view, port, index))
 		if port.damage_of(index) > 0.0:
 			actions.append(BuildingActions.repair(_view, port, index))
+		if building == Building.FISHING_HUT:
+			_effect.text += "\n" + ExploitationActions.describe_boat(_view, port)
+			if FishingSystem.has_boat_yard(_view.balance(), port) and (
+				not _view.ships.has(port.boat_id)
+			):
+				actions.append(ExploitationActions.rebuild_boat(_view, port))
 	_actions.show_actions(actions)
 
 

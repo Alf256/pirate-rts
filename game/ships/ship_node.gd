@@ -34,7 +34,7 @@ const GALE_EASE: float = 1.2
 ## Vent à partir duquel l'équipage se bat contre la tempête, et vitesse sous laquelle il
 ## se croit à l'arrêt.
 const CREW_GALE: float = 0.3
-const CREW_STILL: float = 0.4
+const CREW_STILL: float = 0.8
 ## Les marins restent aux canons ce temps après une bordée, en secondes.
 const CREW_FIGHT: float = 14.0
 
@@ -51,6 +51,8 @@ var _fittings: ShipFittings
 var _guns: ShipGuns
 var _crew: ShipCrew
 var _captain: ShipCaptain
+## Ceux d'une barque de pêche, qui n'a ni pont ni capitaine.
+var _fishers: FishingCrew
 var _pennant: FlagshipPennant
 var _carcass: Carcass
 var _launch: float = 1.0
@@ -76,7 +78,6 @@ var _fight_left: float = 0.0
 @onready var _level_label: Label3D = $LevelLabel
 @onready var _repair_label: Label3D = $RepairLabel
 @onready var _rescue_label: Label3D = $RescueLabel
-@onready var _ability_label: Label3D = $AbilityLabel
 @onready var _flagship_icon: Sprite3D = $FlagshipIcon
 @onready var _explorer_place: Transform3D = _explorer.transform
 @onready var _crates: Node3D = $Cargo/Crates
@@ -89,7 +90,7 @@ func _ready() -> void:
 	_fit_parts(ModelScale.SHIP)
 	_signs.append(SignScale.follow(self, [
 		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
-		_ability_label, _soldiers_label, _flagship_icon,
+		_soldiers_label, _flagship_icon,
 	], MODEL_HEIGHT))
 	_signs.append(SignScale.follow(_cargo, [_goods], MODEL_HEIGHT))
 	_signs.append(SignScale.follow(self, [_hold_label], MODEL_HEIGHT))
@@ -110,6 +111,7 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 		_model.queue_free()
 	_pennant = null
 	var look: ShipModels.Look = ShipModels.look_of(type, faction, ship_class)
+	_fishers = null
 	_model = ShipModels.create(look, faction)
 	_model.scale = Vector3.ONE * size
 	add_child(_model)
@@ -117,6 +119,14 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	NightLamp.sail(_model)
 	ShipModels.light_fires(_model)
 	_fit_parts(size)
+	if ship_class == ShipClass.FISHING_BOAT:
+		_guns = null
+		_crew = null
+		_captain = null
+		_fittings = ShipFittings.new()
+		_model.add_child(_fittings)
+		_fishers = FishingCrew.board(_model, faction)
+		return
 	_crates.position = ShipModels.places(_model, "hold")[0] * size
 	_explorer.position = ShipModels.places(_model, "explorer")[0] * size
 	_fittings = ShipFittings.create(_model, faction)
@@ -125,6 +135,12 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	_model.add_child(_guns)
 	_crew = ShipCrew.board(_model, faction, ShipModels.CREW[look])
 	_captain = ShipCaptain.board(_model, faction)
+
+
+## Le pêcheur hale tant que le filet est à l'eau.
+func show_net(is_out: bool) -> void:
+	if _fishers != null:
+		_fishers.is_hauling = is_out
 
 
 func show_modules(modules: Array[int]) -> void:
@@ -224,12 +240,6 @@ func show_name(ship_name: String) -> void:
 ## Part de la coque qui reste, de 0 à 1.
 func show_hull(ratio: float) -> void:
 	_hull_bar.show_ratio(ratio)
-
-
-## Tous voient qu'un navire se sert de sa capacité : l'adversaire peut y répondre.
-func show_ability(ship: Ship) -> void:
-	_ability_label.visible = ship.is_ability_active()
-	_ability_label.text = ShipType.ABILITIES[ship.type]
 
 
 ## Le niveau 1, le plus courant, ne s'affiche pas pour ne pas charger l'écran. Une grosse
