@@ -26,6 +26,7 @@ var _is_placing: bool = false
 @onready var _ship_panel: ShipPanel = %ShipPanel
 @onready var _attack_gauges: AttackGauges = %AttackGauges
 @onready var _ammo_choice: AmmoChoice = %AmmoChoice
+@onready var _fire_controls: FireControls = %FireControls
 @onready var _ship_help: ShipHelp = %ShipHelp
 @onready var wind_rose: WindRose = %WindRose
 @onready var _night_sign: NightSign = %NightSign
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_port_menu.yield_to(building_menu.is_under)
 	_ship_panel.order_given.connect(order_given.emit)
 	_ammo_choice.order_given.connect(order_given.emit)
+	_fire_controls.order_given.connect(order_given.emit)
 	_soldiers_panel.order_given.connect(order_given.emit)
 
 
@@ -55,6 +57,7 @@ func show_view(view: PlayerView) -> void:
 	_ship_panel.show_view(view)
 	_attack_gauges.show_view(view)
 	_ammo_choice.show_view(view)
+	_fire_controls.show_view(view)
 	_ship_help.show_view(view)
 	minimap.show_view(view)
 	wind_rose.show_view(view)
@@ -70,6 +73,7 @@ func set_selected(ship_ids: Array[int]) -> void:
 	_ship_panel.set_selected(ship_ids)
 	_attack_gauges.set_selected(ship_ids)
 	_ammo_choice.set_selected(ship_ids)
+	_fire_controls.set_selected(ship_ids)
 	_ship_help.set_selected(ship_ids)
 	_refresh_panel()
 

@@ -70,6 +70,23 @@ func test_without_powder_or_shot_it_stops_and_its_owner_is_told_once() -> void:
 		_state.ships.erase(foe.id)
 
 
+## « Feu ! » sans munitions dit pourquoi rien ne part, et une salve commandée en brûle aussi.
+func test_a_commanded_salvo_needs_ammunition() -> void:
+	var ship: Ship = _ship(SEA)
+	_foe(SEA + Vector2(0, 15)).guns.clear()
+	ship.fire_stance = FireStance.ON_COMMAND
+	_simulation.advance(1.0)
+	assert_int(ship.powder).is_equal(300)
+	assert_str(_simulation.submit(FRENCH_ID, FireStanceSystem.fire_order([ship.id]))).is_empty()
+	_simulation.advance(1.0)
+	assert_int(ship.powder).is_equal(292)
+	ship.powder = 0
+	_simulation.advance(20.0)
+	assert_str(
+		_simulation.submit(FRENCH_ID, FireStanceSystem.fire_order([ship.id]))
+	).contains("poudre")
+
+
 func test_chain_shot_wins_up_close_and_loses_far_away() -> void:
 	var ship: Ship = _ship(SEA)
 	for gun: int in [GunType.HEAVY_CANNON, GunType.GREAT_CULVERIN]:
