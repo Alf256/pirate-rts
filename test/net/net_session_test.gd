@@ -77,11 +77,11 @@ func test_everyone_sees_a_guest_fight() -> void:
 	guest.client.send_order(
 		AttackSystem.attack_order([guest.view.own_ships()[0].id], target.id)
 	)
-	# Les départs sont éloignés : le trajet dure une vingtaine de secondes de jeu.
+	# Les départs sont éloignés : le trajet dure 45 secondes de jeu.
 	Engine.time_scale = 4.0
 	for seat: Seat in _seats:
 		await _wait_until(
-			func() -> bool: return seat.view.ships[target.id].hull < target.hull, 12.0
+			func() -> bool: return seat.view.ships[target.id].hull < target.hull, 25.0
 		)
 	Engine.time_scale = 1.0
 	for player_id: int in [1, 2, 3]:
