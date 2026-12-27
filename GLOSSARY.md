@@ -21,7 +21,6 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Classe | `ShipClass` | Petit navire (`SMALL`) : goélette, chébec ou patache ; puis frégate, galion, vaisseau de ligne (`SHIP_OF_THE_LINE`) ou baleinier (`WHALER`), choisi une fois pour toutes. Le navire amiral n'en a pas (`NONE`) |
 | Apparence d'un navire | `ShipModels.Look` | Modèle qui montre un navire : celui de son type pour un navire amiral, sinon celui de sa classe. L'aviso (`AVISO`) attend que les Anglais soient jouables |
 | Statistiques d'un navire | `ShipStats` | Ce qui distingue un type, en facteurs des valeurs communes de `Balance` |
-| Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
 | Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale. Une place contient 1 cargaison, ou 4 de bois, de pierre ou de nourriture (`units_per_hold`) |
 | Échange | `ExchangeSystem`, `ExchangePanel` | Ce qu'un navire à quai (`DOCK`) emporte (`TAKE`) ou dépose (`DROP`) dans un port de son joueur |
 | Module | `ShipModule` | Équipement d'un navire, un à chacun de ses deux premiers niveaux : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
@@ -193,7 +192,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Lettre de marque | `letter_of_marque` | Compétence des corsaires français : leurs navires abordent comme ceux des pirates |
 | Gros navire | `ShipClass.is_big` | Navire qui a choisi sa classe : frégate, galion, vaisseau de ligne ou baleinier |
 | Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Compagnie des Indes (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
-| Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. À ne pas confondre avec la capacité d'un navire |
+| Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
 | Quête | `Quest`, `QuestSystem` | But proposé à un joueur, pour une de ses colonies (`port_id`), contre une récompense ; lui seul la connaît |

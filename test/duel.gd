@@ -1,7 +1,7 @@
 class_name Duel
 extends RefCounted
 ## Combat à un contre un entre deux navires joués par des scripts. Les deux jouent pareil :
-## ils attaquent, et déclenchent leur capacité au contact ; un pirate va à l'abordage. Les
+## ils attaquent ; un pirate va à l'abordage. Les
 ## canons tirent seuls. Le hasard des tirs est fixé d'avance.
 
 const DISTANCES: Array[float] = [25.0, 50.0, 80.0, 120.0]
@@ -73,8 +73,6 @@ static func fight(
 
 
 static func _play(simulation: Simulation, ship: Ship, foe: Ship) -> void:
-	if ship.position.distance_to(foe.position) < CONTACT and AbilitySystem.is_ready(ship):
-		simulation.submit(ship.owner_id, AbilitySystem.use_order([ship.id]))
 	if ship.attack_target_id == foe.id or ship.boarding_target_id == foe.id:
 		return
 	if simulation._state.players[ship.owner_id].faction == Faction.PIRATE:

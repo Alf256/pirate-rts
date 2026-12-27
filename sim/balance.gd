@@ -139,13 +139,13 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 		{&"hull": 1.15}
 	),
 	Skill.create(
-		&"handling", "Manœuvre", "Capacité de retour %d %% plus vite", 1,
+		&"handling", "Manœuvre", "Navires : virage %d %% plus rapide", 1,
 		[
 			Skill.Specialty.SMUGGLING,
 			Skill.Specialty.PIRACY,
 			Skill.Specialty.PRIVATEERING,
 		],
-		{&"ability_reload": 0.5}
+		{&"turn_rate": 1.2}
 	),
 	Skill.create(
 		&"workshops", "Ateliers", "Recettes %d %% plus rapides", 1,
@@ -706,20 +706,17 @@ var max_hull: float = 150.0  # Repère
 var ship_stats: Dictionary[int, ShipStats] = {
 	ShipType.FRIGATE: ShipStats.create({
 		&"turn_rate": 1.35,
-		&"ability_effect": 4.0, &"ability_time": 3.0, &"ability_reload_time": 20.0,
 	}),
 	ShipType.GALLEON: ShipStats.create({
 		&"hull": 1.2, &"speed": 0.8, &"turn_rate": 0.75, &"gun_reload": 1.15, &"holds": 2,
-		&"ability_effect": 0.5, &"ability_time": 5.0, &"ability_reload_time": 30.0,
 	}),
 	ShipType.BRIG: ShipStats.create({
 		&"hull": 0.8, &"speed": 1.15, &"turn_rate": 1.1,
 		&"boarding_time": 0.35,
-		&"ability_effect": 1.5, &"ability_time": 5.0, &"ability_reload_time": 25.0,
 	}),
 }  # Repère
 ## Les classes, sauf le navire amiral, qui garde les valeurs de son type. Le type donne à
-## tous la capacité et le temps d'abordage.
+## tous le temps d'abordage.
 var class_stats: Dictionary[int, ShipStats] = {
 	ShipClass.SMALL: ShipStats.create({
 		&"hull": 0.6, &"speed": 1.25, &"turn_rate": 1.2, &"guns": 5,
@@ -785,7 +782,8 @@ var upgrade_hold: int = 1
 var upgrade_speed: float = 0.1
 var upgrade_harpoon: float = 0.1
 ## Améliorations de combat : ce qui reste de la recharge, puis la chance de toucher ajoutée en
-## deçà ou au-delà de `close_distance`, la bonne distance d'un canon court.
+## deçà ou au-delà de `close_distance`, la bonne distance d'un canon court. Un pirate y tire
+## aussi « à bout portant », avec la compétence.
 var upgrade_gun_reload: float = 0.85
 var upgrade_hit_chance: float = 0.1
 var close_distance: float = 24.0
@@ -842,8 +840,6 @@ var whale_hit_share: float = 1.0 / 3.0
 var whale_hull: float = 30.0  # Repère
 ## Chance qu'une bordée chavire une baleinière partie à l'abordage de ce côté.
 var boat_hit_chance: float = 0.15  # Repère
-## Distance où un pirate tire « à bout portant », avec la compétence.
-var point_blank_range: float = 15.0  # Repère
 ## Pendant une attaque, le navire se tient à cette part de la bonne distance de ses canons.
 var attack_distance_share: float = 0.8  # Repère
 ## Avec des boulets chaînés, il s'approche davantage.
@@ -1285,7 +1281,7 @@ func ball_damage(ship: Ship, gun: int, ammo: int, distance: float) -> float:
 		* lerpf(stats_of_gun(gun).near_damage, stats_of_gun(gun).far_damage, way)
 		* lerpf(ammo_damage[ammo][0] as float, ammo_damage[ammo][1] as float, way)
 	)
-	if distance <= point_blank_range:
+	if distance <= close_distance:
 		damage *= skill_factor(ship.owner_id, &"point_blank_damage")
 	return damage
 
@@ -1300,10 +1296,6 @@ func attack_distance_of(ship: Ship) -> float:
 		stats_of_gun(main).good_min, stats_of_gun(main).good_max,
 		chain_distance_share if ship.loaded_ammo() == Ammo.CHAIN_SHOT else attack_distance_share
 	)
-
-
-func ability_reload_time_of(ship: Ship) -> float:
-	return ship_stats[ship.type].ability_reload_time * skill_factor(ship.owner_id, &"ability_reload")
 
 
 func ship_vision_of(ship: Ship) -> float:
