@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FOLIAGE, FOLIAGE_HEIGHT, FOLIAGE_WIDTH } from './foliage.js';
 import { random } from './shared.js';
-import { CLIFF_PANELS, WILD_SHAPES } from './wilds.js';
+import { WILD_SHAPES } from './wilds.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 /** Marge en pixels, pour ne pas déborder sur le dessin voisin. */
@@ -441,13 +441,6 @@ const crag = plant(79, (p) => {
 /** Bloc posé sur la grève. */
 const coastRock = plant(81, (p) => p.scan('coastRock', WILD_SHAPES.coast, { size: 0.34, at: [0, -0.03, 0], low: 0.7 }));
 const driftwood = plant(85, (p) => p.scan('driftwood', WILD_SHAPES.trunk, { size: 0.3, at: [0, 0.05, 0], low: 0.6 }));
-/** Pan de falaise d'une unité de haut, la paroi vers +X. */
-const cliff = (index) => plant(87 + index, (p) => {
-  p.scan('cliff', WILD_SHAPES.cliffs[index], { low: 0.55 });
-});
-
-const CLIFFS = Array.from({ length: CLIFF_PANELS }, (_, index) => `cliff_${index + 1}`);
-
 const species = {
   palm: palm(11, 1.55, 0.35),
   palm_leaning: palm(13, 1.2, 0.85),
@@ -480,13 +473,12 @@ const species = {
   crag,
   coast_rock: coastRock,
   driftwood,
-  ...Object.fromEntries(CLIFFS.map((name, index) => [name, cliff(index)])),
 };
 
 /** Les espèces hautes existent aussi en version lointaine ; les autres ne se voient pas de loin. */
 const TALL = [
   'palm', 'palm_leaning', 'palm_royal', 'palm_cluster', 'fan_palm', 'kapok', 'jungle_tree', 'fig', 'island_tree', 'mangrove', 'acacia', 'rock', 'mossy_rock', 'crag',
-  'coast_rock', 'driftwood', ...CLIFFS,
+  'coast_rock', 'driftwood',
 ];
 
 export const nature = Object.fromEntries([

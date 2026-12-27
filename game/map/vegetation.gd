@@ -1,13 +1,11 @@
 class_name Vegetation
 extends Node3D
-## Arbres, plantes basses, rochers et falaises d'un carré de terre, selon son paysage. Un
+## Arbres, plantes basses et rochers d'un carré de terre, selon son paysage. Un
 ## carré hors de l'écran n'est pas dessiné. Les arbres viennent de `Forest`, ne
 ## tombent que sous la hache et repoussent ; le reste s'écarte devant ce qui est bâti.
 
 ## Écart moyen entre deux plantes basses.
 const PLANT_SPACING: float = 2.4
-## Un pan de falaise déborde d'autant autour de son pied.
-const CLIFF_BREADTH: float = 4.0
 
 const MATERIAL: ShaderMaterial = preload("res://assets/models/foliage.tres")
 const MODELS: Dictionary[StringName, PackedScene] = {
@@ -42,10 +40,6 @@ const MODELS: Dictionary[StringName, PackedScene] = {
 	&"crag": preload("res://assets/models/crag.glb"),
 	&"coast_rock": preload("res://assets/models/coast_rock.glb"),
 	&"driftwood": preload("res://assets/models/driftwood.glb"),
-	&"cliff_1": preload("res://assets/models/cliff_1.glb"),
-	&"cliff_2": preload("res://assets/models/cliff_2.glb"),
-	&"cliff_3": preload("res://assets/models/cliff_3.glb"),
-	&"cliff_4": preload("res://assets/models/cliff_4.glb"),
 }
 ## Trop basses pour que leur ombre se voie.
 const FLAT_PLANTS: Array[StringName] = [
@@ -70,10 +64,6 @@ const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 	&"crag": preload("res://assets/models/crag_far.glb"),
 	&"coast_rock": preload("res://assets/models/coast_rock_far.glb"),
 	&"driftwood": preload("res://assets/models/driftwood_far.glb"),
-	&"cliff_1": preload("res://assets/models/cliff_1_far.glb"),
-	&"cliff_2": preload("res://assets/models/cliff_2_far.glb"),
-	&"cliff_3": preload("res://assets/models/cliff_3_far.glb"),
-	&"cliff_4": preload("res://assets/models/cliff_4_far.glb"),
 }
 ## Part des places occupées par chaque plante basse ; le reste est vide.
 const PLANTS: Dictionary[int, Dictionary] = {
@@ -99,8 +89,6 @@ var _low_plants: Array[MultiMeshInstance3D] = []
 var _tall_plants: Dictionary[MultiMeshInstance3D, StringName] = {}
 ## Où se trouve chaque plante encore debout. Les arbres sont à part.
 var _places: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
-## De même pour les pans de falaise et leurs blocs, qui s'ouvrent seulement devant une route ou un bâtiment.
-var _cliffs: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
 ## Rang dans la forêt de chaque arbre encore debout, dans l'ordre où il est dessiné.
 var _trees: Dictionary[MultiMeshInstance3D, PackedInt32Array] = {}
 ## Premier et dernier rang des arbres de chaque espèce, debout ou non.
@@ -140,12 +128,6 @@ func grow(forest: Forest, grove: Forest.Grove) -> void:
 	var plants: Dictionary[StringName, Array] = Forest.sow(grove, random, PLANTS, PLANT_SPACING, true)
 	for model: StringName in plants:
 		_low_plants.append(_plant(model, plants[model]))
-	var cliffs: Dictionary[StringName, Array] = Cliffs.places(grove.relief, grove.area, random)
-	for model: StringName in cliffs:
-		var rocks: MultiMeshInstance3D = _plant(model, cliffs[model])
-		_tall_plants[rocks] = model
-		_cliffs[rocks] = _places[rocks]
-		_places.erase(rocks)
 
 
 ## Fait disparaître cet arbre. Renvoie faux s'il ne pousse pas ici.
@@ -207,11 +189,6 @@ func settle(tree: int, height: float) -> bool:
 ## Écarte tout ce qui pousse dans ce rayon, sauf les arbres.
 func clear(center: Vector2, radius: float) -> void:
 	_clear(_places, center, radius)
-
-
-## Retire les pans de falaise dressés ici : une route ou un bâtiment prend leur place.
-func break_cliffs(center: Vector2, radius: float) -> void:
-	_clear(_cliffs, center, radius + CLIFF_BREADTH)
 
 
 func _clear(

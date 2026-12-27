@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cjkoetegdo0dn"
-path="res://.godot/imported/cliff_2_far.glb-b8ecf77a2de29d697ef4f38e560013d8.scn"
+uid="uid://buffix3fux2wd"
+path="res://.godot/imported/cart_dress_spanish.glb-c19a96d08b0899e742b98b1b17d1e1f6.scn"
 
 [deps]
 
-source_file="res://assets/models/cliff_2_far.glb"
-dest_files=["res://.godot/imported/cliff_2_far.glb-b8ecf77a2de29d697ef4f38e560013d8.scn"]
+source_file="res://assets/models/cart_dress_spanish.glb"
+dest_files=["res://.godot/imported/cart_dress_spanish.glb-c19a96d08b0899e742b98b1b17d1e1f6.scn"]
 
 [params]
 

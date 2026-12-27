@@ -205,10 +205,10 @@ func _add_ways(
 	var stops: Dictionary[String, Array] = {}
 	for mark: Node in place.model.find_children("*_*", "Node3D", true, false):
 		var words: PackedStringArray = mark.name.split("_")
-		if words[0] not in ["stand", "walk"] or words[1] in OUTDOORS:
+		if words[0] not in ["stand", "walk", "round"] or words[1] in OUTDOORS:
 			continue
 		var part: String = _part_of(mark, place.model)
-		var route: String = mark.name if words[0] == "stand" else "walk_%s_%s" % [words[1], words[2]]
+		var route: String = mark.name if words[0] == "stand" else "%s_%s_%s" % [words[0], words[1], words[2]]
 		stops.get_or_add("%s/%s" % [part, route], []).append(
 			TownLife._within(place.model, mark as Node3D).origin
 		)
@@ -223,7 +223,7 @@ func _add_ways(
 			for looseness: int in GIRTHS.size():
 				_girth = GIRTHS[looseness]
 				_step_up = STEPS_UP[looseness]
-				for end: int in mini(stops[key].size(), 2):
+				for end: int in 1 if "round_" in key else mini(stops[key].size(), 2):
 					var found: Array[Vector3] = _way_from(place, stops[key][-end])
 					if not found.is_empty() and (best.is_empty() or _length(found) < _length(best)):
 						best = found

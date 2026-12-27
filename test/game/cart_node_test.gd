@@ -78,6 +78,17 @@ func test_it_turns_back_around_its_wheels() -> void:
 	assert_float((places[0] - places[1]).normalized().x).is_less(-0.9)
 
 
+func test_each_faction_has_its_own_cart() -> void:
+	var seen: Array[Mesh] = []
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var cart: CartNode = auto_free(CartNode.new())
+		add_child(cart)
+		cart.set_faction(faction)
+		var paint: MeshInstance3D = cart._dress.find_children("*", "MeshInstance3D", true, false)[0]
+		assert_array(seen).not_contains([paint.mesh])
+		seen.append(paint.mesh)
+
+
 func test_each_load_has_its_model_and_an_empty_cart_has_none() -> void:
 	var seen: Array[Mesh] = []
 	for goods: int in [
@@ -89,6 +100,31 @@ func test_each_load_has_its_model_and_an_empty_cart_has_none() -> void:
 		seen.append(mesh)
 	_step(Vector2.ZERO, Goods.NONE)
 	assert_object(_cart._load).is_null()
+
+
+## Sur une route bombée, un dévers ou une pente, les deux roues touchent le sol sans y entrer, et
+## les sabots aussi.
+@warning_ignore("unused_parameter")
+func test_wheels_and_hooves_rest_on_the_ground(ground: Callable, test_parameters := [
+	[func(place: Vector2) -> float: return 1.0 - absf(place.y) * 0.2],
+	[func(place: Vector2) -> float: return 3.0 + place.y * 0.3],
+	[func(place: Vector2) -> float: return 3.0 + place.x * 0.3 - place.y * 0.1],
+]) -> void:
+	_cart.setup(ground)
+	_step(Vector2.ZERO)
+	_drive([Vector2.ZERO, Vector2(6, 0)], 1.0)
+	for frame: int in 90:
+		_step(Vector2(6, 0))
+	var half: float = CartNode.HALF_TRACK
+	for foot: Vector3 in [Vector3(0, 0, half), Vector3(0, 0, -half)]:
+		_assert_on_ground(_cart._cart.transform * foot, ground)
+	for x: float in [CartNode.HIND_HOOVES, CartNode.FORE_HOOVES]:
+		for z: float in [-CartNode.HALF_HOOVES, CartNode.HALF_HOOVES]:
+			_assert_on_ground(_cart._mule.transform * Vector3(x, 0, z), ground)
+
+
+func _assert_on_ground(foot: Vector3, ground: Callable) -> void:
+	assert_float(foot.y).is_equal_approx(ground.call(MapSpace.to_map(foot)) as float, 0.012)
 
 
 func test_it_follows_the_slope_and_hides_at_home() -> void:

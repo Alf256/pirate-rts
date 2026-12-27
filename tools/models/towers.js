@@ -24,7 +24,7 @@ function stoneTower(b, style) {
     lantern(b, 0.62, 0.98, 0.14);
   });
   for (const z of [-0.42, 0.42]) cannon(b, 0.42, FLOOR, z);
-  b.mark('stand_guard', -0.35, FLOOR, 0.62, -Math.PI / 2);
+  b.rounds('guard', [[-0.4, FLOOR, 0.62, -Math.PI / 2], [0.05, FLOOR, 0.8, -Math.PI / 4]]);
   cannonballs(b, -0.55, FLOOR, 0.1);
   if (style.faction !== 'french') {
     b.at(-0.3, FLOOR, -0.4, 0, () => flagpole(b, style.faction, 0, 0, 0, 3));
@@ -75,7 +75,7 @@ function squareTower(b, style) {
     hipRoof(b, style, 1.3, 1.3, 1.28, { pitch: 0.5, over: 0.24 });
   });
   for (const z of [-0.36, 0.36]) cannon(b, 0.78, FLOOR, z);
-  b.mark('stand_guard', -0.2, FLOOR, 0.88, -Math.PI / 2);
+  b.rounds('guard', [[-0.4, FLOOR, 0.88, -Math.PI / 2], [0.4, FLOOR, 0.88, -Math.PI / 4]]);
   flagpole(b, style.faction, 0, FLOOR + 1.8, 0, 2.1);
 }
 
@@ -128,7 +128,7 @@ function woodenTower(b, style) {
   for (let i = 1; i < 11; i++) b.beam('planks', [1.62 - i * 0.036, i * 0.32, -0.5], [1.62 - i * 0.036, i * 0.32, -0.1], 0.045);
   lantern(b, 1.2, top + 0.9, 1.2);
   for (const z of [-0.45, 0.45]) cannon(b, 0.75, top + 0.06, z);
-  b.mark('stand_guard', -0.1, top + 0.06, 0.8, -Math.PI / 2);
+  b.rounds('guard', [[-0.7, top + 0.06, 0.85, -Math.PI / 2], [0.5, top + 0.06, 0.85, -Math.PI / 4]]);
   flagpole(b, 'pirate', 0, top + 2.1, 0, 2.6);
 }
 

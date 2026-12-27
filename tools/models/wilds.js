@@ -4,7 +4,7 @@ import { join, load, reduce } from './scans.js';
 import { random } from './shared.js';
 
 /**
- * Falaises, rochers et plantes de Poly Haven, allégés. Chacun a sa case dans
+ * Rochers et plantes de Poly Haven, allégés. Chacun a sa case dans
  * l'image des feuillages, comme les plantes peintes.
  */
 
@@ -12,9 +12,8 @@ const source = (model, part, options) => ({ model, part, resolution: '1k', ...op
 const leaves = (model, gain, part) => source(model, part, { isCutOut: true, gain });
 /** Matière de chaque case ajoutée à l'image des feuillages. */
 const SOURCES = {
-  cliff: source('coastal_cliff_02', null, { gain: 1.3 }),
-  coastRock: source('coast_rocks_05', null, { gain: 1.25, grey: 0.35 }),
-  mossStones: source('rock_moss_set_01', null, { gain: 1.1, grey: 0.5, isShaded: false }),
+  coastRock: source('coast_rocks_05', null, { gain: 2.1, grey: 0.6 }),
+  mossStones: source('rock_moss_set_01', null, { gain: 1.9, grey: 0.6, isShaded: false }),
   driftwood: source('dead_tree_trunk_02', null, { gain: 1.4, grey: 0.4 }),
   fernLeaf: leaves('fern_02', 1.7),
   anthurium: leaves('anthurium_botany_01', 1.9),
@@ -49,31 +48,6 @@ function shape(part, { shift = [0, 0, 0], turn = 0, size = 1 } = {}) {
   }
   geometry.setIndex([...part.index]);
   return geometry.toNonIndexed().translate(...shift).rotateY(turn).scale(size, size, size);
-}
-
-/** Pans de la falaise, dont les bords ne servent pas : ils s'amincissent. */
-export const CLIFF_PANELS = 4;
-const CLIFF_REACH = 19.5;
-/** Épaisseur gardée derrière la paroi : le plateau est déjà celui de l'île. */
-const CLIFF_DEPTH = 7;
-
-/** La falaise coupée en pans d'une unité de haut, de près et de loin, la paroi vers +X et son pied à l'origine. */
-function cliffs(part) {
-  const width = (2 * CLIFF_REACH) / CLIFF_PANELS;
-  return Array.from({ length: CLIFF_PANELS }, (_, i) => {
-    const from = i * width - CLIFF_REACH;
-    const slice = select(part, ({ x }) => x >= from && x < from + width);
-    const place = (vertex, axis) => slice.position[vertex * 3 + axis];
-    const vertices = [...new Set(slice.index)];
-    const side = Math.sign(vertices.reduce((sum, vertex) => sum + slice.normal[vertex * 3 + 2], 0));
-    const foot = Math.max(...vertices.map((vertex) => side * place(vertex, 2)));
-    const panel = select(slice, ({ z }) => side * z > foot - CLIFF_DEPTH);
-    const top = Math.max(...[...new Set(panel.index)].map((vertex) => place(vertex, 1)));
-    const options = { shift: [-from - width / 2, 0, -side * foot], turn: (side * Math.PI) / 2, size: 1 / top };
-    // Sans fusionner les bords de la texture : elle se plisserait.
-    return [[1000, 0.08], [280, 0.5]].map(([triangles, error]) => (
-      shape(reduce(panel, triangles, error, ['Prune']), options)));
-  });
 }
 
 /** Rameau de l'arbre des îles, photographié de face pour en couvrir la couronne. */
@@ -123,14 +97,14 @@ function spread({ position }, count) {
 
 async function prepare() {
   await readySimplifier();
-  const [cliff, coast, moss, trunk, fern, anthurium, calathea, pachira, island] = await Promise.all([
-    'coastal_cliff_02', 'coast_rocks_05', 'rock_moss_set_01', 'dead_tree_trunk_02', 'fern_02',
+  const [coast, moss, trunk, fern, anthurium, calathea, pachira, island] = await Promise.all([
+    'coast_rocks_05', 'rock_moss_set_01', 'dead_tree_trunk_02', 'fern_02',
     'anthurium_botany_01', 'calathea_orbifolia_01', 'pachira_aquatica_01', 'island_tree_02',
   ].map(load));
   const only = (model) => join(Object.values(model).flatMap((parts) => Object.values(parts)));
   const [tree] = Object.values(island);
   return {
-    cliffs: cliffs(only(cliff)), coast: only(coast), moss, trunk: only(trunk), fern, anthurium, calathea, pachira, tree,
+    coast: only(coast), moss, trunk: only(trunk), fern, anthurium, calathea, pachira, tree,
     crown: spread(tree.leaves, 60),
   };
 }
@@ -143,7 +117,6 @@ const both = (part, near, far, { rough = 1, ...options } = {}) => [
 const [, bark] = Object.entries(models.tree).find(([name]) => !['leaves', 'branches'].includes(name));
 
 export const WILD_SHAPES = {
-  cliffs: models.cliffs,
   /** Cailloux moussus du plus large au plus haut. */
   stones: [1, 2, 3, 4, 5, 6].map((i) => {
     const part = Object.values(models.moss[`rock0${i}`])[0];

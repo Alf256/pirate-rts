@@ -14,6 +14,9 @@ const GIRTH: float = 0.12
 const ANKLE: float = 0.3
 const BROW: float = 0.9
 const HEIGHT: float = 2.9
+## Encombrement d'une poule, au-dessus du sol, en unités de modèle.
+const HEN_GIRTH: float = 0.05
+const HEN_BACK: Vector2 = Vector2(0.06, 0.14)
 ## Le fût que roule le tonnelier, devant lui.
 const BARREL_REACH: float = 0.6
 const BARREL_HEIGHT: float = 0.17
@@ -53,7 +56,7 @@ func test_nobody_walks_home_through_a_wall() -> void:
 		var life: TownLife = TownLife.animate(model, home.faction, ModelScale.BUILDING)
 		life.set_process(false)
 		var blocked: Dictionary[String, bool] = {}
-		for person: RefCounted in life._walkers + life._standers:
+		for person: RefCounted in _everyone_in(life):
 			var trip: HomeTrip = person.trip
 			if trip == null:
 				continue
@@ -104,8 +107,34 @@ func test_a_town_first_seen_at_night_is_already_home() -> void:
 	var life: TownLife = TownLife.animate(
 		_model_of(Building.CLOTH_WORKSHOP, Faction.FRENCH), Faction.FRENCH, ModelScale.BUILDING
 	)
-	for person: RefCounted in life._walkers + life._standers:
+	for person: RefCounted in _everyone_in(life):
 		assert_bool(person.trip == null or not person.figure.visible).is_true()
+
+
+## Les poules vont au hasard : aucun point de leur terrain ne doit toucher un mur.
+func test_a_hen_can_go_anywhere_in_its_pen() -> void:
+	for home: Home in _homes():
+		var model: Node3D = _home_added(home.scenes[0], home)
+		var pen := PackedVector2Array()
+		var height: float = 0.0
+		for corner: Node3D in model.find_children("pen_hen_*", "Node3D", true, false):
+			pen.append(Vector2(corner.position.x, corner.position.z))
+			height = corner.position.y
+		if pen.is_empty():
+			continue
+		assert_int(Geometry2D.convex_hull(pen).size() - 1).override_failure_message(
+			"%s : terrain non convexe" % home.title
+		).is_equal(pen.size())
+		var solids: Array[TriangleMesh] = _solids_of(home)
+		var blocked: PackedVector2Array = []
+		for column: int in range(-80, 81):
+			for row: int in range(-80, 81):
+				var place := Vector2(column, row) * 0.05
+				if Geometry2D.is_point_in_polygon(place, pen):
+					var foot := Vector3(place.x, height, place.y)
+					if _is_crossed(_hen_at(foot, Vector3.RIGHT) + _hen_at(foot, Vector3.BACK), solids):
+						blocked.append(place)
+		assert_array(Array(blocked)).override_failure_message("%s : %s" % [home.title, blocked]).is_empty()
 
 
 func test_everyone_stands_on_the_ground() -> void:
@@ -156,6 +185,24 @@ func test_every_building_has_its_own_scene() -> void:
 			assert_int(_people_in(life)).override_failure_message(
 				"%s, camp %d" % [Building.NAMES[building], faction]
 			).is_greater_equal(2)
+
+
+## Une tournée, un porteur ou une ronde : une cour ne reste jamais figée.
+func test_someone_walks_in_every_yard() -> void:
+	for home: Home in _homes():
+		var model: Node3D = _home_added(home.scenes[0], home)
+		var life: TownLife = TownLife.animate(model, home.faction, ModelScale.BUILDING)
+		life.set_process(false)
+		var starts: Dictionary[Node3D, Vector3] = {}
+		for figure: Node in life.get_children():
+			if figure is MeshInstance3D and not figure.name.begins_with(TownLife.HEN):
+				starts[figure as Node3D] = (figure as Node3D).position
+		var farthest: float = 0.0
+		for step: int in WATCHED:
+			life._process(STEP)
+			for figure: Node3D in starts:
+				farthest = maxf(farthest, figure.position.distance_to(starts[figure]))
+		assert_float(farthest).override_failure_message(home.title).is_greater(0.4)
 
 
 func test_a_stopped_workshop_is_empty_until_it_works_again() -> void:
@@ -320,16 +367,27 @@ func _solids_of(home: Home) -> Array[TriangleMesh]:
 
 
 func _is_blocked(figure: MeshInstance3D, solids: Array[TriangleMesh]) -> bool:
-	if figure.name.begins_with(TownLife.HEN):
-		return false
 	var size: float = HEIGHT * figure.scale.x
 	var segments: Array[Array] = []
+	if figure.name.begins_with(TownLife.HEN):
+		return _is_crossed(_hen_at(figure.position, figure.basis.x.normalized()), solids)
 	for side: int in 8:
 		var foot: Vector3 = figure.position + Vector3.RIGHT.rotated(Vector3.UP, side * PI / 4.0) * GIRTH * size
 		segments.append([foot + Vector3.UP * ANKLE * size, foot + Vector3.UP * BROW * size])
 	if figure.name.begins_with("cooper") and figure.get_instance_shader_parameter(&"carry") > 0.5:
 		var middle: Vector3 = figure.position + Vector3.UP * BARREL_HEIGHT * size
 		segments.append([middle, middle + figure.basis.x.normalized() * BARREL_REACH * size])
+	return _is_crossed(segments, solids)
+
+
+func _hen_at(foot: Vector3, way: Vector3) -> Array[Array]:
+	var segments: Array[Array] = []
+	for side: Vector3 in [-way * HEN_GIRTH, way * HEN_GIRTH]:
+		segments.append([foot + side + Vector3.UP * HEN_BACK.x, foot + side + Vector3.UP * HEN_BACK.y])
+	return segments
+
+
+func _is_crossed(segments: Array[Array], solids: Array[TriangleMesh]) -> bool:
 	return segments.any(func(ends: Array) -> bool:
 		return solids.any(func(solid: TriangleMesh) -> bool:
 			return not solid.intersect_segment(ends[0], ends[1]).is_empty()))
@@ -339,6 +397,14 @@ func _drop_under(figure: Node3D, solids: Array[TriangleMesh]) -> float:
 	var from: Vector3 = figure.position + Vector3.UP * 0.15
 	var hit: Dictionary = solids[0].intersect_ray(from, Vector3.DOWN)
 	return INF if hit.is_empty() else absf((hit["position"] as Vector3).y - figure.position.y)
+
+
+static func _everyone_in(life: TownLife) -> Array[RefCounted]:
+	var people: Array[RefCounted] = []
+	people.append_array(life._walkers)
+	people.append_array(life._rounders)
+	people.append_array(life._standers)
+	return people
 
 
 static func _stays_out(figure: String) -> bool:
