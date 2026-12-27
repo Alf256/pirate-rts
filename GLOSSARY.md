@@ -95,6 +95,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Service | `ShipCrew.Duty` | Ce qui occupe tout l'équipage : mer, repos, tempête ou combat |
 | Équipage reposé | `crew_rest` | Navire réparé dans un port qui a une taverne : il aborde plus vite jusqu'à sa prochaine prise |
 | Route | `Port.roads`, `RoadSystem`, `RoadGround` | Chemin de la porte du dépôt (entrepôt ou port) à celle d'un bâtiment ou d'une exploitation |
+| Disposition | `DepositLayouts`, `FactionModels.sawmill_at` | Façon dont une exploitation est rangée ; un décor, que la carte seule choisit, donc le même pour tous |
 | Porte | `Doorway` | Où s'arrête la route d'un bâtiment, d'un port ou d'une exploitation, et la direction par laquelle on en sort (`outward`) |
 | Ouverture | `FarmGate`, `SeaMap.gate_turn` | Passage dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs, tourné vers la ville ; la route s'arrête devant |
 | Cour | `FarmYard`, `SeaMap.farm_yard` | Place de la maison d'une exploitation, dans la même clôture que l'ouvrage ; gardée libre dès le début |

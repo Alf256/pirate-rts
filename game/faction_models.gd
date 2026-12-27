@@ -178,6 +178,13 @@ const SAWMILLS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/building_sawmill_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/building_sawmill_pirate.glb"),
 }
+## La même, sa cour rangée autrement : deux scieries ne se ressemblent pas toujours.
+const PIT_SAWMILLS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/building_sawmill_english_2.glb"),
+	Faction.FRENCH: preload("res://assets/models/building_sawmill_french_2.glb"),
+	Faction.SPANISH: preload("res://assets/models/building_sawmill_spanish_2.glb"),
+	Faction.PIRATE: preload("res://assets/models/building_sawmill_pirate_2.glb"),
+}
 const SAWMILL_SITES: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/site_sawmill_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/site_sawmill_french.glb"),
@@ -437,6 +444,11 @@ const PAINT: StringName = &"paint"
 
 static func building_scene(building: int, faction: int) -> PackedScene:
 	return BUILDINGS[building][Building.style_of(building, faction)]
+
+
+## La scierie bâtie à `place`. Seul l'endroit choisit sa cour : tous les joueurs voient la même.
+static func sawmill_at(faction: int, place: Vector2) -> PackedScene:
+	return (PIT_SAWMILLS if posmod(hash(place.round()), 2) == 1 else SAWMILLS)[faction]
 
 
 static func building_site_scene(building: int, faction: int) -> PackedScene:
