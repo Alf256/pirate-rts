@@ -53,6 +53,7 @@ func _watch(state: Match, port: Port, delta: float) -> void:
 			port.capture_alert_time = state.time
 			state.emit_event(MatchEvent.create(LandCombatSystem.ALERT, {
 				"kind": LandCombatSystem.Kind.PORT, "position": port.position,
+				"port_name": port.port_name,
 			}), [port.owner_id])
 	port.capture_time_left -= delta
 	if port.capture_time_left <= TIME_MARGIN:

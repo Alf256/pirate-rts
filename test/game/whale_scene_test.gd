@@ -55,6 +55,16 @@ func test_each_breed_has_its_own_shape_and_blow() -> void:
 	assert_float(blows[WhaleBreed.SPERM].place.x).is_greater(blows[WhaleBreed.HUMPBACK].place.x)
 
 
+## Le dos sort de l'eau, le reste du corps reste dessous.
+func test_only_the_back_shows_while_it_swims() -> void:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	for moment: int in 9:
+		var middle: float = node.pose(0, float(moment)).origin.y
+		assert_float(middle).is_less(0.0)
+		for breed: int in WhaleBreed.ALL:
+			assert_float(middle).is_greater(-0.5 * Carcass.GIRTHS[breed])
+
+
 func test_it_rounds_its_back_then_lifts_its_tail_to_dive() -> void:
 	var node: WhaleNode = auto_free(WhaleNode.new())
 	add_child(node)

@@ -7,6 +7,7 @@ var _map: SeaMap
 var _camera_placed: bool = false
 
 var _soldiers_hover := SoldiersHover.new()
+var _tower_arcs := TowerArcs.new()
 
 @onready var _camera: MatchCamera = $MatchCamera
 @onready var _fleet: FleetDisplay = $FleetDisplay
@@ -37,7 +38,6 @@ var _soldiers_hover := SoldiersHover.new()
 @onready var _combat: CombatDisplay = $CombatDisplay
 @onready var _lights: LightDisplay = $LightDisplay
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
-@onready var _whale_trails: WhaleTrailDisplay = $WhaleTrailDisplay
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
 @onready var _attacks: AttackInput = $AttackInput
 @onready var _wrecks: WreckDisplay = $WreckDisplay
@@ -108,6 +108,9 @@ func _ready() -> void:
 	_control_bar.minimap.setup(_map, _camera, _fog)
 	_camera.turned.connect(_control_bar.wind_rose.show_turn)
 	_control_bar.building_menu.setup(_map, _map_display.ground_height)
+	_tower_arcs.setup(_map, _map_display.ground_height)
+	add_child(_tower_arcs)
+	_control_bar.building_menu.tower_shown.connect(_tower_arcs.show_tower)
 	_alert.setup(_camera, _score, _control_bar.minimap)
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)
@@ -188,7 +191,6 @@ func _on_view_received(view: PlayerView) -> void:
 	_voyage_markers.show_view(view)
 	_lights.show_view(view)
 	_wake_trails.show_view(view)
-	_whale_trails.show_view(view)
 	_storms.show_view(view)
 	_wrecks.show_view(view)
 	_relics.show_view(view)

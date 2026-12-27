@@ -42,8 +42,6 @@ var pods: Array[WhalePod] = []
 var pods_due: PackedFloat32Array = []
 ## Traces laissées par les navires, de la plus ancienne à la plus récente.
 var wake_trails: Array[WakeTrail] = []
-## Marques laissées par les baleines, de la plus ancienne à la plus récente.
-var whale_trails: Array[WhaleTrail] = []
 ## Tirs longs en vol.
 var shots: Dictionary[int, LongShot] = {}
 ## Arbres abattus, par leur rang dans la forêt de la carte.
@@ -122,6 +120,10 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.id = new_id()
 	port.owner_id = owner_id
 	port.position = position
+	var taken: Array[String] = []
+	for other: Port in ports.values():
+		taken.append(other.port_name)
+	port.port_name = PortNames.pick(players[owner_id].faction, taken)
 	_find_harvestable(port)
 	ports[port.id] = port
 	return port

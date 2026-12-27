@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
 const PORTS: Array[Vector2] = [Vector2.ZERO, Vector2(5000, 0)]
-const PLACE: Vector2 = Vector2(0, 60)
+const PLACE: Vector2 = Vector2(0, 70)
 const PLENTY: int = 20
 
 var _balance: Balance
@@ -30,7 +30,9 @@ func test_a_lighthouse_is_built_farther_than_other_buildings() -> void:
 	assert_dict(_balance.building_cost(Building.LIGHTHOUSE)).is_equal(
 		{Goods.WOOD: 3, Goods.STONE: 4}
 	)
-	assert_str(_build(FRENCH_ID, Building.DISTILLERY, PLACE)).contains("trop loin")
+	assert_str(_build(
+		FRENCH_ID, Building.DISTILLERY, Vector2(0, _balance.building_reach(Building.DISTILLERY) + 5.0)
+	)).contains("trop loin")
 	assert_str(_build(FRENCH_ID, Building.LIGHTHOUSE, Vector2(0, 85))).contains("trop loin")
 	assert_str(_build(FRENCH_ID, Building.WRECKERS_LIGHT, PLACE)).contains("autre camp")
 	assert_str(_build(PIRATE_ID, Building.LIGHTHOUSE, PLACE)).contains("autre camp")

@@ -183,6 +183,7 @@ Propres aux Espagnols :
 
 ### Ports
 
+- Chaque port est une **colonie**, avec son nom : un nom au hasard, propre à son camp et différent des autres colonies de la partie. Son propriétaire le change d'un clic en tête du menu du port, en 20 caractères au plus. Les annonces la nomment. Un port pris garde son nom, que son nouveau propriétaire peut changer. Un adversaire ne reçoit ce nom que lorsqu'il voit le port.
 - Un port ne produit rien seul : ses exploitations et ses ateliers remplissent son stock.
 - Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre.
 - Au crépuscule, les ouvriers des exploitations rentrent à pied dans la maison de l'exploitation, et ceux des ateliers et des quais dans leur bâtiment. Ils ressortent à l'aurore. Restent dehors les gardes, les recrues, les gens de la taverne et les ouvriers d'un chantier, qui continue la nuit. C'est un décor. Les chantiers, le chantier naval et le recrutement continuent la nuit.
@@ -194,7 +195,7 @@ Propres aux Espagnols :
 - Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre, mais seulement avec les canons qu'on voit : la petite tour de son quai à partir du niveau 3, et ceux de son Fort. Avant, il ne tire pas. La Tour, bâtiment à poser, tire avec les siens depuis sa place, même dans un port de niveau 1.
 - Chaque canon visible tire un boulet, qui part de sa bouche, sur l'ennemi le plus proche de lui.
 - Un canon ne tire que devant lui, dans un arc de 110°, à 60 unités au plus. La petite tour ne couvre que la mer ; les canons du Fort suivent ses côtés, et ceux de l'arrière gardent les terres sans jamais tirer vers la mer. La Tour tourne avec la molette au moment de la poser : ses canons tournent avec elle.
-- L'arc de chaque canon se dessine au sol quand on choisit son port, toujours pour un port ennemi, et pendant qu'on pose une Tour. Un port sans canon n'en montre aucun.
+- L'arc de chaque canon se dessine au sol quand on choisit son port, toujours pour un port ennemi, et pendant qu'on pose une Tour. Un clic sur une de ses Tours montre les arcs de ses canons, et en vert celui du canon qu'ajoutera le niveau suivant. Un port sans canon n'en montre aucun.
 - Un canonnier sert chaque canon. Il abaisse son boutefeu quand le coup part, puis le canon fume 3 à 4 secondes. Les Français ont leur unité de canonniers ; les autres camps, leurs propres soldats. Ce n'est qu'un décor : il ne se blesse pas.
 - Un port ne se détruit pas, il se prend : voir « Attaque des ports ».
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 5 : voir « Améliorations ».
@@ -206,7 +207,7 @@ Propres aux Espagnols :
 - Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port et ses extensions) et « Exploiter » (champ, carrière, plantation, trappeurs, mine). Un port devenu Fort en a un quatrième, « Soldats » : voir « Fort et taverne ». Il s'ouvre sur « Bâtir ».
 - Ce qui est bâti se gère sur place : un clic sur un de ses bâtiments ouvre son propre menu en cercle, avec son niveau, son effet, l'amélioration et, s'il est abîmé, la réparation. Un atelier s'y arrête et s'y relance. Ce menu s'ouvre aussi sur un chantier : il dit où en sont les travaux et les ressources qui manquent encore. Un bouton grisé dit pourquoi.
 - L'entrepôt et le chantier naval touchent le port : un clic sur eux ouvre leur menu, un clic au milieu du port ouvre celui du port. Un clic sur un bâtiment adverse n'ouvre rien.
-- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
+- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom de la colonie, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
 - Le bouton survolé grandit et passe devant tout le reste, dans tous les menus en cercle.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
@@ -357,7 +358,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 ### Bâtiments
 
 - Un port construit un exemplaire de chaque bâtiment, sauf la scierie, en 1 min 30 de travail : voir « Chantiers ».
-- Le joueur choisit la place : à moins de 40 unités du port, sur la terre ferme et à peu près plate, sans autre bâtiment, là où une charrette peut aller.
+- Le joueur choisit la place : dans la zone du port, sur la terre ferme et à peu près plate, sans autre bâtiment, là où une charrette peut aller. Cette zone est un cercle de 85 unités de rayon, tourné vers les terres : elle va à 130 unités du port vers l'intérieur de l'île, à 70 environ le long de la côte. Pendant qu'il choisit, un cercle posé sur le relief montre cette limite.
 - Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
@@ -585,7 +586,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Les pirates exploitent la nourriture et la pierre. Ce qui s'exporte, les pirates le volent.
 - Pendant les travaux, un chantier remplace la ressource sauvage : le même pour toutes, avec un échafaudage.
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
-- **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut à moins de 40 unités de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
+- **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut dans la zone de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
 - Une scierie abat les arbres qui l'entourent, les plus proches d'abord, un à un pendant que sa charrette se remplit. 4 arbres font 1 bois, toutes les 2 minutes trajet compris. S'il reste moins de 4 arbres, elle attend qu'ils repoussent : son propriétaire l'apprend une fois, puis le lit dans le menu du port. Elle a une solidité, se répare et se prend comme un bâtiment.
 - **Maison** : chaque exploitation, scierie comprise, a la sienne, bâtie avec elle et sans rien payer de plus. C'est une petite cabane au niveau 1, puis une chaumière, une ferme, une grande ferme et un manoir agricole au niveau 5. Son niveau est celui de l'exploitation : il raccourcit la durée d'une cargaison de cette exploitation seulement. Seules la mission, pour l'or, et les compétences comptent pour toutes celles d'un port ou d'un joueur.
 - Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.
@@ -833,15 +834,6 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Des rides en V montrent le sens de la marche, et la trace pâlit en vieillissant.
 - Un joueur ne reçoit que les morceaux à portée de vue de ses navires et de ses ports. Ils ne disent ni quel navire les a laissés, ni à qui il est, ni où il se trouve maintenant.
 - Une tempête efface les traces qu'elle recouvre.
-- Une baleine laisse une tout autre trace : pas de V, mais une file de ronds lisses et une tache d'écume à chaque souffle. Elle dure 45 secondes et suit les mêmes règles de vue et de tempête.
-
-| Race | Ronds | Souffles |
-| --- | --- | --- |
-| Baleine à bosse | serrés, tous les 5 unités | large tache, toutes les 8 secondes |
-| Baleine bleue | grands et espacés, tous les 14 unités | petite tache ronde, toutes les 16 secondes |
-| Cachalot | tous les 8 unités, interrompus quand il plonge | tache étirée, devant lui à gauche, toutes les 6 secondes |
-
-- Une marque de baleine n'apparaît qu'après 8 secondes, quand la baleine est déjà plus loin. Une baleine chassée n'en laisse plus : la trace ne dit jamais où elle est, ni qu'un baleinier caché la poursuit.
 
 ### Vent
 
