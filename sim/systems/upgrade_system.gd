@@ -42,7 +42,10 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port n'a pas cette exploitation"
 	if _level(port, order) >= Balance.MAX_LEVEL:
 		return "Niveau maximum atteint"
-	if WorksiteSystem.is_under_way(state.worksites_of(port), _place(state, port, order)):
+	var sites: Array[Worksite] = state.worksites_of(port)
+	if order.type == UPGRADE_EXPLOITATION and WorksiteSystem.is_farm_under_way(sites, order.goods):
+		return "Des travaux y sont déjà en cours"
+	if WorksiteSystem.is_under_way(sites, _place(state, port, order)):
 		return "Des travaux y sont déjà en cours"
 	return Cost.refusal(state.balance, port, _cost(state, port, order))
 

@@ -10,23 +10,24 @@ const EDGE_ON: float = 0.35
 
 var _faction: int = -1
 var _level: int = 0
+var _reserve_level: int = 0
 
 
-func show_house(faction: int, level: int, goods: int) -> void:
-	if faction == _faction and level == _level:
+## Sa réserve est au niveau 0 tant qu'elle n'est pas bâtie.
+func show_house(faction: int, level: int, goods: int, reserve_level: int = 0) -> void:
+	if [faction, level, reserve_level] == [_faction, _level, _reserve_level]:
 		return
 	_faction = faction
 	_level = level
+	_reserve_level = reserve_level
 	for old: Node in get_children():
 		old.queue_free()
 	var model: Node3D = FactionModels.create(FarmhouseModels.house_scene(faction, level))
 	model.scale = Vector3.ONE * ModelScale.BUILDING
 	add_child(model)
 	model.add_child(FactionModels.create(FarmhouseModels.trade_scene(goods, level)))
-	model.add_child(FactionModels.create(ReserveModels.scene(faction, goods)))
-	var mill: PackedScene = FarmhouseModels.mill_scene(faction, goods, level)
-	if mill != null:
-		model.add_child(FactionModels.create(mill))
+	if reserve_level > 0:
+		model.add_child(ReserveModels.create(faction, goods, reserve_level))
 	TownLife.animate(model, faction, ModelScale.BUILDING)
 	LanternGlow.light(model, ModelScale.BUILDING)
 	NightLamp.hang(model)

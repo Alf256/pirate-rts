@@ -66,6 +66,15 @@ func _draw_all() -> void:
 	await _shoot(
 		studio, camera, FactionModels.create(load("res://assets/models/farmhouse_%s_5.glb" % camp)), "house_%s" % camp
 	)
+	var extensions: Dictionary[String, PackedScene] = {
+		"mill": FarmhouseModels.mill_scene(faction, 3),
+		"granary": ReserveModels.scene(faction, Goods.FOOD),
+		"reserve": ReserveModels.scene(faction, Goods.WOOD),
+	}
+	for title: String in extensions:
+		var model: Node3D = FactionModels.create(extensions[title])
+		TownLife.animate(model, faction, 1.0)
+		await _shoot(studio, camera, model, "%s_%s" % [title, camp])
 	quit()
 
 

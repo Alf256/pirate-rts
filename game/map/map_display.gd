@@ -201,6 +201,8 @@ func _paint_landscapes(map: SeaMap) -> void:
 		if deposit.goods in Forest.FIELDS:
 			_mark(marks, deposit.position, FIELD_RADIUS, 0.0)
 		_mark(marks, map.farmhouse_place(deposit), YARD_RADIUS, 0.0)
+		if deposit.goods == Goods.FOOD:
+			_mark(marks, map.mill_place(deposit), FarmYard.MILL_ROOM, 0.0)
 	GROUND.set_shader_parameter(&"marks", ImageTexture.create_from_image(marks))
 	GROUND.set_shader_parameter(
 		&"moisture_map", ImageTexture.create_from_image(Landscape.moisture_image(area))

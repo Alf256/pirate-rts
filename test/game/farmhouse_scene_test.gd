@@ -28,9 +28,8 @@ func test_every_house_keeps_inside_its_fence() -> void:
 				for scene: PackedScene in [
 					FarmhouseModels.house_scene(faction, level),
 					FarmhouseModels.trade_scene(goods, level),
-					FarmhouseModels.mill_scene(faction, goods, level),
 					ReserveModels.scene(faction, goods),
-				].filter(func(scene: PackedScene) -> bool: return scene != null):
+				]:
 					var box: AABB = _box_of(scene)
 					var farthest: Vector3 = box.position.abs().max(box.end.abs()) * ModelScale.BUILDING
 					assert_float(farthest.x).is_less(yard.x)
@@ -52,7 +51,8 @@ func test_the_house_and_its_field_are_one_farm() -> void:
 		if deposit.rock == Vector2.ZERO:
 			node.show_turn(map.gate_turn(deposit, map.nearest_port(deposit.position)))
 		var yard: FarmYard = map.farm_yard(deposit)
-		node.show_house(Faction.FRENCH, 1, yard)
+		# Avec un moulin, la clôture d'un champ entoure aussi sa place.
+		node.show_house(Faction.FRENCH, 1, yard, 0, absi(yard.mill_side))
 		var posts: Array[Vector2] = _fence_of(node)
 		for corner: int in [0, 2]:
 			var edge: Vector2 = yard.edges()[corner]

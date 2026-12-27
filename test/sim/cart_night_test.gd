@@ -29,6 +29,7 @@ func before_test() -> void:
 	_state = _simulation._state
 	_port().stockpile.clear()
 	_port().opened = [Goods.FOOD]
+	_port().reserve_levels[Goods.FOOD] = 2
 	_simulation.advance(1.0)
 	assert_bool(_cart().has_road).is_true()
 
