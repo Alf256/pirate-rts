@@ -78,9 +78,9 @@ static func describe(balance: Balance, building: int, level: int, faction: int) 
 				]
 		return defence
 	var most: int = balance.tavern_free_recruits[level - 1]
-	return "Un abordage offre une recrue%s. Un navire réparé ici aborde %d %% plus vite" % [
+	return "Un abordage offre une recrue%s. Un navire réparé ici gagne %d points de chance à l'abordage" % [
 		"" if most == 1 else ", %d d'avance au plus" % most,
-		roundi(balance.tavern_boarding_speed[level - 1] * 100.0),
+		roundi(balance.tavern_boarding_chance[level - 1] * 100.0),
 	]
 
 

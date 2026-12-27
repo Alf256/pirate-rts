@@ -179,16 +179,13 @@ func test_point_blank_only_helps_from_close() -> void:
 		assert_float(damage[0] / damage[1]).is_equal_approx(1.25 if distance < 15.0 else 1.0, 0.01)
 
 
-func test_plunder_and_boarding_hooks() -> void:
+func test_plunder() -> void:
 	_learn(&"plunder")
-	_learn(&"boarding_hooks")
-	var times: Array[float] = []
 	var points: Array[int] = []
 	for player_id: int in BOTH:
 		var before: int = _score(player_id)
-		times.append(_board(player_id, [Goods.FURS, Goods.FURS]))
+		_board(player_id, [Goods.FURS, Goods.FURS])
 		points.append(_score(player_id) - before)
-	assert_float(times[1] / times[0]).is_equal_approx(1.4, 0.05)
 	assert_int(points[0] - points[1]).is_equal(2 * 25)
 
 

@@ -24,8 +24,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
 | Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale. Une place contient 1 cargaison, ou 4 de bois, de pierre ou de nourriture (`units_per_hold`) |
 | Échange | `ExchangeSystem`, `ExchangePanel` | Ce qu'un navire à quai (`DOCK`) emporte (`TAKE`) ou dépose (`DROP`) dans un port de son joueur |
-| Module | `ShipModule` | Équipement d'un navire, un par niveau : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), canons longs (`LONG_GUNS`), affûts légers (`LIGHT_CARRIAGES`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
-| Amélioration | `WhalerUpgrade` | Bonus gratuit qu'un baleinier choisit à chaque niveau, en plus de ses modules : Grande cale (`HOLD`), À contre-vent (`WINDWARD`), Tuer Willy (`HARPOON`) |
+| Module | `ShipModule` | Équipement d'un navire, un à chacun de ses deux premiers niveaux : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
+| Amélioration | `ShipUpgrade` | Bonus gratuit qu'un navire choisit à chaque niveau, en plus de ses modules. Baleinier : Grande cale (`HOLD`), À contre-vent (`WINDWARD`), Tuer Willy (`HARPOON`). Autres navires : Tir rapide (`RAPID_FIRE`), Poudre généreuse (`GENEROUS_POWDER`), Balistique (`BALLISTICS`) |
 | Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
 | Colonie | `Port` | Un port et tout ce qui en dépend : stock, bâtiments, exploitations |
 | Nom d'une colonie | `port_name`, `PortNames`, `PortNameEditor`, `ColonyNaming` | Donné à la fondation ; une fenêtre propose alors de le changer, et le menu du port le permet ensuite |
@@ -126,7 +126,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Relief | `Relief` | Hauteur du sol d'une île, pour les règles. L'affichage y ajoute les sols aplatis |
 | Sol aplati | `LevelledGround`, `IslandGround` | Terrain mis à plat sous un bâtiment, pour l'affichage seulement |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
-| Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`) |
+| Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`). Un autre navire peut la blesser au canon (`wounds`) et la couler (`KILLED`), sans rien y gagner |
 | Baleine dangereuse | `WhaleRamSystem` | Baleine de niveau 4 ou 5 : elle heurte (`RAMMED`) les navires qui passent trop près |
 | Race de baleine | `WhaleBreed` | Baleine à bosse (`HUMPBACK`), baleine bleue (`BLUE`) ou cachalot (`SPERM`) : ce qu'elle donne en dépend. `WhaleLook` dit ce qui les distingue à l'écran |
 | Banc | `WhalePod` | Baleines d'une même race qui vivent autour d'un même endroit. `Pod`, dans le décor, est un groupe de dauphins |
@@ -160,16 +160,23 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de tous les canons chargés d'un flanc, un boulet par canon |
 | Attitude de tir | `FireStance`, `fire_stance` | Ce qui décide les canons d'un navire à tirer : à volonté `FREE`, sur ordre `ON_COMMAND`, jamais `HOLD` |
-| Sorte de canon | `GunType`, `GunStats` | Courte ou longue portée : bonne distance, portée et dégâts |
+| Sorte de canon | `GunType`, `GunStats` | Pierrier (`SWIVEL_GUN`), sacre (`SAKER`), pedrero (`PEDRERO`), culebrina (`CULEBRINA`), canon de 24 livres (`HEAVY_CANNON`) ou grande couleuvrine (`GREAT_CULVERIN`) : chacune à courte (`SHORT`) ou longue (`LONG`) portée |
+| Lot | `gun_batch`, `ammo_batch`, `forge_queue` | Canons ou boulets qu'un chantier naval fabrique ensemble (`GunsmithSystem`), puis garde au port, dans sa réserve (`armory`) |
+| Embarquer, débarquer un canon | `mount`, `unmount` | Passer un canon du port au navire, ou l'inverse (`GunRack` : les boutons) |
+| Équipage troublé | `shaken` | Touché par des pierriers, il tire et aborde moins bien quelques secondes |
 | Bonne distance | `good_min`, `good_max` | Distance où un canon a toute sa chance de toucher |
 | Chance de toucher | `hit_chance` | Chance d'un boulet, selon le niveau du navire, la distance et la sorte de canon |
-| Munition | `Ammo` | Ce que tirent les canons : le boulet plein pour l'instant |
+| Munition | `Ammo` | Boulet plein (`ROUND_SHOT`) ou chaîné (`CHAIN_SHOT`). `AmmoChoice` : le choix du joueur |
+| Soute à armement | `shots`, `powder`, `magazine_of` | Boulets et charges de poudre d'un navire, à part de sa cale (`MagazineSystem` ; `MagazineRack` : les boutons) |
+| Charge de poudre | `powder` | De quoi tirer un boulet. À distinguer de la poudre noire (`GUNPOWDER`), la ressource qui en donne 100 |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
 | Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à bonne distance de ses canons |
 | Évitement | `Avoidance` | Petit changement de cap d'un navire pour ne pas en toucher un autre |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate, par un corsaire qui a une lettre de marque, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
+| Chance d'aborder | `boarding_chance` | Chance de prendre la cible au bout du contact, selon le niveau des deux navires |
+| Équipage repoussé | `FAILED`, `boarding_wait` | Abordage raté, et attente avant le prochain essai |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
 | Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |

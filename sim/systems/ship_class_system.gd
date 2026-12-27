@@ -51,8 +51,23 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var max_hull: float = balance.max_hull_of(ship)
 	ship.ship_class = ORDERS.find_key(order.type)
 	ship.update_level(balance)
+	_unload_guns(balance, ship, port)
 	# La coque plus grande arrive avec ses nouveaux points.
 	ship.hull += balance.max_hull_of(ship) - max_hull
+
+
+## Un baleinier ne porte aucun canon : ceux du petit navire et ses boulets restent au port. Sa
+## poudre est perdue.
+func _unload_guns(balance: Balance, ship: Ship, port: Port) -> void:
+	if balance.gun_limit_of(ship) > 0:
+		return
+	for gun: int in ship.guns.keys():
+		port.store_arms(gun, ship.guns[gun])
+	for kind: int in ship.shots.keys():
+		port.store_arms(kind, ship.shots[kind])
+	ship.guns.clear()
+	ship.shots.clear()
+	ship.powder = 0
 
 
 func _price(state: Match, player_id: int, order: Order) -> Dictionary[int, int]:

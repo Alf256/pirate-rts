@@ -28,18 +28,14 @@ static func harvest_speed(balance: Balance, port: Port, goods: int) -> float:
 
 
 ## À la fin d'une réparation dans ce port. Seule la taverne repose un
-## équipage : il aborde plus vite jusqu'à sa prochaine prise.
+## équipage : il aborde mieux jusqu'à sa prochaine prise.
 static func rest_crew(ship: Ship, port: Port) -> void:
 	ship.crew_rest = maxi(ship.crew_rest, port.building_level(Building.TAVERN))
 
 
-static func boarding_time(balance: Balance, ship: Ship) -> float:
-	return balance.boarding_time_of(ship) / (1.0 + boarding_speed(balance, ship))
-
-
-## Part de vitesse gagnée à l'abordage par un équipage reposé, ou 0.
-static func boarding_speed(balance: Balance, ship: Ship) -> float:
-	return balance.tavern_boarding_speed[ship.crew_rest - 1] if ship.crew_rest > 0 else 0.0
+## Chance gagnée à l'abordage par un équipage reposé, ou 0.
+static func rested_crew_chance(balance: Balance, ship: Ship) -> float:
+	return balance.tavern_boarding_chance[ship.crew_rest - 1] if ship.crew_rest > 0 else 0.0
 
 
 ## Niveau du meilleur arsenal royal qui peut équiper ce navire, ou 0.

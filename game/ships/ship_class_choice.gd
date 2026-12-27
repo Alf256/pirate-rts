@@ -14,7 +14,7 @@ const ROLES: Dictionary[int, String] = {
 	ShipClass.FRIGATE: "Rapide, vire bien et recharge vite : elle chasse et choisit ses combats",
 	ShipClass.GALLEON: "Solide et lent, pour le commerce",
 	ShipClass.SHIP_OF_THE_LINE: "La plus grosse coque et le plus de canons, mais très lent",
-	ShipClass.WHALER: "Le seul qui chasse la baleine. Peu armé",
+	ShipClass.WHALER: "Le seul qui chasse la baleine. Il ne porte aucun canon",
 }
 
 
@@ -38,10 +38,10 @@ func show_ship(ship: Ship, view: PlayerView) -> void:
 			)
 
 
-## « Coque 180, vitesse 13, 2 cargaisons, 15 canons »
+## « Coque 180, vitesse 13, 2 cargaisons, 15 canons au plus »
 static func describe(balance: Balance, ship_class: int) -> String:
 	var stats: ShipStats = balance.class_stats[ship_class]
-	return "Coque %d, vitesse %d, %d cargaison%s, %d canons" % [
+	return "Coque %d, vitesse %d, %d cargaison%s, %d canons au plus" % [
 		roundi(balance.max_hull * stats.hull), roundi(balance.ship_speed * stats.speed), stats.holds,
 		"s" if stats.holds > 1 else "",
 		stats.guns,

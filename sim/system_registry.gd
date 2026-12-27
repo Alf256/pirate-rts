@@ -21,10 +21,12 @@ static func create_all() -> Array[GameSystem]:
 		ExploitationSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
+		GunsmithSystem.new(),
+		MagazineSystem.new(),
 		AbilitySystem.new(),
 		ModuleSystem.new(),
 		ShipClassSystem.new(),
-		WhalerUpgradeSystem.new(),
+		ShipUpgradeSystem.new(),
 		# Avant les poursuites et les déplacements, qui suivent son cap.
 		ConvoySystem.new(),
 		AttackSystem.new(),

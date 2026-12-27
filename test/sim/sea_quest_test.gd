@@ -152,6 +152,8 @@ func test_the_escort_answers_only_its_attacker() -> void:
 	var hunter: Ship = _state.add_ship(PIRATE_ID, target.position + target.larboard() * 25.0, target.heading)
 	hunter.hull = 100000.0
 	var witness: Ship = _state.add_ship(FRENCH_ID, target.position - target.larboard() * 60.0)
+	# À volonté, il attaquerait le convoi quand sa route le rapproche, et l'escorte riposterait.
+	witness.fire_stance = FireStance.HOLD
 	_submit(PIRATE_ID, AttackSystem.attack_order([hunter.id], target.id))
 	_simulation.advance(10.0)
 	assert_float(hunter.hull).is_less(100000.0)
@@ -193,6 +195,8 @@ func test_the_galleon_reaches_the_port_and_leaves() -> void:
 
 
 func test_corsairs_sink_a_galleon_left_alone() -> void:
+	seed(1)
+	_state.dice.seed = 1
 	_accept(SPANISH_ID)
 	assert_int(_neutral_ships(Neutral.CORSAIRS).size()).is_equal(2)
 	_wait_until_gone(400.0)
@@ -302,7 +306,7 @@ func test_convoys_and_galleons_never_get_stuck_on_the_real_map(
 
 
 func _start(map: SeaMap, homes: Array[Vector2]) -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.storm_count = 0
 	# Une seule tranche, sans fin : chaque test choisit ses heures.
 	_balance.quest_slice = 1.0e9

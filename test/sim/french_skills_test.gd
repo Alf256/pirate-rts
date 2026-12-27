@@ -120,12 +120,11 @@ func test_only_a_letter_of_marque_lets_the_french_board() -> void:
 		assert_int(_score(player_id) - before).is_equal(_balance.boarding_points)
 
 
-func test_boarding_hooks_and_prize_share() -> void:
+func test_prize_share() -> void:
 	_learn(&"letter_of_marque")
 	_state.players[OTHER_ID].skills.assign([&"letter_of_marque"])
 	_learn(&"boarding_hooks")
 	_learn(&"prize_share")
-	var times: Array[float] = []
 	var points: Array[int] = []
 	for player_id: int in BOTH:
 		var raider: Ship = _add_ship(player_id, FIELDS[player_id], ShipClass.FRIGATE)
@@ -135,9 +134,8 @@ func test_boarding_hooks_and_prize_share() -> void:
 		target.hull = 1.0
 		var before: int = _score(player_id)
 		_submit(player_id, BoardingSystem.board_order([raider.id], target.id))
-		times.append(_time_until(func() -> bool: return target.owner_id == player_id))
+		_time_until(func() -> bool: return target.owner_id == player_id)
 		points.append(_score(player_id) - before)
-	assert_float(times[1] / times[0]).is_equal_approx(1.4, 0.05)
 	assert_int(points[0] - points[1]).is_equal(25)
 
 

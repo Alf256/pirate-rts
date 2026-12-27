@@ -10,7 +10,7 @@ var _balance: Balance
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.port_cannon_damage = 0.0
 	_balance.port_repair_per_second = 0.0
 	_balance.ship_vision = 9000.0  # Le brouillard est testé à part.
@@ -32,6 +32,7 @@ func test_levels_follow_the_thresholds() -> void:
 
 
 func test_each_level_makes_the_ship_faster() -> void:
+	_balance.gun_weight = 0.0  # Testé dans gunsmith_test.
 	var previous: float = 0.0
 	for level: int in [1, 2, 3]:
 		var simulation: Simulation = _simulation(Vector2(300, 0), Vector2(0, 900))

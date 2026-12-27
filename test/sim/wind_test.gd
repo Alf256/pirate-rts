@@ -22,6 +22,7 @@ func before_test() -> void:
 
 
 func test_a_trip_is_faster_with_the_wind_than_against_it() -> void:
+	_balance.gun_weight = 0.0  # Testé dans gunsmith_test.
 	var speed: float = _speed_towards(0.0)
 	assert_float(speed).is_equal_approx(_balance.ship_speed * (1.0 + _balance.wind_effect), 0.01)
 	assert_float(_speed_towards(PI)).is_equal_approx(
@@ -31,6 +32,7 @@ func test_a_trip_is_faster_with_the_wind_than_against_it() -> void:
 
 
 func test_the_effect_multiplies_with_cargo_and_storm() -> void:
+	_balance.gun_weight = 0.0  # Testé dans gunsmith_test.
 	_ship().hold = [Goods.GOLD]
 	var storm := Storm.new()
 	storm.id = 1

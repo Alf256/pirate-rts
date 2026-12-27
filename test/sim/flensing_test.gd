@@ -12,7 +12,7 @@ var _whaler: Ship
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.shot_damage = 0.0
 	# La prise est sûre : la chance a ses propres tests.
 	_balance.harpoon_chance_base = 5.0
@@ -71,11 +71,8 @@ func test_the_whaler_stays_still_then_follows_its_last_order() -> void:
 	assert_float(_whaler.position.distance_to(start)).is_greater(10.0)
 
 
-func test_a_moored_whaler_can_still_shoot_but_not_hunt() -> void:
+func test_a_moored_whaler_cannot_hunt() -> void:
 	_catch(1)
-	_state.add_ship(PIRATE_ID, _whaler.position + _whaler.larboard() * 15.0)
-	_simulation.advance(0.1)
-	assert_float(maxf(_whaler.larboard_reload, _whaler.starboard_reload)).is_greater(0.0)
 	_add_whale(1)
 	_simulation.submit(FRENCH_ID, WhalingSystem.hunt_order([_whaler.id], -1))
 	assert_str(
