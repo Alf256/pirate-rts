@@ -69,7 +69,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if not is_swap and module not in ShipModule.open_choices(ship, faction):
 		return "Ce navire ne peut pas recevoir ce module"
 	var ports: Array[Port] = state.ports_of(player_id)
-	if port_near(state.balance, ship, ports) == null:
+	var port: Port = port_near(state.balance, ship, ports)
+	if port == null:
 		return "Le navire doit être près d'un de vos ports"
 	if is_swap:
 		if UniqueBuilding.arsenal_level(state.balance, ship, ports) == 0:
@@ -78,7 +79,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		if not refusal.is_empty():
 			return refusal
 	return Cost.refusal(
-		state.balance, ports, price(state.balance, ship, module, ports, faction)
+		state.balance, port, price(state.balance, ship, module, ports, faction)
 	)
 
 
@@ -89,9 +90,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var faction: int = state.players[player_id].faction
 	var ports: Array[Port] = state.ports_of(player_id)
 	var port: Port = port_near(balance, ship, ports)
-	Cost.pay(
-		balance, state.ports_of(player_id, port.id), price(balance, ship, module, ports, faction)
-	)
+	Cost.pay(balance, port, price(balance, ship, module, ports, faction))
 	var max_hull: float = balance.max_hull_of(ship)
 	if module in ShipModule.open_choices(ship, faction):
 		ship.modules.append(module)

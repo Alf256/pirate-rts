@@ -120,7 +120,7 @@ func _give_wood(player_id: int, count: int) -> void:
 
 
 func _wood(player_id: int) -> int:
-	return Cost.available(_simulation.view_for(player_id).own_ports(), Goods.WOOD)
+	return _simulation.view_for(player_id).own_ports()[0].stock_of(Goods.WOOD)
 
 
 func _repair(player_id: int) -> String:

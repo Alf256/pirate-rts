@@ -38,20 +38,17 @@ static func choose_trees(state: Match, place: Vector2) -> PackedInt32Array:
 	return []
 
 
-## Bois que ces ports, tous ceux d'un joueur, gardent pour la première scierie.
-static func kept_wood(balance: Balance, ports: Array[Port]) -> int:
-	for port: Port in ports:
-		if port.has_building(Building.SAWMILL) or port.is_awaiting_sawmill:
-			return 0
-	return balance.sawmill_cost.get(Goods.WOOD, 0)
+## Bois que ce port garde pour la première scierie de son joueur.
+static func kept_wood(balance: Balance, port: Port) -> int:
+	return balance.sawmill_cost.get(Goods.WOOD, 0) if port.is_keeping_wood else 0
 
 
 ## Vrai si payer ce prix entame le bois gardé.
 static func is_breaking_reserve(
-	balance: Balance, ports: Array[Port], price: Dictionary[int, int]
+	balance: Balance, port: Port, price: Dictionary[int, int]
 ) -> bool:
 	var wood: int = price.get(Goods.WOOD, 0)
-	return wood > 0 and Cost.available(ports, Goods.WOOD) - wood < kept_wood(balance, ports)
+	return wood > 0 and port.stock_of(Goods.WOOD) - wood < kept_wood(balance, port)
 
 
 static func kept_text(balance: Balance) -> String:

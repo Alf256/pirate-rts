@@ -10,9 +10,11 @@ const OWN_COLOR: Color = Color(1.0, 0.82, 0.4)
 
 var _score_labels: Dictionary[int, Label] = {}
 var _view: PlayerView
+var _port_id: int = 0
 
 @onready var _background: PanelContainer = $Background
 @onready var _totals: GoodsCounts = %Totals
+@onready var _colony: Label = %Colony
 @onready var _scores: HBoxContainer = %Scores
 @onready var _target: Label = %Target
 @onready var _limits: Label = %Limits
@@ -39,13 +41,41 @@ func show_view(view: PlayerView) -> void:
 		_score_labels[player.id].text = "%s %d" % [FactionNames.PLURAL[player.faction], player.score]
 	_target.text = "Objectif %d" % view.target_score
 	var own: Player = view.players[view.player_id]
-	var totals: Dictionary[int, String] = {}
-	for goods: int in Goods.ALL:
-		totals[goods] = str(Cost.available(view.own_ports(), goods))
-	_totals.show_counts(totals)
+	_show_stock()
 	_limits.text = "Navires %d/%d   Ports %d/%d" % [
 		view.fleet_size(), own.max_ships, view.own_ports().size(), own.max_ports
 	]
+
+
+## Montre le stock de cette colonie. 0 : on garde la dernière montrée.
+func select_port(port_id: int) -> void:
+	if port_id != 0:
+		_port_id = port_id
+		_show_stock()
+
+
+## Une colonie ne paie qu'avec son stock : la barre n'en montre qu'une, le survol les compte
+## toutes. Sans choix, ou une fois la colonie perdue, c'est la plus ancienne.
+func _show_stock() -> void:
+	if _view == null:
+		return
+	var ports: Array[Port] = _view.own_ports()
+	var shown: Port = _view.ports.get(_port_id)
+	if shown == null or shown.owner_id != _view.player_id:
+		shown = null if ports.is_empty() else ports[0]
+	_colony.visible = shown != null
+	_colony.text = shown.port_name if shown != null else ""
+	var stock: Dictionary[int, String] = {}
+	var lines: PackedStringArray = ["Dans toutes vos colonies :"]
+	for goods: int in Goods.ALL:
+		stock[goods] = str(shown.stock_of(goods) if shown != null else 0)
+		var total: int = 0
+		for port: Port in ports:
+			total += port.stock_of(goods)
+		lines.append("%s : %d" % [GoodsNames.NAMES[goods], total])
+	_totals.show_counts(stock)
+	_totals.tooltip_text = "\n".join(lines)
+	_colony.tooltip_text = _totals.tooltip_text
 
 
 func _announce_night(before: PlayerView, now: PlayerView) -> void:

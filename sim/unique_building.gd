@@ -58,12 +58,8 @@ static func module_price(
 	return price if arsenal == 0 else Cost.reduced(price, balance.royal_arsenal_discount[arsenal - 1])
 
 
-## Ressources manquantes que remplace 1 or dans un prix payé par ces ports, tous au même
-## joueur. 0 sans hôtel des monnaies, sauf chez les pirates.
-static func gold_worth(balance: Balance, ports: Array[Port]) -> int:
-	var level: int = 0
-	for port: Port in ports:
-		level = maxi(level, port.building_level(Building.MINT))
-	if level > 0:
-		return balance.mint_gold_worth[level - 1]
-	return 0 if ports.is_empty() else balance.gold_worth_of(ports[0].owner_id)
+## Ressources manquantes que remplace 1 or dans un prix payé par ce port. 0 sans hôtel des
+## monnaies dans ce port, sauf chez les pirates.
+static func gold_worth(balance: Balance, port: Port) -> int:
+	var level: int = port.building_level(Building.MINT)
+	return balance.mint_gold_worth[level - 1] if level > 0 else balance.gold_worth_of(port.owner_id)

@@ -30,12 +30,11 @@ static func is_open(port: Port, faction: int) -> bool:
 	return port.has_building(Building.TRADING_POST) and Faction.is_merchant(faction)
 
 
-## Le port ou le comptoir est perdu : ce qui était mis de côté revient aux ports qui l'ont
-## payé, et le navire marchand fait demi-tour avec son or.
+## Le port ou le comptoir est perdu : ce qui était mis de côté revient au port, et le navire marchand fait demi-tour avec son or.
 static func cancel(state: Match, port: Port) -> void:
 	if port.commission == null:
 		return
-	Cost.give_back(state.ports, port.commission.payment)
+	Cost.give_back(port, port.commission.payment)
 	var ship: Ship = state.ships.get(port.commission.ship_id)
 	if ship != null and ship.is_trader:
 		ship.trade_port_id = 0
@@ -57,30 +56,28 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Le navire marchand est déjà en route"
 	if order.type == DECLINE:
 		return ""
-	return payment_refusal(state.balance, state.ports_of(player_id), port.commission)
+	return payment_refusal(state.balance, port, port.commission)
 
 
-## Raison pour laquelle ces ports ne peuvent pas livrer cette commande, ou vide. L'or n'y
+## Raison pour laquelle ce port ne peut pas livrer cette commande, ou vide. L'or n'y
 ## remplace rien.
 static func payment_refusal(
-	balance: Balance, ports: Array[Port], commission: Commission
+	balance: Balance, port: Port, commission: Commission
 ) -> String:
-	var lacking: Dictionary[int, int] = Cost.missing(ports, commission.price())
+	var lacking: Dictionary[int, int] = Cost.missing(port, commission.price())
 	if not lacking.is_empty():
 		return "Il manque %s" % Cost.text(lacking)
-	if Sawmill.is_breaking_reserve(balance, ports, commission.price()):
+	if Sawmill.is_breaking_reserve(balance, port, commission.price()):
 		return Sawmill.kept_text(balance)
 	return ""
 
 
-func apply_order(state: Match, player_id: int, order: Order) -> void:
+func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var port: Port = state.ports[order.target_id]
 	if order.type == DECLINE:
 		_close(state, port)
 		return
-	port.commission.payment = Cost.take(
-		state.ports_of(player_id, port.id), port.commission.price()
-	)
+	port.commission.payment = Cost.take(port, port.commission.price())
 	var ship: Ship = send_trader(state, port)
 	fill(ship, Goods.GOLD, port.commission.gold)
 	port.commission.ship_id = ship.id
@@ -115,14 +112,11 @@ func _is_trader_coming(state: Match, commission: Commission) -> bool:
 	return ship != null and ship.is_trader
 
 
-## Une ressource qu'un port du joueur peut déjà fournir, autre que l'or qui la paie.
+## Une ressource que ce port peut déjà fournir, autre que l'or qui la paie.
 ## Après un refus, une autre si possible.
 func _offer(state: Match, port: Port) -> void:
-	var choices: Array[int] = []
-	for own: Port in state.ports_of(port.owner_id):
-		for goods: int in own.offered_goods():
-			if goods != Goods.GOLD and goods not in choices:
-				choices.append(goods)
+	var choices: Array[int] = port.offered_goods()
+	choices.erase(Goods.GOLD)
 	if choices.size() > 1:
 		choices.erase(port.last_commission_goods)
 	if choices.is_empty():

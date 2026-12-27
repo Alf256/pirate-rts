@@ -191,7 +191,7 @@ Propres aux Espagnols :
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
 - Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
 - Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».
-- Il coûte 2 bois et 1 nourriture, pris dans le stock de tous les ports du joueur, celui qui construit d'abord. Annuler rend tout aux ports qui ont payé.
+- Il coûte 2 bois et 1 nourriture, pris dans le stock du port qui construit. Annuler lui rend tout.
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices ni de fourrures.
 - Un port tire faiblement sur l'ennemi le plus proche à portée, navire ou soldats à terre, mais seulement avec les canons qu'on voit : la petite tour de son quai à partir du niveau 3, et ceux de son Fort. Avant, il ne tire pas. La Tour, bâtiment à poser, tire avec les siens depuis sa place, même dans un port de niveau 1.
 - Chaque canon visible tire un boulet, qui part de sa bouche, sur l'ennemi le plus proche de lui.
@@ -212,13 +212,13 @@ Propres aux Espagnols :
 - Le bouton survolé grandit et passe devant tout le reste, dans tous les menus en cercle.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
-- La barre du haut tient sur une seule ligne fine : le total des dix ressources dans tous les ports du joueur, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
+- La barre du haut tient sur une seule ligne fine : le nom et les dix ressources de la colonie sélectionnée, ou de la première, avec le total du joueur au survol, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
 - La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
 
 ### Soldats
 
 - Chaque camp a deux sortes d'unités terrestres. L'ordinaire, de 6 soldats : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. La spéciale : voir « Unités spéciales ». Une unité agit d'un bloc. 3 au maximum par joueur, toutes sortes confondues.
-- Un Fort français ou espagnol, ou une taverne pirate, recrute l'unité de son camp contre 2 nourriture et 1 poudre noire, pris dans tous les ports du joueur. Elle sort aussitôt, à terre devant ce bâtiment. Un port sans ce bâtiment ne recrute pas : voir « Fort et taverne ».
+- Un Fort français ou espagnol, ou une taverne pirate, recrute l'unité de son camp contre 2 nourriture et 1 poudre noire, pris dans son port. Elle sort aussitôt, à terre devant ce bâtiment. Un port sans ce bâtiment ne recrute pas : voir « Fort et taverne ».
 - Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 5 unités par seconde. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
 - Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
@@ -414,7 +414,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Maison des fourrures : la meilleure du joueur compte, d'où que vienne la fourrure. Deux maisons ne s'ajoutent pas.
 - Mission : son effet s'ajoute à celui de la maison de la mine.
 - Arsenal royal : il sert les navires à moins de 55 unités de son port. Le nouveau module prend la place de l'autre choix du même niveau, qui est perdu sans remboursement. La réduction porte sur la ressource la plus demandée et laisse toujours 1 ressource à payer. Une grande cale trop pleine se décharge d'abord, et perdre une coque doublée ne coule jamais le navire.
-- Hôtel des monnaies : le meilleur du joueur sert tous ses ports. Le stock paie d'abord ; l'or ne complète que ce qui manque, arrondi à l'or supérieur, et seulement s'il suffit. Le menu affiche ce qui sera vraiment payé. Il vaut pour tous les prix, réparations et renforts compris, mais pas pour une recette d'atelier ni pour une commande de la métropole, qui veut les marchandises elles-mêmes. Un remboursement rend l'or versé.
+- Hôtel des monnaies : il sert son port, et lui seul. Le stock paie d'abord ; l'or ne complète que ce qui manque, arrondi à l'or supérieur, et seulement s'il suffit. Le menu affiche ce qui sera vraiment payé. Il vaut pour tous les prix, réparations et renforts compris, mais pas pour une recette d'atelier ni pour une commande de la métropole, qui veut les marchandises elles-mêmes. Un remboursement rend l'or versé.
 - Phare des naufrageurs : c'est le phare des pirates, avec la même portée et la même règle de l'huile. Il ralentit les navires même éteint. Deux phares ne ralentissent pas davantage. Le cercle où il ralentit se voit avec celui des canons du port, et la fiche d'un navire ralenti le dit.
 
 ### Phares
@@ -430,7 +430,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 ### Comptoir commercial
 
 - Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que les ports du joueur peuvent déjà fournir, jamais de l'or.
-- Accepter met ces cargaisons de côté aussitôt, prises dans tous les ports du joueur, celui du comptoir d'abord. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
+- Accepter met ces cargaisons de côté aussitôt, prises dans le port du comptoir. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
 - Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus par niveau du comptoir.
 - À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. La commande rapporte ses points quand il quitte le quai chargé, même s'il est coulé ensuite ; coulé à quai, il n'en rapporte aucun. L'or, exporté ensuite, en rapporte aussi. La suivante arrive 60 secondes après.
 - Personne ne lui donne d'ordre. Il ne compte pas dans la flotte, ne remplace pas un navire de secours et voyage même si son joueur est absent. Il a la coque et les canons d'un galion et se défend seul.
@@ -578,7 +578,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Un port exploite les gisements à moins de 90 unités, environ 11 longueurs de navire. Chaque emplacement en a 2 ou 3, de types différents, dont une ressource qui s'exporte, et au moins 200 arbres.
 - Chaque port de départ a du bois, de la nourriture, de la pierre et une ressource qui s'exporte.
 - Au départ, tout est sauvage : terre fertile, roche nue, filon, gibier, buissons d'épices. Il faut d'abord bâtir l'exploitation : champ, carrière, mine, camp de trappeurs ou plantation. Le bois vient des arbres, qu'une scierie abat.
-- Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans tous les ports du joueur, puis 45 secondes de travail sur place. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
+- Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans ce port, puis 45 secondes de travail sur place. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
 - **Une exploitation bâtie travaille seule**, sans que le joueur y envoie personne. Ses ouvriers, qui sont un décor, chargent sa charrette ; elle porte la cargaison au dépôt par la route, et la ressource n'entre dans le stock qu'à l'arrivée.
 - Une exploitation donne une cargaison toutes les 4 minutes, quelle que soit la longueur de sa route : plus la route est longue, plus le chargement est court. Il dure au moins 10 secondes, donc une route de plus de 230 unités ralentit la récolte. « Bonnes routes » raccourcit le trajet.
 - Dans un champ ou une plantation, quatre ouvriers avancent ensemble le long des rangs, au milieu des plantes. Celles qu'ils passent sont coupées, puis repoussent : quand ils ont fait le tour du champ, elles sont de nouveau mûres. C'est un décor, qui dure 2 minutes et demie : il ne dit pas où en est la cargaison.
@@ -596,7 +596,8 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - **La maison et l'ouvrage font une seule ferme.** Au champ, à la plantation et au camp de trappeurs, la cour de la maison touche les rangs ou les tentes, sur l'un des trois côtés sans ouverture, et une seule clôture entoure les deux. À la carrière et à la mine, la cour est clôturée elle aussi et s'ouvre sur l'ouvrage, à côté de la roche. La carte garde la place de la cour dès le début : ni arbre, ni bâtiment, ni route.
 - La cour est derrière l'ouvrage, vue du joueur, chaque fois que le sol le permet : la maison ne cache pas les rangs. Sa façade regarde l'exploitation.
 - La maison a cinq modèles par camp, dans son architecture, et ce que fait l'exploitation se voit à côté d'elle : charrue puis grange au champ, enclume puis forge à la mine et à la carrière, cadre puis séchoir à peaux chez les trappeurs. À la scierie, le logis du scieur grandit derrière la halle, avec ses hangars.
-- Le premier port de chaque joueur commence avec 2 bois : de quoi bâtir sa première scierie, et rien d'autre. **Ce bois est gardé** : tant qu'un joueur n'a ni scierie ni chantier de scierie, dans aucun de ses ports, toute autre dépense qui le laisserait avec moins de 2 bois est refusée, avec la raison. Cela vaut aussi pour les recettes, les commandes de la métropole et le bois des baleiniers. Personne ne reste donc bloqué sans bois.
+- Chaque colonie a son propre stock : tout prix se paie avec celui de la colonie concernée, jamais avec celui d'une autre. Un navire ravitaille une colonie par l'échange. Ce qui se fait près d'un port se paie dans ce port.
+- Le premier port de chaque joueur commence avec 2 bois : de quoi bâtir sa première scierie, et rien d'autre. **Ce bois est gardé** : tant qu'un joueur n'a ni scierie ni chantier de scierie, dans aucune de ses colonies, toute autre dépense qui laisserait moins de 2 bois à sa plus ancienne colonie est refusée, avec la raison. Cela vaut aussi pour les recettes, les commandes de la métropole et le bois des baleiniers. Personne ne reste donc bloqué sans bois.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
 - Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes, dauphins et poissons sont du décor : les dauphins et les poissons sautent, et ne se voient qu'à portée de vue. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
@@ -738,7 +739,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 ### Modules
 
 - Un navire a trois emplacements, un par niveau, dès le premier. Pour chacun, le joueur choisit entre deux modules. Le choix est définitif, sauf dans un arsenal royal ; un module en retard se choisit avant le suivant.
-- Le choix se fait à moins de 55 unités d'un de ses ports, dans la barre du navire, avec le prix et l'effet affichés. Le module est posé aussitôt, payé avec le stock de tous les ports, le plus proche d'abord.
+- Le choix se fait à moins de 55 unités d'un de ses ports, dans la barre du navire, avec le prix et l'effet affichés. Le module est posé aussitôt, payé avec le stock du port le plus proche.
 
 | Niveau | Module | Effet | Prix |
 | --- | --- | --- | --- |
@@ -763,7 +764,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 ### Réparation
 
 - Près d'un de ses ports (55 unités), un navire se répare tout seul et gratuitement, mais très lentement : environ 12 minutes pour la coque d'une frégate.
-- Sur ordre, il rejoint le port allié le plus proche et s'y répare en 5 points par seconde. 1 bois répare 50 points de coque, pris dans le stock de tous les ports, le plus proche d'abord. Le prix ne demande pas encore de toile.
+- Sur ordre, il rejoint le port allié le plus proche et s'y répare en 5 points par seconde. 1 bois répare 50 points de coque, pris dans le stock de ce port. Le prix ne demande pas encore de toile.
 - Le prix de la remise à neuf est affiché avant l'ordre. Le bois se paie au fur et à mesure : une réparation interrompue ne coûte que ce qui a été réparé. Le reste d'un bois entamé sert à la réparation suivante.
 - Plus de bois : la réparation payante s'arrête, la gratuite continue.
 
@@ -825,7 +826,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 ### Navire de secours
 
 - Un joueur sans aucun navire en reçoit un d'Europe, avec un explorateur.
-- Un joueur qui n'a plus aucun port, ni explorateur sur un navire, ni navire en Europe, en reçoit un aussi, même au-delà de sa limite de navires : il peut toujours fonder un port et revenir.
+- Un joueur qui n'a plus aucun port, ni explorateur sur un navire, ni navire en Europe, en reçoit un aussi, même au-delà de sa limite de navires : il peut toujours fonder un port et revenir. Sans aucun port, ce navire apporte aussi les 2 bois d'une scierie.
 - Jusqu'à son arrivée dans un port allié, il est invulnérable et ne peut pas attaquer.
 - Il ne rapporte jamais de point s'il est capturé.
 
