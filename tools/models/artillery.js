@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
+import { cannon } from './props.js';
 import { random } from './shared.js';
 import { surface, tube } from './tubes.js';
 
@@ -106,4 +107,23 @@ function powderBarrel() {
   return b.build();
 }
 
-export const artillery = { field_cannon: fieldCannon, powder_barrel: powderBarrel };
+/** Canon d'un sabord, vers +X : seul le tube dépasse. Le jeu en pose un par canon embarqué. */
+function portBarrel() {
+  const b = new Builder();
+  b.cylinder('iron', [0.13, 0.18, 1.1, 8], 0.45, 0, 0, 0, 0, -Math.PI / 2);
+  b.cylinder('iron', [0.17, 0.17, 0.14, 8], 0.95, 0, 0, 0, 0, -Math.PI / 2);
+  b.mark('muzzle', 1.04, 0, 0);
+  return b.build();
+}
+
+/** Canon sur affût d'un pont, vers +X. */
+function deckCannon() {
+  const b = new Builder();
+  cannon(b, 0, 0, 0);
+  b.mark('muzzle', 0.46, 0.3, 0);
+  return b.build();
+}
+
+export const artillery = {
+  field_cannon: fieldCannon, powder_barrel: powderBarrel, ship_barrel: portBarrel, ship_cannon: deckCannon,
+};

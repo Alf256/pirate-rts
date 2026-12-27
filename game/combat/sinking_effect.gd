@@ -18,11 +18,12 @@ const SPLASH_GAP: float = 0.4
 var _type: int
 var _faction: int
 var _ship_class: int
+var _broadside: Dictionary[int, int] = {}
 
 
 static func create(
 	map_position: Vector2, heading: float, type: int, faction: int,
-	ship_class: int = ShipClass.NONE
+	ship_class: int = ShipClass.NONE, broadside: Dictionary = {}
 ) -> SinkingEffect:
 	var effect := SinkingEffect.new()
 	effect.position = MapSpace.to_scene(map_position)
@@ -30,6 +31,7 @@ static func create(
 	effect._type = type
 	effect._faction = faction
 	effect._ship_class = ship_class
+	effect._broadside.assign(broadside)
 	return effect
 
 
@@ -37,6 +39,7 @@ func _ready() -> void:
 	var wreck: ShipNode = SHIP_SCENE.instantiate()
 	add_child(wreck)
 	wreck.set_look(_type, _faction, _ship_class)
+	wreck.show_guns(_broadside)
 	wreck.show_hull(0.0)
 	(wreck.get_node("Wake") as Wake).hide()
 	_burst(DEBRIS_SCENE, Vector3.UP * 2.0)
