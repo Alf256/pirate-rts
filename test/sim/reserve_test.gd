@@ -103,7 +103,8 @@ func test_the_reserve_waits_for_the_morning() -> void:
 	_simulation.advance(night - 1.0)
 	assert_int(_cart().stored).is_equal(1)
 	assert_int(_cart().carried).is_equal(Goods.NONE)
-	_simulation.advance(2.0)
+	# Elle revient d'abord du dépôt, où elle a dormi.
+	_simulation.advance(2.0 + RoadSystem.length_of(_cart().road) / _balance.cart_speed)
 	assert_int(_cart().stored).is_equal(0)
 	assert_int(_cart().carried).is_equal(Goods.FOOD)
 

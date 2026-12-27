@@ -89,7 +89,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			view.porters[pair.id] = Porters.from_dict(pair.to_dict(pair.owner_id == p_player_id))
 	for cart: FarmCart in state.farm_carts.values():
 		if cart.owner_id == p_player_id or (
-			cart.has_road and FogOfWar.sees(state, p_player_id, cart.position)
+			cart.has_road and not cart.is_resting
+			and FogOfWar.sees(state, p_player_id, cart.position)
 		):
 			view.farm_carts[cart.id] = FarmCart.from_dict(cart.to_dict(cart.owner_id == p_player_id))
 	view.fellings = Woodcutting.seen_by(state, p_player_id)

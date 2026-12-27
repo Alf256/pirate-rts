@@ -3,7 +3,8 @@ extends Cart
 ## Charrette d'une exploitation : elle prend les cargaisons que ses ouvriers mettent en
 ## réserve, les porte une à une au dépôt et revient à vide. `ExploitationSystem` la fait travailler.
 
-enum Step { LOAD, OUT, BACK }
+## `REST` : à vide, elle rentre passer la nuit au dépôt.
+enum Step { LOAD, OUT, BACK, REST }
 
 ## Ressource de l'exploitation.
 var goods: int = Goods.NONE
@@ -12,6 +13,8 @@ var building: int = Building.NONE
 var step: Step = Step.LOAD
 ## Faux s'il n'y a pas de chemin à pied : la cargaison arrive alors sans charrette.
 var has_road: bool = false
+## Vrai quand elle passe la nuit à l'intérieur du dépôt.
+var is_resting: bool = false
 ## Vrai pendant que les ouvriers préparent une cargaison, et secondes avant la fin. Seul le
 ## propriétaire le sait.
 var is_loading: bool = false
@@ -30,7 +33,7 @@ var has_warned: bool = false
 
 
 func is_outside() -> bool:
-	return has_road and step != Step.LOAD
+	return has_road and step != Step.LOAD and not is_resting
 
 
 ## Chargée devant un dépôt plein.
@@ -50,6 +53,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	data["building"] = building
 	data["step"] = step
 	data["has_road"] = has_road
+	data["is_resting"] = is_resting
 	if for_owner:
 		data["is_loading"] = is_loading
 		data["stored"] = stored
@@ -67,6 +71,7 @@ static func from_dict(data: Dictionary) -> FarmCart:
 	cart.building = data["building"]
 	cart.step = data["step"]
 	cart.has_road = data["has_road"]
+	cart.is_resting = data["is_resting"]
 	cart.is_loading = data.get("is_loading", false)
 	cart.stored = data.get("stored", 0)
 	cart.place = data.get("place", cart.position)
