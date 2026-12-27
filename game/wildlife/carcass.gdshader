@@ -15,6 +15,9 @@ const float PITCH = 0.10;
 // Bordure droite de l'image, réservée aux vieux harpons (free_whales.py).
 const float RELICS = 0.965;
 const float FAT = 0.14;
+// Demi-largeur du corps, puis du bout de la queue.
+const float FLANK = 2.1;
+const float STUMP = 0.45;
 
 varying vec3 body;
 
@@ -27,7 +30,10 @@ float bared(vec3 place) {
 void vertex() {
 	body = VERTEX;
 	float bare = smoothstep(-0.004, 0.004, bared(VERTEX));
-	// Les nageoires partent avec le lard.
+	// Les nageoires et la queue sont coupées dès l'amarrage : dressées, on les prendrait
+	// pour des cônes.
+	float trunk = mix(FLANK, STUMP, smoothstep(-3.2, -4.8, VERTEX.x));
+	VERTEX.z = clamp(VERTEX.z, -trunk, trunk);
 	float width = min(abs(VERTEX.z), 1.5);
 	VERTEX.z = mix(VERTEX.z, sign(VERTEX.z) * width, bare);
 	VERTEX.yz *= 1.0 - bare * (FAT + 0.2 * cut);
