@@ -72,11 +72,13 @@ void vertex() {
 		VERTEX.y += (sin(row) * 1.5 - 0.25) * fin * span;
 		VERTEX.x += (cos(row) - 0.35) * fin * span;
 		// Le bout de la queue plie sous l'eau qu'il pousse.
-		float fluke = max(abs(body.z) - 0.35, 0.0) * (1.0 - smoothstep(-6.4, -5.2, body.x));
+		float fluke = max(abs(body.z) - 0.35, 0.0) * (1.0 - smoothstep(-6.4, -5.2, body.x / build.x));
 		VERTEX.y -= cos(stroke - 2.6) * 0.22 * fluke;
 		float bank = body.x;
 		VERTEX.z += 0.5 * curve * bank * bank;
 		float shift = VERTEX.x - curve * bank * body.z - body.x;
+		// Au-delà de la colonne, le museau et la queue la prolongent tout droit.
+		shift += body.x - clamp(body.x, SPINE_START, SPINE_START + 14.0);
 		float along = clamp((body.x - SPINE_START) / 2.0, 0.0, 6.999);
 		int from = int(along);
 		float t = along - float(from);

@@ -1,12 +1,14 @@
 class_name FarmExtension
 extends RefCounted
 ## Ce que le joueur ajoute à une exploitation bâtie, de 0 à cinq niveaux : une réserve à
-## toutes, un moulin au champ de nourriture, une indigoterie à la carrière des Français. `FarmExtensionSystem` les bâtit.
+## toutes, un moulin au champ de nourriture, une scie à eau et une pépinière à la scierie, une
+## indigoterie à la carrière des Français. `FarmExtensionSystem` les bâtit.
 
-enum { NONE, MILL, RESERVE, INDIGO_WORKS }
+enum { NONE, MILL, RESERVE, INDIGO_WORKS, WATER_SAW, NURSERY }
 
 const NAMES: Dictionary[int, String] = {
 	MILL: "Moulin", RESERVE: "Réserve", INDIGO_WORKS: "Indigoterie",
+	WATER_SAW: "Scie à eau", NURSERY: "Pépinière",
 }
 ## Le nom de la réserve d'un champ de nourriture.
 const GRANARY: String = "Grenier"
@@ -26,6 +28,8 @@ static func is_allowed(extension: int, goods: int, index: int) -> bool:
 			return goods == Goods.FOOD and index < 0
 		INDIGO_WORKS:
 			return goods == Goods.STONE and index < 0
+		WATER_SAW, NURSERY:
+			return goods == Goods.WOOD
 	return true
 
 
@@ -47,4 +51,14 @@ static func level_of(port: Port, extension: int, goods: int, index: int) -> int:
 		return port.mill_level if is_allowed(MILL, goods, index) else 0
 	if extension == INDIGO_WORKS:
 		return port.indigo_level if is_allowed(INDIGO_WORKS, goods, index) else 0
+	if extension == WATER_SAW:
+		return port.building_saws[index] if is_allowed(WATER_SAW, goods, index) else 0
+	if extension == NURSERY:
+		return port.building_nurseries[index] if is_allowed(NURSERY, goods, index) else 0
 	return port.reserve_levels.get(goods, 0) if index < 0 else port.building_reserves[index]
+
+
+## Niveau de ce qui accélère cette exploitation : le moulin d'un champ, la scie à eau d'une
+## scierie. 0 pour les autres.
+static func speed_level(port: Port, goods: int, index: int) -> int:
+	return level_of(port, WATER_SAW if goods == Goods.WOOD else MILL, goods, index)

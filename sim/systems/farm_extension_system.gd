@@ -1,6 +1,6 @@
 class_name FarmExtensionSystem
 extends GameSystem
-## Un port ajoute une réserve, un moulin ou une indigoterie à une de ses exploitations, puis les améliore,
+## Un port ajoute une extension à une de ses exploitations (`FarmExtension`), puis l'améliore,
 ## contre des ressources que ses charrettes y portent. Leur niveau ne dépend pas de celui de
 ## la maison. L'extension garde l'effet de son niveau pendant les travaux.
 
@@ -9,9 +9,19 @@ extends GameSystem
 const EXTEND_RESERVE: StringName = &"extend_reserve"
 const EXTEND_MILL: StringName = &"extend_mill"
 const EXTEND_INDIGO: StringName = &"extend_indigo_works"
+const EXTEND_SAW: StringName = &"extend_water_saw"
+const EXTEND_NURSERY: StringName = &"extend_nursery"
 const EXTENSIONS: Dictionary[StringName, int] = {
 	EXTEND_RESERVE: FarmExtension.RESERVE, EXTEND_MILL: FarmExtension.MILL,
 	EXTEND_INDIGO: FarmExtension.INDIGO_WORKS,
+	EXTEND_SAW: FarmExtension.WATER_SAW, EXTEND_NURSERY: FarmExtension.NURSERY,
+}
+## Pourquoi cette exploitation ne peut pas l'avoir.
+const MISPLACED: Dictionary[int, String] = {
+	FarmExtension.MILL: "Seul un champ peut avoir un moulin",
+	FarmExtension.INDIGO_WORKS: "Seule une carrière peut avoir une indigoterie",
+	FarmExtension.WATER_SAW: "Seule une scierie peut avoir une scie à eau",
+	FarmExtension.NURSERY: "Seule une scierie peut avoir une pépinière",
 }
 
 
@@ -40,14 +50,11 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	elif index < 0 or not Building.is_exploitation(port.buildings[index]):
 		return "Il n'y a pas d'exploitation de ce port ici"
 	var extension: int = EXTENSIONS[order.type]
-	if not FarmExtension.is_allowed(extension, order.goods, index):
-		return (
-			"Seul un champ peut avoir un moulin" if extension == FarmExtension.MILL
-			else "Seule une carrière peut avoir une indigoterie"
-		)
+	if not FarmExtension.is_allowed(extension, _goods(port, order), index):
+		return MISPLACED[extension]
 	if not FarmExtension.is_known_by(state.players[player_id].faction, extension):
 		return "Seuls les Français savent faire l'indigo"
-	var level: int = FarmExtension.level_of(port, extension, order.goods, index)
+	var level: int = FarmExtension.level_of(port, extension, _goods(port, order), index)
 	if level >= Balance.MAX_LEVEL:
 		return "Niveau maximum atteint"
 	var sites: Array[Worksite] = state.worksites_of(port)
@@ -62,7 +69,9 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var port: Port = state.ports[order.target_id]
 	var extension: int = EXTENSIONS[order.type]
-	var level: int = FarmExtension.level_of(port, extension, order.goods, _index(port, order))
+	var level: int = FarmExtension.level_of(
+		port, extension, _goods(port, order), _index(port, order)
+	)
 	var site: Worksite = Worksite.create(
 		Worksite.Kind.EXTENSION, _place(state, port, order),
 		state.balance.work_time_of(player_id, state.balance.extension_time(level))
@@ -81,6 +90,10 @@ func tick(state: Match, _delta: float) -> void:
 			port.mill_level += 1
 		elif site.extension == FarmExtension.INDIGO_WORKS:
 			port.indigo_level += 1
+		elif site.extension == FarmExtension.WATER_SAW:
+			port.building_saws[port.building_at(site.place)] += 1
+		elif site.extension == FarmExtension.NURSERY:
+			port.building_nurseries[port.building_at(site.place)] += 1
 		elif site.goods != Goods.NONE:
 			port.reserve_levels[site.goods] = port.reserve_levels.get(site.goods, 0) + 1
 		else:
@@ -90,6 +103,13 @@ func tick(state: Match, _delta: float) -> void:
 ## Rang du bâtiment visé, ou -1 pour un gisement.
 func _index(port: Port, order: Order) -> int:
 	return -1 if order.goods != Goods.NONE else port.building_at(order.target)
+
+
+## Ce que donne l'exploitation visée.
+func _goods(port: Port, order: Order) -> int:
+	if order.goods != Goods.NONE:
+		return order.goods
+	return Building.HARVESTS[port.buildings[port.building_at(order.target)]]
 
 
 ## Celle du moulin ou de l'indigoterie, ou de la maison dont la réserve partage la cour.

@@ -70,8 +70,9 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if not refusal.is_empty():
 		return refusal
 	refusal = BuildingGround.rejection_for(
-		state.balance, state.map, state.felled, port.position, port.taken_places(sites), building,
-		_place_for(state, port, building, order)
+		state.balance, state.map, state.felled, port.position,
+		BuildingGround.taken_by(state.map, port, sites), building,
+		_place_for(state, port, building, order), _turn_of(building, order)
 	)
 	# La place d'une extension est imposée : le port y accède de toute façon.
 	if not refusal.is_empty() or PortExtension.is_extension(building):

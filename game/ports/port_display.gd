@@ -5,7 +5,7 @@ extends Node3D
 ## Un bâtiment occupe maintenant cette place.
 signal ground_taken(center: Vector2, radius: float)
 ## Le sol doit être aplani à ces places, les seules bâties par ce port.
-signal town_changed(port_id: int, places: PackedVector2Array)
+signal town_changed(port_id: int, places: PackedVector2Array, levels: Dictionary[Vector2, Vector2])
 
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
 ## Autour du milieu d'une aile, l'herbe et les cailloux disparaissent jusque-là.
@@ -92,6 +92,9 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
 		node.show_reserve(index, port.building_reserves[index])
+		node.show_sawmill_extensions(
+			index, port.building_saws[index], port.building_nurseries[index]
+		)
 		node.show_stopped(index, port.is_stopped(index))
 		node.show_solidity(
 			index, 1.0 - port.damage_of(index) / balance.building_solidity(
@@ -119,7 +122,9 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 func _clear(port: Port, building: int, place: Vector2, balance: Balance) -> void:
 	var wing: PortWing = _wing_of(port, building)
 	if wing == null:
-		ground_taken.emit(place, balance.radius_of(building))
+		ground_taken.emit(place, (
+			SawmillYard.RADIUS if building == Building.SAWMILL else balance.radius_of(building)
+		))
 		return
 	for point: Vector2 in wing.spine():
 		ground_taken.emit(point, WING_CLEARING)
@@ -133,8 +138,11 @@ func _wing_of(port: Port, building: int) -> PortWing:
 ## À faire avant de poser les modèles sur le sol. Une aile aplanit la plage tout du long.
 func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> void:
 	var places: PackedVector2Array = []
+	var levels: Dictionary[Vector2, Vector2] = {}
 	for index: int in port.buildings.size():
 		places.append_array(_ground_of(port, port.buildings[index], port.building_places[index]))
+		if port.buildings[index] == Building.SAWMILL:
+			_level_yard(port.building_places[index], port.building_turns[index], places, levels)
 	for goods: int in port.opened:
 		var deposit: Deposit = _map.deposit_for(port.position, harvest_range, goods)
 		places.append(_map.farmhouse_place(deposit))
@@ -143,9 +151,22 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 	for site: Worksite in sites:
 		if site.kind == Worksite.Kind.BUILDING and site.place not in port.building_places:
 			places.append_array(_ground_of(port, site.building, site.place))
+			if site.building == Building.SAWMILL:
+				_level_yard(site.place, site.turn, places, levels)
 	if _towns.get(port.id, PackedVector2Array()) != places:
 		_towns[port.id] = places
-		town_changed.emit(port.id, places)
+		town_changed.emit(port.id, places, levels)
+
+
+## Tout le domaine d'une scierie est à la hauteur de sa halle.
+func _level_yard(
+	place: Vector2, turn: int, places: PackedVector2Array, levels: Dictionary[Vector2, Vector2]
+) -> void:
+	for side: Vector2 in SawmillYard.sides(
+		place, Doorway.heading_of(_map, Building.SAWMILL, place, turn)
+	):
+		places.append(side)
+		levels[side] = place
 
 
 func _ground_of(port: Port, building: int, place: Vector2) -> PackedVector2Array:

@@ -49,9 +49,13 @@ static func of_site(
 		return wing.doors()
 	var front: float = heading_of(map, building, place, turn)
 	# Un Fort et une cabane de pêcheur s'ouvrent vers les terres.
-	return _around(
+	var doors: Array[Doorway] = _around(
 		place, front + PI if building in [Building.FORT, Building.FISHING_HUT] else front, wall_of(building, balance)
 	)
+	if building == Building.SAWMILL:
+		# Son domaine est clos : on n'y entre que par la façade.
+		return [doors[0]]
+	return doors
 
 
 ## Portes du port : celle de son rempart, dos à la mer, puis les autres côtés.
@@ -75,14 +79,17 @@ static func of_deposit(map: SeaMap, deposit: Deposit, port: Vector2) -> Array[Do
 
 ## Ce que les routes contournent autour de ce bâtiment : x et y, puis le rayon.
 static func walls_of(
-	map: SeaMap, building: int, place: Vector2, balance: Balance
+	map: SeaMap, building: int, place: Vector2, balance: Balance, turn: int = 0
 ) -> PackedVector3Array:
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:
 		return wing.walls()
 	if building == Building.FORT:
 		return walls_of_fort(place, heading_of(map, building, place))
-	return [Vector3(place.x, place.y, wall_of(building, balance))]
+	var walls: PackedVector3Array = [Vector3(place.x, place.y, wall_of(building, balance))]
+	if building == Building.SAWMILL:
+		walls.append_array(SawmillYard.walls(place, heading_of(map, building, place, turn)))
+	return walls
 
 
 ## `front` : direction du large.
