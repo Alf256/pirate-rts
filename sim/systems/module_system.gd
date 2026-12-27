@@ -47,7 +47,7 @@ static func price(
 static func swap_refusal(balance: Balance, ship: Ship, module: int, faction: int) -> String:
 	var old: int = ship.modules[ShipModule.replaced_index(ship, module, faction)]
 	if old == ShipModule.LARGE_HOLD and (
-		ship.hold.size() > balance.holds_of(ship) - balance.large_hold
+		ship.used_holds(balance) > balance.holds_of(ship) - balance.large_hold
 	):
 		return "Déchargez d'abord sa grande cale"
 	return ""

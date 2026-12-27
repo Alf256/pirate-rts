@@ -11,6 +11,8 @@ const ALL: Array[int] = [GOLD, SPICES, FURS, RUM, WOOD, FOOD, STONE, CLOTH, GUNP
 const NATURAL: Array[int] = [GOLD, SPICES, FURS, WOOD, FOOD, STONE]
 ## L'Europe les achète. Les autres servent seulement au port.
 const EXPORTED: Array[int] = [GOLD, SPICES, FURS, RUM, WHALE_OIL]
+## Plusieurs cargaisons tiennent dans une place de cale : voir `Balance.units_per_hold`.
+const BULK: Array[int] = [WOOD, FOOD, STONE]
 
 
 static func is_natural(goods: int) -> bool:

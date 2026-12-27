@@ -287,23 +287,6 @@ func test_a_right_click_boards_with_a_whaler_and_attacks_with_ctrl() -> void:
 	assert_array(orders[2].ship_ids).is_equal([_ship.id, frigate.id])
 
 
-## Le bois se choisit toujours : un clic sur le port n'en prend pas de lui-même.
-func test_a_whaler_is_offered_wood_at_the_port() -> void:
-	var menu: LoadingMenu = auto_free(
-		(load("res://game/orders/loading_menu.tscn") as PackedScene).instantiate()
-	)
-	add_child(menu)
-	var port: Port = _state.ports_of(1)[0]
-	port.stockpile[Goods.WOOD] = 3
-	menu.show_view(_simulation.view_for(1))
-	menu.open([_ship.id], port.id, Vector2.ZERO)
-	assert_bool(menu.visible).is_true()
-	assert_bool(menu.button_for(Goods.WOOD).visible).is_true()
-	_ship.hold = [Goods.WOOD, Goods.WOOD]
-	menu.show_view(_simulation.view_for(1))
-	assert_bool(menu.button_for(Goods.WOOD).visible).is_false()
-
-
 func test_a_sign_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
 	var display: WhaleDisplay = _create_display()
 	_whale.breed = WhaleBreed.SPERM
@@ -323,7 +306,7 @@ func test_a_sign_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
 	assert_dict(display._labels).is_empty()
 
 
-func test_a_right_click_hunts_the_whale_or_unloads_the_oil() -> void:
+func test_a_right_click_hunts_the_whale_or_docks_at_the_port() -> void:
 	var camera: Camera3D = auto_free(Camera3D.new())
 	add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -346,9 +329,10 @@ func test_a_right_click_hunts_the_whale_or_unloads_the_oil() -> void:
 	_look_at(camera, Vector2.ZERO)
 	input.show_view(_simulation.view_for(1))
 	_click(input)
-	assert_str(orders[1].type).is_equal(OilUnloadingSystem.UNLOAD)
-	# Un galion qui en porte l'emmène en Europe : il ne la rend pas au port.
-	_ship.ship_class = ShipClass.FRIGATE
+	assert_str(orders[1].type).is_equal(ExchangeSystem.DOCK)
+	assert_int(orders[1].target_id).is_equal(_state.ports_of(1)[0].id)
+	# Un radeau n'a rien à échanger.
+	_ship.is_raft = true
 	input.show_view(_simulation.view_for(1))
 	_click(input)
 	assert_str(orders[2].type).is_equal(MovementSystem.MOVE)
@@ -359,13 +343,7 @@ func test_the_help_line_tells_what_a_whaler_can_do() -> void:
 	add_child(help)
 	help.set_selected([_ship.id])
 	help.show_view(_simulation.view_for(1))
-	assert_str(help.text).contains("baleine : la traquer").contains("votre port : charger")
-	_ship.hold = [Goods.WHALE_OIL]
-	help.show_view(_simulation.view_for(1))
-	assert_str(help.text).contains("décharger l'huile")
-	_ship.hold = [Goods.WHALE_OIL, Goods.FOOD]
-	help.show_view(_simulation.view_for(1))
-	assert_str(help.text).contains("décharger l'huile et la nourriture")
+	assert_str(help.text).contains("baleine : la traquer").contains("votre port : échanger")
 
 
 ## Baleinières déjà parties vers la baleine.

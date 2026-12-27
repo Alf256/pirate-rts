@@ -23,7 +23,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Apparence d'un navire | `ShipModels.Look` | Modèle qui montre un navire : celui de son type pour un navire amiral, sinon celui de sa classe. L'aviso (`AVISO`) attend que les Anglais soient jouables |
 | Statistiques d'un navire | `ShipStats` | Ce qui distingue un type, en facteurs des valeurs communes de `Balance` |
 | Capacité | `AbilitySystem` | Pouvoir propre à un type, déclenché par le joueur : virement de bord, muraille ou toutes voiles dehors |
-| Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale |
+| Cale | `hold` | Cargaisons à bord d'un navire ; une place, une de plus pour un galion et avec une grande cale. Une place contient 1 cargaison, ou 4 de bois, de pierre ou de nourriture (`units_per_hold`) |
+| Échange | `ExchangeSystem`, `ExchangePanel` | Ce qu'un navire à quai (`DOCK`) emporte (`TAKE`) ou dépose (`DROP`) dans un port de son joueur |
 | Module | `ShipModule` | Équipement d'un navire, un par niveau : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), canons longs (`LONG_GUNS`), affûts légers (`LIGHT_CARRIAGES`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
 | Amélioration | `WhalerUpgrade` | Bonus gratuit qu'un baleinier choisit à chaque niveau, en plus de ses modules : Grande cale (`HOLD`), À contre-vent (`WINDWARD`), Tuer Willy (`HARPOON`) |
 | Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
@@ -129,7 +130,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Baleinière | `Whaleboat` | Chaloupe de chasse d'un baleinier, avec ses rameurs et son harponneur. Le joueur les lâche (`LAUNCH`) à la bonne distance ; une baleinière qui chavire est repêchée (`boats_adrift`), puis réparée avec du bois (`broken_boats`) |
 | Carcasse | `Carcass` | Baleine prise, amarrée le long du baleinier pendant qu'on la dépèce |
 | Dépeçage | `Flensing` | Travail du baleinier sur sa carcasse (`FlensingSystem`) : il ne bouge pas, et les cargaisons montent une par une. Le joueur peut couper les amarres (`CUT`) |
-| Contrebande | `OilUnloadingSystem` | Vente immédiate de l'huile de baleine déchargée dans un port pirate. Le même système met la nourriture d'un baleinier dans le stock |
+| Contrebande | `ExchangeSystem.is_smuggled` | Vente immédiate de l'huile de baleine déposée dans un port pirate |
 | Gibier | `Hunting`, `game_left` | Animaux d'un gisement de fourrures ; chaque cargaison en prend un, qui revient plus tard |
 | Paysage | `Landscape` | Palmeraie (`PALMS`), forêt vierge (`JUNGLE`), prairie (`MEADOW`), savane (`SAVANNA`), mangrove (`MANGROVE`), falaise (`CLIFF`) ou plage (`BEACH`) ; il décide des arbres qui y poussent |
 | Forêt | `Forest` | Tous les arbres de la carte, chacun désigné par son rang ; ceux qui sont abattus sont retenus par la partie |

@@ -39,7 +39,7 @@ Peu de navires, mais précieux : le port sert à les soutenir. On commence avec 
 | Commande de la métropole expédiée (marchands) | 50, et 10 par cargaison au-delà de la deuxième |
 | Port fondé | 50 |
 | Navire abordé (pirates, corsaires et baleiniers) | 50 |
-| Cargaison à bord du navire abordé (pirates, corsaires et baleiniers) | 50 de plus |
+| Place de cale occupée du navire abordé (pirates, corsaires et baleiniers) | 50 de plus |
 | Baleine prise | 50, et 10 par niveau de la baleine |
 | Quête réussie | 25 |
 | Navire coulé | 0 |
@@ -556,14 +556,14 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une baleine prise rapporte 50 points et 10 par niveau de la baleine, et 3 points d'expérience au baleinier. Un lancer manqué rapporte 1 point d'expérience.
 - Manquée, la baleine s'échappe. Elle s'échappe aussi, sans rien rapporter, si le baleinier change d'ordre ou coule avant le lancer. Elle disparaît de la carte et reparaît une minute plus tard, à 300 unités au moins, dans un autre banc de sa race qui a de la place, ou seule. Elle garde sa race et son niveau.
 - Un baleinier a deux baleinières, qui partent ensemble ; une seule suffit pour chasser, avec la même chance. Un lancer manqué sur quatre en chavire une. Elle est repêchée après 30 secondes, puis réparée aussitôt avec 1 bois pris à bord. Sans bois, elle reste inutilisable, et la fiche du navire le dit.
-- Un baleinier de n'importe quel camp charge du bois dans un de ses ports, par un clic droit, jusqu'à en avoir 2 à bord.
+- Un baleinier prend ce bois dans un de ses ports, par l'échange. S'il doit l'attendre, il repart de l'attente avec 2 bois.
 - Un seul baleinier chasse une baleine à la fois.
 - Une baleine prise est amarrée le long du baleinier, qui la dépèce : 12 secondes au niveau 1, 2 de plus par niveau. Pendant ce temps, il ne bouge pas et ne chasse pas, mais peut tirer. Un ordre reçu entre-temps s'exécute ensuite.
 - Les cargaisons montent une par une, l'huile d'abord, puis la nourriture. Ce qui ne tient pas dans la cale est perdu.
 - Le joueur peut couper les amarres, avec le bouton du navire : il garde ce qui est à bord et perd le reste. Un baleinier coulé ou pris perd la carcasse. Les points de la prise restent acquis.
 - Tous ceux qui voient le navire voient la carcasse, qui diminue.
 - L'huile s'exporte comme l'or. L'Europe n'achète pas la nourriture : elle reste à bord et ne rapporte rien.
-- Un clic droit d'un baleinier sur un port de son joueur y décharge les deux. Un autre navire peut alors emmener l'huile en Europe.
+- Un baleinier dépose les deux dans un port de son joueur, par l'échange. Un autre navire peut alors emmener l'huile en Europe.
 - Un port pirate garde la nourriture, mais pas l'huile : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
 - Une baleine de niveau 4 ou 5 est dangereuse. En surface, elle heurte le navire le plus proche à moins de 8 unités : 15 points de dégâts au niveau 4, 25 au niveau 5, une fois toutes les 20 secondes. Elle ne poursuit personne. Un radeau et un navire de secours ne craignent rien, et une baleine que des baleinières approchent ne heurte plus. Un navire coulé ainsi ne rapporte rien à personne.
 - On la reconnaît dès qu'on la voit : son nom est rouge, avec « dangereuse », et un cercle rouge montre sa portée. Un message dit à son propriétaire ce qui a heurté son navire.
@@ -692,8 +692,11 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - Un rectangle ou Maj + clic choisit plusieurs unités : navires et soldats ensemble.
 - Un clic droit s'adresse à tout le groupe. À terre, les soldats marchent et les navires restent où ils sont, sauf ceux qui ont des soldats à débarquer. En mer, seuls les navires partent. Sur un navire du joueur, l'unité la plus proche embarque et les autres restent à terre.
 - Plusieurs unités de soldats envoyées au même endroit s'y rangent côte à côte, avec 5 unités d'écart.
-- Un navire porte au plus une cargaison, deux pour un galion, quatre pour un baleinier, et un explorateur. Un galion charge la même ressource jusqu'à être plein, ou repart avant sur ordre. Chaque cargaison vendue ou volée compte.
-- Au chargement, le joueur choisit parmi les ressources qui s'exportent.
+- Un navire a une place de cale, deux pour un galion, quatre pour un baleinier, et peut porter un explorateur. Une place contient 1 cargaison, ou 4 de bois, de pierre ou de nourriture. Elle ne mélange pas deux ressources. Chaque cargaison vendue compte ; à l'abordage, c'est chaque place occupée.
+- **Échange** : avec un navire sélectionné, le curseur devient deux flèches au-dessus d'un port du joueur. Un clic droit y envoie le navire, qui reste à quai jusqu'à son prochain ordre. À son arrivée, une interface montre le stock du port et la cale. Un clic sur une ressource la fait changer de côté, Maj + clic en déplace tout ce qui tient, et un bouton dépose tout.
+- Les dix ressources voyagent, dans tous les camps : c'est ainsi qu'on ravitaille une autre colonie. Le port garde le bois de sa première scierie et refuse ce qui dépasse la limite de son stock.
+- Un clic sur une ressource épuisée que le port produit fait attendre le navire : il charge les prochaines jusqu'à être plein, ou repart avant sur ordre.
+- L'interface se ferme quand le navire part ou coule, ou avec sa croix. S'il y a plusieurs navires à quai, un bouton par navire choisit la cale montrée.
 - Tout le monde voit ce que porte un navire en vue.
 - Une cale qui n'est pas vide réduit la vitesse de 25 %.
 - Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire voient son nom. Un navire capturé garde le sien.
@@ -920,7 +923,7 @@ Anglais, parties à plus de 3 joueurs, plusieurs cartes, attaque des ports, alli
 
 Ces points n'ont pas été discutés. Ce sont des choix par défaut, faciles à changer :
 
-- Charger une cargaison demande un ordre explicite vers le port, pour qu'une escorte ne charge pas par erreur.
+- Échanger demande un ordre explicite vers le port, pour qu'une escorte ne charge pas par erreur.
 - Le navire vide d'un joueur marchand ne peut pas partir en Europe.
 - Un navire en construction se voit sur sa cale, pour son propriétaire seulement. Il passe par quatre stades, un par quart de la durée : quille, membrures, coque, mâts et voiles.
 - **Mise à l'eau** : une fois fini, le navire ne surgit pas en mer. En 8 secondes, il quitte sa cale, glisse, entre dans l'eau dans une gerbe d'écume, tangue et s'arrête au large de la cale. Jusque-là, il n'obéit pas et rien ne peut le viser ni le toucher. Tous ceux qui voient l'endroit voient la mise à l'eau ; les autres n'en savent rien.

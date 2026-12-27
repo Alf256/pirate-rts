@@ -221,8 +221,10 @@ func _unload(player_id: int, count: int) -> void:
 	var ship: Ship = _state.add_ship(player_id, port.position + Vector2(20, 0), 0.0, ShipClass.WHALER)
 	for _cargo: int in count:
 		ship.hold.append(Goods.WHALE_OIL)
+	_simulation.submit(player_id, ExchangeSystem.dock_order([ship.id], port.id))
+	_simulation.advance(0.1)
 	assert_str(_simulation.submit(
-		player_id, OilUnloadingSystem.unload_order([ship.id], port.id)
+		player_id, ExchangeSystem.drop_order(ship.id, port.id, Goods.NONE)
 	)).is_empty()
 	_simulation.advance(0.2)
 	assert_array(ship.hold).is_empty()

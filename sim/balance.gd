@@ -730,7 +730,9 @@ var module_effects: Dictionary[int, Dictionary] = {
 	ShipModule.DOUBLED_HULL: {&"hull": 1.25},
 	ShipModule.LARGE_RUDDER: {&"turn_rate": 1.4},
 }  # Repère
-## Cargaisons de plus avec une grande cale.
+## Cargaisons de bois, de pierre ou de nourriture dans une place de cale.
+var bulk_per_hold: int = 4
+## Places de plus avec une grande cale.
 var large_hold: int = 1
 var module_cost: Dictionary[int, Dictionary] = {
 	ShipModule.LARGE_HOLD: _cost({Goods.WOOD: 3, Goods.STONE: 1}),
@@ -1184,6 +1186,11 @@ func holds_of(ship: Ship) -> int:
 		stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
 		+ ship.upgrades.count(WhalerUpgrade.HOLD) * upgrade_hold
 	)
+
+
+## Cargaisons de cette ressource dans une place de cale.
+func units_per_hold(goods: int) -> int:
+	return bulk_per_hold if goods in Goods.BULK else 1
 
 
 func whale_level(escapes: int) -> int:
