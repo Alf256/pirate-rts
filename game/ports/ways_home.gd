@@ -189,7 +189,7 @@ const TOWN: Dictionary[String, Dictionary] = {
 		"/round_gardener_2": [false, [["", Vector3(1.656, 0.000, 1.704)], ["", Vector3(1.476, 0.000, 1.344)], ["", Vector3(1.476, 0.268, 1.164)]]],
 	},
 	"farmhouse_french_4": {
-		"/round_gardener_2": [false, [["", Vector3(2.760, 0.000, -3.600)], ["", Vector3(3.300, 0.000, -1.800)], ["", Vector3(3.120, 0.000, -1.440)], ["", Vector3(2.940, 0.000, -1.260)]]],
+		"/round_gardener_2": [false, [["", Vector3(2.760, 0.000, -3.600)], ["", Vector3(2.400, 0.000, -2.880)], ["", Vector3(-4.080, 0.000, -2.880)], ["", Vector3(-4.980, 0.000, -1.800)], ["", Vector3(-4.980, 0.000, 1.080)], ["", Vector3(-4.800, 0.000, 1.260)], ["", Vector3(-4.620, 0.192, 1.260)]]],
 		"/walk_woman_3": [false, [["", Vector3(1.620, 0.000, 1.380)], ["", Vector3(1.440, 0.048, 0.660)]]],
 	},
 	"farmhouse_french_5": {
