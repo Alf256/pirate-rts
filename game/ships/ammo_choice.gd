@@ -15,6 +15,7 @@ var _view: PlayerView
 var _selected: Array[int] = []
 var _buttons: Dictionary[int, Button] = {}
 var _powder: Button
+var _is_squeezed: bool = false
 
 
 func _ready() -> void:
@@ -64,6 +65,13 @@ func set_selected(ship_ids: Array[int]) -> void:
 	_refresh()
 
 
+## Vrai : la place manque, il se cache.
+func set_squeezed(is_squeezed: bool) -> void:
+	if is_squeezed != _is_squeezed:
+		_is_squeezed = is_squeezed
+		_refresh()
+
+
 func show_view(view: PlayerView) -> void:
 	_view = view
 	_refresh()
@@ -80,7 +88,7 @@ func _ships_with_guns() -> Array[int]:
 
 func _refresh() -> void:
 	var ids: Array[int] = _ships_with_guns()
-	visible = not ids.is_empty()
+	visible = not ids.is_empty() and not _is_squeezed
 	if not visible:
 		return
 	var counts: Dictionary[int, int] = {}
