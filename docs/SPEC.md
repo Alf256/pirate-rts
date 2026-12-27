@@ -130,7 +130,7 @@ Propres aux Espagnols :
 | 3 | Reliquaire | 50 points par relique |
 | 3 | Grand fort | 2 canons de plus par Fort, sur deux batteries hautes que tous les joueurs voient |
 
-**Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
+**Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois par colonie, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
 
 **Reliques.** La première apparaît une minute après l'achat de la compétence, la suivante 5 minutes après la remise ou la perte de la précédente. Elle attend sur une île, à plus de 50 unités de tout port et de la relique d'avant, là où des soldats peuvent débarquer et marcher. Seul son joueur la voit, d'une croix d'or sur la minicarte. Une de ses unités la ramasse en passant et la porte à une de ses missions, contre 3 or. Les autres joueurs peuvent attaquer l'unité, sans savoir ce qu'elle porte : si elle tombe à terre, la relique reste là ; en mer, elle est perdue.
 
@@ -147,20 +147,21 @@ Propres aux Espagnols :
 ### Quêtes
 
 - Chaque tranche de 10 minutes de jeu apporte à chaque joueur une quête de la colonie, à un moment tiré au sort pour lui, mais jamais avant 3 minutes. Un voyageur débarque alors au port avec elle. Ces durées sont divisées par 3 dans une partie d'essai. Il choisit le premier comptoir commercial du joueur, sinon son premier port.
+- Une quête est pour cette colonie-là, qu'elle nomme : « Quête pour Port-Margot ». Ce qui se fait à terre s'y fait : seuls le rhum de ses distilleries et les unités de sa caserne comptent. Ce qui se fait en mer, baleines, convois et exportations, compte d'où que partent les navires. La récompense arrive dans cette colonie.
 - Un joueur a une seule quête de la colonie à la fois. Il l'accepte, la refuse ou l'ignore, sans limite de temps. Si l'heure de la suivante passe entre-temps, elle arrive dès que celle-ci est finie, refusée ou abandonnée. Rien d'autre n'attend sa réponse.
 
 | Quête | Camp | But | Récompense | À chaque retour |
 | --- | --- | --- | --- | --- |
 | Fête à la taverne | Pirates | Fabriquer 4 cargaisons de rhum | 1 PC et 10 or | 2 rhums de plus |
-| Fête du gouverneur | Français | Avoir 3 unités de mousquetaires, celles déjà formées comprises | 1 PC et 10 or | Un niveau de plus, jusqu'au dernier |
+| Fête du gouverneur | Français | Avoir 3 unités de mousquetaires recrutées dans la colonie, celles déjà formées comprises | 1 PC et 10 or | Un niveau de plus, jusqu'au dernier |
 | Fête de la sardine | Espagnols | Chasser une baleine | 1 PC et 10 nourriture | 1 baleine de plus |
 
 - Le rhum et les baleines comptent à partir de l'acceptation. Une unité spéciale n'est pas une unité de mousquetaires.
 - Toute quête réussie, maritime comprise, donne aussi 25 points de score, qui s'élèvent au-dessus du port de la récompense. Ses adversaires ne voient que son score monter.
-- La récompense arrive une seule fois, dans le port du voyageur, même au-delà de la limite du stock. Si ce port est perdu, la quête suit le joueur dans un autre de ses ports ; s'il n'en a plus, elle attend.
+- La récompense arrive une seule fois, même au-delà de la limite du stock. Si la colonie est perdue, la quête passe à une autre et garde ce qui est déjà fabriqué ou chassé ; s'il n'en reste aucune, elle attend la prochaine. Une annonce le dit au joueur.
 - Les pirates ne vendent pas leur or : chez eux, 1 or remplace 1 ressource manquante dans un prix, comme avec un hôtel des monnaies.
 - Les adversaires ne savent rien des quêtes d'un joueur.
-- Le voyageur attend sur le quai et un parchemin s'ouvre en haut à droite. Replié, il laisse une ligne qui dit où en est la quête et le rouvre d'un clic.
+- Le voyageur attend sur le quai et un parchemin s'ouvre en haut à droite. Replié, il laisse une ligne qui nomme la quête et sa colonie, dit où elle en est, et le rouvre d'un clic en menant la caméra à la colonie. Un clic sur le nom de la colonie, dans le parchemin, y mène aussi.
 - Toutes les quêtes sont dans une liste de `Balance` : origine, camps, but et récompense. En ajouter une demande une entrée et son test. Un nouveau but demande aussi un appel à `QuestSystem.advance`.
 
 ### Quêtes maritimes
@@ -189,7 +190,7 @@ Propres aux Espagnols :
 - Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre.
 - Au crépuscule, les ouvriers des exploitations rentrent à pied dans la maison de l'exploitation, et ceux des ateliers et des quais dans leur bâtiment. Ils ressortent à l'aurore. Restent dehors les gardes, les recrues, les gens de la taverne et les ouvriers d'un chantier, qui continue la nuit. C'est un décor. Les chantiers, le chantier naval et le recrutement continuent la nuit.
 - Le stock est compté par ressource et limité à 3 de chaque au niveau 1.
-- Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite commence à 0.
+- Le port de départ d'un marchand commence avec 1 cargaison d'or, d'épices ou de fourrures. Un port fondé ensuite ne reçoit que le chargement du navire qui le fonde.
 - Tout port construit le petit navire de son camp, et lui seul : 45 secondes, dans la limite de flotte. Voir « Petits navires et classes ».
 - Il coûte 2 bois et 1 nourriture, pris dans le stock du port qui construit. Annuler lui rend tout.
 - Un camp ne paie que les ressources qu'il peut se procurer sans voler : les pirates ne paient jamais d'or, d'épices ni de fourrures.
@@ -429,7 +430,8 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Comptoir commercial
 
-- Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que les ports du joueur peuvent déjà fournir, jamais de l'or.
+- Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que ce port peut réunir à lui seul, jamais de l'or : ce qu'il produit ou peut exploiter, dans la limite de son stock, ou ce qu'il a déjà. Deux colonies avec comptoir ont chacune leur commande.
+- Une commande qui attend une réponse laisse un petit parchemin en haut à droite, sous les quêtes : il nomme la colonie et dit l'échange. Un clic y mène la caméra et ouvre le menu du port. Il part avec la réponse.
 - Accepter met ces cargaisons de côté aussitôt, prises dans le port du comptoir. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
 - Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus par niveau du comptoir.
 - À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. La commande rapporte ses points quand il quitte le quai chargé, même s'il est coulé ensuite ; coulé à quai, il n'en rapporte aucun. L'or, exporté ensuite, en rapporte aussi. La suivante arrive 60 secondes après.
@@ -442,7 +444,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Coulé ou abordé | L'or est perdu, la commande est remboursée | Seul le chargement est perdu |
 | Port pris ou comptoir détruit | Il fait demi-tour avec son or, la commande est remboursée | Rien ne change : il repart |
 
-- Un remboursement va aux ports qui ont payé ; si l'un d'eux a été pris entre-temps, à celui du comptoir.
+- Un remboursement va au port du comptoir, le seul à avoir payé.
 - Un comptoir pris par les pirates reste fermé.
 
 ### Navire de la Compagnie
@@ -450,13 +452,13 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Demande la compétence du même nom, mais pas de comptoir commercial. Quand le stock d'un port est plein d'une ressource que l'Europe achète, un navire marchand part du bord Europe pour ce port. Le joueur n'a rien à faire.
 - Il charge en 12 secondes jusqu'à 2 cargaisons de ce qui est plein, et repart. Il ne touche pas au reste : le joueur garde de quoi bâtir. Si plus rien n'est plein à son arrivée, il repart à vide.
 - Chaque cargaison rapporte autant qu'un export, et 10 points de plus, quand il quitte le quai chargé. Elle compte pour une quête d'export.
-- Il n'y en a qu'un à la fois par joueur. Le suivant part au plus tôt 120 secondes après la disparition du précédent, 40 dans une partie d'essai.
+- Il n'y en a qu'un à la fois par colonie. Le suivant part au plus tôt 120 secondes après la disparition du précédent, 40 dans une partie d'essai.
 - Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Coulé ou abordé, il perd seulement ce qu'il porte. Si son port est pris, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
 
 ### Comptoir pirate
 
 - Un par port, 3 bois et 2 pierres. Il faut la compétence du même nom : sans elle, le menu ne le montre pas. Pris par un joueur qui ne l'a pas, il ne sert à rien.
-- Un contrebandier vient d'Europe toutes les 5 minutes, si le port a de quoi lui vendre : épices, fourrures ou rhum. Un seul à la fois par joueur, qui n'a rien à faire.
+- Un contrebandier vient d'Europe toutes les 5 minutes, si le port a de quoi lui vendre : épices, fourrures ou rhum. Un seul à la fois par colonie. Le joueur n'a rien à faire.
 - Il achète 2 cargaisons du port et laisse 1, 2, 3, 4 ou 5 or pour chacune, selon le niveau du comptoir, même au-delà de la limite du stock. Chacune rapporte aussi 25 points quand il quitte le quai chargé. S'il en trouve moins, il paie seulement celles-là ; s'il n'en trouve aucune, il repart avec son or.
 - Les épices, fourrures et rhum pris à l'abordage vont au stock de ce port, s'il a de la place. Ils rapportent toujours leurs points d'abordage.
 - Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Il porte de l'or à l'aller et des marchandises au retour. Si le port est pris ou le comptoir détruit, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
@@ -771,6 +773,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 ### Explorateurs
 
 - Fonder un port prend 10 secondes sur un emplacement libre. Le premier qui commence le réserve.
+- Tout le chargement du navire fondateur entre dans le stock du nouveau port, même au-delà de sa limite. Ensuite, la colonie vit de ses exploitations et de ce que d'autres navires lui apportent.
+- Fonder avec une cale vide est permis. Le joueur en est prévenu dès l'ordre, avant que le navire n'arrive.
 - Limite de ports atteinte : l'explorateur reste à bord.
 - Navire coulé : l'explorateur et la cargaison sont perdus.
 

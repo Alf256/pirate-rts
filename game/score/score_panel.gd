@@ -174,7 +174,9 @@ func show_event(event: MatchEvent) -> void:
 				event.data["weapon"] as int
 			))
 		CompanySystem.CALLED:
-			show_notice("Un port déborde : un navire de la Compagnie vient charger")
+			show_notice("%s déborde : un navire de la Compagnie vient charger" % (
+				event.data["port_name"]
+			))
 		CompanySystem.SOLD:
 			show_notice("Vendu à la Compagnie des Indes : +%d points" % event.data["points"])
 		ExchangeSystem.SOLD:
@@ -190,16 +192,26 @@ func show_event(event: MatchEvent) -> void:
 				_view.balance().tree_regrowth_time / 60.0
 			))
 		TradingPostSystem.OFFERED:
-			show_notice("Commande de la métropole : %s contre %s" % [
+			show_notice("Commande de la métropole à %s : %s contre %s" % [
+				event.data["port_name"],
 				GoodsNames.counted(event.data["goods"] as int, event.data["count"] as int),
 				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int),
 			])
 		TradingPostSystem.DELIVERED:
-			show_notice("Le navire marchand a laissé %s à votre port" % (
-				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int)
-			))
+			show_notice("Le navire marchand a laissé %s à %s" % [
+				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int),
+				event.data["port_name"],
+			])
 		QuestSystem.OFFERED:
-			show_notice("Un voyageur débarque : %s" % _quest_kind(event).title)
+			show_notice("Un voyageur débarque à %s : %s" % [
+				event.data["port_name"], _quest_kind(event).title
+			])
+		QuestSystem.MOVED:
+			show_notice("%s : la quête passe à %s" % [
+				_quest_kind(event).title, event.data["port_name"]
+			])
+		QuestSystem.WAITING:
+			show_notice("%s : la quête attend votre prochaine colonie" % _quest_kind(event).title)
 		QuestSystem.COMPLETED:
 			var kind: QuestKind = _quest_kind(event)
 			show_notice("%s : quête finie, %s" % [
@@ -209,7 +221,9 @@ func show_event(event: MatchEvent) -> void:
 		QuestSystem.FAILED:
 			show_notice("%s : quête perdue, une autre viendra" % _quest_kind(event).title)
 		TradingPostSystem.LOST:
-			show_notice("Navire marchand perdu avant votre port : votre commande est remboursée")
+			show_notice("Navire marchand perdu avant %s : votre commande est remboursée" % (
+				event.data["port_name"]
+			))
 		LightSystem.WENT_OUT:
 			show_notice("Plus d'huile de baleine : le phare s'éteint")
 		BuildingRepairSystem.DESTROYED:

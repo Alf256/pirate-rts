@@ -1,7 +1,7 @@
 class_name FoundingSystem
 extends GameSystem
 ## Un navire portant un explorateur rejoint un emplacement libre, le réserve, puis
-## y fonde un port. S'il s'éloigne ou coule, l'emplacement redevient libre.
+## y fonde un port, qui reçoit tout son chargement. S'il s'éloigne ou coule, l'emplacement redevient libre.
 
 const FOUND: StringName = &"found_port"
 ## Envoyé au fondateur, avec les points gagnés.
@@ -40,7 +40,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		and FogOfWar.sees_founding(state, player_id, site)
 	):
 		return "Cet emplacement est déjà réservé"
-	if _nearest_with_explorer(state, order.ship_ids, site) == null:
+	if nearest_with_explorer(state.ships, order.ship_ids, site) == null:
 		return "Il faut un explorateur à bord pour fonder un port"
 	if site.founder_id != player_id and is_limit_reached(state, player_id):
 		return _limit_message(state, player_id)
@@ -50,7 +50,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 ## Un seul navire suffit : les autres du groupe gardent leur ordre en cours.
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var site: PortSite = state.port_sites[order.target_id]
-	var ship: Ship = _nearest_with_explorer(state, order.ship_ids, site)
+	var ship: Ship = nearest_with_explorer(state.ships, order.ship_ids, site)
 	if ship.founding_site_id == site.id:
 		return
 	ship.cancel_orders()
@@ -92,6 +92,10 @@ func _work(state: Match, ship: Ship, site: PortSite, delta: float) -> void:
 	if site.founding_time_left <= TIME_MARGIN:
 		state.port_sites.erase(site.id)
 		var port: Port = state.add_port(ship.owner_id, site.position)
+		# Tout entre, même au-delà de la limite du stock : rien n'est perdu.
+		for goods: int in ship.hold:
+			port.add_goods(goods)
+		ship.hold.clear()
 		ship.has_explorer = false
 		ship.cancel_orders()
 		var points: int = state.balance.port_founding_points
@@ -115,11 +119,14 @@ func _is_in_range(state: Match, ship: Ship, site: PortSite) -> bool:
 	return ship.position.distance_to(site.position) <= state.balance.port_founding_range
 
 
-func _nearest_with_explorer(state: Match, ship_ids: Array[int], site: PortSite) -> Ship:
+## Celui de ces navires qui fondera ici, ou null. `ships` : navires par numéro.
+static func nearest_with_explorer(
+	ships: Dictionary[int, Ship], ship_ids: Array[int], site: PortSite
+) -> Ship:
 	var nearest: Ship = null
 	for ship_id: int in ship_ids:
-		var ship: Ship = state.ships[ship_id]
-		if not ship.has_explorer:
+		var ship: Ship = ships.get(ship_id)
+		if ship == null or not ship.has_explorer:
 			continue
 		if nearest == null or (
 			ship.position.distance_to(site.position) < nearest.position.distance_to(site.position)
