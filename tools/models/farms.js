@@ -201,7 +201,8 @@ function garlands(b, x, z, turn) {
 function enclosure(side) {
   const b = new Builder();
   const { x, z, gate: [left, right] } = FENCE;
-  const line = (points, seed) => points.slice(1).forEach((to, i) => fence(b, points[i], to, seed + i * 2));
+  // À l'envers, pour que les jambes de force et les traverses tombées soient dehors.
+  const line = (points, seed) => points.slice(1).forEach((from, i) => fence(b, from, points[i], seed + i * 2));
   const far = side === 'back' ? z + YARD.depth : x + YARD.depth;
   line({
     back: [[-x, z], [-x, -far], [x, -far], [x, z]],
@@ -231,9 +232,9 @@ function enclosure(side) {
 function rockYard() {
   const b = new Builder();
   const [x, z] = [YARD.width / 2, YARD.depth / 2];
-  fence(b, [-x, z], [-x, -z], 3);
-  fence(b, [-x, -z], [x, -z], 5);
-  fence(b, [x, -z], [x, z], 7);
+  fence(b, [-x, -z], [-x, z], 3);
+  fence(b, [x, -z], [-x, -z], 5);
+  fence(b, [x, z], [x, -z], 7);
   return b.build(1);
 }
 
