@@ -10,6 +10,12 @@ const MODELS: Dictionary[int, PackedScene] = {
 const SIZES: Dictionary[int, float] = {
 	WhaleBreed.HUMPBACK: 1.0, WhaleBreed.BLUE: 1.4, WhaleBreed.SPERM: 1.15,
 }
+## Longueur, hauteur et largeur du corps, par rapport au modèle.
+const BUILDS: Dictionary[int, Vector3] = {
+	WhaleBreed.HUMPBACK: Vector3.ONE,
+	WhaleBreed.BLUE: Vector3.ONE,
+	WhaleBreed.SPERM: Vector3(1.0, 0.9, 0.78),
+}
 ## Rayon et hauteur du souffle : large et touffu, haut et droit, court.
 const BLOWS: Dictionary[int, Vector2] = {
 	WhaleBreed.HUMPBACK: Vector2(3.4, 9.0),

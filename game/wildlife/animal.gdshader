@@ -14,9 +14,13 @@ uniform float stride = 0.0;
 uniform float leg_height = 1.0;
 uniform float flap = 0.0;
 uniform float tail = 0.0;
-// Ondulation d'un grand corps, au lieu de `tail` : presque rien à la tête, ample à la queue.
-uniform float swell = 0.0;
-uniform float phase = 0.0;
+// Carrure, par rapport au modèle.
+uniform vec3 build = vec3(1.0);
+// Grand corps souple : il suit une colonne de points espacés de 2, de l'arrière vers l'avant.
+// Place dans le plan du corps, puis angle.
+uniform bool is_supple = false;
+uniform vec4 spine[8];
+const float SPINE_START = -8.0;
 // Envergure des ailes au repos, par rapport à celle du vol.
 uniform float fold = 1.0;
 // À 2, le modèle a deux corps : la moitié droite de l'image peint celui qu'on voit posé,
@@ -38,8 +42,9 @@ varying vec2 detail_position;
 
 void vertex() {
 	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
+	VERTEX *= build;
 	vec3 body = VERTEX;
-	float beat = TIME * rate + float(INSTANCE_ID) * 1.7 + phase;
+	float beat = TIME * rate + float(INSTANCE_ID) * 1.7;
 	// L'animal qui broute garde les pattes immobiles.
 	float pace = INSTANCE_CUSTOM.x;
 	float diagonal = sign(VERTEX.x) * sign(VERTEX.z);
@@ -51,11 +56,22 @@ void vertex() {
 	VERTEX.z -= sign(VERTEX.z) * wing * folded;
 	VERTEX.x -= wing * folded * 0.75;
 	VERTEX.y += sin(beat) * tail * max(-VERTEX.x, 0.0);
-	// L'onde part des épaules et arrive à la queue avec du retard.
-	float back = max(2.0 - body.x, 0.0) / 8.0;
-	VERTEX.y += sin(beat - back * 2.2) * swell * back * back;
 	VERTEX.y += sin(beat * 0.5) * fin * max(abs(body.z) - fin_root, 0.0) * step(-2.5, body.x);
 	VERTEX.y -= INSTANCE_CUSTOM.y * body.x * body.x;
+	if (is_supple) {
+		float along = clamp((body.x - SPINE_START) / 2.0, 0.0, 6.999);
+		int from = int(along);
+		float t = along - float(from);
+		vec4 a = spine[from];
+		vec4 b = spine[from + 1];
+		float angle = mix(a.z, b.z, t);
+		vec2 across = vec2(-sin(angle), cos(angle));
+		vec2 middle = mix(a.xy, b.xy, t)
+			+ t * (1.0 - t) * ((1.0 - t) * (2.0 * vec2(cos(a.z), sin(a.z)) - (b.xy - a.xy))
+			- t * (2.0 * vec2(cos(b.z), sin(b.z)) - (b.xy - a.xy)));
+		VERTEX.xy = middle + across * VERTEX.y;
+		NORMAL.xy = NORMAL.x * vec2(across.y, -across.x) + NORMAL.y * across;
+	}
 	if (has_scars && !is_old && UV.x > RELICS) {
 		VERTEX = vec3(0.0);
 	}

@@ -65,12 +65,47 @@ func test_only_the_back_shows_while_it_swims() -> void:
 			assert_float(middle).is_greater(-0.5 * Carcass.GIRTHS[breed])
 
 
-func test_it_rounds_its_back_then_lifts_its_tail_to_dive() -> void:
+## La tête mène, la queue suit : le dos s'arrondit, puis la queue sort la dernière.
+func test_its_body_bends_as_it_dives() -> void:
 	var node: WhaleNode = auto_free(WhaleNode.new())
 	add_child(node)
-	assert_float(node.bend(0, 4.0)).is_equal(0.0)
-	assert_float(node.bend(0, 9.5)).is_greater(0.0)
-	assert_float(node.bend(0, 11.2)).is_less(0.0)
+	node.show_whale(_whale, 0.0)
+	node.cycle = 7.0
+	node._is_under = true
+	var most: float = 0.0
+	var tail_top: float = -INF
+	while node.cycle < 13.0:
+		var before: PackedVector4Array = node.spine()
+		node.advance(1.0 / 60.0, 0.0)
+		var spine: PackedVector4Array = node.spine()
+		for link: int in WhaleNode.LINKS:
+			# Aucun point ne saute, et les vertèbres gardent leur longueur.
+			assert_float(spine[link].distance_to(before[link])).is_less(0.12)
+			if link > 0:
+				assert_float(Vector2(spine[link].x - spine[link - 1].x, spine[link].y - spine[link - 1].y)
+					.length()).is_equal_approx(WhaleNode.LINK, 0.001)
+		most = maxf(most, spine[0].z - spine[WhaleNode.LINKS - 1].z)
+		tail_top = maxf(tail_top, (node.pose(0, node.cycle) * Vector3(spine[0].x, spine[0].y, 0.0)).y)
+	assert_float(rad_to_deg(most)).is_greater(20.0)
+	assert_float(tail_top).is_greater(1.0)
+
+
+## Hors de vue, elle s'enfonce sur son élan au lieu de se figer.
+func test_it_keeps_gliding_when_it_leaves_the_view() -> void:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	add_child(node)
+	for step: int in 40:
+		_whale.position.x += 0.12
+		node.show_whale(_whale, step * 0.05)
+		node.advance(0.05, step * 0.05)
+	node.leave()
+	var from: Vector3 = node.position
+	var last: Vector3 = from
+	for _step: int in 80:
+		node.advance(0.1, 2.0)
+		assert_float(node.position.distance_to(last)).is_between(0.18, 0.3)
+		last = node.position
+	assert_float(last.distance_to(from)).is_greater(14.0)
 
 
 func test_it_comes_up_when_seen_and_dives_when_lost() -> void:
