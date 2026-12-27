@@ -63,9 +63,15 @@ var boats_target_id: int = 0
 var boats_share: float = 0.0
 ## Baleine prise qu'il dépèce, sans bouger, ou null. Visible par tous.
 var flensing: Flensing
+## Une valeur de `FireStance`. Connue du propriétaire seul.
+var fire_stance: int = FireStance.FREE
+## Son joueur vient d'ordonner le tir : il ne vaut que pour ce pas. Connu de l'hôte seul.
+var is_fire_ordered: bool = false
 ## Navire à aborder, ou 0, et temps de contact déjà passé, connu de l'hôte seul.
 var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
+## Temps avant que son équipage, repoussé, puisse aborder de nouveau. Connu du propriétaire seul.
+var boarding_wait: float = 0.0
 ## Avancement de l'abordage que ce navire subit, de 0 à 1. Visible par tous.
 var boarding_progress: float = 0.0
 ## Niveau de la taverne où l'équipage s'est reposé, ou 0. Il sert à la prochaine
@@ -276,8 +282,10 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["is_repair_ordered"] = is_repair_ordered
 		data["repair_credit"] = repair_credit
 		data["crew_rest"] = crew_rest
+		data["boarding_wait"] = boarding_wait
 		data["boats_adrift"] = PackedFloat32Array(boats_adrift)
 		data["broken_boats"] = broken_boats
+		data["fire_stance"] = fire_stance
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
 		data["ability_reload"] = ability_reload
@@ -326,6 +334,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)
 	ship.repair_credit = data.get("repair_credit", 0.0)
 	ship.crew_rest = data.get("crew_rest", 0)
+	ship.boarding_wait = data.get("boarding_wait", 0.0)
 	ship.boats_adrift.assign(Array(
 		data.get("boats_adrift", PackedFloat32Array()) as PackedFloat32Array
 	))
@@ -348,6 +357,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.has_destination = data.has("destination")
 	if ship.has_destination:
 		ship.destination = data["destination"]
+	ship.fire_stance = data.get("fire_stance", FireStance.FREE)
 	ship.attack_target_id = data.get("attack_target_id", 0)
 	ship.boarding_target_id = data.get("boarding_target_id", 0)
 	ship.hunt_target_id = data.get("hunt_target_id", 0)

@@ -9,7 +9,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE],
 		[Vector2.ZERO, Vector2(6, 0)],

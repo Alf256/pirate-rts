@@ -61,7 +61,7 @@ func test_each_cannon_fires_its_own_ball() -> void:
 
 ## Règle d'Alf : un canon ne tire que devant lui. Ceux de l'arrière du Fort ne visent pas la mer.
 func test_a_cannon_only_fires_within_its_arc() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	var map: SeaMap = SeaMap.open_sea()
 	var state := Match.new(_balance, 1000, map)
 	state.add_player(FRENCH_ID, Faction.FRENCH)

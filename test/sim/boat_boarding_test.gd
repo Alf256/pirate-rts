@@ -14,7 +14,7 @@ var _target: Ship
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.shot_damage = 0.0
 	_balance.boat_hit_chance = 0.0
 	_balance.port_cannon_damage = 0.0

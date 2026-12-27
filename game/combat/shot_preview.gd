@@ -1,7 +1,7 @@
 class_name ShotPreview
 extends Node3D
 ## Avant de tirer : la chance de toucher des navires sélectionnés, au-dessus de l'ennemi que
-## vise le pointeur ou qu'ils attaquent, et la bonne distance de leurs canons autour d'eux.
+## vise le pointeur ou qu'ils attaquent, celle de l'aborder, et la bonne distance de leurs canons autour d'eux.
 
 const RANGE_COLOR: Color = Color(1.0, 0.95, 0.8, 0.3)
 const GOOD_COLOR: Color = Color(0.72, 1.0, 0.6)
@@ -83,14 +83,29 @@ func _show_chance(ships: Array[Ship]) -> void:
 			best = ship
 			chance = own
 	if chance <= 0.0:
-		_label.text = "Hors de portée"
+		_label.text = "Hors de portée" + _boarding_line(ships, target)
 		_label.modulate = FAR_COLOR
 		return
-	_label.text = "%d %% de toucher" % roundi(chance * 100.0)
+	_label.text = "%d %% de toucher" % roundi(chance * 100.0) + _boarding_line(ships, target)
 	var is_good: bool = _balance.guns_of(best).keys().any(func(gun: int) -> bool:
 		return _balance.is_good_gun_distance(best, gun, _distance(best, target))
 	)
 	_label.modulate = GOOD_COLOR if is_good else BAD_COLOR
+
+
+## La chance d'aborder du navire le mieux placé, ou vide si aucun ne le peut.
+func _boarding_line(ships: Array[Ship], target: Ship) -> String:
+	var faction: int = _view.players[_view.player_id].faction
+	var chance: float = 0.0
+	for ship: Ship in ships:
+		if BoardingSystem.can_board(_balance, ship, faction):
+			chance = maxf(chance, _balance.boarding_chance(ship, faction, target))
+	if chance <= 0.0:
+		return ""
+	var line: String = "\n%d %% d'aborder" % roundi(chance * 100.0)
+	if BoardingSystem.is_boardable(_balance, target):
+		return line
+	return line + ", sous %d %% de coque" % roundi(_balance.boarding_hull_ratio * 100.0)
 
 
 ## L'ennemi sous le pointeur, sinon celui qu'attaque un des navires sélectionnés, ou null.

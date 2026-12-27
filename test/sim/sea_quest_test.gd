@@ -115,12 +115,13 @@ func test_an_abandoned_convoy_still_leaves_the_map() -> void:
 	assert_array(_done(PIRATE_ID)).is_empty()
 
 
-## Ni les canons d'un port, ni un navire laissé seul n'ouvrent le feu les premiers. Le
-## convoi non plus.
+## Ni un port, ni un navire marchand que personne ne commande n'ouvrent le feu les premiers.
+## Le convoi non plus.
 func test_nobody_fires_without_being_attacked() -> void:
 	_accept(PIRATE_ID)
 	var target: Ship = _merchants()[0]
 	var idle: Ship = _state.add_ship(FRENCH_ID, target.position + target.larboard() * 20.0, target.heading)
+	idle.is_trader = true
 	_state.add_port(FRENCH_ID, target.position + Vector2(20, 0))
 	var before: Dictionary[int, float] = {}
 	for ship: Ship in _neutral_ships():
@@ -129,6 +130,20 @@ func test_nobody_fires_without_being_attacked() -> void:
 	assert_float(idle.hull).is_equal(_balance.max_hull_of(idle))
 	for ship: Ship in _neutral_ships():
 		assert_float(ship.hull).is_equal(before[ship.id])
+
+
+## « Feu à volonté » vise aussi les navires sans joueur ; une autre attitude les laisse passer.
+func test_a_ship_firing_at_will_attacks_a_convoy() -> void:
+	_accept(PIRATE_ID)
+	var target: Ship = _merchants()[0]
+	var side: Vector2 = target.position + target.larboard() * 20.0
+	var idle: Ship = _state.add_ship(FRENCH_ID, side, target.heading)
+	idle.fire_stance = FireStance.HOLD
+	_simulation.advance(1.0)
+	assert_bool(_state.convoys.values()[0].is_foe(Neutral.CONVOY, FRENCH_ID)).is_false()
+	idle.fire_stance = FireStance.FREE
+	_simulation.advance(1.0)
+	assert_bool(_state.convoys.values()[0].is_foe(Neutral.CONVOY, FRENCH_ID)).is_true()
 
 
 func test_the_escort_answers_only_its_attacker() -> void:
@@ -212,6 +227,20 @@ func test_a_galleon_with_two_defenders_gets_through() -> void:
 	assert_array(_done(SPANISH_ID)).contains_exactly([&"galleon"])
 
 
+## Même à volonté, un navire épargne le galion que son joueur protège ; pas celui d'un autre.
+func test_only_the_protector_spares_the_galleon() -> void:
+	_balance.corsairs = 0
+	_accept(SPANISH_ID)
+	var galleon: Ship = _neutral_ships(Neutral.GALLEON)[0]
+	var convoy: Convoy = _state.convoys[galleon.convoy_id]
+	_state.add_ship(SPANISH_ID, galleon.position + galleon.larboard() * 20.0, galleon.heading)
+	_simulation.advance(1.0)
+	assert_bool(convoy.is_foe(Neutral.GALLEON, SPANISH_ID)).is_false()
+	_state.add_ship(PIRATE_ID, galleon.position - galleon.larboard() * 20.0, galleon.heading)
+	_simulation.advance(1.0)
+	assert_bool(convoy.is_foe(Neutral.GALLEON, PIRATE_ID)).is_true()
+
+
 func test_the_galleon_changes_port_with_its_quest() -> void:
 	_balance.corsairs = 0
 	_accept(SPANISH_ID)
@@ -273,7 +302,7 @@ func test_convoys_and_galleons_never_get_stuck_on_the_real_map(
 
 
 func _start(map: SeaMap, homes: Array[Vector2]) -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.storm_count = 0
 	# Une seule tranche, sans fin : chaque test choisit ses heures.
 	_balance.quest_slice = 1.0e9

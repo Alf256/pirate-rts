@@ -11,7 +11,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.sure_boarding(Balance.new())
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_simulation = TestFleet.without_flagships(Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.SPANISH, Faction.PIRATE],

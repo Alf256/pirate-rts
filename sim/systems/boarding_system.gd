@@ -1,13 +1,16 @@
 class_name BoardingSystem
 extends GameSystem
 ## Un pirate envoyé à l'abordage canonne sa cible tant qu'elle est trop solide,
-## puis l'accoste et la capture après un temps de contact ininterrompu. Un baleinier de tout
-## camp envoie plutôt ses baleinières, et reste à distance.
+## puis l'accoste. Au bout d'un temps de contact ininterrompu, l'hôte tire au sort : la cible est
+## prise, ou l'équipage est repoussé. Un baleinier de tout camp envoie plutôt ses baleinières, et
+## reste à distance.
 
 const BOARD: StringName = &"board"
 const CAPTURED: StringName = &"ship_captured"
 ## Des baleinières ont manqué leur abordage : l'une d'elles a chaviré.
 const REPELLED: StringName = &"boats_repelled"
+## La chance n'a pas suffi : la cible n'est pas prise. `chance` n'y est que pour celui qui aborde.
+const FAILED: StringName = &"boarding_failed"
 
 ## Part de la portée d'abordage où le pirate cesse de se rapprocher.
 const CONTACT_RATIO: float = 0.6
@@ -124,6 +127,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
 		ship.boarding_progress = 0.0
+		ship.boarding_wait = maxf(ship.boarding_wait - delta, 0.0)
 	for ship: Ship in state.ships.values():
 		if ship.boarding_target_id != 0:
 			_work_boarding(state, ship, delta)
@@ -145,7 +149,8 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 		ship.recall_boats()
 		return
 	ship.has_destination = true
-	if not is_boardable(balance, target):
+	# Repoussé, il se tient à distance de tir jusqu'au prochain essai.
+	if not is_boardable(balance, target) or ship.boarding_wait > 0.0:
 		ship.boarding_elapsed = 0.0
 		ship.recall_boats()
 		ship.destination = AttackSystem.fighting_destination(balance, ship, target)
@@ -161,11 +166,11 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 	if distance <= balance.boarding_range * CONTACT_RATIO:
 		ship.has_destination = false
 	ship.boarding_elapsed += delta
-	var progress: float = ship.boarding_elapsed / UniqueBuilding.boarding_time(balance, ship)
+	var progress: float = ship.boarding_elapsed / balance.boarding_time_of(ship)
 	target.boarding_progress = clampf(progress, target.boarding_progress, 1.0)
 	# La marge absorbe les arrondis du compte.
 	if progress > 0.999:
-		_capture(state, ship, target)
+		_try_capture(state, ship, target)
 
 
 ## Elles rament jusqu'à la cible, puis la tiennent le temps d'un abordage.
@@ -188,10 +193,33 @@ func _work_boats(
 	var contact: float = ship.boarding_elapsed - balance.whaleboat_time
 	if contact <= 0.0:
 		return
-	var progress: float = contact / UniqueBuilding.boarding_time(balance, ship)
+	var progress: float = contact / balance.boarding_time_of(ship)
 	target.boarding_progress = clampf(progress, target.boarding_progress, 1.0)
 	if progress > 0.999:
+		_try_capture(state, ship, target)
+
+
+## La capture dépend de l'expérience des deux équipages. Repoussé, un équipage garde son ordre et
+## recommence après une attente.
+func _try_capture(state: Match, ship: Ship, target: Ship) -> void:
+	var chance: float = state.balance.boarding_chance(ship, state.faction_of(ship.owner_id), target)
+	if state.dice.randf() < chance:
 		_capture(state, ship, target)
+		return
+	ship.boarding_wait = state.balance.boarding_retry_time
+	ship.boarding_elapsed = 0.0
+	ship.recall_boats()
+	target.boarding_progress = 0.0
+	var event: Dictionary = {
+		"owner_id": ship.owner_id, "target_owner_id": target.owner_id, "position": target.position,
+	}
+	state.emit_event(MatchEvent.create(FAILED, event), FogOfWar.witnesses(
+		state, [target.position, ship.position], [target.owner_id]
+	).filter(func(player_id: int) -> bool: return player_id != ship.owner_id))
+	if state.players.has(ship.owner_id):
+		event = event.duplicate()
+		event["chance"] = chance
+		state.emit_event(MatchEvent.create(FAILED, event), [ship.owner_id])
 
 
 func _capture(state: Match, ship: Ship, target: Ship) -> void:
@@ -239,6 +267,9 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 		FlagshipSystem.become_raft(state, target)
 	elif state.has_fleet_room(ship.owner_id):
 		target.owner_id = ship.owner_id
+		# Son nouveau propriétaire n'apprend rien de l'ancien : ni réglage, ni attente.
+		target.fire_stance = FireStance.FREE
+		target.boarding_wait = 0.0
 	else:
 		# Sabordé : SinkingSystem le retire à la fin de ce pas.
 		target.hull = 0.0

@@ -158,6 +158,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Contour d'une tempête | `lobes`, `reach`, `outline` | Forme exacte de la zone, qui change avec le temps |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de tous les canons chargés d'un flanc, un boulet par canon |
+| Attitude de tir | `FireStance`, `fire_stance` | Ce qui décide les canons d'un navire à tirer : à volonté `FREE`, sur ordre `ON_COMMAND`, jamais `HOLD` |
 | Sorte de canon | `GunType`, `GunStats` | Courte ou longue portée : bonne distance, portée et dégâts |
 | Bonne distance | `good_min`, `good_max` | Distance où un canon a toute sa chance de toucher |
 | Chance de toucher | `hit_chance` | Chance d'un boulet, selon le niveau du navire, la distance et la sorte de canon |
@@ -168,6 +169,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Évitement | `Avoidance` | Petit changement de cap d'un navire pour ne pas en toucher un autre |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate, par un corsaire qui a une lettre de marque, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
+| Chance d'aborder | `boarding_chance` | Chance de prendre la cible au bout du contact, selon le niveau des deux navires |
+| Équipage repoussé | `FAILED`, `boarding_wait` | Abordage raté, et attente avant le prochain essai |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
 | Stade | `ConstructionStage` | Une des quatre étapes visibles d'un navire ou d'un bâtiment en construction |
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
