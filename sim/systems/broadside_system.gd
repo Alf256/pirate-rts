@@ -22,6 +22,7 @@ func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
 		ship.larboard_reload = maxf(ship.larboard_reload - delta, 0.0)
 		ship.starboard_reload = maxf(ship.starboard_reload - delta, 0.0)
+		ship.shaken = maxf(ship.shaken - delta * state.balance.crew_recovery, 0.0)
 		if ship.is_out_of_combat():
 			continue
 		for to_larboard: bool in [true, false]:
@@ -55,7 +56,6 @@ func _bears_on(state: Match, ship: Ship, other: Ship, to_larboard: bool) -> bool
 		other.owner_id != ship.owner_id
 		and ship.position.distance_to(other.position) <= state.balance.gun_reach_of(ship)
 		and ship.is_larboard_of(other.position) == to_larboard
-		and is_in_arc(state.balance, ship, other.position)
 		and can_be_hit(state, ship.owner_id, other)
 		and FogOfWar.sees_ship(state, ship.owner_id, other)
 	)
@@ -83,6 +83,9 @@ func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
 			hits.append(int(is_hit))
 			if is_hit:
 				target.take_shot(balance, damage, ship.id)
+				target.shaken = minf(
+					target.shaken + balance.gun_shock.get(gun, 0.0), balance.max_shaken
+				)
 				places.append(target.position)
 			else:
 				places.append(target.position + Vector2.from_angle(
@@ -111,15 +114,6 @@ func _land(
 	landed = landed.duplicate()
 	landed["from"] = ship.position
 	state.emit_event(MatchEvent.create(LANDED, landed), both)
-
-
-## Vrai si ce point est dans l'arc de l'un des deux flancs de ce navire.
-static func is_in_arc(balance: Balance, ship: Ship, point: Vector2) -> bool:
-	var arc: float = balance.broadside_arc_of(ship)
-	if arc >= PI or point == ship.position:
-		return true
-	var flank: Vector2 = ship.larboard() if ship.is_larboard_of(point) else -ship.larboard()
-	return absf(flank.angle_to(point - ship.position)) <= arc / 2.0
 
 
 ## Vrai si un tir de ce joueur touche ce navire. Un navire qu'il capture est épargné.

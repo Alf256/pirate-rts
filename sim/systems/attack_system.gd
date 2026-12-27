@@ -25,13 +25,17 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Cible introuvable"
 	if state.ships[order.target_id].owner_id == player_id:
 		return "Ce navire est à vous"
+	if order.ship_ids.all(func(id: int) -> bool: return state.ships[id].gun_count() == 0):
+		return "Sans canon, impossible d'attaquer" if order.ship_ids.size() == 1 else (
+			"Aucun de ces navires n'a de canon"
+		)
 	return RescueSystem.combat_rejection(state, order)
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	for ship_id: int in order.ship_ids:
 		var ship: Ship = state.ships[ship_id]
-		if ship.is_out_of_combat():
+		if ship.is_out_of_combat() or ship.gun_count() == 0:
 			continue
 		ship.cancel_orders()
 		ship.attack_target_id = order.target_id

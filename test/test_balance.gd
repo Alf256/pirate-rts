@@ -37,5 +37,12 @@ static func sure_shots(balance: Balance) -> Balance:
 
 
 ## Dégâts d'une bordée de ce navire si chaque boulet touche.
-static func volley(balance: Balance, ship: Ship = Ship.new()) -> float:
-	return balance.broadside_of(ship)[GunType.SHORT] * balance.shot_damage
+static func volley(balance: Balance, ship: Ship = null) -> float:
+	if ship == null:
+		ship = Ship.new()
+		ship.guns = balance.standard_guns(ship, Faction.FRENCH)
+	var damage: float = 0.0
+	var guns: Dictionary[int, int] = balance.broadside_of(ship)
+	for gun: int in guns:
+		damage += guns[gun] * balance.shot_damage * balance.gun_damage.get(gun, 1.0)
+	return damage

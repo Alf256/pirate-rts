@@ -101,7 +101,7 @@ func test_the_flagship_keeps_its_type() -> void:
 func test_each_class_fires_half_its_guns_at_once() -> void:
 	var expected: Dictionary[int, int] = {
 		ShipClass.SMALL: 3, ShipClass.FRIGATE: 8, ShipClass.GALLEON: 8,
-		ShipClass.SHIP_OF_THE_LINE: 15, ShipClass.WHALER: 4,
+		ShipClass.SHIP_OF_THE_LINE: 15,
 	}
 	for ship_class: int in expected:
 		var ship: Ship = _state.add_ship(FRENCH_ID, Vector2(600, 0), 0.0, ship_class)
@@ -146,8 +146,7 @@ func test_a_lost_small_ship_costs_much_less_than_a_big_one() -> void:
 	assert_int(small * 3).is_less_equal(small + _total(_balance.class_cost))
 
 
-## Avec les seuls canons courts, la frégate ne gagne plus de loin contre un vaisseau de
-## ligne : elle ne peut que le fuir. Les canons longs arrivent avec #438.
+## Tous ont ici leurs canons courts d'office. La frégate peut fuir un vaisseau de ligne.
 func test_each_class_has_its_place() -> void:
 	var fast: float = _balance.class_stats[ShipClass.FRIGATE].speed
 	assert_float(fast).is_greater(_balance.class_stats[ShipClass.SHIP_OF_THE_LINE].speed * 1.5)

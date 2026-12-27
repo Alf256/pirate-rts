@@ -79,22 +79,12 @@ func test_the_chance_stays_above_the_attacked_ship() -> void:
 	assert_bool((_preview.get_node("Sign") as Node3D).visible).is_false()
 
 
-## Les deux arcs tournent avec le navire ; les autres classes gardent un cercle.
-func test_a_whaler_shows_two_arcs_instead_of_a_circle() -> void:
-	var good: float = _balance.gun_stats[GunType.SHORT].good_max
+func test_a_ship_without_guns_shows_no_circle() -> void:
 	await _wait(0.0)
 	assert_object(_preview._ranges[1]).is_instanceof(RangeRing)
-	_preview._ranges[1].free()
-	_preview._ranges.clear()
-	_simulation._state.ships[1].ship_class = ShipClass.WHALER
+	_simulation._state.ships[1].guns.clear()
 	await _wait(0.1)
-	var arcs: ShotArcs = _preview._ranges[1]
-	var node: ShipNode = (_scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
-	assert_float(arcs.rotation.y).is_equal(node.rotation.y)
-	# Rien devant ni derrière : le contour tient dans l'arc.
-	var box: AABB = arcs.mesh.get_aabb()
-	assert_float(box.end.z).is_equal_approx(good, 0.1)
-	assert_float(box.end.x).is_less(good * 0.75)
+	assert_dict(_preview._ranges).is_empty()
 
 
 func test_keys_do_nothing_without_a_ship_or_while_writing() -> void:

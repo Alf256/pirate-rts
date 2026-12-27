@@ -2,7 +2,7 @@ class_name BuildingMenu
 extends Control
 ## Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier du joueur, ouvert
 ## par un clic dessus : l'améliorer, le réparer, arrêter ou relancer un atelier, allumer ou
-## éteindre un phare. Au centre, son nom, son niveau, son effet et ses travaux. Il suit
+## éteindre un phare, fabriquer des canons. Au centre, son nom, son niveau, son effet et ses travaux. Il suit
 ## l'ouvrage quand la carte bouge, sans jamais sortir de l'écran. Une taverne a le
 ## sien (`BarracksMenu`), et le Fort est dans celui du port.
 
@@ -258,6 +258,10 @@ func _show_works(port: Port, site: Worksite) -> void:
 		lines.append("%s : %s" % [
 			GoodsNames.NAMES[product], RefiningRow.describe(product, port, _view)
 		])
+	if index >= 0 and port.buildings[index] == Building.SHIPYARD:
+		var guns: String = BuildingActions.describe_guns(_view.balance(), port)
+		if not guns.is_empty():
+			lines.append(guns)
 	if site != null:
 		lines.append(WorksitesPanel.works_text(site, port))
 		_progress.value = site.progress()
@@ -299,6 +303,9 @@ func _show_building(port: Port, index: int) -> void:
 		actions.append(BuildingActions.repair(_view, port, index))
 	if Building.PRODUCTS.has(building):
 		actions.append(BuildingActions.switch(port, Building.PRODUCTS[building]))
+	if building == Building.SHIPYARD:
+		for gun: int in GunType.of_faction(_view.players[_view.player_id].faction):
+			actions.append(BuildingActions.forge(_view, port, gun))
 	if Building.is_lighthouse(building):
 		actions.append(BuildingActions.switch_light(_view, port))
 	_actions.show_actions(actions)

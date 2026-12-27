@@ -30,6 +30,7 @@ var _selected: Array[int] = []
 @onready var _module_choice: ModuleChoice = %ModuleChoice
 @onready var _class_choice: ShipClassChoice = %ShipClassChoice
 @onready var _upgrade_choice: WhalerUpgradeChoice = %WhalerUpgradeChoice
+@onready var _gun_rack: GunRack = %GunRack
 @onready var _repair: ActionButton = %Repair
 @onready var _whaleboats: ActionButton = %Whaleboats
 @onready var _cards: HFlowContainer = %Cards
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_repair.chosen.connect(order_given.emit)
 	_whaleboats.chosen.connect(order_given.emit)
 	_module_choice.order_given.connect(order_given.emit)
+	_gun_rack.order_given.connect(order_given.emit)
 	_class_choice.order_given.connect(order_given.emit)
 	_upgrade_choice.order_given.connect(order_given.emit)
 
@@ -103,6 +105,8 @@ func _show_details(ship: Ship) -> void:
 		lines.append("%s à bord" % Soldiers.describe(
 			soldiers.count, soldiers.faction, soldiers.weapon
 		))
+	if ship.shaken > 0.0:
+		lines.append("Équipage troublé : vise et aborde %d %% moins bien" % roundi(ship.shaken * 100.0))
 	if ship.crew_rest > 0:
 		lines.append("Équipage reposé : abordage %d %% plus rapide" % roundi(
 			UniqueBuilding.boarding_speed(_balance, ship) * 100.0
@@ -121,6 +125,7 @@ func _show_details(ship: Ship) -> void:
 	_repair.show_action(_rebuild_action(ship) if ship.is_raft else _repair_action(ship))
 	_module_choice.show_ship(ship, _view)
 	_class_choice.show_ship(ship, _view)
+	_gun_rack.show_ship(ship, _view)
 	_upgrade_choice.show_ship(ship, _balance)
 	_modules.text = _describe_modules(ship)
 
@@ -177,7 +182,7 @@ func _cut_action(ship: Ship) -> BarAction:
 	var action := BarAction.create(
 		FlensingSystem.CUT, "Larguer", CUT_ICON,
 		(
-			"Le baleinier ne bouge pas tant qu'il dépèce sa baleine, mais il peut tirer."
+			"Le baleinier ne bouge pas tant qu'il dépèce sa baleine."
 			+ " Couper les amarres le libère : il garde ce qui est à bord et perd le reste."
 		),
 		FlensingSystem.cut_order([ship.id])
@@ -254,10 +259,11 @@ func _describe_level(ship: Ship) -> String:
 func _describe_modules(ship: Ship) -> String:
 	if ship.is_raft:
 		return "Ses modules l'attendent à son épave" if _view.wrecks.has(ship.owner_id) else "Sans modules"
-	var parts: Array = ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module])
+	var parts: Array = [GunRack.describe(_balance, ship)]
+	parts.append_array(ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module]))
 	if _module_choice.visible:
 		parts.append("choisissez un module")
-	elif parts.is_empty():
+	elif ship.modules.is_empty():
 		parts.append("Aucun module")
 	if not ship.upgrades.is_empty():
 		parts.append(WhalerUpgradeChoice.describe_all(ship))

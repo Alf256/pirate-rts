@@ -21,6 +21,8 @@ static func launch(state: Match, port: Port, ship_class: int) -> Ship:
 	)
 	var ship: Ship = state.add_ship(port.owner_id, launching.from, launching.heading, ship_class)
 	ship.launching = launching
+	# Il sort du chantier sans canon : au joueur de l'armer.
+	ship.guns.clear()
 	return ship
 
 

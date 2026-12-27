@@ -6,7 +6,7 @@ extends RefCounted
 var hull: float = 1.0
 var speed: float = 1.0
 var turn_rate: float = 1.0
-## Canons à bord, la moitié sur chaque flanc.
+## Canons au plus, la moitié sur chaque flanc.
 var guns: int = 15
 var gun_reload: float = 1.0
 ## Dégâts de chaque boulet.

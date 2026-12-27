@@ -53,6 +53,7 @@ static func fight(
 	for index: int in 2:
 		ships[index].ship_class = classes[index]
 		ships[index].hull = balance.max_hull_of(ships[index])
+		ships[index].guns = balance.standard_guns(ships[index], [one, other][index] as int)
 	var is_alert: bool = false
 	while state.time < LONGEST:
 		is_alert = (

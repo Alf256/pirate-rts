@@ -18,6 +18,11 @@ var ship_class: int = ShipClass.NONE
 var modules: Array[int] = []
 ## Valeurs de `WhalerUpgrade`, dans l'ordre des choix. Gardées même capturé, visibles par tous.
 var upgrades: Array[int] = []
+## Canons à bord, par sorte (`GunType`). Gardés même capturé, visibles par tous.
+var guns: Dictionary[int, int] = {}
+## Trouble de l'équipage touché par des pierriers, de 0 à 1 : il vise et aborde d'autant moins
+## bien. Connu du propriétaire seul.
+var shaken: float = 0.0
 ## Ressources à bord, une par cargaison. Visibles par tous.
 var hold: Array[int] = []
 ## La première cargaison. L'écrire remplace tout ce qui est à bord.
@@ -150,6 +155,21 @@ func is_out_of_combat() -> bool:
 	return is_protected or is_raft or launching != null
 
 
+func gun_count() -> int:
+	var count: int = 0
+	for gun: int in guns:
+		count += guns[gun]
+	return count
+
+
+## Un nombre négatif en retire.
+func add_guns(gun: int, count: int) -> void:
+	guns[gun] = guns.get(gun, 0) + count
+	assert(guns[gun] >= 0)
+	if guns[gun] == 0:
+		guns.erase(gun)
+
+
 func is_ability_active() -> bool:
 	return ability_left > 0.0
 
@@ -246,6 +266,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"ship_class": ship_class,
 		"modules": PackedInt64Array(modules),
 		"upgrades": PackedInt64Array(upgrades),
+		"guns": guns.duplicate(),
 		"hold": PackedInt64Array(hold),
 		"ability_left": ability_left if for_owner else signf(ability_left),
 		"level": level,
@@ -276,6 +297,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["is_repair_ordered"] = is_repair_ordered
 		data["repair_credit"] = repair_credit
 		data["crew_rest"] = crew_rest
+		data["shaken"] = shaken
 		data["boats_adrift"] = PackedFloat32Array(boats_adrift)
 		data["broken_boats"] = broken_boats
 		data["larboard_reload"] = larboard_reload
@@ -311,6 +333,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.ship_class = data["ship_class"]
 	ship.modules.assign(Array(data["modules"] as PackedInt64Array))
 	ship.upgrades.assign(Array(data["upgrades"] as PackedInt64Array))
+	ship.guns.assign(data["guns"] as Dictionary)
 	ship.hold.assign(Array(data["hold"] as PackedInt64Array))
 	ship.ability_left = data["ability_left"]
 	ship.ability_reload = data.get("ability_reload", 0.0)
@@ -325,6 +348,7 @@ static func from_dict(data: Dictionary) -> Ship:
 		ship.flensing = Flensing.from_dict(data["flensing"] as Dictionary)
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)
 	ship.repair_credit = data.get("repair_credit", 0.0)
+	ship.shaken = data.get("shaken", 0.0)
 	ship.crew_rest = data.get("crew_rest", 0)
 	ship.boats_adrift.assign(Array(
 		data.get("boats_adrift", PackedFloat32Array()) as PackedFloat32Array
