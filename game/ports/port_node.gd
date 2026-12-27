@@ -263,6 +263,9 @@ func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 		)
 		detail.name = "Level%d" % reached
 		model.add_child(detail)
+		# Un port plus grand a plus de monde, qui rentre par les mêmes portes.
+		if building == Building.NONE:
+			TownLife.animate(detail, _faction, ModelScale.PORT, FactionModels.PORTS[_faction])
 		PortCannon.mount(detail, _faction, ModelScale.PORT if building == Building.NONE else ModelScale.BUILDING)
 		if _wings.has(building):
 			WingModel.follow(detail, model.global_transform, _wings[building])

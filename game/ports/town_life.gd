@@ -135,15 +135,19 @@ var _wheels: Array[Node3D] = []
 var _blades: Dictionary[Node3D, float] = {}
 
 
-## Peuple `model`, affiché à l'échelle `model_scale`.
-static func animate(model: Node3D, faction: int, model_scale: float) -> TownLife:
+## Peuple `model`, affiché à l'échelle `model_scale`. `home` : le modèle sur lequel il est posé, dont
+## les portes accueillent aussi ses gens.
+static func animate(
+	model: Node3D, faction: int, model_scale: float, home: PackedScene = null
+) -> TownLife:
 	var life := TownLife.new()
 	life._scale = model_scale
 	life._flock = HenFlock.new(model_scale)
 	model.add_child(life)
 	var cast: Node3D = _cast_of(faction)
 	var routes: Dictionary[String, Walker] = {}
-	var ways: Dictionary = WaysHome.TOWN.get(model.scene_file_path.get_file().get_basename(), {})
+	var title: String = model.scene_file_path if home == null else home.resource_path
+	var ways: Dictionary = WaysHome.TOWN.get(title.get_file().get_basename(), {})
 	life._goes_home = not ways.is_empty()
 	var rounds: Dictionary[String, Rounder] = {}
 	for mark: Node in model.find_children("*_*", "Node3D", true, false):
@@ -305,10 +309,15 @@ func _departure(walker: Walker) -> float:
 	return (trip if walker.is_from_end else 2.0 * trip + REST) - walker.head_start
 
 
+## Sans chemin jusqu'à chez lui, il s'efface dans le noir. Un garde fait sa ronde toute la nuit.
+func _stays_out(role: StringName) -> bool:
+	return not _goes_home or role == GUARD or DayLight.lamps < DARK
+
+
 ## Vrai s'il est en route ou chez lui. La nuit, il finit d'abord son trajet.
 func _head_home(walker: Walker, delta: float) -> bool:
 	if walker.trip == null:
-		walker.figure.visible = not _goes_home or DayLight.lamps < DARK
+		walker.figure.visible = _stays_out(StringName(walker.figure.name.rstrip("0123456789")))
 		return false
 	var lap: float = 2.0 * (walker.length / PACE * _scale + REST)
 	var since: float = fposmod(walker.clock - _departure(walker), lap)
@@ -320,7 +329,7 @@ func _head_home(walker: Walker, delta: float) -> bool:
 ## Comme `_head_home`, pour qui fait une tournée : il rentre depuis son premier poste.
 func _leave_round(rounder: Rounder, delta: float) -> bool:
 	if rounder.trip == null:
-		rounder.figure.visible = not _goes_home or DayLight.lamps < DARK
+		rounder.figure.visible = _stays_out(StringName(rounder.figure.name.rstrip("0123456789")))
 		return false
 	if not rounder.trip.is_away():
 		var moment: float = fposmod(rounder.clock + rounder.head_start, _tour_of(rounder))

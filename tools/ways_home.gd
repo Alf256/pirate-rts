@@ -45,6 +45,8 @@ class Place:
 	var scale: float
 	## Le tronçon d'une aile et ses abords, vus de dessus ; vide ailleurs.
 	var limits := Rect2()
+	## Les gens que les niveaux ajoutent : repère et place.
+	var newcomers: Array[Array] = []
 
 
 var _ways: Dictionary[String, Dictionary] = {}
@@ -158,7 +160,11 @@ func _place(
 		if place.model == null:
 			place.model = model
 		else:
+			for mark: Node in model.find_children("*_*", "Node3D", true, false):
+				place.newcomers.append([String(mark.name), TownLife._within(model, mark as Node3D).origin])
 			model.free()
+	if scenes[0] in FactionModels.PORTS.values():
+		faces.append_array(_stock())
 	place.solid.create_from_faces(faces)
 	if wing != null:
 		var body: Node3D = place.model.find_children("body_%s*" % piece, "Node3D", true, false)[0]
@@ -171,6 +177,17 @@ func _place(
 			body.position.x + back, body.position.z - half, PortWing.FRONT * metre - back, half * 2.0
 		)
 	return place
+
+
+## Les piles de caisses du stock, que `PortNode` montre ou non.
+func _stock() -> PackedVector3Array:
+	var faces := PackedVector3Array()
+	var port: Node = (load("res://game/ports/port_node.tscn") as PackedScene).instantiate()
+	for pile: Node3D in port.get_node("Body/Crates").get_children():
+		for part: MeshInstance3D in pile.find_children("*", "MeshInstance3D", true, false):
+			faces.append_array(TownLife._within(port.get_node("Body"), part) * part.mesh.get_faces())
+	port.free()
+	return faces
 
 
 ## Les triangles de cette surface. Note les portes peintes au passage.
@@ -211,6 +228,14 @@ func _is_door(a: Vector2, b: Vector2, c: Vector2) -> bool:
 	return true
 
 
+static func _add_stop(stops: Dictionary[String, Array], mark: String, part: String, spot: Vector3) -> void:
+	var words: PackedStringArray = mark.split("_")
+	if words[0] not in ["stand", "walk", "round"] or words[1] in OUTDOORS:
+		return
+	var route: String = mark if words[0] == "stand" else "%s_%s_%s" % [words[0], words[1], words[2]]
+	stops.get_or_add("%s/%s" % [part, route], []).append(spot)
+
+
 func _add_ways(
 	scenes: Array, scale: float, wing: PortWing = null, piece: StringName = &"", faction: int = 0
 ) -> void:
@@ -218,14 +243,11 @@ func _add_ways(
 	var ways: Dictionary = _ways.get_or_add(place.title, {})
 	var stops: Dictionary[String, Array] = {}
 	for mark: Node in place.model.find_children("*_*", "Node3D", true, false):
-		var words: PackedStringArray = mark.name.split("_")
-		if words[0] not in ["stand", "walk", "round"] or words[1] in OUTDOORS:
-			continue
-		var part: String = _part_of(mark, place.model)
-		var route: String = mark.name if words[0] == "stand" else "%s_%s_%s" % [words[0], words[1], words[2]]
-		stops.get_or_add("%s/%s" % [part, route], []).append(
-			TownLife._within(place.model, mark as Node3D).origin
-		)
+		_add_stop(stops, mark.name, _part_of(mark, place.model), TownLife._within(place.model, mark as Node3D).origin)
+	# Seul un port anime les gens de ses niveaux.
+	if scenes[0] in FactionModels.PORTS.values():
+		for newcomer: Array in place.newcomers:
+			_add_stop(stops, newcomer[0], "", newcomer[1])
 	for key: String in stops:
 		if ways.has(key):
 			continue
