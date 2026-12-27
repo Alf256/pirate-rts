@@ -4,7 +4,7 @@ extends RefCounted
 ## coque, ses voiles et ses pavillons prennent les couleurs du camp qui le mène, même
 ## capturé. Fabriqués par `tools/models/ships.js`.
 
-enum Look { FRIGATE, GALLEON, BRIG, SHIP_OF_THE_LINE, WHALER, SCHOONER, PATACHE, XEBEC, AVISO, CHALOUPE, FALUCHO, PIRAGUA }
+enum Look { FRIGATE, GALLEON, BRIG, SHIP_OF_THE_LINE, WHALER, SCHOONER, PATACHE, XEBEC, AVISO, FISHING_BOAT, PIRAGUA }
 
 const SCENES: Dictionary[int, PackedScene] = {
 	Look.FRIGATE: preload("res://assets/models/ship_frigate.glb"),
@@ -16,8 +16,7 @@ const SCENES: Dictionary[int, PackedScene] = {
 	Look.PATACHE: preload("res://assets/models/ship_patache.glb"),
 	Look.XEBEC: preload("res://assets/models/ship_xebec.glb"),
 	Look.AVISO: preload("res://assets/models/ship_aviso.glb"),
-	Look.CHALOUPE: preload("res://assets/models/fishing_boat_french.glb"),
-	Look.FALUCHO: preload("res://assets/models/fishing_boat_spanish.glb"),
+	Look.FISHING_BOAT: preload("res://assets/models/fishing_boat.glb"),
 	Look.PIRAGUA: preload("res://assets/models/fishing_boat_pirate.glb"),
 }
 ## Cales des petits navires, les seuls qu'un port construit.
@@ -57,9 +56,9 @@ const BIG_SHIPS: Dictionary[int, Look] = {
 }
 ## Barque de pêche de chaque camp (`tools/models/fishing_boat.js`).
 const FISHING_BOATS: Dictionary[int, Look] = {
-	Faction.ENGLISH: Look.CHALOUPE,
-	Faction.FRENCH: Look.CHALOUPE,
-	Faction.SPANISH: Look.FALUCHO,
+	Faction.ENGLISH: Look.FISHING_BOAT,
+	Faction.FRENCH: Look.FISHING_BOAT,
+	Faction.SPANISH: Look.FISHING_BOAT,
 	Faction.PIRATE: Look.PIRAGUA,
 }
 ## Bois et peinture de chaque coque.

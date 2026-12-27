@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bdlnghemh3h3k"
-path="res://.godot/imported/fishing_boat_spanish.glb-6a3371a65cb031cb4e57a5e95c0dcd73.scn"
+uid="uid://bd8pswjsnv3xs"
+path="res://.godot/imported/fishing_boat.glb-4e07760374cda6d8c8b26e1b8949564f.scn"
 
 [deps]
 
-source_file="res://assets/models/fishing_boat_spanish.glb"
-dest_files=["res://.godot/imported/fishing_boat_spanish.glb-6a3371a65cb031cb4e57a5e95c0dcd73.scn"]
+source_file="res://assets/models/fishing_boat.glb"
+dest_files=["res://.godot/imported/fishing_boat.glb-4e07760374cda6d8c8b26e1b8949564f.scn"]
 
 [params]
 

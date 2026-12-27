@@ -46,11 +46,9 @@ const SHIP_MODELS: Dictionary[int, Dictionary] = {
 	ShipModels.Look.XEBEC: {
 		Faction.PIRATE: preload("res://assets/hud/ships/xebec_pirate.png"),
 	},
-	ShipModels.Look.CHALOUPE: {
+	ShipModels.Look.FISHING_BOAT: {
 		Faction.ENGLISH: preload("res://assets/hud/ships/fishing_boat_english.png"),
 		Faction.FRENCH: preload("res://assets/hud/ships/fishing_boat_french.png"),
-	},
-	ShipModels.Look.FALUCHO: {
 		Faction.SPANISH: preload("res://assets/hud/ships/fishing_boat_spanish.png"),
 	},
 	ShipModels.Look.PIRAGUA: {

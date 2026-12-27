@@ -157,7 +157,7 @@ func _armed_width(type: int) -> float:
 	return width
 
 
-func test_each_camp_has_its_own_fishing_boat() -> void:
+func test_the_pirates_fish_in_a_canoe_of_their_own() -> void:
 	var looks: Dictionary[int, bool] = {}
 	for faction: int in FACTIONS:
 		var look: ShipModels.Look = ShipModels.look_of(
@@ -167,4 +167,6 @@ func test_each_camp_has_its_own_fishing_boat() -> void:
 		assert_object(Portraits.ship(
 			ShipType.of_faction(faction), faction, ShipClass.FISHING_BOAT
 		)).is_not_null()
-	assert_int(looks.size()).is_equal(FACTIONS.size())
+	assert_array(looks.keys()).contains_exactly_in_any_order([
+		ShipModels.Look.FISHING_BOAT, ShipModels.Look.PIRAGUA,
+	])

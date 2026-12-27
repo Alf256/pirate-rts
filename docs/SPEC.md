@@ -582,7 +582,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 - Une cabane de pêcheur de niveau 3 arme aussitôt une **barque de pêche**, une seule, sans rien demander. Elle se commande comme un navire et ne compte pas dans la limite de flotte.
 - La barque n'a ni canon, ni cale, ni module, ni expérience. Elle a 30 points de coque et la vue d'un navire. Elle n'aborde pas, ne se fait pas aborder et ne porte pas de soldats. Coulée, elle se refait à la cabane pour 1 bois. Elle disparaît avec sa cabane, ou si la colonie change de mains : le nouveau propriétaire reçoit la sienne.
-- Chaque camp a la sienne : les Français une chaloupe à deux mâts et liston bleu, les Espagnols un falucho rouge et or à voile latine et taud, les Pirates une pirogue à balancier sous une voile noire en lambeaux. Ce sont des décors : elles se valent toutes.
+- Celle des Français et des Espagnols a une voile latine ; celle des Pirates est une pirogue à balancier, sous une voile noire en lambeaux. Seul l'aspect change.
 - Des bancs de poissons nagent près des côtes, et chaque port en a un à 120 unités au plus. Leurs places ne dépendent que de la carte. Ils ne se voient qu'à portée de vue, et dérivent lentement autour de leur place : 30 à 55 secondes en surface, puis 45 à 90 secondes au fond.
 - Un clic droit sur un banc le fait suivre par la barque. Le joueur choisit quand lancer le filet, avec le bouton du navire ou la touche H : le banc doit être en surface, à 24 unités au plus.
 - Chance de prise : 80 % entre 7 et 15 unités, divisée par trois ailleurs. Comme pour la baleine, deux cercles bordent la bonne distance, et le bouton montre la chance ou pourquoi il faut attendre.
