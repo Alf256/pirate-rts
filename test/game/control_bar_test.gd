@@ -143,6 +143,34 @@ func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
 		).is_less_equal(most.y)
 
 
+## Un navire près d'un chantier naval et deux unités choisis ensemble, dans chaque onglet.
+func test_a_ship_and_soldiers_together_leave_the_compass_free() -> void:
+	var port: Port = _state.ports[_port_id]
+	port.add_building(Building.SHIPYARD, PORT_PLACE + Vector2(0, -12))
+	port.armory = {
+		GunType.HEAVY_CANNON: 15, GunType.GREAT_CULVERIN: 15,
+		Ammo.ROUND_SHOT: 300, Ammo.CHAIN_SHOT: 300,
+	}
+	var ship: Ship = _state.ships[_ships[0]]
+	ship.position = PORT_PLACE + Vector2(-15, 0)
+	ship.guns = {GunType.HEAVY_CANNON: 5, GunType.GREAT_CULVERIN: 10}
+	ship.shots = {Ammo.ROUND_SHOT: 150, Ammo.CHAIN_SHOT: 150}
+	ship.powder = 300
+	var units: Array[int] = []
+	for index: int in 2:
+		units.append(_state.add_soldiers(PLAYER_ID, PORT_PLACE + Vector2(0, 5 * index)).id)
+	_show()
+	_bar.set_selected(_ships.slice(0, 1))
+	_bar.select_soldiers(units)
+	for tab: ShipPanel.Tab in ShipPanel.Tab.values():
+		_bar.get_node("%ShipPanel").show_tab(tab)
+		await await_idle_frame()
+		await await_idle_frame()
+		assert_bool(_panel().get_global_rect().intersects(
+			_bar.wind_rose.get_global_rect()
+		)).override_failure_message("%d : %s" % [tab, _panel().size]).is_false()
+
+
 ## Le cas le plus large : un module et quatre classes à choisir.
 func test_the_class_choice_leaves_the_compass_free() -> void:
 	_state.ships[_ships[0]].ship_class = ShipClass.SMALL
