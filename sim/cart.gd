@@ -14,7 +14,8 @@ var carried: int = Goods.NONE
 var shelter_time: float = 0.0
 
 # Reste chez l'hôte :
-## Bout de la route : la place du bâtiment ou du gisement.
+## Bout de la route : la place du bâtiment ou du gisement. Le propriétaire connaît celle d'une
+## charrette d'exploitation.
 var place: Vector2
 ## Route, du dépôt à cette place. Vide s'il n'y a pas de chemin.
 var road: PackedVector2Array = []

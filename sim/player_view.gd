@@ -338,10 +338,10 @@ func farm_cart_for(port: Port, goods: int) -> FarmCart:
 	return null
 
 
-## Charrette de l'exploitation bâtie à cette place, si elle est visible, ou null.
+## Sa charrette de la scierie ou de la cabane bâtie à cette place, ou null.
 func farm_cart_at(place: Vector2) -> FarmCart:
 	for cart: FarmCart in farm_carts.values():
-		if cart.building != Building.NONE and cart.place.is_equal_approx(place):
+		if cart.owner_id == player_id and cart.building != Building.NONE and cart.place.is_equal_approx(place):
 			return cart
 	return null
 

@@ -53,6 +53,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	if for_owner:
 		data["is_loading"] = is_loading
 		data["stored"] = stored
+		data["place"] = place
 		data["time_left"] = time_left
 		data["is_short"] = is_short
 		data["walked"] = walked
@@ -68,6 +69,7 @@ static func from_dict(data: Dictionary) -> FarmCart:
 	cart.has_road = data["has_road"]
 	cart.is_loading = data.get("is_loading", false)
 	cart.stored = data.get("stored", 0)
+	cart.place = data.get("place", cart.position)
 	cart.time_left = data.get("time_left", 0.0)
 	cart.is_short = data.get("is_short", false)
 	cart.walked = data.get("walked", 1.0)
