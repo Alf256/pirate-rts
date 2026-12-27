@@ -130,7 +130,7 @@ func _check_all_work(title: String) -> void:
 func _start(faction: int, balance: Balance = TestBalance.endless_day()) -> void:
 	_balance = balance
 	var kinds: Array[int] = []
-	for goods: int in DepositNode.OPENED_MODELS:
+	for goods: int in DepositLayouts.MODELS:
 		if faction != Faction.PIRATE or goods in [Goods.FOOD, Goods.STONE]:
 			kinds.append(goods)
 	var map := SeaMap.open_sea()

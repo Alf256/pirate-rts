@@ -264,10 +264,10 @@ function tradingPost(b, style) {
 }
 
 /** Scierie : une halle ouverte, sa grande scie et ses grumes. */
-function sawmill(b, style) {
+function sawmill(b, style, layout = 0) {
   const hall = hallOf('sawmill', style);
   hallBuilding(b, 'sawmill', style);
-  sawmillYard(b, style, (draw) => atHall(b, hall, () => draw(hall.plan)));
+  sawmillYard(b, layout, (draw) => atHall(b, hall, () => draw(hall.plan)));
 }
 
 /** Cabane de pêcheur : le logis, ses filets et son ponton. */
@@ -305,6 +305,14 @@ export const buildings = {
     },
   ])),
   ...sawmillParts(SCALE),
+  ...Object.fromEntries(Object.keys(STYLES).map((faction) => [
+    `building_sawmill_${faction}_2`,
+    () => {
+      const b = new Builder();
+      sawmill(b, STYLES[faction], 1);
+      return b.build(SCALE);
+    },
+  ])),
   ...Object.fromEntries(
     Object.entries(KINDS).flatMap(([kind, draw]) => Object.keys(STYLES).map((faction) => [
       `building_${kind}_${faction}`,

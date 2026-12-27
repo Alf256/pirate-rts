@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { Plant } from './nature.js';
 import { barrel, crate, sacks } from './props.js';
-import { lump, random } from './shared.js';
+import { cover } from './roofs.js';
+import { gable, lump, random } from './shared.js';
 import { fence, vegetables, woodpile } from './yards.js';
 
 /**
@@ -16,19 +17,37 @@ const [BUILDING, DEPOSIT] = [0.7, 0.9];
 const CORN = { tile: 'corn', width: 0.7, height: 0.76, stub: 0.14 };
 const SPICE = { tile: 'spiceBush', width: 0.66, height: 0.56, stub: 0.45 };
 /**
- * Les rangs, récoltés en quatre passages dans un sens puis dans l'autre (`CropHarvest`).
- * Devant eux, une bande de terre battue mène à l'ouverture de la clôture (`FarmGate`).
+ * Les trois dispositions d'un champ. Chacune est la suite des passages que font les faucheurs, de
+ * [x, z] à [x, z] : les mêmes que dans `CropHarvest`. Devant eux, une bande de terre battue mène
+ * à l'ouverture de la clôture (`FarmGate`). La deuxième laisse une cour au milieu, la troisième
+ * croise les rangs de deux parcelles.
  */
-const FIELD = { half: 5.2, back: -5.03, pass: 2.24, passes: 4 };
+const PASS = 2.24;
+const PASSES = [
+  [[-5.2, -3.91, 5.2, -3.91], [5.2, -1.67, -5.2, -1.67], [-5.2, 0.57, 5.2, 0.57], [5.2, 2.81, -5.2, 2.81]],
+  [
+    [-5.2, -3.91, 5.2, -3.91], [5.2, -1.67, 2.5, -1.67], [2.5, 0.57, 5.2, 0.57],
+    [5.2, 2.81, -5.2, 2.81], [-5.2, 0.57, -2.5, 0.57], [-2.5, -1.67, -5.2, -1.67],
+  ],
+  [
+    [-0.85, 2.81, -5.2, 2.81], [-5.2, 0.57, -0.85, 0.57], [-0.85, -1.67, -5.2, -1.67], [-5.2, -3.91, -0.85, -3.91],
+    [4.09, -5.03, 4.09, 3.93], [1.85, 3.93, 1.85, -5.03],
+  ],
+];
 const FENCE = { x: 6.2, z: 5.2, gate: [0.4, 3.2] };
 /** `FarmYard` : la cour de la maison, contre la clôture ou la roche. */
 const YARD = { depth: 7, width: 8.4 };
 
-/** Moment du tour où l'on récolte le plant qui pousse là, de 0 à 1. */
-function harvestedAt(x, z) {
-  const pass = THREE.MathUtils.clamp(Math.floor((z - FIELD.back) / FIELD.pass), 0, FIELD.passes - 1);
-  const along = THREE.MathUtils.clamp((x + FIELD.half) / (FIELD.half * 2), 0, 0.999);
-  return (pass + (pass % 2 ? 0.999 - along : along)) / FIELD.passes;
+/** Les passages d'une disposition, avec leur longueur et la part du tour où ils commencent. */
+function passesOf(layout) {
+  let walked = 0;
+  const passes = PASSES[layout].map(([x, z, toX, toZ]) => {
+    const length = Math.hypot(toX - x, toZ - z);
+    const pass = { x, z, along: [(toX - x) / length, (toZ - z) / length], length, start: walked };
+    walked += length;
+    return pass;
+  });
+  return { passes, total: walked };
 }
 
 /** Un plant : deux dessins en croix, tournés au hasard. */
@@ -45,14 +64,21 @@ function sprout(p, { tile, width, height }, x, z, size = 1) {
   }
 }
 
-/** Le champ entier, à `count` rangs par passage. Renvoie la place des rangs. */
-function rows(p, kind, count, step) {
-  const gap = FIELD.pass / count;
-  const lines = Array.from({ length: count * FIELD.passes }, (_, i) => FIELD.back + (i + 0.5) * gap);
-  for (const z of lines) {
-    for (let x = -FIELD.half; x <= FIELD.half; x += step) {
-      p.harvest = [harvestedAt(x, z), kind.stub];
-      sprout(p, kind, x + p.range(-0.07, 0.07), z + p.range(-0.05, 0.05), p.range(0.86, 1));
+/** Le champ entier, à `count` rangs par passage. Renvoie les rangs : leur milieu, leur sens et leur longueur. */
+function rows(p, kind, count, step, layout) {
+  const { passes, total } = passesOf(layout);
+  const lines = [];
+  for (const { x, z, along: [dx, dz], length, start } of passes) {
+    for (let i = 0; i < count; i++) {
+      const aside = ((i + 0.5) / count - 0.5) * PASS;
+      lines.push({ x: x + (dx * length) / 2 - dz * aside, z: z + (dz * length) / 2 + dx * aside, along: [dx, dz], length });
+      for (let at = 0; at <= length; at += step) {
+        p.harvest = [(start + Math.min(at, length * 0.999)) / total, kind.stub];
+        sprout(
+          p, kind, x + dx * at - dz * aside + p.range(-0.06, 0.06), z + dz * at + dx * aside + p.range(-0.06, 0.06),
+          p.range(0.86, 1),
+        );
+      }
     }
   }
   return lines;
@@ -72,14 +98,16 @@ function patches(p, kind, count, reach, sizes) {
   }
 }
 
-/** Billons de terre sous les rangs, et terre battue devant eux. */
+/** Billons de terre sous les rangs. */
 function ridges(b, lines) {
   const { range } = random(17);
-  const length = (FIELD.half * 2 + 0.6) / 10;
-  for (const z of lines) {
-    for (let i = 0; i < 10; i++) {
-      b.add('leather', new THREE.CylinderGeometry(0.17, 0.2, length + 0.02, 5, 1, true).rotateZ(Math.PI / 2),
-        (i - 4.5) * length, -0.09 + range(-0.015, 0.015), z + range(-0.02, 0.02));
+  for (const { x, z, along: [dx, dz], length } of lines) {
+    const count = Math.max(3, Math.round(length));
+    const piece = (length + 0.5) / count;
+    for (let i = 0; i < count; i++) {
+      const at = (i - (count - 1) / 2) * piece;
+      b.add('leather', new THREE.CylinderGeometry(0.17, 0.2, piece + 0.02, 5, 1, true).rotateZ(Math.PI / 2),
+        x + dx * at, -0.09 + range(-0.015, 0.015), z + dz * at, 0, dz ? Math.PI / 2 : 0, 0);
     }
   }
 }
@@ -231,13 +259,79 @@ const townScale = (b, draw) => {
   b.matrix.copy(saved);
 };
 
-function field() {
-  const p = new Plant(101);
-  const lines = rows(p, CORN, 4, 0.36);
-  return assemble(p, (b) => {
-    ridges(b, lines);
+/** Bâtiment ouvert au milieu d'un champ : ses poteaux, son plancher et son toit à deux pans. */
+function hall(b, width, depth, height, tile, isWalled) {
+  for (const x of [-0.5, 0, 0.5]) {
+    for (const z of [-0.5, 0.5]) b.cylinder('darkPlanks', [0.05, 0.065, height + 0.2, 6], x * width, height / 2 - 0.1, z * depth);
+  }
+  b.box('planks', [width - 0.05, 0.07, depth - 0.05], 0, 0.02, 0);
+  if (isWalled) {
+    b.box('greyPlanks', [width, height, 0.05], 0, height / 2, -depth / 2);
+    for (const side of [-1, 1]) b.box('greyPlanks', [0.05, height, depth], (side * width) / 2, height / 2, 0);
+    for (const side of [-1, 1]) b.box('greyPlanks', [width * 0.27, height, 0.05], side * width * 0.365, height / 2, depth / 2);
+  }
+  const [reach, eave, ridge] = [width / 2 + 0.22, depth / 2 + 0.24, height + depth * 0.42];
+  const drop = height - 0.1;
+  for (const side of [-1, 1]) {
+    cover(b, tile, [[-side * reach, drop, side * eave], [side * reach, drop, side * eave]], [[-side * reach, ridge, 0], [side * reach, ridge, 0]]);
+    b.sheet('darkPlanks', [[side * reach, drop - 0.04, side * eave], [-side * reach, drop - 0.04, side * eave], [-side * reach, ridge - 0.04, 0], [side * reach, ridge - 0.04, 0]]);
+    b.add('greyPlanks', gable(0.04, depth * 0.36, depth * 0.92), side * (width / 2 - 0.02), height, 0);
+  }
+  b.beam('darkPlanks', [-reach, ridge, 0], [reach, ridge, 0], 0.09);
+}
+
+/** Petit grenier de paille sur quatre pieds, son échelle vers l'avant. */
+function granary(b, x, z, turn = 0) {
+  b.at(x, 0, z, turn, () => {
+    for (const i of [-1, 1]) {
+      for (const k of [-1, 1]) {
+        b.cylinder('darkPlanks', [0.05, 0.06, 0.8, 6], i * 0.32, 0.35, k * 0.32);
+        b.cylinder('stone', [0.12, 0.12, 0.04, 8], i * 0.32, 0.68, k * 0.32);
+      }
+    }
+    b.box('darkPlanks', [0.92, 0.06, 0.92], 0, 0.75, 0);
+    b.cylinder('strawBand', [0.42, 0.38, 0.62, 12], 0, 1.08, 0);
+    for (const y of [0.9, 1.2]) b.cylinder('darkPlanks', [0.425, 0.42, 0.035, 12], 0, y, 0);
+    b.box('shadow', [0.22, 0.3, 0.05], 0, 1.06, 0.39);
+    b.add('thatch', new THREE.ConeGeometry(0.66, 0.62, 12), 0, 1.66, 0);
+    for (const side of [-1, 1]) b.beam('planks', [side * 0.13, 0, 0.72], [side * 0.13, 0.8, 0.47], 0.035);
+    for (const step of [0.2, 0.4, 0.6, 0.8]) b.beam('planks', [-0.13, step * 0.9, 0.72 - step * 0.26], [0.13, step * 0.9, 0.72 - step * 0.26], 0.03);
+  });
+}
+
+/** Ce qui entoure les rangs d'un champ, puis ce que chaque disposition y ajoute. */
+const FIELD_YARDS = [
+  (b) => {
     haystack(b, -5.3, 4.5, 0.72);
     [[-4.3, 4.5], [-3.8, 4.7], [-3.9, 4.25], [5.4, 4.6]].forEach(([x, z], i) => sheaf(b, x, z, i + 2));
+    scarecrow(b, 5.75, -0.6);
+  },
+  (b) => {
+    // La grange au milieu, sa porte vers l'ouverture de la clôture.
+    b.at(0, 0, -0.75, 0, () => {
+      hall(b, 2.5, 1.9, 1.05, 'thatch', true);
+      b.add('straw', new THREE.SphereGeometry(0.6, 9, 6).scale(1, 0.8, 0.8), 0.2, 0.15, -0.2);
+    });
+    sheaf(b, 1.15, 0.75, 2);
+    sheaf(b, 0.8, 1.05, 3);
+    haystack(b, -1, 0.95, 0.5);
+    [[-5.3, 4.5], [-4.9, 4.75], [-4.7, 4.35]].forEach(([x, z], i) => sheaf(b, x, z, i + 5));
+  },
+  (b) => {
+    granary(b, 0, -3.2, Math.PI / 2);
+    scarecrow(b, -5.75, -0.55);
+    haystack(b, -5.3, 4.55, 0.6);
+    haystack(b, -4.2, 4.6, 0.75);
+    [[5.5, 4.65], [5.1, 4.45]].forEach(([x, z], i) => sheaf(b, x, z, i + 2));
+  },
+];
+
+function field(layout) {
+  const p = new Plant(101 + layout * 20);
+  const lines = rows(p, CORN, 4, 0.36, layout);
+  return assemble(p, (b) => {
+    ridges(b, lines);
+    FIELD_YARDS[layout](b);
     pumpkins(b, 4.35, 4.55, 4);
     basket(b, -0.5, 4.55, 'yellowCloth', 2);
     basket(b, -1, 4.7, 'yellowCloth', 3);
@@ -245,24 +339,46 @@ function field() {
       sacks(b, -3.3, 0, 6.5, 0.4);
       barrel(b, -2.4, 0, 6.6, 0.9);
     });
-    scarecrow(b, 5.75, -0.6);
   });
 }
 
-function plantation() {
-  const p = new Plant(103);
-  const lines = rows(p, SPICE, 3, 0.56);
-  return assemble(p, (b) => {
-    ridges(b, lines);
+const PLANTATION_YARDS = [
+  (b) => {
     rack(b, -5, 4.5, 0.05, ['yellowCloth', 'redCloth', 'strawBand']);
     rack(b, -3.2, 4.55, -0.05, ['redCloth', 'terracotta', 'yellowCloth']);
     garlands(b, 4.9, 4.6, 0.1);
+  },
+  (b) => {
+    // Le séchoir ouvert au milieu, ses claies à l'ombre et ses guirlandes devant.
+    b.at(0, 0, -0.85, 0, () => {
+      hall(b, 2.6, 1.8, 1.15, 'shingles', false);
+      rack(b, -0.5, -0.3, 0, ['yellowCloth', 'redCloth', 'strawBand']);
+      rack(b, 0.45, 0.35, 0, ['redCloth', 'terracotta', 'yellowCloth']);
+    });
+    garlands(b, 0, 0.8, 0);
+    basket(b, 1.2, 0.8, 'redCloth', 9);
+    basket(b, -1.2, 0.75, 'yellowCloth', 10);
+  },
+  (b) => {
+    granary(b, 0, -3.2, Math.PI / 2);
+    garlands(b, -4.7, 4.6, -0.05);
+    rack(b, -2.8, 4.55, 0.05, ['terracotta', 'yellowCloth', 'redCloth']);
+    rack(b, 5, 4.55, -0.05, ['redCloth', 'strawBand', 'yellowCloth']);
+  },
+];
+
+function plantation(layout) {
+  const p = new Plant(103 + layout * 20);
+  const lines = rows(p, SPICE, 3, 0.56, layout);
+  return assemble(p, (b) => {
+    ridges(b, lines);
+    PLANTATION_YARDS[layout](b);
     basket(b, -1.9, 4.6, 'redCloth', 5);
     basket(b, -1.4, 4.45, 'redCloth', 6);
     basket(b, 3.7, 4.4, 'yellowCloth', 7);
     townScale(b, () => {
       sacks(b, -0.9, 0, 6.6, 0.4);
-      crate(b, 6.1, 0, 5.9, 0.45, 0.3);
+      if (!layout) crate(b, 6.1, 0, 5.9, 0.45, 0.3);
     });
   });
 }
@@ -285,6 +401,8 @@ function wildSpices() {
 }
 
 export const farms = {
-  field, plantation, field_wild: wildField, plantation_wild: wildSpices, farm_fence_rock: rockYard,
+  field: () => field(0), field_barn: () => field(1), field_parcels: () => field(2),
+  plantation: () => plantation(0), plantation_dryer: () => plantation(1), plantation_parcels: () => plantation(2),
+  field_wild: wildField, plantation_wild: wildSpices, farm_fence_rock: rockYard,
   ...Object.fromEntries(['back', 'left', 'right'].map((side) => [`farm_fence_${side}`, () => enclosure(side)])),
 };

@@ -82,6 +82,9 @@ func run() -> void:
 						_add_ways(scenes, ModelScale.BUILDING, wing, piece, faction)
 			else:
 				_add_ways(scenes, ModelScale.BUILDING)
+			if building == Building.SAWMILL:
+				scenes[0] = FactionModels.PIT_SAWMILLS[faction]
+				_add_ways(scenes, ModelScale.BUILDING)
 	for faction: int in FarmhouseModels.HOUSES:
 		for level: int in range(1, Balance.MAX_LEVEL + 1):
 			var scenes: Array = [FarmhouseModels.house_scene(faction, level)]
@@ -92,11 +95,10 @@ func run() -> void:
 	for sizes: Array in [FarmhouseModels.CROPS, FarmhouseModels.FORGE, FarmhouseModels.FURS]:
 		for scene: PackedScene in sizes:
 			_add_plan(scene, ModelScale.BUILDING)
-	for goods: int in DepositNode.OPENED_MODELS:
+	for goods: int in DepositLayouts.MODELS:
 		var is_rooted: bool = goods in Forest.FIELDS
-		_add_plan(
-			DepositNode.OPENED_MODELS[goods], ModelScale.DEPOSIT, 0.0 if is_rooted else DepositNode.SINK
-		)
+		for scene: PackedScene in DepositLayouts.MODELS[goods]:
+			_add_plan(scene, ModelScale.DEPOSIT, 0.0 if is_rooted else DepositNode.SINK)
 	for scene: PackedScene in DepositNode.FENCES.values():
 		_add_plan(scene, ModelScale.DEPOSIT)
 	_add_plan(DepositNode.ROCK_FENCE, 1.0)
@@ -433,7 +435,7 @@ func _add_plan(scene: PackedScene, scale: float, ground: float = 0.0) -> void:
 	var place: Place = _place([scene], scale)
 	var box := Rect2()
 	for part: MeshInstance3D in place.model.find_children("*", "MeshInstance3D", true, false):
-		var bounds: AABB = part.transform * part.get_aabb()
+		var bounds: AABB = place.model.global_transform.affine_inverse() * part.global_transform * part.get_aabb()
 		var flat := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
 		box = flat if box.size == Vector2.ZERO else box.merge(flat)
 	box = Rect2(box.position * scale, box.size * scale).grow(FarmPath.CELL)

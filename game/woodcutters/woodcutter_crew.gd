@@ -52,7 +52,7 @@ func setup(map: SeaMap, ground: Callable, sight: Callable) -> void:
 func live_in(faction: int, gate: Doorway, place: Vector2) -> void:
 	_gate = gate
 	_place = place
-	_find_indoors(FactionModels.building_scene(Building.SAWMILL, faction))
+	_find_indoors(FactionModels.sawmill_at(faction, place))
 	var model: Node3D = FactionModels.create(FactionModels.LABOURERS[faction])
 	add_child(model)
 	model.scale = Vector3.ONE * ModelScale.TOWNSFOLK
