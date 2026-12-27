@@ -14,10 +14,10 @@ const CLIMBS_PER_BREACH: int = 3
 ## De loin, le souffle est dessiné plus grand.
 const FAR_BLOW: float = 1.8
 ## Hauteur du corps en surface : seul le dos sort de l'eau.
-const AFLOAT: float = -0.75
+const AFLOAT: float = -0.4
 ## Instant du cycle, hauteur du corps et inclinaison en degrés.
 const SWIM: Array[Vector3] = [
-	Vector3(0.0, AFLOAT, 4.0), Vector3(3.2, AFLOAT - 0.6, -2.0), Vector3(5.2, AFLOAT + 0.1, 5.0),
+	Vector3(0.0, AFLOAT, 4.0), Vector3(3.2, AFLOAT - 0.25, -2.0), Vector3(5.2, AFLOAT + 0.1, 5.0),
 	Vector3(8.0, AFLOAT, 4.0), Vector3(9.6, -1.5, -26.0), Vector3(11.0, -2.0, -46.0),
 	Vector3(12.8, -7.0, -52.0), Vector3(15.0, -11.0, -20.0), Vector3(17.6, -11.0, 0.0),
 ]
