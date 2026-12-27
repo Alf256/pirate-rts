@@ -1,7 +1,7 @@
 class_name PortExtension
 extends RefCounted
 ## Bâtiments qui agrandissent le port au lieu de se poser en ville. L'entrepôt et le chantier
-## naval sont des ailes de son quai (`PortWing`), le Fort se dresse derrière lui. La place
+## naval sont des ailes de son quai (`PortWing`), le Fort entoure le port de murs. La place
 ## dépend seulement de la côte : la même chez tous les joueurs, elle reste libre jusqu'aux
 ## travaux.
 

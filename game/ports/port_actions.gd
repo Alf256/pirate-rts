@@ -1,14 +1,15 @@
 class_name PortActions
 extends Control
-## Ce que peut faire le port sélectionné, en trois groupes : construire un navire ou un
-## bâtiment, agrandir le port, exploiter une ressource. Ce qui est bâti a son propre menu.
+## Ce que peut faire le port sélectionné, par groupes : construire un navire ou un bâtiment,
+## agrandir le port, exploiter une ressource et, s'il est devenu un Fort, commander ses soldats.
+## Ce qui est bâti ailleurs a son propre menu.
 ## Le joueur désigne ensuite la place ou le gisement. Une extension du port a déjà la sienne.
 
 signal order_given(order: Order)
 signal place_wanted(building: int, port_id: int)
 signal deposit_wanted(goods: int, port_id: int)
 
-enum Group { BUILD, EXTEND, HARVEST }
+enum Group { BUILD, EXTEND, HARVEST, SOLDIERS }
 
 const SHIP: StringName = ConstructionSystem.BUILD
 const CANCEL: StringName = ConstructionSystem.CANCEL
@@ -24,6 +25,7 @@ const OPENINGS: Dictionary[int, StringName] = {
 const UNDER_WAY: String = "Des ouvriers y travaillent"
 ## Ce qui est bâti s'améliore depuis son propre menu.
 const IMPROVE_BUILDING: String = "Déjà bâti : cliquez dessus pour l'améliorer"
+const IMPROVE_FORT: String = "Déjà bâti : améliorez-le dans « Soldats »"
 const IMPROVE_EXPLOITATION: String = "Déjà bâtie : cliquez dessus pour l'améliorer"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
 
@@ -89,7 +91,8 @@ func _on_order_given(order: Order) -> void:
 	):
 		place_wanted.emit(BuildingSystem.ORDERS.find_key(order.type), _port_id)
 	else:
-		order_given.emit(order)
+		for sent: Order in BarracksActions.orders_for(_view, _view.ports[_port_id], order):
+			order_given.emit(sent)
 
 
 func _refresh() -> void:
@@ -117,10 +120,22 @@ func _refresh() -> void:
 	_offers = {
 		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
 	}
+	if port.has_building(Building.FORT):
+		_offers[Group.SOLDIERS] = BarracksActions.of(_view, port, Building.FORT)
+	if not _offers.has(_group):
+		# Le Fort est détruit.
+		_group = Group.BUILD
 	_actions.show_actions(_offers[_group])
 	for group: int in _tabs.size():
+		(_tabs[group] as Button).visible = _offers.has(group)
 		(_tabs[group] as Button).set_pressed_no_signal(group == _group)
-	_status.text = _describe(port, ship)
+	_status.text = (
+		"Fort niveau %d : %s" % [
+			port.building_level(Building.FORT),
+			BarracksActions.count_text(BarracksActions.units_near(_view, port)),
+		] if _group == Group.SOLDIERS and BarracksActions.recruits_in(_view, Building.FORT)
+		else _describe(port, ship)
+	)
 	_progress.visible = port.is_building()
 	_progress.value = port.build_progress()
 
@@ -199,6 +214,8 @@ func _building_action(building: int, port: Port) -> BarAction:
 	if count >= limit:
 		action.note = "construit" if limit == 1 else "%d/%d" % [count, limit]
 		action.refusal = IMPROVE_BUILDING if limit == 1 else "%d par port au maximum" % limit
+		if building == Building.FORT:
+			action.refusal = IMPROVE_FORT
 		return action
 	if count + BuildingSystem.sites_for(_view.worksites_of(port.id), building) >= limit:
 		action.note = "en chantier"
@@ -229,7 +246,7 @@ func _describe_effect(building: int) -> String:
 			roundi(_balance.building_reach(building)), BuildingActions.describe_light(_balance, 1)
 		]
 	if Building.is_barracks(building):
-		var effect: String = BarracksMenu.describe(_balance, building, 1, _faction())
+		var effect: String = BarracksActions.describe(_balance, building, 1, _faction())
 		if building != Building.BARRACKS[_faction()]:
 			return "%s : %s" % [Building.NAMES[building], effect.to_lower()]
 		return "%s : recrute, arme et complète vos soldats\n%s" % [Building.NAMES[building], effect]

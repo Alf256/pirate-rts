@@ -226,15 +226,15 @@ func test_the_wings_of_the_port_open_apart_from_it() -> void:
 	assert_bool(_menu.visible).is_false()
 
 
-func test_a_fort_is_improved_from_its_own_menu() -> void:
+func test_a_fort_is_improved_from_the_port_menu() -> void:
 	var place: Vector2 = PortExtension.place_of(_map, _port.position, Building.FORT)
 	_port.add_building(Building.FORT, place)
 	_port.stockpile = {Goods.WOOD: 3, Goods.STONE: 2}
 	_port.building_damage[-1] = 10.0
 	_show()
 	_click(place)
-	var fort: BarracksMenu = _scene.get_node("Interface/ControlBar/%BarracksMenu")
-	assert_bool(fort.visible).is_true()
+	var fort: PortActions = _scene.get_node("Interface/ControlBar/%PortMenu/%PortActions")
+	assert_bool(fort.is_visible_in_tree()).is_true()
 	assert_bool(_menu.visible).is_false()
 	assert_object(fort.button_for(BuildingActions.REPAIRS[Building.FORT])).is_not_null()
 	fort.button_for(BuildingActions.UPGRADES[Building.FORT]).pressed.emit()

@@ -51,9 +51,12 @@ func test_a_building_where_this_side_does_not_recruit_says_what_to_build() -> vo
 	_show()
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	_show()
-	assert_bool(_barracks().visible).is_true()
-	assert_bool(_recruit_button().disabled).is_true()
-	assert_str(_recruit_button().tooltip_text).contains("Bâtissez un Fort")
+	var tavern: BarracksMenu = _bar.get_node("%BarracksMenu")
+	assert_bool(tavern.visible).is_true()
+	assert_bool((_bar.get_node("%PortMenu") as PortMenu).visible).is_false()
+	var button: ActionButton = tavern.button_for(SoldiersSystem.RECRUIT)
+	assert_bool(button.disabled).is_true()
+	assert_str(button.tooltip_text).contains("Bâtissez un Fort")
 
 
 func test_a_barracks_offers_the_unit_of_its_side_and_its_price() -> void:
@@ -80,7 +83,7 @@ func test_a_better_barracks_offers_the_special_unit() -> void:
 	_port.stockpile = {Goods.FOOD: 2, Goods.WOOD: 3, Goods.STONE: 1}
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	_show()
-	var button: ActionButton = _barracks().button_for(SoldiersSystem.RECRUIT_SPECIAL)
+	var button: ActionButton = _actions().button_for(SoldiersSystem.RECRUIT_SPECIAL)
 	assert_str((button.get_node("Content/Caption") as Label).text).is_equal("Piquiers")
 	assert_str(button.tooltip_text).contains("niveau 2")
 	assert_object((button.get_node("Content/Icon") as TextureRect).texture).is_same(
@@ -89,19 +92,19 @@ func test_a_better_barracks_offers_the_special_unit() -> void:
 	assert_bool(button.disabled).is_true()
 	_port.building_levels[0] = 2
 	_show()
-	button = _barracks().button_for(SoldiersSystem.RECRUIT_SPECIAL)
+	button = _actions().button_for(SoldiersSystem.RECRUIT_SPECIAL)
 	assert_bool(button.disabled).is_false()
 	button.pressed.emit()
 	assert_str(_client.orders[0].type).is_equal(SoldiersSystem.RECRUIT_SPECIAL)
 
 
-func test_the_barracks_menu_leaves_special_units_their_weapon() -> void:
+func test_the_fort_leaves_special_units_their_weapon() -> void:
 	_port.stockpile = {Goods.WOOD: 3, Goods.STONE: 3, Goods.GUNPOWDER: 3}
 	_unit.position = Vector2(200, 0)
 	_state.add_soldiers(PLAYER_ID, BARRACKS + Vector2(12, 0), SoldiersWeapon.PIKE)
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	_show()
-	var sword: ActionButton = _barracks().button_for(WeaponSystem.ORDERS[SoldiersWeapon.SWORD])
+	var sword: ActionButton = _actions().button_for(WeaponSystem.ORDERS[SoldiersWeapon.SWORD])
 	assert_bool(sword.disabled).is_true()
 	assert_str(sword.tooltip_text).contains("garde son arme")
 
@@ -174,47 +177,55 @@ func test_hovering_an_enemy_tells_how_many_they_are() -> void:
 	assert_bool(hover.visible).is_false()
 
 
-func test_the_barracks_menu_replaces_the_port_menu_and_says_what_it_does() -> void:
+func test_one_menu_opens_on_the_port_and_on_its_fort() -> void:
 	var port_menu: PortMenu = _bar.get_node("%PortMenu")
+	for place: Vector2 in [_port.position, BARRACKS]:
+		_click(place, MOUSE_BUTTON_LEFT)
+		assert_bool(port_menu.visible).is_true()
+		assert_bool((_bar.get_node("%BarracksMenu") as BarracksMenu).visible).is_false()
+		assert_object(_actions().button_for(ConstructionSystem.BUILD)).is_not_null()
+		assert_object(_actions().button_for(SoldiersSystem.RECRUIT)).is_not_null()
+		_click(EMPTY_PLACE, MOUSE_BUTTON_LEFT)
+		assert_bool(port_menu.visible).is_false()
+	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	assert_str(_actions().button_for(BuildingActions.UPGRADES[Building.FORT]).tooltip_text) \
+		.contains("2 fois plus vite")
+	assert_str((_actions().get_node("%Status") as Label).text).contains("Fort niveau 1")
+
+
+func test_without_its_fort_the_port_menu_has_no_soldiers() -> void:
 	_click(_port.position, MOUSE_BUTTON_LEFT)
-	assert_bool(port_menu.visible).is_true()
-	assert_bool(_barracks().visible).is_false()
-	assert_object(
-		(port_menu.get_node("%PortActions") as PortActions).button_for(SoldiersSystem.RECRUIT)
-	).is_null()
-	_click(BARRACKS, MOUSE_BUTTON_LEFT)
-	assert_bool(port_menu.visible).is_false()
-	assert_bool(_barracks().visible).is_true()
-	assert_str((_barracks().get_node("%BarracksTitle") as Label).text).is_equal("Fort")
-	assert_str((_barracks().get_node("%BarracksEffect") as Label).text).contains("2 fois plus vite")
-	_click(EMPTY_PLACE, MOUSE_BUTTON_LEFT)
-	assert_bool(_barracks().visible).is_false()
-	_click(BARRACKS, MOUSE_BUTTON_LEFT)
+	_actions().show_group(PortActions.Group.SOLDIERS)
+	var tab: Button = _actions().get_node("Groups/Soldiers")
+	assert_bool(tab.visible).is_true()
 	_port.remove_building(0)
 	_show()
-	assert_bool(_barracks().visible).is_false()
+	assert_bool(_actions().visible).is_true()
+	assert_bool(tab.visible).is_false()
+	assert_object(_actions().button_for(SoldiersSystem.RECRUIT)).is_null()
+	assert_object(_actions().button_for(ConstructionSystem.BUILD)).is_not_null()
 
 
-func test_the_barracks_menu_arms_and_refills_the_units_nearby() -> void:
+func test_the_fort_arms_and_refills_the_units_nearby() -> void:
 	_port.stockpile = {Goods.FOOD: 9}
 	_unit.position = Vector2(200, 0)
 	_click(BARRACKS, MOUSE_BUTTON_LEFT)
 	_show()
 	var sword: StringName = WeaponSystem.ORDERS[SoldiersWeapon.SWORD]
 	for key: StringName in [sword, LandCombatSystem.REFILL]:
-		assert_bool(_barracks().button_for(key).disabled).is_true()
-		assert_str(_barracks().button_for(key).tooltip_text).contains("Aucune unité")
+		assert_bool(_actions().button_for(key).disabled).is_true()
+		assert_str(_actions().button_for(key).tooltip_text).contains("Aucune unité")
 	_unit.position = BARRACKS + Vector2(12, 0)
 	_unit.count = 4
 	_show()
 	assert_str(
-		_barracks().button_for(WeaponSystem.ORDERS[SoldiersWeapon.ARQUEBUS]).tooltip_text
+		_actions().button_for(WeaponSystem.ORDERS[SoldiersWeapon.ARQUEBUS]).tooltip_text
 	).contains("la portent déjà")
-	assert_str(_barracks().button_for(LandCombatSystem.REFILL).tooltip_text).contains("3 secondes")
-	assert_str(_barracks().button_for(sword).tooltip_text).not_contains("Prix")
+	assert_str(_actions().button_for(LandCombatSystem.REFILL).tooltip_text).contains("3 secondes")
+	assert_str(_actions().button_for(sword).tooltip_text).not_contains("Prix")
 	for key: StringName in [sword, LandCombatSystem.REFILL]:
-		assert_bool(_barracks().button_for(key).disabled).is_false()
-		_barracks().button_for(key).pressed.emit()
+		assert_bool(_actions().button_for(key).disabled).is_false()
+		_actions().button_for(key).pressed.emit()
 		assert_str(_client.orders.back().type).is_equal(key)
 		assert_int(_client.orders.back().target_id).is_equal(_unit.id)
 
@@ -424,11 +435,11 @@ func _alert(place: Vector2) -> void:
 
 
 func _recruit_button() -> ActionButton:
-	return _barracks().button_for(SoldiersSystem.RECRUIT)
+	return _actions().button_for(SoldiersSystem.RECRUIT)
 
 
-func _barracks() -> BarracksMenu:
-	return _bar.get_node("%BarracksMenu")
+func _actions() -> PortActions:
+	return _bar.get_node("%PortMenu/%PortActions")
 
 
 func _is_panel_shown() -> bool:

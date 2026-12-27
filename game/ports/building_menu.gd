@@ -3,8 +3,8 @@ extends Control
 ## Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier du joueur, ouvert
 ## par un clic dessus : l'améliorer, le réparer, arrêter ou relancer un atelier, allumer ou
 ## éteindre un phare. Au centre, son nom, son niveau, son effet et ses travaux. Il suit
-## l'ouvrage quand la carte bouge, sans jamais sortir de l'écran. Un Fort et une taverne ont
-## le leur (`BarracksMenu`).
+## l'ouvrage quand la carte bouge, sans jamais sortir de l'écran. Une taverne a le
+## sien (`BarracksMenu`), et le Fort est dans celui du port.
 
 signal selected(port_id: int)
 signal order_given(order: Order)
@@ -123,7 +123,9 @@ func _target_at(pointer: Vector2) -> Target:
 	var best: Target = null
 	var best_share: float = 1.0
 	for port: Port in _view.own_ports():
-		if gap_to.call(port.position, 0.0) <= PORT_RADIUS:
+		if gap_to.call(port.position, 0.0) <= PORT_RADIUS or (
+			ground != null and PortPanel.is_on_fort(port, ground as Vector2)
+		):
 			return null
 		for target: Target in _targets_of(port):
 			for spot: Vector2 in target.spots:
@@ -145,7 +147,7 @@ func _targets_of(port: Port) -> Array[Target]:
 		if goods in port.opened:
 			targets.append(_farm_target(port, goods))
 	for site: Worksite in _view.worksites_of(port.id):
-		if site.kind == Worksite.Kind.BUILDING:
+		if site.kind == Worksite.Kind.BUILDING and site.building != Building.FORT:
 			targets.append(_building_target(port, site.building, site.place))
 		elif site.kind == Worksite.Kind.EXPLOITATION:
 			targets.append(_farm_target(port, site.goods))
