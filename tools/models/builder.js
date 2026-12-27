@@ -193,6 +193,18 @@ export class Builder {
     for (const point of points) this.mark(`walk_${kind}_${this.routes}`, ...point);
   }
 
+  /** Postes [x, y, z, tour] d'un habitant, qui travaille à chacun puis marche au suivant. */
+  rounds(kind, places) {
+    this.routes += 1;
+    for (const place of places) this.mark(`round_${kind}_${this.routes}`, ...place);
+  }
+
+  /** Coins [x, z] du terrain dégagé où se promènent les bêtes : convexe, sans rien dedans. */
+  pen(kind, y, corners) {
+    this.routes += 1;
+    for (const [x, z] of corners) this.mark(`pen_${kind}_${this.routes}`, x, y, z);
+  }
+
   /** Ne garde que ce que `draw` dessine sous cette hauteur du modèle. */
   below(height, draw) {
     this.top = height;

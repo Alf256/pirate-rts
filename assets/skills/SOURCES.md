@@ -4,6 +4,8 @@ Les neuf scènes (`plate_*.webp`), une par spécialité, sont des planches fourn
 
 Le bureau (`desk_*.webp`), les icônes et le livre fermé sont des rendus faits pour le jeu avec Blender, puis repassés au pinceau et à l'encre par un script. Les voûtes, bannières, pavillons, plans, étagères, vases, épices, tissus, autel, vitrail, canons du rempart, tambour, écus, lingots, table, cabine et tricorne galonné ont été modélisés pour le jeu ; les cachets sont dessinés par un script. Aucun modèle ne vient d'un autre jeu ou d'un film.
 
+Les trois vieilles pièces (`coins.webp`) sont dessinées par `tools/models/coins.py`, sans modèle ni image d'un autre auteur. Leurs blasons et leurs légendes sont inventés pour le jeu.
+
 Les six icônes propres aux pirates (`smugglers_post`, `night_runs`, `hidden_holds`, `point_blank`, `plunder`, `deserters`) et les huit propres aux Français (`royal_shipwrights`, `heavy_guns`, `tall_decks`, `letter_of_marque`, `boarding_hooks`, `prize_share`, `company_ship`, `royal_charter`) sont provisoires, en attendant #313 : un script assemble les icônes et les cachets de ce dossier, et dessine le parchemin et le grappin.
 
 Les neuf icônes propres aux Espagnols (`royal_fifth`, `treasure_fleet`, `royal_escort`, `relics`, `pilgrimage`, `reliquary`, `casemates`, `dry_powder`, `grand_fort`) sont des rendus Blender. La couronne, la croix, la châsse, la calebasse, la coquille, la poudre et les murs ont été faits pour le jeu ; les navires, le canon et le tonneau viennent de Poly Haven.

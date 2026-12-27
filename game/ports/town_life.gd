@@ -2,8 +2,9 @@ class_name TownLife
 extends Node3D
 ## Vie d'un port et de ses bâtiments : fumée des cheminées, habitants et figurants, posés sur
 ## les repères de chaque modèle (`tools/models`) : `stand_<rôle>` reste à sa place, `night_<rôle>`
-## ne sort que la nuit et `walk_<rôle>_<chemin>` va et vient. C'est un décor : on ne sélectionne
-## pas ces gens.
+## ne sort que la nuit, `walk_<rôle>_<chemin>` va et vient et `round_<rôle>_<tournée>` travaille à
+## un poste puis au suivant. `pen_hen` borde le terrain des poules. C'est un décor : on ne
+## sélectionne pas ces gens.
 
 ## Gestes des figurants, dans l'ordre de `people.gdshader`, après ceux des ouvriers.
 enum Task {
@@ -16,7 +17,18 @@ class Walker:
 	var figure: MeshInstance3D
 	var stops: Array[Vector3] = []
 	var length: float = 0.0
+	var is_docker: bool = false
 	## Avance sur les autres porteurs du même modèle, en secondes.
+	var head_start: float = 0.0
+
+
+## Travaille à chaque poste, puis marche au suivant, et revient par le même chemin.
+class Rounder:
+	extends RefCounted
+	var figure: MeshInstance3D
+	## Part du geste de son métier.
+	var work: float = 0.0
+	var posts: Array[Transform3D] = []
 	var head_start: float = 0.0
 
 
@@ -39,6 +51,13 @@ const STRIDE: float = 10.3
 ## Arrêt à chaque bout du chemin, en secondes.
 const REST: float = 2.5
 const TURN_SPEED: float = 7.0
+## Travail à chaque poste d'une tournée, en secondes.
+const SHIFT: float = 6.0
+## Le porteur pose sa charge au bout de l'aller, et en prend une au départ. Dans le geste
+## `Task.STACK`, la charge est en haut à mi-tour ; un tour prend `1 / STACK_RATE` doubles pas.
+const DOCKER: StringName = &"docker"
+const LIFT_END: float = 0.5
+const STACK_RATE: float = 0.12
 ## Décalage entre deux habitants, en secondes, pour qu'ils ne bougent pas ensemble.
 const PHASE_GAP: float = 2.3
 ## Part du geste de travail de chaque rôle.
@@ -84,6 +103,8 @@ var _time: float = 0.0
 ## Échelle du modèle : ses habitants gardent leur taille.
 var _scale: float = 1.0
 var _walkers: Array[Walker] = []
+var _rounders: Array[Rounder] = []
+var _flock: HenFlock
 var _standers: Array[Stander] = []
 var _is_stopped: bool = false
 ## Une roue et des lames, ou rien.
@@ -95,9 +116,11 @@ var _blades: Dictionary[Node3D, float] = {}
 static func animate(model: Node3D, faction: int, model_scale: float) -> TownLife:
 	var life := TownLife.new()
 	life._scale = model_scale
+	life._flock = HenFlock.new(model_scale)
 	model.add_child(life)
 	var cast: Node3D = _cast_of(faction)
 	var routes: Dictionary[String, Walker] = {}
+	var rounds: Dictionary[String, Rounder] = {}
 	for mark: Node in model.find_children("*_*", "Node3D", true, false):
 		var words: PackedStringArray = mark.name.split("_")
 		var place: Transform3D = _within(model, mark as Node3D)
@@ -113,6 +136,13 @@ static func animate(model: Node3D, faction: int, model_scale: float) -> TownLife
 				if not routes.has(route):
 					routes[route] = life._add_walker(cast.get_node(words[1]))
 				routes[route].stops.append(place.origin)
+			"round":
+				var tour: String = words[1] + words[2]
+				if not rounds.has(tour):
+					rounds[tour] = life._add_rounder(cast.get_node(words[1]))
+				rounds[tour].posts.append(place)
+			"pen":
+				life._flock.add_corner(place.origin)
 	for walker: Walker in life._walkers:
 		for index: int in walker.stops.size() - 1:
 			walker.length += walker.stops[index].distance_to(walker.stops[index + 1])
@@ -169,6 +199,9 @@ func _process(delta: float) -> void:
 		blades.position.y = _blades[blades] + sin(_time * BLADES_PACE) * BLADES_REACH
 	for walker: Walker in _walkers:
 		_walk(walker, delta)
+	for rounder: Rounder in _rounders:
+		_go_round(rounder, delta)
+	_flock.move(delta, _passers())
 	var moment: float = _time
 	for stander: Stander in _standers:
 		_stand(stander, moment)
@@ -197,19 +230,71 @@ func _walk(walker: Walker, delta: float) -> void:
 			break
 		from_start -= span
 	figure.set_instance_shader_parameter(&"walk", float(is_moving))
+	if walker.is_docker and not is_moving:
+		_handle_load(figure, (moment - trip - (trip + REST if is_back else 0.0)) / REST, is_back)
+		return
 	figure.set_instance_shader_parameter(&"carry", float(not is_back))
 	figure.set_instance_shader_parameter(&"phase", travelled * _scale * STRIDE)
+	if walker.is_docker:
+		figure.set_instance_shader_parameter(&"work", 0.0)
+
+
+## `share` : avancement de l'arrêt, de 0 à 1. La charge descend au sol ou en remonte, puis il
+## se redresse.
+func _handle_load(figure: MeshInstance3D, share: float, is_lifting: bool) -> void:
+	var lifted: float = clampf(share * 1.25 - 0.25 if is_lifting else 1.0 - share * 1.25, 0.0, 1.0)
+	figure.set_instance_shader_parameter(&"carry", float(lifted > 0.12))
+	figure.set_instance_shader_parameter(&"phase", LIFT_END * lifted * TAU / STACK_RATE)
+	# Il entre dans le geste et en sort sans à-coup.
+	figure.set_instance_shader_parameter(
+		&"work", smoothstep(0.0, 0.15, share) - smoothstep(0.85, 1.0, share)
+	)
+
+
+func _go_round(rounder: Rounder, delta: float) -> void:
+	var pace: float = PACE / _scale
+	var last: int = rounder.posts.size() - 1
+	var tour: float = 0.0
+	for index: int in last:
+		tour += 2.0 * (SHIFT + rounder.posts[index].origin.distance_to(rounder.posts[index + 1].origin) / pace)
+	var moment: float = fmod(_time + rounder.head_start, tour)
+	var figure: MeshInstance3D = rounder.figure
+	for leg: int in 2 * last:
+		var from: Transform3D = rounder.posts[leg if leg <= last else 2 * last - leg]
+		var to: Transform3D = rounder.posts[leg + 1 if leg < last else 2 * last - leg - 1]
+		var walk: float = from.origin.distance_to(to.origin) / pace
+		if moment >= SHIFT + walk:
+			moment -= SHIFT + walk
+			continue
+		var is_moving: bool = moment > SHIFT
+		var share: float = maxf(moment - SHIFT, 0.0) / walk
+		var way: Vector3 = to.origin - from.origin
+		var yaw: float = atan2(-way.z, way.x) if is_moving else from.basis.get_euler().y
+		figure.position = from.origin.lerp(to.origin, share)
+		figure.rotation.y = lerp_angle(figure.rotation.y, yaw, minf(TURN_SPEED * delta, 1.0))
+		figure.set_instance_shader_parameter(&"walk", float(is_moving))
+		figure.set_instance_shader_parameter(&"work", 0.0 if is_moving else rounder.work)
+		figure.set_instance_shader_parameter(
+			&"phase", share * walk * PACE * STRIDE if is_moving else moment * WORK_PACE
+		)
+		return
+
+
+## Où sont ceux qui se déplacent, pour que les poules s'en écartent.
+func _passers() -> Array[Vector2]:
+	var places: Array[Vector2] = []
+	for walker: Walker in _walkers:
+		places.append(Vector2(walker.figure.position.x, walker.figure.position.z))
+	for rounder: Rounder in _rounders:
+		places.append(Vector2(rounder.figure.position.x, rounder.figure.position.z))
+	return places
 
 
 func _stand(stander: Stander, moment: float) -> void:
 	var figure: MeshInstance3D = stander.figure
 	var yaw: float = stander.yaw
 	figure.visible = not stander.is_nocturnal or DayLight.lamps > 0.0
-	if stander.role == HEN:
-		# Elle picore, puis relève la tête et se tourne.
-		var pecking: float = maxf(sin(moment * 0.9), 0.0) * (0.5 + 0.5 * sin(moment * 9.0))
-		figure.rotation = Vector3(0.0, yaw + sin(floorf(moment * 0.45) * 2.4) * 1.2, -0.75 * pecking)
-	elif stander.role == GUARD:
+	if stander.role == GUARD:
 		figure.rotation.y = yaw + sin(moment * 0.35) * 1.3
 	elif RECRUITS.has(stander.role):
 		_drill(figure, RECRUITS[stander.role])
@@ -253,6 +338,12 @@ func _add_smoke(place: Vector3) -> void:
 
 
 func _add_stander(source: Node, place: Transform3D, is_nocturnal: bool) -> void:
+	if source.name == HEN:
+		var hen: MeshInstance3D = _add_figure(source)
+		hen.position = place.origin
+		hen.rotation.y = place.basis.get_euler().y
+		_flock.add_hen(hen)
+		return
 	var stander := Stander.new()
 	stander.figure = _add_figure(source)
 	stander.figure.position = place.origin
@@ -267,8 +358,20 @@ func _add_walker(source: Node) -> Walker:
 	var walker := Walker.new()
 	walker.figure = _add_figure(source)
 	walker.head_start = _walkers.size() * 7.3
+	walker.is_docker = source.name == DOCKER
+	if walker.is_docker:
+		walker.figure.set_instance_shader_parameter(&"task", Task.STACK)
 	_walkers.append(walker)
 	return walker
+
+
+func _add_rounder(source: Node) -> Rounder:
+	var rounder := Rounder.new()
+	rounder.figure = _add_figure(source)
+	rounder.work = WORK.get(StringName(source.name), 0.0)
+	rounder.head_start = _rounders.size() * 7.3
+	_rounders.append(rounder)
+	return rounder
 
 
 func _add_figure(source: Node) -> MeshInstance3D:

@@ -32,6 +32,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Coque | `Hull` | Points de vie d'un navire |
 | Ouvriers | `LabourersNode` | Équipe de 4 figurants, dans les exploitations et sur les chantiers ; un décor, que personne ne commande |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor |
+| Tournée | `TownLife.Rounder` | Habitant qui travaille à un poste puis marche au suivant (`round_<rôle>`) |
+| Poules | `HenFlock` | Volaille d'une cour, libre dans son terrain (`pen_hen`) ; un décor |
 | Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
 | Survol d'une unité | `SoldiersHover` | Nombre, sorte et niveau des soldats sous le pointeur |
