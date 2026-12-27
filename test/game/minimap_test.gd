@@ -35,27 +35,34 @@ func before_test() -> void:
 	_minimap = _scene.get_node("Interface/ControlBar/%Minimap")
 
 
-func test_the_whole_map_fits_in_the_minimap() -> void:
+func test_every_port_shows_inside_the_round_frame() -> void:
+	for port: Vector2 in CaribbeanMap.create().all_ports():
+		assert_bool(_minimap._is_in_hole(_minimap.position_of(port))).is_true()
+
+
+func test_a_ship_in_a_corner_of_the_map_shows_at_the_edge_of_the_circle() -> void:
 	for corner: Vector2 in MinimapTerrain.corners_of(CaribbeanMap.create().bounds):
-		assert_bool(Rect2(Vector2.ZERO, _minimap.size).has_point(_minimap.position_of(corner))).is_true()
+		assert_bool(_minimap._is_in_hole(_minimap.position_of(corner))).is_false()
+		assert_bool(_minimap._is_in_hole(_minimap.marker_of(corner))).is_true()
+	assert_vector(_minimap.marker_of(Vector2(200, 100))).is_equal(_minimap.position_of(Vector2(200, 100)))
 
 
-func test_the_minimap_is_turned_like_the_camera(
-	yaw: float, _test_parameters := [[0.0], [0.8], [2.0], [PI], [-1.6]]
+func test_north_stays_up_as_on_the_frame(
+	yaw: float, _test_parameters := [[0.0], [0.8], [PI], [-1.6]]
 ) -> void:
 	_camera.turn_to(yaw)
-	for corner: Vector2 in MinimapTerrain.corners_of(CaribbeanMap.create().bounds):
-		assert_bool(Rect2(Vector2.ZERO, _minimap.size).has_point(_minimap.position_of(corner))).is_true()
-	var center: Vector2 = _camera.center()
-	for offset: Vector2 in [Vector2(20, 0), Vector2(0, 20)]:
-		var on_screen: Vector2 = (
-			_camera.unproject_position(MapSpace.to_scene(center + offset))
-			- _camera.unproject_position(MapSpace.to_scene(center))
-		)
-		var on_minimap: Vector2 = (
-			_minimap.position_of(center + offset) - _minimap.position_of(center)
-		)
-		assert_float(absf(on_screen.angle_to(on_minimap))).is_less(0.01)
+	var way: Vector2 = _minimap.position_of(Vector2(0, -100)) - _minimap.position_of(Vector2.ZERO)
+	assert_float(way.x).is_equal_approx(0.0, 0.001)
+	assert_float(way.y).is_less(0.0)
+
+
+func test_the_frame_is_the_one_of_the_player(
+	faction: int, _test_parameters := [[Faction.FRENCH], [Faction.SPANISH], [Faction.PIRATE]]
+) -> void:
+	var state := Match.new(Balance.new(), 1000)
+	state.add_player(PLAYER_ID, faction)
+	_client.view_received.emit(PlayerView.capture(state, PLAYER_ID))
+	assert_object((_minimap.get_node("Frame") as TextureRect).texture).is_same(Minimap.FRAMES[faction])
 
 
 func test_left_click_then_drag_moves_the_camera_and_keeps_the_selection() -> void:
@@ -83,10 +90,20 @@ func test_right_click_sends_the_selected_ships() -> void:
 	assert_vector(_camera.center()).is_equal(before)
 
 
-func test_beside_the_diamond_clicks_reach_the_sea() -> void:
+func test_beside_the_round_frame_clicks_reach_the_sea() -> void:
 	assert_bool(_minimap._has_point(_minimap.size / 2.0)).is_true()
-	assert_bool(_minimap._has_point(Vector2(4, 4))).is_false()
-	assert_bool(_minimap._has_point(_minimap.size - Vector2(4, 4))).is_false()
+	for corner: Vector2 in [Vector2(4, 4), Vector2(_minimap.size.x - 4, 4), _minimap.size - Vector2(4, 4)]:
+		assert_bool(_minimap._has_point(corner)).is_false()
+
+
+func test_a_click_on_the_frame_itself_does_nothing() -> void:
+	var before: Vector2 = _camera.center()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = _minimap.global_position + _minimap.size * Vector2(0.5, 0.12)
+	get_viewport().push_input(click, true)
+	assert_vector(_camera.center()).is_equal(before)
 
 
 func _selection() -> Selection:

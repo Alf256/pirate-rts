@@ -810,6 +810,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 ### Brouillard de guerre
 
+- La minimap est ronde, dans un cadre propre à la faction jouée : trois fleurs de lys, croix de Bourgogne ou blaireau pirate. Son nord reste en haut, comme sur le cadre ; quand la vue tourne, c'est le rectangle blanc de la vue qui tourne. Les quatre coins de la carte passent sous le cadre : un navire qui s'y trouve se montre au bord du cercle.
 - La carte se découvre en explorant. Elle est une carte au trésor, sur la mer comme sur la minimap, avec trois états :
   - **jamais vu** : du parchemin vierge, avec des vagues dessinées, le blaireau, « Terre inconnue » ou un serpent de mer. Les îles, les gisements, les ports et leurs emplacements y sont cachés ;
   - **déjà vu** : dessiné à l'encre sur le parchemin ;
@@ -840,7 +841,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Il change de cap toutes les 90 secondes, en tournant peu à peu pendant 15 secondes, de 45 à 144 degrés d'un côté ou de l'autre. Ces durées sont divisées par 3 dans une partie d'essai.
 - Un navire va 25 % plus vite vent arrière et 25 % moins vite vent de face. Entre les deux, l'effet suit l'angle ; vent de travers, il est nul.
 - L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau, modules et capacité. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
-- Une rose des vents, dans le coin de la minimap et tournée comme elle, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
+- Une rose des vents, à côté de la minimap et tournée comme la vue, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
 - Chaque camp a un seul drapeau, sur ses navires, ses ports, son fort et ses bâtiments : croix de Saint-Georges pour les Anglais, trois lys d'or sur bleu pour les Français, croix de Bourgogne rouge sur or pour les Espagnols, crâne et deux sabres sur noir pour les pirates.
 - Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.
 
