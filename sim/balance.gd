@@ -368,10 +368,15 @@ var night_vision: float = 0.5  # Repère
 var export_points: int = 50
 var boarding_points: int = 50
 var stolen_cargo_points: int = 50
+## Pour une cargaison d'indigo abordée, en plus d'une autre.
+var stolen_indigo_points: int = 50
 
 # Ports
 ## Une cargaison d'une exploitation : le travail, l'aller et le retour de la charrette.
 var harvest_time: float = 240.0
+## Une cargaison d'indigo, au premier niveau de l'indigoterie. Elle gagne à chaque niveau autant
+## qu'une exploitation.
+var indigo_time: float = 360.0  # Repère
 ## Temps de travail le plus court, si la route est très longue.
 var shortest_loading_time: float = 10.0  # Repère
 ## Cargaisons prêtes qu'une exploitation garde pour sa charrette.
@@ -1040,6 +1045,7 @@ static func trial() -> Balance:
 	var balance := Balance.new()
 	balance.is_trial = true
 	balance.harvest_time /= TRIAL_SPEED
+	balance.indigo_time /= TRIAL_SPEED
 	balance.ship_build_time /= TRIAL_SPEED
 	for level: int in MAX_LEVEL:
 		balance.shipyard_build_time[level] /= TRIAL_SPEED
@@ -1098,6 +1104,8 @@ func cart_speed_of(player_id: int) -> float:
 
 ## Durée d'une cargaison au niveau 1, trajet de la charrette compris.
 func whole_loading_time(goods: int) -> float:
+	if goods == Goods.INDIGO:
+		return indigo_time
 	return sawmill_time if goods == Goods.WOOD else harvest_time
 
 

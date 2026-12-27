@@ -88,6 +88,23 @@ function pelts(b) {
   }
 }
 
+/** Pains d'indigo sur leurs claies, et deux rouleaux de toile teinte. */
+function dye(b) {
+  const { range } = random(47);
+  for (let row = 0; row < 3; row++) {
+    b.box('planks', [1.1, 0.04, 1.02], -0.4, FLOOR + 0.03 + row * 0.27, 0);
+    for (let i = 0; i < 5; i++) {
+      for (let j = 0; j < 5; j++) {
+        b.box((i + j + row) % 2 ? 'blueCloth' : 'blueShutter', [0.18, 0.15, 0.16], -0.82 + i * 0.21, FLOOR + 0.13 + row * 0.27, (j - 2) * 0.195, 0, range(-0.1, 0.1), 0);
+      }
+    }
+  }
+  for (const [x, y] of [[0.4, 0.19], [0.79, 0.19], [0.6, 0.52]]) {
+    b.cylinder('blueCloth', [0.19, 0.19, 1.02, 12], x, FLOOR + y, 0, Math.PI / 2);
+    for (const z of [-0.3, 0.3]) b.cylinder('rope', [0.197, 0.197, 0.04, 12], x, FLOOR + y, z, Math.PI / 2);
+  }
+}
+
 /** Tout ce qui se fabrique : des caisses et des tonneaux. */
 function goods(b) {
   crate(b, -0.55, FLOOR, -0.02, 0.72, 0.05);
@@ -96,7 +113,7 @@ function goods(b) {
 }
 
 /** Aussi en réserve dans l'abri d'une exploitation (`reserves.js`). */
-export const LOADS = { wood: logs, stone: blocks, gold: chests, food: harvest, spices: baskets, furs: pelts, goods };
+export const LOADS = { wood: logs, stone: blocks, gold: chests, food: harvest, spices: baskets, furs: pelts, indigo: dye, goods };
 
 export const cartLoads = Object.fromEntries(Object.entries(LOADS).map(([name, draw]) => [`cart_load_${name}`, () => {
   const b = new Builder();

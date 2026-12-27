@@ -339,7 +339,9 @@ func _show_farm(port: Port, index: int) -> void:
 	else:
 		actions.append(ExploitationActions.upgrade_building(_view, port, index))
 	for extension: int in FarmExtension.NAMES:
-		if FarmExtension.is_allowed(extension, goods, index):
+		if FarmExtension.is_allowed(extension, goods, index) and FarmExtension.is_known_by(
+			_view.players[port.owner_id].faction, extension
+		):
 			actions.append(ExploitationActions.extend(_view, port, goods, index, extension))
 	if index >= 0:
 		if port.damage_of(index) > 0.0:

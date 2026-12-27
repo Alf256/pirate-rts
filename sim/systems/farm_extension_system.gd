@@ -1,6 +1,6 @@
 class_name FarmExtensionSystem
 extends GameSystem
-## Un port ajoute une réserve ou un moulin à une de ses exploitations, puis les améliore,
+## Un port ajoute une réserve, un moulin ou une indigoterie à une de ses exploitations, puis les améliore,
 ## contre des ressources que ses charrettes y portent. Leur niveau ne dépend pas de celui de
 ## la maison. L'extension garde l'effet de son niveau pendant les travaux.
 
@@ -8,8 +8,10 @@ extends GameSystem
 ## la place de la scierie ou de la cabane de pêcheur.
 const EXTEND_RESERVE: StringName = &"extend_reserve"
 const EXTEND_MILL: StringName = &"extend_mill"
+const EXTEND_INDIGO: StringName = &"extend_indigo_works"
 const EXTENSIONS: Dictionary[StringName, int] = {
 	EXTEND_RESERVE: FarmExtension.RESERVE, EXTEND_MILL: FarmExtension.MILL,
+	EXTEND_INDIGO: FarmExtension.INDIGO_WORKS,
 }
 
 
@@ -39,7 +41,12 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Il n'y a pas d'exploitation de ce port ici"
 	var extension: int = EXTENSIONS[order.type]
 	if not FarmExtension.is_allowed(extension, order.goods, index):
-		return "Seul un champ peut avoir un moulin"
+		return (
+			"Seul un champ peut avoir un moulin" if extension == FarmExtension.MILL
+			else "Seule une carrière peut avoir une indigoterie"
+		)
+	if not FarmExtension.is_known_by(state.players[player_id].faction, extension):
+		return "Seuls les Français savent faire l'indigo"
 	var level: int = FarmExtension.level_of(port, extension, order.goods, index)
 	if level >= Balance.MAX_LEVEL:
 		return "Niveau maximum atteint"
@@ -72,6 +79,8 @@ func tick(state: Match, _delta: float) -> void:
 		var port: Port = state.ports[site.port_id]
 		if site.extension == FarmExtension.MILL:
 			port.mill_level += 1
+		elif site.extension == FarmExtension.INDIGO_WORKS:
+			port.indigo_level += 1
 		elif site.goods != Goods.NONE:
 			port.reserve_levels[site.goods] = port.reserve_levels.get(site.goods, 0) + 1
 		else:
