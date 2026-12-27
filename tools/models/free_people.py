@@ -68,8 +68,10 @@ PLAIN_HEIGHTS = ([0, 0.317, 0.562, 0.812, 0.846, 1], [0, 0.245, 0.475, 0.752, 0.
 class Skeleton:
     """Squelette d'un modèle libre : ses os, rangés par membre du jeu."""
 
-    def __init__(self, bones, sole, crown, heights):
-        """`heights` : hauteurs du modèle libre, puis celles du jeu, pour un homme haut de 1."""
+    def __init__(self, bones, sole, crown, heights, is_turned=False):
+        """`heights` : hauteurs du modèle libre, puis celles du jeu, pour un homme haut de 1.
+        `is_turned` : il regarde déjà vers +X."""
+        self.is_turned = is_turned
         self.size = crown - sole
         self.sole = sole
         self.heights = heights
@@ -77,7 +79,8 @@ class Skeleton:
 
     def place(self, points):
         """Du repère du modèle à celui du jeu."""
-        turned = np.stack([-points[:, 1], points[:, 0], points[:, 2] - self.sole], 1) / self.size
+        forward, left = (points[:, 0], points[:, 1]) if self.is_turned else (-points[:, 1], points[:, 0])
+        turned = np.stack([forward, left, points[:, 2] - self.sole], 1) / self.size
         turned[:, 2] = np.interp(turned[:, 2], *self.heights)
         return turned
 
@@ -307,6 +310,13 @@ def repainted_material(material, change):
             node.inputs['Base Color'].default_value = (*(np.clip(change(color), 0, 1)[0] ** 2.2), 1)
 
 
+def own_images(material):
+    """Des images à elle seule : la repeindre ne change plus les autres matières."""
+    for node in material.node_tree.nodes:
+        if node.type == 'TEX_IMAGE' and node.image:
+            node.image = node.image.copy()
+
+
 def dyed(color, contrast=1.5, test=None):
     """Teint une étoffe en gardant ses plis. `test` : seulement ces couleurs."""
     def change(pixels):
@@ -397,6 +407,26 @@ def studs(part, color, keep=lambda middle: True):
         corners.append(middle + out * reach * 0.6)
         faces += [(first + i, first + (i + 1) % 5, first + 5) for i in range(5)]
     return plain('studs', color, corners, faces)
+
+
+def tabs(part, color):
+    """Remplace chaque bouton et chaque galon par une petite plaque de sa longueur."""
+    points, number = points_of(part), pieces(part)
+    corners, faces = [], []
+    for piece in range(number.max() + 1):
+        cloud = points[number == piece]
+        if len(cloud) < 4:
+            continue
+        middle = cloud.mean(0)
+        axes = np.linalg.svd(cloud - middle, full_matrices=False)[2]
+        reach = np.abs((cloud - middle) @ axes.T).max(0)
+        long, wide = axes[0] * max(reach[0], 0.0055), axes[1] * max(reach[1], 0.0042)
+        out = np.cross(long, wide)
+        out *= (1 if out[:2] @ middle[:2] > 0 else -1) / max(np.linalg.norm(out), 1e-9)
+        first = len(corners)
+        corners += [middle - long - wide, middle + long - wide, middle + long + wide, middle - long + wide, middle + out * 0.006]
+        faces += [(first + i, first + (i + 1) % 4, first + 4) for i in range(4)]
+    return plain('tabs', color, corners, faces)
 
 
 def tidied(part):
@@ -511,6 +541,7 @@ MORION = 'd16ade982443485b8e39235e12316770'
 CAP = '5d03ea3604724a1f94d2bc77664db33d'
 DRESS = '24db154842a84717bfecea3ace0f7cfa'
 BUCCANEER = 'b622dfc0f0614080b5ea6a6ba0981db6'
+LONG_COAT = '6572722ee4e545f0b3e35d19938c9e1f'
 
 # Morceaux du soldat d'Andy Woodhead.
 JACKET, TROUSERS, SHOES, HANDS_PART, HEAD, WEBBING, BUTTONS = (
@@ -725,10 +756,10 @@ class Dresser:
             remember(part, LIMB['head'], 1.0)
             self.parts.append(part)
 
-    def breastplate(self):
+    def breastplate(self, size=1.0):
         part = self.model(BREASTPLATE, 1700)
         repainted(part, lambda pixels: pixels * 1.35 + 0.08)
-        put(part, self.lowered(points_of(part) * [0.4 * 1.2, 0.4 * 1.04, 0.4] + [-0.014, 0, 0.485]))
+        put(part, self.lowered(points_of(part) * [0.4 * 1.2 * size, 0.4 * 1.04 * size, 0.4] + [-0.014, 0, 0.485]))
         remember(part, 0, 1.0)
         self.parts.append(part)
 
@@ -789,6 +820,122 @@ class Dresser:
                 self.pose(part, (JACKET, TROUSERS))
             else:
                 self.skirted(part, WAIST, is_boot)
+
+    def long_coat(self, coat, facing, waistcoat, breeches=(0.86, 0.83, 0.75), cravat=(0.90, 0.88, 0.82), gold=GOLD, without=()):
+        """Justaucorps ouvert sur un gilet, à larges parements, et culotte serrée au genou.
+        `without` : pièces laissées de côté, comme la chemise sous une cuirasse.
+
+        Son modèle n'a pas de squelette : on lui en donne un.
+        """
+        found, _ = loaded(self.folder / f'{LONG_COAT}.glb')
+        parts = {}
+        for part in found.values():
+            points = points_of(part)
+            put(part, np.stack([-points[:, 1], points[:, 0], points[:, 2]], 1) / LONG_COAT_HEIGHT)
+            kind = part.data.materials[0].name.split('.')[0].removeprefix('mat_')
+            if kind == 'trim':
+                low, high = points[:, 2].min(), points[:, 2].max()
+                # Son tricorne laisse la place à celui du jeu.
+                kind = 'hat' if low > 175 else 'cravat' if low > 140 else 'tabs'
+            parts.setdefault(kind, []).append(part)
+        for hat in parts.pop('hat'):
+            bpy.data.objects.remove(hat)
+        trims = joined(parts['tabs'])
+        welded(trims)
+        parts['tabs'] = [tabs(trims, gold)]
+        bpy.data.objects.remove(trims)
+        skeleton = Skeleton(LONG_COAT_BONES, 0, 1, LONG_COAT_HEIGHTS, is_turned=True)
+        moves = bone_moves(skeleton, self.joints, HANDS if self.is_soldier else PLAIN_HANDS, {'rightArm': 0, 'leftArm': 0})
+        colors = {'coat': (coat, 1.0), 'shirt': (cravat, 0.8), 'breeches': (breeches, 0.8), 'cravat': (cravat, 0.3)}
+        for kind, faces in (('breeches', 400), ('shirt', 430), ('coat', 1700), ('cravat', 160), ('tabs', None)):
+            part = parts[kind][0]
+            if kind in without:
+                bpy.data.objects.remove(part)
+                continue
+            if kind in colors:
+                welded(part)
+                material = part.data.materials[0] = part.data.materials[0].copy()
+                own_images(material)
+                plain_cloth = material.copy()
+                own_images(plain_cloth)
+                repainted_material(material, dyed(*colors[kind]))
+            self.lighten(part, faces or len(part.data.polygons) / self.detail)
+            if kind == 'shirt':
+                # Sous l'habit, la chemise ne montre que son devant, son col et ses manchettes.
+                x, y, z = points_of(part).T
+                kept(part, (x > 0.012) & (np.abs(y) < 0.085) | (z > 0.885) & (np.abs(y) < 0.045) | (forearm(points_of(part)) > 0.62))
+            names, weights = rigged(points_of(part), LONG_COAT_BONES)
+            is_cuff = forearm(points_of(part)) > 0.30
+            put(part, skeleton.place(points_of(part)))
+            posed(part, names, weights, moves, self.joints)
+            member, follow = recalled(part, 'member'), recalled(part, 'follow')
+            limb = np.floor(member + 0.001)
+            is_arm = np.isin(limb, (LIMB['leftArm'], LIMB['rightArm']))
+            if kind == 'coat':
+                self.second_color(part, plain_cloth, facing, is_arm & is_cuff)
+            elif kind == 'shirt':
+                self.second_color(part, plain_cloth, waistcoat, ~is_arm)
+            if kind != 'breeches':
+                # Les pans se balancent d'une pièce, sans se coller aux jambes.
+                is_pan = ~is_arm & (points_of(part)[:, 2] < WAIST)
+                remember(part, np.where(is_arm, member, np.where(is_pan, LIMB['coat'], 0)), np.where(is_arm, follow, 1.0))
+            self.parts.append(part)
+
+    def stock(self, color=(0.90, 0.88, 0.82)):
+        """Col de toile noué haut, qui ferme l'encolure de l'habit."""
+        part = turned_shape('stock', color, [(0.066, -0.030), (0.054, -0.012), (0.050, 0.014), (0.044, 0.018)], 14, 1.05)
+        put(part, points_of(part) + np.array([-0.010, 0, 0.815]))
+        remember(part, 0, 1.0)
+        self.parts.append(part)
+
+    def second_color(self, part, material, color, where):
+        """Teint autrement les faces dont tous les points sont dans `where`."""
+        repainted_material(material, dyed(color, 1.0))
+        part.data.materials.append(material)
+        for polygon in part.data.polygons:
+            if all(where[v] for v in polygon.vertices):
+                polygon.material_index = 1
+
+    def stockings(self, color=(0.88, 0.86, 0.80)):
+        """Bas tendus, du genou à la cheville."""
+        around, profile = 9, ((0.0, 0.034), (0.18, 0.037), (0.38, 0.039), (0.62, 0.031), (0.85, 0.023), (1.05, 0.022))
+        for limb in ('leftLeg', 'rightLeg'):
+            knee, ankle = (np.array(joint) for joint in self.joints[limb][1:])
+            points = [
+                knee + (ankle - knee) * share + np.array([math.cos(i / around * math.tau) * wide * 1.08 - 0.004, math.sin(i / around * math.tau) * wide, 0])
+                for share, wide in profile for i in range(around)
+            ]
+            part = plain('stocking', color, points, [face[::-1] for face in rings(around, len(profile) - 1)])
+            remember(part, LIMB[limb] + along(points_of(part), self.joints[limb]), 1.0)
+            self.parts.append(part)
+
+    def baldric(self, color, side=1, wide=0.015):
+        """Baudrier de buffle tendu sur l'habit, de l'épaule `side` à la hanche opposée."""
+        skin = self.skin()
+        high, low = Vector((0, side * 0.075, 0.80)), Vector((0, -side * 0.125, 0.545))
+        up, front = (high - low).normalized(), Vector((1, 0, 0))
+        across, middle = up.cross(front), (high + low) / 2
+        around, points = 30, []
+        for edge in (-wide, wide):
+            reach = []
+            for i in range(around):
+                angle = i / around * math.tau
+                way = up * math.cos(angle) + front * math.sin(angle)
+                place = skin.ray_cast(middle + across * edge + way * 0.5, -way)[0]
+                reach.append((place - middle - across * edge).dot(way) if place else 0.12)
+            # Tendu : il passe d'une bosse à l'autre sans suivre les plis.
+            reach = np.maximum(reach, ndimage.uniform_filter1d(ndimage.maximum_filter1d(reach, 3, mode='wrap'), 3, mode='wrap')) + 0.005
+            for i in range(around):
+                angle = i / around * math.tau
+                points.append(middle + across * edge + (up * math.cos(angle) + front * math.sin(angle)) * reach[i])
+        faces = [(i, (i + 1) % around, around + (i + 1) % around, around + i) for i in range(around)]
+        part = plain('baldric', color, points, faces)
+        # Côté visible vers l'extérieur.
+        face = part.data.polygons[0]
+        if face.normal.dot(face.center - middle) < 0:
+            part.data.flip_normals()
+        remember(part, 0, 1.0)
+        self.parts.append(part)
 
     def split_boots(self, part, color):
         """Des bottes d'une autre couleur que l'habit."""
@@ -868,14 +1015,18 @@ class Dresser:
         mesh.uv_layers.remove(mesh.uv_layers[1])
         self.kits.append(part)
 
-    def straps(self, depth, color=(0.55, 0.45, 0.30)):
-        """Bretelles de corde qui tiennent une charge à `depth` derrière le dos, tendues sur le buste."""
+    def skin(self):
+        """Surface du buste habillé, sans les bras ni la tête."""
         points, faces = [], []
         for part in self.parts:
             is_arm = np.isin(np.floor(recalled(part, 'member') + 0.001), (LIMB['leftArm'], LIMB['rightArm'], LIMB['head']))
             faces += [[v + len(points) for v in f.vertices] for f in part.data.polygons if not any(is_arm[v] for v in f.vertices)]
             points += points_of(part).tolist()
-        skin = BVHTree.FromPolygons(points, faces)
+        return BVHTree.FromPolygons(points, faces)
+
+    def straps(self, depth, color=(0.55, 0.45, 0.30)):
+        """Bretelles de corde qui tiennent une charge à `depth` derrière le dos, tendues sur le buste."""
+        skin = self.skin()
 
         def touched(start, way):
             place = skin.ray_cast(Vector(start), Vector(way))[0]
@@ -925,6 +1076,33 @@ BUCCANEER_BONES = {name: np.array(place) for name, place in {
     'middle_01_l_0': (0.275, -0.012, 0.345), 'index_01_l_0': (0.262, -0.035, 0.36), 'pinky_01_l_0': (0.275, 0.02, 0.345),
 }.items()}
 BUCCANEER_HEIGHTS = ([0, 0.06, 0.25, 0.345, 0.75, 0.8, 1], [0, 0.066, 0.265, 0.44, 0.777, 0.82, 1])
+
+
+# Articulations du justaucorps, relevées sur son modèle, bras écartés, tourné vers +X.
+LONG_COAT_HEIGHT = 183.0
+LONG_COAT_BONES = {name: np.array(place) / LONG_COAT_HEIGHT for name, place in {
+    'spine_01_0': (0, 0, 92), 'spine_02_0': (0, 0, 120), 'neck_01_0': (-3, 0, 163), 'head_0': (-1, 0, 171), 'crown_0': (0, 0, 183),
+    'upperarm_r_0': (-3, -17, 155), 'lowerarm_r_0': (-2, -26.5, 135), 'hand_r_0': (8, -35.5, 111), 'fist_r': (12, -38, 102),
+    'upperarm_l_0': (-3, 17, 155), 'lowerarm_l_0': (-2, 26.5, 135), 'hand_l_0': (8, 35.5, 111), 'fist_l': (12, 38, 102),
+    'thigh_r_0': (0, -9, 92), 'calf_r_0': (0, -9, 53), 'foot_r_0': (-2, -9, 9), 'toe_r': (12, -10, 3),
+    'thigh_l_0': (0, 9, 92), 'calf_l_0': (0, 9, 53), 'foot_l_0': (-2, 9, 9), 'toe_l': (12, 10, 3),
+    'middle_01_r_0': (12, -38, 102), 'index_01_r_0': (15, -36, 104), 'pinky_01_r_0': (9, -39, 103),
+    'middle_01_l_0': (12, 38, 102), 'index_01_l_0': (15, 36, 104), 'pinky_01_l_0': (9, 39, 103),
+}.items()}
+LONG_COAT_HEIGHTS = ([0, 0.29, 0.503, 0.847, 0.89, 1], [0, 0.265, 0.505, 0.777, 0.814, 1])
+
+
+def forearm(points):
+    """Avancée du coude, 0, au poignet, 1, d'un point du justaucorps ; -1 loin des bras."""
+    result = np.full(len(points), -1.0)
+    for side, sign in (('r', -1), ('l', 1)):
+        elbow, wrist = LONG_COAT_BONES[f'lowerarm_{side}_0'], LONG_COAT_BONES[f'hand_{side}_0']
+        way = wrist - elbow
+        share = ((points - elbow) @ way) / (way @ way)
+        gap = np.linalg.norm(points - elbow - share[:, None] * way, axis=1)
+        near = (gap < 0.085) & (points[:, 1] * sign > 0.12)
+        result[near] = share[near]
+    return result
 
 
 def rigged(points, bones):
@@ -995,7 +1173,7 @@ def plume(color):
 
 def cape(color, lining, length, is_ragged):
     """L'étoffe et sa doublure, un peu en dessous. De l'épaule droite à la gauche, par le dos."""
-    around, rows, top = 26, 9, 0.812
+    around, rows, top = 26, 9, 0.822
     parts = []
     for name, paint, inside in (('cape', color, 0.0), ('lining', lining, 0.006)):
         points = []
@@ -1005,7 +1183,7 @@ def cape(color, lining, length, is_ragged):
                 turn = i / around * 2 - 1
                 angle = math.pi + turn * math.radians(104 - 22 * down)
                 fold = 0.013 * down * math.cos(turn * 15)
-                deep, wide = 0.082 + 0.105 * down + fold - inside, 0.136 + 0.062 * down ** 0.8 + fold - inside
+                deep, wide = 0.096 + 0.175 * down + fold - inside, 0.150 + 0.115 * down ** 0.8 + fold - inside
                 # Le col tombe des épaules, puis l'étoffe pend.
                 slope = 0.045 * abs(math.sin(angle)) ** 2 * (1 - down)
                 hem = 0.05 * (math.sin(i * 2.4) * math.sin(i * 1.1 + 1)) * down ** 4 if is_ragged else 0
