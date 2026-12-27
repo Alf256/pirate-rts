@@ -36,7 +36,7 @@ const PASSES = [
 ];
 const FENCE = { x: 6.2, z: 5.2, gate: [0.4, 3.2] };
 /** `FarmYard` : la cour de la maison, contre la clôture ou la roche. */
-const YARD = { depth: 7, width: 8.4 };
+const YARD = { depth: 7, width: 8.4, mill: 6 };
 
 /** Les passages d'une disposition, avec leur longueur et la part du tour où ils commencent. */
 function passesOf(layout) {
@@ -196,19 +196,33 @@ function garlands(b, x, z, turn) {
 
 /**
  * La clôture d'une exploitation, d'un seul tenant autour du champ et de la cour de sa
- * maison. `side` : le côté de la cour. Rien ne les sépare.
+ * maison. `side` : le côté de la cour. Rien ne les sépare. `mill` : 0, ou le côté où la cour
+ * s'agrandit pour un moulin (`FarmYard.mill_side` : 1 pour -1, 2 pour 1).
  */
-function enclosure(side) {
+function enclosure(side, mill = 0) {
   const b = new Builder();
   const { x, z, gate: [left, right] } = FENCE;
   // À l'envers, pour que les jambes de force et les traverses tombées soient dehors.
   const line = (points, seed) => points.slice(1).forEach((from, i) => fence(b, from, points[i], seed + i * 2));
   const far = side === 'back' ? z + YARD.depth : x + YARD.depth;
+  const wide = side === 'back' ? x + YARD.mill : z + YARD.mill;
   line({
-    back: [[-x, z], [-x, -far], [x, -far], [x, z]],
-    left: [[-x, z], [-far, z], [-far, -z], [x, -z], [x, z]],
-    right: [[-x, z], [-x, -z], [far, -z], [far, z], [x, z]],
-  }[side], 3);
+    back: {
+      0: [[-x, z], [-x, -far], [x, -far], [x, z]],
+      1: [[-x, z], [-x, -far], [wide, -far], [wide, -z], [x, -z], [x, z]],
+      2: [[-x, z], [-x, -z], [-wide, -z], [-wide, -far], [x, -far], [x, z]],
+    },
+    left: {
+      0: [[-x, z], [-far, z], [-far, -z], [x, -z], [x, z]],
+      1: [[-x, z], [-far, z], [-far, -wide], [-x, -wide], [-x, -z], [x, -z], [x, z]],
+      2: [[-x, z], [-x, wide], [-far, wide], [-far, -z], [x, -z], [x, z]],
+    },
+    right: {
+      0: [[-x, z], [-x, -z], [far, -z], [far, z], [x, z]],
+      1: [[-x, z], [-x, -z], [far, -z], [far, wide], [x, wide], [x, z]],
+      2: [[-x, z], [-x, -z], [x, -z], [x, -wide], [far, -wide], [far, z], [x, z]],
+    },
+  }[side][mill], 3);
   // Du côté de l'ouverture, la cour prolonge la même clôture.
   fence(b, [-x, z], [left, z], 13);
   fence(b, [right, z], [x, z], 15);
@@ -405,5 +419,8 @@ export const farms = {
   field: () => field(0), field_barn: () => field(1), field_parcels: () => field(2),
   plantation: () => plantation(0), plantation_dryer: () => plantation(1), plantation_parcels: () => plantation(2),
   field_wild: wildField, plantation_wild: wildSpices, farm_fence_rock: rockYard,
-  ...Object.fromEntries(['back', 'left', 'right'].map((side) => [`farm_fence_${side}`, () => enclosure(side)])),
+  ...Object.fromEntries(['back', 'left', 'right'].flatMap((side) => [
+    [`farm_fence_${side}`, () => enclosure(side)],
+    ...[1, 2].map((mill) => [`farm_fence_${side}_${mill}`, () => enclosure(side, mill)]),
+  ])),
 };

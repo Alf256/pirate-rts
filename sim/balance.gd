@@ -375,7 +375,7 @@ var harvest_time: float = 240.0
 ## Temps de travail le plus court, si la route est très longue.
 var shortest_loading_time: float = 10.0  # Repère
 ## Cargaisons prêtes qu'une exploitation garde pour sa charrette.
-var reserve_limit: int = 2
+var reserve_limits: Array[int] = [1, 2, 3, 4, 5]
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1
@@ -560,6 +560,8 @@ var tower_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus
 var fort_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus, avec ceux de la tour
 ## Part de vitesse gagnée par une exploitation, selon le niveau de sa maison.
 var exploitation_speed: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.6]
+## De même pour le champ, selon le niveau de son moulin.
+var mill_speed: Array[float] = [0.1, 0.2, 0.3, 0.4, 0.5]  # Repère
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
 ## sur l'or, puis chance gagnée à l'abordage par un équipage reposé.
 var fur_house_points: Array[int] = [20, 30, 40, 50, 60]  # Repère
@@ -650,6 +652,9 @@ var shipyard_upgrade_cost: Array[Dictionary] = [
 var tower_upgrade_cost: Array[Dictionary] = [
 	{Goods.STONE: 3, Goods.WOOD: 1}, {Goods.STONE: 4, Goods.WOOD: 2},
 ]  # Repère
+## Réserve ou moulin d'une exploitation : les bâtir, puis comme sa maison.
+var extension_base_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
+var extension_base_time: float = 45.0  # Repère
 ## Maison d'une exploitation, scierie comprise.
 var exploitation_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
@@ -1059,6 +1064,7 @@ static func trial() -> Balance:
 	balance.flagship_rebuild_time /= TRIAL_SPEED
 	balance.flagship_free_rebuild_time /= TRIAL_SPEED
 	balance.opening_time /= TRIAL_SPEED
+	balance.extension_base_time /= TRIAL_SPEED
 	balance.sawmill_time /= TRIAL_SPEED
 	balance.port_founding_time /= TRIAL_SPEED
 	balance.voyage_time /= TRIAL_SPEED
@@ -1109,10 +1115,13 @@ func whole_loading_time(goods: int) -> float:
 ## laisse moins de temps sur place : la durée totale est la même. Une charrette plus
 ## rapide que l'ordinaire fait donc gagner du temps.
 func loading_time_of(
-	port: Port, goods: int, road_length: float, house_level: int = 1
+	port: Port, goods: int, road_length: float, house_level: int = 1, mill_level: int = 0
 ) -> float:
 	return maxf(
-		whole_loading_time(goods) / port.harvest_speed(self, goods, house_level) - 2.0 * road_length / cart_speed,
+		(
+			whole_loading_time(goods) / port.harvest_speed(self, goods, house_level, mill_level)
+			- 2.0 * road_length / cart_speed
+		),
 		shortest_loading_time
 	)
 
@@ -1588,6 +1597,24 @@ func recipe(product: int, faction: int) -> Dictionary[int, int]:
 		Goods.CLOTH:
 			return cloth_recipe if Faction.is_merchant(faction) else pirate_cloth_recipe
 	return gunpowder_recipe
+
+
+## Cargaisons qu'une réserve de ce niveau garde. Sans elle, les ouvriers attendent la charrette.
+func reserve_limit_at(level: int) -> int:
+	return reserve_limits[level - 1] if level > 0 else 0
+
+
+func mill_speed_at(level: int) -> float:
+	return mill_speed[level - 1] if level > 0 else 0.0
+
+
+## Prix de la réserve ou du moulin pour passer au niveau suivant, 0 s'il reste à bâtir.
+func extension_cost(level: int) -> Dictionary[int, int]:
+	return extension_base_cost if level == 0 else upgrade_cost(Building.HOUSE, level)
+
+
+func extension_time(level: int) -> float:
+	return extension_base_time if level == 0 else upgrade_time[level - 1]
 
 
 ## Prix pour passer au niveau suivant. `Building.NONE` : le port lui-même.

@@ -92,9 +92,10 @@ func test_every_port_builds_far_inland() -> void:
 			):
 				farthest = (place - spot).dot(inland)
 				break
+		# La cour d'un champ, agrandie pour son moulin, prend le fond de deux ports.
 		assert_float(farthest).override_failure_message(
 			"Rien ne se bâtit loin dans les terres au port %s : %d" % [spot, farthest]
-		).is_greater(80.0)
+		).is_greater(70.0)
 
 
 func test_a_lighthouse_needs_the_shore() -> void:
