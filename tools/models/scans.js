@@ -10,9 +10,9 @@ const SIZES = { SCALAR: 1, VEC2: 2, VEC3: 3 };
 const ARRAYS = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 
 /** Pièces d'un modèle, à leur place : { nom : { matière : sommets } }. */
-export async function load(name) {
-  const gltf = await (await fetch(`/sources/${name}/${name}.gltf`)).json();
-  const data = await (await fetch(`/sources/${name}/${gltf.buffers[0].uri}`)).arrayBuffer();
+export async function load(name, folder = `/sources/${name}`) {
+  const gltf = await (await fetch(`${folder}/${name}.gltf`)).json();
+  const data = await (await fetch(`${folder}/${gltf.buffers[0].uri}`)).arrayBuffer();
   const read = (index) => {
     const accessor = gltf.accessors[index];
     const view = gltf.bufferViews[accessor.bufferView];
@@ -113,7 +113,7 @@ function settle(geometry, level) {
 async function prepare() {
   await readySimplifier();
   const names = [...new Set(Object.values(GOODS).map(({ model }) => model))];
-  const [fort, ...models] = await Promise.all(['modular_fort_01', ...names].map(load));
+  const [fort, ...models] = await Promise.all(['modular_fort_01', ...names].map((name) => load(name)));
   const goods = Object.fromEntries(Object.entries(GOODS).map(([kind, { model, triangles, isWanted = () => true, only, level }]) => {
     const nodes = Object.entries(models[names.indexOf(model)]).filter(([node]) => isWanted(node));
     const materials = [...new Set(nodes.flatMap(([, parts]) => Object.keys(parts)))].filter((name) => !only || name === only);

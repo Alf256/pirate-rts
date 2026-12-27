@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder } from './builder.js';
+import { CROP_SHAPES, grow } from './crops.js';
 import { Plant } from './nature.js';
 import { barrel, crate, sacks } from './props.js';
 import { cover } from './roofs.js';
@@ -8,14 +10,14 @@ import { fence, vegetables, woodpile } from './yards.js';
 
 /**
  * Champs et plantations d'épices, sauvages puis exploités. Tout est à la taille des
- * fermiers : un épi leur arrive à l'épaule. Cotes en unités de carte, l'avant vers +Z.
+ * fermiers : un pied de maïs leur arrive à l'épaule. Cotes en unités de carte, l'avant vers +Z.
  */
 
 /** `ModelScale.BUILDING` et `ModelScale.DEPOSIT` : le jeu applique la seconde. */
 const [BUILDING, DEPOSIT] = [0.7, 0.9];
-/** Taille du dessin d'un plant. Ses feuilles s'arrêtent un peu avant le bord. `stub` : ce qui en reste une fois récolté. */
-const CORN = { tile: 'corn', width: 0.7, height: 0.76, stub: 0.14 };
-const SPICE = { tile: 'spiceBush', width: 0.66, height: 0.56, stub: 0.45 };
+/** Un plant : ses modèles d'un mètre de haut, sa hauteur, et ce dont on l'élargit pour garnir le rang. `stub` : ce qui en reste une fois récolté. */
+const CORN = { tile: 'corn', shapes: CROP_SHAPES.corn, width: 2.15, height: 0.77, stub: 0.14 };
+const SPICE = { tile: 'spiceBush', shapes: CROP_SHAPES.spices, width: 1.2, height: 0.57, stub: 0.45 };
 /**
  * Les trois dispositions d'un champ. Chacune est la suite des passages que font les faucheurs, de
  * [x, z] à [x, z] : les mêmes que dans `CropHarvest`. Devant eux, une bande de terre battue mène
@@ -50,9 +52,11 @@ function passesOf(layout) {
   return { passes, total: walked };
 }
 
-/** Un plant : deux dessins en croix, tournés au hasard. */
-function sprout(p, { tile, width, height }, x, z, size = 1) {
-  const turn = p.range(0, Math.PI);
+/** Un plant, tourné au hasard : un modèle entier, ou deux dessins en croix pour l'herbe. */
+function sprout(p, kind, x, z, size = 1) {
+  const turn = p.range(0, Math.PI * 2);
+  if (kind.shapes) return grow(p, kind, x, z, turn, size);
+  const { tile, width, height } = kind;
   for (const angle of [turn, turn + Math.PI / 2]) {
     const right = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar((width * size) / 2);
     const corner = (side, up) => ({
@@ -267,6 +271,7 @@ function assemble(plants, draw) {
     model.add(...b.build(1 / DEPOSIT).children);
   }
   const crops = plants.build();
+  crops.geometry = mergeVertices(crops.geometry, 1e-5);
   crops.geometry.scale(1 / DEPOSIT, 1 / DEPOSIT, 1 / DEPOSIT);
   model.add(crops);
   return model;
@@ -406,7 +411,7 @@ function plantation(layout) {
 
 function wildField() {
   const p = new Plant(107);
-  patches(p, CORN, 380, 4.9, [0.72, 1]);
+  patches(p, CORN, 230, 4.9, [0.72, 1]);
   patches(p, { tile: 'grass', width: 0.5, height: 0.34 }, 120, 5.6, [0.7, 1.1]);
   return assemble(p, (b) => {
     pumpkins(b, 1.2, 2.4, 6);
@@ -416,7 +421,7 @@ function wildField() {
 
 function wildSpices() {
   const p = new Plant(109);
-  patches(p, SPICE, 190, 4.9, [0.75, 1.05]);
+  patches(p, SPICE, 110, 4.9, [0.75, 1.05]);
   patches(p, { tile: 'grass', width: 0.5, height: 0.3 }, 110, 5.6, [0.7, 1.1]);
   return assemble(p);
 }
