@@ -48,8 +48,8 @@ var attack_target_id: int = 0
 ## Port où charger une cargaison, ou 0, et ressource à y prendre.
 var loading_port_id: int = 0
 var loading_goods: int = Goods.NONE
-## Port où décharger son huile de baleine, ou 0. Connu de l'hôte seul.
-var unloading_port_id: int = 0
+## Port où il va échanger, ou se tient à quai, ou 0. Connu du propriétaire seul.
+var exchange_port_id: int = 0
 ## Baleine à chasser, ou 0.
 var hunt_target_id: int = 0
 ## Baleinières chavirées : secondes avant de les repêcher, puis celles qu'il reste à réparer
@@ -155,7 +155,24 @@ func is_ability_active() -> bool:
 
 
 func has_room(balance: Balance) -> bool:
-	return hold.size() < balance.holds_of(self)
+	return used_holds(balance) < balance.holds_of(self)
+
+
+## Places de cale occupées : une place ne mélange pas deux ressources.
+func used_holds(balance: Balance) -> int:
+	var used: int = 0
+	for goods: int in Goods.ALL:
+		used += ceili(float(hold.count(goods)) / balance.units_per_hold(goods))
+	return used
+
+
+## Cargaisons de cette ressource qui tiennent encore à bord.
+func room_for(balance: Balance, goods: int) -> int:
+	var free: int = balance.holds_of(self) - used_holds(balance)
+	if free < 0:
+		return 0
+	var per_hold: int = balance.units_per_hold(goods)
+	return free * per_hold + posmod(-hold.count(goods), per_hold)
 
 
 ## Baleinières prêtes à partir.
@@ -192,7 +209,7 @@ func cancel_orders() -> void:
 	recall_boats()
 	loading_port_id = 0
 	loading_goods = Goods.NONE
-	unloading_port_id = 0
+	exchange_port_id = 0
 	hunt_target_id = 0
 	founding_site_id = 0
 	is_repair_ordered = false
@@ -275,6 +292,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 	if for_owner and loading_port_id != 0:
 		data["loading_port_id"] = loading_port_id
 		data["loading_goods"] = loading_goods
+	if for_owner and exchange_port_id != 0:
+		data["exchange_port_id"] = exchange_port_id
 	if for_owner and founding_site_id != 0:
 		data["founding_site_id"] = founding_site_id
 	return data
@@ -334,5 +353,6 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.hunt_target_id = data.get("hunt_target_id", 0)
 	ship.loading_port_id = data.get("loading_port_id", 0)
 	ship.loading_goods = data.get("loading_goods", Goods.NONE)
+	ship.exchange_port_id = data.get("exchange_port_id", 0)
 	ship.founding_site_id = data.get("founding_site_id", 0)
 	return ship

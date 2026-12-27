@@ -140,7 +140,7 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Un port déborde : un navire de la Compagnie vient charger")
 		CompanySystem.SOLD:
 			show_notice("Vendu à la Compagnie des Indes : +%d points" % event.data["points"])
-		OilUnloadingSystem.SOLD:
+		ExchangeSystem.SOLD:
 			show_notice("Huile vendue en contrebande : +%d points" % event.data["points"])
 		WreckSystem.RECOVERED:
 			show_notice("Votre navire amiral a retrouvé ses améliorations")
