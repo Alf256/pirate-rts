@@ -11,6 +11,8 @@ const LAUNCH: StringName = &"launch_whaleboats"
 ## Envoyés au propriétaire du baleinier.
 const CAUGHT: StringName = &"whale_caught"
 const ESCAPED: StringName = &"whale_escaped"
+## Tuée au canon, elle coule et ne donne rien. Envoyé au tireur et à ceux qui la traquaient.
+const KILLED: StringName = &"whale_killed"
 ## Une baleinière a chaviré. Envoyé à ceux qui voient l'endroit et le baleinier.
 const CAPSIZED: StringName = &"whaleboat_capsized"
 ## À cette part du chemin entre la baleine et le navire.
@@ -435,6 +437,19 @@ func _catch(state: Match, whale: Whale, hunter: Ship) -> void:
 		"breed": whale.breed, "time": hunter.flensing.time,
 	}), [hunter.owner_id])
 	QuestSystem.advance(state, hunter.owner_id, QuestKind.Goal.WHALE)
+
+
+## Une bordée l'a touchée. Morte, elle ne revient pas, et personne n'y gagne rien.
+static func wound(state: Match, whale: Whale, damage: float, shooter_owner_id: int) -> void:
+	whale.wounds += damage
+	if whale.wounds < state.balance.whale_hull:
+		return
+	state.whales.erase(whale.id)
+	var told: Array[int] = [shooter_owner_id]
+	for ship: Ship in state.ships.values():
+		if ship.hunt_target_id == whale.id and ship.owner_id not in told:
+			told.append(ship.owner_id)
+	state.emit_event(MatchEvent.create(KILLED, {"breed": whale.breed}), told)
 
 
 ## Elle ne plonge pas pendant que les baleinières rament.

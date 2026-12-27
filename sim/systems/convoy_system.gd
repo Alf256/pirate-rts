@@ -136,9 +136,11 @@ static func _send_galleon(state: Match, convoy: Convoy, quest: Quest) -> void:
 	convoy.merchant_ids.append(galleon.id)
 	convoy.add_foe(Neutral.CORSAIRS, convoy.player_id)
 	for _corsair: int in state.balance.corsairs:
-		convoy.corsair_ids.append(_launch(
+		var corsair: Ship = _launch(
 			state, convoy, Neutral.CORSAIRS, _ambush(state, quest.route), ShipClass.NONE, start
-		).id)
+		)
+		corsair.level = state.balance.corsair_level
+		convoy.corsair_ids.append(corsair.id)
 
 
 ## Autour de `place`, pour que les coques ne naissent pas l'une dans l'autre.

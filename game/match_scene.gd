@@ -119,7 +119,7 @@ func _ready() -> void:
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)
 	_selection.changed.connect(_orders.set_selected)
-	_shot_preview.setup(_fleet, _orders)
+	_shot_preview.setup(_fleet, _orders, _whales)
 	_selection.changed.connect(_shot_preview.set_selected)
 	_attacks.order_given.connect(_client.send_order)
 	_selection.changed.connect(_attacks.set_selected)

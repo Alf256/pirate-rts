@@ -62,7 +62,6 @@ static func repel_boats(state: Match, shooter: Ship, to_larboard: bool) -> void:
 		if (
 			place.distance_to(shooter.position) <= state.balance.gun_reach_of(shooter)
 			and shooter.is_larboard_of(ship.position) == to_larboard
-			and BroadsideSystem.is_in_arc(state.balance, shooter, ship.position)
 			and state.dice.randf() < state.balance.boat_hit_chance
 		):
 			_lose_boat(state, ship, shooter)
@@ -165,7 +164,7 @@ func _work_boarding(state: Match, ship: Ship, delta: float) -> void:
 		return
 	if distance <= balance.boarding_range * CONTACT_RATIO:
 		ship.has_destination = false
-	ship.boarding_elapsed += delta
+	ship.boarding_elapsed += delta * (1.0 - ship.shaken)
 	var progress: float = ship.boarding_elapsed / balance.boarding_time_of(ship)
 	target.boarding_progress = clampf(progress, target.boarding_progress, 1.0)
 	# La marge absorbe les arrondis du compte.
@@ -188,7 +187,7 @@ func _work_boats(
 	if distance > balance.boat_boarding_reach:
 		_lose_boat(state, ship, target)
 		return
-	ship.boarding_elapsed += delta
+	ship.boarding_elapsed += delta * (1.0 - ship.shaken)
 	ship.boats_share = minf(ship.boarding_elapsed / balance.whaleboat_time, 1.0)
 	var contact: float = ship.boarding_elapsed - balance.whaleboat_time
 	if contact <= 0.0:

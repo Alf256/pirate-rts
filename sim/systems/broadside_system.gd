@@ -2,7 +2,7 @@ class_name BroadsideSystem
 extends GameSystem
 ## Bordées des navires. Chaque flanc recharge, puis tire selon l'attitude de tir du navire, sur
 ## la cible que son joueur a désignée ou, à défaut, sur la plus proche de ce côté. Chaque canon a sa chance de
-## toucher : l'hôte tire au sort. SinkingSystem retire ensuite les navires détruits.
+## toucher : l'hôte tire au sort. Sans navire à viser, il tire sur une baleine, moins facile à toucher. SinkingSystem retire ensuite les navires détruits.
 
 ## Envoyé à ceux qui voient le tireur : son flanc, jamais sa cible.
 const FIRED: StringName = &"broadside_fired"
@@ -18,48 +18,113 @@ const MISS_MIN: float = 7.0
 const MISS_MAX: float = 11.0
 
 
+## Un boulet qui a touché : ses dégâts, et ce qu'il trouble l'équipage d'un navire.
+class Hit:
+	extends RefCounted
+	var damage: float
+	var shock: float
+
+
 func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
 		ship.larboard_reload = maxf(ship.larboard_reload - delta, 0.0)
 		ship.starboard_reload = maxf(ship.starboard_reload - delta, 0.0)
+		ship.shaken = maxf(ship.shaken - delta * state.balance.crew_recovery, 0.0)
 		var stance: int = FireStance.of(state, ship)
 		var may_fire: bool = stance == FireStance.FREE or (
 			stance == FireStance.ON_COMMAND and ship.is_fire_ordered
 		)
 		# Un ordre sans cible ne part pas plus tard.
 		ship.is_fire_ordered = false
-		if not may_fire:
+		if ship.is_armed():
+			ship.is_dry_told = false
+		# Sans rien pour tirer, il ne cherche une cible que pour prévenir une fois.
+		if not may_fire or ship.guns.is_empty() or ship.is_dry_told:
 			continue
 		for to_larboard: bool in [true, false]:
 			var target: Ship = _ready_target(state, ship, to_larboard)
-			if target != null:
+			var whale: Whale = _ready_whale(state, ship, to_larboard) if target == null else null
+			if not ship.is_armed():
+				if target != null or whale != null:
+					MagazineSystem.warn(state, ship)
+			elif target != null:
 				_fire(state, ship, target, to_larboard)
+			elif whale != null:
+				_fire_on_whale(state, ship, whale, to_larboard)
 
 
 ## Vrai si un ordre de tir ferait partir au moins un flanc.
 static func can_fire(state: Match, ship: Ship) -> bool:
-	return (
-		_ready_target(state, ship, true) != null or _ready_target(state, ship, false) != null
+	return ship.is_armed() and [true, false].any(func(side: bool) -> bool:
+		return _ready_target(state, ship, side) != null or _ready_whale(state, ship, side) != null
 	)
 
 
 ## Vrai si une cible est à portée d'un flanc, chargé ou non.
 static func has_target(state: Match, ship: Ship) -> bool:
-	return not ship.is_out_of_combat() and (
-		_target(state, ship, true) != null or _target(state, ship, false) != null
+	return ship.is_armed() and not ship.is_out_of_combat() and [true, false].any(func(side: bool) -> bool:
+		return _target(state, ship, side) != null or _whale_target(state, ship, side) != null
 	)
 
 
 ## Ce que ce flanc peut toucher maintenant, ou null.
 static func _ready_target(state: Match, ship: Ship, to_larboard: bool) -> Ship:
+	return _target(state, ship, to_larboard) if _is_ready(ship, to_larboard) else null
+
+
+static func _ready_whale(state: Match, ship: Ship, to_larboard: bool) -> Whale:
+	return _whale_target(state, ship, to_larboard) if _is_ready(ship, to_larboard) else null
+
+
+static func _is_ready(ship: Ship, to_larboard: bool) -> bool:
 	var reload: float = ship.larboard_reload if to_larboard else ship.starboard_reload
-	if ship.is_out_of_combat() or reload > RELOAD_MARGIN:
+	return not ship.is_out_of_combat() and reload <= RELOAD_MARGIN
+
+
+## La baleine désignée si ce flanc la porte, sinon la plus proche. Celles que traque un
+## baleinier de son joueur sont épargnées, sauf ordre contraire.
+static func _whale_target(state: Match, ship: Ship, to_larboard: bool) -> Whale:
+	var player: Player = state.players.get(ship.owner_id)
+	if player == null or player.is_absent or ship.ship_class == ShipClass.WHALER:
 		return null
-	return _target(state, ship, to_larboard)
+	var wanted: Whale = state.whales.get(ship.attack_target_id)
+	if wanted != null and _bears_on_whale(state, ship, wanted, to_larboard):
+		return wanted
+	var nearest: Whale = null
+	var nearest_distance: float = INF
+	for whale: Whale in state.whales.values():
+		var distance: float = ship.position.distance_to(whale.position)
+		if (
+			distance < nearest_distance and _bears_on_whale(state, ship, whale, to_larboard)
+			and not _is_hunted_by(state, ship.owner_id, whale)
+		):
+			nearest = whale
+			nearest_distance = distance
+	return nearest
 
 
-## La cible désignée si ce flanc la porte, sinon la plus proche.
+static func _is_hunted_by(state: Match, player_id: int, whale: Whale) -> bool:
+	return state.ships.values().any(func(ship: Ship) -> bool:
+		return ship.owner_id == player_id and ship.hunt_target_id == whale.id
+	)
+
+
+static func _bears_on_whale(
+	state: Match, ship: Ship, whale: Whale, to_larboard: bool
+) -> bool:
+	return (
+		ship.position.distance_to(whale.position) <= state.balance.gun_reach_of(ship)
+		and ship.is_larboard_of(whale.position) == to_larboard
+		and FogOfWar.sees_whale_well(state, ship.owner_id, whale)
+	)
+
+
+## La cible désignée si ce flanc la porte, sinon la plus proche. Aucune si ce flanc porte la
+## baleine désignée.
 static func _target(state: Match, ship: Ship, to_larboard: bool) -> Ship:
+	var whale: Whale = state.whales.get(ship.attack_target_id)
+	if whale != null and _bears_on_whale(state, ship, whale, to_larboard):
+		return null
 	var wanted: Ship = state.ships.get(maxi(ship.attack_target_id, ship.boarding_target_id))
 	if wanted != null and _bears_on(state, ship, wanted, to_larboard):
 		return wanted
@@ -89,53 +154,98 @@ static func _bears_on(state: Match, ship: Ship, other: Ship, to_larboard: bool) 
 		other.owner_id != ship.owner_id
 		and ship.position.distance_to(other.position) <= state.balance.gun_reach_of(ship)
 		and ship.is_larboard_of(other.position) == to_larboard
-		and is_in_arc(state.balance, ship, other.position)
 		and can_be_hit(state, ship.owner_id, other)
 		and FogOfWar.sees_ship(state, ship.owner_id, other)
 	)
 
 
 func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
-	var balance: Balance = state.balance
-	if to_larboard:
-		ship.larboard_reload = balance.gun_reload_time_of(ship)
-	else:
-		ship.starboard_reload = balance.gun_reload_time_of(ship)
-	BoardingSystem.repel_boats(state, ship, to_larboard)
+	_discharge(state, ship, to_larboard)
 	ConvoySystem.provoke(state, target, ship.owner_id)
-	var distance: float = ship.position.distance_to(target.position)
-	var broadside: Dictionary[int, int] = balance.broadside_of(ship)
-	var places: PackedVector2Array = []
-	var hits: PackedByteArray = []
-	for gun: int in broadside:
-		if distance > balance.gun_reach(ship, gun):
-			continue
-		var chance: float = balance.hit_chance(ship, gun, distance)
-		var damage: float = balance.ball_damage(ship, gun, balance.ammo_of(ship), distance)
-		for _ball: int in broadside[gun]:
-			var is_hit: bool = state.dice.randf() < chance
-			hits.append(int(is_hit))
-			if is_hit:
-				target.take_shot(balance, damage, ship.id)
-				places.append(target.position)
-			else:
-				places.append(target.position + Vector2.from_angle(
-					state.dice.randf() * TAU
-				) * state.dice.randf_range(MISS_MIN, MISS_MAX))
+	var landed: Dictionary = _landing(target.id, target.position)
+	for hit: Hit in _roll(state, ship, landed, 1.0):
+		target.take_shot(state.balance, hit.damage, ship.id)
+		target.shaken = minf(target.shaken + hit.shock, state.balance.max_shaken)
+	_land(
+		state, ship, landed, FogOfWar.witnesses(state, [target.position], [target.owner_id])
+	)
+
+
+## Seuls ceux qui voient la baleine voient tomber les boulets : ailleurs, ils trahiraient le
+## baleinier caché qui la chasse.
+func _fire_on_whale(state: Match, ship: Ship, whale: Whale, to_larboard: bool) -> void:
+	_discharge(state, ship, to_larboard)
+	var landed: Dictionary = _landing(whale.id, whale.position)
+	var damage: float = 0.0
+	for hit: Hit in _roll(state, ship, landed, state.balance.whale_hit_share):
+		damage += hit.damage
+	var witnesses: Array[int] = []
+	for player_id: int in state.players:
+		if FogOfWar.sees_whale_well(state, player_id, whale):
+			witnesses.append(player_id)
+	_land(state, ship, landed, witnesses)
+	WhalingSystem.wound(state, whale, damage, ship.owner_id)
+
+
+## Le flanc tire et recharge.
+func _discharge(state: Match, ship: Ship, to_larboard: bool) -> void:
+	var reload: float = state.balance.gun_reload_time_of(ship)
+	if to_larboard:
+		ship.larboard_reload = reload
+	else:
+		ship.starboard_reload = reload
+	BoardingSystem.repel_boats(state, ship, to_larboard)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"ship_id": ship.id, "from": ship.position,
 		"flank": ship.larboard() if to_larboard else -ship.larboard(),
 	}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
-	_land(state, ship, target, places, hits)
 
 
-func _land(
-	state: Match, ship: Ship, target: Ship, places: PackedVector2Array, hits: PackedByteArray
-) -> void:
-	var landed: Dictionary = {
-		"target_id": target.id, "position": target.position, "places": places, "hits": hits,
+static func _landing(target_id: int, place: Vector2) -> Dictionary:
+	return {
+		"target_id": target_id, "position": place,
+		"places": PackedVector2Array(), "hits": PackedByteArray(),
 	}
-	var witnesses: Array[int] = FogOfWar.witnesses(state, [target.position], [target.owner_id])
+
+
+## Tire au sort chaque boulet, note dans `landed` où il tombe, et donne ceux qui touchent. `share` multiplie la chance de toucher.
+func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[Hit]:
+	var balance: Balance = state.balance
+	var target: Vector2 = landed["position"]
+	var distance: float = ship.position.distance_to(target)
+	var broadside: Dictionary[int, int] = balance.broadside_of(ship)
+	var places: PackedVector2Array = []
+	var hits: PackedByteArray = []
+	var landing: Array[Hit] = []
+	for gun: int in broadside:
+		if distance > balance.gun_reach(ship, gun):
+			continue
+		var chance: float = balance.hit_chance(ship, gun, distance) * share
+		for _ball: int in broadside[gun]:
+			if not ship.is_armed():
+				break
+			var damage: float = balance.ball_damage(ship, gun, ship.loaded_ammo(), distance)
+			ship.add_shots(ship.loaded_ammo(), -1)
+			ship.powder -= 1
+			var is_hit: bool = state.dice.randf() < chance
+			hits.append(int(is_hit))
+			if is_hit:
+				var ball := Hit.new()
+				ball.damage = damage
+				ball.shock = balance.gun_shock.get(gun, 0.0)
+				landing.append(ball)
+				places.append(target)
+			else:
+				places.append(target + Vector2.from_angle(
+					state.dice.randf() * TAU
+				) * state.dice.randf_range(MISS_MIN, MISS_MAX))
+	landed["places"] = places
+	landed["hits"] = hits
+	return landing
+
+
+## `witnesses` : ceux qui voient la cible.
+func _land(state: Match, ship: Ship, landed: Dictionary, witnesses: Array[int]) -> void:
 	var both: Array[int] = witnesses.filter(
 		func(player_id: int) -> bool: return FogOfWar.sees_ship(state, player_id, ship)
 	)
@@ -145,15 +255,6 @@ func _land(
 	landed = landed.duplicate()
 	landed["from"] = ship.position
 	state.emit_event(MatchEvent.create(LANDED, landed), both)
-
-
-## Vrai si ce point est dans l'arc de l'un des deux flancs de ce navire.
-static func is_in_arc(balance: Balance, ship: Ship, point: Vector2) -> bool:
-	var arc: float = balance.broadside_arc_of(ship)
-	if arc >= PI or point == ship.position:
-		return true
-	var flank: Vector2 = ship.larboard() if ship.is_larboard_of(point) else -ship.larboard()
-	return absf(flank.angle_to(point - ship.position)) <= arc / 2.0
 
 
 ## Vrai si un tir de ce joueur touche ce navire. Un navire qu'il capture est épargné.

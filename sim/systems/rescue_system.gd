@@ -16,6 +16,11 @@ static func combat_rejection(state: Match, order: Order) -> String:
 		return "Ce navire n'est pas encore à l'eau"
 	if state.ships[order.target_id].is_protected:
 		return "Ce navire de secours est protégé jusqu'à son port"
+	return gunner_rejection(state, order)
+
+
+## Pourquoi aucun de ces navires ne peut se battre, ou vide.
+static func gunner_rejection(state: Match, order: Order) -> String:
 	if order.ship_ids.is_empty():
 		return "Aucun navire sélectionné"
 	for ship_id: int in order.ship_ids:

@@ -74,6 +74,10 @@ func _show_port_shot(event: MatchEvent) -> void:
 func _show_landing(event: MatchEvent) -> void:
 	var places: PackedVector2Array = event.data["places"]
 	var hits: PackedByteArray = event.data["hits"]
+	if event.data["target_id"] < 0:
+		# Une baleine : une gerbe là où le boulet la touche, pas d'éclats de bois.
+		hits = hits.duplicate()
+		hits.fill(0)
 	if event.data.has("from"):
 		add_child(BroadsideEffect.create(
 			event.data["from"] as Vector2, event.data["position"] as Vector2, places, hits

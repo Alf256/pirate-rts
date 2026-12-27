@@ -50,6 +50,18 @@ func test_a_building_says_what_its_next_level_brings() -> void:
 	assert_str(_tower().description()).contains("Niveau maximum").contains("5 canons")
 
 
+## Un port ne tire pas avant sa petite tour : ses premiers niveaux n'en parlent pas.
+func test_a_port_only_speaks_of_its_shots_once_it_has_a_gun() -> void:
+	var view: PlayerView = PlayerView.capture(_state, 1)
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
+		var text: String = BuildingActions.describe_level(view, Building.NONE, level)
+		assert_str(text).contains("charrettes de chantier")
+		if level < Balance.new().port_gun_level:
+			assert_str(text).not_contains("tirs").not_contains("dégâts")
+		else:
+			assert_str(text).contains("tirs à").contains("dégâts")
+
+
 func test_every_level_adds_a_detail_to_the_model() -> void:
 	var display: PortDisplay = auto_free(PortDisplay.new())
 	add_child(display)
