@@ -117,6 +117,8 @@ var is_smuggler: bool = false
 ## Galion de la flotte des Indes ou son escorte : voir `TreasureFleetSystem`. Connu de son
 ## propriétaire seul, pour la même raison.
 var is_treasure: bool = false
+## Port qui a fait venir ce navire marchand, même une fois reparti, ou 0. Reste chez l'hôte.
+var home_port_id: int = 0
 ## Galion que ce navire escorte, ou 0, et sa place autour de lui : 0 pour le galion. Connus de
 ## l'hôte seul.
 var escorted_id: int = 0

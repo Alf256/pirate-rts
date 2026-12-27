@@ -20,6 +20,7 @@ func tick(state: Match, _delta: float) -> void:
 			"faction": state.faction_of(ship.owner_id),
 			"type": ship.type,
 			"ship_class": ship.ship_class,
+			"broadside": state.balance.broadside_of(ship),
 			"is_flagship": ship.is_flagship,
 			"position": ship.position,
 			"heading": ship.heading,

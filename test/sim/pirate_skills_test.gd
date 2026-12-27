@@ -96,12 +96,25 @@ func test_smugglers_come_every_five_minutes_and_sooner_with_night_runs() -> void
 	_learn(&"night_runs")
 	_learn(&"hidden_holds")
 	_state.ships.erase(_smugglers()[0].id)
-	_state.players[LEARNED_ID].smuggler_wait = 0.0
+	_port(LEARNED_ID).smuggler_wait = 0.0
 	_simulation.advance(0.1)
 	assert_array(_smugglers()[0].hold).has_size(2 + 2)
 	_state.ships.erase(_smugglers()[0].id)
 	_simulation.advance(_balance.smuggler_delay / 1.5 + 1.0)
 	assert_array(_smugglers()).has_size(1)
+
+
+func test_each_colony_has_its_own_smuggler() -> void:
+	_learn(&"smugglers_post")
+	var first: Port = _give_post(LEARNED_ID)
+	first.stockpile = {Goods.FURS: 3}
+	var second: Port = _state.add_port(LEARNED_ID, first.position + Vector2(0, 300))
+	second.add_building(Building.SMUGGLERS_POST, second.position + Vector2(0, 20))
+	second.stockpile = {Goods.FURS: 3}
+	_simulation.advance(0.1)
+	assert_array(_smugglers().map(
+		func(ship: Ship) -> int: return ship.trade_port_id
+	)).contains_exactly_in_any_order([first.id, second.id])
 
 
 func test_a_smuggler_can_be_intercepted_like_a_merchant_ship() -> void:

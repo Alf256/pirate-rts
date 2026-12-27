@@ -4,10 +4,11 @@ extends GameSystem
 ## la cible que son joueur a désignée ou, à défaut, sur la plus proche de ce côté. Chaque canon a sa chance de
 ## toucher : l'hôte tire au sort. Sans navire à viser, il tire sur une baleine, moins facile à toucher. SinkingSystem retire ensuite les navires détruits.
 
-## Envoyé à ceux qui voient le tireur : son flanc, jamais sa cible.
+## Envoyé à ceux qui voient le tireur : son flanc et le nombre de coups, jamais sa cible.
 const FIRED: StringName = &"broadside_fired"
-## Envoyé à ceux qui voient la cible : où tombe chaque boulet, et 1 dans `hits` s'il touche. `from`, l'origine du tir, n'y
-## est que pour ceux qui voient aussi le tireur.
+## Envoyé à ceux qui voient la cible : où tombe chaque boulet, et 1 dans `hits` s'il touche. `from` et
+## `ship_id`, l'origine du tir, et `chained`, 1 pour un boulet chaîné, n'y sont que pour ceux
+## qui voient aussi le tireur.
 const LANDED: StringName = &"broadside_landed"
 
 ## Absorbe les arrondis du compte à rebours.
@@ -163,7 +164,9 @@ func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
 	_discharge(state, ship, to_larboard)
 	ConvoySystem.provoke(state, target, ship.owner_id)
 	var landed: Dictionary = _landing(target.id, target.position)
-	for hit: Hit in _roll(state, ship, landed, 1.0):
+	var landing: Array[Hit] = _roll(state, ship, landed, 1.0)
+	_announce(state, ship, landed, to_larboard)
+	for hit: Hit in landing:
 		target.take_shot(hit.damage, ship.id)
 		target.shaken = minf(target.shaken + hit.shock, state.balance.max_shaken)
 	_land(
@@ -177,7 +180,9 @@ func _fire_on_whale(state: Match, ship: Ship, whale: Whale, to_larboard: bool) -
 	_discharge(state, ship, to_larboard)
 	var landed: Dictionary = _landing(whale.id, whale.position)
 	var damage: float = 0.0
-	for hit: Hit in _roll(state, ship, landed, state.balance.whale_hit_share):
+	var landing: Array[Hit] = _roll(state, ship, landed, state.balance.whale_hit_share)
+	_announce(state, ship, landed, to_larboard)
+	for hit: Hit in landing:
 		damage += hit.damage
 	var witnesses: Array[int] = []
 	for player_id: int in state.players:
@@ -195,9 +200,13 @@ func _discharge(state: Match, ship: Ship, to_larboard: bool) -> void:
 	else:
 		ship.starboard_reload = reload
 	BoardingSystem.repel_boats(state, ship, to_larboard)
+
+
+func _announce(state: Match, ship: Ship, landed: Dictionary, to_larboard: bool) -> void:
 	state.emit_event(MatchEvent.create(FIRED, {
 		"ship_id": ship.id, "from": ship.position,
 		"flank": ship.larboard() if to_larboard else -ship.larboard(),
+		"count": (landed["hits"] as PackedByteArray).size(),
 	}), FogOfWar.witnesses(state, [ship.position], [ship.owner_id]))
 
 
@@ -216,6 +225,7 @@ func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[
 	var broadside: Dictionary[int, int] = balance.broadside_of(ship)
 	var places: PackedVector2Array = []
 	var hits: PackedByteArray = []
+	var chained: PackedByteArray = []
 	var landing: Array[Hit] = []
 	for gun: int in broadside:
 		if distance > balance.gun_reach(ship, gun):
@@ -225,6 +235,7 @@ func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[
 			if not ship.is_armed():
 				break
 			var damage: float = balance.ball_damage(ship, gun, ship.loaded_ammo(), distance)
+			chained.append(int(ship.loaded_ammo() == Ammo.CHAIN_SHOT))
 			ship.add_shots(ship.loaded_ammo(), -1)
 			ship.powder -= 1
 			var is_hit: bool = state.dice.randf() < chance
@@ -241,6 +252,7 @@ func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[
 				) * state.dice.randf_range(MISS_MIN, MISS_MAX))
 	landed["places"] = places
 	landed["hits"] = hits
+	landed["chained"] = chained
 	return landing
 
 
@@ -249,11 +261,14 @@ func _land(state: Match, ship: Ship, landed: Dictionary, witnesses: Array[int]) 
 	var both: Array[int] = witnesses.filter(
 		func(player_id: int) -> bool: return FogOfWar.sees_ship(state, player_id, ship)
 	)
-	state.emit_event(MatchEvent.create(LANDED, landed), witnesses.filter(
+	var blind: Dictionary = landed.duplicate()
+	blind.erase("chained")
+	state.emit_event(MatchEvent.create(LANDED, blind), witnesses.filter(
 		func(player_id: int) -> bool: return player_id not in both
 	))
 	landed = landed.duplicate()
 	landed["from"] = ship.position
+	landed["ship_id"] = ship.id
 	state.emit_event(MatchEvent.create(LANDED, landed), both)
 
 

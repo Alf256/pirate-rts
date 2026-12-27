@@ -21,7 +21,7 @@ func test_effects_play_then_disappear() -> void:
 	display.setup(func(_place: Vector2) -> float: return 0.0)
 	add_child(display)
 	var fired: MatchEvent = MatchEvent.create(
-		BroadsideSystem.FIRED, {"ship_id": 1, "from": Vector2.ZERO, "flank": Vector2.DOWN}
+		BroadsideSystem.FIRED, {"ship_id": 1, "from": Vector2.ZERO, "flank": Vector2.DOWN, "count": 3}
 	)
 	var landing: Dictionary = {
 		"target_id": 2, "position": Vector2(0, 20),
@@ -31,7 +31,7 @@ func test_effects_play_then_disappear() -> void:
 	# Tireur caché : une gerbe ou des éclats par boulet, sans trajectoire.
 	var hidden: MatchEvent = MatchEvent.create(BroadsideSystem.LANDED, landing)
 	var seen: MatchEvent = MatchEvent.create(
-		BroadsideSystem.LANDED, landing.merged({"from": Vector2.ZERO})
+		BroadsideSystem.LANDED, landing.merged({"from": Vector2.ZERO, "ship_id": 1, "chained": PackedByteArray([0, 1, 0])})
 	)
 	var sunk: MatchEvent = MatchEvent.create(
 		SinkingSystem.SUNK,
@@ -134,7 +134,8 @@ func test_a_ball_on_a_whale_raises_water_not_splinters() -> void:
 	var hits := PackedByteArray([1, 0])
 	for target_id: int in [2, -5]:
 		display.show_event(MatchEvent.create(BroadsideSystem.LANDED, {
-			"target_id": target_id, "position": Vector2(0, 20), "from": Vector2.ZERO,
+			"target_id": target_id, "position": Vector2(0, 20), "from": Vector2.ZERO, "ship_id": 1,
+			"chained": PackedByteArray([0, 0]),
 			"places": PackedVector2Array([Vector2(0, 20), Vector2(4, 28)]), "hits": hits,
 		}))
 	var ship_balls: Array = (display.get_child(0) as BroadsideEffect)._balls
