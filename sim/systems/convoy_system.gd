@@ -270,7 +270,7 @@ func _lead_galleon(state: Match, convoy: Convoy) -> void:
 		return
 	var galleon: Ship = state.ships[convoy.merchant_ids[0]]
 	var quest: Quest = _quest_of(state, convoy)
-	var port: Port = null if quest == null else state.ports[quest.port_id]
+	var port: Port = null if quest == null else state.ports.get(quest.port_id)
 	# Quête abandonnée, déjà finie ou sans port où aller : il rentre en Europe.
 	if convoy.has_landed or port == null or state.ports_of(convoy.player_id).is_empty():
 		_sail_out(state, convoy, galleon)

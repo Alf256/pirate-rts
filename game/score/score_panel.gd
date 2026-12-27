@@ -192,7 +192,15 @@ func show_event(event: MatchEvent) -> void:
 				GoodsNames.counted(Goods.GOLD, event.data["gold"] as int)
 			))
 		QuestSystem.OFFERED:
-			show_notice("Un voyageur débarque : %s" % _quest_kind(event).title)
+			show_notice("Un voyageur débarque à %s : %s" % [
+				event.data["port_name"], _quest_kind(event).title
+			])
+		QuestSystem.MOVED:
+			show_notice("%s : la quête passe à %s" % [
+				_quest_kind(event).title, event.data["port_name"]
+			])
+		QuestSystem.WAITING:
+			show_notice("%s : la quête attend votre prochaine colonie" % _quest_kind(event).title)
 		QuestSystem.COMPLETED:
 			var kind: QuestKind = _quest_kind(event)
 			show_notice("%s : quête finie, %s" % [

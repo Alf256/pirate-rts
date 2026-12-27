@@ -164,6 +164,7 @@ func _ready() -> void:
 	_naming.order_given.connect(_client.send_order)
 	_client.event_received.connect(_naming.show_event)
 	_quests.order_given.connect(_client.send_order)
+	_quests.shown_on_map.connect(_camera.look_at_map)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
 
 
