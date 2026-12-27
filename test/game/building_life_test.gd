@@ -6,6 +6,9 @@ const PORT: PackedScene = preload("res://game/ports/port_node.tscn")
 const STEP: float = 0.25
 ## Un aller et retour du plus long chemin.
 const WATCHED: int = 100
+## Une minute de crépuscule, et le pas le long d'un chemin, en unités du modèle.
+const DUSK: int = 240
+const STRIDE: float = 0.15
 ## Encombrement d'un passant, de la cheville au front, en tailles d'homme.
 const GIRTH: float = 0.12
 const ANKLE: float = 0.3
@@ -24,6 +27,7 @@ var _displays: Dictionary[int, PortDisplay] = {}
 func after_test() -> void:
 	_displays.clear()
 	DayLight.lamps = 0.0
+	DayLight.is_rest = false
 
 
 func test_nobody_walks_through_a_wall_or_a_crate() -> void:
@@ -42,6 +46,69 @@ func test_nobody_walks_through_a_wall_or_a_crate() -> void:
 		assert_array(blocked.keys()).override_failure_message(
 			"%s : %s" % [home.title, ", ".join(blocked.keys())]
 		).is_empty()
+
+
+## Le chemin de chacun vers sa porte, de place en place.
+func test_nobody_walks_home_through_a_wall() -> void:
+	for home: Home in _homes():
+		var model: Node3D = _home_added(home.scenes[0], home)
+		var solids: Array[TriangleMesh] = _solids_of(home)
+		var life: TownLife = TownLife.animate(model, home.faction, ModelScale.BUILDING)
+		life.set_process(false)
+		var blocked: Dictionary[String, bool] = {}
+		for person: RefCounted in _everyone_in(life):
+			var trip: HomeTrip = person.trip
+			if trip == null:
+				continue
+			var figure: MeshInstance3D = person.figure
+			figure.set_instance_shader_parameter(&"carry", 0.0)
+			for step: int in ceili(trip.length / STRIDE):
+				figure.position = trip._at(step * STRIDE)
+				if _is_blocked(figure, solids):
+					blocked[figure.name] = true
+		assert_array(blocked.keys()).override_failure_message(
+			"%s : %s" % [home.title, ", ".join(blocked.keys())]
+		).is_empty()
+
+
+func test_people_go_home_at_dusk_and_come_back_at_dawn() -> void:
+	for building: int in _buildings():
+		var faction: int = _builders_of(building)[0]
+		var life: TownLife = TownLife.animate(
+			_model_of(building, faction), faction, ModelScale.BUILDING
+		)
+		life.set_process(false)
+		var by_day: int = _people_in(life)
+		DayLight.is_rest = true
+		life._process(0.1)
+		assert_int(_people_in(life)).override_failure_message(
+			"%s : quelqu'un disparaît d'un coup" % Building.NAMES[building]
+		).is_equal(by_day)
+		DayLight.lamps = 1.0
+		for step: int in DUSK:
+			life._process(STEP)
+		for figure: Node in life.get_children():
+			if building != Building.TAVERN and figure is MeshInstance3D and (figure as Node3D).visible:
+				assert_bool(_stays_out(figure.name)).override_failure_message(
+					"%s : %s reste dehors" % [Building.NAMES[building], figure.name]
+				).is_true()
+		DayLight.is_rest = false
+		DayLight.lamps = 0.0
+		for step: int in DUSK:
+			life._process(STEP)
+		assert_int(_people_in(life)).is_equal(by_day)
+		for person: TownLife.Stander in life._standers:
+			assert_bool(person.trip == null or not person.trip.is_away()).is_true()
+
+
+## Celui qui arrive en pleine nuit ne voit personne rentrer.
+func test_a_town_first_seen_at_night_is_already_home() -> void:
+	DayLight.is_rest = true
+	var life: TownLife = TownLife.animate(
+		_model_of(Building.CLOTH_WORKSHOP, Faction.FRENCH), Faction.FRENCH, ModelScale.BUILDING
+	)
+	for person: RefCounted in _everyone_in(life):
+		assert_bool(person.trip == null or not person.figure.visible).is_true()
 
 
 ## Les poules vont au hasard : aucun point de leur terrain ne doit toucher un mur.
@@ -330,6 +397,19 @@ func _drop_under(figure: Node3D, solids: Array[TriangleMesh]) -> float:
 	var from: Vector3 = figure.position + Vector3.UP * 0.15
 	var hit: Dictionary = solids[0].intersect_ray(from, Vector3.DOWN)
 	return INF if hit.is_empty() else absf((hit["position"] as Vector3).y - figure.position.y)
+
+
+static func _everyone_in(life: TownLife) -> Array[RefCounted]:
+	var people: Array[RefCounted] = []
+	people.append_array(life._walkers)
+	people.append_array(life._rounders)
+	people.append_array(life._standers)
+	return people
+
+
+static func _stays_out(figure: String) -> bool:
+	return ["guard", "hen", "musketeer", "pikeman"].any(func(role: String) -> bool:
+		return figure.begins_with(role))
 
 
 func _people_in(life: TownLife) -> int:

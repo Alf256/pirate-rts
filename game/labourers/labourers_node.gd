@@ -29,6 +29,13 @@ const PHASE_GAP: float = 1.7
 const EASE: float = 5.0
 ## Écart en dessous duquel ils sont considérés à l'arrêt.
 const STILL: float = 0.02
+## Au crépuscule, ils rentrent à la file : leur allure, l'écart entre eux et la distance où
+## leur rang se défait, en unités de carte.
+const HOME_PACE: float = 1.3
+const HOME_GAP: float = 0.8
+const FILE_AFTER: float = 1.2
+## Radians de la foulée par unité de carte.
+const STRIDE: float = 10.3
 
 ## À régler avant de les ajouter.
 var has_lantern: bool = true
@@ -44,6 +51,10 @@ var _work: float = 0.0
 var _meshes: Array[Node] = []
 ## Place de chacun dans le groupe en marche.
 var _places: Array[Vector3] = []
+## Le chemin de chacun jusqu'à la maison, ou rien, et sa place au départ.
+var _trips: Array[HomeTrip] = []
+var _starts: Array[Vector3] = []
+var _is_homeward: bool = false
 
 @onready var _figures: Node3D = $Figures
 
@@ -77,6 +88,37 @@ func show_work(place: Vector3, direction: Vector2, goods: int = Goods.NONE) -> v
 	_set_all(&"task", _task)
 
 
+## Tout de suite en rang devant leur ouvrage, sans s'y rendre.
+func settle() -> void:
+	for index: int in _meshes.size():
+		(_meshes[index] as MeshInstance3D).position = _in_line(index)
+
+
+## Ils posent leurs outils et rentrent par ces points de la scène. `is_late` : personne ne les a
+## vus partir, ils sont déjà rentrés.
+func go_home(way: Array[Vector3], is_late: bool) -> void:
+	if _is_homeward or way.is_empty():
+		return
+	_is_homeward = true
+	if _trips.is_empty():
+		for index: int in _meshes.size():
+			_trips.append(HomeTrip.along(way, index * HOME_GAP))
+			_starts.append((_meshes[index] as MeshInstance3D).global_position - way[0])
+	if is_late:
+		for trip: HomeTrip in _trips:
+			trip.finish()
+
+
+## À l'aurore, ils reviennent par le même chemin.
+func come_back() -> void:
+	_is_homeward = false
+
+
+## Vrai s'ils ne sont pas tous à leur ouvrage.
+func is_away() -> bool:
+	return not _trips.is_empty()
+
+
 func is_working() -> bool:
 	return _is_working
 
@@ -87,6 +129,9 @@ func task() -> Task:
 
 
 func _process(delta: float) -> void:
+	if is_away():
+		_travel(delta)
+		return
 	var gap: Vector3 = _target - position
 	position += gap * minf(CATCH_UP * delta, 1.0)
 	var direction := Vector2(gap.x, gap.z)
@@ -103,15 +148,50 @@ func _process(delta: float) -> void:
 	_set_all(&"walk", _walk)
 	_set_all(&"work", _work)
 	for index: int in _meshes.size():
-		var line := Vector3(0.0, 0.0, (index - (_meshes.size() - 1) * 0.5) * WORK_GAP)
-		(_meshes[index] as MeshInstance3D).position = _places[index].lerp(line, _work)
+		(_meshes[index] as MeshInstance3D).position = _places[index].lerp(_in_line(index), _work)
 		(_meshes[index] as MeshInstance3D).set_instance_shader_parameter(
 			&"phase", _time * STEPS_PER_SECOND * PI + index * PHASE_GAP
 		)
 
 
+func _travel(delta: float) -> void:
+	_walk = 0.0
+	_work = 0.0
+	var is_back: bool = not _is_homeward
+	for index: int in _meshes.size():
+		var trip: HomeTrip = _trips[index]
+		var figure: MeshInstance3D = _meshes[index]
+		trip.advance(delta * HOME_PACE, _is_homeward)
+		is_back = is_back and not trip.is_away()
+		figure.visible = not trip.is_inside()
+		figure.global_position = trip.place() + _starts[index] * (
+			1.0 - smoothstep(0.0, FILE_AFTER, trip.travelled())
+		)
+		if trip.is_away():
+			var way: Vector3 = trip.heading(_is_homeward)
+			figure.global_rotation.y = lerp_angle(
+				figure.global_rotation.y, atan2(-way.z, way.x),
+				minf(HomeTrip.TURN_SPEED * delta, 1.0)
+			)
+		figure.set_instance_shader_parameter(&"walk", float(trip.is_away()))
+		figure.set_instance_shader_parameter(&"work", 0.0)
+		figure.set_instance_shader_parameter(&"phase", trip.travelled() * STRIDE)
+	if not is_back:
+		return
+	_trips.clear()
+	_starts.clear()
+	_work = 1.0
+	for figure: MeshInstance3D in _meshes:
+		figure.rotation.y = 0.0
+
+
 func _turn(yaw: float, delta: float) -> void:
 	_figures.rotation.y = lerp_angle(_figures.rotation.y, yaw, minf(TURN_SPEED * delta, 1.0))
+
+
+## Côte à côte, au travail.
+func _in_line(index: int) -> Vector3:
+	return Vector3(0.0, 0.0, (index - (_meshes.size() - 1) * 0.5) * WORK_GAP)
 
 
 ## `value` : un entier doit rester un entier, le shader ne le convertit pas.

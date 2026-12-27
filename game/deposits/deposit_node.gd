@@ -67,6 +67,9 @@ var _house: FarmhouseNode
 var _harvest: CropHarvest
 var _plants: MeshInstance3D
 var _is_reaping: bool = false
+## Le chemin du retour, refait quand la maison ou la clôture change.
+var _path: FarmPath
+var _path_level: int = 0
 
 @onready var _body: Node3D = $Body
 @onready var _ring: RangeRing = $Ring
@@ -103,6 +106,7 @@ func show_state(state: int) -> void:
 		if _house != null:
 			_house.queue_free()
 			_house = null
+			_path = null
 	for model: Node in _body.get_children():
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
@@ -117,9 +121,10 @@ func show_state(state: int) -> void:
 
 
 ## Ses ouvriers, du camp de son propriétaire, et s'ils travaillent en ce moment. Ils
-## s'arrêtent quand la charrette est pleine.
-func show_workers(faction: int, is_working: bool) -> void:
-	if faction != _workers_faction:
+## s'arrêtent quand la charrette est pleine. `is_rest` : c'est la nuit, ils rentrent chez eux.
+func show_workers(faction: int, is_working: bool, is_rest: bool = false) -> void:
+	var is_new: bool = faction != _workers_faction
+	if is_new:
 		_dismiss_workers()
 		_workers = WORKERS_SCENE.instantiate()
 		_workers.has_lantern = false
@@ -128,9 +133,16 @@ func show_workers(faction: int, is_working: bool) -> void:
 		_workers.set_faction(faction)
 		_workers_faction = faction
 		_workers.position = _work_place()
-	_send_to_work()
-	_workers.set_process(is_working)
-	_show_reaping(is_working and _harvest != null)
+	if is_new or not (is_rest or _workers.is_away()):
+		_send_to_work()
+	if is_new and is_rest:
+		_workers.settle()
+	if is_rest:
+		_workers.go_home(_way_home(), is_new)
+	else:
+		_workers.come_back()
+	_workers.set_process(is_working or _workers.is_away())
+	_show_reaping(is_working and _harvest != null and not is_rest and not _workers.is_away())
 
 
 ## Un quart de tour ou plus : l'ouverture d'une exploitation sans paroi regarde son port.
@@ -153,6 +165,9 @@ func show_house(faction: int, level: int, yard: FarmYard) -> void:
 		_house.stand_in(yard)
 		_enclose(yard)
 	_house.show_house(faction, level, _goods)
+	if _path == null or _path_level != level:
+		_path = _find_path(faction, level, yard)
+		_path_level = level
 
 
 ## Une seule clôture : la maison et l'ouvrage font une même ferme.
@@ -166,10 +181,41 @@ func _enclose(yard: FarmYard) -> void:
 			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), _on_ground(yard.place)
 		)
 		return
+	_body.add_child(FactionModels.create(FENCES[_fence_side(yard)]))
+
+
+func _fence_side(yard: FarmYard) -> int:
 	var side: float = angle_difference(
 		-_body.rotation.y, Vector2.DOWN.angle_to(yard.outward)
 	)
-	_body.add_child(FactionModels.create(FENCES[posmod(roundi(side / (PI / 2.0)), 4)]))
+	return posmod(roundi(side / (PI / 2.0)), 4)
+
+
+## Un modèle posé là, sans son échelle : les plans au sol sont en unités de carte.
+func _find_path(faction: int, level: int, yard: FarmYard) -> FarmPath:
+	var body := Transform3D(Basis(Vector3.UP, _body.rotation.y), position)
+	var home := Transform3D(Basis(Vector3.UP, _house.rotation.y), _house.position + position)
+	var pieces: Dictionary[PackedScene, Transform3D] = {
+		OPENED_MODELS[_goods]: body,
+		FarmhouseModels.house_scene(faction, level): home,
+		FarmhouseModels.trade_scene(_goods, level): home,
+	}
+	if _goods in Deposit.IN_THE_ROCK:
+		pieces[ROCK_FENCE] = Transform3D(
+			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), home.origin
+		)
+	else:
+		pieces[FENCES[_fence_side(yard)]] = body
+	var spots: Array[Vector2] = [MapSpace.to_map(position), yard.place]
+	return FarmPath.across(pieces, spots)
+
+
+func _way_home() -> Array[Vector3]:
+	var way: Array[Vector3] = []
+	if _path != null:
+		for point: Vector2 in _path.from(MapSpace.to_map(_workers.position)):
+			way.append(_on_ground(point))
+	return way
 
 
 func house() -> FarmhouseNode:

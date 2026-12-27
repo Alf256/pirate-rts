@@ -35,6 +35,8 @@ const HALO: float = 0.9
 
 ## Part d'éclairage des lanternes, lue par chaque `NightLamp`.
 static var lamps: float = 0.0
+## Vrai du crépuscule à l'aurore : ouvriers et habitants rentrent chez eux.
+static var is_rest: bool = false
 
 var _sun: DirectionalLight3D
 var _environment: Environment
@@ -72,6 +74,7 @@ func _process(delta: float) -> void:
 	if _balance == null:
 		return
 	_time += delta
+	is_rest = not DayCycle.is_work_time(_balance, _time)
 	show_night(DayCycle.night_share(_balance, _time), DayCycle.is_morning(_balance, _time))
 
 
@@ -125,4 +128,5 @@ func _has_halo() -> bool:
 ## L'écran de lancement et la partie suivante commencent en plein jour.
 func _exit_tree() -> void:
 	lamps = 0.0
+	is_rest = false
 	RenderingServer.global_shader_parameter_set(NIGHT, 0.0)
