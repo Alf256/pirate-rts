@@ -23,7 +23,7 @@
 [ext_resource type="Script" path="res://game/ports/port_site_display.gd" id="13"]
 [ext_resource type="Script" path="res://game/deposits/deposit_display.gd" id="deposit_display"]
 [ext_resource type="Script" path="res://game/wildlife/wildlife.gd" id="wildlife"]
-[ext_resource type="PackedScene" path="res://game/orders/loading_menu.tscn" id="loading_menu"]
+[ext_resource type="PackedScene" path="res://game/exchange/exchange_panel.tscn" id="exchange"]
 [ext_resource type="PackedScene" path="res://game/control_bar/control_bar.tscn" id="control_bar"]
 [ext_resource type="Script" path="res://game/worksites/worksite_display.gd" id="worksite_display"]
 [ext_resource type="Script" path="res://game/woodcutters/woodcutter_display.gd" id="woodcutter_display"]
@@ -163,7 +163,7 @@ script = ExtResource("wind")
 
 [node name="ControlBar" parent="Interface" instance=ExtResource("control_bar")]
 
-[node name="LoadingMenu" parent="Interface" instance=ExtResource("loading_menu")]
+[node name="ExchangePanel" parent="Interface" instance=ExtResource("exchange")]
 
 [node name="VoyagePanel" parent="Interface" instance=ExtResource("10")]
 
