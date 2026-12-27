@@ -1,20 +1,18 @@
-# Faction indigène : proposition de règles
+# Faction indigène : règles
 
-Brouillon à valider. Rien n'est codé, aucune issue n'est ouverte, et `docs/SPEC.md` ne change pas avant accord. **Demandé** : vient du cahier des charges de Nurtal. **Proposé** : ajouté pour que la règle tienne dans le jeu actuel ; tout chiffre proposé est à régler en partie d'essai.
+Règles validées par Nurtal le 27 décembre 2026. `docs/SPEC.md` les reçoit issue par issue, avec le code. **Demandé** : vient du cahier des charges. **Proposé** : ajouté ensuite, et validé. Les chiffres sont des valeurs de départ, à régler en partie d'essai ; les points de victoire seront réglés en dernier.
 
 ## L'idée
 
-Un peuple qui gagne en vivant bien, pas en exportant. Il ne va pas en Europe et n'a pas de canon. Plus il exploite son île, moins il est heureux. Il vit de peu, chaparde chez ses voisins et compte sur sa discrétion.
+Un peuple qui gagne en vivant bien, pas en exportant. Il ne va pas en Europe et n'a pas de canon. Plus il exploite son île, moins il est heureux. Il vit de peu et chaparde chez ses voisins.
 
-## À trancher
+## Décisions
 
-Chaque question a une réponse conseillée ; les règles plus bas la suivent.
-
-1. **Comment la production freine-t-elle le bonheur ?** Le cahier des charges se lit de trois façons, comparées dans « Bonheur ». Conseil : chaque exploitation au travail ajoute 10 secondes à l'attente.
-2. **À quoi sert le bonheur ?** Conseil : il remplace l'or. Il paie les unités et les niveaux 4 et 5, et des fêtes le changent en points de victoire.
-3. **Comment marquent-ils des points ?** Conseil : par les fêtes, et par chaque cargaison volée ramenée au village.
-4. **Comment un port se défend-il des ouistitis ?** Conseil : ses soldats et ses canons les font fuir, et le propriétaire est prévenu au premier vol.
-5. **Comment survivent-ils à une attaque sans canon ?** Conseil : des guetteurs qui voient loin et une embuscade en forêt, plutôt qu'un fort.
+1. Chaque exploitation au travail ajoute 10 secondes à l'attente du prochain point de bonheur.
+2. Le bonheur remplace l'or : il paie les unités, les niveaux 4 et 5, et des fêtes.
+3. Les points de victoire viennent des fêtes et des cargaisons volées ramenées au village.
+4. Les soldats et les canons d'un port font fuir les ouistitis, et son propriétaire est prévenu du vol.
+5. **Écarté** : ni guetteurs qui voient plus loin, ni cachette en forêt. Le brouillard de guerre ne change pas.
 
 ## Bonheur
 
@@ -29,7 +27,7 @@ Bonheur gagné par minute, en moyenne sur un jour et une nuit (11 minutes), sans
 | Lecture de la règle | Aucune exploitation | 3 exploitations | 6 exploitations |
 | --- | --- | --- | --- |
 | A. Chaque cargaison livrée retarde une fois le prochain point de 10 s | 2,0 | 1,9 | 1,7 |
-| **B. Chaque exploitation au travail ajoute 10 s à l'attente (conseillé)** | 2,0 | 1,5 | 1,3 |
+| **B. Chaque exploitation au travail ajoute 10 s à l'attente (retenu)** | 2,0 | 1,5 | 1,3 |
 | C. Rien ne monte tant qu'une exploitation travaille | 2,0 | 0,9 | 0,9 |
 
 A se sent à peine : une exploitation ne livre qu'une cargaison toutes les 4 minutes. C punit la première exploitation et rend les suivantes gratuites. B fait payer chacune.
@@ -44,8 +42,8 @@ A se sent à peine : une exploitation ne livre qu'une cargaison toutes les 4 min
 | Niveaux 4 et 5 d'un bâtiment, à la place du rhum et de la toile | 10 puis 20 bonheur |
 | Fête : 50 points de victoire | 10 bonheur, 1 nourriture |
 
-- Une fête dure 30 secondes au village, se voit et s'entend de près : elle trahit un village caché.
-- Repère : sans rien dépenser d'autre, avec 3 exploitations, une fête toutes les 7 minutes environ. Deux mille points seraient alors très longs à atteindre : le vol doit rapporter une bonne part, ou la fête coûter moins cher. C'est le premier chiffre à régler.
+- Une fête dure 30 secondes au village, se voit et s'entend de près.
+- Repère : sans rien dépenser d'autre, avec 3 exploitations, une fête toutes les 7 minutes environ. Deux mille points seraient alors très longs à atteindre : le vol doit rapporter une bonne part, ou la fête coûter moins cher. À régler plus tard, une fois le camp jouable.
 
 ## Bâtiments
 
@@ -94,11 +92,6 @@ A se sent à peine : une exploitation ne livre qu'une cargaison toutes les 4 min
 
 - **Proposé** : dresseurs et guerriers comptent dans la limite de 3 unités par joueur.
 
-## Se défendre sans canon
-
-- **Proposé** : un guetteur dans un palmier donne au village une vue plus longue que celle d'un port.
-- **Proposé** : leurs unités à l'arrêt dans la forêt ne se voient qu'à 15 unités. C'est la règle la plus risquée : elle touche au brouillard de guerre de tous les camps. Elle peut attendre une deuxième version.
-
 ## Ce qui manque encore
 
 - Les trois spécialités et leurs compétences, comme pour chaque camp : à écrire une fois ces règles essayées.
@@ -112,4 +105,4 @@ A se sent à peine : une exploitation ne livre qu'une cargaison toutes les 4 min
 3. Les fêtes et leurs points : on peut gagner.
 4. Le dresseur et ses ouistitis.
 5. Le guerrier perroquet.
-6. Spécialités, quêtes, niveaux et guetteurs.
+6. Niveaux des bâtiments, puis spécialités et quêtes.
