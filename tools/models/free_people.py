@@ -27,6 +27,7 @@ from scipy.spatial import cKDTree
 from free_models import OUT, baked, encoded, joined, lit, select, shows_its_color, step, thin, unwrapped
 
 HEIGHT = 2.9
+LARGEST_PICTURE = 1024
 LIMB = {'body': 0, 'leftLeg': 1, 'rightLeg': 2, 'leftArm': 3, 'rightArm': 4, 'gun': 6, 'blade': 7, 'grenade': 8, 'head': 9, 'coat': 10, 'pike': 11}
 
 
@@ -204,8 +205,12 @@ def kept(part, mask):
 
 def loaded(path, keep=lambda name: True):
     """Les maillages d'un modèle, dans sa pose, et son squelette s'il en a un."""
-    before = set(bpy.data.objects)
+    before, seen = set(bpy.data.objects), set(bpy.data.images)
     bpy.ops.import_scene.gltf(filepath=str(path))
+    for image in set(bpy.data.images) - seen:
+        # Un personnage tient dans 512 points : repeindre des images de 4096 prendrait des minutes.
+        if image.colorspace_settings.name == 'sRGB' and max(image.size) > LARGEST_PICTURE:
+            image.scale(LARGEST_PICTURE, LARGEST_PICTURE)
     imported = [o for o in bpy.data.objects if o not in before]
     bpy.context.view_layer.update()
     armature = next((o for o in imported if o.type == 'ARMATURE'), None)
@@ -301,9 +306,11 @@ def repainted(part, change, only=None):
 def repainted_material(material, change):
     for node in material.node_tree.nodes:
         if node.type == 'TEX_IMAGE' and node.image and node.image.colorspace_settings.name == 'sRGB':
-            pixels = np.array(node.image.pixels[:], dtype='float32').reshape(-1, 4)
+            pixels = np.empty(len(node.image.pixels), dtype='float32')
+            node.image.pixels.foreach_get(pixels)
+            pixels = pixels.reshape(-1, 4)
             pixels[:, :3] = np.clip(change(pixels[:, :3]), 0, 1)
-            node.image.pixels[:] = pixels.ravel()
+            node.image.pixels.foreach_set(pixels.astype('float32').ravel())
             node.image.update()
         elif node.type == 'BSDF_PRINCIPLED' and not node.inputs['Base Color'].is_linked:
             color = np.maximum(np.array([node.inputs['Base Color'].default_value[:3]]), 1e-5) ** (1 / 2.2)
@@ -534,11 +541,9 @@ ATLAS = Path('assets/models/atlas.jpg')
 # Modèles repris ; auteurs et licences dans le README.
 REDCOAT = '98747e8ba0e547eaba65136919734bf2'
 OFFICER = '434122d1a2ea47eaae83bd1efb01391f'
-TUNIC = 'b3cf100c7fed4468a193e0133002cc03'
 BEARDED = '60947a1819a1407685cb4332e894e585'
 BREASTPLATE = 'bac83c715d48430c812f154100908095'
 MORION = 'd16ade982443485b8e39235e12316770'
-CAP = '5d03ea3604724a1f94d2bc77664db33d'
 DRESS = '24db154842a84717bfecea3ace0f7cfa'
 BUCCANEER = 'b622dfc0f0614080b5ea6a6ba0981db6'
 LONG_COAT = '6572722ee4e545f0b3e35d19938c9e1f'
@@ -701,7 +706,11 @@ class Dresser:
         away = step(0.115, 0.085, np.abs(points[:, 1])) * ~np.isin(limb, (LIMB['leftArm'], LIMB['rightArm'])) * step(0.80, 0.77, points[:, 2])
         points[:, 0] *= 1 - 0.28 * away
         points[:, 1] *= 1 - 0.10 * away
+        # Dans le dos, elle passe derrière le gilet, épaules comprises.
+        points[:, 0] += 0.040 * step(0.122, 0.098, np.abs(points[:, 1])) * step(0.0, -0.03, points[:, 0]) * step(0.86, 0.82, points[:, 2])
         put(part, points)
+        # Son pan sortirait de la culotte.
+        kept(part, (points[:, 2] > 0.555) | (np.abs(points[:, 1]) > 0.105))
 
     def under_skirt(self):
         """Sous une jupe on ne voit que le bas des jambes, et les pas sont plus courts."""
@@ -710,6 +719,30 @@ class Dresser:
             is_leg = np.isin(np.floor(member + 0.001), (LIMB['leftLeg'], LIMB['rightLeg']))
             remember(part, member, np.where(is_leg, follow * 0.55, follow))
             kept(part, ~is_leg | (points_of(part)[:, 2] < 0.27))
+
+    def cowl(self, color):
+        """Capuchon rabattu autour du cou."""
+        part = turned_shape('cowl', color, [(0.125, 0.742), (0.118, 0.775), (0.096, 0.808), (0.080, 0.832), (0.066, 0.826), (0.058, 0.795)], 12)
+        points = points_of(part)
+        points[:, 0] = points[:, 0] * 0.85 - 0.022 - 0.02 * step(0.0, -0.08, points[:, 0])
+        put(part, points)
+        remember(part, 0, 0.0)
+        self.parts.append(part)
+
+    def finer_face(self, hair):
+        """Visage plus étroit du bas, et cheveux ramenés sur la nuque sous la coiffe."""
+        for part in self.parts:
+            is_head = np.floor(recalled(part, 'member') + 0.001) == LIMB['head']
+            points = points_of(part)
+            low = step(0.915, 0.845, points[:, 2]) * step(0.800, 0.830, points[:, 2]) * is_head
+            points[:, 1] *= 1 - 0.17 * low
+            points[:, 0] -= 0.006 * low * step(0.03, 0.06, points[:, 0])
+            put(part, points)
+        self.kerchief(hair)
+        bun = turned_shape('bun', hair, [(0.002, -0.026), (0.020, -0.016), (0.026, 0.0), (0.020, 0.016), (0.002, 0.026)], 9)
+        put(bun, points_of(bun) + np.array([-0.082, 0, 0.900]))
+        remember(bun, LIMB['head'], 1.0)
+        self.parts.append(bun)
 
     def beard(self, skin=None):
         """Tête barbue, à la place de celle du soldat."""
@@ -734,12 +767,6 @@ class Dresser:
             is_over = (np.floor(recalled(part, 'member') + 0.001) == LIMB['head']) & (points[:, 2] > line)
             points[is_over] = [0, 0, line] + (points[is_over] - [0, 0, line]) * [0.92, 0.92, 0.7]
             put(part, points)
-
-    def cap(self, color, size=1.0, high=0.918):
-        self.under_hat()
-        part = self.model(CAP, 300)
-        repainted(part, dyed(color, 1.2))
-        self.on_head(part, 0.080 * size, (-0.006, 0, high))
 
     def tricorne(self, size=0.215, high=0.95, **colors):
         self.under_hat()
@@ -772,14 +799,6 @@ class Dresser:
         put(part, self.lowered(points_of(part) * [0.4 * 1.2 * size, 0.4 * 1.04 * size, 0.4] + [-0.014, 0, 0.485]))
         remember(part, 0, 1.0)
         self.parts.append(part)
-
-    def tunic(self, color):
-        part = self.model(TUNIC, 1500)
-        def is_belt(pixels):
-            return ~((pixels[:, 0] > pixels[:, 2] * 1.25) & (pixels.max(1) < 0.5))
-        repainted(part, dyed(color, 0.5, is_belt))
-        put(part, self.lowered(points_of(part) * [0.457 * 1.18, 0.457 * 1.02, 0.457 * 0.9] + [-0.02, 0, 0.457]))
-        self.skirted(part, 0.53)
 
     def skirted(self, part, below=WAIST, is_leg=None):
         """Les pans suivent la jambe qui les pousse, au lieu de se coller à elle."""
@@ -870,7 +889,9 @@ class Dresser:
                 plain_cloth = material.copy()
                 own_images(plain_cloth)
                 repainted_material(material, dyed(*colors[kind]))
-            self.lighten(part, faces or len(part.data.polygons) / self.detail)
+            # Trop allégée, la culotte finit en pointe au-dessus du genou.
+            least = 0.8 if kind == 'breeches' else 0
+            self.lighten(part, faces * max(1, least / self.detail) if faces else len(part.data.polygons) / self.detail)
             if kind == 'shirt' and 'coat' not in without:
                 # Sous l'habit, la chemise ne montre que son devant, son col et ses manchettes.
                 x, y, z = points_of(part).T
@@ -917,8 +938,60 @@ class Dresser:
             remember(part, LIMB['head'], 1.0)
             self.parts.append(part)
 
-    def sash(self, color, high=0.530, wide=0.024):
+    def bonnet(self, color, profile, slouch=0.0, frills=0.0):
+        """Coiffe d'une pièce, plus basse sur la nuque. `slouch` : son fond retombe vers l'arrière ;
+        `frills` : son bord est froncé."""
+        self.under_hat(0.915)
+        part = turned_shape('bonnet', color, profile, 18, 1.12)
+        points = points_of(part)
+        angle = np.arctan2(points[:, 1], points[:, 0])
+        edge = step(0.0, -0.012, points[:, 2])
+        points[:, :2] *= (1 + frills * edge * np.sin(angle * 9))[:, None]
+        points[:, 2] -= 0.034 * step(0.03, -0.06, points[:, 0]) * step(0.020, -0.015, points[:, 2])
+        if frills:
+            # Dégage le visage.
+            points[:, 2] += 0.022 * step(0.02, 0.05, points[:, 0]) * step(0.030, -0.010, points[:, 2])
+        fall = step(0.010, 0.060, points[:, 2])
+        points[:, 0] -= slouch * fall
+        points[:, 1] += slouch * 0.35 * fall
+        points[:, 2] -= slouch * 0.55 * fall * step(0.0, -0.06, points[:, 0])
+        put(part, points + np.array([-0.004, 0, 0.937]))
+        remember(part, LIMB['head'], 1.0)
+        self.parts.append(part)
+
+    def apron(self, color, high=0.70, low=0.33):
+        """Tablier tendu sur le devant, de la poitrine aux genoux. Son bas suit un peu chaque jambe."""
+        skin, across, points = self.skin(), 9, []
+        hips = 0.53
+        heights = [high, (high + hips) / 2, hips, (hips + low) / 2, low]
+        for row, height in enumerate(heights):
+            spread = (0.55, 0.85, 1.05, 0.92, 0.85)[row]
+            for i in range(across):
+                angle = (i / (across - 1) * 2 - 1) * spread
+                way = Vector((math.cos(angle), math.sin(angle), 0))
+                place = skin.ray_cast(Vector((0, 0, max(height, hips))) + way * 0.5, -way)[0]
+                reach = Vector((place.x, place.y, 0)).length if place else 0.10
+                # Tendu d'un bord à l'autre : les revers du gilet ne le percent pas.
+                reach = max(reach, 0.098 * math.cos(angle) ** 0.5)
+                points.append(way * (reach + 0.018 + 0.16 * max(hips - height, 0)) + Vector((0, 0, height)))
+        faces = [
+            (r * across + i, (r + 1) * across + i, (r + 1) * across + i + 1, r * across + i + 1)
+            for r in range(len(heights) - 1) for i in range(across - 1)
+        ]
+        part = plain('apron', color, points, faces)
+        middle = part.data.polygons[0]
+        if middle.normal.x < 0:
+            part.data.flip_normals()
+        points = points_of(part)
+        share = 0.62 * step(0.50, 0.30, points[:, 2]) * step(0.0, 0.05, np.abs(points[:, 1]))
+        leg = np.where(points[:, 1] > 0, LIMB['leftLeg'], LIMB['rightLeg'])
+        is_low = points[:, 2] < 0.50
+        remember(part, np.where(is_low, leg, 0), np.where(is_low, share, 1.0))
+        self.parts.append(part)
+
+    def sash(self, color, high=None, wide=0.024):
         """Ceinture d'étoffe nouée sur la hanche."""
+        high = high or (0.530 if self.is_soldier else 0.565)
         skin, around, points = self.skin(), 26, []
         for edge in (-wide, -wide * 0.3, wide * 0.4, wide):
             for i in range(around):
@@ -1377,5 +1450,8 @@ def build(name, figures, folder, kits, side, material_name, **options):
         if tool:
             dresser.kit(kits, tool)
         finished_figures.append((*dresser.done(f'{name}_{index}', side), places))
+        # Sinon les images de tous les modèles libres s'accumulent : 3 Go pour huit personnages.
+        del dresser
+        bpy.data.orphans_purge(do_recursive=True)
     with tempfile.TemporaryDirectory() as made:
         exported(finished_figures, name, side, Path(made), material_name)

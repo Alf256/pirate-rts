@@ -4,6 +4,9 @@ extends GdUnitTestSuite
 const RESIDENTS: Array[String] = [
 	"docker", "woman", "merchant", "gardener", "carpenter", "guard", "fisher", "hen",
 ]
+const WORKERS: Array[String] = [
+	"sawyer", "pounder", "weaver", "stirrer", "stacker", "clerk", "cooper", "sweeper",
+]
 ## Plus grand numéro de membre, d'outil ou de charge que chaque shader connaît.
 const LAST_LIMB: Dictionary[String, int] = {"soldiers": 11, "people": 18, "sailors": 13}
 
@@ -50,11 +53,19 @@ func test_residents_keep_the_names_that_town_life_looks_for() -> void:
 			assert_object(model.find_child(role, true, false)).override_failure_message(role).is_not_null()
 
 
+func test_workers_keep_the_names_that_town_life_looks_for() -> void:
+	for faction: int in FactionModels.WORKERS:
+		var model: Node = auto_free(FactionModels.WORKERS[faction].instantiate())
+		for role: String in WORKERS:
+			assert_object(model.find_child(role, true, false)).override_failure_message(role).is_not_null()
+
+
 func _scenes() -> Array[PackedScene]:
 	var scenes: Array[PackedScene] = []
 	for group: Dictionary in [
 		FactionModels.LABOURERS, FactionModels.SAILORS, FactionModels.SOLDIERS,
-		FactionModels.SPECIALISTS, FactionModels.RESIDENTS, FactionModels.CAPTAINS,
+		FactionModels.SPECIALISTS, FactionModels.RESIDENTS, FactionModels.WORKERS,
+		FactionModels.CAPTAINS,
 	]:
 		for scene: PackedScene in group.values():
 			scenes.append(scene)
