@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://game/minimap/minimap.tscn" id="minimap"]
 [ext_resource type="PackedScene" path="res://game/wind/wind_rose.tscn" id="wind_rose"]
 [ext_resource type="PackedScene" path="res://game/day/night_sign.tscn" id="night_sign"]
+[ext_resource type="Script" path="res://game/ships/ammo_choice.gd" id="ammo_choice"]
 
 [node name="ControlBar" type="Control"]
 layout_mode = 3
@@ -82,6 +83,12 @@ layout_mode = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
+
+[node name="AmmoChoice" type="HBoxContainer" parent="Bottom/Panel/Zones/Ships/Line"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("ammo_choice")
 
 [node name="AttackGauges" parent="Bottom/Panel/Zones/Ships/Line" instance=ExtResource("attack_gauges")]
 unique_name_in_owner = true

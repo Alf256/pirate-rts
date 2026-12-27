@@ -19,7 +19,7 @@ var _view: PlayerView
 var _balance := Balance.new()
 var _selected: Array[int] = []
 var _pointer: Vector2
-## Un cercle par navire, ou deux arcs pour un baleinier.
+## Un cercle par navire.
 var _ranges: Dictionary[int, MeshInstance3D] = {}
 
 @onready var _sign: Node3D = $Sign
@@ -54,21 +54,27 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if _view == null:
 		return
-	var ships: Array[Ship] = _gunships()
+	var ships: Array[Ship] = _fighters()
 	_show_chance(ships)
-	_show_ranges(ships)
+	_show_ranges(ships.filter(_is_armed))
 
 
-func _gunships() -> Array[Ship]:
+## Ceux qui peuvent tirer ou aborder.
+func _fighters() -> Array[Ship]:
+	var faction: int = _view.players[_view.player_id].faction
 	var ships: Array[Ship] = []
 	for ship_id: int in _selected:
 		var ship: Ship = _view.ships.get(ship_id)
 		if (
 			ship != null and ship.owner_id == _view.player_id and not ship.is_out_of_combat()
-			and _balance.gun_reach_of(ship) > 0.0
+			and (_is_armed(ship) or BoardingSystem.can_board(_balance, ship, faction))
 		):
 			ships.append(ship)
 	return ships
+
+
+func _is_armed(ship: Ship) -> bool:
+	return ship.is_armed()
 
 
 ## Pour un groupe, celle du navire qui a le plus de chances.
@@ -97,11 +103,13 @@ func _show_chance(ships: Array[Ship]) -> void:
 			best = ship
 			chance = own
 	if chance <= 0.0:
-		_label.text = "Hors de portée" + _boarding_line(ships, target)
+		_label.text = (
+			("Hors de portée" if ships.any(_is_armed) else "") + _boarding_line(ships, target)
+		).strip_edges()
 		_label.modulate = FAR_COLOR
 		return
 	_label.text = "%d %% de toucher" % roundi(chance * 100.0) + _boarding_line(ships, target)
-	var is_good: bool = _balance.guns_of(best).keys().any(func(gun: int) -> bool:
+	var is_good: bool = best.guns.keys().any(func(gun: int) -> bool:
 		return _balance.is_good_gun_distance(best, gun, best.position.distance_to(place))
 	)
 	_label.modulate = GOOD_COLOR if is_good else BAD_COLOR
@@ -178,15 +186,10 @@ func _show_ranges(ships: Array[Ship]) -> void:
 
 func _create_range(ship: Ship) -> MeshInstance3D:
 	var radius: float = 0.0
-	for gun: int in _balance.guns_of(ship):
+	for gun: int in ship.guns:
 		radius = maxf(
-			radius, _balance.gun_stats[gun].good_max * _balance.factor_of(ship, &"gun_reach")
+			radius, _balance.stats_of_gun(gun).good_max * _balance.factor_of(ship, &"gun_reach")
 		)
-	var arc: float = _balance.broadside_arc_of(ship)
-	if arc < PI:
-		var arcs := ShotArcs.new()
-		arcs.show_arcs(radius, arc, RANGE_COLOR, 0.25)
-		return arcs
 	var ring := RangeRing.new()
 	ring.show_range(radius, RANGE_COLOR, 0.25)
 	return ring

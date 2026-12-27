@@ -18,6 +18,18 @@ var ship_class: int = ShipClass.NONE
 var modules: Array[int] = []
 ## Valeurs de `ShipUpgrade`, dans l'ordre des choix. Gardées même capturé, visibles par tous.
 var upgrades: Array[int] = []
+## Canons à bord, par sorte (`GunType`). Gardés même capturé, visibles par tous.
+var guns: Dictionary[int, int] = {}
+## Soute à armement : boulets par sorte (`Ammo`), poudre en tirs, et boulets que le joueur a
+## choisi de tirer. Connus du propriétaire seul.
+var shots: Dictionary[int, int] = {}
+var powder: int = 0
+var ammo: int = Ammo.ROUND_SHOT
+## Le propriétaire sait déjà qu'il n'a plus de quoi tirer. Reste chez l'hôte.
+var is_dry_told: bool = false
+## Trouble de l'équipage touché par des pierriers, de 0 à 1 : il vise et aborde d'autant moins
+## bien. Connu du propriétaire seul.
+var shaken: float = 0.0
 ## Ressources à bord, une par cargaison. Visibles par tous.
 var hold: Array[int] = []
 ## La première cargaison. L'écrire remplace tout ce qui est à bord.
@@ -156,6 +168,48 @@ func is_out_of_combat() -> bool:
 	return is_protected or is_raft or launching != null
 
 
+func gun_count() -> int:
+	var count: int = 0
+	for gun: int in guns:
+		count += guns[gun]
+	return count
+
+
+func shot_count() -> int:
+	var count: int = 0
+	for kind: int in shots:
+		count += shots[kind]
+	return count
+
+
+## Un nombre négatif en retire.
+func add_shots(kind: int, count: int) -> void:
+	shots[kind] = shots.get(kind, 0) + count
+	assert(shots[kind] >= 0)
+	if shots[kind] == 0:
+		shots.erase(kind)
+
+
+## Boulets du prochain tir : ceux que le joueur a choisis, sinon les autres, ou `Ammo.NONE`.
+func loaded_ammo() -> int:
+	if shots.has(ammo):
+		return ammo
+	return Ammo.NONE if shots.is_empty() else shots.keys()[0]
+
+
+## Des canons, des boulets et de la poudre.
+func is_armed() -> bool:
+	return not guns.is_empty() and not shots.is_empty() and powder > 0
+
+
+## Un nombre négatif en retire.
+func add_guns(gun: int, count: int) -> void:
+	guns[gun] = guns.get(gun, 0) + count
+	assert(guns[gun] >= 0)
+	if guns[gun] == 0:
+		guns.erase(gun)
+
+
 func is_ability_active() -> bool:
 	return ability_left > 0.0
 
@@ -252,6 +306,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"ship_class": ship_class,
 		"modules": PackedInt64Array(modules),
 		"upgrades": PackedInt64Array(upgrades),
+		"guns": guns.duplicate(),
 		"hold": PackedInt64Array(hold),
 		"ability_left": ability_left if for_owner else signf(ability_left),
 		"level": level,
@@ -282,6 +337,10 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["is_repair_ordered"] = is_repair_ordered
 		data["repair_credit"] = repair_credit
 		data["crew_rest"] = crew_rest
+		data["shaken"] = shaken
+		data["shots"] = shots.duplicate()
+		data["powder"] = powder
+		data["ammo"] = ammo
 		data["boarding_wait"] = boarding_wait
 		data["boats_adrift"] = PackedFloat32Array(boats_adrift)
 		data["broken_boats"] = broken_boats
@@ -319,6 +378,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.ship_class = data["ship_class"]
 	ship.modules.assign(Array(data["modules"] as PackedInt64Array))
 	ship.upgrades.assign(Array(data["upgrades"] as PackedInt64Array))
+	ship.guns.assign(data["guns"] as Dictionary)
 	ship.hold.assign(Array(data["hold"] as PackedInt64Array))
 	ship.ability_left = data["ability_left"]
 	ship.ability_reload = data.get("ability_reload", 0.0)
@@ -333,6 +393,10 @@ static func from_dict(data: Dictionary) -> Ship:
 		ship.flensing = Flensing.from_dict(data["flensing"] as Dictionary)
 	ship.is_repair_ordered = data.get("is_repair_ordered", false)
 	ship.repair_credit = data.get("repair_credit", 0.0)
+	ship.shaken = data.get("shaken", 0.0)
+	ship.shots.assign(data.get("shots", {}) as Dictionary)
+	ship.powder = data.get("powder", 0)
+	ship.ammo = data.get("ammo", Ammo.ROUND_SHOT)
 	ship.crew_rest = data.get("crew_rest", 0)
 	ship.boarding_wait = data.get("boarding_wait", 0.0)
 	ship.boats_adrift.assign(Array(

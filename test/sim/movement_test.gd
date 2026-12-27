@@ -33,6 +33,7 @@ func test_ship_without_order_stays_in_place() -> void:
 
 
 func test_ship_never_exceeds_its_speed() -> void:
+	_balance.gun_weight = 0.0  # Testé dans gunsmith_test.
 	_order_move(Vector2(300, 0))
 	_simulation.advance(1.0)
 	var before: Vector2 = _ship_of(FRENCH_ID).position

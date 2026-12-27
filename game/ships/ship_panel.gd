@@ -17,7 +17,8 @@ var _balance := Balance.new()
 var _view: PlayerView
 var _selected: Array[int] = []
 
-@onready var _details: HBoxContainer = %Details
+## La ligne des canons, celle des munitions, puis les détails.
+@onready var _single: VBoxContainer = %Single
 @onready var _portrait: TextureRect = %Portrait
 @onready var _name_editor: ShipNameEditor = %ShipNameEditor
 @onready var _flagship: TextureRect = %Flagship
@@ -30,6 +31,8 @@ var _selected: Array[int] = []
 @onready var _module_choice: ModuleChoice = %ModuleChoice
 @onready var _class_choice: ShipClassChoice = %ShipClassChoice
 @onready var _upgrade_choice: ShipUpgradeChoice = %ShipUpgradeChoice
+@onready var _gun_rack: GunRack = %GunRack
+@onready var _magazine_rack: MagazineRack = %MagazineRack
 @onready var _repair: ActionButton = %Repair
 @onready var _whaleboats: ActionButton = %Whaleboats
 @onready var _cards: HFlowContainer = %Cards
@@ -40,6 +43,8 @@ func _ready() -> void:
 	_repair.chosen.connect(order_given.emit)
 	_whaleboats.chosen.connect(order_given.emit)
 	_module_choice.order_given.connect(order_given.emit)
+	_gun_rack.order_given.connect(order_given.emit)
+	_magazine_rack.order_given.connect(order_given.emit)
 	_class_choice.order_given.connect(order_given.emit)
 	_upgrade_choice.order_given.connect(order_given.emit)
 
@@ -63,9 +68,9 @@ func _refresh() -> void:
 		if _view != null and _view.ships.has(ship_id):
 			ships.append(_view.ships[ship_id])
 	visible = not ships.is_empty()
-	_details.visible = ships.size() == 1
+	_single.visible = ships.size() == 1
 	_cards.visible = ships.size() > 1
-	if _details.visible:
+	if _single.visible:
 		_show_details(ships[0])
 	elif _cards.visible:
 		_show_cards(ships)
@@ -96,6 +101,8 @@ func _show_details(ship: Ship) -> void:
 		lines.append("Intouchable, sans canons ni cale")
 	elif not ship.has_cargo:
 		lines.append("Cale vide")
+	if not ship.is_raft and _balance.gun_limit_of(ship) > 0:
+		lines.append(GunRack.describe(_balance, ship))
 	if ship.has_explorer:
 		lines.append("Explorateur à bord")
 	var soldiers: Soldiers = _view.soldiers_aboard(ship.id)
@@ -103,6 +110,8 @@ func _show_details(ship: Ship) -> void:
 		lines.append("%s à bord" % Soldiers.describe(
 			soldiers.count, soldiers.faction, soldiers.weapon
 		))
+	if ship.shaken > 0.0:
+		lines.append("Équipage troublé : vise et aborde %d %% moins bien" % roundi(ship.shaken * 100.0))
 	if ship.crew_rest > 0:
 		lines.append("Équipage reposé : +%d %% de chance d'aborder" % roundi(
 			UniqueBuilding.rested_crew_chance(_balance, ship) * 100.0
@@ -123,6 +132,8 @@ func _show_details(ship: Ship) -> void:
 	_repair.show_action(_rebuild_action(ship) if ship.is_raft else _repair_action(ship))
 	_module_choice.show_ship(ship, _view)
 	_class_choice.show_ship(ship, _view)
+	_gun_rack.show_ship(ship, _view)
+	_magazine_rack.show_ship(ship, _view)
 	_upgrade_choice.show_ship(ship, _balance)
 	# La barre reste étroite : l'amélioration, gratuite, se choisit avant le module.
 	if _upgrade_choice.visible:
@@ -183,7 +194,7 @@ func _cut_action(ship: Ship) -> BarAction:
 	var action := BarAction.create(
 		FlensingSystem.CUT, "Larguer", CUT_ICON,
 		(
-			"Le baleinier ne bouge pas tant qu'il dépèce sa baleine, mais il peut tirer."
+			"Le baleinier ne bouge pas tant qu'il dépèce sa baleine."
 			+ " Couper les amarres le libère : il garde ce qui est à bord et perd le reste."
 		),
 		FlensingSystem.cut_order([ship.id])
