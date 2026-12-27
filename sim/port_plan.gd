@@ -15,6 +15,8 @@ const LAUNCH_START: float = 7.4
 const CITADEL_NEAREST: float = 11.0
 const CITADEL_FARTHEST: float = 14.5
 const CITADEL_STEP: float = 0.5
+## Ses bastions laissent ce passage devant la porte d'une aile.
+const CITADEL_PASSAGE: float = 1.5
 ## Le quai et ses bâtiments s'écartent de cette distance de leur milieu.
 const WING_DEPTH: float = 3.4
 
@@ -79,14 +81,18 @@ func is_reserved(place: Vector2, radius: float) -> bool:
 
 func _place_citadel() -> Vector2:
 	var behind: float = CITADEL_NEAREST
-	while behind < CITADEL_FARTHEST and _touches_a_wing(_port - shore.sea() * behind):
+	while behind < CITADEL_FARTHEST and _hinders_a_wing(_port - shore.sea() * behind):
 		behind += CITADEL_STEP
 	return _port - shore.sea() * behind
 
 
-func _touches_a_wing(place: Vector2) -> bool:
+func _hinders_a_wing(place: Vector2) -> bool:
+	var fort: PackedVector3Array = Doorway.walls_of_fort(place, shore.sea().angle())
 	return wings.values().any(func(wing: PortWing) -> bool:
-		return Array(wing.walls()).any(func(wall: Vector3) -> bool:
+		var before_gate: Vector2 = wing.doors()[0].step_out(RoadGround.THRESHOLD)
+		return Array(fort).any(func(wall: Vector3) -> bool:
+			return before_gate.distance_to(Vector2(wall.x, wall.y)) < wall.z + CITADEL_PASSAGE
+		) or Array(wing.walls()).any(func(wall: Vector3) -> bool:
 			return place.distance_to(Vector2(wall.x, wall.y)) < wall.z + Balance.FORT_RADIUS
 		)
 	)

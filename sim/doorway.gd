@@ -80,12 +80,19 @@ static func walls_of(
 	var wing: PortWing = PortExtension.wing_at(map, building, place)
 	if wing != null:
 		return wing.walls()
-	var walls: PackedVector3Array = [Vector3(place.x, place.y, wall_of(building, balance))]
 	if building == Building.FORT:
-		var front: float = heading_of(map, building, place) + PI / 4.0
-		for corner: int in 4:
-			var bastion: Vector2 = place + Vector2.from_angle(front + corner * PI / 2.0) * BASTION
-			walls.append(Vector3(bastion.x, bastion.y, BASTION_RADIUS))
+		return walls_of_fort(place, heading_of(map, building, place))
+	return [Vector3(place.x, place.y, wall_of(building, balance))]
+
+
+## `front` : direction du large.
+static func walls_of_fort(place: Vector2, front: float) -> PackedVector3Array:
+	var walls: PackedVector3Array = [Vector3(place.x, place.y, Balance.FORT_RADIUS)]
+	for corner: int in 4:
+		var bastion: Vector2 = (
+			place + Vector2.from_angle(front + PI / 4.0 + corner * PI / 2.0) * BASTION
+		)
+		walls.append(Vector3(bastion.x, bastion.y, BASTION_RADIUS))
 	return walls
 
 

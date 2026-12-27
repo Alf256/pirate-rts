@@ -235,18 +235,24 @@ func test_roads_avoid_buildings_and_slopes() -> void:
 		roads.tick(state, 0.1)
 		# L'entrepôt est le départ des autres routes.
 		lonely += port.buildings.size() - 1 + port.opened.size() - port.roads.size()
+		var walls: PackedVector3Array = []
+		for building: int in port.buildings.size():
+			walls.append_array(Doorway.walls_of(
+				map, port.buildings[building], port.building_places[building], _balance
+			))
 		for road: PackedVector2Array in port.roads:
+			var lowest: float = INF
+			# Part du rayon d'un mur où la route s'en approche le plus.
+			var closest: float = INF
 			for index: int in range(1, road.size()):
 				for step: int in 5:
 					var point: Vector2 = road[index - 1].lerp(road[index], step / 4.0)
-					assert_float(map.height_at(point)).is_greater(0.0)
-					for building: int in port.buildings.size():
-						for wall: Vector3 in Doorway.walls_of(
-							map, port.buildings[building], port.building_places[building], _balance
-						):
-							assert_float(point.distance_to(Vector2(wall.x, wall.y))).is_greater(
-								wall.z * 0.8
-							)
+					lowest = minf(lowest, map.height_at(point))
+					for wall: Vector3 in walls:
+						closest = minf(closest, point.distance_to(Vector2(wall.x, wall.y)) / wall.z)
+			assert_float(lowest).is_greater(0.0)
+			assert_float(closest).override_failure_message("port %s" % place).is_greater(0.8)
+			for index: int in range(1, road.size()):
 				var climb: float = absf(map.height_at(road[index]) - map.height_at(road[index - 1]))
 				assert_float(climb).is_less_equal(
 					maxf(road[index].distance_to(road[index - 1]), 0.5) * 0.8
