@@ -31,8 +31,7 @@ void fragment() {
 	float crease = max(abs(left + right), abs(above + below)) / pixel;
 	float line = max(smoothstep(7.0, 16.0, outline), smoothstep(2.5, 9.0, crease) * 0.5);
 
-	vec3 color = screen_color(SCREEN_UV, 0.0);
-	color += (color - screen_color(SCREEN_UV, 1.0)) * 0.6;
+	vec3 color = sharpened(SCREEN_UV, texel, screen_color(SCREEN_UV, 0.0), 1.0, 0.6);
 	color = mix(vec3(brightness(color)), color, 1.08) * vec3(1.04, 1.02, 0.98);
 	// La nuit, ils restent plus clairs que le décor.
 	color *= 1.0 + 0.22 * night;

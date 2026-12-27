@@ -34,7 +34,7 @@ void fragment() {
 	float alone;
 	vec3 touch = dab(SCREEN_UV, texel, vec2(0.6, 0.8), 2.4, -view.z, pixel, INV_PROJECTION_MATRIX, alone);
 	vec3 color = mix(sharp, touch, 0.4);
-	color += (sharp - screen_color(SCREEN_UV, 1.5)) * 0.35;
+	color += sharpened(SCREEN_UV, texel, sharp, 1.5, 0.35) - sharp;
 	float green = smoothstep(0.0, 0.05, min(color.g - color.r * 1.01, color.g - color.b * 1.03));
 	color = pow(max(color, 0.0), vec3(mix(0.95, 0.84, green)));
 	vec3 stroke = stroke_at(world, pixel, 2.0);
