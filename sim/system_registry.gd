@@ -34,6 +34,7 @@ static func create_all() -> Array[GameSystem]:
 		LoadingSystem.new(),
 		WhalingSystem.new(),
 		FlensingSystem.new(),
+		FishingSystem.new(),
 		ExchangeSystem.new(),
 		# Après l'huile déchargée : elle peut servir aussitôt.
 		LightSystem.new(),

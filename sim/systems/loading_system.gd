@@ -45,6 +45,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Il y a déjà assez de bois à bord pour les baleinières"
 	if state.ships[order.ship_ids[0]].is_raft:
 		return "Un radeau ne transporte pas de cargaison"
+	if state.ships[order.ship_ids[0]].is_fishing_boat():
+		return "Une barque de pêche n'a pas de cale"
 	return "La cale est pleine"
 
 

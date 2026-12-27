@@ -200,6 +200,8 @@ func _embark_rejection(state: Match, soldiers: Soldiers, order: Order) -> String
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	if ship.is_raft:
 		return "Un radeau ne transporte pas de soldats"
+	if ship.is_fishing_boat():
+		return "Une barque de pêche ne transporte pas de soldats"
 	if ship.is_protected:
 		return "Ce navire de secours n'est pas encore arrivé"
 	if not state.soldiers_aboard(ship.id).is_empty():
