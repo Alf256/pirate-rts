@@ -39,6 +39,8 @@ func tick(state: Match, delta: float) -> void:
 		# Une baleine amarrée ou une ancre le retient : il partira ensuite.
 		if ship.has_destination and ship.flensing == null and ship.anchor <= 0.0:
 			_sail(state, ship, delta)
+		if not ship.has_destination and ship.flensing == null and ship.anchor <= 0.0:
+			_present_flank(state, ship, delta)
 
 
 func _sail(state: Match, ship: Ship, delta: float) -> void:
@@ -78,6 +80,27 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 		# La dérive du virage a placé un cap devant le navire.
 		_plan_route(state, ship)
 	# Sinon, il finit son virage sur place avant d'avancer.
+
+
+## Arrivé à sa place de combat, il tourne sur lui-même du côté le plus proche, jusqu'à ce que sa
+## cible soit au milieu d'un flanc.
+func _present_flank(state: Match, ship: Ship, delta: float) -> void:
+	var place: Vector2
+	if ship.attack_target_id < 0:
+		var whale: Whale = state.whales.get(ship.attack_target_id)
+		if whale == null:
+			return
+		place = whale.position
+	else:
+		var target: Ship = state.ships.get(maxi(ship.attack_target_id, ship.boarding_target_id))
+		if target == null or ship.boarding_elapsed > 0.0:
+			return
+		place = target.position
+	var side: Vector2 = ship.larboard() if ship.is_larboard_of(place) else -ship.larboard()
+	var turn_rate: float = state.balance.ship_turn_rate * state.balance.factor_of(ship, &"turn_rate")
+	ship.heading = rotate_toward(
+		ship.heading, ship.heading + side.angle_to(place - ship.position), turn_rate * delta
+	)
 
 
 ## Une destination mobile, comme une cible attaquée, change à chaque pas. Tant

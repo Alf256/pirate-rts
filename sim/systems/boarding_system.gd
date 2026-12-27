@@ -61,7 +61,7 @@ static func repel_boats(state: Match, shooter: Ship, to_larboard: bool) -> void:
 		var place: Vector2 = ship.position.lerp(shooter.position, ship.boats_share)
 		if (
 			place.distance_to(shooter.position) <= state.balance.gun_reach_of(shooter)
-			and shooter.is_larboard_of(ship.position) == to_larboard
+			and state.balance.flank_covers(shooter, ship.position, to_larboard)
 			and state.dice.randf() < state.balance.boat_hit_chance
 		):
 			_lose_boat(state, ship, shooter)

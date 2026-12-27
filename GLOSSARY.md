@@ -30,6 +30,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Nom d'une colonie | `port_name`, `PortNames`, `PortNameEditor`, `ColonyNaming` | Donné à la fondation ; une fenêtre propose alors de le changer, et le menu du port le permet ensuite |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection`, `SoldiersSelection` | Unités du joueur qui recevront le prochain ordre : navires et soldats ensemble |
+| Arc d'un flanc, angle mort | `broadside_arc`, `Balance.flank_covers`, `FlankArcs` | Ce que les canons d'un bord peuvent viser ; le reste, devant la proue et derrière la poupe, est un angle mort |
 | Coque | `Hull` | Points de vie d'un navire |
 | Ouvriers | `LabourersNode` | Équipe de 4 figurants, dans les exploitations et sur les chantiers ; un décor, que personne ne commande |
 | Habitants | `TownLife` | Personnages qui animent un port et ses bâtiments ; un décor |
