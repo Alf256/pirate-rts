@@ -63,6 +63,10 @@ var boats_target_id: int = 0
 var boats_share: float = 0.0
 ## Baleine prise qu'il dépèce, sans bouger, ou null. Visible par tous.
 var flensing: Flensing
+## Une valeur de `FireStance`. Connue du propriétaire seul.
+var fire_stance: int = FireStance.FREE
+## Son joueur vient d'ordonner le tir : il ne vaut que pour ce pas. Connu de l'hôte seul.
+var is_fire_ordered: bool = false
 ## Navire à aborder, ou 0, et temps de contact déjà passé, connu de l'hôte seul.
 var boarding_target_id: int = 0
 var boarding_elapsed: float = 0.0
@@ -281,6 +285,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["boarding_wait"] = boarding_wait
 		data["boats_adrift"] = PackedFloat32Array(boats_adrift)
 		data["broken_boats"] = broken_boats
+		data["fire_stance"] = fire_stance
 		data["larboard_reload"] = larboard_reload
 		data["starboard_reload"] = starboard_reload
 		data["ability_reload"] = ability_reload
@@ -352,6 +357,7 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.has_destination = data.has("destination")
 	if ship.has_destination:
 		ship.destination = data["destination"]
+	ship.fire_stance = data.get("fire_stance", FireStance.FREE)
 	ship.attack_target_id = data.get("attack_target_id", 0)
 	ship.boarding_target_id = data.get("boarding_target_id", 0)
 	ship.hunt_target_id = data.get("hunt_target_id", 0)

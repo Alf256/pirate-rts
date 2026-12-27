@@ -47,6 +47,15 @@ static func is_spared(state: Match, owner_id: int, shooter: Ship, target: Ship) 
 	return false
 
 
+## Vrai si ce navire est le galion que ce joueur doit mener à bon port.
+static func is_protege(state: Match, player_id: int, ship: Ship) -> bool:
+	var convoy: Convoy = state.convoys.get(ship.convoy_id)
+	return (
+		convoy != null and convoy.goal == QuestKind.Goal.ESCORT
+		and convoy.player_id == player_id and ship.id in convoy.merchant_ids
+	)
+
+
 ## Ce joueur a touché ce navire, ou va le faire : le camp du navire se défend.
 static func provoke(state: Match, target: Ship, player_id: int) -> void:
 	var convoy: Convoy = state.convoys.get(target.convoy_id)
