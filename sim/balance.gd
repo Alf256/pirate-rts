@@ -709,6 +709,8 @@ var port_cannon_damage_per_level: float = 2.5  # Repère
 var port_cannon_reload_time: float = 5.0  # Repère
 
 # Navires
+## Arc que couvre chaque flanc. Le reste, devant la proue et derrière la poupe, est un angle mort.
+var broadside_arc: float = deg_to_rad(110.0)  # Repère : comme les canons des ports
 ## Place que prend un navire, voiles et beaupré compris : la taille des modèles. Chaque
 ## classe la multiplie par `class_sizes`.
 var ship_length: float = 9.4
@@ -1270,6 +1272,17 @@ func gun_reach_of(ship: Ship) -> float:
 	for gun: int in ship.guns:
 		reach = maxf(reach, gun_reach(ship, gun))
 	return reach
+
+
+## Vrai si les canons de ce flanc peuvent se pointer vers ce lieu, à n'importe quelle distance.
+func flank_covers(ship: Ship, place: Vector2, to_larboard: bool) -> bool:
+	var side: Vector2 = ship.larboard() if to_larboard else -ship.larboard()
+	return absf(side.angle_to(place - ship.position)) <= broadside_arc / 2.0 + 0.0001
+
+
+## Vrai si l'un des deux flancs couvre ce lieu.
+func is_abeam(ship: Ship, place: Vector2) -> bool:
+	return flank_covers(ship, place, ship.is_larboard_of(place))
 
 
 ## Vrai si ce canon a toute sa chance de toucher à cette distance.
