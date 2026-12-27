@@ -246,9 +246,10 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 	for reached: int in range(from + 1, to + 1):
-		var detail: Node3D = FactionModels.create(
-			FactionModels.upgrade_scene(building, reached, _faction)
-		)
+		var scene: PackedScene = FactionModels.upgrade_scene(building, reached, _faction)
+		if scene == null:
+			continue
+		var detail: Node3D = FactionModels.create(scene)
 		detail.name = "Level%d" % reached
 		model.add_child(detail)
 		if _wings.has(building):
