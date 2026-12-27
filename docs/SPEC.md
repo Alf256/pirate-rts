@@ -147,20 +147,21 @@ Propres aux Espagnols :
 ### Quêtes
 
 - Chaque tranche de 10 minutes de jeu apporte à chaque joueur une quête de la colonie, à un moment tiré au sort pour lui, mais jamais avant 3 minutes. Un voyageur débarque alors au port avec elle. Ces durées sont divisées par 3 dans une partie d'essai. Il choisit le premier comptoir commercial du joueur, sinon son premier port.
+- Une quête est pour cette colonie-là, qu'elle nomme : « Quête pour Port-Margot ». Ce qui se fait à terre s'y fait : seuls le rhum de ses distilleries et les unités de sa caserne comptent. Ce qui se fait en mer, baleines, convois et exportations, compte d'où que partent les navires. La récompense arrive dans cette colonie.
 - Un joueur a une seule quête de la colonie à la fois. Il l'accepte, la refuse ou l'ignore, sans limite de temps. Si l'heure de la suivante passe entre-temps, elle arrive dès que celle-ci est finie, refusée ou abandonnée. Rien d'autre n'attend sa réponse.
 
 | Quête | Camp | But | Récompense | À chaque retour |
 | --- | --- | --- | --- | --- |
 | Fête à la taverne | Pirates | Fabriquer 4 cargaisons de rhum | 1 PC et 10 or | 2 rhums de plus |
-| Fête du gouverneur | Français | Avoir 3 unités de mousquetaires, celles déjà formées comprises | 1 PC et 10 or | Un niveau de plus, jusqu'au dernier |
+| Fête du gouverneur | Français | Avoir 3 unités de mousquetaires recrutées dans la colonie, celles déjà formées comprises | 1 PC et 10 or | Un niveau de plus, jusqu'au dernier |
 | Fête de la sardine | Espagnols | Chasser une baleine | 1 PC et 10 nourriture | 1 baleine de plus |
 
 - Le rhum et les baleines comptent à partir de l'acceptation. Une unité spéciale n'est pas une unité de mousquetaires.
 - Toute quête réussie, maritime comprise, donne aussi 25 points de score, qui s'élèvent au-dessus du port de la récompense. Ses adversaires ne voient que son score monter.
-- La récompense arrive une seule fois, dans le port du voyageur, même au-delà de la limite du stock. Si ce port est perdu, la quête suit le joueur dans un autre de ses ports ; s'il n'en a plus, elle attend.
+- La récompense arrive une seule fois, même au-delà de la limite du stock. Si la colonie est perdue, la quête passe à une autre et garde ce qui est déjà fabriqué ou chassé ; s'il n'en reste aucune, elle attend la prochaine. Une annonce le dit au joueur.
 - Les pirates ne vendent pas leur or : chez eux, 1 or remplace 1 ressource manquante dans un prix, comme avec un hôtel des monnaies.
 - Les adversaires ne savent rien des quêtes d'un joueur.
-- Le voyageur attend sur le quai et un parchemin s'ouvre en haut à droite. Replié, il laisse une ligne qui dit où en est la quête et le rouvre d'un clic.
+- Le voyageur attend sur le quai et un parchemin s'ouvre en haut à droite. Replié, il laisse une ligne qui nomme la quête et sa colonie, dit où elle en est, et le rouvre d'un clic en menant la caméra à la colonie. Un clic sur le nom de la colonie, dans le parchemin, y mène aussi.
 - Toutes les quêtes sont dans une liste de `Balance` : origine, camps, but et récompense. En ajouter une demande une entrée et son test. Un nouveau but demande aussi un appel à `QuestSystem.advance`.
 
 ### Quêtes maritimes

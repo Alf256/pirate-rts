@@ -298,6 +298,53 @@ func test_the_quest_follows_when_its_port_is_lost() -> void:
 	assert_int(home.stock_of(Goods.FOOD)).is_equal(10)
 
 
+func test_the_player_learns_where_a_quest_goes_when_its_colony_is_lost() -> void:
+	_accept(SPANISH_ID)
+	_port(SPANISH_ID).owner_id = FRENCH_ID
+	_simulation.take_events(SPANISH_ID)
+	_simulation.advance(1.0)
+	assert_array(_events(SPANISH_ID).filter(func(type: StringName) -> bool:
+		return type == QuestSystem.WAITING
+	)).has_size(1)
+	assert_int(_quest(SPANISH_ID).port_id).is_equal(0)
+	var home: Port = _state.add_port(SPANISH_ID, Vector2(0, 2600))
+	_simulation.advance(1.0)
+	var moved: Array[MatchEvent] = _simulation.take_events(SPANISH_ID).filter(
+		func(event: MatchEvent) -> bool: return event.type == QuestSystem.MOVED
+	)
+	assert_array(moved).has_size(1)
+	assert_str(moved[0].data["port_name"]).is_equal(home.port_name)
+	assert_int(_quest(SPANISH_ID).port_id).is_equal(home.id)
+
+
+func test_a_waiting_quest_cannot_be_accepted() -> void:
+	_simulation.advance(WAIT + 0.5)
+	_port(SPANISH_ID).owner_id = FRENCH_ID
+	_simulation.advance(0.5)
+	assert_str(_submit(
+		SPANISH_ID, QuestSystem.accept_order(_quest(SPANISH_ID).id)
+	)).contains("prochaine colonie")
+
+
+func test_rum_of_another_colony_does_not_count() -> void:
+	_accept(PIRATE_ID)
+	var other: Port = _state.add_port(PIRATE_ID, Vector2(500, 1000))
+	other.add_building(Building.DISTILLERY, other.position + PLACE)
+	other.stockpile = {Goods.FOOD: 4}
+	_simulation.advance(_balance.refining_time[0] * 1.5)
+	assert_int(other.stock_of(Goods.RUM)).is_greater(0)
+	assert_int(_quest(PIRATE_ID).progress).is_equal(0)
+
+
+func test_recruits_of_another_colony_do_not_count() -> void:
+	_accept(FRENCH_ID)
+	var other: Port = _state.add_port(FRENCH_ID, Vector2(500, 0))
+	_muster(FRENCH_ID)
+	_muster(FRENCH_ID).home_port_id = other.id
+	_simulation.advance(0.5)
+	assert_int(_quest(FRENCH_ID).progress).is_equal(1)
+
+
 func test_the_view_keeps_quests_after_a_reconnection() -> void:
 	_accept(SPANISH_ID)
 	var quest: Quest = _view(SPANISH_ID).players[SPANISH_ID].quests[0]
@@ -358,7 +405,10 @@ func _accept(player_id: int) -> void:
 
 
 func _muster(player_id: int) -> Soldiers:
-	return _state.add_soldiers(player_id, _port(player_id).position + PLACE)
+	var port: Port = _port(player_id)
+	var unit: Soldiers = _state.add_soldiers(player_id, port.position + PLACE)
+	unit.home_port_id = port.id
+	return unit
 
 
 func _catch_a_whale(player_id: int) -> void:

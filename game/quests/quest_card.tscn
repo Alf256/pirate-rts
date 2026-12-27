@@ -15,6 +15,7 @@ script = ExtResource("1")
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Strip"
+theme_override_constants/line_spacing = -5
 theme_override_font_sizes/font_size = 18
 text_overrun_behavior = 3
 
@@ -39,6 +40,14 @@ layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 27
 horizontal_alignment = 1
+
+[node name="Colony" type="Button" parent="Sheet/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
 
 [node name="Story" type="Label" parent="Sheet/Lines"]
 unique_name_in_owner = true
