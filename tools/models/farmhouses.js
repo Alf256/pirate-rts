@@ -23,8 +23,10 @@ const CABINS = {
   pirate: { style: STYLES.pirate, roof: 'canvas' },
 };
 
-function hens(b, places) {
-  for (const [x, z, turn] of places) b.mark('stand_hen', x, 0, z, turn);
+/** Autant de poules que de `places`, libres d'aller partout entre ces `corners`. */
+function hens(b, places, corners, y = 0) {
+  for (const [x, z, turn] of places) b.mark('stand_hen', x, y, z, turn);
+  b.pen('hen', y, corners);
 }
 
 /** Puits de pierre et son petit toit. */
@@ -154,7 +156,9 @@ function cabin(b, style) {
   sacks(b, -0.7, 0, 0.75, 0.5);
   shrub(b, 1.9, 0, -1.2, 0.45, 4);
   fences(b, [[0.9, 1.9], [2.6, 1.7], [2.8, 0.2]], 3);
-  hens(b, [[0.2, 1.4, 0.6], [1.5, 1.35, 2.4]]);
+  hens(b, [[0.2, 1.4, 0.6], [1.5, 1.35, 2.4]],
+    [[-1.5, 1.46], [0.08, 1.25], [1.83, 1.25], [1.83, 1.46], [0.58, 1.79], [-1.33, 2.08]]);
+  b.rounds('gardener', [[-0.82, 0, 1.2, Math.PI / 2], [0.2, 0, 1.25, Math.PI / 2], [1.55, 0, 1.25, 0.6]]);
 }
 
 function thatchedCottage(b, style) {
@@ -170,8 +174,9 @@ function thatchedCottage(b, style) {
   barrel(b, -0.7, 0, 0.35, 0.9);
   shrub(b, 0.05, 0, 0.75, 0.42, 5, true);
   fences(b, [[1.45, 2.4], [3.3, 2.35], [3.35, -1.4]], 4);
-  hens(b, [[0.2, 1.7, 0.6], [0.9, 1.4, 2.5], [-0.6, 1.2, 1.9]]);
-  b.mark('stand_gardener', 1.45, 0, 1.5, 0.1);
+  hens(b, [[0.2, 1.7, 0.6], [0.9, 1.4, 2.5], [-0.6, 1.6, 1.9]],
+    [[-1.17, 1.42], [-0.83, 1.25], [1.58, 1.17], [1.5, 2.08], [-1, 2.67]]);
+  b.rounds('gardener', [[1.46, 0, 1.25, 0.1], [1.46, 0, 1.92, -0.1], [-0.7, 0, 1.15, Math.PI / 2]]);
 }
 
 function farm(b, style) {
@@ -190,8 +195,9 @@ function farm(b, style) {
   shrub(b, 1.35, 0, 0.75, 0.42, 8, true);
   barrel(b, -1.25, 0, 0.15);
   fences(b, [[0.95, 2.6], [3.4, 2.5], [3.5, -2.3], [1.4, -3.2], [-0.95, -3.15]], 5);
-  hens(b, [[0.2, 1.5, 0.6], [0.7, 2, 2.5], [-0.2, 2.5, 1.9], [1.9, -2.4, 0.4]]);
-  b.mark('stand_gardener', 1.35, 0, 1.7, 0.1);
+  hens(b, [[0.2, 1.5, 0.6], [0.7, 2, 2.5], [0.3, 2.3, 1.9], [1.2, 1.6, 0.4]],
+    [[0.08, 1.29], [1.42, 1.29], [1.42, 2.25], [0.5, 2.38], [-0.17, 2.38]]);
+  b.rounds('gardener', [[1.38, 0, 1.42, 0.1], [1.38, 0, 2.15, -0.1], [-0.7, 0, 2.4, Math.PI / 2]]);
 }
 
 function greatFarm(b, style) {
@@ -213,8 +219,9 @@ function greatFarm(b, style) {
   shrub(b, -0.55, 0, 0.3, 0.45, 8, true);
   fences(b, [[-1.1, -3.55], [2.3, -3.55], [3.5, -2.1], [3.55, 0]], 5);
   lowWall(b, style, [1.35, 2.65], [3.3, 2.45]);
-  hens(b, [[0.2, 1.5, 0.6], [0.8, 2.1, 2.5], [1.3, 1.1, 1.9], [-0.2, 0.8, 0.4]]);
-  b.mark('stand_gardener', 2.3, 0, -2.8, Math.PI);
+  hens(b, [[0.2, 1.5, 0.6], [0.8, 2, 2.5], [1.3, 1.1, 1.9], [0.1, 0.9, 0.4]],
+    [[0, 0.62], [1.33, 0.62], [1.67, 1.08], [1.67, 1.83], [1.33, 2.08], [0.25, 2.12], [0.17, 1.83], [-0.17, 1.08]], GROUND);
+  b.rounds('gardener', [[2.3, 0, -3, Math.PI], [2.65, 0, -2.5, Math.PI], [2.65, 0, -1.2, 0]]);
   b.route('woman', [[1.35, 0, 1.15], [0.7, 0, 1.25], [0.35, 0, 1.75]]);
 }
 
@@ -244,8 +251,9 @@ function manor(b, style) {
   lowWall(b, style, [3.55, 2.65], [3.7, -1.9]);
   gate(b, style, 0.3, 2.95, 1.05);
   flagpole(b, faction, 1.85, 0, 2.3, 2.7);
-  hens(b, [[0.1, 1.9, 0.6], [0.7, 1.5, 2.5], [-1.3, 0.3, 1.9]]);
-  b.mark('stand_gardener', -0.25, 0, 1.25, Math.PI);
+  hens(b, [[0.1, 1.9, 0.6], [0.7, 1.5, 2.5], [1.5, 1.4, 1.9]],
+    [[-0.67, 1.46], [0.08, 1.08], [1.75, 1.25], [1.75, 1.67], [0.75, 2.08], [0.08, 2.25], [-0.67, 1.79]], GROUND);
+  b.rounds('gardener', [[-0.25, 0, 1.25, Math.PI], [0.28, 0, 0.64, Math.PI], [1.35, 0, 1.7, -Math.PI / 2]]);
   b.route('woman', [[1.6, 0, 1.2], [0.4, 0, 1.4], [0.3, 0, 2.6]]);
 }
 

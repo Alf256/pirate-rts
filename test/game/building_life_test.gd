@@ -11,6 +11,9 @@ const GIRTH: float = 0.12
 const ANKLE: float = 0.3
 const BROW: float = 0.9
 const HEIGHT: float = 2.9
+## Encombrement d'une poule, au-dessus du sol, en unités de modèle.
+const HEN_GIRTH: float = 0.05
+const HEN_BACK: Vector2 = Vector2(0.06, 0.14)
 ## Le fût que roule le tonnelier, devant lui.
 const BARREL_REACH: float = 0.6
 const BARREL_HEIGHT: float = 0.17
@@ -89,6 +92,24 @@ func test_every_building_has_its_own_scene() -> void:
 			assert_int(_people_in(life)).override_failure_message(
 				"%s, camp %d" % [Building.NAMES[building], faction]
 			).is_greater_equal(2)
+
+
+## Une tournée, un porteur ou une ronde : une cour ne reste jamais figée.
+func test_someone_walks_in_every_yard() -> void:
+	for home: Home in _homes():
+		var model: Node3D = _home_added(home.scenes[0], home)
+		var life: TownLife = TownLife.animate(model, home.faction, ModelScale.BUILDING)
+		life.set_process(false)
+		var starts: Dictionary[Node3D, Vector3] = {}
+		for figure: Node in life.get_children():
+			if figure is MeshInstance3D and not figure.name.begins_with(TownLife.HEN):
+				starts[figure as Node3D] = (figure as Node3D).position
+		var farthest: float = 0.0
+		for step: int in WATCHED:
+			life._process(STEP)
+			for figure: Node3D in starts:
+				farthest = maxf(farthest, figure.position.distance_to(starts[figure]))
+		assert_float(farthest).override_failure_message(home.title).is_greater(0.4)
 
 
 func test_a_stopped_workshop_is_empty_until_it_works_again() -> void:
@@ -253,16 +274,23 @@ func _solids_of(home: Home) -> Array[TriangleMesh]:
 
 
 func _is_blocked(figure: MeshInstance3D, solids: Array[TriangleMesh]) -> bool:
-	if figure.name.begins_with(TownLife.HEN):
-		return false
 	var size: float = HEIGHT * figure.scale.x
 	var segments: Array[Array] = []
+	if figure.name.begins_with(TownLife.HEN):
+		var side: Vector3 = figure.basis.x.normalized() * HEN_GIRTH
+		for foot: Vector3 in [figure.position - side, figure.position + side]:
+			segments.append([foot + Vector3.UP * HEN_BACK.x, foot + Vector3.UP * HEN_BACK.y])
+		return _is_crossed(segments, solids)
 	for side: int in 8:
 		var foot: Vector3 = figure.position + Vector3.RIGHT.rotated(Vector3.UP, side * PI / 4.0) * GIRTH * size
 		segments.append([foot + Vector3.UP * ANKLE * size, foot + Vector3.UP * BROW * size])
 	if figure.name.begins_with("cooper") and figure.get_instance_shader_parameter(&"carry") > 0.5:
 		var middle: Vector3 = figure.position + Vector3.UP * BARREL_HEIGHT * size
 		segments.append([middle, middle + figure.basis.x.normalized() * BARREL_REACH * size])
+	return _is_crossed(segments, solids)
+
+
+func _is_crossed(segments: Array[Array], solids: Array[TriangleMesh]) -> bool:
 	return segments.any(func(ends: Array) -> bool:
 		return solids.any(func(solid: TriangleMesh) -> bool:
 			return not solid.intersect_segment(ends[0], ends[1]).is_empty()))
