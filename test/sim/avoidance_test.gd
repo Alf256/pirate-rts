@@ -117,6 +117,31 @@ func test_two_groups_cross_in_a_strait() -> void:
 		assert_bool(_simulation._state.ships[id].has_destination).is_false()
 
 
+## Un navire à l'arrêt juste au coude d'une route qui contourne une île.
+func test_a_ship_anchored_on_a_waypoint_is_avoided_too() -> void:
+	for ship_class: int in [ShipClass.NONE, ShipClass.SHIP_OF_THE_LINE]:
+		_start(_cape())
+		var moving: Ship = _add(FRENCH_ID, Vector2(-100, 60), 0.0, ship_class)
+		_move(moving, Vector2(100, 60))
+		_simulation.advance(Simulation.STEP)
+		assert_int(moving.route.size()).is_greater(1)
+		var anchored: Ship = _add(PIRATE_ID, moving.route[0], 0.0, ship_class)
+		assert_int(_touches([moving, anchored], 60.0)).is_equal(0)
+		assert_bool(moving.has_destination).is_false()
+
+
+func test_two_ships_meet_at_a_cape() -> void:
+	for ship_class: int in [ShipClass.NONE, ShipClass.SHIP_OF_THE_LINE]:
+		_start(_cape())
+		var east: Ship = _add(FRENCH_ID, Vector2(-100, 60), 0.0, ship_class)
+		var west: Ship = _add(PIRATE_ID, Vector2(100, 60), PI, ship_class)
+		_move(east, Vector2(100, 60))
+		_move(west, Vector2(-100, 60))
+		assert_int(_touches([east, west], 60.0)).is_equal(0)
+		assert_bool(east.has_destination or west.has_destination).is_false()
+		assert_bool(_simulation._state.navigation.is_navigable(east.position)).is_true()
+
+
 ## Le même trajet, au pas près, qu'il y ait ou non un navire que son joueur ne voit pas.
 func test_avoiding_never_betrays_a_hidden_ship() -> void:
 	_balance.ship_vision = 40.0
@@ -147,6 +172,13 @@ func test_nobody_swerves_from_its_target_nor_from_its_hunter() -> void:
 	assert_float(prey.position.y).is_equal(100.0)
 	_simulation.advance(40.0)
 	assert_int(prey.owner_id).is_equal(PIRATE_ID)
+
+
+## Une île en pointe, entre le départ et l'arrivée.
+func _cape() -> SeaMap:
+	var map: SeaMap = SeaMap.open_sea()
+	map.islands = [PackedVector2Array([Vector2(0, -20), Vector2(40, 200), Vector2(-40, 200)])]
+	return map
 
 
 ## Deux îles longues, avec la place d'un navire et demi entre leurs côtes.

@@ -50,6 +50,7 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 		if ship.route.is_empty():
 			ship.has_destination = false
 			return
+	ship.route[0] = Avoidance.free_waypoint(state, ship)
 	var to_target: Vector2 = ship.route[0] - ship.position
 	var stats: ShipStats = balance.ship_stats[ship.type]
 	var cruise: float = balance.ship_speed * balance.factor_of(ship, &"speed")
