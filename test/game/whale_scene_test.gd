@@ -243,6 +243,7 @@ func test_only_the_blow_shows_from_afar() -> void:
 	var node: WhaleNode = display.node_for(_whale.id)
 	assert_int(node.multimesh.visible_instance_count).is_equal(0)
 	assert_int(node._blow.material_override.render_priority).is_equal(SeaSpray.OVER_FOG)
+	assert_bool(node._spray.visible).is_false()
 	_ship.position = Vector2(200, 0)
 	display.show_view(_simulation.view_for(1))
 	assert_int(node.multimesh.visible_instance_count).is_equal(1)

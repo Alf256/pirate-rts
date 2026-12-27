@@ -5,6 +5,8 @@ extends MultiMeshInstance3D
 
 const SHADER: Shader = preload("res://game/wildlife/whale_blow.gdshader")
 const PUFFS: int = 110
+## Deux souffles peuvent se suivre avant que le premier soit dissipé.
+const MOST: int = PUFFS * 2
 ## Durée du jet, en secondes, et freinage de la vapeur dans l'air, par seconde.
 const JET: float = 0.7
 const DRAG: float = 3.2
@@ -12,6 +14,11 @@ const LIFE_MIN: float = 1.3
 const LIFE_MAX: float = 2.7
 ## La vapeur retombe à peine : part de la hauteur, par seconde au carré.
 const FALL: float = 0.035
+## Opacité d'une bouffée, de près et de loin.
+const LIGHT: float = 0.3
+const DENSE: float = 0.75
+## De loin, la vapeur blanche est cernée d'encre, pour se voir sur la mer comme sur le parchemin.
+const OUTLINE: float = 1.5
 ## Tout le souffle tient dans ce rayon autour de l'évent.
 const REACH: float = 40.0
 
@@ -42,6 +49,7 @@ var _due: float = 0.0
 var _width: float
 var _height: float
 var _lean: Vector2
+var _is_outlined: bool = false
 
 
 func _init() -> void:
@@ -49,6 +57,8 @@ func _init() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter(&"foam_map", SeaSpray.FOAM)
+	material.set_shader_parameter(&"color", SeaSpray.WHITE)
+	material.set_shader_parameter(&"ink", SeaSpray.INK)
 	material_override = material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var quad := QuadMesh.new()
@@ -57,8 +67,7 @@ func _init() -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_custom_data = true
 	multimesh.mesh = quad
-	# Deux souffles peuvent se suivre avant que le premier soit dissipé.
-	multimesh.instance_count = PUFFS * 2
+	multimesh.instance_count = MOST * 2
 	multimesh.visible_instance_count = 0
 	show_over_fog(false)
 
@@ -66,8 +75,9 @@ func _init() -> void:
 ## Le souffle d'une baleine lointaine se voit par-dessus le brouillard.
 func show_over_fog(is_over: bool) -> void:
 	material_override.render_priority = SeaSpray.OVER_FOG if is_over else SeaSpray.UNDER_FOG
+	_is_outlined = is_over
 	(material_override as ShaderMaterial).set_shader_parameter(
-		&"color", SeaSpray.INK if is_over else SeaSpray.WHITE
+		&"density", DENSE if is_over else LIGHT
 	)
 
 
@@ -94,7 +104,7 @@ func advance(delta: float, vent: Vector3, yaw: float, is_open: bool) -> void:
 	if _jet_left > 0.0:
 		var spent: float = minf(delta, _jet_left)
 		_due += PUFFS * spent / JET
-		while _due >= 1.0 and puffs.size() < multimesh.instance_count:
+		while _due >= 1.0 and puffs.size() < MOST:
 			_due -= 1.0
 			_release(vent, yaw, randf() * spent)
 		_jet_left -= spent
@@ -120,10 +130,17 @@ func _release(vent: Vector3, yaw: float, age: float) -> void:
 
 
 func _draw() -> void:
-	multimesh.visible_instance_count = puffs.size()
+	var first: int = puffs.size() if _is_outlined else 0
+	multimesh.visible_instance_count = first + puffs.size()
 	for index: int in puffs.size():
-		var puff: Puff = puffs[index]
-		multimesh.set_instance_transform(
-			index, Transform3D(Basis.from_scale(Vector3.ONE * puff.width()), puff.place())
-		)
-		multimesh.set_instance_custom_data(index, Color(puff.age / puff.life, puff.draw, 0.0))
+		# Le cerne d'abord : la vapeur se dessine par-dessus.
+		if _is_outlined:
+			_draw_puff(index, puffs[index], OUTLINE, 1.0)
+		_draw_puff(first + index, puffs[index], 1.0, 0.0)
+
+
+func _draw_puff(index: int, puff: Puff, growth: float, ink: float) -> void:
+	multimesh.set_instance_transform(index, Transform3D(
+		Basis.from_scale(Vector3.ONE * puff.width() * growth), puff.place()
+	))
+	multimesh.set_instance_custom_data(index, Color(puff.age / puff.life, puff.draw, ink))

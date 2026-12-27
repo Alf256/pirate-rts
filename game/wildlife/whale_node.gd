@@ -71,7 +71,8 @@ const FOLLOW_TIME: float = 0.3
 ## Plus loin que cela, elle a changé de place : elle ne glisse pas jusque-là.
 const FAR_JUMP: float = 12.0
 ## Elle souffle surtout en perçant la surface, dès que l'évent est sorti de l'eau. Ensuite,
-## un petit souffle à chaque tour de nage. De loin, il reste grand : on ne voit que lui.
+## un petit souffle à chaque tour de nage. De loin, où l'on ne voit que lui, il reste grand
+## et vient deux fois plus souvent.
 const FIRST_BLOW: float = 1.15
 const SMALL_BLOW: float = 0.6
 const BLOW_MOMENT: float = 4.6
@@ -186,6 +187,7 @@ func show_whale(whale: Whale, time: float) -> void:
 	multimesh.visible_instance_count = 0 if whale.is_far else 1
 	_is_far = whale.is_far
 	_blow.show_over_fog(whale.is_far)
+	_spray.visible = not whale.is_far
 	_times.append(time)
 	_places.append(Vector3(whale.position.x, whale.position.y, whale.heading))
 
@@ -263,6 +265,8 @@ func _live(delta: float) -> void:
 	if before < DIVE_START:
 		if before < BLOW_MOMENT and cycle >= BLOW_MOMENT:
 			_held_breath = maxf(_held_breath, FIRST_BLOW if _is_far else SMALL_BLOW)
+		elif _is_far and before < BLOW_MOMENT - ROLL_PERIOD and cycle >= BLOW_MOMENT - ROLL_PERIOD:
+			_held_breath = FIRST_BLOW
 		if _is_under:
 			_change_to(maxf(cycle, DIVE_START))
 		elif cycle >= DIVE_START:
