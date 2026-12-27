@@ -31,6 +31,7 @@ var _ground := LevelledGround.new()
 ## Sols aplanis pour les bâtiments de chaque port.
 var _towns: Dictionary[int, PackedVector2Array] = {}
 var _lands: Array[IslandGround] = []
+var _cliffs: Array[Cliffs] = []
 ## Un par bosquet de la forêt, dans le même ordre.
 var _forests: Array[Vegetation] = []
 var _details := Vector2i(1, 1)
@@ -53,6 +54,11 @@ func show_map(map: SeaMap) -> void:
 		_lands.append(land)
 		_islands.add_child(land)
 	Vegetation.load_models()
+	for relief: Relief in map.reliefs():
+		var cliffs := Cliffs.new(relief)
+		_cliffs.append(cliffs)
+		_islands.add_child(cliffs)
+		cliffs.add_child(Vegetation.stand(Cliffs.FALLEN_ROCK, cliffs.fallen_rocks()))
 	for grove: Forest.Grove in map.forest().groves:
 		var plants := Vegetation.new()
 		plants.grow(map.forest(), grove)
@@ -138,8 +144,8 @@ func clear_ground(center: Vector2, radius: float) -> void:
 ## l'herbe, et la falaise s'ouvre.
 func build_on(center: Vector2, radius: float) -> void:
 	clear_ground(center, radius)
-	for plants: Vegetation in _forests:
-		plants.break_cliffs(center, radius)
+	for cliffs: Cliffs in _cliffs:
+		cliffs.open(center, radius)
 	_cover.clear(center, radius)
 	for tree: int in _map.forest().near(center, radius):
 		if felled.has(tree):

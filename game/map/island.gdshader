@@ -10,6 +10,8 @@ const int ROCK = 4;
 const int EARTH = 5;
 // Unités de carte couvertes par une image.
 const float TILE = 12.0;
+// La roche des parois se lit en plus grand.
+const float CLIFF_TILE = 1.4;
 
 uniform sampler2D noise : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray grounds : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -77,47 +79,70 @@ void fragment() {
 	moisture += (fine.g - 0.5) * 0.12 + (broad.b - 0.5) * 0.06;
 	float steepness = 1.0 - normalize(up).y;
 
-	vec3 color = paint(SAND, place, dx, dy) * vec3(0.84, 0.82, 0.8);
-	vec3 surface = surface_at(SAND, place, dx, dy);
+	// La roche perce sur les pentes raides, et de plus en plus vers les sommets.
+	float bare = mix(0.3, 0.06, smoothstep(44.0, 78.0, height + (broad.b - 0.5) * 24.0));
+	float stone = smoothstep(bare, bare + 0.12, steepness + (fine.g - 0.5) * 0.16);
 	float inland = smoothstep(0.9, 1.75, height + (broad.b - 0.5) * 1.1);
 	float dry = inland * (1.0 - smoothstep(0.13, 0.2, moisture));
 	// La palmeraie garde un sol d'herbe claire et de sable ; le sous-bois commence plus haut.
 	float wild = inland * smoothstep(0.46, 0.54, moisture) * smoothstep(11.0, 19.0, height + (fine.b - 0.5) * 10.0);
 	float sandy = inland * (1.0 - smoothstep(2.0, 6.5, height + (broad.g - 0.5) * 7.0)) * smoothstep(0.52, 0.7, fine.r);
-	if (inland > 0.001) {
+	float earth = max(swamp, smoothstep(0.1, 0.6, mark.r + (fine.b - 0.5) * 0.5) * 0.9);
+
+	// Sous la roche pleine, aucun sol ne se voit : rien à lire.
+	vec3 color = vec3(0.0);
+	vec3 surface = vec3(0.0);
+	bool is_soil = stone < 1.0;
+	if (is_soil) {
+		color = paint(SAND, place, dx, dy) * vec3(0.84, 0.82, 0.8);
+		surface = surface_at(SAND, place, dx, dy);
+	}
+	if (is_soil && inland > 0.001) {
 		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.82, 0.95, 0.83), vec3(1.02, 1.0, 0.9), broad.g), surface_at(GRASS, place, dx, dy));
 	}
-	if (dry > 0.001) {
+	if (is_soil && dry > 0.001) {
 		vec3 straw = paint(DRY_GRASS, place, dx, dy);
 		straw = mix(straw, vec3(dot(straw, vec3(0.33))), 0.22);
 		add(color, surface, dry, straw * mix(vec3(0.85, 0.89, 0.78), vec3(1.03, 0.99, 0.9), broad.g), surface_at(DRY_GRASS, place, dx, dy));
 	}
-	if (wild > 0.001) {
+	if (is_soil && wild > 0.001) {
 		add(color, surface, wild, paint(JUNGLE, place, dx, dy) * mix(0.98, 1.2, fine.g), surface_at(JUNGLE, place, dx, dy));
 	}
-	float earth = max(swamp, smoothstep(0.1, 0.6, mark.r + (fine.b - 0.5) * 0.5) * 0.9);
-	if (earth > 0.001) {
+	if (is_soil && earth > 0.001) {
 		add(color, surface, earth, paint(EARTH, place, dx, dy) * mix(vec3(1.18, 1.25, 1.25), vec3(0.64, 0.75, 0.73), swamp), surface_at(EARTH, place, dx, dy));
 	}
-	// La roche perce sur les pentes raides, et de plus en plus vers les sommets.
-	float bare = mix(0.3, 0.06, smoothstep(44.0, 78.0, height + (broad.b - 0.5) * 24.0));
-	float stone = smoothstep(bare, bare + 0.12, steepness + (fine.g - 0.5) * 0.16);
+	vec3 spot = ground / (TILE * CLIFF_TILE);
+	vec3 spot_dx = dFdx(spot);
+	vec3 spot_dy = dFdy(spot);
 	if (stone > 0.001) {
 		// Vue par-dessus sur les pentes douces, de côté sur les parois : jamais étirée.
-		vec3 facing = pow(abs(normalize(up)), vec3(5.0));
+		// Un côté à peine visible ne se lit pas.
+		vec3 facing = max(pow(abs(normalize(up)), vec3(5.0)) - 0.004, 0.0);
 		facing /= facing.x + facing.y + facing.z;
-		vec3 spot = ground / (TILE * 2.0);
 		vec3 rock = vec3(0.0);
 		vec3 rock_surface = vec3(0.0);
-		rock += facing.x * paint(ROCK, spot.zy, dFdx(spot.zy), dFdy(spot.zy));
-		rock += facing.y * paint(ROCK, spot.xz, dFdx(spot.xz), dFdy(spot.xz));
-		rock += facing.z * paint(ROCK, spot.xy, dFdx(spot.xy), dFdy(spot.xy));
-		rock_surface += facing.x * surface_at(ROCK, spot.zy, dFdx(spot.zy), dFdy(spot.zy));
-		rock_surface += facing.y * surface_at(ROCK, spot.xz, dFdx(spot.xz), dFdy(spot.xz));
-		rock_surface += facing.z * surface_at(ROCK, spot.xy, dFdx(spot.xy), dFdy(spot.xy));
+		if (facing.x > 0.0) {
+			rock += facing.x * paint(ROCK, spot.zy, spot_dx.zy, spot_dy.zy);
+			rock_surface += facing.x * surface_at(ROCK, spot.zy, spot_dx.zy, spot_dy.zy);
+		}
+		if (facing.y > 0.0) {
+			rock += facing.y * paint(ROCK, spot.xz, spot_dx.xz, spot_dy.xz);
+			rock_surface += facing.y * surface_at(ROCK, spot.xz, spot_dx.xz, spot_dy.xz);
+		}
+		if (facing.z > 0.0) {
+			rock += facing.z * paint(ROCK, spot.xy, spot_dx.xy, spot_dy.xy);
+			rock_surface += facing.z * surface_at(ROCK, spot.xy, spot_dx.xy, spot_dy.xy);
+		}
 		// Des bancs de calcaire clair, à peine ondulés, donnent l'échelle des parois.
 		float bank = texture(noise, vec2(ground.y * 0.021 + broad.g * 0.18, 0.37)).r;
-		rock *= mix(vec3(0.82, 0.8, 0.78), vec3(1.28, 1.2, 1.06), smoothstep(0.35, 0.65, bank));
+		rock *= mix(vec3(0.62, 0.59, 0.56), vec3(1.02, 0.96, 0.86), smoothstep(0.35, 0.65, bank));
+		// Les fentes sont sombres, et des coulures brunes descendent des corniches.
+		rock *= mix(0.42, 1.12, smoothstep(0.2, 0.62, rock_surface.r)) * mix(0.75, 1.0, rock_surface.b);
+		float streak = texture(noise, vec2((ground.x + ground.z) * 0.05, ground.y * 0.006)).r;
+		rock = mix(rock, rock * vec3(0.78, 0.7, 0.6), smoothstep(0.5, 0.8, streak) * (1.0 - facing.y));
+		// Un peu de mousse là où l'eau peut s'arrêter.
+		float moss = smoothstep(0.35, 0.8, normalize(up).y + (fine.r - 0.5) * 0.8) * 0.45;
+		rock = mix(rock, vec3(0.2, 0.25, 0.09) * (0.6 + rock_surface.r), moss * inland);
 		add(color, surface, stone, rock * mix(0.9, 1.1, broad.r), rock_surface);
 	}
 	// Chaque vague monte un peu sur la plage et laisse le sable plus sombre.
