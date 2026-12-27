@@ -3,7 +3,8 @@ extends Node3D
 ## Clic droit : les navires sélectionnés attaquent l'ennemi visé, vont échanger
 ## au port visé, fondent un port sur l'emplacement visé, débarquent
 ## leurs soldats à terre, ou se rendent à cet endroit. Un pirate ou un baleinier aborde
-## l'ennemi ; avec Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée. Des soldats choisis avec eux prennent les clics à terre.
+## l'ennemi ; avec Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée, les
+## autres navires la canonnent. Des soldats choisis avec eux prennent les clics à terre.
 
 signal order_given(order: Order)
 ## Conseil à montrer au joueur avant qu'un navire n'arrive.
@@ -94,9 +95,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _soldiers != null and _soldiers.aims_at_ship(click.position):
 		return
-	var whale_id: int = _closest_under_pointer(camera, click.position, _whale_positions)
+	var whale_id: int = whale_under(camera, click.position)
 	if whale_id != 0:
-		order_given.emit(WhalingSystem.hunt_order(_selected_ids, whale_id))
+		_strike_whale(whale_id)
 		return
 	var point: Variant = MapSpace.under_pointer(camera, click.position)
 	if point == null:
@@ -148,6 +149,26 @@ func _is_over_exchange_port() -> bool:
 ## Navire ennemi que désigne ce point de l'écran, ou 0.
 func enemy_under(camera: Camera3D, pointer: Vector2) -> int:
 	return _closest_under_pointer(camera, pointer, _enemy_positions)
+
+
+## Baleine que désigne ce point de l'écran, ou 0.
+func whale_under(camera: Camera3D, pointer: Vector2) -> int:
+	return _closest_under_pointer(camera, pointer, _whale_positions)
+
+
+func _strike_whale(whale_id: int) -> void:
+	var whalers: Array[int] = []
+	var others: Array[int] = []
+	for id: int in _selected_ids:
+		var ship: Ship = _view.ships.get(id)
+		if ship != null and ship.ship_class == ShipClass.WHALER:
+			whalers.append(id)
+		else:
+			others.append(id)
+	if not whalers.is_empty():
+		order_given.emit(WhalingSystem.hunt_order(whalers, whale_id))
+	if not others.is_empty():
+		order_given.emit(AttackSystem.attack_order(others, whale_id))
 
 
 func _fight(enemy_id: int, is_sinking: bool) -> void:

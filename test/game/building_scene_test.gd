@@ -181,10 +181,10 @@ func test_the_tavern_tells_both_its_effects() -> void:
 	actions.show_selected(port.id)
 	assert_str(
 		actions.button_for(BuildingSystem.ORDERS[Building.TAVERN]).tooltip_text
-	).contains("recrute").contains("offre une recrue").contains("aborde 25 % plus vite")
+	).contains("recrute").contains("offre une recrue").contains("gagne 4 points de chance à l'abordage")
 	assert_str(BarracksActions.describe(state.balance, Building.TAVERN, 3, Faction.PIRATE)).contains(
 		"3 d'avance"
-	).contains("55 %")
+	).contains("12 points")
 
 
 func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:

@@ -75,19 +75,20 @@ func test_the_mission_only_speeds_up_the_gold_of_its_port() -> void:
 		assert_float(port.harvest_speed(_balance, goods)).is_equal(1.0)
 
 
-func test_a_crew_rested_in_a_tavern_boards_faster_once() -> void:
+func test_a_crew_rested_in_a_tavern_boards_better_once() -> void:
 	_repair(PIRATE_ID)
 	assert_int(_ship(PIRATE_ID).crew_rest).is_equal(0)
-	var usual: float = _time_to_board()
+	_time_to_board()
 	for level: int in [1, 2, 3]:
 		_set_level(PIRATE_ID, Building.TAVERN, level)
 		_repair(PIRATE_ID)
 		assert_int(_ship(PIRATE_ID).crew_rest).is_equal(level)
-		assert_float(_time_to_board()).is_equal_approx(
-			usual / (1.0 + _balance.tavern_boarding_speed[level - 1]), 0.15
+		assert_float(UniqueBuilding.rested_crew_chance(_balance, _ship(PIRATE_ID))).is_equal(
+			_balance.tavern_boarding_chance[level - 1]
 		)
+		_time_to_board()
 		assert_int(_ship(PIRATE_ID).crew_rest).is_equal(0)
-	assert_float(_time_to_board()).is_equal_approx(usual, 0.15)
+	assert_float(UniqueBuilding.rested_crew_chance(_balance, _ship(PIRATE_ID))).is_equal(0.0)
 
 
 func test_a_ship_repaired_halfway_is_not_rested_and_only_its_owner_knows_it_is() -> void:

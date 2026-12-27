@@ -98,7 +98,7 @@ Propres aux pirates :
 | 1 | Comptoir pirate | Débloque ce bâtiment : voir « Comptoir pirate » |
 | 1 | À bout portant | Tirs 25 % plus forts à moins de 15 unités |
 | 2 | Passages de nuit | Contrebandiers 50 % plus fréquents |
-| 2 | Crochets d'abordage | Abordages 40 % plus rapides, comme chez les corsaires français |
+| 2 | Crochets d'abordage | 10 points de chance de plus à l'abordage, comme chez les corsaires français |
 | 2 | Déserteurs | Des soldats d'élite rejoignent le joueur : voir « Unités spéciales » |
 | 3 | Doubles fonds | Un contrebandier prend 2 cargaisons de plus |
 | 3 | Part du butin | 25 points de plus par cargaison à bord d'un navire abordé |
@@ -110,7 +110,7 @@ Propres aux Français :
 | 1 | Ingénieurs du roi | Un vaisseau de ligne coûte 2 ressources de moins, prises sur la plus demandée |
 | 1 | Lettre de marque | Tous les navires du joueur peuvent aborder, comme ceux des pirates |
 | 2 | Grosses pièces | Tirs des gros navires 20 % plus forts |
-| 2 | Crochets d'abordage | Abordages 40 % plus rapides |
+| 2 | Crochets d'abordage | 10 points de chance de plus à l'abordage |
 | 2 | Navire de la Compagnie | Un navire vient vendre le trop-plein des ports : voir « Navire de la Compagnie » |
 | 3 | Hauts bords | 20 % de coque en plus aux gros navires |
 | 3 | Part de prise | 25 points de plus par abordage |
@@ -240,7 +240,7 @@ Le **Fort** n'est pas un bâtiment de plus : c'est le port qui se transforme, au
 | Fort | Tous | 3 bois, 3 pierres | 1, 2, 3, 4 et 5 canons de plus, qui s'ajoutent à ceux de la tour |
 | Fort | Français | | Une recrue commence avec 2, 3, 4, 5 et 6 points d'expérience |
 | Fort | Espagnols | | Les renforts arrivent 2, 2,5, 3, 3,5 et 4 fois plus vite |
-| Taverne | Pirates | 3 bois, 2 pierres | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port aborde 25, 40, 55, 70 et 85 % plus vite, jusqu'à sa prochaine prise |
+| Taverne | Pirates | 3 bois, 2 pierres | Un abordage offre la prochaine recrue ; on peut en garder 1, 2, 3, 4 et 5 d'avance. Un navire réparé dans ce port gagne 4, 8, 12, 16 et 20 points de chance à l'abordage, jusqu'à sa prochaine prise |
 
 - Les murs du Fort sont une étoile à quatre bastions, collée au rempart du port, entre ses deux ailes, d'où il tire. Murs de pierre et toits d'ardoise chez les Français, murs blancs et tuiles chez les Espagnols, pieux, plateformes et toits de paille chez les pirates. Chaque niveau montre un canon de plus : le niveau 2 ajoute la poudrière, le niveau 3 des guérites vers la mer, le niveau 4 une haute tour, le niveau 5 un belvédère et des guérites vers les terres.
 - Les murs de l'étoile sont plus hauts que ceux du port, et sa cour est surélevée. Ses canons tirent du parapet et leurs boulets passent au-dessus des toits du port. La portée et les dégâts ne changent pas.
@@ -537,7 +537,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Huile de baleine | chasse à la baleine, par un baleinier | oui |
 
 - Une cargaison exportée rapporte autant, quelle que soit la ressource, sauf les fourrures d'un joueur qui a une maison des fourrures.
-- Les six premières se récoltent. Le rhum, la toile et la poudre noire se fabriquent : voir « Raffinage ». L'huile vient de la mer : voir « Baleines ». La toile et la poudre noire paient des modules de navire ; aucun prix ne demande encore de rhum.
+- Les six premières se récoltent. Le rhum, la toile et la poudre noire se fabriquent : voir « Raffinage ». L'huile vient de la mer : voir « Baleines ». La toile paie des modules de navire, la poudre noire des soldats ; aucun prix ne demande encore de rhum.
 
 ### Baleines
 
@@ -553,7 +553,11 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
 - Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
 - Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
-- Seul un baleinier la chasse. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités. Pour les autres navires, un message le dit.
+- Seul un baleinier la chasse au harpon. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités.
+- Les autres navires la canonnent. Un clic droit sur elle les fait approcher, et tirer selon leur attitude de tir. La chance de toucher est divisée par 3 ; elle s'affiche au-dessus de la baleine.
+- Elle coule après 30 points de dégâts, qui restent quand elle plonge. Tuée au canon, elle ne donne rien : ni huile, ni nourriture, ni points, ni expérience. Elle ne reparaît pas.
+- Sous l'eau, elle ne se vise pas : le navire va jusqu'au dernier endroit où il l'a vue, et son ordre s'arrête.
+- Sans ordre, un navire ne tire sur une baleine que s'il n'a aucun navire à viser. Il épargne celles que traque un baleinier de son joueur. Un baleinier, un navire neutre et un navire de joueur absent ne tirent jamais sur elles.
 - Le joueur choisit quand lâcher les baleinières, avec le bouton du navire ou la touche H : la baleine doit être en surface, à 36 unités au plus. Elles rament 5 secondes, puis lancent leur harpon.
 - Chance de la prendre : 50 %, 8 points de plus par niveau du baleinier et 8 de moins par niveau de la baleine. « Tuer Willy » en ajoute 10 à chaque fois. À niveaux égaux, elle est donc de 50 %. La bonne distance est entre 14 et 24 unités ; en dehors, la chance est divisée par 3. Seul l'instant du lâcher compte.
 - Deux cercles autour de la baleine traquée bordent la bonne distance ; ils sont verts quand le baleinier y est. Le bouton montre la chance en pourcentage, ou pourquoi il faut attendre.
@@ -737,20 +741,31 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - La frégate a des voiles de lin brut très gonflées, deux voiles carrées au bout du beaupré, un foc, une large bande claire le long des canons, un liseré à la couleur du camp et une figure de proue dorée.
 - Un modèle sert à tous les camps : `ShipModels` lui donne au vol la coque, les voiles et le pavillon du sien. Un navire abordé garde donc sa forme et change de couleurs.
 
+### Améliorations de combat
+
+- À chaque niveau gagné, un navire qui n'est pas un baleinier choisit une amélioration, comme le baleinier choisit les siennes. Le choix est gratuit, se fait en mer et reste acquis, même capturé. On peut reprendre la même. Les modules restent à part ; la barre les propose une fois les améliorations choisies.
+
+| Amélioration | Effet |
+| --- | --- |
+| Tir rapide | recharge des canons 15 % plus courte |
+| Poudre généreuse | 10 points de chance de toucher de plus, à 24 unités ou moins |
+| Balistique | 10 points de chance de toucher de plus, au-delà de 24 unités |
+
+- Les points s'ajoutent à la chance finale, même hors de la bonne distance d'un canon. La portée ne change pas.
+- Un petit navire devenu baleinier garde les améliorations déjà choisies, et prend celles du baleinier ensuite.
+
 ### Modules
 
-- Un navire a trois emplacements, un par niveau, dès le premier. Pour chacun, le joueur choisit entre deux modules. Le choix est définitif, sauf dans un arsenal royal ; un module en retard se choisit avant le suivant.
+- Un navire a deux emplacements : un dès le premier niveau, un au niveau 2. Pour chacun, le joueur choisit entre deux modules. Le choix est définitif, sauf dans un arsenal royal ; un module en retard se choisit avant le suivant.
 - Le choix se fait à moins de 55 unités d'un de ses ports, dans la barre du navire, avec le prix et l'effet affichés. Le module est posé aussitôt, payé avec le stock du port le plus proche.
 
 | Niveau | Module | Effet | Prix |
 | --- | --- | --- | --- |
 | 1, marchands | Grande cale | 1 cargaison de plus, 10 % moins rapide | 3 bois, 1 pierre |
-| 1, pirates | Grappins | contact pour aborder 40 % plus court | 2 bois, 1 pierre |
+| 1, pirates | Grappins | 10 points de chance de plus à l'abordage | 2 bois, 1 pierre |
 | 1 | Voiles renforcées | 15 % plus rapide | 1 bois, 1 toile |
-| 2 | Canons longs | canons qui portent 25 % plus loin | 2 pierres, 1 poudre noire |
-| 2 | Affûts légers | recharge des canons 25 % plus courte | 3 bois, 1 pierre |
-| 3 | Coque doublée | 25 % de coque en plus, ajoutée aussitôt | 4 bois, 2 pierres |
-| 3 | Grand gouvernail | vire 40 % plus vite | 2 bois, 1 toile |
+| 2 | Coque doublée | 25 % de coque en plus, ajoutée aussitôt | 4 bois, 2 pierres |
+| 2 | Grand gouvernail | vire 40 % plus vite | 2 bois, 1 toile |
 
 - Les effets s'ajoutent à ceux du type et du niveau. Les voiles renforcées se voient : un grand foc à la proue.
 - Un navire capturé garde ses modules. S'il lui reste un emplacement, le pirate choisit parmi les siens.
@@ -782,7 +797,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et la place de ses navires ; **leurs canons rechargent seuls et tirent selon leur attitude de tir**.
 
 - **Attitude de tir** : chaque navire a la sienne, réglée dans la barre du bas pour un navire ou un groupe.
-  - **Feu à volonté**, celle d'un navire neuf ou capturé : il tire dès qu'il peut sur tout navire hostile ou neutre à portée. Il épargne celui que son joueur aborde et le galion que son joueur protège.
+  - **Feu à volonté**, celle d'un navire neuf ou capturé : il tire dès qu'il peut sur tout navire hostile ou neutre à portée, ou à défaut sur une baleine en surface. Il épargne celui que son joueur aborde et le galion que son joueur protège.
   - **À mon commandement** : il ne tire que sur ordre : bouton « Feu ! » ou touche F. Chaque ordre fait partir une fois les flancs chargés qui ont une cible.
   - **Cessez le feu** : il ne tire jamais, même attaqué ou envoyé sur une cible.
   - Seul son propriétaire connaît ce réglage. Il reste pendant un voyage. Les navires d'un joueur absent tirent à volonté, et retrouvent leur réglage à son retour.
@@ -807,6 +822,9 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 ### Abordage
 
 - Réservé aux pirates, aux corsaires français qui ont une lettre de marque et aux baleiniers de tous les camps : cible sous 50 % de coque, puis 5 secondes de contact, 1,75 seconde pour un brigantin. Une séparation remet le compte à zéro.
+- **Chance de réussir** : au bout du contact, l'hôte tire au sort. 50 % à niveau égal, 10 points de plus ou de moins par niveau d'écart entre les deux navires, 15 de plus pour un pirate, 15 de moins pour un baleinier. Les Grappins, les Crochets d'abordage et un équipage reposé en ajoutent. Jamais moins de 5 % ni plus de 95 %.
+- Elle se lit avant l'ordre, sous la chance de toucher, au-dessus de l'ennemi que vise le pointeur.
+- **Raté**, l'équipage est repoussé : le navire garde son ordre, se tient à distance de tir et recommence après 15 secondes. La cible ne perd rien, les baleinières rentrent sans perte. Les deux joueurs l'apprennent, et seul celui qui aborde lit sa chance.
 - Un baleinier aborde avec ses baleinières, sans s'approcher. Il les envoie à 30 unités, s'arrête à 20, et elles rament 5 secondes avant le temps de contact. Il lui en faut au moins une en état ; il ne peut pas aborder pendant qu'il dépèce une baleine.
 - Cet abordage échoue si la cible s'éloigne à plus de 40 unités, ou si une de ses bordées touche les baleinières : 15 % de chance pour chaque bordée tirée de leur côté. L'une d'elles chavire alors : elle se repêche et se répare comme à la chasse. Changer d'ordre les rappelle sans perte.
 - Un clic droit d'un baleinier sur un ennemi l'aborde ; avec Ctrl, il l'attaque pour le couler. Dans un groupe, ceux qui ne peuvent pas aborder attaquent. Tous ceux qui voient les deux navires voient les baleinières.

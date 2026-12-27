@@ -10,15 +10,12 @@ const ICONS: Dictionary[int, Texture2D] = {
 	ShipModule.LARGE_HOLD: preload("res://assets/hud/modules/large_hold.svg"),
 	ShipModule.REINFORCED_SAILS: preload("res://assets/hud/modules/reinforced_sails.svg"),
 	ShipModule.GRAPNELS: preload("res://assets/hud/modules/grapnels.svg"),
-	ShipModule.LONG_GUNS: preload("res://assets/hud/modules/long_guns.svg"),
-	ShipModule.LIGHT_CARRIAGES: preload("res://assets/hud/modules/light_carriages.svg"),
 	ShipModule.DOUBLED_HULL: preload("res://assets/hud/modules/doubled_hull.svg"),
 	ShipModule.LARGE_RUDDER: preload("res://assets/hud/modules/large_rudder.svg"),
 }
 ## Ce que change chaque valeur, selon qu'elle augmente ou diminue.
 const EFFECTS: Dictionary[StringName, String] = {
-	&"speed": "vitesse", &"boarding_time": "temps d'abordage",
-	&"gun_reach": "portée des canons", &"gun_reload": "recharge des canons",
+	&"speed": "vitesse",
 	&"hull": "coque", &"turn_rate": "vitesse de virage",
 }
 
@@ -28,6 +25,8 @@ static func describe(balance: Balance, module: int) -> String:
 	var parts: PackedStringArray = []
 	if module == ShipModule.LARGE_HOLD:
 		parts.append("%d cargaison de plus" % balance.large_hold)
+	if module == ShipModule.GRAPNELS:
+		parts.append("%d points de chance de plus à l'abordage" % roundi(balance.grapnels_boarding_chance * 100.0))
 	for stat: StringName in balance.module_effects[module]:
 		var change: float = balance.module_effects[module][stat] - 1.0
 		parts.append("%s %+d %%" % [EFFECTS[stat], roundi(change * 100.0)])

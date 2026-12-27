@@ -49,6 +49,14 @@ static func sees_whale(state: Match, player_id: int, whale: Whale) -> bool:
 	)
 
 
+## Vrai s'il voit la baleine elle-même en surface, pas seulement son souffle.
+static func sees_whale_well(state: Match, player_id: int, whale: Whale) -> bool:
+	return (
+		not whale.is_under and sees(state, player_id, whale.position)
+		and sees_whale(state, player_id, whale)
+	)
+
+
 ## À bord, ils se voient avec leur navire, et personne ne les voit en Europe.
 static func sees_soldiers(state: Match, player_id: int, soldiers: Soldiers) -> bool:
 	if soldiers.owner_id == player_id:
