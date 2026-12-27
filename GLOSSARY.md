@@ -152,6 +152,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Fondation | `Founding` | Création d'un port par un explorateur sur un emplacement réservé |
 | Europe | `Europe` | Bord de carte où partent les cargaisons |
 | Vent | `Wind` | Souffle commun à toute la carte, qui tourne régulièrement ; il accélère ou ralentit les navires |
+| Dérive | `DriftSystem` | Lent déplacement, avec le vent, d'un petit navire vide et sans canon à l'arrêt en mer |
 | Tempête | `Storm` | Zone mobile qui ralentit tous les navires, visible par tous |
 | Force d'une tempête | `strength` | De 0 à 1 : elle fixe la taille et le ralentissement |
 | Vent de tempête | `StormWind`, `gale` | Ce qui plie voiles, palmiers et passants pendant une tempête ; un décor, qui ne ralentit rien |

@@ -912,6 +912,8 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - Il change de cap toutes les 90 secondes, en tournant peu à peu pendant 15 secondes, de 45 à 144 degrés d'un côté ou de l'autre. Ces durées sont divisées par 3 dans une partie d'essai.
 - Un navire va 25 % plus vite vent arrière et 25 % moins vite vent de face. Entre les deux, l'effet suit l'angle ; vent de travers, il est nul.
 - L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau, modules et capacité. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
+- **Dérive** : un petit navire sans canon, sans cargaison et sans soldats dérive avec le vent quand il est à l'arrêt en mer, à 0,6 unité par seconde. Un seul canon ou une seule cargaison le retient. Il ne tourne pas, et un ordre le remet en route.
+- À moins de 55 unités d'un de ses ports ou de 30 unités d'une côte, il est au mouillage et ne dérive pas : le vent ne le pousse jamais à terre. Un navire qui se répare, aborde ou se fait aborder ne dérive pas non plus.
 - Une rose des vents, à côté de la minimap et tournée comme la vue, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
 - Chaque camp a un seul drapeau, sur ses navires, ses ports, son fort et ses bâtiments : croix de Saint-Georges pour les Anglais, trois lys d'or sur bleu pour les Français, croix de Bourgogne rouge sur or pour les Espagnols, crâne et deux sabres sur noir pour les pirates.
 - Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.
