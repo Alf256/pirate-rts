@@ -30,7 +30,8 @@ float bared(vec3 place) {
 void vertex() {
 	body = VERTEX;
 	float bare = smoothstep(-0.004, 0.004, bared(VERTEX));
-	// Les nageoires et la queue sont coupées dès l'amarrage : dressées, elles ne ressemblaient à rien.
+	// Les nageoires et la queue sont coupées dès l'amarrage : dressées, on les prendrait
+	// pour des cônes.
 	float trunk = mix(FLANK, STUMP, smoothstep(-3.2, -4.8, VERTEX.x));
 	VERTEX.z = clamp(VERTEX.z, -trunk, trunk);
 	float width = min(abs(VERTEX.z), 1.5);

@@ -72,6 +72,18 @@ func test_a_carcass_never_goes_through_the_hull() -> void:
 			assert_float(carcass.girth()).is_greater_equal(_trunk(breed) * carcass._size())
 
 
+## Rien ne flotte au-dessus d'elle : son corps et ses deux amarres, rien d'autre.
+func test_nothing_hangs_over_a_carcass() -> void:
+	for breed: int in WhaleBreed.ALL:
+		var carcass: Carcass = auto_free(Carcass.moor(breed, true))
+		var others: Array[Node] = carcass.get_children().filter(
+			func(part: Node) -> bool: return part != carcass._body
+		)
+		assert_array(others).has_size(2)
+		for part: MeshInstance3D in others:
+			assert_object(part.mesh).is_instanceof(CylinderMesh)
+
+
 func test_a_carcass_shrinks_then_sinks() -> void:
 	var carcass: Carcass = auto_free(Carcass.moor(WhaleBreed.SPERM, true))
 	add_child(carcass)
