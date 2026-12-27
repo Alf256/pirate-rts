@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
-const FIELD: Vector2 = Vector2(40, 0)
+const FIELD: Vector2 = Vector2(0, 45)
 
 var _balance: Balance
 var _simulation: Simulation
@@ -68,7 +68,7 @@ func test_faster_carts_still_save_time() -> void:
 func test_only_the_owner_knows_the_reserve() -> void:
 	_port().stockpile[Goods.FOOD] = _limit()
 	_simulation.advance(_balance.harvest_time * 5.0)
-	_state.add_soldiers(PIRATE_ID, _cart().position + Vector2(0, 45))
+	_state.add_soldiers(PIRATE_ID, _cart().position + Vector2(45, 0))
 	var seen: Dictionary = _simulation.view_for(PIRATE_ID).farm_carts[_cart().id].to_dict(false)
 	assert_bool(seen.has("stored") or seen.has("is_loading")).is_false()
 	assert_int(_view(PIRATE_ID).farm_carts[_cart().id].stored).is_equal(0)
