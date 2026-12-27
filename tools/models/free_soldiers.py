@@ -63,6 +63,17 @@ def halberdier(d, sleeves=RED, hose=(0.55, 0.13, 0.10), is_bearded=False):
     d.morion()
 
 
+def pikeman(d, coat=SAFFRON, facing=RED, breeches=(0.55, 0.13, 0.10), stockings=(0.84, 0.79, 0.68), is_bearded=False):
+    """Cuirasse et morion par-dessus le justaucorps."""
+    d.long_coat(coat, facing, facing, breeches, without=('shirt', 'cravat'))
+    d.stockings(stockings)
+    d.wear(SHOES)
+    d.breastplate(1.1)
+    d.stock()
+    face(d, LINEN, is_bearded)
+    d.morion()
+
+
 def buccaneer(d):
     d.buccaneer()
 
@@ -144,8 +155,8 @@ TROOPS = {
         (partial(servant, is_bearded=True), 'servant', placed(CREW, 2)),
     ]),
     'pikemen': ('pikemen', [
-        (partial(halberdier, sleeves=SAFFRON, hose=RED, is_bearded=True), 'ensign', placed(SQUARE, 1, 3, 5)),
-        (partial(halberdier, sleeves=SAFFRON, hose=RED), 'pikeman', placed(SQUARE, 0, 2, 4)),
+        (partial(pikeman, is_bearded=True), 'ensign', placed(SQUARE, 1, 3, 5)),
+        (pikeman, 'pikeman', placed(SQUARE, 0, 2, 4)),
     ]),
     'bombers': ('bombers', [
         (brute, 'brute', placed(GANG, 0, 3)),

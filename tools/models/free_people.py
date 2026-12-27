@@ -756,10 +756,10 @@ class Dresser:
             remember(part, LIMB['head'], 1.0)
             self.parts.append(part)
 
-    def breastplate(self):
+    def breastplate(self, size=1.0):
         part = self.model(BREASTPLATE, 1700)
         repainted(part, lambda pixels: pixels * 1.35 + 0.08)
-        put(part, self.lowered(points_of(part) * [0.4 * 1.2, 0.4 * 1.04, 0.4] + [-0.014, 0, 0.485]))
+        put(part, self.lowered(points_of(part) * [0.4 * 1.2 * size, 0.4 * 1.04 * size, 0.4] + [-0.014, 0, 0.485]))
         remember(part, 0, 1.0)
         self.parts.append(part)
 
@@ -821,8 +821,9 @@ class Dresser:
             else:
                 self.skirted(part, WAIST, is_boot)
 
-    def long_coat(self, coat, facing, waistcoat, breeches=(0.86, 0.83, 0.75), cravat=(0.90, 0.88, 0.82), gold=GOLD):
+    def long_coat(self, coat, facing, waistcoat, breeches=(0.86, 0.83, 0.75), cravat=(0.90, 0.88, 0.82), gold=GOLD, without=()):
         """Justaucorps ouvert sur un gilet, à larges parements, et culotte serrée au genou.
+        `without` : pièces laissées de côté, comme la chemise sous une cuirasse.
 
         Son modèle n'a pas de squelette : on lui en donne un.
         """
@@ -848,6 +849,9 @@ class Dresser:
         colors = {'coat': (coat, 1.0), 'shirt': (cravat, 0.8), 'breeches': (breeches, 0.8), 'cravat': (cravat, 0.3)}
         for kind, faces in (('breeches', 400), ('shirt', 430), ('coat', 1700), ('cravat', 160), ('tabs', None)):
             part = parts[kind][0]
+            if kind in without:
+                bpy.data.objects.remove(part)
+                continue
             if kind in colors:
                 welded(part)
                 material = part.data.materials[0] = part.data.materials[0].copy()
@@ -859,7 +863,7 @@ class Dresser:
             if kind == 'shirt':
                 # Sous l'habit, la chemise ne montre que son devant, son col et ses manchettes.
                 x, y, z = points_of(part).T
-                kept(part, (x > 0.012) & (np.abs(y) < 0.085) | (z > 0.875) | (forearm(points_of(part)) > 0.62))
+                kept(part, (x > 0.012) & (np.abs(y) < 0.085) | (z > 0.885) & (np.abs(y) < 0.045) | (forearm(points_of(part)) > 0.62))
             names, weights = rigged(points_of(part), LONG_COAT_BONES)
             is_cuff = forearm(points_of(part)) > 0.30
             put(part, skeleton.place(points_of(part)))
@@ -1169,7 +1173,7 @@ def plume(color):
 
 def cape(color, lining, length, is_ragged):
     """L'étoffe et sa doublure, un peu en dessous. De l'épaule droite à la gauche, par le dos."""
-    around, rows, top = 26, 9, 0.812
+    around, rows, top = 26, 9, 0.822
     parts = []
     for name, paint, inside in (('cape', color, 0.0), ('lining', lining, 0.006)):
         points = []
@@ -1179,7 +1183,7 @@ def cape(color, lining, length, is_ragged):
                 turn = i / around * 2 - 1
                 angle = math.pi + turn * math.radians(104 - 22 * down)
                 fold = 0.013 * down * math.cos(turn * 15)
-                deep, wide = 0.082 + 0.105 * down + fold - inside, 0.136 + 0.062 * down ** 0.8 + fold - inside
+                deep, wide = 0.096 + 0.175 * down + fold - inside, 0.150 + 0.115 * down ** 0.8 + fold - inside
                 # Le col tombe des épaules, puis l'étoffe pend.
                 slope = 0.045 * abs(math.sin(angle)) ** 2 * (1 - down)
                 hem = 0.05 * (math.sin(i * 2.4) * math.sin(i * 1.1 + 1)) * down ** 4 if is_ragged else 0
