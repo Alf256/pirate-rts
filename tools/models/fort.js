@@ -1,4 +1,4 @@
-import { Builder } from './builder.js';
+import { Builder, PAVERS } from './builder.js';
 import { GROUND } from './courts.js';
 import { arcade, doorAt, house, onWalls, STYLES, windowAt } from './houses.js';
 import { SCALE } from './ports.js';
@@ -99,7 +99,7 @@ function logWalls(b, top = WALK) {
 function terraces(b, style) {
   const isWooden = style.faction === 'pirate';
   const [floor, wall] = isWooden ? ['greyPlanks', 'darkPlanks'] : ['paving', wallOf(style)];
-  const top = (points) => b.sheet(floor, points.map(([x, z]) => [x, WALK, z]).reverse());
+  const top = (points) => b.sheet(floor, points.map(([x, z]) => [x, WALK, z]).reverse(), false, isWooden ? undefined : PAVERS);
   for (const turn of quarters) {
     b.at(0, 0, 0, -turn, () => {
       const [p1, p2, p3, p4, p5] = CORNER;
@@ -112,7 +112,9 @@ function terraces(b, style) {
       b.box(trimOf(style), [0.22, 0.1, YARD * 2], YARD + 0.05, WALK + 0.02, 0);
     });
   }
-  b.box(isWooden ? 'sand' : 'paving', [YARD * 2, 0.06, YARD * 2], 0, GROUND + LIFT - 0.02, 0);
+  const yard = [[YARD * 2, 0.06, YARD * 2], 0, GROUND + LIFT - 0.02, 0];
+  if (isWooden) b.box('sand', ...yard);
+  else b.paved(...yard);
   // Un escalier monte de la cour au bastion.
   const step = (WALK - LIFT) / 9;
   for (let i = 0; i < 9; i++) b.box(isWooden ? 'planks' : 'paleStone', [0.3, (i + 1) * step, 0.8], 0.1 + i * 0.3, LIFT + ((i + 1) * step) / 2, -YARD + 0.4);
@@ -143,8 +145,11 @@ function gate(b, style, side, height) {
 
 /** Chaussées devant la porte du port, puis devant celle des terres. */
 function causeways(b, style) {
-  const tile = style.faction === 'pirate' ? 'greyPlanks' : 'paving';
-  for (const side of [-1, 1]) b.box(tile, [1.7, 0.06, 2.1], side * (SIDE + 1), GROUND, 0);
+  for (const side of [-1, 1]) {
+    const slab = [[1.7, 0.06, 2.1], side * (SIDE + 1), GROUND, 0];
+    if (style.faction === 'pirate') b.box('greyPlanks', ...slab);
+    else b.paved(...slab);
+  }
 }
 
 /** Logis de la troupe, au fond de la cour. */
@@ -284,7 +289,8 @@ function grand(b, style) {
         b.box(trimOf(style), [wide + 0.16, 0.12, wide + 0.16], 0, top - 0.06, 0);
         for (const x of [-0.75, 0.75]) b.box('shadow', [0.12, 0.6, 0.06], x, WALK + 0.95, -BATTERY.half);
       }
-      b.box(isWooden ? 'greyPlanks' : 'paving', [wide, 0.1, wide], 0, top + 0.02, 0);
+      if (isWooden) b.box('greyPlanks', [wide, 0.1, wide], 0, top + 0.02, 0);
+      else b.paved([wide, 0.1, wide], 0, top + 0.02, 0);
       for (const turn of quarters) {
         b.at(0, top, 0, turn, () => {
           for (const x of [-1.1, -0.55, 0, 0.55, 1.1]) {

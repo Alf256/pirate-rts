@@ -72,6 +72,8 @@ export function moveHolds(cloth, matrix) {
 
 /** Longueur du modèle couverte par une image, et taille des carreaux d'une face. */
 const TILE_LENGTH = 3.2;
+/** Longueur couverte par une image de pavés au port : `WingFloor.PAVERS` dans le jeu. */
+export const PAVERS = 1.6;
 const PANE = 1.1;
 /** Matières dont le dessin suit la longueur de la pièce. */
 const hasGrain = (tile) => /planks/i.test(tile);
@@ -299,6 +301,13 @@ export class Builder {
       }
     }
     this.raw('atlas', fitUv(flatGeometry(position, uv, normal), region(tile)));
+  }
+
+  /** Dalle pavée, vue de dessus : `depth` est son épaisseur, `y` le milieu de sa hauteur. */
+  paved([width, height, depth], x, y, z) {
+    this.box('paleStone', [width, height, depth], x, y - 0.01, z);
+    const [w, top, d] = [width / 2, y + height / 2, depth / 2];
+    this.sheet('paving', [[x - w, top, z + d], [x + w, top, z + d], [x + w, top, z - d], [x - w, top, z - d]], false, PAVERS);
   }
 
   /** Triangles dont les coordonnées de texture sont données dans l'image de cette matière. */

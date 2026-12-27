@@ -381,7 +381,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Fort | 3 bois, 3 pierres | Le port entier devient un Fort : des murs et une cour, collés à son rempart | Un canon de plus, et les soldats des Français et des Espagnols : voir « Fort et taverne » |
 
 - Le port s'étend lui-même : l'entrepôt et le chantier naval sont deux ailes qui prolongent son quai d'un côté, en suivant la forme de la côte. Au bord de l'eau, le quai porte les magasins ou la cale ; derrière lui, une rue puis un deuxième rang de bâtiments vers les terres. Un port neuf n'a aucune aile, et elles grandissent avec les travaux puis avec chaque niveau.
-- Le sol d'une aile est d'un seul tenant, du bord de l'eau au fond des cours, avec une bordure nette et sans pointe. Ses dalles, ou ses planches chez les pirates, ont partout la taille et le sens de celles du port.
+- Le sol d'une aile est d'un seul tenant, du bord de l'eau au fond des cours, avec une bordure nette et sans pointe. Ses dalles, ou ses planches chez les pirates, ont partout la taille et le sens de celles du port. Les pavés sont petits : une image de pierre y couvre 1,6 m, contre 3,2 m sur les murs.
 - Deux ports ne se ressemblent pas. Le côté de chaque aile, l'ordre de ses bâtiments, leur écart et la placette au bord de l'eau se déduisent de la place du port : les mêmes chez tous les joueurs, à chaque partie. Le chantier naval prend toujours une place d'où un navire part vers le large, et un navire se construit sur sa rampe dès le début de ses travaux.
 - Rien ne pousse et on ne peut rien bâtir où une aile viendra, ni là où viendront les murs du Fort, à 11 unités du port, et jusqu'à 14,5 si ses ailes manquent de place.
 - Les routes et les soldats contournent les ailes et les murs du Fort. On entre dans une aile par la grande porte, côté terres, ou par les marches au bout du quai.
@@ -808,6 +808,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 
 ### Brouillard de guerre
 
+- La minimap est ronde, dans un cadre propre à la faction jouée : trois fleurs de lys, croix de Bourgogne ou blaireau pirate. Son nord reste en haut, comme sur le cadre ; quand la vue tourne, c'est le rectangle blanc de la vue qui tourne. Les quatre coins de la carte passent sous le cadre : un navire qui s'y trouve se montre au bord du cercle.
 - La carte se découvre en explorant. Elle est une carte au trésor, sur la mer comme sur la minimap, avec trois états :
   - **jamais vu** : du parchemin vierge, avec des vagues dessinées, le blaireau, « Terre inconnue » ou un serpent de mer. Les îles, les gisements, les ports et leurs emplacements y sont cachés ;
   - **déjà vu** : dessiné à l'encre sur le parchemin ;
@@ -838,7 +839,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Il change de cap toutes les 90 secondes, en tournant peu à peu pendant 15 secondes, de 45 à 144 degrés d'un côté ou de l'autre. Ces durées sont divisées par 3 dans une partie d'essai.
 - Un navire va 25 % plus vite vent arrière et 25 % moins vite vent de face. Entre les deux, l'effet suit l'angle ; vent de travers, il est nul.
 - L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau, modules et capacité. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
-- Une rose des vents, dans le coin de la minimap et tournée comme elle, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
+- Une rose des vents, à côté de la minimap et tournée comme la vue, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
 - Chaque camp a un seul drapeau, sur ses navires, ses ports, son fort et ses bâtiments : croix de Saint-Georges pour les Anglais, trois lys d'or sur bleu pour les Français, croix de Bourgogne rouge sur or pour les Espagnols, crâne et deux sabres sur noir pour les pirates.
 - Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Builder, grid } from './builder.js';
+import { Builder, grid, PAVERS } from './builder.js';
 import { harpedCorners } from './hacienda.js';
 import { arcade, doorAt, house, STYLES, windowAt, onWalls } from './houses.js';
 import {
@@ -34,7 +34,7 @@ export function quay(b, style, [back, front, half], { hasFenders = true, sides =
   const deck = hasFenders ? DECK : 0;
   const top = (tile, from, to, y, isUpright) => b.sheet(tile, [
     [from, y, half], [to, y, half], [to, y, -half], [from, y, -half],
-  ], isUpright);
+  ], isUpright, isWooden ? undefined : PAVERS);
   top(isWooden ? 'greyPlanks' : 'paving', back, front - deck, GROUND);
   const edge = isWooden ? 'darkPlanks' : 'paleStone';
   // Muret du côté des terres et sur les flancs.
