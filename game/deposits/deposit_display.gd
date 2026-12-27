@@ -33,10 +33,10 @@ func show_view(view: PlayerView) -> void:
 	# Une exploitation dort la nuit, et rien d'autre n'arrête ses ouvriers.
 	var is_rest: bool = not DayCycle.is_work_time(view.balance(), view.time)
 	var states: Dictionary[Deposit, int] = {}
-	var extensions: Dictionary[Deposit, Worksite] = {}
+	var works: Dictionary[Deposit, Worksite] = {}
 	for site: Worksite in view.worksites.values():
-		if site.kind == Worksite.Kind.EXTENSION and site.goods != Goods.NONE:
-			extensions[_map.deposit_for(
+		if site.kind in [Worksite.Kind.EXTENSION, Worksite.Kind.UPGRADE] and site.goods != Goods.NONE:
+			works[_map.deposit_for(
 				view.ports[site.port_id].position, _harvest_range, site.goods
 			)] = site
 		if site.kind == Worksite.Kind.EXPLOITATION:
@@ -55,7 +55,7 @@ func show_view(view: PlayerView) -> void:
 				_map.farm_yard(opened),
 				FarmExtension.level_of(port, FarmExtension.RESERVE, goods, -1),
 				FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1),
-				extensions.get(opened)
+				works.get(opened)
 			)
 			_nodes[opened].show_workers(view.players[port.owner_id].faction, is_rest)
 	for deposit: Deposit in _nodes:

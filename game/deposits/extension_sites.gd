@@ -42,13 +42,14 @@ const FISH_RESERVES: Dictionary[int, PackedScene] = {
 }
 
 
-## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement.
+## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement. `level` :
+## taille de la réserve.
 static func create(
-	extension: int, faction: int, goods: int, building: int = Building.NONE
+	extension: int, faction: int, goods: int, building: int = Building.NONE, level: int = 1
 ) -> Node3D:
 	var site: Node3D = FactionModels.create(scene(extension, faction, goods, building))
 	if extension == FarmExtension.RESERVE:
-		ReserveModels.fit(site, faction, goods, 1, building)
+		ReserveModels.fit(site, faction, goods, level, building)
 	return site
 
 

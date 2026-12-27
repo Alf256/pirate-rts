@@ -89,12 +89,12 @@ function sawSite(style) {
   });
 }
 
-/** Le terrain se borde, se remplit de terre, puis se plante. */
+/** Le terrain se borde, se remplit de terre, puis se plante. Ses matériaux laissent la place des niveaux suivants. */
 function nurserySite(style) {
   const at = (stage) => (b) => atNursery(b, () => nursery(b, style, 1, stage));
   return layered({
     '1_1': (b) => atNursery(b, () => stakes(b, 2.8, 1.3)),
-    '1_4': (b) => atNursery(b, () => supplies(b, -0.4, 0, 1.15)),
+    '1_4': (b) => atNursery(b, () => supplies(b, 3.25, 0, 0.1, -Math.PI / 2)),
     '2_2': at(2),
     '3_3': at(3),
     '4_4': at(4),

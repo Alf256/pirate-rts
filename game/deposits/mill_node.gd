@@ -10,6 +10,8 @@ var _faction: int = -1
 var _level: int = 0
 ## Son chantier, tant qu'aucun niveau n'est bâti, ou null.
 var _site: Node3D
+## Ce qui l'entoure pendant une amélioration, ou null.
+var _works: Node3D
 
 
 ## `goods` : ressource du gisement. `outward` : vers le fond de la cour.
@@ -19,6 +21,7 @@ func show_mill(goods: int, faction: int, level: int, outward: Vector2) -> void:
 	_faction = faction
 	_level = level
 	_site = null
+	_works = null
 	_turn(goods, outward)
 	for old: Node in get_children():
 		old.queue_free()
@@ -40,6 +43,24 @@ func show_site(goods: int, faction: int, outward: Vector2, progress: float) -> v
 		_site.scale = Vector3.ONE * _size(goods)
 		add_child(_site)
 	ConstructionStage.show_layers(_site, ConstructionStage.of(progress))
+
+
+## Les travaux d'une amélioration. `progress` : de 0 à 1, ou -1 sans travaux.
+func show_works(goods: int, progress: float) -> void:
+	if progress < 0.0:
+		if _works != null:
+			_works.queue_free()
+			_works = null
+		return
+	if _works == null:
+		_works = UpgradeWorks.of_extension(FarmExtension.in_yard(goods), _faction, goods, _level)
+		_works.scale = Vector3.ONE * _size(goods)
+		add_child(_works)
+	ConstructionStage.show_layers(_works, ConstructionStage.of(progress))
+
+
+func works() -> Node3D:
+	return _works
 
 
 func site() -> Node3D:

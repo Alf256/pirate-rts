@@ -176,7 +176,7 @@ func reaped() -> float:
 ## Sa maison, au milieu de cette cour, dans l'architecture de son propriétaire. À montrer
 ## après `show_turn`.
 ## `mill_level` : 0 tant que son moulin, ou son indigoterie, n'est pas bâti. `site` : les
-## travaux d'une extension, ou null.
+## travaux de la maison ou d'une extension, ou null.
 func show_house(
 	faction: int, level: int, yard: FarmYard, reserve_level: int = 0, mill_level: int = 0,
 	site: Worksite = null
@@ -198,12 +198,26 @@ func show_house(
 	_show_mill(faction, mill_level, yard, mill_site)
 	_house.show_house(faction, level, _goods, reserve_level)
 	_house.show_reserve_site(_goods, -1.0 if reserve_site == null else reserve_site.progress())
+	_show_works(site if mill_site == null and reserve_site == null else null)
 	var levels: Array[int] = [
 		level, 1 if reserve_site != null else reserve_level, int(has_mill)
 	]
 	if _path == null or _path_levels != levels:
 		_path = _find_path(faction, levels, yard)
 		_path_levels = levels
+
+
+## Les améliorations de ce qui est déjà bâti.
+func _show_works(site: Worksite) -> void:
+	var progress: float = -1.0 if site == null else site.progress()
+	var is_mill: bool = site != null and site.extension != FarmExtension.NONE and (
+		site.extension == FarmExtension.in_yard(_goods)
+	)
+	if _mill != null and _mill.level() > 0:
+		_mill.show_works(_goods, progress if is_mill else -1.0)
+	_house.show_works(
+		_goods, site != null and site.extension == FarmExtension.RESERVE, -1.0 if is_mill else progress
+	)
 
 
 func _show_mill(faction: int, level: int, yard: FarmYard, site: Worksite) -> void:

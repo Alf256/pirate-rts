@@ -129,6 +129,16 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 		if not node.has_worksite(site.id):
 			node.add_extension_site(site.id, port.building_at(site.place), site.extension)
 		node.show_worksite(site.id, site.progress())
+	for site: Worksite in sites:
+		if site.goods != Goods.NONE or site in risen or site.kind not in [
+			Worksite.Kind.UPGRADE, Worksite.Kind.EXTENSION
+		]:
+			continue
+		standing.append(site.id)
+		if not node.has_worksite(site.id):
+			var index: int = port.building_at(site.place)
+			node.add_upgrade_site(site.id, index, site.extension, _level_under(port, site, index))
+		node.show_worksite(site.id, site.progress())
 	node.keep_worksites(standing)
 	node.show_walls(_map.port_plan(port.position))
 
@@ -143,6 +153,15 @@ func _new_extensions(port: Port, sites: Array[Worksite]) -> Array[Worksite]:
 		return index >= 0 and FarmExtension.level_of(
 			port, site.extension, Building.HARVESTS[port.buildings[index]], index
 		) == 0
+	)
+
+
+## Le niveau de ce que ces travaux améliorent, tant qu'ils durent.
+func _level_under(port: Port, site: Worksite, index: int) -> int:
+	if index < 0 or site.extension == FarmExtension.NONE:
+		return 1
+	return FarmExtension.level_of(
+		port, site.extension, Building.HARVESTS[port.buildings[index]], index
 	)
 
 

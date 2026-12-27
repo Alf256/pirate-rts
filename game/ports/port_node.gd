@@ -355,6 +355,28 @@ func add_extension_site(site_id: int, index: int, extension: int) -> void:
 	_models[index].add_child(_sites[site_id])
 
 
+## L'amélioration d'un bâtiment, ou du port si `index` vaut -1. `extension` : ce qu'on améliore
+## chez lui, et `level` son niveau, ou `FarmExtension.NONE` pour le bâtiment lui-même.
+func add_upgrade_site(
+	site_id: int, index: int, extension: int = FarmExtension.NONE, level: int = 1
+) -> void:
+	if index < 0:
+		_sites[site_id] = UpgradeWorks.of_port()
+		_body.add_child(_sites[site_id])
+		return
+	var building: int = _buildings[index]
+	if extension != FarmExtension.NONE:
+		_sites[site_id] = UpgradeWorks.of_extension(
+			extension, _faction, Building.HARVESTS[building], level, building
+		)
+		_models[index].add_child(_sites[site_id])
+		return
+	_sites[site_id] = UpgradeWorks.of_building(building, _faction)
+	_models[index].add_child(_sites[site_id])
+	if _wings.has(building):
+		WingModel.follow(_sites[site_id], _models[index].global_transform, _wings[building])
+
+
 ## `progress` : part du travail déjà faite, de 0 à 1.
 func show_worksite(site_id: int, progress: float) -> void:
 	_stages[site_id] = ConstructionStage.of(progress)
