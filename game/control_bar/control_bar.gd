@@ -123,6 +123,7 @@ func _refresh_panel() -> void:
 	_ships.visible = _ship_panel.visible
 	# À côté des soldats, la barre passerait sous la boussole.
 	_ammo_choice.set_squeezed(_soldiers_panel.visible)
+	_ship_panel.set_squeezed(_soldiers_panel.visible)
 	var is_wanted: bool = _ship_panel.visible or _soldiers_panel.visible
 	if is_wanted and not _panel.visible:
 		_panel.modulate.a = 0.0

@@ -93,19 +93,27 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	assert_int(_shown_cards(panel).size()).is_equal(2)
 
 
-## Près d'un chantier naval : une ligne pour les canons, une pour les munitions.
-func test_the_yard_only_adds_two_lines_to_the_bar() -> void:
+## Les lignes des canons et des munitions tiennent dans l'onglet : la barre ne grandit pas.
+func test_the_bar_keeps_its_size_near_a_yard() -> void:
 	var port: Port = _state.ports[_port_id]
 	port.add_building(Building.SHIPYARD, PORT_PLACE + Vector2(0, -12))
 	port.armory = {GunType.HEAVY_CANNON: 5, GunType.GREAT_CULVERIN: 5}
 	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
 	_show()
 	_bar.set_selected(_ships.slice(0, 1))
-	await await_idle_frame()
-	await await_idle_frame()
-	assert_bool((_bar.get_node("%ShipPanel").get_node("%GunRack") as Control).visible).is_true()
-	assert_float(_panel().size.x).is_less_equal(560.0)
-	assert_float(_panel().size.y).is_less_equal(174.0)
+	for tab: ShipPanel.Tab in ShipPanel.Tab.values():
+		_bar.get_node("%ShipPanel").show_tab(tab)
+		await await_idle_frame()
+		await await_idle_frame()
+		assert_bool((_bar.get_node("%ShipPanel/%GunRack") as Control).is_visible_in_tree()).is_equal(
+			tab == ShipPanel.Tab.ARMS
+		)
+		assert_float(_panel().size.x).override_failure_message(
+			"%d : %s" % [tab, _panel().size]
+		).is_less_equal(560.0)
+		assert_float(_panel().size.y).override_failure_message(
+			"%d : %s" % [tab, _panel().size]
+		).is_less_equal(126.0)
 
 
 func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
@@ -133,6 +141,42 @@ func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
 		assert_float(_panel().size.y).override_failure_message(
 			"%s : %s" % [choice, _panel().size]
 		).is_less_equal(most.y)
+
+
+## Avec des soldats, le navire n'a que sa fiche ; seul, il retrouve son onglet.
+func test_a_ship_and_soldiers_together_leave_the_compass_free() -> void:
+	var port: Port = _state.ports[_port_id]
+	port.add_building(Building.SHIPYARD, PORT_PLACE + Vector2(0, -12))
+	port.armory = {GunType.HEAVY_CANNON: 15, GunType.GREAT_CULVERIN: 15, Ammo.CHAIN_SHOT: 300}
+	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
+	var units: Array[int] = []
+	for index: int in 2:
+		units.append(_state.add_soldiers(PLAYER_ID, PORT_PLACE + Vector2(0, 5 * index)).id)
+	_show()
+	var panel: ShipPanel = _bar.get_node("%ShipPanel")
+	panel.show_tab(ShipPanel.Tab.ARMS)
+	_bar.set_selected(_ships.slice(0, 1))
+	_bar.select_soldiers(units)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_int(_shown_cards(panel).size()).is_equal(1)
+	assert_bool(_panel().get_global_rect().intersects(
+		_bar.wind_rose.get_global_rect()
+	)).override_failure_message(str(_panel().size)).is_false()
+	_bar.select_soldiers([])
+	assert_bool((panel.get_node("%GunRack") as Control).is_visible_in_tree()).is_true()
+
+
+## Le cas le plus large : un module et quatre classes à choisir.
+func test_the_class_choice_leaves_the_compass_free() -> void:
+	_state.ships[_ships[0]].ship_class = ShipClass.SMALL
+	_state.ships[_ships[0]].experience = 3
+	_show()
+	_bar.set_selected(_ships.slice(0, 1))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool((_bar.get_node("%ShipPanel/%ShipClassChoice") as Control).is_visible_in_tree()).is_true()
+	assert_bool(_panel().get_global_rect().intersects(_bar.wind_rose.get_global_rect())).is_false()
 
 
 func test_repairing_shows_its_price_before_the_player_pays() -> void:

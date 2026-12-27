@@ -12,6 +12,7 @@ enum {
 	LIGHTHOUSE,
 	SAWMILL,
 	SMUGGLERS_POST,
+	FISHING_HUT,
 }
 
 const NONE: int = -1
@@ -21,6 +22,7 @@ const TURNS: int = 24
 ## Ceux de tous les camps, dans l'ordre du menu.
 const COMMON: Array[int] = [
 	WAREHOUSE, SHIPYARD, FORT, TOWER, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL, SAWMILL,
+	FISHING_HUT,
 ]
 ## Bâtiments qu'un camp est seul à construire, et ce camp. `UniqueBuilding` en donne l'effet.
 const UNIQUE: Dictionary[int, int] = {
@@ -43,6 +45,8 @@ const TRADERS: Array[int] = [Faction.FRENCH, Faction.SPANISH]
 ## Bâtiments qu'une compétence débloque, et son nom. Pris par un joueur qui ne l'a pas, ils
 ## n'ont pas d'effet.
 const UNLOCKED: Dictionary[int, StringName] = {SMUGGLERS_POST: &"smugglers_post"}
+## Ce que récoltent seuls les bâtiments qui sont des exploitations : voir `ExploitationSystem`.
+const HARVESTS: Dictionary[int, int] = {SAWMILL: Goods.WOOD, FISHING_HUT: Goods.FOOD}
 ## Ce que fabriquent les bâtiments de raffinage.
 const PRODUCTS: Dictionary[int, int] = {
 	DISTILLERY: Goods.RUM,
@@ -68,6 +72,7 @@ const NAMES: Dictionary[int, String] = {
 	LIGHTHOUSE: "Phare",
 	SAWMILL: "Scierie",
 	SMUGGLERS_POST: "Comptoir pirate",
+	FISHING_HUT: "Cabane de pêcheur",
 }
 
 
@@ -80,14 +85,20 @@ static func is_barracks(building: int) -> bool:
 	return building in BARRACKS.values()
 
 
-## Faux pour un chantier naval : sa cale reste face à l'eau.
+## Vrai s'il se bâtit au bord de l'eau, le long de la côte.
+static func is_coastal(building: int) -> bool:
+	return building == FISHING_HUT or is_lighthouse(building)
+
+
+## Faux pour un chantier naval et une cabane de pêcheur : ils restent face à l'eau.
 static func can_turn(building: int) -> bool:
-	return building != SHIPYARD
+	return building not in [SHIPYARD, FISHING_HUT]
 
 
-## Une scierie se choisit avec les exploitations et s'améliore comme elles.
+## Une scierie et une cabane de pêcheur se choisissent avec les exploitations et s'améliorent
+## comme elles.
 static func is_exploitation(building: int) -> bool:
-	return building == SAWMILL
+	return HARVESTS.has(building)
 
 
 ## Vrai si des porteurs lui apportent des ressources par une route.

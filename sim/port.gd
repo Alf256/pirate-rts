@@ -132,8 +132,20 @@ func store_arms(gun: int, count: int) -> void:
 func offered_goods() -> Array[int]:
 	return Goods.ALL.filter(
 		func(goods: int) -> bool:
-			return goods in harvestable or stock_of(goods) > 0 or goods in products()
+			return (
+				goods in harvestable or stock_of(goods) > 0
+				or goods in products() or goods in harvests()
+			)
 	)
+
+
+## Ce que ses bâtiments récoltent seuls, comme une scierie.
+func harvests() -> Array[int]:
+	var found: Array[int] = []
+	for building: int in Building.HARVESTS:
+		if has_building(building):
+			found.append(Building.HARVESTS[building])
+	return found
 
 
 ## Ressources que ses bâtiments fabriquent.

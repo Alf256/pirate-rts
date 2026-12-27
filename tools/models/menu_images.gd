@@ -18,6 +18,7 @@ const NAMES: Dictionary[int, String] = {
 	Building.WAREHOUSE: "warehouse", Building.SHIPYARD: "shipyard", Building.FORT: "fort", Building.TOWER: "tower",
 	Building.DISTILLERY: "distillery", Building.CLOTH_WORKSHOP: "cloth_workshop", Building.POWDER_MILL: "powder_mill",
 	Building.SAWMILL: "sawmill", Building.TRADING_POST: "trading_post", Building.LIGHTHOUSE: "lighthouse",
+	Building.FISHING_HUT: "fishing_hut",
 	Building.FUR_HOUSE: "fur_house", Building.ROYAL_ARSENAL: "royal_arsenal",
 	Building.MISSION: "mission", Building.MINT: "mint", Building.TAVERN: "tavern",
 	Building.WRECKERS_LIGHT: "wreckers_light",

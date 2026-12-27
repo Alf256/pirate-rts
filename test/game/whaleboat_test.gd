@@ -69,7 +69,7 @@ func test_a_carcass_never_goes_through_the_hull() -> void:
 			var carcass: Carcass = auto_free(Carcass.moor(breed, is_larboard))
 			assert_float(signf(carcass.position.z)).is_equal(-1.0 if is_larboard else 1.0)
 			assert_float(absf(carcass.position.z) - carcass.girth()).is_greater(beam)
-			assert_float(carcass.girth()).is_greater_equal(_trunk(breed) * carcass._size())
+			assert_float(carcass.girth()).is_greater_equal(_trunk(breed) * WhaleLook.BUILDS[breed].z * carcass._size())
 
 
 ## Rien ne flotte au-dessus d'elle : son corps et ses deux amarres, rien d'autre.

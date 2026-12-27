@@ -43,10 +43,11 @@ static func rejection_for(
 
 
 ## Où ce port peut poser ce bâtiment : le milieu du cercle, x et y, puis son rayon. La zone
-## s'étend surtout vers les terres ; celle d'un phare suit la côte, autour du port.
+## s'étend surtout vers les terres ; celle d'un phare ou d'une cabane de pêcheur suit la
+## côte, autour du port.
 static func zone_of(balance: Balance, map: SeaMap, port: Vector2, building: int) -> Vector3:
-	if Building.is_lighthouse(building):
-		return Vector3(port.x, port.y, balance.lighthouse_reach)
+	if Building.is_coastal(building):
+		return Vector3(port.x, port.y, balance.coastal_reach)
 	var center: Vector2 = port - map.port_plan(port).shore.sea() * balance.building_inland
 	return Vector3(center.x, center.y, balance.building_range)
 
@@ -56,9 +57,16 @@ static func trees_on(
 	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], building: int, place: Vector2
 ) -> PackedInt32Array:
 	var standing: PackedInt32Array = []
-	for tree: int in map.forest().near(place, balance.felling_radius_of(building)):
-		if not felled.has(tree):
-			standing.append(tree)
+	var cleared: PackedVector2Array = [place]
+	if building == Building.FISHING_HUT:
+		# Les palmiers de la plage tombent aussi le long du ponton.
+		cleared.append(place + Vector2.from_angle(
+			Doorway.heading_of(map, building, place)
+		) * balance.fishing_shore_range)
+	for center: Vector2 in cleared:
+		for tree: int in map.forest().near(center, balance.felling_radius_of(building)):
+			if not felled.has(tree) and not standing.has(tree):
+				standing.append(tree)
 	return standing
 
 
@@ -78,10 +86,21 @@ static func refusal_of_ground(
 		highest = maxf(highest, height)
 		if map.height_at(place + direction * balance.shipyard_shore_range) < 0.0:
 			is_by_the_sea = true
-	if lowest < balance.building_lowest_ground:
+	# Une cabane de pêcheur avance sur l'eau : seul son milieu est à terre.
+	var is_on_piles: bool = building == Building.FISHING_HUT
+	if (
+		map.height_at(place) < balance.building_lowest_ground
+		or lowest < (balance.fishing_lowest_ground if is_on_piles else balance.building_lowest_ground)
+	):
 		return "Il faut bâtir sur la terre ferme"
 	if highest - lowest > balance.building_steepest_ground:
 		return "Le sol est trop en pente"
-	if Building.is_lighthouse(building) and not is_by_the_sea:
-		return "Un phare se bâtit au bord de l'eau"
+	if is_on_piles:
+		# Son ponton part droit devant elle : c'est là qu'il faut de l'eau.
+		var ahead := Vector2.from_angle(Doorway.heading_of(map, building, place))
+		is_by_the_sea = map.height_at(place + ahead * balance.fishing_shore_range) < 0.0
+	if Building.is_coastal(building) and not is_by_the_sea:
+		return "%s se bâtit au bord de l'eau" % (
+			"Un phare" if Building.is_lighthouse(building) else "Une cabane de pêcheur"
+		)
 	return ""
