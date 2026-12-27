@@ -10,8 +10,13 @@ const SKIN: float = 8.0
 ## Une image plus large est peinte pour l'animal : ce n'est pas une palette.
 const WIDEST_PALETTE: int = 128
 
+## Le bord du brouillard ondule d'autant.
+const FOG_EDGE: float = 6.0
+
 var _time: float = 0.0
 var _spray: SeaSpray
+## Dit si le joueur voit un point de la carte. Vide : on les montre partout.
+var _sight: Callable
 
 
 ## `reach` : distance maximale entre un animal et le milieu du groupe.
@@ -52,6 +57,11 @@ func dress(model: PackedScene) -> void:
 	source.free()
 
 
+## Le brouillard les dessinerait à l'encre : hors de vue, chacun disparaît avec ses gerbes.
+func show_only_in(sight: Callable) -> void:
+	_sight = sight
+
+
 ## Pour les animaux marins : `most` gerbes d'eau au plus à la fois.
 func splash(most: int) -> void:
 	_spray = SeaSpray.new(most)
@@ -86,12 +96,20 @@ func bursts(_at: float) -> Array[SeaSpray.Burst]:
 
 func _show_animals() -> void:
 	if _spray != null:
-		_spray.show_bursts(bursts(_time))
+		_spray.show_bursts(bursts(_time).filter(func(burst: SeaSpray.Burst) -> bool:
+			return _is_seen(MapSpace.to_scene(burst.place))))
 	for index: int in multimesh.instance_count:
-		multimesh.set_instance_transform(index, pose(index, _time))
+		var shown: Transform3D = pose(index, _time)
+		if not _is_seen(shown.origin):
+			shown.basis = Basis.from_scale(Vector3.ZERO)
+		multimesh.set_instance_transform(index, shown)
 		multimesh.set_instance_custom_data(index, Color(
 			pace(index, _time), bend(index, _time), 0.0
 		))
+
+
+func _is_seen(place: Vector3) -> bool:
+	return not _sight.is_valid() or _sight.call(MapSpace.to_map(transform * place), FOG_EDGE)
 
 
 ## Animal en `place`, tourné vers `direction`.

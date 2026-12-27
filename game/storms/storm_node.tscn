@@ -14,7 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/world/storm_lightning.webp" id="12"]
 
 [sub_resource type="ShaderMaterial" id="sea"]
-render_priority = -50
+render_priority = -109
 shader = ExtResource("3")
 shader_parameter/waves = ExtResource("8")
 shader_parameter/foam_map = ExtResource("9")
@@ -26,7 +26,7 @@ size = Vector2(2, 2)
 
 [sub_resource type="ShaderMaterial" id="clouds"]
 resource_local_to_scene = true
-render_priority = -20
+render_priority = -107
 shader = ExtResource("4")
 shader_parameter/banks = ExtResource("10")
 shader_parameter/noise = ExtResource("7")
@@ -35,7 +35,7 @@ shader_parameter/noise = ExtResource("7")
 size = Vector2(2, 2)
 
 [sub_resource type="ShaderMaterial" id="rain"]
-render_priority = -21
+render_priority = -108
 shader = ExtResource("5")
 shader_parameter/rain = ExtResource("11")
 shader_parameter/noise = ExtResource("7")
@@ -45,7 +45,7 @@ material = SubResource("rain")
 size = Vector2(2, 2)
 
 [sub_resource type="ShaderMaterial" id="bolt"]
-render_priority = -19
+render_priority = -106
 shader = ExtResource("6")
 shader_parameter/bolts = ExtResource("12")
 

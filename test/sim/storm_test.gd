@@ -9,6 +9,9 @@ var _balance: Balance
 
 func before_test() -> void:
 	_balance = Balance.new()
+	# D'ici, on voit toute la carte : ces tests suivent la tempête elle-même.
+	_balance.ship_vision = 100000.0
+	_balance.night_vision = 1.0
 
 
 func test_storm_is_born_small_grows_then_fades_without_a_jump() -> void:
@@ -164,7 +167,7 @@ func test_overlapping_storms_do_not_slow_twice() -> void:
 	assert_float(_x(two, FRENCH_ID)).is_equal_approx(_x(one, FRENCH_ID), 0.01)
 
 
-func test_everyone_receives_the_same_storms_and_no_hidden_ship() -> void:
+func test_everyone_inside_receives_the_same_storm_and_no_hidden_ship() -> void:
 	_balance.ship_vision = 5.0
 	_balance.port_vision = 5.0
 	var simulation: Simulation = _on_open_sea()
@@ -176,6 +179,33 @@ func test_everyone_receives_the_same_storms_and_no_hidden_ship() -> void:
 	var received: Storm = PlayerView.from_dict(french).storms.values()[0]
 	assert_vector(received.position).is_equal(Vector2(0, 30))
 	assert_float(received.radius).is_equal(_balance.storm_radius)
+
+
+func test_a_storm_is_sent_only_to_those_who_see_a_part_of_it() -> void:
+	_balance.ship_vision = 40.0
+	_balance.port_vision = 40.0
+	var simulation: Simulation = _on_open_sea()
+	_add_storm(simulation, Vector2(0, 400))
+	var storm: Storm = simulation._state.storms[1]
+	storm.lobes = Vector4(0.1, 0.0, 0.0, 0.05)
+	var ship: Ship = simulation._state.ships[1]
+	for angle: float in [0.0, 1.0, 2.5, 4.0]:
+		var way := Vector2.from_angle(angle)
+		var edge: Vector2 = storm.position + way * storm.reach(way)
+		var closest: float = INF
+		# Le contour n'est pas un cercle : on s'écarte jusqu'à ne plus le toucher.
+		for step: int in 80:
+			ship.position = edge + way * step
+			closest = INF
+			for point: Vector2 in storm.outline(720):
+				closest = minf(closest, point.distance_to(ship.position))
+			if absf(closest - 40.0) > 0.5:
+				assert_bool(_storms(simulation).is_empty()).override_failure_message(
+					"angle %.1f, à %.1f du bord" % [angle, closest]
+				).is_equal(closest > 40.0)
+	ship.position = storm.position
+	assert_array(_storms(simulation)).has_size(1)
+	assert_array(simulation.view_for(PIRATE_ID).to_dict()["storms"] as Array).is_empty()
 
 
 func test_storm_numbers_do_not_count_the_ships_built() -> void:
