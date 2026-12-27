@@ -27,10 +27,15 @@ const DIVE: Array[Vector3] = [
 ]
 ## La baleine à bosse garde le dos haut, puis roule vers le fond.
 const ROUND_DIVE: Array[Vector3] = [
-	Vector3(8.0, AFLOAT, 2.0), Vector3(9.4, -0.15, -7.0), Vector3(10.6, -0.4, -28.0),
-	Vector3(11.8, -1.9, -52.0), Vector3(13.4, -6.4, -58.0), Vector3(15.4, -10.4, -24.0),
+	Vector3(8.0, AFLOAT, 2.0), Vector3(9.4, -0.1, -7.0), Vector3(10.6, -0.1, -26.0),
+	Vector3(11.8, -1.5, -52.0), Vector3(13.4, -5.9, -60.0), Vector3(15.4, -10.4, -24.0),
 	Vector3(17.6, -11.0, 0.0),
 ]
+## Sa bosse se forme, tient, puis se déroule quand la queue se lève.
+const HUMP_START: float = 8.6
+const HUMP_FULL: float = 10.2
+const HUMP_HELD: float = 10.8
+const HUMP_END: float = 12.1
 const CLIMB: Array[Vector3] = [
 	Vector3(20.0, -7.0, 20.0), Vector3(22.2, -1.6, 14.0), Vector3(24.0, AFLOAT, 4.0),
 ]
@@ -65,9 +70,14 @@ const EASE_TIME: float = 1.6
 const FOLLOW_TIME: float = 0.3
 ## Plus loin que cela, elle a changé de place : elle ne glisse pas jusque-là.
 const FAR_JUMP: float = 12.0
-## Moments où elle souffle, et durée d'un souffle.
-const BLOW_MOMENTS: Array[float] = [0.6, 4.6]
-const BLOW_TIME: float = 3.4
+## Elle souffle surtout en perçant la surface, dès que l'évent est sorti de l'eau. Ensuite,
+## un petit souffle à chaque tour de nage. De loin, il reste grand : on ne voit que lui.
+const FIRST_BLOW: float = 1.15
+const SMALL_BLOW: float = 0.6
+const BLOW_MOMENT: float = 4.6
+const VENT_CLEAR: float = 0.12
+## Après un saut, elle attend d'être retombée.
+const BREACH_END: float = 22.6
 
 
 class Splash:
@@ -118,8 +128,9 @@ var is_old: bool = false:
 var _gap: Vector2 = Vector2.ZERO
 var _gap_speed: Vector2 = Vector2.ZERO
 var _eased: float = EASE_TIME
-## Instant du souffle commencé avant de plonger : il finit de monter.
-var _breath: float = DIVE_START
+var _blow := WhaleBlow.new()
+## Force du souffle qui attend que l'évent sorte de l'eau, ou 0.
+var _held_breath: float = 0.0
 ## Place et cap reçus, suivis en douceur. Vide avant la première image.
 var _followed: Array[Vector3] = []
 ## Son élan et son virage, par seconde.
@@ -148,6 +159,7 @@ func _init() -> void:
 	_angles.resize(LINKS)
 	splash(9)
 	add_child(_wake)
+	add_child(_blow)
 	wear(breed)
 
 
@@ -173,8 +185,7 @@ func show_whale(whale: Whale, time: float) -> void:
 	hunter_id = whale.hunter_id
 	multimesh.visible_instance_count = 0 if whale.is_far else 1
 	_is_far = whale.is_far
-	_spray.show_over_fog(whale.is_far)
-	_spray.scale = Vector3.ONE * (FAR_BLOW if whale.is_far else 1.0)
+	_blow.show_over_fog(whale.is_far)
 	_times.append(time)
 	_places.append(Vector3(whale.position.x, whale.position.y, whale.heading))
 
@@ -213,6 +224,7 @@ func advance(delta: float, time: float) -> void:
 	_live(delta)
 	_beat += delta * BEAT
 	_curl(delta)
+	_breathe(delta)
 	_time = cycle
 	_show_animals()
 
@@ -247,11 +259,11 @@ func _follow(place: Vector3, delta: float) -> Vector3:
 func _live(delta: float) -> void:
 	var before: float = cycle
 	_eased += delta
-	_breath += delta
 	cycle += delta
 	if before < DIVE_START:
+		if before < BLOW_MOMENT and cycle >= BLOW_MOMENT:
+			_held_breath = maxf(_held_breath, FIRST_BLOW if _is_far else SMALL_BLOW)
 		if _is_under:
-			_breath = cycle
 			_change_to(maxf(cycle, DIVE_START))
 		elif cycle >= DIVE_START:
 			cycle -= DIVE_START
@@ -259,6 +271,7 @@ func _live(delta: float) -> void:
 		if _is_under:
 			cycle = BOTTOM
 		else:
+			_held_breath = FIRST_BLOW
 			is_breaching = hunter_id == 0 and randi() % CLIMBS_PER_BREACH == 0
 	elif cycle >= PERIOD:
 		_change_to(cycle - PERIOD)
@@ -280,6 +293,32 @@ func _change_to(moment: float) -> void:
 	cycle = moment
 
 
+func _breathe(delta: float) -> void:
+	if cycle >= DIVE_START and cycle <= BOTTOM:
+		_held_breath = 0.0
+	var place: Vector3 = vent()
+	var is_open: bool = place.y > VENT_CLEAR * scale.y
+	var is_leaping: bool = is_breaching and cycle > BOTTOM and cycle < BREACH_END
+	if _held_breath > 0.0 and is_open and not is_leaping:
+		var size: float = scale.x * _held_breath * (FAR_BLOW if _is_far else 1.0)
+		_blow.breathe(WhaleLook.BLOWS[breed] * size, WhaleLook.LEANS[breed])
+		_held_breath = 0.0
+	_blow.advance(delta, place, rotation.y, place.y > 0.0)
+
+
+## Place de l'évent en ce moment, le corps plié comme `animal.gdshader` le dessine.
+func vent() -> Vector3:
+	var on_body: Vector3 = WhaleLook.VENTS[breed] * WhaleLook.BUILDS[breed]
+	var along: float = on_body.x / LINK + MIDDLE
+	var link: int = clampi(int(along), 0, LINKS - 2)
+	var points: PackedVector4Array = spine()
+	var bone: Vector4 = points[link].lerp(points[link + 1], along - link)
+	var middle := Vector2(bone.x, bone.y) + Vector2.from_angle(bone.z).orthogonal() * -on_body.y
+	return transform * (pose(0, cycle) * Vector3(
+		middle.x, middle.y, on_body.z + 0.5 * _curve * on_body.x * on_body.x
+	))
+
+
 func _left_to_ease(ahead: float = 0.0) -> Vector2:
 	var since: float = maxf(_eased + ahead, 0.0)
 	if since >= EASE_TIME:
@@ -290,7 +329,7 @@ func _left_to_ease(ahead: float = 0.0) -> Vector2:
 ## Hauteur et inclinaison en degrés à cet instant du cycle.
 func _body(at: float) -> Vector2:
 	if at < DIVE_START:
-		var turn: float = TAU * (at - BLOW_MOMENTS[0]) / ROLL_PERIOD
+		var turn: float = TAU * (at - BLOW_MOMENT) / ROLL_PERIOD
 		return Vector2(
 			AFLOAT - ROLL_HEIGHT / 2.0 + ROLL_HEIGHT * cos(turn), 2.0 - ROLL_TILT * sin(turn)
 		)
@@ -329,6 +368,9 @@ func _placed(at: float, body: Vector2) -> Transform3D:
 func _curl(delta: float) -> void:
 	var tilt: float = _body(cycle).y + _left_to_ease().y
 	var arch: float = WhaleLook.ARCHES[breed]
+	var hump: float = WhaleLook.HUMPS[breed] * (
+		smoothstep(HUMP_START, HUMP_FULL, cycle) - smoothstep(HUMP_HELD, HUMP_END, cycle)
+	)
 	for link: int in LINKS:
 		var along: float = (link - MIDDLE) * LINK
 		var ahead: float = along * LAG * arch
@@ -337,7 +379,7 @@ func _curl(delta: float) -> void:
 		var back: float = maxf(LINK * 2.0 - along, 0.0) / 11.4
 		var target: float = most * tanh(bent / most) + BEAT_ANGLE * back * back * sin(
 			_beat - back * 2.4
-		)
+		) - hump * along
 		_angles[link] = lerpf(_angles[link], deg_to_rad(target), 1.0 - exp(-delta / SUPPLE_TIME))
 	var speed: float = _drift.length()
 	var curve: float = _turn * scale.x / maxf(speed, 1.0)
@@ -380,14 +422,6 @@ static func _next_link(from: Vector4, angle: float, way: float) -> Vector4:
 
 func bursts(at: float) -> Array[SeaSpray.Burst]:
 	var found: Array[SeaSpray.Burst] = []
-	for moment: float in BLOW_MOMENTS:
-		var age: float = ((_breath if at >= DIVE_START else at) - moment) / BLOW_TIME
-		if age >= 0.0 and age < 1.0:
-			var blowhole: Vector3 = pose(0, moment) * Vector3(WhaleLook.BLOWHOLES[breed], 0.0, 0.0)
-			var blow: Vector2 = WhaleLook.BLOWS[breed]
-			found.append(SeaSpray.Burst.create(
-				Vector2(blowhole.x, blowhole.z), age, blow.x, blow.y, WhaleLook.LEANS[breed]
-			))
 	var splashes: Array[Splash] = _dive.duplicate()
 	if is_breaching:
 		splashes.append_array(_breach)

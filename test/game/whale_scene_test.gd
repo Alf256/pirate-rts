@@ -25,8 +25,6 @@ func before_test() -> void:
 func test_a_whale_blows_dives_then_leaps_out_of_the_water() -> void:
 	var node: WhaleNode = auto_free(WhaleNode.new())
 	add_child(node)
-	assert_int(node.bursts(1.0).size()).is_equal(1)
-	assert_float(node.bursts(1.0)[0].height).is_greater(node.bursts(1.0)[0].radius)
 	assert_float(node.pose(0, 16.0).origin.y).is_less(-8.0)
 	assert_array(node.bursts(16.0)).is_empty()
 	assert_float(node.pose(0, 20.5).origin.y).is_less(0.0)
@@ -37,22 +35,52 @@ func test_a_whale_blows_dives_then_leaps_out_of_the_water() -> void:
 
 ## La baleine à bosse souffle large, la bleue haut et droit, le cachalot court et penché.
 func test_each_breed_has_its_own_shape_and_blow() -> void:
-	var blows: Dictionary[int, SeaSpray.Burst] = {}
+	seed(1)
+	var blows: Dictionary[int, AABB] = {}
 	var meshes: Array[Mesh] = []
 	for breed: int in WhaleBreed.ALL:
 		var node: WhaleNode = auto_free(WhaleNode.new())
 		add_child(node)
 		node.wear(breed)
-		blows[breed] = node.bursts(1.0)[0]
+		_swim_until_it_blows(node)
+		var vent: Vector3 = node.vent()
+		for _step: int in 40:
+			node.advance(1.0 / 60.0, 0.0)
+		blows[breed] = _cloud(node, vent)
 		meshes.append(node.multimesh.mesh)
 		assert_float(node.pose(0, 16.0).origin.y).is_less(-8.0)
 	assert_int(meshes.size()).is_equal(3)
 	assert_object(meshes[0]).is_not_same(meshes[1])
 	assert_object(meshes[1]).is_not_same(meshes[2])
-	assert_float(blows[WhaleBreed.BLUE].height).is_greater(blows[WhaleBreed.HUMPBACK].height * 1.5)
-	assert_float(blows[WhaleBreed.HUMPBACK].radius).is_greater(blows[WhaleBreed.BLUE].radius)
-	assert_float(blows[WhaleBreed.SPERM].lean.x).is_greater(0.5)
-	assert_float(blows[WhaleBreed.SPERM].place.x).is_greater(blows[WhaleBreed.HUMPBACK].place.x)
+	assert_float(blows[WhaleBreed.BLUE].size.y).is_greater(blows[WhaleBreed.HUMPBACK].size.y * 1.5)
+	assert_float(blows[WhaleBreed.HUMPBACK].size.x).is_greater(blows[WhaleBreed.BLUE].size.x)
+	assert_float(blows[WhaleBreed.SPERM].get_center().x).is_greater(
+		blows[WhaleBreed.HUMPBACK].get_center().x + 0.5
+	)
+
+
+## La vapeur sort de l'évent, là où le corps plié l'a mené, et jamais sous l'eau.
+func test_it_blows_from_its_blowhole_and_never_under_water() -> void:
+	for breed: int in WhaleBreed.ALL:
+		for dive_at: float in [5.0, 9.0, 12.8]:
+			var node: WhaleNode = auto_free(WhaleNode.new())
+			add_child(node)
+			node.wear(breed)
+			node.show_whale(_whale, 0.0)
+			var known: Array[WhaleBlow.Puff] = []
+			var time: float = 0.0
+			while time < 34.0:
+				time += 1.0 / 60.0
+				_whale.position.x += 0.04
+				_whale.is_under = time > dive_at and time < dive_at + 14.0
+				node.show_whale(_whale, time)
+				node.advance(1.0 / 60.0, time)
+				for puff: WhaleBlow.Puff in node._blow.puffs:
+					if puff not in known:
+						known.append(puff)
+						assert_float(puff.birth.distance_to(node.vent())).is_less(0.001)
+						assert_float(puff.birth.y).is_greater(0.0)
+			assert_int(known.size()).is_greater(WhaleBlow.PUFFS)
 
 
 ## Le dos sort de l'eau, le reste du corps reste dessous.
@@ -176,18 +204,36 @@ func test_it_never_jerks_while_swimming_diving_or_leaping() -> void:
 				last = now
 
 
+## Le grand souffle vient quand elle perce la surface ; les suivants sont petits.
+func test_its_biggest_blow_comes_as_it_surfaces() -> void:
+	seed(1)
+	for breed: int in WhaleBreed.ALL:
+		var node: WhaleNode = auto_free(WhaleNode.new())
+		add_child(node)
+		node.wear(breed)
+		_swim_until_it_blows(node)
+		assert_float(node.cycle).is_between(WhaleNode.BOTTOM, WhaleNode.PERIOD)
+		var first: float = node._blow._height
+		while node._blow.is_blowing():
+			node.advance(1.0 / 60.0, 0.0)
+		_swim_until_it_blows(node)
+		assert_float(node.cycle).is_less(WhaleNode.DIVE_START)
+		assert_float(node._blow._height).is_less(first * 0.7)
+
+
+## Plus rien ne sort quand elle plonge, mais la vapeur déjà lâchée reste en l'air, puis se dissipe.
 func test_a_blow_ends_even_if_the_whale_dives() -> void:
 	var node: WhaleNode = auto_free(WhaleNode.new())
 	add_child(node)
-	node.show_whale(_whale, 0.0)
-	node.cycle = 1.0
+	_swim_until_it_blows(node)
 	node._is_under = true
-	node.advance(0.1, 0.0)
-	assert_float(node.cycle).is_equal(WhaleNode.DIVE_START)
-	assert_int(node.bursts(node.cycle).size()).is_equal(1)
-	assert_float(node.bursts(node.cycle)[0].age).is_between(0.05, 0.3)
-	node.advance(1.0, 0.0)
-	assert_float(node.bursts(node.cycle)[0].age).is_greater(0.35)
+	for _step: int in 60:
+		node.advance(1.0 / 60.0, 0.0)
+	assert_bool(node._blow.is_blowing()).is_false()
+	assert_array(node._blow.puffs).is_not_empty()
+	for _step: int in 180:
+		node.advance(1.0 / 60.0, 0.0)
+	assert_array(node._blow.puffs).is_empty()
 
 
 func test_only_the_blow_shows_from_afar() -> void:
@@ -196,7 +242,7 @@ func test_only_the_blow_shows_from_afar() -> void:
 	display.show_view(_simulation.view_for(1))
 	var node: WhaleNode = display.node_for(_whale.id)
 	assert_int(node.multimesh.visible_instance_count).is_equal(0)
-	assert_int(node._spray.material_override.render_priority).is_equal(SeaSpray.OVER_FOG)
+	assert_int(node._blow.material_override.render_priority).is_equal(SeaSpray.OVER_FOG)
 	_ship.position = Vector2(200, 0)
 	display.show_view(_simulation.view_for(1))
 	assert_int(node.multimesh.visible_instance_count).is_equal(1)
@@ -552,3 +598,21 @@ func _dive(breed: int, beat: float) -> Vector2:
 		dive.x = maxf(dive.x, spine[0].z - spine[WhaleNode.LINKS - 1].z)
 		dive.y = maxf(dive.y, (node.pose(0, node.cycle) * Vector3(spine[0].x, spine[0].y, 0.0)).y)
 	return dive
+
+
+func _swim_until_it_blows(node: WhaleNode) -> void:
+	node.show_whale(_whale, 0.0)
+	node.hunter_id = 7  # Une baleine chassée ne saute pas.
+	for _step: int in 400:
+		if node._blow.is_blowing():
+			return
+		node.advance(1.0 / 60.0, 0.0)
+	fail("Elle ne souffle pas")
+
+
+## Étendue de la vapeur, par rapport à l'évent.
+func _cloud(node: WhaleNode, vent: Vector3) -> AABB:
+	var cloud := AABB()
+	for puff: WhaleBlow.Puff in node._blow.puffs:
+		cloud = cloud.expand(puff.place() - vent)
+	return cloud
