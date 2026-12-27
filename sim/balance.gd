@@ -678,9 +678,24 @@ var port_cannon_damage_per_level: float = 2.5  # Repère
 var port_cannon_reload_time: float = 5.0  # Repère
 
 # Navires
-## Place que prend un navire, voiles comprises : la taille des modèles.
-var ship_length: float = 8.4
-var ship_beam: float = 2.8
+## Place que prend un navire, voiles et beaupré compris : la taille des modèles. Chaque
+## classe la multiplie par `class_sizes`.
+var ship_length: float = 9.4
+var ship_beam: float = 3.0
+var class_sizes: Dictionary[int, float] = {
+	ShipClass.NONE: 1.0,
+	ShipClass.SMALL: 0.64,
+	ShipClass.FRIGATE: 0.95,
+	ShipClass.GALLEON: 1.08,
+	ShipClass.SHIP_OF_THE_LINE: 1.25,
+	ShipClass.WHALER: 0.88,
+}
+## Évitement : un navire prévoit sa route sur ce temps, regarde les navires à moins de cette
+## distance, et garde cette marge entre deux coques.
+var avoidance_time: float = 6.0  # Repère
+var avoidance_late_time: float = 2.0  # Repère : pour celui qui a la priorité
+var avoidance_distance: float = 70.0  # Repère
+var avoidance_margin: float = 4.0  # Repère
 var max_hull: float = 150.0  # Repère
 ## Ce qui distingue chaque type : voir `ShipStats`.
 var ship_stats: Dictionary[int, ShipStats] = {
@@ -1098,6 +1113,14 @@ func level_speed_of(ship: Ship) -> float:
 
 func stats_of(ship: Ship) -> ShipStats:
 	return ship_stats[ship.type] if ship.ship_class == ShipClass.NONE else class_stats[ship.ship_class]
+
+
+func length_of(ship: Ship) -> float:
+	return ship_length * class_sizes[ship.ship_class]
+
+
+func beam_of(ship: Ship) -> float:
+	return ship_beam * class_sizes[ship.ship_class]
 
 
 func max_hull_of(ship: Ship) -> float:
