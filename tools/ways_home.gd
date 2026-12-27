@@ -6,12 +6,12 @@ extends SceneTree
 const TARGET: String = "res://game/ports/ways_home.gd"
 ## Encombrement d'un passant, comme dans `building_life_test.gd`, avec un peu de marge.
 const HEIGHT: float = 2.9
-const GIRTHS: Array[float] = [0.145, 0.13]
+const GIRTHS: Array[float] = [0.145, 0.13, 0.121]
 const ANKLE: float = 0.28
 const BROW: float = 0.9
 ## Pas de la recherche, en unités du modèle, et plus haute marche.
 const CELL: float = 0.18
-const STEPS_UP: Array[float] = [0.32, 0.62]
+const STEPS_UP: Array[float] = [0.32, 0.62, 0.62]
 const FARTHEST: float = 18.0
 ## Le pas de la porte : où l'on s'arrête devant elle.
 const DOORSTEP: float = 0.95
