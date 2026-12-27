@@ -1,3 +1,4 @@
+import { harpedCorners } from './hacienda.js';
 import { arcade, doorAt, onWalls, windowAt } from './houses.js';
 import { banner, cannon, cannonballs, flagpole, lantern } from './props.js';
 import { coneRoof, dome, hipRoof } from './roofs.js';
@@ -56,6 +57,7 @@ function squareTower(b, style) {
   const [side, half] = [2.3, 1.15];
   b.box('ochrePlaster', [side + 0.24, 0.5, side + 0.24], 0, 0.2, 0);
   b.box(style.wall, [side, FLOOR, side], 0, FLOOR / 2, 0);
+  for (const [from, to] of [[0.46, 1.58], [1.72, FLOOR - 0.5]]) harpedCorners(b, side, side, from, to - from);
   for (const y of [1.65, FLOOR - 0.06]) b.box('ochrePlaster', [side + 0.12, 0.12, side + 0.12], 0, y, 0);
   onWalls(b, side, side, (length, name) => {
     if (name === 'front') {
