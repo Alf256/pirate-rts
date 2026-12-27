@@ -81,7 +81,7 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	assert_str((panel.get_node("%Hold") as GoodsCounts).text_for(Goods.RUM)).is_equal("Rhum")
 	assert_str((panel.get_node("%HoldText") as Label).text).contains("Explorateur")
 	_select(_ships)
-	assert_bool((panel.get_node("%Details") as Control).visible).is_false()
+	assert_bool((panel.get_node("%Single") as Control).visible).is_false()
 	var names: Array = _shown_cards(panel).map(
 		func(card: ShipCard) -> String: return (card.get_node("%Name") as Label).text
 	)
