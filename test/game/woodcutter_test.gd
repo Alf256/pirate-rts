@@ -74,6 +74,18 @@ func test_nobody_shows_out_of_sight() -> void:
 	assert_int(_shown()).is_equal(0)
 
 
+func test_they_keep_their_feet_dry() -> void:
+	_start(Faction.FRENCH, TestBalance.endless_day())
+	_state.map.islands = [PackedVector2Array([
+		Vector2(-50, -50), Vector2(50, -50), Vector2(50, 50), Vector2(-50, 50),
+	])]
+	for angle: int in 8:
+		var fall := Vector2.from_angle(angle * TAU / 8.0)
+		for trunk: Vector2 in [Vector2(49.5, 0), Vector2(0, -49.5), Vector2(49.2, 49.2)]:
+			var aim: Vector2 = _crew()._side_of(trunk, fall)
+			assert_bool(_state.map.is_land(trunk - aim * WoodcutterCrew.REACH)).is_true()
+
+
 ## Ils contournent la halle, même quand l'arbre est derrière.
 func test_no_way_goes_through_the_sawmill() -> void:
 	_start(Faction.FRENCH, TestBalance.endless_day())

@@ -5,6 +5,8 @@ extends Node3D
 
 ## Du tronc au bûcheron, en unités de carte.
 const REACH: float = 0.75
+## Le bord de l'eau reste plus loin que cela.
+const SHORE: float = 1.5
 ## Allure en unités par seconde. Un arbre lointain les presse : ils y sont en `HURRY` secondes.
 const PACE: float = 1.6
 const HURRY: float = 6.0
@@ -121,12 +123,19 @@ func _is_felling(cutter: Woodcutter) -> bool:
 func _send(cutter: Woodcutter, tree: int) -> void:
 	var trunk: Transform3D = _map.forest().place_of(tree)
 	var spot: Vector2 = MapSpace.to_map(trunk.origin)
-	# À l'opposé de sa chute.
-	cutter.aim = MapSpace.to_map(FallingTree.heading(trunk.origin))
+	cutter.aim = _side_of(spot, MapSpace.to_map(FallingTree.heading(trunk.origin)))
 	cutter.tree = tree
 	cutter.trip = HomeTrip.along(_way_from(spot - cutter.aim * REACH))
 	cutter.pace = maxf(PACE, cutter.trip.length / HURRY)
 	cutter.trip.finish()
+
+
+## D'où frapper : à l'opposé de la chute, ou d'un autre côté s'il y a de l'eau.
+func _side_of(trunk: Vector2, fall: Vector2) -> Vector2:
+	for turn: float in [0.0, PI / 2.0, -PI / 2.0, PI]:
+		if _map.is_land(trunk - fall.rotated(turn) * SHORE):
+			return fall.rotated(turn)
+	return fall
 
 
 func _process(delta: float) -> void:
