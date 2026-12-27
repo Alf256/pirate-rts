@@ -5,7 +5,7 @@ extends HBoxContainer
 
 signal order_given(order: Order)
 
-const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/action_button.tscn")
+const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/bar_button.tscn")
 const BUTTON_WIDTH: float = 86.0
 const ICONS: Dictionary[int, Texture2D] = {
 	WhalerUpgrade.HOLD: preload("res://assets/hud/modules/large_hold.svg"),

@@ -5,7 +5,7 @@ extends HBoxContainer
 
 signal order_given(order: Order)
 
-const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/action_button.tscn")
+const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/bar_button.tscn")
 ## Trois ressources à payer demandent un bouton plus large.
 const BUTTON_WIDTH: float = 86.0
 ## Un nom entier déborderait du bouton.

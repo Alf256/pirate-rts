@@ -93,6 +93,31 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	assert_int(_shown_cards(panel).size()).is_equal(2)
 
 
+func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
+	var port: Port = _state.ports[_port_id]
+	port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.CLOTH: 9}
+	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
+	var units: Array[int] = []
+	for index: int in 2:
+		units.append(_state.add_soldiers(PLAYER_ID, PORT_PLACE + Vector2(0, 5 * index)).id)
+	_show()
+	for choice: Array in [
+		[1, 0, Vector2(560, 126)], [3, 0, Vector2(470, 76)],
+		[0, 1, Vector2(450, 80)], [0, 2, Vector2(450, 80)], [3, 2, Vector2(890, 80)],
+	]:
+		_bar.set_selected(_ships.slice(0, choice[0]))
+		_bar.select_soldiers(units.slice(0, choice[1]))
+		await await_idle_frame()
+		await await_idle_frame()
+		var most: Vector2 = choice[2]
+		assert_float(_panel().size.x).override_failure_message(
+			"%s : %s" % [choice, _panel().size]
+		).is_less_equal(most.x)
+		assert_float(_panel().size.y).override_failure_message(
+			"%s : %s" % [choice, _panel().size]
+		).is_less_equal(most.y)
+
+
 func test_repairing_shows_its_price_before_the_player_pays() -> void:
 	var balance := Balance.new()
 	var ship: Ship = _state.ships[_ships[0]]

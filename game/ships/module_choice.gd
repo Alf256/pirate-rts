@@ -5,7 +5,7 @@ extends HBoxContainer
 
 signal order_given(order: Order)
 
-const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/action_button.tscn")
+const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/bar_button.tscn")
 const ICONS: Dictionary[int, Texture2D] = {
 	ShipModule.LARGE_HOLD: preload("res://assets/hud/modules/large_hold.svg"),
 	ShipModule.REINFORCED_SAILS: preload("res://assets/hud/modules/reinforced_sails.svg"),
