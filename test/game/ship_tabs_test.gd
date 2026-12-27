@@ -92,10 +92,10 @@ func test_a_choice_to_make_shows_from_the_other_tabs() -> void:
 	_show(ship)
 	_press(ShipPanel.Tab.ARMS)
 	var stats: Button = _panel._tabs[ShipPanel.Tab.STATS]
-	assert_that(stats.modulate).is_equal(Color.WHITE)
+	assert_str(stats.text).not_contains("!")
 	ship.gain_experience(_state.balance, 9)
 	_show(ship)
-	assert_that(stats.modulate).is_equal(ShipPanel.WAITING_COLOR)
+	assert_str(stats.text).contains("!")
 
 
 ## Même désigné, le navire d'un adversaire n'ouvre rien.

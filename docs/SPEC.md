@@ -216,7 +216,7 @@ Propres aux Espagnols :
 - La barre du haut tient sur une seule ligne fine : le nom et les dix ressources de la colonie sélectionnée, ou de la première, avec le total du joueur au survol, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
 - La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
 - Un navire seul y a trois **onglets**. Son nom, sa coque et ses réglages de tir restent visibles dans tous.
-  - **Caractéristiques** : classe, niveau, expérience, vitesse, modules et améliorations, avec les choix à faire, la réparation et les baleinières. L'onglet est doré quand un choix peut se faire tout de suite.
+  - **Caractéristiques** : classe, niveau, expérience, vitesse, modules et améliorations, avec les choix à faire, la réparation et les baleinières. L'onglet porte un « ! » quand un choix peut se faire tout de suite.
   - **Cale** : chargement, places libres, explorateur et soldats à bord.
   - **Armes** : canons de chaque sorte, boulets et poudre. Près d'un port qui a un chantier naval, on y embarque et on y débarque canons et munitions ; ailleurs, l'onglet dit où aller.
   - L'onglet choisi reste ouvert quand on choisit un autre navire. Un radeau ou un baleinier a les trois aussi, qui disent ce qu'il n'a pas.

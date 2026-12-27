@@ -143,6 +143,18 @@ func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
 		).is_less_equal(most.y)
 
 
+## Le cas le plus large : un module et quatre classes à choisir.
+func test_the_class_choice_leaves_the_compass_free() -> void:
+	_state.ships[_ships[0]].ship_class = ShipClass.SMALL
+	_state.ships[_ships[0]].experience = 3
+	_show()
+	_bar.set_selected(_ships.slice(0, 1))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool((_bar.get_node("%ShipPanel/%ShipClassChoice") as Control).is_visible_in_tree()).is_true()
+	assert_bool(_panel().get_global_rect().intersects(_bar.wind_rose.get_global_rect())).is_false()
+
+
 func test_repairing_shows_its_price_before_the_player_pays() -> void:
 	var balance := Balance.new()
 	var ship: Ship = _state.ships[_ships[0]]

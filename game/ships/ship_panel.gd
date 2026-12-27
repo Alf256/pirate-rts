@@ -16,8 +16,7 @@ const CUT_ICON: Texture2D = preload("res://assets/hud/whale_oil.svg")
 const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
 ## Écart compris.
 const CARD_WIDTH: float = 104.0
-## Un choix peut se faire tout de suite dans cet onglet.
-const WAITING_COLOR: Color = Color(1.0, 0.85, 0.4)
+const STATS_TITLE: String = "Caractéristiques"
 
 var _balance := Balance.new()
 var _view: PlayerView
@@ -135,7 +134,12 @@ func _show_stats(ship: Ship) -> void:
 		_module_choice.hide()
 	_modules.text = _describe_modules(ship)
 	var is_waiting: bool = [_upgrade_choice, _module_choice, _class_choice].any(_can_choose)
-	(_tabs[Tab.STATS] as Button).modulate = WAITING_COLOR if is_waiting else Color.WHITE
+	(_tabs[Tab.STATS] as Button).text = STATS_TITLE + (" !" if is_waiting else "")
+	# Avec quatre classes à choisir, la barre passerait sous la boussole.
+	_repair.visible = (
+		ship.is_raft or RepairSystem.is_damaged(_balance, ship)
+		or not (_class_choice.visible or _upgrade_choice.visible)
+	)
 	var lines: PackedStringArray = _describe_state(ship)
 	_whaleboats.visible = ship.ship_class == ShipClass.WHALER and not ship.is_raft
 	if _whaleboats.visible:
@@ -175,10 +179,11 @@ func _describe_state(ship: Ship) -> PackedStringArray:
 func _describe_traits(ship: Ship) -> String:
 	if ship.is_raft:
 		return "Intouchable, sans canons ni cale"
-	return "Vitesse %d  ·  Cale %d  ·  Canons %d/%d" % [
-		roundi(_balance.ship_speed * _balance.factor_of(ship, &"speed")),
-		_balance.holds_of(ship), ship.gun_count(), _balance.gun_limit_of(ship),
+	var traits: String = "Vitesse %d  ·  Cale %d" % [
+		roundi(_balance.ship_speed * _balance.factor_of(ship, &"speed")), _balance.holds_of(ship)
 	]
+	var most_guns: int = _balance.gun_limit_of(ship)
+	return traits if most_guns == 0 else "%s  ·  Canons %d/%d" % [traits, ship.gun_count(), most_guns]
 
 
 func _show_hold(ship: Ship) -> void:
@@ -223,7 +228,7 @@ func _show_arms(ship: Ship) -> void:
 		)
 		return
 	_guns_text.text = GunRack.describe(_balance, ship)
-	if not ship.guns.is_empty():
+	if not ship.guns.is_empty() and not _gun_rack.visible:
 		_guns_text.text += " : " + ", ".join(ship.guns.keys().map(
 			func(gun: int) -> String: return "%d × %s" % [ship.guns[gun], GunType.NAMES[gun]]
 		))
