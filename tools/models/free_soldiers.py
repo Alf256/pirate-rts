@@ -15,6 +15,7 @@ ROYAL = (0.16, 0.27, 0.62)
 RED = (0.62, 0.12, 0.10)
 SAFFRON = (0.74, 0.50, 0.16)
 LINEN = (0.84, 0.79, 0.68)
+BUFF = (0.80, 0.68, 0.44)
 BLACK_LEATHER = (0.16, 0.14, 0.13)
 
 
@@ -26,15 +27,18 @@ def face(d, scarf, is_bearded):
         d.wear(HEAD, change=with_scarf(scarf))
 
 
-def fusilier(d, coat, breeches=None, scarf=LINEN, is_bearded=False):
-    """Habit à brandebourgs, buffleteries, culotte claire et tricorne."""
-    d.wear(JACKET, change=dyed(coat, 1.6, is_blue))
-    d.wear(TROUSERS, change=dyed(breeches, 1.2) if breeches else lambda pixels: pixels * 1.08)
+def guardsman(d, coat, facing, waistcoat, breeches=(0.86, 0.83, 0.75), belt=(0.86, 0.80, 0.66), is_bearded=False, hat=None):
+    """Justaucorps à larges parements, gilet, bas, baudrier et tricorne."""
+    d.long_coat(coat, facing, waistcoat, breeches)
+    d.stockings()
     d.wear(SHOES)
-    d.wear(WEBBING)
-    d.buttons()
-    face(d, scarf, is_bearded)
-    d.tricorne()
+    d.baldric(belt)
+    d.stock()
+    face(d, LINEN, is_bearded)
+    if hat != 'morion':
+        d.tricorne(**(hat or {}))
+    else:
+        d.morion()
 
 
 def officer(d, coat, scarf=LINEN, is_bearded=False, has_epaulettes=True, boots=BLACK_LEATHER, hat=None, **colors):
@@ -113,15 +117,15 @@ GANG = [(1.2, -0.7), (0.4, 1.55), (-0.75, -1.75), (-1.4, 0.45)]
 TROOPS = {
     'soldiers_french': ('soldiers', [
         (partial(officer, coat=ROYAL, scarf=ROYAL, hat=GILT), 'musketeer', placed(RANKS, 1)),
-        (partial(fusilier, coat=ROYAL, scarf=ROYAL), 'musketeer', placed(RANKS, 0, 5)),
-        (partial(fusilier, coat=ROYAL, is_bearded=True), 'musketeer', placed(RANKS, 2, 4)),
-        (partial(officer, coat=ROYAL, is_bearded=True, has_epaulettes=False), 'musketeer', placed(RANKS, 3)),
+        (partial(guardsman, coat=ROYAL, facing=RED, waistcoat=RED), 'musketeer', placed(RANKS, 0, 5)),
+        (partial(guardsman, coat=ROYAL, facing=RED, waistcoat=RED, is_bearded=True, hat=GILT), 'musketeer', placed(RANKS, 2, 4)),
+        (partial(guardsman, coat=ROYAL, facing=LINEN, waistcoat=LINEN, is_bearded=True), 'musketeer', placed(RANKS, 3)),
     ]),
     'soldiers_spanish': ('soldiers', [
         (partial(officer, coat=(0.42, 0.08, 0.08), is_bearded=True, boots=(0.20, 0.13, 0.10), hat=SPANISH_HAT, white=(0.84, 0.74, 0.52)), 'conquistador', placed(RANKS, 1)),
         (halberdier, 'conquistador', placed(RANKS, 0, 5)),
         (partial(halberdier, is_bearded=True), 'conquistador', placed(RANKS, 2, 4)),
-        (partial(halberdier, sleeves=SAFFRON, is_bearded=True), 'conquistador', placed(RANKS, 3)),
+        (partial(guardsman, coat=SAFFRON, facing=RED, waistcoat=RED, breeches=(0.55, 0.13, 0.10), is_bearded=True, hat='morion'), 'conquistador', placed(RANKS, 3)),
     ]),
     'soldiers_pirate': ('soldiers', [
         (buccaneer, 'buccaneer', placed(BAND, 0, 5)),
@@ -131,8 +135,8 @@ TROOPS = {
     ]),
     'soldiers_english': ('soldiers', [
         (partial(officer, coat=RED, hat=GILT), 'musketeer', placed(RANKS, 1)),
-        (partial(fusilier, coat=RED), 'musketeer', placed(RANKS, 0, 2, 4)),
-        (partial(fusilier, coat=RED, is_bearded=True), 'musketeer', placed(RANKS, 3, 5)),
+        (partial(guardsman, coat=RED, facing=BUFF, waistcoat=BUFF), 'musketeer', placed(RANKS, 0, 2, 4)),
+        (partial(guardsman, coat=RED, facing=BUFF, waistcoat=BUFF, is_bearded=True), 'musketeer', placed(RANKS, 3, 5)),
     ]),
     'gunners': ('gunners', [
         (partial(officer, coat=ROYAL, scarf=RED, has_epaulettes=False, hat=GILT), 'chief', placed(CREW, 0)),

@@ -39,6 +39,7 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | Corps, visage, mains, habit à brandebourgs, buffleteries | [Artillery crew 1815](https://sketchfab.com/3d-models/98747e8ba0e547eaba65136919734bf2) | Andy Woodhead |
 | Tunique matelassée des ouvriers et des canonniers | [Tunic - medieval](https://sketchfab.com/3d-models/b3cf100c7fed4468a193e0133002cc03) | Andy Woodhead |
 | Grand habit des officiers et des marchands | [Seafarer Captain Costume](https://sketchfab.com/3d-models/434122d1a2ea47eaae83bd1efb01391f) | abdullah.a |
+| Justaucorps, chemise et culotte des soldats français | [1710's men's dress](https://sketchfab.com/3d-models/6572722ee4e545f0b3e35d19938c9e1f) | klosterliv |
 | Boucanier | [Pirate](https://sketchfab.com/3d-models/b622dfc0f0614080b5ea6a6ba0981db6) | skartemka |
 | Tête barbue | [Bearded Man](https://sketchfab.com/3d-models/60947a1819a1407685cb4332e894e585) | kand8998 |
 | Cuirasse et morion des Espagnols | [Breastplate - metal](https://sketchfab.com/3d-models/bac83c715d48430c812f154100908095), [Spanish Morion Helmet](https://sketchfab.com/3d-models/d16ade982443485b8e39235e12316770) | Multipainkiller Studio, m.altay |
