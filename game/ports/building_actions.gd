@@ -149,10 +149,20 @@ static func describe_level(view: PlayerView, building: int, level: int) -> Strin
 			]
 		Building.FORT, Building.TAVERN:
 			return BarracksActions.describe(balance, building, level, view.players[view.player_id].faction)
-	return "%d places par ressource, %d charrettes de chantier, %stirs à %s dégâts" % [
+	return _describe_port(view, level)
+
+
+## Avant sa petite tour, un port ne tire pas : sa description n'en parle pas.
+static func _describe_port(view: PlayerView, level: int) -> String:
+	var balance: Balance = view.balance()
+	var text: String = "%d places par ressource, %d charrettes de chantier" % [
 		balance.stockpile_limit(level) + balance.skill_bonus(view.player_id, &"stockpile"),
 		balance.site_carts[level - 1] + balance.skill_bonus(view.player_id, &"site_carts"),
-		"une petite tour à canon, " if level == balance.port_gun_level else "",
+	]
+	if level < balance.port_gun_level:
+		return text
+	return "%s, %stirs à %s dégâts" % [
+		text, "une petite tour à canon, " if level == balance.port_gun_level else "",
 		String.num(balance.port_cannon_damage_at(level)).trim_suffix(".0").replace(".", ","),
 	]
 
