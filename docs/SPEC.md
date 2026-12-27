@@ -184,6 +184,7 @@ Propres aux Espagnols :
 ### Ports
 
 - Chaque port est une **colonie**, avec son nom : un nom au hasard, propre à son camp et différent des autres colonies de la partie. Son propriétaire le change d'un clic en tête du menu du port, en 20 caractères au plus. Les annonces la nomment. Un port pris garde son nom, que son nouveau propriétaire peut changer. Un adversaire ne reçoit ce nom que lorsqu'il voit le port.
+- Au début de la partie, une fois le livre de bord fermé, une fenêtre propose de nommer sa première colonie : le joueur écrit un nom, ou en tire un autre avec « Au hasard ». Elle revient à chaque colonie fondée, mais pas pour un port pris. La partie ne s'arrête pas ; fermer la fenêtre garde le nom déjà donné.
 - Un port ne produit rien seul : ses exploitations et ses ateliers remplissent son stock.
 - Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre.
 - Au crépuscule, les ouvriers des exploitations rentrent à pied dans la maison de l'exploitation, et ceux des ateliers et des quais dans leur bâtiment. Ils ressortent à l'aurore. Restent dehors les gardes, les recrues, les gens de la taverne et les ouvriers d'un chantier, qui continue la nuit. C'est un décor. Les chantiers, le chantier naval et le recrutement continuent la nuit.
