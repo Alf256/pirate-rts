@@ -80,6 +80,11 @@ var capturer_id: int = 0
 var capture_time_left: float = 0.0
 
 # Reste chez l'hôte :
+## Secondes avant que ce port rappelle le navire de la Compagnie, le contrebandier et la
+## flotte des Indes.
+var company_wait: float = 0.0
+var smuggler_wait: float = 0.0
+var fleet_wait: float = 0.0
 ## Secondes avant qu'une autre charrette de chantier quitte le dépôt.
 var cart_wait: float = 0.0
 ## Dernière prise dont le propriétaire a été prévenu.

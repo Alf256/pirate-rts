@@ -103,7 +103,7 @@ func _work(state: Match, port: Port, delta: float) -> void:
 		var lost: Commission = port.commission
 		cancel(state, port)
 		_close(state, port)
-		state.emit_event(MatchEvent.create(LOST, lost.to_dict()), [port.owner_id])
+		_tell(state, port, LOST, lost)
 
 
 ## Faux s'il a coulé, ou s'il a été pris et sert un autre joueur.
@@ -112,11 +112,22 @@ func _is_trader_coming(state: Match, commission: Commission) -> bool:
 	return ship != null and ship.is_trader
 
 
+## Cargaisons de cette ressource que ce port peut réunir à lui seul : son stock plein s'il
+## la produit ou peut l'exploiter, sinon ce qu'il en a déjà.
+static func supply_of(balance: Balance, port: Port, goods: int) -> int:
+	if goods in port.harvestable or goods in port.products():
+		return maxi(port.stockpile_limit(balance), port.stock_of(goods))
+	return port.stock_of(goods)
+
+
 ## Une ressource que ce port peut déjà fournir, autre que l'or qui la paie.
 ## Après un refus, une autre si possible.
 func _offer(state: Match, port: Port) -> void:
-	var choices: Array[int] = port.offered_goods()
-	choices.erase(Goods.GOLD)
+	var choices: Array[int] = port.offered_goods().filter(func(goods: int) -> bool:
+		return goods != Goods.GOLD and (
+			supply_of(state.balance, port, goods) >= state.balance.commission_smallest
+		)
+	)
 	if choices.size() > 1:
 		choices.erase(port.last_commission_goods)
 	if choices.is_empty():
@@ -124,14 +135,15 @@ func _offer(state: Match, port: Port) -> void:
 	var commission := Commission.new()
 	commission.goods = choices.pick_random()
 	commission.count = randi_range(
-		state.balance.commission_smallest, state.balance.commission_largest
+		state.balance.commission_smallest,
+		mini(state.balance.commission_largest, supply_of(state.balance, port, commission.goods))
 	)
 	commission.gold = commission.count + state.balance.trading_post_profit[
 		port.building_level(Building.TRADING_POST) - 1
 	] + state.balance.skill_bonus(port.owner_id, &"commission_gold")
 	port.commission = commission
 	port.last_commission_goods = commission.goods
-	state.emit_event(MatchEvent.create(OFFERED, commission.to_dict()), [port.owner_id])
+	_tell(state, port, OFFERED, commission)
 
 
 ## La prochaine commande se fait attendre.
@@ -148,7 +160,22 @@ static func send_trader(state: Match, port: Port) -> Ship:
 	)
 	ship.is_trader = true
 	ship.trade_port_id = port.id
+	ship.home_port_id = port.id
 	return ship
+
+
+## Vrai si ce navire marchand est venu pour ce port et son propriétaire.
+static func serves(ship: Ship, port: Port) -> bool:
+	return (
+		ship.is_trader and ship.home_port_id == port.id and ship.owner_id == port.owner_id
+	)
+
+
+## Ce que le propriétaire du port apprend de sa commande, et de quelle colonie elle est.
+static func _tell(state: Match, port: Port, type: StringName, commission: Commission) -> void:
+	var data: Dictionary = commission.to_dict()
+	data["port_name"] = port.port_name
+	state.emit_event(MatchEvent.create(type, data), [port.owner_id])
 
 
 func _sail(state: Match, ship: Ship, delta: float) -> void:
@@ -209,7 +236,7 @@ func _trade(state: Match, port: Port, ship: Ship) -> void:
 	ship.quay_time_left = state.balance.trader_quay_time
 	ship.has_destination = false
 	_close(state, port)
-	state.emit_event(MatchEvent.create(DELIVERED, done.to_dict()), [port.owner_id])
+	_tell(state, port, DELIVERED, done)
 
 
 static func fill(ship: Ship, goods: int, count: int) -> void:

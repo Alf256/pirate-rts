@@ -25,14 +25,9 @@ var quests: Array[Quest] = []
 ## quête a été finie.
 var quest_times: Dictionary[int, float] = {}
 var quests_done: Dictionary[StringName, int] = {}
-## Secondes avant le prochain navire de la Compagnie des Indes.
-var company_wait: float = 0.0
-## Secondes avant le prochain contrebandier, puis avant les prochains déserteurs.
-var smuggler_wait: float = 0.0
+## Secondes avant les prochains déserteurs.
 var deserters_wait: float = 0.0
-## Secondes avant la prochaine flotte des Indes, puis avant la prochaine relique, et place de la
-## dernière.
-var fleet_wait: float = 0.0
+## Secondes avant la prochaine relique, et place de la dernière.
 var relic_wait: float = 0.0
 var last_relic: Vector2 = Vector2.INF
 ## Dernière attaque à terre dont il a été prévenu.

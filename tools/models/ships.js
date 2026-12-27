@@ -8,7 +8,7 @@ import {
   PINNACE_CELLS, PINNACE_SHEET, WHOLE, loadHull, mover, placeOf, reshape,
 } from './hulls.js';
 import {
-  WHEEL_HUB, anchor, barrel, cannon, cannonballs, coil, crate, helmStand, helmWheel, lantern, sacks,
+  WHEEL_HUB, anchor, barrel, cannonballs, coil, crate, helmStand, helmWheel, lantern, sacks,
 } from './props.js';
 import { addFlags, addLateen, addSquareSails } from './rigs.js';
 import { PLANS } from './ship_plans.js';
@@ -47,7 +47,7 @@ function probe(hull, [x, y, z], direction) {
   throw new Error(`Rien à toucher depuis ${x}, ${y}, ${z}`);
 }
 
-/** Sabords ouverts, leurs mantelets relevés et leurs canons. */
+/** Sabords vides. Sur leurs repères, le jeu pose les canons embarqués et leurs mantelets relevés. */
 function addGuns(b, hull, { guns }, size) {
   for (const side of [-1, 1]) {
     for (const [x, y] of guns) {
@@ -57,9 +57,7 @@ function addGuns(b, hull, { guns }, size) {
         const m = size;
         b.box('darkPlanks', [0.84 * m, 0.8 * m, 0.14], 0, 0, 0);
         b.box('shadow', [0.62 * m, 0.58 * m, 0.16], 0, 0, 0.01);
-        b.box('wine', [0.62 * m, 0.5 * m, 0.08], 0, 0.6 * m, 0.24 * m, -1.05);
-        b.cylinder('iron', [0.13 * m, 0.18 * m, 1.1 * m, 8], 0, -0.03, 0.45 * m, Math.PI / 2);
-        b.cylinder('iron', [0.17 * m, 0.17 * m, 0.14 * m, 8], 0, -0.03, 0.95 * m, Math.PI / 2);
+        b.mark('gunport', 0, -0.03, 0, -Math.PI / 2);
       });
     }
   }
@@ -76,14 +74,14 @@ function sized(b, [x, y, z], turn, size, draw) {
 /** Tourne ce qui regarde vers +X vers bâbord (-1) ou tribord (1). */
 const outward = (side) => (-side * Math.PI) / 2;
 
-/** Canons sur affût le long du bord. Rend leurs places. */
+/** Repères des canons sur affût le long du bord. Rend leurs places. */
 function addDeckGuns(b, deck, { deckGuns }, size) {
   const guns = [];
   if (!deckGuns) return guns;
   for (const side of [-1, 1]) {
     for (const [x, y, z] of deck.railPoints(side, 2.7, deckGuns)) {
       const inside = z + side * (deck.rail([x, y, z], side) - 0.95 * size);
-      sized(b, [x, y, inside], outward(side), 1.7 * size, () => cannon(b, 0, 0, 0));
+      b.mark('deckgun', x, y, inside, outward(side));
       guns.push({ side, x, y, z: inside });
     }
   }
@@ -318,7 +316,11 @@ async function ship(source) {
   sailor.scale.setScalar(deck.size);
   model.add(sailor);
   sailor.scale.multiplyScalar(place.elements[0]);
+  // Taille de ses canons, pour le jeu.
+  const guns = { gunport: plan.gun ?? 1, deckgun: 1.7 * plan.scale };
   for (const part of model.children) {
+    const gun = guns[part.name.split('_')[0]];
+    if (gun) part.scale.setScalar(gun * place.elements[0]);
     if (part.geometry) part.geometry.applyMatrix4(place);
     else part.position.applyMatrix4(place);
     if (part.name === 'cloth') moveHolds(part.geometry, place);

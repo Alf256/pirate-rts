@@ -79,7 +79,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Faisceau | `LightBeam` | Lumière qui tourne autour d'un phare de pierre, la nuit |
 | Lueur | `LightDisplay` | Lumière allumée que tous voient de loin la nuit |
 | Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |
-| Commande de la métropole | `Commission` | Cargaisons que l'Europe demande à un port contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
+| Commande de la métropole | `Commission` | Cargaisons que l'Europe demande au comptoir d'une colonie, à elle seule, contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
+| Parchemin de commande | `CommissionStrips` | Ligne en haut à droite pour chaque commande de la métropole qui attend une réponse |
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
 | Comptoir pirate | `SMUGGLERS_POST`, `SmugglerSystem` | Bâtiment débloqué par la Contrebande (`Building.UNLOCKED`), où les pirates vendent leurs cargaisons volées |
 | Contrebandier | `Ship.is_smuggler` | Navire marchand qui vient commercer avec un comptoir pirate |
@@ -162,6 +163,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Sorte de canon | `GunType`, `GunStats` | Pierrier (`SWIVEL_GUN`), sacre (`SAKER`), pedrero (`PEDRERO`), culebrina (`CULEBRINA`), canon de 24 livres (`HEAVY_CANNON`) ou grande couleuvrine (`GREAT_CULVERIN`) : chacune à courte (`SHORT`) ou longue (`LONG`) portée |
 | Lot | `gun_batch`, `ammo_batch`, `forge_queue` | Canons ou boulets qu'un chantier naval fabrique ensemble (`GunsmithSystem`), puis garde au port, dans sa réserve (`armory`) |
 | Embarquer, débarquer un canon | `mount`, `unmount` | Passer un canon du port au navire, ou l'inverse (`GunRack` : les boutons) |
+| Canons équipés | `ShipGuns` | Canons montrés sur le navire, posés sur les repères `deckgun` (pont) et `gunport` (sabord) de son modèle |
+| Bouche | `muzzle` | Bout du canon, d'où partent le boulet et la fumée |
 | Équipage troublé | `shaken` | Touché par des pierriers, il tire et aborde moins bien quelques secondes |
 | Bonne distance | `good_min`, `good_max` | Distance où un canon a toute sa chance de toucher |
 | Chance de toucher | `hit_chance` | Chance d'un boulet, selon le niveau du navire, la distance et la sorte de canon |

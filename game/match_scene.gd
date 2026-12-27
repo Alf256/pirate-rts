@@ -36,6 +36,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _skills: SkillsScreen = $Interface/SkillsScreen
 @onready var _naming: ColonyNaming = $Interface/ColonyNaming
 @onready var _quests: QuestPanel = $Interface/QuestPanel
+@onready var _commissions: CommissionStrips = $Interface/CommissionStrips
 @onready var _sea_route: SeaRoute = $SeaRoute
 @onready var _combat: CombatDisplay = $CombatDisplay
 @onready var _lights: LightDisplay = $LightDisplay
@@ -78,7 +79,7 @@ func _ready() -> void:
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled, _fog.is_in_sight)
 	_whaleboats.setup(_fleet, _whales)
 	_ports.setup(_map, _map_display.ground_height)
-	_combat.setup(_map_display.ground_height, _ports.fire_gun)
+	_combat.setup(_map_display.ground_height, _ports.fire_gun, _fleet.muzzles)
 	_ports.ground_taken.connect(_map_display.build_on)
 	_ports.town_changed.connect(_level_town)
 	_roads.ground_taken.connect(_map_display.build_on)
@@ -165,6 +166,12 @@ func _ready() -> void:
 	_client.event_received.connect(_naming.show_event)
 	_quests.order_given.connect(_client.send_order)
 	_quests.shown_on_map.connect(_camera.look_at_map)
+	_commissions.stay_under(_quests)
+	_commissions.colony_chosen.connect(func(port: Port) -> void:
+		_camera.look_at_map(port.position)
+		_selection.clear()
+		_control_bar.open_port(port.id)
+	)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
 
 
@@ -200,6 +207,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_skills.show_view(view)
 	_naming.show_view(view)
 	_quests.show_view(view)
+	_commissions.show_view(view)
 	_sea_route.show_view(view)
 	_voyage_markers.show_view(view)
 	_lights.show_view(view)

@@ -193,7 +193,7 @@ func test_who_sees_only_the_shooter_knows_nothing_of_the_target() -> void:
 	)
 	assert_array(fired).is_not_empty()
 	for event: MatchEvent in fired:
-		assert_array(event.data.keys()).contains_exactly_in_any_order(["ship_id", "from", "flank"])
+		assert_array(event.data.keys()).contains_exactly_in_any_order(["ship_id", "from", "flank", "count"])
 
 
 # Navires sans joueur
