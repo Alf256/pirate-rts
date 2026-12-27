@@ -84,5 +84,5 @@ func tick(state: Match, _delta: float) -> void:
 ## Le bois gardé pour la première scierie reste au port.
 func _can_give(state: Match, port: Port, goods: int) -> bool:
 	return port.stock_of(goods) > 0 and not Sawmill.is_breaking_reserve(
-		state.balance, state.ports_of(port.owner_id), {goods: 1}
+		state.balance, port, {goods: 1}
 	)

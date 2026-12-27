@@ -20,14 +20,14 @@ static func resume_order(port_id: int, product: int) -> Order:
 	return _order(RESUME, port_id, product)
 
 
-## Ce qui manque au stock du port pour une cargaison. `ports` : tous ceux du joueur, qui
-## gardent le bois de leur première scierie.
+## Ce qui manque au stock du port pour une cargaison, en gardant le bois de la première
+## scierie.
 static func missing(
-	port: Port, product: int, balance: Balance, faction: int, ports: Array[Port]
+	port: Port, product: int, balance: Balance, faction: int
 ) -> Dictionary[int, int]:
 	var recipe: Dictionary[int, int] = balance.recipe(product, faction)
-	var lacking: Dictionary[int, int] = Cost.missing([port], recipe)
-	if lacking.is_empty() and Sawmill.is_breaking_reserve(balance, ports, recipe):
+	var lacking: Dictionary[int, int] = Cost.missing(port, recipe)
+	if lacking.is_empty() and Sawmill.is_breaking_reserve(balance, port, recipe):
 		lacking[Goods.WOOD] = recipe[Goods.WOOD]
 	return lacking
 
@@ -68,12 +68,10 @@ func tick(state: Match, delta: float) -> void:
 				if porters.is_delivered:
 					time_left -= delta
 				elif porters.cargo.is_empty() and (
-					missing(
-						port, product, state.balance, faction, state.ports_of(port.owner_id)
-					).is_empty()
+					missing(port, product, state.balance, faction).is_empty()
 				):
 					var recipe: Dictionary[int, int] = state.balance.recipe(product, faction)
-					Cost.take([port], recipe)
+					Cost.take(port, recipe)
 					RoadSystem.send(state, port, porters.building, recipe)
 				if time_left <= TIME_MARGIN:
 					porters.unload()

@@ -142,8 +142,9 @@ func _rebuild_action(ship: Ship) -> BarAction:
 		action.note = "payé"
 		action.refusal = "Laissez le radeau près d'un port"
 		return action
-	action.ask_price(_balance.flagship_rebuild_cost, _view)
-	if ModuleSystem.port_near(_balance, ship, _view.own_ports()) == null:
+	var port: Port = ModuleSystem.port_near(_balance, ship, _view.own_ports())
+	action.ask_price(_balance.flagship_rebuild_cost, _view, port)
+	if port == null:
 		action.refusal = "Amenez le radeau près d'un de vos ports"
 	return action
 
@@ -217,14 +218,15 @@ func _repair_action(ship: Ship) -> BarAction:
 		action.note = "en cours" if ship.is_repairing else "en route"
 		action.refusal = "Donnez-lui un autre ordre pour arrêter"
 	else:
-		action.ask_price(_balance.repair_price(ship), _view)
-		if action.price.is_empty():
+		var port: Port = _view.nearest_own_port(ship.position)
+		action.ask_price(_balance.repair_price(ship), _view, port)
+		if port == null:
+			action.refusal = "Il faut un port pour réparer"
+		elif action.price.is_empty():
 			action.note = "déjà payé"
-		elif Cost.missing(_view.own_ports(), _balance.repair_cost).is_empty():
+		elif Cost.missing(port, _balance.repair_cost).is_empty():
 			# De quoi commencer suffit.
 			action.refusal = ""
-		if _view.own_ports().is_empty():
-			action.refusal = "Il faut un port pour réparer"
 	return action
 
 

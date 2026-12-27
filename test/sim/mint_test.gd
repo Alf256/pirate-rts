@@ -116,13 +116,14 @@ func test_a_workshop_and_the_mother_country_want_the_goods_themselves() -> void:
 	assert_int(_port.stock_of(Goods.GOLD)).is_equal(5)
 
 
-func test_a_taken_mint_serves_its_new_owner_only() -> void:
+func test_a_taken_mint_serves_its_new_owner_in_its_own_colony_only() -> void:
 	_set_mint(_port, 1)
 	var other: Port = _state.ports_of(FRENCH_ID)[0]
-	other.stockpile = {Goods.GOLD: 5}
 	_state.transfer_port(_port, FRENCH_ID)
-	assert_str(_simulation.submit(FRENCH_ID, ConstructionSystem.build_order(other.id))).is_empty()
-	assert_int(UniqueBuilding.gold_worth(_balance, _state.ports_of(SPANISH_ID))).is_equal(0)
+	for port: Port in [_port, other]:
+		port.stockpile = {Goods.GOLD: 5}
+	assert_str(_simulation.submit(FRENCH_ID, ConstructionSystem.build_order(_port.id))).is_empty()
+	assert_str(_simulation.submit(FRENCH_ID, ConstructionSystem.build_order(other.id))).contains("Il manque")
 
 
 ## Un chantier de plus, chaque fois à la même place.

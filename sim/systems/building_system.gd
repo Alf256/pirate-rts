@@ -63,7 +63,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if count + sites_for(sites, building) >= limit:
 		return "Ce bâtiment est déjà en chantier"
 	var refusal: String = Cost.refusal(
-		state.balance, state.ports_of(player_id), _cost(state, player_id, building),
+		state.balance, port, _cost(state, player_id, building),
 		building == Building.SAWMILL
 	)
 	if not refusal.is_empty():
@@ -103,16 +103,28 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	_note_sawmills(state)
 
 
+func setup(state: Match, _config: MatchConfig) -> void:
+	_note_sawmills(state)
+
+
 func tick(state: Match, _delta: float) -> void:
 	for site: Worksite in WorksiteSystem.finish(state, Worksite.Kind.BUILDING):
 		state.ports[site.port_id].add_building(site.building, site.place, site.turn)
 	_note_sawmills(state)
 
 
-## Un chantier perdu ne compte plus.
+## La plus ancienne colonie d'un joueur sans scierie ni chantier de scierie garde son bois. Un
+## chantier perdu ne compte plus.
 func _note_sawmills(state: Match) -> void:
-	for port: Port in state.ports.values():
-		port.is_awaiting_sawmill = sites_for(state.worksites_of(port), Building.SAWMILL) > 0
+	for player_id: int in state.players:
+		var ports: Array[Port] = state.ports_of(player_id)
+		var has_sawmill: bool = ports.any(func(port: Port) -> bool:
+			return port.has_building(Building.SAWMILL) or (
+				sites_for(state.worksites_of(port), Building.SAWMILL) > 0
+			)
+		)
+		for port: Port in ports:
+			port.is_keeping_wood = port == ports[0] and not has_sawmill
 
 
 func _turn_of(building: int, order: Order) -> int:

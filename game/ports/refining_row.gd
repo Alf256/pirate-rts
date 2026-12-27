@@ -40,7 +40,7 @@ static func describe(made: int, port: Port, view: PlayerView) -> String:
 	if porters != null and porters.is_supplying():
 		return "charrette en fuite" if porters.is_fleeing() else "charrette en route"
 	var lacking: Dictionary[int, int] = RefiningSystem.missing(
-		port, made, balance, view.players[port.owner_id].faction, view.own_ports()
+		port, made, balance, view.players[port.owner_id].faction
 	)
 	if not lacking.is_empty() and (porters == null or not porters.is_delivered):
 		return "manque %s" % Cost.text(lacking)

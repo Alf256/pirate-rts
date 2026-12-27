@@ -49,7 +49,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if WorksiteSystem.is_under_way(state.worksites_of(port), order.target):
 		return "Des travaux y sont déjà en cours"
 	return Cost.refusal(
-		state.balance, state.ports_of(player_id),
+		state.balance, port,
 		state.balance.building_repair_price(port.building_damage[index])
 	)
 

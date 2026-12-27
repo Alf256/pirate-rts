@@ -89,7 +89,9 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 		return
 	soldiers.is_refilling = true
 	if _barracks_near(state, soldiers) == null:
-		SoldiersSystem.send(state, soldiers, _way_to_barracks(state, soldiers))
+		SoldiersSystem.send(
+			state, soldiers, SoldiersSystem.exit_of(state, _barracks_for(state, soldiers))
+		)
 
 
 func tick(state: Match, delta: float) -> void:
@@ -383,16 +385,11 @@ static func _alert(state: Match, foe: Foe) -> void:
 func _refill_rejection(state: Match, soldiers: Soldiers) -> String:
 	if soldiers.count >= state.balance.unit_size_of(soldiers):
 		return "Unité au complet"
-	if soldiers.refill_time_left <= 0.0 and soldiers.paid_refills == 0:
-		var refusal: String = Cost.refusal(
-			state.balance, state.ports_of(soldiers.owner_id), state.balance.soldiers_refill_cost
-		)
-		if not refusal.is_empty():
-			return refusal
-	if _barracks_near(state, soldiers) == null and (
-		_way_to_barracks(state, soldiers) == LandNavigation.NOWHERE
-	):
+	var port: Port = _barracks_for(state, soldiers)
+	if port == null:
 		return "Aucun de vos lieux de recrutement n'est accessible à pied"
+	if soldiers.refill_time_left <= 0.0 and soldiers.paid_refills == 0:
+		return Cost.refusal(state.balance, port, state.balance.soldiers_refill_cost)
 	return ""
 
 
@@ -422,11 +419,10 @@ func _refill(state: Match, soldiers: Soldiers, delta: float) -> void:
 ## Un seul soldat, ou plusieurs quand l'or de l'hôtel des monnaies paie pour eux.
 func _pay_refills(state: Match, soldiers: Soldiers, port: Port) -> void:
 	var balance: Balance = state.balance
-	var ports: Array[Port] = state.ports_of(soldiers.owner_id, port.id)
 	var times: int = Cost.times_at_once(
-		balance, ports, balance.soldiers_refill_cost, balance.unit_size_of(soldiers) - soldiers.count
+		balance, port, balance.soldiers_refill_cost, balance.unit_size_of(soldiers) - soldiers.count
 	)
-	Cost.pay(balance, ports, Cost.repeated(balance.soldiers_refill_cost, times))
+	Cost.pay(balance, port, Cost.repeated(balance.soldiers_refill_cost, times))
 	soldiers.paid_refills = times
 
 
@@ -435,8 +431,12 @@ func _barracks_near(state: Match, soldiers: Soldiers) -> Port:
 	return Barracks.port_near(state.balance, soldiers, state.ports_of(soldiers.owner_id))
 
 
-## Devant la caserne la plus proche où l'on va à pied, ou `NOWHERE`.
-func _way_to_barracks(state: Match, soldiers: Soldiers) -> Vector2:
+## Port dont la caserne complète cette unité et reçoit son prix : à portée, sinon la plus
+## proche où l'on va à pied, ou null.
+func _barracks_for(state: Match, soldiers: Soldiers) -> Port:
+	var near: Port = _barracks_near(state, soldiers)
+	if near != null:
+		return near
 	var ports: Array[Port] = state.ports_of(soldiers.owner_id).filter(
 		func(port: Port) -> bool: return Barracks.is_in(state.balance, port)
 	)
@@ -451,5 +451,5 @@ func _way_to_barracks(state: Match, soldiers: Soldiers) -> Vector2:
 		if place != LandNavigation.NOWHERE and (
 			not SoldiersSystem.route_to(state, soldiers, place).is_empty()
 		):
-			return place
-	return LandNavigation.NOWHERE
+			return port
+	return null

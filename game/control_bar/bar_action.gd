@@ -33,21 +33,24 @@ static func create(
 	return action
 
 
-## Fixe le prix, et refuse l'action si les ports du joueur ne peuvent pas payer.
+## Fixe le prix, et refuse l'action si ce port ne peut pas payer. Sans port, ou null, le prix
+## est seulement montré : à l'appelant de dire pourquoi l'action est refusée.
 ## `is_sawmill` : voir `Cost.refusal`.
 func ask_price(
-	cost: Dictionary[int, int], view: PlayerView, is_sawmill: bool = false
+	cost: Dictionary[int, int], view: PlayerView, port: Port, is_sawmill: bool = false
 ) -> void:
-	var ports: Array[Port] = view.own_ports()
 	var full_price: Dictionary[int, int] = Cost.for_faction(
 		cost, view.players[view.player_id].faction
 	)
-	price = Cost.settled(view.balance(), ports, full_price)
-	replaced = Cost.missing(ports, full_price) if price != full_price else (
+	price = full_price
+	if port == null:
+		return
+	price = Cost.settled(view.balance(), port, full_price)
+	replaced = Cost.missing(port, full_price) if price != full_price else (
 		{} as Dictionary[int, int]
 	)
-	lacking = Cost.missing(ports, price)
-	refusal = Cost.refusal(view.balance(), ports, full_price, is_sawmill)
+	lacking = Cost.missing(port, price)
+	refusal = Cost.refusal(view.balance(), port, full_price, is_sawmill)
 
 
 func description() -> String:
