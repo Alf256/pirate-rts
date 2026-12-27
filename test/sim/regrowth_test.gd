@@ -74,6 +74,22 @@ func test_a_building_site_and_an_exploitation_keep_the_ground_clear() -> void:
 	assert_dict(_state().growth).is_empty()
 
 
+func test_a_nursery_makes_the_trees_of_its_sawmill_grow_back_faster() -> void:
+	assert_array(_balance.nursery_speed).is_equal([0.2, 0.4, 0.6, 0.8, 1.0])
+	# Trop loin de la seconde scierie : la sienne ne compte pas.
+	_port().add_building(Building.SAWMILL, GROVE + Vector2(15, 0))
+	_port().add_building(Building.SAWMILL, GROVE + Vector2(-25, 0))
+	_port().building_nurseries[1] = 5
+	for level: int in [0, 1, 3, 5]:
+		_port().building_nurseries[0] = level
+		_fell(GROVE)
+		var time: float = _balance.tree_regrowth_time / (1.0 + 0.2 * level)
+		_simulation.advance(time - 5.0)
+		assert_bool(_is_felled(GROVE)).is_true()
+		_simulation.advance(9.0)
+		assert_bool(_is_felled(GROVE)).is_false()
+
+
 func test_a_tree_waits_for_a_unit_to_leave() -> void:
 	_fell(GROVE)
 	var soldiers: Soldiers = _state().add_soldiers(FRENCH_ID, GROVE)

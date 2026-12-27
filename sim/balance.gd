@@ -371,6 +371,12 @@ var stolen_cargo_points: int = 50
 ## Pour une cargaison d'indigo abordée, en plus d'une autre.
 var stolen_indigo_points: int = 50
 
+# Bonheur des Indigènes
+## Secondes pour un point, et ce qu'ajoute chaque exploitation au travail.
+var happiness_time: float = 30.0
+var happiness_exploitation_time: float = 10.0
+var starting_happiness: int = 0
+
 # Ports
 ## Une cargaison d'une exploitation : le travail, l'aller et le retour de la charrette.
 var harvest_time: float = 240.0
@@ -401,6 +407,8 @@ var ship_cost: Dictionary[int, int] = {Goods.WOOD: 2, Goods.FOOD: 1}  # Repère
 var trees_per_load: int = 4
 ## Un arbre abattu repousse en trois stades égaux, jamais aussi près de ce qui est bâti.
 var tree_regrowth_time: float = 480.0
+## Part de vitesse gagnée par la repousse autour d'une pépinière, selon son niveau.
+var nursery_speed: Array[float] = [0.2, 0.4, 0.6, 0.8, 1.0]  # Repère
 var regrowth_clearance: float = 12.0
 ## Une unité posée là retarde l'arbre : distance, et secondes avant de réessayer.
 var regrowth_unit_clearance: float = 2.5  # Repère
@@ -553,6 +561,7 @@ var building_radius: float = 3.4  # Repère
 var port_radius: float = 9.5  # Repère
 var building_lowest_ground: float = 0.3  # Repère
 var building_steepest_ground: float = 1.8  # Repère : les travaux l'aplanissent
+var sawmill_yard_steepest_ground: float = 3.0  # Repère : les côtés du domaine d'une scierie
 var shipyard_shore_range: float = 10.0  # Repère
 var fishing_shore_range: float = 5.5  # Repère : la moitié du ponton est dans l'eau
 var fishing_clearing: float = 5.0  # Repère : arbres abattus autour de la cour et du ponton
@@ -565,7 +574,7 @@ var tower_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus
 var fort_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus, avec ceux de la tour
 ## Part de vitesse gagnée par une exploitation, selon le niveau de sa maison.
 var exploitation_speed: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.6]
-## De même pour le champ, selon le niveau de son moulin.
+## De même pour le champ, selon le niveau de son moulin, et la scierie, de sa scie à eau.
 var mill_speed: Array[float] = [0.1, 0.2, 0.3, 0.4, 0.5]  # Repère
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
 ## sur l'or, puis chance gagnée à l'abordage par un équipage reposé.
@@ -657,7 +666,7 @@ var shipyard_upgrade_cost: Array[Dictionary] = [
 var tower_upgrade_cost: Array[Dictionary] = [
 	{Goods.STONE: 3, Goods.WOOD: 1}, {Goods.STONE: 4, Goods.WOOD: 2},
 ]  # Repère
-## Réserve ou moulin d'une exploitation : les bâtir, puis comme sa maison.
+## Une extension d'une exploitation : les bâtir, puis comme sa maison.
 var extension_base_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var extension_base_time: float = 45.0  # Repère
 ## Maison d'une exploitation, scierie comprise.
@@ -1055,6 +1064,9 @@ static func trial() -> Balance:
 	var balance := Balance.new()
 	balance.is_trial = true
 	balance.harvest_time /= TRIAL_SPEED
+	balance.happiness_time /= TRIAL_SPEED
+	balance.happiness_exploitation_time /= TRIAL_SPEED
+	balance.starting_happiness = TRIAL_RESERVE
 	balance.indigo_time /= TRIAL_SPEED
 	balance.ship_build_time /= TRIAL_SPEED
 	for level: int in MAX_LEVEL:
@@ -1612,6 +1624,10 @@ func reserve_limit_at(level: int) -> int:
 	return reserve_limits[level - 1] if level > 0 else 0
 
 
+func nursery_speed_at(level: int) -> float:
+	return nursery_speed[level - 1] if level > 0 else 0.0
+
+
 func mill_speed_at(level: int) -> float:
 	return mill_speed[level - 1] if level > 0 else 0.0
 
@@ -1682,6 +1698,8 @@ func radius_of(building: int) -> float:
 func felling_radius_of(building: int) -> float:
 	if building == Building.FISHING_HUT:
 		return fishing_clearing
+	if building == Building.SAWMILL:
+		return SawmillYard.RADIUS
 	return FORT_GLACIS if building == Building.FORT else building_radius
 
 

@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://game/score/score_panel.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://game/control_bar/goods_counts.gd" id="goods_counts"]
 [ext_resource type="Texture2D" path="res://assets/hud/planks.png" id="planks"]
+[ext_resource type="PackedScene" path="res://game/score/happiness_count.tscn" id="happiness"]
 
 [sub_resource type="StyleBoxFlat" id="edge"]
 content_margin_left = 0.0
@@ -60,6 +61,10 @@ columns = 11
 script = ExtResource("goods_counts")
 icon_size = 21.0
 font_size = 14
+
+[node name="Happiness" parent="Background/Wood/Line" instance=ExtResource("happiness")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Limits" type="Label" parent="Background/Wood/Line"]
 unique_name_in_owner = true

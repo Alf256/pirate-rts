@@ -127,6 +127,7 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	var port := Port.new()
 	port.id = new_id()
 	port.owner_id = owner_id
+	port.happiness = players[owner_id].happiness
 	port.position = position
 	var taken: Array[String] = []
 	for other: Port in ports.values():
@@ -157,6 +158,7 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 	for index: int in port.building_damage.size():
 		port.building_damage[index] *= solidity
 	port.owner_id = new_owner_id
+	port.happiness = players[new_owner_id].happiness
 	port.refining.clear()
 	port.paused_products.clear()
 	port.forge_queue.clear()

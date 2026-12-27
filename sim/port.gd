@@ -23,6 +23,8 @@ var mill_level: int = 0
 var indigo_level: int = 0
 ## Cargaisons en attente, par ressource.
 var stockpile: Dictionary[int, int] = {}
+## Celui de son propriétaire, partagé par tous ses ports. Null chez un adversaire.
+var happiness: Happiness
 ## Bâtiments terminés, valeurs de `Building`. Visibles par tous.
 var buildings: Array[int] = []
 ## Place de chacun, dans le même ordre.
@@ -33,6 +35,9 @@ var building_turns: PackedInt32Array = []
 var building_levels: PackedInt32Array = []
 ## Niveau de la réserve de chacun, dans le même ordre : 0 s'il n'en a pas.
 var building_reserves: PackedInt32Array = []
+## De même pour la scie à eau et la pépinière d'une scierie.
+var building_saws: PackedInt32Array = []
+var building_nurseries: PackedInt32Array = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
 ## par ceux qui voient le port ; vide pour les autres.
 var building_damage: PackedFloat32Array = []
@@ -115,15 +120,23 @@ func is_stopped(index: int) -> bool:
 
 
 func stock_of(goods: int) -> int:
+	if goods == Goods.HAPPINESS:
+		return happiness.points if happiness != null else 0
 	return stockpile.get(goods, 0)
 
 
 func add_goods(goods: int) -> void:
+	if goods == Goods.HAPPINESS:
+		happiness.points += 1
+		return
 	stockpile[goods] = stock_of(goods) + 1
 
 
 func take_goods(goods: int) -> void:
 	assert(stock_of(goods) > 0)
+	if goods == Goods.HAPPINESS:
+		happiness.points -= 1
+		return
 	stockpile[goods] -= 1
 
 
@@ -196,6 +209,8 @@ func add_building(building: int, place: Vector2, turn: int = 0) -> void:
 	building_turns.append(turn)
 	building_levels.append(1)
 	building_reserves.append(0)
+	building_saws.append(0)
+	building_nurseries.append(0)
 	building_damage.append(0.0)
 
 
@@ -209,6 +224,8 @@ func remove_building(index: int) -> void:
 	building_turns.remove_at(index)
 	building_levels.remove_at(index)
 	building_reserves.remove_at(index)
+	building_saws.remove_at(index)
+	building_nurseries.remove_at(index)
 	building_damage.remove_at(index)
 
 
@@ -341,7 +358,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"opened_levels": opened_levels.duplicate(),
 		"reserve_levels": reserve_levels.duplicate(), "mill_level": mill_level,
 		"indigo_level": indigo_level,
-		"building_reserves": building_reserves,
+		"building_reserves": building_reserves, "building_saws": building_saws,
+		"building_nurseries": building_nurseries,
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
 		"is_light_out": is_light_out,
@@ -390,6 +408,8 @@ static func from_dict(data: Dictionary) -> Port:
 	port.mill_level = data["mill_level"]
 	port.indigo_level = data["indigo_level"]
 	port.building_reserves = data["building_reserves"]
+	port.building_saws = data["building_saws"]
+	port.building_nurseries = data["building_nurseries"]
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.is_keeping_wood = data.get("is_keeping_wood", false)
 	port.is_light_turned_off = data.get("is_light_turned_off", false)

@@ -100,7 +100,7 @@ async function prepare() {
   const [coast, moss, trunk, fern, anthurium, calathea, pachira, island] = await Promise.all([
     'coast_rocks_05', 'rock_moss_set_01', 'dead_tree_trunk_02', 'fern_02',
     'anthurium_botany_01', 'calathea_orbifolia_01', 'pachira_aquatica_01', 'island_tree_02',
-  ].map(load));
+  ].map((name) => load(name)));
   const only = (model) => join(Object.values(model).flatMap((parts) => Object.values(parts)));
   const [tree] = Object.values(island);
   return {

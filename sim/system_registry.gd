@@ -20,6 +20,8 @@ static func create_all() -> Array[GameSystem]:
 		# Après les routes, que les charrettes suivent.
 		WorksiteSystem.new(),
 		ExploitationSystem.new(),
+		# Après les chantiers et les exploitations, qui le ralentissent.
+		HappinessSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
 		GunsmithSystem.new(),

@@ -12,7 +12,7 @@ var _labels: Dictionary[int, Label] = {}
 
 
 func _ready() -> void:
-	for goods: int in Goods.ALL:
+	for goods: int in Goods.ALL + [Goods.HAPPINESS]:
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override(&"separation", 3)
 		item.mouse_filter = Control.MOUSE_FILTER_IGNORE

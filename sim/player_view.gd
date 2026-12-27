@@ -76,6 +76,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 				copy.port_name = ""
 			for index: int in copy.building_damage.size():
 				copy.building_damage[index] /= state.balance.skill_factor(port.owner_id, &"solidity")
+		if port.owner_id == p_player_id:
+			copy.happiness = view.players[p_player_id].happiness
 		view.ports[port.id] = copy
 	for site: PortSite in state.port_sites.values():
 		var copy: PortSite = PortSite.from_dict(site.to_dict())
@@ -228,6 +230,8 @@ static func from_dict(data: Dictionary) -> PlayerView:
 		view.ships[ship.id] = ship
 	for port_data: Dictionary in data["ports"]:
 		var port: Port = Port.from_dict(port_data)
+		if port.owner_id == view.player_id:
+			port.happiness = view.players[view.player_id].happiness
 		view.ports[port.id] = port
 	for site_data: Dictionary in data["port_sites"]:
 		var site: PortSite = PortSite.from_dict(site_data)
