@@ -220,6 +220,7 @@ Propres aux Espagnols :
   - **Cale** : chargement, places libres, explorateur et soldats à bord.
   - **Armes** : canons de chaque sorte, boulets et poudre. Près d'un port qui a un chantier naval, on y embarque et on y débarque canons et munitions ; ailleurs, l'onglet dit où aller.
   - L'onglet choisi reste ouvert quand on choisit un autre navire. Un radeau ou un baleinier a les trois aussi, qui disent ce qu'il n'a pas.
+  - Choisi en même temps que des soldats, un navire n'a que sa petite fiche, comme dans un groupe : la barre passerait sous la boussole.
   - Seuls ses propres navires se choisissent : un clic sur un navire adverse n'ouvre rien.
 
 ### Soldats

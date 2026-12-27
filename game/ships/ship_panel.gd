@@ -22,6 +22,7 @@ var _balance := Balance.new()
 var _view: PlayerView
 var _selected: Array[int] = []
 var _tab: Tab = Tab.STATS
+var _is_squeezed: bool = false
 
 @onready var _single: VBoxContainer = %Single
 @onready var _tabs: Array[Node] = %Tabs.get_children()
@@ -80,6 +81,13 @@ func set_selected(ship_ids: Array[int]) -> void:
 	_refresh()
 
 
+## Vrai : la place manque, un navire seul n'a que sa fiche.
+func set_squeezed(is_squeezed: bool) -> void:
+	if is_squeezed != _is_squeezed:
+		_is_squeezed = is_squeezed
+		_refresh()
+
+
 func show_view(view: PlayerView) -> void:
 	_view = view
 	_balance = view.balance()
@@ -95,8 +103,8 @@ func _refresh() -> void:
 		if ship != null and ship.owner_id == _view.player_id:
 			ships.append(ship)
 	visible = not ships.is_empty()
-	_single.visible = ships.size() == 1
-	_cards.visible = ships.size() > 1
+	_single.visible = ships.size() == 1 and not _is_squeezed
+	_cards.visible = visible and not _single.visible
 	if _single.visible:
 		_show_details(ships[0])
 	elif _cards.visible:
