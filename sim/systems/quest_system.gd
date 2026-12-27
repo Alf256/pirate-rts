@@ -1,7 +1,7 @@
 class_name QuestSystem
 extends GameSystem
-## Quêtes : un voyageur en propose une dans un port du joueur, qui l'accepte ou non. Une
-## fois le but atteint, la récompense arrive dans ce port, même au-delà de la limite de
+## Quêtes : un voyageur en propose une pour une colonie du joueur, qui l'accepte ou non. Une
+## fois le but atteint, la récompense arrive dans cette colonie, même au-delà de la limite de
 ## son stock. Rien ne presse, et rien n'attend une réponse. Les adversaires n'en savent
 ## rien.
 
@@ -12,6 +12,9 @@ const DECLINE: StringName = &"decline_quest"
 const OFFERED: StringName = &"quest_offered"
 const COMPLETED: StringName = &"quest_completed"
 const FAILED: StringName = &"quest_failed"
+## Sa colonie est perdue : elle passe à une autre, ou attend s'il n'en reste aucune.
+const MOVED: StringName = &"quest_moved"
+const WAITING: StringName = &"quest_waiting"
 
 ## Tirages au plus pour éloigner les deux quêtes d'une même tranche.
 const MAX_TRIES: int = 20
@@ -30,15 +33,19 @@ static func offer(state: Match, player: Player, quest: Quest, port: Port) -> voi
 	quest.id = state.new_id()
 	quest.port_id = port.id
 	player.quests.append(quest)
-	state.emit_event(MatchEvent.create(OFFERED, quest.to_dict()), [player.id])
+	_tell(state, player, OFFERED, quest)
 
 
-## Fait avancer les quêtes en cours de ce joueur qui ont ce but.
+## Fait avancer les quêtes en cours de ce joueur qui ont ce but. `port_id` : la colonie où
+## cela s'est fait, et seule sa quête avance ; 0 pour ce qui se fait en mer.
 static func advance(
-	state: Match, player_id: int, goal: QuestKind.Goal, goods: int = Goods.NONE
+	state: Match, player_id: int, goal: QuestKind.Goal, goods: int = Goods.NONE,
+	port_id: int = 0
 ) -> void:
 	for quest: Quest in state.players[player_id].quests:
 		var kind: QuestKind = state.balance.quest_kind(quest.kind_id)
+		if port_id != 0 and quest.port_id != port_id:
+			continue
 		if quest.is_accepted and not quest.is_done() and kind.goal == goal and kind.goods == goods:
 			quest.progress += 1
 
@@ -46,7 +53,7 @@ static func advance(
 ## Le but n'est plus possible : la quête part, et une autre viendra.
 static func fail(state: Match, player: Player, quest: Quest) -> void:
 	player.quests.erase(quest)
-	state.emit_event(MatchEvent.create(FAILED, quest.to_dict()), [player.id])
+	_tell(state, player, FAILED, quest)
 
 
 func setup(state: Match, _config: MatchConfig) -> void:
@@ -63,7 +70,11 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var quest: Quest = _find(state, player_id, order)
 	if quest == null:
 		return "Cette quête n'est plus proposée"
-	return "Vous avez déjà accepté cette quête" if order.type == ACCEPT and quest.is_accepted else ""
+	if order.type == ACCEPT and quest.is_accepted:
+		return "Vous avez déjà accepté cette quête"
+	return "Cette quête attend votre prochaine colonie" if (
+		order.type == ACCEPT and quest.port_id == 0
+	) else ""
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
@@ -80,6 +91,7 @@ func tick(state: Match, delta: float) -> void:
 		var ports: Array[Port] = state.ports_of(player.id)
 		# Sans port, personne ne l'apporte ni ne la paie : elle attend le prochain.
 		if ports.is_empty():
+			_wait(state, player)
 			continue
 		for quest: Quest in player.quests.duplicate():
 			_follow(state, player, quest, ports)
@@ -123,20 +135,36 @@ func _find(state: Match, player_id: int, order: Order) -> Quest:
 func _follow(state: Match, player: Player, quest: Quest, ports: Array[Port]) -> void:
 	if ports.all(func(port: Port) -> bool: return port.id != quest.port_id):
 		quest.port_id = _landing(ports).id
+		_tell(state, player, MOVED, quest)
 	if not quest.is_accepted:
 		return
 	var kind: QuestKind = state.balance.quest_kind(quest.kind_id)
 	if kind.goal == QuestKind.Goal.MUSTER:
-		quest.progress = mini(_mustered(state, player.id, quest.level), quest.count)
+		quest.progress = mini(_mustered(state, player.id, quest), quest.count)
 	if quest.is_done():
 		_reward(state, player, quest, kind)
 
 
-## Unités ordinaires de ce niveau au moins, à terre et en mer.
-func _mustered(state: Match, player_id: int, level: int) -> int:
+func _wait(state: Match, player: Player) -> void:
+	for quest: Quest in player.quests:
+		if quest.port_id != 0:
+			quest.port_id = 0
+			_tell(state, player, WAITING, quest)
+
+
+static func _tell(state: Match, player: Player, type: StringName, quest: Quest) -> void:
+	var data: Dictionary = quest.to_dict()
+	data["port_name"] = state.ports[quest.port_id].port_name if quest.port_id != 0 else ""
+	state.emit_event(MatchEvent.create(type, data), [player.id])
+
+
+## Unités ordinaires recrutées dans la colonie de la quête, du niveau demandé au moins, à
+## terre et en mer.
+func _mustered(state: Match, player_id: int, quest: Quest) -> int:
 	return state.soldiers.values().filter(func(unit: Soldiers) -> bool:
 		return (
-			unit.owner_id == player_id and unit.level >= level
+			unit.owner_id == player_id and unit.home_port_id == quest.port_id
+			and unit.level >= quest.level
 			and not SoldiersWeapon.is_special(unit.weapon)
 		)
 	).size()
