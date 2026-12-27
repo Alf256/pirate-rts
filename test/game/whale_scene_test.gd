@@ -91,6 +91,46 @@ func test_it_comes_up_when_seen_and_dives_when_lost() -> void:
 	assert_object(display.node_for(_whale.id)).is_null()
 
 
+## D'une image à l'autre, le corps ne saute jamais, quel que soit l'instant de la plongée.
+func test_it_never_jerks_while_swimming_diving_or_leaping() -> void:
+	for dive_at: float in [0.3, 1.7, 3.2, 5.0, 7.9]:
+		for is_leap: bool in [false, true]:
+			var node: WhaleNode = auto_free(WhaleNode.new())
+			add_child(node)
+			node.show_whale(_whale, 0.0)
+			node.cycle = 0.0
+			var time: float = 0.0
+			var last: Vector3 = _bearing(node)
+			var speed: float = 0.0
+			while time < 45.0:
+				time += 1.0 / 60.0
+				node._is_under = time > 8.0 + dive_at and time < 24.0
+				node.advance(1.0 / 60.0, 0.0)
+				if node.cycle > WhaleNode.BOTTOM:
+					node.is_breaching = is_leap
+				var now: Vector3 = _bearing(node)
+				# Au fond, le saut se prépare hors de vue.
+				if now.x > -9.0 and last.x > -9.0:
+					assert_float(absf(now.y - last.y)).is_less(1.2)
+					assert_float(absf(now.x - last.x - speed)).is_less(0.03)
+				speed = now.x - last.x
+				last = now
+
+
+func test_a_blow_ends_even_if_the_whale_dives() -> void:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	add_child(node)
+	node.show_whale(_whale, 0.0)
+	node.cycle = 1.0
+	node._is_under = true
+	node.advance(0.1, 0.0)
+	assert_float(node.cycle).is_equal(WhaleNode.DIVE_START)
+	assert_int(node.bursts(node.cycle).size()).is_equal(1)
+	assert_float(node.bursts(node.cycle)[0].age).is_between(0.05, 0.3)
+	node.advance(1.0, 0.0)
+	assert_float(node.bursts(node.cycle)[0].age).is_greater(0.35)
+
+
 func test_only_the_blow_shows_from_afar() -> void:
 	var display: WhaleDisplay = _create_display()
 	_ship.position = Vector2(220, -_state.balance.ship_vision - 20.0)
@@ -400,3 +440,9 @@ func _click(input: OrderInput) -> void:
 	click.pressed = true
 	click.position = get_viewport().get_visible_rect().size / 2.0
 	input._unhandled_input(click)
+
+
+## Hauteur du corps, et son inclinaison en degrés.
+func _bearing(node: WhaleNode) -> Vector3:
+	var shown: Transform3D = node.pose(0, node.cycle)
+	return Vector3(shown.origin.y, rad_to_deg(asin(clampf(shown.basis.x.y, -1.0, 1.0))), 0.0)

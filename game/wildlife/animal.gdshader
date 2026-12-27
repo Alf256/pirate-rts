@@ -14,6 +14,9 @@ uniform float stride = 0.0;
 uniform float leg_height = 1.0;
 uniform float flap = 0.0;
 uniform float tail = 0.0;
+// Ondulation d'un grand corps, au lieu de `tail` : presque rien à la tête, ample à la queue.
+uniform float swell = 0.0;
+uniform float phase = 0.0;
 // Envergure des ailes au repos, par rapport à celle du vol.
 uniform float fold = 1.0;
 // À 2, le modèle a deux corps : la moitié droite de l'image peint celui qu'on voit posé,
@@ -36,7 +39,7 @@ varying vec2 detail_position;
 void vertex() {
 	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
 	vec3 body = VERTEX;
-	float beat = TIME * rate + float(INSTANCE_ID) * 1.7;
+	float beat = TIME * rate + float(INSTANCE_ID) * 1.7 + phase;
 	// L'animal qui broute garde les pattes immobiles.
 	float pace = INSTANCE_CUSTOM.x;
 	float diagonal = sign(VERTEX.x) * sign(VERTEX.z);
@@ -48,6 +51,9 @@ void vertex() {
 	VERTEX.z -= sign(VERTEX.z) * wing * folded;
 	VERTEX.x -= wing * folded * 0.75;
 	VERTEX.y += sin(beat) * tail * max(-VERTEX.x, 0.0);
+	// L'onde part des épaules et arrive à la queue avec du retard.
+	float back = max(2.0 - body.x, 0.0) / 8.0;
+	VERTEX.y += sin(beat - back * 2.2) * swell * back * back;
 	VERTEX.y += sin(beat * 0.5) * fin * max(abs(body.z) - fin_root, 0.0) * step(-2.5, body.x);
 	VERTEX.y -= INSTANCE_CUSTOM.y * body.x * body.x;
 	if (has_scars && !is_old && UV.x > RELICS) {
