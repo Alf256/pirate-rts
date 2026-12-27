@@ -5,7 +5,7 @@ import { GROUND } from './courts.js';
 import {
   anchor, barrel, coil, crate, lantern, pot, sacks,
 } from './props.js';
-import { dormer } from './roofs.js';
+import { cover, dormer } from './roofs.js';
 import { cask, netHeap, sign } from './yards.js';
 
 /**
@@ -79,7 +79,9 @@ function kitchen(b, side, wall) {
     }
     const [eave, half] = [far + side * 0.2, d / 2 + 0.16];
     const slope = [[eave, low - 0.06, half], [eave, low - 0.06, -half], [near, high + 0.06, -half], [near, high + 0.06, half]];
-    b.sheet('shingles', side > 0 ? slope : [...slope].reverse());
+    const [low1, low2, high2, high1] = slope;
+    if (side > 0) cover(b, 'shingles', [low1, low2], [high1, high2]);
+    else cover(b, 'shingles', [low2, low1], [high2, high1]);
     b.sheet('darkPlanks', (side > 0 ? [...slope].reverse() : slope).map(([x, y, z]) => [x, y - 0.05, z]));
     for (const z of [-half, half]) b.beam('darkPlanks', [eave, low - 0.09, z], [near, high + 0.03, z], 0.06, 0.12);
     // Porte basse et billot, côté cour.

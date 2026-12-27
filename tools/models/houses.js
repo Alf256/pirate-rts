@@ -4,6 +4,7 @@ import { corbels, spanishChimney, spanishFloor, spanishWindow } from './hacienda
 import { awning, banner, lantern, pot, sacks } from './props.js';
 import { chimney, cover, dormer, flatRoof, gableRoof, hipRoof, hullRoof } from './roofs.js';
 import { random } from './shared.js';
+import { driftBoards, lashing, shantyChimney, shantyWindow, wallNet } from './shanty.js';
 import { sign } from './yards.js';
 
 /** Matières de chaque civilisation. */
@@ -44,6 +45,10 @@ export function windowAt(b, style, x, y, { w = 0.32, h = 0.46, hasShutters = tru
   }
   if (style.faction === 'spanish' && !style.isBoarded && !flowers) {
     spanishWindow(b, x, y, { w, h, shutters: hasShutters, isSimple: w < 0.3 });
+    return;
+  }
+  if (style.faction === 'pirate' && !flowers) {
+    shantyWindow(b, x, y, { w, h, shutters: hasShutters });
     return;
   }
   b.picture('window', style.faction, w, h, x, y, 0.02);
@@ -181,7 +186,8 @@ const FLOORS = {
     const { range } = random(Math.round(w * 100 + d * 10 + level));
     onWalls(b, w, d, (length, name) => {
       const isStone = base && !level;
-      b.sheet(isStone ? base : style.wall, [[-length / 2, from, 0], [length / 2, from, 0], [length / 2, from + height, 0], [-length / 2, from + height, 0]], !isStone);
+      if (isStone) b.sheet(base, [[-length / 2, from, 0], [length / 2, from, 0], [length / 2, from + height, 0], [-length / 2, from + height, 0]]);
+      else driftBoards(b, length, from, height, Math.round(length * 211 + level * 17) + name.length);
       b.box('darkPlanks', [length + 0.2, 0.11, 0.09], 0, from + height - 0.05, 0.03, 0, 0, range(-0.012, 0.012));
       if (level) b.box('darkPlanks', [length + 0.26, 0.11, 0.1], 0, from + 0.03, 0.03, 0, 0, range(-0.012, 0.012));
       bays(length, 1.05).forEach((x, i, all) => {
@@ -194,6 +200,7 @@ const FLOORS = {
           windowAt(b, style, x, y, { w: 0.34, h: 0.4, hasShutters: range(0, 1) < 0.5 });
           if (range(0, 1) < 0.35) b.box('planks', [0.62, 0.1, 0.03], x, y, 0.08, 0, 0, range(-0.5, 0.5));
         }
+        if (!level && name === 'left' && i === 0) wallNet(b, x, from + height * 0.95);
         // Planches clouées par-dessus les trous.
         for (let k = isStone ? 2 : 0; k < 2; k++) {
           b.box(k ? 'planks' : 'darkPlanks', [range(0.3, 0.6), 0.12, 0.03], x + range(-0.35, 0.35), from + range(0.12, height * 0.28), 0.02, 0, 0, range(-0.14, 0.14));
@@ -202,7 +209,8 @@ const FLOORS = {
     });
     for (const x of [-1, 1]) {
       for (const z of [-1, 1]) {
-        b.cylinder('darkPlanks', [0.075, 0.09, height + 0.16, 6], (x * w) / 2, from + height / 2, (z * d) / 2, range(-0.02, 0.02), 0, range(-0.02, 0.02));
+        b.cylinder('darkPlanks', [0.075, 0.09, height + 0.16, 7], (x * w) / 2, from + height / 2, (z * d) / 2, range(-0.02, 0.02), 0, range(-0.02, 0.02));
+        lashing(b, (x * w) / 2, from + height - 0.06, (z * d) / 2);
       }
     }
   },
@@ -263,7 +271,7 @@ const ROOFS = {
         b.beam('darkPlanks', [x, y + 0.1, side * (d / 2 + 0.2)], [x, roof.ridge + 0.34, -side * 0.2], 0.055);
       }
     }
-    if (options.chimney) chimney(b, 'stone', -w * 0.25, y + 0.2, -d * 0.16, roof.ridge + 0.2, 0.34);
+    if (options.chimney) shantyChimney(b, -w * 0.25, y + 0.2, -d * 0.16, roof.ridge + 0.2);
     return roof.ridge;
   },
 };

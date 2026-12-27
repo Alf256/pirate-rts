@@ -4,7 +4,7 @@ import { slatedVault } from './chateau.js';
 import { GROUND } from './courts.js';
 import { sacks } from './props.js';
 import { dome } from './roofs.js';
-import { lump, random } from './shared.js';
+import { random } from './shared.js';
 
 /** Magasins à poudre : voûte de pierre, rotonde blanche ou abri de rondins enterré. */
 
@@ -51,6 +51,26 @@ function rotunda(b, style) {
   b.at(0.18, 0, 0, 0, () => ironDoor(b, style, 1.33, 0.72));
 }
 
+/** Toit de terre bombé, retenu par les rondins et couvert d'herbes folles. */
+function turf(b, range) {
+  const [middle, halfW, halfD] = [-0.24, 1.18, 1.3];
+  const height = (u, v) => 1.42 + 0.62 * (1 - Math.abs(u) ** 3) * (1 - Math.abs(v) ** 3) + 0.05 * Math.sin(u * 5 + v * 7);
+  const mound = new THREE.PlaneGeometry(2, 2, 10, 10).rotateX(-Math.PI / 2);
+  const points = mound.attributes.position;
+  for (let i = 0; i < points.count; i++) {
+    const [u, v] = [points.getX(i), points.getZ(i)];
+    points.setXYZ(i, u * halfW, height(u, v), v * halfD);
+  }
+  mound.computeVertexNormals();
+  b.add('leaf', mound, middle, 0, 0);
+  for (let i = 0; i < 260; i++) {
+    const [u, v] = [range(-1, 1), range(-1, 1)];
+    const size = range(0.13, 0.26);
+    b.add(['olive', 'leaf', 'straw'][i % 3], new THREE.ConeGeometry(size * 0.34, size, 4), middle + u * halfW,
+      height(u, v) + size * 0.36, v * halfD, range(-0.6, 0.6), range(0, 3), range(-0.6, 0.6));
+  }
+}
+
 /** Abri de rondins, à demi couvert de terre et d'herbe. */
 function dugout(b, style) {
   const { range } = random(97);
@@ -62,15 +82,7 @@ function dugout(b, style) {
       b.cylinder('darkPlanks', [0.115, 0.115, d + 0.35, 7], side * (w / 2), y + 0.1, range(-0.05, 0.05), Math.PI / 2, range(0, 3), 0);
     }
   }
-  // Tertre : la terre monte jusqu'au toit, sauf devant la porte.
-  b.add('brownCloth', lump(29, 3, 0.1).scale(1.42, 0.72, 1.5), -0.24, 1.4, 0);
-  b.add('leafDark', lump(43, 3, 0.12).scale(1.3, 0.72, 1.4), -0.32, 1.54, 0);
-  for (let i = 0; i < 26; i++) {
-    const [angle, reach] = [range(0, 6.3), range(0.2, 1.05)];
-    const size = range(0.1, 0.2);
-    b.add(['leaf', 'olive', 'leafDark'][i % 3], new THREE.ConeGeometry(size, size * 2.4, 5), -0.32 + Math.cos(angle) * reach,
-      2.32 - reach * reach * 0.36, Math.sin(angle) * reach, range(-0.3, 0.3), 0, range(-0.3, 0.3));
-  }
+  turf(b, range);
   for (let i = 0; i < 9; i++) b.cylinder('greyPlanks', [0.1, 0.1, 0.7, 6], 1.2, 1.5, (i - 4) * 0.27, range(0, 3), 0, Math.PI / 2);
   ironDoor(b, style, 1.4, 0.8);
   for (const side of [-1, 1]) sacks(b, 1.55, 0, side * 0.95, side);

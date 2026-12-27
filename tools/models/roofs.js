@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { grid } from './builder.js';
 import { slatedLathe, slatedTiers, slates } from './chateau.js';
 import { tiledDome, tiledTiers, tiles } from './hacienda.js';
+import { sail, shakes, sheaves } from './shanty.js';
 
-/** Toits, cheminées et lucarnes. La pente suit toujours les tuiles. L'ardoise et la tuile canal se posent rang par rang. */
+/** Toits, cheminées et lucarnes. La pente suit toujours les tuiles. Chaque couverture se pose rang par rang. */
 const SLATE = 'blueRoof';
 /** Ce qui couvre un pan, de son bas à son haut ; les autres matières restent à plat. */
-const COURSES = { blueRoof: slates, orangeRoof: tiles };
+const COURSES = { blueRoof: slates, orangeRoof: tiles, shingles: shakes, thatch: sheaves, linen: sail };
 const TIERS = { blueRoof: slatedTiers, orangeRoof: tiledTiers };
 export const cover = (b, tile, foot, head) => (COURSES[tile] ? COURSES[tile](b, foot, head) : b.sheet(tile, [...foot, head[1], head[0]]));
 
@@ -69,9 +70,7 @@ export function tieredRoof(b, tile, levels, { cap = tile, soffit = 'darkPlanks' 
     corners.forEach((from, i) => {
       const to = corners[(i + 1) % 4];
       const face = [corner(low, from), corner(low, to), corner(high, to), corner(high, from)];
-      const [, , right, left] = face;
-      const isPoint = right.every((value, axis) => Math.abs(value - left[axis]) < 1e-4);
-      if (!TIERS[tile]) b.sheet(tile, isPoint ? face.slice(0, 3) : face);
+      if (!TIERS[tile]) cover(b, tile, [face[0], face[1]], [face[3], face[2]]);
       if (tile !== SLATE) caps(b, cap, corner(low, from), corner(high, from), 0.055);
     });
   }

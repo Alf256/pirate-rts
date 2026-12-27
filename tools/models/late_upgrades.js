@@ -6,6 +6,7 @@ import {
 } from './props.js';
 import { dome } from './roofs.js';
 import { gable } from './shared.js';
+import { raggedLathe, shakes } from './shanty.js';
 import { cone, mast, pennant, Y } from './upgrade_parts.js';
 
 /** Détails des niveaux 4 et 5, ajoutés à ceux des niveaux 2 et 3. Le niveau 4 bâtit
@@ -139,6 +140,7 @@ function refineryFifth() {
       b.cylinder('darkPlanks', [0.07, 0.09, 1.7, 6], Math.sin(turn) * 1.25, 0.85, Math.cos(turn) * 1.25);
     }
     b.cylinder('shingles', [0.08, 1.62, 1.25, 14], 0, 2.3, 0);
+    b.at(0, 1.69, 0, 0, () => raggedLathe(b, shakes, [[1.66, 0], [0.09, 1.25]], 14));
     b.cylinder('darkPlanks', [0.28, 0.4, 0.22, 10], 0, 2.88, 0);
     b.cylinder('darkPlanks', [0.1, 0.1, 1.9, 8], 0, 0.95, 0);
     b.cylinder('stone', [0.5, 0.5, 0.22, 12], 0.45, 0.62, 0.25, 0, 0, Math.PI / 2);
@@ -207,6 +209,7 @@ function barracksFourth() {
       b.box('planks', [0.08, 0.5, 1.9], side * 0.9, 3.8, 0);
     }
     b.cylinder('shingles', [0.06, 1.55, 1.05, 4], 0, 5.55, 0, 0, Math.PI / 4);
+    b.at(0, 5.04, 0, Math.PI / 4, () => raggedLathe(b, shakes, [[1.6, 0], [0.07, 1.05]], 4));
     b.cylinder('bronze', [0.1, 0.24, 0.34, 9], 0, 4.75, 0);
     b.line([0, 5.1, 0], [0, 4.9, 0], 0.03);
     for (const z of [-0.18, 0.18]) b.beam('planks', [1.25, 0, z], [0.95, 3.45, z], 0.06);

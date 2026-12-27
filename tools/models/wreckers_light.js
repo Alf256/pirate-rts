@@ -4,6 +4,7 @@ import { doorAt } from './houses.js';
 import { GROUND } from './courts.js';
 import { barrel, coil, crate, flagpole, lantern, rocks } from './props.js';
 import { lump, random } from './shared.js';
+import { raggedLathe, shakes } from './shanty.js';
 import { netHeap } from './yards.js';
 
 /**
@@ -117,8 +118,7 @@ function lamp(b) {
       b.beam('darkPlanks', [c * 1.16, 1.36, s * 1.16], [c * 0.8, 2.72, s * 0.8], 0.11);
     }
     b.tilted([0, 2.62, 0], [0.05, 0, -0.06], () => {
-      b.add('shingles', new THREE.LatheGeometry([[1.04, 0], [0.78, 0.24], [0.44, 0.7], [0.22, 0.94]]
-        .map(([r, h]) => new THREE.Vector2(r, h)), 9), 0, 0, 0);
+      raggedLathe(b, shakes, [[1.04, 0], [0.78, 0.24], [0.44, 0.7], [0.22, 0.94]], 9);
       b.add('shadow', new THREE.LatheGeometry([[0.22, 0.92], [0.42, 0.66], [0.75, 0.2], [1, -0.02]]
         .map(([r, h]) => new THREE.Vector2(r, h)), 9), 0, 0, 0);
       b.add('iron', new THREE.TorusGeometry(0.23, 0.04, 4, 9), 0, 0.94, 0, Math.PI / 2);
