@@ -11,7 +11,7 @@ const HULL: float = 2.3 * ModelScale.SHIP * ModelScale.SHIP_CLASSES[ShipClass.WH
 const GAP: float = 0.12
 ## Demi-largeur du corps dans le modèle, sans les nageoires.
 const GIRTHS: Dictionary[int, float] = {
-	WhaleBreed.HUMPBACK: 1.95, WhaleBreed.BLUE: 1.85, WhaleBreed.SPERM: 2.1,
+	WhaleBreed.HUMPBACK: 1.95, WhaleBreed.BLUE: 1.9, WhaleBreed.SPERM: 2.1,
 }
 ## À moitié enfoncée dans l'eau, plus petite que la baleine qui nageait.
 const SIZE: float = 0.8
