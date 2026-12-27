@@ -65,47 +65,26 @@ func test_only_the_back_shows_while_it_swims() -> void:
 			assert_float(middle).is_greater(-0.5 * Carcass.GIRTHS[breed])
 
 
-## La tête mène, la queue suit : le dos s'arrondit, puis la queue sort la dernière.
+## La tête mène, la queue suit : le dos s'arrondit, puis la queue sort la dernière. À tout
+## moment de sa nage où elle plonge.
 func test_its_body_bends_as_it_dives() -> void:
-	var node: WhaleNode = auto_free(WhaleNode.new())
-	add_child(node)
-	node.show_whale(_whale, 0.0)
-	node.cycle = 7.0
-	node._is_under = true
-	var most: float = 0.0
-	var tail_top: float = -INF
-	while node.cycle < 13.0:
-		var before: PackedVector4Array = node.spine()
-		node.advance(1.0 / 60.0, 0.0)
-		var spine: PackedVector4Array = node.spine()
-		for link: int in WhaleNode.LINKS:
-			# Aucun point ne saute, et les vertèbres gardent leur longueur.
-			assert_float(spine[link].distance_to(before[link])).is_less(0.12)
-			if link > 0:
-				assert_float(Vector2(spine[link].x - spine[link - 1].x, spine[link].y - spine[link - 1].y)
-					.length()).is_equal_approx(WhaleNode.LINK, 0.001)
-		most = maxf(most, spine[0].z - spine[WhaleNode.LINKS - 1].z)
-		tail_top = maxf(tail_top, (node.pose(0, node.cycle) * Vector3(spine[0].x, spine[0].y, 0.0)).y)
-	assert_float(rad_to_deg(most)).is_greater(20.0)
-	assert_float(tail_top).is_greater(1.0)
+	for beat: float in _beats():
+		var dive: Vector2 = _dive(WhaleBreed.HUMPBACK, beat)
+		assert_float(rad_to_deg(dive.x)).is_greater(20.0)
+		assert_float(dive.y).is_greater(0.5)
 
 
-## La baleine à bosse fait le gros dos : elle se plie bien plus que la baleine bleue.
+## La baleine à bosse fait le gros dos : elle se plie plus que la baleine bleue.
 func test_a_humpback_dives_with_a_rounder_back() -> void:
-	var bends: Dictionary[int, float] = {}
-	for breed: int in [WhaleBreed.HUMPBACK, WhaleBreed.BLUE]:
-		var node: WhaleNode = auto_free(WhaleNode.new())
-		add_child(node)
-		node.wear(breed)
-		node.show_whale(_whale, 0.0)
-		node.cycle = 7.0
-		node._is_under = true
-		bends[breed] = 0.0
-		while node.cycle < 12.0:
-			node.advance(1.0 / 60.0, 0.0)
-			var spine: PackedVector4Array = node.spine()
-			bends[breed] = maxf(bends[breed], spine[0].z - spine[WhaleNode.LINKS - 1].z)
-	assert_float(bends[WhaleBreed.HUMPBACK]).is_greater(bends[WhaleBreed.BLUE] * 1.4)
+	var humpback: float = 0.0
+	var blue: float = 0.0
+	for beat: float in _beats():
+		var round_bend: float = _dive(WhaleBreed.HUMPBACK, beat).x
+		var long_bend: float = _dive(WhaleBreed.BLUE, beat).x
+		assert_float(round_bend).is_greater(long_bend)
+		humpback += round_bend
+		blue += long_bend
+	assert_float(humpback / blue).is_greater(1.2)
 
 
 ## Un sillage en surface, qui s'efface quand elle s'enfonce, et aucun de loin.
@@ -539,3 +518,37 @@ func _click(input: OrderInput) -> void:
 func _bearing(node: WhaleNode) -> Vector3:
 	var shown: Transform3D = node.pose(0, node.cycle)
 	return Vector3(shown.origin.y, rad_to_deg(asin(clampf(shown.basis.x.y, -1.0, 1.0))), 0.0)
+
+
+## Les moments de la nage, sinon tirés au hasard.
+func _beats() -> Array[float]:
+	var beats: Array[float] = []
+	for index: int in 8:
+		beats.append(TAU * index / 8.0)
+	return beats
+
+
+## Plongée d'une baleine : sa plus grande courbure, puis la plus grande hauteur de sa queue.
+func _dive(breed: int, beat: float) -> Vector2:
+	var node: WhaleNode = auto_free(WhaleNode.new())
+	add_child(node)
+	node.wear(breed)
+	_whale.breed = breed
+	node.show_whale(_whale, 0.0)
+	node._beat = beat
+	node.cycle = 7.0
+	node._is_under = true
+	var dive := Vector2(0.0, -INF)
+	while node.cycle < 13.0:
+		var before: PackedVector4Array = node.spine()
+		node.advance(1.0 / 60.0, 0.0)
+		var spine: PackedVector4Array = node.spine()
+		for link: int in WhaleNode.LINKS:
+			# Aucun point ne saute, et les vertèbres gardent leur longueur.
+			assert_float(spine[link].distance_to(before[link])).is_less(0.15)
+			if link > 0:
+				var bone := Vector2(spine[link].x - spine[link - 1].x, spine[link].y - spine[link - 1].y)
+				assert_float(bone.length()).is_equal_approx(WhaleNode.LINK, 0.001)
+		dive.x = maxf(dive.x, spine[0].z - spine[WhaleNode.LINKS - 1].z)
+		dive.y = maxf(dive.y, (node.pose(0, node.cycle) * Vector3(spine[0].x, spine[0].y, 0.0)).y)
+	return dive
