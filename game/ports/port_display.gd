@@ -110,6 +110,7 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 			_clear(port, site.building, site.place, balance)
 		node.show_worksite(site.id, site.progress())
 	node.keep_worksites(standing)
+	node.show_walls(_map.port_plan(port.position))
 
 
 ## Rien ne pousse plus là où l'on bâtit. Une aile du port dépasse la place d'un bâtiment.

@@ -345,6 +345,13 @@ const UPGRADES: Dictionary[int, Array] = {
 		preload("res://assets/models/upgrade_port_5.glb"),
 	],
 }
+## Morceaux de l'enceinte d'un port devenu Fort, posés par `FortWalls`.
+const FORT_WALLS: Dictionary[int, PackedScene] = {
+	Faction.ENGLISH: preload("res://assets/models/fort_walls_english.glb"),
+	Faction.FRENCH: preload("res://assets/models/fort_walls_french.glb"),
+	Faction.SPANISH: preload("res://assets/models/fort_walls_spanish.glb"),
+	Faction.PIRATE: preload("res://assets/models/fort_walls_pirate.glb"),
+}
 const PORT_SITE: PackedScene = preload("res://assets/models/port_site.glb")
 ## Tracé du pont d'un navire, lu par `ShipDeck`.
 const DECK: StringName = &"deck"

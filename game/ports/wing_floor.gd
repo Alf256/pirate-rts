@@ -61,36 +61,40 @@ static func create(wing: PortWing, faction: int) -> MeshInstance3D:
 
 ## `height` : celle du quai du port.
 static func place_of(wing: PortWing, height: float) -> Transform3D:
-	var shore: Waterfront = wing.line_of(wing.quay[0])
+	return axes_of(wing.line_of(wing.quay[0]), height)
+
+
+## Du plan du port, en mètres des maquettes, à la scène.
+static func axes_of(shore: Waterfront, height: float) -> Transform3D:
 	return Transform3D(
 		Basis(
 			MapSpace.to_scene(shore.sea()), Vector3.UP, MapSpace.to_scene(shore.sea().orthogonal() * -1.0)
 		).scaled_local(Vector3.ONE * PortWing.METRE),
-		MapSpace.to_scene(shore.at(wing.side, 0.0)) + Vector3.UP * height
+		MapSpace.to_scene(shore.at(1, 0.0)) + Vector3.UP * height
 	)
 
 
 ## Le bord du sol, sans pointe ni marche.
 static func outline_of(wing: PortWing) -> PackedVector2Array:
-	var bands: Array[PackedVector2Array] = _band(
+	var bands: Array[PackedVector2Array] = band(
 		wing, wing.quay[0], PortWing.PORT_EDGE - 2.0, wing.end(), PortWing.QUAY_BACK, PortWing.FRONT
 	)
 	var limits: Array[PackedVector2Array] = _limits_of_court(wing)
 	for band: PackedVector2Array in _court_of(wing):
 		for limit: PackedVector2Array in limits:
-			band = _largest(Geometry2D.clip_polygons(band, limit))
+			band = largest(Geometry2D.clip_polygons(band, limit))
 		bands.append(band)
 	var outline: PackedVector2Array = []
 	for band: PackedVector2Array in bands:
-		outline = _largest(Geometry2D.merge_polygons(outline, band)) if outline else band
+		outline = largest(Geometry2D.merge_polygons(outline, band)) if outline else band
 	for change: float in [CLEANING, -CLEANING, -CLEANING, CLEANING]:
-		outline = _largest(Geometry2D.offset_polygon(outline, change, Geometry2D.JOIN_MITER))
-	return _simple(_largest(Geometry2D.clip_polygons(outline, port_floor())))
+		outline = largest(Geometry2D.offset_polygon(outline, change, Geometry2D.JOIN_MITER))
+	return _simple(largest(Geometry2D.clip_polygons(outline, port_floor())))
 
 
 ## Le quai du port lui-même : l'aile s'y appuie sans le couvrir.
 static func port_floor() -> PackedVector2Array:
-	return _box(Rect2(PORT_BACK, -PORT_HALF, PortWing.FRONT + 1.5 - PORT_BACK, PORT_HALF * 2.0))
+	return box(Rect2(PORT_BACK, -PORT_HALF, PortWing.FRONT + 1.5 - PORT_BACK, PORT_HALF * 2.0))
 
 
 ## Point du sol à cette distance le long du rang de `piece`.
@@ -105,7 +109,7 @@ static func point_at(
 
 ## Bande de sol entre deux distances du port et deux profondeurs, en petits morceaux qui se
 ## recouvrent.
-static func _band(
+static func band(
 	wing: PortWing, piece: StringName, from: float, to: float, back: float, front: float
 ) -> Array[PackedVector2Array]:
 	var count: int = ceili((to - from) / STEP)
@@ -118,7 +122,7 @@ static func _band(
 			point_at(wing, piece, stop, front), point_at(wing, piece, stop, back),
 		])
 		part.remove_at(part.size() - 1)
-		merged = _largest(Geometry2D.merge_polygons(merged, part)) if merged else part
+		merged = largest(Geometry2D.merge_polygons(merged, part)) if merged else part
 	return [merged]
 
 
@@ -136,10 +140,10 @@ static func _court_of(wing: PortWing) -> Array[PackedVector2Array]:
 	var other: float = _edge_of(wing, 1, -1)
 	var alley: float = other if backs[0] < backs[1] else middle
 	var reach: float = 6.0
-	bands.append_array(_band(
+	bands.append_array(band(
 		wing, wing.yard[0], _edge_of(wing, 0, -1) - reach, alley, backs[0], front
 	))
-	bands.append_array(_band(
+	bands.append_array(band(
 		wing, wing.yard[1], alley - 0.2, _edge_of(wing, 1, 1) + reach, backs[1], front
 	))
 	return bands
@@ -180,17 +184,17 @@ static func _beyond(
 		from - inland * FAR, from + inland * FAR,
 		from + (inland + away) * FAR, from + (away - inland) * FAR,
 	]
-	return _turned(limit)
+	return turned(limit)
 
 
-static func _box(rect: Rect2) -> PackedVector2Array:
-	return _turned([
+static func box(rect: Rect2) -> PackedVector2Array:
+	return turned([
 		rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
 		Vector2(rect.position.x, rect.end.y),
 	])
 
 
-static func _turned(polygon: PackedVector2Array) -> PackedVector2Array:
+static func turned(polygon: PackedVector2Array) -> PackedVector2Array:
 	if Geometry2D.is_polygon_clockwise(polygon):
 		polygon.reverse()
 	return polygon
@@ -203,7 +207,7 @@ static func area_of(polygon: PackedVector2Array) -> float:
 	return absf(area)
 
 
-static func _largest(polygons: Array[PackedVector2Array]) -> PackedVector2Array:
+static func largest(polygons: Array[PackedVector2Array]) -> PackedVector2Array:
 	var largest: PackedVector2Array = []
 	for polygon: PackedVector2Array in polygons:
 		if area_of(polygon) > area_of(largest):
@@ -265,17 +269,17 @@ static func _cells(polygon: PackedVector2Array) -> Array[Rect2i]:
 
 
 static func _tile_box(cell: Rect2i) -> PackedVector2Array:
-	return _box(Rect2(Vector2(cell.position) * TILE, Vector2(cell.size) * TILE))
+	return box(Rect2(Vector2(cell.position) * TILE, Vector2(cell.size) * TILE))
 
 
 ## La bordure, par morceaux d'une case : [contour, case]. Le tablier et le bord qui touche le
 ## port n'en ont pas.
 static func _curbs_of(wing: PortWing, outline: PackedVector2Array) -> Array[Array]:
-	var inner: PackedVector2Array = _largest(
+	var inner: PackedVector2Array = largest(
 		Geometry2D.offset_polygon(outline, -CURB_WIDTH, Geometry2D.JOIN_MITER)
 	)
 	var width: float = CURB_WIDTH * PortWing.METRE
-	var bare: Array[PackedVector2Array] = _band(
+	var bare: Array[PackedVector2Array] = band(
 		wing, wing.quay[0], PortWing.PORT_EDGE - 2.0, wing.end() - width,
 		PortWing.FRONT - DECK, PortWing.FRONT + 1.0
 	)
