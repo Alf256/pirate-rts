@@ -17,6 +17,8 @@ func _host_alone() -> void:
 	(factions.get_child(0) as Button).pressed.emit()
 	_press("StartButton")
 	await _runner.simulate_frames(5)
+	# La fenêtre du nom de la colonie prendrait le clavier (`colony_naming_test.gd`).
+	(_runner.find_child("ColonyNaming", true, false) as ColonyNaming).is_proposed = true
 	# Les feuilles des spécialités couvrent la carte.
 	_press("Later")
 	_camera = _runner.find_child("MatchCamera", true, false)
