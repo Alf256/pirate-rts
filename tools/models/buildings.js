@@ -53,7 +53,7 @@ const HALLS = {
     deck: [5.6, 4.1], x: -1.5, z: 0.55, plan: { w: 2.8, d: 1.7, storeys: 2, isPlain: true, hasDoor: false, chimney: true },
   },
   fur_house: {
-    deck: [5.4, 3.9], x: -1.35, z: 0, plan: { w: 3.5, d: 1.8, storeys: 2, chimney: true, isFine: true },
+    deck: [5.4, 3.9], x: -1.35, z: 0, plan: { w: 3.5, d: 1.8, storeys: 2, chimney: true },
   },
   // Sa nef s'allonge vers la mer : la façade est au bout.
   mission: {

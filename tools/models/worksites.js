@@ -40,11 +40,9 @@ function posts(b, levels) {
 }
 
 /** Faîte plus court que le corps : 0 pour un toit à deux pans. */
-const hipOf = ({ faction }, { w, d, isPlain, roof: shape }) => {
+const hipOf = ({ faction }, { w, d, roof: shape }) => {
   if (shape) return w;
-  if (faction === 'spanish') return w - d;
-  if (faction !== 'french') return w;
-  return isPlain ? w - d : w - 0.8;
+  return faction === 'spanish' || faction === 'french' ? w - d : w;
 };
 
 /** Fermes, faîtière et lattes : un toit sans ses tuiles. */

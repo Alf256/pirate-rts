@@ -62,8 +62,27 @@ export function slates(b, [lowLeft, lowRight], [highLeft, highRight]) {
   if (width > 0) b.mapped('blueRoof', position, uv);
 }
 
+/** Ardoises en écailles sur une forme ronde : `profile` donne [rayon, hauteur], de bas en haut. */
+export function slatedLathe(b, profile, sides = 14) {
+  const at = ([radius, y], i) => [Math.sin((i / sides) * Math.PI * 2) * radius, y, Math.cos((i / sides) * Math.PI * 2) * radius];
+  for (let tier = 0; tier + 1 < profile.length; tier++) {
+    for (let i = 0; i < sides; i++) {
+      const [low, high] = [profile[tier], profile[tier + 1]];
+      slates(b, [at(low, i), at(low, i + 1)], [at(high, i), at(high, i + 1)]);
+    }
+  }
+}
+
+/** Voûte ardoisée, faîte selon X. */
+export function slatedVault(b, length, radius, sides = 12) {
+  const at = (x, i) => [x, Math.sin((i / sides) * Math.PI) * radius, Math.cos((i / sides) * Math.PI) * radius];
+  const half = length / 2;
+  for (let i = 0; i < sides; i++) slates(b, [at(-half, i), at(half, i)], [at(-half, i + 1), at(half, i + 1)]);
+  b.cylinder('steel', [0.06, 0.06, length, 7], 0, radius + 0.02, 0, 0, 0, Math.PI / 2);
+}
+
 /** Pans ardoisés superposés : chaque étage est [demi-largeur, demi-profondeur, hauteur]. */
-function slatedTiers(b, tiers) {
+export function slatedTiers(b, tiers) {
   const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
   const corner = ([x, z, y], [i, k]) => [i * x, y, k * z];
   for (let tier = 0; tier + 1 < tiers.length; tier++) {
@@ -90,10 +109,10 @@ function moulding(b, tile, w, d, y, beds) {
 const CORNICE = [[0.05, 0.06], [0.1, 0.05], [0.2, 0.06], [0.24, 0.035]];
 
 /** Corniche à modillons, sous la gouttière de zinc. */
-function cornice(b, w, d, y, onWalls) {
+export function cornice(b, w, d, y, onWalls, step = 0.21) {
   const top = moulding(b, 'pale', w, d, y, CORNICE);
   onWalls(b, w, d, (length) => {
-    const count = Math.round(length / 0.21);
+    const count = Math.round(length / step);
     for (let i = 0; i <= count; i++) b.box('pale', [0.075, 0.075, 0.12], (i / count - 0.5) * (length + 0.06), y + 0.075, 0.12);
     b.box('steel', [length + 0.56, 0.05, 0.06], 0, top + 0.02, 0.26);
   });
@@ -101,7 +120,7 @@ function cornice(b, w, d, y, onWalls) {
 }
 
 /** Descentes de gouttière aux angles de derrière et de côté. */
-function drainpipes(b, w, d, from, to) {
+export function drainpipes(b, w, d, from, to) {
   for (const [x, z] of [[-1, 1], [1, -1]]) {
     b.cylinder('steel', [0.035, 0.035, to - from, 6], x * (w / 2 + 0.06), (from + to) / 2, z * (d / 2 - 0.34));
     for (const share of [0.15, 0.55, 0.9]) b.box('iron', [0.1, 0.03, 0.1], x * (w / 2 + 0.05), from + (to - from) * share, z * (d / 2 - 0.34));
@@ -109,23 +128,23 @@ function drainpipes(b, w, d, from, to) {
 }
 
 /** Fenêtre à encadrement de pierre, cintrée, avec sa clef, son appui sur consoles et ses volets. */
-export function frenchWindow(b, x, y, { w = 0.32, h = 0.6, shutters = true, isOpen = 0, balcony = false } = {}) {
+export function frenchWindow(b, x, y, { w = 0.32, h = 0.6, shutters = true, isOpen = 0, balcony = false, isSimple = false } = {}) {
   const [half, top] = [w / 2, y + h / 2];
   b.picture('window', 'french', w, h, x, y, 0.012);
   for (const side of [-1, 1]) {
     b.box('pale', [0.075, h + 0.02, 0.13], x + side * (half + 0.035), y, 0.035);
     // Harpage : une pierre sur deux déborde.
-    for (const step of [-0.32, 0.02, 0.36]) b.box('pale', [0.05, h * 0.16, 0.1], x + side * (half + 0.09), y + h * step, 0.02);
+    for (const step of isSimple ? [] : [-0.32, 0.02, 0.36]) b.box('pale', [0.05, h * 0.16, 0.1], x + side * (half + 0.09), y + h * step, 0.02);
   }
-  const stones = 5;
+  const stones = isSimple ? 3 : 5;
   for (let i = 0; i < stones; i++) {
     const share = (i + 0.5) / stones - 0.5;
-    const isKey = i === 2;
+    const isKey = i === stones >> 1;
     b.box('pale', [(w + 0.2) / stones - 0.008, isKey ? 0.17 : 0.11, isKey ? 0.19 : 0.14],
       x + share * (w + 0.2), top + 0.06 - share * share * 0.12 + (isKey ? 0.02 : 0), 0.035, 0, 0, -share * 0.3);
   }
   b.box('pale', [w + 0.3, 0.05, 0.2], x, y - h / 2 - 0.03, 0.07);
-  for (const side of [-1, 1]) b.box('pale', [0.06, 0.09, 0.12], x + side * (half + 0.03), y - h / 2 - 0.095, 0.04);
+  for (const side of isSimple ? [] : [-1, 1]) b.box('pale', [0.06, 0.09, 0.12], x + side * (half + 0.03), y - h / 2 - 0.095, 0.04);
   if (balcony) {
     // Garde-corps de fer forgé.
     const [low, high] = [y - h / 2 + 0.02, y - h / 2 + 0.25];
@@ -139,6 +158,10 @@ export function frenchWindow(b, x, y, { w = 0.32, h = 0.6, shutters = true, isOp
     b.at(x + side * (half + 0.075), y, 0.095, side * -(0.2 + isOpen), () => b.hang(-1, () => {
       const width = w * 0.5;
       b.box('blueShutter', [width, h, 0.022], (side * width) / 2, 0, 0);
+      if (isSimple) {
+        b.picture('shutter', 'french', width, h, (side * width) / 2, 0, 0.014);
+        return;
+      }
       for (const rail of [-0.47, 0, 0.47]) b.box('blueShutter', [width, 0.045, 0.045], (side * width) / 2, h * rail, 0);
       for (const edge of [0.07, 0.93]) b.box('blueShutter', [0.032, h, 0.045], side * width * edge, 0, 0);
       for (let i = 0; i < 7; i++) {
@@ -151,7 +174,7 @@ export function frenchWindow(b, x, y, { w = 0.32, h = 0.6, shutters = true, isOp
 }
 
 /** Chaînage d'angle à bossages. */
-function quoins(b, w, d, from, height) {
+export function quoins(b, w, d, from, height) {
   const count = Math.round(height / 0.17);
   for (const x of [-1, 1]) {
     for (const z of [-1, 1]) {
@@ -177,7 +200,7 @@ function ivy(b, x, z, from, height, seed) {
 }
 
 /** Murs d'un étage : bossages au rez-de-chaussée, enduit clair et chaînages au-dessus. */
-export function frenchFloor(b, { w, d, from, height, level, hasDoor, door, onWalls, bays, plinth }) {
+export function frenchFloor(b, { w, d, from, height, level, hasDoor, door, onWalls, bays, plinth, isPlain }) {
   if (level) {
     b.box('plaster', [w, height, d], 0, from + height / 2, 0);
     quoins(b, w, d, from + 0.1, height - 0.1);
@@ -200,7 +223,7 @@ export function frenchFloor(b, { w, d, from, height, level, hasDoor, door, onWal
       return;
     }
     frenchWindow(b, x, from + height * (level ? 0.54 : 0.55), {
-      h: level ? 0.62 : 0.56, isOpen: ((i * 7 + length * 3) % 3) * 0.12, balcony: level > 0,
+      h: level ? 0.62 : 0.56, isOpen: ((i * 7 + length * 3) % 3) * 0.12, balcony: level > 0 && !isPlain, isSimple: isPlain ? name !== 'front' : name === 'back',
     });
   }));
 }
@@ -243,7 +266,7 @@ export function frenchDormer(b, x, y, z, isRound) {
 }
 
 /** Souche de cheminée en pierre à bandeaux, son couronnement et ses mitrons. */
-function frenchChimney(b, x, y, z, top) {
+export function frenchChimney(b, x, y, z, top) {
   const width = 0.34;
   b.box('stone', [width + 0.08, 0.5, width * 0.86], x, y + 0.2, z);
   b.box('plaster', [width, top - y, width * 0.72], x, (top + y) / 2, z);
