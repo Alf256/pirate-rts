@@ -99,13 +99,18 @@ func _show_animals() -> void:
 		_spray.show_bursts(bursts(_time).filter(func(burst: SeaSpray.Burst) -> bool:
 			return _is_seen(MapSpace.to_scene(burst.place))))
 	for index: int in multimesh.instance_count:
-		var shown: Transform3D = pose(index, _time)
-		if not _is_seen(shown.origin):
-			shown.basis = Basis.from_scale(Vector3.ZERO)
-		multimesh.set_instance_transform(index, shown)
+		multimesh.set_instance_transform(index, shown_pose(index))
 		multimesh.set_instance_custom_data(index, Color(
 			pace(index, _time), bend(index, _time), 0.0
 		))
+
+
+## Sa place en ce moment, réduite à rien s'il est hors de vue.
+func shown_pose(index: int) -> Transform3D:
+	var shown: Transform3D = pose(index, _time)
+	if not _is_seen(shown.origin):
+		shown.basis = Basis.from_scale(Vector3.ZERO)
+	return shown
 
 
 func _is_seen(place: Vector3) -> bool:

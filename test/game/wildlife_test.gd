@@ -146,7 +146,7 @@ func test_dolphins_and_fish_only_show_where_the_player_sees() -> void:
 			group._time = time
 			group._show_animals()
 			for index: int in group.multimesh.instance_count:
-				var shown: Transform3D = group.multimesh.get_instance_transform(index)
+				var shown: Transform3D = group.shown_pose(index)
 				var is_seen: bool = group.pose(index, time).origin.x > 0.0
 				assert_bool(shown.basis.x.length() > 0.5).is_equal(is_seen)
 			var bursts: Array[SeaSpray.Burst] = group.bursts(time)
