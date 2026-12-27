@@ -284,6 +284,8 @@ func _homes() -> Array[Home]:
 			if FactionModels.UPGRADES.has(building):
 				for level: int in range(2, Balance.MAX_LEVEL + 1):
 					home.scenes.append(FactionModels.upgrade_scene(building, level, faction))
+			if Building.is_exploitation(building):
+				home.scenes.append(ReserveModels.scene(faction, Building.HARVESTS[building], building))
 			if building == Building.SAWMILL:
 				# Le plus grand logis prend la place de tous les autres.
 				home.scenes.append(FarmhouseModels.sawyer_scene(faction, Balance.MAX_LEVEL))
@@ -299,6 +301,7 @@ func _homes() -> Array[Home]:
 				home.faction = faction
 				home.scenes.append(FarmhouseModels.house_scene(faction, level))
 				home.scenes.append(FarmhouseModels.trade_scene(goods, level))
+				home.scenes.append(ReserveModels.scene(faction, goods))
 				if FarmhouseModels.mill_scene(faction, goods, level) != null:
 					home.scenes.append(FarmhouseModels.mill_scene(faction, goods, level))
 				homes.append(home)

@@ -188,6 +188,7 @@ func _find_path(faction: int, level: int, yard: FarmYard) -> FarmPath:
 		_opened_model(): body,
 		FarmhouseModels.house_scene(faction, level): home,
 		FarmhouseModels.trade_scene(_goods, level): home,
+		ReserveModels.scene(faction, _goods): home,
 	}
 	var mill: PackedScene = FarmhouseModels.mill_scene(faction, _goods, level)
 	if mill != null:

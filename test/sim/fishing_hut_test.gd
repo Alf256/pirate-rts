@@ -57,8 +57,9 @@ func test_nothing_is_fished_at_night() -> void:
 
 func test_it_works_faster_once_improved() -> void:
 	_add_hut()
-	_simulation.advance(1.0)
+	_simulation.advance(_balance.harvest_time)
 	var slow: float = _cart().loading_time
+	assert_float(slow).is_equal_approx(_balance.harvest_time, 0.01)
 	_start(TestBalance.endless_day())
 	_add_hut()
 	_port().stockpile = {Goods.WOOD: 9, Goods.FOOD: 9}
@@ -68,9 +69,8 @@ func test_it_works_faster_once_improved() -> void:
 	TestMaps.finish_works(_simulation)
 	assert_int(_port().building_level(Building.FISHING_HUT)).is_equal(2)
 	_port().stockpile.clear()
-	while _cart() == null or _cart().loading_time >= slow:
-		_simulation.advance(5.0)
-		assert_float(_state.time).is_less(2000.0)
+	_simulation.advance(_balance.harvest_time * 2.0)
+	assert_float(_cart().loading_time).is_less(slow)
 
 
 func test_a_captured_hut_feeds_its_new_owner_and_a_destroyed_one_stops() -> void:

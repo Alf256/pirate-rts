@@ -374,6 +374,8 @@ var stolen_cargo_points: int = 50
 var harvest_time: float = 240.0
 ## Temps de travail le plus court, si la route est très longue.
 var shortest_loading_time: float = 10.0  # Repère
+## Cargaisons prêtes qu'une exploitation garde pour sa charrette.
+var reserve_limit: int = 2
 var max_stockpile: int = 3
 var stockpile_per_level: int = 1  # Repère : places gagnées à chaque niveau du port
 var starting_stockpile: int = 1

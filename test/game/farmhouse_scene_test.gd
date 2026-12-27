@@ -29,6 +29,7 @@ func test_every_house_keeps_inside_its_fence() -> void:
 					FarmhouseModels.house_scene(faction, level),
 					FarmhouseModels.trade_scene(goods, level),
 					FarmhouseModels.mill_scene(faction, goods, level),
+					ReserveModels.scene(faction, goods),
 				].filter(func(scene: PackedScene) -> bool: return scene != null):
 					var box: AABB = _box_of(scene)
 					var farthest: Vector3 = box.position.abs().max(box.end.abs()) * ModelScale.BUILDING
