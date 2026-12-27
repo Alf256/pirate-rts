@@ -101,7 +101,7 @@ static func upgrade(
 		action.note = "en travaux"
 		action.refusal = PortActions.UNDER_WAY
 		return action
-	action.ask_price(balance.upgrade_cost(building, level), view)
+	action.ask_price(balance.upgrade_cost(building, level), view, port)
 	return action
 
 
@@ -212,7 +212,7 @@ static func repair(view: PlayerView, port: Port, index: int) -> BarAction:
 		action.note = "en travaux"
 		action.refusal = PortActions.UNDER_WAY
 		return action
-	action.ask_price(balance.building_repair_price(lost), view)
+	action.ask_price(balance.building_repair_price(lost), view, port)
 	return action
 
 

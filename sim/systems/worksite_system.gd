@@ -7,12 +7,11 @@ extends GameSystem
 
 ## Lance ces travaux et les paie. Ce qu'un camp paie en or voyage en or.
 static func start(state: Match, port: Port, site: Worksite, cost: Dictionary[int, int]) -> void:
-	var payers: Array[Port] = state.ports_of(port.owner_id, port.id)
 	site.id = state.new_id()
 	site.owner_id = port.owner_id
 	site.port_id = port.id
-	site.price = Cost.settled(state.balance, payers, cost).duplicate()
-	Cost.pay(state.balance, payers, cost)
+	site.price = Cost.settled(state.balance, port, cost).duplicate()
+	Cost.pay(state.balance, port, cost)
 	state.worksites[site.id] = site
 
 

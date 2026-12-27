@@ -9,8 +9,8 @@ var count: int
 var gold: int
 ## Navire marchand envoyé la chercher, ou 0 tant qu'elle est seulement proposée.
 var ship_id: int = 0
-## Ce que chaque port a mis de côté, à rendre si le navire n'arrive pas. Reste chez l'hôte.
-var payment: Dictionary[int, Dictionary] = {}
+## Ce que le port a mis de côté, à rendre si le navire n'arrive pas. Reste chez l'hôte.
+var payment: Dictionary[int, int] = {}
 
 
 func is_accepted() -> bool:

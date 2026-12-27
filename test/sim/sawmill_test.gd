@@ -108,18 +108,18 @@ func test_the_wood_of_the_first_sawmill_cannot_be_spent() -> void:
 	assert_str(_simulation.submit(FRENCH_ID, ship)).contains("première scierie")
 	# Le chantier lancé, plus rien n'est gardé ; la scierie perdue, le bois l'est de nouveau.
 	_port().stockpile[Goods.WOOD] = 2
-	_port().is_awaiting_sawmill = true
+	_port().is_keeping_wood = false
 	assert_str(_simulation.submit(FRENCH_ID, ship)).is_empty()
 	_simulation.advance(Simulation.STEP)
-	assert_bool(_port().is_awaiting_sawmill).is_false()
+	assert_bool(_port().is_keeping_wood).is_true()
 
 
 func test_its_site_frees_the_wood_and_only_its_owner_knows() -> void:
 	_port().stockpile[Goods.WOOD] = 4
 	assert_str(_build(PLACE)).is_empty()
-	assert_bool(_view(FRENCH_ID).own_ports()[0].is_awaiting_sawmill).is_true()
-	assert_int(Sawmill.kept_wood(_balance, _view(FRENCH_ID).own_ports())).is_equal(0)
-	assert_bool(_view(PIRATE_ID).ports[_port().id].is_awaiting_sawmill).is_false()
+	assert_int(Sawmill.kept_wood(_balance, _view(FRENCH_ID).own_ports()[0])).is_equal(0)
+	assert_bool(_view(PIRATE_ID).own_ports()[0].is_keeping_wood).is_true()
+	assert_bool(_view(FRENCH_ID).ports[_view(PIRATE_ID).own_ports()[0].id].is_keeping_wood).is_false()
 
 
 func test_a_powder_mill_leaves_the_kept_wood() -> void:

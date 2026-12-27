@@ -44,7 +44,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Niveau maximum atteint"
 	if WorksiteSystem.is_under_way(state.worksites_of(port), _place(state, port, order)):
 		return "Des travaux y sont déjà en cours"
-	return Cost.refusal(state.balance, state.ports_of(player_id), _cost(state, port, order))
+	return Cost.refusal(state.balance, port, _cost(state, port, order))
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
