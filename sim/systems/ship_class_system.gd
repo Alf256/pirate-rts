@@ -37,17 +37,17 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var missing: int = missing_experience(state.balance, ship)
 	if missing > 0:
 		return "Il lui manque %d point%s d'expérience" % [missing, "s" if missing > 1 else ""]
-	var ports: Array[Port] = state.ports_of(player_id)
-	if ModuleSystem.port_near(state.balance, ship, ports) == null:
+	var port: Port = ModuleSystem.port_near(state.balance, ship, state.ports_of(player_id))
+	if port == null:
 		return "Le navire doit être près d'un de vos ports"
-	return Cost.refusal(state.balance, ports, _price(state, player_id, order))
+	return Cost.refusal(state.balance, port, _price(state, player_id, order))
 
 
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var balance: Balance = state.balance
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	var port: Port = ModuleSystem.port_near(balance, ship, state.ports_of(player_id))
-	Cost.pay(balance, state.ports_of(player_id, port.id), _price(state, player_id, order))
+	Cost.pay(balance, port, _price(state, player_id, order))
 	var max_hull: float = balance.max_hull_of(ship)
 	ship.ship_class = ORDERS.find_key(order.type)
 	ship.update_level(balance)

@@ -116,7 +116,7 @@ func _show_stock(port: Port, ship: Ship) -> void:
 			GoodsNames.NAMES[goods], port.stock_of(goods), limit
 		]
 		var refusal: String = ExchangeSystem.take_refusal(
-			_view.balance(), ship, port, _view.own_ports(), goods
+			_view.balance(), ship, port, goods
 		)
 		if _is_awaited(port, ship, goods, offered):
 			refusal = ""
