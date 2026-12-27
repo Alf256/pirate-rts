@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://game/ships/fire_controls.gd" id="1"]
 [ext_resource type="Script" path="res://game/ships/anchor_button.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hud/anchor.svg" id="3"]
 
 [sub_resource type="StyleBoxFlat" id="usual"]
 content_margin_left = 5.0
@@ -91,13 +92,17 @@ theme_override_styles/hover_pressed = SubResource("chosen")
 
 [node name="Anchor" type="Button" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(84, 0)
+visible = false
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 11
+theme_override_constants/h_separation = 2
+theme_override_constants/icon_max_width = 14
 theme_override_styles/normal = SubResource("usual")
 theme_override_styles/disabled = SubResource("usual")
 theme_override_styles/hover = SubResource("chosen")
 theme_override_styles/pressed = SubResource("chosen")
 theme_override_styles/hover_pressed = SubResource("chosen")
+toggle_mode = true
+icon = ExtResource("3")
 script = ExtResource("2")

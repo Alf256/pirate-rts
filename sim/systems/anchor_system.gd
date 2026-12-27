@@ -16,6 +16,13 @@ static func weigh_order(ship_ids: Array[int]) -> Order:
 	return Order.create(WEIGH, ship_ids)
 
 
+static func is_near_coast(map: SeaMap, balance: Balance, place: Vector2) -> bool:
+	return (
+		not map.islands.is_empty()
+		and map.closest_coast_point(place).distance_to(place) <= balance.anchor_range
+	)
+
+
 func order_types() -> Array[StringName]:
 	return [DROP, WEIGH]
 
@@ -65,10 +72,8 @@ func _refusal(state: Match, ship: Ship, type: StringName) -> String:
 		return "Ce navire n'est pas encore à flot"
 	if ship.flensing != null:
 		return "Ce navire dépèce une baleine"
-	var reach: float = state.balance.anchor_range
-	if (
-		state.map.islands.is_empty()
-		or state.map.closest_coast_point(ship.position).distance_to(ship.position) > reach
-	):
-		return "Trop loin d'une côte pour jeter l'ancre : approchez à moins de %d unités" % roundi(reach)
-	return ""
+	if is_near_coast(state.map, state.balance, ship.position):
+		return ""
+	return "Trop loin d'une côte pour jeter l'ancre : approchez à moins de %d unités" % roundi(
+		state.balance.anchor_range
+	)

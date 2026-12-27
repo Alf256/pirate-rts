@@ -111,6 +111,17 @@ func test_a_foe_sees_it() -> void:
 	assert_float(seen.anchor).is_equal(1.0)
 
 
+## Trop loin de la côte pour être au mouillage, un petit navire vide dériverait.
+func test_it_holds_a_ship_that_would_drift() -> void:
+	_state.map.has_weather = true
+	_ship.ship_class = ShipClass.SMALL
+	_ship.guns.clear()
+	_drop()
+	_simulation.advance(20.0)
+	assert_float(_ship.position.distance_to(NEAR_COAST)).is_less(0.7)
+	assert_float(_ship.anchor).is_equal(1.0)
+
+
 func test_a_raft_has_no_anchor() -> void:
 	_drop()
 	_simulation.advance(4.0)

@@ -61,18 +61,23 @@ func test_it_stops_rocking_smoothly() -> void:
 
 func test_the_button_drops_weighs_and_tells_the_wait() -> void:
 	var button: AnchorButton = auto_free(AnchorButton.new())
+	button.map = SeaMap.open_sea()
 	add_child(button)
 	var orders: Array[Order] = []
 	button.order_given.connect(func(order: Order) -> void: orders.append(order))
 	var ship := Ship.new()
 	ship.id = 7
 	button.show_ships([ship], Balance.new())
-	assert_str(button.text).is_equal("Jeter l'ancre")
+	assert_bool(button.visible).is_false()
+	button.map.islands = [PackedVector2Array([Vector2(30, 0), Vector2(60, 30), Vector2(60, -30)])]
+	button.show_ships([ship], Balance.new())
+	assert_bool(button.visible).is_true()
+	assert_str(button.tooltip_text).contains("Jeter l'ancre").contains("10 points")
 	button.pressed.emit()
 	ship.is_anchoring = true
 	ship.anchor = 1.0
 	button.show_ships([ship], Balance.new())
-	assert_str(button.text).is_equal("Lever l'ancre")
+	assert_str(button.tooltip_text).contains("Lever l'ancre").contains("6 secondes")
 	button.pressed.emit()
 	assert_str(orders[0].type).is_equal(AnchorSystem.DROP)
 	assert_str(orders[1].type).is_equal(AnchorSystem.WEIGH)
@@ -80,4 +85,4 @@ func test_the_button_drops_weighs_and_tells_the_wait() -> void:
 	ship.anchor = 0.5
 	button.show_ships([ship], Balance.new())
 	assert_bool(button.disabled).is_true()
-	assert_str(button.text).contains("3 s")
+	assert_str(button.text).is_equal("3 s")

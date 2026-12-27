@@ -23,7 +23,6 @@ static func create_all() -> Array[GameSystem]:
 		ConstructionSystem.new(),
 		GunsmithSystem.new(),
 		MagazineSystem.new(),
-		AbilitySystem.new(),
 		ModuleSystem.new(),
 		ShipClassSystem.new(),
 		ShipUpgradeSystem.new(),
@@ -47,6 +46,7 @@ static func create_all() -> Array[GameSystem]:
 		WindSystem.new(),
 		AnchorSystem.new(),
 		MovementSystem.new(),
+		DriftSystem.new(),
 		LaunchSystem.new(),
 		# Après tous les déplacements : écarte les coques qui se touchent.
 		CollisionSystem.new(),

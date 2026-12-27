@@ -36,6 +36,10 @@ func _ready() -> void:
 	)
 
 
+func setup(map: SeaMap) -> void:
+	_anchor.map = map
+
+
 func set_selected(ship_ids: Array[int]) -> void:
 	_selected = ship_ids
 	_refresh()
