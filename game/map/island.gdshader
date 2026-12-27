@@ -94,11 +94,21 @@ void fragment() {
 	vec3 surface = vec3(0.0);
 	bool is_soil = stone < 1.0;
 	if (is_soil) {
-		color = paint(SAND, place, dx, dy) * vec3(0.84, 0.82, 0.8);
+		color = paint(SAND, place, dx, dy) * mix(vec3(0.72, 0.68, 0.62), vec3(0.9, 0.87, 0.83), smoothstep(0.35, 0.65, broad.g + (fine.g - 0.5) * 0.4));
 		surface = surface_at(SAND, place, dx, dy);
 	}
 	if (is_soil && inland > 0.001) {
-		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.82, 0.95, 0.83), vec3(1.02, 1.0, 0.9), broad.g), surface_at(GRASS, place, dx, dy));
+		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.46, 0.78, 0.56), vec3(0.74, 0.96, 0.74), broad.g), surface_at(GRASS, place, dx, dy));
+	}
+	// Des plaques de feuilles basses et de paille rompent la prairie, par endroits usée à nu.
+	float patchy = texture(noise, ground.xz * 0.0125).b + (fine.r - 0.5) * 0.25;
+	float leafy = (inland - sandy) * (1.0 - dry) * smoothstep(0.54, 0.66, patchy) * 0.85;
+	float worn = (inland - sandy) * (1.0 - dry) * smoothstep(0.36, 0.26, patchy) * 0.5;
+	if (is_soil && leafy > 0.001) {
+		add(color, surface, leafy, paint(JUNGLE, place, dx, dy) * vec3(0.8, 1.05, 0.9), surface_at(JUNGLE, place, dx, dy));
+	}
+	if (is_soil && worn > 0.001) {
+		add(color, surface, worn, paint(DRY_GRASS, place, dx, dy) * vec3(0.84, 0.86, 0.75), surface_at(DRY_GRASS, place, dx, dy));
 	}
 	if (is_soil && dry > 0.001) {
 		vec3 straw = paint(DRY_GRASS, place, dx, dy);
@@ -147,8 +157,8 @@ void fragment() {
 	}
 	// Chaque vague monte un peu sur la plage et laisse le sable plus sombre.
 	float edge = ground.y + (texture(noise, ground.xz * 0.013).g - 0.5) * 0.16;
-	float wet = 1.0 - smoothstep(0.1, 0.5, edge);
-	color *= mix(vec3(1.0), vec3(0.62, 0.56, 0.48), wet) * (0.86 + 0.28 * broad.r);
+	float wet = 1.0 - smoothstep(0.25, 0.7, edge);
+	color *= mix(vec3(1.0), vec3(0.66, 0.63, 0.59), wet) * (0.86 + 0.28 * broad.r);
 	float reach = 0.14 + 0.07 * sin(TIME * 0.8 + broad.b * 25.0);
 	color = mix(color, vec3(0.36, 0.7, 0.62), 0.75 * (1.0 - smoothstep(reach - 0.12, reach, edge)));
 	float swash = smoothstep(0.05 + fine.b * 0.03, 0.0, abs(edge - reach)) * smoothstep(0.2, 0.5, fine.b);
