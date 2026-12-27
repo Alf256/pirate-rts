@@ -88,6 +88,15 @@ func ground_height(point: Vector2) -> float:
 	return _ground.height_at(point, _map.height_at(point))
 
 
+## Hauteur exacte du sol dessiné, pour ce qui se pose dessus au plus juste : une route, une roue.
+func surface_height(point: Vector2) -> float:
+	var height: float = Relief.SEABED
+	for relief: Relief in _map.reliefs():
+		if relief.area().has_point(point):
+			height = maxf(height, IslandMesh.height_at(relief, _ground, point))
+	return height
+
+
 ## Aplanit le sol sous les bâtiments et les chantiers de ce port, et le rend là où il n'y en
 ## a plus. Renvoie les centres des sols qui ont changé.
 func level_town(port_id: int, places: PackedVector2Array) -> PackedVector2Array:

@@ -56,6 +56,24 @@ func test_the_island_follows_the_levelled_ground_without_a_gap() -> void:
 		assert_bool(after.has(point)).is_true()
 
 
+## Ce qui se pose au plus juste suit les triangles du sol, pas seulement leurs coins.
+func test_the_surface_height_is_the_one_drawn() -> void:
+	_display.level_town(PORT_ID, [HOUSE])
+	for land: IslandGround in _display._lands:
+		for tile: MeshInstance3D in land.get_children():
+			var arrays: Array = tile.mesh.surface_get_arrays(0)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for index: int in range(0, corners.size(), 3):
+				var middle: Vector3 = (
+					points[corners[index]] + points[corners[index + 1]] + points[corners[index + 2]]
+				) / 3.0
+				var gap: float = absf(_display.surface_height(MapSpace.to_map(middle)) - middle.y)
+				if gap > 0.001:
+					fail("Écart de %.3f en %s" % [gap, middle])
+					return
+
+
 func test_a_building_that_disappears_gives_the_ground_back() -> void:
 	var before: Dictionary[Vector2, float] = _vertices()
 	_display.level_town(PORT_ID, [HOUSE, NEIGHBOUR])
