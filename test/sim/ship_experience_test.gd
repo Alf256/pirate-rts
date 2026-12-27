@@ -66,14 +66,15 @@ func test_merchant_learns_by_exporting_and_keeps_it_during_the_voyage() -> void:
 
 func test_the_ship_that_sinks_an_enemy_learns() -> void:
 	var simulation: Simulation = _simulation(Vector2(300, 0), Vector2(300, 30))
-	_ship_state(simulation, PIRATE_SHIP).hull = _balance.wide_shot_damage
+	_ship_state(simulation, PIRATE_SHIP).hull = 1.0
+	TestBalance.sure_shots(_balance)
 	simulation.advance(1.0)
 	assert_int(_ship(simulation, FRENCH_SHIP).experience).is_equal(1)
 
 
 func test_a_port_that_sinks_a_ship_gives_no_experience_to_a_ship() -> void:
 	_balance.port_cannon_damage = _balance.max_hull
-	_balance.wide_shot_damage = 1.0
+	_balance.shot_damage = 0.1
 	var simulation: Simulation = _simulation(Vector2(20, 0), Vector2(20, 30))
 	simulation.advance(1.0)
 	assert_int(_ship(simulation, FRENCH_SHIP).experience).is_equal(0)
@@ -117,7 +118,7 @@ func test_a_new_ship_starts_from_nothing_after_a_loss() -> void:
 
 func _boarded(level: int) -> Simulation:
 	_balance.boarding_hull_ratio = 1.1
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	var simulation: Simulation = _simulation(Vector2(300, 0), Vector2(300, 4))
 	_give_level(simulation, FRENCH_SHIP, level)
 	simulation.submit(PIRATE_ID, BoardingSystem.board_order([PIRATE_SHIP], FRENCH_SHIP))

@@ -85,7 +85,7 @@ Avec ces valeurs, une partie sans attaque dure environ 32 minutes entre joueurs 
 
 ## Combat et abordage
 
-- **Canons.** Un navire tire par ses flancs. Sa position compte donc autant que sa puissance.
+- **Canons.** Un navire tire par ses flancs. Sa position compte donc autant que sa puissance. Chaque boulet touche ou manque : la chance dépend du niveau du navire, de la distance et du canon.
 - **Navire coulé.** Un navire sans points de coque coule, et sa cargaison est perdue.
 - **Abordage.** Réservé aux pirates. Ils n'ont pas intérêt à couler leur cible : ils la capturent et l'ajoutent à leur flotte.
 - **Réussir un abordage.** Affaiblir la cible sous la moitié de sa coque, puis rester collé à elle pendant 5 secondes.

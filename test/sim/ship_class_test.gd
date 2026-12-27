@@ -98,18 +98,36 @@ func test_the_flagship_keeps_its_type() -> void:
 	assert_float(_balance.max_hull_of(flagship)).is_equal(_balance.max_hull)
 
 
-func test_a_small_ship_hits_half_as_hard_with_both_shots() -> void:
-	var ship: Ship = _small(FRENCH_ID, Vector2(600, 0))
-	var target: Ship = _state.add_ship(PIRATE_ID, Vector2(600, 20))
-	target.heading = PI / 2.0
-	var full: float = target.hull
-	_simulation.submit(FRENCH_ID, WideShotSystem.wide_shot_order([ship.id], target.position))
-	assert_float(full - target.hull).is_equal(_balance.wide_shot_damage / 2.0)
-	full = target.hull
-	_simulation.submit(FRENCH_ID, LongShotSystem.charge_order([ship.id]))
-	_simulation.submit(FRENCH_ID, LongShotSystem.fire_order([ship.id], target.position))
-	_simulation.advance(0.8)
-	assert_float(full - target.hull).is_equal(_balance.long_shot_damage / 2.0)
+func test_each_class_fires_half_its_guns_at_once() -> void:
+	var expected: Dictionary[int, int] = {
+		ShipClass.SMALL: 3, ShipClass.FRIGATE: 8, ShipClass.GALLEON: 8,
+		ShipClass.SHIP_OF_THE_LINE: 15, ShipClass.WHALER: 4,
+	}
+	for ship_class: int in expected:
+		var ship: Ship = _state.add_ship(FRENCH_ID, Vector2(600, 0), 0.0, ship_class)
+		var target: Ship = _state.add_ship(PIRATE_ID, Vector2(600, 20))
+		_simulation.take_events(FRENCH_ID)
+		_simulation.advance(Simulation.STEP)
+		var landed: Array[MatchEvent] = _simulation.take_events(FRENCH_ID).filter(
+			func(event: MatchEvent) -> bool:
+				return event.type == BroadsideSystem.LANDED and event.data["target_id"] == target.id
+		)
+		assert_int(landed.size()).is_equal(1)
+		assert_int((landed[0].data["places"] as PackedVector2Array).size()).is_equal(
+			expected[ship_class]
+		)
+		_state.ships.erase(ship.id)
+		_state.ships.erase(target.id)
+
+
+## Sinon personne n'aurait le temps d'aborder un navire affaibli.
+func test_no_broadside_sinks_a_ship_above_half_its_hull() -> void:
+	var small: Ship = _small(FRENCH_ID, Vector2(600, 0))
+	for ship_class: int in ShipClass.CHOICES:
+		var ship: Ship = _state.add_ship(PIRATE_ID, Vector2(900, 0), 0.0, ship_class)
+		assert_float(TestBalance.volley(_balance, ship)).is_less_equal(
+			_balance.max_hull_of(small) * _balance.boarding_hull_ratio
+		)
 
 
 func test_a_boarded_ship_keeps_its_class() -> void:
@@ -128,13 +146,15 @@ func test_a_lost_small_ship_costs_much_less_than_a_big_one() -> void:
 	assert_int(small * 3).is_less_equal(small + _total(_balance.class_cost))
 
 
-func test_no_class_beats_all_the_others() -> void:
-	# Chacune perd contre une autre ; le baleinier, peu armé, perd contre les trois.
+## Avec les seuls canons courts, la frégate ne gagne plus de loin contre un vaisseau de
+## ligne : elle ne peut que le fuir. Les canons longs arrivent avec #438.
+func test_each_class_has_its_place() -> void:
+	var fast: float = _balance.class_stats[ShipClass.FRIGATE].speed
+	assert_float(fast).is_greater(_balance.class_stats[ShipClass.SHIP_OF_THE_LINE].speed * 1.5)
 	for pair: Array in [
-		[ShipClass.GALLEON, ShipClass.FRIGATE],
-		[ShipClass.FRIGATE, ShipClass.SHIP_OF_THE_LINE],
 		[ShipClass.SHIP_OF_THE_LINE, ShipClass.GALLEON],
-		[ShipClass.GALLEON, ShipClass.WHALER],
+		[ShipClass.GALLEON, ShipClass.FRIGATE],
+		[ShipClass.FRIGATE, ShipClass.WHALER],
 	]:
 		var classes: Array[int] = []
 		classes.assign(pair)

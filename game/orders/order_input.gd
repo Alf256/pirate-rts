@@ -73,7 +73,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null or _selected_ids.is_empty():
 		return
-	var enemy_id: int = _closest_under_pointer(camera, click.position, _enemy_positions)
+	var enemy_id: int = enemy_under(camera, click.position)
 	if enemy_id != 0:
 		_fight(enemy_id, click.ctrl_pressed)
 		return
@@ -106,6 +106,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Ceux qui peuvent aborder abordent, les autres attaquent. `is_sinking` : tous attaquent.
+## Navire ennemi que désigne ce point de l'écran, ou 0.
+func enemy_under(camera: Camera3D, pointer: Vector2) -> int:
+	return _closest_under_pointer(camera, pointer, _enemy_positions)
+
+
 func _fight(enemy_id: int, is_sinking: bool) -> void:
 	var faction: int = _view.players[_view.player_id].faction
 	var boarders: Array[int] = []

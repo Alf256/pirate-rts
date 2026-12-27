@@ -1,0 +1,153 @@
+class_name ShotPreview
+extends Node3D
+## Avant de tirer : la chance de toucher des navires sélectionnés, au-dessus de l'ennemi que
+## vise le pointeur ou qu'ils attaquent, et la bonne distance de leurs canons autour d'eux.
+
+const RANGE_COLOR: Color = Color(1.0, 0.95, 0.8, 0.3)
+const GOOD_COLOR: Color = Color(0.72, 1.0, 0.6)
+const BAD_COLOR: Color = Color(1.0, 0.75, 0.4)
+const FAR_COLOR: Color = Color(0.85, 0.82, 0.76)
+const RING_HEIGHT: float = 0.4
+## Un ennemi à ce nombre de portées fait apparaître la bonne distance.
+const NEAR_REACHES: float = 2.0
+
+var _fleet: FleetDisplay
+var _orders: OrderInput
+var _view: PlayerView
+var _balance := Balance.new()
+var _selected: Array[int] = []
+var _pointer: Vector2
+## Un cercle par navire, ou deux arcs pour un baleinier.
+var _ranges: Dictionary[int, MeshInstance3D] = {}
+
+@onready var _sign: Node3D = $Sign
+@onready var _label: Label3D = $Sign/Chance
+
+
+func setup(fleet: FleetDisplay, orders: OrderInput) -> void:
+	_fleet = fleet
+	_orders = orders
+
+
+func _ready() -> void:
+	SignScale.follow(_sign, [_label])
+
+
+func set_selected(ship_ids: Array[int]) -> void:
+	_selected = ship_ids
+
+
+func show_view(view: PlayerView) -> void:
+	_view = view
+	_balance = view.balance()
+
+
+func _input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouse
+	if mouse != null:
+		_pointer = mouse.position
+
+
+func _process(_delta: float) -> void:
+	if _view == null:
+		return
+	var ships: Array[Ship] = _gunships()
+	_show_chance(ships)
+	_show_ranges(ships)
+
+
+func _gunships() -> Array[Ship]:
+	var ships: Array[Ship] = []
+	for ship_id: int in _selected:
+		var ship: Ship = _view.ships.get(ship_id)
+		if (
+			ship != null and ship.owner_id == _view.player_id and not ship.is_out_of_combat()
+			and _balance.gun_reach_of(ship) > 0.0
+		):
+			ships.append(ship)
+	return ships
+
+
+## Pour un groupe, celle du navire qui a le plus de chances.
+func _show_chance(ships: Array[Ship]) -> void:
+	var target: Ship = _aimed_at(ships)
+	_sign.visible = target != null
+	if target == null:
+		return
+	_sign.position = _fleet.node_for(target.id).position
+	var best: Ship = ships[0]
+	var chance: float = 0.0
+	for ship: Ship in ships:
+		var own: float = _balance.broadside_chance(ship, _distance(ship, target))
+		if own > chance:
+			best = ship
+			chance = own
+	if chance <= 0.0:
+		_label.text = "Hors de portée"
+		_label.modulate = FAR_COLOR
+		return
+	_label.text = "%d %% de toucher" % roundi(chance * 100.0)
+	var is_good: bool = _balance.guns_of(best).keys().any(func(gun: int) -> bool:
+		return _balance.is_good_gun_distance(best, gun, _distance(best, target))
+	)
+	_label.modulate = GOOD_COLOR if is_good else BAD_COLOR
+
+
+## L'ennemi sous le pointeur, sinon celui qu'attaque un des navires sélectionnés, ou null.
+func _aimed_at(ships: Array[Ship]) -> Ship:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if ships.is_empty() or camera == null:
+		return null
+	var pointed: Ship = _view.ships.get(_orders.enemy_under(camera, _pointer))
+	if pointed != null and not pointed.is_out_of_combat():
+		return pointed
+	for ship: Ship in ships:
+		var target: Ship = _view.ships.get(maxi(ship.attack_target_id, ship.boarding_target_id))
+		if target != null:
+			return target
+	return null
+
+
+func _show_ranges(ships: Array[Ship]) -> void:
+	var shown: Dictionary[int, Ship] = {}
+	for ship: Ship in ships:
+		if _is_enemy_near(ship):
+			shown[ship.id] = ship
+	for ship_id: int in _ranges.keys():
+		if not shown.has(ship_id):
+			_ranges[ship_id].queue_free()
+			_ranges.erase(ship_id)
+	for ship_id: int in shown:
+		if not _ranges.has(ship_id):
+			_ranges[ship_id] = _create_range(shown[ship_id])
+			add_child(_ranges[ship_id])
+		var node: ShipNode = _fleet.node_for(ship_id)
+		_ranges[ship_id].position = Vector3(node.position.x, RING_HEIGHT, node.position.z)
+		_ranges[ship_id].rotation.y = node.rotation.y
+
+
+func _create_range(ship: Ship) -> MeshInstance3D:
+	var radius: float = 0.0
+	for gun: int in _balance.guns_of(ship):
+		radius = maxf(
+			radius, _balance.gun_stats[gun].good_max * _balance.factor_of(ship, &"gun_reach")
+		)
+	var arc: float = _balance.broadside_arc_of(ship)
+	if arc < PI:
+		var arcs := ShotArcs.new()
+		arcs.show_arcs(radius, arc, RANGE_COLOR, 0.25)
+		return arcs
+	var ring := RangeRing.new()
+	ring.show_range(radius, RANGE_COLOR, 0.25)
+	return ring
+
+
+func _is_enemy_near(ship: Ship) -> bool:
+	var reach: float = _balance.gun_reach_of(ship) * NEAR_REACHES
+	return _view.ships.values().any(func(other: Ship) -> bool:
+		return other.owner_id != _view.player_id and _distance(ship, other) <= reach
+	)
+
+
+func _distance(ship: Ship, other: Ship) -> float:
+	return ship.position.distance_to(other.position)

@@ -49,16 +49,18 @@ static func sends_boats(balance: Balance, ship: Ship) -> bool:
 	return ship.ready_boats(balance) > 0 and ship.flensing == null
 
 
-## Le joueur de `shooter` tire de ce côté : les baleinières qui viennent de là sont touchées.
+## Une bordée part de ce côté : elle a une petite chance de chavirer une baleinière qui vient
+## de là.
 static func repel_boats(state: Match, shooter: Ship, to_larboard: bool) -> void:
 	for ship: Ship in state.ships.values():
 		if ship.boats_target_id != shooter.id:
 			continue
 		var place: Vector2 = ship.position.lerp(shooter.position, ship.boats_share)
 		if (
-			place.distance_to(shooter.position) <= state.balance.wide_shot_range
+			place.distance_to(shooter.position) <= state.balance.gun_reach_of(shooter)
 			and shooter.is_larboard_of(ship.position) == to_larboard
-			and WideShotSystem.is_in_arc(state.balance, shooter, ship.position)
+			and BroadsideSystem.is_in_arc(state.balance, shooter, ship.position)
+			and state.dice.randf() < state.balance.boat_hit_chance
 		):
 			_lose_boat(state, ship, shooter)
 
@@ -221,7 +223,6 @@ func _capture(state: Match, ship: Ship, target: Ship) -> void:
 	target.escorted_id = 0
 	ConvoySystem.lose(state, target, ship.owner_id)
 	target.cancel_orders()
-	target.stop_charging()
 	ship.cancel_orders()
 	state.emit_event(MatchEvent.create(CAPTURED, {
 		"ship_id": target.id,

@@ -299,24 +299,14 @@ func test_dry_docks() -> void:
 
 func test_gunners() -> void:
 	_master(&"gunners")
-	for is_long: bool in [false, true]:
-		var waits: Array[float] = []
-		for player_id: int in BOTH:
-			var ship: Ship = _ship(player_id)
-			var fire: Callable = func() -> String:
-				if not is_long:
-					return _submit(player_id, WideShotSystem.wide_shot_order(
-						[ship.id], ship.position + ship.larboard() * 50.0
-					))
-				var refusal: String = _submit(player_id, LongShotSystem.charge_order([ship.id]))
-				if refusal.is_empty():
-					_submit(player_id, LongShotSystem.fire_order(
-						[ship.id], ship.position + Vector2(50, 0)
-					))
-				return refusal
-			assert_str(fire.call()).is_empty()
-			waits.append(_time_until(func() -> bool: return fire.call().is_empty()))
-		assert_float(waits[1] / waits[0]).is_equal_approx(1.15, 0.03)
+	var waits: Array[float] = []
+	for player_id: int in BOTH:
+		var ship: Ship = _ship(player_id)
+		_state.add_ship(SPANISH_ID, ship.position + ship.larboard() * 15.0, ship.heading)
+		_simulation.advance(Simulation.STEP)
+		assert_float(ship.larboard_reload).is_greater(0.0)
+		waits.append(ship.larboard_reload)
+	assert_float(waits[1] / waits[0]).is_equal_approx(1.15, 0.03)
 
 
 func test_solid_oak() -> void:

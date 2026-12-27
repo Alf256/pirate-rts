@@ -16,11 +16,6 @@ static func combat_rejection(state: Match, order: Order) -> String:
 		return "Ce navire n'est pas encore à l'eau"
 	if state.ships[order.target_id].is_protected:
 		return "Ce navire de secours est protégé jusqu'à son port"
-	return firing_rejection(state, order)
-
-
-## Raison du refus si aucun de ces navires ne peut tirer, ou "".
-static func firing_rejection(state: Match, order: Order) -> String:
 	if order.ship_ids.is_empty():
 		return "Aucun navire sélectionné"
 	for ship_id: int in order.ship_ids:

@@ -15,7 +15,7 @@ func before_test() -> void:
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_balance.storm_count = 0
 	_balance.wind_effect = 0.0
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	_start(SeaMap.open_sea())
 
 
