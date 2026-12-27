@@ -60,14 +60,74 @@ func test_a_farmhouse_has_its_hens_and_its_gardener() -> void:
 	assert_object(_figure(house, "gardener")).is_not_null()
 
 
+func test_hens_walk_peck_and_never_slide_sideways() -> void:
+	var life: TownLife = _farm_life(3)
+	var hen: MeshInstance3D = life.find_children("hen*", "MeshInstance3D", true, false)[0]
+	var walked: float = 0.0
+	var deepest: float = 0.0
+	for step: int in 1200:
+		var before: Vector3 = hen.position
+		life._process(0.05)
+		var way: Vector3 = hen.position - before
+		walked += way.length()
+		deepest = minf(deepest, hen.rotation.z)
+		if way.length() > 0.005:
+			assert_float(Vector3.RIGHT.rotated(Vector3.UP, hen.rotation.y).dot(way.normalized())).is_greater(0.0)
+		if deepest < -0.5 and hen.rotation.z < -0.5:
+			assert_float(way.length()).is_less(0.001)
+	assert_float(walked).is_greater(1.0)
+	assert_float(deepest).is_less(-0.5)
+
+
+func test_a_hen_runs_from_someone_walking_by() -> void:
+	var flock := HenFlock.new(1.0)
+	for corner: Vector3 in [Vector3(-3, 0, -3), Vector3(3, 0, -3), Vector3(3, 0, 3), Vector3(-3, 0, 3)]:
+		flock.add_corner(corner)
+	var hen: Node3D = auto_free(Node3D.new())
+	flock.add_hen(hen)
+	var passer: Array[Vector2] = [Vector2(0.3, 0.0)]
+	for step: int in 30:
+		flock.move(0.05, passer)
+	assert_float(Vector2(hen.position.x, hen.position.z).distance_to(passer[0])).is_greater(HenFlock.FRIGHT)
+
+
+func test_a_gardener_works_at_one_bed_then_walks_to_the_next() -> void:
+	var life: TownLife = _farm_life(2)
+	var gardener: MeshInstance3D = life.find_children("gardener*", "MeshInstance3D", true, false)[0]
+	var worked: Dictionary[Vector3, bool] = {}
+	for step: int in 600:
+		life._process(0.1)
+		if gardener.get_instance_shader_parameter(&"work") > 0.0:
+			assert_float(gardener.get_instance_shader_parameter(&"walk")).is_equal(0.0)
+			worked[gardener.position.snappedf(0.01)] = true
+	assert_int(worked.size()).is_equal(3)
+
+
 func test_town_life_rests_when_seen_from_far_away() -> void:
 	_port.set_faction(Faction.PIRATE)
 	var life: TownLife = _lives()[0]
 	life._process(0.0)
 	assert_bool(life.visible).is_true()
 	_camera.size = TownLife.FARTHEST_ZOOM * 2.0
-	life._process(0.0)
+	var places: Array = _places_in(life)
+	for step: int in 20:
+		life._process(0.5)
 	assert_bool(life.visible).is_false()
+	assert_array(_places_in(life)).is_equal(places)
+
+
+func _farm_life(level: int) -> TownLife:
+	var house: FarmhouseNode = auto_free(FarmhouseNode.new())
+	_camera.get_parent().add_child(house)
+	house.show_house(Faction.FRENCH, level, Goods.FOOD)
+	var life: TownLife = house.find_children("*", "TownLife", true, false)[0]
+	life.set_process(false)
+	return life
+
+
+func _places_in(life: TownLife) -> Array:
+	return life.find_children("*", "MeshInstance3D", true, false).map(
+		func(figure: Node3D) -> Transform3D: return figure.transform)
 
 
 func _lives() -> Array[Node]:

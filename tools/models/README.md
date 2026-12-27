@@ -119,7 +119,7 @@ Les couleurs, tricornes, chapeaux de paille, fichus, armes, outils et charges so
 | `relief.js` | Grain, usure et relief des matières |
 | `pictures.js`, `emblems.js` | Portes, fenêtres, volets, bannières et pavillons |
 
-`Builder.mark` et `Builder.route` posent des repères dans un modèle (`smoke_0`, `stand_guard_2`, `walk_docker_1_6` ; `stand_night_reveller` n'est occupé que la nuit). `game/ports/town_life.gd` y met la fumée et les habitants, et `game/storms/lantern_glow.gd` le halo des lanternes (`lantern_3`).
+`Builder.mark`, `Builder.route`, `Builder.rounds` (postes d'une tournée) et `Builder.pen` (terrain convexe et dégagé des poules) posent des repères dans un modèle (`round_gardener_1_7`, `pen_hen_2_4`, `smoke_0`, `stand_guard_2`, `walk_docker_1_6` ; `stand_night_reveller` n'est occupé que la nuit). `game/ports/town_life.gd` y met la fumée et les habitants, et `game/storms/lantern_glow.gd` le halo des lanternes (`lantern_3`).
 
 Les toiles réagissent aux tempêtes : `Builder.raw('cloth', …, { mast })` ou `{ yard }` dit où un drapeau ou une voile est tenu, et `Builder.hang` marque le linge et les volets. Ces repères vont dans UV2, que lisent `cloth.gdshader` et `solid.gdshader`.
 
