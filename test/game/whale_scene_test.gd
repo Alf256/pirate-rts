@@ -90,6 +90,24 @@ func test_its_body_bends_as_it_dives() -> void:
 	assert_float(tail_top).is_greater(1.0)
 
 
+## La baleine à bosse fait le gros dos : elle se plie bien plus que la baleine bleue.
+func test_a_humpback_dives_with_a_rounder_back() -> void:
+	var bends: Dictionary[int, float] = {}
+	for breed: int in [WhaleBreed.HUMPBACK, WhaleBreed.BLUE]:
+		var node: WhaleNode = auto_free(WhaleNode.new())
+		add_child(node)
+		node.wear(breed)
+		node.show_whale(_whale, 0.0)
+		node.cycle = 7.0
+		node._is_under = true
+		bends[breed] = 0.0
+		while node.cycle < 12.0:
+			node.advance(1.0 / 60.0, 0.0)
+			var spine: PackedVector4Array = node.spine()
+			bends[breed] = maxf(bends[breed], spine[0].z - spine[WhaleNode.LINKS - 1].z)
+	assert_float(bends[WhaleBreed.HUMPBACK]).is_greater(bends[WhaleBreed.BLUE] * 1.4)
+
+
 ## Un sillage en surface, qui s'efface quand elle s'enfonce, et aucun de loin.
 func test_a_wake_follows_it_only_at_the_surface() -> void:
 	var node: WhaleNode = auto_free(WhaleNode.new())

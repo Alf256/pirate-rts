@@ -25,6 +25,12 @@ const DIVE: Array[Vector3] = [
 	Vector3(8.0, AFLOAT, 2.0), Vector3(9.8, -0.7, -16.0), Vector3(11.4, -2.0, -40.0),
 	Vector3(13.2, -6.6, -46.0), Vector3(15.4, -10.4, -20.0), Vector3(17.6, -11.0, 0.0),
 ]
+## La baleine à bosse garde le dos haut, puis roule vers le fond.
+const ROUND_DIVE: Array[Vector3] = [
+	Vector3(8.0, AFLOAT, 2.0), Vector3(9.4, -0.15, -7.0), Vector3(10.6, -0.4, -28.0),
+	Vector3(11.8, -1.9, -52.0), Vector3(13.4, -6.4, -58.0), Vector3(15.4, -10.4, -24.0),
+	Vector3(17.6, -11.0, 0.0),
+]
 const CLIMB: Array[Vector3] = [
 	Vector3(20.0, -7.0, 20.0), Vector3(22.2, -1.6, 14.0), Vector3(24.0, AFLOAT, 4.0),
 ]
@@ -149,6 +155,9 @@ func wear(new_breed: int) -> void:
 	breed = new_breed
 	dress(WhaleLook.MODELS[breed])
 	(material_override as ShaderMaterial).set_shader_parameter(&"fin", WhaleLook.FINS[breed])
+	(material_override as ShaderMaterial).set_shader_parameter(
+		&"fin_length", WhaleLook.FIN_LENGTHS[breed]
+	)
 	(material_override as ShaderMaterial).set_shader_parameter(&"build", WhaleLook.BUILDS[breed])
 	scale = Vector3.ONE * ModelScale.WHALE * WhaleLook.SIZES[breed]
 
@@ -285,7 +294,7 @@ func _body(at: float) -> Vector2:
 		return Vector2(
 			AFLOAT - ROLL_HEIGHT / 2.0 + ROLL_HEIGHT * cos(turn), 2.0 - ROLL_TILT * sin(turn)
 		)
-	var keys: Array[Vector3] = DIVE + (BREACH if is_breaching else CLIMB)
+	var keys: Array[Vector3] = (ROUND_DIVE if WhaleLook.ARCHES[breed] > 1.0 else DIVE) + (BREACH if is_breaching else CLIMB)
 	var next: int = 1
 	while next < keys.size() - 1 and keys[next].x < at:
 		next += 1
@@ -319,10 +328,11 @@ func _placed(at: float, body: Vector2) -> Transform3D:
 ## l'onde de la nage grandit jusqu'à la queue.
 func _curl(delta: float) -> void:
 	var tilt: float = _body(cycle).y + _left_to_ease().y
+	var arch: float = WhaleLook.ARCHES[breed]
 	for link: int in LINKS:
 		var along: float = (link - MIDDLE) * LINK
-		var ahead: float = along * LAG
-		var most: float = NECK if along > 0.0 else BACK
+		var ahead: float = along * LAG * arch
+		var most: float = (NECK if along > 0.0 else BACK) * arch
 		var bent: float = _tilt_ahead(ahead) + _left_to_ease(ahead).y - tilt
 		var back: float = maxf(LINK * 2.0 - along, 0.0) / 11.4
 		var target: float = most * tanh(bent / most) + BEAT_ANGLE * back * back * sin(

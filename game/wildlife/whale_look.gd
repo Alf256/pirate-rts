@@ -16,6 +16,14 @@ const BUILDS: Dictionary[int, Vector3] = {
 	WhaleBreed.BLUE: Vector3.ONE,
 	WhaleBreed.SPERM: Vector3(1.0, 0.9, 0.78),
 }
+## Longueur des nageoires, par rapport au modèle.
+const FIN_LENGTHS: Dictionary[int, float] = {
+	WhaleBreed.HUMPBACK: 0.75, WhaleBreed.BLUE: 1.0, WhaleBreed.SPERM: 1.0,
+}
+## Combien le dos s'arrondit. La baleine à bosse fait le gros dos pour plonger.
+const ARCHES: Dictionary[int, float] = {
+	WhaleBreed.HUMPBACK: 1.6, WhaleBreed.BLUE: 1.0, WhaleBreed.SPERM: 1.0,
+}
 ## Rayon et hauteur du souffle : large et touffu, haut et droit, court.
 const BLOWS: Dictionary[int, Vector2] = {
 	WhaleBreed.HUMPBACK: Vector2(3.4, 9.0),

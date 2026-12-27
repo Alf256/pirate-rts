@@ -32,6 +32,8 @@ uniform float bodies = 1.0;
 // Nageoires de devant : amplitude, et largeur du corps où elles s'attachent.
 uniform float fin = 0.0;
 uniform float fin_root = 1.2;
+// Longueur des nageoires, par rapport au modèle.
+uniform float fin_length = 1.0;
 // Une vieille baleine montre ses cicatrices, en creux dans la transparence de l'image, et
 // les harpons peints dans la bordure droite.
 uniform bool has_scars = false;
@@ -46,6 +48,8 @@ varying vec2 detail_position;
 void vertex() {
 	detail_position = vec2(VERTEX.x + VERTEX.z * 0.73, VERTEX.y + VERTEX.z * 0.37);
 	VERTEX *= build;
+	float reach = max(abs(VERTEX.z) - fin_root, 0.0) * step(-2.5, VERTEX.x);
+	VERTEX.z -= sign(VERTEX.z) * reach * (1.0 - fin_length);
 	vec3 body = VERTEX;
 	float beat = TIME * rate + float(INSTANCE_ID) * 1.7;
 	// L'animal qui broute garde les pattes immobiles.
