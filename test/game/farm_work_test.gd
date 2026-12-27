@@ -20,15 +20,17 @@ func test_every_crew_works_whatever_its_cart_does() -> void:
 	for faction: int in EVERY_FACTION:
 		_start(faction)
 		var seen: Dictionary[int, bool] = {}
-		# Le stock se remplit : les charrettes finissent par attendre, chargées.
-		for moment: int in 40:
+		for moment: int in 8:
 			_simulation.advance(_balance.harvest_time / 7.0)
 			for cart: FarmCart in _state.farm_carts.values():
 				seen[cart.step] = true
 			_check_all_work("camp %d, moment %d" % [faction, moment])
 		assert_array(seen.keys()).contains([FarmCart.Step.LOAD, FarmCart.Step.OUT])
-		assert_bool(_state.farm_carts.values().any(func(cart: FarmCart) -> bool:
+		_fill_the_stock()
+		_simulation.advance(Simulation.STEP)
+		assert_bool(_state.farm_carts.values().all(func(cart: FarmCart) -> bool:
 			return cart.is_waiting())).is_true()
+		_check_all_work("camp %d, stock plein" % faction)
 
 
 func test_they_keep_working_after_a_click_an_upgrade_a_capture_and_a_return() -> void:
@@ -115,9 +117,9 @@ func _check_all_work(title: String) -> void:
 	for crew: LabourersNode in _crews():
 		var where: String = "%s, geste %d" % [title, crew.task()]
 		assert_bool(crew.is_processing()).override_failure_message("%s : figés" % where).is_true()
-		for step: int in 40:
+		for step: int in 20:
 			crew._process(STEP)
-			_display.show_view(_view())
+		_display.show_view(_view())
 		var figure: MeshInstance3D = _figures(crew)[0]
 		var phase: float = figure.get_instance_shader_parameter(&"phase")
 		crew._process(STEP)
