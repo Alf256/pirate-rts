@@ -51,9 +51,52 @@ func test_the_island_follows_the_levelled_ground_without_a_gap() -> void:
 	var after: Dictionary[Vector2, float] = _vertices()
 	assert_int(after.size()).is_greater(before.size())
 	for point: Vector2 in after:
-		assert_float(after[point]).is_equal_approx(_display.ground_height(point), 0.001)
+		assert_float(after[point]).is_equal_approx(_display.surface_height(point), 0.001)
 	for point: Vector2 in before:
 		assert_bool(after.has(point)).is_true()
+
+
+## Ce qui se pose au plus juste suit les triangles du sol, pas seulement leurs coins.
+func test_the_surface_height_is_the_one_drawn() -> void:
+	_display.level_town(PORT_ID, [HOUSE])
+	for land: IslandGround in _display._lands:
+		for tile: MeshInstance3D in land.get_children():
+			var arrays: Array = tile.mesh.surface_get_arrays(0)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for index: int in range(0, corners.size(), 3):
+				var middle: Vector3 = (
+					points[corners[index]] + points[corners[index + 1]] + points[corners[index + 2]]
+				) / 3.0
+				var gap: float = absf(_display.surface_height(MapSpace.to_map(middle)) - middle.y)
+				if gap > 0.001:
+					fail("Écart de %.3f en %s" % [gap, middle])
+					return
+
+
+## Le rivage est une courbe : aux points du relief, la pente dessinée ne casse plus net.
+func test_the_shore_is_a_curve() -> void:
+	var relief: Relief = _map.reliefs()[0]
+	var ground := LevelledGround.new()
+	var origin: Vector2 = relief.area().position
+	var side := Vector2(IslandMesh.STEP / IslandMesh.FINE, 0.0)
+	var straight: float = 0.0
+	var curved: float = 0.0
+	var count: int = 0
+	for row: int in relief.grid_size().y:
+		for column: int in relief.grid_size().x:
+			var place: Vector2 = origin + Vector2(column, row) * IslandMesh.STEP
+			if absf(relief.height_at(place)) > 0.2:
+				continue
+			count += 1
+			var height: float = 2.0 * relief.height_at(place)
+			straight += absf(relief.height_at(place + side) + relief.height_at(place - side) - height)
+			curved += absf(
+				IslandMesh.height_at(relief, ground, place + side)
+				+ IslandMesh.height_at(relief, ground, place - side) - height
+			)
+	assert_int(count).is_greater(20)
+	assert_float(curved).is_less(straight * 0.7)
 
 
 func test_a_building_that_disappears_gives_the_ground_back() -> void:

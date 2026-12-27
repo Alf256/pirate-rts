@@ -96,7 +96,7 @@ const WHARVES = {
     sacks(b, -0.3, TOP, 2.1, 0.5);
     crate(b, -2.2, TOP, -2.1, 0.5, 0.3);
     lampPost(b, 0.95, TOP, 0.05, 0.4);
-    b.mark('stand_merchant', -0.35, TOP, -0.05, 0);
+    b.rounds('merchant', [[-0.35, TOP, -0.05, 0], [-0.35, TOP, -1.2, Math.PI], [-0.35, TOP, 1.15, Math.PI]]);
     b.route('woman', [[0.3, TOP, -1.6], [0.35, TOP, 0.9]]);
   },
   /** Pêche : barque sur ses chantiers, claies de poisson et filets. */
@@ -125,7 +125,7 @@ const WHARVES = {
     }
     lampPost(b, 0.95, TOP, 0.9, 0.5);
     cannonballs(b, 0.7, GROUND, -1);
-    b.mark('stand_gardener', -2.35, TOP, 0.35, -TOWARDS_SEA);
+    b.rounds('gardener', [[-2.35, TOP, 0.35, -TOWARDS_SEA], [-1.4, TOP, 0.35, -TOWARDS_SEA], [-1.4, TOP, -0.35, TOWARDS_SEA]]);
     b.route('merchant', [[0.4, TOP, -1.7], [0.45, TOP, 1.6]]);
   },
 };

@@ -57,6 +57,18 @@ func test_the_book_opens_once_signed() -> void:
 	assert_int(_rows().size()).is_equal(8)
 
 
+## Posées sur le bureau, les pièces ne cachent aucun texte et ne prennent aucun clic.
+func test_the_coins_lie_clear_of_the_writing() -> void:
+	_show()
+	var coins: TextureRect = _choice().get_node("Desk/Board/Coins")
+	assert_int(coins.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	assert_bool(coins.get_global_rect().intersects((_sheet(Skill.Specialty.ROYAL_NAVY).get_node("Seal") as Control).get_global_rect())).is_false()
+	_player.specialty = Skill.Specialty.ROYAL_NAVY
+	_show()
+	coins = _tree().get_node("Desk/Board/Coins")
+	assert_int(coins.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+
+
 func test_a_player_who_comes_back_is_not_asked_again() -> void:
 	_player.specialty = Skill.Specialty.PRIVATEERING
 	_show()

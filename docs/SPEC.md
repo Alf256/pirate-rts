@@ -455,6 +455,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une route qui va du même côté qu'une autre la suit, puis s'en détache à un croisement : la ville n'a qu'un réseau, sans routes côte à côte. Suivre une autre route ne rallonge pas le chemin de plus de 70 %.
 - Chaque camp a son revêtement : pavés et bordure de pierre pour les Français, dalles claires et galets pour les Espagnols, terre battue et planches en travers pour les Pirates. Une petite place termine la route devant chaque bâtiment desservi. La chaussée va jusqu'au seuil et reste ouverte : ni bordure, ni galet, ni planche, ni borne, ni lanterne devant une entrée. Bornes, touffes d'herbe et lanternes, allumées la nuit, sont un décor sans effet. Un port pris est repavé à la façon du nouveau camp.
 - Des porteurs apportent, avec une charrette tirée par une mule, à chaque bâtiment qui en consomme (chantier naval, distillerie, atelier de toile, poudrière, Fort, taverne), à 2 unités par seconde, les ressources d'une recette, d'un navire ou d'une recrue. Le travail commence quand elles sont arrivées : un bâtiment proche de l'entrepôt tourne plus vite. Ils reviennent les mains vides, puis repartent.
+- Une charrette porte les couleurs et le blason de son camp. Ses roues, sa mule et son conducteur se posent sur le sol que l'on voit, route comprise, sans s'y enfoncer.
 - Chaque exploitation a aussi sa charrette, qui porte ses cargaisons au dépôt : voir « Exploitations ».
 - Les charrettes ne comptent pas dans les unités du joueur et personne ne les commande. Un adversaire ne les voit qu'à portée de vue.
 - On reconnaît la ressource dans la charrette : grumes, pierres taillées, coffres d'or, sacs et maïs, paniers d'épices, peaux, ou caisses et tonneaux pour ce qui se fabrique. La couverture de la mule est aux couleurs du camp. Pour repartir, l'attelage pivote autour de ses roues ; roues et sabots suivent le chemin parcouru, sans glisser, à toutes les vitesses.
@@ -586,6 +587,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Trois espèces d'aras, rouge, bleue et jaune, ou verte au front rouge, vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois, percée elle aussi d'une porte. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner, et ils ne comptent pas dans la population.
+- Dans chaque cour, au moins un habitant se déplace : jardiniers, marchands et gardes travaillent à un poste puis marchent au suivant, et les porteurs posent leur charge avant d'en reprendre une. Les poules marchent, picorent et s'écartent des passants. Au-delà du zoom où on ne les voit plus, rien ne bouge.
 - Chaque type de bâtiment a sa propre scène, avec au moins deux figurants : scieur et porteurs au chantier naval, commis et manutentionnaires à l'entrepôt, distillateur à sa cuve, tisserande à son métier, poudrier à son mortier, peaussier à la maison des fourrures, moine et balayeuse à la mission, tonnelier et commis au comptoir commercial, recrues à l'exercice et patrouille devant le Fort et la taverne, violoniste, danseuse et buveurs à la taverne. La taverne se remplit la nuit. Un atelier arrêté par son propriétaire se vide, mais seulement pour lui : un adversaire n'en apprend rien.
 
 ### Îles et échelles
@@ -646,8 +648,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Prairie | quelques endroits plus secs | palmiers et lataniers épars, bosquets, fleurs |
 | Savane | rares terres sèches | acacias, lataniers, herbes hautes, agaves |
 | Mangrove | rivages humides | palétuviers, jusque dans l'eau |
-| Falaise | côtes à pic, pentes raides et sommets | pans de roche dressés contre la mer, blocs tombés, roche et buissons |
-| Plage | le reste du rivage | cocotiers, blocs de roche, bois flotté |
+| Falaise | côtes à pic, pentes raides et sommets | une seule paroi de roche, qui suit la côte, plonge dans la mer et rejoint l'herbe en douceur ; blocs tombés à son pied, buissons ; elle s'ouvre devant une route ou un bâtiment |
+| Plage | le reste du rivage | sable clair, mouillé au bord de l'eau, dont le bord est une courbe ; cocotiers, blocs de roche, bois flotté |
 
 - Les montagnes attrapent la pluie : leurs pentes sont plus vertes que la plaine, et leurs sommets sont de roche nue.
 - Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.

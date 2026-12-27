@@ -19,6 +19,8 @@ const FILLET: float = 0.5
 const SAMPLE: float = 0.6
 const TOUCHING: float = 0.02
 
+## Le camp qui l'a pavée.
+var faction: int
 ## Tronçons sans partie commune, du départ vers les bâtiments.
 var branches: Array[PackedVector2Array] = []
 var squares: PackedVector2Array = []
@@ -29,7 +31,8 @@ var doors: Array[Doorway] = []
 var _edges: Dictionary[Vector2i, float] = {}
 
 
-func _init(roads: Array[PackedVector2Array]) -> void:
+func _init(roads: Array[PackedVector2Array], paver: int = Faction.FRENCH) -> void:
+	faction = paver
 	for road: PackedVector2Array in roads:
 		squares.append(road[-1])
 		if doors.is_empty():

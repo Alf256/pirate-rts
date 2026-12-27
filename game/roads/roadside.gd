@@ -22,6 +22,8 @@ const LAMPS: Dictionary[int, StringName] = {
 ## Écart entre deux lanternes, et entre deux bornes.
 const LAMP_STEP: float = 8.0
 const BORNE_STEP: float = 5.0
+## Dessus d'une planche dans son modèle (`tools/models/road_pieces.py`).
+const PLANK_TOP: float = 0.087
 const TUFT_STEP: float = 0.9
 ## Un objet posé au bord s'écarte d'autant de la chaussée.
 const VERGE: float = 0.22
@@ -35,6 +37,9 @@ static var _meshes: Dictionary[StringName, Mesh] = {}
 ## Place de la flamme de chaque lanterne.
 static var _flames: Dictionary[StringName, Vector3] = {}
 
+## Place de chaque pièce posée en nombre, par modèle. Sans carte graphique, un `MultiMesh` ne la
+## rend pas.
+var places_of: Dictionary[StringName, Array] = {}
 var _network: RoadNetwork
 var _ground: Callable
 ## Bâtiments et quai : x et y, puis le rayon.
@@ -139,6 +144,8 @@ func _lay_planks() -> void:
 				heading + _random.randf_range(-0.09, 0.09),
 				Vector3(1.0, 1.0, width)
 			)
+			# À plat sur la terre battue, d'où seul son dessus sort.
+			place.origin.y += RoadMesh.THICKNESS + RoadMesh.PLANK - PLANK_TOP
 			places.append(place)
 	_scatter(&"plank", places)
 
@@ -218,6 +225,7 @@ func _sow() -> void:
 
 
 func _scatter(piece: StringName, places: Array[Transform3D]) -> void:
+	places_of[piece] = places
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = _meshes[piece]
