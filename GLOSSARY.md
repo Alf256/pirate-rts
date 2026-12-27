@@ -160,6 +160,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Contour d'une tempête | `lobes`, `reach`, `outline` | Forme exacte de la zone, qui change avec le temps |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
 | Bordée | `Broadside` | Tir de tous les canons chargés d'un flanc, un boulet par canon |
+| Ancre | `AnchorSystem`, `anchor` | Retient près d'une côte un navire dont le joueur l'a jetée ; `anchor` va de 0, levée, à 1, au fond |
 | Attitude de tir | `FireStance`, `fire_stance` | Ce qui décide les canons d'un navire à tirer : à volonté `FREE`, sur ordre `ON_COMMAND`, jamais `HOLD` |
 | Sorte de canon | `GunType`, `GunStats` | Pierrier (`SWIVEL_GUN`), sacre (`SAKER`), pedrero (`PEDRERO`), culebrina (`CULEBRINA`), canon de 24 livres (`HEAVY_CANNON`) ou grande couleuvrine (`GREAT_CULVERIN`) : chacune à courte (`SHORT`) ou longue (`LONG`) portée |
 | Lot | `gun_batch`, `ammo_batch`, `forge_queue` | Canons ou boulets qu'un chantier naval fabrique ensemble (`GunsmithSystem`), puis garde au port, dans sa réserve (`armory`) |

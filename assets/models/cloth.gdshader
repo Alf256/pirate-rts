@@ -17,6 +17,9 @@ uniform float faction_column = 0.0;
 uniform float linen : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 linen_color : source_color = vec3(0.8, 0.73, 0.64);
 
+// Voiles repliées, de 0 à 1, sur les places de `SailFurl`.
+instance uniform float furl = 0.0;
+
 const float COLUMNS = 4.0;
 const float ROWS = 3.0;
 const float SAIL_PANELS = 7.0;
@@ -62,6 +65,12 @@ void vertex() {
 			VERTEX.x += slack * push * 0.45 * (1.0 - smoothstep(0.0, 0.5, gale.z));
 			VERTEX.y = UV2.x - (UV2.x - VERTEX.y) * (1.0 - 0.62 * smoothstep(0.35, 0.85, gale.z));
 			VERTEX.x += slack * swell * 0.55;
+		}
+		if (furl > 0.0) {
+			// Le bas monte d'abord ; la toile finit en rouleau contre ce qui la tient.
+			float gather = smoothstep(0.0, 1.0, clamp(furl * 1.5 - (1.0 - cell.y) * 0.5, 0.0, 1.0));
+			vec3 roll = NORMAL * sin(cell.y * 9.4) * 0.16 - vec3(0.0, 0.14 + 0.1 * abs(sin(cell.x * 19.0)), 0.0) * cell.y;
+			VERTEX = mix(VERTEX, CUSTOM0.xyz + roll, gather);
 		}
 	}
 }

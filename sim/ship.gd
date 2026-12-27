@@ -142,6 +142,10 @@ var founding_site_id: int = 0
 var is_landing: bool = false
 var landing_beach: Vector2
 var landing_target: Vector2
+## Vrai si son joueur l'a mis à l'ancre, et part de la descente, de 0 à 1 au fond. Tous voient
+## l'ancre et les voiles repliées.
+var is_anchoring: bool = false
+var anchor: float = 0.0
 ## Recharge restante des canons de chaque flanc, en secondes. Connue du propriétaire seul.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
@@ -320,6 +324,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"is_flagship": is_flagship,
 		"is_raft": is_raft,
 		"is_trader": is_trader,
+		"is_anchoring": is_anchoring,
+		"anchor": anchor,
 	}
 	if boats_out > 0:
 		data["boats_out"] = boats_out
@@ -384,6 +390,8 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.hold.assign(Array(data["hold"] as PackedInt64Array))
 	ship.ability_left = data["ability_left"]
 	ship.ability_reload = data.get("ability_reload", 0.0)
+	ship.is_anchoring = data["is_anchoring"]
+	ship.anchor = data["anchor"]
 	ship.level = data["level"]
 	ship.experience = data.get("experience", 0)
 	ship.boats_out = data.get("boats_out", 0)

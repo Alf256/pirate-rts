@@ -37,6 +37,9 @@ const CREW_GALE: float = 0.3
 const CREW_STILL: float = 0.4
 ## Les marins restent aux canons ce temps après une bordée, en secondes.
 const CREW_FIGHT: float = 14.0
+## À l'ancre, ce qui reste du balancement, et vitesse où l'affichage suit l'hôte.
+const ANCHOR_SWING: float = 0.12
+const ANCHOR_EASE: float = 5.0
 
 var _samples: Array[Sample] = []
 ## Place du fanion de l'explorateur sur un radeau, dans les unités du modèle.
@@ -49,6 +52,11 @@ var _goods := GoodsIcon.new(16.0, 4.0)
 var _model: Node3D
 var _fittings: ShipFittings
 var _guns: ShipGuns
+var _anchor: ShipAnchor
+var _cloth: MeshInstance3D
+## Part de la descente de l'ancre : celle affichée, et celle qu'elle rejoint en douceur.
+var _anchor_share: float = 0.0
+var _wanted_anchor: float = 0.0
 var _crew: ShipCrew
 var _captain: ShipCaptain
 var _pennant: FlagshipPennant
@@ -123,6 +131,10 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	_model.add_child(_fittings)
 	_guns = ShipGuns.create(_model)
 	_model.add_child(_guns)
+	_anchor = ShipAnchor.create(ShipAnchor.bower_of(_model))
+	_model.add_child(_anchor)
+	_cloth = _model.find_child("cloth", true, false)
+	_furl()
 	_crew = ShipCrew.board(_model, faction, ShipModels.CREW[look])
 	_captain = ShipCaptain.board(_model, faction)
 
@@ -202,6 +214,8 @@ func set_raft_look() -> void:
 	_fittings = ShipFittings.new()
 	_model.add_child(_fittings)
 	_guns = null
+	_anchor = null
+	_cloth = null
 	_explorer.position = RAFT_FLAG * ModelScale.SHIP
 
 
@@ -291,6 +305,21 @@ func show_explorer(has_explorer: bool) -> void:
 	_explorer.visible = has_explorer
 
 
+## Part de la descente de son ancre, de 0 à 1.
+func show_anchor(share: float) -> void:
+	_wanted_anchor = share
+
+
+func _furl() -> void:
+	if _anchor == null or (_anchor_share <= 0.0 and not _anchor.visible):
+		return
+	_anchor.show_share(_anchor_share)
+	_fittings.furl(_anchor_share)
+	if _cloth != null:
+		SailFurl.prepare(_cloth)
+		_cloth.set_instance_shader_parameter(&"furl", _anchor_share)
+
+
 ## Force du vent à sa place, de 0 à 1. `cloth.gdshader` s'occupe des voiles et des drapeaux.
 func show_gale(strength: float) -> void:
 	_wanted_gale = strength
@@ -313,6 +342,10 @@ func show_at(time: float) -> void:
 	var elapsed: float = maxf(time - _shown_time, 0.0)
 	_shown_time = time
 	_gale = lerpf(_gale, _wanted_gale, minf(GALE_EASE * elapsed, 1.0))
+	_anchor_share = lerpf(_anchor_share, _wanted_anchor, 1.0 - exp(-ANCHOR_EASE * elapsed))
+	if _wanted_anchor <= 0.0 and _anchor_share < 0.005:
+		_anchor_share = 0.0
+	_furl()
 	_swing += elapsed * BEAT * lerpf(1.0, GALE_BEAT, _gale)
 	var from: Sample = _samples[0]
 	if _samples.size() == 1 or time <= from.time:
@@ -369,7 +402,7 @@ func _turn_explorer_flag(place: Vector2, heading: float) -> void:
 func _rock() -> void:
 	if _model == null:
 		return
-	var force: float = lerpf(1.0, GALE_SWING, _gale)
+	var force: float = lerpf(1.0, GALE_SWING, _gale) * lerpf(1.0, ANCHOR_SWING, _anchor_share)
 	_model.rotation = Vector3(sin(_swing * 0.8) * ROLL, 0.0, sin(_swing) * PITCH) * force
 	_model.position.y = sin(_swing + 0.9) * HEAVE * force
 	if _launch < 1.0:
