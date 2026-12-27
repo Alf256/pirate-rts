@@ -16,27 +16,26 @@ const TIME_MARGIN: float = 0.001
 
 
 func tick(state: Match, delta: float) -> void:
-	for player: Player in state.players.values():
-		if state.balance.skill_bonus(player.id, &"treasure_fleet") > 0:
-			_load_fleet(state, player, delta)
+	for port: Port in state.ports.values():
+		if state.balance.skill_bonus(port.owner_id, &"treasure_fleet") > 0:
+			_load_fleet(state, port, delta)
 	for ship: Ship in state.ships.values():
 		if ship.is_trader and ship.is_treasure:
 			_sail(state, ship)
 
 
-## L'attente ne court qu'une fois la flotte précédente arrivée ou perdue.
-func _load_fleet(state: Match, player: Player, delta: float) -> void:
+## Une flotte à la fois par port. L'attente ne court qu'une fois la précédente arrivée ou
+## perdue.
+func _load_fleet(state: Match, port: Port, delta: float) -> void:
 	for ship: Ship in state.ships.values():
-		if ship.is_treasure and ship.owner_id == player.id:
+		if ship.is_treasure and TradingPostSystem.serves(ship, port):
 			return
-	player.fleet_wait = maxf(player.fleet_wait - delta, 0.0)
-	if player.fleet_wait > TIME_MARGIN:
+	port.fleet_wait = maxf(port.fleet_wait - delta, 0.0)
+	if port.fleet_wait > TIME_MARGIN:
 		return
-	for port: Port in state.ports_of(player.id):
-		if port.stock_of(Goods.GOLD) >= port.stockpile_limit(state.balance):
-			_send(state, port)
-			player.fleet_wait = state.balance.treasure_fleet_delay
-			return
+	if port.stock_of(Goods.GOLD) >= port.stockpile_limit(state.balance):
+		_send(state, port)
+		port.fleet_wait = state.balance.treasure_fleet_delay
 
 
 func _send(state: Match, port: Port) -> void:
@@ -65,6 +64,7 @@ func _launch(state: Match, port: Port, ship_class: int, rank: int) -> Ship:
 	)
 	ship.is_trader = true
 	ship.is_treasure = true
+	ship.home_port_id = port.id
 	ship.escort_rank = rank
 	return ship
 

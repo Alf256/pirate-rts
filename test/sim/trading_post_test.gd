@@ -77,6 +77,49 @@ func test_an_upgraded_trading_post_earns_more_gold() -> void:
 		)
 
 
+func test_each_colony_has_its_own_commission() -> void:
+	_open(FRENCH_ID)
+	var other: Port = _state().add_port(FRENCH_ID, Vector2(-300, 0))
+	other.stockpile = {Goods.RUM: 3}
+	other.add_building(Building.TRADING_POST, other.position + PLACE)
+	_simulation.take_events(FRENCH_ID)
+	_simulation.advance(0.1)
+	assert_object(_port(FRENCH_ID).commission).is_not_null()
+	assert_int(other.commission.goods).is_equal(Goods.RUM)
+	var offered: Array[MatchEvent] = _simulation.take_events(FRENCH_ID).filter(
+		func(event: MatchEvent) -> bool: return event.type == TradingPostSystem.OFFERED
+	)
+	assert_str(offered[0].data["port_name"]).is_equal(other.port_name)
+	# Refuser l'une ne touche pas à l'autre.
+	_submit(TradingPostSystem.decline_order(_port(FRENCH_ID).id))
+	assert_object(_port(FRENCH_ID).commission).is_null()
+	assert_object(other.commission).is_not_null()
+
+
+func test_a_commission_never_asks_more_than_its_colony_can_gather() -> void:
+	# Rien à exploiter autour : elle n'a que son stock.
+	var other: Port = _state().add_port(FRENCH_ID, Vector2(-300, 0))
+	other.harvestable.clear()
+	other.add_building(Building.TRADING_POST, other.position + PLACE)
+	other.stockpile = {Goods.RUM: 1}
+	_simulation.advance(0.1)
+	assert_object(other.commission).is_null()
+	other.stockpile = {Goods.RUM: 2}
+	for _offer: int in 10:
+		_simulation.advance(0.1)
+		assert_int(other.commission.count).is_equal(2)
+		_submit(TradingPostSystem.decline_order(other.id))
+		other.commission_wait = 0.0
+	# Le stock d'un port neuf ne tient que 3 cargaisons.
+	other.stockpile = {}
+	other.harvestable.assign([Goods.STONE])
+	for _offer: int in 10:
+		_simulation.advance(0.1)
+		assert_int(other.commission.count).is_less_equal(other.stockpile_limit(_balance))
+		_submit(TradingPostSystem.decline_order(other.id))
+		other.commission_wait = 0.0
+
+
 func test_a_commission_is_paid_by_its_own_colony() -> void:
 	var other: Port = _state().add_port(FRENCH_ID, Vector2(-300, 0))
 	other.stockpile = {Goods.FURS: 2}
