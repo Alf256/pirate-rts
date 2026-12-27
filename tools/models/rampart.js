@@ -66,6 +66,7 @@ function stoneWall(b, style, top = TOP) {
   b.sheet(tile, [[0, FOOT, -half], [0, FOOT, half], [0, top, half], [0, top, -half]], false, STONES);
   b.sheet('paving', [[0, top, half], [THICK, top, half], [THICK, top, -half], [0, top, -half]], false, PAVERS);
   if (top < TOP) return;
+  b.hem([[0, -half], [0, half]], GROUND);
   b.box(trimOf(style), [0.1, 0.09, LENGTH], THICK + 0.02, TOP - 0.06, 0);
   merlons(b, style, THICK - 0.1, -half, half, TOP);
 }
@@ -78,6 +79,8 @@ function stoneTower(b, style, top = TOP + 0.75) {
       const half = 0.82;
       block(b, tile, [-half, half], [-half, half], [FOOT, top]);
       if (top < TOP) return;
+      // Du côté de la ville seulement : dehors, le sol est plus bas.
+      b.hem([[0, -half], [-half, -half], [-half, half], [0, half]], GROUND);
       for (const y of [GROUND + 0.3, top - 0.05]) b.box(trimOf(style), [half * 2 + 0.12, 0.1, half * 2 + 0.12], 0, y, 0);
       for (let i = 0; i < 4; i++) b.at(0, 0, 0, (i * Math.PI) / 2, () => merlons(b, style, half - 0.1, -half, half, top));
       return;
@@ -85,6 +88,10 @@ function stoneTower(b, style, top = TOP + 0.75) {
     drum(b, tile, [0.88, 1.08], [FOOT, top]);
     b.cylinder('paving', [0.9, 0.9, 0.05, 12], 0, top - 0.02, 0);
     if (top < TOP) return;
+    b.hem(Array.from({ length: 8 }, (_, i) => {
+      const angle = -Math.PI / 2 - (i / 7) * Math.PI;
+      return [Math.cos(angle) * 0.94, Math.sin(angle) * 0.94];
+    }), GROUND);
     b.cylinder(trimOf(style), [0.96, 0.92, 0.1, 12], 0, top - 0.05, 0);
     for (let i = 0; i < 8; i++) {
       b.at(0, 0, 0, ((i + 0.5) / 8) * Math.PI * 2, () => {
@@ -117,6 +124,7 @@ function stoneGate(b, style) {
   // Deux piles et le passage sous l'arche.
   for (const side of [-1, 1]) {
     block(b, tile, [-0.25, THICK + 0.25], side > 0 ? [open, GATE] : [-GATE, -open], [FOOT, top]);
+    b.hem([[-0.25, side > 0 ? open : -GATE], [-0.25, side > 0 ? GATE : -open]], GROUND);
     b.box(trimOf(style), [THICK + 0.62, 0.09, GATE - open + 0.1], THICK / 2, GROUND + 0.2, side * ((GATE + open) / 2));
   }
   const spring = GROUND + 0.95;
@@ -282,6 +290,7 @@ function rampart(style) {
   };
   for (const [name, draw] of Object.entries(pieces)) {
     const b = new Builder();
+    b.paving = GROUND;
     draw(b, style);
     const piece = b.build();
     piece.name = name;

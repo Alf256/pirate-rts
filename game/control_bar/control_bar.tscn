@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://game/soldiers/soldiers_panel.tscn" id="soldiers_panel"]
 [ext_resource type="PackedScene" path="res://game/ships/ship_panel.tscn" id="ship_panel"]
 [ext_resource type="Script" path="res://game/ships/ship_help.gd" id="ship_help"]
+[ext_resource type="PackedScene" path="res://game/control_bar/help_mark.tscn" id="help_mark"]
 [ext_resource type="PackedScene" path="res://game/ships/attack_gauges.tscn" id="attack_gauges"]
 [ext_resource type="PackedScene" path="res://game/minimap/minimap.tscn" id="minimap"]
 [ext_resource type="PackedScene" path="res://game/wind/wind_rose.tscn" id="wind_rose"]
@@ -67,6 +68,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Ships" type="VBoxContainer" parent="Bottom/Panel/Zones"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
@@ -75,16 +77,20 @@ theme_override_constants/separation = 3
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="AttackGauges" parent="Bottom/Panel/Zones/Ships" instance=ExtResource("attack_gauges")]
+[node name="Line" type="HBoxContainer" parent="Bottom/Panel/Zones/Ships"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="AttackGauges" parent="Bottom/Panel/Zones/Ships/Line" instance=ExtResource("attack_gauges")]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="ShipHelp" type="Label" parent="Bottom/Panel/Zones/Ships"]
+[node name="ShipHelp" parent="Bottom/Panel/Zones/Ships/Line" instance=ExtResource("help_mark")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.776, 0.596, 0.85)
-theme_override_font_sizes/font_size = 11
 script = ExtResource("ship_help")
 
 [node name="Minimap" parent="Bottom" instance=ExtResource("minimap")]

@@ -119,6 +119,7 @@ export function bellTower(b, style) {
   const [side, height] = [1.25, 3.2];
   b.box(style.wall, [side, height, side], 0, height / 2, 0);
   b.box('paleStone', [side + 0.14, 0.36, side + 0.14], 0, 0.1, 0);
+  b.hemAround(side + 0.14, side + 0.14);
   for (const y of [1.55, height]) b.box('paleStone', [side + 0.16, 0.12, side + 0.16], 0, y, 0);
   onWalls(b, side, side, (length, name) => {
     windowAt(b, style, 0, 2.3, { w: 0.24, h: 0.5, hasShutters: false });
@@ -221,6 +222,7 @@ const quarters = {
     place(b, -1.75, 3.7, TOWARDS_SEA, () => {
       const [w, d, h] = [3.4, 1.9, 1.35];
       b.box('paleStone', [w + 0.2, 0.2, d + 0.3], 0, 0.02, 0.05);
+      b.at(0, 0, 0.05, 0, () => b.hemAround(w + 0.2, d + 0.3));
       b.box(style.wall, [w, h, d * 0.55], 0, h / 2, -d * 0.22);
       b.at(0, 0.1, d / 2, 0, () => arcade(b, style, w, h - 0.1, 4));
       for (const side of [-1, 1]) {
@@ -288,6 +290,7 @@ function port(faction) {
   const model = new THREE.Group();
   const layer = (name, draw) => {
     const b = new Builder();
+    b.paving = isWooden ? null : GROUND;
     draw(b);
     const part = b.build(SCALE);
     part.name = name;

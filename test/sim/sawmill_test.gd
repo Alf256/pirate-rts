@@ -146,6 +146,21 @@ func test_a_lost_sawmill_stops_and_a_captured_one_serves_the_new_owner() -> void
 
 
 ## `trees` : arbres plantés autour de `GROVE`.
+func test_others_learn_which_trees_are_cut_only_when_they_see_them() -> void:
+	_add_sawmill()
+	_simulation.advance(1.0)
+	var trees: PackedInt32Array = _cart().trees
+	assert_array(_view(FRENCH_ID).fellings[PLACE]).is_equal(trees)
+	assert_dict(_view(PIRATE_ID).fellings).is_empty()
+	# Un seul des arbres est en vue.
+	var spot: Vector2 = _state.map.forest().position_of(trees[0])
+	_balance.soldiers_vision = 0.5
+	_state.add_soldiers(PIRATE_ID, spot)
+	assert_array(_view(PIRATE_ID).fellings[PLACE]).is_equal(PackedInt32Array([trees[0]]))
+	_simulation.advance(_cart().loading_time)
+	assert_dict(_view(FRENCH_ID).fellings).is_empty()
+
+
 func _start(trees: int) -> void:
 	var map := SeaMap.open_sea()
 	map.deposits.append(Deposit.create(Goods.FOOD, FIELD))

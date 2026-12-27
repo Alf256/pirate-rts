@@ -100,7 +100,7 @@ export function doorAt(b, style, x, { w = 0.68, h = 1.08, hasLantern = true, isA
 
 /** Seuil de plain-pied : une large dalle, ou des planches chez les pirates. */
 function doorstep(b, style, x, w) {
-  b.box(style.ground === 'greyPlanks' ? 'planks' : 'paleStone', [w + 0.46, 0.07, 0.52], x, 0.015, 0.27);
+  b.box(style.ground === 'greyPlanks' ? 'planks' : 'paleStone', [w + 0.46, 0.09, 0.52], x, 0.025, 0.29);
 }
 
 /** Grande porte d'entrepôt, ses deux battants ouverts de chaque côté. */
@@ -374,6 +374,7 @@ export function walls(b, style, plan) {
     openWalls(b, levelsOf(style, plan)[0]);
     return;
   }
+  if (!style.isBoarded) b.hemAround(w + 0.12, d + 0.12);
   for (const floor of levelsOf(style, plan)) {
     FLOORS[style.faction](b, style, {
       ...floor, hasDoor: hasDoor && !floor.level, door: isBarn ? barnDoorAt : doorAt, base, isPlain,
