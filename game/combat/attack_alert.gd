@@ -9,7 +9,6 @@ const TEXTS: Dictionary[int, String] = {
 	LandCombatSystem.Kind.CART: "Votre charrette est attaquée",
 	LandCombatSystem.Kind.SHIP: "Des soldats tirent sur votre navire",
 	LandCombatSystem.Kind.BUILDING: "Vos bâtiments sont attaqués",
-	LandCombatSystem.Kind.PORT: "On prend votre port : chassez ces soldats",
 }
 
 var _camera: MatchCamera
@@ -28,13 +27,16 @@ func show_event(event: MatchEvent) -> void:
 	if event.type != LandCombatSystem.ALERT:
 		return
 	var place: Vector2 = event.data["position"]
+	var text: String = TEXTS.get(event.data["kind"], "")
+	if event.data["kind"] == LandCombatSystem.Kind.PORT:
+		text = "On prend %s : chassez ces soldats" % event.data["port_name"]
 	if _camera.visible_area().has_point(_camera.screen_from_map() * place):
 		if event.data["kind"] == LandCombatSystem.Kind.PORT:
-			_score.show_notice(TEXTS[LandCombatSystem.Kind.PORT])
+			_score.show_notice(text)
 		return
 	_place = place
 	_minimap.show_alert(place)
-	_score.show_notice("%s  ·  Espace : y aller" % TEXTS[event.data["kind"]])
+	_score.show_notice("%s  ·  Espace : y aller" % text)
 
 
 func _unhandled_input(event: InputEvent) -> void:

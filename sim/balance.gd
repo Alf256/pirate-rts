@@ -765,6 +765,7 @@ var whale_blow_interval: Dictionary[int, float] = {
 	WhaleBreed.HUMPBACK: 8.0, WhaleBreed.BLUE: 16.0, WhaleBreed.SPERM: 6.0,
 }  # Repère
 var ship_name_max_length: int = 20
+var port_name_max_length: int = 20
 
 # Expérience des navires : un point par export, naufrage ou abordage réussi.
 ## Points à atteindre pour les niveaux 2 et 3.
