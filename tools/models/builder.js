@@ -73,7 +73,12 @@ export function moveHolds(cloth, matrix) {
 /** Longueur du modèle couverte par une image, et taille des carreaux d'une face. */
 const TILE_LENGTH = 3.2;
 /** Longueur couverte par une image de pavés au port : `WingFloor.PAVERS` dans le jeu. */
-export const PAVERS = 1.6;
+export const PAVERS = 0.8;
+/** Rang de pierres entre les pavés et le pied d'un mur : largeur, puis longueur d'une pierre. */
+const HEM_WIDTH = 0.26;
+const HEM_STONE = 0.42;
+/** Le mur tout proche noircirait ces pierres : elles gardent au moins cette part de lumière. */
+const HEM_LIGHT = 0.82;
 const PANE = 1.1;
 /** Matières dont le dessin suit la longueur de la pièce. */
 const hasGrain = (tile) => /planks/i.test(tile);
@@ -174,9 +179,13 @@ export class Builder {
     // Membre animé auquel appartiennent les pièces suivantes (voir people.js), ou une
     // fonction qui le donne en chaque point (voir soldiers.js).
     this.limb = 0;
+    // Part de lumière que gardent les pièces suivantes, même dans un recoin.
+    this.light = 0;
     // Teinte [r, g, b] des pièces suivantes. Si `null`, le modèle n'a pas de couleurs de sommets.
     this.tint = null;
     this.top = Infinity;
+    // Hauteur du sol pavé : `hem` y borde les murs. Sans pavés, il ne dessine rien.
+    this.paving = null;
     this.marks = [];
     this.routes = 0;
   }
@@ -236,6 +245,7 @@ export class Builder {
     if (this.top < Infinity) plain = cutAbove(plain, this.top);
     if (!plain.attributes.position.count) return;
     plain.userData.limb = this.limb;
+    plain.userData.light = this.light;
     if (this.tint) dye(plain, this.tint);
     if (material === 'cloth') {
       const { x, y, z } = new THREE.Vector3(...(hold.mast ?? hold.yard ?? [0, 0, 0])).applyMatrix4(this.matrix);
@@ -280,7 +290,8 @@ export class Builder {
     const shift = [0, 1].map((axis) => Math.min(...flat.map((point) => point[axis]))
       - this.random.next() * size);
     const shifted = flat.map((point) => point.map((value, axis) => value - shift[axis]));
-    const step = size / (size < TILE_LENGTH ? 2 : 3);
+    // Assez de sommets pour l'ombre du pied des murs, sans découper davantage les petits pavés.
+    const step = size / (size < TILE_LENGTH ? Math.round(size / 0.8) : 3);
     const cells = [0, 1].map((axis) => Math.ceil(Math.max(...shifted.map((p) => p[axis])) / step));
     const mirrored = (value) => {
       const turn = (value / size) % 2;
@@ -308,6 +319,47 @@ export class Builder {
     this.box('paleStone', [width, height, depth], x, y - 0.01, z);
     const [w, top, d] = [width / 2, y + height / 2, depth / 2];
     this.sheet('paving', [[x - w, top, z + d], [x + w, top, z + d], [x + w, top, z - d], [x - w, top, z - d]], false, PAVERS);
+  }
+
+  /**
+   * Rang de pierres au pied d'un mur, là où il touche les pavés. `line` : points [x, z] du
+   * pied, les pavés à droite quand on le suit vu du ciel.
+   */
+  hem(line, y = 0) {
+    const height = new THREE.Vector3(0, y, 0).applyMatrix4(this.matrix).y;
+    if (this.paving === null || Math.abs(height - this.paving) > 0.12) return;
+    const { range } = random(41);
+    this.light = HEM_LIGHT;
+    const last = line.length - 2;
+    const isClosed = line[0].join() === line.at(-1).join();
+    for (let i = 0; i <= last; i++) {
+      const [[x0, z0], [x1, z1]] = [line[i], line[i + 1]];
+      // Un rang finit dans l'angle, le suivant part du mur.
+      const length = Math.hypot(x1 - x0, z1 - z0) + (i < last || isClosed ? HEM_WIDTH : 0);
+      const count = Math.max(1, Math.round(length / HEM_STONE));
+      const step = length / count;
+      this.at(x0, y + this.paving - height, z0, -Math.atan2(z1 - z0, x1 - x0), () => {
+        for (let k = 0; k < count; k++) {
+          const width = HEM_WIDTH + range(-0.02, 0.03);
+          this.box(k % 3 === 1 ? 'stone' : 'paleStone', [step - 0.03, 0.12, width], (k + 0.5) * step, range(-0.02, -0.008), width / 2);
+        }
+      });
+    }
+    this.light = 0;
+  }
+
+  /** `hem` tout autour d'un bâtiment centré, de cette largeur et de cette profondeur. */
+  hemAround(w, d, y = 0) {
+    const [a, c] = [w / 2, d / 2];
+    this.hem([[-a, c], [a, c], [a, -c], [-a, -c], [-a, c]], y);
+  }
+
+  /** `hem` autour d'une tour ronde. */
+  hemRound(radius, y = 0, sides = 14) {
+    this.hem(Array.from({ length: sides + 1 }, (_, i) => {
+      const angle = -((i % sides) / sides) * Math.PI * 2;
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    }), y);
   }
 
   /** Triangles dont les coordonnées de texture sont données dans l'image de cette matière. */

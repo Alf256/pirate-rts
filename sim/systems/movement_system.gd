@@ -50,14 +50,21 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 		if ship.route.is_empty():
 			ship.has_destination = false
 			return
+	ship.route[0] = Avoidance.free_waypoint(state, ship)
 	var to_target: Vector2 = ship.route[0] - ship.position
 	var stats: ShipStats = balance.ship_stats[ship.type]
+	var cruise: float = balance.ship_speed * balance.factor_of(ship, &"speed")
+	var way: Vector2 = Avoidance.steer(state, ship, to_target, cruise)
+	if ship.route.size() > 1 and not way.is_equal_approx(to_target.normalized()):
+		# Écarté de sa route, il ne revient pas en arrière chercher un cap déjà passé.
+		if state.navigation.is_clear(ship.position, ship.route[1]):
+			ship.route.pop_front()
 	var turn_rate: float = balance.ship_turn_rate * balance.factor_of(ship, &"turn_rate")
 	if ship.type == ShipType.FRIGATE and ship.is_ability_active():
 		turn_rate *= stats.ability_effect
-	ship.heading = rotate_toward(ship.heading, to_target.angle(), turn_rate * delta)
-	var alignment: float = ship.forward().dot(to_target.normalized())
-	var speed: float = balance.ship_speed * balance.factor_of(ship, &"speed") * maxf(alignment, MIN_TURNING_SPEED)
+	ship.heading = rotate_toward(ship.heading, way.angle(), turn_rate * delta)
+	var alignment: float = ship.forward().dot(way)
+	var speed: float = cruise * maxf(alignment, MIN_TURNING_SPEED)
 	if ship.type == ShipType.BRIG and ship.is_ability_active():
 		speed *= stats.ability_effect
 	speed *= 1.0 + balance.level_speed_of(ship)

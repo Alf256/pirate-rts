@@ -28,7 +28,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Amélioration | `WhalerUpgrade` | Bonus gratuit qu'un baleinier choisit à chaque niveau, en plus de ses modules : Grande cale (`HOLD`), À contre-vent (`WINDWARD`), Tuer Willy (`HARPOON`) |
 | Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
 | Colonie | `Port` | Un port et tout ce qui en dépend : stock, bâtiments, exploitations |
-| Nom d'une colonie | `port_name`, `PortNames`, `PortNameEditor` | Donné à la fondation, modifiable par le propriétaire dans le menu du port |
+| Nom d'une colonie | `port_name`, `PortNames`, `PortNameEditor`, `ColonyNaming` | Donné à la fondation ; une fenêtre propose alors de le changer, et le menu du port le permet ensuite |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection`, `SoldiersSelection` | Unités du joueur qui recevront le prochain ordre : navires et soldats ensemble |
 | Coque | `Hull` | Points de vie d'un navire |
@@ -168,6 +168,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
 | Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à bonne distance de ses canons |
+| Évitement | `Avoidance` | Petit changement de cap d'un navire pour ne pas en toucher un autre |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate, par un corsaire qui a une lettre de marque, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |

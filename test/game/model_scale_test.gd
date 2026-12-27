@@ -76,11 +76,12 @@ func test_from_the_farmer_to_the_island_each_is_larger_than_the_one_before() -> 
 	assert_float(sizes[6]).is_greater(sizes[5] * 5.0)
 
 
-## La simulation ne connaît que ces deux nombres, pas les modèles.
+## La simulation ne connaît que ces nombres, pas les modèles.
 func test_the_rules_know_the_size_of_the_ships() -> void:
 	var balance := Balance.new()
 	for scene: PackedScene in ShipModels.SCENES.values():
 		_assert_size(_length(scene, ModelScale.SHIP), balance.ship_length)
+	assert_dict(balance.class_sizes).is_equal(ModelScale.SHIP_CLASSES)
 	for scene: PackedScene in FactionModels.PORTS.values():
 		# Un navire qui vient droit sur un port s'arrête avant le bout du ponton.
 		var pier: float = _box(scene).end.x * ModelScale.PORT
