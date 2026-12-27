@@ -106,7 +106,6 @@ func _refresh_panel() -> void:
 	else:
 		_port_menu.hide()
 	port_opened.emit(_port_menu.port_id() if _port_menu.visible else 0)
-	_soldiers_panel.show_help(not _ship_panel.visible)
 	var is_wanted: bool = _ship_panel.visible or _soldiers_panel.visible
 	if is_wanted and not _panel.visible:
 		_panel.modulate.a = 0.0

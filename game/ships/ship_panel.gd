@@ -11,7 +11,7 @@ const WHALEBOAT_ICON: Texture2D = preload("res://assets/hud/whaleboat.svg")
 const CUT_ICON: Texture2D = preload("res://assets/hud/whale_oil.svg")
 const RAFT_ICON: Texture2D = preload("res://assets/hud/raft.svg")
 ## Écart compris.
-const CARD_WIDTH: float = 123.0
+const CARD_WIDTH: float = 104.0
 
 var _balance := Balance.new()
 var _view: PlayerView

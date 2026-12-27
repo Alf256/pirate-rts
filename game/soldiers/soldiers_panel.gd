@@ -11,7 +11,7 @@ var _soldiers_ids: Array[int] = []
 @onready var _portrait: TextureRect = %SoldiersPortrait
 @onready var _name: Label = %SoldiersName
 @onready var _state: Label = %SoldiersState
-@onready var _help: Label = %SoldiersHelp
+@onready var _level: Label = %SoldiersLevel
 @onready var _refill: ActionButton = %Refill
 @onready var _weapons: WeaponChoice = %Weapons
 
@@ -29,11 +29,6 @@ func show_view(view: PlayerView) -> void:
 func show_selected(soldiers_ids: Array[int]) -> void:
 	_soldiers_ids = soldiers_ids
 	_refresh()
-
-
-## À côté des navires, la place manque.
-func show_help(is_shown: bool) -> void:
-	_help.visible = is_shown
 
 
 func _chosen() -> Array[Soldiers]:
@@ -59,9 +54,9 @@ func _refresh() -> void:
 	if units.size() > 1:
 		_name.text += "  ·  %d unités" % units.size()
 	else:
-		_name.text += "  ·  %s  ·  %s" % [
-			SoldiersWeapon.NAMES[units[0].weapon], _describe_level(units[0])
-		]
+		_name.text += "  ·  %s" % SoldiersWeapon.NAMES[units[0].weapon]
+	_level.visible = units.size() == 1
+	_level.text = _describe_level(units[0])
 	var count: int = 0
 	var full: int = 0
 	var doing: String = "à l'arrêt"

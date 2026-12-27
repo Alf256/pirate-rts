@@ -3,4 +3,4 @@
 [ext_resource type="PackedScene" path="res://game/control_bar/action_button.tscn" id="1"]
 
 [node name="BarButton" instance=ExtResource("1")]
-custom_minimum_size = Vector2(74, 58)
+custom_minimum_size = Vector2(74, 64)

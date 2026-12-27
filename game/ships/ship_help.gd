@@ -1,6 +1,6 @@
 class_name ShipHelp
 extends Label
-## Rappelle ce que fait le clic droit avec les navires sélectionnés.
+## Un « ? » qui dit au survol ce que fait le clic droit avec les navires sélectionnés.
 
 var _view: PlayerView
 var _selected: Array[int] = []
@@ -48,7 +48,7 @@ func _refresh() -> void:
 		targets.append("emplacement libre : fonder un port")
 	if ships.any(func(id: int) -> bool: return _view.soldiers_aboard(id) != null):
 		targets.append("terre : débarquer")
-	text = "Clic droit  —  %s" % "  ·  ".join(targets)
+	tooltip_text = "Clic droit\n%s" % "\n".join(targets)
 
 
 func _sends_boats(ship_id: int) -> bool:

@@ -364,18 +364,18 @@ func test_a_right_click_hunts_the_whale_or_unloads_the_oil() -> void:
 	assert_str(orders[2].type).is_equal(MovementSystem.MOVE)
 
 
-func test_the_help_line_tells_what_a_whaler_can_do() -> void:
+func test_the_help_mark_tells_what_a_whaler_can_do() -> void:
 	var help: ShipHelp = auto_free(ShipHelp.new())
 	add_child(help)
 	help.set_selected([_ship.id])
 	help.show_view(_simulation.view_for(1))
-	assert_str(help.text).contains("baleine : la traquer").contains("votre port : charger")
+	assert_str(help.tooltip_text).contains("baleine : la traquer").contains("votre port : charger")
 	_ship.hold = [Goods.WHALE_OIL]
 	help.show_view(_simulation.view_for(1))
-	assert_str(help.text).contains("décharger l'huile")
+	assert_str(help.tooltip_text).contains("décharger l'huile")
 	_ship.hold = [Goods.WHALE_OIL, Goods.FOOD]
 	help.show_view(_simulation.view_for(1))
-	assert_str(help.text).contains("décharger l'huile et la nourriture")
+	assert_str(help.tooltip_text).contains("décharger l'huile et la nourriture")
 
 
 ## Baleinières déjà parties vers la baleine.

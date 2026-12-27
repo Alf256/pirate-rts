@@ -266,7 +266,7 @@ func test_a_ship_shows_the_soldiers_it_carries() -> void:
 	_unit.position = _ship.position
 	_show()
 	assert_str(aboard.text).contains("6 conquistadors à bord")
-	assert_str((_bar.get_node("%ShipHelp") as Label).text).contains("débarquer")
+	assert_str((_bar.get_node("%ShipHelp") as Label).tooltip_text).contains("débarquer")
 	var fleet: FleetDisplay = _scene.get_node("FleetDisplay")
 	var sign_label: Label3D = fleet.node_for(_ship.id).get_node("SoldiersLabel")
 	assert_bool(sign_label.visible).is_true()
@@ -361,7 +361,8 @@ func test_the_panel_offers_the_other_weapon_with_its_price_and_level() -> void:
 	_unit.level = 2
 	_show()
 	var name_label: Label = _bar.get_node("%SoldiersPanel/%SoldiersName")
-	assert_str(name_label.text).contains("Arquebuse").contains("Niveau 2, expérience 5/10")
+	assert_str(name_label.text).contains("Arquebuse")
+	assert_str((_bar.get_node("%SoldiersPanel/%SoldiersLevel") as Label).text).is_equal("Niveau 2, expérience 5/10")
 	var weapons: WeaponChoice = _bar.get_node("%SoldiersPanel/%Weapons")
 	assert_object(weapons.button_for(SoldiersWeapon.ARQUEBUS)).is_null()
 	var sword: ActionButton = weapons.button_for(SoldiersWeapon.SWORD)
