@@ -6,12 +6,12 @@ extends RefCounted
 var hull: float = 1.0
 var speed: float = 1.0
 var turn_rate: float = 1.0
-var wide_shot_reload: float = 1.0
-## Dégâts des deux tirs.
+## Canons à bord, la moitié sur chaque flanc.
+var guns: int = 15
+var gun_reload: float = 1.0
+## Dégâts de chaque boulet.
 var shot_damage: float = 1.0
-var long_shot_range: float = 1.0
-## Des boulets plus rapides laissent moins de temps pour esquiver.
-var long_shot_speed: float = 1.0
+var gun_reach: float = 1.0
 ## Vient toujours du type, comme la capacité.
 var boarding_time: float = 1.0
 ## Cargaisons en cale.

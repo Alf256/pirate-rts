@@ -54,6 +54,7 @@ func test_royal_shipwrights_make_only_the_ship_of_the_line_cheaper() -> void:
 
 
 func test_heavy_guns_serve_only_big_ships() -> void:
+	TestBalance.sure_shots(_balance)
 	_learn(&"heavy_guns")
 	for ship_class: int in [ShipClass.SHIP_OF_THE_LINE, ShipClass.SMALL]:
 		var damage: Array[float] = []
@@ -63,9 +64,6 @@ func test_heavy_guns_serve_only_big_ships() -> void:
 				PIRATE_ID, shooter.position + shooter.larboard() * 20.0, ShipClass.GALLEON
 			)
 			var before: float = target.hull
-			assert_str(_submit(
-				player_id, WideShotSystem.wide_shot_order([shooter.id], target.position)
-			)).is_empty()
 			_simulation.advance(0.5)
 			damage.append(before - target.hull)
 			_state.ships.erase(shooter.id)

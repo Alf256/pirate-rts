@@ -71,11 +71,7 @@ func test_nothing_can_target_a_raft() -> void:
 	_pirate.position = Vector2(20, 1440)
 	_state.add_soldiers(PIRATE_ID, Vector2(20, 1475))
 	var hull: float = _ship.hull
-	_simulation.submit(PIRATE_ID, WideShotSystem.wide_shot_order([_pirate.id], _ship.position))
-	_simulation.submit(PIRATE_ID, LongShotSystem.charge_order([_pirate.id]))
-	_simulation.advance(2.0)
-	_simulation.submit(PIRATE_ID, LongShotSystem.fire_order([_pirate.id], _ship.position))
-	_simulation.advance(20.0)
+	_simulation.advance(22.0)
 	assert_float(_ship.hull).is_equal(hull)
 	assert_bool(_ship.is_raft).is_true()
 
@@ -92,8 +88,6 @@ func test_a_raft_is_slow_and_can_do_nothing_but_sail() -> void:
 	_state.ports_of(FRENCH_ID)[0].stockpile = {Goods.FURS: 2}
 	var refused: Array[Order] = [
 		AttackSystem.attack_order([_ship.id], _pirate.id),
-		WideShotSystem.wide_shot_order([_ship.id], _pirate.position),
-		LongShotSystem.charge_order([_ship.id]),
 		AbilitySystem.use_order([_ship.id]),
 		LoadingSystem.load_order([_ship.id], _state.ports_of(FRENCH_ID)[0].id, Goods.FURS),
 	]
@@ -170,7 +164,7 @@ func test_a_raft_without_a_port_founds_one_or_waits_for_help() -> void:
 
 func test_a_boarded_flagship_gives_the_same_points_but_stays_french() -> void:
 	_balance.boarding_hull_ratio = 1.1
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	_ship.hold = [Goods.GOLD]
 	_simulation.submit(PIRATE_ID, BoardingSystem.board_order([_pirate.id], _ship.id))
 	_simulation.advance(_balance.boarding_time + 2.0)

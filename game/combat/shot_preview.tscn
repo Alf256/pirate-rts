@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/combat/shot_preview.gd" id="1"]
+
+[node name="ShotPreview" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Sign" type="Node3D" parent="."]
+visible = false
+
+[node name="Chance" type="Label3D" parent="Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, 0)
+pixel_size = 0.06
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12

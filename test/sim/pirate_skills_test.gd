@@ -148,8 +148,9 @@ func test_boarded_cargo_goes_to_the_post_while_there_is_room() -> void:
 # Piraterie
 
 func test_point_blank_only_helps_from_close() -> void:
+	TestBalance.sure_shots(_balance)
 	_learn(&"point_blank")
-	for distance: float in [12.0, 25.0]:
+	for distance: float in [12.0, 22.0]:
 		var damage: Array[float] = []
 		for player_id: int in BOTH:
 			var shooter: Ship = _state.add_ship(player_id, FIELDS[player_id])
@@ -157,9 +158,6 @@ func test_point_blank_only_helps_from_close() -> void:
 				FRENCH_ID, shooter.position + shooter.larboard() * distance
 			)
 			var before: float = target.hull
-			assert_str(_submit(
-				player_id, WideShotSystem.wide_shot_order([shooter.id], target.position)
-			)).is_empty()
 			_simulation.advance(Simulation.STEP)
 			damage.append(before - target.hull)
 			_state.ships.erase(shooter.id)

@@ -156,12 +156,14 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Vent de tempête | `StormWind`, `gale` | Ce qui plie voiles, palmiers et passants pendant une tempête ; un décor, qui ne ralentit rien |
 | Contour d'une tempête | `lobes`, `reach`, `outline` | Forme exacte de la zone, qui change avec le temps |
 | Voyage | `Voyage` | Séjour hors carte, entre la sortie et le retour |
-| Tir large | `WideShot` | Attaque immédiate d'un flanc, qui touche tous les ennemis proches de ce côté |
-| Tir long | `LongShot` | Attaque chargée puis visée par le joueur ; ses boulets volent et peuvent être esquivés |
-| Charge | `long_charge` | Temps passé à préparer un tir long ; il fixe sa portée |
+| Bordée | `Broadside` | Tir de tous les canons chargés d'un flanc, un boulet par canon |
+| Sorte de canon | `GunType`, `GunStats` | Courte ou longue portée : bonne distance, portée et dégâts |
+| Bonne distance | `good_min`, `good_max` | Distance où un canon a toute sa chance de toucher |
+| Chance de toucher | `hit_chance` | Chance d'un boulet, selon le niveau du navire, la distance et la sorte de canon |
+| Munition | `Ammo` | Ce que tirent les canons : le boulet plein pour l'instant |
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
 | Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
-| Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
+| Attaque | `Attack` | Ordre de poursuivre un navire et de rester à bonne distance de ses canons |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate, par un corsaire qui a une lettre de marque, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |

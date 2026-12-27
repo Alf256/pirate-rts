@@ -36,7 +36,6 @@ func test_no_two_types_share_their_strengths() -> void:
 	var galleon: ShipStats = stats[ShipType.GALLEON]
 	var brig: ShipStats = stats[ShipType.BRIG]
 	assert_float(frigate.turn_rate).is_greater(maxf(galleon.turn_rate, brig.turn_rate))
-	assert_float(frigate.long_shot_range).is_greater(maxf(galleon.long_shot_range, brig.long_shot_range))
 	assert_float(galleon.hull).is_greater(maxf(frigate.hull, brig.hull))
 	assert_float(galleon.speed).is_less(minf(frigate.speed, brig.speed))
 	assert_int(galleon.holds).is_equal(2)
@@ -51,19 +50,6 @@ func test_the_brig_outruns_the_frigate_which_outruns_the_galleon() -> void:
 	_simulation.advance(20.0)
 	assert_float(_ship(3).position.x).is_greater(_ship(1).position.x)
 	assert_float(_ship(1).position.x).is_greater(_ship(2).position.x)
-
-
-func test_the_frigate_shoots_farther() -> void:
-	for id: int in [1, 2]:
-		_submit(id, LongShotSystem.charge_order([id]))
-	_simulation.advance(_balance.long_shot_charge_time + 0.1)
-	for id: int in [1, 2]:
-		_submit(id, LongShotSystem.fire_order([id], _ship(id).position + Vector2(200, 0)))
-	var reach: Dictionary[int, float] = {}
-	for shot: LongShot in _state().shots.values():
-		reach[shot.ship_id] = shot.remaining
-	assert_float(reach[1]).is_equal_approx(_balance.long_shot_max_range_of(_ship(1)), 0.1)
-	assert_float(reach[1]).is_greater(reach[2])
 
 
 func test_the_galleon_sells_two_cargoes_in_one_voyage() -> void:
@@ -131,8 +117,9 @@ func test_the_galleon_shrugs_off_shots_even_from_a_port() -> void:
 	)
 	_ship(1).position = _ship(2).position + Vector2(0, -20)
 	hull = _ship(2).hull
-	_submit(FRENCH_ID, WideShotSystem.wide_shot_order([1], _ship(2).position))
-	assert_float(hull - _ship(2).hull).is_equal_approx(_balance.wide_shot_damage / 2.0, 0.01)
+	TestBalance.sure_shots(_balance)
+	_simulation.advance(Simulation.STEP)
+	assert_float(hull - _ship(2).hull).is_equal_approx(TestBalance.volley(_balance) / 2.0, 0.01)
 	_ship(2).position = _state().ports_of(PIRATE_ID)[0].position + Vector2(20, 0)
 	_ship(1).position = Vector2(500, 0)
 	hull = _ship(2).hull
