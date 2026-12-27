@@ -3,16 +3,15 @@ import { sawhorse } from './benches.js';
 import { Builder, PAVERS } from './builder.js';
 import { GROUND as FLOOR } from './courts.js';
 import { arcade, house, levelsOf, STYLES } from './houses.js';
-import { shipyardSails, shipyardSpars } from './late_upgrades.js';
 import { wayDecks, wayFrame, wayPiles } from './launchways.js';
 import { bellTower, crane, cupola, GROUND, QUAY, SCALE, wharfDeck } from './ports.js';
 import {
-  anchor, banner, barrel, cannonballs, cart, coil, crate, flagpole, lampPost, planksPile, pot,
+  anchor, banner, barrel, cannonballs, cart, coil, crate, flagpole, lampPost, lantern, planksPile, pot,
   rowboat, sacks, shrub, stall,
 } from './props.js';
-import { dormer } from './roofs.js';
+import { dormer, gableRoof } from './roofs.js';
 import { random } from './shared.js';
-import { slipway, SLIP } from './slipways.js';
+import { MOUTH, slipway, SLIP } from './slipways.js';
 import { mast, pennant, shed } from './upgrade_parts.js';
 import { footings, layered, scaffold, stakes, supplies, wallTop } from './worksite_parts.js';
 import { fishRack, netHeap, woodpile } from './yards.js';
@@ -173,6 +172,20 @@ const BODIES = {
       ...(faction === 'pirate' && { storeys: 1, tall: 1.9, roof: 'canvas' }),
     },
   }],
+  // La grande halle au-dessus de la cale, et l'atelier par où l'on entre.
+  ways: ({ faction }) => [
+    {
+      x: FACADE - 2.05, y: GROUND, z: 0, turn: TOWARDS_SEA,
+      plan: {
+        w: 4.5, d: 4.1, storeys: 2, tall: 1.45, hasDoor: false, isPlain: true,
+        ...(faction === 'pirate' && { storeys: 1, tall: 2.9 }),
+      },
+    },
+    {
+      x: FACADE - 1.7, y: GROUND, z: -2.72, turn: TOWARDS_SEA,
+      plan: { w: 1.65, d: 2.5, storeys: 1, tall: 1.5, isPlain: true, ...(faction === 'pirate' && { roof: 'canvas' }) },
+    },
+  ],
 };
 
 const raise = (b, style, bodies) => {
@@ -274,15 +287,57 @@ function hall(b, style) {
 /** Place de la coque sur son quai : la cale en suit le milieu. */
 const HULL = [-0.6, GROUND - FLOOR, -SLIP];
 const atHull = (b, draw) => b.at(...HULL, 0, draw);
+/** Façade de la halle, vers la mer. */
+const FACADE = HULL[0] + MOUTH - 0.25;
+
+/** Avant-corps de la halle : la grande porte d'où sort le navire, sous son pignon. */
+function portal(b, style) {
+  const [reach, width, height] = [0.5, 3.5, 3.05];
+  const [open, spring] = [1.38, 1.62];
+  const { faction } = style;
+  const frame = faction === 'pirate' ? 'darkPlanks' : style.frame;
+  b.at(FACADE, GROUND, 0, TOWARDS_SEA, () => {
+    // Le fond, sombre, et deux lanternes allumées sur les côtés.
+    b.box('shadow', [open * 2, height - 0.1, 0.02], 0, height / 2, reach - 0.24);
+    for (const side of [-1, 1]) {
+      const pier = width / 2 - open;
+      b.box(style.wall, [pier, height, reach], side * (open + pier / 2), height / 2, reach / 2);
+      b.box(frame, [0.16, spring, 0.12], side * (open + 0.02), spring / 2, reach);
+      b.box(frame, [pier + 0.1, 0.24, reach + 0.1], side * (open + pier / 2), 0.12, reach / 2);
+      lantern(b, side * (open + pier / 2 + 0.06), 1.5, reach + 0.04);
+    }
+    // Le mur au-dessus de l'arche, par tranches.
+    const count = 10;
+    const rise = height - 0.2 - spring;
+    const over = (x) => spring + rise * Math.sqrt(Math.max(1 - (x / open) ** 2, 0));
+    for (let i = 0; i < count; i++) {
+      const [from, to] = [i, i + 1].map((k) => -open + (k / count) * open * 2);
+      b.sheet(style.wall, [[from, over(from), reach], [to, over(to), reach], [to, height, reach], [from, height, reach]], style.isBoarded);
+      b.beam(frame, [from, over(from), reach], [to, over(to), reach], 0.15, 0.14);
+    }
+    b.box(frame, [width + 0.1, 0.12, 0.12], 0, height, reach);
+    // Son toit à deux pans entre dans celui de la halle.
+    const depth = reach + 2;
+    b.at(0, 0, reach - depth / 2, -TOWARDS_SEA, () => gableRoof(b, style, depth, width, height, { pitch: 0.42, over: 0.22 }));
+    banner(b, faction, 0, height + 0.95, reach + 0.08, 0.7, 0.95);
+  });
+}
+
+/** Halle de construction : ses murs, son toit, sa grande porte et l'entrée de l'atelier. */
+function covered(b, style) {
+  raise(b, style, BODIES.ways(style));
+  portal(b, style);
+}
 
 function ways(b, style) {
+  covered(b, style);
   atHull(b, () => {
-    slipway(b, style);
+    slipway(b);
     wayPiles(b);
     wayFrame(b);
     wayDecks(b, style);
     b.mark('stand_carpenter', 0.88, 0.07, SLIP - 1.25, -TOWARDS_SEA);
-    b.mark('stand_carpenter', -0.9, 1.43, SLIP + 1.35, TOWARDS_SEA);
+    b.mark('stand_carpenter', 1.3, 1.43, SLIP + 1.35, TOWARDS_SEA);
   });
 }
 
@@ -418,6 +473,40 @@ function timberSecond(b) {
   });
 }
 
+/** Machine à mâter devant la halle, et les mâts qui attendent. */
+function waysThird(b) {
+  const top = [1.5, GROUND + 5.4, 0];
+  for (const side of [-1, 1]) {
+    b.beam('planks', [0.5, GROUND, side * 1.95], [top[0], top[1], side * 0.1], 0.17);
+    b.box('iron', [0.3, 0.14, 0.3], 0.5, GROUND + 0.07, side * 1.95);
+    b.line(top, [FACADE, GROUND + 3.2, side * 1.7], 0.022);
+  }
+  for (const share of [0.5, 0.75]) {
+    const [x, y, half] = [0.5 + share, GROUND + 5.4 * share, 1.95 * (1 - share) + 0.12];
+    b.beam('planks', [x, y, -half], [x, y, half], 0.11);
+  }
+  b.line(top, [top[0], GROUND + 3.3, 0], 0.025);
+  b.cylinder('planks', [0.09, 0.12, 2.6, 8], top[0], GROUND + 3.2, 0, 0.1, 0, 1.2);
+  pennant(b, top[0], top[1], 0, 'yellowCloth', 0.9);
+  for (const [y, z] of [[0.13, 2.75], [0.13, 3], [0.33, 2.87]]) b.cylinder('planks', [0.1, 0.13, 3.6, 8], -2.6, GROUND + y, z, 0, 0, Math.PI / 2);
+}
+
+/** Forge contre la halle, et un lanterneau au milieu du grand toit. */
+function waysFifth(b, style) {
+  const isPirate = style.faction === 'pirate';
+  const [{ x, plan }] = BODIES.ways(style);
+  b.at(FACADE - 3, GROUND, 2.75, TOWARDS_SEA, () => {
+    house(b, style, { w: 1.6, d: 1.9, storeys: 1, tall: 1.4, hasDoor: false, isPlain: true, ...(isPirate && { roof: 'canvas' }) });
+    b.box('stone', [0.6, 3.6, 0.6], -0.35, 1.8, -0.5);
+    b.box('paleStone', [0.72, 0.14, 0.72], -0.35, 3.6, -0.5);
+    b.mark('smoke', -0.35, 3.75, -0.5);
+  });
+  const { from, height } = levelsOf(style, plan).at(-1);
+  const ridge = GROUND + from + height + plan.d * { pirate: 0.56, french: 0.46, spanish: 0.36, english: 0.58 }[style.faction];
+  if (isPirate) mast(b, x, ridge - 0.3, 0, 2.6, 'redCloth');
+  else b.at(x, ridge, 0, TOWARDS_SEA, () => cupola(b, style, 0));
+}
+
 /** Détails du niveau 2 au dernier. `isStyled` : chaque civilisation a le sien. */
 const LEVELS = {
   warehouse: [
@@ -426,9 +515,9 @@ const LEVELS = {
     { gate: gateFifth, isStyled: true },
   ],
   shipyard: [
-    { timber: timberSecond }, { ways: (b) => atHull(b, () => shipyardSpars(b)) },
+    { timber: timberSecond }, { ways: waysThird },
     { hall: (b, style) => cornerTower(b, style, -3.95, GROUND, 2.6, 1.95), isStyled: true },
-    { ways: (b) => atHull(b, () => shipyardSails(b)) },
+    { ways: waysFifth, isStyled: true },
   ],
 };
 
@@ -449,25 +538,26 @@ function siteLayers(style, name, draw) {
   };
   const rising = (stage) => (b) => {
     const cut = GROUND + CUTS[stage];
-    b.below(cut, () => draw(b, style, {}));
+    b.below(cut, () => (name === 'ways' ? covered : draw)(b, style, {}));
     for (const { x, y, z, turn, plan } of bodies) {
       const { from, height } = levelsOf(style, plan).at(-1);
       if (y + from + height < cut) continue;
       b.at(x, y, z, turn, () => wallTop(b, style.isBoarded ? 'darkPlanks' : style.wall, plan.w, plan.d, cut - y));
     }
   };
-  if (name === 'ways') {
-    return {
-      '1_4': (b) => atHull(b, () => wayPiles(b)),
-      '2_4': (b) => atHull(b, () => wayFrame(b)),
-      '3_4': (b) => atHull(b, () => wayDecks(b, style)),
-    };
-  }
   if (!bodies.length) return name === 'gate' ? { '2_2': rising(2), '3_3': rising(3), '4_4': rising(4) } : {};
   return {
     '1_1': each((b, { w, d }) => stakes(b, w, d)),
     '1_2': each((b, { w, d }) => footings(b, w, d)),
-    '1_4': (b) => supplies(b, -0.6, TOP, 1.8, 0.4),
+    '1_4': (b) => {
+      if (name === 'ways') atHull(b, () => wayPiles(b));
+      else supplies(b, -0.6, TOP, 1.8, 0.4);
+    },
+    // La rampe avance avec les murs de la halle : un navire peut déjà s'y construire.
+    ...(name === 'ways' && {
+      '2_4_frame': (b) => atHull(b, () => wayFrame(b)),
+      '3_4': (b) => atHull(b, () => wayDecks(b, style)),
+    }),
     '2_2': rising(2),
     '3_3': rising(3),
     '4_4': rising(4),

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c2ywbna1btx5u"
-path="res://.godot/imported/upgrade_shipyard_5.glb-ca7fff8188aa73032d2876218d772b71.scn"
+uid="uid://bfx7q5swc3mu6"
+path="res://.godot/imported/upgrade_shipyard_5_pirate.glb-a696bbf990c85b9f4eb950d1744044e5.scn"
 
 [deps]
 
-source_file="res://assets/models/upgrade_shipyard_5.glb"
-dest_files=["res://.godot/imported/upgrade_shipyard_5.glb-ca7fff8188aa73032d2876218d772b71.scn"]
+source_file="res://assets/models/upgrade_shipyard_5_pirate.glb"
+dest_files=["res://.godot/imported/upgrade_shipyard_5_pirate.glb-a696bbf990c85b9f4eb950d1744044e5.scn"]
 
 [params]
 
