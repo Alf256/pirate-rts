@@ -2,7 +2,7 @@ import { Builder } from './builder.js';
 import { house, STYLES } from './houses.js';
 import { GROUND, SCALE } from './ports.js';
 import {
-  barrel, cannon, cannonballs, crate, lampPost, lantern, rowboat, sacks,
+  barrel, cannon, cannonballs, crate, lampPost, rowboat, sacks,
 } from './props.js';
 import { dome } from './roofs.js';
 import { cone, mast, pennant } from './upgrade_parts.js';
@@ -28,19 +28,18 @@ function portSecond() {
   return b;
 }
 
-/** Phare de pierre au bout du quai. */
+/** Môle rond de pierre au bout du quai, avec son réverbère et ses marchandises. */
 function portThird() {
   const b = new Builder();
   b.at(3.5, 0, -5, 0, () => {
-    b.cylinder('stone', [1.5, 1.8, 4.4, 10], 0, -0.4, 0);
-    b.cylinder('paleStone', [1.55, 1.55, 0.18, 10], 0, 1.85, 0);
-    b.cylinder('paleStone', [0.68, 1.05, 5, 12], 0, 4.4, 0);
-    b.cylinder('terracotta', [0.81, 0.9, 1.1, 12], 0, 4.7, 0);
-    b.cylinder('stone', [1, 0.78, 0.25, 12], 0, 7, 0);
-    b.cylinder('glow', [0.42, 0.42, 0.8, 8], 0, 7.5, 0);
-    for (let i = 0; i < 6; i++) b.cylinder('iron', [0.04, 0.04, 0.85, 5], Math.cos(i * 1.047) * 0.62, 7.5, Math.sin(i * 1.047) * 0.62);
-    b.cylinder('terracotta', [0.06, 0.85, 0.7, 10], 0, 8.25, 0);
-    lantern(b, 0, 2.6, 1.05);
+    b.cylinder('stone', [1.5, 1.8, 4.4, 14], 0, -0.4, 0);
+    b.cylinder('paleStone', [1.62, 1.55, 0.18, 14], 0, 1.85, 0);
+    b.cylinder('paving', [1.46, 1.46, 0.04, 14], 0, 1.95, 0);
+    lampPost(b, 0, 1.96, 0, 0.4);
+    for (const turn of [-0.9, 0.2, 1.3]) b.cylinder('darkPlanks', [0.1, 0.12, 0.42, 7], Math.cos(turn) * 1.25, 2.14, Math.sin(turn) * 1.25);
+    crate(b, -0.5, 1.96, -0.75, 0.5, 0.3);
+    barrel(b, 0.15, 1.96, -0.85);
+    sacks(b, -0.45, 1.96, 0.8, 0.35);
   });
   b.box('greyPlanks', [2, 0.12, 0.8], 2.1, GROUND + 0.04, -4.8);
   return b;
@@ -71,7 +70,7 @@ function portFourth(b, style) {
   sacks(b, 0.1, Y, 1.9, 0.4);
 }
 
-/** Batterie en demi-lune au pied du phare du quai, et le grand mât du port. */
+/** Le môle devient une batterie en demi-lune, et le grand mât du port. */
 function portFifth(b) {
   b.at(3.5, 0, -5, 0, () => {
     b.cylinder('stone', [2.35, 2.6, 4, 18], 0, GROUND - 1.75, 0);
