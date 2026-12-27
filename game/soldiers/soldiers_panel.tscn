@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://game/soldiers/soldiers_panel.gd" id="1"]
-[ext_resource type="PackedScene" path="res://game/control_bar/action_button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/control_bar/bar_button.tscn" id="2"]
 [ext_resource type="Script" path="res://game/soldiers/weapon_choice.gd" id="3"]
 
 [node name="SoldiersPanel" type="HBoxContainer"]
