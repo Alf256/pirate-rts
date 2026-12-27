@@ -47,9 +47,10 @@ static func moor(whale_breed: int, is_larboard: bool) -> Carcass:
 	return carcass
 
 
-## Demi-largeur du corps, à la taille du jeu.
+## Demi-largeur du corps, à la taille du jeu. Il tourne : sa plus grande épaisseur compte.
 func girth() -> float:
-	return GIRTHS[breed] * _size()
+	var build: Vector3 = WhaleLook.BUILDS[breed]
+	return GIRTHS[breed] * maxf(build.y, build.z) * _size()
 
 
 ## Part qui reste à découper, de 1 à 0. À 0, ce qui reste coule.
@@ -111,7 +112,7 @@ func _pose() -> void:
 	var sunk: float = smoothstep(0.0, SINK_TIME, _since_done)
 	var roll: float = side * (LYING + cut * TURNS * TAU) + sin(_time * 0.9) * 0.06
 	_body.transform = Transform3D(
-		Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, roll) * Basis.from_scale(Vector3.ONE * _size()),
+		Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, roll) * Basis.from_scale(WhaleLook.BUILDS[breed] * _size()),
 		Vector3.UP * (FLOAT + sin(_time * 1.1) * 0.05 - DEPTH * sunk)
 	)
 	for child: Node in get_children():
