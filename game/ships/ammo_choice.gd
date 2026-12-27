@@ -25,7 +25,7 @@ func _ready() -> void:
 			order_given.emit(MagazineSystem.choose_order(_ships_with_guns(), ammo))
 		)
 		_buttons[ammo] = button
-	_powder = _add_button(GoodsIcon.ICONS[Goods.GUNPOWDER])
+	_powder = _add_button(GoodsIcon.TEXTURES[Goods.GUNPOWDER])
 	_powder.disabled = true
 	_refresh()
 
