@@ -103,6 +103,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Porteurs | `Porters` | Ceux qui mènent la charrette d'un bâtiment qui consomme des ressources, et apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue |
 | Charrette | `Cart`, `CartNode` | Attelage d'une mule et de son conducteur, qui transporte une ressource à la fois sur les routes |
 | Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle charge (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) |
+| Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
 | Maison | `Farmhouse`, `Building.HOUSE` | Celle d'une exploitation, bâtie avec elle ; son niveau est celui de l'exploitation (`Port.opened_levels`), de la cabane au manoir agricole. Ce n'est pas un bâtiment du port |
 | Bois gardé | `Sawmill.kept_wood` | Prix de la première scierie, qu'aucune autre dépense ne peut prendre |

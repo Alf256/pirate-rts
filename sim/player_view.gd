@@ -13,6 +13,8 @@ var port_sites: Dictionary[int, PortSite] = {}
 ## Ceux du joueur, et ceux des autres qui marchent là où il voit.
 var porters: Dictionary[int, Porters] = {}
 var farm_carts: Dictionary[int, FarmCart] = {}
+## Arbres que chaque scierie abat en ce moment, par sa place : ceux que le joueur voit.
+var fellings: Dictionary[Vector2, PackedInt32Array] = {}
 var site_carts: Dictionary[int, SiteCart] = {}
 var worksites: Dictionary[int, Worksite] = {}
 ## À terre ou à bord, là où le joueur voit.
@@ -88,6 +90,7 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			cart.has_road and FogOfWar.sees(state, p_player_id, cart.position)
 		):
 			view.farm_carts[cart.id] = FarmCart.from_dict(cart.to_dict(cart.owner_id == p_player_id))
+	view.fellings = Woodcutting.seen_by(state, p_player_id)
 	for cart: SiteCart in state.site_carts.values():
 		if cart.owner_id == p_player_id or (
 			cart.is_outside() and FogOfWar.sees(state, p_player_id, cart.position)
@@ -186,6 +189,7 @@ func to_dict() -> Dictionary:
 		"port_sites": port_sites_data,
 		"porters": porters_data,
 		"farm_carts": farm_carts_data,
+		"fellings": fellings.duplicate(),
 		"site_carts": site_carts_data,
 		"worksites": worksites_data,
 		"soldiers": soldiers_data,
@@ -229,6 +233,7 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for site_data: Dictionary in data["worksites"]:
 		var site: Worksite = Worksite.from_dict(site_data)
 		view.worksites[site.id] = site
+	view.fellings.assign(data["fellings"])
 	for cart_data: Dictionary in data["farm_carts"]:
 		var cart: FarmCart = FarmCart.from_dict(cart_data)
 		view.farm_carts[cart.id] = cart
