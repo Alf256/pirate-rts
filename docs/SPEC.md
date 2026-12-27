@@ -863,7 +863,8 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
   - **Cessez le feu** : il ne tire jamais, même attaqué ou envoyé sur une cible.
   - Seul son propriétaire connaît ce réglage. Il reste pendant un voyage. Les navires d'un joueur absent tirent à volonté, et retrouvent leur réglage à son retour.
 - **Bordée** : chaque flanc tire à son tour, dès qu'il est chargé et que l'attitude de tir le permet, sur la cible désignée par le joueur ou, à défaut, sur la plus proche de ce côté. Recharge : 5 secondes par flanc, puis selon le type de navire. Un navire en route tire aussi.
-- Un flanc couvre tout son côté (180°). La moitié des canons, arrondie au-dessus, tire de chaque côté.
+- **Angles morts** : un flanc ne tire que dans un arc de 110° autour de son travers, comme les canons des ports. Rien ne part devant la proue ni derrière la poupe : 70° devant, 70° derrière. Un navire arrivé à sa place de combat tourne sur lui-même jusqu'à présenter un flanc à sa cible ; à l'ancre, il ne tourne pas.
+- La moitié des canons, arrondie au-dessus, tire de chaque côté.
 - Un navire sans canon, sans boulet ou sans poudre ne tire pas et ne peut pas recevoir l'ordre d'attaquer.
 - **Chance de toucher** : chaque canon tire un boulet, et l'hôte tire au sort pour chacun. À bonne distance, 50 % au niveau 1, et 8 points de plus par niveau du navire. Hors de la bonne distance, trois fois moins.
 - **Dégâts d'un boulet** : 3 au plus près. Ils baissent avec la distance, selon le canon et la munition.
@@ -874,7 +875,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 | Courte portée | de 0 à 24 | 36 | 3 | 1,8 |
 | Longue portée | de 36 à 64 | 80 | 2,4 | 1,8 |
 
-- La chance se lit avant de tirer : au-dessus de l'ennemi que vise le pointeur, ou de celui qu'attaquent les navires sélectionnés. Verte à bonne distance, orange au-delà, « Hors de portée » sinon. Pour un groupe, c'est celle du navire le mieux placé. Quand un ennemi approche, un cercle autour du navire montre la bonne distance.
+- La chance se lit avant de tirer : au-dessus de l'ennemi que vise le pointeur, ou de celui qu'attaquent les navires sélectionnés. Verte à bonne distance, orange au-delà, « Hors de portée » sinon, « Angle mort » si aucun flanc ne la couvre. Pour un groupe, c'est celle du navire le mieux placé. Un navire armé et choisi montre ses deux arcs sur l'eau, jusqu'à la bonne distance.
 - Un navire qui attaque se tient bord à bord avec sa cible, d'un seul côté, à la bonne distance de sa sorte de canon la plus nombreuse : environ 19 unités avec des canons courts, 58 avec des longs. Avec des boulets chaînés, il s'approche à 12 et à 50.
 - Convois, corsaires, navires marchands et flotte au trésor suivent les mêmes règles.
 - **À l'écran** : les canons embarqués se voient à leur place, aux sabords puis sur le pont ; un sabord sans canon reste vide, sans mantelet. Chaque bord montre ceux qu'il tire, et ceux à longue portée ont un tube plus long. Un boulet part de la bouche de chaque canon qui tire, en trois salves rapprochées ; le canon recule et fume quelques secondes, et l'équipage sert ce bord. Touché : des éclats de bois volent de la coque. Manqué : une gerbe d'eau à côté. Un boulet chaîné vole en deux boulets reliés, qui tournent.

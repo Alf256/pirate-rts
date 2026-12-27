@@ -1,6 +1,6 @@
 class_name BroadsideSystem
 extends GameSystem
-## Bordées des navires. Chaque flanc recharge, puis tire selon l'attitude de tir du navire, sur
+## Bordées des navires. Chaque flanc recharge, puis tire dans son arc selon l'attitude de tir du navire, sur
 ## la cible que son joueur a désignée ou, à défaut, sur la plus proche de ce côté. Chaque canon a sa chance de
 ## toucher : l'hôte tire au sort. Sans navire à viser, il tire sur une baleine, moins facile à toucher. SinkingSystem retire ensuite les navires détruits.
 
@@ -115,7 +115,7 @@ static func _bears_on_whale(
 ) -> bool:
 	return (
 		ship.position.distance_to(whale.position) <= state.balance.gun_reach_of(ship)
-		and ship.is_larboard_of(whale.position) == to_larboard
+		and state.balance.flank_covers(ship, whale.position, to_larboard)
 		and FogOfWar.sees_whale_well(state, ship.owner_id, whale)
 	)
 
@@ -154,7 +154,7 @@ static func _bears_on(state: Match, ship: Ship, other: Ship, to_larboard: bool) 
 	return (
 		other.owner_id != ship.owner_id
 		and ship.position.distance_to(other.position) <= state.balance.gun_reach_of(ship)
-		and ship.is_larboard_of(other.position) == to_larboard
+		and state.balance.flank_covers(ship, other.position, to_larboard)
 		and can_be_hit(state, ship.owner_id, other)
 		and FogOfWar.sees_ship(state, ship.owner_id, other)
 	)

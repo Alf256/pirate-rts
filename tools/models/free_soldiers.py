@@ -33,7 +33,8 @@ def guardsman(d, coat, facing, waistcoat, breeches=(0.86, 0.83, 0.75), belt=(0.8
     d.long_coat(coat, facing, waistcoat, breeches)
     d.stockings()
     d.wear(SHOES)
-    d.baldric(belt)
+    if belt:
+        d.baldric(belt)
     d.stock()
     face(d, LINEN, is_bearded)
     if hat != 'morion':
@@ -79,15 +80,17 @@ def buccaneer(d):
     d.buccaneer()
 
 
-def shirtsleeves(d, shirt, waistcoat, breeches, stockings, scarf, sash, is_bearded=False):
+def shirtsleeves(d, shirt, waistcoat, breeches, stockings, scarf=None, sash=None, is_bearded=False):
     """En manches de chemise : gilet, culotte, ceinture d'étoffe et foulard noué sur la tête."""
     d.long_coat(LINEN, LINEN, waistcoat, breeches, cravat=shirt, without=('coat', 'cravat', 'tabs'))
     d.under_shirt(shirt)
     d.stockings(stockings)
     d.wear(SHOES)
-    d.sash(sash)
+    if sash:
+        d.sash(sash)
     face(d, LINEN, is_bearded)
-    d.headscarf(scarf)
+    if scarf:
+        d.headscarf(scarf)
 
 
 def freebooter(d, belts=1, **outfit):

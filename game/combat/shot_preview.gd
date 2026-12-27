@@ -1,16 +1,14 @@
 class_name ShotPreview
 extends Node3D
 ## Avant de tirer : la chance de toucher des navires sélectionnés, au-dessus de l'ennemi que
-## vise le pointeur ou qu'ils attaquent, celle de l'aborder, et la bonne distance de leurs canons
-## autour d'eux. Au-dessus d'une baleine aussi, sans abordage.
+## vise le pointeur ou qu'ils attaquent, celle de l'aborder, et les arcs de leurs flancs, jusqu'à la
+## bonne distance de leurs canons. Au-dessus d'une baleine aussi, sans abordage.
 
-const RANGE_COLOR: Color = Color(1.0, 0.95, 0.8, 0.3)
+const RANGE_COLOR: Color = Color(1.0, 0.95, 0.8, 0.7)
 const GOOD_COLOR: Color = Color(0.72, 1.0, 0.6)
 const BAD_COLOR: Color = Color(1.0, 0.75, 0.4)
 const FAR_COLOR: Color = Color(0.85, 0.82, 0.76)
 const RING_HEIGHT: float = 0.4
-## Un ennemi à ce nombre de portées fait apparaître la bonne distance.
-const NEAR_REACHES: float = 2.0
 
 var _fleet: FleetDisplay
 var _whales: WhaleDisplay
@@ -19,7 +17,7 @@ var _view: PlayerView
 var _balance := Balance.new()
 var _selected: Array[int] = []
 var _pointer: Vector2
-## Un cercle par navire.
+## Les arcs de chaque navire.
 var _ranges: Dictionary[int, MeshInstance3D] = {}
 
 @onready var _sign: Node3D = $Sign
@@ -91,6 +89,7 @@ func _show_chance(ships: Array[Ship]) -> void:
 		_sign.position = _whales.node_for(whale.id).position
 	var best: Ship = ships[0]
 	var chance: float = 0.0
+	var is_blind: bool = false
 	for ship: Ship in ships:
 		if whale != null and ship.ship_class == ShipClass.WHALER:
 			continue
@@ -99,12 +98,16 @@ func _show_chance(ships: Array[Ship]) -> void:
 			_balance.broadside_chance(ship, distance) if target != null
 			else _balance.whale_shot_chance(ship, distance)
 		)
+		if own > 0.0 and not _balance.is_abeam(ship, place):
+			is_blind = true
+			continue
 		if own > chance:
 			best = ship
 			chance = own
 	if chance <= 0.0:
 		_label.text = (
-			("Hors de portée" if ships.any(_is_armed) else "") + _boarding_line(ships, target)
+			("Angle mort" if is_blind else "Hors de portée" if ships.any(_is_armed) else "")
+			+ _boarding_line(ships, target)
 		).strip_edges()
 		_label.modulate = FAR_COLOR
 		return
@@ -169,8 +172,7 @@ func _whale_aimed_at(selected: Array[Ship]) -> Whale:
 func _show_ranges(ships: Array[Ship]) -> void:
 	var shown: Dictionary[int, Ship] = {}
 	for ship: Ship in ships:
-		if _is_enemy_near(ship):
-			shown[ship.id] = ship
+		shown[ship.id] = ship
 	for ship_id: int in _ranges.keys():
 		if not shown.has(ship_id):
 			_ranges[ship_id].queue_free()
@@ -190,19 +192,6 @@ func _create_range(ship: Ship) -> MeshInstance3D:
 		radius = maxf(
 			radius, _balance.stats_of_gun(gun).good_max * _balance.factor_of(ship, &"gun_reach")
 		)
-	var ring := RangeRing.new()
-	ring.show_range(radius, RANGE_COLOR, 0.25)
-	return ring
-
-
-func _is_enemy_near(ship: Ship) -> bool:
-	if ship.attack_target_id < 0:
-		return true
-	var reach: float = _balance.gun_reach_of(ship) * NEAR_REACHES
-	return _view.ships.values().any(func(other: Ship) -> bool:
-		return other.owner_id != _view.player_id and _distance(ship, other) <= reach
-	)
-
-
-func _distance(ship: Ship, other: Ship) -> float:
-	return ship.position.distance_to(other.position)
+	var arcs := FlankArcs.new()
+	arcs.show_arcs(radius, _balance.broadside_arc, RANGE_COLOR)
+	return arcs

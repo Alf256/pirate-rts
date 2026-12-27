@@ -115,9 +115,21 @@ func test_the_chance_shows_above_a_whale() -> void:
 	assert_bool((_preview.get_node("Sign") as Node3D).visible).is_false()
 
 
-func test_a_ship_without_guns_shows_no_circle() -> void:
+func test_an_enemy_ahead_is_in_the_blind_spot() -> void:
+	_place_enemy(Vector2(0, 15))
+	_simulation._state.ships[1].heading = _simulation._state.ships[1].position.angle_to_point(
+		_simulation._state.ships[2].position
+	)
+	_simulation._state.ships[1].fire_stance = FireStance.HOLD
 	await _wait(0.0)
-	assert_object(_preview._ranges[1]).is_instanceof(RangeRing)
+	_point_at(_simulation._state.ships[2].position)
+	await await_idle_frame()
+	assert_str(_chance()).starts_with("Angle mort")
+
+
+func test_a_ship_without_guns_shows_no_arcs() -> void:
+	await _wait(0.0)
+	assert_object(_preview._ranges[1]).is_instanceof(FlankArcs)
 	_simulation._state.ships[1].guns.clear()
 	await _wait(0.1)
 	assert_dict(_preview._ranges).is_empty()
