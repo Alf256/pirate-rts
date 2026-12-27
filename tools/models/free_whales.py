@@ -175,7 +175,7 @@ def humpback(folder, target):
         out, up = np.abs(points[:, 1]) - 0.95, points[:, 2] + 0.55
         along = out * 0.42 - up * 0.91
         is_fin = (along > 0) & (points[:, 0] > -2.2) & (points[:, 0] < 3)
-        angle = math.radians(97) * step(-0.1, 1.7, along[is_fin])
+        angle = math.radians(84) * step(-0.3, 1.0, along[is_fin])
         out, up = out[is_fin], up[is_fin]
         longer = 1 + 0.35 * step(0.2, 1.5, along[is_fin])
         points[is_fin, 1] = side[is_fin] * (0.95 + longer * (out * np.cos(angle) - up * np.sin(angle)))
