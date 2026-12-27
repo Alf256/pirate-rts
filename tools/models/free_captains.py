@@ -6,45 +6,60 @@ import sys
 from functools import partial
 from pathlib import Path
 
-from free_people import GOLD, build
-from free_soldiers import BLACK_LEATHER, GILT, LINEN, PIRATE_HAT, RED, ROYAL, SPANISH_HAT, officer
+from free_people import GOLD, SHOES, build
+from free_soldiers import GILT, LINEN, PIRATE_HAT, RED, ROYAL, SPANISH_HAT, face
 
 SIDE = 512
 WINE = (0.42, 0.08, 0.08)
 IVORY = (0.90, 0.88, 0.82)
-NIGHT = (0.10, 0.10, 0.12)
+NIGHT = (0.11, 0.11, 0.14)
+LEATHER = (0.30, 0.18, 0.10)
+BRASS = (0.72, 0.54, 0.22)
 
 
-def captain(d, coat, **options):
-    officer(d, coat, has_epaulettes=False, **options)
+def captain(d, coat, facing, waistcoat, breeches=IVORY, stockings=IVORY, hat=None, belt=LEATHER, is_bearded=False):
+    """Justaucorps galonné d'or, baudrier de cuir et tricorne."""
+    d.long_coat(coat, facing, waistcoat, breeches)
+    d.stockings(stockings)
+    d.wear(SHOES)
+    d.baldric(belt, wide=0.018)
+    d.stock()
+    face(d, LINEN, is_bearded)
+    d.tricorne(0.235, **(hat or GILT))
 
 
-def admiral(d, coat, plume, cape, is_ragged=False, **options):
-    """Épaulettes, grande cape doublée et plume au chapeau."""
-    officer(d, coat, **options)
+def admiral(d, plume, cape, is_ragged=False, **options):
+    """Une grande cape doublée et une plume au chapeau."""
+    captain(d, belt=BRASS, **options)
     d.plume(plume)
     d.cape(*cape, is_ragged=is_ragged)
 
 
 CAPTAINS = {
     'french': (
-        partial(captain, coat=ROYAL, hat=GILT),
-        partial(admiral, coat=ROYAL, scarf=IVORY, hat=GILT, plume=IVORY, cape=((0.10, 0.16, 0.44), GOLD)),
+        partial(captain, coat=ROYAL, facing=IVORY, waistcoat=IVORY),
+        partial(admiral, coat=ROYAL, facing=BRASS, waistcoat=RED, plume=IVORY, cape=((0.10, 0.16, 0.44), GOLD)),
     ),
     'spanish': (
-        partial(captain, coat=WINE, is_bearded=True, boots=(0.20, 0.13, 0.10), hat=SPANISH_HAT, white=(0.84, 0.74, 0.52)),
-        partial(admiral, coat=NIGHT, is_bearded=True, hat=SPANISH_HAT, plume=RED, cape=(RED, GOLD), white=(0.84, 0.74, 0.52)),
+        partial(captain, coat=WINE, facing=(0.74, 0.50, 0.16), waistcoat=(0.84, 0.74, 0.52), breeches=NIGHT, is_bearded=True, hat=SPANISH_HAT),
+        partial(
+            admiral, coat=NIGHT, facing=BRASS, waistcoat=RED, breeches=NIGHT, stockings=RED, is_bearded=True,
+            hat=SPANISH_HAT, plume=RED, cape=(RED, GOLD),
+        ),
     ),
     'pirate': (
-        partial(captain, coat=(0.30, 0.17, 0.11), is_bearded=True, boots=(0.13, 0.11, 0.10), hat=PIRATE_HAT, white=(0.78, 0.70, 0.55)),
         partial(
-            admiral, coat=NIGHT, is_bearded=True, boots=(0.13, 0.11, 0.10), hat=PIRATE_HAT, plume=RED,
-            cape=((0.52, 0.08, 0.08), NIGHT), is_ragged=True, white=(0.55, 0.10, 0.09),
+            captain, coat=(0.30, 0.17, 0.11), facing=(0.45, 0.30, 0.16), waistcoat=(0.24, 0.30, 0.22),
+            breeches=(0.36, 0.33, 0.24), stockings=(0.62, 0.56, 0.44), is_bearded=True, hat=PIRATE_HAT,
+        ),
+        partial(
+            admiral, coat=NIGHT, facing=WINE, waistcoat=(0.55, 0.10, 0.09), breeches=NIGHT, stockings=(0.62, 0.56, 0.44),
+            is_bearded=True, hat=PIRATE_HAT, plume=RED, cape=((0.52, 0.08, 0.08), NIGHT), is_ragged=True,
         ),
     ),
     'english': (
-        partial(captain, coat=RED, hat=GILT),
-        partial(admiral, coat=RED, scarf=LINEN, boots=BLACK_LEATHER, hat=GILT, plume=IVORY, cape=((0.10, 0.13, 0.30), IVORY)),
+        partial(captain, coat=RED, facing=(0.10, 0.13, 0.30), waistcoat=IVORY),
+        partial(admiral, coat=RED, facing=BRASS, waistcoat=IVORY, plume=IVORY, cape=((0.10, 0.13, 0.30), IVORY)),
     ),
 }
 
