@@ -22,8 +22,8 @@ from free_models import (
 )
 
 MODELS = {
-    'humpback': 'da07e3ff73914ff28d2b8cf9da794036',
-    'blue': 'd24d19021c724c3a9134eebcb76b0e0f',
+    'humpback': '5a6a09f1c27e4d0f890f2a30c10d7a81',
+    'blue': '99b1a34bcde94d94a432d257c405dab9',
     'sperm': '68ae06c65d65410f87b0c50347c7898d',
 }
 SIZE = 1024
@@ -31,15 +31,29 @@ LENGTH = 12.9
 NOSE = 5.5
 # Part de l'image laissée au modèle : le reste, à droite, peint les harpons.
 BODY_SHARE = 0.96
+BACKWARD = Matrix.Rotation(math.pi, 4, 'Z')
+# Cambrure à retirer à la baleine à bosse, de la queue au museau.
+ARCH = (
+    (-7.4, -7, -6, -5, -4, -3, -2, -1, 0, 5.5),
+    (-1.1, -0.85, -0.2, 0.42, 0.85, 0.95, 0.88, 0.78, 0.7, 0.7),
+)
 
 
-def whale(name, folder, faces):
-    """Le modèle entier, le museau à `NOSE`, le milieu du corps à la hauteur zéro."""
+def whale(name, folder, faces, turn=FORWARD, without=(), action=None):
+    """Le modèle entier, le museau à `NOSE`, le milieu du corps à la hauteur zéro.
+
+    `without` : matières laissées de côté, comme l'intérieur d'une bouche fermée.
+    """
     start(folder / f'{MODELS[name]}.glb')
-    part = joined(frozen(lambda o: len(o.data.polygons) > 90))
+
+    def is_kept(o):
+        names = [slot.material.name for slot in o.material_slots if slot.material]
+        return len(o.data.polygons) > 90 and names and not any(word in names[0] for word in without)
+
+    part = joined(frozen(is_kept, action))
     paint_images(2)
     thin(part, faces)
-    part.data.transform(FORWARD)
+    part.data.transform(turn)
     low, high = bounds(part)
     size = LENGTH / (high[0] - low[0])
     part.data.transform(Matrix.Scale(size, 4) @ Matrix.Translation(-Vector((high[0], (low[1] + high[1]) / 2, 0))))
@@ -149,26 +163,31 @@ def finished(part, name, color, layers, marks, relics, target, lowest=0.5):
 
 
 def humpback(folder, target):
-    part = whale('humpback', folder, 4200)
+    # Ses bernacles sont peintes : en relief, elles pèseraient plus que son corps.
+    part = whale('humpback', folder, 8000, BACKWARD, ('hujitubo',))
 
     def change(points):
-        # De très longues nageoires, un tiers du corps, et une bosse plus marquée.
-        out = np.abs(points[:, 1]) - 1.15
-        is_fin = (out > 0) & (points[:, 0] > -2)
-        points[is_fin, 1] += np.sign(points[is_fin, 1]) * out[is_fin] * 0.45
-        points[is_fin, 0] -= out[is_fin] * 0.35
-        # Relevées, leurs bouts blancs sortent de l'eau.
-        points[is_fin, 2] += out[is_fin] * 0.38
-        hump = np.exp(-(((points[:, 0] + 1.9) / 0.75) ** 2)) * step(0.6, 0.0, np.abs(points[:, 1]))
-        points[:, 2] += hump * step(-0.2, 0.8, points[:, 2]) * 0.35
+        # Le modèle est cambré : son dos se redresse, et sa queue affleure.
+        points[:, 2] -= np.interp(points[:, 0], *ARCH) - 0.7
+        # Ses nageoires pendent : elles se relèvent, plus longues, un tiers du corps. Leurs
+        # bouts blancs sortent de l'eau.
+        side = np.sign(points[:, 1])
+        out, up = np.abs(points[:, 1]) - 0.95, points[:, 2] + 0.55
+        along = out * 0.42 - up * 0.91
+        is_fin = (along > 0) & (points[:, 0] > -2.2) & (points[:, 0] < 3)
+        angle = math.radians(84) * step(-0.3, 1.0, along[is_fin])
+        out, up = out[is_fin], up[is_fin]
+        longer = 1 + 0.35 * step(0.2, 1.5, along[is_fin])
+        points[is_fin, 1] = side[is_fin] * (0.95 + longer * (out * np.cos(angle) - up * np.sin(angle)))
+        points[is_fin, 2] = -0.55 + longer * (out * np.sin(angle) + up * np.cos(angle))
         return points
 
-    centered(part)
     reshaped(part, change)
+    centered(part)
     layers = layers_of(part, SIZE)
     color, place, up = layers['color'], layers['place'], layers['normal'][..., 2]
     dark = step(0.45, 0.25, color.mean(2))
-    color = mixed(color, (0, 0, 0), dark) + (color * (1.0, 1.08, 1.16) + (0.055, 0.075, 0.09)) * dark[..., None]
+    color = mixed(color, (0, 0, 0), dark) + (color * (1.0, 1.10, 1.22) + (0.075, 0.11, 0.15)) * dark[..., None]
     grain = noise(dark.shape, 5, 3)
     fin = step(1.2, 1.5, np.abs(place[..., 1])) * step(-2.2, -1.6, place[..., 0])
     color = mixed(color, (0.88, 0.91, 0.92), fin * (0.72 + 0.28 * step(0.3, 0.55, grain)))
@@ -182,18 +201,17 @@ def humpback(folder, target):
 
 
 def blue(folder, target):
-    part = whale('blue', folder, 4200)
+    part = whale(
+        'blue', folder, 8000, BACKWARD, ('mouth', 'baleen', 'tongue', 'cornea'), 'idle_drift'
+    )
 
     def change(points):
-        # La plus fine, avec de petites nageoires et un aileron minuscule, loin derrière.
+        # La plus fine, avec de petites nageoires et la queue à fleur d'eau.
         out = np.abs(points[:, 1]) - 1.05
         is_fin = (out > 0) & (points[:, 0] > -3)
-        points[is_fin, 1] = np.sign(points[is_fin, 1]) * (1.05 + out[is_fin] * 0.42)
-        low = is_fin & (points[:, 2] < -0.4)
-        points[low, 2] = -0.4 + (points[low, 2] + 0.4) * 0.5
-        trunk = points[:, 0] > -5.2
-        points[:, 1] *= np.where(trunk, 0.80, 0.80 + 0.3 * step(-5.2, -6.0, points[:, 0]))
-        points[:, 2] *= 0.86
+        points[is_fin, 1] = np.sign(points[is_fin, 1]) * (1.05 + out[is_fin] * 0.7)
+        points[:, 1] *= np.where(points[:, 0] > -5.2, 0.88, 0.88 + 0.12 * step(-5.2, -6.0, points[:, 0]))
+        points[:, 2] = points[:, 2] * 0.88 + 0.35 * step(-3.0, -7.0, points[:, 0])
         return points
 
     centered(part)
@@ -201,13 +219,13 @@ def blue(folder, target):
     layers = layers_of(part, SIZE)
     color, place, up = layers['color'], layers['place'], layers['normal'][..., 2]
     grey = color.mean(2)
-    # Gris-bleu tacheté de clair, le ventre à peine plus pâle.
-    mottled = 0.6 * noise(grey.shape, 9, 7) + 0.4 * noise(grey.shape, 3, 8)
-    skin = np.ones_like(color) * (0.29, 0.40, 0.50) * (0.88 + 0.22 * grey[..., None])
-    skin = mixed(skin, (0.52, 0.63, 0.70), step(0.50, 0.62, mottled) * 0.55)
-    skin = mixed(skin, (0.17, 0.29, 0.41), step(0.42, 0.32, mottled) * 0.5)
-    pale = step(0.45, 0.7, grey) * step(0.25, -0.3, up)
-    color = mixed(skin, (0, 0, 0), pale) + (color * (0.80, 0.88, 0.93)) * pale[..., None]
+    # Sa propre peau tachetée, en plus bleu. La tête du modèle est unie : elle reçoit
+    # quelques taches elle aussi.
+    mottled = 0.6 * noise(grey.shape, 7, 7) + 0.4 * noise(grey.shape, 2.5, 8)
+    head = step(2.0, 3.4, place[..., 0]) * step(-0.3, 0.3, up)
+    color = np.clip((color - 0.42) * 1.25 + 0.42, 0, 1) * (0.84, 1.0, 1.12)
+    color = mixed(color, (0.62, 0.74, 0.82), step(0.52, 0.64, mottled) * head * 0.45)
+    color = mixed(color, (0.20, 0.32, 0.43), step(0.42, 0.32, mottled) * head * 0.4)
     marks = scars(place, layers['normal'], 23, 16)
     finished(part, 'blue', color, layers, marks, ((0.9, 0.3, 0.5, 2.6), (-0.5, -0.3, 0.7, -2.5)), target)
 
