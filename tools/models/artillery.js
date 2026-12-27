@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
+import { cannon } from './props.js';
 import { random } from './shared.js';
 import { surface, tube } from './tubes.js';
 
@@ -106,4 +107,31 @@ function powderBarrel() {
   return b.build();
 }
 
-export const artillery = { field_cannon: fieldCannon, powder_barrel: powderBarrel };
+/** Canon d'un sabord, vers +X : seul le tube dépasse, plus gros que nature pour se voir de loin. */
+function portBarrel() {
+  const b = new Builder();
+  b.cylinder('gold', [0.17, 0.23, 1.4, 10], 0.6, 0, 0, 0, 0, -Math.PI / 2);
+  b.cylinder('gold', [0.23, 0.23, 0.16, 10], 1.24, 0, 0, 0, 0, -Math.PI / 2);
+  b.cylinder('shadow', [0.11, 0.11, 0.02, 8], 1.325, 0, 0, 0, 0, -Math.PI / 2);
+  b.mark('muzzle', 1.34, 0, 0);
+  return b.build();
+}
+
+/** Mantelet relevé d'un sabord armé. Il ne recule pas avec le canon. */
+function portLid() {
+  const b = new Builder();
+  b.at(0, 0.03, 0, Math.PI / 2, () => b.box('wine', [0.62, 0.5, 0.1], 0, 0.6, 0.24, -1.05));
+  return b.build();
+}
+
+/** Canon sur affût d'un pont, vers +X. */
+function deckCannon() {
+  const b = new Builder();
+  cannon(b, 0, 0, 0);
+  b.mark('muzzle', 0.46, 0.3, 0);
+  return b.build();
+}
+
+export const artillery = {
+  field_cannon: fieldCannon, powder_barrel: powderBarrel, ship_barrel: portBarrel, ship_lid: portLid, ship_cannon: deckCannon,
+};

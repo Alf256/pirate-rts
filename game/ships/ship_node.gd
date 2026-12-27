@@ -48,6 +48,7 @@ var _signs: Array[SignScale] = []
 var _goods := GoodsIcon.new(16.0, 4.0)
 var _model: Node3D
 var _fittings: ShipFittings
+var _guns: ShipGuns
 var _crew: ShipCrew
 var _captain: ShipCaptain
 ## Ceux d'une barque de pêche, qui n'a ni pont ni capitaine.
@@ -120,6 +121,7 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	ShipModels.light_fires(_model)
 	_fit_parts(size)
 	if look == ShipModels.Look.FISHING_BOAT:
+		_guns = null
 		_crew = null
 		_captain = null
 		_fittings = ShipFittings.new()
@@ -130,6 +132,8 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	_explorer.position = ShipModels.places(_model, "explorer")[0] * size
 	_fittings = ShipFittings.create(_model, faction)
 	_model.add_child(_fittings)
+	_guns = ShipGuns.create(_model)
+	_model.add_child(_guns)
 	_crew = ShipCrew.board(_model, faction, ShipModels.CREW[look])
 	_captain = ShipCaptain.board(_model, faction)
 
@@ -142,6 +146,21 @@ func show_net(is_out: bool) -> void:
 
 func show_modules(modules: Array[int]) -> void:
 	_fittings.show_modules(modules)
+
+
+## Canons de chaque flanc, par sorte. Aucun sur un radeau.
+func show_guns(broadside: Dictionary[int, int]) -> void:
+	if _guns != null:
+		_guns.show_guns(broadside)
+
+
+## Bouches, dans la scène, des `count` canons qui tirent de ce côté.
+func muzzles(direction: Vector2, count: int) -> PackedVector3Array:
+	return PackedVector3Array() if _guns == null else _guns.muzzles(_is_larboard(direction), count)
+
+
+func _is_larboard(direction: Vector2) -> bool:
+	return Vector2.from_angle(_samples[-1].heading).cross(direction) < 0.0
 
 
 ## La baleine qu'il dépèce, le long de son bord. À la fin, ce qui reste coule.
@@ -164,13 +183,14 @@ func carcass() -> Carcass:
 	return _carcass
 
 
-## Une bordée part de ce côté : l'équipage court aux canons, le capitaine montre l'ennemi.
-func show_broadside(direction: Vector2) -> void:
+## `count` canons tirent de ce côté : l'équipage court les servir, le capitaine montre l'ennemi.
+func show_broadside(direction: Vector2, count: int) -> void:
 	if _crew == null:
 		return
 	_fight_left = CREW_FIGHT
 	var facing: float = _samples[-1].heading
-	_crew.show_duty(ShipCrew.Duty.FIGHT, Vector2.from_angle(facing).cross(direction) < 0.0)
+	_guns.fire(_is_larboard(direction), count)
+	_crew.show_duty(ShipCrew.Duty.FIGHT, _is_larboard(direction))
 	_captain.show_duty(ShipCrew.Duty.FIGHT)
 	_captain.point(MapSpace.to_yaw(direction.angle() - facing))
 
@@ -198,6 +218,7 @@ func set_raft_look() -> void:
 	add_child(_model)
 	_fittings = ShipFittings.new()
 	_model.add_child(_fittings)
+	_guns = null
 	_explorer.position = RAFT_FLAG * ModelScale.SHIP
 
 

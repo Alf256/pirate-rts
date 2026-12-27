@@ -167,6 +167,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Sorte de canon | `GunType`, `GunStats` | Pierrier (`SWIVEL_GUN`), sacre (`SAKER`), pedrero (`PEDRERO`), culebrina (`CULEBRINA`), canon de 24 livres (`HEAVY_CANNON`) ou grande couleuvrine (`GREAT_CULVERIN`) : chacune à courte (`SHORT`) ou longue (`LONG`) portée |
 | Lot | `gun_batch`, `ammo_batch`, `forge_queue` | Canons ou boulets qu'un chantier naval fabrique ensemble (`GunsmithSystem`), puis garde au port, dans sa réserve (`armory`) |
 | Embarquer, débarquer un canon | `mount`, `unmount` | Passer un canon du port au navire, ou l'inverse (`GunRack` : les boutons) |
+| Canons équipés | `ShipGuns` | Canons montrés sur le navire, posés sur les repères `deckgun` (pont) et `gunport` (sabord) de son modèle |
+| Bouche | `muzzle` | Bout du canon, d'où partent le boulet et la fumée |
 | Équipage troublé | `shaken` | Touché par des pierriers, il tire et aborde moins bien quelques secondes |
 | Bonne distance | `good_min`, `good_max` | Distance où un canon a toute sa chance de toucher |
 | Chance de toucher | `hit_chance` | Chance d'un boulet, selon le niveau du navire, la distance et la sorte de canon |

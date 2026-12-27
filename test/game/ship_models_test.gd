@@ -57,7 +57,10 @@ func test_each_ship_has_its_own_silhouette() -> void:
 		_size(ShipModels.Look.FRIGATE), _size(ShipModels.Look.GALLEON), _size(ShipModels.Look.BRIG),
 	]
 	assert_float(flagships[1].y).is_greater(maxf(flagships[0].y, flagships[2].y) * 1.05)
-	assert_float(flagships[1].z).is_greater(maxf(flagships[0].z, flagships[2].z) * 1.3)
+	# Leur largeur se voit avec les canons sortis.
+	assert_float(_armed_width(ShipType.GALLEON)).is_greater(
+		maxf(_armed_width(ShipType.FRIGATE), _armed_width(ShipType.BRIG)) * 1.3
+	)
 	assert_float(flagships[2].y).is_greater(flagships[0].y * 1.05)
 	var line: Vector3 = _size(ShipModels.Look.SHIP_OF_THE_LINE, ShipClass.SHIP_OF_THE_LINE)
 	for look: ShipModels.Look in ShipModels.BIG_SHIPS.values():
@@ -134,3 +137,21 @@ func _size(look: ShipModels.Look, ship_class: int = ShipClass.NONE) -> Vector3:
 	for part: MeshInstance3D in _parts(model):
 		box = box.merge(part.mesh.get_aabb())
 	return box.size * ModelScale.SHIP_CLASSES[ship_class]
+
+
+## Largeur d'un navire amiral, coque et canons compris.
+func _armed_width(type: int) -> float:
+	var ship := Ship.new()
+	ship.type = type
+	ship.is_flagship = true
+	var balance := Balance.new()
+	ship.guns = balance.standard_guns(ship, Faction.FRENCH)
+	var look: ShipModels.Look = ShipModels.look_of(type, Faction.FRENCH)
+	var model: Node3D = auto_free(ShipModels.create(look, Faction.FRENCH))
+	var guns := ShipGuns.create(model)
+	guns.show_guns(balance.broadside_of(ship))
+	var width: float = _size(look).z
+	for mount: ShipGuns.Mount in guns._shown(true) + guns._shown(false):
+		width = maxf(width, absf(guns._muzzle(mount).z) * 2.0)
+	guns.free()
+	return width
