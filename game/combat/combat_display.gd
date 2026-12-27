@@ -9,19 +9,25 @@ const REPELLED_OFFSET: float = 260.0
 var _ground: Callable
 ## Tourne et fait fumer un canon du port et donne sa bouche, ou `null` : port, bâtiment, rang, cible.
 var _fire_gun: Callable
+## Bouches des canons d'un navire : son numéro, un côté, et combien tirent.
+var _muzzles: Callable
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
-func setup(ground: Callable, fire_gun: Callable = Callable()) -> void:
+func setup(
+	ground: Callable, fire_gun: Callable = Callable(), muzzles: Callable = Callable()
+) -> void:
 	_ground = ground
 	_fire_gun = fire_gun
+	_muzzles = muzzles
 
 
 func show_event(event: MatchEvent) -> void:
 	match event.type:
 		BroadsideSystem.FIRED:
+			var flank: Vector2 = event.data["flank"]
 			add_child(BroadsideEffect.create_smoke(
-				event.data["from"] as Vector2, event.data["flank"] as Vector2
+				_muzzles_of(event, flank, event.data["count"] as int), flank
 			))
 		BroadsideSystem.LANDED:
 			_show_landing(event)
@@ -37,7 +43,8 @@ func show_event(event: MatchEvent) -> void:
 				event.data["heading"] as float,
 				event.data["type"] as int,
 				event.data["faction"] as int,
-				event.data["ship_class"] as int
+				event.data["ship_class"] as int,
+				event.data.get("broadside", {} as Dictionary[int, int]) as Dictionary
 			))
 		BoardingSystem.CAPTURED:
 			add_child(PointsEffect.create(
@@ -70,6 +77,15 @@ func _show_port_shot(event: MatchEvent) -> void:
 	add_child(VolleyEffect.create_from_gun(muzzle as Vector3, target, building == Building.FORT))
 
 
+## Une bouche par boulet. Un navire que l'écran ne montre pas encore tire de tout son flanc.
+func _muzzles_of(event: MatchEvent, direction: Vector2, count: int) -> PackedVector3Array:
+	if _muzzles.is_valid():
+		var places: PackedVector3Array = _muzzles.call(event.data["ship_id"], direction, count)
+		if places.size() == count:
+			return places
+	return BroadsideEffect.along_flank(event.data["from"] as Vector2, direction, count)
+
+
 ## Un boulet par canon. Sans l'origine du tir, seulement les gerbes et les éclats.
 func _show_landing(event: MatchEvent) -> void:
 	var places: PackedVector2Array = event.data["places"]
@@ -79,9 +95,15 @@ func _show_landing(event: MatchEvent) -> void:
 		hits = hits.duplicate()
 		hits.fill(0)
 	if event.data.has("from"):
+		var target: Vector2 = event.data["position"]
+		var aim: Vector2 = (event.data["from"] as Vector2).direction_to(target)
 		add_child(BroadsideEffect.create(
-			event.data["from"] as Vector2, event.data["position"] as Vector2, places, hits
+			_muzzles_of(event, aim, places.size()), aim, places, hits,
+			event.data["chained"] as PackedByteArray
 		))
 		return
 	for index: int in places.size():
-		add_child(ImpactEffect.create(places[index], hits[index] == 1, BroadsideEffect.FLIGHT_TIME))
+		add_child(ImpactEffect.create_ball(
+			places[index], hits[index] == 1,
+			BroadsideEffect.FLIGHT_TIME + BroadsideEffect.shot_delay(index)
+		))
