@@ -18,7 +18,7 @@ import { dormer } from './roofs.js';
 import { scan } from './scans.js';
 import { gable } from './shared.js';
 import { sawmillParts, sawmillYard } from './sawmill.js';
-import { tower } from './towers.js';
+import { summitOf, tower } from './towers.js';
 import { slipway, SLIP } from './slipways.js';
 import { tavern } from './tavern.js';
 import { wreckersLight } from './wreckers_light.js';
@@ -107,6 +107,7 @@ export const atTower = (b, draw) => b.at(-0.1, GROUND, 0, TOWARDS_SEA, draw);
 function watchtower(b, style) {
   platform(b, style, ...DECKS.tower);
   atTower(b, () => tower(b, style));
+  b.mark('gun', 0.85, GROUND + summitOf(style), 0, 0);
   if (style.faction !== 'pirate') {
     shrub(b, -1.6, GROUND, -1.6, 0.5, 4);
     shrub(b, 1.55, GROUND, -1.6, 0.42, 6, true);

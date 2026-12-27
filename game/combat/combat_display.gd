@@ -9,14 +9,14 @@ const FAN: Array[float] = [-1.35, -0.7, 0.0, 0.7, 1.35]
 
 
 var _ground: Callable
-## Donne la bouche du canon d'un port, ou `null`.
-var _gun_of: Callable
+## Tourne et fait fumer un canon du port et donne sa bouche, ou `null` : port, bâtiment, rang, cible.
+var _fire_gun: Callable
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
-func setup(ground: Callable, gun_of: Callable = Callable()) -> void:
+func setup(ground: Callable, fire_gun: Callable = Callable()) -> void:
 	_ground = ground
-	_gun_of = gun_of
+	_fire_gun = fire_gun
 
 
 func show_event(event: MatchEvent) -> void:
@@ -36,18 +36,7 @@ func show_event(event: MatchEvent) -> void:
 				event.data["position"] as Vector2, event.data["hit"] as bool
 			))
 		PortCannonSystem.FIRED:
-			var guns: Vector2 = event.data["from"]
-			var ground: float = _ground.call(guns)
-			var target: Vector2 = event.data["to"]
-			if event.data.get("is_fort", false):
-				add_child(VolleyEffect.create_from_fort(guns, target, ground))
-			else:
-				var gun: Variant = _gun_of.call(event.data["port_id"]) if _gun_of.is_valid() else null
-				if gun == null:
-					add_child(VolleyEffect.create(guns, target, ground + VolleyEffect.PORT_GUNS_HEIGHT))
-				else:
-					var muzzle: Vector3 = gun
-					add_child(VolleyEffect.create(MapSpace.to_map(muzzle), target, muzzle.y))
+			_show_port_shot(event)
 		WhaleRamSystem.RAMMED:
 			add_child(ImpactEffect.create(event.data["position"] as Vector2, true))
 		BuildingRepairSystem.DESTROYED:
@@ -70,6 +59,21 @@ func show_event(event: MatchEvent) -> void:
 			add_child(PointsEffect.create(
 				event.data["position"] as Vector2, event.data["points"] as int
 			))
+
+
+## Un boulet par canon, depuis la bouche de ce canon.
+func _show_port_shot(event: MatchEvent) -> void:
+	var place: Vector2 = event.data["from"]
+	var target: Vector2 = event.data["to"]
+	var building: int = event.data.get("building", Building.NONE)
+	var muzzle: Variant = null
+	if _fire_gun.is_valid():
+		muzzle = _fire_gun.call(event.data["port_id"], building, event.data["gun"], target)
+	if muzzle == null:
+		muzzle = MapSpace.to_scene(place) + Vector3.UP * (
+			(_ground.call(place) as float) + VolleyEffect.PORT_GUNS_HEIGHT
+		)
+	add_child(VolleyEffect.create_from_gun(muzzle as Vector3, target, building == Building.FORT))
 
 
 func _show_wide_shot(event: MatchEvent) -> void:

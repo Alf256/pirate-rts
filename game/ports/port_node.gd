@@ -31,6 +31,9 @@ var _bars: Dictionary[int, HullBar] = {}
 ## Niveaux déjà montrés, dans le même ordre, puis celui du port.
 var _model_levels: Array[int] = []
 var _port_level: int = 1
+## Sa portée de tir intéresse le joueur, et il a au moins un canon.
+var _is_range_shown: bool = false
+var _has_guns: bool = false
 var _ground: Callable
 ## Chantier de chaque bâtiment en travaux, et ce qui s'y bâtit.
 var _sites: Dictionary[int, Node3D] = {}
@@ -58,14 +61,13 @@ var _traveller: Traveller
 @onready var _build_label: Label3D = $Signs/BuildLabel
 @onready var _capture_label: Label3D = $CaptureLabel
 @onready var _ring: Node3D = $SelectionRing
-@onready var _cannon_ring: RangeRing = $CannonRing
+@onready var _gun_arcs: GunArcs = $GunArcs
 @onready var _repair_ring: RangeRing = $RepairRing
 
 
 func _ready() -> void:
 	_body.scale = Vector3.ONE * ModelScale.PORT
 	SignScale.follow(self, [_level_label, _build_label, _capture_label], MODEL_HEIGHT)
-	_cannon_ring.show_range(_balance.port_cannon_range, CANNON_COLOR)
 	_repair_ring.show_range(_balance.port_repair_range, REPAIR_COLOR)
 
 
@@ -77,8 +79,15 @@ func show_signs(is_shown: bool) -> void:
 ## Le danger d'un port ennemi se voit toujours ; les portées de ses propres
 ## ports, seulement quand ils sont sélectionnés.
 func set_enemy(is_enemy: bool) -> void:
-	_cannon_ring.visible = is_enemy
-	_show_light_ring()
+	_is_range_shown = is_enemy
+	_show_ranges()
+
+
+## L'arc où tire chacun de ses canons. Sans canon, un port ne tire pas.
+func show_guns(guns: Array[PortGun]) -> void:
+	_has_guns = not guns.is_empty()
+	_gun_arcs.show_guns(guns, _balance, _ground, CANNON_COLOR)
+	_show_ranges()
 
 
 func set_faction(faction: int) -> void:
@@ -113,6 +122,7 @@ func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = nu
 		FactionModels.building_scene(building, _faction)
 	)
 	_add_to_town(model, place, yaw, wing)
+	PortCannon.mount(model, _faction)
 	if wing != null:
 		_wings[building] = wing
 		(_body.find_child(RIGHT_EDGE if wing.side > 0 else LEFT_EDGE, true, false) as Node3D).hide()
@@ -134,7 +144,7 @@ func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = nu
 		# Seul celui des naufrageurs ralentit les navires dans son cercle.
 		if building == Building.WRECKERS_LIGHT:
 			_beacon.show_range(_balance.wreckers_light_range[0])
-		_show_light_ring()
+		_show_ranges()
 	_buildings.append(building)
 	_models.append(model)
 	_places.append(place)
@@ -195,6 +205,7 @@ func show_grand_fort() -> void:
 	var batteries: Node3D = FactionModels.create(FactionModels.grand_fort_scene(_faction))
 	batteries.name = GRAND_FORT
 	fort.add_child(batteries)
+	PortCannon.mount(batteries, _faction)
 
 
 ## Un phare éteint n'a plus ni flammes ni éclat.
@@ -251,6 +262,7 @@ func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 		)
 		detail.name = "Level%d" % reached
 		model.add_child(detail)
+		PortCannon.mount(detail, _faction, ModelScale.PORT if building == Building.NONE else ModelScale.BUILDING)
 		if _wings.has(building):
 			WingModel.follow(detail, model.global_transform, _wings[building])
 		LanternGlow.light(detail, ModelScale.BUILDING)
@@ -334,10 +346,23 @@ func show_level(level: int) -> void:
 	_port_level = maxi(_port_level, level)
 
 
-## Bouche du canon de sa petite tour, dans la scène, ou `null` avant le niveau 3.
-func gun() -> Variant:
-	var guns: Array[Node] = _body.find_children("gun_*", "Node3D", true, false)
-	return null if guns.is_empty() else (guns[0] as Node3D).global_position
+## Un canon tire vers `target` : renvoie sa bouche, ou `null` s'il n'est pas là. `building` : le Fort, la Tour, ou `Building.NONE` pour la petite tour du quai. `index` : son rang parmi les
+## canons du bâtiment, les deux de « Grand fort » en dernier.
+func fire_gun(building: int, index: int, target: Vector2) -> Variant:
+	var holder: Node3D = _body if building == Building.NONE else building_model(building)
+	if holder == null:
+		return null
+	var cannons: Array[Node] = []
+	var last: Array[Node] = []
+	for cannon: Node in holder.find_children(PortCannon.NODE_NAME, "", true, false):
+		var is_grand: bool = holder.has_node(GRAND_FORT) and holder.get_node(GRAND_FORT).is_ancestor_of(cannon)
+		(last if is_grand else cannons).append(cannon)
+	cannons.append_array(last)
+	if index >= cannons.size():
+		return null
+	var fired: PortCannon = cannons[index]
+	fired.fire()
+	return fired.aim(target)
 
 
 ## `is_awaited` : des porteurs apportent encore de quoi commencer.
@@ -377,12 +402,13 @@ func _town_places() -> PackedVector2Array:
 
 func show_selected(is_selected: bool) -> void:
 	_ring.visible = is_selected
-	_cannon_ring.visible = is_selected
+	_is_range_shown = is_selected
 	_repair_ring.visible = is_selected
-	_show_light_ring()
+	_show_ranges()
 
 
 ## La portée du phare se voit avec celle des canons.
-func _show_light_ring() -> void:
+func _show_ranges() -> void:
+	_gun_arcs.visible = _is_range_shown and _has_guns
 	if _beacon != null:
-		_beacon.show_ring(_cannon_ring.visible)
+		_beacon.show_ring(_is_range_shown)

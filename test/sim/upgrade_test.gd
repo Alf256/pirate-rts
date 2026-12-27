@@ -12,6 +12,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
+	_balance.port_cannon_arc = TAU  # Testé dans `port_defense_test.gd`.
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_balance.port_cannon_damage = 0.0
 	_simulation = Simulation.new(MatchConfig.create(
@@ -87,7 +88,7 @@ func test_a_better_tower_really_acts() -> void:
 	_simulation._state.ships[2].position = Vector2(0, 40)
 	_simulation.advance(Simulation.STEP)
 	assert_float(_view(PIRATE_ID).ships[2].hull).is_equal(
-		_balance.max_hull - 5.0 * (1 + _balance.tower_cannons[2])
+		_balance.max_hull - 5.0 * _balance.tower_cannons[2]
 	)
 
 

@@ -52,9 +52,9 @@ func test_a_fort_fires_over_its_port() -> void:
 	display.setup(func(_place: Vector2) -> float: return 1.0)
 	add_child(display)
 	var heights: Array[float] = []
-	for is_fort: bool in [false, true]:
+	for building: int in [Building.NONE, Building.FORT]:
 		display.show_event(MatchEvent.create(
-			PortCannonSystem.FIRED, {"from": from, "to": sea, "is_fort": is_fort}
+			PortCannonSystem.FIRED, {"from": from, "to": sea, "building": building}
 		))
 		var volley: VolleyEffect = display.get_child(-1)
 		volley._fly(0.25)

@@ -11,6 +11,7 @@ var _simulation: Simulation
 
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
+	_balance.port_cannon_arc = TAU  # Testé dans `port_defense_test.gd`.
 	# Assez de place pour construire dès le départ.
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.starting_wood = 0
@@ -96,14 +97,14 @@ func test_the_shipyard_builds_ships_faster() -> void:
 	assert_float(_port(FRENCH_ID).build_time_left).is_equal(_balance.shipyard_build_time[0])
 
 
-func test_the_tower_adds_a_cannon() -> void:
-	_create(Vector2(_balance.port_cannon_range - 5.0, 0))
+func test_the_tower_has_a_cannon() -> void:
+	_create(Vector2(25, 20))
 	_simulation._state.ports[_port(FRENCH_ID).id].add_building(
 		Building.TOWER, _place(FRENCH_ID)
 	)
 	_simulation.advance(Simulation.STEP)
 	assert_float(_simulation.view_for(PIRATE_ID).ships[2].hull).is_equal(
-		_balance.max_hull - 2.0 * _balance.port_cannon_damage
+		_balance.max_hull - _balance.port_cannon_damage
 	)
 
 

@@ -1,8 +1,8 @@
 class_name PortCannonSystem
 extends GameSystem
-## Un port tire sur l'ennemi le plus proche, navire ou soldats à terre, dans toutes les
-## directions. Une tour
-## et un Fort ajoutent des canons.
+## Un port tire sur ses ennemis, navires ou soldats à terre, avec les canons qu'on voit : ceux de
+## sa petite tour, de son Fort et de sa Tour. Chacun ne tire que dans l'arc devant lui.
+## Sans canon, il ne tire pas.
 ## SinkingSystem retire ensuite les navires détruits.
 
 const FIRED: StringName = &"port_fired"
@@ -16,70 +16,65 @@ func tick(state: Match, delta: float) -> void:
 		port.cannon_reload = maxf(port.cannon_reload - delta, 0.0)
 		if port.cannon_reload > RELOAD_MARGIN:
 			continue
-		for cannon: int in port.cannons(state.balance):
-			_fire(state, port)
+		for gun: PortGun in PortGun.all_of(state.map, port, state.balance):
+			_fire(state, port, gun)
 
 
-func _fire(state: Match, port: Port) -> void:
-	var target: Ship = _nearest_enemy(state, port)
-	var soldiers: Soldiers = _nearest_soldiers(state, port)
+## Un canon tire sur l'ennemi le plus proche parmi ceux de son arc, et sur aucun autre.
+func _fire(state: Match, port: Port, gun: PortGun) -> void:
+	var target: Ship = _nearest_enemy(state, port, gun)
+	var soldiers: Soldiers = _nearest_soldiers(state, port, gun)
 	if soldiers != null and (target == null or (
-		soldiers.position.distance_to(port.position) < target.position.distance_to(port.position)
+		soldiers.position.distance_to(gun.place) < target.position.distance_to(gun.place)
 	)):
-		_fire_at_soldiers(state, port, soldiers)
+		_announce(state, port, gun, soldiers.id, soldiers.owner_id, soldiers.position)
+		LandCombatSystem.hit_by_cannon(state, soldiers, state.balance.port_cannon_soldiers_hit)
 		return
 	if target == null:
 		return
 	target.take_shot(state.balance, state.balance.port_cannon_damage_at(port.level), 0)
 	ConvoySystem.provoke(state, target, port.owner_id)
+	_announce(state, port, gun, target.id, target.owner_id, target.position)
+
+
+func _announce(
+	state: Match, port: Port, gun: PortGun, target_id: int, owner_id: int, target: Vector2
+) -> void:
 	port.cannon_reload = state.balance.port_cannon_reload_time_of(port.owner_id)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"port_id": port.id,
-		"target_id": target.id,
-		"from": port.battery(),
-		"is_fort": port.has_building(Building.FORT),
-		"to": target.position,
-	}), FogOfWar.witnesses(
-		state, [port.position, target.position], [port.owner_id, target.owner_id]
-	))
-
-
-func _fire_at_soldiers(state: Match, port: Port, soldiers: Soldiers) -> void:
-	port.cannon_reload = state.balance.port_cannon_reload_time_of(port.owner_id)
-	state.emit_event(MatchEvent.create(FIRED, {
-		"port_id": port.id,
-		"target_id": soldiers.id,
-		"from": port.battery(),
-		"is_fort": port.has_building(Building.FORT),
-		"to": soldiers.position,
-	}), FogOfWar.witnesses(
-		state, [port.position, soldiers.position], [port.owner_id, soldiers.owner_id]
-	))
-	LandCombatSystem.hit_by_cannon(state, soldiers, state.balance.port_cannon_soldiers_hit)
+		"target_id": target_id,
+		"from": gun.place,
+		"building": gun.building,
+		"gun": gun.index,
+		"to": target,
+	}), FogOfWar.witnesses(state, [port.position, target], [port.owner_id, owner_id]))
 
 
 ## Une montagne les protège, pas les murs de la ville.
-func _nearest_soldiers(state: Match, port: Port) -> Soldiers:
+func _nearest_soldiers(state: Match, port: Port, gun: PortGun) -> Soldiers:
 	var nearest: Soldiers = null
 	var nearest_distance: float = state.balance.port_cannon_range
 	for unit: Soldiers in state.soldiers.values():
 		if unit.owner_id == port.owner_id or unit.is_aboard():
 			continue
-		var distance: float = unit.position.distance_to(port.position)
-		if distance <= nearest_distance and (
-			LineOfFire.is_over_ground(state, port.position, unit.position)
+		var distance: float = unit.position.distance_to(gun.place)
+		if distance <= nearest_distance and gun.covers(state.balance, unit.position) and (
+			LineOfFire.is_over_ground(state, gun.place, unit.position)
 		):
 			nearest = unit
 			nearest_distance = distance
 	return nearest
 
 
-func _nearest_enemy(state: Match, port: Port) -> Ship:
+func _nearest_enemy(state: Match, port: Port, gun: PortGun) -> Ship:
 	var nearest: Ship = null
 	var nearest_distance: float = state.balance.port_cannon_range
 	for ship: Ship in state.ships.values():
-		var distance: float = port.position.distance_to(ship.position)
+		var distance: float = gun.place.distance_to(ship.position)
 		if ship.owner_id == port.owner_id or ship.is_out_of_combat() or distance > nearest_distance:
+			continue
+		if not gun.covers(state.balance, ship.position):
 			continue
 		# Déjà coulé par l'autre canon.
 		if ship.hull <= 0.0:

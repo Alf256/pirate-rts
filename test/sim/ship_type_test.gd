@@ -121,6 +121,8 @@ func test_the_frigate_turns_at_once() -> void:
 
 
 func test_the_galleon_shrugs_off_shots_even_from_a_port() -> void:
+	_balance.port_gun_level = 1  # Un port neuf a déjà son canon, qui tire partout.
+	_balance.port_cannon_arc = TAU
 	_submit(SPANISH_ID, AbilitySystem.use_order([2]))
 	var hull: float = _ship(2).hull
 	_ship(2).take_shot(_balance, 20.0, 1)

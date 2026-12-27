@@ -8,7 +8,6 @@ import {
 import { pikeRack, stackedArms } from './racks.js';
 import { block, STONES } from './rampart.js';
 import { coneRoof, hipRoof } from './roofs.js';
-import { scan } from './scans.js';
 import { random } from './shared.js';
 import { sentryBox } from './towers.js';
 import { cone, pennant, shed } from './upgrade_parts.js';
@@ -35,7 +34,7 @@ const CORNER = [[SIDE, FLANK], [SIDE + 1, FLANK + 0.2], [POINT, POINT], [FLANK +
 /** Les murs penchent de cette part de leur éloignement. */
 const BATTER = 0.07;
 /** Canons, du niveau 1 au niveau 5 : [x, z, direction]. */
-const GUNS = [[SIDE - 0.55, 0, 0], [5, 4.75, -0.7], [5, -4.75, 0.7], [-4.85, -4.95, 2.2], [-4.85, 4.95, -2.2]];
+const GUNS = [[SIDE - 0.55, 0, 0], [5, 4.75, -0.7], [5, -4.75, 0.7], [-4.85, -4.95, 2.36], [-4.85, 4.95, -2.36]];
 
 const quarters = [0, 1, 2, 3].map((turn) => turn * TOWARDS_SEA);
 /** Tout le tour, dans le sens des aiguilles d'une montre vu du ciel. */
@@ -167,12 +166,10 @@ function shell(b, style, top = WALK) {
 
 const gunAt = (b, level) => {
   const [x, z, turn] = GUNS[level - 1];
-  // Plus gros que sur le quai : on doit les compter de loin.
-  scan(b, 'cannon', x, WALK, z, turn + TOWARDS_SEA, 0.72);
+  // Le jeu y pose le canon : `PortCannon`. Mêmes places que `PortGun.MOUNTS`.
   b.mark('gun', x, WALK, z, turn);
   b.at(x, WALK, z, turn, () => {
     cannonballs(b, -0.4, 0, 0.8);
-    b.mark('stand_guard', -0.42, 0, -0.75, 0);
   });
 };
 
@@ -301,8 +298,7 @@ function grand(b, style) {
           }
         });
       }
-      scan(b, 'cannon', 0, top + 0.07, 0.5, 0, 0.72);
-      b.mark('gun', 0, top + 0.07, 0.5, 0);
+      b.mark('gun', 0, top + 0.07, 0.5, -TOWARDS_SEA);
       b.cylinder('darkPlanks', [0.04, 0.07, 3, 6], -1.05, top + 1.5, -1.05);
       pennant(b, -1.05, top + 2.75, -1.05, { french: 'blueCloth', spanish: 'yellowCloth' }[style.faction] ?? 'redCloth', 1.4);
     });

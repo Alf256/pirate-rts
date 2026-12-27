@@ -72,6 +72,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Interrupteur du phare | `LightSystem.TURN_ON`, `TURN_OFF`, `Port.is_light_turned_off` | Ce que choisit son propriétaire. Éteint faute d'huile ou par lui, le phare est `is_light_out` |
 | Huile du phare | `LightSystem` | Ce que brûle un phare allumé : 1 huile par nuit |
 | Feu du phare | `Beacon` | Flammes et éclat d'un phare, et cercle de celui des naufrageurs |
+| Canon d'un port | `PortGun` | Canon visible de la petite tour, du Fort ou de la Tour : sa place et l'arc où il tire (`PortCannon` : son modèle ; `GunArcs` : les arcs au sol) |
+| Canonnier d'un port | `Gunner` | Soldat de décor à la culasse d'un canon de port. À distinguer des canonniers, l'unité spéciale |
 | Faisceau | `LightBeam` | Lumière qui tourne autour d'un phare de pierre, la nuit |
 | Lueur | `LightDisplay` | Lumière allumée que tous voient de loin la nuit |
 | Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |

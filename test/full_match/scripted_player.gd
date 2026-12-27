@@ -281,7 +281,7 @@ func _nearest_prey(ship: Ship) -> Ship:
 
 func _is_defended(view: PlayerView, ship: Ship) -> bool:
 	for port: Port in view.ports.values():
-		if port.owner_id == _player_id:
+		if port.owner_id == _player_id or port.cannons(_balance) == 0:
 			continue
 		if port.position.distance_to(ship.position) < _balance.port_cannon_range:
 			return true

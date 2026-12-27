@@ -30,6 +30,8 @@ var _turn: int = 0
 var _ghost: Node3D
 var _outlines: Dictionary[Color, RangeRing] = {}
 var _reach := RangeRing.new()
+## L'arc que couvrira le canon d'une Tour posée ici.
+var _gun_arcs := GunArcs.new()
 ## Ce que coupera une scierie posée ici.
 var _trees := TreeMarks.new()
 var _label := Label3D.new()
@@ -51,6 +53,7 @@ func _ready() -> void:
 	_reach.top_level = true
 	add_child(_reach)
 	add_child(_trees)
+	add_child(_gun_arcs)
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
 	# Par-dessus le feuillage.
@@ -84,9 +87,11 @@ func start(building: int, port_id: int) -> void:
 	_ghost.scale = Vector3.ONE * ModelScale.BUILDING
 	for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
 		mesh.transparency = GHOST
+	PortCannon.mount(_ghost)
 	add_child(_ghost)
 	_reach.show_range(_view.balance().building_reach(building), REACH_COLOR)
 	_trees.visible = building == Building.SAWMILL
+	_gun_arcs.visible = building == Building.TOWER
 	_reach.position = MapSpace.to_scene(_port().position) + Vector3.UP * 0.4
 	show()
 	_follow(get_viewport().get_mouse_position())
@@ -156,6 +161,8 @@ func _follow(pointer: Vector2) -> void:
 		_outlines[color].visible = color == (FREE if _refusal.is_empty() else BLOCKED)
 	if _building == Building.SAWMILL:
 		_show_trees()
+	elif _building == Building.TOWER:
+		_show_gun_arcs()
 	_label.text = _refusal
 	if _refusal.is_empty():
 		_label.text = "Clic gauche : bâtir ici"
@@ -170,6 +177,14 @@ func _show_trees() -> void:
 	_trees.show_trees(_map.forest(), Sawmill.trees_around(
 		_view.balance(), _map, _felled, _place
 	))
+
+
+func _show_gun_arcs() -> void:
+	var balance: Balance = _view.balance()
+	_gun_arcs.show_guns(PortGun.on(
+		Building.TOWER, _place, Doorway.heading_of(_map, Building.TOWER, _place, _turn), 1,
+		balance.tower_cannons[0]
+	), balance, _map.height_at, REACH_COLOR)
 
 
 func _can_build() -> bool:

@@ -17,6 +17,7 @@ var _port: Port
 
 func before_test() -> void:
 	_balance = TestBalance.free_wood()
+	_balance.port_cannon_arc = TAU  # Testé dans `port_defense_test.gd`.
 	_balance.storm_count = 0
 	for weapon: int in _balance.weapon_effects:
 		_balance.weapon_effects[weapon] = {}  # Les armes sont testées à part.
@@ -53,10 +54,10 @@ func test_a_destroyed_building_loses_its_effect_and_frees_its_place() -> void:
 	_port.add_building(Building.TOWER, PLACE)
 	_port.add_building(Building.DISTILLERY, Vector2(-30, 0))
 	_port.refining[Goods.RUM] = 5.0
-	assert_int(_port.cannons(_balance)).is_equal(2)
+	assert_int(_port.cannons(_balance)).is_equal(1)
 	_destroy(PLACE)
 	_destroy(Vector2(-30, 0))
-	assert_int(_port.cannons(_balance)).is_equal(1)
+	assert_int(_port.cannons(_balance)).is_equal(0)
 	assert_array(_port.products()).is_empty()
 	assert_bool(_port.refining.has(Goods.RUM)).is_false()
 	_port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.GOLD: 9}
@@ -217,6 +218,7 @@ func test_a_lost_port_refunds_the_ship_it_was_building() -> void:
 
 func test_port_guns_and_towers_shoot_soldiers() -> void:
 	_balance.port_cannon_soldiers_hit = 1.0
+	_port.level = _balance.port_gun_level
 	var bare: Soldiers = _add(PIRATE_ID, Vector2(0, 45))
 	_simulation.advance(0.1)
 	assert_int(bare.count).is_equal(_balance.soldiers_per_unit - 1)
@@ -238,7 +240,7 @@ func test_the_guns_of_a_port_with_a_fort_fire_from_the_fort() -> void:
 	)
 	assert_int(shots.size()).is_equal(_port.cannons(_balance))
 	for shot: MatchEvent in shots:
-		assert_vector(shot.data["from"] as Vector2).is_equal(-PLACE)
+		assert_float((shot.data["from"] as Vector2).distance_to(-PLACE)).is_less(6.0)
 
 
 ## Le Fort est plus large qu'un autre bâtiment.

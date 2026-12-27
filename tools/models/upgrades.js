@@ -11,33 +11,6 @@ import { mast, pennant, shed, Y } from './upgrade_parts.js';
 
 /** Détails ajoutés à un bâtiment ou à un port aux niveaux 2 et 3, dans le repère de son
  *  modèle. Les mêmes pour toutes les civilisations. Niveaux 4 et 5 : `late_upgrades.js`. */
-/** Batterie basse au pied de la tour. */
-function towerSecond() {
-  const b = new Builder();
-  for (const side of [-1, 1]) {
-    court(b, 'stone', 0.4, side * 2.6, 2.6, 1.5);
-    b.box('paleStone', [0.3, 0.42, 1.5], 1.6, GROUND + 0.36, side * 2.6);
-    cannon(b, 0.95, GROUND + 0.2, side * 2.6);
-    cannonballs(b, 0, GROUND + 0.2, side * 2.6);
-  }
-  return b;
-}
-
-/** Fanal d'alerte sur un haut mât, haubané. */
-function towerThird() {
-  const b = new Builder();
-  court(b, 'stone', -2.6, 0, 1.5, 1.6);
-  b.at(-2.6, GROUND + 0.2, 0, 0, () => {
-    b.beam('darkPlanks', [0, 0, 0], [0, 6.6, 0], 0.2);
-    for (const side of [-1, 1]) b.beam('darkPlanks', [0, 0.1, side * 0.7], [0, 1.9, 0], 0.11);
-    b.box('darkPlanks', [0.95, 0.1, 0.95], 0, 6.1, 0);
-    b.cylinder('iron', [0.4, 0.24, 0.42, 8], 0, 6.75, 0);
-    b.add('glow', new THREE.ConeGeometry(0.3, 0.85, 7), 0, 7.3, 0);
-    pennant(b, 0, 5.4, 0, 'yellowCloth', 1.3);
-  });
-  return b;
-}
-
 /** Réserve couverte d'un bâtiment de raffinage. */
 function refinerySecond() {
   const b = new Builder();
@@ -182,7 +155,6 @@ function barracksThird() {
 
 const DETAILS = {
   barracks: [barracksSecond, barracksThird],
-  tower: [towerSecond, towerThird],
   refinery: [refinerySecond, refineryThird],
   landmark: [landmarkSecond, landmarkThird],
 };

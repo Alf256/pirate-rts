@@ -204,7 +204,7 @@ const quarters = {
     place(b, -3, -0.95, 0, () => house(b, style, { w: 2.1, d: 1.55, hasDoor: false }));
     place(b, -5, 4.35, 0.06, () => house(b, style, { w: 1.9, d: 1.55, storeys: 1, chimney: true, dress: 1 }));
     place(b, -1.35, 4, TOWARDS_SEA, () => house(b, style, { w: 2.7, d: 2.1, storeys: 1, isBarn: true }));
-    place(b, -4.1, -4, TOWARDS_SEA, () => tower(b, style));
+    place(b, -4.1, -4, TOWARDS_SEA, () => tower(b, style, false));
   },
   french(b, style) {
     place(b, -4.85, 1, TOWARDS_SEA, () => house(b, style, { w: 5.6, d: 1.75, hasDoor: false, chimney: true }));
@@ -213,7 +213,7 @@ const quarters = {
       cupola(b, style, 4.1);
     });
     place(b, -1.3, 4.1, TOWARDS_SEA, () => house(b, style, { w: 2.6, d: 1.9, storeys: 1, isBarn: true, isPlain: true }));
-    place(b, -4.1, -4, TOWARDS_SEA, () => tower(b, style));
+    place(b, -4.1, -4, TOWARDS_SEA, () => tower(b, style, false));
   },
   spanish(b, style) {
     place(b, -4.75, 3.35, TOWARDS_SEA, () => house(b, style, { w: 3.9, d: 1.9, chimney: true, dress: 2, hasSign: true }));
@@ -229,7 +229,7 @@ const quarters = {
       b.at(0, 0, d * 0.055, 0, () => doorAt(b, style, 0, { w: 0.6, h: 0.85 }));
       hipRoof(b, style, w, d, h + 0.04, { pitch: 0.36, over: 0.3 });
     });
-    place(b, -4.1, -4, TOWARDS_SEA, () => tower(b, style));
+    place(b, -4.1, -4, TOWARDS_SEA, () => tower(b, style, false));
   },
   pirate(b, style) {
     place(b, -4.7, 0.9, TOWARDS_SEA + 0.05, () => {
@@ -237,7 +237,7 @@ const quarters = {
     });
     place(b, -4.9, 4.2, 0.12, () => house(b, style, { w: 2, d: 1.6, storeys: 1, dress: 1 }));
     place(b, -1.35, 3.85, TOWARDS_SEA - 0.07, () => house(b, style, { w: 2.8, d: 2, storeys: 1, isBarn: true }));
-    place(b, -4.1, -3.9, 0.08, () => tower(b, style));
+    place(b, -4.1, -3.9, 0.08, () => tower(b, style, false));
   },
 };
 
@@ -263,8 +263,6 @@ function goodsOnQuay(b, style) {
   planksPile(b, 0.75, y + 0.04, 5.1, 0.04, 1.4);
   cart(b, -2.35, y, -0.35, -0.7);
   anchor(b, 1.25, y + 0.04, 3.5, 1.2);
-  cannon(b, 1.15, y + 0.04, -5.15);
-  cannonballs(b, 0.45, y + 0.04, -5.2);
   lampPost(b, 1.4, y, 1.15, 0.4);
   lampPost(b, 1.4, y, -3.5, 0.4);
   b.mark('stand_merchant', -1.95, y, 1.35);

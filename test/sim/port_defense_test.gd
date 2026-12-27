@@ -10,6 +10,8 @@ var _balance: Balance
 func before_test() -> void:
 	_balance = TestBalance.same_ships()
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
+	_balance.port_gun_level = 1  # Un port neuf a déjà son canon.
+	_balance.port_cannon_arc = TAU  # L'arc de chaque canon est testé à part.
 
 
 func test_port_fires_in_every_direction() -> void:
@@ -20,6 +22,72 @@ func test_port_fires_in_every_direction() -> void:
 		assert_float(_hull(simulation, PIRATE_ID)).is_equal(
 			_balance.max_hull - _balance.port_cannon_damage
 		)
+
+
+## Règle d'Alf : jamais de boulet sans canon visible.
+func test_a_port_without_cannon_does_not_fire() -> void:
+	_balance.port_gun_level = 3
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
+		var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(45, 0))
+		var port: Port = simulation._state.ports_of(FRENCH_ID)[0]
+		port.level = level
+		simulation.advance(Simulation.STEP)
+		assert_bool(_hull(simulation, PIRATE_ID) < _balance.max_hull).is_equal(level >= 3)
+
+
+## Un boulet par canon : la petite tour, le Fort et la Tour tirent chacun de chez eux.
+func test_each_cannon_fires_its_own_ball() -> void:
+	_balance.port_gun_level = 3
+	_balance.port_cannon_damage_per_level = 0.0
+	var simulation: Simulation = _simulation(Vector2(600, 0), Vector2(45, 0))
+	var port: Port = simulation._state.ports_of(FRENCH_ID)[0]
+	port.level = 3
+	port.add_building(Building.FORT, Vector2(-9, 0))
+	port.add_building(Building.TOWER, Vector2(0, 25))
+	port.building_levels = [2, 3]
+	simulation.advance(Simulation.STEP)
+	var shots: Array[String] = []
+	for event: MatchEvent in simulation.take_events(FRENCH_ID):
+		if event.type == PortCannonSystem.FIRED:
+			shots.append("%d/%d" % [event.data["building"], event.data["gun"]])
+	assert_array(shots).contains_exactly_in_any_order([
+		"%d/0" % Building.NONE, "%d/0" % Building.FORT, "%d/1" % Building.FORT,
+		"%d/0" % Building.TOWER, "%d/1" % Building.TOWER, "%d/2" % Building.TOWER,
+	])
+	assert_float(_hull(simulation, PIRATE_ID)).is_equal(
+		_balance.max_hull - 6.0 * _balance.port_cannon_damage
+	)
+
+
+## Règle d'Alf : un canon ne tire que devant lui. Ceux de l'arrière du Fort ne visent pas la mer.
+func test_a_cannon_only_fires_within_its_arc() -> void:
+	_balance = Balance.new()
+	var map: SeaMap = SeaMap.open_sea()
+	var state := Match.new(_balance, 1000, map)
+	state.add_player(FRENCH_ID, Faction.FRENCH)
+	state.add_player(PIRATE_ID, Faction.PIRATE)
+	var port: Port = state.add_port(FRENCH_ID, Vector2.ZERO)
+	port.add_building(Building.FORT, PortExtension.place_of(map, port.position, Building.FORT))
+	port.building_levels = [5]
+	var fort: Vector2 = port.building_places[0]
+	var sea: Vector2 = map.port_plan(port.position).shore.sea()
+	var target: Ship = state.add_ship(PIRATE_ID, Vector2.ZERO)
+	for turn: int in 12:
+		var way: Vector2 = sea.rotated(TAU * turn / 12.0)
+		target.position = fort + way * 40.0
+		target.hull = 1000.0
+		port.cannon_reload = 0.0
+		state.take_events(FRENCH_ID)
+		PortCannonSystem.new().tick(state, 0.0)
+		var fired: Array[int] = []
+		for event: MatchEvent in state.take_events(FRENCH_ID):
+			if event.type == PortCannonSystem.FIRED:
+				fired.append(event.data["gun"] as int)
+		assert_array(fired).override_failure_message("rien vers %s" % way).is_not_empty()
+		if way.dot(sea) > 0.01:
+			assert_array(fired).not_contains([3, 4])
+		elif way.dot(sea) < -0.3:
+			assert_array(fired).not_contains([0, 1, 2])
 
 
 func test_port_reloads_between_shots() -> void:

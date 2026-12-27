@@ -4,7 +4,6 @@ import { STYLES } from './houses.js';
 import { banner, cannonballs, lantern } from './props.js';
 import { GROUND } from './ports.js';
 import { coneRoof, hipRoof } from './roofs.js';
-import { scan } from './scans.js';
 import { random } from './shared.js';
 import { sentryBox } from './towers.js';
 import { cone, pennant } from './upgrade_parts.js';
@@ -25,8 +24,8 @@ const FOOT = -2.95;
 const TOP = GROUND + 1.45;
 const THICK = 0.62;
 
-const wallOf = ({ faction, wall }) => (faction === 'english' ? 'stone' : wall);
-const trimOf = ({ faction }) => (faction === 'spanish' ? 'ochrePlaster' : 'paleStone');
+export const wallOf = ({ faction, wall }) => (faction === 'english' ? 'stone' : wall);
+export const trimOf = ({ faction }) => (faction === 'spanish' ? 'ochrePlaster' : 'paleStone');
 
 /** Bloc à pierres fines, sans dessous : sa base et son sommet peuvent différer. */
 export function block(b, tile, [x0, x1], [z0, z1], [low, high], lean = 0, size = STONES) {
@@ -47,7 +46,7 @@ export function drum(b, tile, [top, bottom], [low, high], sides = 12, size = STO
   }
 }
 
-function merlons(b, style, x, from, to, y) {
+export function merlons(b, style, x, from, to, y) {
   const count = Math.max(1, Math.round((to - from) / 0.66));
   const step = (to - from) / count;
   for (let i = 0; i < count; i++) {
@@ -260,10 +259,9 @@ const GUN_FLOOR = TOP + 0.55;
 export function gunTower(b, style) {
   const draw = style.faction === 'pirate' ? woodTower : stoneTower;
   b.at(-THICK / 2, 0, 0, 0, () => draw(b, style, GUN_FLOOR));
-  scan(b, 'cannon', 0.08, GUN_FLOOR + 0.03, 0, Math.PI / 2, 0.6);
   cannonballs(b, -0.5, GUN_FLOOR + 0.02, 0.32);
-  // D'où partent les boulets du port : `PortNode.gun`.
-  b.mark('gun', 0.4, GUN_FLOOR + 0.35, 0);
+  // Le jeu y pose le canon : `PortCannon`.
+  b.mark('gun', 0, GUN_FLOOR + 0.02, 0);
 }
 
 // --- Assemblage -------------------------------------------------------------------------

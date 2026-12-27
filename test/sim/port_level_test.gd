@@ -39,6 +39,8 @@ func test_each_level_enlarges_the_stock() -> void:
 
 
 func test_each_level_makes_the_cannons_stronger() -> void:
+	_balance.port_gun_level = 1  # Un port neuf a déjà son canon, qui tire partout.
+	_balance.port_cannon_arc = TAU
 	var previous: float = 0.0
 	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		_simulation = _create(Vector2(45, 0))

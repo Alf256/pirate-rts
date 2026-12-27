@@ -102,7 +102,7 @@ func test_a_captured_port_changes_side_and_can_be_used() -> void:
 	_client.event_received.emit(_captured(ENEMY_ID, PLAYER_ID))
 	_show()
 	assert_str(_notice()).is_equal("Vous avez pris un port aux Pirates")
-	assert_bool(_ports.node_for(_enemy.id).get_node("CannonRing").visible).is_false()
+	assert_bool(_ports.node_for(_enemy.id).get_node("GunArcs").visible).is_false()
 	_camera.look_at_map(OTHER_PLACE)
 	_click(OTHER_PLACE, MOUSE_BUTTON_LEFT)
 	var actions: PortActions = _bar.get_node("%PortMenu/%PortActions")

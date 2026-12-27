@@ -13,6 +13,8 @@ func before_test() -> void:
 	_balance.tiers = [Balance.Tier.new(0, 2, 2)]
 	_balance.ship_cost = {}  # Le prix est testé à part.
 	_balance.ship_vision = 9000.0  # Le brouillard est testé à part.
+	_balance.port_gun_level = 1  # Un port neuf a déjà son canon, qui tire partout.
+	_balance.port_cannon_arc = TAU
 
 
 func test_rescue_comes_from_europe_with_an_explorer_for_any_faction() -> void:
