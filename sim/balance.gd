@@ -754,16 +754,6 @@ var wake_loaded_duration: float = 60.0
 var wake_empty_width: float = 4.0  # Repère
 var wake_loaded_width: float = 8.0  # Repère
 var wake_piece_length: float = 16.0  # Repère
-## Trace d'une baleine : elle n'apparaît qu'après ce temps, une fois la baleine plus loin.
-## Écart entre deux ronds, et secondes entre deux souffles en surface, selon la race.
-var whale_trail_delay: float = 8.0  # Repère
-var whale_trail_duration: float = 45.0  # Repère
-var whale_trail_spacing: Dictionary[int, float] = {
-	WhaleBreed.HUMPBACK: 5.0, WhaleBreed.BLUE: 14.0, WhaleBreed.SPERM: 8.0,
-}  # Repère
-var whale_blow_interval: Dictionary[int, float] = {
-	WhaleBreed.HUMPBACK: 8.0, WhaleBreed.BLUE: 16.0, WhaleBreed.SPERM: 6.0,
-}  # Repère
 var ship_name_max_length: int = 20
 
 # Expérience des navires : un point par export, naufrage ou abordage réussi.

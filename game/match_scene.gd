@@ -37,7 +37,6 @@ var _soldiers_hover := SoldiersHover.new()
 @onready var _combat: CombatDisplay = $CombatDisplay
 @onready var _lights: LightDisplay = $LightDisplay
 @onready var _wake_trails: WakeTrailDisplay = $WakeTrailDisplay
-@onready var _whale_trails: WhaleTrailDisplay = $WhaleTrailDisplay
 @onready var _long_shots: LongShotDisplay = $LongShotDisplay
 @onready var _attacks: AttackInput = $AttackInput
 @onready var _wrecks: WreckDisplay = $WreckDisplay
@@ -188,7 +187,6 @@ func _on_view_received(view: PlayerView) -> void:
 	_voyage_markers.show_view(view)
 	_lights.show_view(view)
 	_wake_trails.show_view(view)
-	_whale_trails.show_view(view)
 	_storms.show_view(view)
 	_wrecks.show_view(view)
 	_relics.show_view(view)

@@ -829,15 +829,6 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Des rides en V montrent le sens de la marche, et la trace pâlit en vieillissant.
 - Un joueur ne reçoit que les morceaux à portée de vue de ses navires et de ses ports. Ils ne disent ni quel navire les a laissés, ni à qui il est, ni où il se trouve maintenant.
 - Une tempête efface les traces qu'elle recouvre.
-- Une baleine laisse une tout autre trace : pas de V, mais une file de ronds lisses et une tache d'écume à chaque souffle. Elle dure 45 secondes et suit les mêmes règles de vue et de tempête.
-
-| Race | Ronds | Souffles |
-| --- | --- | --- |
-| Baleine à bosse | serrés, tous les 5 unités | large tache, toutes les 8 secondes |
-| Baleine bleue | grands et espacés, tous les 14 unités | petite tache ronde, toutes les 16 secondes |
-| Cachalot | tous les 8 unités, interrompus quand il plonge | tache étirée, devant lui à gauche, toutes les 6 secondes |
-
-- Une marque de baleine n'apparaît qu'après 8 secondes, quand la baleine est déjà plus loin. Une baleine chassée n'en laisse plus : la trace ne dit jamais où elle est, ni qu'un baleinier caché la poursuit.
 
 ### Vent
 

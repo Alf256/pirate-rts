@@ -69,13 +69,6 @@ static func seen_trails(state: Match, player_id: int) -> Array[WakeTrail]:
 	return seen
 
 
-## Même règle pour les marques des baleines.
-static func seen_whale_trails(state: Match, player_id: int) -> Array[WhaleTrail]:
-	var seen: Array[WhaleTrail] = []
-	seen.assign(_in_sight(state, player_id, state.whale_trails))
-	return seen
-
-
 ## Parmi `pieces`, qui ont toutes une `position`, celles à portée de vue du joueur.
 static func _in_sight(state: Match, player_id: int, pieces: Array) -> Array:
 	if pieces.is_empty():
