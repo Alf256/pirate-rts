@@ -20,6 +20,7 @@ const NAMES: Dictionary[int, String] = {
 	Building.SAWMILL: "sawmill", Building.TRADING_POST: "trading_post", Building.LIGHTHOUSE: "lighthouse",
 	Building.FUR_HOUSE: "fur_house", Building.ROYAL_ARSENAL: "royal_arsenal",
 	Building.MISSION: "mission", Building.MINT: "mint", Building.TAVERN: "tavern",
+	Building.WRECKERS_LIGHT: "wreckers_light",
 }
 
 
@@ -51,6 +52,9 @@ func _draw_all() -> void:
 		await process_frame
 	for building: int in NAMES:
 		if not FactionModels.BUILDINGS[building].has(faction):
+			continue
+		# Les Pirates n'ont que celui des naufrageurs.
+		if building == Building.LIGHTHOUSE and faction == Faction.PIRATE:
 			continue
 		var model: Node3D = FactionModels.create(FactionModels.building_scene(building, faction))
 		if PIECES.has(building):

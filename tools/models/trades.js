@@ -6,7 +6,7 @@ import { house, STYLES } from './houses.js';
 import { bale, pelt } from './landmarks.js';
 import { SCALE } from './ports.js';
 import { barrel, cart, crate, rocks, sacks } from './props.js';
-import { chimney } from './roofs.js';
+import { chimney, cover } from './roofs.js';
 import { gable } from './shared.js';
 
 /**
@@ -42,7 +42,7 @@ function leanTo(b, width, depth, height, tile) {
   b.box('greyPlanks', [0.06, height + 0.6, width], -depth / 2, height / 2 - 0.05, 0);
   const [half, front, back] = [width / 2 + 0.2, depth / 2 + 0.24, -depth / 2 - 0.12];
   const [low, high] = [height - 0.02, height + 0.52];
-  b.sheet(tile, [[front, low, half], [front, low, -half], [back, high, -half], [back, high, half]]);
+  cover(b, tile, [[front, low, half], [front, low, -half]], [[back, high, half], [back, high, -half]]);
   b.sheet('darkPlanks', [[front, low - 0.05, -half], [front, low - 0.05, half], [back, high - 0.05, half], [back, high - 0.05, -half]]);
 }
 

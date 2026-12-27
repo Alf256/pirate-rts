@@ -3,6 +3,7 @@ import { Builder } from './builder.js';
 import { late } from './late_upgrades.js';
 import { court, GROUND } from './courts.js';
 import { SCALE } from './ports.js';
+import { cover } from './roofs.js';
 import {
   barrel, cannon, cannonballs, crate, lantern, pot, sacks, shrub,
 } from './props.js';
@@ -157,7 +158,7 @@ function barracksThird() {
   court(b, 'stone', 0, -3.1, 4.8, 1.9);
   b.at(-0.9, GROUND, -3.3, 0, () => {
     for (const [x, z, h] of [[-1.15, -0.45, 1.75], [0, -0.45, 1.75], [1.15, -0.45, 1.75], [-1.15, 0.5, 1.35], [1.15, 0.5, 1.35]]) b.box('darkPlanks', [0.11, h, 0.11], x, h / 2, z);
-    b.sheet('shingles', [[-1.35, 1.34, 0.72], [1.35, 1.34, 0.72], [1.35, 1.86, -0.62], [-1.35, 1.86, -0.62]]);
+    cover(b, 'shingles', [[-1.35, 1.34, 0.72], [1.35, 1.34, 0.72]], [[-1.35, 1.86, -0.62], [1.35, 1.86, -0.62]]);
     b.sheet('darkPlanks', [[1.35, 1.28, 0.72], [-1.35, 1.28, 0.72], [-1.35, 1.8, -0.62], [1.35, 1.8, -0.62]]);
     b.box('planks', [2.3, 1.2, 0.06], 0, 0.7, -0.45);
     // Fusils, sabres et boucliers accrochés au mur.
