@@ -11,6 +11,8 @@ const HUT_PLACE: Vector2 = Vector2(-30, 30)
 const PLENTY: int = 999
 const RESERVE: StringName = FarmExtensionSystem.EXTEND_RESERVE
 const MILL: StringName = FarmExtensionSystem.EXTEND_MILL
+const WATER_SAW: StringName = FarmExtensionSystem.EXTEND_SAW
+const NURSERY: StringName = FarmExtensionSystem.EXTEND_NURSERY
 
 var _balance: Balance
 var _simulation: Simulation
@@ -22,6 +24,7 @@ func before_test() -> void:
 	var map := SeaMap.open_sea()
 	map.deposits.append(Deposit.create(Goods.FOOD, FIELD))
 	map.deposits.append(Deposit.create(Goods.STONE, QUARRY))
+	TestMaps.plant(map, SAWMILL_PLACE + Vector2(0, -15), 30)
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [Vector2(0, 300), Vector2(1000, 300)],
 		_balance.target_score, map, [Vector2.ZERO, Vector2(1000, 0)]
@@ -106,6 +109,37 @@ func test_a_sawmill_and_a_hut_each_get_their_own_reserve() -> void:
 	assert_array(Array(_port().building_reserves)).is_equal([3])
 
 
+func test_a_sawmill_gets_a_water_saw_and_a_nursery_up_to_level_five() -> void:
+	for type: StringName in [WATER_SAW, NURSERY]:
+		for level: int in Balance.MAX_LEVEL:
+			assert_int(_sawmill_level(type)).is_equal(level)
+			assert_str(_extend_building(type, SAWMILL_PLACE)).is_empty()
+			TestMaps.finish_works(_simulation)
+		assert_int(_sawmill_level(type)).is_equal(5)
+		assert_str(_extend_building(type, SAWMILL_PLACE)).contains("maximum")
+		assert_str(_extend(type, Goods.FOOD)).contains("Seule une scierie")
+		assert_str(_extend_building(type, HUT_PLACE)).contains("Seule une scierie")
+	assert_int(_port().building_levels[0]).is_equal(1)
+	var seen: Port = Port.from_dict(_port().to_dict(false))
+	assert_int(FarmExtension.level_of(seen, FarmExtension.WATER_SAW, Goods.WOOD, 0)).is_equal(5)
+	assert_int(FarmExtension.level_of(seen, FarmExtension.NURSERY, Goods.WOOD, 0)).is_equal(5)
+
+
+func test_each_level_of_the_water_saw_gives_a_tenth_more_wood() -> void:
+	var cart: FarmCart = _state.farm_cart_at(SAWMILL_PLACE)
+	for level: int in Balance.MAX_LEVEL + 1:
+		_port().building_saws[0] = level
+		_port().stockpile[Goods.WOOD] = 0
+		cart.is_loading = false
+		cart.step = FarmCart.Step.LOAD
+		cart.carried = Goods.NONE
+		_simulation.advance(Simulation.STEP)
+		var walk: float = 2.0 * RoadSystem.length_of(cart.road) / _balance.cart_speed
+		assert_float(cart.loading_time).is_equal_approx(
+			_balance.sawmill_time / (1.0 + 0.1 * level) - walk, 0.01
+		)
+
+
 func test_an_exploitation_has_one_site_at_a_time() -> void:
 	assert_str(_extend(RESERVE, Goods.FOOD)).is_empty()
 	assert_str(_extend(MILL, Goods.FOOD)).contains("en cours")
@@ -150,6 +184,12 @@ func _extend_building(type: StringName, place: Vector2) -> String:
 func _level(type: StringName) -> int:
 	return FarmExtension.level_of(
 		_port(), FarmExtensionSystem.EXTENSIONS[type], Goods.FOOD, -1
+	)
+
+
+func _sawmill_level(type: StringName) -> int:
+	return FarmExtension.level_of(
+		_port(), FarmExtensionSystem.EXTENSIONS[type], Goods.WOOD, 0
 	)
 
 

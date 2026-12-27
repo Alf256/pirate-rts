@@ -186,8 +186,10 @@ func _fit_camera() -> void:
 
 
 ## Les routes proches suivent le sol : elles se redessinent ensuite, avec la même vue.
-func _level_town(port_id: int, places: PackedVector2Array) -> void:
-	for place: Vector2 in _map_display.level_town(port_id, places):
+func _level_town(
+	port_id: int, places: PackedVector2Array, levels: Dictionary[Vector2, Vector2]
+) -> void:
+	for place: Vector2 in _map_display.level_town(port_id, places, levels):
 		_roads.forget_around(place, LevelledGround.REACH)
 
 

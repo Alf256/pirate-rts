@@ -15,6 +15,9 @@ const LEFT_EDGE: String = "edge_left"
 const RIGHT_EDGE: String = "edge_right"
 ## Logis du scieur, ajouté au modèle de la scierie.
 const RESERVE: String = "Reserve"
+const WATER_SAW: String = "WaterSaw"
+const NURSERY: String = "Nursery"
+const FENCE: String = "Fence"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
@@ -168,17 +171,41 @@ func show_building_level(index: int, level: int) -> void:
 
 ## La réserve d'une scierie ou d'une cabane de pêcheur, qui grandit avec son niveau.
 func show_reserve(index: int, level: int) -> void:
-	var title: String = "%s%d" % [RESERVE, level]
-	if level == 0 or _models[index].has_node(title):
+	if _is_new_annex(index, RESERVE, level):
+		_add_annex(index, RESERVE, level, ReserveModels.create(
+			_faction, Building.HARVESTS[_buildings[index]], level, _buildings[index]
+		))
+
+
+## La scie à eau et la pépinière d'une scierie, un modèle par niveau, dans une même clôture.
+func show_sawmill_extensions(index: int, saw_level: int, nursery_level: int) -> void:
+	if _buildings[index] != Building.SAWMILL:
 		return
+	var fence: PackedScene = FarmhouseModels.sawmill_fence(saw_level > 0, nursery_level > 0)
+	var fence_size: int = 1 + FarmhouseModels.SAWMILL_FENCES.find(fence)
+	if _is_new_annex(index, FENCE, fence_size):
+		_add_annex(index, FENCE, fence_size, FactionModels.create(fence))
+	if _is_new_annex(index, WATER_SAW, saw_level):
+		var saw: Node3D = FactionModels.create(FarmhouseModels.water_saw_scene(_faction, saw_level))
+		_add_annex(index, WATER_SAW, saw_level, saw)
+		TownLife.animate(saw, _faction, ModelScale.BUILDING)
+	if _is_new_annex(index, NURSERY, nursery_level):
+		_add_annex(index, NURSERY, nursery_level, FactionModels.create(
+			FarmhouseModels.nursery_scene(_faction, nursery_level)
+		))
+
+
+func _is_new_annex(index: int, title: String, level: int) -> bool:
+	return level > 0 and not _models[index].has_node("%s%d" % [title, level])
+
+
+## L'annexe d'un bâtiment remplace celle du niveau d'avant.
+func _add_annex(index: int, title: String, level: int, annex: Node3D) -> void:
 	for old: Node in _models[index].get_children():
-		if old.name.begins_with(RESERVE):
+		if old.name.begins_with(title):
 			old.queue_free()
-	var reserve: Node3D = ReserveModels.create(
-		_faction, Building.HARVESTS[_buildings[index]], level, _buildings[index]
-	)
-	reserve.name = title
-	_models[index].add_child(reserve)
+	annex.name = "%s%d" % [title, level]
+	_models[index].add_child(annex)
 
 
 ## Le port devenu Fort s'entoure de murs, dès ses travaux. Ils suivent ses ailes, présentes ou non.
