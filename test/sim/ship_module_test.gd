@@ -27,7 +27,7 @@ func before_test() -> void:
 func test_each_level_opens_one_choice_between_at_least_two_modules() -> void:
 	for player_id: int in [1, 2, 3]:
 		var faction: int = _state().players[player_id].faction
-		for level: int in [1, 2, 3]:
+		for level: int in [1, 2]:
 			_ship(player_id).level = level
 			var choices: Array[int] = ShipModule.open_choices(_ship(player_id), faction)
 			assert_int(choices.size()).is_greater_equal(2)
@@ -36,14 +36,17 @@ func test_each_level_opens_one_choice_between_at_least_two_modules() -> void:
 			assert_array(ShipModule.open_choices(_ship(player_id), faction)).is_empty()
 			for module: int in choices:
 				assert_str(_install(player_id, module)).is_not_empty()
-		assert_int(_seen(player_id, player_id).modules.size()).is_equal(3)
+		assert_int(_seen(player_id, player_id).modules.size()).is_equal(2)
+		# Le niveau 3 n'ouvre pas de troisième emplacement.
+		_ship(player_id).level = 3
+		assert_array(ShipModule.open_choices(_ship(player_id), faction)).is_empty()
 
 
 func test_a_late_module_comes_before_the_next_one() -> void:
 	_ship(1).level = 3
-	assert_str(_install(FRENCH_ID, ShipModule.LONG_GUNS)).is_not_empty()
+	assert_str(_install(FRENCH_ID, ShipModule.LARGE_RUDDER)).is_not_empty()
 	assert_str(_install(FRENCH_ID, ShipModule.LARGE_HOLD)).is_empty()
-	assert_str(_install(FRENCH_ID, ShipModule.LONG_GUNS)).is_empty()
+	assert_str(_install(FRENCH_ID, ShipModule.LARGE_RUDDER)).is_empty()
 
 
 func test_it_is_paid_and_refused_far_from_a_port_or_without_goods() -> void:
@@ -72,13 +75,13 @@ func test_a_hidden_ship_never_prevents_a_purchase() -> void:
 	_balance.port_vision = 50.0
 	_ship(1).level = 3
 	assert_int(_simulation.view_for(FRENCH_ID).ships.size()).is_equal(1)
-	for level: int in [1, 2, 3]:
+	for level: int in [1, 2]:
 		assert_str(_install(FRENCH_ID, ShipModule.choices(level, Faction.FRENCH)[0])).is_empty()
 
 
 func test_every_module_can_be_paid_by_those_who_choose_it() -> void:
 	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
-		for level: int in [1, 2, 3]:
+		for level: int in [1, 2]:
 			for module: int in ShipModule.choices(level, faction):
 				for goods: int in _balance.module_cost[module]:
 					assert_bool(Goods.can_obtain(faction, goods)).is_true()
@@ -99,29 +102,9 @@ func test_the_large_hold_carries_one_more_cargo() -> void:
 	assert_array(_seen(FRENCH_ID, 1).hold).is_equal([Goods.FURS, Goods.FURS])
 
 
-func test_long_guns_shoot_farther() -> void:
-	TestBalance.sure_shots(_balance)
-	var reach: float = _balance.gun_stats[GunType.SHORT].reach
-	_ship(3).position = _ship(1).position + Vector2(0, reach * 1.2)
-	_simulation.advance(Simulation.STEP)
-	var hull: float = _ship(3).hull
-	assert_float(hull).is_equal(_balance.max_hull_of(_ship(3)))
-	_ship(1).modules = [ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS]
-	_simulation.advance(Simulation.STEP)
-	assert_float(_ship(3).hull).is_less(hull)
-
-
-func test_light_carriages_reload_faster() -> void:
-	_ship(1).modules = [ShipModule.LARGE_HOLD, ShipModule.LIGHT_CARRIAGES]
-	_ship(3).position = _ship(1).position + Vector2(0, 15)
-	_simulation.advance(Simulation.STEP)
-	var reload: float = maxf(_seen(FRENCH_ID, 1).larboard_reload, _seen(FRENCH_ID, 1).starboard_reload)
-	assert_float(reload).is_equal_approx(_balance.gun_reload_time * 0.75, 0.01)
-
-
 func test_a_doubled_hull_adds_its_points_at_once() -> void:
 	_ship(1).level = 3
-	_ship(1).modules = [ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS]
+	_ship(1).modules = [ShipModule.LARGE_HOLD]
 	_ship(1).hull -= 40.0
 	_install(FRENCH_ID, ShipModule.DOUBLED_HULL)
 	var full: float = _balance.max_hull * 1.25

@@ -739,8 +739,6 @@ var module_effects: Dictionary[int, Dictionary] = {
 	ShipModule.LARGE_HOLD: {&"speed": 0.9},
 	ShipModule.REINFORCED_SAILS: {&"speed": 1.15},
 	ShipModule.GRAPNELS: {},
-	ShipModule.LONG_GUNS: {&"gun_reach": 1.25},
-	ShipModule.LIGHT_CARRIAGES: {&"gun_reload": 0.75},
 	ShipModule.DOUBLED_HULL: {&"hull": 1.25},
 	ShipModule.LARGE_RUDDER: {&"turn_rate": 1.4},
 }  # Repère
@@ -752,8 +750,6 @@ var module_cost: Dictionary[int, Dictionary] = {
 	ShipModule.LARGE_HOLD: _cost({Goods.WOOD: 3, Goods.STONE: 1}),
 	ShipModule.REINFORCED_SAILS: _cost({Goods.WOOD: 1, Goods.CLOTH: 1}),
 	ShipModule.GRAPNELS: _cost({Goods.WOOD: 2, Goods.STONE: 1}),
-	ShipModule.LONG_GUNS: _cost({Goods.STONE: 2, Goods.GUNPOWDER: 1}),
-	ShipModule.LIGHT_CARRIAGES: _cost({Goods.WOOD: 3, Goods.STONE: 1}),
 	ShipModule.DOUBLED_HULL: _cost({Goods.WOOD: 4, Goods.STONE: 2}),
 	ShipModule.LARGE_RUDDER: _cost({Goods.WOOD: 2, Goods.CLOTH: 1}),
 }  # Repère
@@ -784,6 +780,11 @@ var whaler_level_experience: Array[int] = [2, 5, 9, 14, 20, 27]
 var upgrade_hold: int = 1
 var upgrade_speed: float = 0.1
 var upgrade_harpoon: float = 0.1
+## Améliorations de combat : ce qui reste de la recharge, puis la chance de toucher ajoutée en
+## deçà ou au-delà de `close_distance`, la bonne distance d'un canon court.
+var upgrade_gun_reload: float = 0.85
+var upgrade_hit_chance: float = 0.1
+var close_distance: float = 24.0
 
 # Combat
 ## Bordée : chaque canon du flanc tire un boulet, qui touche ou tombe à l'eau.
@@ -817,6 +818,9 @@ var ammo_damage: Dictionary[int, Array] = {Ammo.ROUND_SHOT: [1.0, 1.0]}
 var hit_chance_base: float = 0.5
 var hit_level_chance: float = 0.08
 var hit_bad_distance: float = 1.0 / 3.0
+## Une baleine se touche mal au canon : sa part de la chance normale, et les dégâts qui la tuent.
+var whale_hit_share: float = 1.0 / 3.0
+var whale_hull: float = 30.0  # Repère
 ## Chance qu'une bordée chavire une baleinière partie à l'abordage de ce côté.
 var boat_hit_chance: float = 0.15  # Repère
 ## Distance où un pirate tire « à bout portant », avec la compétence.
@@ -1103,7 +1107,7 @@ func factor_of(ship: Ship, stat: StringName) -> float:
 	for module: int in ship.modules:
 		factor *= module_effects[module].get(stat, 1.0)
 	if stat == &"speed":
-		factor *= 1.0 + ship.upgrades.count(WhalerUpgrade.WINDWARD) * upgrade_speed
+		factor *= 1.0 + ship.upgrades.count(ShipUpgrade.WINDWARD) * upgrade_speed
 		factor *= 1.0 - ship.gun_count() * gun_weight
 	return factor * ship_skill_factor(ship, stat)
 
@@ -1149,7 +1153,10 @@ func max_hull_of(ship: Ship) -> float:
 
 
 func gun_reload_time_of(ship: Ship) -> float:
-	return gun_reload_time * factor_of(ship, &"gun_reload")
+	return (
+		gun_reload_time * factor_of(ship, &"gun_reload")
+		* pow(upgrade_gun_reload, ship.upgrades.count(ShipUpgrade.RAPID_FIRE))
+	)
 
 
 ## Canons que ce navire peut porter.
@@ -1210,7 +1217,12 @@ func hit_chance(ship: Ship, gun: int, distance: float) -> float:
 		return 0.0
 	var chance: float = clampf(hit_chance_base + (ship.level - 1) * hit_level_chance, 0.0, 1.0)
 	chance *= 1.0 - ship.shaken
-	return chance if is_good_gun_distance(ship, gun, distance) else chance * hit_bad_distance
+	if not is_good_gun_distance(ship, gun, distance):
+		chance *= hit_bad_distance
+	var helpful: int = (
+		ShipUpgrade.GENEROUS_POWDER if distance <= close_distance else ShipUpgrade.BALLISTICS
+	)
+	return minf(chance + ship.upgrades.count(helpful) * upgrade_hit_chance, 1.0)
 
 
 ## Chance moyenne d'un boulet de ce navire à cette distance, tous canons à portée compris.
@@ -1223,6 +1235,11 @@ func broadside_chance(ship: Ship, distance: float) -> float:
 			count += guns[gun]
 			sum += guns[gun] * hit_chance(ship, gun, distance)
 	return sum / count if count > 0 else 0.0
+
+
+## La même chance, sur une baleine.
+func whale_shot_chance(ship: Ship, distance: float) -> float:
+	return broadside_chance(ship, distance) * whale_hit_share
 
 
 ## Dégâts d'un boulet qui touche.
@@ -1324,7 +1341,7 @@ func holds_of(ship: Ship) -> int:
 		return 0
 	return (
 		stats_of(ship).holds + ship.modules.count(ShipModule.LARGE_HOLD) * large_hold
-		+ ship.upgrades.count(WhalerUpgrade.HOLD) * upgrade_hold
+		+ ship.upgrades.count(ShipUpgrade.HOLD) * upgrade_hold
 	)
 
 
@@ -1341,7 +1358,7 @@ func whale_level(escapes: int) -> int:
 func harpoon_chance(ship: Ship, whale: Whale) -> float:
 	var chance: float = clampf(
 		harpoon_chance_base + (ship.level - whale.level) * harpoon_level_chance
-		+ ship.upgrades.count(WhalerUpgrade.HARPOON) * upgrade_harpoon, 0.0, 1.0
+		+ ship.upgrades.count(ShipUpgrade.HARPOON) * upgrade_harpoon, 0.0, 1.0
 	)
 	return chance if is_good_harpoon_distance(ship, whale) else chance * harpoon_bad_distance
 
