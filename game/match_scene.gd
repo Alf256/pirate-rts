@@ -33,6 +33,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _voyage_markers: VoyageMarkers = $VoyageMarkers
 @onready var _score: ScorePanel = $Interface/ScorePanel
 @onready var _skills: SkillsScreen = $Interface/SkillsScreen
+@onready var _naming: ColonyNaming = $Interface/ColonyNaming
 @onready var _quests: QuestPanel = $Interface/QuestPanel
 @onready var _sea_route: SeaRoute = $SeaRoute
 @onready var _combat: CombatDisplay = $CombatDisplay
@@ -153,6 +154,10 @@ func _ready() -> void:
 	_control_bar.port_selected.connect(_deposits.show_selected)
 	_voyages.order_given.connect(_client.send_order)
 	_skills.order_given.connect(_client.send_order)
+	# Le livre de bord couvre tout l'écran au début : la colonie se nomme après.
+	_naming.is_waiting = _skills.is_open
+	_naming.order_given.connect(_client.send_order)
+	_client.event_received.connect(_naming.show_event)
 	_quests.order_given.connect(_client.send_order)
 	_voyages.shown_on_map.connect(_camera.look_at_map)
 
@@ -186,6 +191,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_score.show_view(view)
 	_voyages.show_view(view)
 	_skills.show_view(view)
+	_naming.show_view(view)
 	_quests.show_view(view)
 	_sea_route.show_view(view)
 	_voyage_markers.show_view(view)

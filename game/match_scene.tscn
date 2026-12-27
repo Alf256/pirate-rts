@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://game/deposits/deposit_display.gd" id="deposit_display"]
 [ext_resource type="Script" path="res://game/wildlife/wildlife.gd" id="wildlife"]
 [ext_resource type="PackedScene" path="res://game/orders/loading_menu.tscn" id="loading_menu"]
+[ext_resource type="PackedScene" path="res://game/ports/colony_naming.tscn" id="colony_naming"]
 [ext_resource type="PackedScene" path="res://game/control_bar/control_bar.tscn" id="control_bar"]
 [ext_resource type="Script" path="res://game/worksites/worksite_display.gd" id="worksite_display"]
 [ext_resource type="Script" path="res://game/soldiers/soldiers_display.gd" id="soldiers_display"]
@@ -166,6 +167,8 @@ script = ExtResource("wind")
 [node name="ScorePanel" parent="Interface" instance=ExtResource("12")]
 
 [node name="QuestPanel" parent="Interface" instance=ExtResource("quests")]
+
+[node name="ColonyNaming" parent="Interface" instance=ExtResource("colony_naming")]
 
 [node name="SkillsScreen" parent="Interface" instance=ExtResource("skills")]
 layout_mode = 3
