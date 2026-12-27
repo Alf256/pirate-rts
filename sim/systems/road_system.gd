@@ -1,6 +1,6 @@
 class_name RoadSystem
 extends GameSystem
-## Une route relie la porte de l'entrepôt, ou du port s'il n'y en a pas, à celle de chaque
+## Une route relie la porte de l'entrepôt, sinon celle du Fort ou du port, à celle de chaque
 ## bâtiment et de chaque exploitation, dès le début de leur chantier. Une charrette apporte aux bâtiments qui en
 ## consomment le chargement d'une recette, d'un navire ou d'une recrue : le travail commence
 ## quand il est arrivé. Sans chemin à pied, il n'y a ni route ni porteurs et le bâtiment
@@ -124,14 +124,15 @@ func _trace(state: Match, port: Port) -> void:
 		ground = _ground_of(state, port, place)
 	ground.close_walls(_walls_around(state, port))
 	var depots: Array[Doorway] = _depots_of(state, port)
-	var warehouse: int = port.buildings.find(Building.WAREHOUSE)
+	# Aucune route ne va du dépôt à lui-même.
+	var depot: int = _depot_of(port, sites)
 	for index: int in port.buildings.size():
-		if index != warehouse:
+		if port.buildings[index] != depot:
 			_lay(port, ground, depots, port.building_places[index], Doorway.of_building(
 				state.map, port, index, state.balance
 			))
 	for site: Worksite in sites:
-		if site.kind == Worksite.Kind.BUILDING and site.building != Building.WAREHOUSE:
+		if site.kind == Worksite.Kind.BUILDING and site.building != depot:
 			_lay(port, ground, depots, site.place, Doorway.of_site(
 				state.map, site.building, site.place, site.turn, state.balance
 			))
@@ -183,16 +184,25 @@ static func _shortest(
 	return road
 
 
-## Portes d'où partent les routes : celles de l'entrepôt, dès son chantier, puisqu'il ferme
-## celle du port ; sinon celles du port.
+## Portes d'où partent les routes : celles du dépôt ou, sans lui, du port.
 static func _depots_of(state: Match, port: Port) -> Array[Doorway]:
-	var warehouse: int = port.buildings.find(Building.WAREHOUSE)
-	if warehouse >= 0:
-		return Doorway.of_building(state.map, port, warehouse, state.balance)
-	for site: Worksite in state.worksites_of(port):
-		if site.kind == Worksite.Kind.BUILDING and site.building == Building.WAREHOUSE:
-			return Doorway.of_site(state.map, site.building, site.place, 0, state.balance)
-	return Doorway.of_port(state.map, port.position, state.balance)
+	var depot: int = _depot_of(port, state.worksites_of(port))
+	if depot == Building.NONE:
+		return Doorway.of_port(state.map, port.position, state.balance)
+	var index: int = port.buildings.find(depot)
+	var place: Vector2 = (
+		port.building_places[index] if index >= 0
+		else PortExtension.place_of(state.map, port.position, depot)
+	)
+	return Doorway.of_site(state.map, depot, place, 0, state.balance)
+
+
+## L'entrepôt ou, à défaut, le Fort, dès leur chantier : ils ferment la porte du port.
+static func _depot_of(port: Port, sites: Array[Worksite]) -> int:
+	for building: int in [Building.WAREHOUSE, Building.FORT]:
+		if port.has_building(building) or BuildingSystem.sites_for(sites, building) > 0:
+			return building
+	return Building.NONE
 
 
 ## Le terrain couvre la ville et ses gisements. Un phare peut se bâtir plus loin : il est

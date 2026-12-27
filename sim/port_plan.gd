@@ -10,13 +10,11 @@ const LAUNCH_STEP: float = 2.0
 const LAUNCH_ENOUGH: float = 16.0
 ## Du milieu du chantier naval au bout de sa cale.
 const LAUNCH_START: float = 7.4
-## Du port au milieu du Fort, derrière les deux ailes : le plus loin possible, tant que le
-## sol reste assez plat.
-const CITADEL_FARTHEST: float = 16.5
-const CITADEL_NEAREST: float = 14.5
+## Du milieu du port à celui de ses murs, quand il devient un Fort : contre son rempart, ou un
+## peu plus loin si les ailes manquent de place.
+const CITADEL_NEAREST: float = 11.0
+const CITADEL_FARTHEST: float = 14.5
 const CITADEL_STEP: float = 0.5
-## Différence de hauteur permise sous ses bastions : les travaux aplanissent le reste.
-const CITADEL_SLOPE: float = 2.6
 ## Le quai et ses bâtiments s'écartent de cette distance de leur milieu.
 const WING_DEPTH: float = 3.4
 
@@ -31,7 +29,6 @@ static func create(map: SeaMap, port: Vector2) -> PortPlan:
 	var plan := PortPlan.new()
 	plan._port = port
 	plan.shore = Waterfront.create(map, port)
-	plan._citadel = _citadel_behind(map, port, plan.shore.sea())
 	var random := RandomNumberGenerator.new()
 	random.seed = int(port.x) * 73856093 ^ int(port.y) * 19349663
 	var yard: PortWing = plan._best_shipyard(map, random)
@@ -46,10 +43,11 @@ static func create(map: SeaMap, port: Vector2) -> PortPlan:
 	# Deux fois la même placette ferait un port moins vivant.
 	if yard.face == plan.wings[Building.WAREHOUSE].face:
 		yard.face = (yard.face + 1) % PortWing.FACES
+	plan._citadel = plan._place_citadel()
 	return plan
 
 
-## Où se bâtit le Fort.
+## Milieu des murs qu'un Fort ajoute au port.
 func citadel() -> Vector2:
 	return _citadel
 
@@ -79,20 +77,19 @@ func is_reserved(place: Vector2, radius: float) -> bool:
 	return false
 
 
-static func _citadel_behind(map: SeaMap, port: Vector2, sea: Vector2) -> Vector2:
-	var behind: float = CITADEL_FARTHEST
-	while behind > CITADEL_NEAREST and _slope(map, port - sea * behind) > CITADEL_SLOPE:
-		behind -= CITADEL_STEP
-	return port - sea * behind
+func _place_citadel() -> Vector2:
+	var behind: float = CITADEL_NEAREST
+	while behind < CITADEL_FARTHEST and _touches_a_wing(_port - shore.sea() * behind):
+		behind += CITADEL_STEP
+	return _port - shore.sea() * behind
 
 
-static func _slope(map: SeaMap, place: Vector2) -> float:
-	var heights: Array[float] = []
-	for corner: int in 8:
-		heights.append(map.height_at(
-			place + Vector2.from_angle(TAU * corner / 8.0) * Balance.FORT_RADIUS
-		))
-	return (heights.max() as float) - (heights.min() as float)
+func _touches_a_wing(place: Vector2) -> bool:
+	return wings.values().any(func(wing: PortWing) -> bool:
+		return Array(wing.walls()).any(func(wall: Vector3) -> bool:
+			return place.distance_to(Vector2(wall.x, wall.y)) < wall.z + Balance.FORT_RADIUS
+		)
+	)
 
 
 ## Longueur d'eau libre au bout de la cale de ce chantier naval, `LAUNCH_RUN` au plus.
