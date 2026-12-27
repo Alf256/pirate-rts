@@ -24,7 +24,7 @@ func before_test() -> void:
 	_ship = _state.ships.values()[0]
 	_pirate = _state.ships.values()[1]
 	_ship.level = 3
-	_ship.modules = [ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS]
+	_ship.modules = [ShipModule.LARGE_HOLD, ShipModule.LARGE_RUDDER]
 
 
 func test_the_rebuilt_flagship_takes_its_modules_back() -> void:
@@ -41,7 +41,7 @@ func test_the_rebuilt_flagship_takes_its_modules_back() -> void:
 	_simulation.advance(_balance.wreck_search_time - 1.0)
 	assert_float(_view(FRENCH_ID).wrecks[FRENCH_ID].search_progress).is_equal_approx(0.8, 0.02)
 	_simulation.advance(1.5)
-	assert_array(_ship.modules).is_equal([ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS])
+	assert_array(_ship.modules).is_equal([ShipModule.LARGE_HOLD, ShipModule.LARGE_RUDDER])
 	assert_dict(_view(FRENCH_ID).wrecks).is_empty()
 	assert_int(_simulation.take_events(FRENCH_ID).filter(func(event: MatchEvent) -> bool:
 		return event.type == WreckSystem.RECOVERED
@@ -70,11 +70,13 @@ func test_no_other_ship_can_take_them() -> void:
 func test_modules_go_back_to_their_slot_and_a_later_one_stays() -> void:
 	_sink()
 	_ship.is_raft = false
-	_ship.modules = [ShipModule.REINFORCED_SAILS, ShipModule.LIGHT_CARRIAGES, ShipModule.DOUBLED_HULL]
+	# L'épave n'a gardé que le premier.
+	_state.wrecks[FRENCH_ID].modules = [ShipModule.LARGE_HOLD]
+	_ship.modules = [ShipModule.REINFORCED_SAILS, ShipModule.DOUBLED_HULL]
 	_ship.hull = _balance.max_hull_of(_ship)
 	_simulation.advance(_balance.wreck_search_time + 0.5)
 	assert_array(_ship.modules).is_equal(
-		[ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS, ShipModule.DOUBLED_HULL]
+		[ShipModule.LARGE_HOLD, ShipModule.DOUBLED_HULL]
 	)
 	assert_float(_ship.hull).is_less_equal(_balance.max_hull_of(_ship))
 

@@ -24,29 +24,27 @@ func before_test() -> void:
 			port.stockpile[goods] = STOCK
 	_ship = _simulation._state.ships[1]
 	_ship.level = 3
-	_ship.modules = [ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS]
+	_ship.modules = [ShipModule.LARGE_HOLD]
 	_port = _simulation._state.ports_of(FRENCH_ID)[0]
 
 
 func test_only_an_arsenal_changes_a_module() -> void:
-	assert_str(_install(ShipModule.LIGHT_CARRIAGES)).contains("arsenal royal")
+	assert_str(_install(ShipModule.REINFORCED_SAILS)).contains("arsenal royal")
 	_give_arsenal(_port, 1)
-	assert_str(_install(ShipModule.LIGHT_CARRIAGES)).is_empty()
-	assert_array(_ship.modules).is_equal([ShipModule.LARGE_HOLD, ShipModule.LIGHT_CARRIAGES])
-	assert_str(_install(ShipModule.LIGHT_CARRIAGES)).is_not_empty()
+	assert_str(_install(ShipModule.REINFORCED_SAILS)).is_empty()
+	assert_array(_ship.modules).is_equal([ShipModule.REINFORCED_SAILS])
+	assert_str(_install(ShipModule.REINFORCED_SAILS)).is_not_empty()
 	assert_str(_install(ShipModule.GRAPNELS)).is_not_empty()
 	# L'emplacement libre se remplit comme avant.
 	assert_str(_install(ShipModule.LARGE_RUDDER)).is_empty()
-	assert_array(_ship.modules).is_equal(
-		[ShipModule.LARGE_HOLD, ShipModule.LIGHT_CARRIAGES, ShipModule.LARGE_RUDDER]
-	)
+	assert_array(_ship.modules).is_equal([ShipModule.REINFORCED_SAILS, ShipModule.LARGE_RUDDER])
 
 
 func test_an_arsenal_out_of_reach_does_not_count() -> void:
 	_simulation._state.add_port(FRENCH_ID, Vector2(300, 0))
 	_give_arsenal(_port, 3)
 	_ship.position = Vector2(300, 0)
-	assert_str(_install(ShipModule.LIGHT_CARRIAGES)).contains("arsenal royal")
+	assert_str(_install(ShipModule.REINFORCED_SAILS)).contains("arsenal royal")
 	assert_str(_install(ShipModule.DOUBLED_HULL)).is_empty()
 	assert_int(_spent()).is_equal(Cost.units(_balance.module_cost[ShipModule.DOUBLED_HULL]))
 
@@ -81,7 +79,7 @@ func test_a_weaker_hull_never_sinks_the_ship() -> void:
 	_ship.hull = 5.0
 	assert_str(_install(ShipModule.LARGE_RUDDER)).is_empty()
 	assert_float(_ship.hull).is_equal(5.0)
-	_ship.modules[2] = ShipModule.DOUBLED_HULL
+	_ship.modules[1] = ShipModule.DOUBLED_HULL
 	_ship.hull = _balance.max_hull_of(_ship)
 	_install(ShipModule.LARGE_RUDDER)
 	assert_float(_ship.hull).is_equal(_balance.max_hull_of(_ship))

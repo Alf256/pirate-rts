@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://game/ships/module_choice.tscn" id="5"]
 [ext_resource type="Texture2D" path="res://assets/hud/flagship.svg" id="6"]
 [ext_resource type="Script" path="res://game/ships/ship_class_choice.gd" id="ship_class_choice"]
-[ext_resource type="Script" path="res://game/ships/whaler_upgrade_choice.gd" id="whaler_upgrade_choice"]
+[ext_resource type="Script" path="res://game/ships/ship_upgrade_choice.gd" id="ship_upgrade_choice"]
 
 [node name="ShipPanel" type="MarginContainer"]
 visible = false
@@ -110,12 +110,12 @@ layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("ship_class_choice")
 
-[node name="WhalerUpgradeChoice" type="HBoxContainer" parent="Details"]
+[node name="ShipUpgradeChoice" type="HBoxContainer" parent="Details"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
-script = ExtResource("whaler_upgrade_choice")
+script = ExtResource("ship_upgrade_choice")
 
 [node name="Repair" parent="Details" instance=ExtResource("4")]
 unique_name_in_owner = true

@@ -1,7 +1,7 @@
 class_name ModuleSystem
 extends GameSystem
 ## Pose un module sur un navire, près d'un port de son propriétaire, contre des
-## ressources. Chaque niveau du navire ouvre un emplacement ; un choix est définitif, sauf
+## ressources. Les deux premiers niveaux du navire ouvrent chacun un emplacement ; un choix est définitif, sauf
 ## près d'un arsenal royal.
 ## L'effet s'applique dans `Balance`, qui donne les valeurs de chaque navire.
 
@@ -10,8 +10,6 @@ const ORDERS: Dictionary[int, StringName] = {
 	ShipModule.LARGE_HOLD: &"install_large_hold",
 	ShipModule.REINFORCED_SAILS: &"install_reinforced_sails",
 	ShipModule.GRAPNELS: &"install_grapnels",
-	ShipModule.LONG_GUNS: &"install_long_guns",
-	ShipModule.LIGHT_CARRIAGES: &"install_light_carriages",
 	ShipModule.DOUBLED_HULL: &"install_doubled_hull",
 	ShipModule.LARGE_RUDDER: &"install_large_rudder",
 }

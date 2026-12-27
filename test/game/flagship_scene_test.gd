@@ -62,7 +62,7 @@ func test_the_panel_offers_to_rebuild_with_the_price() -> void:
 
 
 func test_the_wreck_shows_what_is_left_to_take_back() -> void:
-	_ship.modules = [ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS]
+	_ship.modules = [ShipModule.LARGE_HOLD, ShipModule.DOUBLED_HULL]
 	_ship.hull = 0.0
 	_simulation.advance(0.1)
 	var wrecks: WreckDisplay = auto_free(WreckDisplay.new())
