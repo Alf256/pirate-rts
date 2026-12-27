@@ -13,6 +13,7 @@ static func create_all() -> Array[GameSystem]:
 		HuntingSystem.new(),
 		BuildingSystem.new(),
 		UpgradeSystem.new(),
+		FarmExtensionSystem.new(),
 		BuildingRepairSystem.new(),
 		OpeningSystem.new(),
 		RoadSystem.new(),
@@ -55,6 +56,8 @@ static func create_all() -> Array[GameSystem]:
 		RepairSystem.new(),
 		FlagshipSystem.new(),
 		WreckSystem.new(),
+		# Après les déplacements : un navire doit être arrêté.
+		DerelictSystem.new(),
 		FireStanceSystem.new(),
 		BroadsideSystem.new(),
 		PortCannonSystem.new(),

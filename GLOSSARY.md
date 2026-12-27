@@ -38,7 +38,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chaland | `lighter` | Barque à fond plat amarrée au quai d'un port, que des porteurs déchargent ; un décor |
 | Tournée | `TownLife.Rounder` | Habitant qui travaille à un poste puis marche au suivant (`round_<rôle>`) |
 | Poules | `HenFlock` | Volaille d'une cour, libre dans son terrain (`pen_hen`) ; un décor |
-| Moulin à vent | `FarmhouseModels.MILLS`, repère `vane` | Bâti d'un champ de nourriture dès le niveau 3 ; un décor. Rien à voir avec la poudrière (`POWDER_MILL`) |
+| Moulin à vent | `FarmExtension.MILL`, `Port.mill_level`, `FarmYard.mill_place`, `MillNode` | Extension d'un champ de nourriture, qui accélère sa production ; il se dresse dans la cour de la ferme, agrandie de son côté. Rien à voir avec la poudrière (`POWDER_MILL`) |
 | Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
 | Survol d'une unité | `SoldiersHover` | Nombre, sorte et niveau des soldats sous le pointeur |
@@ -108,7 +108,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |
 | Porteurs | `Porters` | Ceux qui mènent la charrette d'un bâtiment qui consomme des ressources, et apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue |
 | Charrette | `Cart`, `CartNode` | Attelage d'une mule et de son conducteur, qui transporte une ressource à la fois sur les routes |
-| Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle en prend une dans la réserve (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) |
+| Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle en prend une dans la réserve (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) ; la nuit, elle rentre au dépôt (`REST`) et y dort (`is_resting`) |
 | Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
 | Cabane de pêcheur | `Building.FISHING_HUT` | Exploitation du rivage, qui rapporte de la nourriture sans gisement ; bâtie au bord de l'eau (`Building.is_coastal`), elle regarde le large. `Building.HARVESTS` dit ce que rapporte un bâtiment qui est une exploitation |
@@ -120,7 +120,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources |
 | Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
-| Réserve, grenier | `FarmCart.stored`, `Balance.reserve_limit`, `ReserveModels` | Cargaisons prêtes d'une exploitation, qui attendent sa charrette ; le grenier du champ ou l'abri des autres |
+| Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve ou moulin, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
+| Réserve, grenier | `FarmExtension.RESERVE`, `Port.reserve_levels`, `Port.building_reserves`, `FarmCart.stored`, `ReserveModels` | Extension qui garde les cargaisons prêtes d'une exploitation, en attendant sa charrette ; le grenier du champ ou l'abri des autres |
 | Charrette de chantier | `SiteCart` | Charrette d'un port qui porte une ressource à l'un de ses chantiers, puis revient à vide |
 | Ouvriers | `WorksiteDisplay` | Personnages au marteau devant un chantier ; un décor, pas une unité du joueur |
 | Port | `Port` | Stocke, construit, répare et tire |
@@ -195,6 +196,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Cale de construction | `ShipSlip` | Tablier de bois à côté du port où se voit le navire en construction |
 | Saborder | `Scuttle` | Détruire un navire capturé quand la flotte est pleine |
 | Navire amiral | `Flagship` | Premier navire d'un joueur ; il devient un radeau au lieu de disparaître |
+| Épave à explorer | `Derelict`, `DerelictSystem` | Vieux navire échoué en mer dès le début, que le premier navire arrêté à côté vide de ses cargaisons. Rien à voir avec `Wreck` |
 | Épave | `Wreck` | Lieu où le navire amiral a été détruit ; il y reprend ses modules une fois reconstruit |
 | Radeau | `Raft` | Ce qui reste du navire amiral jusqu'à sa reconstruction (`rebuild`) dans un port ; personne ne peut l'attaquer |
 | Navire de secours | `RescueShip` | Navire envoyé à un joueur qui n'en a plus |

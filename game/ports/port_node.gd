@@ -14,6 +14,7 @@ const BUILDING_HEIGHT: float = 5.0
 const LEFT_EDGE: String = "edge_left"
 const RIGHT_EDGE: String = "edge_right"
 ## Logis du scieur, ajouté au modèle de la scierie.
+const RESERVE: String = "Reserve"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
@@ -122,10 +123,6 @@ func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = nu
 		FactionModels.sawmill_at(_faction, place) if building == Building.SAWMILL
 		else FactionModels.building_scene(building, _faction)
 	)
-	if Building.is_exploitation(building):
-		model.add_child(FactionModels.create(
-			ReserveModels.scene(_faction, Building.HARVESTS[building], building)
-		))
 	_add_to_town(model, place, yaw, wing)
 	PortCannon.mount(model, _faction)
 	if wing != null:
@@ -167,6 +164,21 @@ func show_building_level(index: int, level: int) -> void:
 	_model_levels[index] = maxi(_model_levels[index], level)
 	if _buildings[index] == Building.WRECKERS_LIGHT:
 		_beacon.show_range(_balance.wreckers_light_range[level - 1])
+
+
+## La réserve d'une scierie ou d'une cabane de pêcheur, qui grandit avec son niveau.
+func show_reserve(index: int, level: int) -> void:
+	var title: String = "%s%d" % [RESERVE, level]
+	if level == 0 or _models[index].has_node(title):
+		return
+	for old: Node in _models[index].get_children():
+		if old.name.begins_with(RESERVE):
+			old.queue_free()
+	var reserve: Node3D = ReserveModels.create(
+		_faction, Building.HARVESTS[_buildings[index]], level, _buildings[index]
+	)
+	reserve.name = title
+	_models[index].add_child(reserve)
 
 
 ## Le port devenu Fort s'entoure de murs, dès ses travaux. Ils suivent ses ailes, présentes ou non.

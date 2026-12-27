@@ -64,7 +64,6 @@ func test_each_level_speeds_up_this_exploitation_alone() -> void:
 
 
 func test_a_sawmill_improves_the_same_way() -> void:
-	_simulation.advance(_balance.sawmill_time)
 	assert_float(_whole_time(Goods.WOOD)).is_equal_approx(_balance.sawmill_time, 0.01)
 	_port().stockpile[Goods.WOOD] = 5
 	_port().level = 5
@@ -167,6 +166,32 @@ func test_the_yard_of_a_house_touches_its_field() -> void:
 		)
 
 
+## La cour d'un champ garde la place d'un moulin, à côté de la maison mais pas contre elle.
+func test_every_field_keeps_room_for_a_mill_on_the_real_map() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for deposit: Deposit in map.deposits:
+		var yard: FarmYard = map.farm_yard(deposit)
+		assert_bool(yard.mill_side != 0).is_equal(deposit.goods == Goods.FOOD)
+		if yard.mill_side == 0:
+			continue
+		var place: Vector2 = yard.mill_place()
+		assert_float(yard.distance_to(place)).is_equal(0.0)
+		assert_float(place.distance_to(yard.place)).is_between(8.0, 9.5)
+		var why: String = "Moulin en %s" % place
+		# Une pente s'aplanit, mais rien ne cache la maison ni le moulin au joueur.
+		assert_float(map.height_at(place)).override_failure_message(why).is_greater(Farmhouse.LOWEST)
+		for spot: Vector2 in [yard.place, place]:
+			assert_bool(Farmhouse._is_hidden(map, spot)).override_failure_message(why).is_false()
+		assert_array(Array(map.forest().near(place, FarmYard.MILL_ROOM))).is_empty()
+
+
+func test_nothing_is_built_on_the_place_of_a_mill() -> void:
+	var place: Vector2 = _state.map.mill_place(_state.map.deposits[0])
+	assert_str(_simulation.submit(
+		FRENCH_ID, BuildingSystem.build_order(_port().id, Building.DISTILLERY, place)
+	)).contains("maison")
+
+
 func test_nothing_is_built_on_the_place_of_a_house() -> void:
 	var place: Vector2 = _state.map.farmhouse_place(_state.map.deposits[0])
 	assert_str(_simulation.submit(
@@ -178,13 +203,13 @@ func _upgrade(goods: int) -> String:
 	return _simulation.submit(FRENCH_ID, UpgradeSystem.exploitation_order(_port().id, goods))
 
 
-## Durée d'une cargaison, préparée pendant que la charrette porte la précédente.
+## Durée d'une cargaison, du chargement au retour de la charrette.
 func _whole_time(goods: int) -> float:
 	var cart: FarmCart = (
 		_state.farm_cart_at(SAWMILL_PLACE) if goods == Goods.WOOD
 		else _state.farm_cart_for(_port(), goods)
 	)
-	return cart.loading_time
+	return cart.loading_time + 2.0 * RoadSystem.length_of(cart.road) / _balance.cart_speed
 
 
 func _port() -> Port:

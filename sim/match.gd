@@ -37,6 +37,9 @@ var convoys: Dictionary[int, Convoy] = {}
 var whales: Dictionary[int, Whale] = {}
 ## Bancs de poissons, par numéro.
 var shoals: Dictionary[int, FishShoal] = {}
+var derelicts: Dictionary[int, Derelict] = {}
+## Épaves dont chaque joueur se souvient, par identifiant : voir `DerelictSystem`.
+var known_derelicts: Dictionary[int, Dictionary] = {}
 ## Baleines qui ont fui un harpon : elles reparaîtront ailleurs.
 var whales_away: Array[Whale] = []
 var pods: Array[WhalePod] = []

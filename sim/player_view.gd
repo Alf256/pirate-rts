@@ -35,6 +35,8 @@ var relic: Relic
 var whales: Dictionary[int, Whale] = {}
 ## Bancs de poissons à portée de vue.
 var shoals: Dictionary[int, FishShoal] = {}
+## Épaves à explorer que le joueur a vues, même si un autre les a vidées depuis.
+var derelicts: Dictionary[int, Derelict] = {}
 ## Animaux restants des gisements de gibier que le joueur connaît, par leur rang sur la
 ## carte.
 var game_left: Dictionary[int, int] = {}
@@ -87,7 +89,8 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			view.porters[pair.id] = Porters.from_dict(pair.to_dict(pair.owner_id == p_player_id))
 	for cart: FarmCart in state.farm_carts.values():
 		if cart.owner_id == p_player_id or (
-			cart.has_road and FogOfWar.sees(state, p_player_id, cart.position)
+			cart.has_road and not cart.is_resting
+			and FogOfWar.sees(state, p_player_id, cart.position)
 		):
 			view.farm_carts[cart.id] = FarmCart.from_dict(cart.to_dict(cart.owner_id == p_player_id))
 	view.fellings = Woodcutting.seen_by(state, p_player_id)
@@ -120,6 +123,7 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	for shoal: FishShoal in state.shoals.values():
 		if FogOfWar.sees(state, p_player_id, shoal.position):
 			view.shoals[shoal.id] = FishShoal.from_dict(shoal.to_dict())
+	view.derelicts = DerelictSystem.seen_by(state, p_player_id)
 	for wreck: Wreck in state.wrecks.values():
 		var is_own: bool = wreck.owner_id == p_player_id
 		if is_own or FogOfWar.sees(state, p_player_id, wreck.position):
@@ -169,6 +173,9 @@ func to_dict() -> Dictionary:
 	var wrecks_data: Array[Dictionary] = []
 	for wreck: Wreck in wrecks.values():
 		wrecks_data.append(wreck.to_dict(wreck.owner_id == player_id))
+	var derelicts_data: Array[Dictionary] = []
+	for derelict: Derelict in derelicts.values():
+		derelicts_data.append(derelict.to_dict(true))
 	var shoals_data: Array[Dictionary] = []
 	for shoal: FishShoal in shoals.values():
 		shoals_data.append(shoal.to_dict())
@@ -202,6 +209,7 @@ func to_dict() -> Dictionary:
 		"relic": {} if relic == null else relic.to_dict(),
 		"whales": whales_data,
 		"shoals": shoals_data,
+		"derelicts": derelicts_data,
 		"voyages": voyages_data,
 	}
 
@@ -249,6 +257,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for barrel_data: Dictionary in data["barrels"]:
 		var barrel: PowderBarrel = PowderBarrel.from_dict(barrel_data)
 		view.barrels[barrel.id] = barrel
+	for derelict_data: Dictionary in data["derelicts"]:
+		var derelict: Derelict = Derelict.from_dict(derelict_data)
+		view.derelicts[derelict.id] = derelict
 	for shoal_data: Dictionary in data["shoals"]:
 		var shoal: FishShoal = FishShoal.from_dict(shoal_data)
 		view.shoals[shoal.id] = shoal

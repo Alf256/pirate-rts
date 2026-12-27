@@ -284,6 +284,10 @@ static func _clearings_of(map: SeaMap) -> Dictionary[Vector2, float]:
 			)
 		var yard: FarmYard = map.farm_yard(deposit)
 		clearings[yard.place] = yard.reach() + YARD_ROOM
+		if yard.mill_side != 0:
+			clearings[yard.mill_place()] = (
+				Vector2(FarmYard.DEPTH, FarmYard.MILL_WIDTH).length() / 2.0 + YARD_ROOM
+			)
 	return clearings
 
 

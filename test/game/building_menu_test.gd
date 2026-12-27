@@ -38,6 +38,8 @@ func before_test() -> void:
 	_port.opened = [Goods.FOOD]
 	_port.add_building(Building.SAWMILL, SAWMILL_PLACE)
 	_port.stockpile = {Goods.WOOD: 9, Goods.FOOD: 9}
+	_port.reserve_levels[Goods.FOOD] = 2
+	_port.building_reserves[0] = 2
 	_hire(FIELD, Building.NONE, Goods.FOOD, 1)
 	_hire(SAWMILL_PLACE, Building.SAWMILL, Goods.WOOD, 2)
 	_state.add_port(ENEMY_ID, ENEMY_PORT).opened = [Goods.FOOD]
@@ -91,6 +93,27 @@ func test_the_house_is_improved_from_there() -> void:
 	_show()
 	assert_str(_text("BuildingLevel")).is_equal("Manoir agricole, niveau 5 sur 5")
 	assert_str(button.tooltip_text).contains("Niveau maximum")
+
+
+func test_the_reserve_and_the_mill_are_built_from_there() -> void:
+	_port.reserve_levels.clear()
+	_show()
+	_click(FIELD)
+	assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 4:00")
+	for type: StringName in [FarmExtensionSystem.EXTEND_MILL, FarmExtensionSystem.EXTEND_RESERVE]:
+		_client.orders.clear()
+		_menu.button_for(type).pressed.emit()
+		assert_int(_client.orders.size()).is_equal(1)
+		assert_str(_client.orders[0].type).is_equal(type)
+		assert_int(_client.orders[0].goods).is_equal(Goods.FOOD)
+	_port.mill_level = 5
+	_show()
+	assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 2:40")
+	_click(SAWMILL_PLACE)
+	assert_object(_menu.button_for(FarmExtensionSystem.EXTEND_MILL)).is_null()
+	_client.orders.clear()
+	_menu.button_for(FarmExtensionSystem.EXTEND_RESERVE).pressed.emit()
+	assert_vector(_client.orders[0].target).is_equal(SAWMILL_PLACE)
 
 
 func test_a_sawmill_opens_the_same_menu_with_its_repair() -> void:

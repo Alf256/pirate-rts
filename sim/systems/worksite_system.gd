@@ -48,6 +48,11 @@ static func is_under_way(sites: Array[Worksite], place: Vector2) -> bool:
 	)
 
 
+## Une exploitation n'a que des travaux à la fois : sa maison, sa réserve ou son moulin.
+static func is_farm_under_way(sites: Array[Worksite], goods: int) -> bool:
+	return sites.any(func(site: Worksite) -> bool: return site.goods == goods)
+
+
 func tick(state: Match, delta: float) -> void:
 	for cart: SiteCart in state.site_carts.values():
 		var port: Port = state.ports.get(cart.port_id)

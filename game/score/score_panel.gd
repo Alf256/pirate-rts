@@ -202,6 +202,8 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("Huile vendue en contrebande : +%d points" % event.data["points"])
 		WreckSystem.RECOVERED:
 			show_notice("Votre navire amiral a retrouvé ses améliorations")
+		DerelictSystem.EXPLORED:
+			show_notice(describe_finds(event.data))
 		FoundingSystem.REFUSED, PortCaptureSystem.REFUSED:
 			show_notice(event.data["reason"] as String)
 		PortCaptureSystem.CAPTURED:
@@ -254,6 +256,16 @@ func show_event(event: MatchEvent) -> void:
 
 func _quest_kind(event: MatchEvent) -> QuestKind:
 	return _view.balance().quest_kind(event.data["kind_id"] as StringName)
+
+
+## « Trouvé dans l'épave : 1 or, 2 bois »
+static func describe_finds(data: Dictionary) -> String:
+	var loads: PackedStringArray = []
+	for goods: int in data["loads"]:
+		loads.append(GoodsNames.counted(goods, data["loads"][goods] as int))
+	return "Trouvé dans l'épave : %s%s" % [
+		", ".join(loads), ". Le reste ne tient pas dans la cale" if data["left"] > 0 else ""
+	]
 
 
 func _describe_capture(data: Dictionary) -> String:

@@ -120,6 +120,8 @@ const BLADES_REACH: float = 0.17
 ## Ailes d'un moulin à vent, en radians par seconde. Elles ralentissent le soir, en secondes.
 const VANES: PackedScene = preload("res://assets/models/farm_mill_sails.glb")
 const PIRATE_VANES: PackedScene = preload("res://assets/models/farm_mill_sails_pirate.glb")
+## Taille des ailes à chaque niveau du moulin.
+const VANES_SIZES: Array[float] = [0.65, 0.74, 0.83, 0.92, 1.0]
 const VANES_PACE: float = 0.7
 const VANES_STOP: float = 6.0
 
@@ -159,14 +161,14 @@ static func animate(
 	var rounds: Dictionary[String, Rounder] = {}
 	for mark: Node in model.find_children("*_*", "Node3D", true, false):
 		var words: PackedStringArray = mark.name.split("_")
-		var place: Transform3D = _within(model, mark as Node3D)
+		var place: Transform3D = within(model, mark as Node3D)
 		match words[0]:
 			"smoke":
 				life._add_smoke(place.origin)
 			"turn", "saw":
 				life._add_machine(model, words[0] == "turn", place)
 			"vane":
-				life._add_vanes(model, faction, place)
+				life._add_vanes(model, faction, place, int(words[1]))
 			"stand", "night":
 				var stander: Stander = life._add_stander(
 					cast.get_node(words[1]), place, words[0] == "night"
@@ -200,7 +202,7 @@ static func animate(
 
 
 ## Place de ce repère dans le modèle : une aile du port le range avec les murs d'un tronçon.
-static func _within(model: Node3D, mark: Node3D) -> Transform3D:
+static func within(model: Node3D, mark: Node3D) -> Transform3D:
 	var place: Transform3D = mark.transform
 	var holder: Node = mark.get_parent()
 	while holder != model:
@@ -225,7 +227,7 @@ func _trip_home(model: Node3D, ways: Dictionary, key: String) -> HomeTrip:
 			var part: Node = model.find_child(point[0], true, false)
 			if part == null:
 				return null
-			place = _within(model, part as Node3D) * place
+			place = within(model, part as Node3D) * place
 		points.append(place)
 	return HomeTrip.along(points, get_child_count() % 5 * LAG / _scale)
 
@@ -509,9 +511,9 @@ func _add_machine(model: Node3D, is_wheel: bool, place: Transform3D) -> void:
 		_blades[machine] = place.origin.y
 
 
-func _add_vanes(model: Node3D, faction: int, place: Transform3D) -> void:
+func _add_vanes(model: Node3D, faction: int, place: Transform3D, level: int) -> void:
 	_vanes = FactionModels.create(PIRATE_VANES if faction == Faction.PIRATE else VANES)
-	_vanes.transform = place
+	_vanes.transform = place.scaled_local(Vector3.ONE * VANES_SIZES[level - 1])
 	model.add_child(_vanes)
 
 

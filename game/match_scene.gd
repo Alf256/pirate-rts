@@ -45,6 +45,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _shot_preview: ShotPreview = $ShotPreview
 @onready var _attacks: AttackInput = $AttackInput
 @onready var _wrecks: WreckDisplay = $WreckDisplay
+@onready var _derelicts: DerelictDisplay = $DerelictDisplay
 @onready var _relics: RelicDisplay = $RelicDisplay
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _wind: WindDisplay = $WindDisplay
@@ -219,6 +220,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_wake_trails.show_view(view)
 	_storms.show_view(view)
 	_wrecks.show_view(view)
+	_derelicts.show_view(view)
 	_relics.show_view(view)
 	_wind.show_view(view)
 	_fog.show_view(view)

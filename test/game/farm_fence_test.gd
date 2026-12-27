@@ -10,15 +10,15 @@ const HIGHEST: float = 0.34
 
 
 func test_the_fence_is_closed_but_for_its_opening() -> void:
-	for side: int in DepositNode.FENCES:
-		var solid: TriangleMesh = _solid_of(DepositNode.FENCES[side])
+	for scene: PackedScene in _fences():
+		var solid: TriangleMesh = _solid_of(scene)
 		for step: int in roundi(FarmGate.FENCE.x * 2.0 / STEP) - 1:
 			var spot := Vector2((step + 1) * STEP - FarmGate.FENCE.x, FarmGate.FENCE.y)
 			var gap: float = absf(spot.x - FarmGate.OPENING.x) - HALF_GATE
 			# Un poteau a son épaisseur.
 			if absf(gap) > 0.12:
 				assert_bool(_is_closed(solid, spot, Vector2.DOWN)).override_failure_message(
-					"Clôture %d, façade en %.1f" % [side, spot.x]
+					"%s, façade en %.1f" % [scene.resource_path, spot.x]
 				).is_equal(gap > 0.0)
 
 
@@ -39,6 +39,14 @@ func test_the_other_sides_have_no_hole() -> void:
 				assert_bool(_is_closed(solid, spot, outward)).override_failure_message(
 					"Clôture %d, côté %s en %s" % [side, outward, spot]
 				).is_true()
+
+
+func _fences() -> Array[PackedScene]:
+	var scenes: Array[PackedScene] = []
+	scenes.assign(DepositNode.FENCES.values())
+	for sides: Dictionary in DepositNode.MILL_FENCES.values():
+		scenes.append_array(sides.values())
+	return scenes
 
 
 ## Vrai si une planche barre le passage vers `outward`.
