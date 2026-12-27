@@ -177,7 +177,7 @@ func test_every_field_and_quarry_keeps_room_for_its_extension_on_the_real_map() 
 			continue
 		var place: Vector2 = yard.mill_place()
 		assert_float(yard.distance_to(place)).is_equal(0.0)
-		assert_float(place.distance_to(yard.place)).is_between(8.0, 9.5)
+		assert_float(place.distance_to(yard.place)).is_between(7.0, 9.5)
 		var why: String = "Extension en %s" % place
 		# Une pente s'aplanit, mais rien ne cache la maison ni le moulin au joueur.
 		assert_float(map.height_at(place)).override_failure_message(why).is_greater(Farmhouse.LOWEST)

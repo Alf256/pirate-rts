@@ -11,6 +11,7 @@ const TURNS: int = 16
 ## La cour se tient sur le côté : ni contre la roche, ni devant l'entrée.
 const ROOM_FROM_ROCK: float = PI * 0.36
 const ROOM_FROM_ENTRANCE: float = PI * 0.24
+const ROOM_FROM_PORT: float = PI * 0.22
 ## Devant l'exploitation, la maison la cacherait au joueur.
 const VIEW_COST: float = 0.5
 const FAULT: float = 100.0
@@ -97,6 +98,15 @@ static func _faults(map: SeaMap, balance: Balance, deposit: Deposit, yard: FarmY
 		faults += int(
 			absf(angle_difference(direction, (-deposit.rock).angle())) < ROOM_FROM_ENTRANCE
 		)
+		if yard.mill_side != 0:
+			var aside: float = (yard.mill_place() - deposit.position).angle()
+			faults += int(
+				absf(angle_difference(aside, (-deposit.rock).angle())) < ROOM_FROM_ENTRANCE
+			)
+			# Agrandie, la cour barrerait la route du port.
+			var port: Vector2 = map.nearest_port(deposit.position) - deposit.position
+			var middle: Vector2 = yard.middle() - deposit.position
+			faults += int(absf(middle.angle_to(port)) < ROOM_FROM_PORT)
 	for port: Vector2 in map.all_ports():
 		if port.distance_to(deposit.position) > balance.harvest_range:
 			continue

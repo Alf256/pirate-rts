@@ -14,6 +14,8 @@ var islands: Array[PackedVector2Array] = []
 var port_sites: Array[Vector2] = []
 ## Faux sur la mer d'essai : le hasard des tempêtes et du vent y fausserait les tests.
 var has_weather: bool = false
+## De même pour les épaves à explorer.
+var has_derelicts: bool = false
 ## Ports de départ, posés sur la côte, et navires de départ, au large de chacun.
 var start_ports: Array[Vector2] = []
 var start_positions: Array[Vector2] = []
