@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { doorAt, windowAt } from './houses.js';
+import { slatedVault } from './chateau.js';
 import { GROUND } from './courts.js';
 import { sacks } from './props.js';
 import { dome } from './roofs.js';
@@ -24,7 +25,7 @@ function vaulted(b, style) {
   b.box('paleStone', [2.75, 0.16, 3.05], 0, 1.55, 0);
   b.add('stone', new THREE.CylinderGeometry(1.4, 1.4, 2.6, 14, 1, false, 0, Math.PI), 0, 1.55, 0, 0, 0, Math.PI / 2);
   if (isFrench) {
-    b.add(style.roof, new THREE.CylinderGeometry(1.47, 1.47, 2.36, 14, 1, true, 0, Math.PI), 0, 1.55, 0, 0, 0, Math.PI / 2);
+    b.at(0, 1.55, 0, 0, () => slatedVault(b, 2.36, 1.48));
     for (const x of [-1.24, 1.24]) {
       b.add('paleStone', new THREE.CylinderGeometry(1.54, 1.54, 0.16, 14, 1, false, 0, Math.PI), x, 1.55, 0, 0, 0, Math.PI / 2);
       b.cylinder('gold', [0.03, 0.08, 0.34, 6], x, 3.22, 0);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
+import { slates } from './chateau.js';
 import { court, GROUND } from './courts.js';
 import { house, porch, STYLES, windowAt } from './houses.js';
 import { SCALE } from './ports.js';
@@ -111,7 +112,8 @@ function veranda(b, style, length, { depth = 0.72, height = 1.12, count = 5 } = 
     for (let k = 0; k < 5; k++) b.box(wood, [0.03, 0.36, 0.03], x + (k / 4 - 0.5) * (gap - 0.2), 0.26, depth);
   }
   const [low, high, half, out] = [height + 0.08, height + 0.42, length / 2 + 0.16, depth + 0.2];
-  b.sheet(style.roof, [[-half, low, out], [half, low, out], [half, high, 0], [-half, high, 0]]);
+  if (style.faction === 'french') slates(b, [[-half, low, out], [half, low, out]], [[-half, high, 0], [half, high, 0]]);
+  else b.sheet(style.roof, [[-half, low, out], [half, low, out], [half, high, 0], [-half, high, 0]]);
   b.sheet('darkPlanks', [[half, low - 0.05, out], [-half, low - 0.05, out], [-half, high - 0.05, 0], [half, high - 0.05, 0]]);
 }
 
