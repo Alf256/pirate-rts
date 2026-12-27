@@ -161,6 +161,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Flanc | `Flank` | Côté d'un navire qui porte ses canons : gauche `larboard`, droit `starboard` |
 | Expérience, niveau | `experience`, `level` | Points gagnés en agissant ; ils font monter de niveau, de 1 à 3. Ils valent pour les navires et les soldats. Un port et ses bâtiments n'ont pas d'expérience : leur niveau s'achète, de 1 à 5 |
 | Attaque | `Attack` | Ordre de poursuivre un navire et de rester à portée de tir large |
+| Évitement | `Avoidance` | Petit changement de cap d'un navire pour ne pas en toucher un autre |
 | Naufrage | `Sinking` | Perte d'un navire sans coque, avec ce qu'il porte |
 | Abordage | `Boarding` | Capture d'un navire par un pirate, par un corsaire qui a une lettre de marque, ou par un baleinier de tout camp avec ses baleinières (`boats_out`), que la cible peut repousser (`REPELLED`) |
 | Navire capturé | `CapturedShip` | Navire passé dans la flotte pirate |
