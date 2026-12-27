@@ -2,8 +2,9 @@ import { Builder } from './builder.js';
 import { house, STYLES } from './houses.js';
 import { GROUND, SCALE } from './ports.js';
 import {
-  barrel, cannon, cannonballs, crate, lampPost, lantern, rowboat, sacks,
+  barrel, crate, lampPost, rowboat, sacks,
 } from './props.js';
+import { gunTower } from './rampart.js';
 import { dome } from './roofs.js';
 import { cone, mast, pennant } from './upgrade_parts.js';
 
@@ -28,22 +29,9 @@ function portSecond() {
   return b;
 }
 
-/** Phare de pierre au bout du quai. */
-function portThird() {
-  const b = new Builder();
-  b.at(3.5, 0, -5, 0, () => {
-    b.cylinder('stone', [1.5, 1.8, 4.4, 10], 0, -0.4, 0);
-    b.cylinder('paleStone', [1.55, 1.55, 0.18, 10], 0, 1.85, 0);
-    b.cylinder('paleStone', [0.68, 1.05, 5, 12], 0, 4.4, 0);
-    b.cylinder('terracotta', [0.81, 0.9, 1.1, 12], 0, 4.7, 0);
-    b.cylinder('stone', [1, 0.78, 0.25, 12], 0, 7, 0);
-    b.cylinder('glow', [0.42, 0.42, 0.8, 8], 0, 7.5, 0);
-    for (let i = 0; i < 6; i++) b.cylinder('iron', [0.04, 0.04, 0.85, 5], Math.cos(i * 1.047) * 0.62, 7.5, Math.sin(i * 1.047) * 0.62);
-    b.cylinder('terracotta', [0.06, 0.85, 0.7, 10], 0, 8.25, 0);
-    lantern(b, 0, 2.6, 1.05);
-  });
-  b.box('greyPlanks', [2, 0.12, 0.8], 2.1, GROUND + 0.04, -4.8);
-  return b;
+/** Petite tour à canon au coin du quai : le port tire de là. */
+function portThird(b, style) {
+  b.at(0.7, 0, -4.75, 0, () => gunTower(b, style));
 }
 
 /** Tour de l'horloge, simple tour de guet sans cadran chez les pirates, qui monte entre les logis et la grange, et les ballots de la douane. */
@@ -71,26 +59,13 @@ function portFourth(b, style) {
   sacks(b, 0.1, Y, 1.9, 0.4);
 }
 
-/** Batterie en demi-lune au pied du phare du quai, et le grand mât du port. */
+/** Le grand mât du port. */
 function portFifth(b) {
-  b.at(3.5, 0, -5, 0, () => {
-    b.cylinder('stone', [2.35, 2.6, 4, 18], 0, GROUND - 1.75, 0);
-    b.cylinder('paleStone', [2.48, 2.4, 0.2, 18], 0, GROUND + 0.2, 0);
-    b.cylinder('paving', [2.25, 2.25, 0.06, 18], 0, GROUND + 0.3, 0);
-    for (let i = 0; i < 14; i++) {
-      const turn = (i / 14) * Math.PI * 2;
-      // Le passage reste ouvert du côté du quai.
-      if (Math.cos(turn) < -0.75) continue;
-      b.box('paleStone', [0.3, 0.46, 0.6], Math.cos(turn) * 2.28, GROUND + 0.55, Math.sin(turn) * 2.28, 0, -turn);
-    }
-    for (const turn of [-1.12, -0.45, 0.22, 0.9, 1.57]) cannon(b, Math.cos(turn) * 1.75, GROUND + 0.33, Math.sin(turn) * 1.75, -turn);
-  });
-  for (const z of [-5.35, -4.75]) cannonballs(b, 0.8, Y, z);
   mast(b, 1.15, GROUND, -1.9, 7, 'redCloth');
   pennant(b, 1.15, GROUND + 6.8, -1.9, 'yellowCloth', 1.4);
 }
 
-/** Seule la tour de l'horloge change d'une civilisation à l'autre. */
+/** Ces deux tours changent d'une civilisation à l'autre. */
 const drawn = (draw, style) => () => {
   const b = new Builder();
   draw(b, style);
@@ -98,7 +73,9 @@ const drawn = (draw, style) => () => {
 };
 export const portUpgrades = {
   upgrade_port_2: () => portSecond().build(SCALE),
-  upgrade_port_3: () => portThird().build(SCALE),
-  ...Object.fromEntries(Object.entries(STYLES).map(([faction, style]) => [`upgrade_port_4_${faction}`, drawn(portFourth, style)])),
+  ...Object.fromEntries(Object.entries(STYLES).flatMap(([faction, style]) => [
+    [`upgrade_port_3_${faction}`, drawn(portThird, style)],
+    [`upgrade_port_4_${faction}`, drawn(portFourth, style)],
+  ])),
   upgrade_port_5: drawn(portFifth),
 };

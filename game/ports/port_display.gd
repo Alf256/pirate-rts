@@ -185,6 +185,12 @@ func show_known(is_known: Callable) -> void:
 		node.visible = is_known.call(MapSpace.to_map(node.position))
 
 
+## D'où tire ce port sans Fort : le canon de sa petite tour, ou `null`.
+func gun_of(port_id: int) -> Variant:
+	var node: PortNode = node_for(port_id)
+	return null if node == null else node.gun()
+
+
 func node_for(port_id: int) -> PortNode:
 	return _nodes.get(port_id)
 

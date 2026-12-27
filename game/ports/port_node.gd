@@ -334,6 +334,12 @@ func show_level(level: int) -> void:
 	_port_level = maxi(_port_level, level)
 
 
+## Bouche du canon de sa petite tour, dans la scène, ou `null` avant le niveau 3.
+func gun() -> Variant:
+	var guns: Array[Node] = _body.find_children("gun_*", "Node3D", true, false)
+	return null if guns.is_empty() else (guns[0] as Node3D).global_position
+
+
 ## `is_awaited` : des porteurs apportent encore de quoi commencer.
 func show_construction(map: SeaMap, port: Port, is_awaited: bool = false) -> void:
 	_build_label.visible = port.is_building()

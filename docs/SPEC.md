@@ -509,6 +509,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Les niveaux 2 et 3 ne demandent que du bois, de la pierre et de la nourriture : chaque port de départ en a à portée, et les pirates peuvent les récolter. Les niveaux 4 et 5 demandent en plus du rhum et de la toile, que tous les camps savent fabriquer.
 - Un port seul peut toujours contenir le prix du niveau suivant, même sans entrepôt, à condition d'être lui-même au niveau du bâtiment à améliorer.
 - Chaque niveau ajoute un détail au modèle, que tous voient. Le niveau 4 bâtit derrière, le niveau 5 devant ou en hauteur : une aile, une tour ou une porte de plus change la silhouette. Seul le propriétaire voit qu'une amélioration est en cours.
+- Le niveau 3 du port ajoute une petite tour à canon au coin du quai, au style du camp. Sans Fort, les boulets du port partent de là ; portée et dégâts ne changent pas.
 
 ### Ressources
 

@@ -335,7 +335,12 @@ const UPGRADES: Dictionary[int, Array] = {
 	],
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
-		preload("res://assets/models/upgrade_port_3.glb"),
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_port_3_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_port_3_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_port_3_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_port_3_pirate.glb"),
+		},
 		{
 			Faction.ENGLISH: preload("res://assets/models/upgrade_port_4_english.glb"),
 			Faction.FRENCH: preload("res://assets/models/upgrade_port_4_french.glb"),
