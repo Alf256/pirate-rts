@@ -2,49 +2,29 @@ extends GdUnitTestSuite
 ## Vérifie les clics sur un port, jusqu'à l'affichage.
 
 
-func test_right_click_on_the_port_offers_goods_then_loads_the_chosen_one() -> void:
+func test_right_click_on_the_port_opens_the_exchange_on_arrival() -> void:
 	var scene: MatchScene = _merchant_scene([Goods.GOLD, Goods.SPICES, Goods.WOOD])
 	await await_millis(200)
-
 	var ship: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
 	var port: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(2)
-	var menu: LoadingMenu = scene.get_node("Interface/LoadingMenu")
-	assert_bool((ship.get_node("Cargo") as Node3D).visible).is_false()
+	var panel: ExchangePanel = scene.get_node("Interface/ExchangePanel")
+	var cargo: Node3D = ship.get_node("Cargo")
 	_click(ship, MOUSE_BUTTON_LEFT)
 	_click(port, MOUSE_BUTTON_RIGHT)
-	assert_bool(menu.visible).is_true()
-	assert_bool(menu.button_for(Goods.WOOD).visible).is_false()
-	assert_bool(menu.button_for(Goods.FURS).visible).is_false()
-	menu.button_for(Goods.GOLD).pressed.emit()
-	assert_bool(menu.visible).is_false()
 	# Le navire tourne puis approche : environ trois secondes.
 	await await_millis(4500)
-	assert_bool((ship.get_node("Cargo") as Node3D).visible).is_true()
-
-
-func test_a_single_exportable_goods_loads_without_asking() -> void:
-	var scene: MatchScene = _merchant_scene([Goods.GOLD, Goods.WOOD])
-	await await_millis(200)
-	var ship: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
-	var port: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(2)
-	_click(ship, MOUSE_BUTTON_LEFT)
-	_click(port, MOUSE_BUTTON_RIGHT)
-	assert_bool((scene.get_node("Interface/LoadingMenu") as LoadingMenu).visible).is_false()
-	await await_millis(4500)
-	assert_bool((ship.get_node("Cargo") as Node3D).visible).is_true()
-
-
-func test_a_click_elsewhere_closes_the_goods_menu() -> void:
-	var scene: MatchScene = _merchant_scene([Goods.GOLD, Goods.SPICES])
-	await await_millis(200)
-	var ship: ShipNode = (scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
-	var port: PortNode = (scene.get_node("PortDisplay") as PortDisplay).node_for(2)
-	var menu: LoadingMenu = scene.get_node("Interface/LoadingMenu")
-	_click(ship, MOUSE_BUTTON_LEFT)
-	_click(port, MOUSE_BUTTON_RIGHT)
-	assert_bool(menu.visible).is_true()
-	_click(ship, MOUSE_BUTTON_LEFT)
-	assert_bool(menu.visible).is_false()
+	assert_bool(panel.visible).is_true()
+	assert_bool(panel.stock_tile(Goods.FURS).disabled).is_true()
+	panel.stock_tile(Goods.GOLD).pressed.emit()
+	await await_millis(300)
+	assert_bool(cargo.visible).is_true()
+	assert_int(panel.hold_tiles()[0].goods).is_equal(Goods.GOLD)
+	panel.hold_tiles()[0].pressed.emit()
+	await await_millis(300)
+	assert_bool(cargo.visible).is_false()
+	(scene.get_node("OrderInput") as OrderInput).move_selected_to(Vector2(80, 80))
+	await await_millis(300)
+	assert_bool(panel.visible).is_false()
 
 
 func test_left_click_on_the_port_builds_then_cancels() -> void:

@@ -13,7 +13,7 @@ var _whaler: Ship
 
 func before_test() -> void:
 	_balance = Balance.new()
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	# La prise est sûre : la chance a ses propres tests.
 	_balance.harpoon_chance_base = 5.0
 	_simulation = Simulation.new(MatchConfig.create(
@@ -50,13 +50,13 @@ func test_an_older_whale_takes_longer() -> void:
 
 
 func test_what_does_not_fit_is_lost() -> void:
-	_whaler.hold = [Goods.GOLD]
+	_whaler.hold = [Goods.GOLD, Goods.GOLD, Goods.GOLD]
 	_catch(1)
 	_simulation.advance(12.5)
 	assert_array(_whaler.hold).is_equal(
-		[Goods.GOLD, Goods.WHALE_OIL, Goods.WHALE_OIL, Goods.FOOD]
+		[Goods.GOLD, Goods.GOLD, Goods.GOLD, Goods.WHALE_OIL]
 	)
-	assert_dict(_finished()).is_equal({"oil": 2, "food": 1, "lost": 1})
+	assert_dict(_finished()).is_equal({"oil": 1, "food": 0, "lost": 3})
 
 
 func test_the_whaler_stays_still_then_follows_its_last_order() -> void:
@@ -73,9 +73,7 @@ func test_the_whaler_stays_still_then_follows_its_last_order() -> void:
 
 func test_a_moored_whaler_can_still_shoot_but_not_hunt() -> void:
 	_catch(1)
-	assert_str(_simulation.submit(
-		FRENCH_ID, WideShotSystem.wide_shot_order([_whaler.id], PLACE + Vector2(0, 50))
-	)).is_empty()
+	_state.add_ship(PIRATE_ID, _whaler.position + _whaler.larboard() * 15.0)
 	_simulation.advance(0.1)
 	assert_float(maxf(_whaler.larboard_reload, _whaler.starboard_reload)).is_greater(0.0)
 	_add_whale(1)

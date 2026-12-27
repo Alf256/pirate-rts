@@ -125,13 +125,14 @@ func test_port_cannot_be_attacked() -> void:
 		assert_str(simulation.submit(PIRATE_ID, order)).is_not_empty()
 
 
-## Un seul tir abîme le navire, qui va ensuite se faire réparer.
+## Une seule bordée abîme le navire, qui va ensuite se faire réparer.
 func test_port_repairs_its_own_ships_up_to_full_hull() -> void:
 	_balance.port_cannon_damage = 0.0
-	_balance.wide_shot_reload_time = 10000.0
+	_balance.gun_reload_time = 10000.0
+	TestBalance.sure_shots(_balance)
 	var simulation: Simulation = _simulation(Vector2(200, 0), Vector2(200, 30))
 	simulation.advance(10.0)
-	var damaged: float = _balance.max_hull - _balance.wide_shot_damage
+	var damaged: float = _balance.max_hull - TestBalance.volley(_balance)
 	assert_float(_hull(simulation, FRENCH_ID)).is_equal(damaged)
 	assert_bool(_ship(simulation, FRENCH_ID).is_repairing).is_false()
 
@@ -146,7 +147,7 @@ func test_port_repairs_its_own_ships_up_to_full_hull() -> void:
 	for player_id: int in [FRENCH_ID, PIRATE_ID]:
 		var view: PlayerView = PlayerView.from_dict(simulation.view_for(player_id).to_dict())
 		assert_bool(view.ships[1].is_repairing).is_true()
-	simulation.advance(_balance.wide_shot_damage / _balance.port_repair_per_second)
+	simulation.advance(TestBalance.volley(_balance) / _balance.port_repair_per_second)
 	assert_float(_hull(simulation, FRENCH_ID)).is_equal(_balance.max_hull)
 	assert_bool(_ship(simulation, FRENCH_ID).is_repairing).is_false()
 
@@ -154,7 +155,7 @@ func test_port_repairs_its_own_ships_up_to_full_hull() -> void:
 ## Flotte pirate pleine : la prise est sabordée, même devant son propre port.
 func test_port_does_not_save_a_scuttled_ship() -> void:
 	_balance.boarding_hull_ratio = 1.1
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	_balance.port_cannon_damage = 0.0
 	_balance.tiers = [Balance.Tier.new(0, 1, 2)]
 	var simulation: Simulation = _simulation(Vector2(20, 0), Vector2(20, 4))
@@ -175,7 +176,7 @@ func test_port_does_not_repair_enemies() -> void:
 ## Le port pirate est à (0, 900) : il ne doit pas couler la prise en cours.
 func test_pirate_port_spares_a_ship_being_boarded() -> void:
 	_balance.boarding_hull_ratio = 1.1
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	_balance.port_cannon_damage = _balance.max_hull
 	var simulation: Simulation = _simulation(Vector2(60, 900), Vector2(60, 904))
 	simulation.submit(PIRATE_ID, BoardingSystem.board_order([2], 1))

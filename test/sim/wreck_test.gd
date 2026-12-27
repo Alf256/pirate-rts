@@ -15,7 +15,7 @@ var _pirate: Ship
 func before_test() -> void:
 	_balance = Balance.new()
 	_balance.port_cannon_damage = 0.0
-	_balance.wide_shot_damage = 0.0
+	_balance.shot_damage = 0.0
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE], [AT_SEA, Vector2(0, 1400)], 1000, SeaMap.open_sea(),
 		[Vector2.ZERO, Vector2(0, 1500)]

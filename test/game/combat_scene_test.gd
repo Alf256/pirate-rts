@@ -21,14 +21,17 @@ func test_effects_play_then_disappear() -> void:
 	display.setup(func(_place: Vector2) -> float: return 0.0)
 	add_child(display)
 	var fired: MatchEvent = MatchEvent.create(
-		WideShotSystem.FIRED, {"from": Vector2.ZERO, "flank": Vector2.DOWN, "range": 30.0, "arc": PI}
+		BroadsideSystem.FIRED, {"ship_id": 1, "from": Vector2.ZERO, "flank": Vector2.DOWN}
 	)
-	var hit: MatchEvent = MatchEvent.create(WideShotSystem.HIT, {"position": Vector2(0, 20)})
-	var long_fired: MatchEvent = MatchEvent.create(
-		LongShotSystem.FIRED, {"from": Vector2.ZERO, "direction": Vector2.RIGHT}
-	)
-	var landed: MatchEvent = MatchEvent.create(
-		LongShotSystem.LANDED, {"position": Vector2(60, 0), "hit": false}
+	var landing: Dictionary = {
+		"target_id": 2, "position": Vector2(0, 20),
+		"places": PackedVector2Array([Vector2(0, 20), Vector2(4, 26), Vector2(-5, 15)]),
+		"hits": PackedByteArray([1, 0, 0]),
+	}
+	# Tireur caché : une gerbe ou des éclats par boulet, sans trajectoire.
+	var hidden: MatchEvent = MatchEvent.create(BroadsideSystem.LANDED, landing)
+	var seen: MatchEvent = MatchEvent.create(
+		BroadsideSystem.LANDED, landing.merged({"from": Vector2.ZERO})
 	)
 	var sunk: MatchEvent = MatchEvent.create(
 		SinkingSystem.SUNK,
@@ -38,9 +41,11 @@ func test_effects_play_then_disappear() -> void:
 	var port_fired: MatchEvent = MatchEvent.create(
 		PortCannonSystem.FIRED, {"from": Vector2.ZERO, "to": Vector2(0, 30)}
 	)
-	for event: MatchEvent in [fired, hit, long_fired, landed, port_fired, sunk]:
+	for event: MatchEvent in [fired, hidden, seen, port_fired, sunk]:
 		display.show_event(event)
-	assert_int(display.get_child_count()).is_equal(5 + CombatDisplay.FAN.size())
+	assert_int(display.get_child_count()).is_equal(7)
+	# Un boulet par canon.
+	assert_int((display.get_child(4) as BroadsideEffect)._balls.size()).is_equal(3)
 	await await_millis(int(SinkingEffect.DURATION * 1000.0) + 500)
 	assert_int(display.get_child_count()).is_equal(0)
 
@@ -67,7 +72,7 @@ func test_points_rise_where_they_are_earned(
 		[FoundingSystem.FOUNDED, "+50"],
 		[TradingPostSystem.SHIPPED, "+50"],
 		[VoyageSystem.EXPORTED, "+50"],
-		[OilUnloadingSystem.SOLD, "+50"],
+		[ExchangeSystem.SOLD, "+50"],
 		[BoardingSystem.CAPTURED, "Abordé ! +50"],
 	]
 ) -> void:

@@ -54,12 +54,12 @@ func tick(state: Match, _delta: float) -> void:
 		ship.destination = fighting_destination(state.balance, ship, target)
 
 
-## Où aller pour tenir la cible à portée du tir large, sans changer de côté.
+## Où aller pour tenir la cible à bonne distance de ses canons, sans changer de côté.
 static func fighting_destination(balance: Balance, ship: Ship, target: Ship) -> Vector2:
-	if ship.position.distance_to(target.position) > balance.wide_shot_range:
+	if ship.position.distance_to(target.position) > balance.gun_reach_of(ship):
 		return target.position
 	var side: Vector2 = target.larboard()
 	if not target.is_larboard_of(ship.position):
 		side = -side
-	var place: Vector2 = target.position + side * balance.attack_distance
+	var place: Vector2 = target.position + side * balance.attack_distance_of(ship)
 	return place + target.forward() * ABEAM_LEAD if target.has_destination else place
