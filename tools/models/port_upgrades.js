@@ -46,14 +46,14 @@ function portThird() {
   return b;
 }
 
-/** Tour de l'horloge, qui monte entre les logis et la grange, et les ballots de la douane. */
+/** Tour de l'horloge, simple tour de guet sans cadran chez les pirates, qui monte entre les logis et la grange, et les ballots de la douane. */
 function portFourth(b, style) {
   const [side, tall, storeys] = [1.45, 1.3, 4];
   const top = tall * storeys + 0.16;
   b.at(-3.15, GROUND, 4.85, 0, () => {
     house(b, style, { w: side, d: side, storeys, tall, hasDoor: false, isPlain: true, roof: 'flat' });
     // Un cadran sur chaque face.
-    for (let face = 0; face < 4; face++) {
+    for (let face = 0; face < 4 && style.faction !== 'pirate'; face++) {
       b.at(0, 0, 0, (face * Math.PI) / 2, () => b.at(0, top - 0.62, side / 2 + style.grow * 3, 0, () => {
         b.cylinder('paleStone', [0.5, 0.5, 0.08, 18], 0, 0, 0.02, Math.PI / 2);
         b.cylinder('pale', [0.42, 0.42, 0.08, 18], 0, 0, 0.05, Math.PI / 2);
