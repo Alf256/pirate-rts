@@ -35,8 +35,13 @@ var _ground: Callable
 ## Chantier de chaque bâtiment en travaux, et ce qui s'y bâtit.
 var _sites: Dictionary[int, Node3D] = {}
 var _site_buildings: Dictionary[int, int] = {}
+## Stade de chaque chantier, comme dans `ConstructionStage`.
+var _stages: Dictionary[int, int] = {}
 ## Ailes du port, par bâtiment.
 var _wings: Dictionary[int, PortWing] = {}
+## Enceinte du Fort, ou null, et ce qu'elle montre : le stade ou le niveau du Fort, puis ses ailes.
+var _walls: MeshInstance3D
+var _walls_shown: Array = []
 ## Navire en construction, ou null.
 var _slip: ShipSlip
 ## Places bâties quand la cale a été posée.
@@ -149,6 +154,39 @@ func show_building_level(index: int, level: int) -> void:
 		_beacon.show_range(_balance.wreckers_light_range[level - 1])
 
 
+## Le port devenu Fort s'entoure de murs, dès ses travaux. Ils suivent ses ailes, présentes ou non.
+func show_walls(plan: PortPlan) -> void:
+	var level: int = _fort_level()
+	var wings: Array[PortWing] = []
+	for building: int in PortWing.PIECES:
+		if building in _buildings or building in _site_buildings.values():
+			wings.append(plan.wings[building])
+	var shown: Array = [level] + wings
+	if shown == _walls_shown:
+		return
+	_walls_shown = shown
+	if _walls != null:
+		remove_child(_walls)
+		_walls.queue_free()
+		_walls = null
+	if level >= 0:
+		_walls = FortWalls.create(plan, wings, _faction, level, _body.global_position.y)
+		add_child(_walls)
+		_walls.global_transform = _walls.transform
+		LanternGlow.light(_walls, PortWing.METRE)
+
+
+## Celui du Fort, 0 quand ses murs montent, -1 sans Fort ou au début de ses travaux.
+func _fort_level() -> int:
+	var index: int = _buildings.find(Building.FORT)
+	if index >= 0:
+		return _model_levels[index]
+	var site: Variant = _site_buildings.find_key(Building.FORT)
+	if site == null:
+		return -1
+	return 0 if (_stages.get(site, 1) as int) >= FortWalls.LOW_STAGE else -1
+
+
 ## Le Fort s'agrandit quand son joueur acquiert la compétence.
 func show_grand_fort() -> void:
 	var fort: Node3D = building_model(Building.FORT)
@@ -246,7 +284,8 @@ func add_worksite(
 
 ## `progress` : part du travail déjà faite, de 0 à 1.
 func show_worksite(site_id: int, progress: float) -> void:
-	ConstructionStage.show_layers(_sites[site_id], ConstructionStage.of(progress))
+	_stages[site_id] = ConstructionStage.of(progress)
+	ConstructionStage.show_layers(_sites[site_id], _stages[site_id])
 
 
 func has_worksite(site_id: int) -> bool:
@@ -260,6 +299,7 @@ func keep_worksites(site_ids: Array[int]) -> void:
 			_sites[site_id].queue_free()
 			_sites.erase(site_id)
 			_site_buildings.erase(site_id)
+			_stages.erase(site_id)
 
 
 ## Une aile est à la hauteur du quai. À gauche du port, son modèle se retourne.

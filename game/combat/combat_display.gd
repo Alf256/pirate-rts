@@ -35,9 +35,11 @@ func show_event(event: MatchEvent) -> void:
 		PortCannonSystem.FIRED:
 			var guns: Vector2 = event.data["from"]
 			var ground: float = _ground.call(guns)
-			add_child(VolleyEffect.create(
-				guns, event.data["to"] as Vector2, ground + VolleyEffect.PORT_GUNS_HEIGHT
-			))
+			var target: Vector2 = event.data["to"]
+			if event.data.get("is_fort", false):
+				add_child(VolleyEffect.create_from_fort(guns, target, ground))
+			else:
+				add_child(VolleyEffect.create(guns, target, ground + VolleyEffect.PORT_GUNS_HEIGHT))
 		WhaleRamSystem.RAMMED:
 			add_child(ImpactEffect.create(event.data["position"] as Vector2, true))
 		BuildingRepairSystem.DESTROYED:

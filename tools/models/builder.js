@@ -260,9 +260,10 @@ export class Builder {
 
   /**
    * Face plane quelconque : sommets donnés dans le sens inverse des aiguilles
-   * d'une montre, vus de l'extérieur. `isUpright` : planches posées debout.
+   * d'une montre, vus de l'extérieur. `isUpright` : planches posées debout. `size` :
+   * longueur du modèle couverte par une image ; plus courte, elle donne des pierres plus fines.
    */
-  sheet(tile, corners, isUpright = false) {
+  sheet(tile, corners, isUpright = false, size = TILE_LENGTH) {
     const points = corners.map((corner) => new THREE.Vector3(...corner));
     const [origin] = points;
     const normal = points[1].clone().sub(origin).cross(points[2].clone().sub(origin)).normalize();
@@ -275,12 +276,12 @@ export class Builder {
     });
     // L'image commence ailleurs à chaque face, et se répète en miroir.
     const shift = [0, 1].map((axis) => Math.min(...flat.map((point) => point[axis]))
-      - this.random.next() * TILE_LENGTH);
+      - this.random.next() * size);
     const shifted = flat.map((point) => point.map((value, axis) => value - shift[axis]));
-    const step = TILE_LENGTH / 3;
+    const step = size / (size < TILE_LENGTH ? 2 : 3);
     const cells = [0, 1].map((axis) => Math.ceil(Math.max(...shifted.map((p) => p[axis])) / step));
     const mirrored = (value) => {
-      const turn = (value / TILE_LENGTH) % 2;
+      const turn = (value / size) % 2;
       return turn > 1 ? 2 - turn : turn;
     };
     const [position, uv] = [[], []];

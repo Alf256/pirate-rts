@@ -103,6 +103,7 @@ Les couleurs, tricornes, chapeaux de paille, fichus, armes, outils et charges so
 | `landmarks.js` | Bâtiments uniques : maison des fourrures française, mission espagnole |
 | `arsenal.js`, `mint.js`, `wreckers_light.js` | Arsenal royal, hôtel des monnaies et phare des naufrageurs. Ce qui y porte `Shell` ou `Tower` monte pendant le chantier |
 | `fort.js` | Fort de chaque civilisation, son chantier et ses niveaux 2 à 5. `GUNS` place un canon par niveau |
+| `rampart.js` | Pans de mur, tours et portes de l'enceinte du Fort, selon la civilisation. `FortWalls` les assemble autour de chaque port ; le chiffre d'un nœud est le premier niveau qui le montre, 0 pendant les travaux |
 | `racks.js` | Mousquets et piques rangés dans la cour d'un fort |
 | `tavern.js` | Taverne des pirates. Ce qui y porte `Shell` monte pendant le chantier |
 | `counting_house.js` | Comptoir commercial : tour de guet, guichet, coffre et marchandises |

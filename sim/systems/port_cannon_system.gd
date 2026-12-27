@@ -37,6 +37,7 @@ func _fire(state: Match, port: Port) -> void:
 		"port_id": port.id,
 		"target_id": target.id,
 		"from": port.battery(),
+		"is_fort": port.has_building(Building.FORT),
 		"to": target.position,
 	}), FogOfWar.witnesses(
 		state, [port.position, target.position], [port.owner_id, target.owner_id]
@@ -49,6 +50,7 @@ func _fire_at_soldiers(state: Match, port: Port, soldiers: Soldiers) -> void:
 		"port_id": port.id,
 		"target_id": soldiers.id,
 		"from": port.battery(),
+		"is_fort": port.has_building(Building.FORT),
 		"to": soldiers.position,
 	}), FogOfWar.witnesses(
 		state, [port.position, soldiers.position], [port.owner_id, soldiers.owner_id]

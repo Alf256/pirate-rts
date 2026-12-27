@@ -16,6 +16,11 @@ const BALL_SPACING: float = 1.4 * ModelScale.SHIP
 const ARC_HEIGHT: float = 4.0
 const SHIP_GUNS_HEIGHT: float = 1.4 * ModelScale.SHIP
 const PORT_GUNS_HEIGHT: float = 5.8 * ModelScale.PORT
+## Les canons du Fort dominent le port : leurs boulets passent au-dessus de ses toits.
+const FORT_GUNS_HEIGHT: float = 4.7 * PortWing.METRE
+const FORT_ARC_HEIGHT: float = 7.0
+## Du milieu du Fort à son parapet.
+const FORT_REACH: float = 3.8 * PortWing.METRE
 const HULL_HEIGHT: float = 1.4 * ModelScale.SHIP
 ## Du centre du navire à la bouche des canons.
 const MUZZLE: float = 1.6 * ModelScale.SHIP
@@ -26,6 +31,7 @@ const SPLASH_OFFSETS: Array[float] = [-3.2, 2.4]
 var _strikes: bool = true
 var _from: Vector3
 var _to: Vector3
+var _arc_height: float = ARC_HEIGHT
 var _balls: Array[MeshInstance3D] = []
 
 
@@ -33,6 +39,14 @@ static func create(from: Vector2, to: Vector2, guns_height: float) -> VolleyEffe
 	var effect := VolleyEffect.new()
 	effect._from = MapSpace.to_scene(from) + Vector3.UP * guns_height
 	effect._to = MapSpace.to_scene(to) + Vector3.UP * HULL_HEIGHT
+	return effect
+
+
+## Du haut du Fort, par-dessus le port. `ground` : l'altitude du Fort.
+static func create_from_fort(from: Vector2, to: Vector2, ground: float) -> VolleyEffect:
+	var parapet: Vector2 = from.move_toward(to, minf(FORT_REACH, from.distance_to(to) / 2.0))
+	var effect: VolleyEffect = create(parapet, to, ground + FORT_GUNS_HEIGHT)
+	effect._arc_height = FORT_ARC_HEIGHT
 	return effect
 
 
@@ -72,7 +86,7 @@ func _fly(progress: float) -> void:
 	for ball: MeshInstance3D in _balls:
 		var offset: Vector3 = ball.get_meta(&"offset")
 		ball.position = _from.lerp(_to, progress) + offset
-		ball.position.y += sin(progress * PI) * ARC_HEIGHT
+		ball.position.y += sin(progress * PI) * _arc_height
 		ball.visible = progress < 1.0
 
 
