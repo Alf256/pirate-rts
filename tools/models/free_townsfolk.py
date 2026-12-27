@@ -4,11 +4,14 @@ from functools import partial
 from pathlib import Path
 
 from free_people import (
-    HANDS_PART, HEAD, JACKET, SHOES, TROUSERS, WEBBING, build, dyed, game, striped, warm, with_scarf,
+    HANDS_PART, HEAD, JACKET, SHOES, TROUSERS, build, dyed, game, striped, warm, with_scarf,
 )
+from free_soldiers import guardsman, shirtsleeves
 
 LINEN = (0.84, 0.79, 0.68)
 BROWN = (0.40, 0.28, 0.18)
+HIDE = (0.46, 0.30, 0.17)
+GREY = (0.42, 0.42, 0.44)
 # Couleurs qui font reconnaître un camp de loin.
 CAMPS = {
     'french': {'coat': (0.18, 0.29, 0.60), 'light': (0.42, 0.53, 0.74), 'cap': (0.16, 0.25, 0.55), 'trousers': [(0.78, 0.74, 0.65), BROWN, (0.36, 0.38, 0.44)]},
@@ -16,6 +19,10 @@ CAMPS = {
     'pirate': {'coat': (0.20, 0.17, 0.16), 'light': (0.42, 0.14, 0.13), 'cap': (0.60, 0.11, 0.10), 'trousers': [(0.29, 0.25, 0.21), (0.36, 0.33, 0.24), (0.24, 0.23, 0.25)]},
     'english': {'coat': (0.60, 0.13, 0.12), 'light': (0.66, 0.30, 0.26), 'cap': (0.22, 0.25, 0.36), 'trousers': [(0.72, 0.67, 0.57), BROWN, (0.38, 0.38, 0.40)]},
 }
+# Bonnet de laine à revers, et coiffe de toile froncée. Rayon et hauteur, du bord au sommet.
+WOOL = [(0.0635, -0.018), (0.0650, -0.008), (0.0635, 0.002), (0.0605, 0.004), (0.0600, 0.022), (0.052, 0.044), (0.034, 0.062), (0.014, 0.074), (0.001, 0.077)]
+MOB = [(0.0710, -0.028), (0.0635, -0.014), (0.0670, 0.002), (0.0690, 0.018), (0.0610, 0.036), (0.042, 0.049), (0.018, 0.055), (0.001, 0.056)]
+HAIRS = [(0.30, 0.18, 0.10), (0.16, 0.11, 0.08), (0.45, 0.27, 0.13)]
 
 
 def body(d, trousers, scarf, is_bearded=False):
@@ -29,39 +36,59 @@ def body(d, trousers, scarf, is_bearded=False):
 
 
 def farmer(d, camp, index):
-    """Tunique matelassée aux couleurs du camp, chemise et chapeau de paille."""
-    d.wear(JACKET, change=dyed(LINEN, 0.5))
-    body(d, camp['trousers'][index % 3], camp['cap'], index % 2 == 1)
-    d.tunic(camp['light'] if index % 2 else camp['coat'])
+    """Chemise, gilet aux couleurs du camp, culotte, bas et chapeau de paille."""
+    shirtsleeves(
+        d, LINEN, camp['light'] if index % 2 else camp['coat'], camp['trousers'][index % 3], LINEN,
+        sash=camp['cap'], is_bearded=index % 2 == 1,
+    )
     d.straw_hat(band=camp['cap'])
 
 
 def craftsman(d, camp, index, is_bearded=True):
-    """Chemise, bretelles de cuir et bonnet."""
-    d.wear(JACKET, change=dyed(camp['light'], 0.5))
-    body(d, camp['trousers'][index % 3], camp['cap'], is_bearded)
-    d.wear(WEBBING, change=dyed((0.36, 0.24, 0.14), 0.8))
-    d.cap(camp['cap'], 1.18, 0.915)
+    """Chemise teinte, gilet sombre, tablier de cuir, bonnet de laine ou foulard."""
+    shirtsleeves(
+        d, camp['light'] if index % 2 else LINEN, (BROWN, GREY, camp['coat'])[index % 3], camp['trousers'][(index + 1) % 3], (0.62, 0.56, 0.46),
+        is_bearded=is_bearded,
+    )
+    d.apron(HIDE)
+    if index % 2:
+        d.headscarf(camp['cap'])
+    else:
+        d.bonnet(camp['cap'], WOOL, slouch=0.035)
 
 
-def woman(d, camp):
-    body(d, LINEN, LINEN)
+def woman(d, camp, index=0):
+    """Robe, tablier et fichu, coiffe ou chapeau de paille."""
+    bodice, apron, skirt = (
+        (camp['light'], LINEN, camp['coat']), (camp['coat'], camp['light'], camp['trousers'][1]), (BROWN, LINEN, camp['light']),
+    )[index]
+    body(d, skirt, LINEN)
     d.under_skirt()
     d.chemise(LINEN)
-    d.dress(camp['light'], LINEN, camp['coat'])
-    d.kerchief(camp['cap'])
+    d.dress(bodice, apron, skirt)
+    if index == 0:
+        d.finer_face(camp['cap'])
+        return
+    d.finer_face(HAIRS[index])
+    if index == 1:
+        d.bonnet((0.90, 0.87, 0.80), MOB, frills=0.05)
+    else:
+        d.straw_hat(0.950, band=camp['cap'])
 
 
 def deckhand(d, camp, index, hat=None):
-    """Tricot à rayures et bonnet."""
+    """Tricot à rayures, ou chemise et gilet ; bonnet, foulard ou chapeau."""
+    if index == 1:
+        shirtsleeves(d, LINEN, camp['coat'], camp['trousers'][2], LINEN, scarf=camp['cap'], sash=camp['cap'], is_bearded=True)
+        return
     striped(d.wear(JACKET), LINEN, camp['coat'], 0.032)
-    body(d, camp['trousers'][index % 3], camp['cap'], index == 1)
+    body(d, camp['trousers'][index % 3], camp['cap'])
     if hat == 'tricorne':
         d.tricorne(0.215)
     elif hat == 'straw':
         d.straw_hat(band=camp['cap'])
     else:
-        d.cap(camp['cap'], 1.18, 0.915)
+        d.bonnet(camp['cap'], WOOL, slouch=0.035)
 
 
 def brute(d, camp):
@@ -69,18 +96,13 @@ def brute(d, camp):
 
 
 def merchant(d, camp):
-    """Habit long sans épaulettes, bas clairs et tricorne."""
-    d.officer(camp['coat'], has_epaulettes=False, boots=(0.20, 0.15, 0.12))
-    d.wear(HANDS_PART, change=warm)
-    d.wear(HEAD, change=with_scarf(LINEN))
-    d.tricorne(0.215, cockade=(LINEN, camp['cap']))
+    """Habit de drap brun, gilet et tricorne galonné aux couleurs du camp."""
+    guardsman(d, (0.34, 0.25, 0.20), camp['coat'], camp['light'], belt=None, hat={'trim': (0.86, 0.66, 0.25), 'cockade': (LINEN, camp['cap'])})
 
 
 def guard(d, camp):
-    d.wear(JACKET, change=dyed(camp['coat'], 0.8))
-    body(d, LINEN, LINEN, True)
-    d.wear(WEBBING)
-    d.tricorne(0.215, cockade=(LINEN, camp['cap']))
+    """Habit du camp, sans galon, et baudrier."""
+    guardsman(d, camp['coat'], camp['light'], LINEN, is_bearded=True, hat={'cockade': (LINEN, camp['cap'])})
 
 
 def fisher(d, camp):
@@ -121,7 +143,7 @@ def residents(camp, is_pirate):
     """Habitants des ports, par rôle ; `town_life.gd` les place et les anime."""
     roles = {
         'docker': (partial(craftsman, index=2), 'docker'),
-        'woman': (woman, 'woman'),
+        'woman': (partial(woman, index=1), 'woman'),
         'merchant': (merchant, None),
         'gardener': (partial(farmer, index=3), 'gardener'),
         'carpenter': (partial(craftsman, index=0, is_bearded=False), 'carpenter'),
@@ -141,6 +163,7 @@ def friar(d, camp):
     d.under_skirt()
     d.chemise(BROWN)
     d.dress(BROWN, BROWN, BROWN)
+    d.cowl(BROWN)
 
 
 def workers(camp, is_pirate):
@@ -148,12 +171,12 @@ def workers(camp, is_pirate):
     roles = {
         'sawyer': (partial(craftsman, index=1), 'sawyer'),
         'pounder': (partial(farmer, index=2), 'pounder'),
-        'weaver': (woman, None),
+        'weaver': (partial(woman, index=1), None),
         'stirrer': (partial(craftsman, index=2, is_bearded=False), 'stirrer'),
         'stacker': (partial(farmer, index=1), 'stacker'),
         'clerk': (merchant, 'clerk'),
         'cooper': (partial(craftsman, index=0), 'cooper'),
-        'sweeper': (woman, 'sweeper'),
+        'sweeper': (partial(woman, index=2), 'sweeper'),
     }
     if camp is CAMPS['french']:
         roles['tanner'] = (partial(craftsman, index=1), None)

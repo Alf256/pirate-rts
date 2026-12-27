@@ -37,16 +37,14 @@ Auteurs : James Ray Cock, Nicolò Zubbini et Rico Cilliers, avec Yann Kervran po
 | Personnages (CC BY 4.0) | Modèle d'origine | Auteurs |
 |---|---|---|
 | Corps, visage, mains, habit à brandebourgs, buffleteries | [Artillery crew 1815](https://sketchfab.com/3d-models/98747e8ba0e547eaba65136919734bf2) | Andy Woodhead |
-| Tunique matelassée des ouvriers et des canonniers | [Tunic - medieval](https://sketchfab.com/3d-models/b3cf100c7fed4468a193e0133002cc03) | Andy Woodhead |
-| Grand habit des officiers et des marchands | [Seafarer Captain Costume](https://sketchfab.com/3d-models/434122d1a2ea47eaae83bd1efb01391f) | abdullah.a |
-| Justaucorps, chemise et culotte des soldats français | [1710's men's dress](https://sketchfab.com/3d-models/6572722ee4e545f0b3e35d19938c9e1f) | klosterliv |
+| Grand habit des officiers | [Seafarer Captain Costume](https://sketchfab.com/3d-models/434122d1a2ea47eaae83bd1efb01391f) | abdullah.a |
+| Justaucorps, gilet et culotte des soldats, des ouvriers, des marins et des marchands | [1710's men's dress](https://sketchfab.com/3d-models/6572722ee4e545f0b3e35d19938c9e1f) | klosterliv |
 | Boucanier | [Pirate](https://sketchfab.com/3d-models/b622dfc0f0614080b5ea6a6ba0981db6) | skartemka |
 | Tête barbue | [Bearded Man](https://sketchfab.com/3d-models/60947a1819a1407685cb4332e894e585) | kand8998 |
 | Cuirasse et morion des Espagnols | [Breastplate - metal](https://sketchfab.com/3d-models/bac83c715d48430c812f154100908095), [Spanish Morion Helmet](https://sketchfab.com/3d-models/d16ade982443485b8e39235e12316770) | Multipainkiller Studio, m.altay |
-| Bonnet | [Bandana](https://sketchfab.com/3d-models/5d03ea3604724a1f94d2bc77664db33d) | Thunder |
 | Robe et tablier, sans le reste du modèle | [Medieval poor woman](https://sketchfab.com/3d-models/24db154842a84717bfecea3ace0f7cfa) | carmenpaloma |
 
-Les couleurs, tricornes, chapeaux de paille, fichus, armes, outils et charges sont faits pour le jeu.
+Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers de cuir, armes, outils et charges sont faits pour le jeu.
 
 - **Modèles** (`assets/models/*.glb`) : `npm install`, `npx playwright install chromium`, puis `npm run build`. Pour un seul modèle : `node build.js palm`.
 - **Navires** (`ship_*.glb`, `galleon*.jpg`, `pinnace*.jpg`) : `sources.js` télécharge les modèles d'origine dans `sources/`, sans les versionner ; `historic.js` les allège ; `hulls.js` en refaçonne la coque selon les plans de `ship_plans.js`, et `ships.js` y pose voiles, pavillons et sabords, trace le pont des marins et marque la place du capitaine et de chaque canon : le jeu y pose `ship_cannon.glb` ou `ship_barrel.glb` pour ceux que le navire embarque. La roue ou la barre franche est une pièce à part, que le jeu tourne. Il y a un seul modèle par navire : dans le jeu, `ShipModels` lui donne les couleurs d'un camp ; `ship.gdshader` repeint les moulures de la coque et `cloth.gdshader` choisit la colonne du camp dans l'image des voiles.
