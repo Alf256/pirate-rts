@@ -36,32 +36,30 @@ static func stash(state: Match, player_id: int, stolen: Array[int]) -> void:
 
 
 func tick(state: Match, delta: float) -> void:
-	for player: Player in state.players.values():
-		player.smuggler_wait = maxf(player.smuggler_wait - delta, 0.0)
-		if player.smuggler_wait <= TIME_MARGIN:
-			_call_ship(state, player)
+	for port: Port in state.ports.values():
+		port.smuggler_wait = maxf(port.smuggler_wait - delta, 0.0)
+		if port.smuggler_wait <= TIME_MARGIN:
+			_call_ship(state, port)
 	for ship: Ship in state.ships.values():
 		if ship.is_trader and ship.is_smuggler:
 			_sail(state, ship, delta)
 
 
-## Un seul à la fois, et seulement s'il a de quoi acheter.
-func _call_ship(state: Match, player: Player) -> void:
-	for port: Port in state.ports_of(player.id):
-		if not is_open(state.balance, port) or not _has_stolen_goods(port):
-			continue
-		for ship: Ship in state.ships.values():
-			if ship.is_smuggler and ship.owner_id == player.id:
-				return
-		var smuggler: Ship = TradingPostSystem.send_trader(state, port)
-		smuggler.is_smuggler = true
-		TradingPostSystem.fill(
-			smuggler, Goods.GOLD,
-			state.balance.smuggler_load_of(player.id) * _price_in(state.balance, port)
-		)
-		player.smuggler_wait = state.balance.smuggler_delay_of(player.id)
-		state.emit_event(MatchEvent.create(CALLED), [player.id])
+## Un seul à la fois par port, et seulement s'il a de quoi acheter.
+func _call_ship(state: Match, port: Port) -> void:
+	if not is_open(state.balance, port) or not _has_stolen_goods(port):
 		return
+	for ship: Ship in state.ships.values():
+		if ship.is_smuggler and TradingPostSystem.serves(ship, port):
+			return
+	var smuggler: Ship = TradingPostSystem.send_trader(state, port)
+	smuggler.is_smuggler = true
+	TradingPostSystem.fill(
+		smuggler, Goods.GOLD,
+		state.balance.smuggler_load_of(port.owner_id) * _price_in(state.balance, port)
+	)
+	port.smuggler_wait = state.balance.smuggler_delay_of(port.owner_id)
+	state.emit_event(MatchEvent.create(CALLED), [port.owner_id])
 
 
 func _has_stolen_goods(port: Port) -> bool:

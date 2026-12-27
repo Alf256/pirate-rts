@@ -180,6 +180,18 @@ func test_a_company_ship_sells_what_fills_a_port() -> void:
 	assert_object(_company_ship()).is_not_null()
 
 
+func test_each_colony_calls_its_own_company_ship() -> void:
+	_learn(&"company_ship")
+	var first: Port = _fill_with_furs(LEARNED_ID)
+	var second: Port = _state.add_port(LEARNED_ID, first.position + Vector2(0, 300))
+	second.stockpile = first.stockpile.duplicate()
+	_simulation.advance(1.0)
+	var called: Array = _state.ships.values().filter(
+		func(ship: Ship) -> bool: return ship.is_company
+	).map(func(ship: Ship) -> int: return ship.trade_port_id)
+	assert_array(called).contains_exactly_in_any_order([first.id, second.id])
+
+
 func test_the_company_leaves_what_a_player_needs_to_build() -> void:
 	var port: Port = _fill_with_furs(LEARNED_ID)
 	port.stockpile[Goods.FURS] -= 1

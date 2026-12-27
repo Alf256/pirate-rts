@@ -1,8 +1,8 @@
 class_name CompanySystem
 extends GameSystem
-## Traité avec la Compagnie des Indes : quand un port du joueur déborde d'une ressource que
+## Traité avec la Compagnie des Indes : quand un port déborde d'une ressource que
 ## l'Europe achète, un navire marchand vient en chercher et la vend, sans que le joueur
-## fasse le voyage. Un seul à la fois. Coulé ou pris, il ne perd que ce qu'il porte.
+## fasse le voyage. Un seul à la fois par port. Coulé ou pris, il ne perd que ce qu'il porte.
 
 ## Envoyés au propriétaire du port.
 const CALLED: StringName = &"company_called"
@@ -21,29 +21,27 @@ static func surplus(balance: Balance, port: Port) -> Array[int]:
 
 
 func tick(state: Match, delta: float) -> void:
-	for player: Player in state.players.values():
-		if state.balance.skill_bonus(player.id, &"company_ship") > 0:
-			_call_ship(state, player, delta)
+	for port: Port in state.ports.values():
+		if state.balance.skill_bonus(port.owner_id, &"company_ship") > 0:
+			_call_ship(state, port, delta)
 	for ship: Ship in state.ships.values():
 		if ship.is_trader and ship.is_company:
 			_sail(state, ship, delta)
 
 
 ## L'attente ne court qu'une fois le navire précédent parti ou perdu.
-func _call_ship(state: Match, player: Player, delta: float) -> void:
+func _call_ship(state: Match, port: Port, delta: float) -> void:
 	for ship: Ship in state.ships.values():
-		if ship.is_company and ship.owner_id == player.id:
+		if ship.is_company and TradingPostSystem.serves(ship, port):
 			return
-	player.company_wait = maxf(player.company_wait - delta, 0.0)
-	if player.company_wait > TIME_MARGIN:
+	port.company_wait = maxf(port.company_wait - delta, 0.0)
+	if port.company_wait > TIME_MARGIN or surplus(state.balance, port).is_empty():
 		return
-	for port: Port in state.ports_of(player.id):
-		if surplus(state.balance, port).is_empty():
-			continue
-		TradingPostSystem.send_trader(state, port).is_company = true
-		player.company_wait = state.balance.company_delay
-		state.emit_event(MatchEvent.create(CALLED), [player.id])
-		return
+	TradingPostSystem.send_trader(state, port).is_company = true
+	port.company_wait = state.balance.company_delay
+	state.emit_event(
+		MatchEvent.create(CALLED, {"port_name": port.port_name}), [port.owner_id]
+	)
 
 
 func _sail(state: Match, ship: Ship, delta: float) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://game/lights/light_display.gd" id="light_display"]
 [ext_resource type="PackedScene" path="res://game/quests/sea_route.tscn" id="sea_route"]
@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://game/wildlife/whaleboat_display.gd" id="whaleboats"]
 [ext_resource type="PackedScene" path="res://game/skills/skills_screen.tscn" id="skills"]
 [ext_resource type="PackedScene" path="res://game/quests/quest_panel.tscn" id="quests"]
+[ext_resource type="PackedScene" path="res://game/commissions/commission_strips.tscn" id="commission_strips"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -170,6 +171,8 @@ script = ExtResource("wind")
 [node name="ScorePanel" parent="Interface" instance=ExtResource("12")]
 
 [node name="QuestPanel" parent="Interface" instance=ExtResource("quests")]
+
+[node name="CommissionStrips" parent="Interface" instance=ExtResource("commission_strips")]
 
 [node name="ColonyNaming" parent="Interface" instance=ExtResource("colony_naming")]
 
