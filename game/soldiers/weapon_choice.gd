@@ -5,7 +5,7 @@ extends HBoxContainer
 
 signal order_given(order: Order)
 
-const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/action_button.tscn")
+const BUTTON_SCENE: PackedScene = preload("res://game/control_bar/bar_button.tscn")
 const ICONS: Dictionary[int, Texture2D] = {
 	SoldiersWeapon.MUSKET: preload("res://assets/hud/weapons/musket.svg"),
 	SoldiersWeapon.GRENADES: preload("res://assets/hud/weapons/grenades.svg"),
