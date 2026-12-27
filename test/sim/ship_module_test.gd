@@ -109,19 +109,23 @@ func test_grapnels_shorten_a_boarding() -> void:
 
 
 func test_long_guns_shoot_farther() -> void:
+	TestBalance.sure_shots(_balance)
+	var reach: float = _balance.gun_stats[GunType.SHORT].reach
+	_ship(3).position = _ship(1).position + Vector2(0, reach * 1.2)
+	_simulation.advance(Simulation.STEP)
+	var hull: float = _ship(3).hull
+	assert_float(hull).is_equal(_balance.max_hull_of(_ship(3)))
 	_ship(1).modules = [ShipModule.LARGE_HOLD, ShipModule.LONG_GUNS]
-	_simulation.submit(FRENCH_ID, LongShotSystem.charge_order([1]))
-	_simulation.advance(_balance.long_shot_charge_time + 0.1)
-	_simulation.submit(FRENCH_ID, LongShotSystem.fire_order([1], Vector2(500, 0)))
-	var shot: LongShot = _state().shots.values()[0]
-	assert_float(shot.remaining).is_equal_approx(_balance.long_shot_max_range * 1.2 * 1.25, 0.1)
+	_simulation.advance(Simulation.STEP)
+	assert_float(_ship(3).hull).is_less(hull)
 
 
-func test_light_carriages_reload_the_wide_shot_faster() -> void:
+func test_light_carriages_reload_faster() -> void:
 	_ship(1).modules = [ShipModule.LARGE_HOLD, ShipModule.LIGHT_CARRIAGES]
-	_simulation.submit(FRENCH_ID, WideShotSystem.wide_shot_order([1], Vector2(20, 20)))
+	_ship(3).position = _ship(1).position + Vector2(0, 15)
+	_simulation.advance(Simulation.STEP)
 	var reload: float = maxf(_seen(FRENCH_ID, 1).larboard_reload, _seen(FRENCH_ID, 1).starboard_reload)
-	assert_float(reload).is_equal_approx(_balance.wide_shot_reload_time * 0.75, 0.01)
+	assert_float(reload).is_equal_approx(_balance.gun_reload_time * 0.75, 0.01)
 
 
 func test_a_doubled_hull_adds_its_points_at_once() -> void:

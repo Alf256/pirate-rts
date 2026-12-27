@@ -1,6 +1,6 @@
 class_name ShotArcs
 extends MeshInstance3D
-## Contour des deux arcs que couvre le tir large, un de chaque côté, quand il ne couvre pas
+## Contour des deux arcs que couvrent les canons, un de chaque côté, quand il ne couvre pas
 ## tout le flanc. À tourner avec le navire, dont l'avant est vers +X.
 
 const STEPS: int = 24

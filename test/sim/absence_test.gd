@@ -27,8 +27,8 @@ func test_absent_players_ships_stop_chasing() -> void:
 
 
 func test_absent_players_ships_defend_themselves() -> void:
-	var balance := Balance.new()
-	var simulation: Simulation = _simulation(balance.wide_shot_range / 2.0)
+	var simulation: Simulation = _simulation(15.0)
+	var balance: Balance = TestBalance.sure_shots(simulation._state.balance)
 	simulation.set_absent(ABSENT_ID, true)
 	simulation.advance(1.0)
 	var enemy: Ship = simulation.view_for(PIRATE_ID).own_ships()[0]

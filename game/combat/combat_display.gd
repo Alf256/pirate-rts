@@ -4,10 +4,6 @@ extends Node3D
 ## arrive, le navire concerné peut déjà avoir disparu de la vue.
 
 
-## Directions où partent les boulets d'un tir large, autour du flanc.
-const FAN: Array[float] = [-1.35, -0.7, 0.0, 0.7, 1.35]
-
-
 var _ground: Callable
 ## Tourne et fait fumer un canon du port et donne sa bouche, ou `null` : port, bâtiment, rang, cible.
 var _fire_gun: Callable
@@ -21,20 +17,12 @@ func setup(ground: Callable, fire_gun: Callable = Callable()) -> void:
 
 func show_event(event: MatchEvent) -> void:
 	match event.type:
-		WideShotSystem.FIRED:
-			_show_wide_shot(event)
-		WideShotSystem.HIT:
-			add_child(ImpactEffect.create(
-				event.data["position"] as Vector2, true, VolleyEffect.FLIGHT_TIME
+		BroadsideSystem.FIRED:
+			add_child(BroadsideEffect.create_smoke(
+				event.data["from"] as Vector2, event.data["flank"] as Vector2
 			))
-		LongShotSystem.FIRED:
-			add_child(MuzzleEffect.create(
-				event.data["from"] as Vector2, event.data["direction"] as Vector2
-			))
-		LongShotSystem.LANDED:
-			add_child(ImpactEffect.create(
-				event.data["position"] as Vector2, event.data["hit"] as bool
-			))
+		BroadsideSystem.LANDED:
+			_show_landing(event)
 		PortCannonSystem.FIRED:
 			_show_port_shot(event)
 		WhaleRamSystem.RAMMED:
@@ -76,10 +64,14 @@ func _show_port_shot(event: MatchEvent) -> void:
 	add_child(VolleyEffect.create_from_gun(muzzle as Vector3, target, building == Building.FORT))
 
 
-func _show_wide_shot(event: MatchEvent) -> void:
-	var from: Vector2 = event.data["from"]
-	var flank: Vector2 = event.data["flank"]
-	var share: float = (event.data["arc"] as float) / PI
-	for angle: float in FAN:
-		var to: Vector2 = from + flank.rotated(angle * share) * (event.data["range"] as float)
-		add_child(VolleyEffect.create_miss(from, to))
+## Un boulet par canon. Sans l'origine du tir, seulement les gerbes et les éclats.
+func _show_landing(event: MatchEvent) -> void:
+	var places: PackedVector2Array = event.data["places"]
+	var hits: PackedByteArray = event.data["hits"]
+	if event.data.has("from"):
+		add_child(BroadsideEffect.create(
+			event.data["from"] as Vector2, event.data["position"] as Vector2, places, hits
+		))
+		return
+	for index: int in places.size():
+		add_child(ImpactEffect.create(places[index], hits[index] == 1, BroadsideEffect.FLIGHT_TIME))

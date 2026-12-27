@@ -26,8 +26,6 @@ const MUZZLE: float = 1.6 * ModelScale.SHIP
 ## Endroits où l'eau jaillit, de part et d'autre de la coque touchée.
 const SPLASH_OFFSETS: Array[float] = [-3.2, 2.4]
 
-## Faux : les boulets tombent à l'eau, sans éclats de bois.
-var _strikes: bool = true
 var _from: Vector3
 var _to: Vector3
 var _arc_height: float = ARC_HEIGHT
@@ -52,14 +50,6 @@ static func create_from_gun(muzzle: Vector3, to: Vector2, is_high: bool) -> Voll
 	effect._blast = GUN_BLAST
 	if is_high:
 		effect._arc_height = FORT_ARC_HEIGHT
-	return effect
-
-
-## Un des canons d'un tir large : ses boulets finissent dans l'eau.
-static func create_miss(from: Vector2, to: Vector2) -> VolleyEffect:
-	var effect: VolleyEffect = create(from, to, SHIP_GUNS_HEIGHT)
-	effect._to.y = 0.0
-	effect._strikes = false
 	return effect
 
 
@@ -96,8 +86,7 @@ func _fly(progress: float) -> void:
 
 
 func _hit() -> void:
-	if _strikes:
-		_burst(DEBRIS_SCENE, _to)
+	_burst(DEBRIS_SCENE, _to)
 	var direction: Vector3 = _direction()
 	var along_deck: Vector3 = direction.cross(Vector3.UP)
 	for offset: float in SPLASH_OFFSETS:

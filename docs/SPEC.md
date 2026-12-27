@@ -78,7 +78,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | 2 | Tir groupé | Tirs des soldats 15 % plus forts |
 | 2 | Vétérans | Une recrue commence au moins au niveau 2 |
 | 2 | Siège | Un port se prend 40 % plus vite |
-| 2 | Canonniers | Tirs large et long rechargés 15 % plus vite |
+| 2 | Canonniers | Canons rechargés 15 % plus vite |
 | 2 | Chêne massif | 15 % de coque en plus |
 | 2 | Manœuvre | La capacité revient deux fois plus tôt |
 | 2 | Ateliers | Recettes 25 % plus rapides |
@@ -96,7 +96,7 @@ Propres aux pirates :
 | Étage | Compétence | Effet |
 | --- | --- | --- |
 | 1 | Comptoir pirate | Débloque ce bâtiment : voir « Comptoir pirate » |
-| 1 | À bout portant | Tir large 25 % plus fort à moins de 15 unités |
+| 1 | À bout portant | Tirs 25 % plus forts à moins de 15 unités |
 | 2 | Passages de nuit | Contrebandiers 50 % plus fréquents |
 | 2 | Crochets d'abordage | Abordages 40 % plus rapides, comme chez les corsaires français |
 | 2 | Déserteurs | Des soldats d'élite rejoignent le joueur : voir « Unités spéciales » |
@@ -677,8 +677,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Coque | 150 | 180 | 120 |
 | Vitesse | 16 | 12,8 | 18,4 |
 | Manœuvre | 35 % de mieux | 25 % de moins | 10 % de mieux |
-| Tir large, attente | 6 s | 9,6 s | 4,8 s |
-| Tir long, portée au plus | 108, boulets 15 % plus rapides | 90 | 90 |
+| Canons, par flanc | 8 | 8 | 8 |
+| Recharge d'un flanc | 5 s | 5,75 s | 5 s |
 | Contact pour aborder | | | 1,75 s |
 | Cargaisons | 1 | 2 | 1 |
 | Capacité (R) | Virement de bord : vire 4 fois plus vite pendant 3 s | Muraille : moitié moins de dégâts pendant 5 s | Toutes voiles dehors : 50 % plus vite pendant 5 s |
@@ -718,14 +718,13 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Coque | 90 | 150 | 202 | 240 | 142 |
 | Vitesse | 20 | 18,4 | 12,8 | 10,4 | 16 |
 | Manœuvre | 20 % de mieux | 35 % de mieux | 20 % de moins | 40 % de moins | normale |
-| Dégâts des tirs | moitié | normaux | normaux | 50 % de plus | 40 % de moins |
-| Tir large, attente | 6 s | 5,4 s | 7,2 s | 9,6 s | 6 s |
-| Tir long, portée au plus | 90 | 108 | 108 | 76 | 90 |
+| Canons, par flanc | 3 | 8 | 8 | 15 | 4 |
+| Recharge d'un flanc | 5 s | 4 s | 5 s | 8 s | 5 s |
 | Cargaisons | 1 | 1 | 2 | 1 | 4 |
 
 - Les quatre classes sont ouvertes à tous les camps. La capacité (R) reste celle du type, donc du camp qui a construit le navire.
 - Un navire abordé garde son type et sa classe. Au-dessus d'un gros navire, tous lisent sa classe.
-- Dans des combats simulés à un contre un, le galion bat plus souvent la frégate, le vaisseau de ligne bat le galion, et la frégate use de loin le vaisseau de ligne, qui ne la rattrape pas. Le baleinier perd contre les trois.
+- Dans des combats simulés à un contre un, le galion bat plus souvent la frégate, le vaisseau de ligne bat le galion, et la frégate bat le baleinier. Avec des canons courts seulement, aucune classe ne bat le vaisseau de ligne : les autres, bien plus rapides, peuvent le fuir.
 - Le navire amiral n'a pas de classe : il garde son type et ses règles.
 - Chaque petit navire et chaque classe a son modèle, reconnaissable à sa silhouette : deux voiles en pointe pour l'aviso, deux mâts pour la goélette, trois voiles latines pour le chébec, un grand mât carré et un artimon pour la patache ; coque noire à trois bandes ocre, une par rangée de canons, haute poupe à galeries dorées et voiles d'étai pour le vaisseau de ligne ; des chaloupes, des fourneaux qui fument et un canon à harpon pour le baleinier. Les voiles des pirates sont noires et trouées, avec un crâne sur deux sabres gris clair sur celles du milieu, navires capturés compris.
 - La frégate a des voiles de lin brut très gonflées, deux voiles carrées au bout du beaupré, un foc, une large bande claire le long des canons, un liseré à la couleur du camp et une figure de proue dorée.
@@ -741,8 +740,8 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | 1, marchands | Grande cale | 1 cargaison de plus, 10 % moins rapide | 3 bois, 1 pierre |
 | 1, pirates | Grappins | contact pour aborder 40 % plus court | 2 bois, 1 pierre |
 | 1 | Voiles renforcées | 15 % plus rapide | 1 bois, 1 toile |
-| 2 | Canons longs | tir long 25 % plus loin | 2 pierres, 1 poudre noire |
-| 2 | Affûts légers | attente du tir large 25 % plus courte | 3 bois, 1 pierre |
+| 2 | Canons longs | canons qui portent 25 % plus loin | 2 pierres, 1 poudre noire |
+| 2 | Affûts légers | recharge des canons 25 % plus courte | 3 bois, 1 pierre |
 | 3 | Coque doublée | 25 % de coque en plus, ajoutée aussitôt | 4 bois, 2 pierres |
 | 3 | Grand gouvernail | vire 40 % plus vite | 2 bois, 1 toile |
 
@@ -771,28 +770,31 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 ### Combat
 
-Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-même les deux attaques de ses navires sélectionnés.
+Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et la place de ses navires ; **leurs canons rechargent et tirent seuls**.
 
-| | Tir large | Tir long |
-| --- | --- | --- |
-| Touche | E : le flanc du côté du pointeur | F maintenue pour charger, viser à la souris, relâcher pour tirer |
-| Portée | 30, sur tout un côté du navire (180°) ; 90° au milieu de chaque flanc pour un baleinier | de 40 sans charge à 90 après 2 secondes |
-| Effet | touche aussitôt tous les ennemis du côté choisi | des boulets qui mettent jusqu'à 2 secondes à arriver et touchent le premier ennemi sur leur route |
-| Dégâts | 12 | 20 |
-| Attente | 6 secondes, séparément pour chaque flanc | 5 secondes |
+- **Bordée** : chaque flanc tire à son tour, dès qu'il est chargé, sur la cible désignée par le joueur ou, à défaut, sur l'ennemi le plus proche de ce côté. Recharge : 5 secondes par flanc, puis selon le type de navire. Un navire en route tire aussi.
+- Un flanc couvre tout son côté (180°), et seulement 90° en son milieu pour un baleinier.
+- **Chance de toucher** : chaque canon tire un boulet, et l'hôte tire au sort pour chacun. À bonne distance, 50 % au niveau 1, et 8 points de plus par niveau du navire. Hors de la bonne distance, trois fois moins.
+- **Dégâts d'un boulet** : 3 au plus près. Ils baissent avec la distance, selon le canon et la munition.
+- Un boulet manqué tombe à l'eau, tout autour de la cible, et n'abîme personne.
 
-- Les boulets d'un tir long vont tout droit, jusqu'à la distance chargée : un navire qui change de cap les esquive. Ils passent au-dessus des îles et des navires du tireur.
-- Changer de cap pendant la charge ne la fait pas perdre. Quitter la fenêtre du jeu y renonce, sans tirer.
-- Quand un ennemi est à portée d'un tir long, un cercle autour du navire sélectionné montre la portée du tir large. Pour un baleinier, ce sont deux arcs, qui tournent avec lui.
-- Le tir long est toujours manuel. Un navire se sert seul de son tir large s'il attaque, s'il aborde, ou s'il n'a reçu aucun ordre depuis 3 secondes, même en route. Juste après un ordre, il laisse le joueur choisir le moment.
-- Un navire qui attaque se tient bord à bord avec sa cible, d'un seul côté, à 20 unités.
-- L'hôte mesure la charge et les attentes. Seul le propriétaire les voit. Tous ceux qui voient l'endroit voient les boulets, sans apprendre d'où ils viennent si le tireur est caché.
+| Canon | Bonne distance | Portée | Dégâts de près | Au bout de la portée |
+| --- | --- | --- | --- | --- |
+| Courte portée | de 0 à 24 | 36 | 3 | 1,8 |
+| Longue portée | de 36 à 64 | 80 | 2,4 | 1,8 |
+
+- Pour l'instant, chaque navire porte d'office des canons à courte portée et des boulets pleins sans limite. Les canons longs sont déjà dans le calcul, mais personne n'en a.
+- La chance se lit avant de tirer : au-dessus de l'ennemi que vise le pointeur, ou de celui qu'attaquent les navires sélectionnés. Verte à bonne distance, orange au-delà, « Hors de portée » sinon. Pour un groupe, c'est celle du navire le mieux placé. Quand un ennemi approche, un cercle autour du navire montre la bonne distance ; pour un baleinier, ce sont deux arcs, qui tournent avec lui.
+- Un navire qui attaque se tient bord à bord avec sa cible, d'un seul côté, à environ 19 unités.
+- Convois, corsaires, navires marchands et flotte au trésor suivent les mêmes règles.
+- Seul le propriétaire voit la recharge. Qui voit le tireur voit la fumée sur son flanc ; qui voit la cible voit les boulets toucher ou tomber à l'eau. Il faut voir les deux navires pour voir d'où viennent les boulets : un tireur caché le reste.
+- Une bordée entière n'emporte jamais plus de la moitié de la coque d'un petit navire, sauf avec une compétence : un pirate a le temps d'aborder.
 
 ### Abordage
 
 - Réservé aux pirates, aux corsaires français qui ont une lettre de marque et aux baleiniers de tous les camps : cible sous 50 % de coque, puis 5 secondes de contact, 1,75 seconde pour un brigantin. Une séparation remet le compte à zéro.
 - Un baleinier aborde avec ses baleinières, sans s'approcher. Il les envoie à 30 unités, s'arrête à 20, et elles rament 5 secondes avant le temps de contact. Il lui en faut au moins une en état ; il ne peut pas aborder pendant qu'il dépèce une baleine.
-- Cet abordage échoue si la cible s'éloigne à plus de 40 unités, ou si son joueur tire son tir large du côté des baleinières. L'une d'elles chavire alors : elle se repêche et se répare comme à la chasse. Un tir que le navire fait seul ne les vise pas. Changer d'ordre les rappelle sans perte.
+- Cet abordage échoue si la cible s'éloigne à plus de 40 unités, ou si une de ses bordées touche les baleinières : 15 % de chance pour chaque bordée tirée de leur côté. L'une d'elles chavire alors : elle se repêche et se répare comme à la chasse. Changer d'ordre les rappelle sans perte.
 - Un clic droit d'un baleinier sur un ennemi l'aborde ; avec Ctrl, il l'attaque pour le couler. Dans un groupe, ceux qui ne peuvent pas aborder attaquent. Tous ceux qui voient les deux navires voient les baleinières.
 - Le navire capturé rejoint la flotte de celui qui l'a pris avec sa coque actuelle et son explorateur. Chaque cargaison est convertie en points.
 - Flotte pleine : les points sont marqués et le navire est sabordé. Les points comptent d'abord : s'ils ouvrent un palier, le navire est gardé.
@@ -863,7 +865,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur déclenche lui-mêm
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 60 de crépuscule, 240 de nuit et 60 d'aurore. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe d'ouvriers ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
 - En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare garde sa portée tant qu'il est allumé et a de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
-- Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu. Un tir long part dans une direction, donc il peut toujours partir à l'aveugle ; le tireur n'apprend un impact que s'il le voit.
+- Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu.
 - Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté.
 - Une annonce prévient à la tombée de la nuit et à l'aurore. Entre les deux, une lune au-dessus de la rose des vents donne la part de vue qui reste et le temps avant le plein jour.
 - La vitesse et la force des tirs ne changent pas.

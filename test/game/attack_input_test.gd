@@ -1,10 +1,11 @@
 extends GdUnitTestSuite
-## Les deux attaques, des touches jusqu'à l'hôte et à l'affichage.
+## Les touches des navires, et ce que l'écran montre avant et pendant un tir.
 
 var _host: MatchHost
 var _simulation: Simulation
 var _scene: MatchScene
 var _attacks: AttackInput
+var _preview: ShotPreview
 var _balance := Balance.new()
 
 
@@ -25,80 +26,97 @@ func before_test() -> void:
 	_host.set_physics_process(false)
 	(_scene.get_node("MatchCamera") as Camera3D).size = 90.0
 	_attacks = _scene.get_node("AttackInput")
+	_preview = _scene.get_node("ShotPreview")
 	(_scene.get_node("Interface/Selection") as Selection)._select([1])
 
 
-func test_holding_then_releasing_fires_at_the_charged_distance() -> void:
-	_point_at(Vector2(20, 0))
-	_key(AttackInput.LONG_KEY, true)
+## Les canons tirent seuls : les anciennes touches de tir n'ont plus d'effet, ni de jauge.
+func test_the_old_shot_keys_do_nothing() -> void:
+	var orders: Array[Order] = []
+	_attacks.order_given.connect(func(order: Order) -> void: orders.append(order))
+	for code: Key in [KEY_E, KEY_F]:
+		_key(code, true)
+		_key(code, false)
+	assert_array(orders).is_empty()
+	_key(AttackInput.ABILITY_KEY, true)
+	assert_int(orders.size()).is_equal(1)
+	var gauges: Node = _scene.get_node("Interface/ControlBar/%AttackGauges")
+	for side: String in ["Larboard", "Starboard", "Long"]:
+		assert_bool(gauges.has_node(side)).is_false()
+
+
+func test_the_chance_shows_before_the_shot() -> void:
+	_place_enemy(Vector2(0, 15))
 	await _wait(0.0)
-	assert_float(_attacks.aim_length(1)).is_equal_approx(_balance.long_shot_min_range, 1.0)
-	await _wait(_balance.long_shot_charge_time / 2.0)
-	var middle: float = (
-		_balance.long_shot_min_range + _balance.long_shot_max_range_of(
-			_simulation._state.ships[1]
-		)
-	) / 2.0
-	assert_float(_attacks.aim_length(1)).is_equal_approx(middle, 1.0)
-	assert_str(_gauge("Long")).is_equal("Charge 50 %")
-	# La caméra a pu glisser : la souris est au bord de la fenêtre de test.
-	_point_at(Vector2(20, 0))
-	_key(AttackInput.LONG_KEY, false)
-	assert_bool(_attacks.is_aiming()).is_false()
-	var shot: LongShot = _simulation._state.shots.values()[0]
-	assert_float(shot.remaining).is_equal_approx(middle, 1.0)
-	assert_vector(shot.direction).is_equal_approx(Vector2.RIGHT, Vector2.ONE * 0.05)
-	await _wait(0.2)
-	assert_str(_gauge("Long")).is_equal("Tir long (F)  5 s")
-	assert_int(_scene.get_node("LongShotDisplay").get_child_count()).is_equal(1)
+	_point_at(Vector2(0, 15))
+	await await_idle_frame()
+	assert_str(_chance()).is_equal("50 % de toucher")
+	_simulation._state.ships[1].level = 3
+	_place_enemy(Vector2(0, 30))
+	await _wait(0.0)
+	_point_at(Vector2(0, 30))
+	await await_idle_frame()
+	assert_str(_chance()).is_equal("22 % de toucher")
+	_place_enemy(Vector2(0, 50))
+	await _wait(0.0)
+	_point_at(Vector2(0, 50))
+	await await_idle_frame()
+	assert_str(_chance()).is_equal("Hors de portée")
+	_point_at(Vector2(-60, -40))
+	await await_idle_frame()
+	assert_bool((_preview.get_node("Sign") as Node3D).visible).is_false()
 
 
-func test_the_wide_shot_leaves_from_the_side_of_the_pointer() -> void:
-	_point_at(Vector2(5, 20))
-	_key(AttackInput.WIDE_KEY, true)
-	await _wait(0.2)
-	assert_str(_gauge("Starboard")).is_equal("Tribord (E)  6 s")
-	assert_str(_gauge("Larboard")).is_equal("Bâbord (E)")
+## Sans pointer personne, la chance reste au-dessus du navire attaqué.
+func test_the_chance_stays_above_the_attacked_ship() -> void:
+	_place_enemy(Vector2(0, 15))
+	_simulation.submit(1, AttackSystem.attack_order([1], 2))
+	_point_at(Vector2(-60, -40))
+	await _wait(0.0)
+	assert_str(_chance()).is_equal("50 % de toucher")
+	(_scene.get_node("Interface/Selection") as Selection)._select([])
+	await _wait(0.0)
+	assert_bool((_preview.get_node("Sign") as Node3D).visible).is_false()
 
 
 ## Les deux arcs tournent avec le navire ; les autres classes gardent un cercle.
 func test_a_whaler_shows_two_arcs_instead_of_a_circle() -> void:
+	var good: float = _balance.gun_stats[GunType.SHORT].good_max
 	await _wait(0.0)
-	_attacks._show_ranges()
-	assert_object(_attacks._ranges[1]).is_instanceof(RangeRing)
-	_attacks._ranges[1].free()
-	_attacks._ranges.clear()
+	assert_object(_preview._ranges[1]).is_instanceof(RangeRing)
+	_preview._ranges[1].free()
+	_preview._ranges.clear()
 	_simulation._state.ships[1].ship_class = ShipClass.WHALER
 	await _wait(0.1)
-	_attacks._show_ranges()
-	var arcs: ShotArcs = _attacks._ranges[1]
+	var arcs: ShotArcs = _preview._ranges[1]
 	var node: ShipNode = (_scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
 	assert_float(arcs.rotation.y).is_equal(node.rotation.y)
 	# Rien devant ni derrière : le contour tient dans l'arc.
 	var box: AABB = arcs.mesh.get_aabb()
-	assert_float(box.end.z).is_equal_approx(_balance.wide_shot_range, 0.1)
-	assert_float(box.end.x).is_less(_balance.wide_shot_range * 0.75)
+	assert_float(box.end.z).is_equal_approx(good, 0.1)
+	assert_float(box.end.x).is_less(good * 0.75)
 
 
 func test_keys_do_nothing_without_a_ship_or_while_writing() -> void:
+	var orders: Array[Order] = []
+	_attacks.order_given.connect(func(order: Order) -> void: orders.append(order))
 	var editor := LineEdit.new()
 	_scene.get_node("Interface").add_child(editor)
 	editor.grab_focus()
-	_key(AttackInput.LONG_KEY, true)
-	assert_bool(_attacks.is_aiming()).is_false()
+	_key(AttackInput.ABILITY_KEY, true)
 	editor.release_focus()
 	(_scene.get_node("Interface/Selection") as Selection)._select([])
-	_key(AttackInput.LONG_KEY, true)
-	assert_bool(_attacks.is_aiming()).is_false()
+	_key(AttackInput.ABILITY_KEY, true)
+	assert_array(orders).is_empty()
 
 
-func test_leaving_the_window_gives_up_the_shot() -> void:
-	_point_at(Vector2(20, 0))
-	_key(AttackInput.LONG_KEY, true)
-	assert_bool(_simulation._state.ships[1].is_charging()).is_true()
-	_attacks.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
-	assert_bool(_simulation._state.ships[1].is_charging()).is_false()
-	assert_dict(_simulation._state.shots).is_empty()
+func _place_enemy(place: Vector2) -> void:
+	_simulation._state.ships[2].position = place
+
+
+func _chance() -> String:
+	assert_bool((_preview.get_node("Sign") as Node3D).visible).is_true()
+	return (_preview.get_node("Sign/Chance") as Label3D).text
 
 
 func _wait(seconds: float) -> void:
@@ -106,10 +124,6 @@ func _wait(seconds: float) -> void:
 	_host._publish()
 	await await_idle_frame()
 	await await_idle_frame()
-
-
-func _gauge(side: String) -> String:
-	return (_scene.get_node("Interface/ControlBar/%AttackGauges").get_node(side + "/Label") as Label).text
 
 
 func _point_at(place: Vector2) -> void:

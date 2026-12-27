@@ -47,7 +47,8 @@ func test_sinking_one_ship_of_the_convoy_wins_the_quest() -> void:
 	var target: Ship = _merchants()[0]
 	target.hull = 1.0
 	var hunter: Ship = _state.add_ship(PIRATE_ID, target.position + target.larboard() * 20.0, target.heading)
-	_submit(PIRATE_ID, WideShotSystem.wide_shot_order([hunter.id], target.position))
+	TestBalance.sure_shots(_balance)
+	_submit(PIRATE_ID, AttackSystem.attack_order([hunter.id], target.id))
 	_simulation.advance(0.2)
 	assert_dict(_state.ships).not_contains_keys([target.id])
 	assert_array(_done(PIRATE_ID)).contains_exactly([&"convoy"])
@@ -85,7 +86,8 @@ func test_another_player_may_loot_the_convoy_without_winning() -> void:
 	var target: Ship = _merchants()[0]
 	target.hull = 1.0
 	var thief: Ship = _state.add_ship(FRENCH_ID, target.position + target.larboard() * 20.0, target.heading)
-	_submit(FRENCH_ID, WideShotSystem.wide_shot_order([thief.id], target.position))
+	TestBalance.sure_shots(_balance)
+	_submit(FRENCH_ID, AttackSystem.attack_order([thief.id], target.id))
 	_simulation.advance(0.2)
 	assert_dict(_state.ships).not_contains_keys([target.id])
 	assert_array(_done(PIRATE_ID)).is_empty()
