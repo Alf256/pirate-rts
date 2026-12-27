@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/coins.webp" id="coins"]
+
+[node name="Coins" type="TextureRect"]
+texture_filter = 4
+offset_left = -4.0
+offset_top = 512.0
+offset_right = 178.0
+offset_bottom = 718.0
+mouse_filter = 2
+texture = ExtResource("coins")
+expand_mode = 1
