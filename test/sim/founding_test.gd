@@ -54,7 +54,10 @@ func test_founding_a_port_earns_points_its_founder_alone_hears_about() -> void:
 		func(event: MatchEvent) -> bool: return event.type == FoundingSystem.FOUNDED
 	)
 	assert_int(founded.size()).is_equal(1)
-	assert_dict(founded[0].data).is_equal({"position": SITE, "points": 50})
+	assert_dict(founded[0].data).is_equal({
+		"position": SITE, "points": 50,
+		"port_name": _simulation.view_for(FRENCH_ID).own_ports()[1].port_name,
+	})
 	for event: MatchEvent in _simulation.take_events(PIRATE_ID):
 		assert_str(event.type).is_not_equal(FoundingSystem.FOUNDED)
 

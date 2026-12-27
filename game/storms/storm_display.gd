@@ -1,7 +1,7 @@
 class_name StormDisplay
 extends Node3D
-## Tempêtes, dessinées par-dessus le voile du brouillard de guerre : tous les
-## joueurs les voient. Les nuages ne s'écartent que devant les navires déjà visibles
+## Tempêtes que le joueur voit, dessinées sous le voile du brouillard de guerre : il cache
+## ce qui en dépasse la vue. Les nuages ne s'écartent que devant les navires déjà visibles
 ## pour ce joueur : ils ne trahissent jamais un navire caché.
 
 const STORM_SCENE: PackedScene = preload("res://game/storms/storm_node.tscn")

@@ -106,7 +106,7 @@ func show_event(event: MatchEvent) -> void:
 					roundi(event.data["damage"] as float),
 				])
 		FoundingSystem.FOUNDED:
-			show_notice("Port fondé : +%d points" % event.data["points"])
+			show_notice("%s est fondé : +%d points" % [event.data["port_name"], event.data["points"]])
 		VoyageSystem.EXPORTED:
 			show_notice("Cargaison partie pour l'Europe : +%d points" % event.data["points"])
 		TradingPostSystem.SHIPPED:
@@ -147,7 +147,7 @@ func show_event(event: MatchEvent) -> void:
 		FoundingSystem.REFUSED, PortCaptureSystem.REFUSED:
 			show_notice(event.data["reason"] as String)
 		PortCaptureSystem.CAPTURED:
-			show_notice(_describe_capture(event.data["from_id"] as int, event.data["to_id"] as int))
+			show_notice(_describe_capture(event.data))
 		ExploitationSystem.OUT_OF_TREES:
 			show_notice("Votre scierie n'a plus assez d'arbres : ils repoussent en %d minutes" % roundi(
 				_view.balance().tree_regrowth_time / 60.0
@@ -186,13 +186,17 @@ func _quest_kind(event: MatchEvent) -> QuestKind:
 	return _view.balance().quest_kind(event.data["kind_id"] as StringName)
 
 
-func _describe_capture(from_id: int, to_id: int) -> String:
+func _describe_capture(data: Dictionary) -> String:
+	var from_id: int = data["from_id"]
+	var to_id: int = data["to_id"]
+	# Vide si le joueur ne voit pas ce port.
+	var port_name: String = _view.ports[data["port_id"]].port_name
 	var winner: String = FactionNames.PLURAL[_view.players[to_id].faction]
 	if from_id == _view.player_id:
-		return "Les %s ont pris un de vos ports" % winner
+		return "Les %s vous ont pris %s" % [winner, port_name]
 	var loser: String = FactionNames.PLURAL[_view.players[from_id].faction]
 	if to_id == _view.player_id:
-		return "Vous avez pris un port aux %s" % loser
+		return "Vous avez pris %s aux %s" % [port_name, loser]
 	return "Les %s ont pris un port aux %s" % [winner, loser]
 
 

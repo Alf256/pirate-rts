@@ -23,8 +23,6 @@ const SHOWN: float = 0.875
 ## Un navire dans un de ces bouts se montre au bord du cercle.
 const EDGE: float = 5.0
 const CAMERA_COLOR: Color = Color(1.0, 1.0, 1.0, 0.9)
-const STORM_POINTS: int = 32
-const STORM_COLOR: Color = Color(0.75, 0.8, 0.86, 0.4)
 const OWN_COLOR: Color = Color.WHITE
 const ENEMY_COLOR: Color = Color("e5483b")
 const LIGHT_COLOR: Color = Color(1.0, 0.72, 0.25)
@@ -174,12 +172,6 @@ func _draw() -> void:
 
 
 func _draw_view() -> void:
-	draw_set_transform_matrix(_from_map)
-	for storm: Storm in _view.storms.values():
-		draw_colored_polygon(
-			storm.outline(STORM_POINTS), Color(STORM_COLOR, STORM_COLOR.a * storm.strength)
-		)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
 	# Une lumière se voit de loin la nuit, même là où l'on n'est jamais allé.
 	for place: Vector2 in LightDisplay.lights_of(_view):
 		for share: float in [1.0, 0.6]:

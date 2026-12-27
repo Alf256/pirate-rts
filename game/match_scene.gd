@@ -7,6 +7,7 @@ var _map: SeaMap
 var _camera_placed: bool = false
 
 var _soldiers_hover := SoldiersHover.new()
+var _tower_arcs := TowerArcs.new()
 
 @onready var _camera: MatchCamera = $MatchCamera
 @onready var _fleet: FleetDisplay = $FleetDisplay
@@ -71,7 +72,7 @@ func _ready() -> void:
 	$Interface.add_child(_soldiers_hover)
 	_barrels.setup(_map_display.ground_height)
 	_relics.setup(_map_display.ground_height)
-	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled)
+	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled, _fog.is_in_sight)
 	_whaleboats.setup(_fleet, _whales)
 	_ports.setup(_map, _map_display.ground_height)
 	_combat.setup(_map_display.ground_height, _ports.fire_gun)
@@ -107,6 +108,9 @@ func _ready() -> void:
 	_control_bar.minimap.setup(_map, _camera, _fog)
 	_camera.turned.connect(_control_bar.wind_rose.show_turn)
 	_control_bar.building_menu.setup(_map, _map_display.ground_height)
+	_tower_arcs.setup(_map, _map_display.ground_height)
+	add_child(_tower_arcs)
+	_control_bar.building_menu.tower_shown.connect(_tower_arcs.show_tower)
 	_alert.setup(_camera, _score, _control_bar.minimap)
 	_control_bar.minimap.looked_at.connect(_camera.look_at_map)
 	_control_bar.minimap.destination_chosen.connect(_orders.move_selected_to)

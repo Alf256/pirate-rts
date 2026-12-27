@@ -1,16 +1,11 @@
 class_name PortPanel
 extends VBoxContainer
-## Port sélectionné par un clic gauche : son nom, son niveau et son stock.
+## Port sélectionné par un clic gauche : son nom, que l'on peut changer, son niveau et son stock.
 
 signal selected(port_id: int)
+signal order_given(order: Order)
 
 const PICK_RADIUS: float = 10.0
-const ADJECTIVES: Dictionary[int, String] = {
-	Faction.ENGLISH: "anglais",
-	Faction.FRENCH: "français",
-	Faction.SPANISH: "espagnol",
-	Faction.PIRATE: "pirate",
-}
 
 ## Dit si le pointeur désigne un ouvrage qui a son propre menu.
 var is_elsewhere: Callable = func(_pointer: Vector2) -> bool: return false
@@ -19,9 +14,13 @@ var _balance := Balance.new()
 var _view: PlayerView
 var _port_id: int = 0
 
-@onready var _title: Label = %PortTitle
+@onready var _name: PortNameEditor = %PortName
 @onready var _level: Label = %Level
 @onready var _stock: GoodsCounts = %Stock
+
+
+func _ready() -> void:
+	_name.order_given.connect(order_given.emit)
 
 
 func show_view(view: PlayerView) -> void:
@@ -73,7 +72,7 @@ func _refresh() -> void:
 	visible = port != null
 	if port == null:
 		return
-	_title.text = "Port %s" % ADJECTIVES[_view.players[port.owner_id].faction]
+	_name.show_port(port)
 	_level.text = _describe_level(port)
 	var counts: Dictionary[int, String] = {}
 	for goods: int in port.offered_goods():

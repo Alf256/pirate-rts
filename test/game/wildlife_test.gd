@@ -138,6 +138,24 @@ func test_sea_animals_have_skin_and_land_animals_have_fur() -> void:
 		assert_object((herd.material_override as ShaderMaterial).get_shader_parameter(&"detail_layer")).is_null()
 
 
+func test_dolphins_and_fish_only_show_where_the_player_sees() -> void:
+	for group: AnimalGroup in [_groups(Pod)[0], _groups(Shoal)[0]]:
+		var middle: Vector2 = MapSpace.to_map(group.position)
+		group.show_only_in(func(point: Vector2, _margin: float) -> bool: return point.x > middle.x)
+		for time: float in TIMES:
+			group._time = time
+			group._show_animals()
+			for index: int in group.multimesh.instance_count:
+				var shown: Transform3D = group.shown_pose(index)
+				var is_seen: bool = group.pose(index, time).origin.x > 0.0
+				assert_bool(shown.basis.x.length() > 0.5).is_equal(is_seen)
+			var bursts: Array[SeaSpray.Burst] = group.bursts(time)
+			assert_int(group._spray.multimesh.visible_instance_count).is_equal(bursts.filter(
+				func(burst: SeaSpray.Burst) -> bool: return burst.place.x > 0.0
+			).size())
+		group.show_only_in(Callable())
+
+
 func _grain_of(animal: AnimalGroup) -> float:
 	return (animal.material_override as ShaderMaterial).get_shader_parameter(&"detail_layer")
 

@@ -36,6 +36,7 @@ var _port_id: int = 0
 
 func _ready() -> void:
 	_panel.selected.connect(_on_port_selected)
+	_panel.order_given.connect(order_given.emit)
 	_actions.order_given.connect(order_given.emit)
 	_actions.place_wanted.connect(place_wanted.emit)
 	_actions.deposit_wanted.connect(deposit_wanted.emit)

@@ -17,6 +17,8 @@ const AIM_AHEAD: float = 5.5
 const AIM_HEIGHT: float = 5.4
 ## Au lancement, la caméra descend du ciel jusqu'à sa place.
 const ARRIVAL: float = 5.0
+## La ville du décor reste serrée autour de son port.
+const TOWN_REACH: float = 40.0
 const ARRIVAL_HEIGHT: float = 26.0
 ## Le soleil garde sa place dans l'image : à droite, un peu derrière la caméra.
 const SUN_SIDE: float = 1.25
@@ -109,14 +111,14 @@ func _found_town(map: SeaMap) -> void:
 	var taken: PackedVector2Array = []
 	var houses: PackedInt32Array = []
 	var felled: Dictionary[int, bool] = {}
-	for tree: int in map.forest().near(place, balance.building_range):
+	for tree: int in map.forest().near(place, TOWN_REACH):
 		felled[tree] = true
 	for building: int in HOUSES:
 		if PortExtension.is_extension(building):
 			houses.append(building)
 			taken.append(PortExtension.place_of(map, place, building))
 			continue
-		for spot: Vector2 in _spots_around(place, balance.building_range):
+		for spot: Vector2 in _spots_around(place, TOWN_REACH):
 			if BuildingGround.rejection_for(balance, map, felled, place, taken, building, spot).is_empty():
 				houses.append(building)
 				taken.append(spot)

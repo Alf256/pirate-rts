@@ -17,6 +17,8 @@ var _land_sources: PackedVector3Array = []
 var _lights: PackedVector3Array = []
 var _time: float = 0.0
 var _exploration: Exploration
+## Ce que le joueur voit en ce moment, comme `sources`.
+var _seen: PackedVector3Array = []
 
 
 func setup(fleet: FleetDisplay, bounds: Rect2, shore: ShoreMap) -> void:
@@ -82,6 +84,15 @@ func show_on(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(&"source_count", mini(seen.size(), MAX_SOURCES))
 
 
+## Vrai si le joueur voit cet endroit en ce moment, à `margin` du bord au moins.
+func is_in_sight(point: Vector2, margin: float = 0.0) -> bool:
+	for source: Vector3 in _seen:
+		if Vector2(source.x, source.y).distance_to(point) < source.z - margin:
+			return true
+	return false
+
+
 func _explore(seen: PackedVector3Array) -> void:
+	_seen = seen
 	for source: Vector3 in seen:
 		_exploration.look(Vector2(source.x, source.y), source.z)
