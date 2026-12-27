@@ -161,7 +161,9 @@ static func _describe_port(view: PlayerView, level: int) -> String:
 		balance.stockpile_limit(level) + balance.skill_bonus(view.player_id, &"stockpile"),
 		balance.site_carts[level - 1] + balance.skill_bonus(view.player_id, &"site_carts"),
 	]
-	if level < balance.port_gun_level:
+	if level < balance.port_gun_level or (
+		view.players[view.player_id].faction == Faction.ISLANDER
+	):
 		return text
 	return "%s, %stirs à %s dégâts" % [
 		text, "une petite tour à canon, " if level == balance.port_gun_level else "",

@@ -278,10 +278,11 @@ func cannons(balance: Balance) -> int:
 
 
 ## Ses canons, tous visibles, par endroit : sa petite tour (`Building.NONE`), le Fort et la Tour.
+## Un village indigène n'a pas de petite tour.
 ## Un port sans aucun des trois ne tire pas.
 func batteries(balance: Balance) -> Dictionary[int, int]:
 	var guns: Dictionary[int, int] = {}
-	if level >= balance.port_gun_level:
+	if level >= balance.port_gun_level and balance.factions.get(owner_id) != Faction.ISLANDER:
 		guns[Building.NONE] = 1
 	var fort: int = building_level(Building.FORT)
 	if fort > 0:

@@ -17,10 +17,18 @@ const RIGHT_EDGE: String = "edge_right"
 const RESERVE: String = "Reserve"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
+## Les caisses du stock sur le ponton d'un village, en deux files. Il est plus bas qu'un quai.
+const PIER_START := Vector3(2.0, 1.37, 0.52)
+const PIER_STEP: float = 1.35
+## Chantier du grenier d'un village : celui de l'entrepôt suit le quai d'un port.
+const VILLAGE_SITE: int = Building.DISTILLERY
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
+## Camp dont il prend l'allure : voir `FactionLook`.
 var _faction: int
+## Vrai pour El pueblo : ni bord à remplacer par une aile, ni détail de niveau.
+var _is_village: bool = false
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
 var _models: Array[Node3D] = []
@@ -92,12 +100,22 @@ func show_guns(guns: Array[PortGun]) -> void:
 
 
 func set_faction(faction: int) -> void:
-	_faction = faction
-	var model: Node3D = FactionModels.create(FactionModels.PORTS[faction])
+	_faction = FactionLook.of(faction)
+	_is_village = faction == Faction.ISLANDER
+	var model: Node3D = FactionModels.create(FactionModels.port_scene(faction))
 	_body.add_child(model)
+	if _is_village:
+		for index: int in _crates.size():
+			(_crates[index] as Node3D).position = PIER_START * Vector3(
+				1.0, 1.0, 1.0 if index % 2 else -1.0
+			) + Vector3.RIGHT * PIER_STEP * index
 	TownLife.animate(model, faction, ModelScale.PORT)
 	LanternGlow.light(model, ModelScale.PORT)
 	NightLamp.hang(model)
+
+
+func _own_faction() -> int:
+	return Faction.ISLANDER if _is_village else _faction
 
 
 func show_traveller(is_waiting: bool) -> void:
@@ -119,9 +137,12 @@ func building_places() -> PackedVector2Array:
 
 ## `place` : point de la carte. `wing` : l'aile du port que ce bâtiment devient, ou null.
 func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = null) -> void:
+	if _is_village:
+		# Son grenier se pose à terre, à la place de l'aile.
+		wing = null
 	var model: Node3D = FactionModels.create(
 		FactionModels.sawmill_at(_faction, place) if building == Building.SAWMILL
-		else FactionModels.building_scene(building, _faction)
+		else FactionModels.building_scene(building, _own_faction())
 	)
 	_add_to_town(model, place, yaw, wing)
 	PortCannon.mount(model, _faction)
@@ -273,6 +294,8 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
+	if _is_village and (building == Building.NONE or FactionModels.VILLAGE.has(building)):
+		return
 	for reached: int in range(from + 1, to + 1):
 		var detail: Node3D = FactionModels.create(
 			FactionModels.upgrade_scene(building, reached, _faction)
@@ -307,9 +330,12 @@ func face(direction: Vector2, ground: Callable) -> void:
 func add_worksite(
 	site_id: int, building: int, place: Vector2, yaw: float, wing: PortWing = null
 ) -> void:
-	_sites[site_id] = FactionModels.create(
-		FactionModels.building_site_scene(building, _faction)
-	)
+	var is_plain: bool = _is_village and building == Building.WAREHOUSE
+	if _is_village:
+		wing = null
+	_sites[site_id] = FactionModels.create(FactionModels.building_site_scene(
+		VILLAGE_SITE if is_plain else building, _faction
+	))
 	_site_buildings[site_id] = building
 	_add_to_town(_sites[site_id], place, yaw, wing)
 

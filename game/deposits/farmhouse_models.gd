@@ -132,4 +132,4 @@ static func mill_scene(faction: int, level: int) -> PackedScene:
 
 ## Un camp que personne ne joue prend l'allure des Français.
 static func _of(models: Dictionary[int, Array], faction: int) -> Array:
-	return models.get(faction, models[Faction.FRENCH])
+	return models.get(FactionLook.of(faction), models[Faction.FRENCH])

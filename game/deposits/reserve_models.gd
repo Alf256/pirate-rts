@@ -60,6 +60,7 @@ static func create(
 ## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement. Un camp
 ## que personne ne joue prend l'allure des Français.
 static func scene(faction: int, goods: int, building: int = Building.NONE) -> PackedScene:
+	var look: int = FactionLook.of(faction)
 	if building == Building.FISHING_HUT:
-		return FISH_STORES.get(faction, FISH_STORES[Faction.FRENCH])
-	return (STORES.get(faction, STORES[Faction.FRENCH]) as Dictionary)[goods]
+		return FISH_STORES.get(look, FISH_STORES[Faction.FRENCH])
+	return (STORES.get(look, STORES[Faction.FRENCH]) as Dictionary)[goods]

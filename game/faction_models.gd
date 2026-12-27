@@ -440,34 +440,53 @@ const HARNESS: Dictionary[String, Shader] = {
 	"cart": preload("res://game/carts/cart.gdshader"),
 }
 const PAINT: StringName = &"paint"
+## El pueblo, le port des Indigènes : un modèle d'un seul tenant, sans mur ni aile.
+const PUEBLO: PackedScene = preload("res://assets/models/islander_pueblo.glb")
+## Leurs bâtiments déjà dessinés. Les autres ont l'allure que donne `FactionLook`.
+const VILLAGE: Dictionary[int, PackedScene] = {
+	Building.WAREHOUSE: preload("res://assets/models/islander_storehouse.glb"),
+}
+## Matières des modèles indigènes, peints sommet par sommet et entourés d'encre.
+const TOON: Dictionary[String, Material] = {
+	"toon": preload("res://assets/models/toon.tres"),
+	"ink": preload("res://assets/models/toon_ink.tres"),
+}
+
+
+static func port_scene(faction: int) -> PackedScene:
+	return PUEBLO if faction == Faction.ISLANDER else PORTS[faction]
 
 
 static func building_scene(building: int, faction: int) -> PackedScene:
-	return BUILDINGS[building][Building.style_of(building, faction)]
+	if faction == Faction.ISLANDER and VILLAGE.has(building):
+		return VILLAGE[building]
+	return BUILDINGS[building][FactionLook.of(Building.style_of(building, faction))]
 
 
 ## La scierie bâtie à `place`. Seul l'endroit choisit sa cour : tous les joueurs voient la même.
 static func sawmill_at(faction: int, place: Vector2) -> PackedScene:
-	return (PIT_SAWMILLS if posmod(hash(place.round()), 2) == 1 else SAWMILLS)[faction]
+	return (PIT_SAWMILLS if posmod(hash(place.round()), 2) == 1 else SAWMILLS)[
+		FactionLook.of(faction)
+	]
 
 
 static func building_site_scene(building: int, faction: int) -> PackedScene:
-	return BUILDING_SITES[building][faction]
+	return BUILDING_SITES[building][FactionLook.of(faction)]
 
 
 ## Batteries hautes que la compétence « Grand fort » ajoute au Fort.
 static func grand_fort_scene(faction: int) -> PackedScene:
-	return GRAND_FORTS[faction]
+	return GRAND_FORTS[FactionLook.of(faction)]
 
 
 ## Détail ajouté à ce bâtiment quand il atteint ce niveau.
 static func upgrade_scene(building: int, level: int, faction: int) -> PackedScene:
 	var detail: Variant = UPGRADES[building][level - 2]
-	return detail[faction] if detail is Dictionary else detail
+	return detail[FactionLook.of(faction)] if detail is Dictionary else detail
 
 
 static func soldiers_scene(faction: int, weapon: int) -> PackedScene:
-	return SPECIALISTS.get(weapon, SOLDIERS[faction])
+	return SPECIALISTS.get(weapon, SOLDIERS[FactionLook.of(faction)])
 
 
 ## `null` : le modèle garde son propre matériau.
@@ -485,6 +504,14 @@ static func material_of(mesh: Mesh) -> Material:
 	return own.get_meta(PAINT)
 
 
+## Le même maillage porte sa peinture et son trait : une matière par surface.
+static func _paint_toon(part: MeshInstance3D) -> void:
+	for surface: int in part.mesh.get_surface_count():
+		part.set_surface_override_material(
+			surface, TOON[part.mesh.surface_get_material(surface).resource_name]
+		)
+
+
 static func create(scene: PackedScene) -> Node3D:
 	var model: Node3D = scene.instantiate()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -492,6 +519,9 @@ static func create(scene: PackedScene) -> Node3D:
 			# Le tracé du pont se lit, il ne se dessine pas.
 			model.set_meta(DECK, part.mesh)
 			part.free()
+			continue
+		if TOON.has(part.mesh.surface_get_material(0).resource_name):
+			_paint_toon(part)
 			continue
 		part.material_override = material_of(part.mesh)
 	return model

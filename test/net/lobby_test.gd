@@ -56,3 +56,20 @@ func test_each_faction_starts_at_its_own_place_whatever_the_arrival_order() -> v
 	assert_array(lobby.match_config().start_positions).contains_exactly(
 		[map.start_positions[2], map.start_positions[0]]
 	)
+
+
+func test_islanders_take_the_start_of_an_absent_faction() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for others: Array in [
+		[], [Faction.FRENCH], [Faction.SPANISH], [Faction.PIRATE],
+		[Faction.FRENCH, Faction.SPANISH], [Faction.FRENCH, Faction.PIRATE],
+		[Faction.SPANISH, Faction.PIRATE],
+	]:
+		var lobby: Lobby = _lobby_of([1])
+		lobby.choose_faction(1, Faction.ISLANDER)
+		for index: int in others.size():
+			lobby.add_peer(index + 2)
+			lobby.choose_faction(index + 2, others[index])
+		var ports: Array[Vector2] = lobby.match_config().start_ports
+		assert_array(map.start_ports).contains([ports[0]])
+		assert_int(ports.count(ports[0])).is_equal(1)

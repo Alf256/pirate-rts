@@ -101,7 +101,7 @@ static func look_of(type: int, faction: int, ship_class: int = ShipClass.NONE) -
 				return Look.AVISO
 			return SMALL_SHIPS[type]
 		ShipClass.FISHING_BOAT:
-			return FISHING_BOATS[faction]
+			return FISHING_BOATS[FactionLook.of(faction)]
 	return BIG_SHIPS[ship_class]
 
 
@@ -109,7 +109,7 @@ static func create(look: Look, faction: int) -> Node3D:
 	var model: Node3D = FactionModels.create(SCENES[look])
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if HULLS.has(part.name):
-			part.material_override = HULLS[part.name][faction]
+			part.material_override = HULLS[part.name][FactionLook.of(faction)]
 		elif part.name == &"cloth":
 			part.material_override = cloth_of(faction, look in LINEN)
 	return model
@@ -119,7 +119,7 @@ static func cloth_of(faction: int, is_linen: bool = false) -> ShaderMaterial:
 	var key: int = faction * 2 + int(is_linen)
 	if not _cloths.has(key):
 		var cloth: ShaderMaterial = FactionModels.MATERIALS["cloth"].duplicate()
-		cloth.set_shader_parameter("faction_column", FlagshipPennant.FACTION_COLUMNS[faction])
+		cloth.set_shader_parameter("faction_column", FlagshipPennant.FACTION_COLUMNS[FactionLook.of(faction)])
 		cloth.set_shader_parameter("linen", float(is_linen))
 		_cloths[key] = cloth
 	return _cloths[key]

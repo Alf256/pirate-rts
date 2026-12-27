@@ -78,7 +78,7 @@ func _ready() -> void:
 
 ## `weapon` : son arme dans `SoldiersWeapon`. Celle d'une unité spéciale décide du modèle.
 func set_unit(faction: int, weapon: int) -> void:
-	_is_band = faction == Faction.PIRATE
+	_is_band = FactionLook.of(faction) == Faction.PIRATE
 	var model: Node3D = FactionModels.create(FactionModels.soldiers_scene(faction, weapon))
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var figure := Figure.new()

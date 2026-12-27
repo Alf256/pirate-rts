@@ -593,6 +593,35 @@ def gatherers_camp():
     return m
 
 
+def storehouse():
+    """Le grenier du village : une case sur pilotis, à l'abri des rats et de la marée."""
+    m = Model(.045, 33)
+    plinth(m, 4.2, 3.5, 0, .3)
+    top = 1.15
+    for x in (-1.75, 0, 1.75):
+        for z in (-1.9, .5):
+            m.log((x, -.2, z), (x, top, z), .13, WOOD)
+            m.lathe([(.13, 0), (.34, .02), (.34, .1), (.13, .12)], PLANK, 10, x=x, y=.72, z=z)
+    for i in range(9):
+        with m.at(-2.1 + i * .525, top - .1, -.7):
+            m.slab([(-.25, -.08), (.25, -.08), (.25, .08), (-.25, .08)], 3.6 + .16 * (i % 2), PLANK if i % 2 else mix(PLANK, INK, .14))
+    hut(m, 0, -.75, 1.45, 1.2, 2.6, 4, JADE, y=top, count=7, what=lambda: basket(m, 0, .1, .34, .42, (MANGO,), -.2))
+    for side in (-1, 1):
+        m.log((side * .36, .02, 2.25), (side * .36, top + .1, 1.0), .07)
+    for i in range(4):
+        m.log((-.44, .25 + i * .27, 2.05 - i * .28), (.44, .25 + i * .27, 2.05 - i * .28), .055, '#b9814e')
+    basket(m, -1.75, .45, .4, .56, (MANGO, GUAVA, PLUM, MANGO), top)
+    basket(m, 1.75, .45, .4, .56, (PLUM, GUAVA, PLUM), top)
+    pot(m, -2.5, 2.2, .5, '#c9663c')
+    pot(m, -1.6, 2.65, .38, '#e0a13f')
+    basket(m, 1.75, 2.35, .56, .78, (GUAVA, MANGO, GUAVA, PLUM, MANGO))
+    for i, (x, y) in enumerate(((2.75, .2), (3.15, .2), (2.95, .52))):
+        m.log((x, y, .5), (x, y, 1.75), .19)
+    rock(m, -3.6, 1.0, .36)
+    bush(m, 3.5, -1.2, .7)
+    return m
+
+
 def fishing_village():
     m = Model(.048, 31)
     top = .55
@@ -974,7 +1003,7 @@ def marmoset():
 
 
 MODELS = {
-    'islander_pueblo': (el_pueblo, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_fishing_village': (fishing_village, 1.0),
+    'islander_pueblo': (el_pueblo, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0),
     'islander_outrigger': (outrigger_canoe, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
 }
 

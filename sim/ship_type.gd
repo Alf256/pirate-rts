@@ -17,6 +17,6 @@ static func of_faction(faction: int) -> int:
 	match faction:
 		Faction.SPANISH:
 			return GALLEON
-		Faction.PIRATE:
+		Faction.PIRATE, Faction.ISLANDER:
 			return BRIG
 	return FRIGATE

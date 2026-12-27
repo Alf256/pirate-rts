@@ -96,9 +96,9 @@ func setup(ground: Callable) -> void:
 func set_faction(faction: int) -> void:
 	_set_all(_mule, &"cloth", FactionColors.HULL[faction])
 	_set_all(_cart, &"wheels", FactionColors.HULL[faction])
-	_dress = FactionModels.create(DRESSES[faction])
+	_dress = FactionModels.create(DRESSES[FactionLook.of(faction)])
 	_cart.add_child(_dress)
-	var crowd: Node3D = FactionModels.create(FactionModels.LABOURERS[faction])
+	var crowd: Node3D = FactionModels.create(FactionModels.LABOURERS[FactionLook.of(faction)])
 	_driver = crowd.find_children("*", "MeshInstance3D", true, false)[0]
 	_driver.owner = null
 	_driver.get_parent().remove_child(_driver)

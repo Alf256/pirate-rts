@@ -24,6 +24,8 @@ const COMMON: Array[int] = [
 	WAREHOUSE, SHIPYARD, FORT, TOWER, DISTILLERY, CLOTH_WORKSHOP, POWDER_MILL, SAWMILL,
 	FISHING_HUT,
 ]
+## Tout ce que bâtissent les Indigènes, sans compter les exploitations des gisements.
+const VILLAGE: Array[int] = [WAREHOUSE, SAWMILL, FISHING_HUT]
 ## Bâtiments qu'un camp est seul à construire, et ce camp. `UniqueBuilding` en donne l'effet.
 const UNIQUE: Dictionary[int, int] = {
 	FUR_HOUSE: Faction.FRENCH,
@@ -32,7 +34,7 @@ const UNIQUE: Dictionary[int, int] = {
 	MINT: Faction.SPANISH,
 	WRECKERS_LIGHT: Faction.PIRATE,
 }
-## Où chaque camp recrute, un par port. `Barracks` en donne l'effet.
+## Où chaque camp recrute, un par port. `Barracks` en donne l'effet. Les Indigènes n'en ont pas.
 const BARRACKS: Dictionary[int, int] = {
 	Faction.ENGLISH: FORT,
 	Faction.FRENCH: FORT,
@@ -131,6 +133,8 @@ static func is_unlocked(balance: Balance, player_id: int, building: int) -> bool
 
 ## Tout ce que ce camp peut construire sans compétence.
 static func of_faction(faction: int) -> Array[int]:
+	if faction == Faction.ISLANDER:
+		return VILLAGE.duplicate()
 	var buildings: Array[int] = COMMON.duplicate()
 	if faction in TRADERS:
 		buildings.append(TRADING_POST)

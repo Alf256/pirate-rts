@@ -24,7 +24,7 @@ const FACTION_COLUMNS: Dictionary[int, int] = {
 ## `top` : haut du mât, dans les unités du modèle.
 static func create(faction: int, top: Vector3) -> FlagshipPennant:
 	var pennant := FlagshipPennant.new()
-	pennant.mesh = _ribbon(FACTION_COLUMNS[faction], top)
+	pennant.mesh = _ribbon(FACTION_COLUMNS[FactionLook.of(faction)], top)
 	pennant.material_override = FactionModels.MATERIALS["cloth"]
 	return pennant
 

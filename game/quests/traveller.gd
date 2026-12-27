@@ -16,7 +16,7 @@ var _walked: float = 0.0
 
 
 func _init(faction: int) -> void:
-	var residents: Node3D = FactionModels.create(FactionModels.RESIDENTS[faction])
+	var residents: Node3D = FactionModels.create(FactionModels.RESIDENTS[FactionLook.of(faction)])
 	_figure = residents.find_child(FIGURE, true, false).duplicate()
 	residents.free()
 	_figure.scale = Vector3.ONE * ModelScale.TOWNSFOLK / ModelScale.PORT

@@ -204,6 +204,19 @@ Propres aux Espagnols :
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 5 : voir « Améliorations ».
 - Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une charrette de chantier. Tous voient le niveau d'un port.
 
+### Indigènes
+
+Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par une : voir `docs/concepts/indigenes/REGLES.md`.
+
+- Trois joueurs au plus, comme avant. Les Indigènes n'ont pas de départ à eux sur la carte : ils prennent celui d'un camp absent, avec du gibier à portée si possible.
+- Leur port est **El pueblo** : trois huttes et un ponton. Stock, niveaux, colonies et prise suivent les règles des autres ports.
+- Un village bâtit l'entrepôt, la scierie, la cabane de pêcheur et les exploitations de nourriture, de pierre et de fourrures. Ni Fort, ni chantier naval, ni Tour, ni atelier. Au niveau 3, il n'a pas la petite tour à canon : il ne tire jamais.
+- Ils ne sont pas marchands : ni voyage en Europe, ni comptoir, ni cargaison de départ. L'or, les épices et ce qui se fabrique se volent. Leurs prix n'en demandent donc pas.
+- Un Fort ou une Tour pris gardent leurs canons.
+- Pas encore de soldats, de spécialité ni de quête.
+- Leur entrepôt est un grenier sur pilotis, posé à terre près des huttes : il ne prolonge pas le quai.
+- En attendant leurs modèles, leurs navires, leurs autres bâtiments, leurs routes et leurs gens ont l'allure de ceux des pirates (`FactionLook`).
+
 ### Menu d'un port
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.

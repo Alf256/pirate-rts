@@ -176,7 +176,7 @@ func _phase() -> float:
 
 
 func _dress() -> void:
-	var model: Node = FactionModels.CAPTAINS[_faction].instantiate()
+	var model: Node = FactionModels.CAPTAINS[FactionLook.of(_faction)].instantiate()
 	_drawing.mesh = (
 		model.find_child("captain_%d" % int(_is_admiral), true, false) as MeshInstance3D
 	).mesh
