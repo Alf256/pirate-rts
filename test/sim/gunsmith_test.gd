@@ -14,7 +14,7 @@ var _state: Match
 
 
 func before_test() -> void:
-	_balance = TestBalance.free_wood()
+	_balance = TestBalance.sure_boarding(TestBalance.free_wood())
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	_simulation = Simulation.new(MatchConfig.create(
 		[Faction.FRENCH, Faction.PIRATE, Faction.SPANISH],
