@@ -85,8 +85,8 @@ export function bakeOcclusion(solids, all, { cell = CELL, reach = REACH, digits 
         }
         known.set(key, 1 - blocked / RAYS);
       }
-      const { limb = 0 } = geometry.userData;
-      light.push(known.get(key), typeof limb === 'function' ? limb(point) : limb);
+      const { limb = 0, light: least = 0 } = geometry.userData;
+      light.push(Math.max(known.get(key), least), typeof limb === 'function' ? limb(point) : limb);
     }
     geometry.setAttribute('uv1', new THREE.Float32BufferAttribute(light, 2));
   }

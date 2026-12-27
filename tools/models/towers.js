@@ -12,6 +12,7 @@ const FORT_TOWER = [0.19, 0.27, 0.19];
 /** Tour de pierre au niveau 0 : porte, bannières, canons et pavillon. */
 function stoneTower(b, style, isArmed) {
   fortPiece(b, style, 'tower_round', 0, 0, 0, 0.3, FORT_TOWER);
+  b.hemRound(WALL + 0.12);
   onWalls(b, WALL * 2, WALL * 2, (length, name) => {
     if (name === 'front' || name === 'right') {
       b.tilted([0, 0, 0], [-0.05, 0, 0], () => banner(b, style.faction, 0, 2.75, -0.02, 0.62, 1.35));
@@ -55,6 +56,7 @@ export function sentryBox(b, style, x, y, z, size = 1) {
 function squareTower(b, style) {
   const [side, half] = [2.3, 1.15];
   b.box('ochrePlaster', [side + 0.24, 0.5, side + 0.24], 0, 0.2, 0);
+  b.hemAround(side + 0.24, side + 0.24);
   b.box(style.wall, [side, FLOOR, side], 0, FLOOR / 2, 0);
   for (const [from, to] of [[0.46, 1.58], [1.72, FLOOR - 0.5]]) harpedCorners(b, side, side, from, to - from);
   for (const y of [1.65, FLOOR - 0.06]) b.box('ochrePlaster', [side + 0.12, 0.12, side + 0.12], 0, y, 0);
