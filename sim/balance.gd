@@ -509,7 +509,8 @@ var fort_cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 3}  # Repère
 ## Place d'un bâtiment, choisie par le joueur : distance au port, rayon à dégager,
 ## hauteur du sol et écart de hauteur permis, distance à la mer d'un chantier naval ou d'un
 ## phare, qui peut être plus loin du port.
-var building_range: float = 60.0  # Repère
+var building_range: float = 85.0  # Repère : rayon de la zone, dont le milieu est à
+var building_inland: float = 45.0  # Repère : cette distance du port, vers les terres
 var lighthouse_reach: float = 80.0  # Repère
 ## Mise à l'eau, de la cale à la place devant le port.
 var ship_launch_time: float = 8.0
@@ -1385,9 +1386,11 @@ func felling_radius_of(building: int) -> float:
 	return FORT_GLACIS if building == Building.FORT else building_radius
 
 
-## Distance au port où ce bâtiment peut se poser.
+## Distance au port où ce bâtiment peut se poser, au plus loin : vers les terres.
 func building_reach(building: int) -> float:
-	return lighthouse_reach if Building.is_lighthouse(building) else building_range
+	if Building.is_lighthouse(building):
+		return lighthouse_reach
+	return building_range + building_inland
 
 
 ## Exemplaires de ce bâtiment qu'un port peut avoir.

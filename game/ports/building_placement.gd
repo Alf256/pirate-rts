@@ -90,9 +90,8 @@ func start(building: int, port_id: int) -> void:
 		mesh.transparency = GHOST
 	PortCannon.mount(_ghost)
 	add_child(_ghost)
-	_reach.show_on_ground(
-		_port().position, _view.balance().building_reach(building), LIMIT_COLOR, _map.height_at
-	)
+	var zone: Vector3 = BuildingGround.zone_of(_view.balance(), _map, _port().position, building)
+	_reach.show_on_ground(Vector2(zone.x, zone.y), zone.z, LIMIT_COLOR, _map.height_at)
 	_trees.visible = building == Building.SAWMILL
 	_gun_arcs.visible = building == Building.TOWER
 	show()

@@ -11,14 +11,14 @@ var _everything: Dictionary[int, bool] = {}
 func before() -> void:
 	_map = CaribbeanMap.create()
 	_port = _map.start_ports[0]
-	for tree: int in _map.forest().near(_port, _balance.building_range + 20.0):
+	for tree: int in _map.forest().near(_port, _balance.building_reach(Building.TOWER) + 20.0):
 		_everything[tree] = true
 
 
 func test_every_port_has_room_for_all_its_buildings_once_the_trees_are_cut() -> void:
 	for port: Vector2 in _map.all_ports():
 		var felled: Dictionary[int, bool] = {}
-		for tree: int in _map.forest().near(port, _balance.building_range + 20.0):
+		for tree: int in _map.forest().near(port, _balance.building_reach(Building.TOWER) + 20.0):
 			felled[tree] = true
 		var taken: PackedVector2Array = []
 		for building: int in [
@@ -52,11 +52,11 @@ func test_the_sea_the_port_and_faraway_places_are_refused() -> void:
 	var seaward: Vector2 = _map.seaward(_port).normalized()
 	assert_str(_refusal(_everything, Building.TOWER, _port + seaward * 20.0)).contains("terre")
 	assert_str(_refusal(_everything, Building.TOWER, _port + Vector2.ONE)).contains("Le port")
-	assert_str(_refusal(_everything, Building.TOWER, _port - seaward * (_balance.building_range + 1.0))).contains("trop loin")
+	assert_str(_refusal(_everything, Building.TOWER, _port - seaward * (_balance.building_reach(Building.TOWER) + 1.0))).contains("trop loin")
 
 
-## La zone s'étend loin du port, et une charrette va jusqu'à son bord.
-func test_every_port_builds_near_the_edge_of_its_zone() -> void:
+## La zone s'étend surtout vers les terres, et une charrette va jusqu'au fond.
+func test_every_port_builds_far_inland() -> void:
 	var state: Match = Simulation.new(
 		MatchConfig.create([Faction.FRENCH], [_map.seaward(_port)], 1000, _map, [_port]), _balance
 	)._state
@@ -64,26 +64,32 @@ func test_every_port_builds_near_the_edge_of_its_zone() -> void:
 	for spot: Vector2 in _map.all_ports():
 		port.position = spot
 		state.road_grounds.clear()
+		var inland: Vector2 = -_map.port_plan(spot).shore.sea()
 		var farthest: float = 0.0
-		var places: PackedVector2Array = TestMaps.places_around(spot, _balance.building_range)
-		places.reverse()
-		for place: Vector2 in places:
+		var places: PackedVector2Array = TestMaps.places_around(
+			spot, _balance.building_reach(Building.TOWER)
+		)
+		var from_farthest: Array = Array(places)
+		from_farthest.sort_custom(func(one: Vector2, other: Vector2) -> bool:
+			return one.dot(inland) > other.dot(inland)
+		)
+		for place: Vector2 in from_farthest:
 			if (
 				BuildingGround.rejection_for(
 					_balance, _map, _nothing, spot, [], Building.TOWER, place
 				).is_empty()
 				and RoadSystem.can_reach(state, port, Building.TOWER, place, 0)
 			):
-				farthest = place.distance_to(spot)
+				farthest = (place - spot).dot(inland)
 				break
 		assert_float(farthest).override_failure_message(
-			"Rien ne se bâtit au bord de la zone du port %s" % spot
-		).is_greater(_balance.building_range - 10.0)
+			"Rien ne se bâtit loin dans les terres au port %s : %d" % [spot, farthest]
+		).is_greater(80.0)
 
 
 func test_a_lighthouse_needs_the_shore() -> void:
 	var inland: int = 0
-	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
+	for place: Vector2 in TestMaps.places_around(_port, _balance.building_reach(Building.TOWER)):
 		if _refusal(_everything, Building.TOWER, place).is_empty():
 			inland += int(not _refusal(_everything, Building.LIGHTHOUSE, place).is_empty())
 	assert_int(inland).is_greater(0)
@@ -94,7 +100,7 @@ func _refusal(felled: Dictionary[int, bool], building: int, place: Vector2) -> S
 
 
 func _wooded_place() -> Vector2:
-	for place: Vector2 in TestMaps.places_around(_port, _balance.building_range):
+	for place: Vector2 in TestMaps.places_around(_port, _balance.building_reach(Building.TOWER)):
 		if (
 			BuildingGround.trees_on(_balance, _map, _nothing, Building.TOWER, place).size() > 1
 			and _refusal(_everything, Building.TOWER, place).is_empty()
