@@ -73,9 +73,7 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 			var details: Array[Node] = model.get_children().filter(
 				func(part: Node) -> bool: return part.name.begins_with("Level")
 			)
-			# Le niveau 3 du port ne se voit que dans son étiquette.
-			var hidden: int = 1 if model == models[0] and level >= 3 else 0
-			assert_int(details.size()).is_equal(level - 1 - hidden)
+			assert_int(details.size()).is_equal(level - 1)
 
 
 func _tower() -> BarAction:

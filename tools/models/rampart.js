@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { STYLES } from './houses.js';
-import { banner, lantern } from './props.js';
+import { banner, cannonballs, lantern } from './props.js';
 import { GROUND } from './ports.js';
 import { coneRoof, hipRoof } from './roofs.js';
+import { scan } from './scans.js';
 import { random } from './shared.js';
 import { sentryBox } from './towers.js';
 import { cone, pennant } from './upgrade_parts.js';
@@ -251,6 +252,17 @@ function woodGate(b, style) {
   b.box('darkPlanks', [0.24, 0.2, 2.95], THICK / 2, TOP + 0.05, 0, 0.02);
   b.box('greyPlanks', [0.08, 0.42, 1.9], THICK / 2 + 0.12, TOP + 0.36, 0, -0.03);
   causeway(b, 'greyPlanks');
+}
+
+/** Petite tour d'un port, un peu plus basse que celles de l'enceinte. */
+const GUN_FLOOR = TOP + 0.55;
+export function gunTower(b, style) {
+  const draw = style.faction === 'pirate' ? woodTower : stoneTower;
+  b.at(-THICK / 2, 0, 0, 0, () => draw(b, style, GUN_FLOOR));
+  scan(b, 'cannon', 0.08, GUN_FLOOR + 0.03, 0, Math.PI / 2, 0.6);
+  cannonballs(b, -0.5, GUN_FLOOR + 0.02, 0.32);
+  // D'où partent les boulets du port : `PortNode.gun`.
+  b.mark('gun', 0.4, GUN_FLOOR + 0.35, 0);
 }
 
 // --- Assemblage -------------------------------------------------------------------------

@@ -4,10 +4,11 @@ import { GROUND, SCALE } from './ports.js';
 import {
   barrel, crate, lampPost, rowboat, sacks,
 } from './props.js';
+import { gunTower } from './rampart.js';
 import { dome } from './roofs.js';
 import { cone, mast, pennant } from './upgrade_parts.js';
 
-/** Détails ajoutés à un port aux niveaux 2, 4 et 5, à la hauteur de son quai. */
+/** Détails ajoutés à un port aux niveaux 2 à 5, à la hauteur de son quai. */
 const Y = GROUND + 0.02;
 
 /** Second appontement, avec son mât et ses marchandises. */
@@ -26,6 +27,11 @@ function portSecond() {
   lampPost(b, 4.8, GROUND, 4.4, 0.4);
   rowboat(b, 3.3, 0.12, 6.5, 0.1);
   return b;
+}
+
+/** Petite tour à canon au coin du quai : le port tire de là. */
+function portThird(b, style) {
+  b.at(0.7, 0, -4.75, 0, () => gunTower(b, style));
 }
 
 /** Tour de l'horloge, simple tour de guet sans cadran chez les pirates, qui monte entre les logis et la grange, et les ballots de la douane. */
@@ -59,7 +65,7 @@ function portFifth(b) {
   pennant(b, 1.15, GROUND + 6.8, -1.9, 'yellowCloth', 1.4);
 }
 
-/** Seule la tour de l'horloge change d'une civilisation à l'autre. */
+/** Ces deux tours changent d'une civilisation à l'autre. */
 const drawn = (draw, style) => () => {
   const b = new Builder();
   draw(b, style);
@@ -67,6 +73,9 @@ const drawn = (draw, style) => () => {
 };
 export const portUpgrades = {
   upgrade_port_2: () => portSecond().build(SCALE),
-  ...Object.fromEntries(Object.entries(STYLES).map(([faction, style]) => [`upgrade_port_4_${faction}`, drawn(portFourth, style)])),
+  ...Object.fromEntries(Object.entries(STYLES).flatMap(([faction, style]) => [
+    [`upgrade_port_3_${faction}`, drawn(portThird, style)],
+    [`upgrade_port_4_${faction}`, drawn(portFourth, style)],
+  ])),
   upgrade_port_5: drawn(portFifth),
 };

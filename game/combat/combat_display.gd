@@ -9,11 +9,14 @@ const FAN: Array[float] = [-1.35, -0.7, 0.0, 0.7, 1.35]
 
 
 var _ground: Callable
+## Donne la bouche du canon d'un port, ou `null`.
+var _gun_of: Callable
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
-func setup(ground: Callable) -> void:
+func setup(ground: Callable, gun_of: Callable = Callable()) -> void:
 	_ground = ground
+	_gun_of = gun_of
 
 
 func show_event(event: MatchEvent) -> void:
@@ -39,7 +42,12 @@ func show_event(event: MatchEvent) -> void:
 			if event.data.get("is_fort", false):
 				add_child(VolleyEffect.create_from_fort(guns, target, ground))
 			else:
-				add_child(VolleyEffect.create(guns, target, ground + VolleyEffect.PORT_GUNS_HEIGHT))
+				var gun: Variant = _gun_of.call(event.data["port_id"]) if _gun_of.is_valid() else null
+				if gun == null:
+					add_child(VolleyEffect.create(guns, target, ground + VolleyEffect.PORT_GUNS_HEIGHT))
+				else:
+					var muzzle: Vector3 = gun
+					add_child(VolleyEffect.create(MapSpace.to_map(muzzle), target, muzzle.y))
 		WhaleRamSystem.RAMMED:
 			add_child(ImpactEffect.create(event.data["position"] as Vector2, true))
 		BuildingRepairSystem.DESTROYED:

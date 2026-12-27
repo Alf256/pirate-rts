@@ -335,8 +335,12 @@ const UPGRADES: Dictionary[int, Array] = {
 	],
 	Building.NONE: [
 		preload("res://assets/models/upgrade_port_2.glb"),
-		# Au niveau 3, un port ne montre rien de plus.
-		null,
+		{
+			Faction.ENGLISH: preload("res://assets/models/upgrade_port_3_english.glb"),
+			Faction.FRENCH: preload("res://assets/models/upgrade_port_3_french.glb"),
+			Faction.SPANISH: preload("res://assets/models/upgrade_port_3_spanish.glb"),
+			Faction.PIRATE: preload("res://assets/models/upgrade_port_3_pirate.glb"),
+		},
 		{
 			Faction.ENGLISH: preload("res://assets/models/upgrade_port_4_english.glb"),
 			Faction.FRENCH: preload("res://assets/models/upgrade_port_4_french.glb"),
@@ -398,7 +402,7 @@ static func grand_fort_scene(faction: int) -> PackedScene:
 	return GRAND_FORTS[faction]
 
 
-## Détail ajouté à ce bâtiment quand il atteint ce niveau, ou `null`.
+## Détail ajouté à ce bâtiment quand il atteint ce niveau.
 static func upgrade_scene(building: int, level: int, faction: int) -> PackedScene:
 	var detail: Variant = UPGRADES[building][level - 2]
 	return detail[faction] if detail is Dictionary else detail

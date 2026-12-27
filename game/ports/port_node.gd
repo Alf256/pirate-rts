@@ -246,10 +246,9 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 	for reached: int in range(from + 1, to + 1):
-		var scene: PackedScene = FactionModels.upgrade_scene(building, reached, _faction)
-		if scene == null:
-			continue
-		var detail: Node3D = FactionModels.create(scene)
+		var detail: Node3D = FactionModels.create(
+			FactionModels.upgrade_scene(building, reached, _faction)
+		)
 		detail.name = "Level%d" % reached
 		model.add_child(detail)
 		if _wings.has(building):
@@ -333,6 +332,12 @@ func show_level(level: int) -> void:
 	_level_label.text = "Niv. %d" % level
 	_add_details(_body, Building.NONE, _port_level, level)
 	_port_level = maxi(_port_level, level)
+
+
+## Bouche du canon de sa petite tour, dans la scène, ou `null` avant le niveau 3.
+func gun() -> Variant:
+	var guns: Array[Node] = _body.find_children("gun_*", "Node3D", true, false)
+	return null if guns.is_empty() else (guns[0] as Node3D).global_position
 
 
 ## `is_awaited` : des porteurs apportent encore de quoi commencer.
