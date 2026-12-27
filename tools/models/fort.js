@@ -6,6 +6,7 @@ import {
   banner, barrel, cannonballs, crate, flagpole, lantern, sacks, shrub, tent,
 } from './props.js';
 import { pikeRack, stackedArms } from './racks.js';
+import { block, STONES } from './rampart.js';
 import { coneRoof, hipRoof } from './roofs.js';
 import { scan } from './scans.js';
 import { random } from './shared.js';
@@ -52,7 +53,7 @@ const trimOf = ({ faction }) => ({ spanish: 'ochrePlaster', pirate: 'greyPlanks'
 
 /** Pan de mur d'un bout à l'autre, entre deux hauteurs. */
 function face(b, tile, [from, to], low, high) {
-  b.sheet(tile, [spread(to, low), spread(from, low), spread(from, high), spread(to, high)]);
+  b.sheet(tile, [spread(to, low), spread(from, low), spread(from, high), spread(to, high)], false, STONES);
 }
 
 /** Murs penchés, cordon et parapet, ouvert devant chaque canon. */
@@ -105,7 +106,7 @@ function terraces(b, style) {
       top([inner, p2, p3, p4]);
       top([inner, p4, p5, far]);
       top([[YARD, -FLANK], [SIDE, -FLANK], [SIDE, FLANK], [YARD, FLANK]]);
-      b.sheet(wall, [[YARD, 0, -YARD], [YARD, 0, YARD], [YARD, WALK, YARD], [YARD, WALK, -YARD]]);
+      b.sheet(wall, [[YARD, 0, -YARD], [YARD, 0, YARD], [YARD, WALK, YARD], [YARD, WALK, -YARD]], false, isWooden ? undefined : STONES);
       b.box(trimOf(style), [0.22, 0.1, YARD * 2], YARD + 0.05, WALK + 0.02, 0);
     });
   }
@@ -129,7 +130,7 @@ function gate(b, style, side, height) {
       b.at(0, 0, 0.4, 0, () => doorAt(b, style, 0, { w: 1.2, h: 1.45, hasLantern: false }));
       return;
     }
-    b.box(wallOf(style), [2.1, height + 1.4, 0.95], 0, (height + 1.4) / 2 - 1.4, 0);
+    block(b, wallOf(style), [-1.05, 1.05], [-0.475, 0.475], [-1.4, height]);
     b.box(trimOf(style), [2.26, 0.14, 1.1], 0, height, 0);
     for (const x of [-1, 1]) b.box(trimOf(style), [0.24, height + 1.2, 0.14], x * 0.93, (height + 1.2) / 2 - 1.2, 0.48);
     b.at(0, 0, 0.48, 0, () => doorAt(b, style, 0, { w: 1.05, h: 1.4, isArched: true, hasLantern: false }));
@@ -276,7 +277,7 @@ function grand(b, style) {
         for (let i = 0; i < 9; i++) for (const z of [-1, 1]) b.cylinder('greyPlanks', [0.14, 0.16, BATTERY.rise, 7], (i - 4) * 0.32, WALK + BATTERY.rise / 2, z * (BATTERY.half - 0.15));
         for (let i = 0; i < 8; i++) for (const x of [-1, 1]) b.cylinder('greyPlanks', [0.14, 0.16, BATTERY.rise, 7], x * (BATTERY.half - 0.15), WALK + BATTERY.rise / 2, (i - 3.5) * 0.32);
       } else {
-        b.box(wallOf(style), [wide, BATTERY.rise, wide], 0, WALK + BATTERY.rise / 2, 0);
+        block(b, wallOf(style), [-BATTERY.half, BATTERY.half], [-BATTERY.half, BATTERY.half], [WALK, top]);
         b.box(trimOf(style), [wide + 0.16, 0.12, wide + 0.16], 0, top - 0.06, 0);
         for (const x of [-0.75, 0.75]) b.box('shadow', [0.12, 0.6, 0.06], x, WALK + 0.95, -BATTERY.half);
       }

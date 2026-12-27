@@ -58,10 +58,11 @@ static func lines_of(plan: PortPlan, wings: Array[PortWing]) -> Array[PackedVect
 
 ## Milieu du donjon.
 static func keep_of(plan: PortPlan) -> Vector2:
-	return _into_port(plan, plan.citadel())
+	return into_port(plan, plan.citadel())
 
 
-static func _into_port(plan: PortPlan, point: Vector2) -> Vector2:
+## Ce point de la carte, dans le plan du port.
+static func into_port(plan: PortPlan, point: Vector2) -> Vector2:
 	return (point - plan.shore.at(1, 0.0)).rotated(-plan.shore.sea().angle()) / PortWing.METRE
 
 
@@ -147,7 +148,7 @@ static func _gates_of(
 	var gates: Dictionary[int, PackedFloat32Array] = {}
 	for wing: PortWing in wings:
 		for door: Doorway in wing.doors():
-			var place: Vector2 = _into_port(plan, door.place)
+			var place: Vector2 = into_port(plan, door.place)
 			var best: int = -1
 			var nearest: float = REACH
 			for index: int in line.size() - 1:
@@ -176,7 +177,7 @@ static func pieces_of(
 	var pieces: Array[Array] = []
 	for line: PackedVector2Array in lines_of(plan, wings):
 		# L'extérieur est à gauche ou à droite selon le flanc.
-		var outward: float = signf(line[0].y) * signf(line[0].x - line[-1].x)
+		var outward: float = -signf(line[0].y) * signf(line[0].x - line[-1].x)
 		var gates: Dictionary[int, PackedFloat32Array] = _gates_of(plan, wings, line)
 		var towers: PackedVector2Array = []
 		var openings: PackedVector2Array = []
