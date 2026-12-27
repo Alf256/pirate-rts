@@ -34,7 +34,7 @@ const GALE_EASE: float = 1.2
 ## Vent à partir duquel l'équipage se bat contre la tempête, et vitesse sous laquelle il
 ## se croit à l'arrêt.
 const CREW_GALE: float = 0.3
-const CREW_STILL: float = 0.4
+const CREW_STILL: float = 0.8
 ## Les marins restent aux canons ce temps après une bordée, en secondes.
 const CREW_FIGHT: float = 14.0
 
