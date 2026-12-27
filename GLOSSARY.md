@@ -214,6 +214,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Menu d'un bâtiment | `BuildingMenu` | Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier : niveau, effet, travaux, amélioration, réparation, arrêt d'un atelier (`BuildingActions` : ses boutons). La taverne a `BarracksMenu`, le Fort est dans celui du port (`PortActions`) ; `BarracksActions` : leurs boutons communs |
 | Groupe du menu | `PortActions.Group` | Bâtir, agrandir ou exploiter : les actions que montre le cercle |
 | Barre de commande | `ControlBar` | Bas de l'écran : la minimap et, dès que des navires ou des soldats sont sélectionnés, leur état et leurs actions |
+| Onglet d'un navire | `ShipPanel.Tab` | Page de la barre d'un navire : caractéristiques (`STATS`), cale (`HOLD`) ou armes (`ARMS`) |
 | Action | `BarAction` | Bouton d'un menu en cercle qui donne un ordre (`ActionRing` : le cercle de boutons) |
 | Écran de lancement | `HomeScreen` | Premier écran : titre et boutons, posés sur un décor animé (`TitleScene`) |
 | Brouillard de guerre | `FogOfWar` | Masque les navires ennemis hors de vue. Il se voit comme une carte au trésor (`FogDisplay`) |

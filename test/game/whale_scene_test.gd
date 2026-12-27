@@ -180,7 +180,7 @@ func test_the_button_tells_the_chance_or_why_not() -> void:
 	_ship.broken_boats = 2
 	panel.show_view(_simulation.view_for(1))
 	assert_bool(button.disabled).is_true()
-	assert_str((panel.get_node("%HoldText") as Label).text).contains("2 à réparer")
+	assert_str((panel.get_node("%State") as Label).text).contains("2 à réparer")
 	_ship.ship_class = ShipClass.FRIGATE
 	panel.show_view(_simulation.view_for(1))
 	assert_bool(button.visible).is_false()

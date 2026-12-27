@@ -214,7 +214,14 @@ Propres aux Espagnols :
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut tient sur une seule ligne fine : le nom et les dix ressources de la colonie sélectionnée, ou de la première, avec le total du joueur au survol, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
-- La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Près d'un chantier naval, deux lignes de plus montrent les canons et les munitions à embarquer ou à débarquer. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
+- La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
+- Un navire seul y a trois **onglets**. Son nom, sa coque et ses réglages de tir restent visibles dans tous.
+  - **Caractéristiques** : classe, niveau, expérience, vitesse, modules et améliorations, avec les choix à faire, la réparation et les baleinières. L'onglet porte un « ! » quand un choix peut se faire tout de suite.
+  - **Cale** : chargement, places libres, explorateur et soldats à bord.
+  - **Armes** : canons de chaque sorte, boulets et poudre. Près d'un port qui a un chantier naval, on y embarque et on y débarque canons et munitions ; ailleurs, l'onglet dit où aller.
+  - L'onglet choisi reste ouvert quand on choisit un autre navire. Un radeau ou un baleinier a les trois aussi, qui disent ce qu'il n'a pas.
+  - Choisi en même temps que des soldats, un navire n'a que sa petite fiche, comme dans un groupe : la barre passerait sous la boussole.
+  - Seuls ses propres navires se choisissent : un clic sur un navire adverse n'ouvre rien.
 
 ### Soldats
 
