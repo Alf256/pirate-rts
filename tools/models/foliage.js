@@ -21,7 +21,6 @@ export const FOLIAGE = {
   dryLeaves: [1024, 1536, 512, 512],
   succulent: [1536, 1536, 512, 512],
   // Modèles libres, voir wilds.js.
-  cliff: [0, 2048, 1024, 1024],
   coastRock: [1024, 2048, 512, 512],
   driftwood: [1536, 2048, 512, 512],
   islandClump: [1024, 2560, 512, 512],

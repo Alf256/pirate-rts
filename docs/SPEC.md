@@ -647,7 +647,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 | Prairie | quelques endroits plus secs | palmiers et lataniers épars, bosquets, fleurs |
 | Savane | rares terres sèches | acacias, lataniers, herbes hautes, agaves |
 | Mangrove | rivages humides | palétuviers, jusque dans l'eau |
-| Falaise | côtes à pic, pentes raides et sommets | pans de roche dressés contre la mer, blocs tombés, roche et buissons |
+| Falaise | côtes à pic, pentes raides et sommets | une seule paroi de roche, qui suit la côte, plonge dans la mer et rejoint l'herbe en douceur ; blocs tombés à son pied, buissons ; elle s'ouvre devant une route ou un bâtiment |
 | Plage | le reste du rivage | cocotiers, blocs de roche, bois flotté |
 
 - Les montagnes attrapent la pluie : leurs pentes sont plus vertes que la plaine, et leurs sommets sont de roche nue.
