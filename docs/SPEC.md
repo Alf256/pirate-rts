@@ -212,7 +212,7 @@ Propres aux Espagnols :
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.
 - La barre du haut tient sur une seule ligne fine : le total des dix ressources dans tous les ports du joueur, ses navires et ses ports, les scores de tous, le sien en doré, et le score à atteindre.
-- La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
+- La barre du bas, à gauche, montre les navires et les soldats choisis et laisse voir la carte : au plus 125 pixels de haut sur les 720 de l'écran de référence pour un navire, 80 pour des soldats. Près d'un chantier naval, une ligne de plus montre les canons à embarquer ou à débarquer. Ce que fait le clic droit se lit en passant la souris sur son « ? ».
 
 ### Soldats
 

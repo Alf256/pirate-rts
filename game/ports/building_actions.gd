@@ -231,9 +231,9 @@ static func forge(view: PlayerView, port: Port, gun: int) -> BarAction:
 	var reach: int = GunType.range_of(gun)
 	var stats: GunStats = balance.stats_of_gun(gun)
 	var action := BarAction.create(
-		FORGES[reach], "%d canons" % balance.gun_batch, GUN_ICONS[reach],
-		"%s, %s : bonne distance de %d à %d\n%sÀ embarquer sur un navire près de ce port\nTravaux : %s" % [
-			GunType.NAMES[gun], "longue portée" if reach == GunType.LONG else "courte portée",
+		FORGES[reach], GunType.SHORT_NAMES[gun], GUN_ICONS[reach],
+		"Un lot de %d : %s, %s, bonne distance de %d à %d\n%sÀ embarquer sur un navire près de ce port\nTravaux : %s" % [
+			balance.gun_batch, GunType.NAMES[gun], "longue portée" if reach == GunType.LONG else "courte portée",
 			roundi(stats.good_min), roundi(stats.good_max),
 			"Il trouble l'équipage visé, qui tire et aborde moins bien\n"
 				if balance.gun_shock.has(gun) else "",
@@ -254,13 +254,13 @@ static func describe_guns(balance: Balance, port: Port) -> String:
 	var lines: PackedStringArray = []
 	if not port.gun_queue.is_empty():
 		var line: String = "%d × %s dans %s" % [
-			balance.gun_batch, GunType.NAMES[port.gun_queue[0]], Countdown.text(port.gun_time_left)
+			balance.gun_batch, GunType.SHORT_NAMES[port.gun_queue[0]], Countdown.text(port.gun_time_left)
 		]
 		if port.gun_queue.size() > 1:
 			line += ", %d lots au total" % port.gun_queue.size()
 		lines.append(line)
 	for gun: int in port.gun_store:
-		lines.append("En réserve : %d × %s" % [port.gun_store[gun], GunType.NAMES[gun]])
+		lines.append("En réserve : %d × %s" % [port.gun_store[gun], GunType.SHORT_NAMES[gun]])
 	return "\n".join(lines)
 
 

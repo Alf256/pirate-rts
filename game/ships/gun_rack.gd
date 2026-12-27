@@ -1,6 +1,6 @@
 class_name GunRack
-extends VBoxContainer
-## Canons d'un navire près d'un chantier naval : une ligne par sorte, à bord ou gardée au
+extends HBoxContainer
+## Canons d'un navire près d'un chantier naval, sur une ligne : chaque sorte, à bord ou gardée au
 ## port, avec de quoi en embarquer ou en débarquer. Maj + clic déplace tout ce qui tient.
 
 signal order_given(order: Order)
@@ -9,7 +9,7 @@ const FONT_SIZE: int = 12
 const BUTTON_SIZE: Vector2 = Vector2(22, 20)
 const ALL_HINT: String = "Maj + clic : tout ce qui tient"
 
-## Une ligne : son nom, ses deux boutons et ses comptes.
+## Une sorte : son nom, ses deux boutons et ses comptes.
 class Row:
 	extends HBoxContainer
 	var gun: int = GunType.NONE
@@ -24,7 +24,6 @@ class Row:
 		add_theme_constant_override(&"separation", 4)
 		unmount.text = "−"
 		mount.text = "+"
-		title.custom_minimum_size.x = 112.0
 		aboard.custom_minimum_size.x = 18.0
 		aboard.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		for part: Control in [title, unmount, aboard, mount, stored]:
@@ -66,28 +65,25 @@ func show_ship(ship: Ship, view: PlayerView) -> void:
 			continue
 		var gun: int = guns[index]
 		row.gun = gun
-		row.title.text = GunType.NAMES[gun]
+		row.title.text = GunType.SHORT_NAMES[gun]
 		row.aboard.text = str(ship.guns.get(gun, 0))
 		row.stored.text = "au port : %d" % yard.guns_in_store(gun)
 		_show_button(
 			row.unmount, "Débarquer un canon", GunsmithSystem.unmount_refusal(balance, ship, ports, gun)
 		)
 		_show_button(
-			row.mount, "Embarquer un canon. Chaque canon ralentit un peu le navire",
+			row.mount, "Embarquer un canon. Les canons à bord ralentissent le navire de %d %%" % (
+				roundi(ship.gun_count() * balance.gun_weight * 100.0)
+			),
 			GunsmithSystem.mount_refusal(balance, ship, ports, gun)
 		)
 
 
-## « 8/15 canons, 3 % moins rapide »
+## « 8/15 canons »
 static func describe(balance: Balance, ship: Ship) -> String:
-	var limit: int = balance.gun_limit_of(ship)
-	if limit == 0:
-		return "Ne porte pas de canon"
 	if ship.guns.is_empty():
-		return "Sans canon, %d au plus" % limit
-	return "%d/%d canons, %d %% moins rapide" % [
-		ship.gun_count(), limit, roundi(ship.gun_count() * balance.gun_weight * 100.0)
-	]
+		return "Sans canon"
+	return "%d/%d canons" % [ship.gun_count(), balance.gun_limit_of(ship)]
 
 
 func _show_button(button: Button, effect: String, refusal: String) -> void:

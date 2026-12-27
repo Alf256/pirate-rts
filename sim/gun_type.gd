@@ -26,6 +26,16 @@ const NAMES: Dictionary[int, String] = {
 	CULEBRINA: "Culebrina",
 }
 
+## Assez courts pour un bouton.
+const SHORT_NAMES: Dictionary[int, String] = {
+	HEAVY_CANNON: "24 livres",
+	GREAT_CULVERIN: "Couleuvrine",
+	SWIVEL_GUN: "Pierrier",
+	SAKER: "Sacre",
+	PEDRERO: "Pedrero",
+	CULEBRINA: "Culebrina",
+}
+
 
 static func range_of(gun: int) -> int:
 	return LONG if gun in [GREAT_CULVERIN, SAKER, CULEBRINA] else SHORT

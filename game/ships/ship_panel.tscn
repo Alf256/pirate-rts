@@ -15,12 +15,25 @@ visible = false
 mouse_filter = 2
 script = ExtResource("1")
 
-[node name="Details" type="HBoxContainer" parent="."]
+[node name="Single" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="GunRack" type="HBoxContainer" parent="Single"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+script = ExtResource("gun_rack")
+
+[node name="Details" type="HBoxContainer" parent="Single"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Portrait" type="TextureRect" parent="Details"]
+[node name="Portrait" type="TextureRect" parent="Single/Details"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -29,7 +42,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Flagship" type="TextureRect" parent="Details/Portrait"]
+[node name="Flagship" type="TextureRect" parent="Single/Details/Portrait"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 0
@@ -42,31 +55,31 @@ texture = ExtResource("6")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Texts" type="VBoxContainer" parent="Details"]
+[node name="Texts" type="VBoxContainer" parent="Single/Details"]
 custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="ShipNameEditor" parent="Details/Texts" instance=ExtResource("2")]
+[node name="ShipNameEditor" parent="Single/Details/Texts" instance=ExtResource("2")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Level" type="Label" parent="Details/Texts"]
+[node name="Level" type="Label" parent="Single/Details/Texts"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 
-[node name="HullLine" type="HBoxContainer" parent="Details/Texts"]
+[node name="HullLine" type="HBoxContainer" parent="Single/Details/Texts"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HullText" type="Label" parent="Details/Texts/HullLine"]
+[node name="HullText" type="Label" parent="Single/Details/Texts/HullLine"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 
-[node name="Hull" type="ProgressBar" parent="Details/Texts/HullLine"]
+[node name="Hull" type="ProgressBar" parent="Single/Details/Texts/HullLine"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 7)
 layout_mode = 2
@@ -77,11 +90,11 @@ max_value = 1.0
 step = 0.001
 show_percentage = false
 
-[node name="HoldLine" type="HBoxContainer" parent="Details/Texts"]
+[node name="HoldLine" type="HBoxContainer" parent="Single/Details/Texts"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Hold" type="GridContainer" parent="Details/Texts/HoldLine"]
+[node name="Hold" type="GridContainer" parent="Single/Details/Texts/HoldLine"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/v_separation = 0
@@ -90,48 +103,40 @@ script = ExtResource("3")
 icon_size = 15.0
 font_size = 11
 
-[node name="HoldText" type="Label" parent="Details/Texts/HoldLine"]
+[node name="HoldText" type="Label" parent="Single/Details/Texts/HoldLine"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 
-[node name="Modules" type="Label" parent="Details/Texts"]
+[node name="Modules" type="Label" parent="Single/Details/Texts"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 
-[node name="ModuleChoice" parent="Details" instance=ExtResource("5")]
+[node name="ModuleChoice" parent="Single/Details" instance=ExtResource("5")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="ShipClassChoice" type="HBoxContainer" parent="Details"]
+[node name="ShipClassChoice" type="HBoxContainer" parent="Single/Details"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("ship_class_choice")
 
-[node name="WhalerUpgradeChoice" type="HBoxContainer" parent="Details"]
+[node name="WhalerUpgradeChoice" type="HBoxContainer" parent="Single/Details"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("whaler_upgrade_choice")
 
-[node name="GunRack" type="VBoxContainer" parent="Details"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 2
-script = ExtResource("gun_rack")
-
-[node name="Repair" parent="Details" instance=ExtResource("4")]
+[node name="Repair" parent="Single/Details" instance=ExtResource("4")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="Whaleboats" parent="Details" instance=ExtResource("4")]
+[node name="Whaleboats" parent="Single/Details" instance=ExtResource("4")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

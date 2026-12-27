@@ -17,7 +17,8 @@ var _balance := Balance.new()
 var _view: PlayerView
 var _selected: Array[int] = []
 
-@onready var _details: HBoxContainer = %Details
+## La ligne des canons, puis les détails.
+@onready var _single: VBoxContainer = %Single
 @onready var _portrait: TextureRect = %Portrait
 @onready var _name_editor: ShipNameEditor = %ShipNameEditor
 @onready var _flagship: TextureRect = %Flagship
@@ -65,9 +66,9 @@ func _refresh() -> void:
 		if _view != null and _view.ships.has(ship_id):
 			ships.append(_view.ships[ship_id])
 	visible = not ships.is_empty()
-	_details.visible = ships.size() == 1
+	_single.visible = ships.size() == 1
 	_cards.visible = ships.size() > 1
-	if _details.visible:
+	if _single.visible:
 		_show_details(ships[0])
 	elif _cards.visible:
 		_show_cards(ships)
@@ -98,6 +99,8 @@ func _show_details(ship: Ship) -> void:
 		lines.append("Intouchable, sans canons ni cale")
 	elif not ship.has_cargo:
 		lines.append("Cale vide")
+	if not ship.is_raft and _balance.gun_limit_of(ship) > 0:
+		lines.append(GunRack.describe(_balance, ship))
 	if ship.has_explorer:
 		lines.append("Explorateur à bord")
 	var soldiers: Soldiers = _view.soldiers_aboard(ship.id)
@@ -259,11 +262,10 @@ func _describe_level(ship: Ship) -> String:
 func _describe_modules(ship: Ship) -> String:
 	if ship.is_raft:
 		return "Ses modules l'attendent à son épave" if _view.wrecks.has(ship.owner_id) else "Sans modules"
-	var parts: Array = [GunRack.describe(_balance, ship)]
-	parts.append_array(ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module]))
+	var parts: Array = ship.modules.map(func(module: int) -> String: return ShipModule.NAMES[module])
 	if _module_choice.visible:
 		parts.append("choisissez un module")
-	elif ship.modules.is_empty():
+	elif parts.is_empty():
 		parts.append("Aucun module")
 	if not ship.upgrades.is_empty():
 		parts.append(WhalerUpgradeChoice.describe_all(ship))

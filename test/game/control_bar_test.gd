@@ -93,6 +93,21 @@ func test_one_ship_shows_its_state_and_several_show_one_card_each() -> void:
 	assert_int(_shown_cards(panel).size()).is_equal(2)
 
 
+## Près d'un chantier naval, les canons n'ajoutent qu'une ligne.
+func test_the_guns_only_add_a_line_to_the_bar() -> void:
+	var port: Port = _state.ports[_port_id]
+	port.add_building(Building.SHIPYARD, PORT_PLACE + Vector2(0, -12))
+	port.gun_store = {GunType.HEAVY_CANNON: 5, GunType.GREAT_CULVERIN: 5}
+	_state.ships[_ships[0]].position = PORT_PLACE + Vector2(-15, 0)
+	_show()
+	_bar.set_selected(_ships.slice(0, 1))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool((_bar.get_node("%ShipPanel").get_node("%GunRack") as Control).visible).is_true()
+	assert_float(_panel().size.x).is_less_equal(560.0)
+	assert_float(_panel().size.y).is_less_equal(152.0)
+
+
 func test_the_bar_stays_small_for_ships_soldiers_and_groups() -> void:
 	var port: Port = _state.ports[_port_id]
 	port.stockpile = {Goods.WOOD: 9, Goods.STONE: 9, Goods.CLOTH: 9}
