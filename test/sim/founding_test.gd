@@ -43,6 +43,19 @@ func test_ship_with_an_explorer_founds_a_port_in_the_expected_time() -> void:
 	assert_bool(_ship(FRENCH_ID).has_explorer).is_false()
 
 
+func test_the_whole_load_of_the_founder_enters_the_new_port() -> void:
+	var load: Array[int] = [Goods.WOOD, Goods.WOOD, Goods.WOOD, Goods.WOOD]
+	var founder: Ship = _simulation._state.ships[_ship(FRENCH_ID).id]
+	founder.hold = load.duplicate()
+	assert_int(_balance.max_stockpile).is_less(load.size())
+	_order_found(FRENCH_ID)
+	_wait_for_reservation()
+	_simulation.advance(_balance.port_founding_time)
+	assert_dict(_view().own_ports()[1].stockpile).is_equal({Goods.WOOD: load.size()})
+	assert_array(founder.hold).is_empty()
+	assert_int(_view().own_ports()[0].stock_of(Goods.WOOD)).is_equal(_balance.starting_wood)
+
+
 func test_founding_a_port_earns_points_its_founder_alone_hears_about() -> void:
 	_order_found(FRENCH_ID)
 	_wait_for_reservation()
