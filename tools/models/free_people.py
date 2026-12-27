@@ -706,7 +706,11 @@ class Dresser:
         away = step(0.115, 0.085, np.abs(points[:, 1])) * ~np.isin(limb, (LIMB['leftArm'], LIMB['rightArm'])) * step(0.80, 0.77, points[:, 2])
         points[:, 0] *= 1 - 0.28 * away
         points[:, 1] *= 1 - 0.10 * away
+        # Dans le dos, elle passe derrière le gilet, épaules comprises.
+        points[:, 0] += 0.040 * step(0.122, 0.098, np.abs(points[:, 1])) * step(0.0, -0.03, points[:, 0]) * step(0.86, 0.82, points[:, 2])
         put(part, points)
+        # Son pan sortirait de la culotte.
+        kept(part, (points[:, 2] > 0.555) | (np.abs(points[:, 1]) > 0.105))
 
     def under_skirt(self):
         """Sous une jupe on ne voit que le bas des jambes, et les pas sont plus courts."""
