@@ -7,7 +7,7 @@ import { lump, random } from './shared.js';
  * Ce que porte une charrette, une ressource par modèle. Cotes de `cart.glb` : en mètres,
  * l'essieu à l'origine, l'avant vers +X. Tout dépasse des ridelles, pour se voir d'en haut.
  */
-const FLOOR = 0.72;
+export const FLOOR = 0.72;
 
 function logs(b) {
   const { range } = random(9);
@@ -95,7 +95,8 @@ function goods(b) {
   for (const [x, z] of [[0.2, -0.3], [0.2, 0.3], [0.72, -0.3], [0.72, 0.3]]) barrel(b, x, FLOOR, z, 1.3);
 }
 
-const LOADS = { wood: logs, stone: blocks, gold: chests, food: harvest, spices: baskets, furs: pelts, goods };
+/** Aussi en réserve dans l'abri d'une exploitation (`reserves.js`). */
+export const LOADS = { wood: logs, stone: blocks, gold: chests, food: harvest, spices: baskets, furs: pelts, goods };
 
 export const cartLoads = Object.fromEntries(Object.entries(LOADS).map(([name, draw]) => [`cart_load_${name}`, () => {
   const b = new Builder();

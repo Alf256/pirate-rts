@@ -75,6 +75,8 @@ func run() -> void:
 				continue
 			var scenes: Array = [FactionModels.building_scene(building, faction)]
 			scenes.append_array(_upgrades_of(building, faction))
+			if Building.is_exploitation(building):
+				scenes.append(ReserveModels.scene(faction, Building.HARVESTS[building], building))
 			if building == Building.SAWMILL:
 				scenes.append(FarmhouseModels.sawyer_scene(faction, Balance.MAX_LEVEL))
 			if PortWing.PIECES.has(building):
@@ -92,6 +94,7 @@ func run() -> void:
 			var scenes: Array = [FarmhouseModels.house_scene(faction, level)]
 			for goods: int in [Goods.FOOD, Goods.STONE, Goods.FURS]:
 				scenes.append(FarmhouseModels.trade_scene(goods, level))
+				scenes.append(ReserveModels.scene(faction, goods))
 				if FarmhouseModels.mill_scene(faction, goods, level) != null:
 					scenes.append(FarmhouseModels.mill_scene(faction, goods, level))
 			_add_ways(scenes, ModelScale.BUILDING)
@@ -102,6 +105,10 @@ func run() -> void:
 	for faction: int in FarmhouseModels.MILLS:
 		for scene: PackedScene in FarmhouseModels.MILLS[faction]:
 			_add_plan(scene, ModelScale.BUILDING)
+	for stores: Dictionary in ReserveModels.STORES.values():
+		for goods: int in stores:
+			if goods != Goods.WOOD:
+				_add_plan(stores[goods], ModelScale.BUILDING)
 	for goods: int in DepositLayouts.MODELS:
 		var is_rooted: bool = goods in Forest.FIELDS
 		for scene: PackedScene in DepositLayouts.MODELS[goods]:

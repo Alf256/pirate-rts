@@ -326,6 +326,7 @@ func _show_farm(port: Port, index: int) -> void:
 	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
 	if wait > 0.0:
 		_effect.text = "Arrêt de nuit, reprise dans %s" % Countdown.text(wait)
+	_effect.text += ExploitationActions.describe_reserve(_view, port, goods, index)
 	var actions: Array[BarAction] = []
 	if index < 0:
 		actions.append(ExploitationActions.upgrade(_view, port, _goods))

@@ -64,6 +64,7 @@ func test_each_level_speeds_up_this_exploitation_alone() -> void:
 
 
 func test_a_sawmill_improves_the_same_way() -> void:
+	_simulation.advance(_balance.sawmill_time)
 	assert_float(_whole_time(Goods.WOOD)).is_equal_approx(_balance.sawmill_time, 0.01)
 	_port().stockpile[Goods.WOOD] = 5
 	_port().level = 5
@@ -177,13 +178,13 @@ func _upgrade(goods: int) -> String:
 	return _simulation.submit(FRENCH_ID, UpgradeSystem.exploitation_order(_port().id, goods))
 
 
-## Durée d'une cargaison, du chargement au retour de la charrette.
+## Durée d'une cargaison, préparée pendant que la charrette porte la précédente.
 func _whole_time(goods: int) -> float:
 	var cart: FarmCart = (
 		_state.farm_cart_at(SAWMILL_PLACE) if goods == Goods.WOOD
 		else _state.farm_cart_for(_port(), goods)
 	)
-	return cart.loading_time + 2.0 * RoadSystem.length_of(cart.road) / _balance.cart_speed
+	return cart.loading_time
 
 
 func _port() -> Port:

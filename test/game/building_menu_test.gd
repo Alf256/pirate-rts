@@ -38,6 +38,8 @@ func before_test() -> void:
 	_port.opened = [Goods.FOOD]
 	_port.add_building(Building.SAWMILL, SAWMILL_PLACE)
 	_port.stockpile = {Goods.WOOD: 9, Goods.FOOD: 9}
+	_hire(FIELD, Building.NONE, Goods.FOOD, 1)
+	_hire(SAWMILL_PLACE, Building.SAWMILL, Goods.WOOD, 2)
 	_state.add_port(ENEMY_ID, ENEMY_PORT).opened = [Goods.FOOD]
 	_client = auto_free(RecordingClient.new())
 	_scene = TestMatchScene.create()
@@ -54,7 +56,7 @@ func test_a_click_on_the_field_or_its_house_opens_the_menu() -> void:
 		assert_bool(_menu.visible).is_true()
 		assert_str(_text("BuildingTitle")).is_equal("Champ")
 		assert_str(_text("BuildingLevel")).is_equal("Cabane, niveau 1 sur 5")
-		assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 4:00")
+		assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 4:00\nGrenier : 1 sur 2")
 		# Le menu suit la caméra avant le clic suivant, sinon il le reçoit.
 		(_scene.get_node("MatchCamera") as MatchCamera).look_at_map(EMPTY_GROUND)
 		await await_idle_frame()
@@ -66,7 +68,9 @@ func test_an_exploitation_stopped_by_the_night_says_so() -> void:
 	_click(FIELD)
 	_state.time = _state.balance.day_duration + _state.balance.twilight_duration
 	_show()
-	assert_str(_text("BuildingEffect")).is_equal("Arrêt de nuit, reprise dans 4:00")
+	assert_str(_text("BuildingEffect")).is_equal(
+		"Arrêt de nuit, reprise dans 4:00\nGrenier : 1 sur 2"
+	)
 
 
 func test_the_house_is_improved_from_there() -> void:
@@ -92,6 +96,7 @@ func test_the_house_is_improved_from_there() -> void:
 func test_a_sawmill_opens_the_same_menu_with_its_repair() -> void:
 	_click(SAWMILL_PLACE)
 	assert_str(_text("BuildingTitle")).is_equal("Scierie")
+	assert_str(_text("BuildingEffect")).contains("Réserve : 2 sur 2")
 	assert_object(_menu.button_for(BuildingActions.REPAIRS[Building.SAWMILL])).is_null()
 	_menu.button_for(ExploitationActions.UPGRADE).pressed.emit()
 	assert_str(_client.orders[0].type).is_equal(UpgradeSystem.UPGRADE_BUILDING)
@@ -288,6 +293,20 @@ func test_an_enemy_building_says_nothing() -> void:
 	for place: Vector2 in [Vector2(20, -20), Vector2(24, 20)]:
 		_click(ENEMY_PORT + place)
 		assert_bool(_menu.visible).is_false()
+
+
+## La charrette d'une exploitation, avec ce qui l'attend.
+func _hire(place: Vector2, building: int, goods: int, stored: int) -> void:
+	var cart := FarmCart.new()
+	cart.id = _state.new_id()
+	cart.owner_id = PLAYER_ID
+	cart.port_id = _port.id
+	cart.goods = goods
+	cart.building = building
+	cart.place = place
+	cart.position = place
+	cart.stored = stored
+	_state.farm_carts[cart.id] = cart
 
 
 func _show() -> void:
