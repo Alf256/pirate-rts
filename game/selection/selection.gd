@@ -36,6 +36,10 @@ func selected_ids() -> Array[int]:
 	return _rings.keys()
 
 
+func clear() -> void:
+	_select([])
+
+
 ## Un navire perdu ou capturé quitte la sélection.
 func show_view(view: PlayerView) -> void:
 	_own_ship_ids.clear()
