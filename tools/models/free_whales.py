@@ -231,7 +231,7 @@ def blue(folder, target):
 
 
 def sperm(folder, target):
-    part = whale('sperm', folder, 4600)
+    part = whale('sperm', folder, 9000)
 
     def change(points):
         # Le modèle plonge déjà : son dos se redresse, et sa queue revient à plat.
@@ -248,19 +248,38 @@ def sperm(folder, target):
     layers = layers_of(part, SIZE)
     place, up = layers['place'], layers['normal'][..., 2]
     shape = up.shape
-    # Rides en long, qui s'effacent sur la tête lisse.
+    # Une peau de pruneau : rides serrées, brisées, qui s'effacent sur la tête lisse.
     around = np.arctan2(place[..., 1], place[..., 2])
-    waves = np.sin(around * 34 + 1.8 * np.sin(place[..., 0] * 2.3) + 9 * noise(shape, 30, 31))
-    breaks = step(0.30, 0.60, noise(shape, 14, 32))
-    wrinkles = step(0.45, 1.0, waves) * breaks * step(2.6, 1.2, place[..., 0]) * step(-5.4, -4.4, place[..., 0])
-    mottled = 0.6 * noise(shape, 11, 33) + 0.4 * noise(shape, 3, 34)
-    color = np.ones(shape + (3,)) * (0.33, 0.29, 0.27)
-    color = mixed(color, (0.45, 0.41, 0.38), step(0.5, 0.65, mottled) * 0.6)
-    color = mixed(color, (0.22, 0.19, 0.18), step(0.42, 0.3, mottled) * 0.6)
-    color = mixed(color, (0.15, 0.13, 0.13), wrinkles * 0.6)
-    # Mâchoire et lèvres blanches.
-    jaw = step(3.0, 3.6, place[..., 0]) * step(-0.72, -0.95, place[..., 2])
-    color = mixed(color, (0.80, 0.77, 0.72), jaw * 0.8)
+    trunk = step(2.4, 0.9, place[..., 0]) * step(-5.6, -4.6, place[..., 0])
+    drift = 1.6 * np.sin(place[..., 0] * 2.3) + 10 * noise(shape, 26, 31)
+    folds = step(0.25, 0.95, np.sin(around * 46 + drift)) * step(0.32, 0.55, noise(shape, 9, 32))
+    ridges = step(0.45, 1.0, np.sin(around * 46 + drift + 2.2)) * step(0.40, 0.60, noise(shape, 9, 35))
+    mottled = 0.55 * noise(shape, 6, 33) + 0.45 * noise(shape, 2, 34)
+    color = np.ones(shape + (3,)) * (0.34, 0.30, 0.29)
+    color = mixed(color, (0.47, 0.43, 0.41), step(0.50, 0.62, mottled) * 0.6)
+    color = mixed(color, (0.22, 0.19, 0.19), step(0.45, 0.33, mottled) * 0.7)
+    color = mixed(color, (0.13, 0.11, 0.12), folds * trunk * 0.75)
+    color = mixed(color, (0.56, 0.52, 0.49), ridges * trunk * 0.35)
+    # Le dos est plus sombre que les flancs.
+    color = color * (1.06 - 0.22 * step(0.2, 0.9, up))[..., None]
+    # Le front des vieux mâles est griffé de traits clairs par les calmars.
+    random = np.random.default_rng(47)
+    rakes = np.zeros(shape)
+    for _ in range(46):
+        middle = np.array((random.uniform(3.0, 5.5), random.uniform(-1.4, 1.4), random.uniform(-0.6, 1.6)))
+        way = random.normal(size=3)
+        way /= np.linalg.norm(way)
+        gap = place - middle
+        reach = gap @ way
+        apart = np.linalg.norm(gap - reach[..., None] * way, axis=2)
+        rakes = np.maximum(rakes, step(0.030, 0.010, apart) * (np.abs(reach) < random.uniform(0.25, 0.7)))
+    color = mixed(color, (0.66, 0.62, 0.59), rakes * 0.55)
+    # Mâchoire et lèvres blanches, qui s'effrangent, et taches pâles sous le ventre.
+    frayed = place[..., 2] + 0.35 * (noise(shape, 5, 36) - 0.5)
+    jaw = step(2.2, 3.2, place[..., 0]) * step(-0.55, -0.80, frayed)
+    color = mixed(color, (0.84, 0.81, 0.76), jaw * 0.85)
+    belly = step(-0.2, -0.7, up) * step(0.55, 0.66, noise(shape, 12, 37)) * trunk
+    color = mixed(color, (0.70, 0.67, 0.63), belly * 0.7)
     marks = scars(place, layers['normal'], 41, 18, rings=16)
     finished(part, 'sperm', color, layers, marks, ((0.8, 0.4, 0.5, 2.6), (-0.8, -0.35, 0.7, -2.4)), target)
 

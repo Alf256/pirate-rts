@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b08v1m4ybt72n"
-path="res://.godot/imported/upgrade_port_3.glb-b2831cd908c59a218026e8c588dbd02b.scn"
+uid="uid://cpi40d4l7jw6p"
+path="res://.godot/imported/upgrade_port_3_english.glb-2e6f61417b516afd32552d262c0edc3f.scn"
 
 [deps]
 
-source_file="res://assets/models/upgrade_port_3.glb"
-dest_files=["res://.godot/imported/upgrade_port_3.glb-b2831cd908c59a218026e8c588dbd02b.scn"]
+source_file="res://assets/models/upgrade_port_3_english.glb"
+dest_files=["res://.godot/imported/upgrade_port_3_english.glb-2e6f61417b516afd32552d262c0edc3f.scn"]
 
 [params]
 
