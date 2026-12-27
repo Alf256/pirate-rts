@@ -29,6 +29,12 @@ def turn(yaw=0, pitch=0, roll=0):
     return ry @ rx @ rz
 
 
+def quaternion(m):
+    """Rotation glTF (x, y, z, w) d'une matrice."""
+    w = math.sqrt(max(1 + m[0, 0] + m[1, 1] + m[2, 2], 1e-9)) / 2
+    return np.array([(m[2, 1] - m[1, 2]) / (4 * w), (m[0, 2] - m[2, 0]) / (4 * w), (m[1, 0] - m[0, 1]) / (4 * w), w])
+
+
 def smooth(points, steps=6, closed=False):
     """Catmull-Rom par ces points."""
     p = np.array(points, float)
@@ -90,7 +96,7 @@ def grid(rows, closed=True, caps=(True, True)):
 class Body:
     """Volume rond empilé le long de y : demi-largeurs a (x) et c (z), centre z0."""
 
-    def __init__(self, keys, power=2.4, steps=6):
+    def __init__(self, keys, power=2.4, steps=3):
         self.rows = smooth([k if len(k) == 4 else (*k, 0) for k in keys], steps)
         self.rows[:, 1:3] = np.maximum(self.rows[:, 1:3], .001)
         self.power = power
@@ -122,6 +128,21 @@ class Model:
         self.ink, self.parts = ink, []
         self.turned, self.moved = np.eye(3), np.zeros(3)
         self.rnd = np.random.default_rng(seed)
+        self.limbs, self.limb, self.clips = {'': (None, np.zeros(3))}, '', {}
+
+    @contextmanager
+    def joint(self, name, x=0, y=0, z=0):
+        """Membre articulé en ce point ; ce qui s'y ajoute le suit. Il suit lui-même le membre où on le crée."""
+        kept = self.limb
+        if name not in self.limbs:
+            self.limbs[name] = kept, self.moved + self.turned @ np.array([x, y, z], float)
+        self.limb = name
+        yield
+        self.limb = kept
+
+    def clip(self, name, long, moves, frames=16):
+        """Geste : pour chaque membre, une fonction de l'avancement (0 à 1) vers (lacet, tangage, roulis[, déplacement])."""
+        self.clips[name] = long, moves, frames
 
     @contextmanager
     def at(self, x=0, y=0, z=0, yaw=0, pitch=0, roll=0, s=1.0):
@@ -141,7 +162,7 @@ class Model:
             if np.sum(a * np.cross(b, c)) < 0:
                 tri = tri[:, ::-1]
         pts = pts @ self.turned.T + self.moved
-        self.parts.append((pts, tri, colors, ink * np.cbrt(abs(np.linalg.det(self.turned))) if ink else 0, crease))
+        self.parts.append((pts, tri, colors, ink * np.cbrt(abs(np.linalg.det(self.turned))) if ink else 0, crease, self.limb))
 
     # Volumes.
     def body(self, body, color, ink=None, n=20, crease=60):
@@ -162,7 +183,7 @@ class Model:
         with self.at(x, y, z):
             self.add(pts, tri, color, ink, crease)
 
-    def tube(self, points, radius, color, n=10, steps=5, ink=None, round_ends=True, crease=60, caps=None):
+    def tube(self, points, radius, color, n=9, steps=3, ink=None, round_ends=True, crease=60, caps=None):
         path = smooth(points, steps) if steps > 1 else np.array(points, float)
         r = np.interp(np.linspace(0, 1, len(path)), np.linspace(0, 1, np.size(radius)), np.atleast_1d(radius)) if np.size(radius) > 1 else np.full(len(path), float(radius))
         way = np.gradient(path, axis=0)
@@ -273,9 +294,11 @@ class Model:
     def write(self, path, scale=1.0, yaw=90):
         """Un fichier .glb à deux matières : `toon`, peinte, et `ink`, le contour."""
         spin = turn(yaw)
-        solid, hull = [], []
-        for pts, tri, colors, ink, crease in self.parts:
-            pts = pts @ spin.T * scale
+        stacks = {name: ([], []) for name in self.limbs}
+        places = {name: spin @ place * scale for name, (_, place) in self.limbs.items()}
+        for pts, tri, colors, ink, crease, limb in self.parts:
+            solid, hull = stacks[limb]
+            pts = pts @ spin.T * scale - places[limb]
             face = np.cross(pts[tri[:, 1]] - pts[tri[:, 0]], pts[tri[:, 2]] - pts[tri[:, 0]])
             size = np.linalg.norm(face, axis=1)
             keep = size > 1e-10
@@ -306,36 +329,70 @@ class Model:
             if ink:
                 grown = (corners + push * ink * scale)[:, ::-1]
                 hull.append(np.concatenate([grown, -push[:, ::-1]], 2).reshape(-1, 6))
-        blob, views, access, prims = b'', [], [], []
+        blob, views, access, meshes, nodes, order = b'', [], [], [], [], list(self.limbs)
 
-        def store(data, kind, code, target, bounds=False):
+        def store(data, kind, code, target=None, bounds=False):
             nonlocal blob
             raw = data.tobytes()
-            views.append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(raw), 'target': target})
+            views.append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(raw)} | ({'target': target} if target else {}))
             blob += raw + b'\0' * (-len(raw) % 4)
             entry = {'bufferView': len(views) - 1, 'componentType': code, 'count': len(data), 'type': kind}
             if bounds:
-                entry |= {'min': data.min(0).tolist(), 'max': data.max(0).tolist()}
-            if code == 5121:
+                entry |= {'min': np.atleast_1d(data.min(0)).tolist(), 'max': np.atleast_1d(data.max(0)).tolist()}
+            if code == 5123:
                 entry['normalized'] = True
             access.append(entry)
             return len(access) - 1
-        for i, stack in enumerate((solid, hull)):
-            data, index = np.unique(np.round(np.concatenate(stack), 4), axis=0, return_inverse=True)
-            size = np.maximum(np.linalg.norm(data[:, 3:6], axis=1), 1e-9)[:, None]
-            attributes = {'POSITION': store(data[:, :3].astype('<f4'), 'VEC3', 5126, 34962, True), 'NORMAL': store((data[:, 3:6] / size).astype('<f4'), 'VEC3', 5126, 34962)}
-            if i == 0:
-                tint = np.column_stack([data[:, 6:9], np.ones(len(data))])
-                attributes['COLOR_0'] = store((tint.clip(0, 1) * 65535).round().astype('<u2'), 'VEC4', 5123, 34962)
-                access[-1]['normalized'] = True
-            prims.append({'attributes': attributes, 'indices': store(index.reshape(-1).astype('<u4'), 'SCALAR', 5125, 34963), 'material': i})
+        for name in order:
+            parent, _ = self.limbs[name]
+            node = {'name': name or path.stem, 'translation': (places[name] - (places[parent] if parent is not None else 0)).tolist()}
+            children = [k for k, other in enumerate(order) if self.limbs[other][0] == name]
+            if children:
+                node['children'] = children
+            prims = []
+            for i, stack in enumerate(stacks[name]):
+                if not stack:
+                    continue
+                data, index = np.unique(np.round(np.concatenate(stack), 4), axis=0, return_inverse=True)
+                size = np.maximum(np.linalg.norm(data[:, 3:6], axis=1), 1e-9)[:, None]
+                attributes = {'POSITION': store(data[:, :3].astype('<f4'), 'VEC3', 5126, 34962, True), 'NORMAL': store((data[:, 3:6] / size).astype('<f4'), 'VEC3', 5126, 34962)}
+                if i == 0:
+                    tint = np.column_stack([data[:, 6:9], np.ones(len(data))])
+                    attributes['COLOR_0'] = store((tint.clip(0, 1) * 65535).round().astype('<u2'), 'VEC4', 5123, 34962)
+                prims.append({'attributes': attributes, 'indices': store(index.reshape(-1).astype('<u4'), 'SCALAR', 5125, 34963), 'material': i})
+            if prims:
+                node['mesh'] = len(meshes)
+                meshes.append({'primitives': prims, 'name': name or path.stem})
+            nodes.append(node)
+        animations = []
+        for name, (long, moves, frames) in self.clips.items():
+            shares = np.linspace(0, 1, frames + 1)
+            clock = store((shares * long).astype('<f4'), 'SCALAR', 5126, None, True)
+            samplers, channels = [], []
+            for limb, move in moves.items():
+                k = order.index(limb)
+                poses = [tuple(move(t)) for t in shares]
+                turns = np.array([quaternion(spin @ turn(*p[:3]) @ spin.T) for p in poses])
+                for q in range(1, len(turns)):
+                    if turns[q] @ turns[q - 1] < 0:
+                        turns[q] *= -1
+                shifts = np.array([np.array(nodes[k]['translation']) + spin @ np.array(p[3] if len(p) > 3 else (0, 0, 0), float) * scale for p in poses])
+                # Godot retire une piste immobile, puis remet le membre à zéro : il lui faut un souffle.
+                shifts[frames // 2, 1] += .002
+                for what, data, kind in (('rotation', turns, 'VEC4'), ('translation', shifts, 'VEC3')):
+                    channels.append({'sampler': len(samplers), 'target': {'node': k, 'path': what}})
+                    samplers.append({'input': clock, 'output': store(data.astype('<f4'), kind, 5126), 'interpolation': 'LINEAR'})
+            animations.append({'name': name, 'samplers': samplers, 'channels': channels})
         tree = {
-            'asset': {'version': '2.0', 'generator': 'islanders.py'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0, 'name': path.stem}],
-            'meshes': [{'primitives': prims, 'name': path.stem}], 'buffers': [{'byteLength': len(blob)}], 'bufferViews': views, 'accessors': access,
+            'asset': {'version': '2.0', 'generator': 'islanders.py'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': nodes,
+            'meshes': meshes, 'buffers': [{'byteLength': len(blob)}], 'bufferViews': views, 'accessors': access,
             'materials': [{'name': 'toon', 'pbrMetallicRoughness': {'metallicFactor': 0}}, {'name': 'ink', 'pbrMetallicRoughness': {'baseColorFactor': [.018, .008, .004, 1], 'metallicFactor': 0}}],
         }
+        if animations:
+            tree['animations'] = animations
         text = json.dumps(tree, separators=(',', ':')).encode()
         text += b' ' * (-len(text) % 4)
         path.write_bytes(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(blob)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
-        every = np.concatenate(solid)[:, :3]
-        print(f'{path.name}: {sum(len(s) for s in solid + hull) // 3} triangles, {path.stat().st_size // 1024} ko, de {every.min(0).round(1)} à {every.max(0).round(1)}')
+        every = np.concatenate([np.concatenate(stack[0])[:, :3] + places[name] for name, stack in stacks.items() if stack[0]])
+        count = sum(len(part) for stack in stacks.values() for side in stack for part in side) // 3
+        print(f'{path.name}: {count} triangles, {path.stat().st_size // 1024} ko, de {every.min(0).round(1)} à {every.max(0).round(1)}, {len(order)} membres, gestes {list(self.clips)}')

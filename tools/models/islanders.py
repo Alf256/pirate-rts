@@ -7,6 +7,7 @@ Les bâtiments sont en mètres, l'avant ou le large vers +X, le sol à zéro.
 """
 import math
 import sys
+from contextlib import nullcontext
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -302,14 +303,19 @@ def skin_shine(m, body, *shapes):
 def legs(m, cuff, gap=.76):
     for side in (-1, 1):
         x = side * gap
-        m.tube([(x * .95, 2.3, 0), (x, 1.5, .06), (x, .5, 0)], [.56, .56, .44], SKIN, 12)
-        foot = Body.ball(.47, .36, .82, 2.5, 9)
-        with m.at(x * 1.03, .34, .3, side * 9):
-            m.body(foot, SKIN, n=16)
-            for k in (-.2, .06, .3):
-                m.tube([(k * 1.0, .12, .72), (k * 1.05, -.12, .8)], .035, INK, 4, 1, 0)
-        with m.at(x, .86, 0):
-            m.lathe([(.5, -.24), (.6, -.2), (.6, .2), (.5, .24)], cuff, 14)
+        with m.joint('leg_left' if side < 0 else 'leg_right', x, 2.2, 0):
+            leg(m, side, x, cuff)
+
+
+def leg(m, side, x, cuff):
+    m.tube([(x * .95, 2.3, 0), (x, 1.5, .06), (x, .5, 0)], [.56, .56, .44], SKIN, 12)
+    foot = Body.ball(.47, .36, .82, 2.5, 9)
+    with m.at(x * 1.03, .34, .3, side * 9):
+        m.body(foot, SKIN, n=16)
+        for k in (-.2, .06, .3):
+            m.tube([(k * 1.0, .12, .72), (k * 1.05, -.12, .8)], .035, INK, 4, 1, 0)
+    with m.at(x, .86, 0):
+        m.lathe([(.5, -.24), (.6, -.2), (.6, .2), (.5, .24)], cuff, 14)
 
 
 def torso(m):
@@ -405,31 +411,39 @@ def kilt(m, color, low=1.2, teeth=11):
     m.add(*grid(rows, True, (False, False)), color, crease=30)
 
 
-def monkey(m, sack=False):
-    """Ouistiti : grosses touffes blanches, regard de voleur."""
-    tail = smooth([(-.1, .3, -.3), (-.9, .2, -.7), (-1.4, .75, -.6), (-1.3, 1.4, -.45), (-.85, 1.45, -.4), (-.85, 1.05, -.4)], 5)
-    tones = ['#d9bf95', '#5d4231']
-    for i in range(0, len(tail) - 1, 3):
-        m.tube(tail[i:i + 4], .15, tones[(i // 3) % 2], 8, 1, round_ends=False)
+def monkey(m, sack=False, is_free=False):
+    """Ouistiti : grosses touffes blanches, regard de voleur. `is_free` : articulé, pour courir seul."""
+    part = m.joint if is_free else (lambda *_: nullcontext())
     for side in (-1, 1):
-        m.tube([(side * .2, .4, .05), (side * .5, .36, .3), (side * .42, .12, .2)], [.17, .15, .11], FUR, 8)
-        m.ball(side * .45, .1, .34, .16, .1, .26, '#5d4231', n=8, count=6)
-    body = Body([(.08, .28, .24), (.35, .47, .38), (.75, .46, .38), (1.1, .3, .28), (1.2, .1, .1)], 2.2)
-    m.body(body, FUR, n=14)
-    m.paint(body, oval(.25, .34, 12, 0, .52), '#f3dfb6')
-    if sack:
-        with m.at(-.55, 1.15, -.5, 0, 0, 10):
-            m.body(Body([(-.75, .3, .3), (-.5, .62, .56), (0, .74, .66), (.5, .56, .5), (.7, .4, .36)], 2.2), BONE, n=16)
-            for i, c in enumerate((GOLD, MANGO, GOLD, GOLD)):
-                fruit(m, math.cos(i * 1.7) * .24, .84 + .06 * (i % 2), math.sin(i * 1.7) * .2, .2, c)
-            for yaw in (0, 180):
-                with m.at(0, 0, 0, yaw):
-                    sun(m, .15, .66)
-        m.tube([(-.3, 1.0, .1), (-.5, .95, .34), (-.42, 1.3, .1)], .12, FUR, 8)
-        m.tube([(.32, .98, .05), (.8, .8, .22), (1.0, 1.15, .3)], .12, FUR, 8)
-    else:
-        m.tube([(-.3, .98, .05), (-.66, .74, .16), (-.4, .46, .3)], .12, FUR, 8)
-        m.tube([(.32, .98, .05), (.78, 1.0, .1), (.86, 1.5, .16)], .12, FUR, 8)
+        with part('leg_left' if side < 0 else 'leg_right', side * .3, .4, .1):
+            m.tube([(side * .2, .4, .05), (side * .5, .36, .3), (side * .42, .12, .2)], [.17, .15, .11], FUR, 8)
+            m.ball(side * .45, .1, .34, .16, .1, .26, '#5d4231', n=8, count=6)
+    with part('body', 0, .4, 0):
+        body = Body([(.08, .28, .24), (.35, .47, .38), (.75, .46, .38), (1.1, .3, .28), (1.2, .1, .1)], 2.2)
+        m.body(body, FUR, n=14)
+        m.paint(body, oval(.25, .34, 12, 0, .52), '#f3dfb6')
+        with part('tail', 0, .35, -.3):
+            tail = smooth([(-.1, .3, -.3), (-.9, .2, -.7), (-1.4, .75, -.6), (-1.3, 1.4, -.45), (-.85, 1.45, -.4), (-.85, 1.05, -.4)], 5)
+            for i in range(0, len(tail) - 1, 3):
+                m.tube(tail[i:i + 4], .15, ('#d9bf95', '#5d4231')[(i // 3) % 2], 8, 1, round_ends=False)
+        if sack:
+            with part('loot', -.55, 1.15, -.5), m.at(-.55, 1.15, -.5, 0, 0, 10):
+                m.body(Body([(-.75, .3, .3), (-.5, .62, .56), (0, .74, .66), (.5, .56, .5), (.7, .4, .36)], 2.2), BONE, n=16)
+                for i, c in enumerate((GOLD, MANGO, GOLD, GOLD)):
+                    fruit(m, math.cos(i * 1.7) * .24, .84 + .06 * (i % 2), math.sin(i * 1.7) * .2, .2, c)
+                for yaw in (0, 180):
+                    with m.at(0, 0, 0, yaw):
+                        sun(m, .15, .66)
+        left = [(-.3, 1.0, .1), (-.5, .95, .34), (-.42, 1.3, .1)] if sack else [(-.3, .98, .05), (-.66, .74, .16), (-.4, .46, .3)]
+        right = [(.32, .98, .05), (.8, .8, .22), (1.0, 1.15, .3)] if sack else [(.32, .98, .05), (.78, 1.0, .1), (.86, 1.5, .16)]
+        m.tube(left, .12, FUR, 8)
+        with part('arm_right', .32, .98, .05):
+            m.tube(right, .12, FUR, 8)
+        with part('head', 0, 1.2, 0):
+            muzzle(m)
+
+
+def muzzle(m):
     with m.at(0, 1.62, .08):
         for side in (-1, 1):
             with m.at(side * .52, 0, -.12, side * 14):
@@ -445,6 +459,30 @@ def monkey(m, sack=False):
             m.stroke(skull, [(side * .5, .34), (side * .08, .17)], .1, lift=.05)
         m.ball(0, -.2, .58, .1, .07, .07, INK, ink=0, n=8, count=5)
         m.stroke(skull, [(-.2, -.32), (.04, -.39), (.28, -.28)], .06, lift=.024)
+
+
+# Gestes.
+
+def ease(t, a, b):
+    """De 0 à 1 entre deux instants, en douceur."""
+    k = min(max((t - a) / (b - a), 0), 1)
+    return k * k * (3 - 2 * k)
+
+
+def stride(m, arms, more=None):
+    """Attente et marche communes aux unités. `arms` : part du balancement de chaque bras chargé."""
+    wave = lambda t: math.sin(t * math.tau)
+    sides = {'arm_left': 1, 'arm_right': -1}
+    more = more or {}
+    m.clip('idle-loop', 2.6, {
+        'body': lambda t: (0, wave(t) * 1.2, wave(t) * 1.4, (0, wave(2 * t) * .04, 0)), 'head': lambda t: (wave(t) * 12, 0, 0),
+        'leg_left': lambda t: (0, 0, 0), 'leg_right': lambda t: (0, 0, 0),
+    } | {arm: (lambda t, k=side: (0, wave(t + .15) * 3 * k, 0)) for arm, side in sides.items()} | more)
+    m.clip('walk-loop', .8, {
+        'body': lambda t: (wave(t) * 5, 4, wave(t) * 3, (0, abs(wave(t)) * .2 - .1, 0)), 'head': lambda t: (-wave(t) * 4, -3, 0),
+        'leg_left': lambda t: (0, wave(t) * 34, 0, (0, max(math.cos(t * math.tau), 0) * -.0 + max(-math.cos(t * math.tau), 0) * .3, 0)),
+        'leg_right': lambda t: (0, -wave(t) * 34, 0, (0, max(math.cos(t * math.tau), 0) * .3, 0)),
+    } | {arm: (lambda t, k=arms[arm] * side: (0, -wave(t) * 30 * k, 0)) for arm, side in sides.items()} | more)
 
 
 # Bâtiments.
@@ -608,7 +646,7 @@ def fish_badge(m):
 
 def rower(m, x, facing, reach):
     """Pagayeur assis ; `reach` : le bord où plonge sa pagaie."""
-    with m.at(x, -1.02, 0, facing * 90, s=.43):
+    with m.at(x, -1.02, 0, facing * 90, s=.43), m.joint(f'rower_{1 if x < 0 else 2}', 0, 2.4, 0):
         torso(m)
         necklace(m)
         kilt(m, RED, 1.7)
@@ -617,16 +655,17 @@ def rower(m, x, facing, reach):
             m.tube([(side * .7, 2.2, .2), (side * .8, 2.35, 1.2), (side * .8, 1.6, 1.7)], [.55, .5, .4], SKIN, 10)
         with m.at(0, 6.05, .1, 0, -9):
             head(m)
-        a, b = np.array([-reach * .5, 5.2, 1.7]), np.array([reach * 4.0, 2.3, 1.5])
-        m.log(a, b, .11)
-        way = b - a
-        with m.at(*b, 0, 0, math.degrees(math.atan2(way[0], -way[1]))):
-            m.slab(smooth([(-.3, .1), (.3, .1), (.46, -.8), (0, -1.6), (-.46, -.8)], 4, True), .16, GOLD)
-        h1, h2 = a + way * .12, a + way * .42
-        limb(m, [(-reach * 1.5, 4.25, .1), (-reach * 1.75, 4.1, .9), h1 + [-reach * .6, -.2, -.2], h1], where=.72)
-        limb(m, [(reach * 1.55, 4.2, .1), (reach * 2.2, 3.6, .5), h2 + [reach * .1, .3, -.3], h2], where=.72)
-        fist(m, *h1, -reach * 20)
-        fist(m, *h2, reach * 20)
+        with m.joint(f'paddle_{1 if x < 0 else 2}', 0, 4.3, .2):
+            a, b = np.array([-reach * .5, 5.2, 1.7]), np.array([reach * 4.0, 2.3, 1.5])
+            m.log(a, b, .11)
+            way = b - a
+            with m.at(*b, 0, 0, math.degrees(math.atan2(way[0], -way[1]))):
+                m.slab(smooth([(-.3, .1), (.3, .1), (.46, -.8), (0, -1.6), (-.46, -.8)], 4, True), .16, GOLD)
+            h1, h2 = a + way * .12, a + way * .42
+            limb(m, [(-reach * 1.5, 4.25, .1), (-reach * 1.75, 4.1, .9), h1 + [-reach * .6, -.2, -.2], h1], where=.72)
+            limb(m, [(reach * 1.55, 4.2, .1), (reach * 2.2, 3.6, .5), h2 + [reach * .1, .3, -.3], h2], where=.72)
+            fist(m, *h1, -reach * 20)
+            fist(m, *h2, reach * 20)
 
 
 def outrigger_canoe():
@@ -678,6 +717,13 @@ def outrigger_canoe():
     rower(m, 3.0, 1, -1)
     basket(m, -1.35, 0, .5, .85, (MANGO, GUAVA, MANGO, MANGO), .02)
     basket(m, 1.35, 0, .5, .85, (PLUM, GUAVA, PLUM, PLUM), .02)
+    # Les deux pagaies plongent ensemble : devant, tirée dans l'eau, puis relevée. Le large est à droite du premier.
+    def pull(reach):
+        return lambda t: (reach * math.cos(t * math.tau) * -24, 0, reach * (math.sin(t * math.tau) * 11 + 4))
+    lean = lambda t: (0, 0, -math.cos(t * math.tau) * 9)
+    m.clip('paddle-loop', 1.5, {'rower_1': lean, 'rower_2': lean, 'paddle_1': pull(1), 'paddle_2': pull(-1)}, 20)
+    rest = lambda t: (0, 0, math.sin(t * math.tau) * 1.5)
+    m.clip('idle-loop', 3.0, {'rower_1': rest, 'rower_2': rest, 'paddle_1': lambda t: (0, 0, 14), 'paddle_2': lambda t: (0, 0, -14)}, 12)
     return m
 
 
@@ -690,6 +736,8 @@ def fishing_canoe():
             m.log((x, .06, -.8), (x, .06, .8), .09)
     with m.at(.2, -.1, 0, 28, s=.47):
         legs(m, GOLD)
+        fisher_body = m.joint('body', 0, 2.2, 0)
+        fisher_body.__enter__()
         torso(m)
         necklace(m)
         kilt(m, BONE, 1.0)
@@ -698,174 +746,236 @@ def fishing_canoe():
             head(m, paint=JADE)
             with m.at(0, .1, 0, 0, -9):
                 m.lathe([(2.05, .66), (2.0, .78), (1.36, 1.02), (1.3, 1.36), (1.2, 1.42), (.75, 2.0), (.01, 2.2)], [THATCH, THATCH, JADE, THATCH, THATCH, mix(THATCH, '#fff3c0', .3)], 22, z=-.1)
-        limb(m, [(1.6, 4.3, .1), (2.4, 4.4, .5), (2.75, 5.4, .8), (2.7, 6.0, .85)])
-        fist(m, 2.7, 6.2, .9)
+        with m.joint('arm_right', 1.55, 4.3, .1):
+            limb(m, [(1.6, 4.3, .1), (2.4, 4.4, .5), (2.75, 5.4, .8), (2.7, 6.0, .85)])
+            fist(m, 2.7, 6.2, .9)
+            with m.joint('net', 2.7, 6.1, .95):
+                # Épervier levé, encore plein.
+                with m.at(3.0, 5.1, 1.25, 12):
+                    rim = [(math.cos(a) * 1.15, math.sin(a) * .8 - 1.2) for a in np.linspace(0, math.tau, 15)[:-1]]
+                    bag = Body([(-2.3, .3, .2), (-1.9, .95, .55), (-1.2, 1.2, .72), (-.3, .95, .55), (.6, .5, .3), (1.05, .16, .14)], 2.1)
+                    m.body(bag, '#79ccd0', n=18)
+                    for side in (1, -1):
+                        for k in np.linspace(-3.2, 3.2, 12):
+                            for s in (1, -1):
+                                line = [(x, y) for y in np.linspace(-2.1, .8, 24) for x in [k + s * (y + .6) * .75] if abs(x) < np.interp(y, bag.rows[:, 0], bag.rows[:, 1]) * .97]
+                                if len(line) > 2:
+                                    m.stroke(bag, line, .06, BONE, .02, side, 1)
+                        for x, y, a, c in ((-.2, -1.0, 24, '#f07b3c'), (.15, -1.65, -20, '#3f8fd0')):
+                            with m.at(x, y, bag.front(x, y, side) + side * .02, 0 if side > 0 else 180, 0, a):
+                                fish(m, .72, c)
+                    for i in range(9):
+                        a = i / 9 * math.tau
+                        fruit(m, math.cos(a) * .72, -2.12, math.sin(a) * .5, .19, RED)
         limb(m, [(-1.6, 4.3, .1), (-2.3, 3.6, .3), (-2.35, 2.8, .7), (-2.2, 2.5, .85)])
         fist(m, -2.2, 2.35, .9)
-        # Épervier levé, encore plein.
-        with m.at(3.0, 5.1, 1.25, 12):
-            rim = [(math.cos(a) * 1.15, math.sin(a) * .8 - 1.2) for a in np.linspace(0, math.tau, 15)[:-1]]
-            bag = Body([(-2.3, .3, .2), (-1.9, .95, .55), (-1.2, 1.2, .72), (-.3, .95, .55), (.6, .5, .3), (1.05, .16, .14)], 2.1)
-            m.body(bag, '#79ccd0', n=18)
-            for side in (1, -1):
-                for k in np.linspace(-3.2, 3.2, 12):
-                    for s in (1, -1):
-                        line = [(x, y) for y in np.linspace(-2.1, .8, 24) for x in [k + s * (y + .6) * .75] if abs(x) < np.interp(y, bag.rows[:, 0], bag.rows[:, 1]) * .97]
-                        if len(line) > 2:
-                            m.stroke(bag, line, .06, BONE, .02, side, 1)
-                for x, y, a, c in ((-.2, -1.0, 24, '#f07b3c'), (.15, -1.65, -20, '#3f8fd0')):
-                    with m.at(x, y, bag.front(x, y, side) + side * .02, 0 if side > 0 else 180, 0, a):
-                        fish(m, .72, c)
-            for i in range(9):
-                a = i / 9 * math.tau
-                fruit(m, math.cos(a) * .72, -2.12, math.sin(a) * .5, .19, RED)
+        fisher_body.__exit__(None, None, None)
     basket(m, -1.75, 0, .52, .85, y=.0)
     for i, c in enumerate(('#3fb4c9', '#f07b3c', '#3fb4c9')):
         with m.at(-1.95 + i * .2, 1.0, -.1 + (i % 2) * .22, 20 - i * 20, 0, -70 - i * 20):
             fish(m, .52, c)
+    wave = lambda t: math.sin(t * math.tau)
+    m.clip('idle-loop', 3.0, {'body': lambda t: (wave(t) * 4, 0, wave(t) * 1.5), 'arm_right': lambda t: (0, wave(t) * 3, 0), 'net': lambda t: (0, wave(t + .2) * 7, wave(t) * 5)})
+    # Il hisse le filet, le secoue, puis le laisse redescendre.
+    lift = lambda t: ease(t, 0, .35) - ease(t, .6, 1.0)
+    m.clip('haul-loop', 2.2, {
+        'body': lambda t: (0, 16 - lift(t) * 22, 0), 'arm_right': lambda t: (0, 34 - lift(t) * 44, 0),
+        'net': lambda t: (0, -(50 - lift(t) * 66) + math.sin(t * math.tau * 6) * 6 * lift(t), 0),
+    }, 26)
     return m
 
 
 # Unités.
 
-UNIT = .48
+# Plus grandes que des soldats : ce sont des unités seules, à reconnaître de loin.
+UNIT = .62
 
 
 def parrot_warrior():
     m = Model(.09, 61)
     legs(m, GOLD)
-    torso(m)
-    kilt(m, BONE, 1.3)
-    with m.at(0, 0, 1.1, 0, -4):
-        for i, c in enumerate((RED, GOLD, RED, JADE, RED, GOLD)):
-            m.slab([(-.42, 2.2 - i * .25), (.42, 2.2 - i * .25), (.43, 1.95 - i * .25), (-.43, 1.95 - i * .25)], .1, c, m.ink * .8 if i in (0, 5) else m.ink * .5)
-    belt(m)
-    with m.at(0, 2.34, 1.12):
-        m.body(Body.ball(.42, .4, .2, 2.5, 8), GOLD, n=16)
-        m.ball(0, 0, .16, .17, .2, .12, JADE, ink=m.ink * .5)
-    for side in (-1, 1):
-        for k, c in ((-1, RED), (1, RED), (0, BLUE)):
-            with m.at(side * .76 + k * .28, .84, .58 - abs(k) * .12, k * 26, 172, 0):
-                m.feather(.66, .34, c, m.ink * .7)
-    # Mantelet : trois rangs de plumes sur les épaules, ouvert sur la poitrine.
-    for radius, y, long, c in ((1.72, 4.18, 1.25, BLUE), (1.62, 4.46, 1.1, GOLD), (1.4, 4.76, 1.0, RED)):
-        for i in range(17):
-            a = math.radians(28 + i * 304 / 16)
-            with m.at(math.sin(a) * radius, y, math.cos(a) * radius * .66, math.degrees(a), 180 - 16, 0):
-                m.feather(long, .62, c, m.ink * .7)
-    for i in range(5):
-        with m.at((i - 2) * .28, 2.2, -.86, 180, 158, (i - 2) * 11):
-            m.feather(1.75, .62, (BLUE, GOLD, RED, GOLD, BLUE)[i], m.ink * .8)
-    # Bras au bouclier.
-    limb(m, [(-1.6, 4.25, .1), (-2.35, 3.8, .2), (-2.5, 3.0, .7), (-2.2, 2.7, 1.2)])
-    with m.at(-2.35, 2.75, 1.5, -22, 0, 0):
-        for i in range(5):
-            with m.at((i - 2) * .36, -1.05 + abs(i - 2) * .14, -.05, 0, 0, 180 + (i - 2) * 14):
-                m.feather(1.1, .46, (BLUE, GOLD, RED, GOLD, BLUE)[i], m.ink * .8)
-        m.slab(oval(1.32, 1.42, 24), .26, '#a86d3c')
-        for r, c, z in ((1.08, JADE, .02), (.76, BONE, .05), (.54, RED, .08)):
-            with m.at(z=z):
-                m.slab(oval(r, r * 1.07, 22), .26, c, m.ink * .35)
-        for i in range(12):
-            a = i / 12 * math.tau
-            with m.at(z=.16):
-                m.slab([(math.cos(a + d) * r, math.sin(a + d) * r * 1.07) for d, r in ((-.15, .8), (0, 1.02), (.15, .8))], .03, GOLD, 0)
-        m.ball(0, 0, .24, .26, .28, .16, GOLD, ink=m.ink * .6)
-    # Bras levé et massue.
-    limb(m, [(1.6, 4.25, .1), (2.6, 4.0, .2), (2.95, 4.9, .45), (2.9, 5.55, .55)])
-    fist(m, 2.9, 5.75, .6)
-    with m.at(2.9, 5.75, .62, 0, 8, -14):
-        m.lathe([(.17, -1.0), (.2, -.9), (.2, .5), (.42, 1.3), (.56, 2.2), (.58, 2.75), (.4, 3.15), (.05, 3.25)], '#7d4c2b', 12)
-        m.rope(0, .62, 0, .25, 2, .09)
-        for y, r, c in ((1.55, .5, GOLD), (1.95, .55, JADE), (2.35, .6, GOLD)):
-            m.lathe([(r - .06, y - .1), (r + .02, y - .1), (r + .04, y + .1), (r - .04, y + .1)], c, 12, m.ink * .4)
-        for i in range(12):
-            a, y = i * math.tau / 4 + (i // 4) * .7, 1.75 + (i // 4) * .42
-            with m.at(math.cos(a) * .52, y, math.sin(a) * .52, -math.degrees(a), 0, -90):
-                m.lathe([(.14, 0), (.13, .08), (.01, .46)], '#d8d5c4', 6, m.ink * .7, 25)
-    # Tête sous le capuchon d'ara.
-    with m.at(0, 5.95, .12, 0, -12):
-        head(m, hair=False)
-    with m.at(0, 6.55, -.26, 0, -17):
-        # Le capuchon s'ouvre sur le visage et descend dans la nuque.
-        m.body(Body([(-1.7, .95, .5, -.45), (-1.2, 1.3, .8, -.32), (-.4, 1.42, 1.02, -.16), (.2, 1.46, 1.22, .04), (.8, 1.38, 1.26, .06), (1.35, .98, .95), (1.62, .4, .4)], 2.4), RED, n=26)
-        m.tube([(-1.24, .28, 1.0), (-.7, .36, 1.42), (0, .4, 1.56), (.7, .36, 1.42), (1.24, .28, 1.0)], [.14, .2, .2, .14], RED, 8)
+    with m.joint('body', 0, 2.2, 0):
+        torso(m)
+        kilt(m, BONE, 1.3)
+        with m.at(0, 0, 1.1, 0, -4):
+            for i, c in enumerate((RED, GOLD, RED, JADE, RED, GOLD)):
+                m.slab([(-.42, 2.2 - i * .25), (.42, 2.2 - i * .25), (.43, 1.95 - i * .25), (-.43, 1.95 - i * .25)], .1, c, m.ink * .8 if i in (0, 5) else m.ink * .5)
+        belt(m)
+        with m.at(0, 2.34, 1.12):
+            m.body(Body.ball(.42, .4, .2, 2.5, 8), GOLD, n=16)
+            m.ball(0, 0, .16, .17, .2, .12, JADE, ink=m.ink * .5)
         for side in (-1, 1):
-            m.tube([(side * 1.24, .34, .95), (side * 1.3, -.5, .72), (side * 1.18, -1.4, .62)], [.18, .2, .13], RED, 8)
-            with m.at(side * 1.0, .82, .92, side * 48, -10):
-                m.slab(oval(.44, .4, 16), .2, BONE, m.ink * .7)
-                m.slab(oval(.25, .25, 14, 0, -.02), .27, GOLD, m.ink * .5)
-                m.slab(oval(.12, .12, 10, 0, -.02), .3, INK, 0)
-                m.tube([(-.42, .24, .14), (0, .38, .16), (.42, .24, .14)], .08, INK, 6, 3, 0)
-        # Bec crochu, plat sur les côtés.
-        rows = []
-        for t in np.linspace(0, 1, 9):
-            a = t * 1.75
-            c = np.array([0, .72 + math.cos(a) * .3 - .62 * t ** 2, 1.14 + math.sin(a) * .8])
-            w, h = .5 * (1 - t) ** .75 + .02, .46 * (1 - t) ** .7 + .02
-            up = np.array([0, math.cos(a * .9), math.sin(a * .9)])
-            rows.append([c + np.array([math.cos(q) * w, 0, 0]) + up * math.sin(q) * h for q in np.arange(12) / 12 * math.tau])
-        m.add(*grid(rows), '#4b4752', crease=50)
-        for i, c in enumerate((BLUE, GOLD, RED, GOLD, BLUE, RED, GOLD)):
-            k = i - 3
-            with m.at(k * .13, 1.3 - abs(k) * .05, -.35, 0, -18, -k * 15):
-                m.feather(1.75 - abs(k) * .13, .64, c, m.ink * .8)
+            for k, c in ((-1, RED), (1, RED), (0, BLUE)):
+                with m.at(side * .76 + k * .28, .84, .58 - abs(k) * .12, k * 26, 172, 0):
+                    m.feather(.66, .34, c, m.ink * .7)
+        # Mantelet : trois rangs de plumes sur les épaules, ouvert sur la poitrine.
+        for radius, y, long, c in ((1.72, 4.18, 1.25, BLUE), (1.62, 4.46, 1.1, GOLD), (1.4, 4.76, 1.0, RED)):
+            for i in range(17):
+                a = math.radians(28 + i * 304 / 16)
+                with m.at(math.sin(a) * radius, y, math.cos(a) * radius * .66, math.degrees(a), 180 - 16, 0):
+                    m.feather(long, .62, c, m.ink * .7)
+        for i in range(5):
+            with m.at((i - 2) * .28, 2.2, -.86, 180, 158, (i - 2) * 11):
+                m.feather(1.75, .62, (BLUE, GOLD, RED, GOLD, BLUE)[i], m.ink * .8)
+        with m.joint('arm_left', -1.55, 4.25, .1):
+            # Bras au bouclier.
+            limb(m, [(-1.6, 4.25, .1), (-2.35, 3.8, .2), (-2.5, 3.0, .7), (-2.2, 2.7, 1.2)])
+            with m.at(-2.35, 2.75, 1.5, -22, 0, 0):
+                for i in range(5):
+                    with m.at((i - 2) * .36, -1.05 + abs(i - 2) * .14, -.05, 0, 0, 180 + (i - 2) * 14):
+                        m.feather(1.1, .46, (BLUE, GOLD, RED, GOLD, BLUE)[i], m.ink * .8)
+                m.slab(oval(1.32, 1.42, 24), .26, '#a86d3c')
+                for r, c, z in ((1.08, JADE, .02), (.76, BONE, .05), (.54, RED, .08)):
+                    with m.at(z=z):
+                        m.slab(oval(r, r * 1.07, 22), .26, c, m.ink * .35)
+                for i in range(12):
+                    a = i / 12 * math.tau
+                    with m.at(z=.16):
+                        m.slab([(math.cos(a + d) * r, math.sin(a + d) * r * 1.07) for d, r in ((-.15, .8), (0, 1.02), (.15, .8))], .03, GOLD, 0)
+                m.ball(0, 0, .24, .26, .28, .16, GOLD, ink=m.ink * .6)
+        with m.joint('arm_right', 1.55, 4.25, .1):
+            # Bras levé et massue.
+            limb(m, [(1.6, 4.25, .1), (2.6, 4.0, .2), (2.95, 4.9, .45), (2.9, 5.55, .55)])
+            fist(m, 2.9, 5.75, .6)
+            with m.at(2.9, 5.75, .62, 0, 8, -14):
+                m.lathe([(.17, -1.0), (.2, -.9), (.2, .5), (.42, 1.3), (.56, 2.2), (.58, 2.75), (.4, 3.15), (.05, 3.25)], '#7d4c2b', 12)
+                m.rope(0, .62, 0, .25, 2, .09)
+                for y, r, c in ((1.55, .5, GOLD), (1.95, .55, JADE), (2.35, .6, GOLD)):
+                    m.lathe([(r - .06, y - .1), (r + .02, y - .1), (r + .04, y + .1), (r - .04, y + .1)], c, 12, m.ink * .4)
+                for i in range(12):
+                    a, y = i * math.tau / 4 + (i // 4) * .7, 1.75 + (i // 4) * .42
+                    with m.at(math.cos(a) * .52, y, math.sin(a) * .52, -math.degrees(a), 0, -90):
+                        m.lathe([(.14, 0), (.13, .08), (.01, .46)], '#d8d5c4', 6, m.ink * .7, 25)
+        with m.joint('head', 0, 4.9, 0):
+            # Tête sous le capuchon d'ara.
+            with m.at(0, 5.95, .12, 0, -12):
+                head(m, hair=False)
+            with m.at(0, 6.55, -.26, 0, -17):
+                # Le capuchon s'ouvre sur le visage et descend dans la nuque.
+                m.body(Body([(-1.7, .95, .5, -.45), (-1.2, 1.3, .8, -.32), (-.4, 1.42, 1.02, -.16), (.2, 1.46, 1.22, .04), (.8, 1.38, 1.26, .06), (1.35, .98, .95), (1.62, .4, .4)], 2.4), RED, n=26)
+                m.tube([(-1.24, .28, 1.0), (-.7, .36, 1.42), (0, .4, 1.56), (.7, .36, 1.42), (1.24, .28, 1.0)], [.14, .2, .2, .14], RED, 8)
+                for side in (-1, 1):
+                    m.tube([(side * 1.24, .34, .95), (side * 1.3, -.5, .72), (side * 1.18, -1.4, .62)], [.18, .2, .13], RED, 8)
+                    with m.at(side * 1.0, .82, .92, side * 48, -10):
+                        m.slab(oval(.44, .4, 16), .2, BONE, m.ink * .7)
+                        m.slab(oval(.25, .25, 14, 0, -.02), .27, GOLD, m.ink * .5)
+                        m.slab(oval(.12, .12, 10, 0, -.02), .3, INK, 0)
+                        m.tube([(-.42, .24, .14), (0, .38, .16), (.42, .24, .14)], .08, INK, 6, 3, 0)
+                # Bec crochu, plat sur les côtés.
+                rows = []
+                for t in np.linspace(0, 1, 9):
+                    a = t * 1.75
+                    c = np.array([0, .72 + math.cos(a) * .3 - .62 * t ** 2, 1.14 + math.sin(a) * .8])
+                    w, h = .5 * (1 - t) ** .75 + .02, .46 * (1 - t) ** .7 + .02
+                    up = np.array([0, math.cos(a * .9), math.sin(a * .9)])
+                    rows.append([c + np.array([math.cos(q) * w, 0, 0]) + up * math.sin(q) * h for q in np.arange(12) / 12 * math.tau])
+                m.add(*grid(rows), '#4b4752', crease=50)
+                for i, c in enumerate((BLUE, GOLD, RED, GOLD, BLUE, RED, GOLD)):
+                    k = i - 3
+                    with m.at(k * .13, 1.3 - abs(k) * .05, -.35, 0, -18, -k * 15):
+                        m.feather(1.75 - abs(k) * .13, .64, c, m.ink * .8)
+    stride(m, {'arm_left': .35, 'arm_right': .6})
+    # Il arme la massue par-dessus l'épaule, l'abat, puis se remet en garde.
+    raise_, hit = lambda t: ease(t, .0, .35) - ease(t, .4, .52), lambda t: ease(t, .4, .52) - ease(t, .65, 1.0)
+    m.clip('attack', .9, {
+        'body': lambda t: (raise_(t) * 24 - hit(t) * 26, -raise_(t) * 9 + hit(t) * 20, 0, (0, 0, hit(t) * .35)),
+        'arm_right': lambda t: (0, -raise_(t) * 42 + hit(t) * 78, -raise_(t) * 8),
+        'arm_left': lambda t: (hit(t) * 18, -raise_(t) * 14, 0),
+        'head': lambda t: (-raise_(t) * 18 + hit(t) * 18, -hit(t) * 10, 0),
+        'leg_left': lambda t: (0, -hit(t) * 22, 0),
+        'leg_right': lambda t: (0, hit(t) * 14, 0),
+    }, 24)
     return m
 
 
 def marmoset_trainer():
     m = Model(.09, 71)
     legs(m, JADE)
-    torso(m)
-    necklace(m)
-    kilt(m, JADE, 1.2)
-    belt(m)
-    # Besace de friandises.
-    strap = Body([(1.9, 1.05, .75), (2.6, 1.22, .86), (3.4, 1.55, .99, .04), (4.1, 1.88, 1.03, .04), (4.6, 1.64, .88), (4.95, .95, .66)], 2.5)
-    for side in (1, -1):
-        line = [(-1.15 + 2.2 * u, 2.3 + 2.45 * u) for u in np.linspace(0, 1, 12)]
-        m.tube([(x, y, strap.front(x, y, side) + side * .02) for x, y in line], .1, HIDE, 6, 1, m.ink * .7)
-    with m.at(-1.25, 1.9, .62, -24):
-        m.body(Body([(-.6, .3, .2), (-.35, .6, .34), (.2, .62, .36), (.45, .6, .32)], 2.6), HIDE, n=16)
-        m.lathe([(.55, -.06), (.655, -.06), (.655, .1), (.55, .1)], RED, 16, 0)
-        for x, c in ((-.32, MANGO), (0, GUAVA), (.32, MANGO)):
-            fruit(m, x, .56, 0, .23, c)
-    # Bâton à grelots.
-    limb(m, [(1.6, 4.25, .1), (2.35, 3.7, .3), (2.5, 3.5, .9), (2.35, 3.75, 1.3)])
-    fist(m, 2.35, 3.85, 1.4)
-    m.log((2.45, 0, 1.42), (2.3, 6.4, 1.42), .15)
-    with m.at(2.28, 6.6, 1.42):
-        m.slab(smooth([(0, .62), (.5, .2), (.36, -.34), (0, -.52), (-.36, -.34), (-.5, .2)], 3, True), .32, GOLD)
-        m.slab(oval(.2, .2, 12), .4, JADE, m.ink * .5)
-        for k, c in ((-1, RED), (1, BLUE)):
-            with m.at(k * .2, -.4, 0, 0, 0, 180 + k * 22):
-                m.feather(1.0, .4, c, m.ink * .8)
-    # L'autre poing porte un ouistiti.
-    limb(m, [(-1.6, 4.25, .1), (-2.6, 3.9, .3), (-2.95, 4.7, .6), (-2.9, 5.2, .7)])
-    fist(m, -2.9, 5.4, .72)
-    with m.at(-2.9, 5.84, .72, 8, s=.98):
-        monkey(m)
-    with m.at(0, 6.05, .1, 0, -9):
-        head(m, 'sly')
-        with m.at(0, .72, -.12):
-            m.lathe([(1.36, -.2), (1.5, -.16), (1.5, .2), (1.36, .24)], RED, 22, crease=60)
-            for i in range(22):
-                a = (i + .5) / 22 * math.tau
-                arc(m, 1.49, a - .12, a + .12, -.1, [-.1, .14, -.1], .03, BONE, 0)
-        for x, a, c in ((1.0, -24, JADE), (.72, -4, GOLD)):
-            with m.at(x, .8, .5, 0, -8, a):
-                m.feather(1.5, .5, c, m.ink * .8)
-    # Le complice, au sol, un sac de butin sur le dos.
-    with m.at(3.6, 0, .9, 14, s=1.22):
-        monkey(m, True)
-    for x, z in ((3.0, 2.2), (4.5, 1.9)):
-        fruit(m, x, .18, z, .18, GOLD)
+    with m.joint('body', 0, 2.2, 0):
+        torso(m)
+        necklace(m)
+        kilt(m, JADE, 1.2)
+        belt(m)
+        # Besace de friandises.
+        strap = Body([(1.9, 1.05, .75), (2.6, 1.22, .86), (3.4, 1.55, .99, .04), (4.1, 1.88, 1.03, .04), (4.6, 1.64, .88), (4.95, .95, .66)], 2.5)
+        for side in (1, -1):
+            line = [(-1.15 + 2.2 * u, 2.3 + 2.45 * u) for u in np.linspace(0, 1, 12)]
+            m.tube([(x, y, strap.front(x, y, side) + side * .02) for x, y in line], .1, HIDE, 6, 1, m.ink * .7)
+        with m.at(-1.25, 1.9, .62, -24):
+            m.body(Body([(-.6, .3, .2), (-.35, .6, .34), (.2, .62, .36), (.45, .6, .32)], 2.6), HIDE, n=16)
+            m.lathe([(.55, -.06), (.655, -.06), (.655, .1), (.55, .1)], RED, 16, 0)
+            for x, c in ((-.32, MANGO), (0, GUAVA), (.32, MANGO)):
+                fruit(m, x, .56, 0, .23, c)
+        with m.joint('arm_right', 1.55, 4.25, .1):
+            # Bâton à grelots.
+            limb(m, [(1.6, 4.25, .1), (2.35, 3.7, .3), (2.5, 3.5, .9), (2.35, 3.75, 1.3)])
+            fist(m, 2.35, 3.85, 1.4)
+            m.log((2.45, 0, 1.42), (2.3, 6.4, 1.42), .15)
+            with m.at(2.28, 6.6, 1.42):
+                m.slab(smooth([(0, .62), (.5, .2), (.36, -.34), (0, -.52), (-.36, -.34), (-.5, .2)], 3, True), .32, GOLD)
+                m.slab(oval(.2, .2, 12), .4, JADE, m.ink * .5)
+                for k, c in ((-1, RED), (1, BLUE)):
+                    with m.at(k * .2, -.4, 0, 0, 0, 180 + k * 22):
+                        m.feather(1.0, .4, c, m.ink * .8)
+        with m.joint('arm_left', -1.55, 4.25, .1):
+            # L'autre poing porte un ouistiti.
+            limb(m, [(-1.6, 4.25, .1), (-2.6, 3.9, .3), (-2.95, 4.7, .6), (-2.9, 5.2, .7)])
+            fist(m, -2.9, 5.4, .72)
+            with m.at(-2.9, 5.84, .72, 8, s=.98), m.joint('pet'):
+                monkey(m)
+        with m.joint('head', 0, 4.9, 0):
+            with m.at(0, 6.05, .1, 0, -9):
+                head(m, 'sly')
+                with m.at(0, .72, -.12):
+                    m.lathe([(1.36, -.2), (1.5, -.16), (1.5, .2), (1.36, .24)], RED, 22, crease=60)
+                    for i in range(22):
+                        a = (i + .5) / 22 * math.tau
+                        arc(m, 1.49, a - .12, a + .12, -.1, [-.1, .14, -.1], .03, BONE, 0)
+                for x, a, c in ((1.0, -24, JADE), (.72, -4, GOLD)):
+                    with m.at(x, .8, .5, 0, -8, a):
+                        m.feather(1.5, .5, c, m.ink * .8)
+    pet = lambda t: (math.sin(t * math.tau) * 10, 0, math.sin(t * math.tau * 2) * 5)
+    stride(m, {'arm_left': .2, 'arm_right': .3}, {'pet': pet})
+    # Il tend le poing : le ouistiti s'élance.
+    out = lambda t: ease(t, .05, .4) - ease(t, .65, 1.0)
+    m.clip('send', 1.2, {
+        'body': lambda t: (out(t) * 22, out(t) * 9, 0),
+        'arm_left': lambda t: (-out(t) * 14, out(t) * 52, 0),
+        'arm_right': lambda t: (0, -out(t) * 12, 0),
+        'head': lambda t: (out(t) * 8, -out(t) * 6, 0),
+        'pet': lambda t: (0, out(t) * 14, 0, (0, math.sin(min(t / .5, 1) * math.pi) * .25, 0)),
+        'leg_left': lambda t: (0, -out(t) * 16, 0),
+        'leg_right': lambda t: (0, out(t) * 10, 0),
+    }, 20)
+    return m
+
+
+def marmoset():
+    """Le ouistiti voleur, seul. Le butin est un membre à part, que le jeu montre ou cache."""
+    m = Model(.075, 81)
+    monkey(m, True, True)
+    hop = lambda t: abs(math.sin(t * math.tau))
+    wave = lambda t: math.sin(t * math.tau)
+    m.clip('run-loop', .5, {
+        'body': lambda t: (0, 14 + wave(t) * 9, 0, (0, hop(t) * .22, 0)),
+        'leg_left': lambda t: (0, wave(t) * 48, 0, (0, hop(t) * .12, 0)), 'leg_right': lambda t: (0, -wave(t) * 48, 0, (0, hop(t) * .12, 0)),
+        'arm_right': lambda t: (0, wave(t) * 40, 0), 'tail': lambda t: (wave(t) * 14, -12, 0), 'head': lambda t: (0, -10 - wave(t) * 6, 0),
+    })
+    m.clip('idle-loop', 2.0, {
+        'body': lambda t: (0, wave(t) * 2, 0), 'tail': lambda t: (wave(t) * 16, 0, 0),
+        'head': lambda t: (wave(t) * 26, 0, wave(2 * t) * 5), 'arm_right': lambda t: (0, wave(2 * t) * 8, 0),
+        'leg_left': lambda t: (0, 0, 0), 'leg_right': lambda t: (0, 0, 0),
+    })
+    m.clip('grab', .7, {
+        'body': lambda t: (0, 34 * math.sin(t * math.pi), 0), 'arm_right': lambda t: (0, -50 * math.sin(t * math.pi), 0),
+        'head': lambda t: (0, -16 * math.sin(t * math.pi), 0), 'tail': lambda t: (0, -20 * math.sin(t * math.pi), 0),
+    })
     return m
 
 
 MODELS = {
     'islander_pueblo': (el_pueblo, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_fishing_village': (fishing_village, 1.0),
-    'islander_outrigger': (outrigger_canoe, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT),
+    'islander_outrigger': (outrigger_canoe, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
 }
 
 def make(name):
