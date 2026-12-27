@@ -1,7 +1,7 @@
 class_name FarmCart
 extends Cart
-## Charrette d'une exploitation : elle attend que ses ouvriers la chargent, porte la
-## cargaison au dépôt et revient à vide. `ExploitationSystem` la fait travailler.
+## Charrette d'une exploitation : elle prend les cargaisons que ses ouvriers mettent en
+## réserve, les porte une à une au dépôt et revient à vide. `ExploitationSystem` la fait travailler.
 
 enum Step { LOAD, OUT, BACK }
 
@@ -12,12 +12,14 @@ var building: int = Building.NONE
 var step: Step = Step.LOAD
 ## Faux s'il n'y a pas de chemin à pied : la cargaison arrive alors sans charrette.
 var has_road: bool = false
-## Vrai pendant que les ouvriers travaillent, et secondes avant la fin. Seul le
-## propriétaire connaît le temps.
+## Vrai pendant que les ouvriers préparent une cargaison, et secondes avant la fin. Seul le
+## propriétaire le sait.
 var is_loading: bool = false
 var time_left: float = 0.0
 ## Vrai si le gibier ou les arbres manquent. Seul le propriétaire le sait.
 var is_short: bool = false
+## Cargaisons prêtes qui l'attendent dans la réserve. Seul le propriétaire le sait.
+var stored: int = 0
 
 # Reste chez l'hôte :
 var loading_time: float = 0.0
@@ -48,8 +50,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 	data["building"] = building
 	data["step"] = step
 	data["has_road"] = has_road
-	data["is_loading"] = is_loading
 	if for_owner:
+		data["is_loading"] = is_loading
+		data["stored"] = stored
 		data["time_left"] = time_left
 		data["is_short"] = is_short
 		data["walked"] = walked
@@ -63,7 +66,8 @@ static func from_dict(data: Dictionary) -> FarmCart:
 	cart.building = data["building"]
 	cart.step = data["step"]
 	cart.has_road = data["has_road"]
-	cart.is_loading = data["is_loading"]
+	cart.is_loading = data.get("is_loading", false)
+	cart.stored = data.get("stored", 0)
 	cart.time_left = data.get("time_left", 0.0)
 	cart.is_short = data.get("is_short", false)
 	cart.walked = data.get("walked", 1.0)

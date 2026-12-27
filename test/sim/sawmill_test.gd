@@ -149,7 +149,7 @@ func test_a_lost_sawmill_stops_and_a_captured_one_serves_the_new_owner() -> void
 func test_others_learn_which_trees_are_cut_only_when_they_see_them() -> void:
 	_add_sawmill()
 	_simulation.advance(1.0)
-	var trees: PackedInt32Array = _cart().trees
+	var trees: PackedInt32Array = _cart().trees.duplicate()
 	assert_array(_view(FRENCH_ID).fellings[PLACE]).is_equal(trees)
 	assert_dict(_view(PIRATE_ID).fellings).is_empty()
 	# Un seul des arbres est en vue.
@@ -158,7 +158,9 @@ func test_others_learn_which_trees_are_cut_only_when_they_see_them() -> void:
 	_state.add_soldiers(PIRATE_ID, spot)
 	assert_array(_view(PIRATE_ID).fellings[PLACE]).is_equal(PackedInt32Array([trees[0]]))
 	_simulation.advance(_cart().loading_time)
-	assert_dict(_view(FRENCH_ID).fellings).is_empty()
+	assert_dict(_view(PIRATE_ID).fellings).is_empty()
+	for tree: int in _view(FRENCH_ID).fellings[PLACE]:
+		assert_bool(tree in trees).is_false()
 
 
 func _start(trees: int) -> void:
