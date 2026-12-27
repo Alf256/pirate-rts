@@ -183,6 +183,7 @@ Propres aux Espagnols :
 
 ### Ports
 
+- Chaque port est une **colonie**, avec son nom : un nom au hasard, propre à son camp et différent des autres colonies de la partie. Son propriétaire le change d'un clic en tête du menu du port, en 20 caractères au plus. Les annonces la nomment. Un port pris garde son nom, que son nouveau propriétaire peut changer. Un adversaire ne reçoit ce nom que lorsqu'il voit le port.
 - Un port ne produit rien seul : ses exploitations et ses ateliers remplissent son stock.
 - Exploitations, scieries, distillerie, atelier de toile et poudrière s'arrêtent au début du crépuscule et reprennent au début de l'aurore, là où ils en étaient. Une charrette déjà chargée finit son trajet et livre.
 - Au crépuscule, les ouvriers des exploitations rentrent à pied dans la maison de l'exploitation, et ceux des ateliers et des quais dans leur bâtiment. Ils ressortent à l'aurore. Restent dehors les gardes, les recrues, les gens de la taverne et les ouvriers d'un chantier, qui continue la nuit. C'est un décor. Les chantiers, le chantier naval et le recrutement continuent la nuit.
@@ -206,7 +207,7 @@ Propres aux Espagnols :
 - Ce menu a trois groupes, choisis au centre du cercle : « Bâtir » (navire et bâtiments), « Agrandir » (niveau du port et ses extensions) et « Exploiter » (champ, carrière, plantation, trappeurs, mine). Un port devenu Fort en a un quatrième, « Soldats » : voir « Fort et taverne ». Il s'ouvre sur « Bâtir ».
 - Ce qui est bâti se gère sur place : un clic sur un de ses bâtiments ouvre son propre menu en cercle, avec son niveau, son effet, l'amélioration et, s'il est abîmé, la réparation. Un atelier s'y arrête et s'y relance. Ce menu s'ouvre aussi sur un chantier : il dit où en sont les travaux et les ressources qui manquent encore. Un bouton grisé dit pourquoi.
 - L'entrepôt et le chantier naval touchent le port : un clic sur eux ouvre leur menu, un clic au milieu du port ouvre celui du port. Un clic sur un bâtiment adverse n'ouvre rien.
-- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
+- Sur le cercle : le navire à construire, le niveau suivant du port et chaque bâtiment, avec leur prix ou ce qui empêche de les faire. Au centre : le nom de la colonie, le niveau et le stock du port. À côté : ses charrettes de chantier, libres ou occupées, ses travaux et leurs livraisons, ce que fabriquent ses bâtiments et la commande de la métropole.
 - Le bouton survolé grandit et passe devant tout le reste, dans tous les menus en cercle.
 - Le menu suit le port quand la carte bouge, garde sa taille à tous les zooms et reste entier à l'écran. Il s'efface pendant le choix de la place d'un bâtiment.
 - Au-dessus d'un port, seuls son niveau et le temps avant la fin d'un navire s'affichent. Son stock se lit dans le menu et, d'un coup d'œil, aux caisses posées sur le quai.

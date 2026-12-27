@@ -756,6 +756,7 @@ var wake_empty_width: float = 4.0  # Repère
 var wake_loaded_width: float = 8.0  # Repère
 var wake_piece_length: float = 16.0  # Repère
 var ship_name_max_length: int = 20
+var port_name_max_length: int = 20
 
 # Expérience des navires : un point par export, naufrage ou abordage réussi.
 ## Points à atteindre pour les niveaux 2 et 3.

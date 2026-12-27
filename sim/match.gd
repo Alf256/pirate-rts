@@ -120,6 +120,10 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	port.id = new_id()
 	port.owner_id = owner_id
 	port.position = position
+	var taken: Array[String] = []
+	for other: Port in ports.values():
+		taken.append(other.port_name)
+	port.port_name = PortNames.pick(players[owner_id].faction, taken)
 	_find_harvestable(port)
 	ports[port.id] = port
 	return port

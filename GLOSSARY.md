@@ -26,6 +26,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Module | `ShipModule` | Équipement d'un navire, un par niveau : grande cale (`LARGE_HOLD`), voiles renforcées (`REINFORCED_SAILS`), grappins (`GRAPNELS`), canons longs (`LONG_GUNS`), affûts légers (`LIGHT_CARRIAGES`), coque doublée (`DOUBLED_HULL`) ou grand gouvernail (`LARGE_RUDDER`) |
 | Amélioration | `WhalerUpgrade` | Bonus gratuit qu'un baleinier choisit à chaque niveau, en plus de ses modules : Grande cale (`HOLD`), À contre-vent (`WINDWARD`), Tuer Willy (`HARPOON`) |
 | Nom d'un navire | `ship_name` | Donné à la création, modifiable par le propriétaire |
+| Colonie | `Port` | Un port et tout ce qui en dépend : stock, bâtiments, exploitations |
+| Nom d'une colonie | `port_name`, `PortNames`, `PortNameEditor` | Donné à la fondation, modifiable par le propriétaire dans le menu du port |
 | Flotte | `Fleet` | Tous les navires d'un joueur, y compris ceux en Europe |
 | Sélection | `Selection`, `SoldiersSelection` | Unités du joueur qui recevront le prochain ordre : navires et soldats ensemble |
 | Coque | `Hull` | Points de vie d'un navire |

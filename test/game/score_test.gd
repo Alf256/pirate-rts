@@ -25,14 +25,16 @@ func test_panel_shows_every_score_and_own_limits() -> void:
 
 func test_points_are_announced_with_their_origin(
 	type: StringName, words: String, _test_parameters := [
-		[FoundingSystem.FOUNDED, "Port fondé : +50 points"],
+		[FoundingSystem.FOUNDED, "Port-Margot est fondé : +50 points"],
 		[TradingPostSystem.SHIPPED, "Commande de la métropole expédiée : +50 points"],
 		[VoyageSystem.EXPORTED, "Cargaison partie pour l'Europe : +50 points"],
 	]
 ) -> void:
 	var panel: ScorePanel = auto_free(preload("res://game/score/score_panel.tscn").instantiate())
 	add_child(panel)
-	panel.show_event(MatchEvent.create(type, {"position": Vector2.ZERO, "points": 50}))
+	panel.show_event(MatchEvent.create(type, {
+		"position": Vector2.ZERO, "points": 50, "port_name": "Port-Margot",
+	}))
 	assert_str((panel.get_node("%Notice") as Label).text).is_equal(words)
 
 

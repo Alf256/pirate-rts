@@ -83,6 +83,59 @@ func test_captured_ship_keeps_its_name_and_obeys_its_new_owner() -> void:
 	assert_str(_rename(FRENCH_ID, "À moi")).is_not_empty()
 
 
+func test_each_colony_gets_its_own_name() -> void:
+	for faction: int in PortNames.BY_FACTION:
+		var state := Match.new(_balance, _balance.target_score)
+		state.add_player(1, faction)
+		var names: Array = PortNames.BY_FACTION[faction]
+		var given: Dictionary[String, bool] = {}
+		for index: int in names.size():
+			given[state.add_port(1, Vector2(300 * index, 0)).port_name] = true
+		assert_array(given.keys()).contains_exactly_in_any_order(names)
+		for port_name: String in names:
+			assert_int(port_name.length()).is_between(1, _balance.port_name_max_length)
+
+
+func test_only_its_owner_renames_a_colony() -> void:
+	var port: Port = _simulation.view_for(FRENCH_ID).own_ports()[0]
+	assert_str(_rename_port(FRENCH_ID, port.id, " Belle\n-Rive ")).is_empty()
+	assert_str(_port_name(FRENCH_ID, port.id)).is_equal("Belle-Rive")
+	for text: String in ["", "  ", "x".repeat(_balance.port_name_max_length + 1)]:
+		assert_str(_rename_port(FRENCH_ID, port.id, text)).is_not_empty()
+	assert_str(_rename_port(PIRATE_ID, port.id, "Volée")).contains("pas à vous")
+	assert_str(_rename_port(FRENCH_ID, 9999, "Rien")).contains("pas à vous")
+	assert_str(_port_name(FRENCH_ID, port.id)).is_equal("Belle-Rive")
+
+
+func test_an_opponent_reads_the_name_of_a_colony_only_while_seeing_it() -> void:
+	var port: Port = _simulation.view_for(FRENCH_ID).own_ports()[0]
+	_rename_port(FRENCH_ID, port.id, "Belle-Rive")
+	assert_str(_port_name(PIRATE_ID, port.id)).is_empty()
+	_simulation._state.ships[2].position = port.position + Vector2(30, 0)
+	assert_str(_port_name(PIRATE_ID, port.id)).is_equal("Belle-Rive")
+
+
+func test_a_captured_colony_keeps_its_name_until_its_new_owner_changes_it() -> void:
+	var state: Match = _simulation._state
+	var port: Port = state.ports_of(FRENCH_ID)[0]
+	_rename_port(FRENCH_ID, port.id, "Belle-Rive")
+	state.transfer_port(port, PIRATE_ID)
+	assert_str(_port_name(PIRATE_ID, port.id)).is_equal("Belle-Rive")
+	assert_str(_rename_port(PIRATE_ID, port.id, "Port-Canaille")).is_empty()
+	assert_str(_port_name(PIRATE_ID, port.id)).is_equal("Port-Canaille")
+
+
+func _rename_port(player_id: int, port_id: int, text: String) -> String:
+	var data: Dictionary = NamingSystem.rename_port_order(port_id, text).to_dict()
+	return _simulation.submit(player_id, Order.from_dict(data))
+
+
+func _port_name(player_id: int, port_id: int) -> String:
+	return PlayerView.from_dict(
+		_simulation.view_for(player_id).to_dict()
+	).ports[port_id].port_name
+
+
 func _rename(player_id: int, text: String) -> String:
 	# Comme par le réseau.
 	var data: Dictionary = NamingSystem.rename_order(1, text).to_dict()
