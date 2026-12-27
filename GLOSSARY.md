@@ -65,7 +65,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Cale du port | `Slipway` | Là où un port construit son navire : sur la rampe du chantier naval (`slipways.js`, `launchways.js`), sinon à côté du port |
 | Mise à l'eau | `Launching`, `LaunchSystem` | Trajet d'un navire neuf, de sa cale à la mer. Intouchable et sans ordres jusqu'au bout |
 | Cran de rotation | `building_turn`, `building_turns`, `Building.TURNS` | Rotation d'un bâtiment par le joueur, en 24 crans de 15 degrés ; 0 garde l'orientation de départ |
-| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), scierie (`SAWMILL`), comptoir commercial (`TRADING_POST`), Fort (`FORT`) ou taverne (`TAVERN`), ajouté à un port par ses charrettes et ses ouvriers |
+| Bâtiment | `Building` | Entrepôt (`WAREHOUSE`), chantier naval (`SHIPYARD`), tour (`TOWER`), distillerie (`DISTILLERY`), atelier de toile (`CLOTH_WORKSHOP`), poudrière (`POWDER_MILL`), scierie (`SAWMILL`), cabane de pêcheur (`FISHING_HUT`), comptoir commercial (`TRADING_POST`), Fort (`FORT`) ou taverne (`TAVERN`), ajouté à un port par ses charrettes et ses ouvriers |
 | Bâtiment unique | `UniqueBuilding` | Bâtiment qu'un camp est seul à construire : maison des fourrures (`FUR_HOUSE`) et arsenal royal (`ROYAL_ARSENAL`) français, mission (`MISSION`) et hôtel des monnaies (`MINT`) espagnols, phare des naufrageurs (`WRECKERS_LIGHT`) pirate |
 | Valeur de l'or | `gold_worth` | Ressources manquantes que remplace 1 or dans un prix, dans la colonie de l'hôtel des monnaies |
 | Prix versé | `Cost.settled` | Ce qu'un port donne vraiment pour un prix, l'or remplaçant ce qui manque |
@@ -79,7 +79,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Faisceau | `LightBeam` | Lumière qui tourne autour d'un phare de pierre, la nuit |
 | Lueur | `LightDisplay` | Lumière allumée que tous voient de loin la nuit |
 | Comptoir commercial | `TRADING_POST`, `TradingPostSystem` | Bâtiment des Français et des Espagnols qui reçoit les commandes de la métropole |
-| Commande de la métropole | `Commission` | Cargaisons que l'Europe demande à un port contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
+| Commande de la métropole | `Commission` | Cargaisons que l'Europe demande au comptoir d'une colonie, à elle seule, contre de l'or : proposée (`OFFERED`), acceptée, puis livrée (`DELIVERED`) ou perdue (`LOST`). À ne pas confondre avec un ordre (`Order`) |
+| Parchemin de commande | `CommissionStrips` | Ligne en haut à droite pour chaque commande de la métropole qui attend une réponse |
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
 | Comptoir pirate | `SMUGGLERS_POST`, `SmugglerSystem` | Bâtiment débloqué par la Contrebande (`Building.UNLOCKED`), où les pirates vendent leurs cargaisons volées |
 | Contrebandier | `Ship.is_smuggler` | Navire marchand qui vient commercer avec un comptoir pirate |
@@ -106,6 +107,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle charge (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) |
 | Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
+| Cabane de pêcheur | `Building.FISHING_HUT` | Exploitation du rivage, qui rapporte de la nourriture sans gisement ; bâtie au bord de l'eau (`Building.is_coastal`), elle regarde le large. `Building.HARVESTS` dit ce que rapporte un bâtiment qui est une exploitation |
 | Maison | `Farmhouse`, `Building.HOUSE` | Celle d'une exploitation, bâtie avec elle ; son niveau est celui de l'exploitation (`Port.opened_levels`), de la cabane au manoir agricole. Ce n'est pas un bâtiment du port |
 | Bois gardé | `Sawmill.kept_wood` | Prix de la première scierie, que la plus ancienne colonie garde, et qu'aucune autre dépense ne peut prendre |
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |

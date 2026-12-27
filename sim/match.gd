@@ -213,10 +213,12 @@ func farm_cart_at(place: Vector2) -> FarmCart:
 	return null
 
 
-## Charrette de cette exploitation du port, ou null.
+## Charrette du gisement que ce port exploite, ou null.
 func farm_cart_for(port: Port, goods: int) -> FarmCart:
 	for cart: FarmCart in farm_carts.values():
-		if cart.port_id == port.id and cart.goods == goods:
+		if (
+			cart.port_id == port.id and cart.goods == goods and cart.building == Building.NONE
+		):
 			return cart
 	return null
 

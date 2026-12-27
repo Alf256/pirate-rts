@@ -80,6 +80,11 @@ var capturer_id: int = 0
 var capture_time_left: float = 0.0
 
 # Reste chez l'hôte :
+## Secondes avant que ce port rappelle le navire de la Compagnie, le contrebandier et la
+## flotte des Indes.
+var company_wait: float = 0.0
+var smuggler_wait: float = 0.0
+var fleet_wait: float = 0.0
 ## Secondes avant qu'une autre charrette de chantier quitte le dépôt.
 var cart_wait: float = 0.0
 ## Dernière prise dont le propriétaire a été prévenu.
@@ -127,8 +132,20 @@ func store_arms(gun: int, count: int) -> void:
 func offered_goods() -> Array[int]:
 	return Goods.ALL.filter(
 		func(goods: int) -> bool:
-			return goods in harvestable or stock_of(goods) > 0 or goods in products()
+			return (
+				goods in harvestable or stock_of(goods) > 0
+				or goods in products() or goods in harvests()
+			)
 	)
+
+
+## Ce que ses bâtiments récoltent seuls, comme une scierie.
+func harvests() -> Array[int]:
+	var found: Array[int] = []
+	for building: int in Building.HARVESTS:
+		if has_building(building):
+			found.append(Building.HARVESTS[building])
+	return found
 
 
 ## Ressources que ses bâtiments fabriquent.

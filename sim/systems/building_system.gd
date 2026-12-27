@@ -24,6 +24,7 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.LIGHTHOUSE: &"build_lighthouse",
 	Building.SAWMILL: &"build_sawmill",
 	Building.SMUGGLERS_POST: &"build_smugglers_post",
+	Building.FISHING_HUT: &"build_fishing_hut",
 }
 
 

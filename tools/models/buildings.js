@@ -17,6 +17,7 @@ import {
 import { dormer } from './roofs.js';
 import { scan } from './scans.js';
 import { gable } from './shared.js';
+import { fishingYard } from './fishing_hut.js';
 import { sawmillParts, sawmillYard } from './sawmill.js';
 import { summitOf, tower } from './towers.js';
 import { slipway, SLIP } from './slipways.js';
@@ -48,6 +49,12 @@ const HALLS = {
     deck: [6, 5], x: -1.35, z: 0.35, plan: { w: 3.7, d: 1.7, storeys: 1, tall: 1.75, isOpen: true, chimney: false },
     french: { plan: { roof: 'steep' } },
     pirate: { plan: { roof: 'thatch' } },
+  },
+  // La porte vers les terres : le ponton est de l'autre côté.
+  fishing_hut: {
+    deck: [5.4, 4.8], x: -0.95, z: 0, turn: -TOWARDS_SEA, plan: { w: 2.3, d: 1.8, storeys: 1, isPlain: true, chimney: true },
+    french: { plan: { roof: 'steep' } },
+    pirate: { plan: { tall: 1.55, roof: 'thatch', chimney: false } },
   },
   trading_post: {
     deck: [5.6, 4.1], x: -1.5, z: 0.55, plan: { w: 2.8, d: 1.7, storeys: 2, isPlain: true, hasDoor: false, chimney: true },
@@ -263,8 +270,14 @@ function sawmill(b, style) {
   sawmillYard(b, style, (draw) => atHall(b, hall, () => draw(hall.plan)));
 }
 
+/** Cabane de pêcheur : le logis, ses filets et son ponton. */
+function fishingHut(b, style) {
+  hallBuilding(b, 'fishing_hut', style);
+  fishingYard(b, style);
+}
+
 const KINDS = {
-  sawmill, tower: watchtower,
+  sawmill, fishing_hut: fishingHut, tower: watchtower,
   distillery, cloth_workshop: clothWorkshop, powder_mill: powderMill, trading_post: tradingPost,
 };
 

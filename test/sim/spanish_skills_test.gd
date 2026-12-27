@@ -68,6 +68,15 @@ func test_a_full_port_sends_its_gold_with_an_escort() -> void:
 	assert_int(_score(LEARNED_ID) - before).is_equal(3 * 50)
 
 
+func test_each_colony_sends_its_own_fleet() -> void:
+	_learn(&"treasure_fleet")
+	var second: Port = _state.add_port(LEARNED_ID, _port(LEARNED_ID).position + Vector2(0, 300))
+	for port: Port in [_port(LEARNED_ID), second]:
+		port.stockpile = {Goods.GOLD: _limit()}
+	_simulation.advance(0.1)
+	assert_array(_fleet()).has_size(4)
+
+
 func test_the_fleet_can_be_robbed_and_its_owner_learns_it() -> void:
 	_learn(&"treasure_fleet")
 	_port(LEARNED_ID).stockpile = {Goods.GOLD: _limit()}

@@ -130,7 +130,7 @@ Propres aux Espagnols :
 | 3 | Reliquaire | 50 points par relique |
 | 3 | Grand fort | 2 canons de plus par Fort, sur deux batteries hautes que tous les joueurs voient |
 
-**Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
+**Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois par colonie, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
 
 **Reliques.** La première apparaît une minute après l'achat de la compétence, la suivante 5 minutes après la remise ou la perte de la précédente. Elle attend sur une île, à plus de 50 unités de tout port et de la relique d'avant, là où des soldats peuvent débarquer et marcher. Seul son joueur la voit, d'une croix d'or sur la minicarte. Une de ses unités la ramasse en passant et la porte à une de ses missions, contre 3 or. Les autres joueurs peuvent attaquer l'unité, sans savoir ce qu'elle porte : si elle tombe à terre, la relique reste là ; en mer, elle est perdue.
 
@@ -360,9 +360,9 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Bâtiments
 
-- Un port construit un exemplaire de chaque bâtiment, sauf la scierie, en 1 min 30 de travail : voir « Chantiers ».
+- Un port construit un exemplaire de chaque bâtiment, sauf la scierie, en 1 min 30 de travail (45 secondes pour une exploitation) : voir « Chantiers ».
 - Le joueur choisit la place : dans la zone du port, sur la terre ferme et à peu près plate, sans autre bâtiment, là où une charrette peut aller. Cette zone est un cercle de 85 unités de rayon, tourné vers les terres : elle va à 130 unités du port vers l'intérieur de l'île, à 70 environ le long de la côte. Pendant qu'il choisit, un cercle posé sur le relief montre cette limite.
-- Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau.
+- Pendant ce choix, la molette tourne le bâtiment de 15 degrés par cran, au lieu de zoomer. Au départ, sa façade fait face au joueur, là où vivent ses figurants. L'angle choisi vaut pour le chantier, le bâtiment et ses niveaux, et tous les joueurs voient le même. Un chantier naval ne tourne pas : sa cale reste face à l'eau. Une cabane de pêcheur non plus : elle regarde le large.
 
 | Bâtiment | Coût | Effet, dès la fin du chantier |
 | --- | --- | --- |
@@ -430,7 +430,8 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Comptoir commercial
 
-- Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que les ports du joueur peuvent déjà fournir, jamais de l'or.
+- Les Français et les Espagnols peuvent en bâtir un par port. Il propose une commande de la métropole à la fois : 2 à 4 cargaisons d'une ressource que ce port peut réunir à lui seul, jamais de l'or : ce qu'il produit ou peut exploiter, dans la limite de son stock, ou ce qu'il a déjà. Deux colonies avec comptoir ont chacune leur commande.
+- Une commande qui attend une réponse laisse un petit parchemin en haut à droite, sous les quêtes : il nomme la colonie et dit l'échange. Un clic y mène la caméra et ouvre le menu du port. Il part avec la réponse.
 - Accepter met ces cargaisons de côté aussitôt, prises dans le port du comptoir. Refuser amène une autre commande après 60 secondes, d'une autre ressource si possible.
 - Un navire marchand part alors du bord Europe, à la hauteur du port, avec de l'or : autant de cargaisons que la commande, et 1 de plus par niveau du comptoir.
 - À quai, il laisse l'or dans le stock du port, même au-delà de la limite, charge en 12 secondes et repart. Il disparaît au bord Europe. La commande rapporte ses points quand il quitte le quai chargé, même s'il est coulé ensuite ; coulé à quai, il n'en rapporte aucun. L'or, exporté ensuite, en rapporte aussi. La suivante arrive 60 secondes après.
@@ -443,7 +444,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Coulé ou abordé | L'or est perdu, la commande est remboursée | Seul le chargement est perdu |
 | Port pris ou comptoir détruit | Il fait demi-tour avec son or, la commande est remboursée | Rien ne change : il repart |
 
-- Un remboursement va aux ports qui ont payé ; si l'un d'eux a été pris entre-temps, à celui du comptoir.
+- Un remboursement va au port du comptoir, le seul à avoir payé.
 - Un comptoir pris par les pirates reste fermé.
 
 ### Navire de la Compagnie
@@ -451,13 +452,13 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Demande la compétence du même nom, mais pas de comptoir commercial. Quand le stock d'un port est plein d'une ressource que l'Europe achète, un navire marchand part du bord Europe pour ce port. Le joueur n'a rien à faire.
 - Il charge en 12 secondes jusqu'à 2 cargaisons de ce qui est plein, et repart. Il ne touche pas au reste : le joueur garde de quoi bâtir. Si plus rien n'est plein à son arrivée, il repart à vide.
 - Chaque cargaison rapporte autant qu'un export, et 10 points de plus, quand il quitte le quai chargé. Elle compte pour une quête d'export.
-- Il n'y en a qu'un à la fois par joueur. Le suivant part au plus tôt 120 secondes après la disparition du précédent, 40 dans une partie d'essai.
+- Il n'y en a qu'un à la fois par colonie. Le suivant part au plus tôt 120 secondes après la disparition du précédent, 40 dans une partie d'essai.
 - Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Coulé ou abordé, il perd seulement ce qu'il porte. Si son port est pris, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
 
 ### Comptoir pirate
 
 - Un par port, 3 bois et 2 pierres. Il faut la compétence du même nom : sans elle, le menu ne le montre pas. Pris par un joueur qui ne l'a pas, il ne sert à rien.
-- Un contrebandier vient d'Europe toutes les 5 minutes, si le port a de quoi lui vendre : épices, fourrures ou rhum. Un seul à la fois par joueur, qui n'a rien à faire.
+- Un contrebandier vient d'Europe toutes les 5 minutes, si le port a de quoi lui vendre : épices, fourrures ou rhum. Un seul à la fois par colonie. Le joueur n'a rien à faire.
 - Il achète 2 cargaisons du port et laisse 1, 2, 3, 4 ou 5 or pour chacune, selon le niveau du comptoir, même au-delà de la limite du stock. Chacune rapporte aussi 25 points quand il quitte le quai chargé. S'il en trouve moins, il paie seulement celles-là ; s'il n'en trouve aucune, il repart avec son or.
 - Les épices, fourrures et rhum pris à l'abordage vont au stock de ce port, s'il a de la place. Ils rapportent toujours leurs points d'abordage.
 - Pour le reste, c'est un navire marchand comme un autre : il s'attaque, s'aborde et ne reçoit aucun ordre. Il porte de l'or à l'aller et des marchandises au retour. Si le port est pris ou le comptoir détruit, il fait demi-tour. Les adversaires voient un navire marchand, sans apprendre d'où il vient.
@@ -508,7 +509,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Bâtiment unique | 3 bois, 2 pierres | 4 bois, 3 pierres | Voir « Architecture et bâtiments uniques » |
 | Comptoir pirate | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or par cargaison volée |
 | Comptoir commercial | 3 bois, 2 pierres | 4 bois, 3 pierres | 1, 2, 3, 4 et 5 or de plus que la commande |
-| Exploitation, scierie comprise | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Cette exploitation travaille 0, 15, 30, 45 et 60 % plus vite |
+| Exploitation, scierie et cabane de pêcheur comprises | 3 bois, 1 nourriture | 4 bois, 2 nourriture | Cette exploitation travaille 0, 15, 30, 45 et 60 % plus vite |
 
 | Prix | Niveau 4 | Niveau 5 |
 | --- | --- | --- |
@@ -595,6 +596,9 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une exploitation bâtie est visible de tous et le reste pour toujours. Elle sert au port qui l'a bâtie : chaque gisement n'est à portée que d'un seul port.
 - **Scierie** : l'exploitation du bois, dans le même groupe « Exploiter ». Le joueur la pose où il veut dans la zone de son port, comme un bâtiment, là où il reste au moins 4 arbres à moins de 20 unités. Pendant qu'il choisit, les arbres qu'elle pourra couper s'allument et leur nombre s'affiche. Elle coûte 2 bois et 45 secondes de travail. Deux par port au maximum.
 - Une scierie abat les arbres qui l'entourent, les plus proches d'abord, un à un pendant que sa charrette se remplit. 4 arbres font 1 bois, toutes les 2 minutes trajet compris. S'il reste moins de 4 arbres, elle attend qu'ils repoussent : son propriétaire l'apprend une fois, puis le lit dans le menu du port. Elle a une solidité, se répare et se prend comme un bâtiment.
+- **Cabane de pêcheur** : l'exploitation du rivage, dans le même groupe « Exploiter », pour tous les camps. Une par port, au bord de l'eau, jusqu'à 80 unités du port. Elle regarde le large et ne se tourne pas : l'avant de sa cour et son ponton sont au-dessus de l'eau. Elle coûte 2 bois et 45 secondes de travail.
+- Elle rapporte de la nourriture sans dépendre d'un gisement, au rythme d'un champ, et sa charrette la porte au stock de sa colonie. Le champ et la cabane travaillent chacun de leur côté. Elle s'arrête la nuit, a une solidité, s'améliore, se répare et se prend comme une scierie ; détruite, elle perd son niveau.
+- Aspect : les Français ont un étal à toile rayée et un réverbère sur le ponton, les Espagnols un ponton en T, une voile qui sèche et des jarres, les Pirates un ponton de planches de naufrage et un requin pendu. Les niveaux ajoutent des claies de séchage, un abri à bateau et un second ponton, un fumoir, puis une vigie. Un pêcheur se tient au bout du ponton le jour et rentre le soir : c'est un décor.
 - Les quatre bûcherons d'une scierie prennent chacun un arbre de la cargaison en cours : ils y marchent, le frappent à la hache jusqu'à ce qu'il tombe, puis rentrent. Ils passent la nuit à la scierie. C'est un décor : personne ne les commande et ils ne changent pas la cadence. Un adversaire ne les voit, et n'apprend quels arbres sont entamés, qu'à portée de vue.
 - **Maison** : chaque exploitation, scierie comprise, a la sienne, bâtie avec elle et sans rien payer de plus. C'est une petite cabane au niveau 1, puis une chaumière, une ferme, une grande ferme et un manoir agricole au niveau 5. Son niveau est celui de l'exploitation : il raccourcit la durée d'une cargaison de cette exploitation seulement. Seules la mission, pour l'or, et les compétences comptent pour toutes celles d'un port ou d'un joueur.
 - Un clic sur une exploitation, ou sur sa maison, ouvre son menu en cercle : sa cadence, l'amélioration et son prix. Tous voient le niveau à la maison ; seul le propriétaire voit une amélioration en cours. Une exploitation prise garde son niveau ; une scierie détruite le perd.

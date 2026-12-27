@@ -7,6 +7,8 @@ enum Step { LOAD, OUT, BACK }
 
 ## Ressource de l'exploitation.
 var goods: int = Goods.NONE
+## Bâtiment qu'elle sert, comme une scierie, ou `Building.NONE` pour un gisement.
+var building: int = Building.NONE
 var step: Step = Step.LOAD
 ## Faux s'il n'y a pas de chemin à pied : la cargaison arrive alors sans charrette.
 var has_road: bool = false
@@ -43,6 +45,7 @@ func flee(time: float) -> void:
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = _public_data(for_owner)
 	data["goods"] = goods
+	data["building"] = building
 	data["step"] = step
 	data["has_road"] = has_road
 	data["is_loading"] = is_loading
@@ -57,6 +60,7 @@ static func from_dict(data: Dictionary) -> FarmCart:
 	var cart := FarmCart.new()
 	cart._read(data)
 	cart.goods = data["goods"]
+	cart.building = data["building"]
 	cart.step = data["step"]
 	cart.has_road = data["has_road"]
 	cart.is_loading = data["is_loading"]

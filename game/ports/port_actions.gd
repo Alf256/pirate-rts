@@ -142,7 +142,9 @@ func _refresh() -> void:
 
 func _opening_actions(port: Port) -> Array[BarAction]:
 	# Sans bois, rien ne se bâtit : la scierie d'abord.
-	var actions: Array[BarAction] = [_building_action(Building.SAWMILL, port)]
+	var actions: Array[BarAction] = [
+		_building_action(Building.SAWMILL, port), _building_action(Building.FISHING_HUT, port),
+	]
 	var faction: int = _view.players[port.owner_id].faction
 	for goods: int in OPENINGS:
 		if Goods.can_harvest(faction, goods):
@@ -264,6 +266,15 @@ func _describe_effect(building: int) -> String:
 				+ "\nIl lui faut %d arbres par cargaison\nTravaux : %s"
 			) % [
 				Countdown.text(_balance.sawmill_time), _balance.trees_per_load,
+				Countdown.text(_balance.building_time_of(_view.player_id, building)),
+			]
+		Building.FISHING_HUT:
+			return (
+				"Cabane de pêcheur : à bâtir au bord de l'eau, à %d unités du port au plus"
+				+ "\nElle pêche seule et donne 1 nourriture toutes les %s\nTravaux : %s"
+			) % [
+				roundi(_balance.building_reach(building)),
+				Countdown.text(_balance.whole_loading_time(Goods.FOOD)),
 				Countdown.text(_balance.building_time_of(_view.player_id, building)),
 			]
 	return "Un canon de plus contre les navires et les soldats"
