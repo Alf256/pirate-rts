@@ -17,7 +17,7 @@ static func pace(balance: Balance, hands: float) -> float:
 
 
 ## Ceux qu'aucune exploitation n'occupe.
-func free(farm_carts: Dictionary[int, FarmCart], player_id: int) -> int:
+func idle(farm_carts: Dictionary[int, FarmCart], player_id: int) -> int:
 	var busy: int = 0
 	for cart: FarmCart in farm_carts.values():
 		if cart.owner_id == player_id:
@@ -27,7 +27,7 @@ func free(farm_carts: Dictionary[int, FarmCart], player_id: int) -> int:
 
 ## Pourquoi on ne peut pas en prendre autant, ou vide.
 func lack(farm_carts: Dictionary[int, FarmCart], player_id: int, wanted: int) -> String:
-	if free(farm_carts, player_id) >= wanted:
+	if idle(farm_carts, player_id) >= wanted:
 		return ""
 	return NO_FREE if wanted == 1 else (
 		"Il faut %d ouistitis libres : retirez-en d'une exploitation, ou dressez-en" % wanted

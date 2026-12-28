@@ -405,7 +405,7 @@ func nearest_own_port(place: Vector2) -> Port:
 
 ## Ceux de sa troupe qu'aucune exploitation n'occupe.
 func free_marmosets() -> int:
-	return players[player_id].troop.free(farm_carts, player_id)
+	return players[player_id].troop.idle(farm_carts, player_id)
 
 
 func own_ports() -> Array[Port]:

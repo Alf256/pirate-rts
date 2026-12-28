@@ -255,7 +255,7 @@ func _troop() -> Troop:
 
 
 func _free() -> int:
-	return _troop().free(_state.farm_carts, ISLANDER_ID)
+	return _troop().idle(_state.farm_carts, ISLANDER_ID)
 
 
 func _events(type: StringName) -> Array:

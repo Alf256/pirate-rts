@@ -84,7 +84,7 @@ func _share_marmosets(state: Match, player: Player) -> void:
 		func(site: Worksite) -> bool: return site.owner_id == player.id
 	)
 	var busy: int = sites.filter(func(site: Worksite) -> bool: return site.has_work()).size()
-	var free: int = player.troop.free(state.farm_carts, player.id)
+	var free: int = player.troop.idle(state.farm_carts, player.id)
 	for site: Worksite in sites:
 		site.pace = Troop.pace(state.balance, free / float(maxi(busy, 1)))
 
