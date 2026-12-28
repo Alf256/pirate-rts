@@ -666,6 +666,8 @@ var late_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 5, Goods.STONE: 4, Goods.RUM: 1},
 	{Goods.WOOD: 6, Goods.STONE: 5, Goods.RUM: 1, Goods.CLOTH: 1},
 ]  # Repère
+## Ce que les Indigènes y paient à la place du rhum et de la toile.
+var late_upgrade_happiness: Array[int] = [10, 20]  # Repère
 var warehouse_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.STONE: 1}, {Goods.WOOD: 4, Goods.STONE: 2},
 ]  # Repère
@@ -1709,6 +1711,15 @@ func extension_cost(level: int) -> Dictionary[int, int]:
 
 func extension_time(level: int) -> float:
 	return extension_base_time if level == 0 else upgrade_time[level - 1]
+
+
+## Ce que ce camp paie pour passer au niveau suivant.
+func upgrade_price(building: int, level: int, faction: int) -> Dictionary[int, int]:
+	var price: Dictionary[int, int] = Cost.for_faction(upgrade_cost(building, level), faction)
+	var late: int = level - (MAX_LEVEL - late_upgrade_happiness.size())
+	if faction == Faction.ISLANDER and late >= 0:
+		price[Goods.HAPPINESS] = late_upgrade_happiness[late]
+	return price
 
 
 ## Prix pour passer au niveau suivant. `Building.NONE` : le port lui-même.

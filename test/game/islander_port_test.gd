@@ -42,8 +42,40 @@ func test_a_village_grows_and_extends_without_a_pirate_tower() -> void:
 		Building.WAREHOUSE, PortExtension.place_of(_state.map, PORT, Building.WAREHOUSE)
 	)
 	_show()
-	assert_array(_village().find_children("Level?", "", true, false)).is_empty()
+	assert_array(_village().find_children(PortCannon.NODE_NAME, "", true, false)).is_empty()
 	assert_object(_village().building_model(Building.WAREHOUSE)).is_not_null()
+
+
+func test_every_level_adds_huts_to_the_village_and_its_granary() -> void:
+	var port: Port = _state.ports_of(1)[0]
+	port.add_building(Building.WAREHOUSE, Vector2(-30, 20))
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
+		port.level = level
+		port.building_levels[0] = level
+		_show()
+		for model: Node3D in [
+			_village().get_node("Body"), _village().building_model(Building.WAREHOUSE),
+		]:
+			var details: Array[Node] = model.find_children("Level?", "", false, false)
+			assert_array(details).has_size(level - 1)
+			for detail: Node in details:
+				assert_str(detail.scene_file_path).contains("/islander_")
+
+
+func test_works_of_a_village_look_like_its_huts() -> void:
+	var port: Port = _state.ports_of(1)[0]
+	port.add_building(Building.WAREHOUSE, Vector2(-30, 20))
+	for place: Vector2 in [port.position, Vector2(-30, 20)]:
+		TestMaps.start_works(_state, port, Worksite.Kind.UPGRADE, place)
+	TestMaps.start_works(
+		_state, port, Worksite.Kind.BUILDING, Vector2(-40, -30), Building.SAWMILL
+	)
+	_show()
+	assert_int(_state.worksites.size()).is_equal(3)
+	for site_id: int in _state.worksites:
+		var site: Node3D = _village().worksite_model(site_id)
+		assert_str(site.scene_file_path).contains("/islander_")
+		assert_array(site.find_children("stage_*", "", true, false)).is_not_empty()
 
 
 func test_a_village_builds_its_storehouse_without_a_quay() -> void:
@@ -65,6 +97,9 @@ func test_a_taken_village_keeps_its_granary_in_town() -> void:
 	assert_str(_village().building_model(Building.WAREHOUSE).scene_file_path).is_equal(
 		FactionModels.VILLAGE[Building.WAREHOUSE].resource_path
 	)
+	assert_array(_village().building_model(Building.WAREHOUSE).find_children(
+		"Level?", "", false, false
+	)).has_size(2)
 
 
 func test_the_menu_of_a_village_has_no_group_to_extend_it() -> void:

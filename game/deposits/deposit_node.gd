@@ -175,7 +175,9 @@ func show_state(state: int) -> void:
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
 	if state != WILD:
-		scene = _opened_model() if state == OPENED else WORKSITE_MODEL
+		scene = _opened_model() if state == OPENED else (
+			FactionModels.VILLAGE_SITE if _is_village else WORKSITE_MODEL
+		)
 	var is_camp: bool = state == OPENED and _is_camp()
 	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE and not is_camp
 	_body.position.y = 0.0 if is_rooted else -SINK * _body.scale.y
@@ -183,6 +185,9 @@ func show_state(state: int) -> void:
 	if is_camp:
 		model.rotation.y = CAMP_TURN
 	_body.add_child(model)
+	if state == WORKSITE and _is_village:
+		# Son avancée ne se voit pas : une charpente dit qu'on bâtit.
+		ConstructionStage.show_layers(model, 2)
 	if _harvest != null:
 		_plants = plants_of(model)
 

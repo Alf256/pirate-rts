@@ -698,6 +698,202 @@ def storehouse():
     return m
 
 
+# Niveaux du village et du grenier : chacun ne porte que ce qu'il ajoute au précédent.
+
+def drum(m, x, z, y, w, h, rise, rows, band):
+    """Étage posé sur un grand toit : un tambour de cannes, puis un second toit."""
+    with m.at(x, y, z):
+        m.lathe([(w, 0), (w, h + .1), (w * .8, h + .2)], WALL, 18)
+        m.lathe([(w * .97, h * .5), (w + .07, h * .5), (w + .07, h * .78), (w * .97, h * .78)], band, 18, m.ink * .7)
+        roof(m, w * 1.38, h, h + rise, rows, count=7)
+
+
+def plumes(m, x, y, z, s):
+    """Couronne de plumes au sommet d'un toit."""
+    m.rope(x, y - .1 * s, z, .3 * s, 3, .09 * s)
+    for k, c in ((-2, RED), (2, GOLD), (-1, JADE), (1, RED), (0, GOLD)):
+        # Croisées, pour se voir de partout.
+        for yaw in (0, 90):
+            with m.at(x, y, z, yaw):
+                with m.at(k * .1 * s, 0, .03 * k, roll=-k * 24):
+                    m.feather(2.1 * s, .75 * s, c)
+
+
+def lookout(m, x, z, y, band):
+    """Mirador : quatre perches, un plancher, un petit toit."""
+    with m.at(x, y, z):
+        for a in (-.75, .75):
+            for b in (-.75, .75):
+                m.log((a, -1.2, b), (a * .72, 3.9, b * .72), .12)
+        for yaw in (0, 90, 180, 270):
+            with m.at(yaw=yaw):
+                m.log((-.72, .5, .74), (.6, 2.7, .62), .07)
+        hut(m, 0, 0, .8, .85, 1.7, 2, band, 3.7, count=6, what=False)
+
+
+def pueblo_2():
+    """Une palissade sur chaque flanc."""
+    m = Model(.05, 41)
+    m.moved = np.array([0, 1.0, -2.6])
+    for side in (-1, 1):
+        plinth(m, 1.3, 3.0, side * 6.9, -.9, 2.2)
+        for i in range(9):
+            t = i / 8
+            x, z, h = side * (6.9 + math.sin(t * math.pi) * .75), 1.6 - t * 4.9, 1.7 + .28 * math.sin(i * 2.3)
+            m.tube([(x, -.5, z), (x, h, z), (x, h + .5, z)], [.24, .22, .02], WOOD if i % 2 else PLANK, 6, 1)
+        for y in (.55, 1.25):
+            m.tube([(side * (6.9 + math.sin(t * math.pi) * .75 + .24), y, 1.6 - t * 4.9) for t in np.linspace(0, 1, 7)], .07, '#e3c98d', 5, 1)
+    return m
+
+
+def pueblo_3():
+    """Deux huttes de plus, derrière la grande."""
+    m = Model(.05, 42)
+    m.moved = np.array([0, 1.0, -2.6])
+    for side, band in ((-1, GOLD), (1, RED)):
+        plinth(m, 2.3, 1.9, side * 3.5, -4.3, 2.2)
+        hut(m, side * 3.5, -4.3, 1.4, 1.35, 2.9, 3, band, door=180 - side * 20, what=False)
+    return m
+
+
+def pueblo_4():
+    """Un étage sur le grand toit, et des provisions."""
+    m = Model(.05, 43)
+    m.moved = np.array([0, 1.0, -2.6])
+    drum(m, 0, -1.4, 5.5, 1.35, 1.25, 2.6, 3, RED)
+    basket(m, -5.6, 2.35, .5, .62, (MANGO, GUAVA, MANGO))
+    basket(m, 3.0, 2.7, .5, .62, (GUAVA, PLUM, GUAVA))
+    return m
+
+
+def pueblo_5():
+    """La couronne de plumes et deux miradors."""
+    m = Model(.05, 44)
+    m.moved = np.array([0, 1.0, -2.6])
+    plumes(m, 0, 9.75, -1.4, 1.0)
+    for side, band in ((-1, GOLD), (1, RED)):
+        plinth(m, 1.35, 1.35, side * 6.5, -4.6, 2.2)
+        lookout(m, side * 6.5, -4.6, 0, band)
+    return m
+
+
+def small_store(m, x, z, band):
+    top = .85
+    with m.at(x, 0, z):
+        for a in (-.62, .62):
+            for b in (-.62, .62):
+                m.log((a, -.4, b), (a, top, b), .11, WOOD)
+        m.lathe([(.01, top - .1), (1.12, top - .1), (1.12, top + .06), (.01, top + .06)], PLANK, 8)
+        hut(m, 0, 0, .86, .8, 1.55, 3, band, top, count=6, what=False)
+
+
+def storehouse_2():
+    m = Model(.045, 45)
+    small_store(m, -3.2, -1.7, RED)
+    return m
+
+
+def storehouse_3():
+    m = Model(.045, 46)
+    small_store(m, 3.2, -1.7, GOLD)
+    return m
+
+
+def storehouse_4():
+    m = Model(.045, 47)
+    drum(m, 0, -.75, 3.75, .74, .8, 1.6, 2, RED)
+    basket(m, -3.1, 1.3, .42, .56, (MANGO, GUAVA, PLUM))
+    return m
+
+
+def storehouse_5():
+    m = Model(.045, 48)
+    plumes(m, 0, 6.1, -.75, .62)
+    standard(m, -2.45, 1.5, 2.6)
+    standard(m, 2.45, 1.4, 2.6)
+    return m
+
+
+# Chantiers : un membre par couche, nommé d'après les stades où il se voit (`ConstructionStage`).
+
+def logs(m, x, z, yaw=0.0, y=0.0):
+    with m.at(x, y, z, yaw):
+        for i, (a, b) in enumerate(((-.36, .16), (0, .16), (.36, .16), (-.18, .44), (.18, .44))):
+            m.log((-1.0 - .06 * (i % 2), b, a), (1.0, b, a), .16, WOOD if i % 2 else PLANK)
+
+
+def thatch(m, x, z, y=0.0):
+    """Trois bottes de chaume debout."""
+    with m.at(x, y, z):
+        for a, b, lean in ((-.36, 0, -5), (.36, .05, 6), (0, -.32, 0)):
+            with m.at(a, 0, b, roll=lean):
+                m.lathe([(.01, 0), (.3, 0), (.17, .62), (.36, 1.2), (.01, 1.12)], THATCH, 8)
+                m.rope(0, .62, 0, .19, 2, .05)
+
+
+def village_site():
+    """Une hutte en chantier : les piquets, la charpente, le toit, puis les murs."""
+    m = Model(.045, 49)
+    w, h = 1.75, 1.5
+    ring = [(math.sin(t) * w, math.cos(t) * w) for t in np.linspace(0, math.tau, 9)[:-1] + math.tau / 16]
+    with m.joint('stage_1_4'):
+        plinth(m, 3.7, 3.3)
+        logs(m, 2.3, 2.2, 18)
+    with m.joint('stage_1_3'):
+        thatch(m, -2.4, 2.0)
+    with m.joint('stage_1_1'):
+        for i, (x, z) in enumerate(ring):
+            m.log((x, -.2, z), (x, .55 + .2 * (i % 3), z), .11)
+    with m.joint('stage_2_4'):
+        for i, (x, z) in enumerate(ring):
+            m.log((x, -.2, z), (x, h, z), .11)
+            a, b = ring[(i + 1) % 8]
+            m.log((x, h, z), (a, h, b), .08)
+    with m.joint('stage_2_2'):
+        for x, z in ring:
+            m.log((x * 1.3, h - .15, z * 1.3), (x * .1, h + 2.6, z * .1), .085)
+        for k in (.72, .4):
+            m.tube([(x * 1.32 * k, h + 2.75 * (1 - k) - .1, z * 1.32 * k) for x, z in ring + ring[:1]], .05, '#e3c98d', 5, 1)
+        m.rope(0, h + 2.5, 0, .2, 3, .06)
+    with m.joint('stage_3_4'):
+        roof(m, w * 1.3, h * 1.02, h + 2.6, 4)
+    with m.joint('stage_4_4'):
+        m.lathe([(w * .94, -.2), (w * .94, h)], WALL, 20)
+        m.lathe([(w * .93, h * .42), (w, h * .42), (w, h * .68), (w * .93, h * .68)], JADE, 20, m.ink * .7)
+    return m
+
+
+def works(spots, scaffold, high, y=0.0):
+    """Travaux autour d'un ouvrage que l'on agrandit : matériaux, puis échafaudage à l'arrière-plan du toit."""
+    m = Model(.045, 50)
+    with m.joint('stage_1_4'):
+        logs(m, *spots[0], 25, y)
+    with m.joint('stage_1_3'):
+        thatch(m, *spots[1], y)
+    with m.joint('stage_2_4'):
+        for side in (-1, 1):
+            x, z = side * scaffold[0], scaffold[1]
+            for a in (-.45, .45):
+                for b in (-.4, .4):
+                    m.log((x + a, y - .4, z + b), (x + a, y + high, z + b), .08)
+            for level in (.52, .94):
+                with m.at(x, y + high * level, z):
+                    m.slab([(-.62, -.05), (.62, -.05), (.62, .05), (-.62, .05)], 1.15, PLANK)
+            for a, b in ((-.45, .4), (.45, -.4)):
+                m.rope(x + a, y + high * .52, z + b, .1, 2, .04)
+            for i in range(int(high / .4)):
+                m.log((x - .3, y + .3 + i * .4, z + .5), (x + .3, y + .3 + i * .4, z + .5), .04, '#b9814e')
+    return m
+
+
+def pueblo_works():
+    return works(((-3.0, .55), (5.2, .4)), (3.1, -2.1), 3.6, 1.0)
+
+
+def storehouse_works():
+    return works(((2.6, 3.0), (-3.0, 3.0)), (2.2, -.2), 2.9)
+
+
 def fishing_village():
     m = Model(.048, 31)
     top = .55
@@ -1362,7 +1558,9 @@ def quarry():
 MODELS = {
     'islander_pueblo': (el_pueblo, 1.0), 'islander_feast': (feast, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
     'islander_outrigger': (outrigger_canoe, 1.0), 'islander_canoe_slip': (canoe_slip, 1.0), 'islander_great_pirogue': (great_pirogue, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
-    'islander_trail': (trail_pieces, 1.0),
+    'islander_trail': (trail_pieces, 1.0), 'islander_site': (village_site, 1.0), 'islander_works_pueblo': (pueblo_works, 1.0), 'islander_works_storehouse': (storehouse_works, 1.0),
+    'islander_pueblo_2': (pueblo_2, 1.0), 'islander_pueblo_3': (pueblo_3, 1.0), 'islander_pueblo_4': (pueblo_4, 1.0), 'islander_pueblo_5': (pueblo_5, 1.0),
+    'islander_storehouse_2': (storehouse_2, 1.0), 'islander_storehouse_3': (storehouse_3, 1.0), 'islander_storehouse_4': (storehouse_4, 1.0), 'islander_storehouse_5': (storehouse_5, 1.0),
 }
 
 def make(name):
