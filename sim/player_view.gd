@@ -27,6 +27,8 @@ var wind := Wind.new()
 var wake_trails: Array[WakeTrail] = []
 ## Barils de poudre qu'il voit.
 var barrels: Dictionary[int, PowderBarrel] = {}
+## Les ouistitis partis voler, au joueur ou là où il voit.
+var marmosets: Dictionary[int, Marmoset] = {}
 ## L'épave du joueur, où qu'elle soit, et celles qu'il voit, par propriétaire.
 var wrecks: Dictionary[int, Wreck] = {}
 ## Celle que ce joueur doit rapporter à une mission, ou null.
@@ -116,6 +118,11 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	for barrel: PowderBarrel in state.barrels.values():
 		if FogOfWar.sees(state, p_player_id, barrel.position):
 			view.barrels[barrel.id] = PowderBarrel.from_dict(barrel.to_dict())
+	for marmoset: Marmoset in state.marmosets.values():
+		if marmoset.owner_id == p_player_id or FogOfWar.sees(state, p_player_id, marmoset.position):
+			view.marmosets[marmoset.id] = Marmoset.from_dict(
+				marmoset.to_dict(marmoset.owner_id == p_player_id)
+			)
 	view.game_left = HuntingSystem.seen_by(state, p_player_id)
 	for whale: Whale in state.whales.values():
 		if FogOfWar.sees_whale(state, p_player_id, whale):
@@ -172,6 +179,9 @@ func to_dict() -> Dictionary:
 	var barrels_data: Array[Dictionary] = []
 	for barrel: PowderBarrel in barrels.values():
 		barrels_data.append(barrel.to_dict())
+	var marmosets_data: Array[Dictionary] = []
+	for marmoset: Marmoset in marmosets.values():
+		marmosets_data.append(marmoset.to_dict(marmoset.owner_id == player_id))
 	var wrecks_data: Array[Dictionary] = []
 	for wreck: Wreck in wrecks.values():
 		wrecks_data.append(wreck.to_dict(wreck.owner_id == player_id))
@@ -207,6 +217,7 @@ func to_dict() -> Dictionary:
 		"wake_trails": WakeTrail.pack(wake_trails),
 		"game_left": game_left,
 		"barrels": barrels_data,
+		"marmosets": marmosets_data,
 		"wrecks": wrecks_data,
 		"relic": {} if relic == null else relic.to_dict(),
 		"whales": whales_data,
@@ -261,6 +272,9 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	for barrel_data: Dictionary in data["barrels"]:
 		var barrel: PowderBarrel = PowderBarrel.from_dict(barrel_data)
 		view.barrels[barrel.id] = barrel
+	for marmoset_data: Dictionary in data["marmosets"]:
+		var marmoset: Marmoset = Marmoset.from_dict(marmoset_data)
+		view.marmosets[marmoset.id] = marmoset
 	for derelict_data: Dictionary in data["derelicts"]:
 		var derelict: Derelict = Derelict.from_dict(derelict_data)
 		view.derelicts[derelict.id] = derelict

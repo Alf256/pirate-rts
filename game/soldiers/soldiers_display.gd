@@ -23,6 +23,7 @@ const STANCES: Dictionary[int, SoldiersNode.Weapon] = {
 	SoldiersWeapon.PIKE: SoldiersNode.Weapon.PIKE,
 	SoldiersWeapon.POWDER_BARREL: SoldiersNode.Weapon.BLADE,
 	SoldiersWeapon.WAR_CLUB: SoldiersNode.Weapon.BLADE,
+	SoldiersWeapon.MARMOSETS: SoldiersNode.Weapon.BLADE,
 }
 ## Vol d'une grenade.
 const THROW_TIME: float = 0.5
@@ -72,6 +73,7 @@ func show_view(view: PlayerView) -> void:
 		_nodes[soldiers.id].show_place(place)
 		_nodes[soldiers.id].show_count(soldiers.count)
 		_nodes[soldiers.id].show_weapon(STANCES[soldiers.weapon])
+		_nodes[soldiers.id].show_marmosets(soldiers.marmosets)
 		if soldiers.count < _counts.get(soldiers.id, 0):
 			_hit_times[soldiers.id] = view.time
 		_counts[soldiers.id] = soldiers.count

@@ -84,6 +84,7 @@ const SPECIALISTS: Dictionary[int, Texture2D] = {
 	SoldiersWeapon.CANNON: preload("res://assets/hud/portraits/gunners.jpg"),
 	SoldiersWeapon.PIKE: preload("res://assets/hud/portraits/pikemen.jpg"),
 	SoldiersWeapon.POWDER_BARREL: preload("res://assets/hud/portraits/bombers.jpg"),
+	SoldiersWeapon.MARMOSETS: preload("res://assets/hud/portraits/marmoset_trainer.jpg"),
 }
 ## Bâtiments indigènes, comme dans `FactionModels.VILLAGE`.
 const VILLAGE: Dictionary[int, Texture2D] = {

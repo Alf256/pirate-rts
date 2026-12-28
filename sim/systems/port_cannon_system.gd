@@ -1,6 +1,6 @@
 class_name PortCannonSystem
 extends GameSystem
-## Un port tire sur ses ennemis, navires ou soldats à terre, avec les canons qu'on voit : ceux de
+## Un port tire sur ses ennemis, navires, soldats à terre ou ouistitis, avec les canons qu'on voit : ceux de
 ## sa petite tour, de son Fort et de sa Tour. Chacun ne tire que dans l'arc devant lui.
 ## Sans canon, il ne tire pas.
 ## SinkingSystem retire ensuite les navires détruits.
@@ -20,8 +20,14 @@ func tick(state: Match, delta: float) -> void:
 			_fire(state, port, gun)
 
 
-## Un canon tire sur l'ennemi le plus proche parmi ceux de son arc, et sur aucun autre.
+## Un canon tire sur l'ennemi le plus proche parmi ceux de son arc, et sur aucun autre. Un voleur
+## passe avant tous les autres.
 func _fire(state: Match, port: Port, gun: PortGun) -> void:
+	var thief: Marmoset = _nearest_marmoset(state, port, gun)
+	if thief != null:
+		_announce(state, port, gun, thief.id, thief.owner_id, thief.position)
+		LandCombatSystem.scare_by_cannon(state, thief)
+		return
 	var target: Ship = _nearest_enemy(state, port, gun)
 	var soldiers: Soldiers = _nearest_soldiers(state, port, gun)
 	if soldiers != null and (target == null or (
@@ -63,6 +69,20 @@ func _nearest_soldiers(state: Match, port: Port, gun: PortGun) -> Soldiers:
 			LineOfFire.is_over_ground(state, gun.place, unit.position)
 		):
 			nearest = unit
+			nearest_distance = distance
+	return nearest
+
+
+func _nearest_marmoset(state: Match, port: Port, gun: PortGun) -> Marmoset:
+	var nearest: Marmoset = null
+	var nearest_distance: float = state.balance.port_cannon_range
+	for marmoset: Marmoset in state.marmosets.values():
+		var distance: float = marmoset.position.distance_to(gun.place)
+		if marmoset.owner_id != port.owner_id and not marmoset.is_scared and (
+			distance <= nearest_distance and gun.covers(state.balance, marmoset.position)
+			and LineOfFire.is_over_ground(state, gun.place, marmoset.position)
+		):
+			nearest = marmoset
 			nearest_distance = distance
 	return nearest
 

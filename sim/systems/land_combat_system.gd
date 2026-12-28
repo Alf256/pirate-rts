@@ -14,7 +14,8 @@ const LOST: StringName = &"land_unit_lost"
 ## Envoyé au seul joueur attaqué.
 const ALERT: StringName = &"under_attack"
 
-enum Kind { SOLDIERS, SHIP, BUILDING, PORT, CART }
+## `THEFT` ne sert qu'à prévenir un port volé : voir `MarmosetSystem`.
+enum Kind { SOLDIERS, SHIP, BUILDING, PORT, CART, MARMOSET, THEFT }
 
 ## Autour du point visé, là où l'on cherche l'ennemi désigné : il a pu bouger.
 const PICK_REACH: float = 8.0
@@ -63,6 +64,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ces soldats sont en mer : débarquez-les d'abord"
 	if order.type == REFILL:
 		return _refill_rejection(state, soldiers)
+	if not SoldiersWeapon.can_fight(soldiers.weapon):
+		return "Un dresseur ne se bat pas : envoyez ses ouistitis voler un port"
 	var foe: Foe = _foe_near(state, player_id, order.target)
 	if foe == null:
 		return "Aucun ennemi ici"
@@ -108,7 +111,9 @@ func tick(state: Match, delta: float) -> void:
 			continue
 		_refill(state, soldiers, delta)
 		var foe: Foe = _follow_target(state, soldiers)
-		if soldiers.has_destination or soldiers.reload > MARGIN:
+		if soldiers.has_destination or soldiers.reload > MARGIN or (
+			not SoldiersWeapon.can_fight(soldiers.weapon)
+		):
 			continue
 		if foe == null:
 			foe = _nearest_foe(state, soldiers)
@@ -122,8 +127,8 @@ func tick(state: Match, delta: float) -> void:
 	_remove_lost(state, counts)
 
 
-## Ennemis que ce joueur voit et peut viser : soldats à terre, charrettes sur les routes et
-## navires.
+## Ennemis que ce joueur voit et peut viser : soldats à terre, ouistitis, charrettes sur les
+## routes et navires.
 static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 	var found: Array[Foe] = []
 	for unit: Soldiers in state.soldiers.values():
@@ -132,6 +137,11 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 	for cart: Cart in state.carts():
 		if cart.owner_id != player_id and cart.is_outside() and not cart.is_fleeing():
 			found.append(Foe.create(Kind.CART, cart.id, cart.owner_id, cart.position))
+	for marmoset: Marmoset in state.marmosets.values():
+		if marmoset.owner_id != player_id and not marmoset.is_scared:
+			found.append(
+				Foe.create(Kind.MARMOSET, marmoset.id, marmoset.owner_id, marmoset.position)
+			)
 	for ship: Ship in state.ships.values():
 		if (
 			ship.owner_id != player_id and not ship.is_out_of_combat() and ship.hull > 0.0
@@ -273,6 +283,8 @@ func _fire(
 			counts.get_or_add(unit.id, unit.count)
 			hits *= _advantage(state.balance, soldiers, unit)
 			soldiers.gain_experience(state.balance, _wound(state, unit, hits))
+		Kind.MARMOSET:
+			MarmosetSystem.scare(state, state.marmosets[foe.id])
 		Kind.CART:
 			state.cart(foe.id).flee(state.balance.cart_shelter_time)
 		Kind.SHIP:
@@ -308,6 +320,14 @@ static func _advantage(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> f
 	if soldiers.position.distance_to(foe.position) <= balance.cannon_close_range:
 		factor *= balance.weapon_factor(soldiers, &"close")
 	return factor
+
+
+## Un boulet qui tombe près d'un ouistiti le fait fuir.
+static func scare_by_cannon(state: Match, marmoset: Marmoset) -> void:
+	_alert(
+		state, Foe.create(Kind.MARMOSET, marmoset.id, marmoset.owner_id, marmoset.position)
+	)
+	MarmosetSystem.scare(state, marmoset)
 
 
 ## Un boulet touche des soldats à terre.

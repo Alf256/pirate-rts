@@ -14,7 +14,7 @@ static func of(view: PlayerView, port: Port, building: int) -> Array[BarAction]:
 	var actions: Array[BarAction] = []
 	if Barracks.is_village_of(view.balance(), view.player_id):
 		# Un Fort pris à un autre camp ne change rien : le village recrute.
-		actions.append(_recruit_action(view, port))
+		actions = [_recruit_action(view, port), _special_action(view, port)]
 	elif not recruits_in(view, building):
 		actions.append(_elsewhere_action(view, port))
 	else:
@@ -122,12 +122,21 @@ static func _describe_warrior(balance: Balance) -> String:
 	]
 
 
+static func _describe_trainer(balance: Balance) -> String:
+	return "%s.\nClic droit sur un port ennemi, à %d unités au plus. Chaque cargaison ramenée : +%d points et %s" % [
+		WeaponChoice.USES[SoldiersWeapon.MARMOSETS], roundi(balance.theft_range),
+		balance.theft_points, GoodsNames.counted(Goods.HAPPINESS, balance.theft_happiness),
+	]
+
+
 static func _special_action(view: PlayerView, port: Port) -> BarAction:
 	var balance: Balance = view.balance()
 	var weapon: int = SoldiersWeapon.special_of(view.players[view.player_id].faction)
 	var action := BarAction.create(
-		SoldiersSystem.RECRUIT_SPECIAL, Soldiers.SPECIAL_NAMES[weapon], Portraits.SPECIALISTS[weapon],
-		"%d hommes. %s.\n%s" % [
+		SoldiersSystem.RECRUIT_SPECIAL,
+		"Dresseur" if weapon == SoldiersWeapon.MARMOSETS else Soldiers.SPECIAL_NAMES[weapon],
+		Portraits.SPECIALISTS[weapon],
+		_describe_trainer(balance) if weapon == SoldiersWeapon.MARMOSETS else "%d hommes. %s.\n%s" % [
 			balance.special_unit_sizes[weapon], WeaponChoice.USES[weapon],
 			WeaponChoice.describe(balance, weapon),
 		],

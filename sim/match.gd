@@ -28,6 +28,8 @@ var storms: Dictionary[int, Storm] = {}
 var wind := Wind.new()
 ## Barils de poudre dont la mèche brûle.
 var barrels: Dictionary[int, PowderBarrel] = {}
+## Ouistitis partis voler, loin de leur dresseur.
+var marmosets: Dictionary[int, Marmoset] = {}
 ## Épaves des navires amiraux, par identifiant de leur propriétaire.
 var wrecks: Dictionary[int, Wreck] = {}
 ## Reliques à rapporter, par identifiant de leur propriétaire.
@@ -239,6 +241,8 @@ func add_soldiers(owner_id: int, position: Vector2, weapon: int = -1) -> Soldier
 	unit.position = position
 	unit.weapon = weapon if weapon >= 0 else SoldiersWeapon.of_faction(players[owner_id].faction)[0]
 	unit.count = balance.unit_size_of(unit)
+	if unit.weapon == SoldiersWeapon.MARMOSETS:
+		unit.marmosets = balance.marmosets_per_trainer
 	soldiers[unit.id] = unit
 	return unit
 

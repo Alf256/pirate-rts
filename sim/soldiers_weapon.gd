@@ -4,7 +4,10 @@ extends RefCounted
 ## du recrutement, puis l'autre. Une unité spéciale a la sienne, qu'elle garde toujours : c'est
 ## elle qui la définit. Leur prix et leur effet sont dans `Balance`.
 
-enum { MUSKET, GRENADES, ARQUEBUS, SWORD, LONG_RIFLE, SABRE, CANNON, PIKE, POWDER_BARREL, WAR_CLUB }
+enum {
+	MUSKET, GRENADES, ARQUEBUS, SWORD, LONG_RIFLE, SABRE, CANNON, PIKE, POWDER_BARREL, WAR_CLUB,
+	MARMOSETS,
+}
 
 const NAMES: Dictionary[int, String] = {
 	MUSKET: "Mousquet",
@@ -17,6 +20,7 @@ const NAMES: Dictionary[int, String] = {
 	PIKE: "Pique",
 	POWDER_BARREL: "Barils de poudre",
 	WAR_CLUB: "Massue",
+	MARMOSETS: "Ouistitis",
 }
 
 
@@ -31,8 +35,8 @@ static func of_faction(faction: int) -> Array[int]:
 	return [MUSKET, GRENADES]
 
 
-## Arme de l'unité spéciale de ce camp : canonniers, piquiers ou artificiers. Les
-## Indigènes n'ont que leurs guerriers.
+## Arme de l'unité spéciale de ce camp : canonniers, piquiers, artificiers, ou
+## un dresseur, qui n'a que ses ouistitis.
 static func special_of(faction: int) -> int:
 	match faction:
 		Faction.SPANISH:
@@ -40,12 +44,17 @@ static func special_of(faction: int) -> int:
 		Faction.PIRATE:
 			return POWDER_BARREL
 		Faction.ISLANDER:
-			return WAR_CLUB
+			return MARMOSETS
 	return CANNON
 
 
 static func is_special(weapon: int) -> bool:
-	return weapon in [CANNON, PIKE, POWDER_BARREL, WAR_CLUB]
+	return weapon in [CANNON, PIKE, POWDER_BARREL, WAR_CLUB, MARMOSETS]
+
+
+## Faux pour un dresseur : il n'attaque personne, et ni ne prend ni ne garde un port.
+static func can_fight(weapon: int) -> bool:
+	return weapon != MARMOSETS
 
 
 ## Épée ou sabre : ce que craint moins un piquier.

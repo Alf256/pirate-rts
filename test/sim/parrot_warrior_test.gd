@@ -40,9 +40,6 @@ func test_any_village_recruits_him_for_happiness_and_food() -> void:
 	assert_int(warrior.weapon).is_equal(CLUB)
 	assert_bool(_state.land.is_walkable(warrior.position)).is_true()
 	assert_str(Soldiers.describe(1, Faction.ISLANDER, CLUB)).is_equal("1 guerrier perroquet")
-	assert_str(_simulation.submit(
-		ISLANDER_ID, SoldiersSystem.recruit_special_order(village.id)
-	)).contains("guerriers")
 
 
 func test_he_counts_in_the_limit_of_three_units() -> void:

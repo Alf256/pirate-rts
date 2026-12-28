@@ -170,8 +170,6 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port n'est pas à vous"
 	if not Barracks.is_in(state.balance, port):
 		return Barracks.advice(state.balance, player_id)
-	if order.type == RECRUIT_SPECIAL and Barracks.is_village_of(state.balance, player_id):
-		return "Un village ne recrute que des guerriers"
 	if order.type == RECRUIT_SPECIAL and not Barracks.trains_special(state.balance, port):
 		return "Améliorez d'abord ce bâtiment au niveau %d" % (
 			state.balance.special_unit_level_of(player_id)

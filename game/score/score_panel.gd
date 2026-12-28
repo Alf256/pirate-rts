@@ -192,6 +192,18 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("La relique a coulé avec vos soldats")
 		RelicSystem.DELIVERED:
 			show_notice("Relique remise à la mission : +%d or" % event.data["gold"])
+		MarmosetSystem.FETCHED:
+			show_notice("Votre ouistiti rapporte %s : ramenez le dresseur au village" % (
+				GoodsNames.counted(event.data["goods"] as int, 1)
+			))
+		MarmosetSystem.EMPTY_HANDED:
+			show_notice("Rien à voler dans ce port : votre ouistiti revient les mains vides")
+		MarmosetSystem.LOST:
+			show_notice("Un ouistiti n'a pas retrouvé son dresseur : il est perdu")
+		MarmosetSystem.DELIVERED:
+			show_notice("Butin rapporté à %s : +%d points" % [
+				event.data["port_name"], event.data["points"]
+			])
 		DesertersSystem.JOINED:
 			show_notice("Des déserteurs vous rejoignent : %s" % Soldiers.describe(
 				event.data["count"] as int, event.data["faction"] as int,

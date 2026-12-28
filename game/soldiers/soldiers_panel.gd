@@ -83,10 +83,16 @@ func _refresh() -> void:
 	var lack: String = _capture_lack(units)
 	if not lack.is_empty():
 		doing = lack
+	if units.size() == 1 and units[0].weapon == SoldiersWeapon.MARMOSETS:
+		doing = _describe_trainer(units[0], doing)
 	# Un guerrier est seul : le compter ne dirait rien.
 	_state.text = doing if full == 1 else "%d/%d soldats  ·  %s" % [count, full, doing]
 	_weapons.show_units(units, _view)
-	_refill.show_action(refill_action(units, _view))
+	var trainers: Array[Soldiers] = _trainers(units)
+	_refill.show_action(
+		marmoset_action(trainers, _view) if trainers.size() == units.size()
+		else refill_action(units, _view)
+	)
 
 
 ## Des guerriers trop peu nombreux autour d'un port ennemi, ou vide.
@@ -97,6 +103,7 @@ func _capture_lack(units: Array[Soldiers]) -> String:
 		var around: Array[Soldiers] = _view.soldiers.values().filter(func(unit: Soldiers) -> bool:
 			return (
 				unit.owner_id == _view.player_id and not unit.is_aboard()
+				and SoldiersWeapon.can_fight(unit.weapon)
 				and unit.position.distance_to(port.position) <= _view.balance().port_capture_range
 			)
 		)
@@ -107,6 +114,56 @@ func _capture_lack(units: Array[Soldiers]) -> String:
 				around.size(), _view.balance().warriors_to_capture
 			]
 	return ""
+
+
+static func _trainers(units: Array[Soldiers]) -> Array[Soldiers]:
+	return units.filter(
+		func(unit: Soldiers) -> bool: return unit.weapon == SoldiersWeapon.MARMOSETS
+	)
+
+
+## « 1 ouistiti, 1 parti voler  ·  butin : 1 bois  ·  à l'arrêt »
+func _describe_trainer(trainer: Soldiers, doing: String) -> String:
+	var parts: PackedStringArray = [
+		"%d ouistiti%s" % [trainer.marmosets, "s" if trainer.marmosets > 1 else ""]
+	]
+	var out: int = MarmosetSystem.away(_view.marmosets, trainer.id).size()
+	if out > 0:
+		parts[0] += ", %d parti%s voler" % [out, "s" if out > 1 else ""]
+	if not trainer.loot.is_empty():
+		var loot: Dictionary[int, int] = {}
+		for goods: int in trainer.loot:
+			loot[goods] = loot.get(goods, 0) + 1
+		parts.append("butin : %s" % Cost.text(loot))
+	parts.append(doing)
+	return "  ·  ".join(parts)
+
+
+## Remplacer un ouistiti perdu, pour le premier de ces dresseurs à qui il en manque.
+static func marmoset_action(trainers: Array[Soldiers], view: PlayerView) -> BarAction:
+	var balance: Balance = view.balance()
+	var lacking: Array[Soldiers] = _lacking(trainers, view)
+	var action := BarAction.create(
+		MarmosetSystem.REPLACE, "Ouistiti",
+		Portraits.SPECIALISTS[SoldiersWeapon.MARMOSETS],
+		"Remplace un ouistiti perdu, près d'un de vos villages.",
+		MarmosetSystem.replace_order(0 if lacking.is_empty() else lacking[0].id)
+	)
+	if lacking.is_empty():
+		action.note = "au complet"
+		action.refusal = "Aucun ouistiti ne manque"
+		return action
+	var village: Port = Barracks.port_near(balance, lacking[0], view.own_ports())
+	action.ask_price(balance.marmoset_cost, view, village)
+	if village == null:
+		action.refusal = "Ramenez d'abord ce dresseur près d'un de vos villages"
+	return action
+
+
+static func _lacking(trainers: Array[Soldiers], view: PlayerView) -> Array[Soldiers]:
+	return trainers.filter(func(unit: Soldiers) -> bool:
+		return MarmosetSystem.missing(view.balance(), unit, view.marmosets) > 0
+	)
 
 
 func _describe_level(unit: Soldiers) -> String:
@@ -184,5 +241,8 @@ static func _incomplete(units: Array[Soldiers], balance: Balance) -> Array[Soldi
 
 
 func _ask_refill() -> void:
+	var lacking: Array[Soldiers] = _lacking(_trainers(_chosen()), _view)
+	if not lacking.is_empty():
+		order_given.emit(MarmosetSystem.replace_order(lacking[0].id))
 	for unit: Soldiers in to_refill(_chosen(), _view):
 		order_given.emit(LandCombatSystem.refill_order(unit.id))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://game/lights/light_display.gd" id="light_display"]
 [ext_resource type="PackedScene" path="res://game/quests/sea_route.tscn" id="sea_route"]
@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://game/woodcutters/woodcutter_display.gd" id="woodcutter_display"]
 [ext_resource type="Script" path="res://game/soldiers/soldiers_display.gd" id="soldiers_display"]
 [ext_resource type="Script" path="res://game/soldiers/barrel_display.gd" id="barrels"]
+[ext_resource type="Script" path="res://game/soldiers/marmoset_display.gd" id="marmosets"]
 [ext_resource type="Script" path="res://game/soldiers/soldiers_selection.gd" id="soldiers_selection"]
 [ext_resource type="Script" path="res://game/ports/building_placement.gd" id="building_placement"]
 [ext_resource type="Script" path="res://game/deposits/opening_placement.gd" id="opening_placement"]
@@ -119,6 +120,9 @@ script = ExtResource("worksite_display")
 
 [node name="BarrelDisplay" type="Node3D" parent="."]
 script = ExtResource("barrels")
+
+[node name="MarmosetDisplay" type="Node3D" parent="."]
+script = ExtResource("marmosets")
 
 [node name="SoldiersDisplay" type="Node3D" parent="."]
 script = ExtResource("soldiers_display")
