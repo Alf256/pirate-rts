@@ -987,11 +987,12 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 ### Jour et nuit
 
 - Le jour et la nuit alternent, au même moment pour tous : 300 secondes de jour, 60 de crépuscule, 240 de nuit et 60 d'aurore. La partie commence en plein jour. Ces durées sont divisées par 3 dans une partie d'essai.
+- La lune change de phase chaque nuit, la même pour tous : croissant, demi-lune, pleine lune, demi-lune, puis on recommence. Plus elle est pleine, plus la nuit est claire et plus son reflet brille sur l'eau et sur la colonie. Elle ne change que la lumière : la portée de vue est la même toutes les nuits.
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe d'ouvriers ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
 - En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare garde sa portée tant qu'il est allumé et a de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
 - Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu.
 - Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté.
-- Une annonce prévient à la tombée de la nuit et à l'aurore. Un petit cadran peint à l'huile, accroché à la montre de la minimap, montre le soleil le jour et la lune la nuit : l'un se couche derrière la mer quand l'autre se lève. La souris dessus dit le temps avant la nuit ou le plein jour.
+- Une annonce prévient à la tombée de la nuit et à l'aurore. Un petit cadran peint à l'huile, accroché à la montre de la minimap, montre le soleil le jour et, la nuit, la lune dans sa phase : l'un se couche derrière la mer quand l'autre se lève. La souris dessus dit le temps avant la nuit ou le plein jour.
 - La vitesse et la force des tirs ne changent pas.
 
 ### Déconnexion

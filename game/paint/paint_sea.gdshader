@@ -6,6 +6,8 @@ stencil_mode read, compare_equal, 2;
 // signale par son pochoir (2).
 
 global uniform float night;
+// Éclat du reflet, selon la phase de la lune.
+global uniform float moon_light;
 uniform float relief = 0.26;
 
 void vertex() {
@@ -31,8 +33,12 @@ void fragment() {
 	world.xz += vec2(0.5, -0.3) * TIME * 0.4;
 	vec3 stroke = stroke_at(world, pixel, -1.0) * far;
 	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * relief + stroke.g * 0.03;
-	// Clair de lune sur les crêtes, dans une bande de l'image, et touches qui luisent.
-	float moon = exp(-pow((SCREEN_UV.x - 0.7) / 0.2, 2.0)) * smoothstep(0.1, 0.34, brightness(sharp));
-	color += night * (vec3(0.42, 0.55, 0.62) * moon * 0.75 + vec3(0.0, 0.3, 0.33) * smoothstep(1.1, 2.0, stroke.r) * 0.35);
+	// Le chemin de la lune : une bande de l'image où les crêtes s'argentent et où des touches
+	// scintillent, plus large au loin. L'eau déjà claire en reçoit moins, sinon elle blanchirait.
+	float road = exp(-pow((SCREEN_UV.x - 0.7) / mix(0.2, 0.09, SCREEN_UV.y), 2.0));
+	float sheen = road * smoothstep(0.1, 0.34, brightness(sharp)) * (1.0 - smoothstep(0.3, 0.65, brightness(color)));
+	float glitter = road * smoothstep(0.25, 0.9, stroke.r) * (0.6 + 0.4 * sin(TIME * 1.7 + world.x * 0.9 + world.z * 0.6));
+	color += night * moon_light * (vec3(0.3, 0.42, 0.5) * sheen + vec3(0.62, 0.7, 0.72) * glitter);
+	color += night * vec3(0.0, 0.3, 0.33) * smoothstep(1.1, 2.0, stroke.r) * 0.35;
 	ALBEDO = color * color;
 }

@@ -67,3 +67,32 @@ func test_a_trial_shortens_days_and_nights() -> void:
 	assert_float(trial.twilight_duration).is_equal_approx(20.0, 0.001)
 	assert_float(trial.day_duration).is_equal_approx(_balance.day_duration / 3.0, 0.001)
 	assert_float(trial.night_duration).is_equal_approx(_balance.night_duration / 3.0, 0.001)
+
+
+func test_each_night_has_its_moon_then_the_cycle_starts_again() -> void:
+	var length: float = (
+		_balance.day_duration + _balance.night_duration + 2.0 * _balance.twilight_duration
+	)
+	var moons: Array[DayCycle.Moon] = []
+	for night: int in 5:
+		var dusk: float = length * night + _balance.day_duration
+		moons.append(DayCycle.moon(_balance, dusk))
+		# La lune ne change pas pendant la nuit.
+		assert_int(DayCycle.moon(_balance, length * (night + 1) - 0.1)).is_equal(moons[night])
+	assert_array(moons).is_equal([
+		DayCycle.Moon.CRESCENT, DayCycle.Moon.HALF, DayCycle.Moon.FULL, DayCycle.Moon.HALF,
+		DayCycle.Moon.CRESCENT,
+	])
+
+
+func test_the_moon_does_not_change_how_far_one_sees() -> void:
+	var length: float = (
+		_balance.day_duration + _balance.night_duration + 2.0 * _balance.twilight_duration
+	)
+	var midnight: float = (
+		_balance.day_duration + _balance.twilight_duration + _balance.night_duration / 2.0
+	)
+	for night: int in 4:
+		assert_float(DayCycle.vision_share(_balance, length * night + midnight)).is_equal_approx(
+			_balance.night_vision, 0.001
+		)
