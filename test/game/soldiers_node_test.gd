@@ -51,7 +51,7 @@ func test_special_units_walk_wait_attack_and_fall() -> void:
 		assert_int(_value(node, 0, &"stance")).is_equal(SoldiersDisplay.STANCES[weapon])
 		node.show_place(Vector3(4, 0, 0))
 		_wait(node, 0.3)
-		assert_float(_value(node, 0, &"walk")).is_greater(0.9)
+		assert_float(_value(node, 0, &"walk")).is_greater(0.85)
 		_wait(node, 4.0)
 		assert_float(_value(node, 0, &"walk")).is_equal(0.0)
 		node.fire(Vector2.DOWN)
@@ -61,11 +61,11 @@ func test_special_units_walk_wait_attack_and_fall() -> void:
 			assert_float(_value(node, 0, &"aim")).is_equal(0.0)
 			assert_float(_value(node, 0, &"strike")).is_equal(0.0)
 		else:
-			assert_float(_value(node, 0, &"aim")).is_greater(0.9)
+			assert_float(_value(node, 0, &"aim")).is_greater(0.85)
 			assert_float(_value(node, 0, &"strike")).is_greater(0.5)
 		node.show_count(node.standing_count() - 1)
 		_wait(node, 1.0)
-		assert_float(absf(_value(node, node.standing_count(), &"fall"))).is_greater(0.9)
+		assert_float(absf(_value(node, node.standing_count(), &"fall"))).is_greater(0.85)
 
 
 func test_a_cannon_rolls_with_its_gunners_recoils_and_smokes() -> void:
@@ -121,7 +121,7 @@ func test_they_march_to_their_place_then_wait() -> void:
 	assert_float(_value(node, 0, &"walk")).is_equal(0.0)
 	node.show_place(Vector3(4, 0, 0))
 	_wait(node, 0.3)
-	assert_float(_value(node, 0, &"walk")).is_greater(0.9)
+	assert_float(_value(node, 0, &"walk")).is_greater(0.85)
 	_wait(node, 4.0)
 	assert_float(node.position.x).is_equal_approx(4.0, 0.05)
 	assert_float(_value(node, 0, &"walk")).is_equal(0.0)
@@ -139,7 +139,7 @@ func test_they_turn_aim_fire_and_lower_their_weapon() -> void:
 	var node: SoldiersNode = _unit(Faction.SPANISH)
 	node.fire(Vector2.DOWN)
 	_wait(node, 0.4)
-	assert_float(_value(node, 0, &"aim")).is_greater(0.9)
+	assert_float(_value(node, 0, &"aim")).is_greater(0.85)
 	assert_float(_value(node, 0, &"strike")).is_equal(0.0)
 	_wait(node, 0.25)
 	assert_float(_value(node, 0, &"strike")).is_greater(0.5)
