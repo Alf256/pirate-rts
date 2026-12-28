@@ -50,7 +50,7 @@ var _details := Vector2i(1, 1)
 func show_map(map: SeaMap) -> void:
 	_map = map
 	shore = ShoreMap.new(map.bounds)
-	GROUND.shader = CARTOON_GROUND if ArtStyle.is_cartoon else REALISTIC_GROUND
+	GROUND.set_shader(CARTOON_GROUND if ArtStyle.is_cartoon else REALISTIC_GROUND)
 	_paint_landscapes(map)
 	for relief: Relief in map.reliefs():
 		shore.add_island(relief)
