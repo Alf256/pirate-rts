@@ -21,7 +21,7 @@ const MIDDLE: Vector2 = Vector2(0.5, 1.44 * UNIT)
 const HOLE: float = 0.735 * UNIT
 const RIM: float = 1.045 * UNIT
 const RING_SIDE: float = 2.0 * UNIT
-const HAND_SIDE: float = 1.3 * UNIT
+const HAND_SIDE: float = 1.5 * UNIT
 const CARDINAL_SIDE: float = 0.2 * UNIT
 const CARDINAL_PLACE: float = 0.808 * UNIT
 ## Cadran du jour et de la nuit, accroché au boîtier.
