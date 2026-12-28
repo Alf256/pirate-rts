@@ -2,8 +2,8 @@ class_name SoldiersSelection
 extends Node3D
 ## Unités de soldats choisies, entourées au sol. Un clic gauche ou un rectangle les
 ## choisit ; un clic droit les envoie à cet endroit, leur fait attaquer l'ennemi visé, ou
-## les fait embarquer sur ce navire. Au double-clic, ils y courent. T : ils creusent une tranchée
-## face au pointeur.
+## les fait embarquer sur ce navire. Un dresseur envoie un ouistiti voler le port ennemi visé. Au
+## double-clic, ils y courent. T : ils creusent une tranchée face au pointeur.
 
 ## Touche physique : la même lettre sur un clavier QWERTY ou AZERTY.
 const TRENCH_KEY: Key = KEY_T
@@ -192,9 +192,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			order_given.emit(SoldiersSystem.run_order(soldiers_id))
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
+	var fighters: Array[int] = chosen_ids()
+	var target: Port = _enemy_port_under(camera, click.position)
+	if target != null:
+		for soldiers_id: int in chosen_ids():
+			if _view.soldiers[soldiers_id].weapon == SoldiersWeapon.MARMOSETS:
+				fighters.erase(soldiers_id)
+				order_given.emit(MarmosetSystem.steal_order(soldiers_id, target.position))
+		if fighters.is_empty():
+			return
 	var enemy: Variant = _enemy_under(camera, click.position)
 	if enemy != null:
-		for soldiers_id: int in _rings:
+		for soldiers_id: int in fighters:
 			order_given.emit(LandCombatSystem.attack_order(soldiers_id, enemy as Vector2))
 		return
 	var ship_id: int = _own_ship_under(camera, click.position)
@@ -210,18 +219,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	# L'hôte refuse la mer et les autres îles, et dit pourquoi.
 	var point: Variant = MapSpace.ground_under_pointer(camera, click.position, _map.height_at)
 	if point != null:
-		_send_side_by_side(point as Vector2)
+		_send_side_by_side(fighters, point as Vector2)
 
 
 ## En ligne face à leur marche, chacune de son côté pour ne pas se croiser.
-func _send_side_by_side(point: Vector2) -> void:
+func _send_side_by_side(ids: Array[int], point: Vector2) -> void:
 	var middle := Vector2.ZERO
-	for soldiers_id: int in _rings:
-		middle += _view.soldiers[soldiers_id].position / _rings.size()
+	for soldiers_id: int in ids:
+		middle += _view.soldiers[soldiers_id].position / ids.size()
 	var side: Vector2 = middle.direction_to(point).orthogonal()
 	var ordered: Array[int] = _sorted_by(
 		func(unit: Soldiers) -> float: return unit.position.dot(side)
-	)
+	).filter(func(id: int) -> bool: return id in ids)
 	for index: int in ordered.size():
 		var place: Vector2 = point + side * SPACING * (index - (ordered.size() - 1) / 2.0)
 		# Au bord de l'eau, mieux vaut se serrer que d'être refusé.
@@ -264,6 +273,27 @@ func _enemy_under(camera: Camera3D, pointer: Vector2) -> Variant:
 		if distance < closest:
 			closest = distance
 			found = places[node]
+	return found
+
+
+## Le port ennemi sous le pointeur, ou celui dont un bâtiment y est, ou null.
+func _enemy_port_under(camera: Camera3D, pointer: Vector2) -> Port:
+	var found: Port = null
+	var pixels_per_unit: float = get_viewport().get_visible_rect().size.y / camera.size
+	var reach: float = maxf(CLICK_RADIUS, _view.balance().port_radius * pixels_per_unit)
+	var closest: float = INF
+	for port: Port in _view.ports.values():
+		if port.owner_id == _view.player_id:
+			continue
+		var node: PortNode = _ports.node_for(port.id)
+		var reaches: Dictionary[Node3D, float] = {node: reach}
+		for index: int in port.buildings.size():
+			reaches[node.model_at(index)] = CLICK_RADIUS
+		for part: Node3D in reaches:
+			var distance: float = camera.unproject_position(part.global_position).distance_to(pointer)
+			if distance < minf(closest, reaches[part]):
+				closest = distance
+				found = port
 	return found
 
 

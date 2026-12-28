@@ -2,6 +2,7 @@ class_name Soldiers
 extends RefCounted
 ## Groupe de soldats, qui agit comme une seule unité. Chaque camp en a deux
 ## sortes : l'ordinaire, et une spéciale que désigne son arme.
+## Un guerrier perroquet et un dresseur, eux, sont seuls.
 ## Il marche sur les îles et prend un navire pour passer de l'une à l'autre.
 
 const NAMES: Dictionary[int, String] = {
@@ -9,6 +10,7 @@ const NAMES: Dictionary[int, String] = {
 	Faction.FRENCH: "Mousquetaires",
 	Faction.SPANISH: "Conquistadors",
 	Faction.PIRATE: "Boucaniers",
+	Faction.ISLANDER: "Guerriers perroquet",
 }
 
 ## Unités spéciales, par arme.
@@ -16,6 +18,14 @@ const SPECIAL_NAMES: Dictionary[int, String] = {
 	SoldiersWeapon.CANNON: "Canonniers",
 	SoldiersWeapon.PIKE: "Piquiers",
 	SoldiersWeapon.POWDER_BARREL: "Artificiers",
+	SoldiersWeapon.WAR_CLUB: "Guerriers perroquet",
+	SoldiersWeapon.MARMOSETS: "Dresseurs de ouistitis",
+}
+
+## Le singulier de ceux qui ne perdent pas seulement leur dernière lettre.
+const SINGULARS: Dictionary[int, String] = {
+	SoldiersWeapon.WAR_CLUB: "guerrier perroquet",
+	SoldiersWeapon.MARMOSETS: "dresseur de ouistitis",
 }
 
 var id: int
@@ -30,6 +40,10 @@ var count: int
 ## tous.
 var weapon: int = SoldiersWeapon.MUSKET
 var level: int = 1
+## Ouistitis restés avec leur dresseur. Visible par tous.
+var marmosets: int = 0
+## Cargaisons volées qu'il porte. Connues du propriétaire seul.
+var loot: Array[int] = []
 ## Tireurs forcés de se battre au corps à corps. Visible par tous.
 var is_hand_to_hand: bool = false
 ## Secondes de pelle qui restent, ou 0, et vers où ils se tournent. Visibles par tous.
@@ -111,19 +125,22 @@ static func name_of(faction: int, p_weapon: int) -> String:
 ## « 6 mousquetaires »
 static func describe(p_count: int, faction: int, p_weapon: int = SoldiersWeapon.MUSKET) -> String:
 	var name: String = name_of(faction, p_weapon).to_lower()
-	return "%d %s" % [p_count, name if p_count > 1 else name.trim_suffix("s")]
+	return "%d %s" % [
+		p_count, name if p_count > 1 else SINGULARS.get(p_weapon, name.trim_suffix("s"))
+	]
 
 
 ## Un adversaire ne sait pas où ils vont.
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "faction": faction, "position": position, "count": count,
-		"ship_id": ship_id, "weapon": weapon, "level": level, "is_hand_to_hand": is_hand_to_hand,
-		"dig_time": dig_time, "dig_way": dig_way,
+		"ship_id": ship_id, "weapon": weapon, "level": level, "marmosets": marmosets,
+		"is_hand_to_hand": is_hand_to_hand, "dig_time": dig_time, "dig_way": dig_way,
 	}
 	if not for_owner:
 		return data
 	data["experience"] = experience
+	data["loot"] = loot.duplicate()
 	data["cover"] = cover
 	data["is_refilling"] = is_refilling
 	data["is_fighting"] = is_fighting or reload > 0.0
@@ -146,6 +163,8 @@ static func from_dict(data: Dictionary) -> Soldiers:
 	soldiers.ship_id = data["ship_id"]
 	soldiers.weapon = data["weapon"]
 	soldiers.level = data["level"]
+	soldiers.marmosets = data["marmosets"]
+	soldiers.loot.assign(data.get("loot", []) as Array)
 	soldiers.is_hand_to_hand = data["is_hand_to_hand"]
 	soldiers.dig_time = data["dig_time"]
 	soldiers.dig_way = data["dig_way"]

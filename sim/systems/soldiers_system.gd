@@ -85,7 +85,8 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 			port.recruit_payment = Cost.pay(state.balance, port, price)
 			if order.type == RECRUIT:
 				player.free_recruits -= int(Barracks.is_recruit_free(state.balance, player, port))
-			RoadSystem.send(state, port, port.buildings[Barracks.index_in(state.balance, port)], price)
+			player.troop.count -= _marmosets_for(state, port)
+			RoadSystem.send(state, port, Barracks.kind_for(state.balance, player_id), price)
 			_muster(state, port)
 		LAND:
 			for ship_id: int in order.ship_ids:
@@ -136,14 +137,24 @@ func tick(state: Match, delta: float) -> void:
 
 ## La caserne ou le port est perdu : la recrue est remboursée au port.
 static func cancel_recruit(state: Match, port: Port) -> void:
+	state.players[port.owner_id].troop.count += _marmosets_for(state, port)
 	Cost.give_back(port, port.recruit_payment)
 	port.recruit_payment = {}
 	port.recruit_order = &""
 
 
+## Ouistitis de la troupe qui partent avec la recrue qu'attend ce port.
+static func _marmosets_for(state: Match, port: Port) -> int:
+	if port.recruit_order != RECRUIT_SPECIAL or (
+		state.players[port.owner_id].faction != Faction.ISLANDER
+	):
+		return 0
+	return state.balance.marmosets_per_trainer
+
+
 ## La recrue sort de la caserne une fois son équipement arrivé.
 func _muster(state: Match, port: Port) -> void:
-	var building: int = port.buildings[Barracks.index_in(state.balance, port)]
+	var building: int = Barracks.kind_for(state.balance, port.owner_id)
 	var place: Vector2 = exit_of(state, port)
 	if RoadSystem.is_awaited(state, port, building) or place == LandNavigation.NOWHERE:
 		return
@@ -198,6 +209,12 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 	)
 	if not refusal.is_empty():
 		return refusal
+	if order.type == RECRUIT_SPECIAL and state.players[player_id].faction == Faction.ISLANDER:
+		refusal = state.players[player_id].troop.lack(
+			state.farm_carts, player_id, state.balance.marmosets_per_trainer
+		)
+		if not refusal.is_empty():
+			return refusal
 	if exit_of(state, port) == LandNavigation.NOWHERE:
 		return "Pas de place à terre devant ce bâtiment"
 	return ""
@@ -208,7 +225,7 @@ func _save(balance: Balance, player: Player, port: Port, type: StringName) -> vo
 	if type == RECRUIT_SPECIAL:
 		Barracks.save_on(balance, port, balance.special_unit_costs[SoldiersWeapon.special_of(player.faction)])
 	elif not Barracks.is_recruit_free(balance, player, port):
-		Barracks.save_on(balance, port, Cost.for_faction(balance.soldiers_cost, player.faction))
+		Barracks.save_on(balance, port, Barracks.full_price(balance, player.faction))
 
 
 func _price(state: Match, player: Player, port: Port, type: StringName) -> Dictionary[int, int]:
@@ -254,7 +271,7 @@ func _land_rejection(state: Match, order: Order) -> String:
 static func exit_of(state: Match, port: Port) -> Vector2:
 	return state.land.nearest_walkable(
 		Barracks.place_of(state.balance, port),
-		state.balance.radius_of(Barracks.kind_for(state.balance, port.owner_id)) + AIM_REACH
+		Barracks.radius_of(state.balance, port) + AIM_REACH
 	)
 
 

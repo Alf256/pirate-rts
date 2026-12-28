@@ -5,6 +5,9 @@ extends RefCounted
 ## même place ; une maison, un moulin, une boulangerie et le port ont les leurs (`upgrade_works.js`).
 
 const PORT: PackedScene = preload("res://assets/models/works_port.glb")
+## Ceux du village des Indigènes et de son grenier.
+const VILLAGE: PackedScene = preload("res://assets/models/islander_works_pueblo.glb")
+const GRANARY: PackedScene = preload("res://assets/models/islander_works_storehouse.glb")
 ## Par niveau de l'ouvrage que l'on améliore.
 const HOUSES: Array[PackedScene] = [
 	preload("res://assets/models/works_farmhouse_1.glb"),
@@ -33,8 +36,12 @@ const QUAY: String = "quay_*"
 const RAMP: String = "frame_ways"
 
 
-static func of_port() -> Node3D:
-	return FactionModels.create(PORT)
+static func of_port(faction: int) -> Node3D:
+	return FactionModels.create(VILLAGE if faction == Faction.ISLANDER else PORT)
+
+
+static func of_granary() -> Node3D:
+	return FactionModels.create(GRANARY)
 
 
 static func of_house(level: int) -> Node3D:

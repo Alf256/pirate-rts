@@ -56,7 +56,7 @@ func show_event(event: MatchEvent) -> void:
 			add_child(effect)
 		FoundingSystem.FOUNDED, TradingPostSystem.SHIPPED, VoyageSystem.EXPORTED, \
 		ExchangeSystem.SOLD, WhalingSystem.CAUGHT, QuestSystem.COMPLETED, \
-		CompanySystem.SOLD, SmugglerSystem.SOLD, TreasureFleetSystem.SOLD:
+		CompanySystem.SOLD, SmugglerSystem.SOLD, TreasureFleetSystem.SOLD, FeastSystem.ENDED:
 			add_child(PointsEffect.create(
 				event.data["position"] as Vector2, event.data["points"] as int
 			))

@@ -65,6 +65,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var sites: Array[Worksite] = state.worksites_of(port)
 	if count + sites_for(sites, building) >= limit:
 		return "Ce bâtiment est déjà en chantier"
+	var is_village: bool = Barracks.is_village_of(state.balance, player_id)
 	var refusal: String = Credit.refusal(
 		state.balance, port, _cost(state, player_id, building),
 		building == Building.SAWMILL
@@ -74,16 +75,35 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	refusal = BuildingGround.rejection_for(
 		state.balance, state.map, state.felled, port.position,
 		BuildingGround.taken_by(state.map, port, sites), building,
-		_place_for(state, port, building, order), _turn_of(building, order)
+		_place_for(state, port, building, order), _turn_of(building, order), is_village
 	)
-	# La place d'une extension est imposée : le port y accède de toute façon.
-	if not refusal.is_empty() or PortExtension.is_extension(building):
+	if not refusal.is_empty():
 		return refusal
+	# La place d'une extension est imposée : le port y accède de toute façon.
+	if PortExtension.is_extension(building, is_village):
+		return _refusal_of_town(state, port, building)
 	refusal = BuildingGround.refusal_of_farms(state.balance, state.map, port, sites, order.target)
 	if not refusal.is_empty():
 		return refusal
 	if not RoadSystem.can_reach(state, port, building, order.target, _turn_of(building, order)):
-		return "Aucune charrette ne peut aller du port à cette place"
+		return "%s %s ne peut aller du port à cette place" % [
+			"Aucun" if is_village else "Aucune", Cart.title(state.players[player_id].faction)
+		]
+	return ""
+
+
+## Un village pris a pu bâtir là où un autre port garde la place de cette extension.
+func _refusal_of_town(state: Match, port: Port, building: int) -> String:
+	var plan: PortPlan = state.map.port_plan(port.position)
+	for index: int in port.buildings.size():
+		var place: Vector2 = port.building_places[index]
+		if PortExtension.is_extension(port.buildings[index]) and (
+			port.buildings[index] != Building.WAREHOUSE
+			or PortExtension.wing_at(state.map, Building.WAREHOUSE, place) != null
+		):
+			continue
+		if plan.hinders(building, place, state.balance.building_radius):
+			return "Un bâtiment du village occupe cette place"
 	return ""
 
 
@@ -139,7 +159,9 @@ func _turn_of(building: int, order: Order) -> int:
 
 
 func _place_for(state: Match, port: Port, building: int, order: Order) -> Vector2:
-	if PortExtension.is_extension(building):
+	if PortExtension.is_extension(
+		building, Barracks.is_village_of(state.balance, port.owner_id)
+	):
 		return PortExtension.place_of(state.map, port.position, building)
 	return order.target
 

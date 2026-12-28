@@ -20,6 +20,11 @@ static func create_all() -> Array[GameSystem]:
 		# Après les routes, que les charrettes suivent.
 		WorksiteSystem.new(),
 		ExploitationSystem.new(),
+		# Après les exploitations : chacune a sa charrette, à laquelle on attribue des ouistitis.
+		TroopSystem.new(),
+		# Après les chantiers et les exploitations, qui le ralentissent.
+		HappinessSystem.new(),
+		FeastSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
 		GunsmithSystem.new(),
@@ -78,6 +83,7 @@ static func create_all() -> Array[GameSystem]:
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.
 		SoldiersSystem.new(),
+		MarmosetSystem.new(),
 		DesertersSystem.new(),
 		RelicSystem.new(),
 		# Après la marche et les combats à terre.

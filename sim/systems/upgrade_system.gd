@@ -11,6 +11,8 @@ const UPGRADE_BUILDING: StringName = &"upgrade_building"
 const UPGRADE_EXPLOITATION: StringName = &"upgrade_exploitation"
 const UPGRADE_PORT: StringName = &"upgrade_port"
 
+const PLAIN: String = "Les Indigènes n'améliorent que leur camp de dressage"
+
 
 static func building_order(port_id: int, place: Vector2) -> Order:
 	return Order.create(UPGRADE_BUILDING, [], place, port_id)
@@ -40,6 +42,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		order.goods in port.opened and order.goods in port.harvestable
 	):
 		return "Ce port n'a pas cette exploitation"
+	if state.players[player_id].faction == Faction.ISLANDER and _is_plain(port, order):
+		return PLAIN
 	if _level(port, order) >= Balance.MAX_LEVEL:
 		return "Niveau maximum atteint"
 	var sites: Array[Worksite] = state.worksites_of(port)
@@ -83,6 +87,14 @@ func _place(state: Match, port: Port, order: Order) -> Vector2:
 	return order.target
 
 
+## Une exploitation d'Indigènes, sauf leur camp de dressage.
+func _is_plain(port: Port, order: Order) -> bool:
+	return (order.type == UPGRADE_EXPLOITATION and order.goods != Goods.FURS) or (
+		order.type == UPGRADE_BUILDING
+		and Building.is_exploitation(port.buildings[port.building_at(order.target)])
+	)
+
+
 func _deposit(state: Match, port: Port, goods: int) -> Deposit:
 	return state.map.deposit_for(port.position, state.balance.harvest_range, goods)
 
@@ -103,7 +115,6 @@ func _cost(state: Match, port: Port, order: Order) -> Dictionary[int, int]:
 			building = port.buildings[port.building_at(order.target)]
 		UPGRADE_EXPLOITATION:
 			building = Building.HOUSE
-	return Cost.for_faction(
-		state.balance.upgrade_cost(building, _level(port, order)),
-		state.players[port.owner_id].faction
+	return state.balance.upgrade_price(
+		building, _level(port, order), state.players[port.owner_id].faction
 	)

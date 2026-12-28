@@ -180,7 +180,7 @@ func _dress() -> void:
 	_drawing.mesh = (
 		model.find_child("captain_%d" % int(_is_admiral), true, false) as MeshInstance3D
 	).mesh
-	_instance.material_override = FactionModels.material_of(_drawing.mesh)
+	FactionModels.dress_crew(_instance)
 	model.free()
 
 

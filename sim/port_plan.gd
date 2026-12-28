@@ -104,6 +104,15 @@ func reserve() -> PackedVector2Array:
 	return _reserve
 
 
+## Vrai si un bâtiment de ce rayon, posé là, gênerait cette extension du port.
+func hinders(building: int, place: Vector2, radius: float) -> bool:
+	if building == Building.FORT:
+		return place.distance_to(citadel()) < radius + Balance.FORT_RADIUS
+	return Array(wings[building].spine()).any(
+		func(point: Vector2) -> bool: return place.distance_to(point) < radius + WING_DEPTH
+	)
+
+
 func _place_citadel() -> Vector2:
 	var behind: float = CITADEL_NEAREST
 	while behind < CITADEL_FARTHEST and _hinders_a_wing(_port - shore.sea() * behind):

@@ -178,8 +178,9 @@ func _building_target(port: Port, building: int, place: Vector2) -> Target:
 	target.port_id = port.id
 	target.place = place
 	target.spots[place] = HOUSE_RADIUS
-	if building in PortWing.PIECES:
-		for spot: Vector2 in PortExtension.wing_at(_map, building, place).spine():
+	var wing: PortWing = PortExtension.wing_at(_map, building, place)
+	if wing != null:
+		for spot: Vector2 in wing.spine():
 			target.spots[spot] = HOUSE_RADIUS
 	var index: int = port.building_at(place)
 	if Building.is_exploitation(building) and index >= 0:
@@ -304,19 +305,23 @@ func _show_works(port: Port, site: Worksite) -> void:
 
 ## Rien n'est encore debout : l'effet qu'il aura, et ses travaux.
 func _show_site(port: Port, site: Worksite) -> void:
+	var faction: int = _view.faction_of(port.owner_id)
 	var goods: int = _goods if _is_farm() else Building.HARVESTS.get(site.building, Goods.NONE)
 	_title.text = (
-		Deposit.title(goods, _view.players[port.owner_id].faction) if _is_farm() else Building.NAMES[site.building]
+		Deposit.title(goods, faction) if _is_farm()
+		else Building.title(site.building, faction)
 	)
 	_level.text = "En chantier"
 	_effect.text = (
-		ExploitationActions.cadence(_view.balance(), port, goods, 1) if goods != Goods.NONE
+		ExploitationActions.training_text(_view.balance())
+		if _is_farm() and Deposit.is_training_camp(goods, faction)
+		else ExploitationActions.cadence(_view.balance(), port, goods, 1) if goods != Goods.NONE
 		else BuildingActions.describe_level(_view, site.building, 1)
 	)
 	var action := BarAction.create(
 		WORKS, "Chantier",
-		Portraits.exploitation(goods, _view.players[port.owner_id].faction) if _is_farm()
-			else Portraits.building(site.building, _view.players[port.owner_id].faction),
+		Portraits.exploitation(goods, faction) if _is_farm()
+			else Portraits.building(site.building, faction),
 		"Il s'améliorera une fois bâti", null
 	)
 	action.note = "en travaux"
@@ -327,7 +332,7 @@ func _show_site(port: Port, site: Worksite) -> void:
 func _show_building(port: Port, index: int) -> void:
 	var building: int = port.buildings[index]
 	var level: int = port.building_levels[index]
-	_title.text = Building.NAMES[building]
+	_title.text = Building.title(building, _view.faction_of(port.owner_id))
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL]
 	_effect.text = BuildingActions.describe_level(_view, building, level)
 	var actions: Array[BarAction] = [BuildingActions.upgrade_of(_view, port, index)]
@@ -345,10 +350,13 @@ func _show_building(port: Port, index: int) -> void:
 
 ## `index` : rang de la scierie ou de la cabane de pêcheur, ou -1 pour un gisement.
 func _show_farm(port: Port, index: int) -> void:
+	var faction: int = _view.faction_of(port.owner_id)
 	var level: int = port.opened_level(_goods) if index < 0 else port.building_levels[index]
 	var building: int = Building.NONE if index < 0 else port.buildings[index]
 	var goods: int = _goods if index < 0 else Building.HARVESTS[building]
-	_title.text = Deposit.title(goods, _view.players[port.owner_id].faction) if index < 0 else Building.NAMES[building]
+	_title.text = (
+		Deposit.title(goods, faction) if index < 0 else Building.title(building, faction)
+	)
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL] if (
 		building == Building.FISHING_HUT
 	) else "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
@@ -356,18 +364,39 @@ func _show_farm(port: Port, index: int) -> void:
 		_view.balance(), port, goods, level,
 		FarmExtension.speed_level(port, goods, index)
 	)
+	# Ses exploitations n'ont pas de niveaux, sauf celles qu'un autre camp a améliorées et son
+	# camp de dressage. Elles ont les ouistitis qu'il leur attribue.
+	var is_camp: bool = index < 0 and Deposit.is_training_camp(goods, faction)
+	var is_plain: bool = faction == Faction.ISLANDER and not is_camp
+	var cart: FarmCart = (
+		_view.farm_cart_for(port, goods) if index < 0 else _view.farm_cart_at(_place)
+	)
+	if is_camp:
+		_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL]
+		_effect.text = ExploitationActions.describe_training(_view, port)
+	elif is_plain:
+		_level.text = "Niveau %d" % level if level > 1 else ""
+		_effect.text = ExploitationActions.describe_hands(_view, port, goods, level, cart)
 	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
 	if wait > 0.0:
 		_effect.text = "Arrêt de nuit, reprise dans %s" % Countdown.text(wait)
+		if is_plain:
+			_effect.text += "\nOuistitis : %d sur %d" % [
+				0 if cart == null else cart.hands, _view.balance().marmosets_at_most
+			]
 	_effect.text += ExploitationActions.describe_reserve(_view, port, goods, index)
 	var actions: Array[BarAction] = []
-	if index < 0:
+	if is_plain:
+		if cart != null:
+			actions.append(ExploitationActions.recall(_view, cart))
+			actions.append(ExploitationActions.assign(_view, cart))
+	elif index < 0:
 		actions.append(ExploitationActions.upgrade(_view, port, _goods))
 	else:
 		actions.append(ExploitationActions.upgrade_building(_view, port, index))
 	for extension: int in FarmExtension.NAMES:
 		if FarmExtension.is_allowed(extension, goods, index) and FarmExtension.is_known_by(
-			_view.players[port.owner_id].faction, extension
+			faction, extension
 		) and (
 			FarmExtension.is_unlocked(_view.balance(), _view.player_id, extension)
 			or FarmExtension.level_of(port, extension, goods, index) > 0

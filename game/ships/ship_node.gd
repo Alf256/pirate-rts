@@ -44,6 +44,15 @@ const ANCHOR_EASE: float = 5.0
 var _samples: Array[Sample] = []
 ## Place du fanion de l'explorateur sur un radeau, dans les unités du modèle.
 const RAFT_FLAG: Vector3 = Vector3(-2.4, 0.5, -0.8)
+## Places des caisses et du fanion sur chaque pirogue.
+const CANOE_HOLDS: Dictionary[int, Vector3] = {
+	ShipModels.Look.OUTRIGGER: Vector3(-0.9, 0.45, 0.0),
+	ShipModels.Look.GREAT_PIROGUE: Vector3(0.35, 1.2, 1.2),
+}
+const CANOE_FLAGS: Dictionary[int, Vector3] = {
+	ShipModels.Look.OUTRIGGER: Vector3(-4.6, 1.2, 0.0),
+	ShipModels.Look.GREAT_PIROGUE: Vector3(-3.3, 1.2, 0.0),
+}
 
 var _signs: Array[SignScale] = []
 var _goods := GoodsIcon.new(16.0, 4.0)
@@ -61,7 +70,10 @@ var _crew: ShipCrew
 var _captain: ShipCaptain
 ## Ceux d'une barque de pêche, qui n'a ni pont ni capitaine.
 var _fishers: FishingCrew
+## Ceux d'une pirogue, à la place des trois précédents.
+var _canoe: CanoeCrew
 var _pennant: FlagshipPennant
+var _is_netting: bool = false
 var _carcass: Carcass
 var _launch: float = 1.0
 var _launch_height: float = 0.0
@@ -112,12 +124,13 @@ func _fit_parts(size: float) -> void:
 
 
 func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void:
-	var size: float = ModelScale.SHIP * ModelScale.SHIP_CLASSES[ship_class]
 	if _model != null:
 		_model.queue_free()
 	_pennant = null
 	var look: ShipModels.Look = ShipModels.look_of(type, faction, ship_class)
+	var size: float = ShipModels.scale_of(look, ship_class)
 	_fishers = null
+	_canoe = null
 	_model = ShipModels.create(look, faction)
 	_model.scale = Vector3.ONE * size
 	add_child(_model)
@@ -125,7 +138,7 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 	NightLamp.sail(_model)
 	ShipModels.light_fires(_model)
 	_fit_parts(size)
-	if ship_class == ShipClass.FISHING_BOAT:
+	if ship_class == ShipClass.FISHING_BOAT or look in ShipModels.CANOES:
 		_guns = null
 		_anchor = null
 		_cloth = null
@@ -133,7 +146,12 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 		_captain = null
 		_fittings = ShipFittings.new()
 		_model.add_child(_fittings)
-		_fishers = FishingCrew.board(_model, faction)
+		if look in ShipModels.CANOES:
+			_canoe = CanoeCrew.board(_model)
+			_crates.position = CANOE_HOLDS.get(look, Vector3.ZERO) * size
+			_explorer.position = CANOE_FLAGS.get(look, Vector3.ZERO) * size
+		else:
+			_fishers = FishingCrew.board(_model, faction)
 		return
 	_crates.position = ShipModels.places(_model, "hold")[0] * size
 	_explorer.position = ShipModels.places(_model, "explorer")[0] * size
@@ -153,6 +171,8 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 func show_net(is_out: bool) -> void:
 	if _fishers != null:
 		_fishers.is_hauling = is_out
+	if _canoe != null:
+		_is_netting = is_out
 
 
 func show_modules(modules: Array[int]) -> void:
@@ -222,6 +242,7 @@ func set_raft_look() -> void:
 		_model.queue_free()
 	_pennant = null
 	_crew = null
+	_canoe = null
 	_captain = null
 	_fit_parts(ModelScale.SHIP)
 	_model = RaftModel.new()
@@ -235,13 +256,14 @@ func set_raft_look() -> void:
 	_explorer.position = RAFT_FLAG * ModelScale.SHIP
 
 
-## Une couronne sous le navire, et une grande flamme au mât.
+## Une couronne sous le navire, et une grande flamme au mât. La grande pirogue n'a que son panache
+## et ses proues.
 func show_flagship(ship: Ship, faction: int) -> void:
 	_is_flagship = ship.is_flagship
 	_show_signs()
 	if _captain != null:
 		_captain.wear(ship.is_flagship)
-	if ship.is_flagship and not ship.is_raft and _pennant == null:
+	if ship.is_flagship and not ship.is_raft and not ship.is_pirogue() and _pennant == null:
 		_pennant = FlagshipPennant.create(faction, FlagshipPennant.MASTS[ship.type])
 		_model.add_child(_pennant)
 		if faction == Faction.PIRATE:
@@ -364,6 +386,8 @@ func show_at(time: float) -> void:
 ## Donne à l'équipage le service du moment. `turning` : virage, en radians par seconde.
 func _command(elapsed: float, turning: float) -> void:
 	_fight_left -= elapsed
+	if _canoe != null:
+		_canoe.show_busy(_is_netting or (_speed >= CREW_STILL and not _canoe.is_fishing()))
 	if _crew == null:
 		return
 	_captain.steer(turning)

@@ -251,7 +251,10 @@ func show_stopped(is_stopped: bool) -> void:
 ## Un figurant de chaque rôle, sous son nom.
 static func _cast_of(faction: int) -> Node3D:
 	var cast := Node3D.new()
-	for scene: PackedScene in [FactionModels.RESIDENTS[faction], FactionModels.WORKERS[faction]]:
+	for scene: PackedScene in [
+		FactionModels.RESIDENTS[FactionLook.of(faction)],
+		FactionModels.WORKERS[FactionLook.of(faction)],
+	]:
 		var model: Node3D = FactionModels.create(scene)
 		for figure: Node in model.find_children("*", "MeshInstance3D", true, false):
 			figure.owner = null

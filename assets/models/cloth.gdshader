@@ -12,6 +12,8 @@ uniform float flag_wave = 0.32;
 uniform float sail_breath = 0.09;
 // Colonne du camp, pour les navires : leur modèle porte la première.
 uniform float faction_column = 0.0;
+// Colonnes de cette image : quatre camps, ou les seuls Indigènes (islander_cloth.py).
+uniform float picture_columns = 4.0;
 
 // Lin brut des grands navires : toile plus sombre, coutures et rangées de garcettes marquées.
 uniform float linen : hint_range(0.0, 1.0) = 0.0;
@@ -76,7 +78,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 color = texture(cloth, UV);
+	vec4 color = texture(cloth, vec2(UV.x * COLUMNS / picture_columns, UV.y));
 	// Trame du lin et traces de sel.
 	vec4 detail = surface_sample(UV * vec2(COLUMNS, ROWS) * 2.0, DETAIL_LINEN);
 	ALBEDO = color.rgb * (1.0 + (detail.a - 0.5) * 0.65);

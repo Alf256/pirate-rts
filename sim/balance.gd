@@ -394,6 +394,16 @@ var stolen_cargo_points: int = 50
 ## Pour une cargaison d'indigo abordée, en plus d'une autre.
 var stolen_indigo_points: int = 50
 
+# Bonheur des Indigènes
+## Secondes pour un point, et ce qu'ajoute chaque exploitation au travail.
+var happiness_time: float = 30.0
+var happiness_exploitation_time: float = 10.0
+var starting_happiness: int = 0
+## Fête d'un village : son prix, sa durée et ses points de victoire.
+var feast_cost: Dictionary[int, int] = {Goods.HAPPINESS: 10, Goods.FOOD: 1}  # Repère
+var feast_time: float = 30.0  # Repère
+var feast_points: int = 50  # Repère
+
 # Ports
 ## Une cargaison d'une exploitation : le travail, l'aller et le retour de la charrette.
 var harvest_time: float = 240.0
@@ -691,6 +701,8 @@ var late_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 5, Goods.STONE: 4, Goods.RUM: 1},
 	{Goods.WOOD: 6, Goods.STONE: 5, Goods.RUM: 1, Goods.CLOTH: 1},
 ]  # Repère
+## Ce que les Indigènes y paient à la place du rhum et de la toile.
+var late_upgrade_happiness: Array[int] = [10, 20]  # Repère
 var warehouse_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.STONE: 1}, {Goods.WOOD: 4, Goods.STONE: 2},
 ]  # Repère
@@ -810,7 +822,14 @@ var ship_stats: Dictionary[int, ShipStats] = {
 		&"hull": 0.8, &"speed": 1.15, &"turn_rate": 1.1,
 		&"boarding_time": 0.35,
 	}),
+	ShipType.PIROGUE: ShipStats.create({
+		&"hull": 0.9, &"speed": 1.2, &"turn_rate": 1.2, &"guns": 0,
+	}),
 }  # Repère
+## Le petit navire des Indigènes n'a pas les valeurs des autres : 60 points de coque, vitesse 22.
+var outrigger_stats: ShipStats = ShipStats.create({
+	&"hull": 0.4, &"speed": 1.375, &"turn_rate": 1.4, &"guns": 0,
+})  # Repère
 ## Les classes, sauf le navire amiral, qui garde les valeurs de son type. Le type donne à
 ## tous le temps d'abordage.
 var class_stats: Dictionary[int, ShipStats] = {
@@ -977,6 +996,7 @@ var boarding_chance_base: float = 0.5
 var boarding_chance_per_level: float = 0.1
 var boarding_chance_pirate: float = 0.15
 var boarding_chance_whaler: float = -0.15
+var boarding_chance_pirogue: float = -0.3  # Repère : 20 % à niveau égal
 var grapnels_boarding_chance: float = 0.1  # Repère
 var boarding_chance_min: float = 0.05  # Repère
 var boarding_chance_max: float = 0.95  # Repère
@@ -1001,13 +1021,41 @@ var soldiers_cost: Dictionary[int, int] = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}  #
 ## Unités spéciales : effectif, prix, et niveau de caserne qu'elles demandent.
 var special_unit_sizes: Dictionary[int, int] = {
 	SoldiersWeapon.CANNON: 4, SoldiersWeapon.PIKE: 6, SoldiersWeapon.POWDER_BARREL: 4,
+	SoldiersWeapon.WAR_CLUB: 1, SoldiersWeapon.MARMOSETS: 1,
 }  # Repère
 var special_unit_costs: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.CANNON: _cost({Goods.FOOD: 2, Goods.STONE: 2, Goods.GUNPOWDER: 1}),
 	SoldiersWeapon.PIKE: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.STONE: 1}),
 	SoldiersWeapon.POWDER_BARREL: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
+	SoldiersWeapon.MARMOSETS: _cost({Goods.HAPPINESS: 10, Goods.FOOD: 2}),
 }  # Repère
 var special_unit_level: int = 2
+## Guerrier perroquet, l'unité que recrute tout village. Il en faut plusieurs pour prendre un
+## port, et ils y mettent plus de temps.
+var warrior_cost: Dictionary[int, int] = {Goods.HAPPINESS: 5, Goods.FOOD: 1}  # Repère
+var warriors_to_capture: int = 3
+var warriors_capture_slowdown: float = 2.0
+## Troupe de ouistitis des Indigènes : ceux du départ, ceux que chaque niveau d'un camp de
+## dressage permet d'ajouter, temps et prix pour en dresser un.
+var starting_marmosets: int = 4
+var marmosets_per_camp_level: int = 4
+var training_time: float = 240.0
+var training_cost: Dictionary[int, int] = {Goods.FOOD: 1}
+## Combien font travailler une exploitation ou un chantier à la vitesse des autres camps, et
+## combien au plus y travaillent.
+var marmosets_at_full_pace: int = 2
+var marmosets_at_most: int = 4
+## Vol par les ouistitis d'un dresseur : combien il en a et combien de cargaisons il porte,
+## jusqu'où il les envoie, temps pour fouiller un port, abri de ce port ensuite.
+var marmosets_per_trainer: int = 2
+var trainer_loot: int = 2
+var marmoset_speed: float = 9.0  # Repère
+var theft_range: float = 60.0  # Repère
+var theft_time: float = 5.0  # Repère
+var theft_delay: float = 60.0  # Repère
+## Pour chaque cargaison volée ramenée au village.
+var theft_points: int = 25  # Repère
+var theft_happiness: int = 1  # Repère
 ## Baril des artificiers : mèche, dégâts sur le bâtiment, attente avant d'en poser un autre,
 ## et distance où un défenseur l'éteint.
 var barrel_fuse_time: float = 3.0
@@ -1046,6 +1094,11 @@ var weapon_effects: Dictionary[int, Dictionary] = {
 		&"speed": 0.7,
 	},
 	SoldiersWeapon.POWDER_BARREL: {&"range": 0.23, &"reload": 0.5, &"hit": 0.8, &"speed": 1.4},
+	# Un homme seul qui en vaut deux : il frappe double et reçoit moitié moins.
+	SoldiersWeapon.WAR_CLUB: {
+		&"range": 0.23, &"reload": 0.5, &"hit": 2.0, &"wounds": 0.5, &"building": 0.5, &"speed": 1.2,
+	},
+	SoldiersWeapon.MARMOSETS: {&"range": 0.0, &"hit": 0.0, &"ship": 0.0, &"building": 0.0},
 }  # Repère
 ## Des tireurs attaqués au contact se défendent à la baïonnette ou à la crosse : même force qu'au
 ## tir, en coups plus rapprochés. Des canonniers n'ont que leurs outils.
@@ -1155,10 +1208,25 @@ func wake_width(is_wide: bool) -> float:
 	return wake_loaded_width if is_wide else wake_empty_width
 
 
+## Navires que reçoit ce camp au départ, en plus de son navire amiral. Les Indigènes n'ont que
+## des pirogues.
+func starting_fleet_of(faction: int) -> Array[int]:
+	if faction != Faction.ISLANDER:
+		return starting_fleet
+	return starting_fleet.filter(
+		func(ship_class: int) -> bool: return ship_class == ShipClass.SMALL
+	)
+
+
 static func trial() -> Balance:
 	var balance := Balance.new()
 	balance.is_trial = true
 	balance.harvest_time /= TRIAL_SPEED
+	balance.happiness_time /= TRIAL_SPEED
+	balance.happiness_exploitation_time /= TRIAL_SPEED
+	balance.starting_happiness = TRIAL_RESERVE
+	balance.training_time /= TRIAL_SPEED
+	balance.feast_time /= TRIAL_SPEED
 	balance.indigo_time /= TRIAL_SPEED
 	balance.ship_build_time /= TRIAL_SPEED
 	for level: int in MAX_LEVEL:
@@ -1225,13 +1293,15 @@ func whole_loading_time(goods: int) -> float:
 
 ## Travail d'une cargaison au bout d'une route de cette longueur. Une route plus longue
 ## laisse moins de temps sur place : la durée totale est la même. Une charrette plus
-## rapide que l'ordinaire fait donc gagner du temps.
+## rapide que l'ordinaire fait donc gagner du temps. `pace` : voir `Troop.pace`.
 func loading_time_of(
-	port: Port, goods: int, road_length: float, house_level: int = 1, mill_level: int = 0
+	port: Port, goods: int, road_length: float, house_level: int = 1, mill_level: int = 0,
+	pace: float = 1.0
 ) -> float:
 	return maxf(
 		(
-			whole_loading_time(goods) / port.harvest_speed(self, goods, house_level, mill_level)
+			whole_loading_time(goods)
+			/ (port.harvest_speed(self, goods, house_level, mill_level) * pace)
 			- 2.0 * road_length / cart_speed
 		),
 		shortest_loading_time
@@ -1321,7 +1391,11 @@ func level_speed_of(ship: Ship) -> float:
 
 
 func stats_of(ship: Ship) -> ShipStats:
-	return ship_stats[ship.type] if ship.ship_class == ShipClass.NONE else class_stats[ship.ship_class]
+	if ship.ship_class == ShipClass.NONE:
+		return ship_stats[ship.type]
+	if ship.ship_class == ShipClass.SMALL and ship.is_pirogue():
+		return outrigger_stats
+	return class_stats[ship.ship_class]
 
 
 func length_of(ship: Ship) -> float:
@@ -1489,6 +1563,8 @@ func boarding_chance(ship: Ship, faction: int, target: Ship) -> float:
 		chance += boarding_chance_pirate
 	if ship.ship_class == ShipClass.WHALER:
 		chance += boarding_chance_whaler
+	if ship.is_pirogue():
+		chance += boarding_chance_pirogue
 	if ShipModule.GRAPNELS in ship.modules:
 		chance += grapnels_boarding_chance
 	return clampf(chance, boarding_chance_min, boarding_chance_max)
@@ -1741,6 +1817,15 @@ func extension_cost(level: int) -> Dictionary[int, int]:
 
 func extension_time(level: int) -> float:
 	return extension_base_time if level == 0 else upgrade_time[level - 1]
+
+
+## Ce que ce camp paie pour passer au niveau suivant.
+func upgrade_price(building: int, level: int, faction: int) -> Dictionary[int, int]:
+	var price: Dictionary[int, int] = Cost.for_faction(upgrade_cost(building, level), faction)
+	var late: int = level - (MAX_LEVEL - late_upgrade_happiness.size())
+	if faction == Faction.ISLANDER and late >= 0:
+		price[Goods.HAPPINESS] = late_upgrade_happiness[late]
+	return price
 
 
 ## Prix pour passer au niveau suivant. `Building.NONE` : le port lui-même.

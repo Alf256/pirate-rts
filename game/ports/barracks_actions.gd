@@ -7,12 +7,15 @@ extends RefCounted
 const NOBODY: String = "Aucune unité près de ce bâtiment"
 
 
-## `building` : Fort ou taverne, debout dans ce port du joueur. Là où ce camp ne recrute pas,
+## `building` : Fort ou taverne, debout dans ce port du joueur, sauf dans un village. Là où ce camp ne recrute pas,
 ## un bouton dit quoi bâtir.
 static func of(view: PlayerView, port: Port, building: int) -> Array[BarAction]:
 	var index: int = port.buildings.find(building)
 	var actions: Array[BarAction] = []
-	if not recruits_in(view, building):
+	if Barracks.is_village_of(view.balance(), view.player_id):
+		# Un Fort pris à un autre camp ne change rien : le village recrute.
+		actions = [_recruit_action(view, port), _special_action(view, port)]
+	elif not recruits_in(view, building):
 		actions.append(_elsewhere_action(view, port))
 	else:
 		var near: Array[Soldiers] = units_near(view, port)
@@ -20,6 +23,8 @@ static func of(view: PlayerView, port: Port, building: int) -> Array[BarAction]:
 		for weapon: int in SoldiersWeapon.of_faction(view.players[view.player_id].faction):
 			actions.append(_weapon_action(view, weapon, near))
 		actions.append(_refill_action(view, near))
+	if index < 0:
+		return actions
 	actions.append(BuildingActions.upgrade_of(view, port, index))
 	if port.damage_of(index) > 0.0:
 		actions.append(BuildingActions.repair(view, port, index))
@@ -88,8 +93,11 @@ static func _recruit_action(view: PlayerView, port: Port) -> BarAction:
 	var balance: Balance = view.balance()
 	var player: Player = view.players[view.player_id]
 	var action := BarAction.create(
-		SoldiersSystem.RECRUIT, Soldiers.NAMES[player.faction], Portraits.SOLDIERS[player.faction],
-		"%d soldats, qui marchent et prennent la mer sur vos navires" % balance.soldiers_per_unit,
+		SoldiersSystem.RECRUIT,
+		"Guerrier" if player.faction == Faction.ISLANDER else Soldiers.NAMES[player.faction],
+		Portraits.SOLDIERS[player.faction],
+		_describe_warrior(balance) if player.faction == Faction.ISLANDER
+		else "%d soldats, qui marchent et prennent la mer sur vos navires" % balance.soldiers_per_unit,
 		SoldiersSystem.recruit_order(port.id)
 	)
 	var count: int = SoldiersSystem.count_of(view.soldiers, view.player_id)
@@ -106,12 +114,30 @@ static func _recruit_action(view: PlayerView, port: Port) -> BarAction:
 	return action
 
 
+static func _describe_warrior(balance: Balance) -> String:
+	return "%s.\n%s\nIl en faut %d pour prendre un port, en %s" % [
+		WeaponChoice.USES[SoldiersWeapon.WAR_CLUB],
+		WeaponChoice.describe(balance, SoldiersWeapon.WAR_CLUB), balance.warriors_to_capture,
+		Countdown.text(balance.port_capture_time * balance.warriors_capture_slowdown),
+	]
+
+
+static func _describe_trainer(balance: Balance) -> String:
+	return "%s.\nClic droit sur un port ennemi, à %d unités au plus. Chaque cargaison ramenée : +%d points et %s.\nIl emmène %d ouistitis libres de la troupe" % [
+		WeaponChoice.USES[SoldiersWeapon.MARMOSETS], roundi(balance.theft_range),
+		balance.theft_points, GoodsNames.counted(Goods.HAPPINESS, balance.theft_happiness),
+		balance.marmosets_per_trainer,
+	]
+
+
 static func _special_action(view: PlayerView, port: Port) -> BarAction:
 	var balance: Balance = view.balance()
 	var weapon: int = SoldiersWeapon.special_of(view.players[view.player_id].faction)
 	var action := BarAction.create(
-		SoldiersSystem.RECRUIT_SPECIAL, Soldiers.SPECIAL_NAMES[weapon], Portraits.SPECIALISTS[weapon],
-		"%d hommes. %s.\n%s" % [
+		SoldiersSystem.RECRUIT_SPECIAL,
+		"Dresseur" if weapon == SoldiersWeapon.MARMOSETS else Soldiers.SPECIAL_NAMES[weapon],
+		Portraits.SPECIALISTS[weapon],
+		_describe_trainer(balance) if weapon == SoldiersWeapon.MARMOSETS else "%d hommes. %s.\n%s" % [
 			balance.special_unit_sizes[weapon], WeaponChoice.USES[weapon],
 			WeaponChoice.describe(balance, weapon),
 		],
@@ -132,6 +158,10 @@ static func _special_action(view: PlayerView, port: Port) -> BarAction:
 		action.ask_price(
 			Barracks.special_price(balance, view.players[view.player_id], port), view, port
 		)
+		if action.refusal.is_empty() and weapon == SoldiersWeapon.MARMOSETS:
+			action.refusal = view.players[view.player_id].troop.lack(
+				view.farm_carts, view.player_id, balance.marmosets_per_trainer
+			)
 	return action
 
 

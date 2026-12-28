@@ -373,7 +373,9 @@ func test_an_opponent_only_sees_porters_within_sight() -> void:
 
 ## Le trajet, puis le travail : rien ne se perd et rien ne se compte deux fois.
 func test_a_destroyed_building_gives_back_what_it_was_using() -> void:
-	_give(Building.WAREHOUSE, PLACE.orthogonal())
+	_give(Building.WAREHOUSE, PortExtension.place_of(
+		_state.map, _port.position, Building.WAREHOUSE
+	))
 	for wait: float in [3.0, 40.0]:
 		for building: int in [Building.DISTILLERY, Building.FORT, Building.SHIPYARD]:
 			_port.stockpile = STOCK.duplicate()

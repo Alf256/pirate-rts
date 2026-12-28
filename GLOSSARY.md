@@ -8,7 +8,20 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | --- | --- | --- |
 | Partie | `Match` | Une session de jeu, du départ à la victoire |
 | Joueur | `Player` | Un participant ; contrôle une seule civilisation |
-| Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE` |
+| Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE`, `ISLANDER` (Indigènes) |
+| El pueblo | `FactionModels.PUEBLO`, `Building.VILLAGE` | Le port des Indigènes, et ce qu'il sait bâtir |
+| Bonheur | `Happiness`, `Goods.HAPPINESS`, `HappinessSystem` | Ce que les Indigènes gagnent en vivant bien, et dépensent comme une ressource |
+| Camp des cueilleurs | `Deposit.VILLAGE_CAMPS` | Exploitation de nourriture des Indigènes : une treille et un carré de fruits, sans arbres. Ses règles sont celles d'un champ |
+| Camp de dressage | `Deposit.is_training_camp`, `Port.trains_marmosets`, `Troop.is_camp_in` | Ce que les Indigènes bâtissent sur un gisement de gibier : il ajoute des ouistitis à la troupe |
+| Troupe de ouistitis | `Troop`, `TroopSystem`, `TroopCount` | Les ouistitis d'un joueur indigène, pour tous ses villages. Ceux qu'il attribue à une exploitation (`FarmCart.hands`) y travaillent ; les autres, libres (`Troop.idle`), vont aux chantiers (`Worksite.pace`) |
+| Village de pêche | `Building.FISHING_HUT` | Cabane de pêcheur des Indigènes |
+| Pirogue | `ShipType.PIROGUE`, `Ship.is_pirogue` | Navire des Indigènes, sans canon ni classe : la grande pirogue, leur navire amiral, et la pirogue à balancier, leur petit navire |
+| Guerrier perroquet | `SoldiersWeapon.WAR_CLUB`, `LoneSoldier` | Unité d'un seul homme que recrute tout village des Indigènes (`Barracks.is_village_of`) |
+| Dresseur de ouistitis | `SoldiersWeapon.MARMOSETS`, `Soldiers.marmosets`, `Soldiers.loot` | Unité d'un seul homme qui ne se bat pas ; ses ouistitis volent les ports ennemis de sa terre |
+| Ouistiti | `Marmoset`, `MarmosetSystem` | Parti voler, loin de son dresseur ; un tir le fait fuir (`scare`). Ceux du village sont comptés par `Troop` |
+| Fête | `FeastSystem`, `Port.feast_time_left`, `Feast` | Donnée par un village contre du bonheur, elle rapporte des points de victoire à sa fin |
+| Pirogue de pêche | `ShipModels.Look.FISHING_CANOE` | Barque de pêche des Indigènes |
+| Allure d'emprunt | `FactionLook` | Camp dont un autre prend les modèles tant qu'il n'a pas les siens |
 | Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, gisements, emplacements et départs |
 | Île | `Island` | Terre que les navires contournent ; les côtes du continent en font partie |
 | Carte des côtes | `ShoreMap` | Distance à la côte lue par l'affichage de la mer ; sans effet sur les règles |
@@ -114,6 +127,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |
 | Porteurs | `Porters` | Ceux qui mènent la charrette d'un bâtiment qui consomme des ressources, et apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue |
 | Charrette | `Cart`, `CartNode` | Attelage d'une mule et de son conducteur, qui transporte une ressource à la fois sur les routes |
+| Sentier, porteur indigène | `Trailside`, `Carrier`, `MarmosetCarrier` | Route d'un village indigène, et le ouistiti qui y transporte une ressource à la place d'une charrette. `Carrier` est ce que l'affichage déplace, charrette ou ouistiti |
+| Niveaux du village, chantier indigène | `FactionModels.VILLAGE_LEVELS`, `FactionModels.VILLAGE_SITE`, `Balance.upgrade_price` | Ce que chaque niveau ajoute à El pueblo et à son grenier, la hutte en construction, et le prix d'un niveau pour un camp, en bonheur pour les deux derniers |
 | Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle en prend une dans la réserve (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) ; la nuit, elle rentre au dépôt (`REST`) et y dort (`is_resting`) |
 | Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
@@ -272,6 +287,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Configuration de partie | `MatchConfig` | Choix faits avant le départ : civilisations, départs, score à atteindre |
 | Salon | `Lobby` | Attente avant la partie : civilisations choisies et score à atteindre |
 | Pause | `set_paused`, `paused_by`, `PauseScreen` | Partie arrêtée pour tous par un joueur, jusqu'à ce que l'un d'eux la reprenne |
+| Style cartoon | `ArtStyle.is_cartoon` | Décor dessiné et plus léger, que chaque joueur choisit pour lui seul dans le salon (`CartoonPlants` : la planche des arbres, plantes et rochers) |
 | Partie d'essai | `is_trial` | Partie aux attentes divisées, aux réserves pleines et avec un navire de chaque classe (`starting_fleet`), pour tester vite |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
 | Adversaire de l'ordinateur | `ComputerPlayer` | Joueur sans personne derrière, ajouté par l'hôte dans le salon |

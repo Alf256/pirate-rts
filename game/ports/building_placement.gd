@@ -158,7 +158,8 @@ func _follow(pointer: Vector2) -> void:
 	var sites: Array[Worksite] = _view.worksites_of(port.id)
 	_refusal = BuildingGround.rejection_for(
 		_view.balance(), _map, _felled, port.position,
-		BuildingGround.taken_by(_map, port, sites), _building, _place, _turn
+		BuildingGround.taken_by(_map, port, sites), _building, _place, _turn,
+		Barracks.is_village_of(_view.balance(), _view.player_id)
 	)
 	if _refusal.is_empty():
 		_refusal = BuildingGround.refusal_of_farms(_view.balance(), _map, port, sites, _place)

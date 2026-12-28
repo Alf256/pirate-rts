@@ -50,6 +50,10 @@ const FOREIGN: Dictionary[int, String] = {
 const NEEDS_MILL: String = "Il faut d'abord un moulin dans cette ferme"
 
 
+static func foreign_text(faction: int, extension: int) -> String:
+	return UpgradeSystem.PLAIN if faction == Faction.ISLANDER else FOREIGN[extension]
+
+
 static func needs_skill(extension: int) -> String:
 	return "Il faut la compétence « %s »" % (
 		Balance.skill_list[FarmExtension.UNLOCKED[extension]].title
@@ -90,7 +94,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if not FarmExtension.is_allowed(extension, _goods(port, order), index):
 		return MISPLACED[extension]
 	if not FarmExtension.is_known_by(state.players[player_id].faction, extension):
-		return FOREIGN[extension]
+		return foreign_text(state.players[player_id].faction, extension)
 	if not FarmExtension.is_unlocked(state.balance, player_id, extension):
 		return needs_skill(extension)
 	if not FarmExtension.is_ready_for(port, extension, _goods(port, order), index):

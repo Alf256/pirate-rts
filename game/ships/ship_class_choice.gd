@@ -28,7 +28,7 @@ func _init() -> void:
 
 func show_ship(ship: Ship, view: PlayerView) -> void:
 	visible = (
-		ship.ship_class == ShipClass.SMALL
+		ship.ship_class == ShipClass.SMALL and not ship.is_pirogue()
 		and ShipClassSystem.missing_experience(view.balance(), ship) == 0
 	)
 	if visible:

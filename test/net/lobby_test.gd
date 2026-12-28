@@ -67,6 +67,28 @@ func test_a_match_is_with_or_without_computers() -> void:
 	assert_array(lobby.factions.keys()).contains_exactly([1])
 
 
+func test_the_computer_never_plays_the_islanders() -> void:
+	var lobby: Lobby = _lobby_of([1])
+	lobby.choose_faction(1, Faction.FRENCH)
+	lobby.toggle_computer(Faction.ISLANDER)
+	assert_bool(lobby.has_computers()).is_false()
+	lobby.set_computers(true)
+	assert_bool(lobby.has_computer(Faction.PIRATE)).is_true()
+
+
+## Un Indigène et deux ordinateurs : chacun a son départ.
+func test_an_islander_can_face_two_computers() -> void:
+	var lobby: Lobby = _lobby_of([1])
+	lobby.choose_faction(1, Faction.ISLANDER)
+	lobby.set_computers(true)
+	lobby.toggle_computer(Faction.FRENCH)
+	assert_bool(lobby.can_start()).is_true()
+	var ports: Array[Vector2] = lobby.match_config().start_ports
+	assert_int(ports.size()).is_equal(3)
+	for index: int in ports.size():
+		assert_int(ports.count(ports[index])).is_equal(1)
+
+
 func _lobby_of(peers: Array[int]) -> Lobby:
 	var lobby := Lobby.new()
 	for peer_id: int in peers:
@@ -84,3 +106,20 @@ func test_each_faction_starts_at_its_own_place_whatever_the_arrival_order() -> v
 	assert_array(lobby.match_config().start_positions).contains_exactly(
 		[map.start_positions[2], map.start_positions[0]]
 	)
+
+
+func test_islanders_take_the_start_of_an_absent_faction() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for others: Array in [
+		[], [Faction.FRENCH], [Faction.SPANISH], [Faction.PIRATE],
+		[Faction.FRENCH, Faction.SPANISH], [Faction.FRENCH, Faction.PIRATE],
+		[Faction.SPANISH, Faction.PIRATE],
+	]:
+		var lobby: Lobby = _lobby_of([1])
+		lobby.choose_faction(1, Faction.ISLANDER)
+		for index: int in others.size():
+			lobby.add_peer(index + 2)
+			lobby.choose_faction(index + 2, others[index])
+		var ports: Array[Vector2] = lobby.match_config().start_ports
+		assert_array(map.start_ports).contains([ports[0]])
+		assert_int(ports.count(ports[0])).is_equal(1)

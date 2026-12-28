@@ -8,6 +8,7 @@ const SHIPS: Dictionary[int, Texture2D] = {
 	Faction.FRENCH: preload("res://assets/hud/portraits/ship_french.jpg"),
 	Faction.SPANISH: preload("res://assets/hud/portraits/ship_spanish.jpg"),
 	Faction.PIRATE: preload("res://assets/hud/portraits/ship_pirate.jpg"),
+	Faction.ISLANDER: preload("res://assets/hud/portraits/ship_islander.jpg"),
 }
 ## Photos des modèles : petits navires et grandes classes, aux couleurs de chaque camp.
 const SHIP_MODELS: Dictionary[int, Dictionary] = {
@@ -54,6 +55,12 @@ const SHIP_MODELS: Dictionary[int, Dictionary] = {
 	ShipModels.Look.PIRAGUA: {
 		Faction.PIRATE: preload("res://assets/hud/ships/fishing_boat_pirate.png"),
 	},
+	ShipModels.Look.OUTRIGGER: {
+		Faction.ISLANDER: preload("res://assets/hud/ships/outrigger_islander.png"),
+	},
+	ShipModels.Look.FISHING_CANOE: {
+		Faction.ISLANDER: preload("res://assets/hud/ships/fishing_canoe_islander.png"),
+	},
 	ShipModels.Look.AVISO: {
 		Faction.ENGLISH: preload("res://assets/hud/ships/aviso_english.png"),
 	},
@@ -63,18 +70,35 @@ const PORTS: Dictionary[int, Texture2D] = {
 	Faction.FRENCH: preload("res://assets/hud/portraits/port_french.jpg"),
 	Faction.SPANISH: preload("res://assets/hud/portraits/port_spanish.jpg"),
 	Faction.PIRATE: preload("res://assets/hud/portraits/port_pirate.jpg"),
+	Faction.ISLANDER: preload("res://assets/hud/portraits/port_islander.jpg"),
 }
 const SOLDIERS: Dictionary[int, Texture2D] = {
 	Faction.ENGLISH: preload("res://assets/hud/portraits/soldiers_english.jpg"),
 	Faction.FRENCH: preload("res://assets/hud/portraits/soldiers_french.jpg"),
 	Faction.SPANISH: preload("res://assets/hud/portraits/soldiers_spanish.jpg"),
 	Faction.PIRATE: preload("res://assets/hud/portraits/soldiers_pirate.jpg"),
+	Faction.ISLANDER: preload("res://assets/hud/portraits/parrot_warrior.jpg"),
 }
+## Donner un ouistiti à une exploitation des Indigènes, ou le lui retirer.
+const MARMOSET_ADDED: Texture2D = preload("res://assets/hud/actions/marmoset_added_islander.png")
+const MARMOSET_RECALLED: Texture2D = preload("res://assets/hud/actions/marmoset_recalled_islander.png")
 ## Unités spéciales, d'après leur arme.
 const SPECIALISTS: Dictionary[int, Texture2D] = {
 	SoldiersWeapon.CANNON: preload("res://assets/hud/portraits/gunners.jpg"),
 	SoldiersWeapon.PIKE: preload("res://assets/hud/portraits/pikemen.jpg"),
 	SoldiersWeapon.POWDER_BARREL: preload("res://assets/hud/portraits/bombers.jpg"),
+	SoldiersWeapon.MARMOSETS: preload("res://assets/hud/portraits/marmoset_trainer.jpg"),
+}
+## Bâtiments indigènes, comme dans `FactionModels.VILLAGE`.
+const VILLAGE: Dictionary[int, Texture2D] = {
+	Building.WAREHOUSE: preload("res://assets/hud/actions/warehouse_islander.png"),
+	Building.FISHING_HUT: preload("res://assets/hud/actions/fishing_village_islander.png"),
+	Building.SAWMILL: preload("res://assets/hud/actions/loggers_camp_islander.png"),
+}
+const VILLAGE_CAMPS: Dictionary[int, Texture2D] = {
+	Goods.FOOD: preload("res://assets/hud/actions/gatherers_camp_islander.png"),
+	Goods.FURS: preload("res://assets/hud/actions/training_camp_islander.png"),
+	Goods.STONE: preload("res://assets/hud/actions/quarry_islander.png"),
 }
 const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WAREHOUSE: {
@@ -218,18 +242,28 @@ const RESERVES: Dictionary[int, Texture2D] = {
 ## Un navire amiral a le portrait de son type, même capturé ; les autres, la photo de leur modèle.
 static func ship(type: int, faction: int, ship_class: int = ShipClass.NONE) -> Texture2D:
 	if ship_class != ShipClass.NONE:
-		return SHIP_MODELS[ShipModels.look_of(type, faction, ship_class)][faction]
+		var images: Dictionary = SHIP_MODELS[ShipModels.look_of(type, faction, ship_class)]
+		if images.has(Faction.ISLANDER):
+			# Une pirogue ne change pas de couleurs, même prise.
+			return images[Faction.ISLANDER]
+		return images[FactionLook.of(faction)]
+	if type == ShipType.PIROGUE:
+		return SHIPS[Faction.ISLANDER]
 	if type == ShipType.of_faction(faction):
 		return SHIPS[faction]
 	return SHIPS[Faction.SPANISH if type == ShipType.GALLEON else Faction.FRENCH]
 
 
 static func building(kind: int, faction: int) -> Texture2D:
-	return BUILDINGS[kind][Building.style_of(kind, faction)]
+	if faction == Faction.ISLANDER and VILLAGE.has(kind):
+		return VILLAGE[kind]
+	return BUILDINGS[kind][FactionLook.of(Building.style_of(kind, faction))]
 
 
 static func exploitation(goods: int, faction: int) -> Texture2D:
-	if goods == Goods.FOOD and faction == Faction.FRENCH:
+	if faction == Faction.ISLANDER and VILLAGE_CAMPS.has(goods):
+		return VILLAGE_CAMPS[goods]
+	if faction == Faction.FRENCH and goods == Goods.FOOD:
 		return FRENCH_FARM
 	return EXPLOITATIONS[goods]
 
@@ -254,4 +288,4 @@ static func extension(kind: int, faction: int, is_field: bool) -> Texture2D:
 			images = WATER_SAWS
 		FarmExtension.NURSERY:
 			images = NURSERIES
-	return images.get(faction, images[Faction.FRENCH])
+	return images.get(FactionLook.of(faction), images[Faction.FRENCH])

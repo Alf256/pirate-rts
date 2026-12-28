@@ -5,7 +5,7 @@ const PORT: Vector2 = Vector2(50, 0)
 
 
 func test_every_goods_has_its_own_icon() -> void:
-	for goods: int in Goods.ALL:
+	for goods: int in Goods.ALL + [Goods.HAPPINESS]:
 		var texture: Texture2D = GoodsIcon.TEXTURES[goods]
 		assert_object(texture).is_not_null()
 		assert_int(GoodsIcon.TEXTURES.values().count(texture)).is_equal(1)

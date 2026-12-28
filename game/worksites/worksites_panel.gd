@@ -10,8 +10,8 @@ var _lines: Dictionary[int, Label] = {}
 
 func show_port(port: Port, view: PlayerView) -> void:
 	var sites: Array[Worksite] = view.worksites_of(port.id)
-	var faction: int = view.players[port.owner_id].faction
-	_carts.text = carts_text(view.site_carts_of(port.id))
+	var faction: int = view.faction_of(port.owner_id)
+	_carts.text = carts_text(view.site_carts_of(port.id), faction)
 	var ids: Array = sites.map(func(site: Worksite) -> int: return site.id)
 	for site_id: int in _lines.keys():
 		if site_id not in ids:
@@ -31,13 +31,14 @@ func line_for(site_id: int) -> Label:
 	return _lines.get(site_id)
 
 
-static func carts_text(carts: Array[SiteCart]) -> String:
+static func carts_text(carts: Array[SiteCart], faction: int = Faction.FRENCH) -> String:
 	var free: int = carts.filter(func(cart: SiteCart) -> bool:
 		return not cart.is_outside() and not cart.is_fleeing()
 	).size()
 	var busy: int = carts.size() - free
-	return "Charrettes de chantier : %d libre%s, %d occupée%s" % [
-		free, "s" if free > 1 else "", busy, "s" if busy > 1 else ""
+	return "%s de chantier : %d libre%s, %d occupé%s%s" % [
+		Cart.title(faction, true).capitalize(), free, "s" if free > 1 else "",
+		busy, "" if faction == Faction.ISLANDER else "e", "s" if busy > 1 else ""
 	]
 
 
@@ -46,11 +47,13 @@ static func title(site: Worksite, port: Port, faction: int) -> String:
 	var index: int = port.building_at(site.place)
 	match site.kind:
 		Worksite.Kind.BUILDING:
-			return Building.NAMES[site.building]
+			return Building.title(site.building, faction)
 		Worksite.Kind.EXPLOITATION:
 			return Deposit.title(site.goods, faction)
 		Worksite.Kind.REPAIR:
-			return "Réparation" if index < 0 else "%s à réparer" % Building.NAMES[port.buildings[index]]
+			return "Réparation" if index < 0 else (
+				"%s à réparer" % Building.title(port.buildings[index], faction)
+			)
 		Worksite.Kind.EXTENSION:
 			var goods: int = site.goods if index < 0 else Building.HARVESTS[port.buildings[index]]
 			return "%s niv. %d" % [
@@ -62,7 +65,9 @@ static func title(site: Worksite, port: Port, faction: int) -> String:
 		]
 	if index < 0:
 		return "Port niv. %d" % (port.level + 1)
-	return "%s niv. %d" % [Building.NAMES[port.buildings[index]], port.building_levels[index] + 1]
+	return "%s niv. %d" % [
+		Building.title(port.buildings[index], faction), port.building_levels[index] + 1,
+	]
 
 
 static func _next_level(site: Worksite, port: Port) -> int:
@@ -70,10 +75,12 @@ static func _next_level(site: Worksite, port: Port) -> int:
 
 
 static func progress_of(site: Worksite) -> String:
+	if site.pace == 0.0:
+		return "attend un ouistiti libre"
 	var wanted: int = Cost.units(site.price)
 	var brought: int = Cost.units(site.brought)
 	if brought == wanted:
-		return Countdown.text(site.time_left())
+		return Countdown.text(site.time_left() / site.pace)
 	var deliveries: String = "%d/%d livraison%s" % [brought, wanted, "s" if wanted > 1 else ""]
 	return deliveries if site.is_working else "%s, les ouvriers attendent" % deliveries
 

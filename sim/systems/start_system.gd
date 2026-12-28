@@ -2,7 +2,7 @@ class_name StartSystem
 extends GameSystem
 ## Donne à chaque joueur son navire de départ, avec un explorateur à bord, et son
 ## port. Celui d'un marchand a déjà du stock. Une partie d'essai remplit tout et ajoute un
-## navire de chaque classe.
+## navire de chaque classe que son camp sait mener.
 
 ## Places essayées sur chaque cercle autour du navire amiral, et nombre de cercles.
 const PLACES: int = 12
@@ -16,7 +16,7 @@ func setup(state: Match, config: MatchConfig) -> void:
 		ship.has_explorer = true
 		ship.is_flagship = true
 	for index: int in config.factions.size():
-		for ship_class: int in state.balance.starting_fleet:
+		for ship_class: int in state.balance.starting_fleet_of(config.factions[index]):
 			var place: Vector2 = _free_place(state, config.start_positions[index])
 			state.add_ship(index + 1, place, 0.0, ship_class)
 	for index: int in config.factions.size():

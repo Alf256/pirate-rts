@@ -20,8 +20,8 @@ const LABOURERS_MODEL: PackedScene = preload("res://assets/models/labourers_engl
 
 
 func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
-	for scene: PackedScene in ShipModels.SCENES.values():
-		_assert_size(_length(scene, ModelScale.SHIP), 8.4)
+	for look: int in ShipModels.SCENES:
+		_assert_size(_ship_length(look), 8.4)
 	for ship_class: int in SHIP_LENGTHS:
 		_assert_size(8.4 * ModelScale.SHIP_CLASSES[ship_class], SHIP_LENGTHS[ship_class])
 	for faction: int in FactionModels.PORTS:
@@ -81,8 +81,8 @@ func test_from_the_farmer_to_the_island_each_is_larger_than_the_one_before() -> 
 ## La simulation ne connaît que ces nombres, pas les modèles.
 func test_the_rules_know_the_size_of_the_ships() -> void:
 	var balance := Balance.new()
-	for scene: PackedScene in ShipModels.SCENES.values():
-		_assert_size(_length(scene, ModelScale.SHIP), balance.ship_length)
+	for look: int in ShipModels.SCENES:
+		_assert_size(_ship_length(look), balance.ship_length)
 	assert_dict(balance.class_sizes).is_equal(ModelScale.SHIP_CLASSES)
 	for scene: PackedScene in FactionModels.PORTS.values():
 		# Un navire qui vient droit sur un port s'arrête avant le bout du ponton.
@@ -129,6 +129,12 @@ func test_signs_stay_above_the_model_when_zooming_in() -> void:
 		assert_float(port.get_node("Signs/LevelLabel").position.y).is_greater(
 			_height(scene, ModelScale.PORT)
 		)
+
+
+func _ship_length(look: int) -> float:
+	return _length(
+		ShipModels.SCENES[look], ShipModels.scale_of(look as ShipModels.Look, ShipClass.NONE)
+	)
 
 
 func _assert_size(size: float, expected: float) -> void:
