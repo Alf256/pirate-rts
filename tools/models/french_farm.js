@@ -212,7 +212,8 @@ function courtyard(b) {
   wall(b, [3.5, -3.6], [3.5, -0.9], 0.6);
   well(b, -0.55, 0.75);
   for (const [x, seed] of [[-0.05, 4], [1.15, 5]]) pot(b, x, GROUND, -0.35, seed);
-  flagpole(b, 'french', 3.62, 0, 2.78, 2.7);
+  // Le drapeau flotte plus haut que les cheminées.
+  flagpole(b, 'french', 3.62, 0, 2.78, 6);
   hens(b, [[0.3, 1.5, 0.6], [0.8, 1.8, 2.5], [1.2, 1.2, 1.9]],
     [[0.2, 0.5], [1.5, 0.5], [1.6, 1.8], [0.3, 1.9]], GROUND + 0.04);
   b.rounds('gardener', [[0.2, GROUND, 0.1, Math.PI], [1.15, GROUND, 0.1, Math.PI], [1.4, GROUND, 1.6, -Math.PI / 2]]);
