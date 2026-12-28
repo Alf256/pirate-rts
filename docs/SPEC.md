@@ -264,7 +264,7 @@ Propres aux Espagnols :
 - Rien n'est écrit au-dessus d'une unité à terre. Une barre dit combien restent debout quand elle est choisie, ou pendant 5 secondes après une perte. Le nombre se lit dans la barre de commande, ou en passant la souris sur l'unité, à soi comme à l'ennemi.
 - À terre, une unité voit à 60 unités autour d'elle.
 - Chaque unité se reconnaît à sa tenue : casaque bleue à croix blanche et chapeau à plume, morion et cuirasse, manteaux et foulards dépareillés. Une troupe marche au pas et tire ensemble, des boucaniers non.
-- Un soldat perdu tombe sur place ; son corps reste quelques secondes, puis disparaît. C'est un décor.
+- Un soldat perdu tombe sur place ; son corps reste trois quarts de minute, même si son unité est détruite, puis disparaît. C'est un décor.
 - Les soldats d'un joueur absent s'arrêtent, mais se défendent.
 
 ### Fort et taverne
@@ -323,6 +323,7 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
 - Changer d'arme : un bouton du panneau, du menu du port devenu Fort ou de celui de la taverne, à moins de 30 unités de là où l'on recrute. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
+- Des tireurs atteints par une épée, un sabre ou une pique (à moins de 5,5 unités) doivent se battre au corps à corps contre cette unité : à la baïonnette pour les Français et les Anglais, à coups de crosse pour les autres. Leurs coups sont deux fois plus fréquents et deux fois plus faibles que leurs tirs ; des canonniers frappent quatre fois moins fort. Ils peuvent encore battre en retraite sur ordre, et reprennent leur arme une fois l'ennemi mort ou parti.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Une charrette n'en rapporte pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
 - Tous voient l'arme et le niveau d'une unité ; son propriétaire voit aussi son expérience.

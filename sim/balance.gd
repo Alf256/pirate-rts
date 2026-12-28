@@ -1047,6 +1047,12 @@ var weapon_effects: Dictionary[int, Dictionary] = {
 	},
 	SoldiersWeapon.POWDER_BARREL: {&"range": 0.23, &"reload": 0.5, &"hit": 0.8, &"speed": 1.4},
 }  # Repère
+## Des tireurs attaqués au contact se défendent à la baïonnette ou à la crosse : même force qu'au
+## tir, en coups plus rapprochés. Des canonniers n'ont que leurs outils.
+var hand_to_hand: Dictionary[StringName, float] = {&"range": 0.25, &"reload": 0.5, &"hit": 0.5}
+var hand_to_hand_gunners: float = 0.25  # Repère
+## Le temps de se mettre en garde, au plus, quand l'ennemi arrive.
+var guard_time: float = 0.8
 ## Sous cette distance, un canon pointe mal.
 var cannon_close_range: float = 12.0  # Repère
 ## Expérience : un point par soldat abattu, davantage pour un bâtiment ou un navire
@@ -1476,6 +1482,8 @@ func soldiers_range_of(soldiers: Soldiers) -> float:
 
 
 func soldiers_reload_time_of(soldiers: Soldiers) -> float:
+	if soldiers.is_hand_to_hand:
+		return soldiers_reload_time * hand_to_hand[&"reload"]
 	return soldiers_reload_time * weapon_factor(soldiers, &"reload")
 
 

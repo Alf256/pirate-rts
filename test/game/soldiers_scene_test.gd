@@ -425,7 +425,7 @@ func test_a_lost_unit_is_seen_falling() -> void:
 	var display: SoldiersDisplay = _scene.get_node("SoldiersDisplay")
 	_client.event_received.emit(MatchEvent.create(LandCombatSystem.FIRED, {
 		"soldiers_id": _unit.id, "from": _unit.position, "to": Vector2(30, 14), "at_ship": false,
-		"weapon": SoldiersWeapon.GRENADES,
+		"weapon": SoldiersWeapon.GRENADES, "is_hand_to_hand": false,
 	}))
 	_state.soldiers.erase(_unit.id)
 	_show()
