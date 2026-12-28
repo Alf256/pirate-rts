@@ -4,7 +4,7 @@ extends Node3D
 
 const LIFETIME: float = 2.6
 const CLODS := Color(0.3, 0.21, 0.14)
-const DUST := Color(0.62, 0.52, 0.4, 0.75)
+const DUST := Color(0.62, 0.52, 0.4, 0.3)
 const SIZE: float = 0.4
 
 
