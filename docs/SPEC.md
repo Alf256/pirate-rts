@@ -18,6 +18,7 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Chacun pour soi, sans alliance officielle.
 - L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, retour des charrettes, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 500 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 600 de chaque au niveau 1 : de quoi bâtir et améliorer tous les bâtiments et toutes les extensions d’une colonie.
 - Dans une partie d'essai, chaque joueur commence aussi avec cinq navires de plus : le petit navire de son camp, une frégate, un galion, un vaisseau de ligne et un baleinier. Sa limite de flotte monte de cinq, donc il peut construire comme d'habitude. Un banc de 4 baleines vit près de chaque port de départ, à moins d'une minute de navigation.
+- **Pause** : la touche F3 arrête la partie pour tous les joueurs, et n'importe lequel la reprend de la même façon. Une feuille en haut de l'écran dit qui l'a arrêtée. Rien n'avance et aucun ordre ne passe, mais chacun peut encore parcourir la carte et lire les menus. La mer continue de bouger. Un joueur qui revient pendant une pause la retrouve.
 
 ### Paliers
 

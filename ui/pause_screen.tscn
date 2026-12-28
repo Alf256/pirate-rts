@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/pause_screen.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="theme"]
+
+[node name="PauseScreen" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1")
+
+[node name="Sheet" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -170.0
+offset_top = 64.0
+offset_right = 170.0
+offset_bottom = 150.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Lines" type="VBoxContainer" parent="Sheet"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Heading" type="Label" parent="Sheet/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Partie en pause"
+horizontal_alignment = 1
+
+[node name="Author" type="Label" parent="Sheet/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Sheet/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "F3 pour reprendre"
+horizontal_alignment = 1
