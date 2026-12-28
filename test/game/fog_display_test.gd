@@ -58,10 +58,10 @@ func test_a_free_site_shows_no_sign_before_it_is_found() -> void:
 		assert_bool(sites.node_for(site.id).visible).is_equal(_fog.is_known(site.position))
 
 
-func test_the_edge_tightens_smoothly_at_night_and_the_moon_says_so() -> void:
+func test_the_edge_tightens_smoothly_at_night_and_the_dial_says_so() -> void:
 	var balance: Balance = _state.balance
-	var sign: NightSign = _scene.find_child("NightSign", true, false)
-	assert_bool(sign.visible).is_false()
+	var dial: DayDial = _scene.find_child("DayDial", true, false)
+	assert_str(dial.get_tooltip()).contains("Il fait jour")
 	assert_float(_widest()).is_equal(balance.port_vision)
 	_state.time = balance.day_duration
 	_show()
@@ -73,9 +73,7 @@ func test_the_edge_tightens_smoothly_at_night_and_the_moon_says_so() -> void:
 	assert_float(last).is_equal_approx(balance.port_vision * balance.night_vision, 0.01)
 	_state.time = balance.day_duration + balance.twilight_duration + 5.0
 	_show()
-	assert_bool(sign.visible).is_true()
-	assert_str((sign.get_node("%VisionShare") as Label).text).is_equal("vue 50 %")
-	assert_str(sign.tooltip_text).contains("moins loin").contains("295 s")
+	assert_str(dial.get_tooltip()).contains("moins loin").contains("295 s")
 	assert_str((_scene.find_child("Notice", true, false) as Label).text).contains("La nuit tombe")
 
 
