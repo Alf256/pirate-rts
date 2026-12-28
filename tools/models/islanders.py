@@ -1072,7 +1072,7 @@ def loggers_camp():
     return m
 
 
-def crag(m, x, z, r, h, turn=0, color='#99938a'):
+def crag(m, x, z, r, h, turn=0, color='#8f8373'):
     """Pan de roche à facettes, le dessus plus clair."""
     with m.at(x, 0, z, turn):
         n = 6
