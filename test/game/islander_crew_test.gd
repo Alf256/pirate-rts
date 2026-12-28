@@ -23,6 +23,17 @@ func test_the_whaleboat_of_a_captured_whaler_is_rowed_by_islanders() -> void:
 	_check_painted(boat._crew, ShipCrew.LOOKS)
 
 
+func test_a_captured_ship_sails_under_the_sun() -> void:
+	for look: ShipModels.Look in ShipModels.CREW:
+		var model: Node3D = auto_free(ShipModels.create(look, Faction.ISLANDER))
+		var cloth: ShaderMaterial = (model.find_child("cloth", true, false) as MeshInstance3D).material_override
+		assert_object(cloth.get_shader_parameter("cloth")).is_same(ShipModels.ISLANDER_CLOTH)
+	for faction: int in FlagshipPennant.FACTION_COLUMNS:
+		var cloth: ShaderMaterial = ShipModels.cloth_of(faction)
+		assert_object(cloth.get_shader_parameter("cloth")).is_not_same(ShipModels.ISLANDER_CLOTH)
+		assert_float(cloth.get_shader_parameter("faction_column")).is_equal(float(FlagshipPennant.FACTION_COLUMNS[faction]))
+
+
 func test_other_crews_keep_their_painted_picture() -> void:
 	for faction: int in FactionModels.SAILORS:
 		if faction == Faction.ISLANDER:
