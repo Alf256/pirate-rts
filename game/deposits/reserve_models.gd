@@ -50,26 +50,34 @@ static func create(
 	faction: int, goods: int, level: int, building: int = Building.NONE
 ) -> Node3D:
 	var reserve: Node3D = FactionModels.create(scene(faction, goods, building))
-	var box := AABB()
-	for part: MeshInstance3D in reserve.find_children("*", "MeshInstance3D", true, false):
-		var bounds: AABB = TownLife.within(reserve, part) * part.get_aabb()
-		box = bounds if box.size == Vector3.ZERO else box.merge(bounds)
-	var foot := Vector3(box.get_center().x, 0.0, box.get_center().z)
-	reserve.scale = Vector3.ONE * SIZES[level - 1]
-	reserve.position = foot * (1.0 - SIZES[level - 1])
+	fit(reserve, faction, goods, level, building)
 	return reserve
 
 
-## La réserve d'une exploitation indigène, à l'échelle de la carte.
-static func create_granary(level: int) -> Node3D:
-	var granary: Node3D = FactionModels.create(FactionModels.VILLAGE[Building.WAREHOUSE])
-	granary.scale = Vector3.ONE * ModelScale.BUILDING * GRANARY_SHARE * SIZES[level - 1]
-	return granary
+## Met ce modèle, la réserve ou son chantier, à la taille de ce niveau, sans bouger son milieu.
+static func fit(
+	model: Node3D, faction: int, goods: int, level: int, building: int = Building.NONE
+) -> void:
+	var foot: Vector3 = ExtensionModels.foot_of(scene(faction, goods, building))
+	var size: float = SIZES[level - 1]
+	if is_granary(faction, goods, building):
+		size *= GRANARY_SHARE
+	model.scale = Vector3.ONE * size
+	model.position = foot * (1.0 - size)
+
+
+## Le petit grenier des Indigènes. Leur scierie et leur carrière n'ont pas encore le leur.
+static func is_granary(faction: int, goods: int, building: int) -> bool:
+	return faction == Faction.ISLANDER and (
+		building == Building.FISHING_HUT or goods in [Goods.FOOD, Goods.FURS]
+	)
 
 
 ## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement. Un camp
 ## que personne ne joue prend l'allure des Français.
 static func scene(faction: int, goods: int, building: int = Building.NONE) -> PackedScene:
+	if is_granary(faction, goods, building):
+		return FactionModels.VILLAGE[Building.WAREHOUSE]
 	var look: int = FactionLook.of(faction)
 	if building == Building.FISHING_HUT:
 		return FISH_STORES.get(look, FISH_STORES[Faction.FRENCH])

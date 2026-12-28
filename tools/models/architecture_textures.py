@@ -180,10 +180,11 @@ def shingles(rng,base,wooden):
     side=smooth(.0010,.009,edge)
     lower=1-smooth(.0,.075,1-along)
     rgb=color(base,tint*(1+.28*grain+.23*broad))
-    rgb+=tone[...,None]*np.array([4,3,2])
+    # Une ardoise tire sur le brun, sa voisine sur le bleu.
+    rgb+=tone[...,None]*np.array([4,3,2] if wooden else [6,3,-2])
     weather=smooth(.14,.37,broad)
-    rgb=lerp(rgb,color([132,136,124] if wooden else [118,127,137],.92+.21*grain),weather*.27)
-    rgb=lerp(color([30,27,22] if wooden else [16,26,52],.94+.28*grain),rgb,side)
+    rgb=lerp(rgb,color([132,136,124] if wooden else [126,129,128],.92+.21*grain),weather*.27)
+    rgb=lerp(color([30,27,22] if wooden else [27,30,36],.94+.28*grain),rgb,side)
     h=.18+.40*side+.19*along*side+.08*grain+.05*broad-.12*lower
     rough=(.85 if wooden else .76)+.13*grain+.05*weather
     ao=.73+.27*side-.10*lower
@@ -243,7 +244,7 @@ def make(name,seed):
     elif name=="greyPlanks": result=wood(rng,[111,105,87],silver=.73)
     elif name=="stone": result=masonry(rng,[138,129,112],6,4)
     elif name=="redRoof": result=clay(rng,[143,74,54])
-    elif name=="blueRoof": result=shingles(rng,[54,86,146],False)
+    elif name=="blueRoof": result=shingles(rng,[88,99,115],False)
     elif name=="orangeRoof": result=clay(rng,[196,122,74])
     elif name=="shingles": result=shingles(rng,[111,96,74],True)
     elif name=="plaster": result=plaster(rng,[219,207,181])

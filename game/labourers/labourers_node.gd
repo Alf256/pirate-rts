@@ -16,6 +16,8 @@ const TASKS: Dictionary[int, Task] = {
 	Goods.SPICES: Task.BASKET,
 	Goods.FURS: Task.GUN,
 }
+## Combien ils sont dans le modèle.
+const TEAM: int = 4
 ## Au travail, ils se mettent côte à côte pour ne pas se gêner, en unités du modèle.
 const WORK_GAP: float = 2.0
 
@@ -49,6 +51,8 @@ var _work_yaw: float = 0.0
 var _walk: float = 0.0
 var _work: float = 0.0
 var _meshes: Array[Node] = []
+## Ceux du modèle qui ne sont pas venus (`show_hands`).
+var _absent: Array[Node] = []
 ## Place de chacun dans le groupe en marche.
 var _places: Array[Vector3] = []
 ## Le chemin de chacun jusqu'à la maison, ou rien, et sa place au départ.
@@ -71,6 +75,20 @@ func set_faction(faction: int) -> void:
 	_meshes = model.find_children("*", "MeshInstance3D", true, false)
 	for mesh: MeshInstance3D in _meshes:
 		_places.append(mesh.position)
+
+
+## Combien d'entre eux sont là, de 0 à `TEAM`. Personne n'arrive ni ne part sur le chemin de la
+## maison : ce sera pour le lendemain.
+func show_hands(count: int) -> void:
+	if count == _meshes.size() or is_away():
+		return
+	while _meshes.size() > count:
+		_absent.push_front(_meshes.pop_back())
+		(_absent[0] as MeshInstance3D).visible = false
+	while _meshes.size() < count and not _absent.is_empty():
+		_meshes.append(_absent.pop_front())
+		(_meshes[-1] as MeshInstance3D).visible = true
+	_set_all(&"task", _task)
 
 
 ## Ils attendent, sans outil.

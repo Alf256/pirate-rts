@@ -110,3 +110,16 @@ func test_gatherers_have_no_mill_but_a_reserve() -> void:
 	assert_bool(FarmExtension.is_known_by(Faction.ISLANDER, FarmExtension.MILL)).is_false()
 	assert_bool(FarmExtension.is_known_by(Faction.PIRATE, FarmExtension.MILL)).is_true()
 	assert_bool(FarmExtension.is_known_by(Faction.ISLANDER, FarmExtension.RESERVE)).is_true()
+	var village: Port = _port(ISLANDER_ID)
+	village.opened = [Goods.FOOD]
+	_fill(village)
+	assert_str(_simulation.submit(ISLANDER_ID, FarmExtensionSystem.farm_order(
+		FarmExtensionSystem.EXTEND_MILL, village.id, Goods.FOOD
+	))).contains("moulin")
+
+
+func test_every_refused_extension_says_why() -> void:
+	for faction: int in Lobby.FACTIONS:
+		for extension: int in FarmExtension.NAMES:
+			if not FarmExtension.is_known_by(faction, extension):
+				assert_bool(FarmExtensionSystem.FOREIGN.has(extension)).is_true()

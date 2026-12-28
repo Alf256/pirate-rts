@@ -53,14 +53,18 @@ func test_its_people_sleep_in_the_hut() -> void:
 		assert_bool(_deposits.node_for(deposit).workers().is_away()).is_true()
 
 
-func test_its_reserve_is_a_granary_in_the_yard() -> void:
+func test_its_reserve_is_a_granary_where_the_player_put_it() -> void:
 	_port.reserve_levels[Goods.FOOD] = 1
 	_show()
 	var node: DepositNode = _deposits.node_for(_map.deposits[0])
-	var yard: Vector2 = _map.farm_yard(_map.deposits[0]).place
-	assert_bool(node.get_children().any(func(part: Node) -> bool:
-		return part is Node3D and MapSpace.to_map((part as Node3D).global_position).distance_to(yard) < 0.1
-	)).is_true()
+	var spot: Vector2 = FarmDomain.of_farm(
+		_state.balance, _map, _port, [] as Array[Worksite], _map.deposits[0]
+	).spot_of(FarmExtension.RESERVE).place
+	assert_object(node._granary).is_not_null()
+	var middle: Vector3 = node._granary.global_transform * ExtensionModels.foot_of(
+		FactionModels.VILLAGE[Building.WAREHOUSE]
+	)
+	assert_float(MapSpace.to_map(middle).distance_to(spot)).is_less(0.6)
 
 
 func test_a_camp_becomes_a_farm_when_its_village_is_taken() -> void:

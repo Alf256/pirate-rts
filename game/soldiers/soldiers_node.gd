@@ -128,9 +128,9 @@ func fire(direction: Vector2) -> void:
 		if _figures[index].fallen < 0.0:
 			_figures[index].shot = -BAND_SHOT_GAP * index if _is_band else 0.0
 	if _cannon != null:
-		get_tree().create_timer(SHOT).timeout.connect(_fire_cannon)
+		get_tree().create_timer(SHOT, false).timeout.connect(_fire_cannon)
 	elif _weapon == Weapon.GUN:
-		get_tree().create_timer(SHOT).timeout.connect(_smoke)
+		get_tree().create_timer(SHOT, false).timeout.connect(_smoke)
 
 
 func standing_count() -> int:

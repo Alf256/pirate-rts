@@ -10,8 +10,6 @@ const DECKS: Array[String] = ["quay"]
 const FACES: Array[String] = ["market", "fishing", "garden"]
 ## Le rivage est relevé à ce pas, puis partagé par tous les points voisins.
 const STEP: float = 0.25
-## De ce côté du port, l'aile est le miroir de son modèle.
-const MIRRORED: int = -1
 
 
 ## Axes et origine d'un point du rivage : vers la mer, puis en s'éloignant du port.
@@ -86,20 +84,9 @@ static func _bend(mesh: Mesh, root: Transform3D, wing: PortWing, piece: StringNa
 			)).normalized()
 		arrays[Mesh.ARRAY_VERTEX] = points
 		arrays[Mesh.ARRAY_NORMAL] = normals
-		if wing.side == MIRRORED:
-			arrays[Mesh.ARRAY_INDEX] = _turned_over(arrays[Mesh.ARRAY_INDEX])
 		bent.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		bent.surface_set_material(surface, mesh.surface_get_material(surface))
 	return bent
-
-
-## Les mêmes triangles dans l'autre sens : un tablier en miroir garde sa face vers le ciel.
-static func _turned_over(indices: PackedInt32Array) -> PackedInt32Array:
-	for corner: int in range(0, indices.size(), 3):
-		var second: int = indices[corner + 1]
-		indices[corner + 1] = indices[corner + 2]
-		indices[corner + 2] = second
-	return indices
 
 
 static func _shared(

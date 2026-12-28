@@ -13,6 +13,7 @@ class Seat:
 	var client: MatchClient
 	var view: PlayerView
 	var rejections: Array[String] = []
+	var paused_by: int = 0
 	var endings: Array[String] = []
 
 
@@ -174,6 +175,39 @@ func test_absent_player_comes_back_to_the_same_place() -> void:
 	)
 
 
+func test_a_pause_stops_the_match_for_everyone_until_someone_resumes() -> void:
+	await _start_match_of_three()
+	_seats[1].client.ask_pause(true)
+	for seat: Seat in _seats:
+		await _wait_until(func() -> bool: return seat.paused_by == 2)
+	var time: float = _seats[0].view.time
+	var ship: Ship = _seats[2].view.own_ships()[0]
+	_seats[2].client.send_order(
+		MovementSystem.move_order([ship.id], ship.position + Vector2(40, 0))
+	)
+	await _wait_until(func() -> bool: return not _seats[2].rejections.is_empty())
+	assert_str(_seats[2].rejections[0]).contains("pause")
+	await await_millis(400)
+	assert_float(_seats[0].view.time).is_equal(time)
+
+	_seats[2].client.ask_pause(false)
+	for seat: Seat in _seats:
+		await _wait_until(func() -> bool: return seat.paused_by == 0)
+		await _wait_until(func() -> bool: return seat.view.time > time + 0.2)
+
+
+func test_a_player_who_comes_back_during_a_pause_sees_it_and_the_map() -> void:
+	await _start_match_of_three()
+	_seats[0].client.ask_pause(true)
+	var guest: Seat = _seats[1]
+	guest.session.leave()
+	await _wait_until(func() -> bool: return _seats[0].view.players[2].is_absent)
+	guest.view = null
+	guest.paused_by = 0
+	guest.session.join("127.0.0.1", PORT)
+	await _wait_until(func() -> bool: return guest.view != null and guest.paused_by == 1)
+
+
 func test_stranger_cannot_take_the_place_of_an_absent_player() -> void:
 	await _start_match_of_three()
 	_seats[1].session.leave()
@@ -287,6 +321,7 @@ func _add_seat(tokens: RejoinTokens = RejoinTokens.new()) -> Seat:
 		func(client: MatchClient) -> void:
 			seat.client = client
 			client.view_received.connect(func(view: PlayerView) -> void: seat.view = view)
+			client.pause_changed.connect(func(by: int) -> void: seat.paused_by = by)
 			client.order_rejected.connect(func(why: String) -> void: seat.rejections.append(why))
 	)
 	seat.branch.add_child(seat.session)

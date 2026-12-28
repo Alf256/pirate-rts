@@ -56,6 +56,13 @@ func _spot_of(site: Worksite, view: PlayerView) -> Doorway:
 	if site.kind == Worksite.Kind.BUILDING:
 		return Doorway.of_site(_map, site.building, site.place, site.turn, balance)[0]
 	var index: int = port.building_at(site.place)
+	if site.extension != FarmExtension.NONE and index >= 0:
+		var spot: ExtensionSpot = FarmDomain.of_building(
+			balance, _map, port, [site], index
+		).spot_of(site.extension)
+		return Doorway.create(spot.place, Vector2.from_angle(Doorway.heading_of(
+			_map, port.buildings[index], site.place, port.building_turns[index]
+		)), spot.radius())
 	if index >= 0:
 		return Doorway.of_building(_map, port, index, balance)[0]
 	return Doorway.of_port(_map, port.position, balance)[0]

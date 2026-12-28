@@ -118,7 +118,7 @@ func _show_loss(event: MatchEvent) -> void:
 	node.show_place(node.position)
 	node.show_count(event.data["count"] as int, true)
 	node.show_count(0)
-	get_tree().create_timer(BURIAL_TIME).timeout.connect(node.queue_free)
+	get_tree().create_timer(BURIAL_TIME, false).timeout.connect(node.queue_free)
 
 
 func _place_at(point: Vector2) -> Vector3:

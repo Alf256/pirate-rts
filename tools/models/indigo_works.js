@@ -14,7 +14,7 @@ import { lump, random } from './shared.js';
  */
 
 /** Elle remplit la place que la cour lui garde. */
-const SPREAD = 1.2;
+export const SPREAD = 1.2;
 const WALL = 0.13;
 /** Sous le sol, pour suivre la pente. */
 const ROOT = -0.45;
@@ -152,15 +152,19 @@ function cistern(b, x, z) {
 }
 
 /** Son milieu est celui de la place que la cour lui garde. */
+export const atWorks = (b, draw) => b.at(0.42, 0, 0.6, 0, draw);
+
 function works(level) {
   const b = new Builder();
-  b.at(0.42, 0, 0.6, 0, () => draw(b, level));
+  atWorks(b, () => drawWorks(b, level));
   return b.build(SCALE * SPREAD);
 }
 
-function draw(b, level) {
+/** `isBare` : encore en chantier, ses cuves sont vides et rien n'y pousse. */
+export function drawWorks(b, level, isBare = false) {
   const vats = BASINS.slice(0, level > 1 ? 3 : 2);
-  for (const vat of vats) basin(b, vat);
+  for (const vat of vats) basin(b, isBare ? { ...vat, water: 'shadow' } : vat);
+  if (isBare) return;
   for (let i = 1; i < vats.length; i++) spout(b, vats[i - 1], vats[i], vats[i - 1].water);
   steeping(b, vats[0], 5);
   beaters(b, vats[1], [1, 1, 2, 3, 3][level - 1]);

@@ -69,6 +69,31 @@ func test_right_click_without_selection_gives_no_order() -> void:
 	assert_vector(_ship.position).is_equal(start)
 
 
+func test_a_key_pauses_the_match_while_the_camera_still_moves() -> void:
+	await _host_alone()
+	var session: NetSession = _runner.find_child("NetSession", true, false)
+	var pause: PauseScreen = _runner.find_child("PauseScreen", true, false)
+	assert_bool(pause.visible).is_false()
+	_tap(PauseScreen.KEY)
+	await get_tree().create_timer(0.1).timeout
+	assert_bool(pause.visible).is_true()
+	assert_bool(get_tree().paused).is_true()
+	var time: float = session._host._simulation._state.time
+	var size: float = _camera.size
+	_click(MOUSE_BUTTON_WHEEL_UP, _on_screen(_ship.position))
+	await get_tree().create_timer(0.3).timeout
+	assert_float(_camera.size).is_less(size)
+	assert_float(session._host._simulation._state.time).is_equal(time)
+	_tap(PauseScreen.KEY)
+	await get_tree().create_timer(0.3).timeout
+	assert_bool(pause.visible).is_false()
+	assert_float(session._host._simulation._state.time).is_greater(time)
+	_tap(PauseScreen.KEY)
+	await get_tree().create_timer(0.1).timeout
+	_press("LeaveButton")
+	assert_bool(get_tree().paused).is_false()
+
+
 func test_victory_shows_the_ranking_until_the_player_leaves() -> void:
 	await _host_alone()
 	var session: NetSession = _runner.find_child("NetSession", true, false)
@@ -155,6 +180,14 @@ func _hold(key: Key, pressed: bool) -> void:
 	event.physical_keycode = key
 	event.pressed = pressed
 	Input.parse_input_event(event)
+
+
+func _tap(key: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.pressed = pressed
+		_camera.get_viewport().push_input(event, true)
 
 
 func _on_screen(point: Vector3) -> Vector2:

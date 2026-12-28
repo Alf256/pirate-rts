@@ -42,7 +42,8 @@ static func rejection_for(
 	return ""
 
 
-## Places prises par les bâtiments et les chantiers de ce port, côtés des scieries compris.
+## Places prises par les bâtiments, les extensions et les chantiers de ce port, côtés des scieries
+## compris.
 static func taken_by(map: SeaMap, port: Port, sites: Array[Worksite]) -> PackedVector2Array:
 	var taken: PackedVector2Array = port.taken_places(sites)
 	for index: int in port.buildings.size():
@@ -51,7 +52,21 @@ static func taken_by(map: SeaMap, port: Port, sites: Array[Worksite]) -> PackedV
 	for site: Worksite in sites:
 		if site.kind == Worksite.Kind.BUILDING and site.building == Building.SAWMILL:
 			taken.append_array(_sides(map, site.place, site.turn))
+		if site.spot != null:
+			taken.append(site.spot.place)
+	for spot: ExtensionSpot in port.extension_spots:
+		taken.append(spot.place)
 	return taken
+
+
+## La clôture d'un domaine n'entoure que lui : "", ou la raison du refus.
+static func refusal_of_farms(
+	balance: Balance, map: SeaMap, port: Port, sites: Array[Worksite], place: Vector2
+) -> String:
+	for domain: FarmDomain in FarmDomain.extended_in(balance, map, port, sites):
+		if domain.is_fenced() and FarmDomain.encloses(domain.outline(), place):
+			return "La clôture d'une exploitation entoure cette place"
+	return ""
 
 
 static func _sides(map: SeaMap, place: Vector2, turn: int) -> PackedVector2Array:

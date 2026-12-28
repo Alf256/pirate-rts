@@ -188,8 +188,8 @@ static func _draw() -> SeaMap:
 	# n'est à portée d'un autre port.
 	# Le bois vient des arbres : voir `Forest`.
 	_add_deposits(map, Goods.FOOD, [
-		Vector2(-97, -92), Vector2(53, 408), Vector2(70, 113), Vector2(-522, -72),
-		Vector2(-477, 203), Vector2(-440, -252), Vector2(-343, 9), Vector2(-194, 398),
+		Vector2(-101, -75), Vector2(53, 408), Vector2(70, 113), Vector2(-522, -72),
+		Vector2(-477, 203), Vector2(-440, -259), Vector2(-343, 9), Vector2(-194, 398),
 		Vector2(-216, -404), Vector2(94, -302), Vector2(65, -137), Vector2(249, -96),
 		Vector2(425, -34), Vector2(396, 191), Vector2(351, 338), Vector2(-48, -314),
 	])

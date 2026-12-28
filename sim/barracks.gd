@@ -52,7 +52,33 @@ static func port_near(balance: Balance, soldiers: Soldiers, ports: Array[Port]) 
 static func recruit_price(balance: Balance, player: Player, port: Port) -> Dictionary[int, int]:
 	if is_recruit_free(balance, player, port):
 		return {}
-	return Cost.for_faction(balance.soldiers_cost, player.faction)
+	return soldiers_price(balance, port, Cost.for_faction(balance.soldiers_cost, player.faction))
+
+
+static func special_price(balance: Balance, player: Player, port: Port) -> Dictionary[int, int]:
+	return soldiers_price(
+		balance, port, balance.special_unit_costs[SoldiersWeapon.special_of(player.faction)]
+	)
+
+
+## Ce prix d'une unité, moins les cargaisons que la boulangerie du port a fini d'épargner. Un
+## prix est trop petit pour baisser de quelques centièmes : ils s'ajoutent d'un achat à l'autre.
+static func soldiers_price(
+	balance: Balance, port: Port, price: Dictionary[int, int]
+) -> Dictionary[int, int]:
+	@warning_ignore("integer_division")
+	return Cost.reduced(price, _savings_after(balance, port, price) / 100)
+
+
+## À appeler avant de payer ces soldats, avec leur prix entier.
+static func save_on(balance: Balance, port: Port, price: Dictionary[int, int]) -> void:
+	port.soldier_savings = _savings_after(balance, port, price) % 100
+
+
+static func _savings_after(balance: Balance, port: Port, price: Dictionary[int, int]) -> int:
+	return port.soldier_savings + (
+		Cost.units(price) * balance.bakery_soldier_discount_at(port.bakery_level)
+	)
 
 
 ## Vrai si cette caserne recrute aussi l'unité spéciale du camp de son propriétaire.

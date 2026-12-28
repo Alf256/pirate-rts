@@ -39,12 +39,14 @@ var _passes: PackedVector2Array
 var _length: float = 0.0
 
 
-static func create(layout: int = 0) -> CropHarvest:
+## `start` : la part du champ déjà parcourue.
+static func create(layout: int = 0, start: float = 0.0) -> CropHarvest:
 	var harvest := CropHarvest.new()
+	harvest.reaped = start
 	harvest._passes = LAYOUTS[layout]
 	for index: int in harvest.pass_count():
 		harvest._length += harvest._span(index)
-	harvest.stand = harvest._stand_at(0.0)
+	harvest.stand = harvest._stand_at(start)
 	return harvest
 
 
