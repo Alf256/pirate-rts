@@ -70,6 +70,8 @@ var _slip_town: PackedVector2Array = []
 var _beacon: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
 var _traveller: Traveller
+## Fête du village, ou null.
+var _feast: Feast
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
@@ -133,6 +135,15 @@ func show_traveller(is_waiting: bool) -> void:
 	elif not is_waiting and _traveller != null:
 		_traveller.leave()
 		_traveller = null
+
+
+func show_feast(is_feasting: bool) -> void:
+	if is_feasting and _feast == null:
+		_feast = Feast.new()
+		_body.add_child(_feast)
+	elif not is_feasting and _feast != null:
+		_feast.queue_free()
+		_feast = null
 
 
 func building_count() -> int:

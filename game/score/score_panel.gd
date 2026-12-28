@@ -192,6 +192,11 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("La relique a coulé avec vos soldats")
 		RelicSystem.DELIVERED:
 			show_notice("Relique remise à la mission : +%d or" % event.data["gold"])
+		FeastSystem.ENDED:
+			if event.data["owner_id"] == _view.player_id:
+				show_notice("Belle fête à %s : +%d points" % [
+					event.data["port_name"], event.data["points"]
+				])
 		MarmosetSystem.FETCHED:
 			show_notice("Votre ouistiti rapporte %s : ramenez le dresseur au village" % (
 				GoodsNames.counted(event.data["goods"] as int, 1)

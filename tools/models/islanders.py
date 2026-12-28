@@ -511,6 +511,79 @@ def el_pueblo():
     return m
 
 
+def feast():
+    """La fête du village, dans le repère d'El pueblo : grand feu, ronde de quatre danseurs, deux tambours."""
+    m = Model(.05, 91)
+    m.moved = np.array([0, 1.0, -2.6])
+    moves, wave = {}, lambda t: math.sin(t * math.tau)
+    hop = lambda t, late: abs(math.sin((t * 8 + late) * math.tau))
+    size = .2
+
+    def arm(points):
+        m.tube(points, [.46, .4, .5], SKIN, 6, 2)
+
+    def villager(name, colors, arms):
+        """Vu de loin et en nombre : les volumes de `torso` et de `head`, sans leurs détails."""
+        with m.joint(name, 0, 2.2, 0):
+            m.body(Body([(1.95, .95, .66), (3.0, 1.25, .82), (4.15, 1.84, .98), (5.0, .6, .45)], 2.5), SKIN, n=10)
+            m.lathe([(1.0, 4.95), (1.75, 4.45), (1.5, 4.2)], colors[1], 9)
+            kilt(m, colors[0], teeth=6)
+            with m.at(0, 6.05, .1):
+                face = m.body(Body([(-1.12, .62, .56), (-.5, 1.12, .98), (.6, 1.16, 1.0), (1.1, .5, .5)], 2.7), SKIN, n=12)
+                with m.at(0, .34, -.32):
+                    m.body(Body([(-1.5, 1.12, .7), (-.3, 1.42, 1.02), (.5, 1.42, 1.15), (1.3, .5, .45)], 2.8), HAIR, n=12)
+                m.lathe([(1.3, .42), (1.4, .5), (1.4, .82), (1.3, .9)], colors[1], 12)
+                for side in (-1, 1):
+                    m.paint(face, oval(.24, .2, 7, side * .5, -.05), '#fff6dc', .03, fine=1)
+                    m.paint(face, oval(.12, .14, 6, side * .47, -.07), INK, .05, fine=1)
+                m.stroke(face, [(-.4, -.6), (0, -.72), (.4, -.6)], .13, steps=1)
+                for i in (-1, 0, 1):
+                    with m.at(i * .34, 1.0, -.5, 0, -14, i * -16):
+                        m.slab([(-.2, 0), (-.26, .9), (0, 1.6), (.26, .9), (.2, 0)], .14, (colors[1], GOLD, colors[0])[i + 1])
+            arms()
+        for side in (-1, 1):
+            x = side * .76
+            with m.joint(f'{name}_leg_{side + 1}', x, 2.2, 0):
+                m.tube([(x * .95, 2.3, 0), (x, .4, 0)], [.56, .44], SKIN, 6, 1)
+                m.ball(x * 1.03, .32, .3, .45, .34, .78, SKIN, 2.5, 8, count=4)
+
+    with m.at(0, 0, 2.5):
+        with m.joint('flames', 0, 0, 0):
+            fire(m, 0, 0, 1.35)
+        moves['ring'] = lambda t: (t * 360, 0, 0)
+        with m.joint('ring', 0, 0, 0):
+            for i, colors in enumerate(((JADE, RED), (RED, GOLD), (GOLD, BLUE), (BLUE, JADE))):
+                a, name = i / 4 * math.tau + .4, f'dancer_{i}'
+
+                def raised():
+                    for side in (-1, 1):
+                        arm([(side * 1.55, 4.3, .1), (side * 2.35, 4.9, .3), (side * 2.15, 6.5, .5)])
+                with m.at(math.cos(a) * 1.3, 0, math.sin(a) * 1.3, math.degrees(math.atan2(-math.cos(a), -math.sin(a))), s=size):
+                    villager(name, colors, raised)
+                late = i * .25
+                moves[name] = lambda t, late=late: (wave(t * 8 + late) * 26, 0, 0, (0, hop(t, late) * .16, 0))
+                for side in (0, 2):
+                    # Un pied puis l'autre.
+                    moves[f'{name}_leg_{side}'] = lambda t, late=late, side=side: (0, 0, 0, (0, max(wave(t * 8 + late + side / 4), 0) * .26, 0))
+        for i, (x, colors) in enumerate(((-2.35, (RED, JADE)), (2.35, (JADE, RED)))):
+            name = f'drummer_{i}'
+            with m.at(x, 0, .55, 90 if x < 0 else -90, s=size):
+                m.lathe([(.8, 0), (1.15, .5), (1.3, 1.7), (1.25, 2.75), (1.34, 2.8), (1.34, 3.0), (1.18, 3.06), (.01, 3.06)],
+                        [WOOD, RED, WOOD, GOLD, BONE, BONE, '#f3dfb6'], 10, z=2.0)
+
+                def beating():
+                    for side in (-1, 1):
+                        with m.joint(f'{name}_arm_{side + 1}', side * 1.55, 4.3, .1):
+                            arm([(side * 1.55, 4.3, .1), (side * 1.9, 3.7, .7), (side * .6, 3.55, 2.0)])
+                villager(name, colors, beating)
+            moves[name] = lambda t, i=i: (wave(t * 4 + i * .5) * 7, 0, 0)
+            for side in (0, 2):
+                moves[f'{name}_arm_{side}'] = lambda t, i=i, side=side: (0, 0, 0, (0, abs(wave(t * 8 + side / 8 + i * .125)) * .17, 0))
+    moves['flames'] = lambda t: (wave(t * 8) * 5, 0, 0)
+    m.clip('dance-loop', 8.0, moves, 96)
+    return m
+
+
 def hunters_camp():
     m = Model(.045, 11)
     plinth(m, 4.6, 4.0, 0, .2)
@@ -1202,7 +1275,7 @@ def quarry():
 
 
 MODELS = {
-    'islander_pueblo': (el_pueblo, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
+    'islander_pueblo': (el_pueblo, 1.0), 'islander_feast': (feast, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
     'islander_outrigger': (outrigger_canoe, 1.0), 'islander_canoe_slip': (canoe_slip, 1.0), 'islander_great_pirogue': (great_pirogue, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
 }
 
