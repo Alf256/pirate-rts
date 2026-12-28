@@ -134,6 +134,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Domaine de la scierie | `SawmillYard` | Sa cour close, avec la place de la scie à eau et de la pépinière de chaque côté |
 | Charpenterie fine | `FarmExtension.CARPENTRY`, `Port.building_carpentries`, `Port.carpentry_level`, `Port.solidity_of`, `Balance.carpentry_bonus` | Extension de la scierie française : tous les bâtiments de la colonie encaissent plus de dégâts |
 | Coureurs des bois | `FarmExtension.RUNNERS`, `Port.runners_level`, `Port.night_share`, `Balance.runners_night_share` | Extension française du camp de trappeurs : le camp travaille la nuit, plus ou moins vite |
+| Guérite | `WatchtowerSystem`, `Balance.watchtower_level` | Au poste des coureurs des bois, dès le niveau 4 : un guetteur tire sur les soldats ennemis à terre. Rien à voir avec la Tour (`Building.TOWER`) |
 | École des mousses | `FarmExtension.SCHOOL`, `Port.building_schools`, `Port.school_level`, `Balance.school_experience` | Extension de la cabane de pêcheur française : les navires lancés par la colonie commencent avec de l'expérience |
 | Pépinière | `FarmExtension.NURSERY`, `Port.building_nurseries`, `Balance.nursery_speed` | Extension d'une scierie : les arbres repoussent plus vite autour d'elle |
 | Indigoterie | `FarmExtension.INDIGO_WORKS`, `Port.indigo_level`, `YardExtensionNode` | Extension de la carrière des Français, qui donne de l'indigo ; elle tient dans la cour la place qu'un champ garde à son moulin |

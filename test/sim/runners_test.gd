@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Les coureurs des bois : l'extension française du camp de trappeurs. De 0 à cinq niveaux, ils
-## travaillent la nuit, de plus en plus vite.
+## travaillent la nuit, de plus en plus vite. Leur guérite, au niveau 4, tire sur les soldats.
 
 const FRENCH_ID: int = 1
 const PIRATE_ID: int = 2
@@ -82,6 +82,37 @@ func test_a_captured_camp_still_works_at_night() -> void:
 	_port().owner_id = PIRATE_ID
 	_simulation.advance(Simulation.STEP)
 	assert_float(_work_done(Goods.FURS, _midnight())).is_equal_approx(10.0, 0.2)
+
+
+func test_the_tower_shoots_like_a_single_musketeer_from_level_four() -> void:
+	_port().runners_level = 3
+	var enemies: Soldiers = _land(PIRATE_ID, 15.0)
+	_simulation.advance(_balance.watchtower_reload_time * 5.5)
+	assert_int(enemies.count).is_equal(6)
+	_port().runners_level = 4
+	_simulation.advance(_balance.watchtower_reload_time * 4.5)
+	assert_int(enemies.count).is_equal(5)
+
+
+func test_the_tower_spares_friends_and_whoever_is_far_or_at_sea() -> void:
+	_port().runners_level = 5
+	var friends: Soldiers = _land(FRENCH_ID, -15.0)
+	var far: Soldiers = _land(PIRATE_ID, _balance.watchtower_range + 2.0)
+	var aboard: Soldiers = _land(PIRATE_ID, 15.0)
+	aboard.ship_id = _state.ships.values()[0].id
+	_simulation.advance(_balance.watchtower_reload_time * 10.0)
+	for unit: Soldiers in [friends, far, aboard]:
+		assert_int(unit.count).is_equal(6)
+		assert_float(unit.wounds).is_equal(0.0)
+
+
+func _land(player_id: int, distance: float) -> Soldiers:
+	var domain := FarmDomain.of_farm(
+		_balance, _state.map, _port(), [], _state.map.deposits[1]
+	)
+	domain.settle(FarmExtension.RUNNERS)
+	var tower: Vector2 = domain.spot_of(FarmExtension.RUNNERS).place
+	return _state.add_soldiers(player_id, tower + Vector2(distance, 0))
 
 
 func _midnight() -> float:

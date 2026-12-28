@@ -122,6 +122,8 @@ var is_light_fed: bool = false
 var is_light_starved: bool = false
 ## Recharge restante des canons, en secondes.
 var cannon_reload: float = 0.0
+## Celle du fusil de la guérite des coureurs des bois.
+var watchtower_reload: float = 0.0
 ## Ressource de la dernière commande : la suivante en demande une autre.
 var last_commission_goods: int = Goods.NONE
 

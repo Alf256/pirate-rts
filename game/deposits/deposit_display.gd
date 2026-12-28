@@ -70,6 +70,15 @@ func show_view(view: PlayerView) -> void:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
 
 
+func show_event(event: MatchEvent) -> void:
+	if event.type != WatchtowerSystem.FIRED:
+		return
+	var port: Port = _ports.get(event.data["port_id"])
+	if port != null:
+		var camp: Deposit = _map.deposit_for(port.position, _harvest_range, Goods.FURS)
+		_nodes[camp].fire_from_tower(event.data["to"] as Vector2)
+
+
 ## La clôture de cette exploitation s'efface le temps de placer une extension.
 func cover_fence(port_id: int, goods: int, is_covered: bool) -> void:
 	var port: Port = _ports.get(port_id)

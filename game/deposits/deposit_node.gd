@@ -288,6 +288,12 @@ func show_house(
 		_path_state = state
 
 
+## `to` : là où vise la guérite des coureurs des bois.
+func fire_from_tower(to: Vector2) -> void:
+	if _mill != null and _mill.level() > 0:
+		_mill.fire(MapSpace.to_scene(to))
+
+
 ## Les améliorations de ce qui est déjà bâti.
 func _show_works(site: Worksite) -> void:
 	var progress: float = -1.0 if site == null else site.progress()
