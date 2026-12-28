@@ -7,6 +7,9 @@ uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D moisture_map : filter_linear, repeat_disable;
 uniform sampler2D swamp_map : filter_linear, repeat_disable;
 uniform sampler2D marks : filter_linear, repeat_disable, hint_default_black;
+// Roche dessinée par tools/models/cartoon_rock.py, et unités de carte que couvre l'image.
+uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+const float ROCK_TILE = 19.0;
 uniform vec4 map_area = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float brightness = 0.62;
 
@@ -17,11 +20,11 @@ uniform vec3 jungle : source_color = vec3(0.33, 0.58, 0.13);
 uniform vec3 straw : source_color = vec3(0.85, 0.74, 0.36);
 uniform vec3 earth : source_color = vec3(0.64, 0.48, 0.31);
 uniform vec3 mud : source_color = vec3(0.42, 0.42, 0.24);
-uniform vec3 rock : source_color = vec3(0.70, 0.69, 0.62);
 uniform vec3 foam : source_color = vec3(0.95, 0.98, 0.92);
 uniform vec3 shade : source_color = vec3(0.60, 0.50, 0.62);
 
 // La lune du jeu est très bleue : un aplat clair y virerait au bleu vif.
+const vec3 INK = vec3(0.05, 0.03, 0.02);
 const vec3 MOONLIT = vec3(1.5, 1.2, 0.7);
 global uniform float night;
 
@@ -43,6 +46,27 @@ float cut(float edge, float value) {
 vec3 flat_tone(vec3 color, float spots) {
 	color = mix(color, color * vec3(0.84, 0.88, 0.86), cut(0.56, spots));
 	return mix(color, color * vec3(1.13, 1.08, 1.12), cut(0.6, 1.0 - spots));
+}
+
+// Vue de côté sur les parois, par-dessus sur les replats : le dessin ne s'étire pas. Une seule face
+// à la fois, pour que ses traits restent nets.
+vec3 rock_at(vec3 broad) {
+	vec3 facing = abs(normalize(up)) * vec3(1.0, 0.8, 1.0);
+	vec3 spot = ground / ROCK_TILE;
+	vec3 across = dFdx(spot);
+	vec3 along = dFdy(spot);
+	vec3 color;
+	if (facing.y > max(facing.x, facing.z)) {
+		color = textureGrad(rock, spot.xz, across.xz, along.xz).rgb;
+	} else if (facing.x > facing.z) {
+		color = textureGrad(rock, -spot.zy, -across.zy, -along.zy).rgb;
+	} else {
+		color = textureGrad(rock, vec2(spot.x, -spot.y), vec2(across.x, -across.y), vec2(along.x, -along.y)).rgb;
+	}
+	// De grands pans plus clairs ou plus sombres cachent la répétition.
+	float bank = texture(noise, vec2(ground.y * 0.012 + broad.g * 0.3, broad.r)).r;
+	color *= mix(vec3(0.84, 0.82, 0.86), vec3(1.06, 1.04, 1.0), cut(0.5, bank));
+	return color;
 }
 
 void fragment() {
@@ -74,9 +98,13 @@ void fragment() {
 	color = mix(color, flat_tone(mud, spots), cut(0.5, swamp));
 	float bare = mix(0.36, 0.12, smoothstep(44.0, 78.0, height + (broad.b - 0.5) * 24.0));
 	float stone = cut(bare, steepness + (fine.g - 0.5) * 0.16);
-	// Des bancs clairs et sombres à peine ondulés.
-	float bank = texture(noise, vec2(ground.y * 0.021 + broad.g * 0.18, 0.37)).r;
-	color = mix(color, rock * mix(0.82, 1.08, cut(0.5, bank)), stone);
+	// L'encre du bord cerne la roche, comme un dessin posé sur l'herbe.
+	// Sa largeur se mesure au sol : sur une pente régulière, elle ferait de grandes taches.
+	float over = steepness + (fine.g - 0.5) * 0.16 - bare;
+	float ground_per_pixel = max(length(fwidth(ground)), 0.0001);
+	float outside = -over / max(fwidth(over), 0.00001) * ground_per_pixel;
+	color = mix(color, INK, (1.0 - smoothstep(0.18, 0.18 + ground_per_pixel, outside)) * step(fwidth(over), 0.2));
+	color = mix(color, rock_at(broad), stone);
 
 	// La vague monte sur la plage, bordée d'un trait d'écume.
 	float edge = ground.y + (texture(noise, ground.xz * 0.013).g - 0.5) * 0.16;
