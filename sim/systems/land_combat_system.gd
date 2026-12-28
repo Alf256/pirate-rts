@@ -364,14 +364,14 @@ static func _advantage(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> f
 	return factor
 
 
-## Un boulet touche des soldats à terre.
+## Un boulet touche des soldats à terre, et creuse le sol.
 static func hit_by_cannon(state: Match, from: Vector2, unit: Soldiers, hits: float) -> void:
 	GroundSystem.strike(state, from, unit.position, state.balance.cannon_scatter)
-	shell(state, unit, hits)
+	hit_from_afar(state, unit, hits)
 
 
-## Un boulet tombe près d'eux. Un creux en arrête une partie.
-static func shell(state: Match, unit: Soldiers, hits: float) -> void:
+## Un boulet ou la balle d'une guérite touche des soldats à terre. Un creux en arrête une partie.
+static func hit_from_afar(state: Match, unit: Soldiers, hits: float) -> void:
 	hits *= lerpf(1.0, state.balance.cover_hit, unit.cover)
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))

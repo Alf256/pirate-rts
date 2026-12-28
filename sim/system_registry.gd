@@ -62,6 +62,7 @@ static func create_all() -> Array[GameSystem]:
 		BroadsideSystem.new(),
 		BombardSystem.new(),
 		PortCannonSystem.new(),
+		WatchtowerSystem.new(),
 		WeaponSystem.new(),
 		# Avant les tirs : le couvert compte.
 		TrenchSystem.new(),

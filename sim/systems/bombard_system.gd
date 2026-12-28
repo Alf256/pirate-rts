@@ -142,4 +142,4 @@ func _land(state: Match, ball: Ball) -> void:
 	var place: Vector2 = GroundSystem.strike(state, ball.from, ball.target, ball.scatter)
 	for unit: Soldiers in state.soldiers.values():
 		if not unit.is_aboard() and unit.position.distance_to(place) <= state.balance.bombard_blast:
-			LandCombatSystem.shell(state, unit, state.balance.bombard_soldiers_hit)
+			LandCombatSystem.hit_from_afar(state, unit, state.balance.bombard_soldiers_hit)
