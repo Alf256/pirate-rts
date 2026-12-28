@@ -131,7 +131,7 @@ func test_the_top_bar_counts_the_eleven_goods_on_one_line() -> void:
 
 func test_the_top_bar_stays_thin_with_a_full_stock_and_high_scores() -> void:
 	for goods: int in Goods.ALL:
-		_state.ports[_port_id].stockpile[goods] = 88
+		_state.ports[_port_id].stockpile[goods] = Balance.TRIAL_MAX_STOCKPILE
 	for player: Player in _state.players.values():
 		player.score = 1999
 	_show()
