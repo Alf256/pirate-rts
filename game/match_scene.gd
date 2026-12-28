@@ -169,6 +169,7 @@ func _ready() -> void:
 	_client.event_received.connect(_whaleboats.show_event)
 	_client.event_received.connect(_score.show_event)
 	_client.event_received.connect(_soldiers.show_event)
+	_client.event_received.connect(_deposits.show_event)
 	_client.event_received.connect(_barrels.show_event)
 	_client.event_received.connect(_alert.show_event)
 	_client.view_received.connect(_alert.show_view)

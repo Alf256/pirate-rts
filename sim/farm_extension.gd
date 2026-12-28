@@ -2,14 +2,16 @@ class_name FarmExtension
 extends RefCounted
 ## Ce que le joueur ajoute à une exploitation bâtie, de 0 à cinq niveaux : une réserve à
 ## toutes, un moulin au champ de nourriture, une scie à eau et une pépinière à la scierie. Chez
-## les Français, une boulangerie au champ, une indigoterie à la carrière et une école des mousses à la cabane de pêcheur et une charpenterie fine à la scierie. `FarmExtensionSystem` les bâtit.
+## les Français, une boulangerie au champ, une indigoterie à la carrière,
+## une école des mousses à la cabane de pêcheur, une charpenterie fine à la scierie et des coureurs
+## des bois au camp de trappeurs. `FarmExtensionSystem` les bâtit.
 
-enum { NONE, MILL, RESERVE, INDIGO_WORKS, WATER_SAW, NURSERY, BAKERY, SCHOOL, CARPENTRY }
+enum { NONE, MILL, RESERVE, INDIGO_WORKS, WATER_SAW, NURSERY, BAKERY, SCHOOL, CARPENTRY, RUNNERS }
 
 const NAMES: Dictionary[int, String] = {
 	MILL: "Moulin", BAKERY: "Boulangerie", RESERVE: "Réserve", INDIGO_WORKS: "Indigoterie",
 	WATER_SAW: "Scie à eau", NURSERY: "Pépinière", SCHOOL: "École des mousses",
-	CARPENTRY: "Charpenterie fine",
+	CARPENTRY: "Charpenterie fine", RUNNERS: "Coureurs des bois",
 }
 ## Le nom de la réserve d'un champ de nourriture.
 const GRANARY: String = "Grenier"
@@ -35,6 +37,8 @@ static func is_allowed(extension: int, goods: int, index: int) -> bool:
 			return goods == Goods.FOOD and index >= 0
 		CARPENTRY:
 			return goods == Goods.WOOD and index >= 0
+		RUNNERS:
+			return goods == Goods.FURS
 	return true
 
 
@@ -43,7 +47,7 @@ static func is_allowed(extension: int, goods: int, index: int) -> bool:
 static func is_known_by(faction: int, extension: int) -> bool:
 	if faction == Faction.ISLANDER:
 		return false
-	if extension in [BAKERY, SCHOOL, CARPENTRY]:
+	if extension in [BAKERY, SCHOOL, CARPENTRY, RUNNERS]:
 		return faction == Faction.FRENCH
 	return extension != INDIGO_WORKS or Goods.can_obtain(faction, Goods.INDIGO)
 
@@ -58,6 +62,12 @@ static func in_yard(goods: int) -> int:
 	return {Goods.FOOD: MILL, Goods.STONE: INDIGO_WORKS}.get(goods, NONE)
 
 
+## L'extension propre à ce gisement, à côté de sa maison : la même, ou les coureurs des bois d'un
+## camp de trappeurs, à qui la carte ne garde pas de place.
+static func beside_house(goods: int) -> int:
+	return RUNNERS if goods == Goods.FURS else in_yard(goods)
+
+
 ## 0 tant qu'elle n'est pas bâtie.
 static func level_of(port: Port, extension: int, goods: int, index: int) -> int:
 	if extension == NONE:
@@ -68,6 +78,8 @@ static func level_of(port: Port, extension: int, goods: int, index: int) -> int:
 		return port.bakery_level if is_allowed(BAKERY, goods, index) else 0
 	if extension == INDIGO_WORKS:
 		return port.indigo_level if is_allowed(INDIGO_WORKS, goods, index) else 0
+	if extension == RUNNERS:
+		return port.runners_level if is_allowed(RUNNERS, goods, index) else 0
 	if extension == WATER_SAW:
 		return port.building_saws[index] if is_allowed(WATER_SAW, goods, index) else 0
 	if extension == NURSERY:

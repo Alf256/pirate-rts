@@ -140,6 +140,14 @@ const CARPENTRIES: Array[PackedScene] = [
 	preload("res://assets/models/carpentry_4.glb"),
 	preload("res://assets/models/carpentry_5.glb"),
 ]
+## Le poste des coureurs des bois, à côté d'un camp de trappeurs français (`runners.js`).
+const RUNNERS: Array[PackedScene] = [
+	preload("res://assets/models/runners_1.glb"),
+	preload("res://assets/models/runners_2.glb"),
+	preload("res://assets/models/runners_3.glb"),
+	preload("res://assets/models/runners_4.glb"),
+	preload("res://assets/models/runners_5.glb"),
+]
 ## La clôture d'une scierie sans extension (`sawmill_extensions.js`). Ensuite, `FarmFence`.
 const SAWMILL_FENCE: PackedScene = preload("res://assets/models/sawmill_fence.glb")
 ## La scie à eau et la pépinière d'une scierie, dans le repère de celle-ci (`sawmill_extensions.js`).
@@ -216,6 +224,8 @@ static func yard_scene(extension: int, faction: int, level: int) -> PackedScene:
 			return mill_scene(faction, level)
 		FarmExtension.BAKERY:
 			return bakery_scene(level)
+		FarmExtension.RUNNERS:
+			return runners_scene(level)
 	return indigo_scene(level)
 
 
@@ -225,6 +235,10 @@ static func bakery_scene(level: int) -> PackedScene:
 
 static func school_scene(level: int) -> PackedScene:
 	return SCHOOLS[level - 1]
+
+
+static func runners_scene(level: int) -> PackedScene:
+	return RUNNERS[level - 1]
 
 
 static func carpentry_scene(level: int) -> PackedScene:

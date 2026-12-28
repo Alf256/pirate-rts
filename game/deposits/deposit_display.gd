@@ -32,7 +32,8 @@ func show_deposits(map: SeaMap, ground: Callable) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_ports = view.ports
-	# Une exploitation dort la nuit. Chez les Indigènes, il lui faut aussi des ouistitis.
+	# Une exploitation dort la nuit, sauf un camp de coureurs des bois. Chez les Indigènes, il lui
+	# faut aussi des ouistitis.
 	var is_rest: bool = not DayCycle.is_work_time(view.balance(), view.time)
 	var states: Dictionary[Deposit, int] = {}
 	var works: Dictionary[Deposit, Worksite] = {}
@@ -64,15 +65,16 @@ func show_view(view: PlayerView) -> void:
 				view.players[port.owner_id].faction, port.opened_level(goods),
 				_map.farm_yard(opened),
 				FarmExtension.level_of(port, FarmExtension.RESERVE, goods, -1),
-				FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1),
+				FarmExtension.level_of(port, FarmExtension.beside_house(goods), goods, -1),
 				FarmExtension.level_of(port, FarmExtension.BAKERY, goods, -1),
 				works.get(opened),
 				FarmDomain.of_farm(balance, _map, port, view.worksites_of(port.id), opened),
 				port.roads, port.opened_turns.get(goods, 0)
 			)
 			var hands: int = _hands_at(view, port, goods)
+			var is_asleep: bool = is_rest and port.night_share(balance, goods) == 0.0
 			_nodes[opened].show_workers(
-				view.players[port.owner_id].faction, is_rest or hands == 0, hands
+				view.players[port.owner_id].faction, is_asleep or hands == 0, hands
 			)
 	for deposit: Deposit in _nodes:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
@@ -86,6 +88,15 @@ static func _hands_at(view: PlayerView, port: Port, goods: int) -> int:
 		return TRAINEES
 	var cart: FarmCart = view.farm_cart_for(port, goods)
 	return cart.hands if cart != null else 0
+
+
+func show_event(event: MatchEvent) -> void:
+	if event.type != WatchtowerSystem.FIRED:
+		return
+	var port: Port = _ports.get(event.data["port_id"])
+	if port != null:
+		var camp: Deposit = _map.deposit_for(port.position, _harvest_range, Goods.FURS)
+		_nodes[camp].fire_from_tower(event.data["to"] as Vector2)
 
 
 ## La clôture de cette exploitation s'efface le temps de placer une extension.

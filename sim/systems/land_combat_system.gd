@@ -330,8 +330,8 @@ static func scare_by_cannon(state: Match, marmoset: Marmoset) -> void:
 	MarmosetSystem.scare(state, marmoset)
 
 
-## Un boulet touche des soldats à terre.
-static func hit_by_cannon(state: Match, unit: Soldiers, hits: float) -> void:
+## Le boulet d'un port ou la balle d'une guérite touche des soldats à terre.
+static func hit_from_afar(state: Match, unit: Soldiers, hits: float) -> void:
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
 	_wound(state, unit, hits)

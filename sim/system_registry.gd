@@ -66,6 +66,7 @@ static func create_all() -> Array[GameSystem]:
 		FireStanceSystem.new(),
 		BroadsideSystem.new(),
 		PortCannonSystem.new(),
+		WatchtowerSystem.new(),
 		WeaponSystem.new(),
 		LandCombatSystem.new(),
 		WhaleRamSystem.new(),

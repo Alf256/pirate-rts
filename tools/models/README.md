@@ -93,6 +93,7 @@ Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers 
 | `farms.js` | Champs de maïs, champ de blé d'un moulin et plantations d'épices, sauvages et exploités, en trois dispositions, à la taille des fermiers |
 | `bakeries.js` | Boulangerie d'un champ français, un modèle par niveau : four rond, puis sa maison de pierre |
 | `french_farm.js` | Ferme française, un modèle par niveau : une cour de pierre et d'ardoise qui se ferme |
+| `runners.js` | Poste des coureurs des bois du camp de trappeurs français, un modèle par niveau : cabane de rondins et feu, puis canot et ballots, palissade et portail, guérite de guet, halle aux peaux et pavillon. |
 | `carpentries.js` | Charpenterie fine de la scierie française, un modèle par niveau : atelier de pierre et établi, puis séchoir d'ardoise, fermes de charpente assemblées, chèvre de levage et carcasse de navire sur cale. |
 | `schools.js` | École des mousses de la cabane de pêcheur française, un modèle par niveau : petite école d'ardoise grise et mât d'exercice, puis hangar aux chaloupes, aile-dortoir, tour de guet et portail |
 | `camps.js` | Ce que les autres dispositions ajoutent au camp de trappeurs, à la carrière et à la mine |

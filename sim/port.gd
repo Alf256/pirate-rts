@@ -31,6 +31,8 @@ var bakery_level: int = 0
 var soldier_savings: int = 0
 ## De même pour l'indigoterie de sa carrière.
 var indigo_level: int = 0
+## Niveau des coureurs des bois de son camp de trappeurs, 0 sans eux. Visible par tous.
+var runners_level: int = 0
 ## Cargaisons en attente, par ressource.
 var stockpile: Dictionary[int, int] = {}
 ## Celui de son propriétaire, partagé par tous ses ports. Null chez un adversaire.
@@ -131,6 +133,8 @@ var is_light_fed: bool = false
 var is_light_starved: bool = false
 ## Recharge restante des canons, en secondes.
 var cannon_reload: float = 0.0
+## Celle du fusil de la guérite des coureurs des bois.
+var watchtower_reload: float = 0.0
 ## Ressource de la dernière commande : la suivante en demande une autre.
 var last_commission_goods: int = Goods.NONE
 
@@ -384,6 +388,12 @@ func harvest_speed(
 	)
 
 
+## Part de sa vitesse que garde cette exploitation la nuit : rien, sauf un camp de trappeurs qui a
+## des coureurs des bois.
+func night_share(balance: Balance, goods: int) -> float:
+	return balance.runners_night_share_at(runners_level) if goods == Goods.FURS else 0.0
+
+
 func is_building() -> bool:
 	return build_time_left > 0.0
 
@@ -416,7 +426,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"opened_levels": opened_levels.duplicate(), "opened_turns": opened_turns.duplicate(),
 		"reserve_levels": reserve_levels.duplicate(), "mill_level": mill_level,
 		"bakery_level": bakery_level,
-		"indigo_level": indigo_level,
+		"indigo_level": indigo_level, "runners_level": runners_level,
 		"building_reserves": building_reserves, "building_saws": building_saws,
 		"building_nurseries": building_nurseries, "building_schools": building_schools,
 		"building_carpentries": building_carpentries,
@@ -476,6 +486,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.mill_level = data["mill_level"]
 	port.bakery_level = data["bakery_level"]
 	port.indigo_level = data["indigo_level"]
+	port.runners_level = data["runners_level"]
 	port.building_reserves = data["building_reserves"]
 	port.building_saws = data["building_saws"]
 	port.building_nurseries = data["building_nurseries"]
