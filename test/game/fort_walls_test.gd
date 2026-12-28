@@ -20,7 +20,7 @@ func test_walls_close_both_sides_of_every_port() -> void:
 				var end: Vector2 = line[-1] - keep
 				assert_float(maxf(absf(end.x), absf(end.y))).override_failure_message(
 					"%s : le mur s'arrête en %s, loin du donjon" % [port, line[-1]]
-				).is_less(FortWalls.KEEP + 1.0)
+				).is_less(PortOutline.KEEP + 1.0)
 
 
 func test_walls_never_stand_on_a_wing() -> void:
@@ -33,11 +33,11 @@ func test_walls_never_stand_on_a_wing() -> void:
 				var origin: Vector3 = (piece[1] as Transform3D) * Vector3(0.6, 0.0, 0.0)
 				# Le dernier pan entre dans le bastion, au-dessus du coin du quai.
 				var keep: Vector2 = FortWalls.keep_of(plan)
-				if absf(origin.z - keep.y) < FortWalls.KEEP + 1.5 and absf(origin.x - keep.x) < FortWalls.KEEP:
+				if absf(origin.z - keep.y) < PortOutline.KEEP + 1.5 and absf(origin.x - keep.x) < PortOutline.KEEP:
 					continue
 				for wing: PortWing in wings:
 					assert_bool(Geometry2D.is_point_in_polygon(
-						Vector2(origin.x, origin.z), WingFloor.outline_of(wing)
+						Vector2(origin.x, origin.z), PortOutline.outline_of(wing)
 					)).override_failure_message("%s : un mur traverse le quai en %s" % [port, origin]).is_false()
 
 

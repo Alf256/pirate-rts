@@ -68,6 +68,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Extension du port | `PortExtension` | Bâtiment qui agrandit le port au lieu de se poser en ville : entrepôt et chantier naval le long du rivage, Fort autour du port |
 | Aile du port | `PortWing`, `WingModel` | Ce qu'une extension ajoute au port : un quai (`quay`) et un deuxième rang vers les terres (`yard`), faits de tronçons |
 | Plan du port | `PortPlan`, `SeaMap.port_plan` | Place de chaque aile et des murs du Fort, propre à chaque port et déduite de la carte |
+| Place gardée | `PortPlan.reserve`, `PortOutline` | Tout ce que l'entrepôt, le chantier naval et l'enceinte du Fort occuperont, bâtis ou non : ni route, ni bâtiment, ni clôture |
 | Rivage | `Waterfront` | Ligne douce qui suit la côte des deux côtés d'un port ; ses ailes la longent |
 | Cale du port | `Slipway` | Là où un port construit son navire : sur la rampe du chantier naval (`slipways.js`, `launchways.js`), sinon à côté du port |
 | Mise à l'eau | `Launching`, `LaunchSystem` | Trajet d'un navire neuf, de sa cale à la mer. Intouchable et sans ordres jusqu'au bout |
