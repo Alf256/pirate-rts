@@ -15,12 +15,14 @@ const EXTEND_SAW: StringName = &"extend_water_saw"
 const EXTEND_NURSERY: StringName = &"extend_nursery"
 const EXTEND_SCHOOL: StringName = &"extend_school"
 const EXTEND_CARPENTRY: StringName = &"extend_carpentry"
+const EXTEND_RUNNERS: StringName = &"extend_runners"
 const EXTENSIONS: Dictionary[StringName, int] = {
 	EXTEND_RESERVE: FarmExtension.RESERVE, EXTEND_MILL: FarmExtension.MILL,
 	EXTEND_BAKERY: FarmExtension.BAKERY,
 	EXTEND_INDIGO: FarmExtension.INDIGO_WORKS,
 	EXTEND_SAW: FarmExtension.WATER_SAW, EXTEND_NURSERY: FarmExtension.NURSERY,
 	EXTEND_SCHOOL: FarmExtension.SCHOOL, EXTEND_CARPENTRY: FarmExtension.CARPENTRY,
+	EXTEND_RUNNERS: FarmExtension.RUNNERS,
 }
 ## Pourquoi cette exploitation ne peut pas l'avoir.
 const MISPLACED: Dictionary[int, String] = {
@@ -31,6 +33,7 @@ const MISPLACED: Dictionary[int, String] = {
 	FarmExtension.NURSERY: "Seule une scierie peut avoir une pépinière",
 	FarmExtension.SCHOOL: "Seule une cabane de pêcheur peut avoir une école des mousses",
 	FarmExtension.CARPENTRY: "Seule une scierie peut avoir une charpenterie fine",
+	FarmExtension.RUNNERS: "Seul un camp de trappeurs peut avoir des coureurs des bois",
 }
 
 ## Pourquoi ce camp ne sait pas la bâtir.
@@ -40,6 +43,7 @@ const FOREIGN: Dictionary[int, String] = {
 	FarmExtension.INDIGO_WORKS: "Seuls les Français savent faire l'indigo",
 	FarmExtension.SCHOOL: "Seuls les Français savent tenir une école des mousses",
 	FarmExtension.CARPENTRY: "Seuls les Français savent faire de la charpenterie fine",
+	FarmExtension.RUNNERS: "Seuls les Français ont des coureurs des bois",
 }
 const NEEDS_MILL: String = "Il faut d'abord un moulin dans cette ferme"
 
@@ -157,6 +161,8 @@ func tick(state: Match, _delta: float) -> void:
 			port.bakery_level += 1
 		elif site.extension == FarmExtension.INDIGO_WORKS:
 			port.indigo_level += 1
+		elif site.extension == FarmExtension.RUNNERS:
+			port.runners_level += 1
 		elif site.extension == FarmExtension.WATER_SAW:
 			port.building_saws[port.building_at(site.place)] += 1
 		elif site.extension == FarmExtension.NURSERY:

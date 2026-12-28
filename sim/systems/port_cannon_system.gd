@@ -28,7 +28,7 @@ func _fire(state: Match, port: Port, gun: PortGun) -> void:
 		soldiers.position.distance_to(gun.place) < target.position.distance_to(gun.place)
 	)):
 		_announce(state, port, gun, soldiers.id, soldiers.owner_id, soldiers.position)
-		LandCombatSystem.hit_by_cannon(state, soldiers, state.balance.port_cannon_soldiers_hit)
+		LandCombatSystem.hit_from_afar(state, soldiers, state.balance.port_cannon_soldiers_hit)
 		return
 	if target == null:
 		return

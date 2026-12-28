@@ -8,14 +8,8 @@ extends RefCounted
 ## Longueur d'un pan et demi-largeur de la porte (`tools/models/rampart.js`).
 const LENGTH: float = 2.0
 const GATE: float = 1.45
-## Du bord du quai au pied intérieur du mur.
-const GAP: float = 0.12
-## Les creux du contour plus étroits que le double sont fermés par un mur droit.
-const HOLLOW: float = 2.2
 ## Écart permis entre le mur, fait de pans droits, et le contour.
 const SMOOTH: float = 0.3
-## Demi-côté du donjon où les murs s'arrêtent, bastions compris.
-const KEEP: float = 5.3
 ## Un tournant plus fort porte une tour, et un pan plus long en a une au milieu.
 const CORNER: float = 0.5
 const FARTHEST: float = 11.0
@@ -68,26 +62,19 @@ static func into_port(plan: PortPlan, point: Vector2) -> Vector2:
 
 static func _line_along(plan: PortPlan, wing: PortWing, side: int) -> PackedVector2Array:
 	var keep: Vector2 = keep_of(plan)
-	var half: float = WingFloor.PORT_HALF + GAP
+	var half: float = PortOutline.PORT_HALF + PortOutline.GAP
 	if wing == null:
 		return PackedVector2Array([
-			Vector2(PortWing.FRONT - BEACH, side * half), Vector2(keep.x + KEEP, side * half),
+			Vector2(PortWing.FRONT - BEACH, side * half), Vector2(keep.x + PortOutline.KEEP, side * half),
 		])
-	var outline: PackedVector2Array = WingFloor.outline_of(wing)
-	# Le quai du port et le donjon ferment le contour : le mur ne passe pas entre eux.
-	var core: PackedVector2Array = WingFloor.box(Rect2(
-		keep.x - KEEP, -half, PortWing.FRONT + 1.0 - keep.x + KEEP, half * 2.0
-	))
-	var whole: PackedVector2Array = WingFloor.largest(Geometry2D.merge_polygons(outline, core))
-	for change: float in [HOLLOW, -HOLLOW, GAP]:
-		whole = WingFloor.largest(Geometry2D.offset_polygon(whole, change, Geometry2D.JOIN_MITER))
+	var whole: PackedVector2Array = PortOutline.enclosure_of(wing, keep)
 	# Il commence sur l'autre flanc, là où il n'y a pas de mur à couper en deux.
-	var ring: PackedVector2Array = _ring_from(whole, Vector2(keep.x - KEEP, -side * half))
+	var ring: PackedVector2Array = _ring_from(whole, Vector2(keep.x - PortOutline.KEEP, -side * half))
 	var sea: PackedVector2Array = _water(wing)
 	var longest: PackedVector2Array = []
 	for part: PackedVector2Array in Geometry2D.clip_polyline_with_polygon(ring, sea):
 		for piece: PackedVector2Array in Geometry2D.clip_polyline_with_polygon(
-			part, WingFloor.box(Rect2(keep.x - 20.0, -half - 0.2, 40.0, half * 2.0 + 0.4))
+			part, PortOutline.box(Rect2(keep.x - 20.0, -half - 0.2, 40.0, half * 2.0 + 0.4))
 		):
 			if _length_of(piece) > _length_of(longest):
 				longest = piece
@@ -96,13 +83,13 @@ static func _line_along(plan: PortPlan, wing: PortWing, side: int) -> PackedVect
 	if longest[0].x < longest[-1].x:
 		longest.reverse()
 	# Le mur va jusqu'au flanc du donjon.
-	longest.append(Vector2(clampf(longest[-1].x, keep.x - KEEP + 1.0, keep.x + KEEP), side * (half - 1.0)))
+	longest.append(Vector2(clampf(longest[-1].x, keep.x - PortOutline.KEEP + 1.0, keep.x + PortOutline.KEEP), side * (half - 1.0)))
 	return _straight(longest, SMOOTH)
 
 
 ## L'eau et le tablier de bois devant cette aile : là, le port reste ouvert.
 static func _water(wing: PortWing) -> PackedVector2Array:
-	return WingFloor.turned(WingFloor.band(
+	return PortOutline.turned(PortOutline.band(
 		wing, wing.quay[0], 0.0, wing.end() + 3.0, PortWing.FRONT - BEACH, PortWing.FRONT + 12.0
 	)[0])
 
