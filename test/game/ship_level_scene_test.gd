@@ -2,15 +2,15 @@ extends GdUnitTestSuite
 ## Affichage du niveau des navires.
 
 
-func test_the_level_shows_on_the_ship_from_level_two() -> void:
-	var node: ShipNode = auto_free(preload("res://game/ships/ship_node.tscn").instantiate())
-	add_child(node)
-	var label: Label3D = node.get_node("LevelLabel")
-	node.show_level(1)
-	assert_bool(label.visible).is_false()
-	node.show_level(2)
-	assert_bool(label.visible).is_true()
-	assert_str(label.text).contains("2")
+func test_the_pointer_tells_the_name_and_the_level_from_level_two() -> void:
+	var ship := Ship.new()
+	ship.ship_name = "Le Mistral"
+	assert_str(SeaHover.describe_ship(ship, PlayerView.new())).is_equal("Le Mistral")
+	ship.level = 2
+	ship.is_repairing = true
+	assert_str(SeaHover.describe_ship(ship, PlayerView.new())).is_equal(
+		"Le Mistral\nNiv. 2\nEn réparation"
+	)
 
 
 func test_the_panel_tells_what_is_missing_for_the_next_level() -> void:

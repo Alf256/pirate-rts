@@ -260,7 +260,7 @@ Propres aux Espagnols :
 - Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
 - Un navire coulé ou capturé emporte les soldats à bord. Pendant un voyage en Europe, ils restent à bord.
-- Un adversaire ne voit des soldats qu'à portée de vue de ses navires et de ses ports. À bord, leur nombre s'affiche au-dessus du navire. Il ne sait jamais où ils vont.
+- Un adversaire ne voit des soldats qu'à portée de vue de ses navires et de ses ports. À bord, leur nombre se lit en passant la souris sur le navire. Il ne sait jamais où ils vont.
 - Rien n'est écrit au-dessus d'une unité à terre. Une barre dit combien restent debout quand elle est choisie, ou pendant 5 secondes après une perte. Le nombre se lit dans la barre de commande, ou en passant la souris sur l'unité, à soi comme à l'ennemi.
 - À terre, une unité voit à 60 unités autour d'elle.
 - Chaque unité se reconnaît à sa tenue : casaque bleue à croix blanche et chapeau à plume, morion et cuirasse, manteaux et foulards dépareillés. Une troupe marche au pas et tire ensemble, des boucaniers non.
@@ -602,7 +602,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Un banc reste autour d'un même endroit et ses baleines nagent de concert, sans se croiser. Un banc de cachalots va vers la tempête la plus proche, à 1,2 unité par seconde, sans s'approcher des côtes.
 - Une baleine a un niveau, de 1 à 5. Elle l'atteint en échappant à 1, 3, 6 puis 10 lâchers de baleinières. Chaque niveau ajoute 1 cargaison de sa ressource principale.
 - Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
-- Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
+- Une baleine se voit à portée de vue. Sa race et son niveau se lisent en passant la souris dessus. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
 - Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Le souffle sort de l'évent, jamais sous l'eau : grand quand elle perce la surface, petit ensuite. Une baleine expérimentée porte des cicatrices et de vieux harpons.
 - Seul un baleinier la chasse au harpon. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités.
 - Les autres navires la canonnent. Un clic droit sur elle les fait approcher, et tirer selon leur attitude de tir. La chance de toucher est divisée par 3 ; elle s'affiche au-dessus de la baleine.
@@ -625,7 +625,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Un baleinier dépose les deux dans un port de son joueur, par l'échange. Un autre navire peut alors emmener l'huile en Europe.
 - Un port pirate garde la nourriture, mais pas l'huile : il la revend aussitôt en contrebande, 25 points et 1 point d'expérience par cargaison.
 - Une baleine de niveau 4 ou 5 est dangereuse. En surface, elle heurte le navire le plus proche à moins de 8 unités : 15 points de dégâts au niveau 4, 25 au niveau 5, une fois toutes les 20 secondes. Elle ne poursuit personne. Un radeau et un navire de secours ne craignent rien, et une baleine que des baleinières approchent ne heurte plus. Un navire coulé ainsi ne rapporte rien à personne.
-- On la reconnaît dès qu'on la voit : son nom est rouge, avec « dangereuse », et un cercle rouge montre sa portée. Un message dit à son propriétaire ce qui a heurté son navire.
+- On la reconnaît dès qu'on la voit : un cercle rouge montre sa portée, et la souris passée dessus dit « Dangereuse ». Un message dit à son propriétaire ce qui a heurté son navire.
 - Une baleine ne réagit pas à l'approche d'un navire. Dès que des baleinières rament vers elle, elle disparaît comme si elle plongeait pour tous ceux qui ne voient pas le baleinier : elle ne révèle jamais un navire caché.
 
 ### Pêche au filet
@@ -797,7 +797,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 - L'interface se ferme quand le navire part ou coule, ou avec sa croix. S'il y a plusieurs navires à quai, un bouton par navire choisit la cale montrée.
 - Tout le monde voit ce que porte un navire en vue.
 - Une cale qui n'est pas vide réduit la vitesse de 25 %.
-- Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire voient son nom. Un navire capturé garde le sien.
+- Chaque navire neuf reçoit un nom propre à sa civilisation. Son propriétaire peut le changer, en 20 caractères au plus, sauf pendant un voyage. Tous ceux qui voient le navire peuvent lire son nom. Rien n'est écrit au-dessus d'un navire : son nom, sa classe, son niveau et ce qu'il a de particulier se lisent en passant la souris dessus, à soi comme à l'ennemi, et sa barre de coque, le nombre de ses cargaisons et la couronne d'un navire amiral ne se montrent qu'à ce moment. Un navire capturé garde le sien.
 - Un navire gagne 1 point d'expérience par cargaison exportée, par navire coulé et par navire abordé. La chasse en rapporte aussi : voir « Baleines ». Niveau 2 à 2 points, niveau 3 à 5 points : 10 % de vitesse en plus à chaque niveau. Le niveau 3 est le dernier, sauf pour un baleinier.
 - Le tir fatal d'un navire lui donne le point ; celui d'un port n'en donne à personne.
 - Tous voient le niveau d'un navire, son propriétaire voit aussi son expérience. Il les garde en Europe et s'il est capturé.
@@ -958,7 +958,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 
 ### Navire amiral et radeau
 
-- Le premier navire d'un joueur est son **navire amiral** : frégate, galion ou brigantin selon son camp. Tous le reconnaissent à sa couronne et à sa grande flamme.
+- Le premier navire d'un joueur est son **navire amiral** : frégate, galion ou brigantin selon son camp. Tous le reconnaissent à sa grande flamme, et à sa couronne en passant la souris dessus.
 - Il ne quitte jamais la partie. Coulé ou abordé, il devient un **radeau** au même endroit et garde sa place dans la flotte.
 - Il perd sa cargaison et les soldats à bord. Ses modules restent dans son épave. Il garde son nom, son expérience, son niveau et son explorateur.
 - Abordé, il rapporte les mêmes points qu'un autre navire, mais ne change pas de camp.

@@ -277,10 +277,7 @@ func test_a_ship_shows_the_soldiers_it_carries() -> void:
 	_show()
 	assert_str(aboard.text).contains("6 conquistadors à bord")
 	assert_str((_bar.get_node("%ShipHelp") as Label).tooltip_text).contains("débarquer")
-	var fleet: FleetDisplay = _scene.get_node("FleetDisplay")
-	var sign_label: Label3D = fleet.node_for(_ship.id).get_node("SoldiersLabel")
-	assert_bool(sign_label.visible).is_true()
-	assert_str(sign_label.text).is_equal("6 conquistadors")
+	assert_str(SeaHover.describe_ship(_ship, _state_view())).contains("À bord : 6 conquistadors")
 	assert_object((_scene.get_node("SoldiersDisplay") as SoldiersDisplay).node_for(_unit.id)).is_null()
 
 

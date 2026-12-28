@@ -7,6 +7,7 @@ var _map: SeaMap
 var _camera_placed: bool = false
 
 var _soldiers_hover := SoldiersHover.new()
+var _sea_hover := SeaHover.new()
 var _tower_arcs := TowerArcs.new()
 
 @onready var _camera: MatchCamera = $MatchCamera
@@ -87,6 +88,8 @@ func _ready() -> void:
 	_soldiers.setup(_map_display.ground_height, _map_display.dug_rise)
 	_soldiers_hover.setup(_soldiers)
 	$Interface.add_child(_soldiers_hover)
+	_sea_hover.setup(_fleet, _whales)
+	$Interface.add_child(_sea_hover)
 	_barrels.setup(_map_display.ground_height)
 	_relics.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled, _fog.is_in_sight)
@@ -243,6 +246,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_woodcutters.show_view(view)
 	_soldiers.show_view(view)
 	_soldiers_hover.show_view(view)
+	_sea_hover.show_view(view)
 	_barrels.show_view(view)
 	_exchange.show_view(view)
 	_port_sites.show_view(view)
