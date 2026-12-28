@@ -75,12 +75,23 @@ func test_a_whole_theft_from_the_enemy_port_to_the_village() -> void:
 	assert_str(_simulation.submit(
 		ISLANDER_ID, SoldiersSystem.move_order(_trainer.id, VILLAGE - Vector2(20, 0))
 	)).is_empty()
+	assert_str(_simulation.submit(
+		ISLANDER_ID, SoldiersSystem.run_order(_trainer.id)
+	)).is_empty()
 	_simulation.advance(20.0)
 	assert_array(_trainer.loot).is_empty()
 	assert_int(village.stock_of(Goods.STONE)).is_equal(before + 1)
 	assert_int(player.score).is_equal(25)
 	assert_int(player.happiness.points).is_equal(1)
 	assert_array(_types(ISLANDER_ID)).contains([MarmosetSystem.FETCHED, MarmosetSystem.DELIVERED])
+
+
+func test_a_trainer_neither_digs_nor_fights_hand_to_hand() -> void:
+	assert_str(_simulation.submit(ISLANDER_ID, TrenchSystem.dig_order(_trainer.id))).contains("creuse")
+	var blades: Soldiers = _state.add_soldiers(PIRATE_ID, HIDEOUT + Vector2(3, 0))
+	blades.weapon = SoldiersWeapon.SABRE
+	_simulation.advance(0.1)
+	assert_bool(_trainer.is_hand_to_hand).is_false()
 
 
 func test_a_port_loses_one_load_a_minute_at_most() -> void:

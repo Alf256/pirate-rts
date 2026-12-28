@@ -9,6 +9,11 @@ const GRAB: StringName = &"grab"
 ## Plus gros que sur l'épaule du dresseur : le port volé doit pouvoir le voir.
 const SIZE: float = 0.75
 const BLEND: float = 0.15
+## Part de l'écart avec l'hôte rattrapée en une seconde.
+const CATCH_UP: float = 5.0
+const TURN_SPEED: float = 6.0
+## Écart en dessous duquel il est à l'arrêt.
+const STILL: float = 0.02
 
 var _target: Vector3
 var _facing: float = 0.0
@@ -40,12 +45,12 @@ func gesture() -> StringName:
 
 func _process(delta: float) -> void:
 	var gap: Vector3 = _target - position
-	position += gap * minf(SoldiersNode.CATCH_UP * delta, 1.0)
+	position += gap * minf(CATCH_UP * delta, 1.0)
 	var direction := Vector2(gap.x, gap.z)
-	var is_running: bool = direction.length() > SoldiersNode.STILL
+	var is_running: bool = direction.length() > STILL
 	if is_running:
 		_facing = MapSpace.to_yaw(direction.angle())
-	rotation.y = lerp_angle(rotation.y, _facing, minf(SoldiersNode.TURN_SPEED * delta, 1.0))
+	rotation.y = lerp_angle(rotation.y, _facing, minf(TURN_SPEED * delta, 1.0))
 	_play(RUN if is_running else GRAB if _is_grabbing else IDLE)
 
 
