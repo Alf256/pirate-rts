@@ -298,6 +298,8 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Changer d'arme : un bouton du panneau, du menu du port devenu Fort ou de celui de la taverne, à moins de 30 unités de là où l'on recrute. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
 - Des tireurs atteints par une épée, un sabre ou une pique (à moins de 5,5 unités) doivent se battre au corps à corps contre cette unité : à la baïonnette pour les Français et les Anglais, à coups de crosse pour les autres. Leurs coups sont deux fois plus fréquents et deux fois plus faibles que leurs tirs ; des canonniers frappent quatre fois moins fort. Ils peuvent encore battre en retraite sur ordre, et reprennent leur arme une fois l'ennemi mort ou parti.
+- Un boulet qui tombe à terre, d'un canon de campagne ou d'un port, creuse un cratère et brise les arbres à moins de 2,5 unités. Un autre au même endroit l'élargit, de 1,1 à 2 unités de rayon. Rien ne se creuse au bord de l'eau, ni près d'un bâtiment ou d'une route.
+- Un joueur ne connaît un cratère et ses arbres brisés que s'il voit la place, sur le moment ou plus tard. Un cratère se rebouche au bout de 15 minutes, ou quand on bâtit dessus ; la carte en garde 300 au plus. Les arbres brisés ne repoussent pas.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Une charrette n'en rapporte pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
 - Tous voient l'arme et le niveau d'une unité ; son propriétaire voit aussi son expérience.
@@ -345,7 +347,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Forêt
 
-- Chaque arbre de la carte peut tomber, chez tous les joueurs au même moment, puis il repousse. Personne ne l'abat à la main : une scierie coupe ceux qui l'entourent, et un chantier dégage sa place, sans donner de bois.
+- Chaque arbre de la carte peut tomber, chez tous les joueurs au même moment, puis il repousse. Un arbre brisé par un boulet fait exception. Personne ne l'abat à la main : une scierie coupe ceux qui l'entourent, et un chantier dégage sa place, sans donner de bois.
 - Les rochers, les buissons et l'herbe ne donnent rien.
 
 ### Repousse et gibier
@@ -728,7 +730,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 - Les montagnes attrapent la pluie : leurs pentes sont plus vertes que la plaine, et leurs sommets sont de roche nue.
 - Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.
-- Les arbres ne tombent que sous la hache d'une scierie, ou à la place d'un bâtiment.
+- Les arbres ne tombent que sous la hache d'une scierie, à la place d'un bâtiment, ou sous les boulets.
 
 ### Navires
 

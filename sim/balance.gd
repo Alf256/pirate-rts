@@ -1003,6 +1003,19 @@ var hand_to_hand: Dictionary[StringName, float] = {&"range": 0.25, &"reload": 0.
 var hand_to_hand_gunners: float = 0.25  # Repère
 ## Le temps de se mettre en garde, au plus, quand l'ennemi arrive.
 var guard_time: float = 0.8
+## Cratères : rayon du creux, ce qu'y ajoute un second boulet, et le plus large.
+var crater_radius: float = 1.1  # Repère
+var crater_growth: float = 0.2
+var crater_max_radius: float = 2.0
+## Arbres brisés si près d'un impact.
+var crater_tree_reach: float = 2.5  # Repère
+## Secondes avant qu'un cratère se rebouche, et nombre de cratères de la carte.
+var crater_life: float = 900.0  # Repère
+var crater_limit: int = 300
+## Plus bas, la vague efface tout.
+var crater_lowest_ground: float = 1.0
+## Un boulet de campagne tombe jusqu'à cette distance de sa cible.
+var cannon_scatter: float = 2.5  # Repère
 ## Sous cette distance, un canon pointe mal.
 var cannon_close_range: float = 12.0  # Repère
 ## Expérience : un point par soldat abattu, davantage pour un bâtiment ou un navire

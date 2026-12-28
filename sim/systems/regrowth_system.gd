@@ -45,7 +45,7 @@ func tick(state: Match, _delta: float) -> void:
 
 func _grow(state: Match, trees: PackedInt32Array) -> void:
 	var balance: Balance = state.balance
-	var built: PackedVector2Array = _built_places(state)
+	var built: PackedVector2Array = built_places(state)
 	var units: PackedVector2Array = _unit_places(state)
 	var by_stage: Dictionary[int, PackedInt32Array] = {
 		BARE: PackedInt32Array(), SAPLING: PackedInt32Array(), YOUNG: PackedInt32Array(),
@@ -78,7 +78,7 @@ func _grow(state: Match, trees: PackedInt32Array) -> void:
 
 
 ## Ports, bâtiments, chantiers et exploitations. Les routes s'ajouteront ici.
-static func _built_places(state: Match) -> PackedVector2Array:
+static func built_places(state: Match) -> PackedVector2Array:
 	var places: PackedVector2Array = []
 	for port: Port in state.ports.values():
 		places.append(port.position)

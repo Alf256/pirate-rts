@@ -17,6 +17,10 @@ const LOW_PLANTS_ZOOM: float = 70.0
 const FINE_TREES_ZOOM: float = 48.0
 ## Au-delà, les arbres disparaissent d'un coup : début d'un essai, ou retour d'un joueur.
 const MOST_FALLING: int = 8
+## Du coup de canon à l'impact, à terre.
+const FLIGHT: float = 0.55
+## Profondeur d'un cratère, en part de son rayon.
+const CRATER_DEPTH: float = 0.42
 ## Taille d'un arbre qui repousse, à chaque stade de `RegrowthSystem`.
 const GROWTH_SIZES: Dictionary[int, float] = {
 	RegrowthSystem.SAPLING: 0.3, RegrowthSystem.YOUNG: 0.6, RegrowthSystem.TREE: 1.0,
@@ -138,6 +142,17 @@ func level_town(
 	return changed
 
 
+## Creuse le sol le long d'un trait, d'un seul point pour un cratère. Rien ne pousse dedans.
+func dig(id: int, from: Vector2, to: Vector2, radius: float, depth: float) -> void:
+	var area: Rect2 = _ground.digs.add(id, from, to, radius, depth)
+	for land: IslandGround in _lands:
+		land.dig(area)
+	for step: int in ceili(from.distance_to(to) / radius) + 1:
+		var place: Vector2 = from.move_toward(to, step * radius)
+		clear_ground(place, radius * DugGround.EDGE)
+		_cover.clear(place, radius * DugGround.EDGE)
+
+
 ## Écarte les plantes. Les arbres restent.
 func clear_ground(center: Vector2, radius: float) -> void:
 	for plants: Vegetation in _forests:
@@ -166,6 +181,32 @@ func show_event(event: MatchEvent) -> void:
 		var stage: int = event.data[RegrowthSystem.STAGE]
 		for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
 			_grow_tree(tree, stage)
+	elif event.type == CraterSystem.MADE:
+		_show_crater(event)
+	elif event.type == CraterSystem.FILLED:
+		_fill(event.data["crater_id"] as int)
+
+
+## Un boulet qui vient de partir creuse à son arrivée.
+func _show_crater(event: MatchEvent) -> void:
+	var is_fresh: bool = event.data["is_fresh"]
+	var place: Vector2 = event.data["position"]
+	var radius: float = event.data["radius"]
+	if is_fresh:
+		await get_tree().create_timer(FLIGHT, false).timeout
+		add_child(EarthBurst.create(MapSpace.to_scene(place) + Vector3.UP * ground_height(place)))
+	dig(event.data["crater_id"] as int, place, place, radius, radius * CRATER_DEPTH)
+	for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
+		if not felled.has(tree):
+			felled[tree] = true
+			_remove_tree(tree, is_fresh)
+
+
+func _fill(id: int) -> void:
+	if _ground.digs.has(id):
+		var area: Rect2 = _ground.digs.remove(id)
+		for land: IslandGround in _lands:
+			land.dig(area)
 
 
 func _grow_tree(tree: int, stage: int) -> void:

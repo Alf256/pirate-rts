@@ -51,6 +51,9 @@ var wake_trails: Array[WakeTrail] = []
 var dice := RandomNumberGenerator.new()
 ## Arbres abattus, par leur rang dans la forêt de la carte.
 var felled: Dictionary[int, bool] = {}
+## Parmi eux, ceux que des boulets ont brisés et que tous ne savent pas encore à terre.
+var shelled: Dictionary[int, bool] = {}
+var craters: Dictionary[int, Crater] = {}
 ## Parmi eux, ceux que l'on revoit : leur stade, une valeur de `RegrowthSystem`.
 var growth: Dictionary[int, int] = {}
 ## Arbres dont la repousse avance à cette seconde de la partie.

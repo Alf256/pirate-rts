@@ -63,6 +63,8 @@ static func create_all() -> Array[GameSystem]:
 		PortCannonSystem.new(),
 		WeaponSystem.new(),
 		LandCombatSystem.new(),
+		# Après tous les tirs.
+		CraterSystem.new(),
 		WhaleRamSystem.new(),
 		PowderBarrelSystem.new(),
 		SinkingSystem.new(),

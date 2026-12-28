@@ -15,6 +15,8 @@ const BEACH: float = 0.5
 ## Côté des carrés où sont rangés les bâtiments.
 const CELL: float = 8.0
 
+## Cratères et tranchées, creusés dans ce sol.
+var digs := DugGround.new()
 ## Hauteur de chaque sol aplani, par centre.
 var _levels: Dictionary[Vector2, float] = {}
 ## Les sols aplanis à portée de chaque carré : x et y, puis la hauteur.
@@ -57,6 +59,11 @@ func touches(area: Rect2) -> bool:
 
 ## Hauteur affichée en ce point, dont le relief est à `natural`.
 func height_at(point: Vector2, natural: float) -> float:
+	return digs.height_at(point, levelled_at(point, natural))
+
+
+## La même, sans les trous.
+func levelled_at(point: Vector2, natural: float) -> float:
 	var near: PackedVector3Array = _near.get(_cell_of(point), PackedVector3Array())
 	var share: float = 0.0
 	var total: float = 0.0
