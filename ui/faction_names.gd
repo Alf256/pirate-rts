@@ -6,4 +6,5 @@ const PLURAL: Dictionary[int, String] = {
 	Faction.FRENCH: "Français",
 	Faction.SPANISH: "Espagnols",
 	Faction.PIRATE: "Pirates",
+	Faction.ISLANDER: "Indigènes",
 }

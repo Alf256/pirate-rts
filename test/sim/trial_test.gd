@@ -113,6 +113,25 @@ func test_these_ships_leave_the_usual_room_to_build() -> void:
 	assert_int(usual.view_for(FRENCH_ID).own_ships().size()).is_equal(1)
 
 
+func test_islanders_start_with_canoes_only() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	var simulation := Simulation.new(MatchConfig.create(
+		[Faction.ISLANDER, Faction.PIRATE], map.start_positions.slice(0, 2), 1000, map,
+		map.start_ports.slice(0, 2)
+	), _balance)
+	var ships: Array[Ship] = simulation.view_for(1).own_ships()
+	assert_array(ships.map(func(ship: Ship) -> int: return ship.ship_class)).contains_exactly([
+		ShipClass.NONE, ShipClass.SMALL,
+	])
+	for ship: Ship in ships:
+		assert_bool(ship.is_pirogue()).is_true()
+	assert_int(simulation.view_for(2).own_ships().size()).is_equal(6)
+	for seen_by: int in [1, 2]:
+		assert_int(simulation.view_for(seen_by).players[1].max_ships).is_equal(
+			_balance.tier_for(0).max_ships + 1
+		)
+
+
 func test_whales_live_less_than_a_minute_from_every_starting_port() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	var simulation: Simulation = Simulation.new(MatchConfig.create(

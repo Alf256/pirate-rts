@@ -1,5 +1,5 @@
 class_name CartNode
-extends Node3D
+extends Carrier
 ## Charrette tirée par une mule, son conducteur à côté. La mule rejoint la place que donne
 ## l'hôte, les roues suivent dans la ligne des brancards : rien ne glisse, à aucune vitesse.
 ## Pour repartir en arrière, l'attelage pivote autour de ses roues.
@@ -49,8 +49,6 @@ const SLOWEST: float = 0.8
 const PACE_TIME: float = 0.4
 ## Écart en dessous duquel elle est arrivée.
 const STILL: float = 0.02
-## Au-delà, elle est apparue ailleurs : on ne la voit pas y courir.
-const JUMP: float = 14.0
 ## Angle où le demi-tour est fini.
 const STRAIGHT: float = 0.12
 ## La mule ne se tourne pas plus que cela dans ses brancards.
@@ -97,9 +95,9 @@ func setup(ground: Callable) -> void:
 func set_faction(faction: int) -> void:
 	_set_all(_mule, &"cloth", FactionColors.HULL[faction])
 	_set_all(_cart, &"wheels", FactionColors.HULL[faction])
-	_dress = FactionModels.create(DRESSES[faction])
+	_dress = FactionModels.create(DRESSES[FactionLook.of(faction)])
 	_cart.add_child(_dress)
-	var crowd: Node3D = FactionModels.create(FactionModels.LABOURERS[faction])
+	var crowd: Node3D = FactionModels.create(FactionModels.LABOURERS[FactionLook.of(faction)])
 	_driver = crowd.find_children("*", "MeshInstance3D", true, false)[0]
 	_driver.owner = null
 	_driver.get_parent().remove_child(_driver)
@@ -108,8 +106,8 @@ func set_faction(faction: int) -> void:
 	add_child(_driver)
 
 
-## La mule va vers `place`. `carried` : une valeur de `Goods`. Rentrée, elle ne se voit plus.
-func show_state(place: Vector3, carried: int, is_home: bool) -> void:
+## La mule va vers `place`. `goods` : une valeur de `Goods`. Rentrée, elle ne se voit plus.
+func show_state(place: Vector3, goods: int, is_home: bool) -> void:
 	var target: Vector2 = MapSpace.to_map(place)
 	# Rentrée et immobile, il n'y a rien à refaire : c'est le cas de toutes, la nuit.
 	var is_elsewhere: bool = is_home and not visible and target != _target
@@ -118,7 +116,7 @@ func show_state(place: Vector3, carried: int, is_home: bool) -> void:
 	_moved += target.distance_to(_target)
 	_target = target
 	visible = not is_home
-	_show_load(carried)
+	_show_load(goods)
 
 
 ## Ce qu'elle porte, ou NONE.

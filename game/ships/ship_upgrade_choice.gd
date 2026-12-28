@@ -29,10 +29,11 @@ func show_ship(ship: Ship, balance: Balance) -> void:
 	visible = ShipUpgrade.open_count(ship) > 0
 	if visible:
 		var upgrades: Array[int] = ShipUpgrade.choices(ship)
-		for index: int in upgrades.size():
-			(get_child(index) as ActionButton).show_action(
-				_action(ship, upgrades[index], balance)
-			)
+		for index: int in get_child_count():
+			var button: ActionButton = get_child(index)
+			button.visible = index < upgrades.size()
+			if button.visible:
+				button.show_action(_action(ship, upgrades[index], balance))
 
 
 static func describe(balance: Balance, upgrade: int) -> String:

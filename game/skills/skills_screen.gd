@@ -27,6 +27,10 @@ func _ready() -> void:
 
 func show_view(view: PlayerView) -> void:
 	_player = view.players[view.player_id]
+	# Un camp sans spécialité n'a pas de livre de bord.
+	visible = not Skill.SPECIALTIES[_player.faction].is_empty()
+	if not visible:
+		return
 	var balance: Balance = view.balance()
 	_button.show_player(_player)
 	_choice.show_faction(_player.faction, balance)
@@ -48,7 +52,7 @@ func is_open() -> bool:
 func toggle() -> void:
 	if is_open():
 		close()
-	elif _player != null:
+	elif _player != null and visible:
 		(_tree if _has_specialty() else _choice).show()
 
 
@@ -61,7 +65,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if not key.pressed or key.echo:
 		return
-	if key.keycode == KEY or (is_open() and key.is_action(&"ui_cancel")):
+	if (key.keycode == KEY and visible) or (is_open() and key.is_action(&"ui_cancel")):
 		toggle()
 		get_viewport().set_input_as_handled()
 

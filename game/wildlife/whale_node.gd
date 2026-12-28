@@ -15,6 +15,8 @@ const CLIMBS_PER_BREACH: int = 3
 const FAR_BLOW: float = 1.8
 ## Hauteur du corps en surface : seul le dos sort de l'eau.
 const AFLOAT: float = -0.4
+## Dessinée, elle sort un peu plus de l'eau : on lui voit l'œil.
+const CARTOON_RISE: float = 0.45
 ## En surface, elle monte souffler puis s'enfonce un peu, sans fin : durée, ampleur, et
 ## inclinaison en degrés. Une durée entière de fois dans `DIVE_START` : la boucle ne se voit pas.
 const ROLL_PERIOD: float = 4.0
@@ -152,7 +154,7 @@ var _places: Array[Vector3] = []
 
 func _init() -> void:
 	gather(
-		WhaleLook.MODELS[breed], 1, 16.0,
+		WhaleLook.model(breed), 1, 16.0,
 		{&"rate": BEAT, &"detail_layer": SKIN}
 	)
 	(material_override as ShaderMaterial).set_shader_parameter(&"has_scars", true)
@@ -166,7 +168,7 @@ func _init() -> void:
 
 func wear(new_breed: int) -> void:
 	breed = new_breed
-	dress(WhaleLook.MODELS[breed])
+	dress(WhaleLook.model(breed))
 	(material_override as ShaderMaterial).set_shader_parameter(&"fin", WhaleLook.FINS[breed])
 	(material_override as ShaderMaterial).set_shader_parameter(
 		&"fin_length", WhaleLook.FIN_LENGTHS[breed]
@@ -359,7 +361,7 @@ func pose(_index: int, at: float) -> Transform3D:
 func _placed(at: float, body: Vector2) -> Transform3D:
 	var tilt: float = deg_to_rad(body.y)
 	var placed: Transform3D = facing(
-		Vector3(0.0, body.x, 0.0), Vector3(cos(tilt), sin(tilt), 0.0)
+		Vector3(0.0, body.x + (CARTOON_RISE if ArtStyle.is_cartoon else 0.0), 0.0), Vector3(cos(tilt), sin(tilt), 0.0)
 	)
 	if is_breaching and at > SPIN_START and at < SPIN_END:
 		var spin: float = TAU * smoothstep(SPIN_START, SPIN_END, at)

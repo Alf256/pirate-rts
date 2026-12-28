@@ -27,6 +27,11 @@ func is_fleeing() -> bool:
 	return shelter_time > 0.0
 
 
+## Ce qui porte les ressources dans ce camp : ce mot, au pluriel ou non.
+static func title(faction: int, is_plural: bool = false) -> String:
+	return ("ouistiti" if faction == Faction.ISLANDER else "charrette") + ("s" if is_plural else "")
+
+
 ## Vrai sur la route, où elle peut être attaquée.
 func is_outside() -> bool:
 	return false

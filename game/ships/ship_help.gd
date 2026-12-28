@@ -35,7 +35,10 @@ func _refresh() -> void:
 		else:
 			targets.append("ennemi : attaquer")
 	else:
-		targets.append("ennemi : aborder, ou couler avec Ctrl")
+		targets.append(
+			"ennemi : aborder" if ships.all(func(id: int) -> bool: return _view.ships[id].is_pirogue())
+			else "ennemi : aborder, ou couler avec Ctrl"
+		)
 		targets.append("votre port : échanger")
 	if ships.any(func(id: int) -> bool: return _view.ships[id].is_fishing_boat()):
 		targets.append("banc de poissons : le suivre, puis lancer le filet")

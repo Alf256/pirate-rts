@@ -24,14 +24,22 @@ const WIDE_FENCE: String = "WideFence"
 const TRAILS: String = "Trails"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
+## Les caisses du stock sur le ponton d'un village, en deux files. Il est plus bas qu'un quai.
+const PIER_START := Vector3(2.0, 1.37, 0.52)
+const PIER_STEP: float = 1.35
+## Où danser quand le village n'a pas de place sèche autour de lui.
+const PIER_END := Vector3(8.0, 1.0, 0.0)
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
+## Camp dont il prend l'allure : voir `FactionLook`.
 ## Où sont les extensions de chaque scierie ou cabane de pêcheur, par son rang.
 var _domains: Dictionary[int, FarmDomain] = {}
 ## Rang de la scierie dont une autre clôture remplace la sienne, ou -1.
 var _covered_fence: int = -1
 var _faction: int
+## Vrai pour El pueblo : ni bord à remplacer par une aile, ni détail de niveau.
+var _is_village: bool = false
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
 var _models: Array[Node3D] = []
@@ -65,6 +73,8 @@ var _slip_town: PackedVector2Array = []
 var _beacon: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
 var _traveller: Traveller
+## Fête du village, ou null.
+var _feast: Feast
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
@@ -103,21 +113,52 @@ func show_guns(guns: Array[PortGun]) -> void:
 
 
 func set_faction(faction: int) -> void:
-	_faction = faction
-	var model: Node3D = FactionModels.create(FactionModels.PORTS[faction])
+	_faction = FactionLook.of(faction)
+	_is_village = faction == Faction.ISLANDER
+	var model: Node3D = FactionModels.create(FactionModels.port_scene(faction))
 	_body.add_child(model)
+	if _is_village:
+		for index: int in _crates.size():
+			(_crates[index] as Node3D).position = PIER_START * Vector3(
+				1.0, 1.0, 1.0 if index % 2 else -1.0
+			) + Vector3.RIGHT * PIER_STEP * index
 	TownLife.animate(model, faction, ModelScale.PORT)
 	LanternGlow.light(model, ModelScale.PORT)
 	NightLamp.hang(model)
 
 
+func _own_faction() -> int:
+	return Faction.ISLANDER if _is_village else _faction
+
+
 func show_traveller(is_waiting: bool) -> void:
 	if is_waiting and _traveller == null:
-		_traveller = Traveller.new(_faction)
+		_traveller = Traveller.new(_own_faction())
 		_body.add_child(_traveller)
 	elif not is_waiting and _traveller != null:
 		_traveller.leave()
 		_traveller = null
+
+
+func is_feast_shown() -> bool:
+	return _feast != null
+
+
+## `place` : sur la carte. `Vector2.INF` : faute de terrain, elle se tient au bout du ponton.
+func show_feast(is_feasting: bool, place: Vector2 = Vector2.INF) -> void:
+	if is_feasting and _feast == null:
+		_feast = Feast.new()
+		if place == Vector2.INF:
+			_feast.position = PIER_END
+			_body.add_child(_feast)
+		else:
+			add_child(_feast)
+			_feast.global_position = (
+				MapSpace.to_scene(place) + Vector3.UP * (_ground.call(place) as float)
+			)
+	elif not is_feasting and _feast != null:
+		_feast.queue_free()
+		_feast = null
 
 
 func building_count() -> int:
@@ -130,9 +171,16 @@ func building_places() -> PackedVector2Array:
 
 ## `place` : point de la carte. `wing` : l'aile du port que ce bâtiment devient, ou null.
 func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = null) -> void:
+	if _is_village:
+		# L'entrepôt d'un port pris se pose à terre, à la place de l'aile.
+		wing = null
+	# Le grenier d'un village pris garde son allure : l'autre est une aile de quai.
+	var is_granary: bool = building == Building.WAREHOUSE and wing == null
 	var model: Node3D = FactionModels.create(
-		FactionModels.sawmill_at(_faction, place) if building == Building.SAWMILL
-		else FactionModels.building_scene(building, _faction)
+		FactionModels.sawmill_at(_own_faction(), place) if building == Building.SAWMILL
+		else FactionModels.building_scene(
+			building, Faction.ISLANDER if is_granary else _own_faction()
+		)
 	)
 	_add_to_town(model, place, yaw, wing)
 	PortCannon.mount(model, _faction)
@@ -181,7 +229,7 @@ func show_building_level(index: int, level: int) -> void:
 func show_reserve(index: int, level: int) -> void:
 	if _is_new_annex(index, RESERVE, level):
 		_add_annex(index, RESERVE, level, ReserveModels.create(
-			_faction, Building.HARVESTS[_buildings[index]], level, _buildings[index]
+			_own_faction(), Building.HARVESTS[_buildings[index]], level, _buildings[index]
 		), FarmExtension.RESERVE)
 
 
@@ -190,6 +238,8 @@ func show_reserve(index: int, level: int) -> void:
 ## traversent.
 func show_domain(index: int, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:
 	_domains[index] = domain
+	if _is_village:
+		return
 	_show_trails(_models[index], domain)
 	if not domain.is_fenced():
 		return
@@ -289,17 +339,18 @@ func _add_annex(
 			old.queue_free()
 	annex.name = "%s%d" % [title, level]
 	_models[index].add_child(annex)
-	_seat(annex, index, extension)
+	_seat(annex, index, extension, _own_faction())
 
 
 ## Une extension se dresse là où le joueur l'a posée.
-func _seat(model: Node3D, index: int, extension: int) -> void:
+## `faction` : celle dont ce modèle a l'allure.
+func _seat(model: Node3D, index: int, extension: int, faction: int) -> void:
 	if not _domains.has(index) or not _domains[index].has(extension):
 		return
 	var spot: ExtensionSpot = _domains[index].spot_of(extension)
 	ExtensionModels.seat(
 		model, ExtensionModels.scene(
-			extension, _faction, Building.HARVESTS[_buildings[index]], _buildings[index]
+			extension, faction, Building.HARVESTS[_buildings[index]], _buildings[index]
 		), MapSpace.to_scene(spot.place) + Vector3.UP * maxf(_ground.call(spot.place) as float, 0.0),
 		ExtensionModels.yaw_of(extension, Vector2.ZERO, _models[index].rotation.y, spot.turn)
 	)
@@ -385,6 +436,9 @@ func show_capture(capturer_id: int, time_left: float) -> void:
 
 ## Le logis du scieur remplace celui du niveau d'avant.
 func _show_sawyer(sawmill: Node3D, level: int) -> void:
+	if _is_village:
+		# La hutte des bûcherons est au milieu de leur camp.
+		return
 	var old: Node = sawmill.get_node_or_null(SAWYER)
 	if old != null:
 		sawmill.remove_child(old)
@@ -397,12 +451,20 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
+	# Le grenier d'un village pris continue de grandir comme un grenier.
+	var is_islander: bool = _is_granary(building) or (_is_village and building == Building.NONE)
+	if _is_village and not is_islander and FactionModels.VILLAGE.has(building):
+		return
 	for reached: int in range(from + 1, to + 1):
 		var detail: Node3D = FactionModels.create(
-			FactionModels.upgrade_scene(building, reached, _faction)
+			FactionModels.upgrade_scene(
+				building, reached, Faction.ISLANDER if is_islander else _faction
+			)
 		)
 		detail.name = "Level%d" % reached
 		model.add_child(detail)
+		if is_islander:
+			continue
 		# Un port plus grand a plus de monde, qui rentre par les mêmes portes.
 		if building == Building.NONE:
 			TownLife.animate(detail, _faction, ModelScale.PORT, FactionModels.PORTS[_faction])
@@ -410,6 +472,11 @@ func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 		if _wings.has(building):
 			WingModel.follow(detail, model.global_transform, _wings[building])
 		LanternGlow.light(detail, ModelScale.BUILDING)
+
+
+## Un entrepôt qui n'est pas une aile du port : celui d'un village, pris ou non.
+func _is_granary(building: int) -> bool:
+	return building == Building.WAREHOUSE and not _wings.has(building)
 
 
 func building_model(building: int) -> Node3D:
@@ -431,9 +498,12 @@ func face(direction: Vector2, ground: Callable) -> void:
 func add_worksite(
 	site_id: int, building: int, place: Vector2, yaw: float, wing: PortWing = null
 ) -> void:
-	_sites[site_id] = FactionModels.create(
-		FactionModels.building_site_scene(building, _faction)
-	)
+	if _is_village:
+		wing = null
+	var is_granary: bool = building == Building.WAREHOUSE and wing == null
+	_sites[site_id] = FactionModels.create(FactionModels.building_site_scene(
+		building, Faction.ISLANDER if is_granary else _own_faction()
+	))
 	_site_buildings[site_id] = building
 	_add_to_town(_sites[site_id], place, yaw, wing)
 
@@ -444,7 +514,7 @@ func add_extension_site(site_id: int, index: int, extension: int) -> void:
 		extension, _faction, Building.HARVESTS[_buildings[index]], _buildings[index]
 	)
 	_models[index].add_child(_sites[site_id])
-	_seat(_sites[site_id], index, extension)
+	_seat(_sites[site_id], index, extension, _faction)
 
 
 ## L'amélioration d'un bâtiment, ou du port si `index` vaut -1. `extension` : ce qu'on améliore
@@ -453,7 +523,7 @@ func add_upgrade_site(
 	site_id: int, index: int, extension: int = FarmExtension.NONE, level: int = 1
 ) -> void:
 	if index < 0:
-		_sites[site_id] = UpgradeWorks.of_port()
+		_sites[site_id] = UpgradeWorks.of_port(_own_faction())
 		_body.add_child(_sites[site_id])
 		return
 	var building: int = _buildings[index]
@@ -462,9 +532,12 @@ func add_upgrade_site(
 			extension, _faction, Building.HARVESTS[building], level, building
 		)
 		_models[index].add_child(_sites[site_id])
-		_seat(_sites[site_id], index, extension)
+		_seat(_sites[site_id], index, extension, _faction)
 		return
-	_sites[site_id] = UpgradeWorks.of_building(building, _faction)
+	_sites[site_id] = (
+		UpgradeWorks.of_granary() if _is_granary(building)
+		else UpgradeWorks.of_building(building, _faction)
+	)
 	_models[index].add_child(_sites[site_id])
 	if _wings.has(building):
 		WingModel.follow(_sites[site_id], _models[index].global_transform, _wings[building])
@@ -549,14 +622,14 @@ func fire_gun(building: int, index: int, target: Vector2) -> Variant:
 func show_construction(map: SeaMap, port: Port, is_awaited: bool = false) -> void:
 	_build_label.visible = port.is_building()
 	_build_label.text = (
-		"Navire : charrette en route" if is_awaited
+		"Navire : %s en route" % Cart.title(_own_faction()) if is_awaited
 		else "Navire prêt dans %s" % Countdown.text(port.build_time_left)
 	)
 	if port.is_building():
 		if _slip == null:
 			_slip = ShipSlip.new()
 			add_child(_slip)
-			_slip.build(_faction)
+			_slip.build(_own_faction())
 		var town: PackedVector2Array = _town_places()
 		if town != _slip_town or not _slip.is_settled:
 			_slip_town = town

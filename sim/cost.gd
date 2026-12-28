@@ -74,7 +74,9 @@ static func settled(
 ) -> Dictionary[int, int]:
 	var worth: int = UniqueBuilding.gold_worth(balance, port)
 	var lacking: Dictionary[int, int] = missing(port, price)
-	if worth == 0 or lacking.is_empty() or lacking.has(Goods.GOLD):
+	if worth == 0 or lacking.is_empty() or (
+		lacking.has(Goods.GOLD) or lacking.has(Goods.HAPPINESS)
+	):
 		return price
 	var owed: Dictionary[int, int] = price.duplicate()
 	for goods: int in lacking:

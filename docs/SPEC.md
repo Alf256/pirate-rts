@@ -17,8 +17,8 @@ Un prototype à jouer entre amis, pour vérifier que le jeu est amusant. 3 joueu
 - Le score ne se dépense pas et ne baisse jamais.
 - Chacun pour soi, sans alliance officielle.
 - L'hôte peut lancer une **partie d'essai**, décochée par défaut et visible de tous dans le salon. Les attentes (récolte, abattage, repousse, construction, exploitations, amélioration, raffinage, retour des charrettes, fondation, voyage, tempêtes, vent, jour et nuit) sont divisées par 3 ; pas les combats. Chaque premier port commence avec 500 de chaque ressource que son camp peut se procurer sans voler et les arbres abattus à moins de 16 unités, et un stock peut contenir 600 de chaque au niveau 1 : de quoi bâtir et améliorer tous les bâtiments et toutes les extensions d’une colonie.
-- Dans une partie d'essai, chaque joueur commence aussi avec cinq navires de plus : le petit navire de son camp, une frégate, un galion, un vaisseau de ligne et un baleinier. Sa limite de flotte monte de cinq, donc il peut construire comme d'habitude. Un banc de 4 baleines vit près de chaque port de départ, à moins d'une minute de navigation.
-- **Adversaires de l'ordinateur** : dans le salon, la case « Avec IA », décochée par défaut, en ajoute un ; l'hôte choisit ensuite leurs camps, un par camp libre. La décocher les enlève tous. Chacun prend une des trois places. Il suit les règles de tous : il ne connaît que ce qu'il voit et n'agit que par des ordres, sans ressource offerte. Il bâtit ses exploitations, agrandit ses ports, fonde des colonies, construit des navires, exporte et achète ses compétences. Les Pirates abordent. Les frégates et les vaisseaux de ligne d'un marchand s'arment, attaquent les ennemis qu'ils voient et, après 4 minutes de partie, croisent devant les ports de départ des autres. Il évite les navires protégés par les canons d'un port et rentre se réparer sous 40 % de coque.
+- Dans une partie d'essai, chaque joueur commence aussi avec cinq navires de plus : le petit navire de son camp, une frégate, un galion, un vaisseau de ligne et un baleinier. Un joueur indigène ne reçoit que son petit navire, une pirogue à balancier. Sa limite de flotte monte d'autant, donc il peut construire comme d'habitude. Un banc de 4 baleines vit près de chaque port de départ, à moins d'une minute de navigation.
+- **Adversaires de l'ordinateur** : dans le salon, la case « Avec IA », décochée par défaut, en ajoute un ; l'hôte choisit ensuite leurs camps, un par camp libre, sauf les Indigènes, qu'il ne sait pas jouer. La décocher les enlève tous. Chacun prend une des trois places. Il suit les règles de tous : il ne connaît que ce qu'il voit et n'agit que par des ordres, sans ressource offerte. Il bâtit ses exploitations, agrandit ses ports, fonde des colonies, construit des navires, exporte et achète ses compétences. Les Pirates abordent. Les frégates et les vaisseaux de ligne d'un marchand s'arment, attaquent les ennemis qu'ils voient et, après 4 minutes de partie, croisent devant les ports de départ des autres. Il évite les navires protégés par les canons d'un port et rentre se réparer sous 40 % de coque.
 - **Pause** : la touche F3 arrête la partie pour tous les joueurs, et n'importe lequel la reprend de la même façon. Une feuille en haut de l'écran dit qui l'a arrêtée. Rien n'avance et aucun ordre ne passe, mais chacun peut encore parcourir la carte et lire les menus. La mer continue de bouger. Un joueur qui revient pendant une pause la retrouve.
 
 ### Paliers
@@ -232,6 +232,57 @@ Propres aux Espagnols :
 - Un port ne monte de niveau que par une amélioration payée, jusqu'au niveau 5 : voir « Améliorations ».
 - Chaque niveau ajoute 1 place au stock de chaque ressource, la moitié des dégâts de départ aux canons et une charrette de chantier. Tous voient le niveau d'un port.
 
+### Indigènes
+
+Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par une : voir `docs/concepts/indigenes/REGLES.md`.
+
+- Trois joueurs au plus, comme avant. Les Indigènes n'ont pas de départ à eux sur la carte : ils prennent celui d'un camp absent, avec du gibier à portée si possible.
+- Leur port est **El pueblo** : trois huttes et un ponton. Stock, niveaux, colonies et prise suivent les règles des autres ports.
+- Un village bâtit l'entrepôt, la scierie, la cabane de pêcheur et les exploitations de nourriture et de pierre, et un camp de dressage. Ni Fort, ni chantier naval, ni Tour, ni atelier. Au niveau 3, il n'a pas la petite tour à canon : il ne tire jamais.
+- Ils ne sont pas marchands : ni voyage en Europe, ni comptoir, ni cargaison de départ. L'or, les épices, les fourrures et ce qui se fabrique se volent. Leurs prix n'en demandent donc pas.
+- Un Fort ou une Tour pris gardent leurs canons.
+- **Bonheur** : un seul compteur pour tout le peuple, connu de son joueur seul. Il monte d'un point toutes les 30 secondes. Chaque exploitation au travail ajoute 10 secondes à cette attente ; celles que la nuit, un stock plein, le manque d'arbres ou de ouistitis arrêtent n'ajoutent rien, et le camp de dressage non plus. Durées divisées par 3 dans une partie d'essai, qui commence avec 20 points.
+- Un chantier, amélioration et réparation comprises, arrête le compte tant qu'il dure. Plusieurs ne l'arrêtent qu'une fois, et il reprend où il en était. Construire un navire ne l'arrête pas.
+- Le bonheur se paie comme une ressource, depuis n'importe quel village. Il ne se stocke pas, ne se transporte pas, ne se remplace pas par de l'or et ne se vole pas : qui prend un village n'en reçoit pas.
+- **Troupe de ouistitis** : une seule pour tout le peuple, connue de son joueur seul. Elle commence avec 4 ouistitis. Le joueur les attribue un à un à une exploitation, scierie et village de pêche compris, ou les en retire, depuis le menu de cette exploitation. Les autres sont libres et vont d'eux-mêmes aux chantiers.
+- Une exploitation avance avec ses ouistitis : à la vitesse des autres camps avec 2, à la moitié avec 1, au double avec 4, qui est le maximum. Sans ouistiti, elle s'arrête, et ce qui est déjà prêt part quand même au dépôt. Une exploitation neuve ou prise attend les siens : une annonce le dit.
+- Les chantiers se partagent les ouistitis libres à parts égales, de tous les villages à la fois, à la même vitesse : 4 libres mènent un chantier au double, ou deux à la vitesse des autres camps. Un chantier qui attend une livraison laisse les siens aux autres. Sans ouistiti libre, tous attendent. Construire un navire ou recruter n'en demande pas.
+- **Camp de dressage** : ce que les Indigènes bâtissent sur un gisement de gibier. Il donne 1 ouistiti toutes les 4 minutes, contre 1 nourriture de son village payée au début, sans en occuper aucun. Il dort la nuit, comme une exploitation. Il ne donne pas de fourrures et laisse les animaux. Temps divisé par 3 dans une partie d'essai.
+- Sans camp, la troupe ne dépasse pas 4 ouistitis, ceux des dresseurs compris. Chaque niveau de chaque camp en permet 4 de plus : 8 avec un camp de niveau 1, 24 au niveau 5. Il s'améliore au prix d'une exploitation, et les niveaux 4 et 5 demandent 10 puis 20 bonheur. Un camp perdu ne chasse personne, mais la troupe ne grandit plus tant qu'elle dépasse la limite.
+- Qui perd un village garde les ouistitis qui y travaillaient : ils redeviennent libres. Un autre camp qui prend un camp de dressage y met des trappeurs.
+- La barre du haut montre les ouistitis libres, puis tous. Un adversaire ne sait pas combien travaillent dans une exploitation.
+- Leur barre du haut ne montre l'or, les épices et ce qui se fabrique qu'une fois volés.
+- La barre du haut le montre par un soleil, pâle pendant un chantier. Au survol : le temps avant le prochain point et ce qui le rallonge.
+- Un clan ne cultive pas : son champ est un **camp des cueilleurs**, avec sa treille basse et son carré d'ananas et de courges, et son camp de trappeurs un camp de dressage, avec un portique, un cerceau et un établi. Le premier a le rythme et le prix d'un champ. Chacun est d'un seul tenant, sans ferme ni clôture.
+- Sa carrière et sa scierie gardent leur nom : des gradins de roche avec une chèvre qui lève les blocs, et un camp de bûcherons avec sa hutte, sans clôture.
+- Leurs exploitations n'ont pas de niveaux ni d'extension : ni réserve, ni moulin, ni scie à eau, ni pépinière. Celles d'un port pris gardent l'effet de ce qu'un autre camp y a bâti. Seuls le village, son entrepôt et le camp de dressage s'améliorent.
+- Leurs niveaux 4 et 5 se paient 10 puis 20 bonheur, à la place du rhum et de la toile. Pour le village, le niveau 2 ajoute une palissade sur chaque flanc, le 3 deux huttes, le 4 un étage sur le grand toit, le 5 une couronne de plumes et deux miradors. Pour l'entrepôt : un petit grenier, puis un autre, un étage, enfin des plumes et deux étendards.
+- Leurs chantiers sont une hutte qui monte : piquets, charpente, toit de paille, puis murs.
+- Sa cabane de pêcheur est un **village de pêche** : deux huttes sur pilotis au bord de l'eau.
+- **Guerrier perroquet** : l'unité de combat d'un village, recrutée dès le niveau 1 dans le groupe « Soldats » de son menu, sans bâtiment ni charrette, pour 5 bonheur et 1 nourriture. Un homme seul, à la massue : il frappe comme deux soldats, reçoit la moitié des coups et va 20 % plus vite que les autres soldats : 2,4 unités par seconde en marchant, 6 en courant. Il bat un soldat isolé et perd contre une unité complète. Il ne peut rien contre un navire, garde son arme et n'a pas de renforts.
+- Il compte dans la limite de 3 unités. Des guerriers sans autres soldats doivent être 3 pour prendre un port, et y mettent 60 secondes au lieu de 30 ; moins nombreux, la prise ne commence pas et leur fiche le dit.
+- **Dresseur de ouistitis** : recruté lui aussi dès le niveau 1, pour 10 bonheur et 2 nourriture. Il emmène deux ouistitis libres de la troupe, et ne se recrute pas sans eux. Il compte dans la limite de 3 unités, ne se bat pas, et ni ne prend ni ne garde un port.
+- **Vol** : un clic droit sur un port ennemi y envoie un ouistiti, qui court à 9 unités par seconde, fouille 5 secondes au pied du port, du côté d'où il vient, et rapporte 1 cargaison au dresseur. Le port doit être sur la même terre, à 60 unités au plus du dresseur, qui porte 2 cargaisons au plus.
+- Il prend ce que le port a en plus grande quantité, jamais le bois gardé pour la première scierie. Ce port est ensuite à l'abri 60 secondes, de tous les ouistitis. S'il n'a rien à prendre, le ouistiti revient les mains vides.
+- À 30 unités d'un village, le butin va à son stock, même plein : chaque cargaison donne 1 bonheur et 25 points. Le dresseur garde son butin en mer, et le perd s'il meurt.
+- Des soldats à portée et les canons d'un port tirent sur un ouistiti : touché, il lâche sa cargaison, qui revient au port, et court rejoindre son dresseur sans plus être visé. Un canon le vise avant tout le reste. Un port sans canon ni soldats ne se défend pas.
+- Un ouistiti parti voler est perdu si son dresseur embarque ou meurt, ou s'il ne peut plus le rejoindre. Un ouistiti libre de la troupe le remplace, depuis la fiche du dresseur, près d'un village.
+- Le propriétaire apprend ce qu'on lui a volé et dans quel port, jamais d'où vient le ouistiti. Il voit le ouistiti courir là où il a la vue.
+- **Fête** : un village en donne une depuis son menu, pour 10 bonheur et 1 nourriture. Elle dure 30 secondes (divisées par 3 dans une partie d'essai), puis donne 50 points à son propriétaire. Une à la fois par village ; un village pris pendant sa fête la perd, sans points ni remboursement.
+- La fête se voit (feu, ronde, tambours) et s'entend de tous ceux qui voient le village, et d'eux seuls. Le son s'affaiblit quand la vue s'éloigne ou prend de la hauteur.
+- Pas encore de spécialité ni de quête.
+- Un village ne garde aucune place pour s'agrandir : on bâtit jusqu'à ses huttes. Son entrepôt est un grenier sur pilotis, que le joueur pose où il veut comme ses autres bâtiments. Debout, les routes partent de lui, et une route le relie au village.
+- Ses routes sont de simples sentiers de terre, sans bordure ni lanterne. Des ouistitis y portent les ressources sur leur dos, à la place des charrettes : mêmes règles, même allure, même charge. Ce sont aussi des ouistitis qui récoltent, abattent les arbres, bâtissent et apportent les quêtes.
+- Pris par un autre camp, un village garde ce grenier. Un chantier naval ou un Fort y est refusé si un bâtiment occupe sa place.
+- Son menu n'a pas de groupe « Agrandir » : le niveau du village et l'entrepôt sont dans « Bâtir ».
+- **Pirogue à balancier** : le petit navire de tout village, au prix et au temps des autres, 2 bois et 1 nourriture, 45 secondes. 60 points de coque, vitesse 22, 1 cargaison, 1 unité de soldats. On la creuse dans un tronc, sur la grève.
+- **Grande pirogue** : leur navire amiral, deux coques à proues de perroquet, une cabine de chaume, quatre pagayeurs et le grand chef debout à la proue, coiffe en éventail et bâton au soleil. 135 points de coque, vitesse 19, 1 cargaison. Coulée, elle devient un radeau comme les autres.
+- Une pirogue ne porte jamais de canon et ne change pas de classe : ni onglet d'armes, ni consigne de tir. À chaque niveau, elle choisit entre « Grande cale » et « À contre-vent ». Cela reste vrai pour le camp qui la prend.
+- Elle aborde un navire sous 50 % de coque, avec 30 points de chance de moins que les autres : 20 % à niveau égal. Une prise rejoint la flotte, avec ses canons et son type. Des marins indigènes la mènent, avec un chef de bord à la barre ; à bord d'un baleinier pris, la chaloupe aussi. Elle porte leurs voiles écrues à bandes jade et rouge, et leur pavillon au soleil.
+- Ses pagayeurs pagaient en route et se reposent à l'arrêt. Voiles renforcées, ancre et voiles repliées agissent comme sur les autres navires, mais ne se voient pas sur elle.
+- **Pirogue de pêche** : leur barque de pêche, aux mêmes règles. Le pêcheur hale son filet tant qu'il est à l'eau.
+- En attendant leurs modèles, leurs autres bâtiments, leurs routes et leurs gens ont l'allure de ceux des pirates (`FactionLook`).
+
 ### Menu d'un port
 
 - Un clic sur un de ses ports ouvre un menu en cercle autour de lui. Un clic ailleurs ou Échap le ferme.
@@ -323,9 +374,9 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
 - Changer d'arme : un bouton du panneau, du menu du port devenu Fort ou de celui de la taverne, à moins de 30 unités de là où l'on recrute. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
-- Des tireurs atteints par une épée, un sabre ou une pique (à moins de 5,5 unités) doivent se battre au corps à corps contre cette unité : à la baïonnette pour les Français et les Anglais, à coups de crosse pour les autres. Leurs coups sont deux fois plus fréquents et deux fois plus faibles que leurs tirs ; des canonniers frappent quatre fois moins fort. Ils peuvent encore battre en retraite sur ordre, et reprennent leur arme une fois l'ennemi mort ou parti.
+- Des tireurs atteints par une épée, un sabre, une pique ou une massue (à moins de 5,5 unités) doivent se battre au corps à corps contre cette unité : à la baïonnette pour les Français et les Anglais, à coups de crosse pour les autres. Leurs coups sont deux fois plus fréquents et deux fois plus faibles que leurs tirs ; des canonniers frappent quatre fois moins fort. Ils peuvent encore battre en retraite sur ordre, et reprennent leur arme une fois l'ennemi mort ou parti.
 - Le sol garde la trace de la bataille. Un boulet qui tombe à terre, d'un canon de campagne ou d'un port, y laisse un léger creux et rejette la terre autour, surtout dans le sens du tir. Les suivants creusent le même trou, jusqu'à 1,5 unité ; ses bords trop raides s'éboulent et il s'élargit. Les arbres à moins de 2,2 unités sont brisés et ne repoussent pas.
-- **Tranchée** : une unité creuse sur place en 10 secondes, face à l'ennemi le plus proche avec le bouton, ou face au pointeur avec la touche T. La terre s'entasse devant. Deux unités voisines qui creusent en même temps font une seule ligne. Les hommes s'y alignent, accroupis, et se relèvent pour tirer. Elle ne tire pas pendant ce temps ; un autre ordre ou un ennemi au corps à corps l'arrête, et le sol reste comme il est.
+- **Tranchée** : une unité creuse sur place en 10 secondes, face à l'ennemi le plus proche avec le bouton, ou face au pointeur avec la touche T. La terre s'entasse devant. Deux unités voisines qui creusent en même temps font une seule ligne. Les hommes s'y alignent, accroupis, et se relèvent pour tirer. Elle ne tire pas pendant ce temps ; un autre ordre ou un ennemi au corps à corps l'arrête, et le sol reste comme il est. Un dresseur de ouistitis ne creuse pas.
 - Un creux de 0,6 unité ou plus, tranchée ou trou de boulet, couvre qui s'y tient, ennemi compris : seuls 40 % des balles et des boulets touchent. Moins profond, il protège en proportion. Il n'arrête ni les grenades, ni une lame. On y marche à 60 % de sa vitesse.
 - **Pilonnage** : Ctrl et un clic droit à terre font tirer les navires choisis sur ce point. Ils s'en approchent, présentent un flanc, puis tirent à chaque recharge jusqu'à un autre ordre ou la fin des munitions. « Cessez le feu » les retient, et « À mon commandement » attend chaque « Feu ! ». Un navire à l'ancre la garde si un flanc porte déjà le point, sinon il la lève pour tourner. Une montagne arrête le tir, et la portée est celle de leurs canons.
 - Chaque canon du flanc tire un boulet, qui tombe au hasard à 2,5 unités du point visé de tout près, et jusqu'à 6 à bout de portée. Il creuse, brise les arbres et abat un peu plus d'un soldat en moyenne dans chaque unité à découvert à 2,2 unités de l'impact, **amis compris**. Il n'abîme pas les bâtiments.
@@ -713,7 +764,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
-| Blaireau | hauteur | 0,29 |
+| Blaireau | hauteur | 0,29 (0,55 sur ses quatre pattes en style cartoon) |
 | Mouton | hauteur | 0,4 |
 | Buisson à épices | hauteur | 0,55 |
 | Épi de maïs | hauteur | 0,75 |
@@ -986,7 +1037,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 
 ### Brouillard de guerre
 
-- La minimap est une montre à gousset propre à la faction jouée, avec ses armoiries : trois fleurs de lys, croix de Bourgogne ou blaireau pirate. C'est aussi une boussole : son haut est toujours celui de l'écran, la carte et les quatre points cardinaux tournent avec la vue, et les lettres restent droites. Le N est rouge. Les quatre coins de la carte passent sous la lunette : un navire qui s'y trouve se montre au bord du cercle.
+- La minimap est une montre à gousset propre à la faction jouée, avec ses armoiries : trois fleurs de lys, croix de Bourgogne ou blaireau pirate. Celle des Indigènes est un anneau de bois et de corde, surmonté de leur soleil. C'est aussi une boussole : son haut est toujours celui de l'écran, la carte et les quatre points cardinaux tournent avec la vue, et les lettres restent droites. Le N est rouge. Les quatre coins de la carte passent sous la lunette : un navire qui s'y trouve se montre au bord du cercle.
 - La carte se découvre en explorant. Elle est une carte au trésor, sur la mer comme sur la minimap, avec trois états :
   - **jamais vu** : du parchemin vierge, avec des vagues dessinées, le blaireau, « Terre inconnue » ou un serpent de mer. Les îles, les gisements, les ports et leurs emplacements y sont cachés ;
   - **déjà vu** : dessiné à l'encre sur le parchemin ;
@@ -1056,6 +1107,16 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - Navires, bâtiments et animaux restent nets, cernés d'un trait d'encre fin. Ouvriers et soldats restent nets, sans trait : à leur taille, il les noircirait.
 - Les touches gardent la même taille à l'écran à tous les zooms, et restent collées au décor quand la caméra se déplace, et tournent avec elle.
 - L'écran de lancement a le même rendu.
+
+### Style cartoon
+
+- Une case du salon, décochée par défaut et réservée à qui joue les Indigènes, donne un décor dessiné : aplats aux bords nets et trait d'encre, comme les bâtiments indigènes. Chaque joueur choisit pour lui seul, avant la partie ; les règles et l'écran des autres ne changent pas. Les autres camps n'ont pas encore leurs dessins : pour eux, la case est grisée et tout reste réaliste. Le jeu retient ce choix. L'écran de lancement, qui montre leurs navires, est toujours réaliste.
+- Chaque arbre, plante ou rocher est un dessin toujours tourné vers la caméra. Il pousse, tombe, repousse et plie dans la tempête aux mêmes places que dans l'autre style, et ne projette pas d'ombre.
+- Le sol garde les mêmes terrains, en aplats. Les montagnes et les falaises montrent une roche dessinée : des blocs à facettes en trois tons, fissurés et cernés d'encre. Les repeints de l'image s'arrêtent ; seul reste le trait d'encre des navires et des bâtiments.
+- Les gisements sauvages sont dessinés aussi : pieds de maïs aux épis dorés, blocs de pierre claire, touffes à baies rouges pour les épices, roche sombre veinée d'or, terriers et pistes du gibier.
+- Baleines, dauphins et poissons sont dessinés aussi, avec les tailles, les nages et les souffles de l'autre style. Les cicatrices et les vieux harpons d'une baleine expérimentée se voient pareil, et une baleine amarrée garde son dessin pendant le dépeçage. Un banc de poissons est d'une seule espèce parmi trois : verte, orange ou bleue.
+- Le blaireau dessiné est presque deux fois plus grand. Il trotte ; à chaque arrêt, il creuse ou se dresse en montrant les dents.
+- Cerfs, moutons, mouettes et aras, exploitations, navires, bâtiments, ouvriers et soldats des autres camps gardent leur modèle réaliste pour l'instant.
 
 ### Écran de lancement
 

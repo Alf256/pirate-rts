@@ -35,6 +35,9 @@ var is_working: bool = false
 ## connaît.
 var price: Dictionary[int, int] = {}
 var brought: Dictionary[int, int] = {}
+## Allure du travail, chez les Indigènes selon leurs ouistitis libres. 0 : personne n'y
+## travaille. Seul le propriétaire la connaît.
+var pace: float = 1.0
 ## Ce que le port doit encore payer d'un chantier lancé à crédit : voir `Credit`. Connu du
 ## propriétaire seul.
 var owed: Dictionary[int, int] = {}
@@ -95,11 +98,19 @@ func bring(delivered: int) -> void:
 
 ## Les ouvriers vont aussi loin que les livraisons le permettent.
 func work(delta: float) -> void:
-	var total: int = Cost.units(price)
-	var share: float = Cost.units(brought) / float(total) if total > 0 else 1.0
 	var before: float = work_done
-	work_done = minf(work_done + delta, work_time * share)
+	work_done = minf(work_done + delta * pace, _reachable())
 	is_working = work_done > before
+
+
+## Vrai si des ouvriers y auraient de quoi faire.
+func has_work() -> bool:
+	return work_done < _reachable()
+
+
+func _reachable() -> float:
+	var total: int = Cost.units(price)
+	return work_time * (Cost.units(brought) / float(total) if total > 0 else 1.0)
 
 
 func is_done() -> bool:
@@ -119,6 +130,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	if for_owner:
 		data["price"] = price.duplicate()
 		data["brought"] = brought.duplicate()
+		data["pace"] = pace
 		data["owed"] = owed.duplicate()
 	return data
 
@@ -141,5 +153,6 @@ static func from_dict(data: Dictionary) -> Worksite:
 	site.is_working = data["is_working"]
 	site.price.assign(data.get("price", {}) as Dictionary)
 	site.brought.assign(data.get("brought", {}) as Dictionary)
+	site.pace = data.get("pace", 1.0)
 	site.owed.assign(data.get("owed", {}) as Dictionary)
 	return site

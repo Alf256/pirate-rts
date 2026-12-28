@@ -12,6 +12,7 @@ const FRAMES: Dictionary[int, String] = {
 	Faction.FRENCH: "french",
 	Faction.SPANISH: "spanish",
 	Faction.PIRATE: "pirate",
+	Faction.ISLANDER: "islander",
 }
 const PIECE_PATH: String = "res://assets/hud/minimap/%s_%s.webp"
 ## Mesures de la montre, en rayons de son boîtier (`tools/models/watch.py`), et ce rayon en

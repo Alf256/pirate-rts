@@ -11,6 +11,10 @@ var position: Vector2
 var level: int = 1
 ## Ressources à portée de ses exploitations, dans l'ordre de `Goods`.
 var harvestable: Array[int] = []
+## Vrai si son gibier sert à dresser des ouistitis (`Troop`), et secondes avant que le
+## prochain le soit, 0 si aucun dressage n'est en cours. Seul le propriétaire le sait.
+var trains_marmosets: bool = false
+var training_time_left: float = 0.0
 ## Parmi elles, celles dont l'exploitation est bâtie. Visibles par tous.
 var opened: Array[int] = []
 ## Niveau de chacune, par ressource : absente, elle est au niveau 1. Visible par tous.
@@ -31,6 +35,8 @@ var indigo_level: int = 0
 var runners_level: int = 0
 ## Cargaisons en attente, par ressource.
 var stockpile: Dictionary[int, int] = {}
+## Celui de son propriétaire, partagé par tous ses ports. Null chez un adversaire.
+var happiness: Happiness
 ## Bâtiments terminés, valeurs de `Building`. Visibles par tous.
 var buildings: Array[int] = []
 ## Place de chacun, dans le même ordre.
@@ -80,6 +86,9 @@ var forge_queue: Array[int] = []
 var boat_id: int = 0
 var forge_time_left: float = 0.0
 
+## Secondes avant la fin de la fête d'un village, ou 0. Visible par ceux qui voient ce village.
+var feast_time_left: float = 0.0
+
 ## Recrue déjà payée, dont les porteurs apportent l'équipement à la caserne : le type de
 ## son ordre, ou "". Seul le propriétaire la connaît. Ce que le port a payé pour elle
 ## reste chez l'hôte.
@@ -119,6 +128,8 @@ var fleet_wait: float = 0.0
 var cart_wait: float = 0.0
 ## Dernière prise dont le propriétaire a été prévenu.
 var capture_alert_time: float = -INF
+## Secondes pendant lesquelles ce port, déjà volé, est à l'abri des ouistitis.
+var theft_wait: float = 0.0
 ## Le phare a pris son huile pour cette nuit, ou en manque.
 var is_light_fed: bool = false
 var is_light_starved: bool = false
@@ -135,16 +146,28 @@ func is_stopped(index: int) -> bool:
 	return Building.PRODUCTS.get(buildings[index], Goods.NONE) in paused_products
 
 
+func is_feasting() -> bool:
+	return feast_time_left > 0.0
+
+
 func stock_of(goods: int) -> int:
+	if goods == Goods.HAPPINESS:
+		return happiness.points if happiness != null else 0
 	return stockpile.get(goods, 0)
 
 
 func add_goods(goods: int) -> void:
+	if goods == Goods.HAPPINESS:
+		happiness.points += 1
+		return
 	stockpile[goods] = stock_of(goods) + 1
 
 
 func take_goods(goods: int) -> void:
 	assert(stock_of(goods) > 0)
+	if goods == Goods.HAPPINESS:
+		happiness.points -= 1
+		return
 	stockpile[goods] -= 1
 
 
@@ -165,7 +188,7 @@ func offered_goods() -> Array[int]:
 	return Goods.ALL.filter(
 		func(goods: int) -> bool:
 			return (
-				goods in harvestable or stock_of(goods) > 0
+				goods in harvestable and not (trains_marmosets and goods == Goods.FURS) or stock_of(goods) > 0
 				or goods in products() or goods in harvests()
 				or goods == Goods.INDIGO and indigo_level > 0
 			)
@@ -336,10 +359,11 @@ func cannons(balance: Balance) -> int:
 
 
 ## Ses canons, tous visibles, par endroit : sa petite tour (`Building.NONE`), le Fort et la Tour.
+## Un village indigène n'a pas de petite tour.
 ## Un port sans aucun des trois ne tire pas.
 func batteries(balance: Balance) -> Dictionary[int, int]:
 	var guns: Dictionary[int, int] = {}
-	if level >= balance.port_gun_level:
+	if level >= balance.port_gun_level and balance.factions.get(owner_id) != Faction.ISLANDER:
 		guns[Building.NONE] = 1
 	var fort: int = building_level(Building.FORT)
 	if fort > 0:
@@ -414,10 +438,12 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
 		"is_light_out": is_light_out,
-		"has_grand_fort": has_grand_fort,
+		"has_grand_fort": has_grand_fort, "feast_time_left": feast_time_left,
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
+		data["trains_marmosets"] = trains_marmosets
+		data["training_time_left"] = training_time_left
 		data["is_keeping_wood"] = is_keeping_wood
 		data["is_light_turned_off"] = is_light_turned_off
 		data["stockpile"] = stockpile.duplicate()
@@ -455,6 +481,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.capture_time_left = data["capture_time_left"]
 	port.roads.assign(data["roads"] as Array)
 	port.has_grand_fort = data["has_grand_fort"]
+	port.feast_time_left = data["feast_time_left"]
 	port.is_light_out = data["is_light_out"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.opened_levels.assign(data["opened_levels"] as Dictionary)
@@ -472,6 +499,8 @@ static func from_dict(data: Dictionary) -> Port:
 	for spot: Dictionary in data["extension_spots"]:
 		port.extension_spots.append(ExtensionSpot.from_dict(spot))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
+	port.trains_marmosets = data.get("trains_marmosets", false)
+	port.training_time_left = data.get("training_time_left", 0.0)
 	port.is_keeping_wood = data.get("is_keeping_wood", false)
 	port.is_light_turned_off = data.get("is_light_turned_off", false)
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)

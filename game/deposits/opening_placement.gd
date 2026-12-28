@@ -58,6 +58,7 @@ func start(goods: int, port_id: int) -> void:
 	if site == null:
 		return
 	position = _deposits.node_for(site).position
+	_deposits.node_for(site).set_village(_view.faction_of(_view.player_id) == Faction.ISLANDER)
 	_deposits.show_choices([site])
 	_turn = 0
 	_show_house(site)

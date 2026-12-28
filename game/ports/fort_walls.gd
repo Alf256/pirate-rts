@@ -31,7 +31,7 @@ static func create(
 ) -> MeshInstance3D:
 	var walls := MeshInstance3D.new()
 	walls.name = "Walls"
-	_build(walls, pieces_of(plan, wings), FactionModels.FORT_WALLS[faction], level)
+	_build(walls, pieces_of(plan, wings), FactionModels.FORT_WALLS[FactionLook.of(faction)], level)
 	walls.transform = WingFloor.axes_of(plan.shore, height)
 	return walls
 

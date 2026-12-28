@@ -12,6 +12,10 @@ var is_absent: bool = false
 
 ## Recrues gagnées à l'abordage, à prendre dans une taverne. Connues de lui seul.
 var free_recruits: int = 0
+## Réservé aux Indigènes, et connu de lui seul. Ses ports le partagent.
+var happiness := Happiness.new()
+## De même. Celle des autres camps reste vide.
+var troop := Troop.new()
 ## Une valeur de `Skill.Specialty`, points de compétence à dépenser et compétences
 ## acquises. Connus de lui seul.
 var specialty: int = Skill.Specialty.NONE
@@ -53,6 +57,8 @@ func to_dict() -> Dictionary:
 		"max_ports": max_ports,
 		"is_absent": is_absent,
 		"free_recruits": free_recruits,
+		"happiness": happiness.to_dict(),
+		"troop": troop.to_dict(),
 		"specialty": specialty,
 		"skill_points": skill_points,
 		"skills": PackedStringArray(skills),
@@ -64,11 +70,13 @@ func to_dict() -> Dictionary:
 ## compétence.
 func hide_secrets(balance: Balance) -> void:
 	free_recruits = 0
+	happiness = Happiness.new()
+	troop = Troop.new()
 	specialty = Skill.Specialty.NONE
 	skill_points = 0
 	skills = []
 	quests = []
-	max_ships = balance.tier_for(score).max_ships + balance.starting_fleet.size()
+	max_ships = balance.tier_for(score).max_ships + balance.starting_fleet_of(faction).size()
 
 
 static func from_dict(data: Dictionary) -> Player:
@@ -80,6 +88,8 @@ static func from_dict(data: Dictionary) -> Player:
 	player.max_ports = data["max_ports"]
 	player.is_absent = data["is_absent"]
 	player.free_recruits = data["free_recruits"]
+	player.happiness = Happiness.from_dict(data["happiness"] as Dictionary)
+	player.troop = Troop.from_dict(data["troop"] as Dictionary)
 	player.specialty = data["specialty"]
 	player.skill_points = data["skill_points"]
 	player.skills.assign(Array(data["skills"] as PackedStringArray))

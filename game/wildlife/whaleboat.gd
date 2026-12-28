@@ -154,7 +154,7 @@ func _enlist(faction: int) -> void:
 		_drawings.append(drawing)
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = drawing
-		instance.material_override = FactionModels.material_of(drawing.mesh)
+		FactionModels.dress_crew(instance)
 		_crew.add_child(instance)
 	model.free()
 

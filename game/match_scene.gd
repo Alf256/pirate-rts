@@ -28,6 +28,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _woodcutters: WoodcutterDisplay = $WoodcutterDisplay
 @onready var _soldiers: SoldiersDisplay = $SoldiersDisplay
 @onready var _barrels: BarrelDisplay = $BarrelDisplay
+@onready var _marmosets: MarmosetDisplay = $MarmosetDisplay
 @onready var _soldiers_selection: SoldiersSelection = $SoldiersSelection
 @onready var _exchange: ExchangePanel = $Interface/ExchangePanel
 @onready var _port_sites: PortSiteDisplay = $PortSiteDisplay
@@ -88,6 +89,7 @@ func _ready() -> void:
 	_soldiers_hover.setup(_soldiers)
 	$Interface.add_child(_soldiers_hover)
 	_barrels.setup(_map_display.ground_height)
+	_marmosets.setup(_map_display.ground_height)
 	_relics.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled, _fog.is_in_sight)
 	_whaleboats.setup(_fleet, _whales)
@@ -174,6 +176,7 @@ func _ready() -> void:
 	_client.event_received.connect(_deposits.show_event)
 	_client.event_received.connect(_barrels.show_event)
 	_client.event_received.connect(_alert.show_event)
+	_client.view_received.connect(_alert.show_view)
 	_client.order_rejected.connect(_score.show_notice)
 	_orders.order_given.connect(_client.send_order)
 	_orders.advised.connect(_score.show_notice)
@@ -244,6 +247,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_soldiers.show_view(view)
 	_soldiers_hover.show_view(view)
 	_barrels.show_view(view)
+	_marmosets.show_view(view)
 	_exchange.show_view(view)
 	_port_sites.show_view(view)
 	_score.show_view(view)

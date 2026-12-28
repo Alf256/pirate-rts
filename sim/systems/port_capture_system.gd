@@ -2,7 +2,8 @@ class_name PortCaptureSystem
 extends GameSystem
 ## Des soldats restés assez longtemps à côté d'un port ennemi le prennent, avec son
 ## stock et ses bâtiments encore debout. D'autres soldats tout proches arrêtent le
-## compte ; s'ils partent tous, il repart de zéro.
+## compte ; s'ils partent tous, il repart de zéro. Des guerriers perroquet sans autres soldats
+## doivent être plusieurs, et y mettent plus de temps.
 
 ## Envoyé à tous : chacun voit le port changer de couleur.
 const CAPTURED: StringName = &"port_captured"
@@ -26,7 +27,7 @@ func _watch(state: Match, port: Port, delta: float) -> void:
 	var besiegers: Array[Soldiers] = []
 	var camps: Dictionary[int, bool] = {}
 	for unit: Soldiers in state.soldiers.values():
-		if unit.is_aboard():
+		if unit.is_aboard() or not SoldiersWeapon.can_fight(unit.weapon):
 			continue
 		var distance: float = unit.position.distance_to(port.position)
 		if distance <= state.balance.port_guard_range:
@@ -35,6 +36,9 @@ func _watch(state: Match, port: Port, delta: float) -> void:
 			besiegers.append(unit)
 		elif unit.refused_port_id == port.id:
 			unit.refused_port_id = 0
+	if not can_take(state.balance, besiegers):
+		port.end_capture()
+		return
 	if not besiegers.any(func(unit: Soldiers) -> bool: return unit.owner_id == port.capturer_id):
 		port.end_capture()
 	if besiegers.is_empty() or camps.size() > 1:
@@ -48,6 +52,7 @@ func _watch(state: Match, port: Port, delta: float) -> void:
 		port.capturer_id = player_id
 		port.capture_time_left = (
 			state.balance.port_capture_time / state.balance.skill_factor(player_id, &"capture_speed")
+			* (state.balance.warriors_capture_slowdown if _are_warriors(besiegers) else 1.0)
 		)
 		if state.time - port.capture_alert_time >= state.balance.alert_delay:
 			port.capture_alert_time = state.time
@@ -63,6 +68,17 @@ func _watch(state: Match, port: Port, delta: float) -> void:
 			"port_id": port.id, "position": port.position,
 			"from_id": loser_id, "to_id": player_id,
 		}))
+
+
+## Vrai si ces unités, toutes autour du port, sont de quoi le prendre. La fiche s'en sert aussi.
+static func can_take(balance: Balance, besiegers: Array[Soldiers]) -> bool:
+	return not _are_warriors(besiegers) or besiegers.size() >= balance.warriors_to_capture
+
+
+static func _are_warriors(units: Array[Soldiers]) -> bool:
+	return not units.is_empty() and units.all(
+		func(unit: Soldiers) -> bool: return unit.weapon == SoldiersWeapon.WAR_CLUB
+	)
 
 
 ## Une fois par arrivée.

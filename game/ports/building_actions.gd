@@ -71,7 +71,9 @@ const SHORT_NAMES: Dictionary[int, String] = {
 
 
 ## Assez court pour un bouton.
-static func title(building: int) -> String:
+static func title(building: int, faction: int) -> String:
+	if building == Building.FISHING_HUT and faction == Faction.ISLANDER:
+		return "Pêcheurs"
 	return SHORT_NAMES.get(building, Building.NAMES[building])
 
 
@@ -89,7 +91,7 @@ static func upgrade(
 	var balance: Balance = view.balance()
 	var is_port: bool = building == Building.NONE
 	var faction: int = view.players[port.owner_id].faction
-	var name: String = "Port" if is_port else title(building)
+	var name: String = "Port" if is_port else title(building, faction)
 	var action := BarAction.create(
 		PortActions.UPGRADE_PORT if is_port else UPGRADES[building],
 		name,
@@ -116,7 +118,9 @@ static func upgrade(
 		action.note = "en travaux"
 		action.refusal = PortActions.UNDER_WAY
 		return action
-	action.ask_works_price(balance.upgrade_cost(building, level), view, port)
+	action.ask_works_price(
+		balance.upgrade_price(building, level, view.players[view.player_id].faction), view, port
+	)
 	return action
 
 
@@ -157,11 +161,14 @@ static func describe_level(view: PlayerView, building: int, level: int) -> Strin
 ## Avant sa petite tour, un port ne tire pas : sa description n'en parle pas.
 static func _describe_port(view: PlayerView, level: int) -> String:
 	var balance: Balance = view.balance()
-	var text: String = "%d places par ressource, %d charrettes de chantier" % [
+	var text: String = "%d places par ressource, %d %s de chantier" % [
 		balance.stockpile_limit(level) + balance.skill_bonus(view.player_id, &"stockpile"),
 		balance.site_carts[level - 1] + balance.skill_bonus(view.player_id, &"site_carts"),
+		Cart.title(view.players[view.player_id].faction, true),
 	]
-	if level < balance.port_gun_level:
+	if level < balance.port_gun_level or (
+		view.players[view.player_id].faction == Faction.ISLANDER
+	):
 		return text
 	return "%s, %stirs à %s dégâts" % [
 		text, "une petite tour à canon, " if level == balance.port_gun_level else "",

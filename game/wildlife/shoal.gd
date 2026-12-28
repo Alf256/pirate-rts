@@ -4,6 +4,12 @@ extends AnimalGroup
 ## entre deux sauts, elle nage trop bas pour être vue.
 
 const MODEL: PackedScene = preload("res://assets/models/fish.glb")
+## Une espèce par banc.
+const CARTOON_MODELS: Array[PackedScene] = [
+	preload("res://assets/models/cartoon_fish_green.glb"),
+	preload("res://assets/models/cartoon_fish_orange.glb"),
+	preload("res://assets/models/cartoon_fish_blue.glb"),
+]
 const SIZE: int = 9
 const REACH: float = 14.0
 const HIDDEN: float = -4.0
@@ -22,9 +28,9 @@ const SPLASH_HEIGHT: float = 1.5
 var _shift: float = 0.0
 
 
-func swim(shift: float) -> void:
+func swim(shift: float, species: int = 0) -> void:
 	_shift = shift
-	gather(MODEL, SIZE, REACH + LEAP_LENGTH, {
+	gather(CARTOON_MODELS[species % CARTOON_MODELS.size()] if ArtStyle.is_cartoon else MODEL, SIZE, REACH + LEAP_LENGTH, {
 		&"rate": 22.0, &"tail": 0.18, &"detail_layer": SKIN,
 	})
 	splash(SIZE * 2)

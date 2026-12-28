@@ -4,6 +4,11 @@ extends MultiMeshInstance3D
 ## carte et du temps : elle ne dit rien d'un navire caché.
 
 const SHADER: Shader = preload("res://game/wildlife/animal.gdshader")
+const CARTOON_SHADER: Shader = preload("res://game/wildlife/cartoon_animal.gdshader")
+## Matière des animaux dessinés (`cartoon_animals.py`).
+const CARTOON_MATERIAL: String = "toon_animal"
+## Reflet du soleil sur leur dos : celui des bâtiments jaunirait les peaux sombres.
+const CARTOON_GLEAM: Color = Color(0.94, 0.94, 0.94)
 const SURFACE_DETAIL: TextureLayered = preload("res://assets/models/surface_detail.webp")
 ## Grain de peau des animaux marins, au lieu de la fourrure (surface_detail.gdshaderinc).
 const SKIN: float = 8.0
@@ -22,16 +27,14 @@ var _sight: Callable
 ## `reach` : distance maximale entre un animal et le milieu du groupe.
 func gather(model: PackedScene, count: int, reach: float, motion: Dictionary[StringName, float]) -> void:
 	var material := ShaderMaterial.new()
-	material.shader = SHADER
-	material.set_shader_parameter(&"surface_detail", SURFACE_DETAIL)
-	for parameter: StringName in motion:
-		material.set_shader_parameter(parameter, motion[parameter])
 	material_override = material
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_custom_data = true
 	multimesh.instance_count = count
 	dress(model)
+	for parameter: StringName in motion:
+		material.set_shader_parameter(parameter, motion[parameter])
 	var area := AABB(Vector3.ONE * -reach, Vector3.ONE * reach * 2.0)
 	custom_aabb = area
 	# Un groupe hors de l'écran ne coûte rien.
@@ -48,11 +51,18 @@ func dress(model: PackedScene) -> void:
 	var source: Node = model.instantiate()
 	var found: MeshInstance3D = source.find_children("*", "MeshInstance3D", true, false)[0]
 	var painted: BaseMaterial3D = found.mesh.surface_get_material(0)
-	var image: Texture2D = painted.albedo_texture
-	var is_painted: bool = image.get_width() > WIDEST_PALETTE
 	var material: ShaderMaterial = material_override
-	material.set_shader_parameter(&"is_painted", is_painted)
-	material.set_shader_parameter(&"paint" if is_painted else &"palette", image)
+	if painted.resource_name == CARTOON_MATERIAL:
+		material.shader = CARTOON_SHADER
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		material.set_shader_parameter(&"gleam", CARTOON_GLEAM)
+	else:
+		material.shader = SHADER
+		var image: Texture2D = painted.albedo_texture
+		var is_painted: bool = image.get_width() > WIDEST_PALETTE
+		material.set_shader_parameter(&"surface_detail", SURFACE_DETAIL)
+		material.set_shader_parameter(&"is_painted", is_painted)
+		material.set_shader_parameter(&"paint" if is_painted else &"palette", image)
 	multimesh.mesh = found.mesh
 	source.free()
 
@@ -89,6 +99,11 @@ func bend(_index: int, _at: float) -> float:
 	return 0.0
 
 
+## Numéro du dessin à montrer, pour un animal dessiné dans plusieurs attitudes.
+func attitude(_index: int, _at: float) -> int:
+	return 0
+
+
 ## Gerbes d'eau visibles à un instant donné, dans le repère du groupe.
 func bursts(_at: float) -> Array[SeaSpray.Burst]:
 	return []
@@ -101,7 +116,7 @@ func _show_animals() -> void:
 	for index: int in multimesh.instance_count:
 		multimesh.set_instance_transform(index, shown_pose(index))
 		multimesh.set_instance_custom_data(index, Color(
-			pace(index, _time), bend(index, _time), 0.0
+			pace(index, _time), bend(index, _time), attitude(index, _time)
 		))
 
 
