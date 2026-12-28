@@ -138,7 +138,7 @@ function smallholding(b) {
   fence(b, [2.8, 1.8], [2.8, 0.1], 3);
   hens(b, [[0.2, 1.4, 0.6], [1.5, 1.35, 2.4]],
     [[-1.4, 1.46], [0.08, 1.25], [1.7, 1.25], [1.7, 1.46], [0.58, 1.7], [-1.2, 2]]);
-  b.rounds('gardener', [[-0.82, 0, 1.2, Math.PI / 2], [0.2, 0, 1.25, Math.PI / 2], [1.55, 0, 1.25, 0.6]]);
+  b.rounds('gardener', [[-0.82, 0, 1.25, Math.PI / 2], [0.2, 0, 1.25, Math.PI / 2], [1.55, 0, 1.25, 0.6]]);
 }
 
 /** Le logis s'allonge, avec sa cheminée et son potager. */

@@ -16,6 +16,8 @@ enum Task {
 class Walker:
 	extends RefCounted
 	var figure: MeshInstance3D
+	var stroller: Stroller
+	var yaw: float = 0.0
 	var stops: Array[Vector3] = []
 	var length: float = 0.0
 	var is_docker: bool = false
@@ -35,6 +37,7 @@ class Rounder:
 	var figure: MeshInstance3D
 	## Part du geste de son métier.
 	var work: float = 0.0
+	var stroller: Stroller
 	var posts: Array[Transform3D] = []
 	var head_start: float = 0.0
 	var clock: float = 0.0
@@ -46,7 +49,9 @@ class Rounder:
 class Stander:
 	extends RefCounted
 	var figure: MeshInstance3D
+	var stroller: Stroller
 	var role: StringName
+	var place: Vector3
 	var yaw: float = 0.0
 	var is_nocturnal: bool = false
 	## Son chemin jusqu'à chez lui, ou null.
@@ -61,11 +66,10 @@ const SMOKE: PackedScene = preload("res://game/ports/chimney_smoke.tscn")
 const FARTHEST_ZOOM: float = 80.0
 ## Unités de carte par seconde.
 const PACE: float = 0.65
-## Radians de la foulée par unité de carte parcourue.
-const STRIDE: float = 10.3
+## Chemin fait avant de prendre sa charge.
+const PICKED_UP: float = 0.25
 ## Arrêt à chaque bout du chemin, en secondes.
 const REST: float = 2.5
-const TURN_SPEED: float = 7.0
 ## Travail à chaque poste d'une tournée, en secondes.
 const SHIFT: float = 6.0
 ## Le porteur pose sa charge au bout de l'aller, et en prend une au départ. Dans le geste
@@ -288,7 +292,6 @@ func _process(delta: float) -> void:
 	for walker: Walker in _walkers:
 		if not _head_home(walker, delta):
 			walker.clock += delta
-			walker.figure.set_instance_shader_parameter(&"work", walker.work)
 			_walk(walker, delta)
 	for rounder: Rounder in _rounders:
 		if not _leave_round(rounder, delta):
@@ -297,10 +300,8 @@ func _process(delta: float) -> void:
 	_flock.move(delta, _passers())
 	var moment: float = _time
 	for stander: Stander in _standers:
-		if stander.trip == null or not _travel(stander.trip, stander.figure, delta):
-			_stand(stander, moment)
-			stander.figure.set_instance_shader_parameter(&"work", stander.work)
-			stander.figure.set_instance_shader_parameter(&"carry", stander.carry)
+		if stander.trip == null or not _travel(stander.trip, stander.stroller, delta):
+			_stand(stander, moment, delta)
 		moment += PHASE_GAP
 
 
@@ -312,12 +313,15 @@ func _settle() -> void:
 		if walker.trip != null and DayLight.is_rest:
 			walker.clock = _departure(walker)
 		_settle_trip(walker.trip)
+		walker.stroller.forget()
 	for rounder: Rounder in _rounders:
 		if rounder.trip != null and DayLight.is_rest:
 			rounder.clock = -rounder.head_start
 		_settle_trip(rounder.trip)
+		rounder.stroller.forget()
 	for stander: Stander in _standers:
 		_settle_trip(stander.trip)
+		stander.stroller.forget()
 
 
 static func _settle_trip(trip: HomeTrip) -> void:
@@ -349,7 +353,7 @@ func _head_home(walker: Walker, delta: float) -> bool:
 	var since: float = fposmod(walker.clock - _departure(walker), lap)
 	if not walker.trip.is_away() and (not DayLight.is_rest or since > REST):
 		return false
-	return _travel(walker.trip, walker.figure, delta)
+	return _travel(walker.trip, walker.stroller, delta)
 
 
 ## Comme `_head_home`, pour qui fait une tournée : il rentre depuis son premier poste.
@@ -361,26 +365,22 @@ func _leave_round(rounder: Rounder, delta: float) -> bool:
 		var moment: float = fposmod(rounder.clock + rounder.head_start, _tour_of(rounder))
 		if not DayLight.is_rest or moment > SHIFT:
 			return false
-	return _travel(rounder.trip, rounder.figure, delta)
+	return _travel(rounder.trip, rounder.stroller, delta)
 
 
 ## Fait un pas vers la maison, ou en revient. Faux s'il est à sa place.
-func _travel(trip: HomeTrip, figure: MeshInstance3D, delta: float) -> bool:
+func _travel(trip: HomeTrip, stroller: Stroller, delta: float) -> bool:
 	var is_homeward: bool = DayLight.is_rest
 	trip.advance(delta * PACE / _scale, is_homeward)
-	figure.visible = not trip.is_inside()
+	stroller.figure.visible = not stroller.is_home(trip)
 	if not trip.is_away():
-		figure.set_instance_shader_parameter(&"walk", 0.0)
 		return false
-	figure.position = trip.place()
+	if not stroller.figure.visible:
+		stroller.forget()
+		return true
 	var way: Vector3 = trip.heading(is_homeward)
-	figure.rotation.y = lerp_angle(
-		figure.rotation.y, atan2(-way.z, way.x), minf(HomeTrip.TURN_SPEED * delta, 1.0)
-	)
-	figure.set_instance_shader_parameter(&"walk", 1.0)
-	figure.set_instance_shader_parameter(&"work", 0.0)
-	figure.set_instance_shader_parameter(&"carry", 0.0)
-	figure.set_instance_shader_parameter(&"phase", trip.travelled() * _scale * STRIDE)
+	stroller.go(trip.place(), atan2(-way.z, way.x), delta)
+	stroller.act(0.0, 0.0, delta)
 	return true
 
 
@@ -392,39 +392,39 @@ func _walk(walker: Walker, delta: float) -> void:
 	var travelled: float = minf(fmod(moment, trip + REST), trip) * pace
 	var is_moving: bool = travelled < walker.length
 	var from_start: float = walker.length - travelled if is_back else travelled
-	var figure: MeshInstance3D = walker.figure
 	for index: int in walker.stops.size() - 1:
 		var from: Vector3 = walker.stops[index]
 		var to: Vector3 = walker.stops[index + 1]
 		var span: float = from.distance_to(to)
 		if from_start <= span or index == walker.stops.size() - 2:
-			figure.position = from.lerp(to, minf(from_start / span, 1.0))
 			var way: Vector3 = from - to if is_back else to - from
-			if is_moving:
-				var yaw: float = atan2(-way.z, way.x)
-				figure.rotation.y = lerp_angle(figure.rotation.y, yaw, minf(TURN_SPEED * delta, 1.0))
+			if is_moving or walker.yaw == 0.0:
+				walker.yaw = atan2(-way.z, way.x)
+			walker.stroller.go(from.lerp(to, minf(from_start / span, 1.0)), walker.yaw, delta)
 			break
 		from_start -= span
-	figure.set_instance_shader_parameter(&"walk", float(is_moving))
 	if walker.is_docker and not is_moving:
-		_handle_load(figure, (moment - trip - (trip + REST if is_back else 0.0)) / REST, is_back)
+		var share: float = (moment - trip - (trip + REST if is_back else 0.0)) / REST
+		_handle_load(walker.stroller, share, is_back, delta)
 		return
-	figure.set_instance_shader_parameter(&"carry", float(not is_back))
-	figure.set_instance_shader_parameter(&"phase", travelled * _scale * STRIDE)
-	if walker.is_docker:
-		figure.set_instance_shader_parameter(&"work", 0.0)
+	# Il prend sa charge une fois en route et la lâche à l'arrivée : elle ne tourne pas avec lui
+	# contre un mur.
+	var is_loaded: bool = not is_back and (walker.is_docker or (
+		is_moving and travelled * _scale > PICKED_UP
+	))
+	walker.stroller.act(0.0 if walker.is_docker else walker.work, float(is_loaded), delta)
+	if not walker.is_docker:
+		walker.figure.set_instance_shader_parameter(&"phase", walker.clock * WORK_PACE)
 
 
 ## `share` : avancement de l'arrêt, de 0 à 1. La charge descend au sol ou en remonte, puis il
 ## se redresse.
-func _handle_load(figure: MeshInstance3D, share: float, is_lifting: bool) -> void:
+func _handle_load(stroller: Stroller, share: float, is_lifting: bool, delta: float) -> void:
 	var lifted: float = clampf(share * 1.25 - 0.25 if is_lifting else 1.0 - share * 1.25, 0.0, 1.0)
-	figure.set_instance_shader_parameter(&"carry", float(lifted > 0.12))
-	figure.set_instance_shader_parameter(&"phase", LIFT_END * lifted * TAU / STACK_RATE)
+	stroller.figure.set_instance_shader_parameter(&"phase", LIFT_END * lifted * TAU / STACK_RATE)
 	# Il entre dans le geste et en sort sans à-coup.
-	figure.set_instance_shader_parameter(
-		&"work", smoothstep(0.0, 0.15, share) - smoothstep(0.85, 1.0, share)
-	)
+	var work: float = smoothstep(0.0, 0.15, share) - smoothstep(0.85, 1.0, share)
+	stroller.act_as(work, float(lifted > 0.12), delta)
 
 
 ## Durée d'une tournée, aller et retour.
@@ -441,7 +441,6 @@ func _go_round(rounder: Rounder, delta: float) -> void:
 	var pace: float = PACE / _scale
 	var last: int = rounder.posts.size() - 1
 	var moment: float = fposmod(rounder.clock + rounder.head_start, _tour_of(rounder))
-	var figure: MeshInstance3D = rounder.figure
 	for leg: int in 2 * last:
 		var from: Transform3D = rounder.posts[leg if leg <= last else 2 * last - leg]
 		var to: Transform3D = rounder.posts[leg + 1 if leg < last else 2 * last - leg - 1]
@@ -453,13 +452,11 @@ func _go_round(rounder: Rounder, delta: float) -> void:
 		var share: float = maxf(moment - SHIFT, 0.0) / walk
 		var way: Vector3 = to.origin - from.origin
 		var yaw: float = atan2(-way.z, way.x) if is_moving else from.basis.get_euler().y
-		figure.position = from.origin.lerp(to.origin, share)
-		figure.rotation.y = lerp_angle(figure.rotation.y, yaw, minf(TURN_SPEED * delta, 1.0))
-		figure.set_instance_shader_parameter(&"walk", float(is_moving))
-		figure.set_instance_shader_parameter(&"work", 0.0 if is_moving else rounder.work)
-		figure.set_instance_shader_parameter(
-			&"phase", share * walk * PACE * STRIDE if is_moving else moment * WORK_PACE
-		)
+		rounder.stroller.go(from.origin.lerp(to.origin, share), yaw, delta)
+		# Il finit son pas avant de se mettre à l'ouvrage.
+		var is_ready: bool = not is_moving and rounder.stroller.gait.walk < 0.2
+		rounder.stroller.act(rounder.work if is_ready else 0.0, 0.0, delta)
+		rounder.figure.set_instance_shader_parameter(&"phase", rounder.clock * WORK_PACE)
 		return
 
 
@@ -473,22 +470,31 @@ func _passers() -> Array[Vector2]:
 	return places
 
 
-func _stand(stander: Stander, moment: float) -> void:
+func _stand(stander: Stander, moment: float, delta: float) -> void:
 	var figure: MeshInstance3D = stander.figure
 	var yaw: float = stander.yaw
 	figure.visible = not stander.is_nocturnal or DayLight.lamps > 0.0
 	if stander.trip == null and _goes_home and not _is_outdoors(stander):
 		figure.visible = DayLight.lamps < DARK
 	if stander.role == GUARD:
-		figure.rotation.y = yaw + sin(moment * 0.35) * 1.3
+		yaw += sin(moment * 0.35) * 1.3
 	elif RECRUITS.has(stander.role):
 		_drill(figure, RECRUITS[stander.role])
 	elif TRADES.get(stander.role) == Task.DANCE:
+		# Il danse sur place : le pas suit la musique, pas le chemin.
 		figure.rotation.y = yaw + _time * SPIN
 		figure.set_instance_shader_parameter(&"phase", _time * DANCE_PACE)
+		figure.set_instance_shader_parameter(&"stride", _time * DANCE_PACE)
+		return
 	else:
-		figure.rotation.y = yaw + sin(moment * 0.5) * 0.12
+		yaw += sin(moment * 0.5) * 0.12
 		figure.set_instance_shader_parameter(&"phase", moment * WORK_PACE)
+	if stander.trip == null:
+		figure.rotation.y = yaw
+		return
+	# Rentré du chemin de sa maison, il reprend sa place et son geste.
+	stander.stroller.go(stander.place, yaw, delta)
+	stander.stroller.act(stander.work, stander.carry, delta)
 
 
 static func _is_outdoors(stander: Stander) -> bool:
@@ -550,6 +556,8 @@ func _add_stander(source: Node, place: Transform3D, is_nocturnal: bool) -> Stand
 	stander.figure.position = place.origin
 	stander.figure.rotation.y = place.basis.get_euler().y
 	stander.role = source.name
+	stander.stroller = Stroller.new(stander.figure, _scale)
+	stander.place = place.origin
 	stander.yaw = stander.figure.rotation.y
 	stander.is_nocturnal = is_nocturnal
 	var trade: Task = TRADES.get(stander.role, Task.SAW)
@@ -564,6 +572,7 @@ func _add_walker(source: Node) -> Walker:
 	var walker := Walker.new()
 	walker.figure = _add_figure(source)
 	walker.head_start = _walkers.size() * 7.3
+	walker.stroller = Stroller.new(walker.figure, _scale)
 	walker.work = 1.0 if TRADES.has(source.name) else WORK.get(StringName(source.name), 0.0)
 	walker.is_docker = source.name == DOCKER
 	if walker.is_docker:
@@ -575,6 +584,7 @@ func _add_walker(source: Node) -> Walker:
 func _add_rounder(source: Node) -> Rounder:
 	var rounder := Rounder.new()
 	rounder.figure = _add_figure(source)
+	rounder.stroller = Stroller.new(rounder.figure, _scale)
 	rounder.work = WORK.get(StringName(source.name), 0.0)
 	rounder.head_start = _rounders.size() * 7.3
 	_rounders.append(rounder)

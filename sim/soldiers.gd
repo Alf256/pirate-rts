@@ -49,6 +49,8 @@ var is_refilling: bool = false
 var is_fighting: bool = false
 
 # Reste chez l'hôte :
+## Vrai s'ils courent jusqu'au bout de l'ordre en cours.
+var is_running: bool = false
 ## Colonie qui les a recrutés, ou 0.
 var home_port_id: int = 0
 ## Étapes restantes, et obstacles connus quand elles ont été calculées.
@@ -76,6 +78,7 @@ func stop() -> void:
 	boarding_ship_id = 0
 	target_id = 0
 	is_refilling = false
+	is_running = false
 
 
 ## Cesse de marcher, sans oublier pourquoi.

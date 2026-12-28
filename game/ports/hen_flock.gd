@@ -24,6 +24,8 @@ const PAUSE: Vector2 = Vector2(2.0, 6.0)
 ## Écart entre les places de deux poules, en unités de carte.
 const ELBOW_ROOM: float = 0.35
 const TRIES: int = 8
+## Part de son terrain où elle va : son bec ne touche pas ce qui le borde.
+const INSIDE: float = 0.9
 ## Radians du dandinement par unité de carte, et son ampleur.
 const STRIDE: float = 42.0
 const WADDLE: float = 0.13
@@ -133,9 +135,16 @@ func _refuge_from(passer: Vector2, hen: Hen) -> Vector2:
 ## Au hasard dans le terrain : un triangle depuis le premier coin, puis un point dedans.
 func _any_place() -> Vector2:
 	var corner: int = _random.randi_range(1, _pen.size() - 2)
-	var along: float = sqrt(_random.randf())
+	var along: float = sqrt(_random.randf()) * INSIDE
 	var side: Vector2 = _pen[corner].lerp(_pen[corner + 1], _random.randf())
-	return _pen[0].lerp(side, along)
+	return _pen[0].lerp(side, along) + (_middle() - _pen[0]) * (1.0 - INSIDE)
+
+
+func _middle() -> Vector2:
+	var sum := Vector2.ZERO
+	for corner: Vector2 in _pen:
+		sum += corner
+	return sum / _pen.size()
 
 
 static func _place_of(figure: Node3D) -> Vector2:

@@ -51,13 +51,18 @@ func test_special_units_walk_wait_attack_and_fall() -> void:
 		assert_int(_value(node, 0, &"stance")).is_equal(SoldiersDisplay.STANCES[weapon])
 		node.show_place(Vector3(4, 0, 0))
 		_wait(node, 0.3)
-		assert_float(_value(node, 0, &"walk")).is_equal_approx(1.0, 0.01)
+		assert_float(_value(node, 0, &"walk")).is_greater(0.9)
 		_wait(node, 4.0)
 		assert_float(_value(node, 0, &"walk")).is_equal(0.0)
 		node.fire(Vector2.DOWN)
 		_wait(node, 0.7)
-		assert_float(_value(node, 0, &"aim")).is_equal(1.0)
-		assert_float(_value(node, 0, &"strike")).is_greater(0.5)
+		if weapon == SoldiersWeapon.CANNON:
+			# Seul le canon tire.
+			assert_float(_value(node, 0, &"aim")).is_equal(0.0)
+			assert_float(_value(node, 0, &"strike")).is_equal(0.0)
+		else:
+			assert_float(_value(node, 0, &"aim")).is_equal(1.0)
+			assert_float(_value(node, 0, &"strike")).is_greater(0.5)
 		node.show_count(node.standing_count() - 1)
 		_wait(node, 1.0)
 		assert_float(absf(_value(node, node.standing_count(), &"fall"))).is_equal(1.0)
@@ -77,7 +82,10 @@ func test_a_cannon_rolls_with_its_gunners_recoils_and_smokes() -> void:
 	assert_int(node.find_children("*", "CPUParticles3D", true, false).size()).is_equal(2)
 	_wait(node, 0.2)
 	assert_float(barrel.position.x).is_less(-0.5)
+	# Il attend d'être rechargé avant de revenir en place.
 	_wait(node, 2.0)
+	assert_float(barrel.position.x).is_less(-0.5)
+	_wait(node, CannonDrill.DONE - 2.0)
 	assert_float(barrel.position.x).is_equal_approx(0.0, 0.01)
 
 
@@ -110,23 +118,20 @@ func test_a_soldier_seen_from_afar_is_much_lighter() -> void:
 func test_they_march_to_their_place_then_wait() -> void:
 	var node: SoldiersNode = _unit(Faction.FRENCH)
 	_wait(node, 0.5)
-	var resting: float = _value(node, 0, &"phase")
 	assert_float(_value(node, 0, &"walk")).is_equal(0.0)
 	node.show_place(Vector3(4, 0, 0))
 	_wait(node, 0.3)
-	assert_float(_value(node, 0, &"walk")).is_equal_approx(1.0, 0.01)
+	assert_float(_value(node, 0, &"walk")).is_greater(0.9)
 	_wait(node, 4.0)
 	assert_float(node.position.x).is_equal_approx(4.0, 0.05)
 	assert_float(_value(node, 0, &"walk")).is_equal(0.0)
-	# À l'arrêt, le geste d'attente continue.
-	assert_float(_value(node, 0, &"phase")).is_greater(resting)
 
 
 func test_troops_march_in_step_and_buccaneers_do_not() -> void:
 	for faction: int in FACTIONS:
 		var node: SoldiersNode = _unit(faction)
 		_wait(node, 0.2)
-		var is_in_step: bool = is_equal_approx(_value(node, 0, &"phase"), _value(node, 1, &"phase"))
+		var is_in_step: bool = is_equal_approx(_value(node, 0, &"stride"), _value(node, 1, &"stride"))
 		assert_bool(is_in_step).is_equal(faction != Faction.PIRATE)
 
 
