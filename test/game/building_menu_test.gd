@@ -162,6 +162,26 @@ func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
 	assert_bool(sawmill.has_node(PortNode.WIDE_FENCE)).is_true()
 
 
+## Seule la scierie d'un Français a une charpenterie fine.
+func test_a_sawmill_has_a_carpentry_and_nothing_else_does() -> void:
+	_show()
+	_click(FIELD)
+	assert_object(_menu.button_for(FarmExtensionSystem.EXTEND_CARPENTRY)).is_null()
+	_click(SAWMILL_PLACE)
+	_menu.button_for(FarmExtensionSystem.EXTEND_CARPENTRY).pressed.emit()
+	assert_str(_wanted[-1].type).is_equal(FarmExtensionSystem.EXTEND_CARPENTRY)
+	assert_vector(_wanted[-1].target).is_equal(SAWMILL_PLACE)
+	_extending().stop()
+	_port.building_carpentries[0] = 2
+	_show()
+	_click(SAWMILL_PLACE)
+	var tip: String = _menu.button_for(FarmExtensionSystem.EXTEND_CARPENTRY).tooltip_text
+	assert_str(tip).contains("Niveau 3 : les bâtiments de la colonie encaissent 15 % de plus")
+	assert_str(tip).contains("Aujourd'hui, les bâtiments de la colonie encaissent 10 % de plus")
+	var sawmill: Node3D = (_scene.get_node("PortDisplay") as PortDisplay).node_for(_port.id).model_at(0)
+	assert_bool(sawmill.has_node("%s2" % PortNode.CARPENTRY)).is_true()
+
+
 ## Seule la cabane de pêcheur d'un Français a une école des mousses.
 func test_a_fishing_hut_has_a_school_and_nothing_else_does() -> void:
 	_port.add_building(Building.FISHING_HUT, HUT_PLACE)

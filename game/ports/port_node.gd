@@ -18,6 +18,7 @@ const RESERVE: String = "Reserve"
 const WATER_SAW: String = "WaterSaw"
 const NURSERY: String = "Nursery"
 const SCHOOL: String = "School"
+const CARPENTRY: String = "Carpentry"
 const FENCE: String = "Fence"
 const WIDE_FENCE: String = "WideFence"
 const TRAILS: String = "Trails"
@@ -263,6 +264,16 @@ func show_school(index: int, level: int) -> void:
 		var school: Node3D = FactionModels.create(FarmhouseModels.school_scene(level))
 		_add_annex(index, SCHOOL, level, school, FarmExtension.SCHOOL)
 		TownLife.animate(school, _faction, ModelScale.BUILDING)
+
+
+## La charpenterie fine d'une scierie, un modèle par niveau.
+func show_carpentry(index: int, level: int) -> void:
+	if _buildings[index] != Building.SAWMILL:
+		return
+	if _is_new_annex(index, CARPENTRY, level):
+		var carpentry: Node3D = FactionModels.create(FarmhouseModels.carpentry_scene(level))
+		_add_annex(index, CARPENTRY, level, carpentry, FarmExtension.CARPENTRY)
+		TownLife.animate(carpentry, _faction, ModelScale.BUILDING)
 
 
 func _is_new_annex(index: int, title: String, level: int) -> bool:

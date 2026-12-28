@@ -2,13 +2,14 @@ class_name FarmExtension
 extends RefCounted
 ## Ce que le joueur ajoute à une exploitation bâtie, de 0 à cinq niveaux : une réserve à
 ## toutes, un moulin au champ de nourriture, une scie à eau et une pépinière à la scierie. Chez
-## les Français, une boulangerie au champ, une indigoterie à la carrière et une école des mousses à la cabane de pêcheur. `FarmExtensionSystem` les bâtit.
+## les Français, une boulangerie au champ, une indigoterie à la carrière et une école des mousses à la cabane de pêcheur et une charpenterie fine à la scierie. `FarmExtensionSystem` les bâtit.
 
-enum { NONE, MILL, RESERVE, INDIGO_WORKS, WATER_SAW, NURSERY, BAKERY, SCHOOL }
+enum { NONE, MILL, RESERVE, INDIGO_WORKS, WATER_SAW, NURSERY, BAKERY, SCHOOL, CARPENTRY }
 
 const NAMES: Dictionary[int, String] = {
 	MILL: "Moulin", BAKERY: "Boulangerie", RESERVE: "Réserve", INDIGO_WORKS: "Indigoterie",
 	WATER_SAW: "Scie à eau", NURSERY: "Pépinière", SCHOOL: "École des mousses",
+	CARPENTRY: "Charpenterie fine",
 }
 ## Le nom de la réserve d'un champ de nourriture.
 const GRANARY: String = "Grenier"
@@ -32,12 +33,14 @@ static func is_allowed(extension: int, goods: int, index: int) -> bool:
 			return goods == Goods.WOOD
 		SCHOOL:
 			return goods == Goods.FOOD and index >= 0
+		CARPENTRY:
+			return goods == Goods.WOOD and index >= 0
 	return true
 
 
 ## Ce camp sait-il la bâtir ? Prise avec son port, elle sert à n'importe qui.
 static func is_known_by(faction: int, extension: int) -> bool:
-	if extension in [BAKERY, SCHOOL]:
+	if extension in [BAKERY, SCHOOL, CARPENTRY]:
 		return faction == Faction.FRENCH
 	return extension != INDIGO_WORKS or Goods.can_obtain(faction, Goods.INDIGO)
 
@@ -68,6 +71,8 @@ static func level_of(port: Port, extension: int, goods: int, index: int) -> int:
 		return port.building_nurseries[index] if is_allowed(NURSERY, goods, index) else 0
 	if extension == SCHOOL:
 		return port.building_schools[index] if is_allowed(SCHOOL, goods, index) else 0
+	if extension == CARPENTRY:
+		return port.building_carpentries[index] if is_allowed(CARPENTRY, goods, index) else 0
 	return port.reserve_levels.get(goods, 0) if index < 0 else port.building_reserves[index]
 
 
