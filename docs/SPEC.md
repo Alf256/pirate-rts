@@ -721,7 +721,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
-| Blaireau | hauteur | 0,29 |
+| Blaireau | hauteur | 0,29 (0,55 sur ses quatre pattes en style cartoon) |
 | Mouton | hauteur | 0,4 |
 | Buisson à épices | hauteur | 0,55 |
 | Épi de maïs | hauteur | 0,75 |
@@ -1066,7 +1066,9 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - Chaque arbre, plante ou rocher est un dessin toujours tourné vers la caméra. Il pousse, tombe, repousse et plie dans la tempête aux mêmes places que dans l'autre style, et ne projette pas d'ombre.
 - Le sol garde les mêmes terrains, en aplats. Les montagnes et les falaises montrent une roche dessinée : des blocs à facettes en trois tons, fissurés et cernés d'encre. Les repeints de l'image s'arrêtent ; seul reste le trait d'encre des navires et des bâtiments.
 - Les gisements sauvages sont dessinés aussi : pieds de maïs aux épis dorés, blocs de pierre claire, touffes à baies rouges pour les épices, roche sombre veinée d'or, terriers et pistes du gibier.
-- Exploitations, navires, bâtiments, ouvriers et soldats des autres camps gardent leur modèle réaliste pour l'instant.
+- Baleines, dauphins et poissons sont dessinés aussi, avec les tailles, les nages et les souffles de l'autre style. Les cicatrices et les vieux harpons d'une baleine expérimentée se voient pareil, et une baleine amarrée garde son dessin pendant le dépeçage. Un banc de poissons est d'une seule espèce parmi trois : verte, orange ou bleue.
+- Le blaireau dessiné est presque deux fois plus grand. Il trotte ; à chaque arrêt, il creuse ou se dresse en montrant les dents.
+- Cerfs, moutons, mouettes et aras, exploitations, navires, bâtiments, ouvriers et soldats des autres camps gardent leur modèle réaliste pour l'instant.
 
 ### Écran de lancement
 

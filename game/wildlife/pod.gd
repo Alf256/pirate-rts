@@ -4,6 +4,7 @@ extends AnimalGroup
 ## l'autre. Du décor, sans effet sur les règles.
 
 const MODEL: PackedScene = preload("res://assets/models/dolphin.glb")
+const CARTOON_MODEL: PackedScene = preload("res://assets/models/cartoon_dolphin.glb")
 const SIZE: int = 4
 ## Distance entre deux dauphins côte à côte, et leur retard l'un sur l'autre.
 const SPACING: float = 3.0
@@ -20,7 +21,7 @@ const SPLASH_HEIGHT: float = 2.4
 
 
 func dive() -> void:
-	gather(MODEL, SIZE, 38.0, {&"rate": 9.0, &"tail": 0.12, &"detail_layer": SKIN})
+	gather(CARTOON_MODEL if ArtStyle.is_cartoon else MODEL, SIZE, 38.0, {&"rate": 9.0, &"tail": 0.12, &"detail_layer": SKIN})
 	splash(SIZE * 2)
 
 

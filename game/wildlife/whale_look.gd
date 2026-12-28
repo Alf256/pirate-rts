@@ -6,6 +6,11 @@ const MODELS: Dictionary[int, PackedScene] = {
 	WhaleBreed.BLUE: preload("res://assets/models/whale_blue.glb"),
 	WhaleBreed.SPERM: preload("res://assets/models/whale_sperm.glb"),
 }
+const CARTOON_MODELS: Dictionary[int, PackedScene] = {
+	WhaleBreed.HUMPBACK: preload("res://assets/models/cartoon_whale_humpback.glb"),
+	WhaleBreed.BLUE: preload("res://assets/models/cartoon_whale_blue.glb"),
+	WhaleBreed.SPERM: preload("res://assets/models/cartoon_whale_sperm.glb"),
+}
 ## Par rapport à la baleine à bosse.
 const SIZES: Dictionary[int, float] = {
 	WhaleBreed.HUMPBACK: 1.0, WhaleBreed.BLUE: 1.4, WhaleBreed.SPERM: 1.15,
@@ -50,3 +55,7 @@ const LEANS: Dictionary[int, Vector2] = {
 const FINS: Dictionary[int, float] = {
 	WhaleBreed.HUMPBACK: 0.3, WhaleBreed.BLUE: 0.26, WhaleBreed.SPERM: 0.26,
 }
+
+
+static func model(breed: int) -> PackedScene:
+	return CARTOON_MODELS[breed] if ArtStyle.is_cartoon else MODELS[breed]

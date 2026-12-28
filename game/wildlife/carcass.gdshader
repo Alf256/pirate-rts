@@ -1,42 +1,16 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://assets/models/surface_detail.gdshaderinc"
-// Baleine morte qu'on dépèce : une bande de lard s'enlève en spirale, de la tête à la
-// queue. Sous la peau, la chair est plus étroite et se creuse à mesure.
+#include "res://game/wildlife/carcass_cut.gdshaderinc"
+// Baleine morte qu'on dépèce, dans le style réaliste.
 
 uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic;
-// Part déjà découpée, de 0 à 1.
-uniform float cut = 0.0;
-
-const float NOSE = 5.5;
-const float LENGTH = 12.9;
-// Avance de la spirale à chaque tour, en part du corps.
-const float PITCH = 0.10;
 // Bordure droite de l'image, réservée aux vieux harpons (free_whales.py).
 const float RELICS = 0.965;
-const float FAT = 0.14;
-// Demi-largeur du corps, puis du bout de la queue.
-const float FLANK = 2.1;
-const float STUMP = 0.45;
-
-varying vec3 body;
-
-// Négatif là où la peau est encore en place.
-float bared(vec3 place) {
-	float turn = atan(place.z, place.y) / TAU + 0.5;
-	return cut * (1.0 + PITCH) - (NOSE - place.x) / LENGTH - turn * PITCH;
-}
 
 void vertex() {
 	body = VERTEX;
-	float bare = smoothstep(-0.004, 0.004, bared(VERTEX));
-	// Les nageoires et la queue sont coupées dès l'amarrage : dressées, on les prendrait
-	// pour des cônes.
-	float trunk = mix(FLANK, STUMP, smoothstep(-3.2, -4.8, VERTEX.x));
-	VERTEX.z = clamp(VERTEX.z, -trunk, trunk);
-	float width = min(abs(VERTEX.z), 1.5);
-	VERTEX.z = mix(VERTEX.z, sign(VERTEX.z) * width, bare);
-	VERTEX.yz *= 1.0 - bare * (FAT + 0.2 * cut);
+	strip(VERTEX);
 	if (UV.x > RELICS) {
 		VERTEX = vec3(0.0);
 	}
