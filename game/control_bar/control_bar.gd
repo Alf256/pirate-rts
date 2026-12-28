@@ -29,7 +29,6 @@ var _is_placing: bool = false
 @onready var _ammo_choice: AmmoChoice = %AmmoChoice
 @onready var fire_controls: FireControls = %FireControls
 @onready var _ship_help: ShipHelp = %ShipHelp
-@onready var wind_rose: WindRose = %WindRose
 @onready var _night_sign: NightSign = %NightSign
 @onready var _panel: PanelContainer = %Panel
 @onready var _ships: Control = %Ships
@@ -61,7 +60,6 @@ func show_view(view: PlayerView) -> void:
 	fire_controls.show_view(view)
 	_ship_help.show_view(view)
 	minimap.show_view(view)
-	wind_rose.show_view(view)
 	_night_sign.show_view(view)
 	_refresh_panel()
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://game/control_bar/control_bar.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/hud/bar_theme.tres" id="theme"]
@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" path="res://game/control_bar/help_mark.tscn" id="help_mark"]
 [ext_resource type="PackedScene" path="res://game/ships/fire_controls.tscn" id="fire_controls"]
 [ext_resource type="PackedScene" path="res://game/minimap/minimap.tscn" id="minimap"]
-[ext_resource type="PackedScene" path="res://game/wind/wind_rose.tscn" id="wind_rose"]
 [ext_resource type="PackedScene" path="res://game/day/night_sign.tscn" id="night_sign"]
 [ext_resource type="Script" path="res://game/ships/ammo_choice.gd" id="ammo_choice"]
 
@@ -106,25 +105,13 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 
-[node name="WindCorner" type="MarginContainer" parent="Bottom"]
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 8
-mouse_filter = 2
-theme_override_constants/margin_right = 284
-theme_override_constants/margin_bottom = 0
-
-[node name="WindRose" parent="Bottom/WindCorner" instance=ExtResource("wind_rose")]
-unique_name_in_owner = true
-layout_mode = 2
-
 [node name="NightCorner" type="MarginContainer" parent="Bottom"]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
-theme_override_constants/margin_right = 284
-theme_override_constants/margin_bottom = 72
+theme_override_constants/margin_right = 304
+theme_override_constants/margin_bottom = 0
 
 [node name="NightSign" parent="Bottom/NightCorner" instance=ExtResource("night_sign")]
 unique_name_in_owner = true
