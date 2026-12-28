@@ -6,8 +6,9 @@ extends Node3D
 ## Armes que portent les modèles, dans l'ordre du shader. Une unité ordinaire a un fusil, et
 ## une lame ou des grenades. `BLADE` vaut pour tout ce qui s'abat d'une main : l'écouvillon
 ## d'un canonnier et la torche d'un artificier aussi.
-## `BAYONET` : le même fusil, pointé à la hanche ; `BUTT` : on frappe de sa crosse.
-enum Weapon { GUN = 0, BLADE = 1, GRENADE = 2, PIKE = 3, BAYONET = 5, BUTT = 6 }
+## `BAYONET` : le même fusil, pointé à la hanche ; `BUTT` : on frappe de sa crosse ;
+## `SHOVEL` : on creuse avec.
+enum Weapon { GUN = 0, BLADE = 1, GRENADE = 2, PIKE = 3, BAYONET = 5, BUTT = 6, SHOVEL = 7 }
 
 
 class Figure:
@@ -94,6 +95,10 @@ const SINKING: float = 45.0
 const SUNK: float = 48.0
 const GRAVE_DEPTH: float = 0.35
 
+## Secondes entre deux coups de pelle.
+const DIG_PACE: float = 1.7
+const EARTH := Color(0.36, 0.26, 0.17)
+
 const MUZZLE_SMOKE: PackedScene = preload("res://game/soldiers/musket_smoke.tscn")
 const MUZZLE_FLASH: PackedScene = preload("res://game/soldiers/musket_flash.tscn")
 ## Bouche des fusils du premier rang.
@@ -122,6 +127,9 @@ var _blow_time: float = INF
 var _blow_delay: float = 0.0
 ## Secondes entre deux tirs. Zéro : ils ne rechargent pas.
 var _reload_time: float = 0.0
+## Direction de la carte où ils creusent, ou zéro.
+var _digging := Vector2.ZERO
+var _dig_wait: float = 0.0
 ## Null si l'unité n'en a pas.
 var _cannon: FieldCannon
 
@@ -252,6 +260,28 @@ func fire(direction: Vector2, reload_time: float = 0.0, is_hand_to_hand: bool = 
 		get_tree().create_timer(SHOT, false).timeout.connect(_smoke)
 
 
+## `way` : zéro s'ils ne creusent plus.
+func show_digging(way: Vector2) -> void:
+	_digging = way
+
+
+## Un coup de pelle après l'autre.
+func _dig(delta: float) -> void:
+	_dig_wait -= delta
+	if _digging == Vector2.ZERO or _dig_wait > 0.0 or _glide.is_moving:
+		return
+	_dig_wait = DIG_PACE
+	fire(_digging, 0.0, true)
+	get_tree().create_timer(SHOT + SWING, false).timeout.connect(_throw_earth)
+
+
+func _throw_earth() -> void:
+	var burst: CPUParticles3D = VolleyEffect.DEBRIS_SCENE.instantiate()
+	burst.color = EARTH
+	burst.scale = Vector3.ONE * 0.16
+	_burst(burst, position + MapSpace.to_scene(_digging) * 0.7 + Vector3.UP * 0.1)
+
+
 func standing_count() -> int:
 	return _figures.filter(func(figure: Figure) -> bool: return figure.fallen < 0.0).size()
 
@@ -270,6 +300,7 @@ func _process(delta: float) -> void:
 	_group.rotation.y = _glide.yaw
 	_gait.advance(maxf(distance, turned * SPREAD), delta)
 	_bury(delta)
+	_dig(delta)
 	for index: int in _figures.size():
 		if _figures[index].fallen < SUNK:
 			_animate(index, delta)

@@ -32,6 +32,11 @@ var weapon: int = SoldiersWeapon.MUSKET
 var level: int = 1
 ## Tireurs forcés de se battre au corps à corps. Visible par tous.
 var is_hand_to_hand: bool = false
+## Secondes de pelle qui restent, ou 0, et vers où ils se tournent. Visibles par tous.
+var dig_time: float = 0.0
+var dig_way := Vector2.RIGHT
+## Part de leur corps que cache le sol, de 0 à 1. Connue du propriétaire seul.
+var cover: float = 0.0
 ## Connue du propriétaire seul.
 var experience: int = 0
 ## Navire qui les porte, ou 0 à terre. Visible par tous ceux qui voient ce navire.
@@ -81,12 +86,17 @@ func stop() -> void:
 	target_id = 0
 	is_refilling = false
 	is_running = false
+	dig_time = 0.0
 
 
 ## Cesse de marcher, sans oublier pourquoi.
 func halt() -> void:
 	has_destination = false
 	route.clear()
+
+
+func is_digging() -> bool:
+	return dig_time > 0.0
 
 
 func gain_experience(balance: Balance, points: int) -> void:
@@ -109,10 +119,12 @@ func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "faction": faction, "position": position, "count": count,
 		"ship_id": ship_id, "weapon": weapon, "level": level, "is_hand_to_hand": is_hand_to_hand,
+		"dig_time": dig_time, "dig_way": dig_way,
 	}
 	if not for_owner:
 		return data
 	data["experience"] = experience
+	data["cover"] = cover
 	data["is_refilling"] = is_refilling
 	data["is_fighting"] = is_fighting or reload > 0.0
 	if has_destination:
@@ -135,6 +147,9 @@ static func from_dict(data: Dictionary) -> Soldiers:
 	soldiers.weapon = data["weapon"]
 	soldiers.level = data["level"]
 	soldiers.is_hand_to_hand = data["is_hand_to_hand"]
+	soldiers.dig_time = data["dig_time"]
+	soldiers.dig_way = data["dig_way"]
+	soldiers.cover = data.get("cover", 0.0)
 	soldiers.experience = data.get("experience", 0)
 	soldiers.has_destination = data.has("destination")
 	if soldiers.has_destination:

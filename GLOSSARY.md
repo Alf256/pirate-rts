@@ -151,6 +151,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, pour les règles. L'affichage y ajoute les sols aplatis |
 | Terre remuée | `ShapedGround`, `GroundSystem` | Ce que la bataille a creusé ou entassé, en plus du relief d'origine ; un joueur ne connaît que ce qu'il a vu |
+| Tranchée | `TrenchSystem` | Creux qu'une unité de soldats creuse sur place dans la terre remuée |
+| Couvert | `Soldiers.cover` | Part du corps que cache le creux où se tient une unité |
 | Sol aplati | `LevelledGround`, `IslandGround` | Terrain mis à plat sous un bâtiment, pour l'affichage seulement |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
 | Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`). Un autre navire peut la blesser au canon (`wounds`) et la couler (`KILLED`), sans rien y gagner |

@@ -1008,6 +1008,18 @@ var guard_time: float = 0.8
 var ball_hole_radius: float = 1.0  # Repère
 var ball_hole_depth: float = 0.26  # Repère
 var deepest_hole: float = 1.5
+## Tranchée : sa longueur, sa demi-largeur, et le temps de la creuser. Chaque coup de pelle, par
+## seconde, ôte cette profondeur, de moins en moins jusqu'à la plus grande.
+var trench_length: float = 3.6  # Repère
+var trench_radius: float = 0.95
+var trench_time: float = 10.0  # Repère
+var trench_stroke: float = 0.14
+var trench_deepest: float = 0.95
+## Un creux de cette profondeur cache tout ce qu'il peut. Part des balles et boulets qui touchent
+## encore, et part de la vitesse de marche qui reste.
+var full_cover_depth: float = 0.6
+var cover_hit: float = 0.4  # Repère
+var hollow_speed: float = 0.6  # Repère
 ## Arbres brisés si près d'un impact.
 var ball_tree_reach: float = 2.2  # Repère
 ## Plus bas, la vague efface tout. Au-delà de ce nombre de carrés remués, le sol ne change plus.

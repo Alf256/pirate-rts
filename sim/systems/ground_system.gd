@@ -31,7 +31,7 @@ static func strike(
 ) -> void:
 	var balance: Balance = state.balance
 	place += Vector2.from_angle(state.dice.randf() * TAU) * sqrt(state.dice.randf()) * scatter
-	if not _can_dig(state, place):
+	if not can_dig(state, place):
 		return
 	var changed: Array[Vector2i] = []
 	if state.ground.size() < balance.ground_patch_limit:
@@ -54,6 +54,16 @@ static func strike(
 	if not witnesses.is_empty():
 		state.emit_event(MatchEvent.create(STRUCK, {"position": place, "power": power}), witnesses)
 	_change(state, changed, witnesses)
+
+
+## Une unité creuse un peu plus sa tranchée.
+static func dig(state: Match, center: Vector2, way: Vector2, depth: float) -> void:
+	var balance: Balance = state.balance
+	var side: Vector2 = way.orthogonal() * balance.trench_length / 2.0
+	if state.ground.size() < balance.ground_patch_limit:
+		_change(state, state.ground.dig(
+			center - side, center + side, way, balance.trench_radius, depth, balance.trench_deepest
+		), FogOfWar.witnesses(state, [center], []))
 
 
 ## Redit à un joueur qui revient le sol qu'il connaissait.
@@ -112,7 +122,7 @@ static func _send(
 
 
 ## Ni dans l'eau, ni sous un bâtiment ou une route.
-static func _can_dig(state: Match, place: Vector2) -> bool:
+static func can_dig(state: Match, place: Vector2) -> bool:
 	if state.map.height_at(place) < state.balance.lowest_dug_ground:
 		return false
 	var room: float = state.balance.building_radius + state.balance.ball_hole_radius

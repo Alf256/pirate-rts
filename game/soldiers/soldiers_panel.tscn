@@ -54,6 +54,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
+[node name="Trench" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
 [node name="SoldiersHelp" parent="." instance=ExtResource("4")]
 unique_name_in_owner = true
 layout_mode = 2
@@ -61,6 +66,8 @@ tooltip_text = "Clic droit
 terre : y aller
 ennemi ou bâtiment : attaquer
 votre navire près d'une plage : embarquer
+
+Touche T : creuser une tranchée face au pointeur
 
 En marche, ils n'attaquent pas.
 30 secondes à côté d'un port ennemi : le prendre."

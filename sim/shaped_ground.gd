@@ -29,17 +29,33 @@ var _patches: Dictionary[Vector2i, PackedFloat32Array] = {}
 func strike(
 	place: Vector2, way: Vector2, radius: float, depth: float, deepest: float
 ) -> Array[Vector2i]:
-	var window: Rect2i = _window(place, radius * SPRAY)
+	return _carve(place, place, way * FORWARD, radius, depth, deepest)
+
+
+## Des pelles creusent un peu plus la tranchée qui suit ce trait, et jettent la terre du côté de
+## `way`. Renvoie les carrés changés.
+func dig(
+	from: Vector2, to: Vector2, way: Vector2, radius: float, depth: float, deepest: float
+) -> Array[Vector2i]:
+	return _carve(from, to, way, radius, depth, deepest)
+
+
+## `way` : le côté où va la terre, et de combien, de 0 à 1.
+func _carve(
+	from: Vector2, to: Vector2, way: Vector2, radius: float, depth: float, deepest: float
+) -> Array[Vector2i]:
+	var window: Rect2i = _window(from, radius * SPRAY).merge(_window(to, radius * SPRAY))
 	var heights: PackedFloat32Array = _read(window)
 	# Plus le trou est profond, plus la terre est dure.
-	depth *= clampf(1.0 + rise_at(place) / deepest, 0.0, 1.0)
+	depth *= clampf(1.0 + rise_at((from + to) / 2.0) / deepest, 0.0, 1.0)
 	var loose: float = 0.0
 	var weights: PackedFloat32Array = []
 	var total: float = 0.0
 	weights.resize(heights.size())
 	for index: int in heights.size():
 		var spot: Vector2i = window.position + Vector2i(index % window.size.x, index / window.size.x)
-		var gap: Vector2 = Vector2(spot) * CELL - place
+		var point: Vector2 = Vector2(spot) * CELL
+		var gap: Vector2 = point - Geometry2D.get_closest_point_to_segment(point, from, to)
 		var share: float = gap.length() / radius
 		if share < 1.0:
 			var removed: float = depth * (1.0 - share * share)
@@ -47,7 +63,7 @@ func strike(
 			loose += removed
 		var weight: float = smoothstep(0.6, 1.05, share) * smoothstep(SPRAY, 1.1, share)
 		if weight > 0.0:
-			weight *= 1.0 + FORWARD * gap.normalized().dot(way)
+			weight *= 1.0 + gap.normalized().dot(way)
 			weight *= 0.5 + _grain(spot)
 			weights[index] = weight
 			total += weight

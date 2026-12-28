@@ -9,7 +9,7 @@ stencil_mode write, compare_always, 3;
 
 // Réglés par SoldiersNode pour chaque soldat.
 // 0 : fusil, 1 : lame, torche ou outil, 2 : grenade, 3 : pique, 5 : fusil à la baïonnette,
-// 6 : fusil tenu pour frapper de la crosse.
+// 6 : fusil tenu pour frapper de la crosse, 7 : tenu comme une pelle, vers le sol.
 instance uniform int stance = 0;
 // De 0 à 1 il se met en marche, de 1 à 2 il court.
 instance uniform float walk : hint_range(0.0, 2.0) = 0.0;
@@ -73,6 +73,7 @@ const float THRUST = 0.17;
 const int BAYONET_STANCE = 5;
 // Coup de crosse : la crosse part de la hanche, en arrière, et monte frapper devant.
 const int BUTT_STANCE = 6;
+const int SHOVEL_STANCE = 7;
 const vec3 BUTT_READY = vec3(-0.04, 0.56, 0.15);
 const vec3 BUTT_STRUCK = vec3(0.36, 0.72, 0.02);
 const vec2 BUTT_TURN = vec2(-0.85, 0.7);
@@ -194,7 +195,8 @@ void reach(
 
 // Met un point du corps au repos dans la pose du moment.
 void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal) {
-	bool has_bayonet = stance == BAYONET_STANCE;
+	bool is_digging = stance == SHOVEL_STANCE;
+	bool has_bayonet = stance == BAYONET_STANCE || is_digging;
 	bool has_club = stance == BUTT_STANCE;
 	bool has_gun = stance == 0 || has_bayonet || has_club;
 	vec3 club = mix(BUTT_READY, BUTT_STRUCK, strike);
@@ -286,7 +288,7 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 			// Il regarde ce que font ses mains.
 			place = vec3(0.0, NECK, 0.0) + about_side(place - vec3(0.0, NECK, 0.0), -0.25 * loading);
 		} else if (limb == GUN) {
-			float angle = aim * (has_club ? club_turn : (has_bayonet ? 0.06 : strike * 0.1) - SLOPE) + step * 0.04 - hit * 0.25;
+			float angle = aim * (has_club ? club_turn : (is_digging ? mix(0.15, -0.75, strike) : has_bayonet ? 0.06 : strike * 0.1) - SLOPE) + step * 0.04 - hit * 0.25;
 			vec3 grip = mix(BUTT, has_club ? club : BUTT_AIMED + gun_shift, aim);
 			place = about_side(place - BUTT, angle);
 			normal = about_side(normal, angle);
@@ -378,7 +380,7 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 	if (limb != LEFT_LEG && limb != RIGHT_LEG) {
 		float lean = -pace * mix(0.06, 0.2, run) + sway * 0.03 - gun_aim * (0.07 - strike * 0.09);
 		lean += is_long ? 0.0 : aim * mix(0.14, -0.3, strike);
-		lean -= has_pike || has_bayonet || has_club ? aim * (0.05 + strike * 0.18) : 0.0;
+		lean -= has_pike || has_bayonet || has_club ? aim * (0.05 + strike * (is_digging ? 0.4 : 0.18)) : 0.0;
 		lean -= gale * CROUCH + shiver * 0.03;
 		lean += hit * mix(-0.3, 0.32, backward) - knees * mix(0.45, 0.1, backward);
 		// Les hanches restent droites : le dos se plie à la taille.

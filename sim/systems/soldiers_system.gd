@@ -126,6 +126,7 @@ func tick(state: Match, delta: float) -> void:
 			_travel(state, soldiers)
 		else:
 			var pace: float = state.balance.soldiers_run_factor if soldiers.is_running else 1.0
+			pace *= lerpf(1.0, state.balance.hollow_speed, soldiers.cover)
 			_walk(state, soldiers, state.balance.soldiers_speed_of(soldiers) * pace * delta)
 	for ship: Ship in state.ships.values():
 		if ship.is_landing and not ship.has_destination:
