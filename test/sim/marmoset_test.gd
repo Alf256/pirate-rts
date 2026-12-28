@@ -183,6 +183,7 @@ func test_a_shot_makes_him_drop_what_he_carries() -> void:
 func test_a_cannon_in_reach_makes_the_theft_fail() -> void:
 	_balance.port_cannon_range = 60.0
 	_balance.port_cannon_arc = TAU
+	_balance.port_gun_level = 1
 	_balance.port_cannon_soldiers_hit = 0.0
 	assert_str(_steal()).is_empty()
 	_simulation.advance(20.0)
