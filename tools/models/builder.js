@@ -73,7 +73,7 @@ export function moveHolds(cloth, matrix) {
 /** Longueur du modèle couverte par une image, et taille des carreaux d'une face. */
 const TILE_LENGTH = 3.2;
 /** Longueur couverte par une image de pavés au port : `WingFloor.PAVERS` dans le jeu. */
-export const PAVERS = 0.8;
+export const PAVERS = 1.3;
 /** Rang de pierres entre les pavés et le pied d'un mur : largeur, puis longueur d'une pierre. */
 const HEM_WIDTH = 0.26;
 const HEM_STONE = 0.42;
