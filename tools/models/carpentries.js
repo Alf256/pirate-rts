@@ -17,7 +17,7 @@ const F = STYLES.french;
 const SLATED = { ...F, trim: 'pale' };
 
 /** Un apprenti charpentier : `town_life.gd` y pose un villageois. */
-const apprentice = (b, x, y, z, turn = 0) => b.mark('stand_fisher', x, y, z, turn);
+const apprentice = (b, x, y, z, turn = 0) => b.mark('stand_carpenter', x, y, z, turn);
 
 /** Chevalet : deux A de bois et une poutre. */
 function trestle(b, x, z, turn = 0, length = 1.1, height = 0.5) {

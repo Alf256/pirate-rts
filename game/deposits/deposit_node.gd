@@ -235,7 +235,7 @@ func show_house(
 		_house.global_position = _on_ground(yard.place)
 		_house.stand_in(yard, turn)
 	var under_way: int = FarmExtension.NONE if site == null else site.extension
-	var mill: int = FarmExtension.in_yard(_goods)
+	var mill: int = FarmExtension.beside_house(_goods)
 	var mill_site: Worksite = site if (
 		mill_level == 0 and mill != FarmExtension.NONE and under_way == mill
 	) else null
@@ -286,6 +286,12 @@ func show_house(
 	if _path == null or _path_state != state:
 		_path = _find_path(faction, level, bakery_level, yard, domain)
 		_path_state = state
+
+
+## `to` : là où vise la guérite des coureurs des bois.
+func fire_from_tower(to: Vector2) -> void:
+	if _mill != null and _mill.level() > 0:
+		_mill.fire(MapSpace.to_scene(to))
 
 
 ## Les améliorations de ce qui est déjà bâti.

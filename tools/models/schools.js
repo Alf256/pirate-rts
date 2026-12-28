@@ -93,8 +93,8 @@ function oars(b, x, z, turn = 0) { b.at(x, 0, z, turn, () => { for (const s of [
 /** Planche à nœuds : la leçon de matelotage. */
 function knotBoard(b, x, z, turn = 0) { b.at(x, 0, z, turn, () => { for (const s of [-1, 1]) b.beam('darkPlanks', [s * 0.5, 0, 0.12], [s * 0.44, 1.2, -0.05], 0.06); b.tilted([0, 0.78, 0.02], [-0.14, 0, 0], () => { b.box('planks', [1.05, 0.68, 0.04], 0, 0, 0); for (let i = 0; i < 4; i++) for (let k = 0; k < 2; k++) { const [X, Y] = [-0.38 + i * 0.25, 0.15 - k * 0.3]; b.add('bone', new THREE.TorusGeometry(0.06, 0.016, 5, 10), X, Y, 0.035); b.box('bone', [0.028, 0.15, 0.024], X + (k ? 0.03 : -0.03), Y - 0.09, 0.035, 0, 0, k ? 0.3 : -0.3); } }); }); }
 function bench(b, x, z, turn = 0, length = 1.1) { b.at(x, 0, z, turn, () => { b.box('planks', [length, 0.05, 0.24], 0, 0.27, 0); for (const s of [-1, 1]) b.box('darkPlanks', [0.06, 0.28, 0.2], s * (length / 2 - 0.12), 0.13, 0); }); }
-/** Un élève : il se tient là, dans la tenue des pêcheurs de son camp. */
-const cadet = (b, x, y, z, turn = 0) => b.mark('stand_fisher', x, y, z, turn);
+/** Un élève, les deux mains à ses nœuds ou à la voile : le geste du tanneur. */
+const cadet = (b, x, y, z, turn = 0) => b.mark('stand_tanner', x, y, z, turn);
 
 function firstLevel(b) {
   court(b, 'stone', 0, 0.25, 5.3, 4.2);
