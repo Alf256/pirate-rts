@@ -575,7 +575,7 @@ func show_construction(map: SeaMap, port: Port, is_awaited: bool = false) -> voi
 		if _slip == null:
 			_slip = ShipSlip.new()
 			add_child(_slip)
-			_slip.build(_faction)
+			_slip.build(_own_faction())
 		var town: PackedVector2Array = _town_places()
 		if town != _slip_town or not _slip.is_settled:
 			_slip_town = town

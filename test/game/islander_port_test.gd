@@ -55,6 +55,20 @@ func test_a_village_builds_its_storehouse_without_a_quay() -> void:
 	assert_array(_village().find_children("Floor", "", true, false)).is_empty()
 
 
+func test_the_slip_holds_an_outrigger_and_never_a_xebec() -> void:
+	var port: Port = _state.ports_of(1)[0]
+	port.build_duration = 10.0
+	port.build_time_left = 2.0
+	_show()
+	var scenes: Array = _village().slip().get_children().map(
+		func(part: Node) -> String: return part.scene_file_path
+	)
+	assert_array(scenes).contains_exactly([
+		ShipModels.SLIPS[ShipModels.Look.OUTRIGGER].resource_path,
+		ShipModels.SCENES[ShipModels.Look.OUTRIGGER].resource_path,
+	])
+
+
 func test_the_loggers_have_one_hut_and_no_fence() -> void:
 	var port: Port = _state.ports_of(1)[0]
 	port.add_building(Building.SAWMILL, Vector2(-30, 30))
