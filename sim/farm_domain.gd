@@ -198,6 +198,21 @@ func outline(more: ExtensionSpot = null) -> PackedVector2Array:
 	return hull
 
 
+## Ce point est-il dans cette clôture ? Elle n'a pas de creux : il est du même côté de chaque
+## travée. `Geometry2D.is_point_in_polygon` se trompe quand sa droite passe par un angle.
+static func encloses(fence: PackedVector2Array, point: Vector2) -> bool:
+	var way: float = 0.0
+	for index: int in fence.size():
+		var side: float = (fence[(index + 1) % fence.size()] - fence[index]).cross(
+			point - fence[index]
+		)
+		if side * way < 0.0:
+			return false
+		if side != 0.0:
+			way = side
+	return true
+
+
 ## Ce qu'une route contourne, en plus de la maison et de l'ouvrage : x et y, puis le rayon.
 func walls() -> PackedVector3Array:
 	var found: PackedVector3Array = []
@@ -270,7 +285,7 @@ static func _ring(center: Vector2, reach: float) -> PackedVector2Array:
 
 ## 0 à l'intérieur.
 static func _distance_to(ground: PackedVector2Array, point: Vector2) -> float:
-	if Geometry2D.is_point_in_polygon(point, ground):
+	if encloses(ground, point):
 		return 0.0
 	var least: float = INF
 	for index: int in ground.size():

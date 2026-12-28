@@ -50,7 +50,7 @@ static func rejection_for(
 	var fence: PackedVector2Array = domain.outline(spot)
 	town.append(port.position)
 	for other: Vector2 in town:
-		if Geometry2D.is_point_in_polygon(other, fence):
+		if FarmDomain.encloses(fence, other):
 			return "La clôture enfermerait autre chose"
 	return ""
 

@@ -38,8 +38,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chaland | `lighter` | Barque à fond plat amarrée au quai d'un port, que des porteurs déchargent ; un décor |
 | Tournée | `TownLife.Rounder` | Habitant qui travaille à un poste puis marche au suivant (`round_<rôle>`) |
 | Poules | `HenFlock` | Volaille d'une cour, libre dans son terrain (`pen_hen`) ; un décor |
-| Moulin à vent | `FarmExtension.MILL`, `Port.mill_level`, `FarmYard.mill_place`, `YardExtensionNode` | Extension d'un champ de nourriture, qui accélère sa production ; il se dresse dans la cour de la ferme, agrandie de son côté. Rien à voir avec la poudrière (`POWDER_MILL`) |
-| Boulangerie | `FarmExtension.BAKERY`, `Port.bakery_level`, `FarmYard.bakery_place`, `YardExtensionNode` | Extension d'un champ de nourriture français, de l'autre côté du moulin : chantiers plus rapides et soldats moins chers dans la colonie |
+| Moulin à vent | `FarmExtension.MILL`, `Port.mill_level`, `FarmYard.mill_place`, `YardExtensionNode` | Extension d'un champ de nourriture, qui accélère sa production ; le joueur le pose dans le domaine de la ferme. Rien à voir avec la poudrière (`POWDER_MILL`) |
+| Boulangerie | `FarmExtension.BAKERY`, `Port.bakery_level`, `FarmYard.bakery_place`, `YardExtensionNode` | Extension d'un champ de nourriture français : chantiers plus rapides et soldats moins chers dans la colonie |
 | Champ de blé | `FarmYard.wheat_place`, `WheatFieldNode` | Second champ, qui vient avec le moulin et se moissonne comme le premier ; un décor |
 | Soldats épargnés | `Port.soldier_savings`, `Barracks.special_price` | Centièmes de cargaison qu'une boulangerie a fait gagner sur les recrues, en attendant d'en faire une entière |
 | Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
@@ -125,6 +125,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources |
 | Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
 | Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière ou indigoterie, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
+| Place d'une extension | `ExtensionSpot`, `Port.extension_spots`, `ExtensionGround`, `ExtensionPlacement` | Où le joueur a posé une extension d'exploitation, et ses crans de rotation |
+| Domaine | `FarmDomain`, `FarmFence` | L'ouvrage, sa maison et les extensions posées autour, dans une seule clôture |
 | Scie à eau | `FarmExtension.WATER_SAW`, `Port.building_saws` | Extension d'une scierie, qui accélère sa production |
 | Domaine de la scierie | `SawmillYard` | Sa cour close, avec la place de la scie à eau et de la pépinière de chaque côté |
 | Pépinière | `FarmExtension.NURSERY`, `Port.building_nurseries`, `Balance.nursery_speed` | Extension d'une scierie : les arbres repoussent plus vite autour d'elle |

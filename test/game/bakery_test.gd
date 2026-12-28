@@ -74,11 +74,11 @@ func test_the_wheat_comes_with_the_mill() -> void:
 	_port.mill_level = 0
 	_show()
 	assert_object(_node.wheat()).is_null()
-	var narrow: PackedScene = _node._fence_scene
+	assert_object(_node.wide_fence()).is_null()
 	_port.mill_level = 1
 	_show()
 	assert_object(_node.wheat()).is_not_null()
-	assert_object(_node._fence_scene).is_not_same(narrow)
+	assert_object(_node.wide_fence()).is_not_null()
 
 
 ## Chaque niveau de la ferme ajoute un ouvrier dans les rangs de ses deux champs.

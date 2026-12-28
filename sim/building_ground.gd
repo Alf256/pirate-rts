@@ -64,7 +64,7 @@ static func refusal_of_farms(
 	balance: Balance, map: SeaMap, port: Port, sites: Array[Worksite], place: Vector2
 ) -> String:
 	for domain: FarmDomain in FarmDomain.extended_in(balance, map, port, sites):
-		if domain.is_fenced() and Geometry2D.is_point_in_polygon(place, domain.outline()):
+		if domain.is_fenced() and FarmDomain.encloses(domain.outline(), place):
 			return "La clôture d'une exploitation entoure cette place"
 	return ""
 

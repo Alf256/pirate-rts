@@ -99,8 +99,9 @@ static func _crossings(
 	return found
 
 
-## Une travée penche avec le terrain, entre ses deux bouts.
-func _add_panel(from: Vector2, to: Vector2, index: int, ground: Callable) -> void:
+## Une travée penche avec le terrain, entre ses deux bouts. Le tracé tourne dans le sens qui met
+## ses jambes de force dehors.
+func _add_panel(to: Vector2, from: Vector2, index: int, ground: Callable) -> void:
 	var start: Vector3 = MapSpace.to_scene(from) + Vector3.UP * (ground.call(from) as float)
 	var end: Vector3 = MapSpace.to_scene(to) + Vector3.UP * (ground.call(to) as float)
 	var panel: Node3D = FactionModels.create(PANELS[index * 7 % PANELS.size()])
@@ -108,5 +109,5 @@ func _add_panel(from: Vector2, to: Vector2, index: int, ground: Callable) -> voi
 	var side: Vector3 = (end - start).cross(Vector3.UP).normalized()
 	panel.global_transform = Transform3D(
 		# Ses poteaux restent droits.
-		Basis((end - start) / LENGTH, Vector3.UP, -side), start
+		Basis((end - start) / LENGTH, Vector3.UP, side), start
 	)

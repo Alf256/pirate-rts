@@ -69,7 +69,8 @@ func _ready() -> void:
 		_sun.shadow_enabled = false
 	# Pendant une pause, on regarde encore la carte et les menus.
 	for node: Node in [
-		_camera, $Interface, _orders, _attacks, _soldiers_selection, _placement, _opening, _alert,
+		_camera, $Interface, _orders, _attacks, _soldiers_selection, _placement, _opening, _extending,
+		_alert,
 	]:
 		node.process_mode = Node.PROCESS_MODE_ALWAYS
 	_day_light.setup(_sun, ($Environment as WorldEnvironment).environment)

@@ -54,9 +54,16 @@ func test_the_house_and_its_field_are_one_farm() -> void:
 		# Avec un moulin et une boulangerie, la clôture d'un champ entoure aussi leur place.
 		node.show_house(Faction.FRENCH, 1, yard, 0, absi(yard.mill_side), int(yard.has_wheat))
 		var posts: Array[Vector2] = _fence_of(node)
-		for corner: int in [0, 2]:
-			var edge: Vector2 = yard.edges()[corner]
-			assert_bool(posts.any(func(post: Vector2) -> bool: return post.distance_to(edge) < 0.3)).is_true()
+		var around: PackedVector2Array = Geometry2D.convex_hull(PackedVector2Array(posts))
+		var spots: Array[Vector2] = [yard.place]
+		if deposit.rock == Vector2.ZERO:
+			spots.append(deposit.position)
+		if yard.mill_side != 0:
+			spots.append(yard.mill_place())
+		if yard.has_wheat:
+			spots.append_array([yard.wheat_place(), yard.bakery_place()])
+		for spot: Vector2 in spots:
+			assert_bool(FarmDomain.encloses(around, spot)).is_true()
 		assert_bool(posts.any(func(post: Vector2) -> bool:
 			return yard.distance_to(post) < 0.01 and yard.place.distance_to(post) < 2.5
 		)).override_failure_message("Une clôture coupe la cour").is_false()
@@ -118,7 +125,9 @@ func _box_of(scene: PackedScene) -> AABB:
 
 ## Où sont les piquets et les lisses de la clôture, sur la carte.
 func _fence_of(node: DepositNode) -> Array[Vector2]:
-	var fence: Node3D = node.get_node("Body").get_child(-1)
+	var fence: Node3D = node.wide_fence()
+	if fence == null:
+		fence = node._fence
 	var points: Array[Vector2] = []
 	for part: MeshInstance3D in fence.find_children("*", "MeshInstance3D", true, false):
 		for point: Vector3 in part.mesh.get_faces():

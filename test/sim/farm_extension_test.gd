@@ -230,6 +230,119 @@ func test_everyone_sees_the_levels() -> void:
 	assert_int(FarmExtension.level_of(seen, FarmExtension.MILL, Goods.FOOD, 1)).is_equal(0)
 
 
+## Le joueur choisit la place dans le cercle de l'exploitation, et tourne l'extension.
+func test_the_player_chooses_the_place_of_an_extension() -> void:
+	var domain: FarmDomain = _domain(Goods.FOOD)
+	var place: Vector2 = domain.usual_place(FarmExtension.RESERVE) + Vector2(4, 9)
+	for step: int in 40:
+		if _refusal_at(MILL, place).is_empty():
+			break
+		place = Vector2(domain.zone.x, domain.zone.y) + Vector2.from_angle(TAU * step / 40.0) * 18.0
+	assert_str(_simulation.submit(FRENCH_ID, FarmExtensionSystem.at(_order(MILL), place, 3))).is_empty()
+	# Sa place est prise dès le début des travaux.
+	assert_str(_simulation.submit(FRENCH_ID, Order.create(
+		BuildingSystem.ORDERS[Building.WAREHOUSE], [], place, _port().id
+	))).is_not_empty()
+	TestMaps.finish_works(_simulation)
+	assert_int(_level(MILL)).is_equal(1)
+	var spot: ExtensionSpot = _domain(Goods.FOOD).spot_of(FarmExtension.MILL)
+	assert_vector(spot.place).is_equal_approx(place, Vector2.ONE * 0.01)
+	assert_int(spot.turn).is_equal(3)
+	# L'adversaire et le joueur la voient au même endroit.
+	var seen: Port = Port.from_dict(_port().to_dict(false))
+	assert_vector(seen.extension_spots[0].place).is_equal_approx(place, Vector2.ONE * 0.01)
+	# L'améliorer la laisse où elle est, même si l'ordre dit autre chose.
+	assert_str(_simulation.submit(
+		FRENCH_ID, FarmExtensionSystem.at(_order(MILL), place + Vector2(5, 0))
+	)).is_empty()
+	TestMaps.finish_works(_simulation)
+	assert_int(_port().extension_spots.size()).is_equal(1)
+	assert_vector(_port().extension_spots[0].place).is_equal_approx(place, Vector2.ONE * 0.01)
+
+
+func test_a_bad_place_is_refused() -> void:
+	var domain: FarmDomain = _domain(Goods.FOOD)
+	var far: Vector2 = Vector2(domain.zone.x + domain.zone.z + 1.0, domain.zone.y)
+	assert_str(_refusal_at(MILL, far)).contains("trop loin")
+	assert_str(_refusal_at(MILL, FIELD)).contains("occupe cette place")
+	assert_str(_refusal_at(MILL, _state.map.farmhouse_place(_state.map.deposits[0]))).contains("maison")
+	var order: Order = _order(MILL)
+	for text: String in ["ici", "nan 3 0", "1 2", "inf 0 0"]:
+		order.text = text
+		assert_str(_simulation.submit(FRENCH_ID, order)).is_not_empty()
+	# Deux extensions ne se chevauchent pas.
+	assert_str(_extend(MILL, Goods.FOOD)).is_empty()
+	TestMaps.finish_works(_simulation)
+	var mill: Vector2 = _domain(Goods.FOOD).spot_of(FarmExtension.MILL).place
+	assert_str(_refusal_at(RESERVE, mill + Vector2(2, 0))).is_not_empty()
+
+
+## Une clôture n'entoure que son domaine : ni un bâtiment, ni un autre gisement.
+func test_the_fence_encloses_nothing_else() -> void:
+	assert_str(_extend(MILL, Goods.FOOD)).is_empty()
+	TestMaps.finish_works(_simulation)
+	for place: Vector2 in _domain(Goods.FOOD).outline():
+		var inside: Vector2 = place.lerp(FIELD, 0.2)
+		assert_str(BuildingGround.refusal_of_farms(
+			_balance, _state.map, _port(), [], inside
+		)).contains("clôture")
+	assert_str(BuildingGround.refusal_of_farms(
+		_balance, _state.map, _port(), [], Vector2(0, -40)
+	)).is_empty()
+
+
+## Sur la vraie carte, chaque exploitation a de la place pour toutes ses extensions.
+func test_every_farm_of_the_real_map_has_room_for_its_extensions() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for deposit: Deposit in map.deposits:
+		var home: Vector2 = map.nearest_port(deposit.position)
+		var state := Match.new(_balance, 1000, map)
+		state.add_player(FRENCH_ID, Faction.FRENCH)
+		var port: Port = state.add_port(FRENCH_ID, home)
+		for extension: int in FarmExtension.NAMES:
+			if not FarmExtension.is_allowed(extension, deposit.goods, -1):
+				continue
+			var domain: FarmDomain = FarmDomain.of_farm(_balance, map, port, [], deposit)
+			var place: Vector2 = _room_for(state, port, domain, extension)
+			assert_bool(place.is_finite()).override_failure_message(
+				"%s en %s : pas de place pour %s" % [
+					Deposit.EXPLOITATIONS[deposit.goods], deposit.position, FarmExtension.NAMES[extension]
+				]
+			).is_true()
+			port.extension_spots.append(ExtensionSpot.create(extension, deposit.position, place))
+
+
+func _room_for(state: Match, port: Port, domain: FarmDomain, extension: int) -> Vector2:
+	for reach: float in [0.55, 0.75, 0.95, 0.35]:
+		for side: int in 24:
+			var place: Vector2 = Vector2(domain.zone.x, domain.zone.y) + (
+				Vector2.from_angle(TAU * side / 24.0) * domain.zone.z * reach
+			)
+			if ExtensionGround.rejection_for(
+				_balance, state.map, port, [], domain,
+				ExtensionSpot.create(extension, domain.home, place)
+			).is_empty():
+				return place
+	return Vector2.INF
+
+
+func _domain(goods: int) -> FarmDomain:
+	return FarmDomain.of_farm(
+		_balance, _state.map, _port(), _state.worksites_of(_port()),
+		_state.map.deposit_for(Vector2.ZERO, _balance.harvest_range, goods)
+	)
+
+
+func _order(type: StringName) -> Order:
+	return FarmExtensionSystem.farm_order(type, _port().id, Goods.FOOD)
+
+
+func _refusal_at(type: StringName, place: Vector2) -> String:
+	return FarmExtensionSystem.new().rejection_for(
+		_state, FRENCH_ID, FarmExtensionSystem.at(_order(type), place)
+	)
+
+
 func _extend(type: StringName, goods: int) -> String:
 	return _simulation.submit(
 		FRENCH_ID, FarmExtensionSystem.farm_order(type, _port().id, goods)
