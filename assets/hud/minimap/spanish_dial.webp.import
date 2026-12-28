@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqwva1752btms"
-path="res://.godot/imported/pirate.webp-aa1f51f18a833edee0c3209cd0655b9c.ctex"
+uid="uid://cndk0e83eseyb"
+path="res://.godot/imported/spanish_dial.webp-f641f888cd0d202425f842a7d53c6ae6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/minimap/pirate.webp"
-dest_files=["res://.godot/imported/pirate.webp-aa1f51f18a833edee0c3209cd0655b9c.ctex"]
+source_file="res://assets/hud/minimap/spanish_dial.webp"
+dest_files=["res://.godot/imported/spanish_dial.webp-f641f888cd0d202425f842a7d53c6ae6.ctex"]
 
 [params]
 

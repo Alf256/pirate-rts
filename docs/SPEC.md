@@ -666,7 +666,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Chaque île a ses hauteurs. Les grandes ont de vraies montagnes, jusqu'à 125 unités, soit 15 longueurs de navire. Elles s'élèvent loin des ports et des plaines, et ne les cachent jamais à la caméra, pas plus que les gisements. Une paroi plus petite domine chaque gisement de pierre ou d'or.
 - Chaque île a au moins une plaine : un terrain plat, couvert d'arbres, où deux groupes de 50 soldats tiendraient face à face une fois les arbres abattus. Les unités terrestres : voir « Soldats ».
 - Au départ, un joueur a un port, deux charrettes de chantier et un navire. Aucune maison, aucun bâtiment ni aucune exploitation n'est offert : tout se bâtit.
-- La caméra va de quelques ouvriers à une île entière. La molette zoome en douceur vers le pointeur. Glisser avec le clic molette fait tourner la vue autour du centre de l'écran, sans changer ni l'inclinaison ni le zoom ; la touche N la remet au nord. La petite carte et la rose des vents tournent avec elle, et le trait rouge de la rose montre le nord. Les bâtiments et les parois sont placés pour être vus depuis le nord de départ : sous un autre angle, une montagne peut les cacher. Les textes et les icônes gardent leur taille à l'écran.
+- La caméra va de quelques ouvriers à une île entière. La molette zoome en douceur vers le pointeur. Glisser avec le clic molette fait tourner la vue autour du centre de l'écran, sans changer ni l'inclinaison ni le zoom ; la touche N la remet au nord. La minimap tourne avec elle, comme une boussole. Les bâtiments et les parois sont placés pour être vus depuis le nord de départ : sous un autre angle, une montagne peut les cacher. Les textes et les icônes gardent leur taille à l'écran.
 
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
@@ -943,7 +943,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 
 ### Brouillard de guerre
 
-- La minimap est ronde, dans un cadre propre à la faction jouée : trois fleurs de lys, croix de Bourgogne ou blaireau pirate. Son nord reste en haut, comme sur le cadre ; quand la vue tourne, c'est le rectangle blanc de la vue qui tourne. Les quatre coins de la carte passent sous le cadre : un navire qui s'y trouve se montre au bord du cercle.
+- La minimap est une montre à gousset propre à la faction jouée, avec ses armoiries : trois fleurs de lys, croix de Bourgogne ou blaireau pirate. C'est aussi une boussole : son haut est toujours celui de l'écran, la carte et les quatre points cardinaux tournent avec la vue, et les lettres restent droites. Le N est rouge. Les quatre coins de la carte passent sous la lunette : un navire qui s'y trouve se montre au bord du cercle.
 - La carte se découvre en explorant. Elle est une carte au trésor, sur la mer comme sur la minimap, avec trois états :
   - **jamais vu** : du parchemin vierge, avec des vagues dessinées, le blaireau, « Terre inconnue » ou un serpent de mer. Les îles, les gisements, les ports et leurs emplacements y sont cachés ;
   - **déjà vu** : dessiné à l'encre sur le parchemin ;
@@ -967,7 +967,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - L'effet se multiplie avec tout le reste : tempête, cale pleine, niveau et modules. Même dans une tempête, c'est le vent de la mer qui compte pour cet effet.
 - **Dérive** : un petit navire sans canon, sans cargaison et sans soldats dérive avec le vent quand il est à l'arrêt en mer, à 0,6 unité par seconde. Un seul canon ou une seule cargaison le retient. Il ne tourne pas, et un ordre le remet en route.
 - À moins de 55 unités d'un de ses ports ou de 30 unités d'une côte, il est au mouillage et ne dérive pas : le vent ne le pousse jamais à terre. Un navire qui se répare, aborde ou se fait aborder ne dérive pas non plus.
-- Une rose des vents, à côté de la minimap et tournée comme la vue, montre où il pousse et les secondes avant qu'il tourne. Sa flèche devient orange pendant qu'il tourne. Personne ne connaît d'avance son prochain cap.
+- L'aiguille rouge de la minimap montre où il pousse, dans le sens de l'écran. La souris sur le boîtier dit l'effet du vent et les secondes avant qu'il tourne. Personne ne connaît d'avance son prochain cap.
 - Chaque camp a un seul drapeau, sur ses navires, ses ports, son fort et ses bâtiments : croix de Saint-Georges pour les Anglais, trois lys d'or sur bleu pour les Français, croix de Bourgogne rouge sur or pour les Espagnols, crâne et deux sabres sur noir pour les pirates.
 - Voiles, drapeaux, fumées et arbres suivent le vent. Dans une tempête, ils suivent celui de la tempête.
 
@@ -991,7 +991,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare garde sa portée tant qu'il est allumé et a de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
 - Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu.
 - Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté.
-- Une annonce prévient à la tombée de la nuit et à l'aurore. Entre les deux, une lune au-dessus de la rose des vents donne la part de vue qui reste et le temps avant le plein jour.
+- Une annonce prévient à la tombée de la nuit et à l'aurore. Un petit cadran peint à l'huile, accroché à la montre de la minimap, montre le soleil le jour et la lune la nuit : l'un se couche derrière la mer quand l'autre se lève. La souris dessus dit le temps avant la nuit ou le plein jour.
 - La vitesse et la force des tirs ne changent pas.
 
 ### Déconnexion

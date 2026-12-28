@@ -4,9 +4,6 @@ extends Camera3D
 ## les bords de l'écran ; la molette zoome. Glisser avec le clic du milieu la fait tourner
 ## autour de ce point, et une touche la remet au nord.
 
-## La vue vient de tourner. `on_screen` : de la carte vers le plan de l'écran.
-signal turned(on_screen: Transform2D)
-
 ## Du point regardé vers la caméra, tant qu'elle n'a pas tourné.
 const OFFSET: Vector3 = Vector3(600.0, 600.0, 600.0)
 const MIN_SIZE: float = 5.0
@@ -96,7 +93,6 @@ func turn_to(new_yaw: float) -> void:
 	_pattern_shift += before - _flat_axes(_yaw) * _center
 	look_at_map(_center)
 	_tell_shaders()
-	turned.emit(screen_from_map())
 
 
 ## De la carte vers le plan de l'écran : X vers la droite, Y vers le bas.
@@ -111,6 +107,11 @@ static func screen_at(turn: float) -> Transform2D:
 	# La mer est vue en biais : une même distance y paraît plus courte en hauteur.
 	down *= OFFSET.normalized().y
 	return Transform2D(Vector2(right.x, down.x), Vector2(right.y, down.y), Vector2.ZERO)
+
+
+## La même chose vue d'en haut, sans l'aplatissement de la vue : pour la boussole.
+static func flat_at(turn: float) -> Transform2D:
+	return _flat_axes(turn)
 
 
 ## Bas de l'écran, à plat sur la carte.

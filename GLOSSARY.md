@@ -228,10 +228,11 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Route d'une quête | `Quest.route`, `SeaRoute` | Trajet dessiné à l'encre pour celui qui a la quête ; il ne dit pas où sont les navires |
 | Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
 | Étage | `Skill.stage` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
-| Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie : jour, crépuscule (`dusk`), nuit, aurore (`dawn`). La nuit réduit la vue de tous (`vision_share`) ; la lune de l'écran le rappelle (`NightSign`) |
+| Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie : jour, crépuscule (`dusk`), nuit, aurore (`dawn`). La nuit réduit la vue de tous (`vision_share`) ; le petit cadran de la minimap le rappelle (`DayDial`) |
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
-| Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
+| Minimap | `Minimap` | Carte réduite de toute la partie, dans une montre-boussole (`Case`, `Ring`) tournée comme la caméra |
+| Aiguille du vent | `Minimap.wind_way` | Aiguille rouge de la montre, qui montre où le vent pousse |
 | Angle de la vue | `MatchCamera.yaw` | Angle dont le joueur a tourné la caméra, 0 au nord. Les shaders le lisent dans `view_turn` |
 | Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, exploitations, agrandissement, stock, charrettes, travaux et raffinage |
 | Menu d'un bâtiment | `BuildingMenu` | Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier : niveau, effet, travaux, amélioration, réparation, arrêt d'un atelier (`BuildingActions` : ses boutons). La taverne a `BarracksMenu`, le Fort est dans celui du port (`PortActions`) ; `BarracksActions` : leurs boutons communs |

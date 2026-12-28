@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx0nkk168c53s"
-path="res://.godot/imported/french.webp-e9bee1cf2f4982cf9410c30628f75c5d.ctex"
+uid="uid://bkhmlpfbl4hdd"
+path="res://.godot/imported/spanish_s.webp-39b052a3523617e46533253b83e48f16.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/minimap/french.webp"
-dest_files=["res://.godot/imported/french.webp-e9bee1cf2f4982cf9410c30628f75c5d.ctex"]
+source_file="res://assets/hud/minimap/spanish_s.webp"
+dest_files=["res://.godot/imported/spanish_s.webp-39b052a3523617e46533253b83e48f16.ctex"]
 
 [params]
 
