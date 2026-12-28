@@ -141,7 +141,8 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 
 
 ## Change le port de camp, avec son stock, ses canons gardés, ses bâtiments et ses
-## exploitations. Les chantiers, les canons en fabrication et la fête en cours sont perdus. Un navire en construction est annulé et remboursé, comme une commande de la
+## exploitations. Les chantiers, les canons en fabrication, la fête et le dressage en
+## cours sont perdus. Un navire en construction est annulé et remboursé, comme une commande de la
 ## métropole en cours.
 func transfer_port(port: Port, new_owner_id: int) -> void:
 	for site: Worksite in worksites_of(port):
@@ -166,6 +167,7 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 	port.forge_queue.clear()
 	port.forge_time_left = 0.0
 	port.feast_time_left = 0.0
+	port.training_time_left = 0.0
 	port.end_capture()
 	_find_harvestable(port)
 
@@ -174,13 +176,16 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 func _find_harvestable(port: Port) -> void:
 	port.harvestable.clear()
 	for deposit: Deposit in map.deposits_within(port.position, balance.harvest_range):
-		if deposit.goods not in port.harvestable and Goods.can_harvest(
-			players[port.owner_id].faction, deposit.goods
+		if deposit.goods not in port.harvestable and Deposit.can_open(
+			deposit.goods, players[port.owner_id].faction
 		):
 			port.harvestable.append(deposit.goods)
 	if not map.forest().reachable(port.position, balance.harvest_range).is_empty():
 		port.harvestable.append(Goods.WOOD)
 	port.harvestable.sort()
+	port.trains_marmosets = (
+		Goods.FURS in port.harvestable and players[port.owner_id].faction == Faction.ISLANDER
+	)
 
 
 ## Travaux de ce port, les plus anciens d'abord.

@@ -11,7 +11,7 @@ const UPGRADE_BUILDING: StringName = &"upgrade_building"
 const UPGRADE_EXPLOITATION: StringName = &"upgrade_exploitation"
 const UPGRADE_PORT: StringName = &"upgrade_port"
 
-const PLAIN: String = "Les Indigènes n'améliorent pas leurs exploitations"
+const PLAIN: String = "Les Indigènes n'améliorent que leur camp de dressage"
 
 
 static func building_order(port_id: int, place: Vector2) -> Order:
@@ -42,7 +42,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		order.goods in port.opened and order.goods in port.harvestable
 	):
 		return "Ce port n'a pas cette exploitation"
-	if state.players[player_id].faction == Faction.ISLANDER and _is_exploitation(port, order):
+	if state.players[player_id].faction == Faction.ISLANDER and _is_plain(port, order):
 		return PLAIN
 	if _level(port, order) >= Balance.MAX_LEVEL:
 		return "Niveau maximum atteint"
@@ -87,8 +87,9 @@ func _place(state: Match, port: Port, order: Order) -> Vector2:
 	return order.target
 
 
-func _is_exploitation(port: Port, order: Order) -> bool:
-	return order.type == UPGRADE_EXPLOITATION or (
+## Une exploitation d'Indigènes, sauf leur camp de dressage.
+func _is_plain(port: Port, order: Order) -> bool:
+	return (order.type == UPGRADE_EXPLOITATION and order.goods != Goods.FURS) or (
 		order.type == UPGRADE_BUILDING
 		and Building.is_exploitation(port.buildings[port.building_at(order.target)])
 	)

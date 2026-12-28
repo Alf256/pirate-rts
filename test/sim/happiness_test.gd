@@ -22,10 +22,11 @@ func test_happiness_rises_alone_twice_a_minute() -> void:
 
 func test_each_exploitation_at_work_adds_ten_seconds() -> void:
 	_port().opened = [Goods.FOOD, Goods.STONE, Goods.FURS]
-	_simulation.advance(1.0)
-	assert_int(_workplaces()).is_equal(3)
+	_man_everything()
+	# Le camp de dressage n'est pas une exploitation.
+	assert_int(_workplaces()).is_equal(2)
 	_happiness().waited = 0.0
-	_simulation.advance(59.0)
+	_simulation.advance(49.0)
 	assert_int(_happiness().points).is_equal(0)
 	_simulation.advance(1.2)
 	assert_int(_happiness().points).is_equal(1)
@@ -33,7 +34,7 @@ func test_each_exploitation_at_work_adds_ten_seconds() -> void:
 
 func test_exploitations_asleep_or_blocked_do_not_count() -> void:
 	_port().opened = [Goods.FOOD, Goods.STONE]
-	_simulation.advance(1.0)
+	_man_everything()
 	_state.time = _balance.day_duration + 1.0
 	assert_int(_workplaces()).is_equal(0)
 	_state.time = 1.0
@@ -155,6 +156,14 @@ func _port() -> Port:
 
 func _happiness() -> Happiness:
 	return _state.players[ISLANDER_ID].happiness
+
+
+## Un ouistiti dans chaque exploitation.
+func _man_everything() -> void:
+	_simulation.advance(0.1)
+	for cart: FarmCart in _state.farm_carts.values():
+		_simulation.submit(ISLANDER_ID, TroopSystem.assign_order(cart.id))
+	_simulation.advance(0.9)
 
 
 func _workplaces() -> int:

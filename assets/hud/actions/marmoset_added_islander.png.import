@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwgnqb4vahji5"
-path="res://.godot/imported/hunters_camp_islander.png-1fc46a1ddcc676538082e7f2156f30d9.ctex"
+uid="uid://dsf87b1fvk2ad"
+path="res://.godot/imported/marmoset_added_islander.png-cb4e1220ba72d80670375de576e07872.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hud/actions/hunters_camp_islander.png"
-dest_files=["res://.godot/imported/hunters_camp_islander.png-1fc46a1ddcc676538082e7f2156f30d9.ctex"]
+source_file="res://assets/hud/actions/marmoset_added_islander.png"
+dest_files=["res://.godot/imported/marmoset_added_islander.png-cb4e1220ba72d80670375de576e07872.ctex"]
 
 [params]
 

@@ -23,9 +23,13 @@ var time_left: float = 0.0
 var is_short: bool = false
 ## Cargaisons prêtes qui l'attendent dans la réserve. Seul le propriétaire le sait.
 var stored: int = 0
+## Ouistitis attribués à cette exploitation, chez les Indigènes. Seul le propriétaire le sait.
+var hands: int = 0
 
 # Reste chez l'hôte :
 var loading_time: float = 0.0
+## Allure pour laquelle `time_left` a été compté (`Troop.pace`).
+var loading_pace: float = 1.0
 ## Arbres que la scierie abat pour cette cargaison, le prochain d'abord.
 var trees: PackedInt32Array = []
 ## Son propriétaire a déjà appris que les arbres manquent.
@@ -57,6 +61,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	if for_owner:
 		data["is_loading"] = is_loading
 		data["stored"] = stored
+		data["hands"] = hands
 		data["place"] = place
 		data["time_left"] = time_left
 		data["is_short"] = is_short
@@ -74,6 +79,7 @@ static func from_dict(data: Dictionary) -> FarmCart:
 	cart.is_resting = data["is_resting"]
 	cart.is_loading = data.get("is_loading", false)
 	cart.stored = data.get("stored", 0)
+	cart.hands = data.get("hands", 0)
 	cart.place = data.get("place", cart.position)
 	cart.time_left = data.get("time_left", 0.0)
 	cart.is_short = data.get("is_short", false)

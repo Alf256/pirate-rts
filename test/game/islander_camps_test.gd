@@ -22,6 +22,14 @@ func before_test() -> void:
 	_state.add_player(2, Faction.FRENCH)
 	_port = _state.add_port(VIEWER, PORT)
 	_port.opened = [Goods.FOOD, Goods.FURS, Goods.STONE]
+	for goods: int in [Goods.FOOD, Goods.STONE]:
+		var cart := FarmCart.new()
+		cart.id = _state.new_id()
+		cart.owner_id = VIEWER
+		cart.port_id = _port.id
+		cart.goods = goods
+		cart.hands = 4
+		_state.farm_carts[cart.id] = cart
 	_deposits = auto_free(DepositDisplay.new())
 	add_child(_deposits)
 	_deposits.show_deposits(_map, func(_place: Vector2) -> float: return 1.0)
@@ -89,7 +97,7 @@ func test_a_camp_becomes_a_farm_when_its_village_is_taken() -> void:
 
 func test_names_and_pictures_are_theirs() -> void:
 	assert_str(Deposit.exploitation(Goods.FOOD, Faction.ISLANDER)).is_equal("Camp des cueilleurs")
-	assert_str(Deposit.exploitation(Goods.FURS, Faction.ISLANDER)).is_equal("Camp de chasseurs")
+	assert_str(Deposit.exploitation(Goods.FURS, Faction.ISLANDER)).is_equal("Camp de dressage")
 	assert_str(Deposit.exploitation(Goods.STONE, Faction.ISLANDER)).is_equal("Carrière")
 	assert_str(Building.title(Building.FISHING_HUT, Faction.ISLANDER)).is_equal("Village de pêche")
 	assert_str(Building.title(Building.FISHING_HUT, Faction.PIRATE)).is_equal("Cabane de pêcheur")
@@ -97,6 +105,21 @@ func test_names_and_pictures_are_theirs() -> void:
 		assert_object(Portraits.exploitation(goods, Faction.ISLANDER)).is_not_same(
 			Portraits.exploitation(goods, Faction.PIRATE)
 		)
+
+
+func test_as_many_marmosets_as_the_player_sent() -> void:
+	_state.farm_cart_for(_port, Goods.FOOD).hands = 1
+	_state.farm_cart_for(_port, Goods.STONE).hands = 0
+	_show()
+	assert_int(_shown(_map.deposits[0])).is_equal(1)
+	assert_int(_shown(_map.deposits[1])).is_equal(DepositDisplay.TRAINEES)
+	assert_bool(_deposits.node_for(_map.deposits[2]).workers().is_away()).is_true()
+
+
+func _shown(deposit: Deposit) -> int:
+	return _deposits.node_for(deposit).workers().find_children(
+		"*", "MeshInstance3D", true, false
+	).filter(func(mesh: MeshInstance3D) -> bool: return mesh.visible).size()
 
 
 func _show(viewer: int = VIEWER) -> void:

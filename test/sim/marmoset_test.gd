@@ -229,11 +229,13 @@ func test_a_marmoset_left_behind_is_lost_then_replaced_at_the_village() -> void:
 	var order: Order = MarmosetSystem.replace_order(_trainer.id)
 	assert_str(_simulation.submit(ISLANDER_ID, order)).contains("villages")
 	_trainer.position = VILLAGE - Vector2(20, 0)
-	assert_str(_simulation.submit(ISLANDER_ID, order)).contains("bonheur")
-	_state.players[ISLANDER_ID].happiness.points = 3
+	var troop: Troop = _state.players[ISLANDER_ID].troop
+	troop.count = 0
+	assert_str(_simulation.submit(ISLANDER_ID, order)).is_equal(Troop.NO_FREE)
+	troop.count = 3
 	assert_str(_simulation.submit(ISLANDER_ID, order)).is_empty()
 	assert_int(_trainer.marmosets).is_equal(2)
-	assert_int(_state.players[ISLANDER_ID].happiness.points).is_equal(0)
+	assert_int(troop.count).is_equal(2)
 	assert_str(_simulation.submit(ISLANDER_ID, order)).contains("tous")
 
 
