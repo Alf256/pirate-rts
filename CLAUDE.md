@@ -21,6 +21,7 @@ Version de Godot : `scripts/godot.sh`. GdUnit4 6.2.3 est copié dans `addons/gdU
 
 - `sim/` : les règles. Aucune dépendance vers les autres dossiers.
 - `net/` : l'hôte (`MatchHost`) et les clients (`MatchClient`). L'affichage ne connaît que `MatchClient`. `NetSession` les relie et porte tous les appels distants.
+- `bots/` : l'adversaire joué par l'ordinateur. Il reçoit des `PlayerView` et envoie des `Order`, chez l'hôte.
 - `game/` : l'affichage. Il lit des `PlayerView` et envoie des `Order`.
 - `ui/` : les écrans et menus. `game/main.gd` les enchaîne.
 - `test/` : même découpage.

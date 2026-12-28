@@ -69,7 +69,7 @@ func play() -> void:
 func think() -> bool:
 	_cached_view = null
 	if _steps.is_empty():
-		_steps.assign([_manage_colonies, _open_deposits, _learn])
+		_steps.assign([_learn, _manage_colonies, _open_deposits])
 		for ship: Ship in _view().own_ships():
 			_steps.append(_command.bind(ship.id))
 	var step: Callable = _steps.pop_front()

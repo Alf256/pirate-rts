@@ -260,6 +260,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Pause | `set_paused`, `paused_by`, `PauseScreen` | Partie arrêtée pour tous par un joueur, jusqu'à ce que l'un d'eux la reprenne |
 | Partie d'essai | `is_trial` | Partie aux attentes divisées, aux réserves pleines et avec un navire de chaque classe (`starting_fleet`), pour tester vite |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
+| Adversaire de l'ordinateur | `ComputerPlayer` | Joueur sans personne derrière, ajouté par l'hôte dans le salon |
 | Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |
 | Jeton de retour | `RejoinTokens` | Secret donné à un invité au départ, qui seul rend sa place |
 | Témoin | `witnesses` | Joueur qui voit un événement, ou qu'il concerne |

@@ -29,7 +29,7 @@ func _init(simulation: Simulation) -> void:
 ## Ils commencent à des moments différents, et ne prennent qu'une décision par image.
 func add_computer(player_id: int, computer: ComputerPlayer) -> void:
 	_computers[player_id] = computer
-	_thinking[player_id] = THINKING_GAP * (1.0 + _computers.size() / 3.0)
+	_thinking[player_id] = THINKING_GAP * _computers.size() / 3.0
 
 
 func _ready() -> void:
