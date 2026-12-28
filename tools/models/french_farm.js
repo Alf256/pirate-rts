@@ -4,7 +4,8 @@ import { court, GROUND } from './courts.js';
 import { doorAt, onWalls, STYLES, windowAt } from './houses.js';
 import { SCALE } from './ports.js';
 import { barrel, flagpole, lantern, pot, sacks, shrub } from './props.js';
-import { chimney, cover, dormer, gableRoof } from './roofs.js';
+import { chimney } from './chimneys.js';
+import { cover, dormer, gableRoof } from './roofs.js';
 import { cone } from './upgrade_parts.js';
 import { fence, laundry, vegetables, woodpile } from './yards.js';
 

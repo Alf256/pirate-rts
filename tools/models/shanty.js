@@ -148,17 +148,3 @@ export function wallNet(b, x, y, w = 0.7, h = 0.55) {
   }
 }
 
-/** Cheminée de pierres sèches, plus large en bas, coiffée d'un tonneau défoncé. */
-export function shantyChimney(b, x, y, z, top) {
-  const { range } = random(Math.round(top * 100));
-  const count = Math.max(3, Math.round((top - y) / 0.15));
-  const step = (top - y) / count;
-  for (let i = 0; i < count; i++) {
-    const wide = 0.42 - 0.1 * (i / count);
-    b.box(i % 3 === 1 ? 'paleStone' : 'stone', [wide + range(-0.03, 0.03), step + 0.01, wide * 0.9 + range(-0.03, 0.03)], x + range(-0.012, 0.012), y + (i + 0.5) * step, z, 0, range(-0.09, 0.09), 0);
-  }
-  b.cylinder('darkPlanks', [0.13, 0.12, 0.22, 9], x, top + 0.1, z);
-  for (const up of [0.04, 0.16]) b.cylinder('iron', [0.138, 0.138, 0.025, 9], x, top + up, z);
-  b.cylinder('coal', [0.1, 0.1, 0.02, 9], x, top + 0.215, z);
-  b.mark('smoke', x, top + 0.24, z);
-}

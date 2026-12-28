@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shantyChimney } from './chimneys.js';
 import { worker } from './benches.js';
 import { random } from './shared.js';
 import { GROUND } from './courts.js';
@@ -94,10 +95,7 @@ function kitchen(b, side, wall) {
     // La souche déborde du mur et porte la fumée des fourneaux.
     b.at(side * (w / 2 - 0.02), 0, -0.3, 0, () => {
       b.box('stone', [0.42, 1.2, 0.62], 0, 0.6, 0);
-      b.box('stone', [0.34, 1.9, 0.4], 0, 1.9, 0);
-      b.box('stone', [0.44, 0.1, 0.5], 0, 2.76, 0);
-      b.box('coal', [0.22, 0.04, 0.28], 0, 2.82, 0);
-      b.mark('smoke', 0, 2.95, 0);
+      shantyChimney(b, 0, 1.1, 0, 3.75);
     });
   });
 }

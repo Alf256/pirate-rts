@@ -3,7 +3,8 @@ import { Builder } from './builder.js';
 import { doorAt, onWalls, STYLES, windowAt } from './houses.js';
 import { SCALE } from './ports.js';
 import { awning, barrel, lantern, sack, sacks } from './props.js';
-import { chimney, cover, dormer, gableRoof } from './roofs.js';
+import { chimney } from './chimneys.js';
+import { cover, dormer, gableRoof } from './roofs.js';
 import { random } from './shared.js';
 import { cone } from './upgrade_parts.js';
 import { woodpile } from './yards.js';
@@ -56,7 +57,7 @@ function oven(b, { x, z, radius, tall }, level, isLit) {
     b.box('pale', [0.9, 0.07, 0.36], 0, 0.55, front + 0.12);
     cone(b, 'blueRoof', 0, tall, 0, radius + 0.17, radius * 1.45, 16);
     // La souche monte derrière, contre la tour.
-    const [back, top] = [-radius * 0.92, tall + radius * 1.3];
+    const [back, top] = [-radius * 0.92, tall + radius * 1.3 + 0.2];
     if (isLit) chimney(b, 'stone', radius * 0.35, -0.3, back, top, 0.4);
     else b.box('stone', [0.4, top + 0.3, 0.4], radius * 0.35, (top - 0.3) / 2, back);
     if (level > 2) for (const side of [-1, 1]) lantern(b, side * 0.52, 1.02, front - 0.06);
