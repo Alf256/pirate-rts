@@ -57,6 +57,7 @@ var _goods: int
 var _layout: int = 0
 var _state: int = -1
 var _ghost: Node3D
+var _ghost_house: FarmhouseNode
 var _ground: Callable
 var _workers: LabourersNode
 var _workers_faction: int = -1
@@ -218,17 +219,17 @@ func reaped() -> float:
 ## `mill_level` : 0 tant que son moulin, ou son indigoterie, n'est pas bâti, et
 ## `bakery_level` de même. `site` : les travaux de la maison ou d'une extension, ou null.
 ## `domain` : où le joueur a posé ses extensions ; sans lui, elles sont à leur place habituelle.
-## `roads` : les routes qui traversent la clôture.
+## `roads` : les routes qui traversent la clôture. `turn` : quarts de tour de la maison.
 func show_house(
 	faction: int, level: int, yard: FarmYard, reserve_level: int = 0, mill_level: int = 0,
 	bakery_level: int = 0, site: Worksite = null, domain: FarmDomain = null,
-	roads: Array[PackedVector2Array] = []
+	roads: Array[PackedVector2Array] = [], turn: int = 0
 ) -> void:
 	if _house == null:
 		_house = FarmhouseNode.new()
 		add_child(_house)
 		_house.global_position = _on_ground(yard.place)
-		_house.stand_in(yard)
+		_house.stand_in(yard, turn)
 	var under_way: int = FarmExtension.NONE if site == null else site.extension
 	var mill: int = FarmExtension.in_yard(_goods)
 	var mill_site: Worksite = site if (
@@ -382,7 +383,7 @@ func _find_path(
 	var home := Transform3D(Basis(Vector3.UP, _house.rotation.y), _house.position + position)
 	var pieces: Dictionary[PackedScene, Transform3D] = {
 		_opened_model(): body,
-		FarmhouseModels.house_scene(faction, level): home,
+		FarmhouseModels.house_scene(faction, level, _goods): home,
 		FarmhouseModels.trade_scene(_goods, level): home,
 	}
 	var spots: Array[Vector2] = [MapSpace.to_map(position), yard.place]
@@ -527,7 +528,26 @@ func show_choice(is_choice: bool) -> void:
 		_ring.scale = Vector3.ONE
 		_ghost.queue_free()
 		_ghost = null
+		if _ghost_house != null:
+			_ghost_house.queue_free()
+			_ghost_house = null
 		set_process(_is_reaping)
+
+
+## La maison telle qu'elle se dressera, pendant ce choix.
+func show_choice_house(faction: int, yard: FarmYard, turn: int) -> void:
+	if _ghost_house == null:
+		_ghost_house = FarmhouseNode.new()
+		add_child(_ghost_house)
+		_ghost_house.global_position = _on_ground(yard.place)
+		_ghost_house.show_house(faction, 1, _goods)
+		for mesh: GeometryInstance3D in _ghost_house.find_children("*", "GeometryInstance3D", true, false):
+			mesh.transparency = GHOST
+	_ghost_house.stand_in(yard, turn)
+
+
+func choice_house() -> FarmhouseNode:
+	return _ghost_house
 
 
 func is_choice() -> bool:

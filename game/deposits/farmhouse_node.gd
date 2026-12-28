@@ -35,7 +35,7 @@ func show_house(faction: int, level: int, goods: int, reserve_level: int = 0) ->
 	_reserve_level = reserve_level
 	for old: Node in get_children():
 		old.queue_free()
-	var model: Node3D = FactionModels.create(FarmhouseModels.house_scene(faction, level))
+	var model: Node3D = FactionModels.create(FarmhouseModels.house_scene(faction, level, goods))
 	model.scale = Vector3.ONE * ModelScale.BUILDING
 	add_child(model)
 	_model = model
@@ -104,13 +104,23 @@ func reserve_site() -> Node3D:
 	return _reserve_site
 
 
-## D'équerre avec sa cour. Sa façade regarde l'exploitation, ou le joueur si elle lui
-## tournait le dos.
-func stand_in(yard: FarmYard) -> void:
-	rotation.y = turn_in(yard.outward)
+## `turn` : quarts de tour choisis par le joueur.
+func stand_in(yard: FarmYard, turn: int = 0) -> void:
+	rotation.y = home_yaw(yard.outward, turn)
 
 
-## Le même tour pour ce qui se dresse à côté d'elle. `outward` : vers le fond de la cour.
+## D'équerre avec sa cour. Sa façade regarde l'exploitation, ou un côté si le joueur la verrait
+## de dos : jamais la clôture du fond, sauf s'il l'a tournée ainsi.
+static func home_yaw(outward: Vector2, turn: int = 0) -> float:
+	var front: Vector2 = -outward
+	if front.dot(VIEWER) < EDGE_ON:
+		front = front.orthogonal()
+		if front.dot(VIEWER) < 0.0:
+			front = -front
+	return atan2(front.x, front.y) + turn * PI / 2.0
+
+
+## Le tour de la boulangerie, qui montre toujours sa façade au joueur. `outward` : vers le fond de la cour.
 static func turn_in(outward: Vector2) -> float:
 	var front: Vector2 = -outward
 	if absf(front.dot(VIEWER)) < EDGE_ON:

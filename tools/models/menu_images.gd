@@ -76,6 +76,8 @@ func _draw_all() -> void:
 		"granary": ReserveModels.scene(faction, Goods.FOOD),
 		"reserve": ReserveModels.scene(faction, Goods.WOOD),
 	}
+	if faction == Faction.FRENCH:
+		extensions["farm"] = FarmhouseModels.FRENCH_FARMS[4]
 	for title: String in extensions:
 		var model: Node3D = FactionModels.create(extensions[title])
 		TownLife.animate(model, faction, 1.0)

@@ -295,7 +295,7 @@ func _show_works(port: Port, site: Worksite) -> void:
 		if not guns.is_empty():
 			lines.append(guns)
 	if site != null:
-		lines.append(WorksitesPanel.works_text(site, port))
+		lines.append(WorksitesPanel.works_text(site, port, _view.players[port.owner_id].faction))
 		_progress.value = site.progress()
 	_works.text = "\n".join(lines)
 	_works.visible = not lines.is_empty()
@@ -306,7 +306,7 @@ func _show_works(port: Port, site: Worksite) -> void:
 func _show_site(port: Port, site: Worksite) -> void:
 	var goods: int = _goods if _is_farm() else Building.HARVESTS.get(site.building, Goods.NONE)
 	_title.text = (
-		Deposit.EXPLOITATIONS[goods] if _is_farm() else Building.NAMES[site.building]
+		Deposit.title(goods, _view.players[port.owner_id].faction) if _is_farm() else Building.NAMES[site.building]
 	)
 	_level.text = "En chantier"
 	_effect.text = (
@@ -315,7 +315,7 @@ func _show_site(port: Port, site: Worksite) -> void:
 	)
 	var action := BarAction.create(
 		WORKS, "Chantier",
-		Portraits.EXPLOITATIONS[goods] if _is_farm()
+		Portraits.exploitation(goods, _view.players[port.owner_id].faction) if _is_farm()
 			else Portraits.building(site.building, _view.players[port.owner_id].faction),
 		"Il s'améliorera une fois bâti", null
 	)
@@ -348,7 +348,7 @@ func _show_farm(port: Port, index: int) -> void:
 	var level: int = port.opened_level(_goods) if index < 0 else port.building_levels[index]
 	var building: int = Building.NONE if index < 0 else port.buildings[index]
 	var goods: int = _goods if index < 0 else Building.HARVESTS[building]
-	_title.text = Deposit.EXPLOITATIONS[goods] if index < 0 else Building.NAMES[building]
+	_title.text = Deposit.title(goods, _view.players[port.owner_id].faction) if index < 0 else Building.NAMES[building]
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL] if (
 		building == Building.FISHING_HUT
 	) else "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]

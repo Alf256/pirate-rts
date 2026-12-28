@@ -26,6 +26,14 @@ const HOUSES: Dictionary[int, Array] = {
 		preload("res://assets/models/farmhouse_pirate_5.glb"),
 	],
 }
+## La ferme française, à la place de sa maison (`french_farm.js`).
+const FRENCH_FARMS: Array[PackedScene] = [
+	preload("res://assets/models/farm_french_1.glb"),
+	preload("res://assets/models/farm_french_2.glb"),
+	preload("res://assets/models/farm_french_3.glb"),
+	preload("res://assets/models/farm_french_4.glb"),
+	preload("res://assets/models/farm_french_5.glb"),
+]
 ## À côté d'une carrière. Celle que prend un autre camp reste française.
 const INDIGO_WORKS: Array[PackedScene] = [
 	preload("res://assets/models/indigo_works_1.glb"),
@@ -175,7 +183,9 @@ const NURSERIES: Dictionary[int, Array] = {
 }
 
 
-static func house_scene(faction: int, level: int) -> PackedScene:
+static func house_scene(faction: int, level: int, goods: int) -> PackedScene:
+	if goods == Goods.FOOD and _of(HOUSES, faction) == HOUSES[Faction.FRENCH]:
+		return FRENCH_FARMS[level - 1]
 	return _of(HOUSES, faction)[level - 1]
 
 

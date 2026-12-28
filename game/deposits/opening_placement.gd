@@ -1,7 +1,7 @@
 class_name OpeningPlacement
 extends Node3D
 ## Choix du gisement où bâtir une exploitation : ceux qui conviennent s'allument et
-## montrent ce qu'ils deviendront. Clic gauche : bâtir. Clic droit ou Échap : renoncer.
+## montrent ce qu'ils deviendront. Molette : tourner la maison. Clic gauche : bâtir. Clic droit ou Échap : renoncer.
 
 signal order_given(order: Order)
 ## Raison pour laquelle on ne peut pas bâtir ici.
@@ -18,6 +18,8 @@ var _deposits: DepositDisplay
 var _view: PlayerView
 var _goods: int = Goods.NONE
 var _port_id: int = 0
+## Quarts de tour de la maison.
+var _turn: int = 0
 var _label := Label3D.new()
 
 
@@ -27,7 +29,7 @@ func setup(map: SeaMap, deposits: DepositDisplay) -> void:
 
 
 func _ready() -> void:
-	_label.text = "Clic gauche : bâtir ici"
+	_label.text = "Clic gauche : bâtir ici\nMolette : tourner la maison"
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
 	# Par-dessus le feuillage.
@@ -57,6 +59,8 @@ func start(goods: int, port_id: int) -> void:
 		return
 	position = _deposits.node_for(site).position
 	_deposits.show_choices([site])
+	_turn = 0
+	_show_house(site)
 	show()
 	var free: Rect2 = get_viewport().get_visible_rect().grow(-EDGE)
 	if not free.has_point(get_viewport().get_camera_3d().unproject_position(position)):
@@ -77,6 +81,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var click := event as InputEventMouseButton
+	if click != null and click.button_index in BuildingPlacement.TURNING_BUTTONS:
+		# La caméra ne zoome pas pendant ce temps.
+		get_viewport().set_input_as_handled()
+		if click.pressed:
+			_turn = posmod(
+				_turn + BuildingPlacement.TURNING_BUTTONS[click.button_index], OpeningSystem.QUARTERS
+			)
+			_show_house(_site())
+		return
 	if click == null or click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
 	get_viewport().set_input_as_handled()
@@ -85,10 +98,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if click.button_index == MOUSE_BUTTON_RIGHT:
 		stop()
 	elif _deposits.deposit_under(click.position) == _site():
-		order_given.emit(OpeningSystem.open_order(_port_id, _goods))
+		order_given.emit(OpeningSystem.open_order(_port_id, _goods, _turn))
 		stop()
 	else:
 		refused.emit("Cliquez sur le gisement allumé en vert")
+
+
+func _show_house(site: Deposit) -> void:
+	_deposits.node_for(site).show_choice_house(
+		_view.players[_view.player_id].faction, _map.farm_yard(site), _turn
+	)
 
 
 ## Gisement où ce port peut bâtir, ou rien si le choix n'a plus de sens.

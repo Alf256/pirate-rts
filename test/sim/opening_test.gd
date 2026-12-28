@@ -54,6 +54,21 @@ func test_the_port_builds_the_field_then_it_works_alone() -> void:
 	assert_int(_port(FRENCH_ID).stock_of(Goods.FOOD)).is_equal(1)
 
 
+## L'angle suit la maison, et tous les joueurs voient le même.
+func test_the_house_keeps_the_turn_its_owner_chose() -> void:
+	var port_id: int = _port(FRENCH_ID).id
+	for wrong: String in ["4", "-1", "nord"]:
+		var order: Order = OpeningSystem.open_order(port_id, Goods.FOOD)
+		order.text = wrong
+		assert_str(_simulation.submit(FRENCH_ID, order)).contains("angle")
+	assert_str(_simulation.submit(
+		FRENCH_ID, OpeningSystem.open_order(port_id, Goods.FOOD, 3)
+	)).is_empty()
+	TestMaps.finish_works(_simulation)
+	assert_int(_port(FRENCH_ID).opened_turns[Goods.FOOD]).is_equal(3)
+	assert_int(Port.from_dict(_state_port(FRENCH_ID).to_dict(false)).opened_turns[Goods.FOOD]).is_equal(3)
+
+
 func test_only_a_wild_deposit_in_reach_can_be_opened() -> void:
 	_state_port(FRENCH_ID).stockpile[Goods.WOOD] = 9
 	assert_str(_open(FRENCH_ID, Goods.FURS)).contains("pas de gisement")

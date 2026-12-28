@@ -15,6 +15,8 @@ var harvestable: Array[int] = []
 var opened: Array[int] = []
 ## Niveau de chacune, par ressource : absente, elle est au niveau 1. Visible par tous.
 var opened_levels: Dictionary[int, int] = {}
+## Quarts de tour donnés à la maison de chacune.
+var opened_turns: Dictionary[int, int] = {}
 ## Niveau de la réserve de chacune, par ressource : absente, elle n'est pas bâtie. Visible par
 ## tous, comme celui du moulin et de la boulangerie du champ.
 var reserve_levels: Dictionary[int, int] = {}
@@ -366,7 +368,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"buildings": PackedInt64Array(buildings), "building_places": building_places,
 		"building_turns": building_turns,
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
-		"opened_levels": opened_levels.duplicate(),
+		"opened_levels": opened_levels.duplicate(), "opened_turns": opened_turns.duplicate(),
 		"reserve_levels": reserve_levels.duplicate(), "mill_level": mill_level,
 		"bakery_level": bakery_level,
 		"indigo_level": indigo_level,
@@ -420,6 +422,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.is_light_out = data["is_light_out"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.opened_levels.assign(data["opened_levels"] as Dictionary)
+	port.opened_turns.assign(data["opened_turns"] as Dictionary)
 	port.reserve_levels.assign(data["reserve_levels"] as Dictionary)
 	port.mill_level = data["mill_level"]
 	port.bakery_level = data["bakery_level"]

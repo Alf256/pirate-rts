@@ -35,6 +35,20 @@ func test_every_crew_finds_its_door_without_crossing_a_wall() -> void:
 			node.free()
 
 
+## Une façade tournée par le joueur ne laisse personne dehors.
+func test_a_turned_house_can_still_be_reached() -> void:
+	for deposit: Deposit in _map.deposits:
+		if not DepositLayouts.MODELS.has(deposit.goods):
+			continue
+		for turn: int in range(1, OpeningSystem.QUARTERS):
+			var node: DepositNode = _opened(deposit, Faction.FRENCH, 2 + turn, turn)
+			node.show_workers(Faction.FRENCH)
+			assert_array(node._way_home()).override_failure_message(
+				"ressource %d en %s, tour %d : pas de chemin" % [deposit.goods, deposit.position, turn]
+			).is_not_empty()
+			node.free()
+
+
 func test_a_crew_goes_home_at_dusk_and_works_again_at_dawn() -> void:
 	for deposit: Deposit in [_first_of(Goods.FOOD), _first_of(Goods.STONE), _first_of(Goods.FURS)]:
 		var node: DepositNode = _opened(deposit, Faction.FRENCH, 2)
@@ -93,7 +107,7 @@ func _first_of(goods: int) -> Deposit:
 	return null
 
 
-func _opened(deposit: Deposit, faction: int, level: int) -> DepositNode:
+func _opened(deposit: Deposit, faction: int, level: int, turn: int = 0) -> DepositNode:
 	var node: DepositNode = auto_free(
 		(load("res://game/deposits/deposit_node.tscn") as PackedScene).instantiate()
 	)
@@ -104,7 +118,7 @@ func _opened(deposit: Deposit, faction: int, level: int) -> DepositNode:
 	node.show_state(DepositNode.OPENED)
 	if deposit.rock == Vector2.ZERO:
 		node.show_turn(_map.gate_turn(deposit, _map.nearest_port(deposit.position)))
-	node.show_house(faction, level, _map.farm_yard(deposit))
+	node.show_house(faction, level, _map.farm_yard(deposit), 0, 0, 0, null, null, [], turn)
 	return node
 
 

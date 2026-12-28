@@ -38,6 +38,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chaland | `lighter` | Barque à fond plat amarrée au quai d'un port, que des porteurs déchargent ; un décor |
 | Tournée | `TownLife.Rounder` | Habitant qui travaille à un poste puis marche au suivant (`round_<rôle>`) |
 | Poules | `HenFlock` | Volaille d'une cour, libre dans son terrain (`pen_hen`) ; un décor |
+| Ferme | `Deposit.title`, `FarmhouseModels.FRENCH_FARMS` | Le champ de nourriture des Français : mêmes règles que « Champ », avec un autre nom et ses propres modèles |
 | Moulin à vent | `FarmExtension.MILL`, `Port.mill_level`, `FarmYard.mill_place`, `YardExtensionNode` | Extension d'un champ de nourriture, qui accélère sa production ; le joueur le pose dans le domaine de la ferme. Rien à voir avec la poudrière (`POWDER_MILL`) |
 | Boulangerie | `FarmExtension.BAKERY`, `Port.bakery_level`, `FarmYard.bakery_place`, `YardExtensionNode` | Extension d'un champ de nourriture français : chantiers plus rapides et soldats moins chers dans la colonie |
 | Champ de blé | `FarmYard.wheat_place`, `WheatFieldNode` | Second champ, qui vient avec le moulin et se moissonne comme le premier ; un décor |

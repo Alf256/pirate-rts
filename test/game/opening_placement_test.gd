@@ -53,7 +53,7 @@ func test_the_menu_offers_the_five_and_says_why_one_is_not_possible() -> void:
 	for goods: int in Deposit.EXPLOITATIONS:
 		var button: ActionButton = _button(goods)
 		assert_object(button).is_not_null()
-		assert_str(button.tooltip_text).contains(Deposit.EXPLOITATIONS[goods])
+		assert_str(button.tooltip_text).contains(Deposit.title(goods, Faction.FRENCH))
 		var is_near: bool = goods in [Goods.FOOD, Goods.STONE]
 		assert_bool(button.disabled).is_equal(not is_near)
 		assert_str(button.tooltip_text).contains("Prix" if is_near else "Aucun gisement")
@@ -90,6 +90,19 @@ func test_only_the_possible_deposit_lights_up_and_a_click_on_it_builds() -> void
 	# Le port reste sélectionné : ses gisements retrouvent leur cercle.
 	assert_array(_ringed()).contains_exactly_in_any_order([FIELD, QUARRY])
 	assert_bool((_bar.get_node("%PortMenu") as PortMenu).visible).is_true()
+
+
+func test_the_wheel_turns_the_house_before_building() -> void:
+	_button(Goods.FOOD).pressed.emit()
+	var house: FarmhouseNode = null
+	for node: DepositNode in _scene.find_children("*", "DepositNode", true, false):
+		if node.choice_house() != null:
+			house = node.choice_house()
+	var before: float = house.rotation.y
+	_click(FIELD, MOUSE_BUTTON_WHEEL_UP)
+	assert_float(angle_difference(before, house.rotation.y)).is_equal_approx(PI / 2.0, 0.01)
+	_click(FIELD, MOUSE_BUTTON_LEFT)
+	assert_str(_client.orders[0].text).is_equal("1")
 
 
 func test_a_right_click_gives_up_without_spending() -> void:
