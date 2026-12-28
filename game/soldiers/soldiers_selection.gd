@@ -257,15 +257,20 @@ func _enemy_under(camera: Camera3D, pointer: Vector2) -> Variant:
 func _enemy_port_under(camera: Camera3D, pointer: Vector2) -> Port:
 	var found: Port = null
 	var pixels_per_unit: float = get_viewport().get_visible_rect().size.y / camera.size
-	var closest: float = maxf(CLICK_RADIUS, _view.balance().port_radius * pixels_per_unit)
+	var reach: float = maxf(CLICK_RADIUS, _view.balance().port_radius * pixels_per_unit)
+	var closest: float = INF
 	for port: Port in _view.ports.values():
 		if port.owner_id == _view.player_id:
 			continue
-		var place: Vector3 = _ports.node_for(port.id).global_position
-		var distance: float = camera.unproject_position(place).distance_to(pointer)
-		if distance < closest:
-			closest = distance
-			found = port
+		var node: PortNode = _ports.node_for(port.id)
+		var reaches: Dictionary[Node3D, float] = {node: reach}
+		for index: int in port.buildings.size():
+			reaches[node.model_at(index)] = CLICK_RADIUS
+		for part: Node3D in reaches:
+			var distance: float = camera.unproject_position(part.global_position).distance_to(pointer)
+			if distance < minf(closest, reaches[part]):
+				closest = distance
+				found = port
 	return found
 
 
