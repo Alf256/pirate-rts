@@ -7,7 +7,7 @@ extends RefCounted
 const RADII: Dictionary[int, float] = {
 	FarmExtension.MILL: 3.2, FarmExtension.BAKERY: 3.2, FarmExtension.INDIGO_WORKS: 3.4,
 	FarmExtension.RESERVE: 1.8, FarmExtension.WATER_SAW: 2.8, FarmExtension.NURSERY: 2.8,
-	FarmExtension.SCHOOL: 3.4,
+	FarmExtension.SCHOOL: 3.4, FarmExtension.CARPENTRY: 3.4,
 }
 ## Entre une extension et la clôture.
 const MARGIN: float = 0.7
@@ -26,6 +26,8 @@ const HOUSE_RADIUS: float = 3.0
 ## la cabane.
 const RESERVE_ASIDE: float = 4.9
 const RESERVE_BEHIND: float = 7.4
+## Entre la charpenterie fine et la réserve : leurs deux rayons, et un peu d'air.
+const CARPENTRY_ASIDE: float = 5.4
 
 ## Milieu du gisement, de la scierie ou de la cabane de pêcheur.
 var home: Vector2
@@ -172,6 +174,12 @@ func usual_place(extension: int) -> Vector2:
 			return SawmillYard.sides(home, _heading)[0]
 		FarmExtension.NURSERY:
 			return SawmillYard.sides(home, _heading)[1]
+		# Derrière la scierie, à côté de sa réserve sans la toucher.
+		FarmExtension.CARPENTRY:
+			return (
+				home + Vector2.from_angle(_heading + PI) * RESERVE_BEHIND
+				+ Vector2.from_angle(_heading + PI / 2.0) * CARPENTRY_ASIDE
+			)
 	# L'école des mousses va de l'autre côté de la cabane que sa réserve.
 	if extension == FarmExtension.SCHOOL:
 		return home + Vector2.from_angle(_heading - PI / 2.0) * RESERVE_BEHIND

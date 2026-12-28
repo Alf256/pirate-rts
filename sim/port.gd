@@ -44,6 +44,8 @@ var building_saws: PackedInt32Array = []
 var building_nurseries: PackedInt32Array = []
 ## De même pour l'école des mousses d'une cabane de pêcheur.
 var building_schools: PackedInt32Array = []
+## Et la charpenterie fine d'une scierie.
+var building_carpentries: PackedInt32Array = []
 ## Où le joueur a posé les extensions de ses exploitations. Visible par tous.
 var extension_spots: Array[ExtensionSpot] = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
@@ -212,6 +214,7 @@ func add_building(building: int, place: Vector2, turn: int = 0) -> void:
 	building_saws.append(0)
 	building_nurseries.append(0)
 	building_schools.append(0)
+	building_carpentries.append(0)
 	building_damage.append(0.0)
 
 
@@ -222,6 +225,23 @@ func school_level() -> int:
 	for level: int in building_schools:
 		best = maxi(best, level)
 	return best
+
+
+## Le niveau de la meilleure charpenterie fine de la colonie : 0 sans charpenterie. Elle rend tous
+## ses bâtiments plus solides (`solidity_of`).
+func carpentry_level() -> int:
+	var best: int = 0
+	for level: int in building_carpentries:
+		best = maxi(best, level)
+	return best
+
+
+## Ce qu'un bâtiment encaisse avant de tomber : sa solidité de niveau, plus ce que donne la
+## charpenterie de la colonie.
+func solidity_of(balance: Balance, index: int) -> float:
+	return balance.building_solidity(owner_id, building_levels[index]) * (
+		1.0 + balance.carpentry_bonus_at(carpentry_level())
+	)
 
 
 ## Sa place redevient libre, et son effet disparaît.
@@ -240,6 +260,7 @@ func remove_building(index: int) -> void:
 	building_saws.remove_at(index)
 	building_nurseries.remove_at(index)
 	building_schools.remove_at(index)
+	building_carpentries.remove_at(index)
 	building_damage.remove_at(index)
 
 
@@ -374,6 +395,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"indigo_level": indigo_level,
 		"building_reserves": building_reserves, "building_saws": building_saws,
 		"building_nurseries": building_nurseries, "building_schools": building_schools,
+		"building_carpentries": building_carpentries,
 		"extension_spots": extension_spots.map(
 			func(spot: ExtensionSpot) -> Dictionary: return spot.to_dict()
 		),
@@ -431,6 +453,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.building_saws = data["building_saws"]
 	port.building_nurseries = data["building_nurseries"]
 	port.building_schools = data["building_schools"]
+	port.building_carpentries = data["building_carpentries"]
 	for spot: Dictionary in data["extension_spots"]:
 		port.extension_spots.append(ExtensionSpot.from_dict(spot))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
