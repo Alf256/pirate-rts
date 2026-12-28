@@ -15,6 +15,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Camp de chasseurs | `Deposit.VILLAGE_CAMPS` | Exploitation de fourrures des Indigènes. Ses règles sont celles d'un camp de trappeurs |
 | Village de pêche | `Building.FISHING_HUT` | Cabane de pêcheur des Indigènes |
 | Pirogue | `ShipType.PIROGUE`, `Ship.is_pirogue` | Navire des Indigènes, sans canon ni classe : la grande pirogue, leur navire amiral, et la pirogue à balancier, leur petit navire |
+| Guerrier perroquet | `SoldiersWeapon.WAR_CLUB`, `ParrotWarrior` | Unité d'un seul homme que recrute tout village des Indigènes (`Barracks.is_village_of`) |
 | Pirogue de pêche | `ShipModels.Look.FISHING_CANOE` | Barque de pêche des Indigènes |
 | Allure d'emprunt | `FactionLook` | Camp dont un autre prend les modèles tant qu'il n'a pas les siens |
 | Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, gisements, emplacements et départs |
