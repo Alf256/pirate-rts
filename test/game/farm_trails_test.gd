@@ -37,6 +37,18 @@ func test_every_extension_of_a_field_or_a_quarry_has_its_trail() -> void:
 				_check(trails, domain, home)
 
 
+func test_the_paving_of_a_road_covers_a_trail() -> void:
+	var line: Array[PackedVector2Array] = [PackedVector2Array([Vector2.ZERO, Vector2(6, 0)])]
+	var trail: MeshInstance3D = auto_free(
+		RoadMesh.build(TrailNetwork.new(line, FarmTrails.HALF_WIDTH), _flat)
+	)
+	for faction: int in RoadMesh.PAVINGS:
+		var road: MeshInstance3D = auto_free(RoadMesh.build(RoadNetwork.new(line, faction), _flat))
+		assert_int(road.material_override.render_priority).is_greater(
+			trail.material_override.render_priority
+		)
+
+
 func test_a_trail_appears_when_the_works_begin_and_leaves_with_them() -> void:
 	var map: SeaMap = CaribbeanMap.create()
 	_new_match(map, map.start_ports[0])
