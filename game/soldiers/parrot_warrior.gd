@@ -6,6 +6,8 @@ extends Node3D
 const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
 const ATTACK: StringName = &"attack"
+## Un peu plus grand qu'un soldat : il est seul, on doit le voir.
+const SIZE: float = 0.62
 ## Un geste passe à l'autre en douceur, en secondes.
 const BLEND: float = 0.18
 
@@ -19,6 +21,7 @@ static func create() -> ParrotWarrior:
 	var model: Node3D = FactionModels.create(
 		FactionModels.SPECIALISTS[SoldiersWeapon.WAR_CLUB]
 	)
+	model.scale *= SIZE
 	warrior.add_child(model)
 	warrior._player = model.find_child("AnimationPlayer", true, false)
 	warrior._play(IDLE)
