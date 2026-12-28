@@ -60,6 +60,7 @@ static func create_all() -> Array[GameSystem]:
 		DerelictSystem.new(),
 		FireStanceSystem.new(),
 		BroadsideSystem.new(),
+		BombardSystem.new(),
 		PortCannonSystem.new(),
 		WeaponSystem.new(),
 		# Avant les tirs : le couvert compte.

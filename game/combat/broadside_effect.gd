@@ -92,7 +92,7 @@ static func create(
 			ball.to.y = VolleyEffect.HULL_HEIGHT
 		ball.wait = shot_delay(index)
 		ball.node = MeshInstance3D.new()
-		ball.node.mesh = _chain_mesh() if chained[index] == 1 else _round_mesh()
+		ball.node.mesh = _chain_mesh() if chained[index] == 1 else round_mesh()
 		ball.node.rotation.y = randf() * TAU
 		ball.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ball.node.hide()
@@ -164,7 +164,7 @@ func _blast(
 	)
 
 
-static func _round_mesh() -> Mesh:
+static func round_mesh() -> Mesh:
 	if _round_shot == null:
 		_round_shot = _sphere(BALL_RADIUS)
 	return _round_shot

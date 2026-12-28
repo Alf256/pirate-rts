@@ -201,9 +201,15 @@ func show_event(event: MatchEvent) -> void:
 
 ## Un boulet qui vient de partir ne creuse qu'à son arrivée.
 func _show_struck(event: MatchEvent) -> void:
-	await get_tree().create_timer(FLIGHT, false).timeout
 	var place: Vector2 = event.data["position"]
-	add_child(EarthBurst.create(MapSpace.to_scene(place) + Vector3.UP * ground_height(place)))
+	if event.data.has("from"):
+		add_child(BallFlight.create(event.data["from"] as Vector2, _on_ground(place), FLIGHT))
+	await get_tree().create_timer(FLIGHT, false).timeout
+	add_child(EarthBurst.create(_on_ground(place)))
+
+
+func _on_ground(place: Vector2) -> Vector3:
+	return MapSpace.to_scene(place) + Vector3.UP * ground_height(place)
 
 
 func _show_shaped(event: MatchEvent) -> void:

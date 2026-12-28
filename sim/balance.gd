@@ -1025,6 +1025,12 @@ var ball_tree_reach: float = 2.2  # Repère
 ## Plus bas, la vague efface tout. Au-delà de ce nombre de carrés remués, le sol ne change plus.
 var lowest_dug_ground: float = 1.0
 var ground_patch_limit: int = 800
+## Pilonnage de la terre par un navire. Un boulet tombe jusqu'à cette distance du point visé, de
+## tout près puis à bout de portée. Il touche les unités à cette distance de l'impact, et y abat
+## tant de soldats.
+var bombard_scatter := Vector2(2.5, 6.0)  # Repère
+var bombard_blast: float = 2.2  # Repère
+var bombard_soldiers_hit: float = 0.5  # Repère
 ## Un boulet de campagne tombe jusqu'à cette distance de sa cible.
 var cannon_scatter: float = 2.5  # Repère
 ## Sous cette distance, un canon pointe mal.

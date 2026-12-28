@@ -122,6 +122,9 @@ func _show_bars() -> void:
 func show_event(event: MatchEvent) -> void:
 	if event.type == LandCombatSystem.FIRED:
 		_show_shots(event)
+	elif event.type == GroundSystem.STRUCK:
+		var place: Vector2 = event.data["position"]
+		_show_blow(event.data.get("from", place + Vector2.from_angle(randf() * TAU)) as Vector2, place, true, MapDisplay.FLIGHT)
 	elif event.type == LandCombatSystem.LOST:
 		_show_loss(event)
 

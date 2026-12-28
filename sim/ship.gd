@@ -57,6 +57,9 @@ var route: Array[Vector2] = []
 var route_destination: Vector2
 ## Navire à attaquer, ou 0.
 var attack_target_id: int = 0
+## Vrai s'il pilonne la terre, en ce point. Connu du propriétaire seul.
+var is_bombarding: bool = false
+var bombard_place: Vector2
 ## Port où charger une cargaison, ou 0, et ressource à y prendre.
 var loading_port_id: int = 0
 var loading_goods: int = Goods.NONE
@@ -265,6 +268,7 @@ func take_shot(damage: float, shooter_id: int) -> void:
 ## navires d'un joueur absent : tout ordre ajouté au navire doit s'annuler ici.
 func cancel_orders() -> void:
 	has_destination = false
+	is_bombarding = false
 	attack_target_id = 0
 	boarding_target_id = 0
 	boarding_elapsed = 0.0
@@ -357,6 +361,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["starboard_reload"] = starboard_reload
 	if for_owner and has_destination:
 		data["destination"] = destination
+	if for_owner and is_bombarding:
+		data["bombard_place"] = bombard_place
 	if for_owner and attack_target_id != 0:
 		data["attack_target_id"] = attack_target_id
 	if for_owner and boarding_target_id != 0:
@@ -432,6 +438,8 @@ static func from_dict(data: Dictionary) -> Ship:
 		ship.destination = data["destination"]
 	ship.fire_stance = data.get("fire_stance", FireStance.FREE)
 	ship.attack_target_id = data.get("attack_target_id", 0)
+	ship.is_bombarding = data.has("bombard_place")
+	ship.bombard_place = data.get("bombard_place", Vector2.ZERO)
 	ship.boarding_target_id = data.get("boarding_target_id", 0)
 	ship.hunt_target_id = data.get("hunt_target_id", 0)
 	ship.shoal_id = data.get("shoal_id", 0)
