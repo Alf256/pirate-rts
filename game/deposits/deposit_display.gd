@@ -66,6 +66,13 @@ func show_view(view: PlayerView) -> void:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
 
 
+## La clôture de cette exploitation s'efface le temps de placer une extension.
+func cover_fence(port_id: int, goods: int, is_covered: bool) -> void:
+	var port: Port = _ports.get(port_id)
+	if port != null:
+		_nodes[_map.deposit_for(port.position, _harvest_range, goods)].cover_fence(is_covered)
+
+
 ## 0 : aucun port sélectionné.
 func show_selected(port_id: int) -> void:
 	_selected_port = port_id

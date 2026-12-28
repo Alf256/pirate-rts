@@ -77,6 +77,8 @@ var _level: int = 1
 var _fence: Node3D
 var _fence_scene: PackedScene
 var _wide_fence: FarmFence
+## Vrai quand une autre clôture la remplace, le temps de placer une extension.
+var _is_fence_covered: bool = false
 var _dressing: Node3D
 
 @onready var _body: Node3D = $Body
@@ -251,6 +253,7 @@ func show_house(
 		if standing[extension]:
 			domain.settle(extension)
 	_enclose(yard, domain, roads)
+	cover_fence(_is_fence_covered)
 	_mill = _show_in_yard(_mill, mill, faction, mill_level, yard, domain, mill_site)
 	_bakery = _show_in_yard(
 		_bakery, FarmExtension.BAKERY, faction, bakery_level, yard, domain, bakery_site
@@ -418,6 +421,13 @@ func mill() -> YardExtensionNode:
 
 func bakery() -> YardExtensionNode:
 	return _bakery
+
+
+func cover_fence(is_covered: bool) -> void:
+	_is_fence_covered = is_covered
+	for fence: Node3D in [_fence, _wide_fence]:
+		if fence != null:
+			fence.visible = not is_covered
 
 
 ## La clôture de tout le domaine, ou null sans extension.

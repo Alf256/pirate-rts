@@ -114,7 +114,8 @@ func _ready() -> void:
 	_control_bar.deposit_wanted.connect(_placement.stop.unbind(2))
 	_control_bar.deposit_wanted.connect(_opening.start)
 	_control_bar.port_selected.connect(_opening.stop.unbind(1))
-	_extending.setup(_map, _map_display.felled)
+	_extending.setup(_map, _map_display.ground_height)
+	_extending.fence_covered.connect(_cover_fence)
 	_extending.order_given.connect(_client.send_order)
 	_extending.refused.connect(_score.show_notice)
 	_control_bar.extension_wanted.connect(_start_extension)
@@ -208,6 +209,13 @@ func _start_extension(order: Order) -> void:
 	_placement.stop()
 	_opening.stop()
 	_extending.start(order)
+
+
+func _cover_fence(port_id: int, goods: int, place: Vector2, is_covered: bool) -> void:
+	if goods != Goods.NONE:
+		_deposits.cover_fence(port_id, goods, is_covered)
+	else:
+		_ports.cover_fence(port_id, place, is_covered)
 
 
 func _level_town(

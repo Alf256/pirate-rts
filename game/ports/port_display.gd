@@ -270,6 +270,13 @@ func fire_gun(port_id: int, building: int, gun: int, target: Vector2) -> Variant
 	return null if node == null else node.fire_gun(building, gun, target)
 
 
+## La clôture de la scierie bâtie là s'efface le temps de placer une extension.
+func cover_fence(port_id: int, place: Vector2, is_covered: bool) -> void:
+	var node: PortNode = node_for(port_id)
+	if node != null:
+		node.cover_fence(node.building_places().find(place) if is_covered else -1)
+
+
 func node_for(port_id: int) -> PortNode:
 	return _nodes.get(port_id)
 

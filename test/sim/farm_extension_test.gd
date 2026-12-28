@@ -232,12 +232,10 @@ func test_everyone_sees_the_levels() -> void:
 
 ## Le joueur choisit la place dans le cercle de l'exploitation, et tourne l'extension.
 func test_the_player_chooses_the_place_of_an_extension() -> void:
-	var domain: FarmDomain = _domain(Goods.FOOD)
-	var place: Vector2 = domain.usual_place(FarmExtension.RESERVE) + Vector2(4, 9)
-	for step: int in 40:
-		if _refusal_at(MILL, place).is_empty():
-			break
-		place = Vector2(domain.zone.x, domain.zone.y) + Vector2.from_angle(TAU * step / 40.0) * 18.0
+	var place: Vector2 = _room_for(
+		_state, _port(), _domain(Goods.FOOD), FarmExtension.MILL
+	)
+	assert_vector(place).is_not_equal(_domain(Goods.FOOD).usual_place(FarmExtension.MILL))
 	assert_str(_simulation.submit(FRENCH_ID, FarmExtensionSystem.at(_order(MILL), place, 3))).is_empty()
 	# Sa place est prise dès le début des travaux.
 	assert_str(_simulation.submit(FRENCH_ID, Order.create(
@@ -261,9 +259,8 @@ func test_the_player_chooses_the_place_of_an_extension() -> void:
 
 
 func test_a_bad_place_is_refused() -> void:
-	var domain: FarmDomain = _domain(Goods.FOOD)
-	var far: Vector2 = Vector2(domain.zone.x + domain.zone.z + 1.0, domain.zone.y)
-	assert_str(_refusal_at(MILL, far)).contains("trop loin")
+	assert_str(_refusal_at(MILL, FIELD + Vector2(0, 40))).contains("trop loin")
+	assert_str(_refusal_at(MILL, FIELD + Vector2(-24, 0))).contains("trop loin")
 	assert_str(_refusal_at(MILL, FIELD)).contains("occupe cette place")
 	assert_str(_refusal_at(MILL, _state.map.farmhouse_place(_state.map.deposits[0]))).contains("maison")
 	var order: Order = _order(MILL)
@@ -313,11 +310,9 @@ func test_every_farm_of_the_real_map_has_room_for_its_extensions() -> void:
 
 
 func _room_for(state: Match, port: Port, domain: FarmDomain, extension: int) -> Vector2:
-	for reach: float in [0.55, 0.75, 0.95, 0.35]:
-		for side: int in 24:
-			var place: Vector2 = Vector2(domain.zone.x, domain.zone.y) + (
-				Vector2.from_angle(TAU * side / 24.0) * domain.zone.z * reach
-			)
+	for reach: float in [13.0, 11.0, 15.0, 9.0, 17.0, 7.0, 19.0, 21.0]:
+		for side: int in 32:
+			var place: Vector2 = domain.home + Vector2.from_angle(TAU * side / 32.0) * reach
 			if ExtensionGround.rejection_for(
 				_balance, state.map, port, [], domain,
 				ExtensionSpot.create(extension, domain.home, place)

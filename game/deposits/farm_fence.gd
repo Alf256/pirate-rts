@@ -33,8 +33,6 @@ func show_around(
 	if shown == _shown:
 		return
 	_shown = shown
-	for old: Node in get_children():
-		old.queue_free()
 	var index: int = 0
 	for run: PackedVector2Array in _runs_of(outline, ways, ground):
 		var length: float = run[0].distance_to(run[1])
@@ -45,6 +43,11 @@ func show_around(
 				run[0].lerp(run[1], float(step + 1) / count), index, ground
 			)
 			index += 1
+	# Les travées de trop : elle suit la souris, donc les autres resservent.
+	while get_child_count() > index:
+		var spare: Node = get_child(-1)
+		remove_child(spare)
+		spare.queue_free()
 
 
 ## Les bouts droits, d'un angle à l'autre ou jusqu'à une ouverture.
@@ -104,8 +107,9 @@ static func _crossings(
 func _add_panel(to: Vector2, from: Vector2, index: int, ground: Callable) -> void:
 	var start: Vector3 = MapSpace.to_scene(from) + Vector3.UP * (ground.call(from) as float)
 	var end: Vector3 = MapSpace.to_scene(to) + Vector3.UP * (ground.call(to) as float)
-	var panel: Node3D = FactionModels.create(PANELS[index * 7 % PANELS.size()])
-	add_child(panel)
+	if index == get_child_count():
+		add_child(FactionModels.create(PANELS[index * 7 % PANELS.size()]))
+	var panel: Node3D = get_child(index)
 	var side: Vector3 = (end - start).cross(Vector3.UP).normalized()
 	panel.global_transform = Transform3D(
 		# Ses poteaux restent droits.
