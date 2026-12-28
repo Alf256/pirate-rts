@@ -57,6 +57,23 @@ func test_every_building_can_be_built_at_once() -> void:
 		assert_int(_port(_simulation, owner_id).buildings.size()).is_equal(5)
 
 
+## Tous les bâtiments d'un camp et huit extensions, du premier au dernier niveau.
+func test_the_reserve_pays_for_every_building_and_extension_at_the_last_level() -> void:
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		var spent: Dictionary[int, int] = {}
+		for level: int in range(1, Balance.MAX_LEVEL):
+			_spend(spent, _balance.upgrade_cost(Building.NONE, level))
+		for building: int in _buildings_of(faction):
+			_spend(spent, _balance.building_cost(building))
+			for level: int in range(1, Balance.MAX_LEVEL):
+				_spend(spent, _balance.upgrade_cost(building, level))
+		for extension: int in 8:
+			for level: int in Balance.MAX_LEVEL:
+				_spend(spent, _balance.extension_cost(level))
+		for goods: int in spent:
+			assert_int(spent[goods]).is_less_equal(Balance.TRIAL_RESERVE)
+
+
 func test_an_ordinary_match_does_not_change() -> void:
 	var ordinary: Simulation = _create(Balance.new())
 	var port: Port = _port(ordinary, FRENCH_ID)
@@ -141,3 +158,16 @@ func _create(balance: Balance) -> Simulation:
 
 func _port(simulation: Simulation, owner_id: int) -> Port:
 	return simulation.view_for(owner_id).own_ports()[0]
+
+
+func _buildings_of(faction: int) -> Array[int]:
+	var buildings: Array[int] = []
+	buildings.assign(Building.NAMES.keys().filter(func(building: int) -> bool:
+		return Building.UNIQUE.get(building, faction) == faction
+	))
+	return buildings
+
+
+func _spend(spent: Dictionary[int, int], cost: Dictionary[int, int]) -> void:
+	for goods: int in cost:
+		spent[goods] = spent.get(goods, 0) + cost[goods]

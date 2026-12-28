@@ -32,8 +32,9 @@ const TRIAL_FLEET: Array[int] = [
 	ShipClass.SMALL, ShipClass.FRIGATE, ShipClass.GALLEON, ShipClass.SHIP_OF_THE_LINE,
 	ShipClass.WHALER,
 ]
-const TRIAL_RESERVE: int = 20
-const TRIAL_MAX_STOCKPILE: int = 30
+## De quoi bâtir et améliorer tous les bâtiments et toutes les extensions d'une colonie.
+const TRIAL_RESERVE: int = 500
+const TRIAL_MAX_STOCKPILE: int = 600
 const TRIAL_CLEARING: float = 25.0
 
 # Partie
