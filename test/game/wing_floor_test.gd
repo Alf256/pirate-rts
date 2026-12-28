@@ -11,7 +11,7 @@ var _map: SeaMap = CaribbeanMap.create()
 
 func test_the_floor_has_a_clean_edge_on_every_coast() -> void:
 	for wing: PortWing in _wings():
-		var outline: PackedVector2Array = WingFloor.outline_of(wing)
+		var outline: PackedVector2Array = PortOutline.outline_of(wing)
 		assert_int(outline.size()).is_greater(4)
 		for index: int in outline.size():
 			var before: Vector2 = outline[index - 1] - outline[index]
@@ -26,12 +26,12 @@ func test_the_floor_has_a_clean_edge_on_every_coast() -> void:
 
 func test_every_building_of_the_wing_stands_on_it() -> void:
 	for wing: PortWing in _wings():
-		var outline: PackedVector2Array = WingFloor.outline_of(wing)
+		var outline: PackedVector2Array = PortOutline.outline_of(wing)
 		for piece: StringName in wing.quay + wing.yard:
 			var depth: float = (PortWing.PIECES[wing.building][piece] as Vector2).y
 			for along: float in [-0.45, 0.0, 0.45]:
 				for out: float in [depth + 0.2, 0.0, 1.4]:
-					var point: Vector2 = WingFloor.point_at(
+					var point: Vector2 = PortOutline.point_at(
 						wing, piece, wing.middles[piece] + along * wing.length_of(piece), out
 					)
 					assert_bool(Geometry2D.is_point_in_polygon(point, outline)).override_failure_message(
@@ -41,14 +41,14 @@ func test_every_building_of_the_wing_stands_on_it() -> void:
 
 func test_floors_never_cover_each_other() -> void:
 	for port: Vector2 in _map.all_ports():
-		var floors: Array[PackedVector2Array] = [WingFloor.port_floor()]
+		var floors: Array[PackedVector2Array] = [PortOutline.port_floor()]
 		for wing: PortWing in _map.port_plan(port).wings.values():
-			floors.append(WingFloor.outline_of(wing))
+			floors.append(PortOutline.outline_of(wing))
 		for first: int in floors.size():
 			for second: int in range(first + 1, floors.size()):
 				var shared: float = 0.0
 				for part: PackedVector2Array in Geometry2D.intersect_polygons(floors[first], floors[second]):
-					shared += WingFloor.area_of(part)
+					shared += PortOutline.area_of(part)
 				assert_float(shared).is_less(0.01)
 
 
@@ -77,7 +77,7 @@ func test_slabs_keep_their_size_and_direction() -> void:
 				paved += (points[corners[index + 1]] - points[a]).cross(
 					points[corners[index + 2]] - points[a]
 				).length() / 2.0
-			assert_float(paved).is_equal_approx(WingFloor.area_of(WingFloor.outline_of(wing)), 0.2)
+			assert_float(paved).is_equal_approx(PortOutline.area_of(PortOutline.outline_of(wing)), 0.2)
 
 
 ## Le sol d'une aile finie, comme celui de son chantier, vient d'ici et non du modèle.
