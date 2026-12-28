@@ -1019,7 +1019,9 @@ var cart_departure_gap: float = 1.5  # Repère
 ## Une nouvelle alerte seulement après ce temps, ou à cette distance de la dernière.
 var alert_delay: float = 20.0  # Repère
 var alert_distance: float = 60.0  # Repère
-var soldiers_speed: float = 5.0  # Repère : plus vite qu'une charrette
+## En marchant ; ils courent seulement si le joueur le demande.
+var soldiers_speed: float = 2.0
+var soldiers_run_factor: float = 2.5  # Repère : en courant, plus vite qu'une charrette
 ## Entre un navire et la plage où l'on embarque ou débarque.
 var landing_range: float = 25.0  # Repère
 ## Autour de la côte visée, là où l'on cherche une plage.

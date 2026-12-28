@@ -246,6 +246,16 @@ func test_a_click_chooses_them_and_a_right_click_sends_them() -> void:
 	assert_array(_client.orders[1].ship_ids).is_equal([_ship.id])
 
 
+func test_a_double_right_click_makes_them_run() -> void:
+	_click(_unit.position, MOUSE_BUTTON_LEFT)
+	_click(EMPTY_PLACE, MOUSE_BUTTON_RIGHT)
+	_click(EMPTY_PLACE, MOUSE_BUTTON_RIGHT, true)
+	assert_array(_client.orders).has_size(2)
+	assert_str(_client.orders[0].type).is_equal(SoldiersSystem.MOVE)
+	assert_str(_client.orders[1].type).is_equal(SoldiersSystem.RUN)
+	assert_int(_client.orders[1].target_id).is_equal(_unit.id)
+
+
 func test_choosing_something_else_or_embarking_drops_them() -> void:
 	for place: Vector2 in [SHIP_PLACE, _port.position, EMPTY_PLACE]:
 		_click(_unit.position, MOUSE_BUTTON_LEFT)
@@ -463,10 +473,11 @@ func _hover(point: Vector2) -> void:
 	await await_idle_frame()
 
 
-func _click(point: Vector2, button: MouseButton) -> void:
+func _click(point: Vector2, button: MouseButton, is_double: bool = false) -> void:
 	for pressed: bool in [true, false]:
 		var click := InputEventMouseButton.new()
 		click.button_index = button
 		click.pressed = pressed
+		click.double_click = is_double and pressed
 		click.position = _camera.unproject_position(MapSpace.to_scene(point))
 		get_viewport().push_input(click, true)

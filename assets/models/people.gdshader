@@ -50,7 +50,7 @@ const float ARM = 0.3 * HEIGHT;
 const vec2 PALM = vec2(0.125, 0.475) * HEIGHT;
 const vec2 BARREL = vec2(0.43, 0.17) * HEIGHT;
 // Tour du fût pour une foulée de marche (`Gait`) et son rayon.
-const float ROLLING = 0.632;
+const float ROLLING = 0.752;
 
 // Avancement du geste, de 0 à 1. `pace` : nombre de gestes par double pas.
 float cycle(float pace) {

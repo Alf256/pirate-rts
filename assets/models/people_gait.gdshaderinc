@@ -4,10 +4,10 @@
 
 // Marche, puis course. Part du tour où le pied est posé, et ce qu'il parcourt de part et
 // d'autre de la hanche.
-const vec2 PLANTED = vec2(0.6, 0.2);
-const vec2 REACH = vec2(0.45, 0.46);
-const vec2 LIFT = vec2(0.13, 0.46);
-const vec2 HIP_HEIGHT = vec2(0.955, 0.9);
+const vec2 PLANTED = vec2(0.56, 0.2);
+const vec2 REACH = vec2(0.5, 0.46);
+const vec2 LIFT = vec2(0.13, 0.4);
+const vec2 HIP_HEIGHT = vec2(0.95, 0.9);
 // Jambe presque tendue : au-delà, le talon se lève.
 const float LONGEST = 0.988;
 

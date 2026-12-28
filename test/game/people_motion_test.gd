@@ -57,15 +57,16 @@ func test_a_planted_foot_does_not_slide() -> void:
 		var found: RegExMatch = line.search(source)
 		var expected: Vector2 = Gait.PLANTED if title == "PLANTED" else Gait.REACH
 		assert_vector(Vector2(found.get_string(1).to_float(), found.get_string(2).to_float())).is_equal(expected)
-	for speed: float in [0.4, 0.65, 1.3, 3.0, 5.0]:
+	for speed: float in [0.4, 1.0, 2.0, 5.0]:
 		var leg: float = Gait.SOLDIER_LEG * ModelScale.SOLDIER
-		var gait := Gait.new(leg)
+		var gait: Gait = Gait.of_soldiers()
 		var turned: float = 0.0
 		for frame: int in 120:
 			turned = gait.advance(speed * FRAME, FRAME)
 		var run: float = maxf(gait.walk - 1.0, 0.0)
 		var reach: float = lerpf(Gait.REACH.x, Gait.REACH.y, run) * minf(gait.walk, 1.0) * leg
 		var back: float = 2.0 * reach / lerpf(Gait.PLANTED.x, Gait.PLANTED.y, run) * turned / TAU
+		assert_bool(gait.walk > 1.0).is_equal(speed > 2.0)
 		assert_float(back).override_failure_message(
 			"à %.2f par seconde, le pied glisse : %.4f pour %.4f" % [speed, back, speed * FRAME]
 		).is_equal_approx(speed * FRAME, speed * FRAME * 0.1)

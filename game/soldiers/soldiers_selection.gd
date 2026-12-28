@@ -2,7 +2,7 @@ class_name SoldiersSelection
 extends Node3D
 ## Unités de soldats choisies, entourées au sol. Un clic gauche ou un rectangle les
 ## choisit ; un clic droit les envoie à cet endroit, leur fait attaquer l'ennemi visé, ou
-## les fait embarquer sur ce navire.
+## les fait embarquer sur ce navire. Au double-clic, ils y courent.
 
 signal chosen(soldiers_ids: Array[int])
 signal order_given(order: Order)
@@ -167,6 +167,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
 		return
 	if _rings.is_empty():
+		return
+	if click.double_click:
+		# Le premier clic a déjà dit où.
+		for soldiers_id: int in _rings:
+			order_given.emit(SoldiersSystem.run_order(soldiers_id))
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var enemy: Variant = _enemy_under(camera, click.position)

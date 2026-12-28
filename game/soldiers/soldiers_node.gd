@@ -63,7 +63,7 @@ const CANNON_BORE := Vector3(0.3, 0.2, 0.3)
 var _target: Vector3
 var _facing: float = 0.0
 var _glide: Glide
-var _gait := Gait.new(Gait.SOLDIER_LEG * ModelScale.SOLDIER)
+var _gait := Gait.of_soldiers()
 var _weapon: Weapon = Weapon.GUN
 var _is_band: bool = false
 var _figures: Array[Figure] = []

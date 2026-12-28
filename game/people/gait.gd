@@ -8,14 +8,17 @@ extends RefCounted
 const LEG: float = 1.305
 const SOLDIER_LEG: float = 1.4645
 ## Marche, puis course : part du tour où le pied est posé, et portée du pied.
-const PLANTED := Vector2(0.6, 0.2)
-const REACH := Vector2(0.45, 0.46)
+const PLANTED := Vector2(0.56, 0.2)
+const REACH := Vector2(0.5, 0.46)
 ## Vitesses en jambes par seconde : le pas entier, le début de la course, la course.
 const FULL_STEP: float = 1.5
 const JOG: float = 2.0
 const RUN: float = 5.5
+## Des soldats marchent encore à grands pas à cette allure.
+const SOLDIER_JOG: float = 6.0
+const SOLDIER_RUN: float = 9.0
 ## Au plus deux tours par seconde : au-delà les jambes s'affolent.
-const MOST_TURNS: float = 2.0
+const MOST_TURNS: float = 2.1
 ## Temps pour suivre un changement d'allure, en secondes.
 const SETTLE: float = 0.1
 ## Au plus vite, ce que `walk` change en une seconde.
@@ -32,12 +35,21 @@ var stride: float = 0.0
 
 ## Longueur de sa jambe, en unités de carte.
 var _leg: float
+var _jog: float = JOG
+var _run: float = RUN
 var _speed: float = 0.0
 
 
 func _init(leg: float, start: float = 0.0) -> void:
 	_leg = leg
 	stride = start
+
+
+static func of_soldiers() -> Gait:
+	var gait := Gait.new(SOLDIER_LEG * ModelScale.SOLDIER)
+	gait._jog = SOLDIER_JOG
+	gait._run = SOLDIER_RUN
+	return gait
 
 
 ## `distance` : le chemin fait pendant `delta`, en unités de carte.
@@ -52,7 +64,7 @@ func advance(distance: float, delta: float) -> float:
 	if _speed < STILL and speed < STILL:
 		walk = move_toward(walk, 0.0, EASE * delta)
 		return 0.0
-	var wanted: float = sqrt(minf(_speed / FULL_STEP, 1.0)) + smoothstep(JOG, RUN, _speed)
+	var wanted: float = sqrt(minf(_speed / FULL_STEP, 1.0)) + smoothstep(_jog, _run, _speed)
 	walk = move_toward(walk, wanted, EASE * delta)
 	var pace: float = clampf(walk, 0.05, 1.0)
 	var run: float = maxf(walk - 1.0, 0.0)
