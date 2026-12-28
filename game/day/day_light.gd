@@ -43,6 +43,11 @@ const NIGHT_SKY: Color = Color(0.02, 0.05, 0.13)
 const LAMPS_FROM: float = 0.3
 const LAMPS_TO: float = 0.75
 const HALO: float = 0.9
+## Part du soleil que prennent les nuages, et ce que le ciel rend à la place.
+const CLOUD_SHADE: float = 0.3
+const CLOUD_GLOW: float = 0.12
+## Certains soirs et matins flamboient : l'or près du jour est plus vif, jusqu'à cette part.
+const MOST_BLAZE: float = 0.25
 
 ## Part d'éclairage des lanternes, lue par chaque `NightLamp`.
 static var lamps: float = 0.0
@@ -59,6 +64,9 @@ var _day_ambient_energy: float
 var _day_sky: Color
 var _balance: Balance
 var _time: float = 0.0
+var _sky_seed: int = 0
+var _clouds: float = 0.0
+var _blaze: float = 0.0
 var _night: float = -1.0
 var _is_morning: bool = false
 var _moon: DayCycle.Moon = DayCycle.Moon.HALF
@@ -79,6 +87,7 @@ func setup(sun: DirectionalLight3D, environment: Environment) -> void:
 func show_view(view: PlayerView) -> void:
 	_balance = view.balance()
 	_time = view.time
+	_sky_seed = view.sky_seed
 
 
 ## Entre deux vues, le temps continue de couler.
@@ -87,21 +96,28 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	is_rest = not DayCycle.is_work_time(_balance, _time)
+	var ambience: Ambience = Ambience.at(_balance, _time, _sky_seed)
 	show_night(
 		DayCycle.night_share(_balance, _time), DayCycle.is_morning(_balance, _time),
-		DayCycle.moon(_balance, _time)
+		DayCycle.moon(_balance, _time), ambience.clouds, ambience.blaze
 	)
 
 
 ## 0 : plein jour. 1 : pleine nuit. `is_morning` : la nuit s'en va.
 func show_night(
-	night: float, is_morning: bool = false, moon: DayCycle.Moon = DayCycle.Moon.HALF
+	night: float, is_morning: bool = false, moon: DayCycle.Moon = DayCycle.Moon.HALF,
+	clouds: float = 0.0, blaze: float = 0.0
 ) -> void:
-	if is_equal_approx(night, _night) and is_morning == _is_morning and moon == _moon:
+	if (
+		is_equal_approx(night, _night) and is_morning == _is_morning and moon == _moon
+		and clouds == _clouds and blaze == _blaze
+	):
 		return
 	_night = night
 	_is_morning = is_morning
 	_moon = moon
+	_clouds = clouds
+	_blaze = blaze
 	lamps = smoothstep(LAMPS_FROM, LAMPS_TO, night)
 	RenderingServer.global_shader_parameter_set(NIGHT, smoothstep(0.3, 1.0, night))
 	RenderingServer.global_shader_parameter_set(MOON_LIGHT, MOON_GLINTS[moon])
@@ -109,7 +125,9 @@ func show_night(
 	var rising: float = smoothstep(0.5, 1.0, night)
 	if night < 0.5:
 		_sun.light_color = _tint(_day_sun, DAWN_SUNS if is_morning else DUSK_SUNS)
-		_sun.light_energy = _day_energy * (1.0 - smoothstep(0.3, 0.5, night))
+		_sun.light_energy = _day_energy * (1.0 - smoothstep(0.3, 0.5, night)) * (
+			1.0 - CLOUD_SHADE * clouds
+		)
 		_sun.light_specular = 1.0
 		_sun.rotation_degrees = Vector3(
 			lerpf(_day_angles.x, LOW_SUN_HEIGHT, setting),
@@ -126,7 +144,7 @@ func show_night(
 	).lerp(NIGHT_AMBIENT, rising)
 	_environment.ambient_light_energy = lerpf(
 		_day_ambient_energy + TWILIGHT_GLOW * setting, NIGHT_AMBIENT_ENERGIES[moon], rising
-	)
+	) + CLOUD_GLOW * clouds
 	_environment.background_color = _tint(
 		_day_sky, DAWN_SKIES if is_morning else DUSK_SKIES
 	).lerp(NIGHT_SKY, rising)
@@ -137,9 +155,13 @@ func show_night(
 
 ## Du plein jour à la teinte proche du jour, puis à celle proche de la nuit.
 func _tint(day: Color, tints: Array[Color]) -> Color:
-	return day.lerp(tints[0], smoothstep(0.0, NEAR_DAY, _night)).lerp(
+	return day.lerp(_blazing(tints[0]), smoothstep(0.0, NEAR_DAY, _night)).lerp(
 		tints[1], smoothstep(NEAR_DAY, NEAR_NIGHT, _night)
 	)
+
+
+func _blazing(tint: Color) -> Color:
+	return Color.from_hsv(tint.h, minf(tint.s * (1.0 + MOST_BLAZE * _blaze), 1.0), tint.v)
 
 
 func _has_halo() -> bool:

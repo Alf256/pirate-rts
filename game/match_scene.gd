@@ -49,6 +49,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _relics: RelicDisplay = $RelicDisplay
 @onready var _storms: StormDisplay = $StormDisplay
 @onready var _wind: WindDisplay = $WindDisplay
+@onready var _ambience: AmbienceDisplay = $AmbienceDisplay
 @onready var _fog: FogDisplay = $FogDisplay
 @onready var _control_bar: ControlBar = $Interface/ControlBar
 @onready var _alert: AttackAlert = $AttackAlert
@@ -76,6 +77,9 @@ func _ready() -> void:
 	_day_light.setup(_sun, ($Environment as WorldEnvironment).environment)
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
+	_ambience.setup(
+		_map, _map_display.felled, ($Environment as WorldEnvironment).environment
+	)
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_worksites.setup(_map, _map_display.ground_height)
 	_woodcutters.setup(_map, _map_display.ground_height, _fog.is_in_sight)
@@ -256,6 +260,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_derelicts.show_view(view)
 	_relics.show_view(view)
 	_wind.show_view(view)
+	_ambience.show_view(view)
 	_fog.show_view(view)
 	_ports.show_known(_fog.is_known)
 	_port_sites.show_known(_fog.is_known)
