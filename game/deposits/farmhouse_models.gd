@@ -116,6 +116,14 @@ const BAKERIES: Array[PackedScene] = [
 	preload("res://assets/models/bakery_4.glb"),
 	preload("res://assets/models/bakery_5.glb"),
 ]
+## L'école des mousses de la cabane d'un pêcheur français (`schools.js`).
+const SCHOOLS: Array[PackedScene] = [
+	preload("res://assets/models/school_1.glb"),
+	preload("res://assets/models/school_2.glb"),
+	preload("res://assets/models/school_3.glb"),
+	preload("res://assets/models/school_4.glb"),
+	preload("res://assets/models/school_5.glb"),
+]
 ## La clôture d'une scierie sans extension (`sawmill_extensions.js`). Ensuite, `FarmFence`.
 const SAWMILL_FENCE: PackedScene = preload("res://assets/models/sawmill_fence.glb")
 ## La scie à eau et la pépinière d'une scierie, dans le repère de celle-ci (`sawmill_extensions.js`).
@@ -195,6 +203,10 @@ static func yard_scene(extension: int, faction: int, level: int) -> PackedScene:
 
 static func bakery_scene(level: int) -> PackedScene:
 	return BAKERIES[level - 1]
+
+
+static func school_scene(level: int) -> PackedScene:
+	return SCHOOLS[level - 1]
 
 
 static func mill_scene(faction: int, level: int) -> PackedScene:

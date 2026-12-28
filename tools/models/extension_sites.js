@@ -4,6 +4,7 @@ import { STYLES } from './houses.js';
 import { atWorks, drawWorks, SPREAD } from './indigo_works.js';
 import { SCALE } from './ports.js';
 import { DEPTH, piles, PLACES, reserve, WIDTH } from './reserves.js';
+import { school } from './schools.js';
 import { atNursery, atSaw, nursery, waterSaw } from './sawmill_extensions.js';
 import { footings, layered, scaffold, stakes, supplies } from './worksite_parts.js';
 
@@ -117,12 +118,24 @@ function nurserySite(style) {
   }, SCALE);
 }
 
+/** L'école monte avec son mât : maison, puis clocheton, puis le mât d'exercice et ses vergues. */
+function schoolSite() {
+  return risingExtension({
+    size: [5.3, 4.2],
+    cuts: [1.3, 2.9, 4.9],
+    draw: (b) => school(b, 1),
+    frame: (b) => b.at(-2.4, 0, -0.75, -Math.PI / 2, () => scaffold(b, 1.75, 1.5, { reach: 0.4 })),
+    supply: [-0.3, 0, 2.7, 0],
+  });
+}
+
 /** Les gisements de roche, les épices et les fourrures ont la même réserve vide. */
 const RESERVES = { food: 'food', yard: 'stone', wood: 'wood', fish: 'fish' };
 
 export const extensionSites = {
   site_indigo_works: indigoSite,
   site_bakery: bakerySite,
+  site_school: schoolSite,
   ...Object.fromEntries(FACTIONS.flatMap((faction) => [
     [`site_farm_mill_${faction}`, () => millSite(STYLES[faction])],
     [`site_water_saw_${faction}`, () => sawSite(STYLES[faction])],

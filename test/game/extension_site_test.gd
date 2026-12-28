@@ -19,6 +19,7 @@ func test_every_extension_changes_at_each_of_the_four_stages() -> void:
 			[FarmExtension.RESERVE, Goods.STONE, Building.NONE],
 			[FarmExtension.RESERVE, Goods.WOOD, Building.SAWMILL],
 			[FarmExtension.RESERVE, Goods.FOOD, Building.FISHING_HUT],
+			[FarmExtension.SCHOOL, Goods.FOOD, Building.FISHING_HUT],
 		]:
 			var model: Node3D = auto_free(
 				ExtensionSites.create(kind[0], faction, kind[1], kind[2])
@@ -113,6 +114,30 @@ func test_the_extensions_of_a_sawmill_rise_in_its_wider_fence() -> void:
 		assert_bool(sawmill.has_node(PortNode.WIDE_FENCE)).is_true()
 
 
+## L'école des mousses se bâtit à côté de la cabane, puis grandit niveau par niveau.
+func test_a_school_rises_beside_a_fishing_hut_then_grows_with_its_level() -> void:
+	var state: Match = _new_match(SeaMap.open_sea())
+	var port: Port = state.ports_of(1)[0]
+	port.add_building(Building.FISHING_HUT, SAWMILL_PLACE)
+	var display: PortDisplay = auto_free(PortDisplay.new())
+	add_child(display)
+	display.setup(SeaMap.open_sea(), func(_point: Vector2) -> float: return 0.0)
+	var site: Worksite = _start(state, port, FarmExtension.SCHOOL, SAWMILL_PLACE)
+	var seen: Array[Array] = []
+	for progress: float in PROGRESS:
+		site.work_done = site.work_time * progress
+		display.show_view(PlayerView.capture(state, 1))
+		seen.append(_shown_layers(display.node_for(port.id).worksite_model(site.id)))
+		assert_int(seen.count(seen[-1])).is_equal(1)
+	state.worksites.erase(site.id)
+	var hut: Node3D = display.node_for(port.id).building_model(Building.FISHING_HUT)
+	for level: int in range(1, Balance.MAX_LEVEL + 1):
+		port.building_schools[0] = level
+		display.show_view(PlayerView.capture(state, 1))
+		assert_bool(hut.has_node("%s%d" % [PortNode.SCHOOL, level])).is_true()
+	assert_bool(display.node_for(port.id).has_worksite(site.id)).is_false()
+
+
 ## Améliorer une extension bâtie ne la remet pas en chantier.
 func test_an_improved_extension_keeps_its_model() -> void:
 	var state: Match = _new_match(SeaMap.open_sea())
@@ -154,6 +179,8 @@ func _level_up(port: Port, extension: int) -> void:
 			port.building_saws[0] = 1
 		FarmExtension.NURSERY:
 			port.building_nurseries[0] = 1
+		FarmExtension.SCHOOL:
+			port.building_schools[0] = 1
 		_:
 			port.building_reserves[0] = 1
 

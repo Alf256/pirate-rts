@@ -20,6 +20,7 @@ const NURSERIES: Dictionary[int, PackedScene] = {
 	Faction.PIRATE: preload("res://assets/models/site_nursery_pirate.glb"),
 }
 const INDIGO_WORKS: PackedScene = preload("res://assets/models/site_indigo_works.glb")
+const SCHOOL: PackedScene = preload("res://assets/models/site_school.glb")
 ## Dans la cour d'une maison, sauf ces trois-là.
 const YARD_RESERVES: Dictionary[int, PackedScene] = {
 	Faction.FRENCH: preload("res://assets/models/site_reserve_yard_french.glb"),
@@ -66,6 +67,8 @@ static func scene(
 			models = MILLS
 		FarmExtension.BAKERY:
 			return BAKERY
+		FarmExtension.SCHOOL:
+			return SCHOOL
 		FarmExtension.WATER_SAW:
 			models = WATER_SAWS
 		FarmExtension.NURSERY:
