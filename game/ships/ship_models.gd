@@ -25,8 +25,10 @@ const SCENES: Dictionary[int, PackedScene] = {
 ## Pirogues des Indigènes (`tools/models/islanders.py`) : leurs gens et leur voile sont dans le
 ## modèle, sans pont, canon, ancre ni toile à teindre.
 const CANOES: Array[Look] = [Look.OUTRIGGER, Look.FISHING_CANOE, Look.GREAT_PIROGUE]
-## Les petites ont un modèle plus court que ceux des autres navires : agrandies, elles tiennent leur rang.
-const CANOE_SIZES: Dictionary[int, float] = {Look.OUTRIGGER: 1.25, Look.FISHING_CANOE: 1.43}
+## Leurs modèles n'ont pas la longueur commune des autres navires : ceci la leur donne.
+const CANOE_SIZES: Dictionary[int, float] = {
+	Look.OUTRIGGER: 1.25, Look.FISHING_CANOE: 1.43, Look.GREAT_PIROGUE: 0.88,
+}
 ## Cales des petits navires, les seuls qu'un port construit.
 const SLIPS: Dictionary[int, PackedScene] = {
 	Look.SCHOONER: preload("res://assets/models/slip_schooner.glb"),
