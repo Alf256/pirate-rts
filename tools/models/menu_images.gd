@@ -67,7 +67,6 @@ func _draw_all() -> void:
 		studio, camera, FactionModels.create(load("res://assets/models/farmhouse_%s_5.glb" % camp)), "house_%s" % camp
 	)
 	var extensions: Dictionary[String, PackedScene] = {
-		"farm": FarmhouseModels.house_scene(faction, 5, Goods.FOOD),
 		"mill": FarmhouseModels.mill_scene(faction, 3),
 		"bakery": FarmhouseModels.bakery_scene(3),
 		"indigo_works": FarmhouseModels.indigo_scene(4),
@@ -76,6 +75,8 @@ func _draw_all() -> void:
 		"granary": ReserveModels.scene(faction, Goods.FOOD),
 		"reserve": ReserveModels.scene(faction, Goods.WOOD),
 	}
+	if faction == Faction.FRENCH:
+		extensions["farm"] = FarmhouseModels.FRENCH_FARMS[4]
 	for title: String in extensions:
 		var model: Node3D = FactionModels.create(extensions[title])
 		TownLife.animate(model, faction, 1.0)

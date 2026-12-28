@@ -155,7 +155,7 @@ func _opening_actions(port: Port) -> Array[BarAction]:
 func _opening_action(port: Port, goods: int, faction: int) -> BarAction:
 	var action := BarAction.create(
 		OPENINGS[goods], ExploitationActions.short_title(goods, faction),
-		Portraits.EXPLOITATIONS[goods],
+		Portraits.exploitation(goods, faction),
 		"%s : %s toutes les %s\nTravaux : %s" % [
 			Deposit.title(goods, faction), GoodsNames.counted(goods, 1),
 			Countdown.text(_balance.harvest_time),

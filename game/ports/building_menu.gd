@@ -315,7 +315,7 @@ func _show_site(port: Port, site: Worksite) -> void:
 	)
 	var action := BarAction.create(
 		WORKS, "Chantier",
-		Portraits.EXPLOITATIONS[goods] if _is_farm()
+		Portraits.exploitation(goods, _view.players[port.owner_id].faction) if _is_farm()
 			else Portraits.building(site.building, _view.players[port.owner_id].faction),
 		"Il s'améliorera une fois bâti", null
 	)

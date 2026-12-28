@@ -148,10 +148,10 @@ func test_only_the_french_build_a_bakery() -> void:
 func test_only_a_field_gets_a_mill() -> void:
 	_port().opened.append(Goods.STONE)
 	assert_str(_extend(MILL, Goods.STONE)).contains("champ")
-	assert_str(_extend(BAKERY, Goods.STONE)).contains("champ")
+	assert_str(_extend(BAKERY, Goods.STONE)).contains("ferme")
 	for place: Vector2 in [SAWMILL_PLACE, HUT_PLACE]:
 		assert_str(_extend_building(MILL, place)).contains("champ")
-		assert_str(_extend_building(BAKERY, place)).contains("champ")
+		assert_str(_extend_building(BAKERY, place)).contains("ferme")
 
 
 func test_a_sawmill_and_a_hut_each_get_their_own_reserve() -> void:

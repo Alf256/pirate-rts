@@ -172,7 +172,7 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	},
 }
 
-## Ce que l'on bâtit sur chaque gisement, le même pour tous les camps.
+## Ce que l'on bâtit sur chaque gisement. `exploitation` rend celui d'un camp.
 const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.FOOD: preload("res://assets/hud/actions/field.png"),
 	Goods.STONE: preload("res://assets/hud/actions/quarry.png"),
@@ -180,6 +180,7 @@ const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.FURS: preload("res://assets/hud/actions/trappers.png"),
 	Goods.GOLD: preload("res://assets/hud/actions/mine.png"),
 }
+const FRENCH_FARM: Texture2D = preload("res://assets/hud/actions/farm_french.png")
 
 ## Les extensions d'une exploitation : le moulin, le grenier d'un champ, la réserve des autres.
 const MILLS: Dictionary[int, Texture2D] = {
@@ -222,6 +223,12 @@ static func ship(type: int, faction: int, ship_class: int = ShipClass.NONE) -> T
 
 static func building(kind: int, faction: int) -> Texture2D:
 	return BUILDINGS[kind][Building.style_of(kind, faction)]
+
+
+static func exploitation(goods: int, faction: int) -> Texture2D:
+	if goods == Goods.FOOD and faction == Faction.FRENCH:
+		return FRENCH_FARM
+	return EXPLOITATIONS[goods]
 
 
 ## `is_field` : le grenier d'un champ de nourriture, ou la réserve d'une autre exploitation.

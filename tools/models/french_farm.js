@@ -192,7 +192,7 @@ function greatFarm(b) {
   fence(b, [3.5, -2.1], [3.55, -0.1], 7);
   hens(b, [[0.4, 1.7, 0.6], [0.8, 2, 2.5], [1.3, 1.1, 1.9], [0.4, 0.9, 0.4]],
     [[0.15, 0.6], [1.33, 0.6], [1.6, 0.95], [1.6, 1.7], [1.3, 1.95], [0.3, 1.85]], GROUND + 0.04);
-  b.rounds('gardener', [[2.3, 0, -3, Math.PI], [2.65, 0, -2.5, Math.PI], [2.65, 0, -1.2, 0]]);
+  b.rounds('gardener', [[2.3, 0, -3, Math.PI], [2.75, 0, -2.5, Math.PI], [2.9, 0, -1.55, 0]]);
 }
 
 /** La cour est fermée : grand logis à lucarnes, étable, pigeonnier et porche. */
@@ -206,6 +206,10 @@ function courtyard(b) {
   porchway(b, 0.95, 2.75);
   wall(b, [-0.2, 2.75], [0.05, 2.75], 1);
   wall(b, [1.85, 2.75], [3.45, 2.75], 1);
+  // Le potager de derrière, clos lui aussi.
+  vegetables(b, 0.6, -3.05, 2.8, 0.7, 8);
+  wall(b, [-1.25, -3.6], [3.45, -3.6], 0.6);
+  wall(b, [3.5, -3.6], [3.5, -0.9], 0.6);
   well(b, -0.55, 0.75);
   for (const [x, seed] of [[-0.05, 4], [1.15, 5]]) pot(b, x, GROUND, -0.35, seed);
   flagpole(b, 'french', 1.9, 0, 2.2, 2.7);
