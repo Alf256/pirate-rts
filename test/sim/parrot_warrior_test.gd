@@ -55,7 +55,7 @@ func test_he_counts_in_the_limit_of_three_units() -> void:
 	assert_str(_recruit()).is_equal("3 unités de soldats au maximum")
 
 
-func test_he_walks_six_units_a_second_and_goes_aboard() -> void:
+func test_he_walks_six_units_a_second() -> void:
 	var warrior: Soldiers = _add(ISLANDER_ID, FIELD)
 	assert_float(_balance.soldiers_speed_of(warrior)).is_equal_approx(6.0, 0.001)
 	assert_str(_simulation.submit(
@@ -63,6 +63,40 @@ func test_he_walks_six_units_a_second_and_goes_aboard() -> void:
 	)).is_empty()
 	_simulation.advance(5.0)
 	assert_float(warrior.position.distance_to(FIELD)).is_equal_approx(30.0, 1.0)
+
+
+## Sur la vraie carte : une pirogue le porte du village à l'île d'en face.
+func test_a_village_recruit_crosses_the_sea_in_a_pirogue() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	var simulation := Simulation.new(MatchConfig.create(
+		[Faction.ISLANDER, Faction.FRENCH], [map.start_positions[0], map.start_positions[1]], 1000,
+		map, [map.start_ports[0], map.start_ports[1]]
+	), _balance)
+	var state: Match = simulation._state
+	var village: Port = state.ports_of(ISLANDER_ID)[0]
+	village.stockpile = {Goods.FOOD: 1}
+	village.happiness.points = 5
+	assert_str(simulation.submit(
+		ISLANDER_ID, SoldiersSystem.recruit_order(village.id)
+	)).is_empty()
+	simulation.advance(0.1)
+	var warrior: Soldiers = state.soldiers.values()[0]
+	var beach: Vector2 = state.land.nearest_walkable(warrior.position, 80.0, true)
+	var ship: Ship = state.add_ship(
+		ISLANDER_ID, state.navigation.nearest_navigable(beach), 0.0, ShipClass.SMALL
+	)
+	assert_str(simulation.submit(
+		ISLANDER_ID, SoldiersSystem.embark_order(warrior.id, ship.id)
+	)).is_empty()
+	simulation.advance(30.0)
+	assert_int(warrior.ship_id).is_equal(ship.id)
+	var target: Port = state.ports_of(FRENCH_ID)[0]
+	ship.position = state.navigation.nearest_navigable(target.position)
+	assert_str(simulation.submit(
+		ISLANDER_ID, SoldiersSystem.land_order([ship.id], target.position)
+	)).is_empty()
+	simulation.advance(40.0)
+	assert_bool(warrior.is_aboard()).is_false()
 
 
 func test_he_beats_one_soldier_but_loses_to_a_whole_unit() -> void:
