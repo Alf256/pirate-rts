@@ -87,13 +87,14 @@ func test_the_words_follow_the_faction() -> void:
 	)
 
 
-## Le port de ce joueur bâtit une tour : ses porteurs partent, et il les voit.
+## Le port de ce joueur bâtit un grenier ou une tour : ses porteurs partent, et il les voit.
 func _supply(player_id: int) -> void:
 	var port: Port = _port(player_id)
 	var place: Vector2 = port.position + PLACE
 	port.stockpile = {Goods.WOOD: 50, Goods.STONE: 50}
+	var building: int = Building.WAREHOUSE if player_id == ISLANDER_ID else Building.TOWER
 	assert_str(_simulation.submit(
-		player_id, BuildingSystem.build_order(port.id, Building.TOWER, place)
+		player_id, BuildingSystem.build_order(port.id, building, place)
 	)).is_empty()
 	_simulation.advance(1.0)
 	_client.view_received.emit(_simulation.view_for(player_id))
