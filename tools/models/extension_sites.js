@@ -4,6 +4,7 @@ import { STYLES } from './houses.js';
 import { atWorks, drawWorks, SPREAD } from './indigo_works.js';
 import { SCALE } from './ports.js';
 import { DEPTH, piles, PLACES, reserve, WIDTH } from './reserves.js';
+import { carpentry } from './carpentries.js';
 import { school } from './schools.js';
 import { atNursery, atSaw, nursery, waterSaw } from './sawmill_extensions.js';
 import { footings, layered, scaffold, stakes, supplies } from './worksite_parts.js';
@@ -118,6 +119,17 @@ function nurserySite(style) {
   }, SCALE);
 }
 
+/** La charpenterie monte avec son atelier : la maison, puis le séchoir, puis les fermes assemblées. */
+function carpentrySite() {
+  return risingExtension({
+    size: [4.4, 3.8],
+    cuts: [1.3, 2.2, 3.4],
+    draw: (b) => carpentry(b, 1),
+    frame: (b) => b.at(-2.0, 0, -0.9, 0, () => scaffold(b, 1.75, 1.5, { reach: 0.4 })),
+    supply: [-1.2, 0, 1.6, 0],
+  });
+}
+
 /** L'école monte avec son mât : maison, puis clocheton, puis le mât d'exercice et ses vergues. */
 function schoolSite() {
   return risingExtension({
@@ -136,6 +148,7 @@ export const extensionSites = {
   site_indigo_works: indigoSite,
   site_bakery: bakerySite,
   site_school: schoolSite,
+  site_carpentry: carpentrySite,
   ...Object.fromEntries(FACTIONS.flatMap((faction) => [
     [`site_farm_mill_${faction}`, () => millSite(STYLES[faction])],
     [`site_water_saw_${faction}`, () => sawSite(STYLES[faction])],

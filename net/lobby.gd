@@ -1,7 +1,8 @@
 class_name Lobby
 extends RefCounted
 ## Salon : qui est là, quelle civilisation chacun a choisie, score à atteindre,
-## partie d'essai ou non.
+## partie d'essai ou non. Un adversaire joué par l'ordinateur y tient une place, sous un
+## numéro négatif.
 ## L'hôte détient l'original et envoie une copie aux autres à chaque changement.
 
 const MAX_PLAYERS: int = 3
@@ -27,6 +28,50 @@ func add_peer(peer_id: int) -> void:
 
 func remove_peer(peer_id: int) -> void:
 	factions.erase(peer_id)
+
+
+static func is_computer(peer_id: int) -> bool:
+	return peer_id < 0
+
+
+## Ajoute un adversaire de l'ordinateur dans ce camp, ou l'enlève.
+func toggle_computer(faction: int) -> void:
+	if not can_toggle_computer(faction):
+		return
+	var peer: Variant = factions.find_key(faction)
+	if peer != null:
+		factions.erase(peer)
+	else:
+		factions[mini(factions.keys().min(), 0) - 1] = faction
+
+
+func has_computers() -> bool:
+	return factions.keys().any(is_computer)
+
+
+## Avec : un premier adversaire prend un camp libre. Sans : ils partent tous.
+func set_computers(are_wanted: bool) -> void:
+	if are_wanted == has_computers():
+		return
+	for index: int in range(FACTIONS.size() - 1, -1, -1):
+		if are_wanted:
+			toggle_computer(FACTIONS[index])
+			if has_computers():
+				return
+		elif has_computer(FACTIONS[index]):
+			toggle_computer(FACTIONS[index])
+
+
+func has_computer(faction: int) -> bool:
+	var peer: Variant = factions.find_key(faction)
+	return peer != null and is_computer(peer)
+
+
+func can_toggle_computer(faction: int) -> bool:
+	if faction not in FACTIONS:
+		return false
+	var peer: Variant = factions.find_key(faction)
+	return has_computer(faction) or (peer == null and not is_full())
 
 
 func can_choose(peer_id: int, faction: int) -> bool:

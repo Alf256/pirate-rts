@@ -124,14 +124,34 @@ func set_trial(is_trial: bool) -> void:
 		_share_lobby()
 
 
+## Réservé à l'hôte. Partie avec ou sans adversaires de l'ordinateur.
+func set_computers(are_wanted: bool) -> void:
+	if is_host() and _host == null:
+		_lobby.set_computers(are_wanted)
+		_share_lobby()
+
+
+## Réservé à l'hôte. Ajoute ou enlève un adversaire joué par l'ordinateur.
+func toggle_computer(faction: int) -> void:
+	if is_host() and _host == null:
+		_lobby.toggle_computer(faction)
+		_share_lobby()
+
+
 ## Réservé à l'hôte.
 func start_match() -> void:
 	if not is_host() or _host != null or not _lobby.can_start():
 		return
-	for peer_id: int in _lobby.factions:
-		_player_ids[peer_id] = _lobby.player_id_of(peer_id)
 	var rules: Balance = Balance.trial() if _lobby.is_trial else balance
-	_host = MatchHost.new(Simulation.new(_lobby.match_config(), rules))
+	var config: MatchConfig = _lobby.match_config()
+	var simulation := Simulation.new(config, rules)
+	_host = MatchHost.new(simulation)
+	for peer_id: int in _lobby.factions:
+		var player_id: int = _lobby.player_id_of(peer_id)
+		if Lobby.is_computer(peer_id):
+			_host.add_computer(player_id, ComputerPlayer.new(simulation, player_id, rules, config.map))
+		else:
+			_player_ids[peer_id] = player_id
 	_host.view_ready.connect(_on_view_ready)
 	_host.event_ready.connect(_on_event_ready)
 	_host.pause_changed.connect(_on_pause_changed)
@@ -283,7 +303,7 @@ func _choose_faction_for(peer_id: int, faction: int) -> void:
 
 func _share_lobby() -> void:
 	for peer_id: int in _lobby.factions:
-		if peer_id != HOST_PEER:
+		if peer_id != HOST_PEER and not Lobby.is_computer(peer_id):
 			_receive_lobby.rpc_id(peer_id, _lobby.to_dict())
 	lobby_changed.emit(_lobby)
 

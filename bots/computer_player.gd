@@ -1,7 +1,8 @@
-class_name ScriptedPlayer
+class_name ComputerPlayer
 extends RefCounted
-## Joueur scripté pour les tests de partie entière. Comme un vrai joueur, il ne
-## connaît que sa vue et la carte, et n'agit que par des ordres.
+## Adversaire joué par l'ordinateur : l'hôte en ajoute dans le salon, et les tests jouent des
+## parties entières avec lui. Comme un vrai joueur, il ne connaît que sa vue et la carte, et
+## n'agit que par des ordres.
 
 ## Seul refus normal : le brouillard cache qu'un autre a réservé l'emplacement.
 const EXPECTED_REFUSAL: String = "déjà réservé"
@@ -12,6 +13,22 @@ const POWDER: int = 100
 const LAST_PORT_LEVEL: int = 3
 const PATROL_X: float = 420.0
 const PATROL_HEIGHTS: Array[float] = [-60.0, 200.0, 60.0, -200.0]
+## Ses navires de guerre ne vont pas chercher les autres avant ce temps de partie.
+const PEACE_TIME: float = 240.0
+const WARSHIPS: Array[int] = [ShipClass.FRIGATE, ShipClass.SHIP_OF_THE_LINE]
+
+const PLACES_AT_ONCE: float = 12.0
+
+
+class SawmillSearch:
+	extends RefCounted
+	var port_id: int
+	## Places à regarder, puis les arbres autour de celles qui conviennent.
+	var places: PackedVector2Array
+	var trees: Dictionary[Vector2, int] = {}
+	## Les meilleures d'abord, une fois toutes les places regardées.
+	var ranked: Array[Vector2] = []
+
 
 ## Un marchand imprudent exporte avec son seul navire et ne construit rien avant
 ## d'avoir perdu son navire amiral.
@@ -23,6 +40,12 @@ var _player_id: int
 var _balance: Balance
 var _map: SeaMap
 var _patrol_index: int = 0
+## Décisions qui restent à prendre dans ce tour.
+var _steps: Array[Callable] = []
+## La recherche d'une place pour sa scierie, ou null. Elle s'étale sur plusieurs décisions, de
+## `_budget` places chacune.
+var _search: SawmillSearch
+var _budget: float = PLACES_AT_ONCE
 ## Vue gardée jusqu'au prochain ordre : la copier coûte cher.
 var _cached_view: PlayerView
 
@@ -34,31 +57,64 @@ func _init(simulation: Simulation, player_id: int, balance: Balance, map: SeaMap
 	_map = map
 
 
+## Prend toutes ses décisions d'un coup.
 func play() -> void:
+	_budget = INF
 	_cached_view = null
+	while _decide():
+		pass
+
+
+## Prend une seule décision, pour ne jamais retenir l'image de l'hôte. Renvoie faux quand il a
+## fait le tour de sa colonie et de ses navires.
+func think() -> bool:
+	_cached_view = null
+	return _decide()
+
+
+func _decide() -> bool:
+	if _steps.is_empty():
+		_steps.assign([_learn, _manage_colonies, _open_deposits])
+		for ship: Ship in _view().own_ships():
+			_steps.append(_command.bind(ship.id))
+	var step: Callable = _steps.pop_front()
+	step.call()
+	if _search != null:
+		# Il continue de chercher où poser sa scierie.
+		_steps.push_front(_open_deposits)
+	return not _steps.is_empty()
+
+
+func _manage_colonies() -> void:
 	var view: PlayerView = _view()
-	var is_merchant: bool = Faction.is_merchant(view.players[_player_id].faction)
 	if not _arms_cost(view).is_empty():
 		_prepare_arms(view)
 	elif not is_reckless:
 		_upgrade(view)
 		if _port_to_upgrade(_view()) == null:
 			_build(_view())
-	_open_deposits()
-	for ship: Ship in view.own_ships():
-		# Sur sa cale, un navire neuf n'obéit pas encore.
-		if ship.is_protected or ship.founding_site_id != 0 or ship.launching != null:
-			continue
-		if ship.is_raft:
-			_play_raft(ship)
-			continue
-		_equip(ship)
-		if not is_merchant and _arm(ship):
-			continue
-		if is_merchant:
-			_play_merchant(ship)
-		else:
-			_play_pirate(ship)
+
+
+func _command(ship_id: int) -> void:
+	var view: PlayerView = _view()
+	var ship: Ship = view.ships.get(ship_id)
+	# Sur sa cale, un navire neuf n'obéit pas encore. Un autre a pu être coulé ou pris.
+	if ship == null or ship.owner_id != _player_id or ship.is_trader or (
+		ship.is_protected or ship.founding_site_id != 0 or ship.launching != null
+	):
+		return
+	if ship.is_raft:
+		_play_raft(ship)
+		return
+	_equip(ship)
+	if _arm(ship):
+		return
+	if not Faction.is_merchant(view.players[_player_id].faction):
+		_play_pirate(ship)
+	elif _is_warship(ship):
+		_play_warship(ship)
+	else:
+		_play_merchant(ship)
 
 
 ## Rejoint un port, puis paie dès que possible.
@@ -86,11 +142,11 @@ func _need_of(ship: Ship) -> int:
 	return POWDER if ship.powder == 0 else Ammo.NONE
 
 
-## Ce que coûte la prochaine étape pour armer un navire pirate : un chantier naval, puis un
+## Ce que coûte la prochaine étape pour armer un navire : un chantier naval, puis un
 ## lot. La poudre se paie en l'embarquant. Vide s'il n'y a rien à payer.
 func _arms_cost(view: PlayerView) -> Dictionary[int, int]:
 	var faction: int = view.players[_player_id].faction
-	if Faction.is_merchant(faction) or view.own_ports().is_empty():
+	if view.own_ports().is_empty():
 		return {}
 	var need: int = _next_need(view)
 	if need == Ammo.NONE:
@@ -110,9 +166,17 @@ func _arms_cost(view: PlayerView) -> Dictionary[int, int]:
 
 func _next_need(view: PlayerView) -> int:
 	for ship: Ship in view.own_ships():
-		if not ship.is_raft and _need_of(ship) != Ammo.NONE:
+		if _carries_guns(ship) and _need_of(ship) != Ammo.NONE:
 			return _need_of(ship)
 	return Ammo.NONE
+
+
+## Les Pirates arment tout, sauf leurs baleiniers. Un marchand n'arme que ses navires de guerre,
+## et seulement cale vide.
+func _carries_guns(ship: Ship) -> bool:
+	if ship.is_raft or ship.has_cargo or ship.ship_class == ShipClass.WHALER:
+		return false
+	return ship.ship_class in WARSHIPS or not Faction.is_merchant(_view().players[_player_id].faction)
 
 
 func _prepare_arms(view: PlayerView) -> void:
@@ -130,7 +194,7 @@ func _arm(ship: Ship) -> bool:
 	var view: PlayerView = _view()
 	var yard: Port = _yard(view)
 	var need: int = _need_of(ship)
-	if need == Ammo.NONE or yard == null:
+	if need == Ammo.NONE or yard == null or not _carries_guns(ship):
 		return false
 	if GunsmithSystem.yard_near(_balance, ship, view.own_ports()) == null:
 		if not ship.has_destination:
@@ -171,13 +235,35 @@ func _equip(ship: Ship) -> void:
 	if ship.ship_class == ShipClass.SMALL and ShipClassSystem.missing_experience(_balance, ship) == 0:
 		if Cost.missing(port, _balance.class_cost).is_empty():
 			_submit(ShipClassSystem.choose_order(
-				ship.id, ShipClass.GALLEON if Faction.is_merchant(faction) else ShipClass.FRIGATE
+				ship.id, ShipClass.GALLEON if _wants_galleon(view, faction) else ShipClass.FRIGATE
 			))
 			return
 	for module: int in ShipModule.open_choices(ship, faction):
 		var cost: Dictionary[int, int] = Cost.for_faction(_balance.module_cost[module], faction)
 		if Cost.missing(port, cost).is_empty():
 			_submit(ModuleSystem.install_order(ship.id, module))
+			return
+
+
+## Un marchand garde une frégate pour deux galions.
+func _wants_galleon(view: PlayerView, faction: int) -> bool:
+	if not Faction.is_merchant(faction):
+		return false
+	var classes: Array = view.own_ships().map(func(ship: Ship) -> int: return ship.ship_class)
+	return classes.count(ShipClass.GALLEON) < 2 * (1 + classes.count(ShipClass.FRIGATE))
+
+
+## Choisit une spécialité de son camp, puis achète ses compétences dès qu'il a les points.
+func _learn() -> void:
+	var player: Player = _view().players[_player_id]
+	if player.specialty == Skill.Specialty.NONE:
+		_submit(SkillSystem.specialty_order(
+			Skill.SPECIALTIES[player.faction][_player_id % Skill.SPECIALTIES[player.faction].size()]
+		))
+		return
+	for skill: Skill in Balance.skill_list.values():
+		if SkillSystem.learn_refusal(_balance, player, skill).is_empty():
+			_submit(SkillSystem.learn_order(skill))
 			return
 
 
@@ -197,6 +283,33 @@ func _play_merchant(ship: Ship) -> void:
 		# Rien à exporter tant qu'aucune exploitation n'est bâtie.
 		if loading != null:
 			_submit(loading)
+
+
+## Une frégate ou un vaisseau de ligne qui a de quoi tirer. Sans canons, il commerce.
+func _is_warship(ship: Ship) -> bool:
+	return ship.ship_class in WARSHIPS and ship.is_armed() and not ship.has_cargo
+
+
+## Attaque l'ennemi le plus proche, sinon croise devant les ports de départ des autres.
+func _play_warship(ship: Ship) -> void:
+	if ship.is_repair_ordered or _repair(ship):
+		return
+	if ship.hull < _balance.max_hull_of(ship) * REPAIR_BELOW:
+		if not ship.has_destination or ship.attack_target_id != 0:
+			_submit(MovementSystem.move_order([ship.id], _nearest_port(ship).position))
+		return
+	var prey: Ship = _nearest_prey(ship)
+	if prey != null:
+		if ship.attack_target_id != prey.id:
+			_submit(AttackSystem.attack_order([ship.id], prey.id))
+	elif not ship.has_destination and _view().time > PEACE_TIME:
+		var home: Vector2 = _nearest_port(ship).position
+		var goals: Array[Vector2] = _map.start_positions.filter(
+			func(place: Vector2) -> bool: return place.distance_to(home) > _balance.port_cannon_range * 2.0
+		)
+		if not goals.is_empty():
+			_patrol_index += 1
+			_submit(MovementSystem.move_order([ship.id], goals[_patrol_index % goals.size()]))
 
 
 func _play_pirate(ship: Ship) -> void:
@@ -319,26 +432,48 @@ func _open_deposits() -> void:
 ## La première scierie passe avant tout : son bois est gardé. Comme un vrai joueur, il la pose
 ## là où elle a le plus d'arbres : ceux tout près d'elle ne repoussent pas.
 func _build_sawmill(view: PlayerView, port: Port) -> bool:
+	if _search == null or _search.port_id != port.id:
+		_search = SawmillSearch.new()
+		_search.port_id = port.id
+		_search.places = BuildingGround.places_around(
+			port.position, _balance.building_reach(Building.SAWMILL)
+		)
+	var left: float = _budget
 	var taken: PackedVector2Array = BuildingGround.taken_by(_map, port, view.worksites_of(port.id))
-	var trees: Dictionary[Vector2, int] = {}
-	for place: Vector2 in TestMaps.places_around(
-		port.position, _balance.building_reach(Building.SAWMILL)
-	):
+	while not _search.places.is_empty():
+		if left <= 0.0:
+			return true
+		left -= 1.0
+		var place: Vector2 = _search.places[-1]
+		_search.places.remove_at(_search.places.size() - 1)
 		if BuildingGround.rejection_for(
 			_balance, _map, _simulation._state.felled, port.position, taken,
 			Building.SAWMILL, place
 		).is_empty():
-			trees[place] = Sawmill.trees_around(
+			var trees: int = Sawmill.trees_around(
 				_balance, _map, _simulation._state.felled, place
 			).size()
-	var places: Array[Vector2] = trees.keys()
-	places.sort_custom(func(a: Vector2, b: Vector2) -> bool: return trees[a] > trees[b])
-	for place: Vector2 in places:
+			if trees > 0:
+				_search.trees[place] = trees
+		if _search.places.is_empty():
+			var trees: Dictionary[Vector2, int] = _search.trees
+			_search.ranked = trees.keys()
+			_search.ranked.sort_custom(
+				func(a: Vector2, b: Vector2) -> bool: return trees[a] > trees[b]
+			)
+			left = minf(left, 1.0)
+	while not _search.ranked.is_empty():
+		if left <= 0.0:
+			return true
+		left -= _budget if _budget < INF else 0.0
+		var place: Vector2 = _search.ranked.pop_front()
 		# Une charrette doit pouvoir y venir.
-		if trees[place] > 0 and RoadSystem.can_reach(
+		if RoadSystem.can_reach(
 			_simulation._state, _simulation._state.ports[port.id], Building.SAWMILL, place, 0
 		):
+			_search = null
 			return _submit(BuildingSystem.build_order(port.id, Building.SAWMILL, place))
+	_search = null
 	return false
 
 
