@@ -59,6 +59,16 @@ static func taken_by(map: SeaMap, port: Port, sites: Array[Worksite]) -> PackedV
 	return taken
 
 
+## La clôture d'un domaine n'entoure que lui : "", ou la raison du refus.
+static func refusal_of_farms(
+	balance: Balance, map: SeaMap, port: Port, sites: Array[Worksite], place: Vector2
+) -> String:
+	for domain: FarmDomain in FarmDomain.extended_in(balance, map, port, sites):
+		if domain.is_fenced() and Geometry2D.is_point_in_polygon(place, domain.outline()):
+			return "La clôture d'une exploitation entoure cette place"
+	return ""
+
+
 static func _sides(map: SeaMap, place: Vector2, turn: int) -> PackedVector2Array:
 	return SawmillYard.sides(place, Doorway.heading_of(map, Building.SAWMILL, place, turn))
 

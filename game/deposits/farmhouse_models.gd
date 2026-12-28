@@ -116,14 +116,8 @@ const BAKERIES: Array[PackedScene] = [
 	preload("res://assets/models/bakery_4.glb"),
 	preload("res://assets/models/bakery_5.glb"),
 ]
-## La clôture du domaine d'une scierie : seule, agrandie pour la scie à eau, pour la pépinière,
-## puis pour les deux (`sawmill_extensions.js`).
-const SAWMILL_FENCES: Array[PackedScene] = [
-	preload("res://assets/models/sawmill_fence_0.glb"),
-	preload("res://assets/models/sawmill_fence_1.glb"),
-	preload("res://assets/models/sawmill_fence_2.glb"),
-	preload("res://assets/models/sawmill_fence_3.glb"),
-]
+## La clôture d'une scierie sans extension (`sawmill_extensions.js`). Ensuite, `FarmFence`.
+const SAWMILL_FENCE: PackedScene = preload("res://assets/models/sawmill_fence.glb")
 ## La scie à eau et la pépinière d'une scierie, dans le repère de celle-ci (`sawmill_extensions.js`).
 const WATER_SAWS: Dictionary[int, Array] = {
 	Faction.FRENCH: [
@@ -210,10 +204,6 @@ static func mill_scene(faction: int, level: int) -> PackedScene:
 ## Un camp que personne ne joue prend l'allure des Français.
 static func _of(models: Dictionary[int, Array], faction: int) -> Array:
 	return models.get(faction, models[Faction.FRENCH])
-
-
-static func sawmill_fence(has_saw: bool, has_nursery: bool) -> PackedScene:
-	return SAWMILL_FENCES[int(has_saw) + 2 * int(has_nursery)]
 
 
 static func water_saw_scene(faction: int, level: int) -> PackedScene:

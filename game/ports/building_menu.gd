@@ -9,6 +9,8 @@ extends Control
 
 signal selected(port_id: int)
 signal order_given(order: Order)
+## Une extension à bâtir : le joueur choisit d'abord sa place.
+signal extension_wanted(order: Order)
 ## La Tour dont le menu est ouvert, à ce niveau : 0 en chantier, -1 si ce n'est pas une Tour.
 signal tower_shown(balance: Balance, place: Vector2, turn: int, level: int)
 
@@ -56,7 +58,20 @@ var _place: Vector2
 
 
 func _ready() -> void:
-	_actions.order_given.connect(order_given.emit)
+	_actions.order_given.connect(_give)
+
+
+func _give(order: Order) -> void:
+	var port: Port = _view.ports.get(order.target_id)
+	if port != null and order.type in FarmExtensionSystem.EXTENSIONS:
+		var index: int = -1 if _is_farm() else port.building_at(_place)
+		if FarmExtension.level_of(
+			port, FarmExtensionSystem.EXTENSIONS[order.type],
+			_goods if index < 0 else Building.HARVESTS[port.buildings[index]], index
+		) == 0:
+			extension_wanted.emit(order)
+			return
+	order_given.emit(order)
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
@@ -166,7 +181,18 @@ func _building_target(port: Port, building: int, place: Vector2) -> Target:
 	if building in PortWing.PIECES:
 		for spot: Vector2 in PortExtension.wing_at(_map, building, place).spine():
 			target.spots[spot] = HOUSE_RADIUS
+	var index: int = port.building_at(place)
+	if Building.is_exploitation(building) and index >= 0:
+		_add_extensions(target, FarmDomain.of_building(
+			_view.balance(), _map, port, _view.worksites_of(port.id), index
+		))
 	return target
+
+
+## Ses extensions se touchent aussi, où que le joueur les ait posées.
+func _add_extensions(target: Target, domain: FarmDomain) -> void:
+	for spot: ExtensionSpot in domain.spots:
+		target.spots[spot.place] = HOUSE_RADIUS
 
 
 func _farm_target(port: Port, goods: int) -> Target:
@@ -177,10 +203,9 @@ func _farm_target(port: Port, goods: int) -> Target:
 	target.place = deposit.position
 	target.spots[deposit.position] = FIELD_RADIUS
 	target.spots[_map.farmhouse_place(deposit)] = HOUSE_RADIUS
-	if FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1) > 0:
-		target.spots[_map.mill_place(deposit)] = HOUSE_RADIUS
-	if FarmExtension.level_of(port, FarmExtension.BAKERY, goods, -1) > 0:
-		target.spots[_map.bakery_place(deposit)] = HOUSE_RADIUS
+	_add_extensions(target, FarmDomain.of_farm(
+		_view.balance(), _map, port, _view.worksites_of(port.id), deposit
+	))
 	return target
 
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://20kf8v5l223c"
-path="res://.godot/imported/farm_fence_rock_2.glb-f7e4ec0d6812bb8fb632960ae9ad5631.scn"
+uid="uid://hop0t61l4hbd"
+path="res://.godot/imported/farm_fence_panel_4.glb-b0c1a9b2491a116c87c1b4ddc9265842.scn"
 
 [deps]
 
-source_file="res://assets/models/farm_fence_rock_2.glb"
-dest_files=["res://.godot/imported/farm_fence_rock_2.glb-f7e4ec0d6812bb8fb632960ae9ad5631.scn"]
+source_file="res://assets/models/farm_fence_panel_4.glb"
+dest_files=["res://.godot/imported/farm_fence_panel_4.glb-b0c1a9b2491a116c87c1b4ddc9265842.scn"]
 
 [params]
 

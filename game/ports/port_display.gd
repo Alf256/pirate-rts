@@ -19,6 +19,8 @@ var _own_ids: Array[int] = []
 var _towns: Dictionary[int, PackedVector2Array] = {}
 ## Camp montré pour chaque port.
 var _owners: Dictionary[int, int] = {}
+## Places d'extensions où plus rien ne pousse.
+var _cleared: Dictionary[Vector2, bool] = {}
 var _selected_id: int = 0
 var _opened_id: int = 0
 
@@ -81,7 +83,7 @@ func _remove(port_id: int) -> void:
 
 func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> void:
 	var node: PortNode = _nodes[port.id]
-	_level_town(port, sites, balance.harvest_range)
+	_level_town(port, sites, balance)
 	for index: int in range(node.building_count(), port.buildings.size()):
 		var building: int = port.buildings[index]
 		var place: Vector2 = port.building_places[index]
@@ -92,19 +94,14 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 	var risen: Array[Worksite] = _new_extensions(port, sites)
 	for index: int in port.buildings.size():
 		node.show_building_level(index, port.building_levels[index])
-		node.show_reserve(index, port.building_reserves[index])
-		node.show_sawmill_extensions(
-			index, port.building_saws[index], port.building_nurseries[index]
-		)
-		var works: Array[int] = []
-		for site: Worksite in risen:
-			if port.building_at(site.place) == index:
-				works.append(site.extension)
-		node.show_sawmill_fence(
-			index,
-			port.building_saws[index] > 0 or FarmExtension.WATER_SAW in works,
-			port.building_nurseries[index] > 0 or FarmExtension.NURSERY in works
-		)
+		if Building.is_exploitation(port.buildings[index]):
+			node.show_domain(
+				index, FarmDomain.of_building(balance, _map, port, sites, index), port.roads
+			)
+			node.show_reserve(index, port.building_reserves[index])
+			node.show_sawmill_extensions(
+				index, port.building_saws[index], port.building_nurseries[index]
+			)
 		node.show_stopped(index, port.is_stopped(index))
 		node.show_solidity(
 			index, 1.0 - port.damage_of(index) / balance.building_solidity(
@@ -183,7 +180,7 @@ func _wing_of(port: Port, building: int) -> PortWing:
 
 
 ## À faire avant de poser les modèles sur le sol. Une aile aplanit la plage tout du long.
-func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> void:
+func _level_town(port: Port, sites: Array[Worksite], balance: Balance) -> void:
 	var places: PackedVector2Array = []
 	var levels: Dictionary[Vector2, Vector2] = {}
 	for index: int in port.buildings.size():
@@ -191,18 +188,21 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 		if port.buildings[index] == Building.SAWMILL:
 			_level_yard(port.building_places[index], port.building_turns[index], places, levels)
 	for goods: int in port.opened:
-		var deposit: Deposit = _map.deposit_for(port.position, harvest_range, goods)
+		var deposit: Deposit = _map.deposit_for(port.position, balance.harvest_range, goods)
 		places.append(_map.farmhouse_place(deposit))
-		var in_yard: int = FarmExtension.in_yard(goods)
-		if FarmExtension.level_of(port, in_yard, goods, -1) > 0 or sites.any(
-			func(site: Worksite) -> bool:
-				return site.goods == goods and site.extension == in_yard and in_yard != FarmExtension.NONE
-		):
-			places.append(_map.mill_place(deposit))
-			if _map.farm_yard(deposit).has_wheat:
-				for spot: Vector2 in _map.farm_yard(deposit).wheat_ground():
-					places.append(spot)
-					levels[spot] = deposit.position
+		if _map.farm_yard(deposit).has_wheat and FarmDomain.of_farm(
+			balance, _map, port, sites, deposit
+		).has(FarmExtension.MILL):
+			for spot: Vector2 in _map.farm_yard(deposit).wheat_ground():
+				places.append(spot)
+				levels[spot] = deposit.position
+	for domain: FarmDomain in FarmDomain.extended_in(balance, _map, port, sites):
+		for spot: ExtensionSpot in domain.spots:
+			if spot.place not in places:
+				places.append(spot.place)
+				if spot.place not in _cleared:
+					_cleared[spot.place] = true
+					ground_taken.emit(spot.place, spot.radius())
 	for site: Worksite in sites:
 		if site.kind == Worksite.Kind.BUILDING and site.place not in port.building_places:
 			places.append_array(_ground_of(port, site.building, site.place))

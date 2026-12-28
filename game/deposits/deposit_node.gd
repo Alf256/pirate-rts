@@ -19,24 +19,14 @@ const FENCES: Dictionary[int, PackedScene] = {
 	1: preload("res://assets/models/farm_fence_left.glb"),
 	3: preload("res://assets/models/farm_fence_right.glb"),
 }
-## Avec un moulin, elle s'agrandit de son côté (`FarmYard.mill_side`) et, à l'opposé, entoure le
-## champ de blé et la place d'une boulangerie. Le blé n'est jamais du côté de l'ouverture
-## (`FarmYard.taken_sides`).
-const MILL_FENCES: Dictionary[int, Dictionary] = {
-	2: {
-		-1: preload("res://assets/models/farm_fence_back_1.glb"),
-		1: preload("res://assets/models/farm_fence_back_2.glb"),
-	},
-	1: {1: preload("res://assets/models/farm_fence_left_2.glb")},
-	3: {-1: preload("res://assets/models/farm_fence_right_1.glb")},
+## Le potager, le bois et les meules de cette cour, tant qu'aucune extension ne prend leur place.
+const YARDS: Dictionary[int, PackedScene] = {
+	2: preload("res://assets/models/farm_yard_back.glb"),
+	1: preload("res://assets/models/farm_yard_left.glb"),
+	3: preload("res://assets/models/farm_yard_right.glb"),
 }
-## Devant une roche, elle n'entoure que la cour.
+## Devant une roche, elle n'entoure que la cour. Dès la première extension, `FarmFence` la remplace.
 const ROCK_FENCE: PackedScene = preload("res://assets/models/farm_fence_rock.glb")
-## Avec une indigoterie, de même.
-const WORKS_FENCES: Dictionary[int, PackedScene] = {
-	-1: preload("res://assets/models/farm_fence_rock_1.glb"),
-	1: preload("res://assets/models/farm_fence_rock_2.glb"),
-}
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
@@ -76,16 +66,18 @@ var _plants: MeshInstance3D
 var _is_reaping: bool = false
 ## Le chemin du retour, refait quand la maison ou la clôture change.
 var _path: FarmPath
-## Niveaux de la maison et de la réserve que ce chemin contourne, puis 1 avec un moulin, et le
-## niveau de la boulangerie.
-var _path_levels: Array[int] = []
+## Le niveau de la maison et ce que ce chemin contourne.
+var _path_state: Array = []
 var _mill: YardExtensionNode
 var _bakery: YardExtensionNode
 var _wheat: WheatFieldNode
 var _pickers: FieldCrew
 var _level: int = 1
+## Celle d'une exploitation sans extension, puis celle qui entoure tout le domaine.
 var _fence: Node3D
 var _fence_scene: PackedScene
+var _wide_fence: FarmFence
+var _dressing: Node3D
 
 @onready var _body: Node3D = $Body
 @onready var _ring: RangeRing = $Ring
@@ -137,6 +129,10 @@ func show_state(state: int) -> void:
 			_bakery = null
 		_fence = null
 		_fence_scene = null
+		_dressing = null
+		if _wide_fence != null:
+			_wide_fence.queue_free()
+			_wide_fence = null
 	for model: Node in _body.get_children():
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
@@ -218,9 +214,12 @@ func reaped() -> float:
 ## après `show_turn`.
 ## `mill_level` : 0 tant que son moulin, ou son indigoterie, n'est pas bâti, et
 ## `bakery_level` de même. `site` : les travaux de la maison ou d'une extension, ou null.
+## `domain` : où le joueur a posé ses extensions ; sans lui, elles sont à leur place habituelle.
+## `roads` : les routes qui traversent la clôture.
 func show_house(
 	faction: int, level: int, yard: FarmYard, reserve_level: int = 0, mill_level: int = 0,
-	bakery_level: int = 0, site: Worksite = null
+	bakery_level: int = 0, site: Worksite = null, domain: FarmDomain = null,
+	roads: Array[PackedVector2Array] = []
 ) -> void:
 	if _house == null:
 		_house = FarmhouseNode.new()
@@ -238,26 +237,40 @@ func show_house(
 	var reserve_site: Worksite = site if (
 		reserve_level == 0 and under_way == FarmExtension.RESERVE
 	) else null
-	# La cour s'agrandit dès le début des travaux.
-	var has_mill: bool = mill_level > 0 or mill_site != null
-	var has_bakery: bool = bakery_level > 0 or bakery_site != null
-	_enclose(yard, has_mill)
-	_mill = _show_in_yard(_mill, mill, faction, mill_level, yard, mill_site)
+	# La clôture s'agrandit dès le début des travaux.
+	if domain == null:
+		domain = FarmDomain.of_yard(
+			MapSpace.to_map(position), yard, -_body.rotation.y, _goods in Deposit.IN_THE_ROCK
+		)
+	var standing: Dictionary[int, bool] = {
+		mill: mill_level > 0 or mill_site != null,
+		FarmExtension.BAKERY: bakery_level > 0 or bakery_site != null,
+		FarmExtension.RESERVE: reserve_level > 0 or reserve_site != null,
+	}
+	for extension: int in standing:
+		if standing[extension]:
+			domain.settle(extension)
+	_enclose(yard, domain, roads)
+	_mill = _show_in_yard(_mill, mill, faction, mill_level, yard, domain, mill_site)
 	_bakery = _show_in_yard(
-		_bakery, FarmExtension.BAKERY, faction, bakery_level, yard, bakery_site
+		_bakery, FarmExtension.BAKERY, faction, bakery_level, yard, domain, bakery_site
 	)
 	_level = level
+	var reserve: ExtensionSpot = domain.spot_of(FarmExtension.RESERVE)
+	if reserve != null:
+		_house.seat_reserve(_on_ground(reserve.place), ExtensionModels.yaw_of(
+			reserve.extension, yard.outward, _house.rotation.y, reserve.turn
+		))
 	_show_wheat(yard if yard.has_wheat and mill_level > 0 else null)
 	_house.show_house(faction, level, _goods, reserve_level)
 	_house.show_reserve_site(_goods, -1.0 if reserve_site == null else reserve_site.progress())
 	_show_works(site if [mill_site, bakery_site, reserve_site].count(null) == 3 else null)
-	var levels: Array[int] = [
-		level, 1 if reserve_site != null else reserve_level, int(has_mill),
-		maxi(bakery_level, int(has_bakery))
-	]
-	if _path == null or _path_levels != levels:
-		_path = _find_path(faction, levels, yard)
-		_path_levels = levels
+	var state: Array = [level, bakery_level] + domain.spots.map(
+		func(spot: ExtensionSpot) -> Vector3: return Vector3(spot.place.x, spot.place.y, spot.turn)
+	)
+	if _path == null or _path_state != state:
+		_path = _find_path(faction, level, bakery_level, yard, domain)
+		_path_state = state
 
 
 ## Les améliorations de ce qui est déjà bâti.
@@ -278,28 +291,47 @@ func _show_works(site: Worksite) -> void:
 
 ## `node` : celui de cette extension, ou null tant qu'elle n'y est pas. Rend celui qui reste.
 func _show_in_yard(
-	node: YardExtensionNode, extension: int, faction: int, level: int, yard: FarmYard, site: Worksite
+	node: YardExtensionNode, extension: int, faction: int, level: int, yard: FarmYard,
+	domain: FarmDomain, site: Worksite
 ) -> YardExtensionNode:
 	if level == 0 and site == null:
 		if node != null:
 			node.queue_free()
 		return null
+	var spot: ExtensionSpot = domain.spot_of(extension)
 	if node == null:
 		node = YardExtensionNode.new()
 		add_child(node)
-		node.global_position = _on_ground(
-			yard.bakery_place() if extension == FarmExtension.BAKERY else yard.mill_place()
-		)
+	node.global_position = _on_ground(spot.place)
+	var yaw: float = ExtensionModels.yaw_of(
+		extension, yard.outward, _house.rotation.y, spot.turn
+	)
 	if site != null:
-		node.show_site(extension, faction, yard.outward, site.progress())
+		node.show_site(extension, faction, yaw, site.progress())
 	else:
-		node.show_extension(extension, faction, level, yard.outward)
+		node.show_extension(extension, faction, level, yaw)
 	return node
 
 
-## Une seule clôture : la maison et l'ouvrage font une même ferme.
-func _enclose(yard: FarmYard, has_mill: bool) -> void:
-	var scene: PackedScene = _fence_of(yard, has_mill)
+## Une seule clôture : la maison, l'ouvrage et leurs extensions font une même ferme.
+func _enclose(yard: FarmYard, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:
+	_dress(yard, domain)
+	if not domain.spots.is_empty():
+		if _fence != null:
+			_fence.queue_free()
+			_fence = null
+			_fence_scene = null
+		if _wide_fence == null:
+			_wide_fence = FarmFence.new()
+			add_child(_wide_fence)
+			_wide_fence.top_level = true
+			_wide_fence.global_transform = Transform3D.IDENTITY
+		_wide_fence.show_around(domain.outline(), domain.ways() + roads, _ground)
+		return
+	if _wide_fence != null:
+		_wide_fence.queue_free()
+		_wide_fence = null
+	var scene: PackedScene = _fence_of(yard)
 	if scene == _fence_scene:
 		return
 	if _fence != null:
@@ -315,11 +347,20 @@ func _enclose(yard: FarmYard, has_mill: bool) -> void:
 		)
 
 
-func _fence_of(yard: FarmYard, has_mill: bool) -> PackedScene:
-	if _goods in Deposit.IN_THE_ROCK:
-		return WORKS_FENCES[yard.mill_side] if has_mill else ROCK_FENCE
-	var side: int = _fence_side(yard)
-	return MILL_FENCES[side][yard.mill_side] if has_mill else FENCES[side]
+func _dress(yard: FarmYard, domain: FarmDomain) -> void:
+	var is_dressed: bool = _goods not in Deposit.IN_THE_ROCK and domain.is_yard_clear()
+	if is_dressed == (_dressing != null):
+		return
+	if is_dressed:
+		_dressing = FactionModels.create(YARDS[_fence_side(yard)])
+		_body.add_child(_dressing)
+	else:
+		_dressing.queue_free()
+		_dressing = null
+
+
+func _fence_of(yard: FarmYard) -> PackedScene:
+	return ROCK_FENCE if _goods in Deposit.IN_THE_ROCK else FENCES[_fence_side(yard)]
 
 
 func _fence_side(yard: FarmYard) -> int:
@@ -330,32 +371,36 @@ func _fence_side(yard: FarmYard) -> int:
 
 
 ## Un modèle posé là, sans son échelle : les plans au sol sont en unités de carte.
-func _find_path(faction: int, levels: Array[int], yard: FarmYard) -> FarmPath:
+func _find_path(
+	faction: int, level: int, bakery_level: int, yard: FarmYard, domain: FarmDomain
+) -> FarmPath:
 	var body := Transform3D(Basis(Vector3.UP, _body.rotation.y), position)
 	var home := Transform3D(Basis(Vector3.UP, _house.rotation.y), _house.position + position)
 	var pieces: Dictionary[PackedScene, Transform3D] = {
 		_opened_model(): body,
-		FarmhouseModels.house_scene(faction, levels[0]): home,
-		FarmhouseModels.trade_scene(_goods, levels[0]): home,
+		FarmhouseModels.house_scene(faction, level): home,
+		FarmhouseModels.trade_scene(_goods, level): home,
 	}
-	if levels[1] > 0:
-		pieces[ReserveModels.scene(faction, _goods)] = home
-	if _goods in Deposit.IN_THE_ROCK:
-		pieces[_fence_of(yard, levels[2] > 0)] = Transform3D(
-			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), home.origin
-		)
-	else:
-		pieces[_fence_of(yard, levels[2] > 0)] = body
-	if levels[3] > 0:
-		pieces[FarmhouseModels.bakery_scene(levels[3])] = Transform3D(
-			Basis(Vector3.UP, FarmhouseNode.turn_in(yard.outward)),
-			_on_ground(yard.bakery_place())
-		)
 	var spots: Array[Vector2] = [MapSpace.to_map(position), yard.place]
-	if yard.has_wheat and levels[2] > 0:
+	var blocks: Array[Vector3] = []
+	if domain.spots.is_empty():
+		pieces[_fence_of(yard)] = Transform3D(
+			Basis(Vector3.UP, atan2(-yard.outward.x, -yard.outward.y)), home.origin
+		) if _goods in Deposit.IN_THE_ROCK else body
+	for spot: ExtensionSpot in domain.spots:
+		if spot.extension == FarmExtension.BAKERY and bakery_level > 0:
+			pieces[FarmhouseModels.bakery_scene(bakery_level)] = Transform3D(
+				Basis(Vector3.UP, _bakery.rotation.y), _on_ground(spot.place)
+			)
+			spots.append(spot.place)
+		else:
+			blocks.append(Vector3(spot.place.x, spot.place.y, spot.radius() * 0.8))
+	if _dressing != null:
+		pieces[YARDS[_fence_side(yard)]] = body
+	if yard.has_wheat and domain.has(FarmExtension.MILL):
 		pieces[WheatFieldNode.MODEL] = Transform3D(body.basis, _on_ground(yard.wheat_place()))
 		spots.append(yard.wheat_place())
-	return FarmPath.across(pieces, spots)
+	return FarmPath.across(pieces, spots, blocks)
 
 
 func _way_home() -> Array[Vector3]:
@@ -373,6 +418,11 @@ func mill() -> YardExtensionNode:
 
 func bakery() -> YardExtensionNode:
 	return _bakery
+
+
+## La clôture de tout le domaine, ou null sans extension.
+func wide_fence() -> FarmFence:
+	return _wide_fence
 
 
 ## Le blé de son moulin, ou null.

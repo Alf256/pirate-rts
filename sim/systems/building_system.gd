@@ -77,6 +77,9 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	# La place d'une extension est imposée : le port y accède de toute façon.
 	if not refusal.is_empty() or PortExtension.is_extension(building):
 		return refusal
+	refusal = BuildingGround.refusal_of_farms(state.balance, state.map, port, sites, order.target)
+	if not refusal.is_empty():
+		return refusal
 	if not RoadSystem.can_reach(state, port, building, order.target, _turn_of(building, order)):
 		return "Aucune charrette ne peut aller du port à cette place"
 	return ""

@@ -55,13 +55,7 @@ static func create(
 static func fit(
 	model: Node3D, faction: int, goods: int, level: int, building: int = Building.NONE
 ) -> void:
-	var finished: Node3D = scene(faction, goods, building).instantiate()
-	var box := AABB()
-	for part: MeshInstance3D in finished.find_children("*", "MeshInstance3D", true, false):
-		var bounds: AABB = TownLife.within(finished, part) * part.get_aabb()
-		box = bounds if box.size == Vector3.ZERO else box.merge(bounds)
-	finished.free()
-	var foot := Vector3(box.get_center().x, 0.0, box.get_center().z)
+	var foot: Vector3 = ExtensionModels.foot_of(scene(faction, goods, building))
 	model.scale = Vector3.ONE * SIZES[level - 1]
 	model.position = foot * (1.0 - SIZES[level - 1])
 

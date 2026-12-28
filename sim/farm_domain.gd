@@ -44,29 +44,29 @@ var _heading: float = 0.0
 static func of_farm(
 	balance: Balance, map: SeaMap, port: Port, sites: Array[Worksite], deposit: Deposit
 ) -> FarmDomain:
-	var domain := FarmDomain.new()
-	domain.home = deposit.position
-	domain._yard = map.farm_yard(deposit)
-	domain._note_spots(port, sites)
+	var domain: FarmDomain = of_yard(
+		deposit.position, map.farm_yard(deposit),
+		map.gate_turn(deposit, port.position), deposit.rock != Vector2.ZERO
+	)
+	domain._note_spots(port, sites, deposit.goods, -1)
 	domain._doors = [Doorway.of_deposit(map, deposit, port.position)[0]]
-	var field: Vector2 = (
-		FarmGate.FENCE if deposit.rock == Vector2.ZERO else Vector2.ONE * Farmhouse.ROCK_SIDE
-	)
-	var turn: float = (
-		map.gate_turn(deposit, port.position) if deposit.rock == Vector2.ZERO
-		else domain._yard.outward.angle()
-	)
-	domain._grounds.append(_quad(deposit.position, field, turn))
-	var angle: float = domain._yard.outward.angle()
-	domain._grounds.append(_quad(
-		domain._yard.place, Vector2(FarmYard.DEPTH, domain._yard.width) / 2.0, angle
-	))
-	if domain._yard.has_wheat and domain.has(FarmExtension.MILL):
-		domain._grounds.append(_quad(
-			domain._yard.wheat_place(), domain._yard.wheat_size() / 2.0, angle
-		))
 	var middle: Vector2 = (deposit.position + domain._yard.place) / 2.0
 	domain.zone = Vector3(middle.x, middle.y, balance.farm_extension_range)
+	return domain
+
+
+## Sans port ni extension : un gisement tourné de `turn`, et sa cour.
+static func of_yard(place: Vector2, yard: FarmYard, turn: float, is_rock: bool) -> FarmDomain:
+	var domain := FarmDomain.new()
+	domain.home = place
+	domain._yard = yard
+	domain._grounds.append(
+		_quad(place, Vector2.ONE * Farmhouse.ROCK_SIDE, yard.outward.angle()) if is_rock
+		else _quad(place, FarmGate.FENCE, turn)
+	)
+	domain._grounds.append(_quad(
+		yard.place, Vector2(FarmYard.DEPTH, yard.width) / 2.0, yard.outward.angle()
+	))
 	return domain
 
 
@@ -80,7 +80,7 @@ static func of_building(
 	domain._heading = Doorway.heading_of(
 		map, domain._building, domain.home, port.building_turns[index]
 	)
-	domain._note_spots(port, sites)
+	domain._note_spots(port, sites, Building.HARVESTS[domain._building], index)
 	domain._doors = [Doorway.of_building(map, port, index, balance)[0]]
 	if domain._building == Building.SAWMILL:
 		domain._grounds.append(_quad(
@@ -91,13 +91,37 @@ static func of_building(
 	return domain
 
 
-func _note_spots(port: Port, sites: Array[Worksite]) -> void:
+## Les domaines de ce port qui ont au moins une extension, bâtie ou en chantier.
+static func extended_in(
+	balance: Balance, map: SeaMap, port: Port, sites: Array[Worksite]
+) -> Array[FarmDomain]:
+	var found: Array[FarmDomain] = []
+	for goods: int in port.opened:
+		var deposit: Deposit = map.deposit_for(port.position, balance.harvest_range, goods)
+		if deposit != null:
+			found.append(of_farm(balance, map, port, sites, deposit))
+	for index: int in port.buildings.size():
+		if Building.is_exploitation(port.buildings[index]):
+			found.append(of_building(balance, map, port, sites, index))
+	return found.filter(func(domain: FarmDomain) -> bool: return not domain.spots.is_empty())
+
+
+## `goods` et `index` : comme dans `FarmExtension.level_of`.
+func _note_spots(port: Port, sites: Array[Worksite], goods: int, index: int) -> void:
 	for spot: ExtensionSpot in port.extension_spots:
 		if spot.is_at(home):
 			spots.append(spot)
 	for site: Worksite in sites:
 		if site.spot != null and site.spot.is_at(home) and spot_of(site.spot.extension) == null:
 			spots.append(site.spot)
+	for extension: int in FarmExtension.NAMES:
+		if FarmExtension.level_of(port, extension, goods, index) > 0:
+			settle(extension)
+	for site: Worksite in sites:
+		if site.spot == null and site.extension != FarmExtension.NONE and (
+			site.goods == goods if index < 0 else site.place.is_equal_approx(home)
+		):
+			settle(site.extension)
 
 
 func spot_of(extension: int) -> ExtensionSpot:
@@ -105,6 +129,28 @@ func spot_of(extension: int) -> ExtensionSpot:
 		if spot.extension == extension:
 			return spot
 	return null
+
+
+## Une extension dont personne n'a choisi la place est à sa place habituelle.
+func settle(extension: int) -> ExtensionSpot:
+	if not has(extension):
+		spots.append(ExtensionSpot.create(extension, home, usual_place(extension)))
+	return spot_of(extension)
+
+
+## Par où sa charrette entre : un pas dehors, puis un dedans.
+func ways() -> Array[PackedVector2Array]:
+	var found: Array[PackedVector2Array] = []
+	for door: Doorway in _doors:
+		found.append(PackedVector2Array([door.step_out(0.5), door.step_out(-FarmGate.ROOM * 2.0)]))
+	return found
+
+
+## La cour de sa maison est-elle libre de toute extension ?
+func is_yard_clear() -> bool:
+	return spots.all(func(spot: ExtensionSpot) -> bool:
+		return _distance_to(_grounds[1], spot.place) >= spot.radius()
+	)
 
 
 func has(extension: int) -> bool:
@@ -196,7 +242,10 @@ func refusal_of(spot: ExtensionSpot) -> String:
 
 
 func _grounds_with(more: ExtensionSpot) -> Array[PackedVector2Array]:
-	if more == null or more.extension != FarmExtension.MILL or _yard == null or not _yard.has_wheat:
+	var has_mill: bool = has(FarmExtension.MILL) or (
+		more != null and more.extension == FarmExtension.MILL
+	)
+	if not has_mill or _yard == null or not _yard.has_wheat:
 		return _grounds
 	return _grounds + ([_wheat()] as Array[PackedVector2Array])
 

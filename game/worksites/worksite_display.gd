@@ -6,8 +6,6 @@ extends Node3D
 const WORKERS_SCENE: PackedScene = preload("res://game/labourers/labourers_node.tscn")
 ## De la maison d'une exploitation à ses ouvriers.
 const YARD_STEP: float = 3.2
-## Du milieu d'une extension de la scierie aux siens.
-const SIDE_STEP: float = 2.0
 
 var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
@@ -58,14 +56,13 @@ func _spot_of(site: Worksite, view: PlayerView) -> Doorway:
 	if site.kind == Worksite.Kind.BUILDING:
 		return Doorway.of_site(_map, site.building, site.place, site.turn, balance)[0]
 	var index: int = port.building_at(site.place)
-	if site.extension in [FarmExtension.WATER_SAW, FarmExtension.NURSERY]:
-		var heading: float = Doorway.heading_of(
-			_map, Building.SAWMILL, site.place, port.building_turns[index]
-		)
-		var side: Vector2 = SawmillYard.sides(site.place, heading)[
-			int(site.extension == FarmExtension.NURSERY)
-		]
-		return Doorway.create(side, Vector2.from_angle(heading), SIDE_STEP)
+	if site.extension != FarmExtension.NONE and index >= 0:
+		var spot: ExtensionSpot = FarmDomain.of_building(
+			balance, _map, port, [site], index
+		).spot_of(site.extension)
+		return Doorway.create(spot.place, Vector2.from_angle(Doorway.heading_of(
+			_map, port.buildings[index], site.place, port.building_turns[index]
+		)), spot.radius())
 	if index >= 0:
 		return Doorway.of_building(_map, port, index, balance)[0]
 	return Doorway.of_port(_map, port.position, balance)[0]

@@ -39,7 +39,7 @@ const PASSES = [
 ];
 const FENCE = { x: 6.2, z: 5.2, gate: [0.4, 3.2] };
 /** `FarmYard` : la cour de la maison, contre la clôture ou la roche. */
-const YARD = { depth: 7, width: 8.4, mill: 6 };
+const YARD = { depth: 7, width: 8.4 };
 
 /** Les passages d'une disposition, avec leur longueur et la part du tour où ils commencent. */
 function passesOf(layout) {
@@ -201,49 +201,35 @@ function garlands(b, x, z, turn) {
 
 /**
  * La clôture d'une exploitation, d'un seul tenant autour du champ et de la cour de sa
- * maison. `side` : le côté de la cour. Rien ne les sépare. `mill` : 0, ou le côté où la cour
- * s'agrandit pour un moulin (`FarmYard.mill_side` : 1 pour -1, 2 pour 1). De l'autre
- * côté, elle entoure alors le champ de blé, grand comme le premier, et la place d'une boulangerie.
+ * maison. `side` : le côté de la cour. Rien ne les sépare. Dès que le joueur ajoute une extension,
+ * `FarmFence` la remplace par des travées (`panel`) autour de tout le domaine.
  */
-function enclosure(side, mill = 0) {
+function enclosure(side) {
   const b = new Builder();
   const { x, z, gate: [left, right] } = FENCE;
   // À l'envers, pour que les jambes de force et les traverses tombées soient dehors.
   const line = (points, seed) => points.slice(1).forEach((from, i) => fence(b, from, points[i], seed + i * 2));
-  const far = side === 'back' ? z + YARD.depth : x + YARD.depth;
-  // Ce que la cour gagne du côté 1, puis du côté 2. Le blé va jusqu'au bout du champ.
-  const wheat = side === 'back' ? x * 2 : z * 2;
-  const [one, two] = [1, 2].map((end) => (mill === end ? YARD.mill : mill ? wheat : 0));
-  const [isWheatOne, isWheatTwo] = [mill === 2, mill === 1];
-  const step = (length, isWheat, wheatEnd, millEnd) => (isWheat ? wheatEnd : length ? millEnd : []);
-  const corners = {
-    back: [
-      ...step(two, isWheatTwo, [[-x, z], [-x - two, z]], [[-x, z], [-x, -z], [-x - two, -z]]), ...(two ? [] : [[-x, z]]),
-      [-x - two, -far], [x + one, -far],
-      ...step(one, isWheatOne, [[x + one, z]], [[x + one, -z], [x, -z]]), [x, z],
-    ],
-    // L'ouverture est du côté 2 : le blé, qui la fermerait, n'y va jamais.
-    left: [
-      [-x, z], ...(two ? [[-x, z + two]] : []), [-far, z + two], [-far, -z - one],
-      ...step(one, isWheatOne, [[x, -z - one]], [[-x, -z - one], [-x, -z], [x, -z]]), ...(one ? [] : [[x, -z]]), [x, z],
-    ],
-    // De même ici, du côté 1.
-    right: [
-      [-x, z], ...step(two, isWheatTwo, [[-x, -z - two]], [[-x, -z], [x, -z], [x, -z - two]]), ...(two ? [] : [[-x, -z]]),
-      [far, -z - two], [far, z + one], ...(one ? [[x, z + one]] : []), [x, z],
-    ],
-  };
-  line(corners[side], 3);
+  const far = (side === 'back' ? z : x) + YARD.depth;
+  line({
+    back: [[-x, z], [-x, -far], [x, -far], [x, z]],
+    left: [[-x, z], [-far, z], [-far, -z], [x, -z], [x, z]],
+    right: [[-x, z], [-x, -z], [far, -z], [far, z], [x, z]],
+  }[side], 3);
   // Du côté de l'ouverture, la cour prolonge la même clôture.
   fence(b, [-x, z], [left, z], 13);
   fence(b, [right, z], [x, z], 15);
-  // Autour de la maison : le potager, le bois et les meules, dans les coins de la cour.
+  return b.build(1 / DEPOSIT);
+}
+
+/** Autour de la maison : le potager, le bois et les meules, dans les coins de la cour. */
+function dressing(side) {
+  const b = new Builder();
   if (side === 'back') {
     vegetables(b, -5.05, -10.35, 1.7, 2.6, 4);
     haystack(b, -5.2, -7.4, 0.8);
     haystack(b, 5.1, -11.1, 1.05);
     haystack(b, 4.5, -9.9, 0.75);
-    if (!mill) townScale(b, () => woodpile(b, 7.8, -11.2, Math.PI / 2));
+    townScale(b, () => woodpile(b, 7.8, -11.2, Math.PI / 2));
   } else {
     const out = side === 'left' ? -1 : 1;
     vegetables(b, 11.4 * out, -4.5, 2.6, 0.9, 4);
@@ -253,19 +239,21 @@ function enclosure(side, mill = 0) {
   return b.build(1 / DEPOSIT);
 }
 
-/**
- * Celle d'une carrière ou d'une mine s'ouvre sur l'ouvrage. Le fond de la cour est vers -Z.
- * `mill` : de même, pour l'indigoterie d'une carrière.
- */
-function rockYard(mill = 0) {
+/** Celle d'une carrière ou d'une mine s'ouvre sur l'ouvrage. Le fond de la cour est vers -Z. */
+function rockYard() {
   const b = new Builder();
   const [x, z] = [YARD.width / 2, YARD.depth / 2];
-  const [left, right] = [mill === 2 ? -x - YARD.mill : -x, mill === 1 ? x + YARD.mill : x];
-  fence(b, [left, -z], [left, z], 3);
-  fence(b, [right, -z], [left, -z], 5);
-  fence(b, [right, z], [right, -z], 7);
-  if (mill === 1) fence(b, [x, z], [right, z], 9);
-  if (mill === 2) fence(b, [left, z], [-x, z], 9);
+  fence(b, [-x, -z], [-x, z], 3);
+  fence(b, [x, -z], [-x, -z], 5);
+  fence(b, [x, z], [x, -z], 7);
+  return b.build(1);
+}
+
+/** Une travée de la clôture que `FarmFence` pose autour d'un domaine, de l'origine vers +X. */
+const PANEL = 1.92;
+function panel(seed) {
+  const b = new Builder();
+  fence(b, [0, 0], [PANEL, 0], seed);
   return b.build(1);
 }
 
@@ -449,9 +437,7 @@ export const farms = {
   wheat_field: wheatField, field: () => field(0), field_barn: () => field(1), field_parcels: () => field(2),
   plantation: () => plantation(0), plantation_dryer: () => plantation(1), plantation_parcels: () => plantation(2),
   field_wild: wildField, plantation_wild: wildSpices, farm_fence_rock: () => rockYard(),
-  ...Object.fromEntries([1, 2].map((mill) => [`farm_fence_rock_${mill}`, () => rockYard(mill)])),
+  ...Object.fromEntries([1, 2, 3, 4].map((kind) => [`farm_fence_panel_${kind}`, () => panel(kind * 5)])),
   ...Object.fromEntries(['back', 'left', 'right'].map((side) => [`farm_fence_${side}`, () => enclosure(side)])),
-  ...Object.fromEntries([['back', 1], ['back', 2], ['left', 2], ['right', 1]].map(([side, mill]) => (
-    [`farm_fence_${side}_${mill}`, () => enclosure(side, mill)]
-  ))),
+  ...Object.fromEntries(['back', 'left', 'right'].map((side) => [`farm_yard_${side}`, () => dressing(side)])),
 };

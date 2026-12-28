@@ -55,18 +55,23 @@ func _ready() -> void:
 	add_child(_reach)
 	add_child(_trees)
 	add_child(_gun_arcs)
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.no_depth_test = true
-	# Par-dessus le feuillage.
-	_label.render_priority = 11
-	_label.outline_render_priority = 10
-	_label.pixel_size = 0.06
-	_label.font_size = 56
-	_label.outline_size = 14
-	_label.position.y = LABEL_HEIGHT
+	dress(_label)
 	add_child(_label)
 	SignScale.follow(self, [_label], 4.0)
 	hide()
+
+
+## Ce que dit la place sous le pointeur, au-dessus d'elle.
+static func dress(label: Label3D) -> void:
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	# Par-dessus le feuillage.
+	label.render_priority = 11
+	label.outline_render_priority = 10
+	label.pixel_size = 0.06
+	label.font_size = 56
+	label.outline_size = 14
+	label.position.y = LABEL_HEIGHT
 
 
 func show_view(view: PlayerView) -> void:
@@ -150,10 +155,13 @@ func _follow(pointer: Vector2) -> void:
 		return
 	_place = point
 	var port: Port = _port()
+	var sites: Array[Worksite] = _view.worksites_of(port.id)
 	_refusal = BuildingGround.rejection_for(
 		_view.balance(), _map, _felled, port.position,
-		BuildingGround.taken_by(_map, port, _view.worksites_of(port.id)), _building, _place, _turn
+		BuildingGround.taken_by(_map, port, sites), _building, _place, _turn
 	)
+	if _refusal.is_empty():
+		_refusal = BuildingGround.refusal_of_farms(_view.balance(), _map, port, sites, _place)
 	position = MapSpace.to_scene(_place) + Vector3.UP * maxf(_map.height_at(_place), 0.0)
 	_ghost.rotation.y = PortDisplay.building_yaw(
 		_map, _building, _place, _turn
