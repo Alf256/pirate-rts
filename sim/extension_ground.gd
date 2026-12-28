@@ -48,11 +48,18 @@ static func rejection_for(
 	if not refusal.is_empty() or not domain.is_fenced():
 		return refusal
 	var fence: PackedVector2Array = domain.outline(spot)
+	var reserve: PackedVector2Array = map.port_plan(port.position).reserve()
+	if _overlaps(fence, reserve) and not _overlaps(domain.outline(), reserve):
+		return "Cette place est gardée pour agrandir le port"
 	town.append(port.position)
 	for other: Vector2 in town:
 		if FarmDomain.encloses(fence, other):
 			return "La clôture enfermerait autre chose"
 	return ""
+
+
+static func _overlaps(one: PackedVector2Array, other: PackedVector2Array) -> bool:
+	return not Geometry2D.intersect_polygons(one, other).is_empty()
 
 
 ## Arbres que cette extension fait tomber, sur elle et le long de la clôture.

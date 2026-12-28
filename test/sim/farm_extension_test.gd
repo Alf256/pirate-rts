@@ -145,6 +145,24 @@ func test_only_the_french_build_a_bakery() -> void:
 	assert_int(_port().bakery_level).is_equal(2)
 
 
+## Le moulin est français, comme la boulangerie : pris avec sa colonie, il sert encore.
+func test_only_the_french_build_a_mill_but_a_captured_one_still_speeds_the_field() -> void:
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		assert_bool(FarmExtension.is_known_by(faction, FarmExtension.MILL)).is_equal(
+			faction == Faction.FRENCH
+		)
+	assert_bool(FarmExtension.is_known_by(Faction.SPANISH, FarmExtension.RESERVE)).is_true()
+	_port().mill_level = 3
+	var before: float = _port().harvest_speed(_balance, Goods.FOOD, 1, 3)
+	_state.transfer_port(_port(), PIRATE_ID)
+	assert_str(_simulation.submit(
+		PIRATE_ID, FarmExtensionSystem.farm_order(MILL, _port().id, Goods.FOOD)
+	)).contains("Seuls les Français")
+	assert_int(_port().mill_level).is_equal(3)
+	assert_float(_port().harvest_speed(_balance, Goods.FOOD, 1, 3)).is_equal_approx(before, 0.0001)
+	assert_float(before).is_greater(_port().harvest_speed(_balance, Goods.FOOD, 1, 0))
+
+
 func test_only_a_field_gets_a_mill() -> void:
 	_port().opened.append(Goods.STONE)
 	assert_str(_extend(MILL, Goods.STONE)).contains("champ")

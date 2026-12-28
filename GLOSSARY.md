@@ -68,6 +68,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Extension du port | `PortExtension` | Bâtiment qui agrandit le port au lieu de se poser en ville : entrepôt et chantier naval le long du rivage, Fort autour du port |
 | Aile du port | `PortWing`, `WingModel` | Ce qu'une extension ajoute au port : un quai (`quay`) et un deuxième rang vers les terres (`yard`), faits de tronçons |
 | Plan du port | `PortPlan`, `SeaMap.port_plan` | Place de chaque aile et des murs du Fort, propre à chaque port et déduite de la carte |
+| Place gardée | `PortPlan.reserve`, `PortOutline` | Tout ce que l'entrepôt, le chantier naval et l'enceinte du Fort occuperont, bâtis ou non : ni route, ni bâtiment, ni clôture |
 | Rivage | `Waterfront` | Ligne douce qui suit la côte des deux côtés d'un port ; ses ailes la longent |
 | Cale du port | `Slipway` | Là où un port construit son navire : sur la rampe du chantier naval (`slipways.js`, `launchways.js`), sinon à côté du port |
 | Mise à l'eau | `Launching`, `LaunchSystem` | Trajet d'un navire neuf, de sa cale à la mer. Intouchable et sans ordres jusqu'au bout |
@@ -125,13 +126,15 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources |
 | Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
-| Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière, indigoterie, école des mousses ou charpenterie fine, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
+| Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière, indigoterie, école des mousses, charpenterie fine ou coureurs des bois, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
 | Place d'une extension | `ExtensionSpot`, `Port.extension_spots`, `ExtensionGround`, `ExtensionPlacement`, `Balance.extension_reach` | Où le joueur a posé une extension d'exploitation, et ses crans de rotation |
 | Chemin de terre | `FarmTrails`, `TrailNetwork` | Sentier d'un domaine, de la porte de sa maison à celle de chaque extension, et entre ses champs |
 | Domaine | `FarmDomain`, `FarmFence` | L'ouvrage, sa maison et les extensions posées autour, dans une seule clôture |
 | Scie à eau | `FarmExtension.WATER_SAW`, `Port.building_saws` | Extension d'une scierie, qui accélère sa production |
 | Domaine de la scierie | `SawmillYard` | Sa cour close, avec la place de la scie à eau et de la pépinière de chaque côté |
 | Charpenterie fine | `FarmExtension.CARPENTRY`, `Port.building_carpentries`, `Port.carpentry_level`, `Port.solidity_of`, `Balance.carpentry_bonus` | Extension de la scierie française : tous les bâtiments de la colonie encaissent plus de dégâts |
+| Coureurs des bois | `FarmExtension.RUNNERS`, `Port.runners_level`, `Port.night_share`, `Balance.runners_night_share` | Extension française du camp de trappeurs : le camp travaille la nuit, plus ou moins vite |
+| Guérite | `WatchtowerSystem`, `Balance.watchtower_level` | Au poste des coureurs des bois, dès le niveau 4 : un guetteur tire sur les soldats ennemis à terre. Rien à voir avec la Tour (`Building.TOWER`) |
 | École des mousses | `FarmExtension.SCHOOL`, `Port.building_schools`, `Port.school_level`, `Balance.school_experience` | Extension de la cabane de pêcheur française : les navires lancés par la colonie commencent avec de l'expérience |
 | Pépinière | `FarmExtension.NURSERY`, `Port.building_nurseries`, `Balance.nursery_speed` | Extension d'une scierie : les arbres repoussent plus vite autour d'elle |
 | Indigoterie | `FarmExtension.INDIGO_WORKS`, `Port.indigo_level`, `YardExtensionNode` | Extension de la carrière des Français, qui donne de l'indigo ; elle tient dans la cour la place qu'un champ garde à son moulin |

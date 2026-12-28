@@ -1,8 +1,15 @@
 class_name YardExtensionNode
 extends Node3D
 ## Ce qui se dresse à côté de la maison d'une exploitation, dans la même clôture : le moulin à
-## vent et la boulangerie d'un champ de nourriture, l'indigoterie d'une carrière. Chaque niveau
-## a son modèle.
+## vent et la boulangerie d'un champ de nourriture, l'indigoterie d'une carrière, le poste
+## des coureurs des bois d'un camp de trappeurs. Chaque niveau a son modèle.
+
+## Le guetteur dans la guérite des coureurs des bois, dans le repère du modèle (`runners.js`), et
+## de lui à la bouche de son fusil, en unités de carte.
+const WATCHMAN := Vector3(2.58, 3.3, -1.26)
+const MUZZLE: float = 0.7
+## Un seul fusil, et non un rang entier.
+const BORE := Vector3(0.08, 0.08, 0.08)
 
 var _extension: int = FarmExtension.NONE
 var _faction: int = -1
@@ -54,6 +61,20 @@ func show_works(progress: float) -> void:
 		_works.scale = Vector3.ONE * ExtensionModels.size_of(_extension)
 		add_child(_works)
 	ConstructionStage.show_layers(_works, ConstructionStage.of(progress))
+
+
+## La fumée et l'éclair d'un coup de fusil depuis la guérite, vers ce point.
+func fire(target: Vector3) -> void:
+	var from: Vector3 = global_transform * (WATCHMAN * ExtensionModels.size_of(_extension))
+	var direction := Vector3(target.x - from.x, 0.0, target.z - from.z).normalized()
+	for scene: PackedScene in [SoldiersNode.MUZZLE_FLASH, SoldiersNode.MUZZLE_SMOKE]:
+		var burst: CPUParticles3D = scene.instantiate()
+		add_child(burst)
+		burst.global_rotation = Vector3(0.0, atan2(-direction.z, direction.x), 0.0)
+		burst.global_position = from + direction * MUZZLE
+		burst.emission_box_extents = BORE
+		burst.finished.connect(burst.queue_free)
+		burst.emitting = true
 
 
 func works() -> Node3D:

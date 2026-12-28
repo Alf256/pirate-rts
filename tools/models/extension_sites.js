@@ -5,6 +5,7 @@ import { atWorks, drawWorks, SPREAD } from './indigo_works.js';
 import { SCALE } from './ports.js';
 import { DEPTH, piles, PLACES, reserve, WIDTH } from './reserves.js';
 import { carpentry } from './carpentries.js';
+import { outpost } from './runners.js';
 import { school } from './schools.js';
 import { atNursery, atSaw, nursery, waterSaw } from './sawmill_extensions.js';
 import { footings, layered, scaffold, stakes, supplies } from './worksite_parts.js';
@@ -130,6 +131,21 @@ function carpentrySite() {
   });
 }
 
+/** Le poste des coureurs des bois monte avec sa cabane de rondins, puis son toit et sa cheminée. */
+function runnersSite() {
+  const cabin = (b, draw) => b.at(-1.15, 0, -0.75, 0, draw);
+  const rising = (height) => (b) => b.below(height, () => outpost(b, 1));
+  return layered({
+    '1_1': (b) => cabin(b, () => stakes(b, 2.9, 1.9)),
+    '1_2': (b) => cabin(b, () => footings(b, 2.9, 1.9)),
+    '1_4': (b) => supplies(b, 1.3, 0, -0.4, Math.PI / 2),
+    '2_2': rising(0.55),
+    '3_3': rising(1.12),
+    '4_4': rising(1.75),
+    '2_4': (b) => cabin(b, () => b.at(0, 0, -0.85, Math.PI, () => scaffold(b, 2.5, 1.4, { reach: 0.4 }))),
+  }, SCALE);
+}
+
 /** L'école monte avec son mât : maison, puis clocheton, puis le mât d'exercice et ses vergues. */
 function schoolSite() {
   return risingExtension({
@@ -149,6 +165,7 @@ export const extensionSites = {
   site_bakery: bakerySite,
   site_school: schoolSite,
   site_carpentry: carpentrySite,
+  site_runners: runnersSite,
   ...Object.fromEntries(FACTIONS.flatMap((faction) => [
     [`site_farm_mill_${faction}`, () => millSite(STYLES[faction])],
     [`site_water_saw_${faction}`, () => sawSite(STYLES[faction])],

@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Les ailes d'un moulin regardent le joueur, un peu de côté.
 const MILL_TURN: float = PI / 4.0 - 0.35
-## La façade de l'école des mousses et de la charpenterie regarde le joueur, comme le moulin.
+## La façade de l'école des mousses, de la charpenterie et des coureurs des bois regarde le joueur, comme le moulin.
 const SCHOOL_TURN: float = PI / 4.0 - 0.12
 
 ## Milieu au sol des modèles déjà mesurés.
@@ -62,7 +62,7 @@ static func yaw_of(extension: int, outward: Vector2, home_yaw: float, turn: int)
 	match extension:
 		FarmExtension.MILL:
 			yaw = MILL_TURN
-		FarmExtension.SCHOOL, FarmExtension.CARPENTRY:
+		FarmExtension.SCHOOL, FarmExtension.CARPENTRY, FarmExtension.RUNNERS:
 			yaw = SCHOOL_TURN
 		FarmExtension.BAKERY:
 			yaw = FarmhouseNode.turn_in(outward)

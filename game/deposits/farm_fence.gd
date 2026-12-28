@@ -15,6 +15,8 @@ const LENGTH: float = 1.92
 const HALF_GATE: float = 1.4
 ## Pas où l'on cherche les routes et l'eau.
 const STEP: float = 0.35
+## Une travée ne se pose pas plus près du milieu d'une route.
+const ROAD_ROOM: float = RoadGround.VERGE + 0.25
 ## Plus court, un reste de clôture ne tient pas debout.
 const SHORTEST: float = 0.5
 const DRY: float = 0.12
@@ -59,13 +61,14 @@ func _runs_of(
 		var from: Vector2 = outline[index]
 		var to: Vector2 = outline[(index + 1) % outline.size()]
 		var gaps: Array[Vector2] = _crossings(from, to, ways)
+		var roads: Array[PackedVector2Array] = _beside(from, to, ways)
 		var steps: int = maxi(ceili(from.distance_to(to) / STEP), 1)
 		var start: int = -1
 		for step: int in steps + 1:
 			var is_open: bool = step == steps or _is_open(
 				from.lerp(to, float(step) / steps), from.lerp(to, float(step + 1) / steps),
 				gaps, ground
-			)
+			) or _is_on_road(from.lerp(to, (step + 0.5) / steps), roads)
 			if not is_open and start < 0:
 				start = step
 			elif is_open and start >= 0:
@@ -86,6 +89,29 @@ func _is_open(from: Vector2, to: Vector2, gaps: Array[Vector2], ground: Callable
 	var low: float = ground.call(from)
 	var high: float = ground.call(to)
 	return minf(low, high) < DRY or absf(high - low) > from.distance_to(to) * STEEPEST
+
+
+## Les bouts de route assez près de cette travée pour qu'elle morde dessus.
+static func _beside(
+	from: Vector2, to: Vector2, ways: Array[PackedVector2Array]
+) -> Array[PackedVector2Array]:
+	var found: Array[PackedVector2Array] = []
+	for way: PackedVector2Array in ways:
+		for index: int in way.size() - 1:
+			var nearest: PackedVector2Array = Geometry2D.get_closest_points_between_segments(
+				from, to, way[index], way[index + 1]
+			)
+			if nearest[0].distance_to(nearest[1]) < ROAD_ROOM:
+				found.append(PackedVector2Array([way[index], way[index + 1]]))
+	return found
+
+
+static func _is_on_road(point: Vector2, roads: Array[PackedVector2Array]) -> bool:
+	for road: PackedVector2Array in roads:
+		var foot: Vector2 = Geometry2D.get_closest_point_to_segment(point, road[0], road[1])
+		if foot.distance_to(point) < ROAD_ROOM:
+			return true
+	return false
 
 
 static func _crossings(
