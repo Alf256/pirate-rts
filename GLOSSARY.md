@@ -230,6 +230,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
 | Étage | `Skill.stage` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
 | Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie : jour, crépuscule (`dusk`), nuit, aurore (`dawn`). La nuit réduit la vue de tous (`vision_share`) ; le petit cadran de la minimap le rappelle (`DayDial`) |
+| Phase de la lune | `DayCycle.Moon`, `DayCycle.moon` | Croissant (`CRESCENT`), demi-lune (`HALF`) ou pleine lune (`FULL`) : une par nuit, elle change la lumière et non la vue |
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
 | Minimap | `Minimap` | Carte réduite de toute la partie, dans une montre-boussole (`Case`, `Ring`) tournée comme la caméra |

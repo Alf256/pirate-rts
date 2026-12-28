@@ -5,11 +5,16 @@ extends Control
 
 const DAY_HELP: String = "Il fait jour. La nuit tombe dans %d s."
 const NIGHT_HELP: String = (
-	"La nuit, vos navires, vos ports et vos soldats voient moins loin.\n"
+	"%s. La nuit, vos navires, vos ports et vos soldats voient moins loin.\n"
 	+ "Vos adversaires aussi. Plein jour dans %d s."
 )
 ## Le soleil glisse un peu dans le ciel au fil de la journée, et la lune au fil de la nuit.
 const DRIFT: float = 0.22
+const MOONS: Dictionary[DayCycle.Moon, Texture2D] = {
+	DayCycle.Moon.CRESCENT: preload("res://assets/hud/minimap/moon_crescent.webp"),
+	DayCycle.Moon.HALF: preload("res://assets/hud/minimap/moon_half.webp"),
+	DayCycle.Moon.FULL: preload("res://assets/hud/minimap/moon_full.webp"),
+}
 
 var _balance: Balance
 var _time: float = 0.0
@@ -37,6 +42,7 @@ func _process(delta: float) -> void:
 
 func _show_time() -> void:
 	_sky.set_shader_parameter(&"night", DayCycle.night_share(_balance, _time))
+	_sky.set_shader_parameter(&"moon", MOONS[DayCycle.moon(_balance, _time)])
 	_sky.set_shader_parameter(&"turn", sun_turn(_balance, _time))
 
 
@@ -64,5 +70,5 @@ func _get_tooltip(_at: Vector2) -> String:
 		return ""
 	var to_day: float = DayCycle.time_to_day(_balance, _time)
 	if DayCycle.night_share(_balance, _time) > 0.0:
-		return NIGHT_HELP % ceili(to_day)
+		return NIGHT_HELP % [DayCycle.MOON_NAMES[DayCycle.moon(_balance, _time)], ceili(to_day)]
 	return DAY_HELP % ceili(to_day - _balance.night_duration - 2.0 * _balance.twilight_duration)
