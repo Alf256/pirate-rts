@@ -6,9 +6,9 @@ extends Node3D
 const FLIGHT_TIME: float = 0.6
 const LIFETIME: float = 2.8
 const ARC_HEIGHT: float = 3.0
-const BALL_RADIUS: float = 0.22 * ModelScale.SHIP
+const BALL_RADIUS: float = 0.17 * ModelScale.SHIP
 ## Les deux boulets d'un tir chaîné : leur taille, leur écart et leurs tours par seconde.
-const CHAIN_BALL_RADIUS: float = 0.18 * ModelScale.SHIP
+const CHAIN_BALL_RADIUS: float = 0.14 * ModelScale.SHIP
 const CHAIN_LENGTH: float = 1.3 * ModelScale.SHIP
 const CHAIN_SPIN: float = 2.5
 ## Longueur de flanc que se partagent les canons d'un navire qu'on ne voit pas encore.
