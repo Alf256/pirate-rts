@@ -1,8 +1,8 @@
 class_name FarmExtension
 extends RefCounted
 ## Ce que le joueur ajoute à une exploitation bâtie, de 0 à cinq niveaux : une réserve à
-## toutes, un moulin au champ de nourriture, une scie à eau et une pépinière à la scierie. Chez
-## les Français, une boulangerie au champ, une indigoterie à la carrière et une école des mousses à la cabane de pêcheur et une charpenterie fine à la scierie. `FarmExtensionSystem` les bâtit.
+## toutes, une scie à eau et une pépinière à la scierie. Chez
+## les Français, un moulin et une boulangerie au champ, une indigoterie à la carrière et une école des mousses à la cabane de pêcheur et une charpenterie fine à la scierie. `FarmExtensionSystem` les bâtit.
 
 enum { NONE, MILL, RESERVE, INDIGO_WORKS, WATER_SAW, NURSERY, BAKERY, SCHOOL, CARPENTRY }
 
@@ -40,7 +40,7 @@ static func is_allowed(extension: int, goods: int, index: int) -> bool:
 
 ## Ce camp sait-il la bâtir ? Prise avec son port, elle sert à n'importe qui.
 static func is_known_by(faction: int, extension: int) -> bool:
-	if extension in [BAKERY, SCHOOL, CARPENTRY]:
+	if extension in [MILL, BAKERY, SCHOOL, CARPENTRY]:
 		return faction == Faction.FRENCH
 	return extension != INDIGO_WORKS or Goods.can_obtain(faction, Goods.INDIGO)
 
