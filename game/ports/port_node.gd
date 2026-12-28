@@ -132,7 +132,7 @@ func _own_faction() -> int:
 
 func show_traveller(is_waiting: bool) -> void:
 	if is_waiting and _traveller == null:
-		_traveller = Traveller.new(_faction)
+		_traveller = Traveller.new(_own_faction())
 		_body.add_child(_traveller)
 	elif not is_waiting and _traveller != null:
 		_traveller.leave()

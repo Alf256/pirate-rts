@@ -1,7 +1,8 @@
 class_name Traveller
 extends Node3D
 ## Voyageur qui apporte une quête : il débarque au bout du quai, son sac à la main, et
-## attend au pied du port. Une fois la réponse donnée, il repart par où il est venu.
+## attend au pied du port. Une fois la réponse donnée, il repart par où il est venu. Dans un village
+## indigène, c'est un ouistiti.
 
 ## Bout et pied du quai, en unités du modèle de port : les mêmes pour tous les camps.
 const QUAY_END: Vector3 = Vector3(8.1, 1.26, -0.95)
@@ -16,9 +17,12 @@ var _walked: float = 0.0
 
 
 func _init(faction: int) -> void:
-	var residents: Node3D = FactionModels.create(FactionModels.RESIDENTS[FactionLook.of(faction)])
-	_figure = residents.find_child(FIGURE, true, false).duplicate()
-	residents.free()
+	var is_marmoset: bool = faction == Faction.ISLANDER
+	var people: Node3D = FactionModels.create(
+		FactionModels.LABOURERS[faction] if is_marmoset else FactionModels.RESIDENTS[faction]
+	)
+	_figure = people.find_child("labourer_0" if is_marmoset else String(FIGURE), true, false).duplicate()
+	people.free()
 	_figure.scale = Vector3.ONE * ModelScale.TOWNSFOLK / ModelScale.PORT
 	_figure.position = QUAY_END
 	add_child(_figure)

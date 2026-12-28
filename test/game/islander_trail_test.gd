@@ -79,6 +79,13 @@ func test_marmosets_work_in_teams_like_the_others() -> void:
 			).ends_with("_limbs.gdshader")
 
 
+func test_the_traveller_of_a_village_is_a_marmoset() -> void:
+	for faction: int in [Faction.ISLANDER, Faction.FRENCH]:
+		var traveller: Traveller = auto_free(Traveller.new(faction))
+		var figure: MeshInstance3D = traveller.get_child(0)
+		assert_bool(figure.name.begins_with("labourer")).is_equal(faction == Faction.ISLANDER)
+
+
 func test_the_words_follow_the_faction() -> void:
 	assert_str(Cart.title(Faction.ISLANDER)).is_equal("ouistiti")
 	assert_str(Cart.title(Faction.FRENCH, true)).is_equal("charrettes")
