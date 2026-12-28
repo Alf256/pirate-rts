@@ -188,7 +188,7 @@ func _opening_action(port: Port, goods: int) -> BarAction:
 
 func _ship_action(port: Port) -> BarAction:
 	var action := BarAction.create(
-		SHIP, "Navire", SHIP_ICON,
+		SHIP, "Navire", _ship_icon(),
 		"%s : un petit navire de plus, en %s. Avec de l'expérience, il deviendra un gros navire" % [
 			ShipClass.SMALL_NAMES[ShipType.of_faction(_view.players[port.owner_id].faction)],
 			Countdown.text(port.ship_build_time(_balance)),
@@ -221,7 +221,7 @@ func _feast_action(port: Port) -> BarAction:
 
 func _cancel_action(port: Port) -> BarAction:
 	var action := BarAction.create(
-		CANCEL, "Navire", SHIP_ICON, "Annuler la construction rend les ressources",
+		CANCEL, "Navire", _ship_icon(), "Annuler la construction rend les ressources",
 		ConstructionSystem.cancel_order(port.id)
 	)
 	action.note = "Annuler"
@@ -303,6 +303,13 @@ func _describe_effect(port: Port, building: int) -> String:
 				Countdown.text(_balance.building_time_of(port, building)),
 			]
 	return "Un canon de plus contre les navires et les soldats"
+
+
+## Un village montre sa pirogue : il ne construit pas de trois-mâts.
+func _ship_icon() -> Texture2D:
+	if not Barracks.is_village_of(_view.balance(), _view.player_id):
+		return SHIP_ICON
+	return Portraits.ship(ShipType.PIROGUE, Faction.ISLANDER, ShipClass.SMALL)
 
 
 func _faction() -> int:

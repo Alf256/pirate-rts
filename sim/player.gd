@@ -69,7 +69,7 @@ func hide_secrets(balance: Balance) -> void:
 	skill_points = 0
 	skills = []
 	quests = []
-	max_ships = balance.tier_for(score).max_ships + balance.starting_fleet.size()
+	max_ships = balance.tier_for(score).max_ships + balance.starting_fleet_of(faction).size()
 
 
 static func from_dict(data: Dictionary) -> Player:

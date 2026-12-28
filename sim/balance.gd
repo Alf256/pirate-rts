@@ -1103,6 +1103,16 @@ func wake_width(is_wide: bool) -> float:
 	return wake_loaded_width if is_wide else wake_empty_width
 
 
+## Navires que reçoit ce camp au départ, en plus de son navire amiral. Les Indigènes n'ont que
+## des pirogues.
+func starting_fleet_of(faction: int) -> Array[int]:
+	if faction != Faction.ISLANDER:
+		return starting_fleet
+	return starting_fleet.filter(
+		func(ship_class: int) -> bool: return ship_class == ShipClass.SMALL
+	)
+
+
 static func trial() -> Balance:
 	var balance := Balance.new()
 	balance.is_trial = true
