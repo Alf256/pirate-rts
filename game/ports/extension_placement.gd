@@ -1,17 +1,18 @@
 class_name ExtensionPlacement
 extends Node3D
 ## Place d'une extension à bâtir près de son exploitation, commandée depuis le menu de celle-ci :
-## son modèle suit le pointeur, vert si elle tient là, avec la clôture qu'aura le domaine.
+## son modèle suit le pointeur, vert si elle tient là, et la clôture du domaine s'agrandit avec lui.
 ## Molette : la tourner. Clic gauche : bâtir. Clic droit ou Échap : renoncer.
 
 signal order_given(order: Order)
 ## Raison pour laquelle on ne peut pas bâtir ici.
 signal refused(reason: String)
-
-const FENCE_COLOR: Color = Color(0.86, 0.7, 0.45, 0.95)
+## La clôture en place s'efface devant celle qui suit le pointeur, puis revient. `goods` et
+## `place` désignent l'exploitation comme dans un ordre.
+signal fence_covered(port_id: int, goods: int, place: Vector2, is_covered: bool)
 
 var _map: SeaMap
-var _felled: Dictionary[int, bool]
+var _ground: Callable
 var _view: PlayerView
 ## L'ordre à compléter, ou null.
 var _order: Order
@@ -20,26 +21,26 @@ var _turn: int = 0
 var _refusal: String = ""
 var _ghost: Node3D
 var _outlines: Dictionary[Color, RangeRing] = {}
-var _reach := RangeRing.new()
-var _fence := RangeRing.new()
-var _trees := TreeMarks.new()
+## La clôture qu'aura le domaine.
+var _fence := FarmFence.new()
+## Le blé qui viendra avec un moulin, ou null.
+var _wheat: Node3D
 var _label := Label3D.new()
 
 
-## `felled` : arbres abattus, tenus à jour par la carte affichée.
-func setup(map: SeaMap, felled: Dictionary[int, bool]) -> void:
+## `ground` donne la hauteur du sol affiché en un point de la carte.
+func setup(map: SeaMap, ground: Callable) -> void:
 	_map = map
-	_felled = felled
+	_ground = ground
 
 
 func _ready() -> void:
 	for color: Color in [BuildingPlacement.FREE, BuildingPlacement.BLOCKED]:
 		_outlines[color] = RangeRing.new()
 		add_child(_outlines[color])
-	for line: RangeRing in [_reach, _fence]:
-		line.top_level = true
-		add_child(line)
-	add_child(_trees)
+	_fence.top_level = true
+	_fence.hide()
+	add_child(_fence)
 	BuildingPlacement.dress(_label)
 	add_child(_label)
 	SignScale.follow(self, [_label], 4.0)
@@ -76,23 +77,31 @@ func start(order: Order) -> void:
 	_ghost.scale = Vector3.ONE * ExtensionModels.size_of(extension)
 	if not ExtensionModels.is_centred(extension):
 		model.position -= ExtensionModels.foot_of(finished)
-	for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
-		mesh.transparency = BuildingPlacement.GHOST
+	# Les ailes d'un moulin et la roue d'une scie à eau.
+	TownLife.animate(model, faction, ExtensionModels.size_of(extension))
+	if extension == FarmExtension.MILL and _map.farm_yard(_deposit()).has_wheat:
+		_wheat = _wheat_ghost()
+		_fence.add_sibling(_wheat)
+	for ghost: Node3D in [_ghost, _wheat]:
+		if ghost == null:
+			continue
+		for mesh: GeometryInstance3D in ghost.find_children("*", "GeometryInstance3D", true, false):
+			mesh.transparency = BuildingPlacement.GHOST
 	for color: Color in _outlines:
 		_outlines[color].show_range(FarmDomain.RADII[extension], color, 0.25)
-	var zone: Vector3 = _domain().zone
-	_reach.show_on_ground(
-		Vector2(zone.x, zone.y), zone.z, BuildingPlacement.LIMIT_COLOR, _map.height_at
-	)
 	show()
 	_follow(get_viewport().get_mouse_position())
 
 
 func stop() -> void:
 	hide()
+	_cover_fence(false)
 	if _ghost != null:
 		_ghost.queue_free()
 		_ghost = null
+	if _wheat != null:
+		_wheat.queue_free()
+		_wheat = null
 	_order = null
 	_spot = null
 
@@ -141,18 +150,17 @@ func _process(_delta: float) -> void:
 
 func _follow(pointer: Vector2) -> void:
 	var point: Variant = MapSpace.ground_under_pointer(
-		get_viewport().get_camera_3d(), pointer, _map.height_at
+		get_viewport().get_camera_3d(), pointer, _ground
 	)
 	if point == null:
 		return
 	var domain: FarmDomain = _domain()
-	var last: ExtensionSpot = _spot
 	_spot = ExtensionSpot.create(_extension(), domain.home, point as Vector2, _turn)
 	_refusal = ExtensionGround.rejection_for(
 		_view.balance(), _map, _port(), _view.worksites_of(_port().id), domain, _spot
 	)
 	position = MapSpace.to_scene(_spot.place) + Vector3.UP * maxf(
-		_map.height_at(_spot.place), 0.0
+		_ground.call(_spot.place) as float, 0.0
 	)
 	_ghost.rotation.y = _yaw()
 	var is_free: bool = _refusal.is_empty()
@@ -160,15 +168,33 @@ func _follow(pointer: Vector2) -> void:
 		_outlines[color].visible = color == (
 			BuildingPlacement.FREE if is_free else BuildingPlacement.BLOCKED
 		)
-	_fence.visible = is_free and domain.is_fenced()
-	_trees.visible = is_free
-	if is_free and (last == null or last.place != _spot.place):
-		var trees: PackedInt32Array = ExtensionGround.trees_on(_map, _felled, domain, _spot)
-		_trees.show_trees(_map.forest(), trees)
-		if domain.is_fenced():
-			_fence.show_around(domain.outline(_spot), FENCE_COLOR, _map.height_at)
+	# Trop loin, le domaine garde sa clôture.
+	_cover_fence(domain.is_fenced() and domain.reaches(_spot))
+	if _wheat != null:
+		_wheat.visible = _fence.visible
+	if _fence.visible:
+		_fence.show_around(domain.outline(_spot), domain.ways() + _port().roads, _ground)
 	_label.text = "Clic gauche : bâtir ici\nMolette : tourner" if is_free else _refusal
 	_label.modulate = Color.WHITE if is_free else BuildingPlacement.BLOCKED.lightened(0.7)
+
+
+func _wheat_ghost() -> Node3D:
+	var place: Vector2 = _map.farm_yard(_deposit()).wheat_place()
+	var wheat: Node3D = FactionModels.create(WheatFieldNode.MODEL)
+	wheat.top_level = true
+	wheat.transform = Transform3D(
+		Basis(Vector3.UP, -_map.gate_turn(_deposit(), _port().position)).scaled(
+			Vector3.ONE * ModelScale.DEPOSIT
+		), MapSpace.to_scene(place) + Vector3.UP * maxf(_ground.call(place) as float, 0.0)
+	)
+	return wheat
+
+
+func _cover_fence(is_covered: bool) -> void:
+	if is_covered == _fence.visible:
+		return
+	_fence.visible = is_covered
+	fence_covered.emit(_order.target_id, _order.goods, _order.target, is_covered)
 
 
 func _yaw() -> float:

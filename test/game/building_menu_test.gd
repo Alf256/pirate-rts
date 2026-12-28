@@ -167,6 +167,18 @@ func test_an_extension_is_placed_by_hand_from_the_menu() -> void:
 	_menu.button_for(FarmExtensionSystem.EXTEND_SAW).pressed.emit()
 	assert_bool(_extending().visible).is_true()
 	assert_bool(_menu.visible).is_false()
+	# La clôture s'agrandit sous la souris, et reprend sa taille si elle s'éloigne.
+	var sawmill: Node3D = (_scene.get_node("PortDisplay") as PortDisplay).node_for(_port.id).model_at(0)
+	var fence: Node3D = sawmill.get_node(PortNode.WIDE_FENCE)
+	var wide: FarmFence = _extending()._fence
+	_extending().set_process(false)
+	for gap: Vector2 in [Vector2(-8, 0), Vector2(8, 0)]:
+		_hover(SAWMILL_PLACE + gap)
+		assert_bool(wide.visible).is_true()
+		assert_bool(fence.visible).is_false()
+	_hover(SAWMILL_PLACE + Vector2(-20, 0))
+	assert_bool(wide.visible).is_false()
+	assert_bool(fence.visible).is_true()
 	# Sur la halle, elle est refusée et l'aperçu reste.
 	_point(SAWMILL_PLACE)
 	assert_array(_client.orders).is_empty()
@@ -175,6 +187,7 @@ func test_an_extension_is_placed_by_hand_from_the_menu() -> void:
 	_point(place)
 	assert_int(_client.orders.size()).is_equal(1)
 	assert_bool(_extending().visible).is_false()
+	assert_bool(fence.visible).is_true()
 	var spot: ExtensionSpot = ExtensionSpot.from_text(
 		_client.orders[0].text, FarmExtension.WATER_SAW, SAWMILL_PLACE
 	)
@@ -420,6 +433,12 @@ func _extending() -> ExtensionPlacement:
 func _click(place: Vector2) -> void:
 	(_scene.get_node("MatchCamera") as MatchCamera).look_at_map(place)
 	_point(place)
+
+
+func _hover(place: Vector2) -> void:
+	_extending()._follow((_scene.get_node("MatchCamera") as MatchCamera).unproject_position(
+		MapSpace.to_scene(place)
+	))
 
 
 ## Un clic sans bouger la caméra.

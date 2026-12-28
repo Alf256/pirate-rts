@@ -30,8 +30,8 @@ const RESERVE_BEHIND: float = 7.4
 var home: Vector2
 ## Les extensions, bâties ou en chantier.
 var spots: Array[ExtensionSpot] = []
-## Milieu et rayon du cercle où le joueur peut en poser.
-var zone: Vector3
+## Jusqu'où, du domaine sans extension au bord d'une extension, le joueur peut en poser.
+var _reach: float
 ## Ce qu'occupent déjà l'ouvrage et sa maison : des quadrilatères, chacun dans l'ordre.
 var _grounds: Array[PackedVector2Array] = []
 var _doors: Array[Doorway] = []
@@ -50,8 +50,7 @@ static func of_farm(
 	)
 	domain._note_spots(port, sites, deposit.goods, -1)
 	domain._doors = [Doorway.of_deposit(map, deposit, port.position)[0]]
-	var middle: Vector2 = (deposit.position + domain._yard.place) / 2.0
-	domain.zone = Vector3(middle.x, middle.y, balance.farm_extension_range)
+	domain._reach = balance.extension_reach
 	return domain
 
 
@@ -87,7 +86,7 @@ static func of_building(
 			domain.home + Vector2.from_angle(domain._heading) * (HALL_FRONT + HALL_BACK) / 2.0,
 			Vector2((HALL_FRONT - HALL_BACK) / 2.0, HALL_FENCE), domain._heading
 		))
-	domain.zone = Vector3(domain.home.x, domain.home.y, balance.building_extension_range)
+	domain._reach = balance.extension_reach
 	return domain
 
 
@@ -221,9 +220,20 @@ func walls() -> PackedVector3Array:
 	return found
 
 
+## Cette place est-elle dans la zone qui longe le domaine ? Les autres extensions ne l'allongent
+## pas ; la place du blé, si.
+func reaches(spot: ExtensionSpot) -> bool:
+	var gap: float = home.distance_to(spot.place) - HUT_RADIUS if _grounds.is_empty() else INF
+	for ground: PackedVector2Array in _grounds:
+		gap = minf(gap, _distance_to(ground, spot.place))
+	if _yard != null and _yard.has_wheat:
+		gap = minf(gap, _distance_to(_wheat(), spot.place))
+	return gap <= _reach + spot.radius()
+
+
 ## Ce qui occupe déjà cette place dans le domaine, ou "".
 func refusal_of(spot: ExtensionSpot) -> String:
-	if spot.place.distance_to(Vector2(zone.x, zone.y)) > zone.z:
+	if not reaches(spot):
 		return "C'est trop loin de l'exploitation"
 	var room: float = spot.radius()
 	for other: ExtensionSpot in spots:

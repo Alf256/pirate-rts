@@ -26,6 +26,8 @@ const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 var _balance := Balance.new()
 ## Où sont les extensions de chaque scierie ou cabane de pêcheur, par son rang.
 var _domains: Dictionary[int, FarmDomain] = {}
+## Rang de la scierie dont une autre clôture remplace la sienne, ou -1.
+var _covered_fence: int = -1
 var _faction: int
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
@@ -187,7 +189,20 @@ func show_domain(index: int, domain: FarmDomain, roads: Array[PackedVector2Array
 	_domains[index] = domain
 	if not domain.is_fenced():
 		return
-	var model: Node3D = _models[index]
+	_enclose(_models[index], domain, roads)
+	cover_fence(_covered_fence)
+
+
+## La clôture de ce bâtiment s'efface le temps de placer une extension. -1 : toutes reviennent.
+func cover_fence(index: int) -> void:
+	_covered_fence = index
+	for other: int in _models.size():
+		for title: String in [FENCE, WIDE_FENCE]:
+			if _models[other].has_node(title):
+				(_models[other].get_node(title) as Node3D).visible = other != index
+
+
+func _enclose(model: Node3D, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:
 	var wide: FarmFence = model.get_node_or_null(WIDE_FENCE)
 	if domain.spots.is_empty():
 		if wide != null:
