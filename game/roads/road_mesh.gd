@@ -95,6 +95,8 @@ static func trail_material() -> ShaderMaterial:
 		_trail = MATERIAL.duplicate()
 		_trail.set_shader_parameter(&"paving", PAVINGS[Faction.PIRATE])
 		_trail.set_shader_parameter(&"is_trail", true)
+		# Dessiné avant la route : les pavés restent dessus là où ils se croisent.
+		_trail.render_priority = -1
 	return _trail
 
 
