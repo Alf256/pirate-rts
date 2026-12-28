@@ -37,10 +37,18 @@ func test_a_light_shower_comes_at_most_once_a_day() -> void:
 	assert_int(rainy).is_between(int(DAYS * 0.27), int(DAYS * 0.45))
 
 
-func test_fireflies_come_out_at_night_only() -> void:
+func test_fireflies_and_bright_sunsets_come_on_some_days_only() -> void:
 	var balance := Balance.new()
-	assert_float(Ambience.at(balance, balance.day_duration * 0.5, 7).fireflies).is_zero()
-	assert_float(Ambience.at(balance, balance.day_duration + 180.0, 7).fireflies).is_equal(1.0)
+	var lit: int = 0
+	var bright: int = 0
+	for day: int in DAYS:
+		var start: float = day * _length(balance)
+		assert_float(Ambience.at(balance, start + balance.day_duration * 0.5, 7).fireflies).is_zero()
+		var night: Ambience = Ambience.at(balance, start + balance.day_duration + 180.0, 7)
+		lit += int(night.fireflies == 1.0)
+		bright += int(night.blaze > 0.0)
+	assert_int(lit).is_between(int(DAYS * 0.4), int(DAYS * 0.6))
+	assert_int(bright).is_between(int(DAYS * 0.3), int(DAYS * 0.5))
 
 
 func test_two_matches_have_different_skies() -> void:

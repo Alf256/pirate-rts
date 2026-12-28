@@ -4,11 +4,14 @@ extends RefCounted
 ## de l'heure et du tirage de la partie : la même chez tous, sans rien dire des navires.
 ## C'est un décor, qui ne change aucune règle.
 
-enum Draw { MIST, MIST_X, MIST_Y, SHOWER, SHOWER_X, SHOWER_Y, START, BLAZE }
+enum Draw { MIST, MIST_X, MIST_Y, SHOWER, SHOWER_X, SHOWER_Y, START, BLAZE, FIREFLIES }
 
-## Part des matins qui ont de la brume, et des jours qui ont une averse.
+## Rien ne vient tout le temps : part des matins qui ont de la brume, des jours qui ont une
+## averse, des jours au couchant plus vif et des nuits à lucioles.
 const MIST_CHANCE: float = 0.34
 const SHOWER_CHANCE: float = 0.36
+const BLAZE_CHANCE: float = 0.4
+const FIREFLY_CHANCE: float = 0.5
 ## Début le plus tôt et le plus tard de l'averse, et sa durée, en parts du plein jour.
 const EARLIEST: float = 0.12
 const LATEST: float = 0.6
@@ -20,7 +23,7 @@ const FADE: float = 0.28
 var mist: float = 0.0
 var shower: float = 0.0
 var fireflies: float = 0.0
-## Éclat du crépuscule et de l'aurore de ce jour.
+## Éclat du crépuscule et de l'aurore de ce jour : 0 ou 1.
 var blaze: float = 0.0
 ## Décalage des taches de brume et de pluie, en part de leur motif : il change leurs places.
 var mist_place: Vector2 = Vector2.ZERO
@@ -37,7 +40,8 @@ static func at(balance: Balance, time: float, sky_seed: int) -> Ambience:
 	var draw: Callable = func(what: Draw) -> float:
 		return float(hash([sky_seed, day, what]) % 10000) / 10000.0
 	var found := Ambience.new()
-	found.blaze = draw.call(Draw.BLAZE)
+	if draw.call(Draw.BLAZE) < BLAZE_CHANCE:
+		found.blaze = 1.0
 	found.mist_place = Vector2(draw.call(Draw.MIST_X) as float, draw.call(Draw.MIST_Y) as float)
 	found.shower_place = Vector2(
 		draw.call(Draw.SHOWER_X) as float, draw.call(Draw.SHOWER_Y) as float
@@ -53,9 +57,10 @@ static func at(balance: Balance, time: float, sky_seed: int) -> Ambience:
 		found.shower = _between(
 			hour, start, start + FADE * stay, start + (1.0 - FADE) * stay, start + stay
 		)
-	found.fireflies = _between(
-		hour, dusk + 0.7 * twilight, dusk + 1.3 * twilight, dawn - 0.5 * twilight, dawn
-	)
+	if draw.call(Draw.FIREFLIES) < FIREFLY_CHANCE:
+		found.fireflies = _between(
+			hour, dusk + 0.7 * twilight, dusk + 1.3 * twilight, dawn - 0.5 * twilight, dawn
+		)
 	return found
 
 

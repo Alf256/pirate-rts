@@ -995,11 +995,11 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe d'ouvriers ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
 - En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare garde sa portée tant qu'il est allumé et a de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
 - Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu.
-- Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté. Certains jours, l'or près du plein jour est plus vif.
+- Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté. Environ deux jours sur cinq, l'or près du plein jour est plus vif.
 - **Ambiance** : un décor, qui ne change ni la vue, ni la vitesse, ni les combats. L'hôte tire un nombre au début de la partie ; les heures et les lieux s'en déduisent, les mêmes pour tous.
   - **Brume** : environ un matin sur trois, dans quelques coins de la carte. Elle reste au ras du sol et de l'eau, et disparaît avant le plein jour.
   - **Averse** : environ un jour sur trois, une seule fois, dans une partie de la carte. Ce n'est pas une tempête, et elle s'efface là où il y en a une.
-  - **Lucioles** : chaque nuit, près des arbres encore debout.
+  - **Lucioles** : environ une nuit sur deux, près des arbres encore debout.
 - Une annonce prévient à la tombée de la nuit et à l'aurore. Un petit cadran peint à l'huile, accroché à la montre de la minimap, montre le soleil le jour et, la nuit, la lune dans sa phase : l'un se couche derrière la mer quand l'autre se lève. La souris dessus dit le temps avant la nuit ou le plein jour.
 - La vitesse et la force des tirs ne changent pas.
 
