@@ -80,7 +80,7 @@ func _ready() -> void:
 	_worksites.setup(_map, _map_display.ground_height)
 	_woodcutters.setup(_map, _map_display.ground_height, _fog.is_in_sight)
 	_roads.setup(_map_display.surface_height)
-	_soldiers.setup(_map_display.ground_height)
+	_soldiers.setup(_map_display.ground_height, _map_display.dug_rise)
 	_soldiers_hover.setup(_soldiers)
 	$Interface.add_child(_soldiers_hover)
 	_barrels.setup(_map_display.ground_height)

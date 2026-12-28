@@ -98,6 +98,11 @@ func ground_height(point: Vector2) -> float:
 	return _ground.height_at(point, _map.height_at(point))
 
 
+## Ce qu'un trou ajoute au sol, ou lui retire, en ce point.
+func dug_rise(point: Vector2) -> float:
+	return _ground.digs.rise_at(point)
+
+
 ## Hauteur exacte du sol dessiné, pour ce qui se pose dessus au plus juste : une route, une roue.
 func surface_height(point: Vector2) -> float:
 	var height: float = Relief.SEABED

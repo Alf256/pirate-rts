@@ -20,6 +20,8 @@ class Figure:
 	## Secondes depuis sa chute, ou -1 s'il est debout.
 	var fallen: float = -1.0
 	## Le coup qui l'abat est encore en l'air : secondes avant de tomber.
+	## Ce que le trou où il se tient ajoute à sa hauteur.
+	var rise: float = 0.0
 	var doom: float = 0.0
 	## 1 : sur le dos, -1 : face contre terre. Durée de la chute, demi-tour qu'il fait en tombant,
 	## et élan que lui donne le coup, dans la scène.
@@ -86,6 +88,8 @@ const BLAST_PUSH: float = 0.9
 const BLAST_HEIGHT: float = 0.55
 ## Un coup reçu explique les chutes qui suivent de si près.
 const BLOW_MEMORY: float = 0.4
+## Il descend dans un trou, ou en sort, sans saut.
+const GROUND_EASE: float = 9.0
 const SINKING: float = 45.0
 const SUNK: float = 48.0
 const GRAVE_DEPTH: float = 0.35
@@ -98,6 +102,8 @@ const MUZZLE := Vector3(1.32, 0.78, 0.0)
 const CANNON_BURST: float = 0.3
 const CANNON_BORE := Vector3(0.3, 0.2, 0.3)
 
+## Ce qu'un trou ajoute au sol, ou lui retire, en un point de la carte.
+var dug_rise: Callable
 var _target: Vector3
 var _facing: float = 0.0
 var _glide: Glide
@@ -166,6 +172,7 @@ func show_count(count: int, at_once: bool = false) -> void:
 			figure.fallen = SUNK if at_once else 0.0
 			figure.shot = INF
 			figure.mesh.reparent(_ground)
+			figure.rise = _rise_under(figure.mesh)
 			if not at_once:
 				_doom(figure)
 
@@ -180,6 +187,7 @@ func _replace(figure: Figure) -> void:
 	else:
 		body.reparent(_group, false)
 	figure.fallen = -1.0
+	figure.rise = 0.0
 	figure.doom = 0.0
 	figure.mesh.transform = Transform3D(Basis.IDENTITY, figure.home)
 	figure.mesh.set_instance_shader_parameter(&"rhythm", body.get_instance_shader_parameter(&"rhythm"))
@@ -290,6 +298,7 @@ func _animate(index: int, delta: float) -> void:
 	mesh.set_instance_shader_parameter(&"strike", smoothstep(0.0, 1.0, figure.strike))
 	figure.walk = _gait.walk if figure.fallen < 0.0 else move_toward(figure.walk, 0.0, FALL_EASE * delta)
 	mesh.set_instance_shader_parameter(&"walk", figure.walk)
+	_follow_ground(figure, delta)
 	if figure.fallen < 0.0:
 		mesh.set_instance_shader_parameter(&"fall", 0.0)
 		return
@@ -307,6 +316,24 @@ func _animate(index: int, delta: float) -> void:
 		mesh.position.y += BLAST_HEIGHT * (_arc(share) - _arc(before))
 	if figure.fallen > SINKING:
 		mesh.position.y -= GRAVE_DEPTH * delta / (SUNK - SINKING)
+
+
+## Chacun garde les pieds au sol dans un trou, même quand le milieu de l'unité est au bord.
+func _follow_ground(figure: Figure, delta: float) -> void:
+	if not dug_rise.is_valid():
+		return
+	var rise: float = _rise_under(figure.mesh)
+	var scale_there: float = 1.0
+	if figure.fallen < 0.0:
+		rise -= dug_rise.call(MapSpace.to_map(global_position)) as float
+		scale_there = ModelScale.SOLDIER
+	var before: float = figure.rise
+	figure.rise = lerpf(before, rise, 1.0 - exp(-GROUND_EASE * delta))
+	figure.mesh.position.y += (figure.rise - before) / scale_there
+
+
+func _rise_under(mesh: MeshInstance3D) -> float:
+	return dug_rise.call(MapSpace.to_map(mesh.global_position)) if dug_rise.is_valid() else 0.0
 
 
 func _bury(delta: float) -> void:
@@ -357,7 +384,9 @@ func _drill(index: int, delta: float) -> CannonDrill.Post:
 	# En chemin, il regarde où il va. Le canon, lui, se pousse de face.
 	if post.ready == 0.0 and index not in CannonDrill.PUSHERS and step.length() > delta:
 		yaw = -step.angle()
-	figure.mesh.position = Vector3(figure.place.x, figure.home.y, figure.place.y)
+	figure.mesh.position = Vector3(
+		figure.place.x, figure.home.y + figure.rise / ModelScale.SOLDIER, figure.place.y
+	)
 	figure.mesh.rotation.y = lerp_angle(figure.mesh.rotation.y, yaw, minf(DRILL_TURN * delta, 1.0))
 	if figure.gait.walk > figure.walk:
 		figure.mesh.set_instance_shader_parameter(&"walk", figure.gait.walk)

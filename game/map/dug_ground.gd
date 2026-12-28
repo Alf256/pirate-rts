@@ -19,6 +19,7 @@ const RIM: float = 0.38
 const FLOOR: float = 0.85
 ## Le bord ondule de cette part du rayon.
 const RAGGED: float = 0.13
+const HIGH: float = 100.0
 const CELL: float = LevelledGround.CELL
 
 var _digs: Dictionary[int, Dig] = {}
@@ -77,6 +78,11 @@ func height_at(point: Vector2, height: float) -> float:
 	# Dans un trou voisin, le bourrelet s'efface.
 	mound *= 1.0 - smoothstep(0.0, 0.25, hollow)
 	return maxf(height - hollow, minf(height, FLOOR)) + mound
+
+
+## De combien le sol monte ou descend en ce point, sans regarder la mer.
+func rise_at(point: Vector2) -> float:
+	return height_at(point, HIGH) - HIGH if _near.has(_cell_of(point)) else 0.0
 
 
 ## Terre retournée en ce point, de 0 à 1.
