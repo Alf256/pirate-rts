@@ -79,6 +79,7 @@ func show_view(view: PlayerView) -> void:
 		_nodes[soldiers.id].show_place(place)
 		_nodes[soldiers.id].show_count(soldiers.count)
 		_nodes[soldiers.id].show_weapon(_stance_of(soldiers))
+		_nodes[soldiers.id].show_digging(soldiers.dig_way if soldiers.is_digging() else Vector2.ZERO)
 		if soldiers.count < _counts.get(soldiers.id, 0):
 			_hit_times[soldiers.id] = view.time
 		_counts[soldiers.id] = soldiers.count
@@ -94,6 +95,8 @@ func _dismiss(node: SoldiersNode) -> void:
 
 
 static func _stance_of(soldiers: Soldiers) -> SoldiersNode.Weapon:
+	if soldiers.is_digging():
+		return SoldiersNode.Weapon.SHOVEL
 	if not soldiers.is_hand_to_hand:
 		return STANCES[soldiers.weapon]
 	if soldiers.weapon == SoldiersWeapon.CANNON:

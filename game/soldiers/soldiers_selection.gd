@@ -2,7 +2,11 @@ class_name SoldiersSelection
 extends Node3D
 ## Unités de soldats choisies, entourées au sol. Un clic gauche ou un rectangle les
 ## choisit ; un clic droit les envoie à cet endroit, leur fait attaquer l'ennemi visé, ou
-## les fait embarquer sur ce navire. Au double-clic, ils y courent.
+## les fait embarquer sur ce navire. Au double-clic, ils y courent. T : ils creusent une tranchée
+## face au pointeur.
+
+## Touche physique : la même lettre sur un clavier QWERTY ou AZERTY.
+const TRENCH_KEY: Key = KEY_T
 
 signal chosen(soldiers_ids: Array[int])
 signal order_given(order: Order)
@@ -160,6 +164,20 @@ func _process(_delta: float) -> void:
 		ring.scale = Vector3.ONE * clampf(
 			RING_SCALE * zoom, MIN_RING_SCALE, RING_SCALE * SignScale.MAX_FACTOR
 		)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if (
+		key == null or not key.pressed or key.echo or key.physical_keycode != TRENCH_KEY
+		or key.ctrl_pressed or key.alt_pressed or key.meta_pressed
+	):
+		return
+	var point: Variant = MapSpace.ground_under_pointer(
+		get_viewport().get_camera_3d(), get_viewport().get_mouse_position(), _map.height_at
+	)
+	for soldiers_id: int in _rings:
+		order_given.emit(TrenchSystem.dig_order(soldiers_id, point if point != null else Vector2.ZERO))
 
 
 func _unhandled_input(event: InputEvent) -> void:

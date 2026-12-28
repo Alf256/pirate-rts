@@ -7,7 +7,7 @@ extends GameSystem
 ## Un boulet vient de tomber à terre. Envoyé à ceux qui voient l'endroit.
 const STRUCK: StringName = &"ground_struck"
 ## L'état d'un carré de `ShapedGround`, avec ses arbres brisés. `is_fresh` : un boulet vient de le
-## changer ; sinon le joueur le découvre.
+## changer, ou une pelle si `is_dug` ; sinon le joueur le découvre.
 const SHAPED: StringName = &"ground_shaped"
 
 ## Carrés regardés à chaque pas : tous le sont en quelques secondes, sans à-coup.
@@ -31,7 +31,7 @@ static func strike(
 ) -> void:
 	var balance: Balance = state.balance
 	place += Vector2.from_angle(state.dice.randf() * TAU) * sqrt(state.dice.randf()) * scatter
-	if not _can_dig(state, place):
+	if not can_dig(state, place):
 		return
 	var changed: Array[Vector2i] = []
 	if state.ground.size() < balance.ground_patch_limit:
@@ -54,6 +54,20 @@ static func strike(
 	if not witnesses.is_empty():
 		state.emit_event(MatchEvent.create(STRUCK, {"position": place, "power": power}), witnesses)
 	_change(state, changed, witnesses)
+
+
+## Une unité creuse un peu plus sa tranchée.
+static func dig(state: Match, center: Vector2, way: Vector2, depth: float) -> void:
+	var side: Vector2 = way.orthogonal() * state.balance.trench_length / 2.0
+	dig_line(state, center - side, center + side, way, depth)
+
+
+static func dig_line(state: Match, from: Vector2, to: Vector2, way: Vector2, depth: float) -> void:
+	var balance: Balance = state.balance
+	if state.ground.size() < balance.ground_patch_limit:
+		_change(state, state.ground.dig(
+			from, to, way, balance.trench_radius, depth, balance.trench_deepest
+		), FogOfWar.witnesses(state, [(from + to) / 2.0], []), true)
 
 
 ## Redit à un joueur qui revient le sol qu'il connaissait.
@@ -84,14 +98,19 @@ func tick(state: Match, _delta: float) -> void:
 				_tell(state, patch, player_id, false)
 
 
-static func _change(state: Match, patches: Array[Vector2i], witnesses: Array[int]) -> void:
+## `is_dug` : à la pelle, donc peu à peu.
+static func _change(
+	state: Match, patches: Array[Vector2i], witnesses: Array[int], is_dug: bool = false
+) -> void:
 	for patch: Vector2i in patches:
 		state.ground_versions[patch] = state.ground_versions.get(patch, 0) + 1
 		for player_id: int in witnesses:
-			_tell(state, patch, player_id, true)
+			_tell(state, patch, player_id, true, is_dug)
 
 
-static func _tell(state: Match, patch: Vector2i, player_id: int, is_fresh: bool) -> void:
+static func _tell(
+	state: Match, patch: Vector2i, player_id: int, is_fresh: bool, is_dug: bool = false
+) -> void:
 	var known := Known.new()
 	known.version = state.ground_versions[patch]
 	known.heights = state.ground.packed(patch)
@@ -99,20 +118,20 @@ static func _tell(state: Match, patch: Vector2i, player_id: int, is_fresh: bool)
 	if not state.known_ground.has(player_id):
 		state.known_ground[player_id] = {}
 	state.known_ground[player_id][patch] = known
-	_send(state, patch, known, player_id, is_fresh)
+	_send(state, patch, known, player_id, is_fresh, is_dug)
 
 
 static func _send(
-	state: Match, patch: Vector2i, known: Known, player_id: int, is_fresh: bool
+	state: Match, patch: Vector2i, known: Known, player_id: int, is_fresh: bool, is_dug: bool = false
 ) -> void:
 	state.emit_event(MatchEvent.create(SHAPED, {
 		"patch": patch, "heights": known.heights, Woodcutting.TREES: known.trees,
-		"is_fresh": is_fresh,
+		"is_fresh": is_fresh, "is_dug": is_dug,
 	}), [player_id])
 
 
 ## Ni dans l'eau, ni sous un bâtiment ou une route.
-static func _can_dig(state: Match, place: Vector2) -> bool:
+static func can_dig(state: Match, place: Vector2) -> bool:
 	if state.map.height_at(place) < state.balance.lowest_dug_ground:
 		return false
 	var room: float = state.balance.building_radius + state.balance.ball_hole_radius

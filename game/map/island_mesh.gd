@@ -26,6 +26,21 @@ const BARE := Vector2(0.015, 0.11)
 static func build(
 	relief: Relief, cells: Rect2i, ground: LevelledGround, without: Dictionary[Vector2i, bool] = {}
 ) -> ArrayMesh:
+	return mesh_of(arrays_of(relief, cells, ground, without))
+
+
+static func mesh_of(arrays: Array, format: int = 0) -> ArrayMesh:
+	if arrays.is_empty():
+		return null
+	var built := ArrayMesh.new()
+	built.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+	return built
+
+
+## Les tableaux de `build`, ou aucun si tout est sous la mer.
+static func arrays_of(
+	relief: Relief, cells: Rect2i, ground: LevelledGround, without: Dictionary[Vector2i, bool] = {}
+) -> Array:
 	var heights: PackedFloat32Array = relief.heights()
 	var size: Vector2i = relief.grid_size()
 	var origin: Vector2 = relief.area().position
@@ -74,7 +89,7 @@ static func build(
 			indices.append(numbers[first + width + 1])
 			indices.append(numbers[first + width])
 	if vertices.is_empty():
-		return null
+		return []
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -83,9 +98,7 @@ static func build(
 	if not colors.is_empty():
 		_whiten(colors, vertices.size())
 		arrays[Mesh.ARRAY_COLOR] = colors
-	var built := ArrayMesh.new()
-	built.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return built
+	return arrays
 
 
 ## Hauteur du sol dessiné en ce point : celle du triangle qui le couvre, puis le trou.

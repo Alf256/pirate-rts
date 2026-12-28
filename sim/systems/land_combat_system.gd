@@ -112,10 +112,12 @@ func tick(state: Match, delta: float) -> void:
 		soldiers.is_hand_to_hand = attacker != null
 		if attacker != null and was_shooting:
 			soldiers.reload = minf(soldiers.reload, state.balance.guard_time)
-		if attacker != null and soldiers.target_id != 0:
-			soldiers.halt()
+		if attacker != null:
+			soldiers.dig_time = 0.0
+			if soldiers.target_id != 0:
+				soldiers.halt()
 		var foe: Foe = attacker if attacker != null else _follow_target(state, soldiers)
-		if soldiers.has_destination or soldiers.reload > MARGIN:
+		if soldiers.has_destination or soldiers.is_digging() or soldiers.reload > MARGIN:
 			continue
 		if foe == null:
 			foe = _nearest_foe(state, soldiers)
@@ -311,7 +313,7 @@ func _fire(
 			if is_hand_to_hand:
 				hits = power * state.balance.soldiers_hit_share * _hand_to_hand_hit(state.balance, soldiers)
 			else:
-				hits *= _advantage(state.balance, soldiers, unit)
+				hits *= _advantage(state.balance, soldiers, unit) * _through_cover(state.balance, soldiers, unit)
 			soldiers.gain_experience(state.balance, _wound(state, unit, hits))
 		Kind.CART:
 			state.cart(foe.id).flee(state.balance.cart_shelter_time)
@@ -340,6 +342,13 @@ func _fire(
 				soldiers.gain_experience(state.balance, state.balance.soldiers_wreck_experience)
 
 
+## Un trou arrête une partie des balles et des boulets ; ni les grenades, ni une lame.
+static func _through_cover(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> float:
+	if soldiers.weapon == SoldiersWeapon.GRENADES or SoldiersWeapon.is_melee(soldiers.weapon):
+		return 1.0
+	return lerpf(1.0, balance.cover_hit, foe.cover)
+
+
 static func _hand_to_hand_hit(balance: Balance, soldiers: Soldiers) -> float:
 	if soldiers.weapon == SoldiersWeapon.CANNON:
 		return balance.hand_to_hand_gunners
@@ -362,8 +371,9 @@ static func hit_by_cannon(state: Match, from: Vector2, unit: Soldiers, hits: flo
 	hit_from_afar(state, unit, hits)
 
 
-## Un boulet ou la balle d'une guérite touche des soldats à terre.
+## Un boulet ou la balle d'une guérite touche des soldats à terre. Un creux en arrête une partie.
 static func hit_from_afar(state: Match, unit: Soldiers, hits: float) -> void:
+	hits *= lerpf(1.0, state.balance.cover_hit, unit.cover)
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
 	_wound(state, unit, hits)
