@@ -11,6 +11,9 @@ signal refused(reason: String)
 ## `place` désignent l'exploitation comme dans un ordre.
 signal fence_covered(port_id: int, goods: int, place: Vector2, is_covered: bool)
 
+## Les chemins se retracent quand le pointeur s'est écarté d'autant.
+const RETRACE: float = 0.4
+
 var _map: SeaMap
 var _ground: Callable
 var _view: PlayerView
@@ -23,6 +26,11 @@ var _ghost: Node3D
 var _outlines: Dictionary[Color, RangeRing] = {}
 ## La clôture qu'aura le domaine.
 var _fence := FarmFence.new()
+## Les chemins de terre qu'il aura.
+var _trails := FarmTrails.new()
+## La place pour laquelle ils sont tracés.
+var _trailed := Vector2.INF
+var _trailed_turn: int = 0
 ## Le blé qui viendra avec un moulin, ou null.
 var _wheat: Node3D
 var _label := Label3D.new()
@@ -41,6 +49,9 @@ func _ready() -> void:
 	_fence.top_level = true
 	_fence.hide()
 	add_child(_fence)
+	_trails.top_level = true
+	_trails.hide()
+	add_child(_trails)
 	BuildingPlacement.dress(_label)
 	add_child(_label)
 	SignScale.follow(self, [_label], 4.0)
@@ -95,6 +106,8 @@ func start(order: Order) -> void:
 
 func stop() -> void:
 	hide()
+	_trails.hide()
+	_trailed = Vector2.INF
 	_cover_fence(false)
 	if _ghost != null:
 		_ghost.queue_free()
@@ -174,8 +187,28 @@ func _follow(pointer: Vector2) -> void:
 		_wheat.visible = _fence.visible
 	if _fence.visible:
 		_fence.show_around(domain.outline(_spot), domain.ways() + _port().roads, _ground)
+	_trails.visible = is_free
+	if is_free:
+		_show_trails(domain)
 	_label.text = "Clic gauche : bâtir ici\nMolette : tourner" if is_free else _refusal
 	_label.modulate = Color.WHITE if is_free else BuildingPlacement.BLOCKED.lightened(0.7)
+
+
+func _show_trails(domain: FarmDomain) -> void:
+	if _trailed.distance_to(_spot.place) < RETRACE and _trailed_turn == _turn:
+		return
+	_trailed = _spot.place
+	_trailed_turn = _turn
+	var faction: int = _view.players[_view.player_id].faction
+	var index: int = _index()
+	_trails.show_trails(domain, (
+		FarmTrails.home_of(domain, PortDisplay.building_yaw(
+			_map, _port().buildings[index], _order.target, _port().building_turns[index]
+		), faction) if index >= 0
+		else FarmTrails.home_in(
+			_map.farm_yard(_deposit()), _port().opened_turns.get(_order.goods, 0), faction
+		)
+	), _ground, _spot)
 
 
 func _wheat_ghost() -> Node3D:
