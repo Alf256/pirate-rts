@@ -70,13 +70,18 @@ func citadel_ground() -> PackedVector2Array:
 
 ## Vrai si un bâtiment de ce rayon, posé là, gênerait une aile, bâtie ou non.
 func is_reserved(place: Vector2, radius: float) -> bool:
-	if place.distance_to(citadel()) < radius + Balance.FORT_RADIUS:
-		return true
-	for wing: PortWing in wings.values():
-		for point: Vector2 in wing.spine():
-			if place.distance_to(point) < radius + WING_DEPTH:
-				return true
-	return false
+	return PortExtension.ALL.any(
+		func(building: int) -> bool: return hinders(building, place, radius)
+	)
+
+
+## Vrai si un bâtiment de ce rayon, posé là, gênerait cette extension du port.
+func hinders(building: int, place: Vector2, radius: float) -> bool:
+	if building == Building.FORT:
+		return place.distance_to(citadel()) < radius + Balance.FORT_RADIUS
+	return Array(wings[building].spine()).any(
+		func(point: Vector2) -> bool: return place.distance_to(point) < radius + WING_DEPTH
+	)
 
 
 func _place_citadel() -> Vector2:

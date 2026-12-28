@@ -33,10 +33,11 @@ static func is_allowed(extension: int, goods: int, index: int) -> bool:
 	return true
 
 
-## Ce camp sait-il la bâtir ? Prise avec son port, elle sert à n'importe qui.
+## Ce camp sait-il la bâtir ? Prise avec son port, elle sert à n'importe qui. Les Indigènes n'en
+## bâtissent aucune.
 static func is_known_by(faction: int, extension: int) -> bool:
-	if extension == MILL:
-		return faction != Faction.ISLANDER
+	if faction == Faction.ISLANDER:
+		return false
 	if extension == BAKERY:
 		return faction == Faction.FRENCH
 	return extension != INDIGO_WORKS or Goods.can_obtain(faction, Goods.INDIGO)

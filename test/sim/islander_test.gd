@@ -95,20 +95,100 @@ func _fill(port: Port) -> void:
 		port.stockpile[goods] = 20
 
 
-func test_gatherers_have_no_mill_but_a_reserve() -> void:
-	assert_bool(FarmExtension.is_known_by(Faction.ISLANDER, FarmExtension.MILL)).is_false()
-	assert_bool(FarmExtension.is_known_by(Faction.PIRATE, FarmExtension.MILL)).is_true()
-	assert_bool(FarmExtension.is_known_by(Faction.ISLANDER, FarmExtension.RESERVE)).is_true()
+func test_exploitations_never_improve() -> void:
 	var village: Port = _port(ISLANDER_ID)
 	village.opened = [Goods.FOOD]
+	village.add_building(Building.SAWMILL, PORTS[0] + Vector2(30, 0))
 	_fill(village)
-	assert_str(_simulation.submit(ISLANDER_ID, FarmExtensionSystem.farm_order(
-		FarmExtensionSystem.EXTEND_MILL, village.id, Goods.FOOD
-	))).contains("moulin")
+	for type: StringName in FarmExtensionSystem.EXTENSIONS:
+		var extension: int = FarmExtensionSystem.EXTENSIONS[type]
+		assert_bool(FarmExtension.is_known_by(Faction.ISLANDER, extension)).is_false()
+	for order: Order in [
+		FarmExtensionSystem.farm_order(FarmExtensionSystem.EXTEND_MILL, village.id, Goods.FOOD),
+		FarmExtensionSystem.farm_order(FarmExtensionSystem.EXTEND_RESERVE, village.id, Goods.FOOD),
+		FarmExtensionSystem.building_order(
+			FarmExtensionSystem.EXTEND_SAW, village.id, village.building_places[0]
+		),
+		UpgradeSystem.exploitation_order(village.id, Goods.FOOD),
+		UpgradeSystem.building_order(village.id, village.building_places[0]),
+	]:
+		assert_str(_simulation.submit(ISLANDER_ID, order)).is_equal(UpgradeSystem.PLAIN)
+	# Le village et son entrepôt gardent leurs niveaux.
+	assert_str(_simulation.submit(
+		ISLANDER_ID, UpgradeSystem.port_order(village.id)
+	)).is_empty()
+
+
+func test_a_village_keeps_no_room_to_grow() -> void:
+	var map: SeaMap = _simulation._state.map
+	var place: Vector2 = _reserved_place(map)
+	var taken: PackedVector2Array = []
+	for building: int in [Building.TOWER, Building.WAREHOUSE]:
+		assert_str(BuildingGround.rejection_for(
+			_balance, map, {}, PORTS[0], taken, building, place, 0, true
+		)).is_empty()
+	assert_str(BuildingGround.rejection_for(
+		_balance, map, {}, PORTS[0], taken, Building.TOWER, place
+	)).contains("agrandir le port")
+
+
+func test_its_storehouse_stands_where_the_player_wants_and_roads_leave_from_it() -> void:
+	var village: Port = _port(ISLANDER_ID)
+	var map: SeaMap = _simulation._state.map
+	_fill(village)
+	village.opened = [Goods.FOOD]
+	var place: Vector2 = _reserved_place(map)
+	assert_str(_simulation.submit(ISLANDER_ID, BuildingSystem.build_order(
+		village.id, Building.WAREHOUSE, place
+	))).is_empty()
+	_simulation.advance(0.1)
+	assert_vector(village.roads[0][0]).is_equal_approx(
+		Doorway.of_port(map, village.position, _balance)[0].place, Vector2.ONE * 0.1
+	)
+	TestMaps.finish_works(_simulation)
+	assert_vector(village.building_places[0]).is_equal(place)
+	assert_object(PortExtension.wing_at(map, Building.WAREHOUSE, place)).is_null()
+	_simulation.advance(0.1)
+	assert_float(village.roads[0][0].distance_to(place)).is_less(_balance.building_radius + 0.5)
+	assert_bool(village.road_to(village.position).is_empty()).is_false()
+
+
+func test_a_taken_village_refuses_the_wall_its_town_prevents() -> void:
+	var village: Port = _port(ISLANDER_ID)
+	_state_transfer(village)
+	village.add_building(
+		Building.SAWMILL, _simulation._state.map.port_plan(village.position).citadel()
+	)
+	_fill(village)
+	assert_str(_simulation.submit(FRENCH_ID, BuildingSystem.build_order(
+		village.id, Building.FORT, Vector2.ZERO
+	))).contains("village")
+	assert_str(_simulation.submit(FRENCH_ID, UpgradeSystem.building_order(
+		village.id, village.building_places[0]
+	))).is_empty()
+	_simulation.advance(5.0)
 
 
 func test_every_refused_extension_says_why() -> void:
 	for faction: int in Lobby.FACTIONS:
 		for extension: int in FarmExtension.NAMES:
 			if not FarmExtension.is_known_by(faction, extension):
-				assert_bool(FarmExtensionSystem.FOREIGN.has(extension)).is_true()
+				assert_str(FarmExtensionSystem.foreign_text(faction, extension)).is_not_empty()
+
+
+func _state_transfer(village: Port) -> void:
+	_simulation._state.transfer_port(village, FRENCH_ID)
+
+
+## Une place libre qu'un autre port garderait pour s'agrandir.
+func _reserved_place(map: SeaMap) -> Vector2:
+	for place: Vector2 in TestMaps.places_around(PORTS[0], 30.0):
+		if (
+			place.distance_to(PORTS[0]) > _balance.port_radius
+			and map.port_plan(PORTS[0]).is_reserved(place, _balance.building_radius)
+			and BuildingGround.rejection_for(
+				_balance, map, {}, PORTS[0], [], Building.WAREHOUSE, place, 0, true
+			).is_empty()
+		):
+			return place
+	return Vector2.INF

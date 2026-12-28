@@ -148,7 +148,15 @@ func _trace(state: Match, port: Port) -> void:
 	ground.close_walls(_walls_around(state, port))
 	var depots: Array[Doorway] = _depots_of(state, port)
 	# Aucune route ne va du dépôt à lui-même.
-	var depot: int = _depot_of(port, sites)
+	var depot: int = _depot_of(state, port, sites)
+	var store: int = port.buildings.find(Building.WAREHOUSE)
+	if store >= 0 and PortExtension.wing_at(
+		state.map, Building.WAREHOUSE, port.building_places[store]
+	) == null:
+		# Rien d'autre ne relie cet entrepôt à son village.
+		_lay(port, ground, depots, port.position, Doorway.of_port(
+			state.map, port.position, state.balance
+		))
 	for index: int in port.buildings.size():
 		if port.buildings[index] != depot:
 			_lay(port, ground, depots, port.building_places[index], Doorway.of_building(
@@ -209,21 +217,27 @@ static func _shortest(
 
 ## Portes d'où partent les routes : celles du dépôt ou, sans lui, du port.
 static func _depots_of(state: Match, port: Port) -> Array[Doorway]:
-	var depot: int = _depot_of(port, state.worksites_of(port))
+	var depot: int = _depot_of(state, port, state.worksites_of(port))
 	if depot == Building.NONE:
 		return Doorway.of_port(state.map, port.position, state.balance)
 	var index: int = port.buildings.find(depot)
-	var place: Vector2 = (
-		port.building_places[index] if index >= 0
-		else PortExtension.place_of(state.map, port.position, depot)
+	if index >= 0:
+		return Doorway.of_building(state.map, port, index, state.balance)
+	return Doorway.of_site(
+		state.map, depot, PortExtension.place_of(state.map, port.position, depot), 0, state.balance
 	)
-	return Doorway.of_site(state.map, depot, place, 0, state.balance)
 
 
-## L'entrepôt ou, à défaut, le Fort, dès leur chantier : ils ferment la porte du port.
-static func _depot_of(port: Port, sites: Array[Worksite]) -> int:
+## L'entrepôt ou, à défaut, le Fort, dès leur chantier : ils ferment la porte du port. L'entrepôt
+## d'un village, posé en ville, n'en est un qu'une fois debout.
+static func _depot_of(state: Match, port: Port, sites: Array[Worksite]) -> int:
 	for building: int in [Building.WAREHOUSE, Building.FORT]:
-		if port.has_building(building) or BuildingSystem.sites_for(sites, building) > 0:
+		if port.has_building(building) or sites.any(func(site: Worksite) -> bool:
+			return site.kind == Worksite.Kind.BUILDING and site.building == building and (
+				building == Building.FORT
+				or PortExtension.wing_at(state.map, building, site.place) != null
+			)
+		):
 			return building
 	return Building.NONE
 

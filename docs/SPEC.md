@@ -219,8 +219,9 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - Le bonheur se paie comme une ressource, depuis n'importe quel village. Il ne se stocke pas, ne se transporte pas, ne se remplace pas par de l'or et ne se vole pas : qui prend un village n'en reçoit pas.
 - Leur barre du haut ne montre l'or, les épices et ce qui se fabrique qu'une fois volés.
 - La barre du haut le montre par un soleil, pâle pendant un chantier. Au survol : le temps avant le prochain point et ce qui le rallonge.
-- Un clan ne cultive pas : son champ est un **camp des cueilleurs**, un verger, et son camp de trappeurs un **camp de chasseurs**. Mêmes règles, même rythme et mêmes prix que ceux des autres. Chacun est d'un seul tenant, sans ferme ni clôture ; sa réserve est un petit grenier sur pilotis, que le joueur place comme les autres. Pas de moulin : celui d'un champ pris sert encore, mais ne se voit pas.
-- Sa carrière et sa scierie gardent leur nom : des gradins de roche avec une chèvre qui lève les blocs, et un camp de bûcherons avec sa hutte, sans clôture. La scie à eau et la pépinière ont encore l'allure de celles des pirates.
+- Un clan ne cultive pas : son champ est un **camp des cueilleurs**, un verger, et son camp de trappeurs un **camp de chasseurs**. Mêmes règles, même rythme et mêmes prix que ceux des autres. Chacun est d'un seul tenant, sans ferme ni clôture.
+- Sa carrière et sa scierie gardent leur nom : des gradins de roche avec une chèvre qui lève les blocs, et un camp de bûcherons avec sa hutte, sans clôture.
+- Leurs exploitations n'ont pas de niveaux ni d'extension : ni réserve, ni moulin, ni scie à eau, ni pépinière. Celles d'un port pris gardent l'effet de ce qu'un autre camp y a bâti. Seuls le village et son entrepôt s'améliorent.
 - Sa cabane de pêcheur est un **village de pêche** : deux huttes sur pilotis au bord de l'eau.
 - **Guerrier perroquet** : l'unité de combat d'un village, recrutée dès le niveau 1 dans le groupe « Soldats » de son menu, sans bâtiment ni charrette, pour 5 bonheur et 1 nourriture. Un homme seul, à la massue : il frappe comme deux soldats, reçoit la moitié des coups et marche à 6 unités par seconde. Il bat un soldat isolé et perd contre une unité complète. Il ne peut rien contre un navire, garde son arme et n'a pas de renforts.
 - Il compte dans la limite de 3 unités. Des guerriers sans autres soldats doivent être 3 pour prendre un port, et y mettent 60 secondes au lieu de 30 ; moins nombreux, la prise ne commence pas et leur fiche le dit.
@@ -234,7 +235,9 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - **Fête** : un village en donne une depuis son menu, pour 10 bonheur et 1 nourriture. Elle dure 30 secondes (divisées par 3 dans une partie d'essai), puis donne 50 points à son propriétaire. Une à la fois par village ; un village pris pendant sa fête la perd, sans points ni remboursement.
 - La fête se voit (feu, ronde, tambours) et s'entend de tous ceux qui voient le village, et d'eux seuls. Le son s'affaiblit quand la vue s'éloigne ou prend de la hauteur.
 - Pas encore de spécialité ni de quête.
-- Leur entrepôt est un grenier sur pilotis, posé à terre près des huttes : il ne prolonge pas le quai.
+- Un village ne garde aucune place pour s'agrandir : on bâtit jusqu'à ses huttes. Son entrepôt est un grenier sur pilotis, que le joueur pose où il veut comme ses autres bâtiments. Debout, les routes partent de lui, et une route le relie au village.
+- Pris par un autre camp, un village garde ce grenier. Un chantier naval ou un Fort y est refusé si un bâtiment occupe sa place.
+- Son menu n'a pas de groupe « Agrandir » : le niveau du village et l'entrepôt sont dans « Bâtir ».
 - **Pirogue à balancier** : le petit navire de tout village, au prix et au temps des autres, 2 bois et 1 nourriture, 45 secondes. 60 points de coque, vitesse 22, 1 cargaison, 1 unité de soldats. On la creuse dans un tronc, sur la grève.
 - **Grande pirogue** : leur navire amiral, deux coques à proues de perroquet, une cabine de chaume et quatre pagayeurs. 135 points de coque, vitesse 19, 1 cargaison. Coulée, elle devient un radeau comme les autres.
 - Une pirogue ne porte jamais de canon et ne change pas de classe : ni onglet d'armes, ni consigne de tir. À chaque niveau, elle choisit entre « Grande cale » et « À contre-vent ». Cela reste vrai pour le camp qui la prend.
