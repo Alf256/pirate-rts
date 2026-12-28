@@ -157,7 +157,9 @@ static func _trace(
 				walls.append_array(_close(grid, other))
 		var trail: PackedVector2Array
 		if front == Vector2.ZERO:
-			trail = _short_of(_walk(grid, door, spot.place), spot.radius() * WALL)
+			trail = _walk(grid, door, spot.place)
+			if not trail.is_empty():
+				trail = _short_of(trail, spot.radius() * WALL)
 		else:
 			# Devant la porte, puis tout droit jusqu'au seuil.
 			var hall: Vector2 = _behind_door(spot, front)
