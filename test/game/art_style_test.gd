@@ -89,7 +89,7 @@ func test_both_grounds_read_the_same_landscape() -> void:
 	var names: Array = MapDisplay.CARTOON_GROUND.get_shader_uniform_list().map(
 		func(uniform: Dictionary) -> String: return uniform["name"]
 	)
-	assert_array(names).contains(["noise", "moisture_map", "swamp_map", "marks", "map_area"])
+	assert_array(names).contains(["noise", "moisture_map", "swamp_map", "marks", "map_area", "rock"])
 
 
 func _triangles(model: StringName) -> int:
