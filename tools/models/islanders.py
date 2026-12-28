@@ -816,11 +816,13 @@ def great_pirogue():
 
 
 def canoe_slip():
-    """Le tronc qu'on creuse, sur ses rondins ; le navire fini le remplace."""
+    """Le tronc brut, puis creusé, sur ses rondins ; le navire fini le remplace."""
     m = Model(.05, 43)
     for x in (-2.9, 0, 2.9):
         m.log((x, -.72, -1.5), (x, -.72, 1.5), .22)
-    with m.joint('stage_0_2', 0, 0, 0):
+    with m.joint('stage_1_1', 0, 0, 0):
+        trunk(m, (-5.0, .2, 0), (5.0, .2, 0), .72)
+    with m.joint('stage_2_2', 0, 0, 0):
         with m.at(y=.65):
             Hull(5.6, .95, .95, 1.3).build(m, '#b9814e')
         for x, z in ((-1.6, 1.5), (.9, 1.7), (2.2, -1.5), (-.4, -1.6)):
