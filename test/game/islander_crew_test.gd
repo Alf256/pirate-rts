@@ -31,7 +31,7 @@ func test_a_captured_ship_sails_under_the_sun() -> void:
 	for faction: int in FlagshipPennant.FACTION_COLUMNS:
 		var cloth: ShaderMaterial = ShipModels.cloth_of(faction)
 		assert_object(cloth.get_shader_parameter("cloth")).is_not_same(ShipModels.ISLANDER_CLOTH)
-		assert_float(cloth.get_shader_parameter("faction_column")).is_equal(float(FlagshipPennant.FACTION_COLUMNS[faction]))
+		assert_int(cloth.get_shader_parameter("faction_column")).is_equal(FlagshipPennant.FACTION_COLUMNS[faction])
 
 
 func test_other_crews_keep_their_painted_picture() -> void:

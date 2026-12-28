@@ -2,6 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://c1uyd0nl0asn5"
+path="res://.godot/imported/cloth_islander.png-53be7f5e4b2efbb99de1b5e3cbdc3c2b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -9,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/models/cloth_islander.png"
+dest_files=["res://.godot/imported/cloth_islander.png-53be7f5e4b2efbb99de1b5e3cbdc3c2b.ctex"]
 
 [params]
 
