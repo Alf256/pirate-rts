@@ -1178,15 +1178,16 @@ def crew_head(m, paint, band=None, look='fierce'):
     face = m.body(Body([(-1.12, .62, .56, .1), (-.5, 1.12, .98), (.6, 1.16, 1.0), (1.1, .5, .5)], 2.7), SKIN, n=14)
     with m.at(0, .34, -.32):
         m.body(Body([(-1.55, 1.12, .7, -.1), (-1.0, 1.36, .95), (.4, 1.42, 1.14), (1.0, 1.12, .92), (1.3, .5, .45)], 2.8), HAIR, n=14)
-    with m.at(0, .72, -.12):
-        m.lathe([(1.34, -.24), (1.48, -.2), (1.48, .2), (1.34, .24)], band or HAIR, 14, crease=60)
+    if band:
+        with m.at(0, .72, -.26):
+            m.lathe([(1.4, -.24), (1.54, -.2), (1.54, .2), (1.4, .24)], band, 14, crease=60)
     for side in (-1, 1):
         x = side * .52
         m.paint(face, [(x - side * .42, -.06), (x + side * .4, .26), (x + side * .36, -.14), (x, -.3), (x - side * .34, -.26)], '#fff6dc', .03, fine=1)
         m.paint(face, oval(.13, .15, 7, x - side * .02, -.08), INK, .05, fine=1)
         m.stroke(face, [(x - side * .5, .02), (x + side * .5, .42)], .2, lift=.07, steps=2)
         for k in (0, .26):
-            m.stroke(face, [(side * .62, -.36 - k), (side * 1.06, -.3 - k)], .13, paint, .03, steps=1)
+            m.stroke(face, [(side * .62, -.36 - k), (side * 1.06, -.3 - k)], .16, paint, .06, steps=3)
     m.ball(0, -.24, face.front(0, -.24) + .04, .2, .24, .2, SKIN, 2.4, 7, m.ink * .6, 5)
     m.stroke(face, [(-.4, -.62), (.1, -.78), (.6, -.5)] if look == 'sly' else [(-.45, -.74), (0, -.64), (.45, -.74)], .12, lift=.03, steps=2)
 
@@ -1228,7 +1229,7 @@ def crown(m, plumes):
 
 
 def straw_hat(m):
-    m.lathe([(2.15, .72), (2.2, .82), (1.2, 1.1), (1.16, 1.32), (.95, 1.85), (.3, 2.05)], [THATCH, THATCH, RED, THATCH, '#e8bb62'], 14)
+    m.lathe([(2.25, .7), (2.3, .8), (1.56, 1.06), (1.5, 1.36), (1.2, 1.98), (.35, 2.2)], [THATCH, THATCH, RED, THATCH, '#e8bb62'], 14, z=-.2)
 
 
 def shrunk(draw):
