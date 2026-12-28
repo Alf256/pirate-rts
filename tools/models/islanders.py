@@ -549,7 +549,10 @@ def feast():
 
     with m.at(0, .06, 0):
         with m.joint('flames', 0, 0, 0):
+            # Vu de loin : un trait plus fin, sinon les pierres deviennent des taches.
+            m.ink = .025
             fire(m, 0, 0, 1.35)
+            m.ink = .05
         moves['ring'] = lambda t: (t * 360, 0, 0)
         with m.joint('ring', 0, 0, 0):
             for i, colors in enumerate(((JADE, RED), (RED, GOLD), (GOLD, BLUE), (BLUE, JADE))):
