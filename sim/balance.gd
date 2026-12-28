@@ -781,7 +781,14 @@ var ship_stats: Dictionary[int, ShipStats] = {
 		&"hull": 0.8, &"speed": 1.15, &"turn_rate": 1.1,
 		&"boarding_time": 0.35,
 	}),
+	ShipType.PIROGUE: ShipStats.create({
+		&"hull": 0.9, &"speed": 1.2, &"turn_rate": 1.2, &"guns": 0,
+	}),
 }  # Repère
+## Le petit navire des Indigènes n'a pas les valeurs des autres : 60 points de coque, vitesse 22.
+var outrigger_stats: ShipStats = ShipStats.create({
+	&"hull": 0.4, &"speed": 1.375, &"turn_rate": 1.4, &"guns": 0,
+})  # Repère
 ## Les classes, sauf le navire amiral, qui garde les valeurs de son type. Le type donne à
 ## tous le temps d'abordage.
 var class_stats: Dictionary[int, ShipStats] = {
@@ -929,6 +936,7 @@ var boarding_chance_base: float = 0.5
 var boarding_chance_per_level: float = 0.1
 var boarding_chance_pirate: float = 0.15
 var boarding_chance_whaler: float = -0.15
+var boarding_chance_pirogue: float = -0.3  # Repère : 20 % à niveau égal
 var grapnels_boarding_chance: float = 0.1  # Repère
 var boarding_chance_min: float = 0.05  # Repère
 var boarding_chance_max: float = 0.95  # Repère
@@ -1246,7 +1254,11 @@ func level_speed_of(ship: Ship) -> float:
 
 
 func stats_of(ship: Ship) -> ShipStats:
-	return ship_stats[ship.type] if ship.ship_class == ShipClass.NONE else class_stats[ship.ship_class]
+	if ship.ship_class == ShipClass.NONE:
+		return ship_stats[ship.type]
+	if ship.ship_class == ShipClass.SMALL and ship.is_pirogue():
+		return outrigger_stats
+	return class_stats[ship.ship_class]
 
 
 func length_of(ship: Ship) -> float:
@@ -1414,6 +1426,8 @@ func boarding_chance(ship: Ship, faction: int, target: Ship) -> float:
 		chance += boarding_chance_pirate
 	if ship.ship_class == ShipClass.WHALER:
 		chance += boarding_chance_whaler
+	if ship.is_pirogue():
+		chance += boarding_chance_pirogue
 	if ShipModule.GRAPNELS in ship.modules:
 		chance += grapnels_boarding_chance
 	return clampf(chance, boarding_chance_min, boarding_chance_max)

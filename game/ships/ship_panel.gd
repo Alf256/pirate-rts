@@ -133,7 +133,11 @@ func _show_details(ship: Ship) -> void:
 		_hull_text.text = "Reconstruction %d %%" % floori(ship.rebuild_progress * 100.0)
 	# Une barque de pêche n'a ni cale ni canon : une seule page suffit.
 	(%Tabs as Control).visible = not ship.is_fishing_boat()
-	_open_page(Tab.STATS if ship.is_fishing_boat() else _tab)
+	# Une pirogue n'a pas de canon : pas d'onglet d'armes.
+	(_tabs[Tab.ARMS] as Control).visible = not ship.is_pirogue()
+	_open_page(
+		Tab.STATS if ship.is_fishing_boat() or (ship.is_pirogue() and _tab == Tab.ARMS) else _tab
+	)
 	_show_stats(ship)
 	_show_hold(ship)
 	_show_arms(ship)
@@ -414,7 +418,7 @@ func _describe_level(ship: Ship) -> String:
 	var kind: String = ShipClass.name_of(ship)
 	if ship.is_flagship:
 		kind = "Radeau" if ship.is_raft else "%s amiral%s" % [
-			kind, "e" if ship.type == ShipType.FRIGATE else ""
+			kind, "e" if ship.type in [ShipType.FRIGATE, ShipType.PIROGUE] else ""
 		]
 	if ship.is_fishing_boat():
 		return kind
@@ -441,7 +445,7 @@ func _describe_modules(ship: Ship) -> String:
 	var choices: int = ShipUpgrade.open_count(ship)
 	if choices > 0:
 		parts.append("choisissez %d amélioration%s" % [choices, "s" if choices > 1 else ""])
-	if ship.ship_class == ShipClass.SMALL:
+	if ship.ship_class == ShipClass.SMALL and not ship.is_pirogue():
 		var missing: int = ShipClassSystem.missing_experience(_balance, ship)
 		parts.append("choisissez sa classe" if missing == 0 else "gros navire dans %d point%s d'expérience" % [
 			missing, "s" if missing > 1 else ""

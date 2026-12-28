@@ -32,6 +32,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var ship: Ship = state.ships[order.ship_ids[0]]
 	if ship.is_flagship:
 		return "Le navire amiral garde son type"
+	if ship.is_pirogue():
+		return "Une pirogue ne change pas de classe"
 	if ship.ship_class != ShipClass.SMALL:
 		return "Ce navire a déjà sa classe"
 	var missing: int = missing_experience(state.balance, ship)

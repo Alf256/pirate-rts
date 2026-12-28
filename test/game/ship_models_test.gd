@@ -24,6 +24,8 @@ func test_every_small_ship_and_every_class_has_its_own_model() -> void:
 
 func test_every_ship_wears_the_colors_of_its_faction() -> void:
 	for look: ShipModels.Look in ShipModels.SCENES:
+		if look in ShipModels.CANOES:
+			continue
 		var hulls: Dictionary[Material, bool] = {}
 		var cloths: Dictionary[Material, bool] = {}
 		for faction: int in [Faction.ENGLISH] + FACTIONS:
@@ -104,7 +106,8 @@ func test_the_cargo_stands_on_the_deck_of_every_ship() -> void:
 
 func test_reinforced_sails_are_seen_on_every_ship_and_survive_a_capture() -> void:
 	var ship: ShipNode = _new_ship()
-	for type: int in ShipType.ALL:
+	# Une pirogue n'a pas où gréer cette voile : son modèle ne change pas.
+	for type: int in [ShipType.FRIGATE, ShipType.GALLEON, ShipType.BRIG]:
 		for faction: int in [Faction.FRENCH, Faction.PIRATE]:
 			for ship_class: int in [ShipClass.NONE, ShipClass.SMALL, ShipClass.SHIP_OF_THE_LINE]:
 				ship.set_look(type, faction, ship_class)

@@ -166,6 +166,11 @@ func is_fishing_boat() -> bool:
 	return ship_class == ShipClass.FISHING_BOAT
 
 
+## Grande pirogue ou pirogue à balancier, même prise par un autre camp : ni canon, ni classe.
+func is_pirogue() -> bool:
+	return type == ShipType.PIROGUE and ship_class in [ShipClass.NONE, ShipClass.SMALL]
+
+
 func gain_experience(balance: Balance, points: int = 1) -> void:
 	experience += points
 	update_level(balance)

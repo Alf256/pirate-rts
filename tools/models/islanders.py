@@ -756,6 +756,20 @@ def outrigger_canoe():
     return m
 
 
+def canoe_slip():
+    """Le tronc qu'on creuse, sur ses rondins ; le navire fini le remplace."""
+    m = Model(.05, 43)
+    for x in (-2.9, 0, 2.9):
+        m.log((x, -.72, -1.5), (x, -.72, 1.5), .22)
+    with m.joint('stage_0_2', 0, 0, 0):
+        with m.at(y=.65):
+            Hull(5.6, .95, .95, 1.3).build(m, '#b9814e')
+        for x, z in ((-1.6, 1.5), (.9, 1.7), (2.2, -1.5), (-.4, -1.6)):
+            with m.at(x, -.8, z, x * 90):
+                m.slab([(-.3, -.12), (.32, -.1), (.2, .12), (-.24, .1)], .08, '#d6a56a')
+    return m
+
+
 def fishing_canoe():
     m = Model(.05, 51)
     m.moved = np.array([0, .3, 0])
@@ -1128,13 +1142,13 @@ def quarry():
 
 MODELS = {
     'islander_pueblo': (el_pueblo, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
-    'islander_outrigger': (outrigger_canoe, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
+    'islander_outrigger': (outrigger_canoe, 1.0), 'islander_canoe_slip': (canoe_slip, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
 }
 
 def make(name):
     build, scale = MODELS[name]
     # Les pirogues sont dessinées dans leur longueur : leur avant est déjà vers +X.
-    build().write(FOLDER / f'{name}.glb', scale, 0 if name in ('islander_outrigger', 'islander_fishing_canoe') else 90)
+    build().write(FOLDER / f'{name}.glb', scale, 0 if name in ('islander_outrigger', 'islander_canoe_slip', 'islander_fishing_canoe') else 90)
 
 
 if __name__ == '__main__':
