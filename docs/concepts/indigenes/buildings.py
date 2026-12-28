@@ -54,22 +54,42 @@ def hunters():
     return t
 
 
-def fruit_tree(t, x, y, s, color, leaf='#4f9a2c', seed=1):
-    t.push(x, y, 0, s, s)
-    t.flat(jag(16, 4, 130, 34, 11, .14, seed), '#55890f')
-    t.form([(-34, -190, 1), (-32, -60), (-66, 6, 1), (-18, -8), (10, 14, 1), (30, -8), (66, 2, 1), (36, -60), (38, -190, 1)], '#7a5337', [[(8, -200, 1), (10, -60), (30, 30, 1), (100, 20, 1), (80, -200, 1)]], ink=INK, w=10, cast=(0, 0), rim=6)
-    balls = ((-104, -230, 82), (108, -226, 84), (0, -322, 112), (-58, -286, 92), (66, -282, 92), (0, -216, 92))
-    for a, b, r in balls:
-        t.raw(f'<circle cx="{a}" cy="{b}" r="{r + 9}" fill="#1d3d14"/>')
-    for a, b, r in balls:
-        t.raw(f'<circle cx="{a}" cy="{b}" r="{r}" fill="{mix(leaf, "#0b2a20", .4)}"/>')
-    for a, b, r in balls:
-        t.raw(f'<circle cx="{a - 9}" cy="{b - 16}" r="{r * .84}" fill="{leaf}"/>')
-    for a, b in ((-40, -372), (-132, -262), (84, -272), (-60, -300), (30, -316)):
-        t.raw(f'<ellipse cx="{a}" cy="{b}" rx="26" ry="14" fill="{mix(leaf, "#e6f77a", .45)}"/>')
-    for a, b in ((-118, -210), (-62, -236), (-6, -262), (52, -228), (118, -214), (-84, -318), (4, -356), (84, -322), (-20, -184)):
-        fruit(t, a, b, 23, color)
+def leaf(t, x, y, s, angle, color):
+    t.push(x, y, angle)
+    t.form([(0, 0, 1), (s * .42, -s * .4), (0, -s, 1), (-s * .42, -s * .4)], color, ink='#1f4012', w=6, cast=(4, 3), rim=0)
     t.pop()
+
+
+def trellis(t, x, y):
+    """Treille basse : feuillage sur les perches, fruits pendants."""
+    for dx in (-150, 150):
+        t.log(x + dx * .8, y - 70, x + dx * .8, y - 290, 11)
+        t.log(x + dx, y, x + dx, y - 250, 14)
+    for i in range(5):
+        t.log(x - 176 + i * 4, y - 246 - i * 26, x + 176 - i * 4, y - 246 - i * 26, 10, '#b9814e')
+    for i in range(26):
+        leaf(t, x + rnd.uniform(-165, 165), y - 236 - rnd.uniform(0, 116), rnd.uniform(56, 74), rnd.uniform(-100, 100), ('#5aa52c', '#7cbf3a', '#3f8f3a')[i % 3])
+    for dx, dy, c in ((-110, 306, MANGO), (20, 330, GUAVA), (112, 290, MANGO), (-30, 272, MANGO)):
+        fruit(t, x + dx, y - dy, 24, c)
+    for dx, c in ((-96, MANGO), (-32, GUAVA), (34, MANGO), (98, GUAVA)):
+        t.line([(x + dx, y - 240), (x + dx, y - 196)], 6, '#3f8f3a')
+        fruit(t, x + dx, y - 178, 22, c)
+
+
+def garden(t, x, y):
+    """Carré bordé de rondins : ananas et courges."""
+    t.form([(x - 140, y - 190, 1), (x + 140, y - 190, 1), (x + 172, y, 1), (x - 172, y, 1)], '#8a5a30', ink=INK, w=9, cast=(0, 0), rim=0)
+    for row in range(3):
+        yy, k = y - 140 + row * 58, 88 + row * 10
+        for dx in (-k, 0, k):
+            if row == 1:
+                t.form([(x + dx - 34, yy), (x + dx, yy - 26), (x + dx + 34, yy), (x + dx, yy + 24)], '#f07b3c', ink=INK, w=7, cast=(8, 6), rim=4)
+                t.line([(x + dx, yy - 24), (x + dx + 8, yy - 40)], 8, '#3f8f3a')
+            else:
+                for a in (-40, 40, -14, 14):
+                    leaf(t, x + dx, yy - 24, 52, a, '#5aa52c')
+                t.form([(x + dx - 24, yy), (x + dx, yy - 34), (x + dx + 24, yy), (x + dx, yy + 32)], MANGO, ink=INK, w=7, cast=(6, 6), rim=4)
+    t.log(x - 172, y, x + 172, y, 14)
 
 
 def gatherers():
@@ -77,17 +97,11 @@ def gatherers():
     t.meadow()
     path(t)
     dirt(t, 550, 870, 440, 180)
-    fruit_tree(t, 226, 800, 1.12, MANGO, '#5aa52c', 1)
-    fruit_tree(t, 874, 800, 1.12, GUAVA, '#3f8f3a', 2)
+    trellis(t, 224, 900)
+    garden(t, 892, 884)
     t.flat([(330, 860), (540, 940), (800, 890), (820, 820), (400, 800)], '#8b5d33')
     hut(t, 550, 846, 166, 134, 312, 4, 6, GOLD)
     emblem(t, 548, 530, .84, lambda: [t.flat([(-4, -30, 1), (26, -62), (56, -50, 1), (30, -24)], '#a5dc4a'), fruit(t, 0, 10, 38, MANGO)])
-    # Échelle sur le manguier.
-    for x in (292, 356):
-        t.log(x, 940, x - 32, 560, 11)
-    for i in range(6):
-        y = 900 - i * 58
-        t.log(284 - (940 - y) * .084, y, 358 - (940 - y) * .084, y - 4, 9, '#b9814e')
     # Étal et paniers.
     for x in (742, 948):
         t.log(x, 1010, x, 930, 12)
