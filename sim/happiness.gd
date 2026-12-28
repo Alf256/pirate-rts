@@ -17,14 +17,14 @@ static func wait_time(balance: Balance, workplaces: int) -> float:
 
 
 ## Exploitations de ce joueur au travail à cette heure : ni arrêtées par la nuit ou un stock
-## plein, ni à court d'arbres ou de gibier.
+## plein, ni à court d'arbres, ni sans ouistitis. Un camp de dressage n'en est pas une.
 static func workplaces(
 	balance: Balance, time: float, farm_carts: Dictionary[int, FarmCart], player_id: int
 ) -> int:
 	if not DayCycle.is_work_time(balance, time):
 		return 0
 	return farm_carts.values().filter(func(cart: FarmCart) -> bool:
-		return cart.owner_id == player_id and (
+		return cart.owner_id == player_id and cart.hands > 0 and (
 			cart.is_loading or not (cart.is_short or cart.is_waiting())
 		)
 	).size()

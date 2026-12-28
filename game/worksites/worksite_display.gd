@@ -34,6 +34,10 @@ func show_view(view: PlayerView) -> void:
 			crew.position = place
 			crew.set_faction(view.players[site.owner_id].faction)
 			_crews[site.id] = crew
+		if site.owner_id == view.player_id and view.faction_of(site.owner_id) == Faction.ISLANDER:
+			_crews[site.id].show_hands(
+				ceili(site.pace * view.balance().marmosets_at_full_pace)
+			)
 		if site.is_working:
 			_crews[site.id].show_work(place, -spot.outward)
 		else:

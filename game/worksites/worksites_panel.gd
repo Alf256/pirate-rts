@@ -75,10 +75,12 @@ static func _next_level(site: Worksite, port: Port) -> int:
 
 
 static func progress_of(site: Worksite) -> String:
+	if site.pace == 0.0:
+		return "attend un ouistiti libre"
 	var wanted: int = Cost.units(site.price)
 	var brought: int = Cost.units(site.brought)
 	if brought == wanted:
-		return Countdown.text(site.time_left())
+		return Countdown.text(site.time_left() / site.pace)
 	var deliveries: String = "%d/%d livraison%s" % [brought, wanted, "s" if wanted > 1 else ""]
 	return deliveries if site.is_working else "%s, les ouvriers attendent" % deliveries
 

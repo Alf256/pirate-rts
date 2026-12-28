@@ -2,7 +2,8 @@ class_name WorksiteSystem
 extends GameSystem
 ## Les charrettes de chantier d'un port portent aux travaux les ressources de leur prix, une
 ## par voyage, par la route. Un chantier avance avec ce qui est arrivé : sans livraison, il
-## attend. Plusieurs chantiers se partagent les charrettes, chacun la sienne d'abord.
+## attend. Plusieurs chantiers se partagent les charrettes, chacun la sienne d'abord. Chez les
+## Indigènes, ils se partagent aussi les ouistitis libres de la troupe.
 
 
 ## Lance ces travaux et les paie. Ce qu'un camp paie en or voyage en or.
@@ -70,8 +71,22 @@ func tick(state: Match, delta: float) -> void:
 			_drive(state, port, cart, delta)
 			if cart.step == SiteCart.Step.HOME and not cart.is_fleeing() and port.cart_wait == 0.0:
 				_send(state, port, cart, carts)
+	for player: Player in state.players.values():
+		if player.faction == Faction.ISLANDER:
+			_share_marmosets(state, player)
 	for site: Worksite in state.worksites.values():
 		site.work(delta)
+
+
+## Ceux qui attendent une livraison laissent les leurs aux autres.
+func _share_marmosets(state: Match, player: Player) -> void:
+	var sites: Array[Worksite] = state.worksites.values().filter(
+		func(site: Worksite) -> bool: return site.owner_id == player.id
+	)
+	var busy: int = sites.filter(func(site: Worksite) -> bool: return site.has_work()).size()
+	var free: int = player.troop.free(state.farm_carts, player.id)
+	for site: Worksite in sites:
+		site.pace = Troop.pace(state.balance, free / float(maxi(busy, 1)))
 
 
 func _hire(state: Match, port: Port) -> SiteCart:

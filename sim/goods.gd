@@ -17,8 +17,9 @@ const NATURAL: Array[int] = [GOLD, SPICES, FURS, WOOD, FOOD, STONE]
 const EXPORTED: Array[int] = [GOLD, SPICES, FURS, RUM, WHALE_OIL, INDIGO]
 ## Plusieurs cargaisons tiennent dans une place de cale : voir `Balance.units_per_hold`.
 const BULK: Array[int] = [WOOD, FOOD, STONE]
-## Ce que les Indigènes tirent de leur île. Ils volent le reste et ne fabriquent rien.
-const ISLANDER_GOODS: Array[int] = [WOOD, FOOD, STONE, FURS]
+## Ce que les Indigènes tirent de leur île. Ils volent le reste et ne fabriquent rien : leur
+## gibier sert à dresser des ouistitis (`Troop`).
+const ISLANDER_GOODS: Array[int] = [WOOD, FOOD, STONE]
 
 
 static func is_natural(goods: int) -> bool:

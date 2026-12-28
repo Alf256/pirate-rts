@@ -39,13 +39,6 @@ def sun(m, r, z=0.0, color=GOLD):
         m.ball(0, 0, 0, r, r, r * .35, color, ink=0)
 
 
-def paw(m, z):
-    with m.at(z=z):
-        m.slab(smooth([(-.34, -.32), (-.26, -.02), (0, .14), (.26, -.02), (.34, -.32), (.16, -.44), (0, -.36), (-.16, -.44)], 4, True), .06, GOLD, 0)
-        for x, y in ((-.42, .1), (-.17, .38), (.17, .38), (.42, .1)):
-            m.slab(oval(.11, .15, 10, x, y), .06, GOLD, 0)
-
-
 def emblem(m, x, y, z, s=1.0, pitch=0.0, what=None):
     """Écu jade sur un toit, tourné vers l'avant."""
     with m.at(x, y, z, 0, pitch, 0, s):
@@ -587,38 +580,60 @@ def feast():
     return m
 
 
-def hunters_camp():
+def marmoset_face(m, z):
+    """Tête de ouistiti, en or sur l'écu."""
+    with m.at(z=z):
+        for side in (-1, 1):
+            m.slab([(side * x, y) for x, y in ((.18, .28), (.56, .46), (.48, .2), (.6, .06), (.44, -.08), (.2, -.14))][::side], .05, BONE, 0)
+        m.slab(oval(.34, .38, 16), .08, GOLD, 0)
+    with m.at(z=z + .06):
+        for side in (-1, 1):
+            m.slab(oval(.08, .09, 8, side * .13, .05), .06, INK, 0)
+
+
+def training_camp():
+    """Camp de dressage : le portique et sa corde à fruit, le cerceau, l'établi au marteau."""
     m = Model(.045, 11)
     plinth(m, 4.6, 4.0, 0, .2)
-    hut(m, 0, -.9, 2.05, 1.55, 3.3, 4, RED, thatch=LEAF, walls=HIDE, what=lambda: paw(m, .14))
-    with m.at(0, 3.1, .98, 0, -34):
-        for side in (-1, 1):
-            spear(m, (-side * 1.25, -1.35, -.1), (side * 1.15, 1.3, -.1), 1.15)
-    for i in range(15):
-        a = math.radians(74 + i * 212 / 14)
-        x, z, h = math.sin(a) * 3.95, .1 + math.cos(a) * 3.5, m.rnd.uniform(1.35, 1.8)
+    hut(m, 0, -.9, 2.05, 1.55, 3.3, 4, GOLD, thatch=LEAF, walls=HIDE, what=lambda: marmoset_face(m, .14))
+    for i in range(13):
+        a = math.radians(92 + i * 176 / 12)
+        x, z, h = math.sin(a) * 3.95, .1 + math.cos(a) * 3.5, m.rnd.uniform(1.2, 1.6)
         with m.at(x, 0, z, math.degrees(a)):
             m.lathe([(.24, -.3), (.24, h), (.01, h + .4)], [WOOD, mix(WOOD, '#ffe6b0', .4)], 7, crease=30)
-    for low in (.75,):
-        ring = [(math.sin(a) * 3.72, low, .1 + math.cos(a) * 3.26) for a in np.radians(np.linspace(72, 288, 18))]
-        m.tube(ring, .07, '#e3c98d', 6, 2)
-    for side, tone in ((-1, '#cf9155'), (1, '#8d5a3a')):
-        with m.at(side * 2.55, 0, 2.2, side * 16):
-            for a in (-1, 1):
-                m.log((a * .85, -.2, 0), (a * .78, 1.9, 0), .09)
-            m.log((-1.05, 1.72, 0), (1.05, 1.72, 0), .09)
-            m.slab([(-.52, 1.6), (0, 1.48), (.52, 1.6), (.4, 1.2), (.62, .3), (.24, .42), (0, .12), (-.24, .42), (-.62, .3), (-.4, 1.2)], .09, tone)
-            for a, y in ((-1, 1.5), (1, 1.5), (-1, .4), (1, .4)):
-                m.tube([(a * .5, y, 0), (a * .8, y + .06, 0)], .03, INK, 5, 1, 0)
-            for y in (.8, 1.05):
-                m.tube([(-.22, y, .05), (0, y - .08, .05), (.22, y, .05)], .03, mix(tone, INK, .6), 5, 3, 0)
-    fire(m, 0, 2.85, .95)
-    for a in (-1, 1):
-        m.log((a * .95, -.2, 2.85), (a * .85, 1.4, 2.85), .09)
-    m.log((-1.15, 1.32, 2.85), (1.15, 1.32, 2.85), .08)
-    for x in (-.5, 0, .5):
-        m.lathe([(.07, .72), (.19, .86), (.17, 1.08), (.12, 1.34)], '#c63f28', 8, x=x, z=2.85)
-    for x, z, r in ((-4.1, 2.6, .36), (4.2, 2.3, .4)):
+    # Portique.
+    with m.at(-2.9, 0, 1.9, 14):
+        for a in (-1, 1):
+            m.log((a * 1.3, -.2, 0), (a * 1.15, 2.5, 0), .13)
+            m.rope(a * 1.15, 2.45, 0, .17, 2, .06)
+        m.log((-1.55, 2.5, 0), (1.55, 2.5, 0), .12)
+        m.tube([(.35, 2.5, 0), (.4, 1.75, .04), (.35, 1.2, 0)], .05, '#e3c98d', 6, 2)
+        fruit(m, .35, 1.0, 0, .27, MANGO)
+        m.tube([(-.55, 2.5, 0), (-.55, 1.35, 0)], .05, '#e3c98d', 6, 1)
+        m.log((-.85, 1.35, 0), (-.25, 1.35, 0), .07)
+    # Cerceau de vannerie au bout d'un piquet.
+    with m.at(3.05, 0, 1.7, -16):
+        m.log((0, -.2, 0), (0, .95, 0), .13)
+        ring = [(math.sin(a) * .85, 1.75 + math.cos(a) * .85, 0) for a in np.linspace(0, math.tau, 25)]
+        m.tube(ring, .13, RED, 7, 1)
+        for i in range(8):
+            a = i / 8 * math.tau
+            with m.at(math.sin(a) * .85, 1.75 + math.cos(a) * .85, 0, 0, 0, -math.degrees(a)):
+                m.lathe([(.15, -.09), (.18, 0), (.15, .09)], BONE, 7, m.ink * .5)
+    # Établi : un maillet y attend.
+    with m.at(.15, 0, 2.75, -8):
+        for a in (-1, 1):
+            for b in (-1, 1):
+                m.log((a * .75, -.2, b * .26), (a * .7, .72, b * .24), .09)
+        with m.at(0, .8, 0, pitch=-90):
+            m.slab([(-1.0, -.45), (1.0, -.45), (1.0, .45), (-1.0, .45)], .16, '#b9814e')
+        m.log((-.55, .98, .1), (.2, .98, -.1), .07)
+        m.log((.12, .98, -.36), (.28, .98, .2), .19, STONE, 8)
+        for x in (.6, .78):
+            m.log((x, .88, .1), (x, 1.12, .1), .04, '#d8d5c4')
+    basket(m, 2.0, 3.0, .42, .62, (MANGO, GUAVA, PLUM, MANGO))
+    fruit(m, 1.35, .2, 3.35, .16, GUAVA)
+    for x, z, r in ((-4.1, 3.0, .32), (4.3, 2.7, .38)):
         rock(m, x, z, r)
     return m
 
@@ -1787,7 +1802,7 @@ def quarry():
 
 
 MODELS = {
-    'islander_pueblo': (el_pueblo, 1.0), 'islander_feast': (feast, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
+    'islander_pueblo': (el_pueblo, 1.0), 'islander_feast': (feast, 1.0), 'islander_training_camp': (training_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
     'islander_outrigger': (outrigger_canoe, 1.0), 'islander_canoe_slip': (canoe_slip, 1.0), 'islander_great_pirogue': (great_pirogue, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
     'islander_trail': (trail_pieces, 1.0), 'islander_site': (village_site, 1.0), 'islander_works_pueblo': (pueblo_works, 1.0), 'islander_works_storehouse': (storehouse_works, 1.0),
     'islander_pueblo_2': (pueblo_2, 1.0), 'islander_pueblo_3': (pueblo_3, 1.0), 'islander_pueblo_4': (pueblo_4, 1.0), 'islander_pueblo_5': (pueblo_5, 1.0),

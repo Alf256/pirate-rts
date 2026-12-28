@@ -33,9 +33,9 @@ func test_a_village_builds_no_fort_no_shipyard_and_no_workshop() -> void:
 
 
 func test_islanders_harvest_their_island_and_steal_the_rest() -> void:
-	for goods: int in [Goods.WOOD, Goods.FOOD, Goods.STONE, Goods.FURS]:
+	for goods: int in [Goods.WOOD, Goods.FOOD, Goods.STONE]:
 		assert_bool(Goods.can_harvest(Faction.ISLANDER, goods)).is_true()
-	for goods: int in [Goods.GOLD, Goods.SPICES, Goods.RUM, Goods.CLOTH, Goods.GUNPOWDER, Goods.INDIGO]:
+	for goods: int in [Goods.FURS, Goods.GOLD, Goods.SPICES, Goods.RUM, Goods.CLOTH, Goods.GUNPOWDER, Goods.INDIGO]:
 		assert_bool(Goods.can_obtain(Faction.ISLANDER, goods)).is_false()
 
 

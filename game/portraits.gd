@@ -79,6 +79,9 @@ const SOLDIERS: Dictionary[int, Texture2D] = {
 	Faction.PIRATE: preload("res://assets/hud/portraits/soldiers_pirate.jpg"),
 	Faction.ISLANDER: preload("res://assets/hud/portraits/parrot_warrior.jpg"),
 }
+## Donner un ouistiti à une exploitation des Indigènes, ou le lui retirer.
+const MARMOSET_ADDED: Texture2D = preload("res://assets/hud/actions/marmoset_added_islander.png")
+const MARMOSET_RECALLED: Texture2D = preload("res://assets/hud/actions/marmoset_recalled_islander.png")
 ## Unités spéciales, d'après leur arme.
 const SPECIALISTS: Dictionary[int, Texture2D] = {
 	SoldiersWeapon.CANNON: preload("res://assets/hud/portraits/gunners.jpg"),
@@ -94,7 +97,7 @@ const VILLAGE: Dictionary[int, Texture2D] = {
 }
 const VILLAGE_CAMPS: Dictionary[int, Texture2D] = {
 	Goods.FOOD: preload("res://assets/hud/actions/gatherers_camp_islander.png"),
-	Goods.FURS: preload("res://assets/hud/actions/hunters_camp_islander.png"),
+	Goods.FURS: preload("res://assets/hud/actions/training_camp_islander.png"),
 	Goods.STONE: preload("res://assets/hud/actions/quarry_islander.png"),
 }
 const BUILDINGS: Dictionary[int, Dictionary] = {

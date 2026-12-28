@@ -25,6 +25,7 @@ func test_the_tooltip_tells_the_wait_and_its_cause() -> void:
 	cart.port_id = state.ports_of(1)[0].id
 	cart.goods = Goods.FOOD
 	cart.is_loading = true
+	cart.hands = 2
 	state.farm_carts[cart.id] = cart
 	assert_str(HappinessCount.describe(PlayerView.capture(state, 1))).contains(
 		"Prochain point dans 0:30"

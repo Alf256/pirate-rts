@@ -31,7 +31,7 @@ const ROCK_FENCE: PackedScene = preload("res://assets/models/farm_fence_rock.glb
 ## Celui d'une carrière s'adosse à la paroi.
 const VILLAGE_CAMPS: Dictionary[int, PackedScene] = {
 	Goods.FOOD: preload("res://assets/models/islander_gatherers_camp.glb"),
-	Goods.FURS: preload("res://assets/models/islander_hunters_camp.glb"),
+	Goods.FURS: preload("res://assets/models/islander_training_camp.glb"),
 	Goods.STONE: preload("res://assets/models/islander_quarry.glb"),
 }
 ## Leur ouverture regarde +X ; celle d'une exploitation, +Z.
@@ -194,8 +194,10 @@ func show_state(state: int) -> void:
 
 ## Ses ouvriers, du camp de son propriétaire. Ils travaillent toute la journée, même quand la
 ## charrette est en route ou attend devant un dépôt plein. `is_rest` : c'est la nuit, ils
-## rentrent chez eux.
-func show_workers(faction: int, is_rest: bool = false) -> void:
+## rentrent chez eux. `hands` : combien ils sont.
+func show_workers(
+	faction: int, is_rest: bool = false, hands: int = LabourersNode.TEAM
+) -> void:
 	var is_new: bool = faction != _workers_faction
 	if is_new:
 		_dismiss_workers()
@@ -208,6 +210,8 @@ func show_workers(faction: int, is_rest: bool = false) -> void:
 		_workers.position = _work_place()
 	if is_new or not (is_rest or _workers.is_away()):
 		_send_to_work()
+	if hands > 0:
+		_workers.show_hands(mini(hands, LabourersNode.TEAM))
 	if is_new and is_rest:
 		_workers.settle()
 	if is_rest:
@@ -546,7 +550,12 @@ func _send_to_work() -> void:
 	elif _goods in Deposit.IN_THE_ROCK and _layout == 1 and not _is_camp():
 		# L'ouvrage y est en miroir.
 		direction.x = -direction.x
-	_workers.show_work(_work_place(), direction.rotated(-_body.rotation.y), _goods)
+	# Dans leur camp de dressage, les ouistitis apprennent le marteau.
+	var is_training: bool = _goods == Goods.FURS and _is_camp()
+	_workers.show_work(
+		_work_place(), (TO_WORK if is_training else direction).rotated(-_body.rotation.y),
+		Goods.NONE if is_training else _goods
+	)
 
 
 func _work_place() -> Vector3:
