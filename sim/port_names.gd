@@ -26,6 +26,12 @@ const BY_FACTION: Dictionary[int, Array] = {
 		"L'Îlet-du-Borgne", "Mouille-Sabre", "La Fosse-aux-Loups", "Le Perchoir",
 		"Cap-Sans-Loi", "Le Dernier-Verre",
 	],
+	Faction.ISLANDER: [
+		"Aldea del Sol", "Pueblo Verde", "Las Tres Chozas", "Pueblo del Mango", "Agua Clara",
+		"El Palmar Viejo", "Playa Tranquila", "La Ceiba Grande", "Pueblo del Colibrí",
+		"Los Cocoteros", "Laguna Azul", "Pueblo de la Luna", "El Buen Fuego", "Piedra Tibia",
+		"Pueblo del Loro",
+	],
 }
 
 

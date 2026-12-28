@@ -38,6 +38,13 @@ func test_guns_attacked_by_blades_must_fight_hand_to_hand() -> void:
 		assert_vector(blow.data["to"]).is_equal(FIELD + CLOSE)
 
 
+func test_the_club_of_a_warrior_forces_them_too() -> void:
+	var guns: Soldiers = _add(FRENCH_ID, FIELD, SoldiersWeapon.MUSKET)
+	_add(PIRATE_ID, FIELD + CLOSE, SoldiersWeapon.WAR_CLUB)
+	_simulation.advance(0.5)
+	assert_bool(guns.is_hand_to_hand).is_true()
+
+
 func test_they_take_their_gun_back_once_the_blades_are_gone() -> void:
 	var guns: Soldiers = _add(FRENCH_ID, FIELD, SoldiersWeapon.MUSKET)
 	var blades: Soldiers = _add(PIRATE_ID, FIELD + CLOSE, SoldiersWeapon.SABRE)

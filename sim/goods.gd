@@ -6,6 +6,9 @@ enum { GOLD, SPICES, FURS, RUM, WOOD, FOOD, STONE, CLOTH, GUNPOWDER, WHALE_OIL, 
 
 ## Aucune ressource : cale vide, ou ordre qui n'en demande pas.
 const NONE: int = -1
+## Le bonheur des Indigènes : il se paie comme une ressource, mais ne se stocke ni ne se
+## transporte. Voir `Happiness`.
+const HAPPINESS: int = 100
 const ALL: Array[int] = [GOLD, SPICES, FURS, RUM, WOOD, FOOD, STONE, CLOTH, GUNPOWDER, WHALE_OIL, INDIGO]
 ## Les îles les donnent. L'huile vient des baleines, l'indigo d'une
 ## indigoterie, les autres se fabriquent dans un port.
@@ -14,6 +17,9 @@ const NATURAL: Array[int] = [GOLD, SPICES, FURS, WOOD, FOOD, STONE]
 const EXPORTED: Array[int] = [GOLD, SPICES, FURS, RUM, WHALE_OIL, INDIGO]
 ## Plusieurs cargaisons tiennent dans une place de cale : voir `Balance.units_per_hold`.
 const BULK: Array[int] = [WOOD, FOOD, STONE]
+## Ce que les Indigènes tirent de leur île. Ils volent le reste et ne fabriquent rien : leur
+## gibier sert à dresser des ouistitis (`Troop`).
+const ISLANDER_GOODS: Array[int] = [WOOD, FOOD, STONE]
 
 
 static func is_natural(goods: int) -> bool:
@@ -30,6 +36,8 @@ static func is_exportable(goods: int) -> bool:
 static func can_obtain(faction: int, goods: int) -> bool:
 	if goods == INDIGO:
 		return faction == Faction.FRENCH
+	if faction == Faction.ISLANDER:
+		return goods in ISLANDER_GOODS or goods == HAPPINESS
 	return goods in ALL and (
 		Faction.is_merchant(faction) or not is_exportable(goods) or not is_natural(goods)
 	)

@@ -17,6 +17,8 @@ var _port_id: int = 0
 @onready var _colony: Label = %Colony
 @onready var _scores: HBoxContainer = %Scores
 @onready var _target: Label = %Target
+@onready var _happiness: HappinessCount = %Happiness
+@onready var _troop: TroopCount = %Troop
 @onready var _limits: Label = %Limits
 @onready var _notice: Label = %Notice
 @onready var _notice_timer: Timer = $NoticeTimer
@@ -42,6 +44,8 @@ func show_view(view: PlayerView) -> void:
 	_target.text = "Objectif %d" % view.target_score
 	var own: Player = view.players[view.player_id]
 	_show_stock()
+	_happiness.show_view(view)
+	_troop.show_view(view)
 	_limits.text = "Navires %d/%d   Ports %d/%d" % [
 		view.fleet_size(), own.max_ships, view.own_ports().size(), own.max_ports
 	]
@@ -65,13 +69,16 @@ func _show_stock() -> void:
 		shown = null if ports.is_empty() else ports[0]
 	_colony.visible = shown != null
 	_colony.text = shown.port_name if shown != null else ""
+	var own: int = _view.faction_of(_view.player_id)
 	var stock: Dictionary[int, String] = {}
 	var lines: PackedStringArray = ["Dans toutes vos colonies :"]
 	for goods: int in Goods.ALL:
-		stock[goods] = str(shown.stock_of(goods) if shown != null else 0)
 		var total: int = 0
 		for port: Port in ports:
 			total += port.stock_of(goods)
+		# Les Indigènes volent presque tout : ce qu'ils n'ont pas laisse sa place au bonheur.
+		if total > 0 or own != Faction.ISLANDER or Goods.can_obtain(own, goods):
+			stock[goods] = str(shown.stock_of(goods) if shown != null else 0)
 		lines.append("%s : %d" % [GoodsNames.NAMES[goods], total])
 	_totals.show_counts(stock)
 	_totals.tooltip_text = "\n".join(lines)
@@ -191,6 +198,29 @@ func show_event(event: MatchEvent) -> void:
 			show_notice("La relique a coulé avec vos soldats")
 		RelicSystem.DELIVERED:
 			show_notice("Relique remise à la mission : +%d or" % event.data["gold"])
+		FeastSystem.ENDED:
+			if event.data["owner_id"] == _view.player_id:
+				show_notice("Belle fête à %s : +%d points" % [
+					event.data["port_name"], event.data["points"]
+				])
+		TroopSystem.NEEDED:
+			show_notice("%s à %s : attribuez des ouistitis, ou rien ne s'y fera" % [
+				_workplace_title(event.data), event.data["port_name"]
+			])
+		TroopSystem.TRAINED:
+			show_notice("%s : un ouistiti de plus dans la troupe" % event.data["port_name"])
+		MarmosetSystem.FETCHED:
+			show_notice("Votre ouistiti rapporte %s : ramenez le dresseur au village" % (
+				GoodsNames.counted(event.data["goods"] as int, 1)
+			))
+		MarmosetSystem.EMPTY_HANDED:
+			show_notice("Rien à voler dans ce port : votre ouistiti revient les mains vides")
+		MarmosetSystem.LOST:
+			show_notice("Un ouistiti n'a pas retrouvé son dresseur : il est perdu")
+		MarmosetSystem.DELIVERED:
+			show_notice("Butin rapporté à %s : +%d points" % [
+				event.data["port_name"], event.data["points"]
+			])
 		DesertersSystem.JOINED:
 			show_notice("Des déserteurs vous rejoignent : %s" % Soldiers.describe(
 				event.data["count"] as int, event.data["faction"] as int,
@@ -256,6 +286,13 @@ func show_event(event: MatchEvent) -> void:
 				show_notice("Bâtiment détruit : %s" % (
 					Building.NAMES[event.data["building"]].to_lower()
 				))
+
+
+func _workplace_title(data: Dictionary) -> String:
+	var building: int = data["building"]
+	if building != Building.NONE:
+		return Building.title(building, Faction.ISLANDER)
+	return Deposit.title(data["goods"] as int, Faction.ISLANDER)
 
 
 func _quest_kind(event: MatchEvent) -> QuestKind:

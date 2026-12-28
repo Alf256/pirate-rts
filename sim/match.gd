@@ -28,6 +28,8 @@ var storms: Dictionary[int, Storm] = {}
 var wind := Wind.new()
 ## Barils de poudre dont la mèche brûle.
 var barrels: Dictionary[int, PowderBarrel] = {}
+## Ouistitis partis voler, loin de leur dresseur.
+var marmosets: Dictionary[int, Marmoset] = {}
 ## Épaves des navires amiraux, par identifiant de leur propriétaire.
 var wrecks: Dictionary[int, Wreck] = {}
 ## Reliques à rapporter, par identifiant de leur propriétaire.
@@ -138,6 +140,7 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 	var port := Port.new()
 	port.id = new_id()
 	port.owner_id = owner_id
+	port.happiness = players[owner_id].happiness
 	port.position = position
 	var taken: Array[String] = []
 	for other: Port in ports.values():
@@ -149,7 +152,8 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 
 
 ## Change le port de camp, avec son stock, ses canons gardés, ses bâtiments et ses
-## exploitations. Les chantiers et les canons en fabrication sont perdus. Un navire en construction est annulé et remboursé, comme une commande de la
+## exploitations. Les chantiers, les canons en fabrication, la fête et le dressage en
+## cours sont perdus. Un navire en construction est annulé et remboursé, comme une commande de la
 ## métropole en cours.
 func transfer_port(port: Port, new_owner_id: int) -> void:
 	for site: Worksite in worksites_of(port):
@@ -168,10 +172,13 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 	for index: int in port.building_damage.size():
 		port.building_damage[index] *= solidity
 	port.owner_id = new_owner_id
+	port.happiness = players[new_owner_id].happiness
 	port.refining.clear()
 	port.paused_products.clear()
 	port.forge_queue.clear()
 	port.forge_time_left = 0.0
+	port.feast_time_left = 0.0
+	port.training_time_left = 0.0
 	port.end_capture()
 	_find_harvestable(port)
 
@@ -180,13 +187,16 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 func _find_harvestable(port: Port) -> void:
 	port.harvestable.clear()
 	for deposit: Deposit in map.deposits_within(port.position, balance.harvest_range):
-		if deposit.goods not in port.harvestable and Goods.can_harvest(
-			players[port.owner_id].faction, deposit.goods
+		if deposit.goods not in port.harvestable and Deposit.can_open(
+			deposit.goods, players[port.owner_id].faction
 		):
 			port.harvestable.append(deposit.goods)
 	if not map.forest().reachable(port.position, balance.harvest_range).is_empty():
 		port.harvestable.append(Goods.WOOD)
 	port.harvestable.sort()
+	port.trains_marmosets = (
+		Goods.FURS in port.harvestable and players[port.owner_id].faction == Faction.ISLANDER
+	)
 
 
 ## Travaux de ce port, les plus anciens d'abord.
@@ -248,6 +258,8 @@ func add_soldiers(owner_id: int, position: Vector2, weapon: int = -1) -> Soldier
 	unit.position = position
 	unit.weapon = weapon if weapon >= 0 else SoldiersWeapon.of_faction(players[owner_id].faction)[0]
 	unit.count = balance.unit_size_of(unit)
+	if unit.weapon == SoldiersWeapon.MARMOSETS:
+		unit.marmosets = balance.marmosets_per_trainer
 	soldiers[unit.id] = unit
 	return unit
 
@@ -331,7 +343,7 @@ func take_events(player_id: int) -> Array[MatchEvent]:
 func apply_limits(player: Player) -> void:
 	var tier: Balance.Tier = balance.tier_for(player.score)
 	player.max_ships = (
-		tier.max_ships + balance.starting_fleet.size()
+		tier.max_ships + balance.starting_fleet_of(player.faction).size()
 		+ balance.skill_bonus(player.id, &"max_ships")
 	)
 	player.max_ports = tier.max_ports

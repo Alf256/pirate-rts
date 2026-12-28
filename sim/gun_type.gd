@@ -16,6 +16,7 @@ const OF_FACTION: Dictionary[int, Array] = {
 	Faction.FRENCH: [HEAVY_CANNON, GREAT_CULVERIN],
 	Faction.SPANISH: [PEDRERO, CULEBRINA],
 	Faction.PIRATE: [SWIVEL_GUN, SAKER],
+	Faction.ISLANDER: [SWIVEL_GUN, SAKER],
 }
 const NAMES: Dictionary[int, String] = {
 	HEAVY_CANNON: "Canon de 24 livres",

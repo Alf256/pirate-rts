@@ -9,6 +9,10 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/models/badger.glb"),
 ]
 const SCALES: Array[float] = [ModelScale.DEER, ModelScale.SHEEP, ModelScale.BADGER]
+## Le blaireau dessiné trotte (0), creuse (1) ou se dresse (2) : `cartoon_animals.py`.
+const CARTOON_BADGER: PackedScene = preload("res://assets/models/cartoon_badger.glb")
+const BADGER: int = 2
+const RESTING_ATTITUDES: int = 2
 const LEG_HEIGHTS: Array[float] = [1.2, 0.7, 0.55]
 ## Les animaux tournent autour du camp, sans le traverser.
 const INNER_RADIUS: float = 7.0
@@ -30,6 +34,7 @@ class Walk:
 
 var _walks: Array[Walk] = []
 var _scale: float = 1.0
+var _has_attitudes: bool = false
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
@@ -46,8 +51,9 @@ func settle(center: Vector2, ground: Callable, random_seed: int) -> void:
 		walk.offset = random.randf_range(0.0, 60.0)
 		_walks.append(walk)
 	var species: int = random_seed % MODELS.size()
-	_scale = SCALES[species]
-	gather(MODELS[species], _walks.size(), OUTER_RADIUS + 10.0, {
+	_has_attitudes = ArtStyle.is_cartoon and species == BADGER
+	_scale = ModelScale.CARTOON_BADGER if _has_attitudes else SCALES[species]
+	gather(CARTOON_BADGER if _has_attitudes else MODELS[species], _walks.size(), OUTER_RADIUS + 10.0, {
 		&"rate": 7.0, &"stride": 0.35, &"leg_height": LEG_HEIGHTS[species],
 	})
 
@@ -86,6 +92,22 @@ func pace(index: int, at: float) -> float:
 			return 1.0 if left < duration else 0.0
 		left -= duration + walk.rest
 	return 0.0
+
+
+## À chaque arrêt, l'un creuse pendant que son voisin se dresse.
+func attitude(index: int, at: float) -> int:
+	if not _has_attitudes or pace(index, at) > 0.0:
+		return 0
+	var walk: Walk = _walks[index]
+	var left: float = _time_in_round(walk, at)
+	var stop: int = 0
+	while stop < walk.stops.size() - 1:
+		var next: Vector3 = walk.stops[stop + 1]
+		left -= walk.stops[stop].distance_to(next) / SPEED + walk.rest
+		if left < 0.0:
+			break
+		stop += 1
+	return 1 + (index + stop) % RESTING_ATTITUDES
 
 
 func _time_in_round(walk: Walk, at: float) -> float:

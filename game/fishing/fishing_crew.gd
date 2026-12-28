@@ -33,7 +33,7 @@ static func board(model: Node3D, faction: int) -> FishingCrew:
 		crew._drawings.append(drawing)
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = drawing
-		instance.material_override = FactionModels.material_of(drawing.mesh)
+		FactionModels.dress_crew(instance)
 		crew.add_child(instance)
 	sailors.free()
 	crew._process(0.0)

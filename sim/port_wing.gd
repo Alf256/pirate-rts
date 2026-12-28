@@ -121,6 +121,11 @@ func place_in(piece: StringName, out: float) -> Vector2:
 
 
 ## Où l'on vise, choisit et répare l'aile.
+## Vrai si un bâtiment à cette place est cette aile.
+func is_at(place: Vector2) -> bool:
+	return place.distance_to(heart()) < 1.0
+
+
 func heart() -> Vector2:
 	return place_in(HEARTS[building], HEART_OUT[building])
 

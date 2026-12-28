@@ -4,6 +4,7 @@ extends Control
 signal faction_chosen(faction: int)
 signal target_score_changed(score: int)
 signal trial_changed(is_trial: bool)
+signal cartoon_changed(is_cartoon: bool)
 ## Partie avec ou sans adversaires de l'ordinateur.
 signal computers_changed(are_wanted: bool)
 ## L'hôte ajoute ou enlève l'adversaire de l'ordinateur de ce camp.
@@ -23,6 +24,7 @@ var _computer_buttons: Dictionary[int, Button] = {}
 @onready var _players: Label = %Players
 @onready var _target_score: SpinBox = %TargetScore
 @onready var _trial: CheckBox = %Trial
+@onready var _cartoon: CheckBox = %Cartoon
 @onready var _start_button: Button = %StartButton
 @onready var _status: Label = %Status
 
@@ -36,6 +38,7 @@ func setup(is_host: bool, own_peer_id: int) -> void:
 func _ready() -> void:
 	for faction: int in Lobby.FACTIONS:
 		_faction_buttons[faction] = _add_button(_factions, faction, faction_chosen)
+	for faction: int in Lobby.COMPUTER_FACTIONS:
 		_computer_buttons[faction] = _add_button(_computers, faction, computer_toggled)
 	_with_computers.disabled = not _is_host
 	_with_computers.toggled.connect(computers_changed.emit)
@@ -47,6 +50,7 @@ func _ready() -> void:
 	)
 	_trial.disabled = not _is_host
 	_trial.toggled.connect(trial_changed.emit)
+	_cartoon.toggled.connect(cartoon_changed.emit)
 	_start_button.visible = _is_host
 	_start_button.pressed.connect(start_requested.emit)
 	%LeaveButton.pressed.connect(leave_requested.emit)
@@ -69,6 +73,7 @@ func show_lobby(lobby: Lobby) -> void:
 		var button: Button = _faction_buttons[faction]
 		button.disabled = not lobby.can_choose(_own_peer_id, faction)
 		button.set_pressed_no_signal(lobby.factions.get(_own_peer_id) == faction)
+	for faction: int in _computer_buttons:
 		var computer: Button = _computer_buttons[faction]
 		computer.disabled = not lobby.can_toggle_computer(faction)
 		computer.set_pressed_no_signal(lobby.has_computer(faction))
@@ -81,6 +86,9 @@ func show_lobby(lobby: Lobby) -> void:
 	_players.text = "\n".join(lines)
 	_target_score.set_value_no_signal(lobby.target_score)
 	_trial.set_pressed_no_signal(lobby.is_trial)
+	var is_offered: bool = ArtStyle.is_offered_to(lobby.factions.get(_own_peer_id, Lobby.NO_FACTION))
+	_cartoon.disabled = not is_offered
+	_cartoon.set_pressed_no_signal(is_offered and ArtStyle.is_wanted)
 	_start_button.disabled = not lobby.can_start()
 	if not lobby.can_start():
 		_status.text = "Chaque joueur doit choisir sa civilisation."

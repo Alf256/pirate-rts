@@ -12,6 +12,12 @@ const WILD_MODELS: Dictionary[int, PackedScene] = {
 	Goods.GOLD: preload("res://assets/v3/models/gold_wild.glb"),
 	Goods.FURS: preload("res://assets/v3/models/furs_wild.glb"),
 }
+## Les mêmes en style cartoon (`ArtStyle`). Les cultures sont des dessins (`CartoonPlants`).
+const CARTOON_WILD_MODELS: Dictionary[int, PackedScene] = {
+	Goods.STONE: preload("res://assets/models/cartoon_stone_wild.glb"),
+	Goods.GOLD: preload("res://assets/models/cartoon_gold_wild.glb"),
+	Goods.FURS: preload("res://assets/models/cartoon_furs_wild.glb"),
+}
 ## La clôture d'un champ ou d'un camp entoure aussi la cour de sa maison, selon le côté où
 ## elle est : en face de l'ouverture, à gauche ou à droite.
 const FENCES: Dictionary[int, PackedScene] = {
@@ -27,6 +33,24 @@ const YARDS: Dictionary[int, PackedScene] = {
 }
 ## Devant une roche, elle n'entoure que la cour. Dès la première extension, `FarmFence` la remplace.
 const ROCK_FENCE: PackedScene = preload("res://assets/models/farm_fence_rock.glb")
+## Ce que les Indigènes bâtissent sur un gisement, d'un seul tenant : ni ferme, ni clôture.
+## Celui d'une carrière s'adosse à la paroi.
+const VILLAGE_CAMPS: Dictionary[int, PackedScene] = {
+	Goods.FOOD: preload("res://assets/models/islander_gatherers_camp.glb"),
+	Goods.FURS: preload("res://assets/models/islander_training_camp.glb"),
+	Goods.STONE: preload("res://assets/models/islander_quarry.glb"),
+}
+## Leur ouverture regarde +X ; celle d'une exploitation, +Z.
+const CAMP_TURN: float = -PI / 2.0
+## Où leurs gens travaillent, et la porte de la hutte où ils dorment.
+const CAMP_SPOTS: Dictionary[int, Vector2] = {
+	Goods.FOOD: Vector2(-2.4, 4.2), Goods.FURS: Vector2(1.1, 3.4),
+	Goods.STONE: Vector2(3.4, 2.7),
+}
+const CAMP_DOORS: Dictionary[int, Vector2] = {
+	Goods.FOOD: Vector2(0.0, 0.5), Goods.FURS: Vector2(0.0, 0.7),
+	Goods.STONE: Vector2(-2.2, 1.3),
+}
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
 ## n'en a pas, il pousse dans ce sol.
@@ -56,6 +80,9 @@ var _goods: int
 ## Une des dispositions de `DepositLayouts`.
 var _layout: int = 0
 var _state: int = -1
+var _is_village: bool = false
+var _granary: Node3D
+var _granary_level: int = 0
 var _ghost: Node3D
 var _ghost_house: FarmhouseNode
 var _ground: Callable
@@ -107,11 +134,25 @@ func show_deposit(deposit: Deposit, p_layout: int = 0) -> void:
 	show_state(WILD)
 
 
+## Le camp de qui l'exploite, à dire avant `show_state`.
+func set_village(is_village: bool) -> void:
+	if is_village == _is_village:
+		return
+	show_state(WILD)
+	_is_village = is_village
+
+
+func _is_camp() -> bool:
+	return _is_village and VILLAGE_CAMPS.has(_goods)
+
+
 func show_state(state: int) -> void:
 	if state == _state:
 		return
 	_state = state
-	_harvest = CropHarvest.create(_layout) if state == OPENED and _goods in Forest.FIELDS else null
+	_harvest = CropHarvest.create(_layout) if (
+		state == OPENED and _goods in Forest.FIELDS and not _is_camp()
+	) else null
 	_plants = null
 	if _pickers != null:
 		_pickers.queue_free()
@@ -133,6 +174,7 @@ func show_state(state: int) -> void:
 			_bakery = null
 		_fence = null
 		_fence_scene = null
+		_clear_granary()
 		_dressing = null
 		if _trails != null:
 			_trails.queue_free()
@@ -143,20 +185,37 @@ func show_state(state: int) -> void:
 	for model: Node in _body.get_children():
 		model.queue_free()
 	var scene: PackedScene = WILD_MODELS[_goods]
+	if ArtStyle.is_cartoon and CARTOON_WILD_MODELS.has(_goods):
+		scene = CARTOON_WILD_MODELS[_goods]
 	if state != WILD:
-		scene = _opened_model() if state == OPENED else WORKSITE_MODEL
-	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE
+		scene = _opened_model() if state == OPENED else (
+			FactionModels.VILLAGE_SITE if _is_village else WORKSITE_MODEL
+		)
+	var is_camp: bool = state == OPENED and _is_camp()
+	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE and not is_camp
 	_body.position.y = 0.0 if is_rooted else -SINK * _body.scale.y
-	var model: Node3D = FactionModels.create(scene)
+	var is_drawn: bool = (
+		state == WILD and ArtStyle.is_cartoon and CartoonPlants.WILD_CROPS.has(_goods)
+	)
+	var model: Node3D = (
+		CartoonPlants.create_field(_goods) if is_drawn else FactionModels.create(scene)
+	)
+	if is_camp:
+		model.rotation.y = CAMP_TURN
 	_body.add_child(model)
+	if state == WORKSITE and _is_village:
+		# Son avancée ne se voit pas : une charpente dit qu'on bâtit.
+		ConstructionStage.show_layers(model, 2)
 	if _harvest != null:
 		_plants = plants_of(model)
 
 
 ## Ses ouvriers, du camp de son propriétaire. Ils travaillent toute la journée, même quand la
 ## charrette est en route ou attend devant un dépôt plein. `is_rest` : c'est la nuit, ils
-## rentrent chez eux.
-func show_workers(faction: int, is_rest: bool = false) -> void:
+## rentrent chez eux. `hands` : combien ils sont.
+func show_workers(
+	faction: int, is_rest: bool = false, hands: int = LabourersNode.TEAM
+) -> void:
 	var is_new: bool = faction != _workers_faction
 	if is_new:
 		_dismiss_workers()
@@ -169,6 +228,8 @@ func show_workers(faction: int, is_rest: bool = false) -> void:
 		_workers.position = _work_place()
 	if is_new or not (is_rest or _workers.is_away()):
 		_send_to_work()
+	if hands > 0:
+		_workers.show_hands(mini(hands, LabourersNode.TEAM))
 	if is_new and is_rest:
 		_workers.settle()
 	if is_rest:
@@ -229,6 +290,11 @@ func show_house(
 	bakery_level: int = 0, site: Worksite = null, domain: FarmDomain = null,
 	roads: Array[PackedVector2Array] = [], turn: int = 0
 ) -> void:
+	if _is_camp():
+		_show_granary(domain if domain != null else FarmDomain.of_yard(
+			MapSpace.to_map(position), yard, -_body.rotation.y, false
+		), faction, reserve_level, site)
+		return
 	if _house == null:
 		_house = FarmhouseNode.new()
 		add_child(_house)
@@ -286,6 +352,40 @@ func show_house(
 	if _path == null or _path_state != state:
 		_path = _find_path(faction, level, bakery_level, yard, domain)
 		_path_state = state
+
+
+## La réserve d'un camp indigène, un petit grenier sur pilotis, bâti ou en chantier.
+func _show_granary(domain: FarmDomain, faction: int, level: int, site: Worksite) -> void:
+	var spot: ExtensionSpot = domain.spot_of(FarmExtension.RESERVE)
+	var is_begun: bool = (
+		level == 0 and site != null and site.extension == FarmExtension.RESERVE
+	)
+	if spot == null or (level == 0 and not is_begun):
+		_clear_granary()
+		return
+	if _granary == null or level != _granary_level:
+		_clear_granary()
+		_granary_level = level
+		# Son chantier est celui du camp dont il prend l'allure.
+		var look: int = FactionLook.of(faction) if is_begun else faction
+		_granary = (
+			ExtensionSites.create(FarmExtension.RESERVE, look, _goods) if is_begun
+			else ReserveModels.create(look, _goods, level)
+		)
+		add_child(_granary)
+		ExtensionModels.seat(
+			_granary, ReserveModels.scene(look, _goods), _on_ground(spot.place),
+			_body.rotation.y + spot.turn * Building.TURN_ANGLE
+		)
+	if is_begun:
+		ConstructionStage.show_layers(_granary, ConstructionStage.of(site.progress()))
+
+
+func _clear_granary() -> void:
+	if _granary != null:
+		_granary.queue_free()
+	_granary = null
+	_granary_level = 0
 
 
 ## `to` : là où vise la guérite des coureurs des bois.
@@ -426,6 +526,9 @@ func _find_path(
 
 func _way_home() -> Array[Vector3]:
 	var way: Array[Vector3] = []
+	if _is_camp():
+		var door: Vector2 = CAMP_DOORS[_goods].rotated(-_body.rotation.y)
+		return [_workers.position, _on_ground(MapSpace.to_map(position) + door)]
 	if _path != null:
 		for point: Vector2 in _path.from(MapSpace.to_map(_workers.position)):
 			way.append(_on_ground(point))
@@ -480,14 +583,23 @@ func _send_to_work() -> void:
 	var direction: Vector2 = TO_GAME if _goods == Goods.FURS else TO_WORK
 	if _harvest != null:
 		direction = _harvest.heading()
-	elif _goods in Deposit.IN_THE_ROCK and _layout == 1:
+	elif _goods in Deposit.IN_THE_ROCK and _layout == 1 and not _is_camp():
 		# L'ouvrage y est en miroir.
 		direction.x = -direction.x
-	_workers.show_work(_work_place(), direction.rotated(-_body.rotation.y), _goods)
+	# Dans leur camp de dressage, les ouistitis apprennent le marteau.
+	var is_training: bool = _goods == Goods.FURS and _is_camp()
+	_workers.show_work(
+		_work_place(), (TO_WORK if is_training else direction).rotated(-_body.rotation.y),
+		Goods.NONE if is_training else _goods
+	)
 
 
 func _work_place() -> Vector3:
-	var spot: Vector2 = _harvest.stand if _harvest != null else DepositLayouts.WORK_SPOTS[_goods][_layout]
+	var spot: Vector2
+	if _is_camp():
+		spot = CAMP_SPOTS[_goods]
+	else:
+		spot = _harvest.stand if _harvest != null else DepositLayouts.WORK_SPOTS[_goods][_layout]
 	return _on_ground(MapSpace.to_map(position) + spot.rotated(-_body.rotation.y))
 
 
@@ -520,6 +632,8 @@ func layout() -> int:
 
 
 func _opened_model() -> PackedScene:
+	if _is_camp():
+		return VILLAGE_CAMPS[_goods]
 	return DepositLayouts.MODELS[_goods][_layout]
 
 
@@ -540,6 +654,8 @@ func show_choice(is_choice: bool) -> void:
 		_ring.show_range(RING_RADIUS, BuildingPlacement.FREE, CHOICE_WIDTH)
 		_ghost = FactionModels.create(_opened_model())
 		_ghost.transform = _body.transform
+		if _is_camp():
+			_ghost.rotate_object_local(Vector3.UP, CAMP_TURN)
 		for mesh: GeometryInstance3D in _ghost.find_children("*", "GeometryInstance3D", true, false):
 			mesh.transparency = GHOST
 		add_child(_ghost)

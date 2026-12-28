@@ -1,7 +1,8 @@
 class_name PortActions
 extends Control
 ## Ce que peut faire le port sélectionné, par groupes : construire un navire ou un bâtiment,
-## agrandir le port, exploiter une ressource et, s'il est devenu un Fort, commander ses soldats.
+## agrandir le port, exploiter une ressource et, s'il est devenu un Fort ou si c'est un village,
+## commander ses soldats. Un village y donne aussi ses fêtes.
 ## Ce qui est bâti ailleurs a son propre menu.
 ## Le joueur désigne ensuite la place ou le gisement. Une extension du port a déjà la sienne.
 
@@ -25,9 +26,11 @@ const OPENINGS: Dictionary[int, StringName] = {
 const UNDER_WAY: String = "Des ouvriers y travaillent"
 ## Ce qui est bâti s'améliore depuis son propre menu.
 const IMPROVE_BUILDING: String = "Déjà bâti : cliquez dessus pour l'améliorer"
+const BUILT: String = "Déjà bâti"
 const IMPROVE_FORT: String = "Déjà bâti : améliorez-le dans « Soldats »"
 const IMPROVE_EXPLOITATION: String = "Déjà bâtie : cliquez dessus pour l'améliorer"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
+const FEAST_ICON: Texture2D = preload("res://assets/hud/actions/feast_islander.png")
 
 var _balance := Balance.new()
 var _view: PlayerView
@@ -87,7 +90,7 @@ func _on_order_given(order: Order) -> void:
 	if order.type == OpeningSystem.OPEN:
 		deposit_wanted.emit(order.goods, _port_id)
 	elif order.type in BuildingSystem.ORDERS.values() and not PortExtension.is_extension(
-		BuildingSystem.ORDERS.find_key(order.type)
+		BuildingSystem.ORDERS.find_key(order.type), _is_village()
 	):
 		place_wanted.emit(BuildingSystem.ORDERS.find_key(order.type), _port_id)
 	else:
@@ -113,14 +116,19 @@ func _refresh() -> void:
 		offered.erase(Building.LIGHTHOUSE)
 		offered.erase(Building.WRECKERS_LIGHT)
 	for building: int in offered:
-		if PortExtension.is_extension(building):
+		if PortExtension.is_extension(building, _is_village()):
 			extensions.append(_building_action(building, port))
 		elif not Building.is_exploitation(building) and not port.has_building(building):
 			buildings.append(_building_action(building, port))
-	_offers = {
-		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
-	}
-	if port.has_building(Building.FORT):
+	_offers = {Group.BUILD: buildings, Group.HARVEST: _opening_actions(port)}
+	var is_village: bool = _is_village()
+	if is_village:
+		# Rien ne prolonge un village : son niveau se choisit avec ses bâtiments.
+		buildings.insert(1, _feast_action(port))
+		buildings.append_array(extensions)
+	else:
+		_offers[Group.EXTEND] = extensions
+	if is_village or port.has_building(Building.FORT):
 		_offers[Group.SOLDIERS] = BarracksActions.of(_view, port, Building.FORT)
 	if not _offers.has(_group):
 		# Le Fort est détruit.
@@ -130,6 +138,10 @@ func _refresh() -> void:
 		(_tabs[group] as Button).visible = _offers.has(group)
 		(_tabs[group] as Button).set_pressed_no_signal(group == _group)
 	_status.text = (
+		"Unités : %d/%d" % [
+			SoldiersSystem.count_of(_view.soldiers, _view.player_id),
+			_balance.max_soldiers_of(_view.player_id),
+		] if _group == Group.SOLDIERS and is_village else
 		"Fort niveau %d : %s" % [
 			port.building_level(Building.FORT),
 			BarracksActions.count_text(BarracksActions.units_near(_view, port)),
@@ -147,7 +159,7 @@ func _opening_actions(port: Port) -> Array[BarAction]:
 	]
 	var faction: int = _view.players[port.owner_id].faction
 	for goods: int in OPENINGS:
-		if Goods.can_harvest(faction, goods):
+		if Deposit.can_open(goods, faction):
 			actions.append(_opening_action(port, goods, faction))
 	return actions
 
@@ -156,16 +168,20 @@ func _opening_action(port: Port, goods: int, faction: int) -> BarAction:
 	var action := BarAction.create(
 		OPENINGS[goods], ExploitationActions.short_title(goods, faction),
 		Portraits.exploitation(goods, faction),
-		"%s : %s toutes les %s\nTravaux : %s" % [
-			Deposit.title(goods, faction), GoodsNames.counted(goods, 1),
-			Countdown.text(_balance.harvest_time),
+		"%s : %s\nTravaux : %s" % [
+			Deposit.title(goods, faction),
+			ExploitationActions.training_text(_balance)
+				if Deposit.is_training_camp(goods, faction)
+				else "%s toutes les %s" % [
+					GoodsNames.counted(goods, 1), Countdown.text(_balance.harvest_time)
+				],
 			Countdown.text(_balance.work_time_of(port, _balance.opening_time)),
 		],
 		OpeningSystem.open_order(port.id, goods)
 	)
 	if goods in port.opened and goods in port.harvestable:
 		action.note = "construit"
-		action.refusal = IMPROVE_EXPLOITATION
+		action.refusal = BUILT if _is_village() else IMPROVE_EXPLOITATION
 	elif goods not in port.harvestable:
 		action.note = "hors portée"
 		action.refusal = "Aucun gisement à portée de ce port"
@@ -179,7 +195,7 @@ func _opening_action(port: Port, goods: int, faction: int) -> BarAction:
 
 func _ship_action(port: Port) -> BarAction:
 	var action := BarAction.create(
-		SHIP, "Navire", SHIP_ICON,
+		SHIP, "Navire", _ship_icon(),
 		"%s : un petit navire de plus, en %s. Avec de l'expérience, il deviendra un gros navire" % [
 			ShipClass.SMALL_NAMES[ShipType.of_faction(_view.players[port.owner_id].faction)],
 			Countdown.text(port.ship_build_time(_balance)),
@@ -194,9 +210,25 @@ func _ship_action(port: Port) -> BarAction:
 	return action
 
 
+func _feast_action(port: Port) -> BarAction:
+	var action := BarAction.create(
+		FeastSystem.HOLD, "Fête", FEAST_ICON,
+		"Tout le village danse pendant %s, puis vous gagnez %d points\nPerdue si le village est pris avant la fin" % [
+			Countdown.text(_balance.feast_time), _balance.feast_points
+		],
+		FeastSystem.hold_order(port.id)
+	)
+	if port.is_feasting():
+		action.note = Countdown.text(port.feast_time_left)
+		action.refusal = FeastSystem.UNDER_WAY
+	else:
+		action.ask_price(_balance.feast_cost, _view, port)
+	return action
+
+
 func _cancel_action(port: Port) -> BarAction:
 	var action := BarAction.create(
-		CANCEL, "Navire", SHIP_ICON, "Annuler la construction rend les ressources",
+		CANCEL, "Navire", _ship_icon(), "Annuler la construction rend les ressources",
 		ConstructionSystem.cancel_order(port.id)
 	)
 	action.note = "Annuler"
@@ -206,7 +238,7 @@ func _cancel_action(port: Port) -> BarAction:
 func _building_action(building: int, port: Port) -> BarAction:
 	var action := BarAction.create(
 		BuildingSystem.ORDERS[building],
-		BuildingActions.title(building),
+		BuildingActions.title(building, _faction()),
 		Portraits.building(building, _view.players[port.owner_id].faction),
 		_describe_effect(port, building),
 		BuildingSystem.build_order(port.id, building, Vector2.ZERO)
@@ -218,6 +250,8 @@ func _building_action(building: int, port: Port) -> BarAction:
 		action.refusal = IMPROVE_BUILDING if limit == 1 else "%d par port au maximum" % limit
 		if building == Building.FORT:
 			action.refusal = IMPROVE_FORT
+		elif _is_village() and Building.is_exploitation(building):
+			action.refusal = BUILT
 		return action
 	if count + BuildingSystem.sites_for(_view.worksites_of(port.id), building) >= limit:
 		action.note = "en chantier"
@@ -270,14 +304,25 @@ func _describe_effect(port: Port, building: int) -> String:
 			]
 		Building.FISHING_HUT:
 			return (
-				"Cabane de pêcheur : à bâtir au bord de l'eau, à %d unités du port au plus"
+				"%s : à bâtir au bord de l'eau, à %d unités du port au plus"
 				+ "\nElle pêche seule et donne 1 nourriture toutes les %s\nTravaux : %s"
 			) % [
-				roundi(_balance.building_reach(building)),
+				Building.title(building, _faction()), roundi(_balance.building_reach(building)),
 				Countdown.text(_balance.whole_loading_time(Goods.FOOD)),
 				Countdown.text(_balance.building_time_of(port, building)),
 			]
 	return "Un canon de plus contre les navires et les soldats"
+
+
+## Un village montre sa pirogue : il ne construit pas de trois-mâts.
+func _ship_icon() -> Texture2D:
+	if not _is_village():
+		return SHIP_ICON
+	return Portraits.ship(ShipType.PIROGUE, Faction.ISLANDER, ShipClass.SMALL)
+
+
+func _is_village() -> bool:
+	return Barracks.is_village_of(_view.balance(), _view.player_id)
 
 
 func _faction() -> int:
@@ -285,10 +330,14 @@ func _faction() -> int:
 
 
 func _describe(port: Port, ship_action: BarAction) -> String:
+	if port.is_feasting():
+		return "Fête au village : encore %s" % Countdown.text(port.feast_time_left)
 	if port.is_building():
 		var porters: Porters = _view.porters_for(port, Building.SHIPYARD)
 		if porters != null and porters.is_supplying():
-			return "Navire : une charrette apporte les ressources"
+			return "Navire : %s %s apporte les ressources" % [
+				"un" if _is_village() else "une", Cart.title(_faction())
+			]
 		return "Navire prêt dans %s" % Countdown.text(port.build_time_left)
 	if _view.farm_carts.values().any(func(cart: FarmCart) -> bool:
 		return cart.port_id == port.id and cart.goods == Goods.WOOD and cart.is_short

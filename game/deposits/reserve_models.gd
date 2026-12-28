@@ -38,6 +38,9 @@ const FISH_STORES: Dictionary[int, PackedScene] = {
 }
 
 
+## Le grenier du village, en plus petit.
+const GRANARY_SHARE: float = 0.6
+
 ## Taille de la réserve à chaque niveau.
 const SIZES: Array[float] = [0.68, 0.76, 0.84, 0.92, 1.0]
 
@@ -56,13 +59,24 @@ static func fit(
 	model: Node3D, faction: int, goods: int, level: int, building: int = Building.NONE
 ) -> void:
 	var foot: Vector3 = ExtensionModels.foot_of(scene(faction, goods, building))
-	model.scale = Vector3.ONE * SIZES[level - 1]
-	model.position = foot * (1.0 - SIZES[level - 1])
+	var size: float = SIZES[level - 1]
+	if is_granary(faction):
+		size *= GRANARY_SHARE
+	model.scale = Vector3.ONE * size
+	model.position = foot * (1.0 - size)
+
+
+## Les Indigènes gardent tout dans un petit grenier.
+static func is_granary(faction: int) -> bool:
+	return faction == Faction.ISLANDER
 
 
 ## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement. Un camp
 ## que personne ne joue prend l'allure des Français.
 static func scene(faction: int, goods: int, building: int = Building.NONE) -> PackedScene:
+	if is_granary(faction):
+		return FactionModels.VILLAGE[Building.WAREHOUSE]
+	var look: int = FactionLook.of(faction)
 	if building == Building.FISHING_HUT:
-		return FISH_STORES.get(faction, FISH_STORES[Faction.FRENCH])
-	return (STORES.get(faction, STORES[Faction.FRENCH]) as Dictionary)[goods]
+		return FISH_STORES.get(look, FISH_STORES[Faction.FRENCH])
+	return (STORES.get(look, STORES[Faction.FRENCH]) as Dictionary)[goods]

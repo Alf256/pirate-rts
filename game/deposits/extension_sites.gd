@@ -81,7 +81,7 @@ static func scene(
 			models = NURSERIES
 		_:
 			models = _reserves(goods, building)
-	return models.get(faction, models[Faction.FRENCH])
+	return models.get(FactionLook.of(faction), models[Faction.FRENCH])
 
 
 static func _reserves(goods: int, building: int) -> Dictionary[int, PackedScene]:

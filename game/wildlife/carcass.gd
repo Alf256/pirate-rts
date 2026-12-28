@@ -5,6 +5,7 @@ extends Node3D
 ## montre dit ce qu'il en reste.
 
 const SHADER: Shader = preload("res://game/wildlife/carcass.gdshader")
+const CARTOON_SHADER: Shader = preload("res://game/wildlife/cartoon_carcass.gdshader")
 const SURFACE_DETAIL: TextureLayered = preload("res://assets/models/surface_detail.webp")
 ## Demi-largeur d'un baleinier, chaloupes comprises, dans les cotes de son modèle.
 const HULL: float = 2.3 * ModelScale.SHIP * ModelScale.SHIP_CLASSES[ShipClass.WHALER]
@@ -88,15 +89,19 @@ func _size() -> float:
 
 
 func _build() -> void:
-	var source: Node = WhaleLook.MODELS[breed].instantiate()
+	var source: Node = WhaleLook.model(breed).instantiate()
 	var found: MeshInstance3D = source.find_children("*", "MeshInstance3D", true, false)[0]
 	_body = MeshInstance3D.new()
 	_body.mesh = found.mesh
-	_material.shader = SHADER
-	_material.set_shader_parameter(
-		&"paint", (found.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture
-	)
-	_material.set_shader_parameter(&"surface_detail", SURFACE_DETAIL)
+	if ArtStyle.is_cartoon:
+		_material.shader = CARTOON_SHADER
+		_material.set_shader_parameter(&"gleam", AnimalGroup.CARTOON_GLEAM)
+	else:
+		_material.shader = SHADER
+		_material.set_shader_parameter(
+			&"paint", (found.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture
+		)
+		_material.set_shader_parameter(&"surface_detail", SURFACE_DETAIL)
 	_body.material_override = _material
 	source.free()
 	position.z = side * (HULL + GAP + girth())

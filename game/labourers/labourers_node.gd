@@ -1,8 +1,8 @@
 class_name LabourersNode
 extends Node3D
 ## Équipe de quatre ouvriers ou fermiers aux couleurs de leur civilisation, qui font
-## ensemble le geste de leur tâche. `people.gdshader` bouge leurs membres et montre
-## l'outil du moment.
+## ensemble le geste de leur tâche. `people.gdshader`, ou `toon_limbs.gdshader` pour les ouistitis
+## des Indigènes, bouge leurs membres et montre l'outil du moment.
 
 ## Gestes, dans l'ordre du shader.
 enum Task { AXE, PICK, SCYTHE, BASKET, GUN, HAMMER }

@@ -6,7 +6,11 @@ extends RefCounted
 ## L'hôte détient l'original et envoie une copie aux autres à chaque changement.
 
 const MAX_PLAYERS: int = 3
-const FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
+const FACTIONS: Array[int] = [
+	Faction.FRENCH, Faction.SPANISH, Faction.PIRATE, Faction.ISLANDER,
+]
+## Les camps que l'ordinateur sait jouer. Il ne sait ni dresser ni répartir des ouistitis.
+const COMPUTER_FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
 const NO_FACTION: int = -1
 const MIN_TARGET_SCORE: int = 50
 const MAX_TARGET_SCORE: int = 10000
@@ -53,13 +57,13 @@ func has_computers() -> bool:
 func set_computers(are_wanted: bool) -> void:
 	if are_wanted == has_computers():
 		return
-	for index: int in range(FACTIONS.size() - 1, -1, -1):
+	for index: int in range(COMPUTER_FACTIONS.size() - 1, -1, -1):
 		if are_wanted:
-			toggle_computer(FACTIONS[index])
+			toggle_computer(COMPUTER_FACTIONS[index])
 			if has_computers():
 				return
-		elif has_computer(FACTIONS[index]):
-			toggle_computer(FACTIONS[index])
+		elif has_computer(COMPUTER_FACTIONS[index]):
+			toggle_computer(COMPUTER_FACTIONS[index])
 
 
 func has_computer(faction: int) -> bool:
@@ -68,7 +72,7 @@ func has_computer(faction: int) -> bool:
 
 
 func can_toggle_computer(faction: int) -> bool:
-	if faction not in FACTIONS:
+	if faction not in COMPUTER_FACTIONS:
 		return false
 	var peer: Variant = factions.find_key(faction)
 	return has_computer(faction) or (peer == null and not is_full())
@@ -106,10 +110,25 @@ func match_config() -> MatchConfig:
 	var starts: Array[Vector2] = []
 	var ports: Array[Vector2] = []
 	for faction: int in factions.values():
-		# Les départs de la carte suivent le même ordre que FACTIONS.
-		starts.append(map.start_positions[FACTIONS.find(faction)])
-		ports.append(map.start_ports[FACTIONS.find(faction)])
+		var start: int = _start_of(faction, map)
+		starts.append(map.start_positions[start])
+		ports.append(map.start_ports[start])
 	return MatchConfig.create(factions.values(), starts, target_score, map, ports)
+
+
+## Les départs de la carte suivent l'ordre de FACTIONS. Les Indigènes n'ont pas le leur : ils
+## prennent celui d'un camp absent, avec du gibier si possible.
+func _start_of(faction: int, map: SeaMap) -> int:
+	if faction != Faction.ISLANDER:
+		return FACTIONS.find(faction)
+	var free: Array = range(map.start_ports.size()).filter(
+		func(index: int) -> bool: return FACTIONS[index] not in factions.values()
+	)
+	var reach: float = Balance.new().harvest_range
+	for index: int in free:
+		if map.deposit_for(map.start_ports[index], reach, Goods.FURS) != null:
+			return index
+	return free[0]
 
 
 func to_dict() -> Dictionary:

@@ -5,6 +5,8 @@ class_name ShipUpgrade
 enum { HOLD, WINDWARD, HARPOON, RAPID_FIRE, GENEROUS_POWDER, BALLISTICS }
 
 const WHALER: Array[int] = [HOLD, WINDWARD, HARPOON]
+## Une pirogue n'a pas de canon à améliorer.
+const PIROGUE: Array[int] = [HOLD, WINDWARD]
 const COMBAT: Array[int] = [RAPID_FIRE, GENEROUS_POWDER, BALLISTICS]
 const NAMES: Dictionary[int, String] = {
 	HOLD: "Grande cale", WINDWARD: "À contre-vent", HARPOON: "Tuer Willy",
@@ -14,6 +16,8 @@ const NAMES: Dictionary[int, String] = {
 
 ## Celles que ce navire peut prendre.
 static func choices(ship: Ship) -> Array[int]:
+	if ship.is_pirogue():
+		return PIROGUE
 	return WHALER if ship.ship_class == ShipClass.WHALER else COMBAT
 
 

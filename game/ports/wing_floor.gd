@@ -41,7 +41,7 @@ static func lay(model: Node3D, wing: PortWing, faction: int) -> void:
 static func create(wing: PortWing, faction: int) -> MeshInstance3D:
 	var floor_model := MeshInstance3D.new()
 	floor_model.name = "Floor"
-	floor_model.mesh = _mesh_of(wing, LOOKS[faction])
+	floor_model.mesh = _mesh_of(wing, LOOKS[FactionLook.of(faction)])
 	floor_model.material_override = FactionModels.MATERIALS["atlas"]
 	return floor_model
 

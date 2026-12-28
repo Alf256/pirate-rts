@@ -157,6 +157,8 @@ var _crouch: float = 0.0
 var _row: float = 0.0
 ## Null si l'unité n'en a pas.
 var _cannon: FieldCannon
+## Un homme seul de son unité, avec ses propres gestes. Null pour les autres.
+var _lone: LoneSoldier
 
 @onready var _group: Node3D = $Figures
 ## Les corps restent là où ils sont tombés quand le groupe repart.
@@ -170,7 +172,11 @@ func _ready() -> void:
 
 ## `weapon` : son arme dans `SoldiersWeapon`. Celle d'une unité spéciale décide du modèle.
 func set_unit(faction: int, weapon: int) -> void:
-	_is_band = faction == Faction.PIRATE
+	_is_band = FactionLook.of(faction) == Faction.PIRATE
+	if LoneSoldier.MODELS.has(weapon):
+		_lone = LoneSoldier.create(weapon)
+		_group.add_child(_lone)
+		return
 	var model: Node3D = FactionModels.create(FactionModels.soldiers_scene(faction, weapon))
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var figure := Figure.new()
@@ -196,6 +202,8 @@ func show_place(place: Vector3) -> void:
 ## Les premiers restent debout ; ceux qui manquent tombent, ou reviennent dans le rang.
 ## `at_once` : le groupe vient d'apparaître, personne ne tombe sous nos yeux.
 func show_count(count: int, at_once: bool = false) -> void:
+	if _lone != null:
+		_lone.show_standing(count > 0, at_once)
 	for index: int in _figures.size():
 		var figure: Figure = _figures[index]
 		var is_standing: bool = index < count
@@ -286,6 +294,9 @@ func fire(direction: Vector2, reload_time: float = 0.0, is_hand_to_hand: bool = 
 	_is_hand_to_hand = is_hand_to_hand
 	_reload_time = reload_time
 	_facing = MapSpace.to_yaw(direction.angle())
+	if _lone != null:
+		_lone.strike()
+		return
 	for index: int in _figures.size():
 		if _figures[index].fallen < 0.0:
 			_figures[index].shot = -BAND_SHOT_GAP * index if _is_band else -_figures[index].lag
@@ -293,6 +304,12 @@ func fire(direction: Vector2, reload_time: float = 0.0, is_hand_to_hand: bool = 
 		get_tree().create_timer(SHOT, false).timeout.connect(_fire_cannon)
 	elif _weapon == Weapon.GUN:
 		get_tree().create_timer(SHOT, false).timeout.connect(_smoke)
+
+
+## Ceux qui sont restés avec leur dresseur.
+func show_marmosets(count: int) -> void:
+	if _lone != null:
+		_lone.show_marmosets(count)
 
 
 ## `way` : zéro s'ils ne creusent plus.
@@ -315,6 +332,8 @@ func _dig(figure: Figure, delta: float) -> void:
 
 
 func standing_count() -> int:
+	if _lone != null:
+		return int(_lone.is_standing())
 	return _figures.filter(func(figure: Figure) -> bool: return figure.fallen < 0.0).size()
 
 
@@ -333,6 +352,10 @@ func _process(delta: float) -> void:
 	_group.rotation.y = _glide.yaw
 	_gait.advance(maxf(maxf(distance, turned * SPREAD), _hide(delta)), delta)
 	_bury(delta)
+	if _lone != null:
+		_lone.advance(delta, _glide.is_moving and _digging == Vector2.ZERO)
+		if _digging != Vector2.ZERO and _lone.gesture() == LoneSoldier.IDLE:
+			_lone.strike()
 	for index: int in _figures.size():
 		if _figures[index].fallen < SUNK:
 			_animate(index, delta)

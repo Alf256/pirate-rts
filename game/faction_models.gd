@@ -204,12 +204,14 @@ const FISHING_HUT_SITES: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/site_fishing_hut_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/site_fishing_hut_pirate.glb"),
 }
-## Ceux des champs et des chantiers, qui conduisent aussi les charrettes.
+## Ceux des champs et des chantiers, qui conduisent aussi les charrettes. Chez les Indigènes, des
+## ouistitis, dessinés comme leur village.
 const LABOURERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/labourers_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/labourers_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/labourers_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/labourers_pirate.glb"),
+	Faction.ISLANDER: preload("res://assets/models/islander_labourers.glb"),
 }
 ## Trois dessins de marins par camp, un maillage chacun.
 const SAILORS: Dictionary[int, PackedScene] = {
@@ -217,6 +219,7 @@ const SAILORS: Dictionary[int, PackedScene] = {
 	Faction.FRENCH: preload("res://assets/models/sailors_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/sailors_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/sailors_pirate.glb"),
+	Faction.ISLANDER: preload("res://assets/models/islander_sailors.glb"),
 }
 ## Figurants des bâtiments, un par métier.
 const WORKERS: Dictionary[int, PackedScene] = {
@@ -231,6 +234,7 @@ const CAPTAINS: Dictionary[int, PackedScene] = {
 	Faction.FRENCH: preload("res://assets/models/captains_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/captains_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/captains_pirate.glb"),
+	Faction.ISLANDER: preload("res://assets/models/islander_captains.glb"),
 }
 ## Groupes de six soldats, un maillage par soldat.
 const SOLDIERS: Dictionary[int, PackedScene] = {
@@ -440,34 +444,82 @@ const HARNESS: Dictionary[String, Shader] = {
 	"cart": preload("res://game/carts/cart.gdshader"),
 }
 const PAINT: StringName = &"paint"
+## El pueblo, le port des Indigènes : un modèle d'un seul tenant, sans mur ni aile.
+const PUEBLO: PackedScene = preload("res://assets/models/islander_pueblo.glb")
+## Leurs bâtiments déjà dessinés. Les autres ont l'allure que donne `FactionLook`.
+const VILLAGE: Dictionary[int, PackedScene] = {
+	Building.WAREHOUSE: preload("res://assets/models/islander_storehouse.glb"),
+	Building.FISHING_HUT: preload("res://assets/models/islander_fishing_village.glb"),
+	Building.SAWMILL: preload("res://assets/models/islander_loggers_camp.glb"),
+}
+## Ce que chaque niveau, du 2 au 5, ajoute au village (`NONE`) et à son grenier.
+const VILLAGE_LEVELS: Dictionary[int, Array] = {
+	Building.NONE: [
+		preload("res://assets/models/islander_pueblo_2.glb"),
+		preload("res://assets/models/islander_pueblo_3.glb"),
+		preload("res://assets/models/islander_pueblo_4.glb"),
+		preload("res://assets/models/islander_pueblo_5.glb"),
+	],
+	Building.WAREHOUSE: [
+		preload("res://assets/models/islander_storehouse_2.glb"),
+		preload("res://assets/models/islander_storehouse_3.glb"),
+		preload("res://assets/models/islander_storehouse_4.glb"),
+		preload("res://assets/models/islander_storehouse_5.glb"),
+	],
+}
+## Une hutte en chantier, la même pour tout ce qu'ils bâtissent.
+const VILLAGE_SITE: PackedScene = preload("res://assets/models/islander_site.glb")
+## Matières des modèles indigènes, peints sommet par sommet et entourés d'encre.
+const TOON: Dictionary[String, Material] = {
+	"toon": preload("res://assets/models/toon.tres"),
+	"ink": preload("res://assets/models/toon_ink.tres"),
+	"toon_limbs": preload("res://assets/models/toon_limbs.tres"),
+	"ink_limbs": preload("res://assets/models/ink_limbs.tres"),
+	"toon_sailors": preload("res://assets/models/toon_sailors.tres"),
+	"ink_sailors": preload("res://assets/models/ink_sailors.tres"),
+}
+
+
+static func port_scene(faction: int) -> PackedScene:
+	return PUEBLO if faction == Faction.ISLANDER else PORTS[faction]
 
 
 static func building_scene(building: int, faction: int) -> PackedScene:
-	return BUILDINGS[building][Building.style_of(building, faction)]
+	if faction == Faction.ISLANDER and VILLAGE.has(building):
+		return VILLAGE[building]
+	return BUILDINGS[building][FactionLook.of(Building.style_of(building, faction))]
 
 
 ## La scierie bâtie à `place`. Seul l'endroit choisit sa cour : tous les joueurs voient la même.
 static func sawmill_at(faction: int, place: Vector2) -> PackedScene:
-	return (PIT_SAWMILLS if posmod(hash(place.round()), 2) == 1 else SAWMILLS)[faction]
+	if faction == Faction.ISLANDER:
+		return VILLAGE[Building.SAWMILL]
+	return (PIT_SAWMILLS if posmod(hash(place.round()), 2) == 1 else SAWMILLS)[
+		FactionLook.of(faction)
+	]
 
 
 static func building_site_scene(building: int, faction: int) -> PackedScene:
-	return BUILDING_SITES[building][faction]
+	if faction == Faction.ISLANDER and VILLAGE.has(building):
+		return VILLAGE_SITE
+	return BUILDING_SITES[building][FactionLook.of(faction)]
 
 
 ## Batteries hautes que la compétence « Grand fort » ajoute au Fort.
 static func grand_fort_scene(faction: int) -> PackedScene:
-	return GRAND_FORTS[faction]
+	return GRAND_FORTS[FactionLook.of(faction)]
 
 
 ## Détail ajouté à ce bâtiment quand il atteint ce niveau.
 static func upgrade_scene(building: int, level: int, faction: int) -> PackedScene:
+	if faction == Faction.ISLANDER and VILLAGE_LEVELS.has(building):
+		return VILLAGE_LEVELS[building][level - 2]
 	var detail: Variant = UPGRADES[building][level - 2]
-	return detail[faction] if detail is Dictionary else detail
+	return detail[FactionLook.of(faction)] if detail is Dictionary else detail
 
 
 static func soldiers_scene(faction: int, weapon: int) -> PackedScene:
-	return SPECIALISTS.get(weapon, SOLDIERS[faction])
+	return SPECIALISTS.get(weapon, SOLDIERS[FactionLook.of(faction)])
 
 
 ## `null` : le modèle garde son propre matériau.
@@ -485,6 +537,26 @@ static func material_of(mesh: Mesh) -> Material:
 	return own.get_meta(PAINT)
 
 
+## Peint un marin ou un capitaine dessiné en série. Ceux des Indigènes ont deux matières, la
+## peinture puis le trait : elles vont sur le maillage, que toute la série partage.
+static func dress_crew(crew: MultiMeshInstance3D) -> void:
+	var mesh: Mesh = crew.multimesh.mesh
+	if not TOON.has(mesh.surface_get_material(0).resource_name):
+		crew.material_override = material_of(mesh)
+		return
+	crew.material_override = null
+	for surface: int in mesh.get_surface_count():
+		mesh.surface_set_material(surface, TOON[mesh.surface_get_material(surface).resource_name])
+
+
+## Le même maillage porte sa peinture et son trait : une matière par surface.
+static func _paint_toon(part: MeshInstance3D) -> void:
+	for surface: int in part.mesh.get_surface_count():
+		part.set_surface_override_material(
+			surface, TOON[part.mesh.surface_get_material(surface).resource_name]
+		)
+
+
 static func create(scene: PackedScene) -> Node3D:
 	var model: Node3D = scene.instantiate()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -492,6 +564,9 @@ static func create(scene: PackedScene) -> Node3D:
 			# Le tracé du pont se lit, il ne se dessine pas.
 			model.set_meta(DECK, part.mesh)
 			part.free()
+			continue
+		if TOON.has(part.mesh.surface_get_material(0).resource_name):
+			_paint_toon(part)
 			continue
 		part.material_override = material_of(part.mesh)
 	return model

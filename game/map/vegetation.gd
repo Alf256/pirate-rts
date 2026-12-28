@@ -84,6 +84,8 @@ const PLANTS: Dictionary[int, Dictionary] = {
 
 static var _meshes: Dictionary[StringName, Mesh] = {}
 static var _far_meshes: Dictionary[StringName, Mesh] = {}
+## Style des maillages chargés.
+static var _is_cartoon: bool = false
 
 var _low_plants: Array[MultiMeshInstance3D] = []
 var _tall_plants: Dictionary[MultiMeshInstance3D, StringName] = {}
@@ -101,11 +103,21 @@ var _last_tree: int = Forest.NO_TREE
 
 ## À appeler avant `grow`.
 static func load_models() -> void:
-	if _meshes.is_empty():
-		for model: StringName in MODELS:
-			_meshes[model] = _mesh_of(MODELS[model])
-		for model: StringName in FAR_MODELS:
-			_far_meshes[model] = _mesh_of(FAR_MODELS[model])
+	if not _meshes.is_empty() and _is_cartoon == ArtStyle.is_cartoon:
+		return
+	_is_cartoon = ArtStyle.is_cartoon
+	_far_meshes.clear()
+	if _is_cartoon:
+		_meshes = CartoonPlants.create_meshes()
+		return
+	for model: StringName in MODELS:
+		_meshes[model] = _mesh_of(MODELS[model])
+	for model: StringName in FAR_MODELS:
+		_far_meshes[model] = _mesh_of(FAR_MODELS[model])
+
+
+static func material() -> ShaderMaterial:
+	return CartoonPlants.MATERIAL if _is_cartoon else MATERIAL
 
 
 func grow(forest: Forest, grove: Forest.Grove) -> void:
@@ -143,7 +155,7 @@ func fell(tree: int, is_seen: bool) -> bool:
 		if is_seen:
 			var falling := FallingTree.new()
 			add_child(falling)
-			falling.fall(trees.multimesh.mesh, MATERIAL, trees.multimesh.get_instance_transform(index))
+			falling.fall(trees.multimesh.mesh, material(), trees.multimesh.get_instance_transform(index))
 		_uproot(trees, index, last)
 		ranks[index] = ranks[last]
 		ranks.resize(last)
@@ -248,8 +260,9 @@ static func stand(model: StringName, places: Array) -> MultiMeshInstance3D:
 		multimesh.set_instance_transform(index, places[index])
 	var plants := MultiMeshInstance3D.new()
 	plants.multimesh = multimesh
-	plants.material_override = MATERIAL
-	if model in FLAT_PLANTS:
+	plants.material_override = material()
+	# Un dessin à plat porte déjà la sienne.
+	if _is_cartoon or model in FLAT_PLANTS:
 		plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return plants
 

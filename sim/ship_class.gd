@@ -20,6 +20,7 @@ const SMALL_NAMES: Dictionary[int, String] = {
 	ShipType.FRIGATE: "Goélette",
 	ShipType.GALLEON: "Patache",
 	ShipType.BRIG: "Chébec",
+	ShipType.PIROGUE: "Pirogue à balancier",
 }
 
 
@@ -29,6 +30,8 @@ static func name_of(ship: Ship) -> String:
 			return ShipType.NAMES[ship.type]
 		SMALL:
 			return SMALL_NAMES[ship.type]
+		FISHING_BOAT when ship.type == ShipType.PIROGUE:
+			return "Pirogue de pêche"
 	return NAMES[ship.ship_class]
 
 

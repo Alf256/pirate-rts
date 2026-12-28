@@ -23,6 +23,11 @@ const BY_FACTION: Dictionary[int, Array] = {
 		"Le Dernier Rire", "La Murène", "Le Sans-Pitié", "La Vipère", "Le Pendu Bavard",
 		"La Mauvaise Foi", "Le Corbeau Ivre", "La Tempête", "Le Diable Boiteux", "La Griffe",
 	],
+	Faction.ISLANDER: [
+		"Pluma Roja", "Hija del Sol", "Pez Volador", "La Tortuga Sabia", "Viento Tibio",
+		"Ala de Loro", "La Raya", "Espuma Blanca", "El Colibrí", "Ola Mansa",
+		"La Garza", "Cola de Delfín", "Hoja de Palma", "El Cangrejo", "Luna Nueva",
+	],
 }
 
 

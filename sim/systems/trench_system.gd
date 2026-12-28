@@ -31,6 +31,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ces soldats ne sont pas à vous"
 	if unit.is_aboard():
 		return "Ces soldats sont en mer : débarquez-les d'abord"
+	if not SoldiersWeapon.can_fight(unit.weapon):
+		return "Un dresseur de ouistitis ne creuse pas"
 	if unit.is_hand_to_hand:
 		return "Ils se battent au corps à corps"
 	if not GroundSystem.can_dig(state, unit.position):

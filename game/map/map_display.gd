@@ -6,6 +6,10 @@ extends Node3D
 const OUTSIDE_WIDTH: float = 1000.0
 const EUROPE_LABEL_SPACING: float = 400.0
 const GROUND: ShaderMaterial = preload("res://game/map/island.tres")
+## Il lit les mêmes images du paysage.
+const REALISTIC_GROUND: Shader = preload("res://game/map/island.gdshader")
+const CARTOON_GROUND: Shader = preload("res://game/map/cartoon_ground.gdshader")
+const CARTOON_ROCK: Texture2D = preload("res://assets/world/cartoon_rock.webp")
 ## Terre battue au pied d'un port, puis grève sans mangrove. Terre fertile d'un champ.
 const BARE_RADIUS: float = 10.0
 const HARBOR_RADIUS: float = 30.0
@@ -58,6 +62,9 @@ var _details := Vector2i(1, 1)
 func show_map(map: SeaMap) -> void:
 	_map = map
 	shore = ShoreMap.new(map.bounds)
+	GROUND.set_shader(CARTOON_GROUND if ArtStyle.is_cartoon else REALISTIC_GROUND)
+	if ArtStyle.is_cartoon:
+		GROUND.set_shader_parameter(&"rock", CARTOON_ROCK)
 	_paint_landscapes(map)
 	for relief: Relief in map.reliefs():
 		shore.add_island(relief)
