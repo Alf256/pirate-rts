@@ -24,6 +24,21 @@ func test_the_village_dances_as_long_as_the_feast_lasts() -> void:
 	assert_object(node._feast).is_null()
 
 
+func test_it_stands_on_dry_ground_beside_the_huts() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for place: Vector2 in map.start_ports:
+		var village := Port.new()
+		village.position = place
+		var feast: Vector2 = Feast.place_near(map, village, map.height_at)
+		assert_bool(feast.is_finite()).override_failure_message(str(place)).is_true()
+		assert_float(feast.distance_to(place)).is_equal_approx(Feast.DISTANCE, 0.01)
+		assert_float(map.height_at(feast)).is_greater_equal(Feast.DRY)
+	# En pleine mer, il reste le ponton.
+	assert_bool(Feast.place_near(
+		SeaMap.open_sea(), Port.new(), func(_point: Vector2) -> float: return 0.0
+	).is_finite()).is_false()
+
+
 func test_drums_fade_with_distance_and_zoom() -> void:
 	var near: float = Feast.loudness(0.0, 30.0)
 	assert_float(near).is_equal_approx(Feast.LOUDNESS, 0.001)

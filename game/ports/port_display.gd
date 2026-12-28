@@ -53,7 +53,11 @@ func show_view(view: PlayerView) -> void:
 		_show_buildings(port, view.worksites_of(port.id), balance)
 		_nodes[port.id].show_guns(PortGun.all_of(_map, port, balance))
 		_nodes[port.id].show_light_out(port.is_light_out)
-		_nodes[port.id].show_feast(port.is_feasting())
+		if port.is_feasting() != _nodes[port.id].is_feast_shown():
+			_nodes[port.id].show_feast(
+				port.is_feasting(),
+				Feast.place_near(_map, port, _ground) if port.is_feasting() else Vector2.INF
+			)
 		_nodes[port.id].show_capture(port.capturer_id, port.capture_time_left)
 		if port.owner_id == view.player_id:
 			_nodes[port.id].show_stockpile(port)

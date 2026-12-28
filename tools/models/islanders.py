@@ -512,9 +512,9 @@ def el_pueblo():
 
 
 def feast():
-    """La fête du village, dans le repère d'El pueblo : grand feu, ronde de quatre danseurs, deux tambours."""
+    """La fête du village, sur sa place de terre battue : grand feu, ronde de quatre danseurs, deux tambours."""
     m = Model(.05, 91)
-    m.moved = np.array([0, 1.0, -2.6])
+    m.lathe([(.01, .06), (2.5, .06), (2.85, -.04), (2.9, -1.2)], [DIRT, '#c4924a', '#a9793a'], 26)
     moves, wave = {}, lambda t: math.sin(t * math.tau)
     hop = lambda t, late: abs(math.sin((t * 8 + late) * math.tau))
     size = .2
@@ -547,7 +547,7 @@ def feast():
                 m.tube([(x * .95, 2.3, 0), (x, .4, 0)], [.56, .44], SKIN, 6, 1)
                 m.ball(x * 1.03, .32, .3, .45, .34, .78, SKIN, 2.5, 8, count=4)
 
-    with m.at(0, 0, 2.5):
+    with m.at(0, .06, 0):
         with m.joint('flames', 0, 0, 0):
             fire(m, 0, 0, 1.35)
         moves['ring'] = lambda t: (t * 360, 0, 0)
@@ -565,9 +565,9 @@ def feast():
                 for side in (0, 2):
                     # Un pied puis l'autre.
                     moves[f'{name}_leg_{side}'] = lambda t, late=late, side=side: (0, 0, 0, (0, max(wave(t * 8 + late + side / 4), 0) * .26, 0))
-        for i, (x, colors) in enumerate(((-2.35, (RED, JADE)), (2.35, (JADE, RED)))):
+        for i, (x, colors) in enumerate(((-2.3, (RED, JADE)), (2.3, (JADE, RED)))):
             name = f'drummer_{i}'
-            with m.at(x, 0, .55, 90 if x < 0 else -90, s=size):
+            with m.at(x, 0, .3, 90 if x < 0 else -90, s=size):
                 m.lathe([(.8, 0), (1.15, .5), (1.3, 1.7), (1.25, 2.75), (1.34, 2.8), (1.34, 3.0), (1.18, 3.06), (.01, 3.06)],
                         [WOOD, RED, WOOD, GOLD, BONE, BONE, '#f3dfb6'], 10, z=2.0)
 
