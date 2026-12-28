@@ -9,7 +9,7 @@ instance uniform float phase = 0.0;
 // 0 hache, 1 pioche, 2 faux, 3 cueillette, 4 chasse, 5 marteau.
 instance uniform int task = -1;
 // Couleur de ce qui dépasse du sac.
-instance uniform vec4 load_color : source_color = vec4(1.0);
+instance uniform vec4 load_color : source_color = vec4(0.91, 0.83, 0.63, 1.0);
 
 const int LEG_LEFT = 1;
 const int LEG_RIGHT = 2;

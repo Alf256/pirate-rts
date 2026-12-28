@@ -1197,7 +1197,7 @@ def marmoset_worker():
     with m.joint('load', 0, 1.1, -.4):
         # Haut sur le dos : on le voit de face, au-dessus des oreilles.
         with m.at(0, 1.85, -.62, 0, -8, s=1.2):
-            m.body(Body([(-.7, .3, .28), (-.45, .6, .5), (0, .68, .56), (.45, .5, .44), (.6, .38, .34)], 2.2), BONE, n=9)
+            m.body(Body([(-.7, .3, .28), (-.45, .6, .5), (0, .68, .56), (.45, .5, .44), (.6, .38, .34)], 2.2), '#a8703a', n=9)
             m.lathe([(.47, .36), (.5, .4), (.5, .5), (.44, .54)], JADE, 9)
     with m.joint('goods', 0, 1.1, -.4):
         # Blanc : le shader lui donne la couleur de ce qu'il porte.
