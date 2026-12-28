@@ -23,6 +23,8 @@ var _ghost: Node3D
 var _outlines: Dictionary[Color, RangeRing] = {}
 ## La clôture qu'aura le domaine.
 var _fence := FarmFence.new()
+## Les chemins de terre qu'il aura.
+var _trails := FarmTrails.new()
 ## Le blé qui viendra avec un moulin, ou null.
 var _wheat: Node3D
 var _label := Label3D.new()
@@ -41,6 +43,9 @@ func _ready() -> void:
 	_fence.top_level = true
 	_fence.hide()
 	add_child(_fence)
+	_trails.top_level = true
+	_trails.hide()
+	add_child(_trails)
 	BuildingPlacement.dress(_label)
 	add_child(_label)
 	SignScale.follow(self, [_label], 4.0)
@@ -95,6 +100,7 @@ func start(order: Order) -> void:
 
 func stop() -> void:
 	hide()
+	_trails.hide()
 	_cover_fence(false)
 	if _ghost != null:
 		_ghost.queue_free()
@@ -174,8 +180,20 @@ func _follow(pointer: Vector2) -> void:
 		_wheat.visible = _fence.visible
 	if _fence.visible:
 		_fence.show_around(domain.outline(_spot), domain.ways() + _port().roads, _ground)
+	_trails.visible = is_free
+	if is_free:
+		_show_trails(domain)
 	_label.text = "Clic gauche : bâtir ici\nMolette : tourner" if is_free else _refusal
 	_label.modulate = Color.WHITE if is_free else BuildingPlacement.BLOCKED.lightened(0.7)
+
+
+func _show_trails(domain: FarmDomain) -> void:
+	if _index() >= 0:
+		_trails.show_trails(domain, domain.entrance(), domain.home, _ground, _spot)
+		return
+	var yard: FarmYard = _map.farm_yard(_deposit())
+	var turn: int = _port().opened_turns.get(_order.goods, 0)
+	_trails.show_trails(domain, FarmTrails.door_of(yard, turn), yard.place, _ground, _spot)
 
 
 func _wheat_ghost() -> Node3D:

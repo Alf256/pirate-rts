@@ -19,6 +19,7 @@ const WATER_SAW: String = "WaterSaw"
 const NURSERY: String = "Nursery"
 const FENCE: String = "Fence"
 const WIDE_FENCE: String = "WideFence"
+const TRAILS: String = "Trails"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
@@ -187,6 +188,7 @@ func show_reserve(index: int, level: int) -> void:
 ## traversent.
 func show_domain(index: int, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:
 	_domains[index] = domain
+	_show_trails(_models[index], domain)
 	if not domain.is_fenced():
 		return
 	_enclose(_models[index], domain, roads)
@@ -197,9 +199,21 @@ func show_domain(index: int, domain: FarmDomain, roads: Array[PackedVector2Array
 func cover_fence(index: int) -> void:
 	_covered_fence = index
 	for other: int in _models.size():
-		for title: String in [FENCE, WIDE_FENCE]:
+		for title: String in [FENCE, WIDE_FENCE, TRAILS]:
 			if _models[other].has_node(title):
 				(_models[other].get_node(title) as Node3D).visible = other != index
+
+
+## Les chemins de terre jusqu'à ses extensions.
+func _show_trails(model: Node3D, domain: FarmDomain) -> void:
+	var trails: FarmTrails = model.get_node_or_null(TRAILS)
+	if trails == null:
+		trails = FarmTrails.new()
+		trails.name = TRAILS
+		model.add_child(trails)
+		trails.top_level = true
+		trails.global_transform = Transform3D.IDENTITY
+	trails.show_trails(domain, domain.entrance(), domain.home, _ground)
 
 
 func _enclose(model: Node3D, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:

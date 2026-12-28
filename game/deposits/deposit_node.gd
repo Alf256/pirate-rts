@@ -81,6 +81,7 @@ var _wide_fence: FarmFence
 ## Vrai quand une autre clôture la remplace, le temps de placer une extension.
 var _is_fence_covered: bool = false
 var _dressing: Node3D
+var _trails: FarmTrails
 
 @onready var _body: Node3D = $Body
 @onready var _ring: RangeRing = $Ring
@@ -133,6 +134,9 @@ func show_state(state: int) -> void:
 		_fence = null
 		_fence_scene = null
 		_dressing = null
+		if _trails != null:
+			_trails.queue_free()
+			_trails = null
 		if _wide_fence != null:
 			_wide_fence.queue_free()
 			_wide_fence = null
@@ -255,6 +259,12 @@ func show_house(
 		if standing[extension]:
 			domain.settle(extension)
 	_enclose(yard, domain, roads)
+	if _trails == null:
+		_trails = FarmTrails.new()
+		add_child(_trails)
+		_trails.top_level = true
+		_trails.global_transform = Transform3D.IDENTITY
+	_trails.show_trails(domain, FarmTrails.door_of(yard, turn), yard.place, _ground)
 	cover_fence(_is_fence_covered)
 	_mill = _show_in_yard(_mill, mill, faction, mill_level, yard, domain, mill_site)
 	_bakery = _show_in_yard(
@@ -427,7 +437,7 @@ func bakery() -> YardExtensionNode:
 
 func cover_fence(is_covered: bool) -> void:
 	_is_fence_covered = is_covered
-	for fence: Node3D in [_fence, _wide_fence]:
+	for fence: Node3D in [_fence, _wide_fence, _trails]:
 		if fence != null:
 			fence.visible = not is_covered
 
@@ -435,6 +445,11 @@ func cover_fence(is_covered: bool) -> void:
 ## La clôture de tout le domaine, ou null sans extension.
 func wide_fence() -> FarmFence:
 	return _wide_fence
+
+
+## Les chemins de terre jusqu'à ses extensions, ou null.
+func trails() -> FarmTrails:
+	return _trails
 
 
 ## Le blé de son moulin, ou null.
