@@ -7,12 +7,15 @@ extends RefCounted
 const NOBODY: String = "Aucune unité près de ce bâtiment"
 
 
-## `building` : Fort ou taverne, debout dans ce port du joueur. Là où ce camp ne recrute pas,
+## `building` : Fort ou taverne, debout dans ce port du joueur, sauf dans un village. Là où ce camp ne recrute pas,
 ## un bouton dit quoi bâtir.
 static func of(view: PlayerView, port: Port, building: int) -> Array[BarAction]:
 	var index: int = port.buildings.find(building)
 	var actions: Array[BarAction] = []
-	if not recruits_in(view, building):
+	if Barracks.is_village_of(view.balance(), view.player_id):
+		# Un Fort pris à un autre camp ne change rien : le village recrute.
+		actions.append(_recruit_action(view, port))
+	elif not recruits_in(view, building):
 		actions.append(_elsewhere_action(view, port))
 	else:
 		var near: Array[Soldiers] = units_near(view, port)
@@ -20,6 +23,8 @@ static func of(view: PlayerView, port: Port, building: int) -> Array[BarAction]:
 		for weapon: int in SoldiersWeapon.of_faction(view.players[view.player_id].faction):
 			actions.append(_weapon_action(view, weapon, near))
 		actions.append(_refill_action(view, near))
+	if index < 0:
+		return actions
 	actions.append(BuildingActions.upgrade_of(view, port, index))
 	if port.damage_of(index) > 0.0:
 		actions.append(BuildingActions.repair(view, port, index))
@@ -88,8 +93,11 @@ static func _recruit_action(view: PlayerView, port: Port) -> BarAction:
 	var balance: Balance = view.balance()
 	var player: Player = view.players[view.player_id]
 	var action := BarAction.create(
-		SoldiersSystem.RECRUIT, Soldiers.NAMES[player.faction], Portraits.SOLDIERS[player.faction],
-		"%d soldats, qui marchent et prennent la mer sur vos navires" % balance.soldiers_per_unit,
+		SoldiersSystem.RECRUIT,
+		"Guerrier" if player.faction == Faction.ISLANDER else Soldiers.NAMES[player.faction],
+		Portraits.SOLDIERS[player.faction],
+		_describe_warrior(balance) if player.faction == Faction.ISLANDER
+		else "%d soldats, qui marchent et prennent la mer sur vos navires" % balance.soldiers_per_unit,
 		SoldiersSystem.recruit_order(port.id)
 	)
 	var count: int = SoldiersSystem.count_of(view.soldiers, view.player_id)
@@ -104,6 +112,14 @@ static func _recruit_action(view: PlayerView, port: Port) -> BarAction:
 	else:
 		action.ask_price(Barracks.recruit_price(balance, player, port), view, port)
 	return action
+
+
+static func _describe_warrior(balance: Balance) -> String:
+	return "%s.\n%s\nIl en faut %d pour prendre un port, en %s" % [
+		WeaponChoice.USES[SoldiersWeapon.WAR_CLUB],
+		WeaponChoice.describe(balance, SoldiersWeapon.WAR_CLUB), balance.warriors_to_capture,
+		Countdown.text(balance.port_capture_time * balance.warriors_capture_slowdown),
+	]
 
 
 static func _special_action(view: PlayerView, port: Port) -> BarAction:

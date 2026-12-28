@@ -55,6 +55,8 @@ func _refresh() -> void:
 		_name.text += "  ·  %d unités" % units.size()
 	else:
 		_name.text += "  ·  %s" % SoldiersWeapon.NAMES[units[0].weapon]
+	if units.size() == 1 and Soldiers.SINGULARS.has(units[0].weapon):
+		_name.text = (Soldiers.SINGULARS[units[0].weapon] as String).to_upper().left(1) + (Soldiers.SINGULARS[units[0].weapon] as String).substr(1)
 	_level.visible = units.size() == 1
 	_level.text = _describe_level(units[0])
 	var count: int = 0
@@ -78,11 +80,33 @@ func _refresh() -> void:
 			return unit.position.distance_to(port.position) <= _view.balance().port_capture_range
 		):
 			doing = "prennent le port : %s" % Countdown.text(port.capture_time_left)
-	_state.text = "%d/%d soldats  ·  %s" % [
-		count, full, doing
-	]
+	var lack: String = _capture_lack(units)
+	if not lack.is_empty():
+		doing = lack
+	# Un guerrier est seul : le compter ne dirait rien.
+	_state.text = doing if full == 1 else "%d/%d soldats  ·  %s" % [count, full, doing]
 	_weapons.show_units(units, _view)
 	_refill.show_action(refill_action(units, _view))
+
+
+## Des guerriers trop peu nombreux autour d'un port ennemi, ou vide.
+func _capture_lack(units: Array[Soldiers]) -> String:
+	for port: Port in _view.ports.values():
+		if port.owner_id == _view.player_id:
+			continue
+		var around: Array[Soldiers] = _view.soldiers.values().filter(func(unit: Soldiers) -> bool:
+			return (
+				unit.owner_id == _view.player_id and not unit.is_aboard()
+				and unit.position.distance_to(port.position) <= _view.balance().port_capture_range
+			)
+		)
+		if units.any(func(unit: Soldiers) -> bool: return unit in around) and (
+			not PortCaptureSystem.can_take(_view.balance(), around)
+		):
+			return "trop peu pour prendre le port : %d/%d" % [
+				around.size(), _view.balance().warriors_to_capture
+			]
+	return ""
 
 
 func _describe_level(unit: Soldiers) -> String:

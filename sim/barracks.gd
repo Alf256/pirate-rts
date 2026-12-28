@@ -6,6 +6,7 @@ extends RefCounted
 ## Français : une recrue a déjà de l'expérience. Espagnols : les renforts arrivent plus vite.
 ## Pirates : un abordage offre une recrue, et les équipages se reposent à la taverne
 ## (`UniqueBuilding.rest_crew`).
+## Indigènes : aucun bâtiment, tout village recrute devant ses huttes.
 
 ## Ce qu'il faut bâtir pour recruter.
 const ADVICE: Dictionary[int, String] = {
@@ -20,13 +21,18 @@ static func kind_for(balance: Balance, player_id: int) -> int:
 	return Building.BARRACKS.get(balance.factions[player_id], Building.NONE)
 
 
+## Vrai si ce joueur recrute dans ses villages, sans rien bâtir.
+static func is_village_of(balance: Balance, player_id: int) -> bool:
+	return balance.factions[player_id] == Faction.ISLANDER
+
+
 ## Rang de la caserne de ce port, ou -1.
 static func index_in(balance: Balance, port: Port) -> int:
 	return port.buildings.find(kind_for(balance, port.owner_id))
 
 
 static func is_in(balance: Balance, port: Port) -> bool:
-	return index_in(balance, port) >= 0
+	return is_village_of(balance, port.owner_id) or index_in(balance, port) >= 0
 
 
 static func advice(balance: Balance, player_id: int) -> String:
@@ -35,7 +41,23 @@ static func advice(balance: Balance, player_id: int) -> String:
 
 ## Place de la caserne de ce port, qui doit en avoir une.
 static func place_of(balance: Balance, port: Port) -> Vector2:
+	if is_village_of(balance, port.owner_id):
+		return port.position
 	return port.building_places[index_in(balance, port)]
+
+
+## Autour de cette place, ce que la caserne occupe.
+static func radius_of(balance: Balance, port: Port) -> float:
+	if is_village_of(balance, port.owner_id):
+		return balance.port_radius
+	return balance.radius_of(kind_for(balance, port.owner_id))
+
+
+## Prix entier d'une recrue de ce camp.
+static func full_price(balance: Balance, faction: int) -> Dictionary[int, int]:
+	if faction == Faction.ISLANDER:
+		return balance.warrior_cost
+	return Cost.for_faction(balance.soldiers_cost, faction)
 
 
 ## Un de ces ports dont la caserne est à portée de ces soldats, ou null.
@@ -52,7 +74,7 @@ static func port_near(balance: Balance, soldiers: Soldiers, ports: Array[Port]) 
 static func recruit_price(balance: Balance, player: Player, port: Port) -> Dictionary[int, int]:
 	if is_recruit_free(balance, player, port):
 		return {}
-	return soldiers_price(balance, port, Cost.for_faction(balance.soldiers_cost, player.faction))
+	return soldiers_price(balance, port, full_price(balance, player.faction))
 
 
 static func special_price(balance: Balance, player: Player, port: Port) -> Dictionary[int, int]:
@@ -83,6 +105,8 @@ static func _savings_after(balance: Balance, port: Port, price: Dictionary[int, 
 
 ## Vrai si cette caserne recrute aussi l'unité spéciale du camp de son propriétaire.
 static func trains_special(balance: Balance, port: Port) -> bool:
+	if is_village_of(balance, port.owner_id):
+		return false
 	return _level_in(balance, port) >= balance.special_unit_level_of(port.owner_id)
 
 

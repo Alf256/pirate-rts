@@ -2,6 +2,7 @@ class_name Soldiers
 extends RefCounted
 ## Groupe de soldats, qui agit comme une seule unité. Chaque camp en a deux
 ## sortes : l'ordinaire, et une spéciale que désigne son arme.
+## Un guerrier perroquet, lui, est seul.
 ## Il marche sur les îles et prend un navire pour passer de l'une à l'autre.
 
 const NAMES: Dictionary[int, String] = {
@@ -9,7 +10,7 @@ const NAMES: Dictionary[int, String] = {
 	Faction.FRENCH: "Mousquetaires",
 	Faction.SPANISH: "Conquistadors",
 	Faction.PIRATE: "Boucaniers",
-	Faction.ISLANDER: "Guerriers",
+	Faction.ISLANDER: "Guerriers perroquet",
 }
 
 ## Unités spéciales, par arme.
@@ -17,7 +18,11 @@ const SPECIAL_NAMES: Dictionary[int, String] = {
 	SoldiersWeapon.CANNON: "Canonniers",
 	SoldiersWeapon.PIKE: "Piquiers",
 	SoldiersWeapon.POWDER_BARREL: "Artificiers",
+	SoldiersWeapon.WAR_CLUB: "Guerriers perroquet",
 }
+
+## Le singulier de ceux qui ne perdent pas seulement leur dernière lettre.
+const SINGULARS: Dictionary[int, String] = {SoldiersWeapon.WAR_CLUB: "guerrier perroquet"}
 
 var id: int
 var owner_id: int
@@ -97,7 +102,9 @@ static func name_of(faction: int, p_weapon: int) -> String:
 ## « 6 mousquetaires »
 static func describe(p_count: int, faction: int, p_weapon: int = SoldiersWeapon.MUSKET) -> String:
 	var name: String = name_of(faction, p_weapon).to_lower()
-	return "%d %s" % [p_count, name if p_count > 1 else name.trim_suffix("s")]
+	return "%d %s" % [
+		p_count, name if p_count > 1 else SINGULARS.get(p_weapon, name.trim_suffix("s"))
+	]
 
 
 ## Un adversaire ne sait pas où ils vont.

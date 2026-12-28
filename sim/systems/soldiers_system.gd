@@ -77,7 +77,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 			port.recruit_payment = Cost.pay(state.balance, port, price)
 			if order.type == RECRUIT:
 				player.free_recruits -= int(Barracks.is_recruit_free(state.balance, player, port))
-			RoadSystem.send(state, port, port.buildings[Barracks.index_in(state.balance, port)], price)
+			RoadSystem.send(state, port, Barracks.kind_for(state.balance, player_id), price)
 			_muster(state, port)
 		LAND:
 			for ship_id: int in order.ship_ids:
@@ -129,7 +129,7 @@ static func cancel_recruit(state: Match, port: Port) -> void:
 
 ## La recrue sort de la caserne une fois son équipement arrivé.
 func _muster(state: Match, port: Port) -> void:
-	var building: int = port.buildings[Barracks.index_in(state.balance, port)]
+	var building: int = Barracks.kind_for(state.balance, port.owner_id)
 	var place: Vector2 = exit_of(state, port)
 	if RoadSystem.is_awaited(state, port, building) or place == LandNavigation.NOWHERE:
 		return
@@ -170,6 +170,8 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 		return "Ce port n'est pas à vous"
 	if not Barracks.is_in(state.balance, port):
 		return Barracks.advice(state.balance, player_id)
+	if order.type == RECRUIT_SPECIAL and Barracks.is_village_of(state.balance, player_id):
+		return "Un village ne recrute que des guerriers"
 	if order.type == RECRUIT_SPECIAL and not Barracks.trains_special(state.balance, port):
 		return "Améliorez d'abord ce bâtiment au niveau %d" % (
 			state.balance.special_unit_level_of(player_id)
@@ -194,7 +196,7 @@ func _save(balance: Balance, player: Player, port: Port, type: StringName) -> vo
 	if type == RECRUIT_SPECIAL:
 		Barracks.save_on(balance, port, balance.special_unit_costs[SoldiersWeapon.special_of(player.faction)])
 	elif not Barracks.is_recruit_free(balance, player, port):
-		Barracks.save_on(balance, port, Cost.for_faction(balance.soldiers_cost, player.faction))
+		Barracks.save_on(balance, port, Barracks.full_price(balance, player.faction))
 
 
 func _price(state: Match, player: Player, port: Port, type: StringName) -> Dictionary[int, int]:
@@ -240,7 +242,7 @@ func _land_rejection(state: Match, order: Order) -> String:
 static func exit_of(state: Match, port: Port) -> Vector2:
 	return state.land.nearest_walkable(
 		Barracks.place_of(state.balance, port),
-		state.balance.radius_of(Barracks.kind_for(state.balance, port.owner_id)) + AIM_REACH
+		Barracks.radius_of(state.balance, port) + AIM_REACH
 	)
 
 

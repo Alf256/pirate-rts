@@ -961,6 +961,7 @@ var soldiers_cost: Dictionary[int, int] = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}  #
 ## Unités spéciales : effectif, prix, et niveau de caserne qu'elles demandent.
 var special_unit_sizes: Dictionary[int, int] = {
 	SoldiersWeapon.CANNON: 4, SoldiersWeapon.PIKE: 6, SoldiersWeapon.POWDER_BARREL: 4,
+	SoldiersWeapon.WAR_CLUB: 1,
 }  # Repère
 var special_unit_costs: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.CANNON: _cost({Goods.FOOD: 2, Goods.STONE: 2, Goods.GUNPOWDER: 1}),
@@ -968,6 +969,11 @@ var special_unit_costs: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.POWDER_BARREL: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
 }  # Repère
 var special_unit_level: int = 2
+## Guerrier perroquet, l'unité que recrute tout village. Il en faut plusieurs pour prendre un
+## port, et ils y mettent plus de temps.
+var warrior_cost: Dictionary[int, int] = {Goods.HAPPINESS: 5, Goods.FOOD: 1}  # Repère
+var warriors_to_capture: int = 3
+var warriors_capture_slowdown: float = 2.0
 ## Baril des artificiers : mèche, dégâts sur le bâtiment, attente avant d'en poser un autre,
 ## et distance où un défenseur l'éteint.
 var barrel_fuse_time: float = 3.0
@@ -1006,6 +1012,10 @@ var weapon_effects: Dictionary[int, Dictionary] = {
 		&"speed": 0.7,
 	},
 	SoldiersWeapon.POWDER_BARREL: {&"range": 0.23, &"reload": 0.5, &"hit": 0.8, &"speed": 1.4},
+	# Un homme seul qui en vaut deux : il frappe double et reçoit moitié moins.
+	SoldiersWeapon.WAR_CLUB: {
+		&"range": 0.23, &"reload": 0.5, &"hit": 2.0, &"wounds": 0.5, &"building": 0.5, &"speed": 1.2,
+	},
 }  # Repère
 ## Sous cette distance, un canon pointe mal.
 var cannon_close_range: float = 12.0  # Repère

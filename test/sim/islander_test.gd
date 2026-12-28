@@ -67,17 +67,6 @@ func test_a_village_never_gets_a_quay_gun_but_keeps_those_it_takes() -> void:
 	assert_array(fort.batteries(_balance).keys()).contains_exactly([Building.FORT])
 
 
-func test_a_village_recruits_nobody_and_says_so() -> void:
-	var village: Port = _port(ISLANDER_ID)
-	_fill(village)
-	assert_bool(Barracks.is_in(_balance, village)).is_false()
-	assert_str(Barracks.advice(_balance, ISLANDER_ID)).is_not_empty()
-	assert_str(
-		_simulation.submit(ISLANDER_ID, SoldiersSystem.recruit_order(village.id))
-	).is_equal(Barracks.advice(_balance, ISLANDER_ID))
-	assert_dict(_simulation.view_for(ISLANDER_ID).soldiers).is_empty()
-
-
 func test_no_quest_asks_islanders_the_impossible() -> void:
 	for kind: QuestKind in _balance.quests:
 		assert_array(kind.factions).not_contains([Faction.ISLANDER])

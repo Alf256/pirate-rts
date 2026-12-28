@@ -34,7 +34,8 @@ const UNIQUE: Dictionary[int, int] = {
 	MINT: Faction.SPANISH,
 	WRECKERS_LIGHT: Faction.PIRATE,
 }
-## Où chaque camp recrute, un par port. `Barracks` en donne l'effet. Les Indigènes n'en ont pas.
+## Où chaque camp recrute, un par port. `Barracks` en donne l'effet. Les Indigènes n'en ont pas :
+## leurs villages recrutent.
 const BARRACKS: Dictionary[int, int] = {
 	Faction.ENGLISH: FORT,
 	Faction.FRENCH: FORT,

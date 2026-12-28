@@ -23,6 +23,7 @@ const USES: Dictionary[int, String] = {
 	SoldiersWeapon.SABRE: "Au contact, course rapide ; rien contre un navire",
 	SoldiersWeapon.CANNON: "Le plus loin, terrible contre bâtiments et navires ; lent, et faible de près",
 	SoldiersWeapon.PIKE: "Au contact, solides, deux fois plus forts contre épées et sabres ; lents",
+	SoldiersWeapon.WAR_CLUB: "Un homme seul, au contact, qui vaut deux soldats ; rien contre un navire",
 	SoldiersWeapon.POWDER_BARREL: "Posent contre un bâtiment un baril qui explose après 3 secondes ; rapides, faibles au combat",
 }
 
@@ -33,7 +34,7 @@ var _view: PlayerView
 func show_units(units: Array[Soldiers], view: PlayerView) -> void:
 	_units = units
 	_view = view
-	var weapons: Array[int] = SoldiersWeapon.of_faction(view.players[view.player_id].faction)
+	var weapons: Array[int] = _offered(view)
 	while get_child_count() < weapons.size():
 		var button: ActionButton = BUTTON_SCENE.instantiate()
 		add_child(button)
@@ -51,6 +52,13 @@ func button_for(weapon: int) -> ActionButton:
 		if button.visible and button.key() == WeaponSystem.ORDERS[weapon]:
 			return button
 	return null
+
+
+## Une massue ne se prend pas : on naît guerrier perroquet.
+static func _offered(view: PlayerView) -> Array[int]:
+	return SoldiersWeapon.of_faction(view.players[view.player_id].faction).filter(
+		func(weapon: int) -> bool: return WeaponSystem.ORDERS.has(weapon)
+	)
 
 
 ## Celles qui peuvent prendre cette arme. Une unité spéciale garde la sienne.
@@ -92,6 +100,6 @@ static func describe(balance: Balance, weapon: int) -> String:
 
 
 func _equip(index: int) -> void:
-	var weapon: int = SoldiersWeapon.of_faction(_view.players[_view.player_id].faction)[index]
+	var weapon: int = _offered(_view)[index]
 	for unit: Soldiers in _at_barracks(without(weapon, _units), _view):
 		order_given.emit(WeaponSystem.equip_order(unit.id, weapon))
