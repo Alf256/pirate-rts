@@ -7,7 +7,7 @@ const RUN: StringName = &"run-loop"
 const IDLE: StringName = &"idle-loop"
 const GRAB: StringName = &"grab"
 ## Plus gros que sur l'épaule du dresseur : le port volé doit pouvoir le voir.
-const SIZE: float = 1.0
+const SIZE: float = 0.75
 const BLEND: float = 0.15
 
 var _target: Vector3
