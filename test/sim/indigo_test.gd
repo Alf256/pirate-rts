@@ -116,6 +116,7 @@ func _start(owner: int, enemy: int) -> void:
 		_balance.target_score, map, [Vector2.ZERO, Vector2(1000, 0)]
 	), _balance)
 	_state = _simulation._state
+	_state.players[OWNER_ID].skills.assign([&"indigo_works"])
 	_port().opened = [Goods.STONE]
 	for goods: int in [Goods.WOOD, Goods.FOOD, Goods.CLOTH]:
 		_port().stockpile[goods] = PLENTY

@@ -6,6 +6,8 @@ extends GameSystem
 ## Passe après tous les tirs : deux navires peuvent se couler au même instant.
 
 const SUNK: StringName = &"ship_sunk"
+## Envoyé au joueur assuré : la colonie qui reçoit sa cargaison, et combien.
+const INSURED: StringName = &"cargo_insured"
 
 
 func tick(state: Match, _delta: float) -> void:
@@ -31,7 +33,30 @@ func tick(state: Match, _delta: float) -> void:
 			winner.gain_experience(state.balance)
 		ConvoySystem.lose(state, ship, ship.last_foe_id)
 		TreasureFleetSystem.lose(state, ship)
+		_refund(state, ship)
 		if ship.is_flagship:
 			FlagshipSystem.become_raft(state, ship)
 		else:
 			state.ships.erase(ship.id)
+
+
+## Assurance : la cargaison coulée revient au port le plus proche de son joueur, même au-delà de la
+## limite du stock. Un navire marchand n'est pas à lui : ses règles sont dans son système.
+func _refund(state: Match, ship: Ship) -> void:
+	if ship.is_trader or not ship.has_cargo or (
+		state.balance.skill_bonus(ship.owner_id, &"insurance") == 0
+	):
+		return
+	var nearest: Port = null
+	for port: Port in state.ports_of(ship.owner_id):
+		if nearest == null or (
+			port.position.distance_to(ship.position) < nearest.position.distance_to(ship.position)
+		):
+			nearest = port
+	if nearest == null:
+		return
+	for goods: int in ship.hold:
+		nearest.add_goods(goods)
+	state.emit_event(MatchEvent.create(INSURED, {
+		"port_name": nearest.port_name, "count": ship.hold.size(),
+	}), [ship.owner_id])

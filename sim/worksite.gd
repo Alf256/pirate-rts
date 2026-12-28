@@ -35,6 +35,9 @@ var is_working: bool = false
 ## connaît.
 var price: Dictionary[int, int] = {}
 var brought: Dictionary[int, int] = {}
+## Ce que le port doit encore payer d'un chantier lancé à crédit : voir `Credit`. Connu du
+## propriétaire seul.
+var owed: Dictionary[int, int] = {}
 
 # Reste chez l'hôte :
 ## Bout de la route qui y mène.
@@ -76,6 +79,16 @@ func awaited() -> Dictionary[int, int]:
 	return left
 
 
+## Ce que les charrettes peuvent encore apporter : le reste n'est pas payé.
+func deliverable() -> Dictionary[int, int]:
+	var left: Dictionary[int, int] = awaited()
+	for goods_owed: int in owed:
+		left[goods_owed] -= owed[goods_owed]
+		if left[goods_owed] == 0:
+			left.erase(goods_owed)
+	return left
+
+
 func bring(delivered: int) -> void:
 	brought[delivered] = brought.get(delivered, 0) + 1
 
@@ -106,6 +119,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 	if for_owner:
 		data["price"] = price.duplicate()
 		data["brought"] = brought.duplicate()
+		data["owed"] = owed.duplicate()
 	return data
 
 
@@ -127,4 +141,5 @@ static func from_dict(data: Dictionary) -> Worksite:
 	site.is_working = data["is_working"]
 	site.price.assign(data.get("price", {}) as Dictionary)
 	site.brought.assign(data.get("brought", {}) as Dictionary)
+	site.owed.assign(data.get("owed", {}) as Dictionary)
 	return site

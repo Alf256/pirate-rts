@@ -18,6 +18,8 @@ var lacking: Dictionary[int, int] = {}
 var note: String = ""
 ## Raison pour laquelle l'action n'est pas possible, ou vide.
 var refusal: String = ""
+## Vrai si ces travaux se lancent sans tout payer : voir `Credit`.
+var is_on_credit: bool = false
 var order: Order
 
 
@@ -53,6 +55,19 @@ func ask_price(
 	refusal = Cost.refusal(view.balance(), port, full_price, is_sawmill)
 
 
+## Comme `ask_price`, pour des travaux : ils peuvent se lancer à crédit.
+func ask_works_price(
+	cost: Dictionary[int, int], view: PlayerView, port: Port, is_sawmill: bool = false
+) -> void:
+	ask_price(cost, view, port, is_sawmill)
+	if port == null or refusal.is_empty():
+		return
+	refusal = Credit.refusal(view.balance(), port, Cost.for_faction(
+		cost, view.players[view.player_id].faction
+	), is_sawmill)
+	is_on_credit = refusal.is_empty()
+
+
 func description() -> String:
 	var full_title: String = title if level == 0 else "%s niv. %d" % [title, level]
 	var lines: PackedStringArray = [full_title, effect]
@@ -60,6 +75,8 @@ func description() -> String:
 		lines.append("Prix : %s" % Cost.text(price))
 	if not replaced.is_empty():
 		lines.append("L'or remplace %s" % Cost.text(replaced))
+	if is_on_credit:
+		lines.append("À crédit : %s à payer pendant les travaux" % Cost.text(lacking))
 	if not refusal.is_empty():
 		lines.append(refusal)
 	return "\n".join(lines)

@@ -30,6 +30,9 @@ var deserters_wait: float = 0.0
 ## Secondes avant la prochaine relique, et place de la dernière.
 var relic_wait: float = 0.0
 var last_relic: Vector2 = Vector2.INF
+## Ressource de ses derniers voyages en Europe, et combien de suite n'ont vendu qu'elle.
+var last_export: int = Goods.NONE
+var export_streak: int = 0
 ## Dernière attaque à terre dont il a été prévenu.
 var alert_time: float = -INF
 var alert_position: Vector2

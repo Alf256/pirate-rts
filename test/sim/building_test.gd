@@ -38,7 +38,7 @@ func test_the_price_is_paid_and_missing_goods_are_named() -> void:
 	assert_array(_sites(FRENCH_ID)).is_empty()
 	for building: int in _without_sawmill(Faction.FRENCH):
 		_create(Vector2(600, 0))
-		_simulation._state.players[FRENCH_ID].skills.assign([&"royal_arsenal"])
+		_simulation._state.players[FRENCH_ID].skills.assign([&"royal_arsenal", &"fur_house"])
 		var cost: Dictionary[int, int] = _balance.building_cost(building)
 		_simulation._state.ports[_port(FRENCH_ID).id].stockpile = cost.duplicate()
 		assert_str(_build(FRENCH_ID, building)).is_empty()

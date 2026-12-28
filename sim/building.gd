@@ -46,6 +46,7 @@ const TRADERS: Array[int] = [Faction.FRENCH, Faction.SPANISH]
 ## comptoir pirate n'a pas d'effet ; un bâtiment unique garde le sien.
 const UNLOCKED: Dictionary[int, StringName] = {
 	SMUGGLERS_POST: &"smugglers_post", ROYAL_ARSENAL: &"royal_arsenal",
+	FUR_HOUSE: &"fur_house",
 }
 ## Ce que récoltent seuls les bâtiments qui sont des exploitations : voir `ExploitationSystem`.
 const HARVESTS: Dictionary[int, int] = {SAWMILL: Goods.WOOD, FISHING_HUT: Goods.FOOD}

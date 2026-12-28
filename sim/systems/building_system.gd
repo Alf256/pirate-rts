@@ -65,7 +65,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var sites: Array[Worksite] = state.worksites_of(port)
 	if count + sites_for(sites, building) >= limit:
 		return "Ce bâtiment est déjà en chantier"
-	var refusal: String = Cost.refusal(
+	var refusal: String = Credit.refusal(
 		state.balance, port, _cost(state, player_id, building),
 		building == Building.SAWMILL
 	)

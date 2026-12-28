@@ -41,7 +41,7 @@ func test_a_specialty_is_chosen_once_whenever_the_player_wants() -> void:
 	assert_str(_choose(Skill.Specialty.ROYAL_NAVY)).is_empty()
 	assert_str(_choose(Skill.Specialty.PRIVATEERING)).contains("déjà choisie")
 	assert_int(_player(LEARNED_ID).specialty).is_equal(Skill.Specialty.ROYAL_NAVY)
-	assert_str(_learn(&"trade")).contains("autre spécialité")
+	assert_str(_learn(&"convoys")).contains("autre spécialité")
 	assert_str(_learn(&"treasure_map")).contains("inconnue")
 	assert_str(_learn(&"battle_line")).is_empty()
 	assert_int(_player(LEARNED_ID).skill_points).is_equal(2)
@@ -403,17 +403,6 @@ func test_workshops() -> void:
 	assert_int(_port(OTHER_ID).stock_of(Goods.RUM)).is_equal(0)
 
 
-func test_trade() -> void:
-	_master(&"trade")
-	for player_id: int in BOTH:
-		var port: Port = _build(player_id, Building.TRADING_POST)
-		_simulation.advance(0.1)
-		assert_str(_submit(player_id, TradingPostSystem.decline_order(port.id))).is_empty()
-	_simulation.advance(_balance.commission_delay / 2.0 + 0.5)
-	assert_object(_port(LEARNED_ID).commission).is_not_null()
-	assert_object(_port(OTHER_ID).commission).is_null()
-
-
 func test_foremen() -> void:
 	_master(&"foremen")
 	for player_id: int in BOTH:
@@ -440,6 +429,7 @@ func test_thriving_colony() -> void:
 
 func test_good_deals() -> void:
 	_master(&"good_deals")
+	_state.players[LEARNED_ID].skills.assign([&"good_deals"])
 	for player_id: int in BOTH:
 		assert_int(_points_for(player_id, _export)).is_equal(
 			_balance.export_points + (10 if player_id == LEARNED_ID else 0)

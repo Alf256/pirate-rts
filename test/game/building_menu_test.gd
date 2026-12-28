@@ -35,7 +35,7 @@ func before_test() -> void:
 		Deposit.create(Goods.FOOD, FIELD), Deposit.create(Goods.FOOD, ENEMY_FIELD),
 	]
 	_state = Match.new(Balance.new(), 1000, _map)
-	_state.add_player(PLAYER_ID, Faction.FRENCH).skills.assign([&"school"])
+	_state.add_player(PLAYER_ID, Faction.FRENCH).skills.assign([&"school", &"indigo_works"])
 	_state.add_player(ENEMY_ID, Faction.SPANISH)
 	_port = _state.add_port(PLAYER_ID, Vector2.ZERO)
 	_port.opened = [Goods.FOOD]
@@ -205,7 +205,7 @@ func test_a_fishing_hut_has_a_school_and_nothing_else_does() -> void:
 	_show()
 	_click(HUT_PLACE)
 	assert_bool(_menu.button_for(FarmExtensionSystem.EXTEND_SCHOOL).disabled).is_true()
-	player.skills.assign([&"school"])
+	player.skills.assign([&"school", &"indigo_works"])
 	_show()
 	_click(HUT_PLACE)
 	var tip: String = _menu.button_for(FarmExtensionSystem.EXTEND_SCHOOL).tooltip_text

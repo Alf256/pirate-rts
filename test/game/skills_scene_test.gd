@@ -97,7 +97,7 @@ func test_a_click_learns_only_what_can_be_learned() -> void:
 	assert_bool(_rows()[0].disabled).is_false()
 	assert_bool(_rows()[7].disabled).is_true()
 	_rows()[0].pressed.emit()
-	assert_array(_order_texts()).is_equal(["good_harvests"])
+	assert_array(_order_texts()).is_equal(["fur_house"])
 
 
 func test_the_key_and_escape_close_the_book() -> void:

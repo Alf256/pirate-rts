@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmhwne3wmjksn"
-path="res://.godot/imported/royal_charter.png-f1036ddc8ae6cf1407a701de06ae6c5d.ctex"
+uid="uid://cpnh06liv36j"
+path="res://.godot/imported/fur_house.png-29781341551405da9f41fcaf1a86c908.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skills/icons/royal_charter.png"
-dest_files=["res://.godot/imported/royal_charter.png-f1036ddc8ae6cf1407a701de06ae6c5d.ctex"]
+source_file="res://assets/skills/icons/fur_house.png"
+dest_files=["res://.godot/imported/fur_house.png-29781341551405da9f41fcaf1a86c908.ctex"]
 
 [params]
 
