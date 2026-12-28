@@ -40,6 +40,8 @@ var building_reserves: PackedInt32Array = []
 ## De même pour la scie à eau et la pépinière d'une scierie.
 var building_saws: PackedInt32Array = []
 var building_nurseries: PackedInt32Array = []
+## De même pour l'école des mousses d'une cabane de pêcheur.
+var building_schools: PackedInt32Array = []
 ## Où le joueur a posé les extensions de ses exploitations. Visible par tous.
 var extension_spots: Array[ExtensionSpot] = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
@@ -207,7 +209,17 @@ func add_building(building: int, place: Vector2, turn: int = 0) -> void:
 	building_reserves.append(0)
 	building_saws.append(0)
 	building_nurseries.append(0)
+	building_schools.append(0)
 	building_damage.append(0.0)
+
+
+## Le niveau de la meilleure école des mousses de la colonie : 0 sans école. Un navire lancé ici
+## en profite (`LaunchSystem`).
+func school_level() -> int:
+	var best: int = 0
+	for level: int in building_schools:
+		best = maxi(best, level)
+	return best
 
 
 ## Sa place redevient libre, et son effet disparaît.
@@ -225,6 +237,7 @@ func remove_building(index: int) -> void:
 	building_reserves.remove_at(index)
 	building_saws.remove_at(index)
 	building_nurseries.remove_at(index)
+	building_schools.remove_at(index)
 	building_damage.remove_at(index)
 
 
@@ -358,7 +371,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"bakery_level": bakery_level,
 		"indigo_level": indigo_level,
 		"building_reserves": building_reserves, "building_saws": building_saws,
-		"building_nurseries": building_nurseries,
+		"building_nurseries": building_nurseries, "building_schools": building_schools,
 		"extension_spots": extension_spots.map(
 			func(spot: ExtensionSpot) -> Dictionary: return spot.to_dict()
 		),
@@ -414,6 +427,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.building_reserves = data["building_reserves"]
 	port.building_saws = data["building_saws"]
 	port.building_nurseries = data["building_nurseries"]
+	port.building_schools = data["building_schools"]
 	for spot: Dictionary in data["extension_spots"]:
 		port.extension_spots.append(ExtensionSpot.from_dict(spot))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
