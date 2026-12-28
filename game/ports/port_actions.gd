@@ -2,7 +2,7 @@ class_name PortActions
 extends Control
 ## Ce que peut faire le port sélectionné, par groupes : construire un navire ou un bâtiment,
 ## agrandir le port, exploiter une ressource et, s'il est devenu un Fort ou si c'est un village,
-## commander ses soldats.
+## commander ses soldats. Un village y donne aussi ses fêtes.
 ## Ce qui est bâti ailleurs a son propre menu.
 ## Le joueur désigne ensuite la place ou le gisement. Une extension du port a déjà la sienne.
 
@@ -29,6 +29,7 @@ const IMPROVE_BUILDING: String = "Déjà bâti : cliquez dessus pour l'améliore
 const IMPROVE_FORT: String = "Déjà bâti : améliorez-le dans « Soldats »"
 const IMPROVE_EXPLOITATION: String = "Déjà bâtie : cliquez dessus pour l'améliorer"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
+const FEAST_ICON: Texture2D = preload("res://assets/hud/actions/feast_islander.png")
 
 var _balance := Balance.new()
 var _view: PlayerView
@@ -122,6 +123,8 @@ func _refresh() -> void:
 		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
 	}
 	var is_village: bool = Barracks.is_village_of(_view.balance(), _view.player_id)
+	if is_village:
+		buildings.insert(1, _feast_action(port))
 	if is_village or port.has_building(Building.FORT):
 		_offers[Group.SOLDIERS] = BarracksActions.of(_view, port, Building.FORT)
 	if not _offers.has(_group):
@@ -197,6 +200,22 @@ func _ship_action(port: Port) -> BarAction:
 		action.refusal = ConstructionSystem.fleet_full_text(
 			_view.players[_view.player_id].max_ships
 		)
+	return action
+
+
+func _feast_action(port: Port) -> BarAction:
+	var action := BarAction.create(
+		FeastSystem.HOLD, "Fête", FEAST_ICON,
+		"Tout le village danse pendant %s, puis vous gagnez %d points\nPerdue si le village est pris avant la fin" % [
+			Countdown.text(_balance.feast_time), _balance.feast_points
+		],
+		FeastSystem.hold_order(port.id)
+	)
+	if port.is_feasting():
+		action.note = Countdown.text(port.feast_time_left)
+		action.refusal = FeastSystem.UNDER_WAY
+	else:
+		action.ask_price(_balance.feast_cost, _view, port)
 	return action
 
 
@@ -291,6 +310,8 @@ func _faction() -> int:
 
 
 func _describe(port: Port, ship_action: BarAction) -> String:
+	if port.is_feasting():
+		return "Fête au village : encore %s" % Countdown.text(port.feast_time_left)
 	if port.is_building():
 		var porters: Porters = _view.porters_for(port, Building.SHIPYARD)
 		if porters != null and porters.is_supplying():

@@ -141,7 +141,7 @@ func add_port(owner_id: int, position: Vector2) -> Port:
 
 
 ## Change le port de camp, avec son stock, ses canons gardés, ses bâtiments et ses
-## exploitations. Les chantiers et les canons en fabrication sont perdus. Un navire en construction est annulé et remboursé, comme une commande de la
+## exploitations. Les chantiers, les canons en fabrication et la fête en cours sont perdus. Un navire en construction est annulé et remboursé, comme une commande de la
 ## métropole en cours.
 func transfer_port(port: Port, new_owner_id: int) -> void:
 	for site: Worksite in worksites_of(port):
@@ -165,6 +165,7 @@ func transfer_port(port: Port, new_owner_id: int) -> void:
 	port.paused_products.clear()
 	port.forge_queue.clear()
 	port.forge_time_left = 0.0
+	port.feast_time_left = 0.0
 	port.end_capture()
 	_find_harvestable(port)
 

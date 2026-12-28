@@ -377,6 +377,10 @@ var stolen_indigo_points: int = 50
 var happiness_time: float = 30.0
 var happiness_exploitation_time: float = 10.0
 var starting_happiness: int = 0
+## Fête d'un village : son prix, sa durée et ses points de victoire.
+var feast_cost: Dictionary[int, int] = {Goods.HAPPINESS: 10, Goods.FOOD: 1}  # Repère
+var feast_time: float = 30.0  # Repère
+var feast_points: int = 50  # Repère
 
 # Ports
 ## Une cargaison d'une exploitation : le travail, l'aller et le retour de la charrette.
@@ -1106,6 +1110,7 @@ static func trial() -> Balance:
 	balance.happiness_time /= TRIAL_SPEED
 	balance.happiness_exploitation_time /= TRIAL_SPEED
 	balance.starting_happiness = TRIAL_RESERVE
+	balance.feast_time /= TRIAL_SPEED
 	balance.indigo_time /= TRIAL_SPEED
 	balance.ship_build_time /= TRIAL_SPEED
 	for level: int in MAX_LEVEL:

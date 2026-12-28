@@ -231,6 +231,8 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - Des soldats à portée et les canons d'un port tirent sur un ouistiti : touché, il lâche sa cargaison, qui revient au port, et court rejoindre son dresseur sans plus être visé. Un canon le vise avant tout le reste. Un port sans canon ni soldats ne se défend pas.
 - Un ouistiti parti voler est perdu si son dresseur embarque ou meurt, ou s'il ne peut plus le rejoindre. Il se remplace pour 3 bonheur, depuis la fiche du dresseur, près d'un village.
 - Le propriétaire apprend ce qu'on lui a volé et dans quel port, jamais d'où vient le ouistiti. Il voit le ouistiti courir là où il a la vue.
+- **Fête** : un village en donne une depuis son menu, pour 10 bonheur et 1 nourriture. Elle dure 30 secondes (divisées par 3 dans une partie d'essai), puis donne 50 points à son propriétaire. Une à la fois par village ; un village pris pendant sa fête la perd, sans points ni remboursement.
+- La fête se voit (feu, ronde, tambours) et s'entend de tous ceux qui voient le village, et d'eux seuls. Le son s'affaiblit quand la vue s'éloigne ou prend de la hauteur.
 - Pas encore de spécialité ni de quête.
 - Leur entrepôt est un grenier sur pilotis, posé à terre près des huttes : il ne prolonge pas le quai.
 - **Pirogue à balancier** : le petit navire de tout village, au prix et au temps des autres, 2 bois et 1 nourriture, 45 secondes. 60 points de coque, vitesse 22, 1 cargaison, 1 unité de soldats. On la creuse dans un tronc, sur la grève.

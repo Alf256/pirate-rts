@@ -24,6 +24,8 @@ const GRAND_FORT: String = "GrandFort"
 ## Les caisses du stock sur le ponton d'un village, en deux files. Il est plus bas qu'un quai.
 const PIER_START := Vector3(2.0, 1.37, 0.52)
 const PIER_STEP: float = 1.35
+## Où danser quand le village n'a pas de place sèche autour de lui.
+const PIER_END := Vector3(8.0, 1.0, 0.0)
 ## Chantier du grenier d'un village : celui de l'entrepôt suit le quai d'un port.
 const VILLAGE_SITE: int = Building.DISTILLERY
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
@@ -70,6 +72,8 @@ var _slip_town: PackedVector2Array = []
 var _beacon: Beacon
 ## Voyageur qui attend sur le quai une réponse à sa quête, ou null.
 var _traveller: Traveller
+## Fête du village, ou null.
+var _feast: Feast
 
 @onready var _body: Node3D = $Body
 @onready var _crates: Array[Node] = $Body/Crates.get_children()
@@ -133,6 +137,27 @@ func show_traveller(is_waiting: bool) -> void:
 	elif not is_waiting and _traveller != null:
 		_traveller.leave()
 		_traveller = null
+
+
+func is_feast_shown() -> bool:
+	return _feast != null
+
+
+## `place` : sur la carte. `Vector2.INF` : faute de terrain, elle se tient au bout du ponton.
+func show_feast(is_feasting: bool, place: Vector2 = Vector2.INF) -> void:
+	if is_feasting and _feast == null:
+		_feast = Feast.new()
+		if place == Vector2.INF:
+			_feast.position = PIER_END
+			_body.add_child(_feast)
+		else:
+			add_child(_feast)
+			_feast.global_position = (
+				MapSpace.to_scene(place) + Vector3.UP * (_ground.call(place) as float)
+			)
+	elif not is_feasting and _feast != null:
+		_feast.queue_free()
+		_feast = null
 
 
 func building_count() -> int:

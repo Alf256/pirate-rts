@@ -75,6 +75,7 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 			copy.end_capture()
 			if not FogOfWar.sees(state, p_player_id, port.position):
 				copy.building_damage = []
+				copy.feast_time_left = 0.0
 				copy.port_name = ""
 			for index: int in copy.building_damage.size():
 				copy.building_damage[index] /= state.balance.skill_factor(port.owner_id, &"solidity")

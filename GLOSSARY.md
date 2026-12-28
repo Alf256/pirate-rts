@@ -18,6 +18,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Guerrier perroquet | `SoldiersWeapon.WAR_CLUB`, `LoneSoldier` | Unité d'un seul homme que recrute tout village des Indigènes (`Barracks.is_village_of`) |
 | Dresseur de ouistitis | `SoldiersWeapon.MARMOSETS`, `Soldiers.marmosets`, `Soldiers.loot` | Unité d'un seul homme qui ne se bat pas ; ses ouistitis volent les ports ennemis de sa terre |
 | Ouistiti | `Marmoset`, `MarmosetSystem` | Parti voler, loin de son dresseur ; un tir le fait fuir (`scare`) |
+| Fête | `FeastSystem`, `Port.feast_time_left`, `Feast` | Donnée par un village contre du bonheur, elle rapporte des points de victoire à sa fin |
 | Pirogue de pêche | `ShipModels.Look.FISHING_CANOE` | Barque de pêche des Indigènes |
 | Allure d'emprunt | `FactionLook` | Camp dont un autre prend les modèles tant qu'il n'a pas les siens |
 | Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, gisements, emplacements et départs |

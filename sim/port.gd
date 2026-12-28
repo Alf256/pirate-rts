@@ -74,6 +74,9 @@ var forge_queue: Array[int] = []
 var boat_id: int = 0
 var forge_time_left: float = 0.0
 
+## Secondes avant la fin de la fête d'un village, ou 0. Visible par ceux qui voient ce village.
+var feast_time_left: float = 0.0
+
 ## Recrue déjà payée, dont les porteurs apportent l'équipement à la caserne : le type de
 ## son ordre, ou "". Seul le propriétaire la connaît. Ce que le port a payé pour elle
 ## reste chez l'hôte.
@@ -125,6 +128,10 @@ var last_commission_goods: int = Goods.NONE
 ## Vrai si le joueur a arrêté cet atelier. Seul le propriétaire le sait.
 func is_stopped(index: int) -> bool:
 	return Building.PRODUCTS.get(buildings[index], Goods.NONE) in paused_products
+
+
+func is_feasting() -> bool:
+	return feast_time_left > 0.0
 
 
 func stock_of(goods: int) -> int:
@@ -378,7 +385,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
 		"is_light_out": is_light_out,
-		"has_grand_fort": has_grand_fort,
+		"has_grand_fort": has_grand_fort, "feast_time_left": feast_time_left,
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
@@ -417,6 +424,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.capture_time_left = data["capture_time_left"]
 	port.roads.assign(data["roads"] as Array)
 	port.has_grand_fort = data["has_grand_fort"]
+	port.feast_time_left = data["feast_time_left"]
 	port.is_light_out = data["is_light_out"]
 	port.opened.assign(Array(data["opened"] as PackedInt64Array))
 	port.opened_levels.assign(data["opened_levels"] as Dictionary)

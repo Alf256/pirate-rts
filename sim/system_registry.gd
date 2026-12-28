@@ -22,6 +22,7 @@ static func create_all() -> Array[GameSystem]:
 		ExploitationSystem.new(),
 		# Après les chantiers et les exploitations, qui le ralentissent.
 		HappinessSystem.new(),
+		FeastSystem.new(),
 		RefiningSystem.new(),
 		ConstructionSystem.new(),
 		GunsmithSystem.new(),
