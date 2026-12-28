@@ -180,6 +180,68 @@ function stones(color, joint, { rows = 8, long = [44, 112], moss = 0.35 } = {}) 
   };
 }
 
+/** Coins de la pierre qui entoure chaque germe : le plan coupé à mi-chemin de ses voisins. */
+function stoneAround(seed, seeds) {
+  const reach = 160;
+  let corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [seed[0] + x * reach, seed[1] + y * reach]);
+  for (const other of seeds) {
+    const [dx, dy] = [other[0] - seed[0], other[1] - seed[1]];
+    const gap = Math.hypot(dx, dy);
+    if (!gap || gap > reach * 2) continue;
+    const out = ([x, y]) => ((x - seed[0]) * dx + (y - seed[1]) * dy) / gap - gap / 2;
+    corners = corners.flatMap((corner, i) => {
+      const next = corners[(i + 1) % corners.length];
+      const [a, b] = [out(corner), out(next)];
+      const kept = a <= 0 ? [corner] : [];
+      if ((a < 0) !== (b < 0) && a !== b) kept.push([0, 1].map((k) => corner[k] + ((next[k] - corner[k]) * a) / (a - b)));
+      return kept;
+    });
+  }
+  return corners;
+}
+
+/** Pavés usés de toutes formes et de toutes tailles, posés sans rangs. `count` : pierres par côté. */
+function wildPaving(color, joint, { count = 11, moss = 0.16 } = {}) {
+  const dice = random(605);
+  return (relief) => {
+    const { width: w, height: h } = relief;
+    relief.rect(joint, 0.08, 0, 0, w, h);
+    const size = w / count;
+    const seeds = [];
+    for (let row = -2; row < count + 2; row++) {
+      for (let column = -2; column < count + 2; column++) {
+        // Une place vide de temps en temps : ses voisines deviennent de grandes dalles.
+        if (dice.next() < 0.14) continue;
+        const [x, y] = [column + (row % 2 ? 0.5 : 0), row].map((k) => (k + 0.5 + dice.range(-0.36, 0.36)) * size);
+        seeds.push([x, y]);
+      }
+    }
+    for (const seed of seeds) {
+      const corners = stoneAround(seed, seeds);
+      const middle = [0, 1].map((k) => corners.reduce((sum, corner) => sum + corner[k], 0) / corners.length);
+      const wide = Math.max(...corners.map(([x, y]) => Math.hypot(x - middle[0], y - middle[1])));
+      const tint = shade(color, dice.range(0.76, 1.16), dice.range(-0.008, 0.006));
+      const height = dice.range(0.66, 0.95);
+      for (const [inset, share] of [[2.2, 0.72], [4.5, 0.9], [7.5, 1]]) {
+        const points = corners.map((corner) => corner.map((v, k) => middle[k] + (v - middle[k]) * (1 - (inset * 1.35) / wide)));
+        // Les coins sont usés : la pierre passe par le milieu de ses bords.
+        const half = (i) => [0, 1].map((k) => (points[i][k] + points[(i + 1) % points.length][k]) / 2);
+        relief.fill(tint, height * share, (context) => {
+          context.moveTo(...half(points.length - 1));
+          points.forEach((point, i) => {
+            const [from, to] = [half((i + points.length - 1) % points.length), half(i)];
+            const near = (end) => [0, 1].map((k) => point[k] + (end[k] - point[k]) * 0.45);
+            context.lineTo(...near(from));
+            context.quadraticCurveTo(...point, ...near(to));
+            context.lineTo(...to);
+          });
+        });
+      }
+    }
+    relief.finish({ grain: [13, 11], tone: 0.3, rough: 0.2, stain: moss, dirt: '#59603a', bump: 5, dark: 0.8 });
+  };
+}
+
 function thatch(relief) {
   const { width: w, height: h } = relief;
   relief.rect('#6d5526', 0.2, 0, 0, w, h);
@@ -231,7 +293,7 @@ const PAINTERS = {
   ochrePlaster: plaster('#dfbd84', 2),
   paleStone: stones('#d3bb90', '#8c7850', { rows: 7, moss: 0.14 }),
   swatches,
-  paving: stones('#b7a17a', '#85714f', { rows: 9, long: [50, 84], moss: 0.16 }),
+  paving: wildPaving('#b7a17a', '#85714f'),
   thatch,
   crateSide,
 };
