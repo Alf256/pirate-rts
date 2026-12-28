@@ -11,7 +11,7 @@ const MASTS: Dictionary[int, Vector3] = {
 	ShipType.FRIGATE: Vector3(-0.45, 11.6, 0.02),
 	ShipType.GALLEON: Vector3(-0.55, 14.8, 0.03),
 	ShipType.BRIG: Vector3(-0.4, 13.7, 0.03),
-	ShipType.PIROGUE: Vector3(0.0, 7.4, 0.0),
+	ShipType.PIROGUE: Vector3(1.15, 10.4, 0.0),
 }
 ## Colonnes et lignes de l'image des toiles ; la troisième ligne porte les drapeaux.
 const COLUMNS: float = 4.0

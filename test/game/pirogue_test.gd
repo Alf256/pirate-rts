@@ -6,6 +6,7 @@ const ISLANDER: int = Faction.ISLANDER
 
 
 func test_each_pirogue_has_its_own_model_and_portrait() -> void:
+	assert_int(ShipModels.look_of(ShipType.PIROGUE, ISLANDER)).is_equal(ShipModels.Look.GREAT_PIROGUE)
 	assert_int(ShipModels.look_of(ShipType.PIROGUE, ISLANDER, ShipClass.SMALL)).is_equal(
 		ShipModels.Look.OUTRIGGER
 	)
@@ -30,17 +31,18 @@ func test_any_ship_can_change_hands() -> void:
 
 
 func test_rowers_paddle_only_under_way() -> void:
-	var node: ShipNode = _node()
-	node.set_look(ShipType.PIROGUE, ISLANDER, ShipClass.SMALL)
-	node.add_sample(0.0, _ship_at(Vector2.ZERO))
-	node.show_at(0.0)
-	assert_bool(node._canoe.is_busy()).is_false()
-	node.add_sample(1.0, _ship_at(Vector2(15, 0)))
-	node.show_at(0.5)
-	assert_bool(node._canoe.is_busy()).is_true()
-	assert_bool(node._canoe._player.is_playing()).is_true()
-	node.show_at(3.0)
-	assert_bool(node._canoe.is_busy()).is_false()
+	for ship_class: int in [ShipClass.NONE, ShipClass.SMALL]:
+		var node: ShipNode = _node()
+		node.set_look(ShipType.PIROGUE, ISLANDER, ship_class)
+		node.add_sample(0.0, _ship_at(Vector2.ZERO))
+		node.show_at(0.0)
+		assert_bool(node._canoe.is_busy()).is_false()
+		node.add_sample(1.0, _ship_at(Vector2(15, 0)))
+		node.show_at(0.5)
+		assert_bool(node._canoe.is_busy()).is_true()
+		assert_bool(node._canoe._player.is_playing()).is_true()
+		node.show_at(3.0)
+		assert_bool(node._canoe.is_busy()).is_false()
 
 
 func test_the_fisher_hauls_only_his_net() -> void:

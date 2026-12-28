@@ -44,9 +44,15 @@ const ANCHOR_EASE: float = 5.0
 var _samples: Array[Sample] = []
 ## Place du fanion de l'explorateur sur un radeau, dans les unités du modèle.
 const RAFT_FLAG: Vector3 = Vector3(-2.4, 0.5, -0.8)
-## Places des caisses et du fanion sur une pirogue, derrière le mât.
-const CANOE_HOLD: Vector3 = Vector3(-0.9, 0.45, 0.0)
-const CANOE_FLAG: Vector3 = Vector3(-4.6, 1.2, 0.0)
+## Places des caisses et du fanion sur chaque pirogue.
+const CANOE_HOLDS: Dictionary[int, Vector3] = {
+	ShipModels.Look.OUTRIGGER: Vector3(-0.9, 0.45, 0.0),
+	ShipModels.Look.GREAT_PIROGUE: Vector3(2.7, 1.2, 0.0),
+}
+const CANOE_FLAGS: Dictionary[int, Vector3] = {
+	ShipModels.Look.OUTRIGGER: Vector3(-4.6, 1.2, 0.0),
+	ShipModels.Look.GREAT_PIROGUE: Vector3(-3.3, 1.2, 0.0),
+}
 ## Un radeau est bas : son état s'écrit plus près de lui, en pixels du texte.
 const RAFT_LABEL_DROP: float = -230.0
 
@@ -146,8 +152,8 @@ func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void
 		_model.add_child(_fittings)
 		if look in ShipModels.CANOES:
 			_canoe = CanoeCrew.board(_model)
-			_crates.position = CANOE_HOLD * size
-			_explorer.position = CANOE_FLAG * size
+			_crates.position = CANOE_HOLDS.get(look, Vector3.ZERO) * size
+			_explorer.position = CANOE_FLAGS.get(look, Vector3.ZERO) * size
 		else:
 			_fishers = FishingCrew.board(_model, faction)
 		return

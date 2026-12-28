@@ -4,7 +4,7 @@ extends RefCounted
 ## coque, ses voiles et ses pavillons prennent les couleurs du camp qui le mène, même
 ## capturé. Fabriqués par `tools/models/ships.js`.
 
-enum Look { FRIGATE, GALLEON, BRIG, SHIP_OF_THE_LINE, WHALER, SCHOONER, PATACHE, XEBEC, AVISO, FISHING_BOAT, PIRAGUA, OUTRIGGER, FISHING_CANOE }
+enum Look { FRIGATE, GALLEON, BRIG, SHIP_OF_THE_LINE, WHALER, SCHOONER, PATACHE, XEBEC, AVISO, FISHING_BOAT, PIRAGUA, OUTRIGGER, FISHING_CANOE, GREAT_PIROGUE }
 
 const SCENES: Dictionary[int, PackedScene] = {
 	Look.FRIGATE: preload("res://assets/models/ship_frigate.glb"),
@@ -20,11 +20,12 @@ const SCENES: Dictionary[int, PackedScene] = {
 	Look.PIRAGUA: preload("res://assets/models/fishing_boat_pirate.glb"),
 	Look.OUTRIGGER: preload("res://assets/models/islander_outrigger.glb"),
 	Look.FISHING_CANOE: preload("res://assets/models/islander_fishing_canoe.glb"),
+	Look.GREAT_PIROGUE: preload("res://assets/models/islander_great_pirogue.glb"),
 }
 ## Pirogues des Indigènes (`tools/models/islanders.py`) : leurs gens et leur voile sont dans le
 ## modèle, sans pont, canon, ancre ni toile à teindre.
-const CANOES: Array[Look] = [Look.OUTRIGGER, Look.FISHING_CANOE]
-## Leurs modèles sont plus courts que ceux des autres navires : agrandis, ils tiennent leur rang.
+const CANOES: Array[Look] = [Look.OUTRIGGER, Look.FISHING_CANOE, Look.GREAT_PIROGUE]
+## Les petites ont un modèle plus court que ceux des autres navires : agrandies, elles tiennent leur rang.
 const CANOE_SIZES: Dictionary[int, float] = {Look.OUTRIGGER: 1.25, Look.FISHING_CANOE: 1.43}
 ## Cales des petits navires, les seuls qu'un port construit.
 const SLIPS: Dictionary[int, PackedScene] = {
@@ -50,7 +51,7 @@ const FLAGSHIPS: Dictionary[int, Look] = {
 	ShipType.FRIGATE: Look.FRIGATE,
 	ShipType.GALLEON: Look.GALLEON,
 	ShipType.BRIG: Look.BRIG,
-	ShipType.PIROGUE: Look.OUTRIGGER,
+	ShipType.PIROGUE: Look.GREAT_PIROGUE,
 }
 const SMALL_SHIPS: Dictionary[int, Look] = {
 	ShipType.FRIGATE: Look.SCHOONER,
