@@ -60,6 +60,48 @@ func test_another_order_or_cease_fire_stops_it() -> void:
 	assert_bool(_ship.is_bombarding).is_false()
 
 
+func test_on_command_it_waits_for_each_fire_order() -> void:
+	_ship.fire_stance = FireStance.ON_COMMAND
+	_bombard(TARGET)
+	_simulation.advance(5.0)
+	assert_int(_ship.powder).is_equal(500)
+	var fire: Order = FireStanceSystem.fire_order([_ship.id])
+	assert_str(_simulation.submit(FRENCH_ID, fire)).is_empty()
+	_simulation.advance(_balance.gun_reload_time_of(_ship) + 2.0)
+	assert_int(_ship.powder).is_equal(500 - _balance.broadside_of(_ship)[GunType.GREAT_CULVERIN])
+
+
+func test_at_anchor_it_stays_if_a_flank_bears() -> void:
+	_anchor()
+	_bombard(TARGET)
+	_simulation.advance(5.0)
+	assert_float(_ship.anchor).is_equal(1.0)
+	assert_int(_ship.powder).is_less(500)
+
+
+func test_at_anchor_with_the_bow_ahead_it_weighs_and_turns() -> void:
+	_ship.heading = 0.0
+	_anchor()
+	_bombard(TARGET)
+	_simulation.advance(30.0)
+	assert_float(_ship.anchor).is_equal(0.0)
+	assert_int(_ship.powder).is_less(500)
+
+
+func test_two_ships_with_one_order_both_fire() -> void:
+	var other: Ship = _state.add_ship(FRENCH_ID, Vector2(-380, 130), 0.0, ShipClass.FRIGATE)
+	other.guns = _ship.guns.duplicate()
+	other.shots = _ship.shots.duplicate()
+	other.powder = 500
+	_ship.position = Vector2(-380, 120)
+	assert_str(_simulation.submit(
+		FRENCH_ID, BombardSystem.bombard_order([_ship.id, other.id], TARGET)
+	)).is_empty()
+	_simulation.advance(70.0)
+	assert_int(_ship.powder).is_less(500)
+	assert_int(other.powder).is_less(500)
+
+
 func test_what_it_refuses() -> void:
 	assert_str(_bombard(Vector2(-300, 120))).is_equal("Visez un point à terre")
 	assert_str(_bombard(Vector2(0, 0))).is_equal("Trop loin dans les terres pour ces canons")
@@ -86,6 +128,11 @@ func test_only_its_owner_knows_what_it_shells() -> void:
 	assert_bool(_ship.to_dict(true).has("bombard_place")).is_true()
 	assert_bool(_ship.to_dict(false).has("bombard_place")).is_false()
 	assert_vector(Ship.from_dict(_ship.to_dict(true)).bombard_place).is_equal(TARGET)
+
+
+func _anchor() -> void:
+	_ship.is_anchoring = true
+	_ship.anchor = 1.0
 
 
 func _bombard(place: Vector2) -> String:

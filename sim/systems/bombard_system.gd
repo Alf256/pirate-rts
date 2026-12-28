@@ -58,6 +58,9 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 		ship.bombard_place = order.target
 		ship.has_destination = station != ship.position
 		ship.destination = station
+		# À l'ancre, il ne la lève que s'il doit tourner.
+		if not has_target(state, ship):
+			ship.is_anchoring = false
 
 
 func tick(state: Match, _delta: float) -> void:
@@ -68,15 +71,36 @@ func tick(state: Match, _delta: float) -> void:
 			ship.is_bombarding = false
 			MagazineSystem.warn(state, ship)
 			continue
-		# « Cessez le feu » vaut aussi pour la terre.
-		if ship.has_destination or FireStance.of(state, ship) == FireStance.HOLD:
+		# Son attitude de tir vaut aussi pour la terre.
+		var stance: int = FireStance.of(state, ship)
+		if ship.has_destination or stance == FireStance.HOLD or (
+			stance == FireStance.ON_COMMAND and not ship.is_fire_ordered
+		):
 			continue
 		for to_larboard: bool in [true, false]:
-			var reload: float = ship.larboard_reload if to_larboard else ship.starboard_reload
-			if reload <= BroadsideSystem.RELOAD_MARGIN and _bears(state, ship, to_larboard):
+			if _is_ready(ship, to_larboard) and _bears(state, ship, to_larboard):
 				_fire(state, ship, to_larboard)
 	for index: int in mini(BALLS_PER_STEP, _balls.size()):
 		_land(state, _balls.pop_front() as Ball)
+
+
+## Vrai si un ordre de tir ferait partir au moins un flanc sur la terre.
+static func can_fire(state: Match, ship: Ship) -> bool:
+	return has_target(state, ship) and not ship.has_destination and [true, false].any(
+		func(side: bool) -> bool: return _is_ready(ship, side) and _bears(state, ship, side)
+	)
+
+
+## Vrai si un flanc, chargé ou non, porte le point qu'il pilonne.
+static func has_target(state: Match, ship: Ship) -> bool:
+	return ship.is_bombarding and ship.is_armed() and [true, false].any(
+		func(side: bool) -> bool: return _bears(state, ship, side)
+	)
+
+
+static func _is_ready(ship: Ship, to_larboard: bool) -> bool:
+	var reload: float = ship.larboard_reload if to_larboard else ship.starboard_reload
+	return reload <= BroadsideSystem.RELOAD_MARGIN
 
 
 ## Où le navire se place pour tirer là, ou l'infini si c'est hors d'atteinte.

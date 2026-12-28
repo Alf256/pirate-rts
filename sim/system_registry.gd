@@ -59,8 +59,9 @@ static func create_all() -> Array[GameSystem]:
 		# Après les déplacements : un navire doit être arrêté.
 		DerelictSystem.new(),
 		FireStanceSystem.new(),
-		BroadsideSystem.new(),
+		# Avant les bordées : le point désigné passe d'abord, et elles effacent l'ordre de tir.
 		BombardSystem.new(),
+		BroadsideSystem.new(),
 		PortCannonSystem.new(),
 		WatchtowerSystem.new(),
 		WeaponSystem.new(),
