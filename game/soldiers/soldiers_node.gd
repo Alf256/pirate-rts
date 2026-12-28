@@ -7,7 +7,7 @@ extends Node3D
 ## une lame ou des grenades. `BLADE` vaut pour tout ce qui s'abat d'une main : l'écouvillon
 ## d'un canonnier et la torche d'un artificier aussi.
 ## `BAYONET` : le même fusil, pointé à la hanche ; `BUTT` : on frappe de sa crosse ;
-## `SHOVEL` : on creuse avec.
+## `SHOVEL` : une pelle (`ShovelMesh`).
 enum Weapon { GUN = 0, BLADE = 1, GRENADE = 2, PIKE = 3, BAYONET = 5, BUTT = 6, SHOVEL = 7 }
 
 
@@ -43,6 +43,9 @@ class Figure:
 	var place: Vector2
 	var gait: Gait
 	var stance: int = -1
+	## Son maillage sans pelle, tant qu'il en tient une, ou null. Où il en est de son geste, de 0 à 1.
+	var body: Mesh
+	var dig: float = randf()
 
 
 ## Raideur avec laquelle le groupe suit l'hôte (`Glide`).
@@ -107,8 +110,12 @@ const HIDE_EASE: float = 1.4
 ## Ils se relèvent d'autant pour tirer.
 const PEEK: float = 0.8
 
-## Secondes entre deux coups de pelle.
-const DIG_PACE: float = 1.7
+## Secondes d'un coup de pelle, et moment où la terre part.
+const DIG_PACE: float = 1.9
+const DIG_THROW: float = 0.66
+## Le sol descend peu à peu sous leurs pieds.
+const DIG_EASE: float = 2.2
+const CLODS: PackedScene = preload("res://game/combat/clod_burst.tscn")
 const EARTH := Color(0.36, 0.26, 0.17)
 
 const MUZZLE_SMOKE: PackedScene = preload("res://game/soldiers/musket_smoke.tscn")
@@ -141,7 +148,6 @@ var _blow_delay: float = 0.0
 var _reload_time: float = 0.0
 ## Direction de la carte où ils creusent, ou zéro.
 var _digging := Vector2.ZERO
-var _dig_wait: float = 0.0
 ## Ils sont dans un trou, et le sens de la tranchée sur la carte, ou zéro dans un simple trou.
 var _is_hiding: bool = false
 var _trench := Vector2.ZERO
@@ -261,7 +267,17 @@ func show_weapon(weapon: Weapon) -> void:
 ## Il ne change d'arme que les bras baissés.
 func _take_weapon(figure: Figure) -> void:
 	if figure.aim == 0.0:
+		_take_shovel(figure, _weapon == Weapon.SHOVEL and figure.fallen < 0.0)
 		figure.mesh.set_instance_shader_parameter(&"stance", _weapon if figure.stance < 0 else figure.stance)
+
+
+func _take_shovel(figure: Figure, is_taken: bool) -> void:
+	if is_taken and figure.body == null:
+		figure.body = figure.mesh.mesh
+		figure.mesh.mesh = ShovelMesh.of(figure.body)
+	elif not is_taken and figure.body != null:
+		figure.mesh.mesh = figure.body
+		figure.body = null
 
 
 ## Tous attaquent une fois dans cette direction de la carte, avec leur arme du moment.
@@ -282,23 +298,20 @@ func fire(direction: Vector2, reload_time: float = 0.0, is_hand_to_hand: bool = 
 ## `way` : zéro s'ils ne creusent plus.
 func show_digging(way: Vector2) -> void:
 	_digging = way
+	if way != Vector2.ZERO:
+		_facing = MapSpace.to_yaw(way.angle())
 
 
-## Un coup de pelle après l'autre.
-func _dig(delta: float) -> void:
-	_dig_wait -= delta
-	if _digging == Vector2.ZERO or _dig_wait > 0.0 or _glide.is_moving:
-		return
-	_dig_wait = DIG_PACE
-	fire(_digging, 0.0, true)
-	get_tree().create_timer(SHOT + SWING, false).timeout.connect(_throw_earth)
-
-
-func _throw_earth() -> void:
-	var burst: CPUParticles3D = VolleyEffect.DEBRIS_SCENE.instantiate()
-	burst.color = EARTH
-	burst.scale = Vector3.ONE * 0.16
-	_burst(burst, position + MapSpace.to_scene(_digging) * 0.7 + Vector3.UP * 0.1)
+## Chacun à son rythme : il plante, soulève et jette, sans temps mort.
+func _dig(figure: Figure, delta: float) -> void:
+	var before: float = figure.dig
+	figure.dig = fmod(before + delta / DIG_PACE, 1.0)
+	if before < DIG_THROW and figure.dig >= DIG_THROW and figure.aim > 0.5:
+		var burst: CPUParticles3D = CLODS.instantiate()
+		burst.color = EARTH
+		burst.amount = 7
+		burst.scale = Vector3.ONE * 0.35
+		_burst(burst, figure.mesh.global_position + MapSpace.to_scene(_digging) * 0.45 + Vector3.UP * 0.25)
 
 
 func standing_count() -> int:
@@ -310,7 +323,8 @@ func _process(delta: float) -> void:
 	# Posé là par quelqu'un d'autre : il n'y a pas marché.
 	if _glide == null or position != _glide.place:
 		_glide = Glide.new(position, _group.rotation.y, PULL)
-	if _glide.is_moving:
+	# Le sol qui descend sous une pelle n'est pas une marche.
+	if _glide.is_moving and _digging == Vector2.ZERO:
 		_facing = MapSpace.to_yaw(MapSpace.to_map(_glide.velocity).angle())
 	_glide.follow(_target, _facing, delta)
 	var distance: float = position.distance_to(_glide.place)
@@ -319,7 +333,6 @@ func _process(delta: float) -> void:
 	_group.rotation.y = _glide.yaw
 	_gait.advance(maxf(maxf(distance, turned * SPREAD), _hide(delta)), delta)
 	_bury(delta)
-	_dig(delta)
 	for index: int in _figures.size():
 		if _figures[index].fallen < SUNK:
 			_animate(index, delta)
@@ -327,7 +340,7 @@ func _process(delta: float) -> void:
 		else:
 			_figures[index].mesh.hide()
 	if _cannon != null:
-		if _glide.is_moving:
+		if _glide.is_moving and _digging == Vector2.ZERO:
 			_cannon.give_up()
 		_cannon.advance(delta, distance / ModelScale.SOLDIER, _buried())
 
@@ -340,7 +353,12 @@ func _animate(index: int, delta: float) -> void:
 	)
 	figure.shot += delta
 	# Des canonniers ne font aucun geste au tir : seul leur canon tire.
-	if _cannon == null or _is_hand_to_hand:
+	if figure.body != null:
+		var is_at_work: bool = _digging != Vector2.ZERO and figure.fallen < 0.0
+		figure.aim = move_toward(figure.aim, 1.0 if is_at_work else 0.0, AIM_EASE * 0.6 * delta)
+		figure.strike = 0.0
+		_dig(figure, delta)
+	elif _cannon == null or _is_hand_to_hand:
 		figure.aim = move_toward(figure.aim, _aim(figure.shot), AIM_EASE * delta)
 		figure.strike = move_toward(figure.strike, _strike(figure.shot), STRIKE_EASE * delta)
 	_take_weapon(figure)
@@ -375,7 +393,8 @@ func _hide(delta: float) -> float:
 	if _look_wait <= 0.0:
 		_look_wait = LOOK_AROUND
 		_look_for_trench()
-	var is_still: bool = _is_hiding and not _glide.is_moving
+	# En creusant, ils s'alignent déjà sur la tranchée à venir.
+	var is_still: bool = _digging != Vector2.ZERO or (_is_hiding and not _glide.is_moving)
 	_crouch = move_toward(
 		_crouch, 1.0 if is_still and _digging == Vector2.ZERO and not _is_hand_to_hand else 0.0,
 		HIDE_EASE * delta
@@ -403,6 +422,8 @@ func _hide(delta: float) -> float:
 
 
 func _look_for_trench() -> void:
+	if _digging != Vector2.ZERO:
+		_trench = _digging.orthogonal()
 	if not dug_rise.is_valid() or _glide.is_moving:
 		return
 	var here: Vector2 = MapSpace.to_map(global_position)
@@ -437,7 +458,7 @@ func _follow_ground(figure: Figure, delta: float) -> void:
 		rise -= dug_rise.call(MapSpace.to_map(global_position)) as float
 		scale_there = ModelScale.SOLDIER
 	var before: float = figure.rise
-	figure.rise = lerpf(before, rise, 1.0 - exp(-GROUND_EASE * delta))
+	figure.rise = lerpf(before, rise, 1.0 - exp(-(GROUND_EASE if _digging == Vector2.ZERO else DIG_EASE) * delta))
 	figure.mesh.position.y += (figure.rise - before) / scale_there
 
 
@@ -459,6 +480,11 @@ func _bury(delta: float) -> void:
 ## chute l'interrompt.
 func _reload(index: int, delta: float) -> void:
 	var figure: Figure = _figures[index]
+	if figure.body != null:
+		figure.loading = 0.0
+		figure.mesh.set_instance_shader_parameter(&"loading", 0.0)
+		figure.mesh.set_instance_shader_parameter(&"stage", figure.dig)
+		return
 	var can_load: bool = figure.fallen < 0.0 and not _glide.is_moving
 	var loading: float = 0.0
 	if _cannon != null:

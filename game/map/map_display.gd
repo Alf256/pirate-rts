@@ -19,6 +19,10 @@ const FINE_TREES_ZOOM: float = 48.0
 const MOST_FALLING: int = 8
 ## Du coup de canon à l'impact, à terre.
 const FLIGHT: float = 0.55
+## Secondes que met le sol à prendre sa nouvelle forme. À la pelle, un peu plus que le temps entre
+## deux coups de la règle : il ne s'arrête jamais entre eux.
+const DIG_PACE: float = 1.15
+const BLOW_PACE: float = 0.12
 ## Terre remuée au-delà de cette hauteur : les plantes s'y arrachent, dans ce rayon.
 const BARE_RISE: float = 0.05
 const BARE_ROOM: float = 0.7
@@ -150,12 +154,12 @@ func level_town(
 	return changed
 
 
-## Donne sa forme à un carré de terre remuée. Rien ne pousse où elle est à nu.
-func shape(patch: Vector2i, heights: PackedByteArray) -> void:
+## Donne sa forme à un carré de terre remuée, en `pace` secondes. Rien ne pousse où elle est à nu.
+func shape(patch: Vector2i, heights: PackedByteArray, pace: float = 0.0) -> void:
 	_ground.shaped.unpack(patch, heights)
 	var area: Rect2 = ShapedGround.area_of(patch)
 	for land: IslandGround in _lands:
-		land.dig(area)
+		land.dig(area, pace)
 	for row: int in range(1, ShapedGround.SIDE, 3):
 		for column: int in range(1, ShapedGround.SIDE, 3):
 			var place: Vector2 = Vector2(patch) * ShapedGround.PATCH + Vector2(column, row) * ShapedGround.CELL
@@ -217,9 +221,13 @@ func _on_ground(place: Vector2) -> Vector3:
 
 func _show_shaped(event: MatchEvent) -> void:
 	var is_fresh: bool = event.data["is_fresh"]
-	if is_fresh:
+	var is_dug: bool = event.data["is_dug"]
+	if is_fresh and not is_dug:
 		await get_tree().create_timer(FLIGHT, false).timeout
-	shape(event.data["patch"] as Vector2i, event.data["heights"] as PackedByteArray)
+	shape(
+		event.data["patch"] as Vector2i, event.data["heights"] as PackedByteArray,
+		DIG_PACE if is_dug else BLOW_PACE if is_fresh else 0.0
+	)
 	for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
 		if not felled.has(tree):
 			felled[tree] = true
