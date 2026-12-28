@@ -48,6 +48,8 @@ func _carve(
 	var heights: PackedFloat32Array = _read(window)
 	# Plus le trou est profond, plus la terre est dure.
 	depth *= clampf(1.0 + rise_at((from + to) / 2.0) / deepest, 0.0, 1.0)
+	# Une pelle jette la terre sur les côtés, pas aux bouts : deux tranchées peuvent s'y joindre.
+	var side: Vector2 = (to - from).normalized().orthogonal()
 	var loose: float = 0.0
 	var weights: PackedFloat32Array = []
 	var total: float = 0.0
@@ -65,6 +67,8 @@ func _carve(
 		if weight > 0.0:
 			weight *= 1.0 + gap.normalized().dot(way)
 			weight *= 0.5 + _grain(spot)
+			if side != Vector2.ZERO:
+				weight *= pow(gap.normalized().dot(side), 4.0)
 			weights[index] = weight
 			total += weight
 	if total > 0.0:

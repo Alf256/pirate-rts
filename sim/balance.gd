@@ -1020,9 +1020,11 @@ var deepest_hole: float = 1.5
 ## Tranchée : sa longueur, sa demi-largeur, et le temps de la creuser. Chaque coup de pelle, par
 ## seconde, ôte cette profondeur, de moins en moins jusqu'à la plus grande.
 var trench_length: float = 3.6  # Repère
-var trench_radius: float = 0.95
+var trench_radius: float = 0.7
+## Deux tranchées creusées en même temps se rejoignent si leurs bouts sont si près.
+var trench_link: float = 3.0
 var trench_time: float = 10.0  # Repère
-var trench_stroke: float = 0.14
+var trench_stroke: float = 0.17
 var trench_deepest: float = 0.95
 ## Un creux de cette profondeur cache tout ce qu'il peut. Part des balles et boulets qui touchent
 ## encore, et part de la vitesse de marche qui reste.

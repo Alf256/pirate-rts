@@ -79,6 +79,16 @@ func test_a_ball_hole_shelters_too_and_slows_the_march() -> void:
 	assert_float(unit.position.distance_to(before)).is_less(_balance.soldiers_speed * 0.2 * 0.9)
 
 
+func test_neighbours_dig_one_line() -> void:
+	var unit: Soldiers = _add(FRENCH_ID, FIELD)
+	var other: Soldiers = _add(FRENCH_ID, FIELD + Vector2(0, 5.5))
+	_dig(unit, FIELD + Vector2(200, 0))
+	_dig(other, FIELD + Vector2(200, 5.5))
+	_simulation.advance(_balance.trench_time + 0.5)
+	for step: int in 12:
+		assert_float(_state.ground.rise_at(FIELD + Vector2(0, step * 0.5))).is_less(-0.3)
+
+
 func test_another_order_stops_the_digging() -> void:
 	var unit: Soldiers = _add(FRENCH_ID, FIELD)
 	_dig(unit)
