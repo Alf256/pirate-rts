@@ -27,7 +27,7 @@ const STEP: float = 0.6
 ## Côté d'une image de pierre ou de planches (`tools/models/builder.js`), puis son bord inutilisé.
 const TILE: float = 3.2
 ## Côté d'une image de pavés : la même que `PAVERS` sur le quai du port.
-const PAVERS: float = 0.8
+const PAVERS: float = 1.3
 const TILE_MARGIN: float = 0.01
 const ATLAS := Vector2(4.0, 5.0)
 const FAR: float = 60.0
