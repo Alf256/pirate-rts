@@ -12,7 +12,7 @@ func test_one_morning_in_three_is_misty_and_clears_before_full_day() -> void:
 		var misty: int = 0
 		for day: int in DAYS:
 			var dawn: float = (day + 1) * _length(balance) - balance.twilight_duration
-			if Ambience.at(balance, dawn, 7).mist > 0.9:
+			if Ambience.at(balance, dawn + 0.3 * balance.twilight_duration, 7).mist > 0.9:
 				misty += 1
 			assert_float(Ambience.at(balance, dawn + balance.twilight_duration - 0.01, 7).mist).is_zero()
 			for hour: float in [0.1, 0.5, 0.9]:
