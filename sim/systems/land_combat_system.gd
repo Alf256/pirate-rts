@@ -302,7 +302,7 @@ func _fire(
 	if soldiers.weapon == SoldiersWeapon.CANNON and not is_hand_to_hand and (
 		foe.kind in [Kind.SOLDIERS, Kind.CART]
 	):
-		CraterSystem.strike(state, foe.position, state.balance.cannon_scatter)
+		GroundSystem.strike(state, soldiers.position, foe.position, state.balance.cannon_scatter)
 	match foe.kind:
 		Kind.SOLDIERS:
 			var unit: Soldiers = state.soldiers[foe.id]
@@ -356,8 +356,8 @@ static func _advantage(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> f
 
 
 ## Un boulet touche des soldats à terre.
-static func hit_by_cannon(state: Match, unit: Soldiers, hits: float) -> void:
-	CraterSystem.strike(state, unit.position, state.balance.cannon_scatter)
+static func hit_by_cannon(state: Match, from: Vector2, unit: Soldiers, hits: float) -> void:
+	GroundSystem.strike(state, from, unit.position, state.balance.cannon_scatter)
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
 	_wound(state, unit, hits)

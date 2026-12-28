@@ -64,7 +64,7 @@ static func create_all() -> Array[GameSystem]:
 		WeaponSystem.new(),
 		LandCombatSystem.new(),
 		# Après tous les tirs.
-		CraterSystem.new(),
+		GroundSystem.new(),
 		WhaleRamSystem.new(),
 		PowderBarrelSystem.new(),
 		SinkingSystem.new(),

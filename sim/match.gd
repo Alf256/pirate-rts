@@ -51,9 +51,14 @@ var wake_trails: Array[WakeTrail] = []
 var dice := RandomNumberGenerator.new()
 ## Arbres abattus, par leur rang dans la forêt de la carte.
 var felled: Dictionary[int, bool] = {}
-## Parmi eux, ceux que des boulets ont brisés et que tous ne savent pas encore à terre.
+## Parmi eux, ceux que des boulets ont brisés : seuls ceux qui ont vu la place le savent.
 var shelled: Dictionary[int, bool] = {}
-var craters: Dictionary[int, Crater] = {}
+## Terre remuée par les boulets, puis pour chaque carré ses arbres brisés et son dernier numéro.
+var ground := ShapedGround.new()
+var ground_trees: Dictionary[Vector2i, PackedInt32Array] = {}
+var ground_versions: Dictionary[Vector2i, int] = {}
+## Ce que chaque joueur en a vu, par identifiant : un `GroundSystem.Known` par carré.
+var known_ground: Dictionary[int, Dictionary] = {}
 ## Parmi eux, ceux que l'on revoit : leur stade, une valeur de `RegrowthSystem`.
 var growth: Dictionary[int, int] = {}
 ## Arbres dont la repousse avance à cette seconde de la partie.

@@ -14,9 +14,11 @@ const CORE: float = 2.6
 const BEACH: float = 0.5
 ## Côté des carrés où sont rangés les bâtiments.
 const CELL: float = 8.0
+## Un trou ne descend pas plus bas : le sol prendrait la couleur de l'eau.
+const LOWEST: float = 0.85
 
-## Cratères et tranchées, creusés dans ce sol.
-var digs := DugGround.new()
+## Terre remuée par les boulets, en plus de ce sol.
+var shaped := ShapedGround.new()
 ## Hauteur de chaque sol aplani, par centre.
 var _levels: Dictionary[Vector2, float] = {}
 ## Les sols aplanis à portée de chaque carré : x et y, puis la hauteur.
@@ -59,7 +61,13 @@ func touches(area: Rect2) -> bool:
 
 ## Hauteur affichée en ce point, dont le relief est à `natural`.
 func height_at(point: Vector2, natural: float) -> float:
-	return digs.height_at(point, levelled_at(point, natural))
+	return with_shape(point, levelled_at(point, natural))
+
+
+## Hauteur en ce point, dont le sol sans terre remuée est à `height`.
+func with_shape(point: Vector2, height: float) -> float:
+	var rise: float = shaped.rise_at(point)
+	return height + (rise if rise >= 0.0 else maxf(rise, minf(LOWEST - height, 0.0)))
 
 
 ## La même, sans les trous.

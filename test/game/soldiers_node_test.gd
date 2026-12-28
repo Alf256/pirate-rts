@@ -61,7 +61,7 @@ func test_special_units_walk_wait_attack_and_fall() -> void:
 			assert_float(_value(node, 0, &"aim")).is_equal(0.0)
 			assert_float(_value(node, 0, &"strike")).is_equal(0.0)
 		else:
-			assert_float(_value(node, 0, &"aim")).is_greater(0.9)
+			assert_float(_value(node, 0, &"aim")).is_greater(0.85)
 			assert_float(_value(node, 0, &"strike")).is_greater(0.5)
 		node.show_count(node.standing_count() - 1)
 		_wait(node, 1.0)

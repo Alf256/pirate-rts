@@ -1,120 +1,208 @@
-class_name DugGround
+class_name ShapedGround
 extends RefCounted
-## Trous creusés dans le sol affiché : cratères de boulets et tranchées. Chacun suit un trait, d'un
-## seul point pour un cratère : un creux, puis un bourrelet de terre.
+## Terre remuée par ce qui s'est passé dans la partie, en plus du relief d'origine : ce qu'elle
+## a gagné ou perdu en hauteur, sur une grille fine. Un boulet y creuse un peu et rejette la terre
+## autour ; un autre au même endroit creuse plus. Une pente trop raide s'éboule. L'hôte garde
+## tout ; chaque joueur, ce qu'il a vu.
 
-class Dig:
-	extends RefCounted
-	var from: Vector2
-	var to: Vector2
-	var radius: float
-	var depth: float
+## Écart entre deux points, et points d'un carré, la part qui s'envoie d'un coup.
+const CELL: float = 1.0 / 3.0
+const SIDE: int = 24
+const PATCH: float = CELL * SIDE
+## Pas de hauteur d'un carré envoyé, sur un octet.
+const NOTCH: float = 0.0125
+const LEVEL: int = 128
+## Montée la plus raide qui tient, d'un point à l'autre.
+const STEEPEST: float = 0.85 * CELL
+const SLIDES: int = 3
+## Part de la terre arrachée qui retombe autour ; le reste se disperse.
+const FALLBACK: float = 0.8
+## La terre retombe jusqu'à cette distance, en rayons du trou.
+const SPRAY: float = 2.3
+## Elle part surtout dans le sens du tir.
+const FORWARD: float = 0.75
 
-
-## Le bourrelet finit à cette distance, en rayons du trou.
-const EDGE: float = 1.75
-## Hauteur du bourrelet, en part de la profondeur.
-const RIM: float = 0.38
-## Un trou ne descend pas plus bas : le sol prendrait la couleur de l'eau.
-const FLOOR: float = 0.85
-## Le bord ondule de cette part du rayon.
-const RAGGED: float = 0.13
-const HIGH: float = 100.0
-const CELL: float = LevelledGround.CELL
-
-var _digs: Dictionary[int, Dig] = {}
-var _near: Dictionary[Vector2i, Array] = {}
-
-
-## Renvoie la place touchée, avec ce qu'un trou de même numéro occupait.
-func add(id: int, from: Vector2, to: Vector2, radius: float, depth: float) -> Rect2:
-	var dig := Dig.new()
-	dig.from = from
-	dig.to = to
-	dig.radius = radius
-	dig.depth = depth
-	var area: Rect2 = _area_of(dig)
-	if _digs.has(id):
-		area = area.merge(remove(id))
-	_digs[id] = dig
-	for cell: Vector2i in _cells_of(_area_of(dig)):
-		_near.get_or_add(cell, []).append(dig)
-	return area
+var _patches: Dictionary[Vector2i, PackedFloat32Array] = {}
 
 
-func remove(id: int) -> Rect2:
-	var dig: Dig = _digs[id]
-	_digs.erase(id)
-	for cell: Vector2i in _cells_of(_area_of(dig)):
-		_near[cell].erase(dig)
-		if _near[cell].is_empty():
-			_near.erase(cell)
-	return _area_of(dig)
-
-
-func has(id: int) -> bool:
-	return _digs.has(id)
-
-
-func touches(area: Rect2) -> bool:
-	for cell: Vector2i in _cells_of(area):
-		for dig: Dig in _near.get(cell, []):
-			if _area_of(dig).intersects(area):
-				return true
-	return false
-
-
-## Hauteur en ce point, dont le sol sans trou est à `height`.
-func height_at(point: Vector2, height: float) -> float:
-	var hollow: float = 0.0
-	var mound: float = 0.0
-	for dig: Dig in _near.get(_cell_of(point), []):
-		var share: float = _share_of(dig, point)
+## `way` : direction du boulet, ou zéro s'il tombe droit. Renvoie les carrés changés.
+func strike(
+	place: Vector2, way: Vector2, radius: float, depth: float, deepest: float
+) -> Array[Vector2i]:
+	var window: Rect2i = _window(place, radius * SPRAY)
+	var heights: PackedFloat32Array = _read(window)
+	# Plus le trou est profond, plus la terre est dure.
+	depth *= clampf(1.0 + rise_at(place) / deepest, 0.0, 1.0)
+	var loose: float = 0.0
+	var weights: PackedFloat32Array = []
+	var total: float = 0.0
+	weights.resize(heights.size())
+	for index: int in heights.size():
+		var spot: Vector2i = window.position + Vector2i(index % window.size.x, index / window.size.x)
+		var gap: Vector2 = Vector2(spot) * CELL - place
+		var share: float = gap.length() / radius
 		if share < 1.0:
-			hollow = maxf(hollow, dig.depth * (1.0 - share * share) ** 1.5)
-		mound = maxf(mound, dig.depth * RIM * smoothstep(0.62, 1.0, share) * smoothstep(EDGE, 1.0, share))
-	if hollow == 0.0 and mound == 0.0:
-		return height
-	# Dans un trou voisin, le bourrelet s'efface.
-	mound *= 1.0 - smoothstep(0.0, 0.25, hollow)
-	return maxf(height - hollow, minf(height, FLOOR)) + mound
+			var removed: float = depth * (1.0 - share * share)
+			heights[index] -= removed
+			loose += removed
+		var weight: float = smoothstep(0.6, 1.05, share) * smoothstep(SPRAY, 1.1, share)
+		if weight > 0.0:
+			weight *= 1.0 + FORWARD * gap.normalized().dot(way)
+			weight *= 0.5 + _grain(spot)
+			weights[index] = weight
+			total += weight
+	if total > 0.0:
+		for index: int in heights.size():
+			heights[index] += loose * FALLBACK * weights[index] / total
+	_slide(heights, window.size.x)
+	return _write(window, heights)
 
 
-## De combien le sol monte ou descend en ce point, sans regarder la mer.
+## Rend le sol à son relief d'origine dans ce rayon. Renvoie les carrés changés.
+func flatten(center: Vector2, radius: float) -> Array[Vector2i]:
+	var window: Rect2i = _window(center, radius)
+	if patches_in(Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)).is_empty():
+		return []
+	var heights: PackedFloat32Array = _read(window)
+	var is_changed: bool = false
+	for index: int in heights.size():
+		var spot: Vector2i = window.position + Vector2i(index % window.size.x, index / window.size.x)
+		if heights[index] != 0.0 and (Vector2(spot) * CELL).distance_to(center) <= radius:
+			heights[index] = 0.0
+			is_changed = true
+	return _write(window, heights) if is_changed else ([] as Array[Vector2i])
+
+
+## Ce que la terre remuée ajoute au relief en ce point, ou lui retire.
 func rise_at(point: Vector2) -> float:
-	return height_at(point, HIGH) - HIGH if _near.has(_cell_of(point)) else 0.0
+	var spot: Vector2 = point / CELL
+	var corner := Vector2i(spot.floor())
+	var share: Vector2 = spot - Vector2(corner)
+	var patch: Vector2i = _patch_of(corner)
+	var inside: Vector2i = corner - patch * SIDE
+	if inside.x < SIDE - 1 and inside.y < SIDE - 1:
+		# Presque toujours : les quatre points sont dans le même carré.
+		if not _patches.has(patch):
+			return 0.0
+		var heights: PackedFloat32Array = _patches[patch]
+		var first: int = inside.y * SIDE + inside.x
+		return lerpf(
+			lerpf(heights[first], heights[first + 1], share.x),
+			lerpf(heights[first + SIDE], heights[first + SIDE + 1], share.x), share.y
+		)
+	return lerpf(
+		lerpf(_height(corner), _height(corner + Vector2i.RIGHT), share.x),
+		lerpf(_height(corner + Vector2i.DOWN), _height(corner + Vector2i.ONE), share.x), share.y
+	)
 
 
-## Terre retournée en ce point, de 0 à 1.
-func bareness_at(point: Vector2) -> float:
-	var bare: float = 0.0
-	for dig: Dig in _near.get(_cell_of(point), []):
-		bare = maxf(bare, smoothstep(EDGE, 0.85, _share_of(dig, point)))
-	return bare
+## Carrés remués qui touchent cette place.
+func patches_in(area: Rect2) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	if _patches.is_empty():
+		return found
+	# Entre deux carrés, la pente appartient aux deux.
+	var first := Vector2i((area.position / PATCH).floor())
+	var last := Vector2i(((area.end + Vector2.ONE * CELL) / PATCH).floor())
+	for row: int in range(first.y, last.y + 1):
+		for column: int in range(first.x, last.x + 1):
+			if _patches.has(Vector2i(column, row)):
+				found.append(Vector2i(column, row))
+	return found
 
 
-## Distance au trait, en rayons du trou au bord inégal.
-static func _share_of(dig: Dig, point: Vector2) -> float:
-	var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(point, dig.from, dig.to)
-	var way: Vector2 = point - nearest
-	var angle: float = way.angle()
-	var phase: float = dig.from.x * 3.1 + dig.from.y * 1.7
-	var ragged: float = sin(angle * 3.0 + phase) * 0.6 + sin(angle * 7.0 + phase * 2.0) * 0.4
-	return way.length() / (dig.radius * (1.0 + RAGGED * ragged))
+func size() -> int:
+	return _patches.size()
 
 
-static func _area_of(dig: Dig) -> Rect2:
-	return Rect2(dig.from, Vector2.ZERO).expand(dig.to).grow(dig.radius * EDGE * (1.0 + RAGGED))
+static func patch_at(point: Vector2) -> Vector2i:
+	return Vector2i((point / PATCH).floor())
 
 
-static func _cells_of(area: Rect2) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	var last: Vector2i = _cell_of(area.end)
-	for row: int in range(_cell_of(area.position).y, last.y + 1):
-		for column: int in range(_cell_of(area.position).x, last.x + 1):
-			cells.append(Vector2i(column, row))
-	return cells
+## Place d'un carré sur la carte, avec la pente qui le relie aux précédents.
+static func area_of(patch: Vector2i) -> Rect2:
+	return Rect2(Vector2(patch) * PATCH, Vector2.ONE * PATCH).grow_individual(CELL, CELL, 0.0, 0.0)
 
 
-static func _cell_of(point: Vector2) -> Vector2i:
-	return Vector2i((point / CELL).floor())
+func packed(patch: Vector2i) -> PackedByteArray:
+	var data: PackedByteArray = []
+	data.resize(SIDE * SIDE)
+	data.fill(LEVEL)
+	if _patches.has(patch):
+		var heights: PackedFloat32Array = _patches[patch]
+		for index: int in heights.size():
+			data[index] = clampi(roundi(heights[index] / NOTCH) + LEVEL, 0, 255)
+	return data
+
+
+func unpack(patch: Vector2i, data: PackedByteArray) -> void:
+	var heights: PackedFloat32Array = []
+	heights.resize(SIDE * SIDE)
+	for index: int in heights.size():
+		heights[index] = (data[index] - LEVEL) * NOTCH
+	_patches[patch] = heights
+
+
+## La terre trop raide glisse vers le bas, de proche en proche.
+static func _slide(heights: PackedFloat32Array, width: int) -> void:
+	for turn: int in SLIDES:
+		for index: int in heights.size():
+			for step: int in [1, width]:
+				var other: int = index + step
+				if other >= heights.size() or (step == 1 and other % width == 0):
+					continue
+				var excess: float = absf(heights[index] - heights[other]) - STEEPEST
+				if excess > 0.0:
+					var moved: float = excess * 0.4 * signf(heights[index] - heights[other])
+					heights[index] -= moved
+					heights[other] += moved
+
+
+static func _window(center: Vector2, reach: float) -> Rect2i:
+	var first := Vector2i(((center - Vector2.ONE * reach) / CELL).floor())
+	return Rect2i(first, Vector2i(((center + Vector2.ONE * reach) / CELL).ceil()) - first + Vector2i.ONE)
+
+
+func _read(window: Rect2i) -> PackedFloat32Array:
+	var heights: PackedFloat32Array = []
+	heights.resize(window.get_area())
+	for index: int in heights.size():
+		heights[index] = _height(
+			window.position + Vector2i(index % window.size.x, index / window.size.x)
+		)
+	return heights
+
+
+func _write(window: Rect2i, heights: PackedFloat32Array) -> Array[Vector2i]:
+	var changed: Array[Vector2i] = []
+	for index: int in heights.size():
+		var spot: Vector2i = window.position + Vector2i(index % window.size.x, index / window.size.x)
+		var patch: Vector2i = _patch_of(spot)
+		if patch not in changed:
+			if not _patches.has(patch):
+				if absf(heights[index]) < NOTCH / 2.0:
+					continue
+				var blank: PackedFloat32Array = []
+				blank.resize(SIDE * SIDE)
+				_patches[patch] = blank
+			changed.append(patch)
+		var inside: Vector2i = spot - patch * SIDE
+		_patches[patch][inside.y * SIDE + inside.x] = heights[index]
+	return changed
+
+
+func _height(spot: Vector2i) -> float:
+	var patch: Vector2i = _patch_of(spot)
+	if not _patches.has(patch):
+		return 0.0
+	var inside: Vector2i = spot - patch * SIDE
+	return _patches[patch][inside.y * SIDE + inside.x]
+
+
+static func _patch_of(spot: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(spot.x) / SIDE), floori(float(spot.y) / SIDE))
+
+
+## De 0 à 1, toujours le même au même endroit : la terre ne retombe pas partout pareil.
+static func _grain(spot: Vector2i) -> float:
+	return fposmod(sin(spot.x * 12.9898 + spot.y * 78.233) * 43758.5453, 1.0)

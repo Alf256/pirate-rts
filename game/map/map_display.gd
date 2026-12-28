@@ -19,8 +19,9 @@ const FINE_TREES_ZOOM: float = 48.0
 const MOST_FALLING: int = 8
 ## Du coup de canon à l'impact, à terre.
 const FLIGHT: float = 0.55
-## Profondeur d'un cratère, en part de son rayon.
-const CRATER_DEPTH: float = 0.42
+## Terre remuée au-delà de cette hauteur : les plantes s'y arrachent, dans ce rayon.
+const BARE_RISE: float = 0.05
+const BARE_ROOM: float = 0.7
 ## Taille d'un arbre qui repousse, à chaque stade de `RegrowthSystem`.
 const GROWTH_SIZES: Dictionary[int, float] = {
 	RegrowthSystem.SAPLING: 0.3, RegrowthSystem.YOUNG: 0.6, RegrowthSystem.TREE: 1.0,
@@ -30,6 +31,8 @@ const GROWTH_SIZES: Dictionary[int, float] = {
 var shore: ShoreMap
 ## Arbres abattus, par leur rang dans la forêt.
 var felled: Dictionary[int, bool] = {}
+## Places déjà dégagées de leurs plantes, en demi-unités.
+var _bared: Dictionary[Vector2i, bool] = {}
 var _map: SeaMap
 var _ground := LevelledGround.new()
 ## Sols aplanis pour les bâtiments de chaque port.
@@ -100,7 +103,7 @@ func ground_height(point: Vector2) -> float:
 
 ## Ce qu'un trou ajoute au sol, ou lui retire, en ce point.
 func dug_rise(point: Vector2) -> float:
-	return _ground.digs.rise_at(point)
+	return _ground.shaped.rise_at(point)
 
 
 ## Hauteur exacte du sol dessiné, pour ce qui se pose dessus au plus juste : une route, une roue.
@@ -147,15 +150,19 @@ func level_town(
 	return changed
 
 
-## Creuse le sol le long d'un trait, d'un seul point pour un cratère. Rien ne pousse dedans.
-func dig(id: int, from: Vector2, to: Vector2, radius: float, depth: float) -> void:
-	var area: Rect2 = _ground.digs.add(id, from, to, radius, depth)
+## Donne sa forme à un carré de terre remuée. Rien ne pousse où elle est à nu.
+func shape(patch: Vector2i, heights: PackedByteArray) -> void:
+	_ground.shaped.unpack(patch, heights)
+	var area: Rect2 = ShapedGround.area_of(patch)
 	for land: IslandGround in _lands:
 		land.dig(area)
-	for step: int in ceili(from.distance_to(to) / radius) + 1:
-		var place: Vector2 = from.move_toward(to, step * radius)
-		clear_ground(place, radius * DugGround.EDGE)
-		_cover.clear(place, radius * DugGround.EDGE)
+	for row: int in range(1, ShapedGround.SIDE, 3):
+		for column: int in range(1, ShapedGround.SIDE, 3):
+			var place: Vector2 = Vector2(patch) * ShapedGround.PATCH + Vector2(column, row) * ShapedGround.CELL
+			if absf(dug_rise(place)) > BARE_RISE and not _bared.has(Vector2i((place * 2.0).round())):
+				_bared[Vector2i((place * 2.0).round())] = true
+				clear_ground(place, BARE_ROOM)
+				_cover.clear(place, BARE_ROOM)
 
 
 ## Écarte les plantes. Les arbres restent.
@@ -186,32 +193,28 @@ func show_event(event: MatchEvent) -> void:
 		var stage: int = event.data[RegrowthSystem.STAGE]
 		for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
 			_grow_tree(tree, stage)
-	elif event.type == CraterSystem.MADE:
-		_show_crater(event)
-	elif event.type == CraterSystem.FILLED:
-		_fill(event.data["crater_id"] as int)
+	elif event.type == GroundSystem.STRUCK:
+		_show_struck(event)
+	elif event.type == GroundSystem.SHAPED:
+		_show_shaped(event)
 
 
-## Un boulet qui vient de partir creuse à son arrivée.
-func _show_crater(event: MatchEvent) -> void:
-	var is_fresh: bool = event.data["is_fresh"]
+## Un boulet qui vient de partir ne creuse qu'à son arrivée.
+func _show_struck(event: MatchEvent) -> void:
+	await get_tree().create_timer(FLIGHT, false).timeout
 	var place: Vector2 = event.data["position"]
-	var radius: float = event.data["radius"]
+	add_child(EarthBurst.create(MapSpace.to_scene(place) + Vector3.UP * ground_height(place)))
+
+
+func _show_shaped(event: MatchEvent) -> void:
+	var is_fresh: bool = event.data["is_fresh"]
 	if is_fresh:
 		await get_tree().create_timer(FLIGHT, false).timeout
-		add_child(EarthBurst.create(MapSpace.to_scene(place) + Vector3.UP * ground_height(place)))
-	dig(event.data["crater_id"] as int, place, place, radius, radius * CRATER_DEPTH)
+	shape(event.data["patch"] as Vector2i, event.data["heights"] as PackedByteArray)
 	for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
 		if not felled.has(tree):
 			felled[tree] = true
 			_remove_tree(tree, is_fresh)
-
-
-func _fill(id: int) -> void:
-	if _ground.digs.has(id):
-		var area: Rect2 = _ground.digs.remove(id)
-		for land: IslandGround in _lands:
-			land.dig(area)
 
 
 func _grow_tree(tree: int, stage: int) -> void:

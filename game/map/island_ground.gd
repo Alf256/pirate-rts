@@ -45,7 +45,7 @@ func relevel(area: Rect2) -> void:
 			_late_blocks.append(block)
 
 
-## Un trou a changé cette place. Le sol suit dans les images suivantes.
+## La terre a changé de forme à cette place. Le sol suit dans les images suivantes.
 func dig(area: Rect2) -> void:
 	if not _relief.area().intersects(area):
 		return
