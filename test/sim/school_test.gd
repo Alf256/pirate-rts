@@ -30,6 +30,7 @@ func before_test() -> void:
 	_port().add_building(Building.FISHING_HUT, HUT_PLACE)
 	for goods: int in [Goods.WOOD, Goods.FOOD, Goods.STONE, Goods.RUM, Goods.CLOTH]:
 		_port().stockpile[goods] = PLENTY
+	_state.players[FRENCH_ID].skills.assign([&"school"])
 	_simulation.advance(Simulation.STEP)
 
 
@@ -88,6 +89,14 @@ func test_the_best_school_of_the_colony_counts() -> void:
 	_port().add_building(Building.FISHING_HUT, HUT_PLACE + Vector2(0, 40))
 	_port().building_schools[1] = 2
 	_port().building_schools[2] = 4
+	assert_int(_launch().experience).is_equal(2)
+
+
+func test_a_school_needs_its_skill_even_to_grow() -> void:
+	_state.players[FRENCH_ID].skills.clear()
+	assert_str(_extend_school(HUT_PLACE)).contains("École des mousses")
+	_port().building_schools[1] = 3
+	assert_str(_extend_school(HUT_PLACE)).contains("École des mousses")
 	assert_int(_launch().experience).is_equal(2)
 
 

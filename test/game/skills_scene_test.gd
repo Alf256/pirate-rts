@@ -82,7 +82,7 @@ func test_each_skill_says_if_it_is_learned_available_or_locked() -> void:
 	assert_str(_rows()[3].tooltip_text).contains("une compétence de l'étage précédent")
 	assert_str(_reason(1)).is_equal("encore 1 compétence de l'étage I")
 	assert_str(_reason(2)).is_equal("encore 2 compétences de l'étage II")
-	_player.skills = [&"fair_wind"]
+	_player.skills = [&"battle_line"]
 	_player.skill_points = 0
 	_show()
 	assert_int(_state_of(0)).is_equal(SkillMark.State.LEARNED)

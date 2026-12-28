@@ -54,6 +54,7 @@ static func create_all() -> Array[GameSystem]:
 		CollisionSystem.new(),
 		WakeSystem.new(),
 		RepairSystem.new(),
+		ShipCarpentersSystem.new(),
 		FlagshipSystem.new(),
 		WreckSystem.new(),
 		# Après les déplacements : un navire doit être arrêté.
@@ -66,6 +67,7 @@ static func create_all() -> Array[GameSystem]:
 		LandCombatSystem.new(),
 		WhaleRamSystem.new(),
 		PowderBarrelSystem.new(),
+		LastStandSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.

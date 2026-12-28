@@ -72,6 +72,6 @@ func _unload_guns(balance: Balance, ship: Ship, port: Port) -> void:
 
 func _price(state: Match, player_id: int, order: Order) -> Dictionary[int, int]:
 	return Cost.for_faction(
-		state.balance.class_cost_of(player_id, ORDERS.find_key(order.type)),
+		state.balance.class_cost,
 		state.players[player_id].faction
 	)

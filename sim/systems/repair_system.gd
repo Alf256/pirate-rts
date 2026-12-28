@@ -60,8 +60,10 @@ func tick(state: Match, delta: float) -> void:
 		if not is_damaged(balance, ship):
 			ship.is_repair_ordered = false
 			continue
-		# Une coque vide ne se répare pas : ce navire coule à la fin du pas.
-		var port: Port = _port_nearby(state, ship) if ship.hull > 0.0 else null
+		# Une coque vide ou un navire perdu ne se réparent pas.
+		var port: Port = _port_nearby(state, ship) if (
+			ship.hull > 0.0 and ship.last_stand <= 0.0
+		) else null
 		if port == null:
 			continue
 		ship.is_repairing = true

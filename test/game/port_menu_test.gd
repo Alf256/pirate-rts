@@ -17,7 +17,7 @@ var _port_id: int
 
 func before_test() -> void:
 	_state = Match.new(Balance.new(), 1000)
-	_state.add_player(PLAYER_ID, Faction.FRENCH)
+	_state.add_player(PLAYER_ID, Faction.FRENCH).skills.assign([&"royal_arsenal"])
 	_state.add_ship(PLAYER_ID, Vector2.ZERO)
 	_port_id = _state.add_port(PLAYER_ID, PORT_PLACE).id
 	_client = auto_free(MatchClient.new())

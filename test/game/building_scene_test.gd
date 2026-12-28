@@ -202,7 +202,7 @@ func test_the_menu_only_offers_the_unique_building_of_its_faction() -> void:
 	}
 	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
 		var state := Match.new(Balance.new(), 1000)
-		state.add_player(1, faction)
+		state.add_player(1, faction).skills.assign([&"royal_arsenal"])
 		var port: Port = state.add_port(1, Vector2.ZERO)
 		var actions: PortActions = auto_free(
 			(load("res://game/ports/port_actions.tscn") as PackedScene).instantiate()

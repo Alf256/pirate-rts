@@ -33,7 +33,7 @@ func before_test() -> void:
 		Deposit.create(Goods.FOOD, FAR_FIELD),
 	]
 	_state = Match.new(Balance.new(), 1000, _map)
-	_state.add_player(PLAYER_ID, Faction.FRENCH)
+	_state.add_player(PLAYER_ID, Faction.FRENCH).skills.assign([&"royal_arsenal"])
 	_port = _state.add_port(PLAYER_ID, PORT_PLACE)
 	_port.stockpile = {Goods.WOOD: 9}
 	_client = auto_free(RecordingClient.new())

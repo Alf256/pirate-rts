@@ -24,12 +24,16 @@ class Hit:
 	extends RefCounted
 	var damage: float
 	var shock: float
+	var is_chained: bool
 
 
 func tick(state: Match, delta: float) -> void:
 	for ship: Ship in state.ships.values():
 		ship.larboard_reload = maxf(ship.larboard_reload - delta, 0.0)
 		ship.starboard_reload = maxf(ship.starboard_reload - delta, 0.0)
+		ship.rigging_time_left = maxf(ship.rigging_time_left - delta, 0.0)
+		ship.quiet_time += delta
+		ship.calm_time += delta
 		ship.shaken = maxf(ship.shaken - delta * state.balance.crew_recovery, 0.0)
 		var stance: int = FireStance.of(state, ship)
 		var may_fire: bool = stance == FireStance.FREE or (
@@ -161,13 +165,15 @@ static func _bears_on(state: Match, ship: Ship, other: Ship, to_larboard: bool) 
 
 
 func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
-	_discharge(state, ship, to_larboard)
+	var power: float = _discharge(state, ship, to_larboard)
 	ConvoySystem.provoke(state, target, ship.owner_id)
 	var landed: Dictionary = _landing(target.id, target.position)
 	var landing: Array[Hit] = _roll(state, ship, landed, 1.0)
 	_announce(state, ship, landed, to_larboard)
 	for hit: Hit in landing:
-		target.take_shot(hit.damage, ship.id)
+		target.take_shot(hit.damage * power, ship.id)
+		if hit.is_chained:
+			_tear_rigging(state.balance, ship, target)
 		target.shaken = minf(target.shaken + hit.shock, state.balance.max_shaken)
 	_land(
 		state, ship, landed, FogOfWar.witnesses(state, [target.position], [target.owner_id])
@@ -177,13 +183,13 @@ func _fire(state: Match, ship: Ship, target: Ship, to_larboard: bool) -> void:
 ## Seuls ceux qui voient la baleine voient tomber les boulets : ailleurs, ils trahiraient le
 ## baleinier caché qui la chasse.
 func _fire_on_whale(state: Match, ship: Ship, whale: Whale, to_larboard: bool) -> void:
-	_discharge(state, ship, to_larboard)
+	var power: float = _discharge(state, ship, to_larboard)
 	var landed: Dictionary = _landing(whale.id, whale.position)
 	var damage: float = 0.0
 	var landing: Array[Hit] = _roll(state, ship, landed, state.balance.whale_hit_share)
 	_announce(state, ship, landed, to_larboard)
 	for hit: Hit in landing:
-		damage += hit.damage
+		damage += hit.damage * power
 	var witnesses: Array[int] = []
 	for player_id: int in state.players:
 		if FogOfWar.sees_whale_well(state, player_id, whale):
@@ -192,14 +198,28 @@ func _fire_on_whale(state: Match, ship: Ship, whale: Whale, to_larboard: bool) -
 	WhalingSystem.wound(state, whale, damage, ship.owner_id)
 
 
-## Le flanc tire et recharge.
-func _discharge(state: Match, ship: Ship, to_larboard: bool) -> void:
-	var reload: float = state.balance.gun_reload_time_of(ship)
+## Le flanc tire et recharge. Donne la force de cette bordée, plus grande pour la première d'un
+## équipage qui l'a préparée.
+func _discharge(state: Match, ship: Ship, to_larboard: bool) -> float:
+	var reload: float = state.balance.gun_reload_time_of(ship) * BattleLine.reload_factor(state, ship)
+	var wait: int = state.balance.skill_bonus(ship.owner_id, &"first_broadside")
+	var is_first: bool = wait > 0 and ship.quiet_time >= wait
+	ship.quiet_time = 0.0
+	ship.calm_time = 0.0
 	if to_larboard:
 		ship.larboard_reload = reload
 	else:
 		ship.starboard_reload = reload
 	BoardingSystem.repel_boats(state, ship, to_larboard)
+	return state.balance.first_broadside_power if is_first else 1.0
+
+
+## Le boulet chaîné d'un joueur qui a cette compétence ralentit un moment sa cible.
+func _tear_rigging(balance: Balance, shooter: Ship, target: Ship) -> void:
+	var loss: int = balance.skill_bonus(shooter.owner_id, &"rigging_shot")
+	if loss > 0:
+		target.rigging_loss = loss / 100.0
+		target.rigging_time_left = balance.rigging_time
 
 
 func _announce(state: Match, ship: Ship, landed: Dictionary, to_larboard: bool) -> void:
@@ -235,7 +255,8 @@ func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[
 			if not ship.is_armed():
 				break
 			var damage: float = balance.ball_damage(ship, gun, ship.loaded_ammo(), distance)
-			chained.append(int(ship.loaded_ammo() == Ammo.CHAIN_SHOT))
+			var is_chained: bool = ship.loaded_ammo() == Ammo.CHAIN_SHOT
+			chained.append(int(is_chained))
 			ship.add_shots(ship.loaded_ammo(), -1)
 			ship.powder -= 1
 			var is_hit: bool = state.dice.randf() < chance
@@ -243,6 +264,7 @@ func _roll(state: Match, ship: Ship, landed: Dictionary, share: float) -> Array[
 			if is_hit:
 				var ball := Hit.new()
 				ball.damage = damage
+				ball.is_chained = is_chained
 				ball.shock = balance.gun_shock.get(gun, 0.0)
 				landing.append(ball)
 				places.append(target)
@@ -275,5 +297,7 @@ func _land(state: Match, ship: Ship, landed: Dictionary, witnesses: Array[int]) 
 ## Vrai si un tir de ce joueur touche ce navire. Un navire qu'il capture est épargné.
 static func can_be_hit(state: Match, shooter_owner_id: int, target: Ship) -> bool:
 	if target.owner_id == shooter_owner_id or target.is_out_of_combat() or target.hull <= 0.0:
+		return false
+	if target.last_stand > 0.0:
 		return false
 	return not BoardingSystem.is_spared_by(state, shooter_owner_id, target)

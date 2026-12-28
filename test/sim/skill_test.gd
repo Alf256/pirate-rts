@@ -32,7 +32,7 @@ func before_test() -> void:
 
 func test_a_specialty_is_chosen_once_whenever_the_player_wants() -> void:
 	assert_int(_player(LEARNED_ID).skill_points).is_equal(3)
-	assert_str(_learn(&"fair_wind")).contains("spécialité")
+	assert_str(_learn(&"battle_line")).contains("spécialité")
 	# Sans avoir choisi, on joue comme d'habitude.
 	assert_str(_submit(LEARNED_ID, MovementSystem.move_order(
 		[_ship(LEARNED_ID).id], FIELDS[LEARNED_ID]
@@ -43,7 +43,7 @@ func test_a_specialty_is_chosen_once_whenever_the_player_wants() -> void:
 	assert_int(_player(LEARNED_ID).specialty).is_equal(Skill.Specialty.ROYAL_NAVY)
 	assert_str(_learn(&"trade")).contains("autre spécialité")
 	assert_str(_learn(&"treasure_map")).contains("inconnue")
-	assert_str(_learn(&"fair_wind")).is_empty()
+	assert_str(_learn(&"battle_line")).is_empty()
 	assert_int(_player(LEARNED_ID).skill_points).is_equal(2)
 
 
@@ -70,15 +70,15 @@ func test_each_faction_chooses_among_its_own_three_specialties() -> void:
 func test_a_player_never_spends_points_it_does_not_have() -> void:
 	_choose(Skill.Specialty.ROYAL_NAVY)
 	_state.players[LEARNED_ID].skill_points = 1
-	_learn(&"fair_wind")
-	assert_str(_learn(&"carpenters")).is_equal("Il manque 1 point de compétence")
-	assert_str(_learn(&"fair_wind")).contains("déjà")
-	assert_array(_player(LEARNED_ID).skills).is_equal([&"fair_wind"])
+	_learn(&"battle_line")
+	assert_str(_learn(&"ship_carpenters")).is_equal("Il manque 1 point de compétence")
+	assert_str(_learn(&"battle_line")).contains("déjà")
+	assert_array(_player(LEARNED_ID).skills).is_equal([&"battle_line"])
 	SkillSystem.award(_state, LEARNED_ID, 1)
 	assert_array(_simulation.take_events(LEARNED_ID).map(
 		func(event: MatchEvent) -> StringName: return event.type
 	)).contains([SkillSystem.POINTS_EARNED])
-	assert_str(_learn(&"carpenters")).is_empty()
+	assert_str(_learn(&"ship_carpenters")).is_empty()
 	assert_int(_player(LEARNED_ID).skill_points).is_equal(0)
 
 
@@ -115,7 +115,7 @@ func test_each_tree_has_eight_skills_and_each_skill_an_effect() -> void:
 
 
 func test_an_opponent_learns_nothing_about_it() -> void:
-	_choose(Skill.Specialty.ROYAL_NAVY)
+	_choose(Skill.Specialty.TREASURE_FLEET)
 	_master(&"solid_oak")
 	_master(&"admiralty")
 	_ship(LEARNED_ID).position = _ship(OTHER_ID).position + Vector2(30, 0)
@@ -137,14 +137,14 @@ func test_an_opponent_learns_nothing_about_it() -> void:
 
 ## Une vue suffit à reprendre la partie après une coupure.
 func test_everything_is_found_again_after_a_reconnection() -> void:
-	_choose(Skill.Specialty.ROYAL_NAVY)
+	_choose(Skill.Specialty.TREASURE_FLEET)
 	_master(&"solid_oak")
 	_simulation.set_absent(LEARNED_ID, true)
 	_simulation.advance(5.0)
 	_simulation.set_absent(LEARNED_ID, false)
 	var view: PlayerView = _view(LEARNED_ID)
 	var player: Player = view.players[LEARNED_ID]
-	assert_int(player.specialty).is_equal(Skill.Specialty.ROYAL_NAVY)
+	assert_int(player.specialty).is_equal(Skill.Specialty.TREASURE_FLEET)
 	assert_array(player.skills).is_equal(_state.players[LEARNED_ID].skills)
 	assert_int(player.skill_points).is_equal(_state.players[LEARNED_ID].skill_points)
 	# Le jeu calcule les mêmes valeurs que l'hôte.
