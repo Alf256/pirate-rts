@@ -17,6 +17,7 @@ const RIGHT_EDGE: String = "edge_right"
 const RESERVE: String = "Reserve"
 const WATER_SAW: String = "WaterSaw"
 const NURSERY: String = "Nursery"
+const SCHOOL: String = "School"
 const FENCE: String = "Fence"
 const WIDE_FENCE: String = "WideFence"
 const TRAILS: String = "Trails"
@@ -252,6 +253,16 @@ func show_sawmill_extensions(index: int, saw_level: int, nursery_level: int) -> 
 		_add_annex(index, NURSERY, nursery_level, FactionModels.create(
 			FarmhouseModels.nursery_scene(_faction, nursery_level)
 		), FarmExtension.NURSERY)
+
+
+## L'école des mousses d'une cabane de pêcheur, un modèle par niveau.
+func show_school(index: int, level: int) -> void:
+	if _buildings[index] != Building.FISHING_HUT:
+		return
+	if _is_new_annex(index, SCHOOL, level):
+		var school: Node3D = FactionModels.create(FarmhouseModels.school_scene(level))
+		_add_annex(index, SCHOOL, level, school, FarmExtension.SCHOOL)
+		TownLife.animate(school, _faction, ModelScale.BUILDING)
 
 
 func _is_new_annex(index: int, title: String, level: int) -> bool:
