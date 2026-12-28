@@ -4,7 +4,7 @@ extends RefCounted
 ## coque, ses voiles et ses pavillons prennent les couleurs du camp qui le mène, même
 ## capturé. Fabriqués par `tools/models/ships.js`.
 
-enum Look { FRIGATE, GALLEON, BRIG, SHIP_OF_THE_LINE, WHALER, SCHOONER, PATACHE, XEBEC, AVISO, FISHING_BOAT, PIRAGUA }
+enum Look { FRIGATE, GALLEON, BRIG, SHIP_OF_THE_LINE, WHALER, SCHOONER, PATACHE, XEBEC, AVISO, FISHING_BOAT, PIRAGUA, OUTRIGGER, FISHING_CANOE, GREAT_PIROGUE }
 
 const SCENES: Dictionary[int, PackedScene] = {
 	Look.FRIGATE: preload("res://assets/models/ship_frigate.glb"),
@@ -18,6 +18,16 @@ const SCENES: Dictionary[int, PackedScene] = {
 	Look.AVISO: preload("res://assets/models/ship_aviso.glb"),
 	Look.FISHING_BOAT: preload("res://assets/models/fishing_boat.glb"),
 	Look.PIRAGUA: preload("res://assets/models/fishing_boat_pirate.glb"),
+	Look.OUTRIGGER: preload("res://assets/models/islander_outrigger.glb"),
+	Look.FISHING_CANOE: preload("res://assets/models/islander_fishing_canoe.glb"),
+	Look.GREAT_PIROGUE: preload("res://assets/models/islander_great_pirogue.glb"),
+}
+## Pirogues des Indigènes (`tools/models/islanders.py`) : leurs gens et leur voile sont dans le
+## modèle, sans pont, canon, ancre ni toile à teindre.
+const CANOES: Array[Look] = [Look.OUTRIGGER, Look.FISHING_CANOE, Look.GREAT_PIROGUE]
+## Leurs modèles n'ont pas la longueur commune des autres navires : ceci la leur donne.
+const CANOE_SIZES: Dictionary[int, float] = {
+	Look.OUTRIGGER: 1.25, Look.FISHING_CANOE: 1.43, Look.GREAT_PIROGUE: 0.88,
 }
 ## Cales des petits navires, les seuls qu'un port construit.
 const SLIPS: Dictionary[int, PackedScene] = {
@@ -25,6 +35,7 @@ const SLIPS: Dictionary[int, PackedScene] = {
 	Look.PATACHE: preload("res://assets/models/slip_patache.glb"),
 	Look.XEBEC: preload("res://assets/models/slip_xebec.glb"),
 	Look.AVISO: preload("res://assets/models/slip_aviso.glb"),
+	Look.OUTRIGGER: preload("res://assets/models/islander_canoe_slip.glb"),
 }
 ## Marins sur le pont.
 const CREW: Dictionary[int, int] = {
@@ -42,11 +53,13 @@ const FLAGSHIPS: Dictionary[int, Look] = {
 	ShipType.FRIGATE: Look.FRIGATE,
 	ShipType.GALLEON: Look.GALLEON,
 	ShipType.BRIG: Look.BRIG,
+	ShipType.PIROGUE: Look.GREAT_PIROGUE,
 }
 const SMALL_SHIPS: Dictionary[int, Look] = {
 	ShipType.FRIGATE: Look.SCHOONER,
 	ShipType.GALLEON: Look.PATACHE,
 	ShipType.BRIG: Look.XEBEC,
+	ShipType.PIROGUE: Look.OUTRIGGER,
 }
 const BIG_SHIPS: Dictionary[int, Look] = {
 	ShipClass.FRIGATE: Look.FRIGATE,
@@ -60,6 +73,7 @@ const FISHING_BOATS: Dictionary[int, Look] = {
 	Faction.FRENCH: Look.FISHING_BOAT,
 	Faction.SPANISH: Look.FISHING_BOAT,
 	Faction.PIRATE: Look.PIRAGUA,
+	Faction.ISLANDER: Look.FISHING_CANOE,
 }
 ## Bois et peinture de chaque coque.
 const HULLS: Dictionary[String, Dictionary] = {
@@ -101,8 +115,13 @@ static func look_of(type: int, faction: int, ship_class: int = ShipClass.NONE) -
 				return Look.AVISO
 			return SMALL_SHIPS[type]
 		ShipClass.FISHING_BOAT:
-			return FISHING_BOATS[FactionLook.of(faction)]
+			return FISHING_BOATS[faction]
 	return BIG_SHIPS[ship_class]
+
+
+## Échelle de ce modèle sur la carte.
+static func scale_of(look: Look, ship_class: int) -> float:
+	return ModelScale.SHIP * ModelScale.SHIP_CLASSES[ship_class] * CANOE_SIZES.get(look, 1.0)
 
 
 static func create(look: Look, faction: int) -> Node3D:

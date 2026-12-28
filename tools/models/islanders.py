@@ -673,9 +673,10 @@ def fish_badge(m):
 
 # Navires.
 
-def rower(m, x, facing, reach):
+def rower(m, x, facing, reach, z=0.0, number=None):
     """Pagayeur assis ; `reach` : le bord où plonge sa pagaie."""
-    with m.at(x, -1.02, 0, facing * 90, s=.43), m.joint(f'rower_{1 if x < 0 else 2}', 0, 2.4, 0):
+    number = number or (1 if x < 0 else 2)
+    with m.at(x, -1.02, z, facing * 90, s=.43), m.joint(f'rower_{number}', 0, 2.4, 0):
         torso(m)
         necklace(m)
         kilt(m, RED, 1.7)
@@ -684,7 +685,7 @@ def rower(m, x, facing, reach):
             m.tube([(side * .7, 2.2, .2), (side * .8, 2.35, 1.2), (side * .8, 1.6, 1.7)], [.55, .5, .4], SKIN, 10)
         with m.at(0, 6.05, .1, 0, -9):
             head(m)
-        with m.joint(f'paddle_{1 if x < 0 else 2}', 0, 4.3, .2):
+        with m.joint(f'paddle_{number}', 0, 4.3, .2):
             a, b = np.array([-reach * .5, 5.2, 1.7]), np.array([reach * 4.0, 2.3, 1.5])
             m.log(a, b, .11)
             way = b - a
@@ -697,21 +698,8 @@ def rower(m, x, facing, reach):
             fist(m, *h2, reach * 20)
 
 
-def outrigger_canoe():
-    m = Model(.055, 41)
-    m.moved = np.array([0, .3, 0])
-    hull = Hull(5.6, .95, .95, 1.3)
-    with m.at(y=.35):
-        hull.build(m, JADE)
-        for x in (-1.0, 1.05):
-            m.log((x, .02, -.95), (x, .02, .95), .09)
-    # Balancier, d'un seul bord.
-    for x in (-1.9, 1.9):
-        m.tube([(x, .55, -1.05), (x, .75, 1.2), (x, .6, 2.4), (x, .12, 3.1)], .12, WOOD, 8)
-        m.rope(x, .62, .92, .16, 3, .05, pitch=90)
-        m.rope(x, .1, 3.15, .3, 4, .06, roll=90)
-    m.tube([(-4.0, .22, 3.15), (-3.4, .02, 3.15), (3.4, .02, 3.15), (4.0, .22, 3.15)], [.14, .26, .26, .26, .14], '#b9814e', 10)
-    # Mât et voile en pince, tendue entre deux espars.
+def claw_sail(m):
+    """Mât et voile en pince, tendue entre deux espars, sous un panache."""
     m.log((0, -.4, 0), (0, 6.2, 0), .15)
     foot = np.array([0, 1.35, .2])
     tips = np.array([[-3.15, 6.5, .35], [3.15, 6.6, .35]])
@@ -742,6 +730,23 @@ def outrigger_canoe():
     for i, c in ((-1, RED), (1, GOLD), (0, BLUE)):
         with m.at(i * .06, 6.1, 0, roll=-i * 27):
             m.feather(1.05, .42, c)
+
+
+def outrigger_canoe():
+    m = Model(.055, 41)
+    m.moved = np.array([0, .3, 0])
+    hull = Hull(5.6, .95, .95, 1.3)
+    with m.at(y=.35):
+        hull.build(m, JADE)
+        for x in (-1.0, 1.05):
+            m.log((x, .02, -.95), (x, .02, .95), .09)
+    # Balancier, d'un seul bord.
+    for x in (-1.9, 1.9):
+        m.tube([(x, .55, -1.05), (x, .75, 1.2), (x, .6, 2.4), (x, .12, 3.1)], .12, WOOD, 8)
+        m.rope(x, .62, .92, .16, 3, .05, pitch=90)
+        m.rope(x, .1, 3.15, .3, 4, .06, roll=90)
+    m.tube([(-4.0, .22, 3.15), (-3.4, .02, 3.15), (3.4, .02, 3.15), (4.0, .22, 3.15)], [.14, .26, .26, .26, .14], '#b9814e', 10)
+    claw_sail(m)
     rower(m, -3.1, 1, 1)
     rower(m, 3.0, 1, -1)
     basket(m, -1.35, 0, .5, .85, (MANGO, GUAVA, MANGO, MANGO), .02)
@@ -753,6 +758,76 @@ def outrigger_canoe():
     m.clip('paddle-loop', 1.5, {'rower_1': lean, 'rower_2': lean, 'paddle_1': pull(1), 'paddle_2': pull(-1)}, 20)
     rest = lambda t: (0, 0, math.sin(t * math.tau) * 1.5)
     m.clip('idle-loop', 3.0, {'rower_1': rest, 'rower_2': rest, 'paddle_1': lambda t: (0, 0, 14), 'paddle_2': lambda t: (0, 0, -14)}, 12)
+    return m
+
+
+def parrot_prow(m):
+    """Tête de perroquet sculptée, tournée vers +x ; l'origine est au bas du cou."""
+    m.tube([(-.1, -.5, 0), (0, .1, 0), (.08, .7, 0)], [.3, .36, .42], RED, 10)
+    m.lathe([(.4, -.05), (.44, .06), (.4, .17)], GOLD, 12)
+    m.ball(.12, .98, 0, .6, .56, .46, RED)
+    m.tube([(.52, 1.12, 0), (.95, 1.06, 0), (1.16, .72, 0), (1.1, .42, 0)], [.31, .27, .17, .04], GOLD, 9)
+    for side in (-1, 1):
+        m.ball(.3, 1.1, side * .4, .19, .19, .1, '#fff6dc', ink=.03)
+        m.ball(.35, 1.1, side * .49, .09, .1, .05, INK, ink=0)
+    for turned, color in ((62, BLUE), (36, GOLD), (10, RED)):
+        with m.at(-.12, 1.36, 0, 0, 0, turned):
+            m.feather(1.0, .42, color)
+
+
+def great_pirogue():
+    """Navire amiral : deux coques sous une plateforme, une cabine de chaume et une grande voile."""
+    m = Model(.065, 61)
+    m.moved = np.array([0, .3, 0])
+    hull = Hull(7.0, .95, 1.0, 1.35)
+    for z, band in ((-1.75, RED), (1.75, JADE)):
+        with m.at(0, .35, z):
+            hull.build(m, band)
+            for end in (-1, 1):
+                with m.at(end * 6.72, 1.3, 0, 0 if end > 0 else 180, s=.92):
+                    parrot_prow(m)
+        for x in (-2.0, 2.0):
+            with m.at(x, .06, z + math.copysign(.98, z), 0 if z > 0 else 180):
+                emblem(m, 0, 0, 0, .62, -14)
+    # Traverses et plancher, d'une coque à l'autre.
+    for x in (-2.7, 0.0, 2.7):
+        m.log((x, .5, -2.75), (x, .5, 2.75), .15)
+        for side in (-1, 1):
+            m.rope(x, .5, side * 2.45, .19, 3, .055, pitch=90)
+    for i in range(9):
+        z = (i - 4) * .37
+        m.log((-3.45, .74, z), (3.45, .74, z), .19, ('#b9814e', '#a56d42', '#c08a56')[i % 3])
+    hut(m, -1.75, 0, 1.2, .95, 1.75, 4, JADE, y=.92, door=90, what=False)
+    with m.at(1.15, .55, 0, s=1.42):
+        claw_sail(m)
+    basket(m, 2.75, 1.0, .42, .7, (MANGO, GUAVA, MANGO, MANGO), .92)
+    basket(m, 2.75, -1.0, .42, .7, (PLUM, GUAVA, PLUM, PLUM), .92)
+    for number, x, z in ((1, -3.8, -1.75), (2, 3.7, -1.75), (3, -3.8, 1.75), (4, 3.7, 1.75)):
+        rower(m, x, 1, 1 if z < 0 else -1, z, number)
+    # Les quatre pagaies plongent ensemble, chaque bord vers le large.
+    def pull(reach):
+        return lambda t: (reach * math.cos(t * math.tau) * -24, 0, reach * (math.sin(t * math.tau) * 11 + 4))
+    lean = lambda t: (0, 0, -math.cos(t * math.tau) * 9)
+    rest = lambda t: (0, 0, math.sin(t * math.tau) * 1.5)
+    sides = {1: 1, 2: 1, 3: -1, 4: -1}
+    m.clip('paddle-loop', 1.7, {f'rower_{n}': lean for n in sides} | {f'paddle_{n}': pull(r) for n, r in sides.items()}, 20)
+    m.clip('idle-loop', 3.0, {f'rower_{n}': rest for n in sides} | {f'paddle_{n}': (lambda t, r=r: (0, 0, r * 14)) for n, r in sides.items()}, 12)
+    return m
+
+
+def canoe_slip():
+    """Le tronc brut, puis creusé, sur ses rondins ; le navire fini le remplace."""
+    m = Model(.05, 43)
+    for x in (-2.9, 0, 2.9):
+        m.log((x, -.72, -1.5), (x, -.72, 1.5), .22)
+    with m.joint('stage_1_1', 0, 0, 0):
+        trunk(m, (-5.0, .2, 0), (5.0, .2, 0), .72)
+    with m.joint('stage_2_2', 0, 0, 0):
+        with m.at(y=.65):
+            Hull(5.6, .95, .95, 1.3).build(m, '#b9814e')
+        for x, z in ((-1.6, 1.5), (.9, 1.7), (2.2, -1.5), (-.4, -1.6)):
+            with m.at(x, -.8, z, x * 90):
+                m.slab([(-.3, -.12), (.32, -.1), (.2, .12), (-.24, .1)], .08, '#d6a56a')
     return m
 
 
@@ -1128,13 +1203,13 @@ def quarry():
 
 MODELS = {
     'islander_pueblo': (el_pueblo, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
-    'islander_outrigger': (outrigger_canoe, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
+    'islander_outrigger': (outrigger_canoe, 1.0), 'islander_canoe_slip': (canoe_slip, 1.0), 'islander_great_pirogue': (great_pirogue, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
 }
 
 def make(name):
     build, scale = MODELS[name]
     # Les pirogues sont dessinées dans leur longueur : leur avant est déjà vers +X.
-    build().write(FOLDER / f'{name}.glb', scale, 0 if name in ('islander_outrigger', 'islander_fishing_canoe') else 90)
+    build().write(FOLDER / f'{name}.glb', scale, 0 if name in ('islander_outrigger', 'islander_canoe_slip', 'islander_great_pirogue', 'islander_fishing_canoe') else 90)
 
 
 if __name__ == '__main__':

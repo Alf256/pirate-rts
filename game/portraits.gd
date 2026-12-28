@@ -55,6 +55,12 @@ const SHIP_MODELS: Dictionary[int, Dictionary] = {
 	ShipModels.Look.PIRAGUA: {
 		Faction.PIRATE: preload("res://assets/hud/ships/fishing_boat_pirate.png"),
 	},
+	ShipModels.Look.OUTRIGGER: {
+		Faction.ISLANDER: preload("res://assets/hud/ships/outrigger_islander.png"),
+	},
+	ShipModels.Look.FISHING_CANOE: {
+		Faction.ISLANDER: preload("res://assets/hud/ships/fishing_canoe_islander.png"),
+	},
 	ShipModels.Look.AVISO: {
 		Faction.ENGLISH: preload("res://assets/hud/ships/aviso_english.png"),
 	},
@@ -228,7 +234,13 @@ const RESERVES: Dictionary[int, Texture2D] = {
 ## Un navire amiral a le portrait de son type, même capturé ; les autres, la photo de leur modèle.
 static func ship(type: int, faction: int, ship_class: int = ShipClass.NONE) -> Texture2D:
 	if ship_class != ShipClass.NONE:
-		return SHIP_MODELS[ShipModels.look_of(type, faction, ship_class)][FactionLook.of(faction)]
+		var images: Dictionary = SHIP_MODELS[ShipModels.look_of(type, faction, ship_class)]
+		if images.has(Faction.ISLANDER):
+			# Une pirogue ne change pas de couleurs, même prise.
+			return images[Faction.ISLANDER]
+		return images[FactionLook.of(faction)]
+	if type == ShipType.PIROGUE:
+		return SHIPS[Faction.ISLANDER]
 	if type == ShipType.of_faction(faction):
 		return SHIPS[faction]
 	return SHIPS[Faction.SPANISH if type == ShipType.GALLEON else Faction.FRENCH]

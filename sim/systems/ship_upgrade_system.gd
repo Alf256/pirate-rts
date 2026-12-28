@@ -29,6 +29,7 @@ func rejection_for(state: Match, _player_id: int, order: Order) -> String:
 	if ORDERS.find_key(order.type) not in ShipUpgrade.choices(ship):
 		return (
 			"Un baleinier a ses propres améliorations" if ship.ship_class == ShipClass.WHALER
+			else "Une pirogue n'a pas de canon à améliorer" if ship.is_pirogue()
 			else "Seul un baleinier a ces améliorations"
 		)
 	if ShipUpgrade.open_count(ship) == 0:

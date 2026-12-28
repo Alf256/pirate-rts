@@ -28,7 +28,7 @@ func _ready() -> void:
 		button.text = CAPTIONS[stance]
 		button.tooltip_text = "%s\n%s" % [FireStance.NAMES[stance], HINTS[stance]]
 		button.pressed.connect(func() -> void:
-			order_given.emit(FireStanceSystem.set_order(_ids(_ships()), stance))
+			order_given.emit(FireStanceSystem.set_order(_ids(_gunners()), stance))
 			_refresh()
 		)
 	_fire.pressed.connect(func() -> void:
@@ -55,8 +55,10 @@ func _refresh() -> void:
 	visible = not ships.is_empty()
 	if not visible:
 		return
+	var gunners: Array[Ship] = _gunners()
+	(%Stances as Control).visible = not gunners.is_empty()
 	for stance: int in FireStance.ALL:
-		(_stances[stance] as Button).set_pressed_no_signal(ships.all(
+		(_stances[stance] as Button).set_pressed_no_signal(gunners.all(
 			func(ship: Ship) -> bool: return ship.fire_stance == stance
 		))
 	_anchor.show_ships(ships, _view.balance())
@@ -84,8 +86,13 @@ func _ships() -> Array[Ship]:
 	return ships
 
 
+## Une pirogue n'aura jamais de canon à commander.
+func _gunners() -> Array[Ship]:
+	return _ships().filter(func(ship: Ship) -> bool: return not ship.is_pirogue())
+
+
 func _waiting() -> Array[Ship]:
-	return _ships().filter(
+	return _gunners().filter(
 		func(ship: Ship) -> bool: return ship.fire_stance == FireStance.ON_COMMAND
 	)
 
