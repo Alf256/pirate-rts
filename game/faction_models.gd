@@ -219,6 +219,7 @@ const SAILORS: Dictionary[int, PackedScene] = {
 	Faction.FRENCH: preload("res://assets/models/sailors_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/sailors_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/sailors_pirate.glb"),
+	Faction.ISLANDER: preload("res://assets/models/islander_sailors.glb"),
 }
 ## Figurants des bâtiments, un par métier.
 const WORKERS: Dictionary[int, PackedScene] = {
@@ -233,6 +234,7 @@ const CAPTAINS: Dictionary[int, PackedScene] = {
 	Faction.FRENCH: preload("res://assets/models/captains_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/captains_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/captains_pirate.glb"),
+	Faction.ISLANDER: preload("res://assets/models/islander_captains.glb"),
 }
 ## Groupes de six soldats, un maillage par soldat.
 const SOLDIERS: Dictionary[int, PackedScene] = {
@@ -473,6 +475,8 @@ const TOON: Dictionary[String, Material] = {
 	"ink": preload("res://assets/models/toon_ink.tres"),
 	"toon_limbs": preload("res://assets/models/toon_limbs.tres"),
 	"ink_limbs": preload("res://assets/models/ink_limbs.tres"),
+	"toon_sailors": preload("res://assets/models/toon_sailors.tres"),
+	"ink_sailors": preload("res://assets/models/ink_sailors.tres"),
 }
 
 
@@ -531,6 +535,18 @@ static func material_of(mesh: Mesh) -> Material:
 		painted.set_shader_parameter(PAINT, (own as BaseMaterial3D).albedo_texture)
 		own.set_meta(PAINT, painted)
 	return own.get_meta(PAINT)
+
+
+## Peint un marin ou un capitaine dessiné en série. Ceux des Indigènes ont deux matières, la
+## peinture puis le trait : elles vont sur le maillage, que toute la série partage.
+static func dress_crew(crew: MultiMeshInstance3D) -> void:
+	var mesh: Mesh = crew.multimesh.mesh
+	if not TOON.has(mesh.surface_get_material(0).resource_name):
+		crew.material_override = material_of(mesh)
+		return
+	crew.material_override = null
+	for surface: int in mesh.get_surface_count():
+		mesh.surface_set_material(surface, TOON[mesh.surface_get_material(surface).resource_name])
 
 
 ## Le même maillage porte sa peinture et son trait : une matière par surface.
