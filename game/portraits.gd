@@ -82,6 +82,13 @@ const SPECIALISTS: Dictionary[int, Texture2D] = {
 ## Bâtiments indigènes, comme dans `FactionModels.VILLAGE`.
 const VILLAGE: Dictionary[int, Texture2D] = {
 	Building.WAREHOUSE: preload("res://assets/hud/actions/warehouse_islander.png"),
+	Building.FISHING_HUT: preload("res://assets/hud/actions/fishing_village_islander.png"),
+	Building.SAWMILL: preload("res://assets/hud/actions/loggers_camp_islander.png"),
+}
+const VILLAGE_CAMPS: Dictionary[int, Texture2D] = {
+	Goods.FOOD: preload("res://assets/hud/actions/gatherers_camp_islander.png"),
+	Goods.FURS: preload("res://assets/hud/actions/hunters_camp_islander.png"),
+	Goods.STONE: preload("res://assets/hud/actions/quarry_islander.png"),
 }
 const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WAREHOUSE: {
@@ -179,7 +186,7 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	},
 }
 
-## Ce que l'on bâtit sur chaque gisement, le même pour tous les camps.
+## Ce que l'on bâtit sur chaque gisement, le même pour tous les camps sauf les Indigènes.
 const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.FOOD: preload("res://assets/hud/actions/field.png"),
 	Goods.STONE: preload("res://assets/hud/actions/quarry.png"),
@@ -194,6 +201,7 @@ const MILLS: Dictionary[int, Texture2D] = {
 	Faction.SPANISH: preload("res://assets/hud/actions/mill_spanish.png"),
 	Faction.PIRATE: preload("res://assets/hud/actions/mill_pirate.png"),
 }
+const BAKERY: Texture2D = preload("res://assets/hud/actions/bakery_french.png")
 const GRANARIES: Dictionary[int, Texture2D] = {
 	Faction.FRENCH: preload("res://assets/hud/actions/granary_french.png"),
 	Faction.SPANISH: preload("res://assets/hud/actions/granary_spanish.png"),
@@ -232,11 +240,19 @@ static func building(kind: int, faction: int) -> Texture2D:
 	return BUILDINGS[kind][FactionLook.of(Building.style_of(kind, faction))]
 
 
+static func exploitation(goods: int, faction: int) -> Texture2D:
+	if faction == Faction.ISLANDER and VILLAGE_CAMPS.has(goods):
+		return VILLAGE_CAMPS[goods]
+	return EXPLOITATIONS[goods]
+
+
 ## `is_field` : le grenier d'un champ de nourriture, ou la réserve d'une autre exploitation.
 static func extension(kind: int, faction: int, is_field: bool) -> Texture2D:
 	var images: Dictionary[int, Texture2D] = GRANARIES if is_field else RESERVES
 	if kind == FarmExtension.INDIGO_WORKS:
 		return INDIGO_WORKS
+	if kind == FarmExtension.BAKERY:
+		return BAKERY
 	match kind:
 		FarmExtension.MILL:
 			images = MILLS

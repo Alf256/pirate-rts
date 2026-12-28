@@ -78,6 +78,13 @@ const NAMES: Dictionary[int, String] = {
 }
 
 
+## Le nom de ce bâtiment dans ce camp.
+static func title(building: int, faction: int) -> String:
+	if building == FISHING_HUT and faction == Faction.ISLANDER:
+		return "Village de pêche"
+	return NAMES[building]
+
+
 ## `Lighthouse` en donne l'effet.
 static func is_lighthouse(building: int) -> bool:
 	return building in [LIGHTHOUSE, WRECKERS_LIGHT]

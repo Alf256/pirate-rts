@@ -1,7 +1,7 @@
 class_name FarmGate
 extends RefCounted
-## L'ouverture dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs. Le modèle tourne d'un quart de tour à la fois pour la
-## présenter au port, et la route y finit.
+## L'ouverture dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs. Le modèle
+## tourne d'un quart de tour à la fois pour la présenter au port, et la route y finit.
 
 ## Moitié de la clôture dans tools/models/farms.js. L'ouverture est dans son côté +y.
 const FENCE: Vector2 = Vector2(6.2, 5.2)
@@ -15,9 +15,9 @@ const BLOCKED: float = 10.0
 
 
 ## Quart de tour du modèle : son ouverture regarde le port, ou un côté voisin si le sol
-## manque de ce côté-là, ou si c'est celui de la cour, `taken`. `SeaMap.gate_turn` le retient.
+## manque de ce côté-là, ou si la cour ou le blé le prend, `taken`. `SeaMap.gate_turn` le retient.
 static func find_turn(
-	map: SeaMap, deposit: Deposit, port: Vector2, taken: Vector2 = Vector2.ZERO
+	map: SeaMap, deposit: Deposit, port: Vector2, taken: PackedVector2Array = []
 ) -> float:
 	var to_port: float = deposit.position.angle_to_point(port)
 	var best: float = 0.0
@@ -27,7 +27,7 @@ static func find_turn(
 		var cost: float = absf(angle_difference(turn + PI / 2.0, to_port))
 		if _is_blocked(map, _door(deposit, turn)):
 			cost += BLOCKED
-		if Vector2.DOWN.rotated(turn).dot(taken) > 0.7:
+		if _is_taken(Vector2.DOWN.rotated(turn), taken):
 			cost += BLOCKED * 2.0
 		if cost < least:
 			least = cost
@@ -35,17 +35,24 @@ static func find_turn(
 	return best
 
 
-## L'ouverture, puis les côtés sans cour, au cas où rien ne mène à elle : la route s'arrête
+## L'ouverture, puis les côtés libres, au cas où rien ne mène à elle : la route s'arrête
 ## alors au pied de la clôture.
-static func doors(deposit: Deposit, turn: float, taken: Vector2) -> Array[Doorway]:
+static func doors(deposit: Deposit, turn: float, taken: PackedVector2Array) -> Array[Doorway]:
 	var found: Array[Doorway] = [_door(deposit, turn)]
 	for side: float in [PI / 2.0, -PI / 2.0, PI]:
 		var outward: Vector2 = Vector2.DOWN.rotated(side)
-		if outward.rotated(turn).dot(taken) > 0.7:
+		if _is_taken(outward.rotated(turn), taken):
 			continue
 		var reach: float = absf(outward.dot(FENCE)) + ROOM
 		found.append(Doorway.create(deposit.position, outward.rotated(turn), reach))
 	return found
+
+
+static func _is_taken(side: Vector2, taken: PackedVector2Array) -> bool:
+	for other: Vector2 in taken:
+		if side.dot(other) > 0.7:
+			return true
+	return false
 
 
 ## Ce qu'une route contourne : x et y, puis le rayon.

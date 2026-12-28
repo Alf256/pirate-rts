@@ -18,11 +18,15 @@ var _doors: Array[Vector2i] = []
 ## Pour chaque modèle posé, ses rangées et le passage de la grille à son plan.
 var _plans: Array[Array] = []
 var _placings: Array[Transform2D] = []
+## Ce qu'on contourne sans en avoir le plan : x et y, puis le rayon.
+var _blocks: Array[Vector3] = []
 
 
 ## `pieces` : chaque modèle posé, et sa place sans son échelle. `spots` : l'exploitation et sa
-## maison.
-static func across(pieces: Dictionary[PackedScene, Transform3D], spots: Array[Vector2]) -> FarmPath:
+## maison. `blocks` : ce qu'on contourne en rond, x et y, puis le rayon.
+static func across(
+	pieces: Dictionary[PackedScene, Transform3D], spots: Array[Vector2], blocks: Array[Vector3] = []
+) -> FarmPath:
 	var path := FarmPath.new()
 	var area := Rect2(spots[0], Vector2.ZERO)
 	for spot: Vector2 in spots:
@@ -34,6 +38,16 @@ static func across(pieces: Dictionary[PackedScene, Transform3D], spots: Array[Ve
 	path._grid.update()
 	for scene: PackedScene in pieces:
 		path._add(scene.resource_path.get_file().get_basename(), pieces[scene])
+	path._blocks = blocks
+	for block: Vector3 in blocks:
+		var middle := Vector2(block.x, block.y)
+		var box := Rect2i(((middle - Vector2.ONE * block.z) / CELL).floor(), Vector2i.ONE * (
+			ceili(block.z * 2.0 / CELL) + 1
+		)).intersection(path._grid.region)
+		for y: int in range(box.position.y, box.end.y):
+			for x: int in range(box.position.x, box.end.x):
+				if (Vector2(x, y) * CELL).distance_to(middle) < block.z:
+					path._grid.set_point_solid(Vector2i(x, y))
 	return path
 
 
@@ -117,6 +131,9 @@ func _is_straight(one: Vector2i, other: Vector2i) -> bool:
 	var aside: Vector2 = Vector2(other - one).normalized().orthogonal() * 0.75
 	for step: int in range(1, steps):
 		var spot: Vector2 = Vector2(one).lerp(Vector2(other), float(step) / steps)
+		for block: Vector3 in _blocks:
+			if (spot * CELL).distance_to(Vector2(block.x, block.y)) < block.z:
+				return false
 		for index: int in _plans.size():
 			for beside: Vector2 in [spot, spot + aside, spot - aside]:
 				if _is_marked(_plans[index], _placings[index] * beside):

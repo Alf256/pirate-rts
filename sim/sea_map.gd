@@ -129,11 +129,16 @@ func mill_place(field: Deposit) -> Vector2:
 	return farm_yard(field).mill_place()
 
 
+## Où se bâtit la boulangerie de ce champ de nourriture, de l'autre côté de la maison.
+func bakery_place(field: Deposit) -> Vector2:
+	return farm_yard(field).bakery_place()
+
+
 ## De combien tourne l'exploitation que ce port bâtit là, pour lui présenter son ouverture.
 func gate_turn(deposit: Deposit, port: Vector2) -> float:
 	var turns: Dictionary = _gate_turns.get_or_add(deposit, {})
 	if not turns.has(port):
-		turns[port] = FarmGate.find_turn(self, deposit, port, farm_yard(deposit).outward)
+		turns[port] = FarmGate.find_turn(self, deposit, port, farm_yard(deposit).taken_sides())
 	return turns[port]
 
 

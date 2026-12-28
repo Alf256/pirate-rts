@@ -33,7 +33,13 @@ func show_view(view: PlayerView) -> void:
 	# Une exploitation dort la nuit, et rien d'autre n'arrête ses ouvriers.
 	var is_rest: bool = not DayCycle.is_work_time(view.balance(), view.time)
 	var states: Dictionary[Deposit, int] = {}
+	var works: Dictionary[Deposit, Worksite] = {}
+	var balance: Balance = view.balance()
 	for site: Worksite in view.worksites.values():
+		if site.kind in [Worksite.Kind.EXTENSION, Worksite.Kind.UPGRADE] and site.goods != Goods.NONE:
+			works[_map.deposit_for(
+				view.ports[site.port_id].position, _harvest_range, site.goods
+			)] = site
 		if site.kind == Worksite.Kind.EXPLOITATION:
 			states[_map.deposit_for(
 				view.ports[site.port_id].position, _harvest_range, site.goods
@@ -42,6 +48,9 @@ func show_view(view: PlayerView) -> void:
 		for goods: int in port.opened:
 			var opened: Deposit = _map.deposit_for(port.position, _harvest_range, goods)
 			states[opened] = DepositNode.OPENED
+			_nodes[opened].set_village(
+				view.players[port.owner_id].faction == Faction.ISLANDER
+			)
 			_nodes[opened].show_state(DepositNode.OPENED)
 			if opened.rock == Vector2.ZERO:
 				_nodes[opened].show_turn(_map.gate_turn(opened, port.position))
@@ -49,11 +58,22 @@ func show_view(view: PlayerView) -> void:
 				view.players[port.owner_id].faction, port.opened_level(goods),
 				_map.farm_yard(opened),
 				FarmExtension.level_of(port, FarmExtension.RESERVE, goods, -1),
-				FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1)
+				FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1),
+				FarmExtension.level_of(port, FarmExtension.BAKERY, goods, -1),
+				works.get(opened),
+				FarmDomain.of_farm(balance, _map, port, view.worksites_of(port.id), opened),
+				port.roads
 			)
 			_nodes[opened].show_workers(view.players[port.owner_id].faction, is_rest)
 	for deposit: Deposit in _nodes:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
+
+
+## La clôture de cette exploitation s'efface le temps de placer une extension.
+func cover_fence(port_id: int, goods: int, is_covered: bool) -> void:
+	var port: Port = _ports.get(port_id)
+	if port != null:
+		_nodes[_map.deposit_for(port.position, _harvest_range, goods)].cover_fence(is_covered)
 
 
 ## 0 : aucun port sélectionné.

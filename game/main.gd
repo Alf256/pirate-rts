@@ -6,6 +6,7 @@ const HOME_SCENE: PackedScene = preload("res://ui/home_screen.tscn")
 const LOBBY_SCENE: PackedScene = preload("res://ui/lobby_screen.tscn")
 const MATCH_SCENE: PackedScene = preload("res://game/match_scene.tscn")
 const MATCH_MENU_SCENE: PackedScene = preload("res://ui/match_menu.tscn")
+const PAUSE_SCENE: PackedScene = preload("res://ui/pause_screen.tscn")
 const VICTORY_SCENE: PackedScene = preload("res://ui/victory_screen.tscn")
 
 ## Présent une fois la partie terminée.
@@ -66,6 +67,9 @@ func _on_match_started(client: MatchClient) -> void:
 	menu.leave_requested.connect(_session.leave)
 	client.view_received.connect(menu.show_view)
 	scene.add_child(menu)
+	var pause: PauseScreen = PAUSE_SCENE.instantiate()
+	pause.setup(client)
+	scene.add_child(pause)
 	client.event_received.connect(
 		func(event: MatchEvent) -> void:
 			if event.type == VictorySystem.MATCH_OVER:

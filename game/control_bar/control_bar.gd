@@ -10,6 +10,8 @@ signal port_selected(port_id: int)
 signal port_opened(port_id: int)
 ## Le joueur doit choisir où ce port bâtira.
 signal place_wanted(building: int, port_id: int)
+## Une extension d'exploitation dont le joueur choisit la place.
+signal extension_wanted(order: Order)
 ## Le joueur doit choisir le gisement où ce port bâtira une exploitation.
 signal deposit_wanted(goods: int, port_id: int)
 
@@ -40,6 +42,7 @@ func _ready() -> void:
 	_port_menu.deposit_wanted.connect(deposit_wanted.emit)
 	_barracks_menu.order_given.connect(order_given.emit)
 	building_menu.order_given.connect(order_given.emit)
+	building_menu.extension_wanted.connect(extension_wanted.emit)
 	_port_menu.yield_to(building_menu.is_under)
 	_ship_panel.order_given.connect(order_given.emit)
 	_ammo_choice.order_given.connect(order_given.emit)

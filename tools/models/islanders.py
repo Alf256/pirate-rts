@@ -1002,8 +1002,132 @@ def marmoset():
     return m
 
 
+def axe(m, s=1.0):
+    """Hache de pierre dressée depuis le bas du manche, tranchant vers +x."""
+    with m.at(s=s):
+        m.log((0, 0, 0), (0, 2.3, 0), .07)
+        m.slab([(-.26, 1.72), (.2, 1.66), (.7, 1.42), (.82, 1.95), (.7, 2.44), (.2, 2.2), (-.26, 2.14)], .17, '#8d99a0')
+        m.rope(0, 1.94, 0, .13, 3, .055)
+
+
+def pick(m, s=1.0):
+    """Pic à pointe de pierre."""
+    with m.at(s=s):
+        m.log((0, 0, 0), (0, 2.3, 0), .07)
+        m.tube([(-1.0, 1.55, 0), (-.5, 2.0, 0), (0, 2.12, 0), (.5, 2.0, 0), (1.0, 1.55, 0)], [.03, .13, .15, .13, .03], '#8d99a0', 7, 3)
+        m.rope(0, 2.05, 0, .16, 3, .055)
+
+
+def crossed(m, tool, y, z, s):
+    """Deux outils en croix sur un toit, chaque tranchant vers l'extérieur."""
+    for side in (-1, 1):
+        with m.at(0, y, z, 0, -34), m.at(-side * .92, -.95, side * .06, 0, 0, -side * 42):
+            with m.at(yaw=0 if side > 0 else 180):
+                tool(m, s)
+
+
+def trunk(m, a, b, r):
+    """Tronc coupé : écorce sombre, bouts clairs et cernés."""
+    m.tube([a, b], r, '#7a5337', 12, 1, None, False, 30, '#e2b06a')
+    a, b = np.array(a, float), np.array(b, float)
+    way = (b - a) / np.linalg.norm(b - a)
+    for end, sign in ((a, -1), (b, 1)):
+        m.tube([end, end + way * sign * .012], r * .55, '#c48d4a', 12, 1, 0, False, 30, '#c48d4a')
+        m.tube([end, end + way * sign * .024], r * .36, '#e2b06a', 12, 1, 0, False, 30, '#e2b06a')
+
+
+def loggers_camp():
+    m = Model(.045, 41)
+    plinth(m, 4.5, 3.7, 0, .2)
+    hut(m, -.75, -1.0, 1.85, 1.45, 3.1, 4, BLUE, what=lambda: (m.slab([(-.08, -.5), (.08, -.5), (.09, -.12), (-.09, -.12)], .3, GOLD, 0), m.slab(smooth([(-.5, -.12), (-.4, .2), (-.24, .44), (0, .54), (.24, .44), (.4, .2), (.5, -.12)], 3, True), .3, GOLD, 0)))
+    with m.at(-.75, 0, 0):
+        crossed(m, axe, 3.1, .74, 1.12)
+    # Les troncs attendent, empilés.
+    for x, y in ((2.1, .4), (2.86, .4), (3.62, .4), (2.48, 1.06), (3.24, 1.06), (2.86, 1.72)):
+        trunk(m, (x, y, -1.9), (x, y, .5 + .1 * math.sin(x * 9)), .38)
+    for x in (1.62, 4.1):
+        for z in (-1.5, .1):
+            m.log((x, -.3, z), (x, 1.5, z), .09)
+    # Un tronc sur ses chevalets, à moitié scié.
+    for x in (-.55, 1.35):
+        for a in (-1, 1):
+            m.log((x, -.1, 2.75 + a * .5), (x, 1.05, 2.75 - a * .3), .08)
+    trunk(m, (-1.3, .98, 2.75), (2.2, .98, 2.75), .33)
+    with m.at(.4, 1.28, 2.75, 90, 0, -7):
+        teeth = [(1.0 - .1 * i, -.16 if i % 2 else -.04) for i in range(21)]
+        m.slab([(-1.0, .16), (1.0, .16)] + teeth, .05, '#c3ced2')
+        for a in (-1, 1):
+            m.log((a * 1.05, -.22, 0), (a * 1.05, .5, 0), .07)
+    # Planches et souche.
+    for i in range(4):
+        for k in (-1, 0, 1):
+            with m.at(-3.0 + .08 * (i % 2), .12 + i * .17, 2.0 + k * .36, 3 * (i % 2)):
+                m.slab([(-1.05, -.07), (1.05, -.07), (1.05, .07), (-1.05, .07)], .32, '#d9a24a' if (i + k) % 2 else '#c98d3f')
+    m.lathe([(.55, -.1), (.42, .12), (.38, .5)], '#7a5337', 10, x=3.35, z=2.4)
+    m.lathe([(0, .5), (.38, .5), (.38, .54), (0, .54)], '#e2b06a', 10, x=3.35, z=2.4)
+    with m.at(4.3, 1.5, 2.4, 0, 0, 138):
+        axe(m, .72)
+    rock(m, -4.0, .4, .34)
+    bush(m, -3.6, -1.4, .7)
+    return m
+
+
+def crag(m, x, z, r, h, turn=0, color='#8f8373'):
+    """Pan de roche à facettes, le dessus plus clair."""
+    with m.at(x, 0, z, turn):
+        n = 6
+        t = (np.arange(n) + m.rnd.uniform(-.18, .18, n)) / n * math.tau
+        k = m.rnd.uniform(.86, 1.12, n)
+        rows = [np.stack([np.cos(t) * r * a * k, np.full(n, y) + (m.rnd.uniform(-.12, .12, n) if y > 0 else 0), np.sin(t) * r * a * k], 1) for a, y in ((1.08, -2.0), (1.0, h * .42), (.98, h * .45), (.95, h * .93), (.86, h))]
+        rows.append(np.tile([[0, h * 1.02, 0]], (n, 1)))
+        pts, tri = grid(rows)
+        high = pts[tri].mean(1)[:, 1]
+        m.add(pts, tri, [mix(color, '#fff0cc', .42) if y > h * .9 else mix(color, '#fff0cc', .14) if y > h * .43 else color for y in high], None, 12)
+
+
+def block(m, x, z, w=.62, h=.7, d=.6, y=0.0, yaw=0.0, color='#c9c2ac'):
+    with m.at(x, y + h / 2, z, yaw):
+        m.slab([(-w, -h / 2), (w, -h / 2), (w, h / 2), (-w, h / 2)], d * 2, color, edge=mix(color, INK, .12))
+        for a in (-.4, .2):
+            m.tube([(w * a, h * .1, d + .01), (w * (a + .3), h * .16, d + .01)], .025, mix(color, INK, .5), 4, 1, 0)
+
+
+def quarry():
+    """La carrière : ses gradins de roche s'adossent à la montagne."""
+    m = Model(.05, 51)
+    plinth(m, 6.7, 4.6, 0, 1.2, 1.2)
+    for x, z, r, h, turn in ((-5.0, -4.2, 2.4, 3.4, 10), (-2.0, -5.2, 2.7, 5.2, 40), (1.4, -5.6, 2.8, 6.1, 5), (4.6, -4.8, 2.5, 4.5, 25), (6.0, -2.6, 1.6, 2.4, 50), (-6.2, -2.0, 1.5, 1.9, 0), (2.9, -3.3, 1.7, 2.6, 15), (.4, -3.7, 1.6, 1.7, 33)):
+        crag(m, x, z, r, h, turn)
+    for x, z, y in ((-4.8, -4.0, 3.4), (1.0, -5.4, 6.1), (4.9, -4.7, 4.5)):
+        for a in (-.3, 0, .3):
+            m.lathe([(.1, 0), (.01, .5 - abs(a) * .5)], '#5f9a12', 5, 0, x=x + a, y=y - .05, z=z + a * .6)
+    hut(m, -2.5, -.1, 1.95, 1.5, 3.2, 4, PLUM, walls='#c9c2ac', what=lambda: m.slab([(-.48, -.32), (-.36, .14), (-.06, .4), (.34, .24), (.5, -.32)], .3, GOLD, 0))
+    with m.at(-2.5, 0, 0):
+        crossed(m, pick, 3.2, 1.74, 1.12)
+    # La chèvre lève un bloc.
+    top = (2.7, 4.3, 1.0)
+    for foot in ((1.1, -.2, 2.0), (4.3, -.2, 2.0), (2.7, -.2, -1.2)):
+        m.log(foot, top, .13)
+    m.rope(2.7, 4.1, 1.0, .24, 3, .08)
+    m.tube([(2.7, 4.0, 1.0), (2.7, 2.35, 1.0)], .06, '#e3c98d', 6, 1)
+    for a in (-1, 1):
+        m.tube([(2.7, 2.35, 1.0), (2.7 + a * .66, 1.95, 1.0), (2.7 + a * .66, 1.2, 1.0)], .05, '#e3c98d', 6, 1)
+    block(m, 2.7, 1.0, y=1.2)
+    # Blocs prêts et éclats.
+    block(m, -5.3, 2.6, yaw=8)
+    block(m, -3.85, 3.0, color='#b9b29a', yaw=-6)
+    block(m, -4.6, 2.75, y=.7, yaw=14, color='#d6cfb8')
+    block(m, .9, 3.9, yaw=-12, color='#b9b29a')
+    for x, z, r in ((-1.9, 3.9, .3), (-.6, 4.4, .22), (2.4, 4.0, .3), (5.2, 2.9, .5), (5.9, 1.9, .36)):
+        rock(m, x, z, r)
+    with m.at(4.5, .05, 3.6, 20, 0, -24):
+        pick(m, .85)
+    bush(m, -6.2, .8, .7)
+    return m
+
+
 MODELS = {
-    'islander_pueblo': (el_pueblo, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0),
+    'islander_pueblo': (el_pueblo, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
     'islander_outrigger': (outrigger_canoe, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
 }
 

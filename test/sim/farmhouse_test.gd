@@ -160,7 +160,8 @@ func test_the_yard_of_a_house_touches_its_field() -> void:
 		# Un des trois côtés sans ouverture.
 		assert_float(outward.dot(Vector2.DOWN)).is_less(0.01)
 		var reach: float = absf(outward.dot(FarmGate.FENCE))
-		assert_float(yard.distance_to(deposit.position)).is_equal_approx(reach, 0.01)
+		var away: float = (yard.place - deposit.position).dot(yard.outward) - FarmYard.DEPTH / 2.0
+		assert_float(away).is_equal_approx(reach, 0.01)
 		assert_float(yard.width).is_equal_approx(
 			2.0 * absf(outward.orthogonal().dot(FarmGate.FENCE)), 0.01
 		)
@@ -184,6 +185,28 @@ func test_every_field_and_quarry_keeps_room_for_its_extension_on_the_real_map() 
 		for spot: Vector2 in [yard.place, place]:
 			assert_bool(Farmhouse._is_hidden(map, spot)).override_failure_message(why).is_false()
 		assert_array(Array(map.forest().near(place, FarmYard.MILL_ROOM))).is_empty()
+
+
+## À l'opposé du moulin, chez tous les champs : n'importe quel camp peut y prendre une colonie.
+func test_every_field_keeps_room_for_a_bakery_on_the_real_map() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	for deposit: Deposit in map.deposits:
+		var yard: FarmYard = map.farm_yard(deposit)
+		assert_bool(yard.has_wheat).is_equal(deposit.goods == Goods.FOOD)
+		if not yard.has_wheat:
+			continue
+		var place: Vector2 = map.bakery_place(deposit)
+		assert_float(yard.distance_to(place)).is_equal(0.0)
+		assert_float(place.distance_to(yard.mill_place())).is_greater(FarmYard.WIDTH)
+		assert_float(map.height_at(place)).is_greater(Farmhouse.LOWEST)
+		assert_array(Array(map.forest().near(place, FarmYard.BAKERY_ROOM))).is_empty()
+
+
+func test_nothing_is_built_on_the_place_of_a_bakery() -> void:
+	var place: Vector2 = _state.map.bakery_place(_state.map.deposits[0])
+	assert_str(_simulation.submit(
+		FRENCH_ID, BuildingSystem.build_order(_port().id, Building.DISTILLERY, place)
+	)).contains("maison")
 
 
 func test_nothing_is_built_on_the_place_of_a_mill() -> void:

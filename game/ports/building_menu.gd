@@ -9,6 +9,8 @@ extends Control
 
 signal selected(port_id: int)
 signal order_given(order: Order)
+## Une extension à bâtir : le joueur choisit d'abord sa place.
+signal extension_wanted(order: Order)
 ## La Tour dont le menu est ouvert, à ce niveau : 0 en chantier, -1 si ce n'est pas une Tour.
 signal tower_shown(balance: Balance, place: Vector2, turn: int, level: int)
 
@@ -56,7 +58,20 @@ var _place: Vector2
 
 
 func _ready() -> void:
-	_actions.order_given.connect(order_given.emit)
+	_actions.order_given.connect(_give)
+
+
+func _give(order: Order) -> void:
+	var port: Port = _view.ports.get(order.target_id)
+	if port != null and order.type in FarmExtensionSystem.EXTENSIONS:
+		var index: int = -1 if _is_farm() else port.building_at(_place)
+		if FarmExtension.level_of(
+			port, FarmExtensionSystem.EXTENSIONS[order.type],
+			_goods if index < 0 else Building.HARVESTS[port.buildings[index]], index
+		) == 0:
+			extension_wanted.emit(order)
+			return
+	order_given.emit(order)
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
@@ -166,7 +181,18 @@ func _building_target(port: Port, building: int, place: Vector2) -> Target:
 	if building in PortWing.PIECES:
 		for spot: Vector2 in PortExtension.wing_at(_map, building, place).spine():
 			target.spots[spot] = HOUSE_RADIUS
+	var index: int = port.building_at(place)
+	if Building.is_exploitation(building) and index >= 0:
+		_add_extensions(target, FarmDomain.of_building(
+			_view.balance(), _map, port, _view.worksites_of(port.id), index
+		))
 	return target
+
+
+## Ses extensions se touchent aussi, où que le joueur les ait posées.
+func _add_extensions(target: Target, domain: FarmDomain) -> void:
+	for spot: ExtensionSpot in domain.spots:
+		target.spots[spot.place] = HOUSE_RADIUS
 
 
 func _farm_target(port: Port, goods: int) -> Target:
@@ -177,8 +203,9 @@ func _farm_target(port: Port, goods: int) -> Target:
 	target.place = deposit.position
 	target.spots[deposit.position] = FIELD_RADIUS
 	target.spots[_map.farmhouse_place(deposit)] = HOUSE_RADIUS
-	if FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1) > 0:
-		target.spots[_map.mill_place(deposit)] = HOUSE_RADIUS
+	_add_extensions(target, FarmDomain.of_farm(
+		_view.balance(), _map, port, _view.worksites_of(port.id), deposit
+	))
 	return target
 
 
@@ -277,9 +304,11 @@ func _show_works(port: Port, site: Worksite) -> void:
 
 ## Rien n'est encore debout : l'effet qu'il aura, et ses travaux.
 func _show_site(port: Port, site: Worksite) -> void:
+	var faction: int = _view.faction_of(port.owner_id)
 	var goods: int = _goods if _is_farm() else Building.HARVESTS.get(site.building, Goods.NONE)
 	_title.text = (
-		Deposit.EXPLOITATIONS[goods] if _is_farm() else Building.NAMES[site.building]
+		Deposit.exploitation(goods, faction) if _is_farm()
+		else Building.title(site.building, faction)
 	)
 	_level.text = "En chantier"
 	_effect.text = (
@@ -288,8 +317,8 @@ func _show_site(port: Port, site: Worksite) -> void:
 	)
 	var action := BarAction.create(
 		WORKS, "Chantier",
-		Portraits.EXPLOITATIONS[goods] if _is_farm()
-			else Portraits.building(site.building, _view.players[port.owner_id].faction),
+		Portraits.exploitation(goods, faction) if _is_farm()
+			else Portraits.building(site.building, faction),
 		"Il s'améliorera une fois bâti", null
 	)
 	action.note = "en travaux"
@@ -300,7 +329,7 @@ func _show_site(port: Port, site: Worksite) -> void:
 func _show_building(port: Port, index: int) -> void:
 	var building: int = port.buildings[index]
 	var level: int = port.building_levels[index]
-	_title.text = Building.NAMES[building]
+	_title.text = Building.title(building, _view.faction_of(port.owner_id))
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL]
 	_effect.text = BuildingActions.describe_level(_view, building, level)
 	var actions: Array[BarAction] = [BuildingActions.upgrade_of(_view, port, index)]
@@ -318,12 +347,15 @@ func _show_building(port: Port, index: int) -> void:
 
 ## `index` : rang de la scierie ou de la cabane de pêcheur, ou -1 pour un gisement.
 func _show_farm(port: Port, index: int) -> void:
+	var faction: int = _view.faction_of(port.owner_id)
 	var level: int = port.opened_level(_goods) if index < 0 else port.building_levels[index]
 	var building: int = Building.NONE if index < 0 else port.buildings[index]
 	var goods: int = _goods if index < 0 else Building.HARVESTS[building]
-	_title.text = Deposit.EXPLOITATIONS[goods] if index < 0 else Building.NAMES[building]
+	_title.text = (
+		Deposit.exploitation(goods, faction) if index < 0 else Building.title(building, faction)
+	)
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL] if (
-		building == Building.FISHING_HUT
+		building == Building.FISHING_HUT or faction == Faction.ISLANDER
 	) else "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
 	_effect.text = ExploitationActions.cadence(
 		_view.balance(), port, goods, level,
@@ -340,7 +372,7 @@ func _show_farm(port: Port, index: int) -> void:
 		actions.append(ExploitationActions.upgrade_building(_view, port, index))
 	for extension: int in FarmExtension.NAMES:
 		if FarmExtension.is_allowed(extension, goods, index) and FarmExtension.is_known_by(
-			_view.players[port.owner_id].faction, extension
+			faction, extension
 		):
 			actions.append(ExploitationActions.extend(_view, port, goods, index, extension))
 	if index >= 0:

@@ -223,7 +223,7 @@ const PAINTERS = {
   greyPlanks: planks('#7b6a53', 8, { wear: 0.5, stain: 0.45 }),
   stone: stones('#a89880', '#6a5e4c', { moss: 0.22 }),
   redRoof: roundTiles('#99432f'),
-  blueRoof: flatTiles('#3d5f97', 11, 38),
+  blueRoof: flatTiles('#586373', 11, 38),
   orangeRoof: roundTiles('#c0683a'),
   shingles: flatTiles('#7a6349', 9, 34, { rugged: 0.45, dirt: '#4a4f36' }),
   plaster: plaster('#ddc9a0'),

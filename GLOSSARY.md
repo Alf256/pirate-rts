@@ -11,6 +11,9 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Civilisation | `Faction` | `ENGLISH`, `FRENCH`, `SPANISH`, `PIRATE`, `ISLANDER` (Indigènes) |
 | El pueblo | `FactionModels.PUEBLO`, `Building.VILLAGE` | Le port des Indigènes, et ce qu'il sait bâtir |
 | Bonheur | `Happiness`, `Goods.HAPPINESS`, `HappinessSystem` | Ce que les Indigènes gagnent en vivant bien, et dépensent comme une ressource |
+| Camp des cueilleurs | `Deposit.VILLAGE_CAMPS` | Exploitation de nourriture des Indigènes, un verger. Ses règles sont celles d'un champ |
+| Camp de chasseurs | `Deposit.VILLAGE_CAMPS` | Exploitation de fourrures des Indigènes. Ses règles sont celles d'un camp de trappeurs |
+| Village de pêche | `Building.FISHING_HUT` | Cabane de pêcheur des Indigènes |
 | Allure d'emprunt | `FactionLook` | Camp dont un autre prend les modèles tant qu'il n'a pas les siens |
 | Carte | `SeaMap` | Géographie fixe de la partie : limites, îles, gisements, emplacements et départs |
 | Île | `Island` | Terre que les navires contournent ; les côtes du continent en font partie |
@@ -41,7 +44,10 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chaland | `lighter` | Barque à fond plat amarrée au quai d'un port, que des porteurs déchargent ; un décor |
 | Tournée | `TownLife.Rounder` | Habitant qui travaille à un poste puis marche au suivant (`round_<rôle>`) |
 | Poules | `HenFlock` | Volaille d'une cour, libre dans son terrain (`pen_hen`) ; un décor |
-| Moulin à vent | `FarmExtension.MILL`, `Port.mill_level`, `FarmYard.mill_place`, `MillNode` | Extension d'un champ de nourriture, qui accélère sa production ; il se dresse dans la cour de la ferme, agrandie de son côté. Rien à voir avec la poudrière (`POWDER_MILL`) |
+| Moulin à vent | `FarmExtension.MILL`, `Port.mill_level`, `FarmYard.mill_place`, `YardExtensionNode` | Extension d'un champ de nourriture, qui accélère sa production ; le joueur le pose dans le domaine de la ferme. Rien à voir avec la poudrière (`POWDER_MILL`) |
+| Boulangerie | `FarmExtension.BAKERY`, `Port.bakery_level`, `FarmYard.bakery_place`, `YardExtensionNode` | Extension d'un champ de nourriture français : chantiers plus rapides et soldats moins chers dans la colonie |
+| Champ de blé | `FarmYard.wheat_place`, `WheatFieldNode` | Second champ, qui vient avec le moulin et se moissonne comme le premier ; un décor |
+| Soldats épargnés | `Port.soldier_savings`, `Barracks.special_price` | Centièmes de cargaison qu'une boulangerie a fait gagner sur les recrues, en attendant d'en faire une entière |
 | Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
 | Survol d'une unité | `SoldiersHover` | Nombre, sorte et niveau des soldats sous le pointeur |
@@ -106,6 +112,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Porte | `Doorway` | Où s'arrête la route d'un bâtiment, d'un port ou d'une exploitation, et la direction par laquelle on en sort (`outward`) |
 | Ouverture | `FarmGate`, `SeaMap.gate_turn` | Passage dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs, tourné vers la ville ; la route s'arrête devant |
 | Cour | `FarmYard`, `SeaMap.farm_yard` | Place de la maison d'une exploitation, dans la même clôture que l'ouvrage ; gardée libre dès le début |
+| Équipe d'un champ | `FieldCrew`, `LabourersNode.show_hands` | Ouvriers qui parcourent ses rangs ; chaque niveau en ajoute un ; un décor |
 | Récolte visible | `CropHarvest` | Ouvriers qui coupent les plantes rang par rang, et plantes qui repoussent (`reaped`) ; un décor, sans lien avec les cargaisons |
 | Réseau de routes | `RoadNetwork`, `RoadMesh` | Les routes d'un port réunies en une seule chaussée : tronçons (`branches`), croisements et petites places (`squares`) |
 | Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |
@@ -124,10 +131,12 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources |
 | Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
 | Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière ou indigoterie, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
+| Place d'une extension | `ExtensionSpot`, `Port.extension_spots`, `ExtensionGround`, `ExtensionPlacement`, `Balance.extension_reach` | Où le joueur a posé une extension d'exploitation, et ses crans de rotation |
+| Domaine | `FarmDomain`, `FarmFence` | L'ouvrage, sa maison et les extensions posées autour, dans une seule clôture |
 | Scie à eau | `FarmExtension.WATER_SAW`, `Port.building_saws` | Extension d'une scierie, qui accélère sa production |
 | Domaine de la scierie | `SawmillYard` | Sa cour close, avec la place de la scie à eau et de la pépinière de chaque côté |
 | Pépinière | `FarmExtension.NURSERY`, `Port.building_nurseries`, `Balance.nursery_speed` | Extension d'une scierie : les arbres repoussent plus vite autour d'elle |
-| Indigoterie | `FarmExtension.INDIGO_WORKS`, `Port.indigo_level`, `MillNode` | Extension de la carrière des Français, qui donne de l'indigo ; elle tient dans la cour la place qu'un champ garde à son moulin |
+| Indigoterie | `FarmExtension.INDIGO_WORKS`, `Port.indigo_level`, `YardExtensionNode` | Extension de la carrière des Français, qui donne de l'indigo ; elle tient dans la cour la place qu'un champ garde à son moulin |
 | Indigo | `Goods.INDIGO` | Teinture bleue, la seule ressource que seuls les Français savent faire ; un voleur en tire deux fois plus de points |
 | Réserve, grenier | `FarmExtension.RESERVE`, `Port.reserve_levels`, `Port.building_reserves`, `FarmCart.stored`, `ReserveModels` | Extension qui garde les cargaisons prêtes d'une exploitation, en attendant sa charrette ; le grenier du champ ou l'abri des autres |
 | Charrette de chantier | `SiteCart` | Charrette d'un port qui porte une ressource à l'un de ses chantiers, puis revient à vide |
@@ -249,6 +258,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Client | `MatchClient` | Lien entre l'affichage d'un joueur et l'hôte |
 | Configuration de partie | `MatchConfig` | Choix faits avant le départ : civilisations, départs, score à atteindre |
 | Salon | `Lobby` | Attente avant la partie : civilisations choisies et score à atteindre |
+| Pause | `set_paused`, `paused_by`, `PauseScreen` | Partie arrêtée pour tous par un joueur, jusqu'à ce que l'un d'eux la reprenne |
 | Partie d'essai | `is_trial` | Partie aux attentes divisées, aux réserves pleines et avec un navire de chaque classe (`starting_fleet`), pour tester vite |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
 | Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |

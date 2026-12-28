@@ -38,6 +38,9 @@ const FISH_STORES: Dictionary[int, PackedScene] = {
 }
 
 
+## Le grenier du village, en plus petit.
+const GRANARY_SHARE: float = 0.6
+
 ## Taille de la réserve à chaque niveau.
 const SIZES: Array[float] = [0.68, 0.76, 0.84, 0.92, 1.0]
 
@@ -47,19 +50,32 @@ static func create(
 	faction: int, goods: int, level: int, building: int = Building.NONE
 ) -> Node3D:
 	var reserve: Node3D = FactionModels.create(scene(faction, goods, building))
-	var box := AABB()
-	for part: MeshInstance3D in reserve.find_children("*", "MeshInstance3D", true, false):
-		var bounds: AABB = TownLife.within(reserve, part) * part.get_aabb()
-		box = bounds if box.size == Vector3.ZERO else box.merge(bounds)
-	var foot := Vector3(box.get_center().x, 0.0, box.get_center().z)
-	reserve.scale = Vector3.ONE * SIZES[level - 1]
-	reserve.position = foot * (1.0 - SIZES[level - 1])
+	fit(reserve, faction, goods, level, building)
 	return reserve
+
+
+## Met ce modèle, la réserve ou son chantier, à la taille de ce niveau, sans bouger son milieu.
+static func fit(
+	model: Node3D, faction: int, goods: int, level: int, building: int = Building.NONE
+) -> void:
+	var foot: Vector3 = ExtensionModels.foot_of(scene(faction, goods, building))
+	var size: float = SIZES[level - 1]
+	if is_granary(faction):
+		size *= GRANARY_SHARE
+	model.scale = Vector3.ONE * size
+	model.position = foot * (1.0 - size)
+
+
+## Les Indigènes gardent tout dans un petit grenier.
+static func is_granary(faction: int) -> bool:
+	return faction == Faction.ISLANDER
 
 
 ## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement. Un camp
 ## que personne ne joue prend l'allure des Français.
 static func scene(faction: int, goods: int, building: int = Building.NONE) -> PackedScene:
+	if is_granary(faction):
+		return FactionModels.VILLAGE[Building.WAREHOUSE]
 	var look: int = FactionLook.of(faction)
 	if building == Building.FISHING_HUT:
 		return FISH_STORES.get(look, FISH_STORES[Faction.FRENCH])
