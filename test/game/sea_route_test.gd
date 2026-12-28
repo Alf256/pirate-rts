@@ -36,13 +36,9 @@ func test_dashes_stay_on_the_route() -> void:
 	assert_vector(dashes[-1][1]).is_equal(Vector2(30, 0))
 
 
-func test_ships_without_a_player_say_what_they_are() -> void:
-	var fleet: FleetDisplay = auto_free(FleetDisplay.new())
-	add_child(fleet)
+func test_ships_without_a_player_say_what_they_are_under_the_pointer() -> void:
 	for side: int in Neutral.NAMES:
-		_state.add_ship(side, Vector2(20.0 * side, 0), 0.0, ShipClass.GALLEON)
-	fleet.show_view(PlayerView.capture(_state, 1))
-	var labels: Array = fleet.find_children("*", "Label3D", true, false).filter(
-		func(label: Label3D) -> bool: return label.visible
-	).map(func(label: Label3D) -> String: return label.text)
-	assert_array(labels).contains(Neutral.NAMES.values())
+		var ship: Ship = _state.add_ship(side, Vector2(20.0 * side, 0), 0.0, ShipClass.GALLEON)
+		assert_str(SeaHover.describe_ship(ship, PlayerView.capture(_state, 1))).contains(
+			Neutral.NAMES[side]
+		)
