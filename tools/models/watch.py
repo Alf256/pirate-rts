@@ -330,15 +330,16 @@ def hand(scene, camp, path):
             faces += [(a, a + 3, a + 4, a + 1), (a + 1, a + 4, a + 5, a + 2)]
         mesh("bar", points, faces, steel, smooth=False)
 
-    bar([(-0.34, 0.01), (0.0, 0.017), (0.36, 0.01)], 0.016)
-    bar([(0.34, 0.0), (0.315, 0.062), (0.56, 0.0)], 0.026)
+    # Fine et longue : elle traverse toute la carte, d'un bord à l'autre de la lunette.
+    bar([(-0.63, 0.006), (0.0, 0.011), (0.6, 0.006)], 0.012)
+    bar([(0.56, 0.0), (0.53, 0.042), (0.72, 0.0)], 0.022)
     bpy.ops.mesh.primitive_torus_add(
-        major_radius=0.045, minor_radius=0.012, location=(-0.38, 0, 0.008), major_segments=64, minor_segments=16
+        major_radius=0.034, minor_radius=0.008, location=(-0.665, 0, 0.008), major_segments=64, minor_segments=16
     )
     bpy.context.object.data.materials.append(steel)
     bpy.ops.object.shade_smooth()
-    lathe([(0.0001, 0.05), (0.02, 0.046), (0.034, 0.03), (0.036, 0.0)], gold)
-    shoot(scene, path, (0, 0), 1.3, 384)
+    lathe([(0.0001, 0.034), (0.014, 0.032), (0.023, 0.02), (0.025, 0.0)], gold)
+    shoot(scene, path, (0, 0), 1.5, 576)
 
 
 def dial(scene, camp, path):
