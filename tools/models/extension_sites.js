@@ -1,3 +1,4 @@
+import { bakehouse, OVENS } from './bakeries.js';
 import { mill, SIZES } from './farm_mills.js';
 import { STYLES } from './houses.js';
 import { atWorks, drawWorks, SPREAD } from './indigo_works.js';
@@ -46,6 +47,21 @@ function millSite(style) {
     // Derrière : les ouvriers se tiennent devant.
     supply: [0.1, 0, -radius - 1.05, 0],
   });
+}
+
+/** Le four monte avec l'abri de sa table. */
+function bakerySite() {
+  const { radius } = OVENS[0];
+  const rising = (height) => (b) => b.below(height, () => bakehouse(b, 1, true));
+  return layered({
+    '1_1': (b) => b.at(-0.15, 0, -0.95, 0, () => stakes(b, 3.3, 1.5)),
+    '1_2': (b) => b.at(-0.15, 0, -0.95, 0, () => footings(b, 3.3, 1.5)),
+    '1_4': (b) => supplies(b, -1.7, 0, 0.75),
+    '2_2': rising(0.62),
+    '3_3': rising(1.25),
+    '4_4': rising(1.75),
+    '2_4': (b) => b.at(OVENS[0].x + radius, 0, OVENS[0].z, Math.PI / 2, () => scaffold(b, radius * 2, 1.6, { reach: 0.42 })),
+  }, SCALE);
 }
 
 function reserveSite(style, load) {
@@ -106,6 +122,7 @@ const RESERVES = { food: 'food', yard: 'stone', wood: 'wood', fish: 'fish' };
 
 export const extensionSites = {
   site_indigo_works: indigoSite,
+  site_bakery: bakerySite,
   ...Object.fromEntries(FACTIONS.flatMap((faction) => [
     [`site_farm_mill_${faction}`, () => millSite(STYLES[faction])],
     [`site_water_saw_${faction}`, () => sawSite(STYLES[faction])],

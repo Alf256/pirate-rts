@@ -22,12 +22,13 @@ func test_the_mill_stands_in_a_wider_yard_once_built() -> void:
 	node.position = MapSpace.to_scene(field.position)
 	node.show_deposit(field)
 	node.show_state(DepositNode.OPENED)
+	node.show_turn(map.gate_turn(field, map.nearest_port(field.position)))
 	node.show_house(Faction.FRENCH, 1, map.farm_yard(field))
 	var narrow: PackedScene = node._fence_scene
-	assert_array(node.find_children("*", "MillNode", true, false)).is_empty()
+	assert_array(node.find_children("*", "YardExtensionNode", true, false)).is_empty()
 	node.show_house(Faction.FRENCH, 1, map.farm_yard(field), 0, 2)
 	assert_object(node._fence_scene).is_not_same(narrow)
-	var mill: MillNode = node.find_children("*", "MillNode", true, false)[0]
+	var mill: YardExtensionNode = node.find_children("*", "YardExtensionNode", true, false)[0]
 	assert_int(mill.level()).is_equal(2)
 	assert_vector(MapSpace.to_map(mill.global_position)).is_equal_approx(
 		map.mill_place(field), Vector2.ONE * 0.01
@@ -51,7 +52,7 @@ func test_an_indigo_works_stands_in_the_wider_yard_of_a_quarry() -> void:
 		for level: int in [1, Balance.MAX_LEVEL]:
 			node.show_house(Faction.FRENCH, 1, yard, 0, level)
 			assert_object(node._fence_scene).is_same(DepositNode.WORKS_FENCES[yard.mill_side])
-			var works: MillNode = node.find_children("*", "MillNode", true, false)[0]
+			var works: YardExtensionNode = node.find_children("*", "YardExtensionNode", true, false)[0]
 			assert_int(works.level()).is_equal(level)
 			# Tout tient dans la clôture.
 			for part: MeshInstance3D in works.find_children("*", "MeshInstance3D", true, false):
@@ -79,7 +80,7 @@ func test_the_mill_and_its_sails_grow_at_each_level() -> void:
 
 
 func test_the_sails_turn_by_day_and_stop_at_night() -> void:
-	var mill: MillNode = _mill(Faction.FRENCH, 3)
+	var mill: YardExtensionNode = _mill(Faction.FRENCH, 3)
 	assert_bool(_turns(mill)).is_true()
 	DayLight.is_rest = true
 	for step: int in 40:
@@ -93,7 +94,7 @@ func test_the_sails_turn_by_day_and_stop_at_night() -> void:
 func test_the_sails_touch_nothing() -> void:
 	for faction: int in FACTIONS:
 		for level: int in range(1, Balance.MAX_LEVEL + 1):
-			var mill: MillNode = _mill(faction, level)
+			var mill: YardExtensionNode = _mill(faction, level)
 			var vanes: Node3D = _vanes_of(mill)
 			var span: float = 0.0
 			for part: MeshInstance3D in vanes.find_children("*", "MeshInstance3D", true, false):
@@ -117,22 +118,22 @@ func test_the_sails_touch_nothing() -> void:
 					).is_empty()
 
 
-func _mill(faction: int, level: int) -> MillNode:
-	var mill: MillNode = auto_free(MillNode.new())
+func _mill(faction: int, level: int) -> YardExtensionNode:
+	var mill: YardExtensionNode = auto_free(YardExtensionNode.new())
 	add_child(mill)
-	mill.show_mill(Goods.FOOD, faction, level, Vector2.DOWN)
+	mill.show_extension(FarmExtension.MILL, faction, level, Vector2.DOWN)
 	return mill
 
 
-func _life_of(mill: MillNode) -> TownLife:
+func _life_of(mill: YardExtensionNode) -> TownLife:
 	return mill.find_children("*", "TownLife", true, false)[0]
 
 
-func _vanes_of(mill: MillNode) -> Node3D:
+func _vanes_of(mill: YardExtensionNode) -> Node3D:
 	return _life_of(mill)._vanes
 
 
-func _turns(mill: MillNode) -> bool:
+func _turns(mill: YardExtensionNode) -> bool:
 	var before: Basis = _vanes_of(mill).basis
 	_life_of(mill)._process(0.5)
 	return not _vanes_of(mill).basis.is_equal_approx(before)

@@ -1,13 +1,13 @@
 class_name FarmExtension
 extends RefCounted
 ## Ce que le joueur ajoute à une exploitation bâtie, de 0 à cinq niveaux : une réserve à
-## toutes, un moulin au champ de nourriture, une scie à eau et une pépinière à la scierie, une
-## indigoterie à la carrière des Français. `FarmExtensionSystem` les bâtit.
+## toutes, un moulin au champ de nourriture, une scie à eau et une pépinière à la scierie. Chez
+## les Français, une boulangerie au champ et une indigoterie à la carrière. `FarmExtensionSystem` les bâtit.
 
-enum { NONE, MILL, RESERVE, INDIGO_WORKS, WATER_SAW, NURSERY }
+enum { NONE, MILL, RESERVE, INDIGO_WORKS, WATER_SAW, NURSERY, BAKERY }
 
 const NAMES: Dictionary[int, String] = {
-	MILL: "Moulin", RESERVE: "Réserve", INDIGO_WORKS: "Indigoterie",
+	MILL: "Moulin", BAKERY: "Boulangerie", RESERVE: "Réserve", INDIGO_WORKS: "Indigoterie",
 	WATER_SAW: "Scie à eau", NURSERY: "Pépinière",
 }
 ## Le nom de la réserve d'un champ de nourriture.
@@ -21,10 +21,10 @@ static func title(extension: int, goods: int, index: int) -> String:
 	return NAMES[extension]
 
 
-## Le moulin est au champ, pas à la cabane de pêcheur. L'indigoterie est à la carrière.
+## Le moulin et la boulangerie sont au champ, pas à la cabane de pêcheur. L'indigoterie est à la carrière.
 static func is_allowed(extension: int, goods: int, index: int) -> bool:
 	match extension:
-		MILL:
+		MILL, BAKERY:
 			return goods == Goods.FOOD and index < 0
 		INDIGO_WORKS:
 			return goods == Goods.STONE and index < 0
@@ -35,7 +35,14 @@ static func is_allowed(extension: int, goods: int, index: int) -> bool:
 
 ## Ce camp sait-il la bâtir ? Prise avec son port, elle sert à n'importe qui.
 static func is_known_by(faction: int, extension: int) -> bool:
+	if extension == BAKERY:
+		return faction == Faction.FRENCH
 	return extension != INDIGO_WORKS or Goods.can_obtain(faction, Goods.INDIGO)
+
+
+## Une boulangerie demande la farine d'un moulin, déjà bâti dans ce champ.
+static func is_ready_for(port: Port, extension: int, goods: int, index: int) -> bool:
+	return extension != BAKERY or level_of(port, MILL, goods, index) > 0
 
 
 ## Ce qui agrandit la cour de ce gisement : un moulin, une indigoterie, ou rien.
@@ -49,6 +56,8 @@ static func level_of(port: Port, extension: int, goods: int, index: int) -> int:
 		return 0
 	if extension == MILL:
 		return port.mill_level if is_allowed(MILL, goods, index) else 0
+	if extension == BAKERY:
+		return port.bakery_level if is_allowed(BAKERY, goods, index) else 0
 	if extension == INDIGO_WORKS:
 		return port.indigo_level if is_allowed(INDIGO_WORKS, goods, index) else 0
 	if extension == WATER_SAW:

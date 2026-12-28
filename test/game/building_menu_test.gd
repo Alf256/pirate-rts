@@ -116,6 +116,21 @@ func test_the_reserve_and_the_mill_are_built_from_there() -> void:
 	assert_vector(_client.orders[0].target).is_equal(SAWMILL_PLACE)
 
 
+## Le menu dit ce qu'elle apporte, et qu'il faut d'abord un moulin.
+func test_the_bakery_asks_for_a_mill_first() -> void:
+	_click(FIELD)
+	var button: ActionButton = _menu.button_for(FarmExtensionSystem.EXTEND_BAKERY)
+	assert_str(button.tooltip_text).contains("Il faut d'abord bâtir un moulin")
+	assert_str(button.tooltip_text).contains(
+		"chantiers de la colonie 5 % plus rapides, soldats 2 % moins chers"
+	)
+	assert_bool(button.disabled).is_true()
+	_port.mill_level = 1
+	_show()
+	_menu.button_for(FarmExtensionSystem.EXTEND_BAKERY).pressed.emit()
+	assert_str(_client.orders[0].type).is_equal(FarmExtensionSystem.EXTEND_BAKERY)
+
+
 func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
 	_click(FIELD)
 	assert_object(_menu.button_for(FarmExtensionSystem.EXTEND_SAW)).is_null()

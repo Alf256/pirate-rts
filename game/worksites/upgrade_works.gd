@@ -2,10 +2,10 @@ class_name UpgradeWorks
 extends RefCounted
 ## Les matériaux puis les échafaudages autour d'un ouvrage que l'on améliore. Il garde son modèle,
 ## et `ConstructionStage` les fait monter. Un bâtiment reprend ceux de son propre chantier, à la
-## même place ; une maison, un moulin et le port ont les leurs (`upgrade_works.js`).
+## même place ; une maison, un moulin, une boulangerie et le port ont les leurs (`upgrade_works.js`).
 
 const PORT: PackedScene = preload("res://assets/models/works_port.glb")
-## Par niveau de la maison ou du moulin que l'on améliore.
+## Par niveau de l'ouvrage que l'on améliore.
 const HOUSES: Array[PackedScene] = [
 	preload("res://assets/models/works_farmhouse_1.glb"),
 	preload("res://assets/models/works_farmhouse_2.glb"),
@@ -17,6 +17,12 @@ const MILLS: Array[PackedScene] = [
 	preload("res://assets/models/works_farm_mill_2.glb"),
 	preload("res://assets/models/works_farm_mill_3.glb"),
 	preload("res://assets/models/works_farm_mill_4.glb"),
+]
+const BAKERIES: Array[PackedScene] = [
+	preload("res://assets/models/works_bakery_1.glb"),
+	preload("res://assets/models/works_bakery_2.glb"),
+	preload("res://assets/models/works_bakery_3.glb"),
+	preload("res://assets/models/works_bakery_4.glb"),
 ]
 ## Couches d'un chantier qui entourent l'ouvrage sans en faire partie : la cour et les matériaux,
 ## puis les échafaudages.
@@ -49,6 +55,8 @@ static func of_extension(
 ) -> Node3D:
 	if extension == FarmExtension.MILL:
 		return FactionModels.create(MILLS[level - 1])
+	if extension == FarmExtension.BAKERY:
+		return FactionModels.create(BAKERIES[level - 1])
 	return _around(ExtensionSites.create(extension, faction, goods, building, level))
 
 

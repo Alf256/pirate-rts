@@ -98,6 +98,31 @@ func test_refills_arrive_twice_as_fast_at_a_spanish_fort() -> void:
 	assert_int(_unit(SPANISH_ID).count).is_equal(5)
 
 
+## 2 % par niveau, épargnés d'une recrue à l'autre : au niveau 5, une cargaison sur dix.
+func test_a_bakery_makes_recruits_cheaper() -> void:
+	assert_array(_balance.bakery_soldier_discount).is_equal([2, 4, 6, 8, 10])
+	_give(FRENCH_ID, Building.FORT, 1)
+	var port: Port = _port(FRENCH_ID)
+	port.bakery_level = 5
+	var paid: int = 0
+	for recruit: int in 10:
+		var price: Dictionary[int, int] = Barracks.recruit_price(
+			_balance, _state.players[FRENCH_ID], port
+		)
+		var before: Dictionary[int, int] = port.stockpile.duplicate()
+		assert_str(_recruit(FRENCH_ID)).is_empty()
+		for goods: int in price:
+			assert_int(before[goods] - port.stock_of(goods)).is_equal(price[goods])
+		paid += Cost.units(price)
+		_state.soldiers.clear()
+		_fill(port)
+	assert_int(paid).is_equal(27)
+	assert_int(port.soldier_savings).is_equal(0)
+	port.soldier_savings = 60
+	assert_int(_view(FRENCH_ID).ports[port.id].soldier_savings).is_equal(60)
+	assert_int(_view(SPANISH_ID).ports[port.id].soldier_savings).is_equal(0)
+
+
 func test_a_boarding_offers_the_next_recruit_of_a_tavern() -> void:
 	_board()
 	assert_int(_state.players[PIRATE_ID].free_recruits).is_equal(0)

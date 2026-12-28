@@ -16,9 +16,13 @@ var opened: Array[int] = []
 ## Niveau de chacune, par ressource : absente, elle est au niveau 1. Visible par tous.
 var opened_levels: Dictionary[int, int] = {}
 ## Niveau de la réserve de chacune, par ressource : absente, elle n'est pas bâtie. Visible par
-## tous, comme celui du moulin du champ.
+## tous, comme celui du moulin et de la boulangerie du champ.
 var reserve_levels: Dictionary[int, int] = {}
 var mill_level: int = 0
+var bakery_level: int = 0
+## Ce que sa boulangerie a déjà épargné sur ses soldats, en centièmes de cargaison
+## (`Barracks.soldiers_price`). Visible de son seul propriétaire.
+var soldier_savings: int = 0
 ## De même pour l'indigoterie de sa carrière.
 var indigo_level: int = 0
 ## Cargaisons en attente, par ressource.
@@ -346,6 +350,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"building_levels": building_levels, "opened": PackedInt64Array(opened),
 		"opened_levels": opened_levels.duplicate(),
 		"reserve_levels": reserve_levels.duplicate(), "mill_level": mill_level,
+		"bakery_level": bakery_level,
 		"indigo_level": indigo_level,
 		"building_reserves": building_reserves, "building_saws": building_saws,
 		"building_nurseries": building_nurseries,
@@ -366,6 +371,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["forge_time_left"] = forge_time_left
 		data["boat_id"] = boat_id
 		data["recruit_order"] = recruit_order
+		data["soldier_savings"] = soldier_savings
 		data["refining"] = refining.duplicate()
 		data["paused_products"] = PackedInt64Array(paused_products)
 		data["commission_wait"] = commission_wait
@@ -395,6 +401,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.opened_levels.assign(data["opened_levels"] as Dictionary)
 	port.reserve_levels.assign(data["reserve_levels"] as Dictionary)
 	port.mill_level = data["mill_level"]
+	port.bakery_level = data["bakery_level"]
 	port.indigo_level = data["indigo_level"]
 	port.building_reserves = data["building_reserves"]
 	port.building_saws = data["building_saws"]
@@ -410,6 +417,7 @@ static func from_dict(data: Dictionary) -> Port:
 	port.forge_time_left = data.get("forge_time_left", 0.0)
 	port.boat_id = data.get("boat_id", 0)
 	port.recruit_order = data.get("recruit_order", &"")
+	port.soldier_savings = data.get("soldier_savings", 0)
 	port.refining.assign(data.get("refining", {}) as Dictionary)
 	port.paused_products.assign(
 		Array(data.get("paused_products", PackedInt64Array()) as PackedInt64Array)

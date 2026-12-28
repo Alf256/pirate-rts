@@ -55,6 +55,7 @@ func show_view(view: PlayerView) -> void:
 				_map.farm_yard(opened),
 				FarmExtension.level_of(port, FarmExtension.RESERVE, goods, -1),
 				FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1),
+				FarmExtension.level_of(port, FarmExtension.BAKERY, goods, -1),
 				works.get(opened)
 			)
 			_nodes[opened].show_workers(view.players[port.owner_id].faction, is_rest)

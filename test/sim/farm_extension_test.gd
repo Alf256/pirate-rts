@@ -11,6 +11,7 @@ const HUT_PLACE: Vector2 = Vector2(-30, 30)
 const PLENTY: int = 999
 const RESERVE: StringName = FarmExtensionSystem.EXTEND_RESERVE
 const MILL: StringName = FarmExtensionSystem.EXTEND_MILL
+const BAKERY: StringName = FarmExtensionSystem.EXTEND_BAKERY
 const WATER_SAW: StringName = FarmExtensionSystem.EXTEND_SAW
 const NURSERY: StringName = FarmExtensionSystem.EXTEND_NURSERY
 
@@ -38,8 +39,8 @@ func before_test() -> void:
 	_simulation.advance(Simulation.STEP)
 
 
-func test_a_level_one_field_gets_both_up_to_level_five_by_paying() -> void:
-	for type: StringName in [RESERVE, MILL]:
+func test_a_level_one_field_gets_all_three_up_to_level_five_by_paying() -> void:
+	for type: StringName in [RESERVE, MILL, BAKERY]:
 		for level: int in Balance.MAX_LEVEL:
 			assert_int(_level(type)).is_equal(level)
 			var wood: int = _port().stock_of(Goods.WOOD)
@@ -88,11 +89,69 @@ func test_the_mill_does_nothing_for_the_fishing_hut() -> void:
 	), 0.01)
 
 
+## Le bonus de chaque niveau, sur tout ce que bâtit cette colonie et elle seule.
+func test_each_level_of_the_bakery_speeds_up_the_works_of_its_colony() -> void:
+	assert_array(_balance.bakery_speed).is_equal([0.05, 0.1, 0.15, 0.2, 0.25])
+	var other: Port = _state.add_port(FRENCH_ID, Vector2(500, 0))
+	for goods: int in [Goods.WOOD, Goods.FOOD, Goods.STONE]:
+		other.stockpile[goods] = PLENTY
+	for level: int in Balance.MAX_LEVEL + 1:
+		_port().bakery_level = level
+		var speed: float = 1.0 + 0.05 * level
+		var orders: Dictionary[Order, float] = {
+			UpgradeSystem.exploitation_order(_port().id, Goods.FOOD): _balance.upgrade_time[0] / speed,
+			FarmExtensionSystem.building_order(NURSERY, _port().id, SAWMILL_PLACE):
+				_balance.extension_time(0) / speed,
+			UpgradeSystem.port_order(_port().id): _balance.upgrade_time[0] / speed,
+			UpgradeSystem.port_order(other.id): _balance.upgrade_time[0],
+		}
+		for order: Order in orders:
+			assert_str(_simulation.submit(FRENCH_ID, order)).is_empty()
+			var site: Worksite = _state.worksites.values()[-1]
+			assert_float(site.work_time).is_equal_approx(orders[order], 0.01)
+			_state.worksites.clear()
+
+
+## Une colonie prise garde sa boulangerie, qui sert à son nouveau maître.
+func test_a_captured_bakery_works_for_its_new_owner() -> void:
+	_port().bakery_level = 5
+	_state.transfer_port(_port(), PIRATE_ID)
+	assert_str(_simulation.submit(
+		PIRATE_ID, UpgradeSystem.exploitation_order(_port().id, Goods.FOOD)
+	)).is_empty()
+	assert_float(_state.worksites.values()[-1].work_time).is_equal_approx(
+		_balance.upgrade_time[0] / 1.25, 0.01
+	)
+
+
+func test_a_bakery_needs_a_mill() -> void:
+	assert_str(_extend(BAKERY, Goods.FOOD)).contains("moulin")
+	_port().mill_level = 1
+	assert_str(_extend(BAKERY, Goods.FOOD)).is_empty()
+
+
+## Prise avec sa colonie, elle sert toujours, mais un autre camp ne sait pas l'améliorer.
+func test_only_the_french_build_a_bakery() -> void:
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		assert_bool(FarmExtension.is_known_by(faction, FarmExtension.BAKERY)).is_equal(
+			faction == Faction.FRENCH
+		)
+	_port().mill_level = 1
+	_port().bakery_level = 2
+	_state.transfer_port(_port(), PIRATE_ID)
+	assert_str(_simulation.submit(
+		PIRATE_ID, FarmExtensionSystem.farm_order(BAKERY, _port().id, Goods.FOOD)
+	)).contains("Seuls les Français")
+	assert_int(_port().bakery_level).is_equal(2)
+
+
 func test_only_a_field_gets_a_mill() -> void:
 	_port().opened.append(Goods.STONE)
 	assert_str(_extend(MILL, Goods.STONE)).contains("champ")
+	assert_str(_extend(BAKERY, Goods.STONE)).contains("champ")
 	for place: Vector2 in [SAWMILL_PLACE, HUT_PLACE]:
 		assert_str(_extend_building(MILL, place)).contains("champ")
+		assert_str(_extend_building(BAKERY, place)).contains("champ")
 
 
 func test_a_sawmill_and_a_hut_each_get_their_own_reserve() -> void:
@@ -160,10 +219,12 @@ func test_refusals() -> void:
 
 func test_everyone_sees_the_levels() -> void:
 	_port().mill_level = 2
+	_port().bakery_level = 4
 	_port().reserve_levels[Goods.FOOD] = 3
 	_port().building_reserves[0] = 4
 	var seen: Port = Port.from_dict(_port().to_dict(false))
 	assert_int(seen.mill_level).is_equal(2)
+	assert_int(seen.bakery_level).is_equal(4)
 	assert_int(FarmExtension.level_of(seen, FarmExtension.RESERVE, Goods.FOOD, -1)).is_equal(3)
 	assert_int(FarmExtension.level_of(seen, FarmExtension.RESERVE, Goods.WOOD, 0)).is_equal(4)
 	assert_int(FarmExtension.level_of(seen, FarmExtension.MILL, Goods.FOOD, 1)).is_equal(0)

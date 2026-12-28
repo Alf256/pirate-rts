@@ -110,6 +110,9 @@ func run() -> void:
 			_add_plan(scene, ModelScale.DEPOSIT, 0.0 if is_rooted else DepositNode.SINK)
 	for scene: PackedScene in DepositNode.FENCES.values():
 		_add_plan(scene, ModelScale.DEPOSIT)
+	_add_plan(WheatFieldNode.MODEL, ModelScale.DEPOSIT)
+	for scene: PackedScene in FarmhouseModels.BAKERIES:
+		_add_plan(scene, ModelScale.BUILDING)
 	for sides: Dictionary in DepositNode.MILL_FENCES.values():
 		for scene: PackedScene in sides.values():
 			_add_plan(scene, ModelScale.DEPOSIT)

@@ -82,12 +82,17 @@ func reserve_site() -> Node3D:
 ## D'équerre avec sa cour. Sa façade regarde l'exploitation, ou le joueur si elle lui
 ## tournait le dos.
 func stand_in(yard: FarmYard) -> void:
-	var front: Vector2 = -yard.outward
+	rotation.y = turn_in(yard.outward)
+
+
+## Le même tour pour ce qui se dresse à côté d'elle. `outward` : vers le fond de la cour.
+static func turn_in(outward: Vector2) -> float:
+	var front: Vector2 = -outward
 	if absf(front.dot(VIEWER)) < EDGE_ON:
 		front = front.orthogonal()
 	if front.dot(VIEWER) < 0.0:
 		front = -front
-	rotation.y = atan2(front.x, front.y)
+	return atan2(front.x, front.y)
 
 
 func level() -> int:

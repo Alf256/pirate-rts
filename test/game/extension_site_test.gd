@@ -12,6 +12,7 @@ func test_every_extension_changes_at_each_of_the_four_stages() -> void:
 		for kind: Array in [
 			[FarmExtension.MILL, Goods.FOOD, Building.NONE],
 			[FarmExtension.INDIGO_WORKS, Goods.STONE, Building.NONE],
+			[FarmExtension.BAKERY, Goods.FOOD, Building.NONE],
 			[FarmExtension.WATER_SAW, Goods.WOOD, Building.SAWMILL],
 			[FarmExtension.NURSERY, Goods.WOOD, Building.SAWMILL],
 			[FarmExtension.RESERVE, Goods.FOOD, Building.NONE],

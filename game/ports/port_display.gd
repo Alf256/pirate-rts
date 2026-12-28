@@ -199,6 +199,10 @@ func _level_town(port: Port, sites: Array[Worksite], harvest_range: float) -> vo
 				return site.goods == goods and site.extension == in_yard and in_yard != FarmExtension.NONE
 		):
 			places.append(_map.mill_place(deposit))
+			if _map.farm_yard(deposit).has_wheat:
+				for spot: Vector2 in _map.farm_yard(deposit).wheat_ground():
+					places.append(spot)
+					levels[spot] = deposit.position
 	for site: Worksite in sites:
 		if site.kind == Worksite.Kind.BUILDING and site.place not in port.building_places:
 			places.append_array(_ground_of(port, site.building, site.place))

@@ -32,6 +32,8 @@ export const FOLIAGE = {
   pachira: [512, 3584, 512, 512],
   mossStones: [1024, 3072, 768, 768],
   pachiraBark: [1792, 3072, 256, 256],
+  /** Peint en dernier, pour ne pas changer les autres. */
+  wheat: [0, 2048, 512, 512],
   corn: [1792, 3328, 256, 256],
   spiceBush: [1792, 3584, 256, 256],
   fanLeaf: [1536, 3840, 512, 256],
@@ -306,6 +308,28 @@ function fanLeaf(context, w, h) {
   twig(context, [[0, y], [w * 0.1, y], [x + w * 0.05, y]], h * 0.035, tint([84, 36, 44]));
 }
 
+/** Blé mûr : des tiges serrées, chacune son épi barbu qui penche. */
+function wheat(context, w, h) {
+  const stalks = 46;
+  for (let i = 0; i < stalks; i++) {
+    const depth = i / stalks;
+    const foot = w * range(0.1, 0.9);
+    const lean = w * range(-0.07, 0.07);
+    const top = h * (0.26 - 0.16 * depth + range(-0.03, 0.05));
+    const light = -12 + depth * 14;
+    twig(context, [[foot, h], [foot + lean * 0.3, h * 0.6], [foot + lean, top]], w * 0.013, tint([37, 62, 34], light));
+    if (i % 3 === 0) leaf(context, foot + lean * 0.2, h * range(0.6, 0.8), -Math.PI / 2 + range(-0.9, 0.9), h * 0.24, w * 0.016, [46, 52, 32], light);
+    const side = Math.sign(lean) || 1;
+    for (let k = 0; k < 7; k++) {
+      const [x, y] = [foot + lean + side * w * 0.0022 * k * k * 0.5, top - k * h * 0.021 + h * 0.03];
+      for (const hand of [-1, 1]) {
+        leaf(context, x, y, -Math.PI / 2 + hand * 0.42, h * 0.052, w * 0.017, [36, 78, 41], light + (hand > 0 ? 5 : -4));
+        twig(context, [[x, y], [x + hand * w * 0.012, y - h * 0.045], [x + hand * w * 0.024, y - h * 0.085]], w * 0.0022, tint([40, 74, 52], light));
+      }
+    }
+  }
+}
+
 const PAINTERS = {
   palmFrond: frond([80, 48, 32], {
     pairs: 44, spread: 0.55, sweep: 0.62, thickness: 0.085,
@@ -334,6 +358,7 @@ const PAINTERS = {
     pairs: 30, spread: 0.3, sweep: 0.8, thickness: 0.1,
     shape: (t) => Math.min(1, 0.55 + t * 1.6) * Math.min(1, (1.03 - t) * 3.2),
   }),
+  wheat,
 };
 
 export async function foliage() {

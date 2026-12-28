@@ -8,6 +8,7 @@ const MILLS: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/site_farm_mill_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/site_farm_mill_pirate.glb"),
 }
+const BAKERY: PackedScene = preload("res://assets/models/site_bakery.glb")
 const WATER_SAWS: Dictionary[int, PackedScene] = {
 	Faction.FRENCH: preload("res://assets/models/site_water_saw_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/site_water_saw_spanish.glb"),
@@ -63,6 +64,8 @@ static func scene(
 			return INDIGO_WORKS
 		FarmExtension.MILL:
 			models = MILLS
+		FarmExtension.BAKERY:
+			return BAKERY
 		FarmExtension.WATER_SAW:
 			models = WATER_SAWS
 		FarmExtension.NURSERY:

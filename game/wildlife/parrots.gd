@@ -142,7 +142,8 @@ func settle(
 		_birds.append(Bird.new())
 	var center: Vector2 = closest_tree(forest, haunts[0], ground, home, INF)
 	for bird: Bird in _birds:
-		_choose_perch(bird, center)
+		# Le premier prend l'arbre le plus proche : la volée reste près de chez elle.
+		_choose_perch(bird, center, 0.5 if bird == _birds[0] else FLOCK_RADIUS)
 		bird.from = bird.to
 		bird.heading = Vector3.RIGHT.rotated(Vector3.UP, _random.randf() * TAU)
 		bird.next_heading = bird.heading
@@ -304,10 +305,11 @@ func _find_lift(bird: Bird) -> float:
 
 
 ## Remplit `tree` et `to`. Sans arbre debout, l'ara reste en l'air.
-func _choose_perch(bird: Bird, center: Vector2) -> void:
-	var best: int = _pick_tree(center, FLOCK_RADIUS, bird)
-	if best < 0:
-		best = _pick_tree(center, INF, bird)
+func _choose_perch(bird: Bird, center: Vector2, reach: float = FLOCK_RADIUS) -> void:
+	var best: int = -1
+	for radius: float in [reach, FLOCK_RADIUS, INF]:
+		if best < 0:
+			best = _pick_tree(center, radius, bird)
 	if best < 0:
 		bird.tree = Forest.NO_TREE
 		var place: Vector2 = center + Vector2.from_angle(_random.randf() * TAU) * FLOCK_RADIUS * 2.0
