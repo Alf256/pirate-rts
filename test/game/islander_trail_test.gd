@@ -92,9 +92,9 @@ func _supply(player_id: int) -> void:
 	var port: Port = _port(player_id)
 	var place: Vector2 = port.position + PLACE
 	port.stockpile = {Goods.WOOD: 50, Goods.STONE: 50}
-	_simulation.submit(player_id, Order.create(
-		BuildingSystem.BUILD, port.id, place, {"building": Building.TOWER}
-	))
+	assert_str(_simulation.submit(
+		player_id, BuildingSystem.build_order(port.id, Building.TOWER, place)
+	)).is_empty()
 	_simulation.advance(1.0)
 	_client.view_received.emit(_simulation.view_for(player_id))
 
