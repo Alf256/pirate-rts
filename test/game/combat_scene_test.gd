@@ -143,3 +143,20 @@ func test_a_ball_on_a_whale_raises_water_not_splinters() -> void:
 	assert_bool(ship_balls[0].is_hit).is_true()
 	assert_bool(whale_balls[0].is_hit).is_false()
 	assert_int(hits[0]).is_equal(1)
+
+
+## Des planches ne volent que d'un navire.
+func test_a_port_ball_throws_earth_ashore_and_wood_from_a_ship() -> void:
+	for ground: float in [2.0, -1.0]:
+		var display: CombatDisplay = auto_free(CombatDisplay.new())
+		add_child(display)
+		display.setup(func(_place: Vector2) -> float: return ground)
+		display.show_event(MatchEvent.create(
+			PortCannonSystem.FIRED, {"from": Vector2.ZERO, "to": Vector2(0, 30)}
+		))
+		var volley: VolleyEffect = display.get_child(0)
+		volley._hit()
+		var has_earth: bool = false
+		for child: Node in volley.get_children():
+			has_earth = has_earth or child is EarthBurst
+		assert_bool(has_earth).is_equal(ground > 0.0)

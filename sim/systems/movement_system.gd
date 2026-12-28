@@ -89,7 +89,9 @@ func _sail(state: Match, ship: Ship, delta: float) -> void:
 ## cible soit au milieu d'un flanc.
 func _present_flank(state: Match, ship: Ship, delta: float) -> void:
 	var place: Vector2
-	if ship.attack_target_id < 0:
+	if ship.is_bombarding:
+		place = ship.bombard_place
+	elif ship.attack_target_id < 0:
 		var whale: Whale = state.whales.get(ship.attack_target_id)
 		if whale == null:
 			return

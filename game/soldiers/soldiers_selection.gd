@@ -184,7 +184,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if _rings.is_empty():
+	if _rings.is_empty() or (is_with_ships and click.ctrl_pressed):
 		return
 	if click.double_click:
 		# Le premier clic a déjà dit où.

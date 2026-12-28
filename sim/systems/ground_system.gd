@@ -4,7 +4,7 @@ extends GameSystem
 ## arbres proches. Un joueur ne connaît le sol remué, et les arbres brisés, que là où il a vu la
 ## place. Bâtir dessus remet le sol à plat.
 
-## Un boulet vient de tomber à terre. Envoyé à ceux qui voient l'endroit.
+## Un boulet va tomber là. Envoyé à ceux qui voient l'endroit.
 const STRUCK: StringName = &"ground_struck"
 ## L'état d'un carré de `ShapedGround`, avec ses arbres brisés. `is_fresh` : un boulet vient de le
 ## changer, ou une pelle si `is_dug` ; sinon le joueur le découvre.
@@ -25,14 +25,17 @@ class Known:
 var _next: int = 0
 
 
-## `from` : d'où vient le boulet. `scatter` : il tombe jusqu'à cette distance de `place`.
+## `from` : d'où vient le boulet. `scatter` : il tombe jusqu'à cette distance de `place`. Renvoie
+## l'endroit touché.
 static func strike(
 	state: Match, from: Vector2, place: Vector2, scatter: float = 0.0, power: float = 1.0
-) -> void:
+) -> Vector2:
 	var balance: Balance = state.balance
 	place += Vector2.from_angle(state.dice.randf() * TAU) * sqrt(state.dice.randf()) * scatter
+	var witnesses: Array[int] = FogOfWar.witnesses(state, [place], [])
+	_announce(state, from, place, witnesses)
 	if not can_dig(state, place):
-		return
+		return place
 	var changed: Array[Vector2i] = []
 	if state.ground.size() < balance.ground_patch_limit:
 		changed = state.ground.strike(
@@ -50,10 +53,24 @@ static func strike(
 		state.ground_trees[patch] = trees
 		if patch not in changed:
 			changed.append(patch)
-	var witnesses: Array[int] = FogOfWar.witnesses(state, [place], [])
-	if not witnesses.is_empty():
-		state.emit_event(MatchEvent.create(STRUCK, {"position": place, "power": power}), witnesses)
 	_change(state, changed, witnesses)
+	return place
+
+
+## `from` n'y est que pour ceux qui voient aussi le tireur.
+static func _announce(
+	state: Match, from: Vector2, place: Vector2, witnesses: Array[int]
+) -> void:
+	var both: Array[int] = witnesses.filter(
+		func(player_id: int) -> bool: return FogOfWar.sees(state, player_id, from)
+	)
+	var blind: Array[int] = witnesses.filter(
+		func(player_id: int) -> bool: return player_id not in both
+	)
+	if not both.is_empty():
+		state.emit_event(MatchEvent.create(STRUCK, {"position": place, "from": from}), both)
+	if not blind.is_empty():
+		state.emit_event(MatchEvent.create(STRUCK, {"position": place}), blind)
 
 
 ## Une unité creuse un peu plus sa tranchée.

@@ -6,9 +6,9 @@ extends Node3D
 const FLIGHT_TIME: float = 0.6
 const LIFETIME: float = 2.8
 const ARC_HEIGHT: float = 3.0
-const BALL_RADIUS: float = 0.22 * ModelScale.SHIP
+const BALL_RADIUS: float = 0.17 * ModelScale.SHIP
 ## Les deux boulets d'un tir chaîné : leur taille, leur écart et leurs tours par seconde.
-const CHAIN_BALL_RADIUS: float = 0.18 * ModelScale.SHIP
+const CHAIN_BALL_RADIUS: float = 0.14 * ModelScale.SHIP
 const CHAIN_LENGTH: float = 1.3 * ModelScale.SHIP
 const CHAIN_SPIN: float = 2.5
 ## Longueur de flanc que se partagent les canons d'un navire qu'on ne voit pas encore.
@@ -92,7 +92,7 @@ static func create(
 			ball.to.y = VolleyEffect.HULL_HEIGHT
 		ball.wait = shot_delay(index)
 		ball.node = MeshInstance3D.new()
-		ball.node.mesh = _chain_mesh() if chained[index] == 1 else _round_mesh()
+		ball.node.mesh = _chain_mesh() if chained[index] == 1 else round_mesh()
 		ball.node.rotation.y = randf() * TAU
 		ball.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ball.node.hide()
@@ -164,7 +164,7 @@ func _blast(
 	)
 
 
-static func _round_mesh() -> Mesh:
+static func round_mesh() -> Mesh:
 	if _round_shot == null:
 		_round_shot = _sphere(BALL_RADIUS)
 	return _round_shot

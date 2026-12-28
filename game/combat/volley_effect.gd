@@ -20,6 +20,7 @@ const PORT_GUNS_HEIGHT: float = 5.8 * ModelScale.PORT
 const FORT_ARC_HEIGHT: float = 7.0
 ## Un seul canon fait moins de feu et de fumée qu'une bordée.
 const GUN_BLAST: float = 0.27
+const BALL_RADIUS: float = 0.23 * ModelScale.SHIP
 const HULL_HEIGHT: float = 1.4 * ModelScale.SHIP
 ## Du centre du navire à la bouche des canons.
 const MUZZLE: float = 1.6 * ModelScale.SHIP
@@ -32,6 +33,7 @@ var _arc_height: float = ARC_HEIGHT
 var _ball_count: int = BALL_COUNT
 var _muzzle_reach: float = MUZZLE
 var _blast: float = 1.0
+var _is_ashore: bool = false
 var _balls: Array[MeshInstance3D] = []
 
 
@@ -43,11 +45,17 @@ static func create(from: Vector2, to: Vector2, guns_height: float) -> VolleyEffe
 
 
 ## Un seul boulet, de la bouche de ce canon. `is_high` : depuis le Fort, par-dessus le port.
-static func create_from_gun(muzzle: Vector3, to: Vector2, is_high: bool) -> VolleyEffect:
+## `ground` : la hauteur du sol à l'arrivée ; au-dessus de la mer, il frappe la terre.
+static func create_from_gun(
+	muzzle: Vector3, to: Vector2, is_high: bool, ground: float = 0.0
+) -> VolleyEffect:
 	var effect: VolleyEffect = create(MapSpace.to_map(muzzle), to, muzzle.y)
 	effect._ball_count = 1
 	effect._muzzle_reach = 0.0
 	effect._blast = GUN_BLAST
+	effect._is_ashore = ground > 0.0
+	if effect._is_ashore:
+		effect._to.y = ground
 	if is_high:
 		effect._arc_height = FORT_ARC_HEIGHT
 	return effect
@@ -60,7 +68,7 @@ func _ready() -> void:
 	ball_material.albedo_color = Color(0.08, 0.08, 0.1)
 	for index: int in _ball_count:
 		var offset: Vector3 = along_deck * (index - (_ball_count - 1) / 2.0) * BALL_SPACING
-		var ball: MeshInstance3D = _sphere(0.3 * ModelScale.SHIP, ball_material)
+		var ball: MeshInstance3D = _sphere(BALL_RADIUS, ball_material)
 		ball.set_meta(&"offset", offset)
 		_balls.append(ball)
 	_burst(FLASH_SCENE, _from + direction * _muzzle_reach, _blast)
@@ -86,6 +94,9 @@ func _fly(progress: float) -> void:
 
 
 func _hit() -> void:
+	if _is_ashore:
+		add_child(EarthBurst.create(_to))
+		return
 	_burst(DEBRIS_SCENE, _to)
 	var direction: Vector3 = _direction()
 	var along_deck: Vector3 = direction.cross(Vector3.UP)

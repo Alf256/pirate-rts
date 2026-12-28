@@ -4,7 +4,7 @@ extends Node3D
 ## au port visé, fondent un port sur l'emplacement visé, débarquent
 ## leurs soldats à terre, ou se rendent à cet endroit. Un pirate ou un baleinier aborde
 ## l'ennemi ; avec Ctrl, il l'attaque pour le couler. Un baleinier traque la baleine visée, les
-## autres navires la canonnent. Une barque de pêche suit le banc de poissons visé. Des soldats choisis avec eux prennent les clics à terre.
+## autres navires la canonnent. Une barque de pêche suit le banc de poissons visé. Avec Ctrl, un clic à terre la fait pilonner. Des soldats choisis avec eux prennent les clics à terre.
 
 signal order_given(order: Order)
 ## Conseil à montrer au joueur avant qu'un navire n'arrive.
@@ -73,6 +73,10 @@ func show_view(view: PlayerView) -> void:
 	_marker.visible = false
 	for ship_id: int in _selected_ids:
 		var ship: Ship = view.ships.get(ship_id)
+		if ship != null and ship.is_bombarding:
+			_marker.visible = true
+			_marker.position = MapSpace.to_scene(ship.bombard_place) + Vector3.UP * _map.height_at(ship.bombard_place)
+			return
 		if ship != null and ship.has_destination:
 			_marker.visible = true
 			# Pendant une attaque, la destination change sans cesse : on montre la cible.
@@ -95,6 +99,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if enemy_id != 0:
 		_fight(enemy_id, click.ctrl_pressed)
 		return
+	if click.ctrl_pressed:
+		var shelled: Variant = MapSpace.ground_under_pointer(camera, click.position, _map.height_at)
+		if shelled != null and _map.height_at(shelled as Vector2) > 0.0:
+			order_given.emit(BombardSystem.bombard_order(_selected_ids, shelled as Vector2))
+			return
 	if _soldiers != null and _soldiers.aims_at_ship(click.position):
 		return
 	var whale_id: int = whale_under(camera, click.position)

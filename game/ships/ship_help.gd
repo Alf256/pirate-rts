@@ -45,6 +45,8 @@ func _refresh() -> void:
 		targets.append("emplacement libre : fonder un port")
 	if ships.any(func(id: int) -> bool: return _view.soldiers_aboard(id) != null):
 		targets.append("terre : débarquer")
+	if ships.any(func(id: int) -> bool: return _view.ships[id].is_armed()):
+		targets.append("terre, avec Ctrl : pilonner")
 	tooltip_text = "Clic droit\n%s" % "\n".join(targets)
 
 
