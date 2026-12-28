@@ -190,6 +190,7 @@ const MILLS: Dictionary[int, Texture2D] = {
 }
 const BAKERY: Texture2D = preload("res://assets/hud/actions/bakery_french.png")
 const SCHOOL: Texture2D = preload("res://assets/hud/actions/school_french.png")
+const CARPENTRY: Texture2D = preload("res://assets/hud/actions/carpentry_french.png")
 const GRANARIES: Dictionary[int, Texture2D] = {
 	Faction.FRENCH: preload("res://assets/hud/actions/granary_french.png"),
 	Faction.SPANISH: preload("res://assets/hud/actions/granary_spanish.png"),
@@ -241,6 +242,8 @@ static func extension(kind: int, faction: int, is_field: bool) -> Texture2D:
 		return BAKERY
 	if kind == FarmExtension.SCHOOL:
 		return SCHOOL
+	if kind == FarmExtension.CARPENTRY:
+		return CARPENTRY
 	match kind:
 		FarmExtension.MILL:
 			images = MILLS
