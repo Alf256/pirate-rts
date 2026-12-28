@@ -11,6 +11,9 @@ signal refused(reason: String)
 ## `place` désignent l'exploitation comme dans un ordre.
 signal fence_covered(port_id: int, goods: int, place: Vector2, is_covered: bool)
 
+## Les chemins se retracent quand le pointeur s'est écarté d'autant.
+const RETRACE: float = 0.4
+
 var _map: SeaMap
 var _ground: Callable
 var _view: PlayerView
@@ -25,6 +28,8 @@ var _outlines: Dictionary[Color, RangeRing] = {}
 var _fence := FarmFence.new()
 ## Les chemins de terre qu'il aura.
 var _trails := FarmTrails.new()
+## La place pour laquelle ils sont tracés.
+var _trailed := Vector2.INF
 ## Le blé qui viendra avec un moulin, ou null.
 var _wheat: Node3D
 var _label := Label3D.new()
@@ -101,6 +106,7 @@ func start(order: Order) -> void:
 func stop() -> void:
 	hide()
 	_trails.hide()
+	_trailed = Vector2.INF
 	_cover_fence(false)
 	if _ghost != null:
 		_ghost.queue_free()
@@ -188,6 +194,9 @@ func _follow(pointer: Vector2) -> void:
 
 
 func _show_trails(domain: FarmDomain) -> void:
+	if _trailed.distance_to(_spot.place) < RETRACE:
+		return
+	_trailed = _spot.place
 	if _index() >= 0:
 		_trails.show_trails(domain, domain.entrance(), domain.home, _ground, _spot)
 		return

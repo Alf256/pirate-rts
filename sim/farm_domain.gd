@@ -223,10 +223,13 @@ func walls() -> PackedVector3Array:
 ## Ce que l'on travaille ou bâtit d'un seul tenant, et qu'un chemin contourne : l'ouvrage ou la
 ## halle, puis le blé du moulin. `more` : une extension en plus.
 func worked_grounds(more: ExtensionSpot = null) -> Array[PackedVector2Array]:
+	var found: Array[PackedVector2Array] = []
 	if _yard != null:
-		var found: Array[PackedVector2Array] = [_grounds[0]]
-		return found + _grounds_with(more).slice(_grounds.size())
-	return [_hall()] if _building == Building.SAWMILL else []
+		found.append(_grounds[0])
+		found.append_array(_grounds_with(more).slice(_grounds.size()))
+	elif _building == Building.SAWMILL:
+		found.append(_hall())
+	return found
 
 
 ## La porte où arrive sa route.

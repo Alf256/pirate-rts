@@ -15,6 +15,7 @@ const PLANK: float = 0.015
 ## rapproché de la caméra : ce qui roule ou marche dessus reste entier.
 const THICKNESS: float = 0.04
 
+static var _trail: ShaderMaterial
 static var _materials: Dictionary[int, ShaderMaterial] = {}
 
 
@@ -40,7 +41,9 @@ static func build(network: RoadNetwork, ground: Callable) -> MeshInstance3D:
 	tool.generate_normals()
 	var surface := MeshInstance3D.new()
 	surface.mesh = tool.commit()
-	surface.material_override = _material_of(PAVINGS[network.faction])
+	surface.material_override = (
+		trail_material() if network is TrailNetwork else _material_of(PAVINGS[network.faction])
+	)
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return surface
 
@@ -81,6 +84,14 @@ static func height_at(network: RoadNetwork, ground: Callable, point: Vector2) ->
 ## Hauteur où une roue ou un pied se pose, ou -INF à côté.
 static func tread_at(network: RoadNetwork, ground: Callable, point: Vector2) -> float:
 	return height_at(network, ground, point) + (PLANK if network.faction == Faction.PIRATE else 0.0)
+
+
+static func trail_material() -> ShaderMaterial:
+	if _trail == null:
+		_trail = MATERIAL.duplicate()
+		_trail.set_shader_parameter(&"paving", PAVINGS[Faction.PIRATE])
+		_trail.set_shader_parameter(&"is_trail", true)
+	return _trail
 
 
 static func _material_of(paving: int) -> ShaderMaterial:

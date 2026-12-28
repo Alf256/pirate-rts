@@ -5,7 +5,7 @@ extends Node3D
 ## rejoignent quand ils vont du même côté. C'est du décor : aucune règle n'en dépend.
 
 ## Demi-largeur d'un chemin.
-const HALF_WIDTH: float = 0.55
+const HALF_WIDTH: float = 0.4
 ## Case où l'on cherche un passage.
 const CELL: float = 0.5
 ## Du milieu d'une maison d'exploitation au seuil où commencent ses chemins.
@@ -17,6 +17,8 @@ const WALL: float = 0.7
 const FOOT: float = 0.35
 ## Entre un chemin et une culture.
 const VERGE: float = 0.6
+## Ce qu'il fait tout droit en sortant : la porte d'une scierie est au fond de sa halle.
+const DOORWAY: float = 2.0
 ## Marcher sur un chemin déjà tracé coûte tant de fois moins : ils se rejoignent.
 const TRODDEN: float = 0.35
 const DRY: float = 0.12
@@ -45,7 +47,9 @@ func show_trails(
 	if shown == _shown:
 		return
 	_shown = shown
-	_trails = [] if spots.is_empty() else _trace(domain, door, house, spots, ground, more)
+	_trails.clear()
+	if not spots.is_empty():
+		_trails.assign(_trace(domain, door, house, spots, ground, more))
 	if _surface != null:
 		remove_child(_surface)
 		_surface.queue_free()
@@ -75,13 +79,16 @@ static func _trace(
 	for y: int in range(grid.region.position.y, grid.region.end.y):
 		for x: int in range(grid.region.position.x, grid.region.end.x):
 			var point: Vector2 = Vector2(x, y) * CELL
-			grid.set_point_solid(Vector2i(x, y), (
-				(ground.call(point) as float) < DRY
-				or point.distance_to(house) < HOUSE_WALL
-				or fields.any(func(field: PackedVector2Array) -> bool:
-					return FarmDomain.distance_to(field, point) < VERGE)
-			))
-	grid.set_point_solid(_cell_of(door.place), false)
+			if point.distance_to(house) < HOUSE_WALL or (ground.call(point) as float) < DRY:
+				grid.set_point_solid(Vector2i(x, y))
+	for field: PackedVector2Array in fields:
+		_plough(grid, field)
+	# On sort d'abord tout droit, entre les murs s'il le faut.
+	for step: int in ceili(DOORWAY / CELL):
+		var middle: Vector2i = _cell_of(door.step_out(step * CELL))
+		for aside: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if grid.is_in_boundsv(middle + aside):
+				grid.set_point_solid(middle + aside, false)
 	# Du plus proche au plus lointain : les suivants prennent les chemins déjà tracés.
 	spots.sort_custom(func(one: ExtensionSpot, other: ExtensionSpot) -> bool:
 		return one.place.distance_to(door.place) < other.place.distance_to(door.place))
@@ -101,6 +108,21 @@ static func _trace(
 		if edge.distance_to(door.place) > HALF_WIDTH * 2.0:
 			found.append(PackedVector2Array([door.place, edge]))
 	return found
+
+
+## Ferme une culture et son bord.
+static func _plough(grid: AStarGrid2D, field: PackedVector2Array) -> void:
+	var area := Rect2(field[0], Vector2.ZERO)
+	for corner: Vector2 in field:
+		area = area.expand(corner)
+	area = area.grow(VERGE)
+	var box: Rect2i = Rect2i((area.position / CELL).ceil(), (area.size / CELL).ceil()).intersection(
+		grid.region
+	)
+	for y: int in range(box.position.y, box.end.y):
+		for x: int in range(box.position.x, box.end.x):
+			if FarmDomain.distance_to(field, Vector2(x, y) * CELL) < VERGE:
+				grid.set_point_solid(Vector2i(x, y))
 
 
 static func _grid_of(outline: PackedVector2Array, door: Doorway) -> AStarGrid2D:
