@@ -9,7 +9,7 @@ func test_he_waits_walks_strikes_and_falls() -> void:
 	var warrior: LoneSoldier = node._lone
 	_wait(node, 0.2)
 	assert_str(warrior.gesture()).is_equal("idle")
-	node.show_place(Vector3(20, 0, 0))
+	node.show_place(Vector3(8, 0, 0))
 	_wait(node, 0.2)
 	assert_str(warrior.gesture()).is_equal("walk")
 	_wait(node, 5.0)
