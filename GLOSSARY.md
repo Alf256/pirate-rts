@@ -125,12 +125,13 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources |
 | Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
-| Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière, indigoterie ou école des mousses, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
+| Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière, indigoterie, école des mousses ou charpenterie fine, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
 | Place d'une extension | `ExtensionSpot`, `Port.extension_spots`, `ExtensionGround`, `ExtensionPlacement`, `Balance.extension_reach` | Où le joueur a posé une extension d'exploitation, et ses crans de rotation |
 | Chemin de terre | `FarmTrails`, `TrailNetwork` | Sentier d'un domaine, de la porte de sa maison à celle de chaque extension, et entre ses champs |
 | Domaine | `FarmDomain`, `FarmFence` | L'ouvrage, sa maison et les extensions posées autour, dans une seule clôture |
 | Scie à eau | `FarmExtension.WATER_SAW`, `Port.building_saws` | Extension d'une scierie, qui accélère sa production |
 | Domaine de la scierie | `SawmillYard` | Sa cour close, avec la place de la scie à eau et de la pépinière de chaque côté |
+| Charpenterie fine | `FarmExtension.CARPENTRY`, `Port.building_carpentries`, `Port.carpentry_level`, `Port.solidity_of`, `Balance.carpentry_bonus` | Extension de la scierie française : tous les bâtiments de la colonie encaissent plus de dégâts |
 | École des mousses | `FarmExtension.SCHOOL`, `Port.building_schools`, `Port.school_level`, `Balance.school_experience` | Extension de la cabane de pêcheur française : les navires lancés par la colonie commencent avec de l'expérience |
 | Pépinière | `FarmExtension.NURSERY`, `Port.building_nurseries`, `Balance.nursery_speed` | Extension d'une scierie : les arbres repoussent plus vite autour d'elle |
 | Indigoterie | `FarmExtension.INDIGO_WORKS`, `Port.indigo_level`, `YardExtensionNode` | Extension de la carrière des Français, qui donne de l'indigo ; elle tient dans la cour la place qu'un champ garde à son moulin |
@@ -261,6 +262,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Pause | `set_paused`, `paused_by`, `PauseScreen` | Partie arrêtée pour tous par un joueur, jusqu'à ce que l'un d'eux la reprenne |
 | Partie d'essai | `is_trial` | Partie aux attentes divisées, aux réserves pleines et avec un navire de chaque classe (`starting_fleet`), pour tester vite |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
+| Adversaire de l'ordinateur | `ComputerPlayer` | Joueur sans personne derrière, ajouté par l'hôte dans le salon |
 | Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |
 | Jeton de retour | `RejoinTokens` | Secret donné à un invité au départ, qui seul rend sa place |
 | Témoin | `witnesses` | Joueur qui voit un événement, ou qu'il concerne |
