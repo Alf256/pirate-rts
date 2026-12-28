@@ -94,6 +94,7 @@ func test_blades_win_once_they_reach_the_guns() -> void:
 		blades.weapon = duel[1]
 		var guns: Soldiers = _add(duel[2] as int, FIELD + Vector2(20, 0))
 		assert_str(_attack(blades, guns.position)).is_empty()
+		_simulation.submit(blades.owner_id, SoldiersSystem.run_order(blades.id))
 		_simulation.advance(40.0)
 		assert_bool(_state.soldiers.has(guns.id)).is_false()
 		assert_int(blades.count).is_greater(0)
