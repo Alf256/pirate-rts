@@ -235,7 +235,7 @@ func show_house(
 		_house.global_position = _on_ground(yard.place)
 		_house.stand_in(yard, turn)
 	var under_way: int = FarmExtension.NONE if site == null else site.extension
-	var mill: int = FarmExtension.in_yard(_goods)
+	var mill: int = FarmExtension.beside_house(_goods)
 	var mill_site: Worksite = site if (
 		mill_level == 0 and mill != FarmExtension.NONE and under_way == mill
 	) else null
