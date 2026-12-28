@@ -95,6 +95,18 @@ const SINKING: float = 45.0
 const SUNK: float = 48.0
 const GRAVE_DEPTH: float = 0.35
 
+## Dans un trou plus profond, ils s'accroupissent. Une tranchée est plus creuse dans sa longueur :
+## ils s'y alignent, à cet écart au plus et sur cette longueur au plus.
+const HIDING_DEPTH: float = 0.3
+const TRENCH_REACH: float = 1.0
+const TRENCH_GAP: float = 0.9
+const TRENCH_ROW: float = 3.2
+const AXES: int = 8
+const LOOK_AROUND: float = 0.3
+const HIDE_EASE: float = 1.4
+## Ils se relèvent d'autant pour tirer.
+const PEEK: float = 0.8
+
 ## Secondes entre deux coups de pelle.
 const DIG_PACE: float = 1.7
 const EARTH := Color(0.36, 0.26, 0.17)
@@ -130,6 +142,13 @@ var _reload_time: float = 0.0
 ## Direction de la carte où ils creusent, ou zéro.
 var _digging := Vector2.ZERO
 var _dig_wait: float = 0.0
+## Ils sont dans un trou, et le sens de la tranchée sur la carte, ou zéro dans un simple trou.
+var _is_hiding: bool = false
+var _trench := Vector2.ZERO
+var _look_wait: float = 0.0
+## De 0 à 1 : accroupis, et alignés dans la tranchée.
+var _crouch: float = 0.0
+var _row: float = 0.0
 ## Null si l'unité n'en a pas.
 var _cannon: FieldCannon
 
@@ -298,7 +317,7 @@ func _process(delta: float) -> void:
 	var turned: float = absf(angle_difference(_group.rotation.y, _glide.yaw))
 	position = _glide.place
 	_group.rotation.y = _glide.yaw
-	_gait.advance(maxf(distance, turned * SPREAD), delta)
+	_gait.advance(maxf(maxf(distance, turned * SPREAD), _hide(delta)), delta)
 	_bury(delta)
 	_dig(delta)
 	for index: int in _figures.size():
@@ -329,6 +348,7 @@ func _animate(index: int, delta: float) -> void:
 	mesh.set_instance_shader_parameter(&"strike", smoothstep(0.0, 1.0, figure.strike))
 	figure.walk = _gait.walk if figure.fallen < 0.0 else move_toward(figure.walk, 0.0, FALL_EASE * delta)
 	mesh.set_instance_shader_parameter(&"walk", figure.walk)
+	mesh.set_instance_shader_parameter(&"crouch", _crouch * (1.0 - PEEK * figure.aim))
 	_follow_ground(figure, delta)
 	if figure.fallen < 0.0:
 		mesh.set_instance_shader_parameter(&"fall", 0.0)
@@ -347,6 +367,64 @@ func _animate(index: int, delta: float) -> void:
 		mesh.position.y += BLAST_HEIGHT * (_arc(share) - _arc(before))
 	if figure.fallen > SINKING:
 		mesh.position.y -= GRAVE_DEPTH * delta / (SUNK - SINKING)
+
+
+## Cherche l'abri du sol autour d'eux, et s'y range. Renvoie le chemin fait par chacun.
+func _hide(delta: float) -> float:
+	_look_wait -= delta
+	if _look_wait <= 0.0:
+		_look_wait = LOOK_AROUND
+		_look_for_trench()
+	var is_still: bool = _is_hiding and not _glide.is_moving
+	_crouch = move_toward(
+		_crouch, 1.0 if is_still and _digging == Vector2.ZERO and not _is_hand_to_hand else 0.0,
+		HIDE_EASE * delta
+	)
+	var before: float = _row
+	_row = move_toward(_row, 1.0 if is_still and _trench != Vector2.ZERO else 0.0, HIDE_EASE * delta)
+	if _cannon != null or (_row == 0.0 and before == 0.0):
+		return 0.0
+	var way: Vector3 = MapSpace.to_scene(_trench).rotated(Vector3.UP, -_group.rotation.y)
+	var gap: float = minf(TRENCH_GAP, TRENCH_ROW / maxf(_figures.size() - 1.0, 1.0)) / ModelScale.SOLDIER
+	for figure: Figure in _figures:
+		if figure.fallen >= 0.0:
+			continue
+		# Chacun va à la place la plus proche, sans croiser ses voisins.
+		var rank: int = 0
+		for other: Figure in _figures:
+			if other.home.dot(way) < figure.home.dot(way):
+				rank += 1
+		var place: Vector3 = figure.home.lerp(
+			way * (rank - (_figures.size() - 1) / 2.0) * gap, smoothstep(0.0, 1.0, _row)
+		)
+		figure.mesh.position.x = place.x
+		figure.mesh.position.z = place.z
+	return absf(_row - before) * SPREAD
+
+
+func _look_for_trench() -> void:
+	if not dug_rise.is_valid() or _glide.is_moving:
+		return
+	var here: Vector2 = MapSpace.to_map(global_position)
+	_is_hiding = (dug_rise.call(here) as float) < -HIDING_DEPTH
+	if not _is_hiding:
+		return
+	var deepest: float = INF
+	var best := Vector2.ZERO
+	var across: float = 0.0
+	for index: int in AXES:
+		var axis := Vector2.from_angle(PI * index / AXES)
+		var side: Vector2 = axis.orthogonal() * TRENCH_REACH
+		var rise: float = maxf(dug_rise.call(here + axis * TRENCH_REACH), dug_rise.call(here - axis * TRENCH_REACH))
+		if rise < deepest:
+			deepest = rise
+			best = axis
+			across = maxf(dug_rise.call(here + side), dug_rise.call(here - side))
+	var is_trench: bool = deepest < -HIDING_DEPTH and across > deepest + HIDING_DEPTH
+	if is_trench and (_trench == Vector2.ZERO or absf(_trench.dot(best)) < 0.8):
+		_trench = best
+	elif not is_trench and _row == 0.0:
+		_trench = Vector2.ZERO
 
 
 ## Chacun garde les pieds au sol dans un trou, même quand le milieu de l'unité est au bord.

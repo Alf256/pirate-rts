@@ -75,12 +75,16 @@ static func _announce(
 
 ## Une unité creuse un peu plus sa tranchée.
 static func dig(state: Match, center: Vector2, way: Vector2, depth: float) -> void:
+	var side: Vector2 = way.orthogonal() * state.balance.trench_length / 2.0
+	dig_line(state, center - side, center + side, way, depth)
+
+
+static func dig_line(state: Match, from: Vector2, to: Vector2, way: Vector2, depth: float) -> void:
 	var balance: Balance = state.balance
-	var side: Vector2 = way.orthogonal() * balance.trench_length / 2.0
 	if state.ground.size() < balance.ground_patch_limit:
 		_change(state, state.ground.dig(
-			center - side, center + side, way, balance.trench_radius, depth, balance.trench_deepest
-		), FogOfWar.witnesses(state, [center], []))
+			from, to, way, balance.trench_radius, depth, balance.trench_deepest
+		), FogOfWar.witnesses(state, [(from + to) / 2.0], []))
 
 
 ## Redit à un joueur qui revient le sol qu'il connaissait.

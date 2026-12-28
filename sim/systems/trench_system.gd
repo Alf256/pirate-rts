@@ -6,8 +6,14 @@ extends GameSystem
 const DIG: StringName = &"dig_trench"
 
 const MARGIN: float = 0.001
-## Le couvert se mesure au milieu de l'unité, puis de chaque côté à cette distance.
-const SPREAD: float = 0.5
+## Le couvert se mesure au milieu de l'unité et de part et d'autre, dans le sens le plus creux :
+## des soldats s'alignent le long d'une tranchée.
+const SPREAD: float = 0.8
+## Part de chaque demi-tranchée que reprend la jonction.
+const OVERLAP: float = 0.6
+const AXES: Array[Vector2] = [
+	Vector2.RIGHT, Vector2.DOWN, Vector2(0.707, 0.707), Vector2(0.707, -0.707),
+]
 
 
 ## `target` : le point auquel ils font face, ou zéro pour l'ennemi en vue le plus proche.
@@ -58,13 +64,42 @@ func tick(state: Match, delta: float) -> void:
 			unit.dig_time = maxf(before - delta, 0.0)
 			if ceili(before - MARGIN) > ceili(unit.dig_time - MARGIN):
 				GroundSystem.dig(state, unit.position, unit.dig_way, state.balance.trench_stroke)
+				_join(state, unit)
 		unit.cover = _cover_at(state, unit.position)
+
+
+## Creuse entre cette tranchée et celles que creusent ses voisins. Une seule des deux unités s'en
+## charge.
+static func _join(state: Match, unit: Soldiers) -> void:
+	for other: Soldiers in state.soldiers.values():
+		if other.owner_id != unit.owner_id or other.id <= unit.id or not other.is_digging():
+			continue
+		var from: Vector2 = Vector2.INF
+		var to: Vector2 = Vector2.INF
+		for end: Vector2 in _ends(state, unit):
+			for other_end: Vector2 in _ends(state, other):
+				if from == Vector2.INF or end.distance_to(other_end) < from.distance_to(to):
+					from = end
+					to = other_end
+		var way: Vector2 = (unit.dig_way + other.dig_way).normalized()
+		if from.distance_to(to) <= state.balance.trench_link and (
+			GroundSystem.can_dig(state, (from + to) / 2.0)
+		):
+			# Elle mord dans les deux, pour qu'aucune butte ne reste entre elles.
+			from = from.lerp(unit.position, OVERLAP)
+			to = to.lerp(other.position, OVERLAP)
+			GroundSystem.dig_line(state, from, to, way, state.balance.trench_stroke)
+
+
+static func _ends(state: Match, unit: Soldiers) -> Array[Vector2]:
+	var side: Vector2 = unit.dig_way.orthogonal() * state.balance.trench_length / 2.0
+	return [unit.position - side, unit.position + side]
 
 
 static func _cover_at(state: Match, place: Vector2) -> float:
 	if state.ground.size() == 0:
 		return 0.0
-	var depth: float = -state.ground.rise_at(place)
-	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		depth -= state.ground.rise_at(place + side * SPREAD)
-	return clampf(depth / 5.0 / state.balance.full_cover_depth, 0.0, 1.0)
+	var beside: float = INF
+	for axis: Vector2 in AXES:
+		beside = minf(beside, state.ground.rise_at(place + axis * SPREAD) + state.ground.rise_at(place - axis * SPREAD))
+	return clampf(-(state.ground.rise_at(place) + beside) / 3.0 / state.balance.full_cover_depth, 0.0, 1.0)

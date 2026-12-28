@@ -25,6 +25,8 @@ instance uniform float stride = 0.0;
 // ou jusqu'où l'outil est enfoncé.
 instance uniform float loading : hint_range(0.0, 1.0) = 0.0;
 instance uniform float stage : hint_range(0.0, 1.0) = 0.0;
+// Accroupi à l'abri d'un trou.
+instance uniform float crouch : hint_range(0.0, 1.0) = 0.0;
 // Pour que deux voisins ne respirent pas ensemble.
 instance uniform float rhythm = 0.0;
 
@@ -216,8 +218,9 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 	float limp = smoothstep(0.3, 1.0, down);
 	// Chacun retombe à sa façon.
 	float fate = fract(rhythm * 0.37 + 0.21);
-	float knee_bend = knees * mix(1.75, 1.35, fate);
-	float thigh_lift = knees * mix(0.3, 0.75, backward);
+	float low = crouch * (1.0 - smoothstep(0.0, 0.3, down));
+	float knee_bend = knees * mix(1.75, 1.35, fate) + low * mix(1.75, 1.95, fate);
+	float thigh_lift = knees * mix(0.3, 0.75, backward) + low * mix(0.95, 1.15, fate);
 	// Au combat ou à terre, il oublie la tempête.
 	float gale = smoothstep(0.05, 0.6, gale_at(where.xz).z) * (1.0 - aim) * (1.0 - down);
 	float shiver = sin(TIME * 7.0 + rhythm * 3.0) * gale;
@@ -381,7 +384,7 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 		float lean = -pace * mix(0.06, 0.2, run) + sway * 0.03 - gun_aim * (0.07 - strike * 0.09);
 		lean += is_long ? 0.0 : aim * mix(0.14, -0.3, strike);
 		lean -= has_pike || has_bayonet || has_club ? aim * (0.05 + strike * (is_digging ? 0.4 : 0.18)) : 0.0;
-		lean -= gale * CROUCH + shiver * 0.03;
+		lean -= gale * CROUCH + shiver * 0.03 + low * mix(0.2, 0.34, fate);
 		lean += hit * mix(-0.3, 0.32, backward) - knees * mix(0.45, 0.1, backward);
 		// Les hanches restent droites : le dos se plie à la taille.
 		if (limb == 0 || limb == COAT) {
