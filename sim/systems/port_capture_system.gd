@@ -27,7 +27,7 @@ func _watch(state: Match, port: Port, delta: float) -> void:
 	var besiegers: Array[Soldiers] = []
 	var camps: Dictionary[int, bool] = {}
 	for unit: Soldiers in state.soldiers.values():
-		if unit.is_aboard():
+		if unit.is_aboard() or not SoldiersWeapon.can_fight(unit.weapon):
 			continue
 		var distance: float = unit.position.distance_to(port.position)
 		if distance <= state.balance.port_guard_range:

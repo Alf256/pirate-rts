@@ -24,6 +24,7 @@ const USES: Dictionary[int, String] = {
 	SoldiersWeapon.CANNON: "Le plus loin, terrible contre bâtiments et navires ; lent, et faible de près",
 	SoldiersWeapon.PIKE: "Au contact, solides, deux fois plus forts contre épées et sabres ; lents",
 	SoldiersWeapon.WAR_CLUB: "Un homme seul, au contact, qui vaut deux soldats ; rien contre un navire",
+	SoldiersWeapon.MARMOSETS: "Un homme seul, qui ne se bat pas : ses ouistitis volent les ports de la même île",
 	SoldiersWeapon.POWDER_BARREL: "Posent contre un bâtiment un baril qui explose après 3 secondes ; rapides, faibles au combat",
 }
 

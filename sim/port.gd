@@ -111,6 +111,8 @@ var fleet_wait: float = 0.0
 var cart_wait: float = 0.0
 ## Dernière prise dont le propriétaire a été prévenu.
 var capture_alert_time: float = -INF
+## Secondes pendant lesquelles ce port, déjà volé, est à l'abri des ouistitis.
+var theft_wait: float = 0.0
 ## Le phare a pris son huile pour cette nuit, ou en manque.
 var is_light_fed: bool = false
 var is_light_starved: bool = false

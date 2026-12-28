@@ -6,7 +6,7 @@ const CLUB: int = SoldiersWeapon.WAR_CLUB
 
 func test_he_waits_walks_strikes_and_falls() -> void:
 	var node: SoldiersNode = _node()
-	var warrior: ParrotWarrior = node._warrior
+	var warrior: LoneSoldier = node._lone
 	_wait(node, 0.2)
 	assert_str(warrior.gesture()).is_equal("idle")
 	node.show_place(Vector3(20, 0, 0))
@@ -38,13 +38,13 @@ func test_the_village_menu_recruits_and_his_card_counts_the_others() -> void:
 	var warrior: Soldiers = state.add_soldiers(1, target.position + Vector2(18, 0))
 	var view: PlayerView = PlayerView.from_dict(PlayerView.capture(state, 1).to_dict())
 	var actions: Array[BarAction] = BarracksActions.of(view, view.ports[village.id], Building.FORT)
-	assert_int(actions.size()).is_equal(1)
+	assert_int(actions.size()).is_equal(2)
 	assert_str(actions[0].refusal).is_empty()
 	assert_str(actions[0].order.type).is_equal(SoldiersSystem.RECRUIT)
 	# Un Fort pris se répare et s'améliore encore.
 	village.add_building(Building.FORT, Vector2(40, 0))
 	view = PlayerView.from_dict(PlayerView.capture(state, 1).to_dict())
-	assert_int(BarracksActions.of(view, view.ports[village.id], Building.FORT).size()).is_equal(2)
+	assert_int(BarracksActions.of(view, view.ports[village.id], Building.FORT).size()).is_equal(3)
 	var panel: SoldiersPanel = auto_free(
 		(load("res://game/soldiers/soldiers_panel.tscn") as PackedScene).instantiate()
 	)
@@ -71,5 +71,5 @@ func _node() -> SoldiersNode:
 
 func _wait(node: SoldiersNode, time: float) -> void:
 	for _step: int in roundi(time / 0.05):
-		node._warrior._player.advance(0.05)
+		node._lone._player.advance(0.05)
 		node._process(0.05)

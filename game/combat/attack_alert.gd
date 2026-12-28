@@ -1,6 +1,6 @@
 class_name AttackAlert
 extends Node
-## Prévient le joueur qu'on l'attaque à terre hors de l'écran, ou qu'on prend un de ses
+## Prévient le joueur qu'on l'attaque à terre hors de l'écran, ou qu'on prend ou vole un de ses
 ## ports : une annonce, un cercle rouge sur la minimap, et Espace pour y aller.
 
 const KEY: Key = KEY_SPACE
@@ -8,6 +8,7 @@ const TEXTS: Dictionary[int, String] = {
 	LandCombatSystem.Kind.SOLDIERS: "Vos soldats sont attaqués",
 	LandCombatSystem.Kind.CART: "Votre charrette est attaquée",
 	LandCombatSystem.Kind.SHIP: "Des soldats tirent sur votre navire",
+	LandCombatSystem.Kind.MARMOSET: "On tire sur votre ouistiti",
 	LandCombatSystem.Kind.BUILDING: "Vos bâtiments sont attaqués",
 }
 
@@ -30,8 +31,12 @@ func show_event(event: MatchEvent) -> void:
 	var text: String = TEXTS.get(event.data["kind"], "")
 	if event.data["kind"] == LandCombatSystem.Kind.PORT:
 		text = "On prend %s : chassez ces soldats" % event.data["port_name"]
+	elif event.data["kind"] == LandCombatSystem.Kind.THEFT:
+		text = "Un ouistiti vole %s à %s" % [
+			GoodsNames.counted(event.data["goods"] as int, 1), event.data["port_name"]
+		]
 	if _camera.visible_area().has_point(_camera.screen_from_map() * place):
-		if event.data["kind"] == LandCombatSystem.Kind.PORT:
+		if event.data["kind"] in [LandCombatSystem.Kind.PORT, LandCombatSystem.Kind.THEFT]:
 			_score.show_notice(text)
 		return
 	_place = place

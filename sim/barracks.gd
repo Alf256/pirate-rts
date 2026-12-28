@@ -106,7 +106,7 @@ static func _savings_after(balance: Balance, port: Port, price: Dictionary[int, 
 ## Vrai si cette caserne recrute aussi l'unité spéciale du camp de son propriétaire.
 static func trains_special(balance: Balance, port: Port) -> bool:
 	if is_village_of(balance, port.owner_id):
-		return false
+		return true
 	return _level_in(balance, port) >= balance.special_unit_level_of(port.owner_id)
 
 

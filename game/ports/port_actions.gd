@@ -132,7 +132,7 @@ func _refresh() -> void:
 		(_tabs[group] as Button).visible = _offers.has(group)
 		(_tabs[group] as Button).set_pressed_no_signal(group == _group)
 	_status.text = (
-		"Guerriers : %d/%d" % [
+		"Unités : %d/%d" % [
 			SoldiersSystem.count_of(_view.soldiers, _view.player_id),
 			_balance.max_soldiers_of(_view.player_id),
 		] if _group == Group.SOLDIERS and is_village else

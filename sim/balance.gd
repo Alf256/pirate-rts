@@ -961,12 +961,13 @@ var soldiers_cost: Dictionary[int, int] = {Goods.FOOD: 2, Goods.GUNPOWDER: 1}  #
 ## Unités spéciales : effectif, prix, et niveau de caserne qu'elles demandent.
 var special_unit_sizes: Dictionary[int, int] = {
 	SoldiersWeapon.CANNON: 4, SoldiersWeapon.PIKE: 6, SoldiersWeapon.POWDER_BARREL: 4,
-	SoldiersWeapon.WAR_CLUB: 1,
+	SoldiersWeapon.WAR_CLUB: 1, SoldiersWeapon.MARMOSETS: 1,
 }  # Repère
 var special_unit_costs: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.CANNON: _cost({Goods.FOOD: 2, Goods.STONE: 2, Goods.GUNPOWDER: 1}),
 	SoldiersWeapon.PIKE: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.STONE: 1}),
 	SoldiersWeapon.POWDER_BARREL: _cost({Goods.FOOD: 2, Goods.WOOD: 1, Goods.GUNPOWDER: 1}),
+	SoldiersWeapon.MARMOSETS: _cost({Goods.HAPPINESS: 10, Goods.FOOD: 2}),
 }  # Repère
 var special_unit_level: int = 2
 ## Guerrier perroquet, l'unité que recrute tout village. Il en faut plusieurs pour prendre un
@@ -974,6 +975,18 @@ var special_unit_level: int = 2
 var warrior_cost: Dictionary[int, int] = {Goods.HAPPINESS: 5, Goods.FOOD: 1}  # Repère
 var warriors_to_capture: int = 3
 var warriors_capture_slowdown: float = 2.0
+## Vol par les ouistitis d'un dresseur : combien il en a et combien de cargaisons il porte,
+## jusqu'où il les envoie, temps pour fouiller un port, abri de ce port ensuite.
+var marmosets_per_trainer: int = 2
+var trainer_loot: int = 2
+var marmoset_speed: float = 9.0  # Repère
+var marmoset_cost: Dictionary[int, int] = {Goods.HAPPINESS: 3}  # Repère
+var theft_range: float = 60.0  # Repère
+var theft_time: float = 5.0  # Repère
+var theft_delay: float = 60.0  # Repère
+## Pour chaque cargaison volée ramenée au village.
+var theft_points: int = 25  # Repère
+var theft_happiness: int = 1  # Repère
 ## Baril des artificiers : mèche, dégâts sur le bâtiment, attente avant d'en poser un autre,
 ## et distance où un défenseur l'éteint.
 var barrel_fuse_time: float = 3.0
@@ -1016,6 +1029,7 @@ var weapon_effects: Dictionary[int, Dictionary] = {
 	SoldiersWeapon.WAR_CLUB: {
 		&"range": 0.23, &"reload": 0.5, &"hit": 2.0, &"wounds": 0.5, &"building": 0.5, &"speed": 1.2,
 	},
+	SoldiersWeapon.MARMOSETS: {&"range": 0.0, &"hit": 0.0, &"ship": 0.0, &"building": 0.0},
 }  # Repère
 ## Sous cette distance, un canon pointe mal.
 var cannon_close_range: float = 12.0  # Repère

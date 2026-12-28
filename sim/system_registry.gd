@@ -71,6 +71,7 @@ static func create_all() -> Array[GameSystem]:
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.
 		SoldiersSystem.new(),
+		MarmosetSystem.new(),
 		DesertersSystem.new(),
 		RelicSystem.new(),
 		# Après la marche et les combats à terre.
