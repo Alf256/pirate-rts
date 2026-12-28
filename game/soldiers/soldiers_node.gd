@@ -49,7 +49,7 @@ const PULL: float = 10.0
 ## Écart moyen au milieu du groupe : ils marchent aussi pour tourner.
 const SPREAD: float = 0.6
 ## Au plus vite, en part par seconde : lever l'arme, frapper, et cesser de marcher en tombant.
-const AIM_EASE: float = 6.0
+const AIM_EASE: float = 4.5
 const STRIKE_EASE: float = 16.0
 const FALL_EASE: float = 5.0
 ## Une troupe marche au pas et tire ensemble ; des boucaniers, non.
