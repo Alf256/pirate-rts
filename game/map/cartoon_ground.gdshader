@@ -99,7 +99,11 @@ void fragment() {
 	float bare = mix(0.36, 0.12, smoothstep(44.0, 78.0, height + (broad.b - 0.5) * 24.0));
 	float stone = cut(bare, steepness + (fine.g - 0.5) * 0.16);
 	// L'encre du bord cerne la roche, comme un dessin posé sur l'herbe.
-	color = mix(color, INK, cut(bare - 0.012, steepness + (fine.g - 0.5) * 0.16));
+	// Sa largeur se mesure au sol : sur une pente régulière, elle ferait de grandes taches.
+	float over = steepness + (fine.g - 0.5) * 0.16 - bare;
+	float ground_per_pixel = max(length(fwidth(ground)), 0.0001);
+	float outside = -over / max(fwidth(over), 0.00001) * ground_per_pixel;
+	color = mix(color, INK, (1.0 - smoothstep(0.18, 0.18 + ground_per_pixel, outside)) * step(fwidth(over), 0.2));
 	color = mix(color, rock_at(broad), stone);
 
 	// La vague monte sur la plage, bordée d'un trait d'écume.
