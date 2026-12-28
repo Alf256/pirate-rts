@@ -59,7 +59,7 @@ func show_view(view: PlayerView) -> void:
 				FarmExtension.level_of(port, FarmExtension.BAKERY, goods, -1),
 				works.get(opened),
 				FarmDomain.of_farm(balance, _map, port, view.worksites_of(port.id), opened),
-				port.roads
+				port.roads, port.opened_turns.get(goods, 0)
 			)
 			_nodes[opened].show_workers(view.players[port.owner_id].faction, is_rest)
 	for deposit: Deposit in _nodes:

@@ -92,6 +92,19 @@ func test_only_the_possible_deposit_lights_up_and_a_click_on_it_builds() -> void
 	assert_bool((_bar.get_node("%PortMenu") as PortMenu).visible).is_true()
 
 
+func test_the_wheel_turns_the_house_before_building() -> void:
+	_button(Goods.FOOD).pressed.emit()
+	var house: FarmhouseNode = null
+	for node: DepositNode in _scene.find_children("*", "DepositNode", true, false):
+		if node.choice_house() != null:
+			house = node.choice_house()
+	var before: float = house.rotation.y
+	_click(FIELD, MOUSE_BUTTON_WHEEL_UP)
+	assert_float(angle_difference(before, house.rotation.y)).is_equal_approx(PI / 2.0, 0.01)
+	_click(FIELD, MOUSE_BUTTON_LEFT)
+	assert_str(_client.orders[0].text).is_equal("1")
+
+
 func test_a_right_click_gives_up_without_spending() -> void:
 	_button(Goods.STONE).pressed.emit()
 	assert_array(_lit()).contains_exactly([QUARRY])

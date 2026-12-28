@@ -5,11 +5,15 @@ extends GameSystem
 ## vient des arbres.
 
 const OPEN: StringName = &"open_deposit"
+## Une maison reste d'équerre avec sa clôture.
+const QUARTERS: int = 4
 
 
-static func open_order(port_id: int, goods: int) -> Order:
+## `turn` : quarts de tour que le joueur donne à la maison.
+static func open_order(port_id: int, goods: int, turn: int = 0) -> Order:
 	var order: Order = Order.create(OPEN, [], Vector2.ZERO, port_id)
 	order.goods = goods
+	order.text = str(turn)
 	return order
 
 
@@ -48,6 +52,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	var port: Port = state.ports.get(order.target_id)
 	if port == null or port.owner_id != player_id:
 		return "Ce port n'est pas à vous"
+	if not order.text.is_empty() and not (order.text.is_valid_int() and int(order.text) in range(QUARTERS)):
+		return "Cet angle n'existe pas"
 	var absence: String = absence_of(port, state.players[player_id].faction, order.goods)
 	if not absence.is_empty():
 		return absence
@@ -68,9 +74,12 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 		state.balance.work_time_of(port, state.balance.opening_time)
 	)
 	site.goods = order.goods
+	site.turn = int(order.text)
 	WorksiteSystem.start(state, port, site, state.balance.opening_cost)
 
 
 func tick(state: Match, _delta: float) -> void:
 	for site: Worksite in WorksiteSystem.finish(state, Worksite.Kind.EXPLOITATION):
-		state.ports[site.port_id].opened.append(site.goods)
+		var port: Port = state.ports[site.port_id]
+		port.opened.append(site.goods)
+		port.opened_turns[site.goods] = site.turn
