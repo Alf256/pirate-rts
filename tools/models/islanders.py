@@ -641,10 +641,10 @@ def trellis(m, x, z):
         for i in range(6):
             b = -deep + i * deep * .4
             m.log((-wide - .35, high + .14, b), (wide + .35, high + .14, b), .06, '#b9814e')
-        for i in range(24):
+        for i in range(38):
             a, b = m.rnd.uniform(-wide - .2, wide + .2), m.rnd.uniform(-deep - .1, deep + .1)
             # Des trous laissent voir les perches.
-            if math.sin(a * 3.1 + 1) + math.cos(b * 2.6) > -.75:
+            if math.sin(a * 3.1 + 1) + math.cos(b * 2.6) > -1.1:
                 sprig(m, a, high + .24, b, m.rnd.uniform(.7, .95), m.rnd.uniform(0, 360), ('#5aa52c', '#7cbf3a', '#3f8f3a')[i % 3], 8)
         for a, b, c in ((-.7, -1.3, MANGO), (.55, -.9, GUAVA), (-.35, .1, MANGO), (.75, .75, MANGO), (-.8, 1.25, GUAVA)):
             fruit(m, a, high + .42, b, .23, c)

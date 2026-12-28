@@ -51,7 +51,7 @@ A se sent à peine : une exploitation ne livre qu'une cargaison toutes les 4 min
 | --- | --- | --- |
 | **El pueblo** | L'équivalent du port : quelques huttes et un ponton | Mêmes niveaux, stock et prise par des soldats que les autres ports. Construit la pirogue à balancier et recrute les unités. Ni Fort, ni chantier naval, ni canon au niveau 3 |
 | **Camp de chasseurs** | L'équivalent des trappeurs | Bâti sur un gisement de gibier. Donne des fourrures et consomme les animaux, comme chez les autres |
-| **Camp des cueilleurs** | L'équivalent de la ferme, tourné vers le verger | Bâti sur une terre fertile. Donne de la nourriture au rythme d'un champ. Une réserve, mais pas de moulin |
+| **Camp des cueilleurs** | L'équivalent de la ferme, tourné vers les fruits d'une treille et d'un carré, sans arbres | Bâti sur une terre fertile. Donne de la nourriture au rythme d'un champ. Une réserve, mais pas de moulin |
 | **Village de pêche** | La fonction de la cabane de pêcheur | Un par village, au bord de l'eau. Donne de la nourriture et, au niveau 3, la pirogue de pêche |
 
 - **Proposé** : ils gardent la scierie des autres camps, sous une autre apparence, car tout se bâtit en bois. Elle reste à dessiner.

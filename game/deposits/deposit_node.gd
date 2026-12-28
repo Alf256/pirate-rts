@@ -38,7 +38,7 @@ const VILLAGE_CAMPS: Dictionary[int, PackedScene] = {
 const CAMP_TURN: float = -PI / 2.0
 ## Où leurs gens travaillent, et la porte de la hutte où ils dorment.
 const CAMP_SPOTS: Dictionary[int, Vector2] = {
-	Goods.FOOD: Vector2(-0.9, 1.5), Goods.FURS: Vector2(1.1, 3.4),
+	Goods.FOOD: Vector2(-2.4, 4.2), Goods.FURS: Vector2(1.1, 3.4),
 	Goods.STONE: Vector2(3.4, 2.7),
 }
 const CAMP_DOORS: Dictionary[int, Vector2] = {
