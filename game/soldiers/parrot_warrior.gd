@@ -3,6 +3,7 @@ extends Node3D
 ## Le guerrier perroquet : ses gestes sont dans son modèle. Il marche, monte la garde, abat sa
 ## massue, et tombe quand il est vaincu.
 
+const MODEL: PackedScene = preload("res://assets/models/islander_parrot_warrior.glb")
 const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
 const ATTACK: StringName = &"attack"
@@ -18,9 +19,7 @@ var _player: AnimationPlayer
 
 static func create() -> ParrotWarrior:
 	var warrior := ParrotWarrior.new()
-	var model: Node3D = FactionModels.create(
-		FactionModels.SPECIALISTS[SoldiersWeapon.WAR_CLUB]
-	)
+	var model: Node3D = FactionModels.create(MODEL)
 	model.scale *= SIZE
 	warrior.add_child(model)
 	warrior._player = model.find_child("AnimationPlayer", true, false)
