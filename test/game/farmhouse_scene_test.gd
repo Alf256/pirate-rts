@@ -97,9 +97,13 @@ func test_no_house_faces_the_back_of_its_fence() -> void:
 func test_the_manor_stays_at_the_scale_of_its_people() -> void:
 	for faction: int in FACTIONS:
 		var height: float = _box_of(
-			FarmhouseModels.house_scene(faction, Balance.MAX_LEVEL, Goods.FOOD)
+			FarmhouseModels.house_scene(faction, Balance.MAX_LEVEL, Goods.STONE)
 		).end.y * ModelScale.BUILDING
 		assert_float(height).is_between(3.0, 5.0)
+	# Le mât de la ferme dépasse ses cheminées.
+	assert_float(_box_of(
+		FarmhouseModels.house_scene(Faction.FRENCH, Balance.MAX_LEVEL, Goods.FOOD)
+	).end.y * ModelScale.BUILDING).is_between(4.5, 5.5)
 
 
 func test_a_house_grows_with_its_level_and_its_work_shows() -> void:

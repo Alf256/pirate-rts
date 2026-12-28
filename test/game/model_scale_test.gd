@@ -28,7 +28,7 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 		_assert_size(_length(FactionModels.PORTS[faction], ModelScale.PORT), 11.5)
 		_assert_size(_height(FarmhouseModels.house_scene(faction, 1, Goods.FOOD), ModelScale.BUILDING), 2.0)
 		_assert_size(
-			_height(FarmhouseModels.house_scene(faction, Balance.MAX_LEVEL, Goods.FOOD), ModelScale.BUILDING), 3.5
+			_height(FarmhouseModels.house_scene(faction, Balance.MAX_LEVEL, Goods.STONE), ModelScale.BUILDING), 3.5
 		)
 	_assert_size(_height(Vegetation.MODELS[&"palm"], Forest.PLANT_SCALE), 2.9)
 	_assert_size(_height(Vegetation.MODELS[&"palm_royal"], Forest.PLANT_SCALE), 4.3)
