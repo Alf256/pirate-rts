@@ -19,28 +19,43 @@ const float MOON_SPAN = 62.0;
 const float MOON_RADIUS = 0.05;
 const float ROAD_LENGTH = 0.68;
 
-// Une lune dans l'eau, que les vagues déchirent, et son chemin de lumière qui descend vers le
-// joueur. `from` : depuis son milieu, vers la droite et le bas de l'écran. x : les éclats, y : la
-// lueur autour. `wave` : relief de la touche à cet endroit.
+float ripple_noise(vec2 at) {
+	vec2 cell = floor(at);
+	vec2 part = smoothstep(0.0, 1.0, at - cell);
+	vec4 dice = fract(sin(
+		vec4(0.0, 1.0, 57.0, 58.0) + dot(cell, vec2(1.0, 57.0))
+	) * 43758.5);
+	return mix(mix(dice.x, dice.y, part.x), mix(dice.z, dice.w, part.x), part.y);
+}
+
+// Une lune dans l'eau, aux bords mangés par les vagues, et son chemin de lumière qui descend vers
+// le joueur. `from` : depuis son milieu, vers la droite et le bas de l'écran. x : les éclats,
+// y : la lueur autour. `wave` : relief de la touche à cet endroit.
 vec2 moon_on_water(vec2 from, float wave) {
-	float sway = sin(from.y * 190.0 + TIME * 1.3) * 0.003 + sin(from.y * 71.0 - TIME * 0.9) * 0.004;
-	vec2 disc = (from + vec2(sway + wave * 0.004, 0.0)) / MOON_RADIUS;
+	if (abs(from.x) > 0.45 || from.y < -0.35 || from.y > ROAD_LENGTH) {
+		return vec2(0.0);
+	}
+	// Des vaguelettes couchées, de deux tailles, qui avancent sans jamais s'aligner.
+	float small = ripple_noise(from * vec2(38.0, 150.0) + vec2(TIME * 0.5, -TIME * 1.1));
+	float large = ripple_noise(from * vec2(15.0, 58.0) + vec2(-TIME * 0.3, -TIME * 0.6) + 31.0);
+	float ripples = small * 0.55 + large * 0.45;
+	vec2 disc = (from + vec2((ripples - 0.5) * 0.026 + wave * 0.002, 0.0)) / MOON_RADIUS;
 	// Bord de l'ombre : 0,5 pour un croissant, 0 pour une demi-lune, -1 pour une pleine lune.
 	float shade = moon_light < 0.5 ? (0.5 - moon_light) / 0.6 : 1.0 - 2.0 * moon_light;
 	float lit = disc.x - shade * sqrt(max(1.0 - disc.y * disc.y, 0.0));
-	float moon = smoothstep(1.12, 0.86, length(disc)) * smoothstep(-0.1, 0.14, lit);
-	// Des rides d'eau sombre la coupent, de plus en plus vers le bas.
-	float ripples = 0.5 + 0.5 * sin(from.y * 330.0 + from.x * 26.0 + wave * 2.2 - TIME * 1.1);
-	moon *= 1.0 - smoothstep(0.45, 0.95, ripples) * mix(0.25, 0.8, smoothstep(-0.7, 1.0, disc.y));
-	// Le chemin : des touches claires, serrées au milieu, plus rares en s'éloignant.
+	float moon = smoothstep(1.15, 0.8, length(disc)) * smoothstep(-0.1, 0.2, lit);
+	// Pleine en haut, elle se défait vers le bas.
+	moon *= mix(1.0, smoothstep(0.3, 0.6, ripples), smoothstep(-0.5, 1.2, disc.y) * 0.75);
+	// Le chemin : des éclats serrés au milieu, plus rares en s'éloignant.
 	float down = clamp(from.y / ROAD_LENGTH, 0.0, 1.0);
-	float wide = mix(0.055, 0.15, down);
-	float road = exp(-pow((from.x + sway * 2.0) / wide, 2.0));
-	road *= smoothstep(0.02, 0.1, from.y) * smoothstep(1.0, 0.45, down);
-	float need = 1.1 - road;
-	float glints = smoothstep(need, need + 0.9, wave + 0.35 * ripples) * smoothstep(0.02, 0.4, road);
+	float wide = mix(0.05, 0.13, down);
+	float road = exp(-pow(from.x / wide, 2.0)) * smoothstep(0.0, 0.06, from.y) * smoothstep(1.0, 0.35, down);
+	float sparks = ripple_noise(from * vec2(62.0, 300.0) + vec2(TIME * 0.8, -TIME * 1.7) + 77.0);
+	float need = mix(0.95, 0.5, road);
+	float glints = smoothstep(need, need + 0.3, sparks * 0.5 + ripples * 0.5 + wave * 0.12);
+	glints *= smoothstep(0.03, 0.4, road);
 	float glow = exp(-pow(length(from) / 0.13, 2.0)) * 0.8 + road * 0.75;
-	return vec2(max(moon * 0.88, glints * mix(0.8, 0.45, down)), glow);
+	return vec2(max(moon * 0.88, glints * mix(0.9, 0.6, down)), glow);
 }
 
 // Les reflets des quatre cases les plus proches de ce point de la mer.
