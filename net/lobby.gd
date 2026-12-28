@@ -45,6 +45,23 @@ func toggle_computer(faction: int) -> void:
 		factions[mini(factions.keys().min(), 0) - 1] = faction
 
 
+func has_computers() -> bool:
+	return factions.keys().any(is_computer)
+
+
+## Avec : un premier adversaire prend un camp libre. Sans : ils partent tous.
+func set_computers(are_wanted: bool) -> void:
+	if are_wanted == has_computers():
+		return
+	for index: int in range(FACTIONS.size() - 1, -1, -1):
+		if are_wanted:
+			toggle_computer(FACTIONS[index])
+			if has_computers():
+				return
+		elif has_computer(FACTIONS[index]):
+			toggle_computer(FACTIONS[index])
+
+
 func has_computer(faction: int) -> bool:
 	var peer: Variant = factions.find_key(faction)
 	return peer != null and is_computer(peer)

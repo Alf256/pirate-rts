@@ -4,6 +4,8 @@ extends Control
 signal faction_chosen(faction: int)
 signal target_score_changed(score: int)
 signal trial_changed(is_trial: bool)
+## Partie avec ou sans adversaires de l'ordinateur.
+signal computers_changed(are_wanted: bool)
 ## L'hôte ajoute ou enlève l'adversaire de l'ordinateur de ce camp.
 signal computer_toggled(faction: int)
 signal start_requested
@@ -17,6 +19,7 @@ var _computer_buttons: Dictionary[int, Button] = {}
 @onready var _addresses: Label = %Addresses
 @onready var _factions: HBoxContainer = %Factions
 @onready var _computers: HBoxContainer = %Computers
+@onready var _with_computers: CheckBox = %WithComputers
 @onready var _players: Label = %Players
 @onready var _target_score: SpinBox = %TargetScore
 @onready var _trial: CheckBox = %Trial
@@ -34,7 +37,8 @@ func _ready() -> void:
 	for faction: int in Lobby.FACTIONS:
 		_faction_buttons[faction] = _add_button(_factions, faction, faction_chosen)
 		_computer_buttons[faction] = _add_button(_computers, faction, computer_toggled)
-	_computers.visible = _is_host
+	_with_computers.disabled = not _is_host
+	_with_computers.toggled.connect(computers_changed.emit)
 	_target_score.min_value = Lobby.MIN_TARGET_SCORE
 	_target_score.max_value = Lobby.MAX_TARGET_SCORE
 	_target_score.editable = _is_host
@@ -68,6 +72,9 @@ func show_lobby(lobby: Lobby) -> void:
 		var computer: Button = _computer_buttons[faction]
 		computer.disabled = not lobby.can_toggle_computer(faction)
 		computer.set_pressed_no_signal(lobby.has_computer(faction))
+	_with_computers.set_pressed_no_signal(lobby.has_computers())
+	_with_computers.disabled = not _is_host or (lobby.is_full() and not lobby.has_computers())
+	_computers.visible = _is_host and lobby.has_computers()
 	var lines: PackedStringArray = []
 	for peer_id: int in lobby.factions:
 		lines.append(_describe(lobby, peer_id))

@@ -54,6 +54,7 @@ func _on_lobby_changed(lobby: Lobby) -> void:
 		screen.faction_chosen.connect(_session.choose_faction)
 		screen.target_score_changed.connect(_session.set_target_score)
 		screen.trial_changed.connect(_session.set_trial)
+		screen.computers_changed.connect(_session.set_computers)
 		screen.computer_toggled.connect(_session.toggle_computer)
 		screen.start_requested.connect(_session.start_match)
 		screen.leave_requested.connect(_session.leave)

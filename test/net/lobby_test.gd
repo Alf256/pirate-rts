@@ -55,6 +55,18 @@ func test_the_computer_takes_a_free_faction_and_leaves_it() -> void:
 	assert_int(lobby.factions.size()).is_equal(3)
 
 
+func test_a_match_is_with_or_without_computers() -> void:
+	var lobby: Lobby = _lobby_of([1])
+	lobby.choose_faction(1, Faction.PIRATE)
+	assert_bool(lobby.has_computers()).is_false()
+	lobby.set_computers(true)
+	assert_bool(lobby.has_computer(Faction.SPANISH)).is_true()
+	assert_int(lobby.factions.size()).is_equal(2)
+	lobby.toggle_computer(Faction.FRENCH)
+	lobby.set_computers(false)
+	assert_array(lobby.factions.keys()).contains_exactly([1])
+
+
 func _lobby_of(peers: Array[int]) -> Lobby:
 	var lobby := Lobby.new()
 	for peer_id: int in peers:

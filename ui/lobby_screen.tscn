@@ -48,6 +48,11 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="WithComputers" type="CheckBox" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Avec IA : des adversaires joués par l'ordinateur"
+
 [node name="Computers" type="HBoxContainer" parent="Center/Column"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -55,7 +60,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="Center/Column/Computers"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Adversaires de l'ordinateur"
+text = "Camps de l'IA"
 
 [node name="Score" type="HBoxContainer" parent="Center/Column"]
 layout_mode = 2

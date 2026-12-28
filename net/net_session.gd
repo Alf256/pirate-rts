@@ -124,6 +124,13 @@ func set_trial(is_trial: bool) -> void:
 		_share_lobby()
 
 
+## Réservé à l'hôte. Partie avec ou sans adversaires de l'ordinateur.
+func set_computers(are_wanted: bool) -> void:
+	if is_host() and _host == null:
+		_lobby.set_computers(are_wanted)
+		_share_lobby()
+
+
 ## Réservé à l'hôte. Ajoute ou enlève un adversaire joué par l'ordinateur.
 func toggle_computer(faction: int) -> void:
 	if is_host() and _host == null:
