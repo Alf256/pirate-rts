@@ -70,6 +70,22 @@ func test_a_late_viewer_sees_nobody() -> void:
 	assert_int(_seen(node.workers())).is_equal(0)
 
 
+## Une vue arrive vingt fois par seconde : chercher un chemin à chacune faisait ramer la nuit.
+func test_the_way_home_is_searched_once() -> void:
+	var node: DepositNode = _opened(_first_of(Goods.FOOD), Faction.FRENCH, 5)
+	node.show_workers(Faction.FRENCH)
+	node.show_workers(Faction.FRENCH, true)
+	var asked: Array[int] = [0]
+	var ground := func(_place: Vector2) -> float:
+		asked[0] += 1
+		return 1.0
+	node._ground = ground
+	node.pickers()._ground = ground
+	for view: int in 20:
+		node.show_workers(Faction.FRENCH, true)
+	assert_int(asked[0]).is_equal(0)
+
+
 func _first_of(goods: int) -> Deposit:
 	for deposit: Deposit in _map.deposits:
 		if deposit.goods == goods:

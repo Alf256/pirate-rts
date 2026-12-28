@@ -20,6 +20,8 @@ var _plans: Array[Array] = []
 var _placings: Array[Transform2D] = []
 ## Ce qu'on contourne sans en avoir le plan : x et y, puis le rayon.
 var _blocks: Array[Vector3] = []
+## Chemins déjà cherchés, par case de départ. Un ouvrier sans issue redemande le sien à chaque vue.
+var _known: Dictionary[Vector2i, PackedVector2Array] = {}
 
 
 ## `pieces` : chaque modèle posé, et sa place sans son échelle. `spots` : l'exploitation et sa
@@ -53,6 +55,13 @@ static func across(
 
 ## Points de la carte, de `from` à la porte la plus proche, ou rien.
 func from(place: Vector2) -> PackedVector2Array:
+	var start: Vector2i = _cell_of(place)
+	if not _known.has(start):
+		_known[start] = _search(place)
+	return _known[start]
+
+
+func _search(place: Vector2) -> PackedVector2Array:
 	var best: Array[Vector2i] = []
 	for start: Vector2i in _free_near(_cell_of(place)):
 		for door: Vector2i in _doors:
