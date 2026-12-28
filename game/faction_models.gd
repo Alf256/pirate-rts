@@ -446,6 +446,7 @@ const PUEBLO: PackedScene = preload("res://assets/models/islander_pueblo.glb")
 const VILLAGE: Dictionary[int, PackedScene] = {
 	Building.WAREHOUSE: preload("res://assets/models/islander_storehouse.glb"),
 	Building.FISHING_HUT: preload("res://assets/models/islander_fishing_village.glb"),
+	Building.SAWMILL: preload("res://assets/models/islander_loggers_camp.glb"),
 }
 ## Matières des modèles indigènes, peints sommet par sommet et entourés d'encre.
 const TOON: Dictionary[String, Material] = {
@@ -466,6 +467,8 @@ static func building_scene(building: int, faction: int) -> PackedScene:
 
 ## La scierie bâtie à `place`. Seul l'endroit choisit sa cour : tous les joueurs voient la même.
 static func sawmill_at(faction: int, place: Vector2) -> PackedScene:
+	if faction == Faction.ISLANDER:
+		return VILLAGE[Building.SAWMILL]
 	return (PIT_SAWMILLS if posmod(hash(place.round()), 2) == 1 else SAWMILLS)[
 		FactionLook.of(faction)
 	]

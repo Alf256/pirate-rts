@@ -14,12 +14,14 @@ func before_test() -> void:
 	_map = SeaMap.open_sea()
 	_map.deposits = [
 		Deposit.create(Goods.FOOD, Vector2(30, -18)), Deposit.create(Goods.FURS, Vector2(-28, -20)),
+		Deposit.create(Goods.STONE, Vector2(-24, 30)),
 	]
+	_map.deposits[2].rock = Vector2.UP
 	_state = Match.new(Balance.new(), 1000, _map)
 	_state.add_player(VIEWER, Faction.ISLANDER)
 	_state.add_player(2, Faction.FRENCH)
 	_port = _state.add_port(VIEWER, PORT)
-	_port.opened = [Goods.FOOD, Goods.FURS]
+	_port.opened = [Goods.FOOD, Goods.FURS, Goods.STONE]
 	_deposits = auto_free(DepositDisplay.new())
 	add_child(_deposits)
 	_deposits.show_deposits(_map, func(_place: Vector2) -> float: return 1.0)
@@ -43,6 +45,13 @@ func test_the_gate_of_a_camp_faces_its_port() -> void:
 	var ahead: Vector3 = model.global_basis.x
 	var gate: Vector2 = Vector2.DOWN.rotated(_map.gate_turn(_map.deposits[0], PORT))
 	assert_float(Vector2(ahead.x, ahead.z).normalized().dot(gate)).is_greater(0.99)
+
+
+func test_the_quarry_leans_on_the_mountain() -> void:
+	_show()
+	var model: Node3D = _deposits.node_for(_map.deposits[2]).get_node("Body").get_child(-1)
+	var ahead: Vector3 = model.global_basis.x
+	assert_float(Vector2(ahead.x, ahead.z).normalized().dot(Vector2.DOWN)).is_greater(0.99)
 
 
 func test_its_people_sleep_in_the_hut() -> void:
@@ -84,7 +93,7 @@ func test_names_and_pictures_are_theirs() -> void:
 	assert_str(Deposit.exploitation(Goods.STONE, Faction.ISLANDER)).is_equal("Carrière")
 	assert_str(Building.title(Building.FISHING_HUT, Faction.ISLANDER)).is_equal("Village de pêche")
 	assert_str(Building.title(Building.FISHING_HUT, Faction.PIRATE)).is_equal("Cabane de pêcheur")
-	for goods: int in [Goods.FOOD, Goods.FURS]:
+	for goods: int in [Goods.FOOD, Goods.FURS, Goods.STONE]:
 		assert_object(Portraits.exploitation(goods, Faction.ISLANDER)).is_not_same(
 			Portraits.exploitation(goods, Faction.PIRATE)
 		)

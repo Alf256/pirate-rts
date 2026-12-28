@@ -149,7 +149,7 @@ func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = nu
 		# Son grenier se pose à terre, à la place de l'aile.
 		wing = null
 	var model: Node3D = FactionModels.create(
-		FactionModels.sawmill_at(_faction, place) if building == Building.SAWMILL
+		FactionModels.sawmill_at(_own_faction(), place) if building == Building.SAWMILL
 		else FactionModels.building_scene(building, _own_faction())
 	)
 	_add_to_town(model, place, yaw, wing)
@@ -208,7 +208,7 @@ func show_reserve(index: int, level: int) -> void:
 ## traversent.
 func show_domain(index: int, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:
 	_domains[index] = domain
-	if not domain.is_fenced():
+	if _is_village or not domain.is_fenced():
 		return
 	_enclose(_models[index], domain, roads)
 	cover_fence(_covered_fence)
@@ -371,6 +371,9 @@ func show_capture(capturer_id: int, time_left: float) -> void:
 
 ## Le logis du scieur remplace celui du niveau d'avant.
 func _show_sawyer(sawmill: Node3D, level: int) -> void:
+	if _is_village:
+		# La hutte des bûcherons est au milieu de leur camp.
+		return
 	var old: Node = sawmill.get_node_or_null(SAWYER)
 	if old != null:
 		sawmill.remove_child(old)

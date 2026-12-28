@@ -28,19 +28,22 @@ const YARDS: Dictionary[int, PackedScene] = {
 ## Devant une roche, elle n'entoure que la cour. Dès la première extension, `FarmFence` la remplace.
 const ROCK_FENCE: PackedScene = preload("res://assets/models/farm_fence_rock.glb")
 ## Ce que les Indigènes bâtissent sur un gisement, d'un seul tenant : ni ferme, ni clôture.
-## Leur carrière garde l'allure des autres.
+## Celui d'une carrière s'adosse à la paroi.
 const VILLAGE_CAMPS: Dictionary[int, PackedScene] = {
 	Goods.FOOD: preload("res://assets/models/islander_gatherers_camp.glb"),
 	Goods.FURS: preload("res://assets/models/islander_hunters_camp.glb"),
+	Goods.STONE: preload("res://assets/models/islander_quarry.glb"),
 }
 ## Leur ouverture regarde +X ; celle d'une exploitation, +Z.
 const CAMP_TURN: float = -PI / 2.0
 ## Où leurs gens travaillent, et la porte de la hutte où ils dorment.
 const CAMP_SPOTS: Dictionary[int, Vector2] = {
 	Goods.FOOD: Vector2(-0.9, 1.5), Goods.FURS: Vector2(1.1, 3.4),
+	Goods.STONE: Vector2(3.4, 2.7),
 }
 const CAMP_DOORS: Dictionary[int, Vector2] = {
 	Goods.FOOD: Vector2(0.0, 0.5), Goods.FURS: Vector2(0.0, 0.7),
+	Goods.STONE: Vector2(-2.2, 1.3),
 }
 const WORKSITE_MODEL: PackedScene = preload("res://assets/v3/models/worksite.glb")
 ## Enfonce le socle d'herbe des modèles : le vrai sol de l'île passe par-dessus. Un champ
@@ -535,7 +538,7 @@ func _send_to_work() -> void:
 	var direction: Vector2 = TO_GAME if _goods == Goods.FURS else TO_WORK
 	if _harvest != null:
 		direction = _harvest.heading()
-	elif _goods in Deposit.IN_THE_ROCK and _layout == 1:
+	elif _goods in Deposit.IN_THE_ROCK and _layout == 1 and not _is_camp():
 		# L'ouvrage y est en miroir.
 		direction.x = -direction.x
 	_workers.show_work(_work_place(), direction.rotated(-_body.rotation.y), _goods)

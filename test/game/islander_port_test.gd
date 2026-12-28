@@ -55,6 +55,18 @@ func test_a_village_builds_its_storehouse_without_a_quay() -> void:
 	assert_array(_village().find_children("Floor", "", true, false)).is_empty()
 
 
+func test_the_loggers_have_one_hut_and_no_fence() -> void:
+	var port: Port = _state.ports_of(1)[0]
+	port.add_building(Building.SAWMILL, Vector2(-30, 30))
+	port.building_levels[0] = 3
+	port.building_reserves[0] = 1
+	_show()
+	var camp: Node3D = _village().building_model(Building.SAWMILL)
+	for title: String in [PortNode.SAWYER, PortNode.FENCE, PortNode.WIDE_FENCE]:
+		assert_bool(camp.has_node(title)).is_false()
+	assert_bool(camp.has_node("%s1" % PortNode.RESERVE)).is_true()
+
+
 func test_a_village_and_a_fort_can_change_hands() -> void:
 	var village: Port = _state.ports_of(1)[0]
 	var fort: Port = _state.ports_of(2)[0]

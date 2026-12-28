@@ -60,23 +60,21 @@ static func fit(
 ) -> void:
 	var foot: Vector3 = ExtensionModels.foot_of(scene(faction, goods, building))
 	var size: float = SIZES[level - 1]
-	if is_granary(faction, goods, building):
+	if is_granary(faction):
 		size *= GRANARY_SHARE
 	model.scale = Vector3.ONE * size
 	model.position = foot * (1.0 - size)
 
 
-## Le petit grenier des Indigènes. Leur scierie et leur carrière n'ont pas encore le leur.
-static func is_granary(faction: int, goods: int, building: int) -> bool:
-	return faction == Faction.ISLANDER and (
-		building == Building.FISHING_HUT or goods in [Goods.FOOD, Goods.FURS]
-	)
+## Les Indigènes gardent tout dans un petit grenier.
+static func is_granary(faction: int) -> bool:
+	return faction == Faction.ISLANDER
 
 
 ## `building` : la scierie ou la cabane de pêcheur, ou `Building.NONE` pour un gisement. Un camp
 ## que personne ne joue prend l'allure des Français.
 static func scene(faction: int, goods: int, building: int = Building.NONE) -> PackedScene:
-	if is_granary(faction, goods, building):
+	if is_granary(faction):
 		return FactionModels.VILLAGE[Building.WAREHOUSE]
 	var look: int = FactionLook.of(faction)
 	if building == Building.FISHING_HUT:

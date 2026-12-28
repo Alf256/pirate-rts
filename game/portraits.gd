@@ -83,10 +83,12 @@ const SPECIALISTS: Dictionary[int, Texture2D] = {
 const VILLAGE: Dictionary[int, Texture2D] = {
 	Building.WAREHOUSE: preload("res://assets/hud/actions/warehouse_islander.png"),
 	Building.FISHING_HUT: preload("res://assets/hud/actions/fishing_village_islander.png"),
+	Building.SAWMILL: preload("res://assets/hud/actions/loggers_camp_islander.png"),
 }
 const VILLAGE_CAMPS: Dictionary[int, Texture2D] = {
 	Goods.FOOD: preload("res://assets/hud/actions/gatherers_camp_islander.png"),
 	Goods.FURS: preload("res://assets/hud/actions/hunters_camp_islander.png"),
+	Goods.STONE: preload("res://assets/hud/actions/quarry_islander.png"),
 }
 const BUILDINGS: Dictionary[int, Dictionary] = {
 	Building.WAREHOUSE: {

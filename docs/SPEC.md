@@ -220,6 +220,7 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - Leur barre du haut ne montre l'or, les épices et ce qui se fabrique qu'une fois volés.
 - La barre du haut le montre par un soleil, pâle pendant un chantier. Au survol : le temps avant le prochain point et ce qui le rallonge.
 - Un clan ne cultive pas : son champ est un **camp des cueilleurs**, un verger, et son camp de trappeurs un **camp de chasseurs**. Mêmes règles, même rythme et mêmes prix que ceux des autres. Chacun est d'un seul tenant, sans ferme ni clôture ; sa réserve est un petit grenier sur pilotis, que le joueur place comme les autres. Pas de moulin : celui d'un champ pris sert encore, mais ne se voit pas.
+- Sa carrière et sa scierie gardent leur nom : des gradins de roche avec une chèvre qui lève les blocs, et un camp de bûcherons avec sa hutte, sans clôture. La scie à eau et la pépinière ont encore l'allure de celles des pirates.
 - Sa cabane de pêcheur est un **village de pêche** : deux huttes sur pilotis au bord de l'eau.
 - Pas encore de soldats, de spécialité ni de quête.
 - Leur entrepôt est un grenier sur pilotis, posé à terre près des huttes : il ne prolonge pas le quai.
