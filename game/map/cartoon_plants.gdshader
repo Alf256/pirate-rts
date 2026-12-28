@@ -5,10 +5,13 @@ stencil_mode write, compare_always, 4;
 // Plantes du style cartoon : un dessin dressé sur le sol, toujours tourné vers la caméra.
 
 uniform sampler2D drawings : source_color, filter_linear_mipmap;
-// Le même que les bâtiments dessinés (toon_paint.gdshaderinc).
-uniform float brightness = 0.62;
-// Avancé vers la caméra, le pied ne disparaît pas dans une pente.
+uniform float brightness = 0.8;
+// Avancé vers la caméra, le pied ne disparaît pas dans une pente. Au bord de l'eau, il resterait
+// visible sous la mer.
 uniform float forward = 0.6;
+// La lune du jeu est très bleue : un aplat clair y virerait au bleu vif.
+const vec3 MOONLIT = vec3(1.5, 1.2, 0.7);
+global uniform float night;
 const vec2 SHEET = vec2(2048.0, 2304.0);
 
 varying flat vec3 tint;
@@ -32,9 +35,8 @@ void vertex() {
 	float bend = 0.03 * sin(TIME * 1.3 + place.x * 0.35 + place.z * 0.2);
 	bend += gale.z * dot(vec3(gale.x, 0.0, gale.y), side) * (0.45 + 0.12 * sin(TIME * 5.0 + chance * 6.0));
 	vec3 at = place + (side * (VERTEX.x * flip + bend * height) + up * VERTEX.y * tall) * size;
-	at += to_eye * forward * size;
+	at += to_eye * forward * size * smoothstep(0.0, 0.4, place.y);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(at, 1.0)).xyz;
-	NORMAL = normalize(transpose(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0));
 }
 
 void fragment() {
@@ -45,12 +47,15 @@ void fragment() {
 	float mip = max(0.5 * log2(max(dot(step_x, step_x), dot(step_y, step_y))), 0.0);
 	ALPHA = drawing.a * (1.0 + mip * 0.2);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ALBEDO = drawing.rgb * tint * brightness;
+	ALBEDO = drawing.rgb * tint * brightness * mix(vec3(1.0), MOONLIT, night);
+	// Le même pour tous, même retournés : la lumière d'un sol plat.
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
 
-// Les ombres sont dessinées : la lumière ne donne que sa couleur.
+// Les ombres sont dessinées : la lumière donne seulement sa couleur, plus faible quand le soleil est bas.
 void light() {
-	DIFFUSE_LIGHT += LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION);
+	float height = clamp(dot(NORMAL, LIGHT) / 0.588, 0.0, 1.0);
+	DIFFUSE_LIGHT += height * LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION);
 }

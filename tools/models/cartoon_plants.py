@@ -108,16 +108,16 @@ def foot(t, x, y, wide, color=LEAF):
 
 
 def blades(t, x, y, s, color, n=5, w=7):
-    """Touffe d'herbe d'un seul trait."""
+    """Touffe d'herbe d'un seul trait. À l'encre noire, vue de loin, elle ferait une tache."""
     pts = [(x - s * .5, y, 1)]
     for i in range(n):
         k = (i + .5) / n * 2 - 1
         tall = s * (1.75 - abs(k) * .85) * (1 if i % 2 == 0 else .74)
         tip = (x + k * s * 1.45, y - tall)
         root = x + k * s * .5
-        pts += [(root - s * .13, y - s * .3, 1), ((root + tip[0]) / 2 - s * .1, y - tall * .6), (tip[0], tip[1], 1), ((root + tip[0]) / 2 + s * .16, y - tall * .5)]
+        pts += [(root - s * .2, y - s * .22, 1), ((root + tip[0]) / 2 - s * .2, y - tall * .6), (tip[0], tip[1], 1), ((root + tip[0]) / 2 + s * .22, y - tall * .5)]
     pts += [(x + s * .6, y - s * .2, 1), (x + s * .5, y, 1), (x, y + s * .12)]
-    t.form(pts, color, [[(x + s * .05, y + 9, 1), (x + s * .3, y - s * 2, 1), (x + s * 2, y - s * 2, 1), (x + s * 2, y + 9, 1)]], ink=INK, w=w, cast=(0, 0), rim=0)
+    t.form(pts, color, [[(x + s * .05, y + 9, 1), (x + s * .3, y - s * 2, 1), (x + s * 2, y - s * 2, 1), (x + s * 2, y + 9, 1)]], ink=mix(color, INK, .5), w=w * .6, cast=(0, 0), rim=0)
 
 
 def clump(t, x, y, a, b, color, lobes=9, w=9, seed=1, marks=5):
@@ -375,7 +375,7 @@ def agave(t):
 
 
 def tuft_of(color, n=7):
-    return lambda t: (blades(t, 176, 226, 48, mix(color, '#123322', .25), n - 2, 7), blades(t, 72, 228, 50, mix(color, '#123322', .16), n - 2, 7), blades(t, 124, 242, 72, color, n, 8))
+    return lambda t: (blades(t, 176, 226, 48, mix(color, '#123322', .25), n - 2, 7), blades(t, 72, 228, 50, mix(color, '#123322', .16), n - 2, 7), blades(t, 124, 242, 72, color, n, 9))
 
 
 def herbs(t):

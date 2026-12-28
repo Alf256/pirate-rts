@@ -15,11 +15,15 @@ uniform vec3 wet_sand : source_color = vec3(0.80, 0.64, 0.38);
 uniform vec3 grass : source_color = vec3(0.495, 0.71, 0.13);
 uniform vec3 jungle : source_color = vec3(0.33, 0.58, 0.13);
 uniform vec3 straw : source_color = vec3(0.85, 0.74, 0.36);
-uniform vec3 earth : source_color = vec3(0.68, 0.47, 0.27);
+uniform vec3 earth : source_color = vec3(0.64, 0.48, 0.31);
 uniform vec3 mud : source_color = vec3(0.42, 0.42, 0.24);
-uniform vec3 rock : source_color = vec3(0.72, 0.68, 0.58);
+uniform vec3 rock : source_color = vec3(0.70, 0.69, 0.62);
 uniform vec3 foam : source_color = vec3(0.95, 0.98, 0.92);
 uniform vec3 shade : source_color = vec3(0.60, 0.50, 0.62);
+
+// La lune du jeu est très bleue : un aplat clair y virerait au bleu vif.
+const vec3 MOONLIT = vec3(1.5, 1.2, 0.7);
+global uniform float night;
 
 varying vec3 ground;
 varying vec3 up;
@@ -42,8 +46,9 @@ vec3 flat_tone(vec3 color, float spots) {
 }
 
 void fragment() {
+	// Lu flou, le grain disparaît et les bords ondulent en grandes courbes.
 	vec3 broad = texture(noise, ground.xz * 0.004).rgb;
-	vec3 fine = texture(noise, ground.xz * 0.031).rgb;
+	vec3 fine = textureLod(noise, ground.xz * 0.031, 4.0).rgb;
 	float height = ground.y + (fine.r - 0.5) * 1.8;
 	// Mêmes formules que landscape.gd et island.gdshader.
 	vec2 at = (ground.xz - map_area.xy) / map_area.zw;
@@ -60,7 +65,7 @@ void fragment() {
 	vec3 color = flat_tone(sand, spots);
 	float inland = height + (broad.b - 0.5) * 1.1;
 	// Un liseré sombre sépare l'herbe du sable, comme un trait de pinceau.
-	color = mix(color, sand * vec3(0.72, 0.66, 0.6), cut(1.1, inland));
+	color = mix(color, sand * vec3(0.72, 0.66, 0.6), cut(1.24, inland));
 	vec3 soil = flat_tone(grass, spots);
 	soil = mix(soil, flat_tone(jungle, spots), cut(0.5, moisture) * cut(15.0, height + (fine.b - 0.5) * 10.0));
 	soil = mix(soil, flat_tone(straw, spots), 1.0 - cut(0.165, moisture));
@@ -78,7 +83,7 @@ void fragment() {
 	float reach = 0.14 + 0.07 * sin(TIME * 0.8 + broad.b * 25.0);
 	color = mix(color, wet_sand, (1.0 - cut(0.45, edge)) * (1.0 - stone));
 	color = mix(foam, color, cut(reach, edge));
-	ALBEDO = color * brightness;
+	ALBEDO = color * brightness * mix(vec3(1.0), MOONLIT, night);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
