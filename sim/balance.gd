@@ -1041,7 +1041,7 @@ var ground_patch_limit: int = 800
 ## tant de soldats.
 var bombard_scatter := Vector2(2.5, 6.0)  # Repère
 var bombard_blast: float = 2.2  # Repère
-var bombard_soldiers_hit: float = 0.5  # Repère
+var bombard_soldiers_hit: float = 1.2  # Repère
 ## Un boulet de campagne tombe jusqu'à cette distance de sa cible.
 var cannon_scatter: float = 2.5  # Repère
 ## Sous cette distance, un canon pointe mal.
