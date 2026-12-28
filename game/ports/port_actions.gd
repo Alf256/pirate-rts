@@ -331,7 +331,9 @@ func _describe(port: Port, ship_action: BarAction) -> String:
 	if port.is_building():
 		var porters: Porters = _view.porters_for(port, Building.SHIPYARD)
 		if porters != null and porters.is_supplying():
-			return "Navire : une charrette apporte les ressources"
+			return "Navire : %s %s apporte les ressources" % [
+				"un" if _is_village() else "une", Cart.title(_faction())
+			]
 		return "Navire prêt dans %s" % Countdown.text(port.build_time_left)
 	if _view.farm_carts.values().any(func(cart: FarmCart) -> bool:
 		return cart.port_id == port.id and cart.goods == Goods.WOOD and cart.is_short

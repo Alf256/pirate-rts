@@ -172,6 +172,7 @@ func _ready() -> void:
 	_client.event_received.connect(_soldiers.show_event)
 	_client.event_received.connect(_barrels.show_event)
 	_client.event_received.connect(_alert.show_event)
+	_client.view_received.connect(_alert.show_view)
 	_client.order_rejected.connect(_score.show_notice)
 	_orders.order_given.connect(_client.send_order)
 	_orders.advised.connect(_score.show_notice)

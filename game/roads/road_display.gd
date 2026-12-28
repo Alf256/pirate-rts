@@ -13,7 +13,7 @@ var _surfaces: Dictionary[int, Node3D] = {}
 var _roads: Dictionary[int, Array] = {}
 var _networks: Dictionary[int, RoadNetwork] = {}
 var _pavers: Dictionary[int, int] = {}
-var _carts: Dictionary[int, CartNode] = {}
+var _carts: Dictionary[int, Carrier] = {}
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
@@ -72,9 +72,15 @@ func _lay(port: Port, view: PlayerView) -> void:
 	var faction: int = view.players[port.owner_id].faction
 	var network := RoadNetwork.new(port.roads, faction)
 	var surface: Node3D = RoadMesh.build(network, _ground)
-	var side := Roadside.new()
-	surface.add_child(side)
-	side.dress(network, _ground, _walls_of(port, view.balance()), faction)
+	var walls: PackedVector3Array = _walls_of(port, view.balance())
+	if faction == Faction.ISLANDER:
+		var trailside := Trailside.new()
+		surface.add_child(trailside)
+		trailside.dress(network, _ground, walls)
+	else:
+		var side := Roadside.new()
+		surface.add_child(side)
+		side.dress(network, _ground, walls, faction)
 	_surfaces[port.id] = surface
 	_networks[port.id] = network
 	add_child(surface)
@@ -96,7 +102,7 @@ static func _walls_of(port: Port, balance: Balance) -> PackedVector3Array:
 
 func _show_cart(cart: Cart, view: PlayerView, is_home: bool) -> void:
 	if not _carts.has(cart.id):
-		var node := CartNode.new()
+		var node: Carrier = Carrier.create(view.players[cart.owner_id].faction)
 		node.setup(height_at)
 		add_child(node)
 		node.set_faction(view.players[cart.owner_id].faction)
@@ -112,7 +118,7 @@ func height_at(point: Vector2) -> float:
 	return height if height > -INF else _ground.call(point) as float
 
 
-func cart_node(cart_id: int) -> CartNode:
+func cart_node(cart_id: int) -> Carrier:
 	return _carts.get(cart_id)
 
 

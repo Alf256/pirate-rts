@@ -11,7 +11,7 @@ var _lines: Dictionary[int, Label] = {}
 func show_port(port: Port, view: PlayerView) -> void:
 	var sites: Array[Worksite] = view.worksites_of(port.id)
 	var faction: int = view.faction_of(port.owner_id)
-	_carts.text = carts_text(view.site_carts_of(port.id))
+	_carts.text = carts_text(view.site_carts_of(port.id), faction)
 	var ids: Array = sites.map(func(site: Worksite) -> int: return site.id)
 	for site_id: int in _lines.keys():
 		if site_id not in ids:
@@ -31,13 +31,14 @@ func line_for(site_id: int) -> Label:
 	return _lines.get(site_id)
 
 
-static func carts_text(carts: Array[SiteCart]) -> String:
+static func carts_text(carts: Array[SiteCart], faction: int = Faction.FRENCH) -> String:
 	var free: int = carts.filter(func(cart: SiteCart) -> bool:
 		return not cart.is_outside() and not cart.is_fleeing()
 	).size()
 	var busy: int = carts.size() - free
-	return "Charrettes de chantier : %d libre%s, %d occupée%s" % [
-		free, "s" if free > 1 else "", busy, "s" if busy > 1 else ""
+	return "%s de chantier : %d libre%s, %d occupé%s%s" % [
+		Cart.title(faction, true).capitalize(), free, "s" if free > 1 else "",
+		busy, "" if faction == Faction.ISLANDER else "e", "s" if busy > 1 else ""
 	]
 
 

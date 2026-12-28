@@ -1,8 +1,8 @@
 class_name LabourersNode
 extends Node3D
 ## Équipe de quatre ouvriers ou fermiers aux couleurs de leur civilisation, qui font
-## ensemble le geste de leur tâche. `people.gdshader` bouge leurs membres et montre
-## l'outil du moment.
+## ensemble le geste de leur tâche. `people.gdshader`, ou `toon_limbs.gdshader` pour les ouistitis
+## des Indigènes, bouge leurs membres et montre l'outil du moment.
 
 ## Gestes, dans l'ordre du shader.
 enum Task { AXE, PICK, SCYTHE, BASKET, GUN, HAMMER }
@@ -70,7 +70,7 @@ func _ready() -> void:
 
 
 func set_faction(faction: int) -> void:
-	var model: Node3D = FactionModels.create(FactionModels.LABOURERS[FactionLook.of(faction)])
+	var model: Node3D = FactionModels.create(FactionModels.LABOURERS[faction])
 	_figures.add_child(model)
 	_meshes = model.find_children("*", "MeshInstance3D", true, false)
 	for mesh: MeshInstance3D in _meshes:

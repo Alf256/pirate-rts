@@ -3,11 +3,13 @@ extends RefCounted
 ## Chaussée posée sur le relief du sol, pavée à la façon de chaque camp.
 
 const MATERIAL: ShaderMaterial = preload("res://game/roads/road.tres")
+## Le sentier des Indigènes n'est pas pavé.
+const TRAIL: ShaderMaterial = preload("res://game/roads/trail.tres")
 ## Rang de chaque revêtement dans `assets/roads/paving.webp`.
 const PAVINGS: Dictionary[int, int] = {
 	Faction.FRENCH: 0, Faction.SPANISH: 1, Faction.PIRATE: 2, Faction.ENGLISH: 0,
 }
-## Le milieu de la chaussée est un peu bombé, sauf chez les pirates : leurs planches sont droites.
+## Le milieu de la chaussée est un peu bombé, sauf chez les pirates et les Indigènes.
 const CAMBER: float = 0.05
 ## Ce que ces planches, presque enfoncées dans la terre, ajoutent sous une roue.
 const PLANK: float = 0.015
@@ -40,7 +42,9 @@ static func build(network: RoadNetwork, ground: Callable) -> MeshInstance3D:
 	tool.generate_normals()
 	var surface := MeshInstance3D.new()
 	surface.mesh = tool.commit()
-	surface.material_override = _material_of(PAVINGS[network.faction])
+	surface.material_override = (
+		TRAIL if network.faction == Faction.ISLANDER else _material_of(PAVINGS[network.faction])
+	)
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return surface
 
@@ -55,7 +59,7 @@ static func _add_point(
 
 static func _height_of(corner: Vector2i, network: RoadNetwork, ground: Callable) -> float:
 	var height: float = maxf(ground.call(Vector2(corner) * RoadNetwork.CELL) as float, 0.0) + THICKNESS
-	if network.faction == Faction.PIRATE:
+	if network.faction in [Faction.PIRATE, Faction.ISLANDER]:
 		return height
 	return height + CAMBER * smoothstep(0.0, -RoadNetwork.HALF_WIDTH, network.edge_of(corner))
 
