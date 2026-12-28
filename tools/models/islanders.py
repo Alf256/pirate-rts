@@ -623,35 +623,67 @@ def hunters_camp():
     return m
 
 
-def fruit_tree(m, x, z, s, fruits, tone):
-    with m.at(x, 0, z, s=s):
-        m.lathe([(.62, -.2), (.4, .12), (.3, .8), (.34, 1.8)], '#7a5337', 9)
-        for i in range(5):
-            a = i / 5 * math.tau
-            m.tube([(math.cos(a) * .25, .3, math.sin(a) * .25), (math.cos(a) * .75, -.05, math.sin(a) * .75)], [.18, .08], '#7a5337', 6, 1)
-        balls = [(math.cos(i / 6 * math.tau) * .95, 2.2, math.sin(i / 6 * math.tau) * .95, .86) for i in range(6)] + [(0, 3.0, 0, 1.12)]
-        balls += [(math.cos(i / 4 * math.tau + .4) * .62, 2.8, math.sin(i / 4 * math.tau + .4) * .62, .86) for i in range(4)]
-        for a, y, b, r in balls:
-            m.ball(a, y, b, r, r * .86, color=tone, n=12, count=8)
-        for a, y, b, r in balls:
-            m.ball(a - .12, y + r * .46, b + .12, r * .6, r * .42, color=mix(tone, '#d8f07a', .28), n=10, count=6, ink=0)
-        for i in range(17):
-            a, y = i * 2.4, 1.75 + (i % 6) * .36
-            r = (1.7, 1.78, 1.74, 1.5, 1.28, 1.0)[i % 6]
-            fruit(m, math.cos(a) * r, y, math.sin(a) * r, .2, fruits)
+def sprig(m, x, y, z, s, yaw, color, tilt=24):
+    """Feuille large, posée à plat ou dressée."""
+    with m.at(x, y, z, yaw, -90 + tilt, s=s):
+        m.slab([(0, 0), (.26, .2), (.32, .5), (0, .95), (-.32, .5), (-.26, .2)], .07, color)
+
+
+def trellis(m, x, z):
+    """Treille basse : le feuillage court sur les perches, les fruits pendent dessous et mûrissent dessus."""
+    wide, deep, high = 1.15, 1.75, 1.75
+    with m.at(x, 0, z):
+        for a in (-1, 1):
+            for b in (-1, 0, 1):
+                m.log((a * wide, -.3, b * deep), (a * wide, high, b * deep), .1)
+                m.rope(a * wide, high - .08, b * deep, .13, 2, .05)
+            m.log((a * wide, high, -deep - .3), (a * wide, high, deep + .3), .085)
+        for i in range(6):
+            b = -deep + i * deep * .4
+            m.log((-wide - .35, high + .14, b), (wide + .35, high + .14, b), .06, '#b9814e')
+        for i in range(24):
+            a, b = m.rnd.uniform(-wide - .2, wide + .2), m.rnd.uniform(-deep - .1, deep + .1)
+            # Des trous laissent voir les perches.
+            if math.sin(a * 3.1 + 1) + math.cos(b * 2.6) > -.75:
+                sprig(m, a, high + .24, b, m.rnd.uniform(.7, .95), m.rnd.uniform(0, 360), ('#5aa52c', '#7cbf3a', '#3f8f3a')[i % 3], 8)
+        for a, b, c in ((-.7, -1.3, MANGO), (.55, -.9, GUAVA), (-.35, .1, MANGO), (.75, .75, MANGO), (-.8, 1.25, GUAVA)):
+            fruit(m, a, high + .42, b, .23, c)
+        for a, b, c in ((1.25, -1.1, MANGO), (1.25, .5, GUAVA), (-.6, 1.95, MANGO), (.1, 1.95, GUAVA), (.75, 1.95, MANGO), (-1.25, -.4, GUAVA), (-1.25, .9, MANGO)):
+            m.tube([(a, high, b), (a, high - .4, b)], .03, '#3f8f3a', 5, 1, 0)
+            fruit(m, a, high - .52, b, .2, c)
+
+
+def garden(m, x, z):
+    """Carré de terre bordé de rondins : un rang d'ananas, un de courges, un autre d'ananas."""
+    wide, deep = 1.35, 1.65
+    with m.at(x, 0, z):
+        with m.at(0, .1, 0, pitch=-90):
+            m.slab([(-wide, -deep), (wide, -deep), (wide, deep), (-wide, deep)], .34, '#8a5a30')
+        for side in (-1, 1):
+            m.log((side * wide, .2, -deep - .15), (side * wide, .2, deep + .15), .15)
+            m.log((-wide - .15, .24, side * deep), (wide + .15, .24, side * deep), .15)
+        for row in range(3):
+            a = -.85 + row * .85
+            for i in range(4 if row != 1 else 3):
+                b = -1.2 + i * (.8 if row != 1 else 1.15)
+                if row != 1:
+                    m.ball(a, .55, b, .25, .34, color=MANGO, n=8, count=6)
+                    for k in range(5):
+                        with m.at(a, .82, b, k * 72, 0, 24):
+                            m.slab([(-.09, 0), (0, .52), (.09, 0)], .05, '#3f8f3a' if k % 2 else '#7cbf3a')
+                else:
+                    m.ball(a, .46, b, .34, .25, color='#f07b3c', n=9, count=6)
+                    m.log((a, .66, b), (a + .06, .84, b), .05, '#5aa52c')
+                    for k in (40, 220):
+                        sprig(m, a, .34, b, .62, k + i * 30, '#5aa52c', 12)
 
 
 def gatherers_camp():
     m = Model(.045, 21)
     plinth(m, 4.8, 3.7, 0, .3)
     hut(m, 0, -.6, 1.6, 1.35, 3.0, 4, GOLD, count=7, what=lambda: (fruit(m, 0, -.08, .16, .38, MANGO), m.slab([(0, .3), (.34, .62), (.62, .46), (.3, .22)], .34, '#a5dc4a', 0)))
-    fruit_tree(m, -3.3, -1.2, 1.12, MANGO, '#5aa52c')
-    fruit_tree(m, 3.3, -1.2, 1.12, GUAVA, '#3f8f3a')
-    with m.at(-2.7, 0, 1.35, 0, -14):
-        for side in (-1, 1):
-            m.log((side * .33, -.1, 0), (side * .33, 3.4, 0), .07)
-        for i in range(6):
-            m.log((-.42, .45 + i * .52, 0), (.42, .45 + i * .52, 0), .055, '#b9814e')
+    trellis(m, -3.35, -.75)
+    garden(m, 3.4, -.9)
     with m.at(2.7, 0, 1.75, 12):
         for a in (-1, 1):
             for b in (-1, 1):
