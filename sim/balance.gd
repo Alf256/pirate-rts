@@ -981,12 +981,21 @@ var special_unit_level: int = 2
 var warrior_cost: Dictionary[int, int] = {Goods.HAPPINESS: 5, Goods.FOOD: 1}  # Repère
 var warriors_to_capture: int = 3
 var warriors_capture_slowdown: float = 2.0
+## Troupe de ouistitis des Indigènes : ceux du départ, ceux que chaque niveau d'un camp de
+## dressage permet d'ajouter, temps et prix pour en dresser un.
+var starting_marmosets: int = 4
+var marmosets_per_camp_level: int = 4
+var training_time: float = 240.0
+var training_cost: Dictionary[int, int] = {Goods.FOOD: 1}
+## Combien font travailler une exploitation ou un chantier à la vitesse des autres camps, et
+## combien au plus y travaillent.
+var marmosets_at_full_pace: int = 2
+var marmosets_at_most: int = 4
 ## Vol par les ouistitis d'un dresseur : combien il en a et combien de cargaisons il porte,
 ## jusqu'où il les envoie, temps pour fouiller un port, abri de ce port ensuite.
 var marmosets_per_trainer: int = 2
 var trainer_loot: int = 2
 var marmoset_speed: float = 9.0  # Repère
-var marmoset_cost: Dictionary[int, int] = {Goods.HAPPINESS: 3}  # Repère
 var theft_range: float = 60.0  # Repère
 var theft_time: float = 5.0  # Repère
 var theft_delay: float = 60.0  # Repère
@@ -1122,6 +1131,7 @@ static func trial() -> Balance:
 	balance.happiness_time /= TRIAL_SPEED
 	balance.happiness_exploitation_time /= TRIAL_SPEED
 	balance.starting_happiness = TRIAL_RESERVE
+	balance.training_time /= TRIAL_SPEED
 	balance.feast_time /= TRIAL_SPEED
 	balance.indigo_time /= TRIAL_SPEED
 	balance.ship_build_time /= TRIAL_SPEED
@@ -1189,13 +1199,15 @@ func whole_loading_time(goods: int) -> float:
 
 ## Travail d'une cargaison au bout d'une route de cette longueur. Une route plus longue
 ## laisse moins de temps sur place : la durée totale est la même. Une charrette plus
-## rapide que l'ordinaire fait donc gagner du temps.
+## rapide que l'ordinaire fait donc gagner du temps. `pace` : voir `Troop.pace`.
 func loading_time_of(
-	port: Port, goods: int, road_length: float, house_level: int = 1, mill_level: int = 0
+	port: Port, goods: int, road_length: float, house_level: int = 1, mill_level: int = 0,
+	pace: float = 1.0
 ) -> float:
 	return maxf(
 		(
-			whole_loading_time(goods) / port.harvest_speed(self, goods, house_level, mill_level)
+			whole_loading_time(goods)
+			/ (port.harvest_speed(self, goods, house_level, mill_level) * pace)
 			- 2.0 * road_length / cart_speed
 		),
 		shortest_loading_time

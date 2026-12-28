@@ -123,9 +123,10 @@ static func _describe_warrior(balance: Balance) -> String:
 
 
 static func _describe_trainer(balance: Balance) -> String:
-	return "%s.\nClic droit sur un port ennemi, à %d unités au plus. Chaque cargaison ramenée : +%d points et %s" % [
+	return "%s.\nClic droit sur un port ennemi, à %d unités au plus. Chaque cargaison ramenée : +%d points et %s.\nIl emmène %d ouistitis libres de la troupe" % [
 		WeaponChoice.USES[SoldiersWeapon.MARMOSETS], roundi(balance.theft_range),
 		balance.theft_points, GoodsNames.counted(Goods.HAPPINESS, balance.theft_happiness),
+		balance.marmosets_per_trainer,
 	]
 
 
@@ -157,6 +158,10 @@ static func _special_action(view: PlayerView, port: Port) -> BarAction:
 		action.ask_price(
 			Barracks.special_price(balance, view.players[view.player_id], port), view, port
 		)
+		if action.refusal.is_empty() and weapon == SoldiersWeapon.MARMOSETS:
+			action.refusal = view.players[view.player_id].troop.lack(
+				view.farm_carts, view.player_id, balance.marmosets_per_trainer
+			)
 	return action
 
 

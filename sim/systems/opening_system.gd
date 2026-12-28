@@ -40,7 +40,7 @@ static func absence_of(port: Port, faction: int, goods: int) -> String:
 		return ""
 	if not Goods.is_natural(goods):
 		return "Cette ressource se fabrique, elle ne se récolte pas"
-	if not Goods.can_harvest(faction, goods):
+	if not Deposit.can_open(goods, faction):
 		return "Les pirates ne récoltent pas ce qui s'exporte : ils le volent"
 	return "Ce port n'a pas de gisement de cette ressource à portée"
 

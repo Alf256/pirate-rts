@@ -6,6 +6,8 @@ extends Node3D
 ## Distance à laquelle un clic désigne un gisement, puis part de la hauteur visible.
 const CLICK_RADIUS: float = 9.0
 const CLICK_SCREEN_SHARE: float = 0.03
+## Ceux qu'on voit apprendre dans un camp de dressage.
+const TRAINEES: int = 2
 const DEPOSIT_SCENE: PackedScene = preload("res://game/deposits/deposit_node.tscn")
 
 var _map: SeaMap
@@ -30,7 +32,7 @@ func show_deposits(map: SeaMap, ground: Callable) -> void:
 
 func show_view(view: PlayerView) -> void:
 	_ports = view.ports
-	# Une exploitation dort la nuit, et rien d'autre n'arrête ses ouvriers.
+	# Une exploitation dort la nuit. Chez les Indigènes, il lui faut aussi des ouistitis.
 	var is_rest: bool = not DayCycle.is_work_time(view.balance(), view.time)
 	var states: Dictionary[Deposit, int] = {}
 	var works: Dictionary[Deposit, Worksite] = {}
@@ -68,9 +70,22 @@ func show_view(view: PlayerView) -> void:
 				FarmDomain.of_farm(balance, _map, port, view.worksites_of(port.id), opened),
 				port.roads
 			)
-			_nodes[opened].show_workers(view.players[port.owner_id].faction, is_rest)
+			var hands: int = _hands_at(view, port, goods)
+			_nodes[opened].show_workers(
+				view.players[port.owner_id].faction, is_rest or hands == 0, hands
+			)
 	for deposit: Deposit in _nodes:
 		_nodes[deposit].show_state(states.get(deposit, DepositNode.WILD))
+
+
+## Combien d'ouvriers s'y voient. Un adversaire ne sait pas combien de ouistitis y travaillent.
+static func _hands_at(view: PlayerView, port: Port, goods: int) -> int:
+	if port.owner_id != view.player_id or view.faction_of(port.owner_id) != Faction.ISLANDER:
+		return LabourersNode.TEAM
+	if port.trains_marmosets and goods == Goods.FURS:
+		return TRAINEES
+	var cart: FarmCart = view.farm_cart_for(port, goods)
+	return cart.hands if cart != null else 0
 
 
 ## La clôture de cette exploitation s'efface le temps de placer une extension.

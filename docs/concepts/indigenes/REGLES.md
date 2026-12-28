@@ -37,20 +37,31 @@ A se sent à peine : une exploitation ne livre qu'une cargaison toutes les 4 min
 | Dépense | Prix |
 | --- | --- |
 | Guerrier perroquet | 5 bonheur, 1 nourriture |
-| Dresseur et ses deux ouistitis | 10 bonheur, 2 nourriture |
-| Ouistiti perdu, à remplacer | 3 bonheur |
-| Niveaux 4 et 5 d'un bâtiment, à la place du rhum et de la toile | 10 puis 20 bonheur |
+| Dresseur, avec deux ouistitis libres de la troupe | 10 bonheur, 2 nourriture |
+| Niveaux 4 et 5 d'un bâtiment ou du camp de dressage, à la place du rhum et de la toile | 10 puis 20 bonheur |
 | Fête : 50 points de victoire | 10 bonheur, 1 nourriture |
 
 - Une fête dure 30 secondes au village, se voit et s'entend de près.
 - Repère : sans rien dépenser d'autre, avec 3 exploitations, une fête toutes les 7 minutes environ. Deux mille points seraient alors très longs à atteindre : le vol doit rapporter une bonne part, ou la fête coûter moins cher. À régler plus tard, une fois le camp jouable.
+
+## Troupe de ouistitis
+
+Ajoutée et validée par Nurtal le 28 décembre 2026.
+
+- **Demandé** : les ouistitis sont une ressource. Le joueur commence avec 4.
+- **Demandé** : on les attribue aux exploitations ; sans ouistiti, une exploitation s'arrête. Les autres travaillent seuls aux chantiers ; sans ouistiti libre, les chantiers attendent.
+- **Proposé** : une seule troupe pour tout le peuple, comme le bonheur.
+- **Proposé** : 2 ouistitis donnent la vitesse des autres camps, 1 la moitié, 4 le double, et 4 au plus par exploitation. Les chantiers se partagent les ouistitis libres, à la même règle.
+- **Proposé** : une exploitation neuve attend qu'on lui en attribue, et le jeu prévient.
+- **Proposé** : 4 au plus sans camp de dressage, et 4 de plus par niveau de camp.
+- **Proposé** : un dresseur part avec 2 ouistitis libres. Un voleur perdu est perdu pour la troupe, et un ouistiti libre le remplace.
 
 ## Bâtiments
 
 | Bâtiment | Demandé | Proposé |
 | --- | --- | --- |
 | **El pueblo** | L'équivalent du port : quelques huttes et un ponton | Mêmes niveaux, stock et prise par des soldats que les autres ports. Construit la pirogue à balancier et recrute les unités. Ni Fort, ni chantier naval, ni canon au niveau 3 |
-| **Camp de chasseurs** | L'équivalent des trappeurs | Bâti sur un gisement de gibier. Donne des fourrures et consomme les animaux, comme chez les autres |
+| **Camp de dressage** | À la place d'un camp de chasseurs : il donne des ouistitis | Bâti sur un gisement de gibier. 1 ouistiti toutes les 4 minutes contre 1 nourriture, sans en occuper aucun. Ni fourrures, ni animaux pris |
 | **Camp des cueilleurs** | L'équivalent de la ferme, tourné vers les fruits d'une treille et d'un carré, sans arbres | Bâti sur une terre fertile. Donne de la nourriture au rythme d'un champ. Une réserve, mais pas de moulin |
 | **Village de pêche** | La fonction de la cabane de pêcheur | Un par village, au bord de l'eau. Donne de la nourriture et, au niveau 3, la pirogue de pêche |
 

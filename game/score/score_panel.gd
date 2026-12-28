@@ -18,6 +18,7 @@ var _port_id: int = 0
 @onready var _scores: HBoxContainer = %Scores
 @onready var _target: Label = %Target
 @onready var _happiness: HappinessCount = %Happiness
+@onready var _troop: TroopCount = %Troop
 @onready var _limits: Label = %Limits
 @onready var _notice: Label = %Notice
 @onready var _notice_timer: Timer = $NoticeTimer
@@ -44,6 +45,7 @@ func show_view(view: PlayerView) -> void:
 	var own: Player = view.players[view.player_id]
 	_show_stock()
 	_happiness.show_view(view)
+	_troop.show_view(view)
 	_limits.text = "Navires %d/%d   Ports %d/%d" % [
 		view.fleet_size(), own.max_ships, view.own_ports().size(), own.max_ports
 	]
@@ -197,6 +199,12 @@ func show_event(event: MatchEvent) -> void:
 				show_notice("Belle fête à %s : +%d points" % [
 					event.data["port_name"], event.data["points"]
 				])
+		TroopSystem.NEEDED:
+			show_notice("%s à %s : attribuez des ouistitis, ou rien ne s'y fera" % [
+				_workplace_title(event.data), event.data["port_name"]
+			])
+		TroopSystem.TRAINED:
+			show_notice("%s : un ouistiti de plus dans la troupe" % event.data["port_name"])
 		MarmosetSystem.FETCHED:
 			show_notice("Votre ouistiti rapporte %s : ramenez le dresseur au village" % (
 				GoodsNames.counted(event.data["goods"] as int, 1)
@@ -274,6 +282,13 @@ func show_event(event: MatchEvent) -> void:
 				show_notice("Bâtiment détruit : %s" % (
 					Building.NAMES[event.data["building"]].to_lower()
 				))
+
+
+func _workplace_title(data: Dictionary) -> String:
+	var building: int = data["building"]
+	if building != Building.NONE:
+		return Building.title(building, Faction.ISLANDER)
+	return Deposit.exploitation(data["goods"] as int, Faction.ISLANDER)
 
 
 func _quest_kind(event: MatchEvent) -> QuestKind:

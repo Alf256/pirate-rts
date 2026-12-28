@@ -141,21 +141,20 @@ func _describe_trainer(trainer: Soldiers, doing: String) -> String:
 
 ## Remplacer un ouistiti perdu, pour le premier de ces dresseurs à qui il en manque.
 static func marmoset_action(trainers: Array[Soldiers], view: PlayerView) -> BarAction:
-	var balance: Balance = view.balance()
 	var lacking: Array[Soldiers] = _lacking(trainers, view)
 	var action := BarAction.create(
 		MarmosetSystem.REPLACE, "Ouistiti",
 		Portraits.SPECIALISTS[SoldiersWeapon.MARMOSETS],
-		"Remplace un ouistiti perdu, près d'un de vos villages.",
+		"Un ouistiti libre de la troupe remplace un perdu, près d'un de vos villages.",
 		MarmosetSystem.replace_order(0 if lacking.is_empty() else lacking[0].id)
 	)
 	if lacking.is_empty():
 		action.note = "au complet"
 		action.refusal = "Aucun ouistiti ne manque"
 		return action
-	var village: Port = Barracks.port_near(balance, lacking[0], view.own_ports())
-	action.ask_price(balance.marmoset_cost, view, village)
-	if village == null:
+	action.note = ExploitationActions.free_text(view.free_marmosets())
+	action.refusal = view.players[view.player_id].troop.lack(view.farm_carts, view.player_id, 1)
+	if Barracks.port_near(view.balance(), lacking[0], view.own_ports()) == null:
 		action.refusal = "Ramenez d'abord ce dresseur près d'un de vos villages"
 	return action
 

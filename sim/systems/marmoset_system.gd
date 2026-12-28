@@ -3,7 +3,7 @@ extends GameSystem
 ## Un dresseur envoie ses ouistitis voler dans un port ennemi de son île. Chacun prend une
 ## cargaison et la rapporte au dresseur ; ramenée près d'un village, elle va au stock et donne
 ## du bonheur et des points. Un tir fait lâcher la cargaison, qui reste au port. Un ouistiti
-## dont le dresseur s'en va est perdu.
+## dont le dresseur s'en va est perdu ; un ouistiti libre de la troupe (`Troop`) le remplace.
 
 const STEAL: StringName = &"steal_with_marmoset"
 const REPLACE: StringName = &"replace_marmoset"
@@ -63,8 +63,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var trainer: Soldiers = state.soldiers[order.target_id]
 	if order.type == REPLACE:
-		var village: Port = _village_near(state, trainer)
-		Cost.pay(state.balance, village, state.balance.marmoset_cost)
+		state.players[player_id].troop.count -= 1
 		trainer.marmosets += 1
 		return
 	var port: Port = _enemy_port_at(state, player_id, order.target)
@@ -143,7 +142,7 @@ func _replace_rejection(state: Match, trainer: Soldiers) -> String:
 	var village: Port = null if trainer.is_aboard() else _village_near(state, trainer)
 	if village == null:
 		return "Ramenez d'abord ce dresseur près d'un de vos villages"
-	return Cost.refusal(state.balance, village, state.balance.marmoset_cost)
+	return state.players[trainer.owner_id].troop.lack(state.farm_carts, trainer.owner_id, 1)
 
 
 func _village_near(state: Match, trainer: Soldiers) -> Port:

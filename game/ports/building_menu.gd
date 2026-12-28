@@ -313,7 +313,9 @@ func _show_site(port: Port, site: Worksite) -> void:
 	)
 	_level.text = "En chantier"
 	_effect.text = (
-		ExploitationActions.cadence(_view.balance(), port, goods, 1) if goods != Goods.NONE
+		ExploitationActions.training_text(_view.balance())
+		if _is_farm() and Deposit.is_training_camp(goods, faction)
+		else ExploitationActions.cadence(_view.balance(), port, goods, 1) if goods != Goods.NONE
 		else BuildingActions.describe_level(_view, site.building, 1)
 	)
 	var action := BarAction.create(
@@ -362,17 +364,32 @@ func _show_farm(port: Port, index: int) -> void:
 		_view.balance(), port, goods, level,
 		FarmExtension.speed_level(port, goods, index)
 	)
-	# Ses exploitations n'ont pas de niveaux, sauf celles qu'un autre camp a améliorées.
-	var is_plain: bool = faction == Faction.ISLANDER
-	if is_plain:
+	# Ses exploitations n'ont pas de niveaux, sauf celles qu'un autre camp a améliorées et son
+	# camp de dressage. Elles ont les ouistitis qu'il leur attribue.
+	var is_camp: bool = index < 0 and Deposit.is_training_camp(goods, faction)
+	var is_plain: bool = faction == Faction.ISLANDER and not is_camp
+	var cart: FarmCart = (
+		_view.farm_cart_for(port, goods) if index < 0 else _view.farm_cart_at(_place)
+	)
+	if is_camp:
+		_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL]
+		_effect.text = ExploitationActions.describe_training(_view, port)
+	elif is_plain:
 		_level.text = "Niveau %d" % level if level > 1 else ""
+		_effect.text = ExploitationActions.describe_hands(_view, port, goods, level, cart)
 	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
 	if wait > 0.0:
 		_effect.text = "Arrêt de nuit, reprise dans %s" % Countdown.text(wait)
+		if is_plain:
+			_effect.text += "\nOuistitis : %d sur %d" % [
+				0 if cart == null else cart.hands, _view.balance().marmosets_at_most
+			]
 	_effect.text += ExploitationActions.describe_reserve(_view, port, goods, index)
 	var actions: Array[BarAction] = []
 	if is_plain:
-		pass
+		if cart != null:
+			actions.append(ExploitationActions.recall(_view, cart))
+			actions.append(ExploitationActions.assign(_view, cart))
 	elif index < 0:
 		actions.append(ExploitationActions.upgrade(_view, port, _goods))
 	else:

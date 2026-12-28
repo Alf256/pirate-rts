@@ -11,6 +11,10 @@ var position: Vector2
 var level: int = 1
 ## Ressources à portée de ses exploitations, dans l'ordre de `Goods`.
 var harvestable: Array[int] = []
+## Vrai si son gibier sert à dresser des ouistitis (`Troop`), et secondes avant que le
+## prochain le soit, 0 si aucun dressage n'est en cours. Seul le propriétaire le sait.
+var trains_marmosets: bool = false
+var training_time_left: float = 0.0
 ## Parmi elles, celles dont l'exploitation est bâtie. Visibles par tous.
 var opened: Array[int] = []
 ## Niveau de chacune, par ressource : absente, elle est au niveau 1. Visible par tous.
@@ -172,7 +176,7 @@ func offered_goods() -> Array[int]:
 	return Goods.ALL.filter(
 		func(goods: int) -> bool:
 			return (
-				goods in harvestable or stock_of(goods) > 0
+				goods in harvestable and not (trains_marmosets and goods == Goods.FURS) or stock_of(goods) > 0
 				or goods in products() or goods in harvests()
 				or goods == Goods.INDIGO and indigo_level > 0
 			)
@@ -389,6 +393,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 	}
 	if for_owner:
 		data["harvestable"] = PackedInt64Array(harvestable)
+		data["trains_marmosets"] = trains_marmosets
+		data["training_time_left"] = training_time_left
 		data["is_keeping_wood"] = is_keeping_wood
 		data["is_light_turned_off"] = is_light_turned_off
 		data["stockpile"] = stockpile.duplicate()
@@ -438,6 +444,8 @@ static func from_dict(data: Dictionary) -> Port:
 	for spot: Dictionary in data["extension_spots"]:
 		port.extension_spots.append(ExtensionSpot.from_dict(spot))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
+	port.trains_marmosets = data.get("trains_marmosets", false)
+	port.training_time_left = data.get("training_time_left", 0.0)
 	port.is_keeping_wood = data.get("is_keeping_wood", false)
 	port.is_light_turned_off = data.get("is_light_turned_off", false)
 	port.stockpile.assign(data.get("stockpile", {}) as Dictionary)

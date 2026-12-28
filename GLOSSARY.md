@@ -12,12 +12,13 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | El pueblo | `FactionModels.PUEBLO`, `Building.VILLAGE` | Le port des Indigènes, et ce qu'il sait bâtir |
 | Bonheur | `Happiness`, `Goods.HAPPINESS`, `HappinessSystem` | Ce que les Indigènes gagnent en vivant bien, et dépensent comme une ressource |
 | Camp des cueilleurs | `Deposit.VILLAGE_CAMPS` | Exploitation de nourriture des Indigènes : une treille et un carré de fruits, sans arbres. Ses règles sont celles d'un champ |
-| Camp de chasseurs | `Deposit.VILLAGE_CAMPS` | Exploitation de fourrures des Indigènes. Ses règles sont celles d'un camp de trappeurs |
+| Camp de dressage | `Deposit.is_training_camp`, `Port.trains_marmosets`, `Troop.is_camp_in` | Ce que les Indigènes bâtissent sur un gisement de gibier : il ajoute des ouistitis à la troupe |
+| Troupe de ouistitis | `Troop`, `TroopSystem`, `TroopCount` | Les ouistitis d'un joueur indigène, pour tous ses villages. Ceux qu'il attribue à une exploitation (`FarmCart.hands`) y travaillent ; les autres, libres (`Troop.idle`), vont aux chantiers (`Worksite.pace`) |
 | Village de pêche | `Building.FISHING_HUT` | Cabane de pêcheur des Indigènes |
 | Pirogue | `ShipType.PIROGUE`, `Ship.is_pirogue` | Navire des Indigènes, sans canon ni classe : la grande pirogue, leur navire amiral, et la pirogue à balancier, leur petit navire |
 | Guerrier perroquet | `SoldiersWeapon.WAR_CLUB`, `LoneSoldier` | Unité d'un seul homme que recrute tout village des Indigènes (`Barracks.is_village_of`) |
 | Dresseur de ouistitis | `SoldiersWeapon.MARMOSETS`, `Soldiers.marmosets`, `Soldiers.loot` | Unité d'un seul homme qui ne se bat pas ; ses ouistitis volent les ports ennemis de sa terre |
-| Ouistiti | `Marmoset`, `MarmosetSystem` | Parti voler, loin de son dresseur ; un tir le fait fuir (`scare`) |
+| Ouistiti | `Marmoset`, `MarmosetSystem` | Parti voler, loin de son dresseur ; un tir le fait fuir (`scare`). Ceux du village sont comptés par `Troop` |
 | Fête | `FeastSystem`, `Port.feast_time_left`, `Feast` | Donnée par un village contre du bonheur, elle rapporte des points de victoire à sa fin |
 | Pirogue de pêche | `ShipModels.Look.FISHING_CANOE` | Barque de pêche des Indigènes |
 | Allure d'emprunt | `FactionLook` | Camp dont un autre prend les modèles tant qu'il n'a pas les siens |
