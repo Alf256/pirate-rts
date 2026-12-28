@@ -7,6 +7,7 @@ extends Node
 
 const SUN_WAY: StringName = &"sun_way"
 const NIGHT: StringName = &"night"
+const MOON_LIGHT: StringName = &"moon_light"
 ## Soleil bas : sa hauteur, et de combien il a tourné. L'aurore vient de l'autre côté.
 const LOW_SUN_HEIGHT: float = -13.0
 const DAWN_TURN: float = 100.0
@@ -23,10 +24,20 @@ const TWILIGHT_GLOW: float = 0.45
 const NEAR_DAY: float = 0.25
 const NEAR_NIGHT: float = 0.5
 const MOON: Color = Color(0.42, 0.6, 1.0)
-const MOON_ENERGY: float = 0.65
+## Selon la phase : la lumière de la lune, celle du ciel, et l'éclat de son reflet sur la mer.
+const MOON_ENERGIES: Dictionary[DayCycle.Moon, float] = {
+	DayCycle.Moon.CRESCENT: 0.4, DayCycle.Moon.HALF: 0.75, DayCycle.Moon.FULL: 1.3,
+}
+const NIGHT_AMBIENT_ENERGIES: Dictionary[DayCycle.Moon, float] = {
+	DayCycle.Moon.CRESCENT: 0.32, DayCycle.Moon.HALF: 0.36, DayCycle.Moon.FULL: 0.42,
+}
+## Le miroir de la mer ne grandit pas avec la lune : toute l'eau blanchirait.
+const MOON_SHINE: float = 0.4
+const MOON_GLINTS: Dictionary[DayCycle.Moon, float] = {
+	DayCycle.Moon.CRESCENT: 0.2, DayCycle.Moon.HALF: 0.5, DayCycle.Moon.FULL: 1.0,
+}
 const MOON_ANGLES: Vector3 = Vector3(-52.0, 28.0, 0.0)
 const NIGHT_AMBIENT: Color = Color(0.2, 0.34, 0.62)
-const NIGHT_AMBIENT_ENERGY: float = 0.36
 const NIGHT_SKY: Color = Color(0.02, 0.05, 0.13)
 ## Les lanternes s'allument pendant le crépuscule.
 const LAMPS_FROM: float = 0.3
@@ -50,6 +61,7 @@ var _balance: Balance
 var _time: float = 0.0
 var _night: float = -1.0
 var _is_morning: bool = false
+var _moon: DayCycle.Moon = DayCycle.Moon.HALF
 
 
 func setup(sun: DirectionalLight3D, environment: Environment) -> void:
@@ -75,36 +87,45 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	is_rest = not DayCycle.is_work_time(_balance, _time)
-	show_night(DayCycle.night_share(_balance, _time), DayCycle.is_morning(_balance, _time))
+	show_night(
+		DayCycle.night_share(_balance, _time), DayCycle.is_morning(_balance, _time),
+		DayCycle.moon(_balance, _time)
+	)
 
 
 ## 0 : plein jour. 1 : pleine nuit. `is_morning` : la nuit s'en va.
-func show_night(night: float, is_morning: bool = false) -> void:
-	if is_equal_approx(night, _night) and is_morning == _is_morning:
+func show_night(
+	night: float, is_morning: bool = false, moon: DayCycle.Moon = DayCycle.Moon.HALF
+) -> void:
+	if is_equal_approx(night, _night) and is_morning == _is_morning and moon == _moon:
 		return
 	_night = night
 	_is_morning = is_morning
+	_moon = moon
 	lamps = smoothstep(LAMPS_FROM, LAMPS_TO, night)
 	RenderingServer.global_shader_parameter_set(NIGHT, smoothstep(0.3, 1.0, night))
+	RenderingServer.global_shader_parameter_set(MOON_LIGHT, MOON_GLINTS[moon])
 	var setting: float = smoothstep(0.0, NEAR_NIGHT, night)
 	var rising: float = smoothstep(0.5, 1.0, night)
 	if night < 0.5:
 		_sun.light_color = _tint(_day_sun, DAWN_SUNS if is_morning else DUSK_SUNS)
 		_sun.light_energy = _day_energy * (1.0 - smoothstep(0.3, 0.5, night))
+		_sun.light_specular = 1.0
 		_sun.rotation_degrees = Vector3(
 			lerpf(_day_angles.x, LOW_SUN_HEIGHT, setting),
 			_day_angles.y + (DAWN_TURN * setting if is_morning else 0.0), _day_angles.z
 		)
 	else:
 		_sun.light_color = MOON
-		_sun.light_energy = MOON_ENERGY * rising
+		_sun.light_energy = MOON_ENERGIES[moon] * rising
+		_sun.light_specular = MOON_SHINE / MOON_ENERGIES[moon]
 		_sun.rotation_degrees = MOON_ANGLES
 	RenderingServer.global_shader_parameter_set(SUN_WAY, _sun.basis.z)
 	_environment.ambient_light_color = _tint(
 		_day_ambient, DAWN_AMBIENTS if is_morning else DUSK_AMBIENTS
 	).lerp(NIGHT_AMBIENT, rising)
 	_environment.ambient_light_energy = lerpf(
-		_day_ambient_energy + TWILIGHT_GLOW * setting, NIGHT_AMBIENT_ENERGY, rising
+		_day_ambient_energy + TWILIGHT_GLOW * setting, NIGHT_AMBIENT_ENERGIES[moon], rising
 	)
 	_environment.background_color = _tint(
 		_day_sky, DAWN_SKIES if is_morning else DUSK_SKIES

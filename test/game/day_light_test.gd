@@ -71,6 +71,24 @@ func test_dusk_and_dawn_have_their_own_colours() -> void:
 	assert_that(_environment.ambient_light_color).is_equal(before)
 
 
+func test_the_fuller_the_moon_the_brighter_the_night() -> void:
+	var light: DayLight = _scene.get_node("DayLight")
+	var last_moon: float = 0.0
+	var last_sky: float = 0.0
+	for moon: DayCycle.Moon in [DayCycle.Moon.CRESCENT, DayCycle.Moon.HALF, DayCycle.Moon.FULL]:
+		light.show_night(1.0, false, moon)
+		assert_float(_sun.light_energy).is_greater(last_moon)
+		assert_float(_environment.ambient_light_energy).is_greater(last_sky)
+		last_moon = _sun.light_energy
+		last_sky = _environment.ambient_light_energy
+	# Le jour reste le même après toutes les lunes.
+	light.show_night(0.0, false, DayCycle.Moon.FULL)
+	var day: float = _sun.light_energy
+	assert_float(day).is_greater(last_moon)
+	light.show_night(0.0, false, DayCycle.Moon.CRESCENT)
+	assert_float(_sun.light_energy).is_equal(day)
+
+
 func _distance(first: Color, second: Color) -> float:
 	return Vector3(first.r, first.g, first.b).distance_to(Vector3(second.r, second.g, second.b))
 
