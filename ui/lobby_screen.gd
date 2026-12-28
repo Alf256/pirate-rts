@@ -4,6 +4,7 @@ extends Control
 signal faction_chosen(faction: int)
 signal target_score_changed(score: int)
 signal trial_changed(is_trial: bool)
+signal cartoon_changed(is_cartoon: bool)
 signal start_requested
 signal leave_requested
 
@@ -16,6 +17,7 @@ var _faction_buttons: Dictionary[int, Button] = {}
 @onready var _players: Label = %Players
 @onready var _target_score: SpinBox = %TargetScore
 @onready var _trial: CheckBox = %Trial
+@onready var _cartoon: CheckBox = %Cartoon
 @onready var _start_button: Button = %StartButton
 @onready var _status: Label = %Status
 
@@ -43,6 +45,8 @@ func _ready() -> void:
 	)
 	_trial.disabled = not _is_host
 	_trial.toggled.connect(trial_changed.emit)
+	_cartoon.set_pressed_no_signal(ArtStyle.is_cartoon)
+	_cartoon.toggled.connect(cartoon_changed.emit)
 	_start_button.visible = _is_host
 	_start_button.pressed.connect(start_requested.emit)
 	%LeaveButton.pressed.connect(leave_requested.emit)
