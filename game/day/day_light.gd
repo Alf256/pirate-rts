@@ -43,6 +43,8 @@ const NIGHT_SKY: Color = Color(0.02, 0.05, 0.13)
 const LAMPS_FROM: float = 0.3
 const LAMPS_TO: float = 0.75
 const HALO: float = 0.9
+## Certains soirs et matins flamboient : l'or près du jour est plus vif, jusqu'à cette part.
+const MOST_BLAZE: float = 0.25
 
 ## Part d'éclairage des lanternes, lue par chaque `NightLamp`.
 static var lamps: float = 0.0
@@ -59,6 +61,8 @@ var _day_ambient_energy: float
 var _day_sky: Color
 var _balance: Balance
 var _time: float = 0.0
+var _sky_seed: int = 0
+var _blaze: float = 0.0
 var _night: float = -1.0
 var _is_morning: bool = false
 var _moon: DayCycle.Moon = DayCycle.Moon.HALF
@@ -79,6 +83,7 @@ func setup(sun: DirectionalLight3D, environment: Environment) -> void:
 func show_view(view: PlayerView) -> void:
 	_balance = view.balance()
 	_time = view.time
+	_sky_seed = view.sky_seed
 
 
 ## Entre deux vues, le temps continue de couler.
@@ -87,6 +92,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	is_rest = not DayCycle.is_work_time(_balance, _time)
+	_blaze = Ambience.at(_balance, _time, _sky_seed).blaze
 	show_night(
 		DayCycle.night_share(_balance, _time), DayCycle.is_morning(_balance, _time),
 		DayCycle.moon(_balance, _time)
@@ -137,7 +143,9 @@ func show_night(
 
 ## Du plein jour à la teinte proche du jour, puis à celle proche de la nuit.
 func _tint(day: Color, tints: Array[Color]) -> Color:
-	return day.lerp(tints[0], smoothstep(0.0, NEAR_DAY, _night)).lerp(
+	var gold: Color = tints[0]
+	gold.s = minf(gold.s * (1.0 + MOST_BLAZE * _blaze), 1.0)
+	return day.lerp(gold, smoothstep(0.0, NEAR_DAY, _night)).lerp(
 		tints[1], smoothstep(NEAR_DAY, NEAR_NIGHT, _night)
 	)
 
