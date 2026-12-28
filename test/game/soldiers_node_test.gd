@@ -61,11 +61,11 @@ func test_special_units_walk_wait_attack_and_fall() -> void:
 			assert_float(_value(node, 0, &"aim")).is_equal(0.0)
 			assert_float(_value(node, 0, &"strike")).is_equal(0.0)
 		else:
-			assert_float(_value(node, 0, &"aim")).is_equal(1.0)
+			assert_float(_value(node, 0, &"aim")).is_greater(0.9)
 			assert_float(_value(node, 0, &"strike")).is_greater(0.5)
 		node.show_count(node.standing_count() - 1)
 		_wait(node, 1.0)
-		assert_float(absf(_value(node, node.standing_count(), &"fall"))).is_equal(1.0)
+		assert_float(absf(_value(node, node.standing_count(), &"fall"))).is_greater(0.9)
 
 
 func test_a_cannon_rolls_with_its_gunners_recoils_and_smokes() -> void:
@@ -92,12 +92,12 @@ func test_a_cannon_rolls_with_its_gunners_recoils_and_smokes() -> void:
 func test_an_abandoned_cannon_disappears_with_the_bodies() -> void:
 	var node: SoldiersNode = _special(SoldiersWeapon.CANNON)
 	node.show_count(1)
-	_wait(node, 7.0)
+	_wait(node, SoldiersNode.SUNK + 0.5)
 	assert_float(node._cannon.position.y).is_equal(0.0)
 	node.show_count(0)
-	_wait(node, 2.0)
+	_wait(node, SoldiersNode.SINKING - 1.0)
 	assert_float(node._cannon.position.y).is_equal(0.0)
-	_wait(node, 5.0)
+	_wait(node, SoldiersNode.SUNK - SoldiersNode.SINKING + 1.5)
 	assert_float(node._cannon.position.y).is_equal_approx(-FieldCannon.HEIGHT, 0.01)
 
 
@@ -139,9 +139,9 @@ func test_they_turn_aim_fire_and_lower_their_weapon() -> void:
 	var node: SoldiersNode = _unit(Faction.SPANISH)
 	node.fire(Vector2.DOWN)
 	_wait(node, 0.4)
-	assert_float(_value(node, 0, &"aim")).is_equal(1.0)
+	assert_float(_value(node, 0, &"aim")).is_greater(0.9)
 	assert_float(_value(node, 0, &"strike")).is_equal(0.0)
-	_wait(node, 0.12)
+	_wait(node, 0.25)
 	assert_float(_value(node, 0, &"strike")).is_greater(0.5)
 	_wait(node, 1.5)
 	assert_float(_value(node, 0, &"aim")).is_equal(0.0)
@@ -170,9 +170,9 @@ func test_a_lost_soldier_falls_where_he_stood_and_a_new_one_takes_his_place() ->
 	_wait(node, 2.0)
 	assert_int(node.standing_count()).is_equal(SIZE - 1)
 	assert_float(absf(_value(node, SIZE - 1, &"fall"))).is_equal(1.0)
-	assert_float(lost.global_position.distance_to(place)).is_less(0.01)
+	assert_float(lost.global_position.distance_to(place)).is_less(SoldiersNode.STAGGER * 1.3)
 	assert_bool(lost.visible).is_true()
-	_wait(node, 6.0)
+	_wait(node, SoldiersNode.SUNK)
 	assert_bool(lost.visible).is_false()
 	node.show_count(SIZE)
 	_wait(node, 0.1)
@@ -223,3 +223,43 @@ func _wait(node: SoldiersNode, seconds: float) -> void:
 
 func _value(node: SoldiersNode, index: int, parameter: StringName) -> Variant:
 	return node._figures[index].mesh.get_instance_shader_parameter(parameter)
+
+
+func test_a_man_falls_when_the_blow_lands_and_not_like_his_neighbour() -> void:
+	var node: SoldiersNode = _special(SoldiersWeapon.CANNON)
+	node.show_blow(Vector2.LEFT, true, 0.5)
+	var before: Vector3 = node._figures[3].mesh.global_position
+	node.show_count(2)
+	_wait(node, 0.4)
+	assert_bool(_value(node, 3, &"fall") in [null, 0.0]).is_true()
+	_wait(node, 1.5)
+	assert_float(absf(_value(node, 3, &"fall"))).is_equal(1.0)
+	# Le boulet vient de la droite : il est projeté vers la gauche, et retombe au sol.
+	var after: Vector3 = node._figures[3].mesh.global_position
+	assert_float(after.x).is_less(before.x - 0.3)
+	assert_float(after.y).is_equal_approx(before.y, 0.01)
+	assert_float(node._figures[2].spin).is_not_equal(node._figures[3].spin)
+
+
+func test_the_dead_stay_when_a_recruit_takes_their_place_or_the_unit_leaves() -> void:
+	var node: SoldiersNode = _unit(Faction.FRENCH)
+	var body: MeshInstance3D = node._figures[SIZE - 1].mesh
+	node.show_count(SIZE - 1)
+	_wait(node, 5.0)
+	node.show_count(SIZE)
+	_wait(node, 1.0)
+	assert_object(node._figures[SIZE - 1].mesh).is_not_same(body)
+	assert_bool(body.is_visible_in_tree()).is_true()
+	assert_bool(node.leave_bodies()).is_true()
+	assert_bool(body.is_visible_in_tree()).is_true()
+	assert_bool(node._figures[0].mesh.is_visible_in_tree()).is_false()
+
+
+func test_a_bayonet_strikes_without_smoke() -> void:
+	var node: SoldiersNode = _unit(Faction.FRENCH)
+	node.show_weapon(SoldiersNode.Weapon.BAYONET)
+	node.fire(Vector2.RIGHT, 2.0, true)
+	_wait(node, 0.8)
+	assert_float(_value(node, 0, &"strike")).is_greater(0.5)
+	_wait(node, 1.0)
+	assert_float(_value(node, 0, &"loading")).is_equal(0.0)

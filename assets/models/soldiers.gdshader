@@ -8,7 +8,8 @@ stencil_mode write, compare_always, 3;
 // membre, le coude ou le genou à mi-chemin ; voir free_people.py.
 
 // Réglés par SoldiersNode pour chaque soldat.
-// 0 : fusil, 1 : lame, torche ou outil, 2 : grenade, 3 : pique.
+// 0 : fusil, 1 : lame, torche ou outil, 2 : grenade, 3 : pique, 5 : fusil à la baïonnette,
+// 6 : fusil tenu pour frapper de la crosse.
 instance uniform int stance = 0;
 // De 0 à 1 il se met en marche, de 1 à 2 il court.
 instance uniform float walk : hint_range(0.0, 2.0) = 0.0;
@@ -16,7 +17,7 @@ instance uniform float walk : hint_range(0.0, 2.0) = 0.0;
 instance uniform float aim : hint_range(0.0, 1.0) = 0.0;
 // Recul du fusil, ou coup porté.
 instance uniform float strike : hint_range(0.0, 1.0) = 0.0;
-// 1 : couché sur le dos, -1 : face contre terre.
+// Avancée de la chute, à pas régulier. Positif : sur le dos, négatif : face contre terre.
 instance uniform float fall : hint_range(-1.0, 1.0) = 0.0;
 // Avancement de la marche, qui suit le chemin fait (`Gait`).
 instance uniform float stride = 0.0;
@@ -68,6 +69,14 @@ const vec3 PIKE_LEVELLED = vec3(0.02, 0.655, 0.075);
 const vec3 PIKE_FORE = vec3(0.235, 0.645, 0.035);
 const float PIKE_DROP = -1.53;
 const float THRUST = 0.17;
+// Baïonnette : le fusil pointé à la hanche, plus bas qu'en joue.
+const int BAYONET_STANCE = 5;
+// Coup de crosse : la crosse part de la hanche, en arrière, et monte frapper devant.
+const int BUTT_STANCE = 6;
+const vec3 BUTT_READY = vec3(-0.04, 0.56, 0.15);
+const vec3 BUTT_STRUCK = vec3(0.36, 0.72, 0.02);
+const vec2 BUTT_TURN = vec2(-0.85, 0.7);
+const vec3 LEVELLED = vec3(-0.05, -0.17, 0.035);
 // Le buste se tourne, l'épaule gauche devant.
 const float TWIST = -0.6;
 // Bras levé pour frapper ou lancer, puis abattu.
@@ -118,6 +127,27 @@ vec3 loading_hand() {
 	return mix(hand, BORE + BORE_WAY * (0.03 + RAM_STROKE * rod_out()) + WRIST_BEHIND, smoothstep(0.36, RAM_START, stage));
 }
 
+// Chute : il encaisse, ses genoux cèdent, il bascule de plus en plus vite et rebondit à peine.
+// Épaisseur du corps couché, et où ses bras retombent.
+const float LYING = 1.52;
+const float BODY_DEPTH = 0.085;
+const float SHIN_LENGTH = 0.24;
+const float SOLE = 0.025;
+
+float struck(float down) {
+	return smoothstep(0.0, 0.1, down) * (1.0 - smoothstep(0.14, 0.5, down));
+}
+
+float buckled(float down) {
+	return smoothstep(0.04, 0.42, down) * (1.0 - smoothstep(0.6, 0.95, down));
+}
+
+float toppled(float down) {
+	float share = clamp((down - 0.22) / 0.56, 0.0, 1.0);
+	float bounce = sin(clamp((down - 0.78) / 0.2, 0.0, 1.0) * PI);
+	return pow(share, 2.1) - 0.045 * bounce;
+}
+
 vec3 about_side(vec3 v, float angle) {
 	return vec3(turned(v.xy, vec2(0.0), angle), v.z);
 }
@@ -164,12 +194,28 @@ void reach(
 
 // Met un point du corps au repos dans la pose du moment.
 void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal) {
-	bool has_gun = stance == 0;
+	bool has_bayonet = stance == BAYONET_STANCE;
+	bool has_club = stance == BUTT_STANCE;
+	bool has_gun = stance == 0 || has_bayonet || has_club;
+	vec3 club = mix(BUTT_READY, BUTT_STRUCK, strike);
+	float club_turn = mix(BUTT_TURN.x, BUTT_TURN.y, strike);
+	vec3 club_way = vec3(cos(SLOPE + club_turn), sin(SLOPE + club_turn), -0.12);
+	vec3 gun_shift = has_bayonet ? LEVELLED + vec3(strike * THRUST * 1.4, 0.0, 0.0) : vec3(-strike * 0.03, 0.0, 0.0);
 	bool has_pike = stance == PIKE_STANCE;
 	// Une arme longue se tient à deux mains, le corps de profil.
 	bool is_long = has_gun || has_pike;
 	vec3 thrust = vec3(has_pike ? strike * THRUST : 0.0, 0.0, 0.0);
 	float down = abs(fall);
+	float backward = fall < 0.0 ? 0.0 : 1.0;
+	float hit = struck(down);
+	float knees = buckled(down);
+	float lying = toppled(down);
+	// Il lâche prise : ses membres suivent, un peu en retard.
+	float limp = smoothstep(0.3, 1.0, down);
+	// Chacun retombe à sa façon.
+	float fate = fract(rhythm * 0.37 + 0.21);
+	float knee_bend = knees * mix(1.75, 1.35, fate);
+	float thigh_lift = knees * mix(0.3, 0.75, backward);
 	// Au combat ou à terre, il oublie la tempête.
 	float gale = smoothstep(0.05, 0.6, gale_at(where.xz).z) * (1.0 - aim) * (1.0 - down);
 	float shiver = sin(TIME * 7.0 + rhythm * 3.0) * gale;
@@ -182,10 +228,11 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 	float sway = sin(TIME * 0.66 + rhythm * 1.7) * still;
 	// Balancement du buste et des bras, un peu en retard sur les jambes.
 	float step = arm_swing(stride, 1.0, pace, run) / 0.42;
-	float gun_aim = has_gun ? aim : 0.0;
+	float gun_aim = stance == 0 ? aim : 0.0;
 	float long_aim = is_long ? aim : 0.0;
 	// Une lame qui s'abat entraîne l'épaule droite.
-	float twist = long_aim * TWIST + (is_long ? 0.0 : aim * mix(-0.35, 0.45, strike)) - step * 0.1;
+	float twist = long_aim * (has_club ? mix(-0.5, 0.5, strike) : TWIST) + (is_long ? 0.0 : aim * mix(-0.35, 0.45, strike)) - step * 0.1;
+	twist += hit * mix(-0.7, 0.7, fate) + limp * mix(-0.35, 0.35, fate);
 	twist += is_sponging ? loading * TWIST : 0.0;
 	place /= HEIGHT;
 	vec3 rest_place = place;
@@ -196,14 +243,14 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 		vec3 hip = THIGH * mirror;
 		vec3 knee = SHIN * mirror;
 		vec2 leg = leg_pose(stride, side, pace, run, THIGH_PART);
-		float bend = leg.y + down * (side > 0.0 ? 0.9 : 0.25);
+		float bend = leg.y + limp * ((side > 0.0) == (fate > 0.5) ? 0.35 + 0.8 * fate : 0.18) + knee_bend;
 		bend += KNEEL * gale + long_aim * (side > 0.0 ? 0.3 : 0.08);
 		bend *= smoothstep(0.42, 0.58, along);
 		place = knee + about_side(place - knee, -bend);
 		normal = about_side(normal, -bend);
 		// En joue, la jambe gauche passe devant.
 		float angle = leg.x + aim * (side > 0.0 ? 0.36 : -0.26);
-		angle += down * (side > 0.0 ? 0.5 : 0.1) + KNEEL * 0.5 * gale;
+		angle += limp * ((side > 0.0) == (fate > 0.5) ? 0.2 + 0.4 * fate : 0.04) + thigh_lift + KNEEL * 0.5 * gale;
 		place = hip + about_side(place - hip, angle);
 		normal = about_side(normal, angle);
 	} else if (limb == COAT) {
@@ -232,17 +279,26 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 			float nod = gun_aim * 0.22;
 			place = vec3(0.0, NECK, 0.0) + vec3(cheek.x, cheek.y - cheek.z * nod, cheek.z + cheek.y * nod);
 			place.x += gun_aim * 0.012;
+			// La tête part en arrière sous le choc, traîne, puis roule de côté.
+			vec3 neck = vec3(0.0, NECK, 0.0);
+			place = neck + about_side(place - neck, hit * 0.35 - knees * 0.4 + sin(lying * PI) * 0.3 * (1.0 - 2.0 * backward));
+			place = neck + about_up(place - neck, limp * mix(-0.9, 0.9, fate));
 			// Il regarde ce que font ses mains.
 			place = vec3(0.0, NECK, 0.0) + about_side(place - vec3(0.0, NECK, 0.0), -0.25 * loading);
 		} else if (limb == GUN) {
-			float angle = aim * (strike * 0.1 - SLOPE) + step * 0.04 - down * 0.5;
-			vec3 grip = mix(BUTT, BUTT_AIMED - vec3(strike * 0.03, 0.0, 0.0), aim);
+			float angle = aim * (has_club ? club_turn : (has_bayonet ? 0.06 : strike * 0.1) - SLOPE) + step * 0.04 - hit * 0.25;
+			vec3 grip = mix(BUTT, has_club ? club : BUTT_AIMED + gun_shift, aim);
 			place = about_side(place - BUTT, angle);
 			normal = about_side(normal, angle);
 			vec3 way = about_side(SHOULDERED, angle);
 			vec3 new_way = normalize(mix(way, BORE_WAY, loading));
 			place = mix(grip, BORE - BORE_WAY * along * 2.0, loading) + swung(place, way, new_way);
 			normal = swung(normal, way, new_way);
+			// Il lui échappe et tombe à côté de lui.
+			vec3 dropped = normalize(vec3(0.0, 1.0, mix(0.15, 0.6, fate)));
+			vec3 loose = normalize(mix(new_way, dropped, limp));
+			vec3 butt = mix(grip, vec3(mix(0.07, -0.05, backward), 0.12, 0.2 + 0.1 * fate), limp);
+			place = mix(place, butt + swung(about_side(rest_place - BUTT, 0.0), SHOULDERED, loose), smoothstep(0.0, 0.25, down));
 		} else if (limb == RAMROD) {
 			place = rod_top() + swung(place, vec3(0.0, 1.0, 0.0), BORE_WAY);
 			normal = swung(normal, vec3(0.0, 1.0, 0.0), BORE_WAY);
@@ -265,8 +321,9 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 			float angle = -step * 0.6;
 			vec3 hand = shoulder + about_side(wrist - shoulder, angle) + vec3(0.03, 0.03, 0.0) * abs(step);
 			outward = about_side(outward, angle);
-			vec3 aimed = has_gun ? BARREL_AIMED + vec3(-strike * 0.03, strike * 0.02, 0.0) : BALANCED;
+			vec3 aimed = has_gun ? BARREL_AIMED + gun_shift + vec3(0.0, has_bayonet ? 0.0 : strike * 0.02, 0.0) : BALANCED;
 			aimed = has_pike ? PIKE_FORE + thrust : aimed;
+			aimed = has_club ? club + club_way * 0.38 + vec3(-0.02, 0.0, -0.03) : aimed;
 			hand = mix(hand, aimed, aim);
 			outward = mix(outward, vec3(0.0, -1.0, -0.35), aim);
 			hand = mix(hand, HAT_HELD + vec3(0.0, shiver * 0.008, 0.0), gale);
@@ -275,7 +332,9 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 			busy = is_sponging ? SPONGE_FORE + vec3(stage * SPONGE_PUSH, 0.0, 0.0) : busy;
 			hand = mix(hand, busy, loading);
 			outward = mix(outward, vec3(-0.2, -0.7, -0.8), loading);
-			hand = mix(hand, vec3(0.05, 0.9, -0.3), down);
+			// La main se porte à la blessure, puis le bras s'ouvre.
+			hand = mix(hand, vec3(0.1, 0.7, 0.0), max(hit, knees) * (1.0 - limp));
+			hand = mix(hand, vec3(mix(0.06, -0.04, backward), mix(0.56, 0.92, fate), mix(-0.3, -0.24, fate)), limp);
 			reach(place, normal, along, shoulder, elbow, wrist, hand, outward);
 		} else if (limb == RIGHT_ARM || limb == BLADE || limb == GRENADE) {
 			vec3 shoulder = about_up(RIGHT_SHOULDER, turn);
@@ -290,8 +349,9 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 			}
 			float angle = step * (is_long ? 0.05 : 0.35);
 			vec3 hand = shoulder + about_side(wrist - shoulder, angle);
-			vec3 aimed = has_gun ? GRIP_AIMED - vec3(strike * 0.03, 0.0, 0.0) : mix(RAISED, STRUCK, strike);
+			vec3 aimed = has_gun ? GRIP_AIMED + gun_shift : mix(RAISED, STRUCK, strike);
 			// Le poignet est derrière la hampe, un peu au-dessus.
+			aimed = has_club ? club + club_way * 0.17 + vec3(-0.03, 0.0, 0.03) : aimed;
 			aimed = has_pike ? PIKE_LEVELLED + vec3(-0.035, 0.02, 0.012) + thrust : aimed;
 			hand = mix(hand, aimed, aim);
 			outward = mix(outward, is_long ? vec3(-0.2, -0.75, 0.6) : vec3(-0.2, -0.3, 1.0), aim);
@@ -300,7 +360,8 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 			busy = is_sponging ? sponge + vec3(-0.035, 0.02, 0.012) : busy;
 			hand = mix(hand, busy, loading);
 			outward = mix(outward, vec3(-0.3, -0.6, 0.8), loading);
-			hand = mix(hand, vec3(0.1, 0.86, 0.32), down);
+			hand = mix(hand, vec3(0.12 * (1.0 - backward) + 0.02, 0.72, 0.3), hit);
+			hand = mix(hand, vec3(mix(0.07, -0.04, backward), mix(0.98, 0.58, fate), 0.27), limp);
 			vec3 levelled = sponge + swung(rest_place - SPONGE_GRIP, SPONGE_WAY, vec3(1.0, 0.0, 0.0));
 			reach(place, normal, limb == RIGHT_ARM ? along : 1.0, shoulder, elbow, wrist, hand, outward);
 			if (limb == BLADE) {
@@ -311,12 +372,15 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 
 	place *= HEIGHT;
 	float hip = THIGH.y * HEIGHT;
+	// Les genoux pliés, le corps descend d'autant.
+	float legs = SHIN_LENGTH * cos(thigh_lift) + max((THIGH.y - SHIN_LENGTH - SOLE) * cos(knee_bend - thigh_lift), 0.0) + SOLE;
 	float turn = 0.0;
 	if (limb != LEFT_LEG && limb != RIGHT_LEG) {
 		float lean = -pace * mix(0.06, 0.2, run) + sway * 0.03 - gun_aim * (0.07 - strike * 0.09);
 		lean += is_long ? 0.0 : aim * mix(0.14, -0.3, strike);
-		lean -= has_pike ? aim * (0.05 + strike * 0.16) : 0.0;
+		lean -= has_pike || has_bayonet || has_club ? aim * (0.05 + strike * 0.18) : 0.0;
 		lean -= gale * CROUCH + shiver * 0.03;
+		lean += hit * mix(-0.3, 0.32, backward) - knees * mix(0.45, 0.1, backward);
 		// Les hanches restent droites : le dos se plie à la taille.
 		if (limb == 0 || limb == COAT) {
 			lean *= mix(0.2, 1.0, smoothstep(hip * 0.96, WAIST * HEIGHT, place.y));
@@ -330,14 +394,15 @@ void pose(vec3 where, int limb, float along, inout vec3 place, inout vec3 normal
 	place.y += (hip_height(stride, pace, run) - 1.0) * THIGH.y * HEIGHT - (gale * 0.035 + aim * 0.02) * HEIGHT;
 
 	// Les genoux cèdent, puis le corps bascule.
-	float tilt = fall * down * 1.52;
+	float tilt = (backward * 2.0 - 1.0) * lying * LYING;
+	place.y -= (THIGH.y - legs) * HEIGHT * (1.0 - clamp(lying, 0.0, 1.0));
 	place.xy = turned(place.xy, vec2(0.0), tilt);
-	place.y += abs(sin(tilt)) * 0.085 * HEIGHT;
+	place.y += abs(sin(tilt)) * BODY_DEPTH * HEIGHT;
 	turn += tilt;
 	normal = about_side(normal, turn);
 
 	// L'arme rangée se réduit à un point, comme la grenade déjà partie.
-	bool is_away = limb >= GUN && limb <= GRENADE && limb != GUN + stance;
+	bool is_away = limb >= GUN && limb <= GRENADE && limb != GUN + (has_gun ? 0 : stance);
 	is_away = is_away || (limb == RAMROD && (!has_gun || loading < 0.9 || stage < 0.4 || stage > 0.88));
 	if (is_away || (limb == GRENADE && (strike > 0.5 || (loading > 0.0 && stage > 0.95)))) {
 		place = vec3(0.0, hip, 0.0);

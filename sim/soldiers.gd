@@ -30,6 +30,8 @@ var count: int
 ## tous.
 var weapon: int = SoldiersWeapon.MUSKET
 var level: int = 1
+## Tireurs forcés de se battre au corps à corps. Visible par tous.
+var is_hand_to_hand: bool = false
 ## Connue du propriétaire seul.
 var experience: int = 0
 ## Navire qui les porte, ou 0 à terre. Visible par tous ceux qui voient ce navire.
@@ -106,7 +108,7 @@ static func describe(p_count: int, faction: int, p_weapon: int = SoldiersWeapon.
 func to_dict(for_owner: bool) -> Dictionary:
 	var data: Dictionary = {
 		"id": id, "owner_id": owner_id, "faction": faction, "position": position, "count": count,
-		"ship_id": ship_id, "weapon": weapon, "level": level,
+		"ship_id": ship_id, "weapon": weapon, "level": level, "is_hand_to_hand": is_hand_to_hand,
 	}
 	if not for_owner:
 		return data
@@ -132,6 +134,7 @@ static func from_dict(data: Dictionary) -> Soldiers:
 	soldiers.ship_id = data["ship_id"]
 	soldiers.weapon = data["weapon"]
 	soldiers.level = data["level"]
+	soldiers.is_hand_to_hand = data["is_hand_to_hand"]
 	soldiers.experience = data.get("experience", 0)
 	soldiers.has_destination = data.has("destination")
 	if soldiers.has_destination:
