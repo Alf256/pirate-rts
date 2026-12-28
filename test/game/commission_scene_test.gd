@@ -85,16 +85,15 @@ func test_once_accepted_there_is_nothing_left_to_answer() -> void:
 	assert_str(_text("Status")).contains("en route")
 
 
-func test_the_merchant_ship_has_its_own_label_and_cannot_be_selected() -> void:
+func test_the_merchant_ship_is_known_under_the_pointer_and_cannot_be_selected() -> void:
 	var fleet: FleetDisplay = auto_free(FleetDisplay.new())
 	add_child(fleet)
 	var ship: Ship = _state.add_ship(1, Vector2(40, 0), 0.0, ShipClass.GALLEON)
 	ship.is_trader = true
 	fleet.show_view(PlayerView.capture(_state, 1))
-	var node: ShipNode = fleet.node_for(ship.id)
-	assert_str((node.get_node("RescueLabel") as Label3D).text).is_equal("Navire marchand")
-	assert_bool((node.get_node("RescueLabel") as Label3D).visible).is_true()
-	assert_bool((node.get_node("LevelLabel") as Label3D).visible).is_false()
+	assert_str(SeaHover.describe_ship(ship, PlayerView.capture(_state, 1))).contains(
+		"Navire marchand"
+	).not_contains("Galion")
 	assert_array(PlayerView.capture(_state, 1).own_ships()).is_empty()
 
 

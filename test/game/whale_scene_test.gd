@@ -444,23 +444,30 @@ func test_a_right_click_boards_with_a_whaler_and_attacks_with_ctrl() -> void:
 	assert_array(orders[2].ship_ids).is_equal([_ship.id, frigate.id])
 
 
-func test_a_sign_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
+func test_the_pointer_tells_the_breed_and_level_of_a_whale_in_sight() -> void:
 	var display: WhaleDisplay = _create_display()
 	_whale.breed = WhaleBreed.SPERM
 	_whale.level = 3
 	display.show_view(_simulation.view_for(1))
-	assert_str(display._labels[_whale.id].text).is_equal("Cachalot\nniveau 3")
+	assert_str(_describe()).is_equal("Cachalot  ·  Niv. 3")
+	assert_array(display.find_children("*", "Label3D", true, false)).is_empty()
 	assert_int(display.node_for(_whale.id).breed).is_equal(WhaleBreed.SPERM)
 	assert_bool(display.node_for(_whale.id).is_old).is_false()
 	_whale.level = 4
 	display.show_view(_simulation.view_for(1))
 	assert_bool(display.node_for(_whale.id).is_old).is_true()
-	assert_str(display._labels[_whale.id].text).contains("dangereuse")
-	assert_object(display._labels[_whale.id].modulate).is_equal(WhaleDisplay.DANGER_COLOR)
+	assert_str(_describe()).is_equal("Cachalot  ·  Niv. 4\nDangereuse")
 	assert_bool(display._dangers[_whale.id].visible).is_true()
 	_ship.position = Vector2(220, -_state.balance.ship_vision - 20.0)
 	display.show_view(_simulation.view_for(1))
-	assert_dict(display._labels).is_empty()
+	assert_dict(display._dangers).is_empty()
+	assert_str(_describe()).is_empty()
+
+
+## Ce que lit le joueur 1 en passant la souris sur la baleine.
+func _describe() -> String:
+	var view: PlayerView = _simulation.view_for(1)
+	return SeaHover.describe_whale(view.whales[_whale.id], view.balance())
 
 
 func test_a_right_click_hunts_the_whale_or_docks_at_the_port() -> void:

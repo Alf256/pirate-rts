@@ -8,6 +8,8 @@ var _nodes: Dictionary[int, ShipNode] = {}
 ## Camp et forme montrés par chaque navire : propriétaire, radeau ou non, puis classe.
 var _looks: Dictionary[int, Array] = {}
 ## Cale de chaque navire en train d'être mis à l'eau.
+## Le navire sous le pointeur, ou 0.
+var _pointed_id: int = 0
 var _launches: Dictionary[int, LaunchEffect] = {}
 var _clock := ViewClock.new()
 
@@ -43,23 +45,13 @@ func show_view(view: PlayerView) -> void:
 			node.show_at(view.time)
 		else:
 			_nodes[ship.id].add_sample(view.time, ship)
-		_nodes[ship.id].show_name(ship.ship_name)
 		_nodes[ship.id].show_hull(
 			0.0 if ship.is_raft else ship.hull / balance.max_hull_of(ship)
 		)
-		_nodes[ship.id].show_level(
-			ship.level, ShipClass.NONE if ship.is_trader else ship.ship_class
-		)
 		_nodes[ship.id].show_boarding(ship.boarding_progress)
-		_nodes[ship.id].show_repair(ship.is_repairing)
-		_nodes[ship.id].show_rescue(ship)
 		_nodes[ship.id].show_hold(ship.hold)
 		_nodes[ship.id].show_flensing(ship.flensing)
 		_nodes[ship.id].show_anchor(ship.anchor)
-		var soldiers: Soldiers = view.soldiers_aboard(ship.id)
-		_nodes[ship.id].show_soldiers("" if soldiers == null else Soldiers.describe(
-			soldiers.count, soldiers.faction, soldiers.weapon
-		))
 		_nodes[ship.id].show_explorer(ship.has_explorer)
 		var faction: int = view.faction_of(ship.owner_id)
 		if _looks.get(ship.id) != [ship.owner_id, ship.is_raft, ship.ship_class]:
@@ -92,6 +84,17 @@ func show_event(event: MatchEvent) -> void:
 func muzzles(ship_id: int, direction: Vector2, count: int) -> PackedVector3Array:
 	var node: ShipNode = node_for(ship_id)
 	return PackedVector3Array() if node == null else node.muzzles(direction, count)
+
+
+## Montre la barre de coque et la couronne de ce navire seulement, ou d'aucun avec 0.
+func point_at(ship_id: int) -> void:
+	if ship_id == _pointed_id:
+		return
+	if _nodes.has(_pointed_id):
+		_nodes[_pointed_id].point_at(false)
+	if _nodes.has(ship_id):
+		_nodes[ship_id].point_at(true)
+	_pointed_id = ship_id
 
 
 func node_for(ship_id: int) -> ShipNode:

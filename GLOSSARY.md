@@ -58,7 +58,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Soldats épargnés | `Port.soldier_savings`, `Barracks.special_price` | Centièmes de cargaison qu'une boulangerie a fait gagner sur les recrues, en attendant d'en faire une entière |
 | Figurant | `TownLife.Stander` | Habitant qui tient un poste devant un bâtiment (`stand_<rôle>`) et y répète un geste (`TownLife.Task`) |
 | Soldats | `Soldiers` | Unité terrestre, ordinaire (mousquetaires, conquistadors, boucaniers) ou spéciale |
-| Survol d'une unité | `SoldiersHover` | Nombre, sorte et niveau des soldats sous le pointeur |
+| Survol d'une unité | `SoldiersHover`, `SeaHover` | Ce que l'on sait des soldats, du navire ou de la baleine sous le pointeur (`PointerHover`) |
 | Unité spéciale | `SoldiersWeapon.is_special` | Canonniers (`CANNON`), piquiers (`PIKE`) ou artificiers (`POWDER_BARREL`) : leur arme les définit et ne change pas |
 | Déserteurs | `DesertersSystem`, `Soldiers.faction` | Unité spéciale européenne qui rejoint un pirate et garde sa tenue |
 | Baril de poudre | `PowderBarrel` | Posé par des artificiers contre un bâtiment ; il explose, ou un défenseur l'éteint (`snuffed`) |

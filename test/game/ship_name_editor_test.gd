@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 var _scene: MatchScene
 var _camera: MatchCamera
 var _ship: ShipNode
+var _hover: SeaHover
 var _editor: ShipNameEditor
 var _field: LineEdit
 
@@ -24,11 +25,12 @@ func before_test() -> void:
 	await await_millis(200)
 	_camera = _scene.get_node("MatchCamera")
 	_ship = (_scene.get_node("FleetDisplay") as FleetDisplay).node_for(1)
+	_hover = _scene._sea_hover
 	_editor = _scene.get_node("Interface/ControlBar/%ShipPanel").get_node("%ShipNameEditor")
 	_field = _editor.get_node("Content/Name")
 
 
-func test_typed_name_is_shown_on_the_ship_and_keys_do_not_move_the_camera() -> void:
+func test_typed_name_is_read_under_the_pointer_and_keys_do_not_move_the_camera() -> void:
 	assert_bool(_editor.visible).is_false()
 	_click(_ship.position)
 	assert_bool(_editor.visible).is_true()
@@ -47,6 +49,21 @@ func test_typed_name_is_shown_on_the_ship_and_keys_do_not_move_the_camera() -> v
 	await await_millis(200)
 	assert_str(_label()).is_equal("zqsdw")
 	assert_bool(_field.has_focus()).is_false()
+
+
+func test_nothing_is_written_on_the_sea_but_the_pointer_tells_the_name() -> void:
+	for label: Node in _ship.find_children("*", "Label3D", true, false):
+		assert_bool((label as Label3D).is_visible_in_tree()).is_false()
+	_camera.set_process(false)
+	for place: Vector3 in [_ship.position + Vector3(-40, 0, 20), _ship.position]:
+		var motion := InputEventMouseMotion.new()
+		motion.position = _camera.unproject_position(place)
+		get_viewport().push_input(motion, true)
+		await await_idle_frame()
+		await await_idle_frame()
+		assert_bool(_hover.visible).is_equal(place == _ship.position)
+		assert_bool((_ship.get_node("HullBar") as Node3D).visible).is_equal(_hover.visible)
+	assert_str(_hover._text.text).is_equal(_label())
 
 
 func test_empty_name_is_explained_and_the_old_one_comes_back() -> void:
@@ -69,7 +86,7 @@ func test_clicking_the_sea_gives_the_keyboard_back() -> void:
 
 
 func _label() -> String:
-	return (_ship.get_node("NameLabel") as Label3D).text
+	return SeaHover.describe_ship(_hover._view.ships[1], _hover._view)
 
 
 ## Touche enfoncée pour la caméra, et lettre reçue par le champ.

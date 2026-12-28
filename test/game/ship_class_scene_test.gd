@@ -51,5 +51,4 @@ func test_each_class_has_its_size_and_a_big_one_its_name() -> void:
 		sizes.append(fleet.node_for(_ship.id)._model.scale.x)
 	assert_float(sizes[0]).is_less(sizes[1])
 	assert_float(sizes[1]).is_less(sizes[2])
-	var label: Label3D = fleet.node_for(_ship.id).get_node("LevelLabel")
-	assert_str(label.text).is_equal("Vaisseau de ligne")
+	assert_str(SeaHover.describe_ship(_ship, _simulation.view_for(1))).contains("Vaisseau de ligne")

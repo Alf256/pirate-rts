@@ -53,8 +53,6 @@ const CANOE_FLAGS: Dictionary[int, Vector3] = {
 	ShipModels.Look.OUTRIGGER: Vector3(-4.6, 1.2, 0.0),
 	ShipModels.Look.GREAT_PIROGUE: Vector3(-3.3, 1.2, 0.0),
 }
-## Un radeau est bas : son état s'écrit plus près de lui, en pixels du texte.
-const RAFT_LABEL_DROP: float = -230.0
 
 var _signs: Array[SignScale] = []
 var _goods := GoodsIcon.new(16.0, 4.0)
@@ -88,31 +86,29 @@ var _wanted_gale: float = 0.0
 var _speed: float = 0.0
 ## Temps que l'équipage passera encore aux canons.
 var _fight_left: float = 0.0
+## Part de la coque qui reste, et ce qui décide de le montrer.
+var _hull: float = 1.0
+var _is_flagship: bool = false
+var _is_pointed: bool = false
 
 @onready var _wake: Wake = $Wake
 @onready var _wake_place: Transform3D = _wake.transform
 @onready var _cargo: Node3D = $Cargo
 @onready var _hold_label: Label3D = $HoldLabel
 @onready var _explorer: Node3D = $Explorer
-@onready var _name_label: Label3D = $NameLabel
 @onready var _hull_bar: HullBar = $HullBar
 @onready var _boarding_bar: MeshInstance3D = $BoardingBar
-@onready var _level_label: Label3D = $LevelLabel
-@onready var _repair_label: Label3D = $RepairLabel
-@onready var _rescue_label: Label3D = $RescueLabel
 @onready var _flagship_icon: Sprite3D = $FlagshipIcon
 @onready var _explorer_place: Transform3D = _explorer.transform
 @onready var _crates: Node3D = $Cargo/Crates
 @onready var _crates_place: Transform3D = _crates.transform
-@onready var _soldiers_label: Label3D = $SoldiersLabel
 
 
 func _ready() -> void:
 	_cargo.add_child(_goods)
 	_fit_parts(ModelScale.SHIP)
 	_signs.append(SignScale.follow(self, [
-		_name_label, _hull_bar, _boarding_bar, _level_label, _repair_label, _rescue_label,
-		_soldiers_label, _flagship_icon,
+		_hull_bar, _boarding_bar, _flagship_icon,
 	], MODEL_HEIGHT))
 	_signs.append(SignScale.follow(_cargo, [_goods], MODEL_HEIGHT))
 	_signs.append(SignScale.follow(self, [_hold_label], MODEL_HEIGHT))
@@ -260,10 +256,11 @@ func set_raft_look() -> void:
 	_explorer.position = RAFT_FLAG * ModelScale.SHIP
 
 
-## Une couronne près de la barre de coque, et une grande flamme au mât. La grande pirogue n'a que
-## son panache et ses proues.
+## Une couronne sous le navire, et une grande flamme au mât. La grande pirogue n'a que son panache
+## et ses proues.
 func show_flagship(ship: Ship, faction: int) -> void:
-	_flagship_icon.visible = ship.is_flagship
+	_is_flagship = ship.is_flagship
+	_show_signs()
 	if _captain != null:
 		_captain.wear(ship.is_flagship)
 	if ship.is_flagship and not ship.is_raft and not ship.is_pirogue() and _pennant == null:
@@ -273,25 +270,22 @@ func show_flagship(ship: Ship, faction: int) -> void:
 			Mascot.perch_on(_model, FlagshipPennant.MASTS[ship.type], ModelScale.SHIP, 0)
 
 
-func show_name(ship_name: String) -> void:
-	_name_label.text = ship_name
-
-
 ## Part de la coque qui reste, de 0 à 1.
 func show_hull(ratio: float) -> void:
-	_hull_bar.show_ratio(ratio)
+	_hull = ratio
+	_show_signs()
 
 
-## Le niveau 1, le plus courant, ne s'affiche pas pour ne pas charger l'écran. Une grosse
-## classe, si : elle dit à l'adversaire ce qu'il affronte.
-func show_level(level: int, ship_class: int = ShipClass.NONE) -> void:
-	var parts: PackedStringArray = []
-	if ShipClass.is_big(ship_class):
-		parts.append(ShipClass.NAMES[ship_class])
-	if level > 1:
-		parts.append("Niv. %d" % level)
-	_level_label.visible = not parts.is_empty()
-	_level_label.text = "  ·  ".join(parts)
+## La barre de coque, la couronne et le nombre de cargaisons ne se montrent que sous le pointeur.
+func point_at(is_pointed: bool) -> void:
+	_is_pointed = is_pointed
+	_show_signs()
+
+
+func _show_signs() -> void:
+	_hull_bar.show_ratio(_hull if _is_pointed else 0.0)
+	_flagship_icon.visible = _is_flagship and _is_pointed
+	_hold_label.visible = _is_pointed
 
 
 func show_boarding(progress: float) -> void:
@@ -299,42 +293,11 @@ func show_boarding(progress: float) -> void:
 	_boarding_bar.set_instance_shader_parameter(&"ratio", progress)
 
 
-func show_repair(is_repairing: bool) -> void:
-	_repair_label.visible = is_repairing
-
-
-## Ce qui rend ce navire intouchable, son passé, ou qui le commande. Protégé : inutile de l'attaquer. Ensuite, le texte rappelle que sa capture ne
-## rapporte rien.
-func show_rescue(ship: Ship) -> void:
-	var is_neutral: bool = Neutral.is_neutral(ship.owner_id)
-	_rescue_label.visible = ship.is_rescue or ship.is_raft or ship.is_trader or is_neutral
-	_rescue_label.text = "Secours protégé" if ship.is_protected else "Secours"
-	_rescue_label.offset.y = RAFT_LABEL_DROP if ship.is_raft else 0.0
-	if ship.is_trader:
-		_rescue_label.text = (
-			"Navire de commerce" if ship.is_company
-			else "Contrebandier" if ship.is_smuggler
-			else "Flotte des Indes" if ship.is_treasure else "Navire marchand"
-		)
-	if is_neutral:
-		_rescue_label.text = Neutral.NAMES[ship.owner_id]
-	if ship.is_raft:
-		_rescue_label.text = "Radeau"
-		if ship.rebuild_progress > 0.0:
-			_rescue_label.text += "  ·  %d %%" % floori(ship.rebuild_progress * 100.0)
-
-
-## Soldats à bord, ou rien.
-func show_soldiers(text: String) -> void:
-	_soldiers_label.visible = not text.is_empty()
-	_soldiers_label.text = text
-
-
 func show_hold(hold: Array[int]) -> void:
 	_cargo.visible = not hold.is_empty()
 	_goods.show_goods(Goods.NONE if hold.is_empty() else hold[0])
-	_hold_label.visible = hold.size() > 1
-	_hold_label.text = "×%d" % hold.size()
+	_hold_label.text = "×%d" % hold.size() if hold.size() > 1 else ""
+	_show_signs()
 
 
 func show_explorer(has_explorer: bool) -> void:

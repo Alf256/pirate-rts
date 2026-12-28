@@ -18,7 +18,11 @@ func test_the_flagship_has_a_crown_and_the_raft_its_own_look() -> void:
 	add_child(fleet)
 	fleet.show_view(_simulation.view_for(1))
 	var node: ShipNode = fleet.node_for(_ship.id)
-	assert_bool((node.get_node("FlagshipIcon") as Node3D).visible).is_true()
+	# La couronne et la barre de coque ne se montrent que sous le pointeur.
+	for is_pointed: bool in [false, true]:
+		fleet.point_at(_ship.id if is_pointed else 0)
+		assert_bool((node.get_node("FlagshipIcon") as Node3D).visible).is_equal(is_pointed)
+		assert_bool((node.get_node("HullBar") as Node3D).visible).is_equal(is_pointed)
 	assert_int(node.find_children("*", "FlagshipPennant", true, false).size()).is_equal(1)
 	_ship.hull = 0.0
 	_simulation.advance(1.0)
@@ -26,7 +30,7 @@ func test_the_flagship_has_a_crown_and_the_raft_its_own_look() -> void:
 	assert_object(fleet.node_for(_ship.id)).is_same(node)
 	assert_bool(node._model is RaftModel).is_true()
 	assert_bool((node.get_node("HullBar") as Node3D).visible).is_false()
-	assert_str((node.get_node("RescueLabel") as Label3D).text).contains("Radeau")
+	assert_str(SeaHover.describe_ship(_ship, _simulation.view_for(1))).contains("Radeau")
 	_ship.is_raft = false
 	fleet.show_view(_simulation.view_for(1))
 	assert_bool(node._model is RaftModel).is_false()

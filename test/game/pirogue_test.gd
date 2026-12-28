@@ -53,6 +53,7 @@ func test_the_great_pirogue_flies_no_pirate_pennant() -> void:
 	ship.is_flagship = true
 	node.show_flagship(ship, ISLANDER)
 	assert_object(node._pennant).is_null()
+	node.point_at(true)
 	assert_bool(node._flagship_icon.visible).is_true()
 
 
