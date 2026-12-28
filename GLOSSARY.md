@@ -127,7 +127,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
 | Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière ou indigoterie, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
 | Place d'une extension | `ExtensionSpot`, `Port.extension_spots`, `ExtensionGround`, `ExtensionPlacement`, `Balance.extension_reach` | Où le joueur a posé une extension d'exploitation, et ses crans de rotation |
-| Chemin de terre | `FarmTrails`, `TrailNetwork` | Sentier d'un domaine, de la porte de sa maison à chacune de ses extensions |
+| Chemin de terre | `FarmTrails`, `TrailNetwork` | Sentier d'un domaine, de la porte de sa maison à celle de chaque extension, et entre ses champs |
 | Domaine | `FarmDomain`, `FarmFence` | L'ouvrage, sa maison et les extensions posées autour, dans une seule clôture |
 | Scie à eau | `FarmExtension.WATER_SAW`, `Port.building_saws` | Extension d'une scierie, qui accélère sa production |
 | Domaine de la scierie | `SawmillYard` | Sa cour close, avec la place de la scie à eau et de la pépinière de chaque côté |

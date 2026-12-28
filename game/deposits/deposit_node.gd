@@ -264,7 +264,7 @@ func show_house(
 		add_child(_trails)
 		_trails.top_level = true
 		_trails.global_transform = Transform3D.IDENTITY
-	_trails.show_trails(domain, FarmTrails.door_of(yard, turn), yard.place, _ground)
+	_trails.show_trails(domain, FarmTrails.home_in(yard, turn, faction), _ground)
 	cover_fence(_is_fence_covered)
 	_mill = _show_in_yard(_mill, mill, faction, mill_level, yard, domain, mill_site)
 	_bakery = _show_in_yard(

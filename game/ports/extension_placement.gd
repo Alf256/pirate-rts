@@ -30,6 +30,7 @@ var _fence := FarmFence.new()
 var _trails := FarmTrails.new()
 ## La place pour laquelle ils sont tracés.
 var _trailed := Vector2.INF
+var _trailed_turn: int = 0
 ## Le blé qui viendra avec un moulin, ou null.
 var _wheat: Node3D
 var _label := Label3D.new()
@@ -194,15 +195,20 @@ func _follow(pointer: Vector2) -> void:
 
 
 func _show_trails(domain: FarmDomain) -> void:
-	if _trailed.distance_to(_spot.place) < RETRACE:
+	if _trailed.distance_to(_spot.place) < RETRACE and _trailed_turn == _turn:
 		return
 	_trailed = _spot.place
-	if _index() >= 0:
-		_trails.show_trails(domain, domain.entrance(), domain.home, _ground, _spot)
-		return
-	var yard: FarmYard = _map.farm_yard(_deposit())
-	var turn: int = _port().opened_turns.get(_order.goods, 0)
-	_trails.show_trails(domain, FarmTrails.door_of(yard, turn), yard.place, _ground, _spot)
+	_trailed_turn = _turn
+	var faction: int = _view.players[_view.player_id].faction
+	var index: int = _index()
+	_trails.show_trails(domain, (
+		FarmTrails.home_of(domain, PortDisplay.building_yaw(
+			_map, _port().buildings[index], _order.target, _port().building_turns[index]
+		), faction) if index >= 0
+		else FarmTrails.home_in(
+			_map.farm_yard(_deposit()), _port().opened_turns.get(_order.goods, 0), faction
+		)
+	), _ground, _spot)
 
 
 func _wheat_ghost() -> Node3D:

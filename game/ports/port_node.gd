@@ -213,7 +213,7 @@ func _show_trails(model: Node3D, domain: FarmDomain) -> void:
 		model.add_child(trails)
 		trails.top_level = true
 		trails.global_transform = Transform3D.IDENTITY
-	trails.show_trails(domain, domain.entrance(), domain.home, _ground)
+	trails.show_trails(domain, FarmTrails.home_of(domain, model.rotation.y, _faction), _ground)
 
 
 func _enclose(model: Node3D, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:

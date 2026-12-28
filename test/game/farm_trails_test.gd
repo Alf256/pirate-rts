@@ -27,12 +27,14 @@ func test_every_extension_of_a_field_or_a_quarry_has_its_trail() -> void:
 				_port.mill_level = 1
 				_port.bakery_level = 1
 			for turn: int in 2:
+				var faction: int = [Faction.FRENCH, Faction.PIRATE][turn]
 				_port.opened_turns[goods] = turn
 				var domain: FarmDomain = _domain(map, deposit)
 				var yard: FarmYard = map.farm_yard(deposit)
 				var trails: FarmTrails = auto_free(FarmTrails.new())
-				trails.show_trails(domain, FarmTrails.door_of(yard, turn), yard.place, _flat)
-				_check(trails, domain)
+				var home: FarmTrails.Home = FarmTrails.home_in(yard, turn, faction)
+				trails.show_trails(domain, home, _flat)
+				_check(trails, domain, home)
 
 
 func test_a_trail_appears_when_the_works_begin_and_leaves_with_them() -> void:
@@ -70,8 +72,9 @@ func test_a_sawmill_and_a_fishing_hut_have_their_trails() -> void:
 			_state.balance, map, _port, _state.worksites_of(_port), 0
 		)
 		var trails: FarmTrails = auto_free(FarmTrails.new())
-		trails.show_trails(domain, domain.entrance(), domain.home, _flat)
-		_check(trails, domain)
+		var home: FarmTrails.Home = FarmTrails.home_of(domain, 0.0, Faction.FRENCH)
+		trails.show_trails(domain, home, _flat)
+		_check(trails, domain, home)
 
 
 ## Celle que le joueur place a déjà le sien.
@@ -82,20 +85,27 @@ func test_the_extension_being_placed_is_linked_too() -> void:
 	var field: Deposit = map.deposit_for(_port.position, _state.balance.harvest_range, Goods.FOOD)
 	var yard: FarmYard = map.farm_yard(field)
 	var trails: FarmTrails = auto_free(FarmTrails.new())
-	trails.show_trails(_domain(map, field), FarmTrails.door_of(yard, 0), yard.place, _flat,
+	trails.show_trails(_domain(map, field), FarmTrails.home_in(yard, 0, Faction.FRENCH), _flat,
 		ExtensionSpot.create(FarmExtension.MILL, field.position, yard.mill_place()))
 	assert_float(trails.trails()[0][-1].distance_to(yard.mill_place())).is_less(
 		FarmDomain.RADII[FarmExtension.MILL]
 	)
 
 
-func _check(trails: FarmTrails, domain: FarmDomain) -> void:
+func _check(trails: FarmTrails, domain: FarmDomain, home: FarmTrails.Home) -> void:
 	for spot: ExtensionSpot in domain.spots:
-		assert_bool(trails.trails().any(func(trail: PackedVector2Array) -> bool:
-			return trail[-1].distance_to(spot.place) < spot.radius()
-		)).override_failure_message(
+		var ends: Array[PackedVector2Array] = trails.trails().filter(
+			func(trail: PackedVector2Array) -> bool:
+				return trail[-1].distance_to(spot.place) < spot.radius()
+		)
+		assert_int(ends.size()).override_failure_message(
 			"Pas de chemin vers « %s »" % FarmExtension.NAMES[spot.extension]
-		).is_true()
+		).is_equal(1)
+		var front: Vector2 = FarmTrails.front_of(spot, home)
+		if not ends.is_empty() and front != Vector2.ZERO:
+			# Il arrive tout droit devant la porte.
+			var last: PackedVector2Array = ends[0].slice(-2)
+			assert_float((last[0] - last[1]).normalized().dot(front)).is_greater(0.95)
 	for trail: PackedVector2Array in trails.trails():
 		for point: Vector2 in RoadNetwork.spread(trail, 0.3):
 			for spot: ExtensionSpot in domain.spots:
@@ -103,12 +113,12 @@ func _check(trails: FarmTrails, domain: FarmDomain) -> void:
 					assert_float(point.distance_to(spot.place)).is_greater(
 						spot.radius() * FarmTrails.WALL - BRUSH
 					)
-		if trail.size() == 2:
-			# Celui-là s'arrête au bord des cultures.
-			continue
-		for field: PackedVector2Array in domain.worked_grounds():
-			for point: Vector2 in trail.slice(trail.size() / 4):
-				assert_float(FarmDomain.distance_to(field, point)).is_greater(0.0)
+	var seam: PackedVector2Array = domain.field_seam()
+	if not seam.is_empty():
+		# Un chemin passe entre les deux champs, jusqu'au bout.
+		assert_bool(trails.trails().any(func(trail: PackedVector2Array) -> bool:
+			return trail[-1].distance_to(seam[1]) < 1.0
+		)).is_true()
 
 
 func _domain(map: SeaMap, deposit: Deposit) -> FarmDomain:

@@ -232,6 +232,17 @@ func worked_grounds(more: ExtensionSpot = null) -> Array[PackedVector2Array]:
 	return found
 
 
+## Le passage entre le premier champ et le blé du moulin, de la cour vers le fond, ou rien.
+## `more` : une extension en plus.
+func field_seam(more: ExtensionSpot = null) -> PackedVector2Array:
+	if _grounds_with(more).size() == _grounds.size():
+		return []
+	var middle: Vector2 = (home + _yard.wheat_place()) / 2.0
+	return [
+		middle + _yard.outward * _yard.field_reach, middle - _yard.outward * _yard.field_reach
+	]
+
+
 ## La porte où arrive sa route.
 func entrance() -> Doorway:
 	return _doors[0]
