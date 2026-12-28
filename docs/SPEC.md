@@ -224,7 +224,13 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - Sa cabane de pêcheur est un **village de pêche** : deux huttes sur pilotis au bord de l'eau.
 - Pas encore de soldats, de spécialité ni de quête.
 - Leur entrepôt est un grenier sur pilotis, posé à terre près des huttes : il ne prolonge pas le quai.
-- En attendant leurs modèles, leurs navires, leurs autres bâtiments, leurs routes et leurs gens ont l'allure de ceux des pirates (`FactionLook`).
+- **Pirogue à balancier** : le petit navire de tout village, au prix et au temps des autres, 2 bois et 1 nourriture, 45 secondes. 60 points de coque, vitesse 22, 1 cargaison, 1 unité de soldats. On la creuse dans un tronc, sur la grève.
+- **Grande pirogue** : leur navire amiral. 135 points de coque, vitesse 19, 1 cargaison. Coulée, elle devient un radeau comme les autres.
+- Une pirogue ne porte jamais de canon et ne change pas de classe : ni onglet d'armes, ni consigne de tir. À chaque niveau, elle choisit entre « Grande cale » et « À contre-vent ». Cela reste vrai pour le camp qui la prend.
+- Elle aborde un navire sous 50 % de coque, avec 30 points de chance de moins que les autres : 20 % à niveau égal. Une prise rejoint la flotte, avec ses canons et son type.
+- Ses pagayeurs pagaient en route et se reposent à l'arrêt. Voiles renforcées, ancre et voiles repliées agissent comme sur les autres navires, mais ne se voient pas sur elle.
+- **Pirogue de pêche** : leur barque de pêche, aux mêmes règles. Le pêcheur hale son filet tant qu'il est à l'eau.
+- En attendant leurs modèles, leurs autres bâtiments, leurs routes et leurs gens ont l'allure de ceux des pirates (`FactionLook`).
 
 ### Menu d'un port
 
