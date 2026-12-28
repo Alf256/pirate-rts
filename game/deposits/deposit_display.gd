@@ -41,9 +41,13 @@ func show_view(view: PlayerView) -> void:
 				view.ports[site.port_id].position, _harvest_range, site.goods
 			)] = site
 		if site.kind == Worksite.Kind.EXPLOITATION:
-			states[_map.deposit_for(
+			var begun: Deposit = _map.deposit_for(
 				view.ports[site.port_id].position, _harvest_range, site.goods
-			)] = DepositNode.WORKSITE
+			)
+			states[begun] = DepositNode.WORKSITE
+			_nodes[begun].set_village(
+				view.players[site.owner_id].faction == Faction.ISLANDER
+			)
 	for port: Port in view.ports.values():
 		for goods: int in port.opened:
 			var opened: Deposit = _map.deposit_for(port.position, _harvest_range, goods)

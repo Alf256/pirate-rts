@@ -114,7 +114,6 @@ func _cost(state: Match, port: Port, order: Order) -> Dictionary[int, int]:
 			building = port.buildings[port.building_at(order.target)]
 		UPGRADE_EXPLOITATION:
 			building = Building.HOUSE
-	return Cost.for_faction(
-		state.balance.upgrade_cost(building, _level(port, order)),
-		state.players[port.owner_id].faction
+	return state.balance.upgrade_price(
+		building, _level(port, order), state.players[port.owner_id].faction
 	)

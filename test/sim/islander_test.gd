@@ -41,12 +41,32 @@ func test_islanders_harvest_their_island_and_steal_the_rest() -> void:
 
 func test_a_village_can_pay_every_level() -> void:
 	for level: int in range(1, Balance.MAX_LEVEL):
-		var price: Dictionary[int, int] = Cost.for_faction(
-			_balance.upgrade_cost(Building.NONE, level), Faction.ISLANDER
+		var price: Dictionary[int, int] = _balance.upgrade_price(
+			Building.NONE, level, Faction.ISLANDER
 		)
 		assert_dict(price).is_not_empty()
 		for goods: int in price:
 			assert_bool(Goods.can_obtain(Faction.ISLANDER, goods)).is_true()
+
+
+func test_the_last_levels_are_paid_in_happiness() -> void:
+	for building: int in [Building.NONE, Building.WAREHOUSE]:
+		assert_array(range(1, Balance.MAX_LEVEL).map(func(level: int) -> int:
+			return _balance.upgrade_price(building, level, Faction.ISLANDER).get(Goods.HAPPINESS, 0)
+		)).contains_exactly([0, 0, 10, 20])
+	assert_dict(_balance.upgrade_price(Building.NONE, 4, Faction.FRENCH)).is_equal(
+		_balance.upgrade_cost(Building.NONE, 4)
+	)
+	var village: Port = _port(ISLANDER_ID)
+	village.level = 3
+	_fill(village)
+	var happiness: Happiness = _simulation._state.players[ISLANDER_ID].happiness
+	happiness.points = 9
+	var order: Order = UpgradeSystem.port_order(village.id)
+	assert_str(_simulation.submit(ISLANDER_ID, order)).is_equal("Il manque 1 bonheur")
+	happiness.points = 10
+	assert_str(_simulation.submit(ISLANDER_ID, order)).is_empty()
+	assert_int(happiness.points).is_equal(0)
 
 
 func test_islanders_do_not_trade_with_europe() -> void:

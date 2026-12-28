@@ -26,8 +26,6 @@ const PIER_START := Vector3(2.0, 1.37, 0.52)
 const PIER_STEP: float = 1.35
 ## Où danser quand le village n'a pas de place sèche autour de lui.
 const PIER_END := Vector3(8.0, 1.0, 0.0)
-## Chantier du grenier d'un village : celui de l'entrepôt suit le quai d'un port.
-const VILLAGE_SITE: int = Building.DISTILLERY
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
@@ -415,16 +413,20 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 
 
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
-	if _is_village and (building == Building.NONE or FactionModels.VILLAGE.has(building)):
-		return
-	if building == Building.WAREHOUSE and not _wings.has(building):
+	# Le grenier d'un village pris continue de grandir comme un grenier.
+	var is_islander: bool = _is_granary(building) or (_is_village and building == Building.NONE)
+	if _is_village and not is_islander and FactionModels.VILLAGE.has(building):
 		return
 	for reached: int in range(from + 1, to + 1):
 		var detail: Node3D = FactionModels.create(
-			FactionModels.upgrade_scene(building, reached, _faction)
+			FactionModels.upgrade_scene(
+				building, reached, Faction.ISLANDER if is_islander else _faction
+			)
 		)
 		detail.name = "Level%d" % reached
 		model.add_child(detail)
+		if is_islander:
+			continue
 		# Un port plus grand a plus de monde, qui rentre par les mêmes portes.
 		if building == Building.NONE:
 			TownLife.animate(detail, _faction, ModelScale.PORT, FactionModels.PORTS[_faction])
@@ -432,6 +434,11 @@ func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 		if _wings.has(building):
 			WingModel.follow(detail, model.global_transform, _wings[building])
 		LanternGlow.light(detail, ModelScale.BUILDING)
+
+
+## Un entrepôt qui n'est pas une aile du port : celui d'un village, pris ou non.
+func _is_granary(building: int) -> bool:
+	return building == Building.WAREHOUSE and not _wings.has(building)
 
 
 func building_model(building: int) -> Node3D:
@@ -455,9 +462,9 @@ func add_worksite(
 ) -> void:
 	if _is_village:
 		wing = null
-	var is_plain: bool = building == Building.WAREHOUSE and wing == null
+	var is_granary: bool = building == Building.WAREHOUSE and wing == null
 	_sites[site_id] = FactionModels.create(FactionModels.building_site_scene(
-		VILLAGE_SITE if is_plain else building, _faction
+		building, Faction.ISLANDER if is_granary else _own_faction()
 	))
 	_site_buildings[site_id] = building
 	_add_to_town(_sites[site_id], place, yaw, wing)
@@ -478,7 +485,7 @@ func add_upgrade_site(
 	site_id: int, index: int, extension: int = FarmExtension.NONE, level: int = 1
 ) -> void:
 	if index < 0:
-		_sites[site_id] = UpgradeWorks.of_port()
+		_sites[site_id] = UpgradeWorks.of_port(_own_faction())
 		_body.add_child(_sites[site_id])
 		return
 	var building: int = _buildings[index]
@@ -489,7 +496,10 @@ func add_upgrade_site(
 		_models[index].add_child(_sites[site_id])
 		_seat(_sites[site_id], index, extension, _faction)
 		return
-	_sites[site_id] = UpgradeWorks.of_building(building, _faction)
+	_sites[site_id] = (
+		UpgradeWorks.of_granary() if _is_granary(building)
+		else UpgradeWorks.of_building(building, _faction)
+	)
 	_models[index].add_child(_sites[site_id])
 	if _wings.has(building):
 		WingModel.follow(_sites[site_id], _models[index].global_transform, _wings[building])

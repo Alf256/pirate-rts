@@ -450,6 +450,23 @@ const VILLAGE: Dictionary[int, PackedScene] = {
 	Building.FISHING_HUT: preload("res://assets/models/islander_fishing_village.glb"),
 	Building.SAWMILL: preload("res://assets/models/islander_loggers_camp.glb"),
 }
+## Ce que chaque niveau, du 2 au 5, ajoute au village (`NONE`) et à son grenier.
+const VILLAGE_LEVELS: Dictionary[int, Array] = {
+	Building.NONE: [
+		preload("res://assets/models/islander_pueblo_2.glb"),
+		preload("res://assets/models/islander_pueblo_3.glb"),
+		preload("res://assets/models/islander_pueblo_4.glb"),
+		preload("res://assets/models/islander_pueblo_5.glb"),
+	],
+	Building.WAREHOUSE: [
+		preload("res://assets/models/islander_storehouse_2.glb"),
+		preload("res://assets/models/islander_storehouse_3.glb"),
+		preload("res://assets/models/islander_storehouse_4.glb"),
+		preload("res://assets/models/islander_storehouse_5.glb"),
+	],
+}
+## Une hutte en chantier, la même pour tout ce qu'ils bâtissent.
+const VILLAGE_SITE: PackedScene = preload("res://assets/models/islander_site.glb")
 ## Matières des modèles indigènes, peints sommet par sommet et entourés d'encre.
 const TOON: Dictionary[String, Material] = {
 	"toon": preload("res://assets/models/toon.tres"),
@@ -479,6 +496,8 @@ static func sawmill_at(faction: int, place: Vector2) -> PackedScene:
 
 
 static func building_site_scene(building: int, faction: int) -> PackedScene:
+	if faction == Faction.ISLANDER and VILLAGE.has(building):
+		return VILLAGE_SITE
 	return BUILDING_SITES[building][FactionLook.of(faction)]
 
 
@@ -489,6 +508,8 @@ static func grand_fort_scene(faction: int) -> PackedScene:
 
 ## Détail ajouté à ce bâtiment quand il atteint ce niveau.
 static func upgrade_scene(building: int, level: int, faction: int) -> PackedScene:
+	if faction == Faction.ISLANDER and VILLAGE_LEVELS.has(building):
+		return VILLAGE_LEVELS[building][level - 2]
 	var detail: Variant = UPGRADES[building][level - 2]
 	return detail[FactionLook.of(faction)] if detail is Dictionary else detail
 
