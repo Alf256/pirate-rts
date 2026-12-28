@@ -39,6 +39,22 @@ func test_the_trial_is_off_by_default_and_reaches_the_guests() -> void:
 	assert_bool(Lobby.from_dict(lobby.to_dict()).is_trial).is_true()
 
 
+func test_the_computer_takes_a_free_faction_and_leaves_it() -> void:
+	var lobby: Lobby = _lobby_of([1])
+	lobby.choose_faction(1, Faction.FRENCH)
+	lobby.toggle_computer(Faction.FRENCH)
+	assert_bool(lobby.has_computer(Faction.FRENCH)).is_false()
+	lobby.toggle_computer(Faction.PIRATE)
+	lobby.toggle_computer(Faction.SPANISH)
+	assert_bool(lobby.is_full()).is_true()
+	assert_bool(lobby.can_start()).is_true()
+	assert_bool(Lobby.from_dict(lobby.to_dict()).has_computer(Faction.PIRATE)).is_true()
+	lobby.toggle_computer(Faction.PIRATE)
+	assert_array(lobby.factions.values()).contains_exactly([Faction.FRENCH, Faction.SPANISH])
+	lobby.toggle_computer(Faction.PIRATE)
+	assert_int(lobby.factions.size()).is_equal(3)
+
+
 func _lobby_of(peers: Array[int]) -> Lobby:
 	var lobby := Lobby.new()
 	for peer_id: int in peers:

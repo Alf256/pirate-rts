@@ -52,21 +52,12 @@ static func free_place(
 ) -> Variant:
 	if PortExtension.is_extension(building):
 		return PortExtension.place_of(map, port, building)
-	for place: Vector2 in places_around(port, balance.building_reach(building)):
+	for place: Vector2 in BuildingGround.places_around(port, balance.building_reach(building)):
 		if BuildingGround.rejection_for(
 			balance, map, felled, port, taken, building, place
 		).is_empty():
 			return place
 	return null
-
-
-## Points serrés autour d'un port, du plus proche au plus éloigné.
-static func places_around(port: Vector2, reach: float) -> PackedVector2Array:
-	var places: PackedVector2Array = []
-	for distance: int in range(6, int(reach)):
-		for angle: int in 24:
-			places.append(port + Vector2.from_angle(TAU * angle / 24.0) * distance)
-	return places
 
 
 ## Lance des travaux gratuits, sans passer par un ordre.
