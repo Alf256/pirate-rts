@@ -67,6 +67,8 @@ const BIG_SHIPS: Dictionary[int, Look] = {
 	ShipClass.SHIP_OF_THE_LINE: Look.SHIP_OF_THE_LINE,
 	ShipClass.WHALER: Look.WHALER,
 }
+## Voiles et pavillon des navires pris par les Indigènes (`tools/models/islander_cloth.py`).
+const ISLANDER_CLOTH: Texture2D = preload("res://assets/models/cloth_islander.png")
 ## Barque de pêche de chaque camp (`tools/models/fishing_boat.js`).
 const FISHING_BOATS: Dictionary[int, Look] = {
 	Faction.ENGLISH: Look.FISHING_BOAT,
@@ -138,7 +140,11 @@ static func cloth_of(faction: int, is_linen: bool = false) -> ShaderMaterial:
 	var key: int = faction * 2 + int(is_linen)
 	if not _cloths.has(key):
 		var cloth: ShaderMaterial = FactionModels.MATERIALS["cloth"].duplicate()
-		cloth.set_shader_parameter("faction_column", FlagshipPennant.FACTION_COLUMNS[FactionLook.of(faction)])
+		if faction == Faction.ISLANDER:
+			cloth.set_shader_parameter("cloth", ISLANDER_CLOTH)
+			cloth.set_shader_parameter("picture_columns", 1.0)
+		else:
+			cloth.set_shader_parameter("faction_column", FlagshipPennant.FACTION_COLUMNS[faction])
 		cloth.set_shader_parameter("linen", float(is_linen))
 		_cloths[key] = cloth
 	return _cloths[key]
