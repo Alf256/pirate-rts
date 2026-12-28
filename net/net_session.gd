@@ -38,6 +38,8 @@ var _session: int = 0
 
 
 func _ready() -> void:
+	# Une pause arrête l'affichage, pas les échanges entre les joueurs.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Les versions se comparent avant tout appel distant : entre deux versions
 	# différentes, ces appels pourraient échouer sans explication.
 	var api: SceneMultiplayer = multiplayer
@@ -132,6 +134,7 @@ func start_match() -> void:
 	_host = MatchHost.new(Simulation.new(_lobby.match_config(), rules))
 	_host.view_ready.connect(_on_view_ready)
 	_host.event_ready.connect(_on_event_ready)
+	_host.pause_changed.connect(_on_pause_changed)
 	for peer_id: int in _remote_players():
 		_receive_start.rpc_id(peer_id, _new_token(_player_ids[peer_id]))
 	_open_match(LocalMatchClient.new(_host, _player_ids[HOST_PEER]))
@@ -247,6 +250,8 @@ func _give_place_back(peer_id: int, token: String) -> void:
 	_player_ids[peer_id] = player_id
 	_host.set_absent(player_id, false)
 	_receive_start.rpc_id(peer_id, token)
+	if _host.paused_by() != 0:
+		_receive_pause.rpc_id(peer_id, _host.paused_by())
 
 
 ## L'invité se déconnecte en recevant la raison ; sinon l'hôte le fait.
@@ -306,6 +311,11 @@ func _on_event_ready(player_id: int, data: Dictionary) -> void:
 			_receive_event.rpc_id(peer_id, data)
 
 
+func _on_pause_changed(player_id: int) -> void:
+	for peer_id: int in _remote_players():
+		_receive_pause.rpc_id(peer_id, player_id)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _request_faction(faction: int) -> void:
 	if is_host():
@@ -321,6 +331,13 @@ func _request_order(data: Dictionary) -> void:
 	var rejection: String = _host.receive_order(_player_ids[sender], data)
 	if not rejection.is_empty():
 		_receive_rejection.rpc_id(sender, rejection)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_pause(is_paused: bool) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	if _host != null and _player_ids.has(sender):
+		_host.set_paused(_player_ids[sender], is_paused)
 
 
 #endregion
@@ -362,6 +379,9 @@ func _receive_start(token: String) -> void:
 	client.order_sent.connect(
 		func(data: Dictionary) -> void: _request_order.rpc_id(HOST_PEER, data)
 	)
+	client.pause_asked.connect(
+		func(is_paused: bool) -> void: _request_pause.rpc_id(HOST_PEER, is_paused)
+	)
 	_open_match(client)
 
 
@@ -378,6 +398,12 @@ func _receive_view(raw_size: int, compressed: PackedByteArray) -> void:
 func _receive_event(data: Dictionary) -> void:
 	if _client != null:
 		_client.event_received.emit(MatchEvent.from_dict(data))
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_pause(player_id: int) -> void:
+	if _client != null:
+		_client.pause_changed.emit(player_id)
 
 
 @rpc("authority", "call_remote", "reliable")

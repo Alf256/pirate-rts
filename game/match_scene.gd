@@ -67,6 +67,11 @@ func _ready() -> void:
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		# Sans Vulkan, une lumière avec ombres brûle les couleurs claires.
 		_sun.shadow_enabled = false
+	# Pendant une pause, on regarde encore la carte et les menus.
+	for node: Node in [
+		_camera, $Interface, _orders, _attacks, _soldiers_selection, _placement, _opening, _alert,
+	]:
+		node.process_mode = Node.PROCESS_MODE_ALWAYS
 	_day_light.setup(_sun, ($Environment as WorldEnvironment).environment)
 	_map_display.show_map(_map)
 	_sea.show_shore(_map_display.shore)
