@@ -24,6 +24,8 @@ const SCENES: Dictionary[int, PackedScene] = {
 ## Pirogues des Indigènes (`tools/models/islanders.py`) : leurs gens et leur voile sont dans le
 ## modèle, sans pont, canon, ancre ni toile à teindre.
 const CANOES: Array[Look] = [Look.OUTRIGGER, Look.FISHING_CANOE]
+## Leurs modèles sont plus courts que ceux des autres navires : agrandis, ils tiennent leur rang.
+const CANOE_SIZES: Dictionary[int, float] = {Look.OUTRIGGER: 1.25, Look.FISHING_CANOE: 1.43}
 ## Cales des petits navires, les seuls qu'un port construit.
 const SLIPS: Dictionary[int, PackedScene] = {
 	Look.SCHOONER: preload("res://assets/models/slip_schooner.glb"),
@@ -112,6 +114,11 @@ static func look_of(type: int, faction: int, ship_class: int = ShipClass.NONE) -
 		ShipClass.FISHING_BOAT:
 			return FISHING_BOATS[faction]
 	return BIG_SHIPS[ship_class]
+
+
+## Échelle de ce modèle sur la carte.
+static func scale_of(look: Look, ship_class: int) -> float:
+	return ModelScale.SHIP * ModelScale.SHIP_CLASSES[ship_class] * CANOE_SIZES.get(look, 1.0)
 
 
 static func create(look: Look, faction: int) -> Node3D:

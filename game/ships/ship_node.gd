@@ -122,11 +122,11 @@ func _fit_parts(size: float) -> void:
 
 
 func set_look(type: int, faction: int, ship_class: int = ShipClass.NONE) -> void:
-	var size: float = ModelScale.SHIP * ModelScale.SHIP_CLASSES[ship_class]
 	if _model != null:
 		_model.queue_free()
 	_pennant = null
 	var look: ShipModels.Look = ShipModels.look_of(type, faction, ship_class)
+	var size: float = ShipModels.scale_of(look, ship_class)
 	_fishers = null
 	_canoe = null
 	_model = ShipModels.create(look, faction)

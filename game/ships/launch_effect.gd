@@ -15,7 +15,7 @@ static func create(launching: Launching, type: int, faction: int, ship_class: in
 	if ShipModels.SLIPS.has(look):
 		var frame: Node3D = FactionModels.create(ShipModels.SLIPS[look])
 		ConstructionStage.show_layers(frame, ConstructionStage.COUNT)
-		frame.scale = Vector3.ONE * ModelScale.SHIP * ModelScale.SHIP_CLASSES[ship_class]
+		frame.scale = Vector3.ONE * ShipModels.scale_of(look, ship_class)
 		effect.add_child(frame)
 	effect.position = MapSpace.to_scene(launching.from) + Vector3.UP * launching.height
 	effect.rotation.y = MapSpace.to_yaw(launching.heading)

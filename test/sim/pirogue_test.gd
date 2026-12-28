@@ -11,7 +11,7 @@ var _simulation: Simulation
 
 
 func before_test() -> void:
-	_balance = Balance.new()
+	_balance = TestBalance.free_wood()
 	_balance.ship_vision = 5000.0  # Le brouillard est testé à part.
 	var goods: Array[int] = [Goods.WOOD, Goods.FOOD, Goods.STONE, Goods.FURS]
 	_simulation = Simulation.new(MatchConfig.create(

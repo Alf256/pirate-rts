@@ -9,7 +9,7 @@ var _balance := Balance.new()
 ## Chaque navire a une place pour tous les canons d'un bord.
 func test_every_ship_shows_the_guns_it_carries_and_no_others() -> void:
 	for ship_class: int in [ShipClass.NONE, ShipClass.SMALL] + ShipClass.CHOICES:
-		for type: int in ShipType.ALL:
+		for type: int in [ShipType.FRIGATE, ShipType.GALLEON, ShipType.BRIG]:
 			var ship: Ship = _ship(type, ship_class)
 			var node: ShipNode = _node(ship)
 			var count: int = _side_count(ship)

@@ -23,7 +23,7 @@ func build(faction: int) -> void:
 	_ship = ShipModels.create(look, faction)
 	add_child(_frame)
 	add_child(_ship)
-	scale = Vector3.ONE * ModelScale.SHIP * ModelScale.SHIP_CLASSES[ShipClass.SMALL]
+	scale = Vector3.ONE * ShipModels.scale_of(look, ShipClass.SMALL)
 
 
 ## Pose la cale à sa place, l'avant vers la mer.

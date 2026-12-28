@@ -139,7 +139,7 @@ func _size(look: ShipModels.Look, ship_class: int = ShipClass.NONE) -> Vector3:
 	var box := AABB()
 	for part: MeshInstance3D in _parts(model):
 		box = box.merge(part.mesh.get_aabb())
-	return box.size * ModelScale.SHIP_CLASSES[ship_class]
+	return box.size * ShipModels.scale_of(look, ship_class) / ModelScale.SHIP
 
 
 ## Largeur d'un navire amiral, coque et canons compris.
