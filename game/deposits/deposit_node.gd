@@ -12,11 +12,9 @@ const WILD_MODELS: Dictionary[int, PackedScene] = {
 	Goods.GOLD: preload("res://assets/v3/models/gold_wild.glb"),
 	Goods.FURS: preload("res://assets/v3/models/furs_wild.glb"),
 }
-## Les mêmes en style cartoon (`ArtStyle`).
+## Les mêmes en style cartoon (`ArtStyle`). Les cultures sont des dessins (`CartoonPlants`).
 const CARTOON_WILD_MODELS: Dictionary[int, PackedScene] = {
-	Goods.FOOD: preload("res://assets/models/cartoon_field_wild.glb"),
 	Goods.STONE: preload("res://assets/models/cartoon_stone_wild.glb"),
-	Goods.SPICES: preload("res://assets/models/cartoon_plantation_wild.glb"),
 	Goods.GOLD: preload("res://assets/models/cartoon_gold_wild.glb"),
 	Goods.FURS: preload("res://assets/models/cartoon_furs_wild.glb"),
 }
@@ -181,7 +179,9 @@ func show_state(state: int) -> void:
 			_wide_fence = null
 	for model: Node in _body.get_children():
 		model.queue_free()
-	var scene: PackedScene = (CARTOON_WILD_MODELS if ArtStyle.is_cartoon else WILD_MODELS)[_goods]
+	var scene: PackedScene = WILD_MODELS[_goods]
+	if ArtStyle.is_cartoon and CARTOON_WILD_MODELS.has(_goods):
+		scene = CARTOON_WILD_MODELS[_goods]
 	if state != WILD:
 		scene = _opened_model() if state == OPENED else (
 			FactionModels.VILLAGE_SITE if _is_village else WORKSITE_MODEL
@@ -189,7 +189,12 @@ func show_state(state: int) -> void:
 	var is_camp: bool = state == OPENED and _is_camp()
 	var is_rooted: bool = _goods in Forest.FIELDS and state != WORKSITE and not is_camp
 	_body.position.y = 0.0 if is_rooted else -SINK * _body.scale.y
-	var model: Node3D = FactionModels.create(scene)
+	var is_drawn: bool = (
+		state == WILD and ArtStyle.is_cartoon and CartoonPlants.WILD_CROPS.has(_goods)
+	)
+	var model: Node3D = (
+		CartoonPlants.create_field(_goods) if is_drawn else FactionModels.create(scene)
+	)
 	if is_camp:
 		model.rotation.y = CAMP_TURN
 	_body.add_child(model)

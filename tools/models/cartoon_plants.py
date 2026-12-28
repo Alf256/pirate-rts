@@ -13,12 +13,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, 'docs/concepts/indigenes')
-from toon import Toon, mix  # noqa: E402
+from toon import Toon, mix, soft  # noqa: E402
 
 INK = '#24160d'
 LIME, LEAF, DEEP, TEAL, OLIVE = '#93cf2e', '#5fb52e', '#2f9440', '#2a8c5e', '#a8b53a'
 BARK, SAND, WOOD, STONE, STRAW = '#c08a45', '#dcae62', '#94603a', '#a9a590', '#dcb94e'
-MANGO, RED, PINK, WHITE = '#ffa927', '#e8412f', '#f0609a', '#fff3cf'
 rnd = random.Random(9)
 
 
@@ -314,84 +313,226 @@ def crag(t):
     stone(t, 300, 496, 96, 150, '#9a9784')
 
 
-# Petites cases, de 256.
+# Petites cases, de 256. Le trait des plantes basses est vert : à l'encre noire, vues de loin, elles
+# feraient des taches.
+RIM = '#1f5220'
+# Pied sombre, milieu, pointe claire.
+MEADOW, FRESH, COOL = ('#2c7d22', '#55a828', '#bfe04a'), ('#3a8c24', '#76c02c', '#dcf060'), ('#1f7030', '#3f9c3a', '#9cd850')
+DRY, BLUEISH = ('#9a6a24', '#d3a53c', '#f6de85'), ('#17684f', '#3a9d7c', '#a5dcb0')
+
+
+def shades(t, tones, top, bottom):
+    """Dégradé vertical, du pied à la pointe."""
+    t.n += 1
+    stops = ''.join(f'<stop offset="{k}" stop-color="{c}"/>' for k, c in zip((0, .5, 1), tones))
+    t.defs.append(f'<linearGradient id="g{t.n}" gradientUnits="userSpaceOnUse" x1="0" y1="{bottom:.0f}" x2="0" y2="{top:.0f}">{stops}</linearGradient>')
+    return f'url(#g{t.n})'
+
+
+def lance(x, y, tip, wide, belly=.35, curl=.3):
+    """Feuille effilée du pied (x, y) à `tip`, qui part droit puis s'incline."""
+    tx, ty = tip
+    # Milieu tiré vers la verticale du pied : la lame retombe.
+    cx, cy = x + (tx - x) * curl, y + (ty - y) * .62
+    left, right = [], []
+    for i in range(9):
+        k = i / 8
+        px = (1 - k) ** 2 * x + 2 * k * (1 - k) * cx + k * k * tx
+        py = (1 - k) ** 2 * y + 2 * k * (1 - k) * cy + k * k * ty
+        dx = 2 * (1 - k) * (cx - x) + 2 * k * (tx - cx)
+        dy = 2 * (1 - k) * (cy - y) + 2 * k * (ty - cy)
+        n = math.hypot(dx, dy) or 1
+        w = wide / 2 * (k / belly * .5 + .5 if k < belly else (1 - (k - belly) / (1 - belly)) ** .65)
+        left.append((px + dy / n * w, py - dx / n * w))
+        right.append((px - dy / n * w, py + dx / n * w))
+    spine = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(left, right)]
+    return left[:-1] + [(tx, ty, 1)] + right[:-1][::-1], spine
+
+
+def sheaf(t, leaves, tones, w=4, rib=False, ink=RIM):
+    """Gerbe de feuilles `(x, y, pointe, largeur[, ventre])` : une seule silhouette cernée, puis chaque feuille."""
+    drawn = [lance(*leaf) for leaf in leaves]
+    top = min(leaf[2][1] for leaf in leaves)
+    bottom = max(leaf[1] for leaf in leaves)
+    fills = [shades(t, [mix(c, tones[0], dim) for c in tones], top, bottom) for dim in (.45, .2, 0)]
+    for outline, _ in drawn:
+        t.raw(f'<path d="{soft(outline)}" fill="{ink}" stroke="{ink}" stroke-width="{w * 1.9}" stroke-linejoin="round"/>')
+    for i, (outline, spine) in enumerate(drawn):
+        fill = fills[min(3 * i // len(drawn), 2)]
+        t.raw(f'<path d="{soft(outline)}" fill="{fill}" stroke="{ink}" stroke-width="{w * .42}" stroke-linejoin="round"/>')
+        if rib:
+            t.line(spine[1:8], w * .5, mix(tones[0], RIM, .3))
+        t.line([(a - 2.2, b) for a, b in spine[4:7]], w * .55, mix(tones[2], '#ffffff', .35), .75)
+
+
+def grassy(x, y, wide, high, count, seed, thick=11, spread=1.0):
+    """Lames d'une touffe : les hautes au milieu et derrière, les courtes devant et couchées."""
+    r = random.Random(seed)
+    leaves = []
+    for row, (tall, share) in enumerate(((1.0, .8), (.8, 1.0), (.5, .92))):
+        n = count - row
+        for i in range(n):
+            k = (i + .5 + r.uniform(-.25, .25)) / n * 2 - 1
+            h = high * tall * (1 - .42 * abs(k) ** 1.6) * r.uniform(.84, 1.08)
+            root = x + k * wide * .42 * share
+            leaves.append((root, y + 5 * (1 - abs(k)), (x + k * wide * share * spread * r.uniform(.9, 1.12), y - h), thick * r.uniform(.85, 1.2)))
+    return leaves
+
+
+def bloom(t, x, y, r, color, heart='#f7b71d'):
+    for i in range(5):
+        a = i / 5 * math.tau - .3
+        t.raw(f'<circle cx="{x + math.cos(a) * r}" cy="{y + math.sin(a) * r}" r="{r * .78}" fill="{color}" stroke="{RIM}" stroke-width="2.6"/>')
+    for i in range(5):
+        a = i / 5 * math.tau - .3
+        t.raw(f'<circle cx="{x + math.cos(a) * r}" cy="{y + math.sin(a) * r}" r="{r * .7}" fill="{color}"/>')
+    t.raw(f'<circle cx="{x}" cy="{y}" r="{r * .62}" fill="{heart}" stroke="{mix(heart, INK, .45)}" stroke-width="2"/>')
+
+
+def berry(t, x, y, r=9, color='#e02c18'):
+    t.raw(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}" stroke="#5d1010" stroke-width="3.4"/><circle cx="{x - r * .3}" cy="{y - r * .35}" r="{r * .3}" fill="#ffd0b0"/>')
+
+
+def twig(t, x, y, tip, pairs, size, tones, w=4):
+    """Tige garnie de petites feuilles par paires."""
+    _, spine = lance(x, y, tip, 2)
+    t.line(spine, w * 2.4, RIM)
+    t.line(spine, w, tones[1])
+    leaves = [(*spine[-1], math.atan2(spine[-1][1] - spine[-2][1], spine[-1][0] - spine[-2][0]))]
+    for i in range(pairs):
+        k = (i + 1.4) / (pairs + 1.2) * 8
+        a, b = spine[int(k)], spine[min(int(k) + 1, 8)]
+        px, py = (a[c] + (b[c] - a[c]) * (k % 1) for c in (0, 1))
+        way = math.atan2(b[1] - a[1], b[0] - a[0])
+        leaves += [(px, py, way - .95), (px, py, way + .95)]
+    for px, py, a in leaves[::-1]:
+        dx, dy = math.cos(a), math.sin(a)
+        s = size
+        pts = [(px, py, 1), (px + dx * s * .5 - dy * s * .3, py + dy * s * .5 + dx * s * .3), (px + dx * s, py + dy * s, 1), (px + dx * s * .5 + dy * s * .3, py + dy * s * .5 - dx * s * .3)]
+        t.raw(f'<path d="{soft(pts)}" fill="{mix(tones[1], tones[2], .5 if dy < 0 else .1)}" stroke="{RIM}" stroke-width="{w * .8}" stroke-linejoin="round"/>')
+
+
+def hummock(t, x, y, a, b, tones, seed, flowers=None):
+    """Buisson bas : un dôme de petites feuilles, plus clair en haut."""
+    r = random.Random(seed)
+    leaves = []
+    for row in range(6):
+        k = row / 5
+        n = 11 - row
+        for i in range(n):
+            u = (i + .5 + r.uniform(-.3, .3)) / n * 2 - 1
+            px = x + u * a * math.sqrt(max(1 - (k * .92) ** 2, .06))
+            leaves.append((px, y - b * k * r.uniform(.9, 1.05), u, k))
+    shapes = []
+    for px, py, u, k in leaves:
+        way = -math.pi / 2 + u * 1.25 + r.uniform(-.3, .3)
+        dx, dy, s = math.cos(way), math.sin(way), a * .3 * r.uniform(.85, 1.15)
+        qx, qy = px - dx * s * .3, py - dy * s * .3
+        shapes.append((soft([(qx, qy, 1), (qx + dx * s * .5 - dy * s * .3, qy + dy * s * .5 + dx * s * .3), (qx + dx * s, qy + dy * s, 1), (qx + dx * s * .5 + dy * s * .3, qy + dy * s * .5 - dx * s * .3)]), k))
+    for d, _ in shapes:
+        t.raw(f'<path d="{d}" fill="{RIM}" stroke="{RIM}" stroke-width="10" stroke-linejoin="round"/>')
+    t.raw(f'<ellipse cx="{x}" cy="{y - b * .42}" rx="{a * .86}" ry="{b * .5}" fill="{tones[0]}"/>')
+    for d, k in shapes[::-1]:
+        c = mix(tones[0], tones[1], min(k * 2.2 + .15, 1)) if k < .45 else mix(tones[1], tones[2], (k - .45) * 1.5)
+        t.raw(f'<path d="{d}" fill="{c}" stroke="{mix(tones[0], RIM, .55)}" stroke-width="2.6" stroke-linejoin="round"/>')
+    for u, v in ((-.55, .5), (-.1, .86), (.5, .62), (.12, .4), (-.72, .16), (.76, .22)) if flowers else ():
+        bloom(t, x + u * a, y - v * b, 8.5, flowers)
+
+
+def broad(x, y, spots, wide):
+    """Grandes feuilles larges depuis un même pied : `(décalage de la pointe, hauteur)`."""
+    return [(x + dx * .1, y, (x + dx, y - h), wide, .5, .22) for dx, h in spots]
+
+
 def banana(t):
-    for a, s, d, c in ((150, 118, .6, DEEP), (30, 118, .6, DEEP), (118, 128, .3, LEAF), (62, 128, .3, LIME), (176, 92, .5, LEAF), (4, 92, .5, LIME)):
-        frond(t, 128, 204, a, s, d * .75, 54, c, 4, 8)
+    sheaf(t, broad(128, 238, ((-60, 205), (62, 200), (0, 222), (-104, 150), (106, 146), (-34, 176), (38, 170), (-92, 74), (94, 70)), 46), FRESH, 5, True)
 
 
 def fern(t):
-    for a, s, c in ((160, 118, DEEP), (20, 118, DEEP), (132, 112, LEAF), (48, 112, LEAF), (184, 88, LIME), (-4, 88, LIME), (90, 104, LIME)):
-        frond(t, 128, 206, a, s, .36, 34, c, 5, 7)
-
-
-def hearts(t, tones, bloom=None):
-    for x, y, a, s, c in ((66, 170, -50, 1, tones[0]), (190, 170, 50, 1, tones[0]), (98, 126, -20, 1.05, tones[1]), (164, 122, 22, 1.05, tones[1]), (128, 178, 0, 1.1, tones[2])):
-        t.line([(128, 236), (x, y)], 13, INK)
-        t.line([(128, 236), (x, y)], 5, LEAF)
-        t.push(x, y, a, s, s)
-        t.form([(0, 34, 1), (-36, 14), (-32, -26), (0, -50, 1), (32, -26), (36, 14)], c, [[(0, 40, 1), (0, -60, 1), (60, -60, 1), (60, 40, 1)]], ink=INK, w=8, cast=(0, 0), rim=0, inner=lambda c=c: (t.line([(0, 30), (0, -40)], 4, mix(c, INK, .5)), t.line([(-16, -16), (-20, 6)], 7, mix(c, '#f2ff9a', .6))))
-        t.pop()
-    if bloom:
-        for x, y in ((72, 88), (186, 78)):
-            t.line([(128, 220), (x, y)], 10, INK)
-            t.form([(x, y + 22, 1), (x - 25, y), (x - 14, y - 26), (x, y - 14, 1), (x + 14, y - 26), (x + 25, y)], bloom, ink=INK, w=7, cast=(5, 5), rim=0)
-            t.line([(x, y + 4), (x + 5, y - 20)], 7, '#ffd84a')
+    sheaf(t, broad(128, 238, ((-52, 150), (54, 146), (0, 168), (-92, 104), (94, 100), (-28, 122), (30, 116), (-84, 48), (86, 46)), 30), COOL, 4.4, True)
 
 
 def anthurium(t):
-    hearts(t, (DEEP, LEAF, LIME), RED)
+    sheaf(t, broad(128, 238, ((-46, 168), (50, 160), (-96, 112), (98, 108), (2, 150), (-60, 72), (64, 68)), 50), MEADOW, 5, True)
+    for x, y in ((92, 84), (170, 72), (134, 124)):
+        t.line([(128 + (x - 128) * .5, 190), (x, y + 10)], 7, RIM)
+        t.form([(x, y + 20, 1), (x - 21, y - 2), (x - 10, y - 24), (x + 4, y - 30, 1), (x + 20, y - 8)], '#e8301f', ink='#6a1212', w=5, cast=(5, 4), rim=0)
+        t.line([(x, y + 4), (x + 3, y - 17)], 6, '#ffd84a')
 
 
 def calathea(t):
-    hearts(t, ('#2e8f62', '#57b06a', '#8fcf6a'))
+    for x, y, high in ((78, 236, 120), (178, 236, 128), (128, 240, 172)):
+        twig(t, x, y, (x + (x - 128) * .5, y - high), 4, 38, BLUEISH)
+    sheaf(t, grassy(128, 238, 62, 58, 5, 3, 13), COOL)
 
 
 def pachira(t):
-    t.line([(128, 238), (124, 170), (130, 110)], 28, INK)
-    t.line([(128, 236), (124, 170), (130, 112)], 14, WOOD)
-    for a in (196, 164, -16, 16, 128, 52, 90):
-        frond(t, 130, 112, a, 92, .3, 34, LIME if a in (90, 16, 164) else LEAF, 1, 7)
+    for x, tip in ((104, (56, 88)), (150, (204, 84)), (126, (128, 34)), (112, (92, 58)), (142, (166, 52))):
+        twig(t, x, 238, tip, 6, 25, FRESH)
+    sheaf(t, grassy(128, 239, 50, 74, 5, 5, 12), MEADOW)
 
 
-def bush_of(color, seed, bloom=None):
-    def draw(t):
-        t.raw('<ellipse cx="128" cy="232" rx="104" ry="15" fill="#2c4a1c"/>')
-        clump(t, 74, 188, 50, 38, mix(color, '#123322', .2), 7, 8, seed, 2)
-        clump(t, 184, 190, 48, 36, mix(color, '#123322', .2), 7, 8, seed + 1, 2)
-        clump(t, 128, 156, 72, 60, color, 9, 8, seed + 2, 5)
-        for x, y in ((92, 140), (136, 116), (170, 158), (118, 178), (66, 190), (196, 194)) if bloom else ():
-            for i in range(5):
-                a = i / 5 * math.tau
-                t.raw(f'<circle cx="{x + math.cos(a) * 9}" cy="{y + math.sin(a) * 9}" r="8" fill="{bloom}" stroke="{INK}" stroke-width="3"/>')
-            t.raw(f'<circle cx="{x}" cy="{y}" r="7" fill="#ffd84a"/>')
-    return draw
+def bush(t):
+    hummock(t, 128, 226, 96, 112, MEADOW, 21)
+
+
+def flower_bush(t):
+    hummock(t, 128, 226, 98, 106, FRESH, 31, '#ffd23c')
+
+
+def dry_bush(t):
+    hummock(t, 128, 228, 92, 92, DRY, 41)
 
 
 def agave(t):
-    for k, h, c in ((-1.0, 74, DEEP), (1.0, 74, DEEP), (-.66, 124, TEAL), (.66, 124, TEAL), (-.3, 160, '#5fb99a'), (.32, 158, '#5fb99a'), (0, 178, '#7fcaa6')):
-        x = 128 + k * 100
-        t.form([(108 + k * 14, 236, 1), (112 + k * 52, 236 - h * .55), (x, 236 - h, 1), (142 + k * 50, 236 - h * .42), (148 + k * 14, 236, 1)], c, [[(128 + k * 10, 240, 1), (x, 236 - h, 1), (x + 60, 236 - h, 1), (190 + k * 30, 240, 1)]], ink=INK, w=8, cast=(0, 0), rim=0)
+    sheaf(t, broad(128, 238, ((-40, 148), (42, 146), (0, 176), (-88, 112), (90, 110), (-20, 118), (24, 112), (-98, 54), (100, 52), (-52, 70), (54, 66)), 25), BLUEISH, 4.4)
 
 
-def tuft_of(color, n=7):
-    return lambda t: (blades(t, 176, 226, 48, mix(color, '#123322', .25), n - 2, 7), blades(t, 72, 228, 50, mix(color, '#123322', .16), n - 2, 7), blades(t, 124, 242, 72, color, n, 9))
+def grass(t):
+    sheaf(t, grassy(128, 238, 104, 152, 8, 51, 17), MEADOW)
+
+
+def dry_grass(t):
+    sheaf(t, grassy(128, 238, 104, 138, 8, 52, 16), DRY, ink='#7a4e18')
 
 
 def herbs(t):
-    blades(t, 70, 236, 34, LEAF, 5)
-    blades(t, 186, 230, 36, DEEP, 5)
-    blades(t, 128, 242, 44, LIME, 5)
+    sheaf(t, grassy(70, 236, 44, 80, 4, 53, 14), COOL)
+    sheaf(t, grassy(186, 234, 46, 88, 4, 54, 14), MEADOW)
+    sheaf(t, grassy(128, 241, 60, 112, 5, 55, 16), FRESH)
 
 
 def wildflowers(t):
-    herbs(t)
-    for x, y, c in ((62, 150, PINK), (118, 128, WHITE), (184, 142, MANGO), (150, 172, PINK)):
-        t.line([(x, y), (x + 4, 226)], 5, INK)
-        for i in range(5):
-            a = i / 5 * math.tau - .3
-            t.raw(f'<circle cx="{x + math.cos(a) * 13}" cy="{y + math.sin(a) * 13}" r="11" fill="{c}" stroke="{INK}" stroke-width="4"/>')
-        t.raw(f'<circle cx="{x}" cy="{y}" r="9" fill="#ffd84a" stroke="{INK}" stroke-width="3"/>')
+    sheaf(t, grassy(128, 239, 100, 116, 7, 56, 16), MEADOW)
+    for x, y, c in ((58, 150, '#ffffff'), (104, 112, '#ffd23c'), (156, 128, '#ffffff'), (204, 156, '#ffd23c'), (128, 176, '#ff7fb0')):
+        bloom(t, x, y, 10, c, '#f08a1d' if c == '#ffd23c' else '#f7b71d')
+
+
+def maize(t):
+    """Maïs sauvage : de longues feuilles qui retombent, des épis dorés dans leur robe."""
+    sheaf(t, broad(128, 240, ((-34, 218), (36, 214), (0, 232), (-84, 176), (86, 170)), 24), MEADOW, 4.6, True)
+    for x, y, a in ((98, 122, -16), (160, 114, 15), (128, 74, 2)):
+        t.push(x, y, a)
+        t.line([(0, 40), (0, 80)], 10, RIM)
+        t.form([(-17, 34), (-19, 4), (-12, -28), (0, -42), (12, -28), (19, 4), (17, 34)], '#ffc52a', [[(4, 50, 1), (7, -50, 1), (40, -40, 1), (40, 50, 1)]], ink='#6b3d0c', w=5, cast=(0, 0), rim=0,
+               inner=lambda: [t.line([(-20, v), (20, v + 3)], 2.6, '#c9820f') for v in range(-28, 34, 11)] + [t.line([(u, -40), (u, 40)], 2.6, '#c9820f') for u in (-7, 4)])
+        for side in (-1, 1):
+            t.raw(f'<path d="M0 46C{side * 26} 40 {side * 28} 8 {side * 20} -12C{side * 13} 8 {side * 8} 22 0 30Z" fill="{FRESH[1]}" stroke="{RIM}" stroke-width="4" stroke-linejoin="round"/>')
+        t.pop()
+    sheaf(t, broad(128, 241, ((-108, 112), (110, 106), (-62, 88), (66, 82), (-96, 46), (98, 44), (-22, 70), (26, 66)), 24), FRESH, 4.6, True)
+
+
+def spices(t):
+    """Buisson à épices : une touffe d'herbes hautes et des grappes de baies rouges."""
+    sheaf(t, grassy(128, 238, 92, 150, 7, 61, 15), MEADOW)
+    for x, tip in ((92, (44, 104)), (166, (212, 98)), (120, (104, 58)), (138, (160, 52))):
+        twig(t, x, 236, tip, 4, 25, FRESH)
+        for dx, dy in ((0, -4), (-13, 9), (12, 11), (-1, 21)):
+            berry(t, tip[0] + dx, tip[1] + dy, 10)
+    sheaf(t, grassy(128, 241, 84, 74, 7, 62, 13), FRESH)
+    for x, y in ((74, 176), (184, 170), (128, 156)):
+        for dx, dy in ((-9, 0), (9, 2), (0, 13)):
+            berry(t, x + dx, y + dy, 9)
 
 
 def pebbles(t):
@@ -432,8 +573,8 @@ def driftwood(t):
 
 BIG = palm, palm_leaning, palm_royal, palm_cluster, fan_palm, kapok, jungle_tree, fig, island_tree, mangrove, acacia, crag
 SMALL = (
-    banana, fern, anthurium, calathea, pachira, bush_of('#4aa53a', 21), bush_of(LEAF, 31, PINK), bush_of('#c9a544', 41),
-    agave, tuft_of('#6fbf30'), tuft_of(STRAW), herbs, wildflowers, pebbles, twigs, rock, mossy_rock, coast_rock, driftwood,
+    banana, fern, anthurium, calathea, pachira, bush, flower_bush, dry_bush, agave, grass, dry_grass, herbs,
+    wildflowers, pebbles, twigs, rock, mossy_rock, coast_rock, driftwood, maize, spices,
 )
 
 

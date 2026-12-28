@@ -21,21 +21,27 @@ func test_every_goods_has_its_own_look_and_name() -> void:
 		names.append(GoodsNames.NAMES[goods])
 
 
-## Même place que l'autre modèle, et moins à dessiner.
+## Une allure pour chacun : un modèle, ou un champ de dessins. Toujours moins à dessiner.
 func test_cartoon_deposits_replace_the_wild_ones() -> void:
-	assert_array(DepositNode.CARTOON_WILD_MODELS.keys()).is_equal(DepositNode.WILD_MODELS.keys())
 	for goods: int in DepositNode.WILD_MODELS:
-		assert_int(_triangles(DepositNode.CARTOON_WILD_MODELS[goods])).is_less(
-			_triangles(DepositNode.WILD_MODELS[goods])
-		)
-	ArtStyle.is_cartoon = true
-	var node: DepositNode = auto_free(DepositDisplay.DEPOSIT_SCENE.instantiate())
-	add_child(node)
-	node.show_deposit(Deposit.create(Goods.GOLD, Vector2.ZERO))
-	ArtStyle.is_cartoon = false
-	assert_str(node.get_node("Body").get_child(0).scene_file_path).is_equal(
-		DepositNode.CARTOON_WILD_MODELS[Goods.GOLD].resource_path
-	)
+		var is_drawn: bool = CartoonPlants.WILD_CROPS.has(goods)
+		assert_bool(DepositNode.CARTOON_WILD_MODELS.has(goods)).is_not_equal(is_drawn)
+		ArtStyle.is_cartoon = true
+		var node: DepositNode = auto_free(DepositDisplay.DEPOSIT_SCENE.instantiate())
+		add_child(node)
+		node.show_deposit(Deposit.create(goods, Vector2.ZERO))
+		ArtStyle.is_cartoon = false
+		var body: Node = node.get_node("Body").get_child(0)
+		if not is_drawn:
+			var model: PackedScene = DepositNode.CARTOON_WILD_MODELS[goods]
+			assert_str(body.scene_file_path).is_equal(model.resource_path)
+			assert_int(_triangles(model)).is_less(_triangles(DepositNode.WILD_MODELS[goods]))
+			continue
+		var plants: MultiMesh = (body as MultiMeshInstance3D).multimesh
+		assert_int(plants.instance_count).is_between(15, 40)
+		for index: int in plants.instance_count:
+			var place: Vector3 = plants.get_instance_transform(index).origin * ModelScale.DEPOSIT
+			assert_float(place.length()).is_less(DepositNode.RING_RADIUS)
 
 
 func _triangles(scene: PackedScene) -> int:
@@ -58,7 +64,6 @@ func test_every_model_fits_the_flat_ground_and_hides_its_base() -> void:
 	var fields: Array[PackedScene] = []
 	for goods: int in Forest.FIELDS:
 		fields.append(DepositNode.WILD_MODELS[goods])
-		fields.append(DepositNode.CARTOON_WILD_MODELS[goods])
 		fields.append_array(DepositLayouts.MODELS[goods])
 	for scene: PackedScene in models:
 		var model: Node3D = auto_free(scene.instantiate())
