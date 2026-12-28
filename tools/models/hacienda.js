@@ -270,21 +270,3 @@ export function corbels(b, w, d, y, onWalls, step = 0.3) {
   });
 }
 
-/** Cheminée blanchie, sous son petit toit de tuiles percé de niches. */
-export function spanishChimney(b, x, y, z, top, width = 0.32) {
-  b.box('whitePlaster', [width, top - y, width], x, (top + y) / 2, z);
-  b.box('ochrePlaster', [width + 0.09, 0.05, width + 0.09], x, top - 0.1, z);
-  b.box('coal', [width * 0.8, 0.14, width * 0.8], x, top + 0.02, z);
-  for (const i of [-1, 1]) for (const k of [-1, 1]) b.box('whitePlaster', [0.08, 0.16, 0.08], x + i * (width / 2 - 0.04), top + 0.02, z + k * (width / 2 - 0.04));
-  b.at(x, 0, z, 0, () => {
-    const [half, rise] = [width / 2 + 0.08, 0.15];
-    const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
-    corners.forEach(([i, k], n) => {
-      const [p, q] = corners[(n + 1) % 4];
-      b.sheet('orangeRoof', [[i * half, top + 0.1, k * half], [p * half, top + 0.1, q * half], [0, top + 0.1 + rise, 0]]);
-    });
-    b.box('terracotta', [half * 2, 0.03, half * 2], 0, top + 0.09, 0);
-    b.add('terracotta', new THREE.SphereGeometry(0.04, 6, 5), 0, top + 0.27, 0);
-  });
-  b.mark('smoke', x, top + 0.24, z);
-}

@@ -6,7 +6,8 @@ import { house, STYLES } from './houses.js';
 import { bale, pelt } from './landmarks.js';
 import { SCALE } from './ports.js';
 import { barrel, cart, crate, rocks, sacks } from './props.js';
-import { chimney, cover } from './roofs.js';
+import { chimney } from './chimneys.js';
+import { cover } from './roofs.js';
 import { gable } from './shared.js';
 
 /**
@@ -168,7 +169,7 @@ const forge = [
       house(b, { ...HUT, wall: 'stone' }, { w: 2.5, d: 1.6, storeys: 1, tall: 1.5, roof: 'steep', isBarn: true, chimney: false });
       chimney(b, 'stone', -0.8, 0.8, 0.15, 3.7, 0.55);
     });
-    b.at(-2.85, 0, 1.55, 0, () => forgeHearth(b, 0, 0, Math.PI / 2, 2.3));
+    b.at(-2.85, 0, 1.55, 0, () => forgeHearth(b, 0, 0, Math.PI / 2, 3.25));
     anvil(b, -2.05, 1.3, 0.5);
     toolRack(b, -1.95, 2.55, 0.1);
     barrel(b, -2.95, 0, 2.4, 0.9);

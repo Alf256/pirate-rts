@@ -3,7 +3,7 @@ import { coinBench } from './benches.js';
 import { doorAt, onWalls } from './houses.js';
 import { GROUND } from './courts.js';
 import { banner, barrel, flagpole, lantern, pot, shrub } from './props.js';
-import { chimney } from './roofs.js';
+import { chimney } from './chimneys.js';
 import { random } from './shared.js';
 
 /** Hôtel des monnaies des Espagnols : la coupole d'or, la pièce géante, la presse et le four. */

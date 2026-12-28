@@ -118,7 +118,7 @@ Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers 
 | `upgrade_works.js` | Échafaudages et matériaux d'une amélioration : maisons d'exploitation, moulins et port. Ceux des bâtiments viennent de leur chantier |
 | `slips.js` | Quille et membrures de chaque petit navire sur sa cale, relevées sur sa vraie coque |
 | `upgrades.js`, `late_upgrades.js` | Détails ajoutés aux bâtiments et au port aux niveaux 2 et 3, puis 4 et 5, les mêmes pour toutes les civilisations. Ceux du port, à la hauteur de son quai : `port_upgrades.js`. Pièces communes : `upgrade_parts.js` |
-| `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |
+| `houses.js`, `roofs.js`, `chimneys.js`, `towers.js` | Murs, baies, toits, cheminées et tours, dans le style de chaque civilisation |
 | `props.js` | Objets posés dans les ports : caisses, canons, étals, barques… |
 | `yards.js` | Abords des maisons et des quais : clôtures, potagers, linge, bûches, poissons, filets, enseignes |
 | `benches.js` | Postes de travail devant les bâtiments : l'ouvrage, et le repère du figurant qui s'y tient |

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { court, GROUND } from './courts.js';
-import { house, porch, STYLES, windowAt } from './houses.js';
+import { gableChimney } from './chimneys.js';
+import { house, PLINTH, porch, STYLES, windowAt } from './houses.js';
 import { SCALE } from './ports.js';
 import { banner, barrel, crate, flagpole, lantern, pot, sacks, shrub } from './props.js';
 import { cover, hipRoof } from './roofs.js';
@@ -164,10 +165,8 @@ function cabin(b, style) {
 function thatchedCottage(b, style) {
   b.at(0.8, 0, -0.5, 0, () => {
     house(b, style, { w: 2.7, d: 1.75, storeys: 1, tall: 1.4, roof: 'thatch', chimney: false, dress: style.faction === 'spanish' ? 0 : 1 });
-    // Le chaume n'a pas de souche à lui : celle-ci monte le long du pignon.
-    b.box('stone', [0.42, 2.7, 0.5], 1.5, 1.3, -0.1);
-    b.box('stone', [0.54, 0.1, 0.62], 1.5, 2.6, -0.1);
-    b.mark('smoke', 1.5, 2.8, -0.1);
+    // La souche monte dehors, le long du pignon.
+    gableChimney(b, style, 1.35, 1, 1.25, PLINTH + 1.4 + 1.75 * 0.72);
   });
   woodpile(b, -0.95, -0.7, Math.PI / 2);
   vegetables(b, 2.35, 1.5, 1.3, 1.25);
@@ -230,7 +229,7 @@ function manor(b, style) {
   const { faction } = style;
   const isPirate = faction === 'pirate';
   b.at(0.55, 0, -1.45, 0, () => {
-    house(b, style, { w: 4, d: 2, storeys: 2, chimney: true, dormers: [-1.3, 0, 1.3], ...(isPirate && { roof: 'hull' }) });
+    house(b, style, { w: 4, d: 2, storeys: 2, chimney: true, chimneySide: 1, dormers: [-1.3, 0, 1.3], ...(isPirate && { roof: 'hull' }) });
     b.at(0, 0, 1 + 0.01, 0, () => veranda(b, style, 3.8));
     if (faction === 'spanish') belvedere(b, style, -1.15, 2.5);
     for (const side of [-1, 1]) {
@@ -270,7 +269,7 @@ const SAWYERS = [
   { w: 2.4, d: 1.25, tall: 1.5, roof: 'thatch', chimney: false },
   { w: 2.7, d: 1.3, tall: 1.75, chimney: true, french: { roof: 'steep' } },
   { w: 2.9, d: 1.35, storeys: 2, chimney: true, french: { roof: 'steep' } },
-  { w: 3.2, d: 1.45, storeys: 2, tall: 1.3, chimney: true, dormers: [-1, 0, 1], pirate: { roof: 'hull' } },
+  { w: 3.2, d: 1.45, storeys: 2, tall: 1.3, chimney: true, chimneySide: 1, dormers: [-1, 0, 1], pirate: { roof: 'hull' } },
 ];
 
 function sawyersHouse(b, style, level) {
@@ -280,9 +279,7 @@ function sawyersHouse(b, style, level) {
   b.at(-3.35, 0, 0.25, Math.PI / 2, () => {
     house(b, level ? style : planks, { ...plan, ...(!level && { roof }) });
     if (level === 1) {
-      b.box('stone', [0.4, 3, 0.45], 1.35, 1.4, -0.1);
-      b.box('stone', [0.52, 0.1, 0.57], 1.35, 2.85, -0.1);
-      b.mark('smoke', 1.35, 3.05, -0.1);
+      gableChimney(b, style, plan.w / 2, 1, 1.3, PLINTH + plan.tall + plan.d * 0.72);
     }
     if (level === 4 && faction === 'spanish') belvedere(b, style, -0.85, 2.9);
   });
