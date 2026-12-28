@@ -579,6 +579,15 @@ var bakery_soldier_discount: Array[int] = [2, 4, 6, 8, 10]
 var school_experience: Array[int] = [1, 1, 2, 2, 3]
 ## Solidité gagnée par tous les bâtiments de la colonie, selon le niveau de sa charpenterie fine.
 var carpentry_bonus: Array[float] = [0.05, 0.1, 0.15, 0.2, 0.25]  # Repère
+## Part de sa vitesse qu'un camp de trappeurs garde la nuit, selon le niveau de ses coureurs des
+## bois.
+var runners_night_share: Array[float] = [0.2, 0.4, 0.6, 0.8, 1.0]
+## Leur guérite, dès ce niveau : elle tire comme un seul mousquetaire. `watchtower_hit` : soldats
+## abattus par tir.
+var watchtower_level: int = 4
+var watchtower_range: float = 22.0  # Repère
+var watchtower_reload_time: float = 4.0  # Repère
+var watchtower_hit: float = 0.2  # Repère
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
 ## sur l'or, puis chance gagnée à l'abordage par un équipage reposé.
 var fur_house_points: Array[int] = [20, 30, 40, 50, 60]  # Repère
@@ -1668,6 +1677,10 @@ func school_experience_at(level: int) -> int:
 
 func carpentry_bonus_at(level: int) -> float:
 	return carpentry_bonus[level - 1] if level > 0 else 0.0
+
+
+func runners_night_share_at(level: int) -> float:
+	return runners_night_share[level - 1] if level > 0 else 0.0
 
 
 func mill_speed_at(level: int) -> float:

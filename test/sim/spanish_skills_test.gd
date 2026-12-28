@@ -213,10 +213,10 @@ func test_casemates_shelter_soldiers_near_their_fort() -> void:
 		var port: Port = _port(player_id)
 		port.add_building(Building.FORT, port.position + PLACE)
 		var unit: Soldiers = _state.add_soldiers(player_id, port.position + PLACE * 1.5)
-		LandCombatSystem.hit_by_cannon(_state, unit, 0.5)
+		LandCombatSystem.hit_from_afar(_state, unit, 0.5)
 		wounds[player_id] = unit.wounds
 		var far: Soldiers = _state.add_soldiers(player_id, port.position + Vector2(0, 80))
-		LandCombatSystem.hit_by_cannon(_state, far, 0.5)
+		LandCombatSystem.hit_from_afar(_state, far, 0.5)
 		assert_float(far.wounds).is_equal_approx(0.5, 0.001)
 	assert_float(wounds[OTHER_ID]).is_equal_approx(0.5, 0.001)
 	assert_float(wounds[LEARNED_ID]).is_equal_approx(0.5 / 1.4, 0.001)
