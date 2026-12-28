@@ -108,7 +108,7 @@ func _enlist(count: int, faction: int) -> void:
 		topman.place = _deck.yards[yard][0].lerp(_deck.yards[yard][1], randf())
 		topman.task = Task.FURL
 		_sailors.append(topman)
-	var model: Node = FactionModels.SAILORS[FactionLook.of(faction)].instantiate()
+	var model: Node = FactionModels.SAILORS[faction].instantiate()
 	for look: int in LOOKS:
 		var drawing := MultiMesh.new()
 		drawing.transform_format = MultiMesh.TRANSFORM_3D
@@ -118,7 +118,7 @@ func _enlist(count: int, faction: int) -> void:
 		_drawings.append(drawing)
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = drawing
-		instance.material_override = FactionModels.material_of(drawing.mesh)
+		FactionModels.dress_crew(instance)
 		add_child(instance)
 	model.free()
 	for index: int in _sailors.size():

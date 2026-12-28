@@ -144,7 +144,7 @@ func _rock() -> void:
 
 
 func _enlist(faction: int) -> void:
-	var model: Node = FactionModels.SAILORS[FactionLook.of(faction)].instantiate()
+	var model: Node = FactionModels.SAILORS[faction].instantiate()
 	for look: int in ShipCrew.LOOKS:
 		var drawing := MultiMesh.new()
 		drawing.transform_format = MultiMesh.TRANSFORM_3D
@@ -154,7 +154,7 @@ func _enlist(faction: int) -> void:
 		_drawings.append(drawing)
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = drawing
-		instance.material_override = FactionModels.material_of(drawing.mesh)
+		FactionModels.dress_crew(instance)
 		_crew.add_child(instance)
 	model.free()
 

@@ -335,8 +335,20 @@ class Model:
         """Un personnage d'un seul maillage, répété à chaque place : `UV` et `UV2` donnent à un shader le
         numéro du membre de chaque point et son articulation (numéro, y, puis x et z). Matières `toon_limbs` et
         `ink_limbs`."""
-        _, stacks, places = self._shape(1.0, 90)
-        blob, views, access, prims = b'', [], [], []
+        nodes = [{'name': f'{title}_{k}', 'mesh': 0, 'translation': [x, 0, z]} for k, (x, z) in enumerate(spots)]
+        self._save_figures(path, {title: self}, nodes, 'limbs', lambda name, place: (numbers[name], place[1], place[0], place[2]))
+
+    @classmethod
+    def write_crew(cls, path, crew, numbers):
+        """Plusieurs personnages, un maillage chacun, aux gestes des marins : `UV2` vaut 1 puis le numéro du
+        membre. Dessinés en série, ils perdraient leur couleur par sommet : `UV` la porte. Matières
+        `toon_sailors` et `ink_sailors`."""
+        nodes = [{'name': name, 'mesh': k, 'translation': [0, 0, k * 1.6]} for k, name in enumerate(crew)]
+        cls._save_figures(path, crew, nodes, 'sailors', lambda name, _: (0, 0, 1, numbers[name]))
+
+    @classmethod
+    def _save_figures(cls, path, figures, nodes, kind, tag):
+        blob, views, access, meshes = b'', [], [], []
 
         def store(data, kind, code, target, bounds=False):
             nonlocal blob
@@ -350,34 +362,41 @@ class Model:
                 entry['normalized'] = True
             access.append(entry)
             return len(access) - 1
-        count = 0
-        for i in (0, 1):
-            rows = []
-            for name, stack in stacks.items():
-                for part in stack[i]:
-                    part = part.copy()
-                    part[:, :3] += places[name]
-                    x, y, z = places[name]
-                    rows.append(np.column_stack([part, np.tile([numbers[name], y, x, z], (len(part), 1))]))
-            data, index = np.unique(np.round(np.concatenate(rows), 4), axis=0, return_inverse=True)
-            count += len(index) // 3
-            size = np.maximum(np.linalg.norm(data[:, 3:6], axis=1), 1e-9)[:, None]
-            attributes = {
-                'POSITION': store(data[:, :3].astype('<f4'), 'VEC3', 5126, 34962, True), 'NORMAL': store((data[:, 3:6] / size).astype('<f4'), 'VEC3', 5126, 34962),
-                'TEXCOORD_0': store(data[:, -4:-2].astype('<f4'), 'VEC2', 5126, 34962), 'TEXCOORD_1': store(data[:, -2:].astype('<f4'), 'VEC2', 5126, 34962),
-            }
-            if i == 0:
-                tint = np.column_stack([data[:, 6:9], np.ones(len(data))])
-                attributes['COLOR_0'] = store((tint.clip(0, 1) * 65535).round().astype('<u2'), 'VEC4', 5123, 34962)
-            prims.append({'attributes': attributes, 'indices': store(index.reshape(-1).astype('<u4'), 'SCALAR', 5125, 34963), 'material': i})
-        nodes = [{'name': path.stem, 'children': [k + 1 for k in range(len(spots))]}]
-        nodes += [{'name': f'{title}_{k}', 'mesh': 0, 'translation': [x, 0, z]} for k, (x, z) in enumerate(spots)]
-        self._save(path, {
+        for title, figure in figures.items():
+            _, stacks, places = figure._shape(1.0, 90)
+            count, prims = 0, []
+            for i in (0, 1):
+                rows = []
+                for name, stack in stacks.items():
+                    for part in stack[i]:
+                        part = part.copy()
+                        part[:, :3] += places[name]
+                        rows.append(np.column_stack([part, np.tile(tag(name, places[name]), (len(part), 1))]))
+                data, index = np.unique(np.round(np.concatenate(rows), 4), axis=0, return_inverse=True)
+                count += len(index) // 3
+                size = np.maximum(np.linalg.norm(data[:, 3:6], axis=1), 1e-9)[:, None]
+                attributes = {
+                    'POSITION': store(data[:, :3].astype('<f4'), 'VEC3', 5126, 34962, True), 'NORMAL': store((data[:, 3:6] / size).astype('<f4'), 'VEC3', 5126, 34962),
+                    'TEXCOORD_0': store(data[:, -4:-2].astype('<f4'), 'VEC2', 5126, 34962), 'TEXCOORD_1': store(data[:, -2:].astype('<f4'), 'VEC2', 5126, 34962),
+                }
+                if i == 0:
+                    tint = data[:, 6:9].clip(0, 1)
+                    if kind == 'sailors':
+                        # Rouge, puis vert et bleu dans un même nombre ; en racine, pour garder les tons sombres.
+                        tint = np.sqrt(tint)
+                        packed = np.column_stack([tint[:, 0], np.round(tint[:, 1] * 255) + .05 + tint[:, 2] * .9])
+                        attributes['TEXCOORD_0'] = store(packed.astype('<f4'), 'VEC2', 5126, 34962)
+                    else:
+                        attributes['COLOR_0'] = store((np.column_stack([tint, np.ones(len(data))]) * 65535).round().astype('<u2'), 'VEC4', 5123, 34962)
+                prims.append({'attributes': attributes, 'indices': store(index.reshape(-1).astype('<u4'), 'SCALAR', 5125, 34963), 'material': i})
+            meshes.append({'primitives': prims, 'name': title})
+            print(f'{path.name}, {title} : {count} triangles')
+        nodes = [{'name': path.stem, 'children': [k + 1 for k in range(len(nodes))]}] + nodes
+        cls._save(path, {
             'asset': {'version': '2.0', 'generator': 'islanders.py'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': nodes,
-            'meshes': [{'primitives': prims, 'name': title}], 'buffers': [{'byteLength': len(blob)}], 'bufferViews': views, 'accessors': access,
-            'materials': [{'name': 'toon_limbs', 'pbrMetallicRoughness': {'metallicFactor': 0}}, {'name': 'ink_limbs', 'pbrMetallicRoughness': {'baseColorFactor': [.018, .008, .004, 1], 'metallicFactor': 0}}],
+            'meshes': meshes, 'buffers': [{'byteLength': len(blob)}], 'bufferViews': views, 'accessors': access,
+            'materials': [{'name': f'toon_{kind}', 'pbrMetallicRoughness': {'metallicFactor': 0}}, {'name': f'ink_{kind}', 'pbrMetallicRoughness': {'baseColorFactor': [.018, .008, .004, 1], 'metallicFactor': 0}}],
         }, blob)
-        print(f'{path.name}: {count} triangles par personnage, {path.stat().st_size // 1024} ko, {len(spots)} places')
 
     @staticmethod
     def _save(path, tree, blob):

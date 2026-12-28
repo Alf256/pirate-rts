@@ -68,7 +68,8 @@ func _scenes() -> Array[PackedScene]:
 		FactionModels.CAPTAINS,
 	]:
 		for faction: int in group:
-			# Les ouistitis des Indigènes ne viennent pas de modèles libres : `islander_trail_test`.
-			if group != FactionModels.LABOURERS or faction != Faction.ISLANDER:
+			# Ceux des Indigènes ne viennent pas de modèles libres : `islander_trail_test` et
+			# `islander_crew_test`. L'arme d'une unité spéciale n'est pas un camp.
+			if group == FactionModels.SPECIALISTS or faction != Faction.ISLANDER:
 				scenes.append(group[faction])
 	return scenes

@@ -47,7 +47,7 @@ const RAFT_FLAG: Vector3 = Vector3(-2.4, 0.5, -0.8)
 ## Places des caisses et du fanion sur chaque pirogue.
 const CANOE_HOLDS: Dictionary[int, Vector3] = {
 	ShipModels.Look.OUTRIGGER: Vector3(-0.9, 0.45, 0.0),
-	ShipModels.Look.GREAT_PIROGUE: Vector3(2.7, 1.2, 0.0),
+	ShipModels.Look.GREAT_PIROGUE: Vector3(0.35, 1.2, 1.2),
 }
 const CANOE_FLAGS: Dictionary[int, Vector3] = {
 	ShipModels.Look.OUTRIGGER: Vector3(-4.6, 1.2, 0.0),

@@ -19,7 +19,7 @@ static func board(model: Node3D, faction: int) -> FishingCrew:
 	var crew := FishingCrew.new()
 	crew.scale = Vector3.ONE * BOAT
 	model.add_child(crew)
-	var sailors: Node = FactionModels.SAILORS[FactionLook.of(faction)].instantiate()
+	var sailors: Node = FactionModels.SAILORS[faction].instantiate()
 	for index: int in 2:
 		var drawing := MultiMesh.new()
 		drawing.transform_format = MultiMesh.TRANSFORM_3D
@@ -33,7 +33,7 @@ static func board(model: Node3D, faction: int) -> FishingCrew:
 		crew._drawings.append(drawing)
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = drawing
-		instance.material_override = FactionModels.material_of(drawing.mesh)
+		FactionModels.dress_crew(instance)
 		crew.add_child(instance)
 	sailors.free()
 	crew._process(0.0)

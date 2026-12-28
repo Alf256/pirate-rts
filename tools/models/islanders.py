@@ -7,7 +7,7 @@ Les bâtiments sont en mètres, l'avant ou le large vers +X, le sol à zéro.
 """
 import math
 import sys
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -1104,8 +1104,9 @@ def great_pirogue():
     hut(m, -1.75, 0, 1.2, .95, 1.75, 4, JADE, y=.92, door=90, what=False)
     with m.at(1.15, .55, 0, s=1.42):
         claw_sail(m)
-    basket(m, 2.75, 1.0, .42, .7, (MANGO, GUAVA, MANGO, MANGO), .92)
-    basket(m, 2.75, -1.0, .42, .7, (PLUM, GUAVA, PLUM, PLUM), .92)
+    basket(m, 1.95, 1.3, .42, .7, (MANGO, GUAVA, MANGO, MANGO), .92)
+    basket(m, 1.95, -1.3, .42, .7, (PLUM, GUAVA, PLUM, PLUM), .92)
+    flagship_chief(m, 2.95, .93, 0)
     for number, x, z in ((1, -3.8, -1.75), (2, 3.7, -1.75), (3, -3.8, 1.75), (4, 3.7, 1.75)):
         rower(m, x, 1, 1 if z < 0 else -1, z, number)
     # Les quatre pagaies plongent ensemble, chaque bord vers le large.
@@ -1114,9 +1115,207 @@ def great_pirogue():
     lean = lambda t: (0, 0, -math.cos(t * math.tau) * 9)
     rest = lambda t: (0, 0, math.sin(t * math.tau) * 1.5)
     sides = {1: 1, 2: 1, 3: -1, 4: -1}
-    m.clip('paddle-loop', 1.7, {f'rower_{n}': lean for n in sides} | {f'paddle_{n}': pull(r) for n, r in sides.items()}, 20)
-    m.clip('idle-loop', 3.0, {f'rower_{n}': rest for n in sides} | {f'paddle_{n}': (lambda t, r=r: (0, 0, r * 14)) for n, r in sides.items()}, 12)
+    # Le grand chef scande la nage de son bâton ; à l'arrêt, il regarde au loin.
+    beat = lambda t: (0, 0, 0, (0, max(math.sin(t * math.tau), 0) * .16, 0))
+    chief = {'chief': lambda t: (0, 0, math.sin(t * math.tau) * -2)}, {'chief': lambda t: (math.sin(t * math.tau) * 14, 0, 0)}
+    m.clip('paddle-loop', 1.7, {f'rower_{n}': lean for n in sides} | {f'paddle_{n}': pull(r) for n, r in sides.items()} | chief[0] | {'chief_arm': beat}, 20)
+    m.clip('idle-loop', 3.0, {f'rower_{n}': rest for n in sides} | {f'paddle_{n}': (lambda t, r=r: (0, 0, r * 14)) for n, r in sides.items()} | chief[1] | {'chief_arm': lambda t: (0, 0, 0)}, 12)
     return m
+
+
+# Équipages : les gestes et les outils de `assets/models/sailor_limbs.gdshaderinc`.
+
+# Taille d'un marin du jeu, 2,9, et numéro de chaque membre ou outil du shader.
+CREW = 2.9 / 7.5
+CREW_LIMBS = {'': 0, 'leg_left': 1, 'leg_right': 2, 'arm_left': 3, 'arm_right': 4, 'mop': 6, 'ramrod': 8, 'bucket': 9, 'sack': 10, 'cord': 11, 'oar': 12, 'harpoon': 13}
+# Hanche, épaule et main droite au repos ; `islander_joints.gdshaderinc` les répète, à l'échelle `CREW`.
+CREW_HIP, CREW_SHOULDER, CREW_REACH = 2.2, 4.3, 2.15
+
+
+@contextmanager
+def held(m, tool, angle, lean, inward):
+    """Outil tenu de la main droite, dessiné dans la pose de travail, l'origine à la main ; donne la hauteur
+    du pont. `angle`, `lean` et `inward` : ceux du geste, dans le shader."""
+    a, b = math.radians(angle), math.radians(lean)
+    y, z = CREW_SHOULDER - CREW_REACH * math.cos(a) - CREW_HIP, .2 + CREW_REACH * math.sin(a)
+    y, z = CREW_HIP + y * math.cos(b) + z * math.sin(b), z * math.cos(b) - y * math.sin(b)
+    with m.joint(tool), m.at(-2.0, CREW_SHOULDER, 0, 0, angle), m.at(0, CREW_HIP - CREW_SHOULDER, 0, 0, lean), m.at(0, y - CREW_HIP, z):
+        yield -y
+
+
+def crew_tools(m):
+    """Balai, écouvillon, seau, sac, cordage, pagaie et harpon : un seul se montre à la fois."""
+    with held(m, 'mop', 43, -24, .45) as deck:
+        m.log((-.1, 1.9, -1.1), (.5, deck + .5, 1.5), .13)
+        with m.at(.5, deck, 1.55):
+            m.lathe([(.75, .05), (.5, .5), (.16, .75)], [THATCH, RED], 8)
+    with held(m, 'ramrod', 66, -13, .35):
+        m.log((.1, .3, -3.0), (0, -.4, 3.6), .13)
+        with m.at(0, -.4, 3.6, 0, 84):
+            m.lathe([(.34, -.4), (.42, 0), (.34, .4)], BONE, 8)
+    with m.joint('bucket'):
+        m.lathe([(.5, .35), (.72, 1.45), (.58, 1.45), (.5, 1.1)], ['#d9a24a', JADE, HOLLOW], 9, x=-2.1, z=.2)
+        m.tube([(-2.75, 1.4, .2), (-2.1, 2.1, .2), (-1.45, 1.4, .2)], .07, '#e3c98d', 5, 2, m.ink * .6)
+    with m.joint('sack'):
+        with m.at(-2.55, 5.7, -.1, 0, 0, 8):
+            m.lathe([(.55, -1.4), (1.0, -.9), (1.08, -.5), (1.08, -.05), (.95, .7), (.45, 1.25)], ['#d9a24a', '#d9a24a', JADE, '#d9a24a', '#e8bb62'], 10)
+    with m.joint('cord'):
+        m.tube([(0, 17, 1.3), (0, 8, 1.7), (0, 4.6, 2.2), (.3, 2.0, 2.2), (.2, .2, 2.6)], .13, '#e3c98d', 5, 2, round_ends=False)
+        for i in range(2):
+            m.lathe([(.55, .02 + i * .26), (.95, .02 + i * .26), (.95, .28 + i * .26), (.55, .28 + i * .26)], '#e3c98d', 9, m.ink * .7, z=2.4)
+    with m.joint('oar'):
+        m.log((-.5, 4.8, 2.55), (-16.4, 4.8, 2.55), .14)
+        with m.at(-16.2, 4.8, 2.55, 0, 90, 90):
+            m.slab([(-.25, .1), (.25, .1), (.62, 1.0), (.5, 2.2), (0, 2.8), (-.5, 2.2), (-.62, 1.0)], .16, GOLD)
+    with held(m, 'harpoon', 157, 9, .05):
+        m.log((0, .5, -4.2), (0, -.2, 4.0), .12)
+        with m.at(0, -.2, 4.0, 0, 95):
+            m.leaf([(-.1, .3, .1), (.36, .4, .12), (1.4, .02, 0)], .12, '#e4e1d2', '#a3a090')
+
+
+def crew_head(m, paint, band=None, look='fierce'):
+    """Vu de loin et en nombre : les volumes de `head`, avec les seuls détails qui se lisent."""
+    face = m.body(Body([(-1.12, .62, .56, .1), (-.5, 1.12, .98), (.6, 1.16, 1.0), (1.1, .5, .5)], 2.7), SKIN, n=14)
+    with m.at(0, .34, -.32):
+        m.body(Body([(-1.55, 1.12, .7, -.1), (-1.0, 1.36, .95), (.4, 1.42, 1.14), (1.0, 1.12, .92), (1.3, .5, .45)], 2.8), HAIR, n=14)
+    if band:
+        with m.at(0, .72, -.26):
+            m.lathe([(1.4, -.24), (1.54, -.2), (1.54, .2), (1.4, .24)], band, 14, crease=60)
+    for side in (-1, 1):
+        x = side * .52
+        m.paint(face, [(x - side * .42, -.06), (x + side * .4, .26), (x + side * .36, -.14), (x, -.3), (x - side * .34, -.26)], '#fff6dc', .03, fine=1)
+        m.paint(face, oval(.13, .15, 7, x - side * .02, -.08), INK, .05, fine=1)
+        m.stroke(face, [(x - side * .5, .02), (x + side * .5, .42)], .2, lift=.07, steps=2)
+        for k in (0, .26):
+            m.stroke(face, [(side * .62, -.36 - k), (side * 1.06, -.3 - k)], .16, paint, .06, steps=3)
+    m.ball(0, -.24, face.front(0, -.24) + .04, .2, .24, .2, SKIN, 2.4, 7, m.ink * .6, 5)
+    m.stroke(face, [(-.4, -.62), (.1, -.78), (.6, -.5)] if look == 'sly' else [(-.45, -.74), (0, -.64), (.45, -.74)], .12, lift=.03, steps=2)
+
+
+def crewman(m, colors, cuff, arms=None):
+    """Corps d'un marin : pagne, ceinture, bracelets. `arms` dessine d'autres bras que ceux au repos."""
+    for side in (-1, 1):
+        x = side * .76
+        with m.joint('leg_left' if side > 0 else 'leg_right', x, CREW_HIP, 0):
+            m.tube([(x * .95, 2.5, 0), (x, 1.2, .05), (x, .4, 0)], [.56, .52, .44], SKIN, 7, 1, round_ends=False)
+            m.ball(x * 1.03, .32, .3, .46, .34, .8, SKIN, 2.5, 8, count=4)
+            m.lathe([(.5, .62), (.62, .66), (.62, 1.06), (.5, 1.1)], cuff, 8, x=x)
+    body = m.body(Body([(1.95, .95, .66), (3.0, 1.25, .82), (4.15, 1.84, .98, .04), (4.7, 1.4, .8), (5.05, .5, .42)], 2.5), SKIN, n=14)
+    m.stroke(body, [(0, 4.2), (0, 2.6)], .08, steps=1)
+    m.stroke(body, [(-1.3, 3.66), (-.5, 3.34), (0, 3.44), (.5, 3.34), (1.3, 3.66)], .08, steps=2)
+    collar = Body([(4.2, 1.9, 1.0, .03), (4.7, 1.45, .8, .03), (4.95, .9, .6, .03)], 2.5)
+    for i in range(7):
+        a = math.pi * (i + .5) / 7
+        x, y = -math.cos(a) * .98, 4.72 - math.sin(a) * .42
+        with m.at(x, y, collar.front(x, y) + .06, x * 18, -14):
+            m.slab([(-.16, .14), (.16, .14), (.11, -.22), (-.11, -.22)], .12, (GOLD, JADE, BONE)[i % 3], m.ink * .5)
+    kilt(m, colors[0], teeth=8)
+    m.lathe([(1.06, 2.06), (1.26, 2.12), (1.26, 2.5), (1.08, 2.56)], colors[1], 14)
+    if arms:
+        arms()
+        return
+    for side in (-1, 1):
+        with m.joint('arm_left' if side > 0 else 'arm_right', side * 1.6, CREW_SHOULDER, .1):
+            m.tube([(side * 1.6, 4.3, .05), (side * 2.02, 3.3, .08), (side * 2.0, 2.3, .2)], [.47, .48, .4], SKIN, 7, 1)
+            m.lathe([(.4, 2.5), (.54, 2.54), (.54, 2.86), (.4, 2.9)], cuff, 8, x=side * 2.0, z=.14)
+            m.ball(side * 2.0, CREW_REACH, .2, .5, .46, .5, SKIN, 2.8, 8, count=4)
+
+
+def crown(m, plumes):
+    """Plumes dressées derrière le bandeau : pour chacune, angle, longueur et couleur."""
+    for angle, long, color in plumes:
+        with m.at(math.sin(math.radians(angle)) * .9, .85, -.25, 0, -8, -angle):
+            m.feather(long, .62, color, m.ink * .7)
+
+
+def straw_hat(m):
+    m.lathe([(2.25, .7), (2.3, .8), (1.56, 1.06), (1.5, 1.36), (1.2, 1.98), (.35, 2.2)], [THATCH, THATCH, RED, THATCH, '#e8bb62'], 14, z=-.2)
+
+
+def shrunk(draw):
+    """Le personnage à la taille des marins du jeu."""
+    m = Model(.1, 63)
+    with m.at(s=CREW):
+        draw(m)
+    return m
+
+
+def hauler(m):
+    crewman(m, (RED, BONE), JADE)
+    with m.at(0, 6.05, .1):
+        crew_head(m, JADE, JADE)
+        with m.at(1.1, .8, .3, 0, -8, -24):
+            m.feather(1.3, .55, RED, m.ink * .7)
+    crew_tools(m)
+
+
+def deck_lookout(m):
+    crewman(m, (BONE, RED), GOLD)
+    with m.at(0, 6.05, .1):
+        crew_head(m, RED)
+        straw_hat(m)
+    crew_tools(m)
+
+
+def porter(m):
+    crewman(m, (GOLD, JADE), RED)
+    with m.at(0, 6.05, .1):
+        crew_head(m, GOLD, look='sly')
+        for side in (-1, 1):
+            # Deux tresses, nouées de rouge.
+            for i in range(3):
+                m.ball(side * 1.15, -1.0 - i * .4, .62, .27, .27, .25, HAIR, n=7, count=4)
+            m.ball(side * 1.15, -2.1, .62, .2, .16, .2, RED, n=7, count=4)
+    crew_tools(m)
+
+
+def boatswain(m):
+    """Le chef de bord : couronne courte et cape de feuilles."""
+    crewman(m, (JADE, GOLD), GOLD)
+    for i in range(7):
+        a = (i - 3) * 15
+        with m.at(math.sin(math.radians(a)) * 1.9, 4.75, -.82, 180, 168, a * .8):
+            m.feather(3.3, 1.05, (JADE, '#2f8f5a')[i % 2], m.ink * .8)
+    with m.at(0, 6.05, .1):
+        crown(m, [(k * 24, 1.35 - abs(k) * .12, (RED, GOLD, JADE)[abs(k)]) for k in (-2, 2, -1, 1, 0)])
+        crew_head(m, GOLD, RED)
+
+
+def grand_chief(m, arms=None):
+    """Le grand chef : coiffe en éventail, manteau de plumes et pectoral au soleil."""
+    crewman(m, (RED, GOLD), GOLD, arms)
+    for i in range(7):
+        a = (i - 3) * 15
+        with m.at(math.sin(math.radians(a)) * 1.9, 4.75, -.82, 180, 168, a * .8):
+            m.feather(3.4, 1.05, (RED, GOLD, BLUE)[i % 3], m.ink * .8)
+    for side in (-1, 1):
+        for k, c in ((0, RED), (1, GOLD)):
+            with m.at(side * (1.35 + k * .4), 4.85 - k * .2, .25, side * 40, 168, 0):
+                m.feather(1.1, .6, c, m.ink * .7)
+    with m.at(0, 3.85, 1.06, 0, -6):
+        m.slab(smooth([(-.55, .4), (0, .55), (.55, .4), (.62, -.05), (0, -.55), (-.62, -.05)], 2, True), .16, GOLD, m.ink * .8)
+        m.slab(oval(.22, .22, 9), .22, JADE, m.ink * .4)
+    with m.at(0, 6.05, .1):
+        crown(m, [(k * 21, 2.5 - abs(k) * .08, (RED, GOLD, BLUE)[abs(k) % 3]) for k in (-4, 4, -3, 3, -2, 2, -1, 1, 0)])
+        crew_head(m, RED, GOLD)
+
+
+def flagship_chief(m, x, y, z):
+    """Le grand chef debout à la proue, tourné vers l'avant, son bâton au soleil dans la main."""
+    def arms():
+        m.tube([(1.6, 4.3, .05), (2.6, 3.4, 0), (1.5, 2.45, .7)], [.47, .48, .4], SKIN, 9, 3)
+        m.ball(1.4, 2.45, .8, .5, .46, .5, SKIN, 2.8, 9, count=6)
+        with m.joint('chief_arm', -1.6, CREW_SHOULDER, .1):
+            m.tube([(-1.6, 4.3, .05), (-2.5, 3.6, .3), (-2.5, 4.1, 1.2)], [.47, .48, .4], SKIN, 9, 3)
+            m.ball(-2.5, 4.25, 1.35, .52, .48, .52, SKIN, 2.8, 9, count=6)
+            m.log((-2.5, .1, 1.35), (-2.5, 7.0, 1.35), .16)
+            with m.at(-2.5, 7.6, 1.35):
+                m.slab(oval(.8, .8, 16), .34, JADE)
+                for yaw in (0, 180):
+                    with m.at(yaw=yaw):
+                        sun(m, .34, .2)
+    with m.at(x, y, z, 90, s=.43), m.joint('chief', 0, 0, 0):
+        grand_chief(m, arms)
 
 
 def canoe_slip():
@@ -1595,9 +1794,18 @@ MODELS = {
     'islander_storehouse_2': (storehouse_2, 1.0), 'islander_storehouse_3': (storehouse_3, 1.0), 'islander_storehouse_4': (storehouse_4, 1.0), 'islander_storehouse_5': (storehouse_5, 1.0),
 }
 
+CREWS = {
+    'islander_sailors': {'sailor_0': hauler, 'sailor_1': deck_lookout, 'sailor_2': porter},
+    'islander_captains': {'captain_0': boatswain, 'captain_1': grand_chief},
+}
+
+
 def make(name):
     if name == 'islander_labourers':
         marmoset_worker().write_figures(FOLDER / f'{name}.glb', 'labourer', CREW_PLACES, WORKER_LIMBS)
+        return
+    if name in CREWS:
+        Model.write_crew(FOLDER / f'{name}.glb', {title: shrunk(draw) for title, draw in CREWS[name].items()}, CREW_LIMBS)
         return
     build, scale = MODELS[name]
     # Les pirogues sont dessinées dans leur longueur : leur avant est déjà vers +X.
@@ -1606,4 +1814,4 @@ def make(name):
 
 if __name__ == '__main__':
     with Pool(3) as pool:
-        pool.map(make, sys.argv[1:] or [*MODELS, 'islander_labourers'], 1)
+        pool.map(make, sys.argv[1:] or [*MODELS, *CREWS, 'islander_labourers'], 1)
