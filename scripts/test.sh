@@ -15,6 +15,7 @@ if [ "${1:-}" = --lot ]; then
         # Secondes mesurées sur GitHub, la plus lente de trois fois ; 4 pour les autres.
         long["test/full_match/full_match_test.gd"] = 400
         long["test/full_match/peaceful_match_test.gd"] = 243
+        long["test/bots/computer_player_test.gd"] = 130
         long["test/sim/upgrade_test.gd"] = 114
         long["test/game/main_scene_test.gd"] = 105
         long["test/sim/navigation_test.gd"] = 96

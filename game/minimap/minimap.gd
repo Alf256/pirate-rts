@@ -1,23 +1,45 @@
 class_name Minimap
 extends Control
-## Carte réduite, ronde, dans le cadre de la faction jouée. Le nord y est toujours en haut,
-## comme sur le cadre ; c'est la part affichée qui tourne avec la caméra. Clic gauche ou
-## glisser : la caméra va à cet endroit. Clic droit : les navires sélectionnés s'y rendent.
+## Carte réduite, dans une montre aux couleurs de la faction jouée. C'est une boussole : son
+## haut est toujours celui de l'écran, la carte et les points cardinaux tournent avec la vue,
+## et l'aiguille montre où le vent pousse. Clic gauche ou glisser : la caméra va à cet
+## endroit. Clic droit : les navires sélectionnés s'y rendent.
 
 signal looked_at(point: Vector2)
 signal destination_chosen(point: Vector2)
 
-const FRAMES: Dictionary[int, Texture2D] = {
-	Faction.FRENCH: preload("res://assets/hud/minimap/french.webp"),
-	Faction.SPANISH: preload("res://assets/hud/minimap/spanish.webp"),
-	Faction.PIRATE: preload("res://assets/hud/minimap/pirate.webp"),
-	Faction.ISLANDER: preload("res://assets/hud/minimap/islander.webp"),
+const FRAMES: Dictionary[int, String] = {
+	Faction.FRENCH: "french",
+	Faction.SPANISH: "spanish",
+	Faction.PIRATE: "pirate",
+	Faction.ISLANDER: "islander",
 }
-## Milieu, rayon évidé et rayon extérieur du cadre, en part de son côté
-## (`tools/models/minimap_frames.py`).
-const MIDDLE: Vector2 = Vector2(625.5, 644.0) / 1254.0
-const HOLE: float = 376.0 / 1254.0
-const RIM: float = 570.0 / 1254.0
+const PIECE_PATH: String = "res://assets/hud/minimap/%s_%s.webp"
+## Mesures de la montre, en rayons de son boîtier (`tools/models/watch.py`), et ce rayon en
+## part du côté de ce contrôle.
+const UNIT: float = 1.0 / 2.5
+const MIDDLE: Vector2 = Vector2(0.5, 1.44 * UNIT)
+const HOLE: float = 0.735 * UNIT
+const RIM: float = 1.045 * UNIT
+const RING_SIDE: float = 2.0 * UNIT
+const HAND_SIDE: float = 1.5 * UNIT
+const CARDINAL_SIDE: float = 0.2 * UNIT
+const CARDINAL_PLACE: float = 0.808 * UNIT
+## Cadran du jour et de la nuit, accroché au boîtier.
+const DIAL_SIDE: float = 0.56 * UNIT
+const DIAL_PLACE: Vector2 = Vector2(-0.8904, -0.6957) * UNIT
+## Où est chaque pastille sur la carte.
+const CARDINALS: Dictionary[String, Vector2] = {
+	"n": Vector2.UP, "e": Vector2.RIGHT, "s": Vector2.DOWN, "o": Vector2.LEFT,
+}
+const WIND_HELP: String = (
+	"L'aiguille montre où le vent pousse les navires.\n"
+	+ "Dans ce sens : %d %% plus vite. En face : %d %% plus lent.\n"
+	+ "Il tourne dans %d s.\n"
+	+ "Glissez avec le clic molette pour tourner la vue, N pour la remettre droite."
+)
+## Part de l'écart que l'aiguille rattrape en une seconde.
+const HAND_SPEED: float = 4.0
 ## Part de la demi-diagonale de la carte qui se voit : le reste, quatre bouts de mer, passe
 ## sous le cadre pour que la carte soit plus grande.
 const SHOWN: float = 0.875
@@ -69,25 +91,38 @@ var _from_map: Transform2D
 var _camera_area: Rect2
 var _camera_yaw: float = 0.0
 var _is_dragging: bool = false
+var _faction: int = -1
+var _hand: Texture2D
+## Cap du vent montré par l'aiguille, sur la carte.
+var _wind_heading: float = 0.0
 var _alert_place: Vector2
 var _alert_left: float = 0.0
 
 @onready var _terrain: MinimapTerrain = $Terrain
-@onready var _frame: TextureRect = $Frame
+@onready var _case: TextureRect = $Case
+@onready var _ring: TextureRect = $Ring
+@onready var _dial: DayDial = $DayDial
+@onready var _cardinals: Dictionary[String, TextureRect] = {
+	"n": $North, "e": $East, "s": $South, "o": $West,
+}
 
 
 func setup(map: SeaMap, camera: MatchCamera, fog: FogDisplay) -> void:
 	_map = map
 	_camera = camera
 	_fog = fog
+	_camera_yaw = camera.yaw()
 	resized.connect(_refit)
 	_refit()
 
 
 func show_view(view: PlayerView) -> void:
+	if _view == null:
+		_wind_heading = view.wind.heading
 	_view = view
-	_frame.texture = FRAMES.get(view.faction_of(view.player_id), FRAMES[Faction.FRENCH])
+	_dress(view.faction_of(view.player_id))
 	_terrain.show_seen(_fog)
+	_dial.show_view(view)
 	queue_redraw()
 
 
@@ -98,6 +133,15 @@ func show_alert(place: Vector2) -> void:
 
 func is_alerting() -> bool:
 	return _alert_left > 0.0
+
+
+## Sens de l'aiguille du vent, et du nord, à l'écran.
+func wind_way() -> Vector2:
+	return _from_map.basis_xform(Vector2.from_angle(_wind_heading)).normalized()
+
+
+func north() -> Vector2:
+	return _from_map.basis_xform(Vector2.UP).normalized()
 
 
 ## Endroit de ce contrôle où se trouve un point de la carte.
@@ -115,11 +159,24 @@ func _process(delta: float) -> void:
 	if is_alerting():
 		_alert_left -= delta
 		queue_redraw()
-	var area: Rect2 = _camera.visible_area()
-	if area != _camera_area or _camera.yaw() != _camera_yaw:
-		_camera_area = area
-		_camera_yaw = _camera.yaw()
+	if _view != null and not is_equal_approx(_wind_heading, _view.wind.heading):
+		_wind_heading = lerp_angle(_wind_heading, _view.wind.heading, minf(HAND_SPEED * delta, 1.0))
 		queue_redraw()
+	if _camera.yaw() != _camera_yaw:
+		_camera_yaw = _camera.yaw()
+		_refit()
+	var area: Rect2 = _camera.visible_area()
+	if area != _camera_area:
+		_camera_area = area
+		queue_redraw()
+
+
+## Le boîtier répond du vent ; la carte reste libre de toute bulle.
+func _get_tooltip(at: Vector2) -> String:
+	if _view == null or _is_in_hole(at):
+		return ""
+	var share: int = roundi(_view.balance().wind_effect * 100.0)
+	return WIND_HELP % [share, share, ceili(_view.wind.time_left)]
 
 
 ## Autour du cadre rond, les clics passent à la mer.
@@ -154,6 +211,7 @@ func _is_in_hole(point: Vector2) -> bool:
 
 
 func _draw() -> void:
+	_draw_hand()
 	for deposit: Deposit in _map.deposits:
 		if not _fog.is_known(deposit.position):
 			continue
@@ -173,6 +231,16 @@ func _draw() -> void:
 	)
 	view_corners.append(view_corners[0])
 	draw_polyline(view_corners, CAMERA_COLOR, 1.5, true)
+
+
+## L'aiguille tourne sous les navires et les ports, qu'elle ne cache donc pas.
+func _draw_hand() -> void:
+	if _hand == null:
+		return
+	var side: float = size.x * HAND_SIDE
+	draw_set_transform(size * MIDDLE, wind_way().angle())
+	draw_texture_rect(_hand, Rect2(-side / 2.0, -side / 2.0, side, side), false)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_view() -> void:
@@ -237,15 +305,48 @@ func _refit() -> void:
 	_from_map = _fit(_map.bounds)
 	_terrain.show_map(_map)
 	_terrain.transform = _from_map
+	_put(_dial, size * MIDDLE + DIAL_PLACE * size.x, size.x * DIAL_SIDE)
+	_turn_ring()
 	queue_redraw()
 
 
-## Place la carte dans le cercle évidé, à plat et le nord en haut.
+func _dress(faction: int) -> void:
+	if faction == _faction:
+		return
+	_faction = faction
+	_case.texture = _piece("case")
+	_ring.texture = _piece("ring")
+	_hand = _piece("hand")
+	_dial.dress(_piece("dial"))
+	for point: String in _cardinals:
+		_cardinals[point].texture = _piece(point)
+
+
+func _piece(piece: String) -> Texture2D:
+	return load(PIECE_PATH % [FRAMES.get(_faction, FRAMES[Faction.FRENCH]), piece])
+
+
+## Les lettres font le tour avec la lunette, mais restent droites.
+func _turn_ring() -> void:
+	var middle: Vector2 = size * MIDDLE
+	_put(_ring, middle, size.x * RING_SIDE)
+	_ring.rotation = north().angle() + PI / 2.0
+	for point: String in _cardinals:
+		var way: Vector2 = _from_map.basis_xform(CARDINALS[point]).normalized()
+		_put(_cardinals[point], middle + way * size.x * CARDINAL_PLACE, size.x * CARDINAL_SIDE)
+
+
+func _put(piece: Control, middle: Vector2, side: float) -> void:
+	piece.size = Vector2.ONE * side
+	piece.pivot_offset = piece.size / 2.0
+	piece.position = middle - piece.size / 2.0
+
+
+## Place la carte dans le cercle évidé, vue d'en haut et tournée comme l'écran.
 func _fit(bounds: Rect2) -> Transform2D:
 	var ratio: float = size.x * HOLE / (bounds.size.length() / 2.0 * SHOWN)
-	return Transform2D(
-		0.0, Vector2.ONE * ratio, 0.0, size * MIDDLE - bounds.get_center() * ratio
-	)
+	var turned: Transform2D = MatchCamera.flat_at(_camera_yaw).scaled(Vector2.ONE * ratio)
+	return turned.translated(size * MIDDLE - turned * bounds.get_center())
 
 
 ## Là où elle attend, ou sur l'unité qui la porte.

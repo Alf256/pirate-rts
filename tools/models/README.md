@@ -67,7 +67,8 @@ Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers 
 - **Fumée** (`assets/effects/puff.png`) : `python3 tools/models/smoke_texture.py`, pour les cheminées, les tirs et les naufrages.
 - Les quatre scripts ci-dessus demandent `numpy`, `scipy` et `pillow`. Seuls les sols partent d'images à télécharger.
 - **Feuillages** (`assets/models/foliage.webp`) : peints par `foliage.js` à chaque `npm run build`, partagés par toutes les plantes. La moitié basse vient de Poly Haven : `wilds.js` y range la matière de chaque rocher et plante allégés, et photographie un rameau de l'arbre des îles pour en couvrir la couronne. `crops.js` y range de même le maïs, gardé avec sa licence dans `corn/`, et les buissons à épices, puis les plante dans les champs.
-- **Cadres de la minimap** (`assets/hud/minimap/`) : dessinés par ChatGPT pour Alf. `python3 tools/models/minimap_frames.py dossier_des_images`, depuis la racine du dépôt, avec `numpy` et `pillow`, en évide le centre et garde les pointes des points cardinaux.
+- **Montre de la minimap** (`assets/hud/minimap/`) : modélisée et photographiée par `watch.py`, avec Blender (`pip install bpy numpy pillow`). Le mode d'emploi est en tête du fichier. Les armoiries viennent des cadres dessinés par ChatGPT pour Alf ; la lumière est Studio Small 09 de Poly Haven (CC0). Le soleil, la lune, les ciels et les mers du petit cadran sont peints à l'huile par `day_dial.py`.
+- **Montre des Indigènes** (`assets/hud/minimap/islander_*.webp`) : dessinée par `docs/concepts/indigenes/minimap_frame.py`, aux mêmes mesures. Rien n'est téléchargé.
 - **Boussole** (`assets/models/compass.webp`) : plus affichée depuis l'écran de lancement animé, gardée pour resservir ; photographiée par `compass.js` sur fond transparent.
 - **Vagues et écume** (`assets/world/waves.webp`, `foam.webp`) : calculées par `python3 tools/models/sea_textures.py`, avec `numpy` et `pillow`. Rien n'est téléchargé. Les vagues sont 32 images empilées d'une houle qui boucle en 8 secondes ; les constantes du début du script sont aussi dans `sea.gdshader`.
 - **Carte au trésor du brouillard** (`assets/world/chart.webp`, `chart_marks.webp`) : dessinée par `python3 tools/models/chart_textures.py`, avec `numpy`, `scipy` et `pillow`, à partir de l'icône et de la police du jeu. Rien n'est téléchargé.
@@ -90,7 +91,10 @@ Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers 
 | `cart_dress.js` | Peinture, ferrures, bâche et blason d'une charrette, un modèle par camp |
 | `sawmill.js` | La cour de la scierie, sa roue et ses lames qui bougent |
 | `farms.js` | Champs de maïs, champ de blé d'un moulin et plantations d'épices, sauvages et exploités, en trois dispositions, à la taille des fermiers |
-| `bakeries.js` | Boulangerie d'un champ français, un modèle par niveau : four, puis longère bretonne |
+| `bakeries.js` | Boulangerie d'un champ français, un modèle par niveau : four rond, puis sa maison de pierre |
+| `french_farm.js` | Ferme française, un modèle par niveau : une cour de pierre et d'ardoise qui se ferme |
+| `carpentries.js` | Charpenterie fine de la scierie française, un modèle par niveau : atelier de pierre et établi, puis séchoir d'ardoise, fermes de charpente assemblées, chèvre de levage et carcasse de navire sur cale. |
+| `schools.js` | École des mousses de la cabane de pêcheur française, un modèle par niveau : petite école d'ardoise grise et mât d'exercice, puis hangar aux chaloupes, aile-dortoir, tour de guet et portail |
 | `camps.js` | Ce que les autres dispositions ajoutent au camp de trappeurs, à la carrière et à la mine |
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `wilds.js` | Rochers et plantes de Poly Haven, allégés, de près et de loin |
@@ -120,7 +124,7 @@ Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers 
 | `upgrade_works.js` | Échafaudages et matériaux d'une amélioration : maisons d'exploitation, moulins et port. Ceux des bâtiments viennent de leur chantier |
 | `slips.js` | Quille et membrures de chaque petit navire sur sa cale, relevées sur sa vraie coque |
 | `upgrades.js`, `late_upgrades.js` | Détails ajoutés aux bâtiments et au port aux niveaux 2 et 3, puis 4 et 5, les mêmes pour toutes les civilisations. Ceux du port, à la hauteur de son quai : `port_upgrades.js`. Pièces communes : `upgrade_parts.js` |
-| `houses.js`, `roofs.js`, `towers.js` | Murs, baies, toits et tours, dans le style de chaque civilisation |
+| `houses.js`, `roofs.js`, `chimneys.js`, `towers.js` | Murs, baies, toits, cheminées et tours, dans le style de chaque civilisation |
 | `props.js` | Objets posés dans les ports : caisses, canons, étals, barques… |
 | `yards.js` | Abords des maisons et des quais : clôtures, potagers, linge, bûches, poissons, filets, enseignes |
 | `benches.js` | Postes de travail devant les bâtiments : l'ouvrage, et le repère du figurant qui s'y tient |

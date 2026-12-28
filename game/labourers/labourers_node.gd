@@ -127,6 +127,11 @@ func go_home(way: Array[Vector3], is_late: bool) -> void:
 			trip.finish()
 
 
+## Ils connaissent déjà leur chemin : inutile de le chercher encore.
+func is_homeward() -> bool:
+	return _is_homeward
+
+
 ## À l'aurore, ils reviennent par le même chemin.
 func come_back() -> void:
 	_is_homeward = false

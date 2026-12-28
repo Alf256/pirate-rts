@@ -228,7 +228,7 @@ static func repair(view: PlayerView, port: Port, index: int) -> BarAction:
 	var building: int = port.buildings[index]
 	var place: Vector2 = port.building_places[index]
 	var lost: float = port.damage_of(index)
-	var solidity: float = balance.building_solidity(port.owner_id, port.building_levels[index])
+	var solidity: float = port.solidity_of(balance, index)
 	var action := BarAction.create(
 		REPAIRS[building],
 		"Réparer",

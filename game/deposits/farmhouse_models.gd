@@ -26,6 +26,14 @@ const HOUSES: Dictionary[int, Array] = {
 		preload("res://assets/models/farmhouse_pirate_5.glb"),
 	],
 }
+## La ferme française, à la place de sa maison (`french_farm.js`).
+const FRENCH_FARMS: Array[PackedScene] = [
+	preload("res://assets/models/farm_french_1.glb"),
+	preload("res://assets/models/farm_french_2.glb"),
+	preload("res://assets/models/farm_french_3.glb"),
+	preload("res://assets/models/farm_french_4.glb"),
+	preload("res://assets/models/farm_french_5.glb"),
+]
 ## À côté d'une carrière. Celle que prend un autre camp reste française.
 const INDIGO_WORKS: Array[PackedScene] = [
 	preload("res://assets/models/indigo_works_1.glb"),
@@ -116,6 +124,22 @@ const BAKERIES: Array[PackedScene] = [
 	preload("res://assets/models/bakery_4.glb"),
 	preload("res://assets/models/bakery_5.glb"),
 ]
+## L'école des mousses de la cabane d'un pêcheur français (`schools.js`).
+const SCHOOLS: Array[PackedScene] = [
+	preload("res://assets/models/school_1.glb"),
+	preload("res://assets/models/school_2.glb"),
+	preload("res://assets/models/school_3.glb"),
+	preload("res://assets/models/school_4.glb"),
+	preload("res://assets/models/school_5.glb"),
+]
+## La charpenterie fine d'une scierie française (`carpentries.js`).
+const CARPENTRIES: Array[PackedScene] = [
+	preload("res://assets/models/carpentry_1.glb"),
+	preload("res://assets/models/carpentry_2.glb"),
+	preload("res://assets/models/carpentry_3.glb"),
+	preload("res://assets/models/carpentry_4.glb"),
+	preload("res://assets/models/carpentry_5.glb"),
+]
 ## La clôture d'une scierie sans extension (`sawmill_extensions.js`). Ensuite, `FarmFence`.
 const SAWMILL_FENCE: PackedScene = preload("res://assets/models/sawmill_fence.glb")
 ## La scie à eau et la pépinière d'une scierie, dans le repère de celle-ci (`sawmill_extensions.js`).
@@ -167,7 +191,9 @@ const NURSERIES: Dictionary[int, Array] = {
 }
 
 
-static func house_scene(faction: int, level: int) -> PackedScene:
+static func house_scene(faction: int, level: int, goods: int) -> PackedScene:
+	if goods == Goods.FOOD and _of(HOUSES, faction) == HOUSES[Faction.FRENCH]:
+		return FRENCH_FARMS[level - 1]
 	return _of(HOUSES, faction)[level - 1]
 
 
@@ -195,6 +221,14 @@ static func yard_scene(extension: int, faction: int, level: int) -> PackedScene:
 
 static func bakery_scene(level: int) -> PackedScene:
 	return BAKERIES[level - 1]
+
+
+static func school_scene(level: int) -> PackedScene:
+	return SCHOOLS[level - 1]
+
+
+static func carpentry_scene(level: int) -> PackedScene:
+	return CARPENTRIES[level - 1]
 
 
 static func mill_scene(faction: int, level: int) -> PackedScene:

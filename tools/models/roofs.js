@@ -185,17 +185,6 @@ export function dormer(b, style, faction, x, y, z, turn = 0) {
   });
 }
 
-/** Souche de cheminée, du point donné jusqu'à `top`. */
-export function chimney(b, tile, x, y, z, top, width = 0.36) {
-  b.box(tile, [width, top - y, width], x, (top + y) / 2, z);
-  b.box(tile, [width + 0.12, 0.09, width + 0.12], x, top - 0.12, z);
-  b.box('coal', [width * 0.75, 0.05, width * 0.75], x, top + 0.005, z);
-  for (const side of [-1, 1]) {
-    b.cylinder('terracotta', [0.055, 0.075, 0.2, 7], x + side * width * 0.22, top + 0.1, z);
-  }
-  b.mark('smoke', x, top + 0.2, z);
-}
-
 /** Coupole sur son tambour, avec un épi doré. */
 export function dome(b, tile, x, y, z, radius) {
   const profile = [[1.12, 0], [1, 0.12], [0.93, 0.42], [0.72, 0.72], [0.4, 0.94], [0.1, 1.04]];

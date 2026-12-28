@@ -12,6 +12,8 @@ const float TILES[] = { 2.6, 3.0, 5.0 };
 const float KERB = 0.1;
 
 uniform int paving = 0;
+// Un sentier : terre plus sombre au milieu, bord net et liseré de terre retournée.
+uniform bool is_trail = false;
 uniform sampler2D noise : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray pavings : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 // Rouge et vert : relief. Bleu : rugosité.
@@ -34,7 +36,13 @@ void fragment() {
 	vec3 surface = texture(surfaces, place).rgb;
 	float worn = (broad - 0.5) * 0.5 + (fine - 0.5) * 0.35;
 	float paved;
-	if (paving == EARTH) {
+	if (is_trail) {
+		float ragged = edge + worn * 0.22;
+		float middle = smoothstep(-0.04, -0.3, ragged);
+		color *= mix(vec3(0.62, 0.52, 0.44), vec3(1.12, 0.98, 0.84), middle);
+		color *= mix(0.82, 1.15, fine);
+		paved = 1.0 - smoothstep(-0.02, 0.05, ragged);
+	} else if (paving == EARTH) {
 		// Deux ornières et un bord irrégulier.
 		float rut = smoothstep(0.16, 0.0, abs(edge + 0.42 + worn * 0.15));
 		color *= mix(vec3(1.18, 1.14, 1.08), vec3(0.82, 0.78, 0.74), rut * 0.8);
@@ -52,5 +60,6 @@ void fragment() {
 	vec2 slope = (surface.rg * 2.0 - 1.0) * vec2(1.0, -1.0) * paved;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz * 0.9);
 	// L'herbe grignote le bas-côté.
-	ALPHA = mix((1.0 - smoothstep(-0.02, 0.26, edge + worn * 0.7)) * 0.6, 1.0, paved);
+	float verge = is_trail ? 0.1 : 0.26;
+	ALPHA = mix((1.0 - smoothstep(-0.02, verge, edge + worn * (is_trail ? 0.22 : 0.7))) * 0.6, 1.0, paved);
 }

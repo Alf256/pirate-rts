@@ -8,6 +8,7 @@ No existing artwork is read or changed. Requires NumPy, SciPy, Pillow.
 from pathlib import Path
 import numpy as np
 from scipy.ndimage import map_coordinates, gaussian_filter
+from scipy.spatial import cKDTree
 from PIL import Image
 
 N = 512
@@ -72,6 +73,30 @@ def courses(rng, rows, columns, jitter, warp=.006, stagger=True):
                         nails=np.maximum(nails,n)
     return edge, stone_value, stone_tone, along, nails
 
+def wild_stones(rng, count, gap=.14, stray=.36, warp=.012):
+    """Stones of every shape and size, laid without rows: the cells around strayed seeds.
+    `count`: seeds along one side, `gap`: share of missing ones, whose neighbours grow.
+    Same results as `courses`, and it wraps at the texture boundary too.
+    """
+    seeds=np.array([((c+(r%2)*.5+.5+rng.uniform(-stray,stray))/count,(r+.5+rng.uniform(-stray,stray))/count)
+                    for r in range(count) for c in range(count) if rng.random()>gap])%1
+    around=np.concatenate([seeds+(i,j) for i in (-1,0,1) for j in (-1,0,1)])
+    wx=(X+(field(rng,24)-.5)*warp+(field(rng,73)-.5)*warp*.5)%1
+    wy=(Y+(field(rng,28)-.5)*warp+(field(rng,78)-.5)*warp*.5)%1
+    place=np.stack([wx,wy],-1)
+    _,near=cKDTree(around).query(place,k=7)
+    own=around[near[...,0]]
+    # Corners are worn: the closest joints add up instead of meeting in a sharp point.
+    joints=[]
+    for k in range(1,7):
+        other=around[near[...,k]]
+        span=np.linalg.norm(other-own,axis=-1)
+        joints.append(((other-place)**2).sum(-1)/(2*span)-((own-place)**2).sum(-1)/(2*span))
+    joints=np.sort(np.stack(joints),axis=0)
+    edge=1.7*joints[0]-.35*np.maximum(0,.02-joints[1])
+    which=near[...,0]%len(seeds)
+    return edge.astype(np.float32), rng.uniform(.80,1.18,len(seeds))[which], rng.uniform(-1,1,len(seeds))[which]
+
 def wood(rng, base, rows=6, columns=2, silver=0.0, crate=False):
     broad=fnoise(rng,[4,13,35],[.48,.33,.19])-.5
     warp=fnoise(rng,[(8,5),(21,8),(53,18)],[.55,.3,.15])-.5
@@ -123,11 +148,12 @@ def wood(rng, base, rows=6, columns=2, silver=0.0, crate=False):
                 h-=.13*pin
     return rgb,h,rough,ao
 
-def masonry(rng, base, rows, columns, paving=False):
+def masonry(rng, base, rows, columns, paving=False, wild=False):
     broad=fnoise(rng,[5,14,39],[.45,.35,.2])-.5
     grit=fnoise(rng,[64,140,270],[.40,.38,.22])-.5
     stonegrain=field(rng,32,55)-.5
-    edge,tint,tone,along,_=courses(rng,rows,columns,.40,.011 if paving else .008,True)
+    if wild: edge,tint,tone=wild_stones(rng,rows)
+    else: edge,tint,tone,_,_=courses(rng,rows,columns,.40,.011 if paving else .008,True)
     # Imperfect chiselled edges and mortar recession.
     chips=(field(rng,77)-.5)*.003
     face=smooth(.003,.020,edge+chips)
@@ -244,14 +270,14 @@ def make(name,seed):
     elif name=="greyPlanks": result=wood(rng,[111,105,87],silver=.73)
     elif name=="stone": result=masonry(rng,[138,129,112],6,4)
     elif name=="redRoof": result=clay(rng,[143,74,54])
-    elif name=="blueRoof": result=shingles(rng,[88,99,115],False)
+    elif name=="blueRoof": result=shingles(rng,[97,99,102],False)
     elif name=="orangeRoof": result=clay(rng,[196,122,74])
     elif name=="shingles": result=shingles(rng,[111,96,74],True)
     elif name=="plaster": result=plaster(rng,[219,207,181])
     elif name=="whitePlaster": result=plaster(rng,[232,227,210])
     elif name=="ochrePlaster": result=plaster(rng,[221,185,124])
     elif name=="paleStone": result=masonry(rng,[168,151,121],5,4)
-    elif name=="paving": result=masonry(rng,[146,133,108],6,5,True)
+    elif name=="paving": result=masonry(rng,[146,133,108],11,11,True,True)
     elif name=="thatch": result=thatch(rng)
     elif name=="crateSide": result=wood(rng,[137,101,62],rows=4,columns=2,crate=True)
     else: raise ValueError(name)

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sawhorse } from './benches.js';
 import { Builder, PAVERS } from './builder.js';
+import { campChimney } from './chimneys.js';
 import { GROUND as FLOOR } from './courts.js';
 import { arcade, house, levelsOf, STYLES } from './houses.js';
 import { wayDecks, wayFrame, wayPiles } from './launchways.js';
@@ -498,9 +499,7 @@ function waysFifth(b, style) {
   const [{ x, plan }] = BODIES.ways(style);
   b.at(FACADE - 3, GROUND, 2.75, TOWARDS_SEA, () => {
     house(b, style, { w: 1.6, d: 1.9, storeys: 1, tall: 1.4, hasDoor: false, isPlain: true, ...(isPirate && { roof: 'canvas' }) });
-    b.box('stone', [0.6, 3.6, 0.6], -0.35, 1.8, -0.5);
-    b.box('paleStone', [0.72, 0.14, 0.72], -0.35, 3.6, -0.5);
-    b.mark('smoke', -0.35, 3.75, -0.5);
+    campChimney(b, style, -0.35, 0, -0.5, 3.6);
   });
   const { from, height } = levelsOf(style, plan).at(-1);
   const ridge = GROUND + from + height + plan.d * { pirate: 0.56, french: 0.46, spanish: 0.36, english: 0.58 }[style.faction];

@@ -51,6 +51,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Chaland | `lighter` | Barque à fond plat amarrée au quai d'un port, que des porteurs déchargent ; un décor |
 | Tournée | `TownLife.Rounder` | Habitant qui travaille à un poste puis marche au suivant (`round_<rôle>`) |
 | Poules | `HenFlock` | Volaille d'une cour, libre dans son terrain (`pen_hen`) ; un décor |
+| Ferme | `Deposit.title`, `FarmhouseModels.FRENCH_FARMS` | Le champ de nourriture des Français : mêmes règles que « Champ », avec un autre nom et ses propres modèles |
 | Moulin à vent | `FarmExtension.MILL`, `Port.mill_level`, `FarmYard.mill_place`, `YardExtensionNode` | Extension d'un champ de nourriture, qui accélère sa production ; le joueur le pose dans le domaine de la ferme. Rien à voir avec la poudrière (`POWDER_MILL`) |
 | Boulangerie | `FarmExtension.BAKERY`, `Port.bakery_level`, `FarmYard.bakery_place`, `YardExtensionNode` | Extension d'un champ de nourriture français : chantiers plus rapides et soldats moins chers dans la colonie |
 | Champ de blé | `FarmYard.wheat_place`, `WheatFieldNode` | Second champ, qui vient avec le moulin et se moissonne comme le premier ; un décor |
@@ -80,6 +81,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Extension du port | `PortExtension` | Bâtiment qui agrandit le port au lieu de se poser en ville : entrepôt et chantier naval le long du rivage, Fort autour du port |
 | Aile du port | `PortWing`, `WingModel` | Ce qu'une extension ajoute au port : un quai (`quay`) et un deuxième rang vers les terres (`yard`), faits de tronçons |
 | Plan du port | `PortPlan`, `SeaMap.port_plan` | Place de chaque aile et des murs du Fort, propre à chaque port et déduite de la carte |
+| Place gardée | `PortPlan.reserve`, `PortOutline` | Tout ce que l'entrepôt, le chantier naval et l'enceinte du Fort occuperont, bâtis ou non : ni route, ni bâtiment, ni clôture |
 | Rivage | `Waterfront` | Ligne douce qui suit la côte des deux côtés d'un port ; ses ailes la longent |
 | Cale du port | `Slipway` | Là où un port construit son navire : sur la rampe du chantier naval (`slipways.js`, `launchways.js`), sinon à côté du port |
 | Mise à l'eau | `Launching`, `LaunchSystem` | Trajet d'un navire neuf, de sa cale à la mer. Intouchable et sans ordres jusqu'au bout |
@@ -139,11 +141,14 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Raffinage | `RefiningSystem` | Fabrication de rhum, de toile ou de poudre noire par un bâtiment, avec le stock de son port ; la recette (`recipe`) dit ce qu'il faut |
 | Amélioration d'un bâtiment | `UpgradeSystem` | Passage d'un bâtiment, ou du port, au niveau suivant (`building_levels`, `Port.level`) contre des ressources |
 | Chantier, travaux | `Worksite`, `WorksiteSystem` | Bâtiment, exploitation, amélioration ou réparation en cours (`Kind`) ; il a un prix (`price`), ce qui est arrivé (`brought`) et le travail fait (`work_done`). À ne pas confondre avec le chantier naval (`SHIPYARD`) |
-| Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière ou indigoterie, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
+| Extension d'une exploitation | `FarmExtension`, `FarmExtensionSystem`, `Worksite.Kind.EXTENSION` | Réserve, moulin, scie à eau, pépinière, indigoterie, école des mousses ou charpenterie fine, ajouté à une exploitation bâtie puis amélioré jusqu'au niveau 5. Rien à voir avec une extension du port (`PortExtension`) |
 | Place d'une extension | `ExtensionSpot`, `Port.extension_spots`, `ExtensionGround`, `ExtensionPlacement`, `Balance.extension_reach` | Où le joueur a posé une extension d'exploitation, et ses crans de rotation |
+| Chemin de terre | `FarmTrails`, `TrailNetwork` | Sentier d'un domaine, de la porte de sa maison à celle de chaque extension, et entre ses champs |
 | Domaine | `FarmDomain`, `FarmFence` | L'ouvrage, sa maison et les extensions posées autour, dans une seule clôture |
 | Scie à eau | `FarmExtension.WATER_SAW`, `Port.building_saws` | Extension d'une scierie, qui accélère sa production |
 | Domaine de la scierie | `SawmillYard` | Sa cour close, avec la place de la scie à eau et de la pépinière de chaque côté |
+| Charpenterie fine | `FarmExtension.CARPENTRY`, `Port.building_carpentries`, `Port.carpentry_level`, `Port.solidity_of`, `Balance.carpentry_bonus` | Extension de la scierie française : tous les bâtiments de la colonie encaissent plus de dégâts |
+| École des mousses | `FarmExtension.SCHOOL`, `Port.building_schools`, `Port.school_level`, `Balance.school_experience` | Extension de la cabane de pêcheur française : les navires lancés par la colonie commencent avec de l'expérience |
 | Pépinière | `FarmExtension.NURSERY`, `Port.building_nurseries`, `Balance.nursery_speed` | Extension d'une scierie : les arbres repoussent plus vite autour d'elle |
 | Indigoterie | `FarmExtension.INDIGO_WORKS`, `Port.indigo_level`, `YardExtensionNode` | Extension de la carrière des Français, qui donne de l'indigo ; elle tient dans la cour la place qu'un champ garde à son moulin |
 | Indigo | `Goods.INDIGO` | Teinture bleue, la seule ressource que seuls les Français savent faire ; un voleur en tire deux fois plus de points |
@@ -243,10 +248,12 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Route d'une quête | `Quest.route`, `SeaRoute` | Trajet dessiné à l'encre pour celui qui a la quête ; il ne dit pas où sont les navires |
 | Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
 | Étage | `Skill.stage` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
-| Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie : jour, crépuscule (`dusk`), nuit, aurore (`dawn`). La nuit réduit la vue de tous (`vision_share`) ; la lune de l'écran le rappelle (`NightSign`) |
+| Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie : jour, crépuscule (`dusk`), nuit, aurore (`dawn`). La nuit réduit la vue de tous (`vision_share`) ; le petit cadran de la minimap le rappelle (`DayDial`) |
+| Phase de la lune | `DayCycle.Moon`, `DayCycle.moon` | Croissant (`CRESCENT`), demi-lune (`HALF`) ou pleine lune (`FULL`) : une par nuit, elle change la lumière et non la vue |
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |
-| Minimap | `Minimap` | Carte réduite de toute la partie, tournée comme la caméra |
+| Minimap | `Minimap` | Carte réduite de toute la partie, dans une montre-boussole (`Case`, `Ring`) tournée comme la caméra |
+| Aiguille du vent | `Minimap.wind_way` | Aiguille rouge de la montre, qui montre où le vent pousse |
 | Angle de la vue | `MatchCamera.yaw` | Angle dont le joueur a tourné la caméra, 0 au nord. Les shaders le lisent dans `view_turn` |
 | Menu du port | `PortMenu` | Menu en cercle autour d'un port choisi : constructions, exploitations, agrandissement, stock, charrettes, travaux et raffinage |
 | Menu d'un bâtiment | `BuildingMenu` | Menu en cercle autour d'un bâtiment, d'une exploitation ou d'un chantier : niveau, effet, travaux, amélioration, réparation, arrêt d'un atelier (`BuildingActions` : ses boutons). La taverne a `BarracksMenu`, le Fort est dans celui du port (`PortActions`) ; `BarracksActions` : leurs boutons communs |
@@ -271,6 +278,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Style cartoon | `ArtStyle.is_cartoon` | Décor dessiné et plus léger, que chaque joueur choisit pour lui seul dans le salon (`CartoonPlants` : la planche des arbres, plantes et rochers) |
 | Partie d'essai | `is_trial` | Partie aux attentes divisées, aux réserves pleines et avec un navire de chaque classe (`starting_fleet`), pour tester vite |
 | Session | `NetSession` | Connexion entre l'hôte et ses invités, du salon à la fin de la partie |
+| Adversaire de l'ordinateur | `ComputerPlayer` | Joueur sans personne derrière, ajouté par l'hôte dans le salon |
 | Absent | `is_absent` | Joueur déconnecté dont la place reste réservée |
 | Jeton de retour | `RejoinTokens` | Secret donné à un invité au départ, qui seul rend sa place |
 | Témoin | `witnesses` | Joueur qui voit un événement, ou qu'il concerne |

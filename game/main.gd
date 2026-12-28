@@ -62,6 +62,8 @@ func _on_lobby_changed(lobby: Lobby) -> void:
 		screen.cartoon_changed.connect(
 			func(is_cartoon: bool) -> void: ArtStyle.choose(is_cartoon)
 		)
+		screen.computers_changed.connect(_session.set_computers)
+		screen.computer_toggled.connect(_session.toggle_computer)
 		screen.start_requested.connect(_session.start_match)
 		screen.leave_requested.connect(_session.leave)
 		_open(screen)

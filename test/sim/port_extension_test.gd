@@ -7,6 +7,8 @@ const SHORTEST_LAUNCH: float = 12.0
 const FARTHEST_FROM_WATER: float = 4.0
 ## Un port s'étend sur la côte sans la couvrir.
 const LONGEST_QUAY: float = 20.0
+## De la porte du port au bord de la place gardée, derrière le Fort à venir.
+const LONGEST_WAY_OUT: float = 13.0
 
 var _map: SeaMap = CaribbeanMap.create()
 var _balance := Balance.new()
@@ -114,6 +116,47 @@ func test_the_doors_of_a_wing_open_on_the_land_side() -> void:
 			for door: Doorway in doors:
 				for wall: Vector3 in walls:
 					assert_float(door.place.distance_to(Vector2(wall.x, wall.y))).is_greater(wall.z)
+
+
+## La place des ailes et de l'enceinte est gardée avant les travaux : les routes la contournent,
+## et rien ne s'y bâtit.
+func test_roads_go_around_the_reserve_of_the_port_before_and_after_the_works() -> void:
+	for site: Vector2 in _map.start_ports:
+		var reserve: PackedVector2Array = _map.port_plan(site).reserve()
+		for is_built: bool in [false, true]:
+			var state := Match.new(_balance, 1000, _map)
+			state.add_player(1, Faction.FRENCH)
+			var port: Port = state.add_port(1, site)
+			port.opened = port.harvestable.filter(func(goods: int) -> bool: return goods != Goods.WOOD)
+			if is_built:
+				for building: int in PortExtension.ALL:
+					port.add_building(building, PortExtension.place_of(_map, site, building))
+			RoadSystem.new().tick(state, 0.1)
+			assert_int(port.roads.size()).is_greater_equal(port.opened.size())
+			for road: PackedVector2Array in port.roads:
+				# Elle part de la porte du port ou d'une aile, puis en sort droit et n'y revient pas.
+				var inside: Array[PackedVector2Array] = Geometry2D.intersect_polyline_with_polygon(
+					road, reserve
+				)
+				var length: float = 0.0
+				for part: PackedVector2Array in inside:
+					length += RoadSystem.length_of(part)
+				assert_float(length).override_failure_message(
+					"port %s, bâti %s : %.1f dans la place gardée" % [site, is_built, length]
+				).is_less(LONGEST_WAY_OUT)
+
+
+## L'enceinte du Fort tient tout entière dans la place gardée, quelles que soient les ailes.
+func test_the_reserve_holds_every_wall_of_the_wings_and_the_fort() -> void:
+	for port: Vector2 in _map.all_ports():
+		var plan: PortPlan = _map.port_plan(port)
+		for building: int in PortExtension.ALL:
+			for wall: Vector3 in Doorway.walls_of(
+				_map, building, PortExtension.place_of(_map, port, building), _balance
+			):
+				var middle := Vector2(wall.x, wall.y)
+				assert_float(PortOutline.distance_to(plan.reserve(), middle)).is_equal(0.0)
+				assert_bool(plan.is_reserved(middle, 0.1)).is_true()
 
 
 func test_nothing_grows_nor_is_built_where_a_wing_will_stand() -> void:

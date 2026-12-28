@@ -16,7 +16,8 @@ var kind: Kind
 ## Place du bâtiment, du gisement, de la maison ou de l'extension d'une exploitation, ou celle du
 ## port.
 var place: Vector2
-## Bâtiment à construire, et crans dont le joueur l'a tourné.
+## Bâtiment à construire, et crans dont le joueur l'a tourné. Pour une exploitation, les quarts
+## de tour de sa maison.
 var building: int = Building.NONE
 var turn: int = 0
 ## Exploitation à bâtir, à améliorer ou à étendre, ou NONE.

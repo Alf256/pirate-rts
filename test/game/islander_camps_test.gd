@@ -96,9 +96,9 @@ func test_a_camp_becomes_a_farm_when_its_village_is_taken() -> void:
 
 
 func test_names_and_pictures_are_theirs() -> void:
-	assert_str(Deposit.exploitation(Goods.FOOD, Faction.ISLANDER)).is_equal("Camp des cueilleurs")
-	assert_str(Deposit.exploitation(Goods.FURS, Faction.ISLANDER)).is_equal("Camp de dressage")
-	assert_str(Deposit.exploitation(Goods.STONE, Faction.ISLANDER)).is_equal("Carrière")
+	assert_str(Deposit.title(Goods.FOOD, Faction.ISLANDER)).is_equal("Camp des cueilleurs")
+	assert_str(Deposit.title(Goods.FURS, Faction.ISLANDER)).is_equal("Camp de dressage")
+	assert_str(Deposit.title(Goods.STONE, Faction.ISLANDER)).is_equal("Carrière")
 	assert_str(Building.title(Building.FISHING_HUT, Faction.ISLANDER)).is_equal("Village de pêche")
 	assert_str(Building.title(Building.FISHING_HUT, Faction.PIRATE)).is_equal("Cabane de pêcheur")
 	for goods: int in [Goods.FOOD, Goods.FURS, Goods.STONE]:

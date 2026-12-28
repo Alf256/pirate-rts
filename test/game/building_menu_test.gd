@@ -7,6 +7,7 @@ const FIELD: Vector2 = Vector2(30, -18)
 const ENEMY_PORT: Vector2 = Vector2(140, 0)
 const ENEMY_FIELD: Vector2 = Vector2(112, 18)
 const SAWMILL_PLACE: Vector2 = Vector2(-24, 14)
+const HUT_PLACE: Vector2 = Vector2(-45, 20)
 const DISTILLERY_PLACE: Vector2 = Vector2(-26, -14)
 const EMPTY_GROUND: Vector2 = Vector2(-20, -40)
 
@@ -60,7 +61,7 @@ func test_a_click_on_the_field_or_its_house_opens_the_menu() -> void:
 	for place: Vector2 in [FIELD, _map.farmhouse_place(_map.deposits[0])]:
 		_click(place)
 		assert_bool(_menu.visible).is_true()
-		assert_str(_text("BuildingTitle")).is_equal("Champ")
+		assert_str(_text("BuildingTitle")).is_equal("Ferme")
 		assert_str(_text("BuildingLevel")).is_equal("Cabane, niveau 1 sur 5")
 		assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 4:00\nGrenier : 1 sur 2")
 		# Le menu suit la caméra avant le clic suivant, sinon il le reçoit.
@@ -82,7 +83,7 @@ func test_an_exploitation_stopped_by_the_night_says_so() -> void:
 func test_the_house_is_improved_from_there() -> void:
 	_click(FIELD)
 	var button: ActionButton = _menu.button_for(ExploitationActions.UPGRADE)
-	assert_str(button.tooltip_text).contains("Champ niv. 2").contains(
+	assert_str(button.tooltip_text).contains("Ferme niv. 2").contains(
 		"Chaumière : 1 nourriture toutes les 3:29"
 	).contains("Aujourd'hui, cabane").contains("Prix : 3 bois, 1 nourriture")
 	button.pressed.emit()
@@ -159,6 +160,48 @@ func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
 	assert_bool(sawmill.has_node("WaterSaw5")).is_true()
 	assert_bool(sawmill.has_node("Nursery1")).is_true()
 	assert_bool(sawmill.has_node(PortNode.WIDE_FENCE)).is_true()
+
+
+## Seule la scierie d'un Français a une charpenterie fine.
+func test_a_sawmill_has_a_carpentry_and_nothing_else_does() -> void:
+	_show()
+	_click(FIELD)
+	assert_object(_menu.button_for(FarmExtensionSystem.EXTEND_CARPENTRY)).is_null()
+	_click(SAWMILL_PLACE)
+	_menu.button_for(FarmExtensionSystem.EXTEND_CARPENTRY).pressed.emit()
+	assert_str(_wanted[-1].type).is_equal(FarmExtensionSystem.EXTEND_CARPENTRY)
+	assert_vector(_wanted[-1].target).is_equal(SAWMILL_PLACE)
+	_extending().stop()
+	_port.building_carpentries[0] = 2
+	_show()
+	_click(SAWMILL_PLACE)
+	var tip: String = _menu.button_for(FarmExtensionSystem.EXTEND_CARPENTRY).tooltip_text
+	assert_str(tip).contains("Niveau 3 : les bâtiments de la colonie encaissent 15 % de plus")
+	assert_str(tip).contains("Aujourd'hui, les bâtiments de la colonie encaissent 10 % de plus")
+	var sawmill: Node3D = (_scene.get_node("PortDisplay") as PortDisplay).node_for(_port.id).model_at(0)
+	assert_bool(sawmill.has_node("%s2" % PortNode.CARPENTRY)).is_true()
+
+
+## Seule la cabane de pêcheur d'un Français a une école des mousses.
+func test_a_fishing_hut_has_a_school_and_nothing_else_does() -> void:
+	_port.add_building(Building.FISHING_HUT, HUT_PLACE)
+	_show()
+	for place: Vector2 in [FIELD, SAWMILL_PLACE]:
+		_click(place)
+		assert_object(_menu.button_for(FarmExtensionSystem.EXTEND_SCHOOL)).is_null()
+	_click(HUT_PLACE)
+	_menu.button_for(FarmExtensionSystem.EXTEND_SCHOOL).pressed.emit()
+	assert_str(_wanted[-1].type).is_equal(FarmExtensionSystem.EXTEND_SCHOOL)
+	assert_vector(_wanted[-1].target).is_equal(HUT_PLACE)
+	_extending().stop()
+	_port.building_schools[1] = 2
+	_show()
+	_click(HUT_PLACE)
+	var tip: String = _menu.button_for(FarmExtensionSystem.EXTEND_SCHOOL).tooltip_text
+	assert_str(tip).contains("Niveau 3 : les navires lancés par la colonie ont 2 points d'expérience")
+	assert_str(tip).contains("Aujourd'hui, les navires lancés par la colonie ont 1 point d'expérience")
+	var hut: Node3D = (_scene.get_node("PortDisplay") as PortDisplay).node_for(_port.id).model_at(1)
+	assert_bool(hut.has_node("%s2" % PortNode.SCHOOL)).is_true()
 
 
 ## Le joueur pose l'extension comme un bâtiment : l'aperçu suit le pointeur et dit si elle tient.

@@ -3,6 +3,14 @@ extends RefCounted
 ## Jour, crépuscule, nuit, aurore : l'heure se déduit du temps de la partie, le même pour
 ## tous les joueurs. La nuit réduit la vue de tous.
 
+enum Moon { CRESCENT, HALF, FULL }
+
+const MOON_NAMES: Dictionary[Moon, String] = {
+	Moon.CRESCENT: "Croissant de lune", Moon.HALF: "Demi-lune", Moon.FULL: "Pleine lune",
+}
+## Une phase par nuit, puis on recommence.
+const MOONS: Array[Moon] = [Moon.CRESCENT, Moon.HALF, Moon.FULL, Moon.HALF]
+
 
 ## 0 en plein jour, 1 en pleine nuit.
 static func night_share(balance: Balance, time: float) -> float:
@@ -11,6 +19,14 @@ static func night_share(balance: Balance, time: float) -> float:
 	var since_dusk: float = hour - balance.day_duration
 	var since_dawn: float = since_dusk - twilight - balance.night_duration
 	return clampf(since_dusk / twilight, 0.0, 1.0) - clampf(since_dawn / twilight, 0.0, 1.0)
+
+
+## La lune de la nuit en cours, ou de la prochaine. Elle change la lumière, pas la vue.
+static func moon(balance: Balance, time: float) -> Moon:
+	var length: float = (
+		balance.day_duration + balance.night_duration + 2.0 * balance.twilight_duration
+	)
+	return MOONS[floori(time / length) % MOONS.size()]
 
 
 ## Vrai du milieu de la nuit au plein jour : la lumière qui revient est celle de l'aurore.

@@ -11,7 +11,7 @@ const MARGIN: float = 9.0
 ## au plus.
 const NUDGE: int = 5
 ## On s'arrête au plus à tant de cases de la porte : au portail d'un manoir, s'il est trop étroit.
-const DOORSTEP: float = 10.0
+const DOORSTEP: float = 13.0
 
 var _grid := AStarGrid2D.new()
 var _doors: Array[Vector2i] = []
@@ -20,6 +20,8 @@ var _plans: Array[Array] = []
 var _placings: Array[Transform2D] = []
 ## Ce qu'on contourne sans en avoir le plan : x et y, puis le rayon.
 var _blocks: Array[Vector3] = []
+## Chemins déjà cherchés, par case de départ. Un ouvrier sans issue redemande le sien à chaque vue.
+var _known: Dictionary[Vector2i, PackedVector2Array] = {}
 
 
 ## `pieces` : chaque modèle posé, et sa place sans son échelle. `spots` : l'exploitation et sa
@@ -53,7 +55,15 @@ static func across(
 
 ## Points de la carte, de `from` à la porte la plus proche, ou rien.
 func from(place: Vector2) -> PackedVector2Array:
+	var start: Vector2i = _cell_of(place)
+	if not _known.has(start):
+		_known[start] = _search(place)
+	return _known[start]
+
+
+func _search(place: Vector2) -> PackedVector2Array:
 	var best: Array[Vector2i] = []
+	var shortest: float = INF
 	for start: Vector2i in _free_near(_cell_of(place)):
 		for door: Vector2i in _doors:
 			# Au plus près de la porte, si un auvent la ferme.
@@ -63,7 +73,9 @@ func from(place: Vector2) -> PackedVector2Array:
 			var way: Array[Vector2i] = _grid.get_id_path(start, steps[0], true)
 			if way.is_empty() or Vector2(way[-1] - door).length() > DOORSTEP:
 				continue
-			if best.is_empty() or way.size() < best.size():
+			var length: float = _length_of(way)
+			if length < shortest:
+				shortest = length
 				best = way
 		if not best.is_empty():
 			break
@@ -105,6 +117,14 @@ func _add(plan: String, placed: Transform3D) -> void:
 			if _is_marked(rows, spot):
 				_grid.set_point_solid(region.position + Vector2i(x, y))
 			spot += across
+
+
+## Un pas en biais est plus long qu'un pas droit.
+static func _length_of(way: Array[Vector2i]) -> float:
+	var length: float = 0.0
+	for index: int in range(1, way.size()):
+		length += Vector2(way[index] - way[index - 1]).length()
+	return length
 
 
 static func _cell_of(place: Vector2) -> Vector2i:

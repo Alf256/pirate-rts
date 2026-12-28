@@ -23,6 +23,8 @@ const TREE_COST: float = 3.0
 const DEPOSIT_COST: float = 6.0
 ## Au pied d'une falaise, sous cette hauteur, des rochers encombrent le passage.
 const CLIFF_COST: float = 6.0
+## La place gardée pour agrandir un port, et un domaine clos : une route n'y passe que s'il n'y a rien d'autre.
+const RESERVE_COST: float = 60.0
 const CLIFF_FOOT: float = 3.5
 ## Ce que coûte le sol nu, comparé à une route déjà tracée.
 const OFF_ROAD: float = 1.7
@@ -42,6 +44,8 @@ var _grid := AStarGrid2D.new()
 var _area: Rect2
 ## Cases fermées par des murs, pas par le terrain.
 var _closed: Array[Vector2i] = []
+## Ce que valaient les cases des domaines avant `avoid`.
+var _avoided: Dictionary[Vector2i, float] = {}
 
 
 ## `ends` : ce que des routes peuvent rejoindre hors de la ville, comme un gisement.
@@ -65,6 +69,12 @@ func _init(map: SeaMap, center: Vector2, ends: PackedVector2Array) -> void:
 		_weigh(deposit.position, Forest.DEPOSIT_CLEARING, DEPOSIT_COST)
 	for tree: int in map.forest().near(middle, reach):
 		_weigh(map.forest().position_of(tree), CELL, TREE_COST)
+	for port: Vector2 in map.all_ports():
+		if port.distance_to(middle) < reach + PortPlan.CITADEL_FARTHEST:
+			for cell: Vector2i in _cells_within(map.port_plan(port).reserve()):
+				_grid.set_point_weight_scale(cell, maxf(
+					_grid.get_point_weight_scale(cell), (1.0 + RESERVE_COST) * OFF_ROAD
+				))
 
 
 ## Faux si ce point est trop près du bord pour qu'une route y mène, ou au-delà.
@@ -85,6 +95,22 @@ func open_walls() -> void:
 	for cell: Vector2i in _closed:
 		_grid.set_point_solid(cell, false)
 	_closed.clear()
+
+
+## Écarte les routes de ces terrains jusqu'à `forget` : l'une d'elles n'y entre que pour y finir,
+## au plus court, ou s'il n'y a pas d'autre passage.
+func avoid(grounds: Array[PackedVector2Array]) -> void:
+	for ground: PackedVector2Array in grounds:
+		for cell: Vector2i in _cells_within(ground):
+			if cell not in _avoided:
+				_avoided[cell] = _grid.get_point_weight_scale(cell)
+				_grid.set_point_weight_scale(cell, maxf(_avoided[cell], (1.0 + RESERVE_COST) * OFF_ROAD))
+
+
+func forget() -> void:
+	for cell: Vector2i in _avoided:
+		_grid.set_point_weight_scale(cell, _avoided[cell])
+	_avoided.clear()
 
 
 ## Route d'une porte à l'autre, ou rien. `laid` contient les routes déjà tracées depuis
@@ -195,6 +221,16 @@ func _survey(map: SeaMap) -> void:
 func _weigh(center: Vector2, radius: float, cost: float) -> void:
 	for cell: Vector2i in _cells_around(center, radius):
 		_grid.set_point_weight_scale(cell, maxf(_grid.get_point_weight_scale(cell), (1.0 + cost) * OFF_ROAD))
+
+
+## Les cases de ce terrain, et celles d'où une route mordrait sur son bord.
+func _cells_within(ground: PackedVector2Array) -> Array[Vector2i]:
+	var box := Rect2(ground[0], Vector2.ZERO)
+	for corner: Vector2 in ground:
+		box = box.expand(corner)
+	return _cells_around(box.get_center(), box.size.length() / 2.0 + VERGE).filter(
+		func(cell: Vector2i) -> bool: return PortOutline.distance_to(ground, _center_of(cell)) < VERGE
+	)
 
 
 func _cells_around(center: Vector2, radius: float) -> Array[Vector2i]:
