@@ -45,7 +45,6 @@ func _ready() -> void:
 	)
 	_trial.disabled = not _is_host
 	_trial.toggled.connect(trial_changed.emit)
-	_cartoon.set_pressed_no_signal(ArtStyle.is_cartoon)
 	_cartoon.toggled.connect(cartoon_changed.emit)
 	_start_button.visible = _is_host
 	_start_button.pressed.connect(start_requested.emit)
@@ -65,6 +64,9 @@ func show_lobby(lobby: Lobby) -> void:
 	_players.text = "\n".join(lines)
 	_target_score.set_value_no_signal(lobby.target_score)
 	_trial.set_pressed_no_signal(lobby.is_trial)
+	var is_offered: bool = ArtStyle.is_offered_to(lobby.factions.get(_own_peer_id, Lobby.NO_FACTION))
+	_cartoon.disabled = not is_offered
+	_cartoon.set_pressed_no_signal(is_offered and ArtStyle.is_wanted)
 	_start_button.disabled = not lobby.can_start()
 	if not lobby.can_start():
 		_status.text = "Chaque joueur doit choisir sa civilisation."

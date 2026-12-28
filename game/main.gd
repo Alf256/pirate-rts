@@ -11,6 +11,8 @@ const VICTORY_SCENE: PackedScene = preload("res://ui/victory_screen.tscn")
 
 ## Présent une fois la partie terminée.
 var _victory: VictoryScreen
+## Camp choisi dans le salon.
+var _faction: int = Lobby.NO_FACTION
 
 @onready var _session: NetSession = $NetSession
 @onready var _screen: Node = $Screen
@@ -25,6 +27,7 @@ func _ready() -> void:
 
 
 func _open_home(message: String) -> void:
+	ArtStyle.dress_for(Lobby.NO_FACTION)
 	var home: HomeScreen = HOME_SCENE.instantiate()
 	home.host_requested.connect(
 		func() -> void:
@@ -48,6 +51,7 @@ func _open_home(message: String) -> void:
 
 
 func _on_lobby_changed(lobby: Lobby) -> void:
+	_faction = lobby.factions.get(_session.own_peer_id(), Lobby.NO_FACTION)
 	var screen := _current() as LobbyScreen
 	if screen == null:
 		screen = LOBBY_SCENE.instantiate()
@@ -65,6 +69,7 @@ func _on_lobby_changed(lobby: Lobby) -> void:
 
 
 func _on_match_started(client: MatchClient) -> void:
+	ArtStyle.dress_for(_faction)
 	var scene: MatchScene = MATCH_SCENE.instantiate()
 	scene.setup(client, CaribbeanMap.create())
 	var menu: MatchMenu = MATCH_MENU_SCENE.instantiate()

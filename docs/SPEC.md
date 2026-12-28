@@ -1062,7 +1062,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 
 ### Style cartoon
 
-- Une case du salon, décochée par défaut, donne un décor dessiné : aplats aux bords nets et trait d'encre, comme les bâtiments indigènes. Chaque joueur choisit pour lui seul, avant la partie ; les règles et l'écran des autres ne changent pas. Le jeu retient ce choix, et l'écran de lancement le suit.
+- Une case du salon, décochée par défaut et réservée à qui joue les Indigènes, donne un décor dessiné : aplats aux bords nets et trait d'encre, comme les bâtiments indigènes. Chaque joueur choisit pour lui seul, avant la partie ; les règles et l'écran des autres ne changent pas. Les autres camps n'ont pas encore leurs dessins : pour eux, la case est grisée et tout reste réaliste. Le jeu retient ce choix. L'écran de lancement, qui montre leurs navires, est toujours réaliste.
 - Chaque arbre, plante ou rocher est un dessin toujours tourné vers la caméra. Il pousse, tombe, repousse et plie dans la tempête aux mêmes places que dans l'autre style, et ne projette pas d'ombre.
 - Le sol garde les mêmes terrains, en aplats. Les montagnes et les falaises montrent une roche dessinée : des blocs à facettes en trois tons, fissurés et cernés d'encre. Les repeints de l'image s'arrêtent ; seul reste le trait d'encre des navires et des bâtiments.
 - Les gisements sauvages sont dessinés aussi : pieds de maïs aux épis dorés, blocs de pierre claire, touffes à baies rouges pour les épices, roche sombre veinée d'or, terriers et pistes du gibier.

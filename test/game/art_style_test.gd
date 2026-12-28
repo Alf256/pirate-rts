@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 
 func after_test() -> void:
+	ArtStyle.is_wanted = false
 	ArtStyle.is_cartoon = false
 	Vegetation.load_models()
 
@@ -10,27 +11,54 @@ func after_test() -> void:
 func test_the_choice_survives_a_restart() -> void:
 	var path: String = create_temp_dir("style") + "/display.cfg"
 	ArtStyle.load_choice(path)
-	assert_bool(ArtStyle.is_cartoon).is_false()
+	assert_bool(ArtStyle.is_wanted).is_false()
 	ArtStyle.choose(true, path)
-	ArtStyle.is_cartoon = false
+	ArtStyle.is_wanted = false
 	ArtStyle.load_choice(path)
-	assert_bool(ArtStyle.is_cartoon).is_true()
+	assert_bool(ArtStyle.is_wanted).is_true()
 	ArtStyle.choose(false, path)
 	ArtStyle.load_choice(path)
-	assert_bool(ArtStyle.is_cartoon).is_false()
+	assert_bool(ArtStyle.is_wanted).is_false()
 
 
-func test_a_guest_picks_their_own_style_in_the_lobby() -> void:
-	ArtStyle.is_cartoon = true
+## Les autres camps n'ont pas encore leurs dessins, et l'accueil montre leurs navires.
+func test_only_the_islanders_play_in_cartoon() -> void:
+	for is_wanted: bool in [false, true]:
+		ArtStyle.is_wanted = is_wanted
+		for faction: int in Lobby.FACTIONS + [Lobby.NO_FACTION]:
+			ArtStyle.dress_for(faction)
+			assert_bool(ArtStyle.is_cartoon).is_equal(is_wanted and faction == Faction.ISLANDER)
+
+
+func test_the_lobby_offers_the_style_to_the_islanders_only() -> void:
+	ArtStyle.is_wanted = true
 	var screen: LobbyScreen = auto_free((load("res://ui/lobby_screen.tscn") as PackedScene).instantiate())
 	screen.setup(false, 2)
 	add_child(screen)
 	var box: CheckBox = screen.get_node("%Cartoon")
-	assert_bool(box.button_pressed).is_true()
+	var lobby := Lobby.new()
+	lobby.add_peer(1)
+	lobby.add_peer(2)
+	screen.show_lobby(lobby)
+	assert_bool(box.disabled).is_true()
+	# Un invité indigène choisit pour lui, même si l'hôte joue un autre camp.
+	lobby.choose_faction(1, Faction.PIRATE)
+	lobby.choose_faction(2, Faction.ISLANDER)
+	screen.show_lobby(lobby)
 	assert_bool(box.disabled).is_false()
+	assert_bool(box.button_pressed).is_true()
 	assert_bool((screen.get_node("%Trial") as CheckBox).disabled).is_true()
+	# Changer de camp ferme la case sans oublier le choix.
 	var chosen: Array[bool] = []
 	screen.cartoon_changed.connect(func(is_cartoon: bool) -> void: chosen.append(is_cartoon))
+	lobby.choose_faction(2, Faction.FRENCH)
+	screen.show_lobby(lobby)
+	assert_bool(box.disabled).is_true()
+	assert_bool(box.button_pressed).is_false()
+	assert_array(chosen).is_empty()
+	lobby.choose_faction(2, Faction.ISLANDER)
+	screen.show_lobby(lobby)
+	assert_bool(box.button_pressed).is_true()
 	box.button_pressed = false
 	assert_array(chosen).is_equal([false])
 
