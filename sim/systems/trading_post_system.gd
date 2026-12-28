@@ -17,8 +17,11 @@ const LOST: StringName = &"commission_lost"
 const TIME_MARGIN: float = 0.001
 
 
-static func accept_order(port_id: int) -> Order:
-	return Order.create(ACCEPT, [], Vector2.ZERO, port_id)
+## `goods` : ressource de la commande choisie quand il y en a deux. Sans elle, la première.
+static func accept_order(port_id: int, goods: int = Goods.NONE) -> Order:
+	var order: Order = Order.create(ACCEPT, [], Vector2.ZERO, port_id)
+	order.goods = goods
+	return order
 
 
 static func decline_order(port_id: int) -> Order:
@@ -32,6 +35,7 @@ static func is_open(port: Port, faction: int) -> bool:
 
 ## Le port ou le comptoir est perdu : ce qui était mis de côté revient au port, et le navire marchand fait demi-tour avec son or.
 static func cancel(state: Match, port: Port) -> void:
+	port.other_commission = null
 	if port.commission == null:
 		return
 	Cost.give_back(port, port.commission.payment)
@@ -56,7 +60,18 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Le navire marchand est déjà en route"
 	if order.type == DECLINE:
 		return ""
-	return payment_refusal(state.balance, port, port.commission)
+	var chosen: Commission = _chosen(port, order)
+	if chosen == null:
+		return "Cette commande n'est plus proposée"
+	return payment_refusal(state.balance, port, chosen)
+
+
+## La commande que vise cet ordre, ou null.
+func _chosen(port: Port, order: Order) -> Commission:
+	if order.goods in [Goods.NONE, port.commission.goods]:
+		return port.commission
+	var other: Commission = port.other_commission
+	return other if other != null and other.goods == order.goods else null
 
 
 ## Raison pour laquelle ce port ne peut pas livrer cette commande, ou vide. L'or n'y
@@ -77,6 +92,9 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	if order.type == DECLINE:
 		_close(state, port)
 		return
+	port.commission = _chosen(port, order)
+	port.other_commission = null
+	port.last_commission_goods = port.commission.goods
 	port.commission.payment = Cost.take(port, port.commission.price())
 	var ship: Ship = send_trader(state, port)
 	fill(ship, Goods.GOLD, port.commission.gold)
@@ -130,10 +148,20 @@ func _offer(state: Match, port: Port) -> void:
 			supply_of(state.balance, port, goods) >= state.balance.commission_smallest
 		)
 	)
+	var all: Array[int] = choices.duplicate()
 	if choices.size() > 1:
 		choices.erase(port.last_commission_goods)
 	if choices.is_empty():
 		return
+	port.commission = _draw(state, port, choices)
+	port.last_commission_goods = port.commission.goods
+	all.erase(port.commission.goods)
+	if state.balance.skill_bonus(port.owner_id, &"commission_offers") > 1 and not all.is_empty():
+		port.other_commission = _draw(state, port, all)
+	_tell(state, port, OFFERED, port.commission)
+
+
+func _draw(state: Match, port: Port, choices: Array[int]) -> Commission:
 	var commission := Commission.new()
 	commission.goods = choices.pick_random()
 	commission.count = randi_range(
@@ -142,16 +170,15 @@ func _offer(state: Match, port: Port) -> void:
 	)
 	commission.gold = commission.count + state.balance.trading_post_profit[
 		port.building_level(Building.TRADING_POST) - 1
-	] + state.balance.skill_bonus(port.owner_id, &"commission_gold")
-	port.commission = commission
-	port.last_commission_goods = commission.goods
-	_tell(state, port, OFFERED, commission)
+	]
+	return commission
 
 
 ## La prochaine commande se fait attendre.
 func _close(state: Match, port: Port) -> void:
 	port.commission = null
-	port.commission_wait = state.balance.commission_delay_of(port.owner_id)
+	port.other_commission = null
+	port.commission_wait = state.balance.commission_delay
 
 
 ## Un navire marchand part du bord Europe vers ce port, la cale vide.

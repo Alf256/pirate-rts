@@ -115,7 +115,7 @@ var is_raft: bool = false
 ## Navire marchand : la métropole l'envoie chercher une commande. Son propriétaire ne le
 ## commande pas et ne le compte pas dans sa flotte. Visible par tous.
 var is_trader: bool = false
-## Navire marchand de la Compagnie des Indes : voir `CompanySystem`. Connu de son propriétaire
+## Navire de commerce : voir `CompanySystem`. Connu de son propriétaire
 ## seul, car il trahit sa spécialité.
 var is_company: bool = false
 ## Navire qui commerce avec un comptoir pirate : voir `SmugglerSystem`. Connu de son

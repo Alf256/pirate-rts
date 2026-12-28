@@ -92,7 +92,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
 | Comptoir pirate | `SMUGGLERS_POST`, `SmugglerSystem` | Bâtiment débloqué par la Contrebande (`Building.UNLOCKED`), où les pirates vendent leurs cargaisons volées |
 | Contrebandier | `Ship.is_smuggler` | Navire marchand qui vient commercer avec un comptoir pirate |
-| Navire de la Compagnie | `CompanySystem`, `Ship.is_company` | Navire marchand qui vient seul vendre le trop-plein d'un port (`surplus`), avec la compétence du même nom |
+| Navire de commerce | `CompanySystem`, `Ship.is_company` | Navire marchand qui vient seul vendre le trop-plein d'un port (`surplus`), avec la compétence du même nom |
 | Flotte des Indes | `TreasureFleetSystem`, `Ship.is_treasure` | Galion et frégates qui exportent seuls l'or d'un port plein, avec la compétence du même nom |
 | Relique | `Relic`, `RelicSystem` | Objet caché sur une île, connu d'un seul joueur, que ses soldats portent à une mission contre de l'or |
 | Oratoire | `RelicDisplay` | Ruine où attend une relique |
@@ -136,6 +136,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Coureurs des bois | `FarmExtension.RUNNERS`, `Port.runners_level`, `Port.night_share`, `Balance.runners_night_share` | Extension française du camp de trappeurs : le camp travaille la nuit, plus ou moins vite |
 | Guérite | `WatchtowerSystem`, `Balance.watchtower_level` | Au poste des coureurs des bois, dès le niveau 4 : un guetteur tire sur les soldats ennemis à terre. Rien à voir avec la Tour (`Building.TOWER`) |
 | École des mousses | `FarmExtension.SCHOOL`, `Port.building_schools`, `Port.school_level`, `Balance.school_experience` | Extension de la cabane de pêcheur française : les navires lancés par la colonie commencent avec de l'expérience. Se débloque par la compétence du même nom (`FarmExtension.UNLOCKED`) |
+| Convoi | `MerchantConvoy` | Deux navires chargés d'un joueur assez proches pour aller plus vite, avec la compétence « Convois ». À ne pas confondre avec les navires sans joueur de `ConvoySystem` |
+| Crédit | `Credit`, `Worksite.owed` | Chantier lancé avec une part de son prix : le port paie le reste quand il l'a |
 | Ligne de bataille | `BattleLine` | Trois navires armés d'un joueur assez proches pour recharger plus vite, avec la compétence du même nom |
 | Charpentiers du bord | `ShipCarpentersSystem` | Réparation d'un navire loin de tout combat, avec la compétence du même nom |
 | Navire perdu | `LastStandSystem`, `Ship.last_stand` | Navire à la coque vide qui tire encore quelques secondes avant de couler |
@@ -224,7 +226,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
 | Lettre de marque | `letter_of_marque` | Compétence des corsaires français : leurs navires abordent comme ceux des pirates |
 | Gros navire | `ShipClass.is_big` | Navire qui a choisi sa classe : frégate, galion, vaisseau de ligne ou baleinier |
-| Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Compagnie des Indes (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
+| Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Négociants (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
 | Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |

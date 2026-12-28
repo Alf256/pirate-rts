@@ -37,6 +37,11 @@ func show_view(view: PlayerView) -> void:
 			GoodsNames.counted(port.commission.goods, port.commission.count),
 			GoodsNames.counted(Goods.GOLD, port.commission.gold),
 		]
+		if port.other_commission != null:
+			strip.text += "\nou %s contre %s" % [
+				GoodsNames.counted(port.other_commission.goods, port.other_commission.count),
+				GoodsNames.counted(Goods.GOLD, port.other_commission.gold),
+			]
 	for port_id: int in gone:
 		_strips[port_id].queue_free()
 		_strips.erase(port_id)

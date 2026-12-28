@@ -62,7 +62,7 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | Pirates | Militaire | Marche forcée, Solde, Remparts | Déserteurs, Tir groupé, Siège | Grande armée, Élite |
 | Français | Marine royale | Ligne de bataille, Charpentiers du bord, École des mousses | Première bordée, Tir au gréement, Arsenal royal | Amirauté, Jusqu'au dernier homme |
 | Français | Corsaire | Lettre de marque, Marche forcée, Bon vent | Crochets d'abordage, Siège, Manœuvre | Part de prise, Élite |
-| Français | Compagnie des Indes | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Navire de la Compagnie, Ateliers, Négoce | Privilège royal, Bonnes affaires |
+| Français | Les Négociants | Maison des fourrures, Convois, Assurance | Indigoterie, Commandes au choix, Navire de commerce | Crédit, Monopole |
 | Espagnols | Flotte au trésor | Cales sèches, Entrepôts pleins, Quint du roi | Canonniers, Chêne massif, Flotte des Indes | Bonnes affaires, Escorte royale |
 | Espagnols | Foi | Solde, Bonnes récoltes, Reliques | Vétérans, Contremaîtres, Pèlerinage | Colonie prospère, Reliquaire |
 | Espagnols | Fortification | Solde, Remparts, Charpentiers | Tir groupé, Casemates, Poudre sèche | Grande armée, Grand fort |
@@ -114,14 +114,20 @@ Propres aux Français :
 | 1 | Charpentiers du bord | Hors combat, un navire se répare seul, jusqu'à mi-coque |
 | 1 | École des mousses | Débloque cette extension de la cabane de pêcheur |
 | 1 | Lettre de marque | Tous les navires du joueur peuvent aborder, comme ceux des pirates |
+| 1 | Maison des fourrures | Débloque ce bâtiment |
+| 1 | Convois | Deux navires chargés qui voguent ensemble vont 20 % plus vite : voir « Négociants » |
+| 1 | Assurance | Une cargaison coulée revient à la colonie |
 | 2 | Première bordée | Après 30 secondes sans tirer, la première bordée compte double |
 | 2 | Tir au gréement | Un boulet chaîné qui touche ralentit sa cible de 30 % pendant 10 secondes |
 | 2 | Arsenal royal | Débloque ce bâtiment |
 | 2 | Crochets d'abordage | 10 points de chance de plus à l'abordage |
-| 2 | Navire de la Compagnie | Un navire vient vendre le trop-plein des ports : voir « Navire de la Compagnie » |
+| 2 | Indigoterie | Débloque cette extension de la carrière |
+| 2 | Commandes au choix | La métropole propose deux commandes, le joueur en prend une |
+| 2 | Navire de commerce | Un navire vient vendre le trop-plein des ports : voir « Navire de commerce » |
 | 3 | Jusqu'au dernier homme | Un navire perdu flotte et tire encore 10 secondes |
 | 3 | Part de prise | 25 points de plus par abordage |
-| 3 | Privilège royal | 2 or de plus par commande de la métropole |
+| 3 | Crédit | Un chantier se lance avec la moitié de son prix, le reste se paie pendant les travaux |
+| 3 | Monopole | Trois voyages de suite avec la même ressource : 30 % de points en plus |
 
 Propres aux Espagnols :
 
@@ -145,7 +151,15 @@ Propres aux Espagnols :
 - Tir au gréement : plusieurs boulets ne ralentissent pas davantage, mais relancent les 10 secondes. Seul le propriétaire du navire touché le lit sur sa fiche.
 - Jusqu'au dernier homme : pendant ces 10 secondes, le navire ne se touche plus, ne s'aborde pas, ne se répare pas et ne peut pas partir en Europe. Tous ceux qui le voient savent qu'il coule. Un navire amiral devient ensuite un radeau, comme d'habitude.
 
-**Bâtiments à débloquer.** L'école des mousses et l'arsenal royal ne se bâtissent qu'avec leur compétence. Pris avec une colonie, ils gardent leur effet, mais une école ne s'améliore qu'avec la compétence.
+**Négociants.** Ces compétences agissent seules, elles aussi, sauf le choix d'une commande.
+
+- Convois : deux navires du joueur, à 40 unités l'un de l'autre au plus, avec au moins une cargaison chacun. La fiche du navire le dit. Une barque de pêche ou un navire marchand ne compte pas.
+- Assurance : tout ce que portait un navire coulé va au port du joueur le plus proche, même au-delà de la limite du stock. Un navire pris à l'abordage n'est pas assuré, ni un navire marchand.
+- Commandes au choix : les deux commandes demandent des ressources différentes. Accepter l'une retire l'autre, et refuser retire les deux. Un port qui n'a qu'une ressource à offrir n'en reçoit qu'une.
+- Crédit : pour un bâtiment, une exploitation, une extension ou une amélioration, pas pour une réparation ni un navire. Le port verse tout ce qu'il a sur ce prix, au moins la moitié des cargaisons. Le reste est pris sur son stock dès qu'il y arrive, et le chantier attend ce qui n'est pas payé. Le bois gardé pour la première scierie n'est jamais pris.
+- Monopole : le bonus commence au troisième voyage de suite et dure tant que la ressource ne change pas. Un voyage qui en vend deux remet le compte à zéro. Seuls comptent les voyages des navires du joueur, pas ceux du navire de commerce.
+
+**Bâtiments à débloquer.** L'école des mousses, l'arsenal royal, la maison des fourrures et l'indigoterie ne se bâtissent qu'avec leur compétence. Pris avec une colonie, ils gardent leur effet, mais une école ou une indigoterie ne s'améliore qu'avec la compétence.
 
 **Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois par colonie, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
 
@@ -371,7 +385,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Chantiers
 
-- Un bâtiment, une exploitation, une extension, une amélioration et une réparation sont des chantiers. Le prix se paie à la commande, puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
+- Un bâtiment, une exploitation, une extension, une amélioration et une réparation sont des chantiers. Le prix se paie à la commande, sauf à crédit (voir « Négociants »), puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
 - L'ouvrage avance avec ce qui est arrivé : la moitié du prix permet la moitié du travail. Sans livraison, les ouvriers attendent.
 - Un port a 2, 3, 4, 5 et 6 charrettes de chantier aux niveaux 1 à 5. Deux charrettes partent à 1,5 seconde d'intervalle au moins. Plusieurs chantiers se les partagent : la suivante va à celui que le moins de charrettes servent. Le nombre de chantiers n'a pas de limite.
 - Ces charrettes sont celles des routes : même vitesse, 2 unités par seconde, et elles fuient de même sous le feu, avec leur chargement. Le chantier attend alors leur retour.
@@ -429,7 +443,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Les cheminées ont leur allure par camp : pierre de taille et mitrons de terre cuite chez les Français, souche blanchie sous un petit toit de tuiles chez les Espagnols, pierres sèches et tonneau défoncé chez les Pirates. Chacune dépasse son toit, et la fumée ne sort que du haut d'un conduit ou d'un feu à ciel ouvert.
 - Aucun bâtiment n'a de socle : il est posé au sol, et sa porte s'ouvre de plain-pied sur la route. Les détails des niveaux 2 à 5 se placent sur les côtés, au-dessus ou à l'arrière, jamais devant la porte.
 - Sur une pente, le terrain s'aplatit en douceur sous chaque bâtiment et chaque chantier, sur 3,4 unités, puis rejoint le relief à 6,5 unités. Il reprend sa forme si le bâtiment disparaît. C'est un dessin : les règles gardent la hauteur d'origine.
-- Chaque camp est seul à pouvoir construire certains bâtiments, un de chaque par port, aux mêmes conditions que les autres, l'arsenal royal demandant aussi sa compétence : deux pour les Français et les Espagnols, un pour les Pirates, qui recrutent à leur taverne. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
+- Chaque camp est seul à pouvoir construire certains bâtiments, un de chaque par port, aux mêmes conditions que les autres, l'arsenal royal et la maison des fourrures demandant aussi leur compétence : deux pour les Français et les Espagnols, un pour les Pirates, qui recrutent à leur taverne. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
 
 | Bâtiment unique | Camp | Coût | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
@@ -474,7 +488,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Un remboursement va au port du comptoir, le seul à avoir payé.
 - Un comptoir pris par les pirates reste fermé.
 
-### Navire de la Compagnie
+### Navire de commerce
 
 - Demande la compétence du même nom, mais pas de comptoir commercial. Quand le stock d'un port est plein d'une ressource que l'Europe achète, un navire marchand part du bord Europe pour ce port. Le joueur n'a rien à faire.
 - Il charge en 12 secondes jusqu'à 2 cargaisons de ce qui est plein, et repart. Il ne touche pas au reste : le joueur garde de quoi bâtir. Si plus rien n'est plein à son arrivée, il repart à vide.
@@ -639,7 +653,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - **École des mousses** : extension de la cabane de pêcheur, que seuls les Français savent bâtir et améliorer, avec la compétence du même nom. Un navire construit à la cale d'une colonie qui a une école est lancé avec de l'expérience : 1 point aux niveaux 1 et 2, 2 aux niveaux 3 et 4, 3 au niveau 5 (`Balance.school_experience`). Avec plusieurs cabanes, la meilleure école de la colonie compte. Le bonus ne touche ni la barque de pêche, ni un navire de secours, ni un navire pris à l'ennemi. Prise avec sa colonie, elle sert à son nouveau maître, à son niveau, mais seul un Français peut l'améliorer. Elle se pose à côté de la cabane, de l'autre côté que la réserve si le joueur ne choisit pas ; son modèle, un par niveau, grandit d'une petite école de pierre et d'ardoise grise (clocheton, mât d'exercice) à une maison à étage, un hangar aux chaloupes, une aile-dortoir, une tour de guet, puis un portail et deux canons d'exercice. La cabane n'a toujours pas de clôture.
 - **Charpenterie fine** : extension de la scierie, que seuls les Français savent bâtir et améliorer. Chaque niveau ajoute une part de solidité à tous les bâtiments de la colonie, en plus des niveaux et des compétences : 5 % au niveau 1, jusqu'à 25 % au niveau 5 (`Balance.carpentry_bonus`, un repère). Avec plusieurs scieries, la meilleure charpenterie de la colonie compte, et la solidité déjà perdue d'un bâtiment ne change pas. Prise avec sa colonie, elle sert à son nouveau maître, à son niveau, mais seul un Français peut l'améliorer. Elle se pose derrière la scierie, à côté de la réserve, si le joueur ne choisit pas ; son modèle est dessiné dans `tools/models/carpentries.js`, avec ses quatre stades de chantier.
 - **Coureurs des bois** : extension du camp de trappeurs, que seuls les Français savent bâtir et améliorer. Le camp travaille aussi du crépuscule à l'aurore, à une part de sa vitesse de jour : 20 % au niveau 1, puis 20 % de plus par niveau, donc sans ralentir au niveau 5 (`Balance.runners_night_share`, un repère). Sa charrette roule et livre la nuit, et ses trappeurs restent dehors. Le jour ne change pas, et le gibier non plus : chaque cargaison prend un animal, et le camp attend s'il n'en reste pas. Pris avec sa colonie, il garde ses coureurs des bois, à leur niveau, mais seul un Français peut les améliorer. Leur poste gagne sa guérite au niveau 4 (`Balance.watchtower_level`) : un guetteur y tire comme un seul mousquetaire, 0,2 soldat toutes les 4 secondes à 22 unités, de jour comme de nuit, sur les soldats ennemis à terre que son camp voit. Il ne tire ni sur les navires ni sur les charrettes. Ils s'installent à côté de la maison, à l'opposé de la réserve, si le joueur ne choisit pas. Aspect : une cabane de rondins sous l'ardoise et son feu, puis un canot d'écorce et des ballots, une palissade, la guérite, et enfin une halle aux peaux et le pavillon (`runners.js`).
-- **Indigoterie** : extension de la carrière, que seuls les Français savent bâtir et améliorer. Elle donne 1 indigo toutes les 6 minutes au niveau 1, et gagne à chaque niveau autant de vitesse qu'une exploitation. Elle travaille à part de la carrière, avec sa propre charrette et sans réserve, et s'arrête la nuit. La carte garde de la place à côté de la cour dès le début, à toutes les carrières.
+- **Indigoterie** : extension de la carrière, que seuls les Français savent bâtir et améliorer, avec la compétence du même nom. Elle donne 1 indigo toutes les 6 minutes au niveau 1, et gagne à chaque niveau autant de vitesse qu'une exploitation. Elle travaille à part de la carrière, avec sa propre charrette et sans réserve, et s'arrête la nuit. La carte garde de la place à côté de la cour dès le début, à toutes les carrières.
 - **Indigo** : la teinture bleue que les autres convoitent. Exporté, il rapporte 50 points, comme l'or. Pris à l'abordage, il en rapporte 100 au lieu de 50. Qui prend une colonie garde son indigoterie, et elle travaille pour lui au niveau où elle est.
 - Le champ, la maison et le moulin forment un seul domaine agricole. La carte garde de la place à côté de la maison dès le début : ni arbre, ni bâtiment, ni route. Le moulin, tour de moellons des Antilles, tour à la chaux ou moulin de planches sur pivot selon le camp, est bâti 60 % plus grand que l'échelle des maisons, pour dominer la ferme et se voir de loin. Il a un modèle par niveau : plus grand, puis des sacs, un balcon, un appentis et un pavillon. Ses ailes tournent le jour et s'arrêtent la nuit.
 - Avec le moulin vient un champ de blé aussi grand que le premier, contre lui et dans la même clôture ; sa place à lui ne se choisit pas, et rien d'autre ne s'y pose. C'est un décor : il ne rapporte pas de nourriture. La boulangerie est un four rond en pierre sous son toit d'ardoise, avec un abri pour le pain, puis une maison de pierre s'y adosse et grandit, un modèle par niveau. La carte garde la place des deux dès le début, à tous les champs de nourriture, jamais devant leur ouverture.

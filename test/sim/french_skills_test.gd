@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Compétences propres aux Français : Marine royale, Corsaire et Compagnie des Indes. Les
+## Compétences propres aux Français : Marine royale, Corsaire et Négociants. Les
 ## joueurs 1 et 2 sont français ; seul le 1 apprend. Le 3 est pirate.
 
 const LEARNED_ID: int = 1
@@ -242,7 +242,7 @@ func test_prize_share() -> void:
 	assert_int(points[0] - points[1]).is_equal(25)
 
 
-# Compagnie des Indes
+# Négociants
 
 func test_a_company_ship_sells_what_fills_a_port() -> void:
 	var port: Port = _fill_with_furs(LEARNED_ID)
@@ -351,21 +351,166 @@ func test_a_company_ship_turns_back_when_its_port_is_taken() -> void:
 	assert_array(ship.hold).is_empty()
 
 
-func test_a_royal_charter_pays_commissions_better() -> void:
-	_learn(&"royal_charter")
+func test_the_fur_house_and_the_indigo_works_need_their_skill() -> void:
+	for skill_id: StringName in [&"fur_house", &"indigo_works"]:
+		assert_bool(_is_unlocked(skill_id)).is_false()
+		_learn(skill_id)
+		assert_bool(_is_unlocked(skill_id)).is_true()
+
+
+func test_two_loaded_ships_sail_faster_together() -> void:
+	_learn(&"convoys")
+	var ships: Array[Ship] = []
+	for player_id: int in BOTH:
+		for rank: int in 2:
+			var ship: Ship = _add_ship(
+				player_id, FIELDS[player_id] + Vector2(0, 15.0 * rank), ShipClass.FRIGATE
+			)
+			ship.hold.append(Goods.FURS)
+			ships.append(ship)
+	assert_float(MerchantConvoy.speed_factor(_state, ships[0])).is_equal(1.2)
+	assert_float(MerchantConvoy.speed_factor(_state, ships[2])).is_equal(1.0)
+	for ship: Ship in ships:
+		_simulation.submit(ship.owner_id, MovementSystem.move_order([ship.id], ship.position + Vector2(0, 300)))
+	var starts: Array[Vector2] = [ships[0].position, ships[2].position]
+	_simulation.advance(20.0)
+	assert_float(ships[0].position.distance_to(starts[0])).is_greater(
+		ships[2].position.distance_to(starts[1]) * 1.1
+	)
+	# Vide ou trop loin, l'autre navire ne compte plus.
+	ships[1].hold.clear()
+	assert_float(MerchantConvoy.speed_factor(_state, ships[0])).is_equal(1.0)
+	ships[1].hold.append(Goods.FURS)
+	ships[1].position = ships[0].position + Vector2(0, _balance.convoy_distance + 1.0)
+	assert_float(MerchantConvoy.speed_factor(_state, ships[0])).is_equal(1.0)
+
+
+func test_an_insured_cargo_comes_back_to_the_nearest_colony() -> void:
+	_learn(&"insurance")
+	var far: Port = _state.add_port(LEARNED_ID, Vector2(0, -900))
+	for player_id: int in BOTH:
+		var port: Port = _port(player_id)
+		port.stockpile[Goods.FURS] = _balance.stockpile_limit(1)
+		var ship: Ship = _add_ship(player_id, FIELDS[player_id], ShipClass.FRIGATE)
+		ship.hold.assign([Goods.FURS, Goods.FURS])
+		ship.hull = 0.0
+	_simulation.advance(Simulation.STEP)
+	assert_int(_port(LEARNED_ID).stock_of(Goods.FURS)).is_equal(_balance.stockpile_limit(1) + 2)
+	assert_int(_port(OTHER_ID).stock_of(Goods.FURS)).is_equal(_balance.stockpile_limit(1))
+	assert_int(far.stock_of(Goods.FURS)).is_equal(0)
+
+
+func test_the_player_chooses_between_two_commissions() -> void:
+	_learn(&"choice_of_orders")
 	for player_id: int in BOTH:
 		var port: Port = _port(player_id)
 		port.stockpile[Goods.WOOD] = 20
+		port.stockpile[Goods.FURS] = 20
 		_state.map.deposits.append(Deposit.create(Goods.FURS, port.position + Vector2(0, 40)))
 		port.harvestable.append(Goods.FURS)
 		port.opened.append(Goods.FURS)
 		port.add_building(Building.TRADING_POST, port.position + Vector2(15, 0))
 	_simulation.advance(0.1)
+	assert_object(_port(OTHER_ID).other_commission).is_null()
+	var port: Port = _port(LEARNED_ID)
+	var other: Commission = port.other_commission
+	assert_int(other.goods).is_not_equal(port.commission.goods)
+	# Un adversaire ne voit ni l'une ni l'autre.
+	assert_object(_simulation.view_for(OTHER_ID).ports[port.id].other_commission).is_null()
+	assert_object(PlayerView.from_dict(
+		_simulation.view_for(LEARNED_ID).to_dict()
+	).ports[port.id].other_commission).is_not_null()
+	assert_str(_submit(
+		LEARNED_ID, TradingPostSystem.accept_order(port.id, Goods.GOLD)
+	)).contains("plus proposée")
+	var before: int = port.stock_of(other.goods)
+	assert_str(_submit(
+		LEARNED_ID, TradingPostSystem.accept_order(port.id, other.goods)
+	)).is_empty()
+	assert_object(port.commission).is_same(other)
+	assert_bool(port.commission.is_accepted()).is_true()
+	assert_object(port.other_commission).is_null()
+	assert_int(before - port.stock_of(other.goods)).is_equal(other.count)
+
+
+func test_works_start_on_credit_with_half_of_the_price() -> void:
+	_learn(&"credit")
+	# 3 bois et 2 pierres : la moitié fait 3 cargaisons.
+	var price: Dictionary[int, int] = _balance.building_cost(Building.TOWER)
+	var half: int = ceili(Cost.units(price) / 2.0)
 	for player_id: int in BOTH:
-		var commission: Commission = _port(player_id).commission
-		assert_int(commission.gold - commission.count).is_equal(
-			_balance.trading_post_profit[0] + (2 if player_id == LEARNED_ID else 0)
-		)
+		_port(player_id).stockpile = {Goods.STONE: 0, Goods.WOOD: half - 1}
+		assert_str(_build_tower(player_id)).is_not_empty()
+	var needed: Dictionary[int, int] = {}
+	var left: int = half
+	for goods: int in price:
+		needed[goods] = mini(price[goods], left)
+		left -= needed[goods]
+	for player_id: int in BOTH:
+		_port(player_id).stockpile = needed.duplicate()
+	assert_str(_build_tower(OTHER_ID)).is_not_empty()
+	assert_str(_build_tower(LEARNED_ID)).is_empty()
+	var port: Port = _port(LEARNED_ID)
+	var site: Worksite = _state.worksites_of(port)[0]
+	assert_int(Cost.units(site.owed)).is_equal(Cost.units(price) - half)
+	for goods: int in needed:
+		assert_int(port.stock_of(goods)).is_equal(0)
+	# Sans le reste, l'ouvrage attend ; dès que le port l'a, il le paie et finit.
+	_simulation.advance(LONGEST_WAIT)
+	assert_bool(port.has_building(Building.TOWER)).is_false()
+	for goods: int in price:
+		port.stockpile[goods] = 10
+	_simulation.advance(Simulation.STEP * 2.0)
+	assert_dict(site.owed).is_empty()
+	assert_int(_stock(port, price)).is_equal(10 * price.size() - (Cost.units(price) - half))
+	_time_until(func() -> bool: return port.has_building(Building.TOWER))
+
+
+func test_the_third_export_of_the_same_goods_in_a_row_earns_more() -> void:
+	_learn(&"monopoly")
+	var plain: int = UniqueBuilding.export_points(_state, LEARNED_ID, Goods.FURS)
+	for player_id: int in BOTH:
+		var more: int = roundi(plain * 1.3) if player_id == LEARNED_ID else plain
+		assert_array([
+			_export(player_id, [Goods.FURS]), _export(player_id, [Goods.FURS]),
+			_export(player_id, [Goods.FURS]), _export(player_id, [Goods.FURS]),
+		]).is_equal([plain, plain, more, more])
+	# Un voyage mêlé rompt la série.
+	_export(LEARNED_ID, [Goods.FURS, Goods.SPICES])
+	assert_int(_export(LEARNED_ID, [Goods.FURS])).is_equal(plain)
+
+
+## Envoie ce chargement en Europe et rend les points gagnés.
+func _export(player_id: int, hold: Array[int]) -> int:
+	var before: int = _score(player_id)
+	var ship: Ship = _add_ship(
+		player_id, VoyageSystem.europe_edge_point(_state, FIELDS[player_id].y), ShipClass.FRIGATE
+	)
+	ship.hold.assign(hold)
+	_time_until(func() -> bool: return ship.id not in _state.ships)
+	return _score(player_id) - before
+
+
+func _build_tower(player_id: int) -> String:
+	var port: Port = _port(player_id)
+	return _submit(player_id, BuildingSystem.build_order(
+		port.id, Building.TOWER, port.position + Vector2(15, 0)
+	))
+
+
+func _stock(port: Port, price: Dictionary[int, int]) -> int:
+	var total: int = 0
+	for goods: int in price:
+		total += port.stock_of(goods)
+	return total
+
+
+func _is_unlocked(skill_id: StringName) -> bool:
+	return (
+		Building.FUR_HOUSE in Building.of_player(_balance, LEARNED_ID, Faction.FRENCH)
+		if skill_id == &"fur_house"
+		else FarmExtension.is_unlocked(_balance, LEARNED_ID, FarmExtension.INDIGO_WORKS)
+	)
 
 
 ## Donne cette compétence au joueur 1, par l'ordre normal, et ouvre d'abord son étage.

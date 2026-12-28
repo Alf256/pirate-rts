@@ -15,7 +15,9 @@ const NAMES: Dictionary[int, String] = {
 }
 ## Extensions qu'une compétence débloque, et son nom. Prises avec leur port, elles servent à n'importe
 ## qui.
-const UNLOCKED: Dictionary[int, StringName] = {SCHOOL: &"school"}
+const UNLOCKED: Dictionary[int, StringName] = {
+	SCHOOL: &"school", INDIGO_WORKS: &"indigo_works",
+}
 ## Le nom de la réserve d'un champ de nourriture.
 const GRANARY: String = "Grenier"
 

@@ -104,7 +104,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		else WorksiteSystem.is_under_way(sites, order.target)
 	):
 		return "Des travaux y sont déjà en cours"
-	var refusal: String = Cost.refusal(state.balance, port, _cost(state, port, level))
+	var refusal: String = Credit.refusal(state.balance, port, _cost(state, port, level))
 	if not refusal.is_empty():
 		return refusal
 	var domain: FarmDomain = domain_of(state, port, order)

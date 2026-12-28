@@ -116,7 +116,7 @@ static func upgrade(
 		action.note = "en travaux"
 		action.refusal = PortActions.UNDER_WAY
 		return action
-	action.ask_price(balance.upgrade_cost(building, level), view, port)
+	action.ask_works_price(balance.upgrade_cost(building, level), view, port)
 	return action
 
 

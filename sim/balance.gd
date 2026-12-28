@@ -93,21 +93,17 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"good_harvests", "Bonnes récoltes", "Récolte %d %% plus rapide", 0,
-		[Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.FAITH],
+		[Skill.Specialty.FAITH],
 		{&"harvest_speed": 1.15}
 	),
 	Skill.create(
 		&"full_stores", "Entrepôts pleins", "%d place de plus par ressource", 0,
-		[
-			Skill.Specialty.SMUGGLING,
-			Skill.Specialty.EAST_INDIA_TREATY,
-			Skill.Specialty.TREASURE_FLEET,
-		],
+		[Skill.Specialty.SMUGGLING, Skill.Specialty.TREASURE_FLEET],
 		{}, {&"stockpile": 1}
 	),
 	Skill.create(
 		&"good_roads", "Bonnes routes", "Charrettes %d %% plus rapides", 0,
-		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY],
+		[Skill.Specialty.SMUGGLING],
 		{&"cart_speed": 1.4}
 	),
 	Skill.create(
@@ -146,13 +142,8 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"workshops", "Ateliers", "Recettes %d %% plus rapides", 1,
-		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY],
+		[Skill.Specialty.SMUGGLING],
 		{&"refining_speed": 1.25}
-	),
-	Skill.create(
-		&"trade", "Négoce", "Commandes %d %% plus fréquentes", 1,
-		[Skill.Specialty.EAST_INDIA_TREATY],
-		{&"commission_delay": 0.5}
 	),
 	Skill.create(
 		&"foremen", "Contremaîtres", "Chantiers %d %% plus rapides", 1,
@@ -186,7 +177,7 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"good_deals", "Bonnes affaires", "%d points de plus par export", 2,
-		[Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.TREASURE_FLEET],
 		{}, {&"points": 10}
 	),
 	# Propres aux pirates. Les crochets d'abordage servent aussi aux corsaires.
@@ -256,12 +247,36 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 		[Skill.Specialty.PRIVATEERING], {}, {&"boarding_points": 25}
 	),
 	Skill.create(
-		&"company_ship", "Navire de la Compagnie", "Il vend le trop-plein de vos ports", 1,
+		&"fur_house", "Maison des fourrures", "Débloque ce bâtiment", 0,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"fur_house": 1}
+	),
+	Skill.create(
+		&"convoys", "Convois", "2 navires chargés ensemble : %d %% plus vite", 0,
+		[Skill.Specialty.EAST_INDIA_TREATY], {&"convoy_speed": 1.2}
+	),
+	Skill.create(
+		&"insurance", "Assurance", "Une cargaison coulée vous est rendue", 0,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"insurance": 1}
+	),
+	Skill.create(
+		&"indigo_works", "Indigoterie", "Débloque cette extension", 1,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"indigo_works": 1}
+	),
+	Skill.create(
+		&"choice_of_orders", "Commandes au choix", "La métropole en propose %d à la fois", 1,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"commission_offers": 2}
+	),
+	Skill.create(
+		&"company_ship", "Navire de commerce", "Il vend le trop-plein de vos ports", 1,
 		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"company_ship": 1}
 	),
 	Skill.create(
-		&"royal_charter", "Privilège royal", "%d or de plus par commande", 2,
-		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"commission_gold": 2}
+		&"credit", "Crédit", "Chantiers : moitié d'avance, le reste après", 2,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"credit": 1}
+	),
+	Skill.create(
+		&"monopoly", "Monopole", "3 fois le même export : %d %% de points en plus", 2,
+		[Skill.Specialty.EAST_INDIA_TREATY], {&"monopoly_points": 1.3}
 	),
 	# Propres aux Espagnols.
 	Skill.create(
@@ -627,7 +642,7 @@ var commission_points: int = 50
 var commission_extra_points: int = 10  # Repère
 var commission_delay: float = 60.0
 var trader_quay_time: float = 12.0  # Repère
-## Navire de la Compagnie des Indes : cargaisons qu'il emporte, points de plus que pour un
+## Navire de commerce : cargaisons qu'il emporte, points de plus que pour un
 ## export, et attente après son départ.
 var company_load: int = 2  # Repère
 var company_extra_points: int = 10  # Repère
@@ -871,6 +886,13 @@ var upgrade_harpoon: float = 0.1
 var upgrade_gun_reload: float = 0.85
 var upgrade_hit_chance: float = 0.1
 var close_distance: float = 24.0
+# Négociants
+## Distance entre deux navires chargés qui voguent ensemble.
+var convoy_distance: float = 40.0  # Repère
+## Voyages de suite avec la même ressource, celui-ci compris, qui font un monopole.
+var monopoly_voyages: int = 3  # Règle d'Alf
+## Part du prix d'un chantier à payer d'avance quand on bâtit à crédit.
+var credit_advance: float = 0.5  # Règle d'Alf
 # Marine royale
 ## Navires armés d'un joueur, celui qui tire compris, et distance qui font une ligne de bataille.
 var battle_line_ships: int = 3  # Règle d'Alf
@@ -1609,10 +1631,6 @@ func ship_build_time_at(player_id: int, shipyard: int) -> float:
 
 func refining_time_at(player_id: int, level: int) -> float:
 	return refining_time[level - 1] / skill_factor(player_id, &"refining_speed")
-
-
-func commission_delay_of(player_id: int) -> float:
-	return commission_delay * skill_factor(player_id, &"commission_delay")
 
 
 ## Cargaisons qu'un contrebandier achète à ce joueur, et temps entre deux passages.

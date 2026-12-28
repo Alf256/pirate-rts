@@ -100,6 +100,8 @@ var paused_products: Array[int] = []
 ## Commande de la métropole proposée ou en cours, ou null, et secondes avant la
 ## prochaine. Seul le propriétaire les connaît.
 var commission: Commission
+## Seconde commande proposée à la place, avec la compétence « Commandes au choix », ou null.
+var other_commission: Commission
 var commission_wait: float = 0.0
 
 ## Joueur dont les soldats prennent ce port, ou 0, et secondes avant la prise. Seuls
@@ -108,7 +110,7 @@ var capturer_id: int = 0
 var capture_time_left: float = 0.0
 
 # Reste chez l'hôte :
-## Secondes avant que ce port rappelle le navire de la Compagnie, le contrebandier et la
+## Secondes avant que ce port rappelle le navire de commerce, le contrebandier et la
 ## flotte des Indes.
 var company_wait: float = 0.0
 var smuggler_wait: float = 0.0
@@ -432,6 +434,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["commission_wait"] = commission_wait
 		if commission != null:
 			data["commission"] = commission.to_dict()
+		if other_commission != null:
+			data["other_commission"] = other_commission.to_dict()
 	return data
 
 
@@ -486,4 +490,6 @@ static func from_dict(data: Dictionary) -> Port:
 	port.commission_wait = data.get("commission_wait", 0.0)
 	if data.has("commission"):
 		port.commission = Commission.from_dict(data["commission"] as Dictionary)
+	if data.has("other_commission"):
+		port.other_commission = Commission.from_dict(data["other_commission"] as Dictionary)
 	return port

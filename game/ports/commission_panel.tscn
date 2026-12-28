@@ -74,3 +74,11 @@ focus_mode = 0
 theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 12
 text = "Refuser"
+
+[node name="Other" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 12

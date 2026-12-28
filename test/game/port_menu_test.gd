@@ -17,7 +17,7 @@ var _port_id: int
 
 func before_test() -> void:
 	_state = Match.new(Balance.new(), 1000)
-	_state.add_player(PLAYER_ID, Faction.FRENCH).skills.assign([&"royal_arsenal"])
+	_state.add_player(PLAYER_ID, Faction.FRENCH).skills.assign([&"royal_arsenal", &"fur_house"])
 	_state.add_ship(PLAYER_ID, Vector2.ZERO)
 	_port_id = _state.add_port(PLAYER_ID, PORT_PLACE).id
 	_client = auto_free(MatchClient.new())
@@ -139,6 +139,23 @@ func test_the_top_bar_stays_thin_with_a_full_stock_and_high_scores() -> void:
 	var panel: ScorePanel = _scene.get_node("Interface/ScorePanel")
 	assert_float(panel.bar_height()).is_less_equal(32.0)
 	assert_float(panel.get_combined_minimum_size().x).is_less_equal(1280.0)
+
+
+func test_works_on_credit_say_what_is_left_to_pay() -> void:
+	var player: Player = _state.players[PLAYER_ID]
+	var port: Port = _state.ports[_port_id]
+	port.stockpile = {Goods.WOOD: 3}
+	var view: PlayerView = PlayerView.capture(_state, PLAYER_ID)
+	var cost: Dictionary[int, int] = {Goods.WOOD: 3, Goods.STONE: 2}
+	var action := BarAction.new()
+	action.ask_works_price(cost, view, port)
+	assert_str(action.refusal).is_not_empty()
+	player.skills.append(&"credit")
+	view = PlayerView.capture(_state, PLAYER_ID)
+	action.ask_works_price(cost, view, port)
+	assert_str(action.refusal).is_empty()
+	assert_str(action.description()).contains("À crédit : 2 pierres à payer")
+
 
 
 func _show() -> void:
