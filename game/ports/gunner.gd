@@ -15,7 +15,6 @@ const HOLDING: int = 1
 const PRIVATES: Array[int] = [0, 2, 4]
 const SERVANTS: Array[int] = [1, 2, 3]
 const RHYTHM_GAP: float = 1.7
-const STEPS_PER_SECOND: float = 1.8
 
 # Le geste, en secondes après le coup.
 const LOWERED: float = 0.08
@@ -24,7 +23,6 @@ const AT_EASE: float = 1.3
 
 static var _linstock: ArrayMesh
 
-var _time: float = 0.0
 var _shot: float = INF
 var _parts: Array[MeshInstance3D] = []
 
@@ -59,7 +57,6 @@ func fire() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
 	_shot += delta
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	visible = camera == null or camera.size < TownLife.FARTHEST_ZOOM
@@ -67,7 +64,6 @@ func _process(delta: float) -> void:
 		return
 	var aim: float = 1.0 - smoothstep(RAISING, AT_EASE, _shot)
 	for part: MeshInstance3D in _parts:
-		part.set_instance_shader_parameter(&"phase", _time * STEPS_PER_SECOND * PI)
 		part.set_instance_shader_parameter(&"aim", aim)
 		part.set_instance_shader_parameter(&"strike", smoothstep(0.0, LOWERED, _shot) * aim)
 

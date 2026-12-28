@@ -9,17 +9,19 @@ stencil_mode write, compare_always, 3;
 // voient. Les habitants des ports n'ont que leur outil et leur charge à eux.
 
 // Réglés par LabourersNode pour chaque ouvrier.
-instance uniform float walk : hint_range(0.0, 1.0) = 0.0;
+// De 0 à 1 il se met en marche, de 1 à 2 il court.
+instance uniform float walk : hint_range(0.0, 2.0) = 0.0;
 instance uniform float work : hint_range(0.0, 1.0) = 0.0;
 instance uniform float carry : hint_range(0.0, 1.0) = 0.0;
+// Avancement du geste, puis de la marche, qui suit le chemin fait (`Gait`).
 instance uniform float phase = 0.0;
+instance uniform float stride = 0.0;
 // Geste : 0 hache, 1 pioche, 2 faux, 3 cueillette, 4 chasse, 5 marteau, puis ceux des
 // figurants des bâtiments, dans l'ordre de `TownLife.Task`. -1 : geste commun des habitants.
 instance uniform int task = -1;
 // Ressource portée, une valeur de `Goods`.
 instance uniform int cargo = -1;
 
-const float STRIDE = 0.62;
 const int RIGHT_ARM = 4;
 const int RESIDENT_LOAD = 5;
 const int FIRST_TOOL = 6;
@@ -47,8 +49,8 @@ const float ARM = 0.3 * HEIGHT;
 // Main d'un bras au repos, et fût que l'on roule : `HAND` et `BARREL` dans kits.js.
 const vec2 PALM = vec2(0.125, 0.475) * HEIGHT;
 const vec2 BARREL = vec2(0.43, 0.17) * HEIGHT;
-// Tour du fût pour une foulée : `TownLife.STRIDE` et son rayon.
-const float ROLLING = 0.73;
+// Tour du fût pour une foulée de marche (`Gait`) et son rayon.
+const float ROLLING = 0.632;
 
 // Avancement du geste, de 0 à 1. `pace` : nombre de gestes par double pas.
 float cycle(float pace) {
@@ -124,7 +126,7 @@ vec4 gesture(out vec2 inward) {
 	}
 	if (task == ROLL) {
 		inward = vec2(0.2);
-		return vec4(vec2(0.95 + 0.12 * sin(phase)) * carry, -0.42 * carry, 0.0);
+		return vec4(vec2(0.95 + 0.12 * sin(stride)) * carry, -0.42 * carry, 0.0);
 	}
 	if (task == SWEEP) {
 		inward = vec2(0.3, 0.75);
@@ -160,23 +162,29 @@ vec4 gesture(out vec2 inward) {
 // Met un point du corps au repos dans le geste du moment.
 void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 	int tool = limb >= FIRST_TOOL && limb < FIRST_LOAD ? limb - FIRST_TOOL : -1;
-	float stride = sin(phase);
+	float run = clamp(walk - 1.0, 0.0, 1.0);
+	float pace = min(walk, 1.0);
 	float side = limb == 1 || limb == RIGHT_ARM ? 1.0 : -1.0;
 	vec2 inward;
 	vec4 pose = gesture(inward);
 	vec2 place = spot.xy;
 	float angle = 0.0;
+	// À l'arrêt, il respire et passe son poids d'une jambe sur l'autre, à son rythme.
+	float rhythm = where.x * 1.3 + where.z * 2.1;
+	float still = (1.0 - pace) * (1.0 - work);
 	float gale = smoothstep(0.05, 0.6, gale_at(where.xz).z);
 	float shiver = sin(TIME * 7.0 + where.x * 9.0) * gale;
 	if (limb == 1 || limb == 2) {
-		float bend = max(0.0, cos(phase) * side) * 0.9 * walk + KNEEL * gale;
-		if (place.y < KNEE) {
-			place = turned(place, vec2(0.0, KNEE), -bend);
-		}
-		angle = stride * side * STRIDE * walk + KNEEL * 0.5 * gale;
+		vec2 leg = leg_pose(stride, side, pace, run, THIGH_SHARE);
+		place = folded(place, vec2(0.0, KNEE), -leg.y - KNEEL * gale);
+		angle = leg.x + KNEEL * 0.5 * gale;
 		place = turned(place, vec2(0.0, HIP), angle);
 	} else if (limb == 3 || limb == RIGHT_ARM) {
-		angle = stride * side * 0.5 * walk * (1.0 - 0.7 * carry);
+		float free = (1.0 - carry) * (1.0 - work) * (1.0 - gale);
+		float swing_out = arm_swing(stride, side, pace, run);
+		// Le coude se plie quand le bras vient devant, bien plus en courant.
+		place = folded(place, vec2(0.0, ELBOW), free * (pace * mix(0.22, 1.35, sqrt(run)) + 0.35 * max(swing_out, 0.0) + 0.06));
+		angle = swing_out * (1.0 - 0.7 * carry);
 		angle += work * (limb == RIGHT_ARM ? pose.x : pose.y);
 		// Un bras protège la tête ; l'autre aussi, sauf s'il travaille.
 		float cover = gale * (limb == 3 ? 1.0 : 1.0 - work);
@@ -186,7 +194,7 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 		spot.z -= side * closing * distance(place, vec2(0.0, SHOULDER));
 		place = turned(place, vec2(0.0, SHOULDER), angle);
 	} else if (limb == RESIDENT_LOAD && task == ROLL) {
-		angle = -phase * ROLLING;
+		angle = -stride * ROLLING;
 		place = turned(place, BARREL, angle);
 	} else if (limb == RESIDENT_LOAD && task > HAMMER) {
 		// Ce qu'on tient à deux mains, ou une chope pleine : la main le porte sans le pencher.
@@ -200,19 +208,24 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 	// Le buste se penche sur l'ouvrage, et tout le corps se balance en marchant.
 	bool is_rolling = limb == RESIDENT_LOAD && task == ROLL;
 	if (limb != 1 && limb != 2 && !is_rolling) {
-		float lean = work * pose.z - walk * 0.06 - carry * 0.12;
+		float lean = work * pose.z - pace * mix(0.05, 0.2, run) - carry * 0.12;
+		lean += still * 0.018 * sin(TIME * 1.1 + rhythm);
 		lean -= gale * (CROUCH + shiver * 0.05) * (1.0 - work * 0.6);
 		place = turned(place, vec2(0.0, HIP), lean);
 		normal.xy = turned(normal.xy, vec2(0.0), lean);
 	}
-	place.y += abs(cos(phase)) * 0.11 * walk * float(!is_rolling) - gale * 0.035 * HEIGHT;
+	place.y += (hip_height(stride, pace, run) - 1.0) * HIP * float(!is_rolling) - gale * 0.035 * HEIGHT;
 	normal.xy = turned(normal.xy, vec2(0.0), angle);
 	spot.xy = place;
 	if (limb != 1 && limb != 2) {
 		// Le bas du corps suit moins que les épaules.
-		float twist = work * pose.w * smoothstep(HIP * 0.7, SHOULDER, limb == 0 ? place.y : SHOULDER);
+		float twist = (work * pose.w - sin(stride - 0.25) * 0.12 * pace * (1.0 - carry)) * smoothstep(HIP * 0.7, SHOULDER, limb == 0 ? place.y : SHOULDER);
 		spot.xz = turned(spot.xz, vec2(0.0), twist);
 		normal.xz = turned(normal.xz, vec2(0.0), twist);
+	}
+	if (!is_rolling) {
+		// Le poids passe sur le pied posé.
+		spot.z += (sin(TIME * 0.45 + rhythm) * 0.022 * still + cos(stride) * 0.018 * pace) * spot.y;
 	}
 	// Ce qui ne sert pas maintenant se réduit à un point.
 	bool is_away = (tool >= 0 && (tool != task || work < 0.5))

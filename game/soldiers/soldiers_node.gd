@@ -18,16 +18,20 @@ class Figure:
 	var shot: float = INF
 	## Secondes depuis sa chute, ou -1 s'il est debout.
 	var fallen: float = -1.0
+	## Pose montrée, qui rejoint peu à peu celle du moment.
+	var walk: float = 0.0
+	var aim: float = 0.0
+	var strike: float = 0.0
 
 
-## Part de l'écart avec l'hôte rattrapée en une seconde.
-const CATCH_UP: float = 5.0
-const TURN_SPEED: float = 6.0
-const STEPS_PER_SECOND: float = 3.0
-## Vitesse à laquelle ils changent d'allure.
-const EASE: float = 5.0
-## Écart en dessous duquel ils sont considérés à l'arrêt.
-const STILL: float = 0.02
+## Raideur avec laquelle le groupe suit l'hôte (`Glide`).
+const PULL: float = 10.0
+## Écart moyen au milieu du groupe : ils marchent aussi pour tourner.
+const SPREAD: float = 0.6
+## Au plus vite, en part par seconde : lever l'arme, frapper, et cesser de marcher en tombant.
+const AIM_EASE: float = 6.0
+const STRIKE_EASE: float = 16.0
+const FALL_EASE: float = 5.0
 ## Une troupe marche au pas et tire ensemble ; des boucaniers, non.
 const BAND_PHASE_GAP: float = 1.7
 const BAND_SHOT_GAP: float = 0.11
@@ -58,8 +62,8 @@ const CANNON_BORE := Vector3(0.3, 0.2, 0.3)
 
 var _target: Vector3
 var _facing: float = 0.0
-var _time: float = 0.0
-var _walk: float = 0.0
+var _glide: Glide
+var _gait := Gait.new(Gait.SOLDIER_LEG * ModelScale.SOLDIER)
 var _weapon: Weapon = Weapon.GUN
 var _is_band: bool = false
 var _figures: Array[Figure] = []
@@ -118,7 +122,13 @@ func show_count(count: int, at_once: bool = false) -> void:
 func show_weapon(weapon: Weapon) -> void:
 	_weapon = weapon
 	for figure: Figure in _figures:
-		figure.mesh.set_instance_shader_parameter(&"stance", weapon)
+		_take_weapon(figure)
+
+
+## Il ne change d'arme que les bras baissés.
+func _take_weapon(figure: Figure) -> void:
+	if figure.aim == 0.0:
+		figure.mesh.set_instance_shader_parameter(&"stance", _weapon)
 
 
 ## Tous attaquent une fois dans cette direction de la carte, avec leur arme du moment.
@@ -138,44 +148,47 @@ func standing_count() -> int:
 
 
 func _process(delta: float) -> void:
-	var gap: Vector3 = _target - position
-	var stride: Vector3 = gap * minf(CATCH_UP * delta, 1.0)
-	position += stride
-	var direction := Vector2(gap.x, gap.z)
-	var is_walking: bool = direction.length() > STILL
-	if is_walking:
-		_facing = MapSpace.to_yaw(direction.angle())
-	_group.rotation.y = lerp_angle(_group.rotation.y, _facing, minf(TURN_SPEED * delta, 1.0))
-	_walk = move_toward(_walk, float(is_walking), EASE * delta)
-	_time += delta
+	# Posé là par quelqu'un d'autre : il n'y a pas marché.
+	if _glide == null or position != _glide.place:
+		_glide = Glide.new(position, _group.rotation.y, PULL)
+	if _glide.is_moving:
+		_facing = MapSpace.to_yaw(MapSpace.to_map(_glide.velocity).angle())
+	_glide.follow(_target, _facing, delta)
+	var distance: float = position.distance_to(_glide.place)
+	var turned: float = absf(angle_difference(_group.rotation.y, _glide.yaw))
+	position = _glide.place
+	_group.rotation.y = _glide.yaw
+	_gait.advance(maxf(distance, turned * SPREAD), delta)
 	for index: int in _figures.size():
 		if _figures[index].fallen < SUNK:
 			_animate(index, delta)
 		else:
 			_figures[index].mesh.hide()
 	if _cannon != null:
-		_cannon.advance(delta, stride.length() / ModelScale.SOLDIER, _buried())
+		_cannon.advance(delta, distance / ModelScale.SOLDIER, _buried())
 
 
 func _animate(index: int, delta: float) -> void:
 	var figure: Figure = _figures[index]
 	var mesh: MeshInstance3D = figure.mesh
-	var step: float = _time * STEPS_PER_SECOND * PI
 	mesh.set_instance_shader_parameter(
-		&"phase", step + index * BAND_PHASE_GAP if _is_band else step
+		&"stride", _gait.stride + index * BAND_PHASE_GAP if _is_band else _gait.stride
 	)
 	figure.shot += delta
-	mesh.set_instance_shader_parameter(&"aim", _aim(figure.shot))
-	mesh.set_instance_shader_parameter(&"strike", _strike(figure.shot))
+	figure.aim = move_toward(figure.aim, _aim(figure.shot), AIM_EASE * delta)
+	figure.strike = move_toward(figure.strike, _strike(figure.shot), STRIKE_EASE * delta)
+	_take_weapon(figure)
+	mesh.set_instance_shader_parameter(&"aim", figure.aim)
+	mesh.set_instance_shader_parameter(&"strike", figure.strike)
+	figure.walk = _gait.walk if figure.fallen < 0.0 else move_toward(figure.walk, 0.0, FALL_EASE * delta)
+	mesh.set_instance_shader_parameter(&"walk", figure.walk)
 	if figure.fallen < 0.0:
-		mesh.set_instance_shader_parameter(&"walk", _walk)
 		mesh.set_instance_shader_parameter(&"fall", 0.0)
 		return
 	figure.fallen += delta
-	mesh.set_instance_shader_parameter(&"walk", 0.0)
-	# Un sur trois tombe en avant.
+	# Il cède, puis tombe de plus en plus vite. Un sur trois tombe en avant.
 	var side: float = -1.0 if index % 3 == 1 else 1.0
-	mesh.set_instance_shader_parameter(&"fall", side * minf(figure.fallen / FALLING, 1.0))
+	mesh.set_instance_shader_parameter(&"fall", side * pow(minf(figure.fallen / FALLING, 1.0), 1.8))
 	if figure.fallen > SINKING:
 		mesh.position.y -= GRAVE_DEPTH * delta / (SUNK - SINKING)
 

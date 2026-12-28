@@ -40,7 +40,7 @@ func test_dockers_walk_loaded_to_the_barn_and_come_back_empty() -> void:
 		life._process(0.1)
 		carried[docker.get_instance_shader_parameter(&"carry")] = true
 		farthest = maxf(farthest, docker.position.distance_to(start))
-	assert_array(carried.keys()).contains_exactly_in_any_order([0.0, 1.0])
+	assert_array(carried.keys()).contains([0.0, 1.0])
 	assert_float(farthest).is_greater(5.0)
 
 
@@ -97,9 +97,9 @@ func test_a_gardener_works_at_one_bed_then_walks_to_the_next() -> void:
 	var worked: Dictionary[Vector3, bool] = {}
 	for step: int in 600:
 		life._process(0.1)
-		if gardener.get_instance_shader_parameter(&"work") > 0.0:
-			assert_float(gardener.get_instance_shader_parameter(&"walk")).is_equal(0.0)
-			worked[gardener.position.snappedf(0.01)] = true
+		if gardener.get_instance_shader_parameter(&"work") > 0.5:
+			assert_float(gardener.get_instance_shader_parameter(&"walk")).is_less(0.2)
+			worked[gardener.position.snappedf(0.1)] = true
 	assert_int(worked.size()).is_equal(3)
 
 

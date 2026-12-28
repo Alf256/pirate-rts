@@ -21,6 +21,7 @@ const DETOUR: float = PI / 8.0
 class Woodcutter:
 	extends RefCounted
 	var figure: MeshInstance3D
+	var stroller: Stroller
 	var tree: int = Forest.NO_TREE
 	## De l'arbre à la porte.
 	var trip: HomeTrip
@@ -59,6 +60,7 @@ func live_in(faction: int, gate: Doorway, place: Vector2) -> void:
 	for figure: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var cutter := Woodcutter.new()
 		cutter.figure = figure
+		cutter.stroller = Stroller.new(figure)
 		figure.visible = false
 		figure.set_instance_shader_parameter(&"task", LabourersNode.Task.AXE)
 		_crew.append(cutter)
@@ -156,28 +158,21 @@ func _process(delta: float) -> void:
 func _move(cutter: Woodcutter, delta: float, index: int) -> void:
 	var is_homeward: bool = _is_rest or cutter.tree not in _trees
 	cutter.trip.advance(cutter.pace * delta, is_homeward)
-	if cutter.trip.is_inside():
+	if cutter.stroller.is_home(cutter.trip):
+		cutter.stroller.forget()
 		cutter.figure.visible = false
 		if is_homeward and cutter.tree not in _trees:
 			cutter.tree = Forest.NO_TREE
 		return
 	var place: Vector3 = cutter.trip.place()
-	cutter.figure.global_position = place
 	cutter.figure.visible = not _sight.is_valid() or _sight.call(MapSpace.to_map(place))
 	var is_felling: bool = _is_felling(cutter)
 	var heading: Vector3 = cutter.trip.heading(is_homeward)
 	if is_felling:
 		heading = MapSpace.to_scene(cutter.aim)
-	cutter.figure.global_rotation.y = lerp_angle(
-		cutter.figure.global_rotation.y, atan2(-heading.z, heading.x),
-		minf(HomeTrip.TURN_SPEED * delta, 1.0)
-	)
-	cutter.figure.set_instance_shader_parameter(&"walk", float(not is_felling))
-	cutter.figure.set_instance_shader_parameter(&"work", float(is_felling))
-	cutter.figure.set_instance_shader_parameter(&"phase", (
-		_time * LabourersNode.STEPS_PER_SECOND * PI + index * LabourersNode.PHASE_GAP
-		if is_felling else cutter.trip.travelled() * LabourersNode.STRIDE
-	))
+	cutter.stroller.go(place, atan2(-heading.z, heading.x), delta, true)
+	cutter.stroller.act(float(is_felling), 0.0, delta)
+	cutter.figure.set_instance_shader_parameter(&"phase", LabourersNode.beat(_time, index))
 
 
 ## De cette place à la porte, en contournant le domaine par sa clôture.
