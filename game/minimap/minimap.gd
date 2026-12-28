@@ -24,6 +24,9 @@ const RING_SIDE: float = 2.0 * UNIT
 const HAND_SIDE: float = 1.3 * UNIT
 const CARDINAL_SIDE: float = 0.2 * UNIT
 const CARDINAL_PLACE: float = 0.808 * UNIT
+## Cadran du jour et de la nuit, accroché au boîtier.
+const DIAL_SIDE: float = 0.56 * UNIT
+const DIAL_PLACE: Vector2 = Vector2(-0.8904, -0.6957) * UNIT
 ## Où est chaque pastille sur la carte.
 const CARDINALS: Dictionary[String, Vector2] = {
 	"n": Vector2.UP, "e": Vector2.RIGHT, "s": Vector2.DOWN, "o": Vector2.LEFT,
@@ -97,6 +100,7 @@ var _alert_left: float = 0.0
 @onready var _terrain: MinimapTerrain = $Terrain
 @onready var _case: TextureRect = $Case
 @onready var _ring: TextureRect = $Ring
+@onready var _dial: DayDial = $DayDial
 @onready var _cardinals: Dictionary[String, TextureRect] = {
 	"n": $North, "e": $East, "s": $South, "o": $West,
 }
@@ -117,6 +121,7 @@ func show_view(view: PlayerView) -> void:
 	_view = view
 	_dress(view.faction_of(view.player_id))
 	_terrain.show_seen(_fog)
+	_dial.show_view(view)
 	queue_redraw()
 
 
@@ -299,6 +304,7 @@ func _refit() -> void:
 	_from_map = _fit(_map.bounds)
 	_terrain.show_map(_map)
 	_terrain.transform = _from_map
+	_put(_dial, size * MIDDLE + DIAL_PLACE * size.x, size.x * DIAL_SIDE)
 	_turn_ring()
 	queue_redraw()
 
@@ -310,6 +316,7 @@ func _dress(faction: int) -> void:
 	_case.texture = _piece("case")
 	_ring.texture = _piece("ring")
 	_hand = _piece("hand")
+	_dial.dress(_piece("dial"))
 	for point: String in _cardinals:
 		_cardinals[point].texture = _piece(point)
 
@@ -328,7 +335,7 @@ func _turn_ring() -> void:
 		_put(_cardinals[point], middle + way * size.x * CARDINAL_PLACE, size.x * CARDINAL_SIDE)
 
 
-func _put(piece: TextureRect, middle: Vector2, side: float) -> void:
+func _put(piece: Control, middle: Vector2, side: float) -> void:
 	piece.size = Vector2.ONE * side
 	piece.pivot_offset = piece.size / 2.0
 	piece.position = middle - piece.size / 2.0
