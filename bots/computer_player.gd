@@ -60,7 +60,8 @@ func _init(simulation: Simulation, player_id: int, balance: Balance, map: SeaMap
 ## Prend toutes ses décisions d'un coup.
 func play() -> void:
 	_budget = INF
-	while think():
+	_cached_view = null
+	while _decide():
 		pass
 
 
@@ -68,6 +69,10 @@ func play() -> void:
 ## fait le tour de sa colonie et de ses navires.
 func think() -> bool:
 	_cached_view = null
+	return _decide()
+
+
+func _decide() -> bool:
 	if _steps.is_empty():
 		_steps.assign([_learn, _manage_colonies, _open_deposits])
 		for ship: Ship in _view().own_ships():
