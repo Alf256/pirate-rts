@@ -51,8 +51,8 @@ func test_the_house_and_its_field_are_one_farm() -> void:
 		if deposit.rock == Vector2.ZERO:
 			node.show_turn(map.gate_turn(deposit, map.nearest_port(deposit.position)))
 		var yard: FarmYard = map.farm_yard(deposit)
-		# Avec un moulin, la clôture d'un champ entoure aussi sa place.
-		node.show_house(Faction.FRENCH, 1, yard, 0, absi(yard.mill_side))
+		# Avec un moulin et une boulangerie, la clôture d'un champ entoure aussi leur place.
+		node.show_house(Faction.FRENCH, 1, yard, 0, absi(yard.mill_side), int(yard.has_wheat))
 		var posts: Array[Vector2] = _fence_of(node)
 		for corner: int in [0, 2]:
 			var edge: Vector2 = yard.edges()[corner]

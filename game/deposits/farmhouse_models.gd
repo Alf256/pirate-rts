@@ -108,6 +108,14 @@ const MILLS: Dictionary[int, Array] = {
 }
 ## Taille de ces dépendances à chaque niveau de la maison.
 const TRADE_SIZES: Array[int] = [0, 0, 1, 2, 2]
+## La boulangerie d'un champ français et sa parcelle de blé (`bakeries.js`).
+const BAKERIES: Array[PackedScene] = [
+	preload("res://assets/models/bakery_1.glb"),
+	preload("res://assets/models/bakery_2.glb"),
+	preload("res://assets/models/bakery_3.glb"),
+	preload("res://assets/models/bakery_4.glb"),
+	preload("res://assets/models/bakery_5.glb"),
+]
 ## La clôture du domaine d'une scierie : seule, agrandie pour la scie à eau, pour la pépinière,
 ## puis pour les deux (`sawmill_extensions.js`).
 const SAWMILL_FENCES: Array[PackedScene] = [
@@ -179,6 +187,20 @@ static func trade_scene(goods: int, level: int) -> PackedScene:
 
 static func indigo_scene(level: int) -> PackedScene:
 	return INDIGO_WORKS[level - 1]
+
+
+## Ce qui se dresse dans la cour d'une exploitation, à côté de sa maison.
+static func yard_scene(extension: int, faction: int, level: int) -> PackedScene:
+	match extension:
+		FarmExtension.MILL:
+			return mill_scene(faction, level)
+		FarmExtension.BAKERY:
+			return bakery_scene(level)
+	return indigo_scene(level)
+
+
+static func bakery_scene(level: int) -> PackedScene:
+	return BAKERIES[level - 1]
 
 
 static func mill_scene(faction: int, level: int) -> PackedScene:

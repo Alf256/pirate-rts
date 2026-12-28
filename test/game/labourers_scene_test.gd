@@ -36,6 +36,21 @@ func test_they_walk_to_their_place_then_wait() -> void:
 	assert_bool(node.is_working()).is_false()
 
 
+## Ceux qui manquent reviennent, mais personne ne change pendant le chemin du soir.
+func test_only_the_wanted_hands_are_there() -> void:
+	var node: LabourersNode = _labourers()
+	for count: int in [0, 1, 3, 4, 2]:
+		node.show_hands(count)
+		assert_int(_shown(node)).is_equal(count)
+	node.go_home([Vector3.ZERO, Vector3(5, 0, 0)] as Array[Vector3], false)
+	node.show_hands(4)
+	assert_int(_shown(node)).is_equal(2)
+
+
+func _shown(node: LabourersNode) -> int:
+	return _figures(node).filter(func(figure: Node3D) -> bool: return figure.visible).size()
+
+
 func _labourers() -> LabourersNode:
 	var node: LabourersNode = auto_free(WorksiteDisplay.WORKERS_SCENE.instantiate())
 	add_child(node)

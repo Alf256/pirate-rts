@@ -73,6 +73,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 			var player: Player = state.players[player_id]
 			var price: Dictionary[int, int] = _price(state, player, port, order.type)
 			port.recruit_order = order.type
+			_save(state.balance, player, port, order.type)
 			port.recruit_payment = Cost.pay(state.balance, port, price)
 			if order.type == RECRUIT:
 				player.free_recruits -= int(Barracks.is_recruit_free(state.balance, player, port))
@@ -188,9 +189,17 @@ func _recruit_rejection(state: Match, player_id: int, order: Order) -> String:
 	return ""
 
 
+## Une recrue offerte par un abordage n'épargne rien.
+func _save(balance: Balance, player: Player, port: Port, type: StringName) -> void:
+	if type == RECRUIT_SPECIAL:
+		Barracks.save_on(balance, port, balance.special_unit_costs[SoldiersWeapon.special_of(player.faction)])
+	elif not Barracks.is_recruit_free(balance, player, port):
+		Barracks.save_on(balance, port, Cost.for_faction(balance.soldiers_cost, player.faction))
+
+
 func _price(state: Match, player: Player, port: Port, type: StringName) -> Dictionary[int, int]:
 	if type == RECRUIT_SPECIAL:
-		return state.balance.special_unit_costs[SoldiersWeapon.special_of(player.faction)]
+		return Barracks.special_price(state.balance, player, port)
 	return Barracks.recruit_price(state.balance, player, port)
 
 

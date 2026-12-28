@@ -1,3 +1,4 @@
+import { HOUSES as BAKEHOUSES, OVENS } from './bakeries.js';
 import { SIZES } from './farm_mills.js';
 import { GROUND, SCALE } from './ports.js';
 import { layered, scaffold, supplies } from './worksite_parts.js';
@@ -44,6 +45,22 @@ function millWorks(level) {
   }, SCALE);
 }
 
+/** Autour du four, puis de la longère. */
+function bakeryWorks(level) {
+  const { x, z, radius } = OVENS[level - 1];
+  const house = BAKEHOUSES[level - 1];
+  return layered({
+    '1_4': (b) => supplies(b, -1.6, 0, 1.25),
+    '2_4': (b) => {
+      b.at(x + radius, 0, z, Math.PI / 2, () => scaffold(b, radius * 2, 1.6, { hasLadder: !house, reach: 0.4 }));
+      if (!house) return;
+      const tall = house.tall + 0.1;
+      b.at(house.x, 0, house.z + house.d / 2 + 0.1, 0, () => scaffold(b, house.w, tall, { reach: 0.95 }));
+      b.at(house.x - house.w / 2 - 0.1, 0, house.z, -Math.PI / 2, () => scaffold(b, house.d, tall, { hasLadder: false, reach: 0.42 }));
+    },
+  }, SCALE);
+}
+
 /** Autour de la tour, au même endroit dans tous les camps, à tous les niveaux. */
 function portWorks() {
   return layered({
@@ -60,5 +77,6 @@ function portWorks() {
 export const upgradeWorks = {
   works_port: portWorks,
   ...Object.fromEntries(HOUSES.map((house, i) => [`works_farmhouse_${i + 1}`, () => houseWorks(house)])),
+  ...Object.fromEntries([1, 2, 3, 4].map((level) => [`works_bakery_${level}`, () => bakeryWorks(level)])),
   ...Object.fromEntries([1, 2, 3, 4].map((level) => [`works_farm_mill_${level}`, () => millWorks(level)])),
 };

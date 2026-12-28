@@ -179,6 +179,8 @@ func _farm_target(port: Port, goods: int) -> Target:
 	target.spots[_map.farmhouse_place(deposit)] = HOUSE_RADIUS
 	if FarmExtension.level_of(port, FarmExtension.in_yard(goods), goods, -1) > 0:
 		target.spots[_map.mill_place(deposit)] = HOUSE_RADIUS
+	if FarmExtension.level_of(port, FarmExtension.BAKERY, goods, -1) > 0:
+		target.spots[_map.bakery_place(deposit)] = HOUSE_RADIUS
 	return target
 
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dluj2dqa5xme0"
-path="res://.godot/imported/farm_fence_right_2.glb-b7d6a95286ff0b961662249c9e771b94.scn"
+uid="uid://bvswgjeiuovr2"
+path="res://.godot/imported/bakery_3.glb-01ee08479b38b2095ee7c6a836091c32.scn"
 
 [deps]
 
-source_file="res://assets/models/farm_fence_right_2.glb"
-dest_files=["res://.godot/imported/farm_fence_right_2.glb-b7d6a95286ff0b961662249c9e771b94.scn"]
+source_file="res://assets/models/bakery_3.glb"
+dest_files=["res://.godot/imported/bakery_3.glb-01ee08479b38b2095ee7c6a836091c32.scn"]
 
 [params]
 

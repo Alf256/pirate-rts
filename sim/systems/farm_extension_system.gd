@@ -8,21 +8,31 @@ extends GameSystem
 ## la place de la scierie ou de la cabane de pêcheur.
 const EXTEND_RESERVE: StringName = &"extend_reserve"
 const EXTEND_MILL: StringName = &"extend_mill"
+const EXTEND_BAKERY: StringName = &"extend_bakery"
 const EXTEND_INDIGO: StringName = &"extend_indigo_works"
 const EXTEND_SAW: StringName = &"extend_water_saw"
 const EXTEND_NURSERY: StringName = &"extend_nursery"
 const EXTENSIONS: Dictionary[StringName, int] = {
 	EXTEND_RESERVE: FarmExtension.RESERVE, EXTEND_MILL: FarmExtension.MILL,
+	EXTEND_BAKERY: FarmExtension.BAKERY,
 	EXTEND_INDIGO: FarmExtension.INDIGO_WORKS,
 	EXTEND_SAW: FarmExtension.WATER_SAW, EXTEND_NURSERY: FarmExtension.NURSERY,
 }
 ## Pourquoi cette exploitation ne peut pas l'avoir.
 const MISPLACED: Dictionary[int, String] = {
 	FarmExtension.MILL: "Seul un champ peut avoir un moulin",
+	FarmExtension.BAKERY: "Seul un champ peut avoir une boulangerie",
 	FarmExtension.INDIGO_WORKS: "Seule une carrière peut avoir une indigoterie",
 	FarmExtension.WATER_SAW: "Seule une scierie peut avoir une scie à eau",
 	FarmExtension.NURSERY: "Seule une scierie peut avoir une pépinière",
 }
+
+## Pourquoi ce camp ne sait pas la bâtir.
+const FOREIGN: Dictionary[int, String] = {
+	FarmExtension.BAKERY: "Seuls les Français savent tenir une boulangerie",
+	FarmExtension.INDIGO_WORKS: "Seuls les Français savent faire l'indigo",
+}
+const NEEDS_MILL: String = "Il faut d'abord un moulin dans ce champ"
 
 
 static func farm_order(type: StringName, port_id: int, goods: int) -> Order:
@@ -53,7 +63,9 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if not FarmExtension.is_allowed(extension, _goods(port, order), index):
 		return MISPLACED[extension]
 	if not FarmExtension.is_known_by(state.players[player_id].faction, extension):
-		return "Seuls les Français savent faire l'indigo"
+		return FOREIGN[extension]
+	if not FarmExtension.is_ready_for(port, extension, _goods(port, order), index):
+		return NEEDS_MILL
 	var level: int = FarmExtension.level_of(port, extension, _goods(port, order), index)
 	if level >= Balance.MAX_LEVEL:
 		return "Niveau maximum atteint"
@@ -66,7 +78,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	return Cost.refusal(state.balance, port, _cost(state, port, level))
 
 
-func apply_order(state: Match, player_id: int, order: Order) -> void:
+func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var port: Port = state.ports[order.target_id]
 	var extension: int = EXTENSIONS[order.type]
 	var level: int = FarmExtension.level_of(
@@ -74,7 +86,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	)
 	var site: Worksite = Worksite.create(
 		Worksite.Kind.EXTENSION, _place(state, port, order),
-		state.balance.work_time_of(player_id, state.balance.extension_time(level))
+		state.balance.work_time_of(port, state.balance.extension_time(level))
 	)
 	site.extension = extension
 	if order.goods != Goods.NONE:
@@ -88,6 +100,8 @@ func tick(state: Match, _delta: float) -> void:
 		var port: Port = state.ports[site.port_id]
 		if site.extension == FarmExtension.MILL:
 			port.mill_level += 1
+		elif site.extension == FarmExtension.BAKERY:
+			port.bakery_level += 1
 		elif site.extension == FarmExtension.INDIGO_WORKS:
 			port.indigo_level += 1
 		elif site.extension == FarmExtension.WATER_SAW:
@@ -112,15 +126,17 @@ func _goods(port: Port, order: Order) -> int:
 	return Building.HARVESTS[port.buildings[port.building_at(order.target)]]
 
 
-## Celle du moulin ou de l'indigoterie, ou de la maison dont la réserve partage la cour.
+## Celle du moulin, de la boulangerie ou de l'indigoterie, ou de la maison dont la réserve partage la cour.
 func _place(state: Match, port: Port, order: Order) -> Vector2:
 	if order.goods == Goods.NONE:
 		return order.target
 	var deposit: Deposit = _deposit(state, port, order.goods)
-	return (
-		state.map.farmhouse_place(deposit) if order.type == EXTEND_RESERVE
-		else state.map.mill_place(deposit)
-	)
+	match order.type:
+		EXTEND_RESERVE:
+			return state.map.farmhouse_place(deposit)
+		EXTEND_BAKERY:
+			return state.map.bakery_place(deposit)
+	return state.map.mill_place(deposit)
 
 
 func _deposit(state: Match, port: Port, goods: int) -> Deposit:
