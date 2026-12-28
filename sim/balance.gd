@@ -585,6 +585,10 @@ var mill_speed: Array[float] = [0.1, 0.2, 0.3, 0.4, 0.5]  # Repère
 var bakery_speed: Array[float] = [0.05, 0.1, 0.15, 0.2, 0.25]  # Repère
 ## Et ce qu'elle épargne sur le prix d'une unité de soldats, en centièmes.
 var bakery_soldier_discount: Array[int] = [2, 4, 6, 8, 10]
+## Points d'expérience d'un navire neuf, selon le niveau de l'école des mousses où il est lancé.
+var school_experience: Array[int] = [1, 1, 2, 2, 3]
+## Solidité gagnée par tous les bâtiments de la colonie, selon le niveau de sa charpenterie fine.
+var carpentry_bonus: Array[float] = [0.05, 0.1, 0.15, 0.2, 0.25]  # Repère
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
 ## sur l'or, puis chance gagnée à l'abordage par un équipage reposé.
 var fur_house_points: Array[int] = [20, 30, 40, 50, 60]  # Repère
@@ -1710,6 +1714,14 @@ func bakery_speed_at(level: int) -> float:
 
 func bakery_soldier_discount_at(level: int) -> int:
 	return bakery_soldier_discount[level - 1] if level > 0 else 0
+
+
+func school_experience_at(level: int) -> int:
+	return school_experience[level - 1] if level > 0 else 0
+
+
+func carpentry_bonus_at(level: int) -> float:
+	return carpentry_bonus[level - 1] if level > 0 else 0.0
 
 
 func mill_speed_at(level: int) -> float:

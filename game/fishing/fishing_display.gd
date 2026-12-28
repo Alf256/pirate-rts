@@ -41,7 +41,7 @@ func show_view(view: PlayerView) -> void:
 			fish.position = MapSpace.to_scene(shoal.position)
 			fish.scale = Vector3.ONE * ModelScale.FISH
 			add_child(fish)
-			fish.swim(shoal.id * 7.3)
+			fish.swim(shoal.id * 7.3, shoal.id)
 			_shoals[shoal.id] = fish
 		_shoals[shoal.id].visible = not shoal.is_under
 	for id: int in _nets.keys():

@@ -48,6 +48,20 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="WithComputers" type="CheckBox" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Avec IA : des adversaires joués par l'ordinateur"
+
+[node name="Computers" type="HBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Column/Computers"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Camps de l'IA"
+
 [node name="Score" type="HBoxContainer" parent="Center/Column"]
 layout_mode = 2
 
@@ -69,7 +83,7 @@ text = "Partie d'essai : attentes divisées par 3, réserves pleines"
 [node name="Cartoon" type="CheckBox" parent="Center/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Style cartoon : décor dessiné, plus léger (pour vous seul)"
+text = "Style cartoon, avec les Indigènes : décor dessiné, plus léger (pour vous seul)"
 
 [node name="Status" type="Label" parent="Center/Column"]
 unique_name_in_owner = true

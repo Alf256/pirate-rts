@@ -164,7 +164,7 @@ func test_a_ship_and_soldiers_together_leave_the_compass_free() -> void:
 	await await_idle_frame()
 	assert_int(_shown_cards(panel).size()).is_equal(1)
 	assert_bool(_panel().get_global_rect().intersects(
-		_bar.wind_rose.get_global_rect()
+		_bar.minimap.get_global_rect()
 	)).override_failure_message(str(_panel().size)).is_false()
 	_bar.select_soldiers([])
 	assert_bool((panel.get_node("%GunRack") as Control).is_visible_in_tree()).is_true()
@@ -179,7 +179,7 @@ func test_the_class_choice_leaves_the_compass_free() -> void:
 	await await_idle_frame()
 	await await_idle_frame()
 	assert_bool((_bar.get_node("%ShipPanel/%ShipClassChoice") as Control).is_visible_in_tree()).is_true()
-	assert_bool(_panel().get_global_rect().intersects(_bar.wind_rose.get_global_rect())).is_false()
+	assert_bool(_panel().get_global_rect().intersects(_bar.minimap.get_global_rect())).is_false()
 
 
 func test_repairing_shows_its_price_before_the_player_pays() -> void:

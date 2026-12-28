@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Les ailes d'un moulin regardent le joueur, un peu de côté.
 const MILL_TURN: float = PI / 4.0 - 0.35
+## La façade de l'école des mousses et de la charpenterie regarde le joueur, comme le moulin.
+const SCHOOL_TURN: float = PI / 4.0 - 0.12
 
 ## Milieu au sol des modèles déjà mesurés.
 static var _feet: Dictionary[PackedScene, Vector3] = {}
@@ -22,6 +24,10 @@ static func scene(
 			return FarmhouseModels.water_saw_scene(faction, level)
 		FarmExtension.NURSERY:
 			return FarmhouseModels.nursery_scene(faction, level)
+		FarmExtension.SCHOOL:
+			return FarmhouseModels.school_scene(level)
+		FarmExtension.CARPENTRY:
+			return FarmhouseModels.carpentry_scene(level)
 	return FarmhouseModels.yard_scene(extension, faction, level)
 
 
@@ -40,7 +46,8 @@ static func foot_of(model: PackedScene) -> Vector3:
 
 static func is_centred(extension: int) -> bool:
 	return extension not in [
-		FarmExtension.RESERVE, FarmExtension.WATER_SAW, FarmExtension.NURSERY
+		FarmExtension.RESERVE, FarmExtension.WATER_SAW, FarmExtension.NURSERY, FarmExtension.SCHOOL,
+		FarmExtension.CARPENTRY,
 	]
 
 
@@ -55,6 +62,8 @@ static func yaw_of(extension: int, outward: Vector2, home_yaw: float, turn: int)
 	match extension:
 		FarmExtension.MILL:
 			yaw = MILL_TURN
+		FarmExtension.SCHOOL, FarmExtension.CARPENTRY:
+			yaw = SCHOOL_TURN
 		FarmExtension.BAKERY:
 			yaw = FarmhouseNode.turn_in(outward)
 		FarmExtension.INDIGO_WORKS:

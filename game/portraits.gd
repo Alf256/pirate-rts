@@ -196,7 +196,7 @@ const BUILDINGS: Dictionary[int, Dictionary] = {
 	},
 }
 
-## Ce que l'on bâtit sur chaque gisement, le même pour tous les camps sauf les Indigènes.
+## Ce que l'on bâtit sur chaque gisement. `exploitation` rend celui d'un camp.
 const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.FOOD: preload("res://assets/hud/actions/field.png"),
 	Goods.STONE: preload("res://assets/hud/actions/quarry.png"),
@@ -204,6 +204,7 @@ const EXPLOITATIONS: Dictionary[int, Texture2D] = {
 	Goods.FURS: preload("res://assets/hud/actions/trappers.png"),
 	Goods.GOLD: preload("res://assets/hud/actions/mine.png"),
 }
+const FRENCH_FARM: Texture2D = preload("res://assets/hud/actions/farm_french.png")
 
 ## Les extensions d'une exploitation : le moulin, le grenier d'un champ, la réserve des autres.
 const MILLS: Dictionary[int, Texture2D] = {
@@ -212,6 +213,8 @@ const MILLS: Dictionary[int, Texture2D] = {
 	Faction.PIRATE: preload("res://assets/hud/actions/mill_pirate.png"),
 }
 const BAKERY: Texture2D = preload("res://assets/hud/actions/bakery_french.png")
+const SCHOOL: Texture2D = preload("res://assets/hud/actions/school_french.png")
+const CARPENTRY: Texture2D = preload("res://assets/hud/actions/carpentry_french.png")
 const GRANARIES: Dictionary[int, Texture2D] = {
 	Faction.FRENCH: preload("res://assets/hud/actions/granary_french.png"),
 	Faction.SPANISH: preload("res://assets/hud/actions/granary_spanish.png"),
@@ -259,6 +262,8 @@ static func building(kind: int, faction: int) -> Texture2D:
 static func exploitation(goods: int, faction: int) -> Texture2D:
 	if faction == Faction.ISLANDER and VILLAGE_CAMPS.has(goods):
 		return VILLAGE_CAMPS[goods]
+	if faction == Faction.FRENCH and goods == Goods.FOOD:
+		return FRENCH_FARM
 	return EXPLOITATIONS[goods]
 
 
@@ -269,6 +274,10 @@ static func extension(kind: int, faction: int, is_field: bool) -> Texture2D:
 		return INDIGO_WORKS
 	if kind == FarmExtension.BAKERY:
 		return BAKERY
+	if kind == FarmExtension.SCHOOL:
+		return SCHOOL
+	if kind == FarmExtension.CARPENTRY:
+		return CARPENTRY
 	match kind:
 		FarmExtension.MILL:
 			images = MILLS

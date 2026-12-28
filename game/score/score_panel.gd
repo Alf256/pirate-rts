@@ -288,7 +288,7 @@ func _workplace_title(data: Dictionary) -> String:
 	var building: int = data["building"]
 	if building != Building.NONE:
 		return Building.title(building, Faction.ISLANDER)
-	return Deposit.exploitation(data["goods"] as int, Faction.ISLANDER)
+	return Deposit.title(data["goods"] as int, Faction.ISLANDER)
 
 
 func _quest_kind(event: MatchEvent) -> QuestKind:

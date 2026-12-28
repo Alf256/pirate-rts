@@ -7,6 +7,7 @@ extends RefCounted
 const RADII: Dictionary[int, float] = {
 	FarmExtension.MILL: 3.2, FarmExtension.BAKERY: 3.2, FarmExtension.INDIGO_WORKS: 3.4,
 	FarmExtension.RESERVE: 1.8, FarmExtension.WATER_SAW: 2.8, FarmExtension.NURSERY: 2.8,
+	FarmExtension.SCHOOL: 3.4, FarmExtension.CARPENTRY: 3.4,
 }
 ## Entre une extension et la clôture.
 const MARGIN: float = 0.7
@@ -25,6 +26,8 @@ const HOUSE_RADIUS: float = 3.0
 ## la cabane.
 const RESERVE_ASIDE: float = 4.9
 const RESERVE_BEHIND: float = 7.4
+## Entre la charpenterie fine et la réserve : leurs deux rayons, et un peu d'air.
+const CARPENTRY_ASIDE: float = 5.4
 
 ## Milieu du gisement, de la scierie ou de la cabane de pêcheur.
 var home: Vector2
@@ -148,7 +151,7 @@ func ways() -> Array[PackedVector2Array]:
 ## La cour de sa maison est-elle libre de toute extension ?
 func is_yard_clear() -> bool:
 	return spots.all(func(spot: ExtensionSpot) -> bool:
-		return _distance_to(_grounds[1], spot.place) >= spot.radius()
+		return distance_to(_grounds[1], spot.place) >= spot.radius()
 	)
 
 
@@ -171,6 +174,15 @@ func usual_place(extension: int) -> Vector2:
 			return SawmillYard.sides(home, _heading)[0]
 		FarmExtension.NURSERY:
 			return SawmillYard.sides(home, _heading)[1]
+		# Derrière la scierie, à côté de sa réserve sans la toucher.
+		FarmExtension.CARPENTRY:
+			return (
+				home + Vector2.from_angle(_heading + PI) * RESERVE_BEHIND
+				+ Vector2.from_angle(_heading + PI / 2.0) * CARPENTRY_ASIDE
+			)
+	# L'école des mousses va de l'autre côté de la cabane que sa réserve.
+	if extension == FarmExtension.SCHOOL:
+		return home + Vector2.from_angle(_heading - PI / 2.0) * RESERVE_BEHIND
 	# Une cabane de pêcheur s'ouvre vers les terres.
 	var away: float = PI if _building == Building.SAWMILL else PI / 2.0
 	return home + Vector2.from_angle(_heading + away) * RESERVE_BEHIND
@@ -220,14 +232,42 @@ func walls() -> PackedVector3Array:
 	return found
 
 
+## Ce que l'on travaille ou bâtit d'un seul tenant, et qu'un chemin contourne : l'ouvrage ou la
+## halle, puis le blé du moulin. `more` : une extension en plus.
+func worked_grounds(more: ExtensionSpot = null) -> Array[PackedVector2Array]:
+	var found: Array[PackedVector2Array] = []
+	if _yard != null:
+		found.append(_grounds[0])
+		found.append_array(_grounds_with(more).slice(_grounds.size()))
+	elif _building == Building.SAWMILL:
+		found.append(_hall())
+	return found
+
+
+## Le passage entre le premier champ et le blé du moulin, de la cour vers le fond, ou rien.
+## `more` : une extension en plus.
+func field_seam(more: ExtensionSpot = null) -> PackedVector2Array:
+	if _grounds_with(more).size() == _grounds.size():
+		return []
+	var middle: Vector2 = (home + _yard.wheat_place()) / 2.0
+	return [
+		middle + _yard.outward * _yard.field_reach, middle - _yard.outward * _yard.field_reach
+	]
+
+
+## La porte où arrive sa route.
+func entrance() -> Doorway:
+	return _doors[0]
+
+
 ## Cette place est-elle dans la zone qui longe le domaine ? Les autres extensions ne l'allongent
 ## pas ; la place du blé, si.
 func reaches(spot: ExtensionSpot) -> bool:
 	var gap: float = home.distance_to(spot.place) - HUT_RADIUS if _grounds.is_empty() else INF
 	for ground: PackedVector2Array in _grounds:
-		gap = minf(gap, _distance_to(ground, spot.place))
+		gap = minf(gap, distance_to(ground, spot.place))
 	if _yard != null and _yard.has_wheat:
-		gap = minf(gap, _distance_to(_wheat(), spot.place))
+		gap = minf(gap, distance_to(_wheat(), spot.place))
 	return gap <= _reach + spot.radius()
 
 
@@ -244,16 +284,12 @@ func refusal_of(spot: ExtensionSpot) -> String:
 	if _yard != null:
 		if _yard.place.distance_to(spot.place) < room + HOUSE_RADIUS:
 			return "La maison occupe cette place"
-		if _distance_to(_grounds[0], spot.place) < room:
+		if distance_to(_grounds[0], spot.place) < room:
 			return "L'exploitation occupe cette place"
-		if _yard.has_wheat and _distance_to(_wheat(), spot.place) < room:
+		if _yard.has_wheat and distance_to(_wheat(), spot.place) < room:
 			return "Le blé du moulin pousse à cette place"
 	elif _building == Building.SAWMILL:
-		var hall: PackedVector2Array = _quad(
-			home + Vector2.from_angle(_heading) * (HALL_FRONT + HALL_BACK) / 2.0,
-			Vector2((HALL_FRONT - HALL_BACK) / 2.0, HALL_SIDE), _heading
-		)
-		if _distance_to(hall, spot.place) < room:
+		if distance_to(_hall(), spot.place) < room:
 			return "La scierie occupe cette place"
 	elif home.distance_to(spot.place) < room + HUT_RADIUS:
 		return "La cabane occupe cette place"
@@ -275,6 +311,13 @@ func _grounds_with(more: ExtensionSpot) -> Array[PackedVector2Array]:
 	return _grounds + ([_wheat()] as Array[PackedVector2Array])
 
 
+func _hall() -> PackedVector2Array:
+	return _quad(
+		home + Vector2.from_angle(_heading) * (HALL_FRONT + HALL_BACK) / 2.0,
+		Vector2((HALL_FRONT - HALL_BACK) / 2.0, HALL_SIDE), _heading
+	)
+
+
 func _wheat() -> PackedVector2Array:
 	return _quad(_yard.wheat_place(), _yard.wheat_size() / 2.0, _yard.outward.angle())
 
@@ -293,8 +336,8 @@ static func _ring(center: Vector2, reach: float) -> PackedVector2Array:
 	return points
 
 
-## 0 à l'intérieur.
-static func _distance_to(ground: PackedVector2Array, point: Vector2) -> float:
+## De ce point à ce terrain, 0 à l'intérieur.
+static func distance_to(ground: PackedVector2Array, point: Vector2) -> float:
 	if encloses(ground, point):
 		return 0.0
 	var least: float = INF

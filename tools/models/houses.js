@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { cornice, drainpipes, frenchChimney, frenchFloor, frenchRoof, frenchWindow } from './chateau.js';
-import { corbels, spanishChimney, spanishFloor, spanishWindow } from './hacienda.js';
+import { cornice, drainpipes, frenchFloor, frenchRoof, frenchWindow } from './chateau.js';
+import { corbels, spanishFloor, spanishWindow } from './hacienda.js';
 import { awning, banner, lantern, pot, sacks } from './props.js';
-import { chimney, cover, dormer, flatRoof, gableRoof, hipRoof, hullRoof } from './roofs.js';
+import { campChimney, RISE } from './chimneys.js';
+import { cover, dormer, flatRoof, gableRoof, hipRoof, hullRoof } from './roofs.js';
 import { random } from './shared.js';
-import { driftBoards, lashing, shantyChimney, shantyWindow, wallNet } from './shanty.js';
+import { driftBoards, lashing, shantyWindow, wallNet } from './shanty.js';
 import { sign } from './yards.js';
 
 /** Matières de chaque civilisation. */
@@ -27,7 +28,7 @@ export const STYLES = {
   },
 };
 
-const PLINTH = 0.16;
+export const PLINTH = 0.16;
 const storeyHeight = (level) => (level ? 1.02 : 1.16);
 
 /** Dessine sur chaque mur : x vers la droite, y vers le haut, z vers le dehors. */
@@ -231,7 +232,7 @@ const ROOFS = {
       if (roof.rise > 0.9) windowAt(b, style, 0, y + roof.rise * 0.24, { w: 0.24, h: 0.26, hasShutters: false });
       b.box('darkPlanks', [0.07, 0.4, 0.07], 0, top + 0.12, 0.26);
     });
-    if (options.chimney) chimney(b, 'stone', -w * 0.27, y + 0.2, -d * 0.16, roof.ridge + 0.22);
+    if (options.chimney) campChimney(b, style, -w * 0.27, y + 0.1, 0, roof.ridge + RISE);
     if (options.dormers) {
       for (const x of options.dormers) dormer(b, style, 'english', x, y + 0.14, d / 2 - 0.06);
     }
@@ -242,13 +243,13 @@ const ROOFS = {
     const base = cornice(b, w, d, y, onWalls, 0.42);
     drainpipes(b, w, d, 0.05, base);
     const { ridge } = hipRoof(b, style, w, d, base, { pitch: 0.46, over: 0.24 });
-    if (options.chimney) frenchChimney(b, -w * 0.24, base + 0.1, -d * 0.14, ridge + 0.3);
+    if (options.chimney) campChimney(b, style, -w * 0.24, base + 0.1, 0, ridge + RISE);
     return ridge;
   },
   spanish(b, style, { w, d, y, options }) {
     corbels(b, w, d, y, onWalls, options.isPlain ? 0.42 : 0.3);
     const roof = hipRoof(b, style, w, d, y + 0.05, { pitch: 0.36, over: 0.34 });
-    if (options.chimney) spanishChimney(b, -w * 0.24, y + 0.1, -d * 0.14, roof.ridge + 0.26);
+    if (options.chimney) campChimney(b, style, (options.chimneySide ?? -1) * w * 0.24, y + 0.1, 0, roof.ridge + RISE);
     return roof.ridge;
   },
   pirate(b, style, { w, d, y, options }) {
@@ -271,7 +272,7 @@ const ROOFS = {
         b.beam('darkPlanks', [x, y + 0.1, side * (d / 2 + 0.2)], [x, roof.ridge + 0.34, -side * 0.2], 0.055);
       }
     }
-    if (options.chimney) shantyChimney(b, -w * 0.25, y + 0.2, -d * 0.16, roof.ridge + 0.2);
+    if (options.chimney) campChimney(b, style, -w * 0.25, y + 0.1, 0, roof.ridge + RISE);
     return roof.ridge;
   },
 };
@@ -280,8 +281,7 @@ const ROOFS = {
 const SHAPES = {
   steep(b, style, { w, d, y, options }) {
     const roof = gableRoof(b, style, w, d, y, { pitch: 0.95, over: 0.2 });
-    if (options.chimney && style.faction === 'french') frenchChimney(b, -w * 0.3, y + 0.4, -d * 0.12, roof.ridge + 0.3);
-    else if (options.chimney) chimney(b, style.wall, -w * 0.3, y + 0.4, -d * 0.12, roof.ridge + 0.3);
+    if (options.chimney) campChimney(b, style, -w * 0.3, y + 0.2, 0, roof.ridge + RISE);
     return roof.ridge;
   },
   /** Toit bas à deux pans d'une église. */
@@ -392,6 +392,7 @@ export function roof(b, style, plan) {
  * Maison posée au niveau 0, sa porte vers +Z. `storeys` : nombre d'étages.
  * `dress` ajoute auvent, pots et bannière devant la porte.
  */
+
 export function house(b, style, plan) {
   const { w, d, hasSign = false, dress = 0 } = plan;
   const { faction } = style;

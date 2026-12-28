@@ -23,7 +23,7 @@ static func damage(state: Match, port: Port, place: Vector2, amount: float) -> v
 	if index < 0:
 		return
 	port.building_damage[index] += amount
-	var solidity: float = state.balance.building_solidity(port.owner_id, port.building_levels[index])
+	var solidity: float = port.solidity_of(state.balance, index)
 	if port.building_damage[index] < solidity - MARGIN:
 		return
 	state.emit_event(MatchEvent.create(DESTROYED, {

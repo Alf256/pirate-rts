@@ -45,14 +45,14 @@ function millWorks(level) {
   }, SCALE);
 }
 
-/** Autour du four, puis de la longère. */
+/** Autour de la tour du four, puis de la maison. */
 function bakeryWorks(level) {
-  const { x, z, radius } = OVENS[level - 1];
+  const { x, z, radius, tall: high } = OVENS[level - 1];
   const house = BAKEHOUSES[level - 1];
   return layered({
     '1_4': (b) => supplies(b, -1.6, 0, 1.25),
     '2_4': (b) => {
-      b.at(x + radius, 0, z, Math.PI / 2, () => scaffold(b, radius * 2, 1.6, { hasLadder: !house, reach: 0.4 }));
+      b.at(x + radius, 0, z, Math.PI / 2, () => scaffold(b, radius * 2, high, { hasLadder: !house, reach: 0.4 }));
       if (!house) return;
       const tall = house.tall + 0.1;
       b.at(house.x, 0, house.z + house.d / 2 + 0.1, 0, () => scaffold(b, house.w, tall, { reach: 0.95 }));

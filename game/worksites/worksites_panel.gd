@@ -49,7 +49,7 @@ static func title(site: Worksite, port: Port, faction: int) -> String:
 		Worksite.Kind.BUILDING:
 			return Building.title(site.building, faction)
 		Worksite.Kind.EXPLOITATION:
-			return Deposit.exploitation(site.goods, faction)
+			return Deposit.title(site.goods, faction)
 		Worksite.Kind.REPAIR:
 			return "Réparation" if index < 0 else (
 				"%s à réparer" % Building.title(port.buildings[index], faction)
@@ -61,7 +61,7 @@ static func title(site: Worksite, port: Port, faction: int) -> String:
 			]
 	if site.goods != Goods.NONE:
 		return "%s niv. %d" % [
-			Deposit.exploitation(site.goods, faction), port.opened_level(site.goods) + 1
+			Deposit.title(site.goods, faction), port.opened_level(site.goods) + 1
 		]
 	if index < 0:
 		return "Port niv. %d" % (port.level + 1)
@@ -86,18 +86,18 @@ static func progress_of(site: Worksite) -> String:
 
 
 ## L'avancée d'un ouvrage, puis ce que les charrettes doivent encore apporter.
-static func works_text(site: Worksite, port: Port) -> String:
-	var lines: PackedStringArray = ["%s : %s" % [_aim_of(site, port), progress_of(site)]]
+static func works_text(site: Worksite, port: Port, faction: int) -> String:
+	var lines: PackedStringArray = ["%s : %s" % [_aim_of(site, port, faction), progress_of(site)]]
 	if not site.awaited().is_empty():
 		lines.append("À livrer : %s" % Cost.text(site.awaited()))
 	return "\n".join(lines)
 
 
-static func _aim_of(site: Worksite, port: Port) -> String:
+static func _aim_of(site: Worksite, port: Port, faction: int) -> String:
 	if site.kind == Worksite.Kind.REPAIR:
 		return "Réparation"
 	if site.kind == Worksite.Kind.EXTENSION:
-		return title(site, port, Faction.FRENCH)
+		return title(site, port, faction)
 	if site.kind != Worksite.Kind.UPGRADE:
 		return "Chantier"
 	var index: int = port.building_at(site.place)

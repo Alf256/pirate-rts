@@ -135,3 +135,19 @@ func test_it_follows_the_slope_and_hides_at_home() -> void:
 	assert_float(model.basis.x.normalized().y).is_equal_approx(0.0995, 0.01)
 	_cart.show_state(Vector3.ZERO, Goods.NONE, true)
 	assert_bool(_cart.visible).is_false()
+
+
+## La nuit, toutes les charrettes sont rentrées, et une vue arrive vingt fois par seconde.
+func test_a_cart_at_home_costs_nothing() -> void:
+	_cart.show_state(Vector3(3, 0, 0), Goods.NONE, true)
+	var asked: Array[int] = [0]
+	_cart.setup(func(_place: Vector2) -> float:
+		asked[0] += 1
+		return 1.0
+	)
+	for view: int in 20:
+		_cart.show_state(Vector3(3, 0, 0), Goods.NONE, true)
+	assert_int(asked[0]).is_equal(0)
+	_cart.show_state(Vector3(5, 0, 0), Goods.NONE, true)
+	assert_int(asked[0]).is_greater(0)
+	assert_vector(_cart.places()[0]).is_equal(Vector2(5, 0))

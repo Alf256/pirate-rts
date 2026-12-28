@@ -158,3 +158,12 @@ static func refusal_of_ground(
 			"Un phare" if Building.is_lighthouse(building) else "Une cabane de pêcheur"
 		)
 	return ""
+
+
+## Points serrés autour d'un port, du plus proche au plus éloigné.
+static func places_around(port: Vector2, reach: float) -> PackedVector2Array:
+	var places: PackedVector2Array = []
+	for distance: int in range(6, int(reach)):
+		for angle: int in 24:
+			places.append(port + Vector2.from_angle(TAU * angle / 24.0) * distance)
+	return places

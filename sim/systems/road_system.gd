@@ -146,6 +146,7 @@ func _trace(state: Match, port: Port) -> void:
 	for place: Vector2 in port.taken_places(sites):
 		ground = _ground_of(state, port, place)
 	ground.close_walls(_walls_around(state, port))
+	ground.avoid(_fences_around(state, port))
 	var depots: Array[Doorway] = _depots_of(state, port)
 	# Aucune route ne va du dépôt à lui-même.
 	var depot: int = _depot_of(state, port, sites)
@@ -172,6 +173,7 @@ func _trace(state: Match, port: Port) -> void:
 			state.map, deposit, port.position
 		))
 	ground.open_walls()
+	ground.forget()
 	for porters: Porters in state.porters.values():
 		if porters.port_id != port.id:
 			continue
@@ -286,6 +288,22 @@ static func _walls_around(state: Match, port: Port) -> PackedVector3Array:
 		if site.kind == Worksite.Kind.BUILDING:
 			close.call(site.building, site.place, site.turn)
 	return walls
+
+
+## Les clôtures près de ce port, même chez un autre joueur : aucune route ne doit les longer ni
+## passer dessous.
+static func _fences_around(state: Match, port: Port) -> Array[PackedVector2Array]:
+	var fences: Array[PackedVector2Array] = []
+	var reach: float = state.balance.harvest_range * 2.0
+	for other: Port in state.ports.values():
+		if other.position.distance_to(port.position) > reach:
+			continue
+		for domain: FarmDomain in FarmDomain.extended_in(
+			state.balance, state.map, other, state.worksites_of(other)
+		):
+			if domain.is_fenced():
+				fences.append(domain.outline())
+	return fences
 
 
 static func _farm_walls(map: SeaMap, deposit: Deposit, port: Vector2) -> PackedVector3Array:

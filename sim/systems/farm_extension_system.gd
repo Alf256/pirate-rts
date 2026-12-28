@@ -13,27 +13,34 @@ const EXTEND_BAKERY: StringName = &"extend_bakery"
 const EXTEND_INDIGO: StringName = &"extend_indigo_works"
 const EXTEND_SAW: StringName = &"extend_water_saw"
 const EXTEND_NURSERY: StringName = &"extend_nursery"
+const EXTEND_SCHOOL: StringName = &"extend_school"
+const EXTEND_CARPENTRY: StringName = &"extend_carpentry"
 const EXTENSIONS: Dictionary[StringName, int] = {
 	EXTEND_RESERVE: FarmExtension.RESERVE, EXTEND_MILL: FarmExtension.MILL,
 	EXTEND_BAKERY: FarmExtension.BAKERY,
 	EXTEND_INDIGO: FarmExtension.INDIGO_WORKS,
 	EXTEND_SAW: FarmExtension.WATER_SAW, EXTEND_NURSERY: FarmExtension.NURSERY,
+	EXTEND_SCHOOL: FarmExtension.SCHOOL, EXTEND_CARPENTRY: FarmExtension.CARPENTRY,
 }
 ## Pourquoi cette exploitation ne peut pas l'avoir.
 const MISPLACED: Dictionary[int, String] = {
-	FarmExtension.MILL: "Seul un champ peut avoir un moulin",
-	FarmExtension.BAKERY: "Seul un champ peut avoir une boulangerie",
+	FarmExtension.MILL: "Un moulin moud le grain : il lui faut des champs",
+	FarmExtension.BAKERY: "Seule une ferme peut avoir une boulangerie",
 	FarmExtension.INDIGO_WORKS: "Seule une carrière peut avoir une indigoterie",
 	FarmExtension.WATER_SAW: "Seule une scierie peut avoir une scie à eau",
 	FarmExtension.NURSERY: "Seule une scierie peut avoir une pépinière",
+	FarmExtension.SCHOOL: "Seule une cabane de pêcheur peut avoir une école des mousses",
+	FarmExtension.CARPENTRY: "Seule une scierie peut avoir une charpenterie fine",
 }
 
 ## Pourquoi ce camp ne sait pas la bâtir.
 const FOREIGN: Dictionary[int, String] = {
 	FarmExtension.BAKERY: "Seuls les Français savent tenir une boulangerie",
 	FarmExtension.INDIGO_WORKS: "Seuls les Français savent faire l'indigo",
+	FarmExtension.SCHOOL: "Seuls les Français savent tenir une école des mousses",
+	FarmExtension.CARPENTRY: "Seuls les Français savent faire de la charpenterie fine",
 }
-const NEEDS_MILL: String = "Il faut d'abord un moulin dans ce champ"
+const NEEDS_MILL: String = "Il faut d'abord un moulin dans cette ferme"
 
 
 static func foreign_text(faction: int, extension: int) -> String:
@@ -157,6 +164,10 @@ func tick(state: Match, _delta: float) -> void:
 			port.building_saws[port.building_at(site.place)] += 1
 		elif site.extension == FarmExtension.NURSERY:
 			port.building_nurseries[port.building_at(site.place)] += 1
+		elif site.extension == FarmExtension.SCHOOL:
+			port.building_schools[port.building_at(site.place)] += 1
+		elif site.extension == FarmExtension.CARPENTRY:
+			port.building_carpentries[port.building_at(site.place)] += 1
 		elif site.goods != Goods.NONE:
 			port.reserve_levels[site.goods] = port.reserve_levels.get(site.goods, 0) + 1
 		else:

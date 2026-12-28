@@ -133,7 +133,6 @@ func _ready() -> void:
 	_fog.setup(_fleet, _map.bounds, _map_display.shore)
 	_control_bar.minimap.setup(_map, _camera, _fog)
 	_control_bar.fire_controls.setup(_map)
-	_camera.turned.connect(_control_bar.wind_rose.show_turn)
 	_control_bar.building_menu.setup(_map, _map_display.ground_height)
 	_tower_arcs.setup(_map, _map_display.ground_height)
 	add_child(_tower_arcs)

@@ -19,12 +19,17 @@ const CITADEL_STEP: float = 0.5
 const CITADEL_PASSAGE: float = 0.3
 ## Le quai et ses bâtiments s'écartent de cette distance de leur milieu.
 const WING_DEPTH: float = 3.4
+## Épaisseur de l'enceinte d'un Fort, tours comprises, en mètres des maquettes.
+const RAMPART: float = 1.3
 
 var shore: Waterfront
 var wings: Dictionary[int, PortWing] = {}
 
 var _port: Vector2
 var _citadel: Vector2
+var _reserve: PackedVector2Array = []
+## Le rectangle autour de `_reserve` : la plupart des places en sont loin.
+var _reserve_box: Rect2
 
 
 static func create(map: SeaMap, port: Vector2) -> PortPlan:
@@ -70,9 +75,33 @@ func citadel_ground() -> PackedVector2Array:
 
 ## Vrai si un bâtiment de ce rayon, posé là, gênerait une aile, bâtie ou non.
 func is_reserved(place: Vector2, radius: float) -> bool:
-	return PortExtension.ALL.any(
-		func(building: int) -> bool: return hinders(building, place, radius)
-	)
+	if place.distance_to(citadel()) < radius + Balance.FORT_RADIUS:
+		return true
+	for wing: PortWing in wings.values():
+		for point: Vector2 in wing.spine():
+			if place.distance_to(point) < radius + WING_DEPTH:
+				return true
+	var outline: PackedVector2Array = reserve()
+	return _reserve_box.grow(radius).has_point(place) and PortOutline.distance_to(outline, place) < radius
+
+
+## Le tour de la place gardée pour l'entrepôt, le chantier naval et le Fort, bâtis ou non : tout ce
+## que l'enceinte du Fort entourera, murs et tours compris.
+func reserve() -> PackedVector2Array:
+	if _reserve.is_empty():
+		var keep: Vector2 = (_citadel - shore.at(1, 0.0)).rotated(-shore.sea().angle()) / PortWing.METRE
+		for wing: PortWing in wings.values():
+			var part: PackedVector2Array = PortOutline.enclosure_of(wing, keep)
+			_reserve = PortOutline.largest(Geometry2D.merge_polygons(_reserve, part)) if _reserve else part
+		_reserve = PortOutline.largest(
+			Geometry2D.offset_polygon(_reserve, RAMPART, Geometry2D.JOIN_ROUND)
+		)
+		for index: int in _reserve.size():
+			_reserve[index] = shore.at(1, 0.0) + (_reserve[index] * PortWing.METRE).rotated(shore.sea().angle())
+		_reserve_box = Rect2(_reserve[0], Vector2.ZERO)
+		for corner: Vector2 in _reserve:
+			_reserve_box = _reserve_box.expand(corner)
+	return _reserve
 
 
 ## Vrai si un bâtiment de ce rayon, posé là, gênerait cette extension du port.

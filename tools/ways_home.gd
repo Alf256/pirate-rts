@@ -91,7 +91,14 @@ func run() -> void:
 				_add_ways(scenes, ModelScale.BUILDING)
 	for faction: int in FarmhouseModels.HOUSES:
 		for level: int in range(1, Balance.MAX_LEVEL + 1):
-			var scenes: Array = [FarmhouseModels.house_scene(faction, level)]
+			if FarmhouseModels.house_scene(faction, level, Goods.FOOD) in FarmhouseModels.FRENCH_FARMS:
+				var farm: PackedScene = FarmhouseModels.FRENCH_FARMS[level - 1]
+				_add_ways([
+					farm, FarmhouseModels.trade_scene(Goods.FOOD, level),
+					ReserveModels.scene(faction, Goods.FOOD),
+				], ModelScale.BUILDING)
+				_add_plan(farm, ModelScale.BUILDING)
+			var scenes: Array = [FarmhouseModels.house_scene(faction, level, Goods.STONE)]
 			for goods: int in [Goods.FOOD, Goods.STONE, Goods.FURS]:
 				scenes.append(FarmhouseModels.trade_scene(goods, level))
 				scenes.append(ReserveModels.scene(faction, goods))

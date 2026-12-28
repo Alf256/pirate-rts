@@ -202,7 +202,7 @@ func _state_transfer(village: Port) -> void:
 
 ## Une place libre qu'un autre port garderait pour s'agrandir.
 func _reserved_place(map: SeaMap) -> Vector2:
-	for place: Vector2 in TestMaps.places_around(PORTS[0], 30.0):
+	for place: Vector2 in BuildingGround.places_around(PORTS[0], 30.0):
 		if (
 			place.distance_to(PORTS[0]) > _balance.port_radius
 			and map.port_plan(PORTS[0]).is_reserved(place, _balance.building_radius)

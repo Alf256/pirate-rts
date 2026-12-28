@@ -11,9 +11,10 @@ const EXPLOITATIONS: Dictionary[int, String] = {
 	Goods.FURS: "Camp de trappeurs",
 	Goods.SPICES: "Plantation",
 }
-
-const VILLAGE_CAMPS: Dictionary[int, String] = {
-	Goods.FOOD: "Camp des cueilleurs", Goods.FURS: "Camp de dressage",
+## Les mêmes exploitations, là où un camp a son propre mot.
+const NAMED_BY_CAMP: Dictionary[int, Dictionary] = {
+	Faction.FRENCH: {Goods.FOOD: "Ferme"},
+	Faction.ISLANDER: {Goods.FOOD: "Camp des cueilleurs", Goods.FURS: "Camp de dressage"},
 }
 
 ## Ceux-ci se trouvent au pied d'une montagne.
@@ -24,13 +25,6 @@ var goods: int
 var position: Vector2
 ## Vers la paroi qui le domine, ou ZERO.
 var rock: Vector2 = Vector2.ZERO
-
-
-## Le nom de l'exploitation de cette ressource dans ce camp.
-static func exploitation(p_goods: int, faction: int) -> String:
-	if faction == Faction.ISLANDER and VILLAGE_CAMPS.has(p_goods):
-		return VILLAGE_CAMPS[p_goods]
-	return EXPLOITATIONS[p_goods]
 
 
 ## Les Indigènes ne chassent pas : sur un gisement de gibier, ils dressent des ouistitis.
@@ -48,3 +42,8 @@ static func create(p_goods: int, p_position: Vector2) -> Deposit:
 	deposit.goods = p_goods
 	deposit.position = p_position
 	return deposit
+
+
+## Le nom de l'exploitation, dans les mots de ce camp.
+static func title(p_goods: int, faction: int) -> String:
+	return NAMED_BY_CAMP.get(faction, {}).get(p_goods, EXPLOITATIONS[p_goods])

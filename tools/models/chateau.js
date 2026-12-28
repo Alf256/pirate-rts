@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { frenchChimney, RISE } from './chimneys.js';
 import { random } from './shared.js';
 
 /** Maisons françaises : pierre de taille, enduit clair, ardoises posées rang par rang et zinc. */
@@ -265,29 +266,6 @@ export function frenchDormer(b, x, y, z, isRound) {
   });
 }
 
-/** Souche de cheminée en pierre à bandeaux, son couronnement et ses mitrons. */
-export function frenchChimney(b, x, y, z, top) {
-  const width = 0.34;
-  b.box('stone', [width + 0.08, 0.5, width * 0.86], x, y + 0.2, z);
-  b.box('plaster', [width, top - y, width * 0.72], x, (top + y) / 2, z);
-  for (const side of [-1, 1]) {
-    const count = Math.floor((top - y) / 0.13);
-    for (let i = 0; i < count; i++) {
-      b.box('pale', [i % 2 ? 0.07 : 0.11, 0.105, width * 0.72 + 0.03], x + side * (width / 2 - 0.03), y + (i + 0.5) * 0.13, z);
-    }
-  }
-  for (const [reach, up] of [[0.05, -0.16], [0.1, -0.1], [0.06, -0.04]]) {
-    b.box('pale', [width + reach * 2, 0.055, width * 0.72 + reach * 2], x, top + up, z);
-  }
-  b.box('coal', [width * 0.8, 0.03, width * 0.5], x, top, z);
-  for (const side of [-1, 0, 1]) {
-    const height = side ? 0.2 : 0.27;
-    b.cylinder('terracotta', [0.042, 0.058, height, 7], x + side * width * 0.3, top + height / 2, z);
-    b.cylinder('terracotta', [0.055, 0.055, 0.025, 7], x + side * width * 0.3, top + height, z);
-  }
-  b.mark('smoke', x, top + 0.24, z);
-}
-
 /** Épi de faîtage. */
 function finial(b, x, y) {
   b.cylinder('steel', [0.05, 0.09, 0.12, 7], x, y + 0.05, 0);
@@ -325,7 +303,7 @@ export function frenchRoof(b, { w, d, y, options, onWalls, bays }) {
     });
   });
   if (options.chimney) {
-    for (const side of [-1, 1]) frenchChimney(b, side * (w / 2 - 0.42), base + 0.5, -d * 0.1, top + 0.3);
+    for (const side of [-1, 1]) frenchChimney(b, side * (w / 2 - 0.46), base + 0.4, 0, top + RISE);
   }
   for (const side of [-1, 1]) finial(b, side * ridge, top);
   ivy(b, -w / 2 + 0.02, -d / 2 + 0.3, 0.1, y * 0.62, 29);

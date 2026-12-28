@@ -296,7 +296,7 @@ func _show_works(port: Port, site: Worksite) -> void:
 		if not guns.is_empty():
 			lines.append(guns)
 	if site != null:
-		lines.append(WorksitesPanel.works_text(site, port))
+		lines.append(WorksitesPanel.works_text(site, port, _view.players[port.owner_id].faction))
 		_progress.value = site.progress()
 	_works.text = "\n".join(lines)
 	_works.visible = not lines.is_empty()
@@ -308,7 +308,7 @@ func _show_site(port: Port, site: Worksite) -> void:
 	var faction: int = _view.faction_of(port.owner_id)
 	var goods: int = _goods if _is_farm() else Building.HARVESTS.get(site.building, Goods.NONE)
 	_title.text = (
-		Deposit.exploitation(goods, faction) if _is_farm()
+		Deposit.title(goods, faction) if _is_farm()
 		else Building.title(site.building, faction)
 	)
 	_level.text = "En chantier"
@@ -355,7 +355,7 @@ func _show_farm(port: Port, index: int) -> void:
 	var building: int = Building.NONE if index < 0 else port.buildings[index]
 	var goods: int = _goods if index < 0 else Building.HARVESTS[building]
 	_title.text = (
-		Deposit.exploitation(goods, faction) if index < 0 else Building.title(building, faction)
+		Deposit.title(goods, faction) if index < 0 else Building.title(building, faction)
 	)
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL] if (
 		building == Building.FISHING_HUT

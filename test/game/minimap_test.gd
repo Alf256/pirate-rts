@@ -47,22 +47,56 @@ func test_a_ship_in_a_corner_of_the_map_shows_at_the_edge_of_the_circle() -> voi
 	assert_vector(_minimap.marker_of(Vector2(200, 100))).is_equal(_minimap.position_of(Vector2(200, 100)))
 
 
-func test_north_stays_up_as_on_the_frame(
+func test_the_map_and_the_compass_points_turn_with_the_view(
 	yaw: float, _test_parameters := [[0.0], [0.8], [PI], [-1.6]]
 ) -> void:
 	_camera.turn_to(yaw)
-	var way: Vector2 = _minimap.position_of(Vector2(0, -100)) - _minimap.position_of(Vector2.ZERO)
-	assert_float(way.x).is_equal_approx(0.0, 0.001)
-	assert_float(way.y).is_less(0.0)
+	_minimap._process(0.0)
+	var middle: Vector2 = _minimap.size * Minimap.MIDDLE
+	for point: String in Minimap.CARDINALS:
+		# Un point du monde et le même sur la minimap : la même direction, vue d'en haut.
+		var way: Vector2 = Minimap.CARDINALS[point]
+		var shown: Vector2 = _minimap.position_of(way * 100.0) - _minimap.position_of(Vector2.ZERO)
+		var in_world: Vector3 = MapSpace.to_scene(way)
+		var right: float = in_world.dot(_camera.global_basis.x)
+		assert_float(shown.normalized().x).is_equal_approx(right, 0.001)
+		var letter: TextureRect = _minimap._cardinals[point]
+		assert_float((letter.position + letter.size / 2.0 - middle).angle_to(shown)).is_equal_approx(0.0, 0.001)
+		assert_float(letter.rotation).is_equal(0.0)
 
 
-func test_the_frame_is_the_one_of_the_player(
+func test_a_click_on_the_turned_map_goes_to_the_right_place() -> void:
+	_camera.turn_to(2.0)
+	_minimap._process(0.0)
+	_click(Vector2(300, 200), MOUSE_BUTTON_LEFT, true)
+	assert_float(_camera.center().distance_to(Vector2(300, 200))).is_less(5.0)
+
+
+func test_the_hand_shows_where_the_wind_blows_on_the_screen() -> void:
+	for yaw: float in [0.0, 2.0]:
+		_camera.turn_to(yaw)
+		for heading: float in [0.0, 1.0, PI, 5.0]:
+			_state.wind.heading = heading
+			_state.wind.time_left = 41.5
+			_client.view_received.emit(PlayerView.capture(_state, PLAYER_ID))
+			for _frame: int in 40:
+				_minimap._process(0.25)
+			var expected: Vector2 = MatchCamera.flat_at(yaw).basis_xform(Vector2.from_angle(heading))
+			assert_float(_minimap.wind_way().dot(expected)).is_equal_approx(1.0, 0.001)
+	var on_the_case: Vector2 = _minimap.size * Minimap.MIDDLE + Vector2(0, _minimap.size.x * 0.38)
+	assert_str(_minimap.get_tooltip(on_the_case)).contains("25 % plus vite").contains("42 s")
+	assert_str(_minimap.get_tooltip(_minimap.size * Minimap.MIDDLE)).is_empty()
+
+
+func test_the_watch_is_the_one_of_the_player(
 	faction: int, _test_parameters := [[Faction.FRENCH], [Faction.SPANISH], [Faction.PIRATE]]
 ) -> void:
 	var state := Match.new(Balance.new(), 1000)
 	state.add_player(PLAYER_ID, faction)
 	_client.view_received.emit(PlayerView.capture(state, PLAYER_ID))
-	assert_object((_minimap.get_node("Frame") as TextureRect).texture).is_same(Minimap.FRAMES[faction])
+	assert_str((_minimap.get_node("Case") as TextureRect).texture.resource_path).contains(
+		Minimap.FRAMES[faction]
+	)
 
 
 func test_left_click_then_drag_moves_the_camera_and_keeps_the_selection() -> void:
@@ -101,7 +135,7 @@ func test_a_click_on_the_frame_itself_does_nothing() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = _minimap.global_position + _minimap.size * Vector2(0.5, 0.12)
+	click.position = _minimap.global_position + _minimap.size * Vector2(0.5, 0.21)
 	get_viewport().push_input(click, true)
 	assert_vector(_camera.center()).is_equal(before)
 

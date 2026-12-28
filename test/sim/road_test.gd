@@ -56,6 +56,43 @@ func test_a_road_goes_from_the_port_to_each_building() -> void:
 		)
 
 
+## La clôture d'une exploitation n'empiète pas sur les routes : elles en font le tour, et n'y
+## entrent que pour finir à la porte.
+func test_roads_do_not_run_along_a_fence() -> void:
+	var map: SeaMap = CaribbeanMap.create()
+	var none: Array[Worksite] = []
+	for site: Vector2 in map.start_ports:
+		var state := Match.new(_balance, 1000, map)
+		state.add_player(FRENCH_ID, Faction.FRENCH)
+		var port: Port = state.add_port(FRENCH_ID, site)
+		port.opened = port.harvestable.filter(func(goods: int) -> bool: return goods != Goods.WOOD)
+		var farms: Array[FarmDomain] = []
+		for goods: int in port.opened:
+			var farm: FarmDomain = FarmDomain.of_farm(
+				_balance, map, port, none, map.deposit_for(site, _balance.harvest_range, goods)
+			)
+			port.extension_spots.append(farm.settle(FarmExtension.RESERVE))
+			farms.append(farm)
+		RoadSystem.new().tick(state, 0.1)
+		assert_int(port.roads.size()).is_equal(farms.size())
+		for road: PackedVector2Array in port.roads:
+			for farm: FarmDomain in farms:
+				var fence: PackedVector2Array = farm.outline()
+				fence.append(fence[0])
+				var band: Array[PackedVector2Array] = Geometry2D.offset_polyline(
+					fence, RoadGround.VERGE
+				)
+				var beside: float = 0.0
+				for piece: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(road, band[0]):
+					beside += RoadSystem.length_of(piece)
+				if band.size() > 1:
+					for hole: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(road, band[1]):
+						beside -= RoadSystem.length_of(hole)
+				assert_float(beside).override_failure_message(
+					"port %s, domaine %s : %.1f le long de la clôture" % [site, farm.home, beside]
+				).is_less(4.0)
+
+
 ## Un Fort ferme la porte du rempart : les routes partent de la sienne, vers les terres. Détruit,
 ## il rend au port sa porte.
 func test_roads_leave_through_the_gate_of_the_fort() -> void:

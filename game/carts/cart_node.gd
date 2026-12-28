@@ -108,7 +108,9 @@ func set_faction(faction: int) -> void:
 ## La mule va vers `place`. `goods` : une valeur de `Goods`. Rentrée, elle ne se voit plus.
 func show_state(place: Vector3, goods: int, is_home: bool) -> void:
 	var target: Vector2 = MapSpace.to_map(place)
-	if not _is_placed or target.distance_to(_mule_place) > JUMP or (is_home and not visible):
+	# Rentrée et immobile, il n'y a rien à refaire : c'est le cas de toutes, la nuit.
+	var is_elsewhere: bool = is_home and not visible and target != _target
+	if not _is_placed or target.distance_to(_mule_place) > JUMP or is_elsewhere:
 		_put(target)
 	_moved += target.distance_to(_target)
 	_target = target

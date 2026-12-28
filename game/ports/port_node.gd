@@ -17,8 +17,11 @@ const RIGHT_EDGE: String = "edge_right"
 const RESERVE: String = "Reserve"
 const WATER_SAW: String = "WaterSaw"
 const NURSERY: String = "Nursery"
+const SCHOOL: String = "School"
+const CARPENTRY: String = "Carpentry"
 const FENCE: String = "Fence"
 const WIDE_FENCE: String = "WideFence"
+const TRAILS: String = "Trails"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
 ## Les caisses du stock sur le ponton d'un village, en deux files. Il est plus bas qu'un quai.
@@ -235,7 +238,10 @@ func show_reserve(index: int, level: int) -> void:
 ## traversent.
 func show_domain(index: int, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:
 	_domains[index] = domain
-	if _is_village or not domain.is_fenced():
+	if _is_village:
+		return
+	_show_trails(_models[index], domain)
+	if not domain.is_fenced():
 		return
 	_enclose(_models[index], domain, roads)
 	cover_fence(_covered_fence)
@@ -245,9 +251,21 @@ func show_domain(index: int, domain: FarmDomain, roads: Array[PackedVector2Array
 func cover_fence(index: int) -> void:
 	_covered_fence = index
 	for other: int in _models.size():
-		for title: String in [FENCE, WIDE_FENCE]:
+		for title: String in [FENCE, WIDE_FENCE, TRAILS]:
 			if _models[other].has_node(title):
 				(_models[other].get_node(title) as Node3D).visible = other != index
+
+
+## Les chemins de terre jusqu'à ses extensions.
+func _show_trails(model: Node3D, domain: FarmDomain) -> void:
+	var trails: FarmTrails = model.get_node_or_null(TRAILS)
+	if trails == null:
+		trails = FarmTrails.new()
+		trails.name = TRAILS
+		model.add_child(trails)
+		trails.top_level = true
+		trails.global_transform = Transform3D.IDENTITY
+	trails.show_trails(domain, FarmTrails.home_of(domain, model.rotation.y, _faction), _ground)
 
 
 func _enclose(model: Node3D, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:
@@ -286,6 +304,26 @@ func show_sawmill_extensions(index: int, saw_level: int, nursery_level: int) -> 
 		_add_annex(index, NURSERY, nursery_level, FactionModels.create(
 			FarmhouseModels.nursery_scene(_faction, nursery_level)
 		), FarmExtension.NURSERY)
+
+
+## L'école des mousses d'une cabane de pêcheur, un modèle par niveau.
+func show_school(index: int, level: int) -> void:
+	if _buildings[index] != Building.FISHING_HUT:
+		return
+	if _is_new_annex(index, SCHOOL, level):
+		var school: Node3D = FactionModels.create(FarmhouseModels.school_scene(level))
+		_add_annex(index, SCHOOL, level, school, FarmExtension.SCHOOL)
+		TownLife.animate(school, _faction, ModelScale.BUILDING)
+
+
+## La charpenterie fine d'une scierie, un modèle par niveau.
+func show_carpentry(index: int, level: int) -> void:
+	if _buildings[index] != Building.SAWMILL:
+		return
+	if _is_new_annex(index, CARPENTRY, level):
+		var carpentry: Node3D = FactionModels.create(FarmhouseModels.carpentry_scene(level))
+		_add_annex(index, CARPENTRY, level, carpentry, FarmExtension.CARPENTRY)
+		TownLife.animate(carpentry, _faction, ModelScale.BUILDING)
 
 
 func _is_new_annex(index: int, title: String, level: int) -> bool:
