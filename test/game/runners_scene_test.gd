@@ -43,10 +43,10 @@ func test_the_trappers_stay_out_at_night() -> void:
 	_state.time = _state.balance.day_duration + _state.balance.twilight_duration
 	_port.runners_level = 1
 	_show()
-	assert_bool(_camp()._workers.is_homeward()).is_false()
+	assert_bool(_camp().workers().is_homeward()).is_false()
 	_port.runners_level = 0
 	_show()
-	assert_bool(_camp()._workers.is_homeward()).is_true()
+	assert_bool(_camp().workers().is_homeward()).is_true()
 
 
 func test_a_shot_smokes_at_the_tower() -> void:
