@@ -53,7 +53,7 @@ func test_the_menu_offers_the_five_and_says_why_one_is_not_possible() -> void:
 	for goods: int in Deposit.EXPLOITATIONS:
 		var button: ActionButton = _button(goods)
 		assert_object(button).is_not_null()
-		assert_str(button.tooltip_text).contains(Deposit.EXPLOITATIONS[goods])
+		assert_str(button.tooltip_text).contains(Deposit.title(goods, Faction.FRENCH))
 		var is_near: bool = goods in [Goods.FOOD, Goods.STONE]
 		assert_bool(button.disabled).is_equal(not is_near)
 		assert_str(button.tooltip_text).contains("Prix" if is_near else "Aucun gisement")

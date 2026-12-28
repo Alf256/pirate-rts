@@ -8,15 +8,30 @@ const FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
 func test_each_level_is_a_bigger_house_of_its_own() -> void:
 	var seen: Dictionary[PackedScene, bool] = {}
 	for faction: int in FACTIONS:
-		var volume: float = 0.0
-		for level: int in range(1, Balance.MAX_LEVEL + 1):
-			var scene: PackedScene = FarmhouseModels.house_scene(faction, level)
-			assert_bool(seen.has(scene)).is_false()
-			seen[scene] = true
-			var size: Vector3 = _box_of(scene).size
-			assert_float(size.x * size.y * size.z).is_greater(volume * 1.02)
-			volume = size.x * size.y * size.z
-	assert_int(seen.size()).is_equal(FACTIONS.size() * Balance.MAX_LEVEL)
+		# Chez les Français, la ferme a ses propres modèles.
+		for goods: int in ([Goods.STONE, Goods.FOOD] if faction == Faction.FRENCH else [Goods.STONE]):
+			var volume: float = 0.0
+			for level: int in range(1, Balance.MAX_LEVEL + 1):
+				var scene: PackedScene = FarmhouseModels.house_scene(faction, level, goods)
+				assert_bool(seen.has(scene)).is_false()
+				seen[scene] = true
+				var size: Vector3 = _box_of(scene).size
+				assert_float(size.x * size.y * size.z).is_greater(volume * 1.02)
+				volume = size.x * size.y * size.z
+	assert_int(seen.size()).is_equal((FACTIONS.size() + 1) * Balance.MAX_LEVEL)
+
+
+## Seul le champ des Français devient une ferme : leur carrière garde sa maison, et les autres
+## camps leurs champs.
+func test_only_the_french_field_is_a_farm() -> void:
+	for faction: int in FACTIONS:
+		for goods: int in FarmhouseModels.TRADES:
+			assert_bool(
+				FarmhouseModels.house_scene(faction, 1, goods) in FarmhouseModels.FRENCH_FARMS
+			).is_equal(faction == Faction.FRENCH and goods == Goods.FOOD)
+	assert_str(Deposit.title(Goods.FOOD, Faction.FRENCH)).is_equal("Ferme")
+	assert_str(Deposit.title(Goods.FOOD, Faction.PIRATE)).is_equal("Champ")
+	assert_str(Deposit.title(Goods.STONE, Faction.FRENCH)).is_equal("Carrière")
 
 
 ## Large comme la cour d'une carrière au plus, et moins profonde que la clôture.
@@ -26,7 +41,7 @@ func test_every_house_keeps_inside_its_fence() -> void:
 		for level: int in range(1, Balance.MAX_LEVEL + 1):
 			for goods: int in FarmhouseModels.TRADES:
 				for scene: PackedScene in [
-					FarmhouseModels.house_scene(faction, level),
+					FarmhouseModels.house_scene(faction, level, goods),
 					FarmhouseModels.trade_scene(goods, level),
 					ReserveModels.scene(faction, goods),
 				]:
@@ -73,7 +88,7 @@ func test_the_house_and_its_field_are_one_farm() -> void:
 func test_the_manor_stays_at_the_scale_of_its_people() -> void:
 	for faction: int in FACTIONS:
 		var height: float = _box_of(
-			FarmhouseModels.house_scene(faction, Balance.MAX_LEVEL)
+			FarmhouseModels.house_scene(faction, Balance.MAX_LEVEL, Goods.FOOD)
 		).end.y * ModelScale.BUILDING
 		assert_float(height).is_between(3.0, 5.0)
 

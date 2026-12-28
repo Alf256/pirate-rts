@@ -299,7 +299,7 @@ func _homes() -> Array[Home]:
 				var home := Home.new()
 				home.title = "maison %d, camp %d, ressource %d" % [level, faction, goods]
 				home.faction = faction
-				home.scenes.append(FarmhouseModels.house_scene(faction, level))
+				home.scenes.append(FarmhouseModels.house_scene(faction, level, goods))
 				home.scenes.append(FarmhouseModels.trade_scene(goods, level))
 				home.scenes.append(ReserveModels.scene(faction, goods))
 				homes.append(home)

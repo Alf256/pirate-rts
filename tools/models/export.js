@@ -7,6 +7,7 @@ import { cartDresses } from './cart_dress.js';
 import { cartLoads } from './cart_loads.js';
 import { compass } from './compass.js';
 import { farmhouses } from './farmhouses.js';
+import { frenchFarms } from './french_farm.js';
 import { derelicts } from './derelict.js';
 import { bakeries } from './bakeries.js';
 import { extensionSites } from './extension_sites.js';
@@ -53,4 +54,4 @@ window.exportModel = async (name) => {
 };
 const images = { compass, ...textures, ...scanTextures, ...shipTextures };
 window.exportTexture = async (name, type) => (await images[name]()).toDataURL(type, 0.9).split(',')[1];
-window.models = { ...animals, ...artillery, ...bakeries, ...boats, ...buildings, ...camps, ...cartDresses, ...cartLoads, ...derelicts, ...extensionSites, ...farmhouses, ...farmMills, ...farms, ...forts, ...indigoWorks, ...kits, ...nature, ...ports, ...portUpgrades, ...ramparts, ...relics, ...reserves, ...sawmillExtensions, ...ships, ...slips, ...towerLevels, ...trades, ...upgrades, ...upgradeWorks, ...wings, ...worksites };
+window.models = { ...animals, ...artillery, ...bakeries, ...boats, ...buildings, ...camps, ...cartDresses, ...cartLoads, ...derelicts, ...extensionSites, ...farmhouses, ...farmMills, ...farms, ...forts, ...frenchFarms, ...indigoWorks, ...kits, ...nature, ...ports, ...portUpgrades, ...ramparts, ...relics, ...reserves, ...sawmillExtensions, ...ships, ...slips, ...towerLevels, ...trades, ...upgrades, ...upgradeWorks, ...wings, ...worksites };

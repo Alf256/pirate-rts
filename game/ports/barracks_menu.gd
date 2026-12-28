@@ -124,7 +124,7 @@ func _show_works(port: Port, index: int) -> void:
 	_progress.hide()
 	for site: Worksite in _view.worksites_of(port.id):
 		if site.place.is_equal_approx(port.building_places[index]):
-			_works.text = WorksitesPanel.works_text(site, port)
+			_works.text = WorksitesPanel.works_text(site, port, _view.players[port.owner_id].faction)
 			_works.show()
 			_progress.value = site.progress()
 			_progress.show()

@@ -67,6 +67,7 @@ func _draw_all() -> void:
 		studio, camera, FactionModels.create(load("res://assets/models/farmhouse_%s_5.glb" % camp)), "house_%s" % camp
 	)
 	var extensions: Dictionary[String, PackedScene] = {
+		"farm": FarmhouseModels.house_scene(faction, 5, Goods.FOOD),
 		"mill": FarmhouseModels.mill_scene(faction, 3),
 		"bakery": FarmhouseModels.bakery_scene(3),
 		"indigo_works": FarmhouseModels.indigo_scene(4),

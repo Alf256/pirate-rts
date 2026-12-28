@@ -139,8 +139,8 @@ const crops = [
       house(b, HUT, { w: 2.7, d: 1.7, storeys: 1, tall: 1.7, roof: 'thatch', isBarn: true });
     });
     haystack(b, -2.75, 1.75, 0.8);
-    plough(b, -1.75, 2.35, 0.25);
-    cart(b, -1.65, 0, 1.05, 1.9);
+    plough(b, -2.7, 2.8, 0.1);
+    cart(b, -1.65, 0, 0.5, 1.9);
     for (const [x, z, seed] of [[-3.35, 1.6, 2], [-3.2, 2.05, 3]]) sheaf(b, x, z, seed);
   },
 ];

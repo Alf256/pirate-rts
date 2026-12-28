@@ -29,11 +29,6 @@ static func is_wild(port: Port, goods: int) -> bool:
 	return goods != Goods.WOOD and goods in port.harvestable and goods not in port.opened
 
 
-## Pourquoi on ne peut pas encore récolter cette ressource, et comment faire.
-static func explain(goods: int) -> String:
-	return "À bâtir d'abord : %s, dans le menu du port" % Deposit.EXPLOITATIONS[goods].to_lower()
-
-
 ## Pourquoi ce port ne donne jamais cette ressource, ou "".
 static func absence_of(port: Port, faction: int, goods: int) -> String:
 	if goods in port.harvestable:
