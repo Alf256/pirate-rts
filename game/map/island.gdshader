@@ -28,11 +28,22 @@ varying vec3 ground;
 varying vec3 up;
 // Terre retournée par un boulet ou une pelle, et profondeur du trou, de 0 à 1.
 varying vec2 dug;
+// Ce qu'il reste à parcourir vers la nouvelle forme : l'ancienne est dans CUSTOM0 (IslandGround).
+instance uniform float settling : hint_range(0.0, 1.0) = 0.0;
 
 void vertex() {
+	float whole = COLOR.r;
+	float depth = 1.0 - COLOR.g;
+	if (settling > 0.0) {
+		VERTEX.y += CUSTOM0.x * settling;
+		vec2 slope = mix(NORMAL.xz, CUSTOM0.yz, settling);
+		NORMAL = normalize(vec3(slope.x, sqrt(max(1.0 - dot(slope, slope), 0.01)), slope.y));
+		whole = mix(whole, CUSTOM0.w, settling);
+		depth = clamp(depth - CUSTOM0.x * settling, 0.0, 1.0);
+	}
 	ground = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	up = NORMAL;
-	dug = 1.0 - COLOR.rg;
+	dug = vec2(1.0 - whole, depth);
 }
 
 // Une seconde lecture, plus large et tournée, casse la répétition vue de loin. Une autre,

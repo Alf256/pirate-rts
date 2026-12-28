@@ -15,7 +15,7 @@ static func create(place: Vector3) -> EarthBurst:
 
 
 func _ready() -> void:
-	_burst(preload("res://game/combat/debris_burst.tscn"), CLODS, SIZE)
+	_burst(preload("res://game/combat/clod_burst.tscn"), CLODS, SIZE)
 	_burst(preload("res://game/combat/smoke_burst.tscn"), DUST, SIZE)
 	var tween: Tween = create_tween()
 	tween.tween_interval(LIFETIME)

@@ -29,7 +29,9 @@ var _patches: Dictionary[Vector2i, PackedFloat32Array] = {}
 func strike(
 	place: Vector2, way: Vector2, radius: float, depth: float, deepest: float
 ) -> Array[Vector2i]:
-	return _carve(place, place, way * FORWARD, radius, depth, deepest)
+	# Plus le trou est profond, plus la terre est dure.
+	var hardness: float = clampf(1.0 + rise_at(place) / deepest, 0.0, 1.0)
+	return _carve(place, place, way * FORWARD, radius, depth * hardness)
 
 
 ## Des pelles creusent un peu plus la tranchée qui suit ce trait, et jettent la terre du côté de
@@ -37,17 +39,17 @@ func strike(
 func dig(
 	from: Vector2, to: Vector2, way: Vector2, radius: float, depth: float, deepest: float
 ) -> Array[Vector2i]:
-	return _carve(from, to, way, radius, depth, deepest)
+	# Chaque coup de pelle creuse autant que le précédent, jusqu'au fond.
+	var left: float = deepest + rise_at((from + to) / 2.0)
+	return _carve(from, to, way, radius, clampf(left, 0.0, depth))
 
 
 ## `way` : le côté où va la terre, et de combien, de 0 à 1.
 func _carve(
-	from: Vector2, to: Vector2, way: Vector2, radius: float, depth: float, deepest: float
+	from: Vector2, to: Vector2, way: Vector2, radius: float, depth: float
 ) -> Array[Vector2i]:
 	var window: Rect2i = _window(from, radius * SPRAY).merge(_window(to, radius * SPRAY))
 	var heights: PackedFloat32Array = _read(window)
-	# Plus le trou est profond, plus la terre est dure.
-	depth *= clampf(1.0 + rise_at((from + to) / 2.0) / deepest, 0.0, 1.0)
 	# Une pelle jette la terre sur les côtés, pas aux bouts : deux tranchées peuvent s'y joindre.
 	var side: Vector2 = (to - from).normalized().orthogonal()
 	var loose: float = 0.0

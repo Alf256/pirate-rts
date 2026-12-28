@@ -95,8 +95,8 @@ func _dismiss(node: SoldiersNode) -> void:
 
 
 static func _stance_of(soldiers: Soldiers) -> SoldiersNode.Weapon:
-	if soldiers.is_digging() and not SoldiersWeapon.is_melee(soldiers.weapon):
-		return SoldiersNode.Weapon.BLADE if soldiers.weapon == SoldiersWeapon.CANNON else SoldiersNode.Weapon.SHOVEL
+	if soldiers.is_digging():
+		return SoldiersNode.Weapon.SHOVEL
 	if not soldiers.is_hand_to_hand:
 		return STANCES[soldiers.weapon]
 	if soldiers.weapon == SoldiersWeapon.CANNON:

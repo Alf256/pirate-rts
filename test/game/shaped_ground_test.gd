@@ -71,5 +71,5 @@ func _strike(place: Vector2, count: int, trees: PackedInt32Array = []) -> void:
 		):
 			_display.show_event(MatchEvent.create(GroundSystem.SHAPED, {
 				"patch": patch, "heights": _ground.packed(patch), Woodcutting.TREES: trees,
-				"is_fresh": false,
+				"is_fresh": false, "is_dug": false,
 			}))
