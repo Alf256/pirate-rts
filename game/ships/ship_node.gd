@@ -260,12 +260,13 @@ func set_raft_look() -> void:
 	_explorer.position = RAFT_FLAG * ModelScale.SHIP
 
 
-## Une couronne près de la barre de coque, et une grande flamme au mât.
+## Une couronne près de la barre de coque, et une grande flamme au mât. La grande pirogue n'a que
+## son panache et ses proues.
 func show_flagship(ship: Ship, faction: int) -> void:
 	_flagship_icon.visible = ship.is_flagship
 	if _captain != null:
 		_captain.wear(ship.is_flagship)
-	if ship.is_flagship and not ship.is_raft and _pennant == null:
+	if ship.is_flagship and not ship.is_raft and not ship.is_pirogue() and _pennant == null:
 		_pennant = FlagshipPennant.create(faction, FlagshipPennant.MASTS[ship.type])
 		_model.add_child(_pennant)
 		if faction == Faction.PIRATE:

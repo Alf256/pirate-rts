@@ -45,6 +45,17 @@ func test_rowers_paddle_only_under_way() -> void:
 		assert_bool(node._canoe.is_busy()).is_false()
 
 
+func test_the_great_pirogue_flies_no_pirate_pennant() -> void:
+	var node: ShipNode = _node()
+	node.set_look(ShipType.PIROGUE, ISLANDER)
+	var ship: Ship = _ship_at(Vector2.ZERO)
+	ship.type = ShipType.PIROGUE
+	ship.is_flagship = true
+	node.show_flagship(ship, ISLANDER)
+	assert_object(node._pennant).is_null()
+	assert_bool(node._flagship_icon.visible).is_true()
+
+
 func test_the_fisher_hauls_only_his_net() -> void:
 	var node: ShipNode = _node()
 	node.set_look(ShipType.PIROGUE, ISLANDER, ShipClass.FISHING_BOAT)
