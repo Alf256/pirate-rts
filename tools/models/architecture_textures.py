@@ -244,7 +244,7 @@ def make(name,seed):
     elif name=="greyPlanks": result=wood(rng,[111,105,87],silver=.73)
     elif name=="stone": result=masonry(rng,[138,129,112],6,4)
     elif name=="redRoof": result=clay(rng,[143,74,54])
-    elif name=="blueRoof": result=shingles(rng,[88,99,115],False)
+    elif name=="blueRoof": result=shingles(rng,[97,99,102],False)
     elif name=="orangeRoof": result=clay(rng,[196,122,74])
     elif name=="shingles": result=shingles(rng,[111,96,74],True)
     elif name=="plaster": result=plaster(rng,[219,207,181])

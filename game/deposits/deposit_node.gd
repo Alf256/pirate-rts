@@ -382,7 +382,7 @@ func _find_path(
 	var home := Transform3D(Basis(Vector3.UP, _house.rotation.y), _house.position + position)
 	var pieces: Dictionary[PackedScene, Transform3D] = {
 		_opened_model(): body,
-		FarmhouseModels.house_scene(faction, level): home,
+		FarmhouseModels.house_scene(faction, level, _goods): home,
 		FarmhouseModels.trade_scene(_goods, level): home,
 	}
 	var spots: Array[Vector2] = [MapSpace.to_map(position), yard.place]

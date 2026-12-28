@@ -10,6 +10,7 @@ var _lines: Dictionary[int, Label] = {}
 
 func show_port(port: Port, view: PlayerView) -> void:
 	var sites: Array[Worksite] = view.worksites_of(port.id)
+	var faction: int = view.players[port.owner_id].faction
 	_carts.text = carts_text(view.site_carts_of(port.id))
 	var ids: Array = sites.map(func(site: Worksite) -> int: return site.id)
 	for site_id: int in _lines.keys():
@@ -23,7 +24,7 @@ func show_port(port: Port, view: PlayerView) -> void:
 			line.add_theme_font_size_override(&"font_size", 12)
 			add_child(line)
 			_lines[site.id] = line
-		_lines[site.id].text = "%s : %s" % [title(site, port), progress_of(site)]
+		_lines[site.id].text = "%s : %s" % [title(site, port, faction), progress_of(site)]
 
 
 func line_for(site_id: int) -> Label:
@@ -41,13 +42,13 @@ static func carts_text(carts: Array[SiteCart]) -> String:
 
 
 ## Ce qui se bâtit, ou le niveau visé par une amélioration.
-static func title(site: Worksite, port: Port) -> String:
+static func title(site: Worksite, port: Port, faction: int) -> String:
 	var index: int = port.building_at(site.place)
 	match site.kind:
 		Worksite.Kind.BUILDING:
 			return Building.NAMES[site.building]
 		Worksite.Kind.EXPLOITATION:
-			return Deposit.EXPLOITATIONS[site.goods]
+			return Deposit.title(site.goods, faction)
 		Worksite.Kind.REPAIR:
 			return "Réparation" if index < 0 else "%s à réparer" % Building.NAMES[port.buildings[index]]
 		Worksite.Kind.EXTENSION:
@@ -57,7 +58,7 @@ static func title(site: Worksite, port: Port) -> String:
 			]
 	if site.goods != Goods.NONE:
 		return "%s niv. %d" % [
-			Deposit.EXPLOITATIONS[site.goods], port.opened_level(site.goods) + 1
+			Deposit.title(site.goods, faction), port.opened_level(site.goods) + 1
 		]
 	if index < 0:
 		return "Port niv. %d" % (port.level + 1)
@@ -78,18 +79,18 @@ static func progress_of(site: Worksite) -> String:
 
 
 ## L'avancée d'un ouvrage, puis ce que les charrettes doivent encore apporter.
-static func works_text(site: Worksite, port: Port) -> String:
-	var lines: PackedStringArray = ["%s : %s" % [_aim_of(site, port), progress_of(site)]]
+static func works_text(site: Worksite, port: Port, faction: int) -> String:
+	var lines: PackedStringArray = ["%s : %s" % [_aim_of(site, port, faction), progress_of(site)]]
 	if not site.awaited().is_empty():
 		lines.append("À livrer : %s" % Cost.text(site.awaited()))
 	return "\n".join(lines)
 
 
-static func _aim_of(site: Worksite, port: Port) -> String:
+static func _aim_of(site: Worksite, port: Port, faction: int) -> String:
 	if site.kind == Worksite.Kind.REPAIR:
 		return "Réparation"
 	if site.kind == Worksite.Kind.EXTENSION:
-		return title(site, port)
+		return title(site, port, faction)
 	if site.kind != Worksite.Kind.UPGRADE:
 		return "Chantier"
 	var index: int = port.building_at(site.place)

@@ -21,8 +21,8 @@ const EXTENSIONS: Dictionary[StringName, int] = {
 }
 ## Pourquoi cette exploitation ne peut pas l'avoir.
 const MISPLACED: Dictionary[int, String] = {
-	FarmExtension.MILL: "Seul un champ peut avoir un moulin",
-	FarmExtension.BAKERY: "Seul un champ peut avoir une boulangerie",
+	FarmExtension.MILL: "Un moulin moud le grain : il lui faut des champs",
+	FarmExtension.BAKERY: "Seule une ferme peut avoir une boulangerie",
 	FarmExtension.INDIGO_WORKS: "Seule une carrière peut avoir une indigoterie",
 	FarmExtension.WATER_SAW: "Seule une scierie peut avoir une scie à eau",
 	FarmExtension.NURSERY: "Seule une scierie peut avoir une pépinière",
@@ -33,7 +33,7 @@ const FOREIGN: Dictionary[int, String] = {
 	FarmExtension.BAKERY: "Seuls les Français savent tenir une boulangerie",
 	FarmExtension.INDIGO_WORKS: "Seuls les Français savent faire l'indigo",
 }
-const NEEDS_MILL: String = "Il faut d'abord un moulin dans ce champ"
+const NEEDS_MILL: String = "Il faut d'abord un moulin dans cette ferme"
 
 
 static func farm_order(type: StringName, port_id: int, goods: int) -> Order:

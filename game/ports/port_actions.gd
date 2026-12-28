@@ -148,16 +148,16 @@ func _opening_actions(port: Port) -> Array[BarAction]:
 	var faction: int = _view.players[port.owner_id].faction
 	for goods: int in OPENINGS:
 		if Goods.can_harvest(faction, goods):
-			actions.append(_opening_action(port, goods))
+			actions.append(_opening_action(port, goods, faction))
 	return actions
 
 
-func _opening_action(port: Port, goods: int) -> BarAction:
+func _opening_action(port: Port, goods: int, faction: int) -> BarAction:
 	var action := BarAction.create(
-		OPENINGS[goods], ExploitationActions.short_title(goods),
-		Portraits.EXPLOITATIONS[goods],
+		OPENINGS[goods], ExploitationActions.short_title(goods, faction),
+		Portraits.exploitation(goods, faction),
 		"%s : %s toutes les %s\nTravaux : %s" % [
-			Deposit.EXPLOITATIONS[goods], GoodsNames.counted(goods, 1),
+			Deposit.title(goods, faction), GoodsNames.counted(goods, 1),
 			Countdown.text(_balance.harvest_time),
 			Countdown.text(_balance.work_time_of(port, _balance.opening_time)),
 		],

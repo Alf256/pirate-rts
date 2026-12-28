@@ -26,9 +26,9 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 		_assert_size(8.4 * ModelScale.SHIP_CLASSES[ship_class], SHIP_LENGTHS[ship_class])
 	for faction: int in FactionModels.PORTS:
 		_assert_size(_length(FactionModels.PORTS[faction], ModelScale.PORT), 11.5)
-		_assert_size(_height(FarmhouseModels.house_scene(faction, 1), ModelScale.BUILDING), 2.0)
+		_assert_size(_height(FarmhouseModels.house_scene(faction, 1, Goods.FOOD), ModelScale.BUILDING), 2.0)
 		_assert_size(
-			_height(FarmhouseModels.house_scene(faction, Balance.MAX_LEVEL), ModelScale.BUILDING), 3.5
+			_height(FarmhouseModels.house_scene(faction, Balance.MAX_LEVEL, Goods.STONE), ModelScale.BUILDING), 3.5
 		)
 	_assert_size(_height(Vegetation.MODELS[&"palm"], Forest.PLANT_SCALE), 2.9)
 	_assert_size(_height(Vegetation.MODELS[&"palm_royal"], Forest.PLANT_SCALE), 4.3)
@@ -66,7 +66,7 @@ func test_from_the_farmer_to_the_island_each_is_larger_than_the_one_before() -> 
 	var sizes: Array[float] = [
 		_height(LABOURERS_MODEL, ModelScale.TOWNSFOLK),
 		_height(DEER_MODEL, ModelScale.DEER),
-		_height(FarmhouseModels.house_scene(Faction.FRENCH, 1), ModelScale.BUILDING),
+		_height(FarmhouseModels.house_scene(Faction.FRENCH, 1, Goods.FOOD), ModelScale.BUILDING),
 		_height(Vegetation.MODELS[&"jungle_tree"], Forest.PLANT_SCALE),
 		_length(ShipModels.SCENES[ShipModels.Look.FRIGATE], ModelScale.SHIP),
 		_length(FactionModels.PORTS[Faction.FRENCH], ModelScale.PORT),

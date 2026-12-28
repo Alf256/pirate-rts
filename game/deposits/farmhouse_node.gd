@@ -35,7 +35,7 @@ func show_house(faction: int, level: int, goods: int, reserve_level: int = 0) ->
 	_reserve_level = reserve_level
 	for old: Node in get_children():
 		old.queue_free()
-	var model: Node3D = FactionModels.create(FarmhouseModels.house_scene(faction, level))
+	var model: Node3D = FactionModels.create(FarmhouseModels.house_scene(faction, level, goods))
 	model.scale = Vector3.ONE * ModelScale.BUILDING
 	add_child(model)
 	_model = model

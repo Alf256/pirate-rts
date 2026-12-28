@@ -60,7 +60,7 @@ func test_a_click_on_the_field_or_its_house_opens_the_menu() -> void:
 	for place: Vector2 in [FIELD, _map.farmhouse_place(_map.deposits[0])]:
 		_click(place)
 		assert_bool(_menu.visible).is_true()
-		assert_str(_text("BuildingTitle")).is_equal("Champ")
+		assert_str(_text("BuildingTitle")).is_equal("Ferme")
 		assert_str(_text("BuildingLevel")).is_equal("Cabane, niveau 1 sur 5")
 		assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 4:00\nGrenier : 1 sur 2")
 		# Le menu suit la caméra avant le clic suivant, sinon il le reçoit.
@@ -82,7 +82,7 @@ func test_an_exploitation_stopped_by_the_night_says_so() -> void:
 func test_the_house_is_improved_from_there() -> void:
 	_click(FIELD)
 	var button: ActionButton = _menu.button_for(ExploitationActions.UPGRADE)
-	assert_str(button.tooltip_text).contains("Champ niv. 2").contains(
+	assert_str(button.tooltip_text).contains("Ferme niv. 2").contains(
 		"Chaumière : 1 nourriture toutes les 3:29"
 	).contains("Aujourd'hui, cabane").contains("Prix : 3 bois, 1 nourriture")
 	button.pressed.emit()

@@ -51,16 +51,16 @@ function millSite(style) {
 
 /** Le four monte avec l'abri de sa table. */
 function bakerySite() {
-  const { radius } = OVENS[0];
+  const { radius, tall } = OVENS[0];
   const rising = (height) => (b) => b.below(height, () => bakehouse(b, 1, true));
   return layered({
     '1_1': (b) => b.at(-0.15, 0, -0.95, 0, () => stakes(b, 3.3, 1.5)),
     '1_2': (b) => b.at(-0.15, 0, -0.95, 0, () => footings(b, 3.3, 1.5)),
     '1_4': (b) => supplies(b, -1.7, 0, 0.75),
     '2_2': rising(0.62),
-    '3_3': rising(1.25),
-    '4_4': rising(1.75),
-    '2_4': (b) => b.at(OVENS[0].x + radius, 0, OVENS[0].z, Math.PI / 2, () => scaffold(b, radius * 2, 1.6, { reach: 0.42 })),
+    '3_3': rising(1.1),
+    '4_4': rising(1.7),
+    '2_4': (b) => b.at(OVENS[0].x + radius, 0, OVENS[0].z, Math.PI / 2, () => scaffold(b, radius * 2, tall + 0.2, { reach: 0.42 })),
   }, SCALE);
 }
 

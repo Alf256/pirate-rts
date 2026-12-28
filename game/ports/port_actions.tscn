@@ -62,7 +62,7 @@ text = "Agrandir"
 
 [node name="Harvest" type="Button" parent="Groups"]
 layout_mode = 2
-tooltip_text = "Exploiter une ressource : champ, carrière, plantation, trappeurs, mine"
+tooltip_text = "Exploiter une ressource : nourriture, carrière, plantation, trappeurs, mine"
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 12

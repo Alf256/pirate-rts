@@ -87,7 +87,8 @@ Les couleurs, tricornes, chapeaux de paille, fichus, bonnets, coiffes, tabliers 
 | `cart_dress.js` | Peinture, ferrures, bâche et blason d'une charrette, un modèle par camp |
 | `sawmill.js` | La cour de la scierie, sa roue et ses lames qui bougent |
 | `farms.js` | Champs de maïs, champ de blé d'un moulin et plantations d'épices, sauvages et exploités, en trois dispositions, à la taille des fermiers |
-| `bakeries.js` | Boulangerie d'un champ français, un modèle par niveau : four, puis longère bretonne |
+| `bakeries.js` | Boulangerie d'un champ français, un modèle par niveau : four rond, puis sa maison de pierre |
+| `french_farm.js` | Ferme française, un modèle par niveau : une cour de pierre et d'ardoise qui se ferme |
 | `camps.js` | Ce que les autres dispositions ajoutent au camp de trappeurs, à la carrière et à la mine |
 | `nature.js` | Arbres, plantes basses et rochers ; `_far` : la version simple, vue de loin |
 | `wilds.js` | Rochers et plantes de Poly Haven, allégés, de près et de loin |
