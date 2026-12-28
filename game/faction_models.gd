@@ -244,6 +244,7 @@ const SPECIALISTS: Dictionary[int, PackedScene] = {
 	SoldiersWeapon.CANNON: preload("res://assets/models/gunners.glb"),
 	SoldiersWeapon.PIKE: preload("res://assets/models/pikemen.glb"),
 	SoldiersWeapon.POWDER_BARREL: preload("res://assets/models/bombers.glb"),
+	SoldiersWeapon.WAR_CLUB: preload("res://assets/models/islander_parrot_warrior.glb"),
 }
 const FIELD_CANNON: PackedScene = preload("res://assets/models/field_cannon.glb")
 const POWDER_BARREL: PackedScene = preload("res://assets/models/powder_barrel.glb")

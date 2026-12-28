@@ -22,6 +22,7 @@ const STANCES: Dictionary[int, SoldiersNode.Weapon] = {
 	SoldiersWeapon.CANNON: SoldiersNode.Weapon.BLADE,
 	SoldiersWeapon.PIKE: SoldiersNode.Weapon.PIKE,
 	SoldiersWeapon.POWDER_BARREL: SoldiersNode.Weapon.BLADE,
+	SoldiersWeapon.WAR_CLUB: SoldiersNode.Weapon.BLADE,
 }
 ## Vol d'une grenade.
 const THROW_TIME: float = 0.5

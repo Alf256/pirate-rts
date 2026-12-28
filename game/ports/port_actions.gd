@@ -1,7 +1,8 @@
 class_name PortActions
 extends Control
 ## Ce que peut faire le port sélectionné, par groupes : construire un navire ou un bâtiment,
-## agrandir le port, exploiter une ressource et, s'il est devenu un Fort, commander ses soldats.
+## agrandir le port, exploiter une ressource et, s'il est devenu un Fort ou si c'est un village,
+## commander ses soldats.
 ## Ce qui est bâti ailleurs a son propre menu.
 ## Le joueur désigne ensuite la place ou le gisement. Une extension du port a déjà la sienne.
 
@@ -120,7 +121,8 @@ func _refresh() -> void:
 	_offers = {
 		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
 	}
-	if port.has_building(Building.FORT):
+	var is_village: bool = Barracks.is_village_of(_view.balance(), _view.player_id)
+	if is_village or port.has_building(Building.FORT):
 		_offers[Group.SOLDIERS] = BarracksActions.of(_view, port, Building.FORT)
 	if not _offers.has(_group):
 		# Le Fort est détruit.
@@ -130,6 +132,10 @@ func _refresh() -> void:
 		(_tabs[group] as Button).visible = _offers.has(group)
 		(_tabs[group] as Button).set_pressed_no_signal(group == _group)
 	_status.text = (
+		"Guerriers : %d/%d" % [
+			SoldiersSystem.count_of(_view.soldiers, _view.player_id),
+			_balance.max_soldiers_of(_view.player_id),
+		] if _group == Group.SOLDIERS and is_village else
 		"Fort niveau %d : %s" % [
 			port.building_level(Building.FORT),
 			BarracksActions.count_text(BarracksActions.units_near(_view, port)),

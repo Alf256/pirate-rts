@@ -65,6 +65,8 @@ var _is_band: bool = false
 var _figures: Array[Figure] = []
 ## Null si l'unité n'en a pas.
 var _cannon: FieldCannon
+## Le guerrier perroquet, seul de son unité : ses gestes sont dans son modèle. Null pour les autres.
+var _warrior: ParrotWarrior
 
 @onready var _group: Node3D = $Figures
 ## Les corps restent là où ils sont tombés quand le groupe repart.
@@ -79,6 +81,10 @@ func _ready() -> void:
 ## `weapon` : son arme dans `SoldiersWeapon`. Celle d'une unité spéciale décide du modèle.
 func set_unit(faction: int, weapon: int) -> void:
 	_is_band = FactionLook.of(faction) == Faction.PIRATE
+	if weapon == SoldiersWeapon.WAR_CLUB:
+		_warrior = ParrotWarrior.create()
+		_group.add_child(_warrior)
+		return
 	var model: Node3D = FactionModels.create(FactionModels.soldiers_scene(faction, weapon))
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var figure := Figure.new()
@@ -101,6 +107,8 @@ func show_place(place: Vector3) -> void:
 ## Les premiers restent debout ; ceux qui manquent tombent, ou reviennent dans le rang.
 ## `at_once` : le groupe vient d'apparaître, personne ne tombe sous nos yeux.
 func show_count(count: int, at_once: bool = false) -> void:
+	if _warrior != null:
+		_warrior.show_standing(count > 0, at_once)
 	for index: int in _figures.size():
 		var figure: Figure = _figures[index]
 		var is_standing: bool = index < count
@@ -124,6 +132,9 @@ func show_weapon(weapon: Weapon) -> void:
 ## Tous attaquent une fois dans cette direction de la carte, avec leur arme du moment.
 func fire(direction: Vector2) -> void:
 	_facing = MapSpace.to_yaw(direction.angle())
+	if _warrior != null:
+		_warrior.strike()
+		return
 	for index: int in _figures.size():
 		if _figures[index].fallen < 0.0:
 			_figures[index].shot = -BAND_SHOT_GAP * index if _is_band else 0.0
@@ -134,6 +145,8 @@ func fire(direction: Vector2) -> void:
 
 
 func standing_count() -> int:
+	if _warrior != null:
+		return int(_warrior.is_standing())
 	return _figures.filter(func(figure: Figure) -> bool: return figure.fallen < 0.0).size()
 
 
@@ -148,6 +161,8 @@ func _process(delta: float) -> void:
 	_group.rotation.y = lerp_angle(_group.rotation.y, _facing, minf(TURN_SPEED * delta, 1.0))
 	_walk = move_toward(_walk, float(is_walking), EASE * delta)
 	_time += delta
+	if _warrior != null:
+		_warrior.advance(delta, is_walking)
 	for index: int in _figures.size():
 		if _figures[index].fallen < SUNK:
 			_animate(index, delta)
