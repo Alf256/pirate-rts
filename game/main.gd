@@ -17,6 +17,7 @@ var _victory: VictoryScreen
 
 
 func _ready() -> void:
+	ArtStyle.load_choice()
 	_session.lobby_changed.connect(_on_lobby_changed)
 	_session.match_started.connect(_on_match_started)
 	_session.session_ended.connect(_on_session_ended)
@@ -54,6 +55,9 @@ func _on_lobby_changed(lobby: Lobby) -> void:
 		screen.faction_chosen.connect(_session.choose_faction)
 		screen.target_score_changed.connect(_session.set_target_score)
 		screen.trial_changed.connect(_session.set_trial)
+		screen.cartoon_changed.connect(
+			func(is_cartoon: bool) -> void: ArtStyle.choose(is_cartoon)
+		)
 		screen.start_requested.connect(_session.start_match)
 		screen.leave_requested.connect(_session.leave)
 		_open(screen)

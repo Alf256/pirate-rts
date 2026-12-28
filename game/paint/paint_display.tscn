@@ -1,10 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Shader" path="res://game/paint/paint_land.gdshader" id="1"]
 [ext_resource type="Shader" path="res://game/paint/paint_sea.gdshader" id="2"]
 [ext_resource type="Shader" path="res://game/paint/paint_ink.gdshader" id="3"]
 [ext_resource type="Shader" path="res://game/paint/paint_plants.gdshader" id="5"]
 [ext_resource type="Texture2DArray" path="res://assets/world/strokes.webp" id="4"]
+[ext_resource type="Script" path="res://game/paint/paint_display.gd" id="6"]
 
 [sub_resource type="QuadMesh" id="screen"]
 size = Vector2(2, 2)
@@ -30,6 +31,7 @@ shader = ExtResource("5")
 shader_parameter/strokes = ExtResource("4")
 
 [node name="PaintDisplay" type="Node3D"]
+script = ExtResource("6")
 
 [node name="Land" type="MeshInstance3D" parent="."]
 material_override = SubResource("land")
