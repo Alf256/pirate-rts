@@ -1195,12 +1195,13 @@ def marmoset_worker():
         with m.joint('tool_fruit', *(np.array(shoulder) - (.86, 1.12, .2))):
             m.ball(0, .52, .02, .19, color=MANGO, n=7, count=5)
     with m.joint('load', 0, 1.1, -.4):
-        with m.at(0, 1.25, -.68, 0, -8):
+        # Haut sur le dos : on le voit de face, au-dessus des oreilles.
+        with m.at(0, 1.85, -.62, 0, -8, s=1.2):
             m.body(Body([(-.7, .3, .28), (-.45, .6, .5), (0, .68, .56), (.45, .5, .44), (.6, .38, .34)], 2.2), BONE, n=9)
             m.lathe([(.47, .36), (.5, .4), (.5, .5), (.44, .54)], JADE, 9)
     with m.joint('goods', 0, 1.1, -.4):
         # Blanc : le shader lui donne la couleur de ce qu'il porte.
-        for x, y, z, k in ((-.2, 1.98, -.6, .25), (.2, 2.0, -.72, .27), (0, 2.12, -.62, .26)):
+        for x, y, z, k in ((-.24, 2.72, -.5, .3), (.24, 2.74, -.66, .32), (0, 2.92, -.54, .31)):
             m.ball(x, y, z, k, color='#ffffff', n=6, count=4)
     with m.joint('head', 0, 1.25, 0), m.at(0, 1.66, .08):
         for side in (-1, 1):
