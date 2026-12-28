@@ -351,45 +351,6 @@ def dial(scene, camp, path):
     shoot(scene, path, (0, 0), 0.56, 256)
 
 
-def sun(scene, camp, path):
-    """Soleil gravé : un disque bombé, et des rayons droits et ondulés tour à tour."""
-    gold = material("gold", (1.0, 0.6, 0.12), 0.75, 0.32, 0.1, 9.0, wear=(0.95, 0.42, 0.05))
-    dome = [(0.5 * math.sin(a), 0.02 + 0.16 * math.cos(a)) for a in np.linspace(0.0002, math.pi / 2, 20)]
-    lathe(dome, gold)
-    bead(0.5, 0.03, 0.03, gold)
-    for ray in range(16):
-        turn = ray * math.pi / 8
-        points, faces = [], []
-        length, bend = (0.4, 0.0) if ray % 2 == 0 else (0.3, 0.045)
-        for k in range(17):
-            share = k / 16
-            out, half = 0.56 + length * share, 0.085 * (1 - share) ** 0.8
-            side = bend * math.sin(share * 2 * math.pi)
-            points += [(out, side - half, 0), (out, side, 0.05 * (1 - share) + 0.004), (out, side + half, 0)]
-            if k:
-                a = (k - 1) * 3
-                faces += [(a, a + 3, a + 4, a + 1), (a + 1, a + 4, a + 5, a + 2)]
-        mesh("ray", points, faces, gold, smooth=False).rotation_euler.z = turn
-    shoot(scene, path, (0, 0), 2.0, 256)
-
-
-def moon(scene, camp, path):
-    """Pleine lune d'ivoire, avec ses mers et ses cratères ; le jeu y pose l'ombre de la phase."""
-    stone = material("stone", (0.93, 0.86, 0.7), 0.0, 0.6, 0.25, 7.0, wear=(0.6, 0.55, 0.46))
-    shape = [(0.97 * math.sin(a), 0.25 * math.cos(a)) for a in np.linspace(0.0002, math.pi / 2, 24)]
-    lathe(shape, stone)
-    rim = material("rim", (1.0, 0.95, 0.82), 0.0, 0.5)
-    floor = material("floor", (0.62, 0.57, 0.48), 0.0, 0.7)
-    for x, y, r in (
-        (-0.3, 0.42, 0.17), (0.34, 0.3, 0.2), (0.05, -0.12, 0.13), (-0.48, -0.1, 0.12), (0.38, -0.36, 0.14),
-        (-0.12, -0.56, 0.17), (0.02, 0.68, 0.08), (0.64, -0.02, 0.07), (-0.68, 0.24, 0.07),
-    ):
-        height = 0.25 * math.sqrt(max(1 - (x * x + y * y) / 0.94, 0)) + 0.005
-        bead(r, height, r * 0.13, rim, (x, y, 0))
-        lathe([(0.0001, height + 0.004), (r, height + 0.004)], floor, (x, y, 0))
-    shoot(scene, path, (0, 0), 2.0, 256)
-
-
 def finished(path, shadow, offset=(3, 5), strength=150):
     """Ombre portée douce sous la pièce, puis WebP."""
     image = Image.open(path).convert("RGBA")
@@ -457,11 +418,6 @@ def main(out, drawings, hdr, only=()):
             if name == "case":
                 image = add_arms(image, camp, drawings)
             image.save(out / f"{camp}_{name}.webp", quality=92, method=6)
-    for name, make in {"sun": sun, "moon": moon}.items():
-        if not only or name in only:
-            scene = reset(hdr)
-            make(scene, None, raw)
-            finished(raw, 0).save(out / f"{name}.webp", quality=92, method=6)
     raw.unlink(missing_ok=True)
 
 

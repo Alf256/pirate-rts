@@ -1,15 +1,23 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://game/day/day_dial.gd" id="1"]
 [ext_resource type="Shader" path="res://game/day/day_dial.gdshader" id="2"]
 [ext_resource type="Texture2D" path="res://assets/hud/minimap/sun.webp" id="3"]
-[ext_resource type="Texture2D" path="res://assets/hud/minimap/moon.webp" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hud/minimap/moon_full.webp" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hud/minimap/sky_day.webp" id="5"]
+[ext_resource type="Texture2D" path="res://assets/hud/minimap/sky_night.webp" id="6"]
+[ext_resource type="Texture2D" path="res://assets/hud/minimap/sea_day.webp" id="7"]
+[ext_resource type="Texture2D" path="res://assets/hud/minimap/sea_night.webp" id="8"]
 
 [sub_resource type="ShaderMaterial" id="sky"]
 resource_local_to_scene = true
 shader = ExtResource("2")
 shader_parameter/sun = ExtResource("3")
 shader_parameter/moon = ExtResource("4")
+shader_parameter/sky_day = ExtResource("5")
+shader_parameter/sky_night = ExtResource("6")
+shader_parameter/sea_day = ExtResource("7")
+shader_parameter/sea_night = ExtResource("8")
 
 [node name="DayDial" type="Control"]
 custom_minimum_size = Vector2(68, 68)
