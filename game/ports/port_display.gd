@@ -102,6 +102,7 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 			node.show_sawmill_extensions(
 				index, port.building_saws[index], port.building_nurseries[index]
 			)
+			node.show_school(index, port.building_schools[index])
 		node.show_stopped(index, port.is_stopped(index))
 		node.show_solidity(
 			index, 1.0 - port.damage_of(index) / balance.building_solidity(

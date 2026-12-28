@@ -21,6 +21,8 @@ static func launch(state: Match, port: Port, ship_class: int) -> Ship:
 	)
 	var ship: Ship = state.add_ship(port.owner_id, launching.from, launching.heading, ship_class)
 	ship.launching = launching
+	# Les mousses de l'école de la colonie ont déjà navigué.
+	ship.gain_experience(state.balance, state.balance.school_experience_at(port.school_level()))
 	# Il sort du chantier sans canon ni munition : au joueur de l'armer.
 	ship.guns.clear()
 	ship.shots.clear()
