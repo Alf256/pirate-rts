@@ -65,12 +65,12 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	return Cost.refusal(state.balance, port, state.balance.opening_cost)
 
 
-func apply_order(state: Match, player_id: int, order: Order) -> void:
+func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var port: Port = state.ports[order.target_id]
 	var deposit: Deposit = site_of(state.map, port, state.balance.harvest_range, order.goods)
 	var site: Worksite = Worksite.create(
 		Worksite.Kind.EXPLOITATION, deposit.position,
-		state.balance.work_time_of(player_id, state.balance.opening_time)
+		state.balance.work_time_of(port, state.balance.opening_time)
 	)
 	site.goods = order.goods
 	WorksiteSystem.start(state, port, site, state.balance.opening_cost)

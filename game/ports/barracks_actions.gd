@@ -102,7 +102,7 @@ static func _recruit_action(view: PlayerView, port: Port) -> BarAction:
 	elif Barracks.is_recruit_free(balance, player, port):
 		action.note = "gratuit" if player.free_recruits == 1 else "%d gratuits" % player.free_recruits
 	else:
-		action.ask_price(balance.soldiers_cost, view, port)
+		action.ask_price(Barracks.recruit_price(balance, player, port), view, port)
 	return action
 
 
@@ -129,7 +129,9 @@ static func _special_action(view: PlayerView, port: Port) -> BarAction:
 		action.note = "%d/%d" % [count, most]
 		action.refusal = SoldiersSystem.full_text(balance, view.player_id)
 	else:
-		action.ask_price(balance.special_unit_costs[weapon], view, port)
+		action.ask_price(
+			Barracks.special_price(balance, view.players[view.player_id], port), view, port
+		)
 	return action
 
 

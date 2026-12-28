@@ -50,11 +50,11 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	return Cost.refusal(state.balance, port, _cost(state, port, order))
 
 
-func apply_order(state: Match, player_id: int, order: Order) -> void:
+func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var port: Port = state.ports[order.target_id]
 	var site: Worksite = Worksite.create(
 		Worksite.Kind.UPGRADE, _place(state, port, order),
-		state.balance.work_time_of(player_id, state.balance.upgrade_time[_level(port, order) - 1])
+		state.balance.work_time_of(port, state.balance.upgrade_time[_level(port, order) - 1])
 	)
 	if order.type == UPGRADE_EXPLOITATION:
 		site.goods = order.goods

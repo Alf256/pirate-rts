@@ -94,7 +94,7 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 	var building: int = ORDERS.find_key(order.type)
 	var site: Worksite = Worksite.create(
 		Worksite.Kind.BUILDING, _place_for(state, port, building, order),
-		state.balance.building_time_of(player_id, building)
+		state.balance.building_time_of(port, building)
 	)
 	site.building = building
 	site.turn = _turn_of(building, order)

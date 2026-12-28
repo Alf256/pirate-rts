@@ -17,6 +17,7 @@ import { fence, vegetables, woodpile } from './yards.js';
 const [BUILDING, DEPOSIT] = [0.7, 0.9];
 /** Un plant : ses modèles d'un mètre de haut, sa hauteur, et ce dont on l'élargit pour garnir le rang. `stub` : ce qui en reste une fois récolté. */
 const CORN = { tile: 'corn', shapes: CROP_SHAPES.corn, width: 2.15, height: 0.77, stub: 0.14 };
+const WHEAT = { tile: 'wheat', width: 0.72, height: 0.6, stub: 0.16 };
 const SPICE = { tile: 'spiceBush', shapes: CROP_SHAPES.spices, width: 1.2, height: 0.57, stub: 0.45 };
 /**
  * Les trois dispositions d'un champ. Chacune est la suite des passages que font les faucheurs, de
@@ -201,7 +202,8 @@ function garlands(b, x, z, turn) {
 /**
  * La clôture d'une exploitation, d'un seul tenant autour du champ et de la cour de sa
  * maison. `side` : le côté de la cour. Rien ne les sépare. `mill` : 0, ou le côté où la cour
- * s'agrandit pour un moulin (`FarmYard.mill_side` : 1 pour -1, 2 pour 1).
+ * s'agrandit pour un moulin (`FarmYard.mill_side` : 1 pour -1, 2 pour 1). De l'autre
+ * côté, elle entoure alors le champ de blé, grand comme le premier, et la place d'une boulangerie.
  */
 function enclosure(side, mill = 0) {
   const b = new Builder();
@@ -209,24 +211,29 @@ function enclosure(side, mill = 0) {
   // À l'envers, pour que les jambes de force et les traverses tombées soient dehors.
   const line = (points, seed) => points.slice(1).forEach((from, i) => fence(b, from, points[i], seed + i * 2));
   const far = side === 'back' ? z + YARD.depth : x + YARD.depth;
-  const wide = side === 'back' ? x + YARD.mill : z + YARD.mill;
-  line({
-    back: {
-      0: [[-x, z], [-x, -far], [x, -far], [x, z]],
-      1: [[-x, z], [-x, -far], [wide, -far], [wide, -z], [x, -z], [x, z]],
-      2: [[-x, z], [-x, -z], [-wide, -z], [-wide, -far], [x, -far], [x, z]],
-    },
-    left: {
-      0: [[-x, z], [-far, z], [-far, -z], [x, -z], [x, z]],
-      1: [[-x, z], [-far, z], [-far, -wide], [-x, -wide], [-x, -z], [x, -z], [x, z]],
-      2: [[-x, z], [-x, wide], [-far, wide], [-far, -z], [x, -z], [x, z]],
-    },
-    right: {
-      0: [[-x, z], [-x, -z], [far, -z], [far, z], [x, z]],
-      1: [[-x, z], [-x, -z], [far, -z], [far, wide], [x, wide], [x, z]],
-      2: [[-x, z], [-x, -z], [x, -z], [x, -wide], [far, -wide], [far, z], [x, z]],
-    },
-  }[side][mill], 3);
+  // Ce que la cour gagne du côté 1, puis du côté 2. Le blé va jusqu'au bout du champ.
+  const wheat = side === 'back' ? x * 2 : z * 2;
+  const [one, two] = [1, 2].map((end) => (mill === end ? YARD.mill : mill ? wheat : 0));
+  const [isWheatOne, isWheatTwo] = [mill === 2, mill === 1];
+  const step = (length, isWheat, wheatEnd, millEnd) => (isWheat ? wheatEnd : length ? millEnd : []);
+  const corners = {
+    back: [
+      ...step(two, isWheatTwo, [[-x, z], [-x - two, z]], [[-x, z], [-x, -z], [-x - two, -z]]), ...(two ? [] : [[-x, z]]),
+      [-x - two, -far], [x + one, -far],
+      ...step(one, isWheatOne, [[x + one, z]], [[x + one, -z], [x, -z]]), [x, z],
+    ],
+    // L'ouverture est du côté 2 : le blé, qui la fermerait, n'y va jamais.
+    left: [
+      [-x, z], ...(two ? [[-x, z + two]] : []), [-far, z + two], [-far, -z - one],
+      ...step(one, isWheatOne, [[x, -z - one]], [[-x, -z - one], [-x, -z], [x, -z]]), ...(one ? [] : [[x, -z]]), [x, z],
+    ],
+    // De même ici, du côté 1.
+    right: [
+      [-x, z], ...step(two, isWheatTwo, [[-x, -z - two]], [[-x, -z], [x, -z], [x, -z - two]]), ...(two ? [] : [[-x, -z]]),
+      [far, -z - two], [far, z + one], ...(one ? [[x, z + one]] : []), [x, z],
+    ],
+  };
+  line(corners[side], 3);
   // Du côté de l'ouverture, la cour prolonge la même clôture.
   fence(b, [-x, z], [left, z], 13);
   fence(b, [right, z], [x, z], 15);
@@ -236,7 +243,7 @@ function enclosure(side, mill = 0) {
     haystack(b, -5.2, -7.4, 0.8);
     haystack(b, 5.1, -11.1, 1.05);
     haystack(b, 4.5, -9.9, 0.75);
-    townScale(b, () => woodpile(b, 7.8, -11.2, Math.PI / 2));
+    if (!mill) townScale(b, () => woodpile(b, 7.8, -11.2, Math.PI / 2));
   } else {
     const out = side === 'left' ? -1 : 1;
     vegetables(b, 11.4 * out, -4.5, 2.6, 0.9, 4);
@@ -368,6 +375,18 @@ function field(layout) {
   });
 }
 
+/** Le blé d'un moulin : la première disposition, aux rangs serrés, et ses gerbes devant. */
+function wheatField() {
+  const p = new Plant(131);
+  const lines = rows(p, WHEAT, 7, 0.3, 0);
+  return assemble(p, (b) => {
+    ridges(b, lines);
+    haystack(b, -5.2, 4.55, 0.7);
+    haystack(b, 5.2, 4.5, 0.85);
+    [[-4.1, 4.5], [-3.6, 4.7], [-3.7, 4.3], [-0.4, 4.6], [0.1, 4.45], [3.9, 4.65], [3.5, 4.4]].forEach(([x, z], i) => sheaf(b, x, z, i + 11));
+  });
+}
+
 const PLANTATION_YARDS = [
   (b) => {
     rack(b, -5, 4.5, 0.05, ['yellowCloth', 'redCloth', 'strawBand']);
@@ -427,12 +446,12 @@ function wildSpices() {
 }
 
 export const farms = {
-  field: () => field(0), field_barn: () => field(1), field_parcels: () => field(2),
+  wheat_field: wheatField, field: () => field(0), field_barn: () => field(1), field_parcels: () => field(2),
   plantation: () => plantation(0), plantation_dryer: () => plantation(1), plantation_parcels: () => plantation(2),
   field_wild: wildField, plantation_wild: wildSpices, farm_fence_rock: () => rockYard(),
   ...Object.fromEntries([1, 2].map((mill) => [`farm_fence_rock_${mill}`, () => rockYard(mill)])),
-  ...Object.fromEntries(['back', 'left', 'right'].flatMap((side) => [
-    [`farm_fence_${side}`, () => enclosure(side)],
-    ...[1, 2].map((mill) => [`farm_fence_${side}_${mill}`, () => enclosure(side, mill)]),
-  ])),
+  ...Object.fromEntries(['back', 'left', 'right'].map((side) => [`farm_fence_${side}`, () => enclosure(side)])),
+  ...Object.fromEntries([['back', 1], ['back', 2], ['left', 2], ['right', 1]].map(([side, mill]) => (
+    [`farm_fence_${side}_${mill}`, () => enclosure(side, mill)]
+  ))),
 };

@@ -570,6 +570,10 @@ var fort_cannons: Array[int] = [1, 2, 3, 4, 5]  # Repère : canons de plus, avec
 var exploitation_speed: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.6]
 ## De même pour le champ, selon le niveau de son moulin, et la scierie, de sa scie à eau.
 var mill_speed: Array[float] = [0.1, 0.2, 0.3, 0.4, 0.5]  # Repère
+## Part de vitesse gagnée par les chantiers d'une colonie, selon le niveau de sa boulangerie.
+var bakery_speed: Array[float] = [0.05, 0.1, 0.15, 0.2, 0.25]  # Repère
+## Et ce qu'elle épargne sur le prix d'une unité de soldats, en centièmes.
+var bakery_soldier_discount: Array[int] = [2, 4, 6, 8, 10]
 ## Bâtiments uniques : points de plus pour une fourrure exportée, part de vitesse gagnée
 ## sur l'or, puis chance gagnée à l'abordage par un équipage reposé.
 var fur_house_points: Array[int] = [20, 30, 40, 50, 60]  # Repère
@@ -1595,9 +1599,11 @@ func smuggler_delay_of(player_id: int) -> float:
 	return smuggler_delay / skill_factor(player_id, &"smuggler_frequency")
 
 
-## Durée d'un chantier de ce joueur, s'il prend `time` aux autres.
-func work_time_of(player_id: int, time: float) -> float:
-	return time / skill_factor(player_id, &"work_speed")
+## Durée d'un chantier de ce port, s'il prend `time` aux autres.
+func work_time_of(port: Port, time: float) -> float:
+	return time / (
+		skill_factor(port.owner_id, &"work_speed") * (1.0 + bakery_speed_at(port.bakery_level))
+	)
 
 
 ## Ce qu'il faut à ce camp pour fabriquer une cargaison de `product`.
@@ -1619,11 +1625,19 @@ func nursery_speed_at(level: int) -> float:
 	return nursery_speed[level - 1] if level > 0 else 0.0
 
 
+func bakery_speed_at(level: int) -> float:
+	return bakery_speed[level - 1] if level > 0 else 0.0
+
+
+func bakery_soldier_discount_at(level: int) -> int:
+	return bakery_soldier_discount[level - 1] if level > 0 else 0
+
+
 func mill_speed_at(level: int) -> float:
 	return mill_speed[level - 1] if level > 0 else 0.0
 
 
-## Prix de la réserve ou du moulin pour passer au niveau suivant, 0 s'il reste à bâtir.
+## Prix d'une extension pour passer au niveau suivant, 0 s'il reste à bâtir.
 func extension_cost(level: int) -> Dictionary[int, int]:
 	return extension_base_cost if level == 0 else upgrade_cost(Building.HOUSE, level)
 
@@ -1710,9 +1724,9 @@ func building_limit(building: int) -> int:
 
 
 ## Travail des ouvriers pour bâtir ceci : une exploitation demande moins de temps.
-func building_time_of(player_id: int, building: int) -> float:
+func building_time_of(port: Port, building: int) -> float:
 	return work_time_of(
-		player_id, opening_time if Building.is_exploitation(building) else building_time
+		port, opening_time if Building.is_exploitation(building) else building_time
 	)
 
 

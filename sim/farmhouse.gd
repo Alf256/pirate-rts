@@ -17,8 +17,8 @@ const VIEW_COST: float = 0.5
 const FAULT: float = 100.0
 ## Une cour ne descend pas dans l'eau.
 const LOWEST: float = 0.3
-## Une hauteur du côté du joueur cacherait la maison ou le moulin : pente de son regard, et jusqu'où la
-## chercher.
+## Une hauteur du côté du joueur cacherait la maison, le moulin ou la boulangerie : pente de
+## son regard, et jusqu'où la chercher.
 const VIEWER: float = PI / 4.0
 const SIGHT_SLOPE: float = 0.7
 const SIGHT: float = 120.0
@@ -67,7 +67,11 @@ static func _yards_around(map: SeaMap, deposit: Deposit) -> Array[FarmYard]:
 				absf(outward.orthogonal().dot(FarmGate.FENCE)) * 2.0
 			)
 			yard.mill_side = mill_side
-			yards.append(yard)
+			yard.has_wheat = deposit.goods == Goods.FOOD
+			# Le blé ne ferme pas l'entrée du premier champ.
+			var towards_wheat: Vector2 = (yard.wheat_place() - deposit.position).rotated(-gate)
+			if towards_wheat.normalized().dot(Vector2.DOWN) < 0.7:
+				yards.append(yard)
 	return yards
 
 
@@ -92,6 +96,12 @@ static func _faults(map: SeaMap, balance: Balance, deposit: Deposit, yard: FarmY
 		for spot: Vector2 in [yard.place, yard.mill_place()]:
 			# Pire qu'une pente, que les travaux aplanissent.
 			faults += 2 * int(_is_hidden(map, spot))
+	if yard.has_wheat:
+		faults += int(not BuildingGround.refusal_of_ground(
+			balance, map, Building.HOUSE, yard.bakery_place()
+		).is_empty())
+		faults += int(_is_hidden(map, yard.bakery_place()))
+		faults += int(map.height_at(yard.wheat_place()) < LOWEST)
 	if deposit.rock != Vector2.ZERO:
 		var direction: float = yard.outward.angle()
 		faults += int(absf(angle_difference(direction, deposit.rock.angle())) < ROOM_FROM_ROCK)
@@ -114,6 +124,13 @@ static func _faults(map: SeaMap, balance: Balance, deposit: Deposit, yard: FarmY
 		faults += int(map.port_plan(port).is_reserved(yard.place, yard.reach()))
 		if yard.mill_side != 0:
 			faults += int(map.port_plan(port).is_reserved(yard.mill_place(), FarmYard.MILL_ROOM))
+		if yard.has_wheat:
+			faults += int(
+				map.port_plan(port).is_reserved(yard.bakery_place(), FarmYard.BAKERY_ROOM)
+			)
+			faults += int(
+				map.port_plan(port).is_reserved(yard.wheat_place(), yard.wheat_size().length() / 2.0)
+			)
 	for other: Deposit in map.deposits:
 		faults += int(
 			other != deposit and yard.distance_to(other.position) < Forest.DEPOSIT_CLEARING

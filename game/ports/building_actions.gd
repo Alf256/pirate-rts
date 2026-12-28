@@ -109,7 +109,7 @@ static func upgrade(
 		describe_level(view, building, level + 1),
 		describe_level(view, building, level).to_lower(),
 		Countdown.text(
-			balance.work_time_of(view.player_id, balance.upgrade_time[level - 1])
+			balance.work_time_of(port, balance.upgrade_time[level - 1])
 		),
 	]
 	if WorksiteSystem.is_under_way(view.worksites_of(port.id), place):
