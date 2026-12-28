@@ -3,7 +3,10 @@ extends HBoxContainer
 ## Unités de soldats choisies : leur image, leur effectif, leur arme et leur niveau, les
 ## boutons des armes et des renforts, et ce que fait le clic droit.
 
-const SHOVEL: Texture2D = preload("res://assets/hud/shovel.svg")
+const TRENCH_HELP: String = "Creuser une tranchée (T : face au pointeur)
+L'unité creuse sur place, face à l'ennemi le plus proche.
+Dans un trou, les balles et les boulets la touchent bien moins."
+const DIGGING: String = "Ils creusent. Donnez-leur un autre ordre pour arrêter."
 
 signal order_given(order: Order)
 
@@ -15,7 +18,7 @@ var _soldiers_ids: Array[int] = []
 @onready var _state: Label = %SoldiersState
 @onready var _level: Label = %SoldiersLevel
 @onready var _refill: ActionButton = %Refill
-@onready var _trench: ActionButton = %Trench
+@onready var _trench: Button = %Trench
 @onready var _weapons: WeaponChoice = %Weapons
 
 
@@ -90,7 +93,9 @@ func _refresh() -> void:
 	if units.all(func(unit: Soldiers) -> bool: return unit.cover > 0.5):
 		_state.text += "  ·  à couvert"
 	_weapons.show_units(units, _view)
-	_trench.show_action(trench_action(units))
+	var is_digging: bool = units.all(func(unit: Soldiers) -> bool: return unit.is_digging())
+	_trench.disabled = is_digging
+	_trench.tooltip_text = DIGGING if is_digging else TRENCH_HELP
 	_refill.show_action(refill_action(units, _view))
 
 
@@ -166,18 +171,6 @@ static func _incomplete(units: Array[Soldiers], balance: Balance) -> Array[Soldi
 	return units.filter(
 		func(unit: Soldiers) -> bool: return unit.count < balance.unit_size_of(unit)
 	)
-
-
-static func trench_action(units: Array[Soldiers]) -> BarAction:
-	var action := BarAction.create(
-		TrenchSystem.DIG, "Tranchée", SHOVEL,
-		"L'unité creuse sur place, face à l'ennemi le plus proche. Dans un trou, les balles et les boulets la touchent bien moins. Touche T : face au pointeur.",
-		TrenchSystem.dig_order(0 if units.is_empty() else units[0].id)
-	)
-	if units.all(func(unit: Soldiers) -> bool: return unit.is_digging()):
-		action.note = "en cours"
-		action.refusal = "Donnez-leur un autre ordre pour arrêter"
-	return action
 
 
 func _ask_trench() -> void:
