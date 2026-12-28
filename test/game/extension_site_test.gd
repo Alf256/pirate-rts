@@ -21,6 +21,7 @@ func test_every_extension_changes_at_each_of_the_four_stages() -> void:
 			[FarmExtension.RESERVE, Goods.FOOD, Building.FISHING_HUT],
 			[FarmExtension.SCHOOL, Goods.FOOD, Building.FISHING_HUT],
 			[FarmExtension.CARPENTRY, Goods.WOOD, Building.SAWMILL],
+			[FarmExtension.RUNNERS, Goods.FURS, Building.NONE],
 		]:
 			var model: Node3D = auto_free(
 				ExtensionSites.create(kind[0], faction, kind[1], kind[2])

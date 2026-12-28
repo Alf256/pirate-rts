@@ -8,6 +8,7 @@ const RADII: Dictionary[int, float] = {
 	FarmExtension.MILL: 3.2, FarmExtension.BAKERY: 3.2, FarmExtension.INDIGO_WORKS: 3.4,
 	FarmExtension.RESERVE: 1.8, FarmExtension.WATER_SAW: 2.8, FarmExtension.NURSERY: 2.8,
 	FarmExtension.SCHOOL: 3.4, FarmExtension.CARPENTRY: 3.4,
+	FarmExtension.RUNNERS: 3.4,
 }
 ## Entre une extension et la clôture.
 const MARGIN: float = 0.7
@@ -26,6 +27,8 @@ const HOUSE_RADIUS: float = 3.0
 ## la cabane.
 const RESERVE_ASIDE: float = 4.9
 const RESERVE_BEHIND: float = 7.4
+## De la maison d'un camp de trappeurs à ses coureurs des bois, à l'opposé de la réserve.
+const RUNNERS_ASIDE: float = 6.6
 ## Entre la charpenterie fine et la réserve : leurs deux rayons, et un peu d'air.
 const CARPENTRY_ASIDE: float = 5.4
 
@@ -168,6 +171,8 @@ func usual_place(extension: int) -> Vector2:
 				return _yard.place + _yard.outward.orthogonal() * side * RESERVE_ASIDE
 			FarmExtension.BAKERY:
 				return _yard.bakery_place()
+			FarmExtension.RUNNERS:
+				return _yard.place - _yard.outward.orthogonal() * RUNNERS_ASIDE
 		return _yard.mill_place()
 	match extension:
 		FarmExtension.WATER_SAW:
