@@ -66,6 +66,8 @@ const SMOKE: PackedScene = preload("res://game/ports/chimney_smoke.tscn")
 const FARTHEST_ZOOM: float = 80.0
 ## Unités de carte par seconde.
 const PACE: float = 0.65
+## Chemin fait avant de prendre sa charge.
+const PICKED_UP: float = 0.25
 ## Arrêt à chaque bout du chemin, en secondes.
 const REST: float = 2.5
 ## Travail à chaque poste d'une tournée, en secondes.
@@ -405,7 +407,12 @@ func _walk(walker: Walker, delta: float) -> void:
 		var share: float = (moment - trip - (trip + REST if is_back else 0.0)) / REST
 		_handle_load(walker.stroller, share, is_back, delta)
 		return
-	walker.stroller.act(0.0 if walker.is_docker else walker.work, float(not is_back), delta)
+	# Il prend sa charge une fois en route et la lâche à l'arrivée : elle ne tourne pas avec lui
+	# contre un mur.
+	var is_loaded: bool = not is_back and (walker.is_docker or (
+		is_moving and travelled * _scale > PICKED_UP
+	))
+	walker.stroller.act(0.0 if walker.is_docker else walker.work, float(is_loaded), delta)
 	if not walker.is_docker:
 		walker.figure.set_instance_shader_parameter(&"phase", walker.clock * WORK_PACE)
 
