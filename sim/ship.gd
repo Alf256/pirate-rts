@@ -156,6 +156,16 @@ var anchor: float = 0.0
 ## Recharge restante des canons de chaque flanc, en secondes. Connue du propriétaire seul.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
+## Temps depuis son dernier tir, et depuis son dernier tir ou coup reçu. Connus de l'hôte seul.
+var quiet_time: float = 0.0
+var calm_time: float = 0.0
+## Gréement abîmé par des boulets chaînés : temps restant, et part de vitesse perdue. Connus du
+## propriétaire seul.
+var rigging_time_left: float = 0.0
+var rigging_loss: float = 0.0
+## Secondes avant de couler pour un navire perdu qui se bat encore, ou 0 : voir
+## `LastStandSystem`. Visible par tous.
+var last_stand: float = 0.0
 
 
 func forward() -> Vector2:
@@ -253,8 +263,9 @@ func ready_boats(balance: Balance) -> int:
 
 ## Le tir qui vide la coque désigne son auteur. 0 : un port, qui n'y gagne rien.
 func take_shot(damage: float, shooter_id: int) -> void:
-	if launching != null:
+	if launching != null or last_stand > 0.0:
 		return
+	calm_time = 0.0
 	var was_afloat: bool = hull > 0.0
 	hull -= damage
 	if was_afloat and hull <= 0.0:
@@ -335,7 +346,11 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["launching"] = launching.to_dict()
 	if flensing != null:
 		data["flensing"] = flensing.to_dict()
+	if last_stand > 0.0:
+		data["last_stand"] = last_stand
 	if for_owner:
+		data["rigging_time_left"] = rigging_time_left
+		data["rigging_loss"] = rigging_loss
 		data["is_company"] = is_company
 		data["is_smuggler"] = is_smuggler
 		data["is_treasure"] = is_treasure
@@ -414,6 +429,9 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.broken_boats = data.get("broken_boats", 0)
 	ship.larboard_reload = data.get("larboard_reload", 0.0)
 	ship.starboard_reload = data.get("starboard_reload", 0.0)
+	ship.rigging_time_left = data.get("rigging_time_left", 0.0)
+	ship.rigging_loss = data.get("rigging_loss", 0.0)
+	ship.last_stand = data.get("last_stand", 0.0)
 	ship.has_explorer = data["has_explorer"]
 	ship.boarding_progress = data["boarding_progress"]
 	ship.is_repairing = data["is_repairing"]

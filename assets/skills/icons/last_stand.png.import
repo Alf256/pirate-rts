@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqadixgw3epnj"
-path="res://.godot/imported/royal_shipwrights.png-e47f8b4e690066c301c10e6e24991a07.ctex"
+uid="uid://csgh65tnrcrj4"
+path="res://.godot/imported/last_stand.png-84257f702e514037043e3b694e846909.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skills/icons/royal_shipwrights.png"
-dest_files=["res://.godot/imported/royal_shipwrights.png-e47f8b4e690066c301c10e6e24991a07.ctex"]
+source_file="res://assets/skills/icons/last_stand.png"
+dest_files=["res://.godot/imported/last_stand.png-84257f702e514037043e3b694e846909.ctex"]
 
 [params]
 

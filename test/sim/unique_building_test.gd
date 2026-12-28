@@ -31,6 +31,7 @@ func before_test() -> void:
 		_port(player_id).stockpile = {
 			Goods.WOOD: PLENTY, Goods.FOOD: PLENTY, Goods.STONE: PLENTY,
 		}
+	_simulation._state.players[FRENCH_ID].skills.assign([&"royal_arsenal"])
 
 
 func test_each_faction_builds_its_own_and_not_the_others() -> void:

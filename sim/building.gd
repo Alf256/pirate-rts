@@ -42,9 +42,11 @@ const BARRACKS: Dictionary[int, int] = {
 ## Camps qui commercent avec leur métropole. `TradingPostSystem` donne l'effet du comptoir.
 ## Ils bâtissent aussi le phare ; les pirates ont celui des naufrageurs.
 const TRADERS: Array[int] = [Faction.FRENCH, Faction.SPANISH]
-## Bâtiments qu'une compétence débloque, et son nom. Pris par un joueur qui ne l'a pas, ils
-## n'ont pas d'effet.
-const UNLOCKED: Dictionary[int, StringName] = {SMUGGLERS_POST: &"smugglers_post"}
+## Bâtiments qu'une compétence débloque, et son nom. Pris par un joueur qui ne l'a pas, un
+## comptoir pirate n'a pas d'effet ; un bâtiment unique garde le sien.
+const UNLOCKED: Dictionary[int, StringName] = {
+	SMUGGLERS_POST: &"smugglers_post", ROYAL_ARSENAL: &"royal_arsenal",
+}
 ## Ce que récoltent seuls les bâtiments qui sont des exploitations : voir `ExploitationSystem`.
 const HARVESTS: Dictionary[int, int] = {SAWMILL: Goods.WOOD, FISHING_HUT: Goods.FOOD}
 ## Ce que fabriquent les bâtiments de raffinage.
@@ -116,9 +118,14 @@ static func style_of(building: int, faction: int) -> int:
 
 ## Tout ce que ce joueur peut construire, avec ce que ses compétences débloquent.
 static func of_player(balance: Balance, player_id: int, faction: int) -> Array[int]:
-	var buildings: Array[int] = of_faction(faction)
+	var buildings: Array[int] = of_faction(faction).filter(
+		func(building: int) -> bool: return is_unlocked(balance, player_id, building)
+	)
 	for building: int in UNLOCKED:
-		if is_unlocked(balance, player_id, building):
+		if (
+			building not in buildings and UNIQUE.get(building, faction) == faction
+			and is_unlocked(balance, player_id, building)
+		):
 			buildings.append(building)
 	return buildings
 
