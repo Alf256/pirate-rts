@@ -138,7 +138,17 @@ func test_the_bakery_asks_for_a_mill_first() -> void:
 	assert_str(_wanted[-1].type).is_equal(FarmExtensionSystem.EXTEND_BAKERY)
 
 
+## Les Français n'ont ni scie à eau ni pépinière : leur scierie a la réserve et la charpenterie fine.
+func test_a_french_sawmill_has_a_reserve_and_a_carpentry_but_no_water_saw_nor_nursery() -> void:
+	_click(SAWMILL_PLACE)
+	for type: StringName in [FarmExtensionSystem.EXTEND_SAW, FarmExtensionSystem.EXTEND_NURSERY]:
+		assert_object(_menu.button_for(type)).is_null()
+	for type: StringName in [FarmExtensionSystem.EXTEND_RESERVE, FarmExtensionSystem.EXTEND_CARPENTRY]:
+		assert_object(_menu.button_for(type)).is_not_null()
+
+
 func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
+	_play_as_spanish()
 	_click(FIELD)
 	assert_object(_menu.button_for(FarmExtensionSystem.EXTEND_SAW)).is_null()
 	_click(SAWMILL_PLACE)
@@ -217,6 +227,7 @@ func test_a_fishing_hut_has_a_school_and_nothing_else_does() -> void:
 
 ## Le joueur pose l'extension comme un bâtiment : l'aperçu suit le pointeur et dit si elle tient.
 func test_an_extension_is_placed_by_hand_from_the_menu() -> void:
+	_play_as_spanish()
 	_click(SAWMILL_PLACE)
 	_menu.button_for(FarmExtensionSystem.EXTEND_SAW).pressed.emit()
 	assert_bool(_extending().visible).is_true()
@@ -254,6 +265,11 @@ func test_an_extension_is_placed_by_hand_from_the_menu() -> void:
 	_menu.button_for(FarmExtensionSystem.EXTEND_SAW).pressed.emit()
 	assert_int(_client.orders.size()).is_equal(1)
 	assert_bool(_extending().visible).is_false()
+
+
+func _play_as_spanish() -> void:
+	_state.players[PLAYER_ID].faction = Faction.SPANISH
+	_show()
 
 
 func test_a_sawmill_opens_the_same_menu_with_its_repair() -> void:

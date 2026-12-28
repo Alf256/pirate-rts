@@ -39,6 +39,8 @@ const MISPLACED: Dictionary[int, String] = {
 ## Pourquoi ce camp ne sait pas la bâtir.
 const FOREIGN: Dictionary[int, String] = {
 	FarmExtension.MILL: "Seuls les Français savent bâtir un moulin",
+	FarmExtension.WATER_SAW: "Les Français n'ont pas de scie à eau",
+	FarmExtension.NURSERY: "Les Français n'ont pas de pépinière",
 	FarmExtension.BAKERY: "Seuls les Français savent tenir une boulangerie",
 	FarmExtension.INDIGO_WORKS: "Seuls les Français savent faire l'indigo",
 	FarmExtension.SCHOOL: "Seuls les Français savent tenir une école des mousses",

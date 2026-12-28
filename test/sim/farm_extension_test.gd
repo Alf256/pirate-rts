@@ -100,7 +100,7 @@ func test_each_level_of_the_bakery_speeds_up_the_works_of_its_colony() -> void:
 		var speed: float = 1.0 + 0.05 * level
 		var orders: Dictionary[Order, float] = {
 			UpgradeSystem.exploitation_order(_port().id, Goods.FOOD): _balance.upgrade_time[0] / speed,
-			FarmExtensionSystem.building_order(NURSERY, _port().id, SAWMILL_PLACE):
+			FarmExtensionSystem.building_order(RESERVE, _port().id, SAWMILL_PLACE):
 				_balance.extension_time(0) / speed,
 			UpgradeSystem.port_order(_port().id): _balance.upgrade_time[0] / speed,
 			UpgradeSystem.port_order(other.id): _balance.upgrade_time[0],
@@ -186,7 +186,27 @@ func test_a_sawmill_and_a_hut_each_get_their_own_reserve() -> void:
 	assert_array(Array(_port().building_reserves)).is_equal([3])
 
 
+## Les Français n'ont ni scie à eau ni pépinière. Prises avec leur colonie, elles servent encore.
+func test_only_the_spanish_and_the_pirates_build_a_water_saw_and_a_nursery() -> void:
+	for faction: int in [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]:
+		for extension: int in [FarmExtension.WATER_SAW, FarmExtension.NURSERY]:
+			assert_bool(FarmExtension.is_known_by(faction, extension)).is_equal(
+				faction != Faction.FRENCH
+			)
+	for type: StringName in [WATER_SAW, NURSERY]:
+		assert_str(_extend_building(type, SAWMILL_PLACE)).contains("Les Français n'ont pas")
+	assert_array(Array(_port().building_saws)).is_equal([0, 0])
+	assert_array(Array(_port().building_nurseries)).is_equal([0, 0])
+	_port().building_saws[0] = 3
+	_state.transfer_port(_port(), PIRATE_ID)
+	assert_str(_simulation.submit(
+		PIRATE_ID, FarmExtensionSystem.building_order(WATER_SAW, _port().id, SAWMILL_PLACE)
+	)).is_empty()
+	assert_int(_port().building_saws[0]).is_equal(3)
+
+
 func test_a_sawmill_gets_a_water_saw_and_a_nursery_up_to_level_five() -> void:
+	_play_as(Faction.SPANISH)
 	for type: StringName in [WATER_SAW, NURSERY]:
 		for level: int in Balance.MAX_LEVEL:
 			assert_int(_sawmill_level(type)).is_equal(level)
@@ -203,6 +223,7 @@ func test_a_sawmill_gets_a_water_saw_and_a_nursery_up_to_level_five() -> void:
 
 
 func test_each_level_of_the_water_saw_gives_a_tenth_more_wood() -> void:
+	_play_as(Faction.SPANISH)
 	var cart: FarmCart = _state.farm_cart_at(SAWMILL_PLACE)
 	for level: int in Balance.MAX_LEVEL + 1:
 		_port().building_saws[0] = level
@@ -344,6 +365,10 @@ func _domain(goods: int) -> FarmDomain:
 		_balance, _state.map, _port(), _state.worksites_of(_port()),
 		_state.map.deposit_for(Vector2.ZERO, _balance.harvest_range, goods)
 	)
+
+
+func _play_as(faction: int) -> void:
+	_state.players[FRENCH_ID].faction = faction
 
 
 func _order(type: StringName) -> Order:
