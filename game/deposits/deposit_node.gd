@@ -12,6 +12,14 @@ const WILD_MODELS: Dictionary[int, PackedScene] = {
 	Goods.GOLD: preload("res://assets/v3/models/gold_wild.glb"),
 	Goods.FURS: preload("res://assets/v3/models/furs_wild.glb"),
 }
+## Les mêmes en style cartoon (`ArtStyle`).
+const CARTOON_WILD_MODELS: Dictionary[int, PackedScene] = {
+	Goods.FOOD: preload("res://assets/models/cartoon_field_wild.glb"),
+	Goods.STONE: preload("res://assets/models/cartoon_stone_wild.glb"),
+	Goods.SPICES: preload("res://assets/models/cartoon_plantation_wild.glb"),
+	Goods.GOLD: preload("res://assets/models/cartoon_gold_wild.glb"),
+	Goods.FURS: preload("res://assets/models/cartoon_furs_wild.glb"),
+}
 ## La clôture d'un champ ou d'un camp entoure aussi la cour de sa maison, selon le côté où
 ## elle est : en face de l'ouverture, à gauche ou à droite.
 const FENCES: Dictionary[int, PackedScene] = {
@@ -173,7 +181,7 @@ func show_state(state: int) -> void:
 			_wide_fence = null
 	for model: Node in _body.get_children():
 		model.queue_free()
-	var scene: PackedScene = WILD_MODELS[_goods]
+	var scene: PackedScene = (CARTOON_WILD_MODELS if ArtStyle.is_cartoon else WILD_MODELS)[_goods]
 	if state != WILD:
 		scene = _opened_model() if state == OPENED else (
 			FactionModels.VILLAGE_SITE if _is_village else WORKSITE_MODEL

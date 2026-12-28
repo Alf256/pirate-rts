@@ -1065,7 +1065,8 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - Une case du salon, décochée par défaut, donne un décor dessiné : aplats aux bords nets et trait d'encre, comme les bâtiments indigènes. Chaque joueur choisit pour lui seul, avant la partie ; les règles et l'écran des autres ne changent pas. Le jeu retient ce choix, et l'écran de lancement le suit.
 - Chaque arbre, plante ou rocher est un dessin toujours tourné vers la caméra. Il pousse, tombe, repousse et plie dans la tempête aux mêmes places que dans l'autre style, et ne projette pas d'ombre.
 - Le sol garde les mêmes terrains, en aplats. Les montagnes et les falaises montrent une roche dessinée : des blocs à facettes en trois tons, fissurés et cernés d'encre. Les repeints de l'image s'arrêtent ; seul reste le trait d'encre des navires et des bâtiments.
-- Navires, bâtiments, ouvriers et soldats des autres camps gardent leur modèle réaliste pour l'instant.
+- Les gisements sauvages sont dessinés aussi : pieds de maïs, blocs de pierre claire, buissons à piments, roche sombre veinée d'or, terriers et pistes du gibier.
+- Exploitations, navires, bâtiments, ouvriers et soldats des autres camps gardent leur modèle réaliste pour l'instant.
 
 ### Écran de lancement
 

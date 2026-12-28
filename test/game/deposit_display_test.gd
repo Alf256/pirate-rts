@@ -21,15 +21,44 @@ func test_every_goods_has_its_own_look_and_name() -> void:
 		names.append(GoodsNames.NAMES[goods])
 
 
+## Même place que l'autre modèle, et moins à dessiner.
+func test_cartoon_deposits_replace_the_wild_ones() -> void:
+	assert_array(DepositNode.CARTOON_WILD_MODELS.keys()).is_equal(DepositNode.WILD_MODELS.keys())
+	for goods: int in DepositNode.WILD_MODELS:
+		assert_int(_triangles(DepositNode.CARTOON_WILD_MODELS[goods])).is_less(
+			_triangles(DepositNode.WILD_MODELS[goods])
+		)
+	ArtStyle.is_cartoon = true
+	var node: DepositNode = auto_free(DepositDisplay.DEPOSIT_SCENE.instantiate())
+	add_child(node)
+	node.show_deposit(Deposit.create(Goods.GOLD, Vector2.ZERO))
+	ArtStyle.is_cartoon = false
+	assert_str(node.get_node("Body").get_child(0).scene_file_path).is_equal(
+		DepositNode.CARTOON_WILD_MODELS[Goods.GOLD].resource_path
+	)
+
+
+func _triangles(scene: PackedScene) -> int:
+	var model: Node = scene.instantiate()
+	var total: int = 0
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		@warning_ignore("integer_division")
+		total += part.mesh.get_faces().size() / 3
+	model.free()
+	return total
+
+
 ## Le vrai sol cache le socle d'herbe des modèles, sur toute son étendue.
 func test_every_model_fits_the_flat_ground_and_hides_its_base() -> void:
 	var models: Array[PackedScene] = [DepositNode.WORKSITE_MODEL]
 	models.append_array(DepositNode.WILD_MODELS.values())
+	models.append_array(DepositNode.CARTOON_WILD_MODELS.values())
 	models.append_array(_opened_models())
 	# Un champ pousse dans le sol de l'île : il n'a pas de socle.
 	var fields: Array[PackedScene] = []
 	for goods: int in Forest.FIELDS:
 		fields.append(DepositNode.WILD_MODELS[goods])
+		fields.append(DepositNode.CARTOON_WILD_MODELS[goods])
 		fields.append_array(DepositLayouts.MODELS[goods])
 	for scene: PackedScene in models:
 		var model: Node3D = auto_free(scene.instantiate())
