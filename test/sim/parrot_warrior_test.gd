@@ -52,12 +52,13 @@ func test_he_counts_in_the_limit_of_three_units() -> void:
 	assert_str(_recruit()).is_equal("3 unités de soldats au maximum")
 
 
-func test_he_walks_six_units_a_second() -> void:
+func test_he_runs_six_units_a_second() -> void:
 	var warrior: Soldiers = _add(ISLANDER_ID, FIELD)
-	assert_float(_balance.soldiers_speed_of(warrior)).is_equal_approx(6.0, 0.001)
+	assert_float(_balance.soldiers_speed_of(warrior)).is_equal_approx(2.4, 0.001)
 	assert_str(_simulation.submit(
 		ISLANDER_ID, SoldiersSystem.move_order(warrior.id, FIELD + Vector2(60, 0))
 	)).is_empty()
+	assert_str(_simulation.submit(ISLANDER_ID, SoldiersSystem.run_order(warrior.id))).is_empty()
 	_simulation.advance(5.0)
 	assert_float(warrior.position.distance_to(FIELD)).is_equal_approx(30.0, 1.0)
 
