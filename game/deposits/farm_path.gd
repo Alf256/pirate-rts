@@ -11,7 +11,7 @@ const MARGIN: float = 9.0
 ## au plus.
 const NUDGE: int = 5
 ## On s'arrête au plus à tant de cases de la porte : au portail d'un manoir, s'il est trop étroit.
-const DOORSTEP: float = 10.0
+const DOORSTEP: float = 13.0
 
 var _grid := AStarGrid2D.new()
 var _doors: Array[Vector2i] = []

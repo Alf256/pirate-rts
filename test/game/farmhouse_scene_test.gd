@@ -84,6 +84,15 @@ func test_the_house_and_its_field_are_one_farm() -> void:
 		)).override_failure_message("Une clôture coupe la cour").is_false()
 
 
+## Seul le joueur peut tourner une façade vers la clôture du fond.
+func test_no_house_faces_the_back_of_its_fence() -> void:
+	for step: int in 48:
+		var outward: Vector2 = Vector2.from_angle(TAU * step / 48.0)
+		var yaw: float = FarmhouseNode.home_yaw(outward)
+		assert_float(Vector2(sin(yaw), cos(yaw)).dot(outward)).is_less(0.01)
+		assert_float(angle_difference(yaw, FarmhouseNode.home_yaw(outward, 2))).is_not_equal(0.0)
+
+
 ## Un manoir n'est pas un château : trois ou quatre fois la hauteur de ses gens.
 func test_the_manor_stays_at_the_scale_of_its_people() -> void:
 	for faction: int in FACTIONS:

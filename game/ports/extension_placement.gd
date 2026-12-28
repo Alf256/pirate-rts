@@ -207,7 +207,7 @@ func _yaw() -> float:
 		)
 	else:
 		outward = _map.farm_yard(_deposit()).outward
-		home_yaw = FarmhouseNode.turn_in(outward)
+		home_yaw = FarmhouseNode.home_yaw(outward, _port().opened_turns.get(_order.goods, 0))
 	return ExtensionModels.yaw_of(_extension(), outward, home_yaw, _turn)
 
 
