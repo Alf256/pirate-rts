@@ -19,7 +19,7 @@ from scipy.interpolate import PchipInterpolator
 
 SOURCE = '98683317'
 HEIGHT = 2.9
-BODY, LEFT_LEG, RIGHT_LEG, LEFT_ARM, RIGHT_ARM, GUN, HEAD, COAT = 0, 1, 2, 3, 4, 6, 9, 10
+BODY, LEFT_LEG, RIGHT_LEG, LEFT_ARM, RIGHT_ARM, GUN, GRENADE, HEAD, COAT, RAMROD = 0, 1, 2, 3, 4, 6, 8, 9, 10, 12
 HIP, KNEE, ANKLE = np.array([0.008, 0.505, 0.07]), np.array([0.015, 0.265, 0.081]), np.array([-0.002, 0.066, 0.088])
 ARMS = {
     RIGHT_ARM: np.array([[0.009, 0.777, 0.107], [-0.005, 0.645, 0.140], [0.123, 0.592, 0.111]]),
@@ -376,6 +376,16 @@ class Figure:
 
     # Parties gardées -------------------------------------------------------------------------
 
+    def ramrod(self):
+        """La baguette du fusil, le bout vers le haut à l'origine : le shader la met en place."""
+        self.tube([[0, 0.012, 0], [0, 0.0, 0], [0, -0.004, 0], [0, -0.6, 0]], [0.005, 0.013, 0.008, 0.008], STEEL, RAMROD, points=6, shade=0.6)
+
+    def ball(self):
+        """Un boulet, au creux de la main droite."""
+        turn = np.linspace(0.05, np.pi - 0.05, 7)
+        place = ARMS[RIGHT_ARM][2] + [0.05, 0.0, -0.035]
+        self.tube([place + [0, 0.036 * np.cos(t), 0] for t in turn], 0.036 * np.sin(turn), INK, GRENADE, points=10, shade=0.5)
+
     def keep(self, old, mask):
         """Des triangles du modèle d'origine."""
         faces = old['faces'][mask]
@@ -573,6 +583,9 @@ SERVANT = lambda f: shirtsleeves(f, CREAM, ROYAL, CREAM, WHITE, RED)
 FREEBOOTER = lambda f: shirtsleeves(f, CREAM, BROWN, OLIVE, CREAM, CRIMSON, 1)
 ROVER = lambda f: shirtsleeves(f, BUFF, TEAL, BROWN, BUFF, SAFFRON, 2, boots=LEATHER)
 
+# De la crosse à la bouche du fusil. Rangé, la moitié, après la virgule du numéro de membre.
+BARRELS = {'soldiers_french': 0.92, 'soldiers_english': 0.92, 'soldiers_spanish': 0.88, 'soldiers_pirate': 1.04}
+
 # Une tenue par modèle, dans l'ordre du fichier ; `None` garde celle d'origine.
 TROOPS = {
     'soldiers_french': [FRENCH_GUARD, lambda f: officer(f, ROYAL, RED, CREAM, WHITE), FRENCH_GUARD, lambda f: guardsman(f, ROYAL, CREAM, CREAM)],
@@ -593,9 +606,16 @@ if __name__ == '__main__':
     for wanted in sys.argv[1:] or TROOPS:
         PALETTE.clear()
         sources, places, image = read(wanted)
+        for source in sources:
+            of_gun = np.floor(source['limbs'][:, 1] + 1e-3) == GUN
+            source['limbs'][of_gun, 1] = GUN + BARRELS.get(wanted, 0.0) / 2.0
         made = []
         for source, dress in zip(sources, TROOPS[wanted]):
             soldier = Figure()
+            if wanted in BARRELS:
+                soldier.ramrod()
+            elif wanted == 'gunners':
+                soldier.ball()
             if dress is None:
                 soldier.keep(source, slice(None))
                 made.append(soldier)

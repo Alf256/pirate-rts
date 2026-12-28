@@ -101,7 +101,8 @@ func _show_shots(event: MatchEvent) -> void:
 	var to: Vector2 = event.data["to"]
 	var node: SoldiersNode = node_for(event.data["soldiers_id"] as int)
 	if node != null:
-		node.fire(to - from)
+		var unit: Soldiers = _view.soldiers.get(event.data["soldiers_id"])
+		node.fire(to - from, _view.balance().soldiers_reload_time_of(unit) if unit != null else 0.0)
 	if event.data["weapon"] == SoldiersWeapon.GRENADES:
 		add_child(GrenadeEffect.create(_place_at(to), SoldiersNode.SHOT + THROW_TIME))
 	if event.data["at_ship"]:

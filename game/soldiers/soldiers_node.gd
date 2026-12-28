@@ -22,6 +22,13 @@ class Figure:
 	var walk: float = 0.0
 	var aim: float = 0.0
 	var strike: float = 0.0
+	## Il recharge, et où il en est de ses gestes.
+	var loading: float = 0.0
+	var stage: float = 0.0
+	## Où un canonnier se tient pendant la manœuvre, et ses pas.
+	var place: Vector2
+	var gait: Gait
+	var stance: int = -1
 
 
 ## Raideur avec laquelle le groupe suit l'hôte (`Glide`).
@@ -42,6 +49,12 @@ const AIMED: float = 0.35
 const SHOT: float = 0.5
 const LOWERING: float = 1.0
 const LOWERED: float = 1.45
+## Un fusil est rechargé et remis à l'épaule un peu avant le coup suivant.
+const LOAD_MARGIN: float = 0.45
+const LOAD_EASE: float = 4.0
+## Au plus vite, un canonnier qui se déplace autour de son canon, et se tourne.
+const DRILL_SPEED: float = 5.0
+const DRILL_TURN: float = 9.0
 ## Le canon remonte d'un coup puis retombe ; une lame ou un bras s'abat.
 const RECOIL: float = 0.4
 const SWING: float = 0.13
@@ -67,6 +80,8 @@ var _gait := Gait.of_soldiers()
 var _weapon: Weapon = Weapon.GUN
 var _is_band: bool = false
 var _figures: Array[Figure] = []
+## Secondes entre deux tirs. Zéro : ils ne rechargent pas.
+var _reload_time: float = 0.0
 ## Null si l'unité n'en a pas.
 var _cannon: FieldCannon
 
@@ -88,12 +103,15 @@ func set_unit(faction: int, weapon: int) -> void:
 		var figure := Figure.new()
 		figure.mesh = mesh
 		figure.home = mesh.position
+		figure.place = Vector2(mesh.position.x, mesh.position.z)
 		mesh.owner = null
 		mesh.reparent(_group, false)
 		mesh.set_instance_shader_parameter(&"rhythm", _figures.size() * RHYTHM_GAP)
 		_figures.append(figure)
 	model.free()
 	if weapon == SoldiersWeapon.CANNON:
+		for figure: Figure in _figures:
+			figure.gait = Gait.of_soldiers()
 		_cannon = FieldCannon.new()
 		_group.add_child(_cannon)
 
@@ -128,11 +146,13 @@ func show_weapon(weapon: Weapon) -> void:
 ## Il ne change d'arme que les bras baissés.
 func _take_weapon(figure: Figure) -> void:
 	if figure.aim == 0.0:
-		figure.mesh.set_instance_shader_parameter(&"stance", _weapon)
+		figure.mesh.set_instance_shader_parameter(&"stance", _weapon if figure.stance < 0 else figure.stance)
 
 
 ## Tous attaquent une fois dans cette direction de la carte, avec leur arme du moment.
-func fire(direction: Vector2) -> void:
+## `reload_time` : secondes avant leur prochain tir, pendant lesquelles ils rechargent.
+func fire(direction: Vector2, reload_time: float = 0.0) -> void:
+	_reload_time = reload_time
 	_facing = MapSpace.to_yaw(direction.angle())
 	for index: int in _figures.size():
 		if _figures[index].fallen < 0.0:
@@ -162,9 +182,12 @@ func _process(delta: float) -> void:
 	for index: int in _figures.size():
 		if _figures[index].fallen < SUNK:
 			_animate(index, delta)
+			_reload(index, delta)
 		else:
 			_figures[index].mesh.hide()
 	if _cannon != null:
+		if _glide.is_moving:
+			_cannon.give_up()
 		_cannon.advance(delta, distance / ModelScale.SOLDIER, _buried())
 
 
@@ -175,8 +198,10 @@ func _animate(index: int, delta: float) -> void:
 		&"stride", _gait.stride + index * BAND_PHASE_GAP if _is_band else _gait.stride
 	)
 	figure.shot += delta
-	figure.aim = move_toward(figure.aim, _aim(figure.shot), AIM_EASE * delta)
-	figure.strike = move_toward(figure.strike, _strike(figure.shot), STRIKE_EASE * delta)
+	# Des canonniers ne font aucun geste au tir : seul leur canon tire.
+	if _cannon == null:
+		figure.aim = move_toward(figure.aim, _aim(figure.shot), AIM_EASE * delta)
+		figure.strike = move_toward(figure.strike, _strike(figure.shot), STRIKE_EASE * delta)
 	_take_weapon(figure)
 	mesh.set_instance_shader_parameter(&"aim", figure.aim)
 	mesh.set_instance_shader_parameter(&"strike", figure.strike)
@@ -191,6 +216,55 @@ func _animate(index: int, delta: float) -> void:
 	mesh.set_instance_shader_parameter(&"fall", side * pow(minf(figure.fallen / FALLING, 1.0), 1.8))
 	if figure.fallen > SINKING:
 		mesh.position.y -= GRAVE_DEPTH * delta / (SUNK - SINKING)
+
+
+## Après le tir : chacun recharge son fusil, ou tient son poste autour du canon. Un départ ou une
+## chute l'interrompt.
+func _reload(index: int, delta: float) -> void:
+	var figure: Figure = _figures[index]
+	var can_load: bool = figure.fallen < 0.0 and not _glide.is_moving
+	var loading: float = 0.0
+	if _cannon != null:
+		if can_load:
+			var post: CannonDrill.Post = _drill(index, delta)
+			loading = post.ready
+			figure.stage = post.push
+		elif figure.fallen < 0.0:
+			figure.shot = INF
+			_drill(index, delta)
+	elif _weapon == Weapon.GUN:
+		# Les boucaniers tirent l'un après l'autre : tous finissent à temps.
+		var latest: float = BAND_SHOT_GAP * _figures.size() if _is_band else 0.0
+		var end: float = _reload_time - LOAD_MARGIN - latest
+		if figure.shot >= LOWERED and figure.shot < end:
+			figure.stage = (figure.shot - LOWERED) / (end - LOWERED)
+			loading = 1.0 if can_load else 0.0
+	figure.loading = move_toward(figure.loading, loading, LOAD_EASE * delta)
+	figure.mesh.set_instance_shader_parameter(&"loading", smoothstep(0.0, 1.0, figure.loading))
+	figure.mesh.set_instance_shader_parameter(&"stage", figure.stage)
+
+
+func _drill(index: int, delta: float) -> CannonDrill.Post:
+	var figure: Figure = _figures[index]
+	var home := Vector2(figure.home.x, figure.home.z)
+	var post: CannonDrill.Post = CannonDrill.post_of(index, home, figure.shot - SHOT, FieldCannon.RECOIL)
+	var before: Vector2 = figure.place
+	figure.place = before.move_toward(post.place, DRILL_SPEED * delta)
+	var step: Vector2 = figure.place - before
+	figure.gait.advance(step.length() * ModelScale.SOLDIER, delta)
+	var yaw: float = post.yaw
+	# En chemin, il regarde où il va. Le canon, lui, se pousse de face.
+	if post.ready == 0.0 and index not in CannonDrill.PUSHERS and step.length() > delta:
+		yaw = -step.angle()
+	figure.mesh.position = Vector3(figure.place.x, figure.home.y, figure.place.y)
+	figure.mesh.rotation.y = lerp_angle(figure.mesh.rotation.y, yaw, minf(DRILL_TURN * delta, 1.0))
+	if figure.gait.walk > figure.walk:
+		figure.mesh.set_instance_shader_parameter(&"walk", figure.gait.walk)
+		figure.mesh.set_instance_shader_parameter(&"stride", figure.gait.stride)
+	# Le pourvoyeur pose son outil pour porter le boulet.
+	var is_drilling: bool = figure.shot > LOWERED and figure.shot - SHOT < CannonDrill.LOADED
+	figure.stance = Weapon.GRENADE if index == CannonDrill.LOADER and is_drilling else -1
+	return post
 
 
 ## Part enfouie de ce que l'unité laisse derrière elle, quand plus personne n'est debout.

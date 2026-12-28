@@ -56,8 +56,13 @@ func test_special_units_walk_wait_attack_and_fall() -> void:
 		assert_float(_value(node, 0, &"walk")).is_equal(0.0)
 		node.fire(Vector2.DOWN)
 		_wait(node, 0.7)
-		assert_float(_value(node, 0, &"aim")).is_equal(1.0)
-		assert_float(_value(node, 0, &"strike")).is_greater(0.5)
+		if weapon == SoldiersWeapon.CANNON:
+			# Seul le canon tire.
+			assert_float(_value(node, 0, &"aim")).is_equal(0.0)
+			assert_float(_value(node, 0, &"strike")).is_equal(0.0)
+		else:
+			assert_float(_value(node, 0, &"aim")).is_equal(1.0)
+			assert_float(_value(node, 0, &"strike")).is_greater(0.5)
 		node.show_count(node.standing_count() - 1)
 		_wait(node, 1.0)
 		assert_float(absf(_value(node, node.standing_count(), &"fall"))).is_equal(1.0)
@@ -77,7 +82,10 @@ func test_a_cannon_rolls_with_its_gunners_recoils_and_smokes() -> void:
 	assert_int(node.find_children("*", "CPUParticles3D", true, false).size()).is_equal(2)
 	_wait(node, 0.2)
 	assert_float(barrel.position.x).is_less(-0.5)
+	# Il attend d'être rechargé avant de revenir en place.
 	_wait(node, 2.0)
+	assert_float(barrel.position.x).is_less(-0.5)
+	_wait(node, CannonDrill.DONE - 2.0)
 	assert_float(barrel.position.x).is_equal_approx(0.0, 0.01)
 
 
