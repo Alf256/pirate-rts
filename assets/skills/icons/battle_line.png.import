@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://n0fx0ochvyg6"
-path="res://.godot/imported/heavy_guns.png-f73f67aed8e4e8a4430cf374e5a1d367.ctex"
+uid="uid://dkljvxu28gomo"
+path="res://.godot/imported/battle_line.png-f2566845d003637c3f10b3143318f12e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skills/icons/heavy_guns.png"
-dest_files=["res://.godot/imported/heavy_guns.png-f73f67aed8e4e8a4430cf374e5a1d367.ctex"]
+source_file="res://assets/skills/icons/battle_line.png"
+dest_files=["res://.godot/imported/battle_line.png-f2566845d003637c3f10b3143318f12e.ctex"]
 
 [params]
 

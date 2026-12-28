@@ -44,7 +44,7 @@ func tick(state: Match, delta: float) -> void:
 
 func _can_leave(state: Match, ship: Ship) -> bool:
 	if (
-		ship.is_trader or Neutral.is_neutral(ship.owner_id)
+		ship.last_stand > 0.0 or ship.is_trader or Neutral.is_neutral(ship.owner_id)
 		or not ship.hold.any(Goods.EXPORTED.has)
 	):
 		return false

@@ -13,6 +13,9 @@ const NAMES: Dictionary[int, String] = {
 	WATER_SAW: "Scie à eau", NURSERY: "Pépinière", SCHOOL: "École des mousses",
 	CARPENTRY: "Charpenterie fine", RUNNERS: "Coureurs des bois",
 }
+## Extensions qu'une compétence débloque, et son nom. Prises avec leur port, elles servent à n'importe
+## qui.
+const UNLOCKED: Dictionary[int, StringName] = {SCHOOL: &"school"}
 ## Le nom de la réserve d'un champ de nourriture.
 const GRANARY: String = "Grenier"
 
@@ -47,6 +50,12 @@ static func is_known_by(faction: int, extension: int) -> bool:
 	if extension in [MILL, BAKERY, SCHOOL, CARPENTRY, RUNNERS]:
 		return faction == Faction.FRENCH
 	return extension != INDIGO_WORKS or Goods.can_obtain(faction, Goods.INDIGO)
+
+
+static func is_unlocked(balance: Balance, player_id: int, extension: int) -> bool:
+	return (
+		not UNLOCKED.has(extension) or balance.skill_bonus(player_id, UNLOCKED[extension]) > 0
+	)
 
 
 ## Une boulangerie demande la farine d'un moulin, déjà bâti dans ce champ.

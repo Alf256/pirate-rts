@@ -26,6 +26,7 @@ const ORDERS: Dictionary[int, StringName] = {
 	Building.SMUGGLERS_POST: &"build_smugglers_post",
 	Building.FISHING_HUT: &"build_fishing_hut",
 }
+const FOREIGN: String = "Un autre camp est seul à construire ce bâtiment"
 
 
 ## `turn` : crans dont le bâtiment est tourné.
@@ -44,14 +45,15 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if port == null or port.owner_id != player_id:
 		return "Ce port n'est pas à vous"
 	var building: int = ORDERS.find_key(order.type)
+	var faction: int = state.players[player_id].faction
+	if Building.UNIQUE.get(building, faction) != faction:
+		return FOREIGN
 	if not Building.is_unlocked(state.balance, player_id, building):
 		return "Il faut la compétence « %s »" % (
 			Balance.skill_list[Building.UNLOCKED[building]].title
 		)
-	if building not in Building.of_player(
-		state.balance, player_id, state.players[player_id].faction
-	):
-		return "Un autre camp est seul à construire ce bâtiment"
+	if building not in Building.of_player(state.balance, player_id, faction):
+		return FOREIGN
 	if Building.is_lighthouse(building) and Lighthouse.is_in(port):
 		return "Ce port a déjà un phare"
 	var limit: int = state.balance.building_limit(building)

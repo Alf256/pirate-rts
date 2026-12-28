@@ -48,6 +48,12 @@ const FOREIGN: Dictionary[int, String] = {
 const NEEDS_MILL: String = "Il faut d'abord un moulin dans cette ferme"
 
 
+static func needs_skill(extension: int) -> String:
+	return "Il faut la compétence « %s »" % (
+		Balance.skill_list[FarmExtension.UNLOCKED[extension]].title
+	)
+
+
 static func farm_order(type: StringName, port_id: int, goods: int) -> Order:
 	var order: Order = Order.create(type, [], Vector2.ZERO, port_id)
 	order.goods = goods
@@ -83,6 +89,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return MISPLACED[extension]
 	if not FarmExtension.is_known_by(state.players[player_id].faction, extension):
 		return FOREIGN[extension]
+	if not FarmExtension.is_unlocked(state.balance, player_id, extension):
+		return needs_skill(extension)
 	if not FarmExtension.is_ready_for(port, extension, _goods(port, order), index):
 		return NEEDS_MILL
 	var level: int = FarmExtension.level_of(port, extension, _goods(port, order), index)

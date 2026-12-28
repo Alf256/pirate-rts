@@ -32,65 +32,168 @@ func before_test() -> void:
 
 # Marine royale
 
-func test_royal_shipwrights_make_only_the_ship_of_the_line_cheaper() -> void:
-	_learn(&"royal_shipwrights")
-	for ship_class: int in [ShipClass.SHIP_OF_THE_LINE, ShipClass.FRIGATE]:
-		var paid: Array[int] = []
-		for player_id: int in BOTH:
-			var port: Port = _port(player_id)
-			for goods: int in Goods.ALL:
-				port.stockpile[goods] = 20
-			var ship: Ship = _add_ship(player_id, port.position + Vector2(20, 0), ShipClass.SMALL)
-			ship.experience = _balance.class_experience
-			var before: int = _total(port)
-			assert_str(_submit(
-				player_id, ShipClassSystem.choose_order(ship.id, ship_class)
-			)).is_empty()
-			paid.append(before - _total(port))
-		assert_int(paid[1]).is_equal(Cost.units(_balance.class_cost))
-		assert_int(paid[1] - paid[0]).is_equal(
-			2 if ship_class == ShipClass.SHIP_OF_THE_LINE else 0
-		)
-
-
-func test_heavy_guns_serve_only_big_ships() -> void:
+func test_three_ships_close_together_reload_faster() -> void:
 	TestBalance.sure_shots(_balance)
-	_learn(&"heavy_guns")
-	for ship_class: int in [ShipClass.SHIP_OF_THE_LINE, ShipClass.SMALL]:
+	_learn(&"battle_line")
+	for count: int in [2, 3]:
+		var reload: Array[float] = []
+		for player_id: int in BOTH:
+			var shooter: Ship = _duel(player_id)[0]
+			for rank: int in range(1, count):
+				_add_ship(player_id, shooter.position + Vector2(-15.0 * rank, 0), ShipClass.FRIGATE)
+			_simulation.advance(Simulation.STEP)
+			reload.append(maxf(shooter.larboard_reload, shooter.starboard_reload))
+		assert_float(reload[1] / reload[0]).is_equal_approx(1.2 if count == 3 else 1.0, 0.02)
+		_state.ships.clear()
+
+
+func test_unarmed_or_distant_ships_do_not_form_a_line() -> void:
+	_learn(&"battle_line")
+	var ship: Ship = _add_ship(LEARNED_ID, FIELDS[LEARNED_ID], ShipClass.FRIGATE)
+	var near: Ship = _add_ship(LEARNED_ID, ship.position + Vector2(20, 0), ShipClass.FRIGATE)
+	var third: Ship = _add_ship(LEARNED_ID, ship.position + Vector2(-20, 0), ShipClass.FRIGATE)
+	assert_bool(BattleLine.is_formed(_balance, _state.ships, ship)).is_true()
+	third.guns.clear()
+	assert_bool(BattleLine.is_formed(_balance, _state.ships, ship)).is_false()
+	third.guns = near.guns.duplicate()
+	third.position = ship.position + Vector2(-_balance.battle_line_distance - 1.0, 0)
+	assert_bool(BattleLine.is_formed(_balance, _state.ships, ship)).is_false()
+
+
+func test_a_ship_mends_itself_out_of_combat_up_to_half_its_hull() -> void:
+	_learn(&"ship_carpenters")
+	var ships: Array[Ship] = []
+	for player_id: int in BOTH:
+		var ship: Ship = _add_ship(player_id, FIELDS[player_id], ShipClass.FRIGATE)
+		ship.hull = 10.0
+		ships.append(ship)
+	ships[0].take_shot(1.0, 0)
+	_simulation.advance(_balance.ship_carpenters_wait - 1.0)
+	assert_float(ships[0].hull).is_equal_approx(9.0, 0.01)
+	_simulation.advance(6.0)
+	assert_float(ships[0].hull).is_between(13.0, 15.0)
+	# Un coup reçu arrête tout.
+	ships[0].take_shot(1.0, 0)
+	var hurt: float = ships[0].hull
+	_simulation.advance(5.0)
+	assert_float(ships[0].hull).is_equal_approx(hurt, 0.01)
+	_simulation.advance(_balance.max_hull)
+	assert_float(ships[0].hull).is_equal_approx(_balance.max_hull_of(ships[0]) / 2.0, 0.01)
+	assert_float(ships[1].hull).is_equal_approx(10.0, 0.01)
+
+
+func test_the_first_broadside_after_a_silence_counts_double() -> void:
+	TestBalance.sure_shots(_balance)
+	_learn(&"first_broadside")
+	for quiet: float in [29.0, 30.0]:
 		var damage: Array[float] = []
 		for player_id: int in BOTH:
-			var shooter: Ship = _add_ship(player_id, FIELDS[player_id], ship_class)
-			var target: Ship = _add_ship(
-				PIRATE_ID, shooter.position + shooter.larboard() * 20.0, ShipClass.GALLEON
-			)
-			var before: float = target.hull
-			_simulation.advance(0.5)
-			damage.append(before - target.hull)
-			_state.ships.erase(shooter.id)
-			_state.ships.erase(target.id)
+			var pair: Array[Ship] = _duel(player_id)
+			pair[0].quiet_time = quiet
+			var before: float = pair[1].hull
+			_simulation.advance(Simulation.STEP)
+			damage.append(before - pair[1].hull)
+			if player_id == LEARNED_ID and quiet >= 30.0:
+				# La deuxième est ordinaire.
+				before = pair[1].hull
+				_time_until(func() -> bool: return pair[1].hull < before)
+				assert_float((damage[0]) / (before - pair[1].hull)).is_equal_approx(2.0, 0.01)
+			_state.ships.clear()
 		assert_float(damage[1]).is_greater(0.0)
-		assert_float(damage[0] / damage[1]).is_equal_approx(
-			1.2 if ship_class == ShipClass.SHIP_OF_THE_LINE else 1.0, 0.01
-		)
+		if quiet < 29.5:
+			assert_float(damage[0] / damage[1]).is_equal_approx(1.0, 0.01)
+		else:
+			assert_float(damage[0] / damage[1]).is_equal_approx(2.0, 0.01)
 
 
-func test_tall_decks_strengthen_only_big_ships() -> void:
-	var big: Ship = _add_ship(LEARNED_ID, FIELDS[LEARNED_ID], ShipClass.GALLEON)
-	var small: Ship = _add_ship(
-		LEARNED_ID, FIELDS[LEARNED_ID] + Vector2(60, 0), ShipClass.SMALL
+func test_only_chain_shot_tears_the_rigging() -> void:
+	TestBalance.sure_shots(_balance)
+	_learn(&"rigging_shot")
+	for ammo: int in [Ammo.ROUND_SHOT, Ammo.CHAIN_SHOT]:
+		var slow: Array[bool] = []
+		for player_id: int in BOTH:
+			var pair: Array[Ship] = _duel(player_id)
+			pair[0].shots = {ammo: 100}
+			_simulation.advance(Simulation.STEP)
+			slow.append(pair[1].rigging_time_left > 0.0)
+			_state.ships.clear()
+		assert_array(slow).is_equal([ammo == Ammo.CHAIN_SHOT, false])
+
+
+func test_a_torn_rigging_slows_the_ship_for_a_while() -> void:
+	var ships: Array[Ship] = []
+	for player_id: int in BOTH:
+		var ship: Ship = _add_ship(player_id, FIELDS[player_id], ShipClass.FRIGATE)
+		_submit(player_id, MovementSystem.move_order([ship.id], ship.position + Vector2(300, 0)))
+		ships.append(ship)
+	ships[0].rigging_loss = 0.3
+	ships[0].rigging_time_left = 5.0
+	_simulation.advance(4.0)
+	assert_float(
+		ships[0].position.distance_to(FIELDS[1]) / ships[1].position.distance_to(FIELDS[2])
+	).is_equal_approx(0.7, 0.02)
+	_simulation.advance(2.0)
+	assert_float(ships[0].rigging_time_left).is_equal(0.0)
+	# Son propriétaire seul l'apprend.
+	ships[0].rigging_time_left = 5.0
+	assert_float(Ship.from_dict(ships[0].to_dict(true)).rigging_time_left).is_equal(5.0)
+	assert_float(Ship.from_dict(ships[0].to_dict(false)).rigging_time_left).is_equal(0.0)
+
+
+func test_a_lost_ship_fights_ten_more_seconds() -> void:
+	TestBalance.sure_shots(_balance)
+	_learn(&"last_stand")
+	for player_id: int in BOTH:
+		var pair: Array[Ship] = _duel(player_id)
+		pair[0].take_shot(9999.0, pair[1].id)
+		_simulation.advance(Simulation.STEP)
+		if player_id == OTHER_ID:
+			assert_bool(_state.ships.has(pair[0].id)).is_false()
+			continue
+		assert_bool(_state.ships.has(pair[0].id)).is_true()
+		assert_bool(BroadsideSystem.can_be_hit(_state, PIRATE_ID, pair[0])).is_false()
+		assert_bool(BoardingSystem.is_boardable(_balance, pair[0])).is_false()
+		assert_float(Ship.from_dict(pair[0].to_dict(false)).last_stand).is_greater(0.0)
+		var before: float = pair[1].hull
+		_simulation.advance(9.0)
+		assert_bool(_state.ships.has(pair[0].id)).is_true()
+		assert_float(pair[1].hull).is_less(before)
+		var experience: int = pair[1].experience
+		_simulation.advance(1.5)
+		assert_bool(_state.ships.has(pair[0].id)).is_false()
+		# Celui qui l'a perdu y gagne comme d'habitude.
+		assert_int(pair[1].experience).is_equal(experience + 1)
+
+
+func test_a_lost_flagship_still_becomes_a_raft() -> void:
+	_learn(&"last_stand")
+	var ship: Ship = _add_ship(LEARNED_ID, FIELDS[LEARNED_ID], ShipClass.NONE)
+	ship.is_flagship = true
+	ship.take_shot(9999.0, 0)
+	_simulation.advance(5.0)
+	assert_bool(ship.is_raft).is_false()
+	_simulation.advance(6.0)
+	assert_bool(ship.is_raft).is_true()
+
+
+func test_the_arsenal_and_the_school_need_their_skill() -> void:
+	var offered: Array[int] = Building.of_player(_balance, LEARNED_ID, Faction.FRENCH)
+	assert_array(offered).not_contains([Building.ROYAL_ARSENAL])
+	assert_bool(FarmExtension.is_unlocked(_balance, LEARNED_ID, FarmExtension.SCHOOL)).is_false()
+	assert_str(_submit(LEARNED_ID, BuildingSystem.build_order(
+		_port(LEARNED_ID).id, Building.ROYAL_ARSENAL, Vector2.ZERO
+	))).contains("Arsenal royal")
+	_learn(&"royal_arsenal")
+	_learn(&"school")
+	assert_array(Building.of_player(_balance, LEARNED_ID, Faction.FRENCH)).contains(
+		[Building.ROYAL_ARSENAL]
 	)
-	var full: float = big.hull
-	var small_hull: float = small.hull
-	big.hull *= 0.5
-	_learn(&"tall_decks")
-	# Même part de dégâts qu'avant.
-	assert_float(big.hull).is_equal_approx(full * 1.2 * 0.5, 0.01)
-	assert_float(_balance.max_hull_of(big)).is_equal_approx(full * 1.2, 0.01)
-	assert_float(small.hull).is_equal_approx(small_hull, 0.01)
-	# Un adversaire n'apprend rien de la coque qu'il voit.
-	_add_ship(OTHER_ID, big.position + Vector2(0, 60), ShipClass.SMALL)
-	var seen: Ship = _simulation.view_for(OTHER_ID).ships[big.id]
-	assert_float(seen.hull).is_equal_approx(full * 0.5, 0.01)
+	assert_bool(FarmExtension.is_unlocked(_balance, LEARNED_ID, FarmExtension.SCHOOL)).is_true()
+	# Un autre camp ne le bâtit pas pour autant.
+	_balance.skills[PIRATE_ID] = [&"royal_arsenal"]
+	assert_array(Building.of_player(_balance, PIRATE_ID, Faction.PIRATE)).not_contains(
+		[Building.ROYAL_ARSENAL]
+	)
 
 
 # Corsaire
@@ -278,6 +381,16 @@ func _learn(skill_id: StringName) -> void:
 		_balance.skill_stage_needs[skill.stage] = needed
 	else:
 		assert_str(_submit(LEARNED_ID, SkillSystem.learn_order(skill))).is_empty()
+
+
+## Une frégate de ce joueur et un galion pirate au milieu de son flanc, qui ne tire pas.
+func _duel(player_id: int) -> Array[Ship]:
+	var shooter: Ship = _add_ship(player_id, FIELDS[player_id], ShipClass.FRIGATE)
+	var target: Ship = _add_ship(
+		PIRATE_ID, shooter.position + shooter.larboard() * 20.0, ShipClass.GALLEON
+	)
+	target.fire_stance = FireStance.HOLD
+	return [shooter, target]
 
 
 func _add_ship(player_id: int, place: Vector2, ship_class: int) -> Ship:

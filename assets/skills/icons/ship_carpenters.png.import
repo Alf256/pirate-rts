@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccojm6wfj24ik"
-path="res://.godot/imported/tall_decks.png-0bada2a95e747d590bf446884c8c9a90.ctex"
+uid="uid://bx3vwytytp65j"
+path="res://.godot/imported/ship_carpenters.png-29ec0c99272b41dd71b99ded356f3299.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/skills/icons/tall_decks.png"
-dest_files=["res://.godot/imported/tall_decks.png-0bada2a95e747d590bf446884c8c9a90.ctex"]
+source_file="res://assets/skills/icons/ship_carpenters.png"
+dest_files=["res://.godot/imported/ship_carpenters.png-29ec0c99272b41dd71b99ded356f3299.ctex"]
 
 [params]
 

@@ -78,12 +78,12 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"fair_wind", "Bon vent", "Navires %d %% plus rapides", 0,
-		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.PRIVATEERING],
+		[Skill.Specialty.PIRACY, Skill.Specialty.PRIVATEERING],
 		{&"speed": 1.08}
 	),
 	Skill.create(
 		&"carpenters", "Charpentiers", "1 bois répare %d points de plus", 0,
-		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.FORTIFICATION],
+		[Skill.Specialty.PIRACY, Skill.Specialty.FORTIFICATION],
 		{}, {&"repair_hull": 25}
 	),
 	Skill.create(
@@ -127,16 +127,12 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"gunners", "Canonniers", "Canons rechargés %d %% plus vite", 1,
-		[
-			Skill.Specialty.PIRACY,
-			Skill.Specialty.ROYAL_NAVY,
-			Skill.Specialty.TREASURE_FLEET,
-		],
+		[Skill.Specialty.PIRACY, Skill.Specialty.TREASURE_FLEET],
 		{&"gun_reload": 1.0 / 1.15}
 	),
 	Skill.create(
 		&"solid_oak", "Chêne massif", "%d %% de coque en plus", 1,
-		[Skill.Specialty.ROYAL_NAVY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.TREASURE_FLEET],
 		{&"hull": 1.15}
 	),
 	Skill.create(
@@ -218,18 +214,34 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 		&"deserters", "Déserteurs", "Des soldats d'élite vous rejoignent", 1,
 		[Skill.Specialty.MILITARY], {}, {&"deserters": 1}
 	),
-	# Propres aux Français. Un gros navire est un navire qui a choisi sa classe.
+	# Propres aux Français.
 	Skill.create(
-		&"royal_shipwrights", "Ingénieurs du roi", "Vaisseau de ligne : %d ressources de moins", 0,
-		[Skill.Specialty.ROYAL_NAVY], {}, {&"ship_of_the_line_discount": 2}
+		&"battle_line", "Ligne de bataille", "3 navires proches tirent %d %% plus vite", 0,
+		[Skill.Specialty.ROYAL_NAVY], {&"line_reload": 1.0 / 1.2}
 	),
 	Skill.create(
-		&"heavy_guns", "Grosses pièces", "Tirs des gros navires %d %% plus forts", 1,
-		[Skill.Specialty.ROYAL_NAVY], {&"big_ship_shot_damage": 1.2}
+		&"ship_carpenters", "Charpentiers du bord", "Hors combat, vos navires se réparent seuls", 0,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"ship_carpenters": 1}
 	),
 	Skill.create(
-		&"tall_decks", "Hauts bords", "Coque des gros navires : %d %% de plus", 2,
-		[Skill.Specialty.ROYAL_NAVY], {&"big_ship_hull": 1.2}
+		&"school", "École des mousses", "Débloque cette extension", 0,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"school": 1}
+	),
+	Skill.create(
+		&"first_broadside", "Première bordée", "Double, après %d s sans tirer", 1,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"first_broadside": 30}
+	),
+	Skill.create(
+		&"rigging_shot", "Tir au gréement", "Boulets chaînés : cible %d %% plus lente", 1,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"rigging_shot": 30}
+	),
+	Skill.create(
+		&"royal_arsenal", "Arsenal royal", "Débloque ce bâtiment", 1,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"royal_arsenal": 1}
+	),
+	Skill.create(
+		&"last_stand", "Jusqu'au dernier homme", "Un navire perdu tire encore %d secondes", 2,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"last_stand": 10}
 	),
 	Skill.create(
 		&"letter_of_marque", "Lettre de marque", "Vos navires peuvent aborder", 0,
@@ -294,11 +306,6 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 var skills: Dictionary[int, Array] = {}
 ## Camp de chaque joueur, mis par `Match` et par sa vue.
 var factions: Dictionary[int, int] = {}
-## Ce qu'une compétence multiplie seulement pour les gros navires.
-const BIG_SHIP_EFFECTS: Dictionary[StringName, StringName] = {
-	&"hull": &"big_ship_hull", &"shot_damage": &"big_ship_shot_damage",
-}
-
 # Quêtes
 ## Chaque tranche de `quest_slice` secondes de jeu apporte à chaque joueur une quête de la
 ## colonie et une quête maritime, à des moments tirés au sort : jamais avant
@@ -864,6 +871,18 @@ var upgrade_harpoon: float = 0.1
 var upgrade_gun_reload: float = 0.85
 var upgrade_hit_chance: float = 0.1
 var close_distance: float = 24.0
+# Marine royale
+## Navires armés d'un joueur, celui qui tire compris, et distance qui font une ligne de bataille.
+var battle_line_ships: int = 3  # Règle d'Alf
+var battle_line_distance: float = 40.0  # Repère
+## Les charpentiers du bord : temps sans tirer ni être touché, coque rendue par seconde, et part
+## de la coque qu'ils ne dépassent pas.
+var ship_carpenters_wait: float = 20.0  # Repère
+var ship_carpenters_speed: float = 1.0  # Repère
+var ship_carpenters_share: float = 0.5  # Règle d'Alf
+var first_broadside_power: float = 2.0  # Règle d'Alf
+## Temps que dure un gréement abîmé, depuis le dernier boulet chaîné.
+var rigging_time: float = 10.0  # Repère
 ## Ancre : distance d'une côte où elle tient, secondes pour la jeter puis pour la lever, et
 ## chance de toucher ajoutée quand elle est au fond.
 var anchor_range: float = 60.0  # Repère
@@ -1225,17 +1244,7 @@ func factor_of(ship: Ship, stat: StringName) -> float:
 
 ## Part de cette statistique qui vient des compétences de son joueur.
 func ship_skill_factor(ship: Ship, stat: StringName) -> float:
-	var factor: float = skill_factor(ship.owner_id, stat)
-	if BIG_SHIP_EFFECTS.has(stat) and ShipClass.is_big(ship.ship_class):
-		factor *= skill_factor(ship.owner_id, BIG_SHIP_EFFECTS[stat])
-	return factor
-
-
-## Prix pour que ce joueur donne cette classe à un petit navire.
-func class_cost_of(player_id: int, ship_class: int) -> Dictionary[int, int]:
-	if ship_class != ShipClass.SHIP_OF_THE_LINE:
-		return class_cost
-	return Cost.reduced(class_cost, skill_bonus(player_id, &"ship_of_the_line_discount"))
+	return skill_factor(ship.owner_id, stat)
 
 
 func level_experience_of(ship: Ship) -> Array[int]:

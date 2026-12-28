@@ -21,7 +21,9 @@ static func board_order(ship_ids: Array[int], target_id: int) -> Order:
 
 
 static func is_boardable(balance: Balance, target: Ship) -> bool:
-	return target.hull < balance.max_hull_of(target) * balance.boarding_hull_ratio
+	return target.last_stand <= 0.0 and (
+		target.hull < balance.max_hull_of(target) * balance.boarding_hull_ratio
+	)
 
 
 ## Un joueur ne tire plus sur un navire qu'il est en train de capturer : un de
