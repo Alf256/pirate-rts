@@ -84,7 +84,9 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if not refusal.is_empty():
 		return refusal
 	if not RoadSystem.can_reach(state, port, building, order.target, _turn_of(building, order)):
-		return "Aucune charrette ne peut aller du port à cette place"
+		return "%s %s ne peut aller du port à cette place" % [
+			"Aucun" if is_village else "Aucune", Cart.title(state.players[player_id].faction)
+		]
 	return ""
 
 

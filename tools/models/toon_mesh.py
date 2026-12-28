@@ -291,8 +291,8 @@ class Model:
         self.add(np.column_stack([flat, z]), np.array(tri)[:, ::side], color, 0, 80, True)
 
     # Écriture.
-    def write(self, path, scale=1.0, yaw=90):
-        """Un fichier .glb à deux matières : `toon`, peinte, et `ink`, le contour."""
+    def _shape(self, scale, yaw):
+        """Les triangles de chaque membre, peints puis encrés, et la place de son articulation."""
         spin = turn(yaw)
         stacks = {name: ([], []) for name in self.limbs}
         places = {name: spin @ place * scale for name, (_, place) in self.limbs.items()}
@@ -329,6 +329,65 @@ class Model:
             if ink:
                 grown = (corners + push * ink * scale)[:, ::-1]
                 hull.append(np.concatenate([grown, -push[:, ::-1]], 2).reshape(-1, 6))
+        return spin, stacks, places
+
+    def write_figures(self, path, title, spots, numbers):
+        """Un personnage d'un seul maillage, répété à chaque place : `UV` et `UV2` donnent à un shader le
+        numéro du membre de chaque point et son articulation (numéro, y, puis x et z). Matières `toon_limbs` et
+        `ink_limbs`."""
+        _, stacks, places = self._shape(1.0, 90)
+        blob, views, access, prims = b'', [], [], []
+
+        def store(data, kind, code, target, bounds=False):
+            nonlocal blob
+            raw = data.tobytes()
+            views.append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(raw), 'target': target})
+            blob += raw + b'\0' * (-len(raw) % 4)
+            entry = {'bufferView': len(views) - 1, 'componentType': code, 'count': len(data), 'type': kind}
+            if bounds:
+                entry |= {'min': data.min(0).tolist(), 'max': data.max(0).tolist()}
+            if code == 5123:
+                entry['normalized'] = True
+            access.append(entry)
+            return len(access) - 1
+        count = 0
+        for i in (0, 1):
+            rows = []
+            for name, stack in stacks.items():
+                for part in stack[i]:
+                    part = part.copy()
+                    part[:, :3] += places[name]
+                    x, y, z = places[name]
+                    rows.append(np.column_stack([part, np.tile([numbers[name], y, x, z], (len(part), 1))]))
+            data, index = np.unique(np.round(np.concatenate(rows), 4), axis=0, return_inverse=True)
+            count += len(index) // 3
+            size = np.maximum(np.linalg.norm(data[:, 3:6], axis=1), 1e-9)[:, None]
+            attributes = {
+                'POSITION': store(data[:, :3].astype('<f4'), 'VEC3', 5126, 34962, True), 'NORMAL': store((data[:, 3:6] / size).astype('<f4'), 'VEC3', 5126, 34962),
+                'TEXCOORD_0': store(data[:, -4:-2].astype('<f4'), 'VEC2', 5126, 34962), 'TEXCOORD_1': store(data[:, -2:].astype('<f4'), 'VEC2', 5126, 34962),
+            }
+            if i == 0:
+                tint = np.column_stack([data[:, 6:9], np.ones(len(data))])
+                attributes['COLOR_0'] = store((tint.clip(0, 1) * 65535).round().astype('<u2'), 'VEC4', 5123, 34962)
+            prims.append({'attributes': attributes, 'indices': store(index.reshape(-1).astype('<u4'), 'SCALAR', 5125, 34963), 'material': i})
+        nodes = [{'name': path.stem, 'children': [k + 1 for k in range(len(spots))]}]
+        nodes += [{'name': f'{title}_{k}', 'mesh': 0, 'translation': [x, 0, z]} for k, (x, z) in enumerate(spots)]
+        self._save(path, {
+            'asset': {'version': '2.0', 'generator': 'islanders.py'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': nodes,
+            'meshes': [{'primitives': prims, 'name': title}], 'buffers': [{'byteLength': len(blob)}], 'bufferViews': views, 'accessors': access,
+            'materials': [{'name': 'toon_limbs', 'pbrMetallicRoughness': {'metallicFactor': 0}}, {'name': 'ink_limbs', 'pbrMetallicRoughness': {'baseColorFactor': [.018, .008, .004, 1], 'metallicFactor': 0}}],
+        }, blob)
+        print(f'{path.name}: {count} triangles par personnage, {path.stat().st_size // 1024} ko, {len(spots)} places')
+
+    @staticmethod
+    def _save(path, tree, blob):
+        text = json.dumps(tree, separators=(',', ':')).encode()
+        text += b' ' * (-len(text) % 4)
+        path.write_bytes(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(blob)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
+
+    def write(self, path, scale=1.0, yaw=90):
+        """Un fichier .glb à deux matières : `toon`, peinte, et `ink`, le contour."""
+        spin, stacks, places = self._shape(scale, yaw)
         blob, views, access, meshes, nodes, order = b'', [], [], [], [], list(self.limbs)
 
         def store(data, kind, code, target=None, bounds=False):
@@ -390,9 +449,7 @@ class Model:
         }
         if animations:
             tree['animations'] = animations
-        text = json.dumps(tree, separators=(',', ':')).encode()
-        text += b' ' * (-len(text) % 4)
-        path.write_bytes(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(blob)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
+        self._save(path, tree, blob)
         every = np.concatenate([np.concatenate(stack[0])[:, :3] + places[name] for name, stack in stacks.items() if stack[0]])
         count = sum(len(part) for stack in stacks.values() for side in stack for part in side) // 3
         print(f'{path.name}: {count} triangles, {path.stat().st_size // 1024} ko, de {every.min(0).round(1)} à {every.max(0).round(1)}, {len(order)} membres, gestes {list(self.clips)}')

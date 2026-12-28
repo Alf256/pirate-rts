@@ -574,7 +574,7 @@ func fire_gun(building: int, index: int, target: Vector2) -> Variant:
 func show_construction(map: SeaMap, port: Port, is_awaited: bool = false) -> void:
 	_build_label.visible = port.is_building()
 	_build_label.text = (
-		"Navire : charrette en route" if is_awaited
+		"Navire : %s en route" % Cart.title(_own_faction()) if is_awaited
 		else "Navire prêt dans %s" % Countdown.text(port.build_time_left)
 	)
 	if port.is_building():

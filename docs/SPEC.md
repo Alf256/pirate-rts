@@ -236,6 +236,7 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - La fête se voit (feu, ronde, tambours) et s'entend de tous ceux qui voient le village, et d'eux seuls. Le son s'affaiblit quand la vue s'éloigne ou prend de la hauteur.
 - Pas encore de spécialité ni de quête.
 - Un village ne garde aucune place pour s'agrandir : on bâtit jusqu'à ses huttes. Son entrepôt est un grenier sur pilotis, que le joueur pose où il veut comme ses autres bâtiments. Debout, les routes partent de lui, et une route le relie au village.
+- Ses routes sont de simples sentiers de terre, sans bordure ni lanterne. Des ouistitis y portent les ressources sur leur dos, à la place des charrettes : mêmes règles, même allure, même charge. Ce sont aussi des ouistitis qui récoltent, abattent les arbres et bâtissent.
 - Pris par un autre camp, un village garde ce grenier. Un chantier naval ou un Fort y est refusé si un bâtiment occupe sa place.
 - Son menu n'a pas de groupe « Agrandir » : le niveau du village et l'entrepôt sont dans « Bâtir ».
 - **Pirogue à balancier** : le petit navire de tout village, au prix et au temps des autres, 2 bois et 1 nourriture, 45 secondes. 60 points de coque, vitesse 22, 1 cargaison, 1 unité de soldats. On la creuse dans un tronc, sur la grève.

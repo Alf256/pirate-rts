@@ -16,6 +16,7 @@ var _camera: MatchCamera
 var _score: ScorePanel
 var _minimap: Minimap
 var _place: Vector2 = Vector2.INF
+var _faction: int = Faction.FRENCH
 
 
 func setup(camera: MatchCamera, score: ScorePanel, minimap: Minimap) -> void:
@@ -24,11 +25,17 @@ func setup(camera: MatchCamera, score: ScorePanel, minimap: Minimap) -> void:
 	_minimap = minimap
 
 
+func show_view(view: PlayerView) -> void:
+	_faction = view.faction_of(view.player_id)
+
+
 func show_event(event: MatchEvent) -> void:
 	if event.type != LandCombatSystem.ALERT:
 		return
 	var place: Vector2 = event.data["position"]
 	var text: String = TEXTS.get(event.data["kind"], "")
+	if event.data["kind"] == LandCombatSystem.Kind.CART and _faction == Faction.ISLANDER:
+		text = "On attaque un de vos porteurs"
 	if event.data["kind"] == LandCombatSystem.Kind.PORT:
 		text = "On prend %s : chassez ces soldats" % event.data["port_name"]
 	elif event.data["kind"] == LandCombatSystem.Kind.THEFT:

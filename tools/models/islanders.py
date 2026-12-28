@@ -1153,6 +1153,87 @@ def marmoset():
     return m
 
 
+# Numéro de chaque membre dans `game/labourers/marmoset_limbs.gdshaderinc`.
+WORKER_LIMBS = {'': 0, 'body': 0, 'leg_left': 1, 'leg_right': 2, 'tail': 3, 'arm_right': 4, 'head': 5, 'load': 6, 'goods': 7, 'arm_left': 8,
+                'tool_axe': 10, 'tool_pick': 11, 'tool_fruit': 12, 'tool_spear': 14, 'tool_hammer': 15}
+
+
+def marmoset_worker():
+    """Le ouistiti ouvrier, vu de loin et en nombre : peu de triangles, un seul maillage que le shader anime.
+    Il a sur lui tous ses outils et son sac ; seuls ceux du moment se voient."""
+    m = Model(.055, 82)
+    for side in (-1, 1):
+        with m.joint('leg_left' if side < 0 else 'leg_right', side * .28, .5, 0):
+            m.tube([(side * .22, .5, 0), (side * .46, .4, .22), (side * .4, .1, .1)], [.18, .15, .12], FUR, 6, 2)
+            m.ball(side * .42, .1, .26, .17, .1, .27, '#5d4231', n=6, count=3)
+    m.body(Body([(.1, .3, .26), (.45, .5, .4), (.85, .46, .36), (1.25, .24, .22)], 2.2), FUR, n=9)
+    m.paint(Body([(.1, .3, .26), (.45, .5, .4), (.85, .46, .36), (1.25, .24, .22)], 2.2), oval(.27, .34, 8, 0, .6), '#f3dfb6', .03, fine=1)
+    with m.joint('tail', 0, .4, -.3):
+        tail = smooth([(0, .35, -.32), (-.5, .2, -.75), (-.8, .75, -.8), (-.6, 1.3, -.7), (-.25, 1.2, -.65)], 2)
+        for i in range(0, len(tail) - 1, 2):
+            m.tube(tail[i:i + 3], .14, ('#d9bf95', '#5d4231')[(i // 2) % 2], 6, 1, round_ends=False)
+    with m.joint('arm_left', -.34, 1.05, .05):
+        m.tube([(-.32, 1.05, .05), (-.7, .85, .16), (-.55, .55, .34)], .12, FUR, 6, 2)
+    shoulder = .34, 1.05, .05
+    with m.joint('arm_right', *shoulder):
+        m.tube([(.32, 1.05, .05), (.78, 1.05, .1), (.86, 1.5, .16)], .12, FUR, 6, 2)
+    with m.at(.86, 1.12, .2):
+        with m.joint('tool_axe', *(np.array(shoulder) - (.86, 1.12, .2))):
+            m.log((0, 0, 0), (0, 1.35, 0), .06, n=5)
+            with m.at(0, 0, 0, -90):
+                m.slab([(-.16, .98), (.14, .94), (.5, .8), (.56, 1.12), (.5, 1.42), (.14, 1.28), (-.16, 1.24)], .13, '#8d99a0')
+        with m.joint('tool_pick', *(np.array(shoulder) - (.86, 1.12, .2))):
+            m.log((0, 0, 0), (0, 1.35, 0), .06, n=5)
+            m.tube([(0, 1.0, -.55), (0, 1.25, 0), (0, 1.0, .6)], [.04, .11, .04], BONE, 5, 2)
+        with m.joint('tool_hammer', *(np.array(shoulder) - (.86, 1.12, .2))):
+            m.log((0, 0, 0), (0, 1.0, 0), .06, n=5)
+            m.log((0, 1.0, -.3), (0, 1.0, .3), .17, STONE, 7)
+        with m.joint('tool_spear', *(np.array(shoulder) - (.86, 1.12, .2))):
+            m.log((0, .4, -1.0), (0, .4, 1.3), .05, n=5)
+            with m.at(0, .4, 1.3, 0, 90):
+                m.slab([(-.13, 0), (0, .5), (.13, 0)], .08, BONE)
+        with m.joint('tool_fruit', *(np.array(shoulder) - (.86, 1.12, .2))):
+            m.ball(0, .52, .02, .19, color=MANGO, n=7, count=5)
+    with m.joint('load', 0, 1.1, -.4):
+        with m.at(0, 1.25, -.68, 0, -8):
+            m.body(Body([(-.7, .3, .28), (-.45, .6, .5), (0, .68, .56), (.45, .5, .44), (.6, .38, .34)], 2.2), BONE, n=9)
+            m.lathe([(.47, .36), (.5, .4), (.5, .5), (.44, .54)], JADE, 9)
+    with m.joint('goods', 0, 1.1, -.4):
+        # Blanc : le shader lui donne la couleur de ce qu'il porte.
+        for x, y, z, k in ((-.2, 1.98, -.6, .25), (.2, 2.0, -.72, .27), (0, 2.12, -.62, .26)):
+            m.ball(x, y, z, k, color='#ffffff', n=6, count=4)
+    with m.joint('head', 0, 1.25, 0), m.at(0, 1.66, .08):
+        for side in (-1, 1):
+            with m.at(side * .5, 0, -.12, side * 14):
+                m.slab([(0, .44), (side * .56, .8), (side * .44, .36), (side * .84, .22), (side * .5, 0), (side * .7, -.36), (0, -.36)], .2, '#fdf6e2', edge='#d8cdbb')
+        skull = m.body(Body.ball(.66, .62, .56, 2.4, 6), FUR, n=11)
+        m.paint(skull, [(-.54, .06), (-.42, .36), (-.04, .2), (.04, .2), (.42, .36), (.54, .06), (.36, -.4), (0, -.5), (-.36, -.4)], '#f7e2b8', .03, fine=1)
+        for side in (-1, 1):
+            m.paint(skull, oval(.19, .2, 8, side * .27, .0), INK, .05, fine=1)
+            m.paint(skull, oval(.06, .06, 5, side * .31, .07), '#ffffff', .07, fine=1)
+        m.ball(0, -.2, .6, .1, .07, .07, INK, ink=0, n=5, count=3)
+    return m
+
+
+# Où se tient chacun des quatre d'une équipe, comme dans `labourers_*.glb`.
+CREW_PLACES = (1.15, -.95), (.75, 1.1), (-.95, -.7), (-1.2, .95)
+
+
+def trail_pieces():
+    """Ce qui borde un sentier : deux cailloux et une touffe d'herbe, un maillage chacun."""
+    m = Model(.045, 83)
+    with m.joint('stone_a'):
+        rock(m, 0, 0, .3)
+    with m.joint('stone_b'):
+        rock(m, 0, 0, .22, color=mix(STONE, DIRT, .4))
+        rock(m, .3, .12, .14)
+    with m.joint('grass'):
+        for i, (lean, h) in enumerate(((-30, .55), (-10, .8), (12, .7), (34, .5))):
+            with m.at((i - 1.5) * .09, 0, 0, i * 40, 0, -lean):
+                m.slab([(-.08, -.05), (-.05, h * .6), (0, h), (.06, h * .55), (.08, -.05)], .05, ('#5f9a3c', '#7fb84a')[i % 2])
+    return m
+
+
 def axe(m, s=1.0):
     """Hache de pierre dressée depuis le bas du manche, tranchant vers +x."""
     with m.at(s=s):
@@ -1280,9 +1361,13 @@ def quarry():
 MODELS = {
     'islander_pueblo': (el_pueblo, 1.0), 'islander_feast': (feast, 1.0), 'islander_hunters_camp': (hunters_camp, 1.0), 'islander_gatherers_camp': (gatherers_camp, 1.0), 'islander_storehouse': (storehouse, 1.0), 'islander_fishing_village': (fishing_village, 1.0), 'islander_loggers_camp': (loggers_camp, 1.0), 'islander_quarry': (quarry, 1.0),
     'islander_outrigger': (outrigger_canoe, 1.0), 'islander_canoe_slip': (canoe_slip, 1.0), 'islander_great_pirogue': (great_pirogue, 1.0), 'islander_fishing_canoe': (fishing_canoe, 1.0), 'islander_marmoset_trainer': (marmoset_trainer, UNIT), 'islander_parrot_warrior': (parrot_warrior, UNIT), 'islander_marmoset': (marmoset, .75),
+    'islander_trail': (trail_pieces, 1.0),
 }
 
 def make(name):
+    if name == 'islander_labourers':
+        marmoset_worker().write_figures(FOLDER / f'{name}.glb', 'labourer', CREW_PLACES, WORKER_LIMBS)
+        return
     build, scale = MODELS[name]
     # Les pirogues sont dessinées dans leur longueur : leur avant est déjà vers +X.
     build().write(FOLDER / f'{name}.glb', scale, 0 if name in ('islander_outrigger', 'islander_canoe_slip', 'islander_great_pirogue', 'islander_fishing_canoe') else 90)
@@ -1290,4 +1375,4 @@ def make(name):
 
 if __name__ == '__main__':
     with Pool(3) as pool:
-        pool.map(make, sys.argv[1:] or MODELS, 1)
+        pool.map(make, sys.argv[1:] or [*MODELS, 'islander_labourers'], 1)

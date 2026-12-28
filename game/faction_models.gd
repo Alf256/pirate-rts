@@ -204,12 +204,14 @@ const FISHING_HUT_SITES: Dictionary[int, PackedScene] = {
 	Faction.SPANISH: preload("res://assets/models/site_fishing_hut_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/site_fishing_hut_pirate.glb"),
 }
-## Ceux des champs et des chantiers, qui conduisent aussi les charrettes.
+## Ceux des champs et des chantiers, qui conduisent aussi les charrettes. Chez les Indigènes, des
+## ouistitis, dessinés comme leur village.
 const LABOURERS: Dictionary[int, PackedScene] = {
 	Faction.ENGLISH: preload("res://assets/models/labourers_english.glb"),
 	Faction.FRENCH: preload("res://assets/models/labourers_french.glb"),
 	Faction.SPANISH: preload("res://assets/models/labourers_spanish.glb"),
 	Faction.PIRATE: preload("res://assets/models/labourers_pirate.glb"),
+	Faction.ISLANDER: preload("res://assets/models/islander_labourers.glb"),
 }
 ## Trois dessins de marins par camp, un maillage chacun.
 const SAILORS: Dictionary[int, PackedScene] = {
@@ -452,6 +454,8 @@ const VILLAGE: Dictionary[int, PackedScene] = {
 const TOON: Dictionary[String, Material] = {
 	"toon": preload("res://assets/models/toon.tres"),
 	"ink": preload("res://assets/models/toon_ink.tres"),
+	"toon_limbs": preload("res://assets/models/toon_limbs.tres"),
+	"ink_limbs": preload("res://assets/models/ink_limbs.tres"),
 }
 
 

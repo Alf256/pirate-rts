@@ -159,9 +159,10 @@ static func describe_level(view: PlayerView, building: int, level: int) -> Strin
 ## Avant sa petite tour, un port ne tire pas : sa description n'en parle pas.
 static func _describe_port(view: PlayerView, level: int) -> String:
 	var balance: Balance = view.balance()
-	var text: String = "%d places par ressource, %d charrettes de chantier" % [
+	var text: String = "%d places par ressource, %d %s de chantier" % [
 		balance.stockpile_limit(level) + balance.skill_bonus(view.player_id, &"stockpile"),
 		balance.site_carts[level - 1] + balance.skill_bonus(view.player_id, &"site_carts"),
+		Cart.title(view.players[view.player_id].faction, true),
 	]
 	if level < balance.port_gun_level or (
 		view.players[view.player_id].faction == Faction.ISLANDER
