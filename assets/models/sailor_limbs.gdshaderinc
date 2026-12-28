@@ -209,4 +209,9 @@ void vertex() {
 	}
 	VERTEX = spot;
 	NORMAL = normalize(normal);
+#ifdef CREW_TINT
+	// Peinture rangée dans UV par `write_crew` (toon_mesh.py).
+	vec3 tint = vec3(UV.x, floor(UV.y) / 255.0, (fract(UV.y) - 0.05) / 0.9);
+	COLOR = vec4(tint * tint, 1.0);
+#endif
 }

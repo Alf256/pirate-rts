@@ -1160,7 +1160,7 @@ def crew_tools(m):
         with m.at(-2.55, 5.7, -.1, 0, 0, 8):
             m.lathe([(.55, -1.4), (1.0, -.9), (1.08, -.5), (1.08, -.05), (.95, .7), (.45, 1.25)], ['#d9a24a', '#d9a24a', JADE, '#d9a24a', '#e8bb62'], 10)
     with m.joint('cord'):
-        m.tube([(0, 17, 1.3), (0, 8, 1.7), (0, 4.6, 2.2), (.3, 2.0, 2.2), (.2, .2, 2.6)], .13, '#e3c98d', 6, 2)
+        m.tube([(0, 17, 1.3), (0, 8, 1.7), (0, 4.6, 2.2), (.3, 2.0, 2.2), (.2, .2, 2.6)], .13, '#e3c98d', 5, 2, round_ends=False)
         for i in range(2):
             m.lathe([(.55, .02 + i * .26), (.95, .02 + i * .26), (.95, .28 + i * .26), (.55, .28 + i * .26)], '#e3c98d', 9, m.ink * .7, z=2.4)
     with m.joint('oar'):
@@ -1168,7 +1168,9 @@ def crew_tools(m):
         with m.at(-16.2, 4.8, 2.55, 0, 90, 90):
             m.slab([(-.25, .1), (.25, .1), (.62, 1.0), (.5, 2.2), (0, 2.8), (-.5, 2.2), (-.62, 1.0)], .16, GOLD)
     with held(m, 'harpoon', 157, 9, .05):
-        spear(m, (0, .5, -4.2), (0, -.2, 4.0), 2.0)
+        m.log((0, .5, -4.2), (0, -.2, 4.0), .12)
+        with m.at(0, -.2, 4.0, 0, 95):
+            m.leaf([(-.1, .3, .1), (.36, .4, .12), (1.4, .02, 0)], .12, '#e4e1d2', '#a3a090')
 
 
 def crew_head(m, paint, band=None, look='fierce'):
@@ -1194,9 +1196,9 @@ def crewman(m, colors, cuff, arms=None):
     for side in (-1, 1):
         x = side * .76
         with m.joint('leg_left' if side > 0 else 'leg_right', x, CREW_HIP, 0):
-            m.tube([(x * .95, 2.5, 0), (x, 1.2, .05), (x, .4, 0)], [.56, .52, .44], SKIN, 8, 2)
-            m.ball(x * 1.03, .32, .3, .46, .34, .8, SKIN, 2.5, 9, count=5)
-            m.lathe([(.5, .62), (.62, .66), (.62, 1.06), (.5, 1.1)], cuff, 9, x=x)
+            m.tube([(x * .95, 2.5, 0), (x, 1.2, .05), (x, .4, 0)], [.56, .52, .44], SKIN, 7, 1, round_ends=False)
+            m.ball(x * 1.03, .32, .3, .46, .34, .8, SKIN, 2.5, 8, count=4)
+            m.lathe([(.5, .62), (.62, .66), (.62, 1.06), (.5, 1.1)], cuff, 8, x=x)
     body = m.body(Body([(1.95, .95, .66), (3.0, 1.25, .82), (4.15, 1.84, .98, .04), (4.7, 1.4, .8), (5.05, .5, .42)], 2.5), SKIN, n=14)
     m.stroke(body, [(0, 4.2), (0, 2.6)], .08, steps=1)
     m.stroke(body, [(-1.3, 3.66), (-.5, 3.34), (0, 3.44), (.5, 3.34), (1.3, 3.66)], .08, steps=2)
@@ -1213,9 +1215,9 @@ def crewman(m, colors, cuff, arms=None):
         return
     for side in (-1, 1):
         with m.joint('arm_left' if side > 0 else 'arm_right', side * 1.6, CREW_SHOULDER, .1):
-            m.tube([(side * 1.6, 4.3, .05), (side * 2.02, 3.3, .08), (side * 2.0, 2.3, .2)], [.47, .48, .4], SKIN, 8, 2)
-            m.lathe([(.4, 2.5), (.54, 2.54), (.54, 2.86), (.4, 2.9)], cuff, 9, x=side * 2.0, z=.14)
-            m.ball(side * 2.0, CREW_REACH, .2, .5, .46, .5, SKIN, 2.8, 9, count=5)
+            m.tube([(side * 1.6, 4.3, .05), (side * 2.02, 3.3, .08), (side * 2.0, 2.3, .2)], [.47, .48, .4], SKIN, 7, 1)
+            m.lathe([(.4, 2.5), (.54, 2.54), (.54, 2.86), (.4, 2.9)], cuff, 8, x=side * 2.0, z=.14)
+            m.ball(side * 2.0, CREW_REACH, .2, .5, .46, .5, SKIN, 2.8, 8, count=4)
 
 
 def crown(m, plumes):

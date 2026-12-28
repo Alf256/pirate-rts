@@ -341,7 +341,8 @@ class Model:
     @classmethod
     def write_crew(cls, path, crew, numbers):
         """Plusieurs personnages, un maillage chacun, aux gestes des marins : `UV2` vaut 1 puis le numéro du
-        membre. Matières `toon_sailors` et `ink_sailors`."""
+        membre. Dessinés en série, ils perdraient leur couleur par sommet : `UV` la porte. Matières
+        `toon_sailors` et `ink_sailors`."""
         nodes = [{'name': name, 'mesh': k, 'translation': [0, 0, k * 1.6]} for k, name in enumerate(crew)]
         cls._save_figures(path, crew, nodes, 'sailors', lambda name, _: (0, 0, 1, numbers[name]))
 
@@ -379,8 +380,14 @@ class Model:
                     'TEXCOORD_0': store(data[:, -4:-2].astype('<f4'), 'VEC2', 5126, 34962), 'TEXCOORD_1': store(data[:, -2:].astype('<f4'), 'VEC2', 5126, 34962),
                 }
                 if i == 0:
-                    tint = np.column_stack([data[:, 6:9], np.ones(len(data))])
-                    attributes['COLOR_0'] = store((tint.clip(0, 1) * 65535).round().astype('<u2'), 'VEC4', 5123, 34962)
+                    tint = data[:, 6:9].clip(0, 1)
+                    if kind == 'sailors':
+                        # Rouge, puis vert et bleu dans un même nombre ; en racine, pour garder les tons sombres.
+                        tint = np.sqrt(tint)
+                        packed = np.column_stack([tint[:, 0], np.round(tint[:, 1] * 255) + .05 + tint[:, 2] * .9])
+                        attributes['TEXCOORD_0'] = store(packed.astype('<f4'), 'VEC2', 5126, 34962)
+                    else:
+                        attributes['COLOR_0'] = store((np.column_stack([tint, np.ones(len(data))]) * 65535).round().astype('<u2'), 'VEC4', 5123, 34962)
                 prims.append({'attributes': attributes, 'indices': store(index.reshape(-1).astype('<u4'), 'SCALAR', 5125, 34963), 'material': i})
             meshes.append({'primitives': prims, 'name': title})
             print(f'{path.name}, {title} : {count} triangles')
