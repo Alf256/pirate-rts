@@ -167,7 +167,8 @@ func show_workers(faction: int, is_rest: bool = false) -> void:
 	if is_new and is_rest:
 		_workers.settle()
 	if is_rest:
-		_workers.go_home(_way_home(), is_new)
+		if not _workers.is_homeward():
+			_workers.go_home(_way_home(), is_new)
 	else:
 		_workers.come_back()
 	_show_reaping(_harvest != null and not is_rest and not _workers.is_away())

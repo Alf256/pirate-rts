@@ -44,7 +44,8 @@ func show_crew(faction: int, hands: int, is_rest: bool, path: FarmPath) -> void:
 	if is_new and is_rest:
 		_workers.settle()
 	if is_rest:
-		_workers.go_home(_way_home(path), is_new)
+		if not _workers.is_homeward():
+			_workers.go_home(_way_home(path), is_new)
 	else:
 		_workers.come_back()
 	set_process(not is_rest and not _workers.is_away())
