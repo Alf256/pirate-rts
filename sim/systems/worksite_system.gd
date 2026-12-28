@@ -12,6 +12,9 @@ static func start(state: Match, port: Port, site: Worksite, cost: Dictionary[int
 	site.port_id = port.id
 	site.price = Cost.settled(state.balance, port, cost).duplicate()
 	Cost.pay(state.balance, port, cost)
+	# Le bonheur ne se porte pas en charrette.
+	for _unit: int in site.price.get(Goods.HAPPINESS, 0):
+		site.bring(Goods.HAPPINESS)
 	state.worksites[site.id] = site
 
 

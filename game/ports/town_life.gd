@@ -113,10 +113,14 @@ const HEN: StringName = &"hen"
 const GUARD: StringName = &"guard"
 ## Roue de la scierie, en radians par seconde, et course de ses lames.
 const WHEEL: PackedScene = preload("res://assets/models/sawmill_wheel.glb")
+const WATER_WHEEL: PackedScene = preload("res://assets/models/water_wheel.glb")
 const BLADES: PackedScene = preload("res://assets/models/sawmill_blades.glb")
 const WHEEL_PACE: float = 0.9
 const BLADES_PACE: float = 7.0
 const BLADES_REACH: float = 0.17
+## Roue d'une scie à eau : son rayon à chaque niveau, et ses radians par seconde.
+const WATER_WHEEL_SIZES: Array[float] = [0.8, 0.88, 0.96, 1.05, 1.15]
+const WATER_WHEEL_PACE: float = 1.1
 ## Ailes d'un moulin à vent, en radians par seconde. Elles ralentissent le soir, en secondes.
 const VANES: PackedScene = preload("res://assets/models/farm_mill_sails.glb")
 const PIRATE_VANES: PackedScene = preload("res://assets/models/farm_mill_sails_pirate.glb")
@@ -140,6 +144,7 @@ var _is_settled: bool = false
 ## Une roue et des lames, ou rien.
 var _wheels: Array[Node3D] = []
 var _blades: Dictionary[Node3D, float] = {}
+var _water_wheel: Node3D
 var _vanes: Node3D
 var _vanes_pace: float = VANES_PACE
 
@@ -167,6 +172,8 @@ static func animate(
 				life._add_smoke(place.origin)
 			"turn", "saw":
 				life._add_machine(model, words[0] == "turn", place)
+			"water":
+				life._add_water_wheel(model, place, int(words[1]))
 			"vane":
 				life._add_vanes(model, faction, place, int(words[1]))
 			"stand", "night":
@@ -272,6 +279,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	for wheel: Node3D in _wheels:
 		wheel.rotate_object_local(Vector3.BACK, -WHEEL_PACE * delta)
+	if _water_wheel != null:
+		_water_wheel.rotate_object_local(Vector3.RIGHT, WATER_WHEEL_PACE * delta)
 	if _vanes != null:
 		_vanes_pace = move_toward(
 			_vanes_pace, 0.0 if DayLight.is_rest else VANES_PACE, VANES_PACE / VANES_STOP * delta
@@ -512,6 +521,12 @@ func _add_machine(model: Node3D, is_wheel: bool, place: Transform3D) -> void:
 		_wheels.append(machine)
 	else:
 		_blades[machine] = place.origin.y
+
+
+func _add_water_wheel(model: Node3D, place: Transform3D, level: int) -> void:
+	_water_wheel = FactionModels.create(WATER_WHEEL)
+	_water_wheel.transform = place.scaled_local(Vector3.ONE * WATER_WHEEL_SIZES[level - 1])
+	model.add_child(_water_wheel)
 
 
 func _add_vanes(model: Node3D, faction: int, place: Transform3D, level: int) -> void:

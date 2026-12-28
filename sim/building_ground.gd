@@ -5,40 +5,75 @@ extends RefCounted
 
 ## Points vérifiés au bord d'un bâtiment, et directions où chercher la mer.
 const EDGES: int = 8
+const TOO_STEEP: String = "Le sol est trop en pente"
 
 
 ## Renvoie "" si la place convient, sinon la raison du refus. `felled` : arbres déjà
-## abattus. `taken` : bâtiments et chantiers.
+## abattus. `taken` : voir `taken_by`. `turn` : crans choisis par le joueur.
 static func rejection_for(
 	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], port: Vector2,
-	taken: PackedVector2Array, building: int, place: Vector2
+	taken: PackedVector2Array, building: int, place: Vector2, turn: int = 0
 ) -> String:
 	# Une aile du port a sa place, toujours bonne.
 	if PortExtension.is_extension(building):
 		return ""
-	var distance: float = place.distance_to(port)
 	var zone: Vector3 = zone_of(balance, map, port, building)
 	if place.distance_to(Vector2(zone.x, zone.y)) > zone.z:
 		return "C'est trop loin du port"
-	if distance < balance.port_radius:
-		return "Le port occupe cette place"
-	for other: Vector2 in taken:
-		if other.distance_to(place) < balance.building_radius * 2.0:
-			return "Un autre bâtiment occupe cette place"
-	if map.port_plan(port).is_reserved(place, balance.building_radius):
-		return "Cette place est gardée pour agrandir le port"
-	for deposit: Deposit in map.deposits:
-		if deposit.position.distance_to(place) < Forest.DEPOSIT_CLEARING:
-			return "Une ressource occupe cette place"
-		if map.farm_yard(deposit).distance_to(place) < balance.building_radius:
-			return "Cette place est gardée pour la maison d'une exploitation"
-	var refusal: String = refusal_of_ground(balance, map, building, place)
-	if not refusal.is_empty():
-		return refusal
+	var spots: PackedVector2Array = [place]
+	if building == Building.SAWMILL:
+		spots.append_array(SawmillYard.sides(place, Doorway.heading_of(map, building, place, turn)))
+	for spot: Vector2 in spots:
+		var steepest: float = (
+			balance.building_steepest_ground if spot == place else balance.sawmill_yard_steepest_ground
+		)
+		var refusal: String = _refusal_of_spot(balance, map, port, taken, spot)
+		if refusal.is_empty():
+			refusal = refusal_of_ground(balance, map, building, spot, steepest)
+		if not refusal.is_empty():
+			return refusal
+		# Le domaine d'une scierie est tout entier à la même hauteur.
+		if absf(map.height_at(spot) - map.height_at(place)) > steepest:
+			return TOO_STEEP
 	if building == Building.SAWMILL and (
 		Sawmill.trees_around(balance, map, felled, place).size() < balance.trees_per_load
 	):
 		return Sawmill.NO_TREES
+	return ""
+
+
+## Places prises par les bâtiments et les chantiers de ce port, côtés des scieries compris.
+static func taken_by(map: SeaMap, port: Port, sites: Array[Worksite]) -> PackedVector2Array:
+	var taken: PackedVector2Array = port.taken_places(sites)
+	for index: int in port.buildings.size():
+		if port.buildings[index] == Building.SAWMILL:
+			taken.append_array(_sides(map, port.building_places[index], port.building_turns[index]))
+	for site: Worksite in sites:
+		if site.kind == Worksite.Kind.BUILDING and site.building == Building.SAWMILL:
+			taken.append_array(_sides(map, site.place, site.turn))
+	return taken
+
+
+static func _sides(map: SeaMap, place: Vector2, turn: int) -> PackedVector2Array:
+	return SawmillYard.sides(place, Doorway.heading_of(map, Building.SAWMILL, place, turn))
+
+
+## Ce qui occupe déjà cette place, sans le relief.
+static func _refusal_of_spot(
+	balance: Balance, map: SeaMap, port: Vector2, taken: PackedVector2Array, spot: Vector2
+) -> String:
+	if spot.distance_to(port) < balance.port_radius:
+		return "Le port occupe cette place"
+	for other: Vector2 in taken:
+		if other.distance_to(spot) < balance.building_radius * 2.0:
+			return "Un autre bâtiment occupe cette place"
+	if map.port_plan(port).is_reserved(spot, balance.building_radius):
+		return "Cette place est gardée pour agrandir le port"
+	for deposit: Deposit in map.deposits:
+		if deposit.position.distance_to(spot) < Forest.DEPOSIT_CLEARING:
+			return "Une ressource occupe cette place"
+		if map.farm_yard(deposit).distance_to(spot) < balance.building_radius:
+			return "Cette place est gardée pour la maison d'une exploitation"
 	return ""
 
 
@@ -72,7 +107,8 @@ static func trees_on(
 
 ## Ce que le relief empêche. Sans île, la carte d'essai n'en a pas.
 static func refusal_of_ground(
-	balance: Balance, map: SeaMap, building: int, place: Vector2
+	balance: Balance, map: SeaMap, building: int, place: Vector2,
+	steepest: float = balance.building_steepest_ground
 ) -> String:
 	if map.islands.is_empty():
 		return ""
@@ -93,8 +129,8 @@ static func refusal_of_ground(
 		or lowest < (balance.fishing_lowest_ground if is_on_piles else balance.building_lowest_ground)
 	):
 		return "Il faut bâtir sur la terre ferme"
-	if highest - lowest > balance.building_steepest_ground:
-		return "Le sol est trop en pente"
+	if highest - lowest > steepest:
+		return TOO_STEEP
 	if is_on_piles:
 		# Son ponton part droit devant elle : c'est là qu'il faut de l'eau.
 		var ahead := Vector2.from_angle(Doorway.heading_of(map, building, place))

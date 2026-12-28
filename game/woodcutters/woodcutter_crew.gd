@@ -14,7 +14,7 @@ const HURRY: float = 6.0
 const STEP: float = 1.0
 ## Le chemin du scieur, de la halle à sa porte, dans `WaysHome`.
 const SAWYER: String = "/stand_sawyer_2"
-## Pas, en radians, du détour autour de la halle.
+## Pas, en radians, du détour autour du domaine.
 const DETOUR: float = PI / 8.0
 
 
@@ -180,17 +180,19 @@ func _move(cutter: Woodcutter, delta: float, index: int) -> void:
 	))
 
 
-## De cette place à la porte, en contournant la halle par son bord.
+## De cette place à la porte, en contournant le domaine par sa clôture.
 func _way_from(spot: Vector2) -> Array[Vector3]:
-	var radius: float = _gate.place.distance_to(_place)
+	var radius: float = SawmillYard.RADIUS
+	var entrance: Vector2 = _place + _gate.outward * radius
 	var points: Array[Vector2] = [spot]
 	var angle: float = (spot - _place).angle()
 	var target: float = (_gate.place - _place).angle()
 	while absf(angle_difference(angle, target)) > DETOUR:
-		if _is_clear(points[-1], _gate.place, radius):
+		if _is_clear(points[-1], entrance, radius):
 			break
 		angle = rotate_toward(angle, target, DETOUR)
 		points.append(_place + Vector2.from_angle(angle) * radius / cos(DETOUR / 2.0))
+	points.append(entrance)
 	points.append(_gate.place)
 	var way: Array[Vector3] = [_on_ground(spot)]
 	for index: int in points.size() - 1:

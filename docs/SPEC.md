@@ -213,6 +213,11 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - Un village bâtit l'entrepôt, la scierie, la cabane de pêcheur et les exploitations de nourriture, de pierre et de fourrures. Ni Fort, ni chantier naval, ni Tour, ni atelier. Au niveau 3, il n'a pas la petite tour à canon : il ne tire jamais.
 - Ils ne sont pas marchands : ni voyage en Europe, ni comptoir, ni cargaison de départ. L'or, les épices et ce qui se fabrique se volent. Leurs prix n'en demandent donc pas.
 - Un Fort ou une Tour pris gardent leurs canons.
+- **Bonheur** : un seul compteur pour tout le peuple, connu de son joueur seul. Il monte d'un point toutes les 30 secondes. Chaque exploitation au travail ajoute 10 secondes à cette attente ; celles que la nuit, un stock plein, le manque d'arbres ou de gibier arrêtent n'ajoutent rien. Durées divisées par 3 dans une partie d'essai, qui commence avec 20 points.
+- Un chantier, amélioration et réparation comprises, arrête le compte tant qu'il dure. Plusieurs ne l'arrêtent qu'une fois, et il reprend où il en était. Construire un navire ne l'arrête pas.
+- Le bonheur se paie comme une ressource, depuis n'importe quel village. Il ne se stocke pas, ne se transporte pas, ne se remplace pas par de l'or et ne se vole pas : qui prend un village n'en reçoit pas.
+- Leur barre du haut ne montre l'or, les épices et ce qui se fabrique qu'une fois volés.
+- La barre du haut le montre par un soleil, pâle pendant un chantier. Au survol : le temps avant le prochain point et ce qui le rallonge.
 - Pas encore de soldats, de spécialité ni de quête.
 - Leur entrepôt est un grenier sur pilotis, posé à terre près des huttes : il ne prolonge pas le quai.
 - En attendant leurs modèles, leurs navires, leurs autres bâtiments, leurs routes et leurs gens ont l'allure de ceux des pirates (`FactionLook`).
@@ -360,7 +365,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Repousse et gibier
 
-- Un arbre repousse au même endroit 8 minutes après sa coupe, au même moment pour tous : on voit une pousse, un jeune arbre, puis l'arbre, à intervalles égaux. Seul l'arbre entier se récolte et empêche de bâtir.
+- Un arbre repousse au même endroit 8 minutes après sa coupe, au même moment pour tous : on voit une pousse, un jeune arbre, puis l'arbre, à intervalles égaux. Une pépinière accélère cette repousse autour de sa scierie. Seul l'arbre entier se récolte et empêche de bâtir.
 - Rien ne repousse à moins de 12 unités d'un port, d'un bâtiment, d'un chantier ou d'une exploitation : une pousse déjà là disparaît. Si le bâtiment est détruit, la forêt reprend sa place.
 - Un arbre attend que les soldats posés à sa place soient partis.
 - Une forêt rasée d'un coup repousse par morceaux, 150 arbres par seconde au plus.
@@ -575,7 +580,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Une baleine a un niveau, de 1 à 5. Elle l'atteint en échappant à 1, 3, 6 puis 10 lâchers de baleinières. Chaque niveau ajoute 1 cargaison de sa ressource principale.
 - Elles tournent lentement, 25 à 50 secondes en surface puis 8 à 20 secondes sous l'eau, où personne ne les voit.
 - Une baleine se voit à portée de vue, avec sa race et son niveau. Jusqu'à 40 unités plus loin, on n'aperçoit que son souffle, dessiné par-dessus le brouillard, le même pour toutes.
-- Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Une baleine expérimentée porte des cicatrices et de vieux harpons.
+- Trois races se distinguent à leur silhouette et à leur souffle. Baleine à bosse : longues nageoires blanches, souffle large et touffu. Baleine bleue : la plus longue, fine et tachetée, souffle haut et droit. Cachalot : tête carrée, peau ridée, souffle court, penché vers l'avant. Le souffle sort de l'évent, jamais sous l'eau : grand quand elle perce la surface, petit ensuite. Une baleine expérimentée porte des cicatrices et de vieux harpons.
 - Seul un baleinier la chasse au harpon. Un clic droit sur elle la lui fait traquer : il la suit, même sous l'eau, et s'arrête à 16 unités.
 - Les autres navires la canonnent. Un clic droit sur elle les fait approcher, et tirer selon leur attitude de tir. La chance de toucher est divisée par 3 ; elle s'affiche au-dessus de la baleine.
 - Elle coule après 30 points de dégâts, qui restent quand elle plonge. Tuée au canon, elle ne donne rien : ni huile, ni nourriture, ni points, ni expérience. Elle ne reparaît pas.
@@ -620,9 +625,12 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - **Deux exploitations ne se ressemblent pas.** Le champ, la plantation et le camp de trappeurs ont trois dispositions, la mine, la carrière et la scierie deux : grange ou séchoir au milieu des rangs, parcelles croisées autour d'un grenier, huttes et boucan, cabane de rondins et sa barque, échafaudage, rampe de lavage, sciage à bras. La carte seule décide, et l'endroit pour une scierie : tous les joueurs voient la même. C'est un décor, qui ne change ni la place prise ni la cadence.
 - Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans ce port, puis 45 secondes de travail sur place. S'il est hors de l'écran, la caméra y va. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
 - **Une exploitation bâtie travaille seule**, sans que le joueur y envoie personne. Ses ouvriers préparent les cargaisons et les mettent en réserve ; sa charrette les prend une à une et les porte au dépôt par la route. La ressource n'entre dans le stock qu'à l'arrivée.
-- **Extensions** : une exploitation bâtie démarre simple. Dès son niveau 1, le joueur lui ajoute une réserve et, au champ de nourriture, un moulin ou, à la carrière des Français, une indigoterie, depuis son menu en cercle. Chacune monte jusqu'au niveau 5, sans dépendre du niveau de la maison. La bâtir coûte 2 bois et 45 secondes de travail ; chaque niveau suivant, le prix et la durée d'une amélioration de la maison. Une exploitation n'a que des travaux à la fois. Tous voient ces niveaux aux modèles.
+- **Extensions** : une exploitation bâtie démarre simple. Dès son niveau 1, le joueur lui ajoute une réserve et, au champ de nourriture, un moulin, à la scierie, une scie à eau et une pépinière ou, à la carrière des Français, une indigoterie, depuis son menu en cercle. Chacune monte jusqu'au niveau 5, sans dépendre du niveau de la maison. La bâtir coûte 2 bois et 45 secondes de travail ; chaque niveau suivant, le prix et la durée d'une amélioration de la maison. Une exploitation n'a que des travaux à la fois. Tous voient ces niveaux aux modèles.
 - **Réserve** : elle garde 1 cargaison par niveau, donc 5 au niveau 5. Les ouvriers préparent la cargaison suivante pendant que la charrette est en route ou attend devant un stock plein ; réserve pleine, l'exploitation s'arrête. Sans réserve, ils attendent le retour de la charrette. Le menu de l'exploitation dit combien de cargaisons attendent ; un adversaire n'en sait rien. Une exploitation prise garde sa réserve bâtie mais perd ce qu'elle contient ; une scierie ou une cabane détruite perd tout.
 - **Moulin** : il ajoute 10 % de production par niveau à son champ, donc 50 % au niveau 5, en plus de ce que donne la maison. La cabane de pêcheur n'en profite pas.
+- **Scie à eau** : elle ajoute 10 % de production par niveau à sa scierie, donc 50 % au niveau 5, comme le moulin à son champ.
+- **Pépinière** : à moins de 20 unités de sa scierie, les arbres coupés repoussent 20 % plus vite par niveau, donc deux fois plus vite au niveau 5. Entre deux pépinières, la meilleure compte. Un arbre qui attend déjà finit d'abord son stade à l'ancienne vitesse.
+- Le domaine de la scierie est clos, comme celui du champ : la pépinière et la scie à eau se dressent de chaque côté de la cour, aux couleurs du camp, un modèle par niveau, et la clôture s'agrandit de leur côté quand on les bâtit. Leur place est gardée dès que la scierie est posée : aucun bâtiment, aucun arbre, aucune route. La scierie demande donc un terrain libre à 4,4 unités de chaque côté, un peu plus en pente que sous elle s'il le faut, et sa route arrive par la façade.
 - **Indigoterie** : extension de la carrière, que seuls les Français savent bâtir et améliorer. Elle donne 1 indigo toutes les 6 minutes au niveau 1, et gagne à chaque niveau autant de vitesse qu'une exploitation. Elle travaille à part de la carrière, avec sa propre charrette et sans réserve, et s'arrête la nuit. Elle se dresse dans la cour, dont la clôture s'agrandit de 6 unités ; la carte garde cette place dès le début, à toutes les carrières.
 - **Indigo** : la teinture bleue que les autres convoitent. Exporté, il rapporte 50 points, comme l'or. Pris à l'abordage, il en rapporte 100 au lieu de 50. Qui prend une colonie garde son indigoterie, et elle travaille pour lui au niveau où elle est.
 - Le champ, la maison et le moulin forment un seul domaine agricole. Le moulin est à côté de la maison, sans la toucher : quand on le bâtit, la clôture de la cour s'agrandit de 6 unités de ce côté. La carte garde cette place dès le début : ni arbre, ni bâtiment, ni route. Tour de moellons des Antilles, tour à la chaux ou moulin de planches sur pivot selon le camp, il a un modèle par niveau : plus grand, puis des sacs, un balcon, un appentis et un pavillon. Ses ailes tournent le jour et s'arrêtent la nuit.
@@ -691,7 +699,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Poisson | longueur | 2,1 |
 | Ara, ailes ouvertes | envergure | 1,5 |
 | Dauphin | longueur | 2,5 |
-| Baleine à bosse | longueur | 8,0 |
+| Baleine à bosse | longueur | 8,9 |
 | Baleine bleue | longueur | 11,2 |
 | Cachalot | longueur | 9,2 |
 | Baleinière | longueur de la coque | 2,8 |
