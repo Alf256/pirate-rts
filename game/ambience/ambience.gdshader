@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 #include "res://game/storms/wind.gdshaderinc"
-// Ombre des nuages, averse et brume, en un seul passage. Le point de la carte se retrouve
+// Averse et brume, en un seul passage. Le point de la carte se retrouve
 // derrière chaque pixel : la brume reste au ras de l'eau, mâts et collines en dépassent.
 
 uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
@@ -10,7 +10,6 @@ uniform sampler2D rain : filter_linear_mipmap, repeat_enable;
 
 uniform float mist = 0.0;
 uniform float shower = 0.0;
-uniform float clouds = 0.0;
 uniform vec2 mist_place = vec2(0.0);
 uniform vec2 shower_place = vec2(0.0);
 // Chemin parcouru par le vent.
@@ -18,12 +17,10 @@ uniform vec2 drift = vec2(0.0);
 uniform vec3 mist_color : source_color = vec3(0.9);
 uniform vec3 rain_color : source_color = vec3(0.76, 0.84, 0.92);
 
-// Côté des motifs : les coins de brume, les zones de pluie, les nuages.
+// Côté des motifs : les coins de brume, les zones de pluie.
 const float MIST_SIZE = 1500.0;
 const float SHOWER_SIZE = 2300.0;
-const float CLOUD_SIZE = 1000.0;
 const float MOST_MIST = 0.55;
-const float MOST_SHADE = 0.46;
 // La brume s'éclaircit de moitié à peu près à cette hauteur.
 const float MIST_HEIGHT = 11.0;
 
@@ -50,11 +47,6 @@ void fragment() {
 	vec2 place = world.xz;
 	float calm = 1.0 - gale_at(place).z;
 	vec4 result = vec4(0.0);
-	if (clouds > 0.0) {
-		vec2 at = (place - drift * 2.2) / CLOUD_SIZE;
-		float bank = textureLod(noise, at, 3.5).r + (textureLod(noise, at * 3.1, 3.0).g - 0.5) * 0.3;
-		result = over(result, vec3(0.02, 0.04, 0.1), MOST_SHADE * clouds * smoothstep(0.46, 0.58, bank));
-	}
 	if (shower > 0.0) {
 		float zone = textureLod(noise, place / SHOWER_SIZE + shower_place, 4.0).r;
 		zone = shower * calm * smoothstep(0.42, 0.56, zone);

@@ -12,7 +12,7 @@ void vertex() {
 	vec3 at = MODEL_MATRIX[3].xyz + vec3(
 		sin(time * 0.7) * 2.0 + sin(time * 1.7) * 0.6, sin(time * 0.9) * 0.9, cos(time * 0.6) * 2.0
 	);
-	vec2 corner = (UV * 2.0 - 1.0) * 0.7;
+	vec2 corner = (UV * 2.0 - 1.0) * 0.6;
 	VERTEX = at + INV_VIEW_MATRIX[0].xyz * corner.x + INV_VIEW_MATRIX[1].xyz * corner.y;
 	glow = strength * smoothstep(-0.2, 0.8, sin(time * 1.9 + dice.y * 6.3));
 }

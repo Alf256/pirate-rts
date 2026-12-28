@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## L'ambiance : brume du matin, météo légère, vent du soir et lucioles.
+## L'ambiance : brume du matin, averse légère et lucioles.
 
 const DAYS: int = 400
 const PLAYER_ID: int = 1
@@ -21,42 +21,26 @@ func test_one_morning_in_three_is_misty_and_clears_before_full_day() -> void:
 		assert_int(misty).is_between(int(DAYS * 0.26), int(DAYS * 0.42))
 
 
-func test_light_weather_comes_at_most_once_a_day() -> void:
+func test_a_light_shower_comes_at_most_once_a_day() -> void:
 	var balance := Balance.new()
-	var cloudy: int = 0
 	var rainy: int = 0
 	for day: int in DAYS:
 		var arrivals: int = 0
-		var rains: bool = false
 		var before: float = 0.0
 		for step: int in 111:
 			var now: Ambience = Ambience.at(balance, day * _length(balance) + step * 6.0, 7)
-			if before == 0.0 and now.clouds > 0.0:
+			if before == 0.0 and now.shower > 0.0:
 				arrivals += 1
-			before = now.clouds
-			rains = rains or now.shower > 0.0
-			assert_float(now.shower).is_less_equal(now.clouds)
+			before = now.shower
 		assert_int(arrivals).is_less_equal(1)
-		cloudy += arrivals
-		rainy += int(rains)
-	assert_int(cloudy).is_between(int(DAYS * 0.55), int(DAYS * 0.75))
-	assert_int(rainy).is_between(int(DAYS * 0.25), int(DAYS * 0.46))
+		rainy += arrivals
+	assert_int(rainy).is_between(int(DAYS * 0.27), int(DAYS * 0.45))
 
 
-func test_the_wind_blows_at_dusk_and_fireflies_at_night() -> void:
+func test_fireflies_come_out_at_night_only() -> void:
 	var balance := Balance.new()
-	var windy: int = 0
-	for day: int in DAYS:
-		var start: float = day * _length(balance)
-		var dusk: Ambience = Ambience.at(balance, start + balance.day_duration + 25.0, 7)
-		windy += int(dusk.gust > 0.9)
-		var noon: Ambience = Ambience.at(balance, start + balance.day_duration * 0.5, 7)
-		assert_float(noon.gust).is_zero()
-		assert_float(noon.fireflies).is_zero()
-		var night: Ambience = Ambience.at(balance, start + balance.day_duration + 180.0, 7)
-		assert_float(night.gust).is_zero()
-		assert_float(night.fireflies).is_equal(1.0)
-	assert_int(windy).is_between(int(DAYS * 0.6), int(DAYS * 0.8))
+	assert_float(Ambience.at(balance, balance.day_duration * 0.5, 7).fireflies).is_zero()
+	assert_float(Ambience.at(balance, balance.day_duration + 180.0, 7).fireflies).is_equal(1.0)
 
 
 func test_two_matches_have_different_skies() -> void:
@@ -105,31 +89,15 @@ func test_the_scene_draws_only_what_is_there() -> void:
 	display.set_process(false)
 	for part: Node3D in _parts(display):
 		assert_bool(part.visible).is_false()
-	var evening := Ambience.new()
-	evening.gust = 1.0
-	display.show_ambience(evening)
-	assert_array(_shown(display)).is_equal([false, true, true, false])
 	var night := Ambience.new()
 	night.fireflies = 1.0
 	display.show_ambience(night)
-	assert_array(_shown(display)).is_equal([false, false, false, true])
-	assert_int((_parts(display)[3] as MultiMeshInstance3D).multimesh.instance_count).is_greater(500)
+	assert_array(_shown(display)).is_equal([false, true])
+	assert_int((_parts(display)[1] as MultiMeshInstance3D).multimesh.instance_count).is_greater(20)
 	var morning := Ambience.new()
 	morning.mist = 1.0
 	display.show_ambience(morning)
-	assert_array(_shown(display)).is_equal([true, false, false, false])
-
-
-## En plein jour, seuls les nuages changent la lumière, qui revient ensuite exactement.
-func test_clouds_soften_the_sun() -> void:
-	var sun: DirectionalLight3D = auto_free(DirectionalLight3D.new())
-	sun.light_energy = 2.0
-	var light: DayLight = auto_free(DayLight.new())
-	light.setup(sun, Environment.new())
-	light.show_night(0.0, false, DayCycle.Moon.HALF, 1.0)
-	assert_float(sun.light_energy).is_less(1.6)
-	light.show_night(0.0)
-	assert_float(sun.light_energy).is_equal(2.0)
+	assert_array(_shown(display)).is_equal([true, false])
 
 
 func _create_match() -> Match:
@@ -146,7 +114,7 @@ func _length(balance: Balance) -> float:
 	return balance.day_duration + balance.night_duration + 2.0 * balance.twilight_duration
 
 
-## Voile, feuilles, rubans, lucioles.
+## Voile, puis lucioles.
 func _parts(display: AmbienceDisplay) -> Array:
 	return display.get_children()
 

@@ -3,26 +3,18 @@ extends Node3D
 ## Dessine l'ambiance du moment sous le brouillard de guerre. Elle ne lit que l'heure, le vent
 ## et la carte : jamais les navires.
 
-const BREEZE: Shader = preload("res://game/ambience/breeze.gdshader")
-const LEAF: Shader = preload("res://game/ambience/leaf.gdshader")
 const FIREFLY: Shader = preload("res://game/ambience/firefly.gdshader")
-const LEAVES: int = 170
-const BREEZES: int = 34
-const RIBBON_STEPS: int = 20
-const SWARMS: int = 2400
-const SWARM_SIZE: int = 4
+const TREES_PER_FIREFLY: int = 5
 ## Chemin du vent en une seconde.
 const PACE: float = 9.0
-## Hauteur de vue pour laquelle feuilles et rubans ont leur taille vraie, et largeur du carré
-## qui se répète, en hauteurs de vue.
-const CLOSE_VIEW: float = 60.0
-const TILE: float = 3.2
+## Rayon où l'on cherche des arbres, en hauteurs de vue, et le plus petit.
+const FIREFLY_REACH: float = 1.3
+const NEAREST_REACH: float = 70.0
 ## Vue de loin, on ne distingue plus les lucioles.
 const FIREFLY_VIEW: float = 130.0
 const MIST_BRIGHT: Color = Color(0.93, 0.92, 0.9)
 ## Part de la teinte du ciel que la brume perd.
 const MIST_GREY: float = 0.6
-const EVERYWHERE := AABB(Vector3.ONE * -9000.0, Vector3.ONE * 18000.0)
 
 ## Ce qui est montré en ce moment.
 var ambience := Ambience.new()
@@ -34,12 +26,13 @@ var _drift: Vector2 = Vector2.ZERO
 var _map: SeaMap
 var _felled: Dictionary[int, bool]
 var _environment: Environment
+## Endroit où les lucioles sont posées en ce moment.
+var _lit_center: Vector2 = Vector2.INF
+var _lit_reach: float = 0.0
 
 @onready var _veil: MeshInstance3D = $Veil
 @onready var _veil_material: ShaderMaterial = _veil.material_override
-@onready var _leaves: MultiMeshInstance3D = _scatter(LEAF, QuadMesh.new(), LEAVES)
-@onready var _breezes: MultiMeshInstance3D = _scatter(BREEZE, _ribbon(), BREEZES)
-@onready var _fireflies: MultiMeshInstance3D = _scatter(FIREFLY, QuadMesh.new(), 0)
+@onready var _fireflies: MultiMeshInstance3D = _create_fireflies()
 
 
 ## `felled` : arbres abattus, tenu à jour par `MapDisplay`.
@@ -66,26 +59,17 @@ func _process(delta: float) -> void:
 
 func show_ambience(shown: Ambience) -> void:
 	ambience = shown
-	_veil.visible = shown.mist > 0.0 or shown.shower > 0.0 or shown.clouds > 0.0
+	_veil.visible = shown.mist > 0.0 or shown.shower > 0.0
 	if _veil.visible:
 		_show_veil()
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	_leaves.visible = shown.gust > 0.0 and camera != null
-	_breezes.visible = _leaves.visible
-	if _leaves.visible:
-		_show_gust(camera)
-	var had_fireflies: bool = _fireflies.visible
-	_fireflies.visible = (
-		shown.fireflies > 0.0 and camera != null and camera.size < FIREFLY_VIEW
-	)
+	var camera := get_viewport().get_camera_3d() as MatchCamera
+	_fireflies.visible = shown.fireflies > 0.0 and camera != null and camera.size < FIREFLY_VIEW
 	if _fireflies.visible:
-		if not had_fireflies:
-			_place_fireflies()
-		_material_of(_fireflies).set_shader_parameter(&"strength", shown.fireflies)
+		_show_fireflies(camera)
 
 
 func _show_veil() -> void:
-	for force: StringName in [&"mist", &"shower", &"clouds", &"mist_place", &"shower_place"]:
+	for force: StringName in [&"mist", &"shower", &"mist_place", &"shower_place"]:
 		_veil_material.set_shader_parameter(force, ambience.get(force))
 	_veil_material.set_shader_parameter(&"drift", _drift)
 	# La brume prend la teinte du ciel : blanche, elle luirait dans la nuit.
@@ -96,75 +80,55 @@ func _show_veil() -> void:
 	)
 
 
-func _show_gust(camera: Camera3D) -> void:
-	# Le carré change de taille par paliers : rien ne glisse pendant le zoom.
-	var step: float = pow(2.0, maxf(roundf(log(camera.size / CLOSE_VIEW) / log(2.0)), 0.0))
-	var middle: Vector2 = Vector2.ZERO
-	if camera is MatchCamera:
-		middle = (camera as MatchCamera).center()
-	var ground: float = maxf(_map.height_at(middle), 0.0)
-	for node: MultiMeshInstance3D in [_leaves, _breezes]:
-		var material: ShaderMaterial = _material_of(node)
-		material.set_shader_parameter(&"strength", ambience.gust)
-		material.set_shader_parameter(&"tile", CLOSE_VIEW * TILE * step)
-		material.set_shader_parameter(&"size", sqrt(step))
-		material.set_shader_parameter(&"drift", _drift)
-		material.set_shader_parameter(&"center", Vector3(middle.x, ground, middle.y))
+func _show_fireflies(camera: MatchCamera) -> void:
+	(_fireflies.material_override as ShaderMaterial).set_shader_parameter(
+		&"strength", ambience.fireflies
+	)
+	# Un sommet se voit bien au-dessus de son pied : on cherche plus large que l'écran.
+	var reach: float = maxf(camera.size * FIREFLY_REACH, NEAREST_REACH)
+	if (
+		reach > _lit_reach or reach < _lit_reach * 0.4
+		or camera.center().distance_to(_lit_center) > _lit_reach * 0.25
+	):
+		_place_fireflies(camera.center(), reach * 1.25)
 
 
-## Chaque nuit, près d'arbres encore debout, les mêmes chez tous.
-func _place_fireflies() -> void:
+## Près d'arbres encore debout, autour de ce qu'on regarde. Chacune garde sa place : elle tient
+## à son arbre, pas à la vue.
+func _place_fireflies(center: Vector2, reach: float) -> void:
+	_lit_center = center
+	_lit_reach = reach
 	var forest: Forest = _map.forest()
-	var places: Array[Vector3] = []
-	var gap: int = maxi(forest.size() / SWARMS, 1)
-	var random := RandomNumberGenerator.new()
-	random.seed = _sky_seed
-	for tree: int in range(0, forest.size(), gap):
-		if _felled.has(tree):
-			continue
-		var root: Vector3 = forest.place_of(tree).origin
-		for _firefly: int in SWARM_SIZE:
-			var away: Vector2 = Vector2.from_angle(random.randf() * TAU) * random.randf_range(1.5, 6.0)
-			places.append(root + Vector3(away.x, random.randf_range(2.5, 9.0), away.y))
+	var trees: PackedInt32Array = []
+	for tree: int in forest.near(center, reach):
+		if tree % TREES_PER_FIREFLY == 0 and not _felled.has(tree):
+			trees.append(tree)
 	var swarm: MultiMesh = _fireflies.multimesh
-	swarm.instance_count = places.size()
-	for index: int in places.size():
-		swarm.set_instance_transform(index, Transform3D(Basis.IDENTITY, places[index]))
-		swarm.set_instance_custom_data(index, _dice(random))
+	swarm.instance_count = trees.size()
+	var random := RandomNumberGenerator.new()
+	for index: int in trees.size():
+		random.seed = trees[index]
+		var away: Vector2 = Vector2.from_angle(random.randf() * TAU) * random.randf_range(1.5, 6.0)
+		var root: Vector3 = forest.place_of(trees[index]).origin
+		swarm.set_instance_transform(index, Transform3D(
+			Basis.IDENTITY, root + Vector3(away.x, random.randf_range(3.0, 9.5), away.y)
+		))
+		swarm.set_instance_custom_data(
+			index, Color(random.randf(), random.randf(), random.randf(), random.randf())
+		)
 
 
-func _scatter(shader: Shader, mesh: Mesh, count: int) -> MultiMeshInstance3D:
+func _create_fireflies() -> MultiMeshInstance3D:
 	var node := MultiMeshInstance3D.new()
 	var material := ShaderMaterial.new()
-	material.shader = shader
+	material.shader = FIREFLY
 	material.render_priority = SeaSpray.UNDER_FOG
 	node.material_override = material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.custom_aabb = EVERYWHERE
 	node.visible = false
 	node.multimesh = MultiMesh.new()
 	node.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	node.multimesh.use_custom_data = true
-	node.multimesh.mesh = mesh
-	node.multimesh.instance_count = count
-	var random := RandomNumberGenerator.new()
-	random.seed = count
-	for index: int in count:
-		node.multimesh.set_instance_transform(index, Transform3D.IDENTITY)
-		node.multimesh.set_instance_custom_data(index, _dice(random))
+	node.multimesh.mesh = QuadMesh.new()
 	add_child(node)
 	return node
-
-
-static func _ribbon() -> QuadMesh:
-	var mesh := QuadMesh.new()
-	mesh.subdivide_width = RIBBON_STEPS
-	return mesh
-
-
-static func _dice(random: RandomNumberGenerator) -> Color:
-	return Color(random.randf(), random.randf(), random.randf(), random.randf())
-
-
-static func _material_of(node: MultiMeshInstance3D) -> ShaderMaterial:
-	return node.material_override
