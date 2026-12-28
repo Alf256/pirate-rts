@@ -37,7 +37,7 @@ func test_a_guest_picks_their_own_style_in_the_lobby() -> void:
 
 func test_every_plant_has_its_drawing() -> void:
 	assert_array(CartoonPlants.create_meshes().keys()).contains_exactly_in_any_order(
-		Vegetation.MODELS.keys()
+		Vegetation.MODELS.keys() + CartoonPlants.WILD_CROPS.values()
 	)
 
 
