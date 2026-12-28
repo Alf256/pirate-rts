@@ -26,10 +26,13 @@ uniform vec4 map_area = vec4(0.0, 0.0, 1.0, 1.0);
 
 varying vec3 ground;
 varying vec3 up;
+// Terre retournée par un boulet ou une pelle, et profondeur du trou, de 0 à 1.
+varying vec2 dug;
 
 void vertex() {
 	ground = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	up = NORMAL;
+	dug = 1.0 - COLOR.rg;
 }
 
 // Une seconde lecture, plus large et tournée, casse la répétition vue de loin. Une autre,
@@ -92,7 +95,7 @@ void fragment() {
 	// Sous la roche pleine, aucun sol ne se voit : rien à lire.
 	vec3 color = vec3(0.0);
 	vec3 surface = vec3(0.0);
-	bool is_soil = stone < 1.0;
+	bool is_soil = stone < 1.0 || dug.x > 0.0;
 	if (is_soil) {
 		color = paint(SAND, place, dx, dy) * mix(vec3(0.72, 0.68, 0.62), vec3(0.9, 0.87, 0.83), smoothstep(0.35, 0.65, broad.g + (fine.g - 0.5) * 0.4));
 		surface = surface_at(SAND, place, dx, dy);
@@ -121,6 +124,15 @@ void fragment() {
 	if (is_soil && earth > 0.001) {
 		add(color, surface, earth, paint(EARTH, place, dx, dy) * mix(vec3(1.18, 1.25, 1.25), vec3(0.64, 0.75, 0.73), swamp), surface_at(EARTH, place, dx, dy));
 	}
+	if (dug.x > 0.001) {
+		// Terre fraîche, plus sombre au fond.
+		float churned = smoothstep(0.15, 0.75, dug.x + (fine.b - 0.5) * 0.7);
+		vec3 soil = paint(EARTH, place * 1.7, dx * 1.7, dy * 1.7) ;
+		soil = mix(vec3(dot(soil, vec3(0.33))) * vec3(1.12, 0.96, 0.78), soil, 0.45);
+		soil *= mix(1.0, 0.42, clamp(dug.y * 1.8, 0.0, 1.0));
+		add(color, surface, churned, soil, surface_at(EARTH, place * 1.7, dx * 1.7, dy * 1.7));
+	}
+	stone *= 1.0 - smoothstep(0.05, 0.4, dug.x);
 	vec3 spot = ground / (TILE * CLIFF_TILE);
 	vec3 spot_dx = dFdx(spot);
 	vec3 spot_dy = dFdy(spot);

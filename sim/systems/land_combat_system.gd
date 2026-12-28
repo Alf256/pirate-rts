@@ -300,6 +300,10 @@ func _fire(
 	var hits: float = power * state.balance.soldiers_hit_share * (
 		state.balance.weapon_factor(soldiers, &"hit")
 	)
+	if soldiers.weapon == SoldiersWeapon.CANNON and not is_hand_to_hand and (
+		foe.kind in [Kind.SOLDIERS, Kind.CART]
+	):
+		GroundSystem.strike(state, soldiers.position, foe.position, state.balance.cannon_scatter)
 	match foe.kind:
 		Kind.SOLDIERS:
 			var unit: Soldiers = state.soldiers[foe.id]
@@ -352,7 +356,13 @@ static func _advantage(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> f
 	return factor
 
 
-## Le boulet d'un port ou la balle d'une guérite touche des soldats à terre.
+## Un boulet touche des soldats à terre, et creuse le sol.
+static func hit_by_cannon(state: Match, from: Vector2, unit: Soldiers, hits: float) -> void:
+	GroundSystem.strike(state, from, unit.position, state.balance.cannon_scatter)
+	hit_from_afar(state, unit, hits)
+
+
+## Un boulet ou la balle d'une guérite touche des soldats à terre.
 static func hit_from_afar(state: Match, unit: Soldiers, hits: float) -> void:
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))

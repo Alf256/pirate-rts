@@ -45,11 +45,14 @@ var _view: PlayerView
 ## Dernier coup vu : là où il tombe, sa direction, s'il projette, et le temps avant l'impact.
 var _blow: Array = []
 var _ground: Callable
+var _dug_rise: Callable
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
-func setup(ground: Callable) -> void:
+## `dug_rise` : ce qu'un trou y ajoute, ou lui retire.
+func setup(ground: Callable, dug_rise: Callable = Callable()) -> void:
 	_ground = ground
+	_dug_rise = dug_rise
 
 
 func set_chosen(soldiers_ids: Array[int]) -> void:
@@ -149,6 +152,7 @@ func _show_loss(event: MatchEvent) -> void:
 	var node: SoldiersNode = SOLDIERS_SCENE.instantiate()
 	add_child(node)
 	node.position = _place_at(event.data["position"] as Vector2)
+	node.dug_rise = _dug_rise
 	node.set_unit(event.data["faction"] as int, event.data["weapon"] as int)
 	node.show_weapon(STANCES[event.data["weapon"]])
 	node.show_place(node.position)
@@ -172,6 +176,7 @@ func _add(soldiers: Soldiers, place: Vector3) -> void:
 	var node: SoldiersNode = SOLDIERS_SCENE.instantiate()
 	add_child(node)
 	node.position = place
+	node.dug_rise = _dug_rise
 	node.set_unit(soldiers.faction, soldiers.weapon)
 	node.show_count(soldiers.count, true)
 	var bar: HullBar = BAR_SCENE.instantiate()

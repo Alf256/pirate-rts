@@ -11,7 +11,9 @@ const TREES: String = "trees"
 ## Annonce tous les arbres déjà abattus à un joueur qui revient.
 static func tell_felled(state: Match, player_id: int) -> void:
 	if not state.felled.is_empty():
-		_announce(state, PackedInt32Array(state.felled.keys()), [player_id])
+		_announce(state, PackedInt32Array(state.felled.keys().filter(
+			func(tree: int) -> bool: return not state.shelled.has(tree)
+		)), [player_id])
 		RegrowthSystem.tell_growth(state, player_id)
 
 

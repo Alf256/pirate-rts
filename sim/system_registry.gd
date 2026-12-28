@@ -65,6 +65,8 @@ static func create_all() -> Array[GameSystem]:
 		WatchtowerSystem.new(),
 		WeaponSystem.new(),
 		LandCombatSystem.new(),
+		# Après tous les tirs.
+		GroundSystem.new(),
 		WhaleRamSystem.new(),
 		PowderBarrelSystem.new(),
 		LastStandSystem.new(),

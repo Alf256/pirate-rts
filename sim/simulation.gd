@@ -53,6 +53,7 @@ func set_absent(player_id: int, absent: bool) -> void:
 	_state.players[player_id].is_absent = absent
 	if not absent:
 		Woodcutting.tell_felled(_state, player_id)
+		GroundSystem.tell_known(_state, player_id)
 	else:
 		for ship: Ship in _state.ships.values():
 			if ship.owner_id == player_id:

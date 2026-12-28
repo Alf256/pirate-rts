@@ -263,3 +263,16 @@ func test_a_bayonet_strikes_without_smoke() -> void:
 	assert_float(_value(node, 0, &"strike")).is_greater(0.5)
 	_wait(node, 1.0)
 	assert_float(_value(node, 0, &"loading")).is_equal(0.0)
+
+
+func test_each_man_keeps_his_feet_on_the_dug_ground() -> void:
+	var node: SoldiersNode = _unit(Faction.FRENCH)
+	var man: MeshInstance3D = node._figures[0].mesh
+	var other: MeshInstance3D = node._figures[SIZE - 1].mesh
+	var before: float = man.global_position.y
+	var hole: Vector2 = MapSpace.to_map(man.global_position)
+	node.dug_rise = func(point: Vector2) -> float:
+		return -0.5 if point.distance_to(hole) < 0.05 else 0.0
+	_wait(node, 1.0)
+	assert_float(man.global_position.y).is_equal_approx(before - 0.5, 0.02)
+	assert_float(other.global_position.y).is_equal_approx(before, 0.02)
