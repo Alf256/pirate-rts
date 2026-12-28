@@ -370,8 +370,9 @@ static func hit_by_cannon(state: Match, from: Vector2, unit: Soldiers, hits: flo
 	hit_from_afar(state, unit, hits)
 
 
-## Un boulet ou la balle d'une guérite touche des soldats à terre.
+## Un boulet ou la balle d'une guérite touche des soldats à terre. Un creux en arrête une partie.
 static func hit_from_afar(state: Match, unit: Soldiers, hits: float) -> void:
+	hits *= lerpf(1.0, state.balance.cover_hit, unit.cover)
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
 	_wound(state, unit, hits)
