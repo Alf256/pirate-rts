@@ -55,6 +55,38 @@ func test_a_village_builds_its_storehouse_without_a_quay() -> void:
 	assert_array(_village().find_children("Floor", "", true, false)).is_empty()
 
 
+func test_a_taken_village_keeps_its_granary_in_town() -> void:
+	var village: Port = _state.ports_of(1)[0]
+	village.add_building(Building.WAREHOUSE, Vector2(-30, 20))
+	village.building_levels[0] = 3
+	_show()
+	village.owner_id = 2
+	_show()
+	assert_str(_village().building_model(Building.WAREHOUSE).scene_file_path).is_equal(
+		FactionModels.VILLAGE[Building.WAREHOUSE].resource_path
+	)
+
+
+func test_the_menu_of_a_village_has_no_group_to_extend_it() -> void:
+	var menu: PortActions = auto_free(
+		(load("res://game/ports/port_actions.tscn") as PackedScene).instantiate()
+	)
+	add_child(menu)
+	menu.show_view(_simulation.view_for(1))
+	menu.show_selected(_state.ports_of(1)[0].id)
+	assert_bool(menu._offers.has(PortActions.Group.EXTEND)).is_false()
+	for key: StringName in [
+		PortActions.UPGRADE_PORT, BuildingSystem.ORDERS[Building.WAREHOUSE],
+	]:
+		assert_object(menu.button_for(key)).is_not_null()
+	var asked: Array = []
+	menu.place_wanted.connect(func(building: int, _port: int) -> void: asked.append(building))
+	menu._on_order_given(BuildingSystem.build_order(
+		_state.ports_of(1)[0].id, Building.WAREHOUSE, Vector2.ZERO
+	))
+	assert_array(asked).contains_exactly([Building.WAREHOUSE])
+
+
 func test_the_slip_holds_an_outrigger_and_never_a_xebec() -> void:
 	var port: Port = _state.ports_of(1)[0]
 	port.build_duration = 10.0

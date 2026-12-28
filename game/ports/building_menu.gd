@@ -178,8 +178,9 @@ func _building_target(port: Port, building: int, place: Vector2) -> Target:
 	target.port_id = port.id
 	target.place = place
 	target.spots[place] = HOUSE_RADIUS
-	if building in PortWing.PIECES:
-		for spot: Vector2 in PortExtension.wing_at(_map, building, place).spine():
+	var wing: PortWing = PortExtension.wing_at(_map, building, place)
+	if wing != null:
+		for spot: Vector2 in wing.spine():
 			target.spots[spot] = HOUSE_RADIUS
 	var index: int = port.building_at(place)
 	if Building.is_exploitation(building) and index >= 0:
@@ -355,18 +356,24 @@ func _show_farm(port: Port, index: int) -> void:
 		Deposit.exploitation(goods, faction) if index < 0 else Building.title(building, faction)
 	)
 	_level.text = "Niveau %d sur %d" % [level, Balance.MAX_LEVEL] if (
-		building == Building.FISHING_HUT or faction == Faction.ISLANDER
+		building == Building.FISHING_HUT
 	) else "%s, niveau %d sur %d" % [Farmhouse.title(level), level, Balance.MAX_LEVEL]
 	_effect.text = ExploitationActions.cadence(
 		_view.balance(), port, goods, level,
 		FarmExtension.speed_level(port, goods, index)
 	)
+	# Ses exploitations n'ont pas de niveaux, sauf celles qu'un autre camp a améliorées.
+	var is_plain: bool = faction == Faction.ISLANDER
+	if is_plain:
+		_level.text = "Niveau %d" % level if level > 1 else ""
 	var wait: float = DayCycle.time_to_work(_view.balance(), _view.time)
 	if wait > 0.0:
 		_effect.text = "Arrêt de nuit, reprise dans %s" % Countdown.text(wait)
 	_effect.text += ExploitationActions.describe_reserve(_view, port, goods, index)
 	var actions: Array[BarAction] = []
-	if index < 0:
+	if is_plain:
+		pass
+	elif index < 0:
 		actions.append(ExploitationActions.upgrade(_view, port, _goods))
 	else:
 		actions.append(ExploitationActions.upgrade_building(_view, port, index))

@@ -230,7 +230,11 @@ func test_a_captured_building_keeps_its_own_people() -> void:
 		state.add_player(1, faction)
 		var port: Port = state.add_port(1, Vector2.ZERO)
 		for building: int in _buildings():
-			port.add_building(building, Vector2(15 * building + 15, 0))
+			# Les ailes n'ont qu'une place.
+			port.add_building(building, (
+				PortExtension.place_of(state.map, port.position, building)
+				if building in PortWing.PIECES else Vector2(15 * building + 15, 0)
+			))
 		_displays.clear()
 		var node: PortNode = _shown_to(1, state, port)
 		assert_int(node.building_count()).is_equal(_buildings().size())

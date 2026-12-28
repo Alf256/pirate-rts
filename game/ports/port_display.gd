@@ -94,7 +94,7 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 		var place: Vector2 = port.building_places[index]
 		node.add_building(building, place, building_yaw(
 			_map, building, place, port.building_turns[index]
-		), _wing_of(port, building))
+		), _wing_at(building, place))
 		_clear(port, building, place, balance)
 	var risen: Array[Worksite] = _new_extensions(port, sites)
 	for index: int in port.buildings.size():
@@ -123,7 +123,7 @@ func _show_buildings(port: Port, sites: Array[Worksite], balance: Balance) -> vo
 		if not node.has_worksite(site.id):
 			node.add_worksite(site.id, site.building, site.place, building_yaw(
 				_map, site.building, site.place, site.turn
-			), _wing_of(port, site.building))
+			), _wing_at(site.building, site.place))
 			_clear(port, site.building, site.place, balance)
 		node.show_worksite(site.id, site.progress())
 	for site: Worksite in risen:
@@ -169,7 +169,7 @@ func _level_under(port: Port, site: Worksite, index: int) -> int:
 
 ## Rien ne pousse plus là où l'on bâtit. Une aile du port dépasse la place d'un bâtiment.
 func _clear(port: Port, building: int, place: Vector2, balance: Balance) -> void:
-	var wing: PortWing = _wing_of(port, building)
+	var wing: PortWing = _wing_at(building, place)
 	if wing == null:
 		ground_taken.emit(place, (
 			SawmillYard.RADIUS if building == Building.SAWMILL else balance.radius_of(building)
@@ -180,8 +180,8 @@ func _clear(port: Port, building: int, place: Vector2, balance: Balance) -> void
 
 
 ## L'aile que ce bâtiment ajoute au port, ou null.
-func _wing_of(port: Port, building: int) -> PortWing:
-	return _map.port_plan(port.position).wings.get(building)
+func _wing_at(building: int, place: Vector2) -> PortWing:
+	return PortExtension.wing_at(_map, building, place)
 
 
 ## À faire avant de poser les modèles sur le sol. Une aile aplanit la plage tout du long.
@@ -232,7 +232,7 @@ func _level_yard(
 func _ground_of(port: Port, building: int, place: Vector2) -> PackedVector2Array:
 	if building == Building.FORT:
 		return _map.port_plan(port.position).citadel_ground()
-	var wing: PortWing = _wing_of(port, building)
+	var wing: PortWing = _wing_at(building, place)
 	return PackedVector2Array([place]) if wing == null else wing.spine()
 
 

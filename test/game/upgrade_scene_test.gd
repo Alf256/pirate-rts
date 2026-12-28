@@ -71,7 +71,11 @@ func test_every_level_adds_a_detail_to_the_model() -> void:
 		func(building: int) -> bool: return building != Building.SAWMILL
 	)
 	for building: int in buildings:
-		_port.add_building(building, Vector2.from_angle(building) * 14.0)
+		# Hors de son aile, un entrepôt est un grenier de village.
+		_port.add_building(building, (
+			PortExtension.place_of(_state.map, _port.position, building)
+			if building == Building.WAREHOUSE else Vector2.from_angle(building) * 14.0
+		))
 	for level: int in range(1, Balance.MAX_LEVEL + 1):
 		_port.level = level
 		_port.building_levels.fill(level)

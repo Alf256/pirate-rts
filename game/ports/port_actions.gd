@@ -26,6 +26,7 @@ const OPENINGS: Dictionary[int, StringName] = {
 const UNDER_WAY: String = "Des ouvriers y travaillent"
 ## Ce qui est bâti s'améliore depuis son propre menu.
 const IMPROVE_BUILDING: String = "Déjà bâti : cliquez dessus pour l'améliorer"
+const BUILT: String = "Déjà bâti"
 const IMPROVE_FORT: String = "Déjà bâti : améliorez-le dans « Soldats »"
 const IMPROVE_EXPLOITATION: String = "Déjà bâtie : cliquez dessus pour l'améliorer"
 const SHIP_ICON: Texture2D = preload("res://assets/hud/ship.png")
@@ -89,7 +90,7 @@ func _on_order_given(order: Order) -> void:
 	if order.type == OpeningSystem.OPEN:
 		deposit_wanted.emit(order.goods, _port_id)
 	elif order.type in BuildingSystem.ORDERS.values() and not PortExtension.is_extension(
-		BuildingSystem.ORDERS.find_key(order.type)
+		BuildingSystem.ORDERS.find_key(order.type), _is_village()
 	):
 		place_wanted.emit(BuildingSystem.ORDERS.find_key(order.type), _port_id)
 	else:
@@ -115,16 +116,18 @@ func _refresh() -> void:
 		offered.erase(Building.LIGHTHOUSE)
 		offered.erase(Building.WRECKERS_LIGHT)
 	for building: int in offered:
-		if PortExtension.is_extension(building):
+		if PortExtension.is_extension(building, _is_village()):
 			extensions.append(_building_action(building, port))
 		elif not Building.is_exploitation(building) and not port.has_building(building):
 			buildings.append(_building_action(building, port))
-	_offers = {
-		Group.BUILD: buildings, Group.EXTEND: extensions, Group.HARVEST: _opening_actions(port),
-	}
-	var is_village: bool = Barracks.is_village_of(_view.balance(), _view.player_id)
+	_offers = {Group.BUILD: buildings, Group.HARVEST: _opening_actions(port)}
+	var is_village: bool = _is_village()
 	if is_village:
+		# Rien ne prolonge un village : son niveau se choisit avec ses bâtiments.
 		buildings.insert(1, _feast_action(port))
+		buildings.append_array(extensions)
+	else:
+		_offers[Group.EXTEND] = extensions
 	if is_village or port.has_building(Building.FORT):
 		_offers[Group.SOLDIERS] = BarracksActions.of(_view, port, Building.FORT)
 	if not _offers.has(_group):
@@ -174,7 +177,7 @@ func _opening_action(port: Port, goods: int) -> BarAction:
 	)
 	if goods in port.opened and goods in port.harvestable:
 		action.note = "construit"
-		action.refusal = IMPROVE_EXPLOITATION
+		action.refusal = BUILT if _is_village() else IMPROVE_EXPLOITATION
 	elif goods not in port.harvestable:
 		action.note = "hors portée"
 		action.refusal = "Aucun gisement à portée de ce port"
@@ -243,6 +246,8 @@ func _building_action(building: int, port: Port) -> BarAction:
 		action.refusal = IMPROVE_BUILDING if limit == 1 else "%d par port au maximum" % limit
 		if building == Building.FORT:
 			action.refusal = IMPROVE_FORT
+		elif _is_village() and Building.is_exploitation(building):
+			action.refusal = BUILT
 		return action
 	if count + BuildingSystem.sites_for(_view.worksites_of(port.id), building) >= limit:
 		action.note = "en chantier"
@@ -307,9 +312,13 @@ func _describe_effect(port: Port, building: int) -> String:
 
 ## Un village montre sa pirogue : il ne construit pas de trois-mâts.
 func _ship_icon() -> Texture2D:
-	if not Barracks.is_village_of(_view.balance(), _view.player_id):
+	if not _is_village():
 		return SHIP_ICON
 	return Portraits.ship(ShipType.PIROGUE, Faction.ISLANDER, ShipClass.SMALL)
+
+
+func _is_village() -> bool:
+	return Barracks.is_village_of(_view.balance(), _view.player_id)
 
 
 func _faction() -> int:

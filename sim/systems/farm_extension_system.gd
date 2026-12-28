@@ -30,11 +30,14 @@ const MISPLACED: Dictionary[int, String] = {
 
 ## Pourquoi ce camp ne sait pas la bâtir.
 const FOREIGN: Dictionary[int, String] = {
-	FarmExtension.MILL: "Les Indigènes ne cultivent pas : ils n'ont pas de moulin",
 	FarmExtension.BAKERY: "Seuls les Français savent tenir une boulangerie",
 	FarmExtension.INDIGO_WORKS: "Seuls les Français savent faire l'indigo",
 }
 const NEEDS_MILL: String = "Il faut d'abord un moulin dans ce champ"
+
+
+static func foreign_text(faction: int, extension: int) -> String:
+	return UpgradeSystem.PLAIN if faction == Faction.ISLANDER else FOREIGN[extension]
 
 
 static func farm_order(type: StringName, port_id: int, goods: int) -> Order:
@@ -71,7 +74,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 	if not FarmExtension.is_allowed(extension, _goods(port, order), index):
 		return MISPLACED[extension]
 	if not FarmExtension.is_known_by(state.players[player_id].faction, extension):
-		return FOREIGN[extension]
+		return foreign_text(state.players[player_id].faction, extension)
 	if not FarmExtension.is_ready_for(port, extension, _goods(port, order), index):
 		return NEEDS_MILL
 	var level: int = FarmExtension.level_of(port, extension, _goods(port, order), index)

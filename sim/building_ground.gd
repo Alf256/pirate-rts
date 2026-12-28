@@ -9,13 +9,15 @@ const TOO_STEEP: String = "Le sol est trop en pente"
 
 
 ## Renvoie "" si la place convient, sinon la raison du refus. `felled` : arbres déjà
-## abattus. `taken` : voir `taken_by`. `turn` : crans choisis par le joueur.
+## abattus. `taken` : voir `taken_by`. `turn` : crans choisis par le joueur. `is_village` : le
+## port est un village indigène, qui ne garde aucune place pour s'agrandir.
 static func rejection_for(
 	balance: Balance, map: SeaMap, felled: Dictionary[int, bool], port: Vector2,
-	taken: PackedVector2Array, building: int, place: Vector2, turn: int = 0
+	taken: PackedVector2Array, building: int, place: Vector2, turn: int = 0,
+	is_village: bool = false
 ) -> String:
 	# Une aile du port a sa place, toujours bonne.
-	if PortExtension.is_extension(building):
+	if PortExtension.is_extension(building, is_village):
 		return ""
 	var zone: Vector3 = zone_of(balance, map, port, building)
 	if place.distance_to(Vector2(zone.x, zone.y)) > zone.z:
@@ -27,7 +29,7 @@ static func rejection_for(
 		var steepest: float = (
 			balance.building_steepest_ground if spot == place else balance.sawmill_yard_steepest_ground
 		)
-		var refusal: String = _refusal_of_spot(balance, map, port, taken, spot)
+		var refusal: String = _refusal_of_spot(balance, map, port, taken, spot, is_village)
 		if refusal.is_empty():
 			refusal = refusal_of_ground(balance, map, building, spot, steepest)
 		if not refusal.is_empty():
@@ -75,14 +77,15 @@ static func _sides(map: SeaMap, place: Vector2, turn: int) -> PackedVector2Array
 
 ## Ce qui occupe déjà cette place, sans le relief.
 static func _refusal_of_spot(
-	balance: Balance, map: SeaMap, port: Vector2, taken: PackedVector2Array, spot: Vector2
+	balance: Balance, map: SeaMap, port: Vector2, taken: PackedVector2Array, spot: Vector2,
+	is_village: bool
 ) -> String:
 	if spot.distance_to(port) < balance.port_radius:
 		return "Le port occupe cette place"
 	for other: Vector2 in taken:
 		if other.distance_to(spot) < balance.building_radius * 2.0:
 			return "Un autre bâtiment occupe cette place"
-	if map.port_plan(port).is_reserved(spot, balance.building_radius):
+	if not is_village and map.port_plan(port).is_reserved(spot, balance.building_radius):
 		return "Cette place est gardée pour agrandir le port"
 	for deposit: Deposit in map.deposits:
 		if deposit.position.distance_to(spot) < Forest.DEPOSIT_CLEARING:

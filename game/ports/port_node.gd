@@ -171,11 +171,15 @@ func building_places() -> PackedVector2Array:
 ## `place` : point de la carte. `wing` : l'aile du port que ce bâtiment devient, ou null.
 func add_building(building: int, place: Vector2, yaw: float, wing: PortWing = null) -> void:
 	if _is_village:
-		# Son grenier se pose à terre, à la place de l'aile.
+		# L'entrepôt d'un port pris se pose à terre, à la place de l'aile.
 		wing = null
+	# Le grenier d'un village pris garde son allure : l'autre est une aile de quai.
+	var is_granary: bool = building == Building.WAREHOUSE and wing == null
 	var model: Node3D = FactionModels.create(
 		FactionModels.sawmill_at(_own_faction(), place) if building == Building.SAWMILL
-		else FactionModels.building_scene(building, _own_faction())
+		else FactionModels.building_scene(
+			building, Faction.ISLANDER if is_granary else _own_faction()
+		)
 	)
 	_add_to_town(model, place, yaw, wing)
 	PortCannon.mount(model, _faction)
@@ -413,6 +417,8 @@ func _show_sawyer(sawmill: Node3D, level: int) -> void:
 func _add_details(model: Node3D, building: int, from: int, to: int) -> void:
 	if _is_village and (building == Building.NONE or FactionModels.VILLAGE.has(building)):
 		return
+	if building == Building.WAREHOUSE and not _wings.has(building):
+		return
 	for reached: int in range(from + 1, to + 1):
 		var detail: Node3D = FactionModels.create(
 			FactionModels.upgrade_scene(building, reached, _faction)
@@ -447,9 +453,9 @@ func face(direction: Vector2, ground: Callable) -> void:
 func add_worksite(
 	site_id: int, building: int, place: Vector2, yaw: float, wing: PortWing = null
 ) -> void:
-	var is_plain: bool = _is_village and building == Building.WAREHOUSE
 	if _is_village:
 		wing = null
+	var is_plain: bool = building == Building.WAREHOUSE and wing == null
 	_sites[site_id] = FactionModels.create(FactionModels.building_site_scene(
 		VILLAGE_SITE if is_plain else building, _faction
 	))
