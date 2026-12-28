@@ -1,0 +1,231 @@
+class_name FarmDomain
+extends RefCounted
+## Le domaine d'une exploitation : son ouvrage, sa maison et les extensions que le joueur a
+## posées autour, bâties ou en chantier. Une seule clôture en fait le tour.
+
+## Ce que chaque extension occupe, du milieu à son bord.
+const RADII: Dictionary[int, float] = {
+	FarmExtension.MILL: 3.2, FarmExtension.BAKERY: 3.2, FarmExtension.INDIGO_WORKS: 3.4,
+	FarmExtension.RESERVE: 1.8, FarmExtension.WATER_SAW: 2.8, FarmExtension.NURSERY: 2.8,
+}
+## Entre une extension et la clôture.
+const MARGIN: float = 0.7
+const SIDES: int = 8
+## La halle d'une scierie, de sa façade à son arrière, et sa clôture de chaque côté.
+const HALL_FRONT: float = 3.35
+const HALL_BACK: float = -5.4
+const HALL_FENCE: float = 3.5
+## Ce que ses murs prennent de chaque côté.
+const HALL_SIDE: float = 1.5
+## Du milieu d'une cabane de pêcheur au bord de ce qu'elle prend.
+const HUT_RADIUS: float = 3.0
+## Du milieu d'une maison d'exploitation à son mur.
+const HOUSE_RADIUS: float = 3.0
+## Une extension posée sans choisir : la réserve contre la maison, derrière la halle ou à côté de
+## la cabane.
+const RESERVE_ASIDE: float = 4.9
+const RESERVE_BEHIND: float = 7.4
+
+## Milieu du gisement, de la scierie ou de la cabane de pêcheur.
+var home: Vector2
+## Les extensions, bâties ou en chantier.
+var spots: Array[ExtensionSpot] = []
+## Milieu et rayon du cercle où le joueur peut en poser.
+var zone: Vector3
+## Ce qu'occupent déjà l'ouvrage et sa maison : des quadrilatères, chacun dans l'ordre.
+var _grounds: Array[PackedVector2Array] = []
+var _doors: Array[Doorway] = []
+var _yard: FarmYard
+var _building: int = Building.NONE
+var _heading: float = 0.0
+
+
+## `sites` : les travaux de ce port.
+static func of_farm(
+	balance: Balance, map: SeaMap, port: Port, sites: Array[Worksite], deposit: Deposit
+) -> FarmDomain:
+	var domain := FarmDomain.new()
+	domain.home = deposit.position
+	domain._yard = map.farm_yard(deposit)
+	domain._note_spots(port, sites)
+	domain._doors = [Doorway.of_deposit(map, deposit, port.position)[0]]
+	var field: Vector2 = (
+		FarmGate.FENCE if deposit.rock == Vector2.ZERO else Vector2.ONE * Farmhouse.ROCK_SIDE
+	)
+	var turn: float = (
+		map.gate_turn(deposit, port.position) if deposit.rock == Vector2.ZERO
+		else domain._yard.outward.angle()
+	)
+	domain._grounds.append(_quad(deposit.position, field, turn))
+	var angle: float = domain._yard.outward.angle()
+	domain._grounds.append(_quad(
+		domain._yard.place, Vector2(FarmYard.DEPTH, domain._yard.width) / 2.0, angle
+	))
+	if domain._yard.has_wheat and domain.has(FarmExtension.MILL):
+		domain._grounds.append(_quad(
+			domain._yard.wheat_place(), domain._yard.wheat_size() / 2.0, angle
+		))
+	var middle: Vector2 = (deposit.position + domain._yard.place) / 2.0
+	domain.zone = Vector3(middle.x, middle.y, balance.farm_extension_range)
+	return domain
+
+
+## De même pour la scierie ou la cabane de pêcheur de ce rang.
+static func of_building(
+	balance: Balance, map: SeaMap, port: Port, sites: Array[Worksite], index: int
+) -> FarmDomain:
+	var domain := FarmDomain.new()
+	domain.home = port.building_places[index]
+	domain._building = port.buildings[index]
+	domain._heading = Doorway.heading_of(
+		map, domain._building, domain.home, port.building_turns[index]
+	)
+	domain._note_spots(port, sites)
+	domain._doors = [Doorway.of_building(map, port, index, balance)[0]]
+	if domain._building == Building.SAWMILL:
+		domain._grounds.append(_quad(
+			domain.home + Vector2.from_angle(domain._heading) * (HALL_FRONT + HALL_BACK) / 2.0,
+			Vector2((HALL_FRONT - HALL_BACK) / 2.0, HALL_FENCE), domain._heading
+		))
+	domain.zone = Vector3(domain.home.x, domain.home.y, balance.building_extension_range)
+	return domain
+
+
+func _note_spots(port: Port, sites: Array[Worksite]) -> void:
+	for spot: ExtensionSpot in port.extension_spots:
+		if spot.is_at(home):
+			spots.append(spot)
+	for site: Worksite in sites:
+		if site.spot != null and site.spot.is_at(home) and spot_of(site.spot.extension) == null:
+			spots.append(site.spot)
+
+
+func spot_of(extension: int) -> ExtensionSpot:
+	for spot: ExtensionSpot in spots:
+		if spot.extension == extension:
+			return spot
+	return null
+
+
+func has(extension: int) -> bool:
+	return spot_of(extension) != null
+
+
+## Où va une extension que le joueur n'a pas placée lui-même.
+func usual_place(extension: int) -> Vector2:
+	if _yard != null:
+		match extension:
+			FarmExtension.RESERVE:
+				var side: int = -_yard.mill_side if _yard.mill_side != 0 else 1
+				return _yard.place + _yard.outward.orthogonal() * side * RESERVE_ASIDE
+			FarmExtension.BAKERY:
+				return _yard.bakery_place()
+		return _yard.mill_place()
+	match extension:
+		FarmExtension.WATER_SAW:
+			return SawmillYard.sides(home, _heading)[0]
+		FarmExtension.NURSERY:
+			return SawmillYard.sides(home, _heading)[1]
+	# Une cabane de pêcheur s'ouvre vers les terres.
+	var away: float = PI if _building == Building.SAWMILL else PI / 2.0
+	return home + Vector2.from_angle(_heading + away) * RESERVE_BEHIND
+
+
+## Une cabane de pêcheur n'a pas de clôture.
+func is_fenced() -> bool:
+	return _building != Building.FISHING_HUT
+
+
+## Le tracé de sa clôture, sans revenir au premier point. `more` : une extension en plus.
+func outline(more: ExtensionSpot = null) -> PackedVector2Array:
+	var corners: PackedVector2Array = []
+	for ground: PackedVector2Array in _grounds_with(more):
+		corners.append_array(ground)
+	if _building == Building.FISHING_HUT:
+		corners.append_array(_ring(home, HUT_RADIUS))
+	for spot: ExtensionSpot in spots:
+		corners.append_array(_ring(spot.place, spot.radius() + MARGIN))
+	if more != null:
+		corners.append_array(_ring(more.place, more.radius() + MARGIN))
+	var hull: PackedVector2Array = Geometry2D.convex_hull(corners)
+	hull.resize(hull.size() - 1)
+	return hull
+
+
+## Ce qu'une route contourne, en plus de la maison et de l'ouvrage : x et y, puis le rayon.
+func walls() -> PackedVector3Array:
+	var found: PackedVector3Array = []
+	for spot: ExtensionSpot in spots:
+		found.append(Vector3(spot.place.x, spot.place.y, spot.radius() * Doorway.WALL))
+	return found
+
+
+## Ce qui occupe déjà cette place dans le domaine, ou "".
+func refusal_of(spot: ExtensionSpot) -> String:
+	if spot.place.distance_to(Vector2(zone.x, zone.y)) > zone.z:
+		return "C'est trop loin de l'exploitation"
+	var room: float = spot.radius()
+	for other: ExtensionSpot in spots:
+		if other.extension != spot.extension and (
+			other.place.distance_to(spot.place) < room + other.radius()
+		):
+			return "Une autre extension occupe cette place"
+	if _yard != null:
+		if _yard.place.distance_to(spot.place) < room + HOUSE_RADIUS:
+			return "La maison occupe cette place"
+		if _distance_to(_grounds[0], spot.place) < room:
+			return "L'exploitation occupe cette place"
+		if _yard.has_wheat and _distance_to(_wheat(), spot.place) < room:
+			return "Le blé du moulin pousse à cette place"
+	elif _building == Building.SAWMILL:
+		var hall: PackedVector2Array = _quad(
+			home + Vector2.from_angle(_heading) * (HALL_FRONT + HALL_BACK) / 2.0,
+			Vector2((HALL_FRONT - HALL_BACK) / 2.0, HALL_SIDE), _heading
+		)
+		if _distance_to(hall, spot.place) < room:
+			return "La scierie occupe cette place"
+	elif home.distance_to(spot.place) < room + HUT_RADIUS:
+		return "La cabane occupe cette place"
+	for door: Doorway in _doors:
+		var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(
+			spot.place, door.place, door.step_out(FarmGate.APPROACH)
+		)
+		if nearest.distance_to(spot.place) < room + FarmGate.ROOM:
+			return "Il faut laisser passer la charrette"
+	return ""
+
+
+func _grounds_with(more: ExtensionSpot) -> Array[PackedVector2Array]:
+	if more == null or more.extension != FarmExtension.MILL or _yard == null or not _yard.has_wheat:
+		return _grounds
+	return _grounds + ([_wheat()] as Array[PackedVector2Array])
+
+
+func _wheat() -> PackedVector2Array:
+	return _quad(_yard.wheat_place(), _yard.wheat_size() / 2.0, _yard.outward.angle())
+
+
+static func _quad(center: Vector2, half: Vector2, angle: float) -> PackedVector2Array:
+	var corners: PackedVector2Array = []
+	for corner: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)]:
+		corners.append(center + (corner * half).rotated(angle))
+	return corners
+
+
+static func _ring(center: Vector2, reach: float) -> PackedVector2Array:
+	var points: PackedVector2Array = []
+	for side: int in SIDES:
+		points.append(center + Vector2.from_angle(TAU * side / SIDES) * reach)
+	return points
+
+
+## 0 à l'intérieur.
+static func _distance_to(ground: PackedVector2Array, point: Vector2) -> float:
+	if Geometry2D.is_point_in_polygon(point, ground):
+		return 0.0
+	var least: float = INF
+	for index: int in ground.size():
+		least = minf(least, point.distance_to(Geometry2D.get_closest_point_to_segment(
+			point, ground[index], ground[(index + 1) % ground.size()]
+		)))
+	return least

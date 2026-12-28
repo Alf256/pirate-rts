@@ -5,7 +5,8 @@ extends GameSystem
 ## la maison. L'extension garde l'effet de son niveau pendant les travaux.
 
 ## La cible est le port. La ressource est celle du gisement exploité ; sans elle, le point est
-## la place de la scierie ou de la cabane de pêcheur.
+## la place de la scierie ou de la cabane de pêcheur. Le texte donne la place choisie pour une
+## extension à bâtir (`ExtensionSpot.to_text`) ; sans lui, elle va à sa place habituelle.
 const EXTEND_RESERVE: StringName = &"extend_reserve"
 const EXTEND_MILL: StringName = &"extend_mill"
 const EXTEND_BAKERY: StringName = &"extend_bakery"
@@ -45,6 +46,12 @@ static func building_order(type: StringName, port_id: int, place: Vector2) -> Or
 	return Order.create(type, [], place, port_id)
 
 
+## Le même ordre, avec la place choisie par le joueur.
+static func at(order: Order, place: Vector2, turn: int = 0) -> Order:
+	order.text = ExtensionSpot.create(EXTENSIONS[order.type], Vector2.ZERO, place, turn).to_text()
+	return order
+
+
 func order_types() -> Array[StringName]:
 	return EXTENSIONS.keys()
 
@@ -75,7 +82,35 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		else WorksiteSystem.is_under_way(sites, order.target)
 	):
 		return "Des travaux y sont déjà en cours"
-	return Cost.refusal(state.balance, port, _cost(state, port, level))
+	var refusal: String = Cost.refusal(state.balance, port, _cost(state, port, level))
+	if not refusal.is_empty():
+		return refusal
+	var domain: FarmDomain = domain_of(state, port, order)
+	if domain.has(extension) or level > 0:
+		return ""
+	var spot: ExtensionSpot = _spot(domain, order)
+	if spot == null:
+		return "Cette place n'existe pas"
+	refusal = ExtensionGround.rejection_for(state.balance, state.map, port, sites, domain, spot)
+	if refusal.is_empty() and not RoadSystem.can_pass(
+		state, port, _door(state, port, order), Vector3(
+			spot.place.x, spot.place.y, spot.radius() * Doorway.WALL
+		)
+	):
+		return "La charrette ne pourrait plus passer"
+	return refusal
+
+
+## Le domaine de l'exploitation que vise cet ordre.
+static func domain_of(state: Match, port: Port, order: Order) -> FarmDomain:
+	var sites: Array[Worksite] = state.worksites_of(port)
+	if order.goods != Goods.NONE:
+		return FarmDomain.of_farm(
+			state.balance, state.map, port, sites, _deposit(state, port, order.goods)
+		)
+	return FarmDomain.of_building(
+		state.balance, state.map, port, sites, port.building_at(order.target)
+	)
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:
@@ -84,11 +119,19 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 	var level: int = FarmExtension.level_of(
 		port, extension, _goods(port, order), _index(port, order)
 	)
+	var domain: FarmDomain = domain_of(state, port, order)
+	var spot: ExtensionSpot = domain.spot_of(extension)
+	if spot == null:
+		spot = _spot(domain, order)
+		Woodcutting.fell(
+			state, ExtensionGround.trees_on(state.map, state.felled, domain, spot), true
+		)
 	var site: Worksite = Worksite.create(
-		Worksite.Kind.EXTENSION, _place(state, port, order),
+		Worksite.Kind.EXTENSION, order.target if order.goods == Goods.NONE else spot.place,
 		state.balance.work_time_of(port, state.balance.extension_time(level))
 	)
 	site.extension = extension
+	site.spot = spot
 	if order.goods != Goods.NONE:
 		site.goods = order.goods
 		site.road_end = _deposit(state, port, order.goods).position
@@ -98,6 +141,8 @@ func apply_order(state: Match, _player_id: int, order: Order) -> void:
 func tick(state: Match, _delta: float) -> void:
 	for site: Worksite in WorksiteSystem.finish(state, Worksite.Kind.EXTENSION):
 		var port: Port = state.ports[site.port_id]
+		if site.spot not in port.extension_spots:
+			port.extension_spots.append(site.spot)
 		if site.extension == FarmExtension.MILL:
 			port.mill_level += 1
 		elif site.extension == FarmExtension.BAKERY:
@@ -126,20 +171,22 @@ func _goods(port: Port, order: Order) -> int:
 	return Building.HARVESTS[port.buildings[port.building_at(order.target)]]
 
 
-## Celle du moulin, de la boulangerie ou de l'indigoterie, ou de la maison dont la réserve partage la cour.
-func _place(state: Match, port: Port, order: Order) -> Vector2:
-	if order.goods == Goods.NONE:
-		return order.target
-	var deposit: Deposit = _deposit(state, port, order.goods)
-	match order.type:
-		EXTEND_RESERVE:
-			return state.map.farmhouse_place(deposit)
-		EXTEND_BAKERY:
-			return state.map.bakery_place(deposit)
-	return state.map.mill_place(deposit)
+## La place choisie, ou l'habituelle. Null si l'ordre est mal formé.
+func _spot(domain: FarmDomain, order: Order) -> ExtensionSpot:
+	var extension: int = EXTENSIONS[order.type]
+	if order.text.is_empty():
+		return ExtensionSpot.create(extension, domain.home, domain.usual_place(extension))
+	return ExtensionSpot.from_text(order.text, extension, domain.home)
 
 
-func _deposit(state: Match, port: Port, goods: int) -> Deposit:
+## Par où la charrette de cette exploitation entre.
+func _door(state: Match, port: Port, order: Order) -> Array[Doorway]:
+	if order.goods != Goods.NONE:
+		return Doorway.of_deposit(state.map, _deposit(state, port, order.goods), port.position)
+	return Doorway.of_building(state.map, port, port.building_at(order.target), state.balance)
+
+
+static func _deposit(state: Match, port: Port, goods: int) -> Deposit:
 	return state.map.deposit_for(port.position, state.balance.harvest_range, goods)
 
 

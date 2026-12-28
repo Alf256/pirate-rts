@@ -39,10 +39,29 @@ static func can_reach(
 ) -> bool:
 	var walls: PackedVector3Array = _walls_around(state, port)
 	walls.append_array(Doorway.walls_of(state.map, building, place, state.balance, turn))
-	var ground: RoadGround = _ground_of(state, port, place)
+	return _is_reached(
+		_ground_of(state, port, place), walls, _depots_of(state, port),
+		Doorway.of_site(state.map, building, place, turn, state.balance)
+	)
+
+
+## Vrai si une charrette irait encore du port à l'une de ces portes, avec ce mur de plus.
+static func can_pass(
+	state: Match, port: Port, doors: Array[Doorway], wall: Vector3
+) -> bool:
+	var walls: PackedVector3Array = _walls_around(state, port)
+	var depots: Array[Doorway] = _depots_of(state, port)
+	var ground: RoadGround = _ground_of(state, port, Vector2(wall.x, wall.y))
+	var was_open: bool = _is_reached(ground, walls, depots, doors)
+	walls.append(wall)
+	return not was_open or _is_reached(ground, walls, depots, doors)
+
+
+static func _is_reached(
+	ground: RoadGround, walls: PackedVector3Array, depots: Array[Doorway], doors: Array[Doorway]
+) -> bool:
 	ground.close_walls(walls)
-	var doors: Array[Doorway] = Doorway.of_site(state.map, building, place, turn, state.balance)
-	var is_reached: bool = _depots_of(state, port).any(func(depot: Doorway) -> bool:
+	var is_reached: bool = depots.any(func(depot: Doorway) -> bool:
 		return doors.any(func(door: Doorway) -> bool:
 			return not ground.find_road(depot, door).is_empty()
 		)
@@ -82,7 +101,11 @@ static func _layout_of(state: Match) -> PackedVector3Array:
 	for port: Port in state.ports.values():
 		for goods: int in port.opened:
 			layout.append(Vector3(port.id, goods, 0.0))
+		for spot: ExtensionSpot in port.extension_spots:
+			layout.append(Vector3(spot.place.x, spot.place.y, -port.id))
 	for site: Worksite in state.worksites.values():
+		if site.spot != null:
+			layout.append(Vector3(site.spot.place.x, site.spot.place.y, -site.port_id))
 		if site.is_new_place():
 			layout.append(Vector3(site.place.x, site.place.y, -site.port_id))
 	return layout
@@ -238,10 +261,14 @@ static func _walls_around(state: Match, port: Port) -> PackedVector3Array:
 		add.call(other.position, state.balance.port_radius * Doorway.QUAY)
 		for index: int in other.buildings.size():
 			close.call(other.buildings[index], other.building_places[index], other.building_turns[index])
+		for spot: ExtensionSpot in other.extension_spots:
+			add.call(spot.place, spot.radius() * Doorway.WALL)
 		for deposit: Deposit in _farms_of(state, other):
 			for wall: Vector3 in _farm_walls(state.map, deposit, other.position):
 				add.call(Vector2(wall.x, wall.y), wall.z)
 	for site: Worksite in state.worksites.values():
+		if site.spot != null and site.spot not in state.ports[site.port_id].extension_spots:
+			add.call(site.spot.place, site.spot.radius() * Doorway.WALL)
 		if site.kind == Worksite.Kind.BUILDING:
 			close.call(site.building, site.place, site.turn)
 	return walls

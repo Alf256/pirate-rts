@@ -667,6 +667,10 @@ var tower_upgrade_cost: Array[Dictionary] = [
 ## Une extension d'une exploitation : les bâtir, puis comme sa maison.
 var extension_base_cost: Dictionary[int, int] = {Goods.WOOD: 2}  # Repère
 var extension_base_time: float = 45.0  # Repère
+## Où le joueur peut les poser : rayon du cercle autour d'une exploitation, puis autour d'une
+## scierie ou d'une cabane de pêcheur.
+var farm_extension_range: float = 22.0  # Repère
+var building_extension_range: float = 16.0  # Repère
 ## Maison d'une exploitation, scierie comprise.
 var exploitation_upgrade_cost: Array[Dictionary] = [
 	{Goods.WOOD: 3, Goods.FOOD: 1}, {Goods.WOOD: 4, Goods.FOOD: 2},
