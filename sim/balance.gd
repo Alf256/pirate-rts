@@ -78,12 +78,12 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"fair_wind", "Bon vent", "Navires %d %% plus rapides", 0,
-		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.PRIVATEERING],
+		[Skill.Specialty.PIRACY, Skill.Specialty.PRIVATEERING],
 		{&"speed": 1.08}
 	),
 	Skill.create(
 		&"carpenters", "Charpentiers", "1 bois répare %d points de plus", 0,
-		[Skill.Specialty.PIRACY, Skill.Specialty.ROYAL_NAVY, Skill.Specialty.FORTIFICATION],
+		[Skill.Specialty.PIRACY, Skill.Specialty.FORTIFICATION],
 		{}, {&"repair_hull": 25}
 	),
 	Skill.create(
@@ -93,21 +93,17 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"good_harvests", "Bonnes récoltes", "Récolte %d %% plus rapide", 0,
-		[Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.FAITH],
+		[Skill.Specialty.FAITH],
 		{&"harvest_speed": 1.15}
 	),
 	Skill.create(
 		&"full_stores", "Entrepôts pleins", "%d place de plus par ressource", 0,
-		[
-			Skill.Specialty.SMUGGLING,
-			Skill.Specialty.EAST_INDIA_TREATY,
-			Skill.Specialty.TREASURE_FLEET,
-		],
+		[Skill.Specialty.SMUGGLING, Skill.Specialty.TREASURE_FLEET],
 		{}, {&"stockpile": 1}
 	),
 	Skill.create(
 		&"good_roads", "Bonnes routes", "Charrettes %d %% plus rapides", 0,
-		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY],
+		[Skill.Specialty.SMUGGLING],
 		{&"cart_speed": 1.4}
 	),
 	Skill.create(
@@ -127,16 +123,12 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"gunners", "Canonniers", "Canons rechargés %d %% plus vite", 1,
-		[
-			Skill.Specialty.PIRACY,
-			Skill.Specialty.ROYAL_NAVY,
-			Skill.Specialty.TREASURE_FLEET,
-		],
+		[Skill.Specialty.PIRACY, Skill.Specialty.TREASURE_FLEET],
 		{&"gun_reload": 1.0 / 1.15}
 	),
 	Skill.create(
 		&"solid_oak", "Chêne massif", "%d %% de coque en plus", 1,
-		[Skill.Specialty.ROYAL_NAVY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.TREASURE_FLEET],
 		{&"hull": 1.15}
 	),
 	Skill.create(
@@ -150,13 +142,8 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"workshops", "Ateliers", "Recettes %d %% plus rapides", 1,
-		[Skill.Specialty.SMUGGLING, Skill.Specialty.EAST_INDIA_TREATY],
+		[Skill.Specialty.SMUGGLING],
 		{&"refining_speed": 1.25}
-	),
-	Skill.create(
-		&"trade", "Négoce", "Commandes %d %% plus fréquentes", 1,
-		[Skill.Specialty.EAST_INDIA_TREATY],
-		{&"commission_delay": 0.5}
 	),
 	Skill.create(
 		&"foremen", "Contremaîtres", "Chantiers %d %% plus rapides", 1,
@@ -190,7 +177,7 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 	),
 	Skill.create(
 		&"good_deals", "Bonnes affaires", "%d points de plus par export", 2,
-		[Skill.Specialty.EAST_INDIA_TREATY, Skill.Specialty.TREASURE_FLEET],
+		[Skill.Specialty.TREASURE_FLEET],
 		{}, {&"points": 10}
 	),
 	# Propres aux pirates. Les crochets d'abordage servent aussi aux corsaires.
@@ -218,18 +205,34 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 		&"deserters", "Déserteurs", "Des soldats d'élite vous rejoignent", 1,
 		[Skill.Specialty.MILITARY], {}, {&"deserters": 1}
 	),
-	# Propres aux Français. Un gros navire est un navire qui a choisi sa classe.
+	# Propres aux Français.
 	Skill.create(
-		&"royal_shipwrights", "Ingénieurs du roi", "Vaisseau de ligne : %d ressources de moins", 0,
-		[Skill.Specialty.ROYAL_NAVY], {}, {&"ship_of_the_line_discount": 2}
+		&"battle_line", "Ligne de bataille", "3 navires proches tirent %d %% plus vite", 0,
+		[Skill.Specialty.ROYAL_NAVY], {&"line_reload": 1.0 / 1.2}
 	),
 	Skill.create(
-		&"heavy_guns", "Grosses pièces", "Tirs des gros navires %d %% plus forts", 1,
-		[Skill.Specialty.ROYAL_NAVY], {&"big_ship_shot_damage": 1.2}
+		&"ship_carpenters", "Charpentiers du bord", "Hors combat, vos navires se réparent seuls", 0,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"ship_carpenters": 1}
 	),
 	Skill.create(
-		&"tall_decks", "Hauts bords", "Coque des gros navires : %d %% de plus", 2,
-		[Skill.Specialty.ROYAL_NAVY], {&"big_ship_hull": 1.2}
+		&"school", "École des mousses", "Débloque cette extension", 0,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"school": 1}
+	),
+	Skill.create(
+		&"first_broadside", "Première bordée", "Double, après %d s sans tirer", 1,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"first_broadside": 30}
+	),
+	Skill.create(
+		&"rigging_shot", "Tir au gréement", "Boulets chaînés : cible %d %% plus lente", 1,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"rigging_shot": 30}
+	),
+	Skill.create(
+		&"royal_arsenal", "Arsenal royal", "Débloque ce bâtiment", 1,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"royal_arsenal": 1}
+	),
+	Skill.create(
+		&"last_stand", "Jusqu'au dernier homme", "Un navire perdu tire encore %d secondes", 2,
+		[Skill.Specialty.ROYAL_NAVY], {}, {&"last_stand": 10}
 	),
 	Skill.create(
 		&"letter_of_marque", "Lettre de marque", "Vos navires peuvent aborder", 0,
@@ -244,12 +247,36 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 		[Skill.Specialty.PRIVATEERING], {}, {&"boarding_points": 25}
 	),
 	Skill.create(
-		&"company_ship", "Navire de la Compagnie", "Il vend le trop-plein de vos ports", 1,
+		&"fur_house", "Maison des fourrures", "Débloque ce bâtiment", 0,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"fur_house": 1}
+	),
+	Skill.create(
+		&"convoys", "Convois", "2 navires chargés ensemble : %d %% plus vite", 0,
+		[Skill.Specialty.EAST_INDIA_TREATY], {&"convoy_speed": 1.2}
+	),
+	Skill.create(
+		&"insurance", "Assurance", "Une cargaison coulée vous est rendue", 0,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"insurance": 1}
+	),
+	Skill.create(
+		&"indigo_works", "Indigoterie", "Débloque cette extension", 1,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"indigo_works": 1}
+	),
+	Skill.create(
+		&"choice_of_orders", "Commandes au choix", "La métropole en propose %d à la fois", 1,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"commission_offers": 2}
+	),
+	Skill.create(
+		&"company_ship", "Navire de commerce", "Il vend le trop-plein de vos ports", 1,
 		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"company_ship": 1}
 	),
 	Skill.create(
-		&"royal_charter", "Privilège royal", "%d or de plus par commande", 2,
-		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"commission_gold": 2}
+		&"credit", "Crédit", "Chantiers : moitié d'avance, le reste après", 2,
+		[Skill.Specialty.EAST_INDIA_TREATY], {}, {&"credit": 1}
+	),
+	Skill.create(
+		&"monopoly", "Monopole", "3 fois le même export : %d %% de points en plus", 2,
+		[Skill.Specialty.EAST_INDIA_TREATY], {&"monopoly_points": 1.3}
 	),
 	# Propres aux Espagnols.
 	Skill.create(
@@ -294,11 +321,6 @@ static var skill_list: Dictionary[StringName, Skill] = Skill.by_id([
 var skills: Dictionary[int, Array] = {}
 ## Camp de chaque joueur, mis par `Match` et par sa vue.
 var factions: Dictionary[int, int] = {}
-## Ce qu'une compétence multiplie seulement pour les gros navires.
-const BIG_SHIP_EFFECTS: Dictionary[StringName, StringName] = {
-	&"hull": &"big_ship_hull", &"shot_damage": &"big_ship_shot_damage",
-}
-
 # Quêtes
 ## Chaque tranche de `quest_slice` secondes de jeu apporte à chaque joueur une quête de la
 ## colonie et une quête maritime, à des moments tirés au sort : jamais avant
@@ -630,7 +652,7 @@ var commission_points: int = 50
 var commission_extra_points: int = 10  # Repère
 var commission_delay: float = 60.0
 var trader_quay_time: float = 12.0  # Repère
-## Navire de la Compagnie des Indes : cargaisons qu'il emporte, points de plus que pour un
+## Navire de commerce : cargaisons qu'il emporte, points de plus que pour un
 ## export, et attente après son départ.
 var company_load: int = 2  # Repère
 var company_extra_points: int = 10  # Repère
@@ -883,6 +905,25 @@ var upgrade_harpoon: float = 0.1
 var upgrade_gun_reload: float = 0.85
 var upgrade_hit_chance: float = 0.1
 var close_distance: float = 24.0
+# Négociants
+## Distance entre deux navires chargés qui voguent ensemble.
+var convoy_distance: float = 40.0  # Repère
+## Voyages de suite avec la même ressource, celui-ci compris, qui font un monopole.
+var monopoly_voyages: int = 3  # Règle d'Alf
+## Part du prix d'un chantier à payer d'avance quand on bâtit à crédit.
+var credit_advance: float = 0.5  # Règle d'Alf
+# Marine royale
+## Navires armés d'un joueur, celui qui tire compris, et distance qui font une ligne de bataille.
+var battle_line_ships: int = 3  # Règle d'Alf
+var battle_line_distance: float = 40.0  # Repère
+## Les charpentiers du bord : temps sans tirer ni être touché, coque rendue par seconde, et part
+## de la coque qu'ils ne dépassent pas.
+var ship_carpenters_wait: float = 20.0  # Repère
+var ship_carpenters_speed: float = 1.0  # Repère
+var ship_carpenters_share: float = 0.5  # Règle d'Alf
+var first_broadside_power: float = 2.0  # Règle d'Alf
+## Temps que dure un gréement abîmé, depuis le dernier boulet chaîné.
+var rigging_time: float = 10.0  # Repère
 ## Ancre : distance d'une côte où elle tient, secondes pour la jeter puis pour la lever, et
 ## chance de toucher ajoutée quand elle est au fond.
 var anchor_range: float = 60.0  # Repère
@@ -1059,6 +1100,44 @@ var weapon_effects: Dictionary[int, Dictionary] = {
 	},
 	SoldiersWeapon.MARMOSETS: {&"range": 0.0, &"hit": 0.0, &"ship": 0.0, &"building": 0.0},
 }  # Repère
+## Des tireurs attaqués au contact se défendent à la baïonnette ou à la crosse : même force qu'au
+## tir, en coups plus rapprochés. Des canonniers n'ont que leurs outils.
+var hand_to_hand: Dictionary[StringName, float] = {&"range": 0.25, &"reload": 0.5, &"hit": 0.5}
+var hand_to_hand_gunners: float = 0.25  # Repère
+## Le temps de se mettre en garde, au plus, quand l'ennemi arrive.
+var guard_time: float = 0.8
+## Trou d'un boulet à terre : rayon et profondeur du premier coup, puis la profondeur que des tirs
+## répétés ne dépassent pas.
+var ball_hole_radius: float = 1.0  # Repère
+var ball_hole_depth: float = 0.26  # Repère
+var deepest_hole: float = 1.5
+## Tranchée : sa longueur, sa demi-largeur, et le temps de la creuser. Chaque coup de pelle, par
+## seconde, ôte cette profondeur, de moins en moins jusqu'à la plus grande.
+var trench_length: float = 3.6  # Repère
+var trench_radius: float = 0.7
+## Deux tranchées creusées en même temps se rejoignent si leurs bouts sont si près.
+var trench_link: float = 3.0
+var trench_time: float = 10.0  # Repère
+var trench_stroke: float = 0.085
+var trench_deepest: float = 0.95
+## Un creux de cette profondeur cache tout ce qu'il peut. Part des balles et boulets qui touchent
+## encore, et part de la vitesse de marche qui reste.
+var full_cover_depth: float = 0.6
+var cover_hit: float = 0.4  # Repère
+var hollow_speed: float = 0.6  # Repère
+## Arbres brisés si près d'un impact.
+var ball_tree_reach: float = 2.2  # Repère
+## Plus bas, la vague efface tout. Au-delà de ce nombre de carrés remués, le sol ne change plus.
+var lowest_dug_ground: float = 1.0
+var ground_patch_limit: int = 800
+## Pilonnage de la terre par un navire. Un boulet tombe jusqu'à cette distance du point visé, de
+## tout près puis à bout de portée. Il touche les unités à cette distance de l'impact, et y abat
+## tant de soldats.
+var bombard_scatter := Vector2(2.5, 6.0)  # Repère
+var bombard_blast: float = 2.2  # Repère
+var bombard_soldiers_hit: float = 1.2  # Repère
+## Un boulet de campagne tombe jusqu'à cette distance de sa cible.
+var cannon_scatter: float = 2.5  # Repère
 ## Sous cette distance, un canon pointe mal.
 var cannon_close_range: float = 12.0  # Repère
 ## Expérience : un point par soldat abattu, davantage pour un bâtiment ou un navire
@@ -1081,7 +1160,9 @@ var cart_departure_gap: float = 1.5  # Repère
 ## Une nouvelle alerte seulement après ce temps, ou à cette distance de la dernière.
 var alert_delay: float = 20.0  # Repère
 var alert_distance: float = 60.0  # Repère
-var soldiers_speed: float = 5.0  # Repère : plus vite qu'une charrette
+## En marchant ; ils courent seulement si le joueur le demande.
+var soldiers_speed: float = 2.0
+var soldiers_run_factor: float = 2.5  # Repère : en courant, plus vite qu'une charrette
 ## Entre un navire et la plage où l'on embarque ou débarque.
 var landing_range: float = 25.0  # Repère
 ## Autour de la côte visée, là où l'on cherche une plage.
@@ -1295,17 +1376,7 @@ func factor_of(ship: Ship, stat: StringName) -> float:
 
 ## Part de cette statistique qui vient des compétences de son joueur.
 func ship_skill_factor(ship: Ship, stat: StringName) -> float:
-	var factor: float = skill_factor(ship.owner_id, stat)
-	if BIG_SHIP_EFFECTS.has(stat) and ShipClass.is_big(ship.ship_class):
-		factor *= skill_factor(ship.owner_id, BIG_SHIP_EFFECTS[stat])
-	return factor
-
-
-## Prix pour que ce joueur donne cette classe à un petit navire.
-func class_cost_of(player_id: int, ship_class: int) -> Dictionary[int, int]:
-	if ship_class != ShipClass.SHIP_OF_THE_LINE:
-		return class_cost
-	return Cost.reduced(class_cost, skill_bonus(player_id, &"ship_of_the_line_discount"))
+	return skill_factor(ship.owner_id, stat)
 
 
 func level_experience_of(ship: Ship) -> Array[int]:
@@ -1519,6 +1590,8 @@ func soldiers_range_of(soldiers: Soldiers) -> float:
 
 
 func soldiers_reload_time_of(soldiers: Soldiers) -> float:
+	if soldiers.is_hand_to_hand:
+		return soldiers_reload_time * hand_to_hand[&"reload"]
 	return soldiers_reload_time * weapon_factor(soldiers, &"reload")
 
 
@@ -1676,10 +1749,6 @@ func ship_build_time_at(player_id: int, shipyard: int) -> float:
 
 func refining_time_at(player_id: int, level: int) -> float:
 	return refining_time[level - 1] / skill_factor(player_id, &"refining_speed")
-
-
-func commission_delay_of(player_id: int) -> float:
-	return commission_delay * skill_factor(player_id, &"commission_delay")
 
 
 ## Cargaisons qu'un contrebandier achète à ce joueur, et temps entre deux passages.

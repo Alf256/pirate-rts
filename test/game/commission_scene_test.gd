@@ -57,6 +57,25 @@ func test_the_player_reads_the_deal_and_answers() -> void:
 	assert_int(orders[0].target_id).is_equal(_port.id)
 
 
+func test_a_second_commission_has_its_own_button() -> void:
+	_offer()
+	var other: Button = _panel.get_node("Other")
+	assert_bool(other.visible).is_false()
+	_port.other_commission = Commission.new()
+	_port.other_commission.goods = Goods.WOOD
+	_port.other_commission.count = 2
+	_port.other_commission.gold = 3
+	_port.stockpile = {Goods.WOOD: 2}
+	_show()
+	assert_bool(other.visible).is_true()
+	assert_bool(other.disabled).is_false()
+	assert_str(other.text).is_equal("Plutôt 2 bois contre 3 or")
+	var orders: Array[Order] = []
+	_menu.order_given.connect(func(order: Order) -> void: orders.append(order))
+	other.pressed.emit()
+	assert_int(orders[0].goods).is_equal(Goods.WOOD)
+
+
 func test_once_accepted_there_is_nothing_left_to_answer() -> void:
 	_offer()
 	_port.commission.ship_id = 99

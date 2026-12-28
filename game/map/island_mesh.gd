@@ -3,6 +3,8 @@ extends RefCounted
 ## Sol d'un morceau d'île, à partir de son relief et de ce que les bâtiments ont aplani.
 
 const STEP: float = Relief.STEP
+## Côté d'un bloc troué, en carrés.
+const BLOCK: int = 4
 ## Plus bas, le sol est caché par la mer.
 const HIDDEN_DEPTH: float = -0.8
 ## Un carré du relief se découpe en autant de bandes là où un bâtiment aplanit le sol, et au
@@ -12,16 +14,41 @@ const FINE: int = 3
 const SHORE := Vector2(-0.5, 0.6)
 ## Écart des mesures qui donnent la pente du sol aplani.
 const SLOPE_STEP: float = 0.5
+## Un carré que touche un trou se découpe bien plus fin.
+const DUG_FINE: int = 9
+const DUG_SLOPE_STEP: float = 0.3
+## La terre remuée se voit dès ce changement de hauteur, et entièrement à celui-ci.
+const BARE := Vector2(0.015, 0.11)
 
 
-## `cells` : carrés du relief à couvrir. Null s'ils sont tous sous la mer.
-static func build(relief: Relief, cells: Rect2i, ground: LevelledGround) -> ArrayMesh:
+## `cells` : carrés du relief à couvrir, sauf ceux des blocs `without`, de `BLOCK` carrés de
+## côté. Null s'ils sont tous sous la mer.
+static func build(
+	relief: Relief, cells: Rect2i, ground: LevelledGround, without: Dictionary[Vector2i, bool] = {}
+) -> ArrayMesh:
+	return mesh_of(arrays_of(relief, cells, ground, without))
+
+
+static func mesh_of(arrays: Array, format: int = 0) -> ArrayMesh:
+	if arrays.is_empty():
+		return null
+	var built := ArrayMesh.new()
+	built.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+	return built
+
+
+## Les tableaux de `build`, ou aucun si tout est sous la mer.
+static func arrays_of(
+	relief: Relief, cells: Rect2i, ground: LevelledGround, without: Dictionary[Vector2i, bool] = {}
+) -> Array:
 	var heights: PackedFloat32Array = relief.heights()
 	var size: Vector2i = relief.grid_size()
 	var origin: Vector2 = relief.area().position
 	var vertices: PackedVector3Array = []
 	var normals: PackedVector3Array = []
 	var indices: PackedInt32Array = []
+	# Rouge : ce qui reste du sol d'origine. Blanc sans trou.
+	var colors: PackedColorArray = []
 	# Numéro du sommet de chaque point de la grille, ou -1.
 	var numbers: PackedInt32Array = []
 	var width: int = cells.size.x + 1
@@ -29,6 +56,8 @@ static func build(relief: Relief, cells: Rect2i, ground: LevelledGround) -> Arra
 	numbers.fill(-1)
 	for row: int in range(cells.position.y, cells.end.y):
 		for column: int in range(cells.position.x, cells.end.x):
+			if without.has(Vector2i(column, row) / BLOCK):
+				continue
 			var corner: int = row * size.x + column
 			var below: int = corner + size.x
 			if (
@@ -37,6 +66,10 @@ static func build(relief: Relief, cells: Rect2i, ground: LevelledGround) -> Arra
 			):
 				continue
 			var area := Rect2(origin + Vector2(column, row) * STEP, Vector2.ONE * STEP)
+			if not ground.shaped.patches_in(area).is_empty():
+				_whiten(colors, vertices.size())
+				_add_dug_cell(relief, ground, Vector2i(column, row), vertices, normals, indices, colors)
+				continue
 			if ground.touches(area) or _is_shore(heights, size, Vector2i(column, row)):
 				_add_fine_cell(relief, ground, Vector2i(column, row), vertices, normals, indices)
 				continue
@@ -56,19 +89,24 @@ static func build(relief: Relief, cells: Rect2i, ground: LevelledGround) -> Arra
 			indices.append(numbers[first + width + 1])
 			indices.append(numbers[first + width])
 	if vertices.is_empty():
-		return null
+		return []
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_INDEX] = indices
-	var built := ArrayMesh.new()
-	built.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return built
+	if not colors.is_empty():
+		_whiten(colors, vertices.size())
+		arrays[Mesh.ARRAY_COLOR] = colors
+	return arrays
 
 
-## Hauteur du sol dessiné en ce point : celle du triangle qui le couvre.
+## Hauteur du sol dessiné en ce point : celle du triangle qui le couvre, puis le trou.
 static func height_at(relief: Relief, ground: LevelledGround, point: Vector2) -> float:
+	return ground.with_shape(point, _whole_height_at(relief, ground, point))
+
+
+static func _whole_height_at(relief: Relief, ground: LevelledGround, point: Vector2) -> float:
 	var origin: Vector2 = relief.area().position
 	var cell := Vector2i(((point - origin) / STEP).floor())
 	var size: Vector2i = relief.grid_size()
@@ -198,10 +236,56 @@ static func _add_fine_cell(
 				indices.append(number + step)
 
 
+static func _whiten(colors: PackedColorArray, count: int) -> void:
+	while colors.size() < count:
+		colors.append(Color.WHITE)
+
+
+## Un carré troué. Hors du trou il suit les triangles d'origine : aucun jour avec ses voisins.
+static func _add_dug_cell(
+	relief: Relief, ground: LevelledGround, cell: Vector2i, vertices: PackedVector3Array,
+	normals: PackedVector3Array, indices: PackedInt32Array, colors: PackedColorArray
+) -> void:
+	var heights: PackedFloat32Array = relief.heights()
+	var size: Vector2i = relief.grid_size()
+	var corner: Vector2 = relief.area().position + Vector2(cell) * STEP
+	var slopes: Array[Vector3] = []
+	for index: int in 4:
+		slopes.append(_normal_at(heights, size, cell.x + index % 2, cell.y + index / 2))
+	var first: int = vertices.size()
+	for row: int in DUG_FINE + 1:
+		for column: int in DUG_FINE + 1:
+			var share := Vector2(column, row) / DUG_FINE
+			var point: Vector2 = corner + share * STEP
+			# Au bord, la place exacte appartient au carré voisin.
+			var whole: float = _whole_height_at(relief, ground, corner + share.minf(0.9999) * STEP)
+			var height: float = ground.with_shape(point, whole)
+			vertices.append(Vector3(point.x, height, point.y))
+			var slope: Vector3 = slopes[0].lerp(slopes[1], share.x).lerp(
+				slopes[2].lerp(slopes[3], share.x), share.y
+			)
+			var bare: float = smoothstep(BARE.x, BARE.y, absf(height - whole))
+			var right := Vector2(DUG_SLOPE_STEP, 0.0)
+			var down := Vector2(0.0, DUG_SLOPE_STEP)
+			slope.x -= slope.y / (2.0 * DUG_SLOPE_STEP) * (
+				ground.with_shape(point + right, whole) - ground.with_shape(point - right, whole)
+			)
+			slope.z -= slope.y / (2.0 * DUG_SLOPE_STEP) * (
+				ground.with_shape(point + down, whole) - ground.with_shape(point - down, whole)
+			)
+			normals.append(slope.normalized())
+			colors.append(Color(1.0 - bare, clampf(1.0 - (whole - height), 0.0, 1.0), 1.0))
+	for row: int in DUG_FINE:
+		for column: int in DUG_FINE:
+			var number: int = first + row * (DUG_FINE + 1) + column
+			for step: int in [0, 1, DUG_FINE + 1, 1, DUG_FINE + 2, DUG_FINE + 1]:
+				indices.append(number + step)
+
+
 ## Ce que les bâtiments ajoutent au relief, ou lui retirent.
 static func _rise_at(relief: Relief, ground: LevelledGround, point: Vector2) -> float:
 	var natural: float = relief.height_at(point)
-	return ground.height_at(point, natural) - natural
+	return ground.levelled_at(point, natural) - natural
 
 
 static func _normal_at(

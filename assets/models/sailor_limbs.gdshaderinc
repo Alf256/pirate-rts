@@ -5,6 +5,7 @@
 #define CREW_HIP HIP
 #define CREW_KNEE KNEE
 #define CREW_SHOULDER SHOULDER
+#define CREW_ELBOW ELBOW
 #define CREW_HAND (vec2(0.05, 0.435) * HEIGHT)
 #define CREW_ARM (0.3 * HEIGHT)
 // De combien il lève les bras en plus pour atteindre une barre faite pour les autres.
@@ -14,7 +15,6 @@
 // Réglé par ShipCrew pour chaque marin (INSTANCE_CUSTOM) : marche et travail de 0 à 1,
 // avancement du pas, puis tâche, dans l'ordre de `ShipCrew.Task`.
 
-const float STRIDE = 0.62;
 const int RIGHT_ARM = 4;
 const int FIRST_TOOL = 6;
 const int BUCKET_TOOL = 3;
@@ -124,8 +124,9 @@ void pose_limb(vec3 where, vec4 order, int limb, inout vec3 spot, inout vec3 nor
 	bool is_rope = tool == ROPE_TOOL || tool == OAR_TOOL;
 	// Un rameur dont l'aviron est à gauche donne une marche négative.
 	float oar_side = walk < 0.0 ? -1.0 : 1.0;
-	walk = max(walk, 0.0);
-	float stride = sin(phase);
+	// De 1 à 2 il court.
+	float run = clamp(walk - 1.0, 0.0, 1.0);
+	walk = clamp(walk, 0.0, 1.0);
 	float side = limb == 1 || limb == RIGHT_ARM ? 1.0 : -1.0;
 	vec2 inward;
 	vec4 pose = gesture(task, phase, inward);
@@ -135,18 +136,18 @@ void pose_limb(vec3 where, vec4 order, int limb, inout vec3 spot, inout vec3 nor
 	float angle = 0.0;
 	float gale = smoothstep(0.05, 0.6, gale_at(where.xz).z);
 	if (is_leg) {
-		float bend = max(0.0, cos(phase) * side) * 0.9 * walk + KNEEL * 0.6 * gale;
-		if (place.y < CREW_KNEE) {
-			place = turned(place, vec2(0.0, CREW_KNEE), -bend);
-		}
-		angle = stride * side * STRIDE * walk + KNEEL * 0.3 * gale;
+		vec2 leg = leg_pose(phase, side, walk, run, (CREW_HIP - CREW_KNEE) / CREW_HIP);
+		place = folded(place, vec2(0.0, CREW_KNEE), -leg.y - KNEEL * 0.6 * gale);
+		angle = leg.x + KNEEL * 0.3 * gale;
 		if (task == ROW) {
 			place = turned(spot.xy, vec2(0.0, CREW_KNEE), -SEATED * step(spot.y, CREW_KNEE));
 			angle = SEATED;
 		}
 		place = turned(place, vec2(0.0, CREW_HIP), angle);
 	} else if (is_arm) {
-		angle = stride * side * 0.5 * walk * (1.0 - work) + work * (limb == RIGHT_ARM ? pose.x : pose.y);
+		float swing_out = arm_swing(phase, side, walk, run) * (1.0 - work);
+		place = folded(place, vec2(0.0, CREW_ELBOW), (mix(0.22, 1.35, sqrt(run)) * walk + 0.35 * max(swing_out, 0.0)) * (1.0 - work));
+		angle = swing_out + work * (limb == RIGHT_ARM ? pose.x : pose.y);
 		spot.z -= side * work * (limb == RIGHT_ARM ? inward.x : inward.y) * distance(place, vec2(0.0, CREW_SHOULDER));
 		place = turned(place, vec2(0.0, CREW_SHOULDER), angle);
 	} else if (tool == OAR_TOOL) {
@@ -169,7 +170,7 @@ void pose_limb(vec3 where, vec4 order, int limb, inout vec3 spot, inout vec3 nor
 		place = tool == BUCKET_TOOL ? place + held - hand : turned(place, vec2(0.0, CREW_SHOULDER), angle);
 	}
 	if (!is_leg && !is_rope) {
-		float lean = work * pose.z - walk * 0.06 - gale * CROUCH * 0.5 * (1.0 - work * 0.6);
+		float lean = work * pose.z - walk * mix(0.05, 0.2, run) - gale * CROUCH * 0.5 * (1.0 - work * 0.6);
 		place = turned(place, vec2(0.0, CREW_HIP), lean);
 		normal.xy = turned(normal.xy, vec2(0.0), lean);
 	}
@@ -178,13 +179,13 @@ void pose_limb(vec3 where, vec4 order, int limb, inout vec3 spot, inout vec3 nor
 		place.y += HIP - CREW_HIP;
 	}
 	if (!is_rope) {
-		place.y += abs(cos(phase)) * 0.11 * walk - gale * 0.02 * HEIGHT;
+		place.y += (hip_height(phase, walk, run) - 1.0) * CREW_HIP - gale * 0.02 * HEIGHT;
 	}
 	normal.xy = turned(normal.xy, vec2(0.0), angle);
 	spot.xy = place;
 	if (!is_leg && !is_rope) {
 		// Le bas du corps suit moins que les épaules.
-		float twist = work * pose.w * smoothstep(CREW_HIP * 0.7, CREW_SHOULDER, limb == 0 ? place.y : CREW_SHOULDER);
+		float twist = (work * pose.w - sin(phase - 0.25) * 0.12 * walk * (1.0 - work)) * smoothstep(CREW_HIP * 0.7, CREW_SHOULDER, limb == 0 ? place.y : CREW_SHOULDER);
 		spot.xz = turned(spot.xz, vec2(0.0), twist);
 		normal.xz = turned(normal.xz, vec2(0.0), twist);
 	}

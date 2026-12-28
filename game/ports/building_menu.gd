@@ -397,6 +397,9 @@ func _show_farm(port: Port, index: int) -> void:
 	for extension: int in FarmExtension.NAMES:
 		if FarmExtension.is_allowed(extension, goods, index) and FarmExtension.is_known_by(
 			faction, extension
+		) and (
+			FarmExtension.is_unlocked(_view.balance(), _view.player_id, extension)
+			or FarmExtension.level_of(port, extension, goods, index) > 0
 		):
 			actions.append(ExploitationActions.extend(_view, port, goods, index, extension))
 	if index >= 0:

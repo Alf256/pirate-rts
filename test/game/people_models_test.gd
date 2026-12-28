@@ -8,7 +8,7 @@ const WORKERS: Array[String] = [
 	"sawyer", "pounder", "weaver", "stirrer", "stacker", "clerk", "cooper", "sweeper",
 ]
 ## Plus grand numéro de membre, d'outil ou de charge que chaque shader connaît.
-const LAST_LIMB: Dictionary[String, int] = {"soldiers": 11, "people": 18, "sailors": 13}
+const LAST_LIMB: Dictionary[String, int] = {"soldiers": 12, "people": 18, "sailors": 13}
 
 
 func test_every_figure_wears_its_own_painted_picture() -> void:

@@ -88,8 +88,10 @@ static func progress_of(site: Worksite) -> String:
 ## L'avancée d'un ouvrage, puis ce que les charrettes doivent encore apporter.
 static func works_text(site: Worksite, port: Port, faction: int) -> String:
 	var lines: PackedStringArray = ["%s : %s" % [_aim_of(site, port, faction), progress_of(site)]]
-	if not site.awaited().is_empty():
-		lines.append("À livrer : %s" % Cost.text(site.awaited()))
+	if not site.deliverable().is_empty():
+		lines.append("À livrer : %s" % Cost.text(site.deliverable()))
+	if not site.owed.is_empty():
+		lines.append("À payer dès que possible : %s" % Cost.text(site.owed))
 	return "\n".join(lines)
 
 

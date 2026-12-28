@@ -51,8 +51,19 @@ var pods_due: PackedFloat32Array = []
 var wake_trails: Array[WakeTrail] = []
 ## Tire au sort ce que devient chaque boulet d'un navire.
 var dice := RandomNumberGenerator.new()
+## Tirage de l'ambiance, envoyé à tous. Il ne sert qu'à l'affichage et ne vient pas de `dice` :
+## personne ne doit pouvoir prévoir les tirs.
+var sky_seed: int = _draw_sky()
 ## Arbres abattus, par leur rang dans la forêt de la carte.
 var felled: Dictionary[int, bool] = {}
+## Parmi eux, ceux que des boulets ont brisés : seuls ceux qui ont vu la place le savent.
+var shelled: Dictionary[int, bool] = {}
+## Terre remuée par les boulets, puis pour chaque carré ses arbres brisés et son dernier numéro.
+var ground := ShapedGround.new()
+var ground_trees: Dictionary[Vector2i, PackedInt32Array] = {}
+var ground_versions: Dictionary[Vector2i, int] = {}
+## Ce que chaque joueur en a vu, par identifiant : un `GroundSystem.Known` par carré.
+var known_ground: Dictionary[int, Dictionary] = {}
 ## Parmi eux, ceux que l'on revoit : leur stade, une valeur de `RegrowthSystem`.
 var growth: Dictionary[int, int] = {}
 ## Arbres dont la repousse avance à cette seconde de la partie.
@@ -336,3 +347,9 @@ func apply_limits(player: Player) -> void:
 		+ balance.skill_bonus(player.id, &"max_ships")
 	)
 	player.max_ports = tier.max_ports
+
+
+static func _draw_sky() -> int:
+	var random := RandomNumberGenerator.new()
+	random.randomize()
+	return random.randi_range(1, 1 << 30)

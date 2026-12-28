@@ -21,6 +21,15 @@ const LOW_PLANTS_ZOOM: float = 70.0
 const FINE_TREES_ZOOM: float = 48.0
 ## Au-delà, les arbres disparaissent d'un coup : début d'un essai, ou retour d'un joueur.
 const MOST_FALLING: int = 8
+## Du coup de canon à l'impact, à terre.
+const FLIGHT: float = 0.55
+## Secondes que met le sol à prendre sa nouvelle forme. À la pelle, un peu plus que le temps entre
+## deux coups de la règle : il ne s'arrête jamais entre eux.
+const DIG_PACE: float = 1.15
+const BLOW_PACE: float = 0.12
+## Terre remuée au-delà de cette hauteur : les plantes s'y arrachent, dans ce rayon.
+const BARE_RISE: float = 0.05
+const BARE_ROOM: float = 0.7
 ## Taille d'un arbre qui repousse, à chaque stade de `RegrowthSystem`.
 const GROWTH_SIZES: Dictionary[int, float] = {
 	RegrowthSystem.SAPLING: 0.3, RegrowthSystem.YOUNG: 0.6, RegrowthSystem.TREE: 1.0,
@@ -30,6 +39,8 @@ const GROWTH_SIZES: Dictionary[int, float] = {
 var shore: ShoreMap
 ## Arbres abattus, par leur rang dans la forêt.
 var felled: Dictionary[int, bool] = {}
+## Places déjà dégagées de leurs plantes, en demi-unités.
+var _bared: Dictionary[Vector2i, bool] = {}
 var _map: SeaMap
 var _ground := LevelledGround.new()
 ## Sols aplanis pour les bâtiments de chaque port.
@@ -101,6 +112,11 @@ func ground_height(point: Vector2) -> float:
 	return _ground.height_at(point, _map.height_at(point))
 
 
+## Ce qu'un trou ajoute au sol, ou lui retire, en ce point.
+func dug_rise(point: Vector2) -> float:
+	return _ground.shaped.rise_at(point)
+
+
 ## Hauteur exacte du sol dessiné, pour ce qui se pose dessus au plus juste : une route, une roue.
 func surface_height(point: Vector2) -> float:
 	var height: float = Relief.SEABED
@@ -145,6 +161,21 @@ func level_town(
 	return changed
 
 
+## Donne sa forme à un carré de terre remuée, en `pace` secondes. Rien ne pousse où elle est à nu.
+func shape(patch: Vector2i, heights: PackedByteArray, pace: float = 0.0) -> void:
+	_ground.shaped.unpack(patch, heights)
+	var area: Rect2 = ShapedGround.area_of(patch)
+	for land: IslandGround in _lands:
+		land.dig(area, pace)
+	for row: int in range(1, ShapedGround.SIDE, 3):
+		for column: int in range(1, ShapedGround.SIDE, 3):
+			var place: Vector2 = Vector2(patch) * ShapedGround.PATCH + Vector2(column, row) * ShapedGround.CELL
+			if absf(dug_rise(place)) > BARE_RISE and not _bared.has(Vector2i((place * 2.0).round())):
+				_bared[Vector2i((place * 2.0).round())] = true
+				clear_ground(place, BARE_ROOM)
+				_cover.clear(place, BARE_ROOM)
+
+
 ## Écarte les plantes. Les arbres restent.
 func clear_ground(center: Vector2, radius: float) -> void:
 	for plants: Vegetation in _forests:
@@ -173,6 +204,41 @@ func show_event(event: MatchEvent) -> void:
 		var stage: int = event.data[RegrowthSystem.STAGE]
 		for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
 			_grow_tree(tree, stage)
+	elif event.type == GroundSystem.STRUCK:
+		_show_struck(event)
+	elif event.type == GroundSystem.SHAPED:
+		_show_shaped(event)
+
+
+## Un boulet qui vient de partir ne creuse qu'à son arrivée.
+func _show_struck(event: MatchEvent) -> void:
+	var place: Vector2 = event.data["position"]
+	if event.data.has("from"):
+		add_child(BallFlight.create(event.data["from"] as Vector2, _on_ground(place), FLIGHT))
+	if _map.height_at(place) <= 0.0:
+		add_child(ImpactEffect.create_ball(place, false, FLIGHT))
+		return
+	await get_tree().create_timer(FLIGHT, false).timeout
+	add_child(EarthBurst.create(_on_ground(place)))
+
+
+func _on_ground(place: Vector2) -> Vector3:
+	return MapSpace.to_scene(place) + Vector3.UP * maxf(ground_height(place), 0.0)
+
+
+func _show_shaped(event: MatchEvent) -> void:
+	var is_fresh: bool = event.data["is_fresh"]
+	var is_dug: bool = event.data["is_dug"]
+	if is_fresh and not is_dug:
+		await get_tree().create_timer(FLIGHT, false).timeout
+	shape(
+		event.data["patch"] as Vector2i, event.data["heights"] as PackedByteArray,
+		DIG_PACE if is_dug else BLOW_PACE if is_fresh else 0.0
+	)
+	for tree: int in event.data[Woodcutting.TREES] as PackedInt32Array:
+		if not felled.has(tree):
+			felled[tree] = true
+			_remove_tree(tree, is_fresh)
 
 
 func _grow_tree(tree: int, stage: int) -> void:

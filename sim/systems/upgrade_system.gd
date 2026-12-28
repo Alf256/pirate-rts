@@ -51,7 +51,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Des travaux y sont déjà en cours"
 	if WorksiteSystem.is_under_way(sites, _place(state, port, order)):
 		return "Des travaux y sont déjà en cours"
-	return Cost.refusal(state.balance, port, _cost(state, port, order))
+	return Credit.refusal(state.balance, port, _cost(state, port, order))
 
 
 func apply_order(state: Match, _player_id: int, order: Order) -> void:

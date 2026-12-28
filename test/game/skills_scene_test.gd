@@ -82,7 +82,7 @@ func test_each_skill_says_if_it_is_learned_available_or_locked() -> void:
 	assert_str(_rows()[3].tooltip_text).contains("une compétence de l'étage précédent")
 	assert_str(_reason(1)).is_equal("encore 1 compétence de l'étage I")
 	assert_str(_reason(2)).is_equal("encore 2 compétences de l'étage II")
-	_player.skills = [&"fair_wind"]
+	_player.skills = [&"battle_line"]
 	_player.skill_points = 0
 	_show()
 	assert_int(_state_of(0)).is_equal(SkillMark.State.LEARNED)
@@ -97,7 +97,7 @@ func test_a_click_learns_only_what_can_be_learned() -> void:
 	assert_bool(_rows()[0].disabled).is_false()
 	assert_bool(_rows()[7].disabled).is_true()
 	_rows()[0].pressed.emit()
-	assert_array(_order_texts()).is_equal(["good_harvests"])
+	assert_array(_order_texts()).is_equal(["fur_house"])
 
 
 func test_the_key_and_escape_close_the_book() -> void:

@@ -25,6 +25,8 @@ const STANCES: Dictionary[int, SoldiersNode.Weapon] = {
 	SoldiersWeapon.WAR_CLUB: SoldiersNode.Weapon.BLADE,
 	SoldiersWeapon.MARMOSETS: SoldiersNode.Weapon.BLADE,
 }
+## Si près de l'impact, on les tient pour visés.
+const STRUCK: float = 2.0
 ## Vol d'une grenade.
 const THROW_TIME: float = 0.5
 
@@ -42,12 +44,17 @@ var _counts: Dictionary[int, int] = {}
 var _hit_times: Dictionary[int, float] = {}
 var _chosen: Array[int] = []
 var _view: PlayerView
+## Dernier coup vu : là où il tombe, sa direction, s'il projette, et le temps avant l'impact.
+var _blow: Array = []
 var _ground: Callable
+var _dug_rise: Callable
 
 
 ## `ground` donne la hauteur du sol en un point de la carte.
-func setup(ground: Callable) -> void:
+## `dug_rise` : ce qu'un trou y ajoute, ou lui retire.
+func setup(ground: Callable, dug_rise: Callable = Callable()) -> void:
 	_ground = ground
+	_dug_rise = dug_rise
 
 
 func set_chosen(soldiers_ids: Array[int]) -> void:
@@ -59,7 +66,8 @@ func show_view(view: PlayerView) -> void:
 	_view = view
 	for soldiers_id: int in _nodes.keys():
 		if not view.soldiers.has(soldiers_id) or view.soldiers[soldiers_id].is_aboard():
-			_nodes[soldiers_id].queue_free()
+			_bars[soldiers_id].show_ratio(0.0)
+			_dismiss(_nodes[soldiers_id])
 			_nodes.erase(soldiers_id)
 			_bars.erase(soldiers_id)
 			_counts.erase(soldiers_id)
@@ -72,12 +80,34 @@ func show_view(view: PlayerView) -> void:
 			_add(soldiers, place)
 		_nodes[soldiers.id].show_place(place)
 		_nodes[soldiers.id].show_count(soldiers.count)
-		_nodes[soldiers.id].show_weapon(STANCES[soldiers.weapon])
+		_nodes[soldiers.id].show_weapon(_stance_of(soldiers))
+		_nodes[soldiers.id].show_digging(soldiers.dig_way if soldiers.is_digging() else Vector2.ZERO)
 		_nodes[soldiers.id].show_marmosets(soldiers.marmosets)
 		if soldiers.count < _counts.get(soldiers.id, 0):
 			_hit_times[soldiers.id] = view.time
 		_counts[soldiers.id] = soldiers.count
 	_show_bars()
+
+
+## Leurs morts restent sur place un moment.
+func _dismiss(node: SoldiersNode) -> void:
+	if node.leave_bodies():
+		get_tree().create_timer(BURIAL_TIME, false).timeout.connect(node.queue_free)
+	else:
+		node.queue_free()
+
+
+static func _stance_of(soldiers: Soldiers) -> SoldiersNode.Weapon:
+	if soldiers.is_digging():
+		return SoldiersNode.Weapon.SHOVEL
+	if not soldiers.is_hand_to_hand:
+		return STANCES[soldiers.weapon]
+	if soldiers.weapon == SoldiersWeapon.CANNON:
+		return SoldiersNode.Weapon.BLADE  # Leurs outils.
+	return (
+		SoldiersNode.Weapon.BAYONET if SoldiersWeapon.has_bayonet(soldiers.weapon)
+		else SoldiersNode.Weapon.BUTT
+	)
 
 
 func _show_bars() -> void:
@@ -95,6 +125,9 @@ func _show_bars() -> void:
 func show_event(event: MatchEvent) -> void:
 	if event.type == LandCombatSystem.FIRED:
 		_show_shots(event)
+	elif event.type == GroundSystem.STRUCK:
+		var place: Vector2 = event.data["position"]
+		_show_blow(event.data.get("from", place + Vector2.from_angle(randf() * TAU)) as Vector2, place, true, MapDisplay.FLIGHT)
 	elif event.type == LandCombatSystem.LOST:
 		_show_loss(event)
 
@@ -104,11 +137,23 @@ func _show_shots(event: MatchEvent) -> void:
 	var to: Vector2 = event.data["to"]
 	var node: SoldiersNode = node_for(event.data["soldiers_id"] as int)
 	if node != null:
-		node.fire(to - from)
-	if event.data["weapon"] == SoldiersWeapon.GRENADES:
+		var unit: Soldiers = _view.soldiers.get(event.data["soldiers_id"])
+		node.fire(to - from, _view.balance().soldiers_reload_time_of(unit) if unit != null else 0.0, event.data["is_hand_to_hand"] as bool)
+	var is_thrown: bool = event.data["weapon"] == SoldiersWeapon.GRENADES and not event.data["is_hand_to_hand"]
+	var is_blast: bool = is_thrown or (event.data["weapon"] == SoldiersWeapon.CANNON and not event.data["is_hand_to_hand"])
+	_show_blow(from, to, is_blast, SoldiersNode.SHOT + (THROW_TIME if is_thrown else 0.0))
+	if is_thrown:
 		add_child(GrenadeEffect.create(_place_at(to), SoldiersNode.SHOT + THROW_TIME))
 	if event.data["at_ship"]:
 		add_child(ImpactEffect.create(to, true, SoldiersNode.SHOT + SHOT_TIME))
+
+
+## Ceux qui sont visés tomberont quand le coup arrivera, poussés par lui.
+func _show_blow(from: Vector2, to: Vector2, is_blast: bool, delay: float) -> void:
+	_blow = [to, to - from, is_blast, delay]
+	for unit: Soldiers in _view.soldiers.values():
+		if _nodes.has(unit.id) and unit.position.distance_to(to) < STRUCK:
+			_nodes[unit.id].show_blow(_blow[1] as Vector2, _blow[2] as bool, _blow[3] as float)
 
 
 ## La vue ne les contient déjà plus : on montre la chute des derniers.
@@ -116,10 +161,13 @@ func _show_loss(event: MatchEvent) -> void:
 	var node: SoldiersNode = SOLDIERS_SCENE.instantiate()
 	add_child(node)
 	node.position = _place_at(event.data["position"] as Vector2)
+	node.dug_rise = _dug_rise
 	node.set_unit(event.data["faction"] as int, event.data["weapon"] as int)
 	node.show_weapon(STANCES[event.data["weapon"]])
 	node.show_place(node.position)
 	node.show_count(event.data["count"] as int, true)
+	if not _blow.is_empty() and (event.data["position"] as Vector2).distance_to(_blow[0] as Vector2) < STRUCK:
+		node.show_blow(_blow[1] as Vector2, _blow[2] as bool, _blow[3] as float)
 	node.show_count(0)
 	get_tree().create_timer(BURIAL_TIME, false).timeout.connect(node.queue_free)
 
@@ -137,6 +185,7 @@ func _add(soldiers: Soldiers, place: Vector3) -> void:
 	var node: SoldiersNode = SOLDIERS_SCENE.instantiate()
 	add_child(node)
 	node.position = place
+	node.dug_rise = _dug_rise
 	node.set_unit(soldiers.faction, soldiers.weapon)
 	node.show_count(soldiers.count, true)
 	var bar: HullBar = BAR_SCENE.instantiate()

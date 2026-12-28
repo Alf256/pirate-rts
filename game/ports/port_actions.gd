@@ -189,7 +189,7 @@ func _opening_action(port: Port, goods: int, faction: int) -> BarAction:
 		action.note = "en chantier"
 		action.refusal = UNDER_WAY
 	else:
-		action.ask_price(_balance.opening_cost, _view, port)
+		action.ask_works_price(_balance.opening_cost, _view, port)
 	return action
 
 
@@ -257,7 +257,7 @@ func _building_action(building: int, port: Port) -> BarAction:
 		action.note = "en chantier"
 		action.refusal = UNDER_WAY
 		return action
-	action.ask_price(
+	action.ask_works_price(
 		_balance.building_cost(building), _view, port, building == Building.SAWMILL
 	)
 	return action

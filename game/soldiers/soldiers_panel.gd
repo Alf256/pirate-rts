@@ -3,6 +3,11 @@ extends HBoxContainer
 ## Unités de soldats choisies : leur image, leur effectif, leur arme et leur niveau, les
 ## boutons des armes et des renforts, et ce que fait le clic droit.
 
+const TRENCH_HELP: String = "Creuser une tranchée (T : face au pointeur)
+L'unité creuse sur place, face à l'ennemi le plus proche.
+Dans un trou, les balles et les boulets la touchent bien moins."
+const DIGGING: String = "Ils creusent. Donnez-leur un autre ordre pour arrêter."
+
 signal order_given(order: Order)
 
 var _view: PlayerView
@@ -13,11 +18,13 @@ var _soldiers_ids: Array[int] = []
 @onready var _state: Label = %SoldiersState
 @onready var _level: Label = %SoldiersLevel
 @onready var _refill: ActionButton = %Refill
+@onready var _trench: Button = %Trench
 @onready var _weapons: WeaponChoice = %Weapons
 
 
 func _ready() -> void:
 	_refill.pressed.connect(_ask_refill)
+	_trench.pressed.connect(_ask_trench)
 	_weapons.order_given.connect(order_given.emit)
 
 
@@ -65,7 +72,9 @@ func _refresh() -> void:
 	for unit: Soldiers in units:
 		count += unit.count
 		full += _view.balance().unit_size_of(unit)
-		if unit.is_fighting:
+		if unit.is_digging():
+			doing = "creusent une tranchée : %s" % Countdown.text(unit.dig_time)
+		elif unit.is_fighting:
 			doing = "au combat"
 		elif unit.target_id != 0:
 			doing = "à l'attaque"
@@ -87,7 +96,12 @@ func _refresh() -> void:
 		doing = _describe_trainer(units[0], doing)
 	# Un guerrier est seul : le compter ne dirait rien.
 	_state.text = doing if full == 1 else "%d/%d soldats  ·  %s" % [count, full, doing]
+	if units.all(func(unit: Soldiers) -> bool: return unit.cover > 0.5):
+		_state.text += "  ·  à couvert"
 	_weapons.show_units(units, _view)
+	var is_digging: bool = units.all(func(unit: Soldiers) -> bool: return unit.is_digging())
+	_trench.disabled = is_digging
+	_trench.tooltip_text = DIGGING if is_digging else TRENCH_HELP
 	var trainers: Array[Soldiers] = _trainers(units)
 	_refill.show_action(
 		marmoset_action(trainers, _view) if trainers.size() == units.size()
@@ -237,6 +251,11 @@ static func _incomplete(units: Array[Soldiers], balance: Balance) -> Array[Soldi
 	return units.filter(
 		func(unit: Soldiers) -> bool: return unit.count < balance.unit_size_of(unit)
 	)
+
+
+func _ask_trench() -> void:
+	for unit: Soldiers in _chosen():
+		order_given.emit(TrenchSystem.dig_order(unit.id))
 
 
 func _ask_refill() -> void:

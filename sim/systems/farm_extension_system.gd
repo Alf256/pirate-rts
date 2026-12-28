@@ -39,6 +39,8 @@ const MISPLACED: Dictionary[int, String] = {
 ## Pourquoi ce camp ne sait pas la bâtir.
 const FOREIGN: Dictionary[int, String] = {
 	FarmExtension.MILL: "Seuls les Français savent bâtir un moulin",
+	FarmExtension.WATER_SAW: "Les Français n'ont pas de scie à eau",
+	FarmExtension.NURSERY: "Les Français n'ont pas de pépinière",
 	FarmExtension.BAKERY: "Seuls les Français savent tenir une boulangerie",
 	FarmExtension.INDIGO_WORKS: "Seuls les Français savent faire l'indigo",
 	FarmExtension.SCHOOL: "Seuls les Français savent tenir une école des mousses",
@@ -50,6 +52,12 @@ const NEEDS_MILL: String = "Il faut d'abord un moulin dans cette ferme"
 
 static func foreign_text(faction: int, extension: int) -> String:
 	return UpgradeSystem.PLAIN if faction == Faction.ISLANDER else FOREIGN[extension]
+
+
+static func needs_skill(extension: int) -> String:
+	return "Il faut la compétence « %s »" % (
+		Balance.skill_list[FarmExtension.UNLOCKED[extension]].title
+	)
 
 
 static func farm_order(type: StringName, port_id: int, goods: int) -> Order:
@@ -87,6 +95,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return MISPLACED[extension]
 	if not FarmExtension.is_known_by(state.players[player_id].faction, extension):
 		return foreign_text(state.players[player_id].faction, extension)
+	if not FarmExtension.is_unlocked(state.balance, player_id, extension):
+		return needs_skill(extension)
 	if not FarmExtension.is_ready_for(port, extension, _goods(port, order), index):
 		return NEEDS_MILL
 	var level: int = FarmExtension.level_of(port, extension, _goods(port, order), index)
@@ -98,7 +108,7 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		else WorksiteSystem.is_under_way(sites, order.target)
 	):
 		return "Des travaux y sont déjà en cours"
-	var refusal: String = Cost.refusal(state.balance, port, _cost(state, port, level))
+	var refusal: String = Credit.refusal(state.balance, port, _cost(state, port, level))
 	if not refusal.is_empty():
 		return refusal
 	var domain: FarmDomain = domain_of(state, port, order)

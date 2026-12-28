@@ -2,7 +2,11 @@ class_name SoldiersSelection
 extends Node3D
 ## Unités de soldats choisies, entourées au sol. Un clic gauche ou un rectangle les
 ## choisit ; un clic droit les envoie à cet endroit, leur fait attaquer l'ennemi visé, ou
-## les fait embarquer sur ce navire. Un dresseur envoie un ouistiti voler le port ennemi visé.
+## les fait embarquer sur ce navire. Un dresseur envoie un ouistiti voler le port ennemi visé. Au
+## double-clic, ils y courent. T : ils creusent une tranchée face au pointeur.
+
+## Touche physique : la même lettre sur un clavier QWERTY ou AZERTY.
+const TRENCH_KEY: Key = KEY_T
 
 signal chosen(soldiers_ids: Array[int])
 signal order_given(order: Order)
@@ -162,11 +166,30 @@ func _process(_delta: float) -> void:
 		)
 
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if (
+		key == null or not key.pressed or key.echo or key.physical_keycode != TRENCH_KEY
+		or key.ctrl_pressed or key.alt_pressed or key.meta_pressed
+	):
+		return
+	var point: Variant = MapSpace.ground_under_pointer(
+		get_viewport().get_camera_3d(), get_viewport().get_mouse_position(), _map.height_at
+	)
+	for soldiers_id: int in _rings:
+		order_given.emit(TrenchSystem.dig_order(soldiers_id, point if point != null else Vector2.ZERO))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if _rings.is_empty():
+	if _rings.is_empty() or (is_with_ships and click.ctrl_pressed):
+		return
+	if click.double_click:
+		# Le premier clic a déjà dit où.
+		for soldiers_id: int in _rings:
+			order_given.emit(SoldiersSystem.run_order(soldiers_id))
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var fighters: Array[int] = chosen_ids()

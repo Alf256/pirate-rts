@@ -171,7 +171,11 @@ func show_event(event: MatchEvent) -> void:
 		FoundingSystem.FOUNDED:
 			show_notice("%s est fondé : +%d points" % [event.data["port_name"], event.data["points"]])
 		VoyageSystem.EXPORTED:
-			show_notice("Cargaison partie pour l'Europe : +%d points" % event.data["points"])
+			show_notice(describe_export(event.data))
+		SinkingSystem.INSURED:
+			show_notice("Assurance : %s à %s" % [
+				_returned(event.data["count"] as int), event.data["port_name"],
+			])
 		TradingPostSystem.SHIPPED:
 			show_notice("Commande de la métropole expédiée : +%d points" % event.data["points"])
 		SmugglerSystem.CALLED:
@@ -223,11 +227,11 @@ func show_event(event: MatchEvent) -> void:
 				event.data["weapon"] as int
 			))
 		CompanySystem.CALLED:
-			show_notice("%s déborde : un navire de la Compagnie vient charger" % (
+			show_notice("%s déborde : un navire de commerce vient charger" % (
 				event.data["port_name"]
 			))
 		CompanySystem.SOLD:
-			show_notice("Vendu à la Compagnie des Indes : +%d points" % event.data["points"])
+			show_notice("Vendu au navire de commerce : +%d points" % event.data["points"])
 		ExchangeSystem.SOLD:
 			show_notice("Huile vendue en contrebande : +%d points" % event.data["points"])
 		WreckSystem.RECOVERED:
@@ -357,3 +361,19 @@ func _describe_flensing(data: Dictionary) -> String:
 			lost, "s" if lost > 1 else "", "s" if lost > 1 else ""
 		],
 	]
+
+
+## Ce qu'a rapporté un voyage, et où en est le monopole de qui en a la compétence.
+static func describe_export(data: Dictionary) -> String:
+	var text: String = "Cargaison partie pour l'Europe : +%d points" % data["points"]
+	if not data.has("streak"):
+		return text
+	var streak: int = data["streak"]
+	var needed: int = data["streak_needed"]
+	if streak >= needed:
+		return text + ", monopole compris"
+	return "%s (monopole : voyage %d sur %d)" % [text, streak, needed]
+
+
+func _returned(count: int) -> String:
+	return "%d cargaisons rendues" % count if count > 1 else "1 cargaison rendue"

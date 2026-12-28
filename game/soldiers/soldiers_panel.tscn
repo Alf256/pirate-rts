@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://game/soldiers/soldiers_panel.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/control_bar/bar_button.tscn" id="2"]
 [ext_resource type="Script" path="res://game/soldiers/weapon_choice.gd" id="3"]
 [ext_resource type="PackedScene" path="res://game/control_bar/help_mark.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hud/shovel.svg" id="5"]
 
 [node name="SoldiersPanel" type="HBoxContainer"]
 visible = false
@@ -54,13 +55,42 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="SoldiersHelp" parent="." instance=ExtResource("4")]
+[node name="Aside" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Trench" type="Button" parent="Aside"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Icon" type="TextureRect" parent="Aside/Trench"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SoldiersHelp" parent="Aside" instance=ExtResource("4")]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Clic droit
 terre : y aller
 ennemi ou bâtiment : attaquer
 votre navire près d'une plage : embarquer
+
+Touche T : creuser une tranchée face au pointeur
 
 En marche, ils n'attaquent pas.
 30 secondes à côté d'un port ennemi : le prendre."

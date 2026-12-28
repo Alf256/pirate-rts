@@ -23,6 +23,8 @@ var soldiers: Dictionary[int, Soldiers] = {}
 var storms: Dictionary[int, Storm] = {}
 ## Le même pour tous.
 var wind := Wind.new()
+## Tirage de l'ambiance, le même pour tous : voir `Ambience`.
+var sky_seed: int = 0
 ## Morceaux de sillage à portée de vue, sans dire quel navire les a laissés.
 var wake_trails: Array[WakeTrail] = []
 ## Barils de poudre qu'il voit.
@@ -52,6 +54,7 @@ static func capture(state: Match, p_player_id: int) -> PlayerView:
 	view.time = state.time
 	view.target_score = state.target_score
 	view.is_trial = state.balance.is_trial
+	view.sky_seed = state.sky_seed
 	for player: Player in state.players.values():
 		view.players[player.id] = Player.from_dict(player.to_dict())
 		if player.id != p_player_id:
@@ -203,6 +206,7 @@ func to_dict() -> Dictionary:
 		"time": time,
 		"target_score": target_score,
 		"is_trial": is_trial,
+		"sky_seed": sky_seed,
 		"players": players_data,
 		"ships": ships_data,
 		"ports": ports_data,
@@ -234,6 +238,7 @@ static func from_dict(data: Dictionary) -> PlayerView:
 	view.time = data["time"]
 	view.target_score = data["target_score"]
 	view.is_trial = data["is_trial"]
+	view.sky_seed = data["sky_seed"]
 	for player_data: Dictionary in data["players"]:
 		var player: Player = Player.from_dict(player_data)
 		view.players[player.id] = player

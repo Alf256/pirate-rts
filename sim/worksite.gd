@@ -38,6 +38,9 @@ var brought: Dictionary[int, int] = {}
 ## Allure du travail, chez les Indigènes selon leurs ouistitis libres. 0 : personne n'y
 ## travaille. Seul le propriétaire la connaît.
 var pace: float = 1.0
+## Ce que le port doit encore payer d'un chantier lancé à crédit : voir `Credit`. Connu du
+## propriétaire seul.
+var owed: Dictionary[int, int] = {}
 
 # Reste chez l'hôte :
 ## Bout de la route qui y mène.
@@ -76,6 +79,16 @@ func awaited() -> Dictionary[int, int]:
 		var count: int = price[wanted] - brought.get(wanted, 0)
 		if count > 0:
 			left[wanted] = count
+	return left
+
+
+## Ce que les charrettes peuvent encore apporter : le reste n'est pas payé.
+func deliverable() -> Dictionary[int, int]:
+	var left: Dictionary[int, int] = awaited()
+	for goods_owed: int in owed:
+		left[goods_owed] -= owed[goods_owed]
+		if left[goods_owed] == 0:
+			left.erase(goods_owed)
 	return left
 
 
@@ -118,6 +131,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["price"] = price.duplicate()
 		data["brought"] = brought.duplicate()
 		data["pace"] = pace
+		data["owed"] = owed.duplicate()
 	return data
 
 
@@ -140,4 +154,5 @@ static func from_dict(data: Dictionary) -> Worksite:
 	site.price.assign(data.get("price", {}) as Dictionary)
 	site.brought.assign(data.get("brought", {}) as Dictionary)
 	site.pace = data.get("pace", 1.0)
+	site.owed.assign(data.get("owed", {}) as Dictionary)
 	return site

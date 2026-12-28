@@ -105,7 +105,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Navire marchand | `Ship.is_trader` | Navire envoyé par la métropole pour une commande, que personne ne commande. Un navire d'un joueur marchand n'en est pas un |
 | Comptoir pirate | `SMUGGLERS_POST`, `SmugglerSystem` | Bâtiment débloqué par la Contrebande (`Building.UNLOCKED`), où les pirates vendent leurs cargaisons volées |
 | Contrebandier | `Ship.is_smuggler` | Navire marchand qui vient commercer avec un comptoir pirate |
-| Navire de la Compagnie | `CompanySystem`, `Ship.is_company` | Navire marchand qui vient seul vendre le trop-plein d'un port (`surplus`), avec la compétence du même nom |
+| Navire de commerce | `CompanySystem`, `Ship.is_company` | Navire marchand qui vient seul vendre le trop-plein d'un port (`surplus`), avec la compétence du même nom |
 | Flotte des Indes | `TreasureFleetSystem`, `Ship.is_treasure` | Galion et frégates qui exportent seuls l'or d'un port plein, avec la compétence du même nom |
 | Relique | `Relic`, `RelicSystem` | Objet caché sur une île, connu d'un seul joueur, que ses soldats portent à une mission contre de l'or |
 | Oratoire | `RelicDisplay` | Ruine où attend une relique |
@@ -150,7 +150,12 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Charpenterie fine | `FarmExtension.CARPENTRY`, `Port.building_carpentries`, `Port.carpentry_level`, `Port.solidity_of`, `Balance.carpentry_bonus` | Extension de la scierie française : tous les bâtiments de la colonie encaissent plus de dégâts |
 | Coureurs des bois | `FarmExtension.RUNNERS`, `Port.runners_level`, `Port.night_share`, `Balance.runners_night_share` | Extension française du camp de trappeurs : le camp travaille la nuit, plus ou moins vite |
 | Guérite | `WatchtowerSystem`, `Balance.watchtower_level` | Au poste des coureurs des bois, dès le niveau 4 : un guetteur tire sur les soldats ennemis à terre. Rien à voir avec la Tour (`Building.TOWER`) |
-| École des mousses | `FarmExtension.SCHOOL`, `Port.building_schools`, `Port.school_level`, `Balance.school_experience` | Extension de la cabane de pêcheur française : les navires lancés par la colonie commencent avec de l'expérience |
+| École des mousses | `FarmExtension.SCHOOL`, `Port.building_schools`, `Port.school_level`, `Balance.school_experience` | Extension de la cabane de pêcheur française : les navires lancés par la colonie commencent avec de l'expérience. Se débloque par la compétence du même nom (`FarmExtension.UNLOCKED`) |
+| Convoi | `MerchantConvoy` | Deux navires chargés d'un joueur assez proches pour aller plus vite, avec la compétence « Convois ». À ne pas confondre avec les navires sans joueur de `ConvoySystem` |
+| Crédit | `Credit`, `Worksite.owed` | Chantier lancé avec une part de son prix : le port paie le reste quand il l'a |
+| Ligne de bataille | `BattleLine` | Trois navires armés d'un joueur assez proches pour recharger plus vite, avec la compétence du même nom |
+| Charpentiers du bord | `ShipCarpentersSystem` | Réparation d'un navire loin de tout combat, avec la compétence du même nom |
+| Navire perdu | `LastStandSystem`, `Ship.last_stand` | Navire à la coque vide qui tire encore quelques secondes avant de couler |
 | Pépinière | `FarmExtension.NURSERY`, `Port.building_nurseries`, `Balance.nursery_speed` | Extension d'une scierie : les arbres repoussent plus vite autour d'elle |
 | Indigoterie | `FarmExtension.INDIGO_WORKS`, `Port.indigo_level`, `YardExtensionNode` | Extension de la carrière des Français, qui donne de l'indigo ; elle tient dans la cour la place qu'un champ garde à son moulin |
 | Indigo | `Goods.INDIGO` | Teinture bleue, la seule ressource que seuls les Français savent faire ; un voleur en tire deux fois plus de points |
@@ -167,6 +172,10 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Plaine | `Plain` | Terrain plat d'une île, couvert d'arbres et assez grand pour de futures armées |
 | Montagne | `Relief` | Hauteur d'une île, à l'écart des ports et des plaines. On ne bâtit pas sur une pente, et les soldats contournent les falaises et les parois |
 | Relief | `Relief` | Hauteur du sol d'une île, pour les règles. L'affichage y ajoute les sols aplatis |
+| Terre remuée | `ShapedGround`, `GroundSystem` | Ce que la bataille a creusé ou entassé, en plus du relief d'origine ; un joueur ne connaît que ce qu'il a vu |
+| Pilonnage | `BombardSystem` | Tir d'un navire sur un point de la terre |
+| Tranchée | `TrenchSystem` | Creux qu'une unité de soldats creuse sur place dans la terre remuée |
+| Couvert | `Soldiers.cover` | Part du corps que cache le creux où se tient une unité |
 | Sol aplati | `LevelledGround`, `IslandGround` | Terrain mis à plat sous un bâtiment, pour l'affichage seulement |
 | Repousse | `Regrowth` | Retour d'un arbre abattu, en trois stades : pousse (`SAPLING`), jeune arbre (`YOUNG`), arbre (`TREE`) |
 | Baleine | `Whale` | Animal du large qu'un baleinier traque, puis chasse (`WhalingSystem`). Elle est à celui dont les baleinières rament vers elle (`hunter_id`) jusqu'à être prise ou s'échapper. Échappée, elle disparaît un moment (`whales_away`) et gagne de l'expérience (`escapes`, `level`). Un autre navire peut la blesser au canon (`wounds`) et la couler (`KILLED`), sans rien y gagner |
@@ -236,7 +245,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Palier | `Tier` | Seuil de score qui fixe les limites de navires et de ports |
 | Lettre de marque | `letter_of_marque` | Compétence des corsaires français : leurs navires abordent comme ceux des pirates |
 | Gros navire | `ShipClass.is_big` | Navire qui a choisi sa classe : frégate, galion, vaisseau de ligne ou baleinier |
-| Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Compagnie des Indes (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
+| Spécialité | `Skill.Specialty` | Voie qu'un joueur choisit une fois, parmi les trois de son camp (`Skill.SPECIALTIES`). Pirates : contrebande (`SMUGGLING`), piraterie (`PIRACY`), militaire (`MILITARY`). Français : marine royale (`ROYAL_NAVY`), corsaire (`PRIVATEERING`), Négociants (`EAST_INDIA_TREATY`). Espagnols : flotte au trésor (`TREASURE_FLEET`), foi (`FAITH`), fortification (`FORTIFICATION`) |
 | Compétence | `Skill`, `SkillSystem` | Avantage permanent d'un joueur, acheté dans l'arbre de sa spécialité. Toutes sont dans `Balance.skill_list`. |
 | Point de compétence (PC) | `skill_points` | Ce qui paie une compétence ; à ne pas confondre avec le score |
 | Livre de bord | `SkillsScreen` | Écran des compétences : les feuilles à signer (`SpecialtyChoice`), puis l'arbre (`SkillTree`) |
@@ -251,6 +260,7 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Voyageur | `Traveller` | Celui qui débarque au port avec une quête et attend la réponse sur le quai |
 | Étage | `Skill.stage` | Un des trois rangs d'un arbre ; il s'ouvre avec des compétences de l'étage précédent |
 | Jour et nuit | `DayCycle` | Alternance déduite du temps de la partie : jour, crépuscule (`dusk`), nuit, aurore (`dawn`). La nuit réduit la vue de tous (`vision_share`) ; le petit cadran de la minimap le rappelle (`DayDial`) |
+| Ambiance | `Ambience` | Brume du matin, averse légère, lucioles et éclat du couchant, déduits de l'heure et du tirage de la partie (`sky_seed`) ; un décor, à ne pas confondre avec une tempête |
 | Phase de la lune | `DayCycle.Moon`, `DayCycle.moon` | Croissant (`CRESCENT`), demi-lune (`HALF`) ou pleine lune (`FULL`) : une par nuit, elle change la lumière et non la vue |
 | Lanterne | `NightLamp` | Lumière chaude d'un navire, d'un bâtiment ou d'un groupe à terre, allumée la nuit |
 | Rendu peint | `PaintDisplay` | Repeint l'image du jeu : îles et mer au pinceau, le reste net et cerné d'encre |

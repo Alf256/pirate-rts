@@ -62,6 +62,11 @@ static func is_blade(weapon: int) -> bool:
 	return weapon in [SWORD, SABRE]
 
 
+## Leur fusil porte une baïonnette ; les autres tireurs frappent de la crosse.
+static func has_bayonet(weapon: int) -> bool:
+	return weapon in [MUSKET, GRENADES]
+
+
 ## Vrai pour une arme qui ne sert qu'au contact, inutile contre un navire.
 static func is_melee(weapon: int) -> bool:
 	return is_blade(weapon) or weapon in [PIKE, POWDER_BARREL, WAR_CLUB]

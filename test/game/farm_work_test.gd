@@ -99,14 +99,15 @@ func _check_the_walk(crew: LabourersNode, title: String) -> void:
 			var gap: float = figure.global_position.distance_to(before[index])
 			before[index] = figure.global_position
 			var where: String = "%s, ouvrier %d, pas %d" % [title, index, step]
-			if trip.is_inside():
+			if trip.is_inside() and not figure.visible:
 				assert_float(before[index].distance_to(trip.points[-1])).override_failure_message(where).is_less(0.1)
 				continue
 			assert_bool(figure.visible).override_failure_message(where).is_true()
 			# Le rang se défait en marchant : il fait alors un peu plus que son pas.
 			assert_float(gap).override_failure_message("%s : saut de %.2f" % [where, gap]).is_less(0.6)
-			if trip.is_away():
-				assert_float(figure.get_instance_shader_parameter(&"walk")).override_failure_message(where).is_equal(1.0)
+			# Il se met en marche peu à peu.
+			if trip.travelled() > 1.0:
+				assert_float(figure.get_instance_shader_parameter(&"walk")).override_failure_message(where).is_greater(0.8)
 	assert_int(_shown(crew)).override_failure_message(title).is_equal(0)
 
 

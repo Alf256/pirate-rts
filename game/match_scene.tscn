@@ -39,6 +39,7 @@
 [ext_resource type="PackedScene" path="res://game/paint/paint_display.tscn" id="paint"]
 [ext_resource type="Script" path="res://game/day/day_light.gd" id="day_light"]
 [ext_resource type="Script" path="res://game/wind/wind_display.gd" id="wind"]
+[ext_resource type="PackedScene" path="res://game/ambience/ambience_display.tscn" id="ambience"]
 [ext_resource type="Script" path="res://game/wrecks/wreck_display.gd" id="wrecks"]
 [ext_resource type="Script" path="res://game/wrecks/derelict_display.gd" id="derelicts"]
 [ext_resource type="Script" path="res://game/relics/relic_display.gd" id="relics"]
@@ -166,6 +167,8 @@ script = ExtResource("storms")
 
 [node name="WindDisplay" type="Node" parent="."]
 script = ExtResource("wind")
+
+[node name="AmbienceDisplay" parent="." instance=ExtResource("ambience")]
 
 [node name="PaintDisplay" parent="." instance=ExtResource("paint")]
 

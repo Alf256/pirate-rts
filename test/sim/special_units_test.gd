@@ -139,6 +139,7 @@ func test_defenders_who_reach_the_barrel_put_it_out() -> void:
 	var sappers: Soldiers = _place_barrel()
 	var defenders: Soldiers = _state.add_soldiers(FRENCH_ID, sappers.position - Vector2(0, 14))
 	_simulation.submit(FRENCH_ID, SoldiersSystem.move_order(defenders.id, sappers.position))
+	_simulation.submit(FRENCH_ID, SoldiersSystem.run_order(defenders.id))
 	_simulation.advance(_balance.barrel_fuse_time + 0.5)
 	assert_float(_port.building_damage[0]).is_equal(0.0)
 	assert_dict(_state.barrels).is_empty()
@@ -197,7 +198,10 @@ func _place_barrel() -> Soldiers:
 
 
 func _attack(unit: Soldiers, place: Vector2) -> String:
-	return _simulation.submit(unit.owner_id, LandCombatSystem.attack_order(unit.id, place))
+	var answer: String = _simulation.submit(unit.owner_id, LandCombatSystem.attack_order(unit.id, place))
+	# Ils chargent, comme avec un double-clic.
+	_simulation.submit(unit.owner_id, SoldiersSystem.run_order(unit.id))
+	return answer
 
 
 func _events(player_id: int, type: StringName) -> int:

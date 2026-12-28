@@ -60,9 +60,9 @@ Le joueur voit ses points s'élever là où il les gagne : au bord Europe, au qu
 | Pirates | Contrebande | Comptoir pirate, Entrepôts pleins, Bonnes routes | Passages de nuit, Manœuvre, Ateliers | Doubles fonds, Longue-vue |
 | Pirates | Piraterie | À bout portant, Bon vent, Charpentiers | Crochets d'abordage, Canonniers, Manœuvre | Part du butin, Amirauté |
 | Pirates | Militaire | Marche forcée, Solde, Remparts | Déserteurs, Tir groupé, Siège | Grande armée, Élite |
-| Français | Marine royale | Bon vent, Charpentiers, Ingénieurs du roi | Canonniers, Chêne massif, Grosses pièces | Amirauté, Hauts bords |
+| Français | Marine royale | Ligne de bataille, Charpentiers du bord, École des mousses | Première bordée, Tir au gréement, Arsenal royal | Amirauté, Jusqu'au dernier homme |
 | Français | Corsaire | Lettre de marque, Marche forcée, Bon vent | Crochets d'abordage, Siège, Manœuvre | Part de prise, Élite |
-| Français | Compagnie des Indes | Bonnes récoltes, Entrepôts pleins, Bonnes routes | Navire de la Compagnie, Ateliers, Négoce | Privilège royal, Bonnes affaires |
+| Français | Les Négociants | Maison des fourrures, Convois, Assurance | Indigoterie, Commandes au choix, Navire de commerce | Crédit, Monopole |
 | Espagnols | Flotte au trésor | Cales sèches, Entrepôts pleins, Quint du roi | Canonniers, Chêne massif, Flotte des Indes | Bonnes affaires, Escorte royale |
 | Espagnols | Foi | Solde, Bonnes récoltes, Reliques | Vétérans, Contremaîtres, Pèlerinage | Colonie prospère, Reliquaire |
 | Espagnols | Fortification | Solde, Remparts, Charpentiers | Tir groupé, Casemates, Poudre sèche | Grande armée, Grand fort |
@@ -110,14 +110,24 @@ Propres aux Français :
 
 | Étage | Compétence | Effet |
 | --- | --- | --- |
-| 1 | Ingénieurs du roi | Un vaisseau de ligne coûte 2 ressources de moins, prises sur la plus demandée |
+| 1 | Ligne de bataille | Trois navires proches rechargent 20 % plus vite : voir « Marine royale » |
+| 1 | Charpentiers du bord | Hors combat, un navire se répare seul, jusqu'à mi-coque |
+| 1 | École des mousses | Débloque cette extension de la cabane de pêcheur |
 | 1 | Lettre de marque | Tous les navires du joueur peuvent aborder, comme ceux des pirates |
-| 2 | Grosses pièces | Tirs des gros navires 20 % plus forts |
+| 1 | Maison des fourrures | Débloque ce bâtiment |
+| 1 | Convois | Deux navires chargés qui voguent ensemble vont 20 % plus vite : voir « Négociants » |
+| 1 | Assurance | Une cargaison coulée revient à la colonie |
+| 2 | Première bordée | Après 30 secondes sans tirer, la première bordée compte double |
+| 2 | Tir au gréement | Un boulet chaîné qui touche ralentit sa cible de 30 % pendant 10 secondes |
+| 2 | Arsenal royal | Débloque ce bâtiment |
 | 2 | Crochets d'abordage | 10 points de chance de plus à l'abordage |
-| 2 | Navire de la Compagnie | Un navire vient vendre le trop-plein des ports : voir « Navire de la Compagnie » |
-| 3 | Hauts bords | 20 % de coque en plus aux gros navires |
+| 2 | Indigoterie | Débloque cette extension de la carrière |
+| 2 | Commandes au choix | La métropole propose deux commandes, le joueur en prend une |
+| 2 | Navire de commerce | Un navire vient vendre le trop-plein des ports : voir « Navire de commerce » |
+| 3 | Jusqu'au dernier homme | Un navire perdu flotte et tire encore 10 secondes |
 | 3 | Part de prise | 25 points de plus par abordage |
-| 3 | Privilège royal | 2 or de plus par commande de la métropole |
+| 3 | Crédit | Un chantier se lance avec la moitié de son prix, le reste se paie pendant les travaux |
+| 3 | Monopole | Trois voyages de suite avec la même ressource : 30 % de points en plus |
 
 Propres aux Espagnols :
 
@@ -133,11 +143,27 @@ Propres aux Espagnols :
 | 3 | Reliquaire | 50 points par relique |
 | 3 | Grand fort | 2 canons de plus par Fort, sur deux batteries hautes que tous les joueurs voient |
 
+**Marine royale.** Ces compétences agissent seules, sans ordre à donner.
+
+- Ligne de bataille : trois navires armés du joueur, à 40 unités au plus de celui qui tire, lui compris. Un navire sans canon ne compte pas. La fiche du navire dit quand la ligne est formée.
+- Charpentiers du bord : 20 secondes sans tirer ni être touché, puis 1 point de coque par seconde, où que soit le navire. Un tir ou un coup reçu les arrête.
+- Première bordée : un seul flanc, celui qui tire le premier. Elle peut emporter plus de la moitié de la coque d'un petit navire.
+- Tir au gréement : plusieurs boulets ne ralentissent pas davantage, mais relancent les 10 secondes. Seul le propriétaire du navire touché le lit sur sa fiche.
+- Jusqu'au dernier homme : pendant ces 10 secondes, le navire ne se touche plus, ne s'aborde pas, ne se répare pas et ne peut pas partir en Europe. Tous ceux qui le voient savent qu'il coule. Un navire amiral devient ensuite un radeau, comme d'habitude.
+
+**Négociants.** Ces compétences agissent seules, elles aussi, sauf le choix d'une commande.
+
+- Convois : deux navires du joueur, à 40 unités l'un de l'autre au plus, avec au moins une cargaison chacun. La fiche du navire le dit. Une barque de pêche ou un navire marchand ne compte pas.
+- Assurance : tout ce que portait un navire coulé va au port du joueur le plus proche, même au-delà de la limite du stock. Un navire pris à l'abordage n'est pas assuré, ni un navire marchand.
+- Commandes au choix : les deux commandes demandent des ressources différentes. Accepter l'une retire l'autre, et refuser retire les deux. Un port qui n'a qu'une ressource à offrir n'en reçoit qu'une.
+- Crédit : pour un bâtiment, une exploitation, une extension ou une amélioration, pas pour une réparation ni un navire. Le port verse tout ce qu'il a sur ce prix, au moins la moitié des cargaisons. Le reste est pris sur son stock dès qu'il y arrive, et le chantier attend ce qui n'est pas payé. Le bois gardé pour la première scierie n'est jamais pris.
+- Monopole : le bonus commence au troisième voyage de suite et dure tant que la ressource ne change pas. Un voyage qui en vend deux remet le compte à zéro. Seuls comptent les voyages des navires du joueur, pas ceux du navire de commerce.
+
+**Bâtiments à débloquer.** L'école des mousses, l'arsenal royal, la maison des fourrures et l'indigoterie ne se bâtissent qu'avec leur compétence. Pris avec une colonie, ils gardent leur effet, mais une école ou une indigoterie ne s'améliore qu'avec la compétence.
+
 **Flotte des Indes.** Quand le stock d'or d'un port est plein, un galion y charge 3 or et part pour l'Europe avec une frégate. Une seule flotte à la fois par colonie, puis 2 minutes d'attente. Personne ne la commande, et elle ne compte pas dans la flotte du joueur. L'or rapporte autant qu'un export ordinaire quand le galion quitte la carte. D'ici là, on peut le couler ou le prendre : l'escorte finit alors la route seule.
 
 **Reliques.** La première apparaît une minute après l'achat de la compétence, la suivante 5 minutes après la remise ou la perte de la précédente. Elle attend sur une île, à plus de 50 unités de tout port et de la relique d'avant, là où des soldats peuvent débarquer et marcher. Seul son joueur la voit, d'une croix d'or sur la minicarte. Une de ses unités la ramasse en passant et la porte à une de ses missions, contre 3 or. Les autres joueurs peuvent attaquer l'unité, sans savoir ce qu'elle porte : si elle tombe à terre, la relique reste là ; en mer, elle est perdue.
-
-- Un gros navire est un navire qui a choisi sa classe : le navire amiral et les petits navires n'en sont pas.
 
 - Une compétence peut servir plusieurs spécialités. Toutes sont dans `Balance.skill_list` : en ajouter une demande une entrée dans cette liste, son icône et son test.
 - L'effet est immédiat et vaut pour tout ce que le joueur possède, même acquis ensuite. Ce qu'il perd suit les compétences de son nouveau joueur.
@@ -281,7 +307,7 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 
 - Chaque camp a deux sortes d'unités terrestres. L'ordinaire, de 6 soldats : mousquetaires pour les Français, conquistadors pour les Espagnols, boucaniers pour les pirates. La spéciale : voir « Unités spéciales ». Une unité agit d'un bloc. 3 au maximum par joueur, toutes sortes confondues.
 - Un Fort français ou espagnol, ou une taverne pirate, recrute l'unité de son camp contre 2 nourriture et 1 poudre noire, pris dans son port. Elle sort aussitôt, à terre devant ce bâtiment. Un port sans ce bâtiment ne recrute pas : voir « Fort et taverne ».
-- Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 5 unités par seconde. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
+- Clic gauche sur l'unité : la choisir. Clic droit à terre : elle y marche, à 2 unités par seconde. Double-clic droit : elle y court, à 5 unités par seconde ; de même pour attaquer ou embarquer. Au prochain ordre, elle se remet à marcher. Elle contourne la mer, les falaises, les parois, les ports et les bâtiments, et cherche un autre chemin si un bâtiment s'élève sur le sien. Une autre île est refusée : il faut un navire.
 - Clic droit sur un de ses navires à moins de 25 unités d'une plage : l'unité marche jusqu'à cette plage et embarque. Si le navire s'éloigne ou est perdu avant, elle s'arrête. Un navire porte une seule unité, en plus de sa cargaison et de son explorateur.
 - Navire choisi, clic droit à terre : il va à la plage la plus proche, à 60 unités au plus de la côte visée, y débarque ses soldats, puis ils marchent jusqu'au point visé si un chemin existe.
 - Un navire coulé ou capturé emporte les soldats à bord. Pendant un voyage en Europe, ils restent à bord.
@@ -289,7 +315,7 @@ Quatrième camp, sur la branche `faction-indigene`. Ses règles arrivent une par
 - Rien n'est écrit au-dessus d'une unité à terre. Une barre dit combien restent debout quand elle est choisie, ou pendant 5 secondes après une perte. Le nombre se lit dans la barre de commande, ou en passant la souris sur l'unité, à soi comme à l'ennemi.
 - À terre, une unité voit à 60 unités autour d'elle.
 - Chaque unité se reconnaît à sa tenue : casaque bleue à croix blanche et chapeau à plume, morion et cuirasse, manteaux et foulards dépareillés. Une troupe marche au pas et tire ensemble, des boucaniers non.
-- Un soldat perdu tombe sur place ; son corps reste quelques secondes, puis disparaît. C'est un décor.
+- Un soldat perdu tombe sur place ; son corps reste trois quarts de minute, même si son unité est détruite, puis disparaît. C'est un décor.
 - Les soldats d'un joueur absent s'arrêtent, mais se défendent.
 
 ### Fort et taverne
@@ -348,6 +374,14 @@ Valeurs d'un mousquet au niveau 1 ; les autres armes sont décrites plus bas.
 - Les effets sont ceux d'un seul soldat, à chaque attaque. Une unité recrutée porte la première arme de son camp.
 - Changer d'arme : un bouton du panneau, du menu du port devenu Fort ou de celui de la taverne, à moins de 30 unités de là où l'on recrute. C'est gratuit, autant de fois qu'on veut. L'unité attend ensuite le temps d'une attaque : changer ne fait pas tirer plus vite.
 - Une lame ne touche qu'au contact. À l'arrêt, une unité qui en porte une n'attaque que ce qui passe à côté d'elle : pour charger, il faut lui désigner une cible. Elle n'atteint pas un navire.
+- Des tireurs atteints par une épée, un sabre, une pique ou une massue (à moins de 5,5 unités) doivent se battre au corps à corps contre cette unité : à la baïonnette pour les Français et les Anglais, à coups de crosse pour les autres. Leurs coups sont deux fois plus fréquents et deux fois plus faibles que leurs tirs ; des canonniers frappent quatre fois moins fort. Ils peuvent encore battre en retraite sur ordre, et reprennent leur arme une fois l'ennemi mort ou parti.
+- Le sol garde la trace de la bataille. Un boulet qui tombe à terre, d'un canon de campagne ou d'un port, y laisse un léger creux et rejette la terre autour, surtout dans le sens du tir. Les suivants creusent le même trou, jusqu'à 1,5 unité ; ses bords trop raides s'éboulent et il s'élargit. Les arbres à moins de 2,2 unités sont brisés et ne repoussent pas.
+- **Tranchée** : une unité creuse sur place en 10 secondes, face à l'ennemi le plus proche avec le bouton, ou face au pointeur avec la touche T. La terre s'entasse devant. Deux unités voisines qui creusent en même temps font une seule ligne. Les hommes s'y alignent, accroupis, et se relèvent pour tirer. Elle ne tire pas pendant ce temps ; un autre ordre ou un ennemi au corps à corps l'arrête, et le sol reste comme il est. Un dresseur de ouistitis ne creuse pas.
+- Un creux de 0,6 unité ou plus, tranchée ou trou de boulet, couvre qui s'y tient, ennemi compris : seuls 40 % des balles et des boulets touchent. Moins profond, il protège en proportion. Il n'arrête ni les grenades, ni une lame. On y marche à 60 % de sa vitesse.
+- **Pilonnage** : Ctrl et un clic droit à terre font tirer les navires choisis sur ce point. Ils s'en approchent, présentent un flanc, puis tirent à chaque recharge jusqu'à un autre ordre ou la fin des munitions. « Cessez le feu » les retient, et « À mon commandement » attend chaque « Feu ! ». Un navire à l'ancre la garde si un flanc porte déjà le point, sinon il la lève pour tourner. Une montagne arrête le tir, et la portée est celle de leurs canons.
+- Chaque canon du flanc tire un boulet, qui tombe au hasard à 2,5 unités du point visé de tout près, et jusqu'à 6 à bout de portée. Il creuse, brise les arbres et abat un peu plus d'un soldat en moyenne dans chaque unité à découvert à 2,2 unités de l'impact, **amis compris**. Il n'abîme pas les bâtiments.
+- Rien ne se creuse au bord de l'eau, ni sous un bâtiment ou une route. Le sol ne se rebouche pas seul ; bâtir dessus le remet à plat.
+- Un joueur ne connaît le sol remué et les arbres brisés que là où il a vu la place, sur le moment ou plus tard.
 - Une unité gagne 1 point d'expérience par soldat abattu, 2 par bâtiment détruit ou navire coulé de sa main. Une charrette n'en rapporte pas. Niveau 2 à 4 points, niveau 3 à 10 points : 15 % de force en plus à chaque niveau.
 - Elle garde son niveau en changeant d'arme, en recevant des renforts et en mer. Il disparaît avec elle.
 - Tous voient l'arme et le niveau d'une unité ; son propriétaire voit aussi son expérience.
@@ -395,7 +429,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Forêt
 
-- Chaque arbre de la carte peut tomber, chez tous les joueurs au même moment, puis il repousse. Personne ne l'abat à la main : une scierie coupe ceux qui l'entourent, et un chantier dégage sa place, sans donner de bois.
+- Chaque arbre de la carte peut tomber, chez tous les joueurs au même moment, puis il repousse. Un arbre brisé par un boulet fait exception. Personne ne l'abat à la main : une scierie coupe ceux qui l'entourent, et un chantier dégage sa place, sans donner de bois.
 - Les rochers, les buissons et l'herbe ne donnent rien.
 
 ### Repousse et gibier
@@ -410,7 +444,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 
 ### Chantiers
 
-- Un bâtiment, une exploitation, une extension, une amélioration et une réparation sont des chantiers. Le prix se paie à la commande, puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
+- Un bâtiment, une exploitation, une extension, une amélioration et une réparation sont des chantiers. Le prix se paie à la commande, sauf à crédit (voir « Négociants »), puis des charrettes le portent à l'ouvrage par la route, une ressource par voyage. La route se trace dès la commande.
 - L'ouvrage avance avec ce qui est arrivé : la moitié du prix permet la moitié du travail. Sans livraison, les ouvriers attendent.
 - Un port a 2, 3, 4, 5 et 6 charrettes de chantier aux niveaux 1 à 5. Deux charrettes partent à 1,5 seconde d'intervalle au moins. Plusieurs chantiers se les partagent : la suivante va à celui que le moins de charrettes servent. Le nombre de chantiers n'a pas de limite.
 - Ces charrettes sont celles des routes : même vitesse, 2 unités par seconde, et elles fuient de même sous le feu, avec leur chargement. Le chantier attend alors leur retour.
@@ -468,7 +502,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Les cheminées ont leur allure par camp : pierre de taille et mitrons de terre cuite chez les Français, souche blanchie sous un petit toit de tuiles chez les Espagnols, pierres sèches et tonneau défoncé chez les Pirates. Chacune dépasse son toit, et la fumée ne sort que du haut d'un conduit ou d'un feu à ciel ouvert.
 - Aucun bâtiment n'a de socle : il est posé au sol, et sa porte s'ouvre de plain-pied sur la route. Les détails des niveaux 2 à 5 se placent sur les côtés, au-dessus ou à l'arrière, jamais devant la porte.
 - Sur une pente, le terrain s'aplatit en douceur sous chaque bâtiment et chaque chantier, sur 3,4 unités, puis rejoint le relief à 6,5 unités. Il reprend sa forme si le bâtiment disparaît. C'est un dessin : les règles gardent la hauteur d'origine.
-- Chaque camp est seul à pouvoir construire certains bâtiments, un de chaque par port, aux mêmes conditions que les autres : deux pour les Français et les Espagnols, un pour les Pirates, qui recrutent à leur taverne. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
+- Chaque camp est seul à pouvoir construire certains bâtiments, un de chaque par port, aux mêmes conditions que les autres, l'arsenal royal et la maison des fourrures demandant aussi leur compétence : deux pour les Français et les Espagnols, un pour les Pirates, qui recrutent à leur taverne. Pris avec un port, un bâtiment unique garde son effet et sert son nouveau propriétaire.
 
 | Bâtiment unique | Camp | Coût | Effet aux niveaux 1 à 5 |
 | --- | --- | --- | --- |
@@ -513,7 +547,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Un remboursement va au port du comptoir, le seul à avoir payé.
 - Un comptoir pris par les pirates reste fermé.
 
-### Navire de la Compagnie
+### Navire de commerce
 
 - Demande la compétence du même nom, mais pas de comptoir commercial. Quand le stock d'un port est plein d'une ressource que l'Europe achète, un navire marchand part du bord Europe pour ce port. Le joueur n'a rien à faire.
 - Il charge en 12 secondes jusqu'à 2 cargaisons de ce qui est plein, et repart. Il ne touche pas au reste : le joueur garde de quoi bâtir. Si plus rien n'est plein à son arrivée, il repart à vide.
@@ -665,20 +699,20 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - **Deux exploitations ne se ressemblent pas.** Le champ, la plantation et le camp de trappeurs ont trois dispositions, la mine, la carrière et la scierie deux : grange ou séchoir au milieu des rangs, parcelles croisées autour d'un grenier, huttes et boucan, cabane de rondins et sa barque, échafaudage, rampe de lavage, sciage à bras. La carte seule décide, et l'endroit pour une scierie : tous les joueurs voient la même. C'est un décor, qui ne change ni la place prise ni la cadence.
 - Une exploitation se choisit dans le menu du port, groupe « Exploiter ». Le gisement qui convient s'allume en vert et montre ce qu'il deviendra ; un clic dessus lance le chantier : 2 bois, pris dans ce port, puis 45 secondes de travail sur place. S'il est hors de l'écran, la caméra y va. La molette y tourne la maison d'un quart de tour par cran, et l'aperçu la montre ; l'angle choisi vaut pour tous ses niveaux, et tous les joueurs voient le même. Un bouton grisé dit pourquoi : aucun gisement à portée, déjà bâti, en chantier, ou ce qui manque pour payer.
 - **Une exploitation bâtie travaille seule**, sans que le joueur y envoie personne. Ses ouvriers préparent les cargaisons et les mettent en réserve ; sa charrette les prend une à une et les porte au dépôt par la route. La ressource n'entre dans le stock qu'à l'arrivée.
-- **Extensions** : une exploitation bâtie démarre simple. Dès son niveau 1, le joueur lui ajoute une réserve et, au champ de nourriture, un moulin et, chez les Français, une boulangerie, à la scierie, une scie à eau et une pépinière, à la cabane de pêcheur des Français, une école des mousses, à leur scierie, une charpenterie fine, à leur camp de trappeurs, des coureurs des bois ou, à leur carrière, une indigoterie, depuis son menu en cercle. Chacune monte jusqu'au niveau 5, sans dépendre du niveau de la maison. La bâtir coûte 2 bois et 45 secondes de travail ; chaque niveau suivant, le prix et la durée d'une amélioration de la maison. Une exploitation n'a que des travaux à la fois. Tous voient ces niveaux aux modèles.
+- **Extensions** : une exploitation bâtie démarre simple. Dès son niveau 1, le joueur lui ajoute une réserve et, au champ de nourriture, un moulin et, chez les Français, une boulangerie, à la scierie, une scie à eau et une pépinière (pas chez les Français), à la cabane de pêcheur des Français, une école des mousses, à leur scierie, une charpenterie fine, à leur camp de trappeurs, des coureurs des bois ou, à leur carrière, une indigoterie, depuis son menu en cercle. Chacune monte jusqu'au niveau 5, sans dépendre du niveau de la maison. La bâtir coûte 2 bois et 45 secondes de travail ; chaque niveau suivant, le prix et la durée d'une amélioration de la maison. Une exploitation n'a que des travaux à la fois. Tous voient ces niveaux aux modèles.
 - **Placer une extension** : elle se commande depuis le menu en cercle de son exploitation, puis le joueur la pose où il veut autour, comme un bâtiment : l'aperçu suit la souris, cerclé de vert ou de rouge avec la raison, et la molette la tourne. La zone permise longe le domaine : l'extension se pose à 5 unités au plus de l'ouvrage, de sa maison ou du blé. La clôture en place s'agrandit en direct sous la souris, et reprend sa taille si l'on renonce ou si l'on s'éloigne. Il faut un sol libre et assez plat, laisser passer la charrette, et que la clôture n'enferme rien d'autre ; aucun bâtiment ne se pose ensuite dans cette clôture. Les arbres tombent sous l'extension et le long de la clôture, et n'y repoussent pas. Une fois posée, elle ne bouge plus, même quand on l'améliore.
 - **Clôture d'un domaine** : dès la première extension, une seule clôture fait le tour de l'ouvrage, de sa maison et de tout ce que le joueur a posé autour. Elle suit le sol, s'ouvre où passe une route et s'arrête à l'eau et aux parois. La cabane de pêcheur n'en a pas.
 - **Chemins de terre** : dès qu'une extension est posée, un chemin de terre relie sa porte à celle de la maison, de la scierie ou de la cabane de pêcheur, et il se dessine déjà pendant que le joueur choisit sa place. Il suit le sol, contourne les cultures, les murs et les autres extensions ; les chemins qui vont du même côté se rejoignent. Quand le moulin apporte son blé, un chemin passe entre les deux champs. C'est du décor : personne n'y va plus vite.
 - **Réserve** : elle garde 1 cargaison par niveau, donc 5 au niveau 5. Les ouvriers préparent la cargaison suivante pendant que la charrette est en route ou attend devant un stock plein ; réserve pleine, l'exploitation s'arrête. Sans réserve, ils attendent le retour de la charrette. Le menu de l'exploitation dit combien de cargaisons attendent ; un adversaire n'en sait rien. Une exploitation prise garde sa réserve bâtie mais perd ce qu'elle contient ; une scierie ou une cabane détruite perd tout.
 - **Moulin** : les Français seuls le bâtissent et l'améliorent, au champ de nourriture ; pris avec sa colonie, il sert à son nouveau maître, à son niveau. Il ajoute 10 % de production par niveau à son champ, donc 50 % au niveau 5, en plus de ce que donne la maison. La cabane de pêcheur n'en profite pas.
 - **Boulangerie** : les Français seuls la bâtissent, au champ de nourriture, et il faut d'abord un moulin dans ce champ. Chaque niveau rend les chantiers de la colonie 5 % plus rapides (constructions, améliorations et extensions), donc 25 % au niveau 5, en plus des compétences ; un chantier garde l'allure qu'il avait à son début, et les réparations n'en profitent pas. Chaque niveau rend aussi les soldats recrutés dans la colonie 2 % moins chers, donc 10 % au niveau 5 : ces centièmes s'épargnent d'une recrue à l'autre et, dès qu'ils font une cargaison, la recrue en coûte une de moins, jamais zéro. Les renforts gardent leur prix et leur vitesse. Prise avec sa colonie, elle sert à son nouveau maître, à son niveau, mais seul un Français peut l'améliorer.
-- **Scie à eau** : elle ajoute 10 % de production par niveau à sa scierie, donc 50 % au niveau 5, comme le moulin à son champ.
-- **Pépinière** : à moins de 20 unités de sa scierie, les arbres coupés repoussent 20 % plus vite par niveau, donc deux fois plus vite au niveau 5. Entre deux pépinières, la meilleure compte. Un arbre qui attend déjà finit d'abord son stade à l'ancienne vitesse.
+- **Scie à eau** : les Espagnols et les Pirates seuls la bâtissent et l'améliorent ; les Français n'en ont pas, leur scierie a la charpenterie fine. Prise avec sa colonie, elle sert à son nouveau maître, à son niveau. Elle ajoute 10 % de production par niveau à sa scierie, donc 50 % au niveau 5, comme le moulin à son champ.
+- **Pépinière** : les Espagnols et les Pirates seuls la bâtissent et l'améliorent, comme la scie à eau ; prise avec sa colonie, elle sert à son nouveau maître. À moins de 20 unités de sa scierie, les arbres coupés repoussent 20 % plus vite par niveau, donc deux fois plus vite au niveau 5. Entre deux pépinières, la meilleure compte. Un arbre qui attend déjà finit d'abord son stade à l'ancienne vitesse.
 - Le domaine de la scierie est clos, comme celui du champ : la pépinière et la scie à eau sont aux couleurs du camp, un modèle par niveau. Une place est gardée de chaque côté de la halle dès que la scierie est posée : aucun bâtiment, aucun arbre, aucune route. La scierie demande donc un terrain libre à 4,4 unités de chaque côté, un peu plus en pente que sous elle s'il le faut, et sa route arrive par la façade.
-- **École des mousses** : extension de la cabane de pêcheur, que seuls les Français savent bâtir et améliorer. Un navire construit à la cale d'une colonie qui a une école est lancé avec de l'expérience : 1 point aux niveaux 1 et 2, 2 aux niveaux 3 et 4, 3 au niveau 5 (`Balance.school_experience`). Avec plusieurs cabanes, la meilleure école de la colonie compte. Le bonus ne touche ni la barque de pêche, ni un navire de secours, ni un navire pris à l'ennemi. Prise avec sa colonie, elle sert à son nouveau maître, à son niveau, mais seul un Français peut l'améliorer. Elle se pose à côté de la cabane, de l'autre côté que la réserve si le joueur ne choisit pas ; son modèle, un par niveau, grandit d'une petite école de pierre et d'ardoise grise (clocheton, mât d'exercice) à une maison à étage, un hangar aux chaloupes, une aile-dortoir, une tour de guet, puis un portail et deux canons d'exercice. La cabane n'a toujours pas de clôture.
+- **École des mousses** : extension de la cabane de pêcheur, que seuls les Français savent bâtir et améliorer, avec la compétence du même nom. Un navire construit à la cale d'une colonie qui a une école est lancé avec de l'expérience : 1 point aux niveaux 1 et 2, 2 aux niveaux 3 et 4, 3 au niveau 5 (`Balance.school_experience`). Avec plusieurs cabanes, la meilleure école de la colonie compte. Le bonus ne touche ni la barque de pêche, ni un navire de secours, ni un navire pris à l'ennemi. Prise avec sa colonie, elle sert à son nouveau maître, à son niveau, mais seul un Français peut l'améliorer. Elle se pose à côté de la cabane, de l'autre côté que la réserve si le joueur ne choisit pas ; son modèle, un par niveau, grandit d'une petite école de pierre et d'ardoise grise (clocheton, mât d'exercice) à une maison à étage, un hangar aux chaloupes, une aile-dortoir, une tour de guet, puis un portail et deux canons d'exercice. La cabane n'a toujours pas de clôture.
 - **Charpenterie fine** : extension de la scierie, que seuls les Français savent bâtir et améliorer. Chaque niveau ajoute une part de solidité à tous les bâtiments de la colonie, en plus des niveaux et des compétences : 5 % au niveau 1, jusqu'à 25 % au niveau 5 (`Balance.carpentry_bonus`, un repère). Avec plusieurs scieries, la meilleure charpenterie de la colonie compte, et la solidité déjà perdue d'un bâtiment ne change pas. Prise avec sa colonie, elle sert à son nouveau maître, à son niveau, mais seul un Français peut l'améliorer. Elle se pose derrière la scierie, à côté de la réserve, si le joueur ne choisit pas ; son modèle est dessiné dans `tools/models/carpentries.js`, avec ses quatre stades de chantier.
 - **Coureurs des bois** : extension du camp de trappeurs, que seuls les Français savent bâtir et améliorer. Le camp travaille aussi du crépuscule à l'aurore, à une part de sa vitesse de jour : 20 % au niveau 1, puis 20 % de plus par niveau, donc sans ralentir au niveau 5 (`Balance.runners_night_share`, un repère). Sa charrette roule et livre la nuit, et ses trappeurs restent dehors. Le jour ne change pas, et le gibier non plus : chaque cargaison prend un animal, et le camp attend s'il n'en reste pas. Pris avec sa colonie, il garde ses coureurs des bois, à leur niveau, mais seul un Français peut les améliorer. Leur poste gagne sa guérite au niveau 4 (`Balance.watchtower_level`) : un guetteur y tire comme un seul mousquetaire, 0,2 soldat toutes les 4 secondes à 22 unités, de jour comme de nuit, sur les soldats ennemis à terre que son camp voit. Il ne tire ni sur les navires ni sur les charrettes. Ils s'installent à côté de la maison, à l'opposé de la réserve, si le joueur ne choisit pas. Aspect : une cabane de rondins sous l'ardoise et son feu, puis un canot d'écorce et des ballots, une palissade, la guérite, et enfin une halle aux peaux et le pavillon (`runners.js`).
-- **Indigoterie** : extension de la carrière, que seuls les Français savent bâtir et améliorer. Elle donne 1 indigo toutes les 6 minutes au niveau 1, et gagne à chaque niveau autant de vitesse qu'une exploitation. Elle travaille à part de la carrière, avec sa propre charrette et sans réserve, et s'arrête la nuit. La carte garde de la place à côté de la cour dès le début, à toutes les carrières.
+- **Indigoterie** : extension de la carrière, que seuls les Français savent bâtir et améliorer, avec la compétence du même nom. Elle donne 1 indigo toutes les 6 minutes au niveau 1, et gagne à chaque niveau autant de vitesse qu'une exploitation. Elle travaille à part de la carrière, avec sa propre charrette et sans réserve, et s'arrête la nuit. La carte garde de la place à côté de la cour dès le début, à toutes les carrières.
 - **Indigo** : la teinture bleue que les autres convoitent. Exporté, il rapporte 50 points, comme l'or. Pris à l'abordage, il en rapporte 100 au lieu de 50. Qui prend une colonie garde son indigoterie, et elle travaille pour lui au niveau où elle est.
 - Le champ, la maison et le moulin forment un seul domaine agricole. La carte garde de la place à côté de la maison dès le début : ni arbre, ni bâtiment, ni route. Le moulin, tour de moellons des Antilles, tour à la chaux ou moulin de planches sur pivot selon le camp, est bâti 60 % plus grand que l'échelle des maisons, pour dominer la ferme et se voir de loin. Il a un modèle par niveau : plus grand, puis des sacs, un balcon, un appentis et un pavillon. Ses ailes tournent le jour et s'arrêtent la nuit.
 - Avec le moulin vient un champ de blé aussi grand que le premier, contre lui et dans la même clôture ; sa place à lui ne se choisit pas, et rien d'autre ne s'y pose. C'est un décor : il ne rapporte pas de nourriture. La boulangerie est un four rond en pierre sous son toit d'ardoise, avec un abri pour le pain, puis une maison de pierre s'y adosse et grandit, un modèle par niveau. La carte garde la place des deux dès le début, à tous les champs de nourriture, jamais devant leur ouverture.
@@ -779,7 +813,7 @@ Purement visuels, ils ne dépendent que de la carte : tous les joueurs voient le
 
 - Les montagnes attrapent la pluie : leurs pentes sont plus vertes que la plaine, et leurs sommets sont de roche nue.
 - Les arbres couvrent tout, plaines comprises. Seules restent libres la place d'un port et celle d'un gisement.
-- Les arbres ne tombent que sous la hache d'une scierie, ou à la place d'un bâtiment.
+- Les arbres ne tombent que sous la hache d'une scierie, à la place d'un bâtiment, ou sous les boulets.
 
 ### Navires
 
@@ -1051,7 +1085,11 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 - La nuit, la lune éclaire la mer, l'écume luit, et les lanternes et les fenêtres éclairent les ports et les navires. Un navire porte des lanternes sur ses deux bords : on en voit au moins deux, quel que soit son cap. Chaque groupe d'ouvriers ou de soldats porte une lanterne. Le parchemin du brouillard s'assombrit, sauf près de ce qu'on voit.
 - En pleine nuit, chacun voit deux fois moins loin : 65 unités pour un navire, 85 pour un port, 30 pour des soldats. La vue baisse peu à peu pendant tout le crépuscule et revient pendant toute l'aurore. Un phare garde sa portée tant qu'il est allumé et a de l'huile : voir « Phares ». Les bâtiments n'ont pas de vue à eux : c'est celle de leur port.
 - Personne ne vise ce que son joueur ne voit pas : des canonniers, qui portent à 35, ne tirent alors pas à plus de 30, et une poursuite s'arrête là où la cible a disparu.
-- Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté.
+- Le crépuscule est orangé, puis violet. L'aurore est rose, puis dorée, et le soleil revient de l'autre côté. Environ deux jours sur cinq, l'or près du plein jour est plus vif.
+- **Ambiance** : un décor, qui ne change ni la vue, ni la vitesse, ni les combats. L'hôte tire un nombre au début de la partie ; les heures et les lieux s'en déduisent, les mêmes pour tous.
+  - **Brume** : environ un matin sur trois, dans quelques coins de la carte. Elle reste au ras du sol et de l'eau, et disparaît avant le plein jour.
+  - **Averse** : environ un jour sur trois, une seule fois, dans une partie de la carte. Ce n'est pas une tempête, et elle s'efface là où il y en a une.
+  - **Lucioles** : environ une nuit sur deux, près des arbres encore debout.
 - Une annonce prévient à la tombée de la nuit et à l'aurore. Un petit cadran peint à l'huile, accroché à la montre de la minimap, montre le soleil le jour et, la nuit, la lune dans sa phase : l'un se couche derrière la mer quand l'autre se lève. La souris dessus dit le temps avant la nuit ou le plein jour.
 - La vitesse et la force des tirs ne changent pas.
 

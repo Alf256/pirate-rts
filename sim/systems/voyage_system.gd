@@ -44,7 +44,7 @@ func tick(state: Match, delta: float) -> void:
 
 func _can_leave(state: Match, ship: Ship) -> bool:
 	if (
-		ship.is_trader or Neutral.is_neutral(ship.owner_id)
+		ship.last_stand > 0.0 or ship.is_trader or Neutral.is_neutral(ship.owner_id)
 		or not ship.hold.any(Goods.EXPORTED.has)
 	):
 		return false
@@ -65,10 +65,11 @@ func _leave(state: Match, ship: Ship) -> void:
 		points += UniqueBuilding.export_points(state, ship.owner_id, goods)
 		ship.gain_experience(state.balance)
 		QuestSystem.advance(state, ship.owner_id, QuestKind.Goal.EXPORT, goods)
+	var data: Dictionary = {"position": ship.position}
+	points = _with_monopoly(state, ship, points, data)
+	data["points"] = points
 	state.add_score(ship.owner_id, points)
-	state.emit_event(MatchEvent.create(
-		EXPORTED, {"position": ship.position, "points": points}
-	), [ship.owner_id])
+	state.emit_event(MatchEvent.create(EXPORTED, data), [ship.owner_id])
 	ship.hold.assign(ship.hold.filter(func(goods: int) -> bool: return goods not in Goods.EXPORTED))
 	ship.cancel_orders()
 	ship.route.clear()
@@ -78,6 +79,28 @@ func _leave(state: Match, ship: Ship) -> void:
 	voyage.return_point = europe_edge_point(state, ship.position.y)
 	state.ships.erase(ship.id)
 	state.voyages[ship.id] = voyage
+
+
+## Monopole : des voyages de suite qui ne vendent que la même ressource finissent par rapporter
+## plus. Un voyage qui en vend deux remet le compte à zéro. Dit à son joueur où il en est.
+func _with_monopoly(state: Match, ship: Ship, points: int, data: Dictionary) -> int:
+	var player: Player = state.players[ship.owner_id]
+	var sold: Array = ship.hold.filter(Goods.EXPORTED.has)
+	var goods: int = sold[0] if sold.count(sold[0]) == sold.size() else Goods.NONE
+	if goods == Goods.NONE:
+		player.export_streak = 0
+	elif goods == player.last_export:
+		player.export_streak += 1
+	else:
+		player.export_streak = 1
+	player.last_export = goods
+	var factor: float = state.balance.skill_factor(player.id, &"monopoly_points")
+	if factor == 1.0 or goods == Goods.NONE:
+		return points
+	var needed: int = state.balance.monopoly_voyages
+	data["streak"] = player.export_streak
+	data["streak_needed"] = needed
+	return roundi(points * factor) if player.export_streak >= needed else points
 
 
 func _return(state: Match, voyage: Voyage) -> void:

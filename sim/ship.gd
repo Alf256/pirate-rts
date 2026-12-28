@@ -57,6 +57,9 @@ var route: Array[Vector2] = []
 var route_destination: Vector2
 ## Navire à attaquer, ou 0.
 var attack_target_id: int = 0
+## Vrai s'il pilonne la terre, en ce point. Connu du propriétaire seul.
+var is_bombarding: bool = false
+var bombard_place: Vector2
 ## Port où charger une cargaison, ou 0, et ressource à y prendre.
 var loading_port_id: int = 0
 var loading_goods: int = Goods.NONE
@@ -115,7 +118,7 @@ var is_raft: bool = false
 ## Navire marchand : la métropole l'envoie chercher une commande. Son propriétaire ne le
 ## commande pas et ne le compte pas dans sa flotte. Visible par tous.
 var is_trader: bool = false
-## Navire marchand de la Compagnie des Indes : voir `CompanySystem`. Connu de son propriétaire
+## Navire de commerce : voir `CompanySystem`. Connu de son propriétaire
 ## seul, car il trahit sa spécialité.
 var is_company: bool = false
 ## Navire qui commerce avec un comptoir pirate : voir `SmugglerSystem`. Connu de son
@@ -156,6 +159,16 @@ var anchor: float = 0.0
 ## Recharge restante des canons de chaque flanc, en secondes. Connue du propriétaire seul.
 var larboard_reload: float = 0.0
 var starboard_reload: float = 0.0
+## Temps depuis son dernier tir, et depuis son dernier tir ou coup reçu. Connus de l'hôte seul.
+var quiet_time: float = 0.0
+var calm_time: float = 0.0
+## Gréement abîmé par des boulets chaînés : temps restant, et part de vitesse perdue. Connus du
+## propriétaire seul.
+var rigging_time_left: float = 0.0
+var rigging_loss: float = 0.0
+## Secondes avant de couler pour un navire perdu qui se bat encore, ou 0 : voir
+## `LastStandSystem`. Visible par tous.
+var last_stand: float = 0.0
 
 
 func forward() -> Vector2:
@@ -258,8 +271,9 @@ func ready_boats(balance: Balance) -> int:
 
 ## Le tir qui vide la coque désigne son auteur. 0 : un port, qui n'y gagne rien.
 func take_shot(damage: float, shooter_id: int) -> void:
-	if launching != null:
+	if launching != null or last_stand > 0.0:
 		return
+	calm_time = 0.0
 	var was_afloat: bool = hull > 0.0
 	hull -= damage
 	if was_afloat and hull <= 0.0:
@@ -270,6 +284,7 @@ func take_shot(damage: float, shooter_id: int) -> void:
 ## navires d'un joueur absent : tout ordre ajouté au navire doit s'annuler ici.
 func cancel_orders() -> void:
 	has_destination = false
+	is_bombarding = false
 	attack_target_id = 0
 	boarding_target_id = 0
 	boarding_elapsed = 0.0
@@ -340,7 +355,11 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["launching"] = launching.to_dict()
 	if flensing != null:
 		data["flensing"] = flensing.to_dict()
+	if last_stand > 0.0:
+		data["last_stand"] = last_stand
 	if for_owner:
+		data["rigging_time_left"] = rigging_time_left
+		data["rigging_loss"] = rigging_loss
 		data["is_company"] = is_company
 		data["is_smuggler"] = is_smuggler
 		data["is_treasure"] = is_treasure
@@ -362,6 +381,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["starboard_reload"] = starboard_reload
 	if for_owner and has_destination:
 		data["destination"] = destination
+	if for_owner and is_bombarding:
+		data["bombard_place"] = bombard_place
 	if for_owner and attack_target_id != 0:
 		data["attack_target_id"] = attack_target_id
 	if for_owner and boarding_target_id != 0:
@@ -419,6 +440,9 @@ static func from_dict(data: Dictionary) -> Ship:
 	ship.broken_boats = data.get("broken_boats", 0)
 	ship.larboard_reload = data.get("larboard_reload", 0.0)
 	ship.starboard_reload = data.get("starboard_reload", 0.0)
+	ship.rigging_time_left = data.get("rigging_time_left", 0.0)
+	ship.rigging_loss = data.get("rigging_loss", 0.0)
+	ship.last_stand = data.get("last_stand", 0.0)
 	ship.has_explorer = data["has_explorer"]
 	ship.boarding_progress = data["boarding_progress"]
 	ship.is_repairing = data["is_repairing"]
@@ -437,6 +461,8 @@ static func from_dict(data: Dictionary) -> Ship:
 		ship.destination = data["destination"]
 	ship.fire_stance = data.get("fire_stance", FireStance.FREE)
 	ship.attack_target_id = data.get("attack_target_id", 0)
+	ship.is_bombarding = data.has("bombard_place")
+	ship.bombard_place = data.get("bombard_place", Vector2.ZERO)
 	ship.boarding_target_id = data.get("boarding_target_id", 0)
 	ship.hunt_target_id = data.get("hunt_target_id", 0)
 	ship.shoal_id = data.get("shoal_id", 0)

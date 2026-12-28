@@ -10,6 +10,7 @@ const RECRUIT_SPECIAL: StringName = &"recruit_special_soldiers"
 const MOVE: StringName = &"move_soldiers"
 const EMBARK: StringName = &"embark_soldiers"
 const LAND: StringName = &"land_soldiers"
+const RUN: StringName = &"run_soldiers"
 
 const RECRUITING: String = "Une charrette apporte déjà l'équipement d'une recrue"
 
@@ -34,6 +35,11 @@ static func embark_order(soldiers_id: int, ship_id: int) -> Order:
 	return Order.create(EMBARK, [ship_id], Vector2.ZERO, soldiers_id)
 
 
+## Ils courent jusqu'au bout de l'ordre qu'ils viennent de recevoir : aller, attaquer ou embarquer.
+static func run_order(soldiers_id: int) -> Order:
+	return Order.create(RUN, [], Vector2.ZERO, soldiers_id)
+
+
 ## Les navires vont à la plage la plus proche, y débarquent leurs soldats, qui marchent
 ## ensuite jusqu'au point visé.
 static func land_order(ship_ids: Array[int], target: Vector2) -> Order:
@@ -41,7 +47,7 @@ static func land_order(ship_ids: Array[int], target: Vector2) -> Order:
 
 
 func order_types() -> Array[StringName]:
-	return [RECRUIT, RECRUIT_SPECIAL, MOVE, EMBARK, LAND]
+	return [RECRUIT, RECRUIT_SPECIAL, MOVE, EMBARK, LAND, RUN]
 
 
 func rejection_for(state: Match, player_id: int, order: Order) -> String:
@@ -56,6 +62,8 @@ func rejection_for(state: Match, player_id: int, order: Order) -> String:
 		return "Ces soldats ne sont pas à vous"
 	if soldiers.is_aboard():
 		return "Ces soldats sont en mer : débarquez-les d'abord"
+	if order.type == RUN:
+		return ""
 	if order.type == EMBARK:
 		return _embark_rejection(state, soldiers, order)
 	var place: Vector2 = state.land.nearest_walkable(order.target, AIM_REACH)
@@ -90,6 +98,10 @@ func apply_order(state: Match, player_id: int, order: Order) -> void:
 				state, state.soldiers[order.target_id],
 				state.land.nearest_walkable(order.target, AIM_REACH)
 			)
+		RUN:
+			# L'ordre d'avant a pu être refusé : ils ne bougent pas.
+			var runners: Soldiers = state.soldiers[order.target_id]
+			runners.is_running = runners.has_destination or runners.target_id != 0
 		EMBARK:
 			var ship: Ship = state.ships[order.ship_ids[0]]
 			state.soldiers[order.target_id].stop()
@@ -114,7 +126,9 @@ func tick(state: Match, delta: float) -> void:
 		if soldiers.is_aboard():
 			_travel(state, soldiers)
 		else:
-			_walk(state, soldiers, state.balance.soldiers_speed_of(soldiers) * delta)
+			var pace: float = state.balance.soldiers_run_factor if soldiers.is_running else 1.0
+			pace *= lerpf(1.0, state.balance.hollow_speed, soldiers.cover)
+			_walk(state, soldiers, state.balance.soldiers_speed_of(soldiers) * pace * delta)
 	for ship: Ship in state.ships.values():
 		if ship.is_landing and not ship.has_destination:
 			# Arrivé sans avoir pu débarquer.
@@ -295,6 +309,8 @@ func _walk(state: Match, soldiers: Soldiers, distance: float) -> void:
 			soldiers.route.pop_front()
 	if soldiers.route.is_empty():
 		soldiers.halt()
+		# Une poursuite reprend en courant.
+		soldiers.is_running = soldiers.is_running and soldiers.target_id != 0
 		if ship != null:
 			soldiers.stop()
 			soldiers.ship_id = ship.id

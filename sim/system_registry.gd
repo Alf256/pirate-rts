@@ -59,18 +59,26 @@ static func create_all() -> Array[GameSystem]:
 		CollisionSystem.new(),
 		WakeSystem.new(),
 		RepairSystem.new(),
+		ShipCarpentersSystem.new(),
 		FlagshipSystem.new(),
 		WreckSystem.new(),
 		# Après les déplacements : un navire doit être arrêté.
 		DerelictSystem.new(),
 		FireStanceSystem.new(),
+		# Avant les bordées : le point désigné passe d'abord, et elles effacent l'ordre de tir.
+		BombardSystem.new(),
 		BroadsideSystem.new(),
 		PortCannonSystem.new(),
 		WatchtowerSystem.new(),
 		WeaponSystem.new(),
+		# Avant les tirs : le couvert compte.
+		TrenchSystem.new(),
 		LandCombatSystem.new(),
+		# Après tous les tirs.
+		GroundSystem.new(),
 		WhaleRamSystem.new(),
 		PowderBarrelSystem.new(),
+		LastStandSystem.new(),
 		SinkingSystem.new(),
 		VoyageSystem.new(),
 		# Après tout ce qui coule, capture ou emmène un navire en Europe.

@@ -1,7 +1,7 @@
 class_name FarmExtension
 extends RefCounted
 ## Ce que le joueur ajoute à une exploitation bâtie, de 0 à cinq niveaux : une réserve à
-## toutes, une scie à eau et une pépinière à la scierie. Chez les Français, un moulin et une
+## toutes, une scie à eau et une pépinière à la scierie, sauf chez les Français. Chez eux, un moulin et une
 ## boulangerie au champ, une indigoterie à la carrière, une école des mousses à la cabane de
 ## pêcheur, une charpenterie fine à la scierie et des coureurs des bois au camp de trappeurs.
 ## `FarmExtensionSystem` les bâtit.
@@ -12,6 +12,11 @@ const NAMES: Dictionary[int, String] = {
 	MILL: "Moulin", BAKERY: "Boulangerie", RESERVE: "Réserve", INDIGO_WORKS: "Indigoterie",
 	WATER_SAW: "Scie à eau", NURSERY: "Pépinière", SCHOOL: "École des mousses",
 	CARPENTRY: "Charpenterie fine", RUNNERS: "Coureurs des bois",
+}
+## Extensions qu'une compétence débloque, et son nom. Prises avec leur port, elles servent à n'importe
+## qui.
+const UNLOCKED: Dictionary[int, StringName] = {
+	SCHOOL: &"school", INDIGO_WORKS: &"indigo_works",
 }
 ## Le nom de la réserve d'un champ de nourriture.
 const GRANARY: String = "Grenier"
@@ -47,9 +52,18 @@ static func is_allowed(extension: int, goods: int, index: int) -> bool:
 static func is_known_by(faction: int, extension: int) -> bool:
 	if faction == Faction.ISLANDER:
 		return false
+	# Les Français n'ont ni scie à eau ni pépinière : leur scierie a la charpenterie fine.
+	if extension in [WATER_SAW, NURSERY]:
+		return faction != Faction.FRENCH
 	if extension in [MILL, BAKERY, SCHOOL, CARPENTRY, RUNNERS]:
 		return faction == Faction.FRENCH
 	return extension != INDIGO_WORKS or Goods.can_obtain(faction, Goods.INDIGO)
+
+
+static func is_unlocked(balance: Balance, player_id: int, extension: int) -> bool:
+	return (
+		not UNLOCKED.has(extension) or balance.skill_bonus(player_id, UNLOCKED[extension]) > 0
+	)
 
 
 ## Une boulangerie demande la farine d'un moulin, déjà bâti dans ce champ.

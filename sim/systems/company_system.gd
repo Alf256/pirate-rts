@@ -1,6 +1,6 @@
 class_name CompanySystem
 extends GameSystem
-## Traité avec la Compagnie des Indes : quand un port déborde d'une ressource que
+## Navire de commerce : quand un port déborde d'une ressource que
 ## l'Europe achète, un navire marchand vient en chercher et la vend, sans que le joueur
 ## fasse le voyage. Un seul à la fois par port. Coulé ou pris, il ne perd que ce qu'il porte.
 
@@ -13,7 +13,7 @@ const TIME_MARGIN: float = 0.001
 
 
 ## Ressources à vendre dont le stock de ce port est plein. Le joueur garde ainsi de quoi
-## bâtir : la Compagnie ne prend que ce qui bloque sa production.
+## bâtir : il ne prend que ce qui bloque sa production.
 static func surplus(balance: Balance, port: Port) -> Array[int]:
 	return Goods.EXPORTED.filter(func(goods: int) -> bool:
 		return port.stock_of(goods) >= port.stockpile_limit(balance)

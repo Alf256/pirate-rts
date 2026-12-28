@@ -110,8 +110,17 @@ func tick(state: Match, delta: float) -> void:
 		if soldiers.is_aboard():
 			continue
 		_refill(state, soldiers, delta)
-		var foe: Foe = _follow_target(state, soldiers)
-		if soldiers.has_destination or soldiers.reload > MARGIN or (
+		var attacker: Foe = _attacker_on(state, soldiers)
+		var was_shooting: bool = not soldiers.is_hand_to_hand
+		soldiers.is_hand_to_hand = attacker != null
+		if attacker != null and was_shooting:
+			soldiers.reload = minf(soldiers.reload, state.balance.guard_time)
+		if attacker != null:
+			soldiers.dig_time = 0.0
+			if soldiers.target_id != 0:
+				soldiers.halt()
+		var foe: Foe = attacker if attacker != null else _follow_target(state, soldiers)
+		if soldiers.has_destination or soldiers.is_digging() or soldiers.reload > MARGIN or (
 			not SoldiersWeapon.can_fight(soldiers.weapon)
 		):
 			continue
@@ -125,6 +134,30 @@ func tick(state: Match, delta: float) -> void:
 	for index: int in shooters.size():
 		_fire(state, shooters[index], foes[index], powers[index], counts)
 	_remove_lost(state, counts)
+
+
+## L'ennemi à l'arme blanche qui force ces tireurs à se battre au contact, ou null. Un ordre de
+## marche leur laisse battre en retraite.
+static func _attacker_on(state: Match, soldiers: Soldiers) -> Foe:
+	if SoldiersWeapon.is_melee(soldiers.weapon) or not SoldiersWeapon.can_fight(soldiers.weapon) or (
+		soldiers.has_destination and soldiers.target_id == 0
+	):
+		return null
+	var nearest: Soldiers = null
+	var reach: float = state.balance.soldiers_range * state.balance.hand_to_hand[&"range"]
+	for unit: Soldiers in state.soldiers.values():
+		if unit.owner_id == soldiers.owner_id or unit.is_aboard() or not (
+			SoldiersWeapon.is_blade(unit.weapon)
+			or unit.weapon in [SoldiersWeapon.PIKE, SoldiersWeapon.WAR_CLUB]
+		):
+			continue
+		var distance: float = unit.position.distance_to(soldiers.position)
+		if distance <= reach and LineOfFire.is_clear(state, soldiers.position, unit.position):
+			nearest = unit
+			reach = distance
+	if nearest == null or not FogOfWar.sees(state, soldiers.owner_id, nearest.position):
+		return null
+	return Foe.create(Kind.SOLDIERS, nearest.id, nearest.owner_id, nearest.position)
 
 
 ## Ennemis que ce joueur voit et peut viser : soldats à terre, ouistitis, charrettes sur les
@@ -145,6 +178,7 @@ static func foes_of(state: Match, player_id: int) -> Array[Foe]:
 	for ship: Ship in state.ships.values():
 		if (
 			ship.owner_id != player_id and not ship.is_out_of_combat() and ship.hull > 0.0
+			and ship.last_stand <= 0.0
 			and not BoardingSystem.is_spared_by(state, player_id, ship)
 		):
 			found.append(Foe.create(Kind.SHIP, ship.id, ship.owner_id, ship.position))
@@ -265,6 +299,7 @@ func _place_to_hit(state: Match, soldiers: Soldiers, foe: Foe) -> Vector2:
 func _fire(
 	state: Match, soldiers: Soldiers, foe: Foe, power: float, counts: Dictionary[int, int]
 ) -> void:
+	var is_hand_to_hand: bool = soldiers.is_hand_to_hand
 	soldiers.reload = state.balance.soldiers_reload_time_of(soldiers)
 	state.emit_event(MatchEvent.create(FIRED, {
 		"soldiers_id": soldiers.id,
@@ -272,16 +307,24 @@ func _fire(
 		"to": foe.position,
 		"at_ship": foe.kind == Kind.SHIP,
 		"weapon": soldiers.weapon,
+		"is_hand_to_hand": is_hand_to_hand,
 	}), FogOfWar.witnesses(state, [soldiers.position, foe.position], [soldiers.owner_id]))
 	_alert(state, foe)
 	var hits: float = power * state.balance.soldiers_hit_share * (
 		state.balance.weapon_factor(soldiers, &"hit")
 	)
+	if soldiers.weapon == SoldiersWeapon.CANNON and not is_hand_to_hand and (
+		foe.kind in [Kind.SOLDIERS, Kind.CART]
+	):
+		GroundSystem.strike(state, soldiers.position, foe.position, state.balance.cannon_scatter)
 	match foe.kind:
 		Kind.SOLDIERS:
 			var unit: Soldiers = state.soldiers[foe.id]
 			counts.get_or_add(unit.id, unit.count)
-			hits *= _advantage(state.balance, soldiers, unit)
+			if is_hand_to_hand:
+				hits = power * state.balance.soldiers_hit_share * _hand_to_hand_hit(state.balance, soldiers)
+			else:
+				hits *= _advantage(state.balance, soldiers, unit) * _through_cover(state.balance, soldiers, unit)
 			soldiers.gain_experience(state.balance, _wound(state, unit, hits))
 		Kind.MARMOSET:
 			MarmosetSystem.scare(state, state.marmosets[foe.id])
@@ -312,6 +355,19 @@ func _fire(
 				soldiers.gain_experience(state.balance, state.balance.soldiers_wreck_experience)
 
 
+## Un trou arrête une partie des balles et des boulets ; ni les grenades, ni une lame.
+static func _through_cover(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> float:
+	if soldiers.weapon == SoldiersWeapon.GRENADES or SoldiersWeapon.is_melee(soldiers.weapon):
+		return 1.0
+	return lerpf(1.0, balance.cover_hit, foe.cover)
+
+
+static func _hand_to_hand_hit(balance: Balance, soldiers: Soldiers) -> float:
+	if soldiers.weapon == SoldiersWeapon.CANNON:
+		return balance.hand_to_hand_gunners
+	return balance.hand_to_hand[&"hit"]
+
+
 ## Ce que change l'arme d'en face, ou sa distance.
 static func _advantage(balance: Balance, soldiers: Soldiers, foe: Soldiers) -> float:
 	var factor: float = 1.0
@@ -330,8 +386,15 @@ static func scare_by_cannon(state: Match, marmoset: Marmoset) -> void:
 	MarmosetSystem.scare(state, marmoset)
 
 
-## Le boulet d'un port ou la balle d'une guérite touche des soldats à terre.
+## Un boulet touche des soldats à terre, et creuse le sol.
+static func hit_by_cannon(state: Match, from: Vector2, unit: Soldiers, hits: float) -> void:
+	GroundSystem.strike(state, from, unit.position, state.balance.cannon_scatter)
+	hit_from_afar(state, unit, hits)
+
+
+## Un boulet ou la balle d'une guérite touche des soldats à terre. Un creux en arrête une partie.
 static func hit_from_afar(state: Match, unit: Soldiers, hits: float) -> void:
+	hits *= lerpf(1.0, state.balance.cover_hit, unit.cover)
 	var count: int = unit.count
 	_alert(state, Foe.create(Kind.SOLDIERS, unit.id, unit.owner_id, unit.position))
 	_wound(state, unit, hits)

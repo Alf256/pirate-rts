@@ -16,8 +16,10 @@ const MODEL_HEIGHT: float = 2.9
 const WALK_SPEED: float = 0.85
 const HURRY: float = 1.9
 const STEP_RATE: float = 9.4
-const TURN_SPEED: float = 7.0
-const EASE: float = 5.0
+const EASE: float = 4.0
+## Raideur avec laquelle un marin suit son chemin (`Glide`), et longueur de sa jambe.
+const PULL: float = 9.0
+const LEG: float = 0.45
 ## Durée d'une tâche, en secondes.
 const TASK_TIME: Vector2 = Vector2(3.5, 8.0)
 ## Un nouveau service interrompt la tâche en cours dans ce délai.
@@ -52,6 +54,11 @@ class Sailor:
 	var walk: float = 0.0
 	var work: float = 0.0
 	var phase: float = randf() * PHASE_LOOP
+	## Où on le voit : `place` et `yaw` sont là où il doit être.
+	var glide: Glide
+	var gait: Gait
+	## Geste montré : il ne change que les bras baissés.
+	var shown: Task = Task.TALK
 
 
 var _deck: ShipDeck
@@ -122,6 +129,10 @@ func _enlist(count: int, faction: int) -> void:
 		add_child(instance)
 	model.free()
 	for index: int in _sailors.size():
+		var sailor: Sailor = _sailors[index]
+		sailor.shown = sailor.task
+		sailor.glide = Glide.new(sailor.place, sailor.yaw, PULL)
+		sailor.gait = Gait.new(LEG * _deck.sailor_size)
 		_draw(index)
 
 
@@ -140,6 +151,7 @@ func advance(delta: float) -> void:
 			_move_along_yard(sailor, delta)
 		else:
 			_live(sailor, delta)
+		_move(sailor, delta)
 		_draw(index)
 
 
@@ -154,12 +166,29 @@ func _live(sailor: Sailor, delta: float) -> void:
 		var aim: float = sailor.yaw if sailor.station == null else sailor.station.yaw
 		if sailor.task == Task.LOOKOUT:
 			aim += sin(_time * 0.7) * SCAN
-		sailor.yaw = lerp_angle(sailor.yaw, aim, minf(TURN_SPEED * delta, 1.0))
+		sailor.yaw = aim
 		if sailor.left <= 0.0:
 			_choose(sailor)
-	sailor.walk = move_toward(sailor.walk, float(is_walking), EASE * delta)
-	sailor.work = move_toward(sailor.work, float(is_carrying or not is_walking), EASE * delta)
-	sailor.phase = fmod(sailor.phase + STEP_RATE * _pace() * delta, PHASE_LOOP)
+	_ease_work(sailor, is_carrying or not is_walking, delta)
+
+
+## Il baisse les bras avant de changer de geste.
+func _ease_work(sailor: Sailor, is_working: bool, delta: float) -> void:
+	sailor.work = move_toward(
+		sailor.work, float(is_working and sailor.shown == sailor.task), EASE * delta
+	)
+	if sailor.work == 0.0:
+		sailor.shown = sailor.task
+
+
+## Le corps suit son chemin sans à-coup, et le pas suit le corps.
+func _move(sailor: Sailor, delta: float) -> void:
+	var before: Vector3 = sailor.glide.place
+	sailor.glide.follow(sailor.place, sailor.yaw, delta)
+	var step: float = sailor.gait.advance(before.distance_to(sailor.glide.place), delta)
+	sailor.walk = sailor.gait.walk
+	var beat: float = STEP_RATE * _pace() * delta
+	sailor.phase = fmod(sailor.phase + lerpf(beat, step, minf(sailor.walk, 1.0)), PHASE_LOOP)
 
 
 func _pace() -> float:
@@ -176,8 +205,7 @@ func _walk_on(sailor: Sailor, delta: float) -> void:
 			sailor.path.remove_at(0)
 			continue
 		sailor.place += gap.normalized() * reach
-		var yaw: float = atan2(-gap.z, gap.x)
-		sailor.yaw = lerp_angle(sailor.yaw, yaw, minf(TURN_SPEED * _pace() * delta, 1.0))
+		sailor.yaw = atan2(-gap.z, gap.x)
 		return
 
 
@@ -187,17 +215,14 @@ func _move_along_yard(sailor: Sailor, delta: float) -> void:
 	if sailor.left <= 0.0:
 		sailor.left = randf_range(TASK_TIME.x, TASK_TIME.y)
 		sailor.path = [ends[0].lerp(ends[1], randf())]
-	var is_moving: bool = not sailor.path.is_empty()
-	if is_moving:
+	if not sailor.path.is_empty():
 		sailor.place = sailor.place.move_toward(
 			sailor.path[0], WALK_SPEED * 0.5 * _deck.sailor_size * delta
 		)
 		if sailor.place.is_equal_approx(sailor.path[0]):
 			sailor.path.clear()
 	# Toujours face à l'avant : il glisse de côté le long de la vergue.
-	sailor.walk = move_toward(sailor.walk, 0.35 * float(is_moving), EASE * delta)
 	sailor.work = 1.0
-	sailor.phase = fmod(sailor.phase + STEP_RATE * delta, PHASE_LOOP)
 
 
 ## Donne une tâche et le chemin pour y aller.
@@ -286,8 +311,8 @@ func _draw(index: int) -> void:
 	var rank: int = index / LOOKS
 	var size: float = _deck.sailor_size / MODEL_HEIGHT
 	drawing.set_instance_transform(rank, Transform3D(
-		Basis(Vector3.UP, sailor.yaw).scaled(Vector3.ONE * size), sailor.place
+		Basis(Vector3.UP, sailor.glide.yaw).scaled(Vector3.ONE * size), sailor.glide.place
 	))
 	drawing.set_instance_custom_data(rank, Color(
-		sailor.walk, sailor.work, sailor.phase, float(sailor.task)
+		sailor.walk, sailor.work, sailor.phase, float(sailor.shown)
 	))

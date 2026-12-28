@@ -214,7 +214,10 @@ func _add(player_id: int, place: Vector2) -> Soldiers:
 
 
 func _attack(unit: Soldiers, place: Vector2) -> String:
-	return _simulation.submit(unit.owner_id, LandCombatSystem.attack_order(unit.id, place))
+	var answer: String = _simulation.submit(unit.owner_id, LandCombatSystem.attack_order(unit.id, place))
+	# Ils chargent, comme avec un double-clic.
+	_simulation.submit(unit.owner_id, SoldiersSystem.run_order(unit.id))
+	return answer
 
 
 func _total(player_id: int) -> int:

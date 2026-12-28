@@ -79,6 +79,7 @@ var _dress: Node3D
 var _mule: Node3D
 var _cart: Node3D
 var _driver: MeshInstance3D
+var _driver_gait := Gait.new(Gait.LEG * ModelScale.TOWNSFOLK)
 
 
 func _ready() -> void:
@@ -177,7 +178,7 @@ func _process(delta: float) -> void:
 	var step: float = _advance(delta)
 	_walk = move_toward(_walk, float(step > 0.0), EASE * delta)
 	_gait = fposmod(_gait + step / (STRIDE * ModelScale.CART), 1.0)
-	_stand()
+	_stand(delta)
 
 
 ## Fait avancer l'attelage, et rend le chemin de la mule.
@@ -231,7 +232,8 @@ func _turn_wheels(ahead: float, turn: float) -> void:
 	_roll += Vector2(ahead + aside, ahead - aside) / (WHEEL_RADIUS * ModelScale.CART)
 
 
-func _stand() -> void:
+## `delta` : temps passé depuis la dernière fois, 0 s'il vient d'être posé.
+func _stand(delta: float = 0.0) -> void:
 	var mule_way: Vector2 = _heading.rotated(_bend)
 	var hind: Vector2 = mule_way * HIND_HOOVES * ModelScale.CART
 	_lay(_mule, _mule_place + hind, mule_way, FORE_HOOVES - HIND_HOOVES, HALF_HOOVES)
@@ -245,10 +247,10 @@ func _stand() -> void:
 		return
 	var place := Vector2(DRIVER_PLACE.x, DRIVER_PLACE.z) * ModelScale.CART
 	var here: Vector2 = _mule_place + place.rotated(mule_way.angle())
+	_driver_gait.advance(MapSpace.to_map(_driver.position).distance_to(here), delta)
 	_driver.position = _on_ground(here)
 	_driver.rotation.y = MapSpace.to_yaw(mule_way.angle())
-	_driver.set_instance_shader_parameter(&"walk", _walk)
-	_driver.set_instance_shader_parameter(&"phase", _gait * TAU)
+	_driver_gait.show_on(_driver)
 
 
 ## Pose un modèle sur ce qui touche le sol à cette place, puis sur ce qui le touche `reach` mètres

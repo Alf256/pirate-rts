@@ -74,7 +74,9 @@ func _show_port_shot(event: MatchEvent) -> void:
 		muzzle = MapSpace.to_scene(place) + Vector3.UP * (
 			(_ground.call(place) as float) + VolleyEffect.PORT_GUNS_HEIGHT
 		)
-	add_child(VolleyEffect.create_from_gun(muzzle as Vector3, target, building == Building.FORT))
+	add_child(VolleyEffect.create_from_gun(
+		muzzle as Vector3, target, building == Building.FORT, _ground.call(target) as float
+	))
 
 
 ## Une bouche par boulet. Un navire que l'écran ne montre pas encore tire de tout son flanc.

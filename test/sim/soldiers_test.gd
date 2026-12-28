@@ -6,7 +6,7 @@ const FRENCH_ID: int = 1
 const SPANISH_ID: int = 2
 const PIRATE_ID: int = 3
 const FACTIONS: Array[int] = [Faction.FRENCH, Faction.SPANISH, Faction.PIRATE]
-const LONGEST_WALK: float = 400.0
+const LONGEST_WALK: float = 1000.0
 
 var _balance: Balance
 var _map: SeaMap
@@ -58,6 +58,37 @@ func test_a_player_recruits_only_in_its_own_port_and_up_to_the_limit() -> void:
 	assert_str(_recruit(FRENCH_ID)).is_equal("3 unités de soldats au maximum")
 
 
+func test_they_walk_and_run_only_when_asked() -> void:
+	_port(FRENCH_ID).stockpile = {Goods.FOOD: 20, Goods.GUNPOWDER: 20}
+	_recruit(FRENCH_ID)
+	var unit: Soldiers = _unit(FRENCH_ID)
+	var home: Vector2 = unit.position
+	var goal: Vector2 = _state.land.nearest_walkable(home + Vector2(25, 0), 30.0)
+	# Sans destination, courir ne veut rien dire.
+	assert_str(_simulation.submit(FRENCH_ID, SoldiersSystem.run_order(unit.id))).is_empty()
+	assert_bool(unit.is_running).is_false()
+	assert_str(_simulation.submit(FRENCH_ID, SoldiersSystem.move_order(unit.id, goal))).is_empty()
+	assert_float(_walked_in_a_second(unit)).is_equal_approx(_balance.soldiers_speed, 0.1)
+	assert_str(_simulation.submit(SPANISH_ID, SoldiersSystem.run_order(unit.id))).is_not_empty()
+	assert_bool(unit.is_running).is_false()
+	_simulation.submit(FRENCH_ID, SoldiersSystem.run_order(unit.id))
+	assert_float(_walked_in_a_second(unit)).is_equal_approx(
+		_balance.soldiers_speed * _balance.soldiers_run_factor, 0.1
+	)
+	_simulation.submit(FRENCH_ID, SoldiersSystem.move_order(unit.id, home))
+	assert_float(_walked_in_a_second(unit)).is_equal_approx(_balance.soldiers_speed, 0.1)
+
+
+## Le long de sa route, qui peut tourner.
+func _walked_in_a_second(unit: Soldiers) -> float:
+	var walked: float = 0.0
+	for step: int in 20:
+		var before: Vector2 = unit.position
+		_simulation.advance(0.05)
+		walked += before.distance_to(unit.position)
+	return walked
+
+
 func test_every_port_has_a_way_out_and_a_beach() -> void:
 	var ports: PackedVector2Array = _map.all_ports()
 	var obstacles: PackedVector3Array = []
@@ -98,6 +129,7 @@ func test_a_new_building_on_their_way_makes_them_turn() -> void:
 		if not _state.land.find_route(unit.position, plain.position).is_empty():
 			target = plain.position
 	assert_str(_simulation.submit(FRENCH_ID, SoldiersSystem.move_order(unit.id, target))).is_empty()
+	_simulation.submit(FRENCH_ID, SoldiersSystem.run_order(unit.id))
 	_simulation.advance(2.0)
 	var ahead: Vector2 = unit.position + unit.position.direction_to(unit.route[0]) * 8.0
 	_port(FRENCH_ID).add_building(Building.TOWER, ahead)

@@ -6,15 +6,18 @@ extends GameSystem
 ## Indigènes, ils se partagent aussi les ouistitis libres de la troupe.
 
 
-## Lance ces travaux et les paie. Ce qu'un camp paie en or voyage en or.
+## Lance ces travaux et les paie, ou seulement ce que le port en a s'il bâtit à crédit. Ce qu'un
+## camp paie en or voyage en or.
 static func start(state: Match, port: Port, site: Worksite, cost: Dictionary[int, int]) -> void:
 	site.id = state.new_id()
 	site.owner_id = port.owner_id
 	site.port_id = port.id
 	site.price = Cost.settled(state.balance, port, cost).duplicate()
-	Cost.pay(state.balance, port, cost)
+	var advance: Dictionary[int, int] = Credit.advance_of(port, site.price)
+	site.owed = Cost.missing(port, site.price)
+	Cost.take(port, advance)
 	# Le bonheur ne se porte pas en charrette.
-	for _unit: int in site.price.get(Goods.HAPPINESS, 0):
+	for _unit: int in advance.get(Goods.HAPPINESS, 0):
 		site.bring(Goods.HAPPINESS)
 	state.worksites[site.id] = site
 
@@ -24,7 +27,7 @@ static func abandon(state: Match, port: Port, place: Vector2) -> void:
 	for site: Worksite in state.worksites_of(port):
 		if not site.place.is_equal_approx(place):
 			continue
-		var left: Dictionary[int, int] = site.awaited()
+		var left: Dictionary[int, int] = site.deliverable()
 		for goods: int in left:
 			for _unit: int in left[goods]:
 				port.add_goods(goods)
@@ -63,6 +66,9 @@ func tick(state: Match, delta: float) -> void:
 		if port == null or port.owner_id != cart.owner_id:
 			state.site_carts.erase(cart.id)
 	for port: Port in state.ports.values():
+		for site: Worksite in state.worksites_of(port):
+			if not site.owed.is_empty():
+				Credit.collect(state.balance, port, site)
 		var carts: Array[SiteCart] = state.site_carts_of(port)
 		while carts.size() < port.max_site_carts(state.balance):
 			carts.append(_hire(state, port))
@@ -106,7 +112,7 @@ func _send(state: Match, port: Port, cart: SiteCart, carts: Array[SiteCart]) -> 
 	var cargo: int = Goods.NONE
 	var fewest: int = carts.size()
 	for site: Worksite in state.worksites_of(port):
-		var left: Dictionary[int, int] = site.awaited()
+		var left: Dictionary[int, int] = site.deliverable()
 		var busy: int = 0
 		for other: SiteCart in carts:
 			if other.site_id == site.id and other.carried != Goods.NONE:

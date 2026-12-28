@@ -184,6 +184,18 @@ func _can_choose(choice: Control) -> bool:
 ## Ce qui change un moment ce que vaut le navire.
 func _describe_state(ship: Ship) -> PackedStringArray:
 	var lines: PackedStringArray = []
+	if ship.last_stand > 0.0:
+		lines.append("Navire perdu : il tire encore %d s" % ceili(ship.last_stand))
+	if ship.rigging_time_left > 0.0:
+		lines.append("Gréement abîmé : %d %% plus lent" % roundi(ship.rigging_loss * 100.0))
+	if _balance.skill_factor(ship.owner_id, &"line_reload") != 1.0 and (
+		BattleLine.is_formed(_balance, _view.ships, ship)
+	):
+		lines.append("En ligne de bataille : tire plus vite")
+	if _balance.skill_factor(ship.owner_id, &"convoy_speed") != 1.0 and (
+		MerchantConvoy.is_formed(_balance, _view.ships, ship)
+	):
+		lines.append("En convoi : plus rapide")
 	if ship.shaken > 0.0:
 		lines.append("Équipage troublé : vise et aborde %d %% moins bien" % roundi(ship.shaken * 100.0))
 	if ship.crew_rest > 0:

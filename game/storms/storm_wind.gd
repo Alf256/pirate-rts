@@ -47,6 +47,10 @@ static func set_sea_way(way: Vector2) -> void:
 	RenderingServer.global_shader_parameter_set(SEA, way)
 
 
+static func sea_way() -> Vector2:
+	return _sea_way
+
+
 ## Sens du vent en un point : celui d'une tempête l'emporte sur celui de la mer.
 static func way_at(point: Vector2) -> Vector2:
 	for storm: Storm in _drawn:
