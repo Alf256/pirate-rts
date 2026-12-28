@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// Ciel du petit cadran, en images dessinées à l'encre : le soleil et la lune sont aux deux
+// Ciel du petit cadran, en images peintes à l'huile : le soleil et la lune sont aux deux
 // bouts d'une roue. L'un se couche derrière la mer quand l'autre se lève.
 
 uniform sampler2D sun : filter_linear_mipmap;
@@ -13,8 +13,8 @@ uniform float turn = 0.0;
 uniform float night : hint_range(0.0, 1.0) = 0.0;
 
 const float WHEEL = 0.95;
-const float SUN_SIZE = 0.78;
-const float MOON_SIZE = 0.62;
+const float SUN_SIZE = 0.86;
+const float MOON_SIZE = 0.66;
 const vec3 DUSK_LOW = vec3(1.0, 0.68, 0.32);
 const vec3 DUSK_HIGH = vec3(0.72, 0.36, 0.5);
 
@@ -33,9 +33,9 @@ void fragment() {
 	float dark = smoothstep(0.25, 0.85, night);
 	float dusk = 1.0 - abs(night * 2.0 - 1.0);
 	vec3 picture = mix(texture(sky_day, UV).rgb, texture(sky_night, UV).rgb, dark);
-	// Au crépuscule, un lavis orangé passe sur le dessin, dont l'encre reste noire.
+	// Au crépuscule, le ciel devient orangé et garde ses touches de pinceau.
 	vec3 glow = mix(DUSK_HIGH, DUSK_LOW, smoothstep(0.1, 0.75, UV.y));
-	picture = mix(picture, glow * smoothstep(0.1, 0.45, picture.b), dusk * 0.8);
+	picture = mix(picture, glow * (0.65 + 0.6 * dot(picture, vec3(0.3, 0.5, 0.2))), dusk * 0.8);
 
 	vec4 day_star = body(sun, point, place_at(turn), SUN_SIZE);
 	picture = mix(picture, day_star.rgb, day_star.a);
@@ -46,7 +46,7 @@ void fragment() {
 	vec4 water = mix(texture(sea_day, UV), texture(sea_night, UV), dark);
 	picture = mix(picture, mix(water.rgb, water.rgb * DUSK_LOW * 1.3, dusk * 0.5), water.a);
 
-	// L'ombre de la lunette tombe sur le bord du dessin.
+	// L'ombre de la lunette tombe sur le bord du tableau.
 	float out_way = length(point);
 	picture *= 1.0 - 0.35 * smoothstep(0.8, 1.0, out_way);
 	COLOR = vec4(picture, smoothstep(1.0, 0.96, out_way));
