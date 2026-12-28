@@ -76,7 +76,7 @@ func test_every_port_builds_far_inland() -> void:
 		state.road_grounds.clear()
 		var inland: Vector2 = -_map.port_plan(spot).shore.sea()
 		var farthest: float = 0.0
-		var places: PackedVector2Array = TestMaps.places_around(
+		var places: PackedVector2Array = BuildingGround.places_around(
 			spot, _balance.building_reach(Building.TOWER)
 		)
 		var from_farthest: Array = Array(places)
@@ -100,7 +100,7 @@ func test_every_port_builds_far_inland() -> void:
 
 func test_a_lighthouse_needs_the_shore() -> void:
 	var inland: int = 0
-	for place: Vector2 in TestMaps.places_around(_port, _balance.building_reach(Building.TOWER)):
+	for place: Vector2 in BuildingGround.places_around(_port, _balance.building_reach(Building.TOWER)):
 		if _refusal(_everything, Building.TOWER, place).is_empty():
 			inland += int(not _refusal(_everything, Building.LIGHTHOUSE, place).is_empty())
 	assert_int(inland).is_greater(0)
@@ -111,7 +111,7 @@ func _refusal(felled: Dictionary[int, bool], building: int, place: Vector2) -> S
 
 
 func _wooded_place() -> Vector2:
-	for place: Vector2 in TestMaps.places_around(_port, _balance.building_reach(Building.TOWER)):
+	for place: Vector2 in BuildingGround.places_around(_port, _balance.building_reach(Building.TOWER)):
 		if (
 			BuildingGround.trees_on(_balance, _map, _nothing, Building.TOWER, place).size() > 1
 			and _refusal(_everything, Building.TOWER, place).is_empty()

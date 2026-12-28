@@ -53,6 +53,23 @@ func test_only_the_host_starts_a_trial_and_everyone_knows_it() -> void:
 		assert_bool(seat.view.is_trial).is_true()
 
 
+func test_the_host_plays_alone_against_the_computer() -> void:
+	await _open_lobby_of_three()
+	_seats[1].session.leave()
+	_seats[2].session.leave()
+	await _wait_until(func() -> bool: return _seats[0].lobby.factions.size() == 1)
+	var host: NetSession = _seats[0].session
+	host.choose_faction(Faction.FRENCH)
+	host.toggle_computer(Faction.PIRATE)
+	host.start_match()
+	await _wait_until(func() -> bool: return _seats[0].view != null)
+	assert_int(_seats[0].view.players.size()).is_equal(2)
+	# Il prend sa première décision tout seul.
+	var state: Match = host._host._simulation._state
+	await _wait_until(func() -> bool: return state.players[2].specialty != Skill.Specialty.NONE)
+	assert_int(state.players[1].specialty).is_equal(Skill.Specialty.NONE)
+
+
 func test_everyone_sees_a_guest_move() -> void:
 	await _start_match_of_three()
 	var guest: Seat = _seats[2]

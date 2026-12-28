@@ -13,7 +13,7 @@ const TIME_LIMIT: float = 4.0 * 3600.0
 
 var _balance: Balance
 var _simulation: Simulation
-var _bots: Dictionary[int, ScriptedPlayer] = {}
+var _bots: Dictionary[int, ComputerPlayer] = {}
 ## Nombre d'événements reçus, par type.
 var _seen: Dictionary[StringName, int] = {}
 var _most_ports: int = 0
@@ -45,7 +45,7 @@ func _start() -> void:
 	)
 	_bots.clear()
 	for player_id: int in _simulation.player_ids():
-		_bots[player_id] = ScriptedPlayer.new(_simulation, player_id, _balance, map)
+		_bots[player_id] = ComputerPlayer.new(_simulation, player_id, _balance, map)
 
 
 func _play_to_the_end() -> void:
@@ -55,7 +55,7 @@ func _play_to_the_end() -> void:
 	var step: int = 0
 	while not _simulation.is_over() and state.time < TIME_LIMIT and _problems.is_empty():
 		if step % DECISION_STEPS == 0:
-			for bot: ScriptedPlayer in _bots.values():
+			for bot: ComputerPlayer in _bots.values():
 				bot.play()
 		step += 1
 		var abroad: int = state.voyages.size()
@@ -67,7 +67,7 @@ func _play_to_the_end() -> void:
 			building[port.id] = port.is_building()
 		_read_events(state)
 	assert_array(_problems).is_empty()
-	for bot: ScriptedPlayer in _bots.values():
+	for bot: ComputerPlayer in _bots.values():
 		assert_array(bot.unexpected_refusals).is_empty()
 	assert_bool(_simulation.is_over()).override_failure_message(
 		"Aucun vainqueur : %s" % _summary(state)

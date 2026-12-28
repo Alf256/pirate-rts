@@ -44,7 +44,8 @@ Tailscale relie vos PC comme s'ils étaient sur le même réseau, sans toucher �
 2. La première fois, le pare-feu Windows demande une autorisation. **Accepte pour les réseaux privés et publics**, car Windows peut classer Tailscale dans l'un ou l'autre.
 3. Donne aux autres l'adresse affichée dans le salon. Celle de Tailscale commence par `100.`.
 4. Pour essayer les bâtiments sans attendre, coche **Partie d'essai** : les attentes sont divisées par 3 et ton port commence avec 500 de chaque ressource, de quoi tout bâtir et tout améliorer, et de la place déjà dégagée autour. Tu as aussi un navire de chaque sorte, dont un **baleinier**, et des baleines tout près.
-5. Quand tout le monde a choisi sa civilisation, clique sur **Lancer la partie**.
+5. Pour jouer seul, ou pour remplir une place vide, coche **Avec IA**, puis choisis les camps de l'ordinateur. Décoche pour jouer sans lui.
+6. Quand tout le monde a choisi sa civilisation, clique sur **Lancer la partie**.
 
 ## 5. Les autres : rejoindre
 
