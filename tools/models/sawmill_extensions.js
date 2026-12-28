@@ -23,8 +23,8 @@ export const atSaw = (b, draw) => b.at(SAW_AT[0], 0, SAW_AT[1], 0, () => {
   draw();
 });
 export const atNursery = (b, draw) => b.at(NURSERY_AT[0], 0, NURSERY_AT[1], 0, draw);
-/** La clôture : l'arrière, la façade, les côtés seuls, les côtés agrandis, et l'entrée. */
-const FENCE = { back: -5.4, front: 3.35, sides: [-3.55, 3.2], wide: [-7.25, 6.6], gate: 1.35 };
+/** La clôture : l'arrière, la façade, les côtés, et l'entrée. */
+const FENCE = { back: -5.4, front: 3.35, sides: [-3.55, 3.2], gate: 1.35 };
 
 /** Rayon de la roue à chaque niveau. `town_life.gd` l'accroche au repère `water_<niveau>`. */
 const RADII = [0.8, 0.88, 0.96, 1.05, 1.15];
@@ -235,10 +235,9 @@ function shade(b, x, z, width, depth, tall) {
   }
 }
 
-/** D'un seul tenant autour du domaine, et plus grande du côté de chaque extension bâtie. */
-function enclosure(b, hasSaw, hasNursery) {
-  const { back, front, sides, wide, gate } = FENCE;
-  const [low, high] = [hasSaw ? wide[0] : sides[0], hasNursery ? wide[1] : sides[1]];
+/** Autour de la halle seule. Avec une extension, `FarmFence` entoure tout le domaine. */
+function enclosure(b) {
+  const { back, front, sides: [low, high], gate } = FENCE;
   // À l'envers, pour que les jambes de force et les traverses tombées soient dehors.
   const line = [[front, gate], [front, high], [back, high], [back, low], [front, low], [front, -gate]];
   line.slice(1).forEach((from, i) => fence(b, from, line[i], 5 + i * 2));
@@ -289,7 +288,7 @@ const built = (scale, draw) => () => {
 
 export const sawmillExtensions = {
   water_wheel: built(SCALE, waterWheel),
-  ...Object.fromEntries([0, 1, 2, 3].map((sides) => [`sawmill_fence_${sides}`, built(SCALE, (b) => enclosure(b, sides & 1, sides & 2))])),
+  sawmill_fence: built(SCALE, enclosure),
   ...Object.fromEntries(FACTIONS.flatMap((faction) => [1, 2, 3, 4, 5].flatMap((level) => [
     [`water_saw_${faction}_${level}`, built(SCALE, (b) => atSaw(b, () => waterSaw(b, STYLES[faction], level)))],
     [`nursery_${faction}_${level}`, built(SCALE, (b) => atNursery(b, () => nursery(b, STYLES[faction], level)))],

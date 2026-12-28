@@ -16,6 +16,14 @@ var _model: Node3D
 var _reserve_site: Node3D
 ## Ce qui entoure la maison ou sa réserve pendant une amélioration, ou null.
 var _works: Node3D
+var _reserve: Node3D
+## Où le joueur a posé sa réserve : son point sur le sol, puis son tour. Vide : contre la maison.
+var _seat: Array = []
+
+
+## Où se dresse sa réserve. À appeler avant de la montrer.
+func seat_reserve(place: Vector3, yaw: float) -> void:
+	_seat = [place, yaw]
 
 
 ## Sa réserve est au niveau 0 tant qu'elle n'est pas bâtie.
@@ -35,7 +43,9 @@ func show_house(faction: int, level: int, goods: int, reserve_level: int = 0) ->
 	_works = null
 	model.add_child(FactionModels.create(FarmhouseModels.trade_scene(goods, level)))
 	if reserve_level > 0:
-		model.add_child(ReserveModels.create(faction, goods, reserve_level))
+		_reserve = ReserveModels.create(faction, goods, reserve_level)
+		model.add_child(_reserve)
+		_settle(_reserve, goods)
 	TownLife.animate(model, faction, ModelScale.BUILDING)
 	LanternGlow.light(model, ModelScale.BUILDING)
 	NightLamp.hang(model)
@@ -51,6 +61,7 @@ func show_reserve_site(goods: int, progress: float) -> void:
 	if _reserve_site == null:
 		_reserve_site = ExtensionSites.create(FarmExtension.RESERVE, _faction, goods)
 		_model.add_child(_reserve_site)
+		_settle(_reserve_site, goods)
 	ConstructionStage.show_layers(_reserve_site, ConstructionStage.of(progress))
 
 
@@ -68,7 +79,21 @@ func show_works(goods: int, is_reserve: bool, progress: float) -> void:
 			if is_reserve else UpgradeWorks.of_house(_level)
 		)
 		_model.add_child(_works)
+		if is_reserve:
+			_settle(_works, goods)
 	ConstructionStage.show_layers(_works, ConstructionStage.of(progress))
+
+
+func _settle(model: Node3D, goods: int) -> void:
+	if not _seat.is_empty():
+		ExtensionModels.seat(
+			model, ReserveModels.scene(_faction, goods), _seat[0] as Vector3, _seat[1] as float
+		)
+
+
+## Sa réserve bâtie, ou null.
+func reserve() -> Node3D:
+	return _reserve if _reserve_level > 0 else null
 
 
 func works() -> Node3D:

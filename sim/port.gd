@@ -40,6 +40,8 @@ var building_reserves: PackedInt32Array = []
 ## De même pour la scie à eau et la pépinière d'une scierie.
 var building_saws: PackedInt32Array = []
 var building_nurseries: PackedInt32Array = []
+## Où le joueur a posé les extensions de ses exploitations. Visible par tous.
+var extension_spots: Array[ExtensionSpot] = []
 ## Solidité perdue par chacun, dans le même ordre : 0 pour un bâtiment intact. Visible
 ## par ceux qui voient le port ; vide pour les autres.
 var building_damage: PackedFloat32Array = []
@@ -213,6 +215,9 @@ func remove_building(index: int) -> void:
 	var product: int = Building.PRODUCTS.get(buildings[index], Goods.NONE)
 	refining.erase(product)
 	paused_products.erase(product)
+	extension_spots = extension_spots.filter(func(spot: ExtensionSpot) -> bool:
+		return not spot.is_at(building_places[index])
+	)
 	buildings.remove_at(index)
 	building_places.remove_at(index)
 	building_turns.remove_at(index)
@@ -354,6 +359,9 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"indigo_level": indigo_level,
 		"building_reserves": building_reserves, "building_saws": building_saws,
 		"building_nurseries": building_nurseries,
+		"extension_spots": extension_spots.map(
+			func(spot: ExtensionSpot) -> Dictionary: return spot.to_dict()
+		),
 		"building_damage": building_damage, "capturer_id": capturer_id,
 		"capture_time_left": capture_time_left, "roads": roads.duplicate(),
 		"is_light_out": is_light_out,
@@ -406,6 +414,8 @@ static func from_dict(data: Dictionary) -> Port:
 	port.building_reserves = data["building_reserves"]
 	port.building_saws = data["building_saws"]
 	port.building_nurseries = data["building_nurseries"]
+	for spot: Dictionary in data["extension_spots"]:
+		port.extension_spots.append(ExtensionSpot.from_dict(spot))
 	port.harvestable.assign(Array(data.get("harvestable", PackedInt64Array()) as PackedInt64Array))
 	port.is_keeping_wood = data.get("is_keeping_wood", false)
 	port.is_light_turned_off = data.get("is_light_turned_off", false)

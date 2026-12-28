@@ -54,6 +54,7 @@ var _tower_arcs := TowerArcs.new()
 @onready var _alert: AttackAlert = $AttackAlert
 @onready var _placement: BuildingPlacement = $BuildingPlacement
 @onready var _opening: OpeningPlacement = $OpeningPlacement
+@onready var _extending: ExtensionPlacement = $ExtensionPlacement
 
 
 ## À appeler avant d'ajouter la scène à l'arbre.
@@ -68,7 +69,8 @@ func _ready() -> void:
 		_sun.shadow_enabled = false
 	# Pendant une pause, on regarde encore la carte et les menus.
 	for node: Node in [
-		_camera, $Interface, _orders, _attacks, _soldiers_selection, _placement, _opening, _alert,
+		_camera, $Interface, _orders, _attacks, _soldiers_selection, _placement, _opening, _extending,
+		_alert,
 	]:
 		node.process_mode = Node.PROCESS_MODE_ALWAYS
 	_day_light.setup(_sun, ($Environment as WorldEnvironment).environment)
@@ -112,9 +114,18 @@ func _ready() -> void:
 	_control_bar.deposit_wanted.connect(_placement.stop.unbind(2))
 	_control_bar.deposit_wanted.connect(_opening.start)
 	_control_bar.port_selected.connect(_opening.stop.unbind(1))
-	for placement: Node3D in [_placement, _opening]:
+	_extending.setup(_map, _map_display.felled)
+	_extending.order_given.connect(_client.send_order)
+	_extending.refused.connect(_score.show_notice)
+	_control_bar.extension_wanted.connect(_start_extension)
+	_control_bar.place_wanted.connect(_extending.stop.unbind(2))
+	_control_bar.deposit_wanted.connect(_extending.stop.unbind(2))
+	_control_bar.port_selected.connect(_extending.stop.unbind(1))
+	for placement: Node3D in [_placement, _opening, _extending]:
 		placement.visibility_changed.connect(func() -> void:
-			_control_bar.set_placing(_placement.visible or _opening.visible)
+			_control_bar.set_placing(
+				_placement.visible or _opening.visible or _extending.visible
+			)
 		)
 	_fog.setup(_fleet, _map.bounds, _map_display.shore)
 	_control_bar.minimap.setup(_map, _camera, _fog)
@@ -191,6 +202,14 @@ func _fit_camera() -> void:
 
 
 ## Les routes proches suivent le sol : elles se redessinent ensuite, avec la même vue.
+## Le menu de l'exploitation laisse la place à l'aperçu.
+func _start_extension(order: Order) -> void:
+	_control_bar.building_menu.close()
+	_placement.stop()
+	_opening.stop()
+	_extending.start(order)
+
+
 func _level_town(
 	port_id: int, places: PackedVector2Array, levels: Dictionary[Vector2, Vector2]
 ) -> void:
@@ -235,6 +254,7 @@ func _on_view_received(view: PlayerView) -> void:
 	_port_sites.show_known(_fog.is_known)
 	_placement.show_view(view)
 	_opening.show_view(view)
+	_extending.show_view(view)
 	_control_bar.show_view(view)
 	_soldiers_selection.show_view(view)
 	_selection.show_view(view)

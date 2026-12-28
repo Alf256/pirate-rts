@@ -18,11 +18,14 @@ const RESERVE: String = "Reserve"
 const WATER_SAW: String = "WaterSaw"
 const NURSERY: String = "Nursery"
 const FENCE: String = "Fence"
+const WIDE_FENCE: String = "WideFence"
 const SAWYER: String = "Sawyer"
 const GRAND_FORT: String = "GrandFort"
 const REPAIR_COLOR: Color = Color(0.55, 1.0, 0.55, 0.6)
 
 var _balance := Balance.new()
+## Où sont les extensions de chaque scierie ou cabane de pêcheur, par son rang.
+var _domains: Dictionary[int, FarmDomain] = {}
 var _faction: int
 ## Dans l'ordre où ils ont été bâtis.
 var _buildings: Array[int] = []
@@ -174,17 +177,38 @@ func show_reserve(index: int, level: int) -> void:
 	if _is_new_annex(index, RESERVE, level):
 		_add_annex(index, RESERVE, level, ReserveModels.create(
 			_faction, Building.HARVESTS[_buildings[index]], level, _buildings[index]
-		))
+		), FarmExtension.RESERVE)
 
 
-## La clôture d'une scierie, agrandie du côté de chaque extension, bâtie ou en chantier.
-func show_sawmill_fence(index: int, has_saw: bool, has_nursery: bool) -> void:
-	if _buildings[index] != Building.SAWMILL:
+## Le domaine d'une scierie ou d'une cabane de pêcheur : à montrer avant ses extensions. Une seule
+## clôture entoure la scierie et tout ce que le joueur a posé autour. `roads` : celles qui la
+## traversent.
+func show_domain(index: int, domain: FarmDomain, roads: Array[PackedVector2Array]) -> void:
+	_domains[index] = domain
+	if not domain.is_fenced():
 		return
-	var fence: PackedScene = FarmhouseModels.sawmill_fence(has_saw, has_nursery)
-	var fence_size: int = 1 + FarmhouseModels.SAWMILL_FENCES.find(fence)
-	if _is_new_annex(index, FENCE, fence_size):
-		_add_annex(index, FENCE, fence_size, FactionModels.create(fence))
+	var model: Node3D = _models[index]
+	var wide: FarmFence = model.get_node_or_null(WIDE_FENCE)
+	if domain.spots.is_empty():
+		if wide != null:
+			model.remove_child(wide)
+			wide.queue_free()
+		if not model.has_node(FENCE):
+			var fence: Node3D = FactionModels.create(FarmhouseModels.SAWMILL_FENCE)
+			fence.name = FENCE
+			model.add_child(fence)
+		return
+	if model.has_node(FENCE):
+		var narrow: Node = model.get_node(FENCE)
+		model.remove_child(narrow)
+		narrow.queue_free()
+	if wide == null:
+		wide = FarmFence.new()
+		wide.name = WIDE_FENCE
+		model.add_child(wide)
+		wide.top_level = true
+		wide.global_transform = Transform3D.IDENTITY
+	wide.show_around(domain.outline(), domain.ways() + roads, _ground)
 
 
 ## La scie à eau et la pépinière d'une scierie, un modèle par niveau.
@@ -193,12 +217,12 @@ func show_sawmill_extensions(index: int, saw_level: int, nursery_level: int) -> 
 		return
 	if _is_new_annex(index, WATER_SAW, saw_level):
 		var saw: Node3D = FactionModels.create(FarmhouseModels.water_saw_scene(_faction, saw_level))
-		_add_annex(index, WATER_SAW, saw_level, saw)
+		_add_annex(index, WATER_SAW, saw_level, saw, FarmExtension.WATER_SAW)
 		TownLife.animate(saw, _faction, ModelScale.BUILDING)
 	if _is_new_annex(index, NURSERY, nursery_level):
 		_add_annex(index, NURSERY, nursery_level, FactionModels.create(
 			FarmhouseModels.nursery_scene(_faction, nursery_level)
-		))
+		), FarmExtension.NURSERY)
 
 
 func _is_new_annex(index: int, title: String, level: int) -> bool:
@@ -206,12 +230,28 @@ func _is_new_annex(index: int, title: String, level: int) -> bool:
 
 
 ## L'annexe d'un bâtiment remplace celle du niveau d'avant.
-func _add_annex(index: int, title: String, level: int, annex: Node3D) -> void:
+func _add_annex(
+	index: int, title: String, level: int, annex: Node3D, extension: int = FarmExtension.NONE
+) -> void:
 	for old: Node in _models[index].get_children():
 		if old.name.begins_with(title):
 			old.queue_free()
 	annex.name = "%s%d" % [title, level]
 	_models[index].add_child(annex)
+	_seat(annex, index, extension)
+
+
+## Une extension se dresse là où le joueur l'a posée.
+func _seat(model: Node3D, index: int, extension: int) -> void:
+	if not _domains.has(index) or not _domains[index].has(extension):
+		return
+	var spot: ExtensionSpot = _domains[index].spot_of(extension)
+	ExtensionModels.seat(
+		model, ExtensionModels.scene(
+			extension, _faction, Building.HARVESTS[_buildings[index]], _buildings[index]
+		), MapSpace.to_scene(spot.place) + Vector3.UP * maxf(_ground.call(spot.place) as float, 0.0),
+		ExtensionModels.yaw_of(extension, Vector2.ZERO, _models[index].rotation.y, spot.turn)
+	)
 
 
 ## Le port devenu Fort s'entoure de murs, dès ses travaux. Ils suivent ses ailes, présentes ou non.
@@ -353,6 +393,7 @@ func add_extension_site(site_id: int, index: int, extension: int) -> void:
 		extension, _faction, Building.HARVESTS[_buildings[index]], _buildings[index]
 	)
 	_models[index].add_child(_sites[site_id])
+	_seat(_sites[site_id], index, extension)
 
 
 ## L'amélioration d'un bâtiment, ou du port si `index` vaut -1. `extension` : ce qu'on améliore
@@ -370,6 +411,7 @@ func add_upgrade_site(
 			extension, _faction, Building.HARVESTS[building], level, building
 		)
 		_models[index].add_child(_sites[site_id])
+		_seat(_sites[site_id], index, extension)
 		return
 	_sites[site_id] = UpgradeWorks.of_building(building, _faction)
 	_models[index].add_child(_sites[site_id])

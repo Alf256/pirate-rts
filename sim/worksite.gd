@@ -13,7 +13,8 @@ var id: int
 var owner_id: int
 var port_id: int
 var kind: Kind
-## Place du bâtiment, du gisement ou de la maison d'une exploitation, ou celle du port.
+## Place du bâtiment, du gisement, de la maison ou de l'extension d'une exploitation, ou celle du
+## port.
 var place: Vector2
 ## Bâtiment à construire, et crans dont le joueur l'a tourné.
 var building: int = Building.NONE
@@ -22,6 +23,8 @@ var turn: int = 0
 var goods: int = Goods.NONE
 ## Ce que ces travaux ajoutent à l'exploitation, valeur de `FarmExtension`.
 var extension: int = FarmExtension.NONE
+## Où se dresse cette extension, ou null.
+var spot: ExtensionSpot
 ## Secondes de travail en tout, et déjà faites. Visibles par ceux qui voient le chantier.
 var work_time: float = 0.0
 var work_done: float = 0.0
@@ -97,6 +100,8 @@ func to_dict(for_owner: bool) -> Dictionary:
 		"work_time": work_time,
 		"work_done": work_done, "is_working": is_working,
 	}
+	if spot != null:
+		data["spot"] = spot.to_dict()
 	if for_owner:
 		data["price"] = price.duplicate()
 		data["brought"] = brought.duplicate()
@@ -114,6 +119,8 @@ static func from_dict(data: Dictionary) -> Worksite:
 	site.turn = data["turn"]
 	site.goods = data["goods"]
 	site.extension = data["extension"]
+	if data.has("spot"):
+		site.spot = ExtensionSpot.from_dict(data["spot"] as Dictionary)
 	site.work_time = data["work_time"]
 	site.work_done = data["work_done"]
 	site.is_working = data["is_working"]

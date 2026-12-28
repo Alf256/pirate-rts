@@ -24,10 +24,10 @@ func test_the_mill_stands_in_a_wider_yard_once_built() -> void:
 	node.show_state(DepositNode.OPENED)
 	node.show_turn(map.gate_turn(field, map.nearest_port(field.position)))
 	node.show_house(Faction.FRENCH, 1, map.farm_yard(field))
-	var narrow: PackedScene = node._fence_scene
+	assert_object(node.wide_fence()).is_null()
 	assert_array(node.find_children("*", "YardExtensionNode", true, false)).is_empty()
 	node.show_house(Faction.FRENCH, 1, map.farm_yard(field), 0, 2)
-	assert_object(node._fence_scene).is_not_same(narrow)
+	assert_object(node.wide_fence()).is_not_null()
 	var mill: YardExtensionNode = node.find_children("*", "YardExtensionNode", true, false)[0]
 	assert_int(mill.level()).is_equal(2)
 	assert_vector(MapSpace.to_map(mill.global_position)).is_equal_approx(
@@ -51,17 +51,20 @@ func test_an_indigo_works_stands_in_the_wider_yard_of_a_quarry() -> void:
 		var yard: FarmYard = map.farm_yard(quarry)
 		for level: int in [1, Balance.MAX_LEVEL]:
 			node.show_house(Faction.FRENCH, 1, yard, 0, level)
-			assert_object(node._fence_scene).is_same(DepositNode.WORKS_FENCES[yard.mill_side])
+			assert_object(node.wide_fence()).is_not_null()
 			var works: YardExtensionNode = node.find_children("*", "YardExtensionNode", true, false)[0]
 			assert_int(works.level()).is_equal(level)
 			# Tout tient dans la clôture.
+			var domain: FarmDomain = FarmDomain.of_yard(quarry.position, yard, 0.0, true)
+			domain.settle(FarmExtension.INDIGO_WORKS)
+			var outline: PackedVector2Array = domain.outline()
 			for part: MeshInstance3D in works.find_children("*", "MeshInstance3D", true, false):
 				if part.get_parent().is_queued_for_deletion():
 					continue
 				for corner: Vector3 in part.mesh.get_faces():
 					var spot: Vector2 = MapSpace.to_map(part.global_transform * corner)
-					if yard.distance_to(spot) > 0.0:
-						fail("%s dépasse de la cour en %s" % [level, spot - yard.mill_place()])
+					if not FarmDomain.encloses(outline, spot):
+						fail("%s dépasse de la clôture en %s" % [level, spot - yard.mill_place()])
 						return
 		node.queue_free()
 
@@ -121,7 +124,7 @@ func test_the_sails_touch_nothing() -> void:
 func _mill(faction: int, level: int) -> YardExtensionNode:
 	var mill: YardExtensionNode = auto_free(YardExtensionNode.new())
 	add_child(mill)
-	mill.show_extension(FarmExtension.MILL, faction, level, Vector2.DOWN)
+	mill.show_extension(FarmExtension.MILL, faction, level, 0.0)
 	return mill
 
 

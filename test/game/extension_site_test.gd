@@ -40,7 +40,6 @@ func test_a_mill_and_a_granary_rise_in_the_yard_of_a_field() -> void:
 	var display: DepositDisplay = _deposits(map)
 	display.show_view(PlayerView.capture(state, 1))
 	var node: DepositNode = display.node_for(field)
-	var narrow: PackedScene = node._fence_scene
 	for extension: int in [FarmExtension.RESERVE, FarmExtension.MILL]:
 		var is_mill: bool = extension == FarmExtension.MILL
 		var site: Worksite = _start(
@@ -58,8 +57,8 @@ func test_a_mill_and_a_granary_rise_in_the_yard_of_a_field() -> void:
 			late.show_view(PlayerView.capture(state, 1))
 			assert_array(_shown_layers(_farm_site(late.node_for(field), is_mill))).is_equal(seen[-1])
 			late.free()
-		# La clôture s'agrandit dès le début des travaux du moulin.
-		assert_bool(node._fence_scene == narrow).is_equal(not is_mill)
+		# La clôture entoure ses travaux dès le début.
+		assert_object(node.wide_fence()).is_not_null()
 		state.worksites.erase(site.id)
 		if is_mill:
 			port.mill_level = 1
@@ -106,15 +105,12 @@ func test_the_extensions_of_a_sawmill_rise_in_its_wider_fence() -> void:
 			seen.append(_shown_layers(display.node_for(port.id).worksite_model(site.id)))
 			assert_int(seen.count(seen[-1])).is_equal(1)
 		var sawmill: Node3D = display.node_for(port.id).building_model(Building.SAWMILL)
-		var fence: String = {
-			FarmExtension.WATER_SAW: "Fence2", FarmExtension.NURSERY: "Fence3",
-		}.get(extension, "Fence1")
-		assert_bool(sawmill.has_node(fence)).is_true()
+		assert_bool(sawmill.has_node(PortNode.WIDE_FENCE)).is_true()
 		state.worksites.erase(site.id)
 		_level_up(port, extension)
 		display.show_view(PlayerView.capture(state, 2))
 		assert_bool(display.node_for(port.id).has_worksite(site.id)).is_false()
-		assert_bool(sawmill.has_node(fence)).is_true()
+		assert_bool(sawmill.has_node(PortNode.WIDE_FENCE)).is_true()
 
 
 ## Améliorer une extension bâtie ne la remet pas en chantier.

@@ -33,6 +33,7 @@
 [ext_resource type="Script" path="res://game/soldiers/soldiers_selection.gd" id="soldiers_selection"]
 [ext_resource type="Script" path="res://game/ports/building_placement.gd" id="building_placement"]
 [ext_resource type="Script" path="res://game/deposits/opening_placement.gd" id="opening_placement"]
+[ext_resource type="Script" path="res://game/ports/extension_placement.gd" id="extension_placement"]
 [ext_resource type="Script" path="res://game/combat/attack_alert.gd" id="attack_alert"]
 [ext_resource type="PackedScene" path="res://game/paint/paint_display.tscn" id="paint"]
 [ext_resource type="Script" path="res://game/day/day_light.gd" id="day_light"]
@@ -192,3 +193,6 @@ script = ExtResource("building_placement")
 
 [node name="OpeningPlacement" type="Node3D" parent="."]
 script = ExtResource("opening_placement")
+
+[node name="ExtensionPlacement" type="Node3D" parent="."]
+script = ExtResource("extension_placement")

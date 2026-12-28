@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://8ar20u81iyyw"
-path="res://.godot/imported/sawmill_fence_1.glb-8cb3e1d767da4fa3dfff8aa1ba6ae8ea.scn"
+uid="uid://cnudcvalbgoje"
+path="res://.godot/imported/farm_yard_left.glb-19eebecee2618c4c81d87001b733f7cb.scn"
 
 [deps]
 
-source_file="res://assets/models/sawmill_fence_1.glb"
-dest_files=["res://.godot/imported/sawmill_fence_1.glb-8cb3e1d767da4fa3dfff8aa1ba6ae8ea.scn"]
+source_file="res://assets/models/farm_yard_left.glb"
+dest_files=["res://.godot/imported/farm_yard_left.glb-19eebecee2618c4c81d87001b733f7cb.scn"]
 
 [params]
 

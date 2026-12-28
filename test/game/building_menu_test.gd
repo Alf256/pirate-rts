@@ -16,6 +16,8 @@ var _client: RecordingClient
 var _scene: MatchScene
 var _menu: BuildingMenu
 var _port: Port
+## Extensions dont le menu fait choisir la place.
+var _wanted: Array[Order] = []
 
 
 class RecordingClient:
@@ -50,6 +52,8 @@ func before_test() -> void:
 	_show()
 	await await_idle_frame()
 	_menu = _scene.get_node("Interface/ControlBar/%BuildingMenu")
+	_wanted.clear()
+	_menu.extension_wanted.connect(func(order: Order) -> void: _wanted.append(order))
 
 
 func test_a_click_on_the_field_or_its_house_opens_the_menu() -> void:
@@ -101,11 +105,13 @@ func test_the_reserve_and_the_mill_are_built_from_there() -> void:
 	_click(FIELD)
 	assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 4:00")
 	for type: StringName in [FarmExtensionSystem.EXTEND_MILL, FarmExtensionSystem.EXTEND_RESERVE]:
-		_client.orders.clear()
 		_menu.button_for(type).pressed.emit()
-		assert_int(_client.orders.size()).is_equal(1)
-		assert_str(_client.orders[0].type).is_equal(type)
-		assert_int(_client.orders[0].goods).is_equal(Goods.FOOD)
+		assert_str(_wanted[-1].type).is_equal(type)
+		assert_int(_wanted[-1].goods).is_equal(Goods.FOOD)
+		# Rien n'est commandé tant que sa place n'est pas choisie.
+		assert_array(_client.orders).is_empty()
+		_extending().stop()
+		_click(FIELD)
 	_port.mill_level = 5
 	_show()
 	assert_str(_text("BuildingEffect")).is_equal("1 nourriture toutes les 2:40")
@@ -128,7 +134,7 @@ func test_the_bakery_asks_for_a_mill_first() -> void:
 	_port.mill_level = 1
 	_show()
 	_menu.button_for(FarmExtensionSystem.EXTEND_BAKERY).pressed.emit()
-	assert_str(_client.orders[0].type).is_equal(FarmExtensionSystem.EXTEND_BAKERY)
+	assert_str(_wanted[-1].type).is_equal(FarmExtensionSystem.EXTEND_BAKERY)
 
 
 func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
@@ -136,10 +142,11 @@ func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
 	assert_object(_menu.button_for(FarmExtensionSystem.EXTEND_SAW)).is_null()
 	_click(SAWMILL_PLACE)
 	for type: StringName in [FarmExtensionSystem.EXTEND_SAW, FarmExtensionSystem.EXTEND_NURSERY]:
-		_client.orders.clear()
 		_menu.button_for(type).pressed.emit()
-		assert_str(_client.orders[0].type).is_equal(type)
-		assert_vector(_client.orders[0].target).is_equal(SAWMILL_PLACE)
+		assert_str(_wanted[-1].type).is_equal(type)
+		assert_vector(_wanted[-1].target).is_equal(SAWMILL_PLACE)
+		_extending().stop()
+		_click(SAWMILL_PLACE)
 	assert_str(_menu.button_for(FarmExtensionSystem.EXTEND_NURSERY).tooltip_text).contains(
 		"les arbres repoussent 20 % plus vite"
 	)
@@ -151,8 +158,35 @@ func test_a_sawmill_has_its_water_saw_and_its_nursery() -> void:
 	var sawmill: Node3D = (_scene.get_node("PortDisplay") as PortDisplay).node_for(_port.id).model_at(0)
 	assert_bool(sawmill.has_node("WaterSaw5")).is_true()
 	assert_bool(sawmill.has_node("Nursery1")).is_true()
-	# La clôture agrandie des deux côtés.
-	assert_bool(sawmill.has_node("Fence4")).is_true()
+	assert_bool(sawmill.has_node(PortNode.WIDE_FENCE)).is_true()
+
+
+## Le joueur pose l'extension comme un bâtiment : l'aperçu suit le pointeur et dit si elle tient.
+func test_an_extension_is_placed_by_hand_from_the_menu() -> void:
+	_click(SAWMILL_PLACE)
+	_menu.button_for(FarmExtensionSystem.EXTEND_SAW).pressed.emit()
+	assert_bool(_extending().visible).is_true()
+	assert_bool(_menu.visible).is_false()
+	# Sur la halle, elle est refusée et l'aperçu reste.
+	_point(SAWMILL_PLACE)
+	assert_array(_client.orders).is_empty()
+	assert_bool(_extending().visible).is_true()
+	var place: Vector2 = SAWMILL_PLACE + Vector2(-9, 0)
+	_point(place)
+	assert_int(_client.orders.size()).is_equal(1)
+	assert_bool(_extending().visible).is_false()
+	var spot: ExtensionSpot = ExtensionSpot.from_text(
+		_client.orders[0].text, FarmExtension.WATER_SAW, SAWMILL_PLACE
+	)
+	assert_vector(spot.place).is_equal_approx(place, Vector2.ONE * 0.2)
+	# Améliorer ne demande plus de place.
+	_client.orders.clear()
+	_port.building_saws[0] = 1
+	_show()
+	_click(SAWMILL_PLACE)
+	_menu.button_for(FarmExtensionSystem.EXTEND_SAW).pressed.emit()
+	assert_int(_client.orders.size()).is_equal(1)
+	assert_bool(_extending().visible).is_false()
 
 
 func test_a_sawmill_opens_the_same_menu_with_its_repair() -> void:
@@ -379,9 +413,18 @@ func _text(label: String) -> String:
 	return (_menu.get_node("%%%s" % label) as Label).text
 
 
+func _extending() -> ExtensionPlacement:
+	return _scene.get_node("ExtensionPlacement")
+
+
 func _click(place: Vector2) -> void:
+	(_scene.get_node("MatchCamera") as MatchCamera).look_at_map(place)
+	_point(place)
+
+
+## Un clic sans bouger la caméra.
+func _point(place: Vector2) -> void:
 	var camera: MatchCamera = _scene.get_node("MatchCamera")
-	camera.look_at_map(place)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.position = camera.unproject_position(MapSpace.to_scene(place))
