@@ -5,7 +5,8 @@ stencil_mode read, compare_equal, 4;
 // Les plantes et les rochers restent nets, à peine repris au pinceau, et chaque arbre est
 // cerné d'encre. Ils se signalent par leur pochoir (4).
 
-uniform vec3 ink : source_color = vec3(0.09, 0.12, 0.05);
+global uniform float night;
+uniform vec3 ink : source_color = vec3(0.07, 0.17, 0.12);
 // Écart, en unités de carte, entre un arbre et ce qu'il cache. Deux feuilles du même
 // arbre sont plus proches.
 uniform float gap_start = 0.7;
@@ -28,7 +29,7 @@ void fragment() {
 		gap = max(gap, distance_at(SCREEN_UV + way * texel * 1.2, INV_PROJECTION_MATRIX) + view.z);
 	}
 	// De loin, un arbre fait quelques pixels : le trait s'allège pour ne pas le noircir.
-	float line = smoothstep(gap_start, gap_full, gap) * mix(0.75, 0.3, smoothstep(0.05, 0.25, pixel));
+	float line = smoothstep(gap_start, gap_full, gap) * mix(0.5, 0.3, smoothstep(0.05, 0.25, pixel));
 
 	vec3 sharp = screen_color(SCREEN_UV, 0.0);
 	float alone;
@@ -39,7 +40,7 @@ void fragment() {
 	color = pow(max(color, 0.0), vec3(mix(0.95, 0.84, green)));
 	vec3 stroke = stroke_at(world, pixel, 2.0);
 	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * 0.08 + stroke.b * vec3(0.06, 0.03, -0.03);
-	color *= vec3(1.08, 1.02, 0.84);
 	color = mix(color, sqrt(ink), line);
+	color = finished(color, world, night);
 	ALBEDO = color * color;
 }

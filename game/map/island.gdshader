@@ -59,7 +59,9 @@ vec3 paint(int kind, vec2 place, vec2 dx, vec2 dy) {
 	vec2 far_dx = vec2(dx.x * 0.21 + dx.y * 0.13, dx.y * 0.21 - dx.x * 0.13);
 	vec2 far_dy = vec2(dy.x * 0.21 + dy.y * 0.13, dy.y * 0.21 - dy.x * 0.13);
 	vec3 far = textureGrad(grounds, vec3(turned, float(kind)), far_dx, far_dy).rgb;
-	return mix(near, far, 0.25);
+	// De grandes masses de couleur, comme au pinceau large ; le grain ne vient que de près.
+	vec3 mass = textureLod(grounds, vec3(place, float(kind)), 7.0).rgb;
+	return mix(mix(near, far, 0.25), mass, 0.55 * (1.0 - 0.6 * close));
 }
 
 vec3 surface_at(int kind, vec2 place, vec2 dx, vec2 dy) {
@@ -108,18 +110,18 @@ void fragment() {
 	vec3 surface = vec3(0.0);
 	bool is_soil = stone < 1.0 || dug.x > 0.0;
 	if (is_soil) {
-		color = paint(SAND, place, dx, dy) * mix(vec3(0.72, 0.68, 0.62), vec3(0.9, 0.87, 0.83), smoothstep(0.35, 0.65, broad.g + (fine.g - 0.5) * 0.4));
+		color = paint(SAND, place, dx, dy) * mix(vec3(0.98, 0.93, 0.84), vec3(1.16, 1.10, 1.0), smoothstep(0.35, 0.65, broad.g + (fine.g - 0.5) * 0.4));
 		surface = surface_at(SAND, place, dx, dy);
 	}
 	if (is_soil && inland > 0.001) {
-		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.46, 0.78, 0.56), vec3(0.74, 0.96, 0.74), broad.g), surface_at(GRASS, place, dx, dy));
+		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.50, 0.86, 0.60), vec3(1.05, 1.16, 0.60), smoothstep(0.3, 0.7, broad.g * 0.6 + fine.r * 0.4)), surface_at(GRASS, place, dx, dy));
 	}
 	// Des plaques de feuilles basses et de paille rompent la prairie, par endroits usée à nu.
 	float patchy = texture(noise, ground.xz * 0.0125).b + (fine.r - 0.5) * 0.25;
 	float leafy = (inland - sandy) * (1.0 - dry) * smoothstep(0.54, 0.66, patchy) * 0.85;
 	float worn = (inland - sandy) * (1.0 - dry) * smoothstep(0.36, 0.26, patchy) * 0.5;
 	if (is_soil && leafy > 0.001) {
-		add(color, surface, leafy, paint(JUNGLE, place, dx, dy) * vec3(0.8, 1.05, 0.9), surface_at(JUNGLE, place, dx, dy));
+		add(color, surface, leafy, paint(JUNGLE, place, dx, dy) * vec3(0.62, 1.05, 0.72), surface_at(JUNGLE, place, dx, dy));
 	}
 	if (is_soil && worn > 0.001) {
 		add(color, surface, worn, paint(DRY_GRASS, place, dx, dy) * vec3(0.84, 0.86, 0.75), surface_at(DRY_GRASS, place, dx, dy));
@@ -168,7 +170,7 @@ void fragment() {
 		}
 		// Des bancs de calcaire clair, à peine ondulés, donnent l'échelle des parois.
 		float bank = texture(noise, vec2(ground.y * 0.021 + broad.g * 0.18, 0.37)).r;
-		rock *= mix(vec3(0.62, 0.59, 0.56), vec3(1.02, 0.96, 0.86), smoothstep(0.35, 0.65, bank));
+		rock *= mix(vec3(0.86, 0.74, 0.64), vec3(1.2, 1.08, 0.92), smoothstep(0.35, 0.65, bank));
 		// Les fentes sont sombres, et des coulures brunes descendent des corniches.
 		rock *= mix(0.42, 1.12, smoothstep(0.2, 0.62, rock_surface.r)) * mix(0.75, 1.0, rock_surface.b);
 		float streak = texture(noise, vec2((ground.x + ground.z) * 0.05, ground.y * 0.006)).r;

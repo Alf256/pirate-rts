@@ -35,7 +35,10 @@ void fragment() {
 	color = mix(vec3(brightness(color)), color, 1.08) * vec3(1.04, 1.02, 0.98);
 	// La nuit, ils restent plus clairs que le décor.
 	color *= 1.0 + 0.22 * night;
-	color = mix(color, sqrt(ink) * 0.6, line * 0.8);
+	color = pow(max(color, 0.0), vec3(0.86)) * 1.04;
+	color = mix(color, sqrt(ink) * 0.6, line * mix(0.7, 0.36, smoothstep(0.04, 0.12, pixel)));
 	color = max(color, 0.0);
+	vec3 seen = (INV_VIEW_MATRIX * vec4(view_position(SCREEN_UV, depth, INV_PROJECTION_MATRIX), 1.0)).xyz;
+	color = finished(color, seen, night);
 	ALBEDO = color * color;
 }

@@ -8,7 +8,7 @@ stencil_mode read, compare_equal, 2;
 global uniform float night;
 // Éclat du reflet, selon la phase de la lune.
 global uniform float moon_light;
-uniform float relief = 0.26;
+uniform float relief = 0.07;
 
 // La lune se reflète à des endroits fixes de la mer, un par case de la carte : la vue passe
 // dessus sans l'emmener. Côté d'une case, en unités de la carte, et part laissée au hasard.
@@ -88,9 +88,9 @@ void fragment() {
 	float far = smoothstep(0.03, 0.17, pixel);
 	float alone;
 	vec3 touch = dab(
-		SCREEN_UV, texel, vec2(1.0, 0.0), mix(2.0, 6.0, far), -view.z, pixel, INV_PROJECTION_MATRIX, alone
+		SCREEN_UV, texel, vec2(1.0, 0.0), mix(1.6, 3.0, far), -view.z, pixel, INV_PROJECTION_MATRIX, alone
 	);
-	vec3 color = mix(sharp, touch, mix(0.3, 0.65, far));
+	vec3 color = mix(sharp, touch, mix(0.2, 0.45, far));
 	vec2 place = world.xz;
 	// Les touches dérivent d'un bloc : la houle passe dessous sans les tordre.
 	world.xz += vec2(0.5, -0.3) * TIME * 0.4;
@@ -105,5 +105,6 @@ void fragment() {
 	color += night * shine.y * (0.35 + 0.65 * crests) * vec3(0.13, 0.22, 0.27);
 	color = mix(color, vec3(0.88, 0.94, 0.92), night * shine.x);
 	color += night * vec3(0.0, 0.3, 0.33) * smoothstep(1.1, 2.0, stroke.r) * 0.35;
+	color = finished(color, vec3(place.x, 0.0, place.y), night);
 	ALBEDO = color * color;
 }

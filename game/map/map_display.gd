@@ -16,9 +16,9 @@ const HARBOR_RADIUS: float = 30.0
 const FIELD_RADIUS: float = 12.0
 const YARD_RADIUS: float = 7.0
 ## Hauteur de vue au-delà de laquelle l'herbe et les fougères ne se voient plus.
-const LOW_PLANTS_ZOOM: float = 70.0
+const LOW_PLANTS_ZOOM: float = 140.0
 ## Au-delà, les arbres ne sont plus que des silhouettes.
-const FINE_TREES_ZOOM: float = 48.0
+const FINE_TREES_ZOOM: float = 95.0
 ## Au-delà, les arbres disparaissent d'un coup : début d'un essai, ou retour d'un joueur.
 const MOST_FALLING: int = 8
 ## Du coup de canon à l'impact, à terre.

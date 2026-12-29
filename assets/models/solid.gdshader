@@ -90,6 +90,8 @@ void fragment() {
 	vec4 detail = surface_sample(swatch ? detail_position * 1.6 : UV * vec2(8.0, 10.0), layer);
 	// Les couches de base ont déjà leur grain : ne superposer qu'une patine légère.
 	float detail_strength = architecture ? 0.22 : 0.52;
+	float pale = smoothstep(0.16, 0.45, dot(pigment, vec3(0.3, 0.59, 0.11)));
+	pigment = mix(pigment * 1.12, pow(pigment, vec3(0.8)) * vec3(1.12, 1.04, 0.92), pale);
 	ALBEDO = pigment * (1.0 + (detail.a - 0.5) * detail_strength) * mix(hollow_color, vec3(1.0), light);
 	NORMAL_MAP = surface_normal(base_normal, detail, architecture ? 0.18 : 0.40);
 	NORMAL_MAP_DEPTH = 0.9;

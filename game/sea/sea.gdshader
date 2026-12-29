@@ -77,19 +77,33 @@ void fragment() {
 	float height = (main_swell.z * 0.6 + cross_swell.z * 0.22 + ground_swell.z * 0.42) * open;
 	vec2 slope = (main_swell.xy * 0.6 + cross_swell.xy * 0.42 + ground_swell.xy * 0.25) * open;
 
-	float depth = away + (broad.g - 0.5) * 9.0 * smoothstep(3.0, 14.0, away);
-	vec3 color = mix(shallow, middle, smoothstep(2.0, 17.0, depth));
-	color = mix(color, deep, smoothstep(13.0, 40.0, depth));
-	color *= 0.93 + 0.14 * broad.r;
-	// Creux à peine plus sombres, crêtes traversées par la lumière.
-	color *= 1.0 + clamp(height, -1.2, 1.0) * 0.16;
-	color = mix(color, crest, smoothstep(0.1, 1.2, height + slope.x * 0.35) * 0.6);
+	// Le fond se voit : sable clair, rides, puis récifs de corail, et l'eau l'absorbe peu à peu.
+	vec3 mid = texture(noise, place * 0.0125).rgb;
+	float depth = max(away + (broad.g - 0.5) * 16.0 * smoothstep(3.0, 16.0, away) + (mid.g - 0.5) * 5.0 * smoothstep(3.0, 14.0, away), 0.0);
+	vec2 bent = place + slope * 0.8;
+	vec3 bed_grain = texture(noise, bent * 0.05).rgb;
+	vec3 bed_fine = texture(noise, bent * 0.17).rgb;
+	vec3 bed = vec3(0.50, 0.44, 0.25) * (0.88 + 0.24 * bed_grain.r);
+	float reef = texture(noise, bent * 0.0075 + 0.21).g * 0.62 + bed_grain.g * 0.28 + bed_fine.b * 0.10;
+	reef = smoothstep(0.50, 0.56, reef) * smoothstep(4.0, 9.0, depth) * (1.0 - smoothstep(30.0, 42.0, depth));
+	vec3 coral = mix(vec3(0.05, 0.13, 0.09), vec3(0.26, 0.17, 0.10), smoothstep(0.35, 0.7, bed_fine.r));
+	coral = mix(coral, vec3(0.34, 0.16, 0.24), smoothstep(0.62, 0.78, bed_fine.g) * 0.7);
+	bed = mix(bed, coral, reef * 0.85);
+	float fathoms = 0.04 + pow(depth / 45.0, 0.8) * 3.0;
+	vec3 kept = exp(-fathoms * vec3(5.2, 0.95, 0.85));
+	vec3 water = mix(vec3(0.012, 0.36, 0.34), vec3(0.003, 0.23, 0.36), smoothstep(6.0, 26.0, depth));
+	water = mix(water, vec3(0.002, 0.095, 0.24), smoothstep(22.0, 45.0, depth));
+	vec3 color = bed * kept + water * (1.0 - exp(-fathoms * 2.6));
+	color *= mix(vec3(1.0), vec3(0.42, 0.62, 0.66), reef * exp(-depth / 30.0));
+	color *= 0.95 + 0.1 * broad.r;
+	color *= 1.0 + clamp(height, -1.2, 1.0) * 0.11;
+	color = mix(color, color * vec3(1.5, 1.22, 1.15) + vec3(0.0, 0.03, 0.03), smoothstep(0.15, 1.3, height + slope.x * 0.35) * 0.45);
 	// Reflets mouvants sur les fonds clairs.
 	float shine = min(
 		texture(foam_map, place * 0.043 + slope * 0.05 + vec2(TIME * 0.011, TIME * 0.006)).b,
 		texture(foam_map, place * 0.057 - slope * 0.05 - vec2(TIME * 0.008, TIME * 0.012)).b
 	);
-	color += vec3(0.75, 0.85, 0.6) * smoothstep(0.2, 0.9, shine) * mix(0.13, 0.03, smoothstep(4.0, 30.0, depth));
+	color += vec3(0.75, 0.85, 0.6) * smoothstep(0.2, 0.9, shine) * mix(0.24, 0.0, smoothstep(3.0, 24.0, depth));
 
 	// Moutons : l'écume naît sur la crête qui casse, puis se déchire derrière elle.
 	vec2 torn = place + slope * 0.7;
@@ -99,7 +113,7 @@ void fragment() {
 	float web = max(lace, lace_near * 0.8) * 0.75 + bubbles * 0.35;
 	float breaking = max(main_swell.w * smoothstep(-0.1, 0.9, height), cross_swell.w * 0.55 * smoothstep(0.1, 1.0, height));
 	// Rares : la mer est belle.
-	breaking *= open * 1.45 * smoothstep(0.42, 0.7, broad.b * 0.6 + broad.g * 0.4 + 0.08);
+	breaking *= open * 1.05 * smoothstep(0.42, 0.7, broad.b * 0.6 + broad.g * 0.4 + 0.08);
 	float line = smoothstep(0.5, 0.8, breaking + (web - 0.5) * 0.7);
 	line = max(line, smoothstep(0.75, 1.25, breaking * 1.1 + web * 0.75) * 0.45);
 
@@ -121,6 +135,10 @@ void fragment() {
 		// Le flanc de la vague, juste devant l'écume, prend l'ombre.
 		color *= 1.0 - 0.1 * strength * smoothstep(-1.6, -0.3, behind) * (1.0 - smoothstep(-0.3, 0.1, behind));
 	}
+	// La houle du large casse sur le bord du récif.
+	float rim = depth - 27.0 + (fine.g - 0.5) * 5.0;
+	float roller = exp(-rim * rim * 0.35) * smoothstep(0.5, 0.62, mid.r) * smoothstep(0.38, 0.75, web + height * 0.25);
+	surf = max(surf, roller * 0.15);
 	// Le ressac lui-même est dessiné sur la plage, par le sol.
 	surf = max(surf, (1.0 - smoothstep(0.2, 1.7, away + (fine.r - 0.5) * 2.4)) * smoothstep(0.4, 0.85, web + fine.b * 0.3));
 	line = clamp(max(line, surf), 0.0, 1.0);
@@ -136,6 +154,10 @@ void fragment() {
 	ALBEDO = mix(color, foam * (0.86 + 0.2 * bubbles), line * 0.94);
 	// La nuit, l'écume luit, comme le plancton des mers chaudes.
 	EMISSION = vec3(0.02, 0.5, 0.52) * line * night * 0.5;
+	// Paillettes de soleil, par bancs.
+	float spark = texture(ripples, place * 0.37 + vec2(TIME * 0.05, -TIME * 0.03)).x * texture(ripples, place.yx * 0.29 - vec2(TIME * 0.04, TIME * 0.02)).y;
+	float bank = smoothstep(0.5, 0.75, texture(noise, place * 0.008 + 0.3).r);
+	EMISSION += vec3(1.0, 0.93, 0.76) * smoothstep(0.40, 0.45, spark) * mix(0.12, 1.0, bank) * (1.0 - night) * 0.8;
 	// Plus la lune est claire, plus l'eau reste sombre autour de son reflet : c'est encore la nuit.
 	ALBEDO *= mix(vec3(1.0), vec3(0.9, 0.8, 0.55) * (1.0 - 0.55 * moon_light), night);
 	ROUGHNESS = mix(0.24, 0.9, line);

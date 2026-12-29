@@ -5,6 +5,8 @@
 
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float sway = 0.07;
+// Vrai pour les espèces qui fleurissent.
+uniform float blooms = 0.0;
 // Part de sa hauteur dont une plante penche au plus fort d'une tempête.
 uniform float storm_bend = 0.36;
 
@@ -18,6 +20,7 @@ varying float shade;
 varying vec3 tint;
 varying float softness;
 varying float crown;
+varying flat vec4 blossom;
 
 void vertex() {
 	vec2 root = MODEL_MATRIX[3].xz;
@@ -37,7 +40,11 @@ void vertex() {
 	shade = UV2.y;
 	// Deux arbres voisins n'ont pas tout à fait la même couleur.
 	vec2 dice = fract(sin(vec2(dot(root, vec2(12.99, 78.23)), dot(root, vec2(39.35, 11.14)))) * 4375.85);
-	tint = mix(vec3(0.74, 0.96, 0.9), vec3(1.26, 1.06, 0.78), dice.x) * mix(0.82, 1.14, dice.y);
+	tint = mix(vec3(0.60, 0.98, 0.86), vec3(1.42, 1.16, 0.62), dice.x) * mix(0.84, 1.2, dice.y);
+	// Quelques arbres sont en fleurs : flamboyants, jacarandas, frangipaniers.
+	float third = fract(sin(dot(root, vec2(7.31, 51.7))) * 9341.7);
+	blossom = third < 0.13 ? vec4(1.0, 0.16, 0.035, 1.0) : third < 0.20 ? vec4(0.95, 0.24, 0.42, 1.0)
+		: third < 0.24 ? vec4(0.46, 0.25, 0.85, 1.0) : vec4(0.0);
 #ifdef REAPED
 	float age = fract(reaped - COLOR.r + 1.0);
 	float ripe = smoothstep(0.06, 0.62, age);
@@ -75,14 +82,20 @@ void fragment() {
 	vec4 detail = surface_sample(UV * vec2(9.0, 18.0), layer);
 	float strength = layer == DETAIL_LEAF ? 0.28 : 0.55;
 	ALBEDO = pigment * (1.0 + (detail.a - 0.5) * strength) * tint * mix(0.65, 1.27, shade)
-		* mix(0.62, 1.18, smoothstep(0.3, 3.6, crown));
+		* mix(vec3(0.50, 0.66, 0.74), vec3(1.34, 1.28, 1.06), smoothstep(0.3, 3.8, crown));
+#ifndef REAPED
+	if (layer == DETAIL_LEAF && crown > 1.5) {
+		float light = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
+		ALBEDO = mix(ALBEDO, blossom.rgb * min(light * 5.0, 1.3), blooms * blossom.a * smoothstep(1.5, 2.6, crown) * smoothstep(0.35, 0.6, detail.a + 0.12));
+	}
+#endif
 	// De loin, les brins fins se fondraient dans le vide : on les épaissit à mesure.
 	vec2 texel = max(abs(dFdx(UV)), abs(dFdy(UV))) * vec2(2048.0, 4096.0);
 	ALPHA = leaf.a * (1.0 + 0.3 * max(log2(max(texel.x, texel.y)), 0.0));
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	// Les feuilles sont éclairées comme une masse, sans envers.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	BACKLIGHT = pigment * 0.44 * softness;
+	BACKLIGHT = pigment * 0.6 * softness;
 	ROUGHNESS = mix(mix(0.9, 0.76, softness), detail.b, 0.42);
 	SPECULAR = 0.15;
 }

@@ -28,6 +28,26 @@ vec3 screen_color(vec2 uv, float blur) {
 	return sqrt(max(textureLod(screen, uv, blur).rgb, 0.0));
 }
 
+float finish_noise(vec2 at) {
+	vec2 cell = floor(at);
+	vec2 part = smoothstep(0.0, 1.0, at - cell);
+	vec4 dice = fract(sin(vec4(0.0, 1.0, 57.0, 58.0) + dot(cell, vec2(1.0, 57.0))) * 43758.5);
+	return mix(mix(dice.x, dice.y, part.x), mix(dice.z, dice.w, part.x), part.y);
+}
+
+// Finition commune à toute l'image : ombres de nuages qui dérivent, lumières chaudes et
+// ombres froides, comme sur une toile.
+vec3 finished(vec3 color, vec3 world, float night_share) {
+	vec2 at = world.xz * 0.011 + vec2(TIME * 0.008, TIME * 0.005);
+	float cloud = finish_noise(at) * 0.55 + finish_noise(at * 2.3 + 7.0) * 0.28 + finish_noise(at * 5.1 + 3.0) * 0.17;
+	cloud = smoothstep(0.5, 0.64, cloud) * (1.0 - night_share);
+	color *= mix(vec3(1.0), vec3(0.74, 0.81, 0.93), cloud);
+	float light = clamp(dot(color, vec3(0.3, 0.59, 0.11)), 0.0, 1.0);
+	color *= mix(vec3(0.98, 0.99, 1.04), vec3(1.05, 1.005, 0.92), smoothstep(0.12, 0.62, light));
+	color = mix(vec3(light), color, 1.06);
+	return max(color, 0.0);
+}
+
 float brightness(vec3 color) {
 	return dot(color, vec3(0.3, 0.59, 0.11));
 }

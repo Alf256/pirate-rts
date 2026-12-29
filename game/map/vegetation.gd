@@ -5,7 +5,8 @@ extends Node3D
 ## tombent que sous la hache et repoussent ; le reste s'écarte devant ce qui est bâti.
 
 ## Écart moyen entre deux plantes basses.
-const PLANT_SPACING: float = 2.4
+const PLANT_SPACING: float = 1.7
+const BLOOMING: Array[StringName] = [&"kapok", &"jungle_tree", &"fig", &"island_tree", &"acacia"]
 
 const MATERIAL: ShaderMaterial = preload("res://assets/models/foliage.tres")
 const MODELS: Dictionary[StringName, PackedScene] = {
@@ -69,14 +70,14 @@ const FAR_MODELS: Dictionary[StringName, PackedScene] = {
 const PLANTS: Dictionary[int, Dictionary] = {
 	Landscape.Kind.BEACH: {&"grass": 0.16, &"bush": 0.05, &"agave": 0.02},
 	Landscape.Kind.PALMS: {
-		&"fern": 0.1, &"banana": 0.05, &"bush": 0.05, &"flower_bush": 0.02, &"calathea": 0.03,
+		&"fern": 0.14, &"banana": 0.06, &"bush": 0.09, &"flower_bush": 0.05, &"calathea": 0.03,
 		&"agave": 0.02, &"grass": 0.2,
 	},
 	Landscape.Kind.JUNGLE: {
 		&"fern": 0.17, &"anthurium": 0.06, &"calathea": 0.05, &"pachira": 0.04, &"banana": 0.11,
 		&"bush": 0.06, &"flower_bush": 0.04, &"grass": 0.08,
 	},
-	Landscape.Kind.MEADOW: {&"grass": 0.45, &"fern": 0.02, &"flower_bush": 0.015},
+	Landscape.Kind.MEADOW: {&"grass": 0.5, &"fern": 0.05, &"flower_bush": 0.035, &"bush": 0.03},
 	Landscape.Kind.SAVANNA: {&"dry_grass": 0.42, &"dry_bush": 0.03, &"agave": 0.04},
 	Landscape.Kind.MANGROVE: {&"grass": 0.12, &"fern": 0.05},
 	Landscape.Kind.CLIFF: {&"grass": 0.15, &"dry_grass": 0.1},
@@ -86,6 +87,7 @@ static var _meshes: Dictionary[StringName, Mesh] = {}
 static var _far_meshes: Dictionary[StringName, Mesh] = {}
 ## Style des maillages chargés.
 static var _is_cartoon: bool = false
+static var _bloom: ShaderMaterial
 
 var _low_plants: Array[MultiMeshInstance3D] = []
 var _tall_plants: Dictionary[MultiMeshInstance3D, StringName] = {}
@@ -261,10 +263,19 @@ static func stand(model: StringName, places: Array) -> MultiMeshInstance3D:
 	var plants := MultiMeshInstance3D.new()
 	plants.multimesh = multimesh
 	plants.material_override = material()
+	if model in BLOOMING:
+		plants.material_override = _blooming()
 	# Un dessin à plat porte déjà la sienne.
 	if _is_cartoon or model in FLAT_PLANTS:
 		plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return plants
+
+
+static func _blooming() -> ShaderMaterial:
+	if _bloom == null:
+		_bloom = MATERIAL.duplicate()
+		_bloom.set_shader_parameter(&"blooms", 1.0)
+	return _bloom
 
 
 static func _mesh_of(scene: PackedScene) -> Mesh:
