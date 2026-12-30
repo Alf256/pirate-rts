@@ -1,19 +1,26 @@
 class_name Herd
 extends AnimalGroup
-## Cerfs, moutons ou blaireaux d'un gisement de gibier. Chacun va et vient entre quelques
-## touffes d'herbe et s'arrête à chacune.
+## Cerfs, moutons, blaireaux, agoutis ou pintades d'un gisement de gibier. Chacun va et vient
+## entre quelques touffes d'herbe et s'arrête à chacune.
 
 const MODELS: Array[PackedScene] = [
 	preload("res://assets/models/deer.glb"),
 	preload("res://assets/models/sheep.glb"),
 	preload("res://assets/models/badger.glb"),
+	preload("res://assets/models/agouti.glb"),
+	preload("res://assets/models/guinea_fowl.glb"),
 ]
-const SCALES: Array[float] = [ModelScale.DEER, ModelScale.SHEEP, ModelScale.BADGER]
+const SCALES: Array[float] = [
+	ModelScale.DEER, ModelScale.SHEEP, ModelScale.BADGER, ModelScale.AGOUTI, ModelScale.GUINEA_FOWL,
+]
 ## Le blaireau dessiné trotte (0), creuse (1) ou se dresse (2) : `cartoon_animals.py`.
 const CARTOON_BADGER: PackedScene = preload("res://assets/models/cartoon_badger.glb")
 const BADGER: int = 2
 const RESTING_ATTITUDES: int = 2
-const LEG_HEIGHTS: Array[float] = [1.2, 0.7, 0.55]
+## Les petites pattes vont plus vite et plus loin, par rapport à leur longueur.
+const RATES: Array[float] = [7.0, 7.0, 7.0, 12.0, 11.0]
+const STRIDES: Array[float] = [0.35, 0.35, 0.35, 0.7, 0.6]
+const LEG_HEIGHTS: Array[float] = [1.2, 0.7, 0.55, 0.17, 0.15]
 ## Les animaux tournent autour du camp, sans le traverser.
 const INNER_RADIUS: float = 7.0
 const OUTER_RADIUS: float = 11.5
@@ -54,7 +61,7 @@ func settle(center: Vector2, ground: Callable, random_seed: int) -> void:
 	_has_attitudes = ArtStyle.is_cartoon and species == BADGER
 	_scale = ModelScale.CARTOON_BADGER if _has_attitudes else SCALES[species]
 	gather(CARTOON_BADGER if _has_attitudes else MODELS[species], _walks.size(), OUTER_RADIUS + 10.0, {
-		&"rate": 7.0, &"stride": 0.35, &"leg_height": LEG_HEIGHTS[species],
+		&"rate": RATES[species], &"stride": STRIDES[species], &"leg_height": LEG_HEIGHTS[species],
 	})
 
 

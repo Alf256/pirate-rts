@@ -59,7 +59,7 @@ func test_a_herd_shows_what_is_left_to_take_and_keeps_it_out_of_sight() -> void:
 	assert_int(herd.multimesh.visible_instance_count).is_equal(Balance.new().herd_size)
 
 
-func test_deer_sheep_and_badgers_all_live_on_the_map() -> void:
+func test_every_kind_of_game_lives_on_the_map() -> void:
 	var meshes: Array[Mesh] = []
 	for herd: Herd in _groups(Herd):
 		if herd.multimesh.mesh not in meshes:

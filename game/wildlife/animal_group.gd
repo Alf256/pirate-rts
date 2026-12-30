@@ -59,7 +59,8 @@ func dress(model: PackedScene) -> void:
 	else:
 		material.shader = SHADER
 		var image: Texture2D = painted.albedo_texture
-		var is_painted: bool = image.get_width() > WIDEST_PALETTE
+		var is_painted: bool = image != null and image.get_width() > WIDEST_PALETTE
+		material.set_shader_parameter(&"is_tinted", image == null)
 		material.set_shader_parameter(&"surface_detail", SURFACE_DETAIL)
 		material.set_shader_parameter(&"is_painted", is_painted)
 		material.set_shader_parameter(&"paint" if is_painted else &"palette", image)

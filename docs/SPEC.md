@@ -741,7 +741,7 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 - Le premier port de chaque joueur commence avec 2 bois : de quoi bâtir sa première scierie, et rien d'autre. **Ce bois est gardé** : tant qu'un joueur n'a ni scierie ni chantier de scierie, dans aucune de ses colonies, toute autre dépense qui laisserait moins de 2 bois à sa plus ancienne colonie est refusée, avec la raison. Cela vaut aussi pour les recettes, les commandes de la métropole et le bois des baleiniers. Personne ne reste donc bloqué sans bois.
 - La pierre et l'or se trouvent contre une montagne : la carrière et la mine sont creusées dans sa paroi.
 - Sélectionner un port entoure d'un cercle fin les gisements à sa portée, sans texte sur la carte : chaque ressource se reconnaît à son modèle. Le prix d'une exploitation à bâtir se lit sur son bouton.
-- Des cerfs, des moutons ou des blaireaux vivent autour des gisements de gibier. Mouettes et dauphins sont du décor. Les dauphins et les poissons sautent, et ne se voient qu'à portée de vue. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
+- Des cerfs, des moutons, des blaireaux, des agoutis ou des pintades vivent autour des gisements de gibier. Mouettes et dauphins sont du décor. Les dauphins et les poissons sautent, et ne se voient qu'à portée de vue. Leurs mouvements ne dépendent que de la carte et du temps : ils ne révèlent jamais un navire caché.
 - Trois espèces d'aras, rouge, bleue et jaune, ou verte au front rouge, vivent par volées de deux à six dans les palmiers et la jungle de chaque île, et près de chaque port. Ils changent de cime de temps en temps et traversent parfois leur île. Un arbre abattu fait partir ceux qui y étaient posés, et des soldats à moins de 7 unités les effraient, mais seulement ce que le joueur voit : un envol ne trahit jamais une unité cachée. Aucun ne se pose derrière une montagne. Un ara apprivoisé se perche au grand mât du navire amiral des pirates et sur leur taverne. C'est du décor.
 - Un port anglais, français ou espagnol est un fort de pierre : rempart, porte et tourelles du côté des terres. Celui des pirates garde sa palissade de bois, percée elle aussi d'une porte. La tour des Français porte un toit d'ardoise en cône, celle des Espagnols est carrée, blanche, avec quatre échauguettes. Ce décor ne change rien au combat.
 - Vus de près, les ports et leurs bâtiments ont des habitants et des cheminées qui fument. C'est aussi du décor : on ne peut pas les sélectionner, et ils ne comptent pas dans la population.
@@ -765,7 +765,9 @@ Au niveau 2, un Fort français ou espagnol et une taverne pirate recrutent aussi
 | Modèle | Mesure | Unités |
 | --- | --- | --- |
 | Blaireau | hauteur | 0,29 (0,55 sur ses quatre pattes en style cartoon) |
+| Agouti | hauteur | 0,37 |
 | Mouton | hauteur | 0,4 |
+| Pintade | hauteur | 0,41 |
 | Buisson à épices | hauteur | 0,55 |
 | Épi de maïs | hauteur | 0,75 |
 | Ouvrier | hauteur | 0,8 |
