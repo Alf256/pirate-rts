@@ -16,6 +16,8 @@ const SHIP_LENGTHS: Dictionary[int, float] = {
 const DEER_MODEL: PackedScene = preload("res://assets/models/deer.glb")
 const SHEEP_MODEL: PackedScene = preload("res://assets/models/sheep.glb")
 const BADGER_MODEL: PackedScene = preload("res://assets/models/badger.glb")
+const AGOUTI_MODEL: PackedScene = preload("res://assets/models/agouti.glb")
+const GUINEA_FOWL_MODEL: PackedScene = preload("res://assets/models/guinea_fowl.glb")
 const LABOURERS_MODEL: PackedScene = preload("res://assets/models/labourers_english.glb")
 
 
@@ -39,6 +41,8 @@ func test_every_kind_of_model_has_the_size_of_the_specification() -> void:
 	_assert_size(_height(LABOURERS_MODEL, ModelScale.TOWNSFOLK), 0.8)
 	_assert_size(_height(SHEEP_MODEL, ModelScale.SHEEP), 0.4)
 	_assert_size(_height(BADGER_MODEL, ModelScale.BADGER), 0.29)
+	_assert_size(_height(AGOUTI_MODEL, ModelScale.AGOUTI), 0.37)
+	_assert_size(_height(GUINEA_FOWL_MODEL, ModelScale.GUINEA_FOWL), 0.41)
 	_assert_size(_length(Shoal.MODEL, ModelScale.FISH), 2.1)
 	_assert_size(_length(Parrots.MODELS[0], ModelScale.PARROT), 1.5)
 	_assert_size(_length(Pod.MODEL, ModelScale.DOLPHIN), 2.5)
