@@ -4,8 +4,10 @@
 // UV2 porte la part du balancement, puis la lumière reçue sous le feuillage.
 
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-// Une branche coupée garde la teinte de son arbre : où il poussait, ou rien.
-instance uniform vec3 rooted = vec3(0.0);
+#ifdef LIMBED
+// Une branche coupée garde la teinte de son arbre : où il poussait.
+uniform vec3 rooted = vec3(0.0);
+#endif
 uniform float sway = 0.07;
 // Part de sa hauteur dont une plante penche au plus fort d'une tempête.
 uniform float storm_bend = 0.36;
@@ -22,7 +24,11 @@ varying float softness;
 varying float crown;
 
 void vertex() {
-	vec3 foot = rooted == vec3(0.0) ? MODEL_MATRIX[3].xyz : rooted;
+#ifdef LIMBED
+	vec3 foot = rooted;
+#else
+	vec3 foot = MODEL_MATRIX[3].xyz;
+#endif
 	vec2 root = foot.xz;
 	float phase = dot(root, vec2(0.11, 0.07));
 	float gust = sin(TIME * 0.9 + phase) + 0.45 * sin(TIME * 2.3 + phase * 3.1 + VERTEX.x * 1.7);
