@@ -1101,6 +1101,7 @@ Coque de base : 150, puis selon le type de navire. Le joueur choisit la cible et
 ### Rendu peint
 
 - Les îles sont peintes à l'huile : couleurs en touches couchées le long des formes, relief du pinceau, lumière chaude. La mer garde ses couleurs et ses vagues, sous de longues touches ondulées.
+- L'herbe fait exception : de grandes masses de verts francs, où le pinceau se voit à peine. Les routes sont claires et chaudes, pour s'en détacher.
 - Les arbres et les plantes restent nets. Chaque arbre a sa nuance, une cime au soleil et un trait d'encre qui le détache de ses voisins.
 - Quand on zoome, le pinceau s'efface : le sol montre ses brins et ses grains, avec des herbes, des fleurs, des cailloux et du bois mort. La mer ne montre plus que ses vraies vagues, sans touches. Ces détails du sol sont du décor : rien n'y pousse sous un bâtiment.
 - L'écume et la trace d'un navire laissent voir les vagues au travers.

@@ -6,6 +6,8 @@ stencil_mode read, compare_equal, 1;
 // pinceau, lumière chaude. Le sol et les plantes se signalent par leur pochoir (1).
 
 uniform float relief = 0.27;
+// Sur l'herbe, le pinceau se voit à peine.
+uniform float grass_relief = 0.09;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -33,12 +35,12 @@ void fragment() {
 	// Près d'un objet, ce contraste dessinerait un halo de sa couleur.
 	color += (sharp - screen_color(SCREEN_UV, 2.0)) * mix(0.55, 0.3, far) * smoothstep(0.8, 1.0, alone);
 	float green = smoothstep(0.0, 0.05, min(color.g - color.r * 1.01, color.g - color.b * 1.03));
-	color = pow(max(color, 0.0), vec3(mix(0.92, 0.8, green)));
+	color = pow(max(color, 0.0), vec3(mix(0.92, 0.88, green)));
 	// Bouquets de couleur, du doré au vert sombre.
 	color *= 1.0 + stroke.b * vec3(0.1, 0.04, -0.04) + stroke.g * vec3(0.05, 0.05, 0.03);
-	color *= vec3(1.1, 1.01, 0.83);
+	color *= mix(vec3(1.1, 1.01, 0.83), vec3(1.03, 1.005, 0.94), green);
 	// Sur le sable clair, un pinceau trop marqué dessinerait de longues traînées.
 	float pale = smoothstep(0.62, 0.85, brightness(touch)) * (1.0 - green);
-	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * relief * mix(0.45, 0.9, far) * mix(1.0, 0.35, pale);
+	color *= 1.0 + clamp(stroke.r, -1.0, 1.0) * mix(relief, grass_relief, green) * mix(0.45, 0.9, far) * mix(1.0, 0.35, pale);
 	ALBEDO = color * color;
 }

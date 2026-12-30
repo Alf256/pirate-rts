@@ -12,6 +12,8 @@ const int EARTH = 5;
 const float TILE = 12.0;
 // La roche des parois se lit en plus grand.
 const float CLIFF_TILE = 1.4;
+// Niveau de flou où une image de sol n'est plus qu'une couleur.
+const float MASS_BLUR = 7.0;
 
 uniform sampler2D noise : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray grounds : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -59,7 +61,13 @@ vec3 paint(int kind, vec2 place, vec2 dx, vec2 dy) {
 	vec2 far_dx = vec2(dx.x * 0.21 + dx.y * 0.13, dx.y * 0.21 - dx.x * 0.13);
 	vec2 far_dy = vec2(dy.x * 0.21 + dy.y * 0.13, dy.y * 0.21 - dy.x * 0.13);
 	vec3 far = textureGrad(grounds, vec3(turned, float(kind)), far_dx, far_dy).rgb;
-	return mix(near, far, 0.25);
+	vec3 color = mix(near, far, 0.25);
+	if (kind == GRASS || kind == JUNGLE) {
+		// L'herbe en grandes masses de couleur, au pinceau large ; ses brins ne se voient que de près.
+		vec3 mass = textureLod(grounds, vec3(place, float(kind)), MASS_BLUR).rgb;
+		color = mix(color, mass, 0.55 * (1.0 - 0.6 * close));
+	}
+	return color;
 }
 
 vec3 surface_at(int kind, vec2 place, vec2 dx, vec2 dy) {
@@ -112,14 +120,14 @@ void fragment() {
 		surface = surface_at(SAND, place, dx, dy);
 	}
 	if (is_soil && inland > 0.001) {
-		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.46, 0.78, 0.56), vec3(0.74, 0.96, 0.74), broad.g), surface_at(GRASS, place, dx, dy));
+		add(color, surface, inland - sandy * 0.75, paint(GRASS, place, dx, dy) * mix(vec3(0.50, 0.86, 0.60), vec3(1.05, 1.16, 0.60), smoothstep(0.3, 0.7, broad.g * 0.6 + fine.r * 0.4)), surface_at(GRASS, place, dx, dy));
 	}
 	// Des plaques de feuilles basses et de paille rompent la prairie, par endroits usée à nu.
 	float patchy = texture(noise, ground.xz * 0.0125).b + (fine.r - 0.5) * 0.25;
 	float leafy = (inland - sandy) * (1.0 - dry) * smoothstep(0.54, 0.66, patchy) * 0.85;
 	float worn = (inland - sandy) * (1.0 - dry) * smoothstep(0.36, 0.26, patchy) * 0.5;
 	if (is_soil && leafy > 0.001) {
-		add(color, surface, leafy, paint(JUNGLE, place, dx, dy) * vec3(0.8, 1.05, 0.9), surface_at(JUNGLE, place, dx, dy));
+		add(color, surface, leafy, paint(JUNGLE, place, dx, dy) * vec3(0.62, 1.05, 0.72), surface_at(JUNGLE, place, dx, dy));
 	}
 	if (is_soil && worn > 0.001) {
 		add(color, surface, worn, paint(DRY_GRASS, place, dx, dy) * vec3(0.84, 0.86, 0.75), surface_at(DRY_GRASS, place, dx, dy));

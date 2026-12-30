@@ -10,6 +10,7 @@ const int EARTH = 2;
 const float TILES[] = { 2.6, 3.0, 5.0 };
 // Le revêtement s'arrête sous la bordure.
 const float KERB = 0.1;
+const vec3 BRIGHTER = vec3(1.16, 1.08, 1.0);
 
 uniform int paving = 0;
 // Un sentier : terre plus sombre au milieu, bord net et liseré de terre retournée.
@@ -54,6 +55,8 @@ void fragment() {
 		color *= mix(0.88, 1.12, fine);
 		paved = 1.0 - smoothstep(-KERB, -KERB + 0.06, edge);
 	}
+	// Pierre claire et chaude : la route se détache de l'herbe.
+	color = pow(color, vec3(0.86)) * BRIGHTER;
 	ALBEDO = mix(earth * vec3(1.1, 1.12, 1.14), color, paved);
 	ROUGHNESS = clamp(mix(0.95, surface.b, paved), 0.55, 1.0);
 	SPECULAR = 0.25;
