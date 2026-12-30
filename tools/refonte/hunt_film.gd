@@ -48,6 +48,7 @@ func _boars(t: float, dt: float) -> void:
 		f.show(self, dt)
 	boar.body.set_instance_shader_parameter(&"flay", clampf((t - KNIFE) / FLAY, 0.0, 1.0))
 	if t < LIFT + 0.75: boar.show(self, dt)
+var carried_from: Transform3D
 func _hunter(t: float, dt: float) -> void:
 	var beside: Vector2 = boar.place + RIGHT * -0.12 + DOWN * 0.52
 	if t < 3.6:
@@ -86,8 +87,12 @@ func _hunter(t: float, dt: float) -> void:
 		var k: float = smoothstep(LIFT + 0.75, LIFT + 1.35, t)
 		var body: Transform3D = a.body.global_transform.orthonormalized()
 		var bob: float = absf(sin(a.walk.gait.stride)) * 0.02
-		var held: Vector3 = Vector3(0.35, 0.15, 0).lerp(Vector3(-0.05, 0.63 + bob, 0.0), k) + Vector3.UP * sin(k * PI) * 0.12
-		boar.body.global_transform = Transform3D(body.basis * Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5 + 0.25) * Basis.from_scale(Vector3.ONE * 0.26), body * (held + Vector3(0.17 * k, 0, 0)))
+		if k <= 0.0 or carried_from == Transform3D(): carried_from = boar.body.global_transform
+		# Le ventre contre la nuque, les pattes ramenées devant et tenues à deux mains.
+		var draped := Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, -PI * 0.5 + 0.45) * Basis.from_scale(Vector3.ONE * 0.26)
+		var worn := Transform3D(body.basis * draped, body * (Vector3(-0.09, 0.62 + bob, 0.0) - draped * Vector3(0.0, 1.45, 0.0)))
+		var where: Transform3D = carried_from.interpolate_with(worn, k); where.origin += Vector3.UP * sin(k * PI) * 0.15
+		boar.body.global_transform = where
 		boar.body.set_instance_shader_parameter(&"graze", 0.5 * k)
 func _mate(t: float, dt: float) -> void:
 	var beside: Vector2 = boar.place + RIGHT * 0.95 + DOWN * -0.1
