@@ -5,7 +5,10 @@ var hide: MeshInstance3D; var roll: MeshInstance3D; var ropes: Array = []
 var fired: bool = false; var guns: Dictionary = {}
 const SHOT: float = 5.2
 const KNIFE: float = 8.6
-const LIFT: float = 13.2
+const LIFT: float = 15.2
+## Du premier coup de couteau à la dernière bande de peau.
+const FLAY: float = LIFT - KNIFE - 1.4
+var sheet: MeshInstance3D
 func apply(_s: MatchScene) -> void: pass
 func begin(s: MatchScene, c: MatchCamera) -> void:
 	scene = s; cam = c; origin = s._map.all_ports()[15] + Vector2(41.4, 18.1)
@@ -17,7 +20,10 @@ func begin(s: MatchScene, c: MatchCamera) -> void:
 	boar = beast("deer", 0.3, 1.2, 0.9, 0.42, at(-1.2, 10.9), 0.9)
 	young = [beast("deer", 0.24, 1.2, 0.9, 0.42, at(-0.1, 11.7), 0.1), beast("deer", 0.21, 1.2, 0.9, 0.42, at(0.1, 10.5), 2.4)]
 	fowls = [beast("fowl", 0.7, 0.12, 0.1, 0.1, at(-2.6, 12.4), 0.4), beast("fowl", 0.7, 0.12, 0.1, 0.1, at(-2.0, 12.8), 1.9), beast("fowl", 0.65, 0.12, 0.1, 0.1, at(-3.0, 12.9), -0.8)]
-	roll = rod(0.068, 0.4, Color(0.42, 0.26, 0.14)); roll.visible = false
+	roll = rod(0.068, 0.4, Color(0.62, 0.34, 0.17)); roll.visible = false
+	var plane := PlaneMesh.new(); plane.size = Vector2.ONE; sheet = MeshInstance3D.new(); sheet.mesh = plane; sheet.material_override = paint(Color(0.86, 0.74, 0.58)); (sheet.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED; sheet.visible = false; s.add_child(sheet)
+	for i: int in 2:
+		var e: MeshInstance3D = rod(0.05, 0.404, Color(0.86, 0.74, 0.58)); e.reparent(roll); e.position = Vector3.ZERO; e.visible = i == 0
 	for i: int in 2:
 		var r: MeshInstance3D = rod(0.073, 0.03, Color(0.66, 0.52, 0.32)); r.visible = false; ropes.append(r)
 func step(t: float, dt: float) -> void:
@@ -40,6 +46,7 @@ func _boars(t: float, dt: float) -> void:
 		else:
 			f.graze = smoothstep(0.2, 0.6, sin(t * 5.0 + i * 2.0)); f.to(f.place, 0.0, dt)
 		f.show(self, dt)
+	boar.body.set_instance_shader_parameter(&"flay", clampf((t - KNIFE) / FLAY, 0.0, 1.0))
 	if t < LIFT + 0.75: boar.show(self, dt)
 func _hunter(t: float, dt: float) -> void:
 	var beside: Vector2 = boar.place + RIGHT * -0.12 + DOWN * 0.52
@@ -96,10 +103,11 @@ func _mate(t: float, dt: float) -> void:
 		b.toward(beside, 2.0, dt); b.face(boar.place)
 		var k: float = t - KNIFE - 0.9
 		b.ease_to(Vector4(0.9 + 0.22 * sin(k * 5.0), 0.9 + 0.22 * sin(k * 5.0 + 0.6), -0.6, 0), Vector4(0.25, 0.25, 0.35, 0.35), Vector2(1, 0), 1.0, dt, 12.0)
-		var g: float = smoothstep(0.4, 3.2, k)
+		var g: float = clampf((k - 0.2) / (FLAY - 0.9), 0.0, 1.0)
 		roll.visible = g > 0.02
 		var body: Transform3D = b.body.global_transform.orthonormalized()
-		_lay(Transform3D(body.basis * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(0.3 + 0.7 * g, 0.75 + 0.25 * g, 0.3 + 0.7 * g)), body * Vector3(0.36, 0.1 * g + 0.02, 0)), g > 0.95)
+		_lay(Transform3D(body.basis * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(0.3 + 0.7 * g, 0.75 + 0.25 * g, 0.3 + 0.7 * g)), body * Vector3(0.36, 0.1 * g + 0.02, 0)), g >= 1.0)
+		_stretch(g)
 	else:
 		var k: float = t - LIFT + 0.3
 		if k < 0.6: b.ease_to(Vector4(0.9, 0.9, -0.95, 0), Vector4(0.3, 0.3, 0.1, 0.1), Vector2(0, 1), 1.0, dt, 9.0)
@@ -109,6 +117,7 @@ func _mate(t: float, dt: float) -> void:
 		var body: Transform3D = b.body.global_transform.orthonormalized()
 		_lay(Transform3D(body.basis * Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3(0, 0, 1), u * 1.5), body * (Vector3(0.36, 0.12, 0).lerp(Vector3(-0.02, 0.67, 0.13), u) + Vector3(0.12, 0.1, 0) * sin(u * PI))), true)
 	_gun(b, 0.0 if t < KNIFE + 0.6 else 2.0, dt)
+	if t >= LIFT - 0.3: sheet.visible = false
 	b.show(dt)
 func _lay(where: Transform3D, is_tied: bool) -> void:
 	roll.global_transform = where
@@ -119,3 +128,13 @@ func _lay(where: Transform3D, is_tied: bool) -> void:
 func _gun(who: Actor, how: float, dt: float) -> void:
 	var now: float = move_toward(guns.get(who, how), how, dt * 2.6)
 	guns[who] = now; who.put(&"act_gun", now)
+
+## La peau qui vient de se détacher, tendue entre la bête et le rouleau.
+func _stretch(g: float) -> void:
+	sheet.visible = g > 0.03 and g < 1.0
+	var from: Vector3 = up(boar.place + RIGHT * lerpf(-0.2, 0.22, g)) + Vector3.UP * 0.12
+	var to: Vector3 = roll.global_position
+	var along: Vector3 = to - from
+	var across: Vector3 = along.cross(Vector3.UP).normalized()
+	var top: Vector3 = across.cross(along).normalized()
+	sheet.global_transform = Transform3D(Basis(along, top, across * 0.36), (from + to) * 0.5)

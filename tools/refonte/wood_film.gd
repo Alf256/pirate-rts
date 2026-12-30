@@ -3,6 +3,7 @@ extends "/home/user/scratch/stage.gd"
 var a: Actor; var tree: MeshInstance3D; var stand: Transform3D; var root: Vector2; var fall: Vector2
 var log: MeshInstance3D; var ends: Array = []; var stump: MeshInstance3D
 var hits: int = 0; var shudder: float = 0.0; var landed: bool = false; var chips: Array = []
+const TRUNK: float = 0.13
 const KIND: StringName = &"jungle_tree"
 const CHOP: float = 3.4
 const BEAT: float = 0.82
@@ -38,8 +39,9 @@ func begin(s: MatchScene, c: MatchCamera) -> void:
 func step(t: float, dt: float) -> void:
 	_fly(dt)
 	var spot: Vector2 = root - RIGHT * 0.1 + DOWN * 0.5
-	spot = root + (DOWN * 0.72 - RIGHT * 0.42)
+	spot = _spot(root)[0]
 	shudder = maxf(shudder - dt * 3.2, 0.0)
+	a.put(&"act_axe", smoothstep(CREAK, CREAK + 0.5, t))
 	a.put(&"held", 0 if t < LIFT - 0.4 else -1)
 	var on_shoulder := Vector4(1.0, 0.0, 0.0, 0)
 	if t < CHOP:
@@ -47,16 +49,16 @@ func step(t: float, dt: float) -> void:
 		a.ease_to(Vector4(0.62, 0, 0, 0), Vector4(0.1, 0, 1.75, 0), Vector2.ZERO, 1.0, dt)
 	elif t < CREAK: _chop(t - CHOP, root, dt)
 	elif t < DOWN_AT + 0.4:
-		a.toward(spot + DOWN * 0.7 - RIGHT * 0.5, 1.6, dt, false); a.face(root + fall)
+		a.toward(spot - DOWN * 0.85 - RIGHT * 0.35, 1.2, dt, false); a.face(root + fall)
 		a.ease_to(Vector4(0.3, 0.5, 0.06, 0), Vector4(0.1, 0.2, 0.4, 0.3), Vector2.ZERO, 1.0, dt)
 	elif t < SPLIT: _limb(t, dt)
 	elif t < LIFT - 0.4:
 		# Il coupe le tronc en deux.
-		if a.toward(root + fall * 1.35 + DOWN * 0.6, 1.3, dt): _chop(t - SPLIT, root + fall * 1.52, dt)
+		if a.toward(_spot(root + fall * 1.52)[0], 1.3, dt): _chop(t - SPLIT, root + fall * 1.52, dt)
 		else: _shoulder(dt)
 	elif t < LIFT + 1.5:
-		var there: bool = a.toward(root + fall * 0.95 + DOWN * 0.42, 1.6, dt)
-		if there: a.yaw = lerp_angle(a.yaw, -(-DOWN).angle(), 1.0 - exp(-9.0 * dt))
+		var there: bool = a.toward(root + fall * 0.95 - DOWN * 0.42, 1.6, dt)
+		if there: a.yaw = lerp_angle(a.yaw, -DOWN.angle(), 1.0 - exp(-9.0 * dt))
 		var k: float = t - LIFT
 		if k < 0.75: a.ease_to(Vector4(0.9, 0.9, -0.95, 0), Vector4(0.2, 0.2, 0.1, 0.1), Vector2(0, 1), 1.0, dt, 9.0)
 		else: a.ease_to(Vector4(2.45, 0.5, -0.12, 0), Vector4(0.25, 0.1, 1.35, 0.3), Vector2.ZERO, 1.0, dt, 6.0)
@@ -68,14 +70,39 @@ func step(t: float, dt: float) -> void:
 	look(root + (RIGHT * -0.6 - DOWN * 1.2) + RIGHT * (smoothstep(CREAK, DOWN_AT, t) * 0.9 + smoothstep(LIMB - 0.5, LIMB + 1.5, t) * 1.1 - smoothstep(SPLIT, LIFT + 1.0, t) * 1.1) - (RIGHT * 1.8 + DOWN * 0.9) * smoothstep(LIFT + 1.5, LIFT + 5.0, t), 4.6)
 ## Il arme loin derrière, frappe d'un coup sec, et la hache reste un instant dans le bois.
 func _chop(k: float, target: Vector2, dt: float) -> void:
-	a.yaw = -a.place.angle_to_point(target)
 	var beat: float = fposmod(k / BEAT, 1.0)
 	var wound: float = smoothstep(0.12, 0.6, beat) - smoothstep(0.7, 0.8, beat)
-	a.ease_to(Vector4(0.85 + wound * 0.75, 0.95 + wound * 0.65, -0.24 + wound * 0.32, lerpf(-0.45, 1.25, wound)), Vector4(0.3, 0.65, wound * 0.5, wound * 0.35), Vector2(0, 0.25 * (1.0 - wound)), 1.0, dt, 26.0)
+	var is_down: bool = target != root
+	var strike: Array = DOWNWARD if is_down else SIDEWAYS
+	var pose: Vector4 = (strike[0] as Vector4).lerp(strike[2], wound); var arms: Vector4 = (strike[1] as Vector4).lerp(strike[3], wound)
+	a.ease_to(pose, arms, Vector2(0, (0.4 if is_down else 0.25) * (1.0 - wound)), 1.0, dt, 30.0)
+	_stand(target, dt)
 	var n: int = int(k / BEAT + 0.22)
 	if n != hits:
 		hits = n; shudder = 1.0
 		spray(up(target) + Vector3.UP * 0.3, Color(0.88, 0.7, 0.42), 7, 1.0)
+## Les gestes : bras, buste, torsion ; mains et coudes ; au moment du coup, puis hache levée.
+const SIDEWAYS: Array = [Vector4(0.85, -0.2, -0.24, -0.45), Vector4(0.6, 0.7, 0.0, 1.35), Vector4(1.3, 0.4, 0.0, 1.1), Vector4(0.7, 0.5, 0.4, 1.35)]
+const DOWNWARD: Array = [Vector4(0.9, -0.1, -0.3, 0.0), Vector4(0.6, 0.7, 0.1, 1.35), Vector4(2.2, 2.6, 0.1, 0.0), Vector4(0.6, 0.6, 0.9, 0.5)]
+## Où est le fer au moment du coup, dans son repère : devant, puis à sa droite. Le coup de côté
+## va vers la gauche.
+const SIDE_EDGE := Vector2(1.74, -1.41)
+const DOWN_EDGE := Vector2(2.0, -0.05)
+## Le fer entre d'autant dans le bois.
+const BITE: float = 0.05
+func _spot(target: Vector2) -> Array:
+	if target != root:
+		var facing: Vector2 = fall.rotated(PI * 0.5)
+		if facing.dot(DOWN) < 0.0: facing = -facing
+		var yaw: float = -facing.angle()
+		return [target - (DOWN_EDGE * ModelScale.TOWNSFOLK).rotated(-yaw), yaw]
+	# De face, le tronc est devant lui à gauche.
+	var turn: float = -(RIGHT * 0.87 + DOWN * 0.5).angle()
+	var blow: Vector2 = Vector2(SIDE_EDGE.y, -SIDE_EDGE.x).normalized().rotated(-turn)
+	return [target - blow * (TRUNK - BITE) - (SIDE_EDGE * ModelScale.TOWNSFOLK).rotated(-turn), turn]
+func _stand(target: Vector2, dt: float) -> void:
+	var where: Array = _spot(target)
+	a.toward(where[0], 1.2, dt, false); a.yaw = lerp_angle(a.yaw, where[1], 1.0 - exp(-12.0 * dt))
 func _tree(t: float, _dt: float) -> void:
 	var axis: Vector3 = MapSpace.to_scene(fall).cross(Vector3.UP).normalized() * -1.0
 	var angle: float = 0.0
@@ -130,8 +157,8 @@ func _limb(t: float, dt: float) -> void:
 	var k: float = t - LIMB - i * EACH
 	if k < 0.35 or a.place.distance_to(_beside(i)) > 0.03: a.toward(_beside(i), 1.2, dt, a.place.distance_to(_beside(i)) > 0.4); if a.place.distance_to(_beside(i)) <= 0.4: a.face(root + fall * limbs[i].along)
 	if k > 0.3: _chop(k - 0.3, root + fall * limbs[i].along, dt)
-	else: a.ease_to(Vector4(0.85, 0.95, -0.1, 0.2), Vector4(0.3, 0.65, 0.2, 0.2), Vector2.ZERO, 1.0, dt)
-func _beside(i: int) -> Vector2: return root + fall * ((limbs[i].along as float) - 0.3) + DOWN * 0.62
+	else: a.ease_to(DOWNWARD[0], DOWNWARD[1], Vector2.ZERO, 1.0, dt)
+func _beside(i: int) -> Vector2: return _spot(root + fall * (limbs[i].along as float))[0]
 func _drop(l: Dictionary, t: float) -> void:
 	var m: MeshInstance3D = l.mesh
 	var cut: float = LIMB + (l.index as int) * EACH + 0.3 + BEAT * 1.78
@@ -142,8 +169,8 @@ func _drop(l: Dictionary, t: float) -> void:
 	var k: float = clampf((t - cut) / 0.9, 0.0, 1.0); k = k * k * (3.0 - 2.0 * k)
 	var from: Transform3D = l.from
 	var middle: Vector3 = from * (l.middle as Vector3)
-	var goal: Vector3 = up(root + fall * (l.pile as float) - DOWN * (0.85 + 0.12 * ((l.index as int) % 3))) + Vector3.UP * 0.16
-	var spin := Basis(MapSpace.to_scene(fall).normalized(), -k * 0.9) * Basis.from_scale(Vector3(1.0, 1.0 - 0.35 * k, 1.0))
+	var goal: Vector3 = up(root + fall * (l.pile as float) + DOWN * (0.8 + 0.12 * ((l.index as int) % 3))) + Vector3.UP * 0.16
+	var spin := Basis(MapSpace.to_scene(fall).normalized(), k * 0.9) * Basis.from_scale(Vector3(1.0, 1.0 - 0.35 * k, 1.0))
 	m.global_transform = Transform3D(spin, middle.lerp(goal, k) + Vector3.UP * sin(k * PI) * 0.12) * Transform3D(Basis(), -middle) * from
 ## Le tronc d'un côté, les branches en paquets de l'autre : ce sont des pièces séparées du modèle.
 func _part() -> void:
@@ -171,7 +198,7 @@ func _part() -> void:
 		var own: Array = names.slice(names.size() * n / LIMBS, names.size() * (n + 1) / LIMBS)
 		var m := MeshInstance3D.new(); m.mesh = _piece(whole, arrays, chief, own); m.material_override = Vegetation.material(); scene.add_child(m)
 		var middle: Vector3 = m.mesh.get_aabb().get_center()
-		limbs.append({"mesh": m, "index": n, "middle": middle, "along": lerpf(1.6, 2.35, n / (LIMBS - 1.0)), "pile": lerpf(1.7, 3.0, n / (LIMBS - 1.0))})
+		limbs.append({"mesh": m, "index": n, "middle": middle, "along": lerpf(1.45, 1.92, n / (LIMBS - 1.0)), "pile": lerpf(1.7, 3.0, n / (LIMBS - 1.0))})
 func _chief(chief: Array, i: int) -> int:
 	while chief[i] != i: i = chief[i]
 	return i
