@@ -82,7 +82,7 @@ func test_they_walk_around_the_waiting_cart() -> void:
 	var camp: TrapperCamp = _camp()
 	# Une route qui tourne en arrivant : la charrette y attend de biais.
 	var road: PackedVector2Array = [
-		Vector2(20, -20), Vector2(32, -14), Vector2(36, -11), camp._gate[0] + Vector2(0, 0.5),
+		Vector2(24, -22), Vector2(33, -15), Vector2(37, -11), camp._gate[0], camp._gate[0] + Vector2(0, 1.5),
 	]
 	_port().roads.append(road)
 	_display.show_view(_simulation.view_for(1))

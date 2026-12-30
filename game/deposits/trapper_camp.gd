@@ -97,12 +97,13 @@ func _park_cart(roads: Array[PackedVector2Array]) -> void:
 ## Le bout de cette route où elle se tient, en points réguliers, du plus près au plus loin.
 func _stretch(road: PackedVector2Array) -> PackedVector2Array:
 	var points: PackedVector2Array = []
+	var out: Vector2 = _gate[1].direction_to(_gate[0])
 	var walked: float = 0.0
 	for index: int in road.size() - 1:
 		var length: float = road[index].distance_to(road[index + 1])
 		while walked < length and points.size() <= CART_LENGTH:
 			var point: Vector2 = road[index].lerp(road[index + 1], walked / length)
-			if not points.is_empty() or point.distance_to(_gate[0]) >= CART_FROM:
+			if not points.is_empty() or (point - _gate[0]).dot(out) >= CART_FROM:
 				points.append(point)
 			walked += 1.0
 		walked -= length
