@@ -9,6 +9,13 @@ const ASIDE: float = 0.8
 const CLEAR_OF_FENCE: float = 1.6
 ## Devant l'ouverture.
 const DOORSTEP: float = 0.8
+## La charrette attend là, devant l'ouverture : de tant à tant, et sa demi-largeur. On la
+## contourne d'un peu plus loin, et on ne tire pas de bête contre elle.
+const CART_FROM: float = 0.7
+const CART_TO: float = 7.0
+const CART_HALF: float = 1.3
+const ROUND_CART: float = 0.3
+const CLEAR_OF_CART: float = 1.6
 ## Écart entre deux trappeurs occupés au camp, et place qu'il leur faut.
 const POST_GAP: float = 1.25
 const POST_ROOM: float = 0.4
@@ -30,6 +37,8 @@ var _middle: Vector2
 var _fence: PackedVector2Array = []
 var _bypass: PackedVector2Array = []
 var _gate: PackedVector2Array = []
+## La place de la charrette : deux coins d'un côté, puis les deux de l'autre, du plus près au plus loin.
+var _cart: PackedVector2Array = []
 var _trappers: Array[Trapper] = []
 var _turn: int = 0
 var _posts: PackedVector2Array = []
@@ -49,10 +58,20 @@ func enclose(domain: FarmDomain) -> void:
 	_fence = domain.outline()
 	_bypass = Geometry2D.offset_polygon(_fence, ASIDE, Geometry2D.JOIN_MITER)[0]
 	_gate = []
+	_cart = []
 	if domain.ways().is_empty():
 		return
 	var way: PackedVector2Array = domain.ways()[0]
 	_gate = [way[0] + way[1].direction_to(way[0]) * DOORSTEP, way[1]]
+	_cart = _cart_place(0.0)
+
+
+func _cart_place(margin: float) -> PackedVector2Array:
+	var out: Vector2 = _gate[1].direction_to(_gate[0])
+	var side: Vector2 = out.orthogonal() * (CART_HALF + margin)
+	var near: Vector2 = _gate[0] + out * (CART_FROM - margin)
+	var far: Vector2 = _gate[0] + out * (CART_TO + margin)
+	return [near + side, far + side, far - side, near - side]
 
 
 func hire(trapper: Trapper) -> void:
@@ -137,6 +156,48 @@ func _inside(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 ## Hors de la clôture, en la longeant du côté le plus court.
 func _around(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var points: PackedVector2Array = []
+	var last: Vector2 = from
+	for point: Vector2 in _around_fence(from, to):
+		points.append_array(_past_cart(last, point))
+		points.append(point)
+		last = point
+	return points
+
+
+## Les coins à passer pour ne pas traverser la charrette, du côté le plus court.
+func _past_cart(from: Vector2, to: Vector2) -> PackedVector2Array:
+	if _misses_cart([from, to]):
+		return []
+	var corners: PackedVector2Array = _cart_place(ROUND_CART)
+	var best: PackedVector2Array = []
+	var shortest: float = INF
+	for side: PackedVector2Array in [
+		PackedVector2Array([corners[0], corners[1]]), PackedVector2Array([corners[3], corners[2]]),
+	]:
+		for turns: PackedVector2Array in [
+			PackedVector2Array([side[0]]), PackedVector2Array([side[1]]),
+			PackedVector2Array([side[0], side[1]]), PackedVector2Array([side[1], side[0]]),
+		]:
+			var whole: PackedVector2Array = [from]
+			whole.append_array(turns)
+			whole.append(to)
+			if not _misses_cart(whole):
+				continue
+			var length: float = 0.0 if _is_dry(whole) else 1000.0
+			for index: int in whole.size() - 1:
+				length += whole[index].distance_to(whole[index + 1])
+			if length < shortest:
+				shortest = length
+				best = turns
+	return best
+
+
+func _misses_cart(points: PackedVector2Array) -> bool:
+	return _cart.is_empty() or Geometry2D.intersect_polyline_with_polygon(points, _cart).is_empty()
+
+
+func _around_fence(from: Vector2, to: Vector2) -> PackedVector2Array:
 	if _is_clear(from, to):
 		return [to]
 	var best: PackedVector2Array = [to]
@@ -195,6 +256,8 @@ func _is_dry(points: PackedVector2Array) -> bool:
 ## Une bête hors de la clôture, où l'on va à pied sec.
 func _can_be_shot(place: Vector2) -> bool:
 	if FarmDomain.encloses(_fence, place) or FarmDomain.distance_to(_fence, place) < CLEAR_OF_FENCE:
+		return false
+	if FarmDomain.encloses(_cart, place) or FarmDomain.distance_to(_cart, place) < CLEAR_OF_CART:
 		return false
 	return _is_dry(_around(_gate[0], place))
 

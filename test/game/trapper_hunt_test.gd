@@ -76,6 +76,21 @@ func test_they_go_through_the_gate() -> void:
 			assert_vector(last).is_equal_approx(way[1], Vector2.ONE * 0.5)
 
 
+## La charrette attend devant l'ouverture : ils la contournent, et ne chassent pas contre elle.
+func test_they_walk_around_the_waiting_cart() -> void:
+	_start(0)
+	var camp: TrapperCamp = _camp()
+	for turn: int in 32:
+		var goal: Vector2 = CAMP + Vector2.from_angle(turn * TAU / 32.0) * 20.0
+		for way: Array in [[camp.post(0), goal], [goal, camp.post(0)]]:
+			var walked: PackedVector2Array = [way[0]]
+			walked.append_array(camp.way(way[0], way[1]))
+			assert_array(Geometry2D.intersect_polyline_with_polygon(walked, camp._cart)).is_empty()
+	var middle: Vector2 = camp._cart[0].lerp(camp._cart[2], 0.5)
+	assert_bool(camp._can_be_shot(middle)).is_false()
+	assert_bool(camp._can_be_shot(camp._cart[1])).is_false()
+
+
 func test_the_shot_scares_the_others_and_they_come_back() -> void:
 	_start(0)
 	_take_one()
