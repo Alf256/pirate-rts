@@ -1,6 +1,7 @@
 extends SceneTree
 ## Args : port, dx, dy, taille, fichier, heure(0..1 part de nuit approx en s), after.gd optionnel
 var a: PackedStringArray
+var _hook: RefCounted
 
 func _init() -> void:
 	_go.call_deferred()
@@ -54,7 +55,8 @@ func _go() -> void:
 	scene.setup(client, map)
 	root.add_child(scene)
 	if a.size() > 6 and a[6] != "":
-		load(a[6]).new().call("apply", scene)
+		_hook = load(a[6]).new()
+		_hook.call("apply", scene)
 	var hud: bool = a.size() > 7 and a[7] == "hud"
 	(scene.get_node("Interface") as CanvasLayer).visible = hud
 	var moving: Array = st.ships.values().filter(func(s: Ship) -> bool: return s.owner_id == 1 and s.has_destination)
@@ -77,8 +79,16 @@ func _go() -> void:
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(a[4])
-	print("ok ", a[4])
+	if a.size() > 6 and a[6] != "" and _hook != null and _hook.has_method("variants"):
+		for n: int in _hook.call("variants"):
+			_hook.call("show", scene, n)
+			for w: int in 2: await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(a[4].replace(".png", "-%d.png" % n))
+			print("ok ", n)
+	else:
+		root.get_texture().get_image().save_png(a[4])
+		print("ok ", a[4])
 	quit()
 
 func _advance(sim: Simulation) -> Array:
