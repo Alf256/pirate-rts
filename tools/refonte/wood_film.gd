@@ -56,7 +56,7 @@ func step(t: float, dt: float) -> void:
 		a.ease_to(Vector4(2.45, 0.4, -0.12, 0), Vector4(0.25, 0.1, 1.35, 0.3), Vector2.ZERO, 1.0, dt, 6.0)
 	a.show(dt)
 	_tree(t, dt)
-	look(root + (RIGHT * -0.6 - DOWN * 1.2) + RIGHT * smoothstep(CREAK, DOWN_AT, t) * 0.9 - (RIGHT * 1.8 + DOWN * 0.9) * smoothstep(LIFT + 1.5, LIFT + 5.0, t), 5.2)
+	look(root + (RIGHT * -0.6 - DOWN * 1.2) + RIGHT * smoothstep(CREAK, DOWN_AT, t) * 0.9 - (RIGHT * 1.8 + DOWN * 0.9) * smoothstep(LIFT + 1.5, LIFT + 5.0, t), 4.6)
 ## Il arme loin derrière, frappe d'un coup sec, et la hache reste un instant dans le bois.
 func _chop(k: float, target: Vector2, dt: float) -> void:
 	a.yaw = -a.place.angle_to_point(target)
@@ -77,7 +77,6 @@ func _tree(t: float, _dt: float) -> void:
 		if k >= 1.0: angle += 0.07 * exp(-(t - DOWN_AT) * 5.0) * -absf(sin((t - DOWN_AT) * 11.0))
 	if t >= DOWN_AT and not landed:
 		landed = true
-		for i: int in 5: puff("smoke_burst", up(root + fall * (0.6 + i * 0.55)) + Vector3.UP * 0.1, 0.05, Color(0.66, 0.58, 0.42, 0.35), 5)
 		for i: int in 4: spray(up(root + fall * (1.2 + i * 0.45)) + Vector3.UP * 0.35, Color(0.3, 0.48, 0.12), 12, 1.3)
 	var turned := Basis(axis, angle)
 	tree.global_transform = Transform3D(turned * stand.basis, stand.origin + Vector3.UP * (0.1 if t > CREAK else 0.0))

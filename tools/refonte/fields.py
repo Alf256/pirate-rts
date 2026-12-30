@@ -48,7 +48,7 @@ def corn():
         for i in range(2):
             a=y+i*2.6;d=np.array([math.cos(a),0,math.sin(a)]);b=np.array([0,h*(.42+.14*i),0]);t.ear(b+d*.02,b+d*.09+[0,.24,0],.055,hx('7a9030'),hx('f2b420'),4);t.leaf(b,a+.5,.2,.035,1.3,.5,hx('86a440'),hx('c9cf74'),2)
         for i in range(5): t.rod((0,h-.03,0),(math.cos(i*1.26)*.09,h+.15,math.sin(i*1.26)*.09),.011,.006,hx('c89b45'),hx('ecd07a'))
-        out.append(t.arr())
+        out.append(t.arr(True))
     return out
 def cane():
     out=[]
@@ -153,7 +153,7 @@ class Field:
     def save(s,path):
         P=np.concatenate(s.P).astype(np.float32);C=np.concatenate(s.C).astype(np.float32);A=np.concatenate(s.A).astype(np.float32)
         n=np.cross(P[1::3]-P[0::3],P[2::3]-P[0::3]);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;n*=np.where(n[:,1:2]<0,-1,1);N=np.repeat(n,3,0);N=N*.55+np.array([0,.75,0]);N=(N/np.linalg.norm(N,axis=1,keepdims=True)).astype(np.float32)
-        C=np.concatenate([C**2.2,A[:,2:3]],1).astype(np.float32);u1=A[:,:2];u2=A[:,[3,3]];b=b'';V=[];AC=[]
+        C=np.concatenate([C**2.2,A[:,2:3]],1).astype(np.float32);u1=A[:,:2];u2=np.stack([A[:,3],s.foot.astype(np.float32)],1) if hasattr(s,'foot') else A[:,[3,3]];b=b'';V=[];AC=[]
         for x,t in((P,'VEC3'),(N,'VEC3'),(C,'VEC4'),(u1,'VEC2'),(u2,'VEC2')):
             y=x.astype(np.float32).tobytes();V.append({'buffer':0,'byteOffset':len(b),'byteLength':len(y),'target':34962});a={'bufferView':len(V)-1,'componentType':5126,'count':len(x),'type':t}
             if len(AC)==0:a['min']=P.min(0).tolist();a['max']=P.max(0).tolist()
@@ -194,9 +194,18 @@ def wheats():
 
 if __name__=='__main__' and len(sys.argv)<2:
     simple('f1.glb',corn(),4,.44,.14);simple('f2.glb',cane(),4,.56,.15);simple('f3.glb',cassava(),4,.72,.3);creole();wheats()
+if 'grow' in sys.argv:
+    # Le pied de chaque plant est gardé avec lui : il pousse de là, en hauteur et en largeur.
+    k=[]
+    for _ in range(3):
+        for a in corn(): k.append(a)
+    f=Field()
+    def fn(s,x,z,m,i,j):
+        s.put(pick(k),x,z,m,r(.88,1.08),0,r(.88,1.1));s.A[-1][:,1]=x;s.F.append(np.full(len(s.A[-1]),z))
+    f.F=[];f.rows(4,.44,fn);f.foot=np.concatenate(f.F);f.save(O+'cgrow.glb')
 if 'film' in sys.argv:
     k=wheat('b98a34','c98a1e','eeb23c');f=Field()
     def fn(s,x,z,m,i,j):
-        h=hump(x,z);lane=int((i%7)*4/7);s.put(pick(k),x,z,m*41.6+lane*.7,(1+.07*h)*r(.94,1.06),.2,r(.93,1.05)*(1+.07*h))
-    f.rows(7,.21,fn);f.save(O+'wfilm.glb')
+        h=hump(x,z);s.put(pick(k),x,z,m*41.6+(0 if i%7<4 else 60),(1+.07*h)*r(.94,1.06),.2,r(.93,1.05)*(1+.07*h));s.A[-1][:,1]=x;s.F.append(np.full(len(s.A[-1]),z))
+    f.F=[];f.rows(7,.21,fn);f.foot=np.concatenate(f.F);f.save(O+'wfilm.glb')
     f=Field();f.put(stook('bd8a2a','eab84a')[0],0,0,0,1.05,1,1,1.,0);f.save(O+'sheaf.glb')

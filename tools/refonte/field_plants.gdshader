@@ -19,14 +19,13 @@ void vertex() {
 	if (is_head && grown < 0.45) grown = -1.0;
 	if (is_sheaf) grown = smoothstep(0.008, 0.012, age) * (1.0 - smoothstep(0.24, 0.26, age));
 	VERTEX.y = mix(foot, VERTEX.y, grown);
-	// Le vent passe en vagues sur le champ, et éclaire les têtes qu'il couche.
-	float wave = sin(dot(place, vec2(0.62, 0.41)) - TIME * 1.5 + 0.8 * sin(place.y * 0.5));
-	float gust = 0.5 + 0.5 * wave;
-	float flutter = sin(TIME * 3.1 + place.x * 5.0 + place.y * 3.0) * 0.25;
-	VERTEX.xz += vec2(0.8, 0.5) * (gust + flutter) * 0.11 * UV2.x * UV2.x * grown;
+	// Une petite brise : chaque pied se balance sur place, sans vague à travers le champ.
+	float self = fract(UV.x * 311.0);
+	float swing = sin(TIME * mix(1.4, 2.0, self) + self * 6.28 + sin(place.x * 0.5) + sin(place.y * 0.4));
+	VERTEX.xz += vec2(0.7, -0.7) * swing * 0.075 * UV2.x * UV2.x * grown;
 	paint = COLOR.rgb;
 	if (!is_sheaf) paint *= mix(vec3(0.72, 1.12, 0.6), vec3(1.0), ripe);
-	glow = mix(0.62, 1.12, smoothstep(0.0, 0.55, UV2.x)) * (1.0 + 0.16 * gust * smoothstep(0.3, 0.6, UV2.x));
+	glow = mix(0.62, 1.12, smoothstep(0.0, 0.55, UV2.x));
 	if (is_sheaf) glow = 1.0;
 }
 void fragment() {

@@ -18,6 +18,23 @@ func puff(name: String, place: Vector3, size: float, color: Variant = null, amou
 	if color != null: b.color = color
 	if amount > 0: b.amount = amount
 	scene.add_child(b); b.global_position = place; b.emitting = true
+var _clouds: Array = []
+## Petite fumée douce : des images rondes qui gonflent, dérivent et pâlissent.
+func smoke(place: Vector3, way: Vector3, count: int, size: float, life: float, color: Color) -> void:
+	for i: int in count:
+		var g := Gradient.new(); g.set_color(0, Color(1, 1, 1, 0.75)); g.set_color(1, Color(1, 1, 1, 0)); g.add_point(0.45, Color(1, 1, 1, 0.42))
+		var x := GradientTexture2D.new(); x.gradient = g; x.fill = GradientTexture2D.FILL_RADIAL; x.fill_from = Vector2(0.5, 0.5); x.fill_to = Vector2(1.0, 0.5)
+		var m := StandardMaterial3D.new(); m.albedo_texture = x; m.albedo_color = color; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; m.billboard_keep_scale = true
+		var q := MeshInstance3D.new(); q.mesh = QuadMesh.new(); q.material_override = m; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; scene.add_child(q); q.global_position = place + way * 0.05 * i
+		_clouds.append([q, way * randf_range(0.2, 1.1) + Vector3(randf_range(-0.1, 0.1), randf_range(0.05, 0.22), randf_range(-0.1, 0.1)), size * randf_range(0.7, 1.2), life * randf_range(0.7, 1.0), 0.0, color])
+func drift(dt: float) -> void:
+	for c: Array in _clouds:
+		c[4] += dt; var k: float = c[4] / c[3]; var q: MeshInstance3D = c[0]
+		q.visible = k < 1.0
+		if k >= 1.0: continue
+		c[1] = (c[1] as Vector3).lerp(Vector3(0.05, 0.1, 0.02), 1.0 - exp(-3.0 * dt)); q.global_position += c[1] * dt
+		q.scale = Vector3.ONE * (c[2] as float) * lerpf(0.5, 2.2, sqrt(k))
+		var m: StandardMaterial3D = q.material_override; m.albedo_color.a = (c[5] as Color).a * (1.0 - k)
 func paint(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new(); m.albedo_color = color; m.roughness = 0.95; return m
 func rod(radius: float, length: float, color: Color) -> MeshInstance3D:
@@ -42,7 +59,8 @@ class Beast:
 		body.global_transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, fall * PI * 0.47) * Basis.from_scale(Vector3.ONE * size), ground + Vector3.UP * (hop + fall * girth * size))
 		body.set_instance_shader_parameter(&"pace", pace * (1.0 - fall)); body.set_instance_shader_parameter(&"stride", stride); body.set_instance_shader_parameter(&"graze", graze * (1.0 - fall))
 func beast(kind: String, size: float, leg: float, neck: float, girth: float, p: Vector2, yaw: float) -> Beast:
-	var b := Beast.new(); b.body = mesh("res://assets/essai/b_%s.glb" % kind); b.size = size; b.girth = girth; b.place = p; b.yaw = yaw
-	var m := ShaderMaterial.new(); m.shader = load("res://assets/essai/beast.gdshader"); b.body.material_override = m; scene.add_child(b.body)
+	var b := Beast.new(); b.body = mesh("res://assets/models/deer.glb" if kind == "deer" else "res://assets/essai/b_%s.glb" % kind); b.size = size; b.girth = girth; b.place = p; b.yaw = yaw
+	var m := ShaderMaterial.new(); m.shader = load("res://assets/essai/beast.gdshader"); if kind == "deer": m.set_shader_parameter(&"has_skin", true); m.set_shader_parameter(&"skin", (b.body.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
+	b.body.material_override = m; scene.add_child(b.body)
 	b.body.set_instance_shader_parameter(&"leg_height", leg); b.body.set_instance_shader_parameter(&"neck", neck)
 	return b

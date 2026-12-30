@@ -1,6 +1,8 @@
 shader_type spatial;
 stencil_mode write, compare_always, 3;
 // Une bête sculptée, peinte sommet par sommet. +X est l'avant.
+uniform sampler2D skin : source_color, filter_nearest;
+uniform bool has_skin = false;
 instance uniform float pace = 0.0;
 instance uniform float stride = 0.0;
 instance uniform float graze = 0.0;
@@ -20,7 +22,7 @@ void vertex() {
 	COLOR.rgb = COLOR.rgb;
 }
 void fragment() {
-	ALBEDO = COLOR.rgb;
+	ALBEDO = has_skin ? texture(skin, UV).rgb : COLOR.rgb;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.12;
 }

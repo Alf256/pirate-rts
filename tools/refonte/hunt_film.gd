@@ -14,16 +14,16 @@ func begin(s: MatchScene, c: MatchCamera) -> void:
 	for i: int in s._map.forest().near(at(-4.5, 13.0), 4.5): s._map_display._remove_tree(i, false)
 	var F: int = Faction.FRENCH
 	a = Actor.new(s, F, 0, at(-8.6, 9.3)); b = Actor.new(s, F, 1, at(-9.4, 9.9))
-	boar = beast("boar", 0.6, 0.45, 0.45, 0.24, at(-1.2, 10.9), 0.9)
-	young = [beast("boar", 0.4, 0.45, 0.45, 0.24, at(-0.1, 11.7), 0.1), beast("boar", 0.36, 0.45, 0.45, 0.24, at(0.1, 10.5), 2.4)]
+	boar = beast("deer", 0.3, 1.2, 0.9, 0.42, at(-1.2, 10.9), 0.9)
+	young = [beast("deer", 0.24, 1.2, 0.9, 0.42, at(-0.1, 11.7), 0.1), beast("deer", 0.21, 1.2, 0.9, 0.42, at(0.1, 10.5), 2.4)]
 	fowls = [beast("fowl", 0.7, 0.12, 0.1, 0.1, at(-2.6, 12.4), 0.4), beast("fowl", 0.7, 0.12, 0.1, 0.1, at(-2.0, 12.8), 1.9), beast("fowl", 0.65, 0.12, 0.1, 0.1, at(-3.0, 12.9), -0.8)]
-	roll = rod(0.1, 0.5, Color(0.2, 0.13, 0.09)); roll.visible = false
+	roll = rod(0.068, 0.4, Color(0.42, 0.26, 0.14)); roll.visible = false
 	for i: int in 2:
-		var r: MeshInstance3D = rod(0.108, 0.035, Color(0.66, 0.52, 0.32)); r.visible = false; ropes.append(r)
+		var r: MeshInstance3D = rod(0.073, 0.03, Color(0.66, 0.52, 0.32)); r.visible = false; ropes.append(r)
 func step(t: float, dt: float) -> void:
-	_boars(t, dt); _hunter(t, dt); _mate(t, dt)
+	drift(dt); _boars(t, dt); _hunter(t, dt); _mate(t, dt)
 	var p: Vector2 = at(-4.6, 10.4).lerp(at(-2.6, 10.6), smoothstep(5.5, 9.0, t)).lerp(at(-3.6, 9.4), smoothstep(LIFT + 1.0, LIFT + 5.0, t))
-	look(p, lerpf(5.6, 4.4, smoothstep(6.0, 9.5, t)) + smoothstep(LIFT, LIFT + 5.0, t) * 1.0)
+	look(p, lerpf(5.2, 3.9, smoothstep(6.0, 9.5, t)) + smoothstep(LIFT, LIFT + 5.0, t) * 1.0)
 func _boars(t: float, dt: float) -> void:
 	boar.graze = smoothstep(0.0, 0.5, 0.75 + 0.5 * sin(t * 1.4)) if t < 4.2 else maxf(boar.graze - dt * 3.0, 0.0)
 	if t > SHOT + 0.08: boar.dead = minf(boar.dead + dt / 0.65, 1.0)
@@ -70,14 +70,16 @@ func _hunter(t: float, dt: float) -> void:
 		fired = true
 		var way: Vector2 = a.place.direction_to(boar.place)
 		var muzzle: Vector3 = up(a.place + way * 0.86) + Vector3.UP * 0.42
-		puff("flash_burst", muzzle, 0.05); puff("smoke_burst", muzzle, 0.05); puff("smoke_burst", up(a.place + way * 0.15) + Vector3.UP * 0.45, 0.02)
+		var ahead := Vector3(way.x, 0, way.y)
+		smoke(muzzle, ahead, 8, 0.11, 1.9, Color(0.93, 0.92, 0.88, 0.8)); smoke(up(a.place + way * 0.15) + Vector3.UP * 0.45, ahead * 0.2, 2, 0.06, 1.0, Color(0.93, 0.92, 0.88, 0.7))
+		smoke(muzzle, ahead, 2, 0.16, 0.13, Color(1.0, 0.8, 0.35, 1.0))
 	# La bête dépecée passe sur ses épaules.
 	if t >= LIFT + 0.75:
 		var k: float = smoothstep(LIFT + 0.75, LIFT + 1.35, t)
 		var body: Transform3D = a.body.global_transform.orthonormalized()
 		var bob: float = absf(sin(a.walk.gait.stride)) * 0.02
 		var held: Vector3 = Vector3(0.35, 0.15, 0).lerp(Vector3(-0.05, 0.63 + bob, 0.0), k) + Vector3.UP * sin(k * PI) * 0.12
-		boar.body.global_transform = Transform3D(body.basis * Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5 + 0.25) * Basis.from_scale(Vector3.ONE * 0.5), body * (held + Vector3(0.17 * k, 0, 0)))
+		boar.body.global_transform = Transform3D(body.basis * Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5 + 0.25) * Basis.from_scale(Vector3.ONE * 0.26), body * (held + Vector3(0.17 * k, 0, 0)))
 		boar.body.set_instance_shader_parameter(&"graze", 0.5 * k)
 func _mate(t: float, dt: float) -> void:
 	var beside: Vector2 = boar.place + RIGHT * 0.95 + DOWN * -0.1
@@ -109,4 +111,4 @@ func _mate(t: float, dt: float) -> void:
 func _lay(where: Transform3D, is_tied: bool) -> void:
 	roll.global_transform = where
 	for i: int in 2:
-		(ropes[i] as MeshInstance3D).visible = is_tied and roll.visible; (ropes[i] as MeshInstance3D).global_transform = where.translated_local(Vector3(0, -0.14 + 0.28 * i, 0))
+		(ropes[i] as MeshInstance3D).visible = is_tied and roll.visible; (ropes[i] as MeshInstance3D).global_transform = where.translated_local(Vector3(0, -0.11 + 0.22 * i, 0))

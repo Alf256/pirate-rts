@@ -18,17 +18,25 @@ float noise2(vec2 p) {
 }
 void vertex() {
 	float foot = MODEL_MATRIX[3].y;
+	// Chaque pied sort de terre à son heure et grandit depuis sa place ; l'épi vient en dernier.
+	vec3 root = (MODEL_MATRIX * vec4(UV.y, 0.0, UV2.y, 1.0)).xyz;
+	float hour = hash(floor(root.xz * 9.0)) * 0.12 + noise2(root.xz * 0.6) * 0.14;
+	float age = clamp((growth - hour) / 0.74, 0.0, 1.0);
+	bool is_ear = COLOR.a > 0.5 && COLOR.a < 0.9;
+	float ear = is_ear ? smoothstep(0.62, 0.95, age) : 1.0;
+	float size = age * 0.55 + smoothstep(0.0, 1.0, age) * 0.45;
+	VERTEX.xz = mix(root.xz, VERTEX.xz, pow(size, 0.6) * mix(0.55, 1.0, ear));
 	vec2 place = VERTEX.xz;
 	float tall = UV2.x;
-	vec2 way = normalize(vec2(0.86, 0.5));
-	// Les rafales voyagent dans le sens du vent ; chaque épi y répond en retard, puis revient.
-	float along = dot(place, way);
-	vec2 drift = place - way * clock * 2.6;
-	float front = noise2(drift * vec2(0.42, 0.42)) * 0.65 + noise2(drift * 1.1 + 7.0) * 0.35;
-	float gust = smoothstep(0.34, 0.78, front);
-	float spring = sin(clock * 5.2 - along * 2.4 + hash(floor(place * 3.0)) * 2.0) * (0.25 + 0.75 * gust);
-	float lean = (0.10 + gust * 0.42 + spring * 0.12);
-	float young = mix(0.55, 1.0, growth);
+	// Une petite brise : chaque plant se balance sur place, à son rythme, à droite puis à gauche.
+	// Les voisins ne vont pas ensemble, donc rien ne traverse le champ comme une vague.
+	vec2 way = normalize(vec2(0.7, -0.7));
+	float self = hash(vec2(floor(UV.x * 40.0) * 0.37, floor(UV.x * 40.0) * 0.11 + 3.0));
+	float rhythm = mix(1.5, 2.1, self);
+	float swing = sin(clock * rhythm + self * TAU + noise2(place * 0.5) * 3.0);
+	// Le souffle va et vient par endroits, lentement : un coin s'anime, un autre se repose.
+	float breath = mix(0.4, 1.0, smoothstep(0.35, 0.7, noise2(place * 0.22 + vec2(0.0, clock * 0.10))));
+	float lean = swing * 0.14 * breath + 0.02 * sin(clock * 3.4 + self * 40.0) * breath;
 	float reach = tall * tall * 1.9;
 	float height = VERTEX.y - foot;
 	vec2 push = way * lean * reach * 0.62;
@@ -38,11 +46,12 @@ void vertex() {
 		float d = length(away);
 		push += away / max(d, 0.05) * (1.0 - smoothstep(0.0, max(walkers[i].z, 0.001), d)) * tall * 0.75;
 	}
-	height *= mix(0.16, 1.0, growth);
+	height *= size * mix(0.8, 1.0, ear);
+	tall *= mix(0.45, 1.0, size);
 	// Un épi couché descend un peu : la tige garde sa longueur.
 	float bent = length(push);
 	height -= bent * bent * 0.55;
-	VERTEX.xz += push * mix(0.3, 1.0, growth);
+	VERTEX.xz += push * size;
 	// La faux passe : la tige bascule, puis ne laisse que le chaume.
 	float cut = smoothstep(0.0, 0.42, mown - UV.x);
 	bool is_head = COLOR.a > 0.5 && COLOR.a < 0.9;
@@ -59,12 +68,12 @@ void vertex() {
 	VERTEX.y = foot + height;
 	// Le champ ne dore pas d'un coup : cela gagne par plaques, l'épi avant la tige.
 	float patchy = noise2(place * 0.55 + 3.0) * 0.55 + (1.0 - clamp(tall * 1.5, 0.0, 1.0)) * 0.2;
-	float gold = smoothstep(patchy, patchy + 0.32, ripeness * 1.1);
+	float gold = smoothstep(patchy * 0.5, patchy * 0.5 + 0.66, ripeness * 1.06);
 	vec3 green = mix(vec3(0.035, 0.12, 0.012), vec3(0.17, 0.36, 0.045), clamp(tall * 1.6, 0.0, 1.0)) * mix(0.85, 1.15, hash(floor(place * 5.0)));
 	vec3 lime = vec3(0.42, 0.46, 0.08) * mix(0.5, 1.0, clamp(tall * 1.6, 0.0, 1.0));
 	paint = gold < 0.5 ? mix(green, lime, gold * 2.0) : mix(lime, COLOR.rgb, gold * 2.0 - 1.0);
 	paint *= 1.0 - 0.28 * cut;
-	glow = mix(0.6, 1.08, smoothstep(0.0, 0.55, tall)) * (1.0 + 0.34 * gust * smoothstep(0.3, 0.6, tall));
+	glow = mix(0.6, 1.08, smoothstep(0.0, 0.55, tall)) ;
 }
 void fragment() {
 	ALBEDO = paint * glow;
