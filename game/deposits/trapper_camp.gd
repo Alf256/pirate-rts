@@ -44,9 +44,13 @@ static func create(stage: Node3D, middle: Vector2, ground: Callable) -> TrapperC
 	return camp
 
 
+## Un camp sans porte garde ses trappeurs.
 func enclose(domain: FarmDomain) -> void:
 	_fence = domain.outline()
 	_bypass = Geometry2D.offset_polygon(_fence, ASIDE, Geometry2D.JOIN_MITER)[0]
+	_gate = []
+	if domain.ways().is_empty():
+		return
 	var way: PackedVector2Array = domain.ways()[0]
 	_gate = [way[0] + way[1].direction_to(way[0]) * DOORSTEP, way[1]]
 
