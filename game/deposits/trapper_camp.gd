@@ -9,12 +9,12 @@ const ASIDE: float = 0.8
 const CLEAR_OF_FENCE: float = 1.6
 ## Devant l'ouverture.
 const DOORSTEP: float = 0.8
-## La charrette attend là, devant l'ouverture : de l'ouverture jusqu'à elle, sa
-## longueur et sa demi-largeur, puis d'où une route est bien celle du camp. On la
-## contourne d'un peu plus loin, et on ne tire pas de bête contre elle.
-const CART_FROM: float = 0.7
-const CART_LENGTH: int = 7
-const CART_HALF: float = 1.3
+## La charrette attend devant l'ouverture, la mule au bout de la route : la tête de la mule, ce
+## que l'attelage tient de pas (`STEP`), sa demi-largeur, et d'où une route est bien celle du
+## camp. On la contourne d'un peu plus loin, et on ne tire pas de bête contre elle.
+const CART_HEAD: float = 0.35
+const CART_STEPS: int = 6
+const CART_HALF: float = 0.65
 const ROAD_REACH: float = 4.0
 const ROUND_CART: float = 0.3
 const CLEAR_OF_CART: float = 1.6
@@ -96,16 +96,14 @@ func _park_cart(roads: Array[PackedVector2Array]) -> void:
 
 ## Le bout de cette route où elle se tient, en points réguliers, du plus près au plus loin.
 func _stretch(road: PackedVector2Array) -> PackedVector2Array:
-	var points: PackedVector2Array = []
-	var out: Vector2 = _gate[1].direction_to(_gate[0])
+	# La mule s'arrête au bout de la route, la tête un peu plus loin.
+	var points: PackedVector2Array = [road[0] + road[1].direction_to(road[0]) * CART_HEAD]
 	var walked: float = 0.0
 	for index: int in road.size() - 1:
 		var length: float = road[index].distance_to(road[index + 1])
-		while walked < length and points.size() <= CART_LENGTH:
-			var point: Vector2 = road[index].lerp(road[index + 1], walked / length)
-			if not points.is_empty() or (point - _gate[0]).dot(out) >= CART_FROM:
-				points.append(point)
-			walked += 1.0
+		while walked < length and points.size() <= CART_STEPS:
+			points.append(road[index].lerp(road[index + 1], walked / length))
+			walked += STEP
 		walked -= length
 	return points
 
@@ -166,15 +164,33 @@ func way(from: Vector2, to: Vector2) -> PackedVector2Array:
 	if is_in and goes_in:
 		return _inside(from, to)
 	if is_in:
-		var out: PackedVector2Array = _inside(from, _gate[1])
-		out.append(_gate[0])
-		out.append_array(_around(_gate[0], to))
+		var walk: PackedVector2Array = _through_gate(to)
+		var out: PackedVector2Array = _inside(from, walk[0])
+		out.append_array(walk.slice(1))
 		return out
-	var back: PackedVector2Array = _around(from, _gate[0]) if goes_in else _around(from, to)
-	if goes_in:
-		back.append(_gate[1])
-		back.append_array(_inside(_gate[1], to))
+	if not goes_in:
+		return _around(from, to)
+	var back: PackedVector2Array = _through_gate(from)
+	back.reverse()
+	var home: PackedVector2Array = _inside(back[-1], to)
+	back.remove_at(0)
+	back.append_array(home)
 	return back
+
+
+## De l'ouverture à ce point du dehors. La mule en tient le milieu : on la passe du côté le plus court.
+func _through_gate(to: Vector2) -> PackedVector2Array:
+	var best: PackedVector2Array = []
+	var shortest: float = INF
+	var aside: Vector2 = _gate[1].direction_to(_gate[0]).orthogonal() * (CART_HALF + ROUND_CART)
+	for lane: float in ([0.0] if _cart.is_empty() else [-1.0, 1.0]):
+		var walk: PackedVector2Array = [_gate[1] + aside * lane, _gate[0] + aside * lane]
+		walk.append_array(_around(walk[1], to))
+		var length: float = length_of(walk)
+		if length < shortest:
+			shortest = length
+			best = walk
+	return best
 
 
 ## Devant la porte de la cabane.
@@ -306,9 +322,7 @@ func _is_dry(points: PackedVector2Array) -> bool:
 func _walk_to(place: Vector2) -> float:
 	if not _can_be_shot(place):
 		return INF
-	var walk: PackedVector2Array = [_gate[0]]
-	walk.append_array(_around(_gate[0], place))
-	return length_of(walk)
+	return length_of(_through_gate(place))
 
 
 ## Une bête hors de la clôture, où l'on va à pied sec.
@@ -319,7 +333,7 @@ func _can_be_shot(place: Vector2) -> bool:
 		FarmDomain.encloses(_cart, place) or FarmDomain.distance_to(_cart, place) < CLEAR_OF_CART
 	):
 		return false
-	return _is_dry(_around(_gate[0], place))
+	return _is_dry(_through_gate(place).slice(1))
 
 
 ## La place libre la plus proche de leur ouvrage, à l'écart des autres.
