@@ -1,6 +1,6 @@
 """Retourne un modèle de `assets/v3/models/` comme dans un miroir, pour une seconde disposition.
 
-Le modèle rangé partage les images du premier : `python3 tools/models/mirror.py stone gold`.
+Le modèle rangé partage les images du premier : `python3 tools/models/mirror.py gold`.
 Un simple miroir dans Godot retournerait aussi ses normales, et son sol serait dans l'ombre.
 """
 import json

@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://uoutjhngx0an"
-path="res://.godot/imported/stone_built_quarry_orm.jpg-312b576d7434c18813b59dadd307d6f3.ctex"
+uid="uid://cnuvdo06x86ym"
+path="res://.godot/imported/quarry_marble_cliff_04_normal.jpg-d2486d31ac63980426b53c6f7d891fad.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "b1176042dd7f9bc02900649d82adddfe"
 }
 
 [deps]
 
-source_file="res://assets/v3/models/stone_built_quarry_orm.jpg"
-dest_files=["res://.godot/imported/stone_built_quarry_orm.jpg-312b576d7434c18813b59dadd307d6f3.ctex"]
+source_file="res://assets/models/quarry_marble_cliff_04_normal.jpg"
+dest_files=["res://.godot/imported/quarry_marble_cliff_04_normal.jpg-d2486d31ac63980426b53c6f7d891fad.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

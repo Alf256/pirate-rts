@@ -147,50 +147,6 @@ const cabin = () => camp((b) => {
 });
 
 /** Échafaudage de perches contre la paroi d'une carrière, ses planchers et ses échelles. */
-function scaffold(b, x, z, width, depth) {
-  const floors = [1.25, 2.45];
-  for (let i = 0; i < 4; i++) {
-    for (const side of [0, 1]) b.cylinder('darkPlanks', [0.045, 0.06, 3.25, 6], x + (i / 3) * width, 1.55, z + side * depth, 0, 0, (i % 2 - 0.5) * 0.02);
-  }
-  for (const y of floors) {
-    for (const side of [0, 1]) b.beam('darkPlanks', [x - 0.15, y - 0.06, z + side * depth], [x + width + 0.15, y - 0.06, z + side * depth], 0.07);
-    for (let i = 0; i < 4; i++) b.box('planks', [width + 0.25, 0.045, depth / 4 - 0.02], x + width / 2 + (i % 2) * 0.08, y, z + (i + 0.5) * (depth / 4));
-  }
-  b.beam('darkPlanks', [x, 0.1, z + depth + 0.05], [x + width / 3, 1.2, z + depth + 0.05], 0.05);
-  b.beam('darkPlanks', [x + width, 1.3, z + depth + 0.05], [x + (width * 2) / 3, 2.4, z + depth + 0.05], 0.05);
-  const ladder = (foot, head, low, high) => {
-    for (const side of [-0.13, 0.13]) b.beam('planks', [foot + side, low, z + depth + 0.42], [head + side, high, z + depth + 0.06], 0.04);
-    for (let i = 1; i < 7; i++) {
-      const at = i / 7;
-      const middle = foot + (head - foot) * at;
-      b.beam('planks', [middle - 0.13, low + (high - low) * at, z + depth + 0.42 - 0.36 * at], [middle + 0.13, low + (high - low) * at, z + depth + 0.42 - 0.36 * at], 0.03);
-    }
-  };
-  ladder(x + width * 0.62, x + width * 0.62, 0, 1.5);
-  // Des blocs montés à pied d'œuvre, et le treuil du haut.
-  for (const [a, y, size] of [[0.35, 1.42, 0.3], [0.75, 1.4, 0.26], [1.9, 2.6, 0.28]]) b.box('paleStone', [size * 1.25, size, size], x + a, y, z + depth / 2, 0, a, 0);
-  b.beam('darkPlanks', [x + 0.5, 3.1, z + depth / 2], [x + 0.5, 3.1, z + depth + 0.75], 0.07);
-  b.line([x + 0.5, 3.08, z + depth + 0.65], [x + 0.5, 1.9, z + depth + 0.65], 0.025);
-  b.box('paleStone', [0.32, 0.26, 0.26], x + 0.5, 1.8, z + depth + 0.65);
-}
-
-/** L'abri de toile des tailleurs de pierre, leur établi et leurs blocs finis. */
-function cutters(b, x, z, turn) {
-  b.at(x, 0, z, turn, () => {
-    for (const i of [-1, 1]) {
-      b.cylinder('darkPlanks', [0.04, 0.05, 1.45, 5], i * 0.85, 0.7, -0.5);
-      b.cylinder('darkPlanks', [0.04, 0.05, 1.1, 5], i * 0.85, 0.52, 0.5);
-    }
-    cover(b, 'linen', [[-0.98, 1.05, 0.66], [0.98, 1.05, 0.66]], [[-0.98, 1.45, -0.62], [0.98, 1.45, -0.62]]);
-    b.box('paleStone', [0.62, 0.34, 0.42], -0.3, 0.17, -0.05, 0, 0.1);
-    b.box('paleStone', [0.36, 0.3, 0.36], 0.5, 0.15, -0.1, 0, 0.4);
-    b.box('paleStone', [0.32, 0.26, 0.32], 0.48, 0.42, -0.12, 0, 0.1);
-    b.beam('planks', [-0.4, 0.37, 0], [-0.1, 0.4, -0.08], 0.035);
-    b.box('iron', [0.09, 0.09, 0.15], -0.1, 0.41, -0.08);
-  });
-}
-
-/** Lavoir à minerai : une auge en pente sur ses tréteaux, l'eau qui y court et le bac au bout. */
 function sluice(b, x, z, length) {
   const at = (share) => 1.15 - share * 0.72;
   const steps = 5;
@@ -232,16 +188,11 @@ function store(b, x, z, turn) {
 }
 
 /** Ce que la seconde carrière et la seconde mine ajoutent à leur roche retournée (`mirror.py`). */
-const stoneWorks = () => camp((b) => {
-  scaffold(b, -4.3, 0.3, 2.7, 0.8);
-  cutters(b, -4.3, 5.9, 0.35);
-});
-
 const goldWorks = () => camp((b) => {
   sluice(b, 1.95, 1.2, 3.6);
   store(b, -2.9, 5.1, 0.25);
 });
 
 export const camps = {
-  furs_huts: huts, furs_cabin: cabin, stone_works: stoneWorks, gold_works: goldWorks,
+  furs_huts: huts, furs_cabin: cabin, gold_works: goldWorks,
 };
