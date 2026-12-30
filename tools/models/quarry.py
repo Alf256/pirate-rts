@@ -1,11 +1,10 @@
-"""Refait la pierre, sauvage et en carrière, et la roche des montagnes en vrai calcaire.
+"""Refait la pierre sauvage et la roche des montagnes en vrai calcaire.
 
 Usage, depuis la racine du dépôt, avec numpy et pillow :
     python3 tools/models/quarry.py modeles_de_chatgpt dossier_des_images
 
-La carrière garde la grue, les outils et le sol du modèle de ChatGPT (PR 158) : ses
-gradins et sa dalle sont remplacés par une paroi taillée bloc par bloc, à poser contre
-la montagne. La pierre sauvage perd aussi sa dalle, contre des rochers éboulés. Les images viennent de Poly Haven (CC0), en 1K : `<nom>_Diffuse.jpg`,
+Le modèle de ChatGPT (PR 158) perd sa dalle, contre des rochers éboulés. La carrière ouverte
+vient de `quarry_tiers.py`. Les images viennent de Poly Haven (CC0), en 1K : `<nom>_Diffuse.jpg`,
 `<nom>_nor_gl.jpg`, `<nom>_arm.jpg` et `<nom>_Displacement.jpg`.
 """
 import io
@@ -16,7 +15,6 @@ import sys
 import numpy as np
 from PIL import Image
 
-QUARRY_ROCK = 'marble_cliff_04'
 MOUNTAIN_ROCK = 'marble_cliff_01'
 # Unités de modèle couvertes par une image.
 TILE = 13.0
@@ -24,10 +22,6 @@ TILE = 13.0
 STONE_CELLS = {(0, 1), (1, 1)}
 # Une pièce de pierre plus haute que cela est un gradin.
 LARGEST_BLOCK = 0.9
-# Avancée et hauteur de chaque gradin, du sol vers la montagne.
-BENCHES = [(0.4, 1.7), (-1.5, 3.6), (-3.5, 5.7), (-5.4, 7.9)]
-BACK = -9.5
-BEVEL = 0.09
 # Rang de la roche dans les images de sols.
 ROCK_LAYER = 4
 
@@ -77,75 +71,6 @@ def box_uv(points, normals):
     u = np.where(side == 0, z, x)
     v = np.where(side == 1, z, -y)
     return np.stack([u, v], axis=1) / TILE
-
-
-def cut_block(low, high):
-    """Bloc aux arêtes cassées, en triangles séparés pour garder des faces nettes."""
-    low, high = np.array(low), np.array(high)
-    middle, half = (low + high) / 2, (high - low) / 2
-    bevel = min(BEVEL, half.min() * 0.5)
-    corners = {}
-    for sign in np.ndindex(2, 2, 2):
-        way = np.array(sign) * 2 - 1
-        for axis in range(3):
-            inner = half - bevel
-            inner[axis] = half[axis]
-            corners[(*sign, axis)] = middle + way * inner
-    triangles = []
-
-    def add(*ring):
-        for i in range(1, len(ring) - 1):
-            triangle = np.array([ring[0], ring[i], ring[i + 1]])
-            normal = np.cross(triangle[1] - triangle[0], triangle[2] - triangle[0])
-            if normal @ (triangle.mean(axis=0) - middle) < 0:
-                triangle = triangle[::-1]
-            triangles.append(triangle)
-
-    for axis in range(3):
-        a, b = [other for other in range(3) if other != axis]
-        for end in range(2):
-            def at(i, j, face=axis, side=end):
-                sign = [0, 0, 0]
-                sign[face], sign[a], sign[b] = side, i, j
-                return corners[(*sign, axis)]
-            add(at(0, 0), at(1, 0), at(1, 1), at(0, 1))
-        # Arêtes parallèles à cet axe.
-        for i, j in np.ndindex(2, 2):
-            def edge(along, face):
-                sign = [0, 0, 0]
-                sign[axis], sign[a], sign[b] = along, i, j
-                return corners[(*sign, face)]
-            add(edge(0, a), edge(1, a), edge(1, b), edge(0, b))
-    for sign in np.ndindex(2, 2, 2):
-        add(*[corners[(*sign, axis)] for axis in range(3)])
-    return triangles
-
-
-def carved_wall():
-    """Gradins taillés bloc par bloc, plus étroits en montant, avec des blocs déjà partis."""
-    chance = np.random.default_rng(154)
-    triangles = []
-    for rank, (front, top) in enumerate(BENCHES):
-        floor = -1.0 if rank == 0 else BENCHES[rank - 1][1] - 0.6
-        left, right = -7.6 + rank * 0.25, 7.6 - rank * 0.2
-        x = left
-        while x < right - 0.4:
-            width = min(chance.uniform(1.6, 3.0), right - x)
-            if right - x - width < 0.9:
-                width = right - x
-            face = front - chance.uniform(0.0, 0.45)
-            height = top + chance.uniform(-0.12, 0.12)
-            if chance.random() < 0.3:
-                # Le bloc du haut a été emporté : il reste une marche.
-                step = height - chance.uniform(0.7, 1.0)
-                triangles += cut_block((x, floor, face - 1.1), (x + width, step, face))
-                face -= 1.1
-            triangles += cut_block((x, floor, BACK), (x + width, height, face))
-            x += width
-    # Blocs détachés, posés sur les gradins.
-    for x, y, z, size in [(3.6, 1.7, -0.6, 0.8), (-5.6, 3.6, -2.5, 0.7), (0.9, 5.7, -4.6, 0.7)]:
-        triangles += cut_block((x, y - 0.1, z), (x + size * 1.3, y + size * 0.8, z + size * 0.8))
-    return flat(triangles)
 
 
 def flat(triangles):
@@ -324,6 +249,5 @@ def paint_mountains(folder):
 
 if __name__ == '__main__':
     models, images_folder = sys.argv[1:]
-    rebuild('stone_built', models, images_folder, QUARRY_ROCK, carved_wall(), (0.9, 0.84))
     rebuild('stone_wild', models, images_folder, MOUNTAIN_ROCK, fallen_rocks(), (0.45, 1.0))
     paint_mountains(images_folder)

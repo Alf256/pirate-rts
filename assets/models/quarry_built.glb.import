@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cbkltykag18pc"
-path="res://.godot/imported/stone_works.glb-761d4136cae1abb9de3e20c5f6cb4c18.scn"
+uid="uid://igpbd816knr5"
+path="res://.godot/imported/quarry_built.glb-b9e9232d8381321853d121426c71e968.scn"
 
 [deps]
 
-source_file="res://assets/models/stone_works.glb"
-dest_files=["res://.godot/imported/stone_works.glb-761d4136cae1abb9de3e20c5f6cb4c18.scn"]
+source_file="res://assets/models/quarry_built.glb"
+dest_files=["res://.godot/imported/quarry_built.glb-b9e9232d8381321853d121426c71e968.scn"]
 
 [params]
 

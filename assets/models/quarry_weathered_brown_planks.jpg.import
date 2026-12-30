@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djj25dp2vu2xw"
-path="res://.godot/imported/stone_built_quarry_normal.jpg-70e566a6e559e170ed66fc18ee28f532.ctex"
+uid="uid://cqgun7cq7qf1g"
+path="res://.godot/imported/quarry_weathered_brown_planks.jpg-df075d9ea98e2e4cc099a82d376f6a3a.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "f566f76ebf982d3565371ccadc8a434f"
 }
 
 [deps]
 
-source_file="res://assets/v3/models/stone_built_quarry_normal.jpg"
-dest_files=["res://.godot/imported/stone_built_quarry_normal.jpg-70e566a6e559e170ed66fc18ee28f532.ctex"]
+source_file="res://assets/models/quarry_weathered_brown_planks.jpg"
+dest_files=["res://.godot/imported/quarry_weathered_brown_planks.jpg-df075d9ea98e2e4cc099a82d376f6a3a.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://clgcqpnnnnlo4"
-path="res://.godot/imported/stone_built.glb-e7195eb942482d1eeaad600120cb90f6.scn"
+uid="uid://cd7kwn1jvt756"
+path="res://.godot/imported/quarry_mirrored.glb-6b3d179ae5748422a34329ca5b36a1a4.scn"
 
 [deps]
 
-source_file="res://assets/v3/models/stone_built.glb"
-dest_files=["res://.godot/imported/stone_built.glb-e7195eb942482d1eeaad600120cb90f6.scn"]
+source_file="res://assets/models/quarry_mirrored.glb"
+dest_files=["res://.godot/imported/quarry_mirrored.glb-6b3d179ae5748422a34329ca5b36a1a4.scn"]
 
 [params]
 

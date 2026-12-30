@@ -7,7 +7,7 @@ Ces modèles originaux de **Les Frères de la Côte** représentent des îlots d
 | Ressource source | Auteur / crédit | Licence et page du modèle | Modifications et utilisation |
 |---|---|---|---|
 | Marble Cliff 01 | Amal Kumar | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — [Poly Haven](https://polyhaven.com/a/marble_cliff_01) | Matière 1K, couleur adoucie. Rochers et éboulis de `stone_wild`, et roche des montagnes du jeu (`assets/world/ground.webp`). |
-| Marble Cliff 04 | Amal Kumar | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — [Poly Haven](https://polyhaven.com/a/marble_cliff_04) | Matière 1K, couleur adoucie. Gradins et blocs taillés de `stone_built`. |
+| Marble Cliff 04 | Amal Kumar | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — [Poly Haven](https://polyhaven.com/a/marble_cliff_04) | Gradins et blocs de la carrière (`assets/models/quarry_built.glb`). |
 | Wicker Basket 01 | Kuutti Siitonen | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — [Poly Haven](https://polyhaven.com/a/wicker_basket_01) | Décimation à environ 560 triangles, UV remappées dans un atlas 1K et panier redimensionné ; accessoires de `food_built` et `spices_built`. |
 | Wooden Crate 01 | James Ray Cock | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — [Poly Haven](https://polyhaven.com/a/wooden_crate_01) | Décimation à environ 540 triangles, UV remappées dans un atlas 1K, variation de l'échelle et de la rotation ; caisses des exploitations et du chantier. |
 
@@ -19,11 +19,11 @@ Les licences ont été vérifiées sur les fiches des modèles individuels. Les 
 
 ## Pierre refaite par Claude
 
-À la demande d'Alf (25/12/2026), `stone_built` et `stone_wild` ne gardent de la livraison que le sol, la grue, les outils et l'herbe. Leur roche est refaite par `tools/models/quarry.py`, qui part des fichiers de la [PR 158](https://github.com/Alf256/pirate-rts/pull/158) : une paroi taillée bloc par bloc et des rochers éboulés, à poser contre la montagne.
+À la demande d'Alf (25/12/2026), `stone_wild` est refait par `tools/models/quarry.py`, qui part des fichiers de la [PR 158](https://github.com/Alf256/pirate-rts/pull/158) : des rochers éboulés. La carrière ouverte est refaite le 30/12/2026, « en grands gradins », par `tools/models/quarry_tiers.py` : ses sources sont dans `tools/models/README.md`.
 
 ## Secondes dispositions
 
-`stone_mirrored` et `gold_mirrored` sont `stone_built` et `gold_built` vus dans un miroir par `tools/models/mirror.py`, avec les mêmes images. `assets/models/stone_scaffold.tscn` et `gold_sluice.tscn` y posent les ouvrages de `tools/models/camps.js`, faits pour le projet.
+`gold_mirrored` est `gold_built` vu dans un miroir par `tools/models/mirror.py`, avec les mêmes images. `assets/models/gold_sluice.tscn` y pose l'ouvrage de `tools/models/camps.js`, fait pour le projet.
 
 ## Matières du projet
 

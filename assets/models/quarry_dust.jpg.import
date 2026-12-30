@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0c83wtv3jrl4"
-path="res://.godot/imported/stone_built_resource_normal.png-7e7d38580b76dad88ab637ef661f12ac.ctex"
+uid="uid://bb2tgt8ysmrva"
+path="res://.godot/imported/quarry_dust.jpg-5c1e3d5749c77bb2cfe44702aecbedfa.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "8b5a54b09494ad8ada95947a164b4083"
 }
 
 [deps]
 
-source_file="res://assets/v3/models/stone_built_resource_normal.png"
-dest_files=["res://.godot/imported/stone_built_resource_normal.png-7e7d38580b76dad88ab637ef661f12ac.ctex"]
+source_file="res://assets/models/quarry_dust.jpg"
+dest_files=["res://.godot/imported/quarry_dust.jpg-5c1e3d5749c77bb2cfe44702aecbedfa.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

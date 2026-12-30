@@ -10,8 +10,8 @@ const MODELS: Dictionary[int, Array] = {
 		preload("res://assets/models/field_parcels.glb"),
 	],
 	Goods.STONE: [
-		preload("res://assets/v3/models/stone_built.glb"),
-		preload("res://assets/models/stone_scaffold.tscn"),
+		preload("res://assets/models/quarry_built.glb"),
+		preload("res://assets/models/quarry_mirrored.glb"),
 	],
 	Goods.SPICES: [
 		preload("res://assets/models/plantation.glb"),
@@ -31,7 +31,7 @@ const MODELS: Dictionary[int, Array] = {
 ## Où ses ouvriers travaillent dans chacune, devant la roche, qui les cacherait. Dans un champ,
 ## ils suivent les rangs (`CropHarvest`).
 const WORK_SPOTS: Dictionary[int, Array] = {
-	Goods.STONE: [Vector2(5.4, 0.6), Vector2(-5.4, 0.6)],
+	Goods.STONE: [Vector2(3.4, -1.5), Vector2(-3.4, -1.5)],
 	Goods.GOLD: [Vector2(3.4, 1.0), Vector2(-3.4, 1.0)],
 	Goods.FURS: [Vector2(0.6, 3.2), Vector2(0.6, 3.2), Vector2(0.6, 3.2)],
 }
