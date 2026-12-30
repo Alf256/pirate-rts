@@ -213,7 +213,8 @@ func _show_trails(domain: FarmDomain) -> void:
 
 func _wheat_ghost() -> Node3D:
 	var place: Vector2 = _map.farm_yard(_deposit()).wheat_place()
-	var wheat: Node3D = FactionModels.create(WheatFieldNode.MODEL)
+	var wheat: Node3D = WheatFieldNode.create_model()
+	(wheat.get_node(^"Plants") as FieldPlants).show_grown()
 	wheat.top_level = true
 	wheat.transform = Transform3D(
 		Basis(Vector3.UP, -_map.gate_turn(_deposit(), _port().position)).scaled(

@@ -10,6 +10,8 @@ signal town_changed(port_id: int, places: PackedVector2Array, levels: Dictionary
 const PORT_SCENE: PackedScene = preload("res://game/ports/port_node.tscn")
 ## Autour du milieu d'une aile, l'herbe et les cailloux disparaissent jusque-là.
 const WING_CLEARING: float = 5.0
+## Autour de chaque point du champ de blé (`FarmYard.wheat_ground`), dans la clôture.
+const WHEAT_ROOM: float = 2.6
 
 var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
@@ -201,6 +203,10 @@ func _level_town(port: Port, sites: Array[Worksite], balance: Balance) -> void:
 			for spot: Vector2 in _map.farm_yard(deposit).wheat_ground():
 				places.append(spot)
 				levels[spot] = deposit.position
+				# L'herbe ne pousse plus entre les sillons du blé.
+				if spot not in _cleared:
+					_cleared[spot] = true
+					ground_taken.emit(spot, WHEAT_ROOM)
 	for domain: FarmDomain in FarmDomain.extended_in(balance, _map, port, sites):
 		for spot: ExtensionSpot in domain.spots:
 			if spot.place not in places:

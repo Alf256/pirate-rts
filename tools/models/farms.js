@@ -17,7 +17,6 @@ import { fence, vegetables, woodpile } from './yards.js';
 const [BUILDING, DEPOSIT] = [0.7, 0.9];
 /** Un plant : ses modèles d'un mètre de haut, sa hauteur, et ce dont on l'élargit pour garnir le rang. `stub` : ce qui en reste une fois récolté. */
 const CORN = { tile: 'corn', shapes: CROP_SHAPES.corn, width: 2.15, height: 0.77, stub: 0.14 };
-const WHEAT = { tile: 'wheat', width: 0.72, height: 0.6, stub: 0.16 };
 const SPICE = { tile: 'spiceBush', shapes: CROP_SHAPES.spices, width: 1.2, height: 0.57, stub: 0.45 };
 /**
  * Les trois dispositions d'un champ. Chacune est la suite des passages que font les faucheurs, de
@@ -70,6 +69,7 @@ function sprout(p, kind, x, z, size = 1) {
 }
 
 /** Le champ entier, à `count` rangs par passage. Renvoie les rangs : leur milieu, leur sens et leur longueur. */
+/** Sans `p`, les sillons seuls. */
 function rows(p, kind, count, step, layout) {
   const { passes, total } = passesOf(layout);
   const lines = [];
@@ -77,7 +77,7 @@ function rows(p, kind, count, step, layout) {
     for (let i = 0; i < count; i++) {
       const aside = ((i + 0.5) / count - 0.5) * PASS;
       lines.push({ x: x + (dx * length) / 2 - dz * aside, z: z + (dz * length) / 2 + dx * aside, along: [dx, dz], length });
-      for (let at = 0; at <= length; at += step) {
+      for (let at = 0; p && at <= length; at += step) {
         p.harvest = [(start + Math.min(at, length * 0.999)) / total, kind.stub];
         sprout(
           p, kind, x + dx * at - dz * aside + p.range(-0.06, 0.06), z + dz * at + dx * aside + p.range(-0.06, 0.06),
@@ -257,7 +257,7 @@ function panel(seed) {
   return b.build(1);
 }
 
-/** Réunit le bâti et les plants, à l'échelle attendue par le jeu. */
+/** Réunit le bâti et les plants, à l'échelle attendue par le jeu. Sans eux, `FieldPlants` les y plante. */
 function assemble(plants, draw) {
   const model = new THREE.Group();
   if (draw) {
@@ -265,6 +265,7 @@ function assemble(plants, draw) {
     draw(b);
     model.add(...b.build(1 / DEPOSIT).children);
   }
+  if (!plants) return model;
   const crops = plants.build();
   crops.geometry = mergeVertices(crops.geometry, 1e-5);
   crops.geometry.scale(1 / DEPOSIT, 1 / DEPOSIT, 1 / DEPOSIT);
@@ -348,9 +349,8 @@ const FIELD_YARDS = [
 ];
 
 function field(layout) {
-  const p = new Plant(101 + layout * 20);
-  const lines = rows(p, CORN, 4, 0.36, layout);
-  return assemble(p, (b) => {
+  const lines = rows(null, null, 4, 0, layout);
+  return assemble(null, (b) => {
     ridges(b, lines);
     FIELD_YARDS[layout](b);
     pumpkins(b, 4.35, 4.55, 4);
@@ -365,9 +365,8 @@ function field(layout) {
 
 /** Le blé d'un moulin : la première disposition, aux rangs serrés, et ses gerbes devant. */
 function wheatField() {
-  const p = new Plant(131);
-  const lines = rows(p, WHEAT, 7, 0.3, 0);
-  return assemble(p, (b) => {
+  const lines = rows(null, null, 7, 0, 0);
+  return assemble(null, (b) => {
     ridges(b, lines);
     haystack(b, -5.2, 4.55, 0.7);
     haystack(b, 5.2, 4.5, 0.85);

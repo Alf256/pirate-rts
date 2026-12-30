@@ -71,6 +71,9 @@ func show_view(view: PlayerView) -> void:
 				FarmDomain.of_farm(balance, _map, port, view.worksites_of(port.id), opened),
 				port.roads, port.opened_turns.get(goods, 0)
 			)
+			_nodes[opened].show_growth(CropCycle.share_of(
+				view.farm_cart_for(port, goods)
+			) if port.owner_id == view.player_id else -1.0)
 			var hands: int = _hands_at(view, port, goods)
 			var is_asleep: bool = is_rest and port.night_share(balance, goods) == 0.0
 			_nodes[opened].show_workers(

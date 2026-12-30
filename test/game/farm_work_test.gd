@@ -121,11 +121,39 @@ func _check_all_work(title: String) -> void:
 		for step: int in 20:
 			crew._process(STEP)
 		_display.show_view(_view())
+		if crew.task() == LabourersNode.TASKS[Goods.FOOD]:
+			_check_the_field(crew, where)
+			continue
 		var figure: MeshInstance3D = _figures(crew)[0]
 		var phase: float = figure.get_instance_shader_parameter(&"phase")
 		crew._process(STEP)
 		assert_float(figure.get_instance_shader_parameter(&"work")).override_failure_message(where).is_greater(0.9)
 		assert_float(figure.get_instance_shader_parameter(&"phase")).override_failure_message(where).is_greater(phase)
+
+
+## Au champ, chacun a sa tâche : aucun ne reste figé plus d'un instant.
+func _check_the_field(crew: LabourersNode, where: String) -> void:
+	var still: PackedInt32Array = [0, 0, 0, 0]
+	for step: int in 100:
+		var before: Array[Vector4] = []
+		for figure: MeshInstance3D in _figures(crew):
+			before.append(_pose_of(figure))
+		crew._process(STEP)
+		for index: int in 4:
+			var figure: MeshInstance3D = _figures(crew)[index]
+			still[index] = still[index] + 1 if _pose_of(figure).is_equal_approx(before[index]) else 0
+			assert_int(still[index]).override_failure_message("%s : %d figé" % [where, index]).is_less(20)
+
+
+func _pose_of(figure: MeshInstance3D) -> Vector4:
+	var place: Vector3 = figure.global_position
+	var arms: Variant = figure.get_instance_shader_parameter(&"act_arms")
+	var pose: Variant = figure.get_instance_shader_parameter(&"act_pose")
+	var sum: float = 0.0
+	for shape: Variant in [arms, pose]:
+		if shape is Vector4:
+			sum += (shape as Vector4).dot(Vector4(1.0, 1.7, 2.3, 3.1))
+	return Vector4(place.x, place.y, place.z, sum)
 
 
 func _start(faction: int, balance: Balance = TestBalance.endless_day()) -> void:

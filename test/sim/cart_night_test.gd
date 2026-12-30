@@ -34,6 +34,14 @@ func before_test() -> void:
 	assert_bool(_cart().has_road).is_true()
 
 
+## Le champ du propriétaire suit sa cargaison ; celui d'un autre ne dit rien.
+func test_only_the_owner_knows_how_long_a_load_takes() -> void:
+	var cart: FarmCart = _cart()
+	assert_float(cart.loading_time).is_greater(0.0)
+	assert_float(FarmCart.from_dict(cart.to_dict(true)).loading_time).is_equal(cart.loading_time)
+	assert_bool(cart.to_dict(false).has("loading_time")).is_false()
+
+
 func test_a_cart_at_its_farm_goes_to_the_depot_for_the_night() -> void:
 	_state.time = _dusk()
 	_simulation.advance(1.0)
