@@ -101,11 +101,14 @@ func test_the_harvesters_of_the_wheat_stay_in_it_and_go_home() -> void:
 	var field: Deposit = _map.deposit_for(_port.position, _state.balance.harvest_range, Goods.FOOD)
 	var yard: FarmYard = _map.farm_yard(field)
 	for crew: FieldCrew in _node.wheat().crews():
-		for step: int in 400:
-			crew._process(0.4)
-			var spot: Vector2 = MapSpace.to_map(crew._stand()) - yard.wheat_place()
-			spot = spot.rotated(-yard.outward.angle()).abs()
-			assert_bool(spot.x <= yard.field_reach and spot.y <= yard.width / 2.0).is_true()
+		for step: int in 200:
+			_node.wheat().show_share(lerpf(CropCycle.RIPE, 0.9, step / 200.0))
+			crew.workers()._process(0.4)
+			for hand: FieldHand in crew.workers()._hands:
+				if hand.is_reaping() and step > 40:
+					var spot: Vector2 = hand.place() - yard.wheat_place()
+					spot = spot.rotated(-yard.outward.angle()).abs()
+					assert_bool(spot.x <= yard.field_reach and spot.y <= yard.width / 2.0).is_true()
 		var way: Array[Vector3] = crew._way_home(_node._path)
 		assert_array(way).is_not_empty()
 		if not way.is_empty():

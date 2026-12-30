@@ -31,12 +31,21 @@ const LAYOUTS: Array[PackedVector2Array] = [
 	],
 ]
 
+## À deux, chacun récolte sa moitié et finit un peu avant l'heure.
+const DONE: float = 0.92
+## Le maïs se cueille à l'arrêt : un côté du passage, puis l'autre, puis un pas de cette longueur.
+const PICK_STEP: float = 1.0
+const PICK_ASIDE: float = 0.5
+## Part d'un arrêt où il arrive, avant que le premier plant ne tombe.
+const SETTLE: float = 0.35
+
 ## Part du champ récoltée pendant ce tour.
 var reaped: float = 0.0
 var stand: Vector2
 
 var _passes: PackedVector2Array
 var _length: float = 0.0
+var _pick_heading := Vector2.RIGHT
 
 
 ## `start` : la part du champ déjà parcourue.
@@ -45,9 +54,94 @@ static func create(layout: int = 0, start: float = 0.0) -> CropHarvest:
 	harvest.reaped = start
 	harvest._passes = LAYOUTS[layout]
 	for index: int in harvest.pass_count():
-		harvest._length += harvest._span(index)
+		harvest._length += harvest.span(index)
 	harvest.stand = harvest._stand_at(start)
 	return harvest
+
+
+## Un champ de nourriture se récolte à deux, chacun sa moitié des passages, à peu près aussi longue.
+static func halves(layout: int) -> Array[CropHarvest]:
+	# `create` convertit la constante, qui se lit mal autrement.
+	var passes: PackedVector2Array = create(layout)._passes
+	# Une parcelle chacun quand le champ en a deux.
+	var middle: int = 8 if layout == 2 else passes.size() / 2
+	return [_along(passes.slice(0, middle)), _along(passes.slice(middle))]
+
+
+static func _along(passes: PackedVector2Array) -> CropHarvest:
+	var half := CropHarvest.new()
+	half._passes = passes
+	for index: int in half.pass_count():
+		half._length += half.span(index)
+	half.seek(0.0)
+	return half
+
+
+## Va là où en est la récolte : `share`, de 0 à 1, telle que la donne `CropCycle`.
+func seek(share: float) -> void:
+	reaped = minf(share / DONE, 1.0)
+	var spot: Vector2 = edge() - heading() * REACH
+	stand = Vector2(spot.x, clampf(spot.y, -FENCE_ROOM, FENCE_ROOM))
+
+
+## Va au plant que l'on cueille à ce moment de la récolte.
+func seek_pick(share: float) -> void:
+	reaped = minf(share / DONE, 1.0)
+	var pick: int = mini(int(reaped * _picks()), _picks() - 1)
+	var index: int = 0
+	while pick >= _picks_in(index):
+		pick -= _picks_in(index)
+		index += 1
+	var side: float = -1.0 if _side_of(pick) == 0 else 1.0
+	var way: Vector2 = heading_of(index)
+	var spot: Vector2 = point(index, pick / 2 * PICK_STEP) - way * 0.2
+	spot += way.orthogonal() * side * PICK_ASIDE
+	stand = Vector2(spot.x, clampf(spot.y, -FENCE_ROOM, FENCE_ROOM))
+	_pick_heading = way
+
+
+## Vers où il cueille.
+func pick_heading() -> Vector2:
+	return _pick_heading
+
+
+## Quand tombe ce plant : `side`, 0 ou 1, est son côté du passage, et `luck` son tour parmi ses
+## voisins.
+func pick_moment(index: int, along: float, side: int, luck: float) -> float:
+	var pick: int = mini(int(along / PICK_STEP + 0.001) * 2, _picks_in(index) - 2)
+	pick += int(_side_of(pick) != side)
+	for before: int in index:
+		pick += _picks_in(before)
+	return (pick + lerpf(SETTLE, 0.9, luck)) / _picks() * DONE
+
+
+## Un côté, l'autre, un pas, et l'on repart du même côté : il ne traverse jamais pour rien.
+static func _side_of(pick: int) -> int:
+	return int(pick % 4 in [1, 2])
+
+
+func _picks_in(index: int) -> int:
+	return ceili(span(index) / PICK_STEP) * 2
+
+
+func _picks() -> int:
+	var count: int = 0
+	for index: int in pass_count():
+		count += _picks_in(index)
+	return count
+
+
+## Un point d'un passage, à cette distance de son début.
+func point(index: int, along: float) -> Vector2:
+	return _passes[index * 2] + heading_of(index) * minf(along, span(index))
+
+
+## La part de la récolte où l'on arrive à ce point.
+func moment(index: int, along: float) -> float:
+	var walked: float = minf(along, span(index))
+	for before: int in index:
+		walked += span(before)
+	return walked / _length * DONE
 
 
 func advance(delta: float) -> void:
@@ -64,20 +158,20 @@ func pass_count() -> int:
 
 ## Vers où ils fauchent.
 func heading() -> Vector2:
-	return _heading_of(int(_progress(reaped).x))
+	return heading_of(int(_progress(reaped).x))
 
 
 ## Les plants qu'ils coupent en ce moment.
 func edge() -> Vector2:
 	var progress: Vector2 = _progress(reaped)
-	return _passes[int(progress.x) * 2] + _heading_of(int(progress.x)) * progress.y
+	return _passes[int(progress.x) * 2] + heading_of(int(progress.x)) * progress.y
 
 
-func _heading_of(index: int) -> Vector2:
+func heading_of(index: int) -> Vector2:
 	return _passes[index * 2].direction_to(_passes[index * 2 + 1])
 
 
-func _span(index: int) -> float:
+func span(index: int) -> float:
 	return _passes[index * 2].distance_to(_passes[index * 2 + 1])
 
 
@@ -85,15 +179,15 @@ func _span(index: int) -> float:
 func _progress(share: float) -> Vector2:
 	var left: float = share * _length
 	for index: int in pass_count():
-		if left < _span(index) or index == pass_count() - 1:
-			return Vector2(index, minf(left, _span(index)))
-		left -= _span(index)
+		if left < span(index) or index == pass_count() - 1:
+			return Vector2(index, minf(left, span(index)))
+		left -= span(index)
 	return Vector2.ZERO
 
 
 func _stand_at(share: float) -> Vector2:
 	var progress: Vector2 = _progress(share)
-	var spot: Vector2 = _passes[int(progress.x) * 2] + _heading_of(int(progress.x)) * (
+	var spot: Vector2 = _passes[int(progress.x) * 2] + heading_of(int(progress.x)) * (
 		floorf(progress.y / STEP) * STEP - REACH
 	)
 	# Au bout d'un rang qui touche la clôture, ils se serrent contre elle.

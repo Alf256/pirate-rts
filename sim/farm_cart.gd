@@ -26,8 +26,10 @@ var stored: int = 0
 ## Ouistitis attribués à cette exploitation, chez les Indigènes. Seul le propriétaire le sait.
 var hands: int = 0
 
-# Reste chez l'hôte :
+## Durée entière de cette cargaison. Seul le propriétaire la sait.
 var loading_time: float = 0.0
+
+# Reste chez l'hôte :
 ## Allure pour laquelle `time_left` a été compté (`Troop.pace`).
 var loading_pace: float = 1.0
 ## Arbres que la scierie abat pour cette cargaison, le prochain d'abord.
@@ -64,6 +66,7 @@ func to_dict(for_owner: bool) -> Dictionary:
 		data["hands"] = hands
 		data["place"] = place
 		data["time_left"] = time_left
+		data["loading_time"] = loading_time
 		data["is_short"] = is_short
 		data["walked"] = walked
 	return data
@@ -82,6 +85,7 @@ static func from_dict(data: Dictionary) -> FarmCart:
 	cart.hands = data.get("hands", 0)
 	cart.place = data.get("place", cart.position)
 	cart.time_left = data.get("time_left", 0.0)
+	cart.loading_time = data.get("loading_time", 0.0)
 	cart.is_short = data.get("is_short", false)
 	cart.walked = data.get("walked", 1.0)
 	return cart

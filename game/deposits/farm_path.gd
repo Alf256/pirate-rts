@@ -61,6 +61,30 @@ func from(place: Vector2) -> PackedVector2Array:
 	return _known[start]
 
 
+## D'un point à l'autre, ou tout droit s'il n'y a pas de chemin.
+func between(start: Vector2, goal: Vector2) -> PackedVector2Array:
+	var firsts: Array[Vector2i] = _free_near(_cell_of(start))
+	var lasts: Array[Vector2i] = _free_near(_cell_of(goal))
+	if firsts.is_empty() or lasts.is_empty():
+		return [goal]
+	var way: Array[Vector2i] = _grid.get_id_path(firsts[0], lasts[0])
+	if way.is_empty():
+		return [goal]
+	return _straightened(way)
+
+
+## Rien à cette distance.
+func is_free(place: Vector2, room: float) -> bool:
+	var reach: int = ceili(room / CELL)
+	var cell: Vector2i = _cell_of(place)
+	for y: int in range(-reach, reach + 1):
+		for x: int in range(-reach, reach + 1):
+			var other: Vector2i = cell + Vector2i(x, y)
+			if not _grid.is_in_boundsv(other) or _grid.is_point_solid(other):
+				return false
+	return true
+
+
 func _search(place: Vector2) -> PackedVector2Array:
 	var best: Array[Vector2i] = []
 	var shortest: float = INF
@@ -85,12 +109,19 @@ func _search(place: Vector2) -> PackedVector2Array:
 	if best[0] != _cell_of(place):
 		# Il se dégage d'abord de son ouvrage.
 		points.append(Vector2(best[0]) * CELL)
+	points.append_array(_straightened(best))
+	return points
+
+
+## Les coins de ce chemin, sans son départ.
+func _straightened(way: Array[Vector2i]) -> PackedVector2Array:
+	var points: PackedVector2Array = []
 	var index: int = 0
-	while index < best.size() - 1:
-		var next: int = best.size() - 1
-		while next > index + 1 and not _is_straight(best[index], best[next]):
+	while index < way.size() - 1:
+		var next: int = way.size() - 1
+		while next > index + 1 and not _is_straight(way[index], way[next]):
 			next -= 1
-		points.append(Vector2(best[next]) * CELL)
+		points.append(Vector2(way[next]) * CELL)
 		index = next
 	return points
 

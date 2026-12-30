@@ -69,11 +69,16 @@ func test_a_crew_goes_home_at_dusk_and_works_again_at_dawn() -> void:
 		node.show_workers(Faction.FRENCH, false)
 		crew.set_process(false)
 		for step: int in DUSK:
+			var before: Array[Vector3] = _places_of(crew)
 			crew._process(STEP)
+			for index: int in 4:
+				assert_float(_places_of(crew)[index].distance_to(before[index])).is_less(1.0)
 		assert_bool(crew.is_away()).is_false()
 		assert_int(_seen(crew)).is_equal(4)
 		for index: int in 4:
-			assert_float(_places_of(crew)[index].distance_to(places[index])).is_less(0.3)
+			# Au champ, chacun a déjà repris sa tâche, sans saut.
+			if deposit.goods != Goods.FOOD:
+				assert_float(_places_of(crew)[index].distance_to(places[index])).is_less(0.3)
 		node.free()
 
 

@@ -61,6 +61,11 @@ func test_crops_never_hide_a_farmer() -> void:
 	var heights: Dictionary[int, float] = {Goods.FOOD: 0.75, Goods.SPICES: 0.55}
 	for goods: int in Forest.FIELDS:
 		assert_float(_crop_height(DepositNode.WILD_MODELS[goods])).is_between(farmer * 0.5, farmer)
+		if goods == Goods.FOOD:
+			# Un maïs mûr dépasse un peu les paysans, qui l'écartent en passant (`show_walkers`).
+			_assert_size(_corn_height(), 0.95)
+			assert_float(_corn_height()).is_between(farmer * 0.5, farmer * 1.2)
+			continue
 		for field: PackedScene in DepositLayouts.MODELS[goods]:
 			assert_float(_crop_height(field)).is_between(farmer * 0.5, farmer)
 			_assert_size(_crop_height(field), heights[goods])
@@ -168,6 +173,12 @@ func _crop_height(scene: PackedScene) -> float:
 		if part.mesh.surface_get_material(0).resource_name in ["foliage", "crops"]:
 			return part.get_aabb().end.y * ModelScale.DEPOSIT
 	return 0.0
+
+
+## Le maïs mûr d'un champ cultivé pousse à part du modèle.
+func _corn_height() -> float:
+	var field: Node3D = auto_free(Node3D.new())
+	return FieldPlants.plant_in(field, false).height()
 
 
 func _height(model: PackedScene, scale: float) -> float:

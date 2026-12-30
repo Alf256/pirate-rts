@@ -21,6 +21,14 @@ instance uniform float stride = 0.0;
 instance uniform int task = -1;
 // Ressource portée, une valeur de `Goods`.
 instance uniform int cargo = -1;
+// Gestes réglés par le jeu, image par image : bras droit, bras gauche, buste, torsion.
+instance uniform vec4 act_pose = vec4(0.0);
+// Mains vers le milieu du corps, puis coudes pliés, droite et gauche.
+instance uniform vec4 act_arms = vec4(0.0);
+// Un genou en terre, puis dos rond et genoux pliés du chasseur à l'approche.
+instance uniform vec2 act_low = vec2(0.0);
+// Outil tenu, ou -1.
+instance uniform int held = -1;
 
 const int RIGHT_ARM = 4;
 const int RESIDENT_LOAD = 5;
@@ -44,6 +52,10 @@ const int TOAST = 14;
 const int FIDDLE = 15;
 const int DANCE = 16;
 const int PRAY = 17;
+const int ACT = 30;
+// Dans l'image des personnages : le rouge des baies, et l'or qui les remplace pour le maïs.
+const vec2 BERRY = vec2(0.0104, 0.2285);
+const vec2 CORN = vec2(0.0733, 0.2285);
 // Longueur d'un bras, de l'épaule à la main.
 const float ARM = 0.3 * HEIGHT;
 // Main d'un bras au repos, et fût que l'on roule : `HAND` et `BARREL` dans kits.js.
@@ -66,6 +78,10 @@ float swing(float time) {
 vec4 gesture(out vec2 inward) {
 	// Part de chaque bras dont la main va vers le milieu du corps, droite puis gauche.
 	inward = vec2(0.3, 0.6);
+	if (task == ACT) {
+		inward = act_arms.xy;
+		return act_pose;
+	}
 	if (task == AXE) {
 		float up = swing(cycle(0.5));
 		return vec4(1.05 + up * 0.25, 1.1 + up * 0.2, -0.12, mix(-0.3, 1.25, up));
@@ -176,6 +192,8 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 	float shiver = sin(TIME * 7.0 + where.x * 9.0) * gale;
 	if (limb == 1 || limb == 2) {
 		vec2 leg = leg_pose(stride, side, pace, run, THIGH_SHARE);
+		leg.y = mix(leg.y + act_low.y * 0.75, PI * 0.5, act_low.x);
+		leg.x = mix(leg.x + act_low.y * 0.4, side > 0.0 ? PI * 0.5 : -0.08, act_low.x);
 		place = folded(place, vec2(0.0, KNEE), -leg.y - KNEEL * gale);
 		angle = leg.x + KNEEL * 0.5 * gale;
 		place = turned(place, vec2(0.0, HIP), angle);
@@ -184,6 +202,10 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 		float swing_out = arm_swing(stride, side, pace, run);
 		// Le coude se plie quand le bras vient devant, bien plus en courant.
 		place = folded(place, vec2(0.0, ELBOW), free * (pace * mix(0.22, 1.35, sqrt(run)) + 0.35 * max(swing_out, 0.0) + 0.06));
+		if (task == ACT) {
+			place = folded(place, vec2(0.0, ELBOW), work * (limb == RIGHT_ARM ? act_arms.z : act_arms.w));
+			swing_out *= 1.0 - work;
+		}
 		angle = swing_out * (1.0 - 0.7 * carry);
 		angle += work * (limb == RIGHT_ARM ? pose.x : pose.y);
 		// Un bras protège la tête ; l'autre aussi, sauf s'il travaille.
@@ -202,19 +224,24 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 	} else if (tool >= 0 && tool != BASKET && tool != GUN) {
 		// L'outil suit la main droite.
 		angle = work * pose.x;
+		if (task == ACT) {
+			place = turned(place, vec2(0.0, ELBOW), work * act_arms.z);
+			angle += arm_swing(stride, 1.0, pace, run) * (1.0 - work);
+		}
 		spot.z -= work * inward.x * ARM;
 		place = turned(place, vec2(0.0, SHOULDER), angle);
 	}
 	// Le buste se penche sur l'ouvrage, et tout le corps se balance en marchant.
 	bool is_rolling = limb == RESIDENT_LOAD && task == ROLL;
 	if (limb != 1 && limb != 2 && !is_rolling) {
-		float lean = work * pose.z - pace * mix(0.05, 0.2, run) - carry * 0.12;
+		float lean = -act_low.y * 0.42 + work * pose.z - pace * mix(0.05, 0.2, run) - carry * 0.12;
 		lean += still * 0.018 * sin(TIME * 1.1 + rhythm);
 		lean -= gale * (CROUCH + shiver * 0.05) * (1.0 - work * 0.6);
 		place = turned(place, vec2(0.0, HIP), lean);
 		normal.xy = turned(normal.xy, vec2(0.0), lean);
 	}
-	place.y += (hip_height(stride, pace, run) - 1.0) * HIP * float(!is_rolling) - gale * 0.035 * HEIGHT;
+	place.y += (hip_height(stride, pace, run) - 1.0) * HIP * float(!is_rolling) - gale * 0.035 * HEIGHT
+			- float(!is_rolling) * (act_low.x * 0.23 + act_low.y * (1.0 - act_low.x) * 0.028) * HEIGHT;
 	normal.xy = turned(normal.xy, vec2(0.0), angle);
 	spot.xy = place;
 	if (limb != 1 && limb != 2) {
@@ -228,7 +255,7 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 		spot.z += (sin(TIME * 0.45 + rhythm) * 0.022 * still + cos(stride) * 0.018 * pace) * spot.y;
 	}
 	// Ce qui ne sert pas maintenant se réduit à un point.
-	bool is_away = (tool >= 0 && (tool != task || work < 0.5))
+	bool is_away = (tool >= 0 && (task == ACT ? tool != held : (tool != task || work < 0.5)))
 			|| (limb == RESIDENT_LOAD && carry < 0.5)
 			|| (limb >= FIRST_LOAD && (carry < 0.5 || cargo != limb - FIRST_LOAD));
 	if (is_away) {
@@ -247,6 +274,10 @@ void vertex() {
 		pose_limb(NODE_POSITION_WORLD, 0, trunk_spot, trunk_normal);
 		spot = mix(trunk_spot, spot, UV2.x);
 		normal = mix(trunk_normal, normal, UV2.x);
+	}
+	if (task == ACT && held == BASKET && int(floor(UV2.y + 0.001)) == FIRST_TOOL + BASKET
+			&& distance(UV, BERRY) < 0.011) {
+		UV = CORN;
 	}
 	VERTEX = spot;
 	NORMAL = normalize(normal);

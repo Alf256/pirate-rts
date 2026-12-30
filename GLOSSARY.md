@@ -122,7 +122,10 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Ouverture | `FarmGate`, `SeaMap.gate_turn` | Passage dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs, tourné vers la ville ; la route s'arrête devant |
 | Cour | `FarmYard`, `SeaMap.farm_yard` | Place de la maison d'une exploitation, dans la même clôture que l'ouvrage ; gardée libre dès le début |
 | Équipe d'un champ | `FieldCrew`, `LabourersNode.show_hands` | Ouvriers qui parcourent ses rangs ; chaque niveau en ajoute un ; un décor |
-| Récolte visible | `CropHarvest` | Ouvriers qui coupent les plantes rang par rang, et plantes qui repoussent (`reaped`) ; un décor, sans lien avec les cargaisons |
+| Récolte visible | `CropHarvest` | Trajet des ouvriers qui coupent les plantes rang par rang, et plantes qui repoussent (`reaped`) ; un décor |
+| Saison d'un champ | `CropCycle` | De la terre nue à la récolte : pousse (`growth`), dorure (`gold`) et part récoltée (`reaped`) ; suit la cargaison du joueur, ou sa propre horloge chez les autres ; un décor |
+| Plants d'un champ | `FieldPlants` | Maïs, blé et gerbes d'un champ de nourriture, qui poussent et bougent au vent |
+| Travail d'un champ | `FieldWork`, `FieldHand` | Où travaillent les ouvriers d'un champ de nourriture, et la tâche de chacun : deux récoltent, les autres vivent dans la ferme |
 | Réseau de routes | `RoadNetwork`, `RoadMesh` | Les routes d'un port réunies en une seule chaussée : tronçons (`branches`), croisements et petites places (`squares`) |
 | Bord de route | `Roadside` | Bordure (`kerb`), galets (`pebble`), planches (`plank`), bornes (`borne`) et lanternes (`lamp`) d'une chaussée |
 | Porteurs | `Porters` | Ceux qui mènent la charrette d'un bâtiment qui consomme des ressources, et apportent le chargement (`cargo`) d'une recette, d'un navire ou d'une recrue |

@@ -6,6 +6,8 @@ extends Node3D
 
 ## Gestes, dans l'ordre du shader.
 enum Task { AXE, PICK, SCYTHE, BASKET, GUN, HAMMER }
+## Geste réglé image par image par `FieldHand` : `ACT` dans le shader.
+const ACT: int = 30
 
 ## Geste de chaque ressource. Tout ce qui se bâtit se fait au marteau.
 const TASKS: Dictionary[int, Task] = {
@@ -64,6 +66,10 @@ var _places: Array[Vector3] = []
 var _trips: Array[HomeTrip] = []
 var _starts: Array[Vector3] = []
 var _is_homeward: bool = false
+## Dans un champ, chacun a sa tâche : le champ, le rang du premier d'entre eux, puis chacun.
+var _field: FieldWork
+var _first: int = 0
+var _hands: Array[FieldHand] = []
 
 @onready var _figures: Node3D = $Figures
 
@@ -94,8 +100,20 @@ func show_hands(count: int) -> void:
 	while _meshes.size() < count and not _absent.is_empty():
 		_meshes.append(_absent.pop_front())
 		(_meshes[-1] as MeshInstance3D).visible = true
-	_set_all(&"task", _shown_task)
+	if _field == null:
+		_set_all(&"task", _shown_task)
 	_is_idle = false
+
+
+## Ils vivent dans ce champ, chacun à sa tâche. `first` : le rang du premier d'entre eux parmi
+## tous ceux du champ. À dire une fois, après `set_faction`.
+func live_in(field: FieldWork, first: int) -> void:
+	_field = field
+	_first = first
+	_is_working = true
+	_task = Task.SCYTHE
+	for figure: MeshInstance3D in _meshes:
+		_hands.append(FieldHand.create(figure, _strollers[figure], field, first + _hands.size()))
 
 
 ## Ils attendent, sans outil.
@@ -116,6 +134,9 @@ func show_work(place: Vector3, direction: Vector2, goods: int = Goods.NONE) -> v
 ## Tout de suite en rang devant leur ouvrage, sans s'y rendre.
 func settle() -> void:
 	_line = 1.0
+	if _field != null:
+		_roam(0.0)
+		return
 	for index: int in _meshes.size():
 		(_meshes[index] as MeshInstance3D).position = _in_line(index)
 
@@ -128,8 +149,12 @@ func go_home(way: Array[Vector3], is_late: bool) -> void:
 	_is_homeward = true
 	if _trips.is_empty():
 		for index: int in _meshes.size():
-			_trips.append(HomeTrip.along(way, index * HOME_GAP))
-			_starts.append((_meshes[index] as MeshInstance3D).global_position - way[0])
+			var own: Array[Vector3] = way
+			if _field != null:
+				own = _hands[index].way_home(way)
+				_work = 1.0
+			_trips.append(HomeTrip.along(own, 0.0 if _field != null else index * HOME_GAP))
+			_starts.append((_meshes[index] as MeshInstance3D).global_position - own[0])
 			_strollers[_meshes[index]].start_here()
 	if is_late:
 		for index: int in _trips.size():
@@ -175,6 +200,9 @@ func _process(delta: float) -> void:
 	if is_away():
 		_travel(delta)
 		return
+	if _field != null:
+		_roam(delta)
+		return
 	if _is_idle and not _is_working and position.is_equal_approx(_target):
 		return
 	var yaw: float = _work_yaw if _is_working else _glide.yaw
@@ -202,6 +230,11 @@ func _process(delta: float) -> void:
 		gait.advance(before[index].distance_to(figure.global_position), delta)
 		gait.show_on(figure)
 		_is_idle = _is_idle and gait.walk == 0.0
+
+
+func _roam(delta: float) -> void:
+	for index: int in _meshes.size():
+		_hands[index].advance(delta)
 
 
 func _show_task() -> void:

@@ -90,6 +90,11 @@ var _workers: LabourersNode
 var _workers_faction: int = -1
 var _house: FarmhouseNode
 var _harvest: CropHarvest
+## Un champ de nourriture exploité : le maïs, ceux qui y vivent et l'avancée de la cargaison.
+var _field: FieldWork
+## Vrai quand sa pousse suit le compte à rebours de son propriétaire.
+var _is_followed: bool = false
+var _is_resting: bool = false
 var _plants: MeshInstance3D
 var _is_reaping: bool = false
 ## Le chemin du retour, refait quand la maison ou la clôture change.
@@ -151,8 +156,9 @@ func show_state(state: int) -> void:
 		return
 	_state = state
 	_harvest = CropHarvest.create(_layout) if (
-		state == OPENED and _goods in Forest.FIELDS and not _is_camp()
+		state == OPENED and _goods == Goods.SPICES
 	) else null
+	_field = null
 	_plants = null
 	if _pickers != null:
 		_pickers.queue_free()
@@ -208,6 +214,24 @@ func show_state(state: int) -> void:
 		ConstructionStage.show_layers(model, 2)
 	if _harvest != null:
 		_plants = plants_of(model)
+	elif _has_corn():
+		_field = FieldWork.create(
+			self, FieldPlants.plant_in(model, false, _layout), _layout, MapSpace.to_map(position),
+			-_body.rotation.y, _ground
+		)
+		set_process(true)
+
+
+func _has_corn() -> bool:
+	return _state == OPENED and _goods == Goods.FOOD and not _is_camp()
+
+
+## Où en est la cargaison de nourriture, de 0 à 1 (`CropCycle.share_of`), ou -1 si on n'en sait
+## rien : c'est le champ d'un autre.
+func show_growth(share: float) -> void:
+	_is_followed = share >= 0.0
+	if _field != null and _is_followed:
+		_field.cycle.share = share
 
 
 ## Ses ouvriers, du camp de son propriétaire. Ils travaillent toute la journée, même quand la
@@ -226,6 +250,11 @@ func show_workers(
 		_workers.set_faction(faction)
 		_workers_faction = faction
 		_workers.position = _work_place()
+		if _field != null:
+			_workers.live_in(_field, 0)
+	if _field != null:
+		_field.path = _path
+	_is_resting = is_rest
 	if is_new or not (is_rest or _workers.is_away()):
 		_send_to_work()
 	if hands > 0:
@@ -238,7 +267,7 @@ func show_workers(
 	else:
 		_workers.come_back()
 	_show_reaping(_harvest != null and not is_rest and not _workers.is_away())
-	if _harvest != null:
+	if _harvest != null or _field != null:
 		_show_pickers(faction, is_rest)
 	if _wheat != null:
 		_wheat.show_workers(faction, _level, is_rest, _path)
@@ -249,9 +278,12 @@ func _show_pickers(faction: int, is_rest: bool) -> void:
 	if _pickers == null:
 		_pickers = FieldCrew.new()
 		add_child(_pickers)
-		_pickers.setup(
-			_layout, Goods.SPICES, PICKERS_START, MapSpace.to_map(position), -_body.rotation.y, _ground
-		)
+		if _field != null:
+			_pickers.settle_in(_field, LabourersNode.TEAM, _ground)
+		else:
+			_pickers.setup(
+				_layout, Goods.SPICES, PICKERS_START, MapSpace.to_map(position), -_body.rotation.y, _ground
+			)
 	_pickers.show_crew(faction, _level - 1, is_rest, _path)
 
 
@@ -272,10 +304,14 @@ func _show_wheat(yard: FarmYard) -> void:
 ## Un quart de tour ou plus : l'ouverture d'une exploitation sans paroi regarde son port.
 func show_turn(turn: float) -> void:
 	_body.rotation.y = -turn
+	if _field != null:
+		_field.turn = turn
 
 
 ## Part du champ récoltée pendant ce tour.
 func reaped() -> float:
+	if _field != null:
+		return _field.cycle.reaped()
 	return 0.0 if _harvest == null else _harvest.reaped
 
 
@@ -579,7 +615,14 @@ func workers() -> LabourersNode:
 	return _workers
 
 
+## Son maïs, ou null.
+func field() -> FieldWork:
+	return _field
+
+
 func _send_to_work() -> void:
+	if _field != null:
+		return
 	var direction: Vector2 = TO_GAME if _goods == Goods.FURS else TO_WORK
 	if _harvest != null:
 		direction = _harvest.heading()
@@ -598,6 +641,8 @@ func _work_place() -> Vector3:
 	var spot: Vector2
 	if _is_camp():
 		spot = CAMP_SPOTS[_goods]
+	elif _field != null:
+		spot = _field.halves[0].stand
 	else:
 		spot = _harvest.stand if _harvest != null else DepositLayouts.WORK_SPOTS[_goods][_layout]
 	return _on_ground(MapSpace.to_map(position) + spot.rotated(-_body.rotation.y))
@@ -605,7 +650,7 @@ func _work_place() -> Vector3:
 
 func _show_reaping(is_reaping: bool) -> void:
 	_is_reaping = is_reaping
-	set_process(_is_reaping or is_choice())
+	set_process(_is_reaping or is_choice() or _field != null)
 
 
 ## Les plants que l'on récolte dans ce modèle.
@@ -653,6 +698,8 @@ func show_choice(is_choice: bool) -> void:
 	if is_choice:
 		_ring.show_range(RING_RADIUS, BuildingPlacement.FREE, CHOICE_WIDTH)
 		_ghost = FactionModels.create(_opened_model())
+		if _goods == Goods.FOOD and not _is_camp():
+			FieldPlants.plant_in(_ghost, false, _layout).show_grown()
 		_ghost.transform = _body.transform
 		if _is_camp():
 			_ghost.rotate_object_local(Vector3.UP, CAMP_TURN)
@@ -668,7 +715,7 @@ func show_choice(is_choice: bool) -> void:
 		if _ghost_house != null:
 			_ghost_house.queue_free()
 			_ghost_house = null
-		set_process(_is_reaping)
+		set_process(_is_reaping or _field != null)
 
 
 ## La maison telle qu'elle se dressera, pendant ce choix.
@@ -696,6 +743,12 @@ func _process(delta: float) -> void:
 		_harvest.advance(delta)
 		_send_to_work()
 		_plants.set_instance_shader_parameter(&"reaped", _harvest.reaped)
+	if _field != null:
+		if not _is_followed and not _is_resting:
+			_field.cycle.advance(delta)
+		_field.show()
+		if _wheat != null:
+			_wheat.show_share(_field.cycle.share)
 	if not is_choice():
 		return
 	var beat: float = sin(Time.get_ticks_msec() / 1000.0 * CHOICE_BEAT)
