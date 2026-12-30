@@ -134,6 +134,8 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Niveaux du village, chantier indigène | `FactionModels.VILLAGE_LEVELS`, `FactionModels.VILLAGE_SITE`, `Balance.upgrade_price` | Ce que chaque niveau ajoute à El pueblo et à son grenier, la hutte en construction, et le prix d'un niveau pour un camp, en bonheur pour les deux derniers |
 | Charrette d'exploitation | `FarmCart` | Charrette qui porte au dépôt les cargaisons d'une exploitation : elle en prend une dans la réserve (`LOAD`), va au dépôt (`OUT`) et revient (`BACK`) ; la nuit, elle rentre au dépôt (`REST`) et y dort (`is_resting`) |
 | Bûcherons | `WoodcutterCrew`, `WoodcutterDisplay` | Les quatre figurants d'une scierie, chacun à un arbre qu'elle abat (`PlayerView.fellings`) ; un décor, que personne ne commande |
+| Ébranchage | `Limbing`, `LimbedTree`, `TreeParts` | Ce qu'un bûcheron fait de l'arbre tombé : ses branches enlevées par paquets, puis son tronc coupé en billes ; un décor |
+| Bille | `Billet` | Morceau de tronc qu'un bûcheron rapporte sur l'épaule |
 | Scierie | `Building.SAWMILL`, `Sawmill` | Exploitation du bois, posée où le joueur veut près des arbres ; `ExploitationSystem` la fait travailler |
 | Cabane de pêcheur | `Building.FISHING_HUT` | Exploitation du rivage, qui rapporte de la nourriture sans gisement ; bâtie au bord de l'eau (`Building.is_coastal`), elle regarde le large. `Building.HARVESTS` dit ce que rapporte un bâtiment qui est une exploitation |
 | Barque de pêche | `ShipClass.FISHING_BOAT`, `Port.boat_id` | Petit bateau d'une cabane de niveau 3, que son joueur mène aux bancs de poissons (`FishingSystem`) ; elle n'est pas de la flotte. Celle des Pirates est une pirogue (`PIRAGUA`) |
