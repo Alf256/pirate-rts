@@ -5,16 +5,20 @@ extends Node3D
 var _map: SeaMap = SeaMap.open_sea()
 var _ground: Callable
 var _sight: Callable
+var _falling: Callable
 var _crews: Dictionary[Vector2, WoodcutterCrew] = {}
 var _owners: Dictionary[Vector2, int] = {}
 
 
 ## `ground` donne la hauteur du sol en un point de la carte. `sight` dit si le joueur voit un
-## point : personne ne se montre ailleurs.
-func setup(map: SeaMap, ground: Callable, sight: Callable = Callable()) -> void:
+## point : personne ne se montre ailleurs. `falling` donne l'arbre qui tombe, ou null.
+func setup(
+	map: SeaMap, ground: Callable, sight: Callable = Callable(), falling: Callable = Callable()
+) -> void:
 	_map = map
 	_ground = ground
 	_sight = sight
+	_falling = falling
 
 
 func show_view(view: PlayerView) -> void:
@@ -45,7 +49,7 @@ func crew_at(place: Vector2) -> WoodcutterCrew:
 func _hire(place: Vector2, port: Port, index: int, view: PlayerView) -> void:
 	var crew := WoodcutterCrew.new()
 	add_child(crew)
-	crew.setup(_map, _ground, _sight)
+	crew.setup(_map, _ground, _sight, _falling)
 	crew.live_in(
 		view.players[port.owner_id].faction,
 		Doorway.of_building(_map, port, index, view.balance())[0], place

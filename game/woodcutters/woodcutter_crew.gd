@@ -1,15 +1,21 @@
 class_name WoodcutterCrew
 extends Node3D
 ## Les quatre bûcherons d'une scierie. Chacun prend un arbre de la cargaison en cours, y marche,
-## le frappe jusqu'à ce qu'il tombe, puis rentre. La nuit, tous rentrent.
+## le frappe jusqu'à ce qu'il tombe, l'ébranche (`Limbing`) et rapporte une bille. La nuit, tous
+## rentrent.
 
-## Du tronc au bûcheron, en unités de carte.
+## Du tronc au ouistiti qui l'abat, en unités de carte. Un bûcheron se place d'après sa hache.
 const REACH: float = 0.75
 ## Hauteur du sol que l'eau ne couvre jamais.
 const DRY: float = 0.25
 ## Allure en unités par seconde. Un arbre lointain les presse : ils y sont en `HURRY` secondes.
 const PACE: float = 1.6
 const HURRY: float = 6.0
+## Avec une bille sur l'épaule, il ne court pas.
+const LOADED_PACE: float = 1.15
+const LOADED_HURRY: float = 14.0
+## Il se met de préférence derrière l'arbre couché, face à qui regarde la carte de face.
+const FRONT := Vector2(1, 1)
 ## Écart entre deux points du chemin, pour suivre le relief.
 const STEP: float = 1.0
 ## Le chemin du scieur, de la halle à sa porte, dans `WaysHome`.
@@ -28,11 +34,23 @@ class Woodcutter:
 	var pace: float = PACE
 	## Direction de l'arbre.
 	var aim: Vector2
+	## Où il regarde en le frappant.
+	var facing: Vector2
+	## Ses gestes, ou null pour un ouistiti, qui n'a que celui de son métier.
+	var pose: WorkPose
+	var strokes: AxeStrokes
+	var chopping: float = 0.0
+	## Ce qu'il fait de l'arbre tombé, ou null.
+	var limbing: Limbing
+	var billet: Billet
+	var billet_from: Transform3D
 
 
 var _map: SeaMap
 var _ground: Callable
 var _sight: Callable
+## Donne l'arbre qui tombe, ou null.
+var _falling: Callable
 var _place: Vector2
 var _gate: Doorway
 ## De la halle à la porte du scieur, dans la scène.
@@ -43,10 +61,13 @@ var _is_rest: bool = false
 var _time: float = 0.0
 
 
-func setup(map: SeaMap, ground: Callable, sight: Callable) -> void:
+func setup(
+	map: SeaMap, ground: Callable, sight: Callable, falling: Callable = Callable()
+) -> void:
 	_map = map
 	_ground = ground
 	_sight = sight
+	_falling = falling
 
 
 ## `gate` : la façade de la scierie, au milieu de `place`.
@@ -63,6 +84,10 @@ func live_in(faction: int, gate: Doorway, place: Vector2) -> void:
 		cutter.stroller = Stroller.new(figure)
 		figure.visible = false
 		figure.set_instance_shader_parameter(&"task", LabourersNode.Task.AXE)
+		var paint: ShaderMaterial = figure.material_override
+		if paint != null and paint.shader == FactionModels.PEOPLE["people"]:
+			cutter.pose = WorkPose.new(figure)
+			cutter.strokes = AxeStrokes.new(cutter.pose, self)
 		_crew.append(cutter)
 
 
@@ -119,7 +144,9 @@ func _busy() -> Array[Woodcutter]:
 
 
 func _is_felling(cutter: Woodcutter) -> bool:
-	return not _is_rest and cutter.tree in _trees and not cutter.trip.is_away()
+	return (
+		not _is_rest and cutter.tree in _trees and cutter.limbing == null and not cutter.trip.is_away()
+	)
 
 
 func _send(cutter: Woodcutter, tree: int) -> void:
@@ -127,9 +154,21 @@ func _send(cutter: Woodcutter, tree: int) -> void:
 	var spot: Vector2 = MapSpace.to_map(trunk.origin)
 	cutter.aim = _side_of(spot, MapSpace.to_map(FallingTree.heading(trunk.origin)))
 	cutter.tree = tree
-	cutter.trip = HomeTrip.along(_way_from(spot - cutter.aim * REACH))
+	var reach := Vector2(REACH, 0.0)
+	if cutter.pose != null:
+		reach = AxeStrokes.reach_standing(_radius_of(tree))
+	cutter.facing = cutter.aim.rotated(-reach.angle())
+	cutter.chopping = 0.0
+	cutter.trip = HomeTrip.along(_way_from(spot - cutter.aim * reach.length()))
 	cutter.pace = maxf(PACE, cutter.trip.length / HURRY)
 	cutter.trip.finish()
+
+
+func _radius_of(tree: int) -> float:
+	var model: Mesh = Vegetation.model_of(_map.forest().species_of(tree))
+	if model == null:
+		return AxeStrokes.BITE
+	return TreeParts.of(model).radius * _map.forest().place_of(tree).basis.get_scale().y
 
 
 ## D'où frapper : à l'opposé de la chute, ou du côté le plus haut s'il y a de l'eau.
@@ -156,23 +195,121 @@ func _process(delta: float) -> void:
 
 
 func _move(cutter: Woodcutter, delta: float, index: int) -> void:
+	if cutter.limbing != null:
+		_limb(cutter, delta)
+		return
 	var is_homeward: bool = _is_rest or cutter.tree not in _trees
+	if is_homeward and not _is_rest and not cutter.trip.is_away() and _starts_limbing(cutter):
+		return
 	cutter.trip.advance(cutter.pace * delta, is_homeward)
 	if cutter.stroller.is_home(cutter.trip):
 		cutter.stroller.forget()
 		cutter.figure.visible = false
+		if cutter.billet != null:
+			cutter.billet.queue_free()
+			cutter.billet = null
 		if is_homeward and cutter.tree not in _trees:
 			cutter.tree = Forest.NO_TREE
 		return
 	var place: Vector3 = cutter.trip.place()
-	cutter.figure.visible = not _sight.is_valid() or _sight.call(MapSpace.to_map(place))
+	cutter.figure.visible = _is_seen(MapSpace.to_map(place))
 	var is_felling: bool = _is_felling(cutter)
 	var heading: Vector3 = cutter.trip.heading(is_homeward)
 	if is_felling:
-		heading = MapSpace.to_scene(cutter.aim)
+		heading = MapSpace.to_scene(cutter.facing)
 	cutter.stroller.go(place, atan2(-heading.z, heading.x), delta, true)
-	cutter.stroller.act(float(is_felling), 0.0, delta)
-	cutter.figure.set_instance_shader_parameter(&"phase", LabourersNode.beat(_time, index))
+	if cutter.pose == null:
+		cutter.stroller.act(float(is_felling), 0.0, delta)
+		cutter.figure.set_instance_shader_parameter(&"phase", LabourersNode.beat(_time, index))
+	elif is_felling:
+		cutter.chopping += delta
+		var trunk: Vector3 = _on_ground(_map.forest().position_of(cutter.tree))
+		cutter.strokes.strike(
+			cutter.chopping + index * AxeStrokes.BEAT * 0.37, false,
+			trunk + Vector3.UP * Limbing.WOOD_HEIGHT, delta
+		)
+	elif cutter.billet != null:
+		Limbing.hold_loaded(cutter.pose, delta)
+		_show_billet(cutter)
+	else:
+		cutter.pose.rest(delta)
+
+
+## Son arbre vient de tomber sous ses yeux. Faux s'il n'y a rien à ébrancher : il rentre.
+func _starts_limbing(cutter: Woodcutter) -> bool:
+	if cutter.pose == null or cutter.billet != null or ArtStyle.is_cartoon or not _falling.is_valid():
+		return false
+	var root: Vector2 = _map.forest().position_of(cutter.tree)
+	if _falling.call(cutter.tree) == null or not _is_seen(root):
+		return false
+	var trunk: Transform3D = _map.forest().place_of(cutter.tree)
+	var side: Vector2 = MapSpace.to_map(FallingTree.heading(trunk.origin)).orthogonal()
+	if side.dot(FRONT) < 0.0:
+		side = -side
+	# Il reste au sec.
+	if _ground.call(root - side) < DRY and _ground.call(root + side) > DRY:
+		side = -side
+	cutter.pose.put(&"act_axe", 0.0)
+	cutter.limbing = Limbing.new(
+		cutter.pose, cutter.strokes, MapSpace.to_map(cutter.trip.place()),
+		MapSpace.to_yaw(cutter.facing.angle()), root, side
+	)
+	return true
+
+
+func _limb(cutter: Woodcutter, delta: float) -> void:
+	var limbing: Limbing = cutter.limbing
+	var is_seen: bool = _is_seen(limbing.place)
+	if limbing.wants_tree():
+		var fallen: FallingTree = _falling.call(cutter.tree)
+		if fallen != null:
+			limbing.tree = LimbedTree.take(fallen, limbing.facing(), _on_ground)
+		if limbing.tree != null:
+			add_child(limbing.tree)
+			fallen.queue_free()
+	if limbing.wants_tree() or not is_seen or (_is_rest and limbing.billet == null):
+		_stop_limbing(cutter)
+		return
+	limbing.advance(delta)
+	cutter.figure.visible = true
+	cutter.stroller.go(_on_ground(limbing.place), limbing.yaw, delta, true)
+	if limbing.billet != null:
+		if cutter.billet == null:
+			cutter.billet = limbing.billet
+			cutter.billet_from = cutter.billet.transform
+			add_child(cutter.billet)
+		_show_billet(cutter, limbing.lifted())
+	if limbing.is_done():
+		_stop_limbing(cutter)
+
+
+## Il rentre, avec sa bille s'il en a une. Ce qui reste de l'arbre disparaît.
+func _stop_limbing(cutter: Woodcutter) -> void:
+	var limbing: Limbing = cutter.limbing
+	cutter.limbing = null
+	cutter.pose.put(&"act_axe", 0.0)
+	if limbing.tree != null:
+		limbing.tree.leave()
+	cutter.trip = HomeTrip.along(_way_from(limbing.place))
+	cutter.pace = maxf(PACE, cutter.trip.length / HURRY)
+	if cutter.billet != null:
+		cutter.pace = maxf(LOADED_PACE, cutter.trip.length / LOADED_HURRY)
+	else:
+		cutter.pose.put(&"held", LabourersNode.Task.AXE)
+
+
+## `share` : de l'herbe, 0, à son épaule, 1.
+func _show_billet(cutter: Woodcutter, share: float = 1.0) -> void:
+	var held: Transform3D = Limbing.on_shoulder(cutter.figure, cutter.stroller.gait.stride)
+	if share < 1.0:
+		held = cutter.billet_from.interpolate_with(held, share)
+		held.origin += Vector3.UP * sin(share * PI) * 0.15
+	cutter.billet.global_transform = held
+	cutter.billet.visible = cutter.figure.visible
+
+
+func _is_seen(place: Vector2) -> bool:
+	return not _sight.is_valid() or _sight.call(place)
 
 
 ## De cette place à la porte, en contournant le domaine par sa clôture.

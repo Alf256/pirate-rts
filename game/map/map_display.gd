@@ -21,6 +21,9 @@ const LOW_PLANTS_ZOOM: float = 70.0
 const FINE_TREES_ZOOM: float = 48.0
 ## Au-delà, les arbres disparaissent d'un coup : début d'un essai, ou retour d'un joueur.
 const MOST_FALLING: int = 8
+## Longueur d'un arbre couché, et plus forte pente qu'il épouse.
+const TREE_LENGTH: float = 2.4
+const STEEPEST_FALL: float = 0.6
 ## Du coup de canon à l'impact, à terre.
 const FLIGHT: float = 0.55
 ## Secondes que met le sol à prendre sa nouvelle forme. À la pelle, un peu plus que le temps entre
@@ -263,8 +266,26 @@ func _place_of(tree: int) -> Transform3D:
 
 func _remove_tree(tree: int, is_seen: bool) -> void:
 	for plants: Vegetation in _forests:
-		if plants.fell(tree, is_seen):
+		if plants.fell(tree, is_seen, _slope_under(tree) if is_seen else 0.0):
 			break
+
+
+## L'arbre qui tombe ou vient de tomber, ou null.
+func falling_tree(tree: int) -> FallingTree:
+	for plants: Vegetation in _forests:
+		var falling: FallingTree = plants.falling(tree)
+		if falling != null:
+			return falling
+	return null
+
+
+## Pente du sol où il se couchera, en radians. Il ne s'enfonce pas dans l'eau.
+func _slope_under(tree: int) -> float:
+	var root: Vector3 = _map.forest().place_of(tree).origin
+	var foot: Vector2 = MapSpace.to_map(root)
+	var tip: Vector2 = foot + MapSpace.to_map(FallingTree.heading(root)) * TREE_LENGTH
+	var rise: float = maxf(ground_height(tip), 0.0) - maxf(ground_height(foot), 0.0)
+	return clampf(atan2(rise, TREE_LENGTH), -STEEPEST_FALL, STEEPEST_FALL)
 
 
 ## Donne au sol les images du paysage. Les marques entourent les ports et les champs.

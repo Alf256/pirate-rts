@@ -93,6 +93,8 @@ var _tall_plants: Dictionary[MultiMeshInstance3D, StringName] = {}
 var _places: Dictionary[MultiMeshInstance3D, PackedVector2Array] = {}
 ## Rang dans la forêt de chaque arbre encore debout, dans l'ordre où il est dessiné.
 var _trees: Dictionary[MultiMeshInstance3D, PackedInt32Array] = {}
+## Ceux qui tombent ou viennent de tomber.
+var _falling: Dictionary[int, FallingTree] = {}
 ## Premier et dernier rang des arbres de chaque espèce, debout ou non.
 var _ranges: Dictionary[MultiMeshInstance3D, Vector2i] = {}
 var _tile: Rect2
@@ -120,6 +122,11 @@ static func material() -> ShaderMaterial:
 	return CartoonPlants.MATERIAL if _is_cartoon else MATERIAL
 
 
+## Le modèle détaillé d'une espèce, ou null. À appeler après `load_models`.
+static func model_of(species: StringName) -> Mesh:
+	return _meshes.get(species)
+
+
 func grow(forest: Forest, grove: Forest.Grove) -> void:
 	_tile = grove.area
 	for model: StringName in grove.trees:
@@ -142,8 +149,9 @@ func grow(forest: Forest, grove: Forest.Grove) -> void:
 		_low_plants.append(_plant(model, plants[model]))
 
 
-## Fait disparaître cet arbre. Renvoie faux s'il ne pousse pas ici.
-func fell(tree: int, is_seen: bool) -> bool:
+## Fait disparaître cet arbre. `slope` : pente du sol là où il tombe. Renvoie faux s'il ne pousse
+## pas ici.
+func fell(tree: int, is_seen: bool, slope: float = 0.0) -> bool:
 	if tree < _first_tree or tree > _last_tree:
 		return false
 	for trees: MultiMeshInstance3D in _trees:
@@ -155,13 +163,23 @@ func fell(tree: int, is_seen: bool) -> bool:
 		if is_seen:
 			var falling := FallingTree.new()
 			add_child(falling)
-			falling.fall(trees.multimesh.mesh, material(), trees.multimesh.get_instance_transform(index))
+			falling.fall(
+				_meshes[_tall_plants[trees]], material(),
+				trees.multimesh.get_instance_transform(index), slope
+			)
+			_falling[tree] = falling
+			falling.tree_exiting.connect(func() -> void: _falling.erase(tree))
 		_uproot(trees, index, last)
 		ranks[index] = ranks[last]
 		ranks.resize(last)
 		_trees[trees] = ranks
 		return true
 	return false
+
+
+## L'arbre qui tombe ou vient de tomber, ou null.
+func falling(tree: int) -> FallingTree:
+	return _falling.get(tree)
 
 
 ## Montre cet arbre à `place`, plus petit tant qu'il grandit. Renvoie faux s'il ne pousse

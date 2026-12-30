@@ -84,7 +84,9 @@ func _ready() -> void:
 	)
 	_deposits.show_deposits(_map, _map_display.ground_height)
 	_worksites.setup(_map, _map_display.ground_height)
-	_woodcutters.setup(_map, _map_display.ground_height, _fog.is_in_sight)
+	_woodcutters.setup(
+		_map, _map_display.ground_height, _fog.is_in_sight, _map_display.falling_tree
+	)
 	_roads.setup(_map_display.surface_height)
 	_soldiers.setup(_map_display.ground_height, _map_display.dug_rise)
 	_soldiers_hover.setup(_soldiers)

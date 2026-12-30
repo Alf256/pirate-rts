@@ -130,6 +130,16 @@ func place_of(tree: int) -> Transform3D:
 	return _places[tree]
 
 
+## Son espèce, ou "" s'il a été planté à part.
+func species_of(tree: int) -> StringName:
+	for grove: Grove in groves:
+		for species: StringName in grove.trees:
+			var ranks: PackedInt32Array = grove.trees[species]
+			if tree >= ranks[0] and tree <= ranks[-1]:
+				return species
+	return &""
+
+
 ## Arbres à moins de `reach` d'un point.
 func near(center: Vector2, reach: float) -> PackedInt32Array:
 	var found: PackedInt32Array = []
