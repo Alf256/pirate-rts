@@ -112,20 +112,24 @@ func has_prey() -> bool:
 	return _prey != NONE
 
 
-## Elle s'arrête là pour brouter. `is_fit` dit si l'on peut la tirer en ce point de la carte ; sinon
-## une autre prend sa place, à qui l'on n'y voit rien. Renvoie faux si aucune ne convient.
-func hold_prey(is_fit: Callable) -> bool:
+## Elle s'arrête là pour brouter. `effort` dit ce qu'il en coûte d'aller en ce point de la carte,
+## ou INF : la moins loin prend sa place, et l'on n'y voit rien. Renvoie faux si aucune ne convient.
+func hold_prey(effort: Callable) -> bool:
+	var best: int = NONE
+	var least: float = INF
 	for index: int in range(_prey, -1, -1):
-		var spot: Vector3 = transform * pose(index, _time).origin
-		if not is_fit.call(MapSpace.to_map(spot)):
-			continue
-		var walk: Walk = _walks[index]
-		_walks[index] = _walks[_prey]
-		_walks[_prey] = walk
-		_held_at = _time
-		return true
-	release()
-	return false
+		var cost: float = effort.call(MapSpace.to_map(transform * pose(index, _time).origin))
+		if cost < least:
+			least = cost
+			best = index
+	if best == NONE:
+		release()
+		return false
+	var walk: Walk = _walks[best]
+	_walks[best] = _walks[_prey]
+	_walks[_prey] = walk
+	_held_at = _time
+	return true
 
 
 func prey_place() -> Vector2:

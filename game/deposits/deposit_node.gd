@@ -97,6 +97,7 @@ var _is_followed: bool = false
 var _is_resting: bool = false
 ## Un camp de trappeurs exploité, et le troupeau d'à côté.
 var _camp: TrapperCamp
+var _roads: Array[PackedVector2Array] = []
 var _herd: Herd
 var _domain: FarmDomain
 var _plants: MeshInstance3D
@@ -288,7 +289,7 @@ func _meet_camp() -> void:
 	_camp.path = _path
 	_camp.herd = _herd
 	if _domain != null:
-		_camp.enclose(_domain)
+		_camp.enclose(_domain, _roads)
 	if _herd != null:
 		_herd.has_hunters = true
 
@@ -386,6 +387,7 @@ func show_house(
 		if standing[extension]:
 			domain.settle(extension)
 	_enclose(yard, domain, roads)
+	_roads = roads
 	if _trails == null:
 		_trails = FarmTrails.new()
 		add_child(_trails)

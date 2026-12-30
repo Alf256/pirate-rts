@@ -80,21 +80,27 @@ func test_they_go_through_the_gate() -> void:
 func test_they_walk_around_the_waiting_cart() -> void:
 	_start(0)
 	var camp: TrapperCamp = _camp()
+	# Une route qui tourne en arrivant : la charrette y attend de biais.
+	var road: PackedVector2Array = [
+		Vector2(20, -20), Vector2(32, -14), Vector2(36, -11), camp._gate[0] + Vector2(0, 0.5),
+	]
+	_port().roads.append(road)
+	_display.show_view(_simulation.view_for(1))
+	assert_int(camp._cart.size()).is_greater(3)
 	for turn: int in 32:
 		var goal: Vector2 = CAMP + Vector2.from_angle(turn * TAU / 32.0) * 20.0
 		for way: Array in [[camp.post(0), goal], [goal, camp.post(0)]]:
 			var walked: PackedVector2Array = [way[0]]
 			walked.append_array(camp.way(way[0], way[1]))
 			assert_array(Geometry2D.intersect_polyline_with_polygon(walked, camp._cart)).is_empty()
-	var middle: Vector2 = camp._cart[0].lerp(camp._cart[2], 0.5)
-	assert_bool(camp._can_be_shot(middle)).is_false()
-	assert_bool(camp._can_be_shot(camp._cart[1])).is_false()
+	for point: Vector2 in camp._tail:
+		assert_bool(camp._can_be_shot(point)).is_false()
 
 
 func test_the_shot_scares_the_others_and_they_come_back() -> void:
 	_start(0)
 	_take_one()
-	_herd.hold_prey(func(_place: Vector2) -> bool: return true)
+	_herd.hold_prey(func(_place: Vector2) -> float: return 0.0)
 	_herd._time = 100.0
 	var before: Vector3 = _herd.shown_pose(0).origin
 	auto_free(_herd.shoot_prey(MapSpace.to_map(_herd.transform * before) + Vector2(3, 0)))

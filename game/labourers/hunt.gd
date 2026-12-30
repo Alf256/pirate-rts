@@ -24,8 +24,12 @@ const MATE_LATE: float = 0.4
 const LIFT_TIME: float = 1.5
 const STOOP_TIME: float = 0.75
 const LAY_TIME: float = 1.2
-const SMOKE: PackedScene = preload("res://game/combat/smoke_burst.tscn")
-const SMOKE_SIZE: float = 0.13
+const SHOT: Array[PackedScene] = [
+	preload("res://game/soldiers/musket_flash.tscn"),
+	preload("res://game/soldiers/musket_smoke.tscn"),
+]
+## Les soldats tirent en rang ; il est seul.
+const BORE := Vector3(0.04, 0.04, 0.04)
 const MUZZLE := Vector3(0.52, 0.42, 0.0)
 const KNEEL := Vector2(1, 0)
 const STOOP_POSE := Vector4(0.9, 0.9, -0.95, 0.0)
@@ -178,14 +182,15 @@ func _aim(delta: float) -> void:
 
 
 func _smoke() -> void:
-	var smoke: CPUParticles3D = SMOKE.instantiate()
-	smoke.top_level = true
-	_camp.add(smoke)
 	var body: Transform3D = _first.figure.global_transform.orthonormalized()
-	smoke.global_transform = body.translated_local(MUZZLE).scaled_local(Vector3.ONE * SMOKE_SIZE)
-	smoke.one_shot = true
-	smoke.finished.connect(smoke.queue_free)
-	smoke.emitting = true
+	for scene: PackedScene in SHOT:
+		var burst: CPUParticles3D = scene.instantiate()
+		burst.top_level = true
+		burst.emission_box_extents = BORE
+		_camp.add(burst)
+		burst.global_transform = body.translated_local(MUZZLE)
+		burst.finished.connect(burst.queue_free)
+		burst.emitting = true
 
 
 ## Il coupe, puis tire la peau vers la tête.
