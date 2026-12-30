@@ -30,6 +30,13 @@ func show_deposits(map: SeaMap, ground: Callable) -> void:
 		_nodes[deposit] = node
 
 
+## `herd_of` donne le troupeau d'un gisement, par son rang sur la carte, ou null.
+func show_herds(herd_of: Callable) -> void:
+	for index: int in _map.deposits.size():
+		if _map.deposits[index].goods == Goods.FURS:
+			_nodes[_map.deposits[index]].set_herd(herd_of.call(index))
+
+
 func show_view(view: PlayerView) -> void:
 	_ports = view.ports
 	# Une exploitation dort la nuit, sauf un camp de coureurs des bois. Chez les Indigènes, il lui

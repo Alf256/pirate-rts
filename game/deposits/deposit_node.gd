@@ -95,6 +95,10 @@ var _field: FieldWork
 ## Vrai quand sa pousse suit le compte à rebours de son propriétaire.
 var _is_followed: bool = false
 var _is_resting: bool = false
+## Un camp de trappeurs exploité, et le troupeau d'à côté.
+var _camp: TrapperCamp
+var _herd: Herd
+var _domain: FarmDomain
 var _plants: MeshInstance3D
 var _is_reaping: bool = false
 ## Le chemin du retour, refait quand la maison ou la clôture change.
@@ -252,8 +256,14 @@ func show_workers(
 		_workers.position = _work_place()
 		if _field != null:
 			_workers.live_in(_field, 0)
+		elif _goods == Goods.FURS and not _is_camp() and not ArtStyle.is_cartoon:
+			_camp = TrapperCamp.create(self, MapSpace.to_map(_work_place()), _ground)
+			_meet_camp()
+			_workers.hunt_from(_camp)
 	if _field != null:
 		_field.path = _path
+	if _camp != null:
+		_meet_camp()
 	_is_resting = is_rest
 	if is_new or not (is_rest or _workers.is_away()):
 		_send_to_work()
@@ -271,6 +281,21 @@ func show_workers(
 		_show_pickers(faction, is_rest)
 	if _wheat != null:
 		_wheat.show_workers(faction, _level, is_rest, _path)
+
+
+## Leur maison, leur clôture et leur troupeau du moment.
+func _meet_camp() -> void:
+	_camp.path = _path
+	_camp.herd = _herd
+	if _domain != null:
+		_camp.enclose(_domain)
+	if _herd != null:
+		_herd.has_hunters = true
+
+
+## Le troupeau de ce gisement de gibier.
+func set_herd(herd: Herd) -> void:
+	_herd = herd
 
 
 ## Dans un champ ou une plantation, un ouvrier de plus par niveau de la maison.
@@ -388,6 +413,9 @@ func show_house(
 	if _path == null or _path_state != state:
 		_path = _find_path(faction, level, bakery_level, yard, domain)
 		_path_state = state
+		if _camp != null:
+			_camp.forget_posts()
+	_domain = domain
 
 
 ## La réserve d'un camp indigène, un petit grenier sur pilotis, bâti ou en chantier.
@@ -621,7 +649,7 @@ func field() -> FieldWork:
 
 
 func _send_to_work() -> void:
-	if _field != null:
+	if _field != null or _camp != null:
 		return
 	var direction: Vector2 = TO_GAME if _goods == Goods.FURS else TO_WORK
 	if _harvest != null:
@@ -666,6 +694,11 @@ func _on_ground(place: Vector2) -> Vector3:
 
 
 func _dismiss_workers() -> void:
+	if _camp != null:
+		_camp.call_off()
+		_camp = null
+		if _herd != null:
+			_herd.has_hunters = false
 	if _workers != null:
 		_workers.queue_free()
 		_workers = null

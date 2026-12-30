@@ -121,7 +121,7 @@ func _check_all_work(title: String) -> void:
 		for step: int in 20:
 			crew._process(STEP)
 		_display.show_view(_view())
-		if crew.task() == LabourersNode.TASKS[Goods.FOOD]:
+		if crew.task() in [LabourersNode.TASKS[Goods.FOOD], LabourersNode.TASKS[Goods.FURS]]:
 			_check_the_field(crew, where)
 			continue
 		var figure: MeshInstance3D = _figures(crew)[0]

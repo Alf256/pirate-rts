@@ -63,6 +63,11 @@ func show_wildlife(
 	_settle_parrots(map, ground, felled)
 
 
+## Le troupeau de ce gisement, par son rang sur la carte, ou null.
+func herd_of(deposit: int) -> Herd:
+	return _herds.get(deposit)
+
+
 ## Un gisement hors de vue garde le nombre d'animaux que le joueur y a vu.
 func show_view(view: PlayerView) -> void:
 	for deposit: int in view.game_left:
