@@ -53,6 +53,9 @@ const int FIDDLE = 15;
 const int DANCE = 16;
 const int PRAY = 17;
 const int ACT = 30;
+// Dans l'image des personnages : le rouge des baies, et l'or qui les remplace pour le maïs.
+const vec2 BERRY = vec2(0.0104, 0.2285);
+const vec2 CORN = vec2(0.0733, 0.2285);
 // Longueur d'un bras, de l'épaule à la main.
 const float ARM = 0.3 * HEIGHT;
 // Main d'un bras au repos, et fût que l'on roule : `HAND` et `BARREL` dans kits.js.
@@ -271,6 +274,10 @@ void vertex() {
 		pose_limb(NODE_POSITION_WORLD, 0, trunk_spot, trunk_normal);
 		spot = mix(trunk_spot, spot, UV2.x);
 		normal = mix(trunk_normal, normal, UV2.x);
+	}
+	if (task == ACT && held == BASKET && int(floor(UV2.y + 0.001)) == FIRST_TOOL + BASKET
+			&& distance(UV, BERRY) < 0.011) {
+		UV = CORN;
 	}
 	VERTEX = spot;
 	NORMAL = normalize(normal);

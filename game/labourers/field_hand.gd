@@ -171,13 +171,15 @@ func _go_on(delta: float) -> void:
 	if not stop.is_under_way:
 		stop.is_under_way = true
 		_way = _field.way(_place, stop.place)
-	_put(&"carry", float(stop.is_loaded))
-	_put(&"cargo", Goods.FOOD if stop.is_loaded else Goods.NONE)
 	_put(&"held", LabourersNode.Task.AXE if stop.act == Act.CHOP and _way.is_empty() else NO_TOOL)
+	_carry(stop.is_loaded)
 	if not _way.is_empty():
 		_walk(HURRY if _is_reaping else STROLL, delta)
 		if stop.act == Act.SOW:
 			_sow(delta)
+		elif stop.is_loaded and not _field.is_wheat:
+			# Les deux mains sur le panier.
+			_hold(Vector4(0.75, 0.75, -0.04, 0.0), Vector4(0.45, 0.45, 0.6, 0.6), Vector2.ZERO, 1.0, delta, 6.0)
 		else:
 			_hold(Vector4.ZERO, Vector4.ZERO, Vector2.ZERO, 0.0, delta, 6.0)
 		return
@@ -188,6 +190,15 @@ func _go_on(delta: float) -> void:
 		_stops.pop_front()
 		if stop.act == Act.SOW and _seeds != null:
 			_seeds.emitting = false
+
+
+## Une gerbe sur l'épaule au champ de blé, un panier d'épis au champ de maïs.
+func _carry(is_loaded: bool) -> void:
+	var has_sheaf: bool = is_loaded and _field.is_wheat
+	_put(&"carry", float(has_sheaf))
+	_put(&"cargo", Goods.FOOD if has_sheaf else Goods.NONE)
+	if is_loaded and not has_sheaf:
+		_put(&"held", LabourersNode.Task.BASKET)
 
 
 func _walk(pace: float, delta: float) -> void:
