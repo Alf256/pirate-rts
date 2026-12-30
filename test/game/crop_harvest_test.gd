@@ -81,19 +81,24 @@ func test_my_field_follows_the_countdown_of_my_food() -> void:
 
 ## Terre nue, pousse, or, récolte : dans cet ordre, sans retour en arrière.
 func test_the_crops_grow_then_ripen_then_fall() -> void:
+	for is_wheat: bool in [true, false]:
+		_check_the_season(is_wheat)
+
+
+func _check_the_season(is_wheat: bool) -> void:
 	var cycle := CropCycle.new()
-	assert_float(cycle.growth(true)).is_equal(0.0)
-	assert_float(cycle.growth(false)).is_equal(0.0)
-	var before := Vector4.ZERO
+	cycle.is_wheat = is_wheat
+	assert_float(cycle.growth()).is_equal(0.0)
+	var before := Vector3.ZERO
 	for step: int in 100:
 		cycle.share = step / 100.0
-		var now := Vector4(cycle.growth(true), cycle.growth(false), cycle.gold(), cycle.reaped())
-		for axis: int in 4:
+		var now := Vector3(cycle.growth(), cycle.gold() if is_wheat else 1.0, cycle.reaped())
+		for axis: int in 3:
 			assert_float(now[axis]).is_greater_equal(before[axis])
-		if now.w > 0.0:
-			assert_vector(Vector3(now.x, now.y, now.z)).is_equal(Vector3.ONE)
+		if now.z > 0.0:
+			assert_vector(Vector2(now.x, now.y)).is_equal(Vector2.ONE)
 		before = now
-	assert_float(before.w).is_equal(1.0)
+	assert_float(before.z).is_equal(1.0)
 
 
 ## Deux récoltent, chacun sa moitié : à la fin, il ne reste pas un rang debout.
@@ -111,7 +116,7 @@ func test_two_of_them_reap_every_row_and_bring_it_home() -> void:
 		assert_bool(hand.is_reaping()).is_false()
 	var reapers: int = 0
 	for step: int in 300:
-		node.show_growth(lerpf(0.6, 0.9, step / 300.0))
+		node.show_growth(lerpf(0.4, 0.9, step / 300.0))
 		node._process(0.25)
 		crew._process(0.25)
 		var now: int = crew._hands.filter(func(hand: FieldHand) -> bool: return hand.is_reaping()).size()
@@ -127,6 +132,21 @@ func test_two_of_them_reap_every_row_and_bring_it_home() -> void:
 	crew._process(0.25)
 	for hand: FieldHand in crew._hands:
 		assert_bool(hand.is_reaping()).is_false()
+
+
+## De tout près, la caméra ne montre qu'un bout du champ : il vit quand même.
+func test_a_field_seen_from_close_up_still_lives() -> void:
+	var node: DepositNode = _open_field()
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 3.0
+	camera.current = true
+	for spot: Array in [[Vector2(4.5, 0.0), true], [Vector2(60.0, 0.0), false]]:
+		var place: Vector3 = node.field().on_ground(node.field().at(spot[0] as Vector2))
+		camera.look_at_from_position(place + Vector3(0, 20, 20), place)
+		node.field().show()
+		assert_bool(node.field().is_seen()).is_equal(spot[1] as bool)
 
 
 func _open_field() -> DepositNode:

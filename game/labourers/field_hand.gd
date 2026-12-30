@@ -13,14 +13,20 @@ const CHORES: Array[Chore] = [
 ]
 ## On sème au tout début, quand la terre est nue.
 const SOWING: float = 0.18
-## Les récolteurs partent un peu avant l'heure.
-const CALL: float = CropCycle.RIPE - 0.03
+## Les récolteurs partent un peu avant l'heure, en part du cycle.
+const EARLY: float = 0.03
 const STROLL: float = 0.95
 const HURRY: float = 1.7
 ## Le tour de reins des faucheurs, d'un bord à l'autre de leur passage.
 const SWAY: float = 0.5
+## Le cueilleur va d'un plant à l'autre, sans courir, puis s'arrête. Gestes par seconde.
+const PICK_PACE: float = 1.2
+const PICKS: float = 0.75
 const NO_TOOL: int = -1
 const AT: float = 0.03
+## Les deux mains sur le panier.
+const BASKET_POSE := Vector4(0.75, 0.75, -0.04, 0.0)
+const BASKET_ARMS := Vector4(0.45, 0.45, 0.6, 0.6)
 
 
 ## Où aller, ce qu'on y fait, combien de temps, et si l'on y va chargé.
@@ -112,9 +118,10 @@ func advance(delta: float) -> void:
 		return
 	_time += delta
 	var cycle: CropCycle = _field.cycle
-	if cycle.share < CALL:
+	var call: float = cycle.ripe() - EARLY
+	if cycle.share < call:
 		_has_reaped = false
-	if _rank < FieldWork.REAPERS and cycle.share >= CALL and not _has_reaped and not _is_reaping:
+	if _rank < FieldWork.REAPERS and cycle.share >= call and not _has_reaped and not _is_reaping:
 		_is_reaping = true
 		_stops.assign([Stop.new(_field.at(_field.halves[_rank].stand))])
 		_way = []
@@ -132,36 +139,52 @@ func advance(delta: float) -> void:
 
 func _reap(delta: float) -> void:
 	var cycle: CropCycle = _field.cycle
-	if cycle.reaped() >= CropHarvest.DONE or cycle.share < CALL:
+	if cycle.reaped() >= CropHarvest.DONE or cycle.share < cycle.ripe() - EARLY:
 		_is_reaping = false
-		_has_reaped = cycle.share >= CALL
+		_has_reaped = cycle.share >= cycle.ripe() - EARLY
 		# Il charge la gerbe sur son dos et la rapporte.
 		_stops.assign([
 			Stop.new(_place, Act.SET_DOWN, 1.4), Stop.new(_field.door(), Act.SET_DOWN, 1.4, true),
 		])
+		return
+	if not _field.is_wheat:
+		_pick(delta)
 		return
 	var half: CropHarvest = _field.halves[_rank]
 	var heading: Vector2 = half.heading().rotated(_field.turn)
 	var aside: Vector2 = heading.orthogonal() * SWAY * sin(_time * 0.9)
 	_place = _place.move_toward(_field.at(half.stand) + aside, HURRY * delta)
 	_yaw = lerp_angle(_yaw, -heading.angle(), 1.0 - exp(-6.0 * delta))
-	if _field.is_wheat:
-		# La faux part vite vers la gauche et revient lentement.
-		var beat: float = fposmod(_time * 0.66, 1.0)
-		var cut: float = smoothstep(0.0, 0.34, beat) - smoothstep(0.42, 1.0, beat)
-		_put(&"held", LabourersNode.Task.SCYTHE)
-		_hold(Vector4(0.7, 0.95, -0.34 - 0.1 * sin(beat * PI), lerpf(-0.95, 0.95, cut)),
-			Vector4(0.3, 0.6, 0.1, 0.1), Vector2.ZERO, 1.0, delta, 16.0)
-	else:
-		_put(&"held", LabourersNode.Task.BASKET)
-		_pick(delta)
+	# La faux part vite vers la gauche et revient lentement.
+	var beat: float = fposmod(_time * 0.66, 1.0)
+	var cut: float = smoothstep(0.0, 0.34, beat) - smoothstep(0.42, 1.0, beat)
+	_put(&"held", LabourersNode.Task.SCYTHE)
+	_hold(Vector4(0.7, 0.95, -0.34 - 0.1 * sin(beat * PI), lerpf(-0.95, 0.95, cut)),
+		Vector4(0.3, 0.6, 0.1, 0.1), Vector2.ZERO, 1.0, delta, 16.0)
 
 
-## Une main tend vers l'épi, l'autre tient le panier.
+## Il s'arrête devant le plant, tend la main vers l'épi, le pose dans son panier, puis passe au
+## suivant.
 func _pick(delta: float) -> void:
-	var reach: float = 0.5 - 0.5 * cos(_time * 3.0)
-	_hold(Vector4(lerpf(0.6, 1.6, reach), 0.7, -0.12, 0.25 * sin(_time * 0.9)),
-		Vector4(0.4, 0.5, 0.5, 1.0), Vector2.ZERO, 1.0, delta, 8.0)
+	var half: CropHarvest = _field.halves[_rank]
+	var goal: Vector2 = _field.at(half.stand)
+	var gap: float = _place.distance_to(goal)
+	var yaw: float = -half.pick_heading().rotated(_field.turn).angle()
+	_put(&"held", LabourersNode.Task.BASKET)
+	if gap > CropHarvest.PASS_WIDTH * 0.6:
+		yaw = -_place.angle_to_point(goal)
+	_place = _place.move_toward(goal, (PICK_PACE if gap < CropHarvest.PASS_WIDTH else HURRY) * delta)
+	_yaw = lerp_angle(_yaw, yaw, 1.0 - exp(-6.0 * delta))
+	if gap > AT:
+		_since = 0.0
+		_hold(BASKET_POSE, BASKET_ARMS, Vector2.ZERO, 1.0, delta, 6.0)
+		return
+	_since += delta
+	var beat: float = fposmod(_since * PICKS, 1.0)
+	# La main monte à l'épi, le casse d'un coup de poignet, puis descend au panier.
+	var reach: float = smoothstep(0.0, 0.35, beat) - smoothstep(0.55, 0.9, beat)
+	_hold(Vector4(lerpf(0.7, 1.75, reach), 0.75, lerpf(-0.2, 0.0, reach), 0.22 * reach),
+		Vector4(lerpf(0.55, 0.1, reach), 0.45, lerpf(0.7, 0.15, reach), 0.6), Vector2.ZERO, 1.0, delta, 9.0)
 
 
 func _go_on(delta: float) -> void:
@@ -179,7 +202,7 @@ func _go_on(delta: float) -> void:
 			_sow(delta)
 		elif stop.is_loaded and not _field.is_wheat:
 			# Les deux mains sur le panier.
-			_hold(Vector4(0.75, 0.75, -0.04, 0.0), Vector4(0.45, 0.45, 0.6, 0.6), Vector2.ZERO, 1.0, delta, 6.0)
+			_hold(BASKET_POSE, BASKET_ARMS, Vector2.ZERO, 1.0, delta, 6.0)
 		else:
 			_hold(Vector4.ZERO, Vector4.ZERO, Vector2.ZERO, 0.0, delta, 6.0)
 		return
@@ -240,7 +263,7 @@ func _plan() -> void:
 		])
 		return
 	# On ne sarcle plus un champ que l'on récolte.
-	var is_busy: bool = cycle.share >= CALL
+	var is_busy: bool = cycle.share >= cycle.ripe() - EARLY
 	_stops.assign([Stop.new(
 		_field.beside_rows(_dice.randf()) if is_busy else _field.among_rows(_dice.randf()),
 		Act.WATCH if is_busy else Act.WEED, _dice.randf_range(3.0, 6.0)

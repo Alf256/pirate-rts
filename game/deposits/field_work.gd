@@ -14,7 +14,7 @@ const BLOCK_ROOM: float = 1.0
 const WOOD: Color = Color(0.40, 0.29, 0.18)
 const SEED: Color = Color(0.93, 0.78, 0.4)
 ## Au-delà de ce que montre la caméra, ils s'arrêtent : personne ne les voit.
-const REACH: float = 9.0
+const REACH: float = 12.0
 
 var cycle := CropCycle.new()
 var is_wheat: bool
@@ -47,6 +47,7 @@ static func create(
 	field._stage = stage
 	field.plants = p_plants
 	field.is_wheat = p_plants.is_wheat
+	field.cycle.is_wheat = field.is_wheat
 	field.halves = CropHarvest.halves(layout)
 	field.center = p_center
 	field.turn = p_turn
@@ -63,7 +64,10 @@ func show() -> void:
 	if not _is_seen:
 		return
 	for half: CropHarvest in halves:
-		half.seek(cycle.reaped())
+		if is_wheat:
+			half.seek(cycle.reaped())
+		else:
+			half.seek_pick(cycle.reaped())
 	plants.show_cycle(cycle)
 	plants.show_walkers(_places)
 
@@ -198,7 +202,9 @@ func _is_on_screen() -> bool:
 	var camera: Camera3D = _stage.get_viewport().get_camera_3d() if _stage.is_inside_tree() else null
 	if camera == null:
 		return true
-	for corner: Vector2 in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-		if camera.is_position_in_frustum(on_ground(center + corner * REACH)):
-			return true
-	return false
+	# De tout près, ni le milieu ni les coins ne sont à l'image : c'est le cercle du champ qui compte.
+	var middle: Vector3 = on_ground(center)
+	for side: Plane in camera.get_frustum():
+		if side.distance_to(middle) > REACH:
+			return false
+	return true

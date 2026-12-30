@@ -7,16 +7,19 @@ extends RefCounted
 
 ## Parts du cycle où la récolte commence, puis où les récolteurs chargent leur gerbe.
 const RIPE: float = 0.69
+## Le maïs se cueille plant par plant : il faut commencer plus tôt.
+const CORN_RIPE: float = 0.5
 const REAPED: float = 0.93
 ## Le blé a toute sa taille, puis commence à dorer ; le maïs grandit presque jusqu'au bout.
 const WHEAT_GROWN: float = 0.36
 const GILDING: float = 0.2
-const CORN_GROWN: float = 0.64
+const CORN_GROWN: float = 0.46
 ## Au début du cycle suivant, les gerbes laissées au champ sont rentrées.
 const CLEARED: float = 0.05
 
 ## De 0 à 1.
 var share: float = 0.0
+var is_wheat: bool = true
 
 var _lap: float = Balance.new().harvest_time
 
@@ -34,15 +37,20 @@ func advance(delta: float) -> void:
 
 
 func is_ripe() -> bool:
-	return share >= RIPE
+	return share >= ripe()
+
+
+## La part du cycle où commence la récolte.
+func ripe() -> float:
+	return RIPE if is_wheat else CORN_RIPE
 
 
 ## Part du champ récoltée.
 func reaped() -> float:
-	return clampf((share - RIPE) / (REAPED - RIPE), 0.0, 1.0)
+	return clampf((share - ripe()) / (REAPED - ripe()), 0.0, 1.0)
 
 
-func growth(is_wheat: bool) -> float:
+func growth() -> float:
 	return clampf(share / (WHEAT_GROWN if is_wheat else CORN_GROWN), 0.0, 1.0)
 
 

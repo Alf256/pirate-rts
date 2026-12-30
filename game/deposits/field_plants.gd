@@ -49,7 +49,7 @@ func show_grown() -> void:
 
 
 func show_cycle(cycle: CropCycle) -> void:
-	_paint.set_shader_parameter(&"growth", cycle.growth(is_wheat))
+	_paint.set_shader_parameter(&"growth", cycle.growth())
 	_paint.set_shader_parameter(&"gold", cycle.gold())
 	_paint.set_shader_parameter(&"reaped", cycle.reaped())
 	if _straw != null:
@@ -111,8 +111,11 @@ func _sow(layout: int) -> void:
 					var spot: Vector2 = route.point(index, stop * step) + way.orthogonal() * aside
 					spot += Vector2(dice.randf_range(-0.05, 0.05), dice.randf_range(-0.05, 0.05))
 					places.append(_stand(spot, dice.randf() * TAU, size * dice.randf_range(0.9, 1.06)))
+					var date: float = route.moment(index, stop * step)
+					if not is_wheat:
+						date = route.pick_moment(index, stop * step, int(row >= count / 2), dice.randf())
 					moments.append(Color(
-						route.moment(index, stop * step), dice.randf(), dice.randf_range(0.9, 1.08), 0.0
+						date, dice.randf(), dice.randf_range(0.9, 1.08), 0.0
 					))
 			if is_wheat:
 				for stop: int in int(span / SHEAF_STEP):
