@@ -29,6 +29,8 @@ instance uniform vec4 act_arms = vec4(0.0);
 instance uniform vec2 act_low = vec2(0.0);
 // Outil tenu, ou -1.
 instance uniform int held = -1;
+// Hache : 0 pour frapper de côté, 1 le tranchant vers le bas.
+instance uniform float act_axe = 0.0;
 
 const int RIGHT_ARM = 4;
 const int RESIDENT_LOAD = 5;
@@ -225,6 +227,17 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 		// L'outil suit la main droite.
 		angle = work * pose.x;
 		if (task == ACT) {
+			if (tool == AXE) {
+				// Le fer tourne autour du manche.
+				float out_of = spot.z - 0.47;
+				vec2 edge = vec2(-0.731, -0.682);
+				vec2 flat_normal = vec2(dot(normal.xy, edge), normal.z);
+				float roll = act_axe * PI * 0.5;
+				place -= edge * out_of * sin(roll);
+				spot.z = 0.47 + out_of * cos(roll);
+				normal.xy += edge * (flat_normal.x * cos(roll) - flat_normal.y * sin(roll) - flat_normal.x);
+				normal.z = flat_normal.x * sin(roll) + flat_normal.y * cos(roll);
+			}
 			place = turned(place, vec2(0.0, ELBOW), work * act_arms.z);
 			angle += arm_swing(stride, 1.0, pace, run) * (1.0 - work);
 		}

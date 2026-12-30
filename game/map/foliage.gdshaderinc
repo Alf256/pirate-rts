@@ -11,6 +11,8 @@ uniform float storm_bend = 0.36;
 #ifdef REAPED
 // Part du champ récoltée pendant ce tour. COLOR porte le moment où un plant est coupé, puis
 // ce qui reste de sa hauteur : il repousse tout le tour suivant.
+// Une branche coupée garde la teinte de son arbre : où il poussait, ou rien.
+instance uniform vec3 rooted = vec3(0.0);
 instance uniform float reaped : hint_range(0.0, 1.0) = 0.0;
 #endif
 
@@ -20,7 +22,8 @@ varying float softness;
 varying float crown;
 
 void vertex() {
-	vec2 root = MODEL_MATRIX[3].xz;
+	vec3 foot = rooted == vec3(0.0) ? MODEL_MATRIX[3].xyz : rooted;
+	vec2 root = foot.xz;
 	float phase = dot(root, vec2(0.11, 0.07));
 	float gust = sin(TIME * 0.9 + phase) + 0.45 * sin(TIME * 2.3 + phase * 3.1 + VERTEX.x * 1.7);
 	vec3 gale = gale_at(root);
@@ -48,7 +51,7 @@ void vertex() {
 #endif
 	// Le haut d'un arbre prend le soleil, son pied reste dans l'ombre : chacun se détache
 	// de son voisin.
-	crown = VERTEX.y - MODEL_MATRIX[3].y;
+	crown = VERTEX.y - foot.y;
 }
 
 // Rectangles de tools/models/foliage.js (2048 x 4096).
