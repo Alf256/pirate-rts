@@ -1,8 +1,8 @@
-"""Carrière en grands gradins (`assets/models/quarry_built.glb`) et son double en miroir.
+"""Carrière en galeries (`assets/models/quarry_built.glb`) et son double en miroir.
 
-    blender -b --python tools/models/quarry_tiers.py -- dossier_des_rochers
+    blender -b --python tools/models/quarry_galleries.py -- dossier_des_rochers
 
-Le dossier contient `rock_face_01.glb` et `namaqualand_boulder_05.glb`, de Poly Haven (CC0). Les
+Le dossier contient `namaqualand_boulder_05.glb`, de Poly Haven (CC0). Les
 matières sont à côté du modèle, dans `quarry_*.jpg`, et les deux dispositions les partagent. Dans
 ce script, +Y est le fond et Z le haut.
 """
@@ -15,7 +15,7 @@ FOLDER=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'
 SCANS=sys.argv[-1]
 MATS={'rock':('marble_cliff_04',9.,1.),'cliff':('marble_cliff_01',9.,1.),'ashlar':('sandstone_blocks_05',4.2,1.),
  'slate':('grey_roof_tiles_02',3.2,.85),'wood':('weathered_brown_planks',2.6,.9),'dust':('dust',4.,1.),
- 'dark':(None,(.012,.01,.012),1.),'iron':(None,(.05,.05,.055),.6),'rope':(None,(.42,.33,.2),1.),'leaf':(None,(.16,.26,.05),1.)}
+ 'dark':(None,(.012,.01,.012),1.),'iron':(None,(.05,.05,.055),.6),'rope':(None,(.42,.33,.2),1.),'glow':(None,(1.,.55,.15),1.),'leaf':(None,(.16,.26,.05),1.)}
 class Kit:
     def __init__(s,seed=1): s.p={}; s.r=random.Random(seed); s.m=Matrix.Identity(4); s.seed=seed
     def face(s,mat,pts,col=(1,1,1),uv=None,turn=0):
@@ -176,6 +176,7 @@ class Kit:
                 t=nt.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(os.path.join(FOLDER,f'quarry_{tex}_normal.jpg'),check_existing=True);t.image.colorspace_settings.name='Non-Color'
                 nm=nt.nodes.new('ShaderNodeNormalMap');nt.links.new(t.outputs[0],nm.inputs[1]);nt.links.new(nm.outputs[0],b.inputs['Normal'])
             else: mx.inputs[6].default_value=(*k,1)
+            if name=='glow': b.inputs['Emission Color'].default_value=(*k,1);b.inputs['Emission Strength'].default_value=2
             me.materials.append(m);o=bpy.data.objects.new(name,me);bpy.context.scene.collection.objects.link(o);o.select_set(True);obs.append(o)
         bpy.ops.export_scene.gltf(filepath=path,use_selection=True,export_tangents=False)
         print('TRI',path.split('/')[-1],tot,{n:sum(len(x)-2 for x in s.p[n][1]) for n in s.p})
@@ -217,8 +218,6 @@ def sledge(k,x,y,t=0):
     for s in(-1,1):k.beam((-.9,s*.35,.12),(.9,s*.35,.12),.13);k.beam((.9,s*.35,.12),(1.2,s*.35,.32),.12)
     for i in range(4):k.beam((-.7+i*.45,-.45,.22),(-.7+i*.45,.45,.22),.1)
     k.block(0,0,.27,1.1,.6,.5);k.m=o
-def arc(cx,cy,r,a0,a1,n,sq=1.):
-    return [(cx-r*math.cos(math.radians(a)),cy+r*sq*math.sin(math.radians(a))) for a in [a0+(a1-a0)*i/n for i in range(n+1)]]
 def grass_line(k,edge,every=2,r=.35):
     for i,p in enumerate(edge):
         if i%every==0 and k.r.random()<.75:k.tuft(p+V((k.r.uniform(-.3,.3),k.r.uniform(.1,.6),-.03)),r*k.r.uniform(.7,1.3))
@@ -226,22 +225,32 @@ def rocks(k,l,mat='cliff'):
     for n,c,s,y,q in l:k.scan(n,c,s,y,mat,ratio=q)
 
 def build(path):
-    """Grand amphithéâtre de gradins, rampe et chèvre."""
-    bpy.ops.wm.read_factory_settings(use_empty=True);k=Kit(3);k.floor(0,.6,6.2,5.,1)
-    lv=[(5.2,1.35),(6.4,2.9),(7.6,4.6),(8.8,6.4)];z=0
-    for i,(r,h) in enumerate(lv):
-        l=arc(0,.9,r,16,164,11,.72)
-        e=k.wall(l,z-.1,h,rough=.13);nr=lv[i+1][0]+.25 if i<3 else r+2.4
-        def back(p,nr=nr,h=h):
-            d=V((p.x,(p.y-.9)/.72,0)).normalized();return V((d.x*nr,.9+d.y*nr*.72,h-.02))
-        k.top(e,back);
-        if i==3:grass_line(k,e,1,.42)
-        z=h
-    # la rampe, à gauche
-    rocks(k,[('rock_face_01',(-8.0,2.2,2.2),(5.,4.4,6),.6,.16),('rock_face_01',(8.0,2.2,2.),(5.,4.4,5.6),-.6,.16),('namaqualand_boulder_05',(-6.6,-1.6,.4),(1.8,1.6,1.7),.4,.35),('namaqualand_boulder_05',(6.9,-2.1,.35),(1.5,1.4,1.4),1.4,.35)])
-    sheer(k,1.2,3.0,0,3.6);stacks(k,-3.6,-1.9,3,.15);stacks(k,2.6,-2.6,2,-.3);sledge(k,.2,-1.5,.5)
-    k.ladder((-1.6,4.0,0),(-1.9,4.7,1.55));k.ladder((2.2,4.9,1.35),(2.4,5.45,3.05));k.block(-.6,5.0,1.35);k.block(-.2,5.9,2.9,1.1);k.block(3.4,4.3,1.35,.9,.6,.5,-.6)
-    lodge(k,-4.6,1.3,2.9,1.9,1.45,.95,.55);k.rubble(0,.6,4.2,34);k.save(path)
+    """Galeries étayées sous la falaise, front de taille au-dessus, chèvre et loge."""
+    bpy.ops.wm.read_factory_settings(use_empty=True);k=Kit(8);k.floor(0,.4,6.8,4.8,7)
+    F=3.4;W=7.4;xs=[-W]
+    for a,b,h in((-5.3,-3.0,2.9),(-1.6,1.6,3.6),(3.0,5.2,2.7)):
+        k.wall(([(-W,9.6)] if len(xs)==1 else [])+[(xs[-1],F),(a,F)],-.1,h,rough=.07);xs.append(b);D=1.3 if h>3 else .8
+        for x,sg in((a,1),(b,-1)):
+            q=[(x,F,-.1),(x,F+D,-.1),(x,F+D,h),(x,F,h)];c=[(.62,.6,.56),(.1,.09,.08),(.07,.06,.06),(.4,.38,.35)];k.face('rock',q if sg<0 else q[::-1],c if sg<0 else c[::-1])
+        k.face('rock',[(a,F+D,-.1),(b,F+D,-.1),(b,F+D,h),(a,F+D,h)],(.06,.055,.05));k.face('rock',[(a,F,h),(a,F+D,h),(b,F+D,h),(b,F,h)],(.25,.23,.2))
+        k.face('dust',[(a,F-.3,.07),(b,F-.3,.07),(b,F+D,.5),(a,F+D,.5)],[(.75,.72,.65)]*2+[(.08,.07,.06)]*2)
+        for x in(a+.14,b-.14):k.beam((x,F-.12,0),(x,F-.12,h-.12),.2)
+        k.beam((a-.2,F-.14,h-.08),(b+.2,F-.14,h-.08),.26)
+        k.box('glow',(a+.32,F-.3,h-.55),(.16,.16,.22));k.beam((a+.32,F-.3,h-.42),(a+.32,F-.3,h-.1),.03,mat='iron')
+    k.wall([(xs[-1],F),(W,F),(W,9.6)],-.1,2.7,rough=.07)
+    for a,b,h in((-W,-3.0,2.9),(-3.0,-1.6,2.9),(-1.6,1.6,3.6),(1.6,3.,2.7),(3.,W,2.7)):
+        e=k.wall(([(-W,9.6)] if a==-W else [])+[(a,F),(b,F)]+([(W,9.6)] if b==W else []),h,4.5,rough=.07,foot=.9);k.top(e,lambda p:V((p.x,max(p.y,5.9),4.5)))
+    # Un fond sombre derrière la roche : aucun joint ne laisse voir à travers.
+    for a,b,z in((-W,-5.4,0),(-5.4,-2.9,3.),(-2.9,-1.7,0),(-1.7,1.7,3.7),(1.7,2.9,0),(2.9,5.3,2.8),(5.3,W,0)):
+        a,b=max(a,.35-W),min(b,W-.35);k.box('rock',((a+b)/2,6.6,(z+4.3)/2),(b-a,5.8,4.3-z),col=(.22,.2,.18))
+    U=W-.25;l=[(-U,9.6),(-U,4.7),(-2.2,5.1),(-2.0,4.7),(2.6,4.8),(2.8,5.3),(U,4.7),(U,9.6)]
+    e=k.wall(l,4.3,7.2,rough=.14);k.top(e,lambda p:V((p.x,max(p.y,9.6),7.5)));grass_line(k,[p for p in e if p.y<5.6],1,.42)
+    k.box('rock',(0,7.8,5.7),(U*2-.7,3.6,2.7),col=(.22,.2,.18))
+    # Des éboulis fermés de tous côtés, à demi enterrés au pied des deux bouts.
+    B='namaqualand_boulder_05'
+    rocks(k,[(B,(-8.1,4.0,.1),(2.4,2.,1.7),1.3,.4),(B,(-8.6,2.4,.0),(1.3,1.2,1.),.2,.3),(B,(8.1,4.2,.1),(2.4,2.,1.7),.6,.4),(B,(8.5,2.5,.0),(1.3,1.2,1.),2.,.3)])
+    sheer(k,0,1.6,0,3.1);lodge(k,-2.9,-2.7,2.7,1.8,1.4,.95,.2);stacks(k,1.9,-2.3,3,.1);sledge(k,.3,-.6,1.4);sledge(k,4.2,2.9,1.55)
+    k.ladder((2.2,3.0,0),(2.25,3.25,4.6));k.rubble(0,.2,5.4,30);k.save(path)
 
 def share_images(path, target, is_mirrored):
     """Range le modèle avec ses images à côté. Un miroir fait dans Godot retournerait ses normales."""

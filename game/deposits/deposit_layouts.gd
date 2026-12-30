@@ -31,7 +31,7 @@ const MODELS: Dictionary[int, Array] = {
 ## Où ses ouvriers travaillent dans chacune, devant la roche, qui les cacherait. Dans un champ,
 ## ils suivent les rangs (`CropHarvest`).
 const WORK_SPOTS: Dictionary[int, Array] = {
-	Goods.STONE: [Vector2(3.4, -1.5), Vector2(-3.4, -1.5)],
+	Goods.STONE: [Vector2(-3.6, -1.5), Vector2(3.6, -1.5)],
 	Goods.GOLD: [Vector2(3.4, 1.0), Vector2(-3.4, 1.0)],
 	Goods.FURS: [Vector2(0.6, 3.2), Vector2(0.6, 3.2), Vector2(0.6, 3.2)],
 }

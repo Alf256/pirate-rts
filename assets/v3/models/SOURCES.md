@@ -19,7 +19,7 @@ Les licences ont été vérifiées sur les fiches des modèles individuels. Les 
 
 ## Pierre refaite par Claude
 
-À la demande d'Alf (25/12/2026), `stone_wild` est refait par `tools/models/quarry.py`, qui part des fichiers de la [PR 158](https://github.com/Alf256/pirate-rts/pull/158) : des rochers éboulés. La carrière ouverte est refaite le 30/12/2026, « en grands gradins », par `tools/models/quarry_tiers.py` : ses sources sont dans `tools/models/README.md`.
+À la demande d'Alf (25/12/2026), `stone_wild` est refait par `tools/models/quarry.py`, qui part des fichiers de la [PR 158](https://github.com/Alf256/pirate-rts/pull/158) : des rochers éboulés. La carrière ouverte est refaite le 30/12/2026, « en galeries », par `tools/models/quarry_galleries.py` : ses sources sont dans `tools/models/README.md`.
 
 ## Secondes dispositions
 

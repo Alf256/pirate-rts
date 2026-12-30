@@ -4,7 +4,7 @@ Usage, depuis la racine du dépôt, avec numpy et pillow :
     python3 tools/models/quarry.py modeles_de_chatgpt dossier_des_images
 
 Le modèle de ChatGPT (PR 158) perd sa dalle, contre des rochers éboulés. La carrière ouverte
-vient de `quarry_tiers.py`. Les images viennent de Poly Haven (CC0), en 1K : `<nom>_Diffuse.jpg`,
+vient de `quarry_galleries.py`. Les images viennent de Poly Haven (CC0), en 1K : `<nom>_Diffuse.jpg`,
 `<nom>_nor_gl.jpg`, `<nom>_arm.jpg` et `<nom>_Displacement.jpg`.
 """
 import io
