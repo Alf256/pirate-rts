@@ -191,4 +191,12 @@ def wheats():
             if w['fl'] and r(0,1)<w['fl']*(2.6 if abs(x)>4.6 or i in(0,1,26,27) else 1):s.put(red[0] if r(0,1)<.72 else blue[0],x+.08,z,m,r(.95,1.12),.1)
             if i%7==3 and j%6==3:s.put(pick(w['t']),x,z,m,r(.95,1.1),0,1,0.,0)
         f.rows(7 if n!=2 else 7,.21 if n!=2 else .24,fn);f.save(O+f'w{n+1}.glb')
-simple('f1.glb',corn(),4,.44,.14);simple('f2.glb',cane(),4,.56,.15);simple('f3.glb',cassava(),4,.72,.3);creole();wheats()
+
+if __name__=='__main__' and len(sys.argv)<2:
+    simple('f1.glb',corn(),4,.44,.14);simple('f2.glb',cane(),4,.56,.15);simple('f3.glb',cassava(),4,.72,.3);creole();wheats()
+if 'film' in sys.argv:
+    k=wheat('b98a34','c98a1e','eeb23c');f=Field()
+    def fn(s,x,z,m,i,j):
+        h=hump(x,z);lane=int((i%7)*4/7);s.put(pick(k),x,z,m*41.6+lane*.7,(1+.07*h)*r(.94,1.06),.2,r(.93,1.05)*(1+.07*h))
+    f.rows(7,.21,fn);f.save(O+'wfilm.glb')
+    f=Field();f.put(stook('bd8a2a','eab84a')[0],0,0,0,1.05,1,1,1.,0);f.save(O+'sheaf.glb')
