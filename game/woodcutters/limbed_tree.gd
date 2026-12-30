@@ -3,6 +3,7 @@ extends Node3D
 ## Un arbre couché que l'on ébranche : ses paquets de branches tombent un à un à côté du tronc,
 ## puis le tronc devient deux billes. Le bûcheron parti, ce qui reste disparaît.
 
+const SHADER: Shader = preload("res://game/map/limbed_foliage.gdshader")
 ## Où tombe chaque coup le long du tronc, de la première à la dernière branche, en part de sa
 ## longueur, puis où finissent les branches.
 const FIRST_LIMB: float = 0.62
@@ -60,10 +61,14 @@ static func take(fallen: FallingTree, aside: Vector2, ground: Callable) -> Limbe
 	tree._along = MapSpace.to_map(FallingTree.heading(fallen.global_position))
 	tree._aside = aside
 	tree._ground = ground
-	tree._trunk = tree._show(parts.trunk, fallen.material_override)
+	# Un paramètre par arbre, sur sa propre matière : la végétation entière partage l'autre.
+	var bark: ShaderMaterial = fallen.material_override.duplicate()
+	bark.shader = SHADER
+	bark.set_shader_parameter(&"rooted", tree._stand.origin + Vector3.DOWN * LIGHT)
+	tree._trunk = tree._show(parts.trunk, bark)
 	for mesh: ArrayMesh in parts.bunches:
 		var bunch := Bunch.new()
-		bunch.piece = tree._show(mesh, fallen.material_override)
+		bunch.piece = tree._show(mesh, bark)
 		bunch.middle = mesh.get_aabb().get_center()
 		tree._bunches.append(bunch)
 	return tree
@@ -148,7 +153,6 @@ func _show(mesh: Mesh, material: Material) -> MeshInstance3D:
 	piece.mesh = mesh
 	piece.material_override = material
 	piece.transform = _stand
-	piece.set_instance_shader_parameter(&"rooted", _stand.origin + Vector3.DOWN * LIGHT)
 	add_child(piece)
 	return piece
 
