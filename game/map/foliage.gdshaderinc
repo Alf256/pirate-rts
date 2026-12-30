@@ -4,6 +4,8 @@
 // UV2 porte la part du balancement, puis la lumière reçue sous le feuillage.
 
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+// Une branche coupée garde la teinte de son arbre : où il poussait, ou rien.
+instance uniform vec3 rooted = vec3(0.0);
 uniform float sway = 0.07;
 // Part de sa hauteur dont une plante penche au plus fort d'une tempête.
 uniform float storm_bend = 0.36;
@@ -11,8 +13,6 @@ uniform float storm_bend = 0.36;
 #ifdef REAPED
 // Part du champ récoltée pendant ce tour. COLOR porte le moment où un plant est coupé, puis
 // ce qui reste de sa hauteur : il repousse tout le tour suivant.
-// Une branche coupée garde la teinte de son arbre : où il poussait, ou rien.
-instance uniform vec3 rooted = vec3(0.0);
 instance uniform float reaped : hint_range(0.0, 1.0) = 0.0;
 #endif
 
