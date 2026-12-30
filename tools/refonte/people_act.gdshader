@@ -29,6 +29,8 @@ instance uniform vec4 act_arms = vec4(0.0);
 instance uniform vec2 act_low = vec2(0.0);
 // Outil tenu, ou -1.
 instance uniform int held = -1;
+// Fusil : 0 porté en travers du corps, 1 en joue, 2 en bandoulière dans le dos.
+instance uniform float act_gun = 0.0;
 
 const int RIGHT_ARM = 4;
 const int RESIDENT_LOAD = 5;
@@ -218,6 +220,19 @@ void pose_limb(vec3 where, int limb, inout vec3 spot, inout vec3 normal) {
 	} else if (limb == RESIDENT_LOAD && task > HAMMER) {
 		// Ce qu'on tient à deux mains, ou une chope pleine : la main le porte sans le pencher.
 		place += work * (turned(PALM, vec2(0.0, SHOULDER), pose.x) - PALM);
+	} else if (tool == GUN && task == ACT) {
+		// Un fusil de chasse court, entre les deux mains : la droite à la détente, l'autre sous le fût.
+		vec3 rel = vec3((spot.x - 0.05) * 0.56 - 0.34, (spot.y - 2.2) * 0.85, (spot.z - 0.27) * 0.85);
+		float aim = clamp(act_gun, 0.0, 1.0);
+		float back = clamp(act_gun - 1.0, 0.0, 1.0);
+		vec3 grip = mix(mix(vec3(0.36, 1.62, 0.26), vec3(0.46, 2.17, 0.19), aim), vec3(-0.36, 1.62, 0.2), back);
+		vec3 along = normalize(mix(mix(vec3(0.62, 0.42, -0.66), vec3(0.985, 0.02, -0.12), aim), vec3(0.0, 0.86, -0.5), back));
+		vec3 top = mix(vec3(0.0, 1.0, 0.0), vec3(-1.0, 0.0, 0.0), back);
+		vec3 aside = normalize(cross(along, top));
+		top = cross(aside, along);
+		spot = grip + along * rel.x + top * rel.y + aside * rel.z;
+		normal = along * normal.x + top * normal.y + aside * normal.z;
+		place = spot.xy;
 	} else if (tool >= 0 && tool != BASKET && tool != GUN) {
 		// L'outil suit la main droite.
 		angle = work * pose.x;

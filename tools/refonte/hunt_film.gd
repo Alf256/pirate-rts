@@ -2,7 +2,7 @@ extends "/home/user/scratch/stage.gd"
 ## Le trappeur : l'approche, le tir, le dépeçage, le retour au camp.
 var a: Actor; var b: Actor; var boar: Beast; var young: Array = []; var fowls: Array = []
 var hide: MeshInstance3D; var roll: MeshInstance3D; var ropes: Array = []
-var fired: bool = false
+var fired: bool = false; var guns: Dictionary = {}
 const SHOT: float = 5.2
 const KNIFE: float = 8.6
 const LIFT: float = 13.2
@@ -44,17 +44,17 @@ func _boars(t: float, dt: float) -> void:
 func _hunter(t: float, dt: float) -> void:
 	var beside: Vector2 = boar.place + RIGHT * -0.12 + DOWN * 0.52
 	if t < 3.6:
-		a.toward(at(-5.4, 10.3), 0.95, dt); a.put(&"held", 4)
-		a.ease_to(Vector4(0.55, 0.8, 0.1, 0), Vector4(0.25, 0.7, 0.5, 0.4), Vector2(0, 0.85), 1.0, dt)
+		a.toward(at(-5.4, 9.5), 0.95, dt); a.put(&"held", 4)
+		a.ease_to(Vector4(-0.5, 0.1, -0.02, 0), Vector4(0.2, 0.5, 1.25, 1.05), Vector2(0, 0.85), 1.0, dt)
 	elif t < SHOT + 1.0:
 		a.face(boar.place)
 		var kick: float = exp(-(t - SHOT) * 7.0) if t >= SHOT else 0.0
-		a.ease_to(Vector4(1.1, 1.35, 0.17 + kick * 0.3, 0.05), Vector4(0.25, 0.7, 0.5, 0.0), Vector2(1, 0), 1.0, dt, 20.0 if kick > 0.2 else 6.0)
+		a.ease_to(Vector4(-0.1, 1.0, kick * 0.16, 0.0), Vector4(0.5, 0.6, 1.9, 0.45), Vector2(1, 0), 1.0, dt, 20.0 if kick > 0.2 else 6.0)
 	elif t < KNIFE:
 		a.toward(beside, 2.0, dt)
-		a.ease_to(Vector4(0.5, 0.8, 0.12, 0), Vector4(0.25, 0.7, 0.6, 0.4), Vector2.ZERO, 1.0, dt)
+		a.ease_to(Vector4(-0.5, 0.1, 0.0, 0), Vector4(0.2, 0.5, 1.25, 1.05), Vector2.ZERO, 1.0, dt)
 	elif t < LIFT:
-		a.toward(beside, 2.0, dt); a.face(boar.place); a.put(&"held", -1)
+		a.toward(beside, 2.0, dt); a.face(boar.place)
 		var k: float = t - KNIFE
 		var saw: float = sin(k * 9.0) * 0.2; var pull: float = smoothstep(0.55, 0.9, sin(k * 1.7))
 		a.ease_to(Vector4(0.75 + saw + pull * 0.5, 0.65 - saw * 0.4 + pull * 0.9, -0.62 + pull * 0.35, 0.22 * sin(k * 1.7)), Vector4(0.45, 0.3, 0.25, 0.3), Vector2(1, 0), 1.0, dt, 14.0)
@@ -65,11 +65,12 @@ func _hunter(t: float, dt: float) -> void:
 	else:
 		a.toward(at(-7.6, 6.0), 1.05, dt)
 		a.ease_to(Vector4(2.5, 2.4, -0.2, 0), Vector4(0.2, 0.2, 1.45, 1.4), Vector2.ZERO, 1.0, dt, 6.0)
+	_gun(a, 0.0 if t < 3.7 else (1.0 if t < SHOT + 1.0 else (0.0 if t < KNIFE - 0.4 else 2.0)), dt)
 	a.show(dt)
 	if t >= SHOT and not fired:
 		fired = true
 		var way: Vector2 = a.place.direction_to(boar.place)
-		var muzzle: Vector3 = up(a.place + way * 0.86) + Vector3.UP * 0.42
+		var muzzle: Vector3 = up(a.place + way * 0.52) + Vector3.UP * 0.42
 		var ahead := Vector3(way.x, 0, way.y)
 		smoke(muzzle, ahead, 8, 0.11, 1.9, Color(0.93, 0.92, 0.88, 0.8)); smoke(up(a.place + way * 0.15) + Vector3.UP * 0.45, ahead * 0.2, 2, 0.06, 1.0, Color(0.93, 0.92, 0.88, 0.7))
 		smoke(muzzle, ahead, 2, 0.16, 0.13, Color(1.0, 0.8, 0.35, 1.0))
@@ -85,14 +86,14 @@ func _mate(t: float, dt: float) -> void:
 	var beside: Vector2 = boar.place + RIGHT * 0.95 + DOWN * -0.1
 	if t < 3.9:
 		b.toward(at(-6.3, 11.0), 0.95, dt); b.put(&"held", 4)
-		b.ease_to(Vector4(0.55, 0.8, 0.1, 0), Vector4(0.25, 0.7, 0.5, 0.4), Vector2(0, 0.85), 1.0, dt)
+		b.ease_to(Vector4(-0.5, 0.1, -0.02, 0), Vector4(0.2, 0.5, 1.25, 1.05), Vector2(0, 0.85), 1.0, dt)
 	elif t < SHOT + 0.9:
-		b.face(boar.place); b.ease_to(Vector4(0.7, 0.95, 0.12, 0), Vector4(0.25, 0.7, 0.5, 0.2), Vector2(0, 0.7), 1.0, dt)
+		b.face(boar.place); b.ease_to(Vector4(-0.5, 0.1, 0.0, 0), Vector4(0.2, 0.5, 1.25, 1.05), Vector2(0, 0.7), 1.0, dt)
 	elif t < KNIFE + 0.9:
-		b.toward(beside, 2.0, dt); b.ease_to(Vector4(0.5, 0.8, 0.12, 0), Vector4(0.25, 0.7, 0.6, 0.4), Vector2.ZERO, 1.0, dt)
+		b.toward(beside, 2.0, dt); b.ease_to(Vector4(-0.5, 0.1, 0.0, 0), Vector4(0.2, 0.5, 1.25, 1.05), Vector2.ZERO, 1.0, dt)
 	elif t < LIFT - 0.3:
 		# Il roule la peau pendant que l'autre la détache.
-		b.toward(beside, 2.0, dt); b.face(boar.place); b.put(&"held", -1)
+		b.toward(beside, 2.0, dt); b.face(boar.place)
 		var k: float = t - KNIFE - 0.9
 		b.ease_to(Vector4(0.9 + 0.22 * sin(k * 5.0), 0.9 + 0.22 * sin(k * 5.0 + 0.6), -0.6, 0), Vector4(0.25, 0.25, 0.35, 0.35), Vector2(1, 0), 1.0, dt, 12.0)
 		var g: float = smoothstep(0.4, 3.2, k)
@@ -107,8 +108,14 @@ func _mate(t: float, dt: float) -> void:
 		var u: float = smoothstep(0.6, 1.25, k)
 		var body: Transform3D = b.body.global_transform.orthonormalized()
 		_lay(Transform3D(body.basis * Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3(0, 0, 1), u * 1.5), body * (Vector3(0.36, 0.12, 0).lerp(Vector3(-0.02, 0.67, 0.13), u) + Vector3(0.12, 0.1, 0) * sin(u * PI))), true)
+	_gun(b, 0.0 if t < KNIFE + 0.6 else 2.0, dt)
 	b.show(dt)
 func _lay(where: Transform3D, is_tied: bool) -> void:
 	roll.global_transform = where
 	for i: int in 2:
 		(ropes[i] as MeshInstance3D).visible = is_tied and roll.visible; (ropes[i] as MeshInstance3D).global_transform = where.translated_local(Vector3(0, -0.11 + 0.22 * i, 0))
+
+## Il épaule, abaisse ou passe son fusil dans le dos sans à-coup.
+func _gun(who: Actor, how: float, dt: float) -> void:
+	var now: float = move_toward(guns.get(who, how), how, dt * 2.6)
+	guns[who] = now; who.put(&"act_gun", now)
