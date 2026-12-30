@@ -31,6 +31,9 @@ const SOLDIER: float = 0.34
 const DEER: float = 0.3
 const SHEEP: float = 0.2
 const BADGER: float = 0.24
+## Un peu plus grands que nature, pour se voir au zoom de jeu.
+const AGOUTI: float = 0.88
+const GUINEA_FOWL: float = 0.8
 ## Plus grand : ses attitudes se lisent de loin.
 const CARTOON_BADGER: float = 0.45
 const GULL: float = 0.45

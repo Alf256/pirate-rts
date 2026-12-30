@@ -8,6 +8,8 @@ uniform sampler2D palette : source_color, filter_nearest;
 // Un animal peint a sa propre image, lissée de loin ; les autres une petite palette.
 uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic;
 uniform bool is_painted = false;
+// Un animal sculpté n'a pas d'image : chaque sommet porte sa couleur.
+uniform bool is_tinted = false;
 // À 2, le modèle a deux corps : la moitié droite de l'image peint celui qu'on voit posé,
 // la moitié gauche celui qui vole.
 uniform float bodies = 1.0;
@@ -43,6 +45,9 @@ void fragment() {
 	vec4 detail = surface_sample(detail_position * 2.5, detail_layer);
 	vec4 painted = texture(paint, UV);
 	vec3 color = is_painted ? painted.rgb : texture(palette, UV).rgb;
+	if (is_tinted) {
+		color = COLOR.rgb;
+	}
 	if (is_old) {
 		color = mix(color, SCAR, 1.0 - painted.a);
 	}
