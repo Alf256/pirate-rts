@@ -18,6 +18,11 @@ const CART_HALF: float = 0.65
 const ROAD_REACH: float = 4.0
 const ROUND_CART: float = 0.3
 const CLEAR_OF_CART: float = 1.6
+## Le second reste en arrière du tireur, sur un côté, ou à sa hauteur si la charrette gêne.
+const MATE_PLACES: Array[Vector2] = [
+	Vector2(-0.9, 1.0), Vector2(-0.9, -1.0), Vector2(0.0, 1.1), Vector2(0.0, -1.1),
+	Vector2(0.9, 1.1), Vector2(0.9, -1.1),
+]
 ## Écart entre deux trappeurs occupés au camp, et place qu'il leur faut.
 const POST_GAP: float = 1.25
 const POST_ROOM: float = 0.4
@@ -191,6 +196,19 @@ func _through_gate(to: Vector2) -> PackedVector2Array:
 			shortest = length
 			best = walk
 	return best
+
+
+## Où se tient le second, près du tireur qui vise dans cette direction.
+func room_beside(stand: Vector2, aim: float) -> Vector2:
+	for offset: Vector2 in MATE_PLACES:
+		var place: Vector2 = stand + offset.rotated(aim)
+		var is_by_cart: bool = not _cart.is_empty() and (
+			FarmDomain.encloses(_cart, place)
+			or FarmDomain.distance_to(_cart, place) < ROUND_CART * 0.5
+		)
+		if not is_by_cart and not FarmDomain.encloses(_fence, place):
+			return place
+	return stand
 
 
 ## Devant la porte de la cabane.

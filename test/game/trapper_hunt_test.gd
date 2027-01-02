@@ -95,6 +95,11 @@ func test_they_walk_around_the_waiting_cart() -> void:
 			assert_array(Geometry2D.intersect_polyline_with_polygon(walked, camp._cart)).is_empty()
 	for point: Vector2 in camp._tail:
 		assert_bool(camp._can_be_shot(point)).is_false()
+		# Le tireur est tout contre : le second ne se met pas dedans.
+		for turn: int in 8:
+			var aim: float = turn * TAU / 8.0
+			var mate: Vector2 = camp.room_beside(point + Vector2.from_angle(aim) * 1.1, aim)
+			assert_bool(FarmDomain.encloses(camp._cart, mate)).is_false()
 
 
 func test_the_shot_scares_the_others_and_they_come_back() -> void:

@@ -11,8 +11,6 @@ const LOADED: float = 1.05
 ## Ils se baissent à cette distance de la bête, et tirent de celle-ci.
 const STALK_FROM: float = 7.0
 const RANGE: float = 4.0
-## Le second reste en arrière, sur le côté.
-const BEHIND := Vector2(-0.9, 1.0)
 const AIM_TIME: float = 1.6
 ## Le tireur attend que la fumée passe.
 const AFTER_SHOT: float = 1.0
@@ -66,7 +64,7 @@ static func create(camp: TrapperCamp, first: Trapper, mate: Trapper) -> Hunt:
 	var before: Vector2 = way[-2] if way.size() > 1 else first.place
 	var ahead: Vector2 = before.direction_to(hunt._target)
 	hunt._stand = hunt._target - ahead * minf(RANGE, before.distance_to(hunt._target))
-	hunt._mate_stand = hunt._stand + BEHIND.rotated(ahead.angle())
+	hunt._mate_stand = camp.room_beside(hunt._stand, ahead.angle())
 	return hunt
 
 
