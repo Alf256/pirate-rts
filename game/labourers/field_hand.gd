@@ -1,5 +1,5 @@
 class_name FieldHand
-extends RefCounted
+extends LabourHand
 ## Un paysan dans son champ (`FieldWork`). Les deux premiers le récoltent quand il est mûr, puis
 ## rapportent leur charge à la maison. Le reste du temps, chacun a sa tâche : semer, sarcler,
 ## porter, regarder pousser, fendre du bois. Ses gestes sont réglés ici, image par image.

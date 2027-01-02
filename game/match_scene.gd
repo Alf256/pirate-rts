@@ -97,6 +97,7 @@ func _ready() -> void:
 	_marmosets.setup(_map_display.ground_height)
 	_relics.setup(_map_display.ground_height)
 	_wildlife.show_wildlife(_map, _map_display.ground_height, _map_display.felled, _fog.is_in_sight)
+	_deposits.show_herds(_wildlife.herd_of)
 	_whaleboats.setup(_fleet, _whales)
 	_fishing.setup(_fleet)
 	_ports.setup(_map, _map_display.ground_height)

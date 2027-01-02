@@ -122,6 +122,10 @@ Le jeu vouvoie le joueur : « Choisissez un navire », « votre port ». Un bout
 | Ouverture | `FarmGate`, `SeaMap.gate_turn` | Passage dans la clôture d'un champ, d'une plantation ou d'un camp de trappeurs, tourné vers la ville ; la route s'arrête devant |
 | Cour | `FarmYard`, `SeaMap.farm_yard` | Place de la maison d'une exploitation, dans la même clôture que l'ouvrage ; gardée libre dès le début |
 | Équipe d'un champ | `FieldCrew`, `LabourersNode.show_hands` | Ouvriers qui parcourent ses rangs ; chaque niveau en ajoute un ; un décor |
+| Trappeurs | `TrapperCamp`, `Trapper` | Les quatre figurants d'un camp de trappeurs, leurs postes et leurs chemins ; un décor |
+| Chasse | `Hunt` | Deux trappeurs vont tirer, dépecer et rapporter l'animal d'une cargaison ; un décor, à ne pas confondre avec `Hunting`, la règle |
+| Proie | `Prey` | L'animal que des trappeurs chassent, puis sa dépouille |
+| Peau roulée | `HideRoll` | La peau que l'un des deux rapporte sous le bras |
 | Récolte visible | `CropHarvest` | Trajet des ouvriers qui coupent les plantes rang par rang, et plantes qui repoussent (`reaped`) ; un décor |
 | Saison d'un champ | `CropCycle` | De la terre nue à la récolte : pousse (`growth`), dorure (`gold`) et part récoltée (`reaped`) ; suit la cargaison du joueur, ou sa propre horloge chez les autres ; un décor |
 | Plants d'un champ | `FieldPlants` | Maïs, blé et gerbes d'un champ de nourriture, qui poussent et bougent au vent |
